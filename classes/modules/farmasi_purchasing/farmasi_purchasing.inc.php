@@ -1007,6 +1007,7 @@ class farmasi_purchasing extends modules
               , a.stok_min, a.stok_max,a.keterangan_detail_pr
 							, a.discount_persen, a.kode_satuan_awal, a.alasan_pembelian, c.is_bayangan, a.prefix_kode_brg
 							, a.is_approve, a.stop_id, e.apidd_app_type
+							, f.kode_spbgb_d
 						FROM spb_gudang_kecil_d a 
             LEFT JOIN mst_barang b ON b.kode_brg = a.kode_brg
 						INNER JOIN spb_gudang_kecil c ON c.kode_spbgk=a.kode_spbgk
@@ -1028,6 +1029,7 @@ class farmasi_purchasing extends modules
 							ORDER BY apidd DESC
 							LIMIT 1
 						) e ON TRUE
+						LEFT JOIN spb_gudang_besar_d f ON a.kode_spbgk_d = f.nomorpr_d
 					WHERE a.kode_spbgk ='".$kode_spbgk."'
 					ORDER BY b.nama_brg";
 			
@@ -1111,6 +1113,8 @@ class farmasi_purchasing extends modules
 								'alasan_pembelian'   =>  ($rs->fields['stop_id'] == '' && $rs->fields['is_approve'] != 't') ? $rs->fields['alasan_pembelian'] : 'STOP',
 								'saldo_ins_farmasi'   => $data->saldo_ins_farmasi, # myTask : print PR
 								'prefix_kode_brg'   => $rs->fields['prefix_kode_brg'],
+								'kode_spbgb_d'=> $rs->fields['kode_spbgb_d'],
+								'bgcolor'=> !empty($rs->fields['kode_spbgb_d']) ? '#a1d658' : '',
               ));
 
 							$more_data[] = array(

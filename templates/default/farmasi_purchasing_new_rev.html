@@ -144,17 +144,17 @@ function prorsesPR(status) {
 // is_bayangan: add prefix_kode_brg
 function addItem(kode_po_d, kode_brg, nama_brg, kode_satuan, harga, status_item, jumlah, sisa_stok, min, max, diskon_persen, 
     kode_satuan_ori,thrid, fre, usage, max_usage,saldo, saldo_expired, nonform, is_askes, usage_31, po, pr, alasan_pembelian, 
-    saldo_ins_farmasi, prefix_kode_brg)//edit cv /* myTask : print PR */ //
+    saldo_ins_farmasi, prefix_kode_brg, bgcolor = '')//edit cv /* myTask : print PR */ //
 {
-	var tblList     = document.getElementById("list_barang");
+		var tblList     = document.getElementById("list_barang");
     var tblBody     = tblList.tBodies[0];
-	var lastRow     = tblBody.rows.length;
-	var row         = tblBody.insertRow(lastRow);
-	var disc_rp = (harga*(diskon_persen/100));
-	var sub_total = (harga-disc_rp)*jumlah;
+		var lastRow     = tblBody.rows.length;
+		var row         = tblBody.insertRow(lastRow);
+		var disc_rp = (harga*(diskon_persen/100));
+		var sub_total = (harga-disc_rp)*jumlah;
     var is_rop_none = '{VNONE_ROP}';
     var setdis      = $('#is_bayangan').val() == 'f' ? 'readonly' : '';
-    
+
     if(lastRow % 2!=0)
         row.setAttribute('class','even');
     else
@@ -163,6 +163,10 @@ function addItem(kode_po_d, kode_brg, nama_brg, kode_satuan, harga, status_item,
     if (nonform == 'f' && is_askes == 'f') {
         row.setAttribute('style','background-color:#58a1d6')
     }
+
+		if (bgcolor != '') {
+			row.setAttribute('style','background-color: ' + bgcolor)
+		}
 
     var newCell = row.insertCell(0);
     newCell.align ="center";
@@ -597,7 +601,14 @@ function cek_old_list (tipe)
         </div>
 
         <table width="100%" id="list_barang" class="typ1 strp"> 
-            <div style='display:{none_log}'><input type="" name="" style="background-color: #58a1d6;border: none;width: 20px;height: 20px;margin: 10px;" disabled="true">Non Formularium RS</b></div>
+            <div style='float: left; width: 200px; margin: 6px 10px; display:{none_log}'>
+							<div style="display: inline-block; background-color: #58a1d6; border: none; width: 20px; height: 20px;"></div>
+							Non Formularium RS
+						</div>
+            <div style="float: left; width: 200px; margin: 6px 10px;">
+							<div style="display: inline-block; background-color: #a1d658; border: none; width: 20px; height: 20px;"></div>
+							Sudah dibuat PO
+						</div>
             <thead align="center"> 
                 <tr>
                     <th width="4%">No.</th>
@@ -649,7 +660,7 @@ function cek_old_list (tipe)
 <script type="text/javascript">
 <!-- BEGIN DYNAMIC BLOCK: row -->
 //addItem('{kode_po_d}','{kode_brg}','{nama_brg}','{kode_satuan}','{nama_supp}','{kode_supp}','{harga}','{status_item}','{jumlah}'); //OLD Hide Supp
-addItem('{kode_po_d}','{kode_brg}','{nama_brg}','{kode_satuan}','{harga}','{status_item}','{jumlah}','{sisa_stok}','{min}','{max}','{disc_persen}','{kode_satuan_ori}','{VTHRID}','{fre}', '{usage}', '{max_usage}','{saldo}', '{saldo_expired}', '', '', '{usage_31}', '{po}', '{pr}', '{alasan_pembelian}', '{saldo_ins_farmasi}', '{prefix_kode_brg}'); /* myTask : print PR */
+addItem('{kode_po_d}','{kode_brg}','{nama_brg}','{kode_satuan}','{harga}','{status_item}','{jumlah}','{sisa_stok}','{min}','{max}','{disc_persen}','{kode_satuan_ori}','{VTHRID}','{fre}', '{usage}', '{max_usage}','{saldo}', '{saldo_expired}', '', '', '{usage_31}', '{po}', '{pr}', '{alasan_pembelian}', '{saldo_ins_farmasi}', '{prefix_kode_brg}', '{bgcolor}'); /* myTask : print PR */
 <!-- END DYNAMIC BLOCK: row -->
 </script>
 <!-- end farmasi_purchasing_new_rev -->
