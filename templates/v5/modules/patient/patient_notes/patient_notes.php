@@ -5219,7 +5219,7 @@ if($cek_konfirm == 't'){
       $foc    = $this->get_var('foc');
       $foc    = ($kebtid == '2') ? 'n' : 'n';
 
-      $perawat_id = $this->get_var('tdk_perawat_id',0);
+      $perawat_id = $this->get_var('tdk_perawat_id',null);
 
       $is_disc             = $this->get_var('cdis', 'f');
       $disc_value          = $this->get_var('discall',0);

@@ -110,7 +110,7 @@
                         --BBB.ptsid, 
                         z.is_confirmed, z.bpid, pc.name_real AS create_person, E.class_name, A.is_subspecialist,
                         -- (CASE WHEN a.doctor_id_k = 0 THEN '' ELSE pk.name_real END) AS nursing,
-                        get_name(A.perawat_id) AS nursing,
+                        (CASE WHEN A.perawat_id != 0 THEN get_name(A.perawat_id) ELSE '' END) AS nursing,
                         (CASE WHEN A.is_tub = 'f' AND C.cost_dr IS NOT NULL THEN (C.tarif_tdk - C.cost_dr) ELSE C.tarif_tdk END) AS tarif,
                         (CASE WHEN a.doctor_id = 0 THEN '' ELSE D.name_real END) AS nama_dokter
                         --, BB.subname
