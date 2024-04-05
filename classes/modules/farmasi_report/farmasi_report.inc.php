@@ -2407,7 +2407,7 @@ class farmasi_report extends modules
   {
       $tpl = $base->_get_tpl('report_dead_stok.html');
       $tpl->defineDynamicBlock('row');
-      #$base->db->debug = true;
+//      if($this->S['userdata']->pid==1)$base->db->debug = true;
       $tgl1        = $this->get_var('tgl1',date('01-m-Y'));
       $tgl2        = $this->get_var('tgl2',date('d-m-Y'));
       $kode_gk     = $this->get_var('kode_gk','3');
@@ -2510,7 +2510,126 @@ class farmasi_report extends modules
       }
       $this->tpl = $tpl;
   }/*}}}*/
-	
+
+	function sub_report_dead_stok_log($base) /*{{{*/
+  {
+			$is_excel = $this->get_var('is_excel');
+			if($is_excel=='t') {
+        $tpl = $base->_get_tpl('report_dead_stok_log_excel.html');
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; '.'filename=report_dead_stok_log.xls');
+      }else{
+      	$tpl = $base->_get_tpl('report_dead_stok_log.html');
+			}
+      $tpl->defineDynamicBlock('row');
+  //    if($this->S['userdata']->pid==1)$base->db->debug = true;
+      $tgl1        = $this->get_var('tgl1',date('01-m-Y'));
+      $tgl2        = $this->get_var('tgl2',date('d-m-Y'));
+      $kode_gk     = $this->get_var('kode_gk','3');
+      $kode_golbrg = $this->get_var('kode_golbrg');
+
+      $sql = "SELECT b.otoritas_d AS nama_ruang,b.kode_otoritas_d AS kode_ruang
+               FROM mst_otoritas_d b
+               WHERE (b.kode_otoritas = 2) OR (b.kode_otoritas = 1)  ORDER BY lower(b.otoritas_d) ";
+
+      $rs  = $base->dbquery($sql);
+      $sql = "(SELECT 'ALL' AS golongan, '-1' AS kode_golongan)UNION ALL(SELECT golongan,kode_golongan FROM mst_golongan WHERE coalesce(is_log,'f')='t' ORDER BY golongan)";
+      $rst = $base->dbquery($sql);
+
+      $tpl->assign(array(
+            'TITLE'           => $base->getLang('Laporan Dead Stock (Logistik)'),
+            'Tanggal Awal'    => $base->getLang('Tanggal Awal'),
+            'Tanggal Akhir'   => $base->getLang('Tanggal Akhir'),
+            'Ruangan'         => $base->getLang('Bagian'),
+            'Golongan'        => $base->getLang('Golongan'),
+            'Kode'            => $base->getLang('Kode'),
+            'Item'            => $base->getLang('Item'),
+            'Stock'           => $base->getLang('Stock'),
+            'Sisa Stock'      => $base->getLang('Sisa Stock'),
+            'tgl1'            => $tgl1,
+            'tgl2'            => $tgl2,
+						'kode_gk'					=> $kode_gk,
+						'kode_golbrg'		  => $kel_brg,
+            'combo_ruangan'   => $rs->getMenu2('kode_gk',$kode_gk,false,false,0,"class='textbox'"),
+            'combo_golongan'  => $rst->getMenu2('kode_golbrg',$kode_golbrg,false,false,0,"class='textbox'"),
+      ));
+      if($kode_golbrg!='-1')
+          $addsql = "AND cc.kode_golbrg='{$kode_golbrg}'";
+
+      $sql ="SELECT
+                 aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, ff.golongan,
+                 SUM(aa.vol*bb.isikecil) AS stok,
+                 SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN (aa.vol*bb.isikecil) ELSE 0 END) AS volume_expired,
+                 SUM(CASE WHEN date(aa.reff_date) <= date(now()) THEN 0 ELSE (aa.vol*bb.isikecil) END) AS volume_sisa
+             FROM gl_transdetail aa
+             INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
+             INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
+             INNER JOIN mst_golongan ff ON(ff.kode_golongan=cc.kode_golbrg AND ff.is_log IS TRUE)
+             WHERE aa.kode_gk={$kode_gk}
+                 AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL
+                 AND aa.reff_date IS NOT NULL
+								 AND aa.kode_satuan IS NOT NULL AND aa.gttid IS NOT NULL AND aa.gttid<>6
+	                 AND aa.kode_brg NOT IN(SELECT kode_brg FROM gl_transdetail
+                                        WHERE gttid=59 AND kode_gk={$kode_gk} AND date(trans_date) BETWEEN date('$tgl1') AND date('$tgl2')
+                                        GROUP BY kode_brg)
+																				$addsql
+             GROUP BY aa.kode_brg, cc.nama_brg,cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, ff.golongan
+             ORDER BY cc.nama_brg";
+
+      if(!empty($this->P))
+          $arr=$this->P;
+      else if(!empty($this->Q))
+          $arr=$this->Q;
+
+      $p = new TeraNavbar($base,'row');
+      $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+      if ($this->get_var('is_excel') == 't')
+      {
+        $rs = $base->dbquery($sql); //ngga ada paging
+      }
+      else
+      {
+        $rs = $p->Execute($sql,($base->kcfg['maxnum']*2),($base->kcfg['maxnum']*2));
+      }
+
+      $l= "";
+      $links = $p->getlinks("all","on");
+      if(count($links) > 0)
+      {
+        for ($y = 0; $y < count($links); $y++)
+        {
+          $l .= $links[$y] ."&nbsp;&nbsp;";
+        }
+        $tpl->assign('PREVNEXT',$l);
+      }
+      else
+      {
+        $tpl->assign('PREVNEXT','');
+      }
+
+      if ($rs->EOF)
+          $tpl->assign('row',"<tr><td colspan='7'>".$base->getLang('Data tidak ditemukan')."</td></tr>");
+
+      while(!$rs->EOF)
+      {
+          $tpl->assignDynamic('row',array(
+                'VKODE' => $rs->fields['kode_brg'],
+                'VITEM' => $rs->fields['nama_brg'],
+                'VGOL'  => $rs->fields['golongan'],
+                'VSAT'  => $rs->fields['kode_satuan'],
+                'VAWAL' => $rs->fields['stok'],
+                'VEXP'  => $rs->fields['volume_expired'],
+                'VAKHIR'=> $rs->fields['volume_sisa'],
+          ));
+
+          $tpl->parseConcatDynamic('row');
+          $rs->movenext();
+
+      }
+      $this->tpl = $tpl;
+  }/*}}}*/
+
+
 	function sub_report_morning_briefing($base) /*{{{*/
 	{
 		$dp = new dateparse;

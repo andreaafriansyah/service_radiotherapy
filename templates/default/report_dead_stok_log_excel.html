@@ -1,0 +1,29 @@
+<div class="print">
+	<h1>{TITLE}</h1>
+	<table  width="100%" class="typ1 strp">
+        <thead align="center">
+            <tr>
+                <th width="10%">{Kode}</th>
+                <th>{Item}</th>
+                <th>{Golongan}</th>
+                <th>Satuan</th>
+                <th>{Stock}</th>
+                <th>KADALUARSA</th>
+                <th>{Sisa Stock}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VKODE}</td>
+                <td>{VITEM}</td>
+                <td>{VGOL}</td>
+                <td>{VSAT}</td>
+                <td align="right">{VAWAL}</td>
+                <td align="right">{VEXP}</td>
+                <td align="right">{VAKHIR}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>

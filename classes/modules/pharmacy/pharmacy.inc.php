@@ -250,6 +250,7 @@ function sub_pharmacy_menu($base)/*{{{*/
           		$base->getLang('Information Stok') => '?mod=pharmacy_depot&cmd=stock_detail&'.MYSID,
           		$base->getLang('Kartu Stock') 		=> '?mod=pharmacy_depot&cmd=kartu_stock&'.MYSID,
           		$base->getLang('Dead Stock') 		=> '?mod=farmasi_report&cmd=report_dead_stok&'.MYSID,
+							$base->getLang('Dead Stock (Logistik)')    => '?mod=farmasi_report&cmd=report_dead_stok_log&'.MYSID,
           		$base->getLang('Rekap Stok') 		=> '?mod=pharmacy_depot&cmd=list_stok_rekap&'.MYSID,
 			)),
           //$base->getLang('Stock Status') => '?mod=farmasi_report&cmd=stock_status&'.MYSID,

@@ -1,0 +1,79 @@
+<!-- start report_dead_stok.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: html -->
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: xlshide -->
+    <form action="" method="GET" id="frm1" name="frm1" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="mod" value="farmasi_report" />
+        <input type="hidden" name="cmd" value="report_dead_stok_log" />
+        <input type="hidden" name="xls" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">periode</label>
+                    <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="{tgl1}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" size="11" maxlength="10" value="{tgl2}" readonly="readonly" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Ruangan}</label>
+                    {combo_ruangan}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{Golongan}</label>
+                    {combo_golongan}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" value="Search" name="search" onclick="frm1.xls.value='';" />
+						<input class="btn btn-default" type="button" value="Excel" name="excel" onclick="window.location.replace('?mod=farmasi_report_nh&cmd=report_dead_stok_log&tgl1={tgl1}&tgl2={tgl2}&kode_gk={kode_gk}&kode_golbrg={kode_golbrg}&is_excel=t')"/>
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: xlshide -->
+    <!-- END DYNAMIC BLOCK: html -->
+
+    <table  width="100%" class="typ1 strp">
+        <thead align="center">
+            <tr>
+                <th width="10%">{Kode}</th>
+                <th>{Item}</th>
+                <th>{Golongan}</th>
+                <th>Satuan</th>
+                <th>{Stock}</th>
+                <th>KADALUARSA</th>
+                <th>{Sisa Stock}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VKODE}</td>
+                <td>{VITEM}</td>
+                <td>{VGOL}</td>
+                <td>{VSAT}</td>
+                <td align="right">{VAWAL}</td>
+                <td align="right">{VEXP}</td>
+                <td align="right">{VAKHIR}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="7" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<script>if(typeof tableScroll == 'function'){tableScroll('mainTable');}</script>
+<!-- end report_dead_stok.html -->
