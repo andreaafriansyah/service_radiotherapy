@@ -3880,11 +3880,11 @@ function sub_list_mandatory_coa($base)
     $tpl = $base->_get_tpl('bank_recon1.html');
 
     $sql = "SELECT distinct on (a.coacode) a.coacode||' '||a.coaname,a.coaid FROM gl_coa a
-      LEFT JOIN company0 b on (a.coaid=b.reffid)
-      WHERE (a.default_account='B_ASSET_ACCT' OR b.reffid IS NOT NULL) AND a.coaid<>coalesce(b.coterm,0)
+      JOIN company0 b on (a.coaid=b.reffid)
+      WHERE (a.default_account='B_ASSET_ACCT' OR b.reffid IS NOT NULL) --AND a.coaid<>coalesce(b.coterm,0)
       AND a.coacode LIKE '1%'
       ORDER BY a.coacode, a.coacode||' '||a.coaname,a.coaid";
-
+//		myprint_r($sql);
     $rs = $base->dbquery($sql);
 
     $tpl->Assign(array(
