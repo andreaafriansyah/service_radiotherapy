@@ -981,7 +981,7 @@ class petty_cash extends modules
   }/*}}}*/
 
   function sub_setup_type($base){
-    
+//   $base->db->debug=true; 
     $tpl = $base->_get_tpl('petty_list_setup.html');
     $tpl->defineDynamicBlock(array('row'));
 	$coa		= strtoupper ($this->get_var('coa'));
@@ -1014,6 +1014,7 @@ class petty_cash extends modules
         ORDER BY gt.is_out,gt.description
       ";
 //echo "<pre>".$sql."</pre>";
+
 
 	if(!empty($this->P))	$arr=$this->P;
 	else if(!empty($this->Q))	$arr=$this->Q;
@@ -1050,13 +1051,13 @@ class petty_cash extends modules
       else $warna = '';
 
       $edit = "<a href=\"{$urladd}&pccid=".$rs->fields['pccid']."\"><img border=\"0\" src=\"images/edit_modify.gif\" title=\"edit\"></a>";
-      $cek_transaksi = $base->dbGetone("SELECT count(gltdid) FROM gl_transdetail WHERE gttid=51 AND other_id=".$rs->fields['pccid']." LIMIT 1");
-      if($cek_transaksi > 0){
+//      $cek_transaksi = $base->dbGetone("SELECT count(gltdid) FROM gl_transdetail WHERE gttid=51 AND other_id=".$rs->fields['pccid']." LIMIT 1");
+//      if($cek_transaksi > 0){
       	$btn_status = "<a href=\"#\" onClick=\"if (confirm('Active / Non Active this Type ?'))location.replace('{$urlaktif}&pccid=".$rs->fields['pccid']."'); \"><img border=\"0\" src=\"images/ceklist.gif\" title=\"Aktif / Non Aktif\"></a>";
-      }
-      else{
-      	$btn_status = "<a href=\"#\" onClick=\"if (confirm('Delete this Type ?'))location.replace('{$urldel}&pccid=".$rs->fields['pccid']."'); \"><img border=\"0\" src=\"images/delete.gif\" title=\"delete\"></a>";
-      }
+//      }
+//      else{
+//      	$btn_status = "<a href=\"#\" onClick=\"if (confirm('Delete this Type ?'))location.replace('{$urldel}&pccid=".$rs->fields['pccid']."'); \"><img border=\"0\" src=\"images/delete.gif\" title=\"delete\"></a>";
+//      }
 			$tpl->assignDynamic('row',array(
 				"VNO"			=> $no++,
 				"VDESC"			=> $rs->fields['description'],
@@ -1070,7 +1071,6 @@ class petty_cash extends modules
 			$rs->movenext();
 		}
 	}
-
  		$tpl->assign(array(
 			'TITLE'						=>  $base->getLang('SETTING TIPE TRANSAKSI KAS BANK'),
 			'Tampil'					=>	$base->getLang('Tampil'),
