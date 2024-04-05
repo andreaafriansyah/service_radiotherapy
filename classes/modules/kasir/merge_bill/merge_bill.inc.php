@@ -314,7 +314,7 @@ class merge_bill extends kasir
   
   function sub_mergeBillConfirmAct($base)
   {
-  	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//  	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
   	$idMerge = $this->get_var('idMerge');
 	$vidMerge = substr($idMerge, 0, -1);
@@ -469,6 +469,8 @@ class merge_bill extends kasir
 	if(!$rs->EOF) while(!$rs->EOF) {
 
 		if($rs->fields['regpid']){
+		$cek_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$rs->fields['regpid']);
+		if($cek_ifirm){
 			$cek_upj = $base->dbGetOne("SELECT x.confirm_pid FROM (SELECT bb.regpid, bb.pid, bb.no_reg, bb.reg_date, cc.name_real, dd.ifirm_name,
 bb.is_inpatient, ee.class_name, ff.name_short AS dept_name,
 --MAX(COALESCE(gg.confirm_pid, 0)) AS confirm_pid,
@@ -540,7 +542,7 @@ ORDER BY bb.reg_date  ) x ORDER BY x.confirm_pid = 0 DESC");
 //			die('gagal');
 			die("<script>alert('Merge Gagal, Ada penunjang yang belum di appove oleh UPJ atau Bagian Kasir , Silahkan hubungi bagian terkait');window.close();</script>");
 		}
-
+}
 		}
 
 		$sqlu = "UPDATE bill_patient_row 
