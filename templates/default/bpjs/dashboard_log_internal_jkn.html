@@ -1,0 +1,376 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="general-container">
+  <form name="frm" method="post" action="?mod=webservice_jkn_v2_head&cmd=dashboard_log_internal_jkn" style="margin:auto;width:600px;" class="centered forms">
+        <input type="hidden" name="which_filter" id="which_filter" value="{WHICH_FILTER}" />
+        <input type="hidden" name="cari" value="cari" />
+        <header>{{Dashboard Per Bulan}}</header>
+        <table width="100%">
+                <tr>
+                        <td width="15%" class="label">Pilih Tipe</td>
+                        <td>
+                                <button type="button" class="btn" onclick="showFilterHari();">Per Hari</button>
+                                <button type="button" class="btn" onclick="showFilterBulan();">Per Bulan</button>
+                        </td>
+                </tr>
+                <!-- S: FILTER PER BULAN -->
+                <tr id="filter_bulan" style="display:{DISPBULAN};">
+                        <td width="15%" class="label">Bulan</td>
+                        <td>
+                                <select name="m" id="m" style="width:150px;display:inline;">
+                                        {MONTHS}
+                                </select>
+                                <select name="y" id="y" style="width:100px;display:inline;" >
+                                        {YEARS}
+                                </select>
+                        </td>
+                </tr>
+                <!-- E: FILTER PER BULAN -->
+
+                <!-- S: FILTER PER HARI -->
+                <tr id="filter_hari" style="display:{DISPHARI};">
+                  <td width="15%" class="label">Hari</td>
+                  <td>
+                    <input type="text" class="float" style="width: 30%" name="date_per_hari" id="tgl1" value="{TGL1}" readonly="readonly" maxlength="10" size="13">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                  </td>
+                </tr>
+                <!-- E: FILTER PER HARI -->
+        </table>
+        <footer>
+                <input name="doSearch" class="btn btn-disable" id="btnLihat" type="submit" value="Lihat" disabled onclick="this.disabled=true;this.value='Please Wait';this.form.submit();">
+        </footer>
+  </form>
+</div>
+
+<div style="display:grid;grid-template-columns: 1fr; max-width:70%; margin:auto;display:{DISPCARI};">
+  <div class="card">
+    <div class="card-header">
+      <h1 style="text-align:center;padding:0;">Data Response Per Response Message</h1>
+    </div>
+    <div class="card-body">
+      <div style="max-width:600px;margin:8px auto;">
+        <canvas id="myChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h1 style="text-align:center;padding:0;">Data pasien BPJS</h1>
+    </div>
+    <div class="card-body">
+      <div style="margin:8px auto;">
+        <canvas id="myChart2"></canvas>
+      </div>
+      <div class="general-container">
+        <table class="typ1 strp" width="100%">
+          <thead>
+            <tr style="text-align:center;">
+              <th>Title</th>
+              <th>Jumlah</th>
+              <th>Deskripsi</th>
+            </tr>
+          </thead>
+          <tbody id="tbl_bd_pasien_bpjs">
+            <tr>
+              <td>Jumlah Pasien BPJS</td>
+              <td id="jum_1">-</td>
+              <td>
+                Diambil dari data Regis yang penjamin nya BPJS sesuai periode yang di pilih.
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah SEP Created Via Bridging</td>
+              <td id="jum_2">-</td>
+              <td>
+                Acuan kondisi dari <b>Laporan SEP</b> yang Status SEP nya <b>Generate From TeraMedik</b>, Dan regis nya sesuai data <b>Jumlah Pasien BPJS</b>.
+              </td>
+            </tr>
+	     <tr>
+              <td>Jumlah Antrol Yang 100% (Task ID Tambah Antrean)</td>
+              <td id="jum_8">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task Tambah Antrean nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Yang Terkirim (Task ID 1-3)</td>
+              <td id="jum_3">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 3 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Yang Terkirim (Task ID 1-4)</td>
+              <td id="jum_4">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 4 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Yang 100% (Task ID 1-5)</td>
+              <td id="jum_5">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 5 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Yang 100% (Task ID 1-6)</td>
+              <td id="jum_6">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 6 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Ynag 100% (Task ID 1-7)</td>
+              <td id="jum_7">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 7 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      <div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h1 style="text-align:center;padding:0;">Persentase Data pasien BPJS</h1>
+    </div>
+    <div class="card-body">
+      <div style="margin:8px auto;">
+        <canvas id="myChart3"></canvas>
+      </div>
+      <div class="general-container">
+        <table class="typ1 strp" width="100%">
+          <thead>
+            <tr style="text-align:center;">
+              <th>Title</th>
+              <th>Jumlah</th>
+              <th>Deskripsi</th>
+            </tr>
+          </thead>
+          <tbody id="tbl_bd_pasien_bpjs_2">
+            <tr>
+              <td>Jumlah Pasien BPJS</td>
+              <td id="jum_3_1">-</td>
+              <td>
+                Diambil dari data Regis yang penjamin nya BPJS sesuai periode yang di pilih.
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah SEP Created Via Bridging</td>
+              <td id="jum_3_2">-</td>
+              <td>
+                Acuan kondisi dari <b>Laporan SEP</b> yang Status SEP nya <b>Generate From TeraMedik</b>, Dan regis nya sesuai data <b>Jumlah Pasien BPJS</b>.
+              </td>
+            </tr>
+	    <tr>
+              <td>Jumlah Antrol Yang Terkirim (Task ID Tambah Antrean)</td>
+              <td id="jum_3_8">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task Tambah Antrean nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Yang Terkirim (Task ID 1-3)</td>
+              <td id="jum_3_3">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 3 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Yang Terkirim (Task ID 1-4)</td>
+              <td id="jum_3_4">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 4 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Yang 100% (Task ID 1-5)</td>
+              <td id="jum_3_5">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 5 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Ynag 100% (Task ID 1-6)</td>
+              <td id="jum_3_6">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 6 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+            <tr>
+              <td>Jumlah Antrol Ynag 100% (Task ID 1-7)</td>
+              <td id="jum_3_7">-</td>
+              <td>
+                Regis sesuai dengan <b>Jumlah Pasien BPJS</b>. Data yang Task 7 nya sudah terkirim (response 200 / 208).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      <div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  $(document).ready(function(){
+    var cari = '{CARI}';
+
+    if(cari == 'cari'){
+      getChart1();
+      getChart2();
+      getChart3();
+
+      switchDisableButton($('#btnLihat'));
+    }
+  });
+  function getChart1(){
+    $.ajax({
+      url: '?mod=webservice_jkn_v2&cmd=api_get_log_waktu_jkn',
+      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}'},
+      method: 'GET',
+      dataType: 'JSON',
+      success: function(res){
+        if(res.success){
+          const ctx = document.getElementById('myChart');
+          var data = res.data;
+
+          new Chart(ctx, {
+            type: 'pie',
+            responsive: true,
+            data: {
+              labels: Object.keys(data),
+              datasets: [{
+                label: ' % Jumlah ',
+                data: Object.values(data),
+              }]
+            },
+            options: {
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  align: 'start',
+                },
+              }
+            }
+          });
+        }
+      },
+      error: function(res){
+        console.log('error bang');
+      }
+    });
+  }
+
+  function getChart2(){
+    $.ajax({
+      url: '?mod=webservice_jkn_v2&cmd=api_dash_pasien_bpjs',
+      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}'},
+      method: 'GET',
+      dataType: 'JSON',
+      success: function(res){
+        var data = res.data;
+        console.log(Object.keys(data));
+        $('#jum_1').html(data.jumlah_pasien_bpjs);
+        $('#jum_2').html(data.jum_sep_create_via_bridging);
+        $('#jum_3').html(data.jum_antrol_sampai_taskid3);
+        $('#jum_4').html(data.jum_antrol_sampai_taskid4);
+        $('#jum_5').html(data.jum_antrol_selesai);
+        $('#jum_6').html(data.jum_antrol_sampai_taskid6);
+        $('#jum_7').html(data.jum_antrol_sampai_taskid7);
+	$('#jum_8').html(data.jum_antrol_terkirim);
+
+        const ctx = document.getElementById('myChart2');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['Jumlah pasien BPJS', '  Jumlah SEP created via Bridging', 'Jumlah Antrol yang terkirim', 'Jumlah antrol yang 100% (Taskid 1-3)', 'Jumlah antrol yang 100% (Taskid 1-4)', 'Jumlah antrol yang 100% (Taskid 1-5)', 'Jumlah antrol yang 100% (Taskid 1-6)', 'Jumlah antrol yang 100% (Taskid 1-7)'],
+              datasets: [{
+                label: 'Jumlah',
+                data:[data.jumlah_pasien_bpjs,data.jum_sep_create_via_bridging,data.jum_antrol_terkirim,data.jum_antrol_sampai_taskid3,data.jum_antrol_sampai_taskid4,data.jum_antrol_selesai,data.jum_antrol_sampai_taskid6,data.jum_antrol_sampai_taskid7],
+              }]
+            },
+          });
+      },
+      error: function(){
+        console.log('error bang');
+      }
+    });
+  }
+
+  function getChart3(){
+    $.ajax({
+      url: '?mod=webservice_jkn_v2&cmd=api_dash_pasien_bpjs',
+      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}'},
+      method: 'GET',
+      dataType: 'JSON',
+      success: function(res){
+        var data = res.data;
+
+        var total = parseInt(data.jumlah_pasien_bpjs);
+        var sep_via_bridging = Math.round((parseInt(data.jum_sep_create_via_bridging) / data.jumlah_pasien_bpjs) * 100);
+        var antrol_terkirim = Math.round((parseInt(data.jum_antrol_terkirim) / data.jumlah_pasien_bpjs) * 100);
+	var antrol_taskid3 = Math.round((parseInt(data.jum_antrol_sampai_taskid3) / data.jumlah_pasien_bpjs) * 100);
+        var antrol_taskid4 = Math.round((parseInt(data.jum_antrol_sampai_taskid4) / data.jumlah_pasien_bpjs) * 100);
+        var antrol_selesai = Math.round((parseInt(data.jum_antrol_selesai) / data.jumlah_pasien_bpjs) * 100);
+        var antrol_taskid6 = Math.round((parseInt(data.jum_antrol_sampai_taskid6) / data.jumlah_pasien_bpjs) * 100);
+        var antrol_taskid7 = Math.round((parseInt(data.jum_antrol_sampai_taskid7) / data.jumlah_pasien_bpjs) * 100);
+
+        $('#jum_3_1').html(total);
+        $('#jum_3_2').html(sep_via_bridging + "%");
+        $('#jum_3_8').html(antrol_terkirim + "%");
+	$('#jum_3_3').html(antrol_taskid3 + "%");
+        $('#jum_3_4').html(antrol_taskid4 + "%");
+        $('#jum_3_5').html(antrol_selesai + "%");
+        $('#jum_3_6').html(antrol_taskid6 + "%");
+        $('#jum_3_7').html(antrol_taskid7 + "%");
+
+        const ctx = document.getElementById('myChart3');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['Persentase SEP created via Bridging', 'Persentase Antrol yang terkirim', 'Persentase antrol yang 100% (Taskid 1-3)', 'Persentase antrol yang 100% (Taskid 1-4)', 'Persentase antrol yang 100% (Taskid 1-5)', 'Persentase antrol yang 100% (Taskid 1-6)', 'Persentase antrol yang 100% (Taskid 1-7)'],
+              datasets: [{
+                label: ' Persentase (%) ',
+                data:[sep_via_bridging,antrol_terkirim,antrol_taskid3,antrol_taskid4,antrol_selesai,antrol_taskid6,antrol_taskid7],
+              }]
+            },
+          });
+      },
+      error: function(){
+        console.log('error bang');
+      }
+    });
+  }
+
+  function showFilterBulan(){
+    $('#filter_bulan').show();
+    $('#filter_hari').hide();
+    $('#which_filter').val('filter_bulan');
+
+    switchDisableButton($('#btnLihat'));
+  }
+
+  function showFilterHari(){
+    $('#filter_bulan').hide();
+    $('#filter_hari').show();
+    $('#which_filter').val('filter_hari');
+
+    switchDisableButton($('#btnLihat'));
+  }
+
+  function switchDisableButton(el){
+    var checkDisable = el.attr('disabled');
+    if (checkDisable == 'disabled'){
+      el.removeClass('btn-disable');
+      el.addClass('btn-primary');
+      el.removeAttr('disabled');
+    }
+  }
+
+</script>

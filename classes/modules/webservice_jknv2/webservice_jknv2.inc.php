@@ -7546,6 +7546,259 @@ class webservice_jknv2 extends Modules
 
     return $hasil;
   } /*}}}*/
+
+	function sub_dashboard_log_internal_jkn($base) /*{{{*/
+  {
+    $tpl = $base->_get_tpl('bpjs/dashboard_log_internal_jkn.html');
+
+    $which_filter = $this->get_var('which_filter');
+    $cari = $this->get_var('cari');
+    $date_per_hari = $this->get_var('date_per_hari', date('d-m-Y'));
+
+    $dp= new dateparse;
+    $m = $this->get_var('m',date('m'));
+    $y = $this->get_var('y',date('Y'));
+
+    $tpl->assign(array(
+      'bulan' => $m,
+      'tahun' => $y,
+      'MONTHS' => $dp->get_combo_option_month_long($m),
+      'YEARS'  => $dp->get_combo_option_year($y,date('Y')-5,date('Y')+1),
+      'TGL1' => $date_per_hari,
+      'waktu_1' => $waktu == 'rs' ? 'selected' : '',
+      'waktu_2' => $waktu == 'server' ? 'selected' : '',
+      'WHICH_FILTER' => $which_filter,
+      'CARI' => $cari,
+      'DISPCARI' => $cari == 'cari' ? '' : 'none',
+      'DISPHARI' => $which_filter == 'filter_hari' ? '' : 'none',
+      'DISPBULAN' => $which_filter == 'filter_bulan' ? '' : 'none',
+      'DISPADMIN' => $this->S['userdata']->pid == 1 ? 'admin' : 'none',
+    ));
+
+    $this->tpl = $tpl;
+  }/*}}}*/
+
+  function sub_api_get_log_waktu_jkn($base) /*{{{*/
+  {
+    #$base->db->debug = 1;
+
+    $bulan = $this->get_var('bulan');
+    $tahun = $this->get_var('tahun');
+    $which_filter = $this->get_var('which_filter');
+
+    $start_date = "$tahun-$bulan-01";
+    $end_date = "$tahun-$bulan-01";
+
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-t', strtotime($end_date));
+
+    # filter date
+    if($which_filter == 'filter_hari'){
+      $date_per_hari = $this->get_var('date_per_hari');
+      $filter_date = "AND DATE(create_time) = DATE('$date_per_hari')";
+    } else {
+      $filter_date = "AND DATE(create_time) BETWEEN DATE('$start_date') AND DATE('$end_date')";
+    }
+
+    $sql_dup = "SELECT a.data_response, COUNT(a.data_response) as jumlah, a.status_code
+      FROM log_waktu_jkn a
+      WHERE 1=1
+      $filter_date
+      AND a.data_response IS NOT NULL
+      GROUP BY a.data_response,a.status_code
+      HAVING COUNT(a.data_response) > 1
+      ORDER BY a.status_code, a.data_response";
+    $rs_dup = $base->dbQuery($sql_dup);
+
+    $classification = array();
+
+    while(!$rs_dup->EOF){
+      $data_response = unserialize($rs_dup->fields['data_response']);
+      $r_message = $data_response['metadata']['message'];
+
+      $r_message = preg_replace('/[^(\x20-\x7F)\x0A\x0D]*/','', $data_response['metadata']['message']);
+
+      $status_code = $rs_dup->fields['status_code'];
+
+      if(strpos(strtolower(trim($r_message)),strtolower(trim("sudah terbit SEP"))) !== false){
+        $new_message = "Sudah terbit SEP";
+        if($classification[$new_message]){
+          $classification[$new_message] = $classification[$new_message] + $rs_dup->fields['jumlah'];
+        }
+        else {
+          $classification[$new_message] = $rs_dup->fields['jumlah'];
+        }
+        $rs_dup->moveNext();
+        continue;
+      }
+
+      if(strpos(strtolower(trim($r_message)),strtolower(trim("tidak valid / masa berlaku habis"))) !== false){
+        $new_message = "Tidak valid / Masa berlaku habis";
+        if($classification[$new_message]){
+          $classification[$new_message] = $classification[$new_message] + $rs_dup->fields['jumlah'];;
+        }
+        else {
+          $classification[$new_message] = $rs_dup->fields['jumlah'];;
+        }
+        $rs_dup->moveNext();
+        continue;
+      }
+
+      if(strpos(strtolower(trim($r_message)),strtolower(trim("belum selesai terkirim"))) !== false && strpos(strtolower(trim($r_message)),strtolower(trim("Terdapat data taskid"))) !== false){
+        $new_message = "Terdapat data taskid belum selesai terkirim";
+        if($classification[$new_message]){
+          $classification[$new_message] = $classification[$new_message] + $rs_dup->fields['jumlah'];;
+        }
+        else {
+          $classification[$new_message] = $rs_dup->fields['jumlah'];;
+        }
+        $rs_dup->moveNext();
+        continue;
+      }
+
+      if($r_message != ""){
+        if($classification[$r_message]){
+          $classification[$r_message] = $classification[$r_message] + $rs_dup->fields['jumlah'];
+        } else {
+          $classification[$r_message] = $rs_dup->fields['jumlah'];
+        }
+      }
+
+      $rs_dup->moveNext();
+    }
+
+    $result = array(
+      "success"=>true,
+      "msg"=>"Data log waktu jkn berhasil di ambil",
+    );
+
+    if($rs->EOF){
+      $result['success'] = false;
+      $result['msg'] = "Data log waktu jkn tidak ditemukan/kosong";
+    }
+
+    //myprint_r($classification);
+
+    $result['data'] = $classification;
+
+    die(json_encode($result));
+  } /*}}}*/
+
+
+  function sub_api_dash_pasien_bpjs($base) /*{{{*/
+  {
+    //$base->db->debug = 1;
+    $bulan = $this->get_var('bulan');
+    $tahun = $this->get_var('tahun');
+    $which_filter = $this->get_var('which_filter');
+
+    $start_date = "$tahun-$bulan-01";
+    $end_date = "$tahun-$bulan-01";
+
+    $start_date = date('Y-m-d', strtotime($start_date));
+    $end_date = date('Y-m-t', strtotime($end_date));
+
+    # filter date
+    if($which_filter == 'filter_hari'){
+      $date_per_hari = $this->get_var('date_per_hari');
+      $filter_date = "AND DATE(reg_date) = DATE('$date_per_hari')";
+    } else {
+      $filter_date = "AND DATE(reg_date) BETWEEN DATE('$start_date') AND DATE('$end_date')";
+    }
+
+    $result = array();
+
+    $ifirm_id_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
+    $sql_p = "SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date";
+    $rs_p = $base->dbQuery($sql_p);
+
+    # Jumlah pasien BPJS
+    $jumlah_pasien_bpjs = $rs_p->RecordCount();
+
+    $listRegpid = array();
+    while(!$rs_p->EOF){
+      array_push($listRegpid,$rs_p->fields['regpid']);
+      $rs_p->moveNext();
+    }
+
+    # Jumlah SEP yang di create via Bridging
+    $sql = "SELECT count(a.regpid) FROM verifikasi_bpjs a,regpatient b WHERE a.regpid=b.regpid AND a.regpid IN (".implode(',',$listRegpid).") AND a.is_manual IS FALSE AND a.keterangan <> 'sep susulan' and b.current_dept_nr not in (18,5)";
+    $jum_sep_create_via_bridging = $base->dbGetOne($sql);
+
+    # Jumlah Antrol yang terkirim
+    $sql = "SELECT count(x.regpid) FROM (
+      SELECT regpid FROM log_waktu_jkn
+      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      AND status = '-1'
+      AND (status_code = '200' OR status_code = '208')
+      GROUP BY regpid
+    ) x";
+    $jum_antrol_terkirim = $base->dbGetOne($sql);
+
+    # Jumlah Antrol yang 100% (sampe taskid 3)
+    $sql = "SELECT count(x.regpid) FROM (
+      SELECT regpid FROM log_waktu_jkn
+      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      AND status = '3'
+      AND (status_code = '200' OR status_code = '208')
+      GROUP BY regpid
+    ) x";
+    $jum_antrol_sampai_taskid3 = $base->dbGetOne($sql);
+
+    # Jumlah Antrol yang 100% (sampe taskid 4)
+    $sql = "SELECT count(x.regpid) FROM (
+      SELECT regpid FROM log_waktu_jkn
+      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      AND status = '4'
+      AND (status_code = '200' OR status_code = '208')
+      GROUP BY regpid
+    ) x";
+    $jum_antrol_sampai_taskid4 = $base->dbGetOne($sql);
+
+    # Jumlah Antrol yang 100% (sampe taskid 5)
+    $sql = "SELECT count(x.regpid) FROM (
+      SELECT regpid FROM log_waktu_jkn
+      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      AND status = '5'
+      AND (status_code = '200' OR status_code = '208')
+      GROUP BY regpid
+    ) x";
+    $jum_antrol_selesai = $base->dbGetOne($sql);
+
+    # Jumlah Antrol yang 100% (sampe taskid 6)
+    $sql = "SELECT count(x.regpid) FROM (
+      SELECT regpid FROM log_waktu_jkn
+      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      AND status = '6'
+      AND (status_code = '200' OR status_code = '208')
+      GROUP BY regpid
+    ) x";
+    $jum_antrol_sampai_taskid6 = $base->dbGetOne($sql);
+
+    # Jumlah Antrol yang 100% (sampe taskid 7)
+    $sql = "SELECT count(x.regpid) FROM (
+      SELECT regpid FROM log_waktu_jkn
+      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      AND status = '7'
+      AND (status_code = '200' OR status_code = '208')
+      GROUP BY regpid
+    ) x";
+    $jum_antrol_sampai_taskid7 = $base->dbGetOne($sql);
+
+    $data['jumlah_pasien_bpjs'] = $jumlah_pasien_bpjs;
+    $data['jum_sep_create_via_bridging'] = $jum_sep_create_via_bridging;
+    $data['jum_antrol_terkirim'] = $jum_antrol_terkirim;
+    $data['jum_antrol_sampai_taskid3'] = $jum_antrol_sampai_taskid3;
+    $data['jum_antrol_sampai_taskid4'] = $jum_antrol_sampai_taskid4;
+    $data['jum_antrol_selesai'] = $jum_antrol_selesai;
+    $data['jum_antrol_sampai_taskid6'] = $jum_antrol_sampai_taskid6;
+    $data['jum_antrol_sampai_taskid7'] = $jum_antrol_sampai_taskid7;
+    $result['data'] = $data;
+    $result['success'] = true;
+
+    die(json_encode($result));
+  } /*}}}*/
 }
 
 ?>
