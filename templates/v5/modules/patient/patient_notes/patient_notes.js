@@ -5039,7 +5039,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
  						if(row[6]=='t'){
  							return btnRev + btnLog + btnDel;
 						}else{
-							return btnRev + btnLog;
+							return btnLog;
 						}
           },
           targets: 5
