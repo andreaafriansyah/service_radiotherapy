@@ -18,8 +18,10 @@ upload_img_rad/*
 uploads/*
 sysmex/*
 devel/*
+migrasi/*
 medical_documents/*
 upload_pdf_bpjs/*
+tmp/*
 *.swp
 *.swn
 *.swo
