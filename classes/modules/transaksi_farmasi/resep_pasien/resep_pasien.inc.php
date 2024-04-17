@@ -171,7 +171,8 @@ class resep_pasien extends transaksi_farmasi
         }
       
         $patient = array();
-        $patient['norm']        = $this->get_medical_record_id($rs->fields['pid']);
+        // $patient['norm']        = $this->get_medical_record_id($rs->fields['pid']);
+        $patient['norm']        = $rs->fields['pid'];
         $patient['no_reg']      = $noreg;
         $patient['nama_pasien'] = $rs->fields['nama_pasien'];
         $patient['no_telp']     = $rs->fields['notlp'];
