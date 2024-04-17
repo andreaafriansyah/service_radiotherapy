@@ -2345,6 +2345,7 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 					$success = false;
 				}
 
+				@unlink($filename);
 				if ($this->get_var('close') == 't') {
 					die('<script> window.close(); </script>');
 				} else {
