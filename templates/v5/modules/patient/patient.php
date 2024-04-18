@@ -1004,16 +1004,15 @@
         'VORVKID'                         => $orvkid,
         'VTGL_VK'                         => $tgl_vk,
         'VJAM_VK'                         => $jam_vk,
-
-        'gcs'                             => $gcs,
         
         'scriptload'                      => $script_load,
         'is_gabung'                       => $is_gabung,
 
 				'CBPER_TDK'			  => $CBPER_TDK,
 
-        'weight' 													=> $weight,
-        'height' 													=> $height,
+        // 'gcs'                             => $gcs, // new layout tidak perlu
+        // 'weight'                           => $weight, // new layout tidak perlu
+        // 'height'                           => $height, // new layout tidak perlu
 
         'PVSID'                           => $this->get_var('pvsid', 0, 'int'),
 
