@@ -1618,52 +1618,29 @@ var PatientNotes = {
       let pr = $('#pr').val();
       let temperature = $('#temperature').val();
 
-			if(_AGES < 11){ //tensi tidak usah diisi
-	      if ( !weight || !height || !bmi || !bp || !bp_diastolik || !rr || !pr || !map ) {
-	        $.bigBox({
-	          title : "Isian belum lengkap",
-	          content : "Isian belum terisi semua, silakan lengkapi semua inputan yg tersedia untuk melanjutkan proses",
-	          color : "#E43C3A",
-	          icon : "fa fa-warning shake animated"
-	        });
-	        return false;
-	      } else {
-	        
-	        if($('#soap_nurse').val() == 'yes'){
-	          insertToPatientVitalSigns($('textarea[name=objective]'), true);
-	          // var txt = $('textarea[name=objective]').text();
-	          // $('#objective').editable('setValue',txt);
-	        }else{
-	          insertToPatientVitalSigns($('textarea[name=VITAL]'), true);
-	          // var txt = $('textarea[name=VITAL]').text();
-	          // $('#VITAL').editable('setValue',txt);
-						$('#VITAL').removeClass('text-danger').editable('setValue', 'Pemeriksaan Dasar / TTV Sudah Diisi');
-	        }
-	      }
-			}else{
-				if ( !weight || !height || !bmi || !bp || !bp_diastolik || !rr || !pr || !temperature || !map ) {
-          $.bigBox({
-            title : "Isian belum lengkap",
-            content : "Isian belum terisi semua, silakan lengkapi semua inputan yg tersedia untuk melanjutkan proses",
-            color : "#E43C3A",
-            icon : "fa fa-warning shake animated"
-          });
-          return false;
-        } else {
-
-          if($('#soap_nurse').val() == 'yes'){
-            insertToPatientVitalSigns($('textarea[name=objective]'), true);
-            // var txt = $('textarea[name=objective]').text();
-            // $('#objective').editable('setValue',txt);
-          }else{
-            insertToPatientVitalSigns($('textarea[name=VITAL]'), true);
-            // var txt = $('textarea[name=VITAL]').text();
-            // $('#VITAL').editable('setValue',txt);
-						$('#VITAL').removeClass('text-danger').editable('setValue', 'Pemeriksaan Dasar / TTV Sudah Diisi');
-          }
-        }
+			// _AGES < 11 tensi tidak usah diisi
+			let tensi = (_AGES < 11) ? false : !temperature;
+			if ( !weight || !height || !bmi || !bp || !bp_diastolik || !rr || !pr || !map || tensi ) {
+				$.bigBox({
+					title : "Isian belum lengkap",
+					content : "Isian belum terisi semua, silakan lengkapi semua inputan yg tersedia untuk melanjutkan proses",
+					color : "#E43C3A",
+					icon : "fa fa-warning shake animated"
+				});
+				return false;
+			} else {
+				if($('#soap_nurse').val() == 'yes'){
+					insertToPatientVitalSigns($('textarea[name=objective]'), true);
+					// var txt = $('textarea[name=objective]').text();
+					// $('#objective').editable('setValue',txt);
+				}else{
+					insertToPatientVitalSigns($('textarea[name=VITAL]'), true);
+					// var txt = $('textarea[name=VITAL]').text();
+					// $('#VITAL').editable('setValue',txt);
+					$('#VITAL').removeClass('text-danger').editable('setValue', 'Pemeriksaan Dasar / TTV Sudah Diisi');
+				}
 			}
-      
+
     });
 
 /*=================================================================================================== SETUP KONSUL =============================================*/
