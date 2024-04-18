@@ -373,59 +373,64 @@ var PatientNotes = {
       /* ambil data vital signs dari tabel patient_vital_signs */
       $.ajax({
         url: _PATH + '/modules/patient',
-        data: {cmd: 'getDataVitalSigns', JWT:_JWT, regpid:REGPID, limit:1, gcs:'t'},
+        data: {cmd: 'getDataVitalSigns', JWT:_JWT, pid:PID, regpid:REGPID, limit:1, gcs:'t'},
         dataType: 'JSON',
         cache: true,
-        success: function(data) {
-          /* set vital signs */
-          var weight = data.data[0] ? data.data[0].weight : '',
-              height = data.data[0] ? data.data[0].height : '',
-              bmi = data.data[0] ? data.data[0].bmi : '',
-              bp = data.data[0] ? (data.data[0].bp_diastolik ? data.data[0].bp + ' / ' + data.data[0].bp_diastolik : data.data[0].bp) : '',
-              pr = data.data[0] ? data.data[0].pr : '',
-              rr = data.data[0] ? data.data[0].rr : '',
-              temperature = data.data[0] ? data.data[0].temperature : '',
-              map = data.data[0] ? data.data[0].map : '';
-          var vsigns  = 'Berat Badan = ' + weight +', ';
-              vsigns += 'Tinggi Badan = ' + height + ', ';
-              vsigns += 'BMI = ' + bmi + ', ';
-              vsigns += 'Tekanan Darah = ' + bp + ', ';
-              vsigns += 'Frekuensi Nadi = ' + pr + ', ';
-              vsigns += 'Frekuensi Nafas = ' + rr + ', ';
-              vsigns += 'MAP = ' + map + ', ';
+        success: function(res) {
+          const { data: {ttv: [ttv], hasTTV} } = res;
+          let ttvText = 'Pemeriksaan Dasar / TTV Belum Diisi';
+          let textColor = 'text-danger';
 
-          // B: Harcode, Khusus RANAP & IGD Ada CGS & Plaing Level
-          if (DEPT == 5 || DEPT == 18)
-          {
-            var cgs_e = data.data[0].gcse ? data.data[0].gcse : '',
-                cgs_m = data.data[0].gcsm ? data.data[0].gcsm : '',
-                cgs_v = data.data[0].gcsv ? data.data[0].gcsv : '',
-                cgs = data.data[0].gcs ? data.data[0].gcs : '',
-                pain_level = data.data[0].pain_level ? data.data[0].pain_level : '';
+          if (hasTTV) {
+            let text_data = '';
 
-              vsigns += 'Suhu = ' + temperature + ', ';
-              vsigns += 'E = ' + cgs_e + ', ';
-              vsigns += 'M = ' + cgs_m + ', ';
-              vsigns += 'V = ' + cgs_v + ', ';
-              vsigns += 'GCS = ' + cgs + ', ';
-              vsigns += 'Skala Nyeri = ' + pain_level + ';';
+            // Tanda Vital Blood Pressure
+            text_data += `BP Systolic = ${ttv.bp}, `;
+            text_data += ttv.bp_interpretation ? `BP Interpretation = ${ttv.bp_interpretation}, ` : '';
+            text_data += `BP Diastolic = ${ttv.bp_diastolik}, `;
+            text_data += ttv.bp_diastolik_interpretation ? `BP Interpretation = ${ttv.bp_diastolik_interpretation}, ` : '';
+            text_data += ttv.structure ? `Structure = ${ttv.structure}, ` : '';
+            text_data += `MAP = ${ttv.map}, `; //[TID: 57187]
 
-							//B: TID 129025 biar dynamic tinggal nambah var di moreTTV, ripuh gaes atuh 1 1 mah
-							Object.keys(PatientNotes.vars.moreTTV).forEach(function (field) {
-								let label = PatientNotes.vars.moreTTV[field].label;
-								let value = data.data[0]?.[field];
-								vsigns += `${label} = ${value}, `;
-							});
+            // Tanda Vital Heart Rate
+            text_data += `Pulse Rate = ${ttv.pr}, `;
+            text_data += ttv.pr_interpretation ? `PR Interpretation = ${ttv.pr_interpretation}, ` : '';
 
-							vsigns = vsigns.trim().replace(/,$/, '') + ';';
-							//E: TID 129025
+            // Tanda Vital Respiration Rate
+            text_data += `Respiration Rate = ${ttv.rr}, `;
+            text_data += ttv.rr_interpretation ? `RR Interpretation = ${ttv.rr_interpretation}, ` : '';
+
+            // Tanda Vital Body Temperature
+            text_data += `Temp = ${ttv.temperature}, `;
+            text_data += ttv.temperature_interpretation ? `Temp Interpretation = ${ttv.temperature_interpretation}, ` : '';
+
+            // Tanda Vital Oxygen Saturation
+            text_data += `Oxygen Saturation = ${ttv.oxygen_saturation}, `;
+            text_data += ttv.oxygen_saturation_interpretation ? `OS Interpretation = ${ttv.oxygen_saturation_interpretation}, ` : '';
+
+            text_data += `Height/Length = ${ttv.height}, `;
+            text_data += `Weight = ${ttv.weight}, `;
+            text_data += `BMI = ${ttv.bmi}, `;
+            text_data += ttv.bmi_interpretation ? `BW Interpretation = ${ttv.bmi_interpretation}, ` : '';
+            text_data += parseInt(ttv.head_circumference) ? `Head Circumference = ${ttv.head_circumference}, ` : '';
+            text_data += parseInt(ttv.arm_circumference) ? `Arm Circumference = ${ttv.arm_circumference}, ` : '';
+            text_data += parseInt(ttv.waist_circumference) ? `Waist Circumference = ${ttv.waist_circumference}, ` : '';
+            text_data += parseInt(ttv.hip_circumference) ? `Hip Circumference = ${ttv.hip_circumference}, ` : '';
+            text_data += ttv.gcse ? `Eye Response = ${ttv.gcse}, ` : '';
+            text_data += ttv.gcsv ? `Verbal Response = ${ttv.gcsv}, ` : '';
+            text_data += ttv.gcsm ? `Motoric Response = ${ttv.gcsm}, ` : '';
+            text_data += ttv.gcs ? `GCS Score = ${ttv.gcs}, ` : '';
+            text_data += ttv.pain_level ? `Pain Level = ${ttv.pain_level}` : '';
+
+            $('textarea[name=VITAL]').text(text_data);
+
+            ttvText = 'Pemeriksaan Dasar / TTV Sudah Diisi';
+            textColor = '';
           }
-          else
-            vsigns += 'Suhu = ' + temperature + ';';
-          // E: Harcode, Khusus RANAP & IGD Ada CGS & Plaing Level
 
-          $('#VITAL').editable('setValue',vsigns);
-          $('textarea[name=VITAL]').text(vsigns);
+          // $('#VITAL').editable('setValue',vsigns);
+          // $('textarea[name=VITAL]').text(vsigns);
+          $('#VITAL').addClass(textColor).editable('setValue', ttvText);
         }
       });
 
@@ -1152,16 +1157,16 @@ var PatientNotes = {
           $('button').attr('disabled','disabled');
 
           let resep_notes = '';
-          let tot_resep_nonracikan = document.getElementById('tot_resep_nonracikan').value;
-          let tot_resep_racikan = document.getElementById('tot_resep_racikan').value;
-
-          if( tot_resep_nonracikan != '' )
+          let tot_resep_nonracikan = $('#tot_resep_nonracikan').val();
+          let tot_resep_racikan = $('#tot_resep_racikan').val();
+          
+          if( tot_resep_nonracikan != '' && tot_resep_nonracikan !== 'undefined')
             resep_notes =`Resep dengan ${tot_resep_nonracikan} item`;
 
-          if( tot_resep_racikan != '0' )
+          if( tot_resep_racikan != '0' && tot_resep_racikan !== 'undefined' )
             resep_notes +=` dan ${tot_resep_racikan} racikan`;
 
-          if(resep_notes !='')
+          if(resep_notes != '')
             resep_notes += ' sudah diorder ke Farmasi';
 
           $.ajax({
@@ -1603,17 +1608,16 @@ var PatientNotes = {
 
     /* input vital sign */
     $(document).off('click', '#inputTtv').on('click', '#inputTtv', function(){
+      let bp = $('#bp').val();
+      let bp_diastolik = $('#bp_diastolik').val();
+      let map = $('#map').val();
+      let weight = $('#weight').val();
+      let height = $('#height').val();
+      let bmi = $('#bmi').val();
+      let rr = $('#rr').val();
+      let pr = $('#pr').val();
+      let temperature = $('#temperature').val();
 
-      var weight = $('#weight').val();
-      var height = $('#height').val();
-      var bmi = $('#bmi').val();
-      var bp = $('#bp').val();
-      var bp_diastolik = $('#bp_diastolik').val();
-      var rr = $('#rr').val();
-      var pr = $('#pr').val();
-      var temperature = $('#temperature').val();
-      var map = $('#map').val();
-			
 			if(_AGES < 11){ //tensi tidak usah diisi
 	      if ( !weight || !height || !bmi || !bp || !bp_diastolik || !rr || !pr || !map ) {
 	        $.bigBox({
@@ -1627,12 +1631,13 @@ var PatientNotes = {
 	        
 	        if($('#soap_nurse').val() == 'yes'){
 	          insertToPatientVitalSigns($('textarea[name=objective]'), true);
-	          var txt = $('textarea[name=objective]').text();
+	          // var txt = $('textarea[name=objective]').text();
 	          // $('#objective').editable('setValue',txt);
 	        }else{
 	          insertToPatientVitalSigns($('textarea[name=VITAL]'), true);
-	          var txt = $('textarea[name=VITAL]').text();
-	          $('#VITAL').editable('setValue',txt);
+	          // var txt = $('textarea[name=VITAL]').text();
+	          // $('#VITAL').editable('setValue',txt);
+						$('#VITAL').removeClass('text-danger').editable('setValue', 'Pemeriksaan Dasar / TTV Sudah Diisi');
 	        }
 	      }
 			}else{
@@ -1648,12 +1653,13 @@ var PatientNotes = {
 
           if($('#soap_nurse').val() == 'yes'){
             insertToPatientVitalSigns($('textarea[name=objective]'), true);
-            var txt = $('textarea[name=objective]').text();
+            // var txt = $('textarea[name=objective]').text();
             // $('#objective').editable('setValue',txt);
           }else{
             insertToPatientVitalSigns($('textarea[name=VITAL]'), true);
-            var txt = $('textarea[name=VITAL]').text();
-            $('#VITAL').editable('setValue',txt);
+            // var txt = $('textarea[name=VITAL]').text();
+            // $('#VITAL').editable('setValue',txt);
+						$('#VITAL').removeClass('text-danger').editable('setValue', 'Pemeriksaan Dasar / TTV Sudah Diisi');
           }
         }
 			}

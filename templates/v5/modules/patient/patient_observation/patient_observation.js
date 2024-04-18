@@ -383,40 +383,44 @@ var PatientObservation = {
 
 		$.ajax({
 			url: _PATH + '/modules/patient',
-			data: {cmd: 'getDataVitalSigns', regpid:_REGPID, limit:1000, JWT: _JWT},
+      data: {cmd: 'getDataVitalSigns', pid: _PID, regpid:_REGPID, limit:1000, JWT: _JWT},
 			dataType: 'JSON',
-			success: function(d) {
+      success: function(res) {
 
-				if ( d.success ) {
+        const { data: {ttv} } = res;
 
-					for (i=0;i<=(d.data.length-1);i++)
-					{
-						d.data[i][0] = d.data[i]['tgl'];
-						d.data[i][1] = d.data[i]['weight'];
-						d.data[i][2] = d.data[i]['height'];
-						d.data[i][3] = d.data[i]['bmi'];
-						d.data[i][4] = d.data[i]['bp'];
-						d.data[i][5] = d.data[i]['bp_diastolik'];
-						d.data[i][6] = d.data[i]['rr'];
-						d.data[i][7] = d.data[i]['pr'];
-						d.data[i][8] = d.data[i]['temperature'];
-            d.data[i][9] = d.data[i]['gcse'];
-            d.data[i][10] = d.data[i]['gcsm'];
-            d.data[i][11] = d.data[i]['gcsv'];
-            d.data[i][12] = d.data[i]['gcs'];
-            d.data[i][13] = d.data[i]['pain_level'];
-            d.data[i][14] = d.data[i]['spo2']; // TID 129025
-						d.data[i][15] = d.data[i]['entry_by'];
-					}
+        if (!res.success) {
+          return;
+        }
 
-					if ( ! $.fn.DataTable.isDataTable( '#tblVitalSign' ) ) {
-						PatientObservation.setVitalSignDatatable(d.data);
-					} else {
-						$('#tblVitalSign').DataTable().clear().draw();
-						$('#tblVitalSign').DataTable().rows.add(d.data);
-						$('#tblVitalSign').DataTable().draw();
-					}
-				}
+        let ttvData = [];
+        ttv.forEach((vital) => {
+          ttvData.push([
+            vital.tgl,
+            vital.weight,
+            vital.height,
+            vital.bmi,
+            vital.bp,
+            vital.bp_diastolik,
+            vital.rr,
+            vital.pr,
+            vital.temperature,
+            vital.oxygen_saturation,
+            vital.gcse,
+            vital.gcsm,
+            vital.gcsv,
+            vital.gcs,
+            vital.pain_level,
+          ]);
+        });
+
+        if ( ! $.fn.DataTable.isDataTable( '#tblVitalSign' ) ) {
+          PatientObservation.setVitalSignDatatable(ttvData);
+        } else {
+          $('#tblVitalSign').DataTable().clear().draw();
+          $('#tblVitalSign').DataTable().rows.add(ttvData);
+          $('#tblVitalSign').DataTable().draw();
+        }
 			}
 		});
 	},
