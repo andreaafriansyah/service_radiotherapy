@@ -305,9 +305,9 @@ function hitungTotal(from) {
     var other_cost  = parseFloat(document.getElementById('other_cost').value);
         other_cost  = parseFloat(other_cost.formatMoney(2,'.',''));     
     var grand_total = parseFloat(total) + parseFloat(ppnRp) + other_cost;
-    
+ 		   
     if(from=='') document.getElementById('diskon').value      = diskon;
-    document.getElementById('ppn_rp').value      = parseFloat(ppnRp.formatMoney(2,',',''));
+    document.getElementById('ppn_rp').value      = parseFloat(ppnRp);
     document.getElementById('grand_total').value = parseFloat(grand_total).toFixed(2);//Math.round(grand_total);//parseFloat(grand_total.formatMoney(2,',',''));
 		if(ppn_rps != 0 && from == ''){
 			document.getElementById('ppn_persen').value = Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
@@ -377,10 +377,11 @@ function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harg
     newCell.innerHTML = "<input type='text' name='amount[]' id='amount[]' value='"+amount+"' size='19' onkeypress=\"cek_angka(event);\" onkeyup=\"hitungTotal('"+lastRow+"');\" style='text-align:right;' readonly='readonly'/>";
     newCell.align ="right";
     
-    hitungTotal('');
 		if(ppn != 0){
-			document.getElementById('ppn_rps').value = ppn;
+      document.getElementById('ppn_rps').value = ppn;
     }
+
+    hitungTotal('');
 
 }
 

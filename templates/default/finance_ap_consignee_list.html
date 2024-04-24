@@ -5,6 +5,81 @@
             $("#legend").slideToggle();
         });
     });
+		function check_ap(ref)
+  {
+    var chkAll = document.getElementById('chk_ap_all');
+    var checks = document.getElementsByName('chk_ap');
+    var boxLength = checks.length;
+    var allChecked = false;
+    var totalChecked = 0;
+    var gltidnya = document.getElementById('gltidnya');
+    var gltid = '0';
+
+    //proses checklist
+    if ( ref == 1 ) { //all
+        if ( chkAll.checked == true ) {
+            for ( i=0; i < boxLength; i++ )
+                checks[i].checked = true;
+        } else {
+            for ( i=0; i < boxLength; i++ )
+                checks[i].checked = false;
+        }
+    } else { //partial
+        for ( i=0; i < boxLength; i++ ) {
+            if ( checks[i].checked == true ) {
+                allChecked = true;
+                continue;
+            } else {
+                allChecked = false;
+                break;
+            }
+        }
+        if ( allChecked == true )
+            chkAll.checked = true;
+        else
+            chkAll.checked = false;
+    }
+
+    for ( j=0; j < boxLength; j++ )
+    {
+        if ( checks[j].checked == true ) {
+            totalChecked++;
+            gltid = gltid+','+checks[j].value;
+        }
+    }
+
+    gltidnya.value=gltid;
+  }
+
+  function print_voucher() {
+      var gltid_all = document.getElementById('gltidnya').value;
+
+      NewWindow('cetak.php?mod=finance_ap_noheader&cmd=print_voucher_pengajuan_ap&gltid='+gltid_all, 'print voucher pengajuan ap', 800, 500, 'yes');
+  }
+
+    function printCheck(){
+        var chk_print = $(".chk_print");
+        var data = '';
+        chk_print.each(function(e){
+            if(chk_print[e].checked){
+                if(chk_print[e].value != '')
+                    data += chk_print[e].value+",";
+            }
+        });
+        if(data)
+            NewWindow('cetak.php?mod=finance_ap_noheader&cmd=print_reg_invoice&is_all=t&hiid='+data,'print voucher pengajuan ap',800,500,'yes');
+        else
+            alert("Tidak ada data !!");
+        //console.log(chk_print[1].checked);
+    }
+
+    function chkAll(is_checked){
+        if(is_checked){
+            $(".chk_print").attr("checked","checked");
+        }else{
+            $(".chk_print").removeAttr("checked");
+        }
+    }
 </script>
 <div class="general-container">
 
@@ -60,11 +135,18 @@
                     <input type="text" name="key" id="key" size="75" value="{VKEY}" />
                 </div>
             </fieldset>
+						<fieldset class="thd">
+                <div>
+                    <label>Supplier</label>
+                    {CB_SUPP}
+                </div>
+            </fieldset>
         </div>
         <footer>
             <div class="left">
                 <input class="btn btn-default" type="button" name="btn_xls" value="Simpan Ke Excel" onclick="frm.xls.value='yes';frm.submit();" />
                 <input class="btn btn-default" type="button" name="btn_new" value="{New}" onclick="window.location.replace('?mod=finance_ap&cmd=input_ap_consignee');" />
+								 <input class="btn btn-default" type="button" name="btn_voucher" id="btn_voucher" value="Print Voucher" onClick="print_voucher();" style="{DISP_VCHR}" >
             </div>
             <input class="btn btn-primary" type="submit" name="btn_view" value="Lihat" onclick="frm.xls.value=''" />
         </footer>
@@ -103,6 +185,14 @@
             <th>Jumlah</th>
             <th>Note</th>
             <th>Status</th>
+						<th style="text-align:center;">
+                    <input class="btn btn-default" type="button" onclick="printCheck();" value="Print"><br>
+                    <input type="checkbox" onClick="chkAll(this.checked);" />
+                </th>
+						<th style="{DISP_VCHR}">
+                    <input type="checkbox" name="chk_ap_all" id="chk_ap_all" value="{VGLTIDNYA}" onClick="check_ap(1);">
+                    <input type="hidden" name="gltidnya" id="gltidnya" value="0">
+                </th>
         </tr>
     </thead>
     <tbody>
@@ -117,7 +207,14 @@
             <td>{VFAKPAJAK}</td>
             <td align="right">{VJUMLAH}</td>
             <td>{VNOTE}</td>
-            <td align="center">{VSTATUS}</td>
+            <td align="center">{VSTATUS}
+						<img src="images/icon/tb_print.png" style="cursor: pointer;" onclick="NewWindow('cetak.php?mod=finance_ap_noheader&cmd=print_voucher_pengajuan_ap&gltid={VGLTID}','print voucher pengajuan ap',800,500,'yes');" title="voucher pengajuan" />
+						<img src="images/icon/print.gif" style="cursor: pointer;" onclick="NewWindow('cetak.php?mod=finance_ap_noheader&cmd=print_reg_invoice&hiid={hiid}','print voucher pengajuan ap',800,500,'yes');" title="print tanda terima faktur" />
+</td>
+						<td align="center">
+                    <input type="checkbox" value="{hiid}" class="chk_print" />
+                </td>
+						<td style="{DISP_VCHR}" align="center">{VCHK_AP}</td>
         </tr>
         <!-- END DYNAMIC BLOCK: row -->
     </tbody>

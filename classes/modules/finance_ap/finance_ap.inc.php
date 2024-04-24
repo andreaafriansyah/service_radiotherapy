@@ -657,11 +657,16 @@ class finance_ap extends modules
         $tgl1 = $this->get_var('tgl1', date('01-m-Y'));
         $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
         $cb_status = $this->get_var('status', '0');
+				$coid = $this->get_var('coid');
+
+				$sql_supp = "SELECT nama_supp, coid FROM mst_supplier ORDER BY UPPER(nama_supp)";
+		    $rs_supp = $base->dbQuery($sql_supp);
+    		$cb_supp = $rs_supp->GetMenu2('coid', $coid, true, false, 0, "class='textbox' id='coid'");
 
         $tpl->assign(array('TITLE' => $base->getLang('List A/P Purchasing Consignee Invoice'),
             'Tipe Pencarian' => $base->getLang('Tipe Pencarian'), 'Tanggal Awal' => $base->
             getLang('Tanggal Awal'), 'Tanggal Akhir' => $base->getLang('Tanggal Akhir'),
-            'VKEY' => $key, 'VTGL1' => $tgl1, 'VTGL2' => $tgl2, 'Views' => $base->getLang('Views'),
+            'VKEY' => $key, 'VTGL1' => $tgl1, 'VTGL2' => $tgl2, 'Views' => $base->getLang('Views'),'DISP_VCHR'     => $coid != '' ? '' : "display: none;",'CB_SUPP'       => $cb_supp,
             'New' => $base->getLang('New'), 'All' => $base->getLang('All'), 'Not Processed' =>
             $base->getLang('Not Processed'), 'Rejected' => $base->getLang('Rejected'),
             'Approved' => $base->getLang('Approved'), 'TIPE1' => ($tipe_cari == 'kode_ap') ?
@@ -685,6 +690,8 @@ class finance_ap extends modules
         if (($tipe_cari == 'supplier') && ($key != ''))
             $addSQL = " AND UPPER(c.nama_supp) LIKE UPPER('%$key%')";
 
+				if ($coid != "") $addSQL = " AND c.coid = ".$coid;
+
 
         if ($tgl1 != '' && $tgl2 != '')
         {
@@ -705,7 +712,7 @@ class finance_ap extends modules
 
 
         $sql = "SELECT a.gltid, a.trans_date AS tgl_ap, a.reff_date AS tgl_due, a.reff_code AS kode_ap,
-                   a.reff_name AS kode_po, c.nama_supp, a.recurring_note AS ket, a.glstatus, b.credit AS jumlah, a.other_text
+                   a.reff_name AS kode_po, c.nama_supp, a.recurring_note AS ket, a.glstatus, b.credit AS jumlah, a.other_text,a.other_data2
             FROM gl_trans a
             INNER JOIN gl_transdetail b ON(a.gltid=b.gltid AND b.gttid_type=6)
             INNER JOIN mst_supplier c ON (a.coid=c.coid)
@@ -786,13 +793,13 @@ class finance_ap extends modules
                     $rs->fields['kode_po'] . "');\"/>";
                 $mystatus = "Approved";
             }
-
+						$chk_ap = "<input type='checkbox' name='chk_ap' id='chk_ap[]' value='".$rs->fields['gltid']."' onClick='check_ap(2);' />" ;
             $tpl->assignDynamic('row', array('VNO' => ++$no, 'VAP_DATE' => date('d-m-Y',
                 strtotime($rs->fields['tgl_ap'])), 'VDUE_DATE' => date('d-m-Y', strtotime($rs->
                 fields['tgl_due'])), 'VKODE_AP' => $rs->fields['kode_ap'], 'VKODE_PO' => $rs->
                 fields['kode_po'], 'VSUPPLIER' => $rs->fields['nama_supp'], 'VJUMLAH' =>
-                number_format($rs->fields['jumlah'], 0, ',', '.'), 'VNOTE' => $rs->fields['ket'],
-                'VSTATUS' => ($this->get_var('xls') == 'yes') ? $mystatus : $status, 'VFAKPAJAK' => $rs->fields['other_text'],));
+                number_format($rs->fields['jumlah'], 0, ',', '.'), 'VNOTE' => $rs->fields['ket'],'VGLTID' => $rs->fields['gltid'],'hiid'      => $rs->fields['other_data2'],
+                'VSTATUS' => ($this->get_var('xls') == 'yes') ? $mystatus : $status, 'VFAKPAJAK' => $rs->fields['other_text'],'VCHK_AP'       => $chk_ap,));
 
             $tpl->parseConcatDynamic('row');
             $rs->movenext();
@@ -6226,7 +6233,7 @@ $pilih		= "";
 
   function sub_input_ap_consignee_act($base) /*{{{*/
 	{
-				// if($this->S['userdata']->pid=='1')$base->db->debug = true;
+	//			 if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $base->db->beginTrans();
         $base->kcfg['soft_error'] = true;
         #$lock_sql = "SELECT * FROM global_setup WHERE  setup_group='lock' AND setup_name='inventory_related' FOR UPDATE";
@@ -6300,6 +6307,7 @@ $pilih		= "";
                                     (SELECT kode_brg,sum(vol) as total_ap, other_value --SUM(vol) AS total_ap
                                         FROM gl_transdetail 
                                         WHERE gttid=6 AND kode_brg='".$kode_brg[$id]."' AND gttid_type=1
+																				AND other_reff_code = '$kode_po'
                                         GROUP BY kode_brg,other_value
                                   )b ON (a.kode_brg=b.kode_brg AND a.gltdid = b.other_value)
                             WHERE gttid IN(10,55) AND a.kode_brg='".$kode_brg[$id]."' AND a.kode_satuan NOTNULL 
@@ -12635,7 +12643,7 @@ $pilih		= "";
             if ($nama_brg != '')
                 $addsql3 .= " AND LOWER(e.nama_brg) LIKE LOWER('%$nama_brg%')";
             if ($coid != '')
-                $addsql2 = " AND d.coid=$coid";
+                $addsql2 = " AND c.coid=$coid";
       
             if($belum_ap=='yes')
                 $addsql .= " AND b.banyak - COALESCE(ap.qty_ap,0) > 0";///" AND j.other_reff_code ISNULL";
@@ -12650,7 +12658,7 @@ $pilih		= "";
                 FROM spb_gudang_besar a
                 INNER JOIN spb_gudang_besar_d b ON (a.po_id=b.po_id)
                 INNER JOIN mst_supplier c ON (a.kode_supp=c.kode_supp {$addsql1})
-                INNER JOIN gl_transdetail d ON (a.kode_spbgb=d.other_reff_code AND d.gttid=5 {$addsql2})
+                LEFT JOIN gl_transdetail d ON (a.kode_spbgb=d.other_reff_code AND d.gttid=5)
                 INNER JOIN mst_barang e ON (e.kode_brg=b.kode_brg {$addsql3})
                 INNER JOIN mst_kel_brg f ON (e.kel_brg=f.kel_brg AND f.is_consignee='t')
                 ---LEFT JOIN (SELECT other_reff_code FROM gl_transdetail d WHERE gttid=6 AND gttid_type=6 {$addsql2} GROUP BY other_reff_code) j ON j.other_reff_code=a.kode_spbgb
@@ -12659,7 +12667,7 @@ $pilih		= "";
                            WHERE gttid=6 AND gttid_type=1 AND coid=$coid 
                            GROUP BY kode_brg, other_reff_code) ap ON ap.kode_brg=b.kode_brg AND a.kode_spbgb=ap.other_reff_code
                 LEFT JOIN gl_currency g ON (g.gcid=d.gcid)
-                WHERE 1=1 {$addsql}
+                WHERE 1=1 {$addsql} {$addsql2}
                 GROUP BY a.po_id, a.kode_spbgb, c.nama_supp, a.totalall, b.gcid, b.curr_rate, 
                          g.isocode, g.fmtcode, a.tgl_spbgb, c.coid, a.keterangan, a.term
                 ORDER BY a.tgl_spbgb";
@@ -15298,13 +15306,13 @@ function sub_aging_ap_old($base)/*{{{*/
             WHERE h.hiid=$hiid
             ORDER BY a.gaaid";
     */
-    $sql = "SELECT h.*, a.*,g.log_data as no_grn,TO_CHAR(a.mydate,'DD-MM-YYYY') AS tgl, h.faktur_pajak AS my_faktur_pajak
+    $sql = "SELECT DISTINCT h.*, a.*,COALESCE(g.log_data,(SELECT reff_code FROM gl_transdetail WHERE gttid=5 AND gttid_type = 0 AND other_reff_code = g.other_reff_code)) as no_grn,TO_CHAR(a.mydate,'DD-MM-YYYY') AS tgl, h.faktur_pajak AS my_faktur_pajak
                 ,b.isocode||' ('||b.fmtcode||')' AS curr
                 ,c.nama_supp AS coname
                 ,coalesce(d.other_id||' - ','')|| d.name_real AS nama
                 ,f.disc AS disc_rp, f.ppn, f.other_cost AS bi_materai, f.pph, f.ongkir
                 ,f.tot_inv, f.gltid, h.no_invoice,f.ots_dp, f.cicilan,f.retur,x.retur_detail,x.kode_retur,x.tgl_retur, get_name(h.create_id) AS user_create
-                , g.other_reff_code
+                , g.other_reff_code,g.reff_code as no_app
             FROM header_invoice h  
                 INNER JOIN gl_ap_ar a ON(a.id_group=h.hiid)
                 JOIN gl_currency b ON (a.gcid=b.gcid)
@@ -15406,6 +15414,7 @@ function sub_aging_ap_old($base)/*{{{*/
         'VNO'         => $no++,
         'VPO'         => $rs->fields['other_reff_code'],
         'VGRN'        => $rs->fields['no_grn'],
+				'VAPP'        => $rs->fields['no_app'],
         'VKODERETUR'  => $rs->fields['kode_retur'],
         'VTGLRETUR'   => $rs->fields['tgl_retur'],
         'VINV'        => $rs->fields['ref_text'],
@@ -25114,7 +25123,7 @@ Order by s.nama_supp
 
         if ($hcid)
           $addSQL .= " AND f.hcid = ".$hcid;
-      $sql = "SELECT a.bpid,mybill.mydate,mybill.tot_bill,mybill.ar,d.bill_date, b.no_reg, b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) AS nama_pasien,
+      $sql = "SELECT x.paydate,a.bpid,mybill.mydate,mybill.tot_bill,mybill.ar,d.bill_date, b.no_reg, b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) AS nama_pasien,
             a.description, (CASE WHEN b.is_inpatient = 't' THEN 'IP' ELSE 'OP' END) AS type_reg, a.amount, a.potongan,
             a.discount, a.cost_jp, a.is_paket, a.title,
             (CASE WHEN b.is_inpatient='f' THEN '<b>'||e.name_formal||'</b>'
@@ -25153,7 +25162,15 @@ Order by s.nama_supp
 							LEFT JOIN or_order_dokter ood2 ON (ood.ooid = ood2.ooid AND ood.ootid = ood2.ootid AND (CASE WHEN a.bphid = 10 THEN ood2.status_dokter = 8 WHEN a.bphid = 11 THEN ood2.status_dokter = 4 ELSE ood2.status_dokter = 0 END))
 							JOIN bill_patient_header g ON (a.bphid = g.bphid)
 							JOIN insurance_firm h ON (b.ifirm_id = h.ifirm_id)
-              WHERE a.cost_jp <> 0 AND b.ifirm_id IS NOT NULL AND DATE(mybill.mydate) BETWEEN DATE('$tgl1') AND DATE('$tgl2') $addSQL
+							JOIN (
+								SELECT MAX(DATE(j.trans_date)) as paydate,i.regpid
+								FROM gl_transdetail i
+								JOIN gl_trans j ON (i.gltid = j.gltid)
+								WHERE DATE(j.trans_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+								AND j.gttid = 21 AND i.regpid IS NOT NULL
+								GROUP BY i.regpid
+							) x ON (b.regpid = x.regpid)
+              WHERE a.cost_jp <> 0 AND b.ifirm_id IS NOT NULL AND DATE(x.paydate) BETWEEN DATE('$tgl1') AND DATE('$tgl2') $addSQL
 							AND COALESCE(mybill.ar,0) = COALESCE(mybill.tot_bill,0)
 							AND COALESCE(mybill.ar,0) <> 0
               ORDER BY DATE(d.bill_date) DESC, DATE(a.input_date) DESC, nama_pasien, a.description";
@@ -25209,6 +25226,7 @@ Order by s.nama_supp
             'VNO'       => $no++,
             'VTGLBILL'  => $dp->dbtstamp2stringlong($rs->fields['bill_date']),
 						'VTGLAR'    => $dp->dbtstamp2stringlong($rs->fields['mydate']),
+						'VTGLPAR'   => $dp->dbtstamp2string($rs->fields['paydate']),
             'VNOREG'    => $rs->fields['no_reg'],
             'VNORM'     => $this->get_medical_record_id($rs->fields['pid']),
             'VNAMAPAS'  => $rs->fields['nama_pasien'],
