@@ -3959,7 +3959,7 @@ class resep_elektronik extends penggunaan_obat
                 LEFT JOIN vhotel_allbed f ON (c.current_bed_nr = f.hbid)
                 LEFT JOIN department g ON (g.did=c.current_bed_nr)
             WHERE 1=1 AND c.pid=$pid /*AND a.asal_pasien='RAWAT JALAN'*/ $addsql
-            ORDER BY a.create_time";
+            ORDER BY a.create_time DESC";
     #echo $sql;
     if(!empty($this->P))
       $arr=$this->P;
