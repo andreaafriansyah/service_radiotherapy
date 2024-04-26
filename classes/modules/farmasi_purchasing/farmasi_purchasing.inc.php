@@ -137,7 +137,7 @@ class farmasi_purchasing extends modules
 
   function sub_list_pr ($base)/*{{{*/
   {
-  //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
   	
   	$list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
@@ -277,12 +277,16 @@ class farmasi_purchasing extends modules
     else
         $addJoin = " AND (f.is_log='f' OR f.is_log IS NULL)";
 
-    if($hide_ex=='t'){
-	$addsql .= " ";
-    }else {
-	$date_now = date('Y-m-d');
-	$addsql .= " AND (date('$date_now') - DATE(a.tgl_spbgk)) < 30";
-    }
+  if($hide_ex=='t'){
+		$addsql .= " ";
+  }else {
+		if($tgl1!= '' && $tgl2!=''){
+			$addsql .= " AND date(a.tgl_spbgk) BETWEEN '$tgl1' AND '$tgl2'";
+		}else{
+			$date_now = date('Y-m-d');
+			$addsql .= " AND (date('$date_now') - DATE(a.tgl_spbgk)) < 1";
+		}
+  }
 
 
     //cv 160415
@@ -459,7 +463,8 @@ class farmasi_purchasing extends modules
         $tpl->assign('row',"<tr><td colspan='10'>".$base->getLang('Data tidak ditemukan')."</td></tr>");
     
     $no_next = $this->get_var('no_next',0);
-    $no=1*$arr['row']*$base->kcfg['maxnum'];
+//		echo $this->get_var('row')." | ".$base->kcfg['maxnum'];
+    $no=(1*$this->get_var('row'))*$base->kcfg['maxnum'];
     $det=0;
     $kode = '';
     while(!$rs->EOF)
@@ -517,7 +522,7 @@ class farmasi_purchasing extends modules
             $no++;
             $no_next++;
             $tpl->assignDynamic('row',array(
-              'no'    => $no_next,
+              'no'    => $no,
 							'kode_brg'  => $rs->fields['kode_brg'],
 							'nama_brg'  => $rs->fields['nama_brg'],
               'kode'  => $rs->fields['kode'],
@@ -556,7 +561,7 @@ class farmasi_purchasing extends modules
 	          $no++;
 	          $no_next++;
 	          $tpl->assignDynamic('row',array(
-	            'no'    => $no_next,
+	            'no'    => $no,
 	            'kode'  => $rs->fields['kode'],
 	            'room'  => $rs->fields['room'],
 	            'date'  => $rs->fields['tgl_spbgk'],
@@ -2188,7 +2193,7 @@ class farmasi_purchasing extends modules
       }else{
         $asset_txt = '';
       }
-
+//			echo $rs->fields['harga'];die();
       $tpl->assignDynamic('row',array(
         'VID'              => $id++,
         'VNO'              => ++$no,
@@ -5305,7 +5310,7 @@ class farmasi_purchasing extends modules
   
   function sub_act_pesanPO($base)/*{{{*/
   { 
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  //   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
   $u = new User($base,'auth');
   $u->Q['cmd'] = 'pesan';
@@ -5483,11 +5488,19 @@ class farmasi_purchasing extends modules
                          ".$disc.",".$diskon_rp.",".$subtot_rp[$id].",".$ppn.",".$ppn_rp.",".$ongkir.",".$gcid.",".$curr_rate.",".$lodid_lab.",".$tipe_barang[$id].",'".$kode_pabrik."')";
           $ok  = $base->dbquery($sql);
 				
-					if($harga_awal[$id] != $harga_satuan[$id]){
-            $get_harga_kecil = $base->dbGetOne("SELECT SUM( ".$harga_satuan[$id]." / (".$jumlah[$id]."*isikecil) ) FROM barang_satuan WHERE kode_brg = '".$kode_brg[$id]."' AND kode_satuan = '".$kode_satuan[$id]."' ");
+	//				if($harga_awal[$id] != $harga_satuan[$id]){
+						$get_satuan_kecil = $base->dbGetOne("SELECT kode_satuan FROM mst_barang WHERE kode_brg = '".$kode_brg[$id]."'");
+						if($get_satuan_kecil != $kode_satuan[$id]){
+            	$get_harga_kecil = $base->dbGetOne("SELECT SUM( ".$harga_satuan[$id]." / isikecil)  FROM barang_satuan WHERE kode_brg = '".$kode_brg[$id]."' AND kode_satuan = '".$kode_satuan[$id]."' ");
+						}else{
+							$get_harga_kecil = $base->dbGetOne("SELECT SUM( ".$harga_satuan[$id]." * isikecil ) FROM barang_satuan WHERE kode_brg = '".$kode_brg[$id]."' AND kode_satuan = '".$kode_satuan[$id]."' ");
+						}
             $get_harga_supp = $base->dbGetOne("SELECT harga FROM obatsupplier WHERE kode_brg = '".$kode_brg[$id]."' AND kode_supp  = '".$this->get_var('kode_supp')."' ");
-            $harga_kecil = round($get_harga_kecil,3);
+            $harga_kecil = round($get_harga_kecil);
+
             if($ok){
+//							$harga_kecil = str_replace('.','',$harga_kecil);
+//							$harga_kecil = str_replace(',','.',$harga_kecil);
               $oks = $base->dbQuery("UPDATE obatsupplier SET harga = ".$harga_kecil." WHERE kode_supp = '".$this->get_var('kode_supp')."' AND kode_brg = '".$kode_brg[$id]."' ");
 
 
@@ -5498,7 +5511,7 @@ class farmasi_purchasing extends modules
               //$ok2 = $base->dbQuery("UPDATE mst_barang SET harga_dasar = ".round($harga_kecil).",harga_beli =".round($harga_kecil).",hna = ".$hna." WHERE kode_brg = '".$kode_brg[$id]."' ");
             }
   //          echo $harga_kecil." || ".$get_harga_supp;
-          }	
+//          }	
 
           if($ok)
           {
