@@ -5146,7 +5146,8 @@ print_r($response);
       curl_setopt ( $session, CURLOPT_POST, true );
       curl_setopt ( $session, CURLOPT_POSTFIELDS, $data );
       curl_setopt ( $session, CURLOPT_RETURNTRANSFER, TRUE );
-        if($hcid_regis > 0){
+      curl_setopt ( $session, CURLOPT_FOLLOWLOCATION, TRUE );
+        if($hcid_regis > 0 || 1==1){
                 $timeout=5;
                 curl_setopt($session,CURLOPT_CONNECTTIMEOUT,$timeout);
                 curl_setopt($session,CURLOPT_TIMEOUT,$timeout);
@@ -21732,7 +21733,8 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         while(!$rs_lab->EOF){
                 $locid = $rs_lab->fields['locid'];
                 $status = '<img src="images/icon/ceklist.gif">';
-            $print = '<a href="print.php?mod=laboratory_list_order_search_detail&locid='.$locid.'&is_merge=t&'.MYSID.'" onClick="popFullScreen(this.href);return false;" title="Hasil Lab ('.$locid.')"><img src="images/data_medis.gif"></a>';
+//            $print = '<a href="print.php?mod=laboratory_list_order_search_detail&locid='.$locid.'&is_merge=t&'.MYSID.'" onClick="popFullScreen(this.href);return false;" title="Hasil Lab ('.$locid.')"><img src="images/data_medis.gif"></a>';
+							$print = '<a href="" onclick="NewWindow(\'sysmex/pdf/'.$locid.'.pdf\',\'print\',1024,800,\'yes\');return false;" title="Print Hasil LIS"><img src="images/data_medis.gif"></a>';
 
             // $print_lab .= '<input type="button" class="btn btn-primary" value = "PRINT VIEW ('.$locid.')" onClick="popFullScreen(\'print.php?mod=laboratory_list_order_search_detail&locid='.$locid.'&'.MYSID.'\');"  class="buttons">';
 
@@ -22182,12 +22184,13 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                 $id = $rs_lab->fields['locid'];
                 $locid = $rs_lab->fields['locid'];
                 $type = $rs->fields['tipe_file'];
-                $link_pdf = $base->kcfg['url']."print.php?mod=laboratory_list_order_search_detail_noauth&locid=".$locid.'&is_merge=t';
-                $type = "html";
+                //$link_pdf = $base->kcfg['url']."print.php?mod=laboratory_list_order_search_detail_noauth&locid=".$locid.'&is_merge=t';
+								$link_pdf = $base->kcfg['url'].'sysmex/pdf/'.$locid.'.pdf';
+                $type = "pdf";
                 $skip = "f";
 
 								$data2 ['x'.$locid] = array(
-                        "type"  => "html",
+                        "type"  => "pdf",
                         "url"   => $link_pdf,
                 );
 
@@ -22365,9 +22368,9 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 			  $datas = str_replace('^','&',$datas);
 		//curl_close($curls);
        if($this->S['userdata']->pid==1){
-		 // myprint_r($datas);         
-
-    //    die('tes');
+//		 	 myprint_r($datas);         
+//			 echo $curls;
+ //      die('tes');
 			 }
         //if($this->S['userdata']->login_name == 'terakorp') die($this->myprint_r($datas));
 

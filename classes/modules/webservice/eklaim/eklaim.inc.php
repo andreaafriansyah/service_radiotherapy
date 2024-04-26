@@ -12547,9 +12547,25 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     //$this->myprint_r($response_log);
     //if($this->S['userdata']->pid == 1) die();
     if($codestatus == '200'){
-        header("Content-type:application/pdf");
-        echo base64_decode($response_log['data']);
-    }else{
+        	if ( $this->asal == 'casemix') {
+            $decode_pdf = base64_decode($response_log['data']);
+            $namafile = $this->datafile;
+            $dir = $base->kcfg['basedir']."file_temp/";
+
+            $fp = fopen($dir.$namafile,'w');
+            if ( fwrite($fp,$decode_pdf) ) {
+                fclose($fp);
+                return '1';
+            }else{
+                fclose($fp);
+                return '0';
+            }
+        } else {
+            header("Content-type:application/pdf");
+            echo base64_decode($response_log['data']);
+        }
+
+				}else{
         die('<script type="text/javascript">alert("Gagal ambil data cetak_claim dari E-Klaim, harap hubungi administrator !! \nRespon BPJS : ['.$codestatus.'] : '.$message.'");window.close();</script>');
     }
     }
