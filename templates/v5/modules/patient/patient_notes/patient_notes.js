@@ -1479,7 +1479,7 @@ var PatientNotes = {
 
         if ( INP == 't' ) {
           $('#div-homeMed').removeClass('hidden');
-          $('.tab-content').find('.r-annotations').addClass('hidden');
+        //  $('.tab-content').find('.r-annotations').addClass('hidden');
         }
 
         $('.scrolling-tabs').scrollingTabs();
@@ -3834,13 +3834,18 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       /* ini cara sorting data json */
       if ( data['DataSOAP'] )
       {
+//			console.log(data['DataSOAP']);
         data['DataSOAP'].sort(function (a, b)
         {
-          // var _a = new Date(a['diag_date']+' '+a['diag_time']).getTime();
-          // var _b = new Date(b['diag_date']+' '+b['diag_time']).getTime();
+				//console.log(a['verif_by']);
+				if(a['verif_by'] == ''){
+           var _a = new Date(a['diag_date']+' '+a['diag_time']).getTime();
+           var _b = new Date(b['diag_date']+' '+b['diag_time']).getTime();
+				}else{
 					//B: update ihsan kalo ada revisi jadi paling atas
           var _a = new Date((a['diag_date_ori'] || a['diag_date'])+' '+(a['diag_time_ori'] || a['diag_time'])).getTime();
           var _b = new Date((b['diag_date_ori'] || b['diag_date'])+' '+(b['diag_time_ori'] || b['diag_time'])).getTime();
+				}
 					//E: update ihsan
           //return (a['diag_time'] > b['diag_time']);
           //return (_a > _b);
