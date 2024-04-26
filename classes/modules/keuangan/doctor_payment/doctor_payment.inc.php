@@ -2956,11 +2956,11 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
               DATE(a.input_date) as input_date,
               (a.numcount) AS numcount,
               (a.potongan) AS potongan,
-              (a.cost_dr) AS cost_dr,
+              (a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) AS cost_dr,
               --(a.amount) AS subtot,
 			  (CASE WHEN a.is_gross_net = 't' THEN
-				  cost_dr
-			  ELSE
+				  cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)
+			  ELSE 
 				  --(cost_dr+cost_jp+cost_other+sales_rs)
 				  COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
 			  END) AS subtot,

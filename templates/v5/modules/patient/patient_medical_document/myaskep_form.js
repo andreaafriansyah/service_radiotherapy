@@ -294,6 +294,20 @@ var AskepForm =
 
   saveAskep: function (tipe)
   {
+		if(alid == 5){
+					var diag = document.getElementById("diagnosa_utama").value;
+					diag = diag.trim();
+      if (diag == '') {
+          $.bigBox({
+          title : "Konten Mandatory Belum di isi!",
+          content : "Silahkan Isi Diagnosa Utama Terlebih dahulu",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+        return false;
+      }
+		}
+		
     if (tipe == 'final')
     {
       if (confirm('Save Final ?'))
