@@ -252,7 +252,7 @@ function check_input(frm)
           return false;
       }
       
-      if((document.getElementById('harga_app['+i+']').value=='') || (parseFloat(document.getElementById('harga_app['+i+']').value)==0)) {
+      if((document.getElementById('harga_app['+i+']').value=='' || parseFloat(document.getElementById('harga_app['+i+']').value)==0) &&  aptype == -1) {
           alert('Harga item belum diisi!!');
           set_moneyval();
           document.getElementById('harga_app['+i+']').focus();
