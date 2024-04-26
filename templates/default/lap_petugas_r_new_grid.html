@@ -1,0 +1,52 @@
+<!-- B:lap_petugas_r_grid -->
+<table style="width:100%" class="typ1 strp">
+  <thead>
+  <tr>
+    <th style="width: 20px;">No</th>
+    <th style="width: 70px;">Tanggal</th>
+    <th style="width: 90px;">No Registrasi</th>
+    <th style="width: 90px;">No Resep</th>
+    <th>No RM</th>
+    <th>Nama Pasien</th>
+    <th>Penjamin</th>
+    <th>User </th>
+    <!--th>Jumlah Resep</th-->
+    <th>Jumlah /R        <br />
+      Racikan (RP)</th>
+    <th>Jumlah /R <br />
+Non Racikan (RP)</th>
+    <th>Jumlah</th>
+    </tr>
+    </thead>
+    <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td style="text-align: center;">{VNO}</td>
+    <td style="text-align: center;">{VREGDATE}</td>
+    <td style="text-align: center;">{VNOREG}</td>
+    <td style="text-align: center;">{VNORES}</td>
+    <td>{VRM}</td>
+    <td>{VNAMA}</td>
+    <td>{VPENJAMIN}</td>
+    <td>{VPEGAWAI}</td>
+    <!--td style="text-align: right;">{VJMLRESEP}</td-->
+    <td style="text-align: right;">{VRACIK}</td>
+    <td style="text-align: right;">{VNONRACIK}</td>
+    <td style="text-align: right;">{VJML}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+  <tr>
+    <td colspan="8" style="text-align: right;"><strong>TOTAL ALLPAGE</strong></td>
+    <!--td style="text-align: right;">{VTOTJMLRESEP}</td-->
+    <td style="text-align: right;">{VTOTRACIK}</td>
+    <td style="text-align: right;">{VTOTNONRACIK}</td>
+      <td style="text-align: right;">{VTOTJML}</td></tr>
+  <tr><td class="paging" colspan="12">{PREVNEXT}</td></tr>
+  </tfoot>
+</table>
+<br>
+<input type="button" value="Print" class="btn btn-default" onclick="NewWindow('{POPLINK}', 'mt_detail', 800, 600, 'yes')" />
+<!-- E:lap_petugas_r_grid -->
+

@@ -1,0 +1,97 @@
+<!-- start lap_petugas_r_prn.html -->
+
+<!-- BEGIN DYNAMIC BLOCK: header -->
+<script>
+function disableCtrlKeyCombination(e)
+{
+        //list all CTRL + key combinations you want to disable
+       var key;
+        var isCtrl;
+
+        if(window.event)
+        {
+                key = window.event.keyCode;     //IE
+                if(window.event.ctrlKey)
+        {
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+            return false;//isCtrl = true;
+                }
+        }
+        else
+        {
+                key = e.which;     //firefox
+                if(e.ctrlKey)
+        {
+                        alert('Gunakan tombol print di pojok kiri atas!!');
+            return false;
+                }
+        }
+
+        return true;
+}
+</script>
+
+<body onKeyPress="return disableCtrlKeyCombination(event);">
+<div class="print_function" id="divButtons">
+  <form name="frmprint" id="frmprint" method="post" action="">
+    <input type="button" value="Print"  onclick="window.location.replace('{PRNLINK}');">
+    <input type="button" name="Button" value="Save To Excel"  onclick="window.location.replace('{XLSLINK}');" />
+    <input type="button" value="Close" onClick="JavaScript:window.close();">
+  </form>
+</div>
+<!-- END DYNAMIC BLOCK: header -->
+<div class="bill">
+<table width="100%" class="cleared" style=" padding: 0; margin: 0;" align="left">
+  <tr>
+    <td align="center" colspan="12">
+      <h1>Laporan Insentif Tuslah <span>{tgl1} s/d {tgl2}</span></h1>
+    </td>
+  </tr>
+  <tr>
+    <th>No</th>
+    <th>Tanggal</th>
+    <th>No Registrasi</th>
+    <th>No Resep</th>
+    <th>No RM</th>
+    <th>Nama Pasien</th>
+    <th>Penjamin</th>
+    <th>User</th>
+    <!--th>Jumlah Resep</th-->
+    <th>Jumlah /R <br />
+Racikan (RP)</th>
+    <th>Jumlah /R <br />
+Non Racikan (RP)</th>
+    <th>Jumlah</th>
+    </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VREGDATE}</td>
+    <td>{VNOREG}</td>
+    <td>{VNORES}</td>
+    <td>{VRM}</td>
+    <td>{VNAMA}</td>
+    <td>{VPENJAMIN}</td>
+    <td>{VPEGAWAI}</td>
+    <!--td style="text-align: right;">{VJMLRESEP}</td-->
+    <td style="text-align: right;">{VRACIK}</td>
+    <td style="text-align: right;">{VNONRACIK}</td>
+    <td style="text-align: right;">{VJML}</td>
+    </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  <tfoot>
+  <tr>
+    <td colspan="8" style="text-align: right;"><strong>TOTAL</strong></td>
+    <!--td style="text-align: right;">{VTOTJMLRESEP}</td-->
+    <td style="text-align: right;">{VTOTRACIK}</td>
+    <td style="text-align: right;">{VTOTNONRACIK}</td>
+    <td style="text-align: right;">{VTOTJML}</td></tr>
+  </tfoot>
+</table>
+</div>
+<!-- BEGIN DYNAMIC BLOCK: footer -->
+</body>
+<script language="javascript">{VONLOAD}</script>
+<!-- END DYNAMIC BLOCK: footer -->
+
+<!-- End lap_petugas_r_prn.html -->

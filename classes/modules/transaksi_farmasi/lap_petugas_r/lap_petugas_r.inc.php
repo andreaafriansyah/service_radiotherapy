@@ -336,6 +336,276 @@ class lap_petugas_r extends transaksi_farmasi
     	$this->tpl = $tpl;
 	}/*}}}*/
 
+	 function sub_list_uang_r_new($base)/*{{{*/
+  {
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $tpl = $base->_get_tpl('lap_petugas_r_new.html');
+    $tgl1 = $this->get_var('tgl1',date('d-m-Y'));
+    $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
+    $id_user =  $this->get_var('id_user');
+    $rs_cmbuser = $base->dbquery("SELECT y.name_real, y.pid
+                    FROM
+                     (SELECT DISTINCT aa.create_id
+                      FROM
+                        ((SELECT DISTINCT a.create_id FROM transaksi a)
+                        UNION ALL
+                        (SELECT DISTINCT a.create_id FROM gl_trans a WHERE a.gttid = 55)) aa) x,
+                      person y
+                    WHERE x.create_id = y.pid
+                    ORDER BY y.name_real");
+    $cmbuser = $rs_cmbuser->getmenu2('id_user',$id_user,true,false,0,'class="textbox" id="id_user"');
+
+    $sql = "(SELECT 'UMUM' as ifirm_name, -1 as ifirm_id)
+        UNION ALL
+        (SELECT '[ALL PENJAMIN]' as ifirm_name, -2 as ifirm_id)
+        UNION ALL
+        (SELECT ifirm_name, ifirm_id
+        FROM insurance_firm
+        WHERE is_penjamin IS TRUE
+        ORDER BY LOWER(ifirm_name))";
+    $rsPenjamin  = $base->dbquery($sql);
+    $cb_penjamin = $rsPenjamin->GetMenu2('penjamin',$this->get_var('penjamin', 'ALL'),true,false,0,'class="textbox" id="penjamin"');
+
+    $is_inpatient = $this->get_var('is_inpatient');
+    $sql = "SELECT '[ALL]', ''
+        UNION ALL
+        SELECT 'Rawat Inap', 't'
+        UNION ALL
+        SELECT 'Rawat Jalan', 'f'";
+    $rs_inpatient = $base->dbquery($sql);
+    $cb_inpatient = $rs_inpatient->GetMenu2('is_inpatient', $is_inpatient, false, false, 0, 'class="textbox" id="is_inpatient"');
+
+    $tpl->assign(array(
+    'tgl1'    => $tgl1,
+    'tgl2'    => $tgl2,
+    'CMBUSER' => $cmbuser,
+    'CMBPENJAMIN' => $cb_penjamin,
+    'CMBINPATIENT' => $cb_inpatient,
+    ));
+
+    if($this->get_var('is_show') == 't')
+    {
+      $this->_list_uang_r_new_grid($base);
+      $tpl->assign('GRID', $this->tpl ? $this->tpl->parsedPage() : '');
+    }
+    else
+    {
+      $tpl->assign('GRID', '');
+    }
+      $this->tpl = $tpl;
+  }/*}}}*/
+
+    function _list_uang_r_new_grid($base, $prn='_grid')/*{{{*/
+    {
+    //$base->db->debug = true;
+      $tpl = $base->_get_tpl('lap_petugas_r_new'.$prn.'.html');
+      $tpl->defineDynamicBlock('row');
+      $dp = new dateparse;
+    //get post variable
+    $tgl1 = $this->get_var('tgl1',date('d-m-Y'));
+    $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
+    $id_user =  $this->get_var('id_user');
+    $penjamin = $this->get_var('penjamin');
+    $is_inpatient = $this->get_var('is_inpatient');
+
+    $addsql = "";
+        $addsql_retur = "";
+        //nyari jumlah tuslah
+        $xpot = array();
+        $kodepot = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='kode_brg_pot' ");
+        if($kodepot!=""){
+            $arpot = explode(",",$kodepot);
+            foreach($arpot as $k=>$v){
+                $xpot[$v] = $v;
+            }
+        }
+
+    if($id_user != '')
+    {
+      $addsql .= " AND a.create_id = ".$id_user." ";
+            $addsql_retur .= " AND create_id = ".$id_user." ";
+    }
+
+    if($penjamin!='')
+    {
+      if($penjamin=='-1') // UMUM
+        #$sqlwhere .= ' AND f.ifirm_id IS NULL ';
+        $addsql .= ' AND d.ifirm_id IS NULL ';
+      if($penjamin=='-2') // ALL DIJAMIN
+        #$sqlwhere .= ' AND f.ifirm_id IS NOT NULL ';
+        $addsql .= ' AND d.ifirm_id IS NOT NULL ';
+      if($penjamin=='-3') // ALL
+              $addsql .= '';
+      if($penjamin > 0)
+        $addsql .= ' AND d.ifirm_id = '.$penjamin.' ';
+    }
+
+    if (!empty($is_inpatient)) {
+      $addsql .= " AND d.is_inpatient = '{$is_inpatient}'";
+    }
+
+		$config_penjamin = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'exclude_penjamin_tuslah'");
+		$config_penjamin_ranap = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'exclude_penjamin_tuslah_ranap'");
+
+		if($config_penjamin){
+			$addsql .= " AND (CASE WHEN d.is_inpatient IS NOT TRUE THEN COALESCE(a.ifirm_id,0) NOT IN ($config_penjamin) ELSE COALESCE(a.ifirm_id,0) NOT IN ($config_penjamin_ranap) END)";
+		}
+
+        $sqx = "SELECT
+                (CASE WHEN LOWER(a.title) = 'retur' THEN a.bill_id ELSE c.kode_trans END) as kode_trans,
+                COALESCE(b.embalase,0) as embalase,
+                (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE b.kode_brg END) as kode_brg,
+                COALESCE((a.amount+a.potongan),0) as jumlah
+                FROM bill_patient_row a
+                LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d
+                LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
+                INNER JOIN regpatient d ON a.regpid = d.regpid
+                LEFT JOIN person e ON d.pid = e.pid
+                LEFT JOIN (
+                            SELECT kode_brg, kode_satuan, SUM(vol) as banyak, other_id, reff_code,gltid
+                            FROM gl_transdetail
+                            WHERE gttid = 55
+                                  AND (DATE(trans_date) BETWEEN date('$tgl1')  AND date('$tgl2'))
+                                  AND gttid_type = 1
+                           {$addsql_retur}
+                            GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid
+                            ) i ON a.retur_bprid = i.other_id
+                                    -- biar ga duplikat di filter BILL_ID nya
+                                     AND i.gltid = a.bill_id
+                WHERE a.bphid IN (16,29,30,40,43) {$addsql} 
+                AND (DATE(a.input_date) BETWEEN date('$tgl1')  AND date('$tgl2'))";
+    //echo "<pre>$sqx</pre>";
+        $rsx = $base->dbQuery($sqx);
+        $tuslah = array();
+        $resep = array();
+        while(!$rsx->EOF)
+    {
+      $resep[$rsx->fields['kode_trans']]['jumlah'] += $rsx->fields['jumlah'];
+      $resep[$rsx->fields['kode_trans']]['embalace'] += $rsx->fields['embalase'];
+      $tuslah['jumlah'] += $rsx->fields['jumlah'];
+      $tuslah['embalace'] += floatval($rsx->fields['embalase']/2);
+
+      if($rsx->fields['kode_brg'] == 'OBT00000')
+      {
+        $resep[$rsx->fields['kode_trans']]['racik'] += $rsx->fields['embalase'];
+        $tuslah['racik'] += $rsx->fields['embalase']/2;
+      }
+      else
+      {
+        $resep[$rsx->fields['kode_trans']]['obat'] += $rsx->fields['embalase'];
+        $tuslah['obat'] += $rsx->fields['embalase']/2;
+      }
+
+            $rsx->moveNext();
+        }
+        //var_dump($tuslah);
+    //query utama
+      $sql = "SELECT
+                    (CASE WHEN LOWER(a.title) = 'retur' THEN a.input_date ELSE c.tanggal END) as tanggal,
+                    d.no_reg,d.regpid,d.pid,
+                    (CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END) as no_resep,
+                    (CASE WHEN d.pid=0 THEN d.nama_bebas ELSE e.name_real END) as nama_pasien,COALESCE(c.shift,null) as shift,
+                    (CASE WHEN LOWER(a.title) = 'retur' THEN get_name(a.create_id) ELSE get_name(c.create_id) END) as nm_pegawai,
+                    (CASE WHEN LOWER(a.title) = 'retur' THEN a.bill_id ELSE c.kode_trans END) as kode_trans,
+                    f.ifirm_name as penjamin
+                    FROM bill_patient_row a
+                    LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d
+                    LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
+                    INNER JOIN regpatient d ON a.regpid = d.regpid
+                    LEFT JOIN person e ON d.pid = e.pid
+                    LEFT JOIN (
+                                SELECT kode_brg, kode_satuan, SUM(vol) as banyak, other_id, reff_code,gltid
+                                FROM gl_transdetail
+                                WHERE gttid = 55
+                                      AND (DATE(trans_date) BETWEEN date('$tgl1') AND date('$tgl2'))
+                                      AND gttid_type = 1
+                                {$addsql_retur}
+                                GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid
+                                ) i ON a.retur_bprid = i.other_id
+                                        -- biar ga duplikat di filter BILL_ID nya
+                                         AND i.gltid = a.bill_id
+                    LEFT JOIN insurance_firm f ON d.ifirm_id = f.ifirm_id
+                    WHERE a.bphid IN (16,29,30,40,43)
+                    AND (DATE(a.input_date) BETWEEN date('{$tgl1}') AND date('{$tgl2}'))
+                    {$addsql}
+                    GROUP BY (CASE WHEN LOWER(a.title) = 'retur' THEN a.input_date ELSE c.tanggal END),
+                          (CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END),
+                                d.no_reg,d.regpid,d.pid,(CASE WHEN d.pid=0 THEN d.nama_bebas ELSE e.name_real END),c.shift,
+                                (CASE WHEN LOWER(a.title) = 'retur' THEN get_name(a.create_id) ELSE get_name(c.create_id) END),
+                                (CASE WHEN LOWER(a.title) = 'retur' THEN a.bill_id ELSE c.kode_trans END),f.ifirm_name
+                    ORDER BY tanggal ASC";
+    //echo '<pre>'.$sql.'</pre>';die();
+    if ($prn=='_prn'){
+      $rs = $base->dbQuery($sql);
+      $tpl->assign('PREVNEXT', '');
+      $no = 0;
+    }else{
+      $rs = $rss= $base->db->Execute($sql);
+        $count_row= $rss->RecordCount();
+
+      $p = new TeraNavbar($base);
+      $rsn = $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+      $l= "";
+      $links = $p->getlinks("all","on");
+
+      if($count_row > $base->kcfg['maxnum'])
+      {
+        for ($y = 0; $y < count($links); $y++)
+        {
+          $l .= $links[$y] ."&nbsp;&nbsp;";
+        }
+        $tpl->assign('PREVNEXT',$l);
+      }else{
+        $tpl->assign('PREVNEXT','');
+      }
+      $no = ($this->get_var('row', 0) * 20);
+    }
+
+    if($rs->EOF){
+      $tpl->assign('row', '<tr><td colspan=10>Data Tidak Ditemukan</td></tr>');
+    }else{
+      while(!$rs->EOF)
+      {
+        $tpl->assignDynamic('row', array(
+        'VNO'     => ++$no,
+        'VREGDATE'  => $dp->dbtstamp2string($rs->fields['tanggal']),
+        'VNOREG'    => $rs->fields['no_reg'],
+        'VNORES'    => $rs->fields['no_resep'],
+        'VPENJAMIN' => $rs->fields['penjamin'],
+        'VRM'   => $this->get_medical_record_id($rs->fields['pid']),
+        'VNAMA'   => $rs->fields['nama_pasien'],
+        'VJMLRESEP' => ($this->get_var('xls')=='t') ? $resep[$rs->fields['kode_trans']]['jumlah'] : $this->format_money($base,$resep[$rs->fields['kode_trans']]['jumlah']),
+        'VRACIK'  => ($this->get_var('xls')=='t') ? $resep[$rs->fields['kode_trans']]['racik']/2 : $this->format_money($base,($resep[$rs->fields['kode_trans']]['racik']/2)),
+        'VNONRACIK' => ($this->get_var('xls')=='t') ? $resep[$rs->fields['kode_trans']]['obat']/2 : $this->format_money($base,($resep[$rs->fields['kode_trans']]['obat']/2)),
+        'VJML'      => ($this->get_var('xls')=='t') ? $resep[$rs->fields['kode_trans']]['embalace']/2 : $this->format_money($base,($resep[$rs->fields['kode_trans']]['embalace']/2)),
+        'VPEGAWAI'  => $rs->fields['nm_pegawai'],
+        'VSHIFT'    => $rs->fields['shift'],
+        ));
+        $tpl->parseConcatDynamic('row');
+        $total_charge += $rs->fields['chargeable'];
+        $rs->moveNext();
+      }
+    }
+    $print = $this->get_var('prn');
+    if($print=='t') $onload = 'window.print();';
+
+    $tpl->assign(array(
+      'tgl1' => $tgl1,
+      'tgl2' => $tgl2,
+      'VTOTJMLRESEP'  => ($this->get_var('xls')=='t') ? $tuslah['jumlah'] : $this->format_money($base,$tuslah['jumlah']),
+      'VTOTRACIK'   => ($this->get_var('xls')=='t') ? $tuslah['racik'] : $this->format_money($base,$tuslah['racik']),
+      'VTOTNONRACIK'  => ($this->get_var('xls')=='t') ? $tuslah['obat'] : $this->format_money($base,$tuslah['obat']),
+      'VTOTJML'     => ($this->get_var('xls')=='t') ? $tuslah['embalace'] : $this->format_money($base,$tuslah['embalace']),
+      'SID' => MYSID
+    ));
+        $tpl->assign('POPLINK', str_replace("index.php?","print.php?",
+                                str_replace("mod=lap_petugas_r","mod=lap_petugas_r_nh",
+                                str_replace("cmd=list_uang_r_new","cmd=list_uang_r_new_prn",
+                                $_SERVER['REQUEST_URI']))));
+      $this->tpl = $tpl;
+  }/*}}}*/
+
+
 	function _list_uang_r_grid_old050814($base, $prn='_grid')/*{{{*/
   	{
 	//	$base->db->debug = true;
@@ -525,11 +795,31 @@ class lap_petugas_r extends transaksi_farmasi
 			'footer'  => ''
 			));
 			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; '.'filename=list_uang_r.xls');
+			header('Content-Disposition: attachment; '.'filename=laporan_pendapatan_tuslah.xls');
 		}
 		$this->tpl->assign('XLSLINK', $_SERVER['REQUEST_URI'].'&xls=t');
 		$this->tpl->assign('PRNLINK', $_SERVER['REQUEST_URI'].'&prn=t');
 	}
+
+	function sub_list_uang_r_new_prn($base)/*{{{*/
+  {
+    $this->_list_uang_r_new_grid($base, '_prn');
+
+    if ($this->get_var('xls')=='t')
+    {
+      $this->tpl->defineDynamicBlock(array('header', 'footer'));
+      $this->tpl->assign(array(
+      'header'  => '',
+      'footer'  => ''
+      ));
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; '.'filename=laporan_insentif_tuslah.xls');
+    }
+    $this->tpl->assign('XLSLINK', $_SERVER['REQUEST_URI'].'&xls=t');
+    $this->tpl->assign('PRNLINK', $_SERVER['REQUEST_URI'].'&prn=t');
+  }
+
+
 	function sub_confirm_pasien_pulang($base)/*{{{*/
 	{
 		#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
