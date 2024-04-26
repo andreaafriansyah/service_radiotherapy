@@ -42,7 +42,7 @@ class tarif_perusahaan extends modules
 	//-------- List tarif perusahaan List --------//
 	function sub_tarif_perusahaan_list($base,$bedaharga=NULL)/*{{{*/
 	{
-		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('tarif_perusahaan_list.html');
 		$tpl->defineDynamicBlock('row');  
@@ -77,8 +77,28 @@ class tarif_perusahaan extends modules
 		$rt        = $base->dbQuery("select fgname,fgid from firm_group order by fgid");
 		$tipe      = $rt->getMenu2('fgid', $fgid, true, false, '', 'id="fgid" class="textbox" onchange="viewItemsGroup();"');
 		#$rs_kelas  = $base->dbQuery("SELECT 'INPATIENT ONLY' AS class_name, -1 AS hcid UNION ALL SELECT class_name, hcid FROM hotel_class WHERE is_delete='f' OR is_delete IS NULL ORDER BY class_name");
-		$rs_kelas  = $base->dbQuery("SELECT class_name, hcid FROM hotel_class WHERE is_delete='f' OR is_delete IS NULL ORDER BY urutan");
-		$kelas     = $rs_kelas->getMenu2('hcid',$hcid,false, false,'', 'id="hcid" class="textbox" onchange="viewItemsGroup();"');
+		//$rs_kelas  = $base->dbQuery("SELECT class_name, hcid FROM hotel_class WHERE is_delete='f' OR is_delete IS NULL ORDER BY urutan");
+		//$kelas     = $rs_kelas->getMenu2('hcid',$hcid,false, false,'', 'id="hcid" class="textbox" onchange="viewItemsGroup();"');
+		$rs_kelas  = $base->dbQuery("SELECT 'INPATIENT ONLY' AS class_name, -1 AS hcid UNION ALL SELECT class_name, hcid FROM hotel_class WHERE is_delete='f' OR is_delete IS NULL ORDER BY hcid");
+		myprint_r($hcid);
+		$kelas="<select id=\"hcid\" class=\"textbox\"  name=\"hcid[]\" multiple>"; //onchange="viewItemsGroup();"
+    $hcid_arr = explode(",", $hcid);
+    while (!$rs_kelas->EOF) {
+      $selected = '';
+      if(!empty($hcid_arr)){
+        foreach ($hcid_arr as $k => $v) {
+          if($v == $rs_kelas->fields['hcid']){
+            $selected = 'selected';
+          }
+        }
+        $kelas .= "<option value=".$rs_kelas->fields['hcid']." ".$selected.">".$rs_kelas->fields['class_name']."</option>";
+      }else{
+        $kelas .= "<option value=".$rs_kelas->fields['hcid'].">".$rs_kelas->fields['class_name']."</option>";
+      }
+      $rs_kelas->movenext();
+    }
+    $kelas     .="</select>";
+
 		$rharga1   = $this->get_var('rharga1');
 		$rharga2   = $this->get_var('rharga2');  
 		$rs_principal    = $base->dbQuery("SELECT nama_pabrik, kode_pabrik FROM mst_pabrik ORDER BY nama_pabrik");
@@ -160,17 +180,25 @@ class tarif_perusahaan extends modules
 		// if ($hcid == '-1')
   //           $addSQL .= " AND h.hcid <> 0 ";
   //       else
-            $addSQL .= " AND h.hcid = ".$hcid;
+//            $addSQL .= " AND h.hcid = ".$hcid;
+
+		if($hcid == -1){
+      $addHCID = " AND h.hcid <> 0";
+    }else{
+      $addHCID = " AND h.hcid IN (".$hcid.") ";
+    }
+
             
 		if($fgid!='')
 		{
 			$sql = "SELECT h.*,b.nama_brg,b.kode_satuan, b.hna AS harga_baru, --(CASE WHEN h.hcid=0 THEN persenop ELSE persenip END) AS ppn_persen
-						(CASE WHEN h.hcid=0 THEN $addSELPPNOP ELSE $addSELPPNIP END) AS ppn_persen
+						(CASE WHEN h.hcid=0 THEN $addSELPPNOP ELSE $addSELPPNIP END) AS ppn_persen, hc.class_name
 					FROM mst_harga_perusahaan h
 						INNER JOIN mst_barang b ON(h.kode_brg=b.kode_brg)
 						INNER JOIN mst_golongan g ON (b.kode_golbrg=g.kode_golongan)
+						LEFT JOIN hotel_class hc ON (h.hcid = hc.hcid)
 						{$addJOIN}
-					WHERE b.is_aktif=true and h.fgid={$fgid} {$addSQL} AND h.periode_id = ".$periode_id."
+					WHERE b.is_aktif=true and h.fgid={$fgid} {$addSQL} {$addHCID} AND h.periode_id = ".$periode_id."
 					ORDER BY b.nama_brg";
 			
 			if(!empty($this->P))	$arr=$this->P;
@@ -227,6 +255,7 @@ class tarif_perusahaan extends modules
 					'VMARGIN_PERSEN' => $rs->fields['margin_persen'],
 					'VMARGIN_RP'     => $rs->fields['margin_rp'],
 					'VSELLING'       => $rs->fields['selling'],
+					'VCLASSNAME'     => $rs->fields['class_name'],
 					'VHARGA_MARGIN'  => $harga_margin,
 					'VPPN_PERSEN'    => $rs->fields['ppn_persen'],
 					'VUSER'    => $nama_user."<br>".$rs->fields['modify_time'],
@@ -1795,7 +1824,8 @@ class tarif_perusahaan extends modules
         $rharga1          = $this->get_var('rharga1');
         $rharga2          = $this->get_var('rharga2');
         $principal        = $this->get_var('principal');
-        
+    
+				$arr_hcid = implode(",", $hcid);
         $base->db->beginTrans();
         $ok = true;
        
@@ -1812,7 +1842,13 @@ class tarif_perusahaan extends modules
          //    if ($hcid == '-1')
 	        //     $addHCID = " AND d.hcid <> 0 ";
 	        // else
-	            $addHCID = " AND d.hcid = ".$hcid;
+//	            $addHCID = " AND d.hcid = ".$hcid;
+
+					if ($arr_hcid == '-1')
+              $addHCID = " AND d.hcid <> 0 ";
+            else
+              $addHCID = " AND d.hcid IN (".$arr_hcid.")";
+
 
 	        // Setting PPN Menambah Margin Atau Tidak, Jika True Maka Nambah Jika False Maka Tidak
 			$cek_ppn_op = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_rj'");
@@ -1890,7 +1926,7 @@ class tarif_perusahaan extends modules
                           selling={$selling}, 
                           margin_persen=($persen_margin),
                           margin_rp={$rp_margin}
-                      WHERE fgid={$fgid} AND hcid=".$hcid." AND periode_id = ".$periode_id." AND kode_brg='".$rs->fields['kode_brg']."'";
+                      WHERE fgid={$fgid} AND hcid={$rs->fields['hcid']} AND periode_id = ".$periode_id." AND kode_brg='".$rs->fields['kode_brg']."'";
 	            $ok=$base->dbQuery($sql);
                 $rs->movenext();
             }
@@ -1942,7 +1978,7 @@ class tarif_perusahaan extends modules
             
             echo "<script language='javascript'>
                           window.alert('Data Berhasil Disimpan...');  
-                          window.location.replace('?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&fgid={$fgid}&hcid={$hcid}&".MYSID."');                              
+                          window.location.replace('?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&fgid={$fgid}&hcid={$arr_hcid}&".MYSID."');                              
                   </script>";
             
         }
@@ -1951,7 +1987,7 @@ class tarif_perusahaan extends modules
             $base->db->rollBackTrans();
             echo "<script language='javascript'>
                           window.alert('Data GAGAL Disimpan...'); 
-                          //window.location.replace('?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&fgid={$fgid}&hcid={$hcid}&".MYSID."');                         
+                          //window.location.replace('?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&fgid={$fgid}&hcid={$arr_hcid}&".MYSID."');                         
                   </script>";
         }
 

@@ -1986,7 +1986,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
   
   function sub_approval_process_action($base) /*{{{*/
   {
-     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+//      if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tpl = &$base->_get_tpl("pharmacy_approval_process.html");
     $dp = new DateParse;
         
@@ -2987,7 +2987,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
   {
     $data=$this->P;
            
-    // if($this->S['userdata']->pid==1)$base->db->debug = true;
+//    if($this->S['userdata']->pid==1)$base->db->debug = true;
 
     $apptipe=$this->get_var(aptype);
 		// var_dump($data['apid_parent'], $this->get_var('aptype'));
@@ -4242,7 +4242,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
     if($rs->EOF)
         $tpl->assign('row','');
     
-    $tot1 = $tot2 = $tot3 =0;
+    $tot1 = $tot2 = $tot3 = $tot4 =0;
     while(!$rs->EOF)
     {
         $tpl->AssignDynamic('row', array(
@@ -4255,7 +4255,8 @@ function sub_popup_item_approval_info($base)/*{{{*/
         
         $tot1 = $tot1 + $rs->fields['stok'];
         $tot2 = $tot2 + $rs->fields['volume_expired'];
-        $tot3 = $tot3 + $rs->fields['volume_sisa'];   
+        $tot3 = $tot3 + $rs->fields['volume_sisa'];  
+				$tot4 = $tot4 + $rs->fields['stok_min'];
         $tpl->parseConcatDynamic('row');
         $rs->moveNext();    
     }
@@ -4263,7 +4264,8 @@ function sub_popup_item_approval_info($base)/*{{{*/
     $tpl->assign(array(
             'VTOT1' => $tot1,
             'VTOT2' => $tot2,
-            'VTOT3' => $tot3   
+            'VTOT3' => $tot3,
+						'VTOT4'	=> $tot4,
         ));
     
   $this->tpl = $tpl;

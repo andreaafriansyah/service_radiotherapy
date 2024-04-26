@@ -85,7 +85,7 @@ function samakan_harga_dasar(id,nilai) {
 function viewItemsGroup() {
     var periode_id      = document.getElementById('periode_id').value;
     var fgid      = document.getElementById('fgid').value;
-    var hcid      = document.getElementById('hcid').value;
+//    var hcid      = document.getElementById('hcid').value;
     var key       = document.getElementById('key').value;
     var rharga1   = document.getElementById('rharga1').value;
     var rharga2   = document.getElementById('rharga2').value;
@@ -98,7 +98,36 @@ function viewItemsGroup() {
         update_hna = 'f';
     }
     //E:icep
-    
+  	 var hcid = [];
+    for (var option of document.getElementById('hcid').options) {
+        if (option.selected) {
+            hcid.push(option.value);
+        }
+    }
+    var hcid_arr = hcid.toString();  
+//		alert(hcid_arr);
+		if(hcid_arr.includes("-1,")){
+        alert("INPATIENT ONLY tidak dapat digabung dengan kelas yang lain!!");
+        return false;
+    }
+
+    if(hcid_arr.includes(",-1")){
+        alert("INPATIENT ONLY tidak dapat digabung dengan kelas yang lain!!");
+        return false;
+    }
+
+
+    if(hcid_arr.includes(",0,")){
+        alert("OUTPATIENT tidak dapat digabung dengan kelas yang lain!!");
+        return false;
+    }
+
+    if(hcid_arr.includes(",0")){
+        alert("OUTPATIENT tidak dapat digabung dengan kelas yang lain!!");
+        return false;
+    }
+
+
     if(fgid=='') {
         alert('Group perusahaan belum dipilih !');
         return false;
@@ -112,12 +141,43 @@ function PopupCariItem()
 {
 	periode_id = document.getElementById('periode_id').value;
 	fgid = document.getElementById('fgid').value;
-    hcid = document.getElementById('hcid').value;
+//    hcid = document.getElementById('hcid').value;
 
-    if (hcid == '-1') {
+  /*  if (hcid == '-1') {
         alert('Tidak Bisa Tambah Item Jika Kelas Masih Inpatient Only');
         return false;
     }
+	*/
+	 var hcid = [];
+    for (var option of document.getElementById('hcid').options) {
+        if (option.selected) {
+            hcid.push(option.value);
+        }
+    }
+    var hcid_arr = hcid.toString();
+//    alert(hcid_arr);
+
+    if(hcid_arr.includes("-1,")){
+        alert("INPATIENT ONLY tidak dapat digabung dengan kelas yang lain!!");
+        return false;
+    }
+
+    if(hcid_arr.includes(",-1")){
+        alert("INPATIENT ONLY tidak dapat digabung dengan kelas yang lain!!");
+        return false;
+    }
+
+
+    if(hcid_arr.includes(",0,")){
+        alert("OUTPATIENT tidak dapat digabung dengan kelas yang lain!!");
+        return false;
+    }
+
+    if(hcid_arr.includes(",0")){
+        alert("OUTPATIENT tidak dapat digabung dengan kelas yang lain!!");
+        return false;
+    }
+
 
 	NewWindow('popupW.php?mod=addnew_item_perusahaan&periode_id='+periode_id+'&fgid='+fgid+'&hcid='+hcid+'&kel_brg=OBAT','Pilih_Item', 1000, 800,'yes');
 }
@@ -337,6 +397,7 @@ function report_kenaikan_hna()
                     <th>PPN %</th>
                     <th>PPN (RP)</th>
                     <th>SELLING</th>
+										<th>KELAS</th>
                     <th>USER UPDATE</th>
                 </tr>
             </thead>
@@ -359,6 +420,7 @@ function report_kenaikan_hna()
                 <td align="center"><input type="text" name="ppn_persen[]" size="1" id="ppn_persen[]" style="text-align: right;" value="{VPPN_PERSEN}" readonly="readonly" /></td>
                 <td align="center"><input type="text" name="ppn_rp[]" size="10" id="ppn_rp[]" style="text-align: right;" value="{VPPN_RP}" readonly="readonly" /></td>
                 <td align="center"><input type="text" name="selling[]" size="10" id="selling[]" style="text-align: right;" value="{VSELLING}" readonly="readonly" /></td>
+								<td align="center">{VCLASSNAME}</td>
                 <td>{VUSER}</td>	
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
