@@ -2654,6 +2654,188 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Output();
 			ob_end_flush();
     }
+
+		function sub_print_tracer_v2($base) /*{{{*/
+		{
+			$pid = $this->get_var('pid', $_REQUEST['pid']);
+			$regpid = $this->get_var('regpid', $_REQUEST['regpid']);
+			$rs = $base->dbQuery("SELECT COALESCE(a.title_bebas, b.title) AS title_pasien,
+					COALESCE(a.nama_bebas, b.name_real) AS nama_pasien, c.name_formal,
+					get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'DD Mon YYYY HH:MI:SS') AS reg_date,
+					format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
+					(CASE WHEN p.last_regpid IS NULL THEN 'BARU' ELSE 'LAMA' END) AS patient_visit,
+					COALESCE(d.ifirm_name, 'Pribadi') AS ifirm_name, p.*
+				FROM regpatient a
+				INNER JOIN person b ON a.pid = b.pid
+				INNER JOIN department c ON a.current_dept_nr = c.did
+				LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+				-- LAST VISITE
+				LEFT JOIN LATERAL (
+					SELECT pa.regpid AS last_regpid, pc.name_formal AS last_dept, get_name(pa.doctor_id) AS last_doc,
+						to_char(pa.reg_date, 'DD Mon YYYY HH:MI:SS') AS last_visite,
+						pa.kode_reg||'#'||pa.no_reg AS last_reg
+					FROM regpatient pa
+					LEFT JOIN department pc ON pa.current_dept_nr = pc.did
+					WHERE pa.pid = a.pid
+						AND pa.pid <> 0
+						AND pa.regpid = (SELECT max(regpid) FROM regpatient WHERE pid = pa.pid AND regpid < a.regpid)
+				) p ON TRUE
+				-- LAST VISITE
+				WHERE a.pid = '{$pid}' AND a.regpid = '{$regpid}'");
+			$d = new dateparse;
+
+			ob_start();
+			require('code128.php');
+			$pdf=new PDF_Code128('P', 'mm', array(75,90));
+			$pdf->AddPage();
+			$pdf->SetLeftMargin(4);
+			$pdf->SetAutoPageBreak(false);
+
+			$pdf->setY(0);
+
+			$space = 5;
+			$label_width = 25;
+			$font_family = 'Arial';
+			$font_size = 7;
+
+			$pdf->SetFont($font_family, '', $font_size);
+
+			$pdf->ln($space);
+			$pdf->SetFont($font_family, 'B', $font_size);
+			$pdf->Cell(0, 1, "E-Tracer");
+			$pdf->SetFont($font_family, '', $font_size);
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "Name");
+			$nama_pasien = $this->ellipsisText($rs->fields['nama_pasien'], 19).", ".$rs->fields['title_pasien'];
+			$pdf->Cell(0, 1, ": {$nama_pasien}");
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "Outpatient,Inpatient");
+			$pdf->Cell(2.5, 1, ": ");
+			$pdf->ln(-1.5);
+			$pdf->Cell($label_width + 1.5, 1, '');
+			$pdf->MultiCell(0, 4, trim($rs->fields['name_formal']), '', 'L');
+
+			$pdf->ln($space - 2);
+			$pdf->Cell($label_width, 1, "Doctor");
+			$pdf->Cell(2.5, 1, ": ");
+			$pdf->ln(-1.5);
+			$pdf->Cell($label_width + 1.5, 1, '');
+			$pdf->MultiCell(0, 4, trim($rs->fields['nama_dokter']), '', 'L');
+
+			$pdf->ln($space - 2);
+			$pdf->Cell($label_width, 1, "Date & Time");
+			$pdf->Cell(0, 1, ": {$rs->fields['reg_date']}");
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "No. MR");
+			$pdf->SetFont($font_family, 'B', $font_size);
+			$pdf->Cell(0, 1, ": {$rs->fields['norm']}");
+			$pdf->SetFont($font_family, '', $font_size);
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "Register Number");
+			$pdf->Cell(0, 1, ": {$rs->fields['no_reg']}");
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "Status Pasien");
+			$pdf->SetFont($font_family, 'B', $font_size);
+			$pdf->Cell(0, 1, ": {$rs->fields['patient_visit']}");
+			$pdf->SetFont($font_family, '', $font_size);
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "Cara Bayar");
+			$pdf->Cell(0, 1, ": {$rs->fields['ifirm_name']}");
+
+			$pdf->ln($space);
+			$pdf->SetFont($font_family, 'B', $font_size);
+			$pdf->Cell(0, 1, "Last Visite");
+			$pdf->SetFont($font_family, '', $font_size);
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "Outpatient,Inpatient");
+			$pdf->Cell(0, 1, ": {$rs->fields['last_dept']}");
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "Doctor");
+			$pdf->Cell(0, 1, ": {$rs->fields['last_doc']}");
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "Date & Time");
+			$pdf->Cell(0, 1, ": {$rs->fields['last_visite']}");
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "Register Number");
+			$pdf->Cell(0, 1, ": {$rs->fields['last_reg']}");
+
+			$file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+			$filename = 'tmp/tracer_pdf/'.$file;
+
+			$ok = $pdf->Output($file, 'I');
+
+		} /*}}}*/
+
+		function sub_print_label_rm_v2($base) /*{{{*/
+		{
+			$pid = $this->get_var('pid', $_REQUEST['pid']);
+			$regpid = $this->get_var('regpid', $_REQUEST['regpid']);
+			$rs = $base->dbQuery("SELECT COALESCE(a.title_bebas, b.title) AS title_pasien,
+					COALESCE(a.nama_bebas, b.name_real) AS nama_pasien, c.name_formal,
+					(CASE WHEN COALESCE(a.sex_bebas, b.sex) = 'm' THEN 'L' ELSE 'P' END) AS gender,
+					get_age_tera(COALESCE(a.lahir_bebas, b.date_birth)) AS umur_full,
+					to_char(COALESCE(a.lahir_bebas, b.date_birth), 'DD Mon YYYY HH:MI:SS') AS date_birth,
+					get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'DD Mon YYYY HH:MI:SS') AS reg_date,
+					format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
+					COALESCE(d.ifirm_name, 'Pribadi') AS ifirm_name, b.nat_id_nr
+				FROM regpatient a
+				INNER JOIN person b ON a.pid = b.pid
+				INNER JOIN department c ON a.current_dept_nr = c.did
+				LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+				WHERE a.pid = '{$pid}' AND a.regpid = '{$regpid}'");
+			$d = new dateparse;
+
+			ob_start();
+			require('code128.php');
+			$pdf=new PDF_Code128('P', 'mm', array(75,28));
+			$pdf->AddPage();
+			$pdf->SetLeftMargin(4);
+			$pdf->SetAutoPageBreak(false);
+			$code = $rs->fields['norm'];
+
+			$pdf->setY(0);
+
+			$space = 3;
+			$label_width = 25;
+			$font_family = 'Arial';
+			$font_size = 7;
+
+			$pdf->SetY(6);
+
+			$pdf->SetFont($font_family, 'B', 8);
+			$pdf->Cell(0, 1, $this->ellipsisText($rs->fields['nama_pasien'], 32).' / '.$rs->fields['gender']);
+			$pdf->SetFont($font_family, '', 7);
+
+			$pdf->ln($space + 1);
+			$pdf->Cell($label_width, 1, date('d M Y', strtotime($rs->fields['date_birth'])));
+			$pdf->Cell(0, 1, $rs->fields['umur_full']);
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, "RM: {$code}");
+			$pdf->Cell(0, 1, $rs->fields['no_reg']);
+
+			$pdf->ln($space);
+			$pdf->Cell($label_width, 1, $this->ellipsisText($rs->fields['nat_id_nr'], 16));
+			$pdf->Cell(0, 1, $this->ellipsisText($rs->fields['ifirm_name'], 12));
+
+			$pdf->ln($space);
+			$pdf->Code128($pdf->GetX() + 1, $pdf->GetY(), $code, 23, 4);
+			$pdf->Cell(25, 1, '');
+			$pdf->Cell(25, 1, date('d M Y H:i', strtotime($rs->fields['reg_date'])));
+
+			$ok = $pdf->Output($file, 'I');
+
+		} /*}}}*/
  
 }
 
