@@ -2933,15 +2933,17 @@ class report_top extends report
                                                 FROM (
                                                     SELECT c.name_formal, 'RAWAT JALAN' AS class_name, b.is_inpatient, 0 AS urutan,
                                                         (CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 1 ELSE 2 /*WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 2 ELSE 3*/ END) AS jaminan,
-                                                        COUNT(b.regpid) AS jml
+                                                        COUNT(DISTINCT b.regpid) AS jml
                                                     FROM regpatient b
                                                     INNER JOIN person a ON a.pid = b.pid
                                                     INNER JOIN department c ON c.did = b.current_dept_nr
                                                     LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
+																										LEFT JOIN bill_patient e ON b.regpid = e.regpid
                                                     WHERE DATE(b.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
 																											AND b.current_dept_nr NOT IN (57)
-																											AND b.current_dept_nr NOT IN ({$did_facility}:
-																											AND b.is_inpatient = 'f'
+																											AND b.current_dept_nr NOT IN ({$did_facility})
+																											AND b.is_inpatient = 'f' AND b.pid <> 0
+																											AND (CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN e.bpid IS NOT NULL ELSE TRUE END)
                                                     GROUP BY c.name_formal, b.is_inpatient, jaminan
 
                                                     UNION ALL
@@ -3121,7 +3123,7 @@ class report_top extends report
         }
         function sub_show_all_detail_kso ($base)
         {
-        //         if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+                // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 
                 $tpl = $base->_get_tpl('show_all_detail_kso.html');
@@ -3168,9 +3170,9 @@ class report_top extends report
     $sql = "SELECT aa.is_inpatient, aa.pid, aa.nama_pasien, aa.no_reg, aa.reg_date, aa.discharge_date, aa.name_formal
                                                         , aa.class_name, aa.room_prefix, aa.room_nr, aa.bed_nr, aa.penjamin,aa.regpid,aa.nama_dokter,tipe_penjamin,aa.lama_rawat
                                                 FROM (
-                                            SELECT 999 as bprid ,b.is_inpatient, b.pid, (CASE WHEN a.pid = 0 THEN b.nama_bebas ELSE a.name_real END) AS nama_pasien
+                                            SELECT DISTINCT 999 as bprid ,b.is_inpatient, b.pid, (CASE WHEN a.pid = 0 THEN b.nama_bebas ELSE a.name_real END) AS nama_pasien
                                         , b.no_reg, b.reg_date, b.discharge_date, c.name_formal, NULL AS class_name, NULL AS room_prefix
-                                        , NULL AS room_nr, NULL AS bed_nr
+                                        , NULL AS room_nr, NULL::int AS bed_nr
                                         , (CASE WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 'PASIEN PRIBADI' ELSE d.ifirm_name END) AS penjamin,b.regpid,e.name_real as nama_dokter
 																				, (CASE WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id <> 1000 THEN 'JAMINAN' WHEN b.ifirm_id = 1000 THEN 'BPJS' ELSE 'UMUM' END) as tipe_penjamin
 																				, 0 as lama_rawat
@@ -3179,10 +3181,12 @@ class report_top extends report
                                             INNER JOIN department c ON c.did = b.current_dept_nr
                                             LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
 																						LEFT JOIN person e ON (b.doctor_id = e.pid)
+                                            LEFT JOIN bill_patient f ON b.regpid = f.regpid
                                             WHERE DATE(b.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
 																							AND b.current_dept_nr NOT IN (57)
 																							AND b.current_dept_nr NOT IN ({$did_facility})
 																							AND b.is_inpatient = 'f' $addSQL
+																							AND (CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN f.bpid IS NOT NULL ELSE TRUE END)
 
                                             UNION ALL
 
@@ -3348,8 +3352,10 @@ class report_top extends report
 
     $hr = date('w', strtotime($tgl_sekarang));
     $hari = $hari_array[$hr];
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$did_facility = intval($base->dbGetOne("SELECT did FROM department WHERE lower(dept_code) = 'facility'"));
 
-		$sql_rajal = "SELECT a.pid, (CASE WHEN a.pid = 0 THEN b.nama_bebas ELSE a.name_real END) AS nama_pasien
+		$sql_rajal = "SELECT DISTINCT a.pid, (CASE WHEN a.pid = 0 THEN b.nama_bebas ELSE a.name_real END) AS nama_pasien
 				, DATE(b.reg_date) AS tgl_regis, c.name_formal
 				, (CASE WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 'PASIEN UMUM' ELSE d.ifirm_name END) AS penjamin
 				, b.no_reg, DATE(b.discharge_date) AS discharge_date
@@ -3357,10 +3363,13 @@ class report_top extends report
 			LEFT JOIN regpatient b ON a.pid = b.pid
 			LEFT JOIN department c ON c.did = b.current_dept_nr
 			LEFT JOIN insurance_firm d ON d.ifirm_id = b.ifirm_id
+			LEFT JOIN bill_patient e ON b.regpid = e.regpid
 			WHERE DATE(b.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
 				AND b.is_inpatient = 'f'
 				AND b.current_dept_nr NOT IN (57)
+				AND b.current_dept_nr NOT IN ({$did_facility})
 				AND b.pid <> 0
+				AND (CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN e.bpid IS NOT NULL ELSE TRUE END)
 			-- GROUP BY a.pid, nama_pasien, DATE(b.reg_date), c.name_formal, penjamin, b.no_reg, DATE(b.discharge_date)";
     $rs_rajal = $base->dbQuery($sql_rajal);
 
