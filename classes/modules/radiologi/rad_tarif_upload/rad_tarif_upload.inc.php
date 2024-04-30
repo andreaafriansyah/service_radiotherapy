@@ -51,9 +51,10 @@ class rad_tarif_upload extends radiologi
 			//kelas
 			$hdr = $hdr2 = array();
 			$hdr[] = "ID#";
+			$hdr[] = "ID KONSOL";
 			$hdr[] = "GROUP";
 			$hdr[] = "NAME";
-			$hdr2 = array("","","");
+			$hdr2 = array("","","","");
 			$sql = "SELECT hcid,class_name FROM hotel_class  WHERE is_delete IS NOT TRUE ORDER BY urutan, class_name";
 			$rs = $base->dbquery($sql);
 			$kelas = array();
@@ -79,7 +80,7 @@ class rad_tarif_upload extends radiologi
 			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
 			echo $csv->arrayToCsvString($hdr2,$separator)."\r\n";
 			
-			$sql = "SELECT a.rsid, b.rad_group_name, a.jenis_periksa 
+			$sql = "SELECT a.rsid, b.rad_group_name, a.jenis_periksa,a.id_konsol
 					FROM radiologi_setup a 
 							LEFT JOIN radiologi_group b ON a.rgrid = b.rgrid 
 					ORDER BY b.no_urut, b.rad_group_name, a.jenis_periksa";
@@ -87,7 +88,7 @@ class rad_tarif_upload extends radiologi
 			$arr = array();
 			while (!$rs->EOF)
 			{
-				$arr = array($rs->fields['rsid'],str_replace(",","",$rs->fields['rad_group_name']),str_replace(",","",$rs->fields['jenis_periksa']));
+				$arr = array($rs->fields['rsid'],$rs->fields['id_konsol'],str_replace(",","",$rs->fields['rad_group_name']),str_replace(",","",$rs->fields['jenis_periksa']));
 				//cari detail harga yg sdh ada per kalas
 				$sql = "SELECT b.tarif_khusus,b.cost_dr,b.cost_jp,b.sales_bahp,b.cost_other,b.sales_rs,(b.cost_dr + b.sales_rs) as tarif, b.kso
 						FROM hotel_class a
@@ -191,7 +192,7 @@ class rad_tarif_upload extends radiologi
 				elseif ($i==3)//detail header 
 				{				
 					//cari ID hcid
-					for ($n=3;;$n+=7)
+					for ($n=4;;$n+=7)
 					{			  		
 						if ($csv[0][$n]=='') break;
 						$_kelas = explode(':',$csv[0][$n]);
@@ -206,24 +207,24 @@ class rad_tarif_upload extends radiologi
 				}
 				
 				//cek ID di csv
-				if(($csv[0][0]=='')&&($csv[0][2]!=''))
+				if(($csv[0][0]=='')&&($csv[0][3]!=''))
 				{
 					//get grupna heula kmh tina $csv[0][1] 
-					if($csv[0][1])
+					if($csv[0][2])
 						$rgrid = $base->dbGetOne("SELECT rgrid FROM radiologi_group WHERE trim(lower(rad_group_name)) = '".trim(strtolower($csv[0][1]))."' LIMIT 1");
 					else
 						return $this->rollback_and_error_page($base,"GRUP RAD invalid");
 					//insert polytdklist jika ptsidnya ga ada insert dulu sama kaya polinya
 					if(!$rgrid)
 					{	
-						$sqlsub = "INSERT INTO radiologi_group (rad_group_name) VALUES ('".$csv[0][1]."')";
+						$sqlsub = "INSERT INTO radiologi_group (rad_group_name) VALUES ('".$csv[0][2]."')";
 						$ok = $base->dbquery($sqlsub);
 						if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqlsub");
 						$rgrid = $base->dbGetOne("SELECT CURRVAL('radiologi_group_rgrid_seq')");
 					}
 					
 	   
-					$sqltdk = "INSERT INTO radiologi_setup (rgrid,jenis_periksa) VALUES ($rgrid,'".$csv[0][2]."')";
+					$sqltdk = "INSERT INTO radiologi_setup (rgrid,jenis_periksa,id_konsol) VALUES ($rgrid,'".$csv[0][3]."','".$csv[0][1]."')";
 					$ok = $base->dbquery($sqltdk);
 					if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqltdk");
 					$csv[0][0] = $base->dbGetOne("SELECT CURRVAL('radiologi_setup_rsid_seq')");
@@ -232,7 +233,7 @@ class rad_tarif_upload extends radiologi
 				elseif($csv[0][0]!='')
 				{
 					// non aktif
-					if(trim(strtolower($csv[0][1]))=='hapus'){ 
+					if(trim(strtolower($csv[0][2]))=='hapus'){ 
 						$sqltdk = "UPDATE radiologi_setup SET is_active ='f' WHERE rsid = ".$csv[0][0];
 						$ok = $base->dbquery($sqltdk);
 						if(!$ok) return $this->rollback_and_error_page($base,"HAPUS ERROR $sqltdk");
@@ -247,7 +248,7 @@ class rad_tarif_upload extends radiologi
 				//cek id ptiid na aya teu
 				$cek_rsid = $base->dbGetOne("SELECT count(rsid) FROM radiologi_setup WHERE rsid = ".@intval($csv[0][0]));
 				if($cek_rsid==0){
-					$loggingerror[] = "Data > ".$csv[0][0]. " : ".$csv[0][1]." : ".$csv[0][2]." > tidak ada ditabase";
+					$loggingerror[] = "Data > ".$csv[0][0]. " : ".$csv[0][2]." : ".$csv[0][3]." > tidak ada ditabase";
 					$i++;continue;
 				}
 				//tataripanna didieu

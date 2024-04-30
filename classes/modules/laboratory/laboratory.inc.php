@@ -3200,6 +3200,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		$tpl->assignDynamic('row',array(
 			'VNO'				=> $no+$num,
 			'VLPID'				=> $rs->fields['lpid'],
+			'VID_KONSOL' => $rs->fields['id_konsol'],
 			// 'VNAMA_PARAM' 		=> (($rs->fields['lpgrname']=='') ? '' : $rs->fields['lpgrname'] ).'-'.$rs->fields['lpname'],
 			'VGROUP'			=> ($rs->fields['lpgrname']=='') ? '' : $rs->fields['lpgrname'],
 			'VNAMA_PARAM' 		=> $rs->fields['lpname'],
@@ -4083,7 +4084,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 	    $tpl->assign('VKODE_RUJUK',$rs->fields['kode_rujukan']);
 	    $tpl->assign('VURUTAN',$rs->fields['urutan']);
             $tpl->assign('VKODE_LIS',$rs->fields['kode_lis']);
-            
+           	$tpl->assign('VID_KONSOL',$rs->fields['id_konsol']); 
 						$tpl->assign(array(
 									'SEL1' => ($rs->fields['tipe_hasil'] == 1) ? "selected" : "",
 									'SEL2' => ($rs->fields['tipe_hasil'] == 2) ? "selected" : "",

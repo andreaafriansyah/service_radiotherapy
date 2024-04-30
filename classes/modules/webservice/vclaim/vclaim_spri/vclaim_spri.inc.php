@@ -593,7 +593,7 @@ class vclaim_spri extends vclaim
 					LEFT JOIN mom_child c ON a.regpid = c.child_regpid
 					WHERE 1=1
 						AND trim(lower(a.no_sep)) = trim(lower('".$sep."'))
-						AND c.mcid IS NULL
+						--AND c.mcid IS NULL
 					ORDER BY a.reg_date DESC 
 					LIMIT 1"); //mobilejkn_aspel - tambah field a.is_inpatient
         $no_rm = $rs_pasien->fields['no_rm'];

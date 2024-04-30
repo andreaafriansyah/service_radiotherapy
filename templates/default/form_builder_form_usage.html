@@ -1,0 +1,73 @@
+<script>
+  function popupWindow(url, windowName, win, w, h) {
+    const y = win.top.outerHeight / 2 + win.top.screenY - ( h / 2);
+    const x = win.top.outerWidth / 2 + win.top.screenX - ( w / 2);
+    return win.open(url, windowName, `toolbar=no, location=no, directories=no, status=no, menubar=no, scrollbars=no, resizable=no, copyhistory=no, width=${w}, height=${h}, top=${y}, left=${x}`);
+}
+
+  $(document).ready(function() {
+    $('.show-patient').click(function() {
+      var e = $(this);
+      popupWindow('cetak.php?mod=report_pop&cmd=form_builder_form_usage_patient&tgl1={tgl1}&tgl2={tgl2}&listcode='+e.attr('data-code'), 'list-patient', window, 896, 896);
+    });
+  });
+</script>
+<!-- start form_builder_form_usage.html -->
+
+
+    <div class="general-container">
+
+        <FORM method="POST" action="" name="frm" id="frm" class="forms">
+            <header>{{Laporan Penulisan Askep}}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+          <label class="float-fix">{{Periode Tanggal}}</label>
+                        <input type="text" class="float" style="width: 30%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                        <span class="float append text" style="border-right: none;"> Sampai Dengan </span>
+                        <input type="text" class="float" style="width: 30%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Nama Dokumen}}</label>
+                        {VDOC}
+                    </div>
+                </fieldset>
+
+            </div>
+            <footer>
+        <!-- <input class="btn btn-default" type="button" name="button"  value="{{Tutup}}" onclick="window.close();" /> -->
+        <input class="btn btn-primary" name="tampil_button" type="submit"  value="{{Cari}}" >
+            </footer>
+        </FORM>
+
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                  <th width="20%" style="text-align:center;" height="24" widtd="12%" >Kode</th>
+                  <th             style="text-align:center;" >{{Nama Dokumen}}</th>
+                  <th width="8%" style="text-align:center;" >{{Total Dokumen Terisi}}</th>
+                </tr>
+            </thead>
+            <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr >
+                  <td>{VCODE}</td>
+                  <td>{VDOCUMENT_NAME}&nbsp;</td>
+              <td align="center">
+                    <a href="javascript:void(0);" class="show-patient" data-code="{VCODE}">{VTOTAL}</a></td>
+                </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+        <!--<br>
+        {SAVE_TO_EXCEL}
+        -->
+    </div>
+
+
+<!-- End form_builder_form_usage.html -->
+

@@ -62,6 +62,7 @@
 				<th width="5%">No</th>
 				<th>Kode Penerimaan</th>
 				<th>Nomor PO</th>
+				<th>No APP</th>
 				<!--th>Supplier Invoice / No Faktur</th-->
         <th>No Faktur</th>
 				<th>Jumlah</th>
@@ -71,7 +72,7 @@
 				<th>Retur</th>
 				<th>Down Payment</th>
 				<th>Cicilan</th>
-				<th hidden>PPn</th>
+				<th>PPn</th>
 				<th>PPH 23</th>
 				<th>Materai</th>
 				<th>Biaya Lainnya</th>
@@ -84,6 +85,7 @@
 				<td>{VNO}</td>
 				<td>{VGRN}</td>
 				<td>{VPO}</td>
+				<td>{VAPP}</td>
 				<td>{VINV}</td>
 				<td style="text-align: right;">{VAMOUNT}</td>
 				<td style="text-align: right;">{VDISC}</td>
@@ -92,7 +94,7 @@
 				<td style="text-align: right;">{VRETUR}</td>
 				<td style="text-align: right;">{VDP}</td>
 				<td style="text-align: right;">{VCICILAN}</td>
-				<td hidden style="text-align: right;">{VPPN}</td>
+				<td style="text-align: right;">{VPPN}</td>
 				<td style="text-align: right;">{VPPH}</td>
 				<td style="text-align: right;">{VMATERAI}</td>
 				<td style="text-align: right;">{VONGKIR}</td>
@@ -102,7 +104,7 @@
 		</tbody>
 		<tfoot>
 			<tr style="font-weight:bold;">
-				<td colspan="4" align="right">Total&nbsp;&nbsp;&nbsp;</td>
+				<td colspan="5" align="right">Total&nbsp;&nbsp;&nbsp;</td>
 				<td align="right">{VTOTAL}</td>
 				<td align="right">{VTOT_DISC}</td>
 				<td align="right"></td>
@@ -110,7 +112,7 @@
 				<td align="right">{VTOT_RETUR}</td>
 				<td align="right">{VTOT_DP}</td>
 				<td align="right">{VTOT_CICILAN}</td>
-				<td hidden align="right">{VTOT_PPN}</td>
+				<td align="right">{VTOT_PPN}</td>
 				<td align="right">{VTOT_PPH}</td>
 				<td align="right">{VTOT_MATERAI}</td>
 				<td align="right">{VTOT_ONGKIR}</td>

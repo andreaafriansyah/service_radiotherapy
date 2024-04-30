@@ -5375,6 +5375,7 @@ class radiologi extends modules
 					'VTEST'	=> $rs_rad->fields['jenis_periksa'],
 
       		'DISPNONMOBILE' => $from == 'mobile' ? 'none' : '',
+					'DISPMERGE'	=> $this->get_var('is_merge') == 't' ? 'none' : '',
       		'DISPMOBILE' => $from == 'mobile' ? '' : 'none',
       		'No.Rekam_Medis'	=> $this->getlang('NO. REKAM MEDIS', $language),
       		'No_RM'				=> $this->getlang('RM', $language),
@@ -6606,8 +6607,9 @@ class radiologi extends modules
 
 		$sql = "SELECT a.romid, a.regpid, a.tgl_order, a.tgl_selesai AS status, a.status AS statuss, c.pid, b.nama_bebas, 
 					DATE_PART('hour',a.tgl_order) || ':' || DATE_PART('minute',a.tgl_order) AS waktu, a.is_cito, d.name_real AS confirm_by,
-					bb.status_bill, bb.is_closed, c.notif_wa,a.is_send_wa,fg.fgname,b.ifirm_id,a.is_sent_to_patient,TO_CHAR(a.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(a.sent_to_patient_user) as user_kirim_pasien, a.receiver_type, a.receiver_name,rs.jenis_periksa
+					bb.status_bill, bb.is_closed, c.notif_wa,a.is_send_wa,fg.fgname,b.ifirm_id,a.is_sent_to_patient,TO_CHAR(a.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(a.sent_to_patient_user) as user_kirim_pasien, a.receiver_type, a.receiver_name,rs.jenis_periksa,per.name_real as pemeriksa
 				FROM radiologi_order_mst a
+				LEFT JOIN person per ON (a.tester_id = per.pid)
 				LEFT JOIN (SELECT a.romid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill,a.rsid
 					FROM radiologi_order a
 					JOIN bill_patient_row b ON a.roid = b.bill_id AND b.bphid = 5
@@ -6773,6 +6775,7 @@ class radiologi extends modules
 		//'VTGL_ORDER'    =>	$d->dbtstamp2string($rs->fields['order_date']),						  
 		'VTGL_ORDER'    =>	$d->dbtstamp2string($rs->fields['tgl_order'])." ".$rs->fields['waktu'],
 		'VORDER'		=> $user_order ,
+		'VPEMERIKSA'            => $rs->fields['pemeriksa'],
 		'VCONF'			=> $rs->fields['confirm_by'],
 		'IMG_DETAIL' 	=> $img,
 		'IMG_EDIT' 		=> "<img src=\"images/icon/note.gif\" title=\"Edit Hasi Radiologi\" alt=\"Edit ".$base->getLang('Hasil Radiologi')."\" border=\"0\" align=\"absmiddle\">",
@@ -7826,11 +7829,17 @@ class radiologi extends modules
                                  AND a.is_dead='f'
                                  AND c.did IN(SELECT did FROM department WHERE LOWER(dept_code)='rad')");
 
-  if ( in_array($_SESSION['userdata']->pid, json_decode($rad_docs) ) ){
+  /*if ( in_array($_SESSION['userdata']->pid, json_decode($rad_docs) ) ){
     $tester_id = $_SESSION['userdata']->pid;
   } else {
     $tester_id = $rsh->fields['tester_id'];
-  }
+  }*/
+		if($rsh->fields['tester_id']){
+                $tester_id = $rsh->fields['tester_id'];
+        }else{
+                $tester_id = $_SESSION['userdata']->pid;
+        }
+
 
 	$tpl->assign(array(
 		'tinyMCEDisabled' => '1',

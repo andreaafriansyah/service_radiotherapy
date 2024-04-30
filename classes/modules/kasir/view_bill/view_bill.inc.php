@@ -1079,7 +1079,7 @@ class view_bill extends kasir
 
   function sub_act_update_kelas (&$base)/*{{{*/
   {
-  //  $base->db->debug = true;
+   //$base->db->debug = true;
 
     $regpid = intval($this->get_var('regpid'));
     $my_bprid = $this->get_var('my_bprid', array());
@@ -1235,7 +1235,7 @@ class view_bill extends kasir
         case 3:// tindakan
           $sql = "SELECT a.*,b.tgl_tindakan FROM poly_tdk_tarif a, patient_tindakan b  WHERE a.ptiid=b.ptiid AND  b.ptid='{$rsu->fields['bill_id']}' AND a.pttid=b.pttid AND b.regpid={$rsu->fields['regpid']}";
           $rs = $base->dbquery($sql);
-          $sql = "SELECT a.pttid FROM poly_tdk_tarif a, patient_tindakan b  WHERE a.ptiid=b.ptiid AND  b.ptid='{$rsu->fields['bill_id']}' AND a.hcid={$my_bprid[$rsu->fields['bprid']]}  AND a.periode_start <= DATE('{$rs->fields['tgl_tindakan']}') AND a.fgid={$rs->fields['fgid']} AND a.ttid={$rs->fields['ttid']} ORDER BY periode_start DESC LIMIT 1";
+          $sql = "SELECT a.pttid FROM poly_tdk_tarif a, patient_tindakan b  WHERE a.ptiid=b.ptiid AND  b.ptid='{$rsu->fields['bill_id']}' AND a.hcid={$my_bprid[$rsu->fields['bprid']]}  AND a.periode_start <= DATE('{$rs->fields['tgl_tindakan']}') AND a.fgid={$rs->fields['fgid']} AND a.ttid={$rs->fields['ttid']} AND a.is_active='t'  ORDER BY periode_start DESC LIMIT 1";
           $mypttid = intval($base->dbGetOne($sql));
           $sqlu[] = "INSERT INTO bill_patient_row_backup2 SELECT $updateby, $myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
           $sqlu[] = "UPDATE patient_tindakan SET pttid=$mypttid WHERE regpid={$rsu->fields['regpid']} AND ptid={$rsu->fields['bill_id']}";
@@ -3350,11 +3350,18 @@ class view_bill extends kasir
         'SID'   => MYSID,
       ));
 
+//			if($this->S['userdata']->pid==1){
+				$adds = " AND a.bphid NOT IN (7)";
+//			}else{
+//				$adds = "";
+//			}
+
       $sql = "SELECT a.bprid,a.description,SUM(a.amount + a.potongan) as harga,a.bphid,c.hdrname
               FROM bill_patient_row a
               JOIN regpatient b ON (a.regpid = b.regpid)
               JOIN bill_patient_header c ON (a.bphid = c.bphid)
               WHERE b.regpid = $regpid
+							$adds 
               GROUP BY a.bprid,a.description,c.hdrname
               ORDER BY a.bphid
             ";
@@ -3384,7 +3391,7 @@ class view_bill extends kasir
 
     function sub_act_setting_tarif($base){
 
-    if($this->S['userdata']->pid==1)$base->db->debug=true;
+    //if($this->S['userdata']->pid==1)$base->db->debug=true;
       $base->db->beginTrans();
       $regpid = $this->get_var('regpid');
 			$old_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
@@ -3401,7 +3408,11 @@ class view_bill extends kasir
           WHERE b.regpid=".$regpid;
       $rs_info = $base->dbQuery($sql);
 
-			$update = $base->dbQuery("UPDATE regpatient SET ifirm_id = ".$new_ifirm." WHERE regpid = ".$regpid." ");
+			if($new_ifirm == 0){
+				$update = $base->dbQuery("UPDATE regpatient SET ifirm_id = null WHERE regpid = ".$regpid." ");
+			}else{
+				$update = $base->dbQuery("UPDATE regpatient SET ifirm_id = ".$new_ifirm." WHERE regpid = ".$regpid." ");
+			}
       
       if(!$check){
         die("<script language='javascript'>alert('Harap Pilih Komponen Yang Akan Dirubah Tarifnya');window.location.replace('?mod=view_bill_controller_popup&cmd=setting_tarif&pid=".$pid."&regpid=".$regpid."')</script>");
@@ -4344,7 +4355,11 @@ class view_bill extends kasir
 		{
 			$sql_hotel = ("SELECT * FROM hotel_class WHERE hcid=".$newk_id);
 			$rs_hotel = $base->dbquery($sql_hotel);
-						
+				
+			$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = $regpid ORDER BY riid DESC LIMIT 1");
+      if($ifirm_cob){
+        $fgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".$ifirm_cob);
+      }
 			$rs_tarif = $base->dbquery ("SELECT tarif, tarif_bayi, tarif_service, tarif_drjaga, periode_id
 											FROM hotel_tarif 
 											WHERE hcid=".$newk_id." AND fgid=".$fgid." AND 
@@ -4710,7 +4725,7 @@ class view_bill extends kasir
     
     function sub_get_adm_ranap($base)/*{{{*/
     {   
-		if($this->S['userdata']->pid==1)$base->db->debug = true;
+		//if($this->S['userdata']->pid==1)$base->db->debug = true;
         $tpl = $base->_get_tpl('view_bill_xml.html');
         $tpl->defineDynamicBlock(array('row','head'));
         

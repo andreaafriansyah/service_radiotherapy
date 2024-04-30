@@ -113,6 +113,8 @@ class lab_tarif_upload extends laboratory
 
               $record['kode_rujukan']			= $myrow[10];
 
+							$record['id_konsol']      = $myrow[11];
+
               // cek apakah kode rujukan terdaftar
               if($record['kode_rujukan']!='')
               {
@@ -211,6 +213,7 @@ class lab_tarif_upload extends laboratory
           $objPHPExcel->getActiveSheet()->setCellValue("H".$myidx, $rs->fields['is_active']);
           $objPHPExcel->getActiveSheet()->setCellValue("I".$myidx, $rs->fields['kode_lis']);
           $objPHPExcel->getActiveSheet()->setCellValue("J".$myidx, $rs->fields['kode_rujukan']);
+					$objPHPExcel->getActiveSheet()->setCellValue("K".$myidx, $rs->fields['id_konsol']);
 
           $myidx++;
           $rs->movenext();
@@ -228,6 +231,7 @@ class lab_tarif_upload extends laboratory
           $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
           $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
           $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
         }
         //END - MASTER DATA LAB
 

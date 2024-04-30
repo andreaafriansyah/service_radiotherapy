@@ -319,7 +319,7 @@ class list_order extends laboratory
 			
 			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor, 
                      f.ifirm_name, a.is_finished, b.no_reg,
-                     (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient , STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param,a.konfirm_id
+                     (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient , STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param,a.konfirm_id,a.regpid
                 FROM laboratory_order_chem a
                      LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid
                      LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid 

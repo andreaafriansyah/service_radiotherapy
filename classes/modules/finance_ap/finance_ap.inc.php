@@ -730,7 +730,7 @@ class finance_ap extends modules
             if ($k != 'row' && $k != 'mod')
                 $add_link .= "&" . $k . "=" . $v;
         }
-        $link .= $add_link;
+        $link .= $add_link."&cmd=list_ap_consignee";
 
         global $QUERY_STRING;
         $QUERY_STRING = $link;

@@ -413,10 +413,11 @@ class tarif_operasi_upload extends operasi
 		//kelas
 		$hdr = $hdr2 = $hdr3 = array();
 		$hdr[] = "ID#";
+		$hdr[] = "ID KONSOL";
 		$hdr[] = "NAME";
 		$hdr[] = "CODE";
-		$hdr2 = array("","","");
-		$hdr3 = array("","","");
+		$hdr2 = array("","","","");
+		$hdr3 = array("","","","");
 
 		$sqlx = "SELECT hcid,class_name FROM hotel_class  WHERE is_delete IS NOT TRUE ORDER BY urutan, class_name";
 		$rsx = $base->dbquery($sqlx);
@@ -509,7 +510,7 @@ class tarif_operasi_upload extends operasi
 		echo $csv->arrayToCsvString($hdr2,$separator)."\r\n";
 		echo $csv->arrayToCsvString($hdr3,$separator)."\r\n";
 		
-		$sql = "SELECT a.tdkname, a.orjid, a.otdkid, a.tdkcode
+		$sql = "SELECT a.tdkname, a.orjid, a.otdkid, a.tdkcode,a.id_konsol
 				FROM or_tindakan a 
 				WHERE a.orjid = $orjid
 				ORDER BY a.tdkname";
@@ -517,7 +518,7 @@ class tarif_operasi_upload extends operasi
 		$arr = array();
 		while (!$rs->EOF)
 		{
-			$arr 	= array($rs->fields['otdkid'],str_replace(",","",str_replace("/"," atau ",str_replace("'","",$rs->fields['tdkname']))),$rs->fields['tdkcode']);
+			$arr 	= array($rs->fields['otdkid'],$rs->fields['id_konsol'],str_replace(",","",str_replace("/"," atau ",str_replace("'","",$rs->fields['tdkname']))),$rs->fields['tdkcode']);
 			//cari detail harga yg sdh ada per kalas
 			$sql = "SELECT *, a.hcid as valhcid
 					FROM hotel_class a 
@@ -658,7 +659,7 @@ class tarif_operasi_upload extends operasi
 			elseif ($i==3)//detail header 
 			{
 	 			//cari ID hcid
-				for ($n=3;;$n+=39)
+				for ($n=4;;$n+=39)
 				{		  		
 					if ($csv[0][$n]=='') break;
 					$_kelas = explode(':',$csv[0][$n]);
@@ -680,14 +681,14 @@ class tarif_operasi_upload extends operasi
 			//NEW CONCEPT
 			$data_orjid = explode(';', $orjid);
 
-			if(($csv[0][0]!='')&&($csv[0][1]!='')&&count($data_orjid)>1){
+			if(($csv[0][0]!='')&&($csv[0][2]!='')&&count($data_orjid)>1){
 				$urlbalik = "?mod=tarif_operasi_upload&".MYSID;
 				die("<script>alert('Proses dibatalkan karena tidak dapat update tindakan OK secara matrik, silahkan isi satu id jenis saja pada file migrasi.');window.location.replace('$urlbalik');</script>");
 			}
 
 			foreach ($data_orjid as $k => $v) {
 				$IDX = $csv[0][0];
-				if(($csv[0][0]=='')&&($csv[0][1]!=''))
+				if(($csv[0][0]=='')&&($csv[0][2]!=''))
 				{
 					//insert di poly tdk list dengan is bedah true ntar triger masukin ke or_tindakan
 					//get ptsidnya heula kmh tina ORJID nu paling atas
@@ -706,9 +707,9 @@ class tarif_operasi_upload extends operasi
 					}
 					
 					$sqltdk = " INSERT INTO or_tindakan 	
-									(orkid,tdkname,orjid,tdkcode,billname,modify_id,create_id,coaid,coaid_cost,coaid_out,coaid_cost_out) 
+									(orkid,id_konsol,tdkname,orjid,tdkcode,billname,modify_id,create_id,coaid,coaid_cost,coaid_out,coaid_cost_out) 
 								VALUES
-									(1,'".$csv[0][1]."',$v,'".$csv[0][2]."','".$csv[0][1]."',$user_id,$user_id,
+									(1,'".$csv[0][1]."',,'".$csv[0][2]."',$v,'".$csv[0][3]."','".$csv[0][2]."',$user_id,$user_id,
 									(SELECT d.coaid FROM department_coa d WHERE (d.did = $did) AND ((d.mytype)::text = 'ot_in'::text)),
 									(SELECT d.coaid_cost FROM department_coa d WHERE (d.did = $did) AND ((d.mytype)::text = 'ot_in'::text)),
 									(SELECT d.coaid FROM department_coa d WHERE (d.did = $did) AND ((d.mytype)::text = 'ot_out'::text)),
@@ -723,8 +724,9 @@ class tarif_operasi_upload extends operasi
 				{
 					//kalo misalkan ada idnya 
 					$sqlu = " UPDATE or_tindakan
-								SET tdkcode 	= '".$csv[0][2]."',
-									tdkname		= '".$csv[0][1]."',
+								SET tdkcode 	= '".$csv[0][3]."',
+									tdkname		= '".$csv[0][2]."',
+									id_konsol         = '".$csv[0][1]."',
 									modify_id 	= $user_id,
 									modify_time	= 'NOW()'
 								WHERE otdkid = ".$csv[0][0];

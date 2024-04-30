@@ -30972,7 +30972,7 @@ function sub_person_edit_name($base)/*{{{*/
 
 						if(!$rc->EOF && $rc->fields['req_hcid'] > 0) {
 							$kelas_dipakai = $rc->fields['req_hcid'];
-							echo "<br><b>MASUK</b><br><hr>";
+//							echo "<br><b>MASUK</b><br><hr>";
 						} else 
 							$kelas_dipakai = $rs->fields['hcid'];
 						// e: pasien titipan

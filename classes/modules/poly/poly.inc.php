@@ -3676,10 +3676,15 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 		
 	//dirubah by Erik biar departemen muncul smua
 	//$sql1 = "SELECT name_short,did FROM poly_list WHERE did IN (select did from poly_tdk_sub) ORDER BY name_short";
+
+	if($this->get_var('darimana')=='persalinan'){
+			$adds = " AND did IN (SELECT did FROM poly_tdk_sub WHERE ptsid IN (3, 7, 38))";
+	}
+
 	$sql1 = "SELECT x.name_short,x.did FROM (
 						-- SELECT 'Unassigned' as name_short,-1 as did 
             -- UNION ALL 
-           SELECT name_short,did FROM poly_list WHERE is_del IS NOT TRUE AND is_inactive IS NOT TRUE  AND dept_type IN ('0','1')) x
+           SELECT name_short,did FROM poly_list WHERE is_del IS NOT TRUE AND is_inactive IS NOT TRUE  AND dept_type IN ('0','1') $adds ) x
            ORDER BY case x.name_short 
                       when 'Unassigned' then 0
                       else null 
@@ -3804,7 +3809,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
                      t.kso,
                      u.name_real as user_tarif,
                      t.modify_time as time_tarif
-                     , l.tdkcode_old
+                     , l.tdkcode_old,l.id_konsol
                 FROM poly_tdk_list l
                 LEFT JOIN poly_tdk_tarif t ON (l.ptiid=t.ptiid AND t.hcid=0  AND t.fgid=1 AND t.ttid=1 AND t.periode_id = 6) 
                 LEFT JOIN person u ON t.modify_id = u.pid
@@ -3813,7 +3818,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
     }else{
   		$sql = "SELECT l.tdkcode, l.tdkname, l.ptiid, s.subname, s.ptsid, l.is_del, t.cost_dr,t.cost_dr_hemo2,t.cost_dr_hemo3, t.sales_rs, t.cost_jp, t.cost_other, t.tarif_tdk, t.pttid, t.sales_bahp, t.kso
                       ,u.name_real as user_tarif, t.modify_time as time_tarif
-                     , l.tdkcode_old
+                     , l.tdkcode_old,l.id_konsol
   				    FROM poly_tdk_list l 
   					  JOIN poly_tdk_list_sub x ON l.ptiid = x.ptiid
   					  JOIN poly_tdk_sub s ON x.ptsid = s.ptsid
@@ -3890,6 +3895,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
           'DISP_HEMO' => ($did == 81) ? '' : 'none',
 					'VPTTID'    	=> $rst->fields['pttid'],
 					'VTDKNAME'  	=> $rst->fields['tdkname'],
+					'VID_KONSOL'	=> $rst->fields['id_konsol'],
 					'VPTSID'    	=> $rst->fields['ptsid'],
 					'VBANA' 		=> ($rst->fields['is_del']=='t')? 'AKTIFKAN' : 'NON-AKTIFKAN',
 					'VSTATUS'		=> ($rst->fields['is_del']=='t')? 'f' : 't',
@@ -4815,11 +4821,12 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 			//kelas
 			$hdr = $hdr2 = array();
 			$hdr[] = "ID#";
+			$hdr[] = "ID KONSOL";
 			$hdr[] = "CODE";
 			$hdr[] = "NAME";
 			$hdr[] = "BUTUH DOKTER (t/f)";
 			$hdr[] = "PTSID LIST";
-			$hdr2 = array("","","","","");
+			$hdr2 = array("","","","","","");
 			$sql = "SELECT hcid,class_name FROM hotel_class  WHERE is_delete IS NOT TRUE ORDER BY urutan, class_name";
 			$rs = $base->dbquery($sql);
 			$kelas = array();
@@ -4854,7 +4861,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
 			echo $csv->arrayToCsvString($hdr2,$separator)."\r\n";
 			
-			$sql = "SELECT b.ptiid,b.tdkcode,b.tdkname,b.is_req_doctor
+			$sql = "SELECT b.ptiid,b.tdkcode,b.tdkname,b.is_req_doctor,b.id_konsol
 					FROM poly_tdk_list b
 							INNER JOIN poly_tdk_list_sub bb ON (b.ptiid=bb.ptiid)
 							INNER JOIN poly_tdk_sub d ON (bb.ptsid=d.ptsid)
@@ -4869,7 +4876,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				$ptsid_list = str_replace("}","",$ptsid_list);
 				$ptsid_list = str_replace(",","&",$ptsid_list);
 				
-				$arr = array(' '.$rs->fields['ptiid'],$rs->fields['tdkcode'],str_replace(",","",str_replace("/"," atau ",str_replace("'","",$rs->fields['tdkname']))),$rs->fields['is_req_doctor'],$ptsid_list);
+				$arr = array(' '.$rs->fields['ptiid'],$rs->fields['id_konsol'],$rs->fields['tdkcode'],str_replace(",","",str_replace("/"," atau ",str_replace("'","",$rs->fields['tdkname']))),$rs->fields['is_req_doctor'],$ptsid_list);
 				//cari detail harga yg sdh ada per kalas
 				$sql = "SELECT tarif_tdk,cost_dr,cost_dr_hemo2,cost_dr_hemo3,cost_jp,sales_bahp,cost_other,sales_rs ,b.kso
 						FROM hotel_class a 
@@ -4964,14 +4971,14 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				{
 					//cari ID hcid
           if($did == 81){
-            for ($n=5;;$n+=9)
+            for ($n=6;;$n+=9)
             {         
               if ($csv[0][$n]=='') break;
               $_kelas = explode(':',$csv[0][$n]);
               $kelas[$n] = $_kelas[1];
             }
           }else{
-  					for ($n=5;;$n+=7)
+  					for ($n=6;;$n+=7)
   					{		  		
   						if ($csv[0][$n]=='') break;
   						$_kelas = explode(':',$csv[0][$n]);
@@ -4986,16 +4993,16 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				}
 								
 				//cek ID di csv
-				if(($csv[0][0]=='')&&($csv[0][2]!=''))
+				if(($csv[0][0]=='')&&($csv[0][3]!=''))
 				{
 
-          $cek_nama = $base->dbGetOne("SELECT count(ptiid) FROM poly_tdk_list WHERE lower(tdkname) = lower('".$csv[0][2]."')");
+          $cek_nama = $base->dbGetOne("SELECT count(ptiid) FROM poly_tdk_list WHERE lower(tdkname) = lower('".$csv[0][3]."')");
           if ($cek_nama>0 ) {
-            $loggingerror = "Nama tindakan > ".$csv[0][2]. "Sudah ada pada sistem "; 
+            $loggingerror = "Nama tindakan > ".$csv[0][3]. "Sudah ada pada sistem "; 
             return $this->rollback_and_error_page($base,"UPDATE ERROR : ".$loggingerror);
           }else{
             // tindakan         
-            $sqltdk = "INSERT INTO poly_tdk_list (tdkcode,tdkname,is_req_doctor) VALUES ('".$csv[0][1]."','".$csv[0][2]."','".$csv[0][3]."')";
+            $sqltdk = "INSERT INTO poly_tdk_list (tdkcode,tdkname,is_req_doctor,id_konsol) VALUES ('".$csv[0][2]."','".$csv[0][3]."','".$csv[0][4]."',".$csv[0][1].")";
             $ok = $base->dbquery($sqltdk);
             if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqltdk");
             $csv[0][0] = $base->dbGetOne("SELECT CURRVAL('poly_tdk_list_ptiid_seq')");
@@ -5023,28 +5030,29 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				//cek id ptiid na aya teu
 				$cek_ptiid = $base->dbGetOne("SELECT count(ptiid) FROM poly_tdk_list WHERE ptiid = ".@intval($csv[0][0]));
 				if($cek_ptiid==0){ 
-					$loggingerror = "Data > ".$csv[0][0]. " : ".$csv[0][1]." : ".$csv[0][2]." > tidak ada ditabase";
+					$loggingerror = "Data > ".$csv[0][0]. " : ".$csv[0][2]." : ".$csv[0][3]." > tidak ada ditabase";
 					return $this->rollback_and_error_page($base,"UPDATE ERROR : ".$loggingerror);
 				}
 				
 				//jika kode / nama tindakan = 'hapus' maka dinonaktifkan kalo kode tindakan = 1 aktifkan lagi
-				if (strtolower($csv[0][1])=='hapus' || strtolower($csv[0][2])=='hapus') 
+				if (strtolower($csv[0][2])=='hapus' || strtolower($csv[0][3])=='hapus') 
 					$sql_update_desc = "UPDATE poly_tdk_list 
 										SET is_del = TRUE
 										WHERE ptiid = ".$csv[0][0];
 				else 
 					$sql_update_desc = "UPDATE poly_tdk_list 
-										SET tdkname 	= '". $csv[0][2]."', 
-											billname 	= '". $csv[0][2]."',
-											tdkcode 	= '".$csv[0][1]."', 
+										SET id_konsol = ". $csv[0][1].", 
+											tdkname 	= '". $csv[0][3]."', 
+											billname 	= '". $csv[0][3]."',
+											tdkcode 	= '".$csv[0][2]."', 
 											is_del 		= FALSE ,
-											is_req_doctor = '".$csv[0][3]."'
+											is_req_doctor = '".$csv[0][4]."'
 										WHERE ptiid = ".$csv[0][0];
 										
 				if($sql_update_desc) $ok = $base->dbquery($sql_update_desc);
 						
 				// cek matrix
-				$ptsid_list = explode("&",$csv[0][4]);
+				$ptsid_list = explode("&",$csv[0][5]);
 				
 				/*echo '<pre>';
 				print_r($ptsid_list);

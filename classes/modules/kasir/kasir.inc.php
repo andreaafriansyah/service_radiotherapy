@@ -22766,7 +22766,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
     function sub_konfirmasi_penunjang_medis ($base) /*{{{*/
     {
-        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				if ($this->get_var('mod') == 'pelayanan_jaminan_kasir'){
 	        $tpl = $base->_get_tpl('konfirmasi_penunjang_medis_bpjs.html');
 				}else{

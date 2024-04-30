@@ -1,0 +1,81 @@
+<!-- START: form_builder_form_usage_print.html -->
+  <script>
+    $(document).ready(function() {
+
+      $('.goto-patient').click(function() {
+        var e = $(this);
+        window.open('index5.php#/templates/v5/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid='+e.attr('data-pid')+'&regnum=&regpid='+e.attr('data-regpid')+'&adlid='+e.attr('data-adlid'));
+      });
+    });
+
+  </script>
+<style type="text/css">
+    table tr th { vertical-align: middle; text-transform: uppercase; }
+    h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+    @page {
+        margin-top: -1.5cm;
+        padding: 0;
+    }
+
+    .no-print {
+      display: none;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <div id="lhd" style="margin-top: 0px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 65px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: -5px; float: right;">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
+
+    <h2 class="bdr">{TITLE}</h2>
+
+    <table width="100%" class="bdr1 pad">
+        <thead>
+            <tr align="center">
+                <th width="5%">No</th>
+                <!-- <th>MRN</th> -->
+                <th width="%">No.RM /<br> Nama Pasien</tg>
+                <th width="5%">Tgl. Registrasi</th>
+                <th width="20%">Dokter Pemeriksa</th>
+                <th width="15%">Kode</th>
+                <th width="25%">Nama Dokumen</th>
+                <th width="5%" class="no-print">Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr align="center">
+                <td>{VNO}</td>
+                <!-- <td>{VMRN}</td> -->
+                <td align="left">[{VMRN}] <br> <b>{VPATIENT_NAME}</b></td>
+                <td>{VREG_DATE}</td>
+                <td align="left">{VDPJP}</td>
+                <td>{VCODE}</td>
+                <td align="left">{VDOCNAME}</td>
+                <td class="no-print" align="center">
+                    <button class="btn btn-primary btn-sm goto-patient" data-pid="{VMRN_RAW}" data-regnum="{VREGNUM}" data-regpid="{VREGPID}" data-adlid="{VADLID}">Lihat</button></td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+
+<!-- END: form_builder_form_usage_print.html -->

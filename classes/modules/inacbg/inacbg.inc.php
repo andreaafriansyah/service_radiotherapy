@@ -1470,7 +1470,7 @@ echo '</pre>';
 
     function sub_list_perkiraan_tarif ($base) /*{{{*/
     {
-        // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //     if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('list_perkiraan_tarif.html');
 
@@ -1508,6 +1508,7 @@ echo '</pre>';
         $nama_pasien = $this->get_var('nama');
         $noreg = $this->get_var('noreg');
         $is_inp = $this->get_var('is_inp');
+				$is_dis = $this->get_var('is_dis');
         $room_id = $this->get_var('room_id');
 
         $addSQL = '';
@@ -1526,7 +1527,16 @@ echo '</pre>';
         if ($room_id)
             $addSQL .= " AND TRIM(f.room_prefix) = TRIM('$room_id')";
 
-        $sql = "SELECT a.mbid, a.regpid, b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE d.name_real END) AS nama_pasien,
+
+				if ($is_dis){
+						if($is_dis == 't'){
+							$addSQL .= " AND b.is_discharged IS TRUE";
+						}else{
+							$addSQL .= " AND b.is_discharged IS NOT TRUE";
+						}
+				}
+
+        $sql = "SELECT b.no_sep,a.mbid, a.regpid, b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE d.name_real END) AS nama_pasien,
                     b.reg_date, b.no_reg, b.doctor_id, get_department_name(b.current_dept_nr) AS dept, b.is_inpatient,
                     c.kode_grouping, c.deskripsi, a.inacbg, e.class_name, (SELECT SUM(amount + potongan) FROM bill_patient_row WHERE regpid = b.regpid) AS tarif_bill, f.room_location
                 FROM monitoring_biaya a
@@ -1576,6 +1586,7 @@ echo '</pre>';
                 'VDIAG'     => $diagnosa,
                 'VKODE_G'   => $rs->fields['kode_grouping'],
                 'VDESC_G'   => $rs->fields['deskripsi'],
+								'VNO_SEP'		=> $rs->fields['no_sep'],
                 'VCLASS'    => $rs->fields['class_name'] . ' - ' . $rs->fields['room_location'],
                 'VTYPE'     => ($rs->fields['is_inpatient'] == 't') ? $base->getLang('Rawat Inap') : $base->getLang('Rawat Jalan'),
                 'VTAGBILL'  => $this->format_money($base, $rs->fields['tarif_bill'], false, 2),
@@ -1592,6 +1603,11 @@ echo '</pre>';
                 SELECT 'Rawat Inap' AS name, 't' AS id
                 ORDER BY id";
         $rst = $base->dbQuery($sqlt);
+
+				$sqlp = "SELECT 'Masih Aktif' AS name, 'f' AS id UNION
+                SELECT 'Sudah Pulang' AS name, 't' AS id
+                ORDER BY id";
+        $rsp = $base->dbQuery($sqlp);
 
         $sqlr = "SELECT TRIM(room_prefix) AS ruang, TRIM(room_prefix) AS room_id FROM hotel_room WHERE is_aktif IS TRUE GROUP BY TRIM(room_prefix) ORDER BY TRIM(room_prefix)";
         $rsr = $base->dbQuery($sqlr);
@@ -1614,6 +1630,7 @@ echo '</pre>';
             'VREG'      => $noreg,
             'TYPE'      => $base->getLang('Tipe Registrasi'),
             'CBTYPE'    => $rst->getMenu2('is_inp', $is_inp, true, false, 0, 'class="textbox" id="is_inp"'),
+						'CBDISC'    => $rsp->getMenu2('is_dis', $is_dis, true, false, 0, 'class="textbox" id="is_dis"'),
             'ROOM'      => $base->getLang('Ruangan'),
             'CBROOM'    => $rsr->getMenu2('room_id', $room_id, true, false, 0, 'class="textbox" id="room_id"'),
             'VIEW'      => $base->getLang('Cari'),

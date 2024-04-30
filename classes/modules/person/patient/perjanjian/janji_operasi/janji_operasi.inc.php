@@ -688,6 +688,24 @@ class janji_operasi extends patient
 			'CHKISBPJS'			=> $rs->fields['is_bpjs'] == 't' ? 'checked' : '',
 			'VNOKARTUBPJS'		=> $rs->fields['no_kartu_bpjs'],
 		));
+
+		$tpl->defineDynamicBlock(array('data'));
+    $rs_data = $base->dbQuery("SELECT a.* , b.tdkname
+            FROM perjanjian_or_order_rencana_tdk a
+            JOIN or_tindakan b ON (a.otdkid = b.otdkid)
+            WHERE a.poid = ".$id);
+    if($rs_data->EOF){
+      $tpl->assign('data','');
+    }else{
+      while(!$rs_data->EOF){
+        $tpl->assignDynamic('data',array(
+          'vtindakan' => $rs_data->fields['tdkname'],
+          'vid'   => $rs_data->fields['otdkid'],
+        ));
+        $tpl->parseConcatDynamic('data');
+        $rs_data->moveNext();
+      }
+    }
 		//E: buat_mobile_jkn
 
 		$tpl->Assign(array(
@@ -983,7 +1001,7 @@ class janji_operasi extends patient
 	function sub_act_tambah_janji_ok($base)/*{{{*/
 	{
 		//echo "<pre>";print_r($this->P);echo "</pre>";die();
-		//$base->db->debug = true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$base->kcfg['soft_error'] = true;
 		$base->db->beginTrans();
 		$urlback = "?mod=janji_operasi&".MYSID;

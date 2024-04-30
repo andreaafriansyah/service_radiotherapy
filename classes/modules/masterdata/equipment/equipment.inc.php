@@ -204,6 +204,7 @@ class Equipment extends MasterData
 			'ISMEDICAL' => $is_medical,
 			'FGID'=>$fgid,
 			'VSNAME' => $rs->fields['shortname'],
+			'VID_KONSOL' => $rs->fields['id_konsol'],
 			'VOPUNIT' => $rs->fields['opunit'],
 			'LIHAT' => ($rs->fields['is_ctg']!='t')?$base->getLang('tarif'):'',
 			'VEQID' => $rs->fields['eqid'],
@@ -642,6 +643,7 @@ class Equipment extends MasterData
 					'MSG' => ($this->errmsg!='') ? "<br>".$this->errmsg." " .$msg."<br>" : '',
 					'OPS'   => $base->getLang('Edit Peralatan').' ',
 					'VLNAME' => $rs->fields['longname'],
+					'VID_KONSOL'    => $rs->fields['id_konsol'],
 					'VREQDOC_T'	=> ($rs->fields['is_req_doctor']=='t')?'checked':'',
 					'VREQDOC_F'	=> ($rs->fields['is_req_doctor']=='f')?'checked':'',
 					'VIS_OKS_T'	=> ($rs->fields['is_oksigen']=='t')?'checked':'',
@@ -1301,9 +1303,10 @@ class Equipment extends MasterData
 			//kelas
 			$hdr = $hdr2 = array();
 			$hdr[] = "ID#";
+			$hdr[] = "ID KONSOL";
 			$hdr[] = "Shortname";
 			$hdr[] = "Longname";
-			$hdr2 = array("","","");
+			$hdr2 = array("","","","");
 			$sql = "SELECT hcid,class_name FROM hotel_class ORDER BY hcid";
 			$rs = $base->dbquery($sql);
 			$kelas = array();
@@ -1329,12 +1332,12 @@ class Equipment extends MasterData
 			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
 			echo $csv->arrayToCsvString($hdr2,$separator)."\r\n";
 			
-			$sql = "SELECT a.eqid,a.shortname,a.longname FROM equipment a ORDER BY a.eqid ";
+			$sql = "SELECT a.eqid,a.shortname,a.longname,id_konsol FROM equipment a ORDER BY a.eqid ";
 			$rs = $base->dbQuery($sql);
 			$arr = array();
 			while (!$rs->EOF)
 			{
-				$arr = array(' '.$rs->fields['eqid'],str_replace(",","",$rs->fields['shortname']),str_replace(",","",$rs->fields['longname']));
+				$arr = array(' '.$rs->fields['eqid'],$rs->fields['id_konsol'],str_replace(",","",$rs->fields['shortname']),str_replace(",","",$rs->fields['longname']));
 				//cari detail harga yg sdh ada per kalas
 				$sql = "SELECT a.hcid,a.class_name,
 							b.cost_dr, b.cost_other,b.sales_bahp, b.sales_rs, b.cost_jp, b.fgid,
@@ -1428,7 +1431,7 @@ class Equipment extends MasterData
 				elseif ($i==3)//detail header 
 				{				
 					//cari ID hcid
-					for ($n=3;;$n+=7)
+					for ($n=4;;$n+=7)
 					{			  		
 						if ($csv[0][$n]=='') break;
 						$_kelas = explode(':',$csv[0][$n]);
@@ -1443,11 +1446,11 @@ class Equipment extends MasterData
 				}
 				
 				//cek ID di csv
-				if(($csv[0][0]=='')&&($csv[0][1]!=''))
+				if(($csv[0][0]=='')&&($csv[0][2]!=''))
 				{
 					$csv[0][0]=$base->dbgetone("select nextval('equipment_eqid_seq'::regclass) as kode");
 					#$sqltdk = "INSERT INTO equipment(eqid,shortname,longname) values(".$csv[0][0].",'".$csv[0][1]."','".$csv[0][2]."')";
-					$sqltdk = "INSERT INTO equipment(eqid,shortname,longname,coaid,coaid_inpatient,coaid_cost,coaid_cost_inpatient,coaid_cost_jp_in,coaid_cost_jp_out,coaid_cost_other_in,coaid_cost_other_out,coaid_sales_bahp_in,coaid_sales_bahp_out,coaid_provision) values(".$csv[0][0].",'".$csv[0][1]."','".$csv[0][2]."','5572','5263','5023','4894','5257','5295','5564','5261','5563','5260','4441')";
+					$sqltdk = "INSERT INTO equipment(eqid,id_konsol,shortname,longname,coaid,coaid_inpatient,coaid_cost,coaid_cost_inpatient,coaid_cost_jp_in,coaid_cost_jp_out,coaid_cost_other_in,coaid_cost_other_out,coaid_sales_bahp_in,coaid_sales_bahp_out,coaid_provision) values(".$csv[0][0].",'".$csv[0][1]."','".$csv[0][2]."','".$csv[0][3]."','5572','5263','5023','4894','5257','5295','5564','5261','5563','5260','4441')";
 					$ok = $base->dbquery($sqltdk);
 					if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqltdk");
 					
@@ -1455,7 +1458,7 @@ class Equipment extends MasterData
 				elseif($csv[0][0]!='')
 				{
 					//cek tdknamena hapus bukan
-					if(trim(strtolower($csv[0][1]))=='hapus'){ 					
+					if(trim(strtolower($csv[0][2]))=='hapus'){ 					
 						// cek bisa di hapus atau ngga
 						$cekeqid = $base->dbgetone("SELECT COUNT(paid) FROM patient_alat WHERE eqid = ".$csv[0][0]);						
 						if($cekeqid ==0 || $cekeqid == '')
@@ -1463,7 +1466,17 @@ class Equipment extends MasterData
 							$sqltdk = "DELETE FROM equitment WHERE eqid = ".$csv[0][0];
 							$ok = $base->dbquery($sqltdk);
 							if(!$ok) return $this->rollback_and_error_page($base,"HAPUS ERROR $sqltdk");
-						}
+						}else{
+                                                $sql_update_desc = "UPDATE equipment
+                                                                        SET     id_konsol = ". $csv[0][1].",
+                                                                                shortname = ". $csv[0][2].",
+                                                                                longname = ". $csv[0][3]."
+                                                                                WHERE eqid = ".$csv[0][0];
+
+                                                if($sql_update_desc) $ok = $base->dbquery($sql_update_desc);
+
+                                        }
+
 					}
 				}
 				else

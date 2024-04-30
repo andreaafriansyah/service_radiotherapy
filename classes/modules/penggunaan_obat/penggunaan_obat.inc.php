@@ -2415,7 +2415,7 @@ class penggunaan_obat extends Modules
                     '&'.MYSID.'\');window.close();</script>');
                 }
                 elseif ($page == 'newframe')
-                    die('<script language="javascript">window.opener.refreshAfterAdd();window.close();</script>');
+                    die('<script language="javascript">window.close();window.opener.refreshAfterAdd();</script>');
 				else{
 					die('<script language="javascript">window.opener.location.replace(\'?mod=patient_obat_menu&page=consumable&regpid='.$regpid.'&pid='.$pid.'&rnd='.rand(1,10000).
 					'&'.MYSID.'\');window.close();</script>');

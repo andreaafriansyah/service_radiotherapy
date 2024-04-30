@@ -16782,7 +16782,7 @@ $sql    = "SELECT * FROM (
 
 	function sub_report_pendapatan_new($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('mode') == 'is_excel';
 		$is_print = $this->get_var('mode') == 'is_print';
 		$dp = new DateParse;
@@ -16850,7 +16850,7 @@ $sql    = "SELECT * FROM (
 			$addSQL .= " AND e.ifirm_id = $ifirm_id";
 
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-		$sql = "SELECT c.gltid AS journal_id, c.gcode AS document_number, to_char(c.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, x.item_id AS item_id,
+		$sql = "SELECT x.* FROM (SELECT c.gltid AS journal_id, c.gcode AS document_number, to_char(c.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, x.item_id AS item_id,
 				a.description AS item_name, a.numcount AS qty, y.item_group_name AS item_group_name, d.hdrname AS item_type, y.item_group_name AS service_unit_name,
 				z.name_real AS dokter_dpjp, z.title AS title_dpjp, t.name_real AS main_paramedic, t.title AS title_main_paramedic, u.name_real AS dokter_pelaksana, 
 				f.ifirm_name AS guarantor_name, v.fgname AS guarantor_group, b.debet AS debet, b.credit AS credit,
@@ -16941,7 +16941,20 @@ $sql    = "SELECT * FROM (
 				SELECT ARRAY_TO_STRING(ARRAY_AGG(pa.kode_reg||'#'||pa.no_reg), ', ') AS no_reg FROM regpatient pa, mom_child pb WHERE pa.regpid = pb.child_regpid AND pb.regpid = a.regpid
 			) p ON TRUE
 			WHERE b.is_posted IS TRUE AND c.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date $addSQL
-			ORDER BY c.gltid";
+			UNION ALL
+ SELECT null AS journal_id, '' AS document_number, to_char(a.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, '' AS item_id,
+                                '' AS item_name, null AS qty, '' AS item_group_name, '' AS item_type, '' AS service_unit_name,
+                                '' AS dokter_dpjp, '' AS title_dpjp, '' AS main_paramedic, '' AS title_main_paramedic, '' AS dokter_pelaksana,
+                                '' AS guarantor_name, '' AS guarantor_group, b.debet AS debet, b.credit AS credit,
+                                '' AS registration_no, '' AS reg_induk, '' AS reg_child, '' AS medical_no,
+                                '' AS patientname, '' AS description_header,
+                                c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type, '' AS type_layanan,
+                                '' AS grup_su, '' AS guarantor_type,
+                                '' AS service_unit_regis, '' AS title_dokter
+			FROM gl_trans a,gl_transdetail b,gl_coa c
+			WHERE a.gltid=b.gltid AND b.coaid=c.coaid AND c.coatid=4 AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
+			AND a.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date) as x
+			ORDER BY x.journal_id";
 
 		if ($is_excel || $is_print) {
 			$rs = $base->dbQuery($sql);

@@ -17,7 +17,7 @@
 		$link += "&nama=" + frm.nama.value;
 		$link += "&noreg=" + frm.noreg.value;
 		$link += "&is_inp=" + frm.is_inp.value;
-
+		$link += "%is_dis=" + frm.is_dis.value;
 		if (type == 1)
 		{
 			$link += "&is_excel=yes";
@@ -38,7 +38,7 @@
 		<header>{TITLE}</header>
 
 		<div class="padding-10 form-bg">
-			<fieldset class="fth">
+			<fieldset class="fot">
 				<div>
 					<label class="float-fix">{PERIODE}</label>
 					<input class="float" style="width: 30%;" type='text' name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
@@ -49,21 +49,21 @@
 				</div>
 			</fieldset>
 
-			<fieldset class="fth">
+			<fieldset class="fot">
 				<div>
 					<label>{RM}</label>
 					<input type="text" name="norm" id="norm" value="{VRM}" />
 				</div>
 			</fieldset>
 
-			<fieldset class="fth">
+			<fieldset class="fot">
 				<div>
 					<label>{NAMA}</label>
 					<input type="text" name="nama" id="nama" value="{VNAMA}" />
 				</div>
 			</fieldset>
 
-			<fieldset class="fth">
+			<fieldset class="fot">
 				<div>
 					<label>{REG}</label>
 					<input type="text" name="noreg" id="noreg" value="{VREG}" />
@@ -76,6 +76,14 @@
 					{CBTYPE}
 				</div>
 			</fieldset>
+
+			<fieldset class="fot">
+        <div>
+          <label>Status Registrasi</label>
+          {CBDISC}
+        </div>
+      </fieldset>
+
 		</div>
 
 	  	<footer>
@@ -97,6 +105,7 @@
 				<th width="10%" rowspan="2">{NAMA}</th>
 				<th width="10%" rowspan="2">{PERIODE}</th>
 				<th width="8%" rowspan="2">{REG}</th>
+				<th width="8%" rowspan="2">SEP</th>
 				<th width="10%" rowspan="2">{DOC}</th>
 				<th width="10%" rowspan="2">{DEPT}</th>
 				<th width="10%" rowspan="2">{DIAG}</th>
@@ -120,6 +129,7 @@
 				<td>{VNAMAL}</td>
 				<td align="center">{VPERIODE}</td>
 				<td align="center">{VREGL}</td>
+				<td align="center">{VNO_SEP}</td>
 				<td>{VDOC}</td>
 				<td align="center">{VDEPT}</td>
 				<td>{VDIAG}</td>
