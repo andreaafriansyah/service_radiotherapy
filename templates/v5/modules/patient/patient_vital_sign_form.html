@@ -1190,10 +1190,39 @@
 	}
 
 	function insertToPatientVitalSigns(el, insert=false) {
-		if ( $(el).length == 0 && '{from}' != 'observation' ) {
+		if ( $(el).length == 0 && '{from}' != 'observation' && '{from}' != 'log' ) {
 			alert('Element ' +el+ ' tidak ada, pastikan initialize element sudah benar');
 			return false;
 		}
+
+    if ($('#entry_date').val() === '' || $('#entry_time').val() === '') {
+      error = true;
+      $.bigBox({
+        title : "Data vital sign kosong",
+        content : "Data Tanggal Pemeriksaan belum diisi",
+        color : "#E43C3A",
+        icon : "fa fa-warning shake animated"
+      });
+      return false;
+    }
+
+    let error = false;
+    $('.required').slice(1).each(function () {
+        let siblings = $(this).siblings();
+        let label = siblings.first().html().trim();
+        let val = $(this).siblings().find('.input-sm').val();
+        if (val === '') {
+          error = true;
+          $.bigBox({
+            title : "Data vital sign kosong",
+            content : "Data "+ label +" belum diisi",
+            color : "#E43C3A",
+            icon : "fa fa-warning shake animated"
+          });
+          return false;
+        }
+    });
+    if (error) return false;
 
 		/* pengecekan value kosong */
 		$('#sec-input .input-sm').each(function(){
