@@ -5389,9 +5389,16 @@ class resep_pasien extends transaksi_farmasi
     # setup723, variable buat nampung data obat 23 nya
     $list_obat_23 = array();
 
+		$count_jumlah_obat = 0; // ttid_129202
+
     foreach($this->get_var('lists') as $k => $v)
     {
       if(!$ok) break;
+
+			// B:ttid_129202
+      $dont_skip_insert_ke_transd = true;
+      $tambah_count_obat = 1;
+      // E:ttid_129202
 
       # setup723, kalau ada data obat 23 masukan ke list obat 23
       if ( floatval($v[29]) > 0 )
@@ -5407,13 +5414,20 @@ class resep_pasien extends transaksi_farmasi
         $sql = "SELECT get_tuslah(1,'',".$jenis_perawatan.",".$v[4].")";   
         $tuslah = $base->dbgetone($sql);
         $v[7] = $tuslah;
-      }
+      } else if(floatval($v[28]) == 0 && floatval($v[29]) > 0 && $this->get_var('md') != 'edit_resep'){ // B:ttid_129202 //hanya jangan input ketika resep baru, dengan 7 = 0 dan 23 > 0
+        $v[4] = $v[28];
+        $dont_skip_insert_ke_transd = false;
+        $tambah_count_obat = 0;
+      } // E:ttid_129202
+
 
       # pakai ceil jika kebijakan rumah sakit tidak bisa input qty obat dengan decimal
       # $v[4] = ceil($v[4]);
 
       # pakai parseFloat jika qty boleh diinput dengan decimal
       $v[4] = floatval($v[4]);
+
+			$count_jumlah_obat += $tambah_count_obat; // ttid_129202
 
       $kode_brg      = $v[13]; # substr($v[3],0,8);
       $nama_barang   = $v[3];
@@ -5545,7 +5559,8 @@ class resep_pasien extends transaksi_farmasi
         if($is_edit_23 == 't'){
 					$rec2["status_obat"] = 1; # update status_obat buat_obat23 - isal 22 juli 2021
         }
-        
+       
+			if($dont_skip_insert_ke_transd){ // ttid_129202
         $sql = "SELECT * FROM transaksi_d WHERE 1=2";
         $rs = $base->dbquery($sql);
         $sql = $base->db->getInsertSql($rs, $rec2);
@@ -5560,6 +5575,7 @@ class resep_pasien extends transaksi_farmasi
                                   WHERE kode_brg='".$kode_brg."' AND kode_trans=$kode_trans_daily");
           }
         }
+			 }
       }
 
       # header racikan
@@ -5738,21 +5754,21 @@ class resep_pasien extends transaksi_farmasi
 
 
 
+				if($dont_skip_insert_ke_transd){ // ttid_129202
+        	# create gl_transdetail & update inventory_daily
+        	$ok = $app->inventory_min($base, $data,'boolean');
 
-        # create gl_transdetail & update inventory_daily
-        $ok = $app->inventory_min($base, $data,'boolean');
-
-        if (!$ok) 
-        {
-          echo "ERROR: {$app->errmsg}<br>";
-          echo '<script>
+        	if (!$ok) 
+        	{
+          	echo "ERROR: {$app->errmsg}<br>";
+          	echo '<script>
                     alert("Proses GAGAL ! '.$app->errmsg.'");
                     history.back(-1); 
                 </script>';
-          $tpl->assign('ONE',$ret);
+          	$tpl->assign('ONE',$ret);
 
-        }
-
+        	}
+				}
         /**
         $v['jumlah_kirim'] = $v[4]*$isi_kecil;
         for($stat=1; $stat<=2; $stat++)
@@ -6098,6 +6114,14 @@ class resep_pasien extends transaksi_farmasi
       }
     }
 
+		if($count_jumlah_obat == 0 && $this->get_var('md') != 'edit_resep'){ // hapus obat 7 jika detail obat 0
+      if($ok)
+        $ok = $base->dbQuery("DELETE FROM transaksi WHERE kode_trans=".$kode_trans);
+
+      if($ok)
+        $ok = $base->dbQuery("DELETE FROM gl_trans WHERE gltid=".$gltid);
+    }
+
     if($ok)
     {
       if($kode_trans_daily!='null')
@@ -6282,7 +6306,11 @@ class resep_pasien extends transaksi_farmasi
 					*/
         }
         //E: mobile_jknv2_new
-
+				if($count_jumlah_obat == 0 && $this->get_var('md') != 'edit_resep'){
+        //jangan munculin print (karna obatn ya cuman 1 dan 23 semua dan ngga ada kode trans sama gltid 23)
+        }
+        else if($this->get_var('asal_pasien') == 'OTC' ||  $this->get_var('asal_pasien') == 'Rawat Jalan')
+        {
         if($this->get_var('odid') != '')
         {
           echo '<script>window.open("?mod=resep_pasien_noheader&cmd=choosePrint&mode=elektronik&asl=rawat inap&tgl='.$tanggal.'&kode_gk='.$kode_gk.'&kode_trans='.$kode_trans.'&gltid='.$gltid.'&pid='.$pid.'&regpid='.$regpid.'&'.MYSID.'","mywindow2","status=1,toolbar=0,scrollbars=1,width=600,height=200");</script>'; 
@@ -6294,6 +6322,7 @@ class resep_pasien extends transaksi_farmasi
           echo '<script>window.open("?mod=resep_pasien_noheader&cmd=choosePrint&mode=&asl=rawat inap&tgl='.$tanggal.'&kode_gk='.$kode_gk.'&kode_trans='.$kode_trans.'&gltid='.$gltid.'&pid='.$pid.'&regpid='.$regpid.'&'.MYSID.'","mywindow2","status=1,toolbar=0,scrollbars=1,width=600,height=200");</script>';
 //          echo '<script>window.open("cetak.php?mod=resep_pasien_noheader&cmd=print_penjualan_resep&kode_trans='.$kode_trans.'&'.MYSID.'","Print Penjualan Resep","status=1,toolbar=0,scrollbars=1,width=1800;height=1800");</script>';
         }
+				}
       }
       else # rawat inap
       {       
