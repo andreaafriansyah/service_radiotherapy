@@ -332,6 +332,7 @@
         $sexam  = getContents($r->fields['objective'],'[SEXAM]','[/SEXAM]');
         $obser  = getContents($r->fields['objective'],'[OBSER]','[/OBSER]');
         $o_other= getContents($r->fields['objective'],'[OTHER]','[/OTHER]');
+				$refraksi = getContents($r->fields['objective'],'[REFRAKSI]','[/REFRAKSI]');
       	$o_lainnya= getContents($r->fields['objective'],'[O_LAINNYA]','[/O_LAINNYA]');
       	$imgs   = $r->fields['gambar'];
 
@@ -399,6 +400,12 @@
         {
           $exist = true;
           $obj['other'] = array('data_other' => trim($o_other[0]));
+        }
+
+				if ( isset($refraksi[0]) )
+        {
+          $exist = true;
+          $obj['refraksi'] = array('data_refraksi' => trim($refraksi[0]));
         }
 
         if ( !$exist ){
@@ -638,6 +645,7 @@
 	  }
  */
           ## ADD TO DATA
+//					echo $r->fields['diag_date'];
           $data['DataSOAP'][] = array_merge(
                                   array(
                                     'id'          => $r->fields['id'],
@@ -744,6 +752,9 @@
       $data_regis = $base->dbQuery("SELECT is_inpatient, current_dept_nr FROM regpatient WHERE regpid = $regpid");
       $dept = $data_regis->fields['current_dept_nr'];
       $inpatient = $data_regis->fields['is_inpatient'];
+
+			$dept_code = $base->dbGetOne("SELECT dept_code FROM department WHERE did = ".$dept);
+      $disp_status_refraksi = $dept_code == 'mata' ? '' : 'none';
 
       # combo box dokter untuk SOAP rawat inap
       $sqd = "SELECT a.name_real,a.pid FROM person a,emp b WHERE a.pid=b.pid AND a.is_dead='f' AND a.is_doctor='t' ORDER BY a.name_real   ";
@@ -875,6 +886,7 @@
         'DATE_NOW'        => date('d-m-Y'),
         'TIME_NOW'        => date('H:i'),
 				'PATH_ASSETS'               => '',
+				'disp_status_refraksi'  => $disp_status_refraksi,
       ));
 
       # readback
@@ -1118,6 +1130,7 @@
         $sexam  = getContents($r->fields['objective'],'[SEXAM]','[/SEXAM]');
         $obser  = getContents($r->fields['objective'],'[OBSER]','[/OBSER]');
         $o_other= getContents($r->fields['objective'],'[OTHER]','[/OTHER]');
+				$refraksi= getContents($r->fields['objective'],'[REFRAKSI]','[/REFRAKSI]');
         $o_lainnya= getContents($r->fields['objective'],'[O_LAINNYA]','[/O_LAINNYA]');
         $imgs   = $r->fields['gambar'];
 
@@ -1172,7 +1185,13 @@
           $obj['other'] = array('data_other' => trim($o_other[0]));
         }
 
-        if ( isset($o_lainnya[0]) )
+				if ( isset($refraksi[0]) )
+        {
+          $exist = true;
+          $obj['refraksi'] = array('data_refraksi' => trim($refraksi[0]));
+        }
+	
+				if ( isset($o_lainnya[0]) )
         {
           $exist = true;
           $obj['O_LAINNYA'] = array('o_lainnya' => trim($o_lainnya[0]));
@@ -6374,6 +6393,7 @@ if($cek_konfirm == 't'){
           $sexam  = getContents($r->fields['objective'],'[SEXAM]','[/SEXAM]');
           $obser  = getContents($r->fields['objective'],'[OBSER]','[/OBSER]');
           $o_other  = getContents($r->fields['objective'],'[OTHER]','[/OTHER]');
+					$refraksi = getContents($r->fields['objective'],'[REFRAKSI]','[/REFRAKSI]');
           $o_lainnya  = getContents($r->fields['objective'],'[O_LAINNYA]','[/O_LAINNYA]');
 
           $obj['Tanda Vital']         = trim($vital[0]);
@@ -6381,6 +6401,7 @@ if($cek_konfirm == 't'){
           $obj['Kesadaran']           = trim($sexam[0]);
           $obj['Status Generalis']    = trim($obser[0]);
           $obj['Status Lokalis']      = trim($o_other[0]);
+					$obj['Status Oftamologi']   = trim($refraksi[0]);
           $obj['Lainnya']             = trim($o_lainnya[0]);
 
           ### PARSING ASSESMENT
@@ -6564,7 +6585,7 @@ if($cek_konfirm == 't'){
         die(json_encode(array('success' => false, 'msg' => 'SOAP Sudah Diverifikasi')));
 
       $base->db->BeginTrans();
-      $sql = "UPDATE $table SET is_verif = 't', verif_time = '$verif_time', modify_id = $user_id, modify_time = 'NOW()' WHERE $table_id = ".$id;
+      $sql = "UPDATE $table SET is_verif = 't', verif_time = '$verif_time', modify_id = $user_id /*, modify_time = 'NOW()'*/ WHERE $table_id = ".$id;
       $ok = $base->dbQuery($sql);
 
       if ( !$ok )
@@ -7663,6 +7684,7 @@ if($cek_konfirm == 't'){
           $sexam  = getContents($r->fields['objective'],'[SEXAM]','[/SEXAM]');
           $obser  = getContents($r->fields['objective'],'[OBSER]','[/OBSER]');
           $o_other= getContents($r->fields['objective'],'[OTHER]','[/OTHER]');
+					$refraksi= getContents($r->fields['objective'],'[REFRAKSI]','[/REFRAKSI]');
           $o_lainnya= getContents($r->fields['objective'],'[O_LAINNYA]','[/O_LAINNYA]');
           $imgs   = $r->fields['gambar'];
 
@@ -7715,6 +7737,12 @@ if($cek_konfirm == 't'){
           {
             $exist = true;
             $obj['other'] = array('data_other' => trim($o_other[0]));
+          }
+
+				  if ( isset($refraksi[0]) )
+          {
+            $exist = true;
+            $obj['refraksi'] = array('data_refraksi' => trim($refraksi[0]));
           }
 
           if ( isset($o_lainnya[0]) )
@@ -8529,6 +8557,7 @@ if($cek_konfirm == 't'){
           $sexam  = getContents($r->fields['objective'],'[SEXAM]','[/SEXAM]');
           $obser  = getContents($r->fields['objective'],'[OBSER]','[/OBSER]');
           $o_other= getContents($r->fields['objective'],'[OTHER]','[/OTHER]');
+					$refraksi= getContents($r->fields['objective'],'[REFRAKSI]','[/REFRAKSI]');
           $imgs   = $r->fields['gambar'];
 
 
@@ -8583,6 +8612,13 @@ if($cek_konfirm == 't'){
             $exist = true;
             $obj['other'] = array('data_other' => trim($o_other[0]));
           }
+
+					if ( isset($refraksi[0]) )
+          {
+            $exist = true;
+            $obj['refraksi'] = array('data_refraksi' => trim($refraksi[0]));
+          }
+
 
           if ( !$exist ){
             $obj['data_objective'] = trim($r->fields['objective']);
@@ -9586,6 +9622,7 @@ if($cek_konfirm == 't'){
       $sexam  = getContents($soap->fields['objective'],'[SEXAM]','[/SEXAM]');
       $obser  = getContents($soap->fields['objective'],'[OBSER]','[/OBSER]');
       $o_other= getContents($soap->fields['objective'],'[OTHER]','[/OTHER]');
+			$refraksi = getContents($soap->fields['objective'],'[REFRAKSI]','[/REFRAKSI]');
       $o_lainnya= getContents($soap->fields['objective'],'[O_LAINNYA]','[/O_LAINNYA]');
 
       /* ASSESMENT */
@@ -9632,6 +9669,7 @@ if($cek_konfirm == 't'){
         'sexam' => $sexam,
         'obser' => $obser,
         'o_other'=> $o_other,
+				'refraksi' => $refraksi,
         'o_lainnya'=>$o_lainnya,
 
         //Assesment

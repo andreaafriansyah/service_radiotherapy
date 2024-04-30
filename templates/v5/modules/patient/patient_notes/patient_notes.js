@@ -1589,6 +1589,35 @@ var PatientNotes = {
       $('#myModal .modal-dialog').addClass('modal-xl');
     });
 
+		$(document).off('click', '#REFRAKSI').on('click', '#REFRAKSI', function ()
+    {
+      var ctn = $('<div class="modal-body">')
+              .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_status_refraksi_form&regpid=' + REGPID + '&from=soap', function (res, stat, xhr){});
+
+      openModal(ctn, null, true);
+
+      $('#myModal .modal-dialog').removeAttr('style');
+      $('#myModal .modal-dialog').addClass('modal-xl');
+    });
+
+		$(document).off('click', '.r-refraksiNurse').on('click', '.r-refraksiNurse', function(){
+        var ctn = $('<div class="modal-body">')
+              .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_status_refraksi_form_perawat&regpid=' + REGPID + '&from=soap', function (res, stat, xhr){});
+
+      openModal(ctn, null, true);
+      $('#myModal .modal-dialog').removeAttr('style');
+      $('#myModal .modal-dialog').addClass('modal-xl');
+    });
+
+    $(document).off('click', '#input-status-refraksi-nurse').on('click', '#input-status-refraksi-nurse', function ()
+    {
+      insertToPatientStatusRefraksiNurse($('textarea[name=objective]'), true);
+
+//      var txt = $('textarea[name=objective]').text();
+
+ //     $('#REFRAKSI').editable('setValue', txt);
+    });
+
     /* vital sign modal */
     $(document).off('click', '.r-vitalSignsNurse').on('click', '.r-vitalSignsNurse', function(){
       // Harcode, Khusus RANAP & IGD Ada CGS & Plaing Level
@@ -5345,7 +5374,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                   }else if(x == 'checksum'){
                      $('#'+x).text(y);
-                  }else if (x == 'ALERGI' || x == 'DIAGNOSIS') {
+                  }else if (x == 'ALERGI' || x == 'DIAGNOSIS' || x == 'REFRAKSI') {
                     $('#'+x).editable('setValue', y);
                     // $('textarea[name='+x+']').text(y);
                     $('textarea[data-group='+k+'][name='+x+']').text(y);

@@ -877,6 +877,12 @@ function autosize(){
               <div class="more"> {|data_other|} </div>
             {|/other|}
 
+						{|#refraksi|}
+              <!-- tid=110092, change Refraksi ke Oftamologi -->
+              <strong class="font-sm text-primary">{{Status Oftamologi}} :</strong>
+              <div class="more"> {|data_refraksi|} </div>
+            {|/refraksi|}
+
             {|#O_LAINNYA|}
               <strong class="font-sm text-primary">{{Lainnya}} :</strong>
               <div class="more"> {|o_lainnya|} </div>
@@ -1088,8 +1094,13 @@ function autosize(){
     </div>
 
     <div class="col-xs-12 margin-10v">
-      <div class="col-xs-8">
+      <div class="col-xs-4">
         <h5 class="text-warning no-margin font-sm"><strong id="objective_text">{{OBJECTIVE}}</strong></h5>
+      </div>
+			<div class="col-xs-4" >
+        <a class="pointer r-refraksiNurse" style="display: {disp_status_refraksi};">
+          <i class="fa fa-archive"></i> Status Oftamologi
+        </a>
       </div>
       <div class="col-xs-4">
         <a class="pointer r-vitalSignsNurse">
@@ -1351,6 +1362,15 @@ function autosize(){
                 <textarea class="editableform" onInput="autosize();" onchange=" PatientNotes.saveTempdata('objective','OTHER',this.value);" name="OTHER"  data-kt-autosize="true" rows="1" placeholder="..." style="overflow: hidden; overflow-wrap: break-word; border: none; resize: none;width: 100%" data-tabposition="10" data-group="objective" data-regpid="{REGPID}" id="OTHER" data-ifirm="{VIFIRM}"></textarea>
                 <!-- <a data-tpl="<textarea data-tabposition='10'></textarea>" data-tabposition="10" class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="OTHER" data-ifirm="{VIFIRM}"></a> -->
                 <!-- <textarea name="OTHER" data-group="objective" class="hidden" data-ifirm="{VIFIRM}"></textarea> -->
+              </td>
+            </tr>
+						<tr style="display: {disp_status_refraksi};">
+              <!-- tid=110092, change Refraksi ke Oftamologi -->
+              <td style="{mandostatusrefraksi}" class="padding-5" valign="top" bgcolor="#B1D6F9"><b> {{Status Oftamologi}}</b></td>
+              <td class="padding-5" valign="top">
+                <!--textarea class="editableform" oninput="autosize(); PatientNotes.saveTempdata('objective','REFRAKSI',this.value);" name="REFRAKSI"  data-kt-autosize="true" rows="1" placeholder="..." style="overflow: hidden; overflow-wrap: break-word; border: none; resize: none;width: 100%" data-tabposition="10" data-group="objective" data-regpid="{REGPID}" id="REFRAKSI" data-ifirm="{VIFIRM}"></textarea-->
+                <a data-tpl="<textarea data-tabposition='11'></textarea>" data-tabposition="11" class="pointer inputSOAP" data-group="objective" data-regpid="{REGPID}" id="REFRAKSI" data-ifirm="{VIFIRM}"><i>(+) Klik Untuk Menambahkan</i></a>
+                <textarea name="REFRAKSI" data-group="objective" class="hidden" data-ifirm="{VIFIRM}"></textarea>
               </td>
             </tr>
             <tr>
