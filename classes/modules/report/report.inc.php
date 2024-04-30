@@ -37808,6 +37808,108 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
          $this->tpl =& $tpl;
     }
 
+	function sub_form_builder_form_usage($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('form_builder_form_usage.html');
+		$tpl->defineDynamicBlock('row');
+
+		$listcode = $this->get_var('listcode');
+		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+
+		$sql = "SELECT listname, listcode FROM askep_list WHERE is_active IS TRUE ORDER BY listname";
+		$rs = $base->dbquery($sql);
+		$alid_list = $rs->getMenu2('listcode',$listcode,true,0,true,'class="textbox"');
+
+		$tpl->assign(array(
+			'VDOC' => $alid_list,
+			'tgl1' => $tgl1,
+			'tgl2' => $tgl2
+		));
+
+		$addsql = "";
+		if($listcode) $addsql .= " AND a.listcode = '$listcode'";
+		$sql = "SELECT a.listname, a.listcode, COALESCE(x.total,0) as total FROM askep_list a
+			LEFT JOIN (
+				SELECT b.alid, COUNT(b.adlid) as total
+				FROM askep_data_list b
+				WHERE DATE(b.tanggal) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}')
+				GROUP BY b.alid
+			) x ON x.alid = a.alid
+			WHERE 1 =1 {$addsql}
+			ORDER BY listname";
+		$q = $base->dbQuery($sql);
+		while(!$q->EOF) {
+			$tpl->assignDynamic('row', array(
+				'VCODE' => $q->fields['listcode'],
+				'VDOCUMENT_NAME' => $q->fields['listname'],
+				'VTOTAL'        => $q->fields['total']
+			));
+
+			$tpl->parseConcatDynamic('row');
+			$q->moveNext();
+		}
+		$this->tpl = $tpl;
+	} /*}}}*/
+
+	function sub_form_builder_form_usage_patient($base) /*{{{*/
+	{
+		// $base->db->debug = 1;
+		$tpl = $base->_get_tpl('form_builder_form_usage_print.html');
+		$tpl->defineDynamicBlock('row');
+
+		$this->_infors($base, $tpl);
+
+		$listcode = $this->get_var('listcode');
+		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+
+		$sql = "SELECT listname, listcode FROM askep_list WHERE is_active IS TRUE ORDER BY listname";
+		$rs = $base->dbquery($sql);
+		$alid_list = $rs->getMenu2('listcode',$listcode,true,0,true,'class="textbox"');
+
+		$tpl->assign(array(
+			'VDOC' => $alid_list,
+			'tgl1' => $tgl1,
+			'tgl2' => $tgl2,
+			'TITLE' => $base->getlang("List Pasien")
+		));
+		$addsql = "";
+		if($listcode) $addsql .= " AND a.listcode = '$listcode'";
+		$sql = "SELECT b.adlid, c.regpid, c.no_reg, c.pid, p_p.name_real as patient_name, c.reg_date, p_d.name_real as doctor_name, a.listname, a.listcode FROM askep_list a
+			LEFT JOIN askep_data_list b ON b.alid = a.alid
+			INNER JOIN regpatient c ON c.regpid = b.regpid
+			INNER JOIN person p_p ON p_p.pid = c.pid
+			INNER JOIN person p_d ON p_d.pid = c.doctor_id
+			WHERE DATE(b.tanggal) BETWEEN DATE('{$tgl1}') AND DATE('{$tgl2}') {$addsql}
+			ORDER BY listname";
+		$q = $base->dbQuery($sql);
+		$no = 1;
+
+		if($q->EOF) {
+			$tpl->assign('row', '<tr><td colspan="8" align="center"> - Data Tidak Ditemukan -</td></tr>');
+		}
+
+		while(!$q->EOF) {
+			$tpl->assignDynamic('row', array(
+				'VNO' => $no++,
+				'VMRN' => $this->get_medical_record_id($q->fields['pid']),
+				'VMRN_RAW' => $q->fields['pid'],
+				'VREGPID' => $q->fields['regpid'],
+				'VREGNUM' => $q->fields['no_reg'],
+				'VREG_DATE'        => $q->fields['reg_date'],
+				'VDPJP'                 => $q->fields['doctor_name'],
+				'VCODE' => $q->fields['listcode'],
+				'VDOCNAME' => $q->fields['listname'],
+				'VPATIENT_NAME' => $q->fields['patient_name'],
+				'VADLID'        => $q->fields['adlid']
+			));
+
+			$tpl->parseConcatDynamic('row');
+			$q->moveNext();
+		}
+		$this->tpl = $tpl;
+	} /*}}}*/
 
 }
 # thanks to raina77ow from stackoverflow who did this pretty function
