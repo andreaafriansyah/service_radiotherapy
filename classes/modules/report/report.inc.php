@@ -37819,12 +37819,25 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 		$sql = "SELECT listname, listcode FROM askep_list WHERE is_active IS TRUE ORDER BY listname";
 		$rs = $base->dbquery($sql);
-		$alid_list = $rs->getMenu2('listcode',$listcode,true,0,true,'class="textbox"');
+		$alid_list = $rs->getMenu2('listcode',$listcode,true,0,true,'id="listcode" class="textbox"');
+
+    $sql = "SELECT 'Kode Dokumen', 'listcode' UNION ALL
+      SELECT 'Nama Dokumen', 'listname' UNION ALL
+      SELECT 'Total Dokumen', 'total'";
+    $rs = $base->dbquery($sql);
+    $cbsort = $rs->getMenu2('sort',$sort,false,0,false,'id="sort" class="textbox"');
+
+    $sql = "SELECT 'Ascending', 'ASC' UNION ALL
+      SELECT 'Descending', 'DESC'";
+    $rs = $base->dbquery($sql);
+    $cbasc = $rs->getMenu2('asc',$asc,false,0,false,'id="asc" class="textbox"');
 
 		$tpl->assign(array(
 			'VDOC' => $alid_list,
 			'tgl1' => $tgl1,
-			'tgl2' => $tgl2
+			'tgl2' => $tgl2,
+			'cbsort' => $cbsort,
+      'cbasc' => $cbasc,
 		));
 
 		$addsql = "";
@@ -37837,7 +37850,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				GROUP BY b.alid
 			) x ON x.alid = a.alid
 			WHERE 1 =1 {$addsql}
-			ORDER BY listname";
+      ORDER BY {$sort} {$asc}";
 		$q = $base->dbQuery($sql);
 		while(!$q->EOF) {
 			$tpl->assignDynamic('row', array(
