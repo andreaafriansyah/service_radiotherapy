@@ -9347,6 +9347,8 @@ class farmasi_purchasing extends modules
 			, ja.subtot AS subtot_po
 			, ja.discount AS diskon_po
 			, ja.discount_rp AS diskon_rp_po
+			, ja.ppn AS ppn_po
+			, ja.ppnrp AS ppnrp_po
 			-- APPROVAL PO
 			, jb.approve_time AS approval_po_1
 			, jb.approve_time_t2 AS approval_po_2
@@ -9570,6 +9572,8 @@ class farmasi_purchasing extends modules
 				'VHARGA_GRN' 					=> $this->format_money($base, $rs->fields['harga_grn']),
 				'VSUBTOT_GRN' 				=> $this->format_money($base, $rs->fields['subtot_grn']),
 				'VDISKON_RP_GRN' 			=> $this->format_money($base, $rs->fields['diskon_rp_grn']),
+				'VPPN_PO' 						=> (float) $rs->fields['ppn_po'],
+				'VPPNRP_PO' 					=> $this->format_money($base, $rs->fields['ppnrp_po']),
       ));
 
       $kode_pr = $rs->fields['kode_pr'];
