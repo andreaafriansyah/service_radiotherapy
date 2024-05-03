@@ -2332,12 +2332,14 @@ class report_company_bill extends report_keuangan
 		$ed = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $edate, $regs) ?
 		  "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-d'));
 
-        //cash/bank
-        $sql = "(SELECT '[ALL]',NULL)
-				UNION ALL(
-				SELECT coaname,coaid FROM gl_coa WHERE default_account='B_ASSET_ACCT' AND coaid IN (6179,5627,5591,5187,6279,6281,5249) ORDER BY coaname
-				)";
-        $rsb = $base->dbquery($sql);        
+		//cash/bank
+		$sql = "(SELECT '[ALL]' AS coname,NULL AS coaid)
+		UNION ALL
+		(SELECT coname,coid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t')
+		UNION ALL
+		(SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249))
+		ORDER BY coname";
+		$rsb = $base->dbquery($sql);
 		
 		$tpl->assign(array(
 			'sdate' => $sdate,
