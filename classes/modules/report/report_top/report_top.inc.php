@@ -3145,6 +3145,7 @@ class report_top extends report
     $tgl2 = $this->get_var('mydate2', date('t-m-Y'));
     $status = $this->get_var('status', 'f');
     $jamin = $this->get_var('jamin');
+    $did = $this->get_var('did');
 
     $addSQL = "";
     $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
@@ -3164,6 +3165,9 @@ class report_top extends report
       $addSQL .= " AND b.ifirm_id IN ($ifirm_bpjs)";
     elseif ($jamin == '2') // KONTRAKTOR
       $addSQL .= " AND (COALESCE(b.ifirm_id, 0) != 0 AND b.ifirm_id NOT IN ($ifirm_bpjs))";
+
+    if ($did)
+      $addSQL .= " AND b.current_dept_nr = '{$did}'";
 
 		$did_facility = intval($base->dbGetOne("SELECT did FROM department WHERE lower(dept_code) = 'facility'"));
 
@@ -3293,6 +3297,9 @@ class report_top extends report
     $rs_jamin = $base->dbQuery($sql_jamin);
     $cmb_penjamin = $rs_jamin->GetMenu2('jamin', $jamin, true, 0, true, 'class="textbox" id="jamin"');
 
+		$rd = $this->_get_data_department($base, 'f', '0', 't');
+    $cmb_dept = $rd->getMenu2('did', $did, true, 0, 0, 'id="did" class="textbox"');
+
     if ($status == 't')
     {
         $th_status = '<th>Kelas</th>
@@ -3307,7 +3314,8 @@ class report_top extends report
         'tgl1'                          => $tgl1,
       'tgl2'                            => $tgl2,
       'cmb_status'              => $cmb_status,
-                        'cmb_penjamin'  => $cmb_penjamin,
+			'cmb_penjamin'  => $cmb_penjamin,
+			'cmb_dept'  => $cmb_dept,
       'tot_pasien'              => $tot_pasien,
       'th_status'                       => $th_status,
       'SID'                             => MYSID,
