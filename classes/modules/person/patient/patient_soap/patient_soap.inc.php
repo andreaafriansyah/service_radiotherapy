@@ -128,7 +128,7 @@ class patient_soap extends Patient
 		$tpl = $base->_get_tpl('list_verif_soap.html');
 
 		$user_id = $_SESSION['userdata']->pid;
-		if ($_SESSION['userdata']->pid == 1) $user_id = -16;
+		if ($_SESSION['userdata']->pid == 1) $user_id = -11;
 
 		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
 		$sql = "SELECT COALESCE(NULLIF(TRIM(y.nama_bebas), ''), z.name_real) AS nama_pasien, y.pid, format_rm(y.pid) AS norm,

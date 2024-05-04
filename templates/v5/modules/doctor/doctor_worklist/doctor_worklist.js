@@ -330,6 +330,8 @@ var DoctorWorklist = {
 			});
 		});
 
+		$('#title-worklist').append(`&emsp;<span id="reload-window" class="pointer fa fa-refresh" onclick="window.location.reload();"></span>`); 
+
 		if (notif_verif) {
 			$('#title-worklist').append(`<span id="verif-soap-worklist" class="text-danger pointer">&emsp;*${notif_verif}</span>`); 
 		}

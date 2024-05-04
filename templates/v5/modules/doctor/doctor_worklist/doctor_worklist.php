@@ -120,7 +120,7 @@
       if ($_SESSION['userdata']->is_doctor != 't') {
       } else {
         $user_id = $_SESSION['userdata']->pid;
-				if($_SESSION['userdata']->pid == 1) $user_id = -16;
+				if($_SESSION['userdata']->pid == 1) $user_id = -11;
         $sql_verif = "SELECT SUM(id) FROM (
             SELECT count(odid) AS id FROM ops_diagnosa WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
             UNION ALL 
