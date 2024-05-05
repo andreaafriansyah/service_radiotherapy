@@ -147,6 +147,39 @@ class doctor_report extends Doctor
     
     while(!$rs->EOF)
     {
+
+      /* Japar: Format SOAP Biar Rapi*/
+      $SOAPContents['subjective'] = "CCHPI,PMH,PSH,ALERGI,OTHER";
+      $SOAPContents['objective'] = "VITAL,PEXAM,SEXAM,OBSER,OTHER";
+      $SOAPContents['assesment'] = "DIAGNOSIS,PROBLEM,PNOTE,OTHER,DIAGNOSIS_FREETEXT";
+      $SOAPContents['planning'] = "ORDER,ADVICE,KONSUL,ORDEROKVK,PRESCRIP,OTHER";
+
+      $SOAP['before'] = '<table style="width:100%">';
+      foreach($SOAPContents as $SOAPTipe => $SOAPSubtipe) {
+        $SOAPCut = explode(",", $SOAPContents[$SOAPTipe]);
+
+        for($i=0;$i<count($SOAPCut);$i++) {
+
+          $SOAPSubtipeContents = getContents($rs->fields[$SOAPTipe],'['.$SOAPCut[$i].']','[/'.$SOAPCut[$i].']');
+          if($i == 0) {
+            $SOAP['before'] .= "<tr><td>[$SOAPTipe]</td><td>";
+          }
+
+          if(isset($SOAPSubtipeContents[0])) {
+            $SOAP['before'] .= '<b>'.$SOAPCut[$i].'</b><br>'.$SOAPSubtipeContents[0]."<br>";
+          }
+
+          if($i == count($SOAPCut)) {
+            $SOAP['before'] .="</td></tr>";
+          }
+
+        }
+      }
+      $SOAP['before'] .="</table>";
+
+      $soap_before = $SOAP['before'];
+      /* Japar: Format SOAP Biar Rapi*/
+
       $tpl->assignDynamic('row',array(
         'no'    => $no++,
         'inputdate' => $rs->fields['diag_date'] . ' ' . $rs->fields['diag_time'],
@@ -154,7 +187,8 @@ class doctor_report extends Doctor
         'no_reg'  => $rs->fields['no_reg'],       
         'name_real' => $rs->fields['name_real'],
         'ruangan' => $rs->fields['ruangan'],
-        'soap'    => $rs->fields['subjective'] . '<br>' . $rs->fields['objective'] . '<br>' . $rs->fields['assesment'] . '<br>' . $rs->fields['planning'],
+        // 'soap'    => $rs->fields['subjective'] . '<br>' . $rs->fields['objective'] . '<br>' . $rs->fields['assesment'] . '<br>' . $rs->fields['planning'],
+        'soap'    => $soap_before,
         'username'  => $rs->fields['username'],
         'SID'   => MYSID,
       ));
@@ -199,9 +233,27 @@ class doctor_report extends Doctor
     
     $this->tpl = $tpl;
   }/*}}}*/
-  
-  
-  
-  
+
 }
+
+# thanks to raina77ow from stackoverflow who did this pretty function
+function getContents($str, $startDelimiter, $endDelimiter)
+{
+  $contents = array();
+  $startDelimiterLength = strlen($startDelimiter);
+  $endDelimiterLength = strlen($endDelimiter);
+  $startFrom = $contentStart = $contentEnd = 0;
+
+  while (false !== ($contentStart = strpos($str, $startDelimiter, $startFrom))) {
+    $contentStart += $startDelimiterLength;
+    $contentEnd = strpos($str, $endDelimiter, $contentStart);
+    if (false === $contentEnd) {
+      break;
+    }
+    $contents[] = substr($str, $contentStart, $contentEnd - $contentStart);
+    $startFrom = $contentEnd + $endDelimiterLength;
+  }
+
+  return $contents;
+} 
 ?>
