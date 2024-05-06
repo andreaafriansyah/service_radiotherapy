@@ -629,11 +629,13 @@ var MedicalSupport = {
 		{
 			$('#divOrder').removeClass('pull-right');
 			$('#divOrder').addClass('hidden');
+      $('#divClosed').removeClass('hidden');
 		}
 		else
 		{
 			$('#divOrder').removeClass('hidden');
 			$('#divOrder').addClass('pull-right');
+      $('#divClosed').addClass('hidden');
 		}
 	},
 
