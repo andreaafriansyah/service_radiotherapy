@@ -2924,11 +2924,13 @@ class report_hd extends hemodialisa
 			
 			$addSQL = (($tipe == 'Daily') ? "TO_CHAR(c.tgl_tindakan,'DD') as tgl" : "TO_CHAR(c.tgl_tindakan,'MM') as tgl");
 
+      $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
 			$sql = "SELECT 
-					SUM(case when (coalesce(a.ifirm_id,0) = 7089 and a.is_inpatient is false) then 1 else 0 END) as out_bpjs,
-					SUM(case when (coalesce(a.ifirm_id,0) <> 7089 and a.is_inpatient is false) then 1 else 0 END) as out_personal,
-					SUM(case when (coalesce(a.ifirm_id,0) = 7089 and a.is_inpatient is true) then 1 else 0 END) as in_bpjs,
-					SUM(case when (coalesce(a.ifirm_id,0) <> 7089 and a.is_inpatient is true) then 1 else 0 END) as in_personal,
+					SUM(case when (coalesce(a.ifirm_id,0) = {$ifirm_bpjs} and a.is_inpatient is false) then 1 else 0 END) as out_bpjs,
+					SUM(case when (coalesce(a.ifirm_id,0) <> {$ifirm_bpjs} and a.is_inpatient is false) then 1 else 0 END) as out_personal,
+					SUM(case when (coalesce(a.ifirm_id,0) = {$ifirm_bpjs} and a.is_inpatient is true) then 1 else 0 END) as in_bpjs,
+					SUM(case when (coalesce(a.ifirm_id,0) <> {$ifirm_bpjs} and a.is_inpatient is true) then 1 else 0 END) as in_personal,
 					$addSQL
 					FROM hemodialisa_tindakan_list c
 					JOIN poly_tdk_list d on c.ptiid = d.ptiid
