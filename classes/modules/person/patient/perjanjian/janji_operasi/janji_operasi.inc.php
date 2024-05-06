@@ -700,6 +700,7 @@ class janji_operasi extends patient
       while(!$rs_data->EOF){
         $tpl->assignDynamic('data',array(
           'vtindakan' => $rs_data->fields['tdkname'],
+          'vpoortid' => $rs_data->fields['poortid'],
           'vid'   => $rs_data->fields['otdkid'],
         ));
         $tpl->parseConcatDynamic('data');
@@ -1221,6 +1222,7 @@ class janji_operasi extends patient
 		if($sql!='')
 		{
 			$ok  = $base->dbquery($sql);
+			$ok = $base->dbQuery("DELETE FROM perjanjian_or_order_rencana_tdk WHERE poid = {$poid}");
 
       if ($ok && $act != "3")
       {
@@ -1228,8 +1230,8 @@ class janji_operasi extends patient
         {
           foreach ($tdk_list as $k => $v)
           {
-            $q = "INSERT INTO perjanjian_or_order_rencana_tdk (poid, otdkid) VALUES ($poid, $v)";
-            $ok = $base->dbQuery($q);
+						$q = "INSERT INTO perjanjian_or_order_rencana_tdk (poid, otdkid) VALUES ($poid, $v)";
+						$ok = $base->dbQuery($q);
 
             if ( !$ok ) break;
           }
