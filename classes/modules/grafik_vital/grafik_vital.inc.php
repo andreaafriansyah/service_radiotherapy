@@ -1305,7 +1305,8 @@ class grafik_vital extends modules
 
     $sql        = "SELECT a.*,get_name(a.entry_by) as name,TO_CHAR(a.entry_time,'dd/Mon/YY') as tanggalx,to_char (a.entry_time,'HH24:MI') as waktu  
                     FROM patient_vital_signs a
-                    WHERE regpid='".$regpid."' --ORDER BY a.entry_time ASC, a.waktu ASC";
+                    WHERE regpid='".$regpid."'
+										ORDER BY a.entry_time ASC";
     $rs         = $base->dbQuery($sql);
 
     $nadi       = "\n";
