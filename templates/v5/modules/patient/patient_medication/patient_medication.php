@@ -34,7 +34,7 @@
             $mdl = $this->get_var('mdl', 'Bill');
             $back = $this->get_var('back', '');
             $realpath = $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'];
-						if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+						// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
             $is_bill = _getIsBill($base,$regpid);
 
@@ -570,6 +570,7 @@
 								'disp_inp'          => $inpatient == 't' ? '' : 'hidden',
 								'disp_igd'          => $is_igd == 't' ? '' : 'hidden',
 								'disp_out'          => $inpatient != 't' ? '' : 'hidden',
+								'disp_adm'          => ($_SESSION['userdata']->pid == 1) ? '' : 'hidden',
             ));
 
             # set javascript variable
@@ -606,6 +607,10 @@
 
                 case 'NotBill':
                     $this->_MedData($base, 't');
+                    break;
+
+                case 'HistoryMed':
+                    $this->_HistoryMedData($base);
                     break;
 
                 default:
@@ -793,6 +798,70 @@
             header('Content-Type: application/json');
             die(json_encode($data));
         } /*}}}*/
+
+				function _HistoryMedData($base) /*{{{*/
+				{
+					#$base->db->debug = true; # DEBUG
+
+					$type = $this->get_var('type');
+					$pid = $this->get_var('pid');
+					$regpid = $this->get_var('regpid');
+					$regnum = $this->get_var('regnum');
+					$userid = $_SESSION['userdata']->pid;
+
+					$sql = "SELECT b.tanggal, b.no_resep, d.nama_barang, d.signa, d.duration, ROUND(d.banyak) AS banyak, f.satuan,
+							get_name(b.kode_dr) AS nama_dokter, a.kode_trans_daily, a.kode_trans, (CASE
+								WHEN b.type_data = '1' THEN 'Resep Harian Dokter'
+								WHEN b.type_data = '2' THEN 'Resep Rawat Jalan'
+								WHEN b.type_data = '3' THEN 'Resep Pulang Rawat Inap'
+							END) AS type_data
+						FROM transaksi a
+						INNER JOIN transaksi_daily b ON a.kode_trans_daily = b.kode_trans 
+						INNER JOIN regpatient c ON a.noreg = c.regpid
+						LEFT JOIN transaksi_daily_d d ON b.kode_trans = d.kode_trans
+						LEFT JOIN mst_satuan f ON d.kode_satuan = f.kode_satuan
+						WHERE a.kode_trans IN (SELECT x.kode_trans 
+								FROM transaksi x 
+								INNER JOIN transaksi_daily y ON x.kode_trans_daily = y.kode_trans 
+								INNER JOIN regpatient z ON x.noreg = z.regpid 
+								WHERE y.is_nurse IS NOT TRUE AND z.pid = ? AND z.regpid < ?
+								ORDER BY x.kode_trans LIMIT 10)
+						ORDER BY a.kode_trans DESC";
+					$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+					$rs = $base->db->Execute($sql, array($pid, $regpid));
+					$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+					$data = array();
+					$no = 0;
+					while (!$rs->EOF)
+					{
+						$is_hide_exc = $rs->fields['kode_trans'] == $last_trans;
+						if (!$is_hide_exc) {
+							$no++;
+						}
+						$data[] = array(
+							date('d F Y', strtotime($rs->fields['tanggal'])),
+							$rs->fields['no_resep'],
+							$rs->fields['nama_dokter'],
+							$rs->fields['type_data'],
+							$is_hide_exc ? '' : $no,
+							$is_hide_exc ? '' : date('d F Y', strtotime($rs->fields['tanggal'])),
+							$is_hide_exc ? '' : $rs->fields['no_resep'],
+							$is_hide_exc ? '' : $rs->fields['nama_dokter'],
+							$is_hide_exc ? '' : $rs->fields['type_data'],
+							$rs->fields['nama_barang'],
+							$rs->fields['signa'],
+							$rs->fields['duration'],
+							$rs->fields['banyak'],
+							$rs->fields['satuan'],
+						);
+						$last_trans = $rs->fields['kode_trans'];
+						$rs->moveNext();
+					}
+
+					header('Content-Type: application/json');
+					die(json_encode($data));
+				} /*}}}*/
     }
 
     auto_exec(__FILE__);

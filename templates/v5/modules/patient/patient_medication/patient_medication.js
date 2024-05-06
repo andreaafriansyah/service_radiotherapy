@@ -6,6 +6,8 @@ var Medication = {
 
 	dtNotBill: undefined,
 
+	dtHistoryMed: undefined,
+
 	configs: {
 		count_data: 10,
 	},
@@ -156,6 +158,11 @@ var Medication = {
 								{
 									if ( ! $.fn.DataTable.isDataTable( '#tblNotBill' ) )
 										Medication.setDatatableMed(data, type, '#tblNotBill');
+								}
+								else if (type == 'HistoryMed')
+								{
+									if ( ! $.fn.DataTable.isDataTable( '#tblHistoryMed' ) )
+										Medication.setDatatableMed(data, type, '#tblHistoryMed');
 								}
 							}
 						},
@@ -312,6 +319,74 @@ var Medication = {
             ],
       });
     }
+		else if (typetab == 'HistoryMed')
+		{
+      Medication.dtHistoryMed = $(idname).dataTable({
+        // custom tampilan datatable toolbar dengan menggunan class bootstrap
+        "sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+              "t"+
+              "<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+        // set autowidth
+        "autoWidth" : true,
+
+        // set ordering false
+        "ordering" : false,
+
+        // set paging false
+        "paging" : false,
+
+        // custom label search dengan glyphicon
+        "oLanguage": {
+            "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>',
+        },
+
+        // load datatable helper
+        "preDrawCallback" : function () {
+          // Initialize the responsive datatables helper once.
+          if (!datatableHelper)
+            datatableHelper = new ResponsiveDatatablesHelper($(idname), breakpointDefinition);
+        },
+
+        "rowCallback" : function (nRow) {
+          datatableHelper.createExpandIcon(nRow);
+        },
+
+        "drawCallback" : function (oSettings) {
+          datatableHelper.respond();
+        },
+
+        // set data
+        "data": data,
+
+        // set default value
+        "columns": [
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '' },
+          { defaultContent: '', className: 'dt-center' },
+          { defaultContent: '', className: 'dt-center' },
+          { defaultContent: '', },
+        ],
+
+        "columnDefs": [
+					{
+						"targets": [ 0, 1, 2, 3 ],
+						"visible": false,
+						"searchable": true,
+					},
+				],
+      });
+			debugger;
+		}
     else
     {
       Medication.dtNotBill = $(idname).dataTable({

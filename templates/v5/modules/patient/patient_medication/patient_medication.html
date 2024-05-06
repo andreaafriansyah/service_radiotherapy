@@ -59,6 +59,9 @@
 								<li id="tabDDPER" class="{disp_inp}">
 									<a href="#DDPER" data-toggle="tab" data-id='DDPER'>{{Order Perawat}}</a>
 								</li>
+								<li id="tabHistoryMed">
+									<a href="#HistoryMed" data-toggle="tab" data-id='HistoryMed'>{{History Resep}}</a>
+								</li>
 								<li id="tabMC" class="{disp_inp}">
 									<a href="#MC" data-toggle="tab" data-id='MC'>{{Medication Chart}}</a>
 								</li>
@@ -306,6 +309,35 @@
 								</div>
 								<!-- Resep Non UDD -->
 
+								<!-- History Resep -->
+								<div class="tab-pane fade in" id="HistoryMed">
+								
+									<div class="reslist" id="idHistoryMed">
+										<table id="tblHistoryMed" class="table table-striped table-hover font-xs" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+													<th>{{No}}</th>
+													<th>{{Tanggal}}</th>
+													<th>{{No Resep}}</th>
+													<th>{{Dokter}}</th>
+													<th>{{Tipe Resep}}</th>
+													<th>{{Nama Item}}</th>
+													<th>{{Signa}}</th>
+													<th>{{Durasi}}</th>
+													<th>{{Jumlah}}</th>
+													<th>{{Satuan}}</th>
+												</tr>
+											</thead>
+										</table>
+									</div>
+
+								</div>
+								<!-- History Resep -->
+
 								<!-- MC -->
 								<!-- MC -->
 								<div class="tab-pane" id="MC">
@@ -433,6 +465,10 @@
 		bottom: 0;
 		left: 0;
 		right: 0;
+	}
+
+	.dt-center {
+		text-align: center;
 	}
 </style>
 <!-- end row -->
