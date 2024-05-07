@@ -241,6 +241,7 @@ class Farmasi extends MasterData
 			'disp_det'					=> $tipe_tampilan == 2 ? '' : 'none',
 			'JS_DET'					=> $tipe_tampilan == 2 ? "if(typeof tableScroll == 'function'){tableScroll('scrolled');}" : '',
 			'VKODE_BRG_LAMA' => $kode_brg_lama,
+      'VID_KONSOL' => $id_konsol,
 		));
         
         $sql_add  = "";
@@ -297,12 +298,22 @@ class Farmasi extends MasterData
 						(select z.kode_satuan from barang_satuan z where kode_brg=a.kode_brg and z.is_aktif='t' order by bsid desc limit 1) as sb,
 						(select z.isikecil from barang_satuan z where kode_brg=a.kode_brg and z.is_aktif='t' order by bsid desc limit 1) as isi
 						, a.kode_brg_lama
+            -- detail
+            , a.persenhna, a.persenip, a.persenop, a.komposisi, a.is_aktif, a.is_obat_luar, a.satuan_dosis, j.produk, (CASE
+              WHEN a.generik = '1' THEN 'GENERIK'
+              WHEN a.generik = '2' THEN 'NON GENERIK'
+              WHEN a.generik = '3' THEN 'LAIN-LAIN'
+              ELSE NULL
+            END) AS generik, a.dosis, a.p_umum, a.p_bpjs,
+            (CASE WHEN a.skid = '1' THEN 'DRUGS' WHEN a.skid = '2' THEN 'CONSUMABLE' ELSE NULL END) AS tipe_tarif 
+            -- detail
                 FROM mst_barang a
                 INNER JOIN mst_golongan b ON a.kode_golbrg=b.kode_golongan
                 INNER JOIN mst_satuan c ON a.kode_satuan=c.kode_satuan
                 LEFT JOIN mst_pabrik d ON a.kode_pabrik=d.kode_pabrik
                 LEFT JOIN mst_bentuk e ON(a.kode_benbrg=e.kode_bentuk)
                 LEFT JOIN mst_lokasi f ON(a.kode_lokasi=f.kode_lokasi)
+                LEFT JOIN mst_produk j ON(a.kode_produk=j.kode_produk)
 				--LEFT JOIN mst_harga_perusahaan g ON(a.kode_brg=g.kode_brg and g.fgid=1 and hcid=0)
 				LEFT JOIN person h ON a.create_id=h.pid
 				LEFT JOIN person i ON a.modify_id=i.pid
@@ -426,6 +437,20 @@ class Farmasi extends MasterData
 				'FUNGSI'	=> $fungsi,
 				'FUNGSI2'	=> $fungsi2,
 				'VKODE_BRG_LAMA' => $rs->fields['kode_brg_lama'],
+        'VID_KONSOL' => $rs->fields['id_konsol'],
+        'VPERSENHNA' => $rs->fields['persenhna'],
+        'VPPPNRI' => $rs->fields['persenip'],
+        'VPPPNRJ' => $rs->fields['persenop'],
+        'VGENERIC' => $rs->fields['generik'],
+        'VZAT_AKTIF' => $rs->fields['komposisi'],
+        'VIS_AKTIF' => $rs->fields['is_aktif'],
+        'VPRODUCT_TYPE' => $rs->fields['produk'],
+        'VTIPE_TARIF' => $rs->fields['tipe_tarif'],
+        'VOBAT_LUAR' => $rs->fields['is_obat_luar'],
+        'VSATUAN_DOSIS' => $rs->fields['satuan_dosis'],
+        'VDOSIS' => $rs->fields['dosis'],
+        'VP_BPJS' => $rs->fields['p_bpjs'],
+        'VP_UMUM' => $rs->fields['p_umum'],
 			));
 			$tpl->parseConcatDynamic('row');
 

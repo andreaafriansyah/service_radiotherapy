@@ -93,10 +93,16 @@
                 </div>
             </fieldset>
 						<div class="clear clear-fix"></div>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
-                    <label>{{Kode Barang Lama}}</label>
+                    <label>{{Kode Barang Lama (AVC)}}</label>
                     <input type="text" size="67" name="kode_brg_lama" value="{VKODE_BRG_LAMA}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{ID Konsol}}</label>
+                    <input type="text" size="67" name="id_konsol" value="{VID_KONSOL}" />
                 </div>
             </fieldset>
         </div>
@@ -114,7 +120,7 @@
         <div class="header" style="display: {disp_com}">Daftar {Obat dan Barang}</div>
         <thead>
             <tr>
-                <th colspan="10">
+                <th colspan="11">
                     <i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:12pt;"></i> : Edit  Barang
                     &nbsp;&nbsp;&nbsp;
                     <i class="fas fa-history" title="Log Barang" style="font-weight:bold;font-size:12pt;"></i> : Log  Barang
@@ -129,6 +135,7 @@
                 <th width="2%">No</th>
                 <th width="7%">Kode</th>
                 <th width="8%">Kode Barang Lama</th>
+                <th>ID Konsol</th>
                 <th width="30%">Nama Obat/Alkes</th>
                 <th>Kategori Barang</th>
                 <th>Satuan Besar</th>
@@ -144,6 +151,7 @@
                 <td align="center">{VNO2}</td>
                 <td align="left">{VKODE}</td>
                 <td align="left">{VKODE_BRG_LAMA}</td>
+                <td>{VID_KONSOL}</td>
                 <td>{VNAME}</td>
                 <td>{VKATEGORI_BARANG}</td>
                 <td>{VSATUAN_BESAR}</td>
@@ -168,22 +176,35 @@
         <tr>
       <th width="2%" align="center">Fungsi</th>
     	<th width="2%">No</th>
-    	<th>{Kode}</th>
-    	<th>{Nama Obat/Alkes}</th>
-        <th>{Kategori Barang}</th>
-        <th>{Satuan Besar}</th>
-        <th>{Satuan}</th>
-        <th>{Kode Golongan}</th>
-    	<th>{Golongan Obat/Alkes}</th>
-    	<th>{Material Group}</th>
-        <th>{Komoditi}</th>
-        <th>HNA</th>
-    	<th>{Harga Standar}</th>
-    	
-    	<!--th>{harga_jual}</th-->
-    	<th>{Principal}</th>
-    	<th width="10%" align="center">{USERINPUT}</th>
-    	<th width="10%" align="center">{USERUPDATE}</th>
+      <th>Kode</th>
+      <th>Kode Barang Lama (AVC)</th>
+      <th>{{ID Konsol}}</th>
+      <th>{Kategori Barang}</th>
+      <th>{Nama Obat/Alkes}</th>
+      <th>HNA</th>
+      <th>(% PPN BELI) HNA</th>
+      <th>HNA + PPN BELI</th>
+      <th>% PPN Rawat Inap</th>
+      <th>% PPN Rawat Jalan</th>
+      <th>Kode Satuan Kecil</th>
+      <th>QTY SATUAN KECIL KE BESAR</th>
+      <th>KODE SATUAN BESAR</th>
+      <th>Material Type</th>
+      <th>Principal</th>
+      <th>Class Therapy</th>
+      <th>{Komoditi}</th>
+      <th>Is Generik</th>
+      <th>Zat Aktif</th>
+      <th>Aktif (t/f)</th>
+      <th>Product Type</th>
+      <th>Tipe Tarif</th>
+      <th>Obat Luar (t/f)</th>
+      <th>Satuan Dosis</th>
+      <th>Dosis</th>
+      <th>Jenis Penjamin Umum</th>
+      <th>Jenis Penjamin BPJS</th>
+      <th width="10%" align="center">{USERINPUT}</th>
+      <th width="10%" align="center">{USERUPDATE}</th>
     	</tr>
         </thead>
     	<tbody>
@@ -192,19 +213,32 @@
             <td align="center">{FUNGSI}</td>
             <td align="center">{VNO}</td>
             <td align="left">{VKODE}</td>
-            <td>{VNAME}</td>
+            <td align="left">{VKODE_BRG_LAMA}</td>
+            <td align="right">{VID_KONSOL}</td>
             <td>{VKATEGORI_BARANG}</td>
-            <td>{VSATUAN_BESAR}</td>
-            <td>{VSATUAN}</td>
-            <td align="center">{VGOL}</td>
-            <td>{VGOLONGAN}</td>
-            <td>{VMATERIAL}</td>
-            <td>{VKOMODITI}</td>
+            <td>{VNAME}</td>
             <td align="right">{HNA}</td>
+            <td align="right">{VPERSENHNA}</td>
             <td align="right">{VHARGAS}</td>
-           
-            <!--td align="right">{VJUAL}</td-->
+            <td align="right">{VPPPNRI}</td>
+            <td align="right">{VPPPNRJ}</td>
+            <td>{VKDSATUAN}</td>
+            <td align="left">{VISI}</td>
+            <td>{VSATUAN_BESAR2}</td>
+            <td>{VMATERIAL}</td>
             <td>{VPRINCIPAL}</td>
+            <td>{VGOLONGAN}</td>
+            <td>{VKOMODITI}</td>
+            <td>{VGENERIC}</td>
+            <td>{VZAT_AKTIF}</td>
+            <td>{VIS_AKTIF}</td>
+            <td>{VPRODUCT_TYPE}</td>
+            <td>{VTIPE_TARIF}</td>
+            <td>{VOBAT_LUAR}</td>
+            <td>{VSATUAN_DOSIS}</td>
+            <td>{VDOSIS}</td>
+            <td>{VP_UMUM}</td>
+            <td>{VP_BPJS}</td>
             <td align="center">{VUSERINPUT}</td>
             <td align="center">{VUSERUPDATE}</td>
         </tr>
