@@ -375,6 +375,7 @@ var Medication = {
           { defaultContent: '', className: 'dt-center' },
           { defaultContent: '', className: 'dt-center' },
           { defaultContent: '', },
+          { defaultContent: '', },
         ],
 
         "columnDefs": [

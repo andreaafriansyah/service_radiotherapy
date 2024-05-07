@@ -810,6 +810,7 @@
 					$userid = $_SESSION['userdata']->pid;
 
 					$sql = "SELECT b.tanggal, b.no_resep, d.nama_barang, d.signa, d.duration, ROUND(d.banyak) AS banyak, f.satuan,
+							g.nama_brg AS nama_barang_ganti,
 							get_name(b.kode_dr) AS nama_dokter, a.kode_trans_daily, a.kode_trans, (CASE
 								WHEN b.type_data = '1' THEN 'Resep Harian Dokter'
 								WHEN b.type_data = '2' THEN 'Resep Rawat Jalan'
@@ -820,6 +821,7 @@
 						INNER JOIN regpatient c ON a.noreg = c.regpid
 						LEFT JOIN transaksi_daily_d d ON b.kode_trans = d.kode_trans
 						LEFT JOIN mst_satuan f ON d.kode_satuan = f.kode_satuan
+            LEFT JOIN mst_barang g ON d.kode_brg_ganti = g.kode_brg
 						WHERE a.kode_trans IN (SELECT x.kode_trans 
 								FROM transaksi x 
 								INNER JOIN transaksi_daily y ON x.kode_trans_daily = y.kode_trans 
@@ -854,6 +856,7 @@
 							$rs->fields['duration'],
 							$rs->fields['banyak'],
 							$rs->fields['satuan'],
+							$rs->fields['nama_barang_ganti'],
 						);
 						$last_trans = $rs->fields['kode_trans'];
 						$rs->moveNext();
