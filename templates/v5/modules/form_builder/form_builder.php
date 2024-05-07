@@ -500,6 +500,11 @@
       $nama_group = $this->get_var('nama_group','');
 
       $tpl->defineDynamicBlock(array('row'));
+			
+			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+			$rs_did = $base->dbQuery("SELECT did, name_formal FROM department");
+			$did_list = $rs_did->GetAssoc();
+			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
       $sql = "SELECT a.*, (CASE WHEN a.modify_time IS NULL THEN get_name(a.create_id) ELSE get_name(a.modify_id) END) AS user_edit FROM askep_provider_group a WHERE 1=1 /*AND a.is_active IS TRUE*/ ORDER BY a.apgname";
 
@@ -514,6 +519,29 @@
         $apg_detail = unserialize($rs->fields['apg_detail']);
         $nr = 0;
         unset($gprov);
+        unset($dprov);
+
+        $group_did = json_decode($rs->fields['did_detail']);
+        $gdid_list = array();
+        foreach ($group_did as $gdid) {
+          $did = $gdid->did;
+          if ($did == 18) $k = 1;
+          else if (in_array($did, array(5, 40, 107))) $k = 2;
+          else $k = 3;
+          $gdid_list[$k][] = $did;
+        }
+        $mst_gdid = array(
+          '1' => 'IGD',
+          '2' => 'RAWAT INAP',
+          '3' => 'RAWAT JALAN',
+        );
+        foreach ($gdid_list as $k => $v) {
+          $dprov .= '<strong>[&nbsp;&nbsp;'.$mst_gdid[$k].'&nbsp;&nbsp;]</strong>'.'<br>';
+          foreach ($v as $did) {
+            $dprov .= "<div style='margin-left:20px;'>".$did_list[$did].'</div>'  ;
+          }
+        }
+
        // echo "<br>".$rs->fields['apgid']." ".$rs->fields['apgname']; $this->myprint_r($apg_detail);
         if (is_array($apg_detail)){
           foreach($apg_detail as $k =>$v)
