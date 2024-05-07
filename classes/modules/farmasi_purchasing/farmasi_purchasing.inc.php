@@ -9415,7 +9415,7 @@ class farmasi_purchasing extends modules
 			LIMIT 1
 		)	s ON TRUE
 		-- APPROVAL PR
-		WHERE 1=1 {$addsql}";
+		WHERE 1=1 AND b.is_purchase IS TRUE {$addsql}";
 
     if (!empty($this->P)) $arr = $this->P;
     elseif (!empty($this->Q)) $arr = $this->Q;
