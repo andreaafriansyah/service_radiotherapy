@@ -930,8 +930,9 @@
       // echo $is_dok_rehab;
 			
 			$did_reg = $base->dbgetone("SELECT current_dept_nr FROM regpatient WHERE regpid = ".$regpid);
+      $did_allow = array(3, 23, 21, 135, 133, 134);
 
-      if ($is_dok_rehab == 1 || $_SESSION['userdata']->pid == 1 || $did_reg == 23 || $did_reg == 3)
+      if ($is_dok_rehab == 1 || $_SESSION['userdata']->pid == 1 || in_array($did_reg, $did_allow))
       {
               $show_rehab = '1';
       }
