@@ -1,0 +1,228 @@
+<!-- start ant_kiostombol.html -->
+<style>
+    body, html { 
+        background: #0C043F url('images/bg.jpg') center center;
+        background-size: cover;
+        height: 100%; 
+        font-size: 12px;
+    }
+
+  .kiosk-container .kiosk-content .quekiosk li a div.lefty img {
+      width: 100%;
+      background: #189AB4 !important;
+      transition: transform 0.2s ease-in;
+  }
+  .kiosk-container .kiosk-content .quekiosk li a{
+  	transition: transform 0.1s ease-out;
+  }
+
+  .kiosk-container .kiosk-content .quekiosk li a:hover{
+  	transform: scale(1.1);
+  }
+ @font-face {
+    font-family: 'Bebas';
+    src: url('assets/fonts/bebasneue-webfont.eot');
+    src: url('assets/fonts/bebasneue-webfont.eot?#iefix') format('embedded-opentype'),
+         url('assets/fonts/bebasneue-webfont.woff') format('woff'),
+         url('assets/fonts/bebasneue-webfont.ttf') format('truetype'),
+         url('assets/fonts/bebasneue-webfont.svg#BebasNeueRegular') format('svg');
+    font-weight: bold;
+    font-style: normal;
+  .kiosk-container div.righty { padding: 7px !important }
+
+  
+</style>
+
+<!--script type="text/javascript" src="assets/js/printzpl/html2canvas.min.js"></script-->
+<!--script type="text/javascript" src="assets/js/printzpl/jspdf.umd.min.js"></script-->
+<!--script type="text/javascript" src="assets/js/printzpl/html2pdf.bundle.min.js"></script-->
+<script type="text/javascript">
+
+    var mousetimeout;
+    var screensaver_active = false;
+    var idletime = 10;
+
+    $(document).mousemove(function(){
+      clearTimeout(mousetimeout);
+      if (screensaver_active) {
+        stop_screensaver();
+      }
+      mousetimeout = setTimeout(show_screensaver, 1000 * idletime);
+    })
+
+    function show_screensaver(){
+      $("#screensaver").fadeIn();
+      screensaver_active = true;
+    }
+
+    function stop_screensaver(){
+      $("#screensaver").fadeOut();
+      screensaver_active = false;
+    }
+
+    function convertToBase64(binary) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.readAsDataURL(binary)
+        reader.onload = () => resolve(reader.result.replace('data:', '').replace(/^.+,/, ''))
+        reader.onerror = error => reject(error)
+      })
+    }
+
+    function makeid() {
+        let text = ""
+        const possible = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+        for (let i = 0; i < 12; i++)
+            text += possible.charAt(Math.floor(Math.random() * possible.length))
+        return text
+    }
+
+    function printDirect(pdf) {
+        convertToBase64(new Blob([pdf]))
+        .then(r => {
+          $.ajax({
+            url: "{printUrl}",
+            type: 'POST',
+            data: {
+              tipe: 1,
+              filename: makeid() + ".pdf",
+              data: r,
+            },
+            success: function () {
+                alert('Silahkan ambil antrean')
+            },
+            error: function (err) {
+                console.log(err.statusCode())
+              alert('gagal melakukan print, tolong cek kembali settingan printer anda!')
+            }
+          })
+        })
+    }
+
+    function printzpl(data)
+    {
+        var doc = jspdf.jsPDF({
+            orientation: 'p', 
+            unit: 'mm', 
+            format: [145, 90]
+        });
+
+        const { prs, antrian, kode } = data.split(':')
+
+        const now = new Date();
+        const tgl = now.getDate() +'-'+ now.getMonth() +'-'+ now.getFullYear() +' '+ now.getHours() +':'+ now.getMinutes()
+        
+        $('#previews #prs').html(prs);
+        $('#previews #jam').html(tgl);
+        $('#previews #antrian').html(kode+antrian);
+
+        doc.html(document.getElementById('previews'), {
+            callback: function (doc) {
+                const blob = doc.output('blob')
+                printDirect(blob)
+            },
+            autoPaging: true,
+            html2canvas: {
+                scale: 0.14,
+                letterRendering: true, dpi: 300, x: 20, y:25
+            },
+        });
+    }
+
+    function printantrian(aktid){
+    	//insert ke tabel histori kliknya terus print tombol di klik dan counternya
+    	$.ajax({
+            url: "index.php?mod=ant_awal&cmd=act_klik",
+            type: "POST",
+            data: { aktid: aktid },
+            success: function(data){
+                var hasil = $.evalJSON(data);
+    			if(hasil[0].status==1){
+    				
+    				NewWindow('cetak.php?mod=ant_awal&cmd=print_antrian&hasil='+hasil[1].antrian+'&{SID}','noantrian',1,1,'yes');
+                    //printzpl(hasil[1].antrian)
+    			
+    			}else{
+    				alert('gagal');	
+    			}
+            }
+        });
+    }
+</script>
+
+<!-- Start Kiosk Layout -->
+
+<div id="previews" style="width: 7cm; visibility: hidden;">
+
+    <div id="ftr" class="tp1" style="border: 1px solid #000">
+        <div class="wpr">
+
+            <div id="lhd" style="padding: 10px 0; margin: 0; text-align: center;display: none;">
+                <div><img src="images/logoRSDH.png" alt="" width="100"></div>
+            </div>
+            <h3 class="ctr">
+                <span id="prs"></span>
+                <span id="tgl"></span>
+            </h3>
+            <h1 class="ctr" style="margin-bottom: 30px;">
+                <span>NOMOR ANTRIAN</span>
+                <strong style="font-size: 5rem;" id="antrian"></strong>
+            </h1>
+            <h4 class="ctr">
+                SILAHKAN MENUNGGU PANGGILAN
+            </h4>
+
+        </div>
+    </div>  
+
+</div>
+
+<!--<div style="background:
+linear-gradient(135deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px),
+linear-gradient(225deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px)0 64px;
+background-color:#ffffff;
+background-size: 64px 128px;" class="kiosk-container">-->
+	<div class="kiosk-container" style="background: #C3E0E5;">
+
+        <!--<div style="background:
+linear-gradient(135deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px),
+linear-gradient(225deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px)0 64px;
+background-color:#ffffff;
+background-size: 64px 128px;" class="kiosk-header">-->
+		<div style="background:#C3E0E5;" class="kiosk-header">
+            <div style="font-family:Bebas; color: #050A30" class="apptitle">
+                {RSNAME}
+            </div>
+            <div class="appdeveloper">
+                <font color="#036ca3">tera</font><span>Medik</span>
+                <span style="color: black" class="appdesc">HOSPITAL INFORMATION SYSTEM</span>
+            </div>
+        </div>
+
+        <div class="kiosk-content">
+
+        	<div style="background-color: #0C2D48;color: #B1D4E0; border-radius:50px;box-shadow: 5px 4px" class="queinfo">
+        		Silahkan tekan tombol loket untuk mencetak nomor antrian anda.
+        	</div>
+
+			<ul class="quekiosk">
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<li>
+				    <a style="background-color: #B1D4E0;border-radius:50px;" class="button" onclick="printantrian('{aktid}');">
+				        <div style="background-color: #B1D4E0 !important;padding:5px;" class="lefty one{no}"><img class="pri" src="images/print.png" style="border-radius:50px;"/></div>
+				        <div class="righty">
+				            <span style="color: #0C2D48" class="title">{atname}</span>
+				            <span style="color: #0C2D48" class="descr">{sub_antrian}</span>
+				        </div>
+				    </a>
+			    </li>
+			    <!-- END DYNAMIC BLOCK: row -->
+		    </ul>
+
+        </div>
+
+</div>
+
+<!-- End Kiosk Layout -->
+
+<!-- end ant_kiostombol.html -->
