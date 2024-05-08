@@ -1,0 +1,132 @@
+<header class="form-header mp3">
+	<span>{{LOG PENGISIAN PEMERIKSAAN DASAR}}</span>
+</header>
+<div class="row">
+	<div class="col-md-12 margin-10v">
+		<table id="tblVitalSignLog" class="table table-striped table-hover font-xs" width="100%">
+			<thead>
+				<tr>
+					<th align="center">{{Tanggal}}</th>
+					<th align="center">{{User}}</th>
+					<th align="center">{{Blood Pressure}}</th>
+					<th align="center">{{MAP}}</th>
+					<th align="center">{{Heart Rate}}</th>
+					<th align="center">{{Respiratory Rate}}</th>
+					<th align="center">{{BMI}}</th>
+					<th align="center">{{Body Temperature}}</th>
+					<th align="center">{{Oxygen Saturation}}</th>
+					<th align="center">{{Fungsi}}</th>
+				</tr>
+			</thead>
+			<tfoot></tfoot>
+		</table>
+	</div>
+</div>
+<footer>
+	<button class="btn btn-default font-xs" id="close"> {{Tutup}} </button>
+</footer>
+
+<script>
+    $(() => {
+			$(document).off('click', '#close').on('click', '#close', function () {
+					closeModal();
+					$('#myModal .modal-dialog').removeClass('modal-xl');
+			});
+
+			$(document).off('click', '.lihat-ttv').on('click', '.lihat-ttv', function(){
+				const pvsid = $(this).data('pvsid');
+				const modal = $('<div class="modal-body">')
+					.load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_form&pid={PID}&regpid={REGPID}&pvsid=${pvsid}&from=log&gcs=t`, function(res, stat, xhr){});
+				openModal(modal, null, true);
+				$('#myModal .modal-dialog').removeAttr('style');
+				$('#myModal .modal-dialog').addClass('modal-xl');
+			});
+
+		$.ajax({
+			url: _PATH + '/modules/patient',
+			data: {cmd: 'getDataVitalSigns', pid: '{PID}', regpid: '{REGPID}', limit:1000, JWT: _JWT},
+			dataType: 'JSON',
+			success: function(res) {
+				const { data: {ttv} } = res;
+				if (!res.success) {
+					return;
+				}
+
+				let ttvData = [];
+				ttv.forEach((vital) => {
+					ttvData.push([
+						vital.tgl,
+						vital.entry_user,
+						`${vital.bp} / ${vital.bp_diastolik}`,
+						vital.map,
+						vital.pr,
+						vital.rr,
+						vital.bmi,
+						vital.temperature,
+						vital.oxygen_saturation,
+						`<button class="btn btn-default btn-xs lihat-ttv" data-pvsid="${vital.id}">Lihat</button>`,
+					]);
+				});
+				
+				if ( ! $.fn.DataTable.isDataTable( '#tblVitalSignLog' ) ) {
+					setVitalSignLogDatatable(ttvData);
+				} else {
+					$('#tblVitalSignLog').DataTable().clear().draw();
+					$('#tblVitalSignLog').DataTable().rows.add(ttvData);
+					$('#tblVitalSignLog').DataTable().draw();
+				}
+			}
+		});
+    })
+
+    function setVitalSignLogDatatable(data) {
+        let datatableHelper = undefined;
+		let breakpointDefinition = {tablet : 1024, phone : 480};
+
+		$('#tblVitalSignLog').dataTable({
+			// custom tampilan datatable toolbar dengan menggunan class bootstrap
+			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+							"t"+
+							"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+			// set autowidth
+			"autoWidth" : false,
+	         	"aaSorting" : [],
+			// custom label search dengan glyphicon
+			"oLanguage": {
+			   "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+			},
+			// load datatable helper
+			"preDrawCallback" : function() {
+				// Initialize the responsive datatables helper once.
+				if (!datatableHelper) {
+					datatableHelper = new ResponsiveDatatablesHelper($('#tblVitalSignLog'), breakpointDefinition);
+				}
+			},
+			"rowCallback" : function(nRow) {
+				datatableHelper.createExpandIcon(nRow);
+			},
+			"drawCallback" : function(oSettings) {
+				datatableHelper.respond();
+			},
+
+			"columns": [
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+			],
+			"data": data,
+			"columnDefs": [
+				{
+					
+				}
+			]
+		});
+    }
+</script>

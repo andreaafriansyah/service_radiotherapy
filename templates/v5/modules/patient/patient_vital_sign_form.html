@@ -1,209 +1,772 @@
-<div class="smart-form">
-	<header class="form-header mp3">{{Isian Tanda - tanda Vital}}</header>
-	<div class="row padding-10" id="vital-signs-form">
+<style>
+	.input-forms {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
 
-		<label class="table padding-10 col col-xs-12" style="width: 100%; overflow: scroll;">
-			<table class="table table-hover" id="tbl-vital">
-				<thead>
-					<tr>
-						<th nowrap="nowrap"> {{Tanda - tanda vital}} </th>
-						<th nowrap="nowrap"> {NOW} / {{Sekarang}} </th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr class="row-keluhan" style="{DISPKELUHANUTAMA}"> 
-						<td align="left">{{Keluhan Utama}}</td> 
-						<td align="left"> 
-							<label class="input"> 
-								<textarea name="keluhan_utama" id="keluhan_utama" class="input-sm no-border" style="width:100%" rows="5" ></textarea> 
-							</label>
-						</td>
-					</tr>
-					<tr class="row-weight">
-						<td align="left">{{Berat Badan}} (*Kg)</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="weight" class="input-sm no-border" value="{weight}" />
-								<b class="tooltip tooltip-bottom-left"><i class="fa fa-warning txt-color-teal"></i> Satuan dalam Kg</b>
-							</label>
-						</td>
-					</tr>
-					<tr class="row-height">
-						<td align="left">{{Tinggi Badan}} (*Cm)</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="height" class="input-sm no-border" value="{height}" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-bmi">
-						<td align="left">{{BMI}}
-							<i class="fa fa-info-circle" title="Otomatis dari isian Tinggi dan Berat Badan"></i>
-						</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="bmi" class="input-sm no-border" readonly="readonly" style="background-color: #e9ecef;" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-bp">
-						<td align="left">{{Tekanan Darah Sistolik}} (*mmHg)</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="bp" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-bp_diastolik">
-						<td align="left">{{Tekanan Darah Diastolik}} (*mmHg)</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="bp_diastolik" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<!-- [TID: 57187] START -->
-					<tr class="row-map">
-						<td align="left">{{MAP}} (*mmHg)
-							<i class="fa fa-info-circle" title="Otomatis dari isian Tekanan Darah Systolic dan Tekanan Darah Diastolic"></i>
-						</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="map" class="input-sm no-border" readonly="readonly" style="background-color: #e9ecef;" />
-							</label>
-						</td>
-					</tr>
-					<!-- [TID: 57187] END -->
-					<tr class="row-rr">
-						<td align="left">{{Frekuensi Nafas}} (*/menit)</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="rr" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-pr">
-						<td align="left">{{Frekuensi nadi}} (*/menit)</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="pr" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-temperature">
-						<!--<td align="left">{{Suhu}} (*'C)</td>-->
-						<td align="left">{{Suhu (*'C)}}
-							<i class="fa fa-info-circle" title="Pasien dengan umur kurang dari 10 tahun tidak wajib mengisi Tensi"></i>
-						</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="temperature" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<!--
-					<tr class="row-t">
-						<td align="left">{{T}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="t" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-t2">
-						<td align="left">{{T}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="t2" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-v">
-						<td align="left">{{V}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="v" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					-->
-					<tr class="row-gcse">
-						<td align="left">{{E}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="gcse" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-gcsm">
-						<td align="left">{{M}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="gcsm" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-gcsv">
-						<td align="left">{{V}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="gcsv" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-gcs">
-						<td align="left">{{GCS}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="gcs" class="input-sm no-border" readonly="readonly" style="background-color: #e9ecef;" />
-							</label>
-						</td>
-					</tr>
-					<tr class="row-pain_level">
-						<td align="left">{{Skala Nyeri	}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="pain_level" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<!-- TID 129025 -->
-					<tr class="row-spo2 more-ttv" data-field="spo2">
-						<td align="left" class="data-label">{{SPO2}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="spo2" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					<!-- TID 129025 -->
-					<!--
-					<tr class="row-vital_sign">
-						<td align="left">{{Vital Sign}}</td>
-						<td align="left">
-							<label class="input">
-								<input type="text" id="vital_sign" class="input-sm no-border" />
-							</label>
-						</td>
-					</tr>
-					-->
-				</tbody>
-			</table>
-		</label>
+	.input-group {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.input-group > div:nth-child(1) {
+		min-width: 8px;
+		padding: 0 4px;
+		text-align: center;
+		font-weight: bold;
+	}
+
+	.input-group > div:nth-child(2) {
+		min-width: 175px;
+	}
+
+	.input-group > div:nth-child(3) {
+		flex-grow: 1;
+	}
+
+	.input-group > div:has(span.uom) {
+		text-align: start;
+		padding: 0 8px;
+		flex-grow: 1;
+	}
+
+	.input-group > div:has(input:not(:read-only)) {
+		max-width: 110px;
+	}
+
+	.input-group > div:has(span.tooltips) {
+		padding: 0 16px;
+		min-width: 15px;
+	}
+
+	.ui-accordion-header {
+		border: 1px solid;
+	}
+
+	.smart-form > header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.smart-form header .btn {
+		height: 31px;
+		padding: 0 22px;
+		font: 300 15px/29px 'Open Sans',Helvetica,Arial,sans-serif;
+		cursor: pointer;
+	}
+
+	.smart-form .required {
+		color: #a90329;
+		font-size: large;
+	}
+
+	.input-date-header {
+		border: 1px solid #ddd;
+		margin: 0 !important;
+		display: flex;
+	}
+
+	.helper {
+		align-self: center;
+		justify-content: end;
+		color: #a90329;
+	}
+</style>
+<link rel="stylesheet" href="{RELPATH}/css/calendar2-blue.css">
+
+<div class="smart-form">
+	<header class="form-header mp3">
+		<span>{{PENGISIAN DATA PEMERIKSAAN DASAR}}</span>
+		<button class="btn btn-default font-xs" id="LOGTTV"><i class="fa fa-clock-o"></i> {{Log Pengisian}} </button>
+	</header>
+	<div class="row padding-10" id="vital-signs-form">
+		<div class="col-md-12">
+			<div class="row padding-10 input-date-header">
+				<div class="col-md-5">
+					<div class="input-date">
+						<div class="input-group">
+							<div class="required">*</div>
+							<div>Tanggal Pemeriksaan</div>
+							<div>
+								<label class="input">
+									<i class="icon-append fa fa-calendar"></i>
+									<input mytype="tgl" type="text" name="entry_date" id="entry_date" class="datepicker input-sm" readonly="" >
+								</label>
+							</div>
+							<div>
+								<span class="uom">
+								</span>
+							</div>
+							<div>
+								<label class="input">
+									<i class="icon-append fa fa-clock-o"></i>
+									<input type="text" class="input-sm" name="entry_time" id="entry_time" value="" style="width: 85px" placeholder="00:00">
+								</label>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-8 text-right helper">
+					<i>* Konten wajib isi</i>
+				</div>
+			</div>
+		</div>
+		
+		<div class="col-md-12">
+			<div class="ttv-accordion ui-accordion ui-widget ui-helper-reset" role="tablist">
+				<div class="">
+					<h6 class="ui-accordion-header ui-corner-top ui-state-default ui-accordion-icons ui-accordion-header-active ui-state-active" role="tab" id="ui-id-30" aria-controls="ui-id-31" aria-selected="true" aria-expanded="true" tabindex="0">
+						<b>{{TANDA VITAL}}</b>
+					</h6>
+					<div class="padding-10 ui-accordion-content ui-corner-bottom ui-helper-reset ui-widget-content ui-accordion-content-active" id="ui-id-31" aria-labelledby="ui-id-30" role="tabpanel" aria-hidden="false" style="display: block;">
+						<div class="row m-0">
+							<div class="col-md-4">
+								<div>
+									<span><b><u>Blood Pressure</u></b></span>
+									<div class="input-forms">
+										<div class="input-group">
+											<div class="required">*</div>
+											<div>
+												Systolic
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="bp" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">mm[Hg]</span>
+											</div>
+											<div>
+												<span class="tooltips"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Interpretation
+											</div>
+											<div>
+												<label class="select">
+													<select name="bp_interpretation" id="bp_interpretation" class="input-sm">
+														<option value="N">Normal</option>
+														<option value="A">Abnormal</option>
+														<option value="AA">Critical Abnormal</option>
+														<option value="H">High</option>
+														<option value="HU">Significantly High</option>
+														<option value="HH">Critical High</option>
+														<option value="L">Low</option>
+														<option value="LU">Significantly Low</option>
+														<option value="LL">Critical Low</option>
+													</select>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Standar interpretasi sesuai dgn kebutuhan pengiriman data ke SatuSehat Kemenkes di https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div class="required">*</div>
+											<div>
+												Diastolic
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="bp_diastolik" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">mm[Hg]</span>
+											</div>
+											<div>
+												<span class="tooltips"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Interpretation
+											</div>
+											<div>
+												<label class="select">
+													<select name="bp_diastolik_interpretation" id="bp_diastolik_interpretation" class="input-sm">
+														<option value="N">Normal</option>
+														<option value="A">Abnormal</option>
+														<option value="AA">Critical Abnormal</option>
+														<option value="H">High</option>
+														<option value="HU">Significantly High</option>
+														<option value="HH">Critical High</option>
+														<option value="L">Low</option>
+														<option value="LU">Significantly Low</option>
+														<option value="LL">Critical Low</option>
+													</select>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Standar interpretasi sesuai dgn kebutuhan pengiriman data ke SatuSehat Kemenkes di https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html"></span>
+											</div>
+										</div>
+										
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Structure
+											</div>
+											<div>
+												<label class="select">
+													<select name="struktur" id="structure" class="input-sm">
+														<option value="Right arm">Right Arm</option>
+														<option value="Left arm">Left Arm</option>
+													</select>
+												</label>
+											</div>
+											<div>
+												<span class="tooltips"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												MAP
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="map" class="input-sm" readonly style="background-color: #e9ecef"/>
+												</label>
+											</div>
+											<div>
+												<span class="uom">mm[Hg]</span>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Otomatis dari isian Sistolik dan Diastolik"></span>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div>
+									<span><b><u>Heart Rate</u></b></span>
+									<div class="input-forms">
+										<div class="input-group">
+											<div class="required">*</div>
+											<div>
+												Pulse
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="pr" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">bpm</span>
+											</div>
+											<div>
+												<span class="tooltips"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Interpretation
+											</div>
+											<div>
+												<label class="select">
+													<select name="pr_interpretation" id="pr_interpretation" class="input-sm">
+														<option value="N">Normal</option>
+														<option value="A">Abnormal</option>
+													</select>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Standar interpretasi sesuai dgn kebutuhan pengiriman data ke SatuSehat Kemenkes di https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html"></span>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div style="margin-top: 28px">
+									<span><b><u>Respiratory Rate</u></b></span>
+									<div class="input-forms">
+										<div class="input-group">
+											<div class="required">*</div>
+											<div>
+												Respiratory Rate
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="rr" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">bpm</span>
+											</div>
+											<div>
+												<span class="tooltips"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Interpretation
+											</div>
+											<div>
+												<label class="select">
+													<select name="rr_interpretation" id="rr_interpretation" class="input-sm">
+														<option value="N">Normal</option>
+														<option value="A">Abnormal</option>
+													</select>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Standar interpretasi sesuai dgn kebutuhan pengiriman data ke SatuSehat Kemenkes di https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html"></span>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div>
+									<span><b><u>Body Temperature</u></b></span>
+									<div class="input-forms">
+										<div class="input-group">
+											<div class="required">*</div>
+											<div>
+												Temperature
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="temperature" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">°C</span>
+											</div>
+											<div>
+												<span class="tooltips"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Interpretation
+											</div>
+											<div>
+												<label class="select">
+													<select id="temperature_interpretation" class="input-sm">
+														<option value="N">Normal</option>
+														<option value="A">Abnormal</option>
+														<option value="AA">Critical Abnormal</option>
+														<option value="H">High</option>
+														<option value="HU">Significantly High</option>
+														<option value="HH">Critical High</option>
+														<option value="L">Low</option>
+														<option value="LU">Significantly Low</option>
+														<option value="LL">Critical Low</option>
+													</select>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Standar interpretasi sesuai dgn kebutuhan pengiriman data ke SatuSehat Kemenkes di https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html"></span>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div style="margin-top: 28px">
+									<span><b><u>Oxygen Saturation</u></b></span>
+									<div class="input-forms">
+										<div class="input-group">
+											<div class="required">*</div>
+											<div>
+												Saturation
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="oxygen_saturation" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">%</span>
+											</div>
+											<div>
+												<span class="tooltips"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Interpretation
+											</div>
+											<div>
+												<label class="select">
+													<select id="oxygen_saturation_interpretation" class="input-sm">
+														<option value="N">Normal</option>
+														<option value="A">Abnormal</option>
+													</select>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Standar interpretasi sesuai dgn kebutuhan pengiriman data ke SatuSehat Kemenkes di https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html"></span>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				
+			</div>
+	
+			<div class="ttv-accordion ui-accordion ui-widget ui-helper-reset" role="tablist">
+				<div class="">
+					<h6 class="ui-accordion-header ui-corner-top ui-state-default ui-accordion-icons ui-accordion-header-active ui-state-active" role="tab" id="ui-id-30" aria-controls="ui-id-31" aria-selected="true" aria-expanded="true" tabindex="0">
+						<b>{{ANTROPOMETRI}}</b>
+					</h6>
+					<div class="padding-10 ui-accordion-content ui-corner-bottom ui-helper-reset ui-widget-content ui-accordion-content-active" id="ui-id-31" aria-labelledby="ui-id-30" role="tabpanel" aria-hidden="false" style="display: block;">
+						<div class="row m-0">
+							<div class="col-md-4">
+								<div>
+									<div class="input-forms">
+										<div class="input-group">
+											<div class="required">*</div>
+											<div>
+												Body Height/Length
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="height" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">Cm</span>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Tinggi Badan/Panjang Badan (Untuk pasien Anak)"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div class="required">*</div>
+											<div>
+												Body Weight
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="weight" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">Kg</span>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Berat Badan"></span>
+											</div>
+										</div>
+										
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												BMI
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="bmi" class="input-sm" readonly style="background-color: #e9ecef"/>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Body Mass Index (BMI), nilai berdasarkan rasio tinggi dan berat badan"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Interpretation
+											</div>
+											<div>
+												<label class="select">
+													<select id="bmi_interpretation" class="input-sm">
+														<option value=""></option>
+														<option value="Kurus Berat">Kurus Berat</option>
+														<option value="Kurus Ringan">Kurus Ringan</option>
+														<option value="Normal">Normal</option>
+														<option value="Gemuk Ringan">Gemuk Ringan</option>
+														<option value="Gemuk Berat">Gemuk Berat</option>
+													</select>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Standar interpretasi sesuai dgn kebutuhan pengiriman data ke SatuSehat Kemenkes di https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html"></span>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div class="input-forms">
+									<div class="input-group">
+										<div>&nbsp;</div>
+										<div>
+											Head Circumference
+										</div>
+										<div>
+											<label class="input">
+												<input type="text" id="head_circumference" class="input-sm" />
+											</label>
+										</div>
+										<div>
+											<span class="uom">Cm</span>
+										</div>
+										<div>
+											<span class="fa fa-question-circle tooltips" title="Lingkar Kepala"></span>
+										</div>
+									</div>
+	
+									<div class="input-group">
+										<div>&nbsp;</div>
+										<div>
+											Upper Arm Circumference
+										</div>
+										<div>
+											<label class="input">
+												<input type="text" id="arm_circumference" class="input-sm" />
+											</label>
+										</div>
+										<div>
+											<span class="uom">Cm</span>
+										</div>
+										<div>
+											<span class="fa fa-question-circle tooltips" title="Lingkar Lengan Atas"></span>
+										</div>
+									</div>
+	
+									<div class="input-group">
+										<div>&nbsp;</div>
+										<div>
+											Waist Circumference
+										</div>
+										<div>
+											<label class="input">
+												<input type="text" id="waist_circumference" class="input-sm" />
+											</label>
+										</div>
+										<div>
+											<span class="uom">Cm</span>
+										</div>
+										<div>
+											<span class="fa fa-question-circle tooltips" title="Lingkar Perut"></span>
+										</div>
+									</div>
+	
+									<div class="input-group">
+										<div>&nbsp;</div>
+										<div>
+											Hip Circumference
+										</div>
+										<div>
+											<label class="input">
+												<input type="text" id="hip_circumference" class="input-sm" />
+											</label>
+										</div>
+										<div>
+											<span class="uom">Cm</span>
+										</div>
+										<div>
+											<span class="fa fa-question-circle tooltips" title="Lingkar Panggul"></span>
+										</div>
+									</div>
+	
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+	
+			<div class="ttv-accordion ui-accordion ui-widget ui-helper-reset" role="tablist">
+				<div>
+					<h6 id="phyisical_check_tab" class="ui-accordion-header ui-corner-top ui-accordion-header-collapsed ui-corner-all ui-state-default ui-accordion-icons" role="tab" id="ui-id-34" aria-controls="ui-id-35" aria-selected="false" aria-expanded="false" tabindex="-1">
+						<b>{{PEMERIKSAAN FISIK}}</b>
+					</h6>
+					<div class="padding-10 ui-accordion-content ui-corner-bottom ui-helper-reset ui-widget-content" id="ui-id-35" aria-labelledby="ui-id-34" role="tabpanel" aria-hidden="true" style="display: none;">
+						<div class="row m-0">
+							<div class="col-md-4">
+								<div>
+									<span><b><u>Consciousness</u></b></span>
+									<div class="input-forms">
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Eye Response
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="gcse" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">Score</span>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Respon Membuka Mata"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Verbal Response
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="gcsv" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">Score</span>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Respon Verbal"></span>
+											</div>
+										</div>
+										
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Motoric Response
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="gcsm" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="uom">Score</span>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Respon Motorik"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												GCS Score
+											</div>
+											<div>
+												<label class="input">
+													<input type="text" id="gcs" class="input-sm" readonly style="background-color: #e9ecef"/>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Skor Glasgow Coma Scale"></span>
+											</div>
+										</div>
+	
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Interpretation
+											</div>
+											<div>
+												<label class="select">
+													<select name="gcs_interpretation" id="gcs_interpretation" class="input-sm">
+														<option value=""></option>
+														<option value="coma">Coma</option>
+														<option value="soorocoma">Soorocoma</option>
+														<option value="somnolen">Somnolen</option>
+														<option value="compos_mentis">Compos Mentis</option>
+													</select>
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Standar interpretasi sesuai dgn kebutuhan pengiriman data ke SatuSehat Kemenkes di https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html"></span>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<div>
+									<span><b><u>Pain Scale</u></b></span>
+									<div class="input-forms">
+										<div class="input-group">
+											<div>&nbsp;</div>
+											<div>
+												Pain Score
+											</div>
+											<div style="flex-grow:1; max-width: unset;">
+												<label class="input">
+													<input type="text" id="pain_level" class="input-sm" />
+												</label>
+											</div>
+											<div>
+												<span class="fa fa-question-circle tooltips" title="Skor Nyeri"></span>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 
 	</div>
 
 	<footer>
-		<input type="hidden" id="soap_nurse" name="soap_nurse" value="{soap_nurse}">
+    <input type="hidden" id="soap_nurse" name="soap_nurse" value="{soap_nurse}">
 		<button class="btn btn-primary font-xs" id="inputTtv"> {{Save}} </button>
 		<button class="btn btn-default font-xs" id="cancelTtv"> {{Cancel}} </button>
 	</footer>
 </div>
 
+<script src="{RELPATH}/js/plugin/bootstrap-timepicker/bootstrap-timepicker.min.js"></script>
+<script src="{RELPATH}/js/plugin/moment/moment.min.js"></script>
+<script></script>
 <script type="text/javascript">
 
+	$(() => {
+		$(".ttv-accordion").accordion({
+			autoHeight : false,
+			heightStyle : "content",
+			collapsible : true,
+			animate : 300,
+			icons: {
+				header: "fa fa-caret-up",
+				activeHeader: "fa fa-caret-down"
+			},
+			header : "h6",
+		});
+
+		$("#entry_date").datepicker({
+			dateFormat      : 'dd-mm-yy',
+			prevText        : '<i class="fa fa-chevron-left"></i>',
+			nextText        : '<i class="fa fa-chevron-right"></i>',
+			todayBtn        : 'linked'
+		});
+
+		$('#entry_time').timepicker({
+            minuteStep: 1,
+            showMeridian: false
+        });
+
+		$('#phyisical_check_tab').click();
+	})
+
 	/* weight & height change run fungsi_bmi */
-	fungsi_bmi();
 	$(document).off('change', '#weight, #height').on('change', '#weight, #height', function(){
 		fungsi_bmi();
 	});
@@ -226,6 +789,13 @@
 		}
 
 	});
+
+    $(document).off('click', '#LOGTTV').on('click', '#LOGTTV', function() {
+		let modal = $(`<div class="modal-body">`).load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_log&pid={PID}&regpid={REGPID}`);
+		openModal(modal, null, true);
+		$('#myModal .modal-dialog').removeAttr('style');
+		$('#myModal .modal-dialog').addClass('modal-xl');
+	  })
 
 	/* klik th / select tanda vital dari data terdahulu */
 	$(document).off('click','th[id=select-vital]').on('click','th[id=select-vital]', function(){
@@ -251,14 +821,6 @@
 					$('#gcsv').val(gcsv);
 					$('#gcs').val(gcs);
 					$('#pain_level').val(pain_level);
-
-					//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
-					$('.more-ttv').each(function () {
-						let field = $(this).data('field');
-						let more = $(`td[data-id=${field}_${id}]`).html().trim();
-						$('#spo2').val(more);
-					});
-					//E: TID 129025
 				}
 
 		$('#weight').val(weight);
@@ -306,31 +868,15 @@
 				txt_data += 'M = ' + gcsm + ', ';
 				txt_data += 'V = ' + gcsv + ', ';
 				txt_data += 'CGS = ' + gcs + ', ';
-				txt_data += 'Pain Level = ' + pain_level + ', ';
-
-				//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
-				$('.more-ttv').each(function () {
-					let field = $(this).data('field');
-					let value = $(this).find('input#'+field).val();
-					txt_data += `${$(this).find('.data-label').html()} = ${value}, `;
-				});
-
-				txt_data = txt_data.trim().replace(/,$/, '') + ';';
-				//E: TID 129025
+				txt_data += 'Pain Level = ' + pain_level + ';';
 			}
 			else
 				txt_data += 'Temp = ' + temperature + ';';
 
 			/* set value to el */
-     		  if ( '{soap_nurse}' == 'yes' ){
-						$('textarea[name=objective]').text(txt_data);
-						$('textarea[name=objective]').html(txt_data);
-			      $('textarea[name=objective]').val(txt_data)
-      		}else{
-						$('#VITAL').editable('setValue', txt_data);
-          	$('#VITAL').editable('hide');
-  					$('textarea[name=VITAL]').text(txt_data);
-      		}
+			$('#VITAL').editable('setValue', txt_data);
+      $('#VITAL').editable('hide');
+			$('textarea[name=VITAL]').text(txt_data);
 
 			closeModal();
 			$('#myModal .modal-dialog').removeAttr('style');
@@ -508,7 +1054,6 @@
 				$('td[data-id=gcsv_'+id+']').addClass('text-primary');
 				$('td[data-id=gcs_'+id+']').addClass('text-primary');
 				$('td[data-id=pain_level_'+id+']').addClass('text-primary');
-				$('td[data-id=spo2_'+id+']').addClass('text-primary'); // TID 129025
 			}
 		},
 		mouseleave: function(){
@@ -530,7 +1075,6 @@
 				$('td[data-id=gcsv_'+id+']').removeClass('text-primary');
 				$('td[data-id=gcs_'+id+']').removeClass('text-primary');
 				$('td[data-id=pain_level_'+id+']').removeClass('text-primary');
-				$('td[data-id=spo2_'+id+']').removeClass('text-primary'); // TID 129025
 			}
 		}
 	}, 'th[id=select-vital]');
@@ -586,123 +1130,100 @@
 			$('tr[class=row-gcsv]').addClass('hidden');
 			$('tr[class=row-gcs]').addClass('hidden');
 			$('tr[class=row-pain_level]').addClass('hidden');
-
-			//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
-			$('.more-ttv').each(function () {
-				let field = $(this).data('field');
-				$(`tr.row-${field}`).addClass('hidden');
-			});
-			//E: TID 129025
-		}
-
-		// untuk dari observasi cukup form input saja
-		if ( '{from}' == 'observation' )
-		{
-			return;
 		}
 		
-		/* load data 5 terakhir */
 		$.ajax({
 			url 		: '{RELPATH}/modules/patient/',
-			data 		: { cmd: 'getDataVitalSigns', pid: {PID}, regpid: {REGPID}, is_gabung: '{is_gabung}' },
+			data 		: { cmd: 'getDataVitalSigns', pid: {PID}, regpid: {REGPID}, pvsid: {PVSID}, is_gabung: '{is_gabung}', limit: 1 },
 			dataType 	: 'JSON',
 			cache		: false,
 
-			success		: function(data)
+			success		: function(res)
 						{
-							if ( data.success )
-							{
-								var list = $('#tblRecentTtv tbody');
-								var rows = data.data;
+							const { data: { ttv: [ttv], hasTTV } } = res;
 
-								$(list).html('');
+							$('#height').val(ttv.height);
+							$('#weight').val(ttv.weight);
+							$('#bmi').val(ttv.bmi);
+							$('#bmi_interpretation').val(ttv.bmi_interpretation);
 
-								var inc = 1;
+							if (!hasTTV || '{from}' === 'observation') {
+								$('#entry_date').val(moment().format('DD-MM-Y'));
+							}
 
-								$.each(rows, function (k, v)
-								{
-									//var weight = v.weight * 1000;
-									var weight = v.weight;
+							if (hasTTV && '{from}' !== 'observation') {
+								$('#entry_date').val(ttv.entry_time);
 
-									/*if ( inc == 1 ) {
-										$('#weight').val(weight);
-										$('#height').val(v.height);
-										$('#bmi').val(v.bmi);
-										$('#bp').val(v.bp);
-										$('#rr').val(v.rr);
-										$('#pr').val(v.pr);
-										$('#temperature').val(v.temperature);
-									}*/
+								$('#bp').val(ttv.bp);
+								$('#bp_diastolik').val(ttv.bp_diastolik);
+								$('#structure').val(ttv.structure).change();
+								calculate_map();
+								$('#bp_interpretation').val(ttv.bp_interpretation).change();
+								$('#bp_diastolik_interpretation').val(ttv.bp_diastolik_interpretation).change();
 
-									/* tambah table header */
-									var _th = '<th nowrap="nowrap" class="pointer" id="select-vital" data-id='+v.id+'>'+v.tgl+'</th>';
-									$('#tbl-vital thead tr').append(_th);
+								$('#pr').val(ttv.pr);
+								$('#pr_interpretation').val(ttv.pr_interpretation).change();
 
-									/* tambah kolom data */
-									var _td_keluhan = '<td data-id="keluhan_'+v.id+'">'+v.keluhan_utama+'</td>', 
-											_td_weight = '<td data-id="weight_'+v.id+'">'+weight+'</td>',
-											_td_height = '<td data-id="height_'+v.id+'">'+v.height+'</td>',
-											_td_bmi = '<td data-id="bmi_'+v.id+'">'+v.bmi+'</td>',
-											_td_bp = '<td data-id="bp_'+v.id+'">'+v.bp+'</td>',
-											_td_bp_diastolik = '<td data-id="bp_diastolik_'+v.id+'">'+v.bp_diastolik+'</td>',
-											_td_map = '<td data-id="map_'+v.id+'">'+v.map+'</td>', //[TID: 57187]
-											_td_rr = '<td data-id="rr_'+v.id+'">'+v.rr+'</td>',
-											_td_pr = '<td data-id="pr_'+v.id+'">'+v.pr+'</td>',
-											_td_temperature = '<td data-id="temperature_'+v.id+'">'+v.temperature+'</td>';
+								$('#rr').val(ttv.rr);
+								$('#rr_interpretation').val(ttv.rr_interpretation).change();
 
-									$('tr.row-keluhan').append(_td_keluhan);
-									$('tr.row-weight').append(_td_weight);
-									$('tr.row-height').append(_td_height);
-									$('tr.row-bmi').append(_td_bmi);
-									$('tr.row-bp').append(_td_bp);
-									$('tr.row-bp_diastolik').append(_td_bp_diastolik);
-									$('tr.row-map').append(_td_map);//[TID: 57187]
-									$('tr.row-rr').append(_td_rr);
-									$('tr.row-pr').append(_td_pr);
-									$('tr.row-temperature').append(_td_temperature);
+								$('#temperature').val(ttv.temperature);
+								$('#temperature_interpretation').val(ttv.temperature_interpretation);
 
-									if ('{gcs}' == 't')
-									{
-										var _td_gcse = '<td data-id="gcse_'+v.id+'">'+v.gcse+'</td>',
-											_td_gcsm = '<td data-id="gcsm_'+v.id+'">'+v.gcsm+'</td>',
-											_td_gcsv = '<td data-id="gcsv_'+v.id+'">'+v.gcsv+'</td>',
-											_td_gcs = '<td data-id="gcs_'+v.id+'">'+v.gcs+'</td>',
-											_td_pain_level = '<td data-id="pain_level_'+v.id+'">'+v.pain_level+'</td>';
+								$('#oxygen_saturation').val(ttv.oxygen_saturation);
+								$('#oxygen_saturation_interpretation').val(ttv.oxygen_saturation_interpretation).change();
 
-										$('tr.row-gcse').append(_td_gcse);
-										$('tr.row-gcsm').append(_td_gcsm);
-										$('tr.row-gcsv').append(_td_gcsv);
-										$('tr.row-gcs').append(_td_gcs);
-										$('tr.row-pain_level').append(_td_pain_level);
+								$('#head_circumference').val(ttv.head_circumference);
+								$('#arm_circumference').val(ttv.arm_circumference);
+								$('#waist_circumference').val(ttv.waist_circumference);
+								$('#hip_circumference').val(ttv.hip_circumference);
 
-										//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
-										$('.more-ttv').each(function () {
-											let field = $(this).data('field');
-											let _td_more = '<td data-id="spo2_'+v.id+'">'+v[field]+'</td>';
-											$(`tr.row-${field}`).append(_td_more);
-										});
-										//E: TID 129025
-									}
+								$('#gcse').val(ttv.gcse);
+								$('#gcsv').val(ttv.gcsv);
+								$('#gcsm').val(ttv.gcsm);
+								$('#gcs').val(ttv.gcs);
+								$('#gcs_interpretation').val(ttv.gcs_interpretation).change();
 
-									inc++;
-								});
-
-								/* s: set dynamic width th table */
-								var ths 	= $('#tbl-vital thead tr th').length;
-								var w_th 	= 100 / parseInt(ths);
-								$('#tbl-vital thead tr th').each(function(){ $(this).attr('width', w_th+'%') });
-								/* e: set dynamic width th table */
+								$('#pain_level').val(ttv.pain_level);
 							}
 						}
 		});
 	}
 
 	function insertToPatientVitalSigns(el, insert=false) {
-
-		if ( $(el).length == 0 && '{from}' != 'observation' ) {
+		if ( $(el).length == 0 && '{from}' != 'observation' && '{from}' != 'log' ) {
 			alert('Element ' +el+ ' tidak ada, pastikan initialize element sudah benar');
 			return false;
 		}
+
+    if ($('#entry_date').val() === '' || $('#entry_time').val() === '') {
+      error = true;
+      $.bigBox({
+        title : "Data vital sign kosong",
+        content : "Data Tanggal Pemeriksaan belum diisi",
+        color : "#E43C3A",
+        icon : "fa fa-warning shake animated"
+      });
+      return false;
+    }
+
+    let error = false;
+    $('.required').slice(1).each(function () {
+        let siblings = $(this).siblings();
+        let label = siblings.first().html().trim();
+        let val = $(this).siblings().find('.input-sm').val();
+        if (val === '') {
+          error = true;
+          $.bigBox({
+            title : "Data vital sign kosong",
+            content : "Data "+ label +" belum diisi",
+            color : "#E43C3A",
+            icon : "fa fa-warning shake animated"
+          });
+          return false;
+        }
+    });
+    if (error) return false;
 
 		/* pengecekan value kosong */
 		$('#sec-input .input-sm').each(function(){
@@ -717,180 +1238,173 @@
 			}
 		});
 
-		var keluhan_utama		= $('#keluhan_utama').val(), 
-				weight 			= $('#weight').val(),
-				height 			= $('#height').val(),
-				bmi 			= $('#bmi').val(),
-				bp 				= $('#bp').val(),
-				bp_sistolik		= $('#bp').val(),
-				bp_diastolik	= $('#bp_diastolik').val(),
-				rr 				= $('#rr').val(),
-				pr 				= $('#pr').val(),
-				temperature 	= $('#temperature').val(),
-				gcse = $('#gcse').val(),
-				gcsm = $('#gcsm').val(),
-				gcsv = $('#gcsv').val(),
-				gcs = $('#gcs').val(),
-				pain_level = $('#pain_level').val();
-				map = $('#map').val();
+		const entry_time = `${$('#entry_date').val()} ${$('#entry_time').val()}`;
+		const bp_sistolik = $('#bp').val();
+		const bp_diastolik = $('#bp_diastolik').val();
+		const structure = $('#structure').val();
+		const map = $('#map').val();
+		const bp_interpretation = $('#bp_interpretation').val();
+		const bp_diastolik_interpretation = $('#bp_diastolik_interpretation').val();
+		const pr = $('#pr').val();
+		const pr_interpretation = $('#pr_interpretation').val();
+		const rr = $('#rr').val();
+		const rr_interpretation = $('#rr_interpretation').val();
+		const temperature = $('#temperature').val();
+		const temperature_interpretation = $('#temperature_interpretation').val();
+		const oxygen_saturation = $('#oxygen_saturation').val();
+		const oxygen_saturation_interpretation = $('#oxygen_saturation_interpretation').val();
+		const height = $('#height').val();
+		const weight = $('#weight').val();
+		const bmi = $('#bmi').val();
+		const bmi_interpretation = $('#bmi_interpretation').val();
+		const head_circumference = $('#head_circumference').val();
+		const arm_circumference = $('#arm_circumference').val();
+		const waist_circumference = $('#waist_circumference').val();
+		const hip_circumference = $('#hip_circumference').val();
+		const gcse = $('#gcse').val();
+		const gcsv = $('#gcsv').val();
+		const gcsm = $('#gcsm').val();
+		const gcs = $('#gcs').val();
+		const gcs_interpretation = $('#gcs_interpretation').val();
+		const pain_level = $('#pain_level').val();
+		const keluhan_utama = $('#keluhan_utama').val();
 
-		if(keluhan_utama=='' && weight=='' && height=='' && bmi=='' && bp=='' && bp_sistolik=='' && bp_diastolik=='' && rr=='' && pr=='' && temperature=='' && gcse=='' && gcsm=='' && gcsv=='' && gcs=='' && pain_level==''){ 
+		if(bp_sistolik === ''
+		&& bp_diastolik === ''
+		&& pr === ''
+		&& rr === ''
+		&& temperature === ''
+		&& oxygen_saturation === ''
+		&& weight === ''
+		&& height === '') { 
 			$.bigBox({
 				title : "Data vital sign kosong",
-				content : "Belum ada data yang terisi",
+				content : "Data wajib belum terisi",
 				color : "#E43C3A",
 				icon : "fa fa-warning shake animated"
 			});
 			return false;
 		}
 
-		var txt_data = '';
+		let text_data = '';
 
-		if ('{from}' == 'nurse_worklist')
-			txt_data += 'Keluhan Utama = ' + keluhan_utama + ', '; 
-
-		txt_data += 'Weight = ' + weight + ', ';
-		txt_data += 'Height = ' + height + ', ';
-		txt_data += 'BMI = ' + bmi + ', ';
-		txt_data += 'BP Sistolik = ' + bp + ', ';
-		txt_data += 'BP Diastolik = ' + bp_diastolik + ', ';
-		txt_data += 'RR = ' + rr + ', ';
-		txt_data += 'PR = ' + pr + ', ';
-		txt_data += 'Temp = ' + temperature + ', ';
-		txt_data += 'MAP = '+ map + ', '; //[TID: 57187]
-
-		if ('{from}' == 'soap' && '{gcs}' == 't')
-		{
-			txt_data += 'E = ' + gcse + ', ';
-			txt_data += 'M = ' + gcsm + ', ';
-			txt_data += 'V = ' + gcsv + ', ';
-			txt_data += 'GCS = ' + gcs + ', ';
-			txt_data += 'Pain Level = ' + pain_level + ', ';
-
-			//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
-			$('.more-ttv').each(function () {
-				let field = $(this).data('field');
-				let value = $(this).find('input#'+field).val();
-				txt_data += `${$(this).find('.data-label').html()} = ${value}, `;
-			});
-
-			txt_data = txt_data.trim().replace(/,$/, '') + ';';
-			//E: TID 129025
-		}
-
-		if ( '{from}' != 'soap' ) {
-			txt_data += 'E = ' + gcse + ', ';
-			txt_data += 'M = ' + gcsm + ', ';
-			txt_data += 'V = ' + gcsv + ', ';
-			txt_data += 'GCS = ' + gcs + ', ';
-			txt_data += 'Pain Level = ' + pain_level + ', ';
-
-			//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
-			$('.more-ttv').each(function () {
-				let field = $(this).data('field');
-				let value = $(this).find('input#'+field).val();
-				txt_data += `${$(this).find('.data-label').html()} = ${value}, `;
-			});
-
-			txt_data = txt_data.trim().replace(/,$/, '') + ';';
-			//E: TID 129025
+		if ('{from}' == 'nurse_worklist') {
+			text_data += `Keluhan Utama = ${keluhan_utama}, `; 
 		}
 		
-		if ( '{from}' == 'ot_labor' )
-		{
-			bp = bp + ' / ' + bp_diastolik;
+		// Tanda Vital Blood Pressure
+		text_data += `BP Systolic = ${bp_sistolik}, `;
+		text_data += bp_interpretation ? `BP Interpretation = ${bp_interpretation}, ` : '';
+		text_data += `BP Diastolic = ${bp_diastolik}, `;
+		text_data += bp_diastolik_interpretation ? `BP Diastolic Interpretation = ${bp_diastolik_interpretation}, ` : '';
+		text_data += structure ? `Structure = ${structure}, ` : '';
+		text_data += `MAP = ${map}, `; //[TID: 57187]
 
+		// Tanda Vital Heart Rate
+		text_data += `Pulse Rate = ${pr}, `;
+		text_data += pr_interpretation ? `PR Interpretation = ${pr_interpretation}, ` : '';
+
+		// Tanda Vital Respiration Rate
+		text_data += `Respiration Rate = ${rr}, `;
+		text_data += rr_interpretation ? `RR Interpretation = ${rr_interpretation}, ` : '';
+
+		// Tanda Vital Body Temperature
+		text_data += `Temp = ${temperature}, `;
+		text_data += temperature_interpretation ? `Temp Interpretation = ${temperature_interpretation}, ` : '';
+
+		// Tanda Vital Oxygen Saturation
+		text_data += `Oxygen Saturation = ${oxygen_saturation}, `;
+		text_data += oxygen_saturation_interpretation ? `OS Interpretation = ${oxygen_saturation_interpretation}, ` : '';
+
+		text_data += `Height/Length = ${height}, `;
+		text_data += `Weight = ${weight}, `;
+		text_data += `BMI = ${bmi}, `;
+		text_data += bmi_interpretation ? `BW Interpretation = ${bmi_interpretation}, ` : '';
+		text_data += head_circumference ? `Head Circumference = ${head_circumference}, ` : '';
+		text_data += arm_circumference ? `Arm Circumference = ${arm_circumference}, ` : '';
+		text_data += waist_circumference ? `Waist Circumference = ${waist_circumference}, ` : '';
+		text_data += hip_circumference ? `Hip Circumference = ${hip_circumference}, ` : '';
+		text_data += gcse ? `Eye Response = ${gcse}, ` : '';
+		text_data += gcsv ? `Verbal Response = ${gcsv}, ` : '';
+		text_data += gcsm ? `Motoric Response = ${gcsm}, ` : '';
+		text_data += gcs ? `GCS Score = ${gcs}, ` : '';
+		text_data += pain_level ? `Pain Level = ${pain_level}` : '';
+
+		$(el).text(text_data);
+		debugger;
+
+		if ( '{from}' == 'ot_labor' ) {
 			$(el).val(weight);
-			$('input[id=tensi_suhu]').val(bp);
+			$('input[id=tensi_suhu]').val(`${bp_sistolik} / ${bp_diastolik}`);
 		}
-		else if ( '{from}' == 'dokumen' )
-		{
-			bp = bp + ' / ' + bp_diastolik;
-
-			$(el).val(bp);
+		
+		else if ( '{from}' == 'dokumen' ) {
+			$(el).val(`${bp_sistolik} / ${bp_diastolik}`);
 			$('input[id=nadi]').val(pr);
 			$('input[id=suhu]').val(temperature);
 			$('input[id=nafas]').val(rr);
 		}
-		else if ( '{from}' == 'new_dokumen' )
-		{
-			bp = bp + ' / ' + bp_diastolik;
-
+		else if ( '{from}' == 'new_dokumen' ) {
 			if ('{gcs}' == 't')
-				setTTV(bp, pr, rr, temperature, bmi, weight, height, gcse, gcsm, gcsv, gcs, pain_level);
+				setTTV(`${bp_sistolik} / ${bp_diastolik}`, pr, rr, temperature, bmi, weight, height, gcse, gcsm, gcsv, gcs, pain_level);
 			else
-				setTTV(bp, pr, rr, temperature, bmi, weight, height);
+				setTTV(`${bp_sistolik} / ${bp_diastolik}`, pr, rr, temperature, bmi, weight, height);
 		}
-		else if ( '{from}' == 'new_dokumen2' )
-		{
-			bp = bp + ' / ' + bp_diastolik;
-
-			$('input[id=tekanan_darah2]').val(bp);
+		else if ( '{from}' == 'new_dokumen2' ) {
+			$('input[id=tekanan_darah2]').val(`${bp_sistolik} / ${bp_diastolik}`);
 	        $('input[id=nadi2]').val(pr);
 	        $('input[id=suhu2]').val(temperature);
 	        $('input[id=napas2]').val(rr);
 		}
-		else if ( '{from}' == 'dokumen_new' )
-		{
-			bp = bp + ' / ' + bp_diastolik;
-
-			setTTV('{idx}', bp, pr, rr, temperature, bmi, weight, height);
+		else if ( '{from}' == 'dokumen_new' ) {
+			setTTV('{idx}', `${bp_sistolik} / ${bp_diastolik}`, pr, rr, temperature, bmi, weight, height);
 		}
-		else if ( '{from}' == 'new_dokumen_sistolik')
-		{
-			setTTV(bp, pr, rr, temperature, bmi, weight, height);
+		else if ( '{from}' == 'new_dokumen_sistolik') {
+			setTTV(bp_sistolik, pr, rr, temperature, bmi, weight, height);
 		}
-		else if ( '{from}' == 'new_dokumen_sistolik_distolik')
-		{
-			setTTV(bp, bp_diastolik, pr, rr, temperature, bmi, weight, height);
+		else if ( '{from}' == 'new_dokumen_sistolik_distolik') {
+			setTTV(bp_sistolik, bp_diastolik, pr, rr, temperature, bmi, weight, height);
 		}
-		else if ( '{from}' == 'new_dokumen_sistolik_distolik2')
-		{
-			setTTV('{idx}', bp, bp_diastolik, pr, rr, temperature, bmi, weight, height);
+		else if ( '{from}' == 'new_dokumen_sistolik_distolik2') {
+			setTTV('{idx}', bp_sistolik, bp_diastolik, pr, rr, temperature, bmi, weight, height);
 		}
-		else if ( '{from}' == 'observation')
-		{
-			// kosong aja
-		}
-		else
-		{
-			/* set value to el */
-			$(el).html(txt_data);
-			$(el).text(txt_data);
-			$(el).val(txt_data);
-		}
-
-		//B: TID 129025 biar dynamic tinggal nambah class more-ttv sama data-label, ripuh gaes atuh 1 1 mah
-		let moreTTV = {};
-		$('.more-ttv').each(function () {
-			let field = $(this).data('field');
-			let value = $(this).find('input#'+field).val();
-			moreTTV[field] = value;
-		});
-		//E: TID 129025
 
 		// alert('1');
 		/* save ke temp table */
-		var data = {
+		const data = {
 			cmd: 'apiSaveVitalSigns',
 			regpid: {REGPID},
 			from: '{from}',
 			bp: bp_sistolik,
 			bp_diastolik: bp_diastolik,
-			rr: rr,
+			structure: structure,
+			map: map,
+			bp_interpretation: bp_interpretation,
+			bp_diastolik_interpretation: bp_diastolik_interpretation,
 			pr: pr,
+			pr_interpretation: pr_interpretation,
+			rr: rr,
+			rr_interpretation: rr_interpretation,
 			temperature: temperature,
-			keluhan_utama: keluhan_utama, 
-			weight: weight,
+			temperature_interpretation: temperature_interpretation,
+			oxygen_saturation: oxygen_saturation,
+			oxygen_saturation_interpretation: oxygen_saturation_interpretation,
 			height: height,
+			weight: weight,
 			bmi: bmi,
+			bmi_interpretation: bmi_interpretation,
+			head_circumference: head_circumference,
+			arm_circumference: arm_circumference,
+			waist_circumference: waist_circumference,
+			hip_circumference: hip_circumference,
 			gcse: gcse,
-			gcsm: gcsm,
 			gcsv: gcsv,
+			gcsm: gcsm,
 			gcs: gcs,
+			gcs_interpretation: gcs_interpretation,
 			pain_level: pain_level,
-			map: $('#map').val(), //[TID: 57187]
-			...moreTTV, // TID 129025
+			keluhan_utama: keluhan_utama,
+			entry_time: entry_time,
 		};
 
 		if ( insert ){

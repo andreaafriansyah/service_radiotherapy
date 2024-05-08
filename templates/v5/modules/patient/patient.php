@@ -100,6 +100,7 @@
       $exclude_query_doctor = array(
         'patient_alergi_form',
         'patient_vital_sign_form',
+        'patient_vital_sign_log',
         'patient_icd_form'
       );
       if (in_array($filename, $exclude_query_doctor)) $is_query_doctor = false;
@@ -107,6 +108,7 @@
       $exclude_query_configs = array(
         'patient_alergi_form',
         'patient_vital_sign_form',
+        'patient_vital_sign_log',
         'patient_icd_form'
       );
       if (in_array($filename, $exclude_query_configs)) $use_data_configs = false;
@@ -546,6 +548,7 @@
       $exclude_query_nurse = array(
         'patient_alergi_form',
         'patient_vital_sign_form',
+        'patient_vital_sign_log',
         'patient_icd_form',
         'patient_order_ot_labor_form'
       );
@@ -773,6 +776,7 @@
       $exclude_query_schedule = array(
         'patient_order_form',
         'patient_vital_sign_form',
+        'patient_vital_sign_log',
         'patient_alergi_form',
         'patient_icd_form',
         'patient_order_ot_labor_form'
@@ -1001,16 +1005,17 @@
         'VORVKID'                         => $orvkid,
         'VTGL_VK'                         => $tgl_vk,
         'VJAM_VK'                         => $jam_vk,
-
-        'gcs'                             => $gcs,
         
         'scriptload'                      => $script_load,
         'is_gabung'                       => $is_gabung,
 
 				'CBPER_TDK'			  => $CBPER_TDK,
 
-        'weight' 													=> $weight,
-        'height' 													=> $height,
+        // 'gcs'                             => $gcs, // new layout tidak perlu
+        // 'weight'                           => $weight, // new layout tidak perlu
+        // 'height'                           => $height, // new layout tidak perlu
+
+        'PVSID'                           => $this->get_var('pvsid', 0, 'int'),
 
         'SID'                             => MYSID
       ));
@@ -1646,6 +1651,7 @@
       $is_gabung = $this->get_var('is_gabung');
 
       $regpid    = @intval($this->get_var('regpid',0));
+      $pvsid = @intval($this->get_var('pvsid', 0, 'int'));
 
       //if ( !$pid ) die(json_encode(array('success'=>false,'msg'=>'pid kosong')));
 
@@ -1660,21 +1666,25 @@
       $sql = "SELECT referral_registration FROM regpatient WHERE regpid = ?";
       $rujukan_regpid = intval($base->db->Getone($sql, array($regpid)));
 
-      if ($is_gabung == 't')
-        $addsql = " AND regpid IN ($regpid, $rujukan_regpid)";
-      else
-        $addsql = " AND regpid = $regpid";
+      $hasTTV = $base->dbGetOne("SELECT TRUE FROM patient_vital_signs WHERE regpid = {$regpid}") ?: false;
 
-      $qOLD = "SELECT bp, bp_diastolik, rr, pr, temperature, weight, height, bmi, TO_CHAR(entry_time, 'DD Mon YYYY HH24:MI') as tgl, pvsid as id,
-              gcse, gcsm, gcsv, gcs, pain_level
+      $additionalWhereQuery = '';
+      if ($hasTTV && $is_gabung == 't')
+        $additionalWhereQuery .= " AND regpid IN ($regpid, $rujukan_regpid) ";
+      else if ($hasTTV)
+        $additionalWhereQuery .= " AND regpid = $regpid ";
+
+      if ($pvsid) {
+        $additionalWhereQuery .= " AND pvsid = {$pvsid} ";
+      }
+
+      $q = "SELECT bp, bp_diastolik, rr, pr, temperature, weight, height, bmi, TO_CHAR(entry_time, 'DD Mon YYYY HH24:MI') as tgl, TO_CHAR(entry_time, 'DD-MM-YYYY') as entry_time, pvsid as id,
+              gcse, gcsm, gcsv, gcs, pain_level, map, COALESCE(keluhan_utama,'-') AS keluhan_utama, structure, bp_interpretation, bp_diastolik_interpretation, pr_interpretation,
+              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation, head_circumference,
+              arm_circumference, waist_circumference, hip_circumference, gcs_interpretation, person.name_real as entry_user
             FROM patient_vital_signs
-            WHERE	1 = 1 $addsql
-            ORDER BY entry_time DESC --LIMIT $limit";
-	$q = "SELECT bp, bp_diastolik, rr, pr, temperature, weight, height, bmi, TO_CHAR(entry_time, 'DD Mon YYYY HH24:MI') as tgl, pvsid as id,
-              gcse, gcsm, gcsv, gcs, pain_level, map, COALESCE(keluhan_utama,'-') AS keluhan_utama ,(SELECT name_real FROM person WHERE pid = COALESCE(entry_by,-99999) ) as entry_by
-							, spo2 -- TID 129025
-            FROM patient_vital_signs
-            WHERE	1 = 1 $addsql
+            LEFT JOIN person ON person.pid = patient_vital_signs.entry_by
+            WHERE patient_vital_signs.pid = {$pid} $additionalWhereQuery
             ORDER BY entry_time DESC --LIMIT $limit"; //[TID: 57187] TAMBAHIN MAP
 
       $r = $base->dbQuery($q);
@@ -1682,11 +1692,15 @@
       //if ( $r->EOF )
       //  die(json_encode(array('success'=>false, 'msg'=>'tidak ada data')));
 
-      $data = array();
+      $data = array(
+        'hasTTV' => $hasTTV,
+        'ttv' => array(),
+      );
 
       while( !$r->EOF )
       {
         $data[] = $r->fields;
+        $data['ttv'][] = $r->fields;
         $r->moveNext();
       }
 
@@ -1736,25 +1750,49 @@
 
       if ( !$regpid ) die(json_encode(array('success'=>false, 'msg'=>'regpid kosong')));
 
-      $pid          = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid");
-      $from         = $this->get_var('from','');
-      $keluhan_utama= $this->get_var('keluhan_utama',''); 
-      $bp           = $this->get_var('bp','');
-      $bp_diastolik = $this->get_var('bp_diastolik','');
-      $rr           = $this->get_var('rr','');
-      $pr           = $this->get_var('pr','');
-      $temperature  = $this->get_var('temperature','');
-      $weight       = $this->get_var('weight','');
-      $height       = $this->get_var('height','');
-      $bmi          = $this->get_var('bmi','');
-      $gcse         = $this->get_var('gcse','');
-      $gcsm         = $this->get_var('gcsm','');
-      $gcsv         = $this->get_var('gcsv','');
-      $gcs          = $this->get_var('gcs','');
-      $pain_level   = $this->get_var('pain_level','');
-      $entry_by     = $this->S['userdata']->pid;
-      $map = $this->get_var('map',''); //[TID: 57187]
-      $spo2 				= $this->get_var('spo2', ''); // TID 129025
+      $pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid");
+      $from = $this->get_var('from','','txt');
+      $keluhan_utama = $this->get_var('keluhan_utama','','txt');
+      $bp = $this->get_var('bp','','txt');
+      $bp_diastolik = $this->get_var('bp_diastolik','','txt');
+      $structure = $this->get_var('structure', '', 'txt');
+      $map = $this->get_var('map','','txt'); //[TID: 57187]
+      $bp_interpretation = $this->get_var('bp_interpretation');
+      $bp_diastolik_interpretation = $this->get_var('bp_diastolik_interpretation');
+      $pr = $this->get_var('pr','','txt');
+      $pr_interpretation = $this->get_var('pr_interpretation','','txt');
+      $rr = $this->get_var('rr','','txt');
+      $rr_interpretation = $this->get_var('rr_interpretation','','txt');
+      $temperature = $this->get_var('temperature','','txt');
+      $temperature_interpretation = $this->get_var('temperature_interpretation','','txt');
+      $oxygen_saturation = $this->get_var('oxygen_saturation', '', 'txt');
+      $oxygen_saturation_interpretation = $this->get_var('oxygen_saturation_interpretation', '', 'txt');
+      $weight = $this->get_var('weight','','txt');
+      $height = $this->get_var('height','','txt');
+      $bmi = $this->get_var('bmi','','txt');
+      $bmi_interpretation = $this->get_var('bmi_interpretation','','txt');
+      $head_circumference = $this->get_var('head_circumference', 0, 'int');
+      $head_circumference = $head_circumference < 1 ? 'NULL' : $head_circumference;
+      $arm_circumference = $this->get_var('arm_circumference', 0, 'int');
+      $arm_circumference = $arm_circumference < 1 ? 'NULL' : $arm_circumference;
+      $waist_circumference = $this->get_var('waist_circumference', 0, 'int');
+      $waist_circumference = $waist_circumference < 1 ? 'NULL' : $waist_circumference;
+      $hip_circumference = $this->get_var('hip_circumference', 0, 'int');
+      $hip_circumference = $hip_circumference < 1 ? 'NULL' : $hip_circumference;
+      $gcse = $this->get_var('gcse','','txt');
+      $gcsv = $this->get_var('gcsv','','txt');
+      $gcsm = $this->get_var('gcsm','','txt');
+      $gcs = $this->get_var('gcs','','txt');
+      $gcs_interpretation = $this->get_var('gcs_interpretation','','txt');
+      $pain_level = $this->get_var('pain_level','','txt');
+      $entry_time = $this->get_var('entry_time','','txt');
+      $entry_by = $this->S['userdata']->pid;
+
+      if ($entry_time !== '') {
+        $entry_time = "'$entry_time'";
+      } else {
+        $entry_time = "current_timestamp";
+      }
 
       # dikomen soalnya inputnya sudah menggunakan Kg
       # if ( intval($weight) > 0 )
@@ -1771,8 +1809,16 @@
       }
 
 			// TID 129025 add spo2
-      $q = "INSERT INTO patient_vital_signs(pid, regpid, bp, bp_diastolik, rr, pr, temperature, weight, height, bmi, entry_by, gcse, gcsm, gcsv, gcs, pain_level, map, keluhan_utama, spo2)
-            VALUES($pid, $regpid, '$bp', '$bp_diastolik', '$rr', '$pr', '$temperature', '$weight', '$height', '$bmi', $entry_by, '$gcse', '$gcsm', '$gcsv', '$gcs', '$pain_level', '$map', '$keluhan_utama', '$spo2')"; 
+      $q = "INSERT INTO patient_vital_signs(pid, regpid, bp, bp_diastolik, rr, pr, temperature, weight, height, bmi,
+              entry_by, gcse, gcsm, gcsv, gcs, pain_level, map, keluhan_utama, structure, bp_interpretation, bp_diastolik_interpretation, pr_interpretation,
+              rr_interpretation, temperature_interpretation, oxygen_saturation, oxygen_saturation_interpretation, bmi_interpretation,
+              head_circumference, arm_circumference, waist_circumference, hip_circumference, gcs_interpretation, entry_time)
+            VALUES
+              ($pid, $regpid, '$bp', '$bp_diastolik', '$rr', '$pr', '$temperature', '$weight', '$height', '$bmi',
+              $entry_by, '$gcse', '$gcsm', '$gcsv', '$gcs', '$pain_level', '$map', '$keluhan_utama',
+              '$structure', '$bp_interpretation', '$bp_diastolik_interpretation', '$pr_interpretation', '$rr_interpretation', '$temperature_interpretation',
+              $oxygen_saturation, '$oxygen_saturation_interpretation', '$bmi_interpretation', $head_circumference, $arm_circumference,
+              $waist_circumference, $hip_circumference, '$gcs_interpretation', $entry_time)";
       $ok = $base->dbQuery($q);
 
       if ( !$ok )

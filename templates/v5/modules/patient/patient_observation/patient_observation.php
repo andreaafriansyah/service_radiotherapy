@@ -1,19 +1,19 @@
-	<?php
+<?php
 
-		/**
-		*
-		*  "...good code is easy to understand and readable..."
-		*
-		**/
+	/**
+	*
+	*  "...good code is easy to understand and readable..."
+	*
+	**/
 
-		# load patient class
-		require '../patient.php';
+	# load patient class
+	require '../patient.php';
 
-		class patient_observation extends patient
+	class patient_observation extends patient
+	{
+		function __construct(&$base)
 		{
-			function __construct(&$base)
-			{
-				parent::__construct($base);
+			parent::__construct($base);
     }
 
     function run(&$base)
