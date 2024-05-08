@@ -2999,10 +2999,14 @@ function _update_soap_file($base, $regpid, $odid)/*{{{*/
                   --g.room_nr as room_no, 
 --                  CASE WHEN b.is_inpatient = 'f' THEN 'RAJAL' ELSE g.room_prefix END AS room_no,
 		                     CASE WHEN b.is_inpatient = 'f' THEN 'RAJAL' ELSE 'R'||g.hrid||'^'||g.room_prefix||g.room_nr END AS room_no,
-                  CASE WHEN a.status='on' THEN 'U' ELSE 'R' END  as priority, 
+              --    CASE WHEN a.status='on' OR b.current_dept_nr = 18 THEN 'U' ELSE 'R' END  as priority, 
 				  0 as pstatus,
 				  --(SELECT CASE WHEN w.is_cito = 't' THEN 1 ELSE 0 END as is_cito FROM laboratory_order_chem_detail w LEFT JOIN laboratory_param s ON w.lpid=s.lpid where w.locid=a.locid and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1) as pstatus,
-									  COALESCE((SELECT CASE WHEN w.is_cito = 't' THEN 'U' ELSE 'R' END as is_cito FROM laboratory_order_chem_detail w LEFT JOIN laboratory_param s ON w.lpid=s.lpid where w.locid=a.locid and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') as priority,
+--									  COALESCE((SELECT CASE WHEN w.is_cito = 't' THEN 'U' ELSE 'R' END as is_cito FROM laboratory_order_chem_detail w LEFT JOIN laboratory_param s ON w.lpid=s.lpid where w.locid=a.locid and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') as priority,
+					(CASE WHEN b.current_dept_nr = 18 THEN 'U' ELSE COALESCE((SELECT CASE WHEN w.is_cito = 't' THEN 'U' ELSE 'R' END as is_cito 
+FROM laboratory_order_chem_detail w 
+LEFT JOIN laboratory_param s ON w.lpid=s.lpid where w.locid=a.locid 
+and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
                   '' as comment, b.no_reg as visitno, 
                   ARRAY_TO_STRING(ARRAY(SELECT x.lpid FROM laboratory_order_chem_detail x LEFT JOIN laboratory_param y ON x.lpid=y.lpid where x.locid=a.locid and x.lpid_parent IS NULL  and COALESCE(persentase_pengurang_tarif,-1) < 0),'~') as order_testid_tera,
 							ARRAY_TO_STRING(ARRAY(SELECT y.kode_lis FROM laboratory_order_chem_detail x LEFT JOIN laboratory_param y ON x.lpid=y.lpid where x.locid=a.locid and x.lpid_parent IS NULL  and COALESCE(persentase_pengurang_tarif,-1) < 0),'~') as order_testid
@@ -3042,6 +3046,7 @@ function _update_soap_file($base, $regpid, $odid)/*{{{*/
     #if($_SESSION['userdata']->pid == 2) $path = $kcfg['basedir'].'sysmex_23112010/'; 
 	//$path = $kcfg['basedir'].'sysmex_tmp/';
     //get_message_id
+//		myprint_r($data_str);die();
     $filename = $path.'message_id_log.log';
     $handle = fopen($filename, "r");
     $msg_id = fread($handle, filesize($filename));

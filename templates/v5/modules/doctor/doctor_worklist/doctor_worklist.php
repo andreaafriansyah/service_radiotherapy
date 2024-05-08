@@ -122,13 +122,21 @@
         $user_id = $_SESSION['userdata']->pid;
 				if($_SESSION['userdata']->pid == 1) $user_id = -11;
         $sql_verif = "SELECT SUM(id) FROM (
-            SELECT count(odid) AS id FROM ops_diagnosa WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
+            SELECT count(odid) AS id FROM ops_diagnosa a
+						INNER JOIN regpatient b ON a.regpid = b.regpid
+						WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
             UNION ALL 
-            SELECT count(odpid) AS id FROM ops_diagnosa_perawat WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
+            SELECT count(odpid) AS id FROM ops_diagnosa_perawat a
+						INNER JOIN regpatient b ON a.regpid = b.regpid
+						WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
             UNION ALL 
-            SELECT count(catperid) AS id FROM ops_catper WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
+            SELECT count(catperid) AS id FROM ops_catper a
+						INNER JOIN regpatient b ON a.regpid = b.regpid
+						WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
             UNION ALL 
-            SELECT count(kdid) AS id FROM kunjungan_dokter WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
+            SELECT count(kdid) AS id FROM kunjungan_dokter a
+						INNER JOIN regpatient b ON a.regpid = b.regpid
+						WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
           ) x";
           $count_verif = $base->dbGetOne($sql_verif);
 
@@ -344,7 +352,7 @@
     {
 //      if($this->S['userdata']->pid==1)$base->db->debug = true;
       $doctor_id = $this->S['userdata']->pid;
-      if ($this->S['userdata']->pid == 1) $doctor_id = -40;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -11;
       $now_lama = date('d-m-Y');
       $now = ($this->get_var('tanggal') != '')?date('d-m-Y',strtotime($this->get_var('tanggal'))):date('d-m-Y');
       $kondisi = $now_lama < $now;

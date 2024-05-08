@@ -290,8 +290,9 @@ class patient_cancel extends modules
     $sqlDP = "select deposit from person where pid=$pid";
     $deposit = $base->dbGetOne($sqlDP);
     if($deposit > 0) {
-      $this->tpl = $base->getMessagePage($base->getLang('Pasien masih mempunyai deposit. Jika mau proses cancel registrasi tetap diteruskan. Deposit harus di nolkan dulu.'));
-      return;
+
+    //  $this->tpl = $base->getMessagePage($base->getLang('Pasien masih mempunyai deposit. Jika mau proses cancel registrasi tetap diteruskan. Deposit harus di nolkan dulu.'));
+    //  return;
     }
 
     //copy all data from previous inserted actions

@@ -16942,8 +16942,8 @@ $sql    = "SELECT * FROM (
 			) p ON TRUE
 			WHERE b.is_posted IS TRUE AND c.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date $addSQL
 			UNION ALL
- SELECT null AS journal_id, '' AS document_number, to_char(a.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, '' AS item_id,
-                                '' AS item_name, null AS qty, '' AS item_group_name, '' AS item_type, '' AS service_unit_name,
+ SELECT a.gltid, a.gcode AS document_number, to_char(a.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, '' AS item_id,
+                                a.description AS item_name, null AS qty, '' AS item_group_name, '' AS item_type, '' AS service_unit_name,
                                 '' AS dokter_dpjp, '' AS title_dpjp, '' AS main_paramedic, '' AS title_main_paramedic, '' AS dokter_pelaksana,
                                 '' AS guarantor_name, '' AS guarantor_group, b.debet AS debet, b.credit AS credit,
                                 '' AS registration_no, '' AS reg_induk, '' AS reg_child, '' AS medical_no,

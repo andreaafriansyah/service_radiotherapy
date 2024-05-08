@@ -1970,7 +1970,7 @@ class radiologi extends modules
 		$regpid = $this->get_reg_id($base, $regpid); // ketemu deh regpidnya
 		$romid = preg_replace("/\D/", "", $this->get_var('romid'));
 		$name_real = strtolower($this->get_var('name_real'));
-		$stgl_order = $this->get_var('stanggal_order', '');
+		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y'));
 		$etgl_order = $this->get_var('etanggal_order', date('d-m-Y'));
 		$rgrid = $this->get_var('rgrid');
 		$did_ugd = $this->get_var('did_ugd');
@@ -2112,6 +2112,7 @@ class radiologi extends modules
 										FROM radiologi_order a
 										JOIN bill_patient_row b ON a.roid = b.bill_id AND b.bphid = 5
 										LEFT JOIN bill_patient c ON b.bpid = c.bpid
+										WHERE DATE(b.input_date) >= DATE('".$stgl_order."')
 										GROUP BY a.romid, c.is_closed, status_bill,a.is_cito,c.modify_time) bb ON a.romid = bb.romid
 				LEFT JOIN person d ON a.confirmed_id = d.pid, person b, regpatient c
 				LEFT JOIN insurance_firm ins ON ins.ifirm_id = c.ifirm_id
@@ -2154,6 +2155,7 @@ class radiologi extends modules
 		}
 
 		$sql .= " ORDER BY a.romid ASC,bb.is_cito  DESC,bb.modify_time ASC";
+//		if($this->S['userdata']->pid==1)myprint_r($sql);die();
 		$rs = $base->dbQuery($sql);
 		$rss = $base->db->Execute($sql);
 		$count_row = $rss->RecordCount();

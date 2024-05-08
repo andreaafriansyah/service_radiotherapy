@@ -23614,7 +23614,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 								
                 }
 								if($did[$key]==46){
-									$ok = $base->dbQuery("UPDATE bank_darah_order SET is_verif = 't' WHERE bdid =  ".$order_id[$key]);
+									$ok = $base->dbQuery("UPDATE bank_darah_order SET is_verif = 't',verif_by=".$this->S['userdata']->pid.",verif_time='NOW()' WHERE bdid =  ".$order_id[$key]);
 								}else{
                 // update dijamin atau ngga nya di bill_patient_row
                 		if($bphid_arr[$did[$key]]=='')

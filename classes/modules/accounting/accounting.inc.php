@@ -5697,7 +5697,7 @@ function sub_list_mandatory_coa($base)
   //--------------------------
   function sub_manual_journal ($base,$nonAdmin=false)/*{{{*/
   {
-    if($this->S['userdata']->pid==1) $base->db->debug = true;
+  //  if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     //ambil class untuk csv jaga2 kalo user milih import :)
     loadclass('Bs_CsvUtil');
@@ -5922,10 +5922,17 @@ function sub_list_mandatory_coa($base)
       $numline = count($coacode_detail);
     }
 
+		if($counter){
+      if ($numline == 0) $numline = $counter;
+    }else{
+      if ($numline == 0) $numline = 5;
+    }
 
-    if ($numline == 0) $numline = 5;
-
-    if ($this->get_var('real_addline') != '') $numline += 5;
+    if($counter){
+      if ($this->get_var('real_addline') != '') $numline += 5;
+    }else{
+      if ($this->get_var('real_addline') != '') $numline += $counter;
+    }
 
     $save = $this->get_var('save');
     $totdeb = $totcre = 0;

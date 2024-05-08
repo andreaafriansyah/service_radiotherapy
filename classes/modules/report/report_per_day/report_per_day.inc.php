@@ -4419,6 +4419,7 @@ class report_per_day extends modules
 					));
 					$tpl->parseConcatDynamic('row');
 					$total_sebelum += $rs->fields['total_sblm'];
+					$total_inacbg = $rs->fields['inacbg'];
 					$total_discount += $rs->fields['discount'];
 					$total += $rs->fields['total'];
 					$bpid = $rs->fields['bpid'];
@@ -4526,6 +4527,7 @@ class report_per_day extends modules
 			 'VTOTAL_SEBELUM' => $this->format_money($base,$total_sebelum),
 			 'VTOTAL_DISKON'  => $this->format_money($base,$total_discount),
 			 'VTOTAL_ALL'  => $this->format_money($base,$total),
+			 'VTOTAL_INACBG'  => $this->format_money($base,$total_inacbg),
 			 'VERIF'	=> $btn_verif,
 		));
 		

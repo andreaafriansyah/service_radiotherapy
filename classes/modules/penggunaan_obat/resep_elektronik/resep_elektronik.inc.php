@@ -4186,7 +4186,7 @@ class resep_elektronik extends penggunaan_obat
 
   function sub_template_resep_elektronik($base) /*{{{*/
   {
-    if($this->S['userdata']->pid=='1')$base->db->debug =true;
+//    if($this->S['userdata']->pid=='1')$base->db->debug =true;
     $tpl = $base->_get_tpl('list_tpl_resep_elektronik.html');
     $tpl->defineDynamicBlock('row');
     //$no_reg = $this->get_var('no_reg');
@@ -4237,7 +4237,10 @@ class resep_elektronik extends penggunaan_obat
 		$firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 		if($ifirm == $firm_bpjs){
 				$adds = " AND a.is_bpjs IS TRUE";
-		}
+		}else{
+      $adds = " AND a.is_bpjs IS NOT TRUE";
+    }
+
 
     $sql = "SELECT a.*,b.name_real AS dokter
             FROM template_paket a
