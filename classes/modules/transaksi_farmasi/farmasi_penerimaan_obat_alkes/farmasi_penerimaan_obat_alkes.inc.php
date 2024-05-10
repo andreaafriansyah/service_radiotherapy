@@ -198,7 +198,9 @@ class farmasi_penerimaan_obat_alkes extends transaksi_farmasi
                       a.other_code AS faktur,a.reff_code AS kode,
                       a.detailnote AS descr,format_id_date(a.reff_date) AS expdate,
                       d.name_real AS by,a.other_reff_code AS po, a.other_text
-                ,a.gltid, (select gl.other_text from gl_transdetail gl WHERE a.reff_code = gl.log_data AND gl.gttid_type = 1) AS faktur_pajak, a.other_data AS ket_item
+                ,a.gltid 
+								-- , (select gl.other_text from gl_transdetail gl WHERE a.reff_code = gl.log_data AND gl.gttid_type = 1) AS faktur_pajak -- komen_faktur_pajak
+								, a.other_data AS ket_item
             FROM gl_transdetail a 
             LEFT JOIN  mst_supplier c ON (a.coid=c.coid)
             INNER JOIN  gl_trans glt ON (a.gltid=glt.gltid)
@@ -212,7 +214,7 @@ class farmasi_penerimaan_obat_alkes extends transaksi_farmasi
             $sql = "SELECT a.trans_date AS tgl,c.nama_supp AS pbf,a.gltid,SUM(a.other_value) as discount,SUM(a.debet) as sub_total,
                         a.other_date AS tglfaktur,glt.other_value as ppn,glt.other_data as materai,a.other_code AS faktur,a.reff_code AS kode,
                         d.name_real AS by,a.other_reff_code AS po,a.gltid, 
-                        (select gl.other_text from gl_transdetail gl WHERE a.reff_code = gl.log_data AND gl.gttid_type = 1) AS faktur_pajak, 
+                        -- (select gl.other_text from gl_transdetail gl WHERE a.reff_code = gl.log_data AND gl.gttid_type = 1) AS faktur_pajak, -- komen_faktur_pajak
                         a.other_data AS ket_item,glt.kode_gk,glt.description
                 FROM gl_transdetail a 
                 LEFT JOIN  mst_supplier c ON (a.coid=c.coid)
@@ -403,7 +405,7 @@ class farmasi_penerimaan_obat_alkes extends transaksi_farmasi
                         a.other_date AS tglfaktur,glt.other_value as ppn,glt.other_data as materai, 
                         a.other_code AS faktur,a.reff_code AS kode,a.detailnote AS descr,format_id_date(a.reff_date) AS expdate,
                         d.name_real AS by,a.other_reff_code AS po, a.other_text,a.gltid, 
-                        (select gl.other_text from gl_transdetail gl WHERE a.reff_code = gl.log_data AND gl.gttid_type = 1) AS faktur_pajak, 
+                        -- (select gl.other_text from gl_transdetail gl WHERE a.reff_code = gl.log_data AND gl.gttid_type = 1) AS faktur_pajak, -- komen_faktur_pajak
                         a.other_data AS ket_item
                 FROM gl_transdetail a 
                 LEFT JOIN  mst_supplier c ON (a.coid=c.coid)
