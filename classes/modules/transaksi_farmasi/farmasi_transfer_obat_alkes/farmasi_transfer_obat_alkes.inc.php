@@ -3397,7 +3397,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     
     function sub_act_insert_cost_center($base) /*{{{*/
     {
-//	    if($_SESSION['userdata']->pid=='1')  $base->db->debug = true;
+	  //  if($_SESSION['userdata']->pid=='1')  $base->db->debug = true;
 
         $trans_date     = $this->get_var('tgl1');
         $kode_gk        = $this->get_var('kode_gk_asal');
@@ -3512,6 +3512,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 
             foreach($kode_brg as $id=>$value)
             {
+
+								$coaidcost = $this->get_var('coaidcost');
                 if(!$ok) break;
     
     //cek barang F/A
