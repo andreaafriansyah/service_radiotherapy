@@ -4566,13 +4566,13 @@ function sub_popup_item_approval_info($base)/*{{{*/
 			$addSQL = "";
 			$mst_min_harga = array(
 				'f' => array(
-					1 => " AND a.totalall > 0", // minimal 0
+					1 => " AND a.totalall >= 0", // minimal 0
 					2 => " AND a.totalall >= 20000000", // minimal 20jt
-					3 => " AND a.totalall > 0", // minimal 0
+					3 => " AND a.totalall >= 0", // minimal 0
 				),
 				't' => array(
-					1 => " AND a.totalall > 0", // minimal 0
-					2 => " AND a.totalall > 0", // minimal 0
+					1 => " AND a.totalall >= 0", // minimal 0
+					2 => " AND a.totalall >= 0", // minimal 0
 					3 => " AND a.totalall >= 5000000", // minimal 5jt
 				),
 			);
