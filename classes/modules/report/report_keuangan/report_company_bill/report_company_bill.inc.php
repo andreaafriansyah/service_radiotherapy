@@ -2774,7 +2774,7 @@ class report_company_bill extends report_keuangan
       # $rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('49000100','49000200','49000300') ORDER BY coacode");
       $sqldiscount = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','601020104')
+              WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','601020104','499010105','499020105')
               ORDER BY coacode";
       $rsdiscount = $base->dbQuery($sqldiscount);
 			$cm_discount = $rsdiscount->getmenu2('coaid_disc['.$rs->fields['gaaid'].']',$default,true,false,0,'class="cb_disc" style="width:250" onChange="show_cc(this)"  id="coaid_disc_'.$rs->fields['gaaid'].'" ');
@@ -22687,7 +22687,9 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
     
     //jika diceklist ppn or pph maka tambahin debet credit=========
     $coaid_aptax = $this->get_var("coaid_aptax");
-   
+   	$coaid_ppn = $this->get_var("coaid_ppn");
+		
+
     $ppn = $aslixdebet*($ppnpersen/100);
     $pph = $aslixdebet*($persenpph/100);
     if ($val['gcid'] != 0){
@@ -22698,7 +22700,8 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
     }
 
     if($cbx_ppn!=''){
-        $coaid_ppn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_ppn_mjar' ");
+        //$coaid_ppn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_ppn_mjar' ");
+				$coaid_ppn = $coaid_ppn;
         if($coaid_ppn=="") $coaid_ppn = 4398;
         $detailnote_ppn = "PPN KELUARAN";
         $sqlinput[] = "INSERT INTO gl_transdetail 
@@ -22799,6 +22802,16 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
     $sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a WHERE a.is_del='f' AND a.allow_post='t' AND a.coaid IN (5236,4427,6172,4397,5221,5137,5223,5463) ORDER BY a.coacode";        
     $rst = $base->dbQuery($sql);
     $cbcap = $rst->getMenu2('coaid_aptax',$coaid_aptax,true,0,true,' id="coaid_aptax" style="width:300px" ');
+
+		$sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a
+            WHERE a.is_del='f' AND a.allow_post='t' AND
+              --(a.parent_coaid = 5229 OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid = 5229 ))
+              -- a.coacode = '21150300'
+              a.coacode IN ('201020200','201020201','201020202','201020203','201020204','201020205')
+            ORDER BY a.coacode";
+    $rsppn = $base->dbQuery($sql);
+    $cbppn = $rsppn->getMenu2('coaid_ppn',$coaid_ppn,true,0,true,' id="coaid_ppn"  style="width:300px"');
+
     $tpl->Assign(array(
     //cekbox
     'CPPN'  => ($cbx_ppn=='')? '' : ' checked="checked" ',
@@ -22807,6 +22820,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
     'DPPN'  => ($cbx_ppn=='')? 'none' : '',
     'DPPH'  => ($cbx_pph=='')? 'none' : '',
     'CBCAP' => $cbcap,
+		'CBPPN'	=> $cbppn,
     //default pph
     'VPERPPH' => $persenpph,
     'PPN'     => number_format($ppn,0,0,''),
