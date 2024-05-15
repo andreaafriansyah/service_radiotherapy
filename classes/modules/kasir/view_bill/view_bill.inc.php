@@ -3479,7 +3479,7 @@ class view_bill extends kasir
           
           $rs->movenext();
         }
-
+			$ok = $base->dbQuery("SELECT 1=1");
         # UNTUK APOTEK HASIL MERGE
       $rs_obat = $base->dbquery("SELECT DISTINCT from_regpid FROM bill_patient_row WHERE regpid = ".$regpid." AND from_regpid IS NOT NULL");
       
