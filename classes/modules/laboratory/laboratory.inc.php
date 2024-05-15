@@ -698,7 +698,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
 
   	function sub_laboratorium_pemeriksaan_new($base)
   	{
-  		// $base->db->debug = true;
+//  	if($this->S['userdata']->pid==1) $base->db->debug = true;
 
   		$tpl = $base->_get_tpl('laboratory_pemeriksaan_new.html');
 		$exc = $this->get_var('exc');
@@ -854,6 +854,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
             AND a.is_billed = 't'
 						$addSQL
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
+						AND b.konfirm_id IS NOT NULL
 					GROUP BY d.lpgid, d.lpgrname, a.lpid, c.lpname, DATE_PART('day',b.order_date)
 					, f.current_dept_nr
 					ORDER BY UPPER(d.lpgrname), UPPER(c.lpname)";
@@ -876,6 +877,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
             AND a.is_billed = 't'
 						$addSQL
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
+						AND b.konfirm_id IS NOT NULL
 					GROUP BY d.lpgid, d.lpgrname, a.lpid, c.lpname
 					, f.current_dept_nr
 					ORDER BY UPPER(d.lpgrname), UPPER(c.lpname))";
@@ -892,6 +894,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
 						--AND a.is_result IS TRUE
             AND a.is_billed = 't'
 						$addSQL
+						AND b.konfirm_id IS NOT NULL
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
 					GROUP BY d.lpgid, d.lpgrname, a.lpid, c.lpname
 					, f.current_dept_nr
@@ -908,6 +911,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
 						--AND a.is_result IS TRUE
             AND a.is_billed = 't'
 						$addSQL
+						AND b.konfirm_id IS NOT NULL
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
 					GROUP BY d.lpgid, d.lpgrname, a.lpid, c.lpname
 					, f.current_dept_nr
@@ -923,6 +927,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
 						AND f.regpid = b.regpid
 						--AND a.is_result IS TRUE
             AND a.is_billed = 't'
+						AND b.konfirm_id IS NOT NULL
 						$addSQL
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
 					GROUP BY d.lpgid, d.lpgrname, a.lpid, c.lpname
@@ -939,6 +944,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
 						AND f.regpid = b.regpid
 						--AND a.is_result IS TRUE
             AND a.is_billed = 't'
+						AND b.konfirm_id IS NOT NULL
 						$addSQL
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
 					GROUP BY d.lpgid, d.lpgrname, a.lpid, c.lpname
@@ -961,6 +967,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
 						AND f.regpid = b.regpid
 						--AND a.is_result IS TRUE
             AND a.is_billed = 't'
+						AND b.konfirm_id IS NOT NULL
 						$addSQL
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
 					GROUP BY d.lpgid, d.lpgrname, a.lpid, c.lpname,DATE_PART('month',b.order_date)
@@ -1064,6 +1071,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
             AND a.is_billed = 't'
 						$addSQL
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
+						AND b.konfirm_id IS NOT NULL
 					GROUP BY d.lpgid, d.lpgrname, a.lpid, c.lpname
 					ORDER BY UPPER(d.lpgrname), UPPER(c.lpname)";
 
@@ -1076,6 +1084,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
 						AND f.regpid = b.regpid
 						--AND a.is_result IS TRUE
             AND a.is_billed = 't'
+						AND b.konfirm_id IS NOT NULL
 						$addSQL
 						AND a.lpid NOT IN (222762,222782)
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
@@ -1090,6 +1099,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
 						AND f.regpid = b.regpid
 						--AND a.is_result IS TRUE
             AND a.is_billed = 't'
+						AND b.konfirm_id IS NOT NULL
 						$addSQL
 						AND a.lpid IN (222762,222782)
 						--AND a.is_billed='t' AND a.lpid_parent IS NULL
@@ -1384,7 +1394,7 @@ function sub_laboratorium_biaya_pemeriksaan($base)/*{{{*/
 			'TDPERTGLNA'						=> $td_per_tglna,
 		));
 
-		$this->tpl = $tpl;
+			$this->tpl = $tpl;
   	}
 
 	function sub_laboratorium_pemeriksaan ($base) /*{{{*/
