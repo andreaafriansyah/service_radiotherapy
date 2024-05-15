@@ -19842,6 +19842,7 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
     
     //jika diceklist ppn or pph maka tambahin debet credit=========
     $coaid_aptax = $this->get_var("coaid_aptax");
+		$coaid_ppn = $this->get_var("coaid_ppn");
   	$coaid_peng = $this->get_var("coaid_peng");
     $coaid_peng2 = $this->get_var("coaid_peng2");
     $coaid_peng3 = $this->get_var("coaid_peng3");
@@ -19870,7 +19871,8 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
         $pengurang_curr5 = $pengurang5;
     }
     if($cbx_ppn!=''){
-        $coaid_ppn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_ppn_mjap' ");
+        //$coaid_ppn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_ppn_mjap' ");
+				$coaid_ppn = $coaid_ppn;
         if($coaid_ppn=="") $coaid_ppn = 4342;
         $detailnote_ppn = "PPN";
         $sqlinput[] = "INSERT INTO gl_transdetail 
@@ -20032,6 +20034,15 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
 		$sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a
             WHERE a.is_del='f' AND a.allow_post='t' AND
               --(a.parent_coaid = 5229 OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid = 5229 ))
+              -- a.coacode = '21150300'
+              a.coacode IN ('201020200','201020201','201020202','201020203','201020204','201020205')
+            ORDER BY a.coacode";
+    $rsppn = $base->dbQuery($sql);
+    $cbppn = $rsppn->getMenu2('coaid_ppn',$coaid_ppn,true,0,true,' id="coaid_ppn" ');
+
+		$sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a
+            WHERE a.is_del='f' AND a.allow_post='t' AND
+              --(a.parent_coaid = 5229 OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid = 5229 ))
               a.coacode = '502030101'
             ORDER BY a.coacode";
     $rsp = $base->dbQuery($sql);
@@ -20056,6 +20067,7 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
     'DPPH'  => ($cbx_pph=='')? 'none' : '',
 		'DPENGURANG'  => ($cbx_pengurang=='')? 'none' : '',
     'CBCAP' => $cbcap,
+		'CBPPN'	=> $cbppn,
 		'CBPENGURANG'=>$cbpeng,
     'CBPENGURANG2'=>$cbpeng2,
     'CBPENGURANG3'=>$cbpeng3,

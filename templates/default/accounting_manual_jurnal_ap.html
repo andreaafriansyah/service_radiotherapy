@@ -434,12 +434,13 @@ function pilih_apunbill(){
                 </tr>
 
                 <tr class="trppn" style="display: {DPPN};">
-                    <td colspan="3" style="text-align:right"><strong>PPn ({PPNPERSEN}%)</strong></td>
+                    <td colspan="3" style="text-align:right"><span class="ppd" style="position: inherit;"><strong>PPn ({PPNPERSEN}%)</strong></span>{CBPPN}</td>
                     <td style="vertical-align: middle; text-align: right;">
                     <input type="text" onkeypress="return cek_angka(event);" name="ppnnominal" id="ppnnominal" value="{PPN}" style="text-align: right;" size="15" onchange="hitung_ppn(this)" readonly="readonly" class="moneyval" />
                     </td>
                 </tr>
                 <style>
+										.trppn select { width: 50%; }
                     .trpph select { width: 50%; }
                 </style>
                 <tr class="trpph" style="display: {DPPH};">
