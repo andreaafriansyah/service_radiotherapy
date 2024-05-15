@@ -13743,6 +13743,14 @@ function  sub_print_po($base)
 					break;
 			}
 
+			$rs_gk = $base->dbQuery("SELECT setup_value FROM global_setup WHERE setup_group='apotek'");
+      $kode_gk = '';
+      while(!$rs_gk->EOF){
+      	$kode_gk .= str_replace(';',',',$rs_gk->fields['setup_value']).',';
+        $rs_gk->moveNext();
+      }
+				$kode_gk = rtrim($kode_gk,',');
+
 			$sql = "SELECT aaa.* FROM
 			(
 			    --B: Ngitung Jumlah Resep
@@ -13755,6 +13763,7 @@ function  sub_print_po($base)
 			        FROM transaksi a
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							WHERE 1=1 AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			    ) 
 			    --E: Ngitung Jumlah Resep
@@ -13778,7 +13787,7 @@ function  sub_print_po($base)
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
 			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND c.kode_brg <> 'OBT00000'
+							WHERE 1=1 AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        ) 
 			    UNION ALL
@@ -13793,6 +13802,7 @@ function  sub_print_po($base)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
 			        INNER JOIN transaksi_puyer_d d ON (d.kode_trans = c.kode_trans AND c.kode_trans_d = d.kode_trans_d)
 			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							WHERE 1=1 AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        )
 			    ) aa
@@ -13818,7 +13828,7 @@ function  sub_print_po($base)
 			        INNER JOIN regpatient b ON (a.noreg = b.regpid $addSQL_reg)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
 			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
-							WHERE 1=1 AND c.kode_brg <> 'OBT00000'
+							WHERE 1=1 AND c.kode_brg <> 'OBT00000' AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        ) 
 			    UNION ALL
@@ -13833,6 +13843,7 @@ function  sub_print_po($base)
 			        INNER JOIN transaksi_d c ON (a.kode_trans = c.kode_trans)
 			        INNER JOIN transaksi_puyer_d d ON (d.kode_trans = c.kode_trans AND c.kode_trans_d = d.kode_trans_d)
 			        --WHERE DATE(a.tanggal) >= '{$tgl_key}' AND DATE(a.tanggal) <= '{$tgl_key2}'
+							WHERE 1=1 AND a.kode_gk IN ({$kode_gk})
 			        GROUP BY DATE(a.tanggal)
 			        )
 			    ) aa
