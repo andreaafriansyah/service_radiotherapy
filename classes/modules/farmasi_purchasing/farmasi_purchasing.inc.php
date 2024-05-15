@@ -2034,26 +2034,20 @@ class farmasi_purchasing extends modules
               , ee.saldo_ins_far -- myTask : print PR
               , ee.saldo_expired -- myTask : print PR
             FROM mst_barang cc
-            LEFT JOIN (SELECT COALESCE(c.kode_brg, b.kode_brg) AS kode_brg, COALESCE(c.kode_satuan, b.kode_satuan) AS kode_satuan,
-								COUNT(CASE WHEN DATE(a.tanggal) >= DATE(NOW()) - '31 days'::INTERVAL THEN a.kode_trans ELSE NULL END) AS fre,
-                SUM(CASE WHEN DATE(a.tanggal) >= DATE(NOW()) - '1 weeks'::INTERVAL THEN d.vol ELSE 0 END) AS usage,
-                SUM(CASE WHEN DATE(a.tanggal) >= DATE(NOW()) - '31 days'::INTERVAL THEN d.vol ELSE 0 END) AS usage31
-              FROM transaksi a, transaksi_d b
-              LEFT JOIN transaksi_puyer_d c ON b.kode_trans_d = c.kode_trans_d AND c.kode_brg IN ($mykode_brg)
-							INNER JOIN LATERAL (
-								SELECT SUM(ABS(gl.vol)) AS vol
-								FROM gl_transdetail gl
-								WHERE gl.gttid=10 AND 
-									gl.gttid_type = b.kode_trans_d AND
-									gl.kode_brg = COALESCE(c.kode_brg, b.kode_brg) AND 
-									gl.kode_gk IS NOT NULL AND 
-									gl.vol IS NOT NULL AND 
-									gl.reff_date IS NOT NULL AND 
-									gl.kode_satuan IS NOT NULL
-								LIMIT 1
-							) d ON TRUE
-              WHERE a.kode_trans = b.kode_trans AND b.kode_brg IN ('OBT00000', $mykode_brg) AND DATE(a.tanggal) BETWEEN DATE(NOW()) - '31 days'::INTERVAL AND DATE(NOW()) {$addSqlRelasiGk}
-              GROUP BY COALESCE(c.kode_brg, b.kode_brg), COALESCE(c.kode_satuan, b.kode_satuan)) aa ON cc.kode_brg = aa.kode_brg
+						LEFT JOIN (SELECT a.kode_brg,
+								COUNT(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '31 days'::INTERVAL THEN a.gltdid ELSE NULL END) AS fre,
+							  SUM(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '1 weeks'::INTERVAL THEN a.vol ELSE 0 END) * -1 AS usage,
+							  SUM(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '31 days'::INTERVAL THEN a.vol ELSE 0 END) * -1 AS usage31
+							FROM gl_transdetail a
+							INNER JOIN transaksi_d b ON a.gttid_type = b.kode_trans_d
+							WHERE a.kode_brg IN ($mykode_brg) AND DATE(a.trans_date) BETWEEN DATE(NOW()) - '31 days'::INTERVAL AND DATE(NOW())
+								{$addSqlRelasiGk}
+								AND a.gttid = 10
+								AND a.kode_gk IS NOT NULL
+								AND a.vol IS NOT NULL
+								AND a.reff_date IS NOT NULL
+								AND a.kode_satuan IS NOT NULL
+							GROUP BY a.kode_brg) aa ON cc.kode_brg = aa.kode_brg
 
             -- myTask : print PR
             LEFT JOIN (SELECT a.kode_brg, a.kode_satuan, SUM(a.vol) AS total_saldo
