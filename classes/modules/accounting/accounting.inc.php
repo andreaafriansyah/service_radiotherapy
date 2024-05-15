@@ -24944,7 +24944,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
   {
     #$base->db->debug = true;
 
-    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (5,6,28,34,52,51,53,54,55,56)";
+    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (5,6,28,34,52,51,53,54,55,56,67)";
     $rs = $base->dbquery($sql);
     $no=0;
     $sqlgttid='-1';
