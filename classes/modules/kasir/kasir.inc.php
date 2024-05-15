@@ -23255,11 +23255,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 $classrow = "bg-color-greenLight";
 
 						}else{
-							if($rs->fields["confirm_pid"]=="")
+							 if($rs->fields["confirm_pid"]==""){
                 $classrow = "";
-	            else
+                $disp2 = '';
+              }else{
                 $classrow = "bg-color-greenLight";
-
+                $disp2 = 'none';
+              }
 							$disp = '';
 						}
 
@@ -23270,8 +23272,10 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 								$cek_verif_upj = $base->dbGetOne("SELECT is_verif_upj FROM hemodialisa_tindakan_list WHERE jmid = ".$rs->fields['order_id']);
 								if($cek_verif_upj == 't'){
 						    	$classrow = "bg-color-greenLight";
+									$disp2 = 'none';
 								}else{
 									$classrow = "";
+									$disp2 = '';
 								}
 							}
 						}
