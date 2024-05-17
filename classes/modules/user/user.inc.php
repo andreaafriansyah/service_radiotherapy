@@ -79,6 +79,7 @@ class User extends Modules
             else {
                 if ( !empty($_SERVER['HTTP_X_REQUESTED_WITH']) )
                 {
+										header('location: index.php');
                     die(json_encode(array('success'=>false, 'msg'=>'please_relogin')));
                 }
                 $submod=$this->get_var('mod');
