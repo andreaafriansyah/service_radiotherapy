@@ -592,7 +592,7 @@ function addItem_real(is_konsinyasi,is_bonus,coa_inv,kode_brg,nama_brg,expired,j
 	newCell.innerHTML = "<input type='hidden' id='jum_terima_edit[]' name='jum_terima_edit[]' value='"+jum_terima+"' /><input type='text' id='jum_terima[]' name='jum_terima[]' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+lastRow+"');\"  size='5'  value='"+jum_terima+"' style='text-align:right' />";
 		
 	var newCell = row.insertCell(9);
-	newCell.innerHTML = "<input type='hidden' size='5' name='beli_rp[]' readonly='readonly' id='beli_rp[]' value='"+beli+"' /><input type='text' size='5' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+lastRow+"');\" name='beli_curr[]' id='beli_curr[]' value='"+beli_curr+"' style='text-align:right'/>";
+	newCell.innerHTML = "<input type='hidden' size='5' name='beli_rp[]' readonly='readonly' id='beli_rp[]' value='"+beli+"' /><input type='text' size='5' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+lastRow+"');\" name='beli_curr[]' id='beli_curr[]' value='"+beli_curr+"' style='text-align:right' readonly />";
 		
 	var newCell = row.insertCell(10);
 	newCell.innerHTML = "<input type='hidden' readonly='readonly' size='5' name='harga_po[]' id='harga_po[]'  value='"+harga_po+"' /><input type='text' readonly='readonly' size='5' name='harga_po_curr[]' id='harga_po_curr[]'  value='"+harga_po_curr+"' style='text-align:right' />";
