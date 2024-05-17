@@ -21,12 +21,42 @@
 		font-size: 80%;
 	}
 </style>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
 <script type="text/javascript">
 	$(document).ready(function () {
 		$('#ifirm_id, #room').select2({
 			dropdownPosition: 'below',
 		});
 	});
+</script>
+<script type="text/javascript">
+  $(document).ready(function () {
+		$("#legend-toggle").click(function () {
+			$("#legend").slideToggle();
+		});  
+  });
 </script>
 <script type="text/javascript">
 	function submitHandler(type) {
@@ -38,11 +68,41 @@
 	}
 </script>
 
+<div id="legend">
+	<div class="legend-container">
+		<table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+			<tbody>
+				<tr>
+					<td>
+						<div class="messages info">
+							<pre style="white-space: preserve-breaks;">
+									(BPJS) Kondisi Perhitungan Sisa Plafon V2 (Current Version)
+									1. Naik dari kelas 3 ke kelas 2
+									&emsp;Sisa Plafon = hasil Grouper Kelas 2 - Total Billing
+									2. Naik dari kelas 2 ke kelas 1
+									&emsp;Sisa Plafon = hasil Grouper Kelas 1 - Total Billing
+									3. Naik dari kelas 1 ke VIP
+									&emsp;Sisa Plafon = hasil Grouper Kelas 1 x 175% - Total Billing
+									4. Naik dari kelas 2 ke VIP
+									&emsp;Sisa Plafon = hasil Grouper Kelas 1 x 175% - Total Billing
+									5. kondisi lainnya
+									&emsp;Sisa Plafon = hasil Grouper Kelas Saat Ini - Total Billing
+							</pre>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
 <div class="general-container">
 	<form name="frm" id="frm" method="GET" class="forms">
 		<input type="hidden" name="mod" value="laporan_morning_report" />
 		<input type="hidden" id="mode" name="mode" value="" />
-		<header>{TITLE}</header>
+		<header>
+			{TITLE}
+			<a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan</a>
+		</header>
 		<div class="padding-10 form-bg">
 			<fieldset class="sxt">
 				<div>
@@ -92,8 +152,9 @@
 				<th width="50px">{{RM}}</th> 
 				<th>{{Nama Pasien}}</th>
 				<th>{{Penjamin}}</th>
-				<th>{{Initial Diagnose // diagnosa ICD DOKTER}}</th>
-				<th>{{Coding UPJ}}</th>
+				<th>{{Diagnosa Free Text}}</th>
+				<th>{{Diagnosa ICD}}</th>
+				<th>{{Coding Diagnosa UPJ}}</th>
 				<th>{{DPJP}}</th>
 				<th>{{Umur}}</th>
 				<th>{{Tanggal Masuk}}</th>
@@ -116,6 +177,7 @@
 				<td>{VPENJAMIN}</td>
 				<td>{VDIAGNOSA}</td>
 				<td>{VICD10}</td>
+				<td>{VICD10_UPJ}</td>
 				<td>{VNAMA_DOKTER}</td>
 				<td align="center">{VUMUR}</td>
 				<td align="center">{VTGL}</td>
@@ -124,8 +186,8 @@
 				<td>{VCHARGER_CLASS}</td>
 				<td>{VCOVER_CLASS}</td>
 				<td></td>
-				<td align="right">{VTOTAL_BILLING}</td>
-				<td align="right">{VSISA_PLAFON}</td>
+				<td>{VTOTAL_BILLING}</td>
+				<td>{VSISA_PLAFON}</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
 		</tbody>
