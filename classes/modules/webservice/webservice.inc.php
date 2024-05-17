@@ -6188,26 +6188,33 @@ print_r($response);
       $hcid           = $this->get_var('hcid');
 
       $completeurl    = $uri.'bed/update/'.$ppk_pelayanan;
-      $rs_ruang       = $base->dbQuery("SELECT a.hrid,a.room_prefix,a.room_nr,a.room_applicare_code,
-                                          (SELECT COUNT(b.hbid) FROM hotel_bed b
-                                                            WHERE b.hrid = a.hrid AND b.is_del = 'f' AND b.is_aktif IS TRUE) AS jml_bed,
-                                                        a.room_location,b.applicare_code
-                                          FROM hotel_room a
-                                          INNER JOIN hotel_class b ON (a.hcid=b.hcid)
-                          WHERE b.is_temp_closed='f' and b.is_delete='f'  AND
-                            a.is_aktif IS TRUE AND -- tambahan kondisi permintaan kang eko untuk kirim data hanya yang aktif saja
-                                                    a.is_temporary_closed='f' AND
-                                                    a.is_del='f' and COALESCE(a.room_applicare_code,NULL) NOTNULL and COALESCE(b.applicare_code,NULL) NOTNULL
-                                                    ORDER BY a.room_nr");
+      $sql_ruang      = "SELECT a.room_prefix, a.room_applicare_code, b.applicare_code,
+          ARRAY_TO_STRING(ARRAY_AGG(a.hrid), E',') AS hrid_list,
+          SUM((SELECT COUNT(b.hbid) FROM hotel_bed b
+            WHERE b.hrid = a.hrid AND b.is_del = 'f')) AS jml_bed
+        FROM hotel_room a
+        INNER JOIN hotel_class b ON (a.hcid=b.hcid)
+        WHERE b.is_temp_closed='f' and b.is_delete='f'  AND
+          a.is_aktif IS TRUE AND -- tambahan kondisi permintaan kang eko untuk kirim data hanya yang aktif saja
+          a.is_temporary_closed='f' AND
+          a.is_del='f' and COALESCE(a.room_applicare_code,NULL) NOTNULL and COALESCE(b.applicare_code,NULL) NOTNULL
+        GROUP BY a.room_prefix, a.room_applicare_code, b.applicare_code
+        ORDER BY a.room_applicare_code";
+      $rs_ruang       = $base->dbQuery($sql_ruang);
 
       $response   = '';
       while (!$rs_ruang->EOF)
       {
-        $jml_empty_beds     = $this->_jumlah_empty_bed($base,$rs_ruang->fields['hrid']);
+        $jml_empty_beds = 0;
+				$hrid_list = explode(',', $rs_ruang->fields['hrid_list']);
+        foreach ($hrid_list as $hrid) {
+          $jml_empty_beds += $this->_jumlah_empty_bed($base,$hrid);
+        }
         $data = array(
                   'kodekelas'           => $rs_ruang->fields['applicare_code'],
                   'koderuang'           => $rs_ruang->fields['room_applicare_code'],
-                  'namaruang'           => $rs_ruang->fields['room_prefix'].' '.$rs_ruang->fields['room_nr'],
+                  // 'namaruang'           => $rs_ruang->fields['room_prefix'].' '.$rs_ruang->fields['room_nr'],
+                  'namaruang'           => $rs_ruang->fields['room_applicare_code'],
                   'kapasitas'           => $rs_ruang->fields['jml_bed'],
                   'tersedia'            => $jml_empty_beds,
                   'tersediapria'        => "0",
@@ -6227,7 +6234,7 @@ print_r($response);
         $messagestatus  .= "<tr>
                                 <td height=40>
                                   <br><b style=color:red>Applicares Response : </b>&nbsp;&nbsp;
-                                   ".$rs_ruang->fields['room_prefix'].' '.$rs_ruang->fields['room_nr']." ". $resmessage['metadata']['message'].'<br><br>
+                                   ".$rs_ruang->fields['room_applicare_code']." ". $resmessage['metadata']['message'].'<br><br>
                                 </td>
                             </tr>';
                             
@@ -6262,26 +6269,33 @@ print_r($response);
 
       $completeurl    = $uri.'bed/create/'.$ppk_pelayanan;
 
-      $rs_ruang       = $base->dbQuery("SELECT a.hrid,a.room_prefix,a.room_nr,a.room_applicare_code,
-                                          (SELECT COUNT(b.hbid) FROM hotel_bed b
-                                                            WHERE b.hrid = a.hrid AND b.is_del = 'f') AS jml_bed,
-                                                        a.room_location,b.applicare_code
-                                          FROM hotel_room a
-                                          INNER JOIN hotel_class b ON (a.hcid=b.hcid)
-                          WHERE b.is_temp_closed='f' and b.is_delete='f'  AND
-                            a.is_aktif IS TRUE AND -- tambahan kondisi permintaan kang eko untuk kirim data hanya yang aktif saja
-                                                    a.is_temporary_closed='f' AND
-                                                    a.is_del='f' and COALESCE(a.room_applicare_code,NULL) NOTNULL and COALESCE(b.applicare_code,NULL) NOTNULL
-                                                    ORDER BY a.room_nr");
+      $sql_ruang      = "SELECT a.room_prefix, a.room_applicare_code, b.applicare_code,
+          ARRAY_TO_STRING(ARRAY_AGG(a.hrid), E',') AS hrid_list,
+          SUM((SELECT COUNT(b.hbid) FROM hotel_bed b
+            WHERE b.hrid = a.hrid AND b.is_del = 'f')) AS jml_bed
+        FROM hotel_room a
+        INNER JOIN hotel_class b ON (a.hcid=b.hcid)
+        WHERE b.is_temp_closed='f' and b.is_delete='f'  AND
+          a.is_aktif IS TRUE AND -- tambahan kondisi permintaan kang eko untuk kirim data hanya yang aktif saja
+          a.is_temporary_closed='f' AND
+          a.is_del='f' and COALESCE(a.room_applicare_code,NULL) NOTNULL and COALESCE(b.applicare_code,NULL) NOTNULL
+        GROUP BY a.room_prefix, a.room_applicare_code, b.applicare_code
+        ORDER BY a.room_applicare_code";
+      $rs_ruang       = $base->dbQuery($sql_ruang);
       $response   = '';
       $no=1;
       while (!$rs_ruang->EOF)
       {
-        $jml_empty_beds     = $this->_jumlah_empty_bed($base,$rs_ruang->fields['hrid']);
+        $jml_empty_beds = 0;
+				$hrid_list = explode(',', $rs_ruang->fields['hrid_list']);
+        foreach ($hrid_list as $hrid) {
+          $jml_empty_beds += $this->_jumlah_empty_bed($base,$hrid);
+        }
         $data = array(
                   'kodekelas'           => $rs_ruang->fields['applicare_code'],
                   'koderuang'           => $rs_ruang->fields['room_applicare_code'],
-                  'namaruang'           => $rs_ruang->fields['room_prefix'].' '.$rs_ruang->fields['room_nr'],
+                  // 'namaruang'           => $rs_ruang->fields['room_prefix'].' '.$rs_ruang->fields['room_nr'],
+                  'namaruang'           => $rs_ruang->fields['room_applicare_code'],
                   'kapasitas'           => $rs_ruang->fields['jml_bed'],
                   'tersedia'            => $jml_empty_beds,
                   'tersediapria'        => "0",
@@ -6293,14 +6307,15 @@ print_r($response);
 
         $timestmp       = time();
         echo '<pre>';
-        print_r($data);
+        // print_r($data);
+        myprint_r(json_decode($data, true));
         echo '</pre>';
         $response       = $this->_applicare_send_request($completeurl, $this->HashBPJS($base), $uid, $timestmp, $data);
         $resmessage     = json_decode($response, true);
         $messagestatus  .= "<tr>
                                 <td height=40>
                                   <br><b style=color:red>Applicares Response : </b>&nbsp;&nbsp;
-                                   ".$rs_ruang->fields['room_prefix'].' '.$rs_ruang->fields['room_nr']." ". $resmessage['metadata']['message'].'<br><br>
+                                   ".$rs_ruang->fields['room_applicare_code']." ". $resmessage['metadata']['message'].'<br><br>
                                 </td>
                             </tr>';
 
