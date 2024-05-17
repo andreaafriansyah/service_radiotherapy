@@ -36697,7 +36697,16 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 	// s gi laporan waiting time
 	function sub_laporan_waiting_time ($base) /*{{{*/
 	{
-		$tpl = $base->_get_tpl('Laporan_waiting_time.html');
+		$xls = $this->get_var('xls');
+    if ($xls)
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=laporan_waiting_time.xls');
+			$tpl = $base->_get_tpl('Laporan_waiting_time_xls.html');
+		}else{
+
+			$tpl = $base->_get_tpl('Laporan_waiting_time.html');
+		}
 
 		$tpl->defineDynamicBlock('row');
 		$tgl1 = $this->get_var('tgl1', date('Y-m-d'));
@@ -36705,7 +36714,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 
 		$sql = "SELECT a.regpid, a.pid, a.no_reg, LOWER(b.name_real) AS pasien,
                     a.is_inpatient, LOWER(get_doctor_name(a.doctor_id)) AS dokter,
-                    get_doctor_did(a.doctor_id) AS departemen, c.ifirm_name AS penjamin
+                    get_doctor_did(a.doctor_id) AS departemen, c.ifirm_name AS penjamin,a.reg_date,a.kode_reg
 				FROM regpatient a
 				LEFT JOIN person b ON b.pid = a.pid
 				LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
@@ -36719,10 +36728,10 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 		$no = 1;
 		while (!$rs->EOF)
 		{
-            $regpid = $rs->fields['regpid'];
-			$pasien = ucwords($rs->fields['pasien']).'<br/>';
-			$pasien .= $rs->fields['pid'] ? '<span>'.$this->get_medical_record_id($rs->fields['pid']).'</span>' : '';
-			$pasien .= '<font color="red">['.$rs->fields['no_reg'].']</font>';
+						$regpid = $rs->fields['regpid'];
+			$pasien = ucwords($rs->fields['pasien']).'<br style="mso-data-placement:same-cell;">';
+			$pasien .= $rs->fields['pid'] ? '<font style="mso-data-placement:same-cell;">'.$this->get_medical_record_id($rs->fields['pid']).'</font>' : '';
+			$pasien .= '<br style="mso-data-placement:same-cell;"><font color="red">['.$rs->fields['kode_reg'].'-'.$rs->fields['no_reg'].']</font>';
 			$tipe = $rs->fields['is_inpatient'] == 't' ? 'IP' : 'OP';
 
 			$pdokter = $base->dbGetOne("SELECT create_time FROM ops_catper WHERE regpid = $regpid ORDER BY catperid LIMIT 1");
@@ -36753,6 +36762,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 				'VAPOTEK'				=> $apotik ? date('Y-m-d H:i:s', strtotime($apotik)) : '-',
 				'VBILL'					=> $bill ? date('Y-m-d H:i:s', strtotime($bill)) : '-',
 				'VPAYMENT'				=> $pay ? date('Y-m-d H:i:s', strtotime($pay)) : '-',
+				'VWAKTU_REGIS'  => date('Y-m-d H:i:s', strtotime($rs->fields['reg_date'])),
 			));
 
 			$tpl->parseConcatDynamic('row');
