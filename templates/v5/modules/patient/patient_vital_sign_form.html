@@ -74,6 +74,14 @@
 		justify-content: end;
 		color: #a90329;
 	}
+
+	.min-h-100 {
+		min-height: 100px !important;
+	}
+
+	.d-inline {
+		display: inline !important;
+	}
 </style>
 <link rel="stylesheet" href="{RELPATH}/css/calendar2-blue.css">
 
@@ -116,6 +124,33 @@
 		</div>
 		
 		<div class="col-md-12">
+			<div class="ttv-accordion ui-accordion ui-widget ui-helper-reset" role="tablist">
+				<div class="">
+					<h6 class="ui-accordion-header ui-corner-top ui-state-default ui-accordion-icons ui-accordion-header-active ui-state-active" role="tab" id="ui-id-30" aria-controls="ui-id-31" aria-selected="true" aria-expanded="true" tabindex="0">
+						<div class="required d-inline">*</div>
+						<b>{{KELUHAN UTAMA}}</b>
+					</h6>
+					<div class="padding-10 ui-accordion-content ui-corner-bottom ui-helper-reset ui-widget-content ui-accordion-content-active" id="ui-id-31" aria-labelledby="ui-id-30" role="tabpanel" aria-hidden="false" style="display: block;">
+						<div class="row m-0">
+							<div class="col-md-12">
+								<label class="textarea textarea-resizable">
+									<label class="input">
+										<textarea
+											name="keluhan_utama"
+											id="keluhan_utama"
+											class="input editableform col min-h-100"
+											style="width: 100%;"
+											oninput="autosize();"
+										></textarea>
+									</label>
+								</label>
+							</div>
+						</div>
+					</div>
+				</div>
+				
+			</div>
+
 			<div class="ttv-accordion ui-accordion ui-widget ui-helper-reset" role="tablist">
 				<div class="">
 					<h6 class="ui-accordion-header ui-corner-top ui-state-default ui-accordion-icons ui-accordion-header-active ui-state-active" role="tab" id="ui-id-30" aria-controls="ui-id-31" aria-selected="true" aria-expanded="true" tabindex="0">
@@ -737,6 +772,23 @@
 <script src="{RELPATH}/js/plugin/moment/moment.min.js"></script>
 <script></script>
 <script type="text/javascript">
+function autosize(){
+	var text = $('.editableform');
+
+	text.each(function(){
+		$(this).attr('rows',1);
+		resize($(this));
+	});
+
+	text.on('input', function(){
+		resize($(this));
+	});
+	
+	function resize ($text) {
+		$text.css('height', 'auto');
+		$text.css('height', $text[0].scrollHeight+'px');
+	}
+}
 
 	$(() => {
 		$(".ttv-accordion").accordion({
@@ -1142,6 +1194,7 @@
 						{
 							const { data: { ttv: [ttv], hasTTV } } = res;
 
+							$('#keluhan_utama').val(ttv.keluhan_utama);
 							$('#height').val(ttv.height);
 							$('#weight').val(ttv.weight);
 							$('#bmi').val(ttv.bmi);
@@ -1197,10 +1250,19 @@
 		}
 
     if ($('#entry_date').val() === '' || $('#entry_time').val() === '') {
-      error = true;
       $.bigBox({
         title : "Data vital sign kosong",
         content : "Data Tanggal Pemeriksaan belum diisi",
+        color : "#E43C3A",
+        icon : "fa fa-warning shake animated"
+      });
+      return false;
+    }
+
+    if ($('#keluhan_utama').val() === '') {
+      $.bigBox({
+        title : "Data vital sign kosong",
+        content : "Data Keluhan Utama belum diisi",
         color : "#E43C3A",
         icon : "fa fa-warning shake animated"
       });
@@ -1294,44 +1356,44 @@
 		
 		// Tanda Vital Blood Pressure
 		text_data += `BP Systolic = ${bp_sistolik}, `;
-		text_data += bp_interpretation ? `BP Interpretation = ${bp_interpretation}, ` : '';
+		// text_data += bp_interpretation ? `BP Interpretation = ${bp_interpretation}, ` : '';
 		text_data += `BP Diastolic = ${bp_diastolik}, `;
-		text_data += bp_diastolik_interpretation ? `BP Diastolic Interpretation = ${bp_diastolik_interpretation}, ` : '';
-		text_data += structure ? `Structure = ${structure}, ` : '';
-		text_data += `MAP = ${map}, `; //[TID: 57187]
+		// text_data += bp_diastolik_interpretation ? `BP Diastolic Interpretation = ${bp_diastolik_interpretation}, ` : '';
+		// text_data += structure ? `Structure = ${structure}, ` : '';
+		// text_data += `MAP = ${map}, `; //[TID: 57187]
 
 		// Tanda Vital Heart Rate
 		text_data += `Pulse Rate = ${pr}, `;
-		text_data += pr_interpretation ? `PR Interpretation = ${pr_interpretation}, ` : '';
+		// text_data += pr_interpretation ? `PR Interpretation = ${pr_interpretation}, ` : '';
 
 		// Tanda Vital Respiration Rate
 		text_data += `Respiration Rate = ${rr}, `;
-		text_data += rr_interpretation ? `RR Interpretation = ${rr_interpretation}, ` : '';
+		// text_data += rr_interpretation ? `RR Interpretation = ${rr_interpretation}, ` : '';
 
 		// Tanda Vital Body Temperature
 		text_data += `Temp = ${temperature}, `;
-		text_data += temperature_interpretation ? `Temp Interpretation = ${temperature_interpretation}, ` : '';
+		// text_data += temperature_interpretation ? `Temp Interpretation = ${temperature_interpretation}, ` : '';
 
 		// Tanda Vital Oxygen Saturation
 		text_data += `Oxygen Saturation = ${oxygen_saturation}, `;
-		text_data += oxygen_saturation_interpretation ? `OS Interpretation = ${oxygen_saturation_interpretation}, ` : '';
+		// text_data += oxygen_saturation_interpretation ? `OS Interpretation = ${oxygen_saturation_interpretation}, ` : '';
 
 		text_data += `Height/Length = ${height}, `;
 		text_data += `Weight = ${weight}, `;
 		text_data += `BMI = ${bmi}, `;
-		text_data += bmi_interpretation ? `BW Interpretation = ${bmi_interpretation}, ` : '';
-		text_data += head_circumference ? `Head Circumference = ${head_circumference}, ` : '';
-		text_data += arm_circumference ? `Arm Circumference = ${arm_circumference}, ` : '';
-		text_data += waist_circumference ? `Waist Circumference = ${waist_circumference}, ` : '';
-		text_data += hip_circumference ? `Hip Circumference = ${hip_circumference}, ` : '';
+		// text_data += bmi_interpretation ? `BW Interpretation = ${bmi_interpretation}, ` : '';
+		// text_data += head_circumference ? `Head Circumference = ${head_circumference}, ` : '';
+		// text_data += arm_circumference ? `Arm Circumference = ${arm_circumference}, ` : '';
+		// text_data += waist_circumference ? `Waist Circumference = ${waist_circumference}, ` : '';
+		// text_data += hip_circumference ? `Hip Circumference = ${hip_circumference}, ` : '';
 		text_data += gcse ? `Eye Response = ${gcse}, ` : '';
 		text_data += gcsv ? `Verbal Response = ${gcsv}, ` : '';
 		text_data += gcsm ? `Motoric Response = ${gcsm}, ` : '';
 		text_data += gcs ? `GCS Score = ${gcs}, ` : '';
-		text_data += pain_level ? `Pain Level = ${pain_level}` : '';
+		// text_data += pain_level ? `Pain Level = ${pain_level}` : '';
 
 		$(el).text(text_data);
-		debugger;
+		if ($('#CCHPI').length > 0) $('#CCHPI').val(keluhan_utama);
 
 		if ( '{from}' == 'ot_labor' ) {
 			$(el).val(weight);
@@ -1434,6 +1496,11 @@
 		else
 		{
 			$('#myModal').modal('hide');
+			if ($(el).length > 0) $(el).trigger('change');
+			if ($('#CCHPI').length > 0) {
+				$('#CCHPI').trigger('input');
+				$('#CCHPI').trigger('change');
+			}
 			/*closeModal();
 			$('#myModal .modal-dialog').removeClass('modal-xl');
 			$('#myModal .modal-dialog').removeClass('modal-lg');

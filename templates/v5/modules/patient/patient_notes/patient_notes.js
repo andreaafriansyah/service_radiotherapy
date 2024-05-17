@@ -422,9 +422,11 @@ var PatientNotes = {
             text_data += ttv.gcs ? `GCS Score = ${ttv.gcs}, ` : '';
             text_data += ttv.pain_level ? `Pain Level = ${ttv.pain_level}` : '';
 
+            $('#CCHPI').val(ttv.keluhan_utama).trigger("input");
             $('textarea[name=VITAL]').text(text_data);
 
-            ttvText = 'Pemeriksaan Dasar / TTV Sudah Diisi';
+            // ttvText = 'Pemeriksaan Dasar / TTV Sudah Diisi';
+            ttvText = text_data;
             textColor = '';
           }
 
@@ -1664,9 +1666,10 @@ var PatientNotes = {
 					// $('#objective').editable('setValue',txt);
 				}else{
 					insertToPatientVitalSigns($('textarea[name=VITAL]'), true);
-					// var txt = $('textarea[name=VITAL]').text();
+					var txt = $('textarea[name=VITAL]').text();
 					// $('#VITAL').editable('setValue',txt);
-					$('#VITAL').removeClass('text-danger').editable('setValue', 'Pemeriksaan Dasar / TTV Sudah Diisi');
+					// $('#VITAL').removeClass('text-danger').editable('setValue', 'Pemeriksaan Dasar / TTV Sudah Diisi');
+					$('#VITAL').removeClass('text-danger').editable('setValue', txt);
 				}
 			}
 
