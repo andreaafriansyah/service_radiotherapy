@@ -11,6 +11,7 @@
                         <td>
                                 <button type="button" class="btn" onclick="showFilterHari();">Per Hari</button>
                                 <button type="button" class="btn" onclick="showFilterBulan();">Per Bulan</button>
+                                <button type="button" class="btn" onclick="showFilterPeriode();">Per Periode</button>
                         </td>
                 </tr>
                 <!-- S: FILTER PER BULAN -->
@@ -33,6 +34,19 @@
                   <td>
                     <input type="text" class="float" style="width: 30%" name="date_per_hari" id="tgl1" value="{TGL1}" readonly="readonly" maxlength="10" size="13">
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                  </td>
+                </tr>
+                <!-- E: FILTER PER HARI -->
+
+                <!-- S: FILTER PER PERIODE -->
+                <tr id="filter_periode" style="display:{DISPPERIODE};">
+                  <td width="15%" class="label">Periode</td>
+                  <td>
+                    <input type="text" class="float" style="width: 30%" name="s" id="tgls" value="{TGLS}" readonly="readonly" maxlength="10" size="13">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgls', 'dd-mm-y')"></span>
+										s/d
+                    <input type="text" class="float" style="width: 30%" name="e" id="tgle" value="{TGLE}" readonly="readonly" maxlength="10" size="13">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgle', 'dd-mm-y')"></span>
                   </td>
                 </tr>
                 <!-- E: FILTER PER HARI -->
@@ -232,7 +246,7 @@
   function getChart1(){
     $.ajax({
       url: '?mod=webservice_jkn_v2&cmd=api_get_log_waktu_jkn',
-      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}'},
+      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}', s: '{TGLS}', e: '{TGLE}'},
       method: 'GET',
       dataType: 'JSON',
       success: function(res){
@@ -270,7 +284,7 @@
   function getChart2(){
     $.ajax({
       url: '?mod=webservice_jkn_v2&cmd=api_dash_pasien_bpjs',
-      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}'},
+      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}', s: '{TGLS}', e: '{TGLE}'},
       method: 'GET',
       dataType: 'JSON',
       success: function(res){
@@ -348,7 +362,17 @@
     });
   }
 
+  function showFilterPeriode(){
+    $('#filter_periode').show();
+    $('#filter_bulan').hide();
+    $('#filter_hari').hide();
+    $('#which_filter').val('filter_periode');
+
+    switchDisableButton($('#btnLihat'));
+  }
+
   function showFilterBulan(){
+    $('#filter_periode').hide();
     $('#filter_bulan').show();
     $('#filter_hari').hide();
     $('#which_filter').val('filter_bulan');
@@ -357,6 +381,7 @@
   }
 
   function showFilterHari(){
+    $('#filter_periode').hide();
     $('#filter_bulan').hide();
     $('#filter_hari').show();
     $('#which_filter').val('filter_hari');

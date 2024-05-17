@@ -7565,6 +7565,8 @@ class webservice_jknv2 extends Modules
       'MONTHS' => $dp->get_combo_option_month_long($m),
       'YEARS'  => $dp->get_combo_option_year($y,date('Y')-5,date('Y')+1),
       'TGL1' => $date_per_hari,
+      'TGLS' => $this->get_var('s', date('d-m-Y')),
+      'TGLE' => $this->get_var('e', date('d-m-Y')),
       'waktu_1' => $waktu == 'rs' ? 'selected' : '',
       'waktu_2' => $waktu == 'server' ? 'selected' : '',
       'WHICH_FILTER' => $which_filter,
@@ -7572,6 +7574,7 @@ class webservice_jknv2 extends Modules
       'DISPCARI' => $cari == 'cari' ? '' : 'none',
       'DISPHARI' => $which_filter == 'filter_hari' ? '' : 'none',
       'DISPBULAN' => $which_filter == 'filter_bulan' ? '' : 'none',
+      'DISPPERIODE' => $which_filter == 'filter_periode' ? '' : 'none',
       'DISPADMIN' => $this->S['userdata']->pid == 1 ? 'admin' : 'none',
     ));
 
@@ -7596,6 +7599,10 @@ class webservice_jknv2 extends Modules
     if($which_filter == 'filter_hari'){
       $date_per_hari = $this->get_var('date_per_hari');
       $filter_date = "AND DATE(create_time) = DATE('$date_per_hari')";
+    } else if ($which_filter == 'filter_periode') {
+			$start_date = date('Y-m-d', strtotime($this->get_var('s')));
+			$end_date = date('Y-m-d', strtotime($this->get_var('e')));
+      $filter_date = "AND DATE(create_time) BETWEEN DATE('$start_date') AND DATE('$end_date')";
     } else {
       $filter_date = "AND DATE(create_time) BETWEEN DATE('$start_date') AND DATE('$end_date')";
     }
@@ -7702,6 +7709,10 @@ class webservice_jknv2 extends Modules
     if($which_filter == 'filter_hari'){
       $date_per_hari = $this->get_var('date_per_hari');
       $filter_date = "AND DATE(reg_date) = DATE('$date_per_hari')";
+    } else if ($which_filter == 'filter_periode') {
+			$start_date = date('Y-m-d', strtotime($this->get_var('s')));
+			$end_date = date('Y-m-d', strtotime($this->get_var('e')));
+      $filter_date = "AND DATE(reg_date) BETWEEN DATE('$start_date') AND DATE('$end_date')";
     } else {
       $filter_date = "AND DATE(reg_date) BETWEEN DATE('$start_date') AND DATE('$end_date')";
     }
