@@ -4394,7 +4394,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
               'VDISKON'   => '',
               'VPPN'      => '',
               'VSATUAN'   => '',
-              'VTOTAL'    => $this->format_money($base, $sub_total),
+              'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya),
               'VPBF'      => '',
               'VDESC'     => '',
               'VPAY_TYPE' => '',
@@ -4439,7 +4439,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VEDIT_DESC'=> $edit_desc,
           'VCLASS'=> $class,
         ));
-
+				$ppnnya = $row['ppn'];
         $po_id = $row['po_id'];
         $sub_total += $row['total'];
         $last_class = $class;
@@ -4459,7 +4459,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VQTY'      => '',
           'VDISKON'      => '',
           'VSATUAN'   => '',
-          'VTOTAL'    => $this->format_money($base, $sub_total),
+          'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya),
           'VPBF'      => '',
           'VDESC'     => '',
           'VPAY_TYPE' => '',
