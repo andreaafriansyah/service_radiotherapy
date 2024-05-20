@@ -3479,6 +3479,10 @@ class view_bill extends kasir
           
           $rs->movenext();
         }
+
+			$cek_ada_obat = $base->dbGetOne("SELECT bprid FROM bill_patient_row WHERE bprid IN (".$bprid_in.") AND bphid IN (16,40)");
+
+			if($cek_ada_obat){		
 			$ok = $base->dbQuery("SELECT 1=1");
         # UNTUK APOTEK HASIL MERGE
       $rs_obat = $base->dbquery("SELECT DISTINCT from_regpid FROM bill_patient_row WHERE regpid = ".$regpid." AND from_regpid IS NOT NULL");
@@ -3533,7 +3537,7 @@ class view_bill extends kasir
         }
       }
       # UNTUK RETUR----------------------------------------------------------------
-     
+     }
         if($base->db->debug)
         {
           $base->db->rollBackTrans();
