@@ -1,6 +1,8 @@
 <!-- start soap_object_select_newsoap.html --> 
-<h1>{Soap Template}</h1>
-<form action="?mod=soap_object_select&roid=3&from=newsoap&doc_id={doc_id}&{SID}" method="POST" name="frm" id="frm" style="width: 600px; margin: 0 auto 10px auto;">	
+<div class="general-container">
+
+<form action="?mod=soap_object_select&roid=3&from=newsoap&doc_id={doc_id}&{SID}" method="POST" name="frm" id="frm" style="width: 600px; margin: 0 auto 10px auto;" class="forms">	
+  <header>{Soap Template}</header>
   <table width="100%" >
   	<tr>
     	<td class="label" width="40%">Title</td>
@@ -14,10 +16,11 @@
       </td>
     </tr>
   </table>
-  <input type="submit" name="Submit" class="btn btn-primary" value="{Cari}">
+  <footer>
+    <input type="submit" name="Submit" class="btn btn-primary" value="{Cari}">
+  </footer>
 </form>
 
-<div class="general-container">
   <table width="100%" class="typ1 strp">
     <thead align="center"> 
       <th width="15%">Title</th>
@@ -32,14 +35,14 @@
         <td>
           <div><b>Subjective</b></div>
           <div><i>{{Keluhan Utama}} :</i> {v_cchpi}</div>
-          <div><i>{{Riwayat Penyakit Dahulu}} :</i> {v_pmh}</div>
-          <div><i>{{Riwayat Operasi Sebelumnya}} :</i> {v_psh}</div>
+          <div style="display:none"><i>{{Riwayat Penyakit Dahulu}} :</i> {v_pmh}</div>
+          <div style="display:none"><i>{{Riwayat Operasi Sebelumnya}} :</i> {v_psh}</div>
           <div><i>{{Lainnya}} :</i> {v_sub_other}</div>
           <br>
           <div><b>Objective</b></div>
           <div><i>{{Keadaan Umum}} :</i> {v_pexam}</div>
           <div><i>{{Kesadaran}} :</i> {v_sexam}</div>
-          <div><i>{{Status Generalis}} :</i> {v_obser}</div>
+          <div><i>{{Pemeriksaan Fisik}} :</i> {v_obser}</div>
           <div><i>{{Status Lokalis}} :</i> {v_obj_other}</div>
           <div><i>{{Lainnya}} :</i> {v_o_lainnya}</div>
           <br>
@@ -49,13 +52,16 @@
           <div><i>{{Lainnya}} :</i> {v_a_lainnya}</div>
           <br>
           <div><b>Planning</b></div>
+          <div><i>{{Target Terukur}} :</i> {v_target}</div>
+          <br>
+          <div><b>Instruksi</b></div>
           <div><i>{{Rencana Terapi}} :</i> {v_advice}</div>
           <div><i>{{Lainnya}} :</i> {v_pla_other}</div>
         </td>
         <td>{VDESC}</td>
         <td align="center" valign="middle">
           <input name="pilihan{VFSOBID}" type="hidden" id="pilihan{VFSOBID}" value="{VISI_PILIH}"> 
-          <input type="button" name="Button" value="{Pilih}" class="btn btn-primary" onClick="window.opener.PatientNotes.setSoapValFromTemplate('{v_cchpi_js}','{v_pmh_js}','{v_psh_js}','{v_sub_other_js}','{v_pexam_js}','{v_sexam_js}','{v_obser_js}','{v_obj_other_js}','{v_problem_js}','{v_pnote_js}','{v_ass_other_js}','{v_advice_js}','{v_pla_other_js}','{v_o_lainnya_js}','{v_diagnosis_freetext_js}','{v_a_lainnya_js}'); window.close();">
+          <input type="button" name="Button" value="{Pilih}" class="btn btn-primary" onClick="window.opener.PatientNotes.setSoapValFromTemplate('{v_cchpi_js}','{v_pmh_js}','{v_psh_js}','{v_sub_other_js}','{v_pexam_js}','{v_sexam_js}','{v_obser_js}','{v_obj_other_js}','{v_problem_js}','{v_pnote_js}','{v_ass_other_js}','{v_advice_js}','{v_pla_other_js}','{v_o_lainnya_js}','{v_diagnosis_freetext_js}','{v_a_lainnya_js}','{v_target_js}'); window.close();">
         </td>
       </tr>
       <!-- END DYNAMIC BLOCK: row -->

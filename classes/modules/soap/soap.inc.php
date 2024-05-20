@@ -194,7 +194,7 @@ class soap extends Modules
 			'diagnosa_p'=> $diagnosa['p'],
 			'VDOKTER' => $get2,
 			'Template_Soap'=>$id==-1?$base->getLang('Tambah Template Soap'):$base->getLang('Rubah Template Soap'),
-			'Header'=>$base->getLang('Header'),
+			'Header'=>$base->getLang('Title'),
 			'Template'=>$base->getLang('Template'),
 			'Deskripsi'=>$base->getLang('Deskripsi'),
 			'Simpan'=>$base->getLang('Simpan'),
@@ -495,7 +495,7 @@ class soap extends Modules
 		}
 
 		$tpl->assign(array(
-			'Header'=>$base->getlang('Header'),
+			'Header'=>$base->getlang('Title'),
 			'Template Soap'=>$jul,
 			'from'=>$from,
 			'Judul Resep'=>$base->getlang('Judul Resep'),
@@ -709,7 +709,11 @@ class soap extends Modules
 				$v_pla_other 	= $this->getContents($rs->fields['planning'],'[pla_other]','[/pla_other]');
 			}
 
-			
+      if ( $rs->fields['instruksi'] ) {
+        $v_target     = $this->getContents($rs->fields['instruksi'],'[target]','[/target]');
+      }
+
+
 			$tpl->assignDynamic('row',array(
 
 				'v_cchpi' 		=> $v_cchpi, /* myTask_template_soap */
@@ -728,7 +732,7 @@ class soap extends Modules
 				'v_ass_other' => $v_ass_other,
 				'v_advice' 		=> $v_advice,
 				'v_pla_other' => $v_pla_other,
-
+        'v_target'    => $v_target,
 				'v_cchpi_js' 		=> base64_encode($v_cchpi[0]), /* myTask_template_soap */
 				'v_pmh_js' 			=> base64_encode($v_pmh[0]),
 				'v_psh_js' 			=> base64_encode($v_psh[0]),
@@ -745,7 +749,7 @@ class soap extends Modules
 				'v_ass_other_js' => base64_encode($v_ass_other[0]),
 				'v_advice_js' 		=> base64_encode($v_advice[0]),
 				'v_pla_other_js' => base64_encode($v_pla_other[0]),
-				
+        'v_target_js' => base64_encode($v_target[0]),
 				'VFSOBID'		=> $rs->fields['fsobid'],
 				'VROID'		=> ($reply!='t')?$roid2:0,
 				'VTITLE'	=> $rs->fields['title'],

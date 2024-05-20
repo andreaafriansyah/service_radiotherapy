@@ -5380,7 +5380,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
   },
 
   /* myTask_template_soap */
-  setSoapValFromTemplate: function(cchpi,pmh,psh,sub_other,pexam,sexam,obser,obj_other,problem,pnote,ass_other,advice,pla_other,o_lainnya,diag_freetext,a_lainnya){
+  setSoapValFromTemplate: function(cchpi,pmh,psh,sub_other,pexam,sexam,obser,obj_other,problem,pnote,ass_other,advice,pla_other,o_lainnya,diag_freetext,a_lainnya,target){
     if ( atob(cchpi) ) {
       // $('#CCHPI').editable('setValue',atob(cchpi));
       $('textarea[name=CCHPI]').text(atob(cchpi));
@@ -5467,6 +5467,11 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     if ( atob(a_lainnya) ) {
       $('textarea[name=OTHER][data-group=assesment]').text(atob(a_lainnya));
       PatientNotes.saveTempdata('assesment', 'OTHER', atob(a_lainnya));
+    }
+
+    if ( atob(target) ) {
+      $('textarea[name=TARGET][data-group=intruksi]').text(atob(target));
+      PatientNotes.saveTempdata('intruksi', 'TARGET', atob(target));
     }
 
     

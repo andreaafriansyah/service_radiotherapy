@@ -1,4 +1,33 @@
 <!-- start template_soap_add.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+  .select2-container {
+    width: 100% !important;
+  }
+  form fieldset div span {
+    padding: 0px 0;
+    margin:0px 0;
+  }
+
+  .select2-results__option:not([id]) {
+    min-height: 12.8px;
+  }
+  .select2-container--default .select2-selection--single {
+    padding-left: 5px !important;
+  }
+  .select2-results {
+    font-size: 80%;
+  }
+</style>
+<script type="text/javascript">
+  $(document).ready(function () {
+    $('#doc_id').select2({
+      dropdownPosition: 'below',
+    });
+  });
+</script>
 <script language="javascript">
 function chkform_addform(frm)
 {
@@ -8,15 +37,12 @@ function chkform_addform(frm)
 </script>
 
 <div class="general-container">
-<h1>{Template_Soap}</h1>
-<form name="frm" method="post" action="?mod=doctor_soap_template&cmd=soap_add_act&{SID}" onSubmit="return chkform_addform(this)">
+<form name="frm" method="post" class="forms" action="?mod=doctor_soap_template&cmd=soap_add_act&{SID}" onSubmit="return chkform_addform(this)">
+<header>{Template_Soap}</header>
 <input type="hidden" name="id" value="{id}" />
 <input type='hidden' name='is_fisio' id='is_fisio' value='{VIS_FISIO}'/>
 <input type='hidden' name='doc_id' id='is_fisio' value='{doc_id}'/>
-<table width="100%"    >
-  <tr> 
-    <td colspan="5" ></td>
-  </tr>
+<table width="100%">
   <tr>
     <td class="label">{Dokter}</td>
     <td colspan="4" >{VDOKTER}</td>
@@ -31,19 +57,22 @@ function chkform_addform(frm)
     <textarea name="description" style="width:100%;" id="description" >{VDESC}</textarea></td>  
   </tr>
   <tr>
-    <td rowspan="2" valign="top" class="label">{Template}</td>
-    <td valign="top" bgcolor="gainsboro">
+    <td rowspan="5" valign="top" class="label">{Template}</td>
+    <td valign="top">
       <div><b>Subjective</b></div>
       <div><i>{{Keluhan Utama}} :</i> <textarea name="cchpi" cols="55" rows="2">{v_cchpi}</textarea></div>
-      <div><i>{{Riwayat Penyakit Dahulu}} :</i> <textarea name="pmh" cols="55" rows="2">{v_pmh}</textarea></div>
-      <div><i>{{Riwayat Operasi Sebelumnya}} :</i> <textarea name="psh" cols="55" rows="2">{v_psh}</textarea></div>
+      <div style="display:none"><i>{{Riwayat Penyakit Dahulu}} :</i> <textarea name="pmh" cols="55" rows="2">{v_pmh}</textarea></div>
+      <div style="display:none"><i>{{Riwayat Operasi Sebelumnya}} :</i> <textarea name="psh" cols="55" rows="2">{v_psh}</textarea></div>
       <div><i>{{Lainnya}}  :</i> <textarea name="sub_other" cols="55" rows="2">{v_sub_other}</textarea></div>
     </td>
+  </tr>
+
+  <tr>
     <td valign="top" bgcolor="white">
       <div><b>Objective</b></div>
       <div><i>{{Keadaan Umum}} :</i> <textarea name="pexam" cols="55" rows="2">{v_pexam}</textarea></div>
       <div><i>{{Kesadaran}} :</i> <textarea name="sexam" cols="55" rows="2">{v_sexam}</textarea></div>
-      <div><i>{{Status Generalis}} :</i> <textarea name="obser" cols="55" rows="2">{v_obser}</textarea></div>
+      <div><i>{{Pemeriksaan Fisik}} :</i> <textarea name="obser" cols="55" rows="2">{v_obser}</textarea></div>
       <div><i>{{Status Lokalis}} :</i> <textarea name="obj_other" cols="55" rows="2">{v_obj_other}</textarea></div>
       <div><i>{{Lainnya}} :</i> <textarea name="o_lainnya" cols="55" rows="2">{v_o_lainnya}</textarea></div>
     </td>
@@ -56,14 +85,21 @@ function chkform_addform(frm)
       <div><i>{{Diagnosis Banding}} :</i> <textarea name="ass_other" cols="55" rows="2">{v_ass_other}</textarea></div>
       <div><i>{{Lainnya}} :</i> <textarea name="a_lainnya" cols="55" rows="2">{v_a_lainnya}</textarea></div>
     </td>
-    <td valign="top" bgcolor="gainsboro">
+  </tr>
+  <tr>
+    <td valign="top">
       <div><b>Planning</b></div>
+      <div><i>{{Target Terukur}} :</i> <textarea name="target" cols="55" rows="2">{v_target}</textarea></div>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top" >
+      <div><b>Instruksi</b></div>
       <div><i>{{Rencana Terapi}} :</i> <textarea name="advice" cols="55" rows="2">{v_advice}</textarea></div>
       <div><i>{{Lainnya}} :</i> <textarea name="pla_other" cols="55" rows="2">{v_pla_other}</textarea></div>
     </td>
   </tr>
 </table>
-<br />
 <footer>
 <input type="submit" class="btn btn-primary" name="Submit" value="{Simpan}" >
 <input type="button" class="btn btn-default" name="bCancel" value="{Batal}"  onClick="window.location.replace('?mod=doctor_soap_template&{SID}');">

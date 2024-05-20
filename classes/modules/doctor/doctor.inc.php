@@ -754,8 +754,8 @@ class Doctor extends Modules
 						$base->getLang('Resep Paten')       => '?mod=doctor_add_schedule_2&' . MYSID,
 						$base->getLang('Resep Manual')       => '?mod=formula_resep_manual&' . MYSID,
 					)),
-				//	$base->getLang('SOAP')  	=> '?mod=doctor_soap_template&' . MYSID # myTask_template_soap
 				)), */
+        $base->getLang('Template SOAP') => array('formularium.png', '?mod=doctor_soap_template&' . MYSID), # myTask_template_soap
 				$base->getLang('Template Resep')    => array('formularium.png', '?mod=doctor_add_schedule_2&' . MYSID),
 				// $base->getLang('Transaksi Dokter')	=> array('transaksi.png','?mod=doctor_rekap_patient&' . MYSID),
 		 	);
@@ -775,8 +775,8 @@ class Doctor extends Modules
 						$base->getLang('Resep Manual')       => '?mod=formula_resep_manual&' . MYSID,
 					)),
 					//$base->getLang('Resep IP')	=> '?mod=formula_resep&cmd=formula_list_resep_ip&' . MYSID,
-				//	$base->getLang('SOAP')  	=> '?mod=doctor_soap_template&' . MYSID # myTask_template_soap
 				)), */
+        $base->getLang('Template SOAP') => array('formularium.png', '?mod=doctor_soap_template&' . MYSID), # myTask_template_soap
 				$base->getLang('Template Resep')    => array('formularium.png', '?mod=doctor_add_schedule_2&' . MYSID),
 				// $base->getLang('Transaksi Dokter')	=> array('transaksi.png','?mod=doctor_rekap_patient&' . MYSID),
 				//$base->getLang('Dashboard')			=> array('transaksi.png','index5.php?mod=indexpage&' . MYSID),
