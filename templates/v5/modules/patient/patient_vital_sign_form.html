@@ -1194,15 +1194,16 @@ function autosize(){
 						{
 							const { data: { ttv: [ttv], hasTTV } } = res;
 
+              if (!hasTTV) {
+								$('#entry_date').val(moment().format('DD-MM-Y'));
+								return false;
+							}
+
 							$('#keluhan_utama').val(ttv.keluhan_utama);
 							$('#height').val(ttv.height);
 							$('#weight').val(ttv.weight);
 							$('#bmi').val(ttv.bmi);
 							$('#bmi_interpretation').val(ttv.bmi_interpretation);
-
-              if (!hasTTV) {
-								$('#entry_date').val(moment().format('DD-MM-Y'));
-							}
 
 							if (hasTTV && '{from}' !== 'observation') {
 								$('#entry_date').val(ttv.entry_time);
