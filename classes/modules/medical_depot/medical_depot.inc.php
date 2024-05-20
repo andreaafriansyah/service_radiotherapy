@@ -12538,7 +12538,7 @@ function  sub_print_po($base)
 		if($kode_supp!='')
 			$addsql .= " AND h.kode_supp ='".$kode_supp."' ";
 		
-		$sql = "SELECT a.*, b.*, e.pid, e.name_real, f.name_real as dokter, h.nama_supp, d.kode_reg||'#'||d.no_reg AS no_reg, i.kode_spbgb
+		$sql = "SELECT a.*, b.*, e.pid, e.name_real, f.name_real as dokter, h.nama_supp, d.kode_reg||'#'||d.no_reg AS no_reg, ic.kode_spbgb
 			FROM transaksi a
 				JOIN transaksi_d b ON a.kode_trans = b.kode_trans
 				JOIN mst_barang c ON b.kode_brg = c.kode_brg
@@ -12547,15 +12547,9 @@ function  sub_print_po($base)
 				JOIN person f ON a.kode_dr = f.pid
 				LEFT JOIN obatsupplier g ON b.kode_brg = g.kode_brg
 				LEFT JOIN mst_supplier h ON g.kode_supp = h.kode_supp
-				LEFT JOIN LATERAL (
-					SELECT ic.kode_spbgb
-					FROM spb_gudang_kecil ia
-					INNER JOIN spb_gudang_besar_d ib ON ib.nomorpr_d LIKE ia.kode_spbgk||'%'
-					INNER JOIN spb_gudang_besar ic ON ib.po_id = ic.po_id
-					AND is_reject IS NOT TRUE
-					AND ic.is_approve = 3
-					WHERE ia.kode_trans = a.kode_trans
-				) i ON TRUE
+				LEFT JOIN spb_gudang_kecil ia ON a.kode_trans = ia.kode_trans
+				LEFT JOIN spb_gudang_besar_d ib ON ib.nomorpr_d LIKE ia.kode_spbgk||'%'
+				LEFT JOIN spb_gudang_besar ic ON ib.po_id = ic.po_id AND ic.is_reject IS NOT TRUE AND ic.is_approve = 3
 			WHERE 1=1
 				".$addsql."
 			ORDER BY a.tanggal";
