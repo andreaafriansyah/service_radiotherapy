@@ -1384,7 +1384,7 @@ class payment extends modules
     //COA
     $sql = "SELECT  coacode||' '||coaname AS coaname,coaid
         FROM  gl_coa
-        WHERE (substr(coacode,1,1)::INTEGER IN ({$head_coa_al})) AND allow_post='t' OR coaid IN (4321,6297)
+        WHERE (substr(coacode,1,1)::INTEGER IN ({$head_coa_al})) AND allow_post='t' OR coaid IN (4321,6297,4342,6306)
         ORDER BY coacode";
     $rs_coa_al = $base->dbQuery($sql); 
 
