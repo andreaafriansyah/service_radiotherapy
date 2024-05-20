@@ -1341,11 +1341,11 @@ class kasir_billing_setoran extends kasir
 			$gagal = array();
 
 			// cek AR dan AP Dokter			
-        	$cek = $base->dbGetOne("SELECT COUNT(gajid) FROM gl_ar_ap_jo b WHERE b.bpid IN (SELECT bpid FROM bill_patient_payment WHERE id_setor = ".$gltid.") LIMIT 1");
-        	if($cek > 0) $gagal[] = 'AR PENJAMIN';
+//        	$cek = $base->dbGetOne("SELECT COUNT(gajid) FROM gl_ar_ap_jo b WHERE b.bpid IN (SELECT bpid FROM bill_patient_payment WHERE id_setor = ".$gltid.") LIMIT 1");
+//        	if($cek > 0) $gagal[] = 'AR PENJAMIN';
 
-        	$cek = $base->dbGetOne("SELECT COUNT(amsid) FROM ap_medical_service b WHERE b.bpid IN (SELECT bpid FROM bill_patient_payment WHERE id_setor = ".$gltid.") LIMIT 1");
-        	if($cek > 0) $gagal[] = 'AP DOKTER';
+//        	$cek = $base->dbGetOne("SELECT COUNT(amsid) FROM ap_medical_service b WHERE b.bpid IN (SELECT bpid FROM bill_patient_payment WHERE id_setor = ".$gltid.") LIMIT 1");
+//        	if($cek > 0) $gagal[] = 'AP DOKTER';
 
         	if(!empty($gagal))
         	{
