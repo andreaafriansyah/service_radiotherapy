@@ -1200,7 +1200,7 @@ function autosize(){
 							$('#bmi').val(ttv.bmi);
 							$('#bmi_interpretation').val(ttv.bmi_interpretation);
 
-							if (!hasTTV || '{from}' === 'observation') {
+              if (!hasTTV) {
 								$('#entry_date').val(moment().format('DD-MM-Y'));
 							}
 
