@@ -9189,7 +9189,7 @@ class farmasi_purchasing extends modules
 		if ($is_log != 't') $addsql .= " AND b.is_inpatient = '{$is_inpatient}'";
 		$tgl_field = array(
 			1 => 'b.create_time',
-			2 => 'ja.tgl_spbgb',
+			2 => 'jb.tgl_spbgb',
 			3 => 'ka.trans_date',
 		);
 		$addsql .= " AND {$tgl_field[$periode_type]}::date BETWEEN '$tgl1'::date AND '$tgl2'::date";
@@ -9332,6 +9332,7 @@ class farmasi_purchasing extends modules
 			, s.approval_date::timestamp AS approval_pr_last
 			-- APPROVAL PR
 			-- DATA PO
+			, b.keterangan AS keterangan_pr
 			, jb.kode_spbgb AS kode_po
 			, jb.create_time::TIMESTAMP AS tgl_po
 			, ja.banyak AS qty_po
@@ -9409,7 +9410,8 @@ class farmasi_purchasing extends modules
 			LIMIT 1
 		)	s ON TRUE
 		-- APPROVAL PR
-		WHERE 1=1 AND b.is_purchase IS TRUE {$addsql}";
+		WHERE 1=1 AND b.is_purchase IS TRUE {$addsql}
+		ORDER BY b.tgl_spbgk DESC";
 
     if (!empty($this->P)) $arr = $this->P;
     elseif (!empty($this->Q)) $arr = $this->Q;
