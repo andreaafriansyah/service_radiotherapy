@@ -21348,7 +21348,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 FROM bill_patient_row a
                 INNER JOIN bill_patient_header b ON (b.bphid = a.bphid)
                 $addJOIN
-                WHERE $addSQL AND a.regpid = $regpid
+                WHERE $addSQL AND (a.regpid = $regpid OR a.from_regpid = $regpid)
                 ORDER BY a.bphid, DATE(a.input_date) DESC, a.description";
         $rs = $base->dbQuery($sql);
 
