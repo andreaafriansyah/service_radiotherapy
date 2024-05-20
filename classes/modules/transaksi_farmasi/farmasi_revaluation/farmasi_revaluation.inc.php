@@ -1616,7 +1616,7 @@ $base->dbquery($this->_new_lock_sql_gk($base,$kode_gk));
 	  $sql = "SELECT a.*,d.otoritas_d , b.name_real as id_freeze, c.name_real as id_unfreeze
 					  FROM stock_take a, person b, person c, mst_otoritas_d d
 					  WHERE a.createid_freeze = b.pid AND a.createid_unfreeze = c.pid AND a.kode_gk = d.kode_otoritas_d ".$sql_add."
-						AND a.freeze_sdate BETWEEN '".$tgl1."' AND '".$tgl2."'
+						AND DATE(a.freeze_sdate) BETWEEN '".$tgl1."' AND '".$tgl2."'
 					  ORDER BY d.otoritas_d, a.freeze_edate desc"; 
 		 
 		$p = new TeraNavbar($base);
