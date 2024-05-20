@@ -834,10 +834,10 @@ function autosize(){
 	});
 
 	$(document).off('click', '#cancelTtv').on('click', '#cancelTtv', function () {
-		if ('{from}' == 'ot_labor'){ closeModal('myModal2');}
-		else {
+		if ('{from}' == 'ot_labor'){
+			closeModal('myModal2');
+		} else {
 			closeModal();
-			$('#myModal .modal-dialog').removeClass('modal-xl');
 		}
 
 	});
