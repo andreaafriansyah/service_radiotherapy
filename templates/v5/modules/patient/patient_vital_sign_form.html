@@ -843,7 +843,7 @@ function autosize(){
 	});
 
     $(document).off('click', '#LOGTTV').on('click', '#LOGTTV', function() {
-		let modal = $(`<div class="modal-body">`).load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_log&pid={PID}&regpid={REGPID}`);
+		let modal = $(`<div class="modal-body">`).load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_log&pid={PID}&regpid={REGPID}&soap_nurse={soap_nurse}`);
 		openModal(modal, null, true);
 		$('#myModal .modal-dialog').removeAttr('style');
 		$('#myModal .modal-dialog').addClass('modal-xl');
