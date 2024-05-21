@@ -888,42 +888,62 @@ function autosize(){
 		if ( '{from}' == 'soap' )
 		{
 			var weight 				= $('#weight').val(),
-				height 				= $('#height').val(),
-				bmi 				= $('#bmi').val(),
-				bp 					= $('#bp').val(),
+				height 					= $('#height').val(),
+				bmi 						= $('#bmi').val(),
+				bp 							= $('#bp').val(),
 				bp_diastolik		= $('#bp_diastolik').val(),
-				rr 					= $('#rr').val(),
-				pr 					= $('#pr').val(),
+				rr 							= $('#rr').val(),
+				pr 							= $('#pr').val(),
 				temperature 		= $('#temperature').val();
 
-			var txt_data = '';
-			//txt_data += 'Weight = ' + (parseInt(weight) / 1000) + ', ';
-			txt_data += 'Weight = ' + parseInt(weight) + ', ';
-			txt_data += 'Height = ' + height + ', ';
-			txt_data += 'BMI = ' + bmi + ', ';
-			txt_data += 'BP Sistolik = ' + bp + ', ';
-			txt_data += 'BP Diastolik = ' + bp_diastolik + ', ';
-			txt_data += 'MAP = ' + map + ', ';
-			txt_data += 'RR = ' + rr + ', ';
-			txt_data += 'PR = ' + pr + ', ';
+			text_data += `Height/Length = ${height}, `;
+			text_data += `Weight = ${weight}, `;
+			text_data += `BMI = ${bmi}, \n`;
+			// text_data += bmi_interpretation ? `BW Interpretation = ${bmi_interpretation}, ` : '';
+			// text_data += head_circumference ? `Head Circumference = ${head_circumference}, ` : '';
+			// text_data += arm_circumference ? `Arm Circumference = ${arm_circumference}, ` : '';
+			// text_data += hip_circumference ? `Hip Circumference = ${hip_circumference}, ` : '';
+	
+			// Tanda Vital Blood Pressure
+			text_data += `BP Systolic = ${bp}, `;
+			// text_data += bp_interpretation ? `BP Interpretation = ${bp_interpretation}, ` : '';
+			text_data += `BP Diastolic = ${bp_diastolik}, `;
+			// text_data += bp_diastolik_interpretation ? `BP Diastolic Interpretation = ${bp_diastolik_interpretation}, ` : '';
+			// text_data += structure ? `Structure = ${structure}, ` : '';
+			text_data += `MAP = ${map}, \n`; //[TID: 57187]
+	
+			// Tanda Vital Heart Rate
+			text_data += `HR = ${pr}, `;
+			// text_data += pr_interpretation ? `PR Interpretation = ${pr_interpretation}, ` : '';
+	
+			// Tanda Vital Respiration Rate
+			text_data += `RR = ${rr}, `;
+			// text_data += rr_interpretation ? `RR Interpretation = ${rr_interpretation}, ` : '';
+	
+			// Tanda Vital Body Temperature
+			text_data += `Temp = ${temperature}, `;
+			// text_data += temperature_interpretation ? `Temp Interpretation = ${temperature_interpretation}, ` : '';
+	
+			// Tanda Vital Oxygen Saturation
+			text_data += `SpO2 = ${oxygen_saturation}, `;
+			// text_data += oxygen_saturation_interpretation ? `OS Interpretation = ${oxygen_saturation_interpretation}, ` : '';
 
+			text_data += waist_circumference ? `Waist Circumference = ${waist_circumference}, ` : '';
+	
 			if ('{gcs}' == 't')
 			{
-				var gcse		= $('#gcse').val(),
-					gcsm		= $('#gcsm').val(),
-					gcsv		= $('#gcsv').val(),
-					gcs			= $('#gcs').val(),
+				var gcse			= $('#gcse').val(),
+					gcsm				= $('#gcsm').val(),
+					gcsv				= $('#gcsv').val(),
+					gcs					= $('#gcs').val(),
 					pain_level 	= $('#pain_level').val();
 
-				txt_data += 'Temp = ' + temperature + ', ';
-				txt_data += 'E = ' + gcse + ', ';
-				txt_data += 'M = ' + gcsm + ', ';
-				txt_data += 'V = ' + gcsv + ', ';
-				txt_data += 'CGS = ' + gcs + ', ';
-				txt_data += 'Pain Level = ' + pain_level + ';';
+				text_data += gcse ? `Eye Response = ${gcse}, ` : '';
+				text_data += gcsv ? `Verbal Response = ${gcsv}, ` : '';
+				text_data += gcsm ? `Motoric Response = ${gcsm}, ` : '';
+				text_data += gcs ? `GCS Score = ${gcs}, ` : '';
+				// text_data += pain_level ? `Pain Level = ${pain_level}` : '';
 			}
-			else
-				txt_data += 'Temp = ' + temperature + ';';
 
 			/* set value to el */
 			$('#VITAL').editable('setValue', txt_data);
@@ -1354,21 +1374,29 @@ function autosize(){
 		if ('{from}' == 'nurse_worklist') {
 			text_data += `Keluhan Utama = ${keluhan_utama}, `; 
 		}
-		
+
+		text_data += `Height/Length = ${height}, `;
+		text_data += `Weight = ${weight}, `;
+		text_data += `BMI = ${bmi}, \n`;
+		// text_data += bmi_interpretation ? `BW Interpretation = ${bmi_interpretation}, ` : '';
+		// text_data += head_circumference ? `Head Circumference = ${head_circumference}, ` : '';
+		// text_data += arm_circumference ? `Arm Circumference = ${arm_circumference}, ` : '';
+		// text_data += hip_circumference ? `Hip Circumference = ${hip_circumference}, ` : '';
+
 		// Tanda Vital Blood Pressure
 		text_data += `BP Systolic = ${bp_sistolik}, `;
 		// text_data += bp_interpretation ? `BP Interpretation = ${bp_interpretation}, ` : '';
 		text_data += `BP Diastolic = ${bp_diastolik}, `;
 		// text_data += bp_diastolik_interpretation ? `BP Diastolic Interpretation = ${bp_diastolik_interpretation}, ` : '';
 		// text_data += structure ? `Structure = ${structure}, ` : '';
-		// text_data += `MAP = ${map}, `; //[TID: 57187]
+		text_data += `MAP = ${map}, \n`; //[TID: 57187]
 
 		// Tanda Vital Heart Rate
-		text_data += `Pulse Rate = ${pr}, `;
+		text_data += `HR = ${pr}, `;
 		// text_data += pr_interpretation ? `PR Interpretation = ${pr_interpretation}, ` : '';
 
 		// Tanda Vital Respiration Rate
-		text_data += `Respiration Rate = ${rr}, `;
+		text_data += `RR = ${rr}, `;
 		// text_data += rr_interpretation ? `RR Interpretation = ${rr_interpretation}, ` : '';
 
 		// Tanda Vital Body Temperature
@@ -1376,17 +1404,11 @@ function autosize(){
 		// text_data += temperature_interpretation ? `Temp Interpretation = ${temperature_interpretation}, ` : '';
 
 		// Tanda Vital Oxygen Saturation
-		text_data += `Oxygen Saturation = ${oxygen_saturation}, `;
+		text_data += `SpO2 = ${oxygen_saturation}, \n`;
 		// text_data += oxygen_saturation_interpretation ? `OS Interpretation = ${oxygen_saturation_interpretation}, ` : '';
 
-		text_data += `Height/Length = ${height}, `;
-		text_data += `Weight = ${weight}, `;
-		text_data += `BMI = ${bmi}, `;
-		// text_data += bmi_interpretation ? `BW Interpretation = ${bmi_interpretation}, ` : '';
-		// text_data += head_circumference ? `Head Circumference = ${head_circumference}, ` : '';
-		// text_data += arm_circumference ? `Arm Circumference = ${arm_circumference}, ` : '';
-		// text_data += waist_circumference ? `Waist Circumference = ${waist_circumference}, ` : '';
-		// text_data += hip_circumference ? `Hip Circumference = ${hip_circumference}, ` : '';
+		text_data += waist_circumference ? `Waist Circumference = ${waist_circumference}, ` : '';
+
 		text_data += gcse ? `Eye Response = ${gcse}, ` : '';
 		text_data += gcsv ? `Verbal Response = ${gcsv}, ` : '';
 		text_data += gcsm ? `Motoric Response = ${gcsm}, ` : '';
