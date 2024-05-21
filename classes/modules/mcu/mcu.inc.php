@@ -6361,7 +6361,7 @@ class mcu extends modules
   {
 //    if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
-    $periode_id = $base->dbgetone("SELECT MAX(periode_id) FROM periode_tarif WHERE periode_start <= NOW()");
+    $periode_id = $base->dbgetone("SELECT MAX(periode_id) FROM periode_tarif WHERE periode_start <= NOW() AND is_active IS TRUE");
     $kategori_master = $this->get_var('kategori_master'); # bphid
     $did = $this->get_var('did', -1);
     $ttid = $this->get_var('ttid', 1);
