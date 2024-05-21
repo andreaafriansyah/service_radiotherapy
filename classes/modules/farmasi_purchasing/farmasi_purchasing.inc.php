@@ -9194,128 +9194,6 @@ class farmasi_purchasing extends modules
 		);
 		$addsql .= " AND {$tgl_field[$periode_type]}::date BETWEEN '$tgl1'::date AND '$tgl2'::date";
 
-		/*
-    $sql_old = "SELECT b.kode_spbgk AS kode_pr
-				, a.kode_spbgk_d AS kode_pr_d
-				, a.kode_brg
-				, c.nama_brg
-				, a.kode_satuan
-				, b.create_time::TIMESTAMP AS tgl_pr
-				, a.banyak AS qty_pr
-				, d.kode_po
-				, d.tgl_po::TIMESTAMP AS tgl_po
-				, d.qty_po
-				, d.keterangan_po
-				, d.harga_po
-				, d.kode_grn
-				, d.tgl_grn::TIMESTAMP AS tgl_grn
-				, d.qty_grn
-				-- APPROVAL PR
-				, p.approval_date::timestamp AS approval_pr_1
-				, q.approval_date::timestamp AS approval_pr_2
-				, r.approval_date::timestamp AS approval_pr_3
-				, s.approval_date::timestamp AS approval_pr_last
-				-- APPROVAL PR
-				-- APPROVAL PO
-				, d.approve_time::timestamp AS approval_po_1
-				, d.approve_time_t2::timestamp AS approval_po_2
-				, d.approve_time_t3::timestamp AS approval_po_3
-				-- APPROVAL PO
-				, b.keterangan AS keterangan_pr
-				, d.keterangan_grn
-				, g.nama_pabrik AS principal_brg
-				, d.supp_po
-				, c.kel_brg
-				, d.subtot_po
-				, d.diskon_po
-				, d.diskon_rp_po
-				, d.harga_grn
-				, d.subtot_grn
-				, d.diskon_rp_grn
-			FROM spb_gudang_kecil_d a
-			JOIN spb_gudang_kecil b ON b.kode_spbgk = a.kode_spbgk
-			JOIN mst_barang c ON c.kode_brg = a.kode_brg
-			JOIN mst_golongan f ON (f.kode_golongan=c.kode_golbrg $addJOIN)
-			LEFT JOIN mst_pabrik g ON c.kode_pabrik = g.kode_pabrik
-			$join_d JOIN (SELECT a.kode_brg, a.nomorpr_d
-					, b.kode_spbgb AS kode_po
-					, b.create_time::TIMESTAMP AS tgl_po
-					, a.banyak AS qty_po
-					, a.harga_satuan AS harga_po
-					, b.keterangan AS keterangan_po
-					-- APPROVAL PO
-					, b.approve_time
-					, b.approve_time_t2
-					, b.approve_time_t3
-					-- APPROVAL PO
-					, c.kode_grn
-					, c.qty_grn
-					, c.tgl_grn
-					, c.keterangan_grn
-					, f.nama_supp AS supp_po
-					, a.subtot AS subtot_po
-					, a.discount AS diskon_po
-					, a.discount_rp AS diskon_rp_po
-					, c.harga_grn
-					, c.subtot_grn
-					, c.diskon_rp_grn
-				FROM spb_gudang_besar_d a
-				JOIN spb_gudang_besar b ON b.po_id = a.po_id
-				$join_dc JOIN (
-					SELECT a.reff_code AS kode_grn
-						, a.kode_brg
-						, a.vol AS qty_grn
-						, a.create_time AS tgl_grn
-						, a.other_reff_code AS kode_po
-						, b.description AS keterangan_grn
-						, (a.debet / a.vol) AS harga_grn
-						, a.debet AS subtot_grn
-						, a.other_value AS diskon_rp_grn
-					FROM gl_transdetail a
-					JOIN gl_trans b ON b.gltid = a.gltid
-					WHERE a.gttid = 5 AND a.gttid_type = 1 AND a.trans_date::date >= '$tgl1'::date $addSQL_dc
-				) c ON b.kode_spbgb = c.kode_po AND a.kode_brg = c.kode_brg
-				LEFT JOIN mst_supplier f ON b.kode_supp = f.kode_supp
-				WHERE COALESCE(a.nomorpr_d, '') != '' AND b.tgl_spbgb::date >= '$tgl1'::date $addSQL_d
-			) d ON a.kode_spbgk_d = d.nomorpr_d AND a.kode_brg = d.kode_brg
-			-- APPROVAL PR
-			LEFT JOIN LATERAL (
-				SELECT pb.approval_date
-				FROM approval_proses_d pa 
-				INNER JOIN approval_proses pb ON pa.apid = pb.apid
-				WHERE a.kode_spbgk_d = pa.nomorpr_d AND pa.kode_brg = a.kode_brg
-					AND LEFT(pa.apidd_app_type, LENGTH(pa.apidd_app_type) - 1)::int = 1
-				LIMIT 1
-			)	p ON TRUE
-			LEFT JOIN LATERAL (
-				SELECT qb.approval_date
-				FROM approval_proses_d qa 
-				INNER JOIN approval_proses qb ON qa.apid = qb.apid
-				WHERE a.kode_spbgk_d = qa.nomorpr_d AND qa.kode_brg = a.kode_brg
-					AND LEFT(qa.apidd_app_type, LENGTH(qa.apidd_app_type) - 1)::int = 2
-				LIMIT 1
-			)	q ON TRUE
-			LEFT JOIN LATERAL (
-				SELECT rb.approval_date
-				FROM approval_proses_d ra 
-				INNER JOIN approval_proses rb ON ra.apid = rb.apid
-				WHERE a.kode_spbgk_d = ra.nomorpr_d AND ra.kode_brg = a.kode_brg
-					AND LEFT(ra.apidd_app_type, LENGTH(ra.apidd_app_type) - 1)::int = 3
-				LIMIT 1
-			)	r ON TRUE
-			LEFT JOIN LATERAL (
-				SELECT sb.approval_date
-				FROM approval_proses_d sa 
-				INNER JOIN approval_proses sb ON sa.apid = sb.apid
-				WHERE a.kode_spbgk_d = sa.nomorpr_d AND sa.kode_brg = a.kode_brg
-					AND LEFT(sa.apidd_app_type, LENGTH(sa.apidd_app_type) - 1)::int = -1
-				LIMIT 1
-			)	s ON TRUE
-			-- APPROVAL PR
-			WHERE b.is_purchase = 't' $addsql
-			ORDER BY b.tgl_spbgk DESC, b.kode_spbgk, c.nama_brg, d.tgl_po, d.kode_po, d.tgl_grn, d.kode_grn";
-		*/
-
 		$sql = "SELECT b.kode_spbgk AS kode_pr
 			, a.kode_spbgk_d AS kode_pr_d
 			, a.kode_brg
@@ -9323,18 +9201,18 @@ class farmasi_purchasing extends modules
 			, c.kel_brg
 			, e.nama_pabrik AS principal_brg
 			, a.kode_satuan
-			, b.create_time::TIMESTAMP AS tgl_pr
+			, TO_CHAR(b.create_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS tgl_pr
 			, a.banyak AS qty_pr
 			-- APPROVAL PR
-			, p.approval_date::timestamp AS approval_pr_1
-			, q.approval_date::timestamp AS approval_pr_2
-			, r.approval_date::timestamp AS approval_pr_3
-			, s.approval_date::timestamp AS approval_pr_last
+			, TO_CHAR(p.approval_date::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_pr_1
+			, TO_CHAR(q.approval_date::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_pr_2
+			, TO_CHAR(r.approval_date::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_pr_3
+			, TO_CHAR(s.approval_date::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_pr_last
 			-- APPROVAL PR
 			-- DATA PO
 			, b.keterangan AS keterangan_pr
 			, jb.kode_spbgb AS kode_po
-			, jb.create_time::TIMESTAMP AS tgl_po
+			, TO_CHAR(jb.create_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS tgl_po
 			, ja.banyak AS qty_po
 			, ja.harga_satuan AS harga_po
 			, jb.keterangan AS keterangan_po
@@ -9345,21 +9223,21 @@ class farmasi_purchasing extends modules
 			, ja.ppn AS ppn_po
 			, ja.ppnrp AS ppnrp_po
 			-- APPROVAL PO
-			, jb.approve_time AS approval_po_1
-			, jb.approve_time_t2 AS approval_po_2
-			, jb.approve_time_t3 AS approval_po_3
+			, TO_CHAR(jb.approve_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_1
+			, TO_CHAR(jb.approve_time_t2::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_2
+			, TO_CHAR(jb.approve_time_t3::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_3
 			-- APPROVAL PO
-			, hitung_durasi_tera(b.create_time::TIMESTAMP, jb.create_time::TIMESTAMP, 'id') as durasi_pr_po
+			, CEIL(EXTRACT(EPOCH FROM jb.create_time::TIMESTAMP - b.create_time::TIMESTAMP) / 86400) as durasi_pr_po
 			-- DATA PO
 			-- DATA GRN
 			, ka.reff_code AS kode_grn
 			, ka.vol AS qty_grn
-			, ka.create_time AS tgl_grn
+			, TO_CHAR(ka.create_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS tgl_grn
 			, kb.description AS keterangan_grn
 			, (ka.debet / ka.vol) AS harga_grn
 			, ka.debet AS subtot_grn
 			, ka.other_value AS diskon_rp_grn
-			, hitung_durasi_tera(jb.create_time::TIMESTAMP, ka.create_time::TIMESTAMP, 'id') as durasi_po_grn
+			, CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
 			-- DATA GRN
 		FROM spb_gudang_kecil_d a
 		JOIN spb_gudang_kecil b ON b.kode_spbgk = a.kode_spbgk
@@ -9467,7 +9345,6 @@ class farmasi_purchasing extends modules
         $kode_po = $rs->fields['kode_po'];
         $tgl_po = $rs->fields['tgl_po'];
         $qty_po = $rs->fields['qty_po'];
-        // $durasi_pr_po = $base->dbGetOne("SELECT AGE('$tgl_po', '$tgl_pr') -- ALL DATA PO");
         $durasi_pr_po = $rs->fields['durasi_pr_po'];
       }
       // E: ALL DATA PO NYA
@@ -9484,43 +9361,8 @@ class farmasi_purchasing extends modules
         $tgl_grn = $rs->fields['tgl_grn'];
         $qty_grn = $rs->fields['qty_grn'];
         $durasi_po_grn = $rs->fields['durasi_po_grn'];
-        // if (!empty($tgl_grn) && !empty($tgl_po))
-				// 	$durasi_po_grn = $base->dbGetOne("SELECT AGE('$tgl_grn', '$tgl_po') -- ALL DATA GRN");
       }
       // E: ALL DATA GRN NYA
-
-			/*
-      $kode_app = '';
-      $tgl_app = '';
-      $durasi_grn_app ='';
-      if ($rs->fields['kode_app'] != '')
-      {
-        $kode_app = $rs->fields['kode_app'];
-        $tgl_app = $rs->fields['tgl_app'];
-        $qty_app = $rs->fields['qty_app'];
-        if (!empty($tgl_app) && !empty($tgl_grn))
-					$durasi_grn_app = $base->dbGetOne("SELECT AGE('$tgl_app', '$tgl_grn') -- ALL DATA APP");
-      }
-			*/
-
-			/*
-      $kode_pay = '';
-      $tgl_pay = '';
-      $durasi_app_pay ='';
-      if ($rs->fields['kode_pay'] != '')
-      {
-        $kode_pay = $rs->fields['kode_pay'];
-        $tgl_pay = $rs->fields['tgl_pay'];
-        $qty_pay = $rs->fields['qty_pay'];
-        if (!empty($tgl_pay) && !empty($tgl_app))
-					$durasi_app_pay = $base->dbGetOne("SELECT AGE('$tgl_pay', '$tgl_app') -- ALL DATA PAY");
-      }
-			*/
-
-      $find = array("days", "day");
-      $replace = array("Hari", "Hari");
-      $durasi_pr_po = str_replace($find, $replace, $durasi_pr_po);
-      $durasi_po_gr = str_replace($find, $replace, $durasi_po_gr);
 
       $tpl->assignDynamic('row', array(
         'VNO'                 => $no++,
@@ -9528,7 +9370,6 @@ class farmasi_purchasing extends modules
         'VNAMA_BRG'           => $rs->fields['nama_brg'],
         'VBANYAK'             => $rs->fields['qty_pr'],
         'VKODE_SATUAN'        => $rs->fields['kode_satuan'],
-        // 'VTGL_SPBGK'          => $dp->dbtstamp2stringlong($tgl_pr),
         'VTGL_SPBGK'          => $tgl_pr,
         'VKODE_PO'            => $rs->fields['kode_po'],
         'VTANGGAL_PO'         => $tgl_po,
