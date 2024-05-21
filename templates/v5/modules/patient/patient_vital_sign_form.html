@@ -74,6 +74,14 @@
 		justify-content: end;
 		color: #a90329;
 	}
+
+	.min-h-100 {
+		min-height: 100px !important;
+	}
+
+	.d-inline {
+		display: inline !important;
+	}
 </style>
 <link rel="stylesheet" href="{RELPATH}/css/calendar2-blue.css">
 
@@ -116,6 +124,33 @@
 		</div>
 		
 		<div class="col-md-12">
+			<div class="ttv-accordion ui-accordion ui-widget ui-helper-reset" role="tablist">
+				<div class="">
+					<h6 class="ui-accordion-header ui-corner-top ui-state-default ui-accordion-icons ui-accordion-header-active ui-state-active" role="tab" id="ui-id-30" aria-controls="ui-id-31" aria-selected="true" aria-expanded="true" tabindex="0">
+						<div class="required d-inline">*</div>
+						<b>{{KELUHAN UTAMA}}</b>
+					</h6>
+					<div class="padding-10 ui-accordion-content ui-corner-bottom ui-helper-reset ui-widget-content ui-accordion-content-active" id="ui-id-31" aria-labelledby="ui-id-30" role="tabpanel" aria-hidden="false" style="display: block;">
+						<div class="row m-0">
+							<div class="col-md-12">
+								<label class="textarea textarea-resizable">
+									<label class="input">
+										<textarea
+											name="keluhan_utama"
+											id="keluhan_utama"
+											class="input editableform col min-h-100"
+											style="width: 100%;"
+											oninput="autosize();"
+										></textarea>
+									</label>
+								</label>
+							</div>
+						</div>
+					</div>
+				</div>
+				
+			</div>
+
 			<div class="ttv-accordion ui-accordion ui-widget ui-helper-reset" role="tablist">
 				<div class="">
 					<h6 class="ui-accordion-header ui-corner-top ui-state-default ui-accordion-icons ui-accordion-header-active ui-state-active" role="tab" id="ui-id-30" aria-controls="ui-id-31" aria-selected="true" aria-expanded="true" tabindex="0">
@@ -737,6 +772,23 @@
 <script src="{RELPATH}/js/plugin/moment/moment.min.js"></script>
 <script></script>
 <script type="text/javascript">
+function autosize(){
+	var text = $('.editableform');
+
+	text.each(function(){
+		$(this).attr('rows',1);
+		resize($(this));
+	});
+
+	text.on('input', function(){
+		resize($(this));
+	});
+	
+	function resize ($text) {
+		$text.css('height', 'auto');
+		$text.css('height', $text[0].scrollHeight+'px');
+	}
+}
 
 	$(() => {
 		$(".ttv-accordion").accordion({
@@ -782,16 +834,16 @@
 	});
 
 	$(document).off('click', '#cancelTtv').on('click', '#cancelTtv', function () {
-		if ('{from}' == 'ot_labor'){ closeModal('myModal2');}
-		else {
+		if ('{from}' == 'ot_labor'){
+			closeModal('myModal2');
+		} else {
 			closeModal();
-			$('#myModal .modal-dialog').removeClass('modal-xl');
 		}
 
 	});
 
     $(document).off('click', '#LOGTTV').on('click', '#LOGTTV', function() {
-		let modal = $(`<div class="modal-body">`).load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_log&pid={PID}&regpid={REGPID}`);
+		let modal = $(`<div class="modal-body">`).load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_log&pid={PID}&regpid={REGPID}&soap_nurse={soap_nurse}`);
 		openModal(modal, null, true);
 		$('#myModal .modal-dialog').removeAttr('style');
 		$('#myModal .modal-dialog').addClass('modal-xl');
@@ -836,42 +888,62 @@
 		if ( '{from}' == 'soap' )
 		{
 			var weight 				= $('#weight').val(),
-				height 				= $('#height').val(),
-				bmi 				= $('#bmi').val(),
-				bp 					= $('#bp').val(),
+				height 					= $('#height').val(),
+				bmi 						= $('#bmi').val(),
+				bp 							= $('#bp').val(),
 				bp_diastolik		= $('#bp_diastolik').val(),
-				rr 					= $('#rr').val(),
-				pr 					= $('#pr').val(),
+				rr 							= $('#rr').val(),
+				pr 							= $('#pr').val(),
 				temperature 		= $('#temperature').val();
 
-			var txt_data = '';
-			//txt_data += 'Weight = ' + (parseInt(weight) / 1000) + ', ';
-			txt_data += 'Weight = ' + parseInt(weight) + ', ';
-			txt_data += 'Height = ' + height + ', ';
-			txt_data += 'BMI = ' + bmi + ', ';
-			txt_data += 'BP Sistolik = ' + bp + ', ';
-			txt_data += 'BP Diastolik = ' + bp_diastolik + ', ';
-			txt_data += 'MAP = ' + map + ', ';
-			txt_data += 'RR = ' + rr + ', ';
-			txt_data += 'PR = ' + pr + ', ';
+			text_data += `Height/Length = ${height}, `;
+			text_data += `Weight = ${weight}, `;
+			text_data += `BMI = ${bmi}, \n`;
+			// text_data += bmi_interpretation ? `BW Interpretation = ${bmi_interpretation}, ` : '';
+			// text_data += head_circumference ? `Head Circumference = ${head_circumference}, ` : '';
+			// text_data += arm_circumference ? `Arm Circumference = ${arm_circumference}, ` : '';
+			// text_data += hip_circumference ? `Hip Circumference = ${hip_circumference}, ` : '';
+	
+			// Tanda Vital Blood Pressure
+			text_data += `BP Systolic = ${bp}, `;
+			// text_data += bp_interpretation ? `BP Interpretation = ${bp_interpretation}, ` : '';
+			text_data += `BP Diastolic = ${bp_diastolik}, `;
+			// text_data += bp_diastolik_interpretation ? `BP Diastolic Interpretation = ${bp_diastolik_interpretation}, ` : '';
+			// text_data += structure ? `Structure = ${structure}, ` : '';
+			text_data += `MAP = ${map}, \n`; //[TID: 57187]
+	
+			// Tanda Vital Heart Rate
+			text_data += `HR = ${pr}, `;
+			// text_data += pr_interpretation ? `PR Interpretation = ${pr_interpretation}, ` : '';
+	
+			// Tanda Vital Respiration Rate
+			text_data += `RR = ${rr}, `;
+			// text_data += rr_interpretation ? `RR Interpretation = ${rr_interpretation}, ` : '';
+	
+			// Tanda Vital Body Temperature
+			text_data += `Temp = ${temperature}, `;
+			// text_data += temperature_interpretation ? `Temp Interpretation = ${temperature_interpretation}, ` : '';
+	
+			// Tanda Vital Oxygen Saturation
+			text_data += `SpO2 = ${oxygen_saturation}, `;
+			// text_data += oxygen_saturation_interpretation ? `OS Interpretation = ${oxygen_saturation_interpretation}, ` : '';
 
+			text_data += waist_circumference ? `Waist Circumference = ${waist_circumference}, ` : '';
+	
 			if ('{gcs}' == 't')
 			{
-				var gcse		= $('#gcse').val(),
-					gcsm		= $('#gcsm').val(),
-					gcsv		= $('#gcsv').val(),
-					gcs			= $('#gcs').val(),
+				var gcse			= $('#gcse').val(),
+					gcsm				= $('#gcsm').val(),
+					gcsv				= $('#gcsv').val(),
+					gcs					= $('#gcs').val(),
 					pain_level 	= $('#pain_level').val();
 
-				txt_data += 'Temp = ' + temperature + ', ';
-				txt_data += 'E = ' + gcse + ', ';
-				txt_data += 'M = ' + gcsm + ', ';
-				txt_data += 'V = ' + gcsv + ', ';
-				txt_data += 'CGS = ' + gcs + ', ';
-				txt_data += 'Pain Level = ' + pain_level + ';';
+				text_data += gcse ? `Eye Response = ${gcse}, ` : '';
+				text_data += gcsv ? `Verbal Response = ${gcsv}, ` : '';
+				text_data += gcsm ? `Motoric Response = ${gcsm}, ` : '';
+				text_data += gcs ? `GCS Score = ${gcs}, ` : '';
+				// text_data += pain_level ? `Pain Level = ${pain_level}` : '';
 			}
-			else
-				txt_data += 'Temp = ' + temperature + ';';
 
 			/* set value to el */
 			$('#VITAL').editable('setValue', txt_data);
@@ -1142,14 +1214,16 @@
 						{
 							const { data: { ttv: [ttv], hasTTV } } = res;
 
+              if (!hasTTV) {
+								$('#entry_date').val(moment().format('DD-MM-Y'));
+								return false;
+							}
+
+							$('#keluhan_utama').val(ttv.keluhan_utama);
 							$('#height').val(ttv.height);
 							$('#weight').val(ttv.weight);
 							$('#bmi').val(ttv.bmi);
 							$('#bmi_interpretation').val(ttv.bmi_interpretation);
-
-							if (!hasTTV || '{from}' === 'observation') {
-								$('#entry_date').val(moment().format('DD-MM-Y'));
-							}
 
 							if (hasTTV && '{from}' !== 'observation') {
 								$('#entry_date').val(ttv.entry_time);
@@ -1197,10 +1271,19 @@
 		}
 
     if ($('#entry_date').val() === '' || $('#entry_time').val() === '') {
-      error = true;
       $.bigBox({
         title : "Data vital sign kosong",
         content : "Data Tanggal Pemeriksaan belum diisi",
+        color : "#E43C3A",
+        icon : "fa fa-warning shake animated"
+      });
+      return false;
+    }
+
+    if ($('#keluhan_utama').val() === '') {
+      $.bigBox({
+        title : "Data vital sign kosong",
+        content : "Data Keluhan Utama belum diisi",
         color : "#E43C3A",
         icon : "fa fa-warning shake animated"
       });
@@ -1291,47 +1374,49 @@
 		if ('{from}' == 'nurse_worklist') {
 			text_data += `Keluhan Utama = ${keluhan_utama}, `; 
 		}
-		
-		// Tanda Vital Blood Pressure
-		text_data += `BP Systolic = ${bp_sistolik}, `;
-		text_data += bp_interpretation ? `BP Interpretation = ${bp_interpretation}, ` : '';
-		text_data += `BP Diastolic = ${bp_diastolik}, `;
-		text_data += bp_diastolik_interpretation ? `BP Diastolic Interpretation = ${bp_diastolik_interpretation}, ` : '';
-		text_data += structure ? `Structure = ${structure}, ` : '';
-		text_data += `MAP = ${map}, `; //[TID: 57187]
-
-		// Tanda Vital Heart Rate
-		text_data += `Pulse Rate = ${pr}, `;
-		text_data += pr_interpretation ? `PR Interpretation = ${pr_interpretation}, ` : '';
-
-		// Tanda Vital Respiration Rate
-		text_data += `Respiration Rate = ${rr}, `;
-		text_data += rr_interpretation ? `RR Interpretation = ${rr_interpretation}, ` : '';
-
-		// Tanda Vital Body Temperature
-		text_data += `Temp = ${temperature}, `;
-		text_data += temperature_interpretation ? `Temp Interpretation = ${temperature_interpretation}, ` : '';
-
-		// Tanda Vital Oxygen Saturation
-		text_data += `Oxygen Saturation = ${oxygen_saturation}, `;
-		text_data += oxygen_saturation_interpretation ? `OS Interpretation = ${oxygen_saturation_interpretation}, ` : '';
 
 		text_data += `Height/Length = ${height}, `;
 		text_data += `Weight = ${weight}, `;
-		text_data += `BMI = ${bmi}, `;
-		text_data += bmi_interpretation ? `BW Interpretation = ${bmi_interpretation}, ` : '';
-		text_data += head_circumference ? `Head Circumference = ${head_circumference}, ` : '';
-		text_data += arm_circumference ? `Arm Circumference = ${arm_circumference}, ` : '';
+		text_data += `BMI = ${bmi}, \n`;
+		// text_data += bmi_interpretation ? `BW Interpretation = ${bmi_interpretation}, ` : '';
+		// text_data += head_circumference ? `Head Circumference = ${head_circumference}, ` : '';
+		// text_data += arm_circumference ? `Arm Circumference = ${arm_circumference}, ` : '';
+		// text_data += hip_circumference ? `Hip Circumference = ${hip_circumference}, ` : '';
+
+		// Tanda Vital Blood Pressure
+		text_data += `BP Systolic = ${bp_sistolik}, `;
+		// text_data += bp_interpretation ? `BP Interpretation = ${bp_interpretation}, ` : '';
+		text_data += `BP Diastolic = ${bp_diastolik}, `;
+		// text_data += bp_diastolik_interpretation ? `BP Diastolic Interpretation = ${bp_diastolik_interpretation}, ` : '';
+		// text_data += structure ? `Structure = ${structure}, ` : '';
+		text_data += `MAP = ${map}, \n`; //[TID: 57187]
+
+		// Tanda Vital Heart Rate
+		text_data += `HR = ${pr}, `;
+		// text_data += pr_interpretation ? `PR Interpretation = ${pr_interpretation}, ` : '';
+
+		// Tanda Vital Respiration Rate
+		text_data += `RR = ${rr}, `;
+		// text_data += rr_interpretation ? `RR Interpretation = ${rr_interpretation}, ` : '';
+
+		// Tanda Vital Body Temperature
+		text_data += `Temp = ${temperature}, `;
+		// text_data += temperature_interpretation ? `Temp Interpretation = ${temperature_interpretation}, ` : '';
+
+		// Tanda Vital Oxygen Saturation
+		text_data += `SpO2 = ${oxygen_saturation}, \n`;
+		// text_data += oxygen_saturation_interpretation ? `OS Interpretation = ${oxygen_saturation_interpretation}, ` : '';
+
 		text_data += waist_circumference ? `Waist Circumference = ${waist_circumference}, ` : '';
-		text_data += hip_circumference ? `Hip Circumference = ${hip_circumference}, ` : '';
+
 		text_data += gcse ? `Eye Response = ${gcse}, ` : '';
 		text_data += gcsv ? `Verbal Response = ${gcsv}, ` : '';
 		text_data += gcsm ? `Motoric Response = ${gcsm}, ` : '';
 		text_data += gcs ? `GCS Score = ${gcs}, ` : '';
-		text_data += pain_level ? `Pain Level = ${pain_level}` : '';
+		// text_data += pain_level ? `Pain Level = ${pain_level}` : '';
 
 		$(el).text(text_data);
-		debugger;
+		if ($('#CCHPI').length > 0) $('#CCHPI').val(keluhan_utama);
 
 		if ( '{from}' == 'ot_labor' ) {
 			$(el).val(weight);
@@ -1415,7 +1500,6 @@
 					else
 					{
 						closeModal();
-						$('#myModal .modal-dialog').removeClass('modal-xl');
 					}
 				} else {
 					console.log(d.msg);
@@ -1434,6 +1518,11 @@
 		else
 		{
 			$('#myModal').modal('hide');
+			if ($(el).length > 0) $(el).trigger('change');
+			if ($('#CCHPI').length > 0) {
+				$('#CCHPI').trigger('input');
+				$('#CCHPI').trigger('change');
+			}
 			/*closeModal();
 			$('#myModal .modal-dialog').removeClass('modal-xl');
 			$('#myModal .modal-dialog').removeClass('modal-lg');

@@ -36,7 +36,7 @@
 			$(document).off('click', '.lihat-ttv').on('click', '.lihat-ttv', function(){
 				const pvsid = $(this).data('pvsid');
 				const modal = $('<div class="modal-body">')
-					.load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_form&pid={PID}&regpid={REGPID}&pvsid=${pvsid}&from=log&gcs=t`, function(res, stat, xhr){});
+					.load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_form&pid={PID}&regpid={REGPID}&pvsid=${pvsid}&soap_nurse={soap_nurse}&from=log&gcs=t`, function(res, stat, xhr){});
 				openModal(modal, null, true);
 				$('#myModal .modal-dialog').removeAttr('style');
 				$('#myModal .modal-dialog').addClass('modal-xl');

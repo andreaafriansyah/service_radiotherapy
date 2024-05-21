@@ -384,47 +384,51 @@ var PatientNotes = {
           if (hasTTV) {
             let text_data = '';
 
+            text_data += `Height/Length = ${ttv.height}, `;
+            text_data += `Weight = ${ttv.weight}, `;
+            text_data += `BMI = ${ttv.bmi}, \n`;
+            // text_data += ttv.bmi_interpretation ? `BW Interpretation = ${ttv.bmi_interpretation}, ` : '';
+            // text_data += parseInt(ttv.head_circumference) ? `Head Circumference = ${ttv.head_circumference}, ` : '';
+            // text_data += parseInt(ttv.arm_circumference) ? `Arm Circumference = ${ttv.arm_circumference}, ` : '';
+            // text_data += parseInt(ttv.hip_circumference) ? `Hip Circumference = ${ttv.hip_circumference}, ` : '';
+
             // Tanda Vital Blood Pressure
             text_data += `BP Systolic = ${ttv.bp}, `;
-            text_data += ttv.bp_interpretation ? `BP Interpretation = ${ttv.bp_interpretation}, ` : '';
+            // text_data += ttv.bp_interpretation ? `BP Interpretation = ${ttv.bp_interpretation}, ` : '';
             text_data += `BP Diastolic = ${ttv.bp_diastolik}, `;
-            text_data += ttv.bp_diastolik_interpretation ? `BP Interpretation = ${ttv.bp_diastolik_interpretation}, ` : '';
-            text_data += ttv.structure ? `Structure = ${ttv.structure}, ` : '';
-            text_data += `MAP = ${ttv.map}, `; //[TID: 57187]
+            // text_data += ttv.bp_diastolik_interpretation ? `BP Interpretation = ${ttv.bp_diastolik_interpretation}, ` : '';
+            // text_data += ttv.structure ? `Structure = ${ttv.structure}, ` : '';
+            text_data += `MAP = ${ttv.map}, \n`; //[TID: 57187]
 
             // Tanda Vital Heart Rate
-            text_data += `Pulse Rate = ${ttv.pr}, `;
-            text_data += ttv.pr_interpretation ? `PR Interpretation = ${ttv.pr_interpretation}, ` : '';
+            text_data += `HR = ${ttv.pr}, `;
+            // text_data += ttv.pr_interpretation ? `PR Interpretation = ${ttv.pr_interpretation}, ` : '';
 
             // Tanda Vital Respiration Rate
-            text_data += `Respiration Rate = ${ttv.rr}, `;
-            text_data += ttv.rr_interpretation ? `RR Interpretation = ${ttv.rr_interpretation}, ` : '';
+            text_data += `RR = ${ttv.rr}, `;
+            // text_data += ttv.rr_interpretation ? `RR Interpretation = ${ttv.rr_interpretation}, ` : '';
 
             // Tanda Vital Body Temperature
             text_data += `Temp = ${ttv.temperature}, `;
-            text_data += ttv.temperature_interpretation ? `Temp Interpretation = ${ttv.temperature_interpretation}, ` : '';
+            // text_data += ttv.temperature_interpretation ? `Temp Interpretation = ${ttv.temperature_interpretation}, ` : '';
 
             // Tanda Vital Oxygen Saturation
-            text_data += `Oxygen Saturation = ${ttv.oxygen_saturation}, `;
-            text_data += ttv.oxygen_saturation_interpretation ? `OS Interpretation = ${ttv.oxygen_saturation_interpretation}, ` : '';
+            text_data += `SpO2 = ${ttv.oxygen_saturation}, \n`;
+            // text_data += ttv.oxygen_saturation_interpretation ? `OS Interpretation = ${ttv.oxygen_saturation_interpretation}, ` : '';
 
-            text_data += `Height/Length = ${ttv.height}, `;
-            text_data += `Weight = ${ttv.weight}, `;
-            text_data += `BMI = ${ttv.bmi}, `;
-            text_data += ttv.bmi_interpretation ? `BW Interpretation = ${ttv.bmi_interpretation}, ` : '';
-            text_data += parseInt(ttv.head_circumference) ? `Head Circumference = ${ttv.head_circumference}, ` : '';
-            text_data += parseInt(ttv.arm_circumference) ? `Arm Circumference = ${ttv.arm_circumference}, ` : '';
             text_data += parseInt(ttv.waist_circumference) ? `Waist Circumference = ${ttv.waist_circumference}, ` : '';
-            text_data += parseInt(ttv.hip_circumference) ? `Hip Circumference = ${ttv.hip_circumference}, ` : '';
+
             text_data += ttv.gcse ? `Eye Response = ${ttv.gcse}, ` : '';
             text_data += ttv.gcsv ? `Verbal Response = ${ttv.gcsv}, ` : '';
             text_data += ttv.gcsm ? `Motoric Response = ${ttv.gcsm}, ` : '';
             text_data += ttv.gcs ? `GCS Score = ${ttv.gcs}, ` : '';
-            text_data += ttv.pain_level ? `Pain Level = ${ttv.pain_level}` : '';
+            // text_data += ttv.pain_level ? `Pain Level = ${ttv.pain_level}` : '';
 
+            $('#CCHPI').val(ttv.keluhan_utama).trigger("input");
             $('textarea[name=VITAL]').text(text_data);
 
-            ttvText = 'Pemeriksaan Dasar / TTV Sudah Diisi';
+            // ttvText = 'Pemeriksaan Dasar / TTV Sudah Diisi';
+            ttvText = text_data;
             textColor = '';
           }
 
@@ -1664,9 +1668,10 @@ var PatientNotes = {
 					// $('#objective').editable('setValue',txt);
 				}else{
 					insertToPatientVitalSigns($('textarea[name=VITAL]'), true);
-					// var txt = $('textarea[name=VITAL]').text();
+					var txt = $('textarea[name=VITAL]').text();
 					// $('#VITAL').editable('setValue',txt);
-					$('#VITAL').removeClass('text-danger').editable('setValue', 'Pemeriksaan Dasar / TTV Sudah Diisi');
+					// $('#VITAL').removeClass('text-danger').editable('setValue', 'Pemeriksaan Dasar / TTV Sudah Diisi');
+					$('#VITAL').removeClass('text-danger').editable('setValue', txt);
 				}
 			}
 
