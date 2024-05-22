@@ -126,7 +126,7 @@
 		<div class="col-md-12">
 			<div class="ttv-accordion ui-accordion ui-widget ui-helper-reset" role="tablist">
 				<div class="">
-					<h6 class="ui-accordion-header ui-corner-top ui-state-default ui-accordion-icons ui-accordion-header-active ui-state-active" role="tab" id="ui-id-30" aria-controls="ui-id-31" aria-selected="true" aria-expanded="true" tabindex="0">
+					<h6 id="keluhan_utama_tab" class="ui-accordion-header ui-corner-top ui-state-default ui-accordion-icons ui-accordion-header-active ui-state-active" role="tab" id="ui-id-30" aria-controls="ui-id-31" aria-selected="true" aria-expanded="true" tabindex="0">
 						<div class="required d-inline">*</div>
 						<b>{{KELUHAN UTAMA}}</b>
 					</h6>
@@ -816,6 +816,10 @@ function autosize(){
         });
 
 		$('#phyisical_check_tab').click();
+    if ('{from}' == 'soap' && '{soap_nurse}' != 'yes') {
+			$('#keluhan_utama_tab').click();
+			$('#keluhan_utama_tab .required').remove();
+		}
 	})
 
 	/* weight & height change run fungsi_bmi */
@@ -1280,7 +1284,7 @@ function autosize(){
       return false;
     }
 
-    if ($('#keluhan_utama').val() === '') {
+    if ($('#keluhan_utama').val() === '' && '{from}' != 'soap' && '{soap_nurse}' != 'yes') {
       $.bigBox({
         title : "Data vital sign kosong",
         content : "Data Keluhan Utama belum diisi",
@@ -1416,7 +1420,6 @@ function autosize(){
 		// text_data += pain_level ? `Pain Level = ${pain_level}` : '';
 
 		$(el).text(text_data);
-		if ($('#CCHPI').length > 0) $('#CCHPI').val(keluhan_utama);
 
 		if ( '{from}' == 'ot_labor' ) {
 			$(el).val(weight);

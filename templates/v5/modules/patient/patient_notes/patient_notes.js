@@ -424,7 +424,8 @@ var PatientNotes = {
             text_data += ttv.gcs ? `GCS Score = ${ttv.gcs}, ` : '';
             // text_data += ttv.pain_level ? `Pain Level = ${ttv.pain_level}` : '';
 
-            $('#CCHPI').val(ttv.keluhan_utama).trigger("input");
+						$('#CCHPI').text(ttv.keluhan_utama);
+						autosize();
             $('textarea[name=VITAL]').text(text_data);
 
             // ttvText = 'Pemeriksaan Dasar / TTV Sudah Diisi';
