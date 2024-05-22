@@ -579,7 +579,9 @@ class resep_elektronik extends penggunaan_obat
     $cmbtiperacikan = $rs_cb->getmenu2('tipe_racikan','',false,false,0,'class="textbox" id="tipe_racikan" style="width:120px;"');
 
     $vpasien = $base->dbGetOne("SELECT (name_real||' '||coalesce(name_marga,'')) || '  [ ' ||EXTRACT(year from AGE(NOW(), date_birth)) || 'Tahun ]' AS nama  FROM person WHERE pid='$pid'");
-
+		if(strlen($vpasien) > 32) {
+        $vpasien = substr($vpasien, 0,32)."...";
+      }
 		$vpenjamin = $base->dbGetOne("SELECT COALESCE(b.ifirm_name,'UMUM') FROM regpatient a LEFT JOIN insurance_firm b ON (a.ifirm_id = b.ifirm_id) WHERE a.regpid = ".$regpid);	
 		
 		$rst = $base->dbQuery("SELECT b.ifirm_name FROM regpatient_insurance a JOIN insurance_firm b ON (a.ifirm_id = b.ifirm_id) WHERE a.regpid = ".$regpid);
