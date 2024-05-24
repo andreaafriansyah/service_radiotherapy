@@ -91,6 +91,11 @@
                             WHEN b.is_scan = 't' THEN b.link_scan 
                             ELSE b.link_askep 
                         END) AS link, 
+                        (CASE
+                            WHEN b.is_upload = 't' THEN a.data_json
+                            WHEN b.is_scan = 't' THEN a.data_json 
+                            ELSE NULL 
+                        END) AS data_json, 
                         b.is_form_builder
                         -- , a.is_final
                         , (CASE WHEN a.is_final IS TRUE OR age(now(), a.tanggal) > INTERVAL '2 hours' 
@@ -438,6 +443,7 @@
                 'REGPID'            => $regpid,
                 'REGNUM'            => $regnum,
                 'ALID'              => $alid,
+                'DISP_ADMIN'        => $this->S['userdata']->pid == 1 ? '' : 'none',
             ));
 
             # set javascript variable
@@ -513,10 +519,11 @@
 
         function sub_apiSaveUploadDocument (&$base) /*{{{*/
         {
-          global $_FILES;
+						global $_FILES;
             $pid = intval($this->get_var('pid'));
             $regpid = intval($this->get_var('regpid'));
             $alid = intval($this->get_var('alid'));
+            $file_title = $this->get_var('file_title');
             //$file = $this->get_var('uploadFile');
 
             /**

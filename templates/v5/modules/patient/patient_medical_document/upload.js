@@ -30,6 +30,9 @@ var DocsUpload = {
                       showPreview:true,
                       dragDrop:false,
                       formData: { pid: _PID, regpid: _REGPID, alid: _ALID },
+						onSubmit: function (e) {
+							this.formData.append('file_title', $('#file_title').val());
+						},
             onSuccess:function(files,data,xhr,pd)
             {
               //$("#eventsmessage").html($("#eventsmessage").html()+"<br/>Success for: "+JSON.stringify(data));
@@ -47,7 +50,6 @@ var DocsUpload = {
                     }
                 });
                 **/
-
 
   },
 };

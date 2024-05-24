@@ -54,8 +54,20 @@
 													<form action="" id="myfrm" enctype="multipart/form-data">
 														<fieldset class="margin-10">
 															<div class="row">
-																<section class="col col-lg-8">
-																	<label class="font-xs txt-color-blueLight"><strong>{{File Upload}}</strong></label>
+																<section class="col col-lg-2">
+																	<label class="txt-color-blueLight"><strong>{{Judul File}}</strong></label>
+																</section>
+																<section class="col col-lg-10">
+																	<label class="input" style="width: 100%;">
+																		<input type="text" id="file_title" class="form-control">
+																	</label>
+																</section>
+															</div>
+															<div class="row">
+																<section class="col col-lg-2">
+																	<label class="txt-color-blueLight"><strong>{{File Upload}}</strong></label>
+																</section>
+																<section class="col col-lg-10">
 																	<label class="input">
                                   <!--
 																		<input type="file" name="uploadFile" id="uploadFile" class="input-sm" />
@@ -65,13 +77,13 @@
 																</section>
 															</div>
 														</fieldset>
-<!--
-														<footer>
-															<button type="submit" class="btn btn-primary font-xs" id="btnUplDoc" onclick="$('#fileuploader').uploadFile();">{{Simpan}}</button>
+														<!-- 
+														<footer class="padding-10">
+															<button type="submit" class="btn btn-primary font-xs" style="margin-right: 4px;" id="btnUplDoc" onclick="$('#fileuploader').uploadFile();">{{Simpan}}</button>
 
 															<a class="btn btn-default font-xs" href="#m/patient/patient_medical_document/?pid={PID}&regnum={REGNUM}&regpid={REGPID}" id="btnBack">{{Batal}}</a>
 														</footer>
--->                            
+														-->
 													</form>
 												</div>
 												<!-- end widget content -->
