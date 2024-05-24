@@ -3742,7 +3742,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
                     INNER JOIN regpatient e ON d.regpid=e.regpid
                     INNER JOIN person f ON f.pid=e.pid
                     WHERE b.mytype=101 AND a.dp_reversed <> 0
-                ) d ON d.gajid=b.reff_id OR d.gaaid = b.subid
+                ) d ON d.gajid=b.reff_id AND d.gaaid = b.subid
                 WHERE a.gttid=21 AND DATE(a.trans_date) BETWEEN '$mydatesql1' AND '$mydatesql2' $addsql 
                 ORDER BY a.trans_date, a.gltid, b.gttid_type";
 		//echo '<pre>'.$sql.'</pre>';
