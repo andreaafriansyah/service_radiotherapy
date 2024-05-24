@@ -2670,8 +2670,11 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 	                             	$margin_rp = $hrg_stndr2 * ($margin_jual_persen) / 100;
 				                    $selling = $hrg_stndr2 * ($margin_jual_persen+100) / 100;
-				                    $selling = ($ppn_rj/100 * $selling) + $selling;
-                						if($margin_jual_persen == '') $margin_jual_persen=0; 
+														$cek_ppn_op = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_rj'");
+                            if($cek_ppn_op == 't'){
+                              $selling = ($ppn_rj/100 * $selling) + $selling;
+                            }
+														if($margin_jual_persen == '') $margin_jual_persen=0; 
 				                    if(($margin_jual_persen=='' OR $margin_jual_persen=='0') AND $rs_group->fields['fgid'] != 2 AND $rs_kelas->fields['hcid'] != 20 )
 				                    {
 //														echo $rs_group->fields['fgid'] ;
