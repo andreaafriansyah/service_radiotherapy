@@ -3,7 +3,7 @@
 <script type="text/javascript">
 function get_neworder()
 {
-  setTimeout("get_neworder()", 10000);
+  setTimeout("get_neworder()", 15000);
   //alert(1);
   var url = "?mod=bank_darah&cmd=getUpdateOrder";
   var data = "";
@@ -28,7 +28,7 @@ function get_neworder()
 }
 
 $(document).ready(function(){
-  setTimeout("get_neworder()", 10000);
+  setTimeout("get_neworder()", 15000);
   //soundManager.play('test');
     $("#legend-toggle").click(function(){
         $("#legend").slideToggle();
