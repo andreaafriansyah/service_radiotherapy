@@ -558,6 +558,10 @@
       $rec['pid'] = $pid;
       $rec['regpid'] = $regpid;
       $rec['alid'] = $alid;
+      $rec['data_json'] = json_encode(array(
+				'file_title' => $file_title,
+			));
+      $rec['create_id'] = $rec['modify_id'] = $_SESSION['userdata']->pid;
 
       $base->db->beginTrans();
       $ok = true;
