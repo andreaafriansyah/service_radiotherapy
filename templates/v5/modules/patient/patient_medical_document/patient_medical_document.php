@@ -71,7 +71,6 @@
 
         function sub_apiGetPatientDocs (&$base) /*{{{*/
         {
-            //$base->db->debug=true;
             $pid = intval($this->get_var('pid'));
             $regpid = intval($this->get_var('regpid'));
             $regnum = $this->get_var('regnum');
@@ -120,6 +119,7 @@
 										$judul_file = $data_json['file_title'];
                 } elseif ($rs->fields['is_form_builder']=='t') {
                     $file_loc = $base->kcfg['relpath'].'templates/'.$_SESSION['template']."/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid=$pid&regnum=&regpid=$regpid&adlid={$rs->fields['adlid']}";
+								}
 
                 if ($rs->fields['is_final'] == 't')
                 {
