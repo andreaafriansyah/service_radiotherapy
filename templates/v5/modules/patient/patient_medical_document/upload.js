@@ -33,7 +33,7 @@ var DocsUpload = {
             onSuccess:function(files,data,xhr,pd)
             {
               //$("#eventsmessage").html($("#eventsmessage").html()+"<br/>Success for: "+JSON.stringify(data));
-              location.assign("index5.php#m/patient/patient_medical_document/?pid="+_PID+"&regpid="+_REGPID+"&rnd="+(Math.floor(Math.random() * 10000) + 1));
+              location.assign("index5.php#m/patient/patient_notes/?pid="+_PID+"&regnum="+_REGNUM+"&regpid="+_REGPID+"&rnd="+(Math.floor(Math.random() * 10000) + 1));
             },                      
                 });
 

@@ -112,10 +112,13 @@
             $no = 1;
             while (!$rs->EOF)
             {
-			$regnum = $rs->fields['no_reg'];
-                if ($rs->fields['is_scan'] == 't')
+								$regnum = $rs->fields['no_reg'];
+								$judul_file = '';
+                if ($rs->fields['is_scan'] == 't') {
                     $file_loc = $rs->fields['data_askep'];
-                elseif ($rs->fields['is_form_builder']=='t')
+										$data_json = json_decode($rs->fields['data_json'], true);
+										$judul_file = $data_json['file_title'];
+                } elseif ($rs->fields['is_form_builder']=='t') {
                     $file_loc = $base->kcfg['relpath'].'templates/'.$_SESSION['template']."/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid=$pid&regnum=&regpid=$regpid&adlid={$rs->fields['adlid']}";
 
                 if ($rs->fields['is_final'] == 't')
@@ -134,6 +137,7 @@
                     $rs->fields['adlid'].'|'.$rs->fields['alid'].'|'.$pid.'|'.$regnum.'|'.$regpid.'|'.$rs->fields['is_scan'].'|'.$rs->fields['is_upload'].'|'.$rs->fields['link'].'|'.$rs->fields['link_print'].'|'.$rs->fields['is_form_builder'].'|'.$file_loc.'|'.$rs->fields['is_old_templates'].'|'.$rs->fields['is_final'],
                     date('F d, Y', strtotime($rs->fields['tanggal'])),
                     $rs->fields['listname'],
+                    $judul_file,
                     ($rs->fields['iform'] == '' ? '-' : $rs->fields['iform']),
                     $rs->fields['input_by'],
                     $rs->fields['adlid'].'|'.$rs->fields['butuh_verif'].'|'.$rs->fields['is_verif'].'|'.$this->S['userdata']->pid.'|'.$rs->fields['doctor_id'],

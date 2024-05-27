@@ -4563,7 +4563,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             return tpl;
           },
 
-          "targets": [5]
+          "targets": [6]
             },
 
         {
@@ -4642,11 +4642,11 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             return tpl;
           },
 
-          "targets": [7]
+          "targets": [8]
         },
 
         // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
-        { className: "text-center", "targets": [1, 3, 4, 5, 6] }
+        { className: "text-center", "targets": [1, 4, 5, 6, 7] }
       ]
     });
   },
@@ -4679,7 +4679,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
     $.ajax({
       url     : _PATH+'/modules/patient/patient_medical_document',
-      data    : { cmd: 'apiGetDocs', JWT: _JWT, pid: PID, regpid: REGPID, provider: provider },
+      data    : { cmd: 'apiGetDocs', JWT: _JWT, regnum: REGNUM, pid: PID, regpid: REGPID, provider: provider },
       type    : 'GET', /*typena bisana GET uy ga bisa POST*/
       dataType  : 'JSON',
 
