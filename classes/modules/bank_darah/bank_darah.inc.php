@@ -2934,10 +2934,11 @@ die();*/
                     // $ttid = $base->dbGetone("SELECT ttid FROM person WHERE pid=".$doctor_id);
                     $ttid = $base->dbGetone("SELECT ttid FROM person WHERE pid=".$tester_id);
                     //$cek_tarif = $base->dbGetOne("SELECT COALESCE(pttid,0) FROM poly_tdk_tarif WHERE hcid=0 AND fgid={$record['fgid']} AND ttid=$ttid AND ptiid=".$ptiid);
-                    
+
+										$hcid = $this->get_patient_default_hcid($base, $rs_reg->fields['regpid']);
                     $cek_tarif = $base->dbGetOne("SELECT COALESCE(pttid,0)
                                     FROM poly_tdk_tarif 
-                                    WHERE hcid=0  AND fgid={$rs_reg->fields['fgid']} AND ttid=$ttid AND ptiid = $ptiid 
+                                    WHERE hcid={$hcid} AND fgid={$rs_reg->fields['fgid']} AND ttid=$ttid AND ptiid = $ptiid 
                                         AND periode_start <= '".$periode_date."' AND COALESCE(tarif_tdk,0) > 0
                                         AND is_active = 't'
                                     ORDER BY periode_start DESC
