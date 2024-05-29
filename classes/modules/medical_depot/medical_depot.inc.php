@@ -2971,6 +2971,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
  
     if ($xls == 'yes')
     {
+    	$tpl = $base->_get_tpl('pharmacy_depot_lis_prn.html');
       $tpl->defineDynamicBlock(array('row','xlshide'));
       $tpl->Assign('xlshide','');
       header('content-type: application/vnd.ms-excel');

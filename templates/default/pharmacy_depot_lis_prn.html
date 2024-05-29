@@ -9,10 +9,12 @@
     .print_function { display: none; }
 </style>
 
+<!-- BEGIN DYNAMIC BLOCK: xlshide -->
 <div class="print_function">
     <input type="button" value="Print" onClick="window.print();">
     <input type="button" value="Close" onClick="window.close();">
 </div>
+<!-- END DYNAMIC BLOCK: xlshide -->
 
 <h1>{TITLE}</h1>
 
@@ -57,15 +59,15 @@
                 <td colspan="9">Keterangan : </td>
             </tr>
             <tr>
-                <td style="width: 10%; background-color: #ccffcc; height: 10px;"></td>
+                <td style="width: 10%; background-color: #ccffcc; height: 10px;">Terkirim</td>
                 <td style="width: 2%;"></td>
-                <td style="width: 20%;">sudah dilakukan pengiriman</td>
-                <td style="width: 10%; background-color: #FFFB40; height: 10px;"></td>
+                <td style="width: 20%;">: sudah dilakukan pengiriman</td>
+                <td style="width: 10%; background-color: #FFFB40; height: 10px;">Partial</td>
                 <td style="width: 2%;"></td>
-                <td style="width: 20%;">masih ada item outstanding</td>
-                <td style="width: 10%; background-color: #ffcce7; height: 10px;"></td>
+                <td style="width: 20%;">: masih ada item outstanding</td>
+                <td style="width: 10%; background-color: #ffcce7; height: 10px;">Dipesan</td>
                 <td style="width: 2%;"></td>
-                <td style="width: 20%;">belum dilakukan pengiriman</td>
+                <td style="width: 20%;">: belum dilakukan pengiriman</td>
             </tr>
         </tbody>
     </table>
