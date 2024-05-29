@@ -3362,8 +3362,25 @@ a.amount
     $tpl = $base->_get_tpl('one_var.html');
     $urladd = "?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid=";
     $key = strtolower($this->get_var('key'));*/
-	$tpl    = $base->_get_tpl('daftar_piutang_pegawai_settled.html');
-	$dp = new dateparse;
+		$is_print = $this->get_var('is_print') == 't';
+		$is_excel = $this->get_var('is_excel') == 't';
+
+		if ($is_print || $is_excel) {
+			$tpl = $base->_get_tpl('daftar_piutang_pegawai_settled_prn.html');
+			if ($is_excel) {
+				header('content-type: application/vnd.ms-excel');
+				header('Content-Disposition: attachment; filename=daftar_piutang_pegawai_settled.xls');
+				$this->no_format_money = true;
+
+				$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+				$tpl->assign('XLSHIDE', '');
+				$tpl->assign('XLSHIDE_2', '');
+			}
+			$this->info_rs($base, $tpl);
+		} else {
+			$tpl = $base->_get_tpl('daftar_piutang_pegawai_settled.html');
+		}
+		$dp = new dateparse;
 	
 		//$this->tpl =& $tpl;
 		$tgl1 	= $this->get_var('tgl1', date('d-m-Y'));
@@ -3432,7 +3449,7 @@ a.amount
    // echo "<pre>$sql1</pre>";
    $p = new TeraNavbar($base,'row');
             $p->show_page_num = true; //ngga ada nomor halaman biar querynya cepat ...
-            if ($this->get_var('xls') == 'yes')
+            if ($is_excel || $is_print)
             {
               $rs = $base->dbquery($sql1); //ngga ada paging
             }

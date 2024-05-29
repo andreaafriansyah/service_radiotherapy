@@ -33,6 +33,16 @@
 	{
 		NewWindow("print.php?mod=cc_process_nomenu&cmd=bukti_pembayaran_pegawai&gltid="+gltid+"&{SID}",'',1400,900,'yes');
 	}
+
+	function printHandler(mode = '')
+	{
+		let frm = $('#frm_main');
+		let mod = $('#frm_main');
+		let url = frm.serialize();
+		if (mode == 'xls') url += '&is_excel=t';
+		url = 'cetak.php?'+url;
+		popFullScreen2(url);
+	}
 </script>
 
 <div class="general-container">
@@ -69,7 +79,8 @@
         </div>
           <footer>
             <div class="left">
-                <input class="btn btn-default" type='button' value=" &nbsp; Ekspor Ke Excel &nbsp; " onClick="frm.xls.value='yes';frm.submit();" style="display:none" /> &nbsp;
+							<input class="btn btn-default" type="button" value="Print" onClick="printHandler();"/>
+							<input class="btn btn-default" type="button" value="Excel" onClick="printHandler('xls');"/>
             </div>
            <input class="btn btn-primary" type='submit' value=" Cari " onClick="frm.xls.value='';"/> &nbsp; 
         </footer>
