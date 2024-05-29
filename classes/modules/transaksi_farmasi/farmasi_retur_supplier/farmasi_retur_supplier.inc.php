@@ -4266,7 +4266,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
 
   	function sub_act_retur_potong_utang($base) /*{{{*/
     {
-//        $base->db->debug = true;
+    //  $base->db->debug = true;
       	loadclass('dateparse');
 								
 		$vmod = 'farmasi_retur_supplier';
@@ -4280,12 +4280,15 @@ class farmasi_retur_supplier extends transaksi_farmasi
           $tgl1 = date('Y-m-d H:i:s');
         //}
         $ket = $this->get_var("keterangan");
-				
+		
+				$ppn = $this->get_var('ppn');
+			
         $sendnum = $this->get_var("sendnum");
         $faktur = $this->get_var("faktur");
 			  $kodegrn = $this->get_var("kodegrn");
         $batch = $this->get_var("batch");
-        
+    
+				$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'");
         if (is_array($_SESSION['input_brg']))
         {
 				
@@ -4581,15 +4584,33 @@ class farmasi_retur_supplier extends transaksi_farmasi
                         }
                         else if($stat==2)
                         {
+
+														$ppn_val = ($val["subtotal"] * $ppn)/100;
+														$rec["coaid"] = $coaid_ppn;
+                            $rec["vol"] = 0;
+														$rec["debet"] = 0;
+														$rec["debet_curr"] = 0;
+                            $rec["credit"] = $ppn_val;
+                            $rec["credit_curr"] =$ppn_val;
+														$rec["subid"] = $val2["stock_id"];
+
+														$sql = "SELECT * FROM gl_transdetail WHERE gltdid=-999";
+                            $rs = $base->dbquery($sql);
+                            $sql = $base->db->getInsertSQL($rs,$rec);
+                            $ok = $base->dbquery($sql);
+
+														$rec["coaid"] = $coaid_2;
                             $rec["vol"] = ($kirim);
-                            $rec["debet"] = $val["subtotal"];
-                            $rec["debet_curr"] = $val["subtotal"];
+														$rec["credit"] = 0;
+                            $rec["credit_curr"] =0;
+                            $rec["debet"] = $val["subtotal"]+$ppn_val;
+                            $rec["debet_curr"] = $val["subtotal"]+$ppn_val;
                             $rec["reff_id"] = $val2["stock_id"];
 
-                        $sql = "SELECT * FROM gl_transdetail WHERE gltdid=-999";
-                        $rs = $base->dbquery($sql);
-                        $sql = $base->db->getInsertSQL($rs,$rec);
-                        $ok = $base->dbquery($sql);                                                   
+                        		$sql = "SELECT * FROM gl_transdetail WHERE gltdid=-999";
+                        		$rs = $base->dbquery($sql);
+                        		$sql = $base->db->getInsertSQL($rs,$rec);
+                        		$ok = $base->dbquery($sql);                                                   
 
                         }                       
                         
@@ -4740,12 +4761,15 @@ class farmasi_retur_supplier extends transaksi_farmasi
 		$dp = new dateparse;
 		$gltid = $this->get_var('gltid');
 	//if($_SESSION['userdata']->pid=='1')$base->db->debug=true;	
-		$sql_h = "SELECT * ,DATE(trans_date) as tgl_trans
-				  FROM gl_trans a , mst_supplier b
+		$sql_h = "SELECT * ,DATE(trans_date) as tgl_trans,c.name_real as nama
+				  FROM gl_trans a , mst_supplier b,person c
 				  WHERE a.gltid = ".$gltid."
-				  		AND a.coid = b.coid";
+				  		AND a.coid = b.coid AND a.create_id = c.pid";
 		$rsh = $base->dbquery($sql_h);
-		$nama = $base->dbGetOne("SELECT name_real FROM person WHERE pid=".$rsh->fields['create_id']);
+//		echo $rsh->fields['modify_id'];
+//		myprint_r($rsh->fields);
+//		$nama = $base->dbGetOne("SELECT name_real FROM person WHERE pid=".$rsh->fields['create_id']);
+//		$nama = $rsh->fields['nama'];
 		$tpl->assign(array(
 			'RETUR POTONG UTANG' => $base->getLang('RETUR POTONG UTANG'),
 			'Tanggal PO'        => $base->getLang('Tanggal PO'),
