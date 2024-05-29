@@ -1,0 +1,349 @@
+<!-- START payment_manual_ar_all.html -->
+<script type="text/javascript">
+function hitung_balance()
+{
+  var totdeb = 0.0;
+  var totother = 0.0;
+  var totdenda = 0.0;
+  var totadmin = 0.0;
+  var totpph = 0.0;
+  var totsurplus = 0.0;
+  //var totlain = 0.0;
+  var unbal = 0.0;
+  var ret;
+
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    totdeb += parseFloat(restoreMoneyValueFloat(MWJ_findObj('debet['+i+']')));
+    totother += parseFloat(restoreMoneyValueFloat(MWJ_findObj('other['+i+']')));
+    totdenda += parseFloat(restoreMoneyValueFloat(MWJ_findObj('denda['+i+']')));
+    totadmin += parseFloat(restoreMoneyValueFloat(MWJ_findObj('admin['+i+']')));
+    totpph += parseFloat(restoreMoneyValueFloat(MWJ_findObj('pph['+i+']')));
+          totsurplus += parseFloat(restoreMoneyValueFloat(MWJ_findObj('surplus['+i+']')));
+  }
+
+  unbal = totdeb;
+
+  ret = new Number(Math.round(totdeb*100000)/100000);
+
+  MWJ_findObj('tdeb').innerHTML = '<font color=red>' + float2FormatMoney(ret) + '</font>';
+
+  ret = new Number(Math.round(totother*100000)/100000);
+  MWJ_findObj('tother').innerHTML = '<font color=red>' + float2FormatMoney(ret) + '</font>';
+
+  ret = new Number(Math.round(totdenda*100000)/100000);
+  MWJ_findObj('tdenda').innerHTML = '<font color=red>' + float2FormatMoney(ret) + '</font>';
+
+  ret = new Number(Math.round(totadmin*100000)/100000);
+  MWJ_findObj('tadmin').innerHTML = '<font color=red>' + float2FormatMoney(ret) + '</font>';
+
+  ret = new Number(Math.round(totsurplus*100000)/100000);
+  MWJ_findObj('tsurplus').innerHTML = '<font color=red>' + float2FormatMoney(ret) + '</font>';
+
+
+  ret = new Number(Math.round(totpph*100000)/100000);
+  MWJ_findObj('tpph').innerHTML = '<font color=red>' + float2FormatMoney(ret) + '</font>';
+
+
+  ret = new Number(Math.round((totdeb+totother-totdenda-totadmin-totpph+totsurplus)*100000)/100000);
+  MWJ_findObj('tallpph').innerHTML = '<font color=red>' + float2FormatMoney(ret) + '</font>';
+
+}
+
+function chek_values(frm)
+{
+  var totdeb = 0.0;
+  var totcre = 0.0;
+  var unbal = 0.0;
+  var ret;
+
+  myRestoreMoney();
+
+        for (i=0; i < {NUMLINE}; i++)
+  {
+
+    var id_debet = document.getElementById('debet['+i+']');
+    var id_other = document.getElementById('other['+i+']');
+    var id_denda = document.getElementById('denda['+i+']');
+    var id_admin = document.getElementById('admin['+i+']');
+    var id_surplus = document.getElementById('surplus['+i+']');
+    var id_pph = document.getElementById('pph['+i+']');
+    var outs = document.getElementById('out['+i+']');
+
+        outs.value = restoreMoneyValueFloat(outs);
+
+          if (parseFloat(id_debet.value) > parseFloat(outs.value))
+          {
+
+                  alert('Jumlah Pembayaran Lebih besar dari Outstanding.');
+                  id_debet.focus();
+                  return false;
+          }else if (parseFloat(id_denda.value) > parseFloat(id_debet.value))
+          {
+
+                  alert('Jumlah Potongan Lebih besar dari Pembayaran.');
+                  id_debet.focus();
+                  return false;
+          }else if (parseFloat(id_admin.value) > parseFloat(id_debet.value))
+          {
+
+                  alert('Jumlah Administrasi Lebih besar dari Pembayaran.');
+                  id_debet.focus();
+                  return false;
+          }else if (parseFloat(id_pph.value) > parseFloat(id_debet.value))
+          {
+
+                  alert('Jumlah PPH Lebih besar dari Pembayaran.');
+                  id_debet.focus();
+                  return false;
+
+          } else if ((parseFloat(id_pph.value))+(parseFloat(id_denda.value)) > parseFloat(id_debet.value))
+          {
+
+                  alert('Jumlah Potongan + PPH Lebih besar dari Pembayaran.');
+                  id_debet.focus();
+                  return false;
+          }
+
+          float2FormatMoney_Multi(document.forms['frm'].outs);
+
+  }
+  if (!checkBlank(frm.cek)) return false;
+
+  if ( document.getElementById('is_pribadi').checked == true ) {
+
+         }else{
+           if (!checkBlank(frm.bank_id)) return false;
+        }
+  myRestoreMoney();
+
+
+  document.frm.savenow.value = 'Checking ...';
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    if (!checkBlankAndNumber(MWJ_findObj('debet['+i+']'))) return false;
+    totdeb += parseFloat(MWJ_findObj('debet['+i+']').value);
+  }
+
+  unbal = totdeb - totcre;
+
+  if (totdeb == 0)
+    {
+            if (confirm('Nilai transksi kosong. Tetap Simpan ?'))
+            {
+              document.frm.savenow.disabled = true;
+              document.frm.submit();
+        }
+    }
+    else
+    {
+            if (confirm('Save Transaksi ?'))
+            {
+              document.frm.savenow.disabled = true;
+              document.frm.submit();
+            }
+    }
+  document.frm.savenow.value = ' SAVE TRANS ';
+
+  myFormatMoney();
+  return false;
+
+}
+
+function myRestoreMoney()
+{
+  for (i=0; i < {NUMLINE}; i++)
+  {
+    var id_debet = document.getElementById('debet['+i+']');
+    var id_other = document.getElementById('other['+i+']');
+    var id_denda = document.getElementById('denda['+i+']');
+    var id_admin = document.getElementById('admin['+i+']');
+    var id_pph = document.getElementById('pph['+i+']');
+    var id_surplus = document.getElementById('surplus['+i+']');
+
+    id_debet.value = restoreMoneyValueFloat(id_debet);
+    id_other.value = restoreMoneyValueFloat(id_other);
+    id_denda.value = restoreMoneyValueFloat(id_denda);
+    id_admin.value = restoreMoneyValueFloat(id_admin);
+    id_surplus.value = restoreMoneyValueFloat(id_surplus);
+    id_pph.value = restoreMoneyValueFloat(id_pph);
+  }
+}
+
+function myFormatMoney()
+{
+  for (i=0; i < {NUMLINE}; i++)
+  {
+
+    var id_debet = document.getElementById('debet['+i+']');
+    var id_other = document.getElementById('other['+i+']');
+    var id_denda = document.getElementById('denda['+i+']');
+    var id_surplus = document.getElementById('surplus['+i+']');
+    var id_pph = document.getElementById('pph['+i+']');
+
+    float2FormatMoney_Multi(document.forms['frm'].id_debet);
+        float2FormatMoney_Multi(document.forms['frm'].id_other);
+        float2FormatMoney_Multi(document.forms['frm'].id_denda);
+          float2FormatMoney_Multi(document.forms['frm'].id_surplus);
+        float2FormatMoney_Multi(document.forms['frm'].id_pph);
+  }
+}
+
+function cancelPayment(cbiid,gltid) {
+    if(confirm('Data Payment akan dihapus ?'))
+        window.location.replace('?mod=report_company_bill&cmd=act_cancel_ar_payment&cbiid='+cbiid+'&gltid='+gltid);
+}
+
+function getOut(no,obj){
+  var num = restoreMoneyValueFloat(document.getElementById('out['+no+']'));
+  obj.value = num;
+  float2FormatMoney_Multi(obj);
+  hitung_balance();
+}
+
+function cekPribadi(){
+     if ( document.getElementById('is_pribadi').checked == true ) {
+                $("select[name='bank_id']").css('pointer-events','none');
+                $("select[name='bank_id']").css('background-color','#eee');
+            }else{
+                 $("select[name='bank_id']").css('pointer-events','');
+                 $("select[name='bank_id']").css('background-color','#fff');
+                   }
+}
+</script>
+<div class='general-container'>
+        <form class='forms' name='frm' id='frm' method="post" action="?mod=report_company_bill_noheader&cmd=act_payment_manual_ar_all" onSubmit="myRestoreMoney();" >
+                <header>{TITLE} {VGL}</header>
+
+                <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>Doc. ID#</label>
+                    <span>{DOCID}</span>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Currency</label>
+                    <span>IDR</span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Doc. Date</label>
+                    <input class="float" style="width: 80%; text-align: center;" type=text class=textbox name="trans_date" value="{TRANS_DATE}" size=11 maxlength=10>
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('trans_date', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Costumer</label>
+                    {SUPP}
+                    <input type='hidden' name='coid' id='coid' value='{VCOID}'/>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Bank</label>
+                    {BANK}
+                </div>
+            </fieldset>
+            <fieldset class="fth" hidden>
+                    <div>
+                       <label>Coa Bank Diarahkan Ke Piutang Pasien Pribadi</label>
+                       <input type="checkbox" id="is_pribadi" name="is_pribadi" value="t" onchange="cekPribadi();">
+                    </div>
+            </fieldset>
+            <div class='clear-fix'></div>
+            <fieldset class="thd">
+                <div>
+                    <label>A/R - TAX</label>
+                    {CB_AR_TAX}
+
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Short Text</label>
+                    <input type=text size=50 maxlength=50 class=textbox name="description" value="{DESC}">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Doc. Transfer</label>
+                    <input type=text size=50 maxlength=50 class=textbox name="cek" value="{CEK}">
+                </div>
+            </fieldset>
+        </div>
+
+        <table width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th width="20%" align="center">Description</td>
+                    <th width="10%" align="center">Invoice#</td>
+                    <th width="15%" align="center">Outstanding (IDR)</td>
+                    <th width="15%" align="center">Amount (IDR)</td>
+                    <th align="center">Penerimaan (IDR)</td>
+                    <th align="center">Potongan  (IDR)</td>
+                    <th align="center">Administrasi  (IDR)</td>
+                    <th align="center" style='display:none'>Surplus (IDR)</td>
+                    <th width="15%" align="center">A/R-TAX (IDR)</td>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <input type='hidden' name="gaaid[{VNO}]" id="gaaid[{VNO}]" value="{VGAAID}"/>
+                <input type='hidden' name="coaid[{VNO}]" id="coaid[{VNO}]" value="{VCOAID}"/>
+                <tr>
+                        <td><textarea name="descdetail[{VNO}]" id="descdetail[{VNO}]" style="resize: none">{VDESCRIPTION}</textarea></td>
+                        <td><input type='text' value='{VINVOICE}' name='invoice[{VNO}]' id='invoice[{VNO}]' readonly /></td>
+                        <td><input type='text' value='{VOUT}' name='out[{VNO}]' id='out[{VNO}]' style="text-align:right" /></td>
+                        <td><input type="text" id="debet[{VNO}]" onKeyUp="entryFormatMoneyFloat(this)" style="text-align:right" name="debet[{VNO}]" value="{VAMOUNT2}" size="15"  onBlur="hitung_balance();" onclick="getOut({VNO},this);"/>
+                        </td>
+                        <td>
+                            <input type='text' name="other[{VNO}]" onKeyUp="entryFormatMoneyFloat(this)" id="other[{VNO}]" style="text-align: right;" value="{VOTHER}" onBlur="hitung_balance();"/>
+                                        <div> COA Penerimaan : {VCMOTHER} </div>
+                        </td>
+                        <td><input type='text' name="denda[{VNO}]" onKeyUp="entryFormatMoneyFloat(this)" id="denda[{VNO}]" style="text-align:right" value="{VPOT}" onBlur="hitung_balance();"/>
+                                        <div> COA Potongan : {VCMDISC} </div>
+                        </td>
+                        <td><input type='text' name="admin[{VNO}]" onKeyUp="entryFormatMoneyFloat(this)" id="admin[{VNO}]" style="text-align:right" value="{VADM}" onBlur="hitung_balance();"/>
+                                        <div> COA Administrasi : {VCMADMIN} </div>
+                        </td>
+                        <td style='display:none'><input type='text' name="surplus[{VNO}]" onKeyUp="entryFormatMoneyFloat(this)" id="surplus[{VNO}]" style="text-align:right" value="{VSURPLUS}" onBlur="hitung_balance();"/>
+                        <div> COA Surplus : {VCMSURPLUS} </div>
+                        </td>
+                        <td><input type='text' name="pph[{VNO}]" onKeyUp="entryFormatMoneyFloat(this)" id="pph[{VNO}]" style="text-align:right" value="{VARTAX}" onBlur="hitung_balance();"/></td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+            <tfoot>
+                <tr>
+                        <td colspan='3' align='right'>TOTAL</td>
+                        <td align='right'><font id='tdeb' name='tdeb'>0</font></td>
+                        <td align='right'><font id='tother' name='tother'>0</font></td>
+                        <td align='right'><font id='tdenda' name='tdenda'>0</font></td>
+                        <td align='right'><font id='tadmin' name='tadmin'>0</font></td>
+                        <td align='right' style='display:none'><font id='tsurplus' name='tsurplus'>0</font></td>
+                        <td align='right'><font id='tpph' name='tpph'>0</font></td>
+                </tr>
+                <tr>
+                        <td colspan="3" align='center'> T O T A L   Dikeluarkan Kas/Bank   ( Amount + Penerimaan - Potongan - Admin - A/R TAX) </td>
+                        <td colspan="5" align='center'> <font id='tallpph' name='tallpph'>0</font> </td>
+                </tr>
+            </tfoot>
+          </table>
+
+          <footer>
+            <div style='float:left'>
+              <input class="btn btn-default" type="button" value="Cancel Payment" style='display:{VDISPBTN2}' onClick="cancelPayment({CBIID},{GLTID});" >
+            </div>
+                <input class="btn btn-primary" type=button name="savenow" value=" SAVE TRANS " onCLick="chek_values(frm);" style='display:{VDISPBTN}'>
+          </footer>
+        </form>
+</div>
+
+<script language="javascript">myFormatMoney();
+{ONLOAD}
+</script>
+<!-- END payment_manual_ar_all.html -->

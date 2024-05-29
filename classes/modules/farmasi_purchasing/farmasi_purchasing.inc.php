@@ -6959,7 +6959,7 @@ class farmasi_purchasing extends modules
         //sfii : tambah c.kode_pabrik ,
         $sql = "SELECT  (b.kode_spbgb || COALESCE(b.project_code, '')) AS kode_spbgb, b.tgl_spbgb, b.request_ddate AS tgl_kirim, b.term, b.keterangan,
                   (c.nama_brg || '' || (CASE WHEN COALESCE(f.status_item, 2) = 2 THEN '' ELSE ' <font color=''red''>[ CITO ]</font>' END)) AS nama_brg,
-                  a.*, d.nama_supp, d.alamat_supp, d.tlp, e.fmtcode, d.fax, d.kontak_person ,b.pic_terima,b.alamat_pengiriman, b.diskon_final, c.komposisi, c.ketbrg,
+                  a.*, d.nama_supp, d.alamat_supp, d.tlp, e.fmtcode, d.fax, d.kontak_person ,b.pic_terima,b.alamat_pengiriman, b.diskon_final, c.komposisi, COALESCE(c.dosis,'')||' '||COALESCE(c.satuan_dosis,'') as ketbrg,--c.ketbrg,
                   b.is_po_turunan, (CASE WHEN g.isikecil = 1 THEN NULL ELSE g.isikecil || ' ' || c.kode_satuan END) AS sat_kecil, h.is_consignee
                   , a.tipe_barang AS tipenya,  d.izin_edar, c.ijin_edar, i.otoritas_d AS unit, f.kode_spbgk, c.kel_brg, h.is_fixed_asset
 									, b.approve_time_t3

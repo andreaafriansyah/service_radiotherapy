@@ -902,11 +902,18 @@ class resep_elektronik extends penggunaan_obat
         $addGudang = " AND kode_otoritas_d IN (128,225,227)";
       else
         $addGudang = " AND kode_otoritas_d IN (128,225,227)";*/
-
+			 $dept_id = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid=".$regpid);
       if($type_data=='2'){
 				$list_gudang = $base->dbgetone("SELECT setup_value FROM global_setup WHERE setup_name = 'gudang_op'");
 				$list_gudang = str_replace('111','0',$list_gudang);
+				if($dept_id!=18){
+					$list_gudang = str_replace('111','0',$list_gudang);
+				}
 				//$list_gudang = str_replace('77','0',$list_gudang);
+
+				if (($from == 'newsoap' || $from == 'medication') && $dept_id != 18) { // TODO KHUSUS RAJAL DARI SOAP DAN MEDICATION CUMAN FARMASI RAJAL
+					$list_gudang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_op'");
+				}
       }else
 				$list_gudang = $base->dbgetone("SELECT setup_value FROM global_setup WHERE setup_name = 'gudang_ip'");
 

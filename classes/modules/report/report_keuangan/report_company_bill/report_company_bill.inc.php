@@ -23327,6 +23327,224 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 	
 	function sub_list_jurnal_manual_ar($base) /*{{{*/
   {
+      $xls   = $this->get_var('xls');
+      if($xls == 't'){
+        header('content-type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment; filename=list_manual_ar.xls');
+        $tpl = $base->_get_tpl('list_manual_ar_excel.html');
+      }else{
+        $tpl = $base->_get_tpl('list_manual_ar.html');
+      }
+
+      $tpl->defineDynamicBlock('row');
+      //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+      $tgl1      = $this->get_var('tgl1',date('d-m-Y'));
+      $tgl2      = $this->get_var('tgl2',date('d-m-Y'));
+      $kode_costumer = $this->get_var('kode_costumer');
+      $invoice   = $this->get_var('invoice');
+      $kode_ap   = trim($this->get_var('kode_ap'));
+      $is_paid   = $this->get_var('is_paid');
+      $keterangan   = $this->get_var('keterangan');
+
+      $urladd = '#';
+      $urladd2 = "?mod=report_company_bill&inp=list_manual_ar&cmd=payment_manual_ar&__submenu=1";
+      $urladd3 = "?mod=report_company_bill&inp=list_manual_ar&cmd=cancel_payment_manual_ar&mystatus=0&__submenu=1";
+      $urladd4 = "?mod=accounting_noheader&cmd=detail_jurnal";
+
+      $sql   = "select a.nama_costumer ||'...'||kode_costumer,a.coid from mst_costumer a";
+      $rssup = $base->dbquery($sql);
+
+      $tpl->assign(array(
+            //'TITLES'        => 'List Manual Jurnal AR',
+                'TITLES'        => $base->GetLang('DAFTAR JURNAL PIUTANG (MANUAL)'),
+            'tgl_awal'      => $base->GetLang('Awal Duedate'),
+            'tgl_akhir'     => $base->GetLang('Akhir Duedate'),
+            'Invoice'       => $base->getLang('Faktur /  Tagihan'),
+            'Has been paid' => $base->getLang('Sudah Dibayar'),
+            //'Outstanding'   => ($is_paid=='1')?$base->getLang('Payment'):$base->getLang('Outstanding'),
+                'Outstanding'   => ($is_paid=='1')?$base->getLang('Payment'):$base->getLang('Tunggakan Tagihan'),
+            'AP/GL'         => ($is_paid=='1')?'GL#':'AR#',
+            'SV_INVOICE'    => $invoice,
+            'SVKETERANGAN'    => $keterangan,
+            'vtgl1'         => $tgl1,
+            'vtgl2'         => $tgl2,
+            'VCB_COSTUMER'  => $rssup->getMenu2('kode_costumer',$kode_costumer,true,0,true,'id="kode_costumer"'),
+            'SV_AP'         => $kode_ap,
+            'IS_CHECKED'    => ($is_paid=='1')?'checked="checked"':'',
+            'SID'           => MYSID ,
+            'VDISP1'            => (($is_paid != '1' && $is_paid != '') || $kode_costumer != "" || $keterangan != "") ? "" : "none",
+      ));
+
+      $op_where = "";
+
+      if($kode_costumer!='')
+        $op_where .= " AND a.coid=$kode_costumer ";
+
+      if($invoice!='')
+        $op_where .= " AND a.mynote='$invoice' ";
+
+      if($keterangan!='')
+        $op_where .= " AND a.ref_text LIKE '%$keterangan%' ";
+
+      if($kode_ap!='')
+        $op_where .=" AND format_inv(ref_id,mydate)='$kode_ap'";
+
+      if(($tgl1!='') AND ($tgl2!=''))
+        $op_where .= " AND DATE(duedate) BETWEEN DATE('$tgl1') AND DATE('$tgl2') ";
+          
+       if($is_paid!='1')
+    {
+    $sql = "SELECT DISTINCT a.gaaid, a.coid, TO_CHAR(mydate, 'DD-MM-yyyy') AS mydate, TO_CHAR(duedate, 'DD-MM-yyyy') AS duedate
+                    , format_inv(ref_id,mydate) AS apcode ,a.mynote , co.nama_costumer||' --'||co.kode_costumer AS coname,
+                    format_money(a.myamount+a.ppn_amount) AS original, format_money((a.myamount+a.ppn_amount)-a.total_payment) AS myamount,
+                    CASE WHEN a.gcid=0 AND a.total_payment<a.myamount   THEN
+                      --'<input type=\"button\" name=\"Out\" value=\"Create Payment\" class=\"btn btn-primary\" onClick=''location.replace(\"$urladd2&gaaid='||a.gaaid||'&coid='||a.coid||'&".MYSID."\") ''>' || '&nbsp;'
+                        ''
+                                          WHEN a.gcid>0 AND a.total_payment=0  THEN
+                      --'<input type=\"button\" name=\"Out\" value=\"Create Payment\" class=\"btn btn-primary\" onClick=''location.replace(\"$urladd2&gaaid='||a.gaaid||'&coid='||a.coid||'&read='||1||'&".MYSID."\") ''>' || '&nbsp;'
+                        ''
+                      WHEN a.gcid>0 AND a.total_payment<a.myamount_curr   THEN
+                      --'<input type=\"button\" name=\"Out\" value=\"Create Payment\" class=\"btn btn-primary\" onClick=''location.replace(\"$urladd2&gaaid='||a.gaaid||'&coid='||a.coid||'&".MYSID."\") ''>' || '&nbsp;'
+                        ''
+                      ELSE '&nbsp' END ||
+                    (CASE WHEN a.total_payment = 0 THEN
+                    ('<input type=\"button\" name=\"cancel\" value=\"Cancel Invoice\" class=\"btn btn-primary\" OnClick=\"if(confirm(''*************** Cancel Invoice ? ***************'')) location.replace(''$urladd3&gaaid='||a.gaaid||'&coid='||a.coid||'&gltid='||c.gltid||'&".MYSID."''); \">')
+                    ELSE ('&nbsp;') END) AS action,a.ref_text
+                    FROM mst_costumer co LEFT JOIN gl_ap_ar a ON a.coid=co.coid
+                    LEFT JOIN gl_trans c ON c.reff_id=a.gaaid
+                                        left join ( select b.ref_id as gaaid, sum(b.debet) as payed, sum(b.debet_curr) as payed_curr
+                               from cashbank_inoutdetail b
+                               left join cashbank_inout c on b.cbiid=c.cbiid
+                               where c.cbitype=2 and c.cbistatus=4
+                               group by b.ref_id ) d on d.gaaid=a.gaaid
+                    WHERE c.gttid=63 AND (CASE WHEN a.gcid=0 THEN (a.myamount-coalesce(d.payed, 0))
+                    WHEN a.gcid>0 THEN (a.myamount_curr-coalesce(d.payed_curr, 0)) END) > 0
+                    and a.mytype=1 {$op_where} ORDER BY co.nama_costumer||' --'||co.kode_costumer ASC ,a.ref_text,mydate DESC";
+      }
+      else
+      {
+        $sql = "SELECT a.gaaid, a.coid,  TO_CHAR(mydate, 'DD-MM-yyyy') AS mydate,TO_CHAR(duedate, 'DD-MM-yyyy') AS duedate,
+                      format_inv(ref_id,mydate) AS apcode,a.mynote,b.nama_costumer||' --'||b.kode_costumer AS coname,format_money(a.myamount+a.ppn_amount) AS original,
+                       format_money((a.myamount+a.ppn_amount)-a.total_payment) AS myamount,format_money(a.total_payment) AS total_payment,
+                       format_money(d.payed) AS payed,
+                      '<input type=\"button\" name=\"cancel\" value=\"Cancel Payment\" class=\"btn btn-primary\" onclick=''location.replace(\"$urladd2&gaaid='||a.gaaid||'&coid='||a.coid||'&gltid='||c.gltid||'&cbiid='||d.cbiid||'&read='||2||'&".MYSID."\") ''>' || ' ' ||'<input type=\"button\" name=\"print\" value=\"Print\" class=\"btn btn-default\" onclick=''NewWindow(\"$urladd4&gltid='||c.gltid||'&".MYSID."\") ''>' AS action,a.ref_text
+              FROM (select bb.ref_id as gaaid, bb.cbiid, sum(bb.debet) as payed,sum(bb.debet_curr) as payed_curr
+                    from cashbank_inoutdetail bb
+                    inner join cashbank_inout cc on bb.cbiid=cc.cbiid
+                    where cc.cbitype=2 and cc.cbistatus=4 group by bb.ref_id, bb.cbiid
+                    ) d
+              INNER JOIN gl_ap_ar a ON(d.gaaid=a.gaaid)
+              INNER JOIN gl_trans c ON c.cbiid=d.cbiid
+              LEFT JOIN mst_costumer b ON b.coid=a.coid
+              where c.gttid=65
+              AND a.mytype =1
+              AND a.total_payment <> 0 AND c.cbiid is not null   {$op_where}
+              ORDER BY b.nama_costumer||' --'||b.kode_costumer ASC ,a.ref_text,mydate DESC";
+      }
+
+
+                foreach($this->P as $k => $v)
+                {
+                        $add_link .= "&".$k."=".$v;
+                }
+
+                foreach($this->Q as $k => $v)
+                {
+                        if($k!='row' && $k!='mod' && $k!='cmd')
+                        $add_link .= "&".$k."=".$v;
+                }
+                $row = $this->get_var('row',0);
+                $link = '&mod='.$this->get_var('mod').'&cmd='.$this->get_var('cmd').''.$add_link;
+                global $QUERY_STRING;
+                $QUERY_STRING = $link;
+                $p = new TeraNavbar($base);
+                $p->show_page_num=false;
+
+                if($xls == 't'){
+                        $rs = $base->dbQuery($sql);
+                }else{
+                        $rs = $p->Execute($sql,'500','500');
+                }
+
+                $l = "";
+                $links = $p->getlinks("all", "on");
+                for ($y = 0; $y < count($links); $y++)
+                {
+                         $l .= $links[$y] . "&nbsp;&nbsp;";
+                }
+
+
+                $tpl->assign('PREVNEXT',$l);
+
+      if($rs->EOF)
+        $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
+
+      $no = 1;
+      while(!$rs->EOF)
+      {         //($is_paid=='1')?$rs->fields['kodegl']:
+                //$asa=$rs->fields['gaaid'];var_dump($asa);
+
+                $checkbox = "";
+
+                        if ( $kode_costumer != '' || $keterangan !=''){
+                                if ( $is_paid != '1' || $is_paid == '') {
+
+                                        $non_cancel = "f";
+
+                                        if ( $rs->fields['original'] != $rs->fields['myamount'] ) {
+                                                $non_cancel = "t";
+                                        }
+
+                                        if($is_paid=='1'){
+                                                $tunggakan = str_replace('.', '', $rs->fields['payed']);
+                                        }else{
+                                                $tunggakan = str_replace('.', '', $rs->fields['myamount']);
+                                        }
+
+                                        $checkbox = "<input type='checkbox' class='check_invoice' value='".$rs->fields['gaaid']."' data-noncancel='".$non_cancel."' data-ori='".str_replace('.', '', $rs->fields['original'])."' data-tunggakan='".$tunggakan."' onClick='hitung_total(this,".str_replace('.', '', $rs->fields['original']).",".$tunggakan.")' />";
+                                }else{
+                                /*$checkbox = "<input type='checkbox' class='check_invoice' value='".$rs->fields['cbiid']."_".$rs->fields['gltid']."'/>";*/
+                                        $checkbox = "";
+                                }
+                        }
+
+                        if ( $is_paid == '1') {
+                                if ( $gltid == $rs->fields['gltid'] ) {
+                                        $action = "";
+                                        $checkbox= "";
+                                }
+                        }
+
+
+        $tpl->assignDynamic('row',array(
+                        'VNO'   =>$no++,
+              'VINVOICE_DATE' => $rs->fields['mydate'],
+              'VDUEDATE'      => $rs->fields['duedate'],
+                          'VAP_CODE'      => $rs->fields['apcode'],
+              'VINVOICE'      => $rs->fields['mynote'],
+              'VSUPPLIER'     => $rs->fields['coname'],
+              'VAMOUNT'       => $rs->fields['original'],
+              'VKETERANGAN'       => $rs->fields['ref_text'],
+              'VOUTSTANDING'  => ($is_paid=='1')?$rs->fields['payed']:$rs->fields['myamount'],
+              'VACTION'       => $rs->fields['action'],
+              'VCLASS'        => ($no % 2 == 0)? " class='rowB'":"class='rowA'",
+                'VGAAID'        => $rs->fields['gaaid'],
+                'VCOID'         => $rs->fields['coid'],
+                'VGLTID'        => $rs->fields['gltid'],
+                'MYSID' => MYSID,
+                'VCHECKBOX'=> $checkbox,
+								'DISP_PAYMENT'  => ($is_paid=='1') ? '' : 'none',
+        ));
+
+        $tpl->parseConcatDynamic('row');
+        $rs->movenext();
+      }
+
+      $this->tpl = $tpl;
+  }/*}}}*/
+
+	function sub_list_jurnal_manual_ar_old($base) /*{{{*/
+  {
       $tpl = $base->_get_tpl('list_manual_ar.html');
       
       $tpl->defineDynamicBlock('row');
@@ -23572,6 +23790,424 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
       $this->tpl = $tpl;
   }/*}}}*/
 
+	        function sub_payment_manual_ar_all($base)/*{{{*/
+    {
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+                $tpl = $base->_get_tpl('payment_manual_ar_all.html');
+                $tpl->defineDynamicBlock('row');
+
+                $cbiid = $this->get_var('cbiid');
+                $coid  = $this->get_var('coid');
+                $tgl_trans = $this->get_var('tgl_trans',date('d-m-Y'));
+                $gaaid = $this->get_var('gaaid');
+                $gltid = $this->get_var('gltid');
+                $read = $this->get_var('read');
+
+                $readon = $dispbtn = "";
+                $dispbtn2 = "none";
+                $onload = "";
+                $gl = "";
+
+                /* AMBIL COA DISKON DARI CONTROL PANEL BY REZON 19 OKT 2020 */
+                $coaid_diskon = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='ar_diskon_payment'");
+                $arr_diskon = explode(",",$coaid_diskon);
+
+                $list_coa_diskon = "''";
+                if (count($arr_diskon) > 0 ) {
+
+                        $first = 0;
+                        foreach($arr_diskon as $k=>$v){
+
+                                if ( $v != '' ) {
+                                        $cek_coa_ada = $base->dbgetone("SELECT 1 FROM gl_coa WHERE coacode = '".$v."'");
+
+                                        if ( $cek_coa_ada == 1 ) {
+                                                $list_coa_diskon .= ",'".$v."'";
+                                        }
+
+                                }
+
+                                $first = 1;
+                        }
+
+                        //die ($list_coa_diskon);
+                }
+
+                $coaid_tambahan_lainnya_ar_pen = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_tambahan_lainnya_ar_pen'");
+                if($coaid_tambahan_lainnya_ar_pen == '') $coaid_tambahan_lainnya_ar_pen = 0;
+                $sql_other = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104') ORDER BY coacode";
+                $rs_other = $base->dbQuery($sql_other);
+
+                /* AMBIL COA DISKON DARI CONTROL PANEL BY REZON 19 OKT 2020 */
+                $sql_diskon = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','601020104','499010105','499020105') ORDER BY coacode";
+
+                $sql_admin = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN('802010102','802010301') ORDER BY coacode";
+
+                $sql_surplus = "SELECT coacode||' - '||coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN (".$list_coa_diskon.") AND coatid = 4 ORDER BY coacode";
+                $rs_surplus = $base->dbQuery($sql_surplus);
+
+                if ( $cbiid == 0 || $cbiid == '' ) {
+
+                        $sql = " SELECT a.*,c.coaid as coaid_piutang,c.ref_text,format_inv(c.ref_id,c.mydate) as inv,format_money(c.myamount-c.total_payment) as outs ,c.mynote
+                                FROM gl_trans a
+                                JOIN gl_transdetail b ON (a.gltid = b.gltid)
+                                JOIN gl_ap_ar c ON (a.reff_id = c.gaaid AND c.coaid = b.coaid)
+                                WHERE a.gttid = 63 AND a.cbiid ISNULL
+                                AND c.gaaid IN ($gaaid)";
+
+                        $rs  = $base->dbQuery($sql);
+
+                        $no = 0;
+                        while ( !$rs->EOF ) {
+                                $rs_other->moveFirst();
+                                $combo_other[$no] = $rs_other->GetMenu2("coaid_other[".$no."]",'',false,false,0,"class='textbox' id='coaid_other[".$no."]' style='width:200px;'");
+
+                                $rss[$no] = $base->dbquery($sql_diskon);
+                                $combo_disc[$no] = $rss[$no]->getMenu2("coaid_potongan[".$no."]",'',false,false,0,"class='textbox' id='coaid_potongan[".$no."]' style='width:200px;'");
+
+                                $rss2[$no] = $base->dbquery($sql_admin);
+                                $combo_admin[$no] = $rss2[$no]->getMenu2("coaid_admin[".$no."]",'',false,false,0,"class='textbox' id='coaid_admin[".$no."]' style='width:200px;'");
+
+                                $rs_surplus->moveFirst();
+                                $combo_surplus[$no] = $rs_surplus->getMenu2("coaid_surplus[".$no."]",'',false,false,0,"class='textbox' id='coaid_surplus[".$no."]' style='width:200px;'");
+
+                                $tpl->assignDynamic('row',array(
+                                        'VDESCRIPTION' => $rs->fields['ref_text'],
+                                        'VINVOICE'         => $rs->fields['mynote'],
+                                        'VOUT'             => $rs->fields['outs'],
+                                        'VAMOUNT'          => $rs->fields['outs'],
+                                        'VAMOUNT2'         => ($coid == 686 ) ? 0 : $rs->fields['outs'],
+                                        'VOTHER'           => '0',
+                                        'VCMOTHER'         => $combo_other[$no],
+                                        'VPOT'             => '0',
+                                        'VADM'             => '0',
+                                        'VARTAX'           => '0',
+                                        'VGAAID'           => $rs->fields['reff_id'],
+                                        'VCOAID'           => $rs->fields['coaid_piutang'],
+                                        'VNO'                   => $no,
+                                        'VCMDISC'       => $combo_disc[$no],
+                                        'VCMADMIN'       => $combo_admin[$no],
+                                        'VSURPLUS'         => '0',
+                                        'VCMSURPLUS'    => $combo_surplus[$no],
+                                ));
+
+                                $tpl->parseConcatDynamic('row');
+                                $no++;
+                                $rs->moveNext();
+                        }
+                } else {
+
+                        $readon = "disabled";
+                        $dispbtn = "none";
+                        $dispbtn2 = "";
+
+                        $onload = "hitung_balance()";
+
+                        $sql = " SELECT a.gltid,a.trans_date,c.coaid as coaid_piutang,c.ref_text,format_inv(c.ref_id,c.mydate) as inv,format_money(c.myamount-c.total_payment) as outs,
+                                                -- format_money(SUM(b.credit)-SUM(CASE WHEN b.          coaid <>  c.coaid AND b.detailnote LIKE '%SURPLUS%' THEN b.credit ELSE 0 END)) as credit,d.bank_id
+                                                format_money(SUM(b.credit) - SUM(CASE WHEN b.coaid <> c.coaid THEN b.credit ELSE 0 END)) as credit,d.bank_id
+                                        ,d.payket,d.paycode
+                                        ,MAX(CASE WHEN b.coaid <> c.coaid AND b.detailnote LIKE '%PENERIMAAN%' THEN b.coaid END) AS coaid_other
+                                        ,MAX(CASE WHEN b.coaid <>  c.coaid AND b.detailnote LIKE '%POTONGAN%' THEN b.coaid END) as coaid_pot
+                                        ,MAX(CASE WHEN b.coaid <>  c.coaid AND b.detailnote LIKE '%SURPLUS%' THEN b.coaid END) as coaid_surplus
+                                        ,MAX(CASE WHEN b.coaid <>  c.coaid AND b.detailnote LIKE '%ADMINISTRASI%' THEN b.coaid END) as coaid_admin
+                                        ,format_money(SUM(CASE WHEN b.coaid <> c.coaid AND b.detailnote LIKE '%PENERIMAAN%' THEN b.credit ELSE 0 END)) AS other
+                                        ,format_money(SUM(CASE WHEN b.coaid <>  c.coaid AND b.detailnote LIKE '%POTONGAN%' THEN b.debet ELSE 0 END)) as potongan
+                                        ,format_money(SUM(CASE WHEN b.coaid <>  c.coaid AND b.detailnote LIKE '%SURPLUS%' THEN b.credit ELSE 0 END)) as surplus
+                                        ,format_money(SUM(CASE WHEN b.coaid <>  c.coaid AND b.detailnote NOT LIKE '%POTONGAN%' THEN b.debet ELSE 0 END)) as aptax
+                                        ,format_money(SUM(CASE WHEN b.coaid <>  c.coaid AND b.detailnote LIKE '%ADMINISTRASI%' THEN b.debet ELSE 0 END)) as admin
+                                        ,MAX(CASE WHEN b.coaid <>  c.coaid AND b.detailnote NOT LIKE '%POTONGAN%' THEN b.coaid END) as coaid_aptax
+                                        ,format_glcode(a.trans_date,e.prefix_code,a.reff_id,a.gltid) as glcode,c.mynote
+                                FROM gl_trans a
+                                JOIN gl_transdetail b ON (a.gltid = b.gltid)
+                                JOIN gl_ap_ar c ON (b.reff_id = c.gaaid)
+                                JOIN cashbank_inout d ON (d.cbiid = a.cbiid)
+                                JOIN gl_transtype e ON (e.gttid = a.gttid)
+                                WHERE a.gttid = 65 AND a.cbiid NOTNULL
+                                AND a.cbiid IN ($cbiid)
+                                GROUP BY a.gltid,a.trans_date,c.coaid,c.ref_text,format_inv(c.ref_id,c.mydate),format_money(c.myamount-c.total_payment),d.bank_id,d.payket,d.paycode,format_glcode(a.trans_date,e.prefix_code,a.reff_id,a.gltid),c.mynote
+                        ";
+
+                        $rs  = $base->dbQuery($sql);
+
+                        $no = 0;
+
+                        $bank_id = $rs->fields['bank_id'];
+                        $tgl_trans = date('d-m-Y',strtotime($rs->fields['trans_date']));
+                        $desc = $rs->fields['payket'];
+                        $cek = $rs->fields['paycode'];
+                        $coaid_aptax = $rs->fields['coaid_aptax'];
+
+
+                        $gl = 'GL# <a href="?mod=accounting_noheader&cmd=detail_jurnal&__submenu=1&gltid='.$rs->fields['gltid'].'&'.MYSID.'" onClick="NewWindow(this.href,\'popup_jurnal\',900,600,\'yes\');return false;"><image src="images/icns/browse.gif" border="0" title="Detail");"> '.$rs->fields['gltid'].'</a>';
+
+                        while ( !$rs->EOF ) {
+                                $rs_other->moveFirst();
+                                $combo_other[$no] = $rs_other->GetMenu2("coaid_other[".$no."]",$rs->fields['coaid_other'],false,false,0,"class='textbox' id='coaid_other[".$no."]' style='width:200px;'");
+
+                                $rss[$no] = $base->dbquery($sql_diskon);
+                                $combo_disc[$no] = $rss[$no]->getMenu2("coaid_potongan[".$no."]",$rs->fields['coaid_pot'],false,false,0,"class='textbox' id='coaid_potongan[".$no."]' style='width:200px;'");
+
+                                $rss2[$no] = $base->dbquery($sql_admin);
+                                $combo_admin[$no] = $rss2[$no]->getMenu2("coaid_admin[".$no."]",$rs->fields['coaid_admin'],false,false,0,"class='textbox' id='coaid_admin[".$no."]' style='width:200px;'");
+
+                                $rs_surplus->moveFirst();
+                                $combo_surplus[$no] = $rs_surplus->getMenu2("coaid_surplus[".$no."]",$rs->fields['coaid_surplus'],false,false,0,"class='textbox' id='coaid_surplus[".$no."]' style='width:200px;'");
+
+                                $tpl->assignDynamic('row',array(
+                                        'VDESCRIPTION' => $rs->fields['ref_text'],
+                                        'VINVOICE'         => $rs->fields['mynote'],
+                                        'VOUT'             => $rs->fields['outs'],
+                                        'VAMOUNT'          => $rs->fields['credit'],
+                                        'VOTHER'           => $rs->fields['other'],
+                                        'VCMOTHER'         => $combo_other[$no],
+                                        'VPOT'             => $rs->fields['potongan'],
+                                        'VADM'             => $rs->fields['admin'],
+                                        'VARTAX'           => $rs->fields['aptax'],
+                                        'VGAAID'           => $rs->fields['reff_id'],
+                                        'VCOAID'           => $rs->fields['coaid_piutang'],
+                                        'VNO'                   => $no,
+                                        'VCMDISC'       => $combo_disc[$no],
+                                        'VSURPLUS'         => $rs->fields['surplus'],
+                                        'VCMSURPLUS'    => $combo_surplus[$no],
+                                ));
+
+                                $tpl->parseConcatDynamic('row');
+                                $no++;
+                                $rs->moveNext();
+                        }
+                }
+
+                if ( $cbiid == 0 || $cbiid == '') {
+                        $docid = '(New)';
+                } else{
+                        $docid = '';
+                }
+
+                $sql = "SELECT coname,coid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' --UNION ALL SELECT coaname,coaid FROM gl_coa WHERE coaid IN(6421,6422,6434,6677,6458,6298,6294,6290,6682) 
+								ORDER BY coname";
+                $rst = $base->dbQuery($sql);
+                $bank = $rst->getMenu2('bank_id',$bank_id,true,0,true,' '.$readon);
+
+                $sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a
+                WHERE a.is_del='f' AND a.allow_post='t' AND
+                --(a.parent_coaid = 4397 OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid = 4397 ))
+                --(a.parent_coaid IN  (4341) OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid IN (4341)))
+                a.default_account = 'MY_PIUTANG_PPH_23'
+                ORDER BY a.coacode";
+                $rst = $base->dbQuery($sql);
+
+                $coaid_aptax = $rst->getMenu2('coaid_aptax',$this->get_var('coaid_aptax',$coaid_aptax),true,0,true, ''.$readon);
+                $tpl->assign(array(
+                        'DOCID' => $docid,
+                        'SUPP'  => $base->dbGetone("SELECT nama_costumer FROM mst_costumer WHERE coid = ".$coid),
+                        'BANK'  => $bank,
+                        'TRANS_DATE' => $tgl_trans,
+                        'CB_AR_TAX'     => $coaid_aptax,
+                        'VCOID'         => $coid,
+                        'DESC'          => $desc,
+                        'CEK'           => $cek,
+                        'TITLE'         => ($read == 1) ? 'Tambah Pembayaran' : 'View Pembayaran',
+                        'VDISPBTN'      => $dispbtn,
+                        'VDISPBTN2'     => $dispbtn2,
+                        'CBIID'         => $cbiid,
+                        'GLTID'         => $gltid,
+                        'ONLOAD'        => $onload,
+                        'VGL'           => $gl,
+                ));
+
+                $tpl->assign('NUMLINE',$no);
+
+                $this->tpl = $tpl;
+        }/*}}}*/
+
+        function sub_act_payment_manual_ar_all ($base)/*{{{*/
+        {
+                //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+                $base->db->beginTrans();
+                /* VARIABLE HEADER */
+                $trans_date  = $this->get_var('trans_date');
+                $trans_date = dateparse::iddate2isodate($trans_date);
+                $coid        = $this->get_Var('coid');
+                $bank_id     = $this->get_var('bank_id',0);
+                $coaid_aptax = $this->get_var('coaid_aptax');
+                $description = $this->get_var('description');
+                $cek         = $this->get_var('cek');
+
+                /* VARIABLE DETAIL */
+                $gaaid          = $this->get_var('gaaid',array());
+                $descdetail = $this->get_var('descdetail',array());
+                $invoice    = $this->get_var('invoice',array());
+                $out        = $this->get_var('out',array());
+                $debet      = $this->get_var('debet',array());
+                $other      = $this->get_var('other',array());
+                $denda      = $this->get_var('denda',array());
+                $admin      = $this->get_var('admin',array());
+                $pph        = $this->get_var('pph',array());
+                $coaid_ap   = $this->get_var('coaid',array());
+                $coaid_other    = $this->get_var('coaid_other',array());
+                $coaid_potongan = $this->get_var('coaid_potongan',array());
+                $coaid_admin    = $this->get_var('coaid_admin',array());
+                $surplus    = $this->get_var('surplus',array());
+                $coaid_surplus = $this->get_var('coaid_surplus',array());
+
+                $first_query = 2;
+
+                $costumer_name = $base->dbGetOne("SELECT a.nama_costumer||' - '||a.kode_costumer as coname from mst_costumer a where coid={$coid}");
+                $costumer_kode = $base->dbGetOne("SELECT kode_costumer from mst_costumer a where coid={$coid}");
+
+                $total_deb = $total_pph = $total_other = $total_admin = $total_denda = $total_surplus = 0;
+
+                $sql_input = array();
+                $sql_input[0] = "SEMENTARA"; //nanti sisi dgn cashbank_inout
+                $sql_input[1] = "SEMENTARA"; //nanti sisi dgn gl_trans
+
+                foreach ($gaaid as $key => $value) {
+
+                        $total_deb += $debet[$key];
+
+                        $desc = "Pembayaran AR Costumer: {$costumer_name} ".' INV#  '. $invoice[$key] .' Costumer. Invoice# KET: '.$description." Ket:".$descdetail[$key];
+
+                        $sql_input[] = "INSERT INTO gl_transdetail (reff_id,gltid,coaid,credit,debet,credit_curr,debet_curr,detailnote,modify_id,create_id,other_id,gttid)
+                        VALUES(".$value.",CURRVAL('gl_trans_gltid_seq'),{$coaid_ap[$key]},{$debet[$key]},0,".$debet[$key].",0,'{$desc}',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",".$costumer_kode.",65)";
+
+                        $to_bank_curr = $debet[$key] - $xother[$key] - $xdenda[$key] - $pph[$key] + $xsurplus[$key];
+
+                        $sql_input[] = "INSERT INTO cashbank_inoutdetail (debet,credit,ref_id,modify_id,create_id,cbiid,cbdnote,debet_curr,credit_curr,coaid)  VALUES ({$debet[$key]},0,{$value},".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",CURRVAL('cashbank_inout_cbiid_seq'),'Pembayaran AR Costumer: {$costumer_name} INV# {$invoice[$key]}, Supp. Invoice# , Ket: {$descdetail[$key]}',{$to_bank_curr},0,".$coaid_ap[$key].")";
+
+                        $sql_input[] = "UPDATE gl_ap_ar SET total_payment=total_payment+$debet[$key], total_payment_curr=total_payment_curr+$to_bank_curr WHERE gaaid={$value}";
+
+                        if ( $other[$key] > 0 )
+                        {
+                                $total_deb += $other[$key];
+
+                                $total_other += $other[$key];
+
+                                $desc = "PENERIMAAN. Pembayaran AR Costumer: {$costumer_name} {$descdetail[$key]}";
+
+                                $sql_input[] = "INSERT INTO gl_transdetail (reff_id, gltid, coaid, debet, credit, debet_curr, credit_curr, detailnote, modify_id, create_id)
+                                                                VALUES ($value, CURRVAL('gl_trans_gltid_seq'), {$coaid_other[$key]}, 0, {$other[$key]}, 0, {$other[$key]}, '$desc', {$_SESSION['userdata']->pid}, {$_SESSION['userdata']->pid})";
+                        }
+
+                        if ( $denda[$key] > 0 ) {
+
+                                $total_deb -= $denda[$key];
+
+                                $total_denda += $denda[$key];
+
+                                $sql = "SELECT coaid FROM gl_coa WHERE coaid = 6018 AND is_valid='t' AND allow_post='t' AND is_del='f'";
+
+                                $coaid_pot = $base->dbGetOne($sql);
+                                $desc = "POTONGAN. Pembayaran AR Costumer: {$costumer_name} {$descdetail[$key]}";
+
+                                $sql_input[] = "INSERT INTO gl_transdetail (reff_id,gltid,coaid,debet,credit,debet_curr,credit_curr,detailnote,modify_id,create_id)  VALUES({$value},CURRVAL('gl_trans_gltid_seq') ,{$coaid_potongan[$key]},{$denda[$key]},0,$denda[$key],0,'{$desc}',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+                        }
+
+                        if ( $admin[$key] > 0 ) {
+
+                                $total_deb -= $admin[$key];
+
+                                $total_admin += $admin[$key];
+
+                                $sql = "SELECT coaid FROM gl_coa WHERE coaid = 6018 AND is_valid='t' AND allow_post='t' AND is_del='f'";
+
+                                $coaid_pot = $base->dbGetOne($sql);
+                                $desc = "ADMINISTRASI. Pembayaran AR Costumer: {$costumer_name} {$descdetail[$key]}";
+
+                                $sql_input[] = "INSERT INTO gl_transdetail (reff_id,gltid,coaid,debet,credit,debet_curr,credit_curr,detailnote,modify_id,create_id)  VALUES({$value},CURRVAL('gl_trans_gltid_seq') ,{$coaid_admin[$key]},{$admin[$key]},0,$admin[$key],0,'{$desc}',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+                        }
+
+                        if ( $surplus[$key] > 0 ) {
+
+                                $total_deb += $surplus[$key];
+
+                                $total_surplus += $surplus[$key];
+
+                                $desc = "SURPLUS. Pembayaran AR Costumer: {$costumer_name} {$descdetail[$key]}";
+
+                                $sql_input[] = "INSERT INTO gl_transdetail (reff_id,gltid,coaid,debet,credit,debet_curr,credit_curr,detailnote,modify_id,create_id)  VALUES({$value},CURRVAL('gl_trans_gltid_seq') ,{$coaid_surplus[$key]},0,{$surplus[$key]},0,$surplus[$key],'{$desc}',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+                        }
+
+                        if ( $pph[$key] > 0 ) {
+
+                                $total_deb -= $pph[$key];
+
+                                $total_pph += $pph[$key];
+
+                                $desc = "PPH. Pembayaran A/R Costumer: {$costumer_name} {$descdetail[$key]}";
+
+                                $sql_input[] = "INSERT INTO gl_transdetail (reff_id,gltid,coaid,debet,credit,debet_curr,credit_curr,detailnote,modify_id,create_id)  VALUES({$value},CURRVAL('gl_trans_gltid_seq') ,{$coaid_aptax},{$pph[$key]},0,$pph[$key],0,'{$desc}',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+                        }
+
+                }
+
+                if ( $total_deb <> 0 ) {
+
+                        if ( $this->get_var('is_pribadi') == 't' ) { // REPLACE COA BANK JADI COA PIUTANG PASIEN PRIBADI
+                                $coaid_bank = $base->dbgetone("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT'");
+                        }else{
+                                $sql = "SELECT reffid FROM company0 WHERE coid={$bank_id}";
+                                $coaid_bank = $base->dbGetOne($sql);
+
+                                if(!$coaid_bank && ($bank_id == 6421 || $bank_id == 6422 || $bank_id == 6434 || $bank_id == 6677 || $bank_id == 6458 || $bank_id == 6298 || $bank_id == 6294 || $bank_id == 6290 || $bank_id == 6682) ){
+                                        $coaid_bank = $bank_id;
+                                }
+                        }
+
+                        $desc = "Pembayaran AR Costumer: {$costumer_name} ".' via TRANSFER# '. $cek .' TGL: '.$trans_date.' KET: '.$description;
+                        $sql_input[] = "INSERT INTO gl_transdetail (gltid,coaid,credit,debet,credit_curr,debet_curr,detailnote,modify_id,create_id, curr_rate)
+                        VALUES(CURRVAL('gl_trans_gltid_seq'),{$coaid_bank},0,{$total_deb},0,".$total_deb.",'{$desc} ".$cek."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",1)";
+
+                        $paytype = 3;
+                        $form_id = $base->dbGetOne("SELECT coalesce(count(a.form_id),0)+1 from cashbank_inout a where a.cbitype=2 and (to_char(a.cbidate,'YY')=to_char(CURRENT_DATE,'YY'))");
+
+                        $sql_input[0] = "INSERT INTO cashbank_inout (form_id,coid,payket,paycode,paydate,paytype,cbitype,cbistatus,cbinote,cbidate,is_valid,modify_id,create_id,bank_id,gcid,pph,pot, curr_rate, gcrid)
+                        VALUES ($form_id,{$coid},'".$description."','".$cek."','".$trans_date."',$paytype,2,4,'Pembayaran AR Costumer: {$costumer_name} ".$description."','".$trans_date."','t',".
+                        $_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",{$bank_id},1,$total_pph,$total_denda,1,89)";
+
+                        $desc = "Pembayaran AR Costumer: {$costumer_name} ".' via TRANSFER# '. $cek .' TGL: '.$trans_date.' KET: '.$description;
+
+                        $sql_input[1] = "INSERT INTO gl_trans(gttid,description,trans_date,modify_id,create_id,cbiid, gcid, curr_rate)  VALUES(65,'{$desc}','$trans_date'
+                        ,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",CURRVAL('cashbank_inout_cbiid_seq'),1,1)";
+
+                }
+
+                $sqqq     = "select a.setup_value from global_setup a
+                where a.setup_group='accounting' and a.setup_name='auto_posting'";
+                $autopost = ($base->dbGetOne($sqqq))=='t'?true:false;
+
+                if ($autopost)
+                {
+                        $sqqq       = "update gl_trans set is_posted=true where gttid=65 and gltid=CURRVAL('gl_trans_gltid_seq')";
+                        $sql_input[] = $sqqq;
+                }
+
+
+                $ret = $base->array_trans_execute($sql_input,$base->db->debug);
+
+                if ($base->db->debug) {
+                        $base->db->rollBackTrans();
+                        die('DEBUG ZONS');
+
+                } else {
+
+                        $base->db->commitTrans();
+
+                        $new_gaaid = implode(",",$gaaid);
+                        $new_cbiid = $base->dbGetone("SELECT CURRVAL('cashbank_inout_cbiid_seq')");
+                        $gltid     = $base->dbGetone("SELECT CURRVAL('gl_trans_gltid_seq')");
+
+                        //die("<script>window.location.replace('?mod=report_company_bill&cmd=list_jurnal_manual_ar&coid=".$coid."&read=2&')</script>");
+                        return $this->redirect("?mod=report_company_bill&inp=list_manual_ar&cmd=payment_manual_ar_all&__submenu=1&gaaid=".$newgaaid."&coid=".$coid."&cbiid=$new_cbiid&gltid=".$gltid."&read=2&".MYSID);
+
+                }
+
+        }/*}}}*/
+																				
+
+  
   
   function sub_prinv_manual_ar($base)/*{{{*/
   {

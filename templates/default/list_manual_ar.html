@@ -1,11 +1,91 @@
-
 <!-- start list_manual_ar.html -->
-<style>
-table td img {
-  float: none;
-  margin-right: 0px;
-}
+
+<style type="text/css">
+    .select2-container { width: 480px !important; }
+
+    form fieldset div span { padding: 0px 0; margin:0px 0; }
+
+    .select2-container--default .select2-selection--single { padding-left: 5px !important; }
+
+    .select2-results { font-size: 80%; }
 </style>
+<script type="text/javascript" src="assets/scripts/jquery.chainedSelects.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+        <script>
+                $(document).ready(function() {
+                        $('#kode_costumer').select2();
+                });
+        </script>
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $( "#kode_costumer" ).select2();
+    });
+
+    function go_payment() {
+
+        if (confirm('Apakah anda yakin akan melakukan pembayaran A/R Manual dengan invoice yang dipilih ? ')) {
+
+            var coid = document.getElementById('kode_costumer').value;
+            var gaaid = "0";
+
+            if ( $(".check_invoice").length > 0 ) {
+
+                 $.each($(".check_invoice"),function(k,v){
+                    if ( this.checked == true ) {
+                        gaaid += ","+this.value;
+                    }
+                 });
+            }
+
+            if ( gaaid == "0" ) {
+                alert('Invoice Belum Dipilih');
+            }else{
+                window.location.replace("?mod=report_company_bill&inp=list_manual_ar&cmd=payment_manual_ar_all&__submenu=1&gaaid="+gaaid+"&coid="+coid+"&read=1&{SID}");
+            }
+
+        }
+
+    }
+
+    function checkAll(obj){
+        if ( obj.checked == true ) {
+            $.each($(".check_invoice"),function(k,v){
+                this.checked = true;
+                hitung_total(this,this.getAttribute("data-ori"),this.getAttribute("data-tunggakan"));
+            });
+        } else {
+            $.each($(".check_invoice"),function(k,v){
+                this.checked = false;
+                hitung_total(this,this.getAttribute("data-ori"),this.getAttribute("data-tunggakan"));
+            });
+        }
+    }
+
+    function hitung_total(obj,nominal,tunggakan) {
+
+        var total_nominal = document.getElementById('total_nominal').value;
+        var total_tunggakan = document.getElementById('total_tunggakan').value;
+
+        if($(obj).is(":checked")){
+            total_nominal = parseInt(total_nominal) + parseInt(nominal);
+            total_tunggakan = parseInt(total_tunggakan) + parseInt(tunggakan);
+        }else{
+            total_nominal = parseInt(total_nominal) - parseInt(nominal);
+            total_tunggakan = parseInt(total_tunggakan) - parseInt(tunggakan);
+        }
+
+         document.getElementById('total_nominal').value = total_nominal;
+         document.getElementById('total_tunggakan').value = total_tunggakan;
+
+         document.getElementById("total_nominal_txt").innerHTML = float2FormatMoney(Math.round(total_nominal));
+         document.getElementById("total_tunggakan_txt").innerHTML = float2FormatMoney(Math.round(total_tunggakan));
+    }
+
+</script>
+
 
 <div class="general-container">
 
@@ -16,10 +96,10 @@ table td img {
             <fieldset class="fth">
                 <div>
                     <label class="float-fix">Perioda</label>
-                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" readonly="readonly" /> 
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" readonly="readonly" />
                     <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
                     <span class="float" style="margin: 5px 10px;">S/D</span>
-                    <input class="float" style="width: 30%;" type='text' name="tgl2" id="tgl2" maxlength="10" value="{vtgl2}" readonly="readonly" /> 
+                    <input class="float" style="width: 30%;" type='text' name="tgl2" id="tgl2" maxlength="10" value="{vtgl2}" readonly="readonly" />
                     <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
@@ -37,6 +117,12 @@ table td img {
             </fieldset>
             <fieldset class="fth">
                 <div>
+                    <label>No. Tagihan</label>
+                    <input type="text" name="keterangan" value="{SVKETERANGAN}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
                     <label>Status Pembayaran</label>
                     <span>
                         <input type="checkbox" name="is_paid" id="is_paid" value="1" {IS_CHECKED} /> {Has been paid}
@@ -45,51 +131,67 @@ table td img {
             </fieldset>
         </div>
         <footer>
+            <input type="hidden" name="xls" value="" />
+
+            <input type="button" value="Create Payment ALL" style="display:{VDISP1}" onclick="go_payment();" class="btn btn-default"/>
+            <input class="btn btn-default" name="excel_button" type="button"  value="{{Ekspor Ke Excel}}" onClick="frm.xls.value='t';frm.action='?mod=report_company_bill_noheader&cmd=list_jurnal_manual_ar';frm.submit();">
             <input type='submit' value=" Cari " onClick="frm.xls.value='';" class="btn btn-primary"/>
         </footer>
     </form>
 
     <!-- END DYNAMIC BLOCK: search -->
-    <table width="100%" class="typ1 strp">
+    <table width="100%" class="typ1 strp" >
     <thead>
-    <tr> 
+    <tr>
+        <th width="1%" class="label">No</th>
         <th class="label" width="8%" style="text-align: center;"> Tgl Faktur / Tagihan </th>
         <th class="label" width="8%" style="text-align: center;"> Jatuh Tempo </th>
         <th class="label" width="10%" style="text-align: center;"> No. Faktur / Tagihan </th>
         <th class="label" width="25%" style="text-align: center;"> Pelanggan </th>
+        <th class="label" width="25%" style="text-align: center;"> Keterangan </th>
         <th class="label" width="10%" style="text-align: center;"> Nominal Tagihan </th>
         <th class="label" width="10%" style="text-align: center;"> {Outstanding}</th>
         <th class="label" width="5%" style="text-align: center;"> {{Print}}</th>
         <th class="label" colspan="2" width="20%" style="text-align: center;"> Fungsi</th>
+        <th class="label" width='5%' style='text-align:center'>Check <br>
+        <input type='checkbox' onclick='checkAll(this)' name='checkall' id='checkall' style='display:{VDISP1}'/>
+        </th>
     </tr>
     </thead>
     <tbody>
 
     <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr {VCLASS}>
+        <td align="center">{VNO}</td>
         <td align="center">{VINVOICE_DATE}</td>
         <td align="center">{VDUEDATE}</td>
         <td align="center">{VINVOICE} </td>
         <td align="left">{VSUPPLIER}</td>
+        <td align="left">{VKETERANGAN}</td>
         <td align="right">{VAMOUNT}</td>
         <td align="right">{VOUTSTANDING}</td>
         <td align="center" style="text-align:center">
-					<div style="display: flex; justify-content: space-around;">
-					<a href="#" Onclick="NewWindow('printnew.php?mod=print_invoice_company_bill&cmd=print_invoice_cover_letter_manual_ar&gaaid={VGAAID}&inv_num=0&firm_id=0&is_printed=t&is_inpatient=&from=manual_ar&amount={VAMOUNT}&{SID}','Print_Invoice_Company_Bill',700,800,'yes');return false;"><img src="images/icons/payment/coverletter.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="Surat Pengantar" />
-					</a>	
-					<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi_manual_ar&gaaid={VGAAID}&payed={VOUTSTANDING_STR}&inv_num={VINVOICE}&firm_id={VSUPPLIER}&is_printed=t&is_inpatient=&{SID}','Print_Invoice_Company_Bill',850,500,'yes');return false;"><img src="images/icons/payment/kwitansi.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="kwitansi" /></a>
-					<a style="display:{DISP_PAYMENT}" href="#" onClick="NewWindow('print.php?mod=finance_ar_nh&cmd=bukti_pembayaran_instansi&ifirm_id={VCOID}&tgl1={vtgl1}&tgl2={vtgl2}&gltid={VGLTID}&from=manual_ar','',1400,900,'yes');return false;" ><img src="images/icon/bubble-jet-printer-icon.png" alt="Pirnt Voucher" width="16"  align="absmiddle" title="voucher" /></a>
-					</div>
-				</td>
-        <td align="center" style="text-align:center">
-					{VACTION}
-				</td>
+          <div style="display: flex; justify-content: space-around;">
+          <a href="#" Onclick="NewWindow('printnew.php?mod=print_invoice_company_bill&cmd=print_invoice_cover_letter_manual_ar&gaaid={VGAAID}&inv_num=0&firm_id=0&is_printed=t&is_inpatient=&from=manual_ar&amount={VAMOUNT}&{SID}','Print_Invoice_Company_Bill',700,800,'yes');return false;"><img src="images/icons/payment/coverletter.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="Surat Pengantar" />
+          </a>
+          <a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi_manual_ar&gaaid={VGAAID}&payed={VOUTSTANDING_STR}&inv_num={VINVOICE}&firm_id={VSUPPLIER}&is_printed=t&is_inpatient=&{SID}','Print_Invoice_Company_Bill',850,500,'yes');return false;"><img src="images/icons/payment/kwitansi.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="kwitansi" /></a>
+          <a style="display:{DISP_PAYMENT}" href="#" onClick="NewWindow('print.php?mod=finance_ar_nh&cmd=bukti_pembayaran_instansi&ifirm_id={VCOID}&tgl1={vtgl1}&tgl2={vtgl2}&gltid={VGLTID}&from=manual_ar','',1400,900,'yes');return false;" ><img src="images/icon/bubble-jet-printer-icon.png" alt="Pirnt Voucher" width="16"  align="absmiddle" title="voucher" /></a>
+          </div>
+        </td>
+        <td align="center" style="text-align:center">{VACTION}</td><td></td>
+        <td align="center">{VCHECKBOX}</td>
     </tr>
     <!-- END DYNAMIC BLOCK: row -->
 
     </tbody>
     <tfoot>
-    	<tr><td colspan="9" class="paging">{PREVNEXT}</td></tr>
+        <tr>
+            <td  align="right" colspan="6"><b>Total</b></td>
+            <td  align="right"><b><input type="hidden" id="total_nominal" value="0"><font id="total_nominal_txt">0</font></b></td>
+            <td  align="right"><b><input type="hidden" id="total_tunggakan" value="0"><font id="total_tunggakan_txt">0</font></b></td>
+            <td colspan="3"></td>
+        </tr>
+        <tr><td colspan="11" class="paging">{PREVNEXT}</td></tr>
     </tfoot>
     </table>
 

@@ -3408,6 +3408,13 @@ class view_bill extends kasir
           WHERE b.regpid=".$regpid;
       $rs_info = $base->dbQuery($sql);
 
+			$old_fgid = $rs_info->fields['fgid'];
+      if($new_ifirm){
+        $new_fgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = $new_ifirm");
+      }else{
+        $new_fgid = 1;
+      }
+
 			if($new_ifirm == 0){
 				$update = $base->dbQuery("UPDATE regpatient SET ifirm_id = null WHERE regpid = ".$regpid." ");
 			}else{

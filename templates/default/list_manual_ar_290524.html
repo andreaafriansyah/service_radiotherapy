@@ -1,0 +1,97 @@
+
+<!-- start list_manual_ar.html -->
+<style>
+table td img {
+  float: none;
+  margin-right: 0px;
+}
+</style>
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: search -->
+    <form action="" method="post" id="frm" name="frm" class="forms">
+        <header>{TITLES}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">Perioda</label>
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" maxlength="10" value="{vtgl1}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px 10px;">S/D</span>
+                    <input class="float" style="width: 30%;" type='text' name="tgl2" id="tgl2" maxlength="10" value="{vtgl2}" readonly="readonly" /> 
+                    <span class="float fas fa-calendar-alt append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Pelanggan</label>
+                    {VCB_COSTUMER}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{Invoice}</label>
+                    <input type="text" name="invoice" value="{SV_INVOICE}" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status Pembayaran</label>
+                    <span>
+                        <input type="checkbox" name="is_paid" id="is_paid" value="1" {IS_CHECKED} /> {Has been paid}
+                    </span>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type='submit' value=" Cari " onClick="frm.xls.value='';" class="btn btn-primary"/>
+        </footer>
+    </form>
+
+    <!-- END DYNAMIC BLOCK: search -->
+    <table width="100%" class="typ1 strp">
+    <thead>
+    <tr> 
+        <th class="label" width="8%" style="text-align: center;"> Tgl Faktur / Tagihan </th>
+        <th class="label" width="8%" style="text-align: center;"> Jatuh Tempo </th>
+        <th class="label" width="10%" style="text-align: center;"> No. Faktur / Tagihan </th>
+        <th class="label" width="25%" style="text-align: center;"> Pelanggan </th>
+        <th class="label" width="10%" style="text-align: center;"> Nominal Tagihan </th>
+        <th class="label" width="10%" style="text-align: center;"> {Outstanding}</th>
+        <th class="label" width="5%" style="text-align: center;"> {{Print}}</th>
+        <th class="label" colspan="2" width="20%" style="text-align: center;"> Fungsi</th>
+    </tr>
+    </thead>
+    <tbody>
+
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {VCLASS}>
+        <td align="center">{VINVOICE_DATE}</td>
+        <td align="center">{VDUEDATE}</td>
+        <td align="center">{VINVOICE} </td>
+        <td align="left">{VSUPPLIER}</td>
+        <td align="right">{VAMOUNT}</td>
+        <td align="right">{VOUTSTANDING}</td>
+        <td align="center" style="text-align:center">
+					<div style="display: flex; justify-content: space-around;">
+					<a href="#" Onclick="NewWindow('printnew.php?mod=print_invoice_company_bill&cmd=print_invoice_cover_letter_manual_ar&gaaid={VGAAID}&inv_num=0&firm_id=0&is_printed=t&is_inpatient=&from=manual_ar&amount={VAMOUNT}&{SID}','Print_Invoice_Company_Bill',700,800,'yes');return false;"><img src="images/icons/payment/coverletter.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="Surat Pengantar" />
+					</a>	
+					<a href="#" Onclick="NewWindow('cetak.php?mod=print_invoice_company_bill&cmd=print_invoice_kwitansi_manual_ar&gaaid={VGAAID}&payed={VOUTSTANDING_STR}&inv_num={VINVOICE}&firm_id={VSUPPLIER}&is_printed=t&is_inpatient=&{SID}','Print_Invoice_Company_Bill',850,500,'yes');return false;"><img src="images/icons/payment/kwitansi.png" alt="{Print_Invoice}" width="16"  align="absmiddle" title="kwitansi" /></a>
+					<a style="display:{DISP_PAYMENT}" href="#" onClick="NewWindow('print.php?mod=finance_ar_nh&cmd=bukti_pembayaran_instansi&ifirm_id={VCOID}&tgl1={vtgl1}&tgl2={vtgl2}&gltid={VGLTID}&from=manual_ar','',1400,900,'yes');return false;" ><img src="images/icon/bubble-jet-printer-icon.png" alt="Pirnt Voucher" width="16"  align="absmiddle" title="voucher" /></a>
+					</div>
+				</td>
+        <td align="center" style="text-align:center">
+					{VACTION}
+				</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+
+    </tbody>
+    <tfoot>
+    	<tr><td colspan="9" class="paging">{PREVNEXT}</td></tr>
+    </tfoot>
+    </table>
+
+</div>
+<!-- end list_manual_ar.html -->
