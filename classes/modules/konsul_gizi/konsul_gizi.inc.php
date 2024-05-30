@@ -6739,7 +6739,7 @@ else
 								'VJP'             => $vjp,
                 'TGL_LAHIR'       => $dp->dbtstamp2string($rs->fields['date_birth']) . " ($usia)",
                 // 'RUANG'           => $rs->fields['room_prefix'].' / '.$rs->fields['class_name'].' / '.$rs->fields['bed_prefix'],
-                'RUANG'           => $rs->fields['room_prefix'].' '.$rs->fields['room_nr'].' - '.$rs->fields['bed_prefix'],
+                'RUANG'           => $rs->fields['room_prefix'].' '.$rs->fields['room_nr'].' - '.$rs->fields['bed_prefix'].' / '.$rs->fields['class_name'],
                 'DISP_KELAS'      => in_array($rs->fields['hcid'], $arr_hcid) ? "" : "display: none;",
                 'NOREG'           => $rs->fields['no_reg'],
                 'DIET'            => $data_etiket[$regpid]['diet'],
