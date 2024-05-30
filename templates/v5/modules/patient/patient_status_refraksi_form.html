@@ -1,273 +1,310 @@
 <div class="smart-form">
-        <!-- tid=110092, change Refraksi ke Oftamologi -->
-        <header class="form-header mp3">{{Isian Status Oftamologi}}</header>
+  <!-- tid=110092, change Refraksi ke Oftamologi -->
+  <header class="form-header mp3">{{Isian Status Oftamologi}}</header>
 
-        <div class="row padding-10" id="status-refraksi-form">
-                <label class="table padding-10 col col-xs-12" style="width: 100%; overflow: scroll;">
-                        <table class="table table-hover" id="tbl-status-refraksi">
-                                <thead>
-                                        <tr>
-                                                <!-- tid=110092, change Refraksi ke Oftamologi -->
-                                                <th nowrap="nowrap" width="33%">{{Occuli Dextra / OD}}</th>
-                                                <th nowrap="nowrap" width="33%"></th>
-                                                <th nowrap="nowrap" width="33%">{{Occuli Dextra / OD}}</th>
-                                        </tr>
-                                </thead>
-                                <tbody>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-gbm" class="input-sm no-border" value="Bebas ke segala arah"/>
-                                                        </label>
-                                                </td>
-                                                <td>Gerak Bola Mata</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-gbm" class="input-sm no-border" value="Bebas ke segala arah"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-palpebra" class="input-sm no-border" value="Tenang"/>
-                                                        </label>
-                                                </td>
-                                                <td>Palpebra</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-palpebra" class="input-sm no-border" value="Tenang"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-konjungtivita" class="input-sm no-border" value="Tenang"/>
-                                                        </label>
-                                                </td>
-                                                <td>Konjungtivita</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-konjungtivita" class="input-sm no-border" value="Tenang"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-kornea" class="input-sm no-border" value="Jernih"/>
-                                                        </label>
-                                                </td>
-                                                <td>Kornea</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-kornea" class="input-sm no-border" value="Jernih"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-coa" class="input-sm no-border" value="Sedang, VH gr III"/>
-                                                        </label>
-                                                </td>
-                                                <td>COA</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-coa" class="input-sm no-border" value="Cukup, Jernih"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-iris" class="input-sm no-border" value="Gambaran baik"/>
-                                                        </label>
-                                                </td>
-                                                <td>IRIS</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-iris" class="input-sm no-border" value="Gambaran baik"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-pupil" class="input-sm no-border" value="Bulat, reguler, R.Pupil +, Diameter 3mm"/>
-                                                        </label>
-                                                </td>
-                                                <td>Pupil</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-pupil" class="input-sm no-border" value="Bulat, reguler, R.Pupil +, Diameter 3mm"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-lensa" class="input-sm no-border" value="Jernih"/>
-                                                        </label>
-                                                </td>
-                                                <td>Lensa</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-lensa" class="input-sm no-border" value="Jernih"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-fundus" class="input-sm no-border" value="Papil bulat, batas tegas, retina flat"/>
-                                                        </label>
-                                                </td>
-                                                <td>Fundus</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-fundus" class="input-sm no-border" value="Papil bulat, batas tegas, retina flat"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-makula" class="input-sm no-border" value="Refleks Kornea +"/>
-                                                        </label>
-                                                </td>
-                                                <td>Makula</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-makula" class="input-sm no-border" value="Refleks Kornea +"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-papil" class="input-sm no-border" value="Kuning kemerahan, CDR 0.3"/>
-                                                        </label>
-                                                </td>
-                                                <td>Papil N.II</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-papil" class="input-sm no-border" value="Kuning kemerahan, CDR 0.3"/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                        <tr class="row-sr-vods">
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="od-trm" class="input-sm no-border" value=""/>
-                                                        </label>
-                                                </td>
-                                                <td>Toleransi Refraksi Mata</td>
-                                                <td align="left">
-                                                        <label class="input">
-                                                                <input type="text" id="os-trm" class="input-sm no-border" value=""/>
-                                                        </label>
-                                                </td>
-                                        </tr>
-                                </tbody>
-                        </table>
-                </label>
-        </div>
+  <div class="row padding-10" id="status-refraksi-form">
+    <label class="table padding-10 col col-xs-12" style="width: 100%; overflow: scroll;">
+      <table class="table table-hover" id="tbl-status-refraksi">
+        <thead>
+          <tr>
+            <!-- tid=110092, change Refraksi ke Oftamologi -->
+            <th nowrap="nowrap" width="33%">{{Oculi Dextra / OD}}</th>
+            <th nowrap="nowrap" width="33%"></th>
+            <th nowrap="nowrap" width="33%">{{Oculi Sinistra / OS}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-gbm" class="input-sm no-border" value="Bebas ke segala arah" />
+              </label>
+            </td>
+            <td>Gerak Bola Mata</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-gbm" class="input-sm no-border" value="Bebas ke segala arah" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-palpebra" class="input-sm no-border" value="Tenang" />
+              </label>
+            </td>
+            <td>Palpebra</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-palpebra" class="input-sm no-border" value="Tenang" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-konjungtivita" class="input-sm no-border" value="Tenang" />
+              </label>
+            </td>
+            <td>Konjungtivita</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-konjungtivita" class="input-sm no-border" value="Tenang" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-kornea" class="input-sm no-border" value="Jernih" />
+              </label>
+            </td>
+            <td>Kornea</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-kornea" class="input-sm no-border" value="Jernih" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-coa" class="input-sm no-border" value="Cukup, Jernih" />
+              </label>
+            </td>
+            <td>COA</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-coa" class="input-sm no-border" value="Cukup, Jernih" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-iris" class="input-sm no-border" value="Gambaran baik" />
+              </label>
+            </td>
+            <td>IRIS</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-iris" class="input-sm no-border" value="Gambaran baik" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-pupil" class="input-sm no-border"
+                  value="Bulat, reguler, R.Pupil +, Diameter 3mm" />
+              </label>
+            </td>
+            <td>Pupil</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-pupil" class="input-sm no-border"
+                  value="Bulat, reguler, R.Pupil +, Diameter 3mm" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-lensa" class="input-sm no-border" value="Jernih" />
+              </label>
+            </td>
+            <td>Lensa</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-lensa" class="input-sm no-border" value="Jernih" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <!--
+              <label class="input">
+                <input type="text" id="od-fundus" class="input-sm no-border"
+                  value="Papil bulat, batas tegas, retina flat" />
+              </label>
+              -->
+            </td>
+            <td>Fundus</td>
+            <td align="left">
+              <!--
+              <label class="input">
+                <input type="text" id="os-fundus" class="input-sm no-border"
+                  value="Papil bulat, batas tegas, retina flat" />
+              </label>
+              -->
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-papil" class="input-sm no-border" value="Kuning kemerahan, CDR 0.3" />
+              </label>
+            </td>
+            <td>Papil N.II</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-papil" class="input-sm no-border" value="Bulat, Batas Tegas, Kuning kemerahan, CDR 0.3" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-pembuluh" class="input-sm no-border" value="Normal" />
+              </label>
+            </td>
+            <td>Pembuluh Darah</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-pembuluh" class="input-sm no-border" value="Normal" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-retina" class="input-sm no-border" value="" />
+              </label>
+            </td>
+            <td>Retina</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-retina" class="input-sm no-border" value="Pendarahan Cair" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-makula" class="input-sm no-border" value="Refleks Kornea +" />
+              </label>
+            </td>
+            <td>Makula</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-makula" class="input-sm no-border" value="Refleks Fovea +" />
+              </label>
+            </td>
+          </tr>
+          <tr class="row-sr-vods">
+            <td align="left">
+              <label class="input">
+                <input type="text" id="od-trm" class="input-sm no-border" value="" />
+              </label>
+            </td>
+            <td>Toleransi Refraksi Mata</td>
+            <td align="left">
+              <label class="input">
+                <input type="text" id="os-trm" class="input-sm no-border" value="" />
+              </label>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </label>
+  </div>
 
-        <footer>
-                <button class="btn btn-default font-xs pull-left" id="cancel-status-refraksi">{{Cancel}}</button>
-                <button class="btn btn-primary font-xs" id="input-status-refraksi">{{Save}}</button>
-        </footer>
+  <footer>
+    <button class="btn btn-default font-xs pull-left" id="cancel-status-refraksi">{{Cancel}}</button>
+    <button class="btn btn-primary font-xs" id="input-status-refraksi">{{Save}}</button>
+  </footer>
 </div>
 
 <script type="text/javascript">
-        $(document).off('click', '#cancel-status-refraksi').on('click', '#cancel-status-refraksi', function ()
-        {
-                closeModal();
-                $('#myModal .modal-dialog').removeClass('modal-xl');
-        });
-        function insertToPatientStatusRefraksi (el, insert = false)
-        {
-                if ( $(el).length == 0 && '{from}' != 'observation' )
-                {
-                        alert('Element '  + el + ' tidak ada, pastikan initialize element sudah benar');
-                        return false;
-                }
+  $(document).off('click', '#cancel-status-refraksi').on('click', '#cancel-status-refraksi', function () {
+    closeModal();
+    $('#myModal .modal-dialog').removeClass('modal-xl');
+  });
 
-                /* pengecekan value kosong */
-                        var kosong = 0;
-/*                $('.input-sm').each(function ()
-                {
-                        if ( $(this).val().length == 0 )
-                        {
-                                        kosong = 1;
-                                        alert($(this).id);
-                       }
-                });
+  function insertToPatientStatusRefraksi(el, insert = false) {
+    if ($(el).length == 0 && '{from}' != 'observation') {
+      alert('Element ' + el + ' tidak ada, pastikan initialize element sudah benar');
+      return false;
+    }
 
-                if(kosong == 1){
-                        $.bigBox({
-                                        title : "Data status refraksi kosong",
-                                        content : "Harap Isi Semua Isian",
-                                        color : "#E43C3A",
-                                        icon : "fa fa-warning shake animated"
-                                });
+    /* pengecekan value kosong */
+    var kosong = 0;
+    /*
+    $('.input-sm').each(function () {
+      if ($(this).val().length == 0) {
+        kosong = 1;
+        alert($(this).id);
+      }
+    });
 
-                                return false;
-                }
-*/
-                var od_gbm                             = $('#od-gbm').val();
-                var od_palpebra                        = $('#od-palpebra').val();
-                var od_konjungtivita                   = $('#od-konjungtivita').val();
-                var od_kornea                          = $('#od-kornea').val();
-                var od_coa                             = $('#od-coa').val();
-                var od_iris                            = $('#od-iris').val();
-                var od_pupil                           = $('#od-pupil').val();
-                var od_lensa                           = $('#od-lensa').val();
-                var od_fundus                          = $('#od-fundus').val();
-                var od_makula                          = $('#od-makula').val();
-                var od_papil                           = $('#od-papil').val();
-                var od_trm                             = $('#od-trm').val();
-                var os_gbm                             = $('#os-gbm').val();
-                var os_palpebra                        = $('#os-palpebra').val();
-                var os_konjungtivita                   = $('#os-konjungtivita').val();
-                var os_kornea                          = $('#os-kornea').val();
-                var os_coa                             = $('#os-coa').val();
-                var os_iris                            = $('#os-iris').val();
-                var os_pupil                           = $('#os-pupil').val();
-                var os_lensa                           = $('#os-lensa').val();
-                var os_fundus                          = $('#os-fundus').val();
-                var os_makula                          = $('#os-makula').val();
-                var os_papil                           = $('#os-papil').val();
-                var os_trm                             = $('#os-trm').val();
+    if (kosong == 1) {
+      $.bigBox({
+        title: "Data status refraksi kosong",
+        content: "Harap Isi Semua Isian",
+        color: "#E43C3A",
+        icon: "fa fa-warning shake animated"
+      });
 
-                var sr_txt_data = '';
+      return false;
+    }
+    */
+    var od_gbm = $('#od-gbm').val();
+    var od_palpebra = $('#od-palpebra').val();
+    var od_konjungtivita = $('#od-konjungtivita').val();
+    var od_kornea = $('#od-kornea').val();
+    var od_coa = $('#od-coa').val();
+    var od_iris = $('#od-iris').val();
+    var od_pupil = $('#od-pupil').val();
+    var od_lensa = $('#od-lensa').val();
+    var od_fundus = $('#od-fundus').val();
+    var od_papil = $('#od-papil').val();
+    var od_pembuluh = $('#od-pembuluh').val();
+    var od_retina = $('#od-retina').val();
+    var od_makula = $('#od-makula').val();
+    var od_trm = $('#od-trm').val();
+    var os_gbm = $('#os-gbm').val();
+    var os_palpebra = $('#os-palpebra').val();
+    var os_konjungtivita = $('#os-konjungtivita').val();
+    var os_kornea = $('#os-kornea').val();
+    var os_coa = $('#os-coa').val();
+    var os_iris = $('#os-iris').val();
+    var os_pupil = $('#os-pupil').val();
+    var os_lensa = $('#os-lensa').val();
+    var os_fundus = $('#os-fundus').val();
+    var os_papil = $('#os-papil').val();
+    var os_pembuluh = $('#os-pembuluh').val();
+    var os_retina = $('#os-retina').val();
+    var os_makula = $('#os-makula').val();
+    var os_trm = $('#os-trm').val();
 
-                sr_txt_data += '1.Gerak Bola Mata \nOD = ' + od_gbm + '\nOS = ' + os_gbm + '\n\n';
-                sr_txt_data += '2.Palpebra \nOD = ' + od_palpebra + '\nOS = ' + os_palpebra + '\n\n';
-                sr_txt_data += '3.Konjungtivita \nOD = ' + od_konjungtivita + '\nOS = ' + os_konjungtivita + '\n\n';
-                sr_txt_data += '4.Kornea \nOD = ' + od_kornea + '\nOS = ' + os_kornea + '\n\n';
-                sr_txt_data += '5.COA \nOD = ' + od_coa + '\nOS = ' + os_coa + '\n\n';
-                sr_txt_data += '6.IRIS \nOD = ' + od_iris + '\nOS = ' + os_iris + '\n\n';
-                sr_txt_data += '7.Pupil \nOD = ' + od_pupil + '\nOS = ' + os_pupil + '\n\n';
-                sr_txt_data += '8.Lensa \nOD = ' + od_lensa + '\nOS = ' + os_lensa + '\n\n';
-                sr_txt_data += '9.Fundus \nOD = ' + od_fundus + '\nOS = ' + os_fundus + '\n\n';
-                sr_txt_data += '10.Makula \nOD = ' + od_makula + '\nOS = ' + os_makula + '\n\n';
-                sr_txt_data += '11.Papil N.II \nOD = ' + od_papil + '\nOS = ' + os_papil + '\n\n';
-                sr_txt_data += '12.Toleransi Refraksi Mata \nOD = ' + od_trm + '\nOS = ' + os_trm + '\n\n';
+    var sr_txt_data = '';
 
-                /* set value to el */
-                $(el).html(sr_txt_data);
-                $(el).text(sr_txt_data);
-                $(el).val(sr_txt_data);
-                if ( insert )
-                {
-                        PatientNotes.saveTempdata('objective', 'REFRAKSI', sr_txt_data);
+    sr_txt_data += '1. Gerak Bola Mata \nOD = ' + od_gbm + '\nOS = ' + os_gbm + '\n\n';
+    sr_txt_data += '2. Palpebra \nOD = ' + od_palpebra + '\nOS = ' + os_palpebra + '\n\n';
+    sr_txt_data += '3. Konjungtivita \nOD = ' + od_konjungtivita + '\nOS = ' + os_konjungtivita + '\n\n';
+    sr_txt_data += '4. Kornea \nOD = ' + od_kornea + '\nOS = ' + os_kornea + '\n\n';
+    sr_txt_data += '5. COA \nOD = ' + od_coa + '\nOS = ' + os_coa + '\n\n';
+    sr_txt_data += '6. IRIS \nOD = ' + od_iris + '\nOS = ' + os_iris + '\n\n';
+    sr_txt_data += '7. Pupil \nOD = ' + od_pupil + '\nOS = ' + os_pupil + '\n\n';
+    sr_txt_data += '8. Lensa \nOD = ' + od_lensa + '\nOS = ' + os_lensa + '\n\n';
+    sr_txt_data += '9. Fundus \n\n';
+    sr_txt_data += '9.1. Papil N.II \nOD = ' + od_papil + '\nOS = ' + os_papil + '\n\n';
+    sr_txt_data += '9.2. Pembuluh Darah \nOD = ' + od_pembuluh + '\nOS = ' + os_pembuluh + '\n\n';
+    sr_txt_data += '9.3. Retina \nOD = ' + od_retina + '\nOS = ' + os_retina + '\n\n';
+    sr_txt_data += '9.4. Makula \nOD = ' + od_makula + '\nOS = ' + os_makula + '\n\n';
+    sr_txt_data += '10. Toleransi Refraksi Mata \nOD = ' + od_trm + '\nOS = ' + os_trm + '\n\n';
 
-                        closeModal();
+    /* set value to el */
+    $(el).html(sr_txt_data);
+    $(el).text(sr_txt_data);
+    $(el).val(sr_txt_data);
 
-                        $('#myModal .modal-dialog').removeClass('modal-xl');
-                }
-        }
+    if (insert) {
+      PatientNotes.saveTempdata('objective', 'REFRAKSI', sr_txt_data);
+
+      closeModal();
+
+      $('#myModal .modal-dialog').removeClass('modal-xl');
+    }
+  }
 </script>
