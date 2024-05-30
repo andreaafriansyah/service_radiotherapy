@@ -1432,7 +1432,7 @@ $rsp = $base->dbquery($sqlp);
                         e.name_real AS doctor, f.weight, f.height, f.bmi, b.blood_group, b.photo, format_rm(b.pid) AS norm,
                         b.pid, a.regpid, (CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END) AS date_of_birth,
                         a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
-                        a.kode_provider, a.nama_provider, a.alamat_provider, b.birth_place,g.ifirm_name as penjamin, b.nat_id_nr
+                        a.kode_provider, a.nama_provider, a.alamat_provider, b.birth_place,COALESCE(g.ifirm_name, 'UMUM') as penjamin, b.nat_id_nr
                     FROM person b
                     LEFT JOIN regpatient a ON b.pid = a.pid
                     LEFT JOIN department c ON a.current_dept_nr = c.did
