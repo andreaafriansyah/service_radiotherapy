@@ -921,7 +921,7 @@ class hemodialisa extends modules
 	{
 		/*~~~ by akim ~~~*/
 		/*Edit all by zuly dan kalo ada yang mau ngedit ask me before hehehehe */
-		//$base->db->debug=true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
         //edit dikdik :D
                 
 		$is_print = $this->get_var('is_print','');
@@ -953,6 +953,17 @@ class hemodialisa extends modules
 		$sql="select 'Tanggal','0' as orderby  UNION select 'Nama Pasien','1' as orderby  UNION select 'Tindakan','2' as orderby";
 		$sdate=$ys.'-'.$ms.'-'.$ds;
 		$rs=$base->dbquery($sql);
+
+		$fgid = $this->get_var('fgid');
+		$rs_fg = $base->dbquery("SELECT fgname, fgid FROM firm_group ORDER BY fgid ASC");
+		$cb_fg = $rs_fg->getMenu2('fgid', $fgid, true, false, 0, 'id="fgid" class="textbox"');
+
+		$shift = $this->get_var('shift');
+		$rs_shift = $base->dbquery("SELECT 'Pagi' UNION ALL
+			SELECT 'Siang' UNION ALL
+			SELECT 'Sore' UNION ALL
+			SELECT 'Malam'");
+		$cb_shift = $rs_shift->getMenu2('shift', $shift, true, false, 0, 'id="shift" class="textbox"');
 		
 		$tpl->Assign(array(
 			'VORDER'=>$rs->getMenu2('orderby',$this->get_var('orderby'),true,false,0,"class=textbox"),
@@ -964,25 +975,29 @@ class hemodialisa extends modules
 			'VEY'=>$dp->get_combo_option_year($ye,date('Y')-1,date('Y')+1),
 			'LINK_EXCEL' => "?mod=hemodialisa_report_nh&cmd=rekap_hemodialisa&is_print=1&is_excel=1&ds=$ds&ms=$ms&ys=$ys&de=$de&me=$me&ye=$ye&".MYSID,
 			'ROOM' => $base->getLang('Ruangan'),
+			'VCB_FG' => $cb_fg,
+			'VCB_SHIFT' => $cb_shift,
 		));
 	
 		$sdate=$ys.'-'.$ms.'-'.$ds;
 		$edate=$ye.'-'.$me.'-'.$de;
 		$addsql =" AND date(e.tgl_tindakan) BETWEEN '".$sdate."' AND '".$edate."' ";
+		if ($fgid) $addsql .=" AND g.fgid = {$fgid} ";
+		if ($shift) $addsql .=" AND e.shift = '".strtolower($shift)."' ";
 		$group = " group by  a.regpid,e.hemodialisa_ke,b.pid,c.name_real,d.tdkname,f.name_formal, nama_dokter, nama_dokter_k, tarif,
                  d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, ifirm_name";
 		if($this->get_var('orderby')=='')
 			$addsql.= 'group by e.ptid, a.regpid,e.hemodialisa_ke,b.pid,c.name_real,d.tdkname,f.name_formal, nama_dokter, nama_dokter_k, tarif,
-                 d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, ifirm_name ORDER BY a.regpid ';	
+                 d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, b.ifirm_id ORDER BY a.regpid ';	
 		if($this->get_var('orderby')=='0')
 			$addsql .= 'group by e.ptid, a.regpid,e.hemodialisa_ke,b.pid,c.name_real,d.tdkname,f.name_formal, nama_dokter, nama_dokter_k, tarif,
-                 d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, ifirm_name, b.reg_date order by b.reg_date '; 
+                 d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, b.ifirm_id, b.reg_date order by b.reg_date '; 
 		if($this->get_var('orderby')=='1')
 			$addsql.='group by e.ptid, a.regpid,e.hemodialisa_ke,b.pid,c.name_real,d.tdkname,f.name_formal, nama_dokter, nama_dokter_k, tarif,
-                 d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, ifirm_name Order by c.name_real';
+                 d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, b.ifirm_id Order by c.name_real';
 		if($this->get_var('orderby')=='2')
 			$addsql.= 'group by e.ptid, a.regpid,e.hemodialisa_ke,b.pid,c.name_real,d.tdkname,f.name_formal, nama_dokter, nama_dokter_k, tarif,
-                 d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, ifirm_name Order by d.tdkname';	
+                 d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, b.ifirm_id Order by d.tdkname';	
 				
 		$sql.=$addsql . " ORDER BY c.name_real";
 
@@ -997,7 +1012,8 @@ class hemodialisa extends modules
 						where b.current_bed_nr=xx.hbid AND xx.hrid=yy.hrid AND zz.hcid=yy.hcid) END as hotel_class,
 						CASE WHEN (current_bed_nr IS NULL) THEN '-' ELSE (SELECT room_prefix FROM vhotel_allbed WHERE hbid = b.current_bed_nr) END AS ruangan,
 					CASE WHEN (b.ifirm_id is null) THEN '' ELSE (SELECT pp.ifirm_name FROM insurance_firm pp WHERE pp.ifirm_id=b.ifirm_id) END AS ifirm_name
-				FROM jangmed_order a,regpatient b ,person c,poly_tdk_list d,hemodialisa_tindakan_list e,department f
+					, e.shift
+				FROM jangmed_order a,regpatient b LEFT JOIN insurance_firm g ON b.ifirm_id = g.ifirm_id,person c,poly_tdk_list d,hemodialisa_tindakan_list e,department f
 				WHERE a.regpid=b.regpid AND b.pid=c.pid AND a.regpid=e.regpid AND d.ptiid=e.ptiid AND b.current_dept_nr=f.did
 				$addsql";
 
