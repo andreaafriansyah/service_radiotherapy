@@ -23985,7 +23985,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                         $docid = '';
                 }
 
-                $sql = "SELECT coname,coid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' --UNION ALL SELECT coaname,coaid FROM gl_coa WHERE coaid IN(6421,6422,6434,6677,6458,6298,6294,6290,6682) 
+                $sql = "SELECT coname,coid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' UNION ALL SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249) 
 								ORDER BY coname";
                 $rst = $base->dbQuery($sql);
                 $bank = $rst->getMenu2('bank_id',$bank_id,true,0,true,' '.$readon);
@@ -24151,7 +24151,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                                 $sql = "SELECT reffid FROM company0 WHERE coid={$bank_id}";
                                 $coaid_bank = $base->dbGetOne($sql);
 
-                                if(!$coaid_bank && ($bank_id == 6421 || $bank_id == 6422 || $bank_id == 6434 || $bank_id == 6677 || $bank_id == 6458 || $bank_id == 6298 || $bank_id == 6294 || $bank_id == 6290 || $bank_id == 6682) ){
+                                if(!$coaid_bank && ($bank_id == 5249 )){
                                         $coaid_bank = $bank_id;
                                 }
                         }
