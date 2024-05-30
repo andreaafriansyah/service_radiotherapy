@@ -319,7 +319,7 @@ class list_order extends laboratory
 			
 			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor, 
                      f.ifirm_name, a.is_finished, b.no_reg,
-                     (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient , STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param,a.konfirm_id,a.regpid
+                     (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient , STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param,a.konfirm_id,a.regpid,h.confirm_pid,pp.name_real as user_konfirm_order,h.confirm_date,a.tgl_konfirm
                 FROM laboratory_order_chem a
                      LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid
                      LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid 
@@ -331,9 +331,10 @@ class list_order extends laboratory
                      LEFT JOIN person e ON b.doctor_id = e.pid
                      LEFT JOIN insurance_firm f ON b.ifirm_id = f.ifirm_id
                      LEFT JOIN vhotel_allbed vh ON b.current_bed_nr = vh.hbid
+                     LEFT JOIN person pp ON (h.confirm_pid = pp.pid)
                 WHERE DATE(a.order_date) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') AND a.is_finished IS NOT TRUE
                        {$filter_sql}
-                GROUP BY no_rm, name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, name_doctor, f.ifirm_name, a.is_finished, b.no_reg, vh.class_name, (COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')), a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient
+                GROUP BY no_rm, name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, name_doctor, f.ifirm_name, a.is_finished, b.no_reg, vh.class_name, (COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')), a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,h.confirm_pid,pp.name_real,h.confirm_date
                 {$order_by}";
 
 			//echo $sql;
@@ -585,9 +586,12 @@ class list_order extends laboratory
 				'VFUNGSI2' => $fungsi2,
 				'DISP' => ($rs->fields['is_valid']=='t' && $rs->fields['konfirm_id']!='' && $rs->fields['current_dept_nr']==27 ) ? '' : 'none', 
 				'NOO'		=> $noo++,
-				'VKONFIRMASI_DATANG' => ($rs->fields['konfirm_id']) ? $base->dbGetOne("SELECT name_real FROM person WHERE pid = ".$rs->fields['konfirm_id']) : '',
+				'VKONFIRMASI_DATANG' => ($rs->fields['konfirm_id']) ? 'user : '.$base->dbGetOne("SELECT name_real FROM person WHERE pid = ".$rs->fields['konfirm_id']).'<br>date : '.$rs->fields['tgl_konfirm'] : '',
+				'VKONFIRMASI_ORDER_STAT' => ($rs->fields['is_valid'] == 't') ? '<font color="black">Confirmed</font>' : '<font color="red">Unconfirmed</font>',
+				'VKONFIRMASI_ORDER_STYLE' => ($rs->fields['is_valid'] == 't') ? 'background: #83ff92' : 'background: #ff7e7e',
+				'VKONFIRMASI_ORDER' => ($rs->fields['user_konfirm_order'] != '') ? 'User : '.$rs->fields['user_konfirm_order'] .'<br>Date : '.$rs->fields['confirm_date'] : '',
 				// 'VBILL_STATUS'	=> ucwords($base->getLang($bill_status_lab)),
-				'VBILL_STATUS'	=> $rs->fields['status_bill'],
+        'VBILL_STATUS'  => ($rs->fields['status_bill'] == 'Lunas') ? '<font style="color:green;font-weight:bold">Lunas</font>' : '<font style="color:red;font-weight:bold">Belum Lunas</font>',
 				'VPEN'  => $rs->fields['ifirm_name'],//($rs->fields['ifirm_id']=='')?'-':$base->dbGetOne('select ifirm_name from insurance_firm where ifirm_id='.$rs->fields['ifirm_id']),
 				'VNO' => $no,
 				//'IMG'=>$img,
@@ -599,7 +603,7 @@ class list_order extends laboratory
 				'VNO_RM'     => $rs->fields['no_rm'],//$this->get_medical_record_id($rs->fields['pid']),
 				'VNO_REGISTRASI' => $rs->fields['no_reg'], //$this->get_admit_id($rs->fields['regpid']),
 				'VNAMA'      => $rs->fields['name_pasien'], //(@intval($rs->fields['pid'])==0)? $vnama : $vnama ." , ".$rs->fields['title'],
-				'VTGL_ORDER' => $d->dbtstamp2string($rs->fields['order_date'])." ".$rs->fields['waktu'],
+        'VTGL_ORDER' => $d->dbtstamp2string($rs->fields['order_date']).' '. date('H:i:s',strtotime($rs->fields['order_date'])),//." ".$rs->fields['waktu'],
 				'VNO_ORDER'  => $this->get_admit_key($rs->fields['locid']) . $cito,
 				'VLOCID'     => $rs->fields['locid'],
 				'REGPID'     => $rs->fields['regpid'],
