@@ -213,6 +213,10 @@ $(document).ready(function()
 
     /* s : myTask : konfirmasi kedatangan penunjang */
     $('#konfirm_datang').off('click').on('click', function(){
+			if (('{V_VALID}' == 'f' || '{V_VALID}' == '') && '{V_TANGGAL_SELESEI}' == '') {
+				alert('Order radiologi belum di konfirmasi!');
+				return false;
+			}
 
        /* if(parseInt('{ADA_KONFIRM}') < 1){
             alert('order belum di verifikasi UPJ atau Kasir, harap hubungin unit UPJ atau Kasir');
