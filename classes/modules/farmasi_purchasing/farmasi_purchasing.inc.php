@@ -2028,26 +2028,26 @@ class farmasi_purchasing extends modules
 		}
 
     // cari data tambahan
-    $sql = "SELECT cc.kode_brg, cc.kode_satuan, aa.fre, aa.usage, aam.max_usage, --ee.total_saldo, 
+    $sql = "SELECT cc.kode_brg, cc.kode_satuan, aa.fre, aa.usage, aa.max_usage, --ee.total_saldo,
               aa.usage31, x.pr_belum, po.po_belum
               --, (ee.total_saldo - get_item_qty_new(cc.kode_brg, 0, cc.kode_satuan, DATE(NOW()), TRUE)) AS saldo_expired
               , ee.saldo_ins_far -- myTask : print PR
               , ee.saldo_expired -- myTask : print PR
             FROM mst_barang cc
-						LEFT JOIN (SELECT a.kode_brg,
-								COUNT(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '31 days'::INTERVAL THEN a.gltdid ELSE NULL END) AS fre,
-							  SUM(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '1 weeks'::INTERVAL THEN a.vol ELSE 0 END) * -1 AS usage,
-							  SUM(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '31 days'::INTERVAL THEN a.vol ELSE 0 END) * -1 AS usage31
-							FROM gl_transdetail a
-							INNER JOIN transaksi_d b ON a.gttid_type = b.kode_trans_d
-							WHERE a.kode_brg IN ($mykode_brg) AND DATE(a.trans_date) BETWEEN DATE(NOW()) - '31 days'::INTERVAL AND DATE(NOW())
-								{$addSqlRelasiGk}
-								AND a.gttid = 10
-								AND a.kode_gk IS NOT NULL
-								AND a.vol IS NOT NULL
-								AND a.reff_date IS NOT NULL
-								AND a.kode_satuan IS NOT NULL
-							GROUP BY a.kode_brg) aa ON cc.kode_brg = aa.kode_brg
+            LEFT JOIN (SELECT a.kode_brg,
+                COUNT(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '31 days'::INTERVAL THEN a.gltdid ELSE NULL END) AS fre,
+                SUM(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '1 weeks'::INTERVAL THEN a.vol ELSE 0 END) * -1 AS usage,
+                SUM(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '31 days'::INTERVAL THEN a.vol ELSE 0 END) * -1 AS usage31,
+                MAX(a.vol * -1) AS max_usage
+              FROM gl_transdetail a
+              WHERE a.kode_brg IN ($mykode_brg) AND DATE(a.trans_date) BETWEEN DATE(NOW()) - '31 days'::INTERVAL AND DATE(NOW())
+                {$addSqlRelasiGk}
+                AND a.gttid IN (10,59)
+                AND a.kode_gk IS NOT NULL
+                AND a.vol IS NOT NULL
+                AND a.reff_date IS NOT NULL
+                AND a.kode_satuan IS NOT NULL
+              GROUP BY a.kode_brg) aa ON cc.kode_brg = aa.kode_brg
 
             -- myTask : print PR
             LEFT JOIN (SELECT a.kode_brg, a.kode_satuan, SUM(a.vol) AS total_saldo
@@ -2056,15 +2056,7 @@ class farmasi_purchasing extends modules
               FROM inventory_daily a
               WHERE a.trans_date <= DATE(NOW()) AND a.kode_brg IN ($mykode_brg)
               GROUP BY a.kode_brg, a.kode_satuan) ee ON cc.kode_brg = ee.kode_brg AND ee.kode_satuan = ee.kode_satuan
-            
 
-            -- khusus nyari max_usage
-            LEFT JOIN (SELECT bm.kode_brg, MAX(bm.sum_usage) AS max_usage
-              FROM (SELECT b.kode_brg, DATE(a.tanggal) AS max_tanggal, SUM(banyak) AS sum_usage
-                FROM transaksi a, transaksi_d b
-                WHERE a.kode_trans = b.kode_trans AND b.kode_brg IN ($mykode_brg) AND DATE(a.tanggal) BETWEEN DATE(NOW()) - '31 days'::INTERVAL AND DATE(NOW()) {$addSqlRelasiGk}
-                GROUP BY b.kode_brg, b.kode_satuan, DATE(a.tanggal)) bm
-              GROUP BY bm.kode_brg) aam ON cc.kode_brg = aam.kode_brg
             -- khusus nyari outstanding PR
             LEFT JOIN (SELECT xm.kode_brg, SUM(xm.jum_belum) AS pr_belum
               -- myTask : outstanding PR
