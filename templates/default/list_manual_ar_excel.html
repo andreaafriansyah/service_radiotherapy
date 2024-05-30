@@ -1,0 +1,35 @@
+<div class="general-container">
+    <!-- END DYNAMIC BLOCK: search -->
+    <table width="100%" class="typ1 strp" >
+    <thead>
+    <tr>
+        <th width="1%" class="label">No</th>
+        <th class="label" width="8%" style="text-align: center;"> Tgl Faktur / Tagihan </th>
+        <th class="label" width="8%" style="text-align: center;"> Jatuh Tempo </th>
+        <th class="label" width="10%" style="text-align: center;"> No. Faktur / Tagihan </th>
+        <th class="label" width="25%" style="text-align: center;"> Pelanggan </th>
+        <th class="label" width="25%" style="text-align: center;"> Keterangan </th>
+        <th class="label" width="10%" style="text-align: center;"> Nominal Tagihan </th>
+        <th class="label" width="10%" style="text-align: center;"> {Outstanding}</th>
+    </tr>
+    </thead>
+    <tbody>
+
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr {VCLASS}>
+        <td align="center">{VNO}</td>
+        <td align="center">{VINVOICE_DATE}</td>
+        <td align="center">{VDUEDATE}</td>
+        <td align="center">{VINVOICE} </td>
+        <td align="left">{VSUPPLIER}</td>
+        <td align="left">{VKETERANGAN}</td>
+        <td align="right">{VAMOUNT}</td>
+        <td align="right">{VOUTSTANDING}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+
+    </tbody>
+    </table>
+
+</div>
+<!-- end list_manual_ar.html -->
