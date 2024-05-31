@@ -4384,7 +4384,7 @@ class report_per_day extends modules
 					}
 
 					if($rs->fields['is_verif']!='t'){
-						$btn_verif ='<input type="button" class="btn btn-small btn-primary" name="verif" id="verif" value="Verif" onclick="verif_bill('.$rs->fields['bpid'].');"/>';
+						$btn_verif ='<input type="button" class="btn btn-small btn-primary" name="verif" id="verif" value="Verif" onclick="verif_bill('.$rs->fields['regpid'].');"/>';
 					}else{
 						$btn_verif ='Verif By : '.$this->_get_patient_name($base,$rs->fields['verif_by']).'<p1 style="color:red"> ['.$dp->dbtstamp2stringlong($rs->fields['verif_time']).']</p1>';
 					}
@@ -4538,9 +4538,9 @@ class report_per_day extends modules
 	} /*}}}*/
 
 	function sub_verif_billing($base){
-		$bpid = $this->get_var('bpid');
+		$regpid = $this->get_var('regpid');
 
-		$ok 	=	$base->dbQuery("UPDATE bill_patient SET is_verif='t',verif_by='".$this->S['userdata']->pid."',verif_time='now()' where bpid=".$bpid);
+		$ok 	=	$base->dbQuery("UPDATE bill_patient SET is_verif='t',verif_by='".$this->S['userdata']->pid."',verif_time='now()' where regpid=".$regpid);
 
 		if($ok){
 			die("<script>alert('Verifikasi Berhasil !');window.opener.location.reload();window.close();</script>");
