@@ -15510,6 +15510,197 @@ function sub_aging_ap_old($base)/*{{{*/
     $this->tpl = $tpl;
   }/*}}}*/
 
+	  function sub_print_reg_invoice_manual ($base)/*{{{*/
+  {
+    $detail = $this->get_var('detail','no');
+//    if($this->S['userdata']->pid == 1)$base->db->debug=true;
+
+  $is_all = $this->get_var('is_all');
+
+    $tpl = $base->_get_tpl('print_bpi_manual.html');
+
+    $tpl->defineDynamicBlock('row');
+
+    $this->info_rs($base, $tpl);
+    $gltid = $this->get_var('gltid',0);
+
+    $sql = "SELECT DISTINCT a.*,COALESCE(g.log_data,(SELECT reff_code FROM gl_transdetail WHERE gttid=5 AND gttid_type = 0 AND other_reff_code = g.other_reff_code)) as no_grn,TO_CHAR(a.mydate,'DD-MM-YYYY') AS tgl--, h.faktur_pajak AS my_faktur_pajak
+        ,b.isocode||' ('||b.fmtcode||')' AS curr
+        ,c.nama_supp AS coname
+        ,coalesce(d.other_id||' - ','')|| d.name_real AS nama
+        ,f.disc AS disc_rp, f.ppn, f.other_cost AS bi_materai, f.pph, f.ongkir
+        ,f.tot_inv, f.gltid, f.ots_dp, f.cicilan,f.retur,x.retur_detail,x.kode_retur,x.tgl_retur
+        , get_name(e.create_id) AS user_create
+        , g.other_reff_code,g.reff_code as no_app
+        ,format_apcode(a.ref_id, a.mydate, a.gaaid) AS apcode
+        FROM gl_trans e
+        INNER JOIN gl_ap_ar a ON(e.reff_id=a.gaaid)
+         JOIN gl_currency b ON (a.gcid=b.gcid)
+         JOIN mst_supplier c ON a.coid=c.coid
+         JOIN person d ON (a.create_id=d.pid)
+        --LEFT JOIN gl_trans e ON (e.gttid=6 AND a.gaaid=e.other_data2 AND a.mynote=e.reff_name AND a.ref_text=e.other_code)
+         JOIN gl_transdetail g ON e.gltid = g.gltid AND g.gttid = 62 AND g.reff_date IS NOT NULL
+        LEFT JOIN (
+        select a.gltid, max(a.gttid) as gttid,
+          abs(sum(case when a.gttid_type=1 then (a.debet-a.credit) else 0 end)) as tot_inv,
+          abs(sum(case when a.gttid_type=2 then (a.credit-a.debet) else 0 end)) as disc,
+          abs(sum(case when a.gttid_type=3 then (a.debet-a.credit) else 0 end)) as ppn,
+          abs(sum(case when a.gttid_type=4 then (a.debet-a.credit) else 0 end)) as ongkir,
+          abs(sum(case when a.gttid_type=5 then (a.debet-a.credit) else 0 end)) as other_cost,
+          abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as pph,
+          (sum(case when a.gttid_type in (8) then (a.debet-a.credit) else 0 end)) as ots_dp,
+          (sum(case when a.gttid_type=9 then (a.debet-a.credit) else 0 end)) as cicilan,
+          abs(sum(case when a.gttid_type=20 then (a.credit-a.debet) else 0 end)) as retur
+        from gl_transdetail a
+        where a.gttid=62
+        group by a.gltid
+        ) f ON (e.gltid=f.gltid AND f.gttid=62)
+        LEFT JOIN (
+        select a.gltid, max(a.gttid) as gttid,a.gltdid,b.reff_code as kode_retur,DATE(b.trans_date) as tgl_retur,
+          abs(sum(case when a.gttid_type=20 then (a.credit-a.debet) else 0 end)) as retur_detail
+        from gl_transdetail a
+        join gl_transdetail b ON (a.reff_id = b.gltdid)
+        where a.gttid=62 AND a.gttid_type = 20
+        group by a.gltid,a.gltdid,b.reff_code,DATE(b.trans_date)
+        ) x ON (e.gltid = x.gltid AND x.gttid = 62)
+
+        WHERE e.gltid = $gltid
+        ORDER BY a.gaaid";
+     //$this->myprint_r($sql);
+    $rs = $base->dbquery($sql);
+    if ($rs->EOF)
+    {
+      die("ERROR: DATA TIDAK DITEMUKAN.");
+    }
+
+    $other_ref_text = unserialize($rs->fields['other_ref_text']);
+    $tpl->Assign(array(
+      'TGL'  => $rs->fields['tgl'],
+      'tgl_terima'  => dateparse::iddate2isodate($rs->fields['tgl_terima_faktur']),
+      'tgl_kembali' => date('d-m-Y',strtotime($rs->fields['tgl_kembali'])),
+      'SPLY' => $rs->fields['coname'],
+      'BY'   => $rs->fields['nama'],
+      'NO'   => $rs->fields['ref_text'],
+      'VAL'   => $this->format_money($base,$rs->fields['myamount']-$rs->fiels['ppn']),
+      'no_po' => $rs->fields['mynote'],
+      'SID'  => MYSID,
+      'curr'  => $rs->fields['curr'],
+      'vkwitansi' => ($rs->fields['kwitansi'] == 't') ? 'Ya' : 'Tidak',
+      'vfaktur_pajak' => ($rs->fields['my_faktur_pajak'] == 't') ? 'Ya' : 'Tidak',
+      'vpo_kontrak' => ($rs->fields['spk'] == 't') ? 'Ya' : 'Tidak',
+      'vba' => ($rs->fields['berita_acara'] == 't') ? 'Ya' : 'Tidak',
+      'vlain' => ($rs->fields['lain_lain'] == 't') ? 'Ya' : 'Tidak',
+      'vttb'    => ($rs->fields['ttb'] == 't') ? 'Ya' : 'Tidak',
+      'VNOTA_RETUR'    => ($rs->fields['nota_retur'] == 't') ? 'Ya' : 'Tidak',
+      'VKETERANGAN'     => $rs->fields['keterangan'],
+      'VRECEIVE'     => $rs->fields['user_create'],
+    ));
+
+    $no = 1;
+    $tot_disc = $tot_ppn = $tot_other_cost = $tot_ongkir = 0;
+    $total = $sub_total = 0;
+
+    while(!$rs->EOF)
+    {
+      $myamount = $rs->fields['myamount'] ;
+      $duedate = $rs->fields['duedate'];
+      $no_invoice = $rs->fields['no_invoice'];
+      $disc_rp = $rs->fields['disc_rp'];
+      $retur = $rs->fields['retur_detail'];
+      $ots_dp = $rs->fields['ots_dp'];
+      $cicilan = $rs->fields['cicilan'];
+      $ppn = $rs->fields['ppn'];
+      $bi_materai = $rs->fields['bi_materai'];
+      $pph = $rs->fields['pph'];
+      $ongkir = $rs->fields['ongkir'];
+
+      $no_inv = $rs->fields['apcode'];
+
+      $sub_myamount = $myamount-$disc_rp+$ppn+$bi_materai+$ongkir;
+      $sub_myamount = $sub_myamount+$ots_dp+$cicilan-$retur-$pph;
+
+      $disc_txt = $this->format_money($base,$disc_rp, false, 0);
+      $retur_txt = $this->format_money($base,$retur, false, 0);
+      $dp_txt = $this->format_money($base,abs($ots_dp), true, 0);
+      $cicil_txt = $this->format_money($base,abs($cicilan), true, 0);
+
+      $disc_txt = ($disc_rp != 0) ? "($disc_txt)" : $disc_txt;
+      $retur_txt = ($retur != 0) ? "($retur_txt)" : $retur_txt;
+      $dp_txt = ($ots_dp < 0) ? "($dp_txt)" : $dp_txt;
+      $cicil_txt = ($cicilan < 0) ? "($cicil_txt)" : $cicil_txt;
+
+      //if($rs->fields['other_reff_code'] != $po_acuan){
+
+         $tpl->assignDynamic('row',array(
+        'VNO'         => $no++,
+        'VPO'         => $rs->fields['other_reff_code'],
+        'VGRN'        => $rs->fields['no_grn'],
+        'VAPP'        => $rs->fields['no_app'],
+        'VKODERETUR'  => $rs->fields['kode_retur'],
+        'VTGLRETUR'   => $rs->fields['tgl_retur'],
+        'VINV'        => $rs->fields['ref_text'],
+        'VNO_TAGIHAN' => $rs->fields['no_invoice'],
+        'VAMOUNT'     => $this->format_money($base,$myamount,false,0),
+        'VDISC'       => $disc_txt,
+        'VRETUR'      => $retur_txt,
+        'VDP'         => $dp_txt,
+        'VCICILAN'    => $cicil_txt,
+        'VPPN'        => $this->format_money($base,$rs->fields['ppn'],false,0),
+        'VMATERAI'    => $this->format_money($base,$rs->fields['bi_materai'],false,0),
+        'VPPH'        => $this->format_money($base,$rs->fields['pph'],false,0),
+        'VONGKIR'     => $this->format_money($base,$rs->fields['ongkir'],false,0),
+        'VSUB_AMOUNT' => $this->format_money($base,$sub_myamount,false,0),
+        'VDUEDATE'    => date('d-m-Y',strtotime($rs->fields['duedate'])),
+        'VNO_INVOICE' => $no_inv,
+        'VSPLY'       => $rs->fields['coname'],
+        'VTGL'        => $rs->fields['tgl'],
+      ));
+
+          $total += $myamount;
+          $tot_disc += $rs->fields['disc_rp'];
+
+          $tot_dp += $ots_dp;
+          $tot_cicilan += $cicilan;
+          $tot_ppn += $rs->fields['ppn'];
+          $tot_other_cost += $rs->fields['bi_materai'];
+          $tot_pph += $rs->fields['pph'];
+          $tot_ongkir += $rs->fields['ongkir'];
+          $sub_total += $sub_myamount;
+        $po_acuan = $rs->fields['other_reff_code'];
+      $tot_retur += $retur;
+
+      $tpl->parseConcatDynamic('row');
+      $rs->movenext();
+    }
+
+    $tot_disc_txt = $this->format_money($base,$tot_disc, false, 0);
+    $tot_retur_txt = $this->format_money($base,$tot_retur, false, 0);
+    $tot_dp_txt = $this->format_money($base,abs($tot_dp), true, 0);
+    $tot_cicilan_txt = $this->format_money($base,abs($tot_cicilan), true, 0);
+
+    $tot_disc_txt = ($tot_disc != 0) ? "($tot_disc_txt)" : $tot_disc_txt;
+    $tot_retur_txt = ($tot_retur != 0) ? "($tot_retur_txt)" : $tot_retur_txt;
+    $tot_dp_txt = ($tot_dp < 0) ? "($tot_dp_txt)" : $tot_dp_txt;
+    $tot_cicilan_txt = ($tot_cicilan < 0) ? "($tot_cicilan_txt)" : $tot_cicilan_txt;
+
+    $tpl->assign(array(
+      'NO_INVOICE'  => $no_inv,
+      'DUEDATE'     => date('d-m-Y',strtotime($duedate)),
+      'VTOTAL'      => $this->format_money($base,$total, false, 0),
+      'VTOT_DISC'   => $tot_disc_txt,
+      'VTOT_RETUR'  => $tot_retur_txt,
+      'VTOT_DP'     => $tot_dp_txt,
+      'VTOT_CICILAN'=> $tot_cicilan_txt,
+      'VTOT_PPN'    => $this->format_money($base,$tot_ppn, false, 0),
+      'VTOT_MATERAI'=> $this->format_money($base,$tot_other_cost, false, 0),
+      'VTOT_PPH'    => $this->format_money($base,$tot_pph, false, 0),
+      'VTOT_ONGKIR' => $this->format_money($base,$tot_ongkir, false, 0),
+      'VSUBTOTAL'   => $this->format_money($base,$sub_total, false, 0),
+    ));
+
+    $this->tpl = $tpl;
+  }/*}}}*/
+
   //braw ok
   function sub_print_reg_invoice_single_invoice ($base)/*{{{*/
   {
@@ -20858,7 +21049,7 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
 		}*/
 
         if ($is_paid!='1') {
-          $rs->fields['action'] .= '<img src="images/icon/print.gif" style="cursor: pointer;" onclick="NewWindow(\'cetak.php?mod=finance_ap_noheader&cmd=print_reg_invoice_manual&hiid='.$rs->fields['hiid'].'\', \'print voucher pengajuan ap\', 800, 500, \'yes\');" title="print tanda terima faktur">';
+          $rs->fields['action'] .= '<img src="images/icon/print.gif" style="cursor: pointer;" onclick="NewWindow(\'cetak.php?mod=finance_ap_noheader&cmd=print_reg_invoice_manual&gltid='.$rs->fields['gltid'].'\', \'print voucher pengajuan ap\', 800, 500, \'yes\');" title="print tanda terima faktur">';
         }
 						
         $tpl->assignDynamic('row',array(

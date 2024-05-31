@@ -1,0 +1,134 @@
+<!-- start print_bpi.html -->
+<!--body onLoad="window.print();"-->
+<body>
+<style media="print">
+  @page { margin: 0; padding: 0; margin: 1cm; margin-top: .5cm; }
+  body { margin: 0; padding: 0; }
+    body #previews { margin: 0; padding: 0; }
+    .bdr1 { font-size: .8em !important; }
+</style>
+
+<style type="text/css">
+  body { overflow: unset !important; }
+    body #previews { overflow: unset !important; }
+</style>
+
+<script type="text/javascript">
+  function printDetail(){
+    var url = window.location.href;
+    var xurl = url.replace('&detail=yes','');
+    window.location.replace(xurl + '&detail=yes');
+  }
+</script>
+
+<div id="functions">
+  <ul>
+    <li><a href="#" onclick="javascript:window.print();">Print</a></li>
+    <li><a href="#" onclick="javascript:window.close();">Close</a></li>
+    <li><a href="#" onclick="printDetail();">Print Detail</a></li>
+  </ul>
+</div>
+
+<div id="previews">
+
+  <div id="lhd">
+    <div class="lgo"><img src="{RS_LOGO_PRINT}" class="omni"></div>
+    <div class="ttl">
+      <span class="nme">{RS NAME}</span>
+      <span>{RS ADDRESS}</span>
+      <span>Phone. {RS PHONE} | Fax. {RS_FAX} | WEBSITE : {RS_WEBSITE}</span>
+      <span>{RS CITY} {RS_ZIP} - {RS PROVINSI}</span>
+    </div>
+  </div>
+
+  <h2 class="ctr">Tanda Terima Faktur</h2>
+
+   <div id="hhr" class="hlf">
+      <ul>
+          <li><span>No. Tagihan</span>: {NO_INVOICE}</li>
+          <li><span>Jatuh Tempo</span>: {DUEDATE}</li>
+        </ul>
+    </div>
+
+    <div id="hhr" class="hlf">
+      <ul>
+          <li><span>Tgl. A/P</span>: {TGL}</li>
+          <li><span>Supplier</span>: {SPLY}</li>
+        </ul>
+    </div>
+
+  <table width="100%" class="bdr1 pad">
+    <thead>
+      <tr>
+        <th width="5%">No</th>
+       <th>Jumlah</th>
+        <th>Discount</th>
+        <th>Down Payment</th>
+        <th>Cicilan</th>
+        <th>PPn</th>
+        <th>PPH 23</th>
+        <th>Materai</th>
+        <th>Biaya Lainnya</th>
+        <th>Total Proses</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td>{VNO}</td>
+        <td style="text-align: right;">{VAMOUNT}</td>
+        <td style="text-align: right;">{VDISC}</td>
+        <td style="text-align: right;">{VDP}</td>
+        <td style="text-align: right;">{VCICILAN}</td>
+        <td style="text-align: right;">{VPPN}</td>
+        <td style="text-align: right;">{VPPH}</td>
+        <td style="text-align: right;">{VMATERAI}</td>
+        <td style="text-align: right;">{VONGKIR}</td>
+        <td style="text-align: right;">{VSUB_AMOUNT}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+      <tr style="font-weight:bold;">
+        <td colspan="1" align="right">Total&nbsp;&nbsp;&nbsp;</td>
+        <td align="right">{VTOTAL}</td>
+        <td align="right">{VTOT_DISC}</td>
+        <td align="right">{VTOT_DP}</td>
+        <td align="right">{VTOT_CICILAN}</td>
+        <td align="right">{VTOT_PPN}</td>
+        <td align="right">{VTOT_PPH}</td>
+        <td align="right">{VTOT_MATERAI}</td>
+        <td align="right">{VTOT_ONGKIR}</td>
+        <td align="right">{VSUBTOTAL}</td>
+      </tr>
+    </tfoot>
+  </table>
+  <br>
+  <table width="100%" class="pad">
+
+    <tr>
+      <td colspan="6">
+        <b>Kwitansi :</b> - &nbsp; &nbsp; &nbsp;
+        <b>Faktur Pajak :</b> - &nbsp; &nbsp; &nbsp;
+        <b>PO/Kontrak/SPK :</b> - &nbsp; &nbsp; &nbsp;
+        <b>Berita Acara :</b> - &nbsp; &nbsp; &nbsp;
+        <b>Surat Jalan :</b> - &nbsp; &nbsp; &nbsp;
+        <b>Tanda Terima Barang :</b> - &nbsp; &nbsp; &nbsp;
+        <b>Nota Retur :</b> -
+      </td>
+    </tr>
+
+  </table>
+  <br>
+  <table width="100%"  class="pad">
+    <tr>
+      <td align="center" width="50%">Diterima oleh : </td> <td  align="center"> Diserahkan oleh :</td>
+    </tr>
+    <tr>
+      <td align="center" style="padding-top: 1.5cm;">( {VRECEIVE} )</td><td align="center">(__________________________)</td>
+    </tr>
+  </table>
+</div>
+
+</body>
+<!-- end print_bpi -->
