@@ -4557,6 +4557,26 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
           ORDER BY otoritas_d";
     $rsnyacb = $base->dbQuery($sqlnyacb);
     $CBTUJUAN = $rsnyacb->getMenu2('kode_gk_tujuan',$kode_gk_tujuan,false,false,0,"class='textbox' id='kode_gk_tujuan'");
+
+		$d_gudang = $base->dbgetone("SELECT gudang FROM web_users WHERE pid = ".$_SESSION['userdata']->pid);
+		$a_gudang = unserialize($d_gudang);
+		$list_gudang = $base->dbQuery("SELECT is_farmasi, array_to_string(array_agg(kode_otoritas_d), ';') AS list_gudang
+			FROM mst_otoritas_d
+			WHERE kode_otoritas = 1
+			GROUP BY is_farmasi
+			ORDER BY is_farmasi");
+		$list_gudang = $list_gudang->GetAssoc();
+		$gudang_obt = explode(';', $list_gudang['t']);
+		$gudang_log = explode(';', $list_gudang['f']);
+		$user_obt = count(array_intersect($a_gudang, $gudang_obt)) > 0;
+		$user_log = count(array_intersect($a_gudang, $gudang_log)) > 0;
+		if ($user_obt && $user_log) {
+			$ord_type = 'amprah_all';
+		} else if ($user_obt) {
+			$ord_type = 'amprah_obt';
+		} else if ($user_log) {
+			$ord_type = 'amprah_log';
+		}
       
        $tpl->assign(array(
              'TITLE'           => $base->getLang('List Permintaan Gudang'),
