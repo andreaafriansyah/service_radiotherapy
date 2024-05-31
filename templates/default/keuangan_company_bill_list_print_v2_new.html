@@ -54,8 +54,10 @@
         <table width="99%" class="bdr1 pad sml" style="margin-left: 10px;margin-right: 10px">
                 <thead>
             <TR bgcolor="#C0C0C0">
+								<TH width="1" rowspan="2" class="bgborder1">No</TH>
                 <TH width="20" class="bgborder" colspan="2">Invoice</TH>
                 <TH width="200" rowspan="2" class="bgborder1">Nama Pasien</TH>
+								<TH width="200" rowspan="2" class="bgborder1">Nama Dokter</TH>
                 <TH width="60" rowspan="2" class="bgborder">No.RM</TH>
 								<TH width="60" rowspan="2" class="bgborder">No.Reg</TH>
                 <TH width="60" rowspan="2" class="bgborder">No.Kartu Asuransi Pasien</TH>
@@ -77,9 +79,11 @@
             </thead>
             <!-- BEGIN DYNAMIC BLOCK: row -->
             <TR style="display:{VNONESUBTOTAL1}">
+								<TD class="bgborder1">&nbsp;{VNO}</TD>
                 <TD class="bgborder" height="19" width="5%">&nbsp;{VBILL_DATE}</TD>
                 <TD class="bgborder" height="19" width="5%" align="center">&nbsp;{VBPTYPE} - {VBILLNO}</TD>
                 <TD class="bgborder1">&nbsp;{VNM}</TD>
+								<TD class="bgborder1">&nbsp;{VDOKTER}</TD>
                 <TD align="center" class="bgborder">&nbsp;{VRM}&nbsp;</TD>
 								<TD align="center" class="bgborder">&nbsp;{VNOREG}&nbsp;</TD>
                 <TD align="center" class="bgborder">&nbsp;{VNOPEG}&nbsp;</TD>
@@ -110,7 +114,7 @@
            </TR>
             <!-- END DYNAMIC BLOCK: row -->
             <TR>
-                <TD colspan="6" align="right" class="bgborder" style="font-weight: bold">Total&nbsp;</TD>
+                <TD colspan="8" align="right" class="bgborder" style="font-weight: bold">Total&nbsp;</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_LAB}</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_RAD}</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT_FIS}</TD>
@@ -122,7 +126,7 @@
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;{VTOT}</TD>
             </TR>
             <TR>
-                <TD colspan="6" align="right" class="bgborder" style="font-weight: bold">Total Diskon&nbsp;</TD>
+                <TD colspan="8" align="right" class="bgborder" style="font-weight: bold">Total Diskon&nbsp;</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
@@ -134,7 +138,7 @@
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
             </TR>
             <TR>
-                <TD colspan="6" align="right" class="bgborder" style="font-weight: bold">Total Setelah Diskon&nbsp;</TD>
+                <TD colspan="8" align="right" class="bgborder" style="font-weight: bold">Total Setelah Diskon&nbsp;</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">&nbsp;0</TD>

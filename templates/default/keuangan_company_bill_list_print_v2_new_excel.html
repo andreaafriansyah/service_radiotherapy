@@ -23,8 +23,10 @@
         <table width="100%" class="bdr1 pad sml" border="1">
                 <thead>
             <TR>
+								<TH width="20" rowspan="2" class="bgborder">No</TH>
                 <TH width="20" class="bgborder" colspan="2">Invoice</TH>
                 <TH width="200" rowspan="2" class="bgborder1">Nama Pasien</TH>
+								<TH width="200" rowspan="2" class="bgborder1">Nama Dokter</TH>
                 <TH width="60" rowspan="2" class="bgborder">No.RM</TH>
                 <TH width="60" rowspan="2" class="bgborder">No.Kartu Asuransi Pasien</TH>
                 <TH width="60" colspan="6" class="bgborder">Biaya Rawat Jalan</TH>
@@ -46,9 +48,11 @@
             <!-- BEGIN DYNAMIC BLOCK: row -->
 						{BCX}
             <TR style="display:{VNONESUBTOTAL1}">
+								<TD class="bgborder1">{VNO}</TD>
                 <TD class="bgborder" height="19" width="5%">{VBILL_DATE}</TD>
                 <TD class="bgborder" height="19" width="5%" align="center">{VBPTYPE} - {VBILLNO}</TD>
                 <TD class="bgborder1">{VNM}</TD>
+								<TD class="bgborder1">{VDOKTER}</TD>
                 <TD align="center" class="bgborder">{VRM}</TD>
                 <TD align="center" class="bgborder">{VNOPEG}</TD>
                 <TD align="right" class="bgborder">{VLAB}</TD>
@@ -64,7 +68,7 @@
 						{ECX}
            <!-- END DYNAMIC BLOCK: row -->
             <TR>
-                <TD colspan="5" align="right" class="bgborder" style="font-weight: bold">Total</TD>
+                <TD colspan="7" align="right" class="bgborder" style="font-weight: bold">Total</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">{VTOT_LAB}</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">{VTOT_RAD}</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">{VTOT_FIS}</TD>
@@ -76,7 +80,7 @@
                 <TD align="right" class="bgborder" style="font-weight: bold">{VTOT}</TD>
             </TR>
             <TR>
-                <TD colspan="5" align="right" class="bgborder" style="font-weight: bold">Total Diskon</TD>
+                <TD colspan="7" align="right" class="bgborder" style="font-weight: bold">Total Diskon</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">0</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">0</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">0</TD>
@@ -88,7 +92,7 @@
                 <TD align="right" class="bgborder" style="font-weight: bold">0</TD>
             </TR>
             <TR>
-                <TD colspan="5" align="right" class="bgborder" style="font-weight: bold">Total Setelah Diskon</TD>
+                <TD colspan="7" align="right" class="bgborder" style="font-weight: bold">Total Setelah Diskon</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">0</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">0</TD>
                 <TD align="right" class="bgborder" style="font-weight: bold">0</TD>

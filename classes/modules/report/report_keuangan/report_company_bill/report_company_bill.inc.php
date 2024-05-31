@@ -10230,12 +10230,13 @@ if($is_inpatient=='a'){
                                                         SUM(CASE WHEN a.bphid NOT IN (4,5,48,16,1) AND lower(a.description) not like lower('%administrasi%') THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_poli,
                                                         SUM(CASE WHEN a.bphid IN (16) THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_obat,
                                                         SUM(CASE WHEN a.bphid IN (1) AND lower(a.description) like lower('%administrasi%') THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_adm,
-                                                        c.is_inpatient,c.nopeg,c.no_reg,c.ins_pay_type,d.bill_no
+                                                        c.is_inpatient,c.nopeg,c.no_reg,c.ins_pay_type,d.bill_no,e.name_real as nama_dokter
 
                                                         FROM bill_patient_row a
                                                         JOIN regpatient c ON (a.regpid = c.regpid)
                                                         JOIN person b ON (b.pid = c.pid)
                                                         JOIN bill_patient d ON  (a.bpid = d.bpid)
+																												JOIN person e ON (c.doctor_id = e.pid)
                                                         left join  (
                                                                         select bpid, amount
                                                                         from bill_patient_payment
@@ -10250,7 +10251,7 @@ if($is_inpatient=='a'){
                                                         a.bpid IN ($regpid)
 
 
-                                                        GROUP BY b.pid,d.bill_type,DATE(d.bill_date), (CASE WHEN b.pid = 0 THEN c.nama_bebas ELSE myconcats(b.name_real,b.name_marga) END ),c.pid,c.is_inpatient, a.regpid, a.bpid ,c.nopeg,c.no_reg,c.ins_pay_type,bb.amount,d.bill_no
+                                                        GROUP BY b.pid,d.bill_type,DATE(d.bill_date), (CASE WHEN b.pid = 0 THEN c.nama_bebas ELSE myconcats(b.name_real,b.name_marga) END ),c.pid,c.is_inpatient, a.regpid, a.bpid ,c.nopeg,c.no_reg,c.ins_pay_type,bb.amount,d.bill_no,e.name_real
                                                         ORDER BY a.bpid ";
                         } else {
                                 $bComment = "";
@@ -10275,6 +10276,7 @@ if($is_inpatient=='a'){
                                         'VDIAGNOSA'  => '',
                                         'VMSK'  => '',
                                         'VKRL'  => '',
+																				'VDOKTER' => '',
                                         'VNM'   => '',
                                         'VKOM'  => '',
                                         'VHAR'  => '',
@@ -10337,7 +10339,7 @@ if($is_inpatient=='a'){
 
 
                                 $tpl1->assignDynamic('row',array(
-                                        'VNO'   => $no,
+                                        'VNO'   => $vno++,
                                         'VBG'   => ($res->fields['date_out'] != '') ? $bg : '#FFFFCC',
                                         // 'VRM'   => $this->get_medical_record_id($res->fields['pid']),
                                         'VRM'   => $res->fields['pid'],
@@ -10346,6 +10348,7 @@ if($is_inpatient=='a'){
 																				'VNOREG' => $res->fields['no_reg'],
                                         'VDIAGNOSA'  => $diagnosa,
                                         'VTR'   => $vtr,
+																				'VDOKTER' => $res->fields['nama_dokter'],
                                         'VMSK'  => $dp->dbtstamp2string($date_in),
                                         'VKRL'  => $dp->dbtstamp2string($date_out),
                                         'VNM'   =>  trim($res->fields['fullname']),
@@ -24048,7 +24051,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
         function sub_act_payment_manual_ar_all ($base)/*{{{*/
         {
-                //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
                 $base->db->beginTrans();
                 /* VARIABLE HEADER */
@@ -24094,8 +24097,8 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
                         $desc = "Pembayaran AR Costumer: {$costumer_name} ".' INV#  '. $invoice[$key] .' Costumer. Invoice# KET: '.$description." Ket:".$descdetail[$key];
 
-                        $sql_input[] = "INSERT INTO gl_transdetail (reff_id,gltid,coaid,credit,debet,credit_curr,debet_curr,detailnote,modify_id,create_id,other_id,gttid)
-                        VALUES(".$value.",CURRVAL('gl_trans_gltid_seq'),{$coaid_ap[$key]},{$debet[$key]},0,".$debet[$key].",0,'{$desc}',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",".$costumer_kode.",65)";
+                        $sql_input[] = "INSERT INTO gl_transdetail (reff_id,gltid,coaid,credit,debet,credit_curr,debet_curr,detailnote,modify_id,create_id,other_code,gttid)
+                        VALUES(".$value.",CURRVAL('gl_trans_gltid_seq'),{$coaid_ap[$key]},{$debet[$key]},0,".$debet[$key].",0,'{$desc}',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'".$costumer_kode."',65)";
 
                         $to_bank_curr = $debet[$key] - $xother[$key] - $xdenda[$key] - $pph[$key] + $xsurplus[$key];
 
