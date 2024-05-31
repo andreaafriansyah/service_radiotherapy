@@ -5487,7 +5487,7 @@ class farmasi_purchasing extends modules
             if($ok){
 //							$harga_kecil = str_replace('.','',$harga_kecil);
 //							$harga_kecil = str_replace(',','.',$harga_kecil);
-              $oks = $base->dbQuery("UPDATE obatsupplier SET harga = ".$harga_kecil." WHERE kode_supp = '".$this->get_var('kode_supp')."' AND kode_brg = '".$kode_brg[$id]."' ");
+              $oks = $base->dbQuery("UPDATE obatsupplier SET harga = ".$harga_kecil.",disc_persen=".$disc." WHERE kode_supp = '".$this->get_var('kode_supp')."' AND kode_brg = '".$kode_brg[$id]."' ");
 
 
               //$personop = $base->dbGetOne("SELECT persenop FROM mst_barang WHERE kode_brg  = '".$kode_brg[$id]."'");
