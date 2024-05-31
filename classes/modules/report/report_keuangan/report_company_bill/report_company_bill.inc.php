@@ -17518,7 +17518,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 	}/*}}}*/  	
 	//---------------------------------------------------------------------------ss
 
-		function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
+function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		{
 			//$base->db->debug =true;
 			//die ();
@@ -17573,6 +17573,29 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		";
 
 */
+
+	$sql = "SELECT
+                --d.regpid,e.pid,d.is_inpatient,e.name_real,
+                --to_char(d.reg_date,'DD MM YYYY') as reg_date , TO_CHAR(d.discharge_date,'D MM YYYY') as discharge_date,
+                a.gaaid,a.invoice_num,date(a.mydate) AS mydate,
+        a.duedate,a.mytype,a.myamount,
+        a.mynote, a.coid
+        --c.ifirm_name, c.addr, c.city_main,
+        --c.zip_main, c.contact_person, c.division
+        --,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member
+    FROM gl_ap_ar a
+		LEFT JOIN gl_ar_ap_jo b ON a.gaaid=b.gaaid--, insurance_firm c, regpatient d, person e, bill_patient f
+    WHERE 1=1
+    --a.coid=c.ifirm_id
+		AND a.gaaid = $gaaid
+  -- AND a.coid=$coid
+  --  AND a.invoice_num='$inv_num'
+--        AND f.regpid=d.regpid
+--        AND b.bpid=f.bpid
+--        AND d.pid=e.pid
+--        AND a.gaaid=b.gaaid
+    ";
+
 		
         $sql_rs="select data from configs where confname='company_name'";
 	    $rs_name=$base->dbGetOne($sql_rs);
@@ -17617,7 +17640,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 			'NO'			=> $base->getLang('No'),
               'EXP'          => $exp,
 		));
-		
+		$rs = $base->dbQuery($sql);		
 		$no = 1;
         
         $isinp  =  $rs->fields['is_inpatient'];
@@ -23423,7 +23446,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
       }
       else
       {
-        $sql = "SELECT a.gaaid, a.coid,  TO_CHAR(mydate, 'DD-MM-yyyy') AS mydate,TO_CHAR(duedate, 'DD-MM-yyyy') AS duedate,
+        $sql = "SELECT c.gltid,a.gaaid, a.coid,  TO_CHAR(mydate, 'DD-MM-yyyy') AS mydate,TO_CHAR(duedate, 'DD-MM-yyyy') AS duedate,
                       format_inv(ref_id,mydate) AS apcode,a.mynote,b.nama_costumer||' --'||b.kode_costumer AS coname,format_money(a.myamount+a.ppn_amount) AS original,
                        format_money((a.myamount+a.ppn_amount)-a.total_payment) AS myamount,format_money(a.total_payment) AS total_payment,
                        format_money(d.payed) AS payed,
@@ -23532,6 +23555,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                 'VCOID'         => $rs->fields['coid'],
                 'VGLTID'        => $rs->fields['gltid'],
                 'MYSID' => MYSID,
+								'VOUTSTANDING_STR' => ($is_paid=='1')?str_replace('.','',$rs->fields['payed']):str_replace('.','',$rs->fields['myamount']),
                 'VCHECKBOX'=> $checkbox,
 								'DISP_PAYMENT'  => ($is_paid=='1') ? '' : 'none',
         ));
@@ -23849,7 +23873,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
                 if ( $cbiid == 0 || $cbiid == '' ) {
 
-                        $sql = " SELECT a.*,c.coaid as coaid_piutang,c.ref_text,format_inv(c.ref_id,c.mydate) as inv,format_money(c.myamount-c.total_payment) as outs ,c.mynote
+                        $sql = " SELECT DISTINCT a.*,c.coaid as coaid_piutang,c.ref_text,format_inv(c.ref_id,c.mydate) as inv,format_money(c.myamount-c.total_payment) as outs ,c.mynote
                                 FROM gl_trans a
                                 JOIN gl_transdetail b ON (a.gltid = b.gltid)
                                 JOIN gl_ap_ar c ON (a.reff_id = c.gaaid AND c.coaid = b.coaid)
