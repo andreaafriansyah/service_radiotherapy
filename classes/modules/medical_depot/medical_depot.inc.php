@@ -6458,7 +6458,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
  
   function sub_stock_detail($base)/*{{{*/
   {
-  	//if($this->S['userdata']->pid=='1' AND $this->get_var('xls') != 'yes')$base->db->debug = true;
+  	// if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
     $tpl = $base->_get_tpl('medical_depot_stock_detil.html');
 
     $mode = $this->get_var('mode');
@@ -6563,7 +6563,10 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
   $rsh1 = $base->dbquery("SELECT 'Yes (paling cepat)','t' UNION ALL SELECT 'No (lambat)','f'");
   $show_h1 = $rsh1->getMenu2('h1',$h1,false,0,false,'class="textbox"');
 
-	
+	$mrpid = $this->get_var('mrpid');
+  $rs_rak = $base->dbquery("SELECT nama_rak, mrpid FROM mst_rak_penyimpanan ORDER BY nama_rak");
+  $cb_rak = $rs_rak->getMenu2('mrpid', $mrpid, true, 0, false, 'id="mrpid" class="textbox"');
+
     $tpl->assign(array(
 	'Coa Inv'		=> $base->getLang("Coa Inventory"),
 	'CBCOA'			=> $cbcoa,
@@ -6615,6 +6618,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
           'KOMODITI'    => $base->getlang('Commodity'),
           'H1'    => $show_h1,
 	  'VGUDANG'			=> ($this->get_var('xls')=='yes')?$nama_gudang:'',
+          'CBRAK' => $cb_rak,
           ));
 
     $addsqlnya = '';
@@ -6624,6 +6628,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     {
       $addsqlnya .= " AND cc.kel_brg='$kel_brg'";
     }
+
+	if ($mrpid != '') $addsqlnya .= " AND ll.mrpid = {$mrpid}";
     	
 	if($coaid != '') $addsqlnya .= " AND aa.coaid=$coaid ";
 	
@@ -6710,6 +6716,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			--, SUM(adj_amount_wac) AS adj_amount_wac
                   ,SUM(amount) AS amount, SUM(wacc) as wacc, SUM(awal_qty_keseluruhan) as awal_qty_keseluruhan, SUM(awal_amount_keseluruhan) as awal_amount_keseluruhan
 		 ,SUM(qty_keseluruhan) as qty_keseluruhan, SUM(amount_keseluruhan) as amount_keseluruhan, sum(akhir_amount) as akhir_amount
+		 , cc.nama_rak
                 FROM
                 (
 					(
@@ -6811,16 +6818,18 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			    , SUM(CASE WHEN  date(aa.trans_date) < date('$tgl1') THEN (aa.vol*bb.isikecil::NUMERIC) ELSE 0 END) as awal_qty_keseluruhan
 
 			   ,SUM(CASE WHEN  aa.kode_gk=$kode_gk  THEN aa.debet-aa.credit ELSE 0 END) as akhir_amount
+				 , mm.nama_rak
 
-                            
                         FROM gl_transdetail aa
                         --JOIN gl_trans ab ON (aa.gltid=ab.gltid /*AND ab.is_posted='t'*/)
                         INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
                         INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg $addwhere)
                         INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid AND COALESCE(ee.is_fixed_asset,'f')='f' )
                         LEFT JOIN mst_golongan xx ON (xx.kode_golongan=cc.kode_golbrg)
-						LEFT JOIN mst_lokasi ff ON(cc.kode_lokasi=ff.kode_lokasi)
-						LEFT JOIN mst_bentuk kk ON(cc.kode_benbrg=kk.kode_bentuk)
+												LEFT JOIN mst_lokasi ff ON(cc.kode_lokasi=ff.kode_lokasi)
+												LEFT JOIN mst_bentuk kk ON(cc.kode_benbrg=kk.kode_bentuk)
+												LEFT JOIN mst_setup_minimal ll ON(aa.kode_gk=ll.kode_gk AND aa.kode_brg=ll.kode_brg)
+												LEFT JOIN mst_rak_penyimpanan mm ON(ll.mrpid=mm.mrpid)
                   
                         WHERE 1=1 
                           
@@ -6829,12 +6838,12 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                           AND DATE(aa.trans_date) <= date('$tgl2')
                           ----AND   ( SUBSTRING(aa.log_data,1,7)<>'HD_ADM:'  OR aa.log_data ISNULL or SUBSTRING(aa.log_data,1,3)<>'HD:') 
                           $addsqlnya
-                        GROUP BY aa.kode_brg, cc.nama_brg, cc.kel_brg,  cc.kode_satuan, cc.kode_golbrg, xx.golongan, komoditi, material
+                        GROUP BY aa.kode_brg, cc.nama_brg, cc.kel_brg,  cc.kode_satuan, cc.kode_golbrg, xx.golongan, komoditi, material, mm.nama_rak
                         
                   	)
                       
 	            ) cc
-	            GROUP BY cc.kode_brg, cc.nama_brg, cc.kel_brg,  cc.kode_satuan, cc.kode_golbrg, cc.golongan, komoditi, material
+	            GROUP BY cc.kode_brg, cc.nama_brg, cc.kel_brg,  cc.kode_satuan, cc.kode_golbrg, cc.golongan, komoditi, material, cc.nama_rak
 	      		ORDER BY cc.nama_brg";
     }
 
@@ -6992,6 +7001,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 				
 				$tpl->assignDynamic('row', array(
 				'VKODE'    		=> $rs->fields['kode_brg'],
+				'VRAK'    		=> $rs->fields['nama_rak'],
 				'VITEM'    		=> $rs->fields['nama_brg'],
 				'VGOL'     		=> $rs->fields['kel_brg'],
 		        'VKODE_GOLONGAN' => $rs->fields['kode_golbrg'],

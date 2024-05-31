@@ -1,6 +1,36 @@
 <!-- start medical_depot_stock_detil.html -->
 
 <!-- BEGIN DYNAMIC BLOCK: html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#mrpid, [name="kode_gk"], [name="kel_brg"], #coaid, [name="kode_bentuk"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
 <script language="javascript">
 function check_order()
 {
@@ -35,6 +65,12 @@ function mycheck(frm)
   return true;
 }
 </script>
+
+<style>
+fieldset {
+	min-height: 53px;
+}
+</style>
 
 <div class="general-container">
 
@@ -106,6 +142,12 @@ function mycheck(frm)
                     {H1}
                 </div>
             </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Rak Penyimpanan}}</label>
+                    {CBRAK}
+                </div>
+            </fieldset>
         </div>
         <footer>
             <div class="left">
@@ -121,6 +163,7 @@ function mycheck(frm)
 
       <thead align="center"> 
           <th >{KODE}</th>
+						<th>{{Rak}}</th>
             <th width="16%">{ITEM}</th>
             <th width="8%">{GOL}</th>
             <th>{KODE_GOLONGAN}</th>
@@ -146,6 +189,7 @@ function mycheck(frm)
     <!-- BEGIN DYNAMIC BLOCK: row -->
       <tr align="center"> 
         <td align="center">{VKODE}</td>
+        <td align="left">{VRAK}</td>
         <td align="left">{VITEM}</td>
         <td align="left">{VGOL}</td>
         <td align="left">{VKODE_GOLONGAN}</td>
