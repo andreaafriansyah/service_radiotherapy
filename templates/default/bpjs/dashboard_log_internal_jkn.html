@@ -52,6 +52,7 @@
                 <!-- E: FILTER PER HARI -->
         </table>
         <footer>
+								<input type="button" name="setup_dept" class="btn btn-default" value="Setup Department" onClick="setupDeptHandler();">
                 <input name="doSearch" class="btn btn-disable" id="btnLihat" type="submit" value="Lihat" disabled onclick="this.disabled=true;this.value='Please Wait';this.form.submit();">
         </footer>
   </form>
@@ -269,6 +270,13 @@
                 legend: {
                   position: 'bottom',
                   align: 'start',
+									/*
+									onClick: function(e, legendItem, legend) {
+										const chart = legend.chart;
+										const dataValue = data[legendItem.text];
+										console.log(`Clicked on "${legendItem.text}" with value "${dataValue}"`);
+									},
+									*/
                 },
               }
             }
@@ -397,5 +405,9 @@
       el.removeAttr('disabled');
     }
   }
+
+	function setupDeptHandler() {
+		popFullScreen2('index.php?mod=webservice_jkn_v2&cmd=setup_dept_jkn_report');
+	}
 
 </script>

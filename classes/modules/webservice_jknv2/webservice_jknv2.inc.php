@@ -4697,7 +4697,7 @@ class webservice_jknv2 extends Modules
         $tipe_pasien = $this->get_var('tipe_pasien');
         $sumber_ta = $this->get_var('sumber_ta');
 
-        $rs_dept = $base->dbQuery("SELECT name_formal, did FROM department WHERE bpjs_dept_code IS NOT NULL AND bpjs_dept_code <> '' ORDER BY name_formal");
+        $rs_dept = $base->dbQuery("SELECT a.name_formal, a.did FROM department a, department_jkn b WHERE a.did = b.did AND a.bpjs_dept_code IS NOT NULL AND a.bpjs_dept_code <> '' ORDER BY a.name_formal");
         $cbdept = $rs_dept->getMenu2('dept', $dept,true, false, 0, 'class="textbox" id="dept"');
 
         $addSql = " AND DATE(a.create_time) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') ";
@@ -4873,12 +4873,16 @@ class webservice_jknv2 extends Modules
                                       LEFT JOIN perjanjian_for_backup aa ON (aa.regpid = a.regpid)
                                       LEFT JOIN regpatient ab ON (aa.regpid = ab.regpid AND aa.delete_note = 'registered')
                                       LEFT JOIN department ac ON (ab.current_dept_nr = ac.did)
+                                      LEFT JOIN department_jkn ad ON (ac.did = ad.did)
 
                                       -- Relasi NON JKN atau JKN offline --
                                       LEFT JOIN regpatient bb ON (bb.regpid = a.regpid)
-                    LEFT JOIN department bc ON (bb.current_dept_nr = bc.did)
+																			LEFT JOIN department bc ON (bb.current_dept_nr = bc.did)
+                                      LEFT JOIN department_jkn bd ON (bc.did = bd.did)
 
-                    WHERE 1=1 {$addSql}
+                    WHERE 1=1
+											AND (CASE WHEN aa.regpid IS NOT NULL THEN ad.did IS NOT NULL ELSE bd.did IS NOT NULL END)
+											{$addSql}
                     ORDER BY lwjid DESC";
 
         if($excel == 't' || $print == 't'){ 
@@ -7604,12 +7608,30 @@ class webservice_jknv2 extends Modules
 			$end_date = date('Y-m-d', strtotime($this->get_var('e')));
       $filter_date = "AND DATE(create_time) BETWEEN DATE('$start_date') AND DATE('$end_date')";
     } else {
-      $filter_date = "AND DATE(create_time) BETWEEN DATE('$start_date') AND DATE('$end_date')";
+      $filter_date = "AND DATE(a.create_time) BETWEEN DATE('$start_date') AND DATE('$end_date')";
     }
 
     $sql_dup = "SELECT a.data_response, COUNT(a.data_response) as jumlah, a.status_code
       FROM log_waktu_jkn a
+			LEFT JOIN ant_klik_kiostombol b ON (b.kode_booking_jkn = COALESCE(a.kode_booking_asal, a.kode_booking))
+
+			-- Relasi cancel regis --
+			LEFT JOIN regcancel c ON (a.regpid = c.regpid)
+			LEFT JOIN person d ON (c.pid = d.pid)
+
+			-- Relasi dari JKN Mobile --
+			LEFT JOIN perjanjian_for_backup aa ON (aa.regpid = a.regpid)
+			LEFT JOIN regpatient ab ON (aa.regpid = ab.regpid AND aa.delete_note = 'registered')
+			LEFT JOIN department ac ON (ab.current_dept_nr = ac.did)
+			LEFT JOIN department_jkn ad ON (ac.did = ad.did)
+
+			-- Relasi NON JKN atau JKN offline --
+			LEFT JOIN regpatient bb ON (bb.regpid = a.regpid)
+			LEFT JOIN department bc ON (bb.current_dept_nr = bc.did)
+			LEFT JOIN department_jkn bd ON (bc.did = bd.did)
+
       WHERE 1=1
+				AND (CASE WHEN aa.regpid IS NOT NULL THEN ad.did IS NOT NULL ELSE bd.did IS NOT NULL END)
       $filter_date
       AND a.data_response IS NOT NULL
       GROUP BY a.data_response,a.status_code
@@ -7721,7 +7743,7 @@ class webservice_jknv2 extends Modules
 
     $ifirm_id_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 
-    $sql_p = "SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date";
+    $sql_p = "SELECT a.regpid FROM regpatient a, department_jkn b WHERE a.ifirm_id = $ifirm_id_bpjs and a.current_dept_nr not in (18,5) AND a.current_dept_nr = b.did $filter_date";
     $rs_p = $base->dbQuery($sql_p);
 
     # Jumlah pasien BPJS
@@ -7740,7 +7762,7 @@ class webservice_jknv2 extends Modules
     # Jumlah Antrol yang terkirim
     $sql = "SELECT count(x.regpid) FROM (
       SELECT regpid FROM log_waktu_jkn
-      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      WHERE regpid IN ($sql_p)
       AND status = '-1'
       AND (status_code = '200' OR status_code = '208')
       GROUP BY regpid
@@ -7750,7 +7772,7 @@ class webservice_jknv2 extends Modules
     # Jumlah Antrol yang 100% (sampe taskid 3)
     $sql = "SELECT count(x.regpid) FROM (
       SELECT regpid FROM log_waktu_jkn
-      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      WHERE regpid IN ($sql_p)
       AND status = '3'
       AND (status_code = '200' OR status_code = '208')
       GROUP BY regpid
@@ -7760,7 +7782,7 @@ class webservice_jknv2 extends Modules
     # Jumlah Antrol yang 100% (sampe taskid 4)
     $sql = "SELECT count(x.regpid) FROM (
       SELECT regpid FROM log_waktu_jkn
-      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      WHERE regpid IN ($sql_p)
       AND status = '4'
       AND (status_code = '200' OR status_code = '208')
       GROUP BY regpid
@@ -7770,7 +7792,7 @@ class webservice_jknv2 extends Modules
     # Jumlah Antrol yang 100% (sampe taskid 5)
     $sql = "SELECT count(x.regpid) FROM (
       SELECT regpid FROM log_waktu_jkn
-      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      WHERE regpid IN ($sql_p)
       AND status = '5'
       AND (status_code = '200' OR status_code = '208')
       GROUP BY regpid
@@ -7780,7 +7802,7 @@ class webservice_jknv2 extends Modules
     # Jumlah Antrol yang 100% (sampe taskid 6)
     $sql = "SELECT count(x.regpid) FROM (
       SELECT regpid FROM log_waktu_jkn
-      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      WHERE regpid IN ($sql_p)
       AND status = '6'
       AND (status_code = '200' OR status_code = '208')
       GROUP BY regpid
@@ -7790,7 +7812,7 @@ class webservice_jknv2 extends Modules
     # Jumlah Antrol yang 100% (sampe taskid 7)
     $sql = "SELECT count(x.regpid) FROM (
       SELECT regpid FROM log_waktu_jkn
-      WHERE regpid IN (SELECT regpid FROM regpatient WHERE ifirm_id = $ifirm_id_bpjs and current_dept_nr not in (18,5) $filter_date)
+      WHERE regpid IN ($sql_p)
       AND status = '7'
       AND (status_code = '200' OR status_code = '208')
       GROUP BY regpid
@@ -7810,6 +7832,66 @@ class webservice_jknv2 extends Modules
 
     die(json_encode($result));
   } /*}}}*/
+
+	function sub_setup_dept_jkn_report($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('setup_dept_jkn_report.html');
+
+		$rs = $base->dbQuery("SELECT a.name_formal, a.did, (b.did IS NOT NULL) AS exist FROM department a
+			LEFT JOIN department_jkn b ON a.did = b.did
+			WHERE bpjs_dept_code IS NOT NULL AND bpjs_dept_code <> '' ORDER BY name_formal");
+
+		$tpl->defineDynamicBlock(array('row'));
+		
+		while(!$rs->EOF) {
+			$tpl->assignDynamic('row', $rs->fields);
+			$tpl->assignDynamic('row', array(
+				'exist' => $rs->fields['exist'] == 't' ? 'checked' : '',
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		$this->tpl = $tpl;
+	} /*}}}*/
+
+	function sub_act_setup_dept_jkn_report($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$base->db->beginTrans();
+		$data_did = $this->get_var('data_did', array());
+
+		$ok = $base->dbQuery("DELETE FROM department_jkn WHERE 1=1");
+		$rs = $base->dbQuery("SELECT * FROM department_jkn WHERE 1=2");
+		foreach ($data_did as $did) {
+			if (!$ok) return false;
+			$rec = array();
+			$rec['did'] = $did;
+			if ($rs->EOF) {
+				$sql = $base->db->GetInsertSQL($rs, $rec);
+				$ok = $base->dbQuery($sql);
+			}
+		}
+
+		if ($base->db->debug) {
+			echo('Error: '.$base->db->errormsg().'<br><br>');
+			$base->db->rollbackTrans();
+			die('D.E.B.U.G');
+		} else if (!$ok) {
+			$msg = 'Error: '.$base->db->errormsg();
+			$base->db->rollbackTrans();
+			$alert = 'Data gagal disimpan ['.$msg.']!';
+		} else {
+			$base->db->commitTrans();
+			$alert = 'Data berhasil disimpan!';
+		}
+
+		die('<script>
+			alert(\''.$alert.'\');
+			window.opener.location.reload();
+			window.close();
+		</script>');
+	} /*}}}*/
 }
 
 ?>

@@ -1,0 +1,55 @@
+<!-- START setup_dept_jkn_report.html -->
+<script>
+	function checkAll(el) {
+		$('[name="data_did[]"]').attr('checked', el.checked);
+	}
+</script>
+
+<style>
+	.floating-button {
+		width: 50px;
+		height: 50px;
+		min-width: 50px;
+		border-radius: 25px;
+		font-size: 25px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		position: fixed;
+		right: 32px;
+		bottom: 24px;
+	}
+</style>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=webservice_jkn_v2&cmd=act_setup_dept_jkn_report" class="forms">
+		<header>{{Setup Department JKN Report}}</header>
+		<table class="typ1 strp" id="list_dept" width="100%">
+			<thead>
+				<tr>
+					<th width="10%" style="text-align: center !important;">
+						<input type="checkbox" id="check-all" onclick="checkAll(this);" />
+					</th>
+					<th>{{Nama Departemen}}</th>
+					<th width="10%">DID</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center" width="10%">
+						<input type="checkbox" name="data_did[]" value="{did}" {exist} />
+					</td>
+					<td>{name_formal}</td>
+					<td align="center">{did}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</form>
+
+	<div class="floating-button btn btn-primary" onclick="$('#frm').submit();">
+		<i class="float fas fa-save"></i>
+	</div>
+</div>
+<!-- END setup_dept_jkn_report.html -->

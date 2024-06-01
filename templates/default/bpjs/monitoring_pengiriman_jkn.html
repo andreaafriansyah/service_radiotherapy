@@ -142,6 +142,7 @@ td {
 
         <footer style="border-top: 1px solid #fff">
             <div class="padding-5h">
+								<input type="button" name="setup_dept" class="btn btn-default" value="Setup Department" onClick="setupDeptHandler();">
 								<input type="button" name="print" class="btn btn-default" value="Print" onClick="xlsprn('print');">
 								<input type="button" name="excel" class="btn btn-default" value="Excel" onClick="xlsprn('excel');">
                 <input type="submit" name="Submit" class="btn btn-primary" value="Tampil">
@@ -313,6 +314,10 @@ td {
 		}else{
 				popFullScreen('cetak.php?mod=webservice_jkn_v2&cmd=monitoring_pengiriman&print=t'+sub_url);
 		}
+	}
+
+	function setupDeptHandler() {
+		popFullScreen2('index.php?mod=webservice_jkn_v2&cmd=setup_dept_jkn_report');
 	}
 </script>
 <!-- END : monitoring_pengiriman_jkn.html -->
