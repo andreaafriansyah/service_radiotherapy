@@ -7602,11 +7602,11 @@ class webservice_jknv2 extends Modules
     # filter date
     if($which_filter == 'filter_hari'){
       $date_per_hari = $this->get_var('date_per_hari');
-      $filter_date = "AND DATE(create_time) = DATE('$date_per_hari')";
+      $filter_date = "AND DATE(a.create_time) = DATE('$date_per_hari')";
     } else if ($which_filter == 'filter_periode') {
 			$start_date = date('Y-m-d', strtotime($this->get_var('s')));
 			$end_date = date('Y-m-d', strtotime($this->get_var('e')));
-      $filter_date = "AND DATE(create_time) BETWEEN DATE('$start_date') AND DATE('$end_date')";
+      $filter_date = "AND DATE(a.create_time) BETWEEN DATE('$start_date') AND DATE('$end_date')";
     } else {
       $filter_date = "AND DATE(a.create_time) BETWEEN DATE('$start_date') AND DATE('$end_date')";
     }
