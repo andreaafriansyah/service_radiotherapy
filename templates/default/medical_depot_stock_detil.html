@@ -64,6 +64,25 @@ function mycheck(frm)
   }
   return true;
 }
+
+function refresComboRak() {
+	let kode_gk = $('[name="kode_gk"]').val();
+	$.ajax({
+		url: 'index.php?mod=medical_depot_popup&cmd=get_data_rak_by_ruangan&kode_gk='+kode_gk,
+		type: 'get',
+		success: function (res) {
+			$('#mrpid').select2('destroy');
+			$('#mrpid').replaceWith(res);
+			$('#mrpid').select2({
+				dropdownPosition: 'below',
+			});
+		},
+	});
+}
+
+$(document).ready(function () {
+	$('[name="kode_gk"]').on('change', refresComboRak);
+});
 </script>
 
 <style>
