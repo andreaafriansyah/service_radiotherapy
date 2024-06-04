@@ -66,6 +66,27 @@ class TeraNavbar extends Navbar
 
 	}
 
+	// execute ke db2
+	function Execute2($sql,$numtoshow=10,$maxpage=10)
+	{
+		$this->numrowsperpage = $numtoshow;
+		$this->maxpage = $maxpage;
+		$start = $this->row * $numtoshow;
+        if ($this->show_page_num === true)
+        {
+      		$rs = $this->base->dbquery2($sql);
+    	  	$this->total_records = $rs->recordCount();
+    		  return $this->base->dbSelectLimit2($sql,$numtoshow,$start);
+        }
+        else
+        {
+    	  	$this->total_records = 1;
+    		  $this->rs = $this->base->dbSelectLimit2($sql,$numtoshow,$start);
+    		  return $this->rs;
+        }
+
+	}
+
   // This function creates an array of all the links for the
   // navigation bar. This is useful since it is completely
   // independent from the layout or design of the page.

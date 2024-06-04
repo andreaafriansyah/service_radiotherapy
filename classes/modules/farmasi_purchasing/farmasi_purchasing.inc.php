@@ -9095,6 +9095,7 @@ class farmasi_purchasing extends modules
   function sub_report_lead_time_pr ($base) /*{{{*/
   {
 		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db2->debug = true;
 
     $excel = $this->get_var('is_excel');
     $prn = $this->get_var('is_print');
@@ -9283,6 +9284,9 @@ class farmasi_purchasing extends modules
 		WHERE 1=1 AND b.is_purchase IS TRUE {$addsql}
 		ORDER BY b.tgl_spbgk DESC";
 
+    $base->dbQuery2("set statement_timeout=0"); // no timeout
+		$base->dbQuery2("set work_mem to '1GB'"); // set work memory
+
     if (!empty($this->P)) $arr = $this->P;
     elseif (!empty($this->Q)) $arr = $this->Q;
 
@@ -9300,8 +9304,10 @@ class farmasi_purchasing extends modules
     $maxnum = $base->kcfg['maxnum'];
     $p->show_page_num = false; // ngga ada paging
 
-    if ($excel == 't' || $prn == 't') $rs = $base->dbQuery($sql);
-    else $rs = $p->Execute($sql, $maxnum, $maxnum);
+    if ($excel == 't' || $prn == 't') $rs = $base->dbQuery2($sql);
+    else $rs = $p->Execute2($sql, $maxnum, $maxnum);
+
+		$base->dbQuery2("set work_mem to DEFAULT"); // set back to DEFAULT
 
     $l = "";
     $links = $p->getlinks("all","on");
