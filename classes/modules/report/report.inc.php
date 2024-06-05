@@ -28052,9 +28052,9 @@ function sub_rl2($base)/* {{{ */
 	}/*}}}*/
   
 
-function sub_lap_list_pasien_baru_perhari($base)
+	function sub_lap_list_pasien_baru_perhari($base)
   {
-    //$base->db->debug = true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $is_inp = $this->get_var('is_inpatient');
     $ibu_anak = $this->get_var('ibu_anak');
 		$is_excel = $this->get_var('is_excel');
@@ -28117,14 +28117,28 @@ function sub_lap_list_pasien_baru_perhari($base)
 									";    
    */
 
-	$sql = "SELECT * FROM (SELECT a.pid, a.name_real, a.date_birth, a.ph_nr, a.sex, COALESCE(a.addr_str, a.addr_str1) addr_str,
+	$sql = "SELECT * FROM (SELECT a.pid, a.name_real, a.date_birth, a.ph_nr, COALESCE(a.addr_str, a.addr_str1) addr_str,
             (SELECT COUNT(mompid) FROM mom_child x WHERE x.mompid = a.pid) AS is_ibu,
-            (SELECT COUNT(childpid) FROM mom_child x WHERE x.childpid = a.pid) AS is_anak
+            (SELECT COUNT(childpid) FROM mom_child x WHERE x.childpid = a.pid) AS is_anak,
+						get_age_tera(a.date_birth) AS usia, (CASE WHEN LOWER(a.sex) = 'm' THEN 'L' ELSE 'P' END) AS sex,
+						b.*
             FROM person a
+						JOIN LATERAL (
+							SELECT ba.reg_date, bb.name_formal, bc.name_real AS nama_dokter, COALESCE(be.type_name, 'Pribadi') AS cara_bayar
+							FROM regpatient ba
+							INNER JOIN department bb ON ba.current_dept_nr = bb.did
+							INNER JOIN person bc ON ba.doctor_id = bc.pid
+							LEFT JOIN insurance_firm bd ON ba.ifirm_id = bd.ifirm_id
+							LEFT JOIN firm_type be ON bd.ftid = be.ftid
+							WHERE ba.pid = a.pid
+							ORDER BY ba.reg_date
+							LIMIT 1
+						) b ON TRUE
             WHERE a.pid IN (SELECT x.pid 
             				FROM regpatient x, person y 
             				WHERE x.pid=y.pid AND (DATE(x.reg_date) BETWEEN '{$start}' AND '{$end}'
-            				AND DATE(y.create_time) BETWEEN '{$start}' AND '{$end}') $addsql GROUP BY x.pid)) AS laporan_pasien_baru WHERE 1=1 ".$addsql2."";								
+											AND DATE(y.create_time) BETWEEN '{$start}' AND '{$end}'
+											AND y.old_rm IS NULL) $addsql GROUP BY x.pid)) AS laporan_pasien_baru WHERE 1=1 ".$addsql2;
 		//echo "<pre>$sql</pre>";						
     if($is_excel == 't')
 		{
@@ -28160,7 +28174,7 @@ function sub_lap_list_pasien_baru_perhari($base)
 		$time_x = explode(':', $date[1]);
 		$time = $time_x[0].':'.$time_x[1];
 		$date_birth = $dp->dbtstamp2string($date[0]);
-        
+
     $tpl->assignDynamic('row', array(
       'VNO' => ++$i,
       'VNAMA' => $rs->fields['name_real'],
@@ -28169,7 +28183,13 @@ function sub_lap_list_pasien_baru_perhari($base)
       'VNO_RM'  => $this->get_medical_record_id($rs->fields['pid']),
       'VALAMAT' => $rs->fields['addr_str'],
       'VNO_TELP'  => $rs->fields['ph_nr'],
-      'VJENIS_KELAMIN'  => $this->get_sex($rs->fields['sex']),
+      'VJENIS_KELAMIN' => $rs->fields['sex'],
+			'VUSIA' => $rs->fields['usia'],
+			'VTGL_REG' => date('d/m/Y', strtotime($rs->fields['reg_date'])),
+			'VJAM_REG' => date('H:i', strtotime($rs->fields['reg_date'])),
+			'VDEPT' => $rs->fields['name_formal'],
+			'VDOKTER' => $rs->fields['nama_dokter'],
+			'VPAY_TYPE' => $rs->fields['cara_bayar'],
     ));
     $tpl->parseConcatDynamic('row');
     $rs->moveNext();
