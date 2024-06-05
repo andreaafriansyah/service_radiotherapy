@@ -18,7 +18,9 @@ function go_popup(frm)
 </script>
 <div class="general-container">
 
-    <form action="?mod=hemodialisa_report&cmd=rekap_hemodialisa" method="post" name="frm" enctype="multipart/form-data" class="forms">
+    <form action="index.php" method="get" name="frm" enctype="multipart/form-data" class="forms">
+				<input type="hidden" name="mod" value="hemodialisa_report" />
+				<input type="hidden" name="cmd" value="rekap_hemodialisa" />
         <header>Filter</header>
         <div class="padding-10 form-bg">
             <fieldset class="hlf">
@@ -42,7 +44,7 @@ function go_popup(frm)
             <fieldset class="sxt">
                 <div>
                     <label>{{Penjamin}}</label>
-                    {VCB_FG}
+                    {VCB_FT}
                 </div>
             </fieldset>
             <fieldset class="sxt">

@@ -954,9 +954,10 @@ class hemodialisa extends modules
 		$sdate=$ys.'-'.$ms.'-'.$ds;
 		$rs=$base->dbquery($sql);
 
-		$fgid = $this->get_var('fgid');
-		$rs_fg = $base->dbquery("SELECT fgname, fgid FROM firm_group ORDER BY fgid ASC");
-		$cb_fg = $rs_fg->getMenu2('fgid', $fgid, true, false, 0, 'id="fgid" class="textbox"');
+		$ftid = @intval($this->get_var('ftid'));
+		$rs_ft = $base->dbquery("SELECT 'Umum', -1 UNION ALL
+			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
 
 		$shift = $this->get_var('shift');
 		$rs_shift = $base->dbquery("SELECT 'Pagi' UNION ALL
@@ -975,14 +976,20 @@ class hemodialisa extends modules
 			'VEY'=>$dp->get_combo_option_year($ye,date('Y')-1,date('Y')+1),
 			'LINK_EXCEL' => "?mod=hemodialisa_report_nh&cmd=rekap_hemodialisa&is_print=1&is_excel=1&ds=$ds&ms=$ms&ys=$ys&de=$de&me=$me&ye=$ye&".MYSID,
 			'ROOM' => $base->getLang('Ruangan'),
-			'VCB_FG' => $cb_fg,
+			'VCB_FT' => $cb_ft,
 			'VCB_SHIFT' => $cb_shift,
 		));
 	
 		$sdate=$ys.'-'.$ms.'-'.$ds;
 		$edate=$ye.'-'.$me.'-'.$de;
 		$addsql =" AND date(e.tgl_tindakan) BETWEEN '".$sdate."' AND '".$edate."' ";
-		if ($fgid) $addsql .=" AND g.fgid = {$fgid} ";
+		if ($ftid) {
+			if ($ftid == -1) {
+				$addsql .=" AND b.ifirm_id IS NULL ";
+			} else {
+				$addsql .=" AND g.ftid = {$ftid} ";
+			}
+		}
 		if ($shift) $addsql .=" AND e.shift = '".strtolower($shift)."' ";
 		$group = " group by  a.regpid,e.hemodialisa_ke,b.pid,c.name_real,d.tdkname,f.name_formal, nama_dokter, nama_dokter_k, tarif,
                  d.doctor_share, d.doctor_share_m,e.diagnosa, hotel_class, ruangan, ifirm_name";
