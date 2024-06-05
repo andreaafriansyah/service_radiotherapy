@@ -6349,7 +6349,13 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     //elseif($status_ditebus==2) $addsql .= " AND COALESCE(f.kode_trans,0) = 0"; // tidak ditebus
     if($fnorm) $addsql .= " AND b.pid = {$fnorm}";
     if($fnoreg) $addsql .= " AND b.no_reg = '{$fnoreg}'";
-    if($ftid) $addsql .= " AND h.ftid = {$ftid}";
+		if ($ftid) {
+			if ($ftid == -1) {
+				$addsql .=" AND b.ifirm_id IS NULL ";
+			} else {
+				$addsql .=" AND h.ftid = {$ftid} ";
+			}
+		}
     if($kode_gk) $addsql .= " AND f.kode_gk = {$kode_gk}";
 
     $sql = "SELECT TO_CHAR(a.tanggal,'DD-MM-YYYY') as tanggal_elektronik,
@@ -6358,7 +6364,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 				COUNT(e.kode_trans_d) as jml_obat_elektronik_header,
 				f.no_resep, a.kode_trans as kode_trans_elektronik, f.kode_trans,
 				b.regpid, b.ifirm_id, b.is_inpatient, b.current_bed_nr as hbid
-				, h.type_name AS cara_bayar, i.otoritas_d AS depo_farmasi
+				, COALESCE(h.type_name, 'Pribadi') AS cara_bayar, i.otoritas_d AS depo_farmasi
 			FROM transaksi_daily a
 			INNER JOIN regpatient b ON (a.noreg = b.regpid)
 			INNER JOIN person c ON (c.pid=b.pid)
@@ -6564,8 +6570,8 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     $sql = "SELECT 'Ditebus', 1 UNION ALL SELECT 'Tidak ditebus', 2";
     $rsstatusditebus = $base->dbquery($sql);
 
-		$rs_ft = $base->dbquery("SELECT 'Umum', -1 UNION ALL
-			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+		$rs_ft = $base->dbquery("SELECT 'Pribadi' AS type_name, -1 UNION ALL
+			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3) ORDER BY type_name");
 		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
 
 		$rs_gk = $base->dbquery("SELECT otoritas_d, kode_otoritas_d FROM mst_otoritas_d WHERE is_apotek = '1' ORDER BY otoritas_d");
