@@ -1,4 +1,33 @@
 <!-- B: report_list_pasien_baru_perhari -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#did').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
 <div class="general-container">
 
 <form method="get" action="" name="frm2" class="forms">
@@ -23,17 +52,29 @@
         {INOUT}
       </div>
     </fieldset>
-    <fieldset class="sxt">
+    <fieldset class="egt">
       <div>
         <label>Ibu / Anak</label>
         {CMB_IBU_ANAK}
+      </div>
+    </fieldset>
+    <fieldset class="thd">
+      <div>
+        <label>{{Poli Tujuan}}</label>
+        {CB_DID}
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>{{Cara Bayar}}</label>
+        {CB_FT}
       </div>
     </fieldset>
   </div>
   <footer>
     <div class="left">
         <input type="button" class="btn btn-default" value="{Tutup}" onclick="JavaScript:window.close();" />
-        <!-- <input type="button" class="btn btn-default" value="{Excel}" onclick="$('#is_excel').val('t'); frm2.submit();" />  -->
+        <input type="button" class="btn btn-default" value="{Excel}" onclick="$('#is_excel').val('t'); frm2.submit();" />
     </div>
     <input name="login_button" class="btn btn-primary" type="button" value=" {Tampil} " onclick="$('#is_excel').val('f'); frm2.submit();" />
     <input type="hidden" name="is_excel" id="is_excel" />

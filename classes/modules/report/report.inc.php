@@ -28086,7 +28086,7 @@ function sub_rl2($base)/* {{{ */
     $end	= $this->get_var('tgl2',date('d-m-Y'));	
     
     //$sq_inout = "SELECT 'Rawat Inap', 't' UNION SELECT 'Rawat Jalan', 'f'";
-   $sq_inout = "SELECT 'Rawat Inap', 't' UNION SELECT 'Rawat Jalan', 'f' UNION SELECT 'IGD', 't'"; // andri faj
+   $sq_inout = "SELECT 'Rawat Inap', 't' UNION SELECT 'Rawat Jalan', 'f'"; // andri faj
 	 $rs_inout = $base->dbQuery($sq_inout);
     $cb_inout = $rs_inout->getMenu2('is_inpatient', $is_inp, true, false);
     
@@ -28105,7 +28105,7 @@ function sub_rl2($base)/* {{{ */
 			ORDER BY name_short");
 		$cb_did = $rs_did->getMenu2('did', $did, true, false, 0, 'id="did" class="textbox"');
     
-    $addsql = ($is_inp != "") ? " AND x.is_inpatient='".$is_inp."' " : "";
+    $addsql = ($is_inp != "") ? " AND b.is_inpatient='".$is_inp."' " : "";
     $addsql2 = '';
     
     if($ibu_anak!=''){
@@ -28118,10 +28118,14 @@ function sub_rl2($base)/* {{{ */
 
 		if ($ftid) {
 			if ($ftid == -1) {
-				$addsql .=" AND ba.ifirm_id IS NULL ";
+				$addsql .=" AND b.ifirm_id IS NULL ";
 			} else {
-				$addsql .=" AND bd.ftid = {$ftid} ";
+				$addsql .=" AND b.ftid = {$ftid} ";
 			}
+		}
+
+		if ($did) {
+			$addsql .=" AND b.current_dept_nr = {$did} ";
 		}
 
     /*
@@ -28144,19 +28148,22 @@ function sub_rl2($base)/* {{{ */
 						b.*
             FROM person a
 						JOIN LATERAL (
-							SELECT ba.reg_date, bb.name_formal, bc.name_real AS nama_dokter, COALESCE(be.type_name, 'Pribadi') AS cara_bayar
+							SELECT ba.regpid, ba.is_inpatient, ba.current_dept_nr, ba.ifirm_id, be.ftid, ba.reg_date, bb.name_formal,
+								bc.name_real AS nama_dokter, COALESCE(be.type_name, 'Pribadi') AS cara_bayar
 							FROM regpatient ba
 							INNER JOIN department bb ON ba.current_dept_nr = bb.did
 							INNER JOIN person bc ON ba.doctor_id = bc.pid
 							LEFT JOIN insurance_firm bd ON ba.ifirm_id = bd.ifirm_id
 							LEFT JOIN firm_type be ON bd.ftid = be.ftid
 							WHERE ba.pid = a.pid
-								AND DATE(ba.reg_date) BETWEEN '{$start}' AND '{$end}'
-								{$addsql}
 							ORDER BY ba.reg_date
 							LIMIT 1
 						) b ON TRUE
-						WHERE 1=1	AND DATE(a.create_time) BETWEEN '{$start}' AND '{$end}' AND a.old_rm IS NULL
+						WHERE 1=1
+							AND a.old_rm IS NULL
+							AND DATE(a.create_time) BETWEEN '{$start}' AND '{$end}'
+							AND DATE(b.reg_date) BETWEEN '{$start}' AND '{$end}'
+							{$addsql}
 					) AS laporan_pasien_baru WHERE 1=1 ".$addsql2;
 		//echo "<pre>$sql</pre>";						
     if($is_excel == 't')
