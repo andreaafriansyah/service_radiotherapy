@@ -23,7 +23,7 @@
 </style>
 <script type="text/javascript">
 	$(document).ready(function () {
-		$('[name="doctor_id"], [name="hcid"], [name="wing"]').select2({
+		$('#doctor_id, [name="hcid"], [name="wing"]').select2({
 			dropdownPosition: 'below',
 		});
 	});
@@ -51,13 +51,20 @@
     };
   }
 </script>
+
+<style>
+	fieldset {
+		height: 54px;
+	}
+</style>
+
 <div class="popwrap">
     <div class="general-container">
 
         <form action="?mod=rekap_rain&cmd=act" method="post" name="tampil" enctype="multipart/form-data" class="forms">
             <header>{JUDUL}</header>
             <div class="padding-10 form-bg">
-                <fieldset class="fot">
+                <fieldset class="thd">
                     <div>
                         <label class="float-fix">Periode Tgl. Masuk</label>
                         <input type="text" class="float" style="width: 32%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
@@ -73,22 +80,34 @@
                         {COMBO_DOC}
                     </div>
                 </fieldset>
-                <fieldset class="fot">
+                <fieldset class="sxt">
                     <div>
                         <label>Kelas</label>
                         {CLASS}
                     </div>
                 </fieldset>
-                <fieldset class="fot">
+                <fieldset class="sxt">
                     <div>
                         <label>Per Ruangan</label>
                         {WING}
                     </div>
                 </fieldset>
-                <fieldset class="fot">
+                <fieldset class="nin">
                     <div>
                         <label>Cara Pulang</label>
                         {COMBO_CARA}
+                    </div>
+                </fieldset>
+                <fieldset class="nin">
+                    <div>
+                        <label>Cara Bayar</label>
+                        {CB_FT}
+                    </div>
+                </fieldset>
+                <fieldset class="nin">
+                    <div>
+                        <label>Pasien</label>
+                        {CB_BARULAMA}
                     </div>
                 </fieldset>
             </div>
@@ -106,12 +125,14 @@
             <thead>
             <tr> 
               <th rowspan="2">No</th>
+              <th rowspan="2">Pasien</th>
               <th rowspan="2">No RM </th>
               <th rowspan="2">Nama</th>
               <th rowspan="2">Alamat</th>
               <th rowspan="2">Email</th>
               <th rowspan="2">No. Hp</th>
               <th rowspan="2">Penjamin</th>
+              <th rowspan="2">Cara Bayar</th>
               <th rowspan="2">Kelas-Ruang</th>
               <th rowspan="2">Tanggal Masuk</th>
               <th rowspan="2">Tanggal Keluar</th>
@@ -135,12 +156,14 @@
             <!-- BEGIN DYNAMIC BLOCK: row -->
             <tr> 
               <td height="18" align="right" class="TDBorder">{VNO}&nbsp;</td>
+              <td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VBARU_LAMA}</td>
               <td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VNORM}</td>
               <td class="TDBorder" style="display : {DISPLAY1}">&nbsp;{VNAMA}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VALM}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VEMAIL}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VHP}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFIRM}</td>
+              <td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VCARA_BAYAR}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRK}</td>
               <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_M}</td>
               <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_K}</td>

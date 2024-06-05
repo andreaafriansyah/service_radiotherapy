@@ -16988,6 +16988,16 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
             $sqld = "SELECT nama, pid FROM list_dokter WHERE is_dead = 'f' AND is_discharged = 'f' ORDER BY LOWER(nama)";
             $rsd = $base->dbQuery($sqld);
 
+			$ftid = @intval($this->get_var('ftid'));
+			$rs_ft = $base->dbquery("SELECT 'Pribadi' AS type_name, -1 UNION ALL
+				SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3) ORDER BY type_name");
+			$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
+
+			$p_baru = $this->get_var('p_baru');
+			$rs_p_baru = $base->dbquery("SELECT 'Baru', 't' UNION ALL
+				SELECT 'Lama', 'f'");
+			$cb_barulama = $rs_p_baru->getMenu2('p_baru', $p_baru, true, false, 0, 'id="p_baru" class="textbox"');
+
 			$this->_infors($base, $tpl);
 			$tpl->assign(array(
 					'tgl1' => $start,
@@ -17007,6 +17017,8 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 				'COMBO_DOC'=> $rsd->getMenu2('doctor_id', $doctor_id, true, false, 0, "class='textboxt' id='doctor_id'"),
 				'VJML_PASIEN' => $jml_pasien,
 				'XLS_LINK'                  => $_SERVER['REQUEST_URI'].'&is_excel2=1',
+				'CB_FT' => $cb_ft,
+				'CB_BARULAMA' => $cb_barulama,
 			));	
 			
 			if($this->get_var('cmd')=="act")
@@ -17175,8 +17187,16 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                         $sql_filter2 .= " AND b.doctor_id = ".$doctor_id;
                         $sql_filter1 .= " AND a.doctor_id = ".$doctor_id;
                     }
+
+					if ($ftid) {
+						if ($ftid == -1) {
+							$sql_filter .=" AND d.ifirm_id IS NULL ";
+						} else {
+							$sql_filter .=" AND e.ftid = {$ftid} ";
+						}
+					}
 										
-					$sql = "SELECT aa.*, bb.ifirm_name 
+					$sql = "SELECT aa.*, (CASE WHEN aa.regpid = ab.regpid AND COALESCE(aa.old_rm, '') = '' THEN 'Baru' ELSE 'Lama' END) AS pasien_barulama
 							FROM (
 										--- YANG SUDAH KELUAR atau SUDAH DITRANSFER( sudah ada row pada patient_bed_usage )
 										(SELECT c.pid, c.name_real, c.name_marga, b.regpid, a.start_date as reg_date,
@@ -17233,12 +17253,15 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 													 c.date_birth as umur,
 													 b.ifirm_id,
 													c.email, c.mobile_nr1
+													, d.ifirm_name, e.type_name AS cara_bayar, c.old_rm
 										FROM patient_bed_usage a
 											 LEFT JOIN vhotel_allbed x ON x.hbid = a.hbid
 											 JOIN regpatient b ON a.regpid = b.regpid
 											 LEFT JOIN person n ON n.pid = b.doctor_id
 											 LEFT JOIN emp m ON n.pid = m.pid
 											 JOIN person c ON b.pid = c.pid
+										LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
+										LEFT JOIN firm_type e ON d.ftid = e.ftid
 										WHERE (DATE(a.start_date) >= '".$start."' AND DATE(a.start_date) <= '".$end."') 
 												 ".$sql_filter."
                                                  ".$sql_filter2."  )
@@ -17288,11 +17311,14 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 													 c.date_birth as umur,
 													 a.ifirm_id,
 													c.email, c.mobile_nr1
+													, d.ifirm_name, e.type_name AS cara_bayar, c.old_rm
 										FROM regpatient a
 											 LEFT JOIN vhotel_allbed x ON x.hbid = a.current_bed_nr
 											 LEFT JOIN person n ON n.pid = a.doctor_id
 											 LEFT JOIN emp m ON n.pid = m.pid
 											 JOIN person c ON a.pid = c.pid
+										LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+										LEFT JOIN firm_type e ON d.ftid = e.ftid
 										WHERE  a.is_discharged IS NOT TRUE AND
 												--DATE(x.start_booked) <= '".$end."'
 												(DATE(x.start_booked) >= '".$start."' AND DATE(x.start_booked) <= '".$end."') 
@@ -17300,11 +17326,15 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                                  ".$sql_filter1.")
 												 
 										) aa 
-										LEFT JOIN insurance_firm bb ON aa.ifirm_id = bb.ifirm_id
-								WHERE 1=1";					
-																				
+										JOIN LATERAL (SELECT MIN(a.regpid) AS regpid FROM regpatient a WHERE a.pid = aa.pid) ab ON TRUE
+								WHERE 1=1";
+
 					// if($wing) $sql .= " AND UPPER(trim(aa.room_location)) = trim('$wing')";
 					if($wing) $sql .= " AND UPPER(trim(aa.room_prefix)) = UPPER(trim('$wing'))";
+
+					if ($p_baru == 't') $sql .= " AND aa.regpid = ab.regpid AND COALESCE(aa.old_rm, '') = ''";
+					else if ($p_baru == 'f') $sql .= " AND (aa.regpid != ab.regpid OR COALESCE(aa.old_rm, '') <> '')";
+
 					#$sql .= " ORDER BY aa.discharge_date";
 					$sql .= " ORDER BY aa.reg_date";
 
@@ -17447,6 +17477,8 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                 'VPAS_BPJS' => $rs->fields['pasien_bpjs'],
                                 'VPAS_ASU'  => $rs->fields['pasien_asuransi'],
                                 'VJUM_PAS'  => $rs->fields['jumlah_pasien'],
+								'VCARA_BAYAR' => $rs->fields['cara_bayar'],
+								'VBARU_LAMA' => $rs->fields['pasien_barulama'],
 							));
 							
 							$i++;
@@ -28160,7 +28192,7 @@ function sub_rl2($base)/* {{{ */
 							LIMIT 1
 						) b ON TRUE
 						WHERE 1=1
-							AND a.old_rm IS NULL
+							AND COALESCE(a.old_rm, '') = ''
 							AND DATE(a.create_time) BETWEEN '{$start}' AND '{$end}'
 							AND DATE(b.reg_date) BETWEEN '{$start}' AND '{$end}'
 							{$addsql}
