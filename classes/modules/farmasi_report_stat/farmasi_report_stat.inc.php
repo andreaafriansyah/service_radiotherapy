@@ -6500,6 +6500,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 
         if($rd->fields['kode_brg_ganti'] && $rd->fields['notes']) $status = 'Diganti';
         elseif($rd->fields['kode_brg_ganti']=='' && $rd->fields['notes']) $status = 'Dihapus';
+        elseif($rd->fields['status']==2) $status = 'Diluar Resep Dokter';
         else $status = '';
 
         if($status == 'Diganti' || $status == 'Dihapus'){//make sure hanya ambil obat yang tidak di terbus atau di ganti 
