@@ -7749,7 +7749,7 @@ class webservice_jknv2 extends Modules
     # Jumlah pasien BPJS
     $jumlah_pasien_bpjs = $rs_p->RecordCount();
 
-    $listRegpid = array();
+    $listRegpid = array(0);
     while(!$rs_p->EOF){
       array_push($listRegpid,$rs_p->fields['regpid']);
       $rs_p->moveNext();

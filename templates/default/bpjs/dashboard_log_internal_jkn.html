@@ -328,7 +328,7 @@
   function getChart3(){
     $.ajax({
       url: '?mod=webservice_jkn_v2&cmd=api_dash_pasien_bpjs',
-      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}'},
+      data: {bulan:'{bulan}', tahun:'{tahun}', date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}', s: '{TGLS}', e: '{TGLE}'},
       method: 'GET',
       dataType: 'JSON',
       success: function(res){
