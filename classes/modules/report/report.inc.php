@@ -28093,6 +28093,17 @@ function sub_rl2($base)/* {{{ */
     $sq_ibu_anak = "SELECT 'Ibu', 'ibu' UNION SELECT 'Anak', 'anak'";
     $rs_ibu_anak = $base->dbQuery($sq_ibu_anak);
     $cmb_ibu_anak = $rs_ibu_anak->getMenu2('ibu_anak', $ibu_anak, true, false);
+
+		$ftid = @intval($this->get_var('ftid'));
+		$rs_ft = $base->dbquery("SELECT 'Pribadi' AS type_name, -1 UNION ALL
+			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3) ORDER BY type_name");
+		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
+
+		$did = @intval($this->get_var('did'));
+		$rs_did = $base->dbquery("SELECT name_short,did FROM department
+			WHERE is_dept_list IN ('2','3') AND is_del = FALSE AND is_inactive = FALSE
+			ORDER BY name_short");
+		$cb_did = $rs_did->getMenu2('did', $did, true, false, 0, 'id="did" class="textbox"');
     
     $addsql = ($is_inp != "") ? " AND x.is_inpatient='".$is_inp."' " : "";
     $addsql2 = '';
@@ -28104,6 +28115,15 @@ function sub_rl2($base)/* {{{ */
             $addsql2 = " AND laporan_pasien_baru.is_anak = '1'";
         }
     }
+
+		if ($ftid) {
+			if ($ftid == -1) {
+				$addsql .=" AND ba.ifirm_id IS NULL ";
+			} else {
+				$addsql .=" AND bd.ftid = {$ftid} ";
+			}
+		}
+
     /*
     $sql = "SELECT a.pid, CASE WHEN a.pid <> 0 THEN b.name_real ELSE a.nama_bebas END AS name_real
               , CASE WHEN a.pid <> 0 THEN b.date_birth ELSE a.lahir_bebas END AS date_birth
@@ -28131,14 +28151,13 @@ function sub_rl2($base)/* {{{ */
 							LEFT JOIN insurance_firm bd ON ba.ifirm_id = bd.ifirm_id
 							LEFT JOIN firm_type be ON bd.ftid = be.ftid
 							WHERE ba.pid = a.pid
+								AND DATE(ba.reg_date) BETWEEN '{$start}' AND '{$end}'
+								{$addsql}
 							ORDER BY ba.reg_date
 							LIMIT 1
 						) b ON TRUE
-            WHERE a.pid IN (SELECT x.pid 
-            				FROM regpatient x, person y 
-            				WHERE x.pid=y.pid AND (DATE(x.reg_date) BETWEEN '{$start}' AND '{$end}'
-											AND DATE(y.create_time) BETWEEN '{$start}' AND '{$end}'
-											AND y.old_rm IS NULL) $addsql GROUP BY x.pid)) AS laporan_pasien_baru WHERE 1=1 ".$addsql2;
+						WHERE 1=1	AND DATE(a.create_time) BETWEEN '{$start}' AND '{$end}' AND a.old_rm IS NULL
+					) AS laporan_pasien_baru WHERE 1=1 ".$addsql2;
 		//echo "<pre>$sql</pre>";						
     if($is_excel == 't')
 		{
@@ -28215,6 +28234,8 @@ function sub_rl2($base)/* {{{ */
       'NO_TELP' => $base->getLang('No. Telepon'),
       'JENIS_KELAMIN' => $base->getLang('Jenis Kelamin'),
       'Excel'   => $base->getLang('Excel'),
+      'CB_FT' => $cb_ft,
+      'CB_DID' => $cb_did,
     ));
     
     $this->tpl = $tpl;
