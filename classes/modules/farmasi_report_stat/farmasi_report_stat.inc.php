@@ -6296,6 +6296,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 
   function sub_tebusan_resep_elektronik($base) /*{{{*/
   {
+    // if($this->S['userdata']->pid==1)  $base->db->debug=true;
     //$base->db->debug = 1;
     $tpl = $base->_get_tpl('apotek.report.tebusan_resep_elektronik.html');
 
@@ -6333,8 +6334,12 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     $dp = new dateparse;
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+    $fnorm = @intval(preg_replace('/\D/', '', $this->get_var('fnorm')));
     $fnama = $this->get_var('fnama');
+    $fnoreg = @intval(preg_replace('/\D/', '', $this->get_var('fnoreg')));
     $doctor_id = $this->get_var('doctor_id');
+		$ftid = @intval($this->get_var('ftid'));
+		$kode_gk = @intval($this->get_var('kode_gk'));
     //$status_ditebus = $this->get_var('status_ditebus');
 
     $addsql = "";
@@ -6342,21 +6347,32 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     if($doctor_id) $addsql .= " AND a.kode_dr={$doctor_id}";
     //if($status_ditebus==1) $addsql .= " AND f.kode_trans > 0"; // ditebus
     //elseif($status_ditebus==2) $addsql .= " AND COALESCE(f.kode_trans,0) = 0"; // tidak ditebus
+    if($fnorm) $addsql .= " AND b.pid = {$fnorm}";
+    if($fnoreg) $addsql .= " AND b.no_reg = '{$fnoreg}'";
+    if($ftid) $addsql .= " AND h.ftid = {$ftid}";
+    if($kode_gk) $addsql .= " AND f.kode_gk = {$kode_gk}";
 
-    $sql = "SELECT TO_CHAR(a.tanggal,'DD-MM-YYYY') as tanggal_elektronik, 
-                  TO_CHAR(f.tanggal,'DD-MM-YYYY HH24:MI:SS') as tanggal, 
-                  b.no_reg, c.pid, c.name_real, d.name_real as docname, 
-                  COUNT(e.kode_trans_d) as jml_obat_elektronik_header, 
-                  f.no_resep, a.kode_trans as kode_trans_elektronik, f.kode_trans
-            FROM transaksi_daily a
-                INNER JOIN regpatient b ON (a.noreg = b.regpid)
-                INNER JOIN person c ON (c.pid=b.pid)
-                INNER JOIN person d ON (d.pid=a.kode_dr)
-                INNER JOIN transaksi_daily_d e ON (e.kode_trans=a.kode_trans)     
-                LEFT JOIN transaksi f ON (f.kode_trans_daily=a.kode_trans)           
-            WHERE DATE(a.tanggal) BETWEEN '{$tgl1}' AND '{$tgl2}' {$addsql}
-            GROUP BY TO_CHAR(a.tanggal,'DD-MM-YYYY'), TO_CHAR(f.tanggal,'DD-MM-YYYY HH24:MI:SS'), b.no_reg, c.pid, c.name_real, d.name_real, f.no_resep, a.kode_trans, f.kode_trans
-            ORDER BY TO_CHAR(a.tanggal,'DD-MM-YYYY') DESC";
+    $sql = "SELECT TO_CHAR(a.tanggal,'DD-MM-YYYY') as tanggal_elektronik,
+				TO_CHAR(f.tanggal,'DD-MM-YYYY HH24:MI:SS') as tanggal,
+				b.no_reg, c.pid, c.name_real, d.name_real as docname,
+				COUNT(e.kode_trans_d) as jml_obat_elektronik_header,
+				f.no_resep, a.kode_trans as kode_trans_elektronik, f.kode_trans,
+				b.regpid, b.ifirm_id, b.is_inpatient, b.current_bed_nr as hbid
+				, h.type_name AS cara_bayar, i.otoritas_d AS depo_farmasi
+			FROM transaksi_daily a
+			INNER JOIN regpatient b ON (a.noreg = b.regpid)
+			INNER JOIN person c ON (c.pid=b.pid)
+			INNER JOIN person d ON (d.pid=a.kode_dr)
+			INNER JOIN transaksi_daily_d e ON (e.kode_trans=a.kode_trans)
+			LEFT JOIN transaksi f ON (f.kode_trans_daily=a.kode_trans)
+			LEFT JOIN insurance_firm g ON (b.ifirm_id=g.ifirm_id)
+			LEFT JOIN firm_type h ON (g.ftid=h.ftid)
+			LEFT JOIN mst_otoritas_d i ON (f.kode_gk=i.kode_otoritas_d)
+			WHERE DATE(a.tanggal) BETWEEN '{$tgl1}' AND '{$tgl2}' {$addsql}
+			GROUP BY TO_CHAR(a.tanggal,'DD-MM-YYYY'), TO_CHAR(f.tanggal,'DD-MM-YYYY HH24:MI:SS'),
+				b.no_reg, c.pid, c.name_real, d.name_real, f.no_resep, a.kode_trans, f.kode_trans,
+				b.regpid, b.ifirm_id, b.is_inpatient, h.type_name, i.otoritas_d
+			ORDER BY TO_CHAR(a.tanggal,'DD-MM-YYYY') DESC";
     if(!empty($this->P))  $arr=$this->P;
     else if(!empty($this->Q)) $arr=$this->Q;
     foreach($arr as $k => $v)
@@ -6367,7 +6383,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 
     global $QUERY_STRING;
     $QUERY_STRING = $link;
-    
+
     $p = new TeraNavbar($base,'row');
     $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
     if ($xls == 't')
@@ -6394,7 +6410,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     }
 
     $no = ($base->kcfg['maxnum'] * $this->get_var('row',0)) + 1;
-    if($rs->EOF) $tpl->assign('list','<tr><td colspan="11">Tidak ada data</td></tr>');    
+    if($rs->EOF) $tpl->assign('list','<tr><td colspan="11">Tidak ada data</td></tr>');
     while(!$rs->EOF) {
       $tpl->assignDynamic('list', $rs->fields);
 /*
@@ -6423,29 +6439,39 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
         //'tidak_ditebus' => $tidak_ditebus,
       ));
 
-      $sqd = "(SELECT 1 as status, a.kode_brg, c.nama_brg, a.kode_satuan, a.banyak as jml_obat_elektronik, b.banyak as ditebus,
-                      (CASE WHEN COALESCE(a.kode_brg_ganti, '') = '' THEN '' ELSE COALESCE(a.kode_brg_ganti, '') || ' - ' || COALESCE(d.nama_brg, '') END) as kode_brg_ganti, 
-                      a.notes 
-              FROM transaksi_daily_d a
-                LEFT JOIN (SELECT x.kode_trans_daily, y.kode_brg, y.kode_satuan, y.banyak 
-                            FROM transaksi x, transaksi_d y 
-                            WHERE x.kode_trans=y.kode_trans AND x.kode_trans_daily={$rs->fields['kode_trans_elektronik']}) b ON (b.kode_trans_daily=a.kode_trans AND b.kode_brg=a.kode_brg)
-                INNER JOIN mst_barang c ON c.kode_brg=a.kode_brg
-                LEFT JOIN mst_barang d ON d.kode_brg=a.kode_brg_ganti
-              WHERE a.kode_trans = {$rs->fields['kode_trans_elektronik']})
-              UNION ALL
-              (SELECT 2 as status, b.kode_brg, c.nama_brg, b.kode_satuan, 0 as jml_obat_elektronik, b.banyak as ditebus,
-                  NULL, NULL
-              FROM (
-                  SELECT x.kode_trans_daily, y.kode_brg, y.kode_satuan, y.banyak 
+      $sqd = "(
+                SELECT 1 as status, a.kode_brg, c.nama_brg, a.kode_satuan, a.banyak as jml_obat_elektronik, b.banyak as ditebus,
+                  (CASE WHEN COALESCE(a.kode_brg_ganti, '') = '' THEN '' ELSE COALESCE(a.kode_brg_ganti, '') || ' - ' || COALESCE(d.nama_brg, '') END) as kode_brg_ganti, 
+                  a.notes , b.harga_satuan, a.kode_brg_ganti as kode_brg_gantii
+                FROM transaksi_daily_d a
+                LEFT JOIN (
+                  SELECT x.kode_trans_daily, y.kode_brg, y.kode_satuan, y.banyak, y.harga_satuan
                   FROM transaksi x, transaksi_d y 
                   WHERE x.kode_trans=y.kode_trans AND x.kode_trans_daily={$rs->fields['kode_trans_elektronik']}
-                  ) b 
-                  INNER JOIN mst_barang c ON c.kode_brg=b.kode_brg
-              WHERE b.kode_brg NOT IN  (SELECT a.kode_brg FROM transaksi_daily_d a 
-                          WHERE a.kode_trans = {$rs->fields['kode_trans_elektronik']}) AND
-                    b.kode_brg NOT IN (SELECT a.kode_brg_ganti FROM transaksi_daily_d a 
-                          WHERE a.kode_trans = {$rs->fields['kode_trans_elektronik']} AND a.kode_brg_ganti NOTNULL))";
+                ) b ON (b.kode_trans_daily=a.kode_trans AND b.kode_brg=a.kode_brg)
+                INNER JOIN mst_barang c ON c.kode_brg=a.kode_brg
+                LEFT JOIN mst_barang d ON d.kode_brg=a.kode_brg_ganti
+                WHERE a.kode_trans = {$rs->fields['kode_trans_elektronik']}
+              )
+              UNION ALL
+              (
+                SELECT 2 as status, b.kode_brg, c.nama_brg, b.kode_satuan, 0 as jml_obat_elektronik, b.banyak as ditebus,
+                  NULL, NULL, b.harga_satuan, NULL
+                FROM (
+                  SELECT x.kode_trans_daily, y.kode_brg, y.kode_satuan, y.banyak , y.harga_satuan
+                  FROM transaksi x, transaksi_d y 
+                  WHERE x.kode_trans=y.kode_trans AND x.kode_trans_daily={$rs->fields['kode_trans_elektronik']}
+                ) b 
+                INNER JOIN mst_barang c ON c.kode_brg=b.kode_brg
+                WHERE b.kode_brg NOT IN  (
+                    SELECT a.kode_brg 
+                    FROM transaksi_daily_d a 
+                    WHERE a.kode_trans = {$rs->fields['kode_trans_elektronik']}) AND b.kode_brg NOT IN (
+                      SELECT a.kode_brg_ganti 
+                      FROM transaksi_daily_d a 
+                      WHERE a.kode_trans = {$rs->fields['kode_trans_elektronik']} AND a.kode_brg_ganti NOTNULL
+                    )
+              )";
       //echo "<pre>$sqd</pre>";
       $rd = $base->dbquery($sqd);
 
@@ -6458,20 +6484,70 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
       ));
 
       while(!$rd->EOF) {
+        $harga_ganti = 0;
+        $harga_prsh = 0;
+        $selisih = 0;
+        $vharga = 0;
+        $vselisih = 0;
+
         $tpl1->assignDynamic('list_detail', $rd->fields);
 
         if($rd->fields['kode_brg_ganti'] && $rd->fields['notes']) $status = 'Diganti';
         elseif($rd->fields['kode_brg_ganti']=='' && $rd->fields['notes']) $status = 'Dihapus';
         else $status = '';
+
+        if($status == 'Diganti' || $status == 'Dihapus'){//make sure hanya ambil obat yang tidak di terbus atau di ganti 
+          $periode_date = $this->_get_tanggal_periode_tarif($base,$rd->fields['regpid'],'now()');
+
+          if($rd->fields['is_inpatient']=='t'){
+            $hcid = $base->dbGetOne("SELECT hcid FROM vhotel_bed WHERE hbid=".$rd->fields['hbid']);
+            $hcid = $base->dbGetOne("SELECT get_effective_hcid(".$hcid.", ".$rd->fields['regpid'].")");
+          }
+          else{
+            $hcid = 0;
+          }
+
+          $fgid = ($rd->fields['ifirm_id']=='')?'1':$base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id=".$rd->fields['ifirm_id']);
+
+          $harga_prsh = $base->dbGetOne("SELECT selling 
+                                             FROM mst_harga_perusahaan dd 
+                                             WHERE (rtrim(dd.kode_brg)=rtrim('".$rd->fields['kode_brg']."') AND dd.fgid=$fgid AND dd.hcid=$hcid) 
+                                              AND periode_start <= '".$periode_date."' AND is_active = 't' AND selling > 0
+                                             ORDER BY periode_start DESC
+                                             LIMIT 1");
+
+          if($status == 'Diganti'){
+
+            $harga_ganti = $base->dbGetOne("SELECT harga_satuan * banyak 
+                                             FROM transaksi a INNER JOIN transaksi_d b ON (a.kode_trans = b.kode_trans)
+                                             WHERE a.kode_trans_daily = " . $rs->fields['kode_trans_elektronik'] . " AND kode_brg = '" . $rd->fields['kode_brg_gantii'] ."'");
+
+          }
+
+        }else {
+          $harga_prsh = $rd->fields['harga_satuan'];
+        }
+
+        $selisih = ($rd->fields['jml_obat_elektronik'] - $rd->fields['ditebus']);
+        $vharga = $rd->fields['jml_obat_elektronik'] * $harga_prsh;
+
+        if($status == 'Diganti'){
+          $vselisih = $vharga - $harga_ganti;
+        }else {
+          $vselisih = $selisih * $harga_prsh;
+        }
+
         $tpl1->assignDynamic('list_detail', array(
           'nama_brg' => $rd->fields['nama_brg'],
           'jml_obat_elektronik' => number_format($rd->fields['jml_obat_elektronik'],0,'',''),
           'ditebus' => number_format($rd->fields['ditebus'],0,'',''),
-          'selisih' => ($rd->fields['jml_obat_elektronik'] - $rd->fields['ditebus']),
+          'selisih' => $selisih,
           'statuscolor' => $rd->fields['status']==2 ? 'bg-color-red' : '',
           'status' => $status,
           'obat_diganti' => $rd->fields['kode_brg_ganti'],
-          'notes' => $rd->fields['notes']
+          'notes' => $rd->fields['notes'],
+          'vharga' => $vharga,
+          'vselisih' => $vselisih,
         ));
         $tpl1->parseConcatDynamic('list_detail');
         $rd->moveNext();
@@ -6488,18 +6564,29 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     $sql = "SELECT 'Ditebus', 1 UNION ALL SELECT 'Tidak ditebus', 2";
     $rsstatusditebus = $base->dbquery($sql);
 
+		$rs_ft = $base->dbquery("SELECT 'Umum', -1 UNION ALL
+			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
+
+		$rs_gk = $base->dbquery("SELECT otoritas_d, kode_otoritas_d FROM mst_otoritas_d WHERE is_apotek = '1' ORDER BY otoritas_d");
+		$cb_gk = $rs_gk->getMenu2('kode_gk', $kode_gk, true, false, 0, 'id="kode_gk" class="textbox"');
+
     $tpl->assign(array(
       'tgl1'  => $tgl1,
       'tgl2'  => $tgl2,
+      'fnorm' => trim($this->get_var('fnorm')),
       'fnama' => $fnama,
+      'fnoreg' => trim($this->get_var('fnoreg')),
       'cbdoc' => $rs->GetMenu2('doctor_id',$this->get_var('doctor_id'),true,false,0,'class="textbox" id="doctor_id"'),
       'cbstatusditebus' => $rsstatusditebus->GetMenu2('status_ditebus',$this->get_var('status_ditebus'),true,false,0,'class="textbox" id="status_ditebus"'),
+			'CB_FT' => $cb_ft,
+			'CB_GK' => $cb_gk,
     ));
 
     if ($xls == 't')
     {
-      $tpl->assign("PREVNEXT"," ");  
-      $newtpl->assign("PREVNEXT"," ");  
+      $tpl->assign("PREVNEXT"," ");
+      $newtpl->assign("PREVNEXT"," ");
       $newtpl->assign('ONE',$tpl,'template');
       $newtpl->parseConcat();
       $newtpl->assign('ONE','</body></html>');

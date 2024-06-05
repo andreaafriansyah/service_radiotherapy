@@ -1,4 +1,39 @@
 <!-- START: apotek.report.tebusan_resep_elektronik.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span.select2, form fieldset div span.select2 span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#doctor_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<style>
+	fieldset {
+		height: 54px;
+	}
+</style>
 
 <div class="general-container">
     <!-- BEGIN DYNAMIC BLOCK: xlshide -->
@@ -13,7 +48,7 @@
             <div class="padding-10 form-bg">
                 <fieldset class="fth">
                     <div>
-                        <label class="float-fix">{{Periode Tgl. Resep (Elektronik}}</label>
+                        <label class="float-fix">{{Periode Tgl. Resep (Elektronik)}}</label>
                         <input type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly="" class="float" style="width: 35%; text-align: center;" />
                         <a href="#" class="float" style="width: 5%;"><span class="fas fa-calendar append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span></a>
                         <span style="float: left; width: 10%; text-align: center;"><!-- s/d --></span>
@@ -22,10 +57,24 @@
                     </div>
                 </fieldset>
 
+                <fieldset class="egt">
+                    <div>
+                        <label class="float-fix">{{No. RM}}</label>
+                        <input type="text" name="fnorm" id="fnorm" value="{fnorm}" />
+                    </div>
+                </fieldset>
+
                 <fieldset class="fth">
                     <div>
                         <label class="float-fix">{{Nama Pasien}}</label>
                         <input type="text" name="fnama" id="fnama" value="{fnama}" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="sxt">
+                    <div>
+                        <label class="float-fix">{{No. Registrasi}}</label>
+                        <input type="text" name="fnoreg" id="fnoreg" value="{fnoreg}" />
                     </div>
                 </fieldset>
 
@@ -44,6 +93,20 @@
                     </div>
                 </fieldset>
                 -->
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">{{Cara Bayar}}</label>
+                        {CB_FT}
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth">
+                    <div>
+                        <label class="float-fix">{{Depo Farmasi}}</label>
+                        {CB_GK}
+                    </div>
+                </fieldset>
             </div>
 
             <footer>
@@ -64,6 +127,8 @@
                 <th width="7%">{{No Resep}}</th>
                 <th width="7%">{{Tgl. Order Resep}}</th>
                 <th width="7%">{{Tgl. Resep}}</th>
+                <th width="7%">{{Cara Bayar}}</th>
+                <th width="7%">{{Depo Farmasi}}</th>
                 <th>{{Nama Pasien}}</th>
                 <th width="25%">{{Dokter}}</th>
                 <th width="5%">{{Informasi Obat}}</th>
@@ -77,6 +142,8 @@
                 <td align="center">{no_resep}</td>
                 <td align="center">{tanggal_elektronik}</td>
                 <td align="center">{tanggal}</td>
+                <td align="center">{cara_bayar}</td>
+                <td>{depo_farmasi}</td>
                 <td>{name_real} ({norm})</td>
                 <td>{docname}</td>
                 <td>
@@ -90,6 +157,8 @@
                                 <th>{{Status}}</th>
                                 <th>{{Obat Pengganti}}</th>
                                 <th>{{Notes}}</th>
+                                <th>{{Harga Resep}}</th>
+                                <th>{{Harga Selisih}}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -102,6 +171,8 @@
                                 <td align="center">{status}</td>
                                 <td>{obat_diganti}</td>
                                 <td>{notes}</td>
+                                <td>{vharga}</td>
+                                <td>{vselisih}</td>
                             </tr>
                             <!-- END DYNAMIC BLOCK: list_detail -->
                         </tbody>
