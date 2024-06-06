@@ -5396,7 +5396,6 @@ function sub_list_mandatory_coa($base)
     if ($numline == 0) $numline = 5;
 
     if ($this->get_var('real_addline') != '') $numline += 5;
-
     $save = $this->get_var('save');
     $totdeb = $totcre = 0;
     $error_msg = ''; //untuk check error
@@ -5921,7 +5920,6 @@ function sub_list_mandatory_coa($base)
       $due_date = $this->get_var('due_date',array());
       $numline = count($coacode_detail);
     }
-
 		if($counter){
       if ($numline == 0) $numline = $counter;
     }else{
@@ -5929,9 +5927,9 @@ function sub_list_mandatory_coa($base)
     }
 
     if($counter){
-      if ($this->get_var('real_addline') != '') $numline += 5;
-    }else{
       if ($this->get_var('real_addline') != '') $numline += $counter;
+    }else{
+      if ($this->get_var('real_addline') != '') $numline += 5;
     }
 
     $save = $this->get_var('save');
@@ -23283,7 +23281,7 @@ function ubah(tipe)
                         MAX(case when aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') then ard.amount else z.total_amount+z.total_discount END) as tot_tagihan,
                         SUM(CASE WHEN aa.gttid IN (21) THEN aa.credit - aa.debet ELSE 0 END) as byr_penjamin,
                         SUM(CASE WHEN aa.gttid = 75 THEN aa.credit - aa.debet ELSE 0 END) as diskon_ar,
-                        MAX(CASE WHEN aa.gttid = 63 THEN 1 when aa.gttid=21 and aa.gttid_sub_type='105' then 1 ELSE 0 END) as status_ar_manual,
+                        MAX(CASE WHEN aa.gttid IN (63,65) THEN 1 when aa.gttid=21 and aa.gttid_sub_type='105' then 1 ELSE 0 END) as status_ar_manual,
                         (now()-COALESCE(z.bill_date,aa.tgl_manual)) as up,
                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 61 OR DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
@@ -25160,7 +25158,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 
 
 
-        $sql    = "SELECT od.otoritas_d AS nama_gudang
+        $sql    = "SELECT DISTINCT x.* FROM(
+										SELECT od.otoritas_d AS nama_gudang
 										, to_char(COALESCE(ap.trans_date,app.trans_date),'dd-mon-yyyy') AS tgl_ap, to_char(COALESCE(ap.other_date,app.other_date),'dd-mon-yyyy') AS tgl_faktur
 										, COALESCE(ap.other_text,app.other_text) AS no_faktur, COALESCE(ap.reff_code,app.reff_code) AS no_ap, ms.kode_supp, ms.kode_perusahaan
 										, to_char(a.trans_date,'dd-mon-yyyy') as trans_date, a.is_posted, a.gttid, a.gcode, 
@@ -25203,7 +25202,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 								WHERE 
 									".$sqlaccount."
 									".$sqldok."
-								ORDER BY x.coacode,a.trans_date,a.gltid";
+								ORDER BY x.coacode,a.trans_date,a.gltid)x";
 							//  echo "<pre>".$sql."</pre>";
 	// PPN MASUKAN REKAP
 	if($r_type=='3' && $account == 'MY_PPN_MASUK')

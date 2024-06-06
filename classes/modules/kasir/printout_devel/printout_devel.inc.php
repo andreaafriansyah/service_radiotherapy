@@ -4883,11 +4883,15 @@ echo '</pre>';
 
 		// multi penjamin
 		$namapenjamin = ($rs_person->fields['ifirm_name'] != '')?$rs_person->fields['ifirm_name'].$namaperusahaan: 'Pribadi';
+		if($vg_tipe == 'b'){
+      $notin_penjamin = " AND c.ifirm_id NOT IN ($ifirm_bpjs)";
+    }
+
 		if ($vg_tipe == 'a' || $vg_tipe == 'c' || $vg_tipe == 'b')
 		{
 			$rs_penjamin_tambahan = $base->dbquery("SELECT c.ifirm_id, c.ifirm_name
 											FROM bill_patient_payment a, insurance_firm c
-											WHERE a.bpid IN ($bpid_all) AND a.ifirm_id = c.ifirm_id $add_assurance");
+											WHERE a.bpid IN ($bpid_all) $notin_penjamin AND a.ifirm_id = c.ifirm_id $add_assurance");
 
       if (!$rs_penjamin_tambahan->EOF)
       {

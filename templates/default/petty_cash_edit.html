@@ -296,10 +296,10 @@ function set_moneyval()
     <td width="20%">{trtype} </td>
     <td><input type="text" name="detailnote[{GLTDID}]" value="{DESC}">{COANAME}</td>
     <td width="2%">
-      <input type="text" name="debet[{GLTDID}]" value="{DEB}" size="15" onkeypress="return cek_angka(event);" onBlur="hitung_balance();" onkeyup="hitung_balance();">
+      <input type="text" name="debet[{GLTDID}]" value="{DEB}" class="moneyval" size="15" onkeypress="return cek_angka(event);" onBlur="hitung_balance();" onkeyup="hitung_balance();">
       <i>{DEBO}</i>
     </td>
-    <td width="2%"><input type="text" name="credit[{GLTDID}]"  value="{CRE}" size="15" onBlur="hitung_balance();" onkeyup="hitung_balance();"><i>{CREO}</i></td>
+    <td width="2%"><input type="text" name="credit[{GLTDID}]" class="moneyval" value="{CRE}" size="15" onBlur="hitung_balance();" onkeyup="hitung_balance();"><i>{CREO}</i></td>
     <td>{trcost}</td>
     
   </tr>
@@ -321,7 +321,7 @@ function set_moneyval()
 
 			<input class="btn btn-default" type="button" name="daftar_transaksi" value="Daftar Transaksi" onclick="window.location.replace('?mod=petty_cash&cmd=list&{SID}');" />
 		</div>
-		  <input class="btn btn-primary" type=button name="savenow2" value=" SIMPAN DRAFT " onCLick="chek_values(2);" style="display:{MYSAVE}">
+		  <input class="btn btn-primary" type=button name="savenow2" value=" SIMPAN DRAFT " onCLick="chek_values(2);" style="display:none;{MYSAVE}">
 		  <input class="btn btn-primary" type=button name="savenow4" value=" SIMPAN FINAL " onCLick="chek_values(4);" style="display:{MYSAVE}">
 		  <input class="btn btn-default" type=button name="savenow5" value=" HAPUS " onCLick="chek_values(5);" style="display:{MYDEL0}">
 			<input class="btn btn-default" type="button"  value="CETAK" onClick="NewWindow('print.php?mod=petty_cash_noheader&__submenu=1&cmd=print_voucher_petty_cash&print=yes&bpbid=0&gltid={gltid}&{SID}&','print_detail','800','600','yes');return false;" style="display:{MYDEL}">

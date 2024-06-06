@@ -10236,7 +10236,7 @@ if($is_inpatient=='a'){
                                                         JOIN regpatient c ON (a.regpid = c.regpid)
                                                         JOIN person b ON (b.pid = c.pid)
                                                         JOIN bill_patient d ON  (a.bpid = d.bpid)
-																												JOIN person e ON (c.doctor_id = e.pid)
+																												LEFT JOIN person e ON (c.doctor_id = e.pid)
                                                         left join  (
                                                                         select bpid, amount
                                                                         from bill_patient_payment
@@ -23363,7 +23363,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
       }
 
       $tpl->defineDynamicBlock('row');
-      //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+      if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
       $tgl1      = $this->get_var('tgl1',date('d-m-Y'));
       $tgl2      = $this->get_var('tgl2',date('d-m-Y'));
       $kode_costumer = $this->get_var('kode_costumer');
@@ -23443,8 +23443,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                                left join cashbank_inout c on b.cbiid=c.cbiid
                                where c.cbitype=2 and c.cbistatus=4
                                group by b.ref_id ) d on d.gaaid=a.gaaid
-                    WHERE c.gttid=63 AND (CASE WHEN a.gcid=0 THEN (a.myamount-coalesce(d.payed, 0))
-                    WHEN a.gcid>0 THEN (a.myamount_curr-coalesce(d.payed_curr, 0)) END) > 0
+                    WHERE c.gttid=63 AND (a.myamount-coalesce(d.payed, 0)) > 0 --(CASE WHEN a.gcid=0 THEN (a.myamount-coalesce(d.payed, 0)) WHEN a.gcid>0 THEN (a.myamount_curr-coalesce(d.payed_curr, 0)) END) > 0
                     and a.mytype=1 {$op_where} ORDER BY co.nama_costumer||' --'||co.kode_costumer ASC ,a.ref_text,mydate DESC";
       }
       else
