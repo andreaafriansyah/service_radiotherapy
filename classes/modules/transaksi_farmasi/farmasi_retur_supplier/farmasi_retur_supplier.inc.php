@@ -4266,7 +4266,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
 
   	function sub_act_retur_potong_utang($base) /*{{{*/
     {
-    //  $base->db->debug = true;
+    //if($this->S['userdata']->pid==1) $base->db->debug = true;
       	loadclass('dateparse');
 								
 		$vmod = 'farmasi_retur_supplier';
@@ -4288,7 +4288,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
 			  $kodegrn = $this->get_var("kodegrn");
         $batch = $this->get_var("batch");
     
-				$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'");
+			//	$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'");
         if (is_array($_SESSION['input_brg']))
         {
 				
@@ -4314,9 +4314,9 @@ class farmasi_retur_supplier extends transaksi_farmasi
             $record['is_posted'] = "false";
             $record['kode_gk'] = $kode_gk;
             $record["coid"] = $this->get_var('coid');
-			$record["recurring_note"] = $ket;
+						$record["recurring_note"] = $ket;
             $record['reff_code'] = "RTS-00";               // dibuatnya di triger         
-            
+            	
             $sql = "SELECT * FROM gl_trans WHERE gltid=-999";
             $rs = $base->dbquery($sql);
             $sql = $base->db->getInsertSQL($rs,$record);
@@ -4408,7 +4408,16 @@ class farmasi_retur_supplier extends transaksi_farmasi
                 $coaid = $arr_stok[$val["kode_brg"]][0]["coa_inv"];         
 								$coaid_2 = $base->dbgetone("Select coaid FROM gl_coa WHERE default_account='MY_INVENTORY_RETURN'");
                 
-                //1 = dari pengirim bray!!!!! 2 = dari penerima bray!!!!!
+           			$cek_rajal = $base->dbGetOne("SELECT other_text FROM gl_trans WHERE reff_code = '".$kodegrn[$key]."' ");
+
+								if($cek_rajal == 'inpatient'){
+									$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'");
+								}else if($cek_rajal == 'outpatient'){
+									$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_RJ' AND allow_post='t'");
+								}else{
+									$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_LOG' AND allow_post='t'")
+								}
+					 //1 = dari pengirim bray!!!!! 2 = dari penerima bray!!!!!
                 for ($stat = 1; $stat <=3; $stat++)
                 {   
                   if ($stat == 1)
@@ -4820,13 +4829,16 @@ class farmasi_retur_supplier extends transaksi_farmasi
               GROUP BY c.nama_brg, b.other_text, b.other_code, a.other_reff_code";
       */
       $sql = "SELECT c.nama_brg, b.other_text, b.other_code, MIN(b.kode_satuan) AS kode_satuan,
-                SUM(ABS(CASE WHEN b.reff_date ISNULL THEN 0 ELSE b.vol END)) AS vol,
-                  (SUM(b.credit - b.debet) / SUM(ABS(CASE WHEN b.reff_date ISNULL THEN 0 ELSE b.vol END))) AS harga_satuan,
-                  SUM(b.credit - b.debet) AS subtotal, a.other_reff_code
-              FROM gl_transdetail b
-              LEFT JOIN gl_transdetail a ON b.subid = a.gltdid, mst_barang c
-              WHERE b.gltid = $gltid AND c.kode_brg = b.kode_brg AND b.vol < 0
-              GROUP BY c.nama_brg, b.other_text, b.other_code, a.other_reff_code";
+							SUM(ABS(CASE WHEN b.reff_date ISNULL THEN 0 ELSE b.vol END)) AS vol,
+						  (SUM(b.credit - b.debet) / SUM(ABS(CASE WHEN b.reff_date ISNULL THEN 0 ELSE b.vol END))) AS harga_satuan,
+						  SUM(b.credit - b.debet) AS subtotal,
+						  SUM(d.credit - d.debet) AS ppn,a.other_reff_code
+							FROM gl_transdetail b
+							LEFT JOIN gl_transdetail a ON b.subid = a.gltdid
+							LEFT JOIN gl_transdetail d ON (b.gltid = d.gltid AND b.reff_id = d.subid AND d.vol = 0)
+							JOIN mst_barang c ON (c.kode_brg = b.kode_brg)
+							WHERE b.gltid = $gltid AND b.vol < 0
+							GROUP BY c.nama_brg, b.other_text, b.other_code, a.other_reff_code ";
 		$rs = $base->dbquery($sql);
 		
 		if($rs->EOF)
@@ -4837,6 +4849,8 @@ class farmasi_retur_supplier extends transaksi_farmasi
 		
 		while(!$rs->EOF)
 		{
+
+			$subtot = $rs->fields['subtotal'] + $rs->fields['ppn'];
 			$tpl->assignDynamic('row',array(
 				'VNO' => $no++,
 				'VNAMA_ITEM' => $rs->fields['nama_brg'],
@@ -4845,12 +4859,13 @@ class farmasi_retur_supplier extends transaksi_farmasi
 				'VJML' => $rs->fields['vol'],
 				'VSATUAN' => $rs->fields['kode_satuan'],
 				'VHARGA' => $this->format_money($base,$rs->fields['harga_satuan']),
-				'VSUB_TOTAL' => $this->format_money($base,$rs->fields['subtotal']),
+				'VPPN' => $this->format_money($base,$rs->fields['ppn']),
+				'VSUB_TOTAL' => $this->format_money($base,$subtot),
 				'VNOPO' => $rs->fields['other_reff_code'],
 			));
 			$tpl->parseConcatDynamic('row');
 			
-			$total += $rs->fields['subtotal'];
+			$total += $subtot;
 			
 			$rs->movenext();
 		}

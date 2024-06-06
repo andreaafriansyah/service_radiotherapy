@@ -69,6 +69,7 @@ function printPage()
         <th>JML</th>
         <th>{SATUAN}</th>
         <th>@ {HARGA} </th>
+				<th>PPN</th>
         <th>SUB TOTAL</th>
     </tr>
     </thead>
@@ -83,13 +84,14 @@ function printPage()
         <td align="right">{VJML}</td>
         <td>{VSATUAN}</td>
         <td align="right">{VHARGA}</td>
+				<td align="right">{VPPN}</td>
         <td align="right">{VSUB_TOTAL}</td>
     </tr>
     <!-- END DYNAMIC BLOCK: row -->
     
     
     <tr>
-        <td colspan="7" align="right"><b>TOTAL</b></td>
+        <td colspan="8" align="right"><b>TOTAL</b></td>
         <td align="right">{VTOTAL}</td>
     </tr>
     </tbody>
