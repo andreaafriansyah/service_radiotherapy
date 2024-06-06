@@ -3894,7 +3894,8 @@ ORDER BY date(c.trans_date) DESC";
         function _action_insert_rev($base, $is_log) /*{{{*/
     {
         
-       //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//       if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
 
         $base->db->beginTrans();
         $base->kcfg['soft_error'] = true;
@@ -4336,8 +4337,15 @@ ORDER BY date(c.trans_date) DESC";
                 #$coaid = $base->dbGetOne("SELECT coaid_ap FROM mst_supplier WHERE coid='$coid'");
 
             if($ppn_rp>0){
-
-              $coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'");
+							if($is_log == 't'){
+	           		$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_LOG' AND allow_post='t'");							
+							}else{
+								if($is_inpatient == 't'){
+                  $coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'");
+                }else{
+                  $coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_RJ' AND allow_post='t'");
+                }
+							}
 
               $nilai_curr = ($gcid==1)?0:$ppn_rp;
 
