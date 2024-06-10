@@ -3949,14 +3949,14 @@ class fixed_asset extends modules
         $dccid = $rs_lokasi->fields['dccid'];
         $tpl->assign('VMODE','update');
         $tpl->assign('VNAMA_LANTAI',$nama_lokasi);
-    }
+
+				$is_used = $base->dbGetOne("SELECT TRUE FROM gl_fixed_asset gfa WHERE split_part(location, '-', 3) = '{$id_lokasi}' LIMIT 1");
+				$is_used = $is_used == 't' ? 'disabled' : '';
+		}
     else{
         $tpl->assign('VMODE','insert');
         $tpl->assign('VNAMA_LANTAI','');
     }
-
-		$is_used = $base->dbGetOne("SELECT TRUE FROM gl_fixed_asset gfa WHERE split_part(location, '-', 3) = '{$id_lokasi}' LIMIT 1");
-		$is_used = $is_used == 't' ? 'disabled' : '';
 
     $sql    = " SELECT dcccode||'-'||dccname,dccid FROM dept_cost_center ORDER BY dccname";
     $rs     = $base->dbquery($sql);
