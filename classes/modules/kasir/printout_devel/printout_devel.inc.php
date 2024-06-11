@@ -4418,6 +4418,7 @@ echo '</pre>';
 				elseif ($vg_tipe=='c') { // ALL BILL
 					$nilai = $rs->fields['amount'] + $rs->fields['potongan'];
 					$nilai_disc = $rs->fields['amount'] > 0 || $rs->fields['potongan'] > 0 ? $rs->fields['amount']+$rs->fields['potongan']+$rs->fields['discount'] : '';
+					if ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) $nilai_disc = $rs->fields['amount'];
 					$tot_nilai += $rs->fields['amount'] + $rs->fields['potongan'];
 					$tot_per_bphid += $rs->fields['amount'] + $rs->fields['potongan'];
 					$tot_asuransi += $rs->fields['potongan'];
