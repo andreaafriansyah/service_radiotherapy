@@ -37380,6 +37380,9 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			if ($ifirm_id)
 				$addsql .= " AND ee.ifirm_id = $ifirm_id";
 
+			if ($this->get_var('init') == 't')
+				$addsql .= " AND 1=2";
+
 			$sql = "SELECT aa.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
 					(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END) AS nama_pasien,
 					ee.ifirm_name, bb.referrer_notes AS diagnosa, ii.icd10, jj.icd10_casemix,
@@ -37441,6 +37444,9 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 			if ($rs->EOF)
 				$tpl->assign('row', '<tr><td colspan="19">Data Tidak Ditemukan</td></tr>');
+
+			if ($rs->EOF && $this->get_var('init') == 't')
+				$tpl->assign('row', '<tr><td colspan="19">Silahkan Lakukan Pencarian!</td></tr>');
 
 			$vip = 5;
 			$kelas_1 = 9;
