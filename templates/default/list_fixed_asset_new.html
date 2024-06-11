@@ -111,7 +111,7 @@
                 <th>{efektif mulai}</th>
                 <th>Sudah Revaluate</th>
                 <th>{deskripsi}</th>
-                <th>Lokasi</th>
+                <th width="200px">Lokasi</th>
                 <th>{status}</th>
                 <th><input type="checkbox" name="cek_all" onclick="check_all(this)"></th>
             </tr>
@@ -133,7 +133,13 @@
                 <td>{VEFEKTIF}</td>
                 <td>{VREVALUATE}</td>
                 <td>{VDESK}</td>
-                <td>{VLOK}</td>
+                <td>
+									{VLOK} <br />
+									Cost Center: {VDCCNAME} <br />
+									Lokasi: {VNAMA_LOKASI} <br />
+									Gedung: {VNAMA_GEDUNG} <br />
+									Lantai: {VNAMA_LANTAI}
+								</td>
                 <td>{VSTAT}</td>
                 <td><input type="checkbox" name="ceklis_{VGFAID}" class="cek_detail" value="{VGFAID}" onclick="set_value(this)"></td>
             </tr>
