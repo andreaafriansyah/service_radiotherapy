@@ -600,6 +600,9 @@ class ant_farmasi extends Modules
           AND DATE(a.create_time) = DATE('$date_now')
           -- telah_diserahkan IN (1,2) AND date('date_now')
           -- tambahan pas bayar baru muncul
+          --AND a.pid_pemroses IS NULL 
+          --AND a.pid_pemroses IS NULL AND pid_selesai_proses IS NULL
+          AND (a.pid_pemroses IS NULL OR pid_selesai_proses IS NULL)
                   AND a.isshow_antrian = 't'
         ORDER BY no_antrian";
     $rs  = $base->dbquery($sql);
