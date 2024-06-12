@@ -6001,6 +6001,13 @@ function sub_list_mandatory_coa($base)
         }
       }
 
+			if(!$dccid_detail[$i]){
+        if (floatval($debet_detail[$i]) != 0 || floatval($credit_detail[$i]) != 0)
+        {
+          $error_msg .= "Baris $j: Cost Center kosong\\n";
+        }
+      }
+
       /**
        //jocode dulu baru joid
        if ($jocode_detail[$i] != '') //check4:, jocode valid ga ...
@@ -24942,7 +24949,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
   {
     #$base->db->debug = true;
 
-    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (5,6,28,34,52,51,53,54,55,56,67)";
+    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (1,5,6,28,34,52,51,53,54,55,56,67)";
     $rs = $base->dbquery($sql);
     $no=0;
     $sqlgttid='-1';
@@ -25041,8 +25048,12 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     
     
     if($account !=''){
+   		if($account == 'MY_PPN_MASUK'){
+        $sqlaccount     = "x.default_account IN ('MY_PPN_MASUK','MY_PPN_MASUK_RJ','MY_PPN_MASUK_LOG') ";
+      }else{
         $sqlaccount     = "x.default_account = '".$account."'";
-    }else{
+      }
+	 }else{
         $sqlaccount     = "x.coaid IN(4401,4398,4342)";        
     }
 
