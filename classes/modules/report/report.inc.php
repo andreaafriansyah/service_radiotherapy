@@ -28137,27 +28137,27 @@ function sub_rl2($base)/* {{{ */
 			ORDER BY name_short");
 		$cb_did = $rs_did->getMenu2('did', $did, true, false, 0, 'id="did" class="textbox"');
     
-    $addsql = ($is_inp != "") ? " AND b.is_inpatient='".$is_inp."' " : "";
+    $addsql = ($is_inp != "") ? " AND ba.is_inpatient='".$is_inp."' " : "";
     $addsql2 = '';
     
     if($ibu_anak!=''){
         if($ibu_anak=='ibu'){
-            $addsql2 = " AND laporan_pasien_baru.is_ibu = '1'";   
+            $addsql2 = "HAVING COUNT(mompid) FILTER (WHERE y.mompid = x.pid) = 1";
         }elseif($ibu_anak=='anak'){
-            $addsql2 = " AND laporan_pasien_baru.is_anak = '1'";
+            $addsql2 = "HAVING COUNT(childpid) FILTER (WHERE y.childpid = x.pid) = 1";
         }
     }
 
 		if ($ftid) {
 			if ($ftid == -1) {
-				$addsql .=" AND b.ifirm_id IS NULL ";
+				$addsql .=" AND ba.ifirm_id IS NULL ";
 			} else {
-				$addsql .=" AND b.ftid = {$ftid} ";
+				$addsql .=" AND bd.ftid = {$ftid} ";
 			}
 		}
 
 		if ($did) {
-			$addsql .=" AND b.current_dept_nr = {$did} ";
+			$addsql .=" AND ba.current_dept_nr = {$did} ";
 		}
 
     /*
@@ -28173,30 +28173,33 @@ function sub_rl2($base)/* {{{ */
 									";    
    */
 
-	$sql = "SELECT * FROM (SELECT a.pid, a.name_real, a.date_birth, a.ph_nr, COALESCE(a.addr_str, a.addr_str1) addr_str,
-            (SELECT COUNT(mompid) FROM mom_child x WHERE x.mompid = a.pid) AS is_ibu,
-            (SELECT COUNT(childpid) FROM mom_child x WHERE x.childpid = a.pid) AS is_anak,
+	$sql = "SELECT x.*
+			, COUNT(mompid) FILTER (WHERE y.mompid = x.pid) AS is_ibu
+			, COUNT(childpid) FILTER (WHERE y.childpid = x.pid) AS is_anak
+		FROM (SELECT a.pid, a.name_real, a.date_birth, a.ph_nr, COALESCE(a.addr_str, a.addr_str1) addr_str,
 						get_age_tera(a.date_birth) AS usia, (CASE WHEN LOWER(a.sex) = 'm' THEN 'L' ELSE 'P' END) AS sex,
-						b.*
+						ba.*,
+						be.ftid, bb.name_formal, bc.name_real AS nama_dokter, COALESCE(be.type_name, 'Pribadi') AS cara_bayar
             FROM person a
 						JOIN LATERAL (
-							SELECT ba.regpid, ba.is_inpatient, ba.current_dept_nr, ba.ifirm_id, be.ftid, ba.reg_date, bb.name_formal,
-								bc.name_real AS nama_dokter, COALESCE(be.type_name, 'Pribadi') AS cara_bayar
-							FROM regpatient ba
-							INNER JOIN department bb ON ba.current_dept_nr = bb.did
-							INNER JOIN person bc ON ba.doctor_id = bc.pid
-							LEFT JOIN insurance_firm bd ON ba.ifirm_id = bd.ifirm_id
-							LEFT JOIN firm_type be ON bd.ftid = be.ftid
-							WHERE ba.pid = a.pid
-							ORDER BY ba.reg_date
-							LIMIT 1
-						) b ON TRUE
+							SELECT ba.regpid, ba.doctor_id, ba.is_inpatient, ba.current_dept_nr, ba.ifirm_id, ba.reg_date
+							FROM regpatient ba WHERE ba.pid = a.pid ORDER BY ba.reg_date LIMIT 1
+						) ba ON TRUE
+						INNER JOIN department bb ON ba.current_dept_nr = bb.did
+						INNER JOIN person bc ON ba.doctor_id = bc.pid
+						LEFT JOIN insurance_firm bd ON ba.ifirm_id = bd.ifirm_id
+						LEFT JOIN firm_type be ON bd.ftid = be.ftid
 						WHERE 1=1
 							AND COALESCE(a.old_rm, '') = ''
 							AND DATE(a.create_time) BETWEEN '{$start}' AND '{$end}'
-							AND DATE(b.reg_date) BETWEEN '{$start}' AND '{$end}'
 							{$addsql}
-					) AS laporan_pasien_baru WHERE 1=1 ".$addsql2;
+					) x
+					LEFT JOIN mom_child y ON (x.pid = y.mompid OR x.pid = y.childpid)
+					WHERE 1=1
+					GROUP BY x.pid, x.name_real, x.date_birth, x.ph_nr, x.addr_str, x.usia, x.sex, x.regpid,
+						x.doctor_id, x.is_inpatient, x.current_dept_nr, x.ifirm_id, x.reg_date, x.ftid,
+						x.name_formal, x.nama_dokter, x.cara_bayar
+					{$addsql2}";
 		//echo "<pre>$sql</pre>";						
     if($is_excel == 't')
 		{
