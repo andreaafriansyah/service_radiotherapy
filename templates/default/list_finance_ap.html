@@ -80,10 +80,20 @@
             $(".chk_print").removeAttr("checked");
         }
     }
+
+		function excelHandler() {
+			let action = $('#frm').attr('action');
+			$('#frm').attr('action', 'cetak.php?mod=finance_ap_noheader&cmd=list_ap');
+			$('#mode').val('xls');
+			$('#frm').submit();
+			$('#frm').attr('action', action);
+			$('#mode').val('');
+		}
 </script>
 <div class="general-container">
 
-    <form method="POST" action="{ACTION}" name="login_form" class="forms">
+    <form method="POST" action="{ACTION}" id="frm" name="login_form" class="forms">
+				<input type="hidden" name="mode" id="mode" value="" />
         <header>
             <div class="search-toggle">
                 <a href="#" class="fas fa-info-circle"></a>
@@ -158,6 +168,7 @@
                 <input class="btn btn-default" type="button" onclick="location.replace('?mod=finance_ap&amp;cmd=input_ap_new&amp;TMV3=d83e9e2af0c0c58f7e20995e442cfcaa')" value="Tambah A/P Purchasing"/>
                 <input class="btn btn-default" type="button" name="btn_voucher" id="btn_voucher" value="Print Voucher" onClick="print_voucher();" style="{DISP_VCHR}" >
             </div>
+            <input class="btn btn-default" name="btnxls" type="button" value="{{XLS}}" onclick="excelHandler();" />
             <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
         </footer>
     </form>

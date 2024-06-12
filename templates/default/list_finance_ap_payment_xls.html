@@ -1,0 +1,34 @@
+<!-- START list_finance_ap_payment_xls.html -->
+<div id="previews">
+
+	<h2 class="bdr">
+		{TITLE}
+	</h2>
+
+	<table width="100%" border="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th>{NO}</th>
+				<th>{SUPPLIER}</th>
+				<th>{PAYCODE}</th>
+				<th>{DATE}</th>
+				<th>{PAYTYPE}</th>
+				<th>{KODE GIRO}</th>
+				<th>{AMOUNT}</th>
+			</tr>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr {VCOL}>
+			<td>{VNO}</td>
+			<td>{VSUPP}</td>
+			<td>{VPAY}</td>
+			<td>{VDATE}</td>
+			<td>{VPAYT}</td>
+			<td>{VKODE}</td>
+			<td align="right">{VAM_RAW}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+
+</div>
+<!-- END list_finance_ap_payment_xls.html -->

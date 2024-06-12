@@ -1,0 +1,42 @@
+<!-- start list_finance_ap_xls.html -->
+<div id="previews">
+
+	<h2 class="bdr">
+		{AP TITLE}
+	</h2>
+
+	<table width="100%" border="100%" class="bdr1 pad">
+		<thead>
+			<tr>
+				<th>{no}</th>
+				<th>{apdate}</th>
+				<th>{duedate}</th>
+				<th>{AP}</th>
+				<th>{PO}</th>
+				<th>No. Tagihan / <br>No. Tukar Faktur</th>
+				<th>{suppinvo}</th>
+				<th>{supp}</th>
+				<th>{jumlah}</th>
+				<th>{note}</th>
+				<th>{user}</th>
+			</tr>
+		</thead>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr {VCOL}>
+			<td>{VNO}</td>
+			<td align="center">{VAPDATE}</td>
+			<td align="center">{VDUEDATE}</td>
+			<td>{VAP}</td>
+			<td>{VPO}</td>
+			<td align="center">{VNO_TAGIHAN}</td>
+			<td>{VSUPPINVO}</td>
+			<td>{VSUPP}</td>
+			<td align="right">{VJUMLAH}</td>
+			<td>{VNOTE}</td>
+			<td>{VUSER}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</table>
+
+</div>
+<!-- end list_finance_ap_xls.html -->

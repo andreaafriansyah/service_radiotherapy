@@ -93,7 +93,16 @@ class finance_ap extends modules
   {
     // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
-    $tpl = $base->_get_tpl('list_finance_ap.html');
+		$mode = $this->get_var('mode');
+		$is_excel = $mode == 'xls';
+		if ($is_excel) {
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=list_ap.xls');
+			$this->no_format_money = true;
+			$tpl = $base->_get_tpl('list_finance_ap_xls.html');
+		} else {
+			$tpl = $base->_get_tpl('list_finance_ap.html');
+		}
 
       $tpl->defineDynamicBlock('row');
     $startdate = $this->get_var('startdate', date('d-m-Y'));
@@ -216,7 +225,7 @@ class finance_ap extends modules
 
       $p = New TeraNavbar($base, 'row');
       $p->show_page_num = false;
-      if ($this->get_var('xls') == 'yes')
+      if ($is_excel)
         $rs = $base->dbQuery($sql); // ngga ada paging
       else
         $rs = $p->Execute($sql, $base->kcfg['maxnum'], $base->kcfg['maxnum']);
@@ -312,7 +321,7 @@ class finance_ap extends modules
       'DISP_VCHR'     => $coid != '' ? '' : "display: none;",
       'VGLTIDNYA'      => $gltidnya,
       'VGLTIDNYA'      => $gltidnya,
-      'ACTION'      => '?mod=finance_ap&cmd=list_ap',
+      'ACTION'      => 'index.php?mod=finance_ap&cmd=list_ap',
       'CHKAP0'     => $ap0 == 't' ? 'checked=""' : "",
       'CHK0'	=> $this->get_var('filter')=='' ? 'selected="selected"' : '',
       'CHK1'    => $this->get_var('filter')=='1' ? 'selected="selected"' : '',
@@ -18832,10 +18841,20 @@ function sub_aging_ap_old($base)/*{{{*/
   function sub_list_payment ($base) /*{{{*/
 	{		
 		//if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
+
+		$mode = $this->get_var('mode');
+		$is_excel = $mode == 'xls';
+		if ($is_excel) {
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=list_payment.xls');
+			$this->no_format_money = true;
+			$tpl = $base->_get_tpl('list_finance_ap_payment_xls.html');
+		} else {
+			$tpl = $base->_get_tpl('list_finance_ap_payment.html');
+		}
 		
 		//start dikdik
-		$tpl    = $base->_get_tpl('list_finance_ap_payment.html');
-    	$tpl->defineDynamicBlock(array('row'));    
+    $tpl->defineDynamicBlock(array('row'));    
 		$startdate = $this->get_var('startdate',date('d-m-Y'));
 		$enddate = $this->get_var('enddate',date('d-m-Y'));
 		$kgiro			= strtoupper(trim($this->get_var('kode')));
@@ -18870,6 +18889,7 @@ function sub_aging_ap_old($base)/*{{{*/
 							get_list_status('list_payment' ,a.glstatus
 							,'?mod=finance_ap&cmd=input_payment&__submenu=6&cbiid='||a.gltid||'&cbistatus='||a.glstatus||'&".MYSID."'),
 							a.gltid
+							, aa.credit AS amount_raw
 						from gl_trans a
 							JOIN gl_transdetail aa ON (aa.gltid=a.gltid AND aa.gttid_type=3)
 							left join mst_supplier c on c.coid=a.coid
@@ -18899,7 +18919,7 @@ function sub_aging_ap_old($base)/*{{{*/
       
     $p = new TeraNavbar($base,'row');
     $p->show_page_num = false;
-    if ($this->get_var('xls') == 'yes')
+    if ($is_excel)
     {
       $rs = $base->dbquery($sql); //ngga ada paging
     }
@@ -18942,6 +18962,7 @@ function sub_aging_ap_old($base)/*{{{*/
         'VAM'     	 => $rs->fields['amount'],
         'VSTAT'    	 => $rs->fields['get_list_status'],
         'VGLTID'     => $rs->fields['gltid'],
+        'VAM_RAW'    => $rs->fields['amount_raw'],
       ));
 			$tpl->parseConcatDynamic('row');
 			$rs->movenext();
@@ -18966,7 +18987,7 @@ function sub_aging_ap_old($base)/*{{{*/
 			'DATE'					=> $base->getLang("TANGGAL"),
 			'AMOUNT'				=> $base->getLang("NOMINAL"),
 			'PAYTYPE'				=> $base->getLang("TIPE PEMBAYARAN"),
-			'ACTION'				=> "?mod=finance_ap&cmd=list_payment&".MYSID,
+			'ACTION'				=> "index.php?mod=finance_ap&cmd=list_payment&".MYSID,
 		));
 	
     $this->tpl = $tpl;

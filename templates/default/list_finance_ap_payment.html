@@ -5,10 +5,20 @@
             $("#legend").slideToggle();
         });
     });
+
+		function excelHandler() {
+			let action = $('#frm').attr('action');
+			$('#frm').attr('action', 'cetak.php?mod=finance_ap_noheader&cmd=list_payment');
+			$('#mode').val('xls');
+			$('#frm').submit();
+			$('#frm').attr('action', action);
+			$('#mode').val('');
+		}
 </script>
 <div class="general-container">
 
-    <form method="post" action="{ACTION}" name="login_form" class="forms">
+    <form method="post" action="{ACTION}" id="frm" name="login_form" class="forms">
+				<input type="hidden" name="mode" id="mode" value="" />
         <header><div class="search-toggle"><a class="fas fa-question-circle"></a></div>{TITLE}</header>
         <div class="padding-10 form-bg">
             <fieldset class="fth">
@@ -56,6 +66,7 @@
                 <input class="btn btn-default" class="buttons" onclick="location.replace('?mod=finance_ap&amp;cmd=list_payment_detail')" value="Lihat Detail" type="button">
                 <input class="btn btn-default" class="buttons" onclick="location.replace('?mod=finance_ap&amp;cmd=input_payment')" value="Buat Pembayaran Hutang" type="button">
             </div>
+            <input class="btn btn-default" name="btnxls" type="button" value="{{XLS}}" onclick="excelHandler();" />
             <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
         </footer>
     </FORM>
