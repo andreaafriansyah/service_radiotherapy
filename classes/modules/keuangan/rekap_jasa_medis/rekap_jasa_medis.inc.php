@@ -426,7 +426,7 @@ class rekap_jasa_medis extends keuangan
 		// TAPI DILAKUKAN PEMBAYARAN PADA BULAN BERIKUTNYA DAN TIDAK ADA PASIEN PRIBADI
 		// OTOMATIS DATA DIPAKSA HANYA MENGAMBIL DATA PERUSAHAAN SAJA KARENA KALAU TIDAK DIFILTER PERUSAHAAN
 		// MASIH SUKA COMPLAIN		
-		$sql = "SELECT (CASE WHEN c.ifirm_id IS NULL THEN 'f' ELSE 't' END) as is_asuransi,
+		$sql = "SELECT DISTINCT x.* FROM (SELECT (CASE WHEN c.ifirm_id IS NULL THEN 'f' ELSE 't' END) as is_asuransi,
 						(CASE WHEN c.is_inpatient='t' AND c.current_dept_nr=5 THEN 'ri'
 							WHEN c.is_inpatient='f' AND c.current_dept_nr<>15 AND 
 								c.current_dept_nr<>16 AND c.current_dept_nr<>23 AND 
@@ -462,7 +462,7 @@ class rekap_jasa_medis extends keuangan
 								c.current_dept_nr<>18 AND c.current_dept_nr<>5 THEN 'rj'
 							WHEN c.is_inpatient='f' AND c.current_dept_nr=18 THEN 'rd'
 						ELSE 'rd'
-						END), bill.bill_date, c.no_reg";
+						END), bill.bill_date, c.no_reg ) x";
 		$rs = $base->dbQuery($sql);				
 		
 		$no = $nx = $ny = 1;
