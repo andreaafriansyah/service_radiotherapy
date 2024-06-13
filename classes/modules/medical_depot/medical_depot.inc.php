@@ -5759,8 +5759,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			khusus tuk wac per gudang tidak bisa dipaksakan tampil, jika dipaksakan nominalnya akan aneh ada yg minus positif kegedean dll
 			makanya sebaiknya tuk nominal sebaiknya disarankan ke user menggunakan all gudang, filter COA
             */
-            //$amount2  = $rs->fields['debminkredit'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
-            $amount2  = $rs->fields['wacc'] * $rs->fields['stok'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
+            $amount2  = $rs->fields['debminkredit'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
+            //$amount2  = $rs->fields['wacc'] * $rs->fields['stok'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
 
             if ($wacc_show == 'f')
             {
