@@ -409,9 +409,12 @@ class ant_farmasi extends Modules
 					AND date(create_time) = date('".date('d-m-Y')."') ");	
 			}
 
-			$regpid = $base->dbGetOne("SELECT noreg FROM transaksi WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
-				AND pid_selesai_proses = '".$this->S['userdata']->pid."'
-				AND date(create_time) = date('".date('d-m-Y')."')");
+      if ($kode_trans) {
+        $regpid = $base->dbGetOne("SELECT noreg FROM transaksi WHERE kode_trans = '{$kode_trans}'");
+      } else {
+        $regpid = $base->dbGetOne("SELECT noreg FROM transaksi WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
+          AND date(create_time) = date('".date('d-m-Y')."') ");
+      }
 			if ($regpid) {
 				//B: mobile_jknv2_new (perngiriman taskid 7 (newJKNtaskid))
 				$kode_update = 7; // Sepakat acuan akhir waktu layan farmasi
