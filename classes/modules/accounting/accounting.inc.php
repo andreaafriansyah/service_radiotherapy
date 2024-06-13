@@ -1152,9 +1152,10 @@ class accounting extends modules
     {
       $sql = "SELECT a.* , d.coacode,d.coaname --b.jocode
         ,c.dcccode||' '||c.dccname AS cc,
-        k.no_reg
+        k.no_reg, (CASE WHEN a.coaid = 6301 AND e.is_inpatient IS NOT TRUE THEN ' *' ELSE '' END) as bintang
         FROM gl_transdetail a
-        JOIN gl_coa d ON (a.coaid=d.coaid)
+				LEFT JOIN mst_otoritas_d e ON (a.kode_gk = e.kode_otoritas_d)
+        JOIN gl_coa d ON ((CASE WHEN a.coaid = 6301 AND e.is_inpatient IS NOT TRUE THEN 5369 ELSE a.coaid END)=d.coaid)
         LEFT JOIN regpatient k ON (a.regpid=k.regpid)
         --LEFT JOIN v_list_jo b ON (a.joid=b.joid)
         LEFT JOIN dept_cost_center c ON (a.dccid=c.dccid)
@@ -1171,7 +1172,7 @@ class accounting extends modules
       $tpl->assignDynamic('row',array(
         // 'GL'    => $rss->fields['coacode'],
         // 'DESC'  => $rss->fields['detailnote'].'<br>&nbsp;<I>['.$rss->fields['coaname'].']</I>',
-        'GL'    => $rss->fields['coacode'].'<br>&nbsp;<I>['.$rss->fields['coaname'].']</I>',
+        'GL'    => $rss->fields['coacode'].'<br>&nbsp;<I>['.$rss->fields['coaname'].$rss->fields['bintang'].']</I>',
         'DESC'  => $rss->fields['detailnote'],
         'JO'    => $rss->fields['jocode'],
         'NO_REG'    => $rss->fields['no_reg'],
