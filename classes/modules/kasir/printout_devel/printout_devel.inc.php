@@ -4385,7 +4385,7 @@ echo '</pre>';
 
 				if ($vg_tipe=='a') { //bill patient 
 					$nilai = $rs->fields['amount'];
-					$nilai_disc = $rs->fields['amount'] > 0 ? $rs->fields['amount']+$rs->fields['discount'] : '';
+					$nilai_disc = $rs->fields['amount'] > 0 || ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) ? $rs->fields['amount']+$rs->fields['discount'] : '';
 					$tot_nilai += $rs->fields['amount'];
 					$tot_per_bphid += $rs->fields['amount'];
 					$tot_asuransi += $rs->fields['potongan'];
@@ -4406,7 +4406,7 @@ echo '</pre>';
 				}
 				elseif ($vg_tipe=='b') { //bill perusahaan
           $nilai = $vins_pay_type == 1 ? $rs->fields['amount'] : $rs->fields['potongan'];
-					$nilai_disc = $rs->fields['potongan'] > 0 || $rs->fields['amount'] > 0 ? ($vins_pay_type == 1 ? $rs->fields['amount']+$rs->fields['discount'] : $rs->fields['potongan']+$rs->fields['discount']) : '';
+					$nilai_disc = $rs->fields['potongan'] > 0 || $rs->fields['amount'] > 0 || ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) ? ($vins_pay_type == 1 ? $rs->fields['amount']+$rs->fields['discount'] : $rs->fields['potongan']+$rs->fields['discount']) : '';
           $tot_nilai += $vins_pay_type == 1 ? $rs->fields['amount'] :  $rs->fields['potongan'];
           $tot_per_bphid += $vins_pay_type == 1 ? $rs->fields['amount'] :  $rs->fields['potongan'];
 					$tpl->assign("DISP2",'none');
@@ -4417,8 +4417,7 @@ echo '</pre>';
 				}
 				elseif ($vg_tipe=='c') { // ALL BILL
 					$nilai = $rs->fields['amount'] + $rs->fields['potongan'];
-					$nilai_disc = $rs->fields['amount'] > 0 || $rs->fields['potongan'] > 0 ? $rs->fields['amount']+$rs->fields['potongan']+$rs->fields['discount'] : '';
-					if ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) $nilai_disc = $rs->fields['amount'];
+					$nilai_disc = $rs->fields['amount'] > 0 || $rs->fields['potongan'] > 0 || ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) ? $rs->fields['amount']+$rs->fields['potongan']+$rs->fields['discount'] : '';
 					$tot_nilai += $rs->fields['amount'] + $rs->fields['potongan'];
 					$tot_per_bphid += $rs->fields['amount'] + $rs->fields['potongan'];
 					$tot_asuransi += $rs->fields['potongan'];
