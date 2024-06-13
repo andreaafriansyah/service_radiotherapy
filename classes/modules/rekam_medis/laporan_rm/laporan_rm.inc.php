@@ -254,7 +254,7 @@ class laporan_rm extends rekam_medis
 
 	function sub_detail_edit_pasien($base)/*{{{*/
 	{
-		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$tpl = $base->_get_tpl('detail_edit_pasien.html');
 		$tpl->defineDynamicBlock('row');
 		$tpl->defineDynamicBlock('row2');
@@ -304,7 +304,7 @@ class laporan_rm extends rekam_medis
 						'VRELATION'=> $rs_real->fields['contact_relation'],
 						'VADDR2'=> $rs_real->fields['contact_addr'],
 						'VRELA2'=> $rs_real->fields['contact_mobile_nr'],
-						'USER_EDIT'=> ($base->dbGetone("SELECT name_real FROM person where pid = '".$rs_real->fields['create_id']."'")),
+						'USER_EDIT'=> $rs->fields['create_id'] == '' ? '' : ($base->dbGetone("SELECT name_real FROM person where pid = '".$rs_real->fields['create_id']."'")),
 						'VTGL_EDIT'=> date('d F Y H:i:s',strtotime($rs_real->fields['create_time'])),
 
 						));
