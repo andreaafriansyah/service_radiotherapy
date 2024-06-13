@@ -18,18 +18,18 @@ function addItem(no_antrian,no_rm,nama_pasien,status,plasma,status_baru,vresep,k
     /*var whitecircle = "<img src='images/farmasi_plasma/whitecircle.png' width='15px' />";
   var blackcircle = "<img src='images/farmasi_plasma/blackcircle.png' width='15px' />";*/
   if(status_baru==2){
-    statsudah = '<a href="#"><img src="img/system/icons/insurance.png" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",1);\'  alt="Check" class="largest blocks" Title="Selesai"></a>';
-    statbelum = '<a herf="#"><i class="fa fa-check" style="font-size:13pt" title="Resep Sudah Siap" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",4);\'></i></a>';
+    statsudah = '<a href="#"><img src="img/system/icons/insurance.png" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",1,\"'+kode_trans+'\");\'  alt="Check" class="largest blocks" Title="Selesai"></a>';
+    statbelum = '<a herf="#"><i class="fa fa-check" style="font-size:13pt" title="Resep Sudah Siap" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",4,\"'+kode_trans+'\");\'></i></a>';
   }else if(status_baru==1){
     statsudah = "";
-    statbelum = '<a herf="#"><i class="fa fa-check" style="font-size:13pt" title="Resep Sudah Diterima Pasien" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",3);\'></i></a>';
+    statbelum = '<a herf="#"><i class="fa fa-check" style="font-size:13pt" title="Resep Sudah Diterima Pasien" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",3,\"'+kode_trans+'\");\'></i></a>';
     row.style.backgroundColor="#cdfbcd";
     
   }else{
     //statsudah = "<input type='button' class='btn btn-success' disabled='disabled' value='Selesai'/>";
-    statsudah = '<a href="#"><img src="img/system/icons/insurance.png" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",1);\'  alt="Check" class="largest blocks" Title="Selesai"></a>';
+    statsudah = '<a href="#"><img src="img/system/icons/insurance.png" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",1,\"'+kode_trans+'\");\'  alt="Check" class="largest blocks" Title="Selesai"></a>';
     //statbelum = "<input type='button' class='btn btn-primary'  onclick=\"update_trans(\'"+no_rm+"\',\'"+no_antrian+"\',2);\" value='Sudah Disiapkan'/>";
-    statbelum = '<a href="#"><img src="img/system/icons/add-receipt.png" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",2);\' alt="Check" class="largest blocks" Title="Sudah Siap" ></a></font>';
+    statbelum = '<a href="#"><img src="img/system/icons/add-receipt.png" onclick=\'update_trans(\"'+no_rm+'\",\"'+no_antrian+'\",2,\"'+kode_trans+'\");\' alt="Check" class="largest blocks" Title="Sudah Siap" ></a></font>';
   }
 
   //  alert(is_kirim_wa);
@@ -70,35 +70,37 @@ function addItem(no_antrian,no_rm,nama_pasien,status,plasma,status_baru,vresep,k
   
 }
 
-function update_trans(no_rm,no_antrian,tipe)
+function update_trans(no_rm,no_antrian,tipe, kode_trans = '')
 {
 
 	var flag_antrian = '{flag_antrian}';
 
-	 var kata = 'Apakah resep dari nomor antrian '+no_antrian+' sudah selesai di proses ? ';
-	 if (tipe==3) {
+	var kata = 'Apakah resep dari nomor antrian '+no_antrian+' sudah selesai di proses ? ';
+	if (tipe==3) {
 	 	kata = 'Apakah pengambilan resep dari nomor antrian '+no_antrian+' ingin dibatalkan ?';
-	 }
-	 else if (tipe == 4)
-	 {
+	}
+	else if (tipe == 4)
+	{
 	 	kata = 'Apakah pembuatan resep dari nomor antrian '+no_antrian+' ingin dibatalkan ?';
-	 }
+	}
 
 	if(confirm(kata))
-		{
-			$.post("?mod=ant_farmasi_user_noauth&cmd=update_status",{no_rm:no_rm,no_antrian:no_antrian,tipe:tipe,flag_antrian:flag_antrian},function(data){
-
+	{
+		$.post(
+			"?mod=ant_farmasi_user_noauth&cmd=update_status",
+			{ no_rm, no_antrian, kode_trans, tipe, flag_antrian },
+			function(data) {
 				if(data==0)
-					{
-						alert('Gagal Update Status');
-					}
-					else{
-						alert('Proses Berhasil');
-						show_list_resep(1);
-					}
-
-			});
-		}
+				{
+					alert('Gagal Update Status');
+				}
+				else
+				{
+					alert('Proses Berhasil');
+					show_list_resep(1);
+				}
+		});
+	}
 }
 
 function clearListPengganti() {
