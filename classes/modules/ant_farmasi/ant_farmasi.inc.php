@@ -301,7 +301,7 @@ class ant_farmasi extends Modules
 
 	function sub_update_status($base)/*{{{*/
 	{
-		#if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+		// if($_SESSION['userdata']->pid==1)$base->db->debug = true;
 		$no_rm = $this->get_var('no_rm');
 		$no_antrian = $this->get_var('no_antrian');
 		$tipe = $this->get_var('tipe');
@@ -320,9 +320,14 @@ class ant_farmasi extends Modules
 
 		if($tipe==2)
 		{
-			$ok = $base->dbquery("UPDATE transaksi SET pid_pemroses='".$this->S['userdata']->pid."',waktu_pemrosesan='now()' 
-				WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
-					AND date(create_time) = date('".date('d-m-Y')."') ");
+      if($kode_trans){
+        $ok = $base->dbquery("UPDATE transaksi SET pid_pemroses='".$this->S['userdata']->pid."',waktu_pemrosesan='now()'
+        WHERE kode_trans = $kode_trans");
+      }else{
+        $ok = $base->dbquery("UPDATE transaksi SET pid_pemroses='".$this->S['userdata']->pid."',waktu_pemrosesan='now()' 
+        WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
+          AND date(create_time) = date('".date('d-m-Y')."') ");
+      }
 			$regpid = $base->dbGetOne("SELECT noreg FROM transaksi WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
 														AND date(create_time) = date('".date('d-m-Y')."')");
 			if ($regpid) {
@@ -354,24 +359,56 @@ class ant_farmasi extends Modules
 		}
 		elseif($tipe==3) #batal selesai (pengambilan resep)
 		{
-			$ok = $base->dbquery("UPDATE transaksi SET pid_selesai_proses=null,waktu_selesai_proses=null WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
-			AND date(create_time) = date('".date('d-m-Y')."') ");
+      if($kode_trans){
+        $ok = $base->dbquery("UPDATE transaksi SET pid_selesai_proses=null,waktu_selesai_proses=null
+        WHERE kode_trans = $kode_trans");
+      }else{
+        $ok = $base->dbquery("UPDATE transaksi SET pid_selesai_proses=null,waktu_selesai_proses=null WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
+        AND date(create_time) = date('".date('d-m-Y')."') ");
+      }
 		}
 		elseif($tipe==4) # batal pembuatan resep 
 		{
-			$ok = $base->dbquery("UPDATE transaksi SET pid_pemroses=null,waktu_pemrosesan=null WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
-			AND date(create_time) = date('".date('d-m-Y')."') ");
+       if($kode_trans){
+        $ok = $ok = $base->dbquery("UPDATE transaksi SET pid_pemroses=null,waktu_pemrosesan=null WHERE kode_trans = $kode_trans");
+        }else{
+        $ok = $base->dbquery("UPDATE transaksi SET pid_pemroses=null,waktu_pemrosesan=null WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
+        AND date(create_time) = date('".date('d-m-Y')."') ");
+      }
 		}
+		/*
 		else if ( $from == 'lap' && $kode_trans != '' ) # update_penyerahan_lap
 		{
 			$ok = $base->dbquery("UPDATE transaksi SET pid_pemroses='".$this->S['userdata']->pid."',waktu_pemrosesan='now()' WHERE kode_trans = $kode_trans ");
 			if ( !$ok ) die('0');
 			$ok = $base->dbquery("UPDATE transaksi SET pid_selesai_proses='".$this->S['userdata']->pid."',waktu_selesai_proses='now()' WHERE kode_trans = $kode_trans ");	
 		}
-		else
+		*/
+		elseif($tipe==1) # penyerahan resep
 		{
-			$ok = $base->dbquery("UPDATE transaksi SET pid_selesai_proses='".$this->S['userdata']->pid."',waktu_selesai_proses='now()' WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
+			if($kode_trans){
+        $ok = $base->dbquery("UPDATE transaksi SET pid_selesai_proses='".$this->S['userdata']->pid."',waktu_selesai_proses='now()' WHERE kode_trans = $kode_trans");
+			}else{
+				$ok = $base->dbquery("UPDATE transaksi SET pid_selesai_proses='".$this->S['userdata']->pid."',waktu_selesai_proses='now()' WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
 				AND date(create_time) = date('".date('d-m-Y')."') ");	
+			}
+		}
+
+		$user_selesai_jkn = '';
+		if ($kode_trans) {
+			$user_selesai_jkn = $base->dbGetOne("SELECT user_selesai_jkn FROM transaksi WHERE kode_trans = {$kode_trans}");
+		} else {
+			$user_selesai_jkn = $base->dbquery("SELECT user_selesai_jkn FROM transaksi
+				WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."' AND date(create_time) = date('".date('d-m-Y')."') ");	
+		}
+		if ($tipe == -1 || ($tipe == 1 && $user_selesai_jkn == '')) {
+			if ($kode_trans) {
+				$ok = $base->dbquery("UPDATE transaksi SET user_selesai_jkn = '".$this->S['userdata']->pid."', waktu_selesai_jkn = 'now()' WHERE kode_trans = $kode_trans");
+			} else {
+				$ok = $base->dbquery("UPDATE transaksi SET user_selesai_jkn = '".$this->S['userdata']->pid."', waktu_selesai_jkn = 'now()' WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
+					AND date(create_time) = date('".date('d-m-Y')."') ");	
+			}
+
 			$regpid = $base->dbGetOne("SELECT noreg FROM transaksi WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
 				AND pid_selesai_proses = '".$this->S['userdata']->pid."'
 				AND date(create_time) = date('".date('d-m-Y')."')");
@@ -392,7 +429,6 @@ class ant_farmasi extends Modules
 			}
 		}
 
-
 		if($ok)
 		{
 			# update_penyerahan_lap
@@ -400,19 +436,16 @@ class ant_farmasi extends Modules
 			{
 				$dp = new dateparse;
 				
-				if ($tipe == '2') {
-					$rs_waktu = $base->dbQuery("SELECT waktu_pemrosesan, hitung_durasi_tera(tanggal, waktu_pemrosesan, 'id') AS selisih
-						FROM transaksi WHERE kode_trans = $kode_trans");
-						$waktu = $rs_waktu->fields['waktu_pemrosesan'];
-						$selisih = $rs_waktu->fields['selisih'];
-				} else {
-					$waktu = $base->dbGetOne("SELECT waktu_selesai_proses FROM transaksi WHERE kode_trans = $kode_trans");
-					$selisih = null;
-				}
+				$rs_waktu = $base->dbQuery("SELECT
+						waktu_pemrosesan, hitung_durasi_tera(tanggal, waktu_pemrosesan, 'id') AS selisih,
+						waktu_selesai_proses, waktu_selesai_jkn
+					FROM transaksi WHERE kode_trans = $kode_trans");
 				$result = array(
-					'status' 	=> '1',
-					'waktu' 	=> $dp->dbtstamp2stringlong($waktu),
-					'selisih'	=> $selisih,
+					'status' 								=> '1',
+					'waktu_pemrosesan' 			=> $rs_waktu->fields['waktu_pemrosesan'] == '' ? '' : $dp->dbtstamp2stringlong($rs_waktu->fields['waktu_pemrosesan']),
+					'waktu_selesai_proses' 	=> $rs_waktu->fields['waktu_selesai_proses'] == '' ? '' : $dp->dbtstamp2stringlong($rs_waktu->fields['waktu_selesai_proses']),
+					'waktu_selesai_jkn' 		=> $rs_waktu->fields['waktu_selesai_jkn'] == '' ? '' : $dp->dbtstamp2stringlong($rs_waktu->fields['waktu_selesai_jkn']),
+					'selisih' 							=> $rs_waktu->fields['selisih'],
 				);
 
 				// newJKNtaskid (Taskid 7 Pindah ke aksi "Selesai" pada plasma farmasi)
@@ -1337,6 +1370,7 @@ class ant_farmasi extends Modules
 				, (SELECT bill_date FROM bill_patient WHERE regpid = c.regpid ORDER BY bill_date DESC LIMIT 1) AS waktu_billing
 				, hitung_durasi_tera(tanggal, waktu_pemrosesan, 'id') AS selisihwaktu
 				, COALESCE(d.ifirm_name, 'Umum') AS ifirm_name
+				, a.waktu_selesai_jkn
 			FROM transaksi a 
 			INNER JOIN regpatient c ON(c.regpid=a.noreg) 
 			LEFT JOIN insurance_firm d ON c.ifirm_id = d.ifirm_id
@@ -1401,6 +1435,14 @@ class ant_farmasi extends Modules
 				} else {
 					$wkt_selesai = $dp->dbtstamp2stringlong($rs->fields['waktu_selesai_proses']);
 				}
+
+				$onclick = "";
+				if ($rs->fields['waktu_selesai_jkn'] == '') {
+					$onclick = "update_trans('{$rs->fields['norm']}', '{$rs->fields['no_antrian']}', '{$rs->fields['flag_antrian']}', {$rs->fields['kode_trans']}, -1);";
+					$wkt_panggil = "<b><a href=\"#\" style=\"cursor:pointer;\" onClick=\"{$onclick}\">Obat Sudah Dipanggil</a></b>";
+				} else {
+					$wkt_panggil = $dp->dbtstamp2stringlong($rs->fields['waktu_selesai_jkn']);
+				}
 			
 				$tpl->assignDynamic('row', array(
 					'VNO' 				=> ++$no,
@@ -1419,6 +1461,7 @@ class ant_farmasi extends Modules
 					'VWKT_BILL' 	=> $dp->dbtstamp2stringlong($rs->fields['waktu_billing']),
 					'VWKT_SIAP' 	=> $wkt_siap,
 					'VWKT_SERAH' 	=> $wkt_selesai,
+					'VWKT_PANGGIL'=> $wkt_panggil,
 					'VSELISIH' 		=> $rs->fields['selisihwaktu'],
 					'VIFIRM_NAME' => $rs->fields['ifirm_name'],
 				));

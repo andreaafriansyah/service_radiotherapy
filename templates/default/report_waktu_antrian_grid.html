@@ -26,7 +26,18 @@
 
 function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
 {
-	let stat = (tipe == 1) ? 'siap' : 'selesai';
+	let stat;
+	switch (tipe) {
+		case -1:
+			stat = 'dipanggil';
+			break;
+		case 1:
+			stat = 'siap';
+			break;
+		default:
+			stat = 'selesai';
+			break;
+	}
 	var kata = 'Apakah resep ini sudah '+stat+'? ';
 
 	if(confirm(kata)) {
@@ -36,12 +47,15 @@ function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
 			data: { no_rm, no_antrian, flag_antrian, kode_trans, tipe, from: 'lap' },
 			success: function(res) {
 				let data = JSON.parse(res);
-				if (tipe == 2) {
-					$(`#row-${kode_trans} .wkt_siap`).html(data.waktu);
+					debugger;
+					if (data.waktu_pemrosesan != '')
+						$(`#row-${kode_trans} .wkt_siap`).html(data.waktu_pemrosesan);
+					if (data.waktu_selesai_proses != '')
+						$(`#row-${kode_trans} .wkt_serah`).html(data.waktu_selesai_proses);
+					if (data.waktu_selesai_jkn != '')
+						$(`#row-${kode_trans} .wkt_panggil`).html(data.waktu_selesai_jkn);
+
 					$(`#row-${kode_trans} .selisih`).html(data.selisih);
-				} else {
-					$(`#row-${kode_trans} .wkt_serah`).html(data.waktu);
-				}
 				debugger;
 			},
 		});
@@ -62,6 +76,7 @@ function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
     <th>Waktu Simpan Tagihan</th>
     <th>Waktu Obat Siap</th>
     <th>Waktu Obat Diberikan</th>
+    <th>Waktu Pemanggilan</th>
     <th>Selisih Waktu</th>
   </tr>
   </thead>
@@ -78,12 +93,13 @@ function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
     <td align="center">{VWKT_BILL}</td>
     <td class="wkt_siap" align="center">{VWKT_SIAP}</td>
     <td class="wkt_serah" align="center">{VWKT_SERAH}</td>
+    <td class="wkt_panggil" align="center">{VWKT_PANGGIL}</td>
     <td class="selisih" align="left">{VSELISIH}</td>
   </tr>
   <!-- END DYNAMIC BLOCK: row -->
   </tbody>
   <tfoot>
-  <tr><td colspan="11" class="paging">{PREVNEXT}</td></tr>
+  <tr><td colspan="12" class="paging">{PREVNEXT}</td></tr>
   </tfoot>
 </table>
 <br>
