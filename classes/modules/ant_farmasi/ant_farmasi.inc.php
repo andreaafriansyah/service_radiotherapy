@@ -1314,7 +1314,7 @@ class ant_farmasi extends Modules
 	
 	function _report_waktu_antrian_grid($base, $prn='_grid')/*{{{*/
 	{
-		if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('report_waktu_antrian'.$prn.'.html');
 		$tpl->defineDynamicBlock('row');
