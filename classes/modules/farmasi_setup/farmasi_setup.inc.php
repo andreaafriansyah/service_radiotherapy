@@ -106,7 +106,7 @@ class farmasi_setup extends modules
                 h.coacode as coa_cogs_inpatient, h.coaname as ncoa_cogs_inpatient_konsinyasi,
                 i.coacode as coa_cogs_outpatient, i.coaname as ncoa_cogs_inpatient_konsinyasi,
                 is_consignee,is_fixed_asset
-				
+				, j.coacode AS ciu, j.coaname AS nciu
 			FROM mst_kel_brg
 			LEFT JOIN gl_coa a								
 				ON mst_kel_brg.coa_inv = a.coaid 
@@ -127,6 +127,8 @@ class farmasi_setup extends modules
 				ON mst_kel_brg.coa_cogs_inpatient_konsinyasi = h.coaid
             LEFT JOIN gl_coa i								
 				ON mst_kel_brg.coa_cogs_outpatient_konsinyasi = i.coaid
+						LEFT JOIN gl_coa j
+				ON mst_kel_brg.coa_ciu = j.coaid
 			WHERE 1=1
 			".$kondisi."
 			".$addlog."
@@ -197,7 +199,8 @@ class farmasi_setup extends modules
 			'ISFIXED'		=> $rs->fields['is_fixed_asset'],
 			'VKARAKTER'		=> $rs->fields['karakter_kode_brg'],
 			'VFUNGSI'		=> $fungsi,
-			'VBG'			=> ($rs->fields['is_log'] != 't') ? '#BBDEFB' : '#F8BBD0'
+			'VBG'			=> ($rs->fields['is_log'] != 't') ? '#BBDEFB' : '#F8BBD0',
+			'CIDCIU'	=> $rs->fields['ciu'] ? $rs->fields['ciu']." :: ".$rs->fields['nciu'] : "",
 		));
 		$tpl->parseConcatDynamic('row');
 		$rs->movenext();
