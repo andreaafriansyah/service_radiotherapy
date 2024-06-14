@@ -1314,7 +1314,7 @@ class ant_farmasi extends Modules
 	
 	function _report_waktu_antrian_grid($base, $prn='_grid')/*{{{*/
 	{
-		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('report_waktu_antrian'.$prn.'.html');
 		$tpl->defineDynamicBlock('row');
@@ -1374,10 +1374,18 @@ class ant_farmasi extends Modules
 				, hitung_durasi_tera(tanggal, waktu_pemrosesan, 'id') AS selisihwaktu
 				, COALESCE(d.ifirm_name, 'Umum') AS ifirm_name
 				, a.waktu_selesai_jkn
-			FROM transaksi a 
+				, (count(b.kode_trans_d) < 1) AS is_racik
+			FROM transaksi a
+			LEFT JOIN transaksi_d b ON (a.kode_trans = b.kode_trans AND b.kode_brg = 'OBT00000')
 			INNER JOIN regpatient c ON(c.regpid=a.noreg) 
 			LEFT JOIN insurance_firm d ON c.ifirm_id = d.ifirm_id
 			WHERE 1 = 1 {$addsql}
+			GROUP BY a.no_resep, a.telah_diserahkan, a.plasmoid, to_char(a.create_time,'yyyy-mm-dd hh24:mi:ss'),		
+				a.nama_pasien, a.kode_trans, a.flag_antrian||a.no_antrian, a.flag_antrian,
+				format_rm(c.pid), c.regpid, to_char(c.reg_date, 'yyyy-mm-dd'),
+				a.tanggal, a.waktu_pemrosesan, a.waktu_selesai_proses
+				, hitung_durasi_tera(tanggal, waktu_pemrosesan, 'id')
+				, COALESCE(d.ifirm_name, 'Umum'), a.waktu_selesai_jkn, b.kode_brg
 			ORDER BY a.tanggal DESC";
 		//echo '<pre>'.$sql.'</pre>';die();
 		if ($prn=='_prn'){
@@ -1446,6 +1454,15 @@ class ant_farmasi extends Modules
 				} else {
 					$wkt_panggil = $dp->dbtstamp2stringlong($rs->fields['waktu_selesai_jkn']);
 				}
+
+				$classname = '';
+				$bill_duration = strtotime('now') - strtotime($rs->fields['waktu_billing']) / 60;
+				if (
+					($rs->fields['is_racik'] == 't' && $bill_duration > 30) ||
+					($rs->fields['is_racik'] == 'f' && $bill_duration > 15)
+				) {
+					$classname = 'overtime';
+				}
 			
 				$tpl->assignDynamic('row', array(
 					'VNO' 				=> ++$no,
@@ -1467,6 +1484,7 @@ class ant_farmasi extends Modules
 					'VWKT_PANGGIL'=> $wkt_panggil,
 					'VSELISIH' 		=> $rs->fields['selisihwaktu'],
 					'VIFIRM_NAME' => $rs->fields['ifirm_name'],
+					'VCLASSNAME' 	=> $classname,
 				));
 				$tpl->parseConcatDynamic('row');
 				

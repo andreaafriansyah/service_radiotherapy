@@ -63,6 +63,19 @@ function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
 }
 </script>
 
+<style>
+  .overtime {
+    background: #F4CFCF !important;
+    color: #000 !important;
+  }
+  .overtime:nth-child(2n) {
+    background: #F06292 !important;
+  }
+  .overtime:hover {
+    -webkit-filter: brightness(95%);
+  }
+</style>
+
 <table width="100%" class="typ1 strp">
   <thead>
   <tr>
@@ -82,7 +95,7 @@ function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
   </thead>
   <tbody>
   <!-- BEGIN DYNAMIC BLOCK: row -->
-  <tr id="row-{KODE_TRANS}">
+  <tr id="row-{KODE_TRANS}" class="{VCLASSNAME}">
     <td align="center">{VNO}</td>
     <td align="center">{VREGDATE}</td>
     <td align="center">{VRM}</td>
