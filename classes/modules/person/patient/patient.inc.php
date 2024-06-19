@@ -4630,17 +4630,20 @@ WHERE A.did=0";
 			$did = @intval($this->get_var('ddid'));
 
 			//B: cek kuota JKN / Non JKN
-			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
-			$ifirm_id = $this->get_var('ifirm_id');
-			$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
-			$sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, '$is_bpjs', '$date_now'::date)");
-			if (@intval($sisa_kuota) < 1) {
-				$d = new dateparse;
-				$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
-				$this->page_msg = ("<script language=javascript>
-					alert(\"".$base->getLang('Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($date_now).' sudah habis!')."\");
-				</script>");
-				return $this->sub_patient_admit_jalan($base);
+			$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
+			if ($is_use_kuota_jkn == 't') {
+				$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+				$ifirm_id = $this->get_var('ifirm_id');
+				$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
+				$sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, '$is_bpjs', '$date_now'::date)");
+				if (@intval($sisa_kuota) < 1) {
+					$d = new dateparse;
+					$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
+					$this->page_msg = ("<script language=javascript>
+						alert(\"".$base->getLang('Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($date_now).' sudah habis!')."\");
+					</script>");
+					return $this->sub_patient_admit_jalan($base);
+				}
 			}
 			//E: cek kuota JKN / Non JKN
 
@@ -40980,22 +40983,25 @@ $tpl->assign(array(
 		if($quereg > $time_slot) $data['is_waiting_list'] = 't';
 
 		//B: cek kuota JKN / Non JKN
-		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
-		$ifirm_id = $this->get_var('ifirm_id');
-		$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
-		$sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter({$data['dsid']}, '$is_bpjs', '".date('Y-m-d', $tgl_janji)."'::date)");
-		if (@intval($sisa_kuota) < 1) {
-			$d = new dateparse;
-			$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
-			$msg = $base->getLang('Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina(date('Y-m-d', $tgl_janji)).' sudah habis!');
-			if ($this->get_var('request_type') == 'json') {
-				http_response_code(400);
-				echo json_encode(array(
-					'message' => $msg,
-				));
-				die();
-			} else {
-				die("<script type='text/javascript'>alert('{$msg}');history.back(-1);</script>");
+		$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
+		if ($is_use_kuota_jkn == 't') {
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+			$ifirm_id = $this->get_var('ifirm_id');
+			$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
+			$sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter({$data['dsid']}, '$is_bpjs', '".date('Y-m-d', $tgl_janji)."'::date)");
+			if (@intval($sisa_kuota) < 1) {
+				$d = new dateparse;
+				$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
+				$msg = $base->getLang('Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina(date('Y-m-d', $tgl_janji)).' sudah habis!');
+				if ($this->get_var('request_type') == 'json') {
+					http_response_code(400);
+					echo json_encode(array(
+						'message' => $msg,
+					));
+					die();
+				} else {
+					die("<script type='text/javascript'>alert('{$msg}');history.back(-1);</script>");
+				}
 			}
 		}
 		//E: cek kuota JKN / Non JKN

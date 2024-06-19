@@ -3493,15 +3493,18 @@ class webservice_jknv2 extends Modules
 							WHERE dsid = ".$dsid);
 
       //B: cek kuota JKN / Non JKN
-      $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, TRUE, '$time'::date)");
-      if (@intval($sisa_kuota) < 1) {
-        $d = new dateparse;
-        $message = 'Kuota pasien JKN untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($time).' sudah habis!';
-        $code = 201;
-        $data_meta['message'] = $message;
-        $data_meta['code'] = $code;
-        $data['metadata'] = $data_meta;
-        die(json_encode($data));
+			$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
+			if ($is_use_kuota_jkn == 't') {
+				$sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, TRUE, '$time'::date)");
+				if (@intval($sisa_kuota) < 1) {
+					$d = new dateparse;
+					$message = 'Kuota pasien JKN untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($time).' sudah habis!';
+					$code = 201;
+					$data_meta['message'] = $message;
+					$data_meta['code'] = $code;
+					$data['metadata'] = $data_meta;
+					die(json_encode($data));
+				}
       }
       //E: cek kuota JKN / Non JKN
 

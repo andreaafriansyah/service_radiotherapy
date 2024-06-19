@@ -2430,7 +2430,7 @@ function _janji_ok($base,&$tpl) {
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-//		 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$d = new DateParse();	
 		$date_birth = $this->get_var('byear')."-".$this->get_var('bmonth')."-".$this->get_var('bdate');
@@ -2508,6 +2508,22 @@ function _janji_ok($base,&$tpl) {
 		$kode_booking = $tahun.$depan.$bulan.$huruf;
 		$data['kode_booking'] = $kode_booking;
 		//E: buat_mobile_jkn
+
+		//B: cek kuota JKN / Non JKN
+		$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
+		if ($is_use_kuota_jkn == 't' && intval($data['dsid']) != 0) {
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+			$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
+			$time = date('Y-m-d', strtotime($tgl_janji));
+			$sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter({$data['dsid']}, '{$is_bpjs}', '$time'::date)");
+			if (@intval($sisa_kuota) < 1) {
+				$d = new dateparse;
+				$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
+				$message = 'Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($time).' sudah habis!';
+				die("<script type='text/javascript'>alert('{$message}');history.back(-1);</script>");
+			}
+		}
+		//E: cek kuota JKN / Non JKN
 
     $base->kcfg['soft_error'] = true;
     $base->db->beginTrans();

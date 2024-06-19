@@ -93,10 +93,14 @@
   }
 
   function check_form() {
-    if (parseInt($('#sel_jadwal option:selected').data('sisa-kuota-jkn')) < 1) {
+		//B: cek kuota JKN / Non JKN
+    if (parseInt($('#sel_jadwal option:selected').data('sisa-kuota-jkn')) < 1 && '{IS_USE_KUOTA_JKN}' == 't') {
       alert('Kuota pasien JKN untuk jadwal dokter ini di tanggal '+$('#tgl_kontrol').val()+' sudah habis!');
+			return false;
     }
-    return false;
+		//E: cek kuota JKN / Non JKN
+
+		return true;
   }
 </script>
 <style type="text/css">

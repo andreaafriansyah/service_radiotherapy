@@ -1,3 +1,5 @@
+INSERT INTO configs_rs (confname, "data", description, data_type, is_editable, cgid, is_show, tipe_config) VALUES('is_use_kuota_jkn', 't', 'Proses Pendaftaran dan Perjanjian menggunakan konsep Kuota JKN dan Non JKN?', 'boolean (t/f)', true, 22, true, 'mjkn');
+
 ALTER TABLE public.doctor_schedule ADD kuota_jkn int4 NULL;
 COMMENT ON COLUMN public.doctor_schedule.kuota_jkn IS 'Kuota Pasien BPJS sesuai mapping kapasitaspasien di referensi Jadwal Dokter';
 

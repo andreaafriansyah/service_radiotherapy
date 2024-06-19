@@ -7617,8 +7617,10 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 	function sub_sinkronisasi_kuota_jkn_jadwal_dokter($base) /*{{{*/
 	{
 		if ($this->get_var('debug') == 't') $base->db->debug = true;
-		$sql = "SELECT a.dsid, a.weekday, a.kuota_jkn, b.did, b.bpjs_dept_code, c.empid, c.kd_dpjp
-			, a.start_hour, a.start_minute, a.end_hour, a.end_minute
+		$sql = "SELECT a.dsid, a.weekday, a.kuota_jkn, a.kuota_non_jkn, b.did, b.bpjs_dept_code
+			, c.empid, c.kd_dpjp, a.start_hour, a.start_minute, a.end_hour, a.end_minute
+			, COALESCE(NULLIF(a.spare_time, 1), 5) AS spare_time
+			, (((a.end_hour * 60 + end_minute) - (a.start_hour * 60 + a.start_minute)) / COALESCE(NULLIF(a.spare_time, 1), 5)) AS total_kuota
 		FROM doctor_schedule a
 		INNER JOIN department b ON a.did = b.did AND COALESCE(b.bpjs_dept_code, '') <> ''
 		INNER JOIN emp c ON a.pid = c.pid AND COALESCE(c.kd_dpjp, 0) <> 0
@@ -7638,6 +7640,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 
 		while(!$rs->EOF) {
 			$kuota_jkn_new = null;
+			$kuota_non_jkn_new = null;
 
 			if ($last_did != $rs->fields['did'] || $last_weekday != $rs->fields['weekday']) {
 				$plus_days = 7 - date('w') + $rs->fields['weekday'];
@@ -7647,20 +7650,24 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 				$_REQUEST['poli'] = $rs->fields['bpjs_dept_code'];
 				$_REQUEST['tanggal'] = $tanggal;
 
-				$referensi['did']['weekday'] = $jkn->sub_refrensi_jadwal_dokter($base, true);				
+				$referensi[$rs->fields['did']][$rs->fields['weekday']] = $jkn->sub_refrensi_jadwal_dokter($base, true);				
 			}
 
 			$s_curr_jadwal = sprintf('%02d', $rs->fields['start_hour']).":".sprintf('%02d', $rs->fields['start_minute']);
 			$e_curr_jadwal = sprintf('%02d', $rs->fields['end_hour']).":".sprintf('%02d', $rs->fields['end_minute']);
 			$curr_jadwal = "{$s_curr_jadwal}"."-"."{$e_curr_jadwal}";
 
-			foreach ((array) $referensi['did']['weekday'] as $jadwal) {
+			foreach ((array) $referensi[$rs->fields['did']][$rs->fields['weekday']] as $jadwal) {
 				if (
 					$jadwal['kodedokter'] == $rs->fields['kd_dpjp'] &&
 					$jadwal['jadwal'] == $curr_jadwal &&
-					$jadwal['kapasitaspasien'] != $rs->fields['kuota_jkn']
+					($jadwal['kapasitaspasien'] != $rs->fields['kuota_jkn'] || 
+					($rs->fields['total_kuota'] - $jadwal['kapasitaspasien']) != $rs->fields['kuota_non_jkn'] ||
+					$this->get_var('all') == 't')
 				) {
+					$jadwal['kapasitaspasien'] = $jadwal['kapasitaspasien'] ?: 0;
 					$kuota_jkn_new = $jadwal['kapasitaspasien'];
+					$kuota_non_jkn_new = $rs->fields['total_kuota'] - $jadwal['kapasitaspasien'];
 				}
 			}
 
@@ -7669,7 +7676,9 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 				'dsid' => $rs->fields['dsid'],
 				'curr_jadwal' => $curr_jadwal,
 				'kuota_jkn' => $rs->fields['kuota_jkn'], 
+				'total_kuota' => $rs->fields['total_kuota'],
 				'kuota_jkn_new' => $kuota_jkn_new,
+				'kuota_non_jkn_new' => $kuota_non_jkn_new,
 			));
 			echo '</div>';
 
@@ -7678,7 +7687,11 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 					SELECT nextval('doctor_schedule_backup_dsbid_seq'), NULL, now(), 'crontab-kuota-jkn', *
 					FROM doctor_schedule
 					WHERE dsid = {$rs->fields['dsid']}";
-				$sqli[] = "UPDATE public.doctor_schedule SET kuota_jkn = {$kuota_jkn_new} WHERE dsid = {$rs->fields['dsid']}";
+				$sqli[] = "UPDATE public.doctor_schedule
+					SET spare_time = {$rs->fields['spare_time']}
+						, kuota_jkn = {$kuota_jkn_new}
+						, kuota_non_jkn = {$kuota_non_jkn_new}
+					WHERE dsid = {$rs->fields['dsid']}";
 			}
 
 			$last_did = $rs->fields['did'];

@@ -657,6 +657,7 @@ class vclaim_spri extends vclaim
       //E: mobilejkn_rk
 
       'IS_INP'        => $is_inpatient,//mobilejkn_aspel
+			'IS_USE_KUOTA_JKN' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'"), // cek kuota JKN / Non JKN
       'SID'           => MYSID,
     ));
 
@@ -820,6 +821,7 @@ class vclaim_spri extends vclaim
       //E: mobilejkn_rk
 
       'IS_INP'        => $is_inpatient,//mobilejkn_aspel
+			'IS_USE_KUOTA_JKN' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'"), // cek kuota JKN / Non JKN
       'SID'           => MYSID,
     ));
     
