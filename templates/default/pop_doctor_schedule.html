@@ -91,7 +91,6 @@ function hanyaAngka(evt) {
 function getKuotaJKN() {
   let el = $('#reload-kuota');
   el.attr('disabled', true);
-  el.addClass('fa-spin');
 
   let did = $('#did').val();
   let weekday = $('#bday option:selected').val();
@@ -109,6 +108,7 @@ function getKuotaJKN() {
     type: 'get',
     dataType: 'json',
     success: function (res) {
+      if (!res.data) return false;
       res.data.forEach(function (ds, i) {
         if (ds.kodedokter == kd_dpjp && ds.jadwal == curr_jadwal) {
           kuota_jkn = ds.kapasitaspasien;
@@ -121,13 +121,36 @@ function getKuotaJKN() {
     },
     complete: function () {
       el.attr('disabled', false);
-      el.removeClass('fa-spin');
     },
   });
 }
 
+function recalculateKuota() {
+  let source = $(this).data('source');
+
+  let hour_start    = parseInt($('[name="hour_start"] option:selected').val());
+  let minute_start  = parseInt($('[name="minute_start"] option:selected').val());
+  let hour_end      = parseInt($('[name="hour_end"] option:selected').val());
+  let minute_end    = parseInt($('[name="minute_end"] option:selected').val());
+  let spare_time    = parseInt($('[name="spare_time"]').val());
+  let total_minute  = ((hour_end * 60) + minute_end) - ((hour_start * 60) + minute_start);
+  let total_kuota   = Math.floor(total_minute / spare_time);
+
+  let kuota_jkn = $('#kuota_jkn').val();
+  let kuota_non_jkn = $('#kuota_non_jkn').val();
+  if (source == 'jkn') {
+    kuota_non_jkn = total_kuota - kuota_jkn;
+  } else {
+    kuota_jkn = total_kuota - kuota_non_jkn;
+  }
+
+  $('#kuota_jkn').val(kuota_jkn);
+  $('#kuota_non_jkn').val(kuota_non_jkn);
+}
+
 $(document).ready(function () {
   $('#reload-kuota').off('click').on('click', getKuotaJKN);
+  $('.recalculate-kuota').off('click').on('click', recalculateKuota);
 });
 
 function chkform_addform(frm)
@@ -167,18 +190,17 @@ function chkform_addform(frm)
   }
   //if(!checkBlank(frm.did,frm.pid)) return false;
 
-  let hour_start    = $('[name="hour_start"] option:selected').val();
-  let minute_start  = $('[name="minute_start"] option:selected').val();
-  let hour_end      = $('[name="hour_end"] option:selected').val();
-  let minute_end    = $('[name="minute_end"] option:selected').val();
-  let start_jadwal  = `${hour_start}:${minute_start}`;
-  let end_jadwal    = `${hour_end}:${minute_end}`;
-  let total_minutes = diff_minutes(start_jadwal, end_jadwal);
+  let hour_start    = parseInt($('[name="hour_start"] option:selected').val());
+  let minute_start  = parseInt($('[name="minute_start"] option:selected').val());
+  let hour_end      = parseInt($('[name="hour_end"] option:selected').val());
+  let minute_end    = parseInt($('[name="minute_end"] option:selected').val());
+  let spare_time    = parseInt($('[name="spare_time"]').val());
+  let total_minute  = ((hour_end * 60) + minute_end) - ((hour_start * 60) + minute_start);
+  let total_kuota   = Math.floor(total_minute / spare_time);
+  let total_kuota_new = $('#kuota_jkn').val() + $('#kuota_non_jkn').val();
 
-  let spare_time    = parseInt($('#spare_time').val());
-
-  if ((total_minutes / spare_time) < $('#kuota_jkn').val()) {
-    let conf = confirm('Kuota JKN melebihi total pasien yang dapat diterima dalam jam praktek ini (total waktu praktek / lama periksa per pasien), apakah anda yakin?');
+  if (total_kuota < total_kuota_new) {
+    let conf = confirm('Total Kuota JKN + Non JKN melebihi total pasien yang dapat diterima dalam jam praktek ini (total waktu praktek / lama periksa per pasien), apakah anda yakin?');
     if (!conf) return false;
   }
 
@@ -286,10 +308,24 @@ function chkform_addform(frm)
           <label>
             Kuota Pasien JKN
             &nbsp;
-            <i id="reload-kuota" class="text-danger fas fa-sync" style="cursor: pointer;" title="Ambil Kuota HFIS"></i>
+            <i id="reload-kuota" class="text-danger fas fa-download" style="cursor: pointer;" title="Ambil Kuota HFIS"></i>
+            &nbsp;
+            <i data-source="jkn" class="recalculate-kuota text-danger fas fa-sync" style="cursor: pointer;" title="Recalculate by Kuota JKN"></i>
           </label>
           <span>
             <input type="text" name="kuota_jkn" id="kuota_jkn" value="{VKUOTA_JKN}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>
+            Kuota Pasien Non JKN
+            &nbsp;
+            <i data-source="non-jkn" class="recalculate-kuota text-danger fas fa-sync" style="cursor: pointer;" title="Recalculate by Kuota Non JKN"></i>
+          </label>
+          <span>
+            <input type="text" name="kuota_non_jkn" id="kuota_non_jkn" value="{VKUOTA_NON_JKN}">
           </span>
         </div>
       </fieldset>

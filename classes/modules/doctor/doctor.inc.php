@@ -1040,6 +1040,7 @@ class Doctor extends Modules
 			$rec['maks_pasien_perjanjian'] = $this->get_var('kuota_janji');
 			//KONSEP BARU INPUTAN BARU NAMUN MENGGUNAKAN FIELD YG SUDAH ADA t::fitur/ft-84048_penambahan_setup_kuotapasien_kioskv2
 			$rec['kuota_jkn'] = $this->get_var('kuota_jkn');
+			$rec['kuota_non_jkn'] = $this->get_var('kuota_non_jkn');
 
 		/*
 		$sqc = "select * from doctor_schedule 
@@ -1300,6 +1301,8 @@ class Doctor extends Modules
 
 				'LIST_DOKTER' => json_encode($list_dokter, true),
     		'disp_cek_kuota' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pendaftaran_cek_kuota'") == 't' ? '' : 'none',
+				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
+				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
     ]);
 
 	  $this->tpl = $tpl;
@@ -1410,6 +1413,7 @@ class Doctor extends Modules
 				'VWEEKDAY' => $rs->fields['weekday'],
 				'VKD_DPJP' => $rs_doc->fields['kd_dpjp'],
 				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
+				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
       ));
 			$this->tpl = $tpl;
     }elseif($act == 1) {
@@ -1435,6 +1439,7 @@ class Doctor extends Modules
 			$rec['delay_date'] = (($this->get_var('delay_period')!='') || ($this->get_var('delay_period')!=0))?date('Y-m-d H:i:s'):'';
 			$rec['is_vip']  = $is_vip = $this->get_var('is_vip', 'f');
 			$rec['kuota_jkn']  = $kuota_jkn = $this->get_var('kuota_jkn');
+			$rec['kuota_non_jkn']  = $kuota_non_jkn = $this->get_var('kuota_non_jkn');
 
 			$sqc = "
 				SELECT COUNT(dsid) as num_dsid
