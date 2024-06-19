@@ -47,13 +47,16 @@ function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
 			data: { no_rm, no_antrian, flag_antrian, kode_trans, tipe, from: 'lap' },
 			success: function(res) {
 				let data = JSON.parse(res);
-					debugger;
-					if (data.waktu_pemrosesan != '')
-						$(`#row-${kode_trans} .wkt_siap`).html(data.waktu_pemrosesan);
-					if (data.waktu_selesai_proses != '')
-						$(`#row-${kode_trans} .wkt_serah`).html(data.waktu_selesai_proses);
-					if (data.waktu_selesai_jkn != '')
-						$(`#row-${kode_trans} .wkt_panggil`).html(data.waktu_selesai_jkn);
+					if (data.waktu_pemrosesan != '') {
+            $(`#row-${kode_trans} .wkt_siap`).html(data.waktu_pemrosesan);
+            $(`#row-${kode_trans} .wkt_siap`).parent().removeClass('overtime');
+          }
+					if (data.waktu_selesai_proses != '') {
+            $(`#row-${kode_trans} .wkt_serah`).html(data.waktu_selesai_proses);
+          }
+					if (data.waktu_selesai_jkn != '') {
+            $(`#row-${kode_trans} .wkt_panggil`).html(data.waktu_selesai_jkn);
+          }
 
 					$(`#row-${kode_trans} .selisih`).html(data.selisih);
 				debugger;

@@ -1370,15 +1370,17 @@ class ant_farmasi extends Modules
 				a.tanggal AS tanggal_transaksi
 				, a.waktu_pemrosesan
 				, a.waktu_selesai_proses
-				, (SELECT bill_date FROM bill_patient WHERE regpid = c.regpid ORDER BY bill_date DESC LIMIT 1) AS waktu_billing
 				, hitung_durasi_tera(tanggal, waktu_pemrosesan, 'id') AS selisihwaktu
 				, COALESCE(d.ifirm_name, 'Umum') AS ifirm_name
 				, a.waktu_selesai_jkn
-				, (count(b.kode_trans_d) < 1) AS is_racik
+				, (count(b.kode_trans_d) FILTER(WHERE b.kode_brg = 'OBT00000')) > 0 AS is_racik
+				, MIN(f.bill_date) AS waktu_billing
 			FROM transaksi a
-			LEFT JOIN transaksi_d b ON (a.kode_trans = b.kode_trans AND b.kode_brg = 'OBT00000')
+			LEFT JOIN transaksi_d b ON (a.kode_trans = b.kode_trans)
 			INNER JOIN regpatient c ON(c.regpid=a.noreg) 
 			LEFT JOIN insurance_firm d ON c.ifirm_id = d.ifirm_id
+			LEFT JOIN bill_patient_row e ON b.kode_trans_d = e.bill_id AND e.bphid = 16
+			LEFT JOIN bill_patient f ON e.bpid = f.bpid
 			WHERE 1 = 1 {$addsql}
 			GROUP BY a.no_resep, a.telah_diserahkan, a.plasmoid, to_char(a.create_time,'yyyy-mm-dd hh24:mi:ss'),		
 				a.nama_pasien, a.kode_trans, a.flag_antrian||a.no_antrian, a.flag_antrian,
@@ -1456,10 +1458,10 @@ class ant_farmasi extends Modules
 				}
 
 				$classname = '';
-				$bill_duration = strtotime('now') - strtotime($rs->fields['waktu_billing']) / 60;
+				$bill_duration = $rs->fields['waktu_billing'] == '' ? 0 : (strtotime('now') - strtotime($rs->fields['waktu_billing'] . ' - 1 days')) / 60;
 				if (
-					($rs->fields['is_racik'] == 't' && $bill_duration > 30) ||
-					($rs->fields['is_racik'] == 'f' && $bill_duration > 15)
+					$rs->fields['waktu_pemrosesan'] == '' &&
+					(($rs->fields['is_racik'] == 't' && $bill_duration > 30) || ($rs->fields['is_racik'] == 'f' && $bill_duration > 15))
 				) {
 					$classname = 'overtime';
 				}
