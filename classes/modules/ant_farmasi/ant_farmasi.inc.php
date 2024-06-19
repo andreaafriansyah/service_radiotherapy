@@ -1387,7 +1387,7 @@ class ant_farmasi extends Modules
 				format_rm(c.pid), c.regpid, to_char(c.reg_date, 'yyyy-mm-dd'),
 				a.tanggal, a.waktu_pemrosesan, a.waktu_selesai_proses
 				, hitung_durasi_tera(tanggal, waktu_pemrosesan, 'id')
-				, COALESCE(d.ifirm_name, 'Umum'), a.waktu_selesai_jkn, b.kode_brg
+				, COALESCE(d.ifirm_name, 'Umum'), a.waktu_selesai_jkn
 			ORDER BY a.tanggal DESC";
 		//echo '<pre>'.$sql.'</pre>';die();
 		if ($prn=='_prn'){
