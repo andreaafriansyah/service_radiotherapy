@@ -5,7 +5,7 @@ $(document).ready(function () {
     $("#tblresepz").freezeHeader({ 'height': '100%' });
 })
 
-function addItem(no_antrian,no_rm,nama_pasien,status,plasma,status_baru,vresep,kode_trans,regpid,is_send_wa,is_kirim_wa)
+function addItem(no_antrian,no_rm,nama_pasien,status,plasma,status_baru,vresep,kode_trans,regpid,is_send_wa,is_kirim_wa,waktu_billing,classname)
 {
   //cek current di plasma
   var tblList     = document.getElementById("tblresepz");
@@ -14,6 +14,10 @@ function addItem(no_antrian,no_rm,nama_pasien,status,plasma,status_baru,vresep,k
   var row         = tblBody.insertRow(lastRow);
 
   var statbelum = statsudah = '';
+
+	if (classname == 'overtime') {
+		row.style.backgroundColor = '#F4CFCF';
+	}
 
     /*var whitecircle = "<img src='images/farmasi_plasma/whitecircle.png' width='15px' />";
   var blackcircle = "<img src='images/farmasi_plasma/blackcircle.png' width='15px' />";*/
@@ -51,7 +55,8 @@ function addItem(no_antrian,no_rm,nama_pasien,status,plasma,status_baru,vresep,k
   newCell0.innerHTML = "<font style='font-size:24px;vertical-align:middle;'>"+no_antrian+"</font>";
     
   var newCell1  = row.insertCell(1);
-  newCell1.innerHTML ='<div style="color: #6E8CB6; font-size: 12px; font-weight: bold;">'+nama_pasien+'</div><span style="color: #C67777;">'+no_rm+' / '+vresep+'</span>';
+	newCell1.classList.add("identitas");
+  newCell1.innerHTML ='<div style="color: #6E8CB6; font-size: 12px; font-weight: bold;">'+nama_pasien+'</div><span style="color: #C67777;">'+no_rm+' / '+vresep+'</span><span style="color: #C67777;">'+waktu_billing+'</span>';
   
   var newCell2  = row.insertCell(2);
     newCell2.align  = "center";
@@ -125,7 +130,7 @@ function show_list_resep(awal) {
 				window.parent.$('#vtot_r').html(hasil[0].vtot_r);
 				clearListPengganti();
 				for(i=1;i<hasil[0].no;i++) {
-					addItem(hasil[i].vnoantrian,hasil[i].vnorm,hasil[i].vnamapas,hasil[i].status,hasil[i].plasmoid,hasil[i].status_baru,hasil[i].vnoresep,hasil[i].kode_trans,hasil[i].regpid,hasil[i].is_send_wa,hasil[i].is_kirim_wa);
+					addItem(hasil[i].vnoantrian,hasil[i].vnorm,hasil[i].vnamapas,hasil[i].status,hasil[i].plasmoid,hasil[i].status_baru,hasil[i].vnoresep,hasil[i].kode_trans,hasil[i].regpid,hasil[i].is_send_wa,hasil[i].is_kirim_wa, hasil[i].waktu_billing, hasil[i].classname);
 				}
 				//update warna
 		//		updatewarna('r',parent.$('#curr_antrian_r').val());
@@ -195,6 +200,12 @@ $(document).ready(function () {
 	setAutoRefreshList(0);
 });
 </script>
+
+<style>
+	.identitas span {
+		line-height: 1.25em;
+	}
+</style>
 
 <table class="typ1" id="tblresepz" width="100%">
 	<thead>

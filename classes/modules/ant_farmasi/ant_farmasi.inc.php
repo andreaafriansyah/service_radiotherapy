@@ -627,10 +627,15 @@ class ant_farmasi extends Modules
           pid_selesai_proses, a.nama_pasien, a.kode_trans, a.no_antrian, c.pid, c.regpid,
           TO_CHAR(a.waktu_pemrosesan, 'yyyy-mm-dd hh24:mi:ss') AS waktu_pemrosesan, a.plasmoid,
           a.flag_antrian, a.no_resep, a.is_send_wa, d.notif_wa
+					, (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) > 0 AS is_racik
+          , TO_CHAR(MIN(f.bill_date), 'yyyy-mm-dd hh24:mi:ss') AS waktu_billing
         FROM transaksi a
         LEFT JOIN person b ON a.kode_dr = b.pid
         LEFT JOIN regpatient c ON a.noreg = c.regpid
         LEFT JOIN person d ON c.pid = d.pid
+				LEFT JOIN transaksi_d g ON a.kode_trans = g.kode_trans
+				LEFT JOIN bill_patient_row e ON g.kode_trans_d = e.bill_id AND e.bphid = 16
+				LEFT JOIN bill_patient f ON e.bpid = f.bpid
         WHERE c.is_inpatient = 'f' AND telah_diserahkan IN (1, 2, 3, 4) AND a.no_antrian IS NOT NULL AND a.flag_antrian = '$flag_antrian'
           -- revisi tgl 28 6 2012 agar yg muncul cma sadinten harita wae (pa ridwan)
           AND DATE(a.create_time) = DATE('$date_now')
@@ -639,7 +644,11 @@ class ant_farmasi extends Modules
           --AND a.pid_pemroses IS NULL 
           --AND a.pid_pemroses IS NULL AND pid_selesai_proses IS NULL
           AND (a.pid_pemroses IS NULL OR pid_selesai_proses IS NULL)
-                  AND a.isshow_antrian = 't'
+					AND a.isshow_antrian = 't'
+				GROUP BY no_resep, estimasi_waktu, telah_diserahkan, b.name_real, pid_pemroses,
+          pid_selesai_proses, a.nama_pasien, a.kode_trans, a.no_antrian, c.pid, c.regpid,
+          TO_CHAR(a.waktu_pemrosesan, 'yyyy-mm-dd hh24:mi:ss'), a.plasmoid,
+          a.flag_antrian, a.no_resep, a.is_send_wa, d.notif_wa
         ORDER BY no_antrian";
     $rs  = $base->dbquery($sql);
 
@@ -662,6 +671,15 @@ class ant_farmasi extends Modules
       $data_notif_wa = unserialize($rs->fields['notif_wa']);
       $is_send_wa =  $data_notif_wa['is_kirim']['far'];
 
+			$classname = '';
+			$bill_duration = $rs->fields['waktu_billing'] == '' ? 0 : (strtotime('now') - strtotime($rs->fields['waktu_billing'] . ' - 1 days')) / 60;
+			if (
+				$rs->fields['waktu_pemrosesan'] == '' &&
+				(($rs->fields['is_racik'] == 't' && $bill_duration > 30) || ($rs->fields['is_racik'] == 'f' && $bill_duration > 15))
+			) {
+				$classname = 'overtime';
+			}
+
       $dtJSON[$no] = array(
         'vnoantrian'  => $rs->fields['flag_antrian'].str_pad($rs->fields['no_antrian'], 3, "0", STR_PAD_LEFT),
         'vnorm'     => $this->get_medical_record_id($rs->fields['pid']),
@@ -674,6 +692,8 @@ class ant_farmasi extends Modules
         'regpid'                        => $rs->fields['regpid'],
         'is_send_wa'    => $is_send_wa,
         'is_kirim_wa'   => $rs->fields['is_send_wa'],
+        'waktu_billing' => $rs->fields['waktu_billing'],
+        'classname' 		=> $classname,
       );
 
       if ($_SESSION['user_farmasi_list_resep'][$no] != $dtJSON[$no]) $beda = true;
