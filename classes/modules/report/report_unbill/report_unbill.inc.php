@@ -795,13 +795,13 @@ class report_unbill extends report
 				     JOIN gl_coa c ON b.coaid = c.coaid
 				     LEFT JOIN bill_patient_row d ON a.reff_id = d.bprid AND a.gttid = 3
 				     LEFT JOIN bill_patient e ON a.reff_id = e.bpid AND a.gttid = 4
-				    JOIN regpatient bb ON COALESCE(d.regpid, e.regpid) = bb.regpid
+				    JOIN regpatient bb ON b.regpid = bb.regpid
 				    JOIN person cc ON  bb.pid = cc.pid
 				    JOIN person ccc ON  bb.create_id = ccc.pid
 				    LEFT JOIN insurance_firm x ON x.ifirm_id = bb.ifirm_id
 				    LEFT JOIN vhotel_allbed xx ON xx.hbid = bb.current_bed_nr
 				    JOIN department xxx ON xxx.did = bb.current_dept_nr
-				WHERE --a.is_posted = 't' AND
+				WHERE a.is_posted = 't' AND
 				        c.default_account = 'MY_AR_UNBILL'
 				        {$sql_filter}
 				GROUP BY bb.regpid, bb.pid, cc.pid, bb.no_reg,
