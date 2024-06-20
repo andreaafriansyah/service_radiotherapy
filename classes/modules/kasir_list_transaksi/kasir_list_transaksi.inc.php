@@ -4396,7 +4396,7 @@ if($penjamin=='1'){ //JKN / BPJS
 						,vwx.amount as diskon_ku_kasir /* type_diskon */
 					FROM vbill_patient_payment_sum a $add_query
 						LEFT JOIN bill_patient_payment vwx ON vwx.bpid = a.bpid AND vwx.pay_type IN (88) /* type_diskon dan cash */
-						LEFT JOIN person e ON (vwx.create_id = e.pid)
+						LEFT JOIN person e ON (COALESCE(vwx.create_id, a.create_id) = e.pid)
 						, bill_patient b,regpatient c, person d
 					WHERE b.bpid = a.bpid AND c.regpid = b.regpid AND d.pid = c.pid  AND a.pay_date BETWEEN '{$dt['start']}' AND '{$dt['end']}'
 						$addsqlcn
