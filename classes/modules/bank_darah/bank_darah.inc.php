@@ -479,7 +479,7 @@ class bank_darah extends modules
         $sql = "select * from mst_darah where kode_brg='".$kode_brg."'";
         $rs = $base->dbQuery($sql);
 
-				if(!$rs->EOF){
+				if(!$rs->EOF && $is_edit != 't'){
 						$nama_brg = $rs->fields['nama_brg'];
 						$rhesus = $rs->fields['rhesus'];	
 				}
