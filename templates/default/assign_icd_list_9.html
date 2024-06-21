@@ -5,16 +5,23 @@
                 <input type="hidden" name="mod" value="icd_assign_9">
                 <header>Filter</header>
                 <div class="padding-10 form-bg">
-                        <fieldset class="fth">
+                        <fieldset class="thd">
                                 <div>
                                         <label>{Pencarian Dengan Kode}</label>
                                         <input type="text" name="kode"  value="{VKODE}">
                                 </div>
                         </fieldset>
-                       <fieldset class="hlf">
+                       <fieldset class="thd">
                                 <div>
                                         <label>{Cari}</label>
                                         <input type="text" name="key"  value="{KEY}">
+                                </div>
+                        </fieldset>
+                        <fieldset class="thd">
+                                <div>
+                                        <label>Status</label>
+                                        <input type="radio" name="is_aktif" value="t" {aktif}> Aktif
+                                        <input type="radio" name="is_aktif" value="f" {nonaktif}> Nonaktif
                                 </div>
                         </fieldset>
                 </div>

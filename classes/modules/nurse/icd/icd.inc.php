@@ -173,10 +173,13 @@ class icd extends nurse
                                         'Diagnosa'=>$base->getlang('Diagnosa'),
                                         'Anda_Yakin_akan_menghapus_Data_ICD_9'=>$base->getlang('anda yakin akan menghapus data ICD dengan kode'),
                                         'Pencarian Dengan Kode' => $base->getLang('Pencarian Dengan Kode ICD'),
-                                        'VKODE' => $this->get_var('kode'),
+                                        'VKODE' => $this->get_var('kode', '', 'txt'),
+                                        'aktif' => $this->get_var('is_aktif', 't', 'txt') == 't' ? 'checked' : '',
+                                        'nonaktif' => $this->get_var('is_aktif', 't', 'txt') == 't' ? '' : 'checked',
                                         ));
-                $key = strtolower($this->get_var('key'));
-                $is_dig = $this->get_var('is_dig');
+                $key = strtolower($this->get_var('key', '', 'txt'));
+                $is_dig = $this->get_var('is_dig', '', 'txt');
+                $is_aktif = $this->get_var('is_aktif', 't', 'txt');
 
                 $kode = strtoupper($this->get_var('kode'));
 
@@ -220,6 +223,12 @@ class icd extends nurse
                 if($kode !=''){
                 $sql .=" AND (UPPER(a.code) LIKE '%%{$kode}%%')";
                 }
+
+				if($is_aktif == 't'){
+					$sql .= "AND a.is_aktif = 't'";
+				}else{
+					$sql .= "AND a.is_aktif = 'f'";
+				}
 
                 $sql .= " GROUP BY a.code,a.str ORDER BY a.code";
 
@@ -331,14 +340,16 @@ class icd extends nurse
                                                 'ERROR'=>$this->get_var('error'),
                                                 'AKSI'  =>      'edit&kode='.$rs->fields('code'),
                                                 'DIAG'  =>      $diag,
-                        			'VCHECKED'  =>$checkd,
+												'VCHECKED'  =>$checkd,
                                                 'BUTTON'        =>      $base->getLang('Update'),
                                                 'KODE_ICD'=>    $base->getLang('KODE ICD'),
                                                 'Nama_ICD'=>    $base->getLang('Nama ICD'),
                                                 'Diagnosa'=>    $base->getLang('Diagnosa'),
                                                 'Kode_Diagnosa'=>       $base->getLang('Kode Diagnosa'),
                                                 'Nama_Diagnosa'=>       $base->getLang('Nama Diagnosa'),
-                                                'Batal'=>       $base->getLang('Batal')
+                                                'Batal'=>       $base->getLang('Batal'),
+                                                'aktif'    =>  $rs->fields('is_aktif') == 't' ? 'checked' : '',
+                                                'nonaktif'    =>  $rs->fields('is_aktif') == 't' ? '' : 'checked',
                                                 ));
 
                         $this->tpl = $tpl;
@@ -384,8 +395,9 @@ class icd extends nurse
                         }
                 */
 
-                $rec['str'] = $this->get_var('nama');
-                $rec['code'] = $this->get_var('kode');
+                $rec['str'] = $this->get_var('nama', '', 'txt');
+                $rec['code'] = $this->get_var('kode', '', 'txt');
+                $rec['is_aktif'] = $this->get_var('is_aktif', 't', 'txt');
                
                 if ($this->get_var('aksi')=='edit')
                 {
@@ -435,7 +447,7 @@ class icd extends nurse
                         $sql = "DELETE FROM icd9_rel WHERE code = '".$this->get_var('kode')."' ";
                         $rs = $base->dbquery($sql);
 
-                        die("<script language='javascript'>alert('Data telah dihapus');window.location.replace('?row=".$this->get_var('row')."&mod=icd_assign_9&".SID."');window.close();</script>");
+                        die("<script language='javascript'>alert('Data telah dihapus');window.location.replace('?row=".$this->get_var('row', '', 'txt')."&mod=icd_assign_9&".SID."');</script>");
                 }
         }/*}}}*/
 
