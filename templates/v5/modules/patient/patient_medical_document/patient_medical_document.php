@@ -1163,6 +1163,17 @@ $rsp = $base->dbquery($sqlp);
             */
             //E: Coba save file gambar
 
+            $data_askep = $this->P;
+            $id_askep = $this->get_var('alid', '', 'int');
+            $data_regpid = $this->get_var('regpid', '', 'int');
+            if($id_askep == '5') //hardcode karena id askep RESUME MEDIS DI MASTER V5 ADALAH 5
+            {
+                $alasan_pulang = $data_askep['alasan_pulang'];
+                if($alasan_pulang == 'diet_kontrol'){
+                    $update_reg = $base->dbQuery("UPDATE regpatient SET instruksi_pulang = '{$data_askep['intruksi_tindak_lanjut']}' WHERE regpid = ".$data_regpid);
+                }
+            }
+
             if ( $this->S['userdata']->pid == 1 ) {
                 // $base->db->debug = true;
                 //B: Coba save file gambar
