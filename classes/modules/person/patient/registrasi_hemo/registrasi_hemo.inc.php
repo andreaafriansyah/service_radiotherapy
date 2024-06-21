@@ -189,7 +189,9 @@ class registrasi_hemo extends Patient
 		$rs->movenext();
 	}
 	// END - paket yang masih aktif
-
+	if(!$dochemo_id){
+		$dochemo_id = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_doc_hem' ");
+	}
 	$sql_cb = "SELECT nama, pid as dochemo_id
 			   FROM list_dokter a, doctor_dept b, department c
 			   WHERE a.empid = b.empid
