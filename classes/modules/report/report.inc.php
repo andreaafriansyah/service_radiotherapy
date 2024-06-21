@@ -37371,6 +37371,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 			$addsql = $addsql1 = $addsql2 = $addsql3 = '';
 
+			$perhitungan_biaya_adm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'perhitungan_biaya_adm'");
+
 			if ($nama)
 				$addsql .= " AND (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE dd.name_real END) ILIKE '%$nama%'";
 
@@ -37391,9 +37393,27 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					ee.ifirm_name, bb.referrer_notes AS diagnosa, ii.icd10, jj.icd10_casemix,
 					get_name(bb.doctor_id) AS nama_dokter, get_age_tera(dd.date_birth) AS umur,
 					bb.reg_date, cc.class_name, gg.class_name AS kelas_diminta, hh.nama_kelas_jaminan,
-					SUM(ff.amount + ff.potongan) AS total_billing, kk.hcid AS s_hcid, ll.hcid AS e_hcid,
+					kk.hcid AS s_hcid, ll.hcid AS e_hcid, mm.assesment, nn.effective_hcid,
 					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)) AS lama_rawat,
-					mm.assesment
+					SUM(ff.amount + ff.potongan) + (CASE
+						WHEN '{$perhitungan_biaya_adm}' = 'Persentasi' THEN (SELECT
+	            (CASE WHEN is_min='t' AND persentasi*SUM(ff.amount + ff.potongan)/100 < harga_min THEN harga_min
+                WHEN is_max='t' AND persentasi*SUM(ff.amount + ff.potongan)/100 > harga_max THEN harga_max
+                ELSE persentasi*SUM(ff.amount + ff.potongan)/100 END)
+	            FROM adm_firm_group_inap
+	            WHERE fgid = COALESCE(ee.fgid, 1) AND
+                periode_start <= now() AND is_active ='t' AND
+                persentasi > 0
+	            ORDER BY periode_start DESC
+	            LIMIT 1)
+	          WHEN '{$perhitungan_biaya_adm}' = 'Perkelas' THEN (SELECT tarif_adm
+					    FROM adm_inap_tarif
+					    WHERE fgid = COALESCE(ee.fgid, 1) AND hcid = nn.effective_hcid AND 
+					    	periode_start <= now() AND is_active ='t' AND tarif_adm > 0
+					    ORDER BY periode_start DESC
+					    LIMIT 1)
+					  ELSE 0
+					END) AS total_billing
 				FROM (SELECT b.hbid, b.regpid
 					FROM v_pbu_class_hrid b
 					WHERE DATE(b.start_date) < DATE('$start1') AND DATE(b.exit_date) >= DATE('$start1')
@@ -37432,13 +37452,17 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				LEFT JOIN LATERAL (
 					SELECT assesment FROM kunjungan_dokter WHERE regpid = aa.regpid AND pid = bb.doctor_id ORDER BY kdid DESC LIMIT 1
 				) mm ON TRUE
+				LEFT JOIN LATERAL (
+					SELECT get_effective_hcid(cc.hcid, aa.regpid) AS effective_hcid
+				) nn ON TRUE
 				WHERE 1 = 1 $addsql
 				GROUP BY aa.regpid, bb.ifirm_id, format_rm(bb.pid), cc.room_prefix,
 					(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END),
 					ee.ifirm_name, bb.referrer_notes, bb.doctor_id, dd.date_birth,
 					bb.reg_date, cc.class_name, gg.class_name, hh.nama_kelas_jaminan,
-					ii.icd10, jj.icd10_casemix, kk.hcid, ll.hcid, mm.assesment,
-					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date))
+					ii.icd10, jj.icd10_casemix, kk.hcid, ll.hcid, mm.assesment, cc.hcid,
+					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)),
+					nn.effective_hcid, ee.fgid
 				ORDER BY cc.room_prefix, aa.regpid";
 			$rs = $base->dbQuery($sql);
 
@@ -37451,10 +37475,21 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			if ($rs->EOF && $this->get_var('init') == 't')
 				$tpl->assign('row', '<tr><td colspan="19">Silahkan Lakukan Pencarian!</td></tr>');
 
-			$vip = 5;
-			$kelas_1 = 9;
-			$kelas_2 = 10;
-			$kelas_3 = 11;
+			$mst_id_hak_kelas = array(
+				'KELAS 1' => 9,
+				'KELAS 2' => 10,
+				'KELAS 3' => 11,
+			);
+			$vip = '< 6';
+			$kelas_1 = '= 6';
+			$kelas_2 = '= 7';
+			$kelas_3 = '= 8';
+			$sql_hcid = "SELECT array_to_string(array_agg(hcid), ',') AS data FROM hotel_class WHERE urutan ";
+			$hcid_vip = explode(',', $base->dbGetOne($sql_hcid . $vip));
+			$hcid_kelas_1 = explode(',', $base->dbGetOne($sql_hcid . $kelas_1));
+			$hcid_kelas_2 = explode(',', $base->dbGetOne($sql_hcid . $kelas_2));
+			$hcid_kelas_3 = explode(',', $base->dbGetOne($sql_hcid . $kelas_3));
+
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 			while(!$rs->EOF)
 			{
@@ -37466,14 +37501,17 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				if ($curr_room !== $last_room) $no = 0;
 				$no++;
 
-				$cond_0 = $rs->fields['s_hcid'] == $kelas_3 && $rs->fields['e_hcid'] == $kelas_2;
-				$cond_1 = $rs->fields['s_hcid'] == $kelas_2 && $rs->fields['e_hcid'] == $kelas_1;
-				$cond_2 = $rs->fields['s_hcid'] == $kelas_1 && $rs->fields['e_hcid'] == $vip;
-				$cond_3 = $rs->fields['s_hcid'] == $kelas_2 && $rs->fields['e_hcid'] == $vip;
+				$id_hak_kelas = $mst_id_hak_kelas[$rs->fields['nama_kelas_jaminan']];
+
+				$cond_0 = $cond_1 = $cond_2 = $cond_3 = false;
+				$cond_0 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 3'] && in_array($rs->fields['effective_hcid'], $hcid_kelas_2);
+				$cond_1 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 2'] && in_array($rs->fields['effective_hcid'], $hcid_kelas_1);
+				$cond_2 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 1'] && in_array($rs->fields['effective_hcid'], $hcid_vip);
+				$cond_3 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 2'] && in_array($rs->fields['effective_hcid'], $hcid_vip);
 
 				$sql_inacbg = "SELECT inacbg, notes FROM monitoring_biaya WHERE regpid = {$rs->fields['regpid']} %s ORDER BY mbid DESC LIMIT 1";
-				$sql_inacbg_2 = sprintf($sql_inacbg, " AND hcid = {$kelas_2}");
-				$sql_inacbg_1 = sprintf($sql_inacbg, " AND hcid = {$kelas_1}");
+				$sql_inacbg_2 = sprintf($sql_inacbg, " AND hcid = {$mst_id_hak_kelas['KELAS 2']}");
+				$sql_inacbg_1 = sprintf($sql_inacbg, " AND hcid = {$mst_id_hak_kelas['KELAS 1']}");
 
 				$sisa_plafon = null;
 				$notes = null;
@@ -37504,41 +37542,27 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					* 5. kondisi lainnya
 					* 	$sisa_plafon = $inacbg - $rs->fields['total_billing'];
 				**/
-				if ($rs->fields['ifirm_id'] == $ifirm_bpjs && !empty($rs->fields['e_hcid'])) {
-					switch(true) {
-						case $cond_0:
-							$rs_inacbg = $base->dbQuery($sql_inacbg_2);
-							$inacbg_2 = $rs_inacbg->fields['inacbg'];
-							$notes = $rs_inacbg->fields['notes'];
-							if (!empty($inacbg_2)) {
-								$sisa_plafon = $inacbg_2 - $rs->fields['total_billing'];
-							}
-							break;
-						case $cond_1:
-							$rs_inacbg = $base->dbQuery($sql_inacbg_1);
-							$inacbg_1 = $rs_inacbg->fields['inacbg'];
-							$notes = $rs_inacbg->fields['notes'];
-							if (!empty($inacbg_1)) {
-								$sisa_plafon = $inacbg_1 - $rs->fields['total_billing'];
-							}
-							break;
-						case $cond_2: // Kondisi ngikut ke $cond_3
-						case $cond_3:
-							$rs_inacbg = $base->dbQuery($sql_inacbg_1);
-							$inacbg_1 = $rs_inacbg->fields['inacbg'];
-							$notes = $rs_inacbg->fields['notes'];
-							if (!empty($inacbg_1)) {
-								$sisa_plafon = ($inacbg_1 * (175/100)) - $rs->fields['total_billing'];
-							}
-							break;
-						default:
-							$rs_inacbg = $base->dbQuery(sprintf($sql_inacbg, " AND hcid = {$rs->fields['e_hcid']}"));
-							$inacbg = $rs_inacbg->fields['inacbg'];
-							$notes = $rs_inacbg->fields['notes'];
-							if (!empty($inacbg)) {
-								$sisa_plafon = $inacbg - $rs->fields['total_billing'];
-							}
-							break;
+				if ($rs->fields['ifirm_id'] == $ifirm_bpjs &&!empty($rs->fields['nama_kelas_jaminan'])) {
+					$sql = '';
+					$multiplier = 1;
+
+					if ($cond_0) {
+						$sql = $sql_inacbg_2;
+					} elseif ($cond_1) {
+						$sql = $sql_inacbg_1;
+					} elseif ($cond_2 || $cond_3) {
+						$sql = $sql_inacbg_1;
+						$multiplier = 175/100;
+					} else {
+						$sql = sprintf($sql_inacbg, " AND hcid = {$id_hak_kelas}");
+					}
+
+					$rs_inacbg = $base->dbQuery($sql);
+					$inacbg = $rs_inacbg->fields['inacbg'];
+					$notes = $rs_inacbg->fields['notes'];
+
+					if (!empty($inacbg)) {
+						$sisa_plafon = ($inacbg * $multiplier) - $rs->fields['total_billing'];
 					}
 				}
 
@@ -37562,8 +37586,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					'VKELAS'        => $rs->fields['class_name'],
 					'VCHARGER_CLASS'=> $rs->fields['kelas_diminta'],
 					'VCOVER_CLASS' 	=> $rs->fields['nama_kelas_jaminan'],
-					'VTOTAL_BILLING'=> 'IDR '.$this->format_money($base, $rs->fields['total_billing'], false, 2),
-					'VSISA_PLAFON' 	=> ($sisa_plafon) ? 'IDR '.$this->format_money($base, $sisa_plafon, false, 2) : '-',
+					'VTOTAL_BILLING'=> 'IDR '.$this->format_money($base, $rs->fields['total_billing'], false, 0),
+					'VSISA_PLAFON' 	=> ($sisa_plafon) ? 'IDR '.$this->format_money($base, $sisa_plafon, false, 0) : '-',
 				));
 
 				$tpl->parseConcatDynamic('row');
