@@ -14503,6 +14503,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     
     function sub_laporan_sep($base) /*{{{*/
     {
+				// if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $dp = new dateparse;
         
         $is_print = $this->get_var('is_print');
@@ -14553,9 +14554,14 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         $sql = "SELECT a.pid, a.nama_peserta, a.no_kartu, date(b.tgl_sep) tgl_sep,
                             b.no_reg, a.keterangan, a.sep, b.is_inpatient, a.is_manual,
                             get_name(COALESCE(a.create_id,b.create_id)) as user_input,b.regpid
+														, aa.checkin_time_jkn, aa.is_checkin_jkn, aa.is_checkin_jkn_manual
+														, d.name_formal
                         FROM verifikasi_bpjs a
-                            INNER JOIN regpatient b ON (a.regpid=b.regpid)
-                            LEFT JOIN person c ON (c.pid = b.pid)
+												INNER JOIN regpatient b ON (a.regpid=b.regpid)
+												LEFT JOIN person c ON (c.pid = b.pid)
+                        INNER JOIN department d ON (b.current_dept_nr = d.did)
+                        INNER JOIN department_jkn e ON d.did = e.did
+                        LEFT JOIN perjanjian_for_backup aa ON (aa.regpid = a.regpid)
                         WHERE 1=1 $addSql
                         ORDER BY b.tgl_sep DESC, a.nama_peserta ASC";
         
@@ -14602,6 +14608,11 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                 //print sep
                 $fungsi .= "<img src='images/icons/modules/medrec.png' title='Print SEP' alt='Print SEP' onClick=\"popFullScreen2('cetak.php?mod=vclaim_nm&cmd=print_bpjs&regpid={$rs->fields['regpid']}&print=no');\" style='cursor:pointer; height:20px; width:20px;' >";
                 
+								$waktu_checkin = '';
+								if ($rs->fields['is_checkin_jkn'] == 't' || $rs->fields['is_checkin_jkn_manual'] == 't') {
+									if ($rs->fields['is_checkin_jkn_manual'] == 't') $waktu_checkin .= "(manual)<br>";
+									$waktu_checkin .= date('Y-m-d H:i:s', $rs->fields['checkin_time_jkn'] / 1000);
+								}
                 $tpl->assignDynamic('row',array(
                     'VNO'                 => $no++,
                     'VRM'                 => $this->get_medical_record_id($rs->fields['pid']),
@@ -14614,6 +14625,8 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                     'VNO_SEP'         => $rs->fields['sep'],
                     'VUSER'           => $rs->fields['user_input'],
                     'VFUNGSI'           => $fungsi,
+                    'VDEPT'          => $rs->fields['name_formal'],
+                    'VWAKTU_CHECKIN' => $waktu_checkin,
                 ));
                 $tpl->parseConcatDynamic('row');
                 $rs->moveNext();
