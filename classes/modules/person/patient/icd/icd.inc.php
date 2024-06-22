@@ -2189,7 +2189,7 @@ where htl.regpid=$regpid)
 				from icd10 a
 					 left join icd_diagnosa b on (b.icddid=a.icddid)
 					 left join icd10_dept c on (c.icddid=b.icddid)
-				where LOWER(a.nama||a.kode) LIKE LOWER('%$q%')
+				where LOWER(a.nama||a.kode) LIKE LOWER('%$q%') AND a.is_aktif = 't'
 				 ORDER BY lower(a.kode), lower(a.nama)";
 
     	$rs  = $base->dbQuery($sql);

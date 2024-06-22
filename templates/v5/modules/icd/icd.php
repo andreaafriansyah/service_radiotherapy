@@ -53,7 +53,7 @@
         {
           $q = "SELECT icdid as id, kode || ' ' || nama as value
                 FROM icd10
-                WHERE 1 = 1 AND (LOWER(kode) LIKE '%$param%' OR LOWER(nama) LIKE '%$param%')";
+                WHERE 1 = 1 AND (LOWER(kode) LIKE '%$param%' OR LOWER(nama) LIKE '%$param%') AND is_aktif = 't'";
         }
         
         $r = $base->db->Execute($q);
