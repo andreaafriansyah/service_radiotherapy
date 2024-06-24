@@ -37477,8 +37477,11 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 			$mst_id_hak_kelas = array(
 				'KELAS 1' => 9,
+				'KELAS I' => 9,
 				'KELAS 2' => 10,
+				'KELAS II' => 10,
 				'KELAS 3' => 11,
+				'KELAS III' => 11,
 			);
 			$vip = '< 6';
 			$kelas_1 = '= 6';
@@ -37542,7 +37545,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					* 5. kondisi lainnya
 					* 	$sisa_plafon = $inacbg - $rs->fields['total_billing'];
 				**/
-				if ($rs->fields['ifirm_id'] == $ifirm_bpjs &&!empty($rs->fields['nama_kelas_jaminan'])) {
+				if ($rs->fields['ifirm_id'] == $ifirm_bpjs && $rs->fields['nama_kelas_jaminan'] != '') {
 					$sql = '';
 					$multiplier = 1;
 
