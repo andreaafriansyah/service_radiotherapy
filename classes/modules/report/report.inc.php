@@ -37329,7 +37329,10 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 		function sub_laporan_morning_report($base) /*{{{*/
 		{
+			$db = $base->db; // simpan state $base->db ke variabel sementara
+			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
 			if ($is_excel)
@@ -37615,6 +37618,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				'CBFIRM' => $cbpenjamin,
 				'CBROOM' => $cbroom,
 			));
+
+			$base->db = $db; // kembalikan variabel $base->db ke state awal
 
 			$this->tpl = $tpl;
 		} /*}}}*/
