@@ -208,7 +208,7 @@ class icd extends nurse
                             LEFT JOIN icd9 b ON (a.aui = b.paui)
                             WHERE 1=1 AND (b.paui IS NULL OR b.paui = '') AND substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')";   */                         
             
-                $sql = "SELECT a.code,a.str FROM icd9_rel a
+                $sql = "SELECT a.code,a.str,a.is_aktif FROM icd9_rel a
                             LEFT JOIN icd9 b ON (a.aui = b.paui)
                             WHERE 1=1 AND (b.paui IS NULL OR b.paui = '')";     
 
@@ -230,7 +230,7 @@ class icd extends nurse
 					$sql .= "AND a.is_aktif = 'f'";
 				}
 
-                $sql .= " GROUP BY a.code,a.str ORDER BY a.code";
+                $sql .= " GROUP BY a.code,a.str,a.is_aktif ORDER BY a.code";
 
                 $rss= $base->db->Execute($sql);
                 $count_row= $rss->RecordCount();
@@ -293,6 +293,7 @@ class icd extends nurse
                         $max=$rs->fields['icdid'];
                         $tpl->assignDynamic('row1',array(
                                 'SID'           => MYSID,
+								'bgnonaktif'	=> $rs->fields['is_aktif'] == 't' ? '' : '#FFCBCB', 
                                 'BGCOLOR'       => $bgcolor,
                                 'VKODE_ICD'     => $kode,
                                 'VKODE_ICD_ORG' => $rs->fields['kode'],
