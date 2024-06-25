@@ -479,7 +479,7 @@ class farmasi_purchasing extends modules
 					-1 => 'Validasi Pembelian Logisitk Umum',
 					1 => 'Formulir Logistik Umum',
 					2 => 'Formulir K.A Dept Umum',
-					3 => 'Formulir K.A DIV SDM dan Umum',
+					3 => 'Formulir K.A. DIV Keuangan',
 					// 4 => 'FORMULIR DIREKTUR RS',
 				),
 			);
@@ -9145,7 +9145,7 @@ class farmasi_purchasing extends modules
 				-1 => 'Validasi Pembelian Logisitk Umum',
 				1 => 'Formulir Logistik Umum',
 				2 => 'Formulir K.A Dept Umum',
-				3 => 'Formulir K.A DIV SDM dan Umum',
+				3 => 'Formulir K.A. DIV Keuangan',
 				// 4 => 'FORMULIR DIREKTUR RS',
 			),
 		);

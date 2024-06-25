@@ -99,7 +99,7 @@ class purchasing extends Modules
           $base->getLang('Approval Logistik') => array('approval.png', array(
             $base->getLang('Logistik Umum') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=1&is_log=t&' . MYSID,
             $base->getLang('K.A Dept Umum') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=2&is_log=t&' . MYSID,
-            $base->getLang('K.A DIV SDN dan Umum') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=3&is_log=t&' . MYSID,
+            $base->getLang('K.A. DIV Keuangan') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=3&is_log=t&' . MYSID,
             // $base->getLang('Direktur RS') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=4&is_log=t&' . MYSID,
           )),
         )),
@@ -765,7 +765,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 				-1 => 'Validasi Pembelian Logisitk Umum',
 				1 => 'Formulir Logistik Umum',
 				2 => 'Formulir K.A Dept Umum',
-				3 => 'Formulir K.A DIV SDM dan Umum',
+				3 => 'Formulir K.A. DIV Keuangan',
 				// 4 => 'FORMULIR DIREKTUR RS',
 			),
 		);
@@ -852,7 +852,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 					-1 => 'Validasi Pembelian',
 					1 => 'Logistik Umum',
 					2 => 'KA Dept Umum',
-					3 => 'KA DIV SDM dan Umum',
+					3 => 'K.A. DIV Keuangan',
 				),
 			);
     	$tpl->assign(array(
@@ -2106,7 +2106,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 				-1 => 'Validasi Pembelian Logisitk Umum',
 				1 => 'Formulir Logistik Umum',
 				2 => 'Formulir K.A Dept Umum',
-				3 => 'Formulir K.A DIV SDM dan Umum',
+				3 => 'Formulir K.A. DIV Keuangan',
 				// 4 => 'FORMULIR DIREKTUR RS',
 			),
 		);
