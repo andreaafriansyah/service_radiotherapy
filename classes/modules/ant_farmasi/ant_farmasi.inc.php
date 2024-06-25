@@ -672,7 +672,7 @@ class ant_farmasi extends Modules
       $is_send_wa =  $data_notif_wa['is_kirim']['far'];
 
 			$classname = '';
-			$bill_duration = $rs->fields['waktu_billing'] == '' ? 0 : (strtotime('now') - strtotime($rs->fields['waktu_billing'] . ' - 1 days')) / 60;
+			$bill_duration = $rs->fields['waktu_billing'] == '' ? 0 : (strtotime('now') - strtotime($rs->fields['waktu_billing'])) / 60;
 			if (
 				$rs->fields['waktu_pemrosesan'] == '' &&
 				(($rs->fields['is_racik'] == 't' && $bill_duration > 30) || ($rs->fields['is_racik'] == 'f' && $bill_duration > 15))
@@ -1478,7 +1478,7 @@ class ant_farmasi extends Modules
 				}
 
 				$classname = '';
-				$bill_duration = $rs->fields['waktu_billing'] == '' ? 0 : (strtotime('now') - strtotime($rs->fields['waktu_billing'] . ' - 1 days')) / 60;
+				$bill_duration = $rs->fields['waktu_billing'] == '' ? 0 : (strtotime('now') - strtotime($rs->fields['waktu_billing'])) / 60;
 				if (
 					$rs->fields['waktu_pemrosesan'] == '' &&
 					(($rs->fields['is_racik'] == 't' && $bill_duration > 30) || ($rs->fields['is_racik'] == 'f' && $bill_duration > 15))
