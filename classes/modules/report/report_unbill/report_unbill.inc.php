@@ -675,7 +675,7 @@ class report_unbill extends report
 
 	function sub_report_unbill($base)/*{{{*/
 	{
-	//	if($this->S['userdata']->pid=='1')$base->db->debug = true;
+		// if($this->S['userdata']->pid=='1')$base->db->debug = true;
 
 		$dp = new dateparse;
 
@@ -795,7 +795,7 @@ class report_unbill extends report
 				     JOIN gl_coa c ON b.coaid = c.coaid
 				     LEFT JOIN bill_patient_row d ON a.reff_id = d.bprid AND a.gttid = 3
 				     LEFT JOIN bill_patient e ON a.reff_id = e.bpid AND a.gttid = 4
-				    JOIN regpatient bb ON b.regpid = bb.regpid
+				    JOIN regpatient bb ON bb.regpid = (CASE WHEN a.gttid = 3 THEN d.regpid ELSE e.regpid END)
 				    JOIN person cc ON  bb.pid = cc.pid
 				    JOIN person ccc ON  bb.create_id = ccc.pid
 				    LEFT JOIN insurance_firm x ON x.ifirm_id = bb.ifirm_id
