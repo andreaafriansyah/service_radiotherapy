@@ -28142,9 +28142,9 @@ function sub_rl2($base)/* {{{ */
     
     if($ibu_anak!=''){
         if($ibu_anak=='ibu'){
-            $addsql2 = "HAVING COUNT(mompid) FILTER (WHERE y.mompid = x.pid) = 1";
+            $addhaving = " AND count(y.regpid) FILTER (WHERE ba.regpid = y.regpid) = 1";
         }elseif($ibu_anak=='anak'){
-            $addsql2 = "HAVING COUNT(childpid) FILTER (WHERE y.childpid = x.pid) = 1";
+            $addhaving = " AND count(y.child_regpid) FILTER (WHERE ba.regpid = y.child_regpid) = 1";
         }
     }
 
@@ -28159,47 +28159,33 @@ function sub_rl2($base)/* {{{ */
 		if ($did) {
 			$addsql .=" AND ba.current_dept_nr = {$did} ";
 		}
+		
+		$sql = "SELECT a.pid, a.name_real, ba.regpid, a.date_birth, a.ph_nr, COALESCE(a.addr_str, a.addr_str1) AS addr_str,
+				get_age_tera(a.date_birth) AS usia, (CASE WHEN LOWER(a.sex) = 'm' THEN 'L' ELSE 'P' END) AS sex,
+				ba.*,
+				be.ftid, bb.name_formal, bc.name_real AS nama_dokter, COALESCE(be.type_name, 'Pribadi') AS cara_bayar,
+				count(y.regpid) FILTER (WHERE ba.regpid = y.regpid) AS is_ibu,
+				count(y.child_regpid) FILTER (WHERE ba.regpid = y.child_regpid) AS is_anak
+			FROM regpatient ba
+			INNER JOIN person a ON ba.pid = a.pid
+			LEFT JOIN regpatient b ON b.pid = ba.pid AND b.reg_date < ba.reg_date
+			INNER JOIN department bb ON ba.current_dept_nr = bb.did
+			INNER JOIN person bc ON ba.doctor_id = bc.pid
+			LEFT JOIN insurance_firm bd ON ba.ifirm_id = bd.ifirm_id
+			LEFT JOIN firm_type be ON bd.ftid = be.ftid
+			LEFT JOIN mom_child y ON (ba.regpid = y.regpid OR ba.regpid = y.child_regpid)
+			WHERE 1=1
+				AND DATE(ba.reg_date) BETWEEN '{$start}'::date AND '{$end}'::date
+				AND coalesce(a.old_rm, '') = ''
+				AND a.pid > 1
+				{$addsql}
+			GROUP BY a.pid, a.name_real, a.date_birth, a.ph_nr, COALESCE(a.addr_str, a.addr_str1),
+				get_age_tera(a.date_birth), (CASE WHEN LOWER(a.sex) = 'm' THEN 'L' ELSE 'P' END),
+				ba.regpid,
+				be.ftid, bb.name_formal, bc.name_real, COALESCE(be.type_name, 'Pribadi')
+			HAVING count(b.regpid) < 1 {$addhaving}
+			ORDER BY a.pid";
 
-    /*
-    $sql = "SELECT a.pid, CASE WHEN a.pid <> 0 THEN b.name_real ELSE a.nama_bebas END AS name_real
-              , CASE WHEN a.pid <> 0 THEN b.date_birth ELSE a.lahir_bebas END AS date_birth
-              , b.ph_nr
-              , CASE WHEN a.pid <> 0 THEN b.sex ELSE a.sex_bebas END AS sex
-              , CASE WHEN a.pid <> 0 THEN b.addr_str ELSE a.alamat_bebas END AS addr_str
-			  , b.name_family
-            FROM regpatient a, person b
-            WHERE a.pid=b.pid {$addsql} AND DATE(reg_date) BETWEEN '{$start}' AND '{$end}' AND 
-									b.pid IN ()
-									";    
-   */
-
-	$sql = "SELECT x.*
-			, COUNT(mompid) FILTER (WHERE y.mompid = x.pid) AS is_ibu
-			, COUNT(childpid) FILTER (WHERE y.childpid = x.pid) AS is_anak
-		FROM (SELECT a.pid, a.name_real, a.date_birth, a.ph_nr, COALESCE(a.addr_str, a.addr_str1) addr_str,
-						get_age_tera(a.date_birth) AS usia, (CASE WHEN LOWER(a.sex) = 'm' THEN 'L' ELSE 'P' END) AS sex,
-						ba.*,
-						be.ftid, bb.name_formal, bc.name_real AS nama_dokter, COALESCE(be.type_name, 'Pribadi') AS cara_bayar
-            FROM person a
-						JOIN LATERAL (
-							SELECT ba.regpid, ba.doctor_id, ba.is_inpatient, ba.current_dept_nr, ba.ifirm_id, ba.reg_date
-							FROM regpatient ba WHERE ba.pid = a.pid ORDER BY ba.reg_date LIMIT 1
-						) ba ON TRUE
-						INNER JOIN department bb ON ba.current_dept_nr = bb.did
-						INNER JOIN person bc ON ba.doctor_id = bc.pid
-						LEFT JOIN insurance_firm bd ON ba.ifirm_id = bd.ifirm_id
-						LEFT JOIN firm_type be ON bd.ftid = be.ftid
-						WHERE 1=1
-							AND COALESCE(a.old_rm, '') = ''
-							AND DATE(a.create_time) BETWEEN '{$start}' AND '{$end}'
-							{$addsql}
-					) x
-					LEFT JOIN mom_child y ON (x.pid = y.mompid OR x.pid = y.childpid)
-					WHERE 1=1
-					GROUP BY x.pid, x.name_real, x.date_birth, x.ph_nr, x.addr_str, x.usia, x.sex, x.regpid,
-						x.doctor_id, x.is_inpatient, x.current_dept_nr, x.ifirm_id, x.reg_date, x.ftid,
-						x.name_formal, x.nama_dokter, x.cara_bayar
-					{$addsql2}";
 		//echo "<pre>$sql</pre>";						
     if($is_excel == 't')
 		{
