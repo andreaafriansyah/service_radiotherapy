@@ -2796,7 +2796,7 @@ die();*/
     } /*}}}*/
 
     function sub_act_pemberian_darah($base){
-    //    if($this->S['userdata']->pid==1)$base->db->debug=true;
+        // if($this->S['userdata']->pid==1)$base->db->debug=true;
         $kode_brg         = $this->get_var('kode_brg');
         $kode_pemberian   = $this->get_var('kode_pemberian');
         $no_kantong       = $this->get_var('no_kantong');
@@ -2883,7 +2883,7 @@ die();*/
 
             # start insert ke table pemberian bank darah - isal       
                 $rec_pemberian = array();
-                
+
                 $rec_pemberian['no_kantong']  = $id_kantong;
                 $rec_pemberian['kode_pemberian'] = $kode_pemberian;
                 $rec_pemberian['kode_brg']    = $kd_brg;
@@ -2928,6 +2928,7 @@ die();*/
                     $recptid['tgl_tindakan'] = $tm;
                     $recptid['did'] = 46;//$rs_reg->fields['did'];
                     // $recptid['doctor_id_k'] = $nurse_id;
+                    $recptid['id_alat'] = $id_kantong;
 
                     $periode_date = $this->_get_tanggal_periode_tarif($base,$rs_reg->fields['regpid'],$tm);
 
@@ -3801,6 +3802,7 @@ die();*/
                 'VNO_ORDER'     => str_pad($rs->fields('bdid'),6,"0", STR_PAD_LEFT),
                 'NO_ORDER'      => $rs->fields('bdid'),
                 'ACT'           => $cek_pemberian > 0 ? '2' : '1',
+								'VIS_ORDERABLE' => $this->is_orderable($base, $rs->fields['regpid']) != -1 ? 'f' : 't',
             ));
 
             $tpl->parseConcatDynamic('row');
@@ -3843,6 +3845,7 @@ die();*/
         $cb_gol  = $rs_gol->getMenu2('gol_darah_order',$gol_darah,true,false,0,'class="textbox" id="gol_darah_order"');
 
         $tpl->assign(array(
+            'VREGPID'           => $rs->fields['regpid'],
             'VNAMA'             => $rs->fields['nama'],
             'VNO_RM'            => $this->get_medical_record_id($rs->fields['pid']),
             'VTGL_LAHIR'        => $dp->dbtstamp2stringina($rs->fields['date_birth']),
@@ -3995,9 +3998,15 @@ die();*/
         $keterangan       = $this->get_var('keterangan');
         $tgl_now          = date('Y-m-d');
         $bdid             = $this->get_var('bdid');
+        $regpid           = $this->get_var('regpid');
         if($bdid!=''){
-            $kode_pemberian = $base->dbGetone("SELECT kode_pemberian from bank_darah_pemberian where bdid=".$bdid);
+            $kode_pemberian = $base->dbGetOne("SELECT kode_pemberian from bank_darah_pemberian where bdid=".$bdid);
         }
+
+				$is_orderable = $this->is_orderable($base, $regpid);
+				if($is_orderable != 1) {
+					die("<script>alert('Registrasi telah tutup kunjungan!');window.history.back(-1);</script>");
+				}
 
         $base->db->beginTrans();
 
@@ -4073,6 +4082,23 @@ die();*/
                 $ok   = $base->dbQuery($sqli);                
             # end insert ke table retur bank darah - isal      
 
+						$ptid = $base->dbGetOne("SELECT ptid FROM patient_tindakan WHERE regpid = $regpid AND id_alat = '{$id_kantong}'");
+						$sqc = "SELECT bpid FROM bill_patient_row WHERE regpid=? AND bphid='3' AND bill_id=?";
+						$bpid = $base->db->GetOne($sqc,array($regpid,$ptid));
+
+						if($bpid == '') {
+							$ok = true;
+
+							$sql = "INSERT INTO patient_tindakan_backup SELECT ?, now(), ?, * FROM patient_tindakan WHERE ptid=?";
+							if($ok) $ok = $base->db->Execute($sql,array($this->S['userdata']->pid, $ket, $ptid));
+
+							$sql = "DELETE FROM patient_tindakan WHERE ptid=?";
+							if($ok) $ok = $base->db->Execute($sql,array($ptid));
+
+							$sql="DELETE FROM bill_patient_row WHERE bill_id=? AND bphid=3";
+							if($ok) $ok = $base->db->Execute($sql,array($ptid));
+						}
+
             if($ok){
                 $ok = $base->dbQuery("UPDATE bank_darah_pemberian SET is_retur='t' where kode_gk=".$kode_gk." AND no_kantong='".$id_kantong."' and kode_brg='".$kd_brg."' AND bdid=".$bdid);
 
@@ -4122,11 +4148,71 @@ die();*/
 
         while(!$rs->EOF){
             $ok = $base->dbQuery("UPDATE bank_darah_pemberian SET is_retur='f' where kode_pemberian='".$rs->fields['kode_pemberian']."' and kode_gk='".$rs->fields['kode_gk']."' AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
-            $hasil = $base->dbGetone("SELECT hasil from bank_darah_pemberian where kode_pemberian='".$rs->fields['kode_pemberian']."' and kode_gk='".$rs->fields['kode_gk']."' AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
+            $hasil = $base->dbGetOne("SELECT hasil from bank_darah_pemberian where kode_pemberian='".$rs->fields['kode_pemberian']."' and kode_gk='".$rs->fields['kode_gk']."' AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
 
             $ok = $base->dbQuery("UPDATE bank_darah_terima_detail SET hasil=$hasil where kode_gk=".$rs->fields['kode_gk']." AND no_kantong='".$rs->fields['no_kantong']."' and kode_brg='".$rs->fields['kode_brg']."'");
 
-            $rs->movenext();
+					# start autocharge tindakan kantong darah - isal [13 januari 2022]
+					if ($ok) {
+						$kd_brg = $rs->fields['kode_brg'];
+						$ptiid = $base->dbGetone("SELECT ptiid from mst_darah where kode_brg='".$kd_brg."'");
+
+						if ($ptiid > 0) {
+							$rs_tdk = $base->dbQuery("SELECT * FROM patient_tindakan_backup WHERE id_alat = '{$rs->fields['no_kantong']}' ORDER BY ptid DESC LIMIT 1");
+
+							if($rs_tdk->fields['did']==5) $rs_tdk->fields['did']=54;
+							$tm = date('Y-m-d H:i',time());
+
+							$recptid = array();
+							$recptid['regpid'] = $rs_tdk->fields['regpid'];
+							// $recptid['doctor_id'] = $doctor_id;
+							$recptid['doctor_id'] = $rs_tdk->fields['doctor_id'];
+							$recptid['ptiid'] = $ptiid;
+							$recptid['create_id'] = $recptid['modify_id'] = $_SESSION['userdata']->pid;
+							$recptid['jumlah'] = 1;
+							$recptid['is_tub'] = n;
+							//$recptid['tgl_tindakan'] = 'now()';
+							$recptid['tgl_tindakan'] = $tm;
+							$recptid['did'] = 46;
+							// $recptid['doctor_id_k'] = $nurse_id;
+							$recptid['id_alat'] = $rs_tdk->fields['id_alat'];
+
+							$periode_date = $this->_get_tanggal_periode_tarif($base,$rs_tdk->fields['regpid'],$tm);
+
+							// $ttid = $base->dbGetone("SELECT ttid FROM person WHERE pid=".$doctor_id);
+							$ttid = $base->dbGetone("SELECT ttid FROM person WHERE pid=".$rs_tdk->fields['doctor_id']);
+							//$cek_tarif = $base->dbGetOne("SELECT COALESCE(pttid,0) FROM poly_tdk_tarif WHERE hcid=0 AND fgid={$record['fgid']} AND ttid=$ttid AND ptiid=".$ptiid);
+
+							$hcid = $this->get_patient_default_hcid($base, $rs_tdk->fields['regpid']);
+							$fgid = $base->dbGetOne("SELECT fgid FROM regpatient WHERE regpid = {$rs_tdk->fields['regpid']}");
+							$cek_tarif = $base->dbGetOne("SELECT COALESCE(pttid,0)
+															FROM poly_tdk_tarif 
+															WHERE hcid={$hcid} AND fgid=$fgid AND ttid=$ttid AND ptiid = $ptiid 
+																	AND periode_start <= '".$periode_date."' AND COALESCE(tarif_tdk,0) > 0
+																	AND is_active = 't'
+															ORDER BY periode_start DESC
+															LIMIT 1");
+
+							$tdkname = $base->dbGetOne("SELECT tdkname FROM poly_tdk_list WHERE ptiid=$ptiid");
+							$fgname = $base->dbGetOne("SELECT fgname FROM firm_group WHERE fgid = $fgid");
+							$ttname = $base->dbGetOne("SELECT ttname FROM tariff_type WHERE ttid=$ttid");
+
+							if ($cek_tarif==NULL || $cek_tarif==0) {
+                $base->db->rollBackTrans();
+								die('<script language="JavaScript">alert(\'Proses Simpan Gagal! \\nJasa Dokter "'.$tdkname.'" untuk \\nGroup Tarif  "'.$fgname.'" dan Tipe Tarif  "'.$ttname.'" belum disetting.\');window.close();</script>');
+							}
+
+							$recptid['pttid'] = $cek_tarif;
+
+							$sql = "SELECT * FROM patient_tindakan WHERE 1=2";
+							$rs = $base->dbQuery($sql);
+							$newsql = $base->db->getInsertSql($rs, $recptid);
+							$ok = $base->dbQuery($newsql);
+						}
+					}
+					# end autocharge tindakan kantong darah - isal [13 januari 2022]	
+
+					$rs->movenext();
         }
         # end update status retur jadi false - isal
 
@@ -4139,7 +4225,7 @@ die();*/
         $ok = $base->dbQuery("INSERT INTO bank_darah_retur_backup SELECT *,'".$this->S['userdata']->pid."' as user_cancel,'now()' as waktu_cancel FROM bank_darah_retur WHERE kode_retur='".$kode_retur."'");
         $ok = $base->dbQuery("DELETE FROM bank_darah_retur WHERE kode_retur='".$kode_retur."'");        
         # end hapus tabel retur utd bank darah - isal
-            
+
 
         // echo $kode_terima;
         /*-----------------DEBUG-----------------*/

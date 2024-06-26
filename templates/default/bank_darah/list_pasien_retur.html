@@ -1,4 +1,14 @@
 <!-- start bank_darah/list_pasien_retur.html --> 
+<script>
+	function returHandler(el) {
+		if ($(el).data('is_orderable') != 't') {
+			alert("Registrasi pasien telah tutup kunjungan!");
+			return false;
+		}
+		window.location.replace(this.href);
+		return false;
+	}
+</script>
 <style type="text/css">
 	table td img {
 	  float: center;
@@ -73,8 +83,11 @@
 				<td>{VNAMA}</td>
 				<td style="text-align:center">{VDEPARTMENT}</td>
 				<td style="text-align:center">{VJENIS_DARAH}</td>
-				<td style="text-align:center"><a href="?mod=bank_darah&cmd=add_retur_darah&id={NO_ORDER}&act={ACT}" onclick="window.location.replace(this.href);return false;">   
-                      <img src="templates/v5/img/icons/mcu.png" title="Tambah Retur" style="display:{DIS}" style="text-align:center"></a></td>
+				<td style="text-align:center">
+					<a href="?mod=bank_darah&cmd=add_retur_darah&id={NO_ORDER}&act={ACT}" data-is_orderable="{VIS_ORDERABLE}" onclick="returHandler(this);">
+						<img src="templates/v5/img/icons/mcu.png" title="Tambah Retur" style="display:{DIS}" style="text-align:center">
+					</a>
+				</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
 		</tbody>
