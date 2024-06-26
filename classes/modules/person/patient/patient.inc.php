@@ -8747,7 +8747,8 @@ WHERE A.did=0";
                     }
                     $ts_tmp = $base->dbquery("SELECT (CASE WHEN d.kategori_master IS NOT NULL AND d.mmid > 0 THEN c.cost_dr ELSE l.cost_dr END) as cost_dr
 													,(CASE WHEN d.kategori_master IS NOT NULL AND d.mmid > 0 THEN c.sales_rs ELSE l.sales_rs END) as sales_rs
-													, 0 as cost_jp, 0 as cost_other
+													, (CASE WHEN d.kategori_master IS NOT NULL AND d.mmid > 0 THEN c.cost_jp ELSE l.cost_jp END) as cost_jp
+													, 0 as cost_other
 													,(CASE WHEN d.kategori_master IS NOT NULL AND d.mmid > 0 THEN 0 ELSE l.kso END) as kso
                                                 FROM mcu_pasien a
 													  INNER JOIN mcu_paket b ON a.mpid=b.mpid 
@@ -8764,7 +8765,8 @@ WHERE A.did=0";
 					$rec['cost_dr']		= $rs->fields['numcount'] * $ts_tmp->fields['cost_dr'];
 					$rec['cost_jp']		= $rs->fields['numcount'] * $ts_tmp->fields['cost_jp'];
 					$rec['cost_other']	= $rs->fields['numcount'] * $ts_tmp->fields['cost_other'];
-					$rec['sales_rs']	= 0;
+					// $rec['sales_rs']	= 0;
+					$rec['sales_rs']	= $rs->fields['numcount'] * ($ts_tmp->fields['sales_rs'] + $ts_tmp->fields['cost_jp']); // ihsan mcu: sales_rs = sales_rs + cost_jp
 					$rec['kso']			=  $rs->fields['numcount'] * $ts_tmp->fields['kso'];
 					$rec['sales_bahp']	= 0;
 
