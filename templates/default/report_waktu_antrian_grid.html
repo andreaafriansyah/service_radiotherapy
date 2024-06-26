@@ -27,18 +27,24 @@
 function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
 {
 	let stat;
+
 	switch (tipe) {
 		case -1:
 			stat = 'dipanggil';
 			break;
 		case 1:
-			stat = 'siap';
+			stat = 'selesai';
 			break;
 		default:
-			stat = 'selesai';
+			stat = 'siap';
 			break;
 	}
 	var kata = 'Apakah resep ini sudah '+stat+'? ';
+
+	if (tipe != 2 && $('#row-'+kode_trans+' td.wkt_siap b').length > 0) {
+		alert('tidak bisa update waktu obat '+stat+' sebelum update waktu obat siap!');
+		return false;
+	}
 
 	if(confirm(kata)) {
 		$.ajax({

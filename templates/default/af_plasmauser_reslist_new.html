@@ -52,11 +52,11 @@ function addItem(no_antrian,no_rm,nama_pasien,status,plasma,status_baru,vresep,k
   var newCell0  = row.insertCell(0);
     newCell0.align  = "center";
     newCell0.style.verticalAlign = "middle";
-  newCell0.innerHTML = "<font style='font-size:24px;vertical-align:middle;'>"+no_antrian+"</font>";
+  newCell0.innerHTML = "<input type=\"hidden\" id=\"tr-"+kode_trans+"\" value=\""+status_baru+"\" /> <font style='font-size:24px;vertical-align:middle;'>"+no_antrian+"</font>";
     
   var newCell1  = row.insertCell(1);
 	newCell1.classList.add("identitas");
-  newCell1.innerHTML ='<div style="color: #6E8CB6; font-size: 12px; font-weight: bold;">'+nama_pasien+'</div><span style="color: #C67777;">'+no_rm+' / '+vresep+'</span><span style="color: #C67777;">'+waktu_billing+'</span>';
+  newCell1.innerHTML ='<div style="color: #6E8CB6; font-size: 12px; font-weight: bold;">'+nama_pasien+'</div><span style="color: #C67777;">'+no_rm+' / '+vresep+'</span><span style="color: #C67777;">'+(waktu_billing || '-')+'</span>';
   
   var newCell2  = row.insertCell(2);
     newCell2.align  = "center";
@@ -87,6 +87,11 @@ function update_trans(no_rm,no_antrian,tipe, kode_trans = '')
 	else if (tipe == 4)
 	{
 	 	kata = 'Apakah pembuatan resep dari nomor antrian '+no_antrian+' ingin dibatalkan ?';
+	}
+
+	if (tipe == 1 && $('#tr-'+kode_trans).val() == 0) {
+		alert('tidak bisa update waktu obat selesai sebelum update waktu obat siap!');
+		return false;
 	}
 
 	if(confirm(kata))
