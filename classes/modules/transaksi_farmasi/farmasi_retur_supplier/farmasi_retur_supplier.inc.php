@@ -4828,18 +4828,21 @@ class farmasi_retur_supplier extends transaksi_farmasi
               WHERE b.gltid = $gltid AND c.kode_brg = b.kode_brg AND b.vol < 0 AND b.reff_date NOTNULL
               GROUP BY c.nama_brg, b.other_text, b.other_code, a.other_reff_code";
       */
-      $sql = "SELECT c.nama_brg, b.other_text, b.other_code, MIN(b.kode_satuan) AS kode_satuan,
-							SUM(ABS(CASE WHEN b.reff_date ISNULL THEN 0 ELSE b.vol END)) AS vol,
-						  (SUM(b.credit - b.debet) / SUM(ABS(CASE WHEN b.reff_date ISNULL THEN 0 ELSE b.vol END))) AS harga_satuan,
-						  SUM(b.credit - b.debet) AS subtotal,
-						  SUM(d.credit - d.debet) AS ppn,a.other_reff_code
-							FROM gl_transdetail b
-							LEFT JOIN gl_transdetail a ON b.subid = a.gltdid
-							LEFT JOIN gl_transdetail d ON (b.gltid = d.gltid AND b.reff_id = d.subid AND d.vol = 0)
-							JOIN mst_barang c ON (c.kode_brg = b.kode_brg)
-							WHERE b.gltid = $gltid AND b.vol < 0
-							GROUP BY c.nama_brg, b.other_text, b.other_code, a.other_reff_code ";
-		$rs = $base->dbquery($sql);
+ 		 $sql = "SELECT x.*,SUM(y.credit-y.debet) as ppn FROM(SELECT b.gltid,b.kode_brg,c.nama_brg, b.other_text, b.other_code, MIN(b.kode_satuan) AS kode_satuan,
+              SUM(ABS(CASE WHEN b.reff_date ISNULL THEN 0 ELSE b.vol END)) AS vol,
+              (SUM(b.credit - b.debet) / SUM(ABS(CASE WHEN b.reff_date ISNULL THEN 0 ELSE b.vol END))) AS harga_satuan,
+              SUM(b.credit - b.debet) AS subtotal,
+              a.other_reff_code
+              FROM gl_transdetail b
+              LEFT JOIN gl_transdetail a ON b.subid = a.gltdid
+              JOIN mst_barang c ON (c.kode_brg = b.kode_brg)
+              WHERE b.gltid = $gltid AND b.vol < 0
+              GROUP BY b.gltid,b.kode_brg,c.nama_brg, b.other_text, b.other_code, a.other_reff_code
+              )x
+              LEFT JOIN gl_transdetail y ON (x.gltid = y.gltid AND y.vol = 0 AND x.kode_brg = y.kode_brg)
+              GROUP BY x.gltid,x.kode_brg,x.nama_brg, x.other_text, x.other_code,x.kode_satuan,
+              x.vol,x.harga_satuan,x.subtotal,x.other_reff_code";
+ 		$rs = $base->dbquery($sql);
 		
 		if($rs->EOF)
 			$tpl->assign('row','');
