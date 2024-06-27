@@ -18032,7 +18032,8 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
         INNER JOIN gl_coa e ON c.coaid = e.coaid
         LEFT JOIN mst_costumer d ON a.coid = d.coid
         WHERE a.gaaid = ".$gaaid."
-        AND c.coaid = 4398 
+        --AND c.coaid = 4398 
+				AND c.dccid iS NULL AND c.gttid IS NULL
 		";
 
 		$rs_ppn = $base->dbQuery($sql_ppn);
@@ -23878,7 +23879,8 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                         $sql = " SELECT DISTINCT a.*,c.coaid as coaid_piutang,c.ref_text,format_inv(c.ref_id,c.mydate) as inv,format_money(c.myamount-c.total_payment) as outs ,c.mynote
                                 FROM gl_trans a
                                 JOIN gl_transdetail b ON (a.gltid = b.gltid)
-                                JOIN gl_ap_ar c ON (a.reff_id = c.gaaid AND c.coaid = b.coaid)
+                                JOIN gl_ap_ar c ON (a.reff_id = c.gaaid)
+																JOIN mst_costumer d ON (c.coid = d.coid AND b.coaid = d.coaid_ap)
                                 WHERE a.gttid = 63 AND a.cbiid ISNULL
                                 AND c.gaaid IN ($gaaid)";
 
