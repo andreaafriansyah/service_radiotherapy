@@ -2059,7 +2059,7 @@
         $lpids = $r->fields['data_id'];
         $check_tarif = "SELECT d.tarif
                                 FROM laboratory_tarif d
-                                WHERE d.hcid = $hcid and d.lpid = $lpids and d.fgid = 1
+                                WHERE d.hcid = $hcid and d.lpid = $lpids and d.fgid = $fgid
                                   AND DATE(periode_start) <= DATE('$periode_date') AND is_active IS TRUE AND tarif > 0
                                 ORDER BY periode_start DESC
                                 LIMIT 1";
@@ -3966,7 +3966,7 @@
   foreach($lpid_arr_cek as $lpids){
   	$check_tarif = "SELECT d.tarif
                                 FROM laboratory_tarif d
-                                WHERE d.hcid = $hcid and d.lpid = $lpids and d.fgid = 1
+                                WHERE d.hcid = $hcid and d.lpid = $lpids and d.fgid = $fgid
                                   AND DATE(periode_start) <= DATE('$periode_date') AND is_active IS TRUE AND tarif > 0
                                 ORDER BY periode_start DESC
                                 LIMIT 1";
