@@ -58,7 +58,7 @@ class icd extends nurse
 		*/
 		//sql
 		//$sql = "SELECT * FROM icd10".$sql_search." ORDER BY kode";
-    $sql = "SELECT * FROM icd10 a LEFT JOIN icd_diagnosa b ON (a.icddid=b.icddid) WHERE 1=1 ";
+    $sql = "SELECT * FROM icd10 a LEFT JOIN icd_diagnosa b ON (a.icddid=b.icddid) WHERE 1=1 AND icd2010 = 't' ";
     //$sql .= $sqlsearch;	
 	if($this->get_var('by')==0) $sql .= ""; // all
 	elseif($this->get_var('by')==1) $sql .= " AND a.icddid is NULL "; // icd
