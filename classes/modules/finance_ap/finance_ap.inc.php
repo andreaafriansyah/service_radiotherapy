@@ -5816,7 +5816,7 @@ $pilih		= "";
                       ----SUM(b.vol) as vol, sum(b.debet) AS amount
                       ,b.reff_code,a.gttid,
 											ROUND(SUM(COALESCE(c.credit,0))) AS pph,
-                      ROUND(SUM(COALESCE(d.credit,0))) AS diskon,COALESCE(a.other_value,0) as ppn,c.coaid as tax_type
+                      ROUND(SUM(COALESCE(d.credit,0) / d.vol)) AS diskon,COALESCE(a.other_value,0) as ppn,c.coaid as tax_type
                 FROM gl_trans a
                 JOIN gl_transdetail b ON(a.gltid=b.gltid AND ----b.gttid_type=1 AND 
                       b.kode_brg NOTNULL AND 
@@ -5910,7 +5910,7 @@ $pilih		= "";
                     'vharga_satuan' => $rs->fields['harga_satuan'], 
                     'vjumpo' => $rs->fields['banyak'], 
                     'vjum_telah_ap' => $rs->fields['vol_telah_ap'],
-										'vdiskon' => $rs->fields['diskon'],
+										'vdiskon' => ($rs->fields['diskon']) ? $rs->fields['diskon'] : 0,
                     'vpph' => $rs->fields['pph'],
                     'vppn' => $rs->fields['ppn'],
                     'vtax_type' => $rs->fields['tax_type'],
@@ -6393,7 +6393,7 @@ $pilih		= "";
             }
             if($ok){
                 //kalo ada selisih
-                $selisih_wac = ($amount[$id] + $diskon_rp[$id] + $tax_rp_curr[$id]) - ($amountnya_wac);
+                $selisih_wac = ($amount[$id] + ($diskon_rp[$id] * $jumlah[$id]) + $tax_rp_curr[$id]) - ($amountnya_wac);
                 if($selisih_wac <> 0){
                     if($selisih_wac > 0){
 
@@ -6427,6 +6427,7 @@ $pilih		= "";
                 }
 
 								if($diskon_rp[$id] > 0){
+									$diskon_rp[$id] = $diskon_rp[$id] * $jumlah[$id];
                   $is_inpatient = $base->dbGetOne("SELECT is_inpatient FROM spb_gudang_besar WHERE kode_spbgb = '".$kode_po."' ");
                   $kel_brg = $base->dbGetOne("SELECT kel_brg FROM mst_barang WHERE kode_brg = '".$kode_brg[$id]."'");
                   $coa_diskon = $base->dbGetOne("SELECT (CASE WHEN COALESCE('".$is_inpatient."','f') = 't' THEN coa_cogs_inpatient_konsinyasi ELSE coa_cogs_outpatient_konsinyasi END) FROM mst_kel_brg WHERE kel_brg = '".$kel_brg."'");
