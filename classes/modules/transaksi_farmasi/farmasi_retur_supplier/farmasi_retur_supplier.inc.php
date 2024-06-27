@@ -4415,7 +4415,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
 								}else if($cek_rajal == 'outpatient'){
 									$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_RJ' AND allow_post='t'");
 								}else{
-									$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_LOG' AND allow_post='t'")
+									$coaid_ppn = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_LOG' AND allow_post='t'");
 								}
 					 //1 = dari pengirim bray!!!!! 2 = dari penerima bray!!!!!
                 for ($stat = 1; $stat <=3; $stat++)
