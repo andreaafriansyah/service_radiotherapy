@@ -2655,7 +2655,7 @@ WHERE A.did=0";
 		function sub_patient_admit_jalan($base)/*{{{*/
 		{  	
 			//$base->db->debug = true;	
-			 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			 // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				
 		$_SESSION['from']='';
 		$d = new DateParse();
@@ -4800,7 +4800,7 @@ WHERE A.did=0";
 			//if ($vpeid == '') $que = $this->_quereg($base, $dsid, $this->get_var('dd'), $this->get_var('mm'), $this->get_var('yy'), 'f', $peid);
 				
 			//$urutan = $que['quereg'];	
-			$urutan = $base->dbGetOne("SELECT COALESCE(MAX(urutan) , 0)  FROM regpatient_sequence WHERE doc_id = ".$doctor_id." AND dsid = ".$dsid." AND did = ".$did." AND DATE(reg_date) = DATE(NOW())");
+			$urutan = $base->dbGetOne("SELECT COALESCE(MAX(urutan) , 0)+1  FROM regpatient_sequence WHERE doc_id = ".$doctor_id." AND dsid = ".$dsid." AND did = ".$did." AND DATE(reg_date) = DATE(NOW())");
 
 			/*echo "<pre>";
 			print_r($que);
