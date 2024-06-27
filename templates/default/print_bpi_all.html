@@ -41,80 +41,86 @@
 	</div>
 	
 	<h2 class="ctr">Tanda Terima Faktur</h2>	
+		<div id="hhr" class="hlf">
+      <ul>
+          <li><span>Supplier</span>: {SPLY}</li>
+          <li><span>Jatuh Tempo</span>: {DUEDATE}</li>
+        </ul>
+    </div>
 
 	<table width="100%" class="bdr1 pad">
-		<thead>
-			<tr>
-				<th width="5%">No</th>
-				<th>Kode Penerimaan</th>
-				<th>Nomor PO</th>
-				<th>Nomor APP</th>
-				<!--th>Supplier Invoice / No Faktur</th-->
-				<th>Nomor Tagihan</th>
-				<th>Supplier</th>
-				<th>Tgl. A/P</th>
-				<th>Jatuh Tempo</th>
+    <thead>
+      <tr>
+        <th width="5%">No</th>
+        <th>Kode Penerimaan</th>
+        <th>Nomor PO</th>
+        <th>Nomor APP</th>
+        <!--th>Supplier Invoice / No Faktur</th-->
+        <th style="display:none">Nomor Tagihan</th>
+        <th style="display:none">Supplier</th>
+        <th>Tgl. A/P</th>
+        <th style="display:none">Jatuh Tempo</th>
         <th>No Faktur</th>
-				<th>Jumlah</th>
-				<th>Discount</th>
-				<th>Kode Retur</th>
-				<th>Tanggal Retur</th>
-				<th>Retur</th>
-				<th>Down Payment</th>
-				<th>Cicilan</th>
-				<th>PPn</th>
-				<th>PPH 23</th>
-				<th>Materai</th>
-				<th>Biaya Lainnya</th>
-				<th>Total Proses</th>
-			</tr>
-		</thead>
-		<tbody>
+        <th style="display:none">Jumlah</th>
+        <th style="display:none">Discount</th>
+        <th>Kode Retur</th>
+        <th>Tanggal Retur</th>
+        <th>Retur</th>
+        <th>Down Payment</th>
+        <th style="display:none">Cicilan</th>
+        <th style="display:none">PPn</th>
+        <th>PPH 23</th>
+        <th style="display:none">Materai</th>
+        <th style="display:none">Biaya Lainnya</th>
+        <th>Total Proses</th>
+      </tr>
+    </thead>
+    <tbody>
 			<!-- BEGIN DYNAMIC BLOCK: row -->
-			<tr>
-				<td>{VNO}</td>
-				<td>{VGRN}</td>
-				<td>{VPO}</td>
-				<td>{VAPP}</td>
-				<td>{VNO_INVOICE}</td>
-        <td>{VSPLY}</td>
+	      <tr>
+        <td>{VNO}</td>
+        <td>{VGRN}</td>
+        <td>{VPO}</td>
+        <td>{VAPP}</td>
+        <td style="display:none">{VNO_INVOICE}</td>
+        <td style="display:none">{VSPLY}</td>
         <td>{VTGL}</td>
-        <td>{VDUEDATE}</td>
-				<td>{VINV}</td>
-				<td style="text-align: right;">{VAMOUNT}</td>
-				<td style="text-align: right;">{VDISC}</td>
-				<td style="text-align: right;">{VKODERETUR}</td>
-				<td style="text-align: right;">{VTGLRETUR}</td>
-				<td style="text-align: right;">{VRETUR}</td>
-				<td style="text-align: right;">{VDP}</td>
-				<td style="text-align: right;">{VCICILAN}</td>
-				<td style="text-align: right;">{VPPN}</td>
-				<td style="text-align: right;">{VPPH}</td>
-				<td style="text-align: right;">{VMATERAI}</td>
-				<td style="text-align: right;">{VONGKIR}</td>
-				<td style="text-align: right;">{VSUB_AMOUNT}</td>
-			</tr>
-			<!-- END DYNAMIC BLOCK: row -->
-		</tbody>
-		<tfoot>
-			<tr style="font-weight:bold;">
-				<td colspan="9" align="right">Total&nbsp;&nbsp;&nbsp;</td>
-				<td align="right">{VTOTAL}</td>
-				<td align="right">{VTOT_DISC}</td>
-				<td align="right"></td>
-				<td align="right"></td>
-				<td align="right">{VTOT_RETUR}</td>
-				<td align="right">{VTOT_DP}</td>
-				<td align="right">{VTOT_CICILAN}</td>
-				<td align="right">{VTOT_PPN}</td>
-				<td align="right">{VTOT_PPH}</td>
-				<td align="right">{VTOT_MATERAI}</td>
-				<td align="right">{VTOT_ONGKIR}</td>
-				<td align="right">{VSUBTOTAL}</td>
-			</tr>
-		</tfoot>
-	</table>
-	<br>
+        <td style="display:none">{VDUEDATE}</td>
+        <td>{VINV}</td>
+        <td style="text-align: right;display:none">{VAMOUNT}</td>
+        <td style="text-align: right;display:none">{VDISC}</td>
+        <td style="text-align: right;">{VKODERETUR}</td>
+        <td style="text-align: right;">{VTGLRETUR}</td>
+        <td style="text-align: right;">{VRETUR}</td>
+        <td style="text-align: right;">{VDP}</td>
+        <td style="text-align: right;display:none">{VCICILAN}</td>
+        <td style="text-align: right;display:none">{VPPN}</td>
+        <td style="text-align: right;">{VPPH}</td>
+        <td style="text-align: right;display:none">{VMATERAI}</td>
+        <td style="text-align: right;display:none">{VONGKIR}</td>
+        <td style="text-align: right;">{VSUB_AMOUNT}</td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+      <tr style="font-weight:bold;">
+        <td colspan="6" align="right">Total&nbsp;&nbsp;&nbsp;</td>
+        <td align="right" style="display:none">{VTOTAL}</td>
+        <td align="right" style="display:none">{VTOT_DISC}</td>
+        <td align="right"></td>
+        <td align="right"></td>
+        <td align="right">{VTOT_RETUR}</td>
+        <td align="right">{VTOT_DP}</td>
+        <td align="right" style="display:none">{VTOT_CICILAN}</td>
+        <td align="right" style="display:none">{VTOT_PPN}</td>
+        <td align="right">{VTOT_PPH}</td>
+        <td align="right" style="display:none">{VTOT_MATERAI}</td>
+        <td align="right" style="display:none">{VTOT_ONGKIR}</td>
+        <td align="right">{VSUBTOTAL}</td>
+      </tr>
+    </tfoot>
+  </table>
+<br>
 	<table width="100%"  class="pad">
 		<tr>
 			<td align="center" width="50%">Diterima oleh : </td> <td  align="center"> Diserahkan oleh :</td>
