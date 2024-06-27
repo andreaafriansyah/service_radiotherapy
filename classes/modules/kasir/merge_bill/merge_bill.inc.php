@@ -314,7 +314,7 @@ class merge_bill extends kasir
   
   function sub_mergeBillConfirmAct($base)
   {
-//  	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+ 	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
   	$idMerge = $this->get_var('idMerge');
 	$vidMerge = substr($idMerge, 0, -1);
@@ -535,12 +535,12 @@ AND bb.ifirm_id IS NOT NULL
 GROUP BY bb.regpid, bb.pid, bb.no_reg, bb.reg_date, cc.name_real, dd.ifirm_name,
 bb.is_inpatient, ee.class_name, ff.name_short,bb.no_sep
 ORDER BY bb.reg_date  ) x ORDER BY x.confirm_pid = 0 DESC");
-//echo $cek_upj;
-
+		if($cek_upj){
 		if($cek_upj!='' && $cek_upj == 0){	
 			$base->db->RollbackTrans();
-//			die('gagal');
+			die('gagal');
 			die("<script>alert('Merge Gagal, Ada penunjang yang belum di appove oleh UPJ atau Bagian Kasir , Silahkan hubungi bagian terkait');window.close();</script>");
+		}
 		}
 }
 		}
