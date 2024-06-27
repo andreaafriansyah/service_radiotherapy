@@ -100,11 +100,11 @@ class inventory_transaction extends inventory
     if ($data['check_pid'] != false)
     {
       //re-check: pastikan regpid dan pid match
-      $sql = "SELECT pid,is_inpatient FROM regpatient WHERE pid=".intval($data['pid'])." AND regpid=".intval($data['regpid']);
+      $sql = "SELECT pid,is_inpatient,current_dept_nr FROM regpatient WHERE pid=".intval($data['pid'])." AND regpid=".intval($data['regpid']);
       $rs = $base->dbquery($sql);
       $pid = $rs->fields['pid'];
       $rawat_inap = $rs->fields['is_inpatient'];
-
+			$mydept = $rs->fields['current_dept_nr'];
       if ($pid != $data['pid'] && $pid!= 0 && $data['pid'] != 0)
       {
         return $this->rollback_echo_and_return($base,'PID NOT MATCH REGPID', $errtype);
@@ -179,7 +179,7 @@ class inventory_transaction extends inventory
     //===========================================
     //loopbarang
     $rs_gl_d_ins = $base->dbquery("SELECT * FROM gl_transdetail WHERE 1=2");
-    $fields_change = ($rawat_inap=='t')?'coa_cogs_inpatient':'coa_cogs';
+    $fields_change = ($rawat_inap=='t' || $mydept == 18)?'coa_cogs_inpatient':'coa_cogs';
     $ok = true;
     foreach ($data['items'] as $k=>$v)
     {
