@@ -340,7 +340,6 @@ function cek_jum_ap(id,el) {
 
 function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harga_satuan, jumpo, jum_telah_ap, diskon_persen,diskon=0,ppn=0,tax_rp=0,tax_rp_curr=0,tax_type=0, tax=0,ptax='2')
 {
-//alert('tes');
 //    var tblList     = document.getElementById("list_barang");
   //  var tblBody     = tblList.tBodies[0];
 	var tblBody = document.getElementById("detail_list");
@@ -480,7 +479,9 @@ function chTax(id, seq=1) {
 
         }else{
             tax_rp_curr[id].removeAttribute("readonly");
-             tax_rp_curr[id].value=0;
+            if(!tax_rp_curr[id].value){
+							tax_rp_curr[id].value=0;
+							}
             persen_tax[id].style.display = "none";
         }
 
