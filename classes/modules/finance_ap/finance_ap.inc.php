@@ -19018,8 +19018,8 @@ function sub_aging_ap_old($base)/*{{{*/
 		if ($is_excel == 1) 
 		{
 			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename=register_penomoran_excel.xls');
-			$tpl    = $base->_get_tpl('list_finance_ap_payment_xls.html');
+			header('Content-Disposition: attachment; filename=list_finance_ap_payment_detail.xls');
+			$tpl    = $base->_get_tpl('list_finance_ap_payment_detail_xls.html');
 			// CSS. dadan 2006-08-31
 			$filename 	= $base->kcfg['basedir']."/images/style.css";
 			$fd 		= fopen ($filename, "r");
@@ -19098,7 +19098,7 @@ function sub_aging_ap_old($base)/*{{{*/
       
     $p = new TeraNavbar($base,'row');
     $p->show_page_num = false;
-    if ($this->get_var('xls') == 'yes')
+    if ($this->get_var('is_excel') == '1')
     {
       $rs = $base->dbquery($sql); //ngga ada paging
     }

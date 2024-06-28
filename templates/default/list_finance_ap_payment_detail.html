@@ -5,9 +5,16 @@
             $("#legend").slideToggle();
         });
     });
+
+	function excelHandler() {
+		let url = new URLSearchParams($('#frm').attr('action') + '&' + $('#frm').serialize());
+		url.set('mod', 'finance_ap_noheader');
+		url.set('is_excel', '1');
+		window.open('cetak.php?'+url);
+	}
   </script>
 <div class="general-container">
-<FORM METHOD=POST action="{ACTION}" name="login_form" style="width: 100%;" class="forms">
+<FORM METHOD=POST action="{ACTION}" name="login_form" id="frm" style="width: 100%;" class="forms">
   <header>
      <div class="search-toggle">
                 <a href="#" class="fas fa-info-circle"></a>
@@ -51,6 +58,7 @@
     </tr>
   </table>
   <footer>
+  <input class="btn btn-default" name="excel_button" type="button" value=" Excel " onClick="excelHandler();">
   <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onClick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();">
   <!-- end list_finance_ap_payment_detail.html -->
 </footer>
