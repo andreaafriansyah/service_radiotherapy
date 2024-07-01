@@ -929,7 +929,15 @@ class Doctor extends Modules
 								<td>Estimasi Periksa {$rj->fields['spare_time']} Menit</td>
 							</tr>
 							<tr>
-								<td><a href=\"?mod=pop_schedule_doctor&dsid={$rj->fields['dsid']}\" onClick=\"NewWindow(this.href,\'pop_schedule\',900,900,\'yes\');return false;\">{$rj->fields['poe']}</a></td>
+								<td>
+									<a
+										href=\"?mod=pop_schedule_doctor&dsid={$rj->fields['dsid']}\"
+										onClick=\"NewWindow(this.href,\'pop_schedule\',900,900,\'yes\');return false;\"
+										style=\"font-size: 1.25em;\"
+									>
+										{$rj->fields['poe']}
+									</a>
+								</td>
 							</tr>
 							<tr>
 								<td>Kuota JKN [{$rj->fields['kuota_jkn']}]</td>
