@@ -904,7 +904,7 @@ class Doctor extends Modules
                 FROM   doctor_schedule a
                 WHERE  a.pid=".$rd->fields['pid']."
                        AND a.did=".$rs->fields['did']."
-                ORDER BY weekday";
+                ORDER BY weekday, start_hour, start_minute";
         $rj = $base->dbQuery($sqj);
         $onClick = array("","-","-","-","-","-","-","-");
         $onClick = array();
