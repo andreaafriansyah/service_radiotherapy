@@ -136,8 +136,8 @@ function recalculateKuota() {
   let total_minute  = ((hour_end * 60) + minute_end) - ((hour_start * 60) + minute_start);
   let total_kuota   = Math.floor(total_minute / spare_time);
 
-  let kuota_jkn = $('#kuota_jkn').val();
-  let kuota_non_jkn = $('#kuota_non_jkn').val();
+  let kuota_jkn = parseInt($('#kuota_jkn').val());
+  let kuota_non_jkn = parseInt($('#kuota_non_jkn').val());
   if (source == 'jkn') {
     kuota_non_jkn = total_kuota - kuota_jkn;
   } else {
@@ -197,7 +197,7 @@ function chkform_addform(frm)
   let spare_time    = parseInt($('[name="spare_time"]').val());
   let total_minute  = ((hour_end * 60) + minute_end) - ((hour_start * 60) + minute_start);
   let total_kuota   = Math.floor(total_minute / spare_time);
-  let total_kuota_new = $('#kuota_jkn').val() + $('#kuota_non_jkn').val();
+  let total_kuota_new = parseInt($('#kuota_jkn').val()) + parseInt($('#kuota_non_jkn').val());
 
   if (total_kuota < total_kuota_new) {
     let conf = confirm('Total Kuota JKN + Non JKN melebihi total pasien yang dapat diterima dalam jam praktek ini (total waktu praktek / lama periksa per pasien), apakah anda yakin?');

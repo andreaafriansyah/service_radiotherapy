@@ -900,7 +900,7 @@ class Doctor extends Modules
                     WHERE x.weekday=6 AND x.pid={$rd->fields['pid']} AND x.did={$rs->fields['did']}) AS sabtu
                 ";
         */
-        $sqj = "SELECT a.weekday,to_char(a.start_hour,'00')||':'|| to_char(a.start_minute,'00') ||' - '||to_char(a.end_hour,'00') ||':'|| to_char(a.end_minute,'00') AS poe,a.dsid, a.daily_room,a.is_vip
+        $sqj = "SELECT a.weekday,to_char(a.start_hour,'00')||':'|| to_char(a.start_minute,'00') ||' - '||to_char(a.end_hour,'00') ||':'|| to_char(a.end_minute,'00') AS poe,a.dsid, a.daily_room,a.is_vip, a.spare_time, a.kuota_jkn, a.kuota_non_jkn
                 FROM   doctor_schedule a
                 WHERE  a.pid=".$rd->fields['pid']."
                        AND a.did=".$rs->fields['did']."
@@ -912,35 +912,41 @@ class Doctor extends Modules
         {
            $onClick[$rj->fields['weekday']] = '<a href="?mod=pop_schedule_doctor&dsid='.$rj->fields['dsid'].'" onClick="NewWindow(\'this.href\',\'pop_schedule\',900,900,\'yes\');return false;">NaN</a>';
         }
+
         while(!$rj->EOF)
         { 
-
-        	if($rj->fields['is_vip'] == 't'){
-        		$txt_jadwal = "<font color='red'> [Poli Eksekutif]</font>";
-        	}else{
-        		$txt_jadwal = "";
-        	}
 					// memperbaiki tampilan jam
 					$rj->fields['poe'] = str_replace(': ',':',$rj->fields['poe']);
-				
-          if($curr_wd!=$rj->fields['weekday'])
-          {
-            $curr_wd = $rj->fields['weekday'];
-            $onClick[$rj->fields['weekday']] = '<a href="?mod=pop_schedule_doctor&dsid='.$rj->fields['dsid'].'" onClick="NewWindow(this.href,\'pop_schedule\',900,900,\'yes\');return false;">'.$rj->fields['poe'].'</a><br>'.$rj->fields['daily_room'].$txt_jadwal;
-          }
-          else
-          {
-            $onClick[$rj->fields['weekday']] .= '<br><a href="?mod=pop_schedule_doctor&dsid='.$rj->fields['dsid'].'" onClick="NewWindow(this.href,\'pop_schedule\',900,900,\'yes\');return false;">'.$rj->fields['poe'].'</a><br>'.$rj->fields['daily_room'].$txt_jadwal;
-          }
 
-          $sqc = "SELECT a.dsid FROM doctor_schedule a WHERE a.pid=".$rd->fields['pid']." AND a.did=".$rs->fields['did'];
-          $rc = $base->dbQuery($sqc);
-          if($rc->EOF) {
-            $onClick[$rj->fields['weekday']] = '<a href="?mod=pop_schedule_doctor&dsid='.$rj->fields['dsid'].'" onClick="NewWindow(\'this.href\',\'pop_schedule\',900,900,\'yes\');return false;">NaN</a>';
-          }
+					$is_vip = ($rj->fields['is_vip'] == 't') ? "<font color='red'> [Poli Eksekutif]</font>" : '&nbsp;';
+
+					$content_dsid = "<div class=\"card\">
+						<table width=\"100%\">
+							<tr>
+								<td>{$is_vip}</td>
+							</tr>
+							<tr>
+								<td>Estimasi Periksa {$rj->fields['spare_time']} Menit</td>
+							</tr>
+							<tr>
+								<td><a href=\"?mod=pop_schedule_doctor&dsid={$rj->fields['dsid']}\" onClick=\"NewWindow(this.href,\'pop_schedule\',900,900,\'yes\');return false;\">{$rj->fields['poe']}</a></td>
+							</tr>
+							<tr>
+								<td>Kuota JKN [{$rj->fields['kuota_jkn']}]</td>
+							</tr>
+							<tr>
+								<td>Kuota Non JKN [{$rj->fields['kuota_non_jkn']}]</td>
+							</tr>
+							<tr>
+								<td>{$rj->fields['daily_room']}</td>
+							</tr>
+						</table>
+					</div>";
+					$onClick[$rj->fields['weekday']] = $onClick[$rj->fields['weekday']] . $content_dsid;
+
           $rj->movenext();
         }
-        
+
         $tpl->assignDynamic('row',array(
             'NAMA'        => $rd->fields['name_real'],
             'R'           => '',
