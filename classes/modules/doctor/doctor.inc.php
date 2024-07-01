@@ -900,7 +900,7 @@ class Doctor extends Modules
                     WHERE x.weekday=6 AND x.pid={$rd->fields['pid']} AND x.did={$rs->fields['did']}) AS sabtu
                 ";
         */
-        $sqj = "SELECT a.weekday,to_char(a.start_hour,'00')||':'|| to_char(a.start_minute,'00') ||' - '||to_char(a.end_hour,'00') ||':'|| to_char(a.end_minute,'00') AS poe,a.dsid, a.daily_room,a.is_vip, a.spare_time, a.kuota_jkn, a.kuota_non_jkn
+        $sqj = "SELECT a.weekday,to_char(a.start_hour,'00')||':'|| to_char(a.start_minute,'00') ||' - '||to_char(a.end_hour,'00') ||':'|| to_char(a.end_minute,'00') AS poe,a.dsid, a.daily_room,a.is_vip, a.spare_time, COALESCE(a.kuota_jkn, 0) AS kuota_jkn, a.kuota_non_jkn
                 FROM   doctor_schedule a
                 WHERE  a.pid=".$rd->fields['pid']."
                        AND a.did=".$rs->fields['did']."
@@ -918,21 +918,15 @@ class Doctor extends Modules
 					// memperbaiki tampilan jam
 					$rj->fields['poe'] = str_replace(': ',':',$rj->fields['poe']);
 
-					$is_vip = ($rj->fields['is_vip'] == 't') ? "<font color='red'> [Poli Eksekutif]</font>" : '&nbsp;';
+					$is_vip = ($rj->fields['is_vip'] == 't') ? "card-vip" : '';
 
-					$content_dsid = "<div class=\"card\">
+					$content_dsid = "<div class=\"card {$is_vip}\">
 						<table width=\"100%\">
 							<tr>
-								<td>{$is_vip}</td>
-							</tr>
-							<tr>
-								<td>Estimasi Periksa {$rj->fields['spare_time']} Menit</td>
-							</tr>
-							<tr>
-								<td>
+								<td colspan=\"2\" align=\"center\">
 									<a
 										href=\"?mod=pop_schedule_doctor&dsid={$rj->fields['dsid']}\"
-										onClick=\"NewWindow(this.href,\'pop_schedule\',900,900,\'yes\');return false;\"
+										onClick=\"NewWindow(this.href,'pop_schedule',900,900,'yes');return false;\"
 										style=\"font-size: 1.25em;\"
 									>
 										{$rj->fields['poe']}
@@ -940,13 +934,11 @@ class Doctor extends Modules
 								</td>
 							</tr>
 							<tr>
-								<td>Kuota JKN [{$rj->fields['kuota_jkn']}]</td>
+								<td align=\"center\">Kuota JKN</td>
+								<td align=\"center\">{$rj->fields['kuota_jkn']}</td>
 							</tr>
 							<tr>
-								<td>Kuota Non JKN [{$rj->fields['kuota_non_jkn']}]</td>
-							</tr>
-							<tr>
-								<td>{$rj->fields['daily_room']}</td>
+								<td colspan=\"2\">{$rj->fields['daily_room']}</td>
 							</tr>
 						</table>
 					</div>";
