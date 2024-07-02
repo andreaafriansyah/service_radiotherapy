@@ -3802,7 +3802,8 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
                   $nominal = $this->format_money($base,$rs->fields['ar']);
                   $ket = $rs->fields['nama_pasien'];
                   $tgl_bill = date('d M Y',strtotime($rs->fields['bill_date']));
-                  if($ifirm_id!='') $saldo_akhir = $saldo_akhir+$rs->fields['ar'];
+                  //if($ifirm_id!='') 
+									$saldo_akhir = $saldo_akhir+$rs->fields['ar'];
                 } 
                 elseif($rs->fields['gttid_type']=='2'){
                   $nominal = $this->format_money($base,$rs->fields['diskon']); 
