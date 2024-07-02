@@ -25245,6 +25245,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 							JOIN gl_transdetail c ON (a.bprid = c.bprid)
 							WHERE a.bphid IN (16,40)
 							AND a.bpid IS NOT NULL	
+							AND b.current_dept_nr NOT IN (5,18)
 							AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
 							$add_reg
 							GROUP BY b.kode_reg,b.no_reg,(CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) $add_group

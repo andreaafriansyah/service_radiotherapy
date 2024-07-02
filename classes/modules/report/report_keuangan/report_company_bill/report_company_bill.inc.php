@@ -27650,6 +27650,23 @@ if($val['gcid']<>0)
 
 		$gdd = $this->get_var('date_due');
 
+		if($this->get_var('download') == 't'){
+            require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
+            $objReader = PHPExcel_IOFactory::createReader('Excel5');
+            ob_end_clean();
+            $objPHPExcel = $objReader->load("classes/modules/report/report_keuangan/report_company_bill/cek_upload_AR_BPJS.xls");
+
+            header('Content-Type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment;filename="cek_upload_AR_BPJS.xls"');
+            header('Cache-Control: max-age=0');
+
+            $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+
+            $objWriter->save('php://output');
+
+            exit;
+        }
+
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 		$ifirm_jaspel_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_jaspel_bpjs'");
 		$arr_ifirm_bpjs = explode(',', $ifirm_bpjs);
@@ -27717,7 +27734,7 @@ if($val['gcid']<>0)
 	function sub_save_upload_create_ar ($base) /*{{{*/
         {
 
-              if($this->S['userdata']->pid == '1') $base->db->debug = true;
+  //            if($this->S['userdata']->pid == '1') $base->db->debug = true;
 
                 loadClass('Spreadsheet_Excel_Reader');
                 $xls = new Spreadsheet_Excel_Reader;
@@ -27850,7 +27867,7 @@ if($val['gcid']<>0)
                                                                         c.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
                                                                                 cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5
                                                                                         AND bbb.ref_id = a.bpid), 0)) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created,
-                                                        f.tarif_cbg, a.bpid, a.total_discount,c.regpid
+                                                        f.tarif_cbg, a.bpid, a.total_discount,c.regpid,c.is_inpatient
                                                 FROM bill_patient a
                                                 INNER JOIN regpatient c ON a.regpid = c.regpid
                                                 INNER JOIN person d ON c.pid = d.pid
@@ -28213,6 +28230,16 @@ echo '<br>';
                 $id = $rs2->fields['bpid'];
                 $regpidx = $rs2->fields['regpid'];
                 $total_bill = $rs2->fields['total_bill'];
+								$is_inap = $rs2->fields['is_inpatient'];
+
+								if($is_inap == 't'){
+               		$coaid_bpjs_selisih = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_ranap'");
+                  $coaid_selisih_bpjs_minus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_ranap_minus'");
+                }else{
+                  $coaid_bpjs_selisih = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs'");
+                  $coaid_selisih_bpjs_minus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_minus'");
+                }
+
 
 	$rec_bill = array();
                         $sql_check      = $base->dbGetOne("SELECT COUNT(bpid)
