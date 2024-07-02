@@ -2985,7 +2985,7 @@ function _update_soap_file($base, $regpid, $odid)/*{{{*/
                 CASE WHEN b.pid=0 THEN b.nama_bebas ELSE c.name_real END as pname, 
                 --CASE WHEN b.pid=0 THEN b.alamat_bebas ELSE array_to_string(ARRAY[c.addr_str,c.addr_city,c.addr_zip,c.addr_province],' ') END as address,
 								--CASE WHEN b.pid=0 THEN b.alamat_bebas ELSE c.addr_str1 END as address, 
-								CASE WHEN b.pid=0 THEN b.alamat_bebas||'^'||(CASE WHEN b.ifirm_id = 0 OR b.ifirm_id is NULL THEN 'Umum' ELSE j.ifirm_name END)||'^'||a.locid||'^'||b.mobile_nr_bebas ELSE COALESCE(c.addr_str1,c.addr_str)||'^'||(CASE WHEN b.ifirm_id = 0 OR b.ifirm_id is NULL THEN 'Umum' ELSE j.ifirm_name END)||'^'||a.locid||'^'||COALESCE(c.mobile_nr,c.mobile_nr1) END as address,
+								CASE WHEN b.pid=0 THEN b.alamat_bebas||'^'||(CASE WHEN b.ifirm_id = 0 OR b.ifirm_id is NULL THEN 'Umum' ELSE j.ifirm_name END)||'^'||a.locid||'^'||b.mobile_nr_bebas ELSE COALESCE(c.addr_ktp,COALESCE(c.addr_str1,c.addr_str))||'^'||(CASE WHEN b.ifirm_id = 0 OR b.ifirm_id is NULL THEN 'Umum' ELSE j.ifirm_name END)||'^'||a.locid||'^'||COALESCE(c.mobile_nr,c.mobile_nr1) END as address,
               	CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END AS ptype,
                 CASE WHEN b.pid=0 THEN to_char(b.lahir_bebas, 'yyyymmdd')||'000000' ELSE to_char(c.date_birth, 'yyyymmdd')||'000000' END as birth_dt,
                   CASE WHEN (CASE WHEN b.pid=0 THEN b.sex_bebas ELSE c.sex END) = 'm' THEN 1 ELSE 2 END AS sex,

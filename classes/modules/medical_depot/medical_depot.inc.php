@@ -5759,8 +5759,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			khusus tuk wac per gudang tidak bisa dipaksakan tampil, jika dipaksakan nominalnya akan aneh ada yg minus positif kegedean dll
 			makanya sebaiknya tuk nominal sebaiknya disarankan ke user menggunakan all gudang, filter COA
             */
-            //$amount2  = $rs->fields['debminkredit'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
-            $amount2  = $rs->fields['wacc'] * $rs->fields['stok'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
+            $amount2  = $rs->fields['debminkredit'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
+            //$amount2  = $rs->fields['wacc'] * $rs->fields['stok'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
 
             if ($wacc_show == 'f')
             {
@@ -6458,7 +6458,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
  
   function sub_stock_detail($base)/*{{{*/
   {
-  	if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
+  	// if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
     $tpl = $base->_get_tpl('medical_depot_stock_detil.html');
 
     $mode = $this->get_var('mode');
@@ -6689,7 +6689,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 							--JOIN gl_trans ab ON (aa.gltid=ab.gltid /*AND ab.is_posted='t'*/)
 							INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
 							INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg AND cc.is_so='t' AND cc.is_aktif = 't' $addwhere)
-							INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid AND COALESCE(ee.is_fixed_asset,'f')='f')
+							INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid)
 							LEFT JOIN mst_golongan xx ON (xx.kode_golongan=cc.kode_golbrg)
 							LEFT JOIN mst_lokasi ff ON(cc.kode_lokasi=ff.kode_lokasi)
 							LEFT JOIN mst_bentuk kk ON(cc.kode_benbrg=kk.kode_bentuk)
@@ -6827,7 +6827,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                         --JOIN gl_trans ab ON (aa.gltid=ab.gltid /*AND ab.is_posted='t'*/)
                         INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
                         INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg $addwhere)
-                        INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid AND COALESCE(ee.is_fixed_asset,'f')='f' )
+                        INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid)
                         LEFT JOIN mst_golongan xx ON (xx.kode_golongan=cc.kode_golbrg)
 												LEFT JOIN mst_lokasi ff ON(cc.kode_lokasi=ff.kode_lokasi)
 												LEFT JOIN mst_bentuk kk ON(cc.kode_benbrg=kk.kode_bentuk)

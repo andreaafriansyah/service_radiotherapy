@@ -379,9 +379,9 @@ class api_mobile extends Modules
 	 */
 	function check_authorization($base, $return_type) {
     
-		$headers = getallheaders();
-		list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($headers["Authorization"], 6)));
-		//list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
+		// $headers = getallheaders();
+		// list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($headers["Authorization"], 6)));
+		list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
 
 		$req_secret_user 	= $_SERVER['PHP_AUTH_USER'];
 		$req_secret_pass 	= $_SERVER['PHP_AUTH_PW'];
@@ -1052,7 +1052,7 @@ class api_mobile extends Modules
 	
 	function sub_appointment($base) {
 	
-		$base->db->debug=true;
+		// $base->db->debug=true;
 		$dsid = $this->get_var('dsid');
 		$mrid = $this->get_var('mrid');
 		$mrid = $this->unconvert_no_rm($mrid);
@@ -1080,15 +1080,17 @@ class api_mobile extends Modules
 			$asuransi = 't';
 		}
 
+		/*
 		// testing
-		if($dsid == 12) {
+		if(true) {
 			$xdata[0]['status'] = "false";
-                        $xdata[0]['isi'] = 'Jumlah Pasien sudah melebihi kuota maksimal';
-                        $param = array('status' ,'isi');
+			$xdata[0]['isi'] = 'Jumlah Pasien sudah melebihi kuota maksimal';
+			$param = array('status' ,'isi');
 			$jsondata = $this->set_data_json($xdata, $param);
 			header('Content-Type: application/json');
-                	die($jsondata);
+			die($jsondata);
 		}
+		*/
 
 		$check_schedule = $base->dbquery("select pid, did, weekday from doctor_schedule where dsid = {$dsid}");
 		$doc_id = $check_schedule->fields['pid'];
@@ -1256,8 +1258,9 @@ class api_mobile extends Modules
 	      SELECT func_que('".$date." ".$jam_awals ."', '".$date." ".$jam_akhir ."', ".$spare.", ".$dsid.", '".$date."', 't') as rs) a
 	    ");*/
 
-	    $que = $this->_quereg($base, $dsid, date('d', strtotime($date)), date('m', strtotime($date)), date('Y', strtotime($date)), 't', 0);
-	    $myque = $que['quereg'];
+	    // $que = $this->_quereg($base, $dsid, date('d', strtotime($date)), date('m', strtotime($date)), date('Y', strtotime($date)), 't', 0);
+	    // $myque = $que['quereg'];
+			$myque = $base->dbGetOne("SELECT COALESCE(MAX(urutan) , 0)  FROM regpatient_sequence WHERE doc_id = ".$doc_id." AND dsid = ".$dsid." AND did = ".$did." AND DATE(reg_date) = DATE(NOW())");
 
 		// $d = date('dd',strtotime($tgl_janji));
 		// $m = date('mm',strtotime($tgl_janji));

@@ -4385,7 +4385,7 @@ echo '</pre>';
 
 				if ($vg_tipe=='a') { //bill patient 
 					$nilai = $rs->fields['amount'];
-					$nilai_disc = $rs->fields['amount'] > 0 ? $rs->fields['amount']+$rs->fields['discount'] : '';
+					$nilai_disc = $rs->fields['amount'] > 0 || ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) ? $rs->fields['amount']+$rs->fields['discount'] : '';
 					$tot_nilai += $rs->fields['amount'];
 					$tot_per_bphid += $rs->fields['amount'];
 					$tot_asuransi += $rs->fields['potongan'];
@@ -4406,7 +4406,7 @@ echo '</pre>';
 				}
 				elseif ($vg_tipe=='b') { //bill perusahaan
           $nilai = $vins_pay_type == 1 ? $rs->fields['amount'] : $rs->fields['potongan'];
-					$nilai_disc = $rs->fields['potongan'] > 0 || $rs->fields['amount'] > 0 ? ($vins_pay_type == 1 ? $rs->fields['amount']+$rs->fields['discount'] : $rs->fields['potongan']+$rs->fields['discount']) : '';
+					$nilai_disc = $rs->fields['potongan'] > 0 || $rs->fields['amount'] > 0 || ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) ? ($vins_pay_type == 1 ? $rs->fields['amount']+$rs->fields['discount'] : $rs->fields['potongan']+$rs->fields['discount']) : '';
           $tot_nilai += $vins_pay_type == 1 ? $rs->fields['amount'] :  $rs->fields['potongan'];
           $tot_per_bphid += $vins_pay_type == 1 ? $rs->fields['amount'] :  $rs->fields['potongan'];
 					$tpl->assign("DISP2",'none');
@@ -4417,7 +4417,7 @@ echo '</pre>';
 				}
 				elseif ($vg_tipe=='c') { // ALL BILL
 					$nilai = $rs->fields['amount'] + $rs->fields['potongan'];
-					$nilai_disc = $rs->fields['amount'] > 0 || $rs->fields['potongan'] > 0 ? $rs->fields['amount']+$rs->fields['potongan']+$rs->fields['discount'] : '';
+					$nilai_disc = $rs->fields['amount'] > 0 || $rs->fields['potongan'] > 0 || ($rs->fields['numcount'] < 0 && $rs->fields['bphid'] == 16) ? $rs->fields['amount']+$rs->fields['potongan']+$rs->fields['discount'] : '';
 					$tot_nilai += $rs->fields['amount'] + $rs->fields['potongan'];
 					$tot_per_bphid += $rs->fields['amount'] + $rs->fields['potongan'];
 					$tot_asuransi += $rs->fields['potongan'];
@@ -4692,6 +4692,15 @@ echo '</pre>';
         $cond
 				AND bpp.pay_type NOT IN (88) 
 				--and bpp.pay_type not in (3,4) 
+				UNION ALL
+        select bpayid,pembulatan_akhir as amount,depo_amount,20 as pay_type,cc_number
+          ,description,history,fee_cc_rp
+          ,pay_date,assurance_id,change,cc_status_done
+        from bill_patient_payment bpp
+        where bpp.bpid IN ($bpid_all) $addx
+        $cond
+        AND bpp.pay_type IN (1)
+        AND COALESCE(bpp.pembulatan_akhir,0) <> 0
 				";
 		// echo '<pre>'.$sql.'</pre>';
 		$rs_pay = $base->dbquery($sql);
@@ -4779,6 +4788,12 @@ echo '</pre>';
 					case 88 : // type_diskon
                         $title_bayar = $base->getLang('Diskon');
                         break;
+				case 20 : //pembulatan
+            // $title_bayar = $base->getLang('Tunai');
+            $terbilang_tunai = $rs_pay->fields['amount'];
+            $title_bayar = $this->getLang('Pembulatan', $language);
+            break;
+
 				}
 				
 				$nilai_bayarr = $this->_get_format_money_new($nilai_bayar);

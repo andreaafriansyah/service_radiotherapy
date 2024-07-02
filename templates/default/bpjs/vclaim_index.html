@@ -403,7 +403,7 @@
 						if (
 							('{TIPE}' === 'inap' && sep.jnsPelayanan == 2 && sep.poli === 'INSTALASI GAWAT DARURAT') // kondisi pilih SEP untuk regis inap
 							||
-							('{TIPE}' === 'jalan' && sep.jnsPelayanan == 1 && i === 0) // kondisi pilih SEP untuk pascaranap
+							('{TIPE}' === 'jalan' && sep.jnsPelayanan == 1) // kondisi pilih SEP untuk pascaranap
 						) {
 							label = `<p class="sep-click" onclick="selectSEP(this);" data-sep="${btoa(JSON.stringify(sep))}">${sep.noSep}</p>`;
 						}

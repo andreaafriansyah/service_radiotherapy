@@ -3873,14 +3873,14 @@ class webservice_jknv2 extends Modules
 			$waktu = strtotime(date('d-m-Y H:i:s'))*1000; //Waktu realtime
 		}
 		$data = array();
-		$is_checkin_mobile = 'f';
-		if($kode_update == 3 && $cek_is_mobile_jkn != '' && $cek_jkn->fields['is_checkin_jkn'] == 't'){
-			$is_checkin_mobile = 't'; // Jika saatregistrasi JKN Mobile sudah check-in dari HP, maka tidak perlu kirim taskid 3
-		}else{
+		// $is_checkin_mobile = 'f';
+		// if($kode_update == 3 && $cek_is_mobile_jkn != '' && $cek_jkn->fields['is_checkin_jkn'] == 't'){
+		// 	$is_checkin_mobile = 't'; // Jika saatregistrasi JKN Mobile sudah check-in dari HP, maka tidak perlu kirim taskid 3
+		// }else{
 			$data['kodebooking'] = $real_kode_booking;
 			$data['taskid'] = $kode_update;
 			$data['waktu'] = $waktu;
-		}
+		// }
 		//E: Set data_request	
 	}elseif($kode_update == 99 || $kode_update == -4 || $kode_update == -5 || $kode_update == -6 || $kode_update == -7){ // antfarm_jkn (tambah -5) // jknvalidate (tambah -6)  // icare_jkn (tambah -7)
 		if($d_ifirm_id != ''){
@@ -4331,11 +4331,11 @@ class webservice_jknv2 extends Modules
 		VALUES ('".$kode_booking."', '".$kode_update."', ".$data_regpid.", ".$data_pid.", '".$waktu."', '".serialize($data)."', ".$petugas_id.", 'NOW()', ".$petugas_id.", 'NOW()' ".$add_is_non_jkn2.")");
 	}
 
-	if($kode_update == 3 && $is_checkin_mobile == 't'){
-		return false; // di return false jika registrasi JKN sudah checkin dari HP, supaya ga ngirim taskid 3
-	}else{
+	// if($kode_update == 3 && $is_checkin_mobile == 't'){
+	// 	return false; // di return false jika registrasi JKN sudah checkin dari HP, supaya ga ngirim taskid 3
+	// }else{
 		return $ok;
-	}
+	// }
 
   } /*}}}*/
 

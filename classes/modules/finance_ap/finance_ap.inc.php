@@ -5780,7 +5780,7 @@ $pilih		= "";
             'VNAMA_SUPP' => "", 'VDUE_DATE' => "", 'VPO_AMOUNT' => "", 'VSUPP_INVOICE' => "",
             'VCURR_PO' => "", 'VCURR_RATE' => "", 'DUE7' => "", 'DUE14' => "", 'DUE21' => "",
             'DUE30' => "", 'DUE45' => "", 'DUE60' => "", 'VKET_PO' => "", 'VKET_AP' => "",
-            'VPPN_RP' => "", 'VPPN_PERSEN' => "",'VDISKON'=>'0', 'VOTHER_COST' => "", 'VGRAND_TOTAL' => "",
+            'VPPN_RP' => "", 'VPPN_PERSEN' => "0",'VDISKON'=>'0', 'VOTHER_COST' => "", 'VGRAND_TOTAL' => "",
             'HIDE3' => ($act == '2') ? "display:none;" : "", 'HIDE5' =>
             "style='display:none;'", 'VCMD' => ($act == '2') ? "act_update_ap_consignee" :
             "input_ap_consignee_act", 'VACT' => $act, 'VSTATUS' => $status, 'SID' => MYSID));
@@ -5814,16 +5814,20 @@ $pilih		= "";
                        a.reff_date AS tgl_due, b.other_code AS supplier_invoice, a.gcid, a.curr_rate, a.recurring_note AS ket_ap,
                        b.coaid, b.kode_brg,b.kode_satuan, SUM(CASE WHEN b.gttid_type=1 THEN b.vol ELSE 0 END) as vol, ROUND(SUM(b.debet)) AS amount
                       ----SUM(b.vol) as vol, sum(b.debet) AS amount
-                      ,b.reff_code,a.gttid
+                      ,b.reff_code,a.gttid,
+											ROUND(SUM(COALESCE(c.credit,0))) AS pph,
+                      ROUND(SUM(COALESCE(d.credit,0) / d.vol)) AS diskon,COALESCE(a.other_value,0) as ppn,c.coaid as tax_type
                 FROM gl_trans a
                 JOIN gl_transdetail b ON(a.gltid=b.gltid AND ----b.gttid_type=1 AND 
                       b.kode_brg NOTNULL AND 
                                                ----b.kode_satuan NOTNULL AND
                                                b.vol NOTNULL AND coaid <> $coa_selisih_wac)
-                WHERE a.gttid=6 AND a.other_id=2 AND a.gltid={$gltid}
+								LEFT JOIN gl_transdetail c ON (b.gltid = c.gltid AND b.kode_brg = c.kode_brg AND b.gttid_type = 1 AND c.gttid_type=20)
+                LEFT JOIN gl_transdetail d ON (b.gltid = d.gltid AND b.kode_brg = d.kode_brg AND b.gttid_type = 1 AND d.gttid_type=21)
+                WHERE a.gttid=6 AND a.other_id=2 AND a.gltid={$gltid} AND b.gttid_type NOT IN (20,21)
                 GROUP BY kode_po, a.coid, a.gltid, tgl_ap, faktur_pajak, tgl_faktur,
                     tgl_due, supplier_invoice, a.gcid, a.curr_rate, ket_ap, b.coaid, 
-                    b.kode_brg,b.kode_satuan, b.reff_code, a.gttid
+                    b.kode_brg,b.kode_satuan, b.reff_code, a.gttid,c.coaid
         ) a                
         INNER JOIN spb_gudang_besar c ON(a.kode_po=c.kode_spbgb)
         INNER JOIN mst_barang d ON(a.kode_brg=d.kode_brg)
@@ -5905,7 +5909,11 @@ $pilih		= "";
                     'vamount' => $rs->fields['vol']*$rs->fields['harga_satuan'], //$rs->fields['amount'], 
                     'vharga_satuan' => $rs->fields['harga_satuan'], 
                     'vjumpo' => $rs->fields['banyak'], 
-                    'vjum_telah_ap' => $rs->fields['vol_telah_ap']
+                    'vjum_telah_ap' => $rs->fields['vol_telah_ap'],
+										'vdiskon' => ($rs->fields['diskon']) ? $rs->fields['diskon'] : 0,
+                    'vpph' => $rs->fields['pph'],
+                    'vppn' => $rs->fields['ppn'],
+                    'vtax_type' => $rs->fields['tax_type'],
                 ));
 
                 //$subtotal = $subtotal + $rs->fields['amount'];
@@ -6247,6 +6255,9 @@ $pilih		= "";
         $kode_satuan = $this->get_var('kode_satuan');
         $jumlah = $this->get_var('jumlah');
         $amount = $this->get_var('amount');
+				$tax_rp_curr = $this->get_var('tax_rp_curr');
+        $tax_type = $this->get_var('tax_type');
+        //$diskon = $this->get_var('diskon');
 
         $proses = $this->get_var('proses');
         $pid = $this->S['userdata']->pid;
@@ -6264,10 +6275,10 @@ $pilih		= "";
         $note = $this->get_var('ket_ap');
         $ppn_rp = $this->get_var('ppn_rp');
         $other_cost = $this->get_var('other_cost', '0');
-        $diskon = $this->get_var('diskon', '0');
-        $grand_total = $this->get_var('grand_total', '0');
-        $coaid_unbill_konsinyasi = $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_KONSINYASI'");
+				$diskon_rp = $this->get_var('diskon_rp');
 
+				$grand_total = $this->get_var('grand_total', '0');
+        $coaid_unbill_konsinyasi = $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_KONSINYASI'");
         $ok = $base->dbQuery("INSERT INTO header_invoice (tgl_register,tgl_terima_faktur,coid,kwitansi, faktur_pajak, spk,berita_acara, lain_lain, ttb, gcid, register_type, create_id, modify_id, create_time, modify_time, tgl_kembali, nota_retur, keterangan,duedate) 
                               VALUES('".date('Y-m-d',strtotime($tgl_ap))."','".date('Y-m-d',strtotime($tgl_ap))."',$coid,'f','f','f','f','f', 'f', $gcid,'1',$pid,$pid,'now()','now()','$tgl_ap','f','','$tgl_due')");
         
@@ -6292,6 +6303,8 @@ $pilih		= "";
         $gltid = $base->dbGetOne("SELECT currval('gl_trans_gltid_seq')");
         $coa_selisih_wac = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_WAC_DIFFERENCE'");
         $total = 0;
+				$tot_pph = 0;
+        $tot_diskon = 0;
         foreach ($kode_brg as $id => $value)
         {
             if (!$ok)
@@ -6380,7 +6393,7 @@ $pilih		= "";
             }
             if($ok){
                 //kalo ada selisih
-                $selisih_wac = $amount[$id] - ($amountnya_wac);
+                $selisih_wac = ($amount[$id] + ($diskon_rp[$id] * $jumlah[$id]) + $tax_rp_curr[$id]) - ($amountnya_wac);
                 if($selisih_wac <> 0){
                     if($selisih_wac > 0){
 
@@ -6412,6 +6425,46 @@ $pilih		= "";
                     }
 
                 }
+
+								if($diskon_rp[$id] > 0){
+									$diskon_rp[$id] = $diskon_rp[$id] * $jumlah[$id];
+                  $is_inpatient = $base->dbGetOne("SELECT is_inpatient FROM spb_gudang_besar WHERE kode_spbgb = '".$kode_po."' ");
+                  $kel_brg = $base->dbGetOne("SELECT kel_brg FROM mst_barang WHERE kode_brg = '".$kode_brg[$id]."'");
+                  $coa_diskon = $base->dbGetOne("SELECT (CASE WHEN COALESCE('".$is_inpatient."','f') = 't' THEN coa_cogs_inpatient_konsinyasi ELSE coa_cogs_outpatient_konsinyasi END) FROM mst_kel_brg WHERE kel_brg = '".$kel_brg."'");
+                  $sql = "INSERT INTO gl_transdetail
+                                (gltid,gttid ,coaid ,vol ,kode_satuan
+                                    , credit ,credit_curr, curr_rate, gcid
+                                    , detailnote ,modify_id,create_id ,trans_date ,kode_brg ,
+                                coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code)
+                            VALUES
+                            (" . $gltid . ",6," . $coa_diskon . "," . $jumlah[$id] . ",'" . $kode_satuan[$id] .
+                            "'," .$diskon_rp[$id] . "," . $diskon_rp[$id] . "," . $curr_rate . "," . $gcid . ",
+                                'DISKON A/P Purchasing Consignee PO#" . $kode_po . " FAKTUR#" . $faktur_pajak .
+                            " BRG#" . $kode_brg[$id] . " " . $nama_brg[$id] . " " . $jumlah[$id] . $kode_satuan[$id] . " " . $amount[$id] . "'
+                            ," . $pid . "," . $pid . ",'" . $tgl_ap . "','" . $kode_brg[$id] . "'
+                            ," . $coid . ",21,'" . $tgl_faktur . "','" . $supp_invoice . "','" . $faktur_pajak ."','" . $kode_po . "')";
+                        $ok = $base->dbQuery($sql);
+//                        $tot_diskon += $diskon_rp[$id];
+//                        echo $tot_diskon;
+                }
+
+                if($tax_rp_curr[$id] > 0){
+                  $sql = "INSERT INTO gl_transdetail
+                                (gltid,gttid ,coaid ,vol ,kode_satuan
+                                    , credit ,credit_curr, curr_rate, gcid
+                                    , detailnote ,modify_id,create_id ,trans_date ,kode_brg ,
+                                coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code)
+                            VALUES
+                            (" . $gltid . ",6," . $tax_type[$id] . "," . $jumlah[$id] . ",'" . $kode_satuan[$id] .
+                            "'," .$tax_rp_curr[$id] . "," . $tax_rp_curr[$id] . "," . $curr_rate . "," . $gcid . ",
+                                'PPH A/P Purchasing Consignee PO#" . $kode_po . " FAKTUR#" . $faktur_pajak .
+                            " BRG#" . $kode_brg[$id] . " " . $nama_brg[$id] . " " . $jumlah[$id] . $kode_satuan[$id] . " " . $amount[$id] . "'
+                            ," . $pid . "," . $pid . ",'" . $tgl_ap . "','" . $kode_brg[$id] . "'
+                            ," . $coid . ",20,'" . $tgl_faktur . "','" . $supp_invoice . "','" . $faktur_pajak ."','" . $kode_po . "')";
+                        $ok = $base->dbQuery($sql);
+                  $tot_pph += $tax_rp_curr[$id];
+
+                }
             }
 
             /*$sql = "INSERT INTO gl_transdetail 
@@ -6433,8 +6486,19 @@ $pilih		= "";
         {
             if ($ok)
             {
+								$cek_ranap = $base->dbGetOne("SELECT is_inpatient FROM spb_gudang_besar WHERE kode_spbgb = '".$kode_po."' ");
+                $cek_log = $base->dbGetOne("SELECT '".$kode_po."' LIKE '%LOG%'");
+                if($cek_log == 't'){
+                  $coaid = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_LOG' AND allow_post='t'");
+                }else{
+                  if($cek_ranap == 't'){
+                    $coaid = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'");
+                  }else{
+                    $coaid = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_RJ' AND allow_post='t'");
+                  }
+                }
                 //$coaid = $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_PPN_MASUK'");
-								$coaid = $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_KONSINYASI'");
+								//$coaid = $base->dbGetOne("SELECT coaid FROM gl_coa where default_account='MY_KONSINYASI'");
                 $sql = "INSERT INTO gl_transdetail 
                         (gltid,gttid ,coaid ,debet ,debet_curr, curr_rate, detailnote ,modify_id,create_id ,trans_date ,gcid ,
                         coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code) 
@@ -6473,7 +6537,7 @@ $pilih		= "";
             }
         }
 
-        if ($diskon > 0)
+        /*if ($diskon > 0)
         {
             if ($ok)
             {
@@ -6493,7 +6557,7 @@ $pilih		= "";
 
                 $ok = $base->dbQuery($sql);
             }
-        }
+        }*/
 
         if ($ok)
         {
@@ -12554,7 +12618,7 @@ $pilih		= "";
 
   function sub_popup_select_po_consignee($base) /*{{{*/
     {
-        if($this->S['userdata']->pid=='1')$base->db->debug = true;
+//        if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_select_po_consignee.html');
         $tpl->defineDynamicBlock(array('row'));
 
@@ -12933,10 +12997,10 @@ $pilih		= "";
     $kode_brg = str_replace(",","','",$kode_brg);
     
     $sql ="SELECT a.kode_brg, c.nama_brg, a.banyak AS jumpo, COALESCE(b.sisa,0) AS jumlah_terjual, 
-                  a.harga_satuan-COALESCE(f.diskon,0) as harga_satuan,f.ppn, a.kode_satuan, e.coa_cogs_ap_konsinyasi AS coaid, COALESCE(d.vol_telah_ap,0) AS vol_telah_ap,
+                  a.harga_satuan-COALESCE(f.diskon,0) as harga_satuan,g.ppn, a.kode_satuan, e.coa_cogs_ap_konsinyasi AS coaid, COALESCE(d.vol_telah_ap,0) AS vol_telah_ap,
                   (a.banyak - COALESCE(d.vol_telah_ap,0)) AS jum_belum_po,
                   (CASE WHEN COALESCE(b.sisa,0)*-1 < (a.banyak - COALESCE(d.vol_telah_ap,0)) THEN COALESCE(b.sisa,0)    
-                   ELSE a.banyak - COALESCE(d.vol_telah_ap,0) END) AS vol_sisa
+                   ELSE a.banyak - COALESCE(d.vol_telah_ap,0) END) AS vol_sisa,COALESCE(a.discount_rp,0) as discount_rp
             FROM spb_gudang_besar_d a
             INNER JOIN
                   (      
@@ -12971,6 +13035,7 @@ $pilih		= "";
          WHERE aa.gttid=5
          AND aa.other_reff_code='$kodepo' GROUP BY aa.kode_brg
      ) f ON (a.kode_brg=f.kode_brg)
+		 INNER JOIN spb_gudang_besar g ON (a.po_id = g.po_id)
             WHERE a.po_id=$po_id AND COALESCE(b.sisa,0)*-1 > 0";
  
     #die("<pre>$sql</pre>");
@@ -15311,7 +15376,7 @@ function sub_aging_ap_old($base)/*{{{*/
                 ,c.nama_supp AS coname
                 ,coalesce(d.other_id||' - ','')|| d.name_real AS nama
                 ,f.disc AS disc_rp, f.ppn, f.other_cost AS bi_materai, f.pph, f.ongkir
-                ,f.tot_inv, f.gltid, h.no_invoice,f.ots_dp, f.cicilan,f.retur,x.retur_detail,x.kode_retur,x.tgl_retur, get_name(h.create_id) AS user_create
+                ,f.tot_inv, f.gltid, h.no_invoice,f.invs,f.ots_dp, f.cicilan,f.retur,x.retur_detail,x.kode_retur,x.tgl_retur, get_name(h.create_id) AS user_create
                 , g.other_reff_code,g.reff_code as no_app
             FROM header_invoice h  
                 INNER JOIN gl_ap_ar a ON(a.id_group=h.hiid)
@@ -15328,8 +15393,9 @@ function sub_aging_ap_old($base)/*{{{*/
                     abs(sum(case when a.gttid_type=3 then (a.debet-a.credit) else 0 end)) as ppn,
                     abs(sum(case when a.gttid_type=4 then (a.debet-a.credit) else 0 end)) as ongkir,
                     abs(sum(case when a.gttid_type=5 then (a.debet-a.credit) else 0 end)) as other_cost,
+										abs(sum(case when a.gttid_type=6 then (a.credit-a.debet) else 0 end)) as invs,
                     abs(sum(case when a.gttid_type=7 then (a.credit-a.debet) else 0 end)) as pph,
-                    (sum(case when a.gttid_type in (8) then (a.debet-a.credit) else 0 end)) as ots_dp,
+                    (sum(case when a.gttid_type in (8) AND a.coaid NOT IN (6129) then (a.debet-a.credit) else 0 end)) as ots_dp,
                     (sum(case when a.gttid_type=9 then (a.debet-a.credit) else 0 end)) as cicilan,
                     abs(sum(case when a.gttid_type=20 then (a.credit-a.debet) else 0 end)) as retur
                   from gl_transdetail a
@@ -15394,9 +15460,13 @@ function sub_aging_ap_old($base)/*{{{*/
       $bi_materai = $rs->fields['bi_materai'];
       $pph = $rs->fields['pph'];
       $ongkir = $rs->fields['ongkir'];
-      
-      $sub_myamount = $myamount-$disc_rp+$ppn+$bi_materai+$ongkir;
-      $sub_myamount = $sub_myamount+$ots_dp+$cicilan-$retur-$pph;
+     
+		 	if($this->get_var('darimana')=='konsi'){
+        $sub_myamount = $rs->fields['invs'];
+      }else{
+	      $sub_myamount = $myamount-$disc_rp+$ppn+$bi_materai+$ongkir;
+  	    $sub_myamount = $sub_myamount+$ots_dp+$cicilan-$retur-$pph;
+			}
       
       $disc_txt = $this->format_money($base,$disc_rp, false, 0);
       $retur_txt = $this->format_money($base,$retur, false, 0);

@@ -282,6 +282,10 @@ function set_tarif(){
         NewWindow('?mod=view_bill_controller_popup&cmd=setting_tarif&pid={PID}&regpid={REGPID}&{SID}', 'reg_info', 850, 500, 'yes');
 }
 
+function pilih_komponen(){
+        NewWindow('?mod=view_bill_controller_popup&cmd=pilih_komponen&pid={PID}&regpid={REGPID}&{SID}', 'reg_info', 850, 500, 'yes');
+}
+
 function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
 {   
     vTotalHarga = mygrid.cells(rId,idxTotalHarga).getValue();
@@ -771,7 +775,7 @@ function change_kelas_perawatan(jkid)
     return true;
 }
 
-function changeBiayaPelayanan(bphid,kode_transs)
+function changeBiayaPelayanan(bphid,kode_transs,list_bprid=0)
 {
 	var vkode_trans = '';
 	if (kode_transs != 0) 
@@ -779,7 +783,7 @@ function changeBiayaPelayanan(bphid,kode_transs)
 	else
 		vkode_trans = kode_transs;
 
-	
+	document.getElementById('list_bprid').value = list_bprid;
 	if(bphid=='16' || bphid=='40') {
 		$.post("?mod=view_bill_controller&cmd=get_sel_resep&{SID}",{bphid:bphid,regpid:{regpid},kode_trans:vkode_trans},
 			function(data){
@@ -801,7 +805,7 @@ function changeBiayaPelayanan(bphid,kode_transs)
 	}
 	*/
 	
-    url = "xml_page.php?mod={mod}&cmd={cmd}&regpid={regpid}&jkid={jkid}&bphid_sel="+bphid+"&bphid_all="+bphid_all+"&kode_trans_sel="+vkode_trans+"&mode=1&{SID}";
+    url = "xml_page.php?mod={mod}&cmd={cmd}&regpid={regpid}&jkid={jkid}&bphid_sel="+bphid+"&bphid_all="+bphid_all+"&list_bprid="+list_bprid+"&kode_trans_sel="+vkode_trans+"&mode=1&{SID}";
     if(bphid == 0)
     {
         mygrid.loadXML(url, function(){
@@ -1261,7 +1265,7 @@ $(document).ready(function(){
             <style>#biaya_pelayanan select{float:left;width: 50%;}</style>
             <fieldset class="thd">
                 <div id="biaya_pelayanan">
-                    {SELECT_BPHID}<font id="div_sel_resep">{SELECT_RESEP}</font>
+                    {SELECT_BPHID}<font id="div_sel_resep">{SELECT_RESEP}</font><input type="button" style="" value="PILIH KOMPONEN" onclick="pilih_komponen();" class="btn btn-default"/>
 
                     <!-- setup723, combo obat23 -->
                     <text>
@@ -1286,7 +1290,7 @@ $(document).ready(function(){
     			</tr>
     		</table>
     	<!-- END DYNAMIC BLOCK: block_keuangannote -->
-
+			<input type="hidden" name="list_bprid" id="list_bprid" value="0"/>
     	<input name="regpid" type="hidden" value="{regpid}" />
     	<input name="pid" type="hidden" value="{pid}" />
     	<input name="ifirm_id" type="hidden" value="{ifirm_id}" />

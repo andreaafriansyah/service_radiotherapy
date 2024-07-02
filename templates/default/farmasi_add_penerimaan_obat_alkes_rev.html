@@ -909,6 +909,13 @@ function changeAsalBayar() {
 	    document.getElementById("no_po").value="";
 		document.getElementById("po_id").value="";
 	}
+
+	if(asal_bayar=='4'){
+      document.getElementById("ppn_persen").style.display="none";
+    }else{
+      document.getElementById("ppn_persen").style.display="";
+    }
+
     
     //reset to default data 
     document.getElementById('gcid').value          = '1';
@@ -1467,7 +1474,7 @@ function run_pkp_asset(){
                 <select id="asal_bayar" name="asal_bayar" onchange="changeAsalBayar();" {OFF}>
                    <option value="1" {ASAL_PO}>PO</option>
                    <option value="2" {ASAL_TANPA_PO}>Tanpa PO</option>
-                   <option value="3" {ASAL_KONSINYASI_PO}>Konsinyasi PO</option>
+                   <!--option value="3" {ASAL_KONSINYASI_PO}>Konsinyasi PO</option-->
                    <option value="4" {ASAL_KONSINYASI_NONPO}>Konsinyasi Tanpa PO</option>
                    <option value="5" {ASAL_DONASI} style="display:none">Donasi</option>
                 </select>

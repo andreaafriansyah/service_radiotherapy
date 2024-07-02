@@ -1898,11 +1898,11 @@ class doctor_ap extends modules
   
   
   	// COMBO dokter
-  	if($cbiid!=0)
+/*  	if($cbiid!=0)
 	{
 		$add_table = " , ap_medical_service b";
 		$add_filter = " AND a.pid=b.pid";
-	}
+	}*/
 	
 	$sql = "SELECT  DISTINCT a.nama,a.pid
 				FROM    list_dokter a  $add_table
@@ -5861,9 +5861,9 @@ class doctor_ap extends modules
               FROM ap_medical_service a, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id), person h
               WHERE a.pid = $doc_id AND a.status = 0 AND a.amount_paid < a.amount AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
-              ORDER BY f.bpid, a.amount";
+              ORDER BY COALESCE(i.fgid,1),f.bpid, a.amount";
     } else {
-        $sql_not_pay = "SELECT f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
+        $sql_not_pay = "SELECT COALESCE(k.fgname,'UMUM') as fgname,f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
                   (a.amount_gross) AS myamount_gross, i.ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi, g.is_inpatient,
                   (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
                   bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' ELSE j.class_name END) AS kelas
@@ -5881,16 +5881,17 @@ class doctor_ap extends modules
                   GROUP BY doctor_id, bpid, input_date, cost_dr, a.description
                   ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
                 LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
-                LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid), person h
+                LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
+								LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
                 WHERE a.amsid = b.ref_id AND a.pid = $doc_id AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e, cashbank_inout f 
                     WHERE e.cbiid=f.cbiid AND f.cbitype=4 AND e.cbid_type IS NULL) AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
-                ORDER BY (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) DESC, g.is_inpatient, f.bpid, a.amount";
+                ORDER BY COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";
 
       if($is_rekap == 'yes'){
-        $sql = "SELECT x.bill_date,x.name_real,x.ifirm_name,x.kelas,x.description, x.no_reg,x.mrno,COUNT(x.description) as qty ,SUM(x.jkp) as jkp, SUM(x.cost_dr) as cost_dr
+        $sql = "SELECT x.fgname,x.bill_date,x.name_real,x.ifirm_name,x.kelas,x.description, x.no_reg,x.mrno,COUNT(x.description) as qty ,SUM(x.jkp) as jkp, SUM(x.cost_dr) as cost_dr
                 FROM(
-                SELECT f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
-                (a.amount_gross) AS myamount_gross, COALESCE(i.ifirm_name,'PRIBADI') as ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi, g.is_inpatient,
+                SELECT COALESCE(k.fgname,'UMUM') as fgname,g.is_inpatient,COALESCE(i.fgid,1) as fgid,f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
+                (a.amount_gross) AS myamount_gross, COALESCE(i.ifirm_name,'PRIBADI') as ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi,
                 (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
                 bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' ELSE j.class_name END) AS kelas
                 ,(CASE WHEN a.status > 0 THEN 't' ELSE 'f' END) as is_verif
@@ -5909,13 +5910,15 @@ class doctor_ap extends modules
                 GROUP BY doctor_id, bpid, input_date, a.description
                 ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
-              LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid), person h
+              LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
+							LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
               WHERE a.amsid = b.ref_id AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
-              ORDER BY (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) DESC, g.is_inpatient, f.bpid, a.amount
+              ORDER BY g.is_inpatient,COALESCE(i.fgid,1), f.bpid, a.amount
               ) x 
-              GROUP BY x.bill_date,x.name_real,x.ifirm_name,x.kelas,x.description, x.no_reg,x.mrno";  
+              GROUP BY x.bill_date,x.name_real,x.ifirm_name,x.kelas,x.description, x.no_reg,x.mrno,x.is_inpatient,x.fgid,x.fgname
+							ORDER BY x.fgid,x.is_inpatient ";  
       }else{
-        $sql = "SELECT f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
+        $sql = "SELECT COALESCE(k.fgname,'UMUM') as fgname,f.bill_date, a.*, b.debet, f.bill_type || '-' || f.bill_no AS billno, format_rm(g.pid) AS mrno, (CASE WHEN g.pid = 0 THEN g.nama_bebas ELSE h.name_real END) as name_real, g.no_reg,
                 (a.amount_gross) AS myamount_gross, COALESCE(i.ifirm_name,'PRIBADI') as ifirm_name, (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi, g.is_inpatient,
                 (SELECT x.bpayid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.pay_type = 2 AND x.cc_status_done <> '2' LIMIT 1) AS cc,
                 bil.tanggal_input, bil.cost_dr, bil.description, bil.jkp, (CASE WHEN g.current_bed_nr IS NULL THEN 'RAWAT JALAN' ELSE j.class_name END) AS kelas
@@ -5935,9 +5938,10 @@ class doctor_ap extends modules
                 GROUP BY doctor_id, bpid, input_date , a.description
                 ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
-              LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid), person h
+              LEFT JOIN vhotel_allbed j ON (g.current_bed_nr = j.hbid)
+							LEFT JOIN firm_group k ON (i.fgid = k.fgid), person h
               WHERE a.amsid = b.ref_id AND b.cbiid = ".$cbiid." AND b.cbid_type IS NULL AND a.bpid = f.bpid AND f.regpid = g.regpid AND g.pid = h.pid
-              ORDER BY (CASE WHEN g.ifirm_id > 0 THEN 't' ELSE 'f' END) DESC, g.is_inpatient, f.bpid, a.amount";  
+              ORDER BY  COALESCE(i.fgid,1),g.is_inpatient, f.bpid, a.amount";  
       }
       
     }
@@ -6025,6 +6029,7 @@ class doctor_ap extends modules
     $vno = 1;
     $total_gross = 0;
     $total_cc = 0;
+		$first = 1;
     $is_asuransi = $is_rawat = $is_verif = "";
     while (!$rs->EOF) {
       if (floatval($rs->fields['bpjs_real_amount']) <> 0) {
@@ -6039,15 +6044,24 @@ class doctor_ap extends modules
       } else
         $jkp = $rs->fields['jkp'];
 
-      if($is_asuransi != $rs->fields['is_asuransi'])
+//      if($is_asuransi != $rs->fields['is_asuransi'])
+			if($first ==1){
         $pelunasan = '<tr><td colspan="9" class="label td_border">'.($is_asuransi == 't' ? $base->getLang('PELUNASAN PERIODE SEBELUMNYA') : $base->getLang('PELUNASAN BULAN INI')).'</td></tr>';
+				$first = 2;
+			}
       else
         $pelunasan = '';
 
-      if ($is_rawat != $rs->fields['is_asuransi'].$rs->fields['is_inpatient'])        
+      //if ($is_rawat != $rs->fields['is_asuransi'].$rs->fields['is_inpatient'])        
+			if($is_rawat != $rs->fields['is_inpatient'])
         $typerawat = '<tr><td colspan="9" class="label td_border">'.($rs->fields['is_inpatient'] == 't' ? $base->getLang('RAWAT INAP') : $base->getLang('RAWAT JALAN')).'</td></tr>';
       else
         $typerawat = '';
+
+			if($fgid != $rs->fields['fgname']){
+        $fgname = '<tr><td colspan="9" class="label td_border">'.$rs->fields['fgname'].'</td></tr>';
+      }else
+        $fgname = '';
 
       if ($is_verif != $rs->fields['is_asuransi'].$rs->fields['is_inpatient'].$rs->fields['is_verif'])        
         $pelunasan_verif = '<tr><td colspan="9" class="label td_border">'.($rs->fields['is_verif'] == 't' ? $base->getLang('YANG SUDAH DI VERIF DAN SUDAH DIBAYAR') : $base->getLang('YANG SUDAH DI VERIF DAN BELUM DIBAYAR')).'</td></tr>';
@@ -6071,6 +6085,7 @@ class doctor_ap extends modules
         'VJUMLAH'         => $this->format_money($base, $cost_dr),
         'PELUNASAN'       => $pelunasan,
         'TYPERAWAT'       => $typerawat,
+				'FGNAME'					=> $fgname,
         'DISP_REKAP'      => ($is_rekap == 'yes') ? 'display:none;' : '',
           'DISP_REKAP2'     => ($is_rekap == 'no') ? 'display:none;' : '',
         'PELUNASAN_VERIF' => $pelunasan_verif,
@@ -6078,7 +6093,9 @@ class doctor_ap extends modules
       ));
 
       $is_asuransi = $rs->fields['is_asuransi'];
-      $is_rawat = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'];
+      //$is_rawat = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'];
+			$is_rawat = $rs->fields['is_inpatient'];
+			$fgid = $rs->fields['fgname'];
       $is_verif = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'].$rs->fields['is_verif'];
       $total_cc += ($rs->fields['cc'] > 0) ? $cost_dr : 0;
       $total_gross += $jkp;

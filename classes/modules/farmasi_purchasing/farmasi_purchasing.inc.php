@@ -479,7 +479,7 @@ class farmasi_purchasing extends modules
 					-1 => 'Validasi Pembelian Logisitk Umum',
 					1 => 'Formulir Logistik Umum',
 					2 => 'Formulir K.A Dept Umum',
-					3 => 'Formulir K.A DIV SDM dan Umum',
+					3 => 'Formulir K.A. DIV Keuangan',
 					// 4 => 'FORMULIR DIREKTUR RS',
 				),
 			);
@@ -7115,7 +7115,7 @@ class farmasi_purchasing extends modules
                 'VNAMA_ITEM'  => strtoupper($rs->fields['nama_brg']),
                 'VHARGA'      => $harga,
                 'VJML'        => $rs->fields['banyak'],
-                'VTERBILANG'  => $base->money2string($rs->fields['banyak']),
+                'VTERBILANG'  => $base->money2string($rs->fields['banyak'], $_SESSION['language']),
                 'VSATUAN'     => $rs->fields['kode_satuan'],
                 'VKONVERS'    => $this->get_list_satuan($base, $rs->fields['kode_brg']),
                 'VSAT_SM'     => $rs->fields['sat_kecil'],
@@ -9112,6 +9112,14 @@ class farmasi_purchasing extends modules
     else
       $tpl = $base->_get_tpl('report_lead_time_pr.html');
 
+		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
+			$db = $base->db; // simpan state $base->db ke variabel sementara
+			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+			$base->dbQuery("set statement_timeout=0"); // no timeout
+			$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+
     $dp = New DateParse;
     $tpl->defineDynamicBlock('row');
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
@@ -9145,7 +9153,7 @@ class farmasi_purchasing extends modules
 				-1 => 'Validasi Pembelian Logisitk Umum',
 				1 => 'Formulir Logistik Umum',
 				2 => 'Formulir K.A Dept Umum',
-				3 => 'Formulir K.A DIV SDM dan Umum',
+				3 => 'Formulir K.A. DIV Keuangan',
 				// 4 => 'FORMULIR DIREKTUR RS',
 			),
 		);
@@ -9284,9 +9292,6 @@ class farmasi_purchasing extends modules
 		WHERE 1=1 AND b.is_purchase IS TRUE {$addsql}
 		ORDER BY b.tgl_spbgk DESC";
 
-    $base->dbQuery2("set statement_timeout=0"); // no timeout
-		$base->dbQuery2("set work_mem to '1GB'"); // set work memory
-
     if (!empty($this->P)) $arr = $this->P;
     elseif (!empty($this->Q)) $arr = $this->Q;
 
@@ -9304,10 +9309,8 @@ class farmasi_purchasing extends modules
     $maxnum = $base->kcfg['maxnum'];
     $p->show_page_num = false; // ngga ada paging
 
-    if ($excel == 't' || $prn == 't') $rs = $base->dbQuery2($sql);
-    else $rs = $p->Execute2($sql, $maxnum, $maxnum);
-
-		$base->dbQuery2("set work_mem to DEFAULT"); // set back to DEFAULT
+    if ($excel == 't' || $prn == 't') $rs = $base->dbQuery($sql);
+    else $rs = $p->Execute($sql, $maxnum, $maxnum);
 
     $l = "";
     $links = $p->getlinks("all","on");
@@ -9416,6 +9419,11 @@ class farmasi_purchasing extends modules
       $tpl->parseConcatDynamic('row');
       $rs->MoveNext();
     }
+
+		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
+			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+			$base->db = $db; // kembalikan variabel $base->db ke state awal
+		}
 
     $this->tpl = $tpl;
   } /*}}}*/

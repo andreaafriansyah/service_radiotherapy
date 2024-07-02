@@ -2271,12 +2271,13 @@ class rekap_ap_dokter extends keuangan
 	
 	if($doctor_id != '') $sql_where .= " AND (a.doctor_id = ".$doctor_id." OR a.doctor_id_old = ".$doctor_id.") ";
 	
-	$sql = "SELECT a.*,b.name_real as dokter,c.name_real as dokter_lama,d.input_date as tgl_tindakan,e.pid,e.no_reg
+	$sql = "SELECT  a.create_id,MAX(a.create_time) as create_time,a.cost_dr,a.description,b.name_real as dokter,c.name_real as dokter_lama,d.input_date as tgl_tindakan,e.pid,e.no_reg,d.selisih_dr,d.selisih_dr_plus
 			FROM history_edit_dokter a, person b,person c,bill_patient_row d,regpatient e
 			WHERE a.doctor_id=b.pid AND a.doctor_id_old=c.pid AND a.bprid = d.bprid AND d.regpid = e.regpid $sql_where
-			AND date(a.create_time) BETWEEN '".$mydate1."' AND '".$mydate2."' 
+			AND date(a.create_time) BETWEEN '".$mydate1."' AND '".$mydate2."'
+			GROUP BY a.create_id,a.cost_dr,a.description,b.name_real,c.name_real,d.input_date,e.pid,e.no_reg,d.selisih_dr,d.selisih_dr_plus
 			";
-		
+//myprint_r($sql);		
 	$rs = $base->dbquery($sql);
 	
 	if($rs->EOF)
@@ -2294,7 +2295,7 @@ class rekap_ap_dokter extends keuangan
 			'vdokter_lama' 		=> $rs->fields['dokter_lama'],
 			'vtgl_edit' 		=> $dp->dbtstamp2stringlong($rs->fields['create_time']),
 			'vjasa_dokter' 		=> ($xls == 'yes') ? $rs->fields['cost_dr'] : $this->format_money($base,$rs->fields['cost_dr']),
-			'vjasa_dokter_lama' => ($xls == 'yes') ? $rs->fields['cost_dr_old'] : $this->format_money($base,$rs->fields['cost_dr_old']),
+			'vjasa_dokter_lama' => ($xls == 'yes') ? $rs->fields['cost_dr']-$rs->fields['selisih_dr']+$rs->fields['selisih_dr_plus'] : $this->format_money($base,$rs->fields['cost_dr']-$rs->fields['selisih_dr']+$rs->fields['selisih_dr_plus']),
 			'vtindakan' 		=> $rs->fields['description'],
 			'vtgl_tindakan' 	=> $dp->dbtstamp2stringlong($rs->fields['tgl_tindakan']),
 			'vno_rm' 			=> $this->get_medical_record_id($rs->fields['pid']),

@@ -125,14 +125,17 @@
             <thead>
                 <tr> 
                     <th width="5%">Action</th>
-                    <th>Item Name</th>
+                    <th width="15%">Item Name</th>
                     <th width="15%" align="center">UOM</th>
-                    <th width="10%">Jum PO</th>
-                    <th width="10%">Jum telah dibuat AP</th>
-                    <th width="10%" >QTY</th>
-                    <th width="15%" align="center">Orig. Price @ <span id="fmt_curr1"></span></th>
+                    <th width="5%">Jum PO</th>
+                    <th width="5%">Jum telah dibuat AP</th>
+                    <th width="5%" >QTY</th>
+                    <th width="12%" align="center">Orig. Price @ <span id="fmt_curr1"></span></th>
+                    <th width="12%" align="center">Diskon</th>
+                    <th width="7%" align="center">Tax Type</th>
+                    <th width="7%" align="center">Tax(Rp)</th>
                     <th width="15%" align="center">Amount <span id="fmt_curr2"></span></th>
-                </tr>
+								</tr>
             </thead>
             <tbody id="detail_list">
             </tbody>
@@ -278,11 +281,13 @@ function hitungTotal(from) {
     var ppn    = parseFloat(document.getElementById('ppn_persen').value);
     var diskon = isNaN(parseFloat(document.getElementById('diskon').value))?0:parseFloat(document.getElementById('diskon').value);
     var diskon_persen = document.getElementsByName('diskon_persen[]');
+		var diskon_rp = document.getElementsByName('diskon_rp[]');
     var total  = mydiskon = 0;
-   	var ppn_rps = document.getElementById('ppn_rps').value; 
+   	var ppn_rps = document.getElementById('ppn_rps').value;
+		var tot_diskon = 0;
     for(var i=0; i<amount.length; i++) {
         total = total + parseFloat(amount[i].value);
-
+				tot_diskon = parseInt(tot_diskon) + parseInt(diskon_rp[i].value);
         if(from==''){
             //mydiskon += parseFloat(amount[i].value) * parseFloat(diskon_persen[i].value ? parseFloat(diskon_persen[i].value) : 0)/100;
         }
@@ -297,8 +302,10 @@ function hitungTotal(from) {
     total = total - diskon;
     var ppnRp       = (parseFloat(ppn.formatMoney(2,'.',''))/100) * parseFloat(total);
 
+
 		if(ppn_rps != 0 && from == ''){
-			ppnRp = Math.round(ppn_rps);
+		//	ppnRp = Math.round(ppn_rps);
+
       document.getElementById('ppn_persen').value = Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
     }
 
@@ -327,10 +334,11 @@ function cek_jum_ap(id,el) {
     else {
         document.getElementsByName('amount[]')[id].value = harga * el.value;
     }
+
     hitungTotal('');
 }
 
-function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harga_satuan, jumpo, jum_telah_ap, diskon_persen,ppn=0)
+function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harga_satuan, jumpo, jum_telah_ap, diskon_persen,diskon=0,ppn=0,tax_rp=0,tax_rp_curr=0,tax_type=0, tax=0,ptax='2')
 {
 //    var tblList     = document.getElementById("list_barang");
   //  var tblBody     = tblList.tBodies[0];
@@ -374,6 +382,44 @@ function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harg
     newCell.align ="right";
    
     var newCell = row.insertCell(7);
+    newCell.innerHTML = "<input type='text' readonly='readonly' size='8' name='diskon_rp[]' id='diskon_rp[]' value='"+diskon+"' size='19' style='text-align:right' />";
+    newCell.align ="right";
+
+    var newCell = row.insertCell(8);
+        newCell.align ='center';
+        newCell.id = 'taxt_type_'+lastRow;
+
+        $.post('?mod=farmasi_purchasing_nh&cmd=get_tax_type', {tax_type:tax_type},
+            function(data) {
+                $('#taxt_type_'+lastRow).html(data[0].combo);
+                $('#taxt_type_'+lastRow+' select').attr('onchange','chTax('+lastRow+');');
+                setTimeout(function(){
+                    chTax(lastRow,0);
+                },500);
+
+            }, 'json'
+        );
+
+        var per_pph;
+        if(tax_rp){
+          per_pph = parseInt(tax_rp) / (parseInt(harga_satuan) - parseInt(diskon)) * 100;
+          if(per_pph == 2){
+            ptax = 2;
+          }else{
+            ptax = 4;
+          }
+        }
+
+        var chk2 = chk4 = '';
+        if(ptax == '4') chk4 = 'selected';
+        else chk2 = 'selected';
+
+        var newCell = row.insertCell(9);
+        newCell.innerHTML = "<select name='persen_tax[]' id='persen_tax[]' onchange='hitung_tax("+lastRow+");' style='display:none;'><option value='2' "+chk2+">2%</option><option value='4' "+chk4+">4%</option></select>";
+        newCell.innerHTML += "<input readonly='' type='hidden' name='tax[]' id='tax[]' value='"+tax+"' /><input readonly='' type='hidden' name='tax_rp[]' id='tax_rp[]' value='"+tax_rp+"' /><input type='text' name='tax_rp_curr[]' id='tax_rp_curr[]' value='"+tax_rp_curr+"' onkeypress='return cek_angka(event);' onchange='hitung_tax("+lastRow+");' style='text-align:right;' />";
+
+//    amount = parseInt(harga_satuan) - parseInt(diskon);
+		var newCell = row.insertCell(10);
     newCell.innerHTML = "<input type='text' name='amount[]' id='amount[]' value='"+amount+"' size='19' onkeypress=\"cek_angka(event);\" onkeyup=\"hitungTotal('"+lastRow+"');\" style='text-align:right;' readonly='readonly'/>";
     newCell.align ="right";
     
@@ -384,6 +430,66 @@ function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harg
     hitungTotal('');
 
 }
+
+function hitung_tax (id) {
+        var harga      = parseFloat(document.getElementsByName('amount_ori[]')[id].value);
+        var diskon      = parseFloat(document.getElementsByName('diskon_rp[]')[id].value);
+        var jml      = parseFloat(document.getElementsByName('jumlah[]')[id].value);
+        var curr_rate = document.getElementById('curr_rate');
+        var tax = document.getElementsByName('tax[]');
+        var tax_rp = document.getElementsByName('tax_rp[]');
+        var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
+        var total_curr = document.getElementsByName('total_curr[]');
+
+        var tax_type = document.getElementsByName('tax_type[]');
+        var persen_tax = document.getElementsByName('persen_tax[]');
+
+        harga = parseInt(harga) - parseInt(diskon);
+
+        if(tax_type[id].value == '4397') // khusus PPh23
+        {
+            var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
+            var tax = document.getElementsByName('tax[]');
+            var tax_rp = document.getElementsByName('tax_rp[]');
+            var tot_tax = harga * parseInt(persen_tax[id].value) / 100;
+            tax[id].value = parseInt(persen_tax[id].value);
+            tax_rp[id].value = tot_tax;
+            tax_rp_curr[id].value = tot_tax;
+        }else{
+
+          var taxCurr = parseFloat(tax_rp_curr[id].value) * parseFloat(curr_rate.value);
+          tax_rp[id].value = parseInt(taxCurr);
+          tax[id].value = (parseFloat(tax_rp_curr[id].value) / parseFloat(harga)) * 100;
+        }
+        document.getElementsByName('amount[]')[id].value = (parseInt(harga) * parseInt(jml)) - parseInt(tax_rp[id].value);
+
+        hitungTotal('');
+    }
+
+function chTax(id, seq=1) {
+        var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
+        var persen_tax = document.getElementsByName('persen_tax[]');
+        var tax_type = document.getElementsByName('tax_type[]');
+        var total_curr = document.getElementsByName('total_curr[]');
+
+        if(tax_type[id].value == '4397') // khusus PPh23
+        {
+            tax_rp_curr[id].setAttribute("readonly", "readonly");
+            persen_tax[id].style.display = "";
+
+        }else{
+            tax_rp_curr[id].removeAttribute("readonly");
+            if(!tax_rp_curr[id].value){
+							tax_rp_curr[id].value=0;
+							}
+            persen_tax[id].style.display = "none";
+        }
+
+        hitung_tax(id);
+
+        if(seq == 1)
+            hitungTotal('');
+    }
 
 function updateIndex() {
 //    var tblList = document.getElementById("list_barang");
@@ -504,8 +610,8 @@ function get_combo_invoice(){
 }
 
 <!-- BEGIN DYNAMIC BLOCK: row -->
-    addItem('{vgltdid}','{vcoaid}','{vkode_brg}','{vnama_brg}','{vkode_satuan}','{vjumlah}','{vamount}','{vharga_satuan}','{vjumpo}','{vjum_telah_ap}');
-    <!-- END DYNAMIC BLOCK: row -->
+	addItem('{vgltdid}','{vcoaid}','{vkode_brg}','{vnama_brg}','{vkode_satuan}','{vjumlah}','{vamount}','{vharga_satuan}','{vjumpo}','{vjum_telah_ap}','0','{vdiskon}','{vppn}','{vpph}','{vpph}','{vtax_type}');
+<!-- END DYNAMIC BLOCK: row -->
 </script>
 
 

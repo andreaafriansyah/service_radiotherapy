@@ -1868,8 +1868,14 @@ class fixed_asset extends modules
                  gfastatus,
                  '?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='||gfastatus||'&gfaid='||gfaid||'&TMV3=$sid') as stat , has_revaluate
                  , a.kode_spbgb
-             FROM gl_fixed_asset a
-             LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::text = c.mpfaid::text, fixed_asset_type b
+								 , d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode||'-'||g.dccname AS dccname
+            FROM gl_fixed_asset a
+            INNER JOIN fixed_asset_type b ON a.fatid = b.fatid
+            LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::text = c.mpfaid::text
+						LEFT JOIN gedung_fixed_asset d ON (d.id_gedung = split_part(location, '-', 1))
+						LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
+						LEFT JOIN lokasi_fixed_asset f ON (f.id_lokasi = split_part(location, '-', 3))
+						LEFT JOIN dept_cost_center g ON (g.dccid = a.dccid)
              WHERE
                  a.fatid=b.fatid
                  $add
@@ -1909,7 +1915,7 @@ class fixed_asset extends modules
       
     $p = new TeraNavbar($base,'row');
     $p->show_page_num = false;
-    if ($this->get_var('xls') == 'yes')
+    if ($is_excel == 't')
     {
       $rs = $base->dbquery($sql); //ngga ada paging
     }
@@ -1956,6 +1962,11 @@ class fixed_asset extends modules
             'VLOK'              => $rs->fields['location'],
             'VREVALUATE'              => ($rs->fields['has_revaluate'] == 't' ) ? 'Sudah' : 'Belum',
             'VKODE_SPBGB'       => $rs->fields['kode_spbgb'],
+
+						'VNAMA_GEDUNG' => $rs->fields['nama_gedung'],
+						'VNAMA_LANTAI' => $rs->fields['nama_lantai'],
+						'VNAMA_LOKASI' => $rs->fields['nama_lokasi'],
+						'VDCCNAME' => $rs->fields['dccname'],
 
         ));
         
@@ -3949,14 +3960,14 @@ class fixed_asset extends modules
         $dccid = $rs_lokasi->fields['dccid'];
         $tpl->assign('VMODE','update');
         $tpl->assign('VNAMA_LANTAI',$nama_lokasi);
-    }
+
+				$is_used = $base->dbGetOne("SELECT TRUE FROM gl_fixed_asset gfa WHERE split_part(location, '-', 3) = '{$id_lokasi}' LIMIT 1");
+				$is_used = $is_used == 't' ? 'disabled' : '';
+		}
     else{
         $tpl->assign('VMODE','insert');
         $tpl->assign('VNAMA_LANTAI','');
     }
-
-		$is_used = $base->dbGetOne("SELECT TRUE FROM gl_fixed_asset gfa WHERE split_part(location, '-', 3) = '{$id_lokasi}' LIMIT 1");
-		$is_used = $is_used == 't' ? 'disabled' : '';
 
     $sql    = " SELECT dcccode||'-'||dccname,dccid FROM dept_cost_center ORDER BY dccname";
     $rs     = $base->dbquery($sql);

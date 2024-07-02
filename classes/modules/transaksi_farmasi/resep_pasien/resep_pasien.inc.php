@@ -9644,7 +9644,7 @@ class resep_pasien extends transaksi_farmasi
   
   function sub_chooseDailyDose($base)
   {
-     if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+//     if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
   $tpl = $base->_get_tpl('transaksi_farmasi_daily_dose_list.html');
   $tpl->defineDynamicBlock('row');
   //$no_reg = $this->get_var('no_reg');
@@ -9737,6 +9737,7 @@ class resep_pasien extends transaksi_farmasi
 								, (SELECT array_to_string(array_agg(y.ifirm_name), '<br>')
 									FROM regpatient_insurance x, insurance_firm y
 									WHERE x.ifirm_id = y.ifirm_id AND x.regpid = c.regpid) AS penjamin_cob -- TID 130555 penjamin_cob
+									,p.vip_position
         FROM transaksi_daily a
             LEFT JOIN note_patient x ON a.kode_trans = x.kode_trans AND a.noreg = x.regpid
               JOIN regpatient c ON (a.noreg_new=c.no_reg)
@@ -9830,6 +9831,15 @@ class resep_pasien extends transaksi_farmasi
         
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_copy_resep_baru&from=copy&&kode_trans=".$rs->fields['kode_trans']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/print[1].gif\" style=\"float:left;\" border=\"0\" title=\"Print Resep\" alt=\"Print Resep\"></a>";
         //$fungsi .='<img src="images/icon/documents.gif" title="Free Text Copy Resep" onclick="free_text_copy_resep('.$rs->fields['kode_trans'].');" style="cursor:pointer;" /> &nbsp;';
+
+				if($rs->fields['vip_position']){
+          $style = "filter:saturate(20);";
+        }else{
+          $style = "filter: brightness(1.50);";
+        }
+
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
+
 
         if($rs->fields['jk']=='m') $jk = $base->getLang('Laki-laki');
         else $jk = $base->getLang('Perempuan');
@@ -13675,8 +13685,7 @@ class resep_pasien extends transaksi_farmasi
     $tpl = $base->_get_tpl('printEtiket.html');
     $tpl->defineDynamicBlock(array('row'));
     
-    #$base->db->debug = true;
-    $this->info_rs($base,$tpl);
+    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $tgl = $this->get_var('tgl');
     $kode_trans = $this->get_var('kode_trans');
@@ -13687,7 +13696,11 @@ class resep_pasien extends transaksi_farmasi
     $is_detail = $this->get_var('is_detail');
     $exp_date_etiket = $this->get_var('exp_date_etiket');
     $type_resep = $this->get_var('type_resep');
-		 $signa = $this->get_var('signa');
+		$signa = $this->get_var('signa');
+
+    $is_pdf = $this->get_var('is_pdf');
+
+    if ($is_pdf != 't') $this->info_rs($base,$tpl);
 
     ## run fungsi update exp_dulu
     $this->update_exp_etiket($base,$exp_date_etiket, $signa);
@@ -13724,14 +13737,17 @@ class resep_pasien extends transaksi_farmasi
                 ,b.no_resep,c.pid,c.is_inpatient
                 ,c.current_bed_nr as hbid,f.name_short,f.did,a.kode_brg,a.kode_satuan
                 ,a.signa as signa_b
+                ,z.sdesc as signa_b_sdesc
                 ,a.signa_tambahan as signa_tambahan_b
                 ,a.dosis as dosis_b
                 ,a.peringatan as peringatan_b
-        ,(CASE WHEN c.pid=0 THEN AGE(c.reg_date, c.lahir_bebas) ELSE AGE(c.reg_date, x.date_birth) END) as um
+        , get_age_tera((CASE WHEN c.pid=0 THEN c.lahir_bebas ELSE x.date_birth END)) AS um
+        -- ,(CASE WHEN c.pid=0 THEN AGE(c.reg_date, c.lahir_bebas) ELSE AGE(c.reg_date, x.date_birth) END) as um
         ,(CASE WHEN c.pid=0 THEN c.sex_bebas ELSE x.sex END) as jk
         ,(CASE WHEN c.pid=0 THEN c.lahir_bebas ELSE x.date_birth END) as tgl_lahir 
         ,(CASE WHEN c.pid=0 THEN c.title_bebas ELSE x.title END) as title
         ,c.doctor_id
+        , y.name_real AS doctor_name
         ,e.route as route_b
         ,a.exp_date_etiket as exp_date_etiket_b
         ,a.kode_trans_d as kode_d
@@ -13746,6 +13762,8 @@ class resep_pasien extends transaksi_farmasi
                 JOIN regpatient c ON (b.noreg=c.regpid)
                 JOIN department f ON (f.did=c.current_dept_nr)
                 LEFT JOIN person x ON (c.pid=x.pid)
+                LEFT JOIN person y ON (c.doctor_id=y.pid)	
+                LEFT JOIN signa z ON (z.scode=a.signa)
                 $addjoin
                 --LEFT JOIN bill_patient d ON (d.regpid=b.noreg)
                 WHERE DATE(b.tanggal) = DATE('$tgl') AND b.kode_trans=$kode_trans AND b.kode_gk=$kode_gk $addwhere";
@@ -13758,6 +13776,11 @@ class resep_pasien extends transaksi_farmasi
     
     $dataEtiket = array();
     $tipe_print_biruputih = $this->get_var('tipe_print_biruputih');
+		if($rs->fields['is_inpatient']=='t') {
+			$sqd = "SELECT class_name,bed_prefix FROM vhotel_bed WHERE hbid=".$rs->fields['hbid'];
+			//$hcid = $base->dbGetOne("SELECT hcid FROM vhotel_bed WHERE hbid=".$rs->fields['hbid']);
+			$vdept = $base->dbQuery($sqd);
+		}
     while(!$rs->EOF)
     {
       if($tipe_print_biruputih != ''){
@@ -13777,9 +13800,6 @@ class resep_pasien extends transaksi_farmasi
         $kode_satuan = $rs->fields['kode_satuan'];
         $nomor_resep = $rs->fields['no_resep'];
         if($rs->fields['is_inpatient']=='t') {
-          $sqd = "SELECT class_name,bed_prefix FROM vhotel_bed WHERE hbid=".$rs->fields['hbid'];
-          //$hcid = $base->dbGetOne("SELECT hcid FROM vhotel_bed WHERE hbid=".$rs->fields['hbid']);
-          $vdept = $base->dbQuery($sqd);
           $asal = $base->getLang('Rawat Inap');
           $norm = "[".$this->get_medical_record_id($rs->fields['pid'])."]";
           $txtnoreg = "".$rs->fields['no_reg']."";
@@ -13795,11 +13815,13 @@ class resep_pasien extends transaksi_farmasi
       
       //$bpid = ($rs->fields['bpid']=='')?0:$rs->fields['bpid'];
       //if($rs->fields['kode_trans_d']==$print[$rs->fields['kode_trans_d']]      
-      $cek_mst_signa = $base->dbGetOne("SELECT sdesc FROM signa WHERE scode = '".$rs->fields['signa']."'");
+      // $cek_mst_signa = $base->dbGetOne("SELECT sdesc FROM signa WHERE scode = '".$rs->fields['signa']."'"); // ? lah di query udah sdesc?
+			$cek_mst_signa = $rs->fields['signa'];
       if ( !$cek_mst_signa )        
         $rs->fields['signa'] = str_replace('DD', 'X SEHARI ', str_replace('dd', 'X SEHARI ', $rs->fields['signa']));
 
-      $cek_mst_signa_b = $base->dbGetOne("SELECT sdesc FROM signa WHERE scode = '".$rs->fields['signa_b']."'");
+      // $cek_mst_signa_b = $base->dbGetOne("SELECT sdesc FROM signa WHERE scode = '".$rs->fields['signa_b']."'");
+			$cek_mst_signa_b = $rs->fields['signa_b_sdesc'];
       if ( !$cek_mst_signa_b )        
         $rs->fields['signa_b'] = str_replace('DD', 'X SEHARI ', str_replace('dd', 'X SEHARI ', $rs->fields['signa_b']));
 
@@ -13809,28 +13831,14 @@ class resep_pasien extends transaksi_farmasi
       $warning = $this->compare2statement($rs->fields['peringatan'], $rs->fields['peringatan_b']);
             $keterangan = $rs->fields['dosis_b'];
 
-      if($rs->fields['um'] != '') {
-        $usia = $base->dbGetOne("SELECT EXTRACT(YEAR FROM INTERVAL '{$rs->fields['um']}')");
-        if  ( @intval($usia) == 0 ) {
-          $usia = $base->dbGetOne("SELECT EXTRACT(MONTH FROM INTERVAL '{$rs->fields['um']}')");
-          if  ( @intval($usia) == 0 ) {
-            $usia = $base->dbGetOne("SELECT EXTRACT(DAY FROM INTERVAL '{$rs->fields['um']}')");   
-            $usia .= ' hari';
-          } else {
-            $usia .= ' bln';    
-          }
-        } else {
-          $usia .= ' Th';
-        }
-      } else {
-        $usia = '';
-      }
+			$usia = $rs->fields['um'];
       
       for($i=0;$i<$print[$rs->fields['kode_trans_d']][0];$i++)
       {
         //$signa = $this->_signaCalculation($base,$kode_brg,$kode_satuan);
   
-        $tpl->assignDynamic('row', array(
+				if ($is_pdf != 't') {
+					$tpl->assignDynamic('row', array(
             'VNAMAPASIEN'     => strtoupper($rs->fields['nama_pasien']) . (!empty($rs->fields['title']) ? ', '.$rs->fields['title'] : ''),
             'VNORM'           => $norm,
             'VASAL'           => $asal,
@@ -13843,7 +13851,7 @@ class resep_pasien extends transaksi_farmasi
             'VACDCPC'       => $rs->fields['waktu_minum_tambahan'],
             'VMINUM'       	=> $rs->fields['waktu_minum'],
             'VPERINGATAN'   => $rs->fields['peringatan'],
-            'DOC'       => ($rs->fields['doctor_id']!='') ? $base->dbGetone("SELECT name_real FROM person WHERE pid = '".$rs->fields['doctor_id']."'") : '',
+            'DOC'       => ($rs->fields['doctor_id']!='') ? $rs->fields['doctor_name'] : '',
             'VSIGNAPLUS'      => $signaPlus,
             'VWARNING'        => $warning,
             'VKETERANGAN'     => $keterangan,
@@ -13857,63 +13865,60 @@ class resep_pasien extends transaksi_farmasi
             'EXP_DATE_ETIKET' => ($exp_date_etiket[$rs->fields['kode_trans_d']][0]) ? date('d-m-Y',strtotime($exp_date_etiket[$rs->fields['kode_trans_d']][0])) : '',
             'VNONE_RACIK'=> ($is_detail[$rs->fields['kode_trans_d']]=='t') ? 'none' : '',
             'VNONE_PATEN'=> ($is_detail[$rs->fields['kode_trans_d']]=='t') ? '' : 'none',
-            'VDETAIL_RACIKAN'=> $this->detail_racikan($base,$rs->fields['noreg'],$rs->fields['kode_trans_d']),
+            'VDETAIL_RACIKAN'=> ($kode_brg == 'OBT00000' && $is_detail[$rs->fields['kode_trans_d']] == 't') ? $this->detail_racikan($base,$rs->fields['noreg'],$rs->fields['kode_trans_d'],false) : '',
             'VSTYLE_RACIK'=> ($is_detail[$rs->fields['kode_trans_d']]=='t') ? 'text-align:center' : '',
             'VHEIGHT_RACIK'=> ($is_detail[$rs->fields['kode_trans_d']]=='t') ? '0px' : '10px',
             'VHEIGHT_PATEN'=> ($is_detail[$rs->fields['kode_trans_d']]=='t') ? '10px' : '0px',
 
           ));
-        $tpl->parseConcatDynamic('row');
 
-        $dataEtiket[$i]['tipe'][]             = 'rajal';
-        $dataEtiket[$i]['VNAMAPASIEN'][]      = strtoupper($rs->fields['nama_pasien']) . (!empty($rs->fields['title']) ? ', '.$rs->fields['title'] : '');
-        $dataEtiket[$i]['VNORM'][]            = $norm;
-        $dataEtiket[$i]['VDAY'][]             = strtoupper($day);
-        $dataEtiket[$i]['VASAL'][]            = $asal;
-        $dataEtiket[$i]['WAKTU_TGL'][]        = date('d',strtotime($text_tanggal));
-        $dataEtiket[$i]['WAKTU_KEADAAN'][]    = $ket_waktu;
-        $dataEtiket[$i]['VWARD'][]            = $vward;
-        $dataEtiket[$i]['VTGL'][]             = date('d/m/Y', strtotime($rs->fields['tanggal']));
-        $dataEtiket[$i]['VTGL_TEXT'][]        = strtoupper($dp->isodate2stringina(date('Y-m-d',strtotime($text_tanggal))));
-        $dataEtiket[$i]['VQTY'][]             = floatval($rs->fields['banyak']).' '.$satuan_tambahan;
-        $dataEtiket[$i]['QTOT'][]             = floatval($rs->fields['banyak']).' '.$rs->fields['satuan_ori'];
-        $dataEtiket[$i]['DOC'][]              = ($rs->fields['doctor_id']!='') ? $base->dbGetone("SELECT name_real FROM person WHERE pid = '".$rs->fields['doctor_id']."'") : '';
-        $dataEtiket[$i]['VNMOBAT'][]          = $rs->fields['nama_brg'];
-        $dataEtiket[$i]['VSIGNA'][]           = $signa." ".$rs->fields['satuan_dosis']." ".ucwords(strtolower($rs->fields['desc2']));
-        $dataEtiket[$i]['VACDCPC'][]          = $rs->fields['waktu_minum_tambahan'];
-        $dataEtiket[$i]['VMINUM'][]          	= $rs->fields['waktu_minum'];
-        $dataEtiket[$i]['VPERINGATAN'][]      = $rs->fields['peringatan'];
-        $dataEtiket[$i]['TGL_LAHIR'][]        = date('d/m/Y',strtotime($rs->fields['tgl_lahir']));
-        $dataEtiket[$i]['VSIGNAPLUS'][]       = $signaPlus;
-        $dataEtiket[$i]['VWARNING'][]         = $warning;
-        $dataEtiket[$i]['VKETERANGAN'][]      = $keterangan;
-        $dataEtiket[$i]['VRESEP'][]           = $rs->fields['no_resep'];
-        $dataEtiket[$i]['VNOREG'][]           = $txtnoreg;
-        $dataEtiket[$i]['VUMUR'][]            = ($usia == '') ? '' : " / ($usia)";
-        $dataEtiket[$i]['VJAM_MINU'][]        = $jam_minu;
-        $dataEtiket[$i]['VROUTE'][]           = ($rs->fields['route_b']) ? $rs->fields['route_b'] : '';
-        $dataEtiket[$i]['VJK'][]              = strtoupper($rs->fields['jk']);
-        $dataEtiket[$i]['EXP_DATE_ETIKET'][]  = ($exp_date_etiket[$rs->fields['kode_trans_d']][0]) ? date('d-m-Y',strtotime($exp_date_etiket[$rs->fields['kode_trans_d']][0])) : '';
-        $dataEtiket[$i]['VNONE_RACIK'][]      = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? 'none' : '';
-        $dataEtiket[$i]['VNONE_PATEN'][]      = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? '' : 'none';
-        $dataEtiket[$i]['VDETAIL_RACIKAN'][]  = $this->detail_racikan($base,$rs->fields['noreg'],$rs->fields['kode_trans_d'],true);
-        $dataEtiket[$i]['VSTYLE_RACIK'][]     = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? 'text-align:center' : '';
-        $dataEtiket[$i]['VHEIGHT_RACIK'][]    = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? '0px' : '10px';
-        $dataEtiket[$i]['VHEIGHT_PATEN'][]    = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? '10px' : '0px';
-  $dataEtiket[$i]['VKODE_SATUAN'][]     = $rs->fields['kode_satuan'];
+					$tpl->parseConcatDynamic('row');
+				} else {
+					$dataEtiket[$i]['tipe'][]             = 'rajal';
+					$dataEtiket[$i]['VNAMAPASIEN'][]      = strtoupper($rs->fields['nama_pasien']) . (!empty($rs->fields['title']) ? ', '.$rs->fields['title'] : '');
+					$dataEtiket[$i]['VNORM'][]            = $norm;
+					$dataEtiket[$i]['VDAY'][]             = strtoupper($day);
+					$dataEtiket[$i]['VASAL'][]            = $asal;
+					$dataEtiket[$i]['WAKTU_TGL'][]        = date('d',strtotime($text_tanggal));
+					$dataEtiket[$i]['WAKTU_KEADAAN'][]    = $ket_waktu;
+					$dataEtiket[$i]['VWARD'][]            = $vward;
+					$dataEtiket[$i]['VTGL'][]             = date('d/m/Y', strtotime($rs->fields['tanggal']));
+					$dataEtiket[$i]['VTGL_TEXT'][]        = strtoupper($dp->isodate2stringina(date('Y-m-d',strtotime($text_tanggal))));
+					$dataEtiket[$i]['VQTY'][]             = floatval($rs->fields['banyak']).' '.$satuan_tambahan;
+					$dataEtiket[$i]['QTOT'][]             = floatval($rs->fields['banyak']).' '.$rs->fields['satuan_ori'];
+					$dataEtiket[$i]['DOC'][]              = ($rs->fields['doctor_id']!='') ? $rs->fields['doctor_name'] : '';
+					$dataEtiket[$i]['VNMOBAT'][]          = $rs->fields['nama_brg'];
+					$dataEtiket[$i]['VSIGNA'][]           = $signa." ".$rs->fields['satuan_dosis']." ".ucwords(strtolower($rs->fields['desc2']));
+					$dataEtiket[$i]['VACDCPC'][]          = $rs->fields['waktu_minum_tambahan'];
+					$dataEtiket[$i]['VMINUM'][]          	= $rs->fields['waktu_minum'];
+					$dataEtiket[$i]['VPERINGATAN'][]      = $rs->fields['peringatan'];
+					$dataEtiket[$i]['TGL_LAHIR'][]        = date('d/m/Y',strtotime($rs->fields['tgl_lahir']));
+					$dataEtiket[$i]['VSIGNAPLUS'][]       = $signaPlus;
+					$dataEtiket[$i]['VWARNING'][]         = $warning;
+					$dataEtiket[$i]['VKETERANGAN'][]      = $keterangan;
+					$dataEtiket[$i]['VRESEP'][]           = $rs->fields['no_resep'];
+					$dataEtiket[$i]['VNOREG'][]           = $txtnoreg;
+					$dataEtiket[$i]['VUMUR'][]            = ($usia == '') ? '' : " / ($usia)";
+					$dataEtiket[$i]['VJAM_MINU'][]        = $jam_minu;
+					$dataEtiket[$i]['VROUTE'][]           = ($rs->fields['route_b']) ? $rs->fields['route_b'] : '';
+					$dataEtiket[$i]['VJK'][]              = strtoupper($rs->fields['jk']);
+					$dataEtiket[$i]['EXP_DATE_ETIKET'][]  = ($exp_date_etiket[$rs->fields['kode_trans_d']][0]) ? date('d-m-Y',strtotime($exp_date_etiket[$rs->fields['kode_trans_d']][0])) : '';
+					$dataEtiket[$i]['VNONE_RACIK'][]      = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? 'none' : '';
+					$dataEtiket[$i]['VNONE_PATEN'][]      = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? '' : 'none';
+					$dataEtiket[$i]['VDETAIL_RACIKAN'][]  = ($kode_brg == 'OBT00000' && $is_detail[$rs->fields['kode_trans_d']] == 't') ? $this->detail_racikan($base,$rs->fields['noreg'],$rs->fields['kode_trans_d'],true) : '';
+					$dataEtiket[$i]['VSTYLE_RACIK'][]     = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? 'text-align:center' : '';
+					$dataEtiket[$i]['VHEIGHT_RACIK'][]    = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? '0px' : '10px';
+					$dataEtiket[$i]['VHEIGHT_PATEN'][]    = ($is_detail[$rs->fields['kode_trans_d']]=='t') ? '10px' : '0px';
+					$dataEtiket[$i]['VKODE_SATUAN'][]     = $rs->fields['kode_satuan'];
 
-  $dataEtiket[$i]['VALAMAT_RS'][]     = $base->dbgetone("SELECT data from configs where confname='company_address'");
-  $dataEtiket[$i]['VTELP_RS'][]     = $base->dbgetone("SELECT data from configs where confname='company_phone'");
-  $dataEtiket[$i]['VED'][]     = 'ED :';
-
-
+					$dataEtiket[$i]['VALAMAT_RS'][]     = $base->dbgetone("SELECT data from configs where confname='company_address'");
+					$dataEtiket[$i]['VTELP_RS'][]     = $base->dbgetone("SELECT data from configs where confname='company_phone'");
+					$dataEtiket[$i]['VED'][]     = 'ED :';
+				}
       }
-      
-      
+
       $rs->moveNext();
     }
-
-    $is_pdf = $this->get_var('is_pdf');
 
     if( $is_pdf == 't' )
     {
@@ -13950,13 +13955,13 @@ class resep_pasien extends transaksi_farmasi
 
   function detail_racikan($base,$regpid,$kode_trans_d,$pdf=false)/*{{{*/
   {
-    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    // if($this->S['userdata']->pid == 1) $base->db->debug = true;
     $sql = "SELECT distinct d.gltdid,e.kode_brg,e.nama_brg,(CASE WHEN d.subid is not null THEN 'anak racikan' ELSE 'header' END) as status
     ,d.kode_satuan,(d.vol*-1) as vol,a.kode_trans,
     e.satuan_dosis,e.dosis,a.kode_trans_daily as kode_elek FROM transaksi a
     JOIN transaksi_d b on (a.kode_trans = b.kode_trans)
     JOIN gl_trans c on (a.noreg = c.regpid and c.gttid=10)
-    JOIN gl_transdetail d on(d.gttid_type = b.kode_trans_d)
+    JOIN gl_transdetail d on(c.gltid = d.gltid AND d.gttid_type = b.kode_trans_d)
     JOIN mst_barang e on (d.kode_brg = e.kode_brg)
     AND d.reff_date is not null
     AND d.kode_brg is not null
@@ -15101,6 +15106,7 @@ class resep_pasien extends transaksi_farmasi
 					, (SELECT array_to_string(array_agg(y.ifirm_name), '<br>')
 						FROM regpatient_insurance x, insurance_firm y
 						WHERE x.ifirm_id = y.ifirm_id AND x.regpid = c.regpid) AS penjamin_cob -- TID 130555 penjamin_cob
+						,p.vip_position
         FROM transaksi_daily a
         JOIN regpatient c ON (a.noreg_new=c.no_reg)
         JOIN person e ON (a.kode_dr=e.pid AND is_doctor='t')
@@ -15189,6 +15195,15 @@ class resep_pasien extends transaksi_farmasi
         $fungsi  ='<img src="images/acknowledge.png" title="Acknowledge Recipe" onclick="acknowledge('.$rs->fields['kode_trans'].',\''.$rs->fields['no_resep'].'\',\''.$rs->fields['type_data'].'\');" style="cursor:pointer;" />';
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_copy_resep_baru&from=copy&&kode_trans=".$rs->fields['kode_trans']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/print[1].gif\" style=\"float:none\" border=\"0\" title=\"Print Copy Resep\" alt=\"Print Copy Resep\"></a>";
+
+				if($rs->fields['vip_position']){
+          $style = "filter:saturate(20);";
+        }else{
+          $style = "filter: brightness(1.50);";
+        }
+
+
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"popFullScreen('index5.php?mod=v5_only#m/patient/patient_medication/medication_chart/?pid=".$rs->fields['pid']."&regpid=".$rs->fields['noreg']."');\"><img src=\"images/charmap.gif\" style=\"float:none;\" border=\"0\" title=\"Medication Chart\" alt=\"Medication Chart\"></a>";
 

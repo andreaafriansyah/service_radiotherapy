@@ -1,0 +1,57 @@
+<script language="javascript">
+
+function set_all(obj){
+
+  if($('#'+obj.id).is(":checked")){
+
+    $('.checks').each(function(i, objs) {
+      $("#"+objs.id).prop("checked", true);
+    });
+  }else{
+    $('.checks').each(function(i, objs) {
+      $("#"+objs.id).prop("checked", false);
+    });
+  }
+}
+
+function pilih_komponen(){
+    var list_bprid = 0;
+    $('.checks').each(function(i, objs) {
+      if($('#'+objs.id).is(":checked")){
+        list_bprid = list_bprid  + ',' + objs.value;
+      }
+    });
+
+    window.opener.changeBiayaPelayanan(0,0,list_bprid);
+    window.close();
+}
+
+</script>
+<div class="popwrap">
+  <form name="formnew" id="formnew" class="forms clear" method="POST" enctype="multipart/form-data" action="">
+  <input type="hidden" name="regpid" value="{VREGPID}">
+  <header>{TITLE}</header>
+  <table width="100%"  class="typ1">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Deskripsi</th>
+        <th>Header Bill</th>
+        <th>Nilai Bill</th>
+        <th align="center" style="text-align: center !important"><input type="checkbox" name="check_all" id="check_all" value="t" onclick="set_all(this);"></th>
+      </tr>
+    </thead>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+      <td width="1%">{VNO}</td>
+      <td width="50%">{VDESC}</td>
+      <td width="20%">{VHEAD}</td>
+      <td width="19%">{VHARGA}</td>
+      <td width="10%" align="center"><input type="checkbox" name="check[{VBPRID}]" id="check_{VBPRID}" value="{VBPRID}" class="checks"></td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+  </table>
+  <input type="button" name="proses" value="Pilih" class="btn btn-primary" style="float:right;margin: 10px" onclick="pilih_komponen()">
+  </form>
+</div>
+<!-- end kasir_setting_tarif -->

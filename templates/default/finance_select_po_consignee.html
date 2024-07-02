@@ -258,8 +258,8 @@ $(document).ready(function() {
                         window.opener.document.getElementById('fmt_curr2').innerHTML  = '('+fmt_curr+')';
                                
                         for(var i=1;i<hasil.length;i++) {
-                            var amount = Math.abs(hasil[i].vol_sisa) * hasil[i].harga_satuan; 
-                            window.opener.addItem('-1',hasil[i].coaid,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].kode_satuan,hasil[i].vol_sisa,amount,hasil[i].harga_satuan,hasil[i].jumpo,hasil[i].vol_telah_ap, hasil[i].discount,hasil[i].ppn);
+                            var amount = Math.abs(hasil[i].vol_sisa) * (hasil[i].harga_satuan - hasil[i].discount_rp); 
+                            window.opener.addItem('-1',hasil[i].coaid,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].kode_satuan,hasil[i].vol_sisa,amount,hasil[i].harga_satuan,hasil[i].jumpo,hasil[i].vol_telah_ap, hasil[i].discount,hasil[i].discount_rp,hasil[i].ppn);
                         }
     					//return false;
                         window.opener.get_combo_invoice();

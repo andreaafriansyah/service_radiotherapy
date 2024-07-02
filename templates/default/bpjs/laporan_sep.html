@@ -14,6 +14,10 @@
 		
 		popFullScreen2(VURL);
 	}
+
+	function setupDeptHandler() {
+		popFullScreen2('index.php?mod=webservice_jkn_v2&cmd=setup_dept_jkn_report');
+	}
 </script>
 
 
@@ -80,6 +84,7 @@
 		<footer>
 			<div class="left">
 			</div>
+				<input type="button" name="setup_dept" class="btn btn-default" value="Setup Department" onClick="setupDeptHandler();">
 				<input type="submit" class="btn btn-primary" name="btn_submit" id="btn_submit" value="Tampil">
 				<input type="button" class="btn btn-default" name="btn_preview" id="btn_preview" value="Print Preview" onClick="do_preview();" style="display:none;">
 		</footer>
@@ -93,11 +98,13 @@
 				<th>Nama Pasien</th>
 				<th width="8%">No. Kartu</th>
 				<th width="7%">No. Registrasi</th>
+				<th width="13%">Departemen</th>
 				<th width="7%">Tgl. SEP</th>
-				<th width="13%">Status SEP</th>
+				<th width="7%">Status SEP</th>
 				<th width="13%">No. SEP</th>
 				<th width="8%">Tipe SEP</th>
 				<th>Petugas</th>
+				<th>Waktu Check-IN JKN</th>
 				<th>Fungsi</th>
 			</tr>
 		</thead>
@@ -109,11 +116,13 @@
 			<td>{VPASIEN}</td>
 			<td align="center">{VNO_KARTU}</td>
 			<td align="center">{VNOREG}</td>
+			<td>{VDEPT}</td>
 			<td align="center">{VTGL_SEP}</td>
 			<td>{VSTATUS_SEP}</td>
 			<td align="center">{VNO_SEP}</td>
 			<td align="center">{VTIPE_SEP}</td>
 			<td>{VUSER}</td>
+			<td align="center">{VWAKTU_CHECKIN}</td>
 			<td>{VFUNGSI}</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: row -->

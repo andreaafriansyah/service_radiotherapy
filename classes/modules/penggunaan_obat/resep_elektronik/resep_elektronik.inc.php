@@ -3888,7 +3888,7 @@ class resep_elektronik extends penggunaan_obat
 
   function sub_history_resep_elektronik($base)/*{{{*/
   {
-    //if($this->S['userdata']->pid=='1')$base->db->debug =true;
+    // if($this->S['userdata']->pid=='1')$base->db->debug =true;
 
     $tpl = $base->_get_tpl('list_history_resep_elektronik_new.html');
 
@@ -3907,6 +3907,7 @@ class resep_elektronik extends penggunaan_obat
     $regpid      = $this->get_var('regpid');
     $reload      = $this->get_var('reload');
     $mypid       = $this->S['userdata']->pid;
+		if($this->S['userdata']->pid == 1) $mypid = 0;
     $doc_id      = trim($this->get_var('doc_id',$mypid));
 
     $tpl->assign(array(
@@ -3918,8 +3919,13 @@ class resep_elektronik extends penggunaan_obat
     $addsql = '';
 
     if($reload!='t') {
-      $start_date = $base->dbGetone("SELECT to_char(now() - interval '3 month','DD-MM-YYYY')");
+      // $start_date = $base->dbGetone("SELECT to_char(now() - interval '3 month','DD-MM-YYYY')");
       $end_date = date('d-m-Y');
+    }
+
+    if($start_date == '' && $end_date != '')
+    {
+      $addsql .= " AND DATE(a.tanggal) <= date('$end_date')";
     }
 
     if($start_date!='' && $end_date!='')

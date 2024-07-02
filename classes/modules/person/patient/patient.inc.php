@@ -2655,7 +2655,7 @@ WHERE A.did=0";
 		function sub_patient_admit_jalan($base)/*{{{*/
 		{  	
 			//$base->db->debug = true;	
-			 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			 // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				
 		$_SESSION['from']='';
 		$d = new DateParse();
@@ -8857,7 +8857,8 @@ WHERE A.did=0";
                     }
                     $ts_tmp = $base->dbquery("SELECT (CASE WHEN d.kategori_master IS NOT NULL AND d.mmid > 0 THEN c.cost_dr ELSE l.cost_dr END) as cost_dr
 													,(CASE WHEN d.kategori_master IS NOT NULL AND d.mmid > 0 THEN c.sales_rs ELSE l.sales_rs END) as sales_rs
-													, 0 as cost_jp, 0 as cost_other
+													, (CASE WHEN d.kategori_master IS NOT NULL AND d.mmid > 0 THEN c.cost_jp ELSE l.cost_jp END) as cost_jp
+													, 0 as cost_other
 													,(CASE WHEN d.kategori_master IS NOT NULL AND d.mmid > 0 THEN 0 ELSE l.kso END) as kso
                                                 FROM mcu_pasien a
 													  INNER JOIN mcu_paket b ON a.mpid=b.mpid 
@@ -8874,7 +8875,8 @@ WHERE A.did=0";
 					$rec['cost_dr']		= $rs->fields['numcount'] * $ts_tmp->fields['cost_dr'];
 					$rec['cost_jp']		= $rs->fields['numcount'] * $ts_tmp->fields['cost_jp'];
 					$rec['cost_other']	= $rs->fields['numcount'] * $ts_tmp->fields['cost_other'];
-					$rec['sales_rs']	= 0;
+					// $rec['sales_rs']	= 0;
+					$rec['sales_rs']	= $rs->fields['numcount'] * ($ts_tmp->fields['sales_rs'] + $ts_tmp->fields['cost_jp']); // ihsan mcu: sales_rs = sales_rs + cost_jp
 					$rec['kso']			=  $rs->fields['numcount'] * $ts_tmp->fields['kso'];
 					$rec['sales_bahp']	= 0;
 
@@ -22242,7 +22244,6 @@ WHERE A.did=0";
         'Status_Tagihan'			=> $base->getLang('Status Tagihan'),
         'Dokter'		=> $base->getLang('Dokter'),
         'Umum'			=> 	$base->getLang('Umum'),
-        'Perusahaan'	=> 	$base->getLang('Perusahaan'),
         'Karyawan'		=> 	$base->getLang('Karyawan'),
         'Khusus'			=> 	$base->getLang('Khusus'),
         'SAVE'   			=> 	$base->getLang('Simpan'),
@@ -22266,7 +22267,7 @@ WHERE A.did=0";
         'REG_REASON'	=> 	$base->getLang('Jenis Kasus'),
         'EMERGENCY_TYPE'	=> 	$base->getLang('Tipe Emergensi'),
         'Umum'				=>	$base->getLang('Umum'),
-        'Perusahaan'		=>	$base->getLang('Perusahaan'),
+        'Perusahaan'  => $base->getLang('Perusahaan / Asuransi'),
         'Karyawan'			=>	$base->getLang('Karyawan'),
         'Khusus'			=>	$base->getLang('Khusus'),
         'Dalam_Rumah_Sakit'	=>	$base->getLang('Dalam Rs'),
@@ -41600,6 +41601,33 @@ $tpl->assign(array(
                         //$htm = '<html><body>' . $tpl->parsedPage() . '</body></html>';
                         $this->tpl = $tpl;
         }/*}}}*/
+
+				function sub_catatan_penting($base){
+            //$base->db->debug=true;
+
+            $pid = $this->get_var('pid');
+            $is_aksi = $this->get_var('is_aksi');
+            if($is_aksi == 't'){
+              $vip_position = $this->get_var('vip_position');
+              if($pid){
+                $ok = $base->dbQuery("UPDATE person SET vip_position = '".$vip_position."' WHERE pid = $pid ");
+              }
+              die("<script>window.location.replace('?mod=patient_noheader&cmd=catatan_penting&pid=$pid');window.opener.location.reload();</script>");
+
+            }else{
+              if($pid){
+                $cat = $base->dbGetOne("SELECT vip_position FROM person WHERE pid = $pid");
+              }
+
+              $tpl = $base->_get_tpl('catatan_penting.html');
+              $tpl->assign(array(
+                'VIP_POSITION' => $cat,
+                'pid'=>$pid,
+              ));
+
+              $this->tpl = $tpl;
+            }
+        }
 
         function sub_slipPDF($base,$data)/*{{{*/
         {

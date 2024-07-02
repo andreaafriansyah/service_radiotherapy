@@ -5,53 +5,71 @@
 <table width="100%" id="mainTable">
 	<thead>
     <tr>
-	<th width="4%">No</th>
-	<th>Kode</th>
-	<th>Kode Barang Lama</th>
-	<th>{Nama Obat/Alkes}</th>
-    <th>{Kategori Barang}</th>
-    <th>{Satuan Besar}</th>
-    <th>{Isi}</th>
-    <th>Kode Satuan Kecil</th>
-    <th>{Satuan}</th>
-    <th>{Kode Golongan}</th>
-	<th>{Golongan Obat/Alkes}</th>
-	<th>{Material Group}</th>
-    <th>{Komoditi}</th>
-    <th>HNA</th>
-	<th>{Harga Standar}</th>
-	
-	
-	<th>{Principal}</th>
-	<th width="10%" align="center">{USERINPUT}</th>
-        <th width="10%" align="center">{USERUPDATE}</th>
-
+			<th width="2%">No</th>
+      <th>Kode</th>
+      <th>Kode Barang Lama (AVC)</th>
+      <th>{{ID Konsol}}</th>
+      <th>{Kategori Barang}</th>
+      <th>{Nama Obat/Alkes}</th>
+      <th>HNA</th>
+      <th>(% PPN BELI) HNA</th>
+      <th>HNA + PPN BELI</th>
+      <th>% PPN Rawat Inap</th>
+      <th>% PPN Rawat Jalan</th>
+      <th>Kode Satuan Kecil</th>
+      <th>QTY SATUAN KECIL KE BESAR</th>
+      <th>KODE SATUAN BESAR</th>
+      <th>Material Type</th>
+      <th>Principal</th>
+      <th>Class Therapy</th>
+      <th>{Komoditi}</th>
+      <th>Is Generik</th>
+      <th>Zat Aktif</th>
+      <th>Aktif (t/f)</th>
+      <th>Product Type</th>
+      <th>Tipe Tarif</th>
+      <th>Obat Luar (t/f)</th>
+      <th>Satuan Dosis</th>
+      <th>Dosis</th>
+      <th>Jenis Penjamin Umum</th>
+      <th>Jenis Penjamin BPJS</th>
+      <th width="10%" align="center">{USERINPUT}</th>
+      <th width="10%" align="center">{USERUPDATE}</th>
 	</tr>
     </thead>
 	<tbody>
     <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr {VLEGEND}>
-        <td align="center">{VNO}</td>
-        <td align="left">{VKODE}</td>
-				<td align="left">{VKODE_BRG_LAMA}</td>
-        <td>{VNAME}</td>
-        <td>{VKATEGORI_BARANG}</td>
-        <td>{VSATUAN_BESAR2}</td>
-        <td align="left">{VISI}</td>
-	<td>{VKDSATUAN}</td>
-        <td>{VSATUAN}</td>
-        <td>{VGOL}</td>
-        <td>{VGOLONGAN}</td>
-        <td>{VMATERIAL}</td>
-        <td>{VKOMODITI}</td>
-        <td align="right">{HNA}</td>
-        <td align="right">{VHARGAS}</td>
-       
-   
-        <td>{VPRINCIPAL}</td>
-        <td align="center">{VUSERINPUT}</td>
-            <td align="center">{VUSERUPDATE}</td>
-       
+            <td align="center">{VNO}</td>
+            <td align="left">{VKODE}</td>
+            <td align="left">{VKODE_BRG_LAMA}</td>
+            <td align="right">{VID_KONSOL}</td>
+            <td>{VKATEGORI_BARANG}</td>
+            <td>{VNAME}</td>
+            <td align="right">{HNA}</td>
+            <td align="right">{VPERSENHNA}</td>
+            <td align="right">{VHARGAS}</td>
+            <td align="right">{VPPPNRI}</td>
+            <td align="right">{VPPPNRJ}</td>
+            <td>{VKDSATUAN}</td>
+            <td align="left">{VISI}</td>
+            <td>{VSATUAN_BESAR2}</td>
+            <td>{VMATERIAL}</td>
+            <td>{VPRINCIPAL}</td>
+            <td>{VGOLONGAN}</td>
+            <td>{VKOMODITI}</td>
+            <td>{VGENERIC}</td>
+            <td>{VZAT_AKTIF}</td>
+            <td>{VIS_AKTIF}</td>
+            <td>{VPRODUCT_TYPE}</td>
+            <td>{VTIPE_TARIF}</td>
+            <td>{VOBAT_LUAR}</td>
+            <td>{VSATUAN_DOSIS}</td>
+            <td>{VDOSIS}</td>
+            <td>{VP_UMUM}</td>
+            <td>{VP_BPJS}</td>
+            <td align="center">{VUSERINPUT}</td>
+            <td align="center">{VUSERUPDATE}</td>       
     </tr>
     <!-- END DYNAMIC BLOCK: row -->
     <!-- BEGIN DYNAMIC BLOCK: row2 -->

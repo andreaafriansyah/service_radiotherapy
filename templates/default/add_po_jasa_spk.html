@@ -181,7 +181,6 @@
         var persen_tax = document.getElementsByName('persen_tax[]');
         var tax_type = document.getElementsByName('tax_type[]');
         var total_curr = document.getElementsByName('total_curr[]');
-        
         if(tax_type[id].value == '4397') // khusus PPh23
         {
             tax_rp_curr[id].setAttribute("readonly", "readonly");
@@ -286,7 +285,7 @@
         total[id].value = parseFloat(vtotal.formatMoney(2,'.',''));
         total_curr[id].value = parseFloat(vtotal_curr.formatMoney(2,'.',''));
 
-        if(tax_type[id].value == '4402') // khusus PPh23
+        if(tax_type[id].value == '4397') // khusus PPh23
         {
             var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
             var tax = document.getElementsByName('tax[]');

@@ -140,7 +140,9 @@ $(document).on('click', '#print-auto', function () {
 })
 </script>
 <div class="general-container">
-  <form  id="frm1" name="frm1" method="POST" action="cetak.php?mod=resep_pasien_noheader&cmd=printEtiket&{SID}">
+  <form  id="frm1" name="frm1" method="GET" action="cetak.php">
+    <input type="hidden" name="mod" id="mod" value="resep_pasien_noheader" />
+    <input type="hidden" name="cmd" id="cmd" value="printEtiket" />
     <input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
     <input type="hidden" name="kode_trans" id="kode_trans" value="{VKODE}" />
     <input type="hidden" name="gltid" id="gltid" value="{VGLTID}" />
@@ -212,56 +214,4 @@ $(document).on('click', '#print-auto', function () {
     </footer>
   </form>
 </div>
-<!--<div class="tableTitle">Print Etiket</div>
-<div class="listing">
-<form name="frm1" id="frm1" method="POST" action="?mod=resep_pasien_noheader&cmd=printEtiket&{SID}">
-<input type="hidden" name="tgl" id="tgl" value="{VTGL}" />
-<input type="hidden" name="kode_trans" id="kode_trans" value="{VKODE}" />
-<input type="hidden" name="gltid" id="gltid" value="{VGLTID}" />
-<input type="hidden" name="kode_gk" id="kode_gk" value="{VKODEGK}" />
-<input type="hidden" name="asl" id="asl" value="{VASAL}" />
-<table width="100%">
-	<tr>
-		<td class="label">{Nama pasien} </td>
-		<td>{VPASIEN}</td>
-		<td class="label">{Ward} </td>
-		<td>{VASAL}</td>
-		
-	</tr>
-	<tr>
-		<td class="label">{Room} </td>
-		<td>{VRUANG}</td>
-	</tr>	
-</table>
-<table width="100%" id="mainTable">
-  <thead>
-	<tr>
-        <th>{No}</th>        
-        <th>{Nama}</th>
-        <th>{signa}</th>
-        <th>{signaplus}</th>
-        <th>{dosis}</th>
-        <th>{peringatan}</th>        
-        <th>Jumlah di Print <input type="text" name="jumlah" id="jumlah" size="2" value="1"/>
-		<input type="button" value=" set " name="btn1" id="btn1" onclick="IsiSemua();" />
-		</th>        
-    </tr>
-  </thead>
-  <tbody>-->
-<!-- BEGIN DYNAMIC BLOCK: row -->
-  <!--<tr align="center"> 
-    <td align="center">{VNO}</td>
-    <td align="left" nowrap>{VNAMA}</td>
-    <td align="left" nowrap>{VSIGNA}</td>
-    <td align="left" nowrap>{VSIGNAPLUS}</td>-->
-    <!--td align="left" nowrap>{VDOSIS}</td-->
-    <!--<td align="left" nowrap>{VWARNING}</td>    
-    <td align="right" nowrap width="100">{VPRINT}</td>   
-  </tr>-->
-<!-- END DYNAMIC BLOCK: row -->
-<!--</tbody>
-</table>
-<input type="submit" name="print1" id="print1" value=" Print "/>
-</form>
-</div>-->
 <!-- end print_etiket_preview.html -->
