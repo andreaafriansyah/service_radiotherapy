@@ -9644,7 +9644,7 @@ class resep_pasien extends transaksi_farmasi
   
   function sub_chooseDailyDose($base)
   {
-     if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+//     if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
   $tpl = $base->_get_tpl('transaksi_farmasi_daily_dose_list.html');
   $tpl->defineDynamicBlock('row');
   //$no_reg = $this->get_var('no_reg');
@@ -9737,6 +9737,7 @@ class resep_pasien extends transaksi_farmasi
 								, (SELECT array_to_string(array_agg(y.ifirm_name), '<br>')
 									FROM regpatient_insurance x, insurance_firm y
 									WHERE x.ifirm_id = y.ifirm_id AND x.regpid = c.regpid) AS penjamin_cob -- TID 130555 penjamin_cob
+									,p.vip_position
         FROM transaksi_daily a
             LEFT JOIN note_patient x ON a.kode_trans = x.kode_trans AND a.noreg = x.regpid
               JOIN regpatient c ON (a.noreg_new=c.no_reg)
@@ -9830,6 +9831,15 @@ class resep_pasien extends transaksi_farmasi
         
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_copy_resep_baru&from=copy&&kode_trans=".$rs->fields['kode_trans']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/print[1].gif\" style=\"float:left;\" border=\"0\" title=\"Print Resep\" alt=\"Print Resep\"></a>";
         //$fungsi .='<img src="images/icon/documents.gif" title="Free Text Copy Resep" onclick="free_text_copy_resep('.$rs->fields['kode_trans'].');" style="cursor:pointer;" /> &nbsp;';
+
+				if($rs->fields['vip_position']){
+          $style = "filter:saturate(20);";
+        }else{
+          $style = "filter: brightness(1.50);";
+        }
+
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
+
 
         if($rs->fields['jk']=='m') $jk = $base->getLang('Laki-laki');
         else $jk = $base->getLang('Perempuan');
@@ -15096,6 +15106,7 @@ class resep_pasien extends transaksi_farmasi
 					, (SELECT array_to_string(array_agg(y.ifirm_name), '<br>')
 						FROM regpatient_insurance x, insurance_firm y
 						WHERE x.ifirm_id = y.ifirm_id AND x.regpid = c.regpid) AS penjamin_cob -- TID 130555 penjamin_cob
+						,p.vip_position
         FROM transaksi_daily a
         JOIN regpatient c ON (a.noreg_new=c.no_reg)
         JOIN person e ON (a.kode_dr=e.pid AND is_doctor='t')
@@ -15184,6 +15195,15 @@ class resep_pasien extends transaksi_farmasi
         $fungsi  ='<img src="images/acknowledge.png" title="Acknowledge Recipe" onclick="acknowledge('.$rs->fields['kode_trans'].',\''.$rs->fields['no_resep'].'\',\''.$rs->fields['type_data'].'\');" style="cursor:pointer;" />';
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_copy_resep_baru&from=copy&&kode_trans=".$rs->fields['kode_trans']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/print[1].gif\" style=\"float:none\" border=\"0\" title=\"Print Copy Resep\" alt=\"Print Copy Resep\"></a>";
+
+				if($rs->fields['vip_position']){
+          $style = "filter:saturate(20);";
+        }else{
+          $style = "filter: brightness(1.50);";
+        }
+
+
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"popFullScreen('index5.php?mod=v5_only#m/patient/patient_medication/medication_chart/?pid=".$rs->fields['pid']."&regpid=".$rs->fields['noreg']."');\"><img src=\"images/charmap.gif\" style=\"float:none;\" border=\"0\" title=\"Medication Chart\" alt=\"Medication Chart\"></a>";
 

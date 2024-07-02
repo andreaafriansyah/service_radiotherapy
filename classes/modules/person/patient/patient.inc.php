@@ -41492,6 +41492,33 @@ $tpl->assign(array(
                         $this->tpl = $tpl;
         }/*}}}*/
 
+				function sub_catatan_penting($base){
+            //$base->db->debug=true;
+
+            $pid = $this->get_var('pid');
+            $is_aksi = $this->get_var('is_aksi');
+            if($is_aksi == 't'){
+              $vip_position = $this->get_var('vip_position');
+              if($pid){
+                $ok = $base->dbQuery("UPDATE person SET vip_position = '".$vip_position."' WHERE pid = $pid ");
+              }
+              die("<script>window.location.replace('?mod=patient_noheader&cmd=catatan_penting&pid=$pid');window.opener.location.reload();</script>");
+
+            }else{
+              if($pid){
+                $cat = $base->dbGetOne("SELECT vip_position FROM person WHERE pid = $pid");
+              }
+
+              $tpl = $base->_get_tpl('catatan_penting.html');
+              $tpl->assign(array(
+                'VIP_POSITION' => $cat,
+                'pid'=>$pid,
+              ));
+
+              $this->tpl = $tpl;
+            }
+        }
+
         function sub_slipPDF($base,$data)/*{{{*/
         {
           ob_start();
