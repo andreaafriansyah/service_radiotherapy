@@ -1610,6 +1610,15 @@ var PatientNotes = {
       $('#myModal .modal-dialog').addClass('modal-xl');
     });
 
+    $(document).off('click', '#input-status-refraksi').on('click', '#input-status-refraksi', function ()
+    {
+      insertToPatientStatusRefraksi($('textarea[name=REFRAKSI]'), true);
+
+      var txt = $('textarea[name=REFRAKSI]').text();
+
+      $('#REFRAKSI').editable('setValue', txt);
+    });
+
 		$(document).off('click', '.r-refraksiNurse').on('click', '.r-refraksiNurse', function(){
         var ctn = $('<div class="modal-body">')
               .load(_PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_status_refraksi_form_perawat&regpid=' + REGPID + '&from=soap', function (res, stat, xhr){});
