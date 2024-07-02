@@ -4635,7 +4635,8 @@ WHERE A.did=0";
 				$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 				$ifirm_id = $this->get_var('ifirm_id');
 				$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
-				$sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, '$is_bpjs', '$date_now'::date)");
+				if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, '$is_bpjs', '$date_now'::date)");
+				else $sisa_kuota = 1; // khusus non JKN untuk saat ini unlimited
 				if (@intval($sisa_kuota) < 1) {
 					$d = new dateparse;
 					$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
@@ -40988,7 +40989,8 @@ $tpl->assign(array(
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 			$ifirm_id = $this->get_var('ifirm_id');
 			$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
-			$sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter({$data['dsid']}, '$is_bpjs', '".date('Y-m-d', $tgl_janji)."'::date)");
+			if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter({$data['dsid']}, '$is_bpjs', '".date('Y-m-d', $tgl_janji)."'::date)");
+			else $sisa_kuota = 1; // khusus non JKN untuk saat ini unlimited
 			if (@intval($sisa_kuota) < 1) {
 				$d = new dateparse;
 				$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
