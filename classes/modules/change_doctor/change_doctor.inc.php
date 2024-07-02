@@ -142,9 +142,108 @@ class Change_Doctor extends Modules
       */
 
       /* s: que reg */   
-        $que = $this->_quereg($base, $this->get_var('dsid'), date('d'), date('m'), date('Y'), 'f', 0);
-        $no_urut = $que['quereg'];    
+//        $que = $this->_quereg($base, $this->get_var('dsid'), date('d'), date('m'), date('Y'), 'f', 0);
+//        $no_urut = $que['quereg'];    
         /* e : que reg */
+
+			        $no_urut = $base->dbGetOne("SELECT COALESCE(MAX(urutan) , 0)  FROM regpatient_sequence WHERE doc_id = ".$this->get_var('doctor_id',-1)." AND dsid = ".$this->get_var('dsid')." AND did = ".$did." AND is_perjanjian IN ('f') AND DATE(reg_date) = DATE(NOW())") + 1;
+
+        $no_urut_sequence = $base->dbGetOne("SELECT MAX(urutan) FROM regpatient_sequence
+                                        WHERE dsid = $dsid AND date(reg_date) =date(now())
+                                        AND urutan NOT IN
+                                        (
+                                            SELECT urutan FROM perjanjian_for_backup
+                                            WHERE dsid = $dsid AND date(tgl_janji) =date(now())
+                                            AND regpid IS NOT NULL
+                                            UNION ALL
+                                            SELECT urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date(now())
+                        )");
+
+        $ls_ant_janji = $base->dbQuery("SELECT xx.urutan FROM (
+                                            SELECT urutan FROM perjanjian_for_backup WHERE dsid = $dsid
+                                            AND regpid IS NOT NULL AND date(tgl_janji) =date(now())
+                                            UNION ALL
+                                            SELECT urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date(now())
+                                    ) xx ORDER BY xx.urutan");
+
+        $tgl_perjanjian = date('d-m-Y');
+
+        $arr_tgl_perjanjian = explode('-', $tgl_perjanjian);
+
+        $year=$arr_tgl_perjanjian[2];
+        $month=$arr_tgl_perjanjian[1];
+        $day=$arr_tgl_perjanjian[0];
+
+        $tstamp = mktime(date('G'),0,0,$month,$day,$year);
+        $dates = getdate($tstamp);
+        $numday = $dates['wday'];
+
+        $sql_jadwal = "SELECT   a.name_real,b.*
+        FROM    person a, doctor_schedule b
+        WHERE   a.pid=b.pid
+                        AND b.weekday=".$numday."
+                        AND b.dsid=".$dsid;
+
+        $rs_jadwal  = $base->dbQuery($sql_jadwal);
+
+        if($rs_jadwal->EOF)
+        {
+                $pasien['status'] = 0;
+                myprint_r($pasien);
+        }
+        else
+        {
+                $per_duration = $rs_jadwal->fields['spare_time'];
+                $shour = $rs_jadwal->fields['start_hour'];
+                $ehour = $rs_jadwal->fields['end_hour'];
+                $sminu = $rs_jadwal->fields['start_minute'];
+                $eminu = $rs_jadwal->fields['end_minute'];
+                $start_time = mktime($shour,$sminu,0,$month,$day,$year);
+                $finish_time = mktime($ehour,$eminu,0,$month,$day,$year);
+                //$end_day = mktime(23,50,0,$month,$day,$year);
+                $end_day = mktime($rs->fields['end_hour']+1,$rs->fields['end_minute'],0,$month,$day,$year);
+
+                if($per_duration == '' || $per_duration < 1) $per_duration = 10;
+
+                $minute = $sminu;
+                $add_minute = 0;
+                $next_time = 0;
+                $no = 1;
+
+                while($next_time < $finish_time)
+                {
+                        $pasien = array();
+                        $next_time = mktime($shour,$minute+$add_minute,0,$month,$day,$year);
+                        $until_time = mktime($shour,$minute+$add_minute+$per_duration,0-1,$month,$day,$year);
+                        $timeToAssign = getdate($next_time);
+                        $jamToPrint = date('H:i',$next_time);
+
+                        $add_minute += $per_duration;
+
+                        $data_slot[] = $no."_".$jamToPrint;
+
+                        $no++;
+                }
+        }
+
+
+        $temp_urutan = $no_urut_sequence+1;
+        if(!$ls_ant_janji->EOF){
+            while(!$ls_ant_janji->EOF){
+                    $rs_ls_ant_janji[] = $ls_ant_janji->fields['urutan'];
+                    $ls_ant_janji->moveNext();
+            }
+            foreach($rs_ls_ant_janji as $k => $v){
+                    if($temp_urutan == $v){
+                            $temp_urutan++;
+                    }
+            }
+            $no_urut = $temp_urutan;
+        }else{
+            $no_urut = $temp_urutan;
+        }
+        //E: Cek antrian perjanjian dan registrasi dari perjanjian
+
 
 		}
 				
