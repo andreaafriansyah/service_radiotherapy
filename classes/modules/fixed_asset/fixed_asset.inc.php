@@ -1915,7 +1915,7 @@ class fixed_asset extends modules
       
     $p = new TeraNavbar($base,'row');
     $p->show_page_num = false;
-    if ($this->get_var('xls') == 'yes')
+    if ($is_excel == 't')
     {
       $rs = $base->dbquery($sql); //ngga ada paging
     }
