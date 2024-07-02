@@ -1902,7 +1902,7 @@ class view_bill extends kasir
         $jkid = $this->get_var('jkid',$jkid_bpr);       
 		
         $bphid = $this->get_var('bphid');
-        
+       	$list_bprid = $this->get_var('list_bprid',0); 
         //variabel dari set discount
         $from_set_disc = $this->get_var('from_set_disc',0);
         $set_disc_type = $this->get_var('set_disc_type', 'disc_total');
@@ -2015,7 +2015,10 @@ class view_bill extends kasir
         {
             $addsql .= " AND a.status_obat IS NULL ";
         }
-
+				if($list_bprid != '0'){
+          $addbprid = " AND a.bprid IN ($list_bprid)";
+        }
+				
         $sql = "SELECT a.*, c.ifirm_id, b.hdrname, b.tblname, b.fldname, b.is_show
                     , $sqltarifkelas  AS tarifkelas 
                     , (CASE WHEN a.bphid = 16 THEN 't' ELSE NULL END) AS must_show
@@ -2046,7 +2049,7 @@ class view_bill extends kasir
 				-- LEFT JOIN patient_tindakan d ON c.regpid = d.regpid AND a.bill_id = d.ptid AND a.bphid = 3
                 LEFT JOIN patient_tindakan d ON (CASE WHEN a.from_regpid::INTEGER > 0 THEN a.from_regpid  WHEN a.old_regpid::INTEGER > 0 THEN a.old_regpid ELSE c.regpid END) = d.regpid AND a.bill_id = d.ptid AND a.bphid = 3
     			WHERE a.bpid ISNULL AND a.is_billed = 'f' AND a.parent_bprid ISNULL AND a.regpid = $regpid
-                    AND COALESCE(a.is_paid, 'f') = 'f' $addsql
+                    AND COALESCE(a.is_paid, 'f') = 'f' $addsql $addbprid
                 ORDER BY b.no_urut, a.input_date, a.bprid";
 
         //if($_SESSION['userdata']->pid==1)echo '<pre>'.$sql.'</pre>';		
@@ -3178,6 +3181,7 @@ class view_bill extends kasir
 			$cb_bphid = $this->get_var('cb_bphid');
 			if ($cb_bphid == 0)
 			{
+				if($this->get_var('list_bprid') == '0'){
                 # setup723, tambahkan kondisi, jika yg tersisa obat 23 bypass aja
 				$cek_bpid_null = $base->dbGetOne("SELECT COUNT(bprid) FROM bill_patient_row WHERE bpid IS NULL AND status_obat IS NULL AND regpid = ".$regpid);
         if($this->S['userdata']->pid==1){
@@ -3192,6 +3196,7 @@ class view_bill extends kasir
 					if ($base->db->debug == true)
 						 die('SIMPAN BILL GAGAL. MASIH ADA DETAIL YANG BELUM TERSIMPAN.'.$cek_bpid_null);
 					die('<script>alert("SIMPAN BILL GAGAL. MASIH ADA DETAIL YANG BELUM TERSIMPAN.");window.location.replace("?mod=view_bill_controller&pid='.$pid.'&regpid='.$regpid.'&'.MYSID.'");</script>');
+				}
 				}
 			}
         }
@@ -3315,6 +3320,55 @@ class view_bill extends kasir
 		
         $this->tpl = $tpl;
     }/*}}}*/
+
+		    function sub_pilih_komponen($base)/*{{{*/
+    {
+//  if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+      $regpid = $this->get_var('regpid');
+      $pid = $this->get_var('pid');
+
+      $tpl = $base->_get_tpl('kasir_pilih_komponen.html');
+      $tpl->defineDynamicBlock('row');
+
+      $tpl->assign(array(
+        'TITLE' => $base->getLang('Pilih Koomponen'),
+        'VREGPID' => $regpid,
+        'VPID' => $pid,
+        'SID'   => MYSID,
+      ));
+
+      $sql = "SELECT a.bprid,a.description,SUM(a.amount + a.potongan) as harga,a.bphid,c.hdrname
+              FROM bill_patient_row a
+              JOIN regpatient b ON (a.regpid = b.regpid)
+              JOIN bill_patient_header c ON (a.bphid = c.bphid)
+              WHERE b.regpid = $regpid
+              $adds
+              GROUP BY a.bprid,a.description,c.hdrname
+              ORDER BY a.bphid
+            ";
+
+      $rs = $base->dbquery($sql);
+
+      if($rs->EOF){
+
+      }else{
+        $no = 1;
+        while(!$rs->EOF){
+          $tpl->assignDynamic('row', array(
+          'VNO'     => $no++,
+          'VBPRID'  => $rs->fields['bprid'],
+          'VDESC'   => $rs->fields['description'],
+          'VHEAD'   => $rs->fields['hdrname'],
+          'VHARGA'  => $this->format_money($base,$rs->fields['harga']),
+        ));
+
+        $tpl->parseConcatDynamic('row');
+        $rs->moveNext();
+        }
+      }
+
+			$this->tpl = $tpl;
+    }/*}}}*/	
 
     function sub_setting_tarif($base)/*{{{*/
     {   
