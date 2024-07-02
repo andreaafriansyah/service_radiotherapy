@@ -657,6 +657,7 @@ class vclaim_spri extends vclaim
       //E: mobilejkn_rk
 
       'IS_INP'        => $is_inpatient,//mobilejkn_aspel
+			'IS_USE_KUOTA_JKN' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'"), // cek kuota JKN / Non JKN
       'SID'           => MYSID,
     ));
 
@@ -820,6 +821,7 @@ class vclaim_spri extends vclaim
       //E: mobilejkn_rk
 
       'IS_INP'        => $is_inpatient,//mobilejkn_aspel
+			'IS_USE_KUOTA_JKN' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'"), // cek kuota JKN / Non JKN
       'SID'           => MYSID,
     ));
     
@@ -1363,7 +1365,8 @@ class vclaim_spri extends vclaim
 
       $weekday = date('w',strtotime($tgl_kontrol));
 
-      $rs = $base->dbQuery("SELECT get_doctor_name(a.pid) as nama_dokter, a.dsid, a.start_hour, a.start_minute, a.end_hour, a.end_minute
+      $rs = $base->dbQuery("SELECT get_doctor_name(a.pid) as nama_dokter, a.dsid, a.start_hour, a.start_minute, a.end_hour, a.end_minute,
+                                a.kuota_jkn, get_sisa_kuota_jadwal_dokter(a.dsid, TRUE, '$tgl_kontrol'::date) AS sisa_kuota_jkn
                                       FROM doctor_schedule a
                                         JOIN department b ON (a.did = b.did)
                                         JOIN person c ON (a.pid = c.pid)
@@ -1404,7 +1407,7 @@ class vclaim_spri extends vclaim
           else $selected = '';
 
           $nama_dokter = str_replace("'","`",$rs->fields['nama_dokter']);
-          $option .= '<option value="'.$rs->fields['dsid'].'" '.$selected.'>'.($nama_dokter).' ('.$jam_mulai.' - '.$jam_selesai.') | '.@intval($data_jum[$rs->fields['dsid']]).'</option>';
+          $option .= '<option value="'.$rs->fields['dsid'].'" '.$selected.' data-sisa-kuota-jkn="'.$rs->fields['sisa_kuota_jkn'].'">'.($nama_dokter).' ('.$jam_mulai.' - '.$jam_selesai.') | '.$rs->fields['kuota_jkn'].' | '.$rs->fields['sisa_kuota_jkn'].' | '.@intval($data_jum[$rs->fields['dsid']]).'</option>';
 
           $no++;
           $rs->moveNext();

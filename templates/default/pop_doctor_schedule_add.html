@@ -31,7 +31,6 @@
 var addform;
 var editform;
 var addbutton;
-{VAR_JAVA}
 function show_add_form()
 {
         div_add.innerHTML = addform;
@@ -110,11 +109,26 @@ function chkform_addform(frm)
         if(frm.spare_time.value == '') {
                 window.alert('{Lama periksa per pasien belum diisi !}');
                 return false;
-        }        
+        }
         //if(!checkBlank(frm.did,frm.pid)) return false;
+
+        let hour_start    = parseInt($('[name="hour_start"] option:selected').val());
+        let minute_start  = parseInt($('[name="minute_start"] option:selected').val());
+        let hour_end      = parseInt($('[name="hour_end"] option:selected').val());
+        let minute_end    = parseInt($('[name="minute_end"] option:selected').val());
+        let spare_time    = parseInt($('[name="spare_time"]').val());
+        let total_minute  = ((hour_end * 60) + minute_end) - ((hour_start * 60) + minute_start);
+        let total_kuota   = Math.floor(total_minute / spare_time);
+        let total_kuota_new = $('#kuota_jkn').val() + $('#kuota_non_jkn').val();
+
+        if (total_kuota < total_kuota_new) {
+          let conf = confirm('Total Kuota JKN + Non JKN melebihi total pasien yang dapat diterima dalam jam praktek ini (total waktu praktek / lama periksa per pasien), apakah anda yakin?');
+          if (!conf) return false;
+        }
 
         return true;
 }
+
 function message(msg)
 {
   var a = MWJ_findObj('pid');
@@ -165,16 +179,96 @@ function hanyaAngka(evt) {
     return false;
   return true;
 }
+
+function getKuotaJKN() {
+  let el = $('#reload-kuota');
+  el.attr('disabled', true);
+  el.removeClass('fa-download');
+  el.addClass('fa-hourglass fa-spin');
+
+  let did = $('#did').val();
+  let weekday = $('#bday option:selected').val();
+  let pid = $('#pid option:selected').val();
+  let list_dokter = JSON.parse('{LIST_DOKTER}');
+  let kd_dpjp = null;
+  list_dokter.forEach(function (dokter, i) {
+    if (dokter.pid == pid) kd_dpjp = dokter.kd_dpjp;
+  });
+  let kuota_jkn = 0;
+
+  let hour_start    = $('[name="hour_start"] option:selected').val();
+  let minute_start  = $('[name="minute_start"] option:selected').val();
+  let hour_end      = $('[name="hour_end"] option:selected').val();
+  let minute_end    = $('[name="minute_end"] option:selected').val();
+  let curr_jadwal   = `${hour_start}:${minute_start}-${hour_end}:${minute_end}`;
+
+  $.ajax({
+    url: `?mod=webservice_jkn_v2&cmd=refrensi_jadwal_dokter&did=${did}&weekday=${weekday}`,
+    type: 'get',
+    dataType: 'json',
+    success: function (res) {
+      if (!res.data) return false;
+      res.data.forEach(function (ds, i) {
+        if (ds.kodedokter == kd_dpjp && ds.jadwal == curr_jadwal) {
+          kuota_jkn = ds.kapasitaspasien;
+        }
+      });
+      $('#kuota_jkn').val(kuota_jkn);
+      $('.recalculate-kuota[data-source="jkn"]').click();
+    },
+    error: function () {
+      talert('Gagal mengambil data kuota pasien JKN! pastikan departemen yang dipilih sudah di mapping ke kode poli BPJS');
+    },
+    complete: function () {
+      el.attr('disabled', false);
+      el.addClass('fa-download');
+      el.removeClass('fa-hourglass fa-spin');
+    },
+  });
+}
+
+function recalculateKuota() {
+  let source = $(this).data('source');
+
+  let hour_start    = parseInt($('[name="hour_start"] option:selected').val());
+  let minute_start  = parseInt($('[name="minute_start"] option:selected').val());
+  let hour_end      = parseInt($('[name="hour_end"] option:selected').val());
+  let minute_end    = parseInt($('[name="minute_end"] option:selected').val());
+  let spare_time    = parseInt($('[name="spare_time"]').val());
+  let total_minute  = ((hour_end * 60) + minute_end) - ((hour_start * 60) + minute_start);
+  let total_kuota   = Math.floor(total_minute / spare_time);
+
+  if (!total_kuota) return false;
+
+  let kuota_jkn = $('#kuota_jkn').val();
+  let kuota_non_jkn = $('#kuota_non_jkn').val();
+  if (source == 'jkn') {
+    kuota_non_jkn = total_kuota - kuota_jkn;
+  } else {
+    kuota_jkn = total_kuota - kuota_non_jkn;
+  }
+
+  $('#kuota_jkn').val(kuota_jkn);
+  $('#kuota_non_jkn').val(kuota_non_jkn);
+}
+
+$(document).ready(function () {
+  $('#reload-kuota').off('click').on('click', getKuotaJKN);
+  $('.recalculate-kuota').off('click').on('click', recalculateKuota);
+});
 </script>
 
 <style type="text/css">
-        .info2{
-                background: #cce2ff;
-                border: 1px solid #3276b1;
-                color: #3276b1;
-                padding: 5px;
-                margin-top: 5px;
-        }
+  .info2{
+    background: #cce2ff;
+    border: 1px solid #3276b1;
+    color: #3276b1;
+    padding: 5px;
+    margin-top: 5px;
+  }
+  fieldset {
+    min-height: 54px;
+  }
 </style>
 
 <div class="general-container">
@@ -233,14 +327,40 @@ function hanyaAngka(evt) {
                 </div>
             </fieldset>
             <fieldset class="hlf">
-            <div>
-              <label>Poli Eksekutif</label>
-              <span>
-                <input type="checkbox" name="is_vip" id="is_vip" {chk_vip} value="t"> Ya
-              </span>
-            </div>
-          </fieldset>
-            <fieldset style="display: {disp_qc};" class="">
+              <div>
+                <label>Poli Eksekutif</label>
+                <span>
+                  <input type="checkbox" name="is_vip" id="is_vip" {chk_vip} value="t"> Ya
+                </span>
+              </div>
+            </fieldset>
+            <fieldset class="fth">
+              <div>
+                <label>
+                  Kuota Pasien JKN
+                  &nbsp;
+                  <i id="reload-kuota" class="text-danger fas fa-download" style="cursor: pointer;" title="Ambil Kuota HFIS"></i>
+                  &nbsp;
+                  <i data-source="jkn" class="recalculate-kuota text-danger fas fa-sync" style="cursor: pointer;" title="Recalculate by Kuota JKN"></i>
+                </label>
+                <span>
+                  <input type="text" name="kuota_jkn" id="kuota_jkn" value="{VKUOTA_JKN}">
+                </span>
+              </div>
+            </fieldset>
+            <fieldset class="fth">
+              <div>
+                <label>
+                  Kuota Pasien Non JKN
+                  &nbsp;
+                  <i data-source="non-jkn" class="recalculate-kuota text-danger fas fa-sync" style="cursor: pointer;" title="Recalculate by Kuota Non JKN"></i>
+                </label>
+                <span>
+                  <input type="text" name="kuota_non_jkn" id="kuota_non_jkn" value="{VKUOTA_NON_JKN}">
+                </span>
+              </div>
+            </fieldset>
+            <fieldset style="display: {disp_cek_kuota}">
                 <div class="info2">
                     <label>
                             Pengaturan Kuota Pendaftaran

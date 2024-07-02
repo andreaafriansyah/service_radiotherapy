@@ -4523,8 +4523,8 @@ WHERE A.did=0";
 
     /** act admit pasien jalan */
 		function act_admit_jalan($base,$upid)/*{{{*/
-		{	
-			 // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		{
+			// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 			$base->db->beginTrans();		
 	/*		echo '<pre>';
@@ -4553,108 +4553,125 @@ WHERE A.did=0";
 
 			$tstamp = mktime(date('H'),date('i'),00,$this->get_var('mm'),$this->get_var('dd'),$this->get_var('yy'));
 			$tstamp_periksa = mktime($h,$i+1,00,$this->get_var('mm'),$this->get_var('dd'),$this->get_var('yy'));		
-					$reg_date = date('Y-m-d H:i:s',$tstamp);
+			$reg_date = date('Y-m-d H:i:s',$tstamp);
 			#echo $tstamp_periksa;
 			#die();
-						$date = date('Y-m-d',$tstamp);	
-						$date_now = date('Y-m-d');
-					
-						// cek input tanggal, 
-						
-							if ($date < $date_now && $this->get_var('dd') !=''){
+			$date = date('Y-m-d',$tstamp);	
+			$date_now = date('Y-m-d');
+
+			// cek input tanggal,
+			if ($date < $date_now && $this->get_var('dd') !=''){
 				$this->page_msg = ("<script language=javascript>alert(\"Tidak boleh memilih sebelum hari ini.\");</script>");
-									return $this->sub_patient_admit_jalan($base);
-					}
-				
-				
-				//cek doble registrasi yang sudah ke rawat inap
-				$sql_ri =$base->dbGetOne("SELECT 'ada' FROM regpatient WHERE pid=".$pid." AND current_dept_nr='5' AND is_discharged='f' ORDER BY reg_date DESC limit 1");
-				
-				if ($sql_ri!=''){
-					die("<script language='javascript'>alert('pasien tidak bisa di registrasikan ke rawat jalan karena sudah  teregistrasi di Rawat Inap '); 
-						window.parent.location.replace('?mod=patient_select&cmd=view_detail&pid=".$pid."&".MYSID."');</script>");
+				return $this->sub_patient_admit_jalan($base);
+			}
+
+			//cek doble registrasi yang sudah ke rawat inap
+			$sql_ri =$base->dbGetOne("SELECT 'ada' FROM regpatient WHERE pid=".$pid." AND current_dept_nr='5' AND is_discharged='f' ORDER BY reg_date DESC limit 1");
+			
+			if ($sql_ri!=''){
+				die("<script language='javascript'>alert('pasien tidak bisa di registrasikan ke rawat jalan karena sudah  teregistrasi di Rawat Inap '); 
+					window.parent.location.replace('?mod=patient_select&cmd=view_detail&pid=".$pid."&".MYSID."');</script>");
+			}
+			//die('test');
+			// cek input tanggal skr
+			if ($date != $date_now){
+				$this->page_msg = ("<script language=javascript>alert(\"".$base->getLang('Tidak boleh registrasi selain hari ini sebelum hari ini').".\");</script>");
+				return $this->sub_patient_admit_jalan($base);
+			}
+
+			//B: mobile_jknv2_new
+			//B: Revisi bugs nomor antrian double
+			LoadClass('modules.webservice_jknv2');
+			$jkn = new webservice_jknv2($base);
+			//Cek jika nomor antrian sudah diinput di registrasi lain
+			if(trim($this->get_var('no_antrian_pendaftaran')) != '' && $this->get_var("is_tanpa_antrian") != 't'){
+				$cek_noantrian = $jkn->sub_cek_noantrian($base,trim($this->get_var('no_antrian_pendaftaran')));	
+				if($cek_noantrian['code'] != '200'){
+					$this->page_msg = ("<script language=javascript>alert('".$cek_noantrian['message']."');</script>");
+					return $this->sub_patient_admit_jalan($base);
+				}	
+			}
+			//E: Revisi bugs nomor antrian double
+			//E: mobile_jknv2_new
+
+			if($rujukan == '1'){//dr dari dalam        
+				$ref_dr = "Dalam R.S.";
+				$ref_name = "";
+				$ref_ind_per = "";
+				$ref_addr = "";
+				$rdid = NULL;
+				$ref_int_dr = $this->get_var('rujuk_id');
+			}elseif($rujukan == '2'){  //dr dari luar
+				$ref_dr = "Dari Luar";
+				$ref_name = $this->get_var('nama_luar');
+				$ref_ind_per = $this->get_var('individu_perujuk');
+				$ref_addr = $this->get_var('alm_luar');
+				$rdid = $this->get_var('id_luar');
+				$ref_int_dr = "";
+			}elseif($rujukan == '3'){   //keinginan sendiri
+				$ref_dr = "Keinginan Sendiri";
+				$ref_name = "";
+				$ref_ind_per = "";
+				$ref_addr = "";
+				$rdid = NULL;
+				$ref_int_dr = "";
+			}elseif($rujukan == '4'){   //bpjs
+				$ref_dr = "Faskes BPJS";
+				$ref_name = "";
+				$ref_ind_per = "";
+				$ref_addr = "";
+				$rdid = NULL;
+				$ref_int_dr = "";
+			}
+
+
+			$dsid = @intval($this->get_var('ddsid'));	
+			$doctor_id = @intval($this->get_var('ddoctor_id'));
+			$did = @intval($this->get_var('ddid'));
+
+			//B: cek kuota JKN / Non JKN
+			$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
+			if ($is_use_kuota_jkn == 't') {
+				$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+				$ifirm_id = $this->get_var('ifirm_id');
+				$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
+				if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, '$is_bpjs', '$date_now'::date)");
+				else $sisa_kuota = 1; // khusus non JKN untuk saat ini unlimited
+				if (@intval($sisa_kuota) < 1) {
+					$d = new dateparse;
+					$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
+					$this->page_msg = ("<script language=javascript>
+						alert(\"".$base->getLang('Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($date_now).' sudah habis!')."\");
+					</script>");
+					return $this->sub_patient_admit_jalan($base);
 				}
-				//die('test');
-						// cek input tanggal skr
-						if ($date != $date_now){
-									$this->page_msg = ("<script language=javascript>alert(\"".$base->getLang('Tidak boleh registrasi selain hari ini sebelum hari ini').".\");</script>");
-									return $this->sub_patient_admit_jalan($base);
-					}
+			}
+			//E: cek kuota JKN / Non JKN
 
-					//B: mobile_jknv2_new
-					//B: Revisi bugs nomor antrian double
-					LoadClass('modules.webservice_jknv2');
-					$jkn = new webservice_jknv2($base);
-					//Cek jika nomor antrian sudah diinput di registrasi lain
-					if(trim($this->get_var('no_antrian_pendaftaran')) != '' && $this->get_var("is_tanpa_antrian") != 't'){
-						$cek_noantrian = $jkn->sub_cek_noantrian($base,trim($this->get_var('no_antrian_pendaftaran')));	
-						if($cek_noantrian['code'] != '200'){
-							$this->page_msg = ("<script language=javascript>alert('".$cek_noantrian['message']."');</script>");
-							return $this->sub_patient_admit_jalan($base);
-						}	
-					}
-					//E: Revisi bugs nomor antrian double
-					//E: mobile_jknv2_new
-
-						if($rujukan == '1'){//dr dari dalam        
-									$ref_dr = "Dalam R.S.";
-									$ref_name = "";
-									$ref_ind_per = "";
-									$ref_addr = "";
-									$rdid = NULL;
-									$ref_int_dr = $this->get_var('rujuk_id');
-						}elseif($rujukan == '2'){  //dr dari luar
-									$ref_dr = "Dari Luar";
-									$ref_name = $this->get_var('nama_luar');
-									$ref_ind_per = $this->get_var('individu_perujuk');
-									$ref_addr = $this->get_var('alm_luar');
-									$rdid = $this->get_var('id_luar');
-									$ref_int_dr = "";
-						}elseif($rujukan == '3'){   //keinginan sendiri
-									$ref_dr = "Keinginan Sendiri";
-									$ref_name = "";
-									$ref_ind_per = "";
-									$ref_addr = "";
-									$rdid = NULL;
-									$ref_int_dr = "";
-						}elseif($rujukan == '4'){   //bpjs
-									$ref_dr = "Faskes BPJS";
-									$ref_name = "";
-									$ref_ind_per = "";
-									$ref_addr = "";
-									$rdid = NULL;
-									$ref_int_dr = "";
-						}
-
-
-				$dsid = @intval($this->get_var('ddsid'));	
-					$doctor_id = @intval($this->get_var('ddoctor_id'));
-					$did = @intval($this->get_var('ddid'));
-
-				if($this->get_var('is_phone_call')=='f')
-				{
-					if ($dsid != '' && $doctor_id !='' && $did !=''){
-						$sql = "SELECT start_hour,end_hour FROM doctor_schedule WHERE dsid='$dsid'";
-						$rs=$base->dbquery($sql);
-								$start_hour = $rs->fields['start_hour'];
-								$end_hour = $rs->fields['end_hour']+$this->toleransi_jadwal;
-					}
-					else 
-					{    //cek isi data
-		
-					 $this->page_msg = ("<script language=javascript>alert(\"".$base->getLang('Harap memilih Jadwal')." !\");</script>");
-					 return $this->sub_patient_admit_jalan($base);
-					}
+			if($this->get_var('is_phone_call')=='f')
+			{
+				if ($dsid != '' && $doctor_id !='' && $did !=''){
+					$sql = "SELECT start_hour,end_hour FROM doctor_schedule WHERE dsid='$dsid'";
+					$rs=$base->dbquery($sql);
+							$start_hour = $rs->fields['start_hour'];
+							$end_hour = $rs->fields['end_hour']+$this->toleransi_jadwal;
 				}
+				else 
+				{    //cek isi data
+	
+				$this->page_msg = ("<script language=javascript>alert(\"".$base->getLang('Harap memilih Jadwal')." !\");</script>");
+				return $this->sub_patient_admit_jalan($base);
+				}
+			}
 
-					$hour_now=date('H');
+			$hour_now=date('H');
 			if($this->get_var('is_phone_call')=='t' || ($this->get_var('is_phone_call')=='f' && $this->get_var('phone_call_note')!='')) $end_hour = date('H')+1;
-					// cek input jam jadwal
-					if($hour_now >= $end_hour && $date_now >= $date )
-					{
-							$this->page_msg = ("<script language=javascript>alert(\"".$base->getLang('Jam tidak boleh sebelum jam sekarang')." ! \");</script>");
-							return $this->sub_patient_admit_jalan($base);
-					}
+			// cek input jam jadwal
+			if($hour_now >= $end_hour && $date_now >= $date )
+			{
+				$this->page_msg = ("<script language=javascript>alert(\"".$base->getLang('Jam tidak boleh sebelum jam sekarang')." ! \");</script>");
+				return $this->sub_patient_admit_jalan($base);
+			}
 
 			/*
 			loadclass('modules.doctorservice');
@@ -4758,7 +4775,6 @@ WHERE A.did=0";
 					$record['ifirm_id'] = (!empty($this->P['ifirm_id']))?(int) $this->P['ifirm_id'] : 'null';
 			$record['rpid'] = $this->get_var('rpid');
 			
-			$ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 			if($this->P['ifirm_id'] == $ifirm_bpjs){
 				$record['ins_pay_type'] = 1;
 			}
@@ -41076,6 +41092,31 @@ $tpl->assign(array(
     $que = $this->_quereg($base, $data['dsid'], $dd, $mm, $yy, 't', 0);
 		$time_slot = $que['time_slot'];
 		if($quereg > $time_slot) $data['is_waiting_list'] = 't';
+
+		//B: cek kuota JKN / Non JKN
+		$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
+		if ($is_use_kuota_jkn == 't') {
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+			$ifirm_id = $this->get_var('ifirm_id');
+			$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
+			if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter({$data['dsid']}, '$is_bpjs', '".date('Y-m-d', $tgl_janji)."'::date)");
+			else $sisa_kuota = 1; // khusus non JKN untuk saat ini unlimited
+			if (@intval($sisa_kuota) < 1) {
+				$d = new dateparse;
+				$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
+				$msg = $base->getLang('Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina(date('Y-m-d', $tgl_janji)).' sudah habis!');
+				if ($this->get_var('request_type') == 'json') {
+					http_response_code(400);
+					echo json_encode(array(
+						'message' => $msg,
+					));
+					die();
+				} else {
+					die("<script type='text/javascript'>alert('{$msg}');history.back(-1);</script>");
+				}
+			}
+		}
+		//E: cek kuota JKN / Non JKN
 
     //B:Cek urutan lagi
 		$c_urut = $base->dbGetOne("SELECT urutan FROM regpatient_sequence WHERE DATE(reg_date) = DATE('{$data['tgl_janji']}') AND dsid = ".$data['dsid']." AND urutan = ".$urutan);

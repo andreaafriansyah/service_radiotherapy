@@ -87,16 +87,141 @@ function hanyaAngka(evt) {
     return false;
   return true;
 }
+
+function getKuotaJKN() {
+  let el = $('#reload-kuota');
+  el.attr('disabled', true);
+
+  let did = $('#did').val();
+  let weekday = $('#bday option:selected').val();
+  let kd_dpjp = $('#kd_dpjp').val();
+  let kuota_jkn = 0;
+
+  let hour_start    = $('[name="hour_start"] option:selected').val();
+  let minute_start  = $('[name="minute_start"] option:selected').val();
+  let hour_end      = $('[name="hour_end"] option:selected').val();
+  let minute_end    = $('[name="minute_end"] option:selected').val();
+  let curr_jadwal   = `${hour_start}:${minute_start}-${hour_end}:${minute_end}`;
+
+  $.ajax({
+    url: `?mod=webservice_jkn_v2&cmd=refrensi_jadwal_dokter&did=${did}&weekday=${weekday}`,
+    type: 'get',
+    dataType: 'json',
+    success: function (res) {
+      if (!res.data) return false;
+      res.data.forEach(function (ds, i) {
+        if (ds.kodedokter == kd_dpjp && ds.jadwal == curr_jadwal) {
+          kuota_jkn = ds.kapasitaspasien;
+        }
+      });
+      $('#kuota_jkn').val(kuota_jkn);
+    },
+    error: function () {
+      talert('Gagal mengambil data kuota pasien JKN! pastikan departemen yang dipilih sudah di mapping ke kode poli BPJS');
+    },
+    complete: function () {
+      el.attr('disabled', false);
+    },
+  });
+}
+
+function recalculateKuota() {
+  let source = $(this).data('source');
+
+  let hour_start    = parseInt($('[name="hour_start"] option:selected').val());
+  let minute_start  = parseInt($('[name="minute_start"] option:selected').val());
+  let hour_end      = parseInt($('[name="hour_end"] option:selected').val());
+  let minute_end    = parseInt($('[name="minute_end"] option:selected').val());
+  let spare_time    = parseInt($('[name="spare_time"]').val());
+  let total_minute  = ((hour_end * 60) + minute_end) - ((hour_start * 60) + minute_start);
+  let total_kuota   = Math.floor(total_minute / spare_time);
+
+  let kuota_jkn = parseInt($('#kuota_jkn').val());
+  let kuota_non_jkn = parseInt($('#kuota_non_jkn').val());
+  if (source == 'jkn') {
+    kuota_non_jkn = total_kuota - kuota_jkn;
+  } else {
+    kuota_jkn = total_kuota - kuota_non_jkn;
+  }
+
+  $('#kuota_jkn').val(kuota_jkn);
+  $('#kuota_non_jkn').val(kuota_non_jkn);
+}
+
+$(document).ready(function () {
+  $('#reload-kuota').off('click').on('click', getKuotaJKN);
+  $('.recalculate-kuota').off('click').on('click', recalculateKuota);
+});
+
+function chkform_addform(frm)
+{
+  var total = ($("#maks_kuota").val() == '' ? 0 : $("#maks_kuota").val());
+  var kuota_today = ($("#kuota_hari_ini").val() == '' ? 0 : $("#kuota_hari_ini").val());
+  var kuota_janji = ($("#kuota_janji").val() == '' ? 0 : $("#kuota_janji").val());
+
+  if((parseInt(kuota_janji) + parseInt(kuota_today)) != total){
+    alert('Total Subtitusi Kuota tidak sesuai dengan total maksimal kuota!');
+    return false;
+  }
+
+
+  var jam_awal = parseInt(frm.hour_start.value);
+  var jam_akhir = parseInt(frm.hour_end.value);
+  if(jam_awal > jam_akhir)
+  {
+    alert('{Jam mulai tidak boleh lebih besar dari jam selesai} !');
+    frm.hour_start.focus();
+    frm.hour_start.style.backgroundColor = 'wheat';
+    return false;
+  }
+  if(frm.did.value == '') {
+    window.alert('{Mohon Pilih Departemen dan Dokter}');
+    return false;
+  }
+
+  if(frm.pid.value == '-1') {
+    window.alert('{Dokter belum dipilih !}');
+    return false;
+  }
+
+  if(frm.spare_time.value == '') {
+    window.alert('{Lama periksa per pasien belum diisi !}');
+    return false;
+  }
+  //if(!checkBlank(frm.did,frm.pid)) return false;
+
+  let hour_start    = parseInt($('[name="hour_start"] option:selected').val());
+  let minute_start  = parseInt($('[name="minute_start"] option:selected').val());
+  let hour_end      = parseInt($('[name="hour_end"] option:selected').val());
+  let minute_end    = parseInt($('[name="minute_end"] option:selected').val());
+  let spare_time    = parseInt($('[name="spare_time"]').val());
+  let total_minute  = ((hour_end * 60) + minute_end) - ((hour_start * 60) + minute_start);
+  let total_kuota   = Math.floor(total_minute / spare_time);
+  let total_kuota_new = parseInt($('#kuota_jkn').val()) + parseInt($('#kuota_non_jkn').val());
+
+  if (total_kuota < total_kuota_new) {
+    let conf = confirm('Total Kuota JKN + Non JKN melebihi total pasien yang dapat diterima dalam jam praktek ini (total waktu praktek / lama periksa per pasien), apakah anda yakin?');
+    if (!conf) return false;
+  }
+
+  return true;
+}
+
 </script>
 <style type="text/css">
-        .info2{
-                background: #cce2ff;
-                border: 1px solid #3276b1;
-                color: #3276b1;
-                padding: 5px;
-                margin-top: 5px;
-        }
+  .info2 {
+    background: #cce2ff;
+    border: 1px solid #3276b1;
+    color: #3276b1;
+    padding: 5px;
+    margin-top: 5px;
+  }
+  fieldset {
+    min-height: 54px;
+  }
 </style>
+
+<div class="general-container">
   <form name="frm1" method="post" class="forms" action="?mod=pop_schedule_doctor" onSubmit="return chkform_addform(this);">
     <header>{TITLE}</header>
     <input type="hidden" name="vdsid" value="{VDSID}" />
@@ -107,7 +232,7 @@ function hanyaAngka(evt) {
         <div>
           <label>{NAMA_DEPARTEMEN}</label>
           {SELDEPT2}
-          <input type="hidden" name="did" value="{VDID}" />
+          <input type="hidden" id="did" name="did" value="{VDID}" />
         </div>
       </fieldset>
       <fieldset class="hlf">
@@ -115,6 +240,7 @@ function hanyaAngka(evt) {
           <label>{NAMA_DOKTER}</label>
           {DOCTSEL}
           <input type="hidden" name="pid" value="{VPID}" />
+          <input type="hidden" id="kd_dpjp" name="kd_dpjp" value="{VKD_DPJP}" />
         </div>
       </fieldset>
       <fieldset class="hlf">
@@ -177,7 +303,33 @@ function hanyaAngka(evt) {
           </span>
         </div>
       </fieldset>
-      <fieldset class="">
+      <fieldset class="fth">
+        <div>
+          <label>
+            Kuota Pasien JKN
+            &nbsp;
+            <i id="reload-kuota" class="text-danger fas fa-download" style="cursor: pointer;" title="Ambil Kuota HFIS"></i>
+            &nbsp;
+            <i data-source="jkn" class="recalculate-kuota text-danger fas fa-sync" style="cursor: pointer;" title="Recalculate by Kuota JKN"></i>
+          </label>
+          <span>
+            <input type="text" name="kuota_jkn" id="kuota_jkn" value="{VKUOTA_JKN}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>
+            Kuota Pasien Non JKN
+            &nbsp;
+            <i data-source="non-jkn" class="recalculate-kuota text-danger fas fa-sync" style="cursor: pointer;" title="Recalculate by Kuota Non JKN"></i>
+          </label>
+          <span>
+            <input type="text" name="kuota_non_jkn" id="kuota_non_jkn" value="{VKUOTA_NON_JKN}">
+          </span>
+        </div>
+      </fieldset>
+      <fieldset style="display: {disp_cek_kuota}">
         <div class="info2">
           <label>
               Pengaturan Kuota Pendaftaran
@@ -185,7 +337,7 @@ function hanyaAngka(evt) {
               <label style="color: red; font-size: 7pt; display: {disp_cek_kuota};">* Jika anda melihat notifikasi ini, maka pengaturan pengecekan kuota saat pendaftaran <b>AKTIF</b></label>
               <label style="color: red; font-size: 7pt; display: {disp_cek_kuota};">* Isi dengan 0 (NOL) jika kuota dokter tidak dibatasi</label>
           </label>
-          <table width="100%" style="display: {disp_cek_kuota}">
+          <table width="100%">
             <tr>
               <td style="vertical-align: middle;border-bottom: 3px solid white;" class="label" width="20%" align="center"><label>Maksimal Kuota</label></td>
               <td colspan="3"><input type="text" style="text-align:center;color: black;" name="maks_kuota" id="maks_kuota" value="{maks_kuota}" onkeypress="return hanyaAngka(event);" onkeyup="calc_kuota();"></td>
@@ -215,4 +367,5 @@ function hanyaAngka(evt) {
       <input type="button" class="btn btn-default" name="cancel" value="{Batal}" onClick="window.close();" />
     </footer>
   </form>
+</div>
 <!-- End pop_doctor_schedule.html -->

@@ -9,7 +9,6 @@ config/main.inc.php*
 !config/main.inc.php.example
 kiosk-mobile
 images/upload_videos/*
-update_sql
 askep_image/*
 ektpmobile/*
 file_pdf/*
