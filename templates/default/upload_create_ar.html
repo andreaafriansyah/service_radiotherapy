@@ -18,6 +18,12 @@
         obj1.submit();
     }
 
+		function download_file (){
+		    var ifirm_id = $('#ifirm_id').val();
+        location.replace('?mod=report_company_bill_noheader&cmd=upload_create_ar&download=t');
+    }
+
+
     function download ()
     {
         window.location.replace('?mod=report_company_bill_noheader&cmd=act_download_payment_ar&{SID}');
@@ -87,6 +93,7 @@
         <div style="clear: both;"></div>
 
         <footer>
+						<input class="btn btn-default" type="button" name="Button" value="{{Download Template}}" onClick="download_file();" />
             <input class="btn btn-primary" type="button" name="Button" value="{{Upload}}" onClick="upload_cek();" />
         </footer>
     </form>
