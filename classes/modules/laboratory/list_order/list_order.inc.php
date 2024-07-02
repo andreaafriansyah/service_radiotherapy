@@ -4768,7 +4768,7 @@ class list_order extends laboratory
             $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname like '%sysmex_mode%'");
             if($sysmex_mode == 't')
             {
-            	$wsf = $this->_write_sysmax_file($base, $locid, 'NW');
+            	$wsf = $this->_write_sysmax_file($base, $locid, 'RP');
                 if ($wsf){
     			die("<script language='javascript'>
                         window.location.replace('?row=$row&mod=laboratory_list_order_edit&locid=$locid&action=edit&".MYSID."');

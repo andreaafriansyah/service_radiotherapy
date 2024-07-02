@@ -1287,7 +1287,7 @@ class petty_cash extends modules
     $rs_tipe = $base->dbQuery("SELECT 'CASH IN','f' UNION ALL SELECT  'CASH OUT','t'");
     $cbtipe = $rs_tipe->getMenu2('is_out',$is_out,true,false,0,'class="texbox" id="is_out"');
 
-    $rs_coa = $base->dbQuery("SELECT coacode || ' ' || coaname,coaid FROM gl_coa WHERE coacode > '400000' AND allow_post = 't' AND use_petty_cash = 't' ORDER BY coacode");
+    $rs_coa = $base->dbQuery("SELECT coacode || ' ' || coaname,coaid FROM gl_coa WHERE 1=1 AND allow_post = 't' AND use_petty_cash = 't' ORDER BY coacode");
     $cbcoa = $rs_coa->getMenu2('coaid',$coaid,true,false,0,'class="texbox" id="coaid" required=""');
 
     $tpl->assign(array(
