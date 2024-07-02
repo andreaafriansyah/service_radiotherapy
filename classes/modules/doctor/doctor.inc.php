@@ -1039,6 +1039,7 @@ class Doctor extends Modules
 			$rec['maks_pasien_kunjungan'] = $this->get_var('kuota_hari_ini');
 			$rec['maks_pasien_perjanjian'] = $this->get_var('kuota_janji');
 			//KONSEP BARU INPUTAN BARU NAMUN MENGGUNAKAN FIELD YG SUDAH ADA t::fitur/ft-84048_penambahan_setup_kuotapasien_kioskv2
+			$rec['kuota_jkn'] = $this->get_var('kuota_jkn');
 
 		/*
 		$sqc = "select * from doctor_schedule 
@@ -1224,17 +1225,9 @@ class Doctor extends Modules
     $aksi = $this->get_var('act', 'f');
     $did = $this->get_var('did', -1);
     $rnd = rand(1,10000);
-        $onclick = " onChange=\"window.location.replace('?mod=doctor_add_schedule2_add_nh&rnd={$rnd}&did='+ this.options[this.selectedIndex].value +'&".MYSID."');message('Please Wait...');\"";
-    //last edit sql dept by icep 24/04/12
-    /*$sqd = "SELECT *
-                                                FROM
-                                                         ((SELECT '--".$base->getLang('Pilih Departemen')."--' as name_formal,-1 as did,1 as vall)
-                                                         UNION
-                                                         (SELECT name_formal,did, 0 as vall FROM department where is_dept_list IN ('2','3') AND  is_del = FALSE AND is_inactive = FALSE)) a
-                                                ORDER BY vall DESC, name_formal ASC";
-    $rd = $base->dbQuery($sqd);*/
-        $rd = $this->_get_data_department($base, 'f', '0', 't');
-    $dept = $rd->getMenu2('did',$did,true,0,0,"class=\"textbox\" $onclick");
+		$onclick = " onChange=\"window.location.replace('?mod=doctor_add_schedule2_add_nh&rnd={$rnd}&did='+ this.options[this.selectedIndex].value +'&".MYSID."');message('Please Wait...');\"";
+		$rd = $this->_get_data_department($base, 'f', '0', 't');
+    $dept = $rd->getMenu2('did',$did,true,0,0," id=\"did\" class=\"textbox\" $onclick");
 
     if($did == -1 ){
         $add_did = "";
@@ -1242,13 +1235,15 @@ class Doctor extends Modules
         $add_did = " AND b.did = '$did' ";
     }
 
-    $sqj ="(SELECT ' [".$base->getLang('Pilih dokter')."]' as nama,-1 as pid)
+    $sqj ="(SELECT ' [".$base->getLang('Pilih dokter')."]' as nama,-1 as pid, NULL as kd_dpjp)
                         UNION ALL
-                        (SELECT a.nama as nama,a.pid
-                        FROM list_dokter a,doctor_dept b where a.empid=b.empid AND b.did = '$did'  and is_discharged ='f'
+                        (SELECT a.nama as nama, a.pid, c.kd_dpjp
+                        FROM list_dokter a, doctor_dept b, emp c where a.empid=b.empid AND a.empid=c.empid AND b.did = '$did'  and a.is_discharged ='f'
                         ORDER BY nama)";
     $rj = $base->dbquery($sqj);
     $jdw = $rj->getMenu2('pid',$this->get_var('pid'),false,0,0,'class="textbox" id="pid"');
+		$rj->moveFirst();
+		$list_dokter = $rj->GetArray();
 
     $jam_sel='';
     for($i=0;$i<=24;$i++){
@@ -1301,7 +1296,10 @@ class Doctor extends Modules
         'Orang'=>$base->getlang('Orang'),
         'Simpan'=>$base->getlang('Submit'),
         'Batal'=>$base->getlang('Batal'),
-        'disp_qc' => ($_SESSION["userdata"]->pid == -362 || $_SESSION["userdata"]->pid == -407) ? '' : 'none',
+        'disp_qc' => ($_SESSION["userdata"]->pid == 1) ? '' : 'none',
+
+				'LIST_DOKTER' => json_encode($list_dokter, true),
+    		'disp_cek_kuota' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pendaftaran_cek_kuota'") == 't' ? '' : 'none',
     ]);
 
 	  $this->tpl = $tpl;
@@ -1357,7 +1355,7 @@ class Doctor extends Modules
         $jam_sel .= "<option value=\"$i\" $selected>$i</option>";
     	}
 
-
+			$rs_doc = $base->dbQuery("SELECT a.nama, b.kd_dpjp FROM list_dokter a, emp b WHERE a.empid = b.empid AND a.pid = {$rs->fields['pid']} ");
     	$tpl->assign(array(
     		'VDSID'			=> $dsid_new,
     		'disp_cek_kuota' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pendaftaran_cek_kuota'") == 't' ? '' : 'none',
@@ -1380,7 +1378,7 @@ class Doctor extends Modules
         	//'SELDEPT2'              => $dept,
 				'SELDEPT2'		=> $base->dbGetOne('SELECT name_formal FROM department WHERE did='.$rs->fields['did']),
         	//'DOCTSEL'               => $jdw,
-				'DOCTSEL'		=> $base->dbGetOne("SELECT name_real FROM person WHERE pid={$rs->fields['pid']} "),
+				'DOCTSEL'		=> $rs_doc->fields['nama'],
       	'OPT_DAY'               => $d->get_combo_option_day($bday),
       	'OPT_HOUR'              => $d->get_combo_option_hour($start_hour),
       	'OPT_HOUR_E'            => $jam_sel,
@@ -1406,8 +1404,12 @@ class Doctor extends Modules
 				'kuota_janji' => $maks_pasien_perjanjian,
 				'persen_hari_ini' => $persen_today,
 				'persen_janji' => $persen_janji,
-				'disp_qc' => ($_SESSION["userdata"]->pid == -362 || $_SESSION["userdata"]->pid == -407) ? '' : 'none',
+        'disp_qc' => ($_SESSION["userdata"]->pid == 1) ? '' : 'none',
 				'chk_vip' => ($is_vip == 't') ? 'checked="checked"' : '',
+
+				'VWEEKDAY' => $rs->fields['weekday'],
+				'VKD_DPJP' => $rs_doc->fields['kd_dpjp'],
+				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
       ));
 			$this->tpl = $tpl;
     }elseif($act == 1) {
@@ -1432,17 +1434,8 @@ class Doctor extends Modules
 			$rec['is_delay'] = (($this->get_var('delay_period')!='') || ($this->get_var('delay_period')!=0))?'t':'';
 			$rec['delay_date'] = (($this->get_var('delay_period')!='') || ($this->get_var('delay_period')!=0))?date('Y-m-d H:i:s'):'';
 			$rec['is_vip']  = $is_vip = $this->get_var('is_vip', 'f');
+			$rec['kuota_jkn']  = $kuota_jkn = $this->get_var('kuota_jkn');
 
-			//myprint_r($rec);
-			/*
-	        $sqc = "SELECT COUNT(dsid) as num_dsid FROM doctor_schedule
-	                WHERE weekday={$rec['weekday']} AND did={$rec['did']} 
-				AND dsid <> {$dsid_new} AND pid={$pid} AND
-	                      (
-	                        (start_hour >= {$rec['start_hour']} AND start_hour < {$rec['end_hour']}) OR
-	                        (start_hour <= {$rec['start_hour']} AND end_hour   > {$rec['start_hour']})
-	                      )";
-			*/
 			$sqc = "
 				SELECT COUNT(dsid) as num_dsid
 				FROM doctor_schedule
@@ -1471,45 +1464,47 @@ class Doctor extends Modules
 				$arr_data['rskey'] = $token;
 				$arr_data['rsid'] = $rsid;
 
-                               $arr_dsid = $base->dbGetOne("SELECT string_agg(d.dsid::text,';') as arr_dsid
-                                                                                                                                from poly_tdk_list a
-                                                                                                                                left join poly_tdk_list_sub b on b.ptiid = a.ptiid
-                                                                                                                                left join poly_tdk_sub c on b.ptsid = c.ptsid
-                                                                                                                                left join doctor_schedule d on d.did = c.did
-                                                                                                                                left join person f ON f.pid = d.pid
-                                                                                                                                where a.is_autocharge is true
-                                                                                                                                and a.ptiid not in (select x.ptiid
-                                                                                                                                                from poly_tdk_tarif  x
-                                                                                                                                                join poly_tdk_list y on (y.ptiid = x.ptiid and y.is_autocharge is true)
-                                                                                                                                                where x.tarif_tdk > 0
-                                                                                                                                                and x.is_active is true
-                                                                                                                                                and x.periode_start <= now()
-                                                                                                                                                and x.ttid = f.ttid
-                                                                                                                                                group by x.ptiid
-                                                                                                                                        )
-                                                                                                                                and a.is_del is not true
-                                                                                                                                ");
-                                $arr_dsid = explode(';', $arr_dsid);
+				$arr_dsid = $base->dbGetOne("SELECT string_agg(d.dsid::text,';') as arr_dsid
+					from poly_tdk_list a
+					left join poly_tdk_list_sub b on b.ptiid = a.ptiid
+					left join poly_tdk_sub c on b.ptsid = c.ptsid
+					left join doctor_schedule d on d.did = c.did
+					left join person f ON f.pid = d.pid
+					where a.is_autocharge is true
+						and a.ptiid not in (select x.ptiid
+							from poly_tdk_tarif  x
+							join poly_tdk_list y on (y.ptiid = x.ptiid and y.is_autocharge is true)
+							where x.tarif_tdk > 0
+							and x.is_active is true
+							and x.periode_start <= now()
+							and x.ttid = f.ttid
+							group by x.ptiid
+						)
+						and a.is_del is not true");
 
-                                if (in_array($rec['dsid'], $arr_dsid)) {
-                                        $data['status']         = 'f';
-                                }else{
-                                        $data['status']         = $rec['status'];
-                                }
-				$item_act = 'add';
-				$data['dsid']	= $rec['dsid'];
-				$data['pid']		= $rec['pid'];
-				$data['did']		= $rec['did'];
-				$data['weekday']	= $rec['weekday'];
-				$data['start_hour']		= $rec['start_hour'];
-				$data['end_hour']		= $rec['end_hour'];
-				$data['start_minute']	= $rec['start_minute'];
-				$data['end_minute']		= $rec['end_minute'];
-				$data['created_id']		= $rec['create_id'];
-				$data['create_time']		= 'NOW()';//$rec['create_time'];
-				$data['rsid']		= $rsid;
-				$data['tipe']		= $rec['tipe'];
-				//$data['is_vip']		= $rec['is_vip'];
+				$arr_dsid = explode(';', $arr_dsid);
+
+				if (in_array($rec['dsid'], $arr_dsid)) {
+					$data['status'] = 'f';
+				}else{
+					$data['status'] = $rec['status'];
+				}
+
+				$item_act             = 'add';
+				$data['dsid']         = $rec['dsid'];
+				$data['pid']          = $rec['pid'];
+				$data['did']          = $rec['did'];
+				$data['weekday']      = $rec['weekday'];
+				$data['start_hour']   = $rec['start_hour'];
+				$data['end_hour']     = $rec['end_hour'];
+				$data['start_minute'] = $rec['start_minute'];
+				$data['end_minute']   = $rec['end_minute'];
+				$data['created_id']   = $rec['create_id'];
+				$data['create_time']  = 'NOW()'; //$rec['create_time'];
+				$data['rsid']         = $rsid;
+				$data['tipe']         = $rec['tipe'];
+				$data['is_vip']       = $rec['is_vip'];
+
 				$arr[] = $data;
 				$arr_data['data'] = $arr;
 				$json_data = json_encode($arr_data);
@@ -7069,7 +7064,8 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 							THEN -2
 							ELSE (MIN(pid)-1) END 
 						FROM person 
-						--WHERE is_doctor='t' OR is_emp='t' OR is_nurse='t'";
+						--WHERE is_doctor='t' OR is_emp='t' OR is_nurse='t'
+		";
 		$ret = $base->dbGetOne($sql);
 		if ($ret > -2) $ret = -2;
 		return $ret;
@@ -7617,6 +7613,91 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 
 		die(json_encode(array('status'=>'ok')));
 	}
+
+	function sub_sinkronisasi_kuota_jkn_jadwal_dokter($base) /*{{{*/
+	{
+		if ($this->get_var('debug') == 't') $base->db->debug = true;
+		$sql = "SELECT a.dsid, a.weekday, a.kuota_jkn, b.did, b.bpjs_dept_code, c.empid, c.kd_dpjp
+			, a.start_hour, a.start_minute, a.end_hour, a.end_minute
+		FROM doctor_schedule a
+		INNER JOIN department b ON a.did = b.did AND COALESCE(b.bpjs_dept_code, '') <> ''
+		INNER JOIN emp c ON a.pid = c.pid AND COALESCE(c.kd_dpjp, 0) <> 0
+		WHERE a.is_vip IS NOT TRUE
+		ORDER BY a.weekday, b.bpjs_dept_code, a.dsid";
+		$rs = $base->dbQuery($sql);
+
+		$sqli = array();
+
+		$referensi = null;
+		$last_did = null;
+		$last_weekday = null;
+		LoadClass('modules.webservice_jknv2');
+		$jkn = new webservice_jknv2($base);
+
+		echo '<h1>Sinkronisasi Kuota JKN Pada Jadwal Dokter</h1>';
+
+		while(!$rs->EOF) {
+			$kuota_jkn_new = null;
+
+			if ($last_did != $rs->fields['did'] || $last_weekday != $rs->fields['weekday']) {
+				$plus_days = 7 - date('w') + $rs->fields['weekday'];
+				$tanggal_netral = strtotime('+'.$plus_days.' days');
+				$tanggal = date('Y-m-d', $tanggal_netral);
+
+				$_REQUEST['poli'] = $rs->fields['bpjs_dept_code'];
+				$_REQUEST['tanggal'] = $tanggal;
+
+				$referensi['did']['weekday'] = $jkn->sub_refrensi_jadwal_dokter($base, true);				
+			}
+
+			$s_curr_jadwal = sprintf('%02d', $rs->fields['start_hour']).":".sprintf('%02d', $rs->fields['start_minute']);
+			$e_curr_jadwal = sprintf('%02d', $rs->fields['end_hour']).":".sprintf('%02d', $rs->fields['end_minute']);
+			$curr_jadwal = "{$s_curr_jadwal}"."-"."{$e_curr_jadwal}";
+
+			foreach ((array) $referensi['did']['weekday'] as $jadwal) {
+				if (
+					$jadwal['kodedokter'] == $rs->fields['kd_dpjp'] &&
+					$jadwal['jadwal'] == $curr_jadwal &&
+					$jadwal['kapasitaspasien'] != $rs->fields['kuota_jkn']
+				) {
+					$kuota_jkn_new = $jadwal['kapasitaspasien'];
+				}
+			}
+
+			echo '<div style="border: 5px ridge #6BD172; background-color: #B9E9BC; padding: 10px;">';
+			myprint_r(array(
+				'dsid' => $rs->fields['dsid'],
+				'curr_jadwal' => $curr_jadwal,
+				'kuota_jkn' => $rs->fields['kuota_jkn'], 
+				'kuota_jkn_new' => $kuota_jkn_new,
+			));
+			echo '</div>';
+
+			if ($kuota_jkn_new) {
+				$sqli[] = "INSERT INTO doctor_schedule_backup
+					SELECT nextval('doctor_schedule_backup_dsbid_seq'), NULL, now(), 'crontab-kuota-jkn', *
+					FROM doctor_schedule
+					WHERE dsid = {$rs->fields['dsid']}";
+				$sqli[] = "UPDATE public.doctor_schedule SET kuota_jkn = {$kuota_jkn_new} WHERE dsid = {$rs->fields['dsid']}";
+			}
+
+			$last_did = $rs->fields['did'];
+			$last_weekday = $rs->fields['weekday'];
+			$rs->moveNext();
+		}
+
+		if ($base->db->debug) {
+			$ret = $base->array_trans_execute($sqli, true);
+			myprint_r('ret: '.$ret);
+			myprint_r($sqli);
+			die('D.E.B.U.G');
+		} else {
+			$ret = $base->array_trans_execute($sqli);
+			myprint_r('ret: '.$ret);
+		}
+
+		die('D.E.B.U.G');
+	} /*}}}*/
 
 }
 ?>

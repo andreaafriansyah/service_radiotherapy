@@ -91,6 +91,13 @@
     
     popFullScreen2('?mod=vclaim_spri_nh&cmd=rencana_kontrol_cari_poli&{SID}&jns_kontrol='+jns_kontrol+'&noka_sep='+noka_sep+'&tgl_kontrol='+tgl_kontrol);
   }
+
+  function check_form() {
+    if (parseInt($('#sel_jadwal option:selected').data('sisa-kuota-jkn')) < 1) {
+      alert('Kuota pasien JKN untuk jadwal dokter ini di tanggal '+$('#tgl_kontrol').val()+' sudah habis!');
+    }
+    return false;
+  }
 </script>
 <style type="text/css">
   .select2-container{
@@ -181,7 +188,7 @@
         </table>
       </td>
       <td width="70%">
-          <form name="frm_rk" class="forms" id="frm_rk" method="POST" action="?mod=vclaim_spri_nh&cmd=rencana_kontrol_act&{SID}" style="margin:0px;">
+          <form name="frm_rk" class="forms" id="frm_rk" method="POST" action="?mod=vclaim_spri_nh&cmd=rencana_kontrol_act&{SID}" style="margin:0px;" onsubmit="return check_form(this);">
           <input type="hidden" name="act" id="act" value="{ACT}">
           <input type="hidden" name="is_inpatient" id="is_inpatient" value="{IS_INP}"> <!-- mobilejkn_aspel -->
           <div class="form-bg padding-10">
@@ -258,7 +265,7 @@
               <!-- B: mobilejkn_rk -->
               <fieldset style="{VDISRKJANJI}">
                 <div style="display:;">
-                    <label class="float-fix">Jadwal Dokter (TeraMedik) | Total Antrean</label>
+                    <label class="float-fix">Jadwal Dokter (TeraMedik) | Kuota JKN | Sisa Kuota JKN | Total Antrean</label>
                     <select id="sel_jadwal" name="sel_jadwal"style="width:80%;">
                       <option value=""> -- Pilih Jadwal Dokter  --</option>
                     </select>

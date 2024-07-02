@@ -2212,25 +2212,69 @@ class webservice_jknv2 extends Modules
     $this->tpl = $tpl;
 	}	
 
-	function sub_refrensi_jadwal_dokter($base){
-		$method   = $this->get_var('method'); 
+	function sub_refrensi_jadwal_dokter($base, $return_array = false){
+		$method   = $this->get_var('method');
     $cari     = trim($this->get_var('cari'));
-    $poli     = $this->get_var('poli', 'INT');        
-    $tanggal  = $this->get_var('tanggal', '10-11-2021');   
-		$tanggal  = explode("-",$tanggal);
-		$tanggal  = $tanggal[2].'-'.$tanggal[1].'-'.$tanggal[0];     
+    $did      = $this->get_var('did', 0, 'int');
+    $weekday  = $this->get_var('weekday', '', 'txt');
+
+    if ($did != '') {
+      $poli = $base->dbGetOne("SELECT bpjs_dept_code FROM department WHERE did=".$did);
+    }
+    if ($weekday != '') {
+      $plus_days = 7 - date('w') + $weekday;
+      $tanggal_netral = strtotime('+'.$plus_days.' days');
+      $tanggal = date('Y-m-d', $tanggal_netral);
+    }
+
+    $poli     = $this->get_var('poli', $_REQUEST['poli'] ?: $poli);
+    $tanggal  = $this->get_var('tanggal', $_REQUEST['tanggal'] ?: $tanggal);
+
+    if (!$return_array) {
+      header('Content-Type: application/json');
+      if (!$poli || !$tanggal) {
+        http_response_code(400);
+        echo json_encode(array(
+          'success' => false,
+          'message' => 'Bad Request',
+        ));
+        die();
+      }
+    }
     
 		$uid  = $this->jkn_data_conf($base,'user_jkn_bpjs'); //$base->dbgetOne("select data from configs_rs where confname='user_jkn_bpjs'"); // new_config_file
 		$uri  = $this->jkn_data_conf($base,'link_jkn_bpjs'); //$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='link_jkn_bpjs'"); // new_config_file
+		$pas  = $this->jkn_data_conf($base,'pass_jkn_bpjs'); //$base->dbgetOne("select data from configs_rs where confname='pass_jkn_bpjs'"); // new_config_file
     $completeurl 	= "$uri"."jadwaldokter/kodepoli/".$poli."/tanggal/".$tanggal;
 
 		$timestmp = time();
 		// $this->myprint_r($completeurl);
 		$response = $this->_send_request_jkn_v2_1($completeurl, $this->HashBPJS($base), $uid, $timestmp, $base);
+    $response = json_decode($response, true);
+
+    if ($response['metadata']['code'] == '200')
+    {
+      if($response['response'] != '') {
+        $response['response'] = $this->_decripsi_respon_bpjs($uid, $pas, $response['response'], $timestmp);
+        if ($response['response'] == '')
+        {
+          die('encryp gagal');
+        }
+      }
+    }
+
+    if ($return_array) return $response['response'];
 
 		// $this->myprint_r($response);
 
-		//$this->myprint_r($completeurl);
+		// $this->myprint_r($completeurl);
+
+    echo json_encode(array(
+      'success' => true,
+      'message' => 'OK',
+      'data' => $response['response'],
+    ));
+    die();
 	}
 
 	function sub_report_list_waktu($base){
@@ -3447,6 +3491,19 @@ class webservice_jknv2 extends Modules
 							FROM doctor_schedule a 
 							JOIN department b ON (a.did = b.did)
 							WHERE dsid = ".$dsid);
+
+      //B: cek kuota JKN / Non JKN
+      $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, TRUE, '$time'::date)");
+      if (@intval($sisa_kuota) < 1) {
+        $d = new dateparse;
+        $message = 'Kuota pasien JKN untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($time).' sudah habis!';
+        $code = 201;
+        $data_meta['message'] = $message;
+        $data_meta['code'] = $code;
+        $data['metadata'] = $data_meta;
+        die(json_encode($data));
+      }
+      //E: cek kuota JKN / Non JKN
 
 			$jam_mulai_ 				= @intval($rs_dsid->fields['start_hour']);
 			$menit_mulai_ 				= @intval($rs_dsid->fields['start_minute']);
