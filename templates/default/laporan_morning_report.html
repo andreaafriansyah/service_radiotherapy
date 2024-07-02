@@ -98,6 +98,7 @@
 <div class="general-container">
 	<form name="frm" id="frm" method="GET" class="forms">
 		<input type="hidden" name="mod" value="laporan_morning_report" />
+		<input type="hidden" id="use_main_db" name="use_main_db" value="f" />
 		<input type="hidden" id="mode" name="mode" value="" />
 		<header>
 			{TITLE}
@@ -141,7 +142,8 @@
 				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
 				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
 			</div>
-			<input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#mode').val('');" />
+			<input {DISP_ADMIN} class="btn btn-success" type="submit" name="btnm" id="btnm" value="Main (ADMIN ONLY)" onclick="$('#use_main_db').val('t');$('#mode').val('');" >
+			<input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#use_main_db').val('f');$('#mode').val('');" />
 		</footer>
 	</form>
 

@@ -90,8 +90,10 @@
             $tpl->defineDynamicBlock('row');
             $tpl->defineDynamicBlock('monitoring');
 
-            $sqlmon = "SELECT notes, create_time, get_name(create_id) AS input, tagihan_sementara, inacbg, updated_billing_total
-                        FROM monitoring_biaya
+            $sqlmon = "SELECT a.notes, a.create_time, get_name(a.create_id) AS input, a.tagihan_sementara, a.inacbg, a.updated_billing_total
+													, b.class_name
+                        FROM monitoring_biaya a
+												LEFT JOIN hotel_class b ON a.hcid = b.hcid
                         WHERE regpid = $regpid
                         ORDER BY create_time DESC";
             $mon = $base->dbQuery($sqlmon);
@@ -144,6 +146,7 @@
                         'VNO'           => $i,
                         'VTGL'          => date('d-m-Y H:i:s', strtotime($mon->fields['create_time'])),
                         'VINPUT'        => $mon->fields['input'],
+                        'VKELAS'        => $mon->fields['class_name'],
                         'VTS'           => number_format($mon->fields['tagihan_sementara'], 0, ",", "."),
                         'VINA'          => number_format($mon->fields['inacbg'], 0, ",", "."),
                         'VNOTE'         => $mon->fields['notes'],

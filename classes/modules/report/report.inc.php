@@ -37329,10 +37329,6 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 		function sub_laporan_morning_report($base) /*{{{*/
 		{
-			$db = $base->db; // simpan state $base->db ke variabel sementara
-			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
-			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
 			if ($is_excel)
@@ -37359,6 +37355,17 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			} else {
 				$tpl = $base->_get_tpl('laporan_morning_report.html');
 			}
+
+			$use_main_db = $this->get_var('use_main_db', 'f');
+			if ($base->kcfg['is_mirroring'] == 'yes' && $use_main_db == 'f') { // is_mirroring
+				$db = $base->db; // simpan state $base->db ke variabel sementara
+				$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+				$base->dbQuery("set statement_timeout=0"); // no timeout
+				$base->dbQuery("set work_mem to '1GB'"); // set work memory
+			}
+
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 			$this->info_rs($base, $tpl);
 
@@ -37486,15 +37493,12 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				'KELAS 3' => 11,
 				'KELAS III' => 11,
 			);
-			$vip = '< 6';
-			$kelas_1 = '= 6';
-			$kelas_2 = '= 7';
-			$kelas_3 = '= 8';
-			$sql_hcid = "SELECT array_to_string(array_agg(hcid), ',') AS data FROM hotel_class WHERE urutan ";
+			$vip = 'AND hcid < 6';
+			$sql_hcid = "SELECT array_to_string(array_agg(hcid), ',') AS data FROM hotel_class WHERE 1=1 ";
 			$hcid_vip = explode(',', $base->dbGetOne($sql_hcid . $vip));
-			$hcid_kelas_1 = explode(',', $base->dbGetOne($sql_hcid . $kelas_1));
-			$hcid_kelas_2 = explode(',', $base->dbGetOne($sql_hcid . $kelas_2));
-			$hcid_kelas_3 = explode(',', $base->dbGetOne($sql_hcid . $kelas_3));
+			$hcid_kelas_1 = array(9);
+			$hcid_kelas_2 = array(10);
+			$hcid_kelas_3 = array(11);
 
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 			while(!$rs->EOF)
@@ -37617,9 +37621,13 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				'nama'	=> $nama,
 				'CBFIRM' => $cbpenjamin,
 				'CBROOM' => $cbroom,
+				'DISP_ADMIN' => ($this->S['userdata']->pid == 1) ? '' : 'hidden',
 			));
 
-			$base->db = $db; // kembalikan variabel $base->db ke state awal
+			if ($base->kcfg['is_mirroring'] == 'yes' && $use_main_db == 'f') { // is_mirroring
+				$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+				$base->db = $db; // kembalikan variabel $base->db ke state awal
+			}
 
 			$this->tpl = $tpl;
 		} /*}}}*/
