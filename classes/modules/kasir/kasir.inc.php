@@ -1603,7 +1603,7 @@ class kasir extends modules
 						    FROM bill_patient_row x 
 							WHERE x.regpid=b.regpid)::INTEGER AS jum_bpr			
 							,(SELECT c.name_short FROM department c WHERE c.did=b.current_dept_nr) as dept
-							,b.ifirm_id, b.is_discharged, COALESCE(pe.episode,'f') as episode
+							,b.ifirm_id, b.is_discharged, COALESCE(pe.episode,'f') as episode,a.vip_position
 						FROM
 						  person a
 						  JOIN regpatient b ON
@@ -1740,7 +1740,14 @@ class kasir extends modules
         {
             $fungsi = '';
         }
-			
+		
+				if($rs->fields['vip_position']){
+          $style = "filter:saturate(20);";
+        }else{
+          $style = "filter: brightness(1.50);";
+        }
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
+
         // keterangan
         if($rs->fields['is_inpatient']=='t')
         {
@@ -2327,14 +2334,15 @@ class kasir extends modules
                                  WHERE k.cbiid=j.cbiid AND k.cbitype=5 AND j.credit>0 AND k.ref_id=a.bpid)
                 
                 ) AS sisa*/
-                ,(COALESCE(a.total_amount,0) -   COALESCE((SELECT SUM(COALESCE(b.amount,0))
+                ,(COALESCE(a.total_amount,0) -   COALESCE((SELECT SUM(CASE WHEN COALESCE(b.pembulatan_akhir,0) > 0 THEN COALESCE(b.amount,0) - COALESCE(b.pembulatan_akhir,0) WHEN COALESCE(b.pembulatan_akhir,0) < 0 THEN COALESCE(b.amount,0) + (COALESCE(b.pembulatan_akhir,0) * -1) ELSE COALESCE(b.amount,0) END )
                         FROM bill_patient_payment b WHERE b.bpid=a.bpid),0)
                              - COALESCE((SELECT coalesce(SUM((CASE WHEN COALESCE(k.is_closed,'f')='f' THEN j.credit ELSE 0 END)) ,0)
                                FROM  cashbank_inout k, cashbank_inoutdetail j WHERE k.cbiid=j.cbiid AND k.cbitype=5 AND j.credit>0 AND k.ref_id=a.bpid),0)
                              ) AS sisa
 		,(a.total_amount + a.total_discount) AS total_bill
               ,(SELECT SUM(d.amount) FROM bill_patient_payment d WHERE d.bpid=a.bpid AND d.pay_type = 3) AS jaminan_sejumlah_uang /* setup723*/
-              ,(SELECT SUM(d.amount) FROM bill_patient_payment d WHERE d.bpid=a.bpid) AS total_payment, /* setup723 */
+              --,(SELECT SUM(d.amount) FROM bill_patient_payment d WHERE d.bpid=a.bpid) AS total_payment, /* setup723 */
+							,(SELECT SUM(CASE WHEN COALESCE(d.pembulatan_akhir,0) > 0 THEN COALESCE(d.amount,0) - COALESCE(d.pembulatan_akhir,0) WHEN COALESCE(d.pembulatan_akhir,0) < 0 THEN COALESCE(d.amount,0) + (COALESCE(d.pembulatan_akhir,0) * -1) ELSE COALESCE(d.amount,0) END) FROM bill_patient_payment d WHERE d.bpid=a.bpid) AS total_payment, /* setup723 */
               (select max(y.name_real)  from bill_patient_payment x,person y where x.bpid = a.bpid and x.create_id=y.pid) as createby,
               (select max(y.name_real)  from person y where a.create_id=y.pid) as bill_by,
               a.bill_type || '-' || a.bill_no as bill_number
@@ -3277,8 +3285,13 @@ class kasir extends modules
 		}	
 	
 		if($empid=='') $empid = 0;
-		
+	
+		$nom_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nom_round'");
+    $refund_round = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'round_refund_retur_type'"); // untuk billing negatif
+
 		$tpl->assign(array(
+		  'nom_round' => $nom_round,
+      'refund_round'=> $refund_round,
 			'PLAFON' 		=> $descplafon,
 			'CHECKPLAFON'	=> $is_penjamin_karyawan_rs,
 			'EMPID'			=> $empid,
@@ -4347,7 +4360,7 @@ class kasir extends modules
   /** act bayar tagihan */
   function sub_act_add_payment($base)/*{{{*/
   {
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
+	//	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
 
     $tpl  = $base->_get_tpl('bill_pasien_printout.html');
     $tpls = $base->_get_tpl('bill_pasien_kwitansi.html');
@@ -4359,6 +4372,8 @@ class kasir extends modules
     $bpid   = $this->get_var('bpid');
     $paid_by = @trim($this->P['paid_by']);
     $notes = $this->get_var('notes');
+		$pembulatan_akhir = $this->get_var('pembulatan_akhir',0);
+    $use_pembulatan = $this->get_var('use_pembulatan');
 	
     $nomenu = ($this->get_var('from')=='apotek')?'_nomenu':'';  
     $from = $this->get_var('from');
@@ -4558,7 +4573,14 @@ class kasir extends modules
     $back_deposit = 0; //jml uang muka yg dikembalikan
     $bill_deposit = 0; //jml pembayaran dr uang muka
     $bill_cash    = 0; //jml pembayaran dr cash
-	
+
+
+	if($pembulatan_akhir < 0 ){
+        $nilai_bulet = $pembulatan_akhir * -1;
+      }else{
+        $nilai_bulet = $pembulatan_akhir;
+      }
+
     if ($deposit > 0) //pembayaran ada komponen uang muka
     {
         /* type_diskon */
@@ -4602,7 +4624,7 @@ class kasir extends modules
 
             if ($deposit >= $sisa)
                 $deposit = $sisa - $asuransi;
-
+	
 			$back_deposit = $back_deposit - $deposit;
 		}
 
@@ -4634,12 +4656,15 @@ class kasir extends modules
       }
     }
     else //pembayaran tanpa uang muka
-    {	
-      if ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon >= $sisa) //lunas /* type_diskon */
+    {
+			
+			//echo ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $pembulatan_akhir)." | ".$sisa;
+//			echo ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet)." | ".$sisa;
+      if ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet >= $sisa) //lunas /* type_diskon */
       {
         $lunas        = true;
         ///$bill_cash    = $sisa;
-        $bill_cash    = $sisa - $cheque - $asuransi - $transfer - $transfer_dr - $diskon; /* type_diskon */
+        $bill_cash    = $sisa - $cheque - $asuransi - $transfer - $transfer_dr - $diskon + $pembulatan_akhir; /* type_diskon */
         $jmlbayar     = $sisa;
       }
       else //masih hutang
@@ -4753,6 +4778,10 @@ class kasir extends modules
 				'amount_round'	=> $this->_numround($base, $hutang),
 				'change'				=> $this->get_var('angsulan'),
 		);
+
+			if ($use_pembulatan == 't' ) {
+            $record['pembulatan_akhir']    = $pembulatan_akhir;
+          }
 			//print_r($record);
       $sql_pay = $base->db->getInsertSQL($rs,$record);
       $sqls[] = $sql_pay; //insert to bill_patient_payment
@@ -18760,7 +18789,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 						   		false
 						   END) as paybycomp, a.ifirm_id as id_ifirm
 						, a.firm_txt
-						, a.is_prioritas,g.room_prefix
+						, a.is_prioritas,g.room_prefix,c.vip_position
 				FROM regpatient a 
 					 LEFT JOIN bill_patient b ON a.regpid = B.regpid
 					 LEFT JOIN person d ON a.create_id = d.pid
@@ -18841,7 +18870,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 						$fungsi = '<a href="?mod=view_bill_controller&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpidpat'].'"><img class="large" src="img/system/icons/payment.png" alt="Bayar Tagihan"/></a>';
 				}
 			}
-			
+		
+			if($rs->fields['vip_position']){
+          $style = "filter:saturate(20);";
+        }else{
+          $style = "filter: brightness(1.50);";
+        }
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
+
+
 			// var_dump($rs->fields['is_discharged'] . '-' . $rs->fields['discharge_date']);
 			if ($rs->fields['is_discharged'] == 't' && $rs->fields['discharge_date'] !='') {
 				$timedisch = $dp->dbtstamp2europedate($rs->fields['discharge_date']).' - '.date('H:i:s',strtotime($rs->fields['discharge_date']));

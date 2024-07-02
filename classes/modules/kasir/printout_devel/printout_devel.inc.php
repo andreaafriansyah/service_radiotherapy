@@ -4692,6 +4692,15 @@ echo '</pre>';
         $cond
 				AND bpp.pay_type NOT IN (88) 
 				--and bpp.pay_type not in (3,4) 
+				UNION ALL
+        select bpayid,pembulatan_akhir as amount,depo_amount,20 as pay_type,cc_number
+          ,description,history,fee_cc_rp
+          ,pay_date,assurance_id,change,cc_status_done
+        from bill_patient_payment bpp
+        where bpp.bpid IN ($bpid_all) $addx
+        $cond
+        AND bpp.pay_type IN (1)
+        AND COALESCE(bpp.pembulatan_akhir,0) <> 0
 				";
 		// echo '<pre>'.$sql.'</pre>';
 		$rs_pay = $base->dbquery($sql);
@@ -4779,6 +4788,12 @@ echo '</pre>';
 					case 88 : // type_diskon
                         $title_bayar = $base->getLang('Diskon');
                         break;
+				case 20 : //pembulatan
+            // $title_bayar = $base->getLang('Tunai');
+            $terbilang_tunai = $rs_pay->fields['amount'];
+            $title_bayar = $this->getLang('Pembulatan', $language);
+            break;
+
 				}
 				
 				$nilai_bayarr = $this->_get_format_money_new($nilai_bayar);

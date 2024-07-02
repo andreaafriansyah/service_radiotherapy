@@ -496,7 +496,7 @@ a.amount
 							a.total_paid_cc as settled_amount,NULL as reference,NULL as date_settled,NULL as coaid_settled,a.batch_num,a.auth_num,NULL as description,'f' as is_payble,
 							a.amount as amount_round,0 as settled_adjust,NULL as pid, 't' as cc_status, NULL as cc_status_done, NULL as change, NULL as fee_cc_rp, NULL as fee_cc_persen,
 							't' as check_ar, NULL as ifirm_id,NULL as date_doc,NULL as id_doc,NULL as amount_invoiced,'f' as is_draft,NULL as draft_id,NULL as draft_time,
-							NULL as draft_amount,NULL as akuan_settle,null as plid,null as is_potong_jasmed,null as id_setor,(SELECT name_real FROM person WHERE pid = b.reff_id) as name_real,'Transaksi kasir' as no_reg
+							NULL as draft_amount,NULL as akuan_settle,null as plid,null as is_potong_jasmed,null as id_setor,null as pembulatan_akhir,(SELECT name_real FROM person WHERE pid = b.reff_id) as name_real,'Transaksi kasir' as no_reg
 					FROM transaksi_kasir a
 							LEFT JOIN gl_transdetail b ON (a.gltid = b.gltid)
 					WHERE a.tipe = 'cc' AND date(b.trans_date) BETWEEN '$start' AND '$end'
