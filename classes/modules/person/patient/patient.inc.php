@@ -4629,24 +4629,26 @@ WHERE A.did=0";
 			$doctor_id = @intval($this->get_var('ddoctor_id'));
 			$did = @intval($this->get_var('ddid'));
 
-			//B: cek kuota JKN / Non JKN
-			$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
-			if ($is_use_kuota_jkn == 't') {
-				$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
-				$ifirm_id = $this->get_var('ifirm_id');
-				$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
-				if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, '$is_bpjs', '$date_now'::date)");
-				else $sisa_kuota = 1; // khusus non JKN untuk saat ini unlimited
-				if (@intval($sisa_kuota) < 1) {
-					$d = new dateparse;
-					$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
-					$this->page_msg = ("<script language=javascript>
-						alert(\"".$base->getLang('Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($date_now).' sudah habis!')."\");
-					</script>");
-					return $this->sub_patient_admit_jalan($base);
+			if ($vpeid == '') {
+				//B: cek kuota JKN / Non JKN
+				$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
+				if ($is_use_kuota_jkn == 't') {
+					$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+					$ifirm_id = $this->get_var('ifirm_id');
+					$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
+					if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, '$is_bpjs', '$date_now'::date)");
+					else $sisa_kuota = 1; // khusus non JKN untuk saat ini unlimited
+					if (@intval($sisa_kuota) < 1) {
+						$d = new dateparse;
+						$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
+						$this->page_msg = ("<script language=javascript>
+							alert(\"".$base->getLang('Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($date_now).' sudah habis!')."\");
+						</script>");
+						return $this->sub_patient_admit_jalan($base);
+					}
 				}
+				//E: cek kuota JKN / Non JKN
 			}
-			//E: cek kuota JKN / Non JKN
 
 			if($this->get_var('is_phone_call')=='f')
 			{
@@ -21853,8 +21855,8 @@ WHERE A.did=0";
 		{
 			if($rawat_jalan == 'yes')
 			{
-		  $patient_info = $base->dbQuery("SELECT pid FROM regpatient WHERE regpid = '$regpid'");
-      $base->dbQuery("INSERT INTO history_batal_pasien_keluar(pid, regpid, modify_date, modify_by, note) VALUES('{$patient_info->fields['pid']}', '$regpid', NOW(), '{$_SESSION['userdata']->pid}', '{$this->get_var('merge_note')}')");
+		  $patient_info = $base->dbQuery("SELECT pid,discharge_date,discharge_by FROM regpatient WHERE regpid = '$regpid'");
+      $base->dbQuery("INSERT INTO history_batal_pasien_keluar(pid, regpid, modify_date, modify_by, note,discharged_by,discharged_date) VALUES('{$patient_info->fields['pid']}', '$regpid', NOW(), '{$_SESSION['userdata']->pid}', '{$this->get_var('merge_note')}','{$patient_info->fields['discharge_by']}','{$patient_info->fields['discharge_date']}')");
      
 
 				$base->dbQuery("UPDATE regpatient 
