@@ -51,7 +51,7 @@
         <td>{VEDATE}</td>
         <td>{VEUSER}</td>
         <td>
-            <input class="btn btn-small btn-default" type="button" name="button" id="button" value="Lihat Laporan" onclick="window.location.replace('?mod=farmasi_revaluation&cmd=stock_opname_report_detail&stid={STID}&{SID}');" />
+            <input class="btn btn-small btn-default" type="button" name="button" id="button" value="Lihat Laporan" onclick="NewWindow('?mod=farmasi_revaluation&cmd=stock_opname_report_detail&stid={STID}&{SID}');" />
             <input class="btn btn-small btn-default" type="button" name="button" id="button" value="Laporan Selisih SO" onclick="NewWindow('print.php?mod=farmasi_revaluation_popup&cmd=print_selisih_so&kode_gk={KODE_GK}&isdraft=t&jenis_brg=f&mrpid=&stid={STID}&tampil=1&{SID}');" />
         </td>
       </tr>

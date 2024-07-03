@@ -5,7 +5,8 @@
         <header>{LIST}</header>
         <footer>
             <div class="left">
-                <input class="btn btn-default" type="button" name="button" id="button" value="{Kembali}" onclick="window.location.replace('?mod=farmasi_revaluation&cmd=stock_opname_report&{SID}');" />
+                <!-- <input class="btn btn-default" type="button" name="button" id="button" value="{Kembali}" onclick="window.location.replace('?mod=farmasi_revaluation&cmd=stock_opname_report&{SID}');" /> -->
+                <input class="btn btn-default" type="button" name="button" id="button" value="{{Tutup}}" onclick="window.close();" />
             </div>
             <input class="btn btn-primary" type="button" name="button" id="button" value="Ekspor Ke Excel" onclick="window.location.replace('?mod=farmasi_revaluation_popup&cmd=stock_opname_report_detail&stid={STID}&xls=yes&{SID}');" />
         </footer>
