@@ -210,7 +210,7 @@ class icd extends nurse
             
                 $sql = "SELECT a.code,a.str,a.is_aktif FROM icd9_rel a
                             LEFT JOIN icd9 b ON (a.aui = b.paui)
-                            WHERE 1=1 AND (b.paui IS NULL OR b.paui = '')";     
+                            WHERE 1=1 AND (b.paui IS NULL OR b.paui = '') AND a.icd9_2010 = 't'";     
 
                 //$sql .= $sqlsearch;
                 if($this->get_var('by')==0) $sql .= ""; // all
@@ -403,7 +403,7 @@ class icd extends nurse
                 if ($this->get_var('aksi')=='edit')
                 {
                                 //update
-                        $sql = "select * from icd9_rel where code='".$this->get_var('kode')."' ";
+                        $sql = "select * from icd9_rel where code='".$this->get_var('kode', '', 'txt')."' and icd9_2010 = 't'";
                         $rs = $base->dbQuery($sql);
 
                         if($rs->fields['aui']=="        ")
@@ -434,6 +434,7 @@ class icd extends nurse
 			$rec['tty'] = '';
 			$rec['srl'] = '';
 			$rec['suppress'] = '';
+			$rec['icd9_2010'] = 't';
                        $sql = "select * from icd9_rel where 1=2";
                         $rs = $base->dbQuery($sql);
                         //$sql = "INSERT INTO icd10(kode,nama) VALUES('{$kode}','{$nama}')";
@@ -445,7 +446,7 @@ class icd extends nurse
                 {
                         $icdid = $this->get_var('icdid');
                         //delete
-                        $sql = "DELETE FROM icd9_rel WHERE code = '".$this->get_var('kode')."' ";
+                        $sql = "DELETE FROM icd9_rel WHERE code = '".$this->get_var('kode', '', 'txt')."' AND icd9_2010 = 't'";
                         $rs = $base->dbquery($sql);
 
                         die("<script language='javascript'>alert('Data telah dihapus');window.location.replace('?row=".$this->get_var('row', '', 'txt')."&mod=icd_assign_9&".SID."');</script>");

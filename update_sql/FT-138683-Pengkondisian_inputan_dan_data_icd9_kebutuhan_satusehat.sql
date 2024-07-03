@@ -1,5 +1,6 @@
 --flaging baru jika TRUE berati dia ICD9 2010
 ALTER TABLE public.icd9_rel ADD is_aktif boolean NULL DEFAULT TRUE;
+ALTER TABLE public.icd9_rel ADD icd9_2010 boolean NULL;
 
 --DATA LAMA DI FALSE IN SEMUA
 update icd9_rel set is_aktif = 'f'
@@ -4647,3 +4648,6 @@ INSERT INTO icd9_rel (code,str,sab,is_aktif) VALUES ('93.960','High flow nasal c
 
 --update semua auid dengan code nya
 update icd9_rel set aui = code where is_aktif = 't'
+
+--update icd92010 jadi true untuk icd9 yg baru
+update icd9_rel set icd9_2010 = 't' where is_aktif = 't'
