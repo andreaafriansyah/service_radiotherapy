@@ -8140,16 +8140,27 @@ where xa.pengid  = xb.pengid
 
   function sub_overview_bs_list($base)/*{{{*/
   {
-	//	if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 	
   	//echo "<pre>";print_r($this->Q);echo "</pre>";
 
-    //====SET TIMEOUT QUERY in miliseconds
-    $sectimeout = 1000 * 60 * 60 * 2; //2 jam
-    $timeout = intval($base->kcfg['statement_timeout']);
-    $base->db->Execute("set statement_timeout=$sectimeout");
-    set_time_limit(0);
+		//====SET TIMEOUT QUERY in miliseconds
+		$sectimeout = 1000 * 60 * 60 * 2; //2 jam
+		$timeout = intval($base->kcfg['statement_timeout']);
 
+		$is_mirror = $this->get_var('is_mirror', 'f') == 't';
+		if($is_mirror) { // is_mirroring
+			$db = $base->db; // simpan state $base->db ke variabel sementara
+			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+			$base->db->Execute("set statement_timeout=$sectimeout");
+			// $base->dbQuery("set statement_timeout=0"); // no timeout
+
+			$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+
+		// if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+
+    set_time_limit(0);
 
     $subledger = $this->get_var('subledger');
 	
@@ -9145,6 +9156,11 @@ where xa.pengid  = xb.pengid
 
       $base->db->Execute("set statement_timeout=$timeout");
 
+			if($is_mirror) { // is_mirroring
+				$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+				$base->db = $db; // kembalikan variabel $base->db ke state awal
+			}
+
       $tpl->Assign(array(
       'COA' 		  => $coacode,
       'COA2' 		  => $coacode2,
@@ -9163,6 +9179,11 @@ where xa.pengid  = xb.pengid
     else
     {
       $base->db->Execute("set statement_timeout=$timeout");
+
+			if($is_mirror) { // is_mirroring
+				$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+				$base->db = $db; // kembalikan variabel $base->db ke state awal
+			}
 
       $tpl = $base->_get_tpl('one_var.html');
       $tpl->Assign('ONE',"<font color=red><b>Warning: KODE COA TIDAK DITEMUKAN!</b>
