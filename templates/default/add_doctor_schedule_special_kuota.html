@@ -1,0 +1,137 @@
+<!-- START doctor_schedule_special_kuota.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+  fieldset {
+    min-height: 55px;
+  }
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#did, #pid, #dsid, #weekday').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<script>
+  $(document).ready(function () {
+    $('#did, #pid, #weekday').on('change', function () {
+      let did = $('#did option:selected').val();
+      let pid = $('#pid option:selected').val();
+      let weekday = $('#weekday option:selected').val();
+      if (did != '' && pid != '' && weekday != '') updateDataDSID(did, pid, weekday);
+    });
+  });
+
+  function updateDataDSID(did, pid, weekday) {
+    $('#dsid-loading').show();
+    console.log({ did, pid, weekday });
+    $.ajax({
+      url: 'index.php?mod=doctor_noheader&cmd=get_data_dsid_json',
+      data: { did, pid, weekday },
+      async: false,
+      success: function (res) {
+        $('#dsid').select2('destroy');
+        $('#dsid').replaceWith(res);
+        $('#dsid').select2({
+          dropdownPosition: 'below',
+        });
+      },
+      error: function (res) {
+        alert('Something wrong while retrieving the data!');
+      },
+    });
+    $('#dsid-loading').hide();
+  }
+</script>
+
+<div class="general-container">
+  <form action="index.php" method="post" name="frm" id="frm" class="forms">
+    <input type="hidden" name="mod" id="mod" value="doctor_noheader">
+    <input type="hidden" name="cmd" id="cmd" value="act_doctor_schedule_special_kuota">
+    <header>Setup Kuota JKN per Tanggal</header>
+    <div class="form-bg padding-10">
+      <fieldset class="thd">
+        <div>
+          <label class="float-fix">Periode</label>
+          <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" readonly="" value="{tgl1}" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+          <span class="float" style="margin: 5px 10px;">S/D</span>
+          <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" readonly="" value="{tgl2}" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label>Departemen</label>
+          {CB_DEPT}
+        </div>
+      </fieldset>
+      <fieldset class="fot">
+        <div>
+          <label>Dokter</label>
+          {CB_DOCTOR}
+        </div>
+      </fieldset>
+      <fieldset class="nin">
+        <div>
+          <label>Hari</label>
+          <select name="weekday" id="weekday">
+            <option value="0">Minggu</option>
+            <option value="1">Senin</option>
+            <option value="2">Selasa</option>
+            <option value="3">Rabu</option>
+            <option value="4">Kamis</option>
+            <option value="5">Jum'at</option>
+            <option value="6">Sabtu</option>
+          </select>
+        </div>
+      </fieldset>
+      <fieldset class="hlf">
+        <div>
+          <label>Jadwal</label>
+          <img id="dsid-loading" src="images/loading16x16.gif" hidden>
+          <select name="dsid" id="dsid" required>
+            <option value=""></option>
+          </select>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Kuota JKN</label>
+          <input type="text" name="kuota_jkn" id="kuota_jkn" class="textbox">
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Kuota Non JKN</label>
+          <input type="text" name="kuota_non_jkn" id="kuota_non_jkn" class="textbox">
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input type="submit" class="btn btn-primary" name="btns" id="btns" value="Simpan">
+    </footer>
+  </form>
+</div>
+
+<!-- END doctor_schedule_special_kuota.html -->
