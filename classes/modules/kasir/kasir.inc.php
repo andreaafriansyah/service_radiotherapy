@@ -17539,7 +17539,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'JENISK'    => $base->getLang('Jenis Komponen'),
             'UNITK'     => $base->getLang('Jumlah Unit'),
             'NAMAK'     => $base->getLang('Komponen'),
-            'DOKTER'    => $base->getLang('Nama Dokter'),
+            'DOKTER'    => $base->getLang('Nama Dokter / Perawat / Nakes Lain'),
             'KELAS'     => $base->getLang('Kelas'),
             'PILIHK'    => $base->getLang('Pilih'),
             'TUTUP'    => $base->getLang('Tutup'),
