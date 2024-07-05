@@ -128,6 +128,11 @@ class MasterData extends Modules
 						$base->getLang('MCU Paket Penjamin') 	=> '?mod=mcu_sub_setup&cmd=mcu_updol_paket_penjamin&' . MYSID,
 		            )),
 		            $base->getLang('Satuan Dosis') => '?mod=masterdata_migrasi_import&cmd=import_obat_satuan_dosis&' . MYSID,
+					$base->getLang('Satusehat') => array('setup.png', array(
+						$base->getLang('Loinc Laboratorium') => '?mod=masterdata_updol_lab&cmd=updol_lab&' . MYSID,
+						$base->getLang('Loinc Radiologi') => '?mod=masterdata_updol_rad&cmd=updol_rad&' . MYSID,
+						$base->getLang('KFA Obat Alkes') => '?mod=masterdata_updol_kfa&cmd=updol_kfa&' . MYSID,
+					)),
 				)),
 				$base->getLang('Form Builder')=> array('tariff.png',array(
 						// $base->getLang('Mapping Dokumen Pasien').'' => 'index.php?mod=masterdata_controller&cmd=mapping_dokumen&' . MYSID,
