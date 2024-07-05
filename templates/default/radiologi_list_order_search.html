@@ -1,4 +1,36 @@
 <!-- start radiologi_list_order_search.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+	form fieldset {
+		min-height: 57px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#doc_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
 
 <script type="text/javascript">
     $(document).ready(function(){
@@ -84,6 +116,12 @@
                 <div>
                     <label>{{Group Penjamin}}</label>
                     {CBFG}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Dokter}}</label>
+                    {CB_DOC}
                 </div>
             </fieldset>
         </div>

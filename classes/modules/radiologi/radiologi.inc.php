@@ -6507,6 +6507,11 @@ class radiologi extends modules
 		$rsfg = $base->dbQuery($sqlfg);
 		$cbfirm_gruop = $rsfg->getMenu2('fgid', $fgid, true, false, 0, 'class="textbox" id="fgid"');
 
+		$doc_id = $this->get_var('doc_id');
+		$sql_doc = "SELECT nama, pid FROM list_dokter WHERE (is_dead OR is_discharged) IS FALSE ORDER BY nama";
+		$rs_doc = $base->dbQuery($sql_doc);
+		$cb_doc = $rs_doc->getMenu2('doc_id', $doc_id, true, false, 0, 'class="textbox" id="doc_id"');
+
 		$tpl->assign(array(
               'TITLE' =>$base->getLang('Pencarian Data Radiologi'),
 			  'CARI_PID' =>$base->getLang('No.Rekam Medis'),
@@ -6528,6 +6533,7 @@ class radiologi extends modules
 			'TYPE_REG'			=> $base->getLang('Jenis Registrasi'),
 			'CBTYPE_REG'		=> $cbtypereg,
 			'CBFG'		=> $cbfirm_gruop,
+			'CB_DOC' => $cb_doc,
 		));
 
 		$this->tpl = $tpl;
@@ -6543,6 +6549,7 @@ class radiologi extends modules
 			$status_bill = $this->get_var('status_bill', 'x');
 			$is_inp = $this->get_var('is_inp');
 			$fgid = $this->get_var('fgid');
+			$doc_id = $this->get_var('doc_id');
 
 			if ($is_excel == 1) 
 			{
@@ -6647,6 +6654,8 @@ class radiologi extends modules
 			$sql .= " AND (b.ifirm_id IS NULL OR b.ifirm_id = 0)";
 		elseif ($fgid != '' && $fgid != 0) 
 			$sql .= " AND ins.fgid = ".$fgid;
+
+      if ($doc_id != '') $sql .= " AND a.tester_id = {$doc_id}";
 
 /*		if ($this->S['userdata']->pid != '') {
 			$is_dokter = $base->dbGetOne("SELECT true FROM list_dokter WHERE pid = {$this->S['userdata']->pid} LIMIT 1");
