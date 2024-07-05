@@ -36766,6 +36766,16 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 	// s gi laporan waiting time
 	function sub_laporan_waiting_time ($base) /*{{{*/
 	{
+		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
+			$db = $base->db; // simpan state $base->db ke variabel sementara
+			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+			$base->dbQuery("set statement_timeout=0"); // no timeout
+			$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+
+		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
+
 		$xls = $this->get_var('xls');
     if ($xls)
 		{
@@ -36845,6 +36855,11 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 			'tgl1'		=> $tgl1,
 			'tgl2'		=> $tgl2,
 		));
+
+		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
+			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+			$base->db = $db; // kembalikan variabel $base->db ke state awal
+		}
 
 		$this->tpl = $tpl;
 	}
