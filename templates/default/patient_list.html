@@ -14,6 +14,7 @@
 		<th>
 			{Nama}
 		</th>
+    <th width="5%">No. HP</th>
 		<th width="10%">NIK</th>
 		<th width="30%">
 			{Alamat}
@@ -21,6 +22,9 @@
 		<th width="15%">
 			{Tempat,Tgl_Lahir}
 		</th>
+    <th width="5%">
+      {{Fungsi}}
+    </th>
 		<!-- <th width="20%" >
 			{Penjamin}
 		</th> -->
@@ -38,6 +42,9 @@
 		<td>
 			<a href="{HREF}" title="{VTIT}" rel="#overlay"><!-- <img src="images/icons/pages/{VSEX}" alt="{SEX}"> --> {NAMA} {NAMA2}</a>
 		</td>
+    <td>
+      {NOTELP}
+    </td>
 		<td>
 			{NIK}
 		</td>
@@ -47,6 +54,11 @@
 		<td align="left" >
 			{BPLACE}, {BIRTH}
 		</td>
+    <td>
+      <button name="btne" class="btn btn-default btn-xs" onclick="NewWindow('index.php?mod=patient_noheader&cmd=edit_data_pasien_only&mrn={VPID}', 'myname', 500, 300, false);">
+        <i class="fa fa-edit"></i>
+      </button>
+    </td>
 		<!-- <td align="left" >
 			{PENJAMIN}
 		</td> -->

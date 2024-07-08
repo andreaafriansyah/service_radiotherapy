@@ -1611,6 +1611,7 @@ function sub_print_SOAP($base)/*{{{*/
     //add icep 050612
     $phcode 	= $this->get_var('ph_code','','txt'); //key kode nomor tlp rumah
 	$phnr      	= $this->get_var('ph_nr','','txt'); //key nomor tlp rumah
+  $nik = $this->get_var('nik');
 	
 	/*---------------------- START Checking data validity ----------------------*/
 
@@ -1720,6 +1721,11 @@ function sub_print_SOAP($base)/*{{{*/
         $sql.=" AND ((ph_nr LIKE '%%".$phnr."%%') OR (ph_nr1 LIKE '%%".$phnr."%%') OR (ph_nr2 LIKE '%%".$phnr."%%') OR (ph_nr3 LIKE '%%".$phnr."%%') OR (ph_nr4 LIKE '%%".$phnr."%%') OR (ph_nr5 LIKE '%%".$phnr."%%'))";
     //end icep	
 	$sql .= " AND merge_pid is null";
+
+  if($nik){
+
+    $sql .= " AND nat_id_nr  = '".$nik."' ";
+  }
 	
 	// SORTING data
 	$sql .=($sortby=$this->get_var('sortby','','txt')!='')?" ORDER BY ".$this->get_var('sortby','','txt'):" ORDER BY pid";
@@ -1908,6 +1914,7 @@ function sub_print_SOAP($base)/*{{{*/
 		}
 		
       $tpl->assignDynamic('row', array(
+        'VPID'   => $rs->fields['pid'],
         'VNORM'   => $this->get_medical_record_id($rs->fields['pid']),
                 //'HREF'    => "?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."",
 		'VOLDRM'    =>$rs->fields['old_rm'],
@@ -1924,6 +1931,7 @@ function sub_print_SOAP($base)/*{{{*/
 		'PENJAMIN' => $this->get_firm_name($base,$rs->fields['ifirm_id']),
         'PILIH'    => "<a href='?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."'>".$base->getLang('Pilih')."</a>",
 				'NIK' => $rs->fields['nat_id_nr'],
+        'NOTELP' => $rs->fields['mobile_nr1'],
 				));
 
       $tpl->parseConcatDynamic('row');
@@ -2222,6 +2230,7 @@ WHERE A.did=0";
 		  
 		  'NO_RM'	=>	$this->get_var('pid'),
 		  'VNAMA'	=>	$this->get_var('keyword1'),
+      'VNIK'  =>  $this->get_var('nik'),
 		  'ORTU'	=>	$this->get_var('ortu'),
 		  'VALM'	=>	$this->get_var('keyword2'),
 		  'NOHP'	=>	$this->get_var('keyword3'),
