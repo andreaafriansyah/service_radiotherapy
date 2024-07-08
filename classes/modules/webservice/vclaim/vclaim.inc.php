@@ -3282,7 +3282,7 @@ class vclaim extends webservice
       $mylist['laka_ketKejadian']     = $data_sep['lokasiKejadian']['ketKejadian'];
       $mylist['laka_lokasi']          = $data_sep['lokasiKejadian']['lokasi'];
       $mylist['cob']                  = $data_sep['cob'];
-      $mylist['katarak']              = $data_sep['atarak'];
+      $mylist['katarak']              = $data_sep['katarak'];
 		
 			/*B: Cari Diagnosa*/
 			$arr_bpjs_diag = $this->_cari_diagnosa_bpjs($base,$mylist['diagnosa']);
@@ -3896,7 +3896,8 @@ class vclaim extends webservice
       'nm_dpjp_layan'       => trim($dpjp_layan_name),
       'faskes_perujuk'      => $kdProvider,
       'faskes_perujuk_name' => trim($nmProvider),
-      'katarak'             => ($katarak == '') ? 0 : 1,
+      // 'katarak'             => ($katarak == '') ? 0 : 1,
+			'katarak'             => @intval($katarak),
 		);
 
     if($noRujukan != '') {
