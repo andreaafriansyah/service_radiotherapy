@@ -823,6 +823,7 @@ $('#preview').html('');
 		<input type="hidden" name="is_bayangan" id="is_bayangan">
 		<input type="hidden" name="harga_bayangan" id="harga_bayangan" />
 		<input type="hidden" name="kode_spbgk" id="kode_spbgk" />
+		<input type="hidden" name='is_edit_hna' id='is_edit_hna' value="{IS_EDIT_HNA}" />
 		<header>{Data Obat/Alkes}</header>
 		<div class="padding-10 form-bg">
 			
@@ -841,25 +842,25 @@ $('#preview').html('');
 						<input size="70"   type="text" id="nm_brg_alias" name="nm_brg_alias" value="{VNM_BRG_ALIAS}" onblur="cek_alias(2);" />
 					</div>
 				</fieldset>
-				<fieldset {DISP_LOG}>
+				<fieldset {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label class="required">{golongan barang} * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
 						{COMB_GOL_BRG}
 					</div>
 				</fieldset>
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{Commodity} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(18);"></a></label>
 						{COMB_LOKASI_BRG}
 					</div>
 				</fieldset>
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{Material Group} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(17);"></a></label>
 						{COMB_MATERIAL_GROUP}
 					</div>
 				</fieldset>
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>Is Generik</label>
 						<select name="paten_generik" id="paten_generik">
@@ -870,13 +871,13 @@ $('#preview').html('');
 						</select>
 					</div>
 				</fieldset>
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>Product Type</label>
 						{COMB_PRODUCT_TYPE}
 					</div>
 				</fieldset>
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>
 							{{Obat High Alert}}
@@ -916,14 +917,14 @@ $('#preview').html('');
 				</div>
 
 				<style>#dosage select { float: left; width: 75%; }</style>
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div id="dosage">
 						<label>Satuan Dosis + Dosis <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(10);"></a></label>
 						{COMB_SATUAN_DOSIS}
 						<input type="text" class="float" name="dosis" id="dosis" value="{VDOSIS}" onkeypress="return cek_angka(event);" style="text-align: right; width: 25%;" />
 					</div>
 				</fieldset>
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>Pembulatan Stok Racikan <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(11);"></a></label>
 						<span>
@@ -941,7 +942,7 @@ $('#preview').html('');
 					</div>
 				</fieldset-->
 				<!--	<fieldset class="hlf" {DISP_LOG}> -->
-				<fieldset class="hlf" style="display: ;">
+				<fieldset class="hlf" style="display: ;" {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{{Jenis Penjamin}}</label>
 						<span>
@@ -953,7 +954,7 @@ $('#preview').html('');
 						</span>
 					</div>
 				</fieldset>
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{{Lama Hari Pengulangan}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(15);"></a></label>
 						<span>
@@ -962,7 +963,7 @@ $('#preview').html('');
 					</div>
 				</fieldset>
 
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{{Keterangan Dosis}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(16);"></a></label>
 						<span>
@@ -971,7 +972,7 @@ $('#preview').html('');
 					</div>
 				</fieldset>
 
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{{Ijin Edar}}
 						<span>
@@ -1052,13 +1053,13 @@ $('#preview').html('');
 						<input type="text" id="stok_min"  name="stok_min"  value="{VSTOK_MIN}" style="text-align: right;" />
 					</div>
 				</fieldset>
-				<fieldset {DISP_LOG}>
+				<fieldset {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{Indikasi} </label>
 						<input type="text" name="indikasi" id="indikaasi" value="{VINDIKASI}" size="55" />
 					</div>
 				</fieldset>
-				<fieldset {DISP_LOG}>
+				<fieldset {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label><i class="fas fa-plus-circle text-danger" style="float: right; cursor: pointer;" onclick="NewWindow('popupW.php?mod=select_zat_aktif&cmd=farmasi_list_nama_zataktif','Pilih_Zat_Aktif', 800, 600,'yes');return false;"></i>{Zat Aktif} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(7);"></a></label>
 						<textarea name="komp" id="komp" readonly="">{VKOMP}</textarea>
@@ -1071,20 +1072,20 @@ $('#preview').html('');
 						<input type="text" name="ket" value="{VKET}" size="55">
 					</div>
 				</fieldset>
-				<fieldset class="hlf">
+				<fieldset class="hlf" {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label class="required"><i class="fas fa-plus-circle text-danger" onclick="NewWindow('popupW.php?mod=list_principal_select','Pilih_Principal', 1200, 600,true);return false;" style="float: right; cursor: pointer;"></i>Principal <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(8);"></a></label>
 						<input readonly="true" id="nm_principal" type="text" name="nm_principal" value="{VNM_PRINCIPAL}" size="50" />
                         <input readonly="true" type="hidden" id="kd_principal" name="kd_principal" value="{VKD_PRINCIPAL}" /> 
 					</div>
 				</fieldset>
-				<fieldset class="hlf" {DISP_LOG}>
+				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{Expire}</label>
 						{COMB_EXPIRE}
 					</div>
 				</fieldset>
-				<fieldset class="hlf">
+				<fieldset class="hlf" {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{Aktif} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(9);"></a></label>
 						<span>
@@ -1093,7 +1094,7 @@ $('#preview').html('');
 						</span>
 					</div>
 				</fieldset>
-				<fieldset id="id_gambar">
+				<fieldset id="id_gambar" {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>{{UPLOAD GAMBAR}} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(9);"></a></label>
 						<span>
@@ -1102,7 +1103,7 @@ $('#preview').html('');
 						</span>
 					</div>
 				</fieldset>
-				<fieldset {DISP_LOG} class="hlf">
+				<fieldset {DISP_LOG} class="hlf" {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label>Apakah Termasuk Obat Luar <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(19);"></a></label>
 						<span>
@@ -1110,7 +1111,7 @@ $('#preview').html('');
 						</span>
 					</div>
 				</fieldset>
-				<fieldset class="hlf">
+				<fieldset class="hlf" {HIDE_IS_EDIT_HNA}>
           <div>
             <label>Depleting Stok<a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(20);"></a></label>
             <span>

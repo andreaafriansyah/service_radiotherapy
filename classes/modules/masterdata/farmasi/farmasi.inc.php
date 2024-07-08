@@ -382,6 +382,8 @@ class Farmasi extends MasterData
 			// $fungsi="<img border='0' src='images/icns/edit.gif' style='cursor: pointer;' onClick=\"confirm_fungtion('?is_log=".$is_log."&mod=farmasi_add_obat_barang&id=".$rs->fields['kode_brg']."&act=2','2');\">";
 				$fungsi = '<i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&act=2\',\'2\');"></i>';
 
+				$fungsi .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-tag" title="Edit HNA Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&is_edit_hna=t&act=2\',\'2\');"></i>';
+
 
 			//$fungsi.=" &nbsp;<img border='0' src='images/icns/delete.gif' style='cursor: pointer;' onClick=\"removeObat('?is_log=".$is_log."&mod=farmasi_add_obat_barang&id=".$rs->fields['kode_brg']."&act=3&main=t','".$rs->fields['nama_brg']."');\">";
             
@@ -402,6 +404,7 @@ class Farmasi extends MasterData
 
 			// $fungsi2 = '<input type="button" name="btnedit" value="EDIT" class="btn btn-default btn-small" onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&act=2\',\'2\');">';
 			$fungsi2 = '<i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&act=2\',\'2\');"></i>';
+			$fungsi2 .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-tag" title="Edit HNA Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&is_edit_hna=t&act=2\',\'2\');"></i>';
 			$fungsi2 .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-history" title="Log Barang" style="font-weight:bold;font-size:15pt;"  onclick="NewWindow(\'index.php?mod=farmasi_add_obat_barang_nh&cmd=log_barang&kode_brg='.$rs->fields['kode_brg'].'&act=addedit\',\'Pilih_Satuan\', 900, 430,\'yes\');return false;"></i>';
 			if($this->get_var('is_log') == 't'){
 				$fungsi2 .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-image" title="Gambar Item" style="font-weight:bold;font-size:15pt;"  onclick="showPopup(\''.$rs->fields['kode_brg'].'\');"></i>';
@@ -2460,18 +2463,29 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$tpl->assign('row','');
 			}
 		//-----------------------end---------------------
-		
-		$conf_relocate_after_safe=$base->dbGetOne("select data from configs_rs where confname='relocate_after_save_mst_barang'");
+
+		// $conf_relocate_after_safe=$base->dbGetOne("select data from configs_rs where confname='relocate_after_save_mst_barang'");
 
 		if($this->get_var('act')=='1'){
-			$conf_relocate_after_safe = 2;
+			$conf_relocate_after_safe=$base->dbGetOne("select data from configs_rs where confname='relocate_after_save_mst_barang'");
+			// $conf_relocate_after_safe = 2;
+		} else if ($this->get_var('act') == '2') {
+			if ($this->get_var('is_edit_hna') == 't') {
+				$conf_relocate_after_safe=$base->dbGetOne("select data from configs_rs where confname='relocate_after_edit_hna_mst_brg'");
+			} else {
+				$conf_relocate_after_safe=$base->dbGetOne("select data from configs_rs where confname='relocate_after_edit_mst_brg'");
+			}
 		}
-		if($conf_relocate_after_safe==1)
+
+		if($conf_relocate_after_safe==1) {
 			$url_relocate = "?mod=tarif_perusahaan&cmd=list_tarif_perusahaan&is_log=".$is_log."&kode_obat=".$kd_brg;
-		elseif($conf_relocate_after_safe==2)
-			$url_relocate = "?mod=tarif_perusahaan&cmd=list_margin_jual";
-		else
+		} elseif($conf_relocate_after_safe==2) {
+			// $url_relocate = "?mod=tarif_perusahaan&cmd=list_margin_jual";
+			$periode_id = $base->dbGetOne("select periode_id FROM periode_tarif WHERE periode_start <= now() AND is_active IS TRUE ORDER BY periode_start DESC LIMIT 1"); 
+			$url_relocate = "?mod=tarif_perusahaan&cmd=tarif_perusahaan_list&periode_id=$periode_id&fgid=1&hcid=-1&key=$kd_brg";
+		} else {
 			$url_relocate = "?mod=farmasi_list_obat_barang&is_log=".$is_log;
+		}
 		
 		// add
 		//--------------------start add-----------------------------------------
@@ -2685,7 +2699,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 	//															die("Margin harga jual untuk kelas {$rs_kelas->fields['class_name']} dan group tarif {$rs_group->fields['fgname']} dan tipe tarif {$tipe_tarifnya} belum disetting. Hubungi Keuangan !");
 				                        die("<script>
 				                                alert('Margin harga jual untuk kelas {$rs_kelas->fields['class_name']} dan group tarif {$rs_group->fields['fgname']} dan tipe tarif {$tipe_tarifnya} belum disetting. Hubungi Keuangan !');
-				                                window.location.replace('?mod=farmasi_add_obat_barang&act=1&is_log=$is_log=is_fa=$is_fa');    
+				                                window.location.replace('?mod=farmasi_add_obat_barang&act=1&is_log=$is_log&is_fa=$is_fa&is_edit_hna=".$this->get_var('is_edit_hna')."');
 				                            </script>");
 				                    }
 	                            
@@ -3221,7 +3235,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
                             $margin_jual_persen = $base->dbGetOne("SELECT margin FROM mst_margin_obat_kelas a, range_harga b WHERE a.hcid={$rs_kelas->fields['hcid']} AND a.fgid={$rs_group->fields['fgid']} AND a.skid = $skid AND a.rhid=b.rhid AND $hrg_stndr2 BETWEEN b.batas_bawah AND b.batas_atas");
                  
-		                    if($margin_jual_persen=='' OR $margin_jual_persen=='0')
+		                    // if($margin_jual_persen=='' OR $margin_jual_persen=='0')
+												if(($margin_jual_persen=='' OR $margin_jual_persen=='0') AND $rs_group->fields['fgid'] != 4 AND $rs_kelas->fields['hcid'] != 20 )
 		                    {
 		                        $ok = false;
 		                        $base->db->rollbackTrans();
@@ -3655,6 +3670,11 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
             'regulatory_id'		=> $regulatory_id,
             'disp_kode'				=> $disp_kode,
             'read_kode'				=> $read_kode,
+			'VKODE_BRG_LAMA'		    => $data_barang->fields['kode_brg_lama'], 
+			'VID_KONSOL'		        => $data_barang->fields['id_konsol'], 
+
+			'IS_EDIT_HNA'		        => $this->get_var('is_edit_hna', 'f'),
+			'HIDE_IS_EDIT_HNA'		  => $this->get_var('is_edit_hna', 'f') == 't' ? 'HIDDEN' : '',
 		)); 
 		
 		$this->tpl = $tpl;

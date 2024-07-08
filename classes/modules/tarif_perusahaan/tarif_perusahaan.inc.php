@@ -42,7 +42,7 @@ class tarif_perusahaan extends modules
 	//-------- List tarif perusahaan List --------//
 	function sub_tarif_perusahaan_list($base,$bedaharga=NULL)/*{{{*/
 	{
-		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('tarif_perusahaan_list.html');
 		$tpl->defineDynamicBlock('row');  
@@ -80,7 +80,7 @@ class tarif_perusahaan extends modules
 		//$rs_kelas  = $base->dbQuery("SELECT class_name, hcid FROM hotel_class WHERE is_delete='f' OR is_delete IS NULL ORDER BY urutan");
 		//$kelas     = $rs_kelas->getMenu2('hcid',$hcid,false, false,'', 'id="hcid" class="textbox" onchange="viewItemsGroup();"');
 		$rs_kelas  = $base->dbQuery("SELECT 'INPATIENT ONLY' AS class_name, -1 AS hcid UNION ALL SELECT class_name, hcid FROM hotel_class WHERE is_delete='f' OR is_delete IS NULL ORDER BY hcid");
-		myprint_r($hcid);
+		// myprint_r($hcid);
 		$kelas="<select id=\"hcid\" class=\"textbox\"  name=\"hcid[]\" multiple>"; //onchange="viewItemsGroup();"
     $hcid_arr = explode(",", $hcid);
     while (!$rs_kelas->EOF) {
