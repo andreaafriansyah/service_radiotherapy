@@ -14530,6 +14530,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         $pasien     = $this->get_var('pasien');
         $status_sep = $this->get_var('status_sep');
         $tipe_sep   = $this->get_var('tipe_sep');
+        $did   			= $this->get_var('did');
         
         $pidX       = str_replace('-','',$pid);
         $tgl1X      = $dp->iddate2isodate($tgl1);
@@ -14550,6 +14551,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         $addSql .= ($status_sep != '' ) ? " AND a.keterangan = '$status_sep' " : "";
         $addSql .= ($pasien != '' ) ? " AND a.nama_peserta ILIKE '%$pasien%' " : "";
         $addSql .= ($tipe_sep != '' ) ? " AND b.is_inpatient = '$tipe_sep' " : "";
+        $addSql .= ($did != '' ) ? " AND d.did = '{$did}' " : "";
         
         $sql = "SELECT a.pid, a.nama_peserta, a.no_kartu, date(b.tgl_sep) tgl_sep,
                             b.no_reg, a.keterangan, a.sep, b.is_inpatient, a.is_manual,
@@ -14560,7 +14562,6 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 												INNER JOIN regpatient b ON (a.regpid=b.regpid)
 												LEFT JOIN person c ON (c.pid = b.pid)
                         INNER JOIN department d ON (b.current_dept_nr = d.did)
-                        INNER JOIN department_jkn e ON d.did = e.did
                         LEFT JOIN perjanjian_for_backup aa ON (aa.regpid = a.regpid)
                         WHERE 1=1 $addSql
                         ORDER BY b.tgl_sep DESC, a.nama_peserta ASC";
@@ -14647,6 +14648,9 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                                      ) a ";
         $rs_status = $base->dbQuery($sql_status);
         $cb_status = $rs_status->getMenu2("status_sep",$status_sep,true,false,0," id='status_sep' ");
+
+				$rs_did = $base->dbQuery("SELECT name_formal, did FROM department ORDER BY name_formal");
+				$cb_did = $rs_did->getMenu2('did', $did, true, false, 0, 'id="did" class="textbox"');
         
         $tpl->assign(array(
             'TITLE'         => 'Laporan SEP (From Teramedik)',
@@ -14659,6 +14663,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
             'PASIEN'        => $pasien,
             'CB_STATUS' => $cb_status,
             'CB_TIPE'       => $cb_tipe,
+						'CB_DID'				=> $cb_did,
             
             'URL_XLS'       => str_replace("&is_excel=t", "", $_SERVER["QUERY_STRING"])."&is_excel=t",
             'SID'               => MYSID,

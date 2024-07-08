@@ -1,4 +1,36 @@
 <!-- B:laporan_sep.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+	form fieldset {
+		min-height: 55px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#did').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
 <script type="text/javascript">
 	function do_preview () {
 		var VURL = "printnew.php?mod=report_traffic_patient_ctrl&cmd=laporan_sep&is_print=t";
@@ -10,6 +42,7 @@
 		VURL += "&pasien="+frm_src.pasien.value;
 		VURL += "&status_sep="+frm_src.status_sep.value;
 		VURL += "&tipe_sep="+frm_src.tipe_sep.value;
+		VURL += "&did="+frm_src.did.value;
 		VURL += "&{SID}";
 		
 		popFullScreen2(VURL);
@@ -63,10 +96,11 @@
 					<input type="text" name="pid" id="pid" value="{PID}" size="10">
 				</div>
 			</fieldset>
-<div style= "clear:both"> </div>			
+			<div style= "clear:both"> </div>			
 			<fieldset class="fth">
 				<div>
-				&nbsp;
+					<label>Department</label>
+					{CB_DID}
 				</div>
 			</fieldset>
 			<fieldset class="fth">
@@ -92,7 +126,7 @@
 			<div class="left">
 			</div>
         <input type="button" name="export_excel" class="btn btn-default" value="Excel" onClick="excelHandler();">
-				<input type="button" name="setup_dept" class="btn btn-default" value="Setup Department" onClick="setupDeptHandler();">
+				<!-- <input type="button" name="setup_dept" class="btn btn-default" value="Setup Department" onClick="setupDeptHandler();"> -->
 				<input type="submit" class="btn btn-primary" name="btn_submit" id="btn_submit" value="Tampil">
 				<input type="button" class="btn btn-default" name="btn_preview" id="btn_preview" value="Print Preview" onClick="do_preview();" style="display:none;">
 		</footer>
