@@ -1,0 +1,163 @@
+<!-- START laporan_soap_tanpa_konsul_internal.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+	form fieldset {
+		min-height: 55px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#dpjp, #pid').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+  $(document).ready(function () {
+		$("#legend-toggle").click(function () {
+			$("#legend").slideToggle();
+		});  
+  });
+</script>
+<script type="text/javascript">
+	function submitHandler(type) {
+		$('#mode').val(type);
+		let form = $('#frm').serialize();
+
+		if (type == 'is_excel') window.open('cetak.php?'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+	}
+</script>
+
+<div id="legend">
+	<div class="legend-container">
+		<table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+			<tbody>
+			</tbody>
+		</table>
+	</div>
+</div>
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" value="report_soap_ip" />
+		<input type="hidden" name="cmd" value="laporan_soap_tanpa_konsul_internal" />
+		<input type="hidden" id="use_main_db" name="use_main_db" value="f" />
+		<input type="hidden" id="mode" name="mode" value="" />
+		<header>
+			{TITLE}
+			<a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan</a>
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{{Tanggal Hari Aktif}}</label>
+					<input class="float" style="width: 35%;" type="text" name="tgl1" id="tgl1" value="{tgl1}" maxlength="10" readonly />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px;">S/D</span>
+					<input class="float" style="width: 35%;" type="text" id="tgl2" name="tgl2" value="{tgl2}" maxlength="10" readonly>
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{DPJP}}</label>
+					{CB_DPJP}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Nama Dokter}}</label>
+					{CB_PID}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
+			</div>
+			<input {DISP_ADMIN} class="btn btn-success" type="submit" name="btnm" id="btnm" value="Main (ADMIN ONLY)" onclick="$('#use_main_db').val('t');$('#mode').val('');" >
+			<input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#use_main_db').val('f');$('#mode').val('');" />
+		</footer>
+	</form>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th width="5px">No.</th>
+				<th width="75px">{{Tanggal SOAP}}</th> 
+				<th width="50px">{{RM}}</th> 
+				<th>{{Nama Pasien}}</th>
+				<th>{{No. Registrasi}}</th>
+				<th width="75px">{{Tanggal Registrasi}}</th> 
+				<th>{{Penjamin}}</th>
+				<th>{{DPJP}}</th>
+				<th>{{Nama Dokter}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{no}</td>
+				<td align="center">{soap_date}</td> 
+				<td align="center">{no_rm}</td> 
+				<td>{nama_pasien}</td>
+				<td>{no_reg}</td>
+				<td align="center">{reg_date}</td>
+				<td>{insurance}</td>
+				<td>{dpjp}</td>
+				<td>{doctor_name}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot class="paging">
+			<tr>
+				<td align="center" colspan="99">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- END laporan_soap_tanpa_konsul_internal.html -->
