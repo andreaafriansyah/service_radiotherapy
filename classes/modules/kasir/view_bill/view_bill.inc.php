@@ -1292,7 +1292,7 @@ class view_bill extends kasir
 	
 	function sub_view_bill($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid==1) $base->db->debug =true;
+	//	 if($_SESSION['userdata']->pid==1) $base->db->debug =true;
 		$tpl = $base->_get_tpl('view_bill.html');
 		$tpl->defineDynamicBlock(array('list_paket','pdetail','block_jaminan_kelas','hide_penjamin'));
 	
@@ -1503,7 +1503,6 @@ class view_bill extends kasir
 
 			$aging_piutang = $ra->_rep_aging_piutang_grid_only_value($base,'grid',$myifirm_id);
 			## END 
-
 			loadclass('modules.report.report_unbill');
 			$ru = New report_unbill($base,'_dummy');
 
@@ -1635,7 +1634,7 @@ class view_bill extends kasir
 			
 		//checking untuk administrasi_rawat inap
 		$cek1 = $base->dbGetOne("SELECT 1 FROM regpatient WHERE regpid={$regpid} AND is_discharged='t' AND is_inpatient='t' ");
-		$cek2 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
+		$cek2 = $base->dbGetOne("SELECT 0 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
 		//	$cek5 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND is_discharged != 't' AND current_dept_nr = 26");
 	
 		// yg ODC di samain aja dengan RAWAT JALAN
@@ -4827,7 +4826,7 @@ class view_bill extends kasir
 		$hcid 		= $base->dbgetone("SELECT get_effective_hcid(".$hcid.", ".$regpid.")");	
 					
         $cek1 = $base->dbGetOne("SELECT 1 FROM regpatient WHERE regpid={$regpid} AND is_discharged='t' AND is_inpatient='t' ");
-        $cek2 = $base->dbGetOne("SELECT 1 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
+        $cek2 = $base->dbGetOne("SELECT 0 FROM bill_patient_row WHERE regpid={$regpid} AND bphid=24 AND bill_id=0");
     $cek3 = $base->dbgetone("SELECT 1 FROM regpatient WHERE regpid = $regpid AND current_dept_nr = 26");
 		        
         $tpl->assign(array(
@@ -4990,7 +4989,12 @@ class view_bill extends kasir
 				//$ket = ($cek3 == 1)? "Biaya Administrasi" : "Biaya Administrasi Rawat Inap";
 				$ket = ($cek3 == 1)? "Biaya Administrasi" : $base->dbGetOne("SELECT hdrname FROM bill_patient_header WHERE bphid=24");
 				
-				// if($_SESSION['userdata']->pid==1) echo ('test'.$tgL_pulang);
+				 if($_SESSION['userdata']->pid==1){ 
+//				 	echo round($value_dijamin).'tesss';
+				 }
+				 if($value_dijamin == '0.00000000000000000000'){
+				 	$value_dijamin = round($value_dijamin);
+				 }
                 $tpl->assignDynamic('row', array(
                     'NO'        => ++$max_no,
                     'ID'        => 0,

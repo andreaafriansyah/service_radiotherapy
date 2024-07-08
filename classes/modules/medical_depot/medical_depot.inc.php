@@ -5225,7 +5225,7 @@ if($pna==1){
     'VCHECKEDPNA'   =>$cmbpna,
 	));
 
-	$usergudang = $base->dbgetone("SELECT gudang FROM web_users WHERE login_id = ".$_SESSION['userdata']->login_id);
+	/*$usergudang = $base->dbgetone("SELECT gudang FROM web_users WHERE login_id = ".$_SESSION['userdata']->login_id);
                         $usergudang = @implode(",",unserialize($usergudang));                       
 
                         if($usergudang==''){
@@ -5235,7 +5235,7 @@ if($pna==1){
        		window.history.back(-1);
           </script>");
                 }	
-	
+*/	
 	if($from=='depo')
 	{
 		$vmod = 'room_depot';
