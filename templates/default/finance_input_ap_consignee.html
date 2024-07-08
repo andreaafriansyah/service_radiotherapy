@@ -338,7 +338,7 @@ function cek_jum_ap(id,el) {
     hitungTotal('');
 }
 
-function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harga_satuan, jumpo, jum_telah_ap, diskon_persen,diskon=0,ppn=0,tax_rp=0,tax_rp_curr=0,tax_type=0, tax=0,ptax='2')
+function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harga_satuan, jumpo, jum_telah_ap, diskon_persen,diskon=0,ppn=0,no_reg='',tax_rp=0,tax_rp_curr=0,tax_type=0, tax=0,ptax='2')
 {
 //    var tblList     = document.getElementById("list_barang");
   //  var tblBody     = tblList.tBodies[0];
@@ -357,6 +357,7 @@ function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harg
     var newCell = row.insertCell(1);
     newCell.innerHTML = nama_brg+"<input type='hidden' name='kode_brg[]' id='kode_brg[]' value='"+kode_brg+"' >";
     newCell.innerHTML+= "<input type='hidden' name='nama_brg[]' id='nama_brg[]' value='"+nama_brg+"' >";
+		newCell.innerHTML+= "<input type='hidden' name='no_reg[]' id='no_reg[]' value='"+no_reg+"' >";
     newCell.innerHTML+= "<input type='hidden' name='coaid[]' id='coaid[]' value='"+coaid+"' />";
     newCell.innerHTML+= "<input type='hidden' name='gltdid[]' id='gltdid[]' value='"+gltdid+"' />";
         
@@ -610,7 +611,7 @@ function get_combo_invoice(){
 }
 
 <!-- BEGIN DYNAMIC BLOCK: row -->
-	addItem('{vgltdid}','{vcoaid}','{vkode_brg}','{vnama_brg}','{vkode_satuan}','{vjumlah}','{vamount}','{vharga_satuan}','{vjumpo}','{vjum_telah_ap}','0','{vdiskon}','{vppn}','{vpph}','{vpph}','{vtax_type}');
+	addItem('{vgltdid}','{vcoaid}','{vkode_brg}','{vnama_brg}','{vkode_satuan}','{vjumlah}','{vamount}','{vharga_satuan}','{vjumpo}','{vjum_telah_ap}','0','{vdiskon}','{vppn}','{vno_reg}','{vpph}','{vpph}','{vtax_type}');
 <!-- END DYNAMIC BLOCK: row -->
 </script>
 

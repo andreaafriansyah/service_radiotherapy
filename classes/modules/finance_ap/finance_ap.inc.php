@@ -5913,6 +5913,7 @@ $pilih		= "";
 										'vdiskon' => ($rs->fields['diskon']) ? $rs->fields['diskon'] : 0,
                     'vpph' => $rs->fields['pph'],
                     'vppn' => $rs->fields['ppn'],
+										'vno_reg' => '',
                     'vtax_type' => $rs->fields['tax_type'],
                 ));
 
@@ -6251,6 +6252,8 @@ $pilih		= "";
 
         $kode_brg = $this->get_var('kode_brg');
         $nama_brg = $this->get_var('nama_brg');
+				$no_reg = $this->get_var('no_reg');
+  //      myprint_r($no_reg);
         $coaid = $this->get_var('coaid');
         $kode_satuan = $this->get_var('kode_satuan');
         $jumlah = $this->get_var('jumlah');
@@ -6371,7 +6374,7 @@ $pilih		= "";
                                         coid ,gttid_type ,other_date ,other_code ,other_text, other_reff_code, other_value, subid) 
                                       VALUES 
                                     (" . $gltid . ",6," . $coaid_unbill_konsinyasi . "," . $vol . ",'" . $kode_satuan[$id] ."'," . $nominal_wac . "," . $nominal_wac . "," . $curr_rate . "," . $gcid . ",
-                            'A/P Purchasing Consignee PO#" . $kode_po . " FAKTUR#" . $faktur_pajak ." BRG#" . $kode_brg[$id] . " " . $nama_brg[$id] . " " . $jumlah[$id] . $kode_satuan[$id] ."'
+                            'A/P Purchasing Consignee PO#" . $kode_po . " FAKTUR#" . $faktur_pajak ." BRG#" . $kode_brg[$id] . " " . $nama_brg[$id] . " " . $jumlah[$id] . $kode_satuan[$id] ." No.REG : ".$no_reg[$id]."'
                         ," . $pid . "," . $pid . ",'" . $tgl_ap . "','" . $kode_brg[$id] . "'
                         ," . $coid . ",1,'" . $tgl_faktur . "','" . $supp_invoice . "','" . $faktur_pajak ."','" . $kode_po . "',".$rs_pasien->fields['gltdid'].",$gaaid )");
                 $amountnya_wac += $nominal_wac;
@@ -12997,10 +13000,12 @@ $pilih		= "";
     $kode_brg = str_replace(",","','",$kode_brg);
     
     $sql ="SELECT a.kode_brg, c.nama_brg, a.banyak AS jumpo, COALESCE(b.sisa,0) AS jumlah_terjual, 
-                  a.harga_satuan-COALESCE(f.diskon,0) as harga_satuan,g.ppn, a.kode_satuan, e.coa_cogs_ap_konsinyasi AS coaid, COALESCE(d.vol_telah_ap,0) AS vol_telah_ap,
+                  -- a.harga_satuan-COALESCE(f.diskon,0) as harga_satuan,
+                  a.harga_satuan as harga_satuan,
+									g.ppn, a.kode_satuan, e.coa_cogs_ap_konsinyasi AS coaid, COALESCE(d.vol_telah_ap,0) AS vol_telah_ap,
                   (a.banyak - COALESCE(d.vol_telah_ap,0)) AS jum_belum_po,
                   (CASE WHEN COALESCE(b.sisa,0)*-1 < (a.banyak - COALESCE(d.vol_telah_ap,0)) THEN COALESCE(b.sisa,0)    
-                   ELSE a.banyak - COALESCE(d.vol_telah_ap,0) END) AS vol_sisa,COALESCE(a.discount_rp,0) as discount_rp
+                   ELSE a.banyak - COALESCE(d.vol_telah_ap,0) END) AS vol_sisa,COALESCE(a.discount_rp,0) as discount_rp,a.no_reg
             FROM spb_gudang_besar_d a
             INNER JOIN
                   (      
@@ -21163,7 +21168,7 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
                 ORDER BY UPPER(a.nama_supp)";
     $rspp = $base->dbQuery($sql_supp);
 
-    $sql_bank = "SELECT coname, coid FROM company0 a, gl_coa b WHERE a.reffid = b.coaid AND a.is_bank = 't' AND coid IN (98,88,75,102) ORDER BY coname";
+    $sql_bank = "SELECT coname, coid FROM company0 a, gl_coa b WHERE a.reffid = b.coaid AND a.is_bank = 't' AND coid IN (98,88,75,102,96) ORDER BY coname";
     $rb = $base->dbQuery($sql_bank);
 
     $sql_bayar = "SELECT 'Cash / Transfer', 3 AS payment_type UNION

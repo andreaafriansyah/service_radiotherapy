@@ -5465,13 +5465,16 @@ class farmasi_purchasing extends modules
           $lodid_lab    = ($lodid[$id]=='' || $lodid[$id]=='undefined')?'null':$lodid[$id];
           $kode_pabrik  = $base->dbGetone("SELECT kode_pabrik from mst_barang where kode_brg='".$kode_brg[$id]."'");// insert kode pabrik juga, permintaan kang ervil - add by isal
           //echo $kode_pabrik;
+					if($nopr_d[$id]){
+            $noregnya = $base->dbGetOne("SELECT d.kode_reg||'-'||d.no_reg FROM spb_gudang_kecil_d a JOIN spb_gudang_kecil b ON (a.kode_po = b.kode_po) JOIN transaksi c ON (b.kode_trans = c.kode_trans) JOIN regpatient d ON (c.noreg = d.regpid) WHERE a.kode_spbgk_d = '".$nopr_d[$id]."'");
+          }
           $sql = "INSERT INTO spb_gudang_besar_d 
                         (kode_spbgb_d, po_id, apidd, nomorpr_d, kode_brg, kode_satuan, 
                          banyak, harga_awal, harga_satuan, harga_satuan_curr, 
-                         discount, discount_rp, subtot, ppn, ppnrp, ongkir, gcid, curr_rate,lodid,tipe_barang,kode_pabrik)
+                         discount, discount_rp, subtot, ppn, ppnrp, ongkir, gcid, curr_rate,lodid,tipe_barang,kode_pabrik,no_reg)
                   VALUES(".$kode_spbgb_d.",".$po_id.",".$apidd[$id].",'".$nopr_d[$id]."','".$kode_brg[$id]."','".$kode_satuan[$id]."',
                          ".$jumlah[$id].",".$harga_awal[$id].",".$harga_satuan[$id].",".$harga_curr[$id].",
-                         ".$disc.",".$diskon_rp.",".$subtot_rp[$id].",".$ppn.",".$ppn_rp.",".$ongkir.",".$gcid.",".$curr_rate.",".$lodid_lab.",".$tipe_barang[$id].",'".$kode_pabrik."')";
+                         ".$disc.",".$diskon_rp.",".$subtot_rp[$id].",".$ppn.",".$ppn_rp.",".$ongkir.",".$gcid.",".$curr_rate.",".$lodid_lab.",".$tipe_barang[$id].",'".$kode_pabrik."','".$noregnya."')";
           $ok  = $base->dbquery($sql);
 				
 	//				if($harga_awal[$id] != $harga_satuan[$id]){
