@@ -17775,6 +17775,8 @@ WHERE src.tahun=$year
     ('11310100','11310200','11310300','11330100','11600101','11600102','11600104','11600105','11600201','21110100','21110200','21119000','21120100','21130100','21130200','12110101','12110102','12110103','12110104','12110105','12110106','12110107','12110108')";
 
     //List coa inventory ::info k. ervil semua coa yg ada di chart of account kategory ::OMNI by roh
+		/*
+		// dikomen aja kata kang erik
     $addsql .= " AND a.coaid NOT IN (
         SELECT coa_inv FROM mst_kel_brg WHERE coa_inv IS NOT NULL UNION ALL
         SELECT coa_sales_inpatient FROM mst_kel_brg WHERE coa_sales_inpatient IS NOT NULL UNION ALL
@@ -17787,6 +17789,7 @@ WHERE src.tahun=$year
         SELECT coa_cogs_inpatient_konsinyasi FROM mst_kel_brg WHERE coa_cogs_inpatient_konsinyasi IS NOT NULL UNION ALL
         SELECT coa_cogs_outpatient_konsinyasi FROM mst_kel_brg WHERE coa_cogs_outpatient_konsinyasi IS NOT NULL
       )";
+		*/
 
     //List coa asset ::info k. ervil semua coa yg ada di kategory asset ::OMNI by roh
     $addsql .= " AND a.coaid NOT IN (
