@@ -32,7 +32,7 @@ class farmasi_kfa_updol extends Farmasi {
 
   function sub_updol_kfa($base, $locid = "")  /*{{{*/ 
   {
-    //$base->db->debug = true;
+    // $base->db->debug = true;
     $tpl = $base->_get_tpl('updol_farmasi_kfa.html');
     $myact = $this->get_var('act', '', 'txt');
     $with_data = $this->get_var('with_data', '', 'txt');
@@ -44,7 +44,6 @@ class farmasi_kfa_updol extends Farmasi {
       $xls = new Spreadsheet_Excel_Reader;
       $xls->read($_FILES['file']['tmp_name']);
       $data = $xls->sheets[0]['cells'];
-      $data_group = $xls->sheets[1]['cells'];
       
       // $this->myprint_r($data);
       
@@ -69,7 +68,7 @@ class farmasi_kfa_updol extends Farmasi {
                   $record['kode_brg'] = $myrow[1];
                   $record['nama_brg'] = $myrow[2];
                   $record['komposisi'] = $myrow[3];
-                  $record['satuan'] = $myrow[4];
+                  $record['kode_satuan'] = $myrow[4];
                   $record['kfa_bza'] = $myrow[5];
                   $record['kfa_pov'] = $myrow[6];
                   $record['kfa_poa'] = $myrow[7];
@@ -80,19 +79,16 @@ class farmasi_kfa_updol extends Farmasi {
                     $error_msg.= "Kolom Kode Barang masih kosong (CELL: A" . $myidx . ") <br>";
                   } elseif ($myrow[2] == "") {
                     $error_msg.= "Kolom Nama Barang masih kosong (CELL: B" . $myidx . ") <br>";
-                  } elseif ($myrow[3] == "") {
-                    $error_msg.= "Kolom Zat Aktif masih kosong (CELL: C" . $myidx . ") <br>";
                   } elseif ($myrow[4] == "") {
                     $error_msg.= "Kolom Satuan masih kosong (CELL: D" . $myidx . ") <br>";
                   }
 
                   if ($record['kode_brg'] == '') { // insert
-                      $record['kode_brg'] = $base->dbGetOne("SELECT nextval('laboratory_param_lpid_seq')");
                       $sql = "SELECT * FROM mst_barang WHERE 1=2";
                       $rsi = $base->dbQuery($sql);
                       $sqli = $base->db->getInsertSql($rsi, $record);
                   } else { // update
-                      $sql = "SELECT * FROM mst_barang WHERE kode_brg = " . $record['kode_brg'];
+                      $sql = "SELECT * FROM mst_barang WHERE kode_brg = " . strtoupper("'".$record['kode_brg']."'");
                       $rsi = $base->dbQuery($sql);
                       $sqli = $base->db->getUpdateSql($rsi, $record);
                   }
@@ -118,71 +114,53 @@ class farmasi_kfa_updol extends Farmasi {
           $base->db->CommitTrans();
           die("<script>
             alert('Data telah disimpan.');
-            window.location.replace('?mod=" . $mod . "&cmd=updol_lab&" . MYSID . "');
+            window.location.replace('?mod=" . $mod . "&cmd=updol_kfa&" . MYSID . "');
           </script>");
       } else {
           $base->db->rollBackTrans();
-          die("Data gagal disimpan. <br>" . $error_msg . " <input type='button' name='Button' value='Kembali' onclick=\"window.location.replace('?mod=" . $mod . "&cmd=updol_lab&" . MYSID . "');\" >");
+          die("Data gagal disimpan. <br>" . $error_msg . " <input type='button' name='Button' value='Kembali' onclick=\"window.location.replace('?mod=" . $mod . "&cmd=updol_kfa&" . MYSID . "');\" >");
       }
     } elseif ($myact == 'download') {
       require_once (KCFG_CLASSDIR . "phpexcel/phpexcel.php");
 
       $objReader = PHPExcel_IOFactory::createReader('Excel5');
       ob_end_clean();
-      $objPHPExcel = $objReader->load("classes/modules/migrasi_import/excel/updol_laboratorium.xls");
+      $objPHPExcel = $objReader->load("classes/modules/migrasi_import/excel/updol_farmasi_kfa.xls");
 
-      // MASTER DATA LAB
+      // MASTER DATA BARANG
       $objPHPExcel->setActiveSheetIndex(0);
       if ($with_data == 'false') $sql_filter = " AND 1=2 ";
       else $sql_filter = " AND 1=1 ";
-      $sql = "SELECT a.* , b.lpgrname
-          FROM laboratory_param a
-                  JOIN lab_paramgroup b ON a.lpgid = b.lpgid
+      $sql = "SELECT *
+          FROM mst_barang
           WHERE 1=1
                 " . $sql_filter . "
-          ORDER BY a.lpgid, a.lpname";
+          ORDER BY kode_brg";
       $rs = $base->dbquery($sql);
       $myidx = 5;
       while (!$rs->EOF) {
-          $objPHPExcel->getActiveSheet()->setCellValue("A" . $myidx, $rs->fields['lpid']);
-          $objPHPExcel->getActiveSheet()->setCellValue("B" . $myidx, $rs->fields['lpgrname']);
-          $objPHPExcel->getActiveSheet()->setCellValue("C" . $myidx, $rs->fields['lpname']);
-          $objPHPExcel->getActiveSheet()->setCellValue("D" . $myidx, $rs->fields['lpsatuan']);
-          $objPHPExcel->getActiveSheet()->setCellValue("E" . $myidx, $rs->fields['tipe_hasil']);
-          $objPHPExcel->getActiveSheet()->setCellValue("F" . $myidx, $rs->fields['is_gross_net']);
-          $objPHPExcel->getActiveSheet()->setCellValue("G" . $myidx, $rs->fields['is_test']);
-          $objPHPExcel->getActiveSheet()->setCellValue("H" . $myidx, $rs->fields['is_active']);
-          $objPHPExcel->getActiveSheet()->setCellValue("I" . $myidx, $rs->fields['kode_lab_loinc']);
-          $objPHPExcel->getActiveSheet()->setCellValue("J" . $myidx, $rs->fields['display_lab_loinc']);
-          $objPHPExcel->getActiveSheet()->setCellValue("K" . $myidx, $rs->fields['nama_lab_loinc']);
-          $objPHPExcel->getActiveSheet()->setCellValue("L" . $myidx, $rs->fields['kel_lab_loinc']);
-          // $objPHPExcel->getActiveSheet()->setCellValue("D".$myidx, $rs->fields['kode_lis']);
-          // $objPHPExcel->getActiveSheet()->setCellValue("E".$myidx, $rs->fields['kode_rujukan']);
+          $objPHPExcel->getActiveSheet()->setCellValue("A" . $myidx, $rs->fields['kode_brg']);
+          $objPHPExcel->getActiveSheet()->setCellValue("B" . $myidx, $rs->fields['nama_brg']);
+          $objPHPExcel->getActiveSheet()->setCellValue("C" . $myidx, $rs->fields['komposisi']);
+          $objPHPExcel->getActiveSheet()->setCellValue("D" . $myidx, $rs->fields['kode_satuan']);
+          $objPHPExcel->getActiveSheet()->setCellValue("E" . $myidx, $rs->fields['kfa_bza']);
+          $objPHPExcel->getActiveSheet()->setCellValue("F" . $myidx, $rs->fields['kfa_pov']);
+          $objPHPExcel->getActiveSheet()->setCellValue("G" . $myidx, $rs->fields['kfa_poa']);
+          $objPHPExcel->getActiveSheet()->setCellValue("H" . $myidx, $rs->fields['kfa_poak']);
           $myidx++;
           $rs->movenext();
       }
 
       if ($with_data == 'true') {
           $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
-          $objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
       }
-      //END - MASTER DATA LAB
+      //END - MASTER DATA BARANG
 
       // set sheet aktif yang pertama kali terbuka adalah sheet pertama
       $objPHPExcel->setActiveSheetIndex(0);
       // tutup 3 header dibawah jika tidak otomatis save as (download)
       header('Content-Type: application/vnd.ms-excel');
-      header('Content-Disposition: attachment;filename="updol_laboratorium.xls"');
+      header('Content-Disposition: attachment;filename="updol_farmasi_kfa.xls"');
       header('Cache-Control: max-age=0');
       $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
       // simpan di server
