@@ -64,8 +64,10 @@ class patient_cancel extends modules
     }
     
   # ID DEPARTMENT
-  $sql_did = "SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid";
-  $current_dept_nr = $base->dbGetOne($sql_did);
+  $sql_reg = "SELECT current_dept_nr, doctor_id FROM regpatient WHERE regpid = $regpid";
+	$rs_reg = $base->dbQuery($sql_reg);
+  $current_dept_nr = $rs_reg->fields['current_dept_nr'];
+  $doctor_id = $rs_reg->fields['doctor_id'];
   
   $sql = "SELECT 't' FROM radiologi_order_mst WHERE regpid='".$regpid."'";
   if($base->dbGetOne($sql)=='t' && $current_dept_nr <> 27)
@@ -91,10 +93,8 @@ class patient_cancel extends modules
   
   //$sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."'";
   # tambahan kondisi kecuali tindakan auto discharge - isal (6 april 2020)
-  $sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."' AND ptiid IN (SELECT ptiid FROM poly_tdk_list WHERE is_autocharge IS NOT TRUE)";
-  if ($this->S['userdata']->pid == 1) {
-		$sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."' AND ptiid NOT IN (SELECT b.ptiid FROM emp b WHERE b.pid = doctor_id)";
-	}
+  // $sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."' AND ptiid IN (SELECT ptiid FROM poly_tdk_list WHERE is_autocharge IS NOT TRUE)";
+	$sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."' AND ptiid NOT IN (SELECT b.ptiid FROM emp b WHERE b.pid = {$doctor_id})";
   if($base->dbGetOne($sql)=='t' && $current_dept_nr <> 27)
   {
     $tpl = $base->_get_tpl('message_action.html');
@@ -199,6 +199,7 @@ class patient_cancel extends modules
     $ifirm_reg      = $rs->fields['ifirm_id'];
     $is_inpatient   = $rs->fields['is_inpatient'];
     $current_dept_nr = $rs->fields['current_dept_nr'];
+    $doctor_id 			= $rs->fields['doctor_id'];
             
     if ($rs->fields['regpid']=='')
     {
@@ -353,6 +354,7 @@ class patient_cancel extends modules
     # delete tindakan autocharge otomatis
     if($is_inpatient == 'f' && $current_dept_nr <> 27)
     {
+			/*
       $sqlx[1] = "DELETE FROM bill_patient_row WHERE regpid = $regpid AND (
         (bphid = 3 AND bill_id IN (
             SELECT ptid FROM patient_tindakan WHERE regpid = $regpid AND ptiid IN (
@@ -367,17 +369,16 @@ class patient_cancel extends modules
         OR
         bphid = 1
       )";
-			if ($this->S['userdata']->pid == 1) {
-				$sqlx[1] = "DELETE FROM bill_patient_row WHERE regpid = $regpid AND (
-					(bphid = 3 AND bill_id IN (
-							SELECT ptid FROM patient_tindakan WHERE regpid = $regpid
-								AND ptiid IN (SELECT b.ptiid FROM emp b WHERE b.pid = doctor_id)
-						)
+			*/
+			$sqlx[1] = "DELETE FROM bill_patient_row WHERE regpid = $regpid AND (
+				(bphid = 3 AND bill_id IN (
+						SELECT ptid FROM patient_tindakan WHERE regpid = $regpid
+							AND ptiid IN (SELECT b.ptiid FROM emp b WHERE b.pid = $doctor_id)
 					)
-					OR
-					bphid = 1
-				)";
-			}
+				)
+				OR
+				bphid = 1
+			)";
     }
 
     # RADIOLOGI

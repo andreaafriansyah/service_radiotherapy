@@ -5244,8 +5244,10 @@ $pi = $base->dbGetOne($sqb);
 			# E : FILL DATA FOR JASMED BPJS
 			if($rs->fields['is_discharged'] != 't'){
 				$pulang = '<a style="float: left;" href="" onclick="NewWindow(\'?mod=patient_discharge&act_ref=patient&dari_laporan=t&regpid='.$rs->fields['regpid'].'&pid='.$rs->fields['pid'].'\', \'pulang\', \'500\', \'300\', \'yes\');return false;"><img src="images/icon/discharge.gif" alt="Pasien Keluar" title="Pasien Keluar" width="16" height="16" border="0" align="absmiddle"></a>';
+				$cancel_regis = '<a style="float: left;margin-top: 6px;" href="" onclick="NewWindow(\'?mod=patient_cancel&cmd=cancel_registration&from=laporan&regpid='.$rs->fields['regpid'].'&pid='.$rs->fields['pid'].'\', \'pulang\', \'800\', \'500\', \'yes\');return false;"><img src="images/icon/cancel_registration.gif" alt="Pasien Batal Registrasi" title="Pasien Batal Registrasi" width="16" height="16" border="0" align="absmiddle"></a>';
 			}else{
 				$pulang = '';
+				$cancel_regis = '';
 			}
 
 			if($rs->fields['reg_status'] == 'sembuh'){
@@ -5290,7 +5292,7 @@ $pi = $base->dbGetOne($sqb);
 							    <td align="center">'.$rs->fields['phone_nr'].'</td>
 							    <td align="center">'.$rs->fields['status_pasien'].'</td>
 							    <td align="center">'.$reg_text.'</td>		
-							    <td align="center">'.$pulang.'</td>';
+							    <td align="center">'.$pulang.' '.$cancel_regis.'</td>';
 
 				$tr_isi .= '</tr>';
 
