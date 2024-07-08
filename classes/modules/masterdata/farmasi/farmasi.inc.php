@@ -3644,7 +3644,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'VMRGN_IP2'		        => $mrgn_ip2, 
 			'VPPN_RI'		        => ($ppn_ri=='')?0:$ppn_ri, 
 			'VPPN_RI2'		        => $ppn_ri2,
-			'VPPN_RJ'		        => ($is_log=='t') ? ($ppn_rj=='')?0:$ppn_rj : 11, 
+			'VPPN_RJ'		        => ($is_log == 't') ? (($ppn_rj == '') ? 0 : $ppn_rj) : (($this->get_var('act') == '1') ? 11 : $ppn_rj), 
 			'VPPN_RJ2'		        => $ppn_rj2,
 			'VAVG_HRG'		        => $avg_hrg, 
 			'VSTOK_MIN'		        => $stok_min, 
