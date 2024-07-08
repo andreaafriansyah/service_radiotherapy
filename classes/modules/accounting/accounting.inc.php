@@ -17780,9 +17780,9 @@ WHERE src.tahun=$year
         SELECT coa_sales_inpatient FROM mst_kel_brg WHERE coa_sales_inpatient IS NOT NULL UNION ALL
         SELECT coa_sales_outpatient FROM mst_kel_brg WHERE coa_sales_outpatient IS NOT NULL UNION ALL
         SELECT coa_unbill FROM mst_kel_brg WHERE coa_unbill IS NOT NULL UNION ALL
-        SELECT coa_cogs FROM mst_kel_brg WHERE coa_cogs IS NOT NULL UNION ALL
+        -- SELECT coa_cogs FROM mst_kel_brg WHERE coa_cogs IS NOT NULL UNION ALL
         -- SELECT coa_adjustment FROM mst_kel_brg WHERE coa_adjustment IS NOT NULL UNION ALL
-        SELECT coa_cogs_inpatient FROM mst_kel_brg WHERE coa_cogs_inpatient IS NOT NULL UNION ALL
+        -- SELECT coa_cogs_inpatient FROM mst_kel_brg WHERE coa_cogs_inpatient IS NOT NULL UNION ALL
         SELECT coa_cogs_ap_konsinyasi FROM mst_kel_brg WHERE coa_cogs_ap_konsinyasi IS NOT NULL UNION ALL
         SELECT coa_cogs_inpatient_konsinyasi FROM mst_kel_brg WHERE coa_cogs_inpatient_konsinyasi IS NOT NULL UNION ALL
         SELECT coa_cogs_outpatient_konsinyasi FROM mst_kel_brg WHERE coa_cogs_outpatient_konsinyasi IS NOT NULL
