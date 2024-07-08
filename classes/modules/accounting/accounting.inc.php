@@ -25235,6 +25235,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 								WHERE 
 									".$sqlaccount."
 									".$sqldok."
+								AND COALESCE(ap.trans_date,app.trans_date) BETWEEN date('".$startdate."') AND date('".$enddate."')
+
 								ORDER BY x.coacode,a.trans_date,a.gltid)x";
 							//  echo "<pre>".$sql."</pre>";
 	// PPN MASUKAN REKAP
