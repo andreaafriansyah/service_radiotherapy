@@ -23655,7 +23655,7 @@ SELECT  a.bpid,c.name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) a
                              is_fix = 0,
                              confirm_pid = ".$this->S['userdata']->pid.",
                              confirm_date = NOW()
-                        WHERE bphid = ".$bphid." AND bill_id = ".$bill_id[$key];
+                        WHERE confirm_pid IS NULL AND bphid = ".$bphid." AND bill_id = ".$bill_id[$key];
                 		$ok = $base->dbquery($sqli);
 
 								}
