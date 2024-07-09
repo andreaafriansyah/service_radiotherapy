@@ -318,7 +318,32 @@ class ant_farmasi extends Modules
 
 		$no_antrian_new = intval($no_antrian_new[1]);
 
-		if($tipe==2)
+		$mst_field = array(
+			-1 => 'waktu_selesai_jkn',
+			1 => 'waktu_selesai_proses',
+			2 => 'waktu_pemrosesan',
+		);
+		$check_skip = false;
+		if ($mst_field[$tipe]) {
+			if ($kode_trans) {
+				$check_skip = $base->dbGetOne("SELECT TRUE FROM transaksi
+					WHERE kode_trans = {$kode_trans}
+						AND {$mst_field[$tipe]} IS NOT NULL");
+			} else {
+				$check_skip = $base->dbquery("SELECT TRUE FROM transaksi
+					WHERE norm = '{$pid}'
+						AND no_antrian = '{$no_antrian_new}'
+						AND date(create_time) = now()::date
+						AND {$mst_field[$tipe]} IS NOT NULL");	
+			}
+			$check_skip = $check_skip == 't';
+		}
+
+		if ($check_skip)
+		{
+			$ok = true;
+		}
+		else if($tipe==2)
 		{
       if($kode_trans){
         $ok = $base->dbquery("UPDATE transaksi SET pid_pemroses='".$this->S['userdata']->pid."',waktu_pemrosesan='now()'
@@ -394,14 +419,7 @@ class ant_farmasi extends Modules
 			}
 		}
 
-		$user_selesai_jkn = '';
-		if ($kode_trans) {
-			$user_selesai_jkn = $base->dbGetOne("SELECT user_selesai_jkn FROM transaksi WHERE kode_trans = {$kode_trans}");
-		} else {
-			$user_selesai_jkn = $base->dbquery("SELECT user_selesai_jkn FROM transaksi
-				WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."' AND date(create_time) = date('".date('d-m-Y')."') ");	
-		}
-		if ($tipe == -1 || ($tipe == 1 && $user_selesai_jkn == '')) {
+		if (($tipe == -1 || $tipe == 1) && $check_skip != 't') {
 			if ($kode_trans) {
 				$ok = $base->dbquery("UPDATE transaksi SET user_selesai_jkn = '".$this->S['userdata']->pid."', waktu_selesai_jkn = 'now()' WHERE kode_trans = $kode_trans");
 			} else {
