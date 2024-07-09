@@ -345,7 +345,7 @@ class api extends Modules
 	 */
 	function check_authorization($base, $return_type) {
 
-		//list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
+		// list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
 		$headers = getallheaders();
 		list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($headers["Authorization"], 6)));
 
@@ -3486,7 +3486,8 @@ WHERE is_doctor is TRUE {$w_id}";
 		            WHERE a.hcid <> 0 AND a.is_delete IS NOT TRUE AND a.is_temp_closed IS NOT TRUE AND a.is_aktif = 't' 
 		            AND b.kode_kelas_siranap IS NOT NULL AND b.kode_ruang_siranap IS NOT NULL $where --AND b.hrid = 1352
 		            GROUP BY b.kode_kelas_siranap,b.kode_ruang_siranap,b.kelamin_siranap
-		--            ORDER BY a.urutan";
+		--            ORDER BY a.urutan
+			";
 			$rs = $base->dbQuery($sql);
 
 			$param = array('kode_ruang','tipe_pasien','total_TT','terpakai_male','terpakai_female','kosong_male','kosong_female','waiting','tgl_update');
@@ -5803,6 +5804,283 @@ WHERE is_doctor is TRUE {$w_id}";
 			die('unauthorized');
 		}
   }
+
+	var $query_get_data_patient = "SELECT row_to_json(x) AS data
+	FROM (
+		SELECT
+			-- informasi utama
+			format_rm(a.pid) AS medical_record, a.title, a.name_real AS nama_lengkap, a.sex AS jenis_kelamin,
+			a.birth_place AS tempat_lahir, a.date_birth AS tanggal_lahir, a.nat_id_nr AS nik, a.email,
+			a.mobile_nr1 AS nomor_hp, a.vip_position AS catatan,
+			e AS informasi_alamat,
+			f AS informasi_penunjang,
+			g AS kontak_darurat
+		FROM person a
+		LEFT JOIN pendidikan b ON a.kd_last_education = b.id_pendidikan
+		LEFT JOIN blacklist_status c ON COALESCE(NULLIF(a.bsid, 0), 2) = c.bsid
+		LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+		-- informasi alamat
+		LEFT JOIN LATERAL (
+			SELECT a.addr_str1 AS alamat_lengkap, a.kelurahan_ktp AS kelurahan, a.kecamatan_ktp AS kecamatan,
+			a.kabupaten_ktp AS kabupaten, a.province_ktp AS provinsi
+		) e ON TRUE
+		-- informasi penunjang
+		LEFT JOIN LATERAL (
+			SELECT a.name_family AS nama_marga, a.status, a.religion AS agama, a.blood_group AS golongan_darah,
+			a.alergy AS alergi, b.pendidikan AS pendidikan_terakhir, a.citizenship AS kewarganegaraan, a.suku,
+			a.name_nick AS nama_kartu, c.bsname AS status_pasien, a.is_blacklist, a.ket_blacklist AS keterangan_blacklist,
+			a.job AS pekerjaan, COALESCE(a.ph_nr_ktp, '') as nomor_telepon_rumah, a.workplace AS nama_kantor,
+			a.office_addr AS alamat_kantor, COALESCE(a.office_ph_nr, '') AS nomor_telepon_kantor,
+			(CASE WHEN a.ifirm_id IS NULL THEN 'Umum' ELSE 'Perusahaan' END) AS tipe_pasien, d.ifirm_name AS penjamin
+		) f ON TRUE
+		-- kontak darurat
+		LEFT JOIN LATERAL (
+			SELECT a.contact_person AS nama, a.contact_relation AS hubungan,
+			(a.karyawan_rumah_sakit IS NOT NULL) AS karyawan_rumah_sakit, a.contact_ph_nr AS nomor_telepon_rumah,
+			a.contact_mobile_nr AS nomor_hp, a.contact_email AS email, a.contact_addr AS alamat,
+			a.contact_kelurahan AS kelurahan, a.contact_kecamatan AS kecamatan, a.contact_kabupaten AS kabupaten,
+			a.contact_province AS provinsi, a.contact_zip AS kode_pos, a.ayah AS nama_ayah, a.kerja_ayah AS pekerjaan_ayah,
+			a.ibu AS nama_ibu, a.kerja_ibu AS pekerjaan_ibu, a.sutri AS nama_sutri, a.kerja_sutri AS pekerjaan_sutri,
+			a.sutri_nat_id_nr AS nik_sutri
+		) g ON TRUE
+		WHERE 1=1 {addSQL}
+	) x";
+
+	function sub_get_data_patient_by_nik($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$nik = $this->get_var('nik');
+
+		$data = $this->validator(array('nik'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = str_replace('{addSQL}', " AND a.nat_id_nr = ? ORDER BY pid LIMIT 1", $this->query_get_data_patient);
+		$rs = $base->db->Execute($sql, array($nik));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = json_decode($rs->fields['data']);
+		$this->send_response($data);
+	} /*}}}*/
+
+	function sub_get_data_patient_by_mobile_number($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$mobile_number = $this->get_var('mobile_number');
+
+		$data = $this->validator(array('mobile_number'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = str_replace('{addSQL}', " AND a.mobile_nr1 = ? ORDER BY pid", $this->query_get_data_patient);
+		$rs = $base->db->Execute($sql, array($mobile_number));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = [];
+		while (!$rs->EOF) {
+			$data[] = json_decode($rs->fields['data']);
+			$rs->moveNext();
+		}
+
+		$this->send_response($data);
+	} /*}}}*/
+
+	function sub_get_data_patient_by_email($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$email = $this->get_var('email');
+
+		$data = $this->validator(array('email'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = str_replace('{addSQL}', " AND a.email = ? ORDER BY pid", $this->query_get_data_patient);
+		$rs = $base->db->Execute($sql, array($email));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = [];
+		while (!$rs->EOF) {
+			$data[] = json_decode($rs->fields['data']);
+			$rs->moveNext();
+		}
+
+		$this->send_response($data);
+	} /*}}}*/
+
+	function sub_get_data_registration($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$medical_record = $this->get_var('medical_record');
+
+		$data = $this->validator(array('medical_record'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$medical_record = intval(preg_replace('/\D/', '', $medical_record));
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT row_to_json(x) AS data
+			FROM (SELECT a.no_reg AS registration_no, b.name_formal AS unit, d.name_real AS doctor_name,
+					a.reg_date::timestamp(0) AS admission_date, a.discharge_date::timestamp(0),
+					aa AS informasi_registrasi,
+					array_remove(array_agg(f.kode||' - '||f.nama), NULL) AS icd,
+					array_remove(array_agg(j.ifirm_name), NULL) AS penjamin_tambahan
+				FROM regpatient a
+				INNER JOIN department b ON a.current_dept_nr = b.did
+				LEFT JOIN hotel_class c ON a.req_hcid = c.hcid 
+				LEFT JOIN person d ON a.doctor_id = d.pid
+				INNER JOIN patient_icd e ON a.regpid = e.regpid
+				INNER JOIN icd10 f ON e.icdid = f.icdid
+				LEFT JOIN insurance_firm g ON a.ifirm_id = g.ifirm_id
+				LEFT JOIN person h ON a.pid = h.pid
+				LEFT JOIN regpatient_insurance i ON a.regpid = i.regpid
+				LEFT JOIN insurance_firm j ON i.ifirm_id = j.ifirm_id
+				LEFT JOIN promo_list k ON a.plid = k.plid
+				LEFT JOIN LATERAL (
+					SELECT -- informasi registrasi
+						a.discharge_date::timestamp(0) AS tanggal_pulang, b.name_formal AS unit_layanan,
+						c.class_name AS kelas_diminta, d.name_real AS dokter_pemeriksa,
+						(CASE WHEN a.ifirm_id IS NULL THEN 'Umum' ELSE 'Perusahaan' END) AS tipe_penjamin,
+						g.ifirm_name AS nama_penjamin, h.nopeg AS nomor_kartu, h.nama_pegawai,
+						h.hub_pegawai AS hubungan_pegawai,
+						a.referrer_name AS perujuk, a.referrer_notes AS diagnosa_awal,
+						get_name(a.create_id) AS registrasi_oleh, k.plname AS promo
+				) aa ON TRUE
+				WHERE 1=1 AND a.pid = ?
+				GROUP BY a.no_reg, a.reg_date, a.discharge_date, b.name_formal, c.class_name,
+					d.name_real, (CASE WHEN a.ifirm_id IS NULL THEN 'Umum' ELSE 'Perusahaan' END),
+					g.ifirm_name, h.nopeg, h.nama_pegawai, h.hub_pegawai, a.referrer_name,
+					a.referrer_notes, a.create_id, k.plname, aa
+				ORDER BY a.reg_date DESC
+			) x";
+		$rs = $base->db->Execute($sql, array($medical_record));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = [];
+		$i = 0;
+		while (!$rs->EOF) {
+			$data[$i] = json_decode($rs->fields['data'], true);
+			$data[$i]['informasi_registrasi']['icd'] = $data[$i]['icd'];
+			$data[$i]['informasi_registrasi']['penjamin_tambahan'] = $data[$i]['penjamin_tambahan'];
+			unset($data[$i]['icd']);
+			unset($data[$i]['penjamin_tambahan']);
+			$i++;
+			$rs->moveNext();
+		}
+
+		$this->send_response($data);
+	} /*}}}*/
+
+	function sub_get_data_diagnose($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$medical_record = $this->get_var('medical_record');
+
+		$data = $this->validator(array('medical_record'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$medical_record = intval(preg_replace('/\D/', '', $medical_record));
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT row_to_json(x) AS data
+			FROM (
+				SELECT a.no_reg AS registration_number, array_agg(aa) AS diagnosa
+				FROM regpatient a
+				INNER JOIN patient_icd b ON a.regpid = b.regpid
+				INNER JOIN icd10 c ON b.icdid = c.icdid
+				INNER JOIN person d ON b.create_id = d.pid
+				INNER JOIN LATERAL (
+					SELECT b.create_time AS input_timestamp, d.name_real AS input_user, c.kode||' - '||c.nama AS icd, b.is_utama
+				) aa ON TRUE
+				WHERE 1=1 AND a.pid = ?
+				GROUP BY a.no_reg, a.regpid
+				ORDER BY a.regpid
+			) x";
+		$rs = $base->db->Execute($sql, array($medical_record));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = [];
+		while (!$rs->EOF) {
+			$data[] = json_decode($rs->fields['data']);
+			$rs->moveNext();
+		}
+
+		$this->send_response($data);
+	} /*}}}*/
+
+	function send_response($data = null, $message = 'OK', $status = true, $status_code = 200) /*{{{*/
+	{
+		$response = array();
+		$response['status'] = $status ? 'success' : 'failed';
+		$response['message'] = $message;
+		$response['data'] = $data;
+
+		die(json_encode($response));
+	} /*}}}*/
 }
 
 ?>
