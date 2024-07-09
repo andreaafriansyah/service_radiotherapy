@@ -17215,7 +17215,7 @@ WHERE src.tahun=$year
 
   function sub_lock_unlock_group_act ($base) /*{{{*/
   {
-    //if ( $this->S['userdata']->pid==1 )$base->db->debug = true;
+  //  if ( $this->S['userdata']->pid==1 )$base->db->debug = true;
     loadclass('dateparse');
     $dp = New DateParse;
 
@@ -17235,13 +17235,30 @@ WHERE src.tahun=$year
         {
             $last_month_day   = date('Y-m-t', strtotime($v." - 1 month"));
             $last_month_susut = date('m-Y',strtotime($last_month_day));
-            $cek_asset_belum_susut = $base->dbGetOne("
+/*            $cek_asset_belum_susut = $base->dbGetOne("
                               SELECT count(a.gfaid) FROM gl_fixed_asset a
                               LEFT JOIN gl_trans b ON (a.gfaid = b.reff_id AND b.gttid = 14 AND TO_CHAR(b.trans_date,'MM-YYYY') = '".$last_month_susut."')
                               JOIN gl_coa c ON (a.coaid_accumulated = c.coaid)
                               JOIN gl_coa d ON (a.coaid_depreciation = d.coaid)
                               WHERE gfastatus = 4 AND DATE(a.startdate) <= '".$last_month_day."'
                               AND b.gltid ISNULL");
+													*/
+// asset yang sudah habis umur nya gausah di hitung
+						$cek_asset_belum_susut = $base->dbGetOne("
+															SELECT COUNT(x.gfacode_seq) 
+                              FROM(
+                              SELECT a.gfacode_seq,a.age_month,COUNT(e.gfarid) as total_akum 
+                              FROM gl_fixed_asset a
+                              LEFT JOIN gl_trans b ON (a.gfaid = b.reff_id AND b.gttid = 14 AND TO_CHAR(b.trans_date,'MM-YYYY') = '".$last_month_susut."')
+                              JOIN gl_coa c ON (a.coaid_accumulated = c.coaid)
+                              JOIN gl_coa d ON (a.coaid_depreciation = d.coaid)
+                              LEFT JOIN gl_fixed_asset_reg e ON (a.gfaid = e.gfaid)
+                              WHERE gfastatus = 4 
+                              AND DATE(a.startdate) <= '".$last_month_day."'
+                              AND b.gltid ISNULL   
+                              GROUP BY a.gfacode_seq,a.age_month
+                              ) x WHERE x.age_month > x.total_akum
+						");
 
             if ( @intval($cek_asset_belum_susut) > 0 ) {
               //$ada_error[$k] = 1;
