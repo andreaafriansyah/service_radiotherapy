@@ -5806,7 +5806,7 @@ WHERE is_doctor is TRUE {$w_id}";
   }
 
 	var $param_get_data_patient = array(
-		'norm', 'title', 'name', 'gender', 'birth_place', 'birth_date', 'nik',
+		'medical_record', 'title', 'name', 'gender', 'birth_place', 'birth_date', 'nik',
 		'email', 'mobile_number', 'notes', 'address', 'kelurahan', 'kecamatan',
 		'kabupaten', 'provinsi', 'family_name', 'marriage_status', 'religion',
 		'blood_type', 'alergy', 'last_education', 'citizenship', 'tribe', 'card_name',
@@ -5821,7 +5821,7 @@ WHERE is_doctor is TRUE {$w_id}";
 
 	var $query_get_data_patient = "SELECT
 			-- informasi utama
-			format_rm(a.pid) AS norm, a.title, a.name_real AS name, a.sex AS gender, a.birth_place, a.date_birth AS birth_date,
+			format_rm(a.pid) AS medical_record, a.title, a.name_real AS name, a.sex AS gender, a.birth_place, a.date_birth AS birth_date,
 			a.nat_id_nr AS nik, a.email, a.mobile_nr1 AS mobile_number, a.vip_position AS notes,
 			-- informasi alamat
 			a.addr_str1 AS address, a.kelurahan_ktp AS kelurahan, a.kecamatan_ktp AS kecamatan, a.kabupaten_ktp AS kabupaten,
