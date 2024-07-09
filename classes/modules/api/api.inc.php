@@ -345,7 +345,7 @@ class api extends Modules
 	 */
 	function check_authorization($base, $return_type) {
 
-		//list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
+		// list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($_SERVER['REDIRECT_HTTP_AUTHORIZATION'], 6)));
 		$headers = getallheaders();
 		list($_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']) = explode(':' , base64_decode(substr($headers["Authorization"], 6)));
 
@@ -3486,7 +3486,8 @@ WHERE is_doctor is TRUE {$w_id}";
 		            WHERE a.hcid <> 0 AND a.is_delete IS NOT TRUE AND a.is_temp_closed IS NOT TRUE AND a.is_aktif = 't' 
 		            AND b.kode_kelas_siranap IS NOT NULL AND b.kode_ruang_siranap IS NOT NULL $where --AND b.hrid = 1352
 		            GROUP BY b.kode_kelas_siranap,b.kode_ruang_siranap,b.kelamin_siranap
-		--            ORDER BY a.urutan";
+		--            ORDER BY a.urutan
+			";
 			$rs = $base->dbQuery($sql);
 
 			$param = array('kode_ruang','tipe_pasien','total_TT','terpakai_male','terpakai_female','kosong_male','kosong_female','waiting','tgl_update');
@@ -5803,6 +5804,144 @@ WHERE is_doctor is TRUE {$w_id}";
 			die('unauthorized');
 		}
   }
+
+	var $param_get_data_patient = array(
+		'norm', 'title', 'name', 'gender', 'birth_place', 'birth_date', 'nik',
+		'email', 'mobile_number', 'notes', 'address', 'kelurahan', 'kecamatan',
+		'kabupaten', 'provinsi', 'family_name', 'marriage_status', 'religion',
+		'blood_type', 'alergy', 'last_education', 'citizenship', 'tribe', 'card_name',
+		'bsid', 'patient_status', 'is_blacklist', 'blacklist_notes', 'job',
+		'phone_number', 'workplace', 'workplace_phone_number', 'workplace_address',
+		'insurance_type', 'insurance_name', 'contact_name', 'contact_relation',
+		'is_employee', 'contact_phone_number', 'contact_mobile_number', 'contact_email',
+		'contact_address', 'contact_kelurahan', 'contact_kecamatan', 'contact_kabupaten',
+		'contact_province', 'contact_zip_code', 'father', 'father_job', 'mother',
+		'mother_job', 'partner', 'partner_job', 'partner_nik',
+	);
+
+	var $query_get_data_patient = "SELECT
+			-- informasi utama
+			format_rm(a.pid) AS norm, a.title, a.name_real AS name, a.sex AS gender, a.birth_place, a.date_birth AS birth_date,
+			a.nat_id_nr AS nik, a.email, a.mobile_nr1 AS mobile_number, a.vip_position AS notes,
+			-- informasi alamat
+			a.addr_str1 AS address, a.kelurahan_ktp AS kelurahan, a.kecamatan_ktp AS kecamatan, a.kabupaten_ktp AS kabupaten,
+			a.province_ktp AS provinsi,
+			-- informasi penunjang
+			a.name_family AS family_name, a.status AS marriage_status, a.religion, a.blood_group AS blood_type, a.alergy,
+			b.pendidikan AS last_education, a.citizenship, a.suku AS tribe,
+			a.name_nick AS card_name, a.bsid, c.bsname AS patient_status, a.is_blacklist, a.ket_blacklist AS blacklist_notes,
+			job, COALESCE(a.ph_nr_ktp, '') as phone_number,
+			a.workplace, COALESCE(a.office_ph_nr, '') AS workplace_phone_number, a.office_addr AS workplace_address,
+			(CASE WHEN a.ifirm_id IS NULL THEN 'Umum' ELSE 'Perusahaan' END) AS insurance_type, d.ifirm_name AS insurance_name,
+			-- kontak darurat
+			a.contact_person AS contact_name, a.contact_relation, (a.karyawan_rumah_sakit IS NOT NULL) AS is_employee,
+			a.contact_ph_nr AS contact_phone_number, a.contact_mobile_nr AS contact_mobile_number, a.contact_email,
+			a.contact_addr AS contact_address, a.contact_kelurahan, a.contact_kecamatan, a.contact_kabupaten,
+			a.contact_province, a.contact_zip AS contact_zip_code,
+			a.ayah AS father, a.kerja_ayah AS father_job, a.ibu AS mother, a.kerja_ibu AS mother_job,
+			a.sutri AS partner, a.kerja_sutri AS partner_job, a.sutri_nat_id_nr AS partner_nik
+		FROM person a
+		LEFT JOIN pendidikan b ON a.kd_last_education = b.id_pendidikan
+		LEFT JOIN blacklist_status c ON COALESCE(NULLIF(a.bsid, 0), 2) = c.bsid
+		LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+		WHERE 1=1";
+
+	function sub_get_data_patient_by_nik($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$nik = $this->get_var('nik');
+
+		$data = $this->validator(array('nik'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$sql = $this->query_get_data_patient . " AND a.nat_id_nr = ? ORDER BY pid LIMIT 1";
+		$rs = $base->db->Execute($sql, array($nik));
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = $this->set_data_json($rs, $this->param_get_data_patient);
+		$this->send_response(json_decode($data, true)['data']);
+
+	} /*}}}*/
+
+	function sub_get_data_patient_by_mobile_number($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$mobile_number = $this->get_var('mobile_number');
+
+		$data = $this->validator(array('mobile_number'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$sql = $this->query_get_data_patient . " AND a.mobile_nr1 = ? ORDER BY pid";
+		$rs = $base->db->Execute($sql, array($mobile_number));
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = $this->set_data_json($rs, $this->param_get_data_patient);
+		$this->send_response(json_decode($data, true)['data']);
+
+	} /*}}}*/
+
+	function sub_get_data_patient_by_email($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$email = $this->get_var('email');
+
+		$data = $this->validator(array('email'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$sql = $this->query_get_data_patient . " AND a.email = ? ORDER BY pid";
+		$rs = $base->db->Execute($sql, array($email));
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = $this->set_data_json($rs, $this->param_get_data_patient);
+		$this->send_response(json_decode($data, true)['data']);
+
+	} /*}}}*/
+
+	function send_response($data = null, $message = 'OK', $status = true, $status_code = 200) /*{{{*/
+	{
+		$response = array();
+		$response['status'] = $status ? 'success' : 'failed';
+		$response['message'] = $message;
+		$response['data'] = $data;
+
+		die(json_encode($response));
+	} /*}}}*/
 }
 
 ?>
