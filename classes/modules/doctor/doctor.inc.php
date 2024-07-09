@@ -747,7 +747,8 @@ class Doctor extends Modules
 					$base->getLang('Jadwal Dokter Hari Ini')	=> '?mod=doctor_schedule_list_today_kel&' . MYSID,
 					$base->getLang('Setup Jadwal') 				=> '?mod=doctor_add_schedule2&' . MYSID,
 					$base->getLang('Cuti Dokter') 				=> '?mod=doctor_unschedule&' . MYSID,
-					$base->getLang('Libur Nasional') 				=> '?mod=add_tanggal_merah&' . MYSID
+					$base->getLang('Libur Nasional') 				=> '?mod=add_tanggal_merah&' . MYSID,
+					$base->getLang('Setup Kuota JKN Spesial') => '?mod=doctor_schedule_special_kuota&' . MYSID,
 				)),
 				/* $base->getLang('Templates')	=> array('formularium.png', array(
 					$base->getLang('Resep')       => array('formularium.png', array(
@@ -765,7 +766,8 @@ class Doctor extends Modules
 					$base->getLang('Jadwal Dokter Hari Ini')	=> '?mod=doctor_schedule_list_today_kel&' . MYSID,
 					$base->getLang('Setup Jadwal') 				=> '?mod=doctor_add_schedule2&' . MYSID,
 					$base->getLang('Cuti Dokter') 				=> '?mod=doctor_unschedule&' . MYSID,
-					$base->getLang('Libur Nasional') 				=> '?mod=add_tanggal_merah&' . MYSID
+					$base->getLang('Libur Nasional') 				=> '?mod=add_tanggal_merah&' . MYSID,
+					$base->getLang('Setup Kuota JKN Spesial') => '?mod=doctor_schedule_special_kuota&' . MYSID,
 				)),
 				//$base->getLang('Dokter - Pasien')	=> array('dokter_pasien.png','?mod=doctor_list_pasien&' . MYSID),
 				// $base->getLang('Plasma') 			=> array('plasma.png','?mod=dept_plasma_antrian&cmd=plasma_pren&' . MYSID),
@@ -7722,6 +7724,194 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 
 		die('D.E.B.U.G');
 	} /*}}}*/
+
+	function sub_doctor_schedule_special_kuota($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('doctor_schedule_special_kuota.html');
+
+		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+
+		$rs_did = $base->dbQuery("SELECT name_formal, did FROM department ORDER BY name_formal");
+		$cb_did = $rs_did->GetMenu2('did', $did, true, false, 0, 'id="did"');
+
+		$rs_pid = $base->dbQuery("SELECT nama, pid FROM list_dokter ORDER BY nama");
+		$cb_pid = $rs_pid->GetMenu2('pid', $pid, true, false, 0, 'id="pid"');
+
+		$tpl->assign(array(
+			'tgl1' => $tgl1,
+			'tgl2' => $tgl2,
+			'CB_DEPT' => $cb_did,
+			'CB_DOCTOR' => $cb_pid,
+		));
+
+		$addSQL = " AND a.tanggal::date BETWEEN '{$tgl1}'::date AND '{$tgl2}'::date";
+
+		if ($did != '') $addSQL .= " AND b.did = {$did}";
+		if ($pid != '') $addSQL .= " AND b.pid = {$pid}";
+
+		$sql = "SELECT a.*, c.name_formal, d.name_real AS doctor,
+				LPAD(b.start_hour::TEXT, 2, '0')||':'||LPAD(b.start_minute::TEXT, 2, '0')
+				||' - '||
+				LPAD(b.end_hour::TEXT, 2, '0')||':'||LPAD(b.end_minute::TEXT, 2, '0')||' '||
+				(CASE WHEN b.is_vip IS TRUE THEN '[Eksekutif]' ELSE '' END) AS schedule
+			FROM doctor_schedule_setup_kuota a
+			LEFT JOIN doctor_schedule b ON a.dsid = b.dsid
+			LEFT JOIN department c ON b.did = c.did 
+			LEFT JOIN person d ON b.pid = d.pid
+			WHERE 1=1 {$addSQL}
+			ORDER BY a.tanggal DESC";
+		$rs = $base->dbQuery($sql);
+
+		$tpl->defineDynamicBlock('row');
+
+		if ($rs->EOF) {
+			$tpl->assign('row', '<tr><td class="text-danger" align="center" colspan="6">Data tidak ditemukan...</td></tr>');
+		}
+
+		while (!$rs->EOF) {
+			$no = 1;
+			$tpl->assignDynamic('row', array(
+				'VNO' => $no++,
+				'VDSSKID' => $rs->fields['dsskid'],
+				'VTANGGAL' => date('d F Y', strtotime($rs->fields['tanggal'])),
+				'VDOC' => $rs->fields['doctor'],
+				'VDEPT' => $rs->fields['name_formal'],
+				'VSCHEDULE' => $rs->fields['schedule'],
+				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
+				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		$this->tpl = $tpl;
+	} /*}}}}*/
+
+	function sub_add_doctor_schedule_special_kuota($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('add_doctor_schedule_special_kuota.html');
+
+		$rs_did = $base->dbQuery("SELECT name_formal, did FROM department ORDER BY name_formal");
+		$cb_did = $rs_did->GetMenu2('did', $did, true, false, 0, 'id="did"');
+
+		$rs_pid = $base->dbQuery("SELECT nama, pid FROM list_dokter ORDER BY nama");
+		$cb_pid = $rs_pid->GetMenu2('pid', $pid, true, false, 0, 'id="pid"');
+
+		$tpl->assign(array(
+			'tgl1' => date('d-m-Y'),
+			'tgl2' => date('d-m-Y'),
+			'CB_DEPT' => $cb_did,
+			'CB_DOCTOR' => $cb_pid,
+		));
+
+		$this->tpl = $tpl;
+	} /*}}}}*/
+
+	function sub_get_data_dsid_json($base) /*{{{*/
+	{
+		$pid = $this->get_var('pid');
+		$did = $this->get_var('did');
+		$weekday = $this->get_var('weekday');
+
+		$sql = "SELECT
+				c.name_formal||' : '||
+				d.name_real||' : '||
+				LPAD(a.start_hour::TEXT, 2, '0')||':'||LPAD(a.start_minute::TEXT, 2, '0')
+				||' - '||
+				LPAD(a.end_hour::TEXT, 2, '0')||':'||LPAD(a.end_minute::TEXT, 2, '0')||' '||
+				(CASE WHEN a.is_vip IS TRUE THEN '[Eksekutif]' ELSE '' END) AS schedule
+				, a.dsid
+			FROM doctor_schedule a
+			LEFT JOIN department c ON a.did = c.did 
+			LEFT JOIN person d ON a.pid = d.pid
+			WHERE 1=1 AND a.pid = $pid AND a.did = $did AND a.weekday = $weekday
+			ORDER BY a.start_hour, a.start_minute";
+		$rs_dsid = $base->dbQuery($sql);
+		$cb_dsid = $rs_dsid->GetMenu2('dsid', $dsid, true, false, 0, 'id="dsid" required');
+
+		die($cb_dsid);
+	} /*}}}}*/
+
+	function sub_act_doctor_schedule_special_kuota($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$tgl1 = $this->get_var('tgl1');
+		$tgl2 = $this->get_var('tgl2');
+
+    $currentDate = strtotime($tgl1);
+    $endDate = strtotime($tgl2);
+
+		$rs = $base->dbQuery("SELECT * FROM doctor_schedule_setup_kuota WHERE 1=2");
+		$sqli = array();
+    while ($currentDate <= $endDate) {
+			$tanggal = date('Y-m-d', $currentDate);
+			$weekday = date('w', $currentDate);
+			$currentDate = strtotime('+1 day', $currentDate);
+
+			if ($this->get_var('weekday') == $weekday) {
+				$data = array(
+					'dsid' => $this->get_var('dsid'),
+					'tanggal' => $tanggal,
+					'kuota_jkn' => $this->get_var('kuota_jkn'),
+					'kuota_non_jkn' => $this->get_var('kuota_non_jkn'),
+					'create_id' => $this->S['userdata']->pid,
+					'create_time' => 'now()',
+				);
+
+				$rs = $base->dbQuery("SELECT * FROM doctor_schedule_setup_kuota
+					WHERE dsid = {$data['dsid']} AND tanggal::date = '{$tanggal}'::date");
+
+				if ($rs->EOF) {
+					$sqli[] = $base->db->GetInsertSQL($rs, $data);
+				} else {
+					$sqli[] = $base->db->GetUpdateSQL($rs, $data);
+				}
+			}
+    }
+
+		if ($base->db->debug) {
+			myprint_r($sqli);
+			$ok = $base->array_trans_execute($sqli, true);
+			echo 'ErrorMsg: ' . $ok;
+			die('DEBUG');
+		}
+
+		$ok = $base->array_trans_execute($sqli, $base->db->debug);
+
+		if ($ok != '') {
+			echo 'Error: ' . $ok;
+			die();
+		}
+
+		die('<script>window.opener.location.reload();window.close();</script>');
+	} /*}}}}*/
+
+	function sub_delete_doctor_schedule_special_kuota($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$dsskid = $this->get_var('dsskid');
+		$base->db->beginTrans();
+
+		$ok = $base->dbQuery("DELETE FROM doctor_schedule_setup_kuota WHERE dsskid = $dsskid");
+
+		if ($base->db->debug) {
+			$base->db->rollbackTrans();
+			die('DEBUG');
+		}
+
+		if (!$ok) {
+			echo 'Error : ' . $base->db->errormsg();
+			$base->db->rollbackTrans();
+			die();
+		} else {
+			$base->db->commitTrans();
+		}
+
+		die('<script>history.back(-1);</script>');
+	} /*}}}}*/
 
 }
 ?>

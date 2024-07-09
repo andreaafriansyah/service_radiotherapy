@@ -1,0 +1,109 @@
+<!-- START doctor_schedule_special_kuota.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#did, #pid').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<script>
+  $(document).ready(function () {
+    $('#btna').off('click').on('click', function () {
+      NewWindow('index.php?mod=doctor_noheader&cmd=add_doctor_schedule_special_kuota', 'create', 1400, 500);
+    });
+  });
+</script>
+
+<div class="general-container">
+  <form action="index.php" method="get" name="frm" id="frm" class="forms">
+    <input type="hidden" name="mod" id="mod" value="doctor_schedule_special_kuota">
+    <header>Setup Kuota JKN per Tanggal</header>
+    <div class="form-bg padding-10">
+      <fieldset class="thd">
+        <div>
+          <label class="float-fix">Periode</label>
+          <input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" readonly="" value="{tgl1}" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+          <span class="float" style="margin: 5px 10px;">S/D</span>
+          <input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" readonly="" value="{tgl2}" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label>Departemen</label>
+          {CB_DEPT}
+        </div>
+      </fieldset>
+      <fieldset class="thd">
+        <div>
+          <label>Dokter</label>
+          {CB_DOCTOR}
+        </div>
+      </fieldset>
+    </div>
+    <footer>
+      <input type="button" class="btn" name="btna" id="btna" value="Tambah">
+      <input type="submit" class="btn btn-primary" name="btns" id="btns" value="Cari">
+    </footer>
+  </form>
+
+  <table class="typ1 strp" width="100%">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Tanggal</th>
+        <th>Dokter</th>
+        <th>Departemen</th>
+        <th>Jadwal</th>
+        <th>Kuota JKN</th>
+        <th>Kuota Non JKN</th>
+        <th>Fungsi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- BEGIN DYNAMIC BLOCK: row -->
+      <tr>
+        <td align="center">{VNO}</td>
+        <td align="center">{VTANGGAL}</td>
+        <td>{VDOC}</td>
+        <td>{VDEPT}</td>
+        <td align="center">{VSCHEDULE}</td>
+        <td align="center">{VKUOTA_JKN}</td>
+        <td align="center">{VKUOTA_NON_JKN}</td>
+        <td align="center">
+          <a href="index.php?mod=doctor_noheader&cmd=delete_doctor_schedule_special_kuota&dsskid={VDSSKID}"
+            onclick="if (!confirm('Anda yakin akan menghapus data ini?')) { return false; }">
+            <img src="images/icons/cross.png">
+          </a>
+        </td>
+      </tr>
+      <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+  </table>
+</div>
+
+<!-- END doctor_schedule_special_kuota.html -->
