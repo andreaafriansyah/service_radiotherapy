@@ -9097,9 +9097,6 @@ class farmasi_purchasing extends modules
 
   function sub_report_lead_time_pr ($base) /*{{{*/
   {
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-		// if ($_SESSION['userdata']->pid == 1) $base->db2->debug = true;
-
     $excel = $this->get_var('is_excel');
     $prn = $this->get_var('is_print');
 
@@ -9122,6 +9119,8 @@ class farmasi_purchasing extends modules
 			$base->dbQuery("set statement_timeout=0"); // no timeout
 			$base->dbQuery("set work_mem to '1GB'"); // set work memory
 		}
+
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dp = New DateParse;
     $tpl->defineDynamicBlock('row');
@@ -9259,38 +9258,22 @@ class farmasi_purchasing extends modules
 		LEFT JOIN gl_trans kb ON kb.gltid = ka.gltid
 		-- JOIN DATA GRN
 		-- APPROVAL PR
-		LEFT JOIN LATERAL (
-			SELECT pb.approval_date
-			FROM approval_proses_d pa 
-			INNER JOIN approval_proses pb ON pa.apid = pb.apid
-			WHERE a.kode_spbgk_d = pa.nomorpr_d AND pa.kode_brg = a.kode_brg
-				AND LEFT(pa.apidd_app_type, LENGTH(pa.apidd_app_type) - 1)::int = 1
-			LIMIT 1
-		)	p ON TRUE
-		LEFT JOIN LATERAL (
-			SELECT qb.approval_date
-			FROM approval_proses_d qa 
-			INNER JOIN approval_proses qb ON qa.apid = qb.apid
-			WHERE a.kode_spbgk_d = qa.nomorpr_d AND qa.kode_brg = a.kode_brg
-				AND LEFT(qa.apidd_app_type, LENGTH(qa.apidd_app_type) - 1)::int = 2
-			LIMIT 1
-		)	q ON TRUE
-		LEFT JOIN LATERAL (
-			SELECT rb.approval_date
-			FROM approval_proses_d ra 
-			INNER JOIN approval_proses rb ON ra.apid = rb.apid
-			WHERE a.kode_spbgk_d = ra.nomorpr_d AND ra.kode_brg = a.kode_brg
-				AND LEFT(ra.apidd_app_type, LENGTH(ra.apidd_app_type) - 1)::int = 3
-			LIMIT 1
-		)	r ON TRUE
-		LEFT JOIN LATERAL (
-			SELECT sb.approval_date
-			FROM approval_proses_d sa 
-			INNER JOIN approval_proses sb ON sa.apid = sb.apid
-			WHERE a.kode_spbgk_d = sa.nomorpr_d AND sa.kode_brg = a.kode_brg
-				AND LEFT(sa.apidd_app_type, LENGTH(sa.apidd_app_type) - 1)::int = -1
-			LIMIT 1
-		)	s ON TRUE
+		LEFT JOIN approval_proses_d pa ON a.kode_spbgk_d = pa.nomorpr_d
+		 AND a.kode_brg = pa.kode_brg
+		 AND LEFT(pa.apidd_app_type, LENGTH(pa.apidd_app_type) - 1)::int = 1
+		LEFT JOIN approval_proses p ON pa.apid = p.apid
+		LEFT JOIN approval_proses_d qa ON a.kode_spbgk_d = qa.nomorpr_d
+		 AND a.kode_brg = qa.kode_brg
+		 AND LEFT(qa.apidd_app_type, LENGTH(qa.apidd_app_type) - 1)::int = 2
+		LEFT JOIN approval_proses q ON qa.apid = q.apid
+		LEFT JOIN approval_proses_d ra ON a.kode_spbgk_d = ra.nomorpr_d
+		 AND a.kode_brg = ra.kode_brg
+		 AND LEFT(ra.apidd_app_type, LENGTH(ra.apidd_app_type) - 1)::int = 3
+		LEFT JOIN approval_proses r ON ra.apid = r.apid
+		LEFT JOIN approval_proses_d sa ON a.kode_spbgk_d = sa.nomorpr_d
+		 AND a.kode_brg = sa.kode_brg
+		 AND LEFT(sa.apidd_app_type, LENGTH(sa.apidd_app_type) - 1)::int = -1
+		LEFT JOIN approval_proses s ON sa.apid = s.apid
 		-- APPROVAL PR
 		WHERE 1=1 AND b.is_purchase IS TRUE {$addsql}
 		ORDER BY b.tgl_spbgk DESC";
