@@ -5805,46 +5805,46 @@ WHERE is_doctor is TRUE {$w_id}";
 		}
   }
 
-	var $param_get_data_patient = array(
-		'medical_record', 'title', 'name', 'gender', 'birth_place', 'birth_date', 'nik',
-		'email', 'mobile_number', 'notes', 'address', 'kelurahan', 'kecamatan',
-		'kabupaten', 'provinsi', 'family_name', 'marriage_status', 'religion',
-		'blood_type', 'alergy', 'last_education', 'citizenship', 'tribe', 'card_name',
-		'bsid', 'patient_status', 'is_blacklist', 'blacklist_notes', 'job',
-		'phone_number', 'workplace', 'workplace_phone_number', 'workplace_address',
-		'insurance_type', 'insurance_name', 'contact_name', 'contact_relation',
-		'is_employee', 'contact_phone_number', 'contact_mobile_number', 'contact_email',
-		'contact_address', 'contact_kelurahan', 'contact_kecamatan', 'contact_kabupaten',
-		'contact_province', 'contact_zip_code', 'father', 'father_job', 'mother',
-		'mother_job', 'partner', 'partner_job', 'partner_nik',
-	);
-
-	var $query_get_data_patient = "SELECT
+	var $query_get_data_patient = "SELECT row_to_json(x) AS data
+	FROM (
+		SELECT
 			-- informasi utama
-			format_rm(a.pid) AS medical_record, a.title, a.name_real AS name, a.sex AS gender, a.birth_place, a.date_birth AS birth_date,
-			a.nat_id_nr AS nik, a.email, a.mobile_nr1 AS mobile_number, a.vip_position AS notes,
-			-- informasi alamat
-			a.addr_str1 AS address, a.kelurahan_ktp AS kelurahan, a.kecamatan_ktp AS kecamatan, a.kabupaten_ktp AS kabupaten,
-			a.province_ktp AS provinsi,
-			-- informasi penunjang
-			a.name_family AS family_name, a.status AS marriage_status, a.religion, a.blood_group AS blood_type, a.alergy,
-			b.pendidikan AS last_education, a.citizenship, a.suku AS tribe,
-			a.name_nick AS card_name, a.bsid, c.bsname AS patient_status, a.is_blacklist, a.ket_blacklist AS blacklist_notes,
-			job, COALESCE(a.ph_nr_ktp, '') as phone_number,
-			a.workplace, COALESCE(a.office_ph_nr, '') AS workplace_phone_number, a.office_addr AS workplace_address,
-			(CASE WHEN a.ifirm_id IS NULL THEN 'Umum' ELSE 'Perusahaan' END) AS insurance_type, d.ifirm_name AS insurance_name,
-			-- kontak darurat
-			a.contact_person AS contact_name, a.contact_relation, (a.karyawan_rumah_sakit IS NOT NULL) AS is_employee,
-			a.contact_ph_nr AS contact_phone_number, a.contact_mobile_nr AS contact_mobile_number, a.contact_email,
-			a.contact_addr AS contact_address, a.contact_kelurahan, a.contact_kecamatan, a.contact_kabupaten,
-			a.contact_province, a.contact_zip AS contact_zip_code,
-			a.ayah AS father, a.kerja_ayah AS father_job, a.ibu AS mother, a.kerja_ibu AS mother_job,
-			a.sutri AS partner, a.kerja_sutri AS partner_job, a.sutri_nat_id_nr AS partner_nik
+			format_rm(a.pid) AS medical_record, a.title, a.name_real AS nama_lengkap, a.sex AS jenis_kelamin,
+			a.birth_place AS tempat_lahir, a.date_birth AS tanggal_lahir, a.nat_id_nr AS nik, a.email,
+			a.mobile_nr1 AS nomor_hp, a.vip_position AS catatan,
+			e AS informasi_alamat,
+			f AS informasi_penunjang,
+			g AS kontak_darurat
 		FROM person a
 		LEFT JOIN pendidikan b ON a.kd_last_education = b.id_pendidikan
 		LEFT JOIN blacklist_status c ON COALESCE(NULLIF(a.bsid, 0), 2) = c.bsid
 		LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
-		WHERE 1=1";
+		-- informasi alamat
+		LEFT JOIN LATERAL (
+			SELECT a.addr_str1 AS alamat_lengkap, a.kelurahan_ktp AS kelurahan, a.kecamatan_ktp AS kecamatan,
+			a.kabupaten_ktp AS kabupaten, a.province_ktp AS provinsi
+		) e ON TRUE
+		-- informasi penunjang
+		LEFT JOIN LATERAL (
+			SELECT a.name_family AS nama_marga, a.status, a.religion AS agama, a.blood_group AS golongan_darah,
+			a.alergy AS alergi, b.pendidikan AS pendidikan_terakhir, a.citizenship AS kewarganegaraan, a.suku,
+			a.name_nick AS nama_kartu, c.bsname AS status_pasien, a.is_blacklist, a.ket_blacklist AS keterangan_blacklist,
+			a.job AS pekerjaan, COALESCE(a.ph_nr_ktp, '') as nomor_telepon_rumah, a.workplace AS nama_kantor,
+			a.office_addr AS alamat_kantor, COALESCE(a.office_ph_nr, '') AS nomor_telepon_kantor,
+			(CASE WHEN a.ifirm_id IS NULL THEN 'Umum' ELSE 'Perusahaan' END) AS tipe_pasien, d.ifirm_name AS penjamin
+		) f ON TRUE
+		-- kontak darurat
+		LEFT JOIN LATERAL (
+			SELECT a.contact_person AS nama, a.contact_relation AS hubungan,
+			(a.karyawan_rumah_sakit IS NOT NULL) AS karyawan_rumah_sakit, a.contact_ph_nr AS nomor_telepon_rumah,
+			a.contact_mobile_nr AS nomor_hp, a.contact_email AS email, a.contact_addr AS alamat,
+			a.contact_kelurahan AS kelurahan, a.contact_kecamatan AS kecamatan, a.contact_kabupaten AS kabupaten,
+			a.contact_province AS provinsi, a.contact_zip AS kode_pos, a.ayah AS nama_ayah, a.kerja_ayah AS pekerjaan_ayah,
+			a.ibu AS nama_ibu, a.kerja_ibu AS pekerjaan_ibu, a.sutri AS nama_sutri, a.kerja_sutri AS pekerjaan_sutri,
+			a.sutri_nat_id_nr AS nik_sutri
+		) g ON TRUE
+		WHERE 1=1 {addSQL}
+	) x";
 
 	function sub_get_data_patient_by_nik($base) /*{{{*/
 	{
@@ -5857,8 +5857,10 @@ WHERE is_doctor is TRUE {$w_id}";
 			$this->send_response(null, $data['message'], false, 400);
 		}
 
-		$sql = $this->query_get_data_patient . " AND a.nat_id_nr = ? ORDER BY pid LIMIT 1";
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = str_replace('{addSQL}', " AND a.nat_id_nr = ? ORDER BY pid LIMIT 1", $this->query_get_data_patient);
 		$rs = $base->db->Execute($sql, array($nik));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
 
 		if($rs->EOF){
 			http_response_code(404);
@@ -5870,9 +5872,8 @@ WHERE is_doctor is TRUE {$w_id}";
 			die($data);
 		}
 
-		$data = $this->set_data_json($rs, $this->param_get_data_patient);
-		$this->send_response(json_decode($data, true)['data']);
-
+		$data = json_decode($rs->fields['data']);
+		$this->send_response($data);
 	} /*}}}*/
 
 	function sub_get_data_patient_by_mobile_number($base) /*{{{*/
@@ -5886,8 +5887,10 @@ WHERE is_doctor is TRUE {$w_id}";
 			$this->send_response(null, $data['message'], false, 400);
 		}
 
-		$sql = $this->query_get_data_patient . " AND a.mobile_nr1 = ? ORDER BY pid";
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = str_replace('{addSQL}', " AND a.mobile_nr1 = ? ORDER BY pid", $this->query_get_data_patient);
 		$rs = $base->db->Execute($sql, array($mobile_number));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
 
 		if($rs->EOF){
 			http_response_code(404);
@@ -5899,9 +5902,13 @@ WHERE is_doctor is TRUE {$w_id}";
 			die($data);
 		}
 
-		$data = $this->set_data_json($rs, $this->param_get_data_patient);
-		$this->send_response(json_decode($data, true)['data']);
+		$data = [];
+		while (!$rs->EOF) {
+			$data[] = json_decode($rs->fields['data']);
+			$rs->moveNext();
+		}
 
+		$this->send_response($data);
 	} /*}}}*/
 
 	function sub_get_data_patient_by_email($base) /*{{{*/
@@ -5915,8 +5922,10 @@ WHERE is_doctor is TRUE {$w_id}";
 			$this->send_response(null, $data['message'], false, 400);
 		}
 
-		$sql = $this->query_get_data_patient . " AND a.email = ? ORDER BY pid";
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = str_replace('{addSQL}', " AND a.email = ? ORDER BY pid", $this->query_get_data_patient);
 		$rs = $base->db->Execute($sql, array($email));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
 
 		if($rs->EOF){
 			http_response_code(404);
@@ -5928,9 +5937,139 @@ WHERE is_doctor is TRUE {$w_id}";
 			die($data);
 		}
 
-		$data = $this->set_data_json($rs, $this->param_get_data_patient);
-		$this->send_response(json_decode($data, true)['data']);
+		$data = [];
+		while (!$rs->EOF) {
+			$data[] = json_decode($rs->fields['data']);
+			$rs->moveNext();
+		}
 
+		$this->send_response($data);
+	} /*}}}*/
+
+	function sub_get_data_registration($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$medical_record = $this->get_var('medical_record');
+
+		$data = $this->validator(array('medical_record'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$medical_record = intval(preg_replace('/\D/', '', $medical_record));
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT row_to_json(x) AS data
+			FROM (SELECT a.no_reg AS registration_no, b.name_formal AS unit, d.name_real AS doctor_name,
+					a.reg_date::timestamp(0) AS admission_date, a.discharge_date::timestamp(0),
+					aa AS informasi_registrasi,
+					array_remove(array_agg(f.kode||' - '||f.nama), NULL) AS icd,
+					array_remove(array_agg(j.ifirm_name), NULL) AS penjamin_tambahan
+				FROM regpatient a
+				INNER JOIN department b ON a.current_dept_nr = b.did
+				LEFT JOIN hotel_class c ON a.req_hcid = c.hcid 
+				LEFT JOIN person d ON a.doctor_id = d.pid
+				INNER JOIN patient_icd e ON a.regpid = e.regpid
+				INNER JOIN icd10 f ON e.icdid = f.icdid
+				LEFT JOIN insurance_firm g ON a.ifirm_id = g.ifirm_id
+				LEFT JOIN person h ON a.pid = h.pid
+				LEFT JOIN regpatient_insurance i ON a.regpid = i.regpid
+				LEFT JOIN insurance_firm j ON i.ifirm_id = j.ifirm_id
+				LEFT JOIN promo_list k ON a.plid = k.plid
+				LEFT JOIN LATERAL (
+					SELECT -- informasi registrasi
+						a.discharge_date::timestamp(0) AS tanggal_pulang, b.name_formal AS unit_layanan,
+						c.class_name AS kelas_diminta, d.name_real AS dokter_pemeriksa,
+						(CASE WHEN a.ifirm_id IS NULL THEN 'Umum' ELSE 'Perusahaan' END) AS tipe_penjamin,
+						g.ifirm_name AS nama_penjamin, h.nopeg AS nomor_kartu, h.nama_pegawai,
+						h.hub_pegawai AS hubungan_pegawai,
+						a.referrer_name AS perujuk, a.referrer_notes AS diagnosa_awal,
+						get_name(a.create_id) AS registrasi_oleh, k.plname AS promo
+				) aa ON TRUE
+				WHERE 1=1 AND a.pid = ?
+				GROUP BY a.no_reg, a.reg_date, a.discharge_date, b.name_formal, c.class_name,
+					d.name_real, (CASE WHEN a.ifirm_id IS NULL THEN 'Umum' ELSE 'Perusahaan' END),
+					g.ifirm_name, h.nopeg, h.nama_pegawai, h.hub_pegawai, a.referrer_name,
+					a.referrer_notes, a.create_id, k.plname, aa
+				ORDER BY a.reg_date DESC
+			) x";
+		$rs = $base->db->Execute($sql, array($medical_record));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = [];
+		$i = 0;
+		while (!$rs->EOF) {
+			$data[$i] = json_decode($rs->fields['data'], true);
+			$data[$i]['informasi_registrasi']['icd'] = $data[$i]['icd'];
+			$data[$i]['informasi_registrasi']['penjamin_tambahan'] = $data[$i]['penjamin_tambahan'];
+			unset($data[$i]['icd']);
+			unset($data[$i]['penjamin_tambahan']);
+			$i++;
+			$rs->moveNext();
+		}
+
+		$this->send_response($data);
+	} /*}}}*/
+
+	function sub_get_data_diagnose($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$medical_record = $this->get_var('medical_record');
+
+		$data = $this->validator(array('medical_record'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$medical_record = intval(preg_replace('/\D/', '', $medical_record));
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT row_to_json(x) AS data
+			FROM (
+				SELECT a.no_reg AS registration_number, array_agg(aa) AS diagnosa
+				FROM regpatient a
+				INNER JOIN patient_icd b ON a.regpid = b.regpid
+				INNER JOIN icd10 c ON b.icdid = c.icdid
+				INNER JOIN person d ON b.create_id = d.pid
+				INNER JOIN LATERAL (
+					SELECT b.create_time AS input_timestamp, d.name_real AS input_user, c.kode||' - '||c.nama AS icd, b.is_utama
+				) aa ON TRUE
+				WHERE 1=1 AND a.pid = ?
+				GROUP BY a.no_reg, a.regpid
+				ORDER BY a.regpid
+			) x";
+		$rs = $base->db->Execute($sql, array($medical_record));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = [];
+		while (!$rs->EOF) {
+			$data[] = json_decode($rs->fields['data']);
+			$rs->moveNext();
+		}
+
+		$this->send_response($data);
 	} /*}}}*/
 
 	function send_response($data = null, $message = 'OK', $status = true, $status_code = 200) /*{{{*/
