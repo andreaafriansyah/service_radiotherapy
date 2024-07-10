@@ -2266,6 +2266,12 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
         $skid = $this->get_var('skid') ;
         $kode_brg_lama = $this->get_var('kode_brg_lama');
         $id_konsol = $this->get_var('id_konsol');
+		// B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+        $kode_bza        = $this->get_var('kode_bza', '', 'txt');
+        $kode_pov        = $this->get_var('kode_pov', '', 'txt');
+        $kode_poa        = $this->get_var('kode_poa', '', 'txt');
+        $kode_poak       = $this->get_var('kode_poak', '', 'txt');
+		// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 
         $tipe_obat     = $this->get_var('tipe_obat') != '' ? $this->get_var('tipe_obat') : ($this->get_var('tipe_obat2') == '' ? '0' : $this->get_var('tipe_obat2')); # dyn_grouping
 
@@ -2364,6 +2370,12 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 								$is_depleting_stok  = ($data_barang->fields['is_depleting_stok']) ? $data_barang->fields['is_depleting_stok'] : 'f';
                 $paten_generik = $data_barang->fields['generik'];
                 $skid 		   = $data_barang->fields['skid'];
+				// B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+                $kfa_bza = $data_barang->fields['kfa_bza'];
+                $kfa_pov = $data_barang->fields['kfa_pov'];
+                $kfa_poa = $data_barang->fields['kfa_poa'];
+                $kfa_poak = $data_barang->fields['kfa_poak'];
+				// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 	 $tpl->assign(array(
                         'CHKGENERIK1'   => $paten_generik == '1' ? 'selected' : '',
                         'CHKGENERIK2'   => $paten_generik == '2' ? 'selected' : '',
@@ -2824,8 +2836,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		//--------------------end add-----------------------------------------
 		//edit data
 		//--------------------start edit-----------------------------------------
-		if($this->get_var('main')=='t' && $this->get_var('act')=='2'){
-			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if($this->get_var('main', '', 'txt')=='t' && $this->get_var('act', '', 'txt')=='2'){
+			// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 			if ($kate_brg == "" ){
 		          $msg_alert=" Kelompok Barang Tidak Boleh Kosong !!!";
 		          $focus='kate_brg';
@@ -3201,8 +3213,90 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                      p_bpjs='".$jenis_penjamin_bpjs."',
                      kode_brg_lama = '".$kode_brg_lama."',
                      id_konsol = '".$id_konsol."'
+                     kode_kategori_iso='".$kategori_iso."',
+                     indikasi='".$indikasi_iso."',
+                     kontradiksi='".$kontraindikasi."',
+                     interaksi_obat='".$interaksi_obat."',
+                     kode_subkategori_iso='".$subkategori_iso."',
+                     komposisi_d='".$komposisi_d."',
+                     kode_infocom='".$kode_infocom."',
+					 -- B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+					 kfa_bza='".$kode_bza."',
+					 kfa_pov='".$kode_pov."',
+					 kfa_poa='".$kode_poa."',
+					 kfa_poak='".$kode_poak."',
+					 -- E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+                     kode_lama='".$kode_lama."'
 			      	 where kode_brg='".$id."'";
 				$ok=$base->dbQuery($sql);
+
+				// B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+				$prev_kfa_bza = $_POST['previous_kfa_bza'];
+				$prev_kfa_pov = $_POST['previous_kfa_pov'];
+				$prev_kfa_poa = $_POST['previous_kfa_poa'];
+				$prev_kfa_poak = $_POST['previous_kfa_poak'];
+				
+				if($prev_kfa_bza != $kode_bza) {
+					$record = array();
+					$record['lpkid'] = $base->dbGetOne("SELECT nextval('log_perubahan_kodeobat_lpkid_seq')");
+					$record['label'] = 'BZA';
+					$record['before'] = $prev_kfa_bza;
+					$record['after'] = $kode_bza;
+					$record['name_user'] = $base->dbGetOne("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'");
+					$record['create_id'] = $_SESSION['userdata']->pid;
+					$record['create_time'] = 'now()';
+
+					$sql = "SELECT * FROM log_perubahan_kodeobat WHERE 1=2";
+					$rs  = $base->dbQuery($sql);
+					$sqli = $base->db->getInsertSql($rs, $record);
+					$ok = $base->dbquery($sqli);
+				} 
+				if ($prev_kfa_pov != $kode_pov) {
+					$record = array();
+					$record['lpkid'] = $base->dbGetOne("SELECT nextval('log_perubahan_kodeobat_lpkid_seq')");
+					$record['label'] = 'POV';
+					$record['before'] = $prev_kfa_pov;
+					$record['after'] = $kode_pov;
+					$record['name_user'] = $base->dbGetOne("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'");
+					$record['create_id'] = $_SESSION['userdata']->pid;
+					$record['create_time'] = 'now()';
+
+					$sql = "SELECT * FROM log_perubahan_kodeobat WHERE 1=2";
+					$rs  = $base->dbQuery($sql);
+					$sqli = $base->db->getInsertSql($rs, $record);
+					$ok = $base->dbquery($sqli);
+				} 
+				if ($prev_kfa_poa != $kode_poa) {
+					$record = array();
+					$record['lpkid'] = $base->dbGetOne("SELECT nextval('log_perubahan_kodeobat_lpkid_seq')");
+					$record['label'] = 'POA';
+					$record['before'] = $prev_kfa_poa;
+					$record['after'] = $kode_poa;
+					$record['name_user'] = $base->dbGetOne("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'");
+					$record['create_id'] = $_SESSION['userdata']->pid;
+					$record['create_time'] = 'now()';
+
+					$sql = "SELECT * FROM log_perubahan_kodeobat WHERE 1=2";
+					$rs  = $base->dbQuery($sql);
+					$sqli = $base->db->getInsertSql($rs, $record);
+					$ok = $base->dbquery($sqli);
+				} 
+				if ($prev_kfa_poak != $kode_poak) {
+					$record = array();
+					$record['lpkid'] = $base->dbGetOne("SELECT nextval('log_perubahan_kodeobat_lpkid_seq')");
+					$record['label'] = 'POAK';
+					$record['before'] = $prev_kfa_poak;
+					$record['after'] = $kode_poak;
+					$record['name_user'] = $base->dbGetOne("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'");
+					$record['create_id'] = $_SESSION['userdata']->pid;
+					$record['create_time'] = 'now()';
+
+					$sql = "SELECT * FROM log_perubahan_kodeobat WHERE 1=2";
+					$rs  = $base->dbQuery($sql);
+					$sqli = $base->db->getInsertSql($rs, $record);
+					$ok = $base->dbquery($sqli);
+				}
+				// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 			}
 			if($ok){
 				foreach($satuan as $x => $sat){
@@ -3577,6 +3671,11 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		));
 		
 		//var_dump($is_high_alert);
+
+
+		$rs_kat_iso = $base->dbQuery("SELECT kategori,kode FROM mst_kategori_iso");
+		$rs_subkat_iso = $base->dbQuery("SELECT subkategori,kode FROM mst_subkategori_iso");
+
 		$tpl->assign(array(
 
 			'vtipe_obat' => $tipe_obat, # dyn_grouping
@@ -3719,6 +3818,12 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 			'IS_EDIT_HNA'		        => $this->get_var('is_edit_hna', 'f'),
 			'HIDE_IS_EDIT_HNA'		  => $this->get_var('is_edit_hna', 'f') == 't' ? 'HIDDEN' : '',
+			// B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+			'VKFA_BZA'				=> $kfa_bza,
+			'VKFA_POV'				=> $kfa_pov,
+			'VKFA_POA'				=> $kfa_poa,
+			'VKFA_POAK'				=> $kfa_poak,
+			// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 		)); 
 		
 		$this->tpl = $tpl;
@@ -4655,6 +4760,27 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
     function sub_log_edit_kode($base)
     {
     	$tpl = $base->_get_tpl('log_edit_kode.html');
+		$tpl->defineDynamicBlock('row');
+
+		$dp = new dateparse;
+		$sql = "SELECT * FROM log_perubahan_kodeobat ORDER BY lpkid DESC LIMIT 10";
+		$rs = $base->dbQuery($sql);
+
+		if ($rs->EOF) {
+    		$tpl->assign('row','<tr><td align="left" colspan="5">Tidak ada data</td></tr>');
+    	}
+		
+    	while (!$rs->EOF) {
+    		$tpl->assignDynamic('row',array(
+    			'VLABEL' => $rs->fields['label'],
+    			'VBEFORE' => $rs->fields['before'],
+    			'VAFTER' => $rs->fields['after'],
+    			'VDATE' => $dp->isodate2stringina(date('Y-m-d', strtotime($rs->fields['create_time']))).' :: '.date('H:i', strtotime($rs->fields['create_time'])),
+    			'VUSER' => $rs->fields['name_user'],
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->movenext();
+    	}
     	$this->tpl = $tpl;
     }
 }

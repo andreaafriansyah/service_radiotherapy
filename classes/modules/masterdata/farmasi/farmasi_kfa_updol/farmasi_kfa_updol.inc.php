@@ -1,6 +1,6 @@
 <?php
 /**
- * M Fazril <fazril.destiandi@terakorp.com>
+ * Fazril <fazril.destiandi@terakorp.com>
  */
 loadClass('navbar.teranavbar');
 loadClass('dateparse');
@@ -30,7 +30,7 @@ class farmasi_kfa_updol extends Farmasi {
       }
   }
 
-  function sub_updol_kfa($base, $locid = "")  /*{{{*/ 
+  function sub_updol_kfa($base)  /*{{{*/ 
   {
     // $base->db->debug = true;
     $tpl = $base->_get_tpl('updol_farmasi_kfa.html');
