@@ -358,7 +358,7 @@ var AskepForm =
                 $('#save_draft').attr('style', 'display: none;');
 
                 alert('Data Tersimpan !');                
-                location.href = 'index5.php#m/patient/patient_medical_document/?pid='+$('[name="pid"]').val()+'&regpid='+$('[name="regpid"]').val();//+'&'+myrnd;
+								location.href = 'index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val();//+'&'+myrnd;
                 break;
 
               default:
@@ -400,7 +400,7 @@ var AskepForm =
             {
               case "ok":
                 alert('Data Tersimpan !');
-                location.href = 'index5.php#m/patient/patient_medical_document/?pid='+$('[name="pid"]').val()+'&regpid='+$('[name="regpid"]').val();//+'&'+myrnd;
+								location.href = 'index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val();//+'&'+myrnd;
                 break;
 
               default:

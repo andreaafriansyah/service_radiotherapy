@@ -4469,7 +4469,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
   getData: function() {
     $.ajax({
       url     : _PATH+'/modules/patient/patient_medical_document',
-      data    : { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID },
+      data    : { cmd: 'apiGetPatientDocs', JWT: _JWT, regnum: REGNUM, pid: PID, regpid: REGPID },
       type    : 'GET', /* typena bisana GET uy ga bisa POST */
       dataType  : 'JSON',
 
@@ -4881,7 +4881,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
   setResumeTab: function(){
     $.ajax({
       url     : _PATH+'/modules/patient/patient_medical_document',
-      data    : { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID, alid: 5},
+      data    : { cmd: 'apiGetPatientDocs', JWT: _JWT, regnum: REGNUM, pid: PID, regpid: REGPID, alid: 5},
       type    : 'GET', /* typena bisana GET uy ga bisa POST */
       dataType  : 'JSON',
 

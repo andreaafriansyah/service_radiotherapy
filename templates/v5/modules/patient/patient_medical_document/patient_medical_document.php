@@ -123,7 +123,7 @@
 										$data_json = json_decode($rs->fields['data_json'], true);
 										$judul_file = $data_json['file_title'];
                 } elseif ($rs->fields['is_form_builder']=='t') {
-                    $file_loc = $base->kcfg['relpath'].'templates/'.$_SESSION['template']."/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid=$pid&regnum=&regpid=$regpid&adlid={$rs->fields['adlid']}";
+                    $file_loc = $base->kcfg['relpath'].'templates/'.$_SESSION['template']."/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid=$pid&regnum=$regnum&regpid=$regpid&adlid={$rs->fields['adlid']}";
 								}
 
                 if ($rs->fields['is_final'] == 't')
