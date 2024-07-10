@@ -25211,10 +25211,13 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 
 
 
-        $sql    = "SELECT DISTINCT x.* FROM(
+        $sql    = "SELECT DISTINCT x.* FROM (
 										SELECT od.otoritas_d AS nama_gudang
-										, to_char(COALESCE(ap.trans_date,app.trans_date),'dd-mon-yyyy') AS tgl_ap, to_char(COALESCE(ap.other_date,app.other_date),'dd-mon-yyyy') AS tgl_faktur
-										, COALESCE(ap.other_text,app.other_text) AS no_faktur, COALESCE(ap.reff_code,app.reff_code) AS no_ap, ms.kode_supp, ms.kode_perusahaan
+										,(CASE WHEN a.gttid = 5 THEN to_char(COALESCE(ap.trans_date,app.trans_date),'dd-mon-yyyy') ELSE to_char(a.trans_date,'dd-mon-yyyy') END) AS tgl_ap,
+                    (CASE WHEN a.gttid = 5 THEN to_char(COALESCE(ap.other_date,app.other_date),'dd-mon-yyyy') ELSE to_char(y.other_date,'dd-mon-yyyy') END) AS tgl_faktur
+                    , (CASE WHEN a.gttid = 5 THEN COALESCE(ap.other_text,app.other_text) ELSE y.other_text END)AS no_faktur,
+                    (CASE WHEN a.gttid = 5 THEN COALESCE(ap.reff_code,app.reff_code) ELSE y.reff_code END) AS no_ap,
+										ms.kode_supp, ms.kode_perusahaan
 										, to_char(a.trans_date,'dd-mon-yyyy') as trans_date, a.is_posted, a.gttid, a.gcode, 
 										 x.coatid, x.coaid, x.coaname, x.coacode, x.default_account,
 										 y.gltdid, y.gltid, y.reff_code,y.debet,y.credit, y.regpid, y.dccid, y.reff_id, 
@@ -25255,8 +25258,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 								WHERE 
 									".$sqlaccount."
 									".$sqldok."
-								AND COALESCE(ap.trans_date,app.trans_date) BETWEEN date('".$startdate."') AND date('".$enddate."')
-
+								AND (CASE WHEN a.gttid = 5 THEN COALESCE(ap.trans_date,app.trans_date) ELSE DATE(a.trans_date) END) BETWEEN date('".$startdate."') AND date('".$enddate."')
 								ORDER BY x.coacode,a.trans_date,a.gltid)x";
 							//  echo "<pre>".$sql."</pre>";
 	// PPN MASUKAN REKAP
