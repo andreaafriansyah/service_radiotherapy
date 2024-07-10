@@ -40,7 +40,7 @@ var AskepForm =
             var myshape;
 
             // kalau edit, gunakan nilai dr db
-            if (typeof myjson !== 'undefined')
+            if (typeof myjson !== 'undefined' && myjson != null)
             {
               var mydata1 = JSON.parse(myjson);
               var mydat = mydata1['data_'+$(val).attr('name')];
