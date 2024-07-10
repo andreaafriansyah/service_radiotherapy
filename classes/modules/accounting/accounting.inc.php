@@ -1150,19 +1150,19 @@ class accounting extends modules
     }
     else
     {
-      $sql = "SELECT a.* , d.coacode,d.coaname --b.jocode
+    	$sql = "SELECT a.* , d.coacode,d.coaname --b.jocode
         ,c.dcccode||' '||c.dccname AS cc,
-        k.no_reg, (CASE WHEN a.coaid = 6301 AND e.is_inpatient IS NOT TRUE THEN ' *' ELSE '' END) as bintang
+        k.no_reg, (CASE WHEN (a.coaid = 6301 OR a.coaid = 6302) AND e.is_inpatient IS NOT TRUE THEN ' *' ELSE '' END) as bintang
         FROM gl_transdetail a
-				LEFT JOIN mst_otoritas_d e ON (a.kode_gk = e.kode_otoritas_d)
-        JOIN gl_coa d ON ((CASE WHEN a.coaid = 6301 AND e.is_inpatient IS NOT TRUE THEN 5369 ELSE a.coaid END)=d.coaid)
+        LEFT JOIN mst_otoritas_d e ON (a.kode_gk = e.kode_otoritas_d)
+        JOIN gl_coa d ON ((CASE WHEN a.coaid = 6301 AND e.is_inpatient IS NOT TRUE THEN 5369 WHEN a.coaid = 6302 AND e.is_inpatient IS NOT TRUE THEN 5144 ELSE a.coaid END)=d.coaid)
         LEFT JOIN regpatient k ON (a.regpid=k.regpid)
         --LEFT JOIN v_list_jo b ON (a.joid=b.joid)
         LEFT JOIN dept_cost_center c ON (a.dccid=c.dccid)
-        
-        WHERE a.gltid=$gltid 
-        ORDER BY a.gltdid,credit";
-    }
+
+        WHERE a.gltid=$gltid
+        ORDER BY a.gltdid,credit";  
+		}
 
     $rss = $base->dbquery($sql);
 
