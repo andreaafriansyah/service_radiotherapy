@@ -664,6 +664,7 @@ class formula extends Modules
 
 		$tpl->assign(array(
 			'tipe'				=> $tipe,
+			'VMOD'				=> $this->get_var('mod'),
 			'VTITLE'			=> $rs->fields['title'],
 			'VDESC'				=> $rs->fields['description'],
 			'VISI'				=> $rs->fields['isi'],
