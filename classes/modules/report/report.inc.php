@@ -37399,7 +37399,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			if ($this->get_var('init') == 't')
 				$addsql .= " AND 1=2";
 
-			$sql = "SELECT bb.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
+			$sql1 = "SELECT bb.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
 					(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END) AS nama_pasien,
 					ee.ifirm_name, bb.referrer_notes AS diagnosa,
 					get_name(bb.doctor_id) AS nama_dokter, get_age_tera(dd.date_birth) AS umur,
@@ -37472,7 +37472,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				HAVING count(ma.kdid) < 1
 				ORDER BY bbb.room_prefix, bbb.regpid";
 
-			$rs = $base->dbQuery($sql);
+			$rs = $base->dbQuery($sql2);
 
 			loadclass('modules.report');
 			$rp = new report($base,'_dummy');
