@@ -20,6 +20,7 @@ $lang['Tipe_Account']   = 'COA Type';
 $lang['No. Hp']   = 'Mobile No.';
 $lang['Rubah Password']   = 'CHANGE PASSWORD';
 $lang['Nomor Hp']   = 'Mobile No.';
+$lang['Diskon Akhir'] = 'Final Discount';
 $lang['jan']='Jan';
 $lang['Apgar Skor']='Apgar Score';
 $lang['DAFTAR PASIEN IGD']='IGDs Patient';
