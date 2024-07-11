@@ -37399,82 +37399,79 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			if ($this->get_var('init') == 't')
 				$addsql .= " AND 1=2";
 
-			$sql = "SELECT aa.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
+			$sql = "SELECT bb.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
 					(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END) AS nama_pasien,
-					ee.ifirm_name, bb.referrer_notes AS diagnosa, ii.icd10, jj.icd10_casemix,
+					ee.ifirm_name, bb.referrer_notes AS diagnosa,
 					get_name(bb.doctor_id) AS nama_dokter, get_age_tera(dd.date_birth) AS umur,
 					bb.reg_date, cc.class_name, gg.class_name AS kelas_diminta, hh.nama_kelas_jaminan,
-					kk.hcid AS s_hcid, ll.hcid AS e_hcid, mm.assesment, nn.effective_hcid,
+					get_effective_hcid(cc.hcid, bb.regpid) AS effective_hcid, ee.fgid, bb.doctor_id,
 					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)) AS lama_rawat,
-					SUM(ff.amount + ff.potongan) + (CASE
-						WHEN '{$perhitungan_biaya_adm}' = 'Persentasi' THEN (SELECT
-	            (CASE WHEN is_min='t' AND persentasi*SUM(ff.amount + ff.potongan)/100 < harga_min THEN harga_min
-                WHEN is_max='t' AND persentasi*SUM(ff.amount + ff.potongan)/100 > harga_max THEN harga_max
-                ELSE persentasi*SUM(ff.amount + ff.potongan)/100 END)
-	            FROM adm_firm_group_inap
-	            WHERE fgid = COALESCE(ee.fgid, 1) AND
-                periode_start <= now() AND is_active ='t' AND
-                persentasi > 0
-	            ORDER BY periode_start DESC
-	            LIMIT 1)
-	          WHEN '{$perhitungan_biaya_adm}' = 'Perkelas' THEN (SELECT tarif_adm
-					    FROM adm_inap_tarif
-					    WHERE fgid = COALESCE(ee.fgid, 1) AND hcid = nn.effective_hcid AND 
-					    	periode_start <= now() AND is_active ='t' AND tarif_adm > 0
-					    ORDER BY periode_start DESC
-					    LIMIT 1)
-					  ELSE 0
-					END) AS total_billing
-				FROM (SELECT b.hbid, b.regpid
-					FROM v_pbu_class_hrid b
-					WHERE DATE(b.start_date) < DATE('$start1') AND DATE(b.exit_date) >= DATE('$start1')
-					UNION ALL
-					SELECT a.hbid, a.regpid
-					FROM v_reg_bed_class_hrid a
-					JOIN regpatient b ON a.regpid = b.regpid AND b.is_in_dept = 't'
-					WHERE DATE(a.start_booked) < DATE('$start1') AND a.is_discharged = 'f'
-						AND a.regpid NOT IN (SELECT b.regpid
-							FROM v_pbu_class_hrid b 
-							WHERE DATE(b.start_date) < DATE('$start1') AND DATE(b.exit_date) >= DATE('$start1'))
-				) aa
-				LEFT JOIN regpatient bb ON aa.regpid = bb.regpid
-				LEFT JOIN vhotel_allbed cc ON aa.hbid = cc.hbid
+					SUM(ff.amount + ff.potongan) AS total_billing
+				FROM regpatient bb
+				LEFT JOIN v_pbu_class_hrid aa ON bb.regpid = aa.regpid
+					AND aa.start_date::date < '{$start1}'::date AND DATE(aa.exit_date) >= '{$start1}'::date
+				INNER JOIN vhotel_allbed cc ON bb.current_bed_nr = cc.hbid
 				INNER JOIN person dd ON bb.pid = dd.pid
 				LEFT JOIN insurance_firm ee ON bb.ifirm_id = ee.ifirm_id
-				LEFT JOIN bill_patient_row ff ON aa.regpid = ff.regpid
+				LEFT JOIN bill_patient_row ff ON bb.regpid = ff.regpid
 				LEFT JOIN hotel_class gg ON bb.req_hcid = gg.hcid
 				LEFT JOIN verifikasi_bpjs hh ON bb.regpid = hh.regpid
-				LEFT JOIN LATERAL (
-					SELECT ARRAY_TO_STRING(ARRAY_AGG('- '||ib.kode||' '||ib.nama), E'\n') AS icd10
-					FROM patient_icd ia, icd10 ib
-					WHERE ia.icdid = ib.icdid AND ia.regpid = aa.regpid
-				) ii ON TRUE
-				LEFT JOIN LATERAL (
-					SELECT ARRAY_TO_STRING(ARRAY_AGG('- '||jb.kode||' '||jb.nama), E'\n') AS icd10_casemix
-					FROM patient_icd_eklaim ja, icd10 jb
-					WHERE ja.icdid = jb.icdid AND ja.regpid = aa.regpid
-				) jj ON TRUE
-				LEFT JOIN LATERAL (
-					SELECT hcid FROM v_pbu_class WHERE regpid = aa.regpid ORDER BY pbuid ASC LIMIT 1
-				) kk ON TRUE
-				LEFT JOIN LATERAL (
-					SELECT hcid FROM v_pbu_class WHERE regpid = aa.regpid ORDER BY pbuid DESC LIMIT 1
-				) ll ON TRUE
-				LEFT JOIN LATERAL (
-					SELECT assesment FROM kunjungan_dokter WHERE regpid = aa.regpid AND pid = bb.doctor_id ORDER BY kdid DESC LIMIT 1
-				) mm ON TRUE
-				LEFT JOIN LATERAL (
-					SELECT get_effective_hcid(cc.hcid, aa.regpid) AS effective_hcid
-				) nn ON TRUE
-				WHERE 1 = 1 $addsql
-				GROUP BY aa.regpid, bb.ifirm_id, format_rm(bb.pid), cc.room_prefix,
+				WHERE 1 = 1
+					AND bb.current_dept_nr = 5
+					AND (CASE
+						WHEN aa.pbuid IS NOT NULL THEN TRUE
+						ELSE cc.start_booked::date < '{$start1}'::date AND bb.is_in_dept = 't' AND bb.is_discharged = 'f'
+					END)
+					$addsql
+				GROUP BY bb.regpid, bb.ifirm_id, format_rm(bb.pid), cc.room_prefix,
 					(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END),
 					ee.ifirm_name, bb.referrer_notes, bb.doctor_id, dd.date_birth,
 					bb.reg_date, cc.class_name, gg.class_name, hh.nama_kelas_jaminan,
-					ii.icd10, jj.icd10_casemix, kk.hcid, ll.hcid, mm.assesment, cc.hcid,
-					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)),
-					nn.effective_hcid, ee.fgid
-				ORDER BY cc.room_prefix, aa.regpid";
+					cc.hcid, ee.fgid, bb.doctor_id,
+					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date))
+				ORDER BY cc.room_prefix, bb.regpid";
+
+			$sql2 = "SELECT bbb.*
+					, bbb.total_billing + (CASE
+						WHEN 'Persentasi' = 'Persentasi' THEN (SELECT
+							(CASE WHEN is_min='t' AND persentasi*bbb.total_billing/100 < harga_min THEN harga_min
+								WHEN is_max='t' AND persentasi*bbb.total_billing/100 > harga_max THEN harga_max
+								ELSE persentasi*bbb.total_billing/100 END)
+							FROM adm_firm_group_inap
+							WHERE fgid = COALESCE(bbb.fgid, 1) AND
+								periode_start <= now() AND is_active ='t' AND
+								persentasi > 0
+							ORDER BY periode_start DESC
+							LIMIT 1)
+						WHEN 'Persentasi' = 'Perkelas' THEN (SELECT tarif_adm
+							FROM adm_inap_tarif
+							WHERE fgid = COALESCE(bbb.fgid, 1) AND hcid = bbb.effective_hcid AND 
+								periode_start <= now() AND is_active ='t' AND tarif_adm > 0
+							ORDER BY periode_start DESC
+							LIMIT 1)
+						ELSE 0
+					END) AS total_billing
+					, ARRAY_TO_STRING(ARRAY_AGG('- '||ii.kode||' '||ii.nama), E'\n') AS icd10
+					, ARRAY_TO_STRING(ARRAY_AGG('- '||jj.kode||' '||jj.nama), E'\n') AS icd10_casemix
+					, mm.assesment
+				FROM (
+					--- SQL 1
+					{$sql1}
+					--- SQL 1
+				) bbb
+				LEFT JOIN patient_icd ia ON ia.regpid = bbb.regpid
+				LEFT JOIN icd10 ii ON ia.icdid = ii.icdid
+				LEFT JOIN patient_icd_eklaim ja ON ja.regpid = bbb.regpid
+				LEFT JOIN icd10 jj ON ja.icdid = jj.icdid
+				LEFT JOIN kunjungan_dokter mm ON mm.regpid = bbb.regpid AND mm.pid = bbb.doctor_id
+				LEFT JOIN kunjungan_dokter ma ON ma.regpid = bbb.regpid AND ma.pid = bbb.doctor_id AND mm.kdid < ma.kdid
+				GROUP BY bbb.regpid, bbb.ifirm_id, bbb.mrn, bbb.room_prefix, bbb.nama_pasien,
+					bbb.ifirm_name, bbb.diagnosa, bbb.nama_dokter, bbb.umur, bbb.reg_date,
+					bbb.class_name, bbb.kelas_diminta, bbb.nama_kelas_jaminan, bbb.effective_hcid,
+					bbb.fgid, bbb.doctor_id, bbb.lama_rawat, bbb.total_billing, mm.kdid
+				HAVING count(ma.kdid) < 1
+				ORDER BY bbb.room_prefix, bbb.regpid";
+
 			$rs = $base->dbQuery($sql);
 
 			loadclass('modules.report');
