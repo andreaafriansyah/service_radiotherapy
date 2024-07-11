@@ -3160,10 +3160,13 @@
         if( ($tarifnya == null) || ($tarifnya < 1) )
           die(json_encode(array('success'=>false, 'msg'=>'BELUM ADA TARIF untuk hemodialisa : '.$tdkname)));
 
+				$last_hemo = $base->dbGetOne("SELECT MAX(hemodialisa_ke)+1 FROM hemodialisa_tindakan_list WHERE regpid IN (SELECT regpid FROM regpatient WHERE pid = $pid) ");
+		    if(!$last_hemo)$last_hemo = 1;
+
         $record['ptid']            = $base->dbGetOne("SELECT NEXTVAL('hemodialisa_tindakan_list_ptid_seq')");
         $record['pttid']           = $pttid_new;
         $record['tgl_tindakan']    = $tm;
-        $record['hemodialisa_ke']     = 1;
+        $record['hemodialisa_ke']     = $last_hemo;
         $record['ptiid']           = $ptiid;  
         $record['doctor_id']       = $doc_id;
 
@@ -4825,10 +4828,13 @@
           $sql = "SELECT * FROM hemodialisa_tindakan_list WHERE 1=2";
           $rs_tdk = $base->db->Execute($sql);
           
+					$last_hemo = $base->dbGetOne("SELECT MAX(hemodialisa_ke)+1 FROM hemodialisa_tindakan_list WHERE regpid IN (SELECT regpid FROM regpatient WHERE pid = $pid) ");
+	        if(!$last_hemo)$last_hemo = 1;
+
           $rec['ptid']            = $base->dbGetOne("SELECT NEXTVAL('hemodialisa_tindakan_list_ptid_seq')");
           $rec['pttid']           = $pttid;
           $rec['tgl_tindakan']    = $tm;
-          $rec['hemodialisa_ke']  = 1;
+          $rec['hemodialisa_ke']  = $last_hemo;
           $rec['ptiid']           = $v;    
           $rec['ppid']            = $ppids[$v];          
           

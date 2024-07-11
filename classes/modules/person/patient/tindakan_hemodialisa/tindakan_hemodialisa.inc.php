@@ -141,8 +141,9 @@ class tindakan_hemodialisa extends Patient
 		}else{
 			$ada_konfirm = 1;
 		}
-		//echo $ada_konfirm;
-
+			//echo $ada_konfirm;
+		$last_hemo = $base->dbGetOne("SELECT MAX(hemodialisa_ke)+1 FROM hemodialisa_tindakan_list WHERE regpid IN (SELECT regpid FROM regpatient WHERE pid = $pid) ");
+	  if(!$last_hemo)$last_hemo = 1;
 		$tpl->assign(array(
 			'ADA_KONFIRM' => $ada_konfirm,
 			'konfirm_datang' => $konfirm_datang, # myTask : konfirmasi kedatangan penunjang
@@ -160,7 +161,7 @@ class tindakan_hemodialisa extends Patient
 			'pid'=>$pid,
 			'weight'=>$weight,
 			'height_2'=>$height_2,
-            
+  		'last_hemo' => $last_hemo,          
 			));
 
 	if($c_vr==0)
