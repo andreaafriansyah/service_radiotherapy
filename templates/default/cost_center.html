@@ -1,9 +1,26 @@
 <!-- Start cost_center.html -->
+<script type="text/javascript">
+	function submitHandler(type) {
+		$('#mode').val(type);
+		$('#mod').val('keuangan_nh');
+		let form = $('#frm').serialize();
+
+		if (type == 'is_excel') window.open('cetak.php?'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+
+		$('#mode').val('');
+		$('#mod').val('keuangan_cmd');
+	}
+</script>
+
 <div class="general-container">
 
 
 	<form method="post" name="frm" id="frm" action="?mod=keuangan_cmd&cmd=cost_center_setup" class="forms">
-		<header>Profit / Cost Center</header>
+		<input type="hidden" id="mod" name="mod" value="keuangan_cmd" />
+		<input type="hidden" id="cmd" name="cmd" value="cost_center_setup" />
+		<input type="hidden" id="mode" name="mode" value="" />
+		<header>{TITLE}</header>
 		<div class="padding-10 form-bg">
 			<fieldset class="thd">
 				<div>
@@ -29,7 +46,10 @@
 			</fieldset>
 		</div>
 		<footer>
-			<div class="left"><input class="btn btn-default" type="button" class="buttons" value="Add New Profit / Cost Center" onClick="window.location.replace('?mod=keuangan_cmd&cmd=cost_center_setup_edit&mode=add&{SID}')"></div>
+			<div class="left">
+				<input class="btn btn-default" type="button" class="buttons" value="Add New Profit / Cost Center" onClick="window.location.replace('?mod=keuangan_cmd&cmd=cost_center_setup_edit&mode=add&{SID}')">
+			</div>
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
 			<input class="btn btn-primary" type="submit" value="Search" />
 		</footer>
 	</form>
@@ -41,6 +61,8 @@
 		<TH align=left> CODE </TH>
 		<TH align=left> COST CENTER </TH>
 		<TH align=left> Type </TH>
+		<TH align=left> Kategori Cost Center </TH>
+		<TH align=left> Group Cost Center </TH>
 		<TH align=left> &nbsp; </TH>
 		<tr>
 		</thead>
@@ -51,6 +73,8 @@
 		<TD>{CODE}</TD>
 		<TD>{COST_CENTER}</TD>
 		<TD>{vtipe}</TD>
+		<TD>{KATEGORI_NAME}</TD>
+		<TD>{GROUP_NAME}</TD>
 		<TD align='right'> {ACTION} </TD>
 		</TR>
 		<!-- END DYNAMIC BLOCK: row -->

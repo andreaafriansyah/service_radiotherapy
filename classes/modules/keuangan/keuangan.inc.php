@@ -4416,9 +4416,35 @@ class Keuangan extends Modules
     $this->tpl = $tpl;
   }  /*}}}*/
 
-    function sub_cost_center_setup($base)
+	function sub_cost_center_setup($base)
   {
-		$tpl = $base->_get_tpl('cost_center.html');
+		$is_excel = $this->get_var('mode') == 'is_excel';
+		$is_print = $this->get_var('mode') == 'is_print';
+		if ($is_excel)
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=laporan_morning_report.xls');
+			$tpl = $base->_get_tpl('cost_center_prn.html');
+
+			$filename   = $base->kcfg['basedir']."/images/style.css";
+			$fd         = fopen ($filename, "r");
+			$css        = fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+			$this->no_format_money = true;
+
+			$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+			$tpl->assign('XLSHIDE', '');
+			$tpl->assign('XLSHIDE_2', '');
+
+			$this->no_format_money = true;
+		} elseif ($is_print) {
+			$tpl = $base->_get_tpl('cost_center_prn.html');
+		} else {
+			$tpl = $base->_get_tpl('cost_center.html');
+		}
+
 		$page=$this->get_var('page',0);
         $tpl->defineDynamicBlock('row');
         #$base->db->debug = true;
@@ -4453,8 +4479,11 @@ class Keuangan extends Modules
         	$add_filter .= " AND a.tipe = '2'";
 
 		$sql = "SELECT dcccode,dccname,a.dccid, 
-                      CASE WHEN a.tipe='1' THEN 'Profit Center' ELSE 'Cost Center' END AS tipe,a.tipe as cas
+                      CASE WHEN a.tipe='1' THEN 'Profit Center' ELSE 'Cost Center' END AS tipe,a.tipe as cas,
+					b.group_name, c.kategori_name
 				FROM dept_cost_center a
+				LEFT JOIN dept_cost_center_group b ON a.dccgid = b.dccgid
+				LEFT JOIN dept_cost_center_kategori c ON a.dcckid = c.dcckid
 				WHERE  1=1 $add_filter
                 ORDER BY dcccode";
 		//$rs=$base->dbQuery($sql);
@@ -4462,27 +4491,32 @@ class Keuangan extends Modules
 		// add---------------
 		$p = new TeraNavbar($base,'page');
         
-        // echo "<pre>".$sql."</pre>";
-		$p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-		$base->kcfg['maxnum'] = 60;
-		$rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+		if($is_excel || $is_print) {
+			$rs= $base->dbquery($sql);
+		} else {
+			// echo "<pre>".$sql."</pre>";
+			$p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+			$base->kcfg['maxnum'] = 60;
+			$rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
 		
 
-		$l= "";
-		$links = $p->getlinks("all","on");
-		if(count($links) > 0)
-		{
-		  for ($y = 0; $y < count($links); $y++)
-		  {
-			$l .= $links[$y] ."&nbsp;&nbsp;"; 
-		  }
-		  $tpl->assign('PREVNEXT',$l);
-		}
-		else
-		{
-		  $tpl->assign('PREVNEXT','');
+			$l= "";
+			$links = $p->getlinks("all","on");
+			if(count($links) > 0)
+			{
+				for ($y = 0; $y < count($links); $y++)
+				{
+				$l .= $links[$y] ."&nbsp;&nbsp;"; 
+				}
+				$tpl->assign('PREVNEXT',$l);
+			}
+			else
+			{
+				$tpl->assign('PREVNEXT','');
+			}
 		}
 		$tpl->assign(array(
+							'TITLE' => 'Profit / Cost Center',
               'SID' => MYSID,
               'sdcccode' => $dcccode,
               'sdccname' => $dccname,
@@ -4506,6 +4540,8 @@ class Keuangan extends Modules
 				'COA'			=> $rs->fields['coa'],
                 'vtipe'         => $rs->fields['tipe'],
 				'ACTION'		=> $edit.'&nbsp; &nbsp;'.$hapus,
+				'GROUP_NAME'=> $rs->fields['group_name'],
+				'KATEGORI_NAME'=> $rs->fields['kategori_name'],
 			));
 			
 			$tpl->parseConcatDynamic('row');
