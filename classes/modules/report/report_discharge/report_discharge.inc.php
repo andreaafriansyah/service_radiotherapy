@@ -278,7 +278,7 @@ class report_discharge extends report
              $tpl->assign('TIPEC',$base->getLang('Rawat Inap'));
 		}
 		
-		$save_to_excel = '<input type="button" value = "Excel" onClick="window.location.replace(\'?mod=report_discharge&tgl1='.$start.'&tgl2='.$end.'&is_excel=1&is_inp='.$is_inp.'&hrid='.$hrid.'&'.MYSID.'\');"  class="buttons">';
+		$save_to_excel = '<input type="button" value = "Excel" onClick="window.location.replace(\'?mod=report_discharge&tgl1='.$start.'&tgl2='.$end.'&is_excel=1&is_inp='.$is_inp.'&hrid='.$hrid.'&'.MYSID.'\');"  class="buttons btn btn-default">';
 		if($cmd=='lap_pasien_keluar')
 			$save_to_excel = '<input type="button" value = "Excel" onclick="document.getElementById(\'is_excel\').value = \'1\';document.login_form.submit();"  class="btn btn-default">';
 		
