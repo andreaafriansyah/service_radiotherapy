@@ -1768,6 +1768,7 @@ class report_per_day extends modules
     $dp = new dateparse;
     $is_print = $this->get_var('is_print');
     $is_excel = $this->get_var('is_excel');
+    $is_pivot = $this->get_var('is_pivot');
 
     if ($is_print == 't') {
       $tpl = $base->_get_tpl('report_indeks_penyakit_prn.html');
@@ -1803,11 +1804,17 @@ class report_per_day extends modules
 			$add_sql2 .= " AND d.icdid = $icdid";
 		} 
 
+    if ($is_pivot != 't') {
+			$addSELECT = "STRING_AGG(DISTINCT e.kode||' - '||e.nama,'<br>') as diag_utama, STRING_AGG(DISTINCT g.kode||' - '||g.nama,'<br>') as diag_tambahan";
+			$addGROUP = "GROUP BY a.kode_reg,a.no_reg,b.name_real,b.sex,a.doctor_id,b.date_birth,COALESCE(b.addr_str,b.addr_str1),c.name_formal, a.pid, h.ifirm_name, i.pid";
+		} else {
+			$addSELECT = "e.kode||' - '||e.nama as diag_utama, g.kode||' - '||g.nama as diag_tambahan";
+		}
+
     $sql = "SELECT a.kode_reg,a.no_reg,b.name_real as nama_pasien,(CASE WHEN b.sex = 'f' THEN 'P' ELSE 'L' END) as jk,
 						AGE(b.date_birth) as usia, COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp) as alamat,c.name_formal as dept,i.name_real as dokter,
-						STRING_AGG(DISTINCT e.kode||' - '||e.nama,'<br>') as diag_utama,
-						STRING_AGG(DISTINCT g.kode||' - '||g.nama,'<br>') as diag_tambahan
 						, format_rm(a.pid) AS no_rm, COALESCE(h.ifirm_name, 'UMUM') AS ifirm_name
+						$addSELECT
 						FROM regpatient a
 						JOIN person b ON (a.pid = b.pid)
 						JOIN department c ON (a.current_dept_nr = c.did)
@@ -1818,8 +1825,7 @@ class report_per_day extends modules
 						LEFT JOIN insurance_firm h ON (a.ifirm_id = h.ifirm_id)
 						LEFT JOIN person i ON (a.doctor_id = i.pid)
 						WHERE 1=1 $add_sql2 
-						GROUP BY a.kode_reg,a.no_reg,b.name_real,b.sex,a.doctor_id,b.date_birth,COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp),
-						c.name_formal, a.pid, h.ifirm_name, i.pid";
+						$addGROUP";
 
     if ($is_print == 't')
     {
