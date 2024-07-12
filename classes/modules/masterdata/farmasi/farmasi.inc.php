@@ -3236,63 +3236,47 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$prev_kfa_poa = $_POST['previous_kfa_poa'];
 				$prev_kfa_poak = $_POST['previous_kfa_poak'];
 				
+				$record = array();
+				$record['name_user'] = $base->dbGetOne("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'");
+				$record['create_id'] = $_SESSION['userdata']->pid;
+				$record['create_time'] = 'now()';
+
+				$sql = "SELECT * FROM log_perubahan_kodeobat WHERE 1=2";
+				$rs  = $base->dbQuery($sql);
+
 				if($prev_kfa_bza != $kode_bza) {
-					$record = array();
 					$record['lpkid'] = $base->dbGetOne("SELECT nextval('log_perubahan_kodeobat_lpkid_seq')");
 					$record['label'] = 'BZA';
 					$record['before'] = $prev_kfa_bza;
 					$record['after'] = $kode_bza;
-					$record['name_user'] = $base->dbGetOne("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'");
-					$record['create_id'] = $_SESSION['userdata']->pid;
-					$record['create_time'] = 'now()';
 
-					$sql = "SELECT * FROM log_perubahan_kodeobat WHERE 1=2";
-					$rs  = $base->dbQuery($sql);
 					$sqli = $base->db->getInsertSql($rs, $record);
 					$ok = $base->dbquery($sqli);
 				} 
 				if ($prev_kfa_pov != $kode_pov) {
-					$record = array();
 					$record['lpkid'] = $base->dbGetOne("SELECT nextval('log_perubahan_kodeobat_lpkid_seq')");
 					$record['label'] = 'POV';
 					$record['before'] = $prev_kfa_pov;
 					$record['after'] = $kode_pov;
-					$record['name_user'] = $base->dbGetOne("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'");
-					$record['create_id'] = $_SESSION['userdata']->pid;
-					$record['create_time'] = 'now()';
 
-					$sql = "SELECT * FROM log_perubahan_kodeobat WHERE 1=2";
-					$rs  = $base->dbQuery($sql);
 					$sqli = $base->db->getInsertSql($rs, $record);
 					$ok = $base->dbquery($sqli);
 				} 
 				if ($prev_kfa_poa != $kode_poa) {
-					$record = array();
 					$record['lpkid'] = $base->dbGetOne("SELECT nextval('log_perubahan_kodeobat_lpkid_seq')");
 					$record['label'] = 'POA';
 					$record['before'] = $prev_kfa_poa;
 					$record['after'] = $kode_poa;
-					$record['name_user'] = $base->dbGetOne("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'");
-					$record['create_id'] = $_SESSION['userdata']->pid;
-					$record['create_time'] = 'now()';
 
-					$sql = "SELECT * FROM log_perubahan_kodeobat WHERE 1=2";
-					$rs  = $base->dbQuery($sql);
 					$sqli = $base->db->getInsertSql($rs, $record);
 					$ok = $base->dbquery($sqli);
 				} 
 				if ($prev_kfa_poak != $kode_poak) {
-					$record = array();
 					$record['lpkid'] = $base->dbGetOne("SELECT nextval('log_perubahan_kodeobat_lpkid_seq')");
 					$record['label'] = 'POAK';
 					$record['before'] = $prev_kfa_poak;
 					$record['after'] = $kode_poak;
-					$record['name_user'] = $base->dbGetOne("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'");
-					$record['create_id'] = $_SESSION['userdata']->pid;
-					$record['create_time'] = 'now()';
 
-					$sql = "SELECT * FROM log_perubahan_kodeobat WHERE 1=2";
-					$rs  = $base->dbQuery($sql);
 					$sqli = $base->db->getInsertSql($rs, $record);
 					$ok = $base->dbquery($sqli);
 				}
