@@ -1572,7 +1572,7 @@ class report_per_day extends modules
                 LEFT JOIN bill_patient_header g ON (a.bphid = g.bphid)
                 JOIN bill_patient h ON (a.bpid = h.bpid)
 
-								WHERE 1=1 AND a.bphid NOT IN (16,40,6,7,1,8)
+								WHERE 1=1 AND a.bphid NOT IN (16,40,6,7,1,8,17)
 								
 								$addsql
 								$add_sql2
@@ -1594,7 +1594,7 @@ class report_per_day extends modules
 								LEFT JOIN insurance_firm f ON (b.ifirm_id = f.ifirm_id)
 								LEFT JOIN bill_patient_header g ON (a.bphid = g.bphid)
 						  	JOIN bill_patient h ON (a.bpid = h.bpid)
-						WHERE 1=1 AND a.bphid NOT IN(16,40,6,7,1,8)
+						WHERE 1=1 AND a.bphid NOT IN(16,40,6,7,1,8,17)
 								
 								$addsql
 								$add_sql2
