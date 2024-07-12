@@ -60,6 +60,17 @@ function check_frm(frm)
 	var newk_id = frm.newk_id;
 	var newk = frm.newk;
 	var addnewc = frm.addnewc;
+
+	var today = '{VNOW}';
+  var input_date = frm.tgl1.value;
+
+  if(input_date > today){
+    alert('Tanggal Input Tidak Boleh Lebih Besar Dari Hari Ini !');
+    addnewc.value='Pilih';
+      addnewc.disabled=false;
+    return false;
+  }
+
 	if (newk.value == 7){
   	
 		if (newk_id.value==''){

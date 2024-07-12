@@ -17191,6 +17191,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			'JAMVIS'	=> $dis,
 			'HH'		=> $dp->get_combo_option_hour($this->get_var('hhh',date('H'))),
 			'II'		=> $dp->get_combo_option_minute($this->get_var('iii',date('i'))),
+			'VNOW' => date('d-m-Y'),
 		));
 
         if ($referrer == 'keuangan' && isset($_SESSION['keuangan_data']['step']) && $_SESSION['keuangan_data']['step'] != 'tbhkom')
