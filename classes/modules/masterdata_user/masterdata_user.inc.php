@@ -1603,6 +1603,7 @@ class MasterData_User extends Modules
         $notif_access_list = array(
             'upj_bpjs'      => 'Notif Tagihan Pelayanan Jaminan BPJS',
             'upj_non_bpjs'  => 'Notif Tagihan Pelayanan Jaminan Non BPJS',
+            'monitoring_igd'  => 'Notif Pasien IGD yang belum discharge / lanjut Rawat Inap setelah 6 Jam',
         );
 
         foreach ($notif_access_list as $notif_code => $notif_name)

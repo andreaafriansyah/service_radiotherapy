@@ -15,6 +15,26 @@ body {
         <span class="address">{RS CITY} - {RS PROVINSI}</span>
         <span class="address">Phone : {RS PHONE}</span>
     </div>
+
+    <div id="row-notif" style="float: left; width: 40%; display: none;">
+    <div class="card">
+        <div class="card-header">Notif</div>
+        <div class="card-content">
+            <ul class="noti">
+								<!-- BEGIN DYNAMIC BLOCK: row_notif -->
+								<li>
+										<div>
+												{VNOTIF_MSG}
+												{VNOTIF_GLINK}
+										</div>
+								</li>
+								<!-- END DYNAMIC BLOCK: row_notif -->
+            </ul>
+        </div>
+        <div class="card-footer">&nbsp;</div>
+    </div>
+    </div>
+
     <div id="siap_po" style="float: left; width: 40%;display: none;">
     <div class="card">
         <div class="card-header">Notif</div>
@@ -44,6 +64,10 @@ body {
 <script type="text/javascript">
 var j = $.noConflict(true);
 $(document).ready(function() {
+
+ 		if (parseInt('{LIST_NOTIF}') > 0) {
+			$('#row-notif').show();
+		}
 
     if ('{notif_ok_vk}' == 'true') {
         setInterval('refreshPage()', 30000);
@@ -81,6 +105,7 @@ $(document).ready(function() {
 
 					if (log > 0 && pmc_ri > 0 && pmc_rj > 0) alert(log_alert+pmc_ri_alert+pmc_rj_alert);
 
+					console.log(log_txt + pmc_ri_txt + pmc_rj_txt);
 					$('#content-notif').html(log_txt + pmc_ri_txt + pmc_rj_txt)
         }, 'json');
     }

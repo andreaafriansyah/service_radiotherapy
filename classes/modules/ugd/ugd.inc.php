@@ -29,11 +29,74 @@ class ugd extends Modules
     return $this;
 	}/*}}}*/
 
+	// {{{ sub_controller()
+
+	/**
+	 * Controller, sub command via HTTP GET/POST variables, for decrease xml
+	 * tags, on the layout file.
+	 *
+	 * @param object $base An instance of Base object.
+	 *
+	 * @access public
+	 */
+	function sub_controller(&$base)
+	{
+			$submenu = $this->get_var('cmd');
+			$function = 'sub_' . $submenu;
+			if (method_exists($this, $function) &&
+					(!eregi('controller', $submenu)))
+			{
+					$this->$function($base);
+			} else {
+					$this->sub_view_flow($base);
+			}
+	}
+
+	// }}}
+
 	function sub_view_flow($base)/*{{{*/
 	{
 		$tpl = $base->_get_tpl('module_flow.html');
 		$tpl->assign('IMG', 'instalasi gawat darurat');
 		$this->info_rs($base,$tpl);
+
+		$list_notif = 0;
+		if($this->S['userdata']->pid == 1) {
+			$tpl->defineDynamicBlock('row_notif');
+
+			// $notif_access = $_SESSION['userdata']->notif_access;
+			// if ($notif_access == '') $notif_access = array();
+			// if (in_array('upj_bpjs', $notif_access) || $_SESSION['userdata']->is_admin == 't')
+			if (true)
+			{
+				$sql = "SELECT count(a.regpid) AS data 
+					FROM regpatient a
+					LEFT JOIN regpatient b ON a.regpid = b.parent_regpid
+					WHERE 1=1
+						AND a.is_discharged IS NOT TRUE
+						AND a.current_dept_nr = 18
+						AND (EXTRACT(EPOCH FROM (now() - a.reg_date))::INTEGER / 3600) > 6
+					HAVING COUNT(b.regpid) < 1";
+				$jml = $base->dbGetOne($sql);
+
+				if ($jml > 0) {
+					$list_notif++;
+					$href = '?mod=ugd_nh&cmd=pop_alert_tindak_lanjut_igd&'.MYSID;
+					$msglink = '<br /><a href="'.$href.'" onclick="popFullScreen2(this.href);return false;">[ Lihat Data ]</a>';
+
+					$tpl->assignDynamic('row_notif', array(
+						'VNOTIF_MSG' 	=> $base->getLang('<font color="red" style="font-size: 10pt;" id="blink">Ada '.$jml.' pasien yang sudah teregistrasi lebih dari 6 jam dan belum discharge / lanjut rawat inap</font>'),
+						'VNOTIF_GLINK'	=> $msglink,
+					));
+					$tpl->parseConcatDynamic('row_notif');
+				}
+			}
+		}
+
+		$tpl->assign(array(
+			'LIST_NOTIF' => $list_notif,
+		));
+
 		$this->tpl =& $tpl;
 	}/*}}}*/
 
@@ -1043,6 +1106,51 @@ $findLatestSOAP->moveNext();
 
         $this->tpl = $tpl;
     } /*}}}*/  
+
+		function sub_pop_alert_tindak_lanjut_igd($base) /*{{{*/
+		{
+			$tpl = $base->_get_tpl('pop_alert_tindak_lanjut_igd.html');
+
+			$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+			$sql = "SELECT a.regpid, format_rm(a.pid) AS norm, a.no_reg, c.name_real AS nama_pasien,
+					get_age_tera(c.date_birth) AS umur, get_name(a.doctor_id) AS dpjp,
+					to_char(a.reg_date, 'DD-MM-YYYY HH:MI') AS reg_date,
+					get_duration_tera(a.reg_date) AS reg_duration
+				FROM regpatient a
+				LEFT JOIN regpatient b ON a.regpid = b.parent_regpid
+				LEFT JOIN person c ON a.pid = c.pid
+				WHERE 1=1
+					AND a.is_discharged IS NOT TRUE
+					AND a.current_dept_nr = 18
+					AND (EXTRACT(EPOCH FROM (now() - a.reg_date))::INTEGER / 3600) > 6
+				GROUP BY a.regpid, c.pid
+				HAVING COUNT(b.regpid) < 1
+				ORDER BY a.regpid";
+			$rs = $base->dbQuery($sql);
+			$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+			$tpl->defineDynamicBlock(array('row'));
+
+			if ($rs->EOF) {
+				$tpl->assign('row', '<tr><td align="center" colspan="99">Tidak ada data untuk ditampilkan...</td></tr>');
+			}
+
+			$no = 1;
+			while(!$rs->EOF) {
+				$tpl->assignDynamic('row', array(
+					'no' => $no++,
+				));
+				$tpl->assignDynamic('row', $rs->fields);
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}
+
+			$tpl->assign(array(
+				'TITLE' => 'List Pasien IGD Lebih Dari 6 Jam dan Belum Discharged / Lanjut Rawat Inap',
+			));
+
+			$this->tpl = $tpl;
+		} /*}}}*/
 }
 
 function getContents($str, $startDelimiter, $endDelimiter)
