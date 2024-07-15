@@ -434,7 +434,7 @@ class ugd extends Modules
     */
     function sub_ugd_view_wait($base)/*{{{*/
   	{
-		//$base->db->debug = true;
+			// if($this->S['userdata']->pid == 1) $base->db->debug = true;
     	$tpl = $base->_get_tpl("ugd_wait_list.html");
     	$tpl->defineDynamicBlock('row');
         $dp  = new dateparse;
@@ -516,13 +516,16 @@ class ugd extends Modules
                           date_part('hour',a.reg_date) >= e.start_hour AND
                           date_part('hour',a.reg_date) <= e.end_hour
                 LIMIT 1) AS jadwal,(cast(cast(a.reg_date as text) as date) = current_date) as wkt,c.title
-                FROM person c,  regpatient a, department b
-                WHERE 
-                  a.current_dept_nr=b.did AND a.pid=c.pid AND b.dept_code='ugd' 
+								, (COALESCE((SELECT FALSE FROM regpatient x WHERE x.referral_registration = a.regpid LIMIT 1), TRUE)
+									AND (EXTRACT(EPOCH FROM (now() - a.reg_date))::INTEGER / 3600) > 6) AS is_overtime
+                FROM person c
+								INNER JOIN regpatient a ON a.pid = c.pid
+								INNER JOIN department b ON a.current_dept_nr = b.did AND b.dept_code='ugd'
+                WHERE 1=1
             	  -- AND cast(cast(a.reg_date as text) as timestamp) > (NOW()- interval '7 days') 
-		  --AND a.is_discharged='f' 
-		  AND  a.is_in_dept != 't' AND a.ugd_type=1
-	 --         AND date(a.reg_date) BETWEEN '".$start."' AND '".$end."' 
+								-- AND a.is_discharged='f' 
+								AND a.is_in_dept != 't' AND a.ugd_type=1
+								-- AND date(a.reg_date) BETWEEN '".$start."' AND '".$end."' 
 		  $w_date
                   $addSQL
             	  ORDER BY a.reg_date DESC
@@ -579,6 +582,7 @@ class ugd extends Modules
                     'REGID'   => "&nbsp;". $this->get_medical_record_id($rs->fields['pid']),
                     'NOKUNJ'  => "&nbsp;". $this->get_admit_id($rs->fields['regpid']),
                     'TIME'    => "&nbsp;". $rs->fields['reg_date'],
+										'COLOR_CLASS' => $rs->fields['is_overtime'] == 't' ? 'bg-color-redLight' : '',
     			));
     			$tpl->parseConcatDynamic('row');
     			$rs->movenext();
@@ -1117,7 +1121,7 @@ $findLatestSOAP->moveNext();
 					to_char(a.reg_date, 'DD-MM-YYYY HH:MI') AS reg_date,
 					get_duration_tera(a.reg_date) AS reg_duration
 				FROM regpatient a
-				LEFT JOIN regpatient b ON a.regpid = b.parent_regpid
+				LEFT JOIN regpatient b ON a.regpid = b.referral_registration
 				LEFT JOIN person c ON a.pid = c.pid
 				WHERE 1=1
 					AND a.is_discharged IS NOT TRUE

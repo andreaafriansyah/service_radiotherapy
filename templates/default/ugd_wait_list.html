@@ -21,6 +21,15 @@ function do_submit_form(frm){
 
 </script>
 
+<style>
+.bg-color-redLight:nth-child(2n) {
+	background-color: #F9E4E4 !important;
+}
+.bg-color-redLight:hover {
+	background-color: #efbaba !important;
+}
+</style>
+
 <div class="general-container">
   
 <h1>{MSG}</h1>
@@ -87,9 +96,15 @@ function do_submit_form(frm){
     <thead>
         <tr>
             <th colspan="6" align="left">
+							<div style="display: inline">
                 <img src="images/data_medis.gif" width="17" > : <label>Catatan IGD</label>
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <img src="images/icon/discharge.gif" alt="Pasien Keluar" title="Pasien Keluar" width="16" height="16" border="0" align="absmiddle"> : <label>Pasien Keluar</label>
+								<div style="display: inline-block; margin-left: 12px;">
+									<div class="bg-color-redLight" style="display: inline-block; width: 16px; height: 16px; margin-right: 4px;"></div>
+									: Pasien lebih dari 6 jam dan belum lanjut Rawat Inap
+								</div>
+							</div>
             </th>
         </tr>
         <tr align="center"> 
@@ -103,7 +118,7 @@ function do_submit_form(frm){
     </thead>
     <tbody>
         <!-- BEGIN DYNAMIC BLOCK: row -->
-        <tr> 
+        <tr class="{COLOR_CLASS}"> 
             <td>{REGID}</td>
             <td>{NOKUNJ}</td>
             <td><a href="?mod=patient_select&cmd=view_detail&page=ugd&pid={PID}&regpid={REGPID}&{SID}"><!-- <img src="images/icon/{SEXIMG}" style="width: 20px;"  align="absmiddle"> -->{NAME}</a></td>
