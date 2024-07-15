@@ -8931,6 +8931,7 @@ class resep_pasien extends transaksi_farmasi
 						, (SELECT array_to_string(array_agg(y.ifirm_name), '<br>')
 							FROM regpatient_insurance x, insurance_firm y
 							WHERE x.ifirm_id = y.ifirm_id AND x.regpid = a.regpid) AS penjamin_cob -- TID 130555 penjamin_cob
+							,a.no_sep
         FROM regpatient a
         JOIN person b ON (a.pid=b.pid)
         JOIN department c ON (c.did=a.current_dept_nr) 
@@ -9001,6 +9002,7 @@ class resep_pasien extends transaksi_farmasi
         'vasal'   =>  $asal,
         'vtipe'   =>  $tipe,
         'vpenjamin' =>  $ifirm_name,
+				'vno_sep' => $rs->fields['no_sep'],
         'vpenjamin_cob' => $rs->fields['penjamin_cob'], // TID 130555 penjamin_cob
         'vdr_id'  =>  $rs->fields['dr_id'],
         'vdr_luar'  =>  $dr_luar,
@@ -9737,7 +9739,7 @@ class resep_pasien extends transaksi_farmasi
 								, (SELECT array_to_string(array_agg(y.ifirm_name), '<br>')
 									FROM regpatient_insurance x, insurance_firm y
 									WHERE x.ifirm_id = y.ifirm_id AND x.regpid = c.regpid) AS penjamin_cob -- TID 130555 penjamin_cob
-									,p.vip_position
+									,p.vip_position,c.no_sep
         FROM transaksi_daily a
             LEFT JOIN note_patient x ON a.kode_trans = x.kode_trans AND a.noreg = x.regpid
               JOIN regpatient c ON (a.noreg_new=c.no_reg)
@@ -9865,6 +9867,7 @@ class resep_pasien extends transaksi_farmasi
             'vtipe'       => $tipe,
           'vdept'       => $vdept,
           'vpenjamin'     => $ifirm_name,
+					'vno_sep'		=> $rs->fields['no_sep'],
           'vpenjamin_cob' => $rs->fields['penjamin_cob'], // TID 130555 penjamin_cob
           'vdr_id'      => $rs->fields['dr_id'],
           'vdr_luar'      => $dr_luar,
@@ -15106,7 +15109,7 @@ class resep_pasien extends transaksi_farmasi
 					, (SELECT array_to_string(array_agg(y.ifirm_name), '<br>')
 						FROM regpatient_insurance x, insurance_firm y
 						WHERE x.ifirm_id = y.ifirm_id AND x.regpid = c.regpid) AS penjamin_cob -- TID 130555 penjamin_cob
-						,p.vip_position
+						,p.vip_position,c.no_sep
         FROM transaksi_daily a
         JOIN regpatient c ON (a.noreg_new=c.no_reg)
         JOIN person e ON (a.kode_dr=e.pid AND is_doctor='t')
@@ -15252,6 +15255,7 @@ class resep_pasien extends transaksi_farmasi
           'vtipe'        => $tipe,
           'vdept'        => $vdept,
           'vpenjamin'      => $ifirm_name,
+					'vno_sep'			=> $rs->fields['no_sep'],
           'vpenjamin_cob'=> $rs->fields['penjamin_cob'], // TID 130555 penjamin_cob
           'vdr_id'       => $rs->fields['dr_id'],
           'vdr_luar'       => $dr_luar,

@@ -154,6 +154,7 @@ function whatOSthisMachine()
 		<input type="hidden" name="dept[{vno}]" id="dept[{vno}]" value="{vdept}">
 		<input type="hidden" name="hcid[{vno}]" id="hcid[{vno}]" value="{vhcid}">
 		<input type="hidden" name="penjamin[{vno}]" id="penjamin[{vno}]" value="{vpenjamin}">
+		<input type="hidden" name="no_sep[{vno}]" id="no_sep[{vno}]" value="{vno_sep}">
 		<input type="hidden" name="penjamin_cob[{vno}]" id="penjamin_cob[{vno}]" value="{vpenjamin_cob}"> <!-- TID 130555 penjamin_cob -->
 		<input type="hidden" name="dr_id[{vno}]" id="dr_id[{vno}]" value="{vdr_id}">
 		<input type="hidden" name="dr_luar[{vno}]" id="dr_luar[{vno}]" value="{vdr_luar}"> 
@@ -286,6 +287,10 @@ function doOnEnter(rowId, cellInd) {
 	var tipe = document.getElementById('tipe['+rowId+']').value;
 	var dept = document.getElementById('dept['+rowId+']').value;
 	var penjamin = document.getElementById('penjamin['+rowId+']').value;
+	var no_sep = document.getElementById('no_sep['+rowId+']').value;
+    if(no_sep != ''){
+      penjamin = penjamin + " - " + no_sep;
+    }
 	var penjamin_cob = document.getElementById('penjamin_cob['+rowId+']').value; // TID 130555 penjamin_cob
 	var dr_id = document.getElementById('dr_id['+rowId+']').value;
 	var dr_luar = document.getElementById('dr_luar['+rowId+']').value;
