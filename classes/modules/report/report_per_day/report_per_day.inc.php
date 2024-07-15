@@ -1530,7 +1530,7 @@ class report_per_day extends modules
 			$did = 5;
 		
 		$addsql  = "";
-		$add_sql2 ="AND date(h.bill_date) BETWEEN date('".$startX."') AND date('".$endX."')";
+		$add_sql2 ="AND date(a.input_date) BETWEEN date('".$startX."') AND date('".$endX."')";
 		if($pid!='') $addsql         .= " AND b.pid='".$pid."'";
 		if($noreg!='') $addsql        .= " AND b.no_reg='".$noreg."'";
 		if($nama_pasien!='') $addsql  .= " AND upper(c.name_real) like upper('%".$nama_pasien."%') OR  upper(b.nama_bebas) like upper('%".$nama_pasien."%')  ";
