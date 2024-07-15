@@ -37406,7 +37406,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					bb.reg_date, cc.class_name, gg.class_name AS kelas_diminta, hh.nama_kelas_jaminan,
 					get_effective_hcid(cc.hcid, bb.regpid) AS effective_hcid, ee.fgid, bb.doctor_id,
 					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)) AS lama_rawat,
-					SUM(ff.amount + ff.potongan) AS total_billing
+					SUM(ff.amount + ff.potongan) AS total_billing, response_bpjs
 				FROM regpatient bb
 				LEFT JOIN v_pbu_class_hrid aa ON bb.regpid = aa.regpid
 					AND aa.start_date::date < '{$start1}'::date AND DATE(aa.exit_date) >= '{$start1}'::date
@@ -37427,7 +37427,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END),
 					ee.ifirm_name, bb.referrer_notes, bb.doctor_id, dd.date_birth,
 					bb.reg_date, cc.class_name, gg.class_name, hh.nama_kelas_jaminan,
-					cc.hcid, ee.fgid, bb.doctor_id,
+					cc.hcid, ee.fgid, bb.doctor_id, response_bpjs,
 					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date))
 				ORDER BY cc.room_prefix, bb.regpid";
 
@@ -37468,7 +37468,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				GROUP BY bbb.regpid, bbb.ifirm_id, bbb.mrn, bbb.room_prefix, bbb.nama_pasien,
 					bbb.ifirm_name, bbb.diagnosa, bbb.nama_dokter, bbb.umur, bbb.reg_date,
 					bbb.class_name, bbb.kelas_diminta, bbb.nama_kelas_jaminan, bbb.effective_hcid,
-					bbb.fgid, bbb.doctor_id, bbb.lama_rawat, bbb.total_billing, mm.kdid
+					bbb.fgid, bbb.doctor_id, bbb.lama_rawat, bbb.total_billing, mm.kdid,
+					response_bpjs
 				HAVING count(ma.kdid) < 1
 				ORDER BY bbb.room_prefix, bbb.regpid";
 
@@ -37502,6 +37503,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			while(!$rs->EOF)
 			{
 				$curr_room = $rs->fields['room_prefix'];
+				$response_bpjs = json_decode($rs->fields['response_bpjs'], true);
+				$hak_kelas = strtoupper($response_bpjs['sep_vclaim_2.0']['peserta']['hakKelas']);
 				$tpl->assignDynamic('row', array(
 					'VROOM' => ($curr_room !== $last_room) ? '<tr><td class="label" colspan="17"><b>Unit: '.$curr_room.'</b></td></tr>' : '',
 				));
@@ -37509,7 +37512,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				if ($curr_room !== $last_room) $no = 0;
 				$no++;
 
-				$id_hak_kelas = $mst_id_hak_kelas[$rs->fields['nama_kelas_jaminan']];
+				$id_hak_kelas = $mst_id_hak_kelas[$hak_kelas];
 
 				$cond_0 = $cond_1 = $cond_2 = $cond_3 = false;
 				$cond_0 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 3'] && in_array($rs->fields['effective_hcid'], $hcid_kelas_2);
@@ -37550,7 +37553,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					* 5. kondisi lainnya
 					* 	$sisa_plafon = $inacbg - $rs->fields['total_billing'];
 				**/
-				if ($rs->fields['ifirm_id'] == $ifirm_bpjs && $rs->fields['nama_kelas_jaminan'] != '') {
+				if ($rs->fields['ifirm_id'] == $ifirm_bpjs && $id_hak_kelas != '') {
 					$sql = '';
 					$multiplier = 1;
 
