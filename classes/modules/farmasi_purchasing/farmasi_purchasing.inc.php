@@ -2957,7 +2957,10 @@ class farmasi_purchasing extends modules
     $disc_persen     = $this->get_var('disc_persen');
     $fre = $this->get_var('fre');
     $usage = $this->get_var('usage');
+    $usage_31 = $this->get_var('usage_31');
     $max_usage = $this->get_var('max_usage');
+    $po = $this->get_var('po');
+    $pr = $this->get_var('pr');
     $saldo = $this->get_var('saldo');
     $saldo_expired = $this->get_var('saldo_expired');
     $sisa_stok = $this->get_var('sisa_stok');
@@ -3046,7 +3049,10 @@ class farmasi_purchasing extends modules
         $keterangan_detail_pr = json_encode(array(
             'fre' => $fre[$id],
             'usage' => $usage[$id],
+            'usage_31' => $usage_31[$id],
             'max_usage' => $max_usage[$id],
+            'po' => $po[$id],
+            'pr' => $pr[$id],
             'saldo' => $saldo[$id],
             'saldo_expired' => $saldo_expired[$id],
             'saldo_gk' => $sisa_stok[$id],
