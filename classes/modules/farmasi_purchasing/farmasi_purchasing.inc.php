@@ -1856,7 +1856,7 @@ class farmasi_purchasing extends modules
        */
 
     //  if($this->S['userdata']->pid==1){
-     	$sql = "SELECT a.is_oot, a.is_askes,a.is_deplating_stok, a.kode_brg, a.nama_brg, get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga_beli,
+     	$sql = "SELECT a.is_oot, a.is_askes,a.is_depleting_stok, a.kode_brg, a.nama_brg, get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga_beli,
                 (CASE WHEN g.os_id IS NULL THEN a.harga_beli ELSE g.harga END) harga, (CASE WHEN g.os_id IS NULL THEN 0 ELSE g.disc_persen END) diskon_persen,
                 COALESCE(ss.volume_sisa, 0) AS sisa_stok, COALESCE(ss.stok_pakai, 0) AS stok_pakai, (CASE WHEN h.stok_min ISNULL THEN 0 ELSE h.stok_min END) AS stok_min,
                 h.stok_max, COALESCE(h.buffer, 0) AS buffer, (COALESCE(h.stok_max, 0) - COALESCE(ss.stok_sisa, 0) - COALESCE(tmp_pr.jumlah_app, 0) - COALESCE(tmp_po.jumlah_po, 0)) AS sisa_minmax,
@@ -1930,7 +1930,7 @@ class farmasi_purchasing extends modules
     }
     else // Reorder level
     {
-      $sql = "SELECT i.is_fixed_asset,a.is_oot, a.is_askes,a.is_deplating_stok, a.kode_brg, a.nama_brg, get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga,
+      $sql = "SELECT i.is_fixed_asset,a.is_oot, a.is_askes,a.is_depleting_stok, a.kode_brg, a.nama_brg, get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga,
                 (CASE WHEN g.stok_min ISNULL THEN 0 ELSE g.stok_min END) AS stok_min, g.stok_max, COALESCE(gg.volume_sisa, 0) AS sisa_stok
                 (CASE WHEN gg.stok_pakai ISNULL THEN 0 ELSE gg.stok_pakai END) AS stok_pakai
               FROM mst_barang a
