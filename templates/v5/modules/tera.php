@@ -213,7 +213,7 @@
       $is_inp = $rs_pat->fields['is_inpatient'];
       $none_regpid = $is_inp == 't' ? '' : 'none';
       $none_regpid_inp_igd = 'none';
-      if($rs_pat->fields['is_inpatient'] == 't' || $rs_pat->fields['current_dept_nr'] == 18) $none_regpid_inp_igd = '';
+      if($rs_pat->fields['is_inpatient'] == 't' || in_array($rs_pat->fields['current_dept_nr'], array(18,27,81,153))) $none_regpid_inp_igd = '';
       $pid = $rs_pat->fields['pid'];
       $regnum = $rs_pat->fields['no_reg'];
       $norm = $rs->fields['norm'];
