@@ -461,6 +461,10 @@ class ugd extends Modules
 	$rs_keluar = $base->dbQuery("SELECT 'ALL' as ket, 0 as id UNION ALL SELECT 'Sudah Keluar' as ket, 1 as id UNIOn ALL SELECT 'Belum Keluar' as ket, 2 as id");
         $cb_keluar = $rs_keluar->GetMenu2('rsk', $rsk, true, false, 0, 'class="textbox" id="rsk"');
 
+				$is_overtime = $this->get_var('is_overtime');
+				$rs_overtime = $base->dbQuery("SELECT 'ALL' as ket, '' as id UNION ALL SELECT 'Ya' as ket, 't' as id UNIOn ALL SELECT 'Tidak' as ket, 'f' as id");
+				$cb_overtime = $rs_overtime->GetMenu2('is_overtime', $is_overtime, false, false, 0, 'class="textbox" id="is_overtime"');
+
         $tpl->assign(array(
     		'MSG'   => $base->getLang("Daftar Tunggu Pasien IGD"),
             'NORED' => $base->getLang('No. Rekam Medis'),
@@ -484,6 +488,7 @@ class ugd extends Modules
             'tgl2' => $end,
 	    'Registrasi_pasien_sebelum_hari_ini'=>$base->getlang('Registrasi pasien sebelum hari ini'),
 	    'CBSTAT_KELUAR'             => $cb_keluar,
+	    'CBIS_OVERTIME'             => $cb_overtime,
         	));
     	if($nama!='')
             $addSQL = " AND LOWER(c.name_real) LIKE LOWER('%".$nama."%') ";
@@ -503,6 +508,11 @@ class ugd extends Modules
 	}else{
 		$addSQL .= "";
 	}
+
+	$is_overtime = $this->get_var('is_overtime');
+	if ($is_overtime != '') {
+		$addSQL .= " AND ".($is_overtime == 'f' ? 'NOT' : '')."(d.regpid IS NULL AND (EXTRACT(EPOCH FROM (now() - a.reg_date))::INTEGER / 3600) > 6)";
+	}
             
     	$sql = "SELECT
                 c.name_real,c.name_marga,a.pid,b.name_short,b.did,to_char(a.reg_date,'DD Mon YYYY HH24:MI:SS') AS reg_date,
@@ -521,6 +531,7 @@ class ugd extends Modules
                 FROM person c
 								INNER JOIN regpatient a ON a.pid = c.pid
 								INNER JOIN department b ON a.current_dept_nr = b.did AND b.dept_code='ugd'
+								LEFT JOIN regpatient d ON d.referral_registration = a.regpid
                 WHERE 1=1
             	  -- AND cast(cast(a.reg_date as text) as timestamp) > (NOW()- interval '7 days') 
 								-- AND a.is_discharged='f' 
