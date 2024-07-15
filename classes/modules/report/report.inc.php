@@ -37399,14 +37399,14 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			if ($this->get_var('init') == 't')
 				$addsql .= " AND 1=2";
 
-			$sql1 = "SELECT bb.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
+			$sql1 = "SELECT bb.pid, bb.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
 					(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END) AS nama_pasien,
 					ee.ifirm_name, bb.referrer_notes AS diagnosa,
 					get_name(bb.doctor_id) AS nama_dokter, get_age_tera(dd.date_birth) AS umur,
 					bb.reg_date, cc.class_name, gg.class_name AS kelas_diminta, hh.nama_kelas_jaminan,
 					get_effective_hcid(cc.hcid, bb.regpid) AS effective_hcid, ee.fgid, bb.doctor_id,
 					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)) AS lama_rawat,
-					SUM(ff.amount + ff.potongan) AS total_billing, response_bpjs
+					SUM(ff.amount + ff.potongan) AS total_billing, bb.referral_registration, hh.response_bpjs
 				FROM regpatient bb
 				LEFT JOIN v_pbu_class_hrid aa ON bb.regpid = aa.regpid
 					AND aa.start_date::date < '{$start1}'::date AND DATE(aa.exit_date) >= '{$start1}'::date
@@ -37423,11 +37423,11 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 						ELSE cc.start_booked::date < '{$start1}'::date AND bb.is_in_dept = 't' AND bb.is_discharged = 'f'
 					END)
 					$addsql
-				GROUP BY bb.regpid, bb.ifirm_id, format_rm(bb.pid), cc.room_prefix,
+				GROUP BY bb.pid, bb.regpid, bb.ifirm_id, format_rm(bb.pid), cc.room_prefix,
 					(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END),
 					ee.ifirm_name, bb.referrer_notes, bb.doctor_id, dd.date_birth,
 					bb.reg_date, cc.class_name, gg.class_name, hh.nama_kelas_jaminan,
-					cc.hcid, ee.fgid, bb.doctor_id, response_bpjs,
+					cc.hcid, ee.fgid, bb.doctor_id, bb.referral_registration, hh.response_bpjs,
 					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date))
 				ORDER BY cc.room_prefix, bb.regpid";
 
@@ -37453,7 +37453,11 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					END) AS total_billing
 					, ARRAY_TO_STRING(ARRAY_AGG('- '||ii.kode||' '||ii.nama), E'\n') AS icd10
 					, ARRAY_TO_STRING(ARRAY_AGG('- '||jj.kode||' '||jj.nama), E'\n') AS icd10_casemix
-					, mm.assesment
+					, (CASE
+						WHEN (mm.tgl_kunjungan IS NOT NULL AND mm.tgl_kunjungan > nn.diag_date) OR nn.diag_date IS NULL
+							THEN mm.assesment
+						ELSE nn.assesment
+					END) AS assesment
 				FROM (
 					--- SQL 1
 					{$sql1}
@@ -37463,14 +37467,19 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				LEFT JOIN icd10 ii ON ia.icdid = ii.icdid
 				LEFT JOIN patient_icd_eklaim ja ON ja.regpid = bbb.regpid
 				LEFT JOIN icd10 jj ON ja.icdid = jj.icdid
-				LEFT JOIN kunjungan_dokter mm ON mm.regpid = bbb.regpid AND mm.pid = bbb.doctor_id
-				LEFT JOIN kunjungan_dokter ma ON ma.regpid = bbb.regpid AND ma.pid = bbb.doctor_id AND mm.kdid < ma.kdid
-				GROUP BY bbb.regpid, bbb.ifirm_id, bbb.mrn, bbb.room_prefix, bbb.nama_pasien,
+				LEFT JOIN kunjungan_dokter mm ON mm.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND mm.status IS NULL
+				LEFT JOIN kunjungan_dokter ma ON ma.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND ma.status IS NULL AND mm.kdid < ma.kdid
+				LEFT JOIN ops_diagnosa nn ON nn.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND nn.is_perawat IS FALSE
+				LEFT JOIN ops_diagnosa na ON na.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND na.is_perawat IS FALSE AND nn.odid < na.odid
+				GROUP BY bbb.pid, bbb.regpid, bbb.ifirm_id, bbb.mrn, bbb.room_prefix, bbb.nama_pasien,
 					bbb.ifirm_name, bbb.diagnosa, bbb.nama_dokter, bbb.umur, bbb.reg_date,
 					bbb.class_name, bbb.kelas_diminta, bbb.nama_kelas_jaminan, bbb.effective_hcid,
-					bbb.fgid, bbb.doctor_id, bbb.lama_rawat, bbb.total_billing, mm.kdid,
-					response_bpjs
-				HAVING count(ma.kdid) < 1
+					bbb.fgid, bbb.doctor_id, bbb.lama_rawat, bbb.total_billing, bbb.referral_registration,
+					mm.kdid, nn.odid,
+					bbb.response_bpjs
+				HAVING 1=1
+					AND count(ma.kdid) < 1
+					AND count(na.odid) < 1
 				ORDER BY bbb.room_prefix, bbb.regpid";
 
 			$rs = $base->dbQuery($sql2);
@@ -37505,8 +37514,10 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$curr_room = $rs->fields['room_prefix'];
 				$response_bpjs = json_decode($rs->fields['response_bpjs'], true);
 				$hak_kelas = strtoupper($response_bpjs['sep_vclaim_2.0']['peserta']['hakKelas']);
+				$el_subtotal = ($last_room != '') ? '<tr><td colspan="17" class="label" align="right"><b>Total '.$last_room.': '.$no.' Pasien</b></td></tr>': '';
+				$vroom = ($curr_room !== $last_room) ? '<tr><td class="label" colspan="17"><b>Unit: '.$curr_room.'</b></td></tr>' : '';
 				$tpl->assignDynamic('row', array(
-					'VROOM' => ($curr_room !== $last_room) ? '<tr><td class="label" colspan="17"><b>Unit: '.$curr_room.'</b></td></tr>' : '',
+					'VROOM' => ($curr_room !== $last_room) ? $el_subtotal.$vroom : '',
 				));
 
 				if ($curr_room !== $last_room) $no = 0;
@@ -37584,7 +37595,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					'VNAMA_PASIEN'  => $rs->fields['nama_pasien'],
 					'VPENJAMIN'     => $rs->fields['ifirm_name'],
 					// 'VDIAGNOSA'     => $rs->fields['diagnosa'],
-					'VDIAGNOSA'     => $problem,
+					'VDIAGNOSA'     => nl2br($problem[0]),
 					'VICD10'				=> nl2br($rs->fields['icd10']),
 					'VICD10_UPJ'		=> $notes,
 					'VCOVER_CLASS' 	=> $rs->fields['nama_kelas_jaminan'],
@@ -37605,6 +37616,10 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$last_room = $rs->fields['room_prefix'];
 				$rs->MoveNext();
 			}
+
+			$tpl->assign(array(
+				'ROW_END' => $el_subtotal.'<tr><td colspan="17" class="label" align="right"><b>Total Seluruh Ruangan: '.$rs->RecordCount().' Pasien</b></td></tr>',
+			));
 
 			$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
 			$rspenjamin = $base->dbQuery($sql);
