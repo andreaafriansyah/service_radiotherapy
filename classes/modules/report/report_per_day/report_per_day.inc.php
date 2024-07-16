@@ -1533,7 +1533,7 @@ class report_per_day extends modules
 		$add_sql2 ="AND date(a.input_date) BETWEEN date('".$startX."') AND date('".$endX."')";
 		if($pid!='') $addsql         .= " AND b.pid='".$pid."'";
 		if($noreg!='') $addsql        .= " AND b.no_reg='".$noreg."'";
-		if($nama_pasien!='') $addsql  .= " AND upper(c.name_real) like upper('%".$nama_pasien."%') OR  upper(b.nama_bebas) like upper('%".$nama_pasien."%')  ";
+		if($nama_pasien!='') $addsql  .= " AND (upper(c.name_real) like upper('%".$nama_pasien."%') OR  upper(b.nama_bebas) like upper('%".$nama_pasien."%'))  ";
 		if($jenis!='') $addsql  .= " AND COALESCE(b.is_inpatient,'f')='".$jenis."'";
 		if($statusbill!='') $addsql  .= " AND a.bpid ".$statusbillsearch."";
 		if($tdkname!='') $addsql  .= " AND LOWER(a.description) LIKE LOWER('%$tdkname%') ";
