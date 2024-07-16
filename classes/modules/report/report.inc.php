@@ -37608,8 +37608,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					'VKELAS'        => $rs->fields['class_name'],
 					'VCHARGER_CLASS'=> $rs->fields['kelas_diminta'],
 					'VCOVER_CLASS' 	=> $rs->fields['nama_kelas_jaminan'],
-					'VTOTAL_BILLING'=> 'IDR '.$this->format_money($base, $rs->fields['total_billing'], false, 0),
-					'VSISA_PLAFON' 	=> ($sisa_plafon) ? 'IDR '.$this->format_money($base, $sisa_plafon, false, 0) : '-',
+					'VTOTAL_BILLING'=> $this->format_money($base, $rs->fields['total_billing'], false, 0),
+					'VSISA_PLAFON' 	=> ($sisa_plafon) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
 				));
 
 				$tpl->parseConcatDynamic('row');
