@@ -6616,7 +6616,7 @@ class radiologi extends modules
 
 		$sql = "SELECT a.romid, a.regpid, a.tgl_order, a.tgl_selesai AS status, a.status AS statuss, c.pid, b.nama_bebas, 
 					DATE_PART('hour',a.tgl_order) || ':' || DATE_PART('minute',a.tgl_order) AS waktu, a.is_cito, d.name_real AS confirm_by,
-					bb.status_bill, bb.is_closed, c.notif_wa,a.is_send_wa,fg.fgname,b.ifirm_id,a.is_sent_to_patient,TO_CHAR(a.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(a.sent_to_patient_user) as user_kirim_pasien, a.receiver_type, a.receiver_name,rs.jenis_periksa,per.name_real as pemeriksa
+					bb.status_bill, bb.is_closed, c.notif_wa,a.is_send_wa,fg.fgname,b.ifirm_id,a.is_sent_to_patient,TO_CHAR(a.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(a.sent_to_patient_user) as user_kirim_pasien, a.receiver_type, a.receiver_name,rs.jenis_periksa,per.name_real as pemeriksa,COALESCE(ins.ifirm_name,'UMUM') as penjamin
 				FROM radiologi_order_mst a
 				LEFT JOIN person per ON (a.tester_id = per.pid)
 				LEFT JOIN (SELECT a.romid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill,a.rsid
@@ -6801,7 +6801,7 @@ class radiologi extends modules
 		'VREGPID'		=> $rs->fields['regpid'],
 	//OTORISASINYA DIILANGIN KATANYA	'ONCLICK'		=> $rs->fields['statuss'] == 't' ? 'onclick="otorisasi(\''.$rs->fields['regpid'].'_'.$rs->fields['romid'].'\');return false;"' : '',
 		'ONCLICK'		=> '' ,
-		'VPEN'  			=> $rs->fields['penjamin'] == '' ? '<font><b>UMUM</b></font>' : '<font><b>'.$rs->fields['fgname'].'</b></font><br>'.$this->get_firm_name_by_reg($base, $rs->fields['regpid']),
+		'VPEN'  			=> $rs->fields['penjamin'],// == '' ? '<font><b>UMUM</b></font>' : '<font><b>'.$rs->fields['fgname'].'</b></font><br>'.$this->get_firm_name_by_reg($base, $rs->fields['regpid']),
 		'DISPSENTTO_PATIENT'	=> ($rs->fields['is_sent_to_patient']=='t')?"style='display:none;'":'',	
 		'VSTATUS_SENT'							=> ($rs->fields['is_sent_to_patient']=='t')
 			? "Hasil Sudah Di Berikan Ke ({$rs->fields['receiver_type']}) {$rs->fields['receiver_name']} Pada $jam_kirim_pasien Oleh $user_kirim_pasien"
