@@ -122,7 +122,7 @@ function sub_controller($base)/*{{{*/
       $keyword2 =  rtrim(strtolower($this->Q['keyword2']));
 
       $sql = "SELECT pid,name_real,name_marga, date_birth
-	  				,birth_place,sex,addr_str1, ifirm_id, old_rm
+	  				,birth_place,sex,addr_str1, ifirm_id, old_rm,COALESCE(mobile_nr,mobile_nr1) as no_hp,nat_id_nr as nik
 	  		  FROM person WHERE ";
       $sql.= " is_doctor='f' AND is_nurse='f' AND is_emp='f' AND pid > 1";
       
@@ -219,9 +219,9 @@ function sub_controller($base)/*{{{*/
       
       $tpl->assignDynamic('row', array(
       	'VNORM'   => $this->get_medical_record_id($rs->fields['pid']),
-		'VOLDRM'	=> ($rs->fields['old_rm']=='') ? '-' : $rs->fields['old_rm'],
-		'HREF'    => "?mod=perjanjian_baru&pid={$rs->fields['pid']}&cmd=janji_baru&".MYSID."",
-		'VSEX'    => $this->get_sex_image($rs->fields['sex']),
+				'VOLDRM'	=> ($rs->fields['old_rm']=='') ? '-' : $rs->fields['old_rm'],
+				'HREF'    => "?mod=perjanjian_baru&pid={$rs->fields['pid']}&cmd=janji_baru&".MYSID."",
+				'VSEX'    => $this->get_sex_image($rs->fields['sex']),
         'NAMA'     => ucwords($rs->fields['name_real']),
         'NAMA2'     => ucwords($rs->fields['name_marga']),
         'SEX'      => $base->getLang($this->get_sex($rs->fields['sex'])),
@@ -229,6 +229,9 @@ function sub_controller($base)/*{{{*/
         'BPLACE'   => "&nbsp;". $rs->fields['birth_place'],
         'BIRTH'    => "&nbsp;". $d->isodate2date($rs->fields['date_birth']),
         'PENJAMIN' => $penjamin,
+				'NIK' 		 => $rs->fields['nik'],
+				'NOTELP'	 => $rs->fields['no_hp'],
+				'VPID'		 => $rs->fields['pid'],
         //'PILIH'    => "<a href='?mod=perjanjian_baru&pid={$rs->fields['pid']}&cmd=janji_baru&".SID."'>".$base->getLang('Pilih')."</a>"
 	   ));
         
@@ -1271,7 +1274,7 @@ function _janji_ok($base,&$tpl) {
 					//'DDSID'=> ($peid) ? $rs_oldd->fields['dsid'] : (($this->get_var('dsid') =='' && $dsid !='')?$dsid:$this->get_var('dsid')),
           'SESI'    	=> $jstr . $strs,
           //'NOURUT'    => $nourut,
-		  'NOURUT'		=> ($peid) ? $rs_oldd->fields['no_urut'] : $nourutnya, //$this->curr_slot_time($base,$dsid,$jam_masuk),
+		  'NOURUT'		=> ($peid) ? ($nourutnya) ? $nourutnya : $rs_oldd->fields['no_urut'] : $nourutnya, //$this->curr_slot_time($base,$dsid,$jam_masuk),
 		  'VANTRI'  	=> $jml_antri,
 		  'JAM_MASUK'	=> $jam_masuk,
 	  	'time_slot' => $time_slot,
