@@ -71,7 +71,7 @@ class ugd extends Modules
 			{
 				$sql = "SELECT count(a.regpid) AS data 
 					FROM regpatient a
-					LEFT JOIN regpatient b ON a.regpid = b.parent_regpid
+					LEFT JOIN regpatient b ON a.regpid = b.referral_registration
 					WHERE 1=1
 						AND a.is_discharged IS NOT TRUE
 						AND a.current_dept_nr = 18
