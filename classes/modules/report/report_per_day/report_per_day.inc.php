@@ -4676,5 +4676,335 @@ class report_per_day extends modules
     $this->tpl = $tpl;
   } /*}}}*/
 
+	function sub_rekap_tindakan_pasien_bpjs($base) /*{{{*/
+	{
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+		$dp = new dateparse;
+		$is_print = $this->get_var('is_print');
+		$is_excel = $this->get_var('is_excel');
+		
+		if ($is_print == 't') {
+			$tpl = $base->_get_tpl('report_tindakan_pasien_bpjs_prn.html');
+
+			if ($is_excel == 't') {
+				$this->no_format_money =true;
+				
+				$tpl->defineDynamicBlock('print');
+				$tpl->assign('print','');
+
+				header('content-type: application/vnd.ms-excel');
+				header('Content-Disposition: attachment; filename=report_tindakan_pasien_bpjs'.$row.'.xls');
+			
+				$filename 	= $base->kcfg['basedir']."/images/style.css";
+				$fd 		= fopen ($filename, "r");
+				$css 		= fread ($fd, filesize ($filename));
+				fclose ($fd);
+				$tpl->assign('STYLE.CSS'	, $css);
+			}
+		} else {
+			$tpl = $base->_get_tpl('report_tindakan_pasien_bpjs.html');
+		}
+
+		$tpl->defineDynamicBlock('row');
+		
+		$start      	= $this->get_var('tgl1',date('d-m-Y'));		
+		$end        	= $this->get_var('tgl2',date('d-m-Y'));	
+		$tdkname      = $this->get_var('tdkname');	
+		$did      		= $this->get_var('did');
+		$norm	        = trim($this->get_var('norm'));
+		$noreg	      = trim($this->get_var('noreg'));	
+		$nama_pasien	= $this->get_var('nama_pasien');	
+		$jenis	      = $this->get_var('jenis');
+		$statusbill	  = $this->get_var('statusbill');
+		$ptiid	  = $this->get_var('ptiid');
+		$place = $this->get_var('place');
+		$startX = $dp->iddate2isodate($start);
+		$endX 	= $dp->iddate2isodate($end);
+		$pid		= str_replace("-","",$norm);
+		$ifirm_id = $this->get_var('ifirm_id');
+		$bphid = $this->get_var('bphid');
+
+		if($statusbill=='t'){
+			$chek3  = 'selected';
+			$chek4  = '';
+			$statusbillsearch = "IS NOT NULL";
+		}elseif($statusbill=='f'){
+			$chek3  = '';
+			$chek4  = 'selected';
+			$statusbillsearch = "IS NULL";
+		}	
+		
+		$addsql  = "";
+		$add_sql2 ="AND date(a.input_date) BETWEEN date('".$startX."') AND date('".$endX."')";
+		if($pid!='')
+			$addsql .= " AND b.pid='".$pid."'";
+
+		if($noreg!='')
+			$addsql .= " AND b.no_reg='".$noreg."'";
+
+		if($nama_pasien!='')
+			$addsql .= " AND upper(c.name_real) like upper('%".$nama_pasien."%') OR  upper(b.nama_bebas) like upper('%".$nama_pasien."%')  ";
+
+		if($jenis!='')
+			$addsql  .= " AND COALESCE(b.is_inpatient,'f')='".$jenis."'";
+
+		if($statusbill!='')
+			$addsql  .= " AND a.bpid ".$statusbillsearch."";
+
+		if($tdkname!='')
+			$addsql  .= " AND LOWER(a.description) LIKE LOWER('%$tdkname%') ";
+
+		if($did!='')
+			$addsql  .= " AND b.current_dept_nr = $did ";
+
+		if($ptiid!='')
+			$addsql  .= " AND d.ptiid = $ptiid ";
+
+		if ($bphid)
+			$addsql .= " AND a.bphid = ".$bphid;
+
+		if($ifirm_id != '') $addsql .= " AND b.ifirm_id = {$ifirm_id}";
+
+		# TOTAL JUMLAH TINDAKAN PASIEN
+
+			$totals = $base->dbGetone("SELECT count(*)
+				FROM bill_patient_row a 
+				LEFT JOIN regpatient b ON (a.regpid=b.regpid) 
+				LEFT JOIN person c ON (b.pid = c.pid)
+				LEFT JOIN patient_tindakan d ON (a.bill_id=d.ptid)
+				LEFT JOIN poly_tdk_list e ON (d.ptiid=e.ptiid)
+				LEFT JOIN insurance_firm f ON (b.ifirm_id = f.ifirm_id)
+				LEFT JOIN bill_patient_header g ON (a.bphid = g.bphid)
+				JOIN bill_patient h ON (a.bpid = h.bpid)
+				WHERE 1=1
+					AND a.bphid NOT IN (16,40,6,7,1,8,17)
+					AND f.ifirm_name ILIKE '%BPJS%'
+					AND a.description ILIKE ANY(SELECT param FROM mst_report_tdk_bpjs)
+				$addsql
+				$add_sql2
+			");
+
+		$tpl->assign('VJML_POL',$totals);
+
+		# END TOTAL JUMLAH TINDAKAN PASIEN
+
+		$sql = "SELECT DATE(h.bill_date) as tgl_bill,a.input_date as tgl_input,b.no_reg,b.pid,a.description as tdkname,
+				(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as namapasien, a.numcount as jml,
+				COALESCE(a.amount,0)+COALESCE(a.potongan,0) as harga, COALESCE(a.amount,0)+COALESCE(a.potongan,0)+COALESCE(discount,0) as harga_awal,
+				COALESCE(a.discount,0) as diskon, (CASE WHEN a.bpid IS NULL THEN 'Not Billed' ELSE 'Billed' END) as status,
+				COALESCE(f.ifirm_name,'PRIBADI') as penjamin, g.hdrname, b.no_sep, i.name_real AS nama_dokter,
+				(SELECT SUM(xx.amount+xx.potongan) FROM bill_patient_row xx WHERE xx.regpid = b.regpid) as total_billing
+			FROM bill_patient_row a 
+			LEFT JOIN regpatient b ON (a.regpid=b.regpid) 
+			LEFT JOIN person c ON (b.pid = c.pid)
+			LEFT JOIN patient_tindakan d ON (a.bill_id=d.ptid)
+			LEFT JOIN poly_tdk_list e ON (d.ptiid=e.ptiid)
+			INNER JOIN insurance_firm f ON (b.ifirm_id = f.ifirm_id)
+			LEFT JOIN bill_patient_header g ON (a.bphid = g.bphid)
+			JOIN bill_patient h ON (a.bpid = h.bpid)
+			LEFT JOIN person i ON (b.doctor_id = i.pid)
+			WHERE 1=1
+				AND a.bphid NOT IN(16,40,6,7,1,8,17)
+				AND f.ifirm_name ILIKE '%BPJS%'
+				AND a.description ILIKE ANY(SELECT param FROM mst_report_tdk_bpjs)
+			$addsql
+			$add_sql2
+			ORDER BY input_date,no_reg ASC";
+						
+		if ($is_print == 't') 
+		{
+			$rs = $base->dbQuery($sql);
+			
+			$i = 1;
+		}else{
+			$p = new TeraNavbar($base,'row');
+			// $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+			$max_row = 25;
+			$max_page = 20;
+			$rs = $p->Execute($sql,$max_row,$max_page);
+	
+			$l= "";
+			$links = $p->getlinks("all","on");
+			if(count($links) > 0)
+			{
+			  for ($y = 0; $y < count($links); $y++)
+			  {
+				$l .= $links[$y] ."&nbsp;&nbsp;"; 
+			  }
+			  $tpl->assign('PREVNEXT',$l);
+			}
+			else
+			{
+			  $tpl->assign('PREVNEXT','');
+			}
+			
+			$i = 1+($this->get_var('row')*$max_row);
+		}
+		
+		if($rs->EOF){
+			$tpl->assign('row',"<tr align='center'><td colspan=\"99\" bgcolor=\"#EEEEEE\"> Tidak Ada Data </td></tr>");
+		} else {
+			while(!$rs->EOF) {
+				$tpl->assignDynamic('row', array(
+					'NO'			    => $i++,
+					'VNOREG'   	  => $this->get_admit_key($rs->fields['no_reg']),
+					'VRM'   	    => $this->get_medical_record_id($rs->fields['pid']),
+					'VPASIEN'     => $rs->fields['namapasien'],
+					'VTDKNAME'    => $rs->fields['tdkname'],
+					'VPENJAMIN'   => $rs->fields['penjamin'],
+					'VJML'        => intval($rs->fields['jml']),
+					'VSTATUS'     => $rs->fields['status'],
+					'VHARGA'      => $this->format_money($base,$rs->fields['harga']),
+					'VHARGA_AWAL' => $this->format_money($base,$rs->fields['harga_awal']),
+					'VDISKON'     => $this->format_money($base,$rs->fields['diskon']),
+					'VTGLINPUT'   => $dp->dbtstamp2stringlong($rs->fields['tgl_input']),
+					'VTGLBILL'    => $dp->dbtstamp2string($rs->fields['tgl_bill']),
+					'VHDRNAME'    => $rs->fields['hdrname'],
+					'VSEP'				=> $rs->fields['no_sep'],
+					'VTOTAL_BILL'	=> $this->format_money($base,$rs->fields['total_billing']),
+					'VDPJP'				=> $rs->fields['nama_dokter'],
+				));
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}
+		}
+
+		$did = $this->get_var('did');
+		
+		//B: department combo ===========
+		$sqd = "SELECT c.name_short,c.did 
+			FROM poly_tdk_list a
+			INNER JOIN poly_tdk_list_sub BBB ON a.ptiid=BBB.ptiid
+			INNER JOIN poly_tdk_sub b ON BBB.ptsid=b.ptsid
+			INNER JOIN department c ON  c.did=b.did AND (c.is_dept_list <> '3' AND c.dept_type ='0')
+			WHERE c.is_del <> 't'
+			GROUP BY c.did,c.name_short ORDER BY c.name_short ASC";
+		$rd  = $base->dbquery($sqd);
+		$cb_dept = $rd->getMenu2('did', $did, true, 0, 0, "class=\"textbox\" id=\"did\" onchange=\"changeTreat();\"");
+		//E: department combo ===========
+
+		$addSQLTREAT = "";
+		if ($did)
+			$addSQLTREAT = "AND c.did = ".$did;
+
+		//B: tdkname combo ===========
+		$sql_tdk = "SELECT DISTINCT a.tdkname, a.ptiid 
+			FROM poly_tdk_list a
+			INNER JOIN poly_tdk_list_sub BBB ON a.ptiid=BBB.ptiid
+			INNER JOIN poly_tdk_sub b ON BBB.ptsid=b.ptsid
+			INNER JOIN department c ON  c.did=b.did AND (c.is_dept_list <> '3' AND c.dept_type ='0')
+			WHERE c.is_del <> 't' $addSQLTREAT
+			ORDER BY a.tdkname ASC";
+		$rs_tdk  = $base->dbquery($sql_tdk);
+		$cb_tdk = $rs_tdk->getMenu2('ptiid', $ptiid, true, 0, 0, "class=\"textbox\" id=\"ptiid\" ");
+		//E: tdkname combo ===========
+
+		//B: ifirm combo ===========
+		$sql_firm = "SELECT DISTINCT a.ifirm_name, a.ifirm_id FROM insurance_firm a ORDER BY a.ifirm_name ASC";
+		$rs_firm  = $base->dbquery($sql_firm);
+		$cb_firm = $rs_firm->getMenu2('ifirm_id', $ifirm_id, true, 0, 0, "class=\"textbox\" id=\"ifirm_id\" ");
+		//E: ifirm combo ===========
+
+		$arr_sid = explode("=",MYSID);
+
+		$sql_tdk = "SELECT DISTINCT b.hdrname, b.bphid
+			FROM bill_patient_row a, bill_patient_header b
+			WHERE a.bphid = b.bphid AND a.cost_jp <> 0
+			ORDER BY b.bphid";
+		$rs_tdk = $base->dbQuery($sql_tdk);
+		$cbtdk = $rs_tdk->GetMenu2('bphid', $bphid, true, false, 0, 'class="textbox" id="bphid"');
+
+		$tpl->assign(array(
+			'VMOD'				=> $this->get_var('mod'),
+			'TITLE'				=> $base->getLang('Laporan Tindakan Pasien Rawat Jalan BPJS'),
+			'SID'					=> MYSID,
+			'SID_K'				=> $arr_sid[0],
+			'SID_V'				=> $arr_sid[1],
+			'CBTIPETDK'   => $cbtdk,
+			'TGL1' 				=> $start,
+			'TGL2' 				=> $end,
+			'JENIS'    		=> $jenis,
+			'STBILL'    	=> $statusbill,
+			'NORM'    		=> $norm,
+			'NOREG'    		=> $noreg,
+			'NAMAPASIEN'  => $nama_pasien,
+			'TDKNAME'  		=> $tdkname,
+			'VDEPT'				=> $cb_dept,
+			'VTDK'				=> $cb_tdk,
+			'VFIRM'				=> $cb_firm,
+			'CHECK3'    	=> $chek3,
+			'CHECK4'    	=> $chek4,
+		));
+		
+		$this->tpl = $tpl;
+	} /*}}}*/
+
+	function sub_setup_mst_report_tdk_bpjs($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('setup_mst_report_tdk_bpjs.html');
+
+		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+		$rs = $base->dbQuery("SELECT * FROM mst_report_tdk_bpjs ORDER BY title ASC");
+		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+		$tpl->defineDynamicBlock(array('row'));
+
+		if ($rs->EOF) {
+			$tpl->assign('row', '<tr><td colspan="99" align="center">Tidak ada data untuk ditampilkan...</td></tr>');
+		}
+
+		while (!$rs->EOF) {
+			$tpl->assignDynamic('row', $rs->fields);
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		$this->tpl = $tpl;
+	} /*}}}*/
+
+	function sub_act_setup_mst_report_tdk_bpjs($base) /*{{{*/
+	{
+		$act = $this->get_var('act');
+		$mrtbid = intval($this->get_var('mrtbid'));
+		$base->db->beginTrans();
+
+		if ($act == 'insert') {
+			$aksi = 'simpan';
+			$record = array(
+				'title' => $this->get_var('title'),
+				'param' => $this->get_var('param'),
+				'create_id' => $this->S['userdata']->pid,
+			);
+			$rs = $base->dbQuery("SELECT * FROM mst_report_tdk_bpjs WHERE 1=2");
+			$sql = $base->db->getInsertSQL($rs, $record);
+			$ok = $base->dbQuery($sql);
+		} else if ($act == 'delete') {
+			$aksi = 'hapus';
+			$ok = $base->db->Execute("DELETE FROM mst_report_tdk_bpjs WHERE mrtbid = ?", array($mrtbid));
+		} else {
+			die('UNKNOWN ACTION');
+		}
+
+		if ($base->db->debug) {
+			$base->db->rollbackTrans();
+			die('DEBUG');
+		}
+
+		if (!$ok) {
+			$base->db->rollbackTrans();
+			$msg = 'Data gagal di'.$aksi.'!';
+		} else {
+			$base->db->commitTrans();
+			$msg = 'Data berhasil di'.$aksi.'!';
+		}
+
+		die('<script>
+			alert(\''.$msg.'\');
+			window.history.back(-1);
+		</script>');
+
+	} /*}}}*/
+
 }
 ?>

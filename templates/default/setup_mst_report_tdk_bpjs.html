@@ -1,0 +1,109 @@
+<!-- START setup_mst_report_tdk_bpjs.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+	.dataTables_info {
+		padding: 10px 8px;
+	}
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+    let table_target = $('#table_target').DataTable({
+      scrollY : '50vh',
+      dom : 'rti',
+			paging: false,
+    });
+
+		$('#search').on('keyup', function () {
+			table_target.search(this.value).draw();
+		});
+  });
+</script>
+<style>
+
+.listing table td {
+	text-transform: none !important;
+}
+</style>
+
+<div class="general-container">
+	<form method="post" action="?mod=report_per_day&cmd=act_setup_mst_report_tdk_bpjs&act=insert" class="forms">
+		<input type="hidden" name="sbid" value="{sbid}">
+		<header>{{Masterdata Tindakan Pasien BPJS}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="hlf">
+				<div>
+					<label>{{Judul}}</label>
+					<input type="text" name="title" id="title" value="" required>
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>{{Query Parameter}}</label>
+					<input type="text" name="param" id="param" value="" required>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" type="button" name="Tutup" value="{{Tutup}}" onclick="window.close();" />
+			<input class="btn btn-primary" type="submit" name="Submit" value="{{Simpan}}"  />
+		</footer>
+	</form>
+
+	<div class="listing">
+		<form action="#" class="forms" onsubmit="return false;">
+			<div class="padding-10 form-bg">
+				<fieldset>
+					<div>
+						<label>{{Cari}}</label>
+						<input type="text" name="search" id="search" value="">
+					</div>
+				</fieldset>
+			</div>
+
+			<table id="table_target" class="typ1 strp" width="100%">
+				<thead>
+					<tr>
+						<th width="40%">Judul</th>
+						<th width="40%">Query Parameter</th>
+						<th width="20%"></th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr>
+						<td>{title}</td>
+						<td>{param}</td>
+						<td align="center">
+							<button class="btn btn-danger" title="hapus"
+								onclick="window.location.assign('index.php?mod=report_per_day&cmd=act_setup_mst_report_tdk_bpjs&mrtbid={mrtbid}&act=delete');">
+								DELETE
+							</button>
+						</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row -->
+				</tbody>
+			</table>
+		</form>
+	</div>
+</div>
+<!-- END setup_mst_report_tdk_bpjs.html -->

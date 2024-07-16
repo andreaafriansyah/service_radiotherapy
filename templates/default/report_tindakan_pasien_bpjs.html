@@ -1,0 +1,208 @@
+<!-- B:report_tindakan_pasien.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+
+<script type="text/javascript">
+	function printHandler() {
+		let url = 'printnew.php?'+$('#frm_srch').serialize()+'&is_print=t';
+		if (mode == 'excel') url += '&is_excel=t';
+
+		popFullScreen2(url);
+	}
+
+	function setupHandler(mode) {
+		let url = 'index.php?mod=report_per_day&cmd=setup_mst_report_tdk_bpjs';
+		popFullScreen2(url);
+	}
+
+	function changeDept () {
+		var jenis = frm_srch.jenis.value;
+
+		$.post('?mod=report_per_day&cmd=get_combo_dept', { is_inp: jenis},
+			function(data) {
+				$('#td_dept').html(data[0].combo);
+			}, 'json'
+		);
+
+		changeTreat();
+	}
+
+	function changeTreat () {
+		var did = frm_srch.did.value;
+
+		$.post('?mod=report_per_day&cmd=get_combo_treat', { did: did},
+			function(data) {
+				$('#td_treat').html(data[0].combo);
+			}, 'json'
+		);
+	}
+
+	$(document).ready(function () {
+		$('#ptiid, #did, #dead_place, #ifirm_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<div class="general-container">
+
+	<form name="frm_srch" id="frm_srch" class="forms" action="?" method="GET">
+		<header>Filter</header>
+		<input type="hidden" name="mod" id="mod" value="{VMOD}">
+		<input type="hidden" name="cmd" id="cmd" value="rekap_tindakan_pasien_bpjs">
+		<input type="hidden" name="{SID_K}" id="{SID_K}" value="{SID_V}">
+
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">Periode Input Tindakan</label>
+					<input class="float" style="width: 30%" id="tgl1" type="text" value="{TGL1}" readonly="readonly" maxlength="10" size="10" name="tgl1">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 10px;">s/d</span>
+					<input class="float" style="width: 30%" id="tgl2" type="text" value="{TGL2}" readonly="readonly" maxlength="10" size="10" name="tgl2">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>No RM</label>
+					<input type="text" name="norm" value="{NORM}" size="10">
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>No Registrasi</label>
+					<input type="text" name="noreg" value="{NOREG}" size="10">
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>Nama Pasien</label>
+					<input type="text" name="nama_pasien" value="{NAMAPASIEN}" size="40">
+				</div>
+			</fieldset>
+			<div class="clear-fix"></div>
+			<fieldset class="hlf">
+				<div>
+					<label>Nama Tindakan</label>
+					<i style="display:none" id="td_treat">{VTDK}</i>
+					<input type="text" name="tdkname" value="{TDKNAME}" >
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Penjamin}}</label>
+					<i id="td_firm">{VFIRM}</i>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Poliklinik</label>
+					<i d="td_dept">{VDEPT}</i>
+				</div>
+			</fieldset>
+			<div class="clear clear-fix"></div>
+			<fieldset class="sxt">
+				<div>
+					<label>Status Bill</label>
+					<select name="statusbill">
+						<option value="">All</option>
+						<option value="t" {CHECK3}>Billed</option>
+						<option value="f" {CHECK4}>Not Billed</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+      	<div>
+        	<label>Tipe Tindakan</label>
+          {CBTIPETDK}
+        </div>
+      </fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btn_preview" id="btn_preview" value="Preview" onClick="printHandler('print');">
+				<input class="btn btn-default" type="button" name="btn_excel" id="btn_excel" value="Excel" onClick="printHandler('excel');">
+				<input class="btn btn-default" type="button" name="btn_setup" id="btn_setup" value="Setup Tindakan" onClick="setupHandler();">
+			</div>
+			<input class="btn btn-primary" type="submit" name="btn_submit" id="btn_submit" value="Cari">
+		</footer>
+	</form>
+
+	<div class="listing">
+		<table width="100%" class="typ1 strp">
+			<div class="header">{TITLE}</div>
+			<thead>
+				<tr>
+					<th width="20">No</th>
+					<th width="70">Tgl Input</th>
+					<th width="70">Tgl Bill</th>
+					<th width="70">No Reg</th>
+					<th width="140">SEP</th>
+					<th width="70">No RM</th>
+					<th align="left">Nama Pasien</th>
+					<th>Penjamin</th>
+					<th>Nama Tindakan</th>
+					<th>Jenis Komponen</th>
+					<th width="70">Jml Item</th>
+					<th width="100">Harga</th>
+					<th width="100">Diskon</th>
+					<th width="100">Harga Stlh Diskon</th>
+					<th width="100">Total Billing</th>
+					<th width="100">DPJP</th>
+					<!--th width="100">Status Bill</th-->
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{NO}</td>
+					<td align="center">{VTGLINPUT}</td>
+					<td align="center">{VTGLBILL}</td>
+					<td align="center">{VNOREG}</td>
+					<td align="center">{VSEP}</td>
+					<td align="center">{VRM}</td>
+					<td>{VPASIEN}</td>
+					<td>{VPENJAMIN}</td>
+					<td>{VTDKNAME}</td>
+					<td>{VHDRNAME}</td>
+					<td align="center">{VJML}</td>
+					<td align="right">{VHARGA_AWAL}</td>
+					<td align="right">{VDISKON}</td>
+					<td align="right">{VHARGA}</td>
+					<td align="right">{VTOTAL_BILL}</td>
+					<td align="left">{VDPJP}</td>
+					<!--td align="center">{VSTATUS}</td-->
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>  
+			<tfoot>
+				<tr>
+					<td colspan="99"><strong>Total Tindakan Pasien : {VJML_POL}</strong></td>
+				</tr>
+				<tr>
+					<td colspan="99" class="paging">{PREVNEXT}</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+
+</div>
+<!-- E:report_tindakan_pasien.html -->
