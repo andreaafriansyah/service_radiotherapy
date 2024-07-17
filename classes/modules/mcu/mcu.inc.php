@@ -7628,28 +7628,33 @@ class mcu extends modules
 
             //$this->my_print_r($mcu_paket_tarif_array);
 
+						$fgid_array = $base->dbGetOne("SELECT string_agg(fgid::varchar, ',') FROM firm_group");
+						$fgid_array = explode(',', $fgid_array);
+
             foreach ($mcu_paket_tarif_array as $mympid => $tarif) 
             {
-              $record3['mpid'] = $mympid;
-              $record3['fgid'] = 1;
-              $record3['tarif'] = $tarif;
+							foreach ($fgid_array as $fgid) {
+								$record3['mpid'] = $mympid;
+								$record3['fgid'] = $fgid;
+								$record3['tarif'] = $tarif;
 
-              $cekmptid = $base->dbGetone("SELECT mptid FROM mcu_paket_tarif WHERE fgid = 1 AND mpid =".$mympid);
-              if($cekmptid=='') // insert
-              {
-                $sqli = $base->db->getInsertSql($rs_paket_tarif, $record3);
-              }
-              else // update
-              {
-                $rs_paket_tarif_update = $base->dbquery("SELECT * FROM mcu_paket_tarif WHERE mptid = ".$cekmptid);
-                $sqli = $base->db->getupdateSql($rs_paket_tarif_update, $record3);                             
-              }
+								$cekmptid = $base->dbGetone("SELECT mptid FROM mcu_paket_tarif WHERE fgid = {$fgid} AND mpid =".$mympid);
+								if($cekmptid=='') // insert
+								{
+									$sqli = $base->db->getInsertSql($rs_paket_tarif, $record3);
+								}
+								else // update
+								{
+									$rs_paket_tarif_update = $base->dbquery("SELECT * FROM mcu_paket_tarif WHERE mptid = ".$cekmptid);
+									$sqli = $base->db->getupdateSql($rs_paket_tarif_update, $record3);
+								}
 
-              if($ok) // jika ok 
-              {
-                if($sqli!='')
-                  $ok = $base->dbquery($sqli);
-              }
+								if($ok) // jika ok
+								{
+									if($sqli!='')
+										$ok = $base->dbquery($sqli);
+								}
+							}
             }
           }
         }
