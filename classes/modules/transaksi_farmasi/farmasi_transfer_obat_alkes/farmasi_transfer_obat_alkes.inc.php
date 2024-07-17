@@ -3021,6 +3021,37 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         {
           if(!$ok) break;
 
+          if ($kode_spbgk != '')
+          {
+            $rs_asli = $base->dbQuery("SELECT b.isikecil, a.banyak FROM spb_gudang_kecil_d a, barang_satuan b
+							WHERE 1=1
+								AND a.kode_brg = b.kode_brg
+								AND a.kode_satuan = b.kode_satuan
+								AND a.kode_spbgk = '$kode_spbgk' AND a.kode_brg = '".$kode_brg[$id]."'");
+						$jum_asli = $rs_asli->fields['banyak'];
+						$isikecil_asli = $rs_asli->fields['isikecil'];
+
+            if ($jum_kirim[$id] != $jum_asli) $is_done = false;
+
+            $kode_po_d = $base->dbGetone("SELECT kode_po_d FROM spb_gudang_kecil_d WHERE kode_spbgk = '$kode_spbgk' AND kode_brg = '".$kode_brg[$id]."'");
+            if ($kode_po_d != '') $jumlah_item_transfer_from_amprah += 1;
+
+						//cek sisa permintaan
+						$terkirim = $base->dbGetOne("SELECT SUM(vol) FROM gl_transdetail
+							WHERE 1=1
+								AND gttid = 52
+								AND kode_gk = -3
+								AND gttid_sub_type = 'temp_transfer'
+								AND kode_brg = '{$kode_brg[$id]}'
+								AND other_reff_code = '{$kode_spbgk}'");
+
+						if (floatval($jum_asli*$isikecil_asli) - floatval($jum_kirim[$id]*$isikecil[$id]) - floatval($terkirim) < 0) {
+							$ok = false;
+              $msg_error = 'Item ['.$kode_brg[$id].'] akan/sudah dikirim melebihi permintaan. Pastikan jumlah barang yang dikirim sudah sesuai dan masih dapat diproses!';
+							break;
+						}
+          }
+
           //cek stok real
           $rscc = $base->dbquery("SELECT SUM(aa.vol) AS stok, get_avg_value_new('{$kode_brg[$id]}', '{$kode_satuan[$id]}') as myavg
                                   FROM inventory_daily aa
@@ -3033,15 +3064,6 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
               $ok        = false;
               $msg_error = 'Stok item ['.$kode_brg[$id].'] tidak mencukupi. Stok tersedia = '.$stok.'. (Jika ada stok expired, hanya bisa di transfrer ke Gudang Utama)';
               break;
-          }
-
-          if ($kode_spbgk != '')
-          {
-            $jum_asli = $base->dbGetone("SELECT banyak FROM spb_gudang_kecil_d WHERE kode_spbgk = '$kode_spbgk' AND kode_brg = '".$kode_brg[$id]."'");
-            if ($jum_kirim[$id] != $jum_asli) $is_done = false;
-
-            $kode_po_d = $base->dbGetone("SELECT kode_po_d FROM spb_gudang_kecil_d WHERE kode_spbgk = '$kode_spbgk' AND kode_brg = '".$kode_brg[$id]."'");
-            if ($kode_po_d != '') $jumlah_item_transfer_from_amprah += 1;
           }
 
           //gudang asal
@@ -4663,7 +4685,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
            WHERE status<>'0' $addSQL
 	   ORDER BY a.tgl_spbgk DESC, a.kode_spbgk DESC";*/
       $sql = "SELECT a.kode_spbgk,a.tgl_spbgk,a.kode_gk,a.kode_gk_tujuan,a.petugas_peminta, b.otoritas_d As nama_ruang , c.otoritas_d As nama_ruang_tujuan
-      , COALESCE(SUM(f.banyak), 0) AS jum_banyak
+			, COALESCE(SUM(f.banyak*fa.isikecil), 0) AS jum_banyak
       , (SELECT COALESCE(SUM(ag.vol),0) AS jum_kirim FROM gl_transdetail ag
         WHERE ag.gttid=52 AND ag.kode_brg NOTNULL AND a.kode_gk NOTNULL
           AND ag.reff_date NOTNULL AND ag.kode_satuan NOTNULL AND ag.vol NOTNULL
@@ -4682,6 +4704,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   			order by g.approval_time desc limit 1) AS approval_time,a.kode_po
       FROM spb_gudang_kecil a
       	INNER JOIN spb_gudang_kecil_d f ON (f.kode_spbgk=a.kode_spbgk)
+      	INNER JOIN barang_satuan fa ON (f.kode_brg = fa.kode_brg AND f.kode_satuan = fa.kode_satuan)
 				/*INNER JOIN history_approval_amprah_new g ON (f.kode_po_d = g.kode_po_d)*/ /*tid=129951, ganti pake subquery*/
         INNER JOIN mst_otoritas_d b ON (a.kode_gk=b.kode_otoritas_d)
         INNER JOIN mst_otoritas_d c ON (a.kode_gk_tujuan=c.kode_otoritas_d)
@@ -4696,7 +4719,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                 ON(d.other_reff_code=a.kode_spbgk AND f.kode_brg=d.kode_brg)
       WHERE --status<>'0' 
       1=1
-      AND (f.banyak > d.jum_kirim OR d.jum_kirim IS NULL) 
+      AND ((f.banyak*fa.isikecil) > d.jum_kirim OR d.jum_kirim IS NULL)
       AND f.is_approve!='t' $addSQL
       AND f.status_approval_amprah = 1
       GROUP BY /*g.approval_by,g.approval_time,*/ /*tid=129951, ganti pake subquery*/
@@ -5062,9 +5085,9 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 
     $sql="SELECT a.kode_brg, a.kode_satuan AS satuan_amprah, b.kode_satuan AS satuan_default, a.kode_spbgk
                     , (a.banyak-(SUM(COALESCE(ss.jum_kirim,0))/e.isikecil)) as banyak, (a.banyak*e.isikecil) AS jum_konversi,
-                    b.nama_brg, MAX(get_item_qty(a.kode_brg,{$kode_gk},b.kode_satuan,DATE(NOW()),false)) AS stok, SUM(ss.jum_kirim) AS jum_kirim, e.isikecil, (a.banyak-(SUM(COALESCE(ss.jum_kirim,0))/e.isikecil)) AS jum_belum, d.coa_inv, d.is_cost_center, d.coa_ciu as coa_cogs
+                    b.nama_brg, MAX(get_item_qty(a.kode_brg,{$kode_gk},b.kode_satuan,DATE(NOW()),false)) AS stok, SUM(COALESCE(ss.jum_kirim,0)/e.isikecil) AS jum_kirim, e.isikecil, (a.banyak-(SUM(COALESCE(ss.jum_kirim,0))/e.isikecil)) AS jum_belum, d.coa_inv, d.is_cost_center, d.coa_ciu as coa_cogs
                     ,f.stok_min,f.stok_max, SUM(g.volume_sisa) AS stok_tujuan
-                    , (SELECT COALESCE(SUM(ag.vol),0) AS jum_kirim FROM gl_transdetail ag
+                    , (SELECT SUM(COALESCE(ag.vol,0)/e.isikecil) AS jum_kirim FROM gl_transdetail ag
                       WHERE ag.gttid=52 AND ag.kode_brg NOTNULL AND ag.kode_gk NOTNULL
                         AND ag.reff_date NOTNULL AND ag.kode_satuan NOTNULL AND ag.vol NOTNULL
                         AND ag.vol >0 AND ag.gttid_sub_type IS NOT NULL

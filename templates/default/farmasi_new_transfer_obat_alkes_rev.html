@@ -224,7 +224,7 @@
                 return false;
             }
 
-            if((parseFloat(jum_minta[i].value)<=0) || ((parseFloat(jum_minta[i].value) - parseFloat(jum_belum_konfirmasi[i].value))<parseFloat(jum_kirim[i].value))){
+            if((parseFloat(jum_minta[i].value)<=0) || (parseFloat(jum_minta[i].value) < parseFloat(jum_kirim[i].value))){
                 alert(nama_brg[i].value+' melebihi jumlah permintaan ');
                 document.getElementById('btnpesan').value = 'Simpan';
                 document.getElementById('btnpesan').disabled = false;

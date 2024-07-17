@@ -178,7 +178,7 @@ $(document).ready(function()
 							stok = parseInt(stok.formatMoney(0,'.',''));
 							
 							if(parseFloat(hasil[i].jum_belum) > 0)
-								window.opener.addItem(hasil[i].coa_inv,hasil[i].coa_cogs,hasil[i].is_cost_center,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].satuan_amprah,hasil[i].satuan_default,'',stok,hasil[i].jum_belum,hasil[i].jum_konversi,'amprah',hasil[i].stok_min,hasil[i].stok_max,hasil[i].stok_tujuan,'',hasil[i].isikecil, hasil[i].jum_belum_konfirmasi);
+								window.opener.addItem(hasil[i].coa_inv,hasil[i].coa_cogs,hasil[i].is_cost_center,hasil[i].kode_brg,hasil[i].nama_brg,hasil[i].satuan_amprah,hasil[i].satuan_default,'',stok,parseFloat(hasil[i].jum_belum),hasil[i].jum_konversi,'amprah',hasil[i].stok_min,hasil[i].stok_max,hasil[i].stok_tujuan,'',hasil[i].isikecil, parseFloat(hasil[i].jum_belum_konfirmasi));
 						}
 						window.close();
 					} else {
