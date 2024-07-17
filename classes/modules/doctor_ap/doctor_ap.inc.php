@@ -2110,15 +2110,15 @@ class doctor_ap extends modules
   		$rs_min->moveNext();
   	}
     
-    $cb_coa_al_1 = $rs_coa_al->getMenu2('coaid_al[-1]', $coaid_al[-1], false, false, 0, 'class="combobox" '); $rs_coa_al->moveFirst();
-  	$cb_coa_al_2 = $rs_coa_al->getMenu2('coaid_al[-2]', $coaid_al[-2], false, false, 0, 'class="combobox" '); $rs_coa_al->moveFirst();
-  	$cb_coa_al_3 = $rs_coa_al->getMenu2('coaid_al[-3]', $coaid_al[-3], false, false, 0, 'class="combobox" '); $rs_coa_al->moveFirst();
-  	$cb_coa_al_4 = $rs_coa_al->getMenu2('coaid_al[-4]', $coaid_al[-4], false, false, 0, 'class="combobox" '); $rs_coa_al->moveFirst();
-  	$cb_coa_al_5 = $rs_coa_al->getMenu2('coaid_al[-5]', $coaid_al[-5], false, false, 0, 'class="combobox" '); $rs_coa_al->moveFirst();
+    $cb_coa_al_1 = $rs_coa_al->getMenu2('coaid_al[-1]', $coaid_al[-1], true, false, 0, 'class="combobox" id="coaid_al[-1]"'); $rs_coa_al->moveFirst();
+  	$cb_coa_al_2 = $rs_coa_al->getMenu2('coaid_al[-2]', $coaid_al[-2], true, false, 0, 'class="combobox" id="coaid_al[-2]"'); $rs_coa_al->moveFirst();
+  	$cb_coa_al_3 = $rs_coa_al->getMenu2('coaid_al[-3]', $coaid_al[-3], true, false, 0, 'class="combobox" id="coaid_al[-3]"'); $rs_coa_al->moveFirst();
+  	$cb_coa_al_4 = $rs_coa_al->getMenu2('coaid_al[-4]', $coaid_al[-4], true, false, 0, 'class="combobox" id="coaid_al[-4]"'); $rs_coa_al->moveFirst();
+  	$cb_coa_al_5 = $rs_coa_al->getMenu2('coaid_al[-5]', $coaid_al[-5], true, false, 0, 'class="combobox" id="coaid_al[-5]"'); $rs_coa_al->moveFirst();
 
 	for ($i=-1;$i>=-5;$i--)
     {
-		$cb_coa_al_ap[$i] = $rs_coa_al->getMenu2('coaid_al_ap['.$i.']', $coaid_al_ap[$i], false, false, 0, 'class="combobox" '); 
+		$cb_coa_al_ap[$i] = $rs_coa_al->getMenu2('coaid_al_ap['.$i.']', $coaid_al_ap[$i], true, false, 0, 'class="combobox" id="coaid_al_ap['.$i.']" '); 
 		
 		if ( $i > -5 ) $rs_coa_al->moveFirst();
 		

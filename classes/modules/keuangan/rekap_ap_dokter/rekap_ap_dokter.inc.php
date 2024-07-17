@@ -416,12 +416,12 @@ class rekap_ap_dokter extends keuangan
 	
 	$sql1 = "SELECT a.bpid,a.bill_date, 
 					SUM(b.potongan+b.amount) as tagihan,
-					SUM(b.cost_dr-b.selisih_dr+b.selisih_dr_plus) as cost_dr,
+					SUM(COALESEC(b.cost_dr,0)-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus:0)) as cost_dr,
 					-- SUM(CASE WHEN b.is_gross_net ='t' THEN b.cost_dr ELSE (b.potongan+b.amount) END) as gross,
           SUM(CASE WHEN b.is_gross_net = 't' THEN
                       COALESCE(b.cost_dr, 0) - COALESCE(b.selisih_dr, 0) + COALESCE(b.selisih_dr_plus, 0)
                   ELSE
-                      COALESCE(b.cost_dr, 0) + COALESCE(b.cost_jp, 0) + COALESCE(b.cost_other, 0) + COALESCE(b.sales_rs, 0) - COALESCE(b.sales_bahp, 0) - COALESCE(b.cost_jp, 0) - COALESCE(b.cost_other, 0)
+                      (COALESCE(b.cost_dr, 0) - COALESCE(b.selisih_dr, 0) + COALESCE(b.selisih_dr_plus, 0)) + COALESCE(b.cost_jp, 0) + COALESCE(b.cost_other, 0) + COALESCE(b.sales_rs, 0) - COALESCE(b.sales_bahp, 0) - COALESCE(b.cost_jp, 0) - COALESCE(b.cost_other, 0)
                   END) AS gross,
 					c.pid as doctor_id, c.name_real as dokter,
 					d.pid, d.no_reg,

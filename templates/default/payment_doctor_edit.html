@@ -231,7 +231,64 @@ function do_submit_form(frm)
 			return false;
 		}
 	}
-	
+
+	 	var coaid_al_ap_1 =  document.getElementById('coaid_al_ap[-1]').value;
+    var coaid_al_ap_2 =  document.getElementById('coaid_al_ap[-2]').value;
+    var coaid_al_ap_3 =  document.getElementById('coaid_al_ap[-3]').value;
+    var coaid_al_ap_4 =  document.getElementById('coaid_al_ap[-4]').value;
+    var coaid_al_ap_5 =  document.getElementById('coaid_al_ap[-5]').value;
+
+		var coaid_al_1 =  document.getElementById('coaid_al[-1]').value;
+    var coaid_al_2 =  document.getElementById('coaid_al[-2]').value;
+    var coaid_al_3 =  document.getElementById('coaid_al[-3]').value;
+    var coaid_al_4 =  document.getElementById('coaid_al[-4]').value;
+    var coaid_al_5 =  document.getElementById('coaid_al[-5]').value;
+
+//    alert(pdb_ap_1 )
+    if((document.getElementById('paycr_ap[-1]').value > 0 || document.getElementById('paydb_ap[-1]').value > 0) && coaid_al_ap_1 == ''){
+      alert('harap isi coa add less baris pertama');
+      return false;
+    }
+		if((document.getElementById('paycr_ap[-2]').value > 0 || document.getElementById('paydb_ap[-2]').value > 0) && coaid_al_ap_2 == ''){
+      alert('harap isi coa add less baris kedua');
+      return false;
+    }
+		if((document.getElementById('paycr_ap[-3]').value > 0 || document.getElementById('paydb_ap[-3]').value > 0) && coaid_al_ap_3 == ''){
+      alert('harap isi coa add less baris ketiga');
+      return false;
+    }
+		if((document.getElementById('paycr_ap[-4]').value > 0 || document.getElementById('paydb_ap[-4]').value > 0) && coaid_al_ap_4 == ''){
+      alert('harap isi coa add less baris keempat');
+      return false;
+    }
+		if((document.getElementById('paycr_ap[-5]').value > 0 || document.getElementById('paydb_ap[-5]').value > 0) && coaid_al_ap_5 == ''){
+      alert('harap isi coa add less baris kelima');
+      return false;
+    }
+
+		if((document.getElementById('paycr[-1]').value > 0 || document.getElementById('paydb[-1]').value > 0) && coaid_al_1 == ''){
+      alert('harap isi coa add less baris pertama');
+      return false;
+    }
+    if((document.getElementById('paycr[-2]').value > 0 || document.getElementById('paydb[-2]').value > 0) && coaid_al_2 == ''){
+      alert('harap isi coa add less baris kedua');
+      return false;
+    }
+    if((document.getElementById('paycr[-3]').value > 0 || document.getElementById('paydb[-3]').value > 0) && coaid_al_3 == ''){
+      alert('harap isi coa add less baris ketiga');
+      return false;
+    }
+    if((document.getElementById('paycr[-4]').value > 0 || document.getElementById('paydb[-4]').value > 0) && coaid_al_4 == ''){
+      alert('harap isi coa add less baris keempat');
+      return false;
+    }
+    if((document.getElementById('paycr[-5]').value > 0 || document.getElementById('paydb[-5]').value > 0) && coaid_al_5 == ''){
+      alert('harap isi coa add less baris kelima');
+      return false;
+    }
+
+
+
 	if (confirm('Save Data ?')) 
 	{		
 		restoreMoneyValueFloat_Multi(frm.pay);
@@ -271,7 +328,6 @@ function do_submit_form(frm)
 		// pcr_ap_8 = document.getElementById('paycr_ap[-8]'); pcr_ap_8.value = restoreMoneyValueFloat(pcr_ap_8);
 		// pcr_ap_9 = document.getElementById('paycr_ap[-9]'); pcr_ap_9.value = restoreMoneyValueFloat(pcr_ap_9);
 		// pcr_ap_10 = document.getElementById('paycr_ap[-10]'); pcr_ap_10.value = restoreMoneyValueFloat(pcr_ap_10);
-
 		frm.gross_addless.value = restoreMoneyValueFloat(frm.gross_addless);    		
 		frm.pph.value = restoreMoneyValueFloat(frm.pph);
 		frm.pot_cc.value = restoreMoneyValueFloat(frm.pot_cc);
