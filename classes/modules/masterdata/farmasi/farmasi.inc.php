@@ -286,7 +286,8 @@ class Farmasi extends MasterData
 			if($btn_search=='' AND $xls !='yes') // awal buka menu, kosongkan list
 				$sql_add .= ' AND 1=2 ';
         
-        $sql = "SELECT a.harga_beli,a.kode_brg,a.nama_brg, a.kode_golbrg, b.golongan, f.keterangan AS komoditi, e.bentuk AS material, c.satuan,a.hna,d.nama_pabrik as principal,
+        $sql = "SELECT a.harga_beli,a.kode_brg,a.nama_brg, a.kode_golbrg, b.golongan, f.keterangan AS komoditi, 
+						e.bentuk AS material, c.satuan,a.hna,d.nama_pabrik as principal,
 						a.is_aktif,a.kode_satuan,
 						(SELECT selling FROM mst_harga_perusahaan g
 						 WHERE a.kode_brg=g.kode_brg and g.fgid=1 and hcid=0 AND is_active = true AND periode_start <= now()
@@ -305,7 +306,8 @@ class Farmasi extends MasterData
               WHEN a.generik = '3' THEN 'LAIN-LAIN'
               ELSE NULL
             END) AS generik, a.dosis, a.p_umum, a.p_bpjs,
-            (CASE WHEN a.skid = '1' THEN 'DRUGS' WHEN a.skid = '2' THEN 'CONSUMABLE' ELSE NULL END) AS tipe_tarif 
+            --(CASE WHEN a.skid = '1' THEN 'DRUGS' WHEN a.skid = '2' THEN 'CONSUMABLE' ELSE NULL END) AS tipe_tarif
+						k.skname as tipe_tarif
             -- detail
                 FROM mst_barang a
                 INNER JOIN mst_golongan b ON a.kode_golbrg=b.kode_golongan
@@ -317,6 +319,7 @@ class Farmasi extends MasterData
 				--LEFT JOIN mst_harga_perusahaan g ON(a.kode_brg=g.kode_brg and g.fgid=1 and hcid=0)
 				LEFT JOIN person h ON a.create_id=h.pid
 				LEFT JOIN person i ON a.modify_id=i.pid
+				LEFT JOIN sub_kategori k ON (a.skid = k.skid)
 			    WHERE 1=1 $sqladdme $sql_add2 $sql_add $add_date
 			    --AND a.is_aktif = 't'
 			    ORDER BY a.nama_brg";
@@ -2347,6 +2350,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                         'CHKGENERIK4'   => $paten_generik == '4' ? 'selected' : '',
                         'CHKTIPETARIF1'   => $skid == '1' ? 'selected' : '',
                         'CHKTIPETARIF2'   => $skid == '2' ? 'selected' : '',
+												'CHKTIPETARIF3'   => $skid == '3' ? 'selected' : '',
                 ));
 
 			
