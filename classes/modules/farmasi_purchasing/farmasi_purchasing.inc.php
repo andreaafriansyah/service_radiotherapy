@@ -2035,14 +2035,15 @@ class farmasi_purchasing extends modules
               , ee.saldo_expired -- myTask : print PR
             FROM mst_barang cc
             LEFT JOIN (SELECT a.kode_brg,
-                COUNT(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '31 days'::INTERVAL THEN a.gltdid ELSE NULL END) AS fre,
+                COUNT(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '31 days'::INTERVAL AND a.gttid NOT IN (60) THEN a.gltdid ELSE NULL END) AS fre,
                 SUM(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '1 weeks'::INTERVAL THEN a.vol ELSE 0 END) * -1 AS usage,
                 SUM(CASE WHEN DATE(a.trans_date) >= DATE(NOW()) - '31 days'::INTERVAL THEN a.vol ELSE 0 END) * -1 AS usage31,
                 MAX(a.vol * -1) AS max_usage
               FROM gl_transdetail a
               WHERE a.kode_brg IN ($mykode_brg) AND DATE(a.trans_date) BETWEEN DATE(NOW()) - '31 days'::INTERVAL AND DATE(NOW())
                 {$addSqlRelasiGk}
-                AND a.gttid IN (10,59)
+                AND a.gttid IN (10,59,60)
+								AND (CASE WHEN a.gttid IN (60) THEN a.reff_id IS NOT NULL ELSE TRUE END)
                 AND a.kode_gk IS NOT NULL
                 AND a.vol IS NOT NULL
                 AND a.reff_date IS NOT NULL
