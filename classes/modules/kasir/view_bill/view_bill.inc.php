@@ -1465,7 +1465,7 @@ class view_bill extends kasir
     // edit kelas
     // pak luki
     $ubah_kelas = "";
-    if($this->S['userdata']->pid == 1)
+//    if($this->S['userdata']->pid == 1)
     if (($is_inpatient=='t') || ($myifirm_id <> 0))
     {
       $ubah_kelas = '<input type="button" value="'.$base->getLang('Ubah Kelas Perawatan').'" class="btn btn-small btn-default"
@@ -1882,7 +1882,7 @@ class view_bill extends kasir
     
     function sub_view_bill_data($base)/*{{{*/
     {
-       	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//       	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('view_bill_xml.html');
         $tpl->defineDynamicBlock(array('row','head'));
@@ -3330,20 +3330,20 @@ class view_bill extends kasir
       $tpl->defineDynamicBlock('row');
 
       $tpl->assign(array(
-        'TITLE' => $base->getLang('Pilih Koomponen'),
+        'TITLE' => $base->getLang('Pilih Komponen'),
         'VREGPID' => $regpid,
         'VPID' => $pid,
         'SID'   => MYSID,
       ));
 
-      $sql = "SELECT a.bprid,a.description,SUM(a.amount + a.potongan) as harga,a.bphid,c.hdrname
+      $sql = "SELECT a.bprid,a.description,SUM(a.amount + a.potongan) as harga,a.bphid,c.hdrname,DATE(a.input_date) as input_date
               FROM bill_patient_row a
               JOIN regpatient b ON (a.regpid = b.regpid)
               JOIN bill_patient_header c ON (a.bphid = c.bphid)
               WHERE b.regpid = $regpid
               $adds
               GROUP BY a.bprid,a.description,c.hdrname
-              ORDER BY a.bphid
+              ORDER BY a.bphid,DATE(a.input_date)
             ";
 
       $rs = $base->dbquery($sql);
@@ -3358,6 +3358,7 @@ class view_bill extends kasir
           'VBPRID'  => $rs->fields['bprid'],
           'VDESC'   => $rs->fields['description'],
           'VHEAD'   => $rs->fields['hdrname'],
+					'VINPUT_DATE' => $rs->fields['input_date'],
           'VHARGA'  => $this->format_money($base,$rs->fields['harga']),
         ));
 
@@ -6151,7 +6152,8 @@ class view_bill extends kasir
 								a.base_id IS NULL AND (".$myprice." BETWEEN COALESCE(a.price_from,0) AND COALESCE(a.price_to,999999999999))
 							WHEN a.rule_type = 3 THEN -- detail
 								(CASE WHEN  ".$mybphid." = 3 THEN   -- tindakan poli (matrix)
-									a.did = ".$mydid." AND a.base_id = ".$mybase_id."
+									--a.did = ".$mydid." AND 
+									a.base_id = ".$mybase_id."
 								ELSE	-- item lainnya
 									a.base_id = ".$mybase_id."
 								END)

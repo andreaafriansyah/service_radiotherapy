@@ -35,7 +35,8 @@ function pilih_komponen(){
     <thead>
       <tr>
         <th>No</th>
-        <th>Deskripsi</th>
+				<th>Tgl.Transaksi</th>
+				<th>Deskripsi</th>
         <th>Header Bill</th>
         <th>Nilai Bill</th>
         <th align="center" style="text-align: center !important"><input type="checkbox" name="check_all" id="check_all" value="t" onclick="set_all(this);"></th>
@@ -44,6 +45,7 @@ function pilih_komponen(){
     <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr>
       <td width="1%">{VNO}</td>
+			<td width="20%">{VINPUT_DATE}</td>
       <td width="50%">{VDESC}</td>
       <td width="20%">{VHEAD}</td>
       <td width="19%">{VHARGA}</td>
