@@ -152,7 +152,11 @@
             <tr> 
                 <td align="right"><b>PPN (%) :</b></td>
                 <td align="right"><input type="hidden" id="ppn_rp" name="ppn_rp" value="{VPPN_RP}" /><input type="text" id="ppn_persen" name="ppn_persen" size="1" style="text-align: right;" onkeypress="return cek_angka(event);" onkeyup="hitungTotal('ppn');" value="{VPPN_PERSEN}" {READ} /><input type="hidden" value="0" name="ppn_rps" id="ppn_rps"/>&nbsp;&nbsp;&nbsp;&nbsp;</td>
-            </tr>                            
+            </tr> 
+						<tr>
+                <td align="right"><b>PPH :</b></td>
+                <td align="right"><input type="text" id="pph_rp" name="pph_rp" value="{VPPH_RP}" style="pointer-events:none;text-align:right"/>&nbsp;&nbsp;&nbsp;&nbsp;
+            </tr>
             <tr>
                 <td align="right"><b>Other Cost :</b></td>
                 <td align="right"><input type="text" id="other_cost" name="other_cost" style="text-align: right;" onkeypress="return cek_angka(event);" onkeyup="hitungTotal('other');" value="{VOTHER_COST}" {READ} />&nbsp;&nbsp;&nbsp;&nbsp;</td>
@@ -278,19 +282,27 @@ function popupPO() {
 
 function hitungTotal(from) {
     var amount = document.getElementsByName('amount[]');
+		var tax_rp = document.getElementsByName('tax_rp_curr[]');
+    var jumlah = document.getElementsByName('jumlah[]');
     var ppn    = parseFloat(document.getElementById('ppn_persen').value);
     var diskon = isNaN(parseFloat(document.getElementById('diskon').value))?0:parseFloat(document.getElementById('diskon').value);
     var diskon_persen = document.getElementsByName('diskon_persen[]');
 		var diskon_rp = document.getElementsByName('diskon_rp[]');
-    var total  = mydiskon = 0;
+    var total  = mydiskon = mytax = mytax2 = 0;
    	var ppn_rps = document.getElementById('ppn_rps').value;
 		var tot_diskon = 0;
     for(var i=0; i<amount.length; i++) {
         total = total + parseFloat(amount[i].value);
+				mytax = mytax + (parseFloat(tax_rp[i].value) * parseFloat(jumlah[i].value) );
+//        mytax2 = mytax2 + (parseFloat(tax_rp[i].value) * parseFloat(jumlah[i].value) );
 				tot_diskon = parseInt(tot_diskon) + parseInt(diskon_rp[i].value);
         if(from==''){
             //mydiskon += parseFloat(amount[i].value) * parseFloat(diskon_persen[i].value ? parseFloat(diskon_persen[i].value) : 0)/100;
         }
+    }
+
+		if(mytax > 0){
+//      alert(mytax);
     }
     
     document.getElementById('total').value = Math.round(total);//parseFloat(total.formatMoney(2,',',''));
@@ -302,7 +314,6 @@ function hitungTotal(from) {
     total = total - diskon;
     var ppnRp       = (parseFloat(ppn.formatMoney(2,'.',''))/100) * parseFloat(total);
 
-
 		if(ppn_rps != 0 && from == ''){
 		//	ppnRp = Math.round(ppn_rps);
 
@@ -311,10 +322,11 @@ function hitungTotal(from) {
 
     var other_cost  = parseFloat(document.getElementById('other_cost').value);
         other_cost  = parseFloat(other_cost.formatMoney(2,'.',''));     
-    var grand_total = parseFloat(total) + parseFloat(ppnRp) + other_cost;
+    var grand_total = parseFloat(total) + parseFloat(ppnRp) + other_cost - mytax;
  		   
     if(from=='') document.getElementById('diskon').value      = diskon;
     document.getElementById('ppn_rp').value      = parseFloat(ppnRp);
+		document.getElementById('pph_rp').value      = parseFloat(mytax);
     document.getElementById('grand_total').value = parseFloat(grand_total).toFixed(2);//Math.round(grand_total);//parseFloat(grand_total.formatMoney(2,',',''));
 		if(ppn_rps != 0 && from == ''){
 			document.getElementById('ppn_persen').value = Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
@@ -340,6 +352,7 @@ function cek_jum_ap(id,el) {
 
 function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harga_satuan, jumpo, jum_telah_ap, diskon_persen,diskon=0,ppn=0,no_reg='',tax_rp=0,tax_rp_curr=0,tax_type=0, tax=0,ptax='2')
 {
+//alert(amount);
 //    var tblList     = document.getElementById("list_barang");
   //  var tblBody     = tblList.tBodies[0];
 	var tblBody = document.getElementById("detail_list");
@@ -403,7 +416,7 @@ function addItem(gltdid,coaid,kode_brg,nama_brg,kode_satuan,jumlah, amount, harg
 
         var per_pph;
         if(tax_rp){
-          per_pph = parseInt(tax_rp) / (parseInt(harga_satuan) - parseInt(diskon)) * 100;
+          per_pph = parseInt(tax_rp) / parseInt(harga_satuan) * 100;
           if(per_pph == 2){
             ptax = 2;
           }else{
@@ -445,7 +458,7 @@ function hitung_tax (id) {
         var tax_type = document.getElementsByName('tax_type[]');
         var persen_tax = document.getElementsByName('persen_tax[]');
 
-        harga = parseInt(harga) - parseInt(diskon);
+        harga = parseInt(harga);// - parseInt(diskon);
 
         if(tax_type[id].value == '4397') // khusus PPh23
         {
@@ -457,12 +470,11 @@ function hitung_tax (id) {
             tax_rp[id].value = tot_tax;
             tax_rp_curr[id].value = tot_tax;
         }else{
-
           var taxCurr = parseFloat(tax_rp_curr[id].value) * parseFloat(curr_rate.value);
-          tax_rp[id].value = parseInt(taxCurr);
-          tax[id].value = (parseFloat(tax_rp_curr[id].value) / parseFloat(harga)) * 100;
+          tax_rp[id].value = 0;//parseInt(taxCurr);
+          tax[id].value = 0;//(parseFloat(tax_rp_curr[id].value) / parseFloat(harga)) * 100;
         }
-        document.getElementsByName('amount[]')[id].value = (parseInt(harga) * parseInt(jml)) - parseInt(tax_rp[id].value);
+        //document.getElementsByName('amount[]')[id].value = (parseInt(harga) * parseInt(jml)) - parseInt(tax_rp[id].value);
 
         hitungTotal('');
     }

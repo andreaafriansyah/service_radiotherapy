@@ -5780,7 +5780,7 @@ $pilih		= "";
             'VNAMA_SUPP' => "", 'VDUE_DATE' => "", 'VPO_AMOUNT' => "", 'VSUPP_INVOICE' => "",
             'VCURR_PO' => "", 'VCURR_RATE' => "", 'DUE7' => "", 'DUE14' => "", 'DUE21' => "",
             'DUE30' => "", 'DUE45' => "", 'DUE60' => "", 'VKET_PO' => "", 'VKET_AP' => "",
-            'VPPN_RP' => "", 'VPPN_PERSEN' => "0",'VDISKON'=>'0', 'VOTHER_COST' => "", 'VGRAND_TOTAL' => "",
+            'VPPN_RP' => "", 'VPPH_RP'=> "", 'VPPN_PERSEN' => "0",'VDISKON'=>'0', 'VOTHER_COST' => "", 'VGRAND_TOTAL' => "",
             'HIDE3' => ($act == '2') ? "display:none;" : "", 'HIDE5' =>
             "style='display:none;'", 'VCMD' => ($act == '2') ? "act_update_ap_consignee" :
             "input_ap_consignee_act", 'VACT' => $act, 'VSTATUS' => $status, 'SID' => MYSID));
@@ -5815,8 +5815,8 @@ $pilih		= "";
                        b.coaid, b.kode_brg,b.kode_satuan, SUM(CASE WHEN b.gttid_type=1 THEN b.vol ELSE 0 END) as vol, ROUND(SUM(b.debet)) AS amount
                       ----SUM(b.vol) as vol, sum(b.debet) AS amount
                       ,b.reff_code,a.gttid,
-											ROUND(SUM(COALESCE(c.credit,0))) AS pph,
-                      ROUND(SUM(COALESCE(d.credit,0) / d.vol)) AS diskon,COALESCE(a.other_value,0) as ppn,c.coaid as tax_type
+											ROUND(SUM(COALESCE(c.credit,0)) / SUM(c.vol)) AS pph,
+                      ROUND(SUM(COALESCE(d.credit,0)) / SUM(d.vol)) AS diskon,COALESCE(a.other_value,0) as ppn,c.coaid as tax_type
                 FROM gl_trans a
                 JOIN gl_transdetail b ON(a.gltid=b.gltid AND ----b.gttid_type=1 AND 
                       b.kode_brg NOTNULL AND 
@@ -5906,8 +5906,8 @@ $pilih		= "";
                     'vnama_brg' => $rs->fields['nama_brg'], 
                     'vkode_satuan' => $rs->fields['kode_satuan'], 
                     'vjumlah' => $rs->fields['vol'], 
-                    'vamount' => $rs->fields['vol']*$rs->fields['harga_satuan'], //$rs->fields['amount'], 
-                    'vharga_satuan' => $rs->fields['harga_satuan'], 
+                    'vamount' => ($rs->fields['vol']*$rs->fields['harga_satuan']) - ($rs->fields['diskon'] * $rs->fields['vol']), //$rs->fields['amount'],
+										'vharga_satuan' => $rs->fields['harga_satuan'], 
                     'vjumpo' => $rs->fields['banyak'], 
                     'vjum_telah_ap' => $rs->fields['vol_telah_ap'],
 										'vdiskon' => ($rs->fields['diskon']) ? $rs->fields['diskon'] : 0,
@@ -6396,7 +6396,7 @@ $pilih		= "";
             }
             if($ok){
                 //kalo ada selisih
-                $selisih_wac = ($amount[$id] + ($diskon_rp[$id] * $jumlah[$id]) + $tax_rp_curr[$id]) - ($amountnya_wac);
+                $selisih_wac = ($amount[$id] + ($diskon_rp[$id] * $jumlah[$id])) - ($amountnya_wac);
                 if($selisih_wac <> 0){
                     if($selisih_wac > 0){
 
@@ -6452,6 +6452,8 @@ $pilih		= "";
                 }
 
                 if($tax_rp_curr[$id] > 0){
+
+									$tax_rp_curr[$id] = $tax_rp_curr[$id] * $jumlah[$id];
                   $sql = "INSERT INTO gl_transdetail
                                 (gltid,gttid ,coaid ,vol ,kode_satuan
                                     , credit ,credit_curr, curr_rate, gcid
