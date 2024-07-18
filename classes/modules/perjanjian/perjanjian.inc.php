@@ -1248,7 +1248,7 @@ function _janji_ok($base,&$tpl) {
 		}
 
 		/* s: que reg */   
-    $que = $this->_quereg($base, $dsid, $d, $m, $y, 't', $peid);
+//    $que = $this->_quereg($base, $dsid, $d, $m, $y, 't', $peid);
     //$nourutnya = $que['quereg'];
     $nourutnya = $this->get_var('nourut'); // karena keputusan terkahir, minta ada slot time
 		$time_slot = $que['time_slot'];
