@@ -69,6 +69,8 @@ class ugd extends Modules
 			// if (in_array('upj_bpjs', $notif_access) || $_SESSION['userdata']->is_admin == 't')
 			if (true)
 			{
+				$tgl1 = date('1-m-Y');
+				$tgl2 = date('d-m-Y');
 				$sql = "SELECT count(a.regpid) AS data 
 					FROM regpatient a
 					LEFT JOIN regpatient b ON a.regpid = b.referral_registration
@@ -76,7 +78,7 @@ class ugd extends Modules
 						AND a.is_discharged IS NOT TRUE
 						AND a.current_dept_nr = 18
 						AND (EXTRACT(EPOCH FROM (now() - a.reg_date))::INTEGER / 3600) > 6
-					HAVING COUNT(b.regpid) < 1";
+						AND b.regpid IS NULL";
 				$jml = $base->dbGetOne($sql);
 
 				if ($jml > 0) {
@@ -1130,7 +1132,7 @@ $findLatestSOAP->moveNext();
 			$sql = "SELECT a.regpid, format_rm(a.pid) AS norm, a.no_reg, c.name_real AS nama_pasien,
 					get_age_tera(c.date_birth) AS umur, get_name(a.doctor_id) AS dpjp,
 					to_char(a.reg_date, 'DD-MM-YYYY HH:MI') AS reg_date,
-					get_duration_tera(a.reg_date) AS reg_duration
+					get_duration_tera(a.reg_date) AS reg_duration, a.pid
 				FROM regpatient a
 				LEFT JOIN regpatient b ON a.regpid = b.referral_registration
 				LEFT JOIN person c ON a.pid = c.pid
