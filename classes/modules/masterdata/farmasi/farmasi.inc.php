@@ -3219,7 +3219,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
             	if($conf_relocate_after_safe==2)
                 {                    
                               
-					$periode_id = $base->dbgetone("select periode_id FROM periode_tarif WHERE periode_start <= now() ORDER BY periode_start DESC LIMIT 1"); 
+					$periode_id = $base->dbgetone("select periode_id FROM periode_tarif WHERE periode_start <= now() AND is_active IS TRUE ORDER BY periode_start DESC LIMIT 1"); 
 					$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
 					$is_active = $base->dbgetone("SELECT is_active FROM periode_tarif WHERE periode_id = ".$periode_id);
           
@@ -3240,7 +3240,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                             $margin_jual_persen = $base->dbGetOne("SELECT margin FROM mst_margin_obat_kelas a, range_harga b WHERE a.hcid={$rs_kelas->fields['hcid']} AND a.fgid={$rs_group->fields['fgid']} AND a.skid = $skid AND a.rhid=b.rhid AND $hrg_stndr2 BETWEEN b.batas_bawah AND b.batas_atas");
                  
 		                    // if($margin_jual_persen=='' OR $margin_jual_persen=='0')
-												if(($margin_jual_persen=='' OR $margin_jual_persen=='0') AND $rs_group->fields['fgid'] != 4 AND $rs_kelas->fields['hcid'] != 20 )
+												if(($margin_jual_persen=='' OR $margin_jual_persen=='0') AND $rs_group->fields['fgid'] != 2 AND $rs_kelas->fields['hcid'] != 20 )
 		                    {
 		                        $ok = false;
 		                        $base->db->rollbackTrans();
