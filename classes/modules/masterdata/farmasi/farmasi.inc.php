@@ -2126,7 +2126,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 	
 	function sub_farmasi_add_obat_barang($base) /*{{{*/
 	{
-	//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
 
 		$id=$this->get_var('id');
 		$is_log=$this->get_var('is_log','f');
@@ -3256,8 +3256,14 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		                    $selling = $hrg_stndr2 * ($margin_jual_persen+100) / 100;
 		                    $selling = ($ppn_rj/100 * $selling) + $selling;
                                                         
-                            $mhpid = $base->dbgetOne("SELECT mhpid FROM mst_harga_perusahaan 
-                            WHERE fgid=".$rs_group->fields['fgid']." AND hcid=".$rs_kelas->fields['hcid']." AND kode_brg='".$id."'");
+                            // $mhpid = $base->dbgetOne("SELECT mhpid FROM mst_harga_perusahaan 
+                            // WHERE fgid=".$rs_group->fields['fgid']." AND hcid=".$rs_kelas->fields['hcid']." AND kode_brg='".$id."'");
+														$mhpid = $base->dbgetOne("SELECT mhpid 
+															FROM mst_harga_perusahaan 
+															WHERE fgid=".$rs_group->fields['fgid']." AND 
+																hcid=".$rs_kelas->fields['hcid']." AND 
+																kode_brg='".$id."' AND
+																periode_id=".$periode_id);
                             
                             if($mhpid=='')
                             {
