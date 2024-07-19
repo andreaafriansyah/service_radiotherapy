@@ -869,7 +869,7 @@ var $errormsg = "";
       $newjoin = "join (
                      select a.bpid,coalesce(a.total_amount + a.total_discount,0) as tot_bill, coalesce(bp.bill,0) as bill , coalesce (ap.ar,0) as ar
                      FROM bill_patient a left join      
-                     (SELECT SUM(amount) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
+                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
                      (SELECT SUM(dp_reversed) as ar,bpid FROM gl_ar_ap_jo group by bpid) ap on (a.bpid=ap.bpid)
                   ) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
@@ -889,7 +889,7 @@ var $errormsg = "";
       $newjoin = "join (
                      select a.bpid,coalesce(a.total_amount + a.total_discount,0) as tot_bill, coalesce(bp.bill,0) as bill , coalesce (ap.ar,0) as ar
                      FROM bill_patient a left join      
-                     (SELECT SUM(amount) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
+                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
                      (SELECT SUM(dp_reversed + diskon_amount) as ar,bpid FROM gl_ar_ap_jo group by bpid) ap on (a.bpid=ap.bpid)
                   ) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN 
@@ -1119,7 +1119,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
 
       if ($rs->fields['bpid'] != "") {
         // nirwan okt 08 ubah hanya pembayaran diluar asuransi = 3 dan perusahaan = 4
-        $sql = "SELECT SUM(a.amount) FROM bill_patient_payment a WHERE a.pay_type <> 3 AND a.bpid = ".$rs->fields['bpid'];
+        $sql = "SELECT SUM(CASE WHEN COALESCE(a.pembulatan_akhir,0) > 0 THEN a.amount - COALESCE(a.pembulatan_akhir,0) WHEN COALESCE(a.pembulatan_akhir,0) < 0 THEN a.amount + (COALESCE(a.pembulatan_akhir,0) * -1) ELSE a.amount END) FROM bill_patient_payment a WHERE a.pay_type <> 3 AND a.bpid = ".$rs->fields['bpid'];
         $payment = $base->dbGetOne($sql);
 
         // nirwan okt 2008 ditambah dengan pembayaran dari AR
