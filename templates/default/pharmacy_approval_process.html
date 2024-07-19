@@ -391,12 +391,22 @@ function show_tooltip(tipe)
 
 function changeSatuanHandler(el, no) {
 	let isikecil_new = $(el).val();
+
 	let satuan = $(el).find('option:selected').html();
 	let isikecil_orig = $(`[name="isikecil_orig[${no}]"]`).val();
+	let jumlah_orig = $(`[name="jumlah_orig[${no}]"]`).val();
 	let harga_app_orig = $(`[name="harga_app_orig[${no}]"]`).val();
-	let harga_kecil = harga_app_orig / isikecil_orig;
-	let jumlah = Math.ceil(isikecil_orig / isikecil_new);
-	let harga = harga_kecil * isikecil_new;
+	let jumlah, harga;
+	if (isikecil_new == isikecil_orig) {
+		jumlah = jumlah_orig;
+		harga = harga_app_orig;
+	} else {
+		let harga_kecil = harga_app_orig / isikecil_orig;
+		jumlah = Math.ceil(isikecil_orig / isikecil_new * jumlah_orig);
+		harga = harga_kecil * isikecil_new;
+	}
+	console.log({ jumlah, harga });
+	debugger;
 	$(`[name="satuan_app[${no}]"]`).val(satuan);
 	$(`[name="jumlah_app[${no}]"]`).val(jumlah);
 	$(`[name="harga_app[${no}]"]`).val(harga);
@@ -599,6 +609,7 @@ function changeSatuanHandler(el, no) {
 						<input name="kode_brg[{VNO}]" type="hidden"  id="kode_brg[{VNO}]" value="{VKODE_BRG}" />
 						<input name="nama_brg_app{VNO}" type="hidden"  id="nama_brg_app{VNO}" value="{VITEMA}" />
 						<input name="satuan[{VNO}]" type="hidden"  id="satuan[{VNO}]" value="{VSATR}" />
+						<input name="jumlah_orig[{VNO}]" type="hidden"  id="jumlah_orig[{VNO}]" value="{VJMLR}" />
 						<input name="jumlah[{VNO}]" type="hidden"  id="jumlah[{VNO}]" value="{VJMLR}" />
 						<input name="harga[{VNO}]" type="hidden"  id="harga[{VNO}]" value="{VHRGR}" />
 						<input name="subtotal[{VNO}]" type="hidden"  id="subtotal[{VNO}]" value="{VTOTR}" />
