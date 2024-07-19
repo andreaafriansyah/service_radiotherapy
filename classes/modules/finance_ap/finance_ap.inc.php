@@ -19841,6 +19841,10 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
     $no_reg_detail  = $this->get_var('no_reg_detail',array());
     $regpid_detail    = $this->get_var('regpid_detail',array());
     $coacode_detail = $this->get_var('coacode_detail',array());
+
+		$subid = $this->get_var('subid',array());
+    $other_reff_code = $this->get_var('other_reff_code',array());
+
     $numline        = count($coacode_detail);
     if ($numline == 0) $numline = 3;
     if ($this->get_var('addline') != '') $numline += 1;
@@ -20050,6 +20054,10 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
         'COA'     => $coacode_detail[$i],
         'JOID'    => $joid_detail[$i],
         'DESC'    => $detailnote[$i],
+				'SUBID'   => $subid[$i],
+        'OTHER_REFF_CODE'=> $other_reff_code[$i],
+        'VREADONLY'=> ($subid[$i] != '') ? 'readonly' : '',
+        'VNONESUBID' => ($subid[$i] != '') ? 'none' : '',
         'WHO'    => 'Supplier',
       ));
 
@@ -20094,10 +20102,11 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
       
       if (($xdebet + $xcredit + $xdebet_curr + $xcredit_curr) > 0)
       {
-                
+				$subid[$i] = @intval($subid[$i]);//(@intval($subid[$i]) == 0) ? null : $subid[$i];
+          
         $sqlinput[] = "INSERT INTO gl_transdetail 
-        (gltid,create_id,modify_id,coaid,debet,credit,debet_curr,credit_curr,reff_id,dccid,detailnote, trans_date) VALUES 
-        (CURRVAL('gl_trans_gltid_seq'),".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",$xcoaid,$xdebet,$xcredit,$xdebet_curr,$xcredit_curr,$xpid,$xdccid,'Manual Jurnal AP $myname : ".str_replace("'"," ",$detailnote[$i])."','".$trans_date."')";
+        (gltid,create_id,modify_id,coaid,debet,credit,debet_curr,credit_curr,reff_id,dccid,detailnote, trans_date,subid,other_text,gttid,coid) VALUES 
+        (CURRVAL('gl_trans_gltid_seq'),".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",$xcoaid,$xdebet,$xcredit,$xdebet_curr,$xcredit_curr,$xpid,$xdccid,'Manual Jurnal AP $myname : ".str_replace("'"," ",$detailnote[$i])."','".$trans_date."',".$subid[$i].",'".$other_reff_code[$i]."',62,".$this->get_var('pid').")";
       }
      
       foreach ($val2 as $kk=>$vv)

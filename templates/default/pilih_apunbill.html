@@ -1,6 +1,13 @@
 <!-- start pilih_apunbill.html -->
 <script type="text/javascript">
 function setData(gltid,inv,coacode,saldo,keterangan) {
+	let list_ap_unbill = window.opener.$('#ap-unbill').val();
+  list_ap_unbill = (list_ap_unbill != '') ? list_ap_unbill.split(',') : [];
+  console.log(list_ap_unbill);
+  if (list_ap_unbill.includes(gltid)) {
+    alert('Invoice '+inv+' sudah masuk ke dalam list!');
+    return false;
+  }
   /*var obj_coacode = window.opener.$("input[name^='coacode_detail']");*/
 
   window.opener.$("input[name^='coacode_detail']").each(function(k,v){
@@ -9,11 +16,13 @@ function setData(gltid,inv,coacode,saldo,keterangan) {
       window.opener.MWJ_findObj('coacode_detail['+k+']').value=coacode;
       window.opener.MWJ_findObj('credit['+k+']').value=saldo?.replace(/\./g, ",");
       window.opener.MWJ_findObj('credit['+k+']').readOnly=true;
-      window.opener.MWJ_findObj('detailnote['+k+']').value=keterangan;
+      window.opener.MWJ_findObj('detailnote['+k+']').value=keterangan+' '+inv;
       if(window.opener.$(`[name="subid[${k}]"]`).length > 0) window.opener.MWJ_findObj('subid['+k+']').value=gltid;
       if(window.opener.$(`[name="other_reff_code[${k}]"]`).length > 0) window.opener.MWJ_findObj('other_reff_code['+k+']').value=inv;
       /*window.opener.$("input[name='credit["+k+"]']").trigger('onkeyup');*/
       //window.opener.document.frm.submit();
+			list_ap_unbill.push(gltid);
+      window.opener.$('#ap-unbill').val(list_ap_unbill.join(','));
 			window.opener.$('[name^="credit"]').each(function() {
     		$(this).trigger('change');
 			});

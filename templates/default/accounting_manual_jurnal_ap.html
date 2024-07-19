@@ -402,6 +402,7 @@ function pilih_apunbill(){
             </fieldset>
              <div class="clear-fix"></div>
             <input type='button' class='btn btn-default' name='btn_unbill' id='btn_unbill' value='Pilih A/P Unbill' onclick="pilih_apunbill()"/>
+						<input type="hidden" id="ap-unbill" value="">
         </div>
 
         <table width="100%" class="typ1">
@@ -420,7 +421,10 @@ function pilih_apunbill(){
                         <input type="text" name="coacode_detail[{GLTDID}]" id="coacode_detail_id_{GLTDID}" style="width: 80%" value="{COA}"> 
                         <i class="fas fa-search padding-5h txt-color-blueLight" onclick="cek_supplier();NewWindow('?mod=accounting_noheader&cmd=pop_all_coa_nonAdmin&from=manual_ap&gltdid={GLTDID}&key=' + MWJ_findObj('coacode_detail[{GLTDID}]').value +'&{SID}','searchCOA', 600, 500, 'yes'); return false;">
                     </td>
-                    <td valign="top"><input type="text" name="detailnote[{GLTDID}]" value="{DESC}" onclick="cek_supplier();">{COANAME}</td>
+                    <td valign="top"><input type="text" name="detailnote[{GLTDID}]" value="{DESC}" onclick="cek_supplier();">{COANAME}
+										<input type="hidden" name="subid[{GLTDID}]" value="{SUBID}">
+                      <input type="hidden" name="other_reff_code[{GLTDID}]" value="{OTHER_REFF_CODE}">
+										</td>
                     <td width="7%" valign="top" align="center" nowrap>{CC}</td>
                     <td width="2%" valign="top"><input type="text" name="credit[{GLTDID}]" value="{CRE}" onclick="cek_supplier();" onkeyup="entryFormatMoneyFloat(this);" style="text-align:right" size="15" class="nominal" onkeypress="return cek_angka(event);" onchange="calculate_total();" /><i>{CREO}</i></td>
                 </tr>
