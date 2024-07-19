@@ -4987,7 +4987,7 @@ echo '</pre>';
 		$sql_disc_bayar = "SELECT SUM(amount) from bill_patient_payment bpp where bpp.bpid IN ($bpid_all) AND bpp.pay_type = 88";
 		$disc_bayar = $base->dbGetOne($sql_disc_bayar);
 
-		$sql_admin = "SELECT SUM(a.amount + a.potongan) FROM bill_patient_row a WHERE a.regpid={$regpid} AND a.bphid = 24 AND a.bill_id = 0 AND bpid = $bpid";
+		$sql_admin = "SELECT SUM(a.amount + a.potongan) FROM bill_patient_row a WHERE a.regpid={$regpid} AND a.bphid = 24 AND a.bill_id = 0 AND bpid IN ($bpid_all)";
 		$total_admin = $base->dbGetOne($sql_admin);
 
     //$moneyTxt = str_replace('.00', '', $terbilang_tunai);
