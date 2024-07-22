@@ -2539,9 +2539,9 @@ function _janji_ok($base,&$tpl) {
 
 		/* s: que reg */  
     /* catatan: hanya untuk mencari jumlah antrian */ 
-    $que = $this->_quereg($base, $data['dsid'], date(@intval($this->get_var('dd'))), date(@intval($this->get_var('mm'))), date(@intval($this->get_var('yy'))), 't', $peid);
-		$time_slot = $que['time_slot'];
-		if($quereg > $time_slot) $data['is_waiting_list'] = 't';
+//    $que = $this->_quereg($base, $data['dsid'], date(@intval($this->get_var('dd'))), date(@intval($this->get_var('mm'))), date(@intval($this->get_var('yy'))), 't', $peid);
+//		$time_slot = $que['time_slot'];
+//		if($quereg > $time_slot) $data['is_waiting_list'] = 't';
     /* e : que reg */
 
     //B:Cek urutan lagi

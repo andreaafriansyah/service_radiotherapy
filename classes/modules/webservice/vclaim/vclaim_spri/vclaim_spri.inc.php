@@ -1588,9 +1588,107 @@ class vclaim_spri extends vclaim
       }
       */
       //disamakan dgn "Pengambilan antrian" pada function "sub_getAntrean" di webservice_jknv2.inc.php
-      $que = $this->_quereg($base, $dsid, date("d",strtotime($tanggalperiksa)), date("m",strtotime($tanggalperiksa)), date("Y",strtotime($tanggalperiksa)), 't', 0);
-      $urutan = $que['quereg']; 
+      //$que = $this->_quereg($base, $dsid, date("d",strtotime($tanggalperiksa)), date("m",strtotime($tanggalperiksa)), date("Y",strtotime($tanggalperiksa)), 't', 0);
+      //$urutan = $que['quereg']; 
       //E: Pengambilan antrian
+
+			  $no_urut_sequence = $base->dbGetOne("SELECT MAX(urutan) FROM regpatient_sequence
+                        WHERE dsid = $dsid AND date(reg_date) =date('{$tanggalperiksa}')
+                        AND urutan NOT IN
+                        (
+                            SELECT coalesce(urutan,0) as urutan FROM perjanjian_for_backup
+                            WHERE dsid = $dsid AND date(tgl_janji) =date('{$tanggalperiksa}')
+                            AND regpid IS NOT NULL
+                            UNION ALL
+                            SELECT coalesce(urutan,0) as urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date('{$tanggalperiksa}')
+        )");
+
+        $ls_ant_janji = $base->dbQuery("SELECT xx.urutan FROM (
+                                            SELECT coalesce(urutan,0) as urutan FROM perjanjian_for_backup WHERE dsid = $dsid
+                                            AND regpid IS NOT NULL AND date(tgl_janji) =date('{$tanggalperiksa}')
+                                            UNION ALL
+                                            SELECT coalesce(urutan,0) as urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date('{$tanggalperiksa}')
+                                    ) xx ORDER BY xx.urutan");
+
+        $tgl_perjanjian = date('d-m-Y',strtotime($tanggalperiksa));
+
+        $arr_tgl_perjanjian = explode('-', $tgl_perjanjian);
+
+        $year=$arr_tgl_perjanjian[2];
+        $month=$arr_tgl_perjanjian[1];
+        $day=$arr_tgl_perjanjian[0];
+
+        $tstamp = mktime(date('G'),0,0,$month,$day,$year);
+        $dates = getdate($tstamp);
+        $numday = $dates['wday'];
+
+        $sql_jadwal = "SELECT   a.name_real,b.*
+        FROM    person a, doctor_schedule b
+        WHERE   a.pid=b.pid
+                        AND b.weekday=".$numday."
+                        AND b.dsid=".$dsid;
+
+			
+        $rs_jadwal  = $base->dbQuery($sql_jadwal);
+        if($rs_jadwal->EOF)
+        {
+                $pasien['status'] = 0;
+               // myprint_r($pasien);
+        }
+        else
+        {
+                $per_duration = $rs_jadwal->fields['spare_time'];
+                $shour = $rs_jadwal->fields['start_hour'];
+                $ehour = $rs_jadwal->fields['end_hour'];
+                $sminu = $rs_jadwal->fields['start_minute'];
+                $eminu = $rs_jadwal->fields['end_minute'];
+                $start_time = mktime($shour,$sminu,0,$month,$day,$year);
+                $finish_time = mktime($ehour,$eminu,0,$month,$day,$year);
+                //$end_day = mktime(23,50,0,$month,$day,$year);
+                $end_day = mktime($rs->fields['end_hour']+1,$rs->fields['end_minute'],0,$month,$day,$year);
+                if($per_duration == '' || $per_duration < 1) $per_duration = 10;
+
+                $minute = $sminu;
+                $add_minute = 0;
+                $next_time = 0;
+                $no = 0;
+
+                while($next_time < $finish_time)
+                {
+                        $pasien = array();
+                        $add_minute += $per_duration;
+                        $next_time = mktime($shour,$minute+$add_minute,0,$month,$day,$year);
+                        $until_time = mktime($shour,$minute+$add_minute+$per_duration,0-1,$month,$day,$year);
+                        $timeToAssign = getdate($next_time);
+                        $jamToPrint = date('H:i',$next_time);
+
+//                                      $add_minute += $per_duration;
+
+                        $data_slot[] = $no."_".$jamToPrint;
+
+                        $no++;
+                }
+        }
+
+			    $temp_urutan = $no_urut_sequence+1;
+          if(!$ls_ant_janji->EOF){
+            while(!$ls_ant_janji->EOF){
+                    $rs_ls_ant_janji[] = $ls_ant_janji->fields['urutan'];
+                    $ls_ant_janji->moveNext();
+            }
+
+            foreach($rs_ls_ant_janji as $k => $v){
+                    if($temp_urutan == $v){
+                            $temp_urutan++;
+                    }
+            }
+            $urutan = $temp_urutan;
+        }else{
+            $urutan = $temp_urutan;
+        }
+//E: Cek antrian perjanjian dan registrasi dari perjanjian
+
+	
 
       $waktu_kali = ($menit_dilayani_per_pasien * ($urutan-1));
       $est_dilayani = $base->dbGetOne("SELECT TO_CHAR('{$format_tgl} {$jam_mulai_pelayanan_poli}:00'::TIMESTAMP + INTERVAL '{$waktu_kali} minutes', 'DD-MM-YYYY HH24:MI:SS')") ;

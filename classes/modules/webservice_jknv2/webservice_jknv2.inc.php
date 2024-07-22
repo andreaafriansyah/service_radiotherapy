@@ -3270,12 +3270,13 @@ class webservice_jknv2 extends Modules
   //B: mobile_jknv2_new
   function sub_getAntrean($base) /*{{{*/
   {
-	//$base->db->debug = true;
+//	if($this->S['userdata']->pid==1)$base->db->debug = true;
     $is_testing_jkn = $this->get_var('is_cobacoba_tera',0,'int');
     if($is_testing_jkn == 1)
 		$check_auth = false;
     else
     	$check_auth = $this->check_authorization_jkn($base, $return_type);
+
 
      //$check_auth = false;
 	if($check_auth == false) {
@@ -3556,24 +3557,24 @@ class webservice_jknv2 extends Modules
 			//    		$urutan = $que['quereg'];	
 			                            //B: Cek antrian perjanjian dan registrasi dari perjanjian
         $no_urut_sequence = $base->dbGetOne("SELECT MAX(urutan) FROM regpatient_sequence
-                        WHERE dsid = $dsid AND date(reg_date) =date(now())
+                        WHERE dsid = $dsid AND date(reg_date) =date('{$tanggalperiksa}')
                         AND urutan NOT IN
                         (
                             SELECT coalesce(urutan,0) as urutan FROM perjanjian_for_backup
-                            WHERE dsid = $dsid AND date(tgl_janji) =date(now())
+                            WHERE dsid = $dsid AND date(tgl_janji) =date('{$tanggalperiksa}')
                             AND regpid IS NOT NULL
                             UNION ALL
-                            SELECT coalesce(urutan,0) as urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date(now())
+                            SELECT coalesce(urutan,0) as urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date('{$tanggalperiksa}')
         )");
 
         $ls_ant_janji = $base->dbQuery("SELECT xx.urutan FROM (
                                             SELECT coalesce(urutan,0) as urutan FROM perjanjian_for_backup WHERE dsid = $dsid
-                                            AND regpid IS NOT NULL AND date(tgl_janji) =date(now())
+                                            AND regpid IS NOT NULL AND date(tgl_janji) =date('{$tanggalperiksa}')
                                             UNION ALL
-                                            SELECT coalesce(urutan,0) as urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date(now())
+                                            SELECT coalesce(urutan,0) as urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date('{$tanggalperiksa}')
                                     ) xx ORDER BY xx.urutan");
 
-        $tgl_perjanjian = date('d-m-Y');
+        $tgl_perjanjian = date('d-m-Y',strtotime($tanggalperiksa));
 
         $arr_tgl_perjanjian = explode('-', $tgl_perjanjian);
 
@@ -3595,7 +3596,7 @@ class webservice_jknv2 extends Modules
         if($rs_jadwal->EOF)
         {
                 $pasien['status'] = 0;
-                myprint_r($pasien);
+               // myprint_r($pasien);
         }
         else
         {
