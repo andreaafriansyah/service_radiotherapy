@@ -3268,13 +3268,14 @@
 
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 			if ($type == 9) {
+				if($this->get_var('jns_resep') != '') $addSQL = " AND d.jns_resep = ".$this->get_var('jns_resep');
 				$sql = "SELECT 9 AS id, a.kode_trans_d AS id_order, c.nama_brg || ' / durasi (' || COALESCE(a.duration::int, 1) || ') / signa ' || a.signa AS nama,
 							(CASE WHEN d.type_data::INTEGER = 1 THEN TRUE ELSE FALSE END) AS utama, NULL AS dept
 						FROM transaksi b
 						JOIN transaksi_d a ON b.kode_trans = a.kode_trans
 						JOIN mst_barang c ON c.kode_brg = a.kode_brg AND kel_brg = 'OBAT'
 						LEFT JOIN transaksi_daily d ON b.kode_trans_daily = d.kode_trans AND d.noreg IN ($in_regpid)
-						WHERE b.noreg IN ($in_regpid)";
+						WHERE b.noreg IN ($in_regpid) $addSQL";
 			} else {
 				$sql = "SELECT *
 					FROM (
