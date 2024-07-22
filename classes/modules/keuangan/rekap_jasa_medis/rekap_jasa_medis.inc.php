@@ -366,7 +366,7 @@ class rekap_jasa_medis extends keuangan
 	$dp = new dateparse;
 	$prn = $this->get_var('prn');
 	$excel = $this->get_var('to_excel');
-	 if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
+//	 if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
 	if($excel)
 	{
 		$tpl = $base->_get_tpl("lap_honor_dokter_rinci_xls2.html");
@@ -443,12 +443,14 @@ class rekap_jasa_medis extends keuangan
 		                  (COALESCE(b.cost_dr,0)-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0))
 		                ELSE
 		                  COALESCE(b.cost_dr, 0) + COALESCE(b.cost_jp, 0) + COALESCE(b.cost_other, 0) + COALESCE(b.sales_rs, 0) - COALESCE(b.sales_bahp, 0) - COALESCE(b.cost_jp, 0) - COALESCE(b.cost_other, 0)
-		                END) AS jkp
+		                END) AS jkp,COALESCE(e.ifirm_name,'UMUM') as penjamin, f.class_name
 				FROM bill_patient_row b
 					INNER JOIN regpatient c ON c.regpid=b.regpid
 					INNER JOIN person d ON d.pid=c.pid
 					INNER JOIN ap_medical_service a ON a.bpid=b.bpid
 					INNER JOIN bill_patient bill ON(bill.bpid=a.bpid)
+					LEFT JOIN insurance_firm e ON (c.ifirm_id = e.ifirm_id)
+					LEFT JOIN vhotel_allbed f ON (c.current_bed_nr = f.hbid)
 				WHERE b.doctor_id={$this->get_var('doc_id')} AND (COALESCE(b.cost_dr,0)-COALESCE(b.selisih_dr, 0)+COALESCE(b.selisih_dr_plus,0))>0 AND  					
 					DATE_PART('month', a.apdate)='{$bulan}' AND DATE_PART('year', b.input_date)='{$ynow}'
 					AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e, cashbank_inout f 
@@ -470,7 +472,7 @@ class rekap_jasa_medis extends keuangan
 		$is_asuransi = $is_asuransitipe = $instansi = $subtotal_unit = $title_kunjungan_lama = $title_kunjungan = "";		
 		if($rs->EOF)
 			$tpl->assign(array(
-				'row' => '<tr><td colspan="7">'.$base->getLang('Tidak ada data.').'</td></tr>',
+				'row' => '<tr><td colspan="10">'.$base->getLang('Tidak ada data.').'</td></tr>',
 			));
 		else
 			while(!$rs->EOF)
@@ -478,7 +480,7 @@ class rekap_jasa_medis extends keuangan
 				if($is_asuransi != $rs->fields['is_asuransi'])
 				{
 					$is_asuransi = $rs->fields['is_asuransi'];
-					$instansi = '<tr><td colspan="8" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';
+					$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';
 				}
 				else
 				{
@@ -498,9 +500,9 @@ class rekap_jasa_medis extends keuangan
 						default: $title_kunjungan = '';break;
 					}
 					
-					if($nx!=1)
+					if($nx!=0)
 					{
-						$subtotal_unit='<tr><td colspan="5" class="sum td_border" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td><td class="sum" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum">&nbsp;</td></tr>';
+						$subtotal_unit='<tr><td colspan="7" class="sum td_border" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td><td class="sum" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum">&nbsp;</td></tr>';
 					}
 					$nx++;
 					$subjasadr=$subjkp=0;
@@ -523,6 +525,8 @@ class rekap_jasa_medis extends keuangan
 					'SUBTOTAL_INSTANSI' => $subtotal_instansi,
 					'INSTANSI' => $instansi,
 					'vtgl' => $dp->dbtstamp2stringina($rs->fields['tgl_bill']),
+					'vpenjamin' => $rs->fields['penjamin'],
+					'vkelas'	=> $rs->fields['class_name'],
 				));
 				
 				$subjasadr+=$rs->fields['cost_dr'];
@@ -536,8 +540,8 @@ class rekap_jasa_medis extends keuangan
 			}
 			
 			$tpl->assign(array(
-				'SUBTOTAL_UNIT_LAST' => '<tr><td colspan="5" class="sum td_border" align="right">'.$title_kunjungan.'</td><td class="sum" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td><td class="sum" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum">&nbsp;</td></tr>',
-				'SUBTOTAL_INSTANSI_LAST' => '<tr><td colspan="5" class="subtotal td_border" align="right">'.$base->getLang('TOTAL HONOR DOKTER - BELUM DIBAYAR:').'</td><td class="subtotal" align="right">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td><td class="subtotal" align="right">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal">&nbsp;</td></tr>' 
+				'SUBTOTAL_UNIT_LAST' => '<tr><td colspan="7" class="sum td_border" align="right">'.$title_kunjungan.'</td><td class="sum" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td><td class="sum" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum">&nbsp;</td></tr>',
+				'SUBTOTAL_INSTANSI_LAST' => '<tr><td colspan="7" class="subtotal td_border" align="right">'.$base->getLang('TOTAL HONOR DOKTER - BELUM DIBAYAR:').'</td><td class="subtotal" align="right">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td><td class="subtotal" align="right">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal">&nbsp;</td></tr>' 
 			));
 		// END: HONOR DOKTER - BELUM DIBAYAR
 		
@@ -560,7 +564,7 @@ class rekap_jasa_medis extends keuangan
 				                ELSE
 				                  COALESCE(b.cost_dr, 0) + COALESCE(b.cost_jp, 0) + COALESCE(b.cost_other, 0) + COALESCE(b.sales_rs, 0) - COALESCE(b.sales_bahp, 0) - COALESCE(b.cost_jp, 0) - COALESCE(b.cost_other, 0)
 				                END) AS jkp
-								, f.paycode
+								, f.paycode,COALESCE(i.ifirm_name,'UMUM') as penjamin, h.class_name
 				FROM ap_medical_service a
 						INNER JOIN bill_patient_row b ON b.bpid=a.bpid AND b.doctor_id=a.pid
 						INNER JOIN bill_patient g ON g.bpid=b.bpid
@@ -568,6 +572,8 @@ class rekap_jasa_medis extends keuangan
 						INNER JOIN person d ON d.pid=c.pid
 						INNER JOIN cashbank_inoutdetail e ON e.ref_id=a.amsid AND e.cbid_type IS NULL
 						INNER JOIN cashbank_inout f ON f.cbiid=e.cbiid AND f.cbitype=4
+						LEFT JOIN insurance_firm i ON (c.ifirm_id = i.ifirm_id)
+          LEFT JOIN vhotel_allbed h ON (c.current_bed_nr = h.hbid)
 				WHERE b.doctor_id={$this->get_var('doc_id')} AND f.cbistatus<>1 AND b.cost_dr<>0 AND
 						DATE(f.cbidate) BETWEEN '{$tgl1}' AND '{$tgl2}'
                         ---DATE_PART('month', f.cbidate)='{$bulan}' AND DATE_PART('year', f.cbidate)='{$ynow}'
@@ -587,7 +593,7 @@ class rekap_jasa_medis extends keuangan
 		$is_asuransi = $is_asuransitipe = $instansi = $subtotal_unit = $title_kunjungan_lama = $title_kunjungan = "";
 		if($rs->EOF)
 			$tpl->assign(array(
-				'row2' => '<tr><td colspan="8">'.$base->getLang('Tidak ada data.').'</td></tr>',
+				'row2' => '<tr><td colspan="10">'.$base->getLang('Tidak ada data.').'</td></tr>',
 			));
 		else
 			while(!$rs->EOF)
@@ -595,7 +601,7 @@ class rekap_jasa_medis extends keuangan
 				if($is_asuransi != $rs->fields['is_asuransi'])
 				{
 					$is_asuransi = $rs->fields['is_asuransi'];
-					$instansi = '<tr><td colspan="8" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';					
+					$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';					
 				}
 				else
 				{
@@ -617,7 +623,7 @@ class rekap_jasa_medis extends keuangan
 					
 					if($nx!=1)
 					{
-						$subtotal_unit='<tr><td colspan="5" class="sum td_border" align="right" class="td_border">'.$title_kunjungan_lama.'</td><td class="sum td_border" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td><td class="sum td_border" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum td_border">&nbsp;</td></tr>';
+						$subtotal_unit='<tr><td colspan="7" class="sum td_border" align="right" class="td_border">'.$title_kunjungan_lama.'</td><td class="sum td_border" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td><td class="sum td_border" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum td_border">&nbsp;</td></tr>';
 					}
 					$nx++;
 					$subjasadr=$subjkp=0;
@@ -640,6 +646,9 @@ class rekap_jasa_medis extends keuangan
 					'SUBTOTAL_INSTANSI2' => $subtotal_instansi,
 					'INSTANSI2' => $instansi,
 					'vtgl2' => $dp->dbtstamp2stringina($rs->fields['input_date']),
+					'vpenjamin2' => $rs->fields['penjamin'],
+          'vkelas2'  => $rs->fields['class_name'],
+
 				));
 				
 				$subjasadr+=$rs->fields['cost_dr'];
@@ -655,8 +664,8 @@ class rekap_jasa_medis extends keuangan
 			$title_total_instansi = $base->getLang('TOTAL HONOR DOKTER - PELUNASAN:');
 			
 			$tpl->assign(array(
-				'SUBTOTAL_UNIT_LAST2' => '<tr><td colspan="5" class="sum td_border" align="right">'.$title_kunjungan.'</td><td class="sum td_border" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td><td class="sum td_border" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum">&nbsp;</td></tr>',
-				'SUBTOTAL_INSTANSI_LAST2' => '<tr><td colspan="5" class="subtotal td_border" align="right">'.$title_total_instansi.'</td><td class="subtotal td_border" align="right">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td><td class="subtotal td_border" align="right">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal td_border">&nbsp;</td></tr>' 
+				'SUBTOTAL_UNIT_LAST2' => '<tr><td colspan="7" class="sum td_border" align="right">'.$title_kunjungan.'</td><td class="sum td_border" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td><td class="sum td_border" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum">&nbsp;</td></tr>',
+				'SUBTOTAL_INSTANSI_LAST2' => '<tr><td colspan="7" class="subtotal td_border" align="right">'.$title_total_instansi.'</td><td class="subtotal td_border" align="right">'.($excel ? $subinsjasadr : $this->format_money($base, $subinsjasadr)).'</td><td class="subtotal td_border" align="right">'.($excel ? $subinsjkp : $this->format_money($base, $subinsjkp)).'</td><td class="subtotal td_border">&nbsp;</td></tr>' 
 			));
 		// END: HONOR DOKTER - PELUNASAN	
 		
