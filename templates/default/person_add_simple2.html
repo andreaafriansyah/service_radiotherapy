@@ -1152,8 +1152,6 @@
             $('#sex').val('f');
         }else if (title2=='Nn.'){
             $('#sex').val('f');
-        }else if (title2=='An.'){
-            $('#sex').val('m');
         }else {
             $('#sex').val('');
         }
@@ -1165,20 +1163,21 @@
         var bdate = $('#bdate').val();
         var bmonth = $('#bmonth').val();
         var byear = $('#byear').val();
+        var status = $('#status').val();
 
-        if(sex!='' && bdate!='' && bmonth!='' && byear!='')
+        if(sex!='' && bdate!='' && bmonth!='' && byear!='' && status != '')
         {
             var yearDifferent = moment().diff(byear+'-'+bmonth+'-'+bdate, 'years',true);
 
-            if (yearDifferent <= 3) {
+            if (yearDifferent <= 1) {
                 $('#title2').val('By.');
-            } else if (yearDifferent > 3 && yearDifferent < 19 && sex === 'm') {
+            } else if (yearDifferent > 1 && yearDifferent < 18) {
                 $('#title2').val('An.');
-            } else if (yearDifferent > 19 && sex === 'm') {
+            } else if (yearDifferent > 18 && sex === 'm') {
                 $('#title2').val('Tn.');
-            } else if (yearDifferent > 3 && yearDifferent < 19 && sex === 'f') {
+            } else if (yearDifferent > 18 && sex === 'f' && (status === 'Tidak Menikah' || status === 'Belum Nikah')) {
                 $('#title2').val('Nn.');
-            } else if (yearDifferent > 19 && sex === 'f') {
+            } else if (yearDifferent > 18 && sex === 'f') {
                 $('#title2').val('Ny.');
             }
         }
@@ -1484,7 +1483,7 @@ function rmv(x){
                             <fieldset class="thd">
                                 <div>
                                     <label class="required">{{Jenis Kelamin}} *</label>
-                                    <select name="sex" id="sex">
+                                    <select name="sex" id="sex" onchange="auto_select_title()">
                                         <option id="sex1" value="" {SEX_CHECKED}></option>
                                         <option id="sex2" value="m" {MALE_CHECKED}>Laki Laki</option>
                                         <option id="sex3" value="f" {FEMALE_CHECKED}>Perempuan</option>
@@ -1518,11 +1517,25 @@ function rmv(x){
                                     <input name="email" type="text"  id="email" value="{VEMAIL}" size="35" maxlength="63" placeholder="{{Contoh}} : adam@Hussein.com">
                                 </div>
                             </fieldset>
-                            <fieldset class="thd">
+                            <fieldset class="sxt">
                                 <div>
                                     <label>{{Nomor Hp}}<input type='checkbox' id='nomor_1' name='nomor_1' {VCHK_nomor_1} title='Centang Jika Nomor HP Tidak Ada' style="display:none;" /></label>
                                         <!-- input name="mobile_nr" type="text"  id="mobile_nr" value="{VMOBILE_NR}" maxlength="16"  style="float: left; width: 20%; border-right: none;" placeholder="000" /> -->
                                     <input name="mobile_nr1" type="text"  id="mobile_nr1" value="{VMOBILE_NR1}" maxlength="16" placeholder="{{Contoh}} : 081000000000" onkeyup="return checkInput(this);" />
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="sxt">
+                                <div>
+                                    <label>{{Status}}</label>
+                                    <select name="status" id="status">
+                                        <option value="" {STATUS_CHECKED}></option>
+                                        <option value="Tidak Menikah" {TIDAK_MENIKAH_CHECKED}>{{Tidak Menikah}}</option>
+                                        <option value="Belum Nikah" {BELUM_NIKAH_CHECKED}>{{Belum Menikah}}</option>
+                                        <option value="Menikah" {NIKAH_CHECKED}>{{Menikah}}</option>
+                                        <option value="Janda" {JANDA_CHECKED}>{{Janda}}</option>
+                                        <option value="Duda" {DUDA_CHECKED}>{{Duda}}</option>
+                                    </select>
                                 </div>
                             </fieldset>
 

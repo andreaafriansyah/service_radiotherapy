@@ -1651,7 +1651,7 @@ class person extends Modules
 
 			'STATUS_CHECKED' => ($this->get_var('status',$ps->fields['status'])=='') ? 'selected':'',
 			'TIDAK_MENIKAH_CHECKED' => ($this->get_var('status',($peid != 0 ? $data_mobile_status : $ps->fields['status']))=='Tidak Menikah') ? 'selected':'',
-			'BELUM_NIKAH_CHECKED' => ($this->get_var('status',($peid != 0 ? $data_mobile_status : $ps->fields['status']))=='Belum Nikah') ? 'selected':'',
+			'BELUM_NIKAH_CHECKED' => ($this->get_var('status',($peid != 0 ? $data_mobile_status : ($ps->fields['status'] ?: 'Belum Nikah')))=='Belum Nikah') ? 'selected':'',
 			'NIKAH_CHECKED' => ($this->get_var('status',($peid != 0 ? $data_mobile_status : $ps->fields['status']))=='Menikah') ? 'selected':'',
 			'JANDA_CHECKED' => ($this->get_var('status',($peid != 0 ? $data_mobile_status : $ps->fields['status']))=='Janda') ? 'selected':'',
 			'DUDA_CHECKED' => ($this->get_var('status',($peid != 0 ? $data_mobile_status : $ps->fields['status']))=='Duda') ? 'selected':'',
