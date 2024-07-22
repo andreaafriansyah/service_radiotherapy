@@ -2631,9 +2631,10 @@ die();*/
             'CHK_RHESUS'        => $rs->fields['rhesus']=='t' ? 'checked="checked"' : '',
             'CHK_RHESUS2'       => $rs->fields['rhesus']!='t' ? 'checked="checked"' : '',
             'DISP_TOMBOL'       => $tot_sisa <> 0 ? '' : 'none',
+						'DISP_ADMIN'				=> ($this->S['userdata']->pid == 1) ? '' : 'none',
         ));
 
-            $sql = "SELECT a.no_kantong,a.hasil,a.incompatible_stat,a.keterangan,a.tgl_pengambilan,b.*,c.nama_jenis 
+            $sql = "SELECT a.bdpid, a.no_kantong,a.hasil,a.incompatible_stat,a.keterangan,a.tgl_pengambilan,b.*,c.nama_jenis 
                     FROM bank_darah_pemberian a,mst_darah b,mst_jenis_darah c
                     WHERE a.kode_brg=b.kode_brg and  b.kode_jenis=c.kode_jenis
                     AND a.bdid=$id and a.is_retur is not true
@@ -2657,6 +2658,7 @@ die();*/
                 $tpl->assignDynamic('row',array(
                         'VNO'         => $no,
                         'VID'         => $id++,  
+                        'VBDPID' 			=> $rs->fields['bdpid'],
                         'VJENIS_DARAH'=> $rs->fields['nama_jenis'],
                         'VKODE_BRG'   => $rs->fields['kode_brg'],
                         'VNO_KANTONG' => $rs->fields['no_kantong'],
@@ -4930,6 +4932,78 @@ die();*/
     exit();
   }/*}}}*/
 
+	function sub_label_darah($base) /*{{{*/
+	{
+			require('code128.php');
+			$pdf=new PDF_Code128('P', 'mm', array(69,42));
+			$pdf->AddPage();
+			$pdf->SetLeftMargin(4);
+			$pdf->SetRightMargin(4);
+			$pdf->setY(8);
+			$pdf->SetAutoPageBreak(false);
+
+			$bdpid = $this->get_var('bdpid');
+			$rs = $base->dbQuery("SELECT a.bdpid, a.no_kantong, b.nama_brg, d.vol, format_rm(e.pid) AS norm, f.name_real AS nama_pasien
+          , f.title, f.date_birth, get_name(a.create_id) AS nama_user, a.tgl_pengambilan::date, a.tgl_pengambilan::date, g.room_prefix
+          , (SELECT z.tgl_expired FROM bank_darah_terima_detail z
+            WHERE a.no_kantong = z.no_kantong
+            ORDER BY tgl_expired DESC LIMIT 1) AS expire_date
+        FROM bank_darah_pemberian a
+        INNER JOIN mst_darah b ON a.kode_brg = b.kode_brg
+        INNER JOIN mst_jenis_darah c ON b.kode_jenis = c.kode_jenis
+        INNER JOIN bank_darah_order d ON a.bdid = d.bdid
+        INNER JOIN regpatient e ON d.regpid = e.regpid
+        INNER JOIN person f ON e.pid = f.pid
+        LEFT JOIN vhotel_allbed g ON e.current_bed_nr = g.hbid
+        WHERE 1=1
+          AND a.bdpid = {$bdpid} AND a.is_retur IS NOT TRUE
+        ORDER BY bdpid ASC");
+
+			$d = new dateparse;
+			$rs->fields['expire_date'] = $d->iddate2isodate($rs->fields['expire_date']);
+			$rs->fields['date_birth'] = $d->iddate2isodate($rs->fields['date_birth']);
+			$rs->fields['tgl_pengambilan'] = $d->iddate2isodate($rs->fields['tgl_pengambilan']);
+
+			$space = 3;
+
+			$pdf->SetFont('Arial', 'B', 7);
+			$pdf->ln(0);
+			$pdf->Cell(8, 1, "No");
+			$pdf->Cell(0, 1, ": {$rs->fields['no_kantong']}");
+			$pdf->ln(0);
+			$pdf->Cell(0, 1, "{$rs->fields['nama_brg']} {$rs->fields['vol']} cc", '', 0, 'R');
+
+			$pdf->SetFont('Arial', '', 7);
+			$pdf->ln($space);
+			$pdf->Cell(8, 1, "Exp");
+			$pdf->Cell(0, 1, ": {$rs->fields['expire_date']}");
+
+			$pdf->SetFont('Arial', 'B', 7);
+			$pdf->ln(8);
+			$rs->fields['nama_pasien'] = $this::ellipsisText($rs->fields['nama_pasien'], 36).", ".$rs->fields['title'];
+			$pdf->Cell(0, 1, "{$rs->fields['nama_pasien']}");
+
+			$pdf->ln($space);
+			$pdf->Cell(0, 1, "({$rs->fields['norm']} / {$rs->fields['date_birth']})");
+
+			$pdf->SetFont('Arial', 'B', 6);
+			$pdf->ln(8);
+			$pdf->Cell(0, 1, "{$rs->fields['room_prefix']}", '', 0, 'R');
+
+			$pdf->SetFont('Arial', '', 6);
+			$pdf->ln($space);
+			$pdf->Cell(0, 1, "Pemeriksa : {$rs->fields['nama_user']}");
+			$pdf->Cell(0, 1, "Tgl Periksa : {$rs->fields['tgl_pengambilan']}", '', 0, 'R');
+
+			$ok = $pdf->Output($file, 'I');
+	} /*}}}*/
+
+	static function ellipsisText($name, $limit) {
+		if(strlen($name) > $limit) {
+			$name = substr($name, 0, $limit)."...";
+		}
+		return $name;
+	}
 
   }    
 

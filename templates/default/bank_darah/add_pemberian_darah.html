@@ -20,7 +20,7 @@
 			NewWindow('?mod=bank_darah_noheader&cmd=pilih_penerimaan','Pilih_Item', 800, 600,'yes');
 	}
 
-	function addItem(kode_brg,nama_brg,jenis_darah,gol_darah,rhesus,no_kantong,no,tgl_pengambilan,hasil=1,keterangan='',incompatible_stat='') {
+	function addItem(kode_brg,nama_brg,jenis_darah,gol_darah,rhesus,no_kantong,no,tgl_pengambilan,hasil=1,keterangan='',incompatible_stat='',bdpid='') {
 	  //console.log('brg:'+nama_brg);      
 
 	  var tblList = document.getElementById("list_barang");
@@ -98,6 +98,7 @@
 	  var newCell = row.insertCell(8);
 	  newCell.align='center';
 	  newCell.innerHTML = "<a href=\"#bottom\"><img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" title=\"{Hapus Item}\" style=\"text-align:center;\" /></a>";  
+	  newCell.innerHTML += "<a href=\"#bottom\"><img src=\"images/blank.gif\" onclick=\"printLabelHandler(" + lastRow + ", '" + bdpid+ "')\" border=\"0\" alt=\"Print label of this item\" title=\"Print Label\" style=\"text-align:center;\" /></a>";  
 	 
 	}
 
@@ -168,6 +169,10 @@ function proses_pemberian() {
 
    // setMoney();
 }		
+
+function printLabelHandler(rowId, bdpid) {
+	NewWindow('index.php?mod=bank_darah_noheader&cmd=label_darah&bdpid='+bdpid, 'label_darah', 800, 500);
+}
 </script>
 <div class="general-container">
 	<form method="post" id="myForm" name="myForm" action="" autocomplete="off" class="forms">
@@ -355,7 +360,7 @@ function proses_pemberian() {
 	</form>
 	<script type="text/javascript">
 		<!-- BEGIN DYNAMIC BLOCK: row -->
-		addItem('{VKODE_BRG}','{VITEM}','{VJENIS_DARAH}','{VGOL_DARAH}','{VRHESUS}','{VNO_KANTONG}','{VNO}','{VTGL_AMBIL}','{VHASIL}','{VKETERANGAN}','{VINCOMPATIBLE_STAT}');
+		addItem('{VKODE_BRG}','{VITEM}','{VJENIS_DARAH}','{VGOL_DARAH}','{VRHESUS}','{VNO_KANTONG}','{VNO}','{VTGL_AMBIL}','{VHASIL}','{VKETERANGAN}','{VINCOMPATIBLE_STAT}','{VBDPID}');
 		<!-- END DYNAMIC BLOCK: row -->
 	</script>
 </div>
