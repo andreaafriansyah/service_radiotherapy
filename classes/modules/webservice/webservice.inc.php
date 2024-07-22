@@ -21549,6 +21549,20 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     $tpl->defineDynamicBlock('row');
     $dp = new dateparse;
 
+		$bpid = $base->dbGetOne("SELECT bpid FROM bill_patient_row WHERE regpid = ".$regpid."");
+        if($regpid !='' AND $bpid=='')
+        {
+            $bpid_all = $base->dbGetOne("SELECT array(select bpid from bill_patient_row where regpid=$regpid group by bpid)");
+            $bpid_all = trim($bpid_all,'{}');
+            $bpid_arr = explode(',',$bpid_all);
+        }
+        else
+        {
+            $bpid_all = $bpid;
+            $bpid_arr = array($bpid);
+        }
+
+
     $tot_claim = $base->dbGetOne('SELECT count(regpid) from history_cbg where finalisasi is true and regpid='.$regpid);
     $tot_resume = $base->dbGetOne('SELECT count(regpid) from patient_resume_medis where regpid='.$regpid);
 

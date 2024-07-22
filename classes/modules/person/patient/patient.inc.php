@@ -31214,14 +31214,14 @@ function sub_person_edit_name($base)/*{{{*/
 					if($rc->fields['req_hcid'] > 0)
 					{
 						if ($rscek_bill->fields['tarif'] <> $rstarif->fields['price_per_day']) // kalau harganya tidak sama, dihapus dulu
-							$ok = $base->dbQuery("DELETE FROM bill_patient_row WHERE bprid = ".$rscek_bill->fields['bprid']);
+							$is_insert = false;//$ok = $base->dbQuery("DELETE FROM bill_patient_row WHERE bprid = ".$rscek_bill->fields['bprid']);
 						else 
 							$is_insert = false;
 					} else {
 						if ($rscek_bill->fields['tarif'] >= $rstarif->fields['price_per_day']) // kalau harganya sama atau lebih besar, ngga perlu di insert
 							$is_insert = false;
 						else // kalau ada dengan tarif lebih kecil, di hapus dulu
-							$ok = $base->dbQuery("DELETE FROM bill_patient_row WHERE bprid = ".$rscek_bill->fields['bprid']);
+							$is_insert = false ;//$ok = $base->dbQuery("DELETE FROM bill_patient_row WHERE bprid = ".$rscek_bill->fields['bprid']);
 					}					
 				}
 
