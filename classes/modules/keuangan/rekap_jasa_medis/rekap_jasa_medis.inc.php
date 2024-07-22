@@ -366,7 +366,7 @@ class rekap_jasa_medis extends keuangan
 	$dp = new dateparse;
 	$prn = $this->get_var('prn');
 	$excel = $this->get_var('to_excel');
-//	 if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
+	// if($_SESSION['userdata']->pid=='1') $base->db->debug =true;
 	if($excel)
 	{
 		$tpl = $base->_get_tpl("lap_honor_dokter_rinci_xls2.html");
@@ -426,7 +426,7 @@ class rekap_jasa_medis extends keuangan
 		// TAPI DILAKUKAN PEMBAYARAN PADA BULAN BERIKUTNYA DAN TIDAK ADA PASIEN PRIBADI
 		// OTOMATIS DATA DIPAKSA HANYA MENGAMBIL DATA PERUSAHAAN SAJA KARENA KALAU TIDAK DIFILTER PERUSAHAAN
 		// MASIH SUKA COMPLAIN		
-		$sql = "SELECT DISTINCT x.* FROM (SELECT (CASE WHEN c.ifirm_id IS NULL THEN 'f' ELSE 't' END) as is_asuransi,
+		$sql = "SELECT DISTINCT x.* FROM (SELECT (CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN 1 WHEN c.ifirm_id NOT IN ($ifirm_bpjs) THEN 2 ELSE 3 END) as is_asuransi,
 						(CASE WHEN c.is_inpatient='t' AND c.current_dept_nr=5 THEN 'ri'
 							WHEN c.is_inpatient='f' AND c.current_dept_nr<>15 AND 
 								c.current_dept_nr<>16 AND c.current_dept_nr<>23 AND 
@@ -456,7 +456,7 @@ class rekap_jasa_medis extends keuangan
 					AND a.amsid NOT IN (SELECT e.ref_id FROM cashbank_inoutdetail e, cashbank_inout f 
 										WHERE e.cbiid=f.cbiid AND f.cbitype=4 AND e.cbid_type IS NULL)
 				----	AND c.ifirm_id > 0 
-				ORDER BY (CASE WHEN c.ifirm_id IS NULL THEN 'f' ELSE 't' END) desc,
+				ORDER BY (CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN 1 WHEN c.ifirm_id NOT IN ($ifirm_bpjs) THEN 2 ELSE 3 END) desc,
 						(CASE WHEN c.is_inpatient='t' AND c.current_dept_nr=5 THEN 'ri'
 							WHEN c.is_inpatient='f' AND c.current_dept_nr<>15 AND 
 								c.current_dept_nr<>16 AND c.current_dept_nr<>23 AND 
@@ -464,7 +464,7 @@ class rekap_jasa_medis extends keuangan
 								c.current_dept_nr<>18 AND c.current_dept_nr<>5 THEN 'rj'
 							WHEN c.is_inpatient='f' AND c.current_dept_nr=18 THEN 'rd'
 						ELSE 'rd'
-						END), bill.bill_date, c.no_reg ) x";
+						END), bill.bill_date, c.no_reg ) x ORDER BY x.is_asuransi DESC,x.tipe_kunjungan";
 		$rs = $base->dbQuery($sql);				
 		
 		$no = $nx = $ny = 1;
@@ -480,7 +480,14 @@ class rekap_jasa_medis extends keuangan
 				if($is_asuransi != $rs->fields['is_asuransi'])
 				{
 					$is_asuransi = $rs->fields['is_asuransi'];
-					$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';
+//					$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';
+					if($is_asuransi == 1){
+            $instansi = '<tr><td colspan="10" class="label td_border">'.$base->getLang('PASIEN BPJS').'</td></tr>';
+          }else if($is_asuransi == 2){
+            $instansi = '<tr><td colspan="10" class="label td_border">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
+          }else{
+            $instansi = '<tr><td colspan="10" class="label td_border">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
+          }
 				}
 				else
 				{
@@ -491,12 +498,20 @@ class rekap_jasa_medis extends keuangan
 				{
 					$title_kunjungan_lama = $title_kunjungan;
 					$is_asuransitipe = $rs->fields['is_asuransi'].$rs->fields['tipe_kunjungan'];
+					if($is_asuransi == 1){
+            $txt = 'BPJS';
+          }else if($is_asuransi == 2){
+            $txt = 'Instansi';
+          }else{
+            $txt = 'Pribadi';
+          }
+
 					switch($rs->fields['tipe_kunjungan'])
 					{
-						case 'ri': $title_kunjungan = $base->getLang('Total Pasien') .' '. ($rs->fields['is_asuransi']=='t'?$base->getLang('Instansi'):$base->getLang('Pribadi')) .' '. $base->getLang('Rawat Inap');break;
-						case 'rj': $title_kunjungan = $base->getLang('Total Pasien') .' '. ($rs->fields['is_asuransi']=='t'?$base->getLang('Instansi'):$base->getLang('Pribadi')) .' '. $base->getLang('Rawat Jalan');break;
-						case 'rd': $title_kunjungan = $base->getLang('Total Pasien') .' '. ($rs->fields['is_asuransi']=='t'?$base->getLang('Instansi'):$base->getLang('Pribadi')) .' '. $base->getLang('Rawat Darurat');break;
-						case 'md': $title_kunjungan = $base->getLang('Total Pasien') .' '. ($rs->fields['is_asuransi']=='t'?$base->getLang('Instansi'):$base->getLang('Pribadi')) .' '. $base->getLang('Penunjang');break;
+						case 'ri': $title_kunjungan = $base->getLang('Total Pasien') .' '. $txt .' '. $base->getLang('Rawat Inap');break;
+            case 'rj': $title_kunjungan = $base->getLang('Total Pasien') .' '. $txt .' '. $base->getLang('Rawat Jalan');break;
+            case 'rd': $title_kunjungan = $base->getLang('Total Pasien') .' '. $txt .' '. $base->getLang('Rawat Darurat');break;
+            case 'md': $title_kunjungan = $base->getLang('Total Pasien') .' '. $txt .' '. $base->getLang('Penunjang');break;
 						default: $title_kunjungan = '';break;
 					}
 					
@@ -546,7 +561,7 @@ class rekap_jasa_medis extends keuangan
 		// END: HONOR DOKTER - BELUM DIBAYAR
 		
 		// START: HONOR DOKTER - PELUNASAN
-		$sql = "SELECT (CASE WHEN c.ifirm_id IS NULL THEN 'f' ELSE 't' END) as is_asuransi,
+		$sql = "SELECT (CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN 1 WHEN c.ifirm_id NOT IN ($ifirm_bpjs) THEN 2 ELSE 3 END) as is_asuransi,
 								(CASE WHEN c.is_inpatient='t' AND c.current_dept_nr=5 THEN 'ri'
 										WHEN c.is_inpatient='f' AND c.current_dept_nr<>15 AND
 												c.current_dept_nr<>16 AND c.current_dept_nr<>23 AND
@@ -577,7 +592,7 @@ class rekap_jasa_medis extends keuangan
 				WHERE b.doctor_id={$this->get_var('doc_id')} AND f.cbistatus<>1 AND b.cost_dr<>0 AND
 						DATE(f.cbidate) BETWEEN '{$tgl1}' AND '{$tgl2}'
                         ---DATE_PART('month', f.cbidate)='{$bulan}' AND DATE_PART('year', f.cbidate)='{$ynow}'
-				ORDER BY (CASE WHEN c.ifirm_id IS NULL THEN 'f' ELSE 't' END) desc,
+				ORDER BY (CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN 1 WHEN c.ifirm_id NOT IN ($ifirm_bpjs) THEN 2 ELSE 3 END) desc,
 								(CASE WHEN c.is_inpatient='t' AND c.current_dept_nr=5 THEN 'ri'
 										WHEN c.is_inpatient='f' AND c.current_dept_nr<>15 AND
 												c.current_dept_nr<>16 AND c.current_dept_nr<>23 AND
@@ -601,7 +616,14 @@ class rekap_jasa_medis extends keuangan
 				if($is_asuransi != $rs->fields['is_asuransi'])
 				{
 					$is_asuransi = $rs->fields['is_asuransi'];
-					$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';					
+					if($is_asuransi == 1){
+						$instansi = '<tr><td colspan="10" class="label td_border">'.$base->getLang('PASIEN BPJS').'</td></tr>';
+					}else if($is_asuransi == 2){
+						$instansi = '<tr><td colspan="10" class="label td_border">'.$base->getLang('PASIEN INSTANSI').'</td></tr>';
+					}else{
+						$instansi = '<tr><td colspan="10" class="label td_border">'.$base->getLang('PASIEN PRIBADI').'</td></tr>';
+					}
+					//$instansi = '<tr><td colspan="10" class="label td_border">'.($is_asuransi=='t'?$base->getLang('PASIEN INSTANSI'):$base->getLang('PASIEN PRIBADI')).'</td></tr>';					
 				}
 				else
 				{
@@ -612,12 +634,20 @@ class rekap_jasa_medis extends keuangan
 				{
 					$title_kunjungan_lama = $title_kunjungan;
 					$is_asuransitipe = $rs->fields['is_asuransi'].$rs->fields['tipe_kunjungan'];
+					if($is_asuransi == 1){
+            $txt = 'BPJS';
+          }else if($is_asuransi == 2){
+            $txt = 'Instansi';
+          }else{
+            $txt = 'Pribadi';
+          }
+
 					switch($rs->fields['tipe_kunjungan'])
 					{
-						case 'ri': $title_kunjungan = $base->getLang('Total Pasien') .' '. ($rs->fields['is_asuransi']=='t'?$base->getLang('Instansi'):$base->getLang('Pribadi')) .' '. $base->getLang('Rawat Inap');break;
-						case 'rj': $title_kunjungan = $base->getLang('Total Pasien') .' '. ($rs->fields['is_asuransi']=='t'?$base->getLang('Instansi'):$base->getLang('Pribadi')) .' '. $base->getLang('Rawat Jalan');break;
-						case 'rd': $title_kunjungan = $base->getLang('Total Pasien') .' '. ($rs->fields['is_asuransi']=='t'?$base->getLang('Instansi'):$base->getLang('Pribadi')) .' '. $base->getLang('Rawat Darurat');break;
-						case 'md': $title_kunjungan = $base->getLang('Total Pasien') .' '. ($rs->fields['is_asuransi']=='t'?$base->getLang('Instansi'):$base->getLang('Pribadi')) .' '. $base->getLang('Penunjang');break;
+						case 'ri': $title_kunjungan = $base->getLang('Total Pasien') .' '. $txt .' '. $base->getLang('Rawat Inap');break;
+						case 'rj': $title_kunjungan = $base->getLang('Total Pasien') .' '. $txt .' '. $base->getLang('Rawat Jalan');break;
+						case 'rd': $title_kunjungan = $base->getLang('Total Pasien') .' '. $txt .' '. $base->getLang('Rawat Darurat');break;
+						case 'md': $title_kunjungan = $base->getLang('Total Pasien') .' '. $txt .' '. $base->getLang('Penunjang');break;
 						default: $title_kunjungan = '';break;
 					}
 					
