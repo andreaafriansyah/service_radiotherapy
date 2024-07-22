@@ -145,6 +145,7 @@
 	<table width="100%" id="list" class="bdr1 pad">
 		<thead>
 			<tr style="border-bottom: 3px double #333;">
+					<td width="1%">NO</td>
 			    <th style="width: 5%;">{TGL_BILL}</th>
 			    <th style="width: 5%;{DISP_REKAP}">{TGL_TDK}</th>
 			    <!-- <th style="width: 3%;">{NO_RM}</th> -->
@@ -163,6 +164,7 @@
 			<strong>{PELUNASAN}</strong>
 			<strong>{TYPERAWAT}</strong>
   			<tr>
+					<td width="1%" align="center">{VNO}</td>
     			<td align="center">{VTGL_BILL}</td>
     			<td align="center" style="{DISP_REKAP}">{VTGL_TDK}</td>
     			<td>
@@ -180,9 +182,11 @@
   			<!-- END DYNAMIC BLOCK: row2 -->
 			<!-- BEGIN DYNAMIC BLOCK: row -->
 			{PELUNASAN}
+			{SUBTOT}
 			{FGNAME}
 			{TYPERAWAT}
   			<tr>
+					<td width="1%" align="center">{VNO}</td>
     			<td align="center">{VTGL_BILL}</td>
     			<td align="center" style="{DISP_REKAP}">{VTGL_TDK}</td>
     			<td>
@@ -198,34 +202,134 @@
     			<td align="right">{VGROSS}</td>
   			</tr>
   			<!-- END DYNAMIC BLOCK: row -->
+				{SUBTOT_LAST}
 			<tr style="border-top: 1px solid #CCC;">
-    			<td colspan="6" align="right"><b>{SUBTOTAL}&nbsp;&nbsp;(A) :</b></td>
+    			<td colspan="7" align="right"><b>{SUBTOTAL}&nbsp;&nbsp;(A) :</b></td>
     			<td align="right"><b> {VSUB_TOTAL_AP}</b></td>
     			<td align="right"><b> {VSUB_TOTAL_GROSS}</b></td>
   			</tr>
   			<!-- BEGIN DYNAMIC BLOCK: row_addlessap -->
   			<tr>
-				<td colspan="6" align="right">{keterangan} [{db/cr}] </td>
+				<td colspan="7" align="right">{keterangan} [{db/cr}] </td>
 				<td align="right">{VADD_LESS_AP}</td>
 				<td align="right"></td>
   			</tr>
   			<!-- END DYNAMIC BLOCK: row_addlessap -->
   			<tr>
-	  			<td colspan="6" align="right"><b>{SUB_TOTAL_ADDLESSAP}&nbsp;&nbsp;(B) :</b></td>
+	  			<td colspan="7" align="right"><b>{SUB_TOTAL_ADDLESSAP}&nbsp;&nbsp;(B) :</b></td>
 				<td align="right"><b>{VSUB_TOTAL_ADDLESSAP}</b></td>
 				<td align="right"></td>
   			</tr>
   			<tr>
-	  			<td colspan="6" align="right"><b>Guarantee Income&nbsp;&nbsp;(D) :</b></td>
+	  			<td colspan="7" align="right"><b>Guarantee Income&nbsp;&nbsp;(D) :</b></td>
 				<td align="right"><b>{VGI}</b></td>
 				<td align="right"></td>
   			</tr>
   			<tr>
-    			<td colspan="6" align="right">{TOTAL A/P}&nbsp;<strong>&nbsp;(A+B+D)</strong> :</td>
+    			<td colspan="7" align="right">{TOTAL A/P}&nbsp;<strong>&nbsp;(A+B+D)</strong> :</td>
     			<td align="right">{VTOTAL_AP}</td>
     			<td align="right"></td>
   			</tr>
 		</tbody>
+	</table>
+	
+	<table width="100%" class="pad">
+		<tr>
+			<td width="50%">
+				<table width="100%">
+					<thead>
+						<tr>
+							<th width="50%">JAMINAN Non BPJS</th>
+							<th colspan="2">Nominal</th>
+						</tr>
+						<tr>
+							<td>Jumlah Rawat Jalan Jaminan Non BPJS</td>
+							<td width="1%">:</td>
+							<td width="49%" align="right">{tot_jaminan_rajal}</td>
+						</tr>
+						<tr>
+              <td>Jumlah Rawat Inap Jaminan Non BPJS</td>
+              <td >:</td>
+              <td align="right">{tot_jaminan_ranap}</td>
+            </tr>
+						<tr>
+              <td></td>
+              <td colspan="2" style="border-bottom:1px solid black"></td>
+            </tr>
+						<tr>
+              <td>Total Jaminan Non BPJS</td>
+              <td >:</td>
+              <td align="right">{tot_jaminan}</td>
+            </tr>
+					</thead>
+				</table>
+				<table width="100%">
+          <thead>
+            <tr>
+              <th width="50%">JAMINAN BPJS</th>
+              <th colspan="2">Nominal</th>
+            </tr>
+            <tr>
+              <td>Jumlah Rawat Jalan Jaminan BPJS</td>
+              <td width="1%">:</td>
+              <td width="49%" align="right">{tot_bpjs_rajal}</td>
+            </tr>
+            <tr>
+              <td>Jumlah Rawat Inap Jaminan BPJS</td>
+              <td >:</td>
+              <td align="right">{tot_bpjs_ranap}</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td colspan="2" style="border-bottom:1px solid black"></td>
+            </tr>
+            <tr>
+              <td>Total Jaminan BPJS</td>
+              <td >:</td>
+              <td align="right">{tot_bpjs}</td>
+            </tr>
+						<tr style="font-weight:bold">
+              <td><br>Total Penerimaan BPJS dan Non BPJS</td>
+              <td ><br>:</td>
+              <td align="right"><br>{tot_bpjs_jaminan}</td>
+            </tr>
+          </thead>
+        </table>
+			</td>
+			<td width="50%">
+        <table width="100%">
+          <thead>
+            <tr>
+              <th width="50%">Tunai</th>
+              <th colspan="2">Bruto</th>
+							<th>Netto</th>
+            </tr>
+            <tr>
+              <td>Jumlah Rawat Jalan Tunai</td>
+              <td width="1%">:</td>
+              <td width="24%" align="right">{gross_tunai_rajal}</td>
+							<td width="25%" align="right">{nett_tunai_rajal}</td>
+            </tr>
+						<tr>
+              <td>Jumlah Rawat Ranap Tunai</td>
+              <td width="1%">:</td>
+              <td width="24%" align="right">{gross_tunai_ranap}</td>
+              <td width="25%" align="right">{nett_tunai_ranap}</td>
+            </tr>
+						<tr>
+              <td></td>
+              <td colspan="3" style="border-bottom:1px solid black"></td>
+            </tr>
+            <tr style="font-weight:bold">
+              <td>Total Penerimaan Tunai</td>
+              <td >:</td>
+              <td align="right">{tot_tunai_gross}</td>
+							<td align="right">{tot_tunai_nett}</td>
+            </tr>
+          </thead>
+        </table>
+      </td>
+		</tr>
 	</table>
 
 	<h2 class="show_pengurangan bdr" style="page-break-before: always;">Rincian Pajak Penghasilan</h2>

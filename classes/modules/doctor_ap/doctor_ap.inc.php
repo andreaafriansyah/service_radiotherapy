@@ -5877,7 +5877,10 @@ class doctor_ap extends modules
                         (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
                       END) AS jkp, cost_dr
                   FROM bill_patient_row a
-                  WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL AND a.cost_dr <> 0
+                  WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL 
+									--AND a.cost_dr <> 0
+									AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
+AND a.doctor_id = $doc_id
                   GROUP BY doctor_id, bpid, input_date, cost_dr, a.description
                   ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
                 LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
@@ -5906,7 +5909,10 @@ class doctor_ap extends modules
                       (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
                     END) AS jkp, SUM((COALESCE(a.cost_dr,0)- COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))) as cost_dr
                 FROM bill_patient_row a
-                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL AND a.cost_dr <> 0
+                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL 
+								AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
+AND a.doctor_id = $doc_id
+								--AND a.cost_dr <> 0
                 GROUP BY doctor_id, bpid, input_date, a.description
                 ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
@@ -5934,7 +5940,10 @@ class doctor_ap extends modules
                       (COALESCE(a.cost_dr, 0) + COALESCE(a.cost_jp, 0) + COALESCE(a.cost_other, 0) + COALESCE(a.sales_rs, 0) - COALESCE(a.sales_bahp, 0) - COALESCE(a.cost_jp, 0) - COALESCE(a.cost_other, 0))
                     END) AS jkp, SUM((COALESCE(a.cost_dr,0)- COALESCE(a.selisih_dr,0)) + COALESCE(a.selisih_dr_plus,0))as cost_dr
                 FROM bill_patient_row a
-                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL AND a.cost_dr <> 0
+                WHERE a.bpid NOTNULL AND a.doctor_id NOTNULL 
+								--AND a.cost_dr <> 0
+								AND (COALESCE(a.cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
+AND a.doctor_id = $doc_id
                 GROUP BY doctor_id, bpid, input_date , a.description
                 ORDER BY bpid, input_date, a.description) bil ON (bil.bpid = a.bpid AND a.pid = bil.doctor_id), cashbank_inoutdetail b, bill_patient f, regpatient g
               LEFT JOIN insurance_firm i ON (g.ifirm_id = i.ifirm_id)
@@ -6025,12 +6034,14 @@ class doctor_ap extends modules
     if ($rs->EOF)
       $tpl->assign('row', '');
 
-    $total = 0;
+    $total = $total2 = 0;
+		$nx = 1;
     $vno = 1;
-    $total_gross = 0;
+    $total_gross = $total_gross2 = 0;
     $total_cc = 0;
 		$first = 1;
-    $is_asuransi = $is_rawat = $is_verif = "";
+    $is_asuransi = $subtot = $is_rawat = $is_verif = $title_kunjungan= $title_kunjungan_lama = "";
+		$firstnya = true;
     while (!$rs->EOF) {
       if (floatval($rs->fields['bpjs_real_amount']) <> 0) {
         $disc_jaspel = floatval(($rs->fields['amount'] / $rs->fields['bpjs_real_amount']) * 100);
@@ -6053,10 +6064,51 @@ class doctor_ap extends modules
         $pelunasan = '';
 
       //if ($is_rawat != $rs->fields['is_asuransi'].$rs->fields['is_inpatient'])        
-			if($is_rawat != $rs->fields['is_inpatient'])
+			if($is_rawat != $rs->fields['is_inpatient']){
         $typerawat = '<tr><td colspan="9" class="label td_border">'.($rs->fields['is_inpatient'] == 't' ? $base->getLang('RAWAT INAP') : $base->getLang('RAWAT JALAN')).'</td></tr>';
-      else
+      }else{
         $typerawat = '';
+			}
+
+			if($is_asuransitipe != $rs->fields['is_inpatient'].$rs->fields['fgname']){
+			$is_asuransitipe = $rs->fields['is_inpatient'].$rs->fields['fgname'];
+			$title_kunjungan_lama = $title_kunjungan;
+			switch($rs->fields['is_inpatient'])
+          {
+            case 't': $title_kunjungan = $base->getLang('Total Pasien') .' '. $rs->fields['fgname'] .' '. $base->getLang('Rawat Inap');break;
+            case 'f': $title_kunjungan = $base->getLang('Total Pasien') .' '. $rs->fields['fgname'] .' '. $base->getLang('Rawat Jalan');break;
+						default: $title_kunjungan = '';break;
+          }
+
+				if($nx!=1)
+          {
+            $subtot ='<tr style="font-weight:bold"><td colspan="7" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td><td class="sum" align="right">'.$this->format_money($base, $total_gross2).'</td></tr><tr><td colspan="9">&nbsp;</td></tr>';
+						if($title_kunjungan_lama == 'Total Pasien UMUM Rawat Jalan'){
+							$nett_umum_rajal = $total2;
+							$gross_umum_rajal = $total_gross2;
+						}else if ($title_kunjungan_lama == 'Total Pasien UMUM Rawat Inap'){
+							$nett_umum_ranap = $total2;
+              $gross_umum_ranap = $total_gross2;
+						}else if ($title_kunjungan_lama == 'Total Pasien BPJS Rawat Jalan'){
+              $nett_bpjs_rajal = $total2;
+              $gross_bpjs_rajal = $total_gross2;
+            }else if ($title_kunjungan_lama == 'Total Pasien BPJS Rawat Inap'){
+              $nett_bpjs_ranap = $total2;
+              $gross_bpjs_ranap = $total_gross2;
+            }else if ($title_kunjungan_lama == 'Total Pasien JAMINAN Rawat Jalan'){
+              $nett_jaminan_rajal = $total2;
+              $gross_jaminan_rajal = $total_gross2;
+            }else if ($title_kunjungan_lama == 'Total Pasien JAMINAN Rawat Inap'){
+              $nett_jaminan_ranap = $total2;
+              $gross_jaminan_ranap = $total_gross2;
+            }
+          }
+          $nx++;
+          $total2=$total_gross2=0;
+					$vno = 1;
+			}else{
+			 $subtot ='';
+			}
 
 			if($fgid != $rs->fields['fgname']){
         $fgname = '<tr><td colspan="9" class="label td_border">'.$rs->fields['fgname'].'</td></tr>';
@@ -6080,6 +6132,7 @@ class doctor_ap extends modules
         'VTINDAKAN'       => $rs->fields['description'],
         'VKELAS'          => $rs->fields['kelas'],
         'VQTY'            => $rs->fields['qty'],
+				'SUBTOT'				  => $subtot,
         'VGROSS'          => $this->format_money($base, $jkp),
 				'VSALESRS'        => $this->format_money($base, $jkp - $cost_dr),
         'VJUMLAH'         => $this->format_money($base, $cost_dr),
@@ -6099,12 +6152,31 @@ class doctor_ap extends modules
       $is_verif = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'].$rs->fields['is_verif'];
       $total_cc += ($rs->fields['cc'] > 0) ? $cost_dr : 0;
       $total_gross += $jkp;
+			$total_gross2 += $jkp;
       $total += $cost_dr;
+			$total2 += $cost_dr;
       $vno ++;
 
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
     }
+
+		 $tpl->assign(array(
+        'SUBTOT_LAST' => '<tr style="font-weight:bold"><td colspan="7" class="sum td_border" align="right" >'.$title_kunjungan.'</td><td class="sum" align="right">'. $this->format_money($base, $total2).'</td><td class="sum" align="right">'.$this->format_money($base, $total_gross2).'</td></tr>',
+				'tot_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal),
+				'tot_jaminan_ranap'=> $this->format_money($base, $total2),
+				'tot_jaminan'=> $this->format_money($base, $total2 + $nett_jaminan_rajal),
+				'tot_bpjs_rajal'=> $this->format_money($base, $nett_bpjs_rajal),
+        'tot_bpjs_ranap'=> $this->format_money($base, $nett_bpjs_ranap),
+        'tot_bpjs'=> $this->format_money($base, $nett_bpjs_rajal + $nett_bpjs_ranap),
+				'gross_tunai_rajal' => $this->format_money($base, $gross_umum_rajal),
+				'nett_tunai_rajal' => $this->format_money($base, $nett_umum_rajal),
+				'gross_tunai_ranap' => $this->format_money($base, $gross_umum_ranap),
+        'nett_tunai_ranap' => $this->format_money($base, $nett_umum_ranap),
+				'tot_tunai_gross' =>  $this->format_money($base, $gross_umum_rajal + $gross_umum_ranap),
+				'tot_tunai_nett' =>  $this->format_money($base, $nett_umum_rajal + $nett_umum_ranap),
+				'tot_bpjs_jaminan' => $this->format_money($base, $nett_bpjs_rajal + $nett_bpjs_ranap + $total2 + $nett_jaminan_rajal),
+      ));
 
     #add/less
     $sql = "SELECT ref_id, debet, credit, cbdnote, coaid, cbid_type FROM cashbank_inoutdetail WHERE cbiid = $cbiid AND ref_id < 0 AND cbid_type IN (1, 2)";
