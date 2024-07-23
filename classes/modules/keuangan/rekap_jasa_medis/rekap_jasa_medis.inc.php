@@ -434,7 +434,7 @@ class rekap_jasa_medis extends keuangan
 								c.current_dept_nr<>18 AND c.current_dept_nr<>5 THEN 'rj'
 							WHEN c.is_inpatient='f' AND c.current_dept_nr=18 THEN 'rd'
 						ELSE 'md'
-						END) as tipe_kunjungan,
+						END) as tipe_kunjungan,b.bprid,
 						b.input_date, bill.bill_date AS tgl_bill, c.no_reg, d.name_real, b.description, (COALESCE(b.cost_dr,0)-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0)) as cost_dr, 
                         --(b.cost_dr+b.sales_rs-b.cost_other_orig-b.cost_jp_orig) as jkp
                         (CASE WHEN b.is_gross_net = 't' THEN
@@ -447,7 +447,7 @@ class rekap_jasa_medis extends keuangan
 				FROM bill_patient_row b
 					INNER JOIN regpatient c ON c.regpid=b.regpid
 					INNER JOIN person d ON d.pid=c.pid
-					INNER JOIN ap_medical_service a ON a.bpid=b.bpid
+					INNER JOIN ap_medical_service a ON a.bpid=b.bpid AND b.doctor_id = a.pid
 					INNER JOIN bill_patient bill ON(bill.bpid=a.bpid)
 					LEFT JOIN insurance_firm e ON (c.ifirm_id = e.ifirm_id)
 					LEFT JOIN vhotel_allbed f ON (c.current_bed_nr = f.hbid)
@@ -533,8 +533,8 @@ class rekap_jasa_medis extends keuangan
 					'vnoreg' => $rs->fields['no_reg'],
 					'vnama' => $rs->fields['name_real'],
 					'vtindakan' => $rs->fields['description'],
-					'vdr' => $excel ? $rs->fields['cost_dr'] : $this->format_money($base, $rs->fields['cost_dr']),
-					'vjkp' => $excel ? $rs->fields['jkp'] : $this->format_money($base, $rs->fields['jkp']),
+					'vdr' => $excel ? intval($rs->fields['cost_dr']) : $this->format_money($base, $rs->fields['cost_dr']),
+					'vjkp' => $excel ? intval($rs->fields['jkp']) : $this->format_money($base, $rs->fields['jkp']),
 					'vnobayar' => $rs->fields['paycode'],
 					'SUBTOTAL_UNIT' => $subtotal_unit,
 					'SUBTOTAL_INSTANSI' => $subtotal_instansi,
@@ -569,7 +569,7 @@ class rekap_jasa_medis extends keuangan
 												c.current_dept_nr<>18 AND c.current_dept_nr<>5 THEN 'rj'
 										WHEN c.is_inpatient='f' AND c.current_dept_nr=18 THEN 'rd'
 								ELSE 'md'
-								END) as tipe_kunjungan,
+								END) as tipe_kunjungan,b.bprid,
 								g.bill_date as input_date, c.no_reg, d.name_real, b.description, b.cost_dr-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0) as cost_dr,
 								--(CASE WHEN b.is_gross_net='t' THEN b.cost_dr ELSE (b.cost_dr+b.sales_rs) END) as jkp
 								(CASE WHEN b.is_gross_net = 't' THEN
