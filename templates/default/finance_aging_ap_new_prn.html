@@ -6,6 +6,7 @@
 		<tr> 
 			<td width="1%" align="center" valign="middle" class="title" rowspan="2">NO</td>
 			<td align="center" valign="middle" class="title" rowspan="2">NAMA SUPPLIER</td>
+			<td align="center" valign="middle" class="title" rowspan="2">NO AP</td>
 			<td align="center" valign="middle" class="title" rowspan="2">NO INVOICE</td>
 			<td align="center" valign="middle" class="title" rowspan="2">NO PO</td>
 			<td width="1%" align="center" valign="middle" class="title" rowspan="2">TGL INVOICE</td>
@@ -26,6 +27,7 @@
 		<tr class=""> 
 			<td height="25" align="center" valign="middle">{no}</td>
 			<td height="25" align="left" valign="middle" nowrap="nowrap">{coname}</td>
+			<td height="25" align="center" valign="middle" nowrap="nowrap">{apcodes}</td>
 			<td height="25" align="center" valign="middle" nowrap="nowrap">{ref_text}</td>
 			<td height="25" align="center" valign="middle" nowrap="nowrap">{pocode}</td>
 			<td height="25" align="center" valign="middle" nowrap>{mydate}</td>
@@ -42,7 +44,7 @@
 			<td height="25" align="right" valign="middle" colspan="2">{coname}</td>
 			<td height="25" align="right" valign="middle">Limit {jml_mylimit}</td>
 			<td height="25" align="right" valign="middle" nowrap> Sisa Limit {jml_sisa}</td>
-			<td height="25" align="right" valign="middle" colspan="2">Total</td>
+			<td height="25" align="right" valign="middle" colspan="3">Total</td>
 			<td height="25" align="right" valign="middle" nowrap>{jml_myamount}</td>
 			<td align="right" valign="middle" nowrap>{jml_up0}</td>
 			<td height="25" align="right" valign="middle" nowrap>{jml_up1}</td>
@@ -52,7 +54,7 @@
 		</tr>
 <!-- END DYNAMIC BLOCK: row -->
 		<tr class="rowSum"> 
-			<td height="25" align="right" valign="middle" colspan="6">TOTAL</td>
+			<td height="25" align="right" valign="middle" colspan="7">TOTAL</td>
 			<td height="25" align="right" valign="middle" nowrap>{ttl_myamount}</td>
 			<td align="right" valign="middle" nowrap>{ttl_up0}</td>
 			<td height="25" align="right" valign="middle" nowrap>{ttl_up1}</td>

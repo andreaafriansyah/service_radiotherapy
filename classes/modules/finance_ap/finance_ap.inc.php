@@ -13521,7 +13521,7 @@ $pilih		= "";
     **/
 //$base->db->debug = true;
     $sql = "
-            SELECT    a.pocode,a.no_invoice,COALESCE(a.coid,0) as coid, coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) AS coname, coalesce(a.limitamount,0) as limitamount,
+            SELECT    a.reff_code as apcodes,a.pocode,a.no_invoice,COALESCE(a.coid,0) as coid, coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) AS coname, coalesce(a.limitamount,0) as limitamount,
                       -- (CASE WHEN a.gttid IN(28,62) THEN coalesce(a.other_text,'')
                       --  WHEN a.gttid=6 THEN COALESCE(a.other_reff_code)
                       --  ELSE coalesce(a.other_code,'') END)  AS ref_text,
@@ -13553,7 +13553,7 @@ $pilih		= "";
                       gl_currency b  ,gl_coa c
                       WHERE a.gcid=b.gcid AND a.coaid=c.coaid  AND 1=1
                            {$addsql}
-                      GROUP BY a.pocode,a.no_invoice,
+                      GROUP BY a.reff_code,a.pocode,a.no_invoice,
                       -- (CASE WHEN a.gttid IN(28,62) THEN coalesce(a.other_text,'')
                       --  WHEN a.gttid=6 THEN COALESCE(a.other_reff_code)
                       --  ELSE coalesce(a.other_code,'') END),
@@ -13623,6 +13623,7 @@ $pilih		= "";
           'coname'  => $rs->fields['coname'],
           'ref_text'=> $rs->fields['no_invoice'],
           'pocode'=> $no_po,
+					'apcodes' => $rs->fields['apcodes'],
           'mydate'  => $rs->fields['mydate'],
           'duedate' => $rs->fields['duedate'],
           'myamount'=> ($xls)?$rs->fields['myamount']:$this->format_money($base,$rs->fields['myamount']),

@@ -51,6 +51,7 @@
 		<tr> 
 			<th width="1%" rowspan="2">NO</th>
 		  <th rowspan="2">NAMA SUPPLIER</th>
+			<th rowspan="2">NO AP</th>
 		  <th rowspan="2">NO INVOICE</th>
 		  <th rowspan="2">NO PO</th>
 		  <th width="1%" rowspan="2">{TGL_TERIMA}</th>
@@ -76,6 +77,7 @@
 		<tr> 
 			<td>{no}</td>
 			<td nowrap="nowrap">{coname}</td>
+			<td nowrap="nowrap">{apcodes}</td>
 			<td nowrap="nowrap">{ref_text}</td>
 			<td nowrap="nowrap">{pocode}</td>
 			<td nowrap>{mydate}</td>
@@ -95,7 +97,7 @@
 			<td align="right" colspan="2" class="label">{coname}</td>
 			<td align="right" class="label">Limit  {jml_mylimit}</td>
 			<td align="right" class="label" nowrap> Sisa Limit  {jml_sisa}</td>
-			<td align="right" class="label" nowrap colspan="2">Total</td>
+			<td align="right" class="label" nowrap colspan="3">Total</td>
 			<td align="right" class="label" nowrap>{jml_myamount}</td>
       <td>&nbsp;</td>
       <td>&nbsp;</td>
@@ -110,7 +112,7 @@
 		</tbody>
 		<tfoot>
 		<tr> 
-			<td align="right" colspan="6">TOTAL</td>
+			<td align="right" colspan="7">TOTAL</td>
 			<td align="right" nowrap>{ttl_myamount}</td>
       <td>&nbsp;</td>
       <td>&nbsp;</td>
