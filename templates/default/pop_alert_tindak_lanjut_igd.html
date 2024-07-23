@@ -27,12 +27,7 @@
     padding: 4px;
     width : 600px;
   }
-  
-  #table_target_wrapper .dt-buttons button.dt-button{
-    font-weight : bold;
-    padding : .2em 2em;
-  }
-  
+ 
   #table_target_wrapper .dataTables_length{
     color : #15428B;
     font: .9em Arial, Helvetica, sans-serif;
@@ -59,11 +54,29 @@
       Q - SearchBuilder
     */
     
-    $('#table_target').DataTable({
-      scrollY : '70vh',
-      dom : 'frti',
+    let tableTarget = $('#table_target').DataTable({
+      scrollY : '68vh',
+      dom : 'Bfrti',
 			paging: false,
+			buttons: {
+				dom: {
+					button: {
+						className: ''
+					}
+				},
+				buttons: [
+					{
+						extend: 'excel',
+						title: '{TITLE}',
+						className: 'btn btn-default',
+						exportOptions: {
+							columns: ':not(.td_fungsi)'
+						}
+					},
+				],
+			},
     });
+
   } );
 </script>
 

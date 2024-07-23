@@ -1,0 +1,76 @@
+<!-- START: laporan_pasien_ranap_aktif.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+
+<style>
+.bg-color-redLight:nth-child(2n) {
+	background-color: #F9E4E4 !important;
+}
+.bg-color-redLight:hover {
+	background-color: #efbaba !important;
+}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{MSG}
+	</h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr align="center">
+				<th width="70">{NORED}</th>
+				<th width="88">{NOREG}</th>
+				<th width="383">{PNAME}</th>
+				<th width="109">{PTIME}</th>
+				<th width="184">{DOCTOR}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr class="{COLOR_CLASS}"> 
+				<td>{REGID}</td>
+				<td>{NOKUNJ}</td>
+				<td>{NAME}</td>
+				<td>{TIME}</td>
+				<td>{NDOCTOR}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: laporan_pasien_ranap_aktif.html -->

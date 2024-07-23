@@ -61,7 +61,7 @@ class ugd extends Modules
 		$this->info_rs($base,$tpl);
 
 		$list_notif = 0;
-		if($this->S['userdata']->pid == 1) {
+//		if($this->S['userdata']->pid == 1 || $_SESSION['userdata']->is_admin == 't') {
 			$tpl->defineDynamicBlock('row_notif');
 
 			// $notif_access = $_SESSION['userdata']->notif_access;
@@ -93,7 +93,7 @@ class ugd extends Modules
 					$tpl->parseConcatDynamic('row_notif');
 				}
 			}
-		}
+	//	}
 
 		$tpl->assign(array(
 			'LIST_NOTIF' => $list_notif,
@@ -437,7 +437,36 @@ class ugd extends Modules
     function sub_ugd_view_wait($base)/*{{{*/
   	{
 			// if($this->S['userdata']->pid == 1) $base->db->debug = true;
-    	$tpl = $base->_get_tpl("ugd_wait_list.html");
+
+			$is_excel = $this->get_var('mode') == 'is_excel';
+			$is_print = $this->get_var('mode') == 'is_print';
+			if ($is_excel)
+			{
+				header('content-type: application/vnd.ms-excel');
+				header('Content-Disposition: attachment; filename=ugd_wait_list.xls');
+				$tpl = $base->_get_tpl('ugd_wait_list_prn.html');
+
+				$filename   = $base->kcfg['basedir']."/images/style.css";
+				$fd         = fopen ($filename, "r");
+				$css        = fread ($fd, filesize ($filename));
+				fclose ($fd);
+
+				$tpl->assign('STYLE.CSS', $css);
+				$this->no_format_money = true;
+
+				$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+				$tpl->assign('XLSHIDE', '');
+				$tpl->assign('XLSHIDE_2', '');
+
+				$this->no_format_money = true;
+			} elseif ($is_print) {
+				$tpl = $base->_get_tpl('ugd_wait_list_prn.html');
+				$this->info_rs($base, $tpl);
+			} else {
+				$tpl = $base->_get_tpl('ugd_wait_list.html');
+			}
+
+    	// $tpl = $base->_get_tpl("ugd_wait_list.html");
     	$tpl->defineDynamicBlock('row');
         $dp  = new dateparse;
         $nama = trim($this->get_var('srcnama',''));
@@ -544,28 +573,34 @@ class ugd extends Modules
             	  ORDER BY a.reg_date DESC
                 ";
         //var_dump("<pre>".$sql."</pre>");
-    	
-    	if(!empty($this->P))	$arr=$this->P;
-    	else if(!empty($this->Q))	$arr=$this->Q;
-    	foreach($arr as $k => $v){
-    		if($k!='row' && $k!='mod')$add_link .= "&".$k."=".$v;
-    	}  
-    	//var_dump($add_link);	
-    	$link .= $add_link;
-    	global $QUERY_STRING;
-    	$QUERY_STRING = $link; 
-    		
-    	$p = new TeraNavbar($base,'row');
-      if ($rsk == 1) $p->show_page_num = false; //biar cepet kalau tampil semua pasien sdh pulang
-    	$maxnum = 20;
-    	$rs = $p->Execute($sql,$maxnum,$maxnum);
-    	$l = "";
-    	$links = $p->getlinks("all", "on");
-    	for ($y = 0; $y < count($links); $y++)
-    	{
-    		$l .= $links[$y] . "&nbsp;&nbsp;";
-    	}
-    	$tpl->assign('PREVNEXT',$l);
+
+			if ($is_excel || $is_print) {
+				$rs = $base->db->Execute($sql);
+			} else {
+				if(!empty($this->P))	$arr=$this->P;
+				else if(!empty($this->Q))	$arr=$this->Q;
+
+				foreach($arr as $k => $v){
+					if($k!='row' && $k!='mod')$add_link .= "&".$k."=".$v;
+				}  
+				//var_dump($add_link);	
+				$link .= $add_link;
+				global $QUERY_STRING;
+				$QUERY_STRING = $link; 
+
+				$p = new TeraNavbar($base,'row');
+				if ($rsk == 1) $p->show_page_num = false; //biar cepet kalau tampil semua pasien sdh pulang
+				$maxnum = 20;
+				$rs = $p->Execute($sql,$maxnum,$maxnum);
+				$l = "";
+				$links = $p->getlinks("all", "on");
+				for ($y = 0; $y < count($links); $y++)
+				{
+					$l .= $links[$y] . "&nbsp;&nbsp;";
+				}
+				$tpl->assign('PREVNEXT',$l);
+			}
+
     	if($rs->EOF)
     	{
     		$tpl->assign('row','tidak ada data');
@@ -1126,7 +1161,32 @@ $findLatestSOAP->moveNext();
 
 		function sub_pop_alert_tindak_lanjut_igd($base) /*{{{*/
 		{
-			$tpl = $base->_get_tpl('pop_alert_tindak_lanjut_igd.html');
+			$is_excel = $this->get_var('mode') == 'is_excel';
+			$is_print = $this->get_var('mode') == 'is_print';
+			if ($is_excel)
+			{
+				header('content-type: application/vnd.ms-excel');
+				header('Content-Disposition: attachment; filename=list_tindak_lanjut_igd.xls');
+				$tpl = $base->_get_tpl('pop_alert_tindak_lanjut_igd_prn.html');
+
+				$filename   = $base->kcfg['basedir']."/images/style.css";
+				$fd         = fopen ($filename, "r");
+				$css        = fread ($fd, filesize ($filename));
+				fclose ($fd);
+
+				$tpl->assign('STYLE.CSS', $css);
+				$this->no_format_money = true;
+
+				$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+				$tpl->assign('XLSHIDE', '');
+				$tpl->assign('XLSHIDE_2', '');
+
+				$this->no_format_money = true;
+			} elseif ($is_print) {
+				$tpl = $base->_get_tpl('pop_alert_tindak_lanjut_igd_prn.html');
+			} else {
+				$tpl = $base->_get_tpl('pop_alert_tindak_lanjut_igd.html');
+			}
 
 			$base->db->setFetchMode(ADODB_FETCH_ASSOC);
 			$sql = "SELECT a.regpid, format_rm(a.pid) AS norm, a.no_reg, c.name_real AS nama_pasien,

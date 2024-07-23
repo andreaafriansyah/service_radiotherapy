@@ -21,6 +21,17 @@ function do_submit_form(frm){
 
 </script>
 
+<script type="text/javascript">
+	function submitHandler(type) {
+		$('#mode').val(type);
+		let form = $('#frm').serialize();
+
+		if (type == 'is_excel') window.open('cetak.php?mod=ugd_wait_nh&'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?mod=ugd_wait_nh&'+form);
+		$('#mode').val('');
+	}
+</script>
+
 <style>
 .bg-color-redLight:nth-child(2n) {
 	background-color: #F9E4E4 !important;
@@ -35,6 +46,7 @@ function do_submit_form(frm){
 <h1>{MSG}</h1>
 
 <form name="frm" id="frm" action="{VACT}" method="post" class="forms">
+		<input type="hidden" name="mode" id="mode" value="" />
 
     <header>
         <div class="search-toggle">
@@ -92,6 +104,10 @@ function do_submit_form(frm){
         </div>
 
         <footer>
+						<div class="left">
+							<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+							<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
+						</div>
             <input name="submit" type="submit"  value="{CARI}" class="btn btn-primary" />
         </footer>
 
