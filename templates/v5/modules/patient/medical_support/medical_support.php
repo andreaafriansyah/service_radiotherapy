@@ -924,7 +924,7 @@
           // '',
           $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish,
           '',
-          date('d F Y',strtotime($rs->fields['order_date'])),
+          date('d F Y H:i',strtotime($rs->fields['order_date'])),
           ($rs->fields['sampling_date'])?date('d F Y H:i',strtotime($rs->fields['sampling_date'])):'',
           $rs->fields['regnum'],
           $no_order,
