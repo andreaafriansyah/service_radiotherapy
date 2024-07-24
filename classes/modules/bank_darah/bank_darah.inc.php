@@ -4945,6 +4945,7 @@ die();*/
 			$bdpid = $this->get_var('bdpid');
 			$rs = $base->dbQuery("SELECT a.bdpid, a.no_kantong, b.nama_brg, d.vol, format_rm(e.pid) AS norm, f.name_real AS nama_pasien
           , f.title, f.date_birth, get_name(a.create_id) AS nama_user, a.tgl_pengambilan::date, a.tgl_pengambilan::date, g.room_prefix
+					, (CASE WHEN a.hasil = 1 THEN 'Compatible' WHEN a.hasil = 2 THEN 'Incompatible' ELSE NULL END) AS hasil
           , (SELECT z.tgl_expired FROM bank_darah_terima_detail z
             WHERE a.no_kantong = z.no_kantong
             ORDER BY tgl_expired DESC LIMIT 1) AS expire_date
@@ -4985,6 +4986,9 @@ die();*/
 
 			$pdf->ln($space);
 			$pdf->Cell(0, 1, "({$rs->fields['norm']} / {$rs->fields['date_birth']})");
+
+			$pdf->ln($space);
+			$pdf->Cell(0, 1, "Hasil : {$rs->fields['hasil']}");
 
 			$pdf->SetFont('Arial', 'B', 6);
 			$pdf->ln(8);
