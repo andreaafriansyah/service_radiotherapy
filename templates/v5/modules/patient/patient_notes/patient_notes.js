@@ -592,6 +592,12 @@ var PatientNotes = {
     {
 		//	$(".copy-soap").trigger("click");
 		});
+
+		$(document).off('click', '#print-catper').on('click', '#print-catper', function ()
+    {
+			 popFullScreen('print.php?mod=print_patient_ops_select_diagnosa_perawat&is_print=t&pid='+PID+'&regpid='+REGPID);
+		});
+
 		$(document).off('click', '.copy-soap').on('click', '.copy-soap', function ()
     {
       var param = {
