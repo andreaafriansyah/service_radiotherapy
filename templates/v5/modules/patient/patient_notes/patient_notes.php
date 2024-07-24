@@ -7629,7 +7629,7 @@ if($cek_konfirm == 't'){
       {
         while ( !$r->EOF )
         {
-          $sub = $obj = $ass = $pla = array();
+          $sub = $obj = $ass = $pla = $int = array();
 
           ### PARSING SUBJECTIVE
           # GET CONTENT BETWEEN CERTAIN TAGS
