@@ -211,10 +211,12 @@ function addItem(kode_po_d, kode_brg, nama_brg, kode_satuan, harga, status_item,
     newCell.innerHTML +="<input type='hidden' name='kode_satuan_awal[]' id='kode_satuan_awal[]' value='"+kode_satuan_ori+"' />";
     
     var newCell = row.insertCell(7);
+		newCell.style.display = 'none';
     newCell.innerHTML = float2FormatMoney(harga)+"<input type='hidden' name='harga[]' id='harga[" + lastRow + "]' value='"+harga+"' />";
     newCell.align ="right";
     
     var newCell = row.insertCell(8);
+		newCell.style.display = 'none';
     newCell.innerHTML = diskon_persen+"<input type='hidden' name='disc_persen[]' id='disc_persen[" + lastRow + "]' value='"+diskon_persen+"' />";
     newCell.innerHTML +="<input type='hidden' name='disc_rp[]' id='disc_rp[" + lastRow + "]' value='"+disc_rp+"' />";
     newCell.align ="right";
@@ -225,6 +227,7 @@ function addItem(kode_po_d, kode_brg, nama_brg, kode_satuan, harga, status_item,
     */
     
     var newCell = row.insertCell(9);
+		newCell.style.display = 'none';
     newCell.innerHTML = "<input type='text' name='sub_total[]' id='sub_total[" + lastRow + "]' value='"+float2FormatMoney(sub_total)+"' readonly='readonly' style='text-align:right;'/>";
     newCell.align ="right";
     
@@ -260,12 +263,14 @@ function addItem(kode_po_d, kode_brg, nama_brg, kode_satuan, harga, status_item,
 	
 	var newCell = row.insertCell(9);
     newCell.align ="right";
+		newCell.style.display = 'none';
     if ($('#is_bayangan').val() == 't')
         newCell.innerHTML = "<input type='text' name='harga[]' id='harga[" + lastRow + "]' onkeyup='hitung_subtotal(" + lastRow + ");' onkeypress=\"return cek_angka(event,this);\" style='text-align: right' value='" + harga + "' {DISABLE} />";
     else
 	   newCell.innerHTML = float2FormatMoney(harga)+"<input type='hidden' name='harga[]' id='harga[" + lastRow + "]' value='"+harga+"' />";
 	
 	var newCell = row.insertCell(10);
+		newCell.style.display = 'none';
 	newCell.innerHTML = diskon_persen+"<input type='hidden' name='disc_persen[]' id='disc_persen[" + lastRow + "]' value='"+diskon_persen+"' />";
 	newCell.innerHTML +="<input type='hidden' name='disc_rp[]' id='disc_rp[" + lastRow + "]' value='"+disc_rp+"' />";
     newCell.align ="right";
@@ -276,6 +281,7 @@ function addItem(kode_po_d, kode_brg, nama_brg, kode_satuan, harga, status_item,
 	*/
 	
 	var newCell = row.insertCell(11);
+		newCell.style.display = 'none';
 	newCell.innerHTML = "<input type='text' name='sub_total[]' id='sub_total[" + lastRow + "]' value='"+float2FormatMoney(sub_total)+"' readonly='readonly' style='text-align:right;'/>";
     newCell.align ="right";
 
@@ -624,9 +630,9 @@ function cek_old_list (tipe)
 											<!-- {Satuan} -->
 											{{Purchase Unit}}
                     </th>
-                    <th width="7%">Harga</th>
-                    <th width="7%">Diskon (%)</th>
-                    <th width="14%">Sub Total</th>
+                    <th style="display: none;" width="7%">Harga</th>
+                    <th style="display: none;" width="7%">Diskon (%)</th>
+                    <th style="display: none;" width="14%">Sub Total</th>
                     <th style='display: {VNONE_ROP}'> {{Frek.}} &nbsp; </th>
                     <th style='display: {VNONE_ROP}'>{{Usage 7H}}</th>
                     <th style='display: {VNONE_ROP}'>{{Usage 31H}}</th>
