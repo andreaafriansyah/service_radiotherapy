@@ -37,11 +37,12 @@
 	function printHandler(mode = '')
 	{
 		let frm = $('#frm_main');
-		let mod = $('#frm_main');
+		$('#mod').val('cc_process_nomenu');
 		let url = frm.serialize();
 		if (mode == 'xls') url += '&is_excel=t';
-		url = 'cetak.php?'+url;
+		url = 'cetak.php?'+url+'&is_print=t';
 		popFullScreen2(url);
+		$('#mod').val('cc_process');
 	}
 </script>
 
@@ -49,7 +50,7 @@
 
     <form name="frm_main" id="frm_main" action="" method="get" enctype="multipart/form-data" class="forms">
         <header>{TITLE}</header>
-        <input type="hidden" name="mod" value="cc_process" />
+        <input type="hidden" name="mod" id="mod" value="cc_process" />
         <input type="hidden" name="cmd" value="list_piutang_pegawai_settled" />
         <input type="hidden" name="xls" value="" />
         <input type="hidden" name="aksi" id="aksi" value="" />
