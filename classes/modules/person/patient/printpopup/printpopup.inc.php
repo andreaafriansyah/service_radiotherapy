@@ -2601,17 +2601,16 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 					WHERE a.regpid in ({$param}) ORDER BY a.regpid");
 			}
 			$d = new dateparse;
-			if(strtolower($rs->fields['sex']) == "m") {
-				$gender = "L";
-			} else if(strtolower($rs->fields['sex']) == "f") {
-				$gender = "P";
-			}
-
-			ob_start();
+					ob_start();
 			require('code128.php');
 			$pdf=new PDF_Code128('P', 'mm', array(70,32.5));
 
 			while (!$rs->EOF) {
+				if(strtolower($rs->fields['sex']) == "m") {
+        $gender = "L";
+      } else if(strtolower($rs->fields['sex']) == "f") {
+        $gender = "P";
+      }
 				for ($i = 1; $i <= $numcount; $i++) {
 					$pdf->AddPage();
 					$pdf->SetLeftMargin(10);
