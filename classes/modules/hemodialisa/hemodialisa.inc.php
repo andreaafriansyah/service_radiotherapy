@@ -3194,11 +3194,11 @@ class hemodialisa extends modules
 	}/*}}}*/
     
     function sub_perparam($base){
-        
+			// if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $print  = $this->get_var('is_print');
         $is_excel  = $this->get_var('is_excel');
-        
-        
+		$shift = $this->get_var('shift');
+		$ftid = $this->get_var('ftid');
 
         if($print==1){
             
@@ -3220,9 +3220,20 @@ class hemodialisa extends modules
         $tgl2    = ($this->get_var('tgl2'))?$this->get_var('tgl2'):date('d-m-Y');
         // $base->db->debug =true;
 
+				$addSQL = "";
+				if ($shift) $addSQL .=" AND shift = '".strtolower($shift)."' ";
+				if ($ftid) {
+					if ($ftid == -1) {
+						$addSQL .=" AND b.ifirm_id IS NULL ";
+					} else {
+						$addSQL .=" AND g.ftid = {$ftid} ";
+					}
+				}
         $header         = "SELECT DISTINCT ((SELECT tdkname from poly_tdk_list where ptiid = a.ptiid)) as nama_tindakan,ptiid
                             FROM hemodialisa_tindakan_list a
-                            WHERE TO_CHAR(a.tgl_tindakan,'dd-mm-YYYY') BETWEEN '".$tgl1."' AND '".$tgl2."'";
+														INNER JOIN regpatient b ON a.regpid = b.regpid
+														LEFT JOIN insurance_firm g ON b.ifirm_id = g.ifirm_id
+                            WHERE TO_CHAR(a.tgl_tindakan,'dd-mm-YYYY') BETWEEN '".$tgl1."' AND '".$tgl2."' $addSQL";
         $res            = $base->dbquery($header);
 
         if($res->EOF){
@@ -3249,12 +3260,15 @@ class hemodialisa extends modules
 						CASE WHEN (b.ifirm_id IS NULL)  THEN d.tdkprice ELSE d.tdkprice_p END AS tarif,
 						d.doctor_share, d.doctor_share_m,e.diagnosa,
 						CASE WHEN (current_bed_nr IS NULL)  THEN '' ELSE(select zz.class_name from hotel_bed xx,hotel_room yy,hotel_class zz 
-						where b.current_bed_nr=xx.hbid AND xx.hrid=yy.hrid AND zz.hcid=yy.hcid) END as hotel_class,
-					CASE WHEN (b.ifirm_id is null) THEN '' ELSE (SELECT pp.ifirm_name FROM insurance_firm pp WHERE pp.ifirm_id=b.ifirm_id) END AS ifirm_name
-				FROM jangmed_order a,regpatient b ,person c,poly_tdk_list d,hemodialisa_tindakan_list e,department f
+						where b.current_bed_nr=xx.hbid AND xx.hrid=yy.hrid AND zz.hcid=yy.hcid) END as hotel_class, e.shift,
+						g.ifirm_name, COALESCE(h.type_name, 'Umum') AS type_name
+				FROM jangmed_order a,
+					regpatient b
+						LEFT JOIN insurance_firm g ON (b.ifirm_id = g.ifirm_id)
+						LEFT JOIN firm_type h ON (g.ftid = h.ftid),
+					person c,poly_tdk_list d,hemodialisa_tindakan_list e,department f
 				WHERE a.regpid=b.regpid AND b.pid=c.pid AND a.regpid=e.regpid AND d.ptiid=e.ptiid AND b.current_dept_nr=f.did
-                AND TO_CHAR(e.tgl_tindakan,'dd-mm-YYYY') BETWEEN '".$tgl1."' AND '".$tgl2."' AND
-                 e.ptiid='".$ptiid."' 
+                AND TO_CHAR(e.tgl_tindakan,'dd-mm-YYYY') BETWEEN '".$tgl1."' AND '".$tgl2."' AND e.ptiid='".$ptiid."' $addSQL
                 ORDER BY d.tdkname, e.tgl_tindakan";
 // echo '<pre>'.$isisql.'</pre>';
         $resisi            = $base->dbquery($isisql);
@@ -3271,10 +3285,12 @@ class hemodialisa extends modules
                 $isi    .= "<tr style='font-size:10px;'>
                                 <td style='padding:0px' width=2 align=center>".$no."</td>
                                 <td align=center style='padding:0px'>".date('d M Y', strtotime(($resisi->fields['tgl_tindakan'])))."</td>
+                                <td style='padding:0px'  align=center>".$resisi->fields['shift']."</td>
                                 <td style='padding:0px' align=center>".$this->get_admit_id($resisi->fields['regpid'])."</td>
                                 <td style='padding:0px'  align=center>".$this->get_medical_record_id($resisi->fields['pid'])."</td>
                                 <td style='padding:0px'>&nbsp;&nbsp;&nbsp;&nbsp;".$resisi->fields['name_real']."</td>
                                 <td style='padding:0px'  align=center>".$resisi->fields['name_formal']."</td>
+                                <td style='padding:0px'  align=center>".$resisi->fields['type_name']."</td>
                                 <td style='padding:0px' align=right>".$this->format_money($base,$resisi->fields['tariftindakan'])."</td>
                                 <td style='padding:0px' align=center>".$resisi->fields['jumlah']."</td>
                                 <td  style='padding:0px' align=right>".$this->format_money($base,$subtot)."</td>
@@ -3294,6 +3310,16 @@ class hemodialisa extends modules
         
         
         $mod    =  $this->get_var('mod');
+
+		$rs_shift = $base->dbquery("SELECT 'Pagi' UNION ALL
+			SELECT 'Siang' UNION ALL
+			SELECT 'Sore' UNION ALL
+			SELECT 'Malam'");
+		$cb_shift = $rs_shift->getMenu2('shift', $shift, true, false, 0, 'id="shift" class="textbox"');
+
+		$rs_ft = $base->dbquery("SELECT 'Umum', -1 UNION ALL
+			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
         
          $tpl->assign(array(
 		'KET'	=> $base->getLang($msg),
@@ -3314,6 +3340,9 @@ class hemodialisa extends modules
 		'VNOREG'				=> $rs->fields['no_reg'],
 		'VPASIEN'			=> $rs->fields['name_real'],
 		'VUSER'				=> $_SESSION['userdata']->real_name,
+
+		'CB_SHIFT' => $cb_shift,
+		'CB_FT' => $cb_ft,
 		));
         $this->tpl = $tpl;
     }
