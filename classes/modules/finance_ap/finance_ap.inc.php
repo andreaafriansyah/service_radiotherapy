@@ -13355,7 +13355,7 @@ $pilih		= "";
 
    function sub_aging_ap($base)/*{{{*/
   {
-   // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 
     $xls = ($this->get_var('xls','')=="")? false: true;
     $reload = ($this->get_var('reload','')=="")? false: true;
@@ -13532,23 +13532,35 @@ $pilih		= "";
                       MAX(CASE WHEN a.gttid IN(28,62) THEN b.gcid ELSE 1 END) gcid,
                       MAX(format_id_date(a.tgl_gl)) AS mydate,
                       MIN(format_id_date(a.reff_date)) AS duedate,
-                      SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS myamount,
+                      -- SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS myamount,
+                      SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,
                       --(DATE('$sd')-DATE(MAX(a.tgl_gl))) AS up
                       (DATE('$sd')-DATE(MAX(a.reff_date))) AS up
                       FROM
                       (
-                       SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice, c.limitamount , {$fieldsa} AS tgl_gl
+                       SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice, c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan
                        FROM gl_trans aa JOIN gl_transdetail a ON (aa.gltid=a.gltid)
                        LEFT JOIN mst_supplier c ON (a.coid=c.coid {$andkon})
-                       JOIN (SELECT DISTINCT x.gltid, ARRAY(SELECT other_reff_code FROM gl_transdetail WHERE gttid = 6 AND gttid_type IN(1,21) AND gltid = x.gltid) AS pocode
+                       LEFT JOIN (SELECT DISTINCT x.gltid, ARRAY(SELECT other_reff_code FROM gl_transdetail WHERE gttid = 6 AND gttid_type IN(1,21) AND gltid = x.gltid) AS pocode
                        FROM gl_transdetail x
                        WHERE x.gttid = 6 ) cc ON aa.gltid = cc.gltid
                        LEFT JOIN (SELECT y.gaaid, z.no_invoice, z.hiid
                        FROM gl_ap_ar y, header_invoice z
                        WHERE y.id_group = z.hiid AND y.mytype = 2) bb ON aa.other_data2 = bb.hiid
+												LEFT JOIN (
+													SELECT da.coaid, (CASE WHEN da.gttid = 28 THEN da.reff_id ELSE db.reff_id END) AS reff_id,
+														SUM(CASE WHEN dc.default_debet='t' THEN da.debet-da.credit ELSE da.credit-da.debet END) AS amount
+													FROM gl_transdetail da
+													INNER JOIN gl_trans db ON da.gltid = db.gltid
+													INNER JOIN gl_coa dc ON da.coaid = dc.coaid
+													WHERE da.gttid IN (28,64) AND DATE(da.trans_date) <= DATE('{$sd}')
+													GROUP BY da.coaid, (CASE WHEN da.gttid = 28 THEN da.reff_id ELSE db.reff_id END)
+												) ee ON ee.reff_id = (CASE WHEN a.gttid = 6 THEN a.gltid ELSE aa.reff_id END) AND ee.coaid = a.coaid
                        {$addjoin}
-                       WHERE aa.is_posted='t'  $addsql2
-                       {$kondisi_tgl}
+                       WHERE aa.is_posted='t'
+											 	 AND a.gttid IN (6,62)
+											 	$addsql2
+												{$kondisi_tgl}
                       ) a,
                       gl_currency b  ,gl_coa c
                       WHERE a.gcid=b.gcid AND a.coaid=c.coaid  AND 1=1
