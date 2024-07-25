@@ -93,6 +93,9 @@ function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
     <th>No RM</th>
     <th>Nama Pasien</th>
     <th>Penjamin</th>
+    <th>Kelas</th>
+    <th>Ruangan</th>
+    <th>Jenis Resep</th>
     <th>Nomor Resep</th>
     <th>Waktu Transaksi</th>
     <th>Waktu Simpan Tagihan</th>
@@ -110,6 +113,9 @@ function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
     <td align="center">{VRM}</td>
     <td>{VNAMA}</td>
     <td>{VIFIRM_NAME}</td>
+    <td align="center">{VKELAS}</td>
+    <td align="center">{VRUANG}</td>
+    <td align="center">{VJENIS}</td>
     <td align="center">{VNORES}</td>
     <td align="center">{VTGL_RESEP}</td>
     <td align="center">{VWKT_BILL}</td>
@@ -121,7 +127,7 @@ function update_trans(no_rm, no_antrian, flag_antrian, kode_trans, tipe)
   <!-- END DYNAMIC BLOCK: row -->
   </tbody>
   <tfoot>
-  <tr><td colspan="12" class="paging">{PREVNEXT}</td></tr>
+  <tr><td colspan="99" class="paging">{PREVNEXT}</td></tr>
   </tfoot>
 </table>
 <br>

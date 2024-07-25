@@ -1,4 +1,34 @@
 <!-- start report_waktu_antrian.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#tipe_resep, #jns_resep, #status_resep, #kode_gk, #hcid, #room, #firm').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
 <script>
 function cek_angka(e,id){
     var ank=e.charCode? e.charCode : e.keyCode;
@@ -10,6 +40,12 @@ function cek_angka(e,id){
         }
     }
 }
+
+$(document).ready(function () {
+	$('#kode_gk').on('change', function () {
+		$('.disp-ranap').toggle($(this).val() == 79);
+	});
+});
 </script>
 <div class="general-container">
 
@@ -28,44 +64,62 @@ function cek_angka(e,id){
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span> 
                 </div>
             </fieldset>
-            <fieldset class="sxt">
+            <fieldset class="nin">
                 <div>
                     <label>Tipe Resep</label>
                     {CBTR}
                 </div>
             </fieldset>
-            <fieldset class="sxt">
+            <fieldset class="nin">
                 <div>
                     <label>Status Resep</label>
                     {CBSR}
                 </div>
             </fieldset>
-            <fieldset class="fth">
+            <fieldset class="sxt">
                 <div>
                     <label>Gudang</label>
                     {CBGUDANG}
                 </div>
             </fieldset>
-            <fieldset class="sxt">
+            <fieldset class="nin disp-ranap">
+                <div>
+                    <label>{{Jenis Resep}}</label>
+                    {CBJENIS}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
                 <div>
                     <label>No. Resep</label>
                     <input type="text" name="no_resep" id="no_resep" value="{NO_RESEP}">
                 </div>
             </fieldset>
             <div class="clear-fix clear"></div>
-            <fieldset class="hlf">
+            <fieldset class="fot">
                 <div>
                     <label>Nama Pasien</label>
                     <input type="text" name="nama" id="nama" value="{NAMA}">
                 </div>
             </fieldset>
-            <fieldset class="fth">
+            <fieldset class="fot">
                 <div>
                     <label>No. RM</label>
                     <input type="text" name="pid" id="pid" value="{PID}">
                 </div>
             </fieldset>
-            <fieldset class="fth">
+            <fieldset class="fot disp-ranap">
+                <div>
+                    <label>{{Kelas}}</label>
+										{CBHCID}
+                </div>
+            </fieldset>
+            <fieldset class="fot disp-ranap">
+                <div>
+                    <label>{{Ruang}}</label>
+										{CBROOM}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
                 <div>
                     <label>{{Penjamin}}</label>
 										{CBFIRM}

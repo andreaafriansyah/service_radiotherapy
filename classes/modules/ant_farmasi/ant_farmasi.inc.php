@@ -1324,12 +1324,27 @@ class ant_farmasi extends Modules
 		$rs_firm = $base->dbquery($sq_firm);
 		$cbfirm  = $rs_firm->getMenu2('firm',$firm, true, false, true, ' id="firm" class="textbox"');
 
+    $jns_resep = $this->get_var('jns_resep');
+    $rs_jns_resep = $base->dbQuery("SELECT judul, mjrid FROM mst_jenis_resep WHERE is_deleted IS NOT TRUE ORDER BY mjrid");
+    $cb_jns_resep = $rs_jns_resep->GetMenu2('jns_resep', $jns_resep, true, false, 0, 'class="textbox" id="jns_resep"');
+
+    $hcid = $this->get_var('hcid');
+    $rs_hcid = $base->dbQuery("SELECT class_name, hcid FROM hotel_class ORDER BY class_name");
+    $cb_hcid = $rs_hcid->GetMenu2('hcid', $hcid, true, false, 0, 'class="textbox" id="hcid"');
+
+    $room = $this->get_var('room');
+    $rs_room = $base->dbQuery("SELECT DISTINCT room_prefix, room_prefix FROM hotel_room ORDER BY room_prefix");
+    $cb_room = $rs_room->GetMenu2('room', $room, true, false, 0, 'class="textbox" id="room"');
+
 		$tpl->assign(array(
 		'tgl1' 		=> $tgl1,
 		'tgl2' 		=> $tgl2,
 		'CBTR'		=> $cbtr,
 		'CBSR'		=> $cbsr,
 		'CBFIRM' 	=> $cbfirm,
+		'CBJENIS' 	=> $cb_jns_resep,
+		'CBHCID' 	=> $cb_hcid,
+		'CBROOM' 	=> $cb_room,
 		//'CBMAT'		=> $cbmat,
 		//'vselisih'	=> $selisih,
 		'CBGUDANG'  => $cbgudang,
@@ -1369,6 +1384,9 @@ class ant_farmasi extends Modules
 		$pid = trim(str_replace("-","",$this->get_var('pid')));
 		$no_resep = trim($this->get_var('no_resep'));
 		$firm = $this->get_var('firm');
+    $jns_resep = $this->get_var('jns_resep');
+    $hcid = $this->get_var('hcid');
+    $room = $this->get_var('room');
 		
 		$addsql = "";
 		//tentukan addsql berdasarkan post
@@ -1392,6 +1410,9 @@ class ant_farmasi extends Modules
 		if($nama!='') $addsql .= " AND a.nama_pasien ILIKE '%$nama%' ";
 		if($pid!='') $addsql .= " AND c.pid = $pid ";
 		if($no_resep!='') $addsql .= " AND a.no_resep = '$no_resep' ";
+		if($jns_resep!='') $addsql .= " AND h.jns_resep = $jns_resep ";
+		if($hcid!='') $addsql .= " AND g.hcid = $hcid ";
+		if($room!='') $addsql .= " AND g.room_prefix = '$room' ";
 
 		switch($firm) {
 			case -1: $addsql .= " AND c.ifirm_id IS NULL"; break;
@@ -1408,24 +1429,29 @@ class ant_farmasi extends Modules
 				a.tanggal AS tanggal_transaksi
 				, a.waktu_pemrosesan
 				, a.waktu_selesai_proses
-				, hitung_durasi_tera(tanggal, waktu_pemrosesan, 'id') AS selisihwaktu
+				, hitung_durasi_tera(a.tanggal, waktu_pemrosesan, 'id') AS selisihwaktu
 				, COALESCE(d.ifirm_name, 'Umum') AS ifirm_name
 				, a.waktu_selesai_jkn
 				, (count(b.kode_trans_d) FILTER(WHERE b.kode_brg = 'OBT00000')) > 0 AS is_racik
 				, MIN(f.bill_date) AS waktu_billing
+				, g.class_name, g.room_prefix, i.judul
 			FROM transaksi a
 			LEFT JOIN transaksi_d b ON (a.kode_trans = b.kode_trans)
 			INNER JOIN regpatient c ON(c.regpid=a.noreg) 
 			LEFT JOIN insurance_firm d ON c.ifirm_id = d.ifirm_id
 			LEFT JOIN bill_patient_row e ON b.kode_trans_d = e.bill_id AND e.bphid = 16
 			LEFT JOIN bill_patient f ON e.bpid = f.bpid
+			LEFT JOIN vhotel_allbed g ON c.current_bed_nr = g.hbid
+			LEFT JOIN transaksi_daily h ON a.kode_trans_daily = h.kode_trans
+			LEFT JOIN mst_jenis_resep i ON h.jns_resep = i.mjrid
 			WHERE 1 = 1 {$addsql}
 			GROUP BY a.no_resep, a.telah_diserahkan, a.plasmoid, to_char(a.create_time,'yyyy-mm-dd hh24:mi:ss'),		
 				a.nama_pasien, a.kode_trans, a.flag_antrian||a.no_antrian, a.flag_antrian,
 				format_rm(c.pid), c.regpid, to_char(c.reg_date, 'yyyy-mm-dd'),
 				a.tanggal, a.waktu_pemrosesan, a.waktu_selesai_proses
-				, hitung_durasi_tera(tanggal, waktu_pemrosesan, 'id')
+				, hitung_durasi_tera(a.tanggal, waktu_pemrosesan, 'id')
 				, COALESCE(d.ifirm_name, 'Umum'), a.waktu_selesai_jkn
+				, g.class_name, g.room_prefix, i.judul
 			ORDER BY a.tanggal DESC";
 		//echo '<pre>'.$sql.'</pre>';die();
 		if ($prn=='_prn'){
@@ -1455,7 +1481,7 @@ class ant_farmasi extends Modules
 		}
 		
 		if($rs->EOF){
-			$tpl->assign('row', '<tr><td colspan=10>Data Tidak Ditemukan</td></tr>');
+			$tpl->assign('row', '<tr><td colspan=99>Data Tidak Ditemukan</td></tr>');
 		}else{
 			while(!$rs->EOF)
 			{
@@ -1525,6 +1551,10 @@ class ant_farmasi extends Modules
 					'VSELISIH' 		=> $rs->fields['selisihwaktu'],
 					'VIFIRM_NAME' => $rs->fields['ifirm_name'],
 					'VCLASSNAME' 	=> $classname,
+
+					'VKELAS' 			=> $rs->fields['class_name'],
+					'VRUANG' 			=> $rs->fields['room_prefix'],
+					'VJENIS' 			=> $rs->fields['judul'],
 				));
 				$tpl->parseConcatDynamic('row');
 				
