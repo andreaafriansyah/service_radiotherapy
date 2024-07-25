@@ -2353,6 +2353,7 @@ var MedicalSupport = {
 				{defaultContent:''},
 				{defaultContent:''},
 				{defaultContent:''},
+				{defaultContent:''},
 				{defaultContent:''}
 			],
 
@@ -2379,13 +2380,13 @@ var MedicalSupport = {
 	      		tpl_status = $.parseHTML(tplStatusDarah.innerHTML.trim());
 		      	tpl_status = $(tpl_status).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
 
-		      	if(row[13]!=''){
-		      			return row[13];
+		      	if(row[14]!=''){
+		      			return row[14];
 		      	}else{
 		      			return tpl_status[0].outerHTML;
 		      	}
 	      	}, 
-	      	"targets": [13] 
+	      	"targets": [14] 
 	      },
 	      {
 	      	"render": function( data, type, row, meta ) {	      		
@@ -2400,13 +2401,13 @@ var MedicalSupport = {
 	      		tpl_status = $.parseHTML(tplSamplingDarah.innerHTML.trim());
 		      	tpl_status = $(tpl_status).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
 
-		      	if(row[14]!=''){
-		      			return row[14];
+		      	if(row[15]!=''){
+		      			return row[15];
 		      	}else{
 		      			return tpl_status[0].outerHTML;
 		      	}
 	      	}, 
-	      	"targets": [14] 
+	      	"targets": [15] 
 	      }
 	    ],
 

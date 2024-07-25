@@ -2565,6 +2565,7 @@ while(!$rs->EOF)
         , (SELECT get_name(z.create_id) from bank_darah_pemberian z where z.bdid=a.bdid AND z.is_retur is not true LIMIT 1) as user_transaksi
         , (SELECT z.create_time from bank_darah_pemberian z where z.bdid=a.bdid AND z.is_retur is not true LIMIT 1) as waktu_transaksi
         , (SELECT z.reaksi_alergi FROM mst_alergi_darah z where z.madid=a.madid LIMIT 1) as reaksi_alergi
+				, a.is_verif, get_name(a.verif_by) AS verif_user, a.verif_time
                FROM bank_darah_order a
               INNER JOIN regpatient r ON r.regpid=a.regpid
               INNER JOIN mst_jenis_darah b ON b.kode_jenis=a.jenis_darah
@@ -2625,6 +2626,7 @@ while(!$rs->EOF)
           $rs->fields['vol'],
           date('F d, Y',strtotime($rs->fields['tgl_diperlukan'])),
 					$rs->fields['reaksi_alergi'],
+					$rs->fields['is_verif'] == 't' ? $rs->fields['verif_user'].'<br>['.date('d F Y H:i:s',strtotime($rs->fields['verif_time'])).']' : '',
 					$rs->fields['user_transaksi'] != '' ? $rs->fields['user_transaksi'].'<br>['.date('d F Y H:i:s',strtotime($rs->fields['waktu_transaksi'])).']' : '',
 					$user_terima,
 					$user_sampling
