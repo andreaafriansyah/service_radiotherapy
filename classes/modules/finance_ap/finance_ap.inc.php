@@ -13553,7 +13553,7 @@ $pilih		= "";
 													FROM gl_transdetail da
 													INNER JOIN gl_trans db ON da.gltid = db.gltid
 													INNER JOIN gl_coa dc ON da.coaid = dc.coaid
-													WHERE da.gttid IN (28,64) AND DATE(da.trans_date) <= DATE('{$sd}')
+													WHERE da.gttid IN (28,64) AND DATE(db.trans_date) <= DATE('{$sd}')
 													GROUP BY da.coaid, (CASE WHEN da.gttid = 28 THEN da.reff_id ELSE db.reff_id END)
 												) ee ON ee.reff_id = (CASE WHEN a.gttid = 6 THEN a.gltid ELSE aa.reff_id END) AND ee.coaid = a.coaid
                        {$addjoin}
