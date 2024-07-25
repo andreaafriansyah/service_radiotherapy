@@ -2386,13 +2386,15 @@
       }
 	
       if($ok){
+				$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
 				if($ifirm_id == 1000 && $cek_konfirm=='t'){
                     $rs = $base->dbQuery("SELECT * FROM laboratory_order_chem_detail WHERE locid = $locid_bapak");
                     while(!$rs->EOF){
                         $sql = "UPDATE bill_patient_row
                          SET is_dijamin = 't',
                              is_fix = 0,
-                             confirm_pid = ".$this->S['userdata']->pid.",
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+														 confirm_pid = ".$user_auto.",
                              confirm_date = NOW()
                         WHERE bphid = 4 AND bill_id = ".$rs->fields['lodid'];
                         $sqli = $base->dbquery($sql);
@@ -2631,10 +2633,12 @@
       $data['is_closed'] = ''.strtolower($cek_konfirm).'';
       /* e : myTask : konfirmasi kedatangan penunjang */
 			if(strtolower($cek_konfirm) == 't' && $ifirm_id == 1000){
+						$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
             $ok = $base->dbQuery("UPDATE bill_patient_row
                          SET is_dijamin = 't',
                              is_fix = 0,
-                             confirm_pid = ".$this->S['userdata']->pid.",
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+														 confirm_pid = ".$user_auto.",
                              confirm_date = NOW()
                         WHERE bphid = 5 AND bill_id = ".$roidnya);
         }
@@ -3474,12 +3478,14 @@
      
 			if($ok){
         if($cek_konfirm == 't'){
+					$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
           $rs = $base->dbQuery("SELECT * FROM rehab_medik_tindakan_list WHERE jmid = ".$record['jmid']);
                     while(!$rs->EOF){
                         $sql = "UPDATE bill_patient_row
                          SET is_dijamin = 't',
                              is_fix = 0,
-                             confirm_pid = ".$this->S['userdata']->pid.",
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+														 confirm_pid = ".$user_auto.",
                              confirm_date = NOW()
                         WHERE bphid = 48 AND bill_id = ".$rs->fields['ptid'];
                         $sqli = $base->dbquery($sql);
@@ -4354,12 +4360,14 @@
 	
 
   	        if($ifirm_id == 1000 && $cek_konfirm=='t'){
+							$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
 					    $rs = $base->dbQuery("SELECT * FROM laboratory_order_chem_detail WHERE locid = $locid_bapak");
 		  			  while(!$rs->EOF){
 				    	$sql = "UPDATE bill_patient_row
                          SET is_dijamin = 't',
                              is_fix = 0,
-                             confirm_pid = ".$this->S['userdata']->pid.",
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+														 confirm_pid = ".$user_auto.",
                              confirm_date = NOW()
                         WHERE bphid = 4 AND bill_id = ".$rs->fields['lodid'];
 						$sqli = $base->dbquery($sql);
@@ -4630,10 +4638,12 @@
         /* e : myTask : konfirmasi kedatangan penunjang */
 
 				if(strtolower($cek_konfirm) == 't' && $ifirm_id == 1000){
+						$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
 						$ok = $base->dbQuery("UPDATE bill_patient_row
                          SET is_dijamin = 't',
                              is_fix = 0,
-                             confirm_pid = ".$this->S['userdata']->pid.",
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+														 confirm_pid = ".$user_auto.",
                              confirm_date = NOW()
                         WHERE bphid = 5 AND bill_id = ".$roidnya);
 				}
@@ -5140,11 +5150,13 @@ if($cek_konfirm == 't'){
 
 				if($cek_konfirm == 't'){
           $rs = $base->dbQuery("SELECT * FROM rehab_medik_tindakan_list WHERE jmid = $newjmid");
+					$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
                     while(!$rs->EOF){
                         $sql = "UPDATE bill_patient_row
                          SET is_dijamin = 't',
                              is_fix = 0,
-                             confirm_pid = ".$this->S['userdata']->pid.",
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+														 confirm_pid = ".$user_auto.",
                              confirm_date = NOW()
                         WHERE bphid = 48 AND bill_id = ".$rs->fields['ptid'];
                         $sqli = $base->dbquery($sql);
