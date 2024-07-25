@@ -3,37 +3,52 @@
 <script language="javascript">
 function printPage() 
 { 
-var tgl1		= document.getElementById('tgl1').value;
-var tgl2		= document.getElementById('tgl2').value;
-	$link  = 'print.php?mod=hemodialisa_report_noheader&cmd=perparam&is_print=1&tgl1='+ tgl1 + '&tgl2='+ tgl2;
+	$('#mod').val('hemodialisa_report_noheader');
+	let url = $('#frm').serialize();
+	$link  = 'print.php?&is_print=1&is_excel=1&'+url;
+	$('#mod').val('{MOD}');
+	$link  = 'print.php?&is_print=1&'+url;
 	popFullScreen($link);
-
 } 
 
 function excel(){
-	
-var tgl1		= document.getElementById('tgl1').value;
-var tgl2		= document.getElementById('tgl2').value;
-	$link  = 'print.php?mod=hemodialisa_report_noheader&cmd=perparam&is_print=1&is_excel=1&tgl1='+ tgl1 + '&tgl2='+ tgl2;
-window.location.assign($link)
-window.close();
-	}
+	$('#mod').val('hemodialisa_report_noheader');
+	let url = $('#frm').serialize();
+	$link  = 'print.php?&is_print=1&is_excel=1&'+url;
+	$('#mod').val('{MOD}');
+	window.location.assign($link)
+	window.close();
+}
 
 </script>
 
 <div class="general-container">
 
-    <form action="?mod={MOD}&cmd=perparam" method="post" name="frm" enctype="multipart/form-data" class="forms">
+    <form action="index.php" method="fet" id="frm" name="frm" enctype="multipart/form-data" class="forms">
+				<input type="hidden" name="mod" id="mod" value="{MOD}" />
+				<input type="hidden" name="cmd" value="perparam" />
         <header>Filter</header>
         <div class="padding-10 form-bg">
-            <fieldset>
+            <fieldset class="thd">
                 <div>
                     <label>Perioda</label>
-                    <input class="float" style="width: 20%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+                    <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
                     <span class="float" style="width: 10%; text-align: center;">S/D</span>
-                    <input class="float" style="width: 20%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+                    <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Shift</label>
+										{CB_SHIFT}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Cara Bayar</label>
+										{CB_FT}
                 </div>
             </fieldset>
         </div>
@@ -44,37 +59,39 @@ window.close();
         </footer>
     </form>
 
+		<div class="header">Laporan Pemeriksaan Per Parameter</div>
     <table width="100%" class="typ1 strp">
-        <div class="header">Laporan Pemeriksaan Per Parameter</div>
-        <thead>
+			<thead>
         <tr>
         <th width="10">No</th>
         <th>Tanggal</th>
+        <th>Shift</th>
         <th>No. Registrasi</th>
         <th>No. Rm</th>
         <th>Nama Pasien</th>
         <th>Asal</th>
+        <th>Cara Bayar</th>
         <th>Tarif</th>
         <th>Qty</th>
         <th>Total</th>
         </tr>
-        </thead>
-        <tbody>
+			</thead>
+			<tbody>
         <!-- BEGIN DYNAMIC BLOCK: row -->
         <tr>
-        <td colspan="9"><strong>{NAMATINDAKAN}</strong></td>
+					<td colspan="11"><strong>{NAMATINDAKAN}</strong></td>
+				</tr>
+				{ISI}
+				<tr>
+					<td colspan="10" align="right"><strong>TOTAL TANGGAL</strong></td>
+					<td align="right" style="border-top:#000 solid 2px;"><strong>{SUBTOT}</strong></td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+				<tr style="display:none">
+					<td colspan="10" align="right"><strong>GRAND TOTAL</strong></td>
+					<td align="right"><span style="border-top:#000 solid 2px;"><strong>{GRAND}</strong></span></td>
         </tr>
-        {ISI}
-        <tr>
-        <td colspan="8" align="right"><strong>TOTAL TANGGAL</strong></td>
-        <td align="right" style="border-top:#000 solid 2px;"><strong>{SUBTOT}</strong></td>
-        </tr>
-        <!-- END DYNAMIC BLOCK: row -->
-        <tr style="display:none">
-        <td colspan="8" align="right"><strong>GRAND TOTAL</strong></td>
-        <td align="right"><span style="border-top:#000 solid 2px;"><strong>{GRAND}</strong></span></td>
-        </tr>
-        </tbody>
+			</tbody>
     </table>
 
 </div>
