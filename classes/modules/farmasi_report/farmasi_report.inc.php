@@ -1637,7 +1637,7 @@ class farmasi_report extends modules
     
   function sub_slowfast_moving_report ($base)/*{{{*/
   {
-  //  if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
     $tpl = $base->_get_tpl('farmasi_report_slowfast.html');
 
     $this->tpl = $tpl;
@@ -1917,7 +1917,7 @@ class farmasi_report extends modules
             FROM (SELECT 
             	         SUM(CASE WHEN (a.gttid=10 AND DATE(a.trans_date) BETWEEN DATE('$tgl2') AND DATE('$tgl1') AND a.vol < 0) THEN 
                          (a.vol*d.isikecil*-1) ELSE 0 END) AS qty, 
-                         SUM(a.vol*d.isikecil) AS stok, a.kode_brg $addField
+                         ROUND(SUM(a.vol*d.isikecil)) AS stok, a.kode_brg $addField
                   FROM gl_transdetail a
             	  INNER JOIN barang_satuan d ON (a.kode_satuan=d.kode_satuan AND a.kode_brg=d.kode_brg) 
                 INNER JOIN mst_barang b ON (a.kode_brg=b.kode_brg {$addsql_kat})
@@ -1944,7 +1944,7 @@ class farmasi_report extends modules
                            WHEN (data_report.jumlah_frekuensi_obat >= 3  AND data_report.jumlah_frekuensi_obat <= 5 ) THEN 'Slow : 3 - 5 Hari'
                            WHEN (data_report.jumlah_frekuensi_obat >= 6  AND data_report.jumlah_frekuensi_obat <= 14 ) THEN 'Medium : 6 -14 Hari'
                            WHEN (data_report.jumlah_frekuensi_obat >= 15  AND data_report.jumlah_frekuensi_obat <= 19 ) THEN 'Medium Fast : 15 - 19 Hari'
-                           WHEN (data_report.jumlah_frekuensi_obat >= 20  AND data_report.jumlah_frekuensi_obat <= 31 ) THEN 'Fast : 20 - 31 Hari'
+                           WHEN (data_report.jumlah_frekuensi_obat >= 20  AND data_report.jumlah_frekuensi_obat <= 32 ) THEN 'Fast : 20 - 31 Hari'
                       ELSE 'Death Stock : 0 Hari' END) AS keterangan 
               FROM (".$sql.") AS data_report
               WHERE 1=1 ";
