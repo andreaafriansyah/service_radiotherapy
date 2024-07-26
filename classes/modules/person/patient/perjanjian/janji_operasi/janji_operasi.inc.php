@@ -1002,7 +1002,7 @@ class janji_operasi extends patient
 	function sub_act_tambah_janji_ok($base)/*{{{*/
 	{
 		//echo "<pre>";print_r($this->P);echo "</pre>";die();
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$base->kcfg['soft_error'] = true;
 		$base->db->beginTrans();
 		$urlback = "?mod=janji_operasi&".MYSID;
@@ -1210,6 +1210,7 @@ class janji_operasi extends patient
 		}
 		else if($act=="3" && $id!="")
 		{
+			$poid = $id;
 			$ketact = $base->getLang('Hapus');
 			//B: buat_mobile_jkn
 			$rs_backup = $base->dbQuery("INSERT INTO perjanjian_operasi_backup SELECT *
