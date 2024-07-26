@@ -1,4 +1,33 @@
 <!-- start expedisi2new.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#doc_id, #kelas_id, #ruang_id, [name="did"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
 <script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
@@ -347,11 +376,16 @@ function updateJourney(norm) {
                 </div>
             </fieldset>
             <div class="clear-fix"></div>
-            <style>#ruang select {float:left;width:50%;}</style>
-            <fieldset class="fth">
+            <fieldset class="sxt">
                 <div id="ruang">
-                    <label class="float-fix"><font id="span_label_ruang">Kelas / Ruang</font></label>
-                    <i id="span_ruang">{CMBKELAS}{CMBRUANG}</i>
+                    <label class="float-fix"><font id="span_label_ruang">Kelas</font></label>
+                    <i>{CMBKELAS}</i>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div id="ruang">
+                    <label class="float-fix"><font id="span_label_ruang">Ruang</font></label>
+                    <i>{CMBRUANG}</i>
                 </div>
             </fieldset>
 
@@ -370,7 +404,7 @@ function updateJourney(norm) {
                 </div>
             </fieldset>
 
-            <fieldset class="fth">
+            <fieldset class="sxt">
                 <div>
                     <label>&nbsp;</label>
                     <select name="is_malam" id="is_malam" >
@@ -383,8 +417,17 @@ function updateJourney(norm) {
 
             <fieldset class="fth">
                 <div>
-                    <label>&nbsp;</label>
+                    <label>{{Departemen}}</label>
                     <i id="span_poli">{CMBPOLI}</i>
+                </div>
+            </fieldset>
+
+						<div class="clear clear-fix"></div>
+
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Cara Bayar}}</label>
+                    {CMBFTID}
                 </div>
             </fieldset>
 
@@ -466,6 +509,7 @@ function updateJourney(norm) {
         <th width="7%">No. RM</th>
         <th width="15%">{Nama_Pasien}</th>
         <th width="10%">{Tgl.Masuk}</th>
+        <th width="10%">{{Penjamin}}</th>
         <th width="10%">{Poli}</th>
         <th width="5%">{Ruang}</th>
         <th width="5%">{Kelas}</th>
@@ -500,6 +544,7 @@ function updateJourney(norm) {
         <td align="left" bgcolor="{VBG}"><a href="{HREF}" onClick=""><!-- {VSEX}  -->{VNAMA} </a>&nbsp;</td>
 
         <td align="center" bgcolor="{VBGCOLOR}" nowrap> {VTGLM}&nbsp;</td>
+        <td align="center" bgcolor="{VBGCOLOR}">{VFIRM}&nbsp;</td>
         <td align="center" bgcolor="{VBGCOLOR}">{VPOLI}&nbsp;</td>
         <td align="center" bgcolor="{VBGCOLOR}">{VRUANG}&nbsp;</td>
         <td align="center" bgcolor="{VBGCOLOR}">{VKELAS}&nbsp;</td>

@@ -326,6 +326,12 @@ function printHandler(mode) {
 	        <i id="span_poli">{CMBPOLI}</i>
 		    </div>
 	    </fieldset>
+	    <fieldset class="sxt">
+		    <div>
+	        <label>{{Cara Bayar}}</label>
+	        <i>{CMBFTID}</i>
+		    </div>
+	    </fieldset>
 	  </div>
 
 		<footer>
@@ -348,8 +354,9 @@ function printHandler(mode) {
 				<th width="2%" rowspan="2">{{NO}}</th>
 				<th width="13%" rowspan="2">{{Identitas Pasien}}</th>
 				<th width="8%" rowspan="2">{Tgl.Masuk}</th>
-				<th width="15%" rowspan="2">{{Departemen / Kelas - Ruang}}</th>
-				<th width="12%" rowspan="2">{Dokter}</th>
+				<th width="7%" rowspan="2">{{Penjamin}}</th>
+				<th width="10%" rowspan="2">{{Departemen / Kelas - Ruang}}</th>
+				<th width="10%" rowspan="2">{Dokter}</th>
         <th width="45%" colspan="5">{{Log Waktu}}</th>
         <th width="5%" rowspan="2">{{Fungsi}}</th>
 			</tr>
@@ -380,6 +387,7 @@ function printHandler(mode) {
             </div>
         </td>
         <td align="center">{VREG_DATE}</td>
+        <td>{VFIRM}</td>
         <td>{VCURRENT}</td>
         <td>{VDOCTOR}</td>
         <td id="t1-{REGPID}">

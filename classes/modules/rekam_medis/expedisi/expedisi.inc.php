@@ -484,6 +484,11 @@ class expedisi extends rekam_medis
 			$rd = $base->dbquery($sqd);
 			$vdept = $rd->getMenu2('did', $did, false, false, 0, 'id="did" class="textbox"');
 
+			$ftid = @intval($this->get_var('ftid'));
+			$rs_ft = $base->dbquery("SELECT 'Umum', -1 UNION ALL
+				SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+			$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
+
 			$tpl->assign(array(
 				'TITLE' => $base->getLang("Ekspedisi Rekam Medis"),
 				'VMOD' => $this->get_var('mod'),
@@ -492,6 +497,7 @@ class expedisi extends rekam_medis
 				'CMBKELAS' => $cb_kelas,
 				'CMBRUANG' => $cb_ruang,
 				'CMBPOLI' => $vdept,
+				'CMBFTID' => $cb_ft,
 				'VPID' => trim($this->get_var('pid')),
 				'VNAMA' => trim($this->get_var('nama')),
 				'tgl1' => $tgl1,
@@ -539,6 +545,14 @@ class expedisi extends rekam_medis
 			if($did!=-1 && !empty($did))
 				$addSQL .= " AND a.current_dept_nr = ".intval($did);
 
+			if ($ftid) {
+				if ($ftid == -1) {
+					$addSQL .=" AND a.ifirm_id IS NULL ";
+				} else {
+					$addSQL .=" AND e.ftid = {$ftid} ";
+				}
+			}
+
       $addSELECT = $addJOIN = "";
       foreach ($mst_taskid as $taskid => $mst) {
         $addSELECT .= "
@@ -553,12 +567,14 @@ class expedisi extends rekam_medis
 				(CASE WHEN a.is_inpatient = 'f' THEN 'OP' ELSE 'IP' END) as code_inpatient, a.no_reg,
         c.name_formal, b.sex, a.reg_date, a.current_dept_nr, a.is_inpatient,
 				(d.class_name||' - '||d.room_prefix||' '||d.room_nr||' BED '||d.bed_prefix||' '||d.bed_nr) AS ruang,
+				e.ifirm_name,
         $addSELECT
         NULL as fill
 			FROM regpatient a
 			INNER JOIN person b ON a.pid = b.pid
 			INNER JOIN department c ON a.current_dept_nr = c.did
 			LEFT JOIN vhotel_allbed d ON a.current_bed_nr = d.hbid
+			LEFT JOIN insurance_firm e ON a.ifirm_id = e.ifirm_id
       $addJOIN
 			WHERE 1=1 $addSQL
 			ORDER BY a.reg_date DESC";
@@ -612,6 +628,7 @@ class expedisi extends rekam_medis
           'VCURRENT' => ($rs->fields['is_inpatient'] == 't') ? $rs->fields['ruang'] : $rs->fields['name_formal'],
           'VDOCTOR' => $rs->fields['doctor'],
           'VNOREG' => $rs->fields['code_inpatient'].'#'.$rs->fields['no_reg'],
+          'VFIRM' => $rs->fields['ifirm_name'] ?: 'Umum',
 
         ));
 
@@ -688,6 +705,15 @@ class expedisi extends rekam_medis
   			// $tpl->assign('PRINT', 'window.print();window.location.replace(\'?mod=expedisi&cmd=view_patient_list&pid='.$this->get_var('pid').'&nama='.$this->get_var('nama').'&is_inpatient='.$this->get_var('is_inpatient', 'all').'&did='.$this->get_var('did',-1).'&file_status='.$this->get_var('file_status', 0).'&tgl1='.$this->get_var('tgl1', date('d-m-Y')).'&tgl2='.$this->get_var('tgl2', date('d-m-Y')).'&isall='.$this->get_var('isall').'&'.MYSID.'\');');
   			$tpl->assign('PRINT', 'window.print();window.close();');
   		}
+
+				$ftid = @intval($this->get_var('ftid'));
+				$rs_ft = $base->dbquery("SELECT 'Umum', -1 UNION ALL
+					SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+				$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
+
+				$tpl->assign(array(
+					'CMBFTID' => $cb_ft,
+				));
 		
         $tpl->defineDynamicBlock('row');
         $is_inp = $this->get_var('is_inpatient', 'all');
@@ -712,6 +738,14 @@ class expedisi extends rekam_medis
 		elseif($is_inp=='u') {
 			$addsql .= " AND a.current_dept_nr IN('18','304')";
 		}
+
+				if ($ftid) {
+					if ($ftid == -1) {
+						$addsql .=" AND a.ifirm_id IS NULL ";
+					} else {
+						$addsql .=" AND e.ftid = {$ftid} ";
+					}
+				}
 				
 		/*if($file_status==0) {
 			$addsql .= " AND (b.file_status = 0 or (a.file_status is null AND date(a.reg_date)= date(now())))";
@@ -819,7 +853,8 @@ class expedisi extends rekam_medis
             			, EXTRACT(MINUTE FROM age(now(),a.file_status_date)) as interval_menit    
                         , d.room_prefix , d.bed_prefix                 
 						, Age(a.file_masuk_date,a.file_status_date) as lama_status_diluar 
-				FROM 	regpatient a LEFT JOIN vhotel_bed d on a.current_bed_nr = d.hbid, 
+						, e.ifirm_name
+				FROM 	regpatient a LEFT JOIN vhotel_bed d on a.current_bed_nr = d.hbid LEFT JOIN insurance_firm e ON a.ifirm_id = e.ifirm_id, 
 				        person b LEFT JOIN pinjam_status c ON c.pid = b.pid and c.tgl_kembali is null
 				WHERE	(a.pid=b.pid AND (a.file_status <> 2 OR a.file_status IS NULL))
 				
@@ -1330,6 +1365,7 @@ class expedisi extends rekam_medis
             'ID'    => $rs->fields['regpid'],
             'DSP'   => $dsp_grup,
             'VBG_KELUAR' => $vbg_keluar,
+            'VFIRM' => $rs->fields['ifirm_name'] ?: 'Umum',
 
 			));
 			$tpl->parseConcatDynamic('row');
