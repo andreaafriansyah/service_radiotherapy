@@ -3,6 +3,14 @@
 	{
 		position: relative !important;
 	}
+	.required:after {
+		content: ' *';
+		color: red;
+	}
+	.required-info:before {
+		content: '* ';
+		color: red;
+	}
 </style>
 
 <script type="text/javascript">
@@ -101,6 +109,11 @@
   function chkfrm(frm)
   {
     if (!checkBlank(frm.diagnosa)) return false;
+		if ($('[name="mdid[]"]').length < 1) {
+			checkBlank(frm.search_diet);
+			return false;
+		}
+    if (!checkBlank(frm.bentuk_makanan)) return false;
     return true;
   }
 </script>
@@ -247,13 +260,13 @@
 													 method="post" onsubmit="return chkfrm(this);" enctype="multipart/form-data">
 														<table class="table table-bordered table-stripped">
 															<tr>
-																<td width="10%">{{Diagnosa}}</td>
+																<td width="10%" class="required">{{Diagnosa}}</td>
 																<td>
 																	<textarea name="diagnosa" rows="5" id="diagnosa" class="form-control" >{DIAGNOSA}</textarea>
 																</td>
 															</tr>
 															<tr>
-																<td>{{Diet}}</td>
+																<td class="required">{{Diet}}</td>
 																<td>
 																	<div id="div_diet">
 																		<label class="input">
@@ -281,7 +294,7 @@
 																</td>
 															</tr>
 															<tr>
-																<td>{{Bentuk Makanan}}</td>
+																<td class="required">{{Bentuk Makanan}}</td>
 																<td>{CBBENTUKMAKANAN}</td>
 															</tr>
 															<tr>
@@ -318,6 +331,9 @@
 																<td>
 																	<textarea name="keterangan" rows="5" id="keterangan" class="form-control" {DISP_NURSE}></textarea>
 																</td>
+															</tr>
+															<tr>
+																<td colspan="2" class="required-info">Wajib Diisi</td>
 															</tr>
 														</table>
 														<br/>
@@ -1020,6 +1036,7 @@
 
 <!-- LOAD JS FILE -->
 <script src="{RELPATH}/js/plugin/x-editable/x-editable.min.js"></script>
+<script src="images/adm.js"></script>
 <script src="{RELPATH}/modules/patient/patient_observation/patient_observation.js?v={randomId}"></script>
 <script type="text/javascript">
 $(document).ready(function(){
