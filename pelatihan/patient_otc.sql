@@ -1,1 +1,0 @@
-/var/www/teramedikv5/patient_otc.sql

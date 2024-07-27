@@ -7,7 +7,7 @@ Description: Konfigurasi Utama
 */
 
 ///tambahan script sql injection
-require('/var/www/teramedikv5/pelatihan/sql_safe.php');
+require('/var/www/development/teramedikv5/sentra_medika_cirebon/sql_safe.php');
 //
 define("KCFG_LOADED",TRUE);
 unset($kcfg);
@@ -15,10 +15,14 @@ $SERVER_NAME = $_SERVER['SERVER_NAME'];
 
 ///* ----- [system] ----- */ // dir ending with "/"
 
-$kcfg['relpath'] = "/pelatihan/";
-$kcfg['url']     = "http://{$SERVER_NAME}{$kcfg['relpath']}"; //base url
-
-$kcfg['basedir'] = "/var/www/teramedikv5/pelatihan/";
+if ($SERVER_NAME == 'teramedik06.terakorp.com') {
+  $kcfg['relpath'] = "/";
+  $kcfg['url']     = "https://teramedik06.terakorp.com:5098/pelatihan/"; //base url
+}else{
+  $kcfg['relpath'] = "/rs_sentra_cirebon/pelatihan/";
+  $kcfg['url']     = "http://{$SERVER_NAME}:5600/{$kcfg['relpath']}"; //base url
+}
+$kcfg['basedir'] = "/var/www/php56_new/rs_sentra_cirebon/pelatihan/";
 
 $kcfg['tmp_dir'] = "/tmp/"; //please set this correctly
 $kcfg['expire_time'] = "900"; //expire registration to 15 minutes
