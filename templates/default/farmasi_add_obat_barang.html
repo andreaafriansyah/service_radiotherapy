@@ -999,20 +999,32 @@ $('#preview').html('');
 						<label class="required">{kategori barang} * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
 						{COMB_KEL_BRG}
 						<label class="required" {DISP_LOG}>Tipe Tarif * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
-                        <select name="skid" id="skid" {DISP_LOG} style="pointer-events:none">
-                                <option value="1" {CHKTIPETARIF1}>DRUGS</option>
-                                <option value="2" {CHKTIPETARIF2}>CONSUMABLE</option>
-																<option value="3" {CHKTIPETARIF3}>KONSINYASI</option>
-                        </select>
+						<select name="skid" id="skid" {DISP_LOG} style="pointer-events:none">
+							<option value="1" {CHKTIPETARIF1}>DRUGS</option>
+							<option value="2" {CHKTIPETARIF2}>CONSUMABLE</option>
+							<option value="3" {CHKTIPETARIF3}>KONSINYASI</option>
+						</select>
 					</div>
 				</fieldset>
 				<fieldset class="hlf">
 					<div>
 						<label class="required float-fix">{kode barang} *</label>
-						<input class="float" style="width: 100%; text-align: center;" type="text" name="kd_brg" id="kd_brg" value="{VKD_BRG}" maxlength="15" {read_kode}/> 
+						<input class="float" style="width: 60%; text-align: center;" type="text" name="kd_brg" id="kd_brg" value="{VKD_BRG}" maxlength="15" {read_kode}/> 
 						<font color="red" id="last_code">{KODE}<strong>{LASTCODE} </strong></font>
 						<button style="margin-top: 2px !important;display: {disp_kode}" type="button" class="btn btn-sm" onClick="maxKarakter();"><i class="fa fa-fast-forward"></i></button>
 						<!-- <input class="float append text-danger" style="padding: 6px 10px; font-size: 12px; background: #3276B1; color: #FFF;display: {disp_kode}" type="button" onclick="NewWindow('popupW.php?mod=farmasi_max_code','Pilih_Satuan', 300, 200,'yes');return false;" name="max_code"  value="Check Max Code" /> -->
+            <fieldset class="hlf">
+              <div>
+                <label>{{Kode Barang Lama (AVC)}}</label>
+                <input class="float" style="width: 100%; text-align: center;" type="text" name="kode_brg_lama" id="kode_brg_lama" value="{VKODE_BRG_LAMA}" maxlength="15"/>
+              </div>
+            </fieldset>
+            <fieldset class="hlf">
+              <div>
+                <label>{{ID Konsol}}</label>
+                <input class="float" style="width: 100%; text-align: center;" type="text" name="id_konsol" id="id_konsol" value="{VID_KONSOL}" maxlength="15"/>
+              </div>
+            </fieldset>
 					</div>
 				</fieldset>
 				<fieldset class="fixed">&nbsp;</fieldset>

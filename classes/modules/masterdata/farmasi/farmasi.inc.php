@@ -298,7 +298,7 @@ class Farmasi extends MasterData
 						from barang_satuan z where kode_brg=a.kode_brg and z.is_aktif='t' order by bsid desc limit 1) as satuan_besar,
 						(select z.kode_satuan from barang_satuan z where kode_brg=a.kode_brg and z.is_aktif='t' order by bsid desc limit 1) as sb,
 						(select z.isikecil from barang_satuan z where kode_brg=a.kode_brg and z.is_aktif='t' order by bsid desc limit 1) as isi
-						, a.kode_brg_lama
+						, a.kode_brg_lama, a.id_konsol
             -- detail
             , a.persenhna, a.persenip, a.persenop, a.komposisi, a.is_aktif, a.is_obat_luar, a.satuan_dosis, j.produk, (CASE
               WHEN a.generik = '1' THEN 'GENERIK'
@@ -489,6 +489,7 @@ class Farmasi extends MasterData
 				'FUNGSI'	=> $fungsi,
 				'FUNGSI2'	=> $fungsi2,
 				'VKODE_BRG_LAMA' => $rs->fields['kode_brg_lama'],
+				'VID_KONSOL' => $rs->fields['id_konsol'],
 			));
 			$tpl->parseConcatDynamic('row2');
 			$rs->movenext();
@@ -2245,6 +2246,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
         $paten_generik = $this->get_var('paten_generik') ;
         $is_oot        = $this->get_var('is_oot', 'f');
         $skid = $this->get_var('skid') ;
+        $kode_brg_lama = $this->get_var('kode_brg_lama');
+        $id_konsol = $this->get_var('id_konsol');
 
         $tipe_obat     = $this->get_var('tipe_obat') != '' ? $this->get_var('tipe_obat') : ($this->get_var('tipe_obat2') == '' ? '0' : $this->get_var('tipe_obat2')); # dyn_grouping
 
@@ -2608,7 +2611,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 hargaratarata,persenop,persenip,marginop,marginip,
 			      	 sellingop,sellingip,minfm,discount,is_aktif,is_askes,harga_beli,is_logistik, satuan_dosis, is_pembulatan, generik, is_oot
 			      	 , route, instruksi_tambahan, jenis_penjamin, lama_hari,nama_brg_alias,keterangan_dosis,acid,reguid,tipe_obat,is_obat_luar,is_depleting_stok
-			      	 , ijin_edar, is_high_alert,kode_produk,skid,p_umum, p_bpjs) 
+			      	 , ijin_edar, is_high_alert,kode_produk,skid,p_umum, p_bpjs
+               , kode_brg_lama, id_konsol) 
 			      	 VALUES 
 			      	 ('".$new_kode_barang."','".$mat_group."','".$lokasi."','".$kd_principal."','".$default."','".$gol."','".$kate_brg."',
 			      	 '".$nm_brg."',".$hrg_dsr.",'".$ket."',0,'".$stok_min."',0,".$hrg_dsr.",0,
@@ -2617,7 +2621,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 '".$signa."','".$signa_tamb."',".$dosis.",'".$expire."','".$peringatan."',
 			      	 0,".$ppn_rj.",".$ppn_ri.",".$mrgn_op.",".$mrgn_ip.",
 			      	 ".$mrgn_op2.",".$mrgn_ip2.",0,0,'".$aktif."','".$askes."',".$hrg_bli.",'".$is_log."','".$satuan_dosis."','".$is_pembulatan."', '".$paten_generik."', '".$is_oot."' 
-			      	 ,'$route', '$instruksi_tambahan', '$jenis_penjamin', '$lama_hari', '".$nama_brg_alias."','".$keterangan_dosis."',".$atc_class_id.",".$regulatory_id.",".$tipe_obat.",'".$is_obat_luar."','".$is_depleting_stok."', '".$ijin_edar."', '".$is_high_alert."', '".$kode_produk."',".$skid." , '".$jenis_penjamin_umum."' , '".$jenis_penjamin_bpjs."')";
+			      	 ,'$route', '$instruksi_tambahan', '$jenis_penjamin', '$lama_hari', '".$nama_brg_alias."','".$keterangan_dosis."',".$atc_class_id.",".$regulatory_id.",".$tipe_obat.",'".$is_obat_luar."','".$is_depleting_stok."', '".$ijin_edar."', '".$is_high_alert."', '".$kode_produk."',".$skid." , '".$jenis_penjamin_umum."' , '".$jenis_penjamin_bpjs."'
+               , '".$kode_brg_lama."', '".$id_konsol."')";
 				$ok=$base->dbQuery($sql);
 				//print_r($ok);
 				//die();
@@ -3087,7 +3092,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 hargaratarata,jenis_barang, kode_gk,persenip,persenop,marginop,marginip,
 			      	 sellingop,sellingip,harga_beli,moving, mbid,discount,kode_supp, is_aktif,kode_lokasi, is_askes,modify_id_kodesatuan, modify_time_kodesatuan,is_logistik
 			      	 , 'OLD',nextval('mst_barang_history_mbhid_seq'),".$_SESSION['userdata']->pid.",'now()', satuan_dosis, dosis, is_pembulatan, is_oot
-			      	 , route, instruksi_tambahan, jenis_penjamin,is_obat_luar, ijin_edar, is_high_alert, kode_produk,skid, p_umum, p_bpjs, is_depleting_stok FROM mst_barang WHERE kode_brg='$id' ";
+			      	 , route, instruksi_tambahan, jenis_penjamin,is_obat_luar, ijin_edar, is_high_alert, kode_produk,skid, p_umum, p_bpjs, kode_brg_lama, is_depleting_stok, id_konsol FROM mst_barang WHERE kode_brg='$id'";
 					 $ok=$base->dbQuery($sqlin);
 			 }
 			
@@ -3173,7 +3178,9 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                      kode_produk='".$kode_produk."',
                      skid=".$skid.",
 										p_umum='".$jenis_penjamin_umum."',
-                     p_bpjs='".$jenis_penjamin_bpjs."'
+                     p_bpjs='".$jenis_penjamin_bpjs."',
+                     kode_brg_lama = '".$kode_brg_lama."',
+                     id_konsol = '".$id_konsol."'
 			      	 where kode_brg='".$id."'";
 				$ok=$base->dbQuery($sql);
 			}
