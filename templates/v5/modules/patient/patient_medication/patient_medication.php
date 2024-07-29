@@ -443,6 +443,7 @@
             {
                 $sqld = "select td.kode_trans, td.tgl_resep, td.no_resep, td.kode_dr, td.nama_user, f.*, COALESCE(x.diberi,0) as diberi,td.kode_gk
                             ,td.is_done, (CASE WHEN f.kode_brg_ganti = x.kode_brg THEN x.nama_barang ELSE NULL END) AS nama_barang_ganti, x.kode_brg AS kode_brg_exec
+														, td.is_acknowledge, get_name(td.userid_acknowledge) AS user_acknowledge
                          from transaksi_daily td
                          INNER JOIN transaksi_daily_d f ON (td.kode_trans=f.kode_trans)
                          INNER JOIN regpatient r ON (td.noreg=r.regpid)
@@ -466,6 +467,7 @@
 										$status = 'Selesai';
 										if ($rsrd->fields['nama_barang_ganti'] != '' && $rsrd->fields['notes'] != '') $status = 'Diganti '.$rsrd->fields['nama_barang_ganti'];
 										if ($rsrd->fields['kode_brg_exec'] == '' && $rsrd->fields['notes'] != '') $status = 'Dihapus';
+										if ($rsrd->fields['is_acknowledge'] == 't') $status = 'Acknowledged by '.$rsrd->fields['user_acknowledge'];
                     if($noresep!=$rsrd->fields['no_resep'])
                     {
                         $no++;
