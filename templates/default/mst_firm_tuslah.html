@@ -1,0 +1,142 @@
+<!-- START setup_dept_jkn_report.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  #table_target_wrapper .dt-buttons {
+    float:right;
+  }
+  
+  #table_target_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin: 10px;
+    padding-right : 15px;
+  }
+  
+  #table_target_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 800px;
+  }
+ 
+  #table_target_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #table_target_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+    let tableTarget = $('#table_target').DataTable({
+      scrollY : '68vh',
+      dom : 'frti',
+			paging: false,
+			columnDefs: [
+				{ orderable: false, targets: 3 },
+				{ orderable: false, targets: 4 },
+			],
+    });
+
+		$('#btns').on('click', function () {
+			tableTarget.search('').draw();
+			$('#frm').submit();
+		});
+
+  } );
+</script>
+
+<script>
+	function checkAllRanap(el) {
+		$('[name^="data_is_ranap"]').attr('checked', el.checked);
+	}
+	function checkAllRajal(el) {
+		$('[name^="data_is_rajal"]').attr('checked', el.checked);
+	}
+</script>
+
+<style>
+	.floating-button {
+		width: 50px;
+		height: 50px;
+		min-width: 50px;
+		border-radius: 25px;
+		font-size: 25px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		position: fixed;
+		right: 32px;
+		bottom: 24px;
+	}
+</style>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="?mod=lap_petugas_r_nh&cmd=act_mst_firm_tuslah" class="forms">
+		<header>{{Setup Department JKN Report}}</header>
+		<table class="typ1 strp" id="table_target" width="100%">
+			<thead>
+				<tr>
+					<th width="1%">#</th>
+					<th>{{Nama Penjamin}}</th>
+					<th width="10%">ifirm_id</th>
+					<th width="10%" style="text-align: center !important;">
+						Rawat Inap
+						<input type="checkbox" id="check-all-ranap" onclick="checkAllRanap(this);" />
+					</th>
+					<th width="10%" style="text-align: center !important;">
+						Rawat Jalan
+						<input type="checkbox" id="check-all-rajal" onclick="checkAllRajal(this);" />
+					</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{no}</td>
+					<td>{ifirm_name}</td>
+					<td align="center">
+						<input type="hidden" name="data_ifirm_id[]" value="{ifirm_id}" />
+						{ifirm_id}
+					</td>
+					<td align="center" width="10%">
+						<input type="checkbox" name="data_is_ranap[{ifirm_id}]" value="t" {is_ranap} />
+					</td>
+					<td align="center" width="10%">
+						<input type="checkbox" name="data_is_rajal[{ifirm_id}]" value="t" {is_rajal} />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</form>
+
+	<div class="floating-button btn btn-primary" id="btns">
+		<i class="float fas fa-save"></i>
+	</div>
+</div>
+<!-- END setup_dept_jkn_report.html -->
