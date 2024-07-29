@@ -3707,7 +3707,7 @@ function sub_cek_stok_minus ($base)/*{{{*/
   function sub_stock_opname_summary($base)/*{{{*/
   {
 		
-		if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+		// if($_SESSION['userdata']->pid==1) $base->db->debug = true;
     $tpl = $base->_get_tpl('list_stok_opname.html');
     
     $tpl->defineDynamicBlock(array('row'));
@@ -4877,6 +4877,7 @@ function sub_cek_stok_minus ($base)/*{{{*/
  function sub_print_selisih_stock_so($base)/*{{{*/
  {
     $tpl = $base->_get_tpl('print_selisih_stock_so.html');
+		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     if ($this->get_var('xls') == 'yes')
     {
@@ -4977,7 +4978,8 @@ function sub_cek_stok_minus ($base)/*{{{*/
               'vstok_fisik'     => $rs->fields['stok_fisik']*1,
               'vselisih'        => $rs->fields['selisih']*1,
               'vketerangan'     => $rs->fields['keterangan'],
-              'vnominal'        => $this->format_money($base,$data[$rs->fields['kode_brg']] * $rs->fields['selisih'],2)
+              'vnominal'        => $this->format_money($base,$data[$rs->fields['kode_brg']] * $rs->fields['selisih'],2),
+              'vpergerakan'     => $rs->fields['pergerakan'],
         ));
         
         $tpl->parseConcatDynamic('row');
