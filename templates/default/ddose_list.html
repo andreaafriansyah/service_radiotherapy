@@ -505,7 +505,7 @@ function addItem_racikan(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status
 
 		console.log($('#begin_edit').val());
 		if ($('#begin_edit').val() == 'f') {
-			cekRiwayatSisaObat(kode_brg);
+			cekRiwayatSisaObat(kode_brg, nama_brg);
 			cekDoubleZatAktif(kode_brg, zat_aktif);
 			cekDoubleZatAktif(kode_brg, zat_aktif2);
 		}
@@ -679,7 +679,7 @@ function addItem(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status,signa,d
 	}	 */
 
   //console.log(nama_brg + ' , is_tipe_udd'+is_tipe_udd);
-	console.log('arguments: ', arguments);
+	// console.log('arguments: ', arguments);
 
   var tblList     = document.getElementById("tblObat");
   var tblBody     = tblList.tBodies[0];
@@ -780,9 +780,9 @@ function addItem(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status,signa,d
   });
   **/
   refreshStok(randomId,kode_brg,kode_satuan);
-		console.log($('#begin_edit').val());
+		// console.log($('#begin_edit').val());
 	if ($('#begin_edit').val() == 'f') {
-		cekRiwayatSisaObat(kode_brg);
+		cekRiwayatSisaObat(kode_brg, nama_brg);
 		cekDoubleZatAktif(kode_brg, zat_aktif);
 		cekDoubleZatAktif(kode_brg, zat_aktif2);
 	}
@@ -917,9 +917,9 @@ function addItem(kode_brg,nama_brg,kode_satuan,jumlah,hari,diberi,status,signa,d
 
 function addItemPengganti(kode_brg,nama_brg,nama_brg_ori,kode_satuan,stok,stok_rs,harga,zat_aktif,zat_aktif2,id)
 {
-		console.log($('#begin_edit').val());
+		// console.log($('#begin_edit').val());
 		if ($('#begin_edit').val() == 'f') {
-			cekRiwayatSisaObat(kode_brg);
+			cekRiwayatSisaObat(kode_brg, nama_brg);
 			// cekDoubleZatAktif(kode_brg, zat_aktif);
 			// cekDoubleZatAktif(kode_brg, zat_aktif2);
 		}
@@ -1277,18 +1277,40 @@ function refreshStok(id,kode_brg,kode_satuan) {
     */
 }
 
-function cekRiwayatSisaObat(kode_brg) {
+function cekRiwayatSisaObat(kode_brg, nama_brg) {
   $.ajax({
     method: 'get',
     url: '?mod=patient_outpatient_resep_noheader&cmd=load_riwayat_sisa_obat',
     data: { kode_brg, pid: '{PID}' },
+		async: false,
     success: function (res) {
       const { status, tanggal_txt } = res;
+			let pop = $('#popalert').val() == 't';
       if (status) {
-        alert(`Notice: Obat sudah diresepkan (${tanggal_txt}) dan belum habis durasinya!`);
-      }
+				if (pop) {
+					alert(`Notice: Obat ${nama_brg} sudah diresepkan (${tanggal_txt}) dan belum habis durasinya!`);
+				} else {
+					let myalert = JSON.parse($('#myalert').val() || '[]');
+					myalert.push({ kode_brg, nama_brg, tanggal_txt });
+					console.log({ myalert });
+					$('#myalert').val(JSON.stringify(myalert));
+				}
+			}
     },
   })
+}
+
+function popAlertRiwayatSisaObat() {
+	$('#popalert').val('t');
+	let myalert = JSON.parse($('#myalert').val() || '[]');
+	if (myalert.length > 0) {
+		let msg = `Obat belum habis durasinya! \n`;
+		for (let i = 0; i < myalert.length; i++) {
+			msg += ` - ${myalert[i].nama_brg} diresepkan tanggal ${myalert[i].tanggal_txt} \n`;
+		}
+		alert(msg);
+	}
+	$('#myalert').val('');
 }
 
 let listZatAktif = {};
@@ -1307,7 +1329,7 @@ function cekDoubleZatAktif(kode_brg, zat_aktif_list) {
     listBrg.push(kode_brg);
     listZatAktif[zat_aktif] = listBrg;
   });
-  console.log(listZatAktif);
+  // console.log(listZatAktif);
 }
 
 function popListZatAktif(kode_brg, zat_aktif_list) {
@@ -1638,6 +1660,34 @@ function enterObatRacikan() {
     .jconfirm-content {
       padding: 4px 0px;
     }
+		#overlay{
+			position: fixed;
+			top: 0;
+			z-index: 100;
+			width: 100%;
+			height:100%;
+			display:none;
+			background: rgba(0,0,0,0.6);
+		}
+		.cv-spinner {
+			height: 100%;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+		.spinner {
+			width: 40px;
+			height: 40px;
+			border: 4px #ddd solid;
+			border-top: 4px #2e93e6 solid;
+			border-radius: 50%;
+			animation: sp-anime 0.8s infinite linear;
+		}
+		@keyframes sp-anime {
+			100% {
+				transform: rotate(360deg);
+			}
+		}
 </style>
 <div class="popwrap">   
 
@@ -1645,6 +1695,8 @@ function enterObatRacikan() {
 
         <div class="popheader" style="padding: 0;">
 
+            <input type="hidden" id="myalert" name="myalert" value="" />
+            <input type="hidden" id="popalert" name="popalert" value="t" />
             <input type="hidden" id="mode_stop" name="mode_stop" value="" />
             <input type="hidden" id="begin_edit" name="begin_edit" value="f" />
 
@@ -1882,6 +1934,11 @@ function enterObatRacikan() {
 
     </form>
 
+</div>
+<div id="overlay">
+	<div class="cv-spinner">
+		<span class="spinner"></span>
+	</div>
 </div>
 <!-- End Layout -->
 
@@ -2412,6 +2469,7 @@ function insert_resep_lama(kode_trans,is_template='f') {
     var tblBody     = tblList.tBodies[0];
     var lastRow     = tblBody.rows.length;
 
+		$('#overlay').show();
     $.post('?mod=patient_outpatient_resep_noheader&cmd=getItemResepLama',{kode_trans:kode_trans,regpid:regpid,is_template:is_template,pid:pid}, /* myTask : alergi obat pasien */
         function(data){
             if(data.status==1)
@@ -2423,6 +2481,7 @@ function insert_resep_lama(kode_trans,is_template='f') {
                     var child_row = 0;
                     var kode_trans_d = '';
 
+										$('#popalert').val('f');
                     for(var i=0;i<rs.length;i++)
                     {
                         var banyak = rs[i].jumlah;
@@ -2433,7 +2492,7 @@ function insert_resep_lama(kode_trans,is_template='f') {
 
                         if(rs[i].kode_brg != 'OBT00000') { // Non Racikan
                             /*addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter);*/
-                            console.log(rs[i].alergi);
+                            // console.log(rs[i].alergi);
                             if ( rs[i].alergi != '' ) {
                               var msg = "Peringatan Alergi Pasien!\nObat "+rs[i].nama_brg+" mengandung zat aktif " + rs[i].alergi + ", lanjutkan penginputan obat ?";
 
@@ -2480,9 +2539,12 @@ function insert_resep_lama(kode_trans,is_template='f') {
                         }
                         kode_trans_d = rs[i].kode_trans_d;
                     }
+										$('#popalert').val('t');
+										popAlertRiwayatSisaObat();
                     /*hitungTotal();*/
                 }
             }
+						$('#overlay').hide();
         }, 'json'
     );
 }
