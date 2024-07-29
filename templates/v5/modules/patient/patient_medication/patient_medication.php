@@ -442,14 +442,14 @@
             if ( $jml > 0 )
             {
                 $sqld = "select td.kode_trans, td.tgl_resep, td.no_resep, td.kode_dr, td.nama_user, f.*, COALESCE(x.diberi,0) as diberi,td.kode_gk
-                            ,td.is_done
+                            ,td.is_done, (CASE WHEN f.kode_brg_ganti = x.kode_brg THEN x.nama_barang ELSE NULL END) AS nama_barang_ganti, x.kode_brg AS kode_brg_exec
                          from transaksi_daily td
                          INNER JOIN transaksi_daily_d f ON (td.kode_trans=f.kode_trans)
                          INNER JOIN regpatient r ON (td.noreg=r.regpid)
-                         LEFT JOIN (SELECT t.kode_trans_daily, tr.kode_brg, sum(tr.banyak) as diberi
+                         LEFT JOIN (SELECT t.kode_trans_daily, tr.kode_brg, tr.nama_barang, sum(tr.banyak) as diberi
                                     FROM transaksi t INNER JOIN transaksi_d tr ON (t.kode_trans=tr.kode_trans AND t.noreg=$regpid)
-                                    GROUP BY t.kode_trans_daily, tr.kode_brg
-                                    ) x ON (x.kode_trans_daily=td.kode_trans AND x.kode_brg=f.kode_brg)
+                                    GROUP BY t.kode_trans_daily, tr.kode_brg, tr.nama_barang
+                                    ) x ON (x.kode_trans_daily=td.kode_trans AND x.kode_brg=COALESCE(f.kode_brg_ganti, f.kode_brg))
                          where td.noreg = r.regpid 
 												 -- AND r.current_dept_nr = 18 
 												 AND td.noreg=$regpid
@@ -463,6 +463,9 @@
                 while(!$rsrd->EOF)
                 {
 
+										$status = 'Selesai';
+										if ($rsrd->fields['nama_barang_ganti'] != '' && $rsrd->fields['notes'] != '') $status = 'Diganti '.$rsrd->fields['nama_barang_ganti'];
+										if ($rsrd->fields['kode_brg_exec'] == '' && $rsrd->fields['notes'] != '') $status = 'Dihapus';
                     if($noresep!=$rsrd->fields['no_resep'])
                     {
                         $no++;
@@ -498,6 +501,7 @@
                         'LOCATIONDEL_D'    => 'index.php?mod=patient_obat&cmd=hapus_resep_daily&transid='.$rsrd->fields['kode_trans'].'&pid='.$this->get_var('pid').'&regpid='.$regpid.'&from=medication&'.MYSID,
                         'LOCATIONDETAIL_D' => 'index.php?mod=patient_obat&cmd=detail_resep_daily&transid='.$rsrd->fields['kode_trans'].'&pid='.$this->get_var('pid').'&regpid='.$regpid.'&'.MYSID,
                         'ISCONFM_D'        => "yes",
+                        'VSTATUS_D'        => $status,
                         ));
                     }
                     else
@@ -537,6 +541,7 @@
                       'VSIGNA'    => $rsrd->fields['signa'],
                       'VSISA'     => (($vsisa<1)||(strtolower($rsrd->fields['status'])=='stop'))? $vsisa : "<font color='#FF0000'>".$vsisa."</font>",
                       'VSTATUS'   => ($rsrd->fields['status']==2)? 'STOP' : '-',
+											'VSTATUS_D' => $status,
                     ));
 
                     $noresep  = $rsrd->fields['no_resep'];
