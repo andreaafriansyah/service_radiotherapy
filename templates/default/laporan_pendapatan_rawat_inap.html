@@ -5,6 +5,7 @@
         $link = "cetak.php?mod=kasir_nh&cmd=laporan_pendapatan_rawat_inap";
         $link += "&tgl1="+frm.tgl1.value;
         $link += "&tgl2="+frm.tgl2.value;
+				$link += "&is_inpatient="+frm.is_inpatient.value;
         if (type == 1) {
             $link += "&is_excel=yes";
             window.location.replace($link);
@@ -30,6 +31,12 @@
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
+						<fieldset class="thd">
+                <div>
+                    <label>Periode Tgl Input</label>
+                    {CB_TIPE}
+                </div>
+            </fieldset>
         </div>
         <footer>
             <input class="btn btn-default" type="button" name="xls" id="xls" value="SImpan Ke Excel" onclick="do_printxls(1);" />
@@ -45,6 +52,9 @@
                 <th>No.RM</th>
                 <th>NAMA PASIEN</th>
                 <th>NO REG</th>
+								<th>Penjamin</th>
+                <th>Penjamin Tambahan</th>
+                <th>No. SEP</th>
 								<th>Tgl Masuk</th>
 								<th>Tgl Keluar</th>
                 <th>adm</th>
@@ -70,6 +80,7 @@
                 <th>rounding</th>
                 <th>total</th>
                 <th>piutang</th>
+								<th>piutang tambahan</th>
                 <th>diskon</th>
                 <th>transfer</th>
                 <th>cash</th>
@@ -91,6 +102,9 @@
 				<td>{VNO_RM}</td>
 				<td>{VNAMA_PASIEN}</td>
 				<td>{VNO_REG}</td>
+				<td>{VPENJAMIN}</td>
+        <td>{VPENJAMIN_TAMBAHAN}</td>
+        <td>{VNO_SEP}</td>
 				<td>{VTGL_MASUK}</td>
 				<td>{VTGL_KELUAR}</td>
 				<td>{adm}</td>
@@ -116,6 +130,7 @@
 				<td>{rounding}</td>
 				<td>{total}</td>
 				<td>{piutang}</td>
+				<td>{piutang_tambahan}</td>
 				<td>{diskon}</td>
 				<td>{transfer}</td>
 				<td>{cash}</td>
@@ -133,7 +148,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td class="label" colspan="6" align="right"><b>Total</b></td>
+                <td class="label" colspan="9" align="right"><b>Total</b></td>
                 <td class="label"><b>{tot_adm}</b></td>
                 <td class="label"><b>{tot_alat}</b></td>
                 <td class="label"><b>{tot_tdk}</b></td>
@@ -157,6 +172,7 @@
                 <td class="label"><b>{tot_rounding}</b></td>
                 <td class="label"><b>{tot_total}</b></td>
                 <td class="label"><b>{tot_piutang}</b></td>
+								<td class="label"><b>{tot_piutang_tambahan}</b></td>
                 <td class="label"><b>{tot_diskon}</b></td>
                 <td class="label"><b>{tot_transfer}</b></td>
                 <td class="label"><b>{tot_cash}</b></td>
@@ -172,7 +188,6 @@
             </tr>
         </tfoot>
     </table>
-
 </div>
 
 <!-- END: laporan_pendapatan_rawat_inap.html -->
