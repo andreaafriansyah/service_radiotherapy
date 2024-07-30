@@ -49,6 +49,10 @@ function printHandler() {
   $('#mod').val('lap_petugas_r');
   $('#cmd').val('list_uang_r_new');
 }
+
+function setupPenjaminHandler() {
+	popFullScreen2('index.php?mod=lap_petugas_r_nh&cmd=mst_firm_tuslah');
+}
 </script>
 <div class="general-container">
 
@@ -90,6 +94,7 @@ function printHandler() {
             <input type="hidden" name="is_show" id="is_show" />
             <input type="hidden" name="xls" id="xls" />
             <input type="hidden" name="prn" id="prn" />
+            <input class="btn btn-default" type="button" value="Setup Penjamin" onclick="setupPenjaminHandler();" />
             <input class="btn btn-default" type="button" value="Excel" onclick="$('#xls').val('t');printHandler();" />
             <input class="btn btn-default" type="button" value="Print" onclick="$('#xls').val('');printHandler();" />
             <input class="btn btn-primary" type="submit" value="Tampil" onclick="$('#xls').val('');$('#is_show').val('t');" />

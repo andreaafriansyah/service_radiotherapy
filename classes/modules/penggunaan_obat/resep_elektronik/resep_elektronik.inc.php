@@ -4878,7 +4878,10 @@ class resep_elektronik extends penggunaan_obat
         AND (
           td.tanggal::date = now()::date
           OR
-          (td.tanggal + ((tdd.duration::int - 1) * INTERVAL '1' DAY))::date >= now()::date
+					(CASE
+						WHEN r.is_inpatient = 't' THEN (td.tanggal + ((tdd.duration::int - 1) * INTERVAL '1' DAY))::date >= now()::date
+						ELSE (td.tanggal + ((tdd.duration::int - 1) * INTERVAL '1' DAY))::date >= (now() + INTERVAL '5' DAY)::date
+					END)
         )
       LIMIT 1";
     $rs = $base->dbQuery($sql);

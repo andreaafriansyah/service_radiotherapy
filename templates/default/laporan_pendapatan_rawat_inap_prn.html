@@ -41,6 +41,9 @@
                 <th>No.RM</th>
                 <th>NAMA PASIEN</th>
                 <th>NO REG</th>
+								<th>Penjamin</th>
+                <th>Penjamin Tambahan</th>
+                <th>No. SEP</th>
 								<th>Tgl Masuk</th>
                 <th>Tgl Keluar</th>
                 <th>adm</th>
@@ -66,6 +69,7 @@
                 <th>rounding</th>
                 <th>total</th>
                 <th>piutang</th>
+								<th>piutang tambahan</th>
                 <th>diskon</th>
                 <th>transfer</th>
                 <th>cash</th>
@@ -87,6 +91,9 @@
 				<td>{VNO_RM}</td>
 				<td>{VNAMA_PASIEN}</td>
 				<td>{VNO_REG}</td>
+				<td>{VPENJAMIN}</td>
+        <td>{VPENJAMIN_TAMBAHAN}</td>
+        <td>{VNO_SEP}</td>
 				<td>{VTGL_MASUK}</td>
         <td>{VTGL_KELUAR}</td>
 				<td>{adm}</td>
@@ -112,6 +119,7 @@
 				<td>{rounding}</td>
 				<td>{total}</td>
 				<td>{piutang}</td>
+				<td>{piutang_tambahan}</td>
 				<td>{diskon}</td>
 				<td>{transfer}</td>
 				<td>{cash}</td>
@@ -129,7 +137,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td class="label" colspan="4" align="right"><b>Total</b></td>
+                <td class="label" colspan="9" align="right"><b>Total</b></td>
                 <td class="label"><b>{tot_adm}</b></td>
                 <td class="label"><b>{tot_alat}</b></td>
                 <td class="label"><b>{tot_tdk}</b></td>
@@ -153,6 +161,7 @@
                 <td class="label"><b>{tot_rounding}</b></td>
                 <td class="label"><b>{tot_total}</b></td>
                 <td class="label"><b>{tot_piutang}</b></td>
+								<td class="label"><b>{tot_piutang_tambahan}</b></td>
                 <td class="label"><b>{tot_diskon}</b></td>
                 <td class="label"><b>{tot_transfer}</b></td>
                 <td class="label"><b>{tot_cash}</b></td>

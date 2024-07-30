@@ -81,7 +81,8 @@ class tarif_visite_upload extends doctor
 				unset($arr);
 				$arr = array();	
 				$pid = $rs->fields['pid'];
-				$arr = array(" ".$rs->fields['pid'],str_replace(","," ",$rs->fields['name_real']));
+				// $arr = array(" ".$rs->fields['pid'],str_replace(","," ",$rs->fields['name_real']));
+				$arr = array(" ".$rs->fields['pid'],$rs->fields['name_real']);
 				
 				// dikasih 'DISTINCT' jika ada data yang sama
 				// ini kemungkinan data bisa lebih dari satu ketika di fungsi upload nya

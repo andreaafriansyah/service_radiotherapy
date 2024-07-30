@@ -250,7 +250,7 @@ class kasir extends modules
                         $base->getLang('Laporan Edit Penjamin')     =>'?mod=kasir_laporan&cmd=laporan_edit_penjamin&' . MYSID,
                         $base->getLang('Laporan Tambah Komponen') => '?mod=kasir_controller&cmd=laporan_tambah_komponen&' . MYSID,
                         $base->getLang('Laporan Acknowledge') => '?mod=kasir_laporan&cmd=report_acknowledge&' . MYSID,
-												$base->getLang('Laporan Pendapatan Rawat Inap') => '?mod=kasir_laporan&cmd=laporan_pendapatan_rawat_inap&' . MYSID,
+												$base->getLang('Laporan Pendapatan Rawat Inap dan Rawat Jalan') => '?mod=kasir_laporan&cmd=laporan_pendapatan_rawat_inap&' . MYSID,
 												$base->getLang('Laporan Penerimaan Kas') => '?mod=kasir_laporan&cmd=laporan_penerimaan_kas&' . MYSID,
 												$base->getLang('Laporan Tagihan Pasien Masih Dirawat') => '?mod=report_rawat_inap_kasir&cmd=laporan_tagihan_pasien_dirawat&' . MYSID,
 												$base->getLang('Rekap Pendapatan Harian Kasir') => '?mod=kasir_laporan&cmd=rekap_pendapatan_kasir&' . MYSID,
@@ -333,7 +333,7 @@ class kasir extends modules
                         $base->getLang('Laporan Edit Penjamin')     =>'?mod=kasir_laporan&cmd=laporan_edit_penjamin&' . MYSID,
                         $base->getLang('Laporan Tambah Komponen') => '?mod=kasir_controller&cmd=laporan_tambah_komponen&' . MYSID,
                         $base->getLang('Laporan Acknowledge') => '?mod=kasir_laporan&cmd=report_acknowledge&' . MYSID,
-												$base->getLang('Laporan Pendapatan Rawat Inap') => '?mod=kasir_laporan&cmd=laporan_pendapatan_rawat_inap&' . MYSID,
+												$base->getLang('Laporan Pendapatan Rawat Inap dan Rawat Jalan') => '?mod=kasir_laporan&cmd=laporan_pendapatan_rawat_inap&' . MYSID,
 												$base->getLang('Laporan Penerimaan Kas') => '?mod=kasir_laporan&cmd=laporan_penerimaan_kas&' . MYSID,
 												$base->getLang('Laporan Tagihan Pasien Masih Dirawat') => '?mod=report_rawat_inap_kasir&cmd=laporan_tagihan_pasien_dirawat&' . MYSID,
 												$base->getLang('Rekap Pendapatan Harian Kasir') => '?mod=kasir_laporan&cmd=rekap_pendapatan_kasir&' . MYSID,
@@ -21894,6 +21894,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
         $is_excel = $this->get_var('is_excel');
         $is_print = $this->get_var('is_print');
+				$is_inpatient = $this->get_var('is_inpatient');
         if ($is_excel == 'yes')
         {
             header('content-type: application/vnd.ms-excel');
@@ -21919,57 +21920,74 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
         $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 
-         $sql = "SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
-,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2509 THEN COALESCE(bb.amount,0) END)as credit_bca
-,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2510 THEN COALESCE(bb.amount,0) END)as credit_bri
-,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as credit_cimb
-,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2511 THEN COALESCE(bb.amount,0) END)as credit_mandiri
-,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2509 THEN COALESCE(bb.amount,0) END)as debet_bca
-,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2510 THEN COALESCE(bb.amount,0) END)as debet_bri
-,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as debet_cimb
-,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2511 THEN COALESCE(bb.amount,0) END)as debet_mandiri
-,SUM(CASE WHEN bb.pay_type = 3 THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 THEN aa.total_discount END)as piutang
-,SUM(CASE WHEN bb.pay_type = 5 THEN COALESCE(bb.amount,0) END)as dp
-,SUM(CASE WHEN bb.pay_type = 88 THEN COALESCE(bb.amount,0) END)as diskon
-,SUM(CASE WHEN bb.pay_type = 7 THEN COALESCE(bb.amount,0) END)as transfer
- FROM(
-SELECT  a.bpid,c.name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(b.discharge_date) as tgl_keluar
-  ,SUM(CASE WHEN a.bphid = 1 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as adm
-  ,SUM(CASE WHEN a.bphid = 2 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as alat
-  ,SUM(CASE WHEN a.bphid = 3 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as tdk
-  ,SUM(CASE WHEN a.bphid = 4 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as lab
-  ,SUM(CASE WHEN a.bphid = 5 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as rad
-  ,SUM(CASE WHEN a.bphid = 7 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as kamar
-  ,SUM(CASE WHEN a.bphid IN(6,8) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as visit
-  ,SUM(CASE WHEN a.bphid IN(9,10,11,12) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as operasi
-  ,SUM(CASE WHEN a.bphid IN(13,14) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as persalinan
-  ,SUM(CASE WHEN a.bphid IN(16,40) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as obat
-  ,SUM(CASE WHEN a.bphid = 26 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as facility
-  ,SUM(CASE WHEN a.bphid IN(27,32) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as mcu
-  ,SUM(CASE WHEN a.bphid = 31 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as paket
-  ,SUM(CASE WHEN a.bphid = 33 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as darah
-  ,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as ambulance
-  ,SUM(CASE WHEN a.bphid = 42 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as hemo
-  ,SUM(CASE WHEN a.bphid = 48 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as rehab
-  ,SUM(CASE WHEN (a.bphid = 17 AND a.title != 'Rounding') OR a.bphid NOT IN (1,2,3,4,5,7,6,8,9,10,11,12,13,14,16,40,26,27,32,31,33,41,42,48) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as biaya_lain
-  ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN 0 ELSE COALESCE(a.amount,0) + COALESCE(a.potongan,0) END) as subtotal
-  ,SUM(COALESCE(a.discount,0)) as disc
-  ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as rounding
-  ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
-  FROM bill_patient_row a
-  JOIN regpatient b ON (a.regpid = b.regpid)
-  JOIN person c ON (b.pid = c.pid)
-  WHERE b.is_inpatient IS TRUE
-  AND DATE(b.discharge_date) BETWEEN '$tgl1' AND '$tgl2'
-  GROUP BY c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date) 
-  )x
-  LEFT JOIN bill_patient aa ON (x.bpid = aa.bpid)
-  LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
-  GROUP BY x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
-  ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
-  ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
-  x.subtotal,x.disc,x.rounding,x.total";
+				if($is_inpatient){
+          $add_sql = " AND b.is_inpatient = '".$is_inpatient."' ";
+        }
 
+       	$sql = "SELECT xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
+                ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
+                ,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.piutang) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
+                  FROM (
+                  SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2509 THEN COALESCE(bb.amount,0) END)as credit_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2510 THEN COALESCE(bb.amount,0) END)as credit_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as credit_cimb
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2511 THEN COALESCE(bb.amount,0) END)as credit_mandiri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2509 THEN COALESCE(bb.amount,0) END)as debet_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2510 THEN COALESCE(bb.amount,0) END)as debet_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as debet_cimb
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2511 THEN COALESCE(bb.amount,0) END)as debet_mandiri
+                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id = x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id = x.ifirm_id  THEN aa.total_discount END)as piutang
+                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id != x.ifirm_id THEN aa.total_discount END)as piutang_tambahan
+                  ,SUM(CASE WHEN bb.pay_type = 5 THEN COALESCE(bb.amount,0) END)as dp
+                  ,SUM(CASE WHEN bb.pay_type = 88 THEN COALESCE(bb.amount,0) END)as diskon
+                  ,SUM(CASE WHEN bb.pay_type = 7 THEN COALESCE(bb.amount,0) END)as transfer
+                    FROM(
+                    SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(b.discharge_date) as tgl_keluar
+                    ,SUM(CASE WHEN a.bphid = 1 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as adm
+                    ,SUM(CASE WHEN a.bphid = 2 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as alat
+                    ,SUM(CASE WHEN a.bphid = 3 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as tdk
+                    ,SUM(CASE WHEN a.bphid = 4 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as lab
+                    ,SUM(CASE WHEN a.bphid = 5 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as rad
+                    ,SUM(CASE WHEN a.bphid = 7 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as kamar
+                    ,SUM(CASE WHEN a.bphid IN(6,8) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as visit
+                    ,SUM(CASE WHEN a.bphid IN(9,10,11,12) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as operasi
+                    ,SUM(CASE WHEN a.bphid IN(13,14) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as persalinan
+                    ,SUM(CASE WHEN a.bphid IN(16,40) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as obat
+                    ,SUM(CASE WHEN a.bphid = 26 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as facility
+                    ,SUM(CASE WHEN a.bphid IN(27,32) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as mcu
+                    ,SUM(CASE WHEN a.bphid = 31 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as paket
+                    ,SUM(CASE WHEN a.bphid = 33 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as darah
+                    ,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as ambulance
+                    ,SUM(CASE WHEN a.bphid = 42 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as hemo
+                    ,SUM(CASE WHEN a.bphid = 48 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as rehab
+                    ,SUM(CASE WHEN (a.bphid = 17 AND a.title != 'Rounding') OR a.bphid NOT IN (1,2,3,4,5,7,6,8,9,10,11,12,13,14,16,40,26,27,32,31,33,41,42,48) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as biaya_lain
+										                    ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN 0 ELSE COALESCE(a.amount,0) + COALESCE(a.potongan,0) END) as subtotal
+                    ,SUM(COALESCE(a.discount,0)) as disc
+                    ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as rounding
+                    ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
+                    ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
+                    FROM bill_patient_row a
+                    JOIN regpatient b ON (a.regpid = b.regpid)
+                    JOIN person c ON (b.pid = c.pid)
+                    LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
+                    LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid)
+                    LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
+                    WHERE 1=1--b.is_inpatient IS TRUE
+                    AND DATE(b.discharge_date) BETWEEN '$tgl1' AND '$tgl2'
+                    AND is_discharged IS TRUE
+                    $add_sql
+                    GROUP BY b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date)
+                  )x
+                  JOIN bill_patient aa ON (x.bpid = aa.bpid)
+                  LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
+                  GROUP BY x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
+                  ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
+                  ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
+                  x.subtotal,x.disc,x.rounding,x.total
+                  )xx
+                GROUP BY xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar";
+ 
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
 
         $rs = $base->dbQuery($sql);
@@ -22002,6 +22020,7 @@ SELECT  a.bpid,c.name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) a
 		$tot_rounding = 0;
 		$tot_total = 0;
 		$tot_piutang = 0;
+		$tot_piutang_tambahan = 0;
 		$tot_diskon = 0;
 		$tot_transfer = 0;
 		$tot_cash = 0;
@@ -22029,6 +22048,9 @@ SELECT  a.bpid,c.name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) a
                 'VNO_RM'                => $this->get_medical_record_id($rs->fields['pid']),
                 'VNAMA_PASIEN'          => $rs->fields['name_real'],
                 'VNO_REG'               => $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
+								'VPENJAMIN'             => $rs->fields['penjamin'],
+                'VPENJAMIN_TAMBAHAN'    => $rs->fields['penjamin_tambahan'],
+                'VNO_SEP'               => $rs->fields['no_sep'],
 								'VTGL_MASUK'						=>  $dp->dbtstamp2stringina($rs->fields['tgl_masuk']),
 								'VTGL_KELUAR'            =>  $tgl_keluar,
                 'adm'               	=> $this->format_money($base, $rs->fields['adm']),
@@ -22054,6 +22076,7 @@ SELECT  a.bpid,c.name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) a
                 'rounding'             	=> $this->format_money($base, $rs->fields['rounding']),
                 'total'               	=> $this->format_money($base, $rs->fields['total']),
                 'piutang'             	=> $this->format_money($base, $rs->fields['piutang']),
+								'piutang_tambahan'      => $this->format_money($base, $rs->fields['piutang_tambahan']),
                 'diskon'               	=> $this->format_money($base, $rs->fields['diskon']),
                 'transfer'             	=> $this->format_money($base, $rs->fields['transfer']),
                 'cash'               	=> $this->format_money($base, $rs->fields['cash']),
@@ -22091,6 +22114,7 @@ SELECT  a.bpid,c.name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) a
 			$tot_rounding += $rs->fields['rounding'];
 			$tot_total += $rs->fields['total'];
 			$tot_piutang += $rs->fields['piutang'];
+			$tot_piutang_tambahan += $rs->fields['piutang_tambahan'];
 			$tot_diskon += $rs->fields['diskon'];
 			$tot_transfer += $rs->fields['transfer'];
 			$tot_cash += $rs->fields['cash'];
@@ -22111,8 +22135,13 @@ SELECT  a.bpid,c.name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) a
 
         $this->_infors($base, $tpl);
 
+				$sql_tipe = "SELECT 'Rawat Jalan' as name, 'f' as id UNION ALL SELECT 'Rawat Inap' as name, 't' as id ORDER BY name ASC";
+        $rs_tipe = $base->dbQuery($sql_tipe);
+        $cb_tipe = $rs_tipe->getMenu2('is_inpatient',$is_inpatient,false,false,0,"class='textboxt' id='is_inpatient'");
+
         $tpl->assign(array(
-            'TITLE'                 => ('Laporan Pendapatan Rawat Inap'),
+            'TITLE'                 => ('Laporan Pendapatan Rawat Inap dan Rawat Jalan'),
+						'CB_TIPE'               => $cb_tipe,
             'VTGL1'                 => $tgl1,
             'VTGL2'                 => $tgl2,
             'tot_adm'              	=> $this->format_money($base, $tot_adm),
@@ -22138,6 +22167,7 @@ SELECT  a.bpid,c.name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) a
             'tot_rounding'          => $this->format_money($base, $tot_rounding),
             'tot_total'             => $this->format_money($base, $tot_total),
             'tot_piutang'           => $this->format_money($base, $tot_piutang),
+						'tot_piutang_tambahan'  => $this->format_money($base, $tot_piutang_tambahan),
             'tot_diskon'            => $this->format_money($base, $tot_diskon),
             'tot_transfer'          => $this->format_money($base, $tot_transfer),
             'tot_cash'              => $this->format_money($base, $tot_cash),
