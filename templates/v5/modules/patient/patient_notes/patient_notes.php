@@ -747,8 +747,6 @@
         $penjamin = 0;
       }
 
-     if($this->get_var('show_soap') == 1) $tpl->assign('SHOW_SOAP', 1);
-
       $data_regis = $base->dbQuery("SELECT is_inpatient, current_dept_nr FROM regpatient WHERE regpid = $regpid");
       $dept = $data_regis->fields['current_dept_nr'];
       $inpatient = $data_regis->fields['is_inpatient'];
@@ -912,6 +910,8 @@
       $r_ages = $base->dbgetone($sq_ages);
 
       $ages       = $r_ages;
+
+      if ($this->get_var('show_soap') == 1) $tab = 'tabSOAP';
 
       # set javascript variable
       echo "<script>
