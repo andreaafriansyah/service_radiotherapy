@@ -416,7 +416,7 @@ class rekap_ap_dokter extends keuangan
 	
 	$sql1 = "SELECT a.bpid,a.bill_date, 
 					SUM(b.potongan+b.amount) as tagihan,
-					SUM(COALESEC(b.cost_dr,0)-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0)) as cost_dr,
+					SUM(COALESCE(b.cost_dr,0)-COALESCE(b.selisih_dr,0)+COALESCE(b.selisih_dr_plus,0)) as cost_dr,
 					-- SUM(CASE WHEN b.is_gross_net ='t' THEN b.cost_dr ELSE (b.potongan+b.amount) END) as gross,
           SUM(CASE WHEN b.is_gross_net = 't' THEN
                       COALESCE(b.cost_dr, 0) - COALESCE(b.selisih_dr, 0) + COALESCE(b.selisih_dr_plus, 0)
