@@ -5590,6 +5590,7 @@ function updating(obj2)
 
   function sub_import_rawin ($base)/*{{{*/
   {
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     if ($this->get_var('real') == 'yes')
     {
       loadClass('Spreadsheet_Excel_Reader');
