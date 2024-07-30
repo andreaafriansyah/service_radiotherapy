@@ -458,6 +458,7 @@ class lap_petugas_r extends transaksi_farmasi
                 COALESCE(b.embalase,0) as embalase,
                 (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE b.kode_brg END) as kode_brg,
                 COALESCE((a.amount+a.potongan),0) as jumlah
+								, d.is_inpatient
                 FROM bill_patient_row a
                 LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d
                 LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
@@ -484,6 +485,7 @@ class lap_petugas_r extends transaksi_farmasi
         $rsx = $base->dbQuery($sqx);
         $tuslah = array();
         $resep = array();
+				$rekap = array();
         while(!$rsx->EOF)
     {
       $resep[$rsx->fields['kode_trans']]['jumlah'] += $rsx->fields['jumlah'];
@@ -495,15 +497,30 @@ class lap_petugas_r extends transaksi_farmasi
       {
         $resep[$rsx->fields['kode_trans']]['racik'] += $rsx->fields['embalase'];
         $tuslah['racik'] += $rsx->fields['embalase']/2;
+				$rekap[$rsx->fields['is_inpatient']]['racik'] += floatval($rsx->fields['embalase']/2);
       }
       else
       {
         $resep[$rsx->fields['kode_trans']]['obat'] += $rsx->fields['embalase'];
         $tuslah['obat'] += $rsx->fields['embalase']/2;
+				$rekap[$rsx->fields['is_inpatient']]['obat'] += floatval($rsx->fields['embalase']/2);
       }
 
-            $rsx->moveNext();
-        }
+			$rsx->moveNext();
+		}
+
+		//BEGIN: DASHBOARD
+		$tpl->assign(array(
+			'VTOT_RJ_NR' => $this->format_money($base, $rekap['f']['obat']),
+			'VTOT_RJ_R' => $this->format_money($base, $rekap['f']['racik']),
+			'VTOT_RI_NR' => $this->format_money($base, $rekap['t']['obat']),
+			'VTOT_RI_R' => $this->format_money($base, $rekap['t']['racik']),
+			'VTOTALL_RJ' => $this->format_money($base, ($rekap['f']['racik'] + $rekap['f']['obat'])),
+			'VTOTALL_RI' => $this->format_money($base, ($rekap['t']['racik'] + $rekap['t']['obat'])),
+			'VTOTALL' => $this->format_money($base, $tuslah['embalace']),
+		));
+		//END: DASHBOARD
+
         //var_dump($tuslah);
     //query utama
       $sql = "SELECT
