@@ -4030,6 +4030,13 @@ function updating(obj2)
           $objPHPExcel->getActiveSheet()->setCellValue("T".$myidx, $rs->fields['is_aktif']);
           $objPHPExcel->getActiveSheet()->setCellValue("U".$myidx, $rs->fields['kode_produk']);
           $objPHPExcel->getActiveSheet()->setCellValue("V".$myidx, $rs->fields['is_obat_luar']);
+					$objPHPExcel->getActiveSheet()->setCellValue("W".$myidx, $rs->fields['p_umum']);
+					$objPHPExcel->getActiveSheet()->setCellValue("X".$myidx, $rs->fields['p_bpjs']);
+					$objPHPExcel->getActiveSheet()->setCellValue("Y".$myidx, $rs->fields['skid']);
+					$objPHPExcel->getActiveSheet()->setCellValue("Z".$myidx, $rs->fields['satuan_dosis']);
+					$objPHPExcel->getActiveSheet()->setCellValue("AA".$myidx, $rs->fields['dosis']);
+					$objPHPExcel->getActiveSheet()->setCellValue("AB".$myidx, $rs->fields['id_konsol']);
+					$objPHPExcel->getActiveSheet()->setCellValue("AC".$myidx, $rs->fields['kode_brg_lama']);
           $myidx++;
           $rs->movenext();
         }
@@ -4058,6 +4065,14 @@ function updating(obj2)
           $objPHPExcel->getActiveSheet()->getColumnDimension('T')->setAutoSize(true);
           $objPHPExcel->getActiveSheet()->getColumnDimension('U')->setAutoSize(true);
           $objPHPExcel->getActiveSheet()->getColumnDimension('V')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('W')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('X')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('Y')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('Z')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('AA')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('AB')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('AC')->setAutoSize(true);
+
         }
         //END - GROUP PENJAMIN 
 
