@@ -9229,9 +9229,10 @@ class farmasi_purchasing extends modules
 			, jc.nama_supp AS supp_po
 			, ja.subtot AS subtot_po
 			, ja.discount AS diskon_po
-			, ja.discount_rp AS diskon_rp_po
+			, (ja.discount_rp * ja.banyak) AS diskon_rp_po
 			, ja.ppn AS ppn_po
-			, ja.ppnrp AS ppnrp_po
+			, (ja.subtot * (ja.ppn / 100)) AS ppnrp_po
+			, ja.subtot + (ja.subtot * (ja.ppn / 100)) AS grand_total_po
 			-- APPROVAL PO
 			, TO_CHAR(jb.approve_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_1
 			, TO_CHAR(jb.approve_time_t2::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_2
@@ -9247,6 +9248,8 @@ class farmasi_purchasing extends modules
 			, (ka.debet / ka.vol) AS harga_grn
 			, ka.debet AS subtot_grn
 			, ka.other_value AS diskon_rp_grn
+			, kc.debet AS ppn_rp_grn
+			, ka.debet + kc.debet AS grand_total_grn
 			, CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
 			-- DATA GRN
 		FROM spb_gudang_kecil_d a
@@ -9263,6 +9266,7 @@ class farmasi_purchasing extends modules
 		LEFT JOIN gl_transdetail ka ON ka.gttid = 5 AND ka.gttid_type = 1 
 			AND ka.other_reff_code = jb.kode_spbgb AND ka.kode_brg = a.kode_brg
 		LEFT JOIN gl_trans kb ON kb.gltid = ka.gltid
+		LEFT JOIN gl_transdetail kc ON kc.gltid = ka.gltid AND kc.gttid = 5 AND kc.gttid_type = 3
 		-- JOIN DATA GRN
 		-- APPROVAL PR
 		LEFT JOIN approval_proses_d pa ON a.kode_spbgk_d = pa.nomorpr_d
@@ -9400,11 +9404,14 @@ class farmasi_purchasing extends modules
         'VSUBTOT_PO'     			=> $this->format_money($base, $rs->fields['subtot_po']),
 				'VDISKON_PO' 					=> (float) $rs->fields['diskon_po'],
 				'VDISKON_RP_PO' 			=> $this->format_money($base, $rs->fields['diskon_rp_po']),
+				'VPPN_PO' 						=> (float) $rs->fields['ppn_po'],
+				'VPPNRP_PO' 					=> $this->format_money($base, $rs->fields['ppnrp_po']),
+				'VGTOTAL_PO' 					=> $this->format_money($base, $rs->fields['grand_total_po']),
 				'VHARGA_GRN' 					=> $this->format_money($base, $rs->fields['harga_grn']),
 				'VSUBTOT_GRN' 				=> $this->format_money($base, $rs->fields['subtot_grn']),
 				'VDISKON_RP_GRN' 			=> $this->format_money($base, $rs->fields['diskon_rp_grn']),
-				'VPPN_PO' 						=> (float) $rs->fields['ppn_po'],
-				'VPPNRP_PO' 					=> $this->format_money($base, $rs->fields['ppnrp_po']),
+				'VPPN_RP_GRN' 				=> $this->format_money($base, $rs->fields['ppn_rp_grn']),
+				'VGTOTAL_GRN' 				=> $this->format_money($base, $rs->fields['grand_total_grn']),
       ));
 
       $kode_pr = $rs->fields['kode_pr'];
