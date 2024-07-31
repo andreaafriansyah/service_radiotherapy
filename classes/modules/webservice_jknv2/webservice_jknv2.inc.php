@@ -3370,6 +3370,24 @@ class webservice_jknv2 extends Modules
 		$dsid = $base->dbGetOne($sql_chk_jadwal);
 
 		if(@intval($dsid) > 0 && $dsid != ''){
+			//B: Bloking jika dokter cuti
+			$jkn_blocking_dokter_cuti = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'jkn_blocking_dokter_cuti'");
+			if ($jkn_blocking_dokter_cuti == 't') {
+				$is_cuti = $base->db->Execute("SELECT TRUE AS data
+					FROM doctor_schedule a, doctor_unschedule b
+					WHERE a.dsid = ?
+						AND a.pid = b.pid
+						AND now()::date BETWEEN b.mulai AND b.akhir::date
+					LIMIT 1", array($dsid))->fields['data'];
+				$message = 'Dokter tersebut berhalangan hadir pada tanggal yang dipilih, silahkan reschedule ke tanggal yang lain';
+				$code = 201;
+				$data_meta['message'] = $message;
+				$data_meta['code'] = $code;
+				$data['metadata'] = $data_meta;
+				die(json_encode($data));
+			}
+			//E: Bloking jika dokter cuti
+
 			$depan = substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 1);
 			$huruf = substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 4);
 			$tahun = date('y');
