@@ -315,6 +315,9 @@ class migrasi_import extends modules
               $base->getLang('Edit GL Journal') => '?mod=migrasi_panel&cmd=edit_jurnal&' . MYSID,
               //)),
         )),     
+        $base->getLang('SMHG') => array('akuntansi.png',array(
+          $base->getLang('Migrasi Perjanjian') => '?mod=migrasi_patmig&cmd=migrasi_perjanjian&' . MYSID,
+        )),
         
 
     );        
