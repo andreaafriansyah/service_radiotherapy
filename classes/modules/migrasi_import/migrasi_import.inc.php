@@ -3886,7 +3886,13 @@ function updating(obj2)
               $record['is_aktif']  = $myrow[20];
               $record['kode_produk']  = $myrow[21];
               $record['is_obat_luar']  = $myrow[22];
-
+							$record['p_umum']  = $myrow[23];
+							$record['p_bpjs']  = $myrow[24];
+			  			$record['skid']  = $myrow[25];
+			 			  $record['satuan_dosis']  = $myrow[26];
+						  $record['dosis']  = $myrow[27];
+							$record['id_konsol']  = $myrow[28];
+							$record['kode_brg_lama']  = $myrow[29];
               //$this->myprint_r($record);
 
               if($insert=='t')  // insert
