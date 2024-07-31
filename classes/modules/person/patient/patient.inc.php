@@ -1658,7 +1658,7 @@ function sub_print_SOAP($base)/*{{{*/
 	/*---------------------- END Checking data validity ----------------------*/
 	
 	//--- Write Down main SQL ---//
-	$sql = "SELECT 	AGE(date_birth) AS age,pid,name_real,name_family,name_marga, date_birth,birth_place,sex,addr_str1,ifirm_id , old_rm, title, nat_id_nr
+	$sql = "SELECT 	AGE(date_birth) AS age,pid,name_real,name_family,name_marga, date_birth,birth_place,sex,addr_str1,ifirm_id , old_rm, title, nat_id_nr, mobile_nr1
 			FROM 	person 
 			WHERE	is_doctor='f' AND is_nurse='f' AND is_emp='f' AND pid<>'0' AND pid > 1";
 			
