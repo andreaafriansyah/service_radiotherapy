@@ -15812,9 +15812,10 @@ WHERE A.did=0";
                 'FROM ops_diagnosa a,regpatient b '.
 				"WHERE a.regpid=b.regpid AND b.regpid='{$regpid}' 
 						AND a.is_perawat='t'
-							order by 	a.diag_date	";
+							order by 	a.diag_date	ASC";
 		$rs = $base->dbQuery($sql);
 		//echo "<pre>".$sql."</pre>";
+		$no = 1;
 		if($rs->EOF) $tpl->assign('row','');
 		while(!$rs->EOF)
 		{
@@ -15824,6 +15825,7 @@ WHERE A.did=0";
 			$hapus = '<input type="button" class="buttons" name="Button" value="'.$base->getLang('Hapus').'" onClick="if(confirm(\''.$base->getLang('Hapus Data Cat. Perawat').'\')) { window.location.replace(\'?mod=patient_ops&cmd=delete_diagnosa_perawat&pid='.$pid.'&regpid='.$regpid.'&odid='.$rs->fields['odid'].'&tipe_rawat='.$tipe_rawat.'\'); return true;} else { return false;}">';
             
 			$tpl->assignDynamic('row',array(
+				'vno'			=> $no++,
 				'DATE'		=>	$d->dbtstamp2string($rs->fields['tanggal']),
 				'TIME'		=>	$rs->fields['jam'],
 				'VENTRY'	=>	$rs->fields['entry_by'],
@@ -41293,7 +41295,7 @@ $tpl->assign(array(
 		$nama = $this->get_var('nama');
 		$sex  = $this->get_var('sex');
 		$mobile_nr1 = $this->get_var('mobile_nr1');
-
+		$nopeg = $this->get_var('nopeg');
 		//B: mobile_jknv2_new
 		$nat_idnr = $this->get_var('nat_idnr');
 		$cek_nik = $this->sub_cek_nik($base, $nat_idnr, 't', $pid);
@@ -41309,7 +41311,7 @@ $tpl->assign(array(
 		$rsp    = $base->dbQuery($sql_up);
 		## e : insert ke table history
 
-		$ok = $base->dbquery("UPDATE person SET name_real = '".$nama."',sex='".$sex."',date_birth='".$tgl1."',mobile_nr1='".$mobile_nr1."',modify_id='".$this->S['userdata']->pid."',modify_time='now()', nat_id_nr = '".$nat_idnr."' WHERE pid = ".$pid); // mobile_jknv2_new // tambah NIK
+		$ok = $base->dbquery("UPDATE person SET name_real = '".$nama."',sex='".$sex."',date_birth='".$tgl1."',mobile_nr1='".$mobile_nr1."',modify_id='".$this->S['userdata']->pid."',modify_time='now()', nat_id_nr = '".$nat_idnr."',nopeg = '".$nopeg."' WHERE pid = ".$pid); // mobile_jknv2_new // tambah NIK
 
 		if ( $ok ) {
 			die("<script languange='javascript'>alert('Proses Berhasil');window.opener.location.reload();window.close();</script>");
@@ -41365,7 +41367,7 @@ $tpl->assign(array(
 		$mrn = $this->get_var('mrn');
 		$tpl = $base->_get_tpl('edit_data_pasien_only.html');
 
-		$sql = "SELECT a.sex,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
+		$sql = "SELECT a.sex,a.nopeg,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
 		$rs  = $base->dbquery($sql);
 
 
@@ -41377,6 +41379,7 @@ $tpl->assign(array(
 			'vpid'      => $mrn,
 			'VNIK'	=> $rs->fields['nat_id_nr'], // mobile_jknv2_new
 			'VNOHP'      => $rs->fields['mobile_nr1'],
+			'VNOKARTU'  => $rs->fields['nopeg'],
 			'VRM' => $this->get_medical_record_id($mrn),
 		));
 
