@@ -6485,9 +6485,17 @@ if($cek_konfirm == 't'){
       # validate_token();
 
       $regpid = intval($this->get_var('regpid'));
+      $pid = intval($this->get_var('pid'));
+      $is_all = $this->get_var('all') == 't';
 
-      if ( !$regpid )
+      if ( !$regpid && !$is_all )
         die(json_encode(array('success'=>false, 'msg'=>'regpid kosong')));
+      if ( $is_all && !$pid )
+        die(json_encode(array('success'=>false, 'msg'=>'pid kosong')));
+
+			$addSQL = "";
+      if ($regpid && !$is_all) $addSQL .= " AND b.regpid = $regpid";
+      if ($pid && $is_all) $addSQL .= " AND b.pid = $pid";
 
       $sql = "SELECT to_char(a.create_time,'YYYY-MM-dd HH24:MI') as tgl_input
                 , to_char(a.diag_date,'YYYY-MM-dd HH24:MI') as tgl
@@ -6497,8 +6505,9 @@ if($cek_konfirm == 't'){
                 , CASE WHEN a.shift = '1' THEN 'Pagi' WHEN a.shift = '2' THEN 'Siang' WHEN a.shift = '3' THEN 'Malam' END as shift 
                 , to_char(a.diag_date,'HH24:MI') as jam
                 , a.odid,a.doctor_id
-              FROM ops_diagnosa a,regpatient b 
-              WHERE a.regpid = b.regpid AND a.is_perawat = 't' AND b.regpid = '$regpid'
+								, b.no_reg, c.name_formal
+              FROM ops_diagnosa a,regpatient b, department c
+              WHERE a.regpid = b.regpid AND b.current_dept_nr = c.did AND a.is_perawat = 't' $addSQL
               ORDER BY a.diag_date";
       $rs = $base->dbQuery($sql);
 
@@ -6518,6 +6527,8 @@ if($cek_konfirm == 't'){
 				}
         $data[] = array(
           $rs->fields['tgl_input'],
+          $rs->fields['no_reg'],
+          $rs->fields['name_formal'],
           $rs->fields['tgl'],
           nl2br($rs->fields['diagnosa']),
           $rs->fields['perawat'],

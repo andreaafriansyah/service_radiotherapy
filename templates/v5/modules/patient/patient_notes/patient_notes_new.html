@@ -482,13 +482,16 @@ function autosize(){
                     </div>
                     <div class="tab-pane" id="tabCatper">
                       <div class="margin-10v">
-												<input class="btn btn-default" type="button" value="Print Preview" id="print-catper">
+												<input type="button" id="print-catper" name="print-catper" value="Print Preview" class="btn btn-primary margin-bottom-10 pull-left">
+												<input type="button" name="all_catper" data-current="f" id="all_catper" value="Tampilkan Semua Data Catatan Perawat" class="btn btn-primary margin-bottom-10 pull-right">
                         <table id="tblCatper" class="table table-striped table-hover font-xs" width="100%">
                           <thead>
                             <tr>
                               <th align="center">{{Tanggal Input}}</th>
+                              <th align="center">{{Reg #}}</th>
+                              <th align="center">{{Departemen}}</th>
                               <th align="center">{{Tanggal Catatan}}</th>
-                              <th align="center">{{Notes}}</th>
+                              <th width="40%" align="center">{{Notes}}</th>
                               <th align="center">{{Perawat}}</th>
                               <th align="center">{{Shift}}</th>
                               <th align="center">Action</th>
