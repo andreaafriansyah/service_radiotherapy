@@ -21888,13 +21888,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_laporan_pendapatan_rawat_inap ($base) /*{{{*/
     {
-        #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  //      if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap.html');
 
         $is_excel = $this->get_var('is_excel');
         $is_print = $this->get_var('is_print');
 				$is_inpatient = $this->get_var('is_inpatient');
+				$ifirm_id = $this->get_var('ifirm_id');
         if ($is_excel == 'yes')
         {
             header('content-type: application/vnd.ms-excel');
@@ -21920,11 +21921,20 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
         $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 
+				$add_sql = "";
 				if($is_inpatient){
-          $add_sql = " AND b.is_inpatient = '".$is_inpatient."' ";
+          $add_sql .= " AND b.is_inpatient = '".$is_inpatient."' ";
         }
 
-       	$sql = "SELECT xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
+				if($ifirm_id){
+					if($ifirm_id == -1){
+						$add_sql .= " AND b.ifirm_id IS NULL";
+					}else{
+						$add_sql .= " AND b.ifirm_id = $ifirm_id";
+					}
+				}
+
+       	$sql = "SELECT xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
                 ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
                 ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.piutang) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
                   FROM (
@@ -21962,31 +21972,34 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     ,SUM(CASE WHEN a.bphid = 42 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as hemo
                     ,SUM(CASE WHEN a.bphid = 48 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as rehab
                     ,SUM(CASE WHEN (a.bphid = 17 AND a.title != 'Rounding') OR a.bphid NOT IN (1,2,3,4,5,7,6,8,9,10,11,12,13,14,16,40,26,27,32,31,33,41,42,48) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as biaya_lain
-										                    ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN 0 ELSE COALESCE(a.amount,0) + COALESCE(a.potongan,0) END) as subtotal
+										,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN 0 ELSE COALESCE(a.amount,0) + COALESCE(a.potongan,0) END) as subtotal
                     ,SUM(COALESCE(a.discount,0)) as disc
                     ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as rounding
                     ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
                     ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
+										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit
                     FROM bill_patient_row a
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)
                     LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
                     LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid)
                     LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
+										LEFT JOIN person g ON (b.doctor_id = g.pid)
+						        LEFT JOIN department h ON (b.current_dept_nr = h.did)
                     WHERE 1=1--b.is_inpatient IS TRUE
                     AND DATE(b.discharge_date) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
                     $add_sql
-                    GROUP BY b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date)
+                    GROUP BY g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date)
                   )x
                   JOIN bill_patient aa ON (x.bpid = aa.bpid)
                   LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
-                  GROUP BY x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
+                  GROUP BY x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
                   ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
                   ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
                   x.subtotal,x.disc,x.rounding,x.total
                   )xx
-                GROUP BY xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar";
+                GROUP BY xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar";
  
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
 
@@ -22051,6 +22064,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 								'VPENJAMIN'             => $rs->fields['penjamin'],
                 'VPENJAMIN_TAMBAHAN'    => $rs->fields['penjamin_tambahan'],
                 'VNO_SEP'               => $rs->fields['no_sep'],
+								'VDOKTER'               => $rs->fields['nama_dokter'],
+								'VDEPT'                 => $rs->fields['dept'],
+								'VTOT_VISIT'            => $rs->fields['tot_visit'],
 								'VTGL_MASUK'						=>  $dp->dbtstamp2stringina($rs->fields['tgl_masuk']),
 								'VTGL_KELUAR'            =>  $tgl_keluar,
                 'adm'               	=> $this->format_money($base, $rs->fields['adm']),
@@ -22139,9 +22155,17 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $rs_tipe = $base->dbQuery($sql_tipe);
         $cb_tipe = $rs_tipe->getMenu2('is_inpatient',$is_inpatient,false,false,0,"class='textboxt' id='is_inpatient'");
 
+				$sqlf = "SELECT 'UMUM' AS ifirm_name, -1 AS ifirm_id UNION
+                    SELECT ifirm_name, ifirm_id FROM insurance_firm
+                    ORDER BY ifirm_name";
+        $rsf = $base->dbquery($sqlf);
+        $cb_firm = $rsf->getMenu2('ifirm_id',$ifirm_id,true,false,0,"class='textboxt' id='ifirm_id'");
+
+
         $tpl->assign(array(
             'TITLE'                 => ('Laporan Pendapatan Rawat Inap dan Rawat Jalan'),
 						'CB_TIPE'               => $cb_tipe,
+						'CB_FIRM'								=> $cb_firm,
             'VTGL1'                 => $tgl1,
             'VTGL2'                 => $tgl2,
             'tot_adm'              	=> $this->format_money($base, $tot_adm),
