@@ -3116,7 +3116,26 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 	function sub_laboratorium_parameter($base)/*{{{*/
 	{
 	//$base->db->debug=true;
-	$tpl = $base->_get_tpl('laboratory_parameter_list.html');
+
+			$is_excel = $this->get_var('mode') == 'is_excel';
+			$is_print = $this->get_var('mode') == 'is_print';
+			if ($is_excel)
+			{
+				header('content-type: application/vnd.ms-excel');
+				header('Content-Disposition: attachment; filename=laboratory_parameter_list.xls');
+				$tpl = $base->_get_tpl('laboratory_parameter_list_prn.html');
+
+				$filename   = $base->kcfg['basedir']."/images/style.css";
+				$fd         = fopen ($filename, "r");
+				$css        = fread ($fd, filesize ($filename));
+				fclose ($fd);
+
+				$tpl->assign('STYLE.CSS', $css);
+				$this->no_format_money = true;
+			} else {
+				$tpl = $base->_get_tpl('laboratory_parameter_list.html');
+			}
+
 	$tpl ->defineDynamicBlock('row');
 	$key = $this->get_var('key');
 	if($this->get_var('action')=="" && $act=="")
@@ -3226,6 +3245,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 			'VHISTORY_EDIT'   =>$user_edit->fields['modify_time'] !='' ? $history_edit : '',
 			'VIS_HEADER'	  => ($rs->fields['is_header'] == 't') ? 'Ya' : 'Tidak',
 			'VIS_TEST'	  => ($rs->fields['is_test'] == 't') ? 'Ya' : 'Tidak',
+			'VKODE_LIS'	  => $rs->fields['kode_lis'],
 			
 		));
 
