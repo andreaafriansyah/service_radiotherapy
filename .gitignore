@@ -3,6 +3,10 @@
 .vscode
 upload_identity_card
 photo
+config/.configfile
+!config/.configfile.example
+config/.configfile_log
+!config/.configfile_log.example
 config/config.inc.php*
 !config/config.inc.php.example
 config/main.inc.php*

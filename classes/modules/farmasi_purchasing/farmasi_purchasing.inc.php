@@ -9251,8 +9251,11 @@ class farmasi_purchasing extends modules
 			, kb.description AS keterangan_grn
 			, ((ka.debet + (ka.vol * ka.other_value)) / ka.vol) AS harga_grn
 			, ka.debet AS subtot_grn
-			, 100 / ((ka.debet + (ka.vol * ka.other_value)) / ka.vol / COALESCE(NULLIF(ka.other_value, 0), 1)) AS diskon_grn
-			, ka.other_value AS diskon_rp_grn
+			, (CASE
+				WHEN COALESCE(ka.other_value, 0) <> 0 THEN COALESCE(ka.other_value, 0) / ((ka.debet / ka.vol) + ka.other_value) * 100
+				ELSE NULL
+			END) AS diskon_grn
+			, ka.other_value * ka.vol AS diskon_rp_grn
 			, ja.ppn AS ppn_grn
 			, (ka.debet * (ja.ppn / 100)) AS ppn_rp_grn
 			, ka.debet + (ka.debet * (ja.ppn / 100)) AS grand_total_grn
