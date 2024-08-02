@@ -9109,8 +9109,8 @@ class farmasi_purchasing extends modules
 
     if ($excel == 't')
     {
-      // header('content-type: application/vnd.ms-excel');
-      // header('Content-Disposition: attachment; filename=laporan_lead_time_pr.xls');
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=laporan_lead_time_pr.xls');
       $tpl = $base->_get_tpl('report_lead_time_pr_excel.html');
 			$this->no_format_money = true;
     }
@@ -9127,7 +9127,7 @@ class farmasi_purchasing extends modules
 			$base->dbQuery("set work_mem to '1GB'"); // set work memory
 		}
 
-		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dp = New DateParse;
     $tpl->defineDynamicBlock('row');
@@ -9249,8 +9249,9 @@ class farmasi_purchasing extends modules
 			, ka.vol AS qty_grn
 			, TO_CHAR(ka.create_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS tgl_grn
 			, kb.description AS keterangan_grn
-			, (ka.debet / ka.vol) AS harga_grn
+			, ((ka.debet + (ka.vol * ka.other_value)) / ka.vol) AS harga_grn
 			, ka.debet AS subtot_grn
+			, 100 / ((ka.debet + (ka.vol * ka.other_value)) / ka.vol / ka.other_value) AS diskon_grn
 			, ka.other_value AS diskon_rp_grn
 			, ja.ppn AS ppn_grn
 			, (ka.debet * (ja.ppn / 100)) AS ppn_rp_grn
@@ -9414,6 +9415,7 @@ class farmasi_purchasing extends modules
 				'VGTOTAL_PO' 					=> $this->format_money($base, $rs->fields['grand_total_po']),
 				'VHARGA_GRN' 					=> $this->format_money($base, $rs->fields['harga_grn']),
 				'VSUBTOT_GRN' 				=> $this->format_money($base, $rs->fields['subtot_grn']),
+				'VDISKON_GRN' 				=> $this->format_money($base, $rs->fields['diskon_grn']),
 				'VDISKON_RP_GRN' 			=> $this->format_money($base, $rs->fields['diskon_rp_grn']),
 				'VPPN_GRN' 						=> $this->format_money($base, $rs->fields['ppn_grn']),
 				'VPPN_RP_GRN' 				=> $this->format_money($base, $rs->fields['ppn_rp_grn']),
