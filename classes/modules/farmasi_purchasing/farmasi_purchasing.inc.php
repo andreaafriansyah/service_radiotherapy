@@ -9109,8 +9109,8 @@ class farmasi_purchasing extends modules
 
     if ($excel == 't')
     {
-      header('content-type: application/vnd.ms-excel');
-      header('Content-Disposition: attachment; filename=laporan_lead_time_pr.xls');
+      // header('content-type: application/vnd.ms-excel');
+      // header('Content-Disposition: attachment; filename=laporan_lead_time_pr.xls');
       $tpl = $base->_get_tpl('report_lead_time_pr_excel.html');
 			$this->no_format_money = true;
     }
@@ -9127,7 +9127,7 @@ class farmasi_purchasing extends modules
 			$base->dbQuery("set work_mem to '1GB'"); // set work memory
 		}
 
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dp = New DateParse;
     $tpl->defineDynamicBlock('row');
@@ -9204,6 +9204,10 @@ class farmasi_purchasing extends modules
 		);
 		$addsql .= " AND {$tgl_field[$periode_type]}::date BETWEEN '$tgl1'::date AND '$tgl2'::date";
 
+		$addJOINPO = $addJOINGRN = 'LEFT';
+		if ($periode_type >= 2) $addJOINPO = 'INNER';
+		if ($periode_type >= 3) $addJOINGRN = 'INNER';
+
 		$sql = "SELECT b.kode_spbgk AS kode_pr
 			, a.kode_spbgk_d AS kode_pr_d
 			, a.kode_brg
@@ -9248,8 +9252,9 @@ class farmasi_purchasing extends modules
 			, (ka.debet / ka.vol) AS harga_grn
 			, ka.debet AS subtot_grn
 			, ka.other_value AS diskon_rp_grn
-			, kc.debet AS ppn_rp_grn
-			, ka.debet + kc.debet AS grand_total_grn
+			, ja.ppn AS ppn_grn
+			, (ka.debet * (ja.ppn / 100)) AS ppn_rp_grn
+			, ka.debet + (ka.debet * (ja.ppn / 100)) AS grand_total_grn
 			, CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
 			-- DATA GRN
 		FROM spb_gudang_kecil_d a
@@ -9258,14 +9263,14 @@ class farmasi_purchasing extends modules
 		JOIN mst_golongan d ON (d.kode_golongan=c.kode_golbrg {$addJOIN})
 		LEFT JOIN mst_pabrik e ON c.kode_pabrik = e.kode_pabrik
 		-- JOIN DATA PO
-		LEFT JOIN spb_gudang_besar_d ja ON a.kode_spbgk_d = ja.nomorpr_d AND a.kode_brg = ja.kode_brg
-		LEFT JOIN spb_gudang_besar jb ON jb.po_id = ja.po_id
-		LEFT JOIN mst_supplier jc ON jb.kode_supp = jc.kode_supp
+		$addJOINPO JOIN spb_gudang_besar_d ja ON a.kode_spbgk_d = ja.nomorpr_d AND a.kode_brg = ja.kode_brg
+		$addJOINPO JOIN spb_gudang_besar jb ON jb.po_id = ja.po_id
+		$addJOINPO JOIN mst_supplier jc ON jb.kode_supp = jc.kode_supp
 		-- JOIN DATA PO
 		-- JOIN DATA GRN
-		LEFT JOIN gl_transdetail ka ON ka.gttid = 5 AND ka.gttid_type = 1 
+		$addJOINGRN JOIN gl_transdetail ka ON ka.gttid = 5 AND ka.gttid_type = 1 
 			AND ka.other_reff_code = jb.kode_spbgb AND ka.kode_brg = a.kode_brg
-		LEFT JOIN gl_trans kb ON kb.gltid = ka.gltid
+		$addJOINGRN JOIN gl_trans kb ON kb.gltid = ka.gltid
 		LEFT JOIN gl_transdetail kc ON kc.gltid = ka.gltid AND kc.gttid = 5 AND kc.gttid_type = 3
 		-- JOIN DATA GRN
 		-- APPROVAL PR
@@ -9410,6 +9415,7 @@ class farmasi_purchasing extends modules
 				'VHARGA_GRN' 					=> $this->format_money($base, $rs->fields['harga_grn']),
 				'VSUBTOT_GRN' 				=> $this->format_money($base, $rs->fields['subtot_grn']),
 				'VDISKON_RP_GRN' 			=> $this->format_money($base, $rs->fields['diskon_rp_grn']),
+				'VPPN_GRN' 						=> $this->format_money($base, $rs->fields['ppn_grn']),
 				'VPPN_RP_GRN' 				=> $this->format_money($base, $rs->fields['ppn_rp_grn']),
 				'VGTOTAL_GRN' 				=> $this->format_money($base, $rs->fields['grand_total_grn']),
       ));
