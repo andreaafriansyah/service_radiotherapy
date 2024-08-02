@@ -9,8 +9,8 @@ class webservice_jknv2 extends Modules
 {
   //B: mobile_jknv2_new
   var $batas_waktu_akses_jkn = 4; // Dalam detik
-  var $ifirm_bpjs_hardcode = ''; // Hardcode (diganti jadi ngacu ke control panel "ifirm_bpjs" (koma yang pertama))
-  var $petugas_jkn = ''; // Hardcode (diganti jadi ngacu ke control panel kiosk_user (koma yang ke-3))
+  var $ifirm_bpjs_hardcode = '1000'; // Hardcode (diganti jadi ngacu ke control panel "ifirm_bpjs" (koma yang pertama))
+  var $petugas_jkn = '-845'; // Hardcode (diganti jadi ngacu ke control panel kiosk_user (koma yang ke-3))
   //E: mobile_jknv2_new
 
   //B: new_config_file
