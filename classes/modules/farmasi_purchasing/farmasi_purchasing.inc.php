@@ -9196,7 +9196,7 @@ class farmasi_purchasing extends modules
     else
         $addJOIN = " AND (d.is_log='f' OR d.is_log IS NULL)";
 
-		if ($is_log != 't') $addsql .= " AND b.is_inpatient = '{$is_inpatient}'";
+		if ($is_log != 't') $addsql .= " AND COALESCE(b.is_inpatient, 't') = '{$is_inpatient}'";
 		$tgl_field = array(
 			1 => 'b.create_time',
 			2 => 'jb.tgl_spbgb',
