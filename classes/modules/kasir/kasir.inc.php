@@ -9198,14 +9198,14 @@ class kasir extends modules
 
 		//add cv 200816
             if($bpayid!='')
-                $addx .= " AND e.bpayid=".$bpayid;    
+                $addx .= " AND e.bpayid IN ($bpayid)";
 
 		$sql = "SELECT
 				  b.*,
 				  (SELECT d.nama FROM list_dokter d WHERE d.pid=a.doctor_id) as dokter,
 				  a.reg_date,a.current_dept_nr,a.pid, c.name_real,c.name_marga,a.no_reg,
 				  c.name_family, c.addr_str,c.addr_city, c.addr_province,
-				  (e.amount) as jml_bayar,e.pay_date,e.bpayid,e.paid_by,
+				  (CASE WHEN e.pay_type = 1 THEN e.amount + COALESCE(e.pembulatan_akhir, 0) ELSE e.amount END) as jml_bayar,e.pay_date,e.bpayid,e.paid_by,
 				  (SELECT myconcats(g.name_real,g.name_marga) FROM person g WHERE g.pid=(CASE WHEN e.pay_type =2 THEN e.create_id ELSE e.modify_id END)) as namap
 				  , f.name_formal, a.is_malam, a.is_inpatient, e.pay_type, e.description
 				FROM
@@ -9495,10 +9495,10 @@ class kasir extends modules
         /*$sqlpay = "SELECT format_money(amount), bpayid
                     FROM bill_patient_payment WHERE pay_type <> 3 AND bpid = ".$bpid." 
                     ";*/
-        $sqlpay = "SELECT format_money(amount), bpayid
+        $sqlpay = "SELECT (CASE WHEN pay_type = 1 THEN format_money(amount+COALESCE(pembulatan_akhir, 0)) ELSE format_money(amount) END), bpayid
                     FROM bill_patient_payment WHERE pay_type NOT IN (3,88) $addBPID";
 		$rspay  = $base->dbQuery($sqlpay);
-		$cb_pay = $rspay->getMenu2('bpayid', $bpayid, true, false, 0, ' class="textbox" id="bpayid" onchange="select_kuitansi(this);" ');
+		$cb_pay = $rspay->getMenu2('bpayid', $bpayid, true, true, 0, ' class="textbox" id="bpayid" onchange="select_kuitansi(this);" ');
         
         $tpl->assign(array(
             'PILIHPAY'  => '&nbsp;&nbsp;&nbsp;&nbsp;'.$base->getlang('Pilih kuitansi untuk pembayaran : '),
