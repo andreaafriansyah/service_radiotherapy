@@ -6804,6 +6804,7 @@ if($cek_konfirm == 't'){
             $coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE did = 23 AND mytype = 'consult_in'");
             $coaid_cost   = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE did = 23 AND mytype = 'consult_in'");
             $coaid_charges  = $base->dbgetone("SELECT coaid_provision FROM department_coa WHERE did = 23 AND mytype = 'consult_in'");
+						$coaid_doctor  = $base->dbgetone("SELECT coaid_doctor FROM department_coa WHERE did = 23 AND mytype = 'consult_in'");
             $konsultasi = 'Konsultasi';
           }
           else
@@ -6811,6 +6812,7 @@ if($cek_konfirm == 't'){
             $coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE did = 23 AND mytype = 'treatment_in'");
             $coaid_cost   = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE did = 23 AND mytype = 'treatment_in'");
             $coaid_charges  = $base->dbgetone("SELECT coaid_provision FROM department_coa WHERE did = 23 AND mytype = 'treatment_in'");
+						$coaid_doctor  = $base->dbgetone("SELECT coaid_doctor FROM department_coa WHERE did = 23 AND mytype = 'treatment_in'");
             $konsultasi = 'Treatment';
           }
           
@@ -6825,6 +6827,7 @@ if($cek_konfirm == 't'){
             $coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE did = 23 AND mytype = 'consult_out'");
             $coaid_cost   = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE did = 23 AND mytype = 'consult_out'");
             $coaid_charges  = $base->dbgetone("SELECT coaid_provision FROM department_coa WHERE did = 23 AND mytype = 'consult_out'");
+						$coaid_doctor  = $base->dbgetone("SELECT coaid_doctor FROM department_coa WHERE did = 23 AND mytype = 'consult_out'");
             $konsultasi = 'Konsultasi';
           }
           else
@@ -6832,6 +6835,7 @@ if($cek_konfirm == 't'){
             $coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE did = 23 AND mytype = 'treatment_out'");
             $coaid_cost   = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE did = 23 AND mytype = 'treatment_out'");
             $coaid_charges  = $base->dbgetone("SELECT coaid_provision FROM department_coa WHERE did = 23 AND mytype = 'treatment_out'");
+						$coaid_doctor  = $base->dbgetone("SELECT coaid_doctor FROM department_coa WHERE did = 23 AND mytype = 'treatment_out'");
             $konsultasi = 'Treatment';
           }
           
@@ -6887,6 +6891,7 @@ if($cek_konfirm == 't'){
         $rec["coaid_cost_jp"]     =   $coaid_cost_jp ;
         $rec["coaid_cost_other"]  =   $coaid_cost_other;
         $rec["coaid_sales_bahp"]  =   $coaid_sales_bahp;
+				$rec["coaid_doctor"]      =   $coaid_doctor;
         
         $sql = "SELECT * FROM bill_patient_row WHERE 1=2";
         $rs = $base->dbquery($sql);
