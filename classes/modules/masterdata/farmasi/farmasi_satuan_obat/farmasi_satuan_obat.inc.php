@@ -130,6 +130,8 @@ class farmasi_satuan_obat extends Farmasi
 				'VNAME'		=> $rs->fields['satuan'],
 				'VGEN1'		=> $rs->fields['desc'],
 				'VGEN2'		=> $rs->fields['desc2'],
+				'VKODE_HL7' => $rs->fields['kode_hl7'],
+				'VDISPLAY_HL7' => $rs->fields['display_hl7'],
 				'FUNGSI'		=> $fungsi,
 				
 			));
@@ -141,10 +143,12 @@ class farmasi_satuan_obat extends Farmasi
 
 	function sub_farmasi_add_satuan_obat($base) /*{{{*/
 	{
-		$kode=$this->get_var('id');
-		$nama=$this->get_var('satuan');
-		$desc=$this->get_var('desc');
-		$desc2=$this->get_var('desc2');
+		$kode = $this->get_var('id', '', 'txt');
+		$nama = $this->get_var('satuan', '', 'txt');
+		$desc = $this->get_var('desc', '', 'txt');
+		$desc2 = $this->get_var('desc2', '', 'txt');
+		$kode_hl7 = $this->get_var('kode_hl7', '', 'txt');
+		$display_hl7 = $this->get_var('display_hl7', '', 'txt');
 	
 		$vread='';
 		if($kode!=''  && $this->get_var('main')!='t'){
@@ -175,6 +179,16 @@ class farmasi_satuan_obat extends Farmasi
 		          	$res['status']='failed';
 					$res['message']='Kode Satuan Sudah Ada !!!';
 		      	}
+			elseif ($kode_hl7 == "")
+			{
+				$res['status']='failed';
+				$res['message']='Kode HL7 Harus Di Isi !!!';
+			}
+			elseif ($display_hl7 == "")
+			{
+				$res['status']='failed';
+				$res['message']='Display HL7 Harus Di Isi !!!';
+			}
 					
 				
 		      	else{
@@ -187,8 +201,8 @@ class farmasi_satuan_obat extends Farmasi
 				//die('akim :'.$kode);
 				#$base->db->debug=true;
 				//$sql="insert into mst_satuan(kode_satuan,satuan,\desc,desc2) ;
-				$sql='INSERT INTO "public"."mst_satuan" ("kode_satuan", "satuan", "desc", "desc2")';
-				$sql .=" values('".$kode."','".$nama."','".$desc."','".$desc2."')";
+				$sql='INSERT INTO "public"."mst_satuan" ("kode_satuan", "satuan", "desc", "desc2", "kode_hl7", "display_hl7")';
+				$sql .=" values('".$kode."','".$nama."','".$desc."','".$desc2."', '".$kode_hl7."', '".$display_hl7."')";
 				
 				$rs=$base->dbQuery($sql);
 				if($rs) {
@@ -272,6 +286,8 @@ class farmasi_satuan_obat extends Farmasi
 			'VDESC2'			=> $desc2,
 			'ACT'				=> $this->get_var('act'),
 			'VREAD'				=> $vread,
+			'VKODE_HL7'			=> $kode_hl7,
+			'VDISPLAY_HL7'		=> $display_hl7,
 		));
 		$this->tpl = $tpl;
   } /*}}}*/
