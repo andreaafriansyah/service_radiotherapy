@@ -2334,7 +2334,7 @@ class kasir extends modules
                                  WHERE k.cbiid=j.cbiid AND k.cbitype=5 AND j.credit>0 AND k.ref_id=a.bpid)
                 
                 ) AS sisa*/
-                ,(COALESCE(a.total_amount,0) -   COALESCE((SELECT SUM(CASE WHEN COALESCE(b.pembulatan_akhir,0) < 0 THEN COALESCE(b.amount,0) + (COALESCE(b.pembulatan_akhir,0) * -1) ELSE COALESCE(b.amount,0) END )
+                ,(COALESCE(a.total_amount,0) -   COALESCE((SELECT SUM(CASE WHEN COALESCE(b.pembulatan_akhir,0) > 0 THEN COALESCE(b.amount,0) - COALESCE(b.pembulatan_akhir,0) WHEN COALESCE(b.pembulatan_akhir,0) < 0 THEN COALESCE(b.amount,0) + (COALESCE(b.pembulatan_akhir,0) * -1) ELSE COALESCE(b.amount,0) END )
                         FROM bill_patient_payment b WHERE b.bpid=a.bpid),0)
                              - COALESCE((SELECT coalesce(SUM((CASE WHEN COALESCE(k.is_closed,'f')='f' THEN j.credit ELSE 0 END)) ,0)
                                FROM  cashbank_inout k, cashbank_inoutdetail j WHERE k.cbiid=j.cbiid AND k.cbitype=5 AND j.credit>0 AND k.ref_id=a.bpid),0)
@@ -4574,12 +4574,13 @@ class kasir extends modules
     $bill_deposit = 0; //jml pembayaran dr uang muka
     $bill_cash    = 0; //jml pembayaran dr cash
 
-
-	if($pembulatan_akhir < 0 ){
+		if($pembulatan_akhir){
+			if($pembulatan_akhir < 0 ){
         $nilai_bulet = $pembulatan_akhir * -1;
       }else{
         $nilai_bulet = $pembulatan_akhir;
       }
+		}
 
     if ($deposit > 0) //pembayaran ada komponen uang muka
     {
@@ -4638,7 +4639,7 @@ class kasir extends modules
 				
         $lunas        = true;
         $bill_deposit = $deposit;
-        $bill_cash    = $sisa - $deposit - $cheque - $asuransi - $transfer - $transfer_dr - $diskon; /* type_diskon */
+        $bill_cash    = $sisa - $deposit - $cheque - $asuransi - $transfer - $transfer_dr - $diskon  + $pembulatan_akhir; /* type_diskon */
         $jmlbayar     = $sisa;
       }
       elseif ($deposit == $sisa) //tidak ada komponen cash
