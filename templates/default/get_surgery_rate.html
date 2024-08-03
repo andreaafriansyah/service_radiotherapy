@@ -1,0 +1,302 @@
+<!-- START get_surgery_rate.html -->
+<style>
+  .table-rate {
+    margin: 10px;
+  }
+
+  tbody th:first-child {
+    position: sticky;
+    left: 0;
+    background: #FFF;
+    border-right: 1px solid #CCC;
+    border: 1px solid #dadada;
+    padding: 10px 9px;
+  }
+
+  tr[data-row="kelas"] {
+    border: 1px solid #dada;
+  }
+
+  tr[data-row="kelas"]>th {
+    padding: 5px;
+  }
+</style>
+<script type="text/javascript">
+  $(document).ready(function () {
+    //loop
+    <!-- BEGIN DYNAMIC BLOCK: rowdr -->
+    var total_{HCID} = 0;
+    start({
+      namakelas: '{VKELAS}'
+    });
+    //japar: add dulu ke beberapa komponen
+    addTarif({
+      'dr': '{VDROP}',
+      'rs': '{VRSOP}',
+      'jp': '{VJPOP}',
+      'bahp': '{VBAHPOP}',
+      'other': '{VOTHEROP}',
+      'total': '{VTOTOP}'
+    }, 'dokter-operator');
+    total_{HCID} += parseInt('{VTOTOP}');
+
+    addTarif({
+      'dr': '{VDRASOP}',
+      'rs': '{VRSASOP}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOTASOP}'
+    }, 'dokter-asisten');
+    total_{HCID} += parseInt('{VTOTASOP}');
+
+    addTarif({
+      'dr': '{VDRANAS}',
+      'rs': '{VRSANAS}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOTANAS}'
+    }, 'dokter-anestesi');
+    total_{HCID} += parseInt('{VTOTANAS}');
+
+    addTarif({
+      'dr': '{VDRASANAS}',
+      'rs': '{VRSASANAS}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOTASANAS}'
+    }, 'dokter-anestesi-asisten');
+    total_{HCID} += parseInt('{VTOTASANAS}');
+
+    <!-- END DYNAMIC BLOCK: rowdr -->
+
+    <!-- BEGIN DYNAMIC BLOCK: rowdrtambah -->
+    addTarif({
+      'dr': '{VDRRES}',
+      'rs': '{VRSRES}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOT1}'
+    }, 'dokter-resusitasi');
+    total_{HCID} += parseInt('{VTOTRES}');
+
+    addTarif({
+      'dr': '{VDR1}',
+      'rs': '{VRS1}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOT1}'
+    }, 'dokter-1');
+    total_{HCID} += parseInt('{VTOT1}');
+
+
+
+    addTarif({
+      'dr': '{VDR2}',
+      'rs': '{VRS2}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOT2}'
+    }, 'dokter-2');
+        total_{HCID} += parseInt('{VTOT2}');
+
+    addTarif({
+      'dr': '{VDR3}',
+      'rs': '{VRS3}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOT3}'
+    }, 'dokter-3');
+        total_{HCID} += parseInt('{VTOT3}');
+
+
+    addTarif({
+      'dr': '{VDR4}',
+      'rs': '{VRS4}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOT4}'
+    }, 'dokter-4');
+        total_{HCID} += parseInt('{VTOT4}');
+
+
+    addTarif({
+      'dr': '{VDR5}',
+      'rs': '{VRS5}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOT5}'
+    }, 'dokter-5');
+    total_{HCID} += parseInt('{VTOT5}');
+
+    <!-- END DYNAMIC BLOCK: rowdrtambah -->
+
+    <!-- BEGIN DYNAMIC BLOCK: rowruang -->
+    addTarif({
+      'dr': '{VDRALAT}',
+      'rs': '{VRSALAT}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOTALAT}'
+    }, 'kamar-rr');
+    total_{HCID} += parseInt('{VTOTALAT}');
+
+    addTarif({
+      'dr': '0',
+      'rs': '{VTOTROP}',
+      'jp': '0',
+      'bahp': '0',
+      'other': '0',
+      'total': '{VTOTROP}'
+    }, 'ruang-operasi');
+    total_{HCID} += parseInt('{VTOTROP}');
+    if (parseInt('{VNO}') > 0) {
+      $('[data-row="footer"]').append('<td colspan="5" style="background: #ccc; font-weight: bold;"></td><td style="background: #b4d4f2; font-weight: bold;">' + total_{HCID} + '</td>');
+    } else {
+      $('[data-row="footer"]').append('<td style="background: #b4d4f2; font-weight: bold;">' + total_{HCID} + '</td>');
+    }
+
+    <!-- END DYNAMIC BLOCK: rowruang -->
+
+    $('td').each(function () {
+      $(this).html(formatRupiah($(this).html()));
+    });
+
+  });
+
+  function formatRupiah(x) {
+    return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function start(data) { //data = array
+    addKelas(data.namakelas);
+    addHeader();
+  }
+
+  function addKelas(namakelas) {
+    var e = `<th class="label" colspan="6">${namakelas}</th>`;
+    $('[data-row="kelas"]').append(e);
+  }
+
+  function addHeader() {
+    var e = `
+        <td style="background:#ddd; font-weight: bold;">Dokter</td>
+          <td style="background:#ddd; font-weight: bold;">R.S.</td>
+          <td style="background:#ddd; font-weight: bold;">JP</td>
+          <td style="background:#ddd; font-weight: bold;">BAHP</td>
+          <td style="background:#ddd; font-weight: bold;">OTHER</td>
+          <td style="background:#ddd; font-weight: bold;">Total</td>
+        `;
+    $('[data-row="header"]').append(e);
+  }
+
+  function addTarif(data, row) {
+    var e = `
+        <td>${data.dr}</td>  <!-- Dokter -->
+        <td>${data.rs}</td>  <!-- RS -->
+        <td>${data.jp}</td>  <!-- JP -->
+        <td>${data.bahp}</td>  <!-- BAHP -->
+        <td>${data.other}</td>  <!-- Other -->
+        <td  style="background:#ddd;">${data.total}</td>   <!-- Total -->
+      `;
+    $('[data-row="' + row + '"]').append(e);
+  }
+</script>
+
+<div class="loading" style="
+    background: #dadada;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    z-index: 10;
+    top: 0;
+    left: 0;
+    padding: 20% 40%;
+    display: none;
+    font-weight: bolder;
+">Sedang Memuat Data, Mohon Tunggu..</div>
+<div class="">
+  <table class="table2 table-rate" border="1px">
+    <tbody>
+
+      <thead>
+        <tr data-row="kelas">
+          <th class="label">&nbsp;</th>
+        </tr>
+      </thead>
+
+      <tr data-row="header">
+        <th>Tipe Share</th>
+      </tr>
+
+
+      <tr data-row="dokter-operator">
+        <th>Dokter Operator</th>
+      </tr>
+
+      <tr data-row="dokter-asisten">
+        <th>Asisten Dokter Operator</th>
+      </tr>
+
+      <tr data-row="dokter-anestesi">
+        <th>Dokter Anastesi</th>
+      </tr>
+
+      <tr data-row="dokter-anestesi-asisten">
+        <th>Asisten Dokter Anastesi</th>
+      </tr>
+
+      <tr data-row="dokter-resusitasi">
+        <th>Dokter Resusitasi</th>
+      </tr>
+
+      <tr data-row="kamar-rr">
+        <th>Kamar RR</th>
+      </tr>
+
+      <tr data-row="ruang-operasi">
+        <th>Ruang Operasi</th>
+      </tr>
+
+      <tr data-row="dokter-1">
+        <th>{VNM_DR1_TAGIH}</th>
+      </tr>
+
+      <tr data-row="dokter-2">
+        <!--th>Instrumentator</th-->
+        <th>{VNM_DR2_TAGIH}</th>
+      </tr>
+
+      <tr data-row="dokter-3">
+        <th>{VNM_DR3_TAGIH}</th>
+      </tr>
+
+      <tr data-row="dokter-4">
+        <th>{VNM_DR4_TAGIH}</th>
+
+      </tr>
+
+      <tr data-row="dokter-5">
+        <th>{VNM_DR5_TAGIH}</th>
+      </tr>
+
+      <tr data-row="footer">
+        <!-- TOTAL ALL TARIF -->
+        <td colspan="6" style="background: #ccc; font-weight: bold;">TOTAL</td>
+        <!-- TOTAL ALL TARIF -->
+      </tr>
+
+
+    </tbody>
+  </table>
+</div>
+<!-- END get_surgery_rate.html -->
