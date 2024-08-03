@@ -73,6 +73,9 @@ class farmasi_kfa_updol extends Farmasi {
                   $record['kfa_pov'] = $myrow[6];
                   $record['kfa_poa'] = $myrow[7];
                   $record['kfa_poak'] = $myrow[8];
+                  $record['kfa_form_code'] = $myrow[9];
+                  $record['kfa_form_display'] = $myrow[10];
+                  $record['route'] = $myrow[11];
 
                   // Validasi mandatory
                   if ($myrow[1] == "") {
@@ -147,6 +150,9 @@ class farmasi_kfa_updol extends Farmasi {
           $objPHPExcel->getActiveSheet()->setCellValue("F" . $myidx, $rs->fields['kfa_pov']);
           $objPHPExcel->getActiveSheet()->setCellValue("G" . $myidx, $rs->fields['kfa_poa']);
           $objPHPExcel->getActiveSheet()->setCellValue("H" . $myidx, $rs->fields['kfa_poak']);
+          $objPHPExcel->getActiveSheet()->setCellValue("I" . $myidx, $rs->fields['kfa_form_code']);
+          $objPHPExcel->getActiveSheet()->setCellValue("J" . $myidx, $rs->fields['kfa_form_display']);
+          $objPHPExcel->getActiveSheet()->setCellValue("K" . $myidx, $rs->fields['route']);
           $myidx++;
           $rs->movenext();
       }
