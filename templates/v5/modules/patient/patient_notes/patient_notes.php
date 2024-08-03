@@ -10203,9 +10203,10 @@ if($cek_konfirm == 't'){
 
 			$tpl->defineDynamicBlock(array('row'));
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-			$sql = "SELECT pid, get_name(pid) AS nama_pasien, peid, tgl_janji, dsid, did, doctor_id,
-					get_department_name(did) AS dept_name, get_name(doctor_id) AS doctor_name
-				FROM perjanjian WHERE pid = {$pid} AND tipe_janji = 0 AND tgl_janji::date >= now()::date";
+			$sql = "SELECT a.pid, get_name(a.pid) AS nama_pasien, a.peid, a.tgl_janji, a.dsid, a.did, a.doctor_id,
+          get_department_name(a.did) AS dept_name, get_name(a.doctor_id) AS doctor_name,b.no_surat,b.jns_kontrol
+        FROM perjanjian a LEFT JOIN vclaim_rencana_kontrol_inap b ON (a.kode_booking_jkn = b.kode_booking_jkn)
+        WHERE a.pid = {$pid} AND a.tipe_janji = 0 AND a.tgl_janji::date >= now()::date";
 			$rs = $base->dbQuery($sql);
 			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
@@ -10220,6 +10221,9 @@ if($cek_konfirm == 't'){
 					'DID' => $rs->fields['dept_name'],
 					'VTXT' => "Perjanjian Rawat Jalan pada {$tgl} ke dokter {$rs->fields['doctor_name']}",
 					'VDATA' => base64_encode(json_encode($rs->fields)),
+					'VNO_SURAT' => $rs->fields['no_surat'],
+          'VJNS_KONTROL' => $rs->fields['jns_kontrol'],
+          'DISP_SURKON' => ($rs->fields['no_surat']) ? '' : 'display:none',
 				));
 				$tpl->parseConcatDynamic('row');
 				$rs->moveNext();
