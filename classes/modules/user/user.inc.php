@@ -335,7 +335,7 @@ class User extends Modules
         }
 
         # hapus temporary data SOAP
-        $this->_clearTempSoapData($base);
+//        $this->_clearTempSoapData($base);
 
         /* update dulu log */
         $cek = $base->dbGetOne("SELECT try FROM web_user_log WHERE login_name = '".$_SESSION['userdata']->login_name."'");
