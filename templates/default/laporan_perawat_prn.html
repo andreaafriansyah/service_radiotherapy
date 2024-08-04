@@ -28,6 +28,8 @@ function printPage()
   <tr>
 		<th width="1%">No</th>
     <th align="center" >{Tanggal}</th>
+    <th align="center" >Reg #</th>
+    <th align="center" >Departemen</th>
     <th width="25%" align="center" >{Catatan}</th>
     <!--th width="25%"  align="center" >{Tindakan}</th-->
 	<th align="100" >Nurse</th>
@@ -37,6 +39,8 @@ function printPage()
   <!-- BEGIN DYNAMIC BLOCK: row -->
   <tr>
 		<td align="center">{vno}</td>
+		<td align="center">{vno_reg}</td>
+		<td align="center">{vname_formal}</td>
     <td align="center"> {DATE}<br />{TIME}</td>
     <td align="left">{C}</td>
     <!--td align="left">{VTINDAKAN}</td-->
