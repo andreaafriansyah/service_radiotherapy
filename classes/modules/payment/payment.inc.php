@@ -900,7 +900,7 @@ class payment extends modules
 
 	function sub_input_payment ($base)/*{{{*/
   {
-  //   if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+     if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     //$this->my_print_r($this->Q);
     //$this->my_print_r($this->P);
 	  //$base->db->debug = true;
@@ -1091,8 +1091,8 @@ class payment extends modules
       }
       else
       {
-        $sql = "SELECT aa.* 
-								FROM (SELECT DISTINCT c.reff_id FROM gl_transdetail c where c.gttid=28 and c.gltid=$cbiid and c.gttid_type=1) c ,
+        $sql = "SELECT aa.*,c.* 
+								FROM (SELECT DISTINCT c.reff_id,other_code as apcode FROM gl_transdetail c where c.gttid=28 and c.gltid=$cbiid and c.gttid_type=1) c ,
 										(       
 											select 
 												SUM(CASE WHEN c.gttid=28 AND c.gltid=$cbiid THEN (debet-credit) ELSE 0 END) AS debet
