@@ -6338,7 +6338,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                END)
             END) as myto, 
             
-            SUM(b.vol * e.isikecil) as vol, 
+            ROUND(SUM(b.vol * e.isikecil)) as vol, 
             SUM(b.debet - b.credit) as amount,
             --a.create_id as user 
             (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE b.create_id END) AS user
