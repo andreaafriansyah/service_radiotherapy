@@ -915,7 +915,8 @@ var $errormsg = "";
     $tot_hari = floor($dateDiff/(60*60*24));
     $tot_hari = str_replace('-', '', $tot_hari);
     if($tot_hari > 186){
-        die("<script language='javascript'>alert('Filter Periode Maksimal 6 bulan !');history.back(-1)</script>");
+       // die("<script language='javascript'>alert('Filter Periode Maksimal 6 bulan !');history.back(-1)</script>");
+
     }
     # end Pembatasan filter Periode maksimal 6 bulan (perhitungan 1 bulan disama ratakan 31 hari) - isal (29 juli 2020)
 
