@@ -15804,15 +15804,25 @@ WHERE A.did=0";
         ));
 		
 		// ------------------------------- List Nursing Notes -------------------------------------- //
-        $sql = "SELECT a.regpid, a.diag_date, to_char(a.diag_date,'HH24:MI') as jam, " .
-                "to_char(a.diag_date,'YYYY-MM-dd') as tanggal, to_char(a.create_time,'dd-MM-YYYY HH24:MI') as tanggalcreate,(SELECT d.name_real FROM person d WHERE d.pid=a.doctor_id) as perawat, ".
-                'a.diagnosa, a.is_cat,a.img,a.odid,a.resep,a.create_id, a.tindakan,'.
-                '(SELECT c.login_name FROM web_users c '.
-                'WHERE c.pid = a.create_id) AS entry_by , a.shift as shift '.
-                'FROM ops_diagnosa a,regpatient b '.
-				"WHERE a.regpid=b.regpid AND b.regpid='{$regpid}' 
-						AND a.is_perawat='t'
-							order by 	a.diag_date	ASC";
+
+		$is_all = $this->get_var('all') == 't';
+		$addSQL = "";
+		if ($regpid && !$is_all) $addSQL .= " AND b.regpid = $regpid";
+		if ($pid && $is_all) $addSQL .= " AND b.pid = $pid";
+			$sql = "SELECT a.regpid, a.diag_date, to_char(a.diag_date,'HH24:MI') as jam,
+					to_char(a.diag_date,'YYYY-MM-dd') as tanggal, to_char(a.create_time,'dd-MM-YYYY HH24:MI') as tanggalcreate,
+					(SELECT d.name_real FROM person d WHERE d.pid=a.doctor_id) as perawat,
+					a.diagnosa, a.is_cat,a.img,a.odid,a.resep,a.create_id, a.tindakan,
+					(SELECT c.login_name FROM web_users c WHERE c.pid = a.create_id) AS entry_by,
+					a.shift as shift
+					, b.no_reg, c.name_formal
+				FROM ops_diagnosa a,regpatient b, department c
+				WHERE 1=1
+					AND a.regpid=b.regpid
+					AND b.current_dept_nr = c.did
+					AND a.is_perawat='t'
+					$addSQL
+				ORDER BY a.diag_date ASC";
 		$rs = $base->dbQuery($sql);
 		//echo "<pre>".$sql."</pre>";
 		$no = 1;
@@ -15839,7 +15849,8 @@ WHERE A.did=0";
 				'vctime'	=>  $rs->fields['tanggalcreate'],
 				//tambahan kolom shifts (antio)
 				'vshift' 	=>  $shiftall[$rs->fields['shift']],
-                
+				'vno_reg'	=>	$rs->fields['no_reg'],
+				'vname_formal' =>	$rs->fields['name_formal'],
 			));
 		
 			$tpl->parseConcatDynamic('row');
