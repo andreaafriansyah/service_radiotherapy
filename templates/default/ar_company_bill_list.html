@@ -1152,7 +1152,7 @@ function set_restore_obj(type,p,ret=''){
 				<td align="right" nowrap style="{DISP_REKAP1}">
 					
 				<input type="checkbox" class="paid[{GAAID}]" name="paid[{GAJID}]" data-gajid="{GAJID}" data-gaaid="{GAAID}" value="t" onClick="update_total('paid_amount[{GAJID}]','paid[{GAJID}]',true)" id="paid[{GAJID}]" />
-				<input type=text size="9" name="real_paid_amount[{GAJID}]" id="real_paid_amount[{GAJID}]" class="real_paid_amount[{GAAID}]" value="0" onKeyup="entryFormatMoneyFloat(this);" onkeypress="return cek_angka(event);" style="width:85%" onkeyup="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
+				<input type=text size="9" name="real_paid_amount[{GAJID}]" id="real_paid_amount[{GAJID}]" class="real_paid_amount[{GAAID}]" value="0" onKeyup="entryFormatMoneyFloat(this);" onkeypress="return cek_angka(event);" style="width:85%" onchange="update_total('paid_amount[{GAJID}]','paid[{GAJID}]');">
 				<input type=hidden name="tmp_paid_amount[{GAJID}]" value="0" id="tmp_paid_amount[{GAJID}]" class="tmp_paid_amount[{GAAID}]">
 				<input type=hidden name="paid_amount[{GAJID}]" id="paid_amount[{GAJID}]" value="{VAMOUNT}" class="paid_amount[{GAAID}]">
 				<input type=hidden name="gajidna[]" value="{GAJID}" class="gajidna[{GAAID}]">
