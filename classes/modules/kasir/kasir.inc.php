@@ -21955,7 +21955,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                   ,SUM(CASE WHEN bb.pay_type = 88 THEN COALESCE(bb.amount,0) END)as diskon
                   ,SUM(CASE WHEN bb.pay_type = 7 THEN COALESCE(bb.amount,0) END)as transfer
                     FROM(
-                    SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(b.discharge_date) as tgl_keluar
+                    SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) as tgl_keluar
                     ,SUM(CASE WHEN a.bphid = 1 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as adm
                     ,SUM(CASE WHEN a.bphid = 2 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as alat
                     ,SUM(CASE WHEN a.bphid = 3 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as tdk
@@ -21989,7 +21989,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 										LEFT JOIN person g ON (b.doctor_id = g.pid)
 						        LEFT JOIN department h ON (b.current_dept_nr = h.did)
                     WHERE 1=1--b.is_inpatient IS TRUE
-                    AND DATE(b.discharge_date) BETWEEN '$tgl1' AND '$tgl2'
+                    AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
                     $add_sql
                     GROUP BY g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date)
