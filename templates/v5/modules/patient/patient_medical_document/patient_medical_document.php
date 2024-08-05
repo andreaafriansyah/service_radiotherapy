@@ -2043,7 +2043,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $sql = "SELECT a.form_data, a.print_data, b.*
                         -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
                         --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
-                        , (CASE WHEN a.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
+                        , (CASE WHEN b.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
                             THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
 												, age(now(), b.tanggal) as umur
                     FROM askep_list a, askep_data_list b, regpatient c
