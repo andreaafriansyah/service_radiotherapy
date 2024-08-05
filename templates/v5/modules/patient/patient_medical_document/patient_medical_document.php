@@ -98,8 +98,10 @@
                         END) AS data_json, 
                         b.is_form_builder
                         -- , a.is_final
-                        , (CASE WHEN a.is_final IS TRUE OR age(now(), a.tanggal) > INTERVAL '2 hours' 
-                            THEN TRUE ELSE FALSE END) AS is_final -- untuk last update > 2 jam dianggap final
+                        -- , (CASE WHEN a.is_final IS TRUE OR age(now(), a.tanggal) > INTERVAL '2 hours' 
+                        --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update > 2 jam dianggap final
+                        , (CASE WHEN a.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
+                            THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
                         , b.is_old_templates, b.iform,a.butuh_verif,a.is_verif,c.doctor_id,c.no_reg
                     FROM askep_data_list a
                     INNER JOIN askep_list b ON b.alid = a.alid
@@ -1361,8 +1363,10 @@ $rsp = $base->dbquery($sqlp);
             $adlid = intval($this->get_var('adlid'));
 
             $sql = "SELECT *, d.name_real AS nama_lengkap
-                        , (CASE WHEN a.is_final IS TRUE OR age(now(), a.tanggal) > INTERVAL '2 hours' 
-                            THEN TRUE ELSE FALSE END) AS is_final -- untuk last update > 2 jam dianggap final
+                        -- , (CASE WHEN a.is_final IS TRUE OR age(now(), a.tanggal) > INTERVAL '2 hours' 
+                        --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update > 2 jam dianggap final
+                        , (CASE WHEN a.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
+                            THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
                     FROM askep_data_list a, askep_list b, regpatient c, person d
                     WHERE b.alid = a.alid AND c.regpid = a.regpid AND d.pid = c.pid AND a.adlid = $adlid";
             $rs = $base->dbQuery($sql);
@@ -2037,11 +2041,13 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $regpid = intval($this->get_var('regpid'));
 
             $sql = "SELECT a.form_data, a.print_data, b.*
-                        , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
-                            THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
+                        -- , (CASE WHEN b.is_final IS TRUE AND age(now(), b.tanggal) > INTERVAL '2 hours' 
+                        --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update <= 2 jam masih boleh edit
+                        , (CASE WHEN a.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
+                            THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
 												, age(now(), b.tanggal) as umur
-                    FROM askep_list a, askep_data_list b
-                    WHERE a.alid = b.alid AND b.adlid = $adlid";
+                    FROM askep_list a, askep_data_list b, regpatient c
+                    WHERE a.alid = b.alid AND b.regpid = c.regpid AND b.adlid = $adlid";
             $rs = $base->dbQuery($sql);
 
             $form_data = json_decode($rs->fields['data_json']);
@@ -2360,8 +2366,10 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $sql = "SELECT a.adlid, a.alid, a.tanggal, b.listname, get_name(a.create_id) AS input_by, b.link_print,a.data_askep,
                         b.is_scan, (CASE WHEN b.is_scan = 't' THEN b.link_scan ELSE b.link_askep END) AS link, b.is_form_builder
                         ,a.is_final, b.is_old_templates,c.no_reg,d.name_formal,a.pid,a.regpid
-                        , (CASE WHEN a.is_final IS TRUE OR age(now(), a.tanggal) > INTERVAL '2 hours' 
-                            THEN TRUE ELSE FALSE END) AS is_final -- untuk last update > 2 jam dianggap final
+                        -- , (CASE WHEN a.is_final IS TRUE OR age(now(), a.tanggal) > INTERVAL '2 hours' 
+                        --     THEN TRUE ELSE FALSE END) AS is_final -- untuk last update > 2 jam dianggap final
+                        , (CASE WHEN a.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
+                            THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
                     FROM askep_data_list a
                     INNER JOIN askep_list b ON b.alid = a.alid
                     INNER JOIN regpatient c ON a.regpid = c.regpid
