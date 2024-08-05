@@ -4319,7 +4319,7 @@ class report_per_day extends modules
 			}else{
 				$p = new TeraNavbar($base,'row');
 				$p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-				$max_row = 100;
+				$max_row = 250;
 				$max_page = 20;
 				$rs = $p->Execute($sql,$max_row,$max_page);
 		

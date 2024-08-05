@@ -4944,8 +4944,9 @@ die();*/
 
 			$bdpid = $this->get_var('bdpid');
 			$rs = $base->dbQuery("SELECT a.bdpid, a.no_kantong, b.nama_brg, d.vol, format_rm(e.pid) AS norm, f.name_real AS nama_pasien
-          , f.title, f.date_birth, get_name(a.create_id) AS nama_user, a.tgl_pengambilan::date, a.tgl_pengambilan::date, g.room_prefix
+          , f.title, f.date_birth, get_name(a.create_id) AS nama_user, a.tgl_pengambilan::date, a.tgl_pengambilan::date
 					, (CASE WHEN a.hasil = 1 THEN 'Compatible' WHEN a.hasil = 2 THEN 'Incompatible' ELSE NULL END) AS hasil
+					, COALESCE(g.room_prefix, h.name_formal) AS room_prefix
           , (SELECT z.tgl_expired FROM bank_darah_terima_detail z
             WHERE a.no_kantong = z.no_kantong
             ORDER BY tgl_expired DESC LIMIT 1) AS expire_date
@@ -4956,6 +4957,7 @@ die();*/
         INNER JOIN regpatient e ON d.regpid = e.regpid
         INNER JOIN person f ON e.pid = f.pid
         LEFT JOIN vhotel_allbed g ON e.current_bed_nr = g.hbid
+        INNER JOIN department h ON e.current_dept_nr = h.did
         WHERE 1=1
           AND a.bdpid = {$bdpid} AND a.is_retur IS NOT TRUE
         ORDER BY bdpid ASC");
@@ -4967,14 +4969,14 @@ die();*/
 
 			$space = 3;
 
-			$pdf->SetFont('Arial', 'B', 7);
+			$pdf->SetFont('Arial', 'B', 8);
 			$pdf->ln(0);
 			$pdf->Cell(8, 1, "No");
 			$pdf->Cell(0, 1, ": {$rs->fields['no_kantong']}");
 			$pdf->ln(0);
-			$pdf->Cell(0, 1, "{$rs->fields['nama_brg']} {$rs->fields['vol']} cc", '', 0, 'R');
+			$pdf->Cell(0, 1, "{$rs->fields['nama_brg']}", '', 0, 'R');
 
-			$pdf->SetFont('Arial', '', 7);
+			$pdf->SetFont('Arial', '', 8);
 			$pdf->ln($space);
 			$pdf->Cell(8, 1, "Exp");
 			$pdf->Cell(0, 1, ": {$rs->fields['expire_date']}");

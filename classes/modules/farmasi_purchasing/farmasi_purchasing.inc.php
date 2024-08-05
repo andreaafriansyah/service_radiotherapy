@@ -9196,13 +9196,17 @@ class farmasi_purchasing extends modules
     else
         $addJOIN = " AND (d.is_log='f' OR d.is_log IS NULL)";
 
-		if ($is_log != 't') $addsql .= " AND b.is_inpatient = '{$is_inpatient}'";
+		if ($is_log != 't') $addsql .= " AND COALESCE(b.is_inpatient, 't') = '{$is_inpatient}'";
 		$tgl_field = array(
 			1 => 'b.create_time',
 			2 => 'jb.tgl_spbgb',
 			3 => 'ka.trans_date',
 		);
 		$addsql .= " AND {$tgl_field[$periode_type]}::date BETWEEN '$tgl1'::date AND '$tgl2'::date";
+
+		$addJOINPO = $addJOINGRN = 'LEFT';
+		if ($periode_type >= 2) $addJOINPO = 'INNER';
+		if ($periode_type >= 3) $addJOINGRN = 'INNER';
 
 		$sql = "SELECT b.kode_spbgk AS kode_pr
 			, a.kode_spbgk_d AS kode_pr_d
@@ -9229,9 +9233,10 @@ class farmasi_purchasing extends modules
 			, jc.nama_supp AS supp_po
 			, ja.subtot AS subtot_po
 			, ja.discount AS diskon_po
-			, ja.discount_rp AS diskon_rp_po
+			, (ja.discount_rp * ja.banyak) AS diskon_rp_po
 			, ja.ppn AS ppn_po
-			, ja.ppnrp AS ppnrp_po
+			, (ja.subtot * (ja.ppn / 100)) AS ppnrp_po
+			, ja.subtot + (ja.subtot * (ja.ppn / 100)) AS grand_total_po
 			-- APPROVAL PO
 			, TO_CHAR(jb.approve_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_1
 			, TO_CHAR(jb.approve_time_t2::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_2
@@ -9244,9 +9249,16 @@ class farmasi_purchasing extends modules
 			, ka.vol AS qty_grn
 			, TO_CHAR(ka.create_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS tgl_grn
 			, kb.description AS keterangan_grn
-			, (ka.debet / ka.vol) AS harga_grn
+			, ((ka.debet + (ka.vol * ka.other_value)) / ka.vol) AS harga_grn
 			, ka.debet AS subtot_grn
-			, ka.other_value AS diskon_rp_grn
+			, (CASE
+				WHEN COALESCE(ka.other_value, 0) <> 0 THEN COALESCE(ka.other_value, 0) / ((ka.debet / ka.vol) + ka.other_value) * 100
+				ELSE NULL
+			END) AS diskon_grn
+			, ka.other_value * ka.vol AS diskon_rp_grn
+			, ja.ppn AS ppn_grn
+			, (ka.debet * (ja.ppn / 100)) AS ppn_rp_grn
+			, ka.debet + (ka.debet * (ja.ppn / 100)) AS grand_total_grn
 			, CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
 			-- DATA GRN
 		FROM spb_gudang_kecil_d a
@@ -9255,14 +9267,15 @@ class farmasi_purchasing extends modules
 		JOIN mst_golongan d ON (d.kode_golongan=c.kode_golbrg {$addJOIN})
 		LEFT JOIN mst_pabrik e ON c.kode_pabrik = e.kode_pabrik
 		-- JOIN DATA PO
-		LEFT JOIN spb_gudang_besar_d ja ON a.kode_spbgk_d = ja.nomorpr_d AND a.kode_brg = ja.kode_brg
-		LEFT JOIN spb_gudang_besar jb ON jb.po_id = ja.po_id
-		LEFT JOIN mst_supplier jc ON jb.kode_supp = jc.kode_supp
+		$addJOINPO JOIN spb_gudang_besar_d ja ON a.kode_spbgk_d = ja.nomorpr_d AND a.kode_brg = ja.kode_brg
+		$addJOINPO JOIN spb_gudang_besar jb ON jb.po_id = ja.po_id
+		$addJOINPO JOIN mst_supplier jc ON jb.kode_supp = jc.kode_supp
 		-- JOIN DATA PO
 		-- JOIN DATA GRN
-		LEFT JOIN gl_transdetail ka ON ka.gttid = 5 AND ka.gttid_type = 1 
+		$addJOINGRN JOIN gl_transdetail ka ON ka.gttid = 5 AND ka.gttid_type = 1 
 			AND ka.other_reff_code = jb.kode_spbgb AND ka.kode_brg = a.kode_brg
-		LEFT JOIN gl_trans kb ON kb.gltid = ka.gltid
+		$addJOINGRN JOIN gl_trans kb ON kb.gltid = ka.gltid
+		LEFT JOIN gl_transdetail kc ON kc.gltid = ka.gltid AND kc.gttid = 5 AND kc.gttid_type = 3
 		-- JOIN DATA GRN
 		-- APPROVAL PR
 		LEFT JOIN approval_proses_d pa ON a.kode_spbgk_d = pa.nomorpr_d
@@ -9400,11 +9413,16 @@ class farmasi_purchasing extends modules
         'VSUBTOT_PO'     			=> $this->format_money($base, $rs->fields['subtot_po']),
 				'VDISKON_PO' 					=> (float) $rs->fields['diskon_po'],
 				'VDISKON_RP_PO' 			=> $this->format_money($base, $rs->fields['diskon_rp_po']),
-				'VHARGA_GRN' 					=> $this->format_money($base, $rs->fields['harga_grn']),
-				'VSUBTOT_GRN' 				=> $this->format_money($base, $rs->fields['subtot_grn']),
-				'VDISKON_RP_GRN' 			=> $this->format_money($base, $rs->fields['diskon_rp_grn']),
 				'VPPN_PO' 						=> (float) $rs->fields['ppn_po'],
 				'VPPNRP_PO' 					=> $this->format_money($base, $rs->fields['ppnrp_po']),
+				'VGTOTAL_PO' 					=> $this->format_money($base, $rs->fields['grand_total_po']),
+				'VHARGA_GRN' 					=> $this->format_money($base, $rs->fields['harga_grn']),
+				'VSUBTOT_GRN' 				=> $this->format_money($base, $rs->fields['subtot_grn']),
+				'VDISKON_GRN' 				=> $this->format_money($base, $rs->fields['diskon_grn']),
+				'VDISKON_RP_GRN' 			=> $this->format_money($base, $rs->fields['diskon_rp_grn']),
+				'VPPN_GRN' 						=> $this->format_money($base, $rs->fields['ppn_grn']),
+				'VPPN_RP_GRN' 				=> $this->format_money($base, $rs->fields['ppn_rp_grn']),
+				'VGTOTAL_GRN' 				=> $this->format_money($base, $rs->fields['grand_total_grn']),
       ));
 
       $kode_pr = $rs->fields['kode_pr'];

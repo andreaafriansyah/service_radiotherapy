@@ -3102,10 +3102,16 @@ function saveDelEdit() {
         mode = '';
       }
           
-      if(mode != '' || mode != undefined || mode != null)
+/*      if(mode != '' || mode != undefined || mode != null)
       {
         addurl += "&mode="+mode;
       }
+			*/
+			if(mode!='' || mode!=undefined || mode!=null)
+            {
+              addurl += "&md="+mode;
+            }
+
             
       if(gltid != '')
       {

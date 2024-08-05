@@ -1365,8 +1365,17 @@ class vclaim_spri extends vclaim
 
       $weekday = date('w',strtotime($tgl_kontrol));
 
+			//B: Bloking jika dokter cuti
+			$addSELECT = "";
+			$jkn_blocking_dokter_cuti = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'jkn_blocking_dokter_cuti'");
+			if ($jkn_blocking_dokter_cuti == 't') {
+				$addSELECT = ", (SELECT TRUE FROM doctor_unschedule aa WHERE a.pid = aa.pid AND '$tgl_kontrol'::date BETWEEN aa.mulai AND aa.akhir LIMIT 1) AS is_cuti";
+			}
+			//E: Bloking jika dokter cuti
+
       $rs = $base->dbQuery("SELECT get_doctor_name(a.pid) as nama_dokter, a.dsid, a.start_hour, a.start_minute, a.end_hour, a.end_minute,
                                 a.kuota_jkn, get_sisa_kuota_jadwal_dokter(a.dsid, TRUE, '$tgl_kontrol'::date) AS sisa_kuota_jkn
+																$addSELECT
                                       FROM doctor_schedule a
                                         JOIN department b ON (a.did = b.did)
                                         JOIN person c ON (a.pid = c.pid)
@@ -1407,6 +1416,11 @@ class vclaim_spri extends vclaim
           else $selected = '';
 
           $nama_dokter = str_replace("'","`",$rs->fields['nama_dokter']);
+					if ($rs->fields['is_cuti'] == 't') {
+						$nama_dokter = '(Cuti) '.$nama_dokter;
+						$selected = 'disabled';
+						$no--;
+					}
           $option .= '<option value="'.$rs->fields['dsid'].'" '.$selected.' data-sisa-kuota-jkn="'.$rs->fields['sisa_kuota_jkn'].'">'.($nama_dokter).' ('.$jam_mulai.' - '.$jam_selesai.') | '.$rs->fields['kuota_jkn'].' | '.$rs->fields['sisa_kuota_jkn'].' | '.@intval($data_jum[$rs->fields['dsid']]).'</option>';
 
           $no++;

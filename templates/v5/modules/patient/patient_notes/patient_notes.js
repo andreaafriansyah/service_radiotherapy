@@ -595,7 +595,8 @@ var PatientNotes = {
 
 		$(document).off('click', '#print-catper').on('click', '#print-catper', function ()
     {
-			 popFullScreen('print.php?mod=print_patient_ops_select_diagnosa_perawat&is_print=t&pid='+PID+'&regpid='+REGPID);
+			let all = $('#all_catper').data('current');
+			popFullScreen('print.php?mod=print_patient_ops_select_diagnosa_perawat&is_print=t&pid='+PID+'&regpid='+REGPID+'&all='+all);
 		});
 
 		$(document).off('click', '.copy-soap').on('click', '.copy-soap', function ()
@@ -1251,6 +1252,8 @@ var PatientNotes = {
       $('#addDocument').hide();
       // $('#addCatper').show();
       $('#addCatper').toggle(Boolean(IS_PERAWAT) || Boolean(IS_ADMIN));
+			$('#all_catper').data('current', 'f');
+			$('#all_catper').val('Tampilkan Semua Data Catatan Perawat');
       t.setCatperTab();
 
       if ( _interval ){
@@ -1258,6 +1261,13 @@ var PatientNotes = {
       }
       //_interval = setInterval(function(){ t.setCatperTab(); }, 30000);
     });
+		$('#all_catper').off('click').on('click', function () {
+			let all = $(this).data('current') == 'f' ? 't' : 'f';
+			$(this).data('current', all);
+			let info = all == 't' ? 'Tampilkan Catatan Perawat Registrasi Saat Ini' : 'Tampilkan Semua Data Catatan Perawat';
+			$(this).val(info);
+      t.setCatperTab(all);
+		});
 
     /* tab resume medis */
     $('#soap-content #resume-tab').off('click').on('click', function(){
@@ -1302,8 +1312,11 @@ var PatientNotes = {
             data: {cmd: 'apiDeleteCatper', id:id, JWT:_JWT},
             dataType: 'JSON',
             success: function(d) {
-              if ( d.success )
+              if ( d.success ) {
+								$('#all_catper').data('current', 'f');
+								$('#all_catper').val('Tampilkan Semua Data Catatan Perawat');
                 t.setCatperTab();
+							}
             }
           });
         }
@@ -1323,6 +1336,9 @@ var PatientNotes = {
 
     /* click add catatan perawat */
     $('#addCatper').off('click').on('click', function(){
+			$('#all_catper').data('current', 'f');
+			$('#all_catper').val('Tampilkan Semua Data Catatan Perawat');
+			t.setCatperTab();
       child_window = window.open('index.php?mod=patient_ops_select_diagnosa_perawat_nh&from=newsoap&regpid='+REGPID+'&pid='+PID, '', 'fullscreen=yes,menubar=yes,resizable=yes,scrollbars=yes');
       child_window.onunload = function(){ ClearCache(); };
     });
@@ -4866,12 +4882,16 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
   },
 
   setCatperTab: function(){
+		let all = $('#all_catper').data('current') == 't' ? 't' : 'f';
     $.ajax({
       url: _PATH + '/modules/patient/patient_notes',
-      data: {cmd: 'apiGetCatper', regpid:REGPID, JWT: _JWT},
+      data: {cmd: 'apiGetCatper', pid:PID, regpid:REGPID, JWT: _JWT, all },
       dataType: 'JSON',
       success: function(d) {
         if ( d.success ) {
+					$('#tblCatper').DataTable().clear().destroy();
+					PatientNotes.setCatperDatatable(d.data);
+					return true;
           if ( ! $.fn.DataTable.isDataTable( '#tblCatper' ) ) {
             PatientNotes.setCatperDatatable(d.data);
           } else {
@@ -5029,6 +5049,10 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
   setCatperDatatable: function(data){
     var datatableHelper = undefined;
     var breakpointDefinition = {tablet : 1024, phone : 480};
+		console.log({
+			"targets": [0],
+			"visible": $('#all_catper').data('current') == 't',
+		});
 
     $('#tblCatper').dataTable({
       // custom tampilan datatable toolbar dengan menggunan class bootstrap
@@ -5061,6 +5085,8 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
         {defaultContent:''},
         {defaultContent:''},
         {defaultContent:''},
+        {defaultContent:''},
+        {defaultContent:''},
         {defaultContent:''}
       ],
 
@@ -5069,18 +5095,22 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
       "columnDefs": [
         {
+          "targets": [1, 2],
+          "visible": $('#all_catper').data('current') == 't',
+        },
+        {
           render: function ( data, type, row, meta ) {
 
 						let btnRev = '<a class="btn btn-default btn-xs font-xs" id="revCatper" data-id="'+data+'" title="Revisi Catatan Perawat"> <i class="fa fa-edit"></i> </a> &nbsp;';
 						let btnLog = '<a class="btn btn-default btn-xs font-xs" id="logCatper" data-id="'+data+'" title="Log Revisi Catatan Perawat"> <i class="fa fa-clock-o"></i> </a> &nbsp;';
 						let btnDel = '<a class="btn btn-default btn-xs font-xs" id="delCatper" data-id="'+data+'" title="Hapus Catatan Perawat"> <i class="fa fa-times"></i> </a> &nbsp;';
- 						if(row[6]=='t'){
+ 						if(row[8]=='t'){
  							return btnRev + btnLog + btnDel;
 						}else{
 							return btnLog;
 						}
           },
-          targets: 5
+          targets: 7,
         }
       ]
     });

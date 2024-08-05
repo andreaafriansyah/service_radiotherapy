@@ -315,6 +315,9 @@ class migrasi_import extends modules
               $base->getLang('Edit GL Journal') => '?mod=migrasi_panel&cmd=edit_jurnal&' . MYSID,
               //)),
         )),     
+        $base->getLang('SMHG') => array('akuntansi.png',array(
+          $base->getLang('Migrasi Perjanjian') => '?mod=migrasi_patmig&cmd=migrasi_perjanjian&' . MYSID,
+        )),
         
 
     );        
@@ -3883,7 +3886,13 @@ function updating(obj2)
               $record['is_aktif']  = $myrow[20];
               $record['kode_produk']  = $myrow[21];
               $record['is_obat_luar']  = $myrow[22];
-
+							$record['p_umum']  = $myrow[23];
+							$record['p_bpjs']  = $myrow[24];
+			  			$record['skid']  = $myrow[25];
+			 			  $record['satuan_dosis']  = $myrow[26];
+						  $record['dosis']  = $myrow[27];
+							$record['id_konsol']  = $myrow[28];
+							$record['kode_brg_lama']  = $myrow[29];
               //$this->myprint_r($record);
 
               if($insert=='t')  // insert
@@ -4027,6 +4036,13 @@ function updating(obj2)
           $objPHPExcel->getActiveSheet()->setCellValue("T".$myidx, $rs->fields['is_aktif']);
           $objPHPExcel->getActiveSheet()->setCellValue("U".$myidx, $rs->fields['kode_produk']);
           $objPHPExcel->getActiveSheet()->setCellValue("V".$myidx, $rs->fields['is_obat_luar']);
+					$objPHPExcel->getActiveSheet()->setCellValue("W".$myidx, $rs->fields['p_umum']);
+					$objPHPExcel->getActiveSheet()->setCellValue("X".$myidx, $rs->fields['p_bpjs']);
+					$objPHPExcel->getActiveSheet()->setCellValue("Y".$myidx, $rs->fields['skid']);
+					$objPHPExcel->getActiveSheet()->setCellValue("Z".$myidx, $rs->fields['satuan_dosis']);
+					$objPHPExcel->getActiveSheet()->setCellValue("AA".$myidx, $rs->fields['dosis']);
+					$objPHPExcel->getActiveSheet()->setCellValue("AB".$myidx, $rs->fields['id_konsol']);
+					$objPHPExcel->getActiveSheet()->setCellValue("AC".$myidx, $rs->fields['kode_brg_lama']);
           $myidx++;
           $rs->movenext();
         }
@@ -4055,6 +4071,14 @@ function updating(obj2)
           $objPHPExcel->getActiveSheet()->getColumnDimension('T')->setAutoSize(true);
           $objPHPExcel->getActiveSheet()->getColumnDimension('U')->setAutoSize(true);
           $objPHPExcel->getActiveSheet()->getColumnDimension('V')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('W')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('X')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('Y')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('Z')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('AA')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('AB')->setAutoSize(true);
+					$objPHPExcel->getActiveSheet()->getColumnDimension('AC')->setAutoSize(true);
+
         }
         //END - GROUP PENJAMIN 
 
@@ -5590,6 +5614,7 @@ function updating(obj2)
 
   function sub_import_rawin ($base)/*{{{*/
   {
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     if ($this->get_var('real') == 'yes')
     {
       loadClass('Spreadsheet_Excel_Reader');

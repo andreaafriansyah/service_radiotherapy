@@ -112,31 +112,38 @@
 				<div class="col col-xs-6 smart-form" style="max-height: 270px; overflow-y: auto;">
 					<label class="table padding-10 col col-xs-12">
 						<table class="table table-hover" id="tbl-vital">
-							<thead>
-								<tr>
-									<th width="20%">{{Tanggal}}</th>
-									<th width="70%">{{Poliklinik}}</th>
-									<th width="10%"></th>
-								</tr>
-							</thead>
-							<tbody>
-								<!-- BEGIN DYNAMIC BLOCK: row -->
-								<tr>
-									<td align="center">{TGL}</td>
-									<td>{DID}</td>
-									<td align="center">
-										<button 
-											class="btn btn-primary padding-5" 
-											id="SelectData"
-											onclick="select_data('{VTXT}', '{VDATA}')"
-										>
-											{{Pilih}}
-										</button>
-										</td>
-								</tr>
-								<!-- END DYNAMIC BLOCK: row -->
-							</tbody>
-						</table>
+              <thead>
+                <tr>
+                  <th width="20%">{{Tanggal}}</th>
+                  <th width="55%">{{Poliklinik}}</th>
+                  <th width="25%"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                  <td align="center">{TGL}</td>
+                  <td>{DID}</td>
+                  <td align="center">
+                    <button
+                      class="btn btn-primary padding-5" style="{DISP_SURKON}"
+                      id="printData"
+                      onclick="NewWindow('printnew.php?mod=vclaim_spri_nh_na&cmd=rencana_kontrol_print&MYSID&noSurat='+'{VNO_SURAT}'+'&jnsKontrol='+'{VJNS_KONTROL}', 'print rencana kontrol', 850, 450, 'yes');"
+                    >
+                      {{Print}}
+                    </button>
+                    <button
+                      class="btn btn-primary padding-5"
+                      id="SelectData"
+                      onclick="select_data('{VTXT}', '{VDATA}')"
+                    >
+                      {{Pilih}}
+                    </button>
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+              </tbody>
+            </table>
 					</label>
 				</div>
 			</div>

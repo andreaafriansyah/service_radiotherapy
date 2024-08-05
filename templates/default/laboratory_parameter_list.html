@@ -20,10 +20,22 @@
         } 
     }
 </script>
+<script type="text/javascript">
+	function submitHandler(type) {
+		$('#mode').val(type);
+		$('#mod').val('laboratory_noheader');
+		let form = $('#frm').serialize();
+
+		if (type == 'is_excel') window.open('cetak.php?cmd=laboratorium_parameter&'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+		$('#mod').val('{mod}');
+	}
+</script>
 <div class="general-container">
 
-    <form method="get" action='?' onsubmit="submit_cek()" class="forms">
+    <form method="get" name="frm" id="frm" action='?' onsubmit="submit_cek()" class="forms">
         <input type='hidden' name='mod' id='mod' value='{mod}'/>
+        <input type='hidden' name='mode' id='mode' value=''/>
       <header>
         <div class="search-toggle"><a href="#" class="fas fa-question-circle"></a></div>
         {TITLE_LIST}
@@ -65,6 +77,9 @@
             </fieldset>
         </div>
         <footer>
+					<div class="left">
+						<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+					</div>
              <input class="append btn" type="submit" value="Cari"> &nbsp; <input class="append btn btn-primary" name="button" type="button" onclick="$('#add_param').click();" value="{TAMBAH}" />
         </footer>
     </form>
@@ -91,6 +106,7 @@
         <th width="5%" align="center">GROUP</th>
         <th align="center">{NAMA_PARAM}</th>
         <th width="20%" align="center">{KETERANGAN}</th>
+        <th width="5%" align="center">KODE LIS</th>
         <th width="2%" align="center">HEADER</th>
         <th width="2%" align="center">TEST</th>
         
@@ -104,6 +120,7 @@
         <td align="left">{VGROUP}</td>
         <td align="left">{VNAMA_PARAM}</td>
         <td align="left">{VKETERANGAN}&nbsp;</td>
+        <td align="left">{VKODE_LIS}&nbsp;</td>
         <td align="left">{VIS_HEADER}&nbsp;</td>
         <td align="left">{VIS_TEST}&nbsp;</td>
         <td align="center"><b>{VHISTORY_EDIT}</b></td>

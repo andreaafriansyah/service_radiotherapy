@@ -2129,9 +2129,13 @@ class Advanced extends Modules
 		/*$sq_coa =  "SELECT a.coacode ||' '|| a.coaname as coa,a.coaid
 					FROM gl_coa a
 					WHERE a.is_valid='t' AND a.allow_post='t' ORDER BY coacode";*/
-	    $sq_coa = "SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as description
-  		,a.coaid as pccid FROM petty_cash_charge a ORDER BY a.is_out DESC,a.pccid";
-		$rs_coa = $base->dbQuery($sq_coa);
+		$sq_coa = "SELECT x.* FROM (SELECT a.description||(CASE WHEN a.is_out=true THEN ' (cash out)' else ' (cash in)' END) as description
+      ,a.coaid as pccid FROM petty_cash_charge a
+      UNION ALL
+      SELECT a.coname as description , b.coaid as pccid FROM company0 a JOIN gl_coa b ON (a.reffid = b.coaid)
+      ) x ORDER BY x.description ASC
+      ";
+			$rs_coa = $base->dbQuery($sq_coa);
 	    $cbcoa  = "<select id='coaid[]' name='coaid[]' style='width:150px' class='list_coa' ><option></option>";
         while(!$rs_coa->EOF)
 		{

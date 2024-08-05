@@ -441,7 +441,7 @@
             $jml = $rsrr->fields['jml'];
             if ( $jml > 0 )
             {
-                $sqld = "select td.kode_trans, td.tgl_resep, td.no_resep, td.kode_dr, td.nama_user, f.*, COALESCE(x.diberi,0) as diberi,td.kode_gk
+                $sqld_old = "select td.kode_trans, td.tgl_resep, td.no_resep, td.kode_dr, td.nama_user, f.*, COALESCE(x.diberi,0) as diberi,td.kode_gk
                             ,td.is_done, (CASE WHEN f.kode_brg_ganti = x.kode_brg THEN x.nama_barang ELSE NULL END) AS nama_barang_ganti, x.kode_brg AS kode_brg_exec
 														, td.is_acknowledge, get_name(td.userid_acknowledge) AS user_acknowledge
                          from transaksi_daily td
@@ -458,16 +458,45 @@
                          AND td.type_data='2'
                          ORDER BY td.tgl_resep DESC,  td.no_resep, td.kode_trans ASC";
 
+								$sqld = "SELECT td.kode_trans, td.tgl_resep, td.no_resep, td.kode_dr, td.nama_user, f.*, COALESCE(SUM(tr.banyak),0) as diberi,td.kode_gk
+                            ,td.is_done, (CASE WHEN f.kode_brg_ganti = tr.kode_brg THEN tr.nama_barang ELSE NULL END) AS nama_barang_ganti, tr.kode_brg AS kode_brg_exec
+                            , td.is_acknowledge, get_name(td.userid_acknowledge) AS user_acknowledge, td.acknowledge_time
+														, t.nama_user AS nama_user_exec, t.kode_trans AS kode_trans_exec, t.create_time AS create_time_exec
+                         from transaksi_daily td
+                         INNER JOIN transaksi_daily_d f ON (td.kode_trans=f.kode_trans)
+                         INNER JOIN regpatient r ON (td.noreg=r.regpid)
+                         LEFT JOIN transaksi t ON td.kode_trans = t.kode_trans_daily
+                         LEFT JOIN transaksi_d tr ON t.kode_trans = tr.kode_trans AND tr.kode_brg=COALESCE(f.kode_brg_ganti, f.kode_brg)
+                         where td.noreg = r.regpid 
+	                         -- AND r.current_dept_nr = 18 
+	                         AND td.noreg=$regpid
+	                         AND td.kode_trans = f.kode_trans AND td.is_draft IS NOT TRUE
+	                         AND td.type_data='2'
+	                       GROUP BY td.kode_trans, f.kode_trans_d, tr.kode_brg, tr.nama_barang, t.kode_trans
+                         ORDER BY td.tgl_resep DESC,  td.no_resep, td.kode_trans ASC";
+
                 $rsrd = $base->dbquery($sqld);
                 $no = 0;
                 $noresep = "";
                 while(!$rsrd->EOF)
                 {
 
-										$status = 'Selesai';
-										if ($rsrd->fields['nama_barang_ganti'] != '' && $rsrd->fields['notes'] != '') $status = 'Diganti '.$rsrd->fields['nama_barang_ganti'];
-										if ($rsrd->fields['kode_brg_exec'] == '' && $rsrd->fields['notes'] != '') $status = 'Dihapus';
-										if ($rsrd->fields['is_acknowledge'] == 't') $status = 'Acknowledged by '.$rsrd->fields['user_acknowledge'];
+										$status = '';
+										$timestamp_exec = '';
+										if ($rsrd->fields['kode_trans_exec'] != '') {
+											$timestamp_exec = date('d-m-Y H:i', strtotime($rsrd->fields['create_time_exec'])).'<br/>oleh '.$rsrd->fields['nama_user'];
+											if ($rsrd->fields['nama_barang_ganti'] != '') {
+												$status = 'Diganti '.$rsrd->fields['nama_barang_ganti'];
+											} else if ($rsrd->fields['kode_brg_exec'] == '') {
+												$status = 'Dihapus';
+											} else {
+												$status = 'Selesai';
+											}
+										} else if ($rsrd->fields['is_acknowledge'] == 't') {
+											$status = 'Acknowledged';
+											$timestamp_exec = date('d-m-Y H:i', strtotime($rsrd->fields['acknowledge_time'])).'<br/>oleh '.$rsrd->fields['user_acknowledge'];
+										}
+
                     if($noresep!=$rsrd->fields['no_resep'])
                     {
                         $no++;
@@ -504,6 +533,7 @@
                         'LOCATIONDETAIL_D' => 'index.php?mod=patient_obat&cmd=detail_resep_daily&transid='.$rsrd->fields['kode_trans'].'&pid='.$this->get_var('pid').'&regpid='.$regpid.'&'.MYSID,
                         'ISCONFM_D'        => "yes",
                         'VSTATUS_D'        => $status,
+												'VTIMESTAMP_FARMASI' => $timestamp_exec,
                         ));
                     }
                     else
@@ -516,6 +546,8 @@
                         'VUSER_D'   => '',
                         'VDOKTER_D' => '',
                         'VFUNC_D'   => '',
+                        'VSTATUS_D' => '',
+												'VTIMESTAMP_FARMASI' => '',
                       ));
                     }
 

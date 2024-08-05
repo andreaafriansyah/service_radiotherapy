@@ -123,7 +123,18 @@ class perjanjian extends Patient
 														SELECT 'Sudah Konfirmasi','t'
 														");
 	$CBVERIF_PASIEN = $rs_pas->getMenu2('stat_pasien',$stat_pasien,true,false,0,'class="textbox" id="stat_pasien" ');	
-    
+
+  $rs_asal = $base->dbQuery("SELECT '- Semua -', '' UNION ALL
+    SELECT 'Mobile Apps', 'mobile' UNION ALL
+    SELECT 'KiosK', 'kiosk' UNION ALL
+    SELECT 'On Call', 'on-call' UNION ALL
+    SELECT 'Website', 'website' UNION ALL
+    SELECT 'Alo Doc', 'alodoc' UNION ALL
+    SELECT 'JKN Mobile', 'jkn_mobile' UNION ALL
+    SELECT 'Rencana Kontrol JKN', 'rencana_kontrol_jkn' UNION ALL
+    SELECT 'On Site', 'other'");
+  $CBASAL_BOOKING = $rs_asal->getMenu2('asal_booking',$asal_booking,false,false,0,'class="textbox" id="asal_booking" ');
+
     $tpl->assign(array(
           //'AHREF'   => '?' . MYSID,
           'AHREF'   => '?mod=patient_perjanjian&is_inpatient='.$is_inpatient.'&' . MYSID,
@@ -133,7 +144,7 @@ class perjanjian extends Patient
 		#'CHK_MOBILE1'	=> $is_mobile == 't' ? 'selected="selected"' : '',	
 		#'CHK_MOBILE2'	=> $is_mobile == 'f' ? 'selected="selected"' : '',	
 
-		'chk_asal_booking' => $asal_booking,
+    'CBASAL_BOOKING'  => $CBASAL_BOOKING,
 
 		'VDOCTOR'	=> $cb_dok,
 		'VDEPT'		=> $cb_dept,
@@ -328,13 +339,18 @@ class perjanjian extends Patient
 			$addsql .= "";	
 		}*/
 
-		if ( $asal_booking == '0' ) {
-			$addsql .= " AND a.referrer_dr IS NULL ";
-		} else if  ( $asal_booking == '1' ) {
-			$addsql .= " AND a.referrer_dr = 'mobile appointment' ";
-		} else if ( $asal_booking == '2' ) {
-			$addsql .= " AND a.referrer_dr = 'kiosk' ";
-		}
+    /*
+    if ( $asal_booking == '0' ) {
+      $addsql .= " AND a.referrer_dr IS NULL ";
+    } else if  ( $asal_booking == '1' ) {
+      $addsql .= " AND a.referrer_dr = 'mobile appointment' ";
+    } else if ( $asal_booking == '2' ) {
+      $addsql .= " AND a.referrer_dr = 'kiosk' ";
+    }
+    */
+    $mst_asal = "'mobile', 'kiosk', 'on-call', 'website', 'alodoc', 'jkn_mobile', 'rencana_kontrol_jkn'";
+    if ( $asal_booking == 'other' ) $addsql .= " AND (a.asal_booking NOT IN ({$mst_asal}) OR a.asal_booking IS NULL) ";
+    else if ( $asal_booking ) $addsql .= " AND a.asal_booking = '{$asal_booking}' ";
 
 		if($kode_booking != '')				
 			$addsql .= " 	AND (a.kode_booking = '".$kode_booking."' OR a.kode_booking_jkn = '".trim($kode_booking)."') "; // mobile_jknv2_new (kode_booking_jkn)

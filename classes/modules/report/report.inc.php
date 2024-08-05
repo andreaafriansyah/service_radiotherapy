@@ -36777,13 +36777,11 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$xls = $this->get_var('xls');
-    if ($xls)
-		{
+    if ($xls) {
 			header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename=laporan_waiting_time.xls');
 			$tpl = $base->_get_tpl('Laporan_waiting_time_xls.html');
-		}else{
-
+		} else {
 			$tpl = $base->_get_tpl('Laporan_waiting_time.html');
 		}
 
@@ -36799,6 +36797,63 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 				LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
 				WHERE DATE(a.reg_date) BETWEEN '$tgl1' AND '$tgl2'
 				ORDER BY reg_date";
+
+		$addSQL = "";
+		if ($this->get_var('init') == 't') $addSQL .= " AND 1=2";
+
+		$sql = "SELECT a.regpid, a.pid, a.no_reg, b.name_real AS pasien, a.is_inpatient
+				, ba.name_real AS nama_dokter, ca.name_formal AS departemen, c.ifirm_name AS penjamin
+				, a.reg_date, a.kode_reg
+				, d.diag_date AS perawat
+				, e.diag_date AS dokter
+				, f.order_date AS lab
+				, g.tgl_order AS rad
+				, h.tgl_tindakan AS hemo
+				, i.tgl_tindakan AS fisio
+				, j.tanggal AS apotek
+				, k.bill_date AS bill
+			FROM regpatient a
+			JOIN person b ON b.pid = a.pid
+			LEFT JOIN person ba ON ba.pid = a.doctor_id
+			LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+			LEFT JOIN department ca ON a.current_dept_nr = ca.did
+			LEFT JOIN ops_diagnosa_perawat d ON a.regpid = d.regpid
+			LEFT JOIN ops_diagnosa_perawat da ON a.regpid = da.regpid AND da.odpid < d.odpid
+			LEFT JOIN ops_diagnosa e ON a.regpid = e.regpid
+			LEFT JOIN ops_diagnosa ea ON a.regpid = ea.regpid AND ea.odid < e.odid
+			LEFT JOIN laboratory_order_chem f ON a.regpid = f.regpid
+			LEFT JOIN laboratory_order_chem fa ON a.regpid = fa.regpid AND fa.locid < f.locid
+			LEFT JOIN radiologi_order_mst g ON a.regpid = g.regpid
+			LEFT JOIN radiologi_order_mst ga ON g.regpid = ga.regpid AND ga.romid < g.romid
+			LEFT JOIN hemodialisa_tindakan_list h ON a.regpid = h.regpid
+			LEFT JOIN hemodialisa_tindakan_list ha ON h.regpid = ha.regpid AND ha.ptid < h.ptid
+			LEFT JOIN rehab_medik_tindakan_list i ON a.regpid = i.regpid
+			LEFT JOIN rehab_medik_tindakan_list ia ON i.regpid = ia.regpid AND ia.ptid < i.ptid
+			LEFT JOIN transaksi j ON a.regpid = j.noreg
+			LEFT JOIN transaksi ja ON j.noreg = ja.noreg AND ja.kode_trans < j.kode_trans
+			LEFT JOIN bill_patient k ON a.regpid = k.regpid
+			LEFT JOIN bill_patient ka ON k.regpid = ka.regpid AND ka.bpid < k.bpid
+			WHERE 1=1
+				AND a.reg_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date
+				AND a.is_inpatient IS FALSE
+			GROUP BY a.regpid, b.pid, ba.pid, c.ifirm_id, ca.did
+				, d.odpid
+				, e.odid
+				, f.locid
+				, g.romid
+				, h.ptid
+				, i.ptid
+				, j.kode_trans
+				, k.bpid
+			HAVING 1=1
+				AND count(da.odpid) < 1
+				AND count(ea.odid) < 1
+				AND count(fa.locid) < 1
+				AND count(ga.romid) < 1
+				AND count(ha.ptid) < 1
+				AND count(ia.ptid) < 1
+				AND count(ja.kode_trans) < 1
+				AND count(ka.bpid) < 1";
 		$rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)
@@ -36807,32 +36862,33 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 		$no = 1;
 		while (!$rs->EOF)
 		{
-						$regpid = $rs->fields['regpid'];
+			$regpid = $rs->fields['regpid'];
 			$pasien = ucwords($rs->fields['pasien']).'<br style="mso-data-placement:same-cell;">';
 			$pasien .= $rs->fields['pid'] ? '<font style="mso-data-placement:same-cell;">'.$this->get_medical_record_id($rs->fields['pid']).'</font>' : '';
 			$pasien .= '<br style="mso-data-placement:same-cell;"><font color="red">['.$rs->fields['kode_reg'].'-'.$rs->fields['no_reg'].']</font>';
 			$tipe = $rs->fields['is_inpatient'] == 't' ? 'IP' : 'OP';
 
-			$pdokter = $base->dbGetOne("SELECT create_time FROM ops_catper WHERE regpid = $regpid ORDER BY catperid LIMIT 1");
-			if (!$pdokter)
-				$pdokter = $base->dbGetOne("SELECT create_time FROM ops_diagnosa WHERE regpid = $regpid ORDER BY odid LIMIT 1");
-
-			$lab 		= $base->dbGetOne("SELECT create_time FROM laboratory_order_chem WHERE regpid = $regpid ORDER BY locid LIMIT 1");
-			$rad 		= $base->dbGetOne("SELECT create_time FROM radiologi_order WHERE regpid = $regpid ORDER BY roid LIMIT 1");
-			$hemo 		= $base->dbGetOne("SELECT tgl_tindakan FROM hemodialisa_tindakan_list WHERE regpid = $regpid ORDER BY ptid LIMIT 1");
-			$apotik 	= $base->dbGetOne("SELECT create_time FROM transaksi WHERE noreg = $regpid ORDER BY kode_trans LIMIT 1");
-			$bill	 	= $base->dbGetOne("SELECT create_time FROM bill_patient WHERE regpid = $regpid ORDER BY bpid LIMIT 1");
-			$pay 		= $base->dbGetOne("SELECT modify_time FROM bill_patient WHERE regpid = $regpid and is_closed = 't' AND is_final = 't' ORDER BY bpid LIMIT 1");
-			$perawat 	= $base->dbGetOne("SELECT create_time FROM ops_diagnosa_perawat WHERE regpid = $regpid ORDER BY odpid LIMIT 1");
-			$fisio 		= $base->dbGetOne("SELECT entry_time FROM temp_soap_data WHERE regpid = $regpid ORDER BY tsdid LIMIT 1");
+      $perawat  = $rs->fields['perawat'];
+      $pdokter  = $rs->fields['dokter'];
+      $lab      = $rs->fields['lab'];
+      $rad      = $rs->fields['rad'];
+      $hemo     = $rs->fields['hemo'];
+      $fisio    = $rs->fields['fisio'];
+      $apotik   = $rs->fields['apotik'];
+      $bill     = $rs->fields['bill'];
 
 			$tpl->assignDynamic('row', array(
 				'VNO'					=> $no++,
 				'VPASIEN'				=> $pasien,
-				'VDOKTER'				=> ucwords($rs->fields['dokter']).'<br/><font style="font-size:10px;">'.$rs->fields['departemen'].'</font>',
-				'VJAMINAN'				=> $rs->fields['penjamin'] ? $rs->fields['penjamin'] : 'Umum',
-				'VREGISTRASI'			=> $tipe,
-				'VPERAWAT'				=> $perawat ? date('Y-m-d H:i:s', strtotime($perawat)) : '-',
+				'VNORM'					=> $this->get_medical_record_id($rs->fields['pid']),
+				'VNOREG'				=> $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
+				'VPASIEN_RAW'		=> $rs->fields['pasien'],
+				'VDOKTER'				=> $rs->fields['nama_dokter'].'<br/><font style="font-size:10px;">'.$rs->fields['departemen'].'</font>',
+				'VDOKTER_RAW'		=> $rs->fields['nama_dokter'],
+				'VDEPT'					=> $rs->fields['departemen'],
+				'VJAMINAN'			=> $rs->fields['penjamin'] ? $rs->fields['penjamin'] : 'Umum',
+				'VREGISTRASI'		=> $tipe,
+				'VPERAWAT'			=> $perawat ? date('Y-m-d H:i:s', strtotime($perawat)) : '-',
 				'VPEMERIKSAANDOKTER'    => $pdokter ? date('Y-m-d H:i:s', strtotime($pdokter)) : '-',
 				'VLAB'					=> $lab ? date('Y-m-d H:i:s', strtotime($lab)) : '-',
 				'VRAD'					=> $rad ? date('Y-m-d H:i:s', strtotime($rad)) : '-',

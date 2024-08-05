@@ -2135,7 +2135,7 @@ var MedicalSupport = {
 	      		if(data=='t') return 'Confirmed';
 	      		else return 'Unconfirmed';
 	      	}, 
-	      	"targets": [9] 
+	      	"targets": [10] 
 	      }
 	    ],
 

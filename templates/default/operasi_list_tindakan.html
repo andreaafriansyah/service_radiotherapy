@@ -1,20 +1,151 @@
-
 <!-- start operasi_list_tindakan.html -->
+<style>
+/* The Modal (background) */
+.modal {
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Sit on top */
+  padding-top: 100px; /* Location of the box */
+  left: 0;
+  top: -50px;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgb(0,0,0); /* Fallback color */
+  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.modal-content {
+  position: relative;
+  background-color: #fefefe;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #888;
+  width: 95%;
+  box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+  -webkit-animation-name: animatetop;
+  -webkit-animation-duration: 0.4s;
+  animation-name: animatetop;
+  animation-duration: 0.4s
+}
+
+/* Add Animation */
+@-webkit-keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+
+@keyframes animatetop {
+  from {top:-300px; opacity:0}
+  to {top:0; opacity:1}
+}
+
+/* The Close Button */
+.close {
+  color: white;
+  float: right;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+  color: #000;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.modal-header {
+  padding: 10px 16px;
+  background-color: rgba(33, 98, 149, 0.98);
+  color: white;
+}
+
+.modal-body {padding: 0px 16px;}
+
+.modal-footer {
+        padding: 10px 16px;
+  background-color: rgba(33, 98, 149, 0.98);
+        color: white;
+}
+
+    .toolbar {
+                background: #dadada;
+    margin-left: -16px;
+    padding: 5px 15px;
+    width: 100%;
+    border-bottom: 2px solid #a8a8a8;
+    }
+
+/* width */
+.detail-placeholder::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+/* Track */
+.detail-placeholder::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+/* Handle */
+.detail-placeholder::-webkit-scrollbar-thumb {
+  background: #888;
+}
+
+/* Handle on hover */
+.detail-placeholder::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+</style>
+
 <script type="text/javascript">
 $(document).ready(function(){
-    $(".search-toggle a").click(function(){
-        $("#legend").slideToggle();
+	$(".search-toggle a").click(function(){
+			$("#legend").slideToggle();
+	});
+
+  $(document).on('click', ".get-detail", function() {
+    var e = $(this);
+    $('#detail').show();
+    $(".loading").fadeIn();
+    $.get(e.attr('data-get'), function(res) {
+      $('.toolbar select').prop('selectedIndex',0);
+      $('.detail-placeholder').html(res);
+      $('#detail').attr('data-url', e.attr('data-get'));
+      $(".loading").fadeOut();
     });
+  });
+
+  $(".toolbar select").change(function() {
+    var e = $(this);
+    $(".loading").fadeIn();
+    var url = $('#detail').attr('data-url') + '&' + $('.toolbar select').serialize();
+
+    $.get(url, function(res) {
+      $('.detail-placeholder').html(res);
+      $('#detail').attr('data-url', url);
+      $('#detail').show();
+      $(".loading").fadeOut();
+    });
+  });
+
+  $('.close').click(function() {
+    $('.detail-placeholder').html('');
+    $('#detail').fadeOut();
+  });
+
 });
+
 function countit(){
-    var key = $('#key').val().length;
-    if (key !='' && key < 3){
-        alert('Pencarian berdasar nama minimal harus 3 huruf');
-    }else{
-        document.forms["myform"].submit();
-    }
-    
+	var key = $('#key').val().length;
+	if (key !='' && key < 3){
+		alert('Pencarian berdasar nama minimal harus 3 huruf');
+	}else{
+		document.forms["myform"].submit();
+	}
 }
+
 </script>
 <div class="general-container">
 
@@ -77,7 +208,7 @@ function countit(){
 				<!-- <th width="20%" align="center">{{TIPE OPERASI}}</th> -->
 				<th align="center">{TINDAKAN_OPERASI}</th>
 				<th width="20%" align="center">{{Riwayat Terakhir Ubah Tarif}}</th>
-				<th width="12%">&nbsp;</th>
+				<th width="30%">&nbsp;</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -88,7 +219,7 @@ function countit(){
 				<!-- <td>{VTIPE_OPERASI}</td> -->
 				<td align="center"><div align="left">{VTINDAKAN_OPERASI}</div></td>
 				<td align="center"><b>{VHISTORY_EDIT}</b></td>
-				<td align="center" width="25%">{CHECK}{EDIT}{DELETE}</td>
+				<td align="center" width="25%">{CHECK}{EDIT}{DELETE}{DETAIL}</td>
 			</tr>
 		<!-- END DYNAMIC BLOCK: row -->
 		{KOSONG} 
@@ -120,6 +251,24 @@ function countit(){
 			
 		</div>
 	</div>
+
+</div>
+
+<!-- The Modal -->
+<div id="detail" class="modal" data-url="" style="display: none">
+
+  <!-- Modal content -->
+  <div class="modal-content">
+    <div class="modal-header">
+      <span class="close">&times;</span>
+      <h2><i class="fa fa-info-circle"></i> Detail Tarif Operasi</h2>
+    </div>
+    <div class="modal-body">
+      <div class="toolbar">PERIODE: {CB_PERIODE} &nbsp; TARIF DOKTER: {CB_TIPE} &nbsp; TARIF GROUP PERUSAHAAN: {CB_FG}</div>
+
+      <div class="detail-placeholder" style="position:relative;overflow-x: auto;width:100%;overflow-y: auto;height: 80%;"></div>
+    </div>
+  </div>
 
 </div>
 <!-- end operasi_list_tindakan.html -->

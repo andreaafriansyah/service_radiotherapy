@@ -87,7 +87,7 @@ class patient_notes extends Patient
 	{
         // Debug Purpose don't remove!
         #$base->kcfg['soft_error'] = true;
-        #$base->db->debug = true;
+        if($this->S['userdata']->pid==1)$base->db->debug = true;
 
 		$tpl = $base->_get_tpl('patient_list_notes.html');
 		

@@ -1535,19 +1535,39 @@ class operasi extends Modules
     $vtipe = $rstipe->getmenu2('otid',$otid,true,false,0,' class="textbox"');
     $tpl->assign('VTIPE_OPERASI', $vtipe);
 
+    $curr_periode_id = $base->dbgetone("select MAX(periode_id) FROM periode_tarif WHERE periode_start <= now()");
+    $periode_id = $this->get_var('periode_id',$curr_periode_id);
+    $sql4 = "SELECT periode_name||' [Start : '||to_char(periode_start,'dd-Mon-yyyy hh24:mi:ss')||']',periode_id
+       FROM periode_tarif ORDER BY periode_start DESC";
+    $rs4  = $base->dbQuery($sql4);
+    $cmb_periode =  $rs4->getMenu2('periode_id',$periode_id,false,false,0, 'id="periode_id"');
+
+$sql_cb = "select ttname,ttid from tariff_type";
+    $rs_cb = $base->dbquery($sql_cb);
+
+    $cbtipetarif = $rs_cb->getmenu2('ttid',$ttid,false,false,0,'class="textbox" id="ttid"');
+
+		$sql_cbFG = "select fgname,fgid from firm_group ORDER BY fgid";
+    $cbFG = $base->dbquery($sql_cbFG);
+
+    $cbFirmGroup = $cbFG->getMenu2('fgid', $fgid, false, false, 0, 'class="textbox" id="fgid"');
+
     $tpl->assign(array(
-        'TITLE'=>$base->getLang('List Tindakan Operasi'),
-        'KATEGORI'=>$base->getLang('Kategori Operasi'),
-        'TINDAKAN_OPERASI'=>$base->getLang('Tindakan Operasi'),
-        'JENIS_OPERASI'=>$base->getLang('Jenis Operasi'),
-        'JENIS'=>$base->getLang('Jenis Operasi'),
-        'VORKID'=>$vorkid,
-        'VORJID'=>$vorjid,
-                'NAMA'=>$base->getLang('Nama Tindakan Operasi'),
-                'Cari'=>$base->getLang('Cari'),
-                'ADD_OPERASI'=>$base->getLang('Tambah Operasi'),
-        'SID'=>MYSID
-      ));
+      'CB_PERIODE' => $cmb_periode,
+      'CB_TIPE' => $cbtipetarif,
+      'CB_FG' => $cbFirmGroup,
+			'TITLE' => $base->getLang('List Tindakan Operasi'),
+			'KATEGORI' => $base->getLang('Kategori Operasi'),
+			'TINDAKAN_OPERASI' => $base->getLang('Tindakan Operasi'),
+			'JENIS_OPERASI' => $base->getLang('Jenis Operasi'),
+			'JENIS' => $base->getLang('Jenis Operasi'),
+			'VORKID' => $vorkid,
+			'VORJID' => $vorjid,
+			'NAMA' => $base->getLang('Nama Tindakan Operasi'),
+			'Cari' => $base->getLang('Cari'),
+			'ADD_OPERASI' => $base->getLang('Tambah Operasi'),
+			'SID' => MYSID,
+		));
         //start coding icep 21022012 
       $addSqlKey = "";
         if ($orjid!='') $addSqlOrjid = "AND a.orjid='$orjid'";
@@ -1623,7 +1643,10 @@ class operasi extends Modules
         <a href="?mod=operasi_jenis&cmd=save_tindakan_operasi&act=del&otdkid='.$rs->fields['otdkid'].'&is_active='.$rs->fields['is_active'].'&'.MYSID.'"><button class="btn btn-small btn-default">'.$status.'</button></a>';
       }
 
-       $dp = new dateparse;
+      $detailnya = '&emsp;';
+      $detailnya .= '<button class="btn-action get-detail btn btn-primary btn-small" href="javascript:void(0);" title="Detail Tarif Operasi" data-get="?mod=operasi_jenis_nh&cmd=api_get_surgery_rate&nm_tindakan='.$rs->fields['tdkname'].'&orjid='.$rs->fields['orjid'].'&orkid='.$rs->fields['orkid'].'&otdkid='.$rs->fields['otdkid'].'&from='.$from.'&'.MYSID.'" style="font-size: 16px;">DETAIL TARIF</button>';
+
+      $dp = new dateparse;
       if($rs->fields['otdkid'] !=''){
           $user_edit = $base->dbQuery("SELECT a.name_real,b.modify_time from person a, or_tarif_standard b where a.pid=b.modify_id AND b.otdkid=".$rs->fields['otdkid']." order by b.modify_time desc LIMIT 1");
           $tgl_edit  = $dp->dbtstamp2stringlong($user_edit->fields['modify_time']);
@@ -1639,6 +1662,7 @@ class operasi extends Modules
       'CHECK' =>$tarifnya,
       'EDIT'  =>$editnya,
       'DELETE'=>$deletnya,
+      'DETAIL'=>$detailnya,
       'VHISTORY_EDIT'   =>$user_edit->fields['modify_time'] !='' ? $history_edit : '',
       ));
       $tpl->parseConcatDynamic('row');
@@ -7761,6 +7785,183 @@ class operasi extends Modules
         ));
 
         $this->tpl = $tpl;
+    } /*}}}*/
+
+    //JAPAR: INI BUAT DETAIL TARIF PAS LIST TARIF OPERASI
+    function sub_api_get_surgery_rate($base) /*{{{*/
+    {
+      $tpl = $base->_get_tpl('get_surgery_rate.html');
+      $tpl->defineDynamicBlock('rowdr');
+      $tpl->defineDynamicBlock('rowdrtambah');
+      $tpl->defineDynamicBlock('rowruang');
+
+      $otdkid      = $this->get_var('otdkid');
+      $nm_tindakan = $this->get_var('nm_tindakan');
+      $ttid        = $this->get_var('ttid', 1);
+      $fgid        = $this->get_var('fgid', 1);
+
+      $curr_periode_id = $base->dbgetone("select MAX(periode_id) FROM periode_tarif WHERE periode_start <= now()");
+      $periode_id      = $this->get_var('periode_id', $curr_periode_id);
+      $sql4            = "SELECT periode_name||' [Start : '||to_char(periode_start,'dd-Mon-yyyy hh24:mi:ss')||']',periode_id FROM periode_tarif ORDER BY periode_start DESC";
+      $rs4         = $base->dbQuery($sql4);
+      $cmb_periode = $rs4->getMenu2('periode_id', $periode_id, false, false, 0, 'id="periode_id" class="textbox" onchange="window.location.replace(\'?mod=' . $mod . '&cmd=operasi_tarif&ttid=\'+document.getElementById(\'ttid\').value+\'&fgid=\'+document.getElementById(\'fgid\').value+\'&periode_id=\'+document.getElementById(\'periode_id\').value+\'&nm_tindakan=' . $nm_tindakan . '&orjid=1&orkid=1&otdkid=' . $otdkid . '&from=' . $from . '&' . MYSID . '\')" ');
+
+      $tpl->Assign(array(
+          'Periode'    => $base->getLang('Periode'),
+          'CMBPERIODE' => $cmb_periode,
+          'PERIODE_ID' => $periode_id,
+      ));
+
+      $sql_cb = "select ttname,ttid from tariff_type";
+      $rs_cb  = $base->dbquery($sql_cb);
+
+      $cbtipetarif = $rs_cb->getmenu2('ttid', $ttid, false, false, 0, 'class="textbox" id="ttid" onchange="window.location.replace(\'?mod=' . $mod . '&cmd=operasi_tarif&ttid=\'+document.getElementById(\'ttid\').value+\'&fgid=\'+document.getElementById(\'fgid\').value+\'&periode_id=\'+document.getElementById(\'periode_id\').value+\'&nm_tindakan=' . $nm_tindakan . '&orjid=1&orkid=1&otdkid=' . $otdkid . '&from=' . $from . '&' . MYSID . '\')" ');
+
+      $sql_cbFG = "select fgname,fgid from firm_group ORDER BY fgid";
+      $cbFG     = $base->dbquery($sql_cbFG);
+
+      $cbFirmGroup = $cbFG->getMenu2('fgid', $fgid, false, false, 0, 'class="textbox" id="fgid" onChange="window.location.replace(\'?mod=' . $mod . '&cmd=operasi_tarif&ttid=\'+document.getElementById(\'ttid\').value+\'&fgid=\'+this.value+\'&periode_id=\'+document.getElementById(\'periode_id\').value+\'&nm_tindakan=' . $nm_tindakan . '&orjid=1&orkid=1&otdkid=' . $otdkid . '&from=' . $from . '&' . MYSID . '\')"');
+      $rsdr        = $base->dbquery("SELECT a.*, b.nama as jenis_or FROM or_tindakan a, or_jenis b WHERE a.orjid = b.orjid AND a.otdkid = " . $otdkid . " ");
+
+      $tpl->assign(array(
+          'TITLE'           => $base->getLang('Tarif Tindakan Operasi'),
+
+          'OTDKID'          => $otdkid,
+
+          'JENIS_OPERASI'   => $base->getLang('Jenis Operasi'),
+          'VJENIS_OPERASI'  => $rsdr->fields['jenis_or'],
+
+          'NAMA_TINDAKAN'   => $base->getLang('Nama Tindakan Operasi'),
+          'VNAMA_TINDAKAN'  => $nm_tindakan,
+
+          'TIPE_TARIF'      => $base->getLang('Tarif Dokter'), //Tipe Tarif'),
+          'VTIPE_TARIF' => $cbtipetarif,
+
+          'FIRM_GROUP'      => $base->getLang('Tarif Group Perusahaan'),
+          'VFIRM_GROUP'     => $cbFirmGroup,
+
+          'COSTDR'          => $base->getLang('Dokter'),
+          'SALESRS'         => $base->getLang('R.S.'),
+          'TOTAL'           => $base->getLang('Total'),
+
+          'DOKTER'          => $base->getLang('Dokter'),
+
+          'DR OPERATOR'     => $base->getLang('Dokter Operator'),
+          'DR ASS OPERATOR' => $base->getLang('Ass. Dokter Operator'),
+          'DR ANASTESI'     => $base->getLang('Dokter Anastesi'),
+          'DR ASS ANASTESI' => $base->getLang('Ass. Dokter Anastesi'),
+          'DR RESUSITASI'   => $base->getLang('Dokter Resusitasi'),
+
+          'DOKTER TAMBAHAN' => $base->getLang('Dokter Tambahan'),
+
+          'Nama Kelas'      => $base->getLang('Nama Kelas'),
+          'VNM_DR1_TAGIH'   => ($rsdr->fields['nama_dokter_1'] == '') ? $base->getLang('Dokter 1') : $rsdr->fields['nama_dokter_1'],
+          'VNM_DR2_TAGIH'   => ($rsdr->fields['nama_dokter_2'] == '') ? $base->getLang('JP RR') : $rsdr->fields['nama_dokter_2'],
+          'VNM_DR3_TAGIH'   => ($rsdr->fields['nama_dokter_3'] == '') ? $base->getLang('Perawat NICU') : $rsdr->fields['nama_dokter_3'],
+          'VNM_DR4_TAGIH'   => ($rsdr->fields['nama_dokter_4'] == '') ? $base->getLang('Dokter 4') : $rsdr->fields['nama_dokter_4'],
+          'VNM_DR5_TAGIH'   => ($rsdr->fields['nama_dokter_5'] == '') ? $base->getLang('Dokter 5') : $rsdr->fields['nama_dokter_5'],
+
+          'RUANG OPERASI'   => $base->getLang('Ruang Operasi'),
+          'PEMAKAIAN ALAT'  => $base->getLang('Pemakaian Alat'),
+
+          'SUBMIT'          => $base->getLang('Submit'),
+          'CANCEL'          => $base->getLang('Batal'),
+      ));
+
+      $sql = "SELECT * , a.hcid as valhcid
+        FROM hotel_class a
+            LEFT JOIN or_tarif_standard b ON a.hcid = b.hcid AND b.otdkid = " . $otdkid . " AND ttid = " . $ttid . " AND fgid = " . $fgid . "
+                  AND b.periode_id = " . $periode_id . "
+        WHERE a.is_delete IS NOT TRUE --AND a.hcid <> 0
+        ORDER BY a.hcid";
+      $rs = $base->dbquery($sql);
+      $no = 0;
+      while (!$rs->EOF) {
+
+          $sales_rs_op = $rs->fields['sales_rs'] - $rs->fields['cost_jp'] - $rs->fields['sales_bahp'] - $rs->fields['cost_other'];
+
+          // DOKTER UTAMA
+          $tpl->assignDynamic('rowdr', array(
+              'HCID'       => $rs->fields['valhcid'],
+
+              'VKELAS'     => $rs->fields['class_name'],
+
+              'VDROP'      => round($rs->fields['cost_dr']),
+              'VRSOP'      => $sales_rs_op,
+              'VJPOP'      => round($rs->fields['cost_jp']),
+              'VBAHPOP'    => round($rs->fields['sales_bahp']),
+              'VOTHEROP'   => round($rs->fields['cost_other']),
+              'VTOTOP'     => round($rs->fields['cost_dr'] + $rs->fields['sales_rs']),
+
+              'VDRASOP'    => round($rs->fields['cost_dr_ass']),
+              'VRSASOP'    => round($rs->fields['sales_rs_ass']),
+              'VTOTASOP'   => round($rs->fields['cost_dr_ass'] + $rs->fields['sales_rs_ass']),
+
+              'VDRANAS'    => round($rs->fields['cost_dr_anas']),
+              'VRSANAS'    => round($rs->fields['sales_rs_anas']),
+              'VTOTANAS'   => round($rs->fields['cost_dr_anas'] + $rs->fields['sales_rs_anas']),
+
+              'VDRASANAS'  => round($rs->fields['cost_dr_ass_anas']),
+              'VRSASANAS'  => round($rs->fields['sales_rs_ass_anas']),
+              'VTOTASANAS' => round($rs->fields['cost_dr_ass_anas'] + $rs->fields['sales_rs_ass_anas']),
+
+          ));
+          $tpl->parseConcatDynamic('rowdr');
+          // DOKTER TAMBAHAN
+          $tpl->assignDynamic('rowdrtambah', array(
+              'HCID'    => $rs->fields['valhcid'],
+              'VKELAS'  => $rs->fields['class_name'],
+
+              'VDR1'    => round($rs->fields['cost_dr1']),
+              'VRS1'    => round($rs->fields['sales_rs1']),
+              'VTOT1'   => round($rs->fields['cost_dr1'] + $rs->fields['sales_rs1']),
+              'VDR2'    => round($rs->fields['cost_dr2']),
+              'VRS2'    => round($rs->fields['sales_rs2']),
+              'VTOT2'   => round($rs->fields['cost_dr2'] + $rs->fields['sales_rs2']),
+
+              'VDR3'    => round($rs->fields['cost_dr3']),
+              'VRS3'    => round($rs->fields['sales_rs3']),
+              'VTOT3'   => round($rs->fields['cost_dr3'] + $rs->fields['sales_rs3']),
+
+              'VDR4'    => round($rs->fields['cost_dr4']),
+              'VRS4'    => round($rs->fields['sales_rs4']),
+              'VTOT4'   => round($rs->fields['cost_dr4'] + $rs->fields['sales_rs4']),
+
+              'VDR5'    => round($rs->fields['cost_dr5']),
+              'VRS5'    => round($rs->fields['sales_rs5']),
+              'VTOT5'   => round($rs->fields['cost_dr5'] + $rs->fields['sales_rs5']),
+
+              'VDRRES'  => round($rs->fields['cost_dr_res']),
+              'VRSRES'  => round($rs->fields['sales_rs_res']),
+              'VTOTRES' => round($rs->fields['cost_dr_res'] + $rs->fields['sales_rs_res']),
+
+          ));
+          $tpl->parseConcatDynamic('rowdrtambah');
+
+          // RUANGAN DAN ALAT
+          $tpl->assignDynamic('rowruang', array(
+              'VNO'      => $no++,
+              'HCID'     => $rs->fields['valhcid'],
+              'VKELAS'   => $rs->fields['class_name'],
+
+              // 'VDRRES'    =>round($rs->fields['cost_dr_res']),
+              // 'VRSRES'    =>round($rs->fields['sales_rs_res']),
+              // 'VTOTRES'   =>round($rs->fields['cost_dr_res'] + $rs->fields['sales_rs_res']),
+
+              'VTOTROP'  => round($rs->fields['tarif_kamar']),
+              'VTOTKSO'  => round($rs->fields['kso']),
+
+              'VDRALAT'  => round($rs->fields['cost_dr_alat']),
+              'VRSALAT'  => round($rs->fields['sales_rs_alat']),
+              'VTOTALAT' => round($rs->fields['cost_dr_alat'] + $rs->fields['sales_rs_alat']),
+          ));
+          $tpl->parseConcatDynamic('rowruang');
+
+          $rs->movenext();
+      }
+
+      $tpl->echoParsedPage();
+      die();
     } /*}}}*/
 }
 ?>

@@ -747,8 +747,6 @@
         $penjamin = 0;
       }
 
-     if($this->get_var('show_soap') == 1) $tpl->assign('SHOW_SOAP', 1);
-
       $data_regis = $base->dbQuery("SELECT is_inpatient, current_dept_nr FROM regpatient WHERE regpid = $regpid");
       $dept = $data_regis->fields['current_dept_nr'];
       $inpatient = $data_regis->fields['is_inpatient'];
@@ -912,6 +910,8 @@
       $r_ages = $base->dbgetone($sq_ages);
 
       $ages       = $r_ages;
+
+      if ($this->get_var('show_soap') == 1) $tab = 'tabSOAP';
 
       # set javascript variable
       echo "<script>
@@ -6485,9 +6485,17 @@ if($cek_konfirm == 't'){
       # validate_token();
 
       $regpid = intval($this->get_var('regpid'));
+      $pid = intval($this->get_var('pid'));
+      $is_all = $this->get_var('all') == 't';
 
-      if ( !$regpid )
+      if ( !$regpid && !$is_all )
         die(json_encode(array('success'=>false, 'msg'=>'regpid kosong')));
+      if ( $is_all && !$pid )
+        die(json_encode(array('success'=>false, 'msg'=>'pid kosong')));
+
+			$addSQL = "";
+      if ($regpid && !$is_all) $addSQL .= " AND b.regpid = $regpid";
+      if ($pid && $is_all) $addSQL .= " AND b.pid = $pid";
 
       $sql = "SELECT to_char(a.create_time,'YYYY-MM-dd HH24:MI') as tgl_input
                 , to_char(a.diag_date,'YYYY-MM-dd HH24:MI') as tgl
@@ -6497,8 +6505,9 @@ if($cek_konfirm == 't'){
                 , CASE WHEN a.shift = '1' THEN 'Pagi' WHEN a.shift = '2' THEN 'Siang' WHEN a.shift = '3' THEN 'Malam' END as shift 
                 , to_char(a.diag_date,'HH24:MI') as jam
                 , a.odid,a.doctor_id
-              FROM ops_diagnosa a,regpatient b 
-              WHERE a.regpid = b.regpid AND a.is_perawat = 't' AND b.regpid = '$regpid'
+								, b.no_reg, c.name_formal
+              FROM ops_diagnosa a,regpatient b, department c
+              WHERE a.regpid = b.regpid AND b.current_dept_nr = c.did AND a.is_perawat = 't' $addSQL
               ORDER BY a.diag_date";
       $rs = $base->dbQuery($sql);
 
@@ -6518,6 +6527,8 @@ if($cek_konfirm == 't'){
 				}
         $data[] = array(
           $rs->fields['tgl_input'],
+          $rs->fields['no_reg'],
+          $rs->fields['name_formal'],
           $rs->fields['tgl'],
           nl2br($rs->fields['diagnosa']),
           $rs->fields['perawat'],
@@ -6793,6 +6804,7 @@ if($cek_konfirm == 't'){
             $coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE did = 23 AND mytype = 'consult_in'");
             $coaid_cost   = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE did = 23 AND mytype = 'consult_in'");
             $coaid_charges  = $base->dbgetone("SELECT coaid_provision FROM department_coa WHERE did = 23 AND mytype = 'consult_in'");
+						$coaid_doctor  = $base->dbgetone("SELECT coaid_doctor FROM department_coa WHERE did = 23 AND mytype = 'consult_in'");
             $konsultasi = 'Konsultasi';
           }
           else
@@ -6800,6 +6812,7 @@ if($cek_konfirm == 't'){
             $coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE did = 23 AND mytype = 'treatment_in'");
             $coaid_cost   = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE did = 23 AND mytype = 'treatment_in'");
             $coaid_charges  = $base->dbgetone("SELECT coaid_provision FROM department_coa WHERE did = 23 AND mytype = 'treatment_in'");
+						$coaid_doctor  = $base->dbgetone("SELECT coaid_doctor FROM department_coa WHERE did = 23 AND mytype = 'treatment_in'");
             $konsultasi = 'Treatment';
           }
           
@@ -6814,6 +6827,7 @@ if($cek_konfirm == 't'){
             $coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE did = 23 AND mytype = 'consult_out'");
             $coaid_cost   = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE did = 23 AND mytype = 'consult_out'");
             $coaid_charges  = $base->dbgetone("SELECT coaid_provision FROM department_coa WHERE did = 23 AND mytype = 'consult_out'");
+						$coaid_doctor  = $base->dbgetone("SELECT coaid_doctor FROM department_coa WHERE did = 23 AND mytype = 'consult_out'");
             $konsultasi = 'Konsultasi';
           }
           else
@@ -6821,6 +6835,7 @@ if($cek_konfirm == 't'){
             $coaid = $base->dbgetone("SELECT coaid FROM department_coa WHERE did = 23 AND mytype = 'treatment_out'");
             $coaid_cost   = $base->dbgetone("SELECT coaid_cost FROM department_coa WHERE did = 23 AND mytype = 'treatment_out'");
             $coaid_charges  = $base->dbgetone("SELECT coaid_provision FROM department_coa WHERE did = 23 AND mytype = 'treatment_out'");
+						$coaid_doctor  = $base->dbgetone("SELECT coaid_doctor FROM department_coa WHERE did = 23 AND mytype = 'treatment_out'");
             $konsultasi = 'Treatment';
           }
           
@@ -6876,6 +6891,7 @@ if($cek_konfirm == 't'){
         $rec["coaid_cost_jp"]     =   $coaid_cost_jp ;
         $rec["coaid_cost_other"]  =   $coaid_cost_other;
         $rec["coaid_sales_bahp"]  =   $coaid_sales_bahp;
+				$rec["coaid_doctor"]      =   $coaid_doctor;
         
         $sql = "SELECT * FROM bill_patient_row WHERE 1=2";
         $rs = $base->dbquery($sql);
@@ -10192,9 +10208,10 @@ if($cek_konfirm == 't'){
 
 			$tpl->defineDynamicBlock(array('row'));
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-			$sql = "SELECT pid, get_name(pid) AS nama_pasien, peid, tgl_janji, dsid, did, doctor_id,
-					get_department_name(did) AS dept_name, get_name(doctor_id) AS doctor_name
-				FROM perjanjian WHERE pid = {$pid} AND tipe_janji = 0 AND tgl_janji::date >= now()::date";
+			$sql = "SELECT a.pid, get_name(a.pid) AS nama_pasien, a.peid, a.tgl_janji, a.dsid, a.did, a.doctor_id,
+          get_department_name(a.did) AS dept_name, get_name(a.doctor_id) AS doctor_name,b.no_surat,b.jns_kontrol
+        FROM perjanjian a LEFT JOIN vclaim_rencana_kontrol_inap b ON (a.kode_booking_jkn = b.kode_booking_jkn)
+        WHERE a.pid = {$pid} AND a.tipe_janji = 0 AND a.tgl_janji::date >= now()::date";
 			$rs = $base->dbQuery($sql);
 			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
@@ -10209,6 +10226,9 @@ if($cek_konfirm == 't'){
 					'DID' => $rs->fields['dept_name'],
 					'VTXT' => "Perjanjian Rawat Jalan pada {$tgl} ke dokter {$rs->fields['doctor_name']}",
 					'VDATA' => base64_encode(json_encode($rs->fields)),
+					'VNO_SURAT' => $rs->fields['no_surat'],
+          'VJNS_KONTROL' => $rs->fields['jns_kontrol'],
+          'DISP_SURKON' => ($rs->fields['no_surat']) ? '' : 'display:none',
 				));
 				$tpl->parseConcatDynamic('row');
 				$rs->moveNext();

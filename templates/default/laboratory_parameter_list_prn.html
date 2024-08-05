@@ -1,0 +1,39 @@
+<!-- START: laboratory_parameter_list_prn.html -->
+<div id="previews">
+	<h2 class="bdr">
+		{TITLE_LIST}
+	</h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr align="center">
+				<th width="5px">No.</th>
+        <th width="5%" align="center">KODE</th>
+        <th width="5%" align="center">GROUP</th>
+        <th align="center">{NAMA_PARAM}</th>
+        <th width="20%" align="center">{KETERANGAN}</th>
+        <th width="5%" align="center">KODE LIS</th>
+        <th width="2%" align="center">HEADER</th>
+        <th width="2%" align="center">TEST</th>
+        <th align="center">{{Riwayat Terakhir Ubah Tarif}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+        <td align="center">{VNO}</td>
+        <td align="left">{VLPID}</td>
+        <td align="left">{VGROUP}</td>
+        <td align="left">{VNAMA_PARAM}</td>
+        <td align="left">{VKETERANGAN}&nbsp;</td>
+        <td align="left">{VKODE_LIS}&nbsp;</td>
+        <td align="left">{VIS_HEADER}&nbsp;</td>
+        <td align="left">{VIS_TEST}&nbsp;</td>
+        <td align="center"><b>{VHISTORY_EDIT}</b></td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: laboratory_parameter_list_prn.html -->
