@@ -78,10 +78,10 @@ $(document).ready(function() {
 											<input class="form-control" type="hidden" myid="check_cara" name="regnum" value="{regnum}">
 											<input id="save_draft" class="btn btn-primary" type="button"
 												onClick="AskepForm.saveAskep('draft', '{caller}');" 
-												style="display: none;" value=" Save Draft "> </input>
+												value=" Save Draft "> </input>
 											<input id="save_final" name="save_final" class="btn btn-primary" type="button" 
 												onClick="AskepForm.saveAskep('final', '{caller}');" 
-												value=" Save "> </input>
+												value=" Save Final "> </input>
 											<input class="btn btn-default" type="button" 
 												onClick="showHistory('templates/v5/modules/patient/patient_medical_document/?cmd=historyAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))" 
 												value=" History "> </input>
