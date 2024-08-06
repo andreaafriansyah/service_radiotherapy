@@ -68,14 +68,15 @@ class farmasi_kfa_updol extends Farmasi {
                   $record['kode_brg'] = $myrow[1];
                   $record['nama_brg'] = $myrow[2];
                   $record['komposisi'] = $myrow[3];
-                  $record['kode_satuan'] = $myrow[4];
-                  $record['kfa_bza'] = $myrow[5];
-                  $record['kfa_pov'] = $myrow[6];
-                  $record['kfa_poa'] = $myrow[7];
-                  $record['kfa_poak'] = $myrow[8];
-                  $record['kfa_form_code'] = $myrow[9];
-                  $record['kfa_form_display'] = $myrow[10];
-                  $record['route'] = $myrow[11];
+                  $record['komposisi_d'] = $myrow[4];
+                  $record['kode_satuan'] = $myrow[5];
+                  $record['kfa_bza'] = $myrow[6];
+                  $record['kfa_pov'] = $myrow[7];
+                  $record['kfa_poa'] = $myrow[8];
+                  $record['kfa_poak'] = $myrow[9];
+                  $record['kfa_form_code'] = $myrow[10];
+                  $record['kfa_form_display'] = $myrow[11];
+                  $record['route'] = $myrow[12];
 
                   // Validasi mandatory
                   if ($myrow[1] == "") {
@@ -145,14 +146,15 @@ class farmasi_kfa_updol extends Farmasi {
           $objPHPExcel->getActiveSheet()->setCellValue("A" . $myidx, $rs->fields['kode_brg']);
           $objPHPExcel->getActiveSheet()->setCellValue("B" . $myidx, $rs->fields['nama_brg']);
           $objPHPExcel->getActiveSheet()->setCellValue("C" . $myidx, $rs->fields['komposisi']);
-          $objPHPExcel->getActiveSheet()->setCellValue("D" . $myidx, $rs->fields['kode_satuan']);
-          $objPHPExcel->getActiveSheet()->setCellValue("E" . $myidx, $rs->fields['kfa_bza']);
-          $objPHPExcel->getActiveSheet()->setCellValue("F" . $myidx, $rs->fields['kfa_pov']);
-          $objPHPExcel->getActiveSheet()->setCellValue("G" . $myidx, $rs->fields['kfa_poa']);
-          $objPHPExcel->getActiveSheet()->setCellValue("H" . $myidx, $rs->fields['kfa_poak']);
-          $objPHPExcel->getActiveSheet()->setCellValue("I" . $myidx, $rs->fields['kfa_form_code']);
-          $objPHPExcel->getActiveSheet()->setCellValue("J" . $myidx, $rs->fields['kfa_form_display']);
-          $objPHPExcel->getActiveSheet()->setCellValue("K" . $myidx, $rs->fields['route']);
+          $objPHPExcel->getActiveSheet()->setCellValue("D" . $myidx, $rs->fields['komposisi_d']);
+          $objPHPExcel->getActiveSheet()->setCellValue("E" . $myidx, $rs->fields['kode_satuan']);
+          $objPHPExcel->getActiveSheet()->setCellValue("F" . $myidx, $rs->fields['kfa_bza']);
+          $objPHPExcel->getActiveSheet()->setCellValue("G" . $myidx, $rs->fields['kfa_pov']);
+          $objPHPExcel->getActiveSheet()->setCellValue("H" . $myidx, $rs->fields['kfa_poa']);
+          $objPHPExcel->getActiveSheet()->setCellValue("I" . $myidx, $rs->fields['kfa_poak']);
+          $objPHPExcel->getActiveSheet()->setCellValue("J" . $myidx, $rs->fields['kfa_form_code']);
+          $objPHPExcel->getActiveSheet()->setCellValue("K" . $myidx, $rs->fields['kfa_form_display']);
+          $objPHPExcel->getActiveSheet()->setCellValue("L" . $myidx, $rs->fields['route']);
           $myidx++;
           $rs->movenext();
       }
