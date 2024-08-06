@@ -147,8 +147,12 @@ class farmasi_satuan_obat extends Farmasi
 		$nama = $this->get_var('satuan', '', 'txt');
 		$desc = $this->get_var('desc', '', 'txt');
 		$desc2 = $this->get_var('desc2', '', 'txt');
-		$kode_hl7 = $this->get_var('kode_hl7', '', 'txt');
-		$display_hl7 = $this->get_var('display_hl7', '', 'txt');
+
+		$rs_hl7  = $base->dbQuery("SELECT display_hl7,kode_hl7 || ':' || display_hl7 FROM mst_satuan_hl7 ORDER BY mshl7id");
+		$cb_hl7 =  $rs_hl7->getMenu2('kode_hl7','',false,false,0, 'class="textbox"');
+
+		$parts = $this->get_var('kode_hl7','','txt');
+		$arr_hl7 = explode(':', $parts);
 	
 		$vread='';
 		if($kode!=''  && $this->get_var('main')!='t'){
@@ -179,16 +183,6 @@ class farmasi_satuan_obat extends Farmasi
 		          	$res['status']='failed';
 					$res['message']='Kode Satuan Sudah Ada !!!';
 		      	}
-			elseif ($kode_hl7 == "")
-			{
-				$res['status']='failed';
-				$res['message']='Kode HL7 Harus Di Isi !!!';
-			}
-			elseif ($display_hl7 == "")
-			{
-				$res['status']='failed';
-				$res['message']='Display HL7 Harus Di Isi !!!';
-			}
 					
 				
 		      	else{
@@ -202,7 +196,7 @@ class farmasi_satuan_obat extends Farmasi
 				#$base->db->debug=true;
 				//$sql="insert into mst_satuan(kode_satuan,satuan,\desc,desc2) ;
 				$sql='INSERT INTO "public"."mst_satuan" ("kode_satuan", "satuan", "desc", "desc2", "kode_hl7", "display_hl7")';
-				$sql .=" values('".$kode."','".$nama."','".$desc."','".$desc2."', '".$kode_hl7."', '".$display_hl7."')";
+				$sql .=" values('".$kode."','".$nama."','".$desc."','".$desc2."', '".$arr_hl7[0]."', '".$arr_hl7[1]."')";
 				
 				$rs=$base->dbQuery($sql);
 				if($rs) {
@@ -286,8 +280,7 @@ class farmasi_satuan_obat extends Farmasi
 			'VDESC2'			=> $desc2,
 			'ACT'				=> $this->get_var('act'),
 			'VREAD'				=> $vread,
-			'VKODE_HL7'			=> $kode_hl7,
-			'VDISPLAY_HL7'		=> $display_hl7,
+			'VCB_HL7'			=> $cb_hl7,
 		));
 		$this->tpl = $tpl;
   } /*}}}*/

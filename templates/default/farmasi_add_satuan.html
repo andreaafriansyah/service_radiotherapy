@@ -21,18 +21,6 @@
         return false;
     }
 
-    if(document.getElementById('kode_hl7').value=='') {
-        alert("Kode HL7 belum diisi !");
-        document.getElementById('satuan').focus();
-        return false;
-    }
-
-    if(document.getElementById('display_hl7').value=='') {
-        alert("Display HL7 belum diisi !");
-        document.getElementById('satuan').focus();
-        return false;
-    }
-
     if(confirm("Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?")) {
         document.getElementById('frm_main').submit(); 
 
@@ -102,14 +90,8 @@ function add_gol() {
             </fieldset>
             <fieldset class="fth">
                 <div>
-                    <label>{{Kode HL7}}</label>
-                    <input type="text" name="kode_hl7" id="kode_hl7" value="{VKODE_HL7}" />
-                </div>
-            </fieldset>
-            <fieldset class="fth">
-                <div>
-                    <label>{{Display HL7}}</label>
-                    <input type="text" name="display_hl7" id="display_hl7" value="{VDISPLAY_HL7}" />
+                    <label>{{Satuan HL7}}</label>
+                    {VCB_HL7}
                 </div>
             </fieldset>
         </div>
