@@ -2867,260 +2867,324 @@ class report_top extends report
   }
   /* End add by opan*/
 
-	  function sub_show_all_rekap_kso ($base)
-        {
-                // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	function sub_show_all_rekap_kso ($base)
+	{
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
-                $tpl = $base->_get_tpl('show_all_rekap_kso.html');
+		$tpl = $base->_get_tpl('show_all_rekap_kso.html');
 
-                $tgl1 = $this->get_var('mydate', date('d-m-Y'));
-                $tgl2 = $this->get_var('mydate2', date('d-m-Y'));
-                $is_print = $this->get_var('is_print');
+		$tgl1 = $this->get_var('mydate', date('d-m-Y'));
+		$tgl2 = $this->get_var('mydate2', date('d-m-Y'));
+		$is_print = $this->get_var('is_print');
+		$is_excel = $this->get_var('is_excel');
 
-                if ($is_print == 't')
-                {
-                        /*if ($this->S['userdata']->pid == 1)
-                        {
-                                $tpl = $base->_get_tpl('show_all_rekap_kso_print_admin.html');
-                        }
-                        else
-                        {*/
-                                $tpl = $base->_get_tpl('show_all_rekap_kso_print.html');
-                        // }
-                }
+		if ($is_print == 't') {
+			$tpl = $base->_get_tpl('show_all_rekap_kso_print.html');
+		} else if ($this->get_var('is_email') == 't') {
+			$tpl = $base->_get_tpl('show_all_rekap_kso_email.html');
+			$is_excel = 't';
+		} else if ($is_excel == 't') {
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=laporan_pasien_kso.xls');
+			$this->no_format_money = true;
+			$tpl = $base->_get_tpl('show_all_rekap_kso_excel.html');
+		}
 
-                $tpl->defineDynamicBlock(array('row_kunjungan', 'row_kunjungan_dept', 'row_kunjungan_class'));
-                $is_admin1 = $_SESSION['userdata']->pid == 1 ? '' : 'none';
-                $is_admin_col1 = $_SESSION['userdata']->pid == 1 ? 5 : 3;
+		$tipe_filter = $this->get_var('tipe_filter', 'per-hari');
+		$hari = $this->get_var('hari', date('d-m-Y'));
+		$tgl1 = $this->get_var('mydate', date('01-m-Y'));
+    $tgl2 = $this->get_var('mydate2', date('t-m-Y'));
+		$m = $this->get_var('m', date('m'));
+		$y = $this->get_var('y', date('Y'));
+		$dp = new dateparse;
 
-                $arr_kunjungan = array(
-                        'f'     => array(
-                                'name'  => 'RAWAT JALAN',
-                                'color' => 'aquamarine',
-                        ),
+    $addSQL = "";
+		$periodetxt = "";
+		switch($tipe_filter) {
+			case 'per-hari':
+				$addSQL .= " AND b.reg_date::date = '{$hari}'::date";
+				$periodetxt = 'Tanggal '.$hari;
+				$periode_email = 'tanggal '.ucfirst(date('d F Y', strtotime($hari)));
+				break;
+			case 'per-bulan':
+				$fdate = strtotime($y.'-'.$m.'-01');
+				$fstart = date('Y-m-01', $fdate);
+				$fend = date('Y-m-t', $fdate);
+				$addSQL .= " AND b.reg_date::date BETWEEN '{$fstart}'::date AND '{$fend}'::date";
+				$periodetxt = $fstart.' - '.$fend;
+				$periode_email = 'bulan '.date('F', $fdate).' tahun '.date('Y', $fdate);
+				break;
+			case 'per-periode':
+				$addSQL .= " AND b.reg_date::date BETWEEN '{$tgl1}'::date AND '{$tgl2}'::date";
+				$periodetxt = $tgl1.' - '.$tgl2;
+				$periode_email = 'bulan '.date('F', strtotime($tgl1)).' tahun '.date('Y', strtotime($tgl1));
+				break;
+			default:
+				$addSQL .= " AND 1=2";
+				break;
+		}
 
-                        't'     => array(
-                                'name'  => 'RAWAT INAP',
-                                'color' => 'orange',
-                        ),
-                );
+		$tpl->assign(array(
+			'tipe_filter' => $tipe_filter,
+			'hari' => $this->get_var('hari', $tgl1),
+			'CMB_BULAN' => $dp->get_combo_option_month_long($m),
+			'CMB_TAHUN' => $dp->get_combo_option_year($y, date('Y')-3, date('Y')),
+			'periode' => $periodetxt,
+			'periode_email' => $periode_email,
+		));
 
-                $arr_jaminan = array(
-                        1       => 'BPJS',
-                        2       => 'UMUM & ASURANSI',
-                       // 3       => 'ASURANSi'
-                );
-                $tarif_kso = array(
-                        // Rawat Jalan
-                        'f' => array(
-                                '1'     => 2000, // BPJS
-                                '2'     => 3500, // Umum
-                               // '3'     => 3500 // Asuransi
-                        ),
+		$this->info_rs($base, $tpl);
 
-                        // Rawat Inap
-                        't' => array(
-                                '1'     => 2000, // BPJS
-                                '2'     => 3500, // Umum
-                                //'3'     => 3500 // Asuransi
-                        ),
-                );
+		$tpl->defineDynamicBlock(array('row_kunjungan', 'row_kunjungan_dept', 'row_kunjungan_class'));
+		if ($is_excel == 't') {
+			$tpl->assign(array(
+				'row_kunjungan_dept' => '',
+				'row_kunjungan_class' => '',
+			));
+		}
+		$is_admin1 = $_SESSION['userdata']->pid == 1 ? '' : 'none';
+		$is_admin_col1 = $_SESSION['userdata']->pid == 1 ? 5 : 3;
 
-                $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-								$did_facility = intval($base->dbGetOne("SELECT did FROM department WHERE lower(dept_code) = 'facility'"));
+		$arr_kunjungan = array(
+			'f'     => array(
+				'name'  => 'RAWAT JALAN',
+				'color' => 'aquamarine',
+			),
 
-                $sql = "SELECT aa.name_formal, aa.class_name, aa.is_inpatient, aa.urutan, aa.jaminan, SUM(aa.jml) AS jml
-                                                FROM (
-                                                    SELECT c.name_formal, 'RAWAT JALAN' AS class_name, b.is_inpatient, 0 AS urutan,
-                                                        (CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 1 ELSE 2 /*WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 2 ELSE 3*/ END) AS jaminan,
-                                                        COUNT(DISTINCT b.regpid) AS jml
-                                                    FROM regpatient b
-                                                    INNER JOIN person a ON a.pid = b.pid
-                                                    INNER JOIN department c ON c.did = b.current_dept_nr
-                                                    LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
-																										LEFT JOIN bill_patient e ON b.regpid = e.regpid
-                                                    WHERE DATE(b.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
-																											AND b.current_dept_nr NOT IN (57)
-																											AND b.current_dept_nr NOT IN ({$did_facility})
-																											AND b.is_inpatient = 'f' AND b.pid <> 0
-																											AND (CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN e.bpid IS NOT NULL ELSE TRUE END)
-                                                    GROUP BY c.name_formal, b.is_inpatient, jaminan
+			't'     => array(
+				'name'  => 'RAWAT INAP',
+				'color' => 'orange',
+			),
+		);
 
-                                                    UNION ALL
+		$arr_jaminan = array(
+			1       => 'BPJS',
+			2       => 'UMUM & ASURANSI',
+		);
+		$tarif_kso = array(
+			// Rawat Jalan
+			'f' => array(
+				'1'     => 2000, // BPJS
+				'2'     => 3500, // Umum
+			),
 
-                                                    SELECT
-                                                        c.name_formal, f.class_name, b.is_inpatient, f.urutan,
-                                                        (CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 1 ELSE 2/*WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 2 ELSE 3*/ END) AS jaminan,
-                                                        SUM(e.numcount) AS jml
-                                                    FROM regpatient b
-                                                    INNER JOIN person a ON a.pid = b.pid
-                                                    INNER JOIN department c ON c.did = b.current_dept_nr
-                                                    LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
-                                                    --INNER JOIN bill_patient_row e ON b.regpid = e.regpid AND e.bphid = 7
-																										INNER JOIN
-																									  (
-																											SELECT e.regpid, (CASE WHEN SUM(e.numcount) > 3 THEN 3 ELSE  SUM(e.numcount) END) as numcount
-																											FROM bill_patient_row e
-																											JOIN regpatient x ON (e.regpid = x.regpid)
-																											WHERE bphid = 7
-																											AND x.is_inpatient IS TRUE
-																											AND DATE(x.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
-																											GROUP BY e.regpid
-																										) e ON b.regpid = e.regpid
-                                                    LEFT JOIN vhotel_allbed f ON b.current_bed_nr = f.hcid
-                                                    WHERE DATE(b.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') AND b.is_inpatient = 't'
-                                                    GROUP BY c.name_formal, f.class_name, b.is_inpatient, f.urutan, jaminan
-                                                ) aa
-                                                GROUP BY aa.name_formal, aa.class_name, aa.is_inpatient, aa.urutan, aa.jaminan
-                                                ORDER BY aa.is_inpatient, aa.name_formal, aa.urutan";
-                $rs = $base->dbQuery($sql);
+			// Rawat Inap
+			't' => array(
+				'1'     => 2000, // BPJS
+				'2'     => 3500, // Umum
+			),
+		);
 
-                $no = 1;
-                $data_kunjungan = [];
-                $data_kunjungan_dept = $data_kunjungan_class = '';
-                while (!$rs->EOF)
-                {
-                        $data_kunjungan[$rs->fields['is_inpatient']][$rs->fields['jaminan']] += $rs->fields['jml'];
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$did_facility = intval($base->dbGetOne("SELECT did FROM department WHERE lower(dept_code) = 'facility'"));
 
-                        if ($rs->fields['is_inpatient'] == 'f')
-                                $data_kunjungan_dept[$rs->fields['name_formal']][$rs->fields['jaminan']] += $rs->fields['jml'];
+		$sql = "SELECT aa.name_formal, aa.class_name, aa.is_inpatient, aa.urutan, aa.jaminan, SUM(aa.jml) AS jml
+			FROM (
+				SELECT c.name_formal, 'RAWAT JALAN' AS class_name, b.is_inpatient, 0 AS urutan,
+					(CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 1 ELSE 2 /*WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 2 ELSE 3*/ END) AS jaminan,
+					COUNT(DISTINCT b.regpid) AS jml
+				FROM regpatient b
+				INNER JOIN person a ON a.pid = b.pid
+				INNER JOIN department c ON c.did = b.current_dept_nr
+				LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
+				LEFT JOIN bill_patient e ON b.regpid = e.regpid
+				WHERE 1=1
+					AND b.current_dept_nr NOT IN (57)
+					AND b.current_dept_nr NOT IN ({$did_facility})
+					AND b.is_inpatient = 'f' AND b.pid <> 0
+					AND (CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN e.bpid IS NOT NULL ELSE TRUE END)
+					$addSQL
+				GROUP BY c.name_formal, b.is_inpatient, jaminan
+				UNION ALL
+				SELECT
+					c.name_formal, f.class_name, b.is_inpatient, f.urutan,
+					(CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 1 ELSE 2/*WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 2 ELSE 3*/ END) AS jaminan,
+					SUM(e.numcount) AS jml
+				FROM regpatient b
+				INNER JOIN person a ON a.pid = b.pid
+				INNER JOIN department c ON c.did = b.current_dept_nr
+				LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
+				--INNER JOIN bill_patient_row e ON b.regpid = e.regpid AND e.bphid = 7
+				INNER JOIN (
+					SELECT e.regpid, (CASE WHEN SUM(e.numcount) > 3 THEN 3 ELSE  SUM(e.numcount) END) as numcount
+					FROM bill_patient_row e
+					JOIN regpatient b ON (e.regpid = b.regpid)
+					WHERE bphid = 7
+						AND b.is_inpatient IS TRUE
+						$addSQL
+					GROUP BY e.regpid
+				) e ON b.regpid = e.regpid
+				LEFT JOIN vhotel_allbed f ON b.current_bed_nr = f.hcid
+				WHERE 1=1
+					AND b.is_inpatient = 't'
+					$addSQL
+				GROUP BY c.name_formal, f.class_name, b.is_inpatient, f.urutan, jaminan
+			) aa
+			GROUP BY aa.name_formal, aa.class_name, aa.is_inpatient, aa.urutan, aa.jaminan
+			ORDER BY aa.is_inpatient, aa.name_formal, aa.urutan";
+		$rs = $base->dbQuery($sql);
 
-                        if ($rs->fields['is_inpatient'] == 't')
-                                $data_kunjungan_class[$rs->fields['class_name']][$rs->fields['jaminan']] += $rs->fields['jml'];
+		$no = 1;
+		$data_kunjungan = [];
+		$data_kunjungan_dept = $data_kunjungan_class = '';
+		while (!$rs->EOF)
+		{
+			$data_kunjungan[$rs->fields['is_inpatient']][$rs->fields['jaminan']] += $rs->fields['jml'];
 
-                        $rs->MoveNext();
-                }
-								//myprint_r($data_kunjungan_class);
+			if ($rs->fields['is_inpatient'] == 'f')
+			$data_kunjungan_dept[$rs->fields['name_formal']][$rs->fields['jaminan']] += $rs->fields['jml'];
 
-                foreach ($arr_kunjungan as $is_inp => $data)
-                {
-                        $kunjungan_color = $data['color'];
-                        $kunjungan_name = $data['name'];
+			if ($rs->fields['is_inpatient'] == 't')
+			$data_kunjungan_class[$rs->fields['class_name']][$rs->fields['jaminan']] += $rs->fields['jml'];
 
-                        foreach ($arr_jaminan as $idx => $txt)
-                        {
-                                if ($idx == 2)
-                                        $kunjungan_row_empty = '<tr>
-                                                                                                      <td colspan="'.$is_admin_col1.'">&nbsp;</td>
-                                                                                                    </tr>';
-                                else
-                                        $kunjungan_row_empty = '';
+			$rs->MoveNext();
+		}
 
-                                $kunjungan_jml = intval($data_kunjungan[$is_inp][$idx]);
-                                $kunjungan_tarif = $tarif_kso[$is_inp][$idx];
-                                $kunjungan_amount = ($kunjungan_tarif * $kunjungan_jml);
+		foreach ($arr_kunjungan as $is_inp => $data)
+		{
+			$kunjungan_color = $data['color'];
+			$kunjungan_name = $data['name'];
 
-                                $sub_kunjungan_jml += $kunjungan_jml;
-                                $sub_kunjungan_amount += $kunjungan_amount;
+			foreach ($arr_jaminan as $idx => $txt) {
+				if ($idx == 2) {
+					$kunjungan_row_empty = '<tr>
+							<td colspan="'.$is_admin_col1.'">&nbsp;</td>
+						</tr>';
+				} else {
+					$kunjungan_row_empty = '';
+				}
 
-                                $tot_kunjungan_jml += $kunjungan_jml;
-                                $tot_kunjungan_amount += $kunjungan_amount;
+				$kunjungan_jml = intval($data_kunjungan[$is_inp][$idx]);
+				$kunjungan_tarif = $tarif_kso[$is_inp][$idx];
+				$kunjungan_amount = ($kunjungan_tarif * $kunjungan_jml);
 
-                                if ($idx == 2)
-                                {
-                                        $kunjungan_row_sum = '<tr style="background-color: '.$kunjungan_color.';">
-                                                                                        <td colspan="2"><b>TOTAL '.$kunjungan_name.'</b></td>
-                                                                                        <td align="center"><b>'.$sub_kunjungan_jml.'</b></td>
-                                                                                        <td colspan="2" align="right" style="display: '.$is_admin1.'"><b>'.$this->format_money($base, $sub_kunjungan_amount).'</b></td>
-                                                                                            </tr>';
+				$sub_kunjungan_jml += $kunjungan_jml;
+				$sub_kunjungan_amount += $kunjungan_amount;
 
-                                        $sub_kunjungan_jml = $sub_kunjungan_amount = 0;
-                                }
-                                else
-                                        $kunjungan_row_sum = '';
+				$tot_kunjungan_jml += $kunjungan_jml;
+				$tot_kunjungan_amount += $kunjungan_amount;
 
-                                $tpl->assignDynamic('row_kunjungan', array(
-                                        'kunjungan_color'                       => $kunjungan_color,
-                                        'kunjungan_name'                        => $kunjungan_name,
-                                        'kunjungan_jaminan'             => $txt,
-                                        'kunjungan_jml'                         => $kunjungan_jml,
-                                        'kunjungan_tarif'                       => $this->format_money($base, $kunjungan_tarif),
-                                        'kunjungan_amount'              => $this->format_money($base, $kunjungan_amount),
-                                        'kunjungan_row_sum'             => $kunjungan_row_sum,
-                                        'kunjungan_row_empty'   => $kunjungan_row_empty
-                                ));
+				if ($idx == 2) {
+					$kunjungan_row_sum = '<tr style="background-color: '.$kunjungan_color.';">
+							<td colspan="2"><b>TOTAL '.$kunjungan_name.'</b></td>
+							<td align="center"><b>'.$sub_kunjungan_jml.'</b></td>
+							<td colspan="2" align="right" style="display: '.$is_admin1.'"><b>'.$this->format_money($base, $sub_kunjungan_amount).'</b></td>
+						</tr>';
 
-                                $tpl->parseConcatDynamic('row_kunjungan');
-                        }
-                }
+					$sub_kunjungan_jml = $sub_kunjungan_amount = 0;
+				} else {
+					$kunjungan_row_sum = '';
+				}
 
-                $dept_tot = array();
-                if ($data_kunjungan_dept != '')
-                {
-                        foreach ($data_kunjungan_dept as $dept => $data_dept)
-                        {
-                                $dept_jaminan = '';
+				$tpl->assignDynamic('row_kunjungan', array(
+					'kunjungan_color' 		=> $kunjungan_color,
+					'kunjungan_name' 			=> $kunjungan_name,
+					'kunjungan_jaminan' 	=> $txt,
+					'kunjungan_jml' 			=> $kunjungan_jml,
+					'kunjungan_tarif' 		=> $this->format_money($base, $kunjungan_tarif),
+					'kunjungan_amount' 		=> $this->format_money($base, $kunjungan_amount),
+					'kunjungan_row_sum' 	=> $kunjungan_row_sum,
+					'kunjungan_row_empty' => $kunjungan_row_empty,
+				));
 
-                                foreach ($arr_jaminan as $k => $v)
-                                {
-                                        $dept_jml = intval($data_dept[$k]);
-                                        $dept_tot[$k] += $dept_jml;
+				$tpl->parseConcatDynamic('row_kunjungan');
+			}
+		}
 
-                                        $dept_jaminan .= '<td align="center">'.$dept_jml.'</td>';
-                                }
+		$dept_tot = array();
+		if ($data_kunjungan_dept != '' && $is_excel != 't')
+		{
+			foreach ($data_kunjungan_dept as $dept => $data_dept)
+			{
+				$dept_jaminan = '';
 
-                                $tpl->assignDynamic('row_kunjungan_dept', array(
-                                        'dept'                                  => $dept,
-                                        'dept_jaminan'  => $dept_jaminan,
-                                ));
+				foreach ($arr_jaminan as $k => $v)
+				{
+					$dept_jml = intval($data_dept[$k]);
+					$dept_tot[$k] += $dept_jml;
 
-                                $tpl->parseConcatDynamic('row_kunjungan_dept');
-                        }
-                }
-                else
-                        $tpl->assign('row_kunjungan_dept', '<tr><td colspan="4" align="center">Data Kosong</td></tr>');
+					$dept_jaminan .= '<td align="center">'.$dept_jml.'</td>';
+				}
 
-                $class_tot = array();
-                if ($data_kunjungan_class != '')
-                {
-                        foreach ($data_kunjungan_class as $class => $data_class)
-                        {
-                                $class_jaminan = '';
+				$tpl->assignDynamic('row_kunjungan_dept', array(
+					'dept' 					=> $dept,
+					'dept_jaminan' 	=> $dept_jaminan,
+				));
 
-                                foreach ($arr_jaminan as $k => $v)
-                                {
-                                        $class_jml = intval($data_class[$k]);
-                                        $class_tot[$k] += $class_jml;
+				$tpl->parseConcatDynamic('row_kunjungan_dept');
+			}
+		}
+		else
+		{
+			$tpl->assign('row_kunjungan_dept', '<tr><td colspan="4" align="center">Data Kosong</td></tr>');
+		}
 
-                                        $class_jaminan .= '<td align="center">'.$class_jml.'</td>';
-                                }
+		$class_tot = array();
+		if ($data_kunjungan_class != '' && $is_excel != 't')
+		{
+			foreach ($data_kunjungan_class as $class => $data_class)
+			{
+				$class_jaminan = '';
 
-                                $tpl->assignDynamic('row_kunjungan_class', array(
-                                        'class'                                 => $class,
-                                        'class_jaminan' => $class_jaminan,
-                                ));
+				foreach ($arr_jaminan as $k => $v)
+				{
+					$class_jml = intval($data_class[$k]);
+					$class_tot[$k] += $class_jml;
 
-                                $tpl->parseConcatDynamic('row_kunjungan_class');
-                        }
-                }
-                else
-                        $tpl->assign('row_kunjungan_class', '<tr><td colspan="4" align="center">Data Kosong</td></tr>');
+					$class_jaminan .= '<td align="center">'.$class_jml.'</td>';
+				}
 
-                $thead_jaminan = $tot_dept_jaminan = $tot_class_jaminan = '';
-                foreach ($arr_jaminan as $id => $val)
-                {
-                        $thead_jaminan .= '<th style="text-align: center;">'.$val.'</th>';
+				$tpl->assignDynamic('row_kunjungan_class', array(
+					'class' 				=> $class,
+					'class_jaminan' => $class_jaminan,
+				));
 
-                        $tot_dept_jaminan .= '<td align="center"><b>'.intval($dept_tot[$id]).'</b></td>';
+				$tpl->parseConcatDynamic('row_kunjungan_class');
+			}
+		}
+		else
+		{
+			$tpl->assign('row_kunjungan_class', '<tr><td colspan="4" align="center">Data Kosong</td></tr>');
+		}
 
-                        $tot_class_jaminan .= '<td align="center"><b>'.intval($class_tot[$id]).'</b></td>';
-                }
-                $this->_infors($base, $tpl);
+		$thead_jaminan = $tot_dept_jaminan = $tot_class_jaminan = '';
+		foreach ($arr_jaminan as $id => $val)
+		{
+			$thead_jaminan .= '<th style="text-align: center;">'.$val.'</th>';
 
-                $tpl->assign(array(
-                        'tgl1'                                                                  => $tgl1,
-                        'tgl2'                                                                  => $tgl2,
-                        'is_admin1'                                                     => $is_admin1,
-                        'tot_kunjungan_jml'                     => $tot_kunjungan_jml,
-                        'tot_kunjungan_amount'  => $this->format_money($base, $tot_kunjungan_amount),
-                        'thead_jaminan'                                 => $thead_jaminan,
-                        'tot_dept_jaminan'                      => $tot_dept_jaminan,
-                        'tot_class_jaminan'                     => $tot_class_jaminan,
-                        'SID'                                                                           => MYSID
-                ));
+			$tot_dept_jaminan .= '<td align="center"><b>'.intval($dept_tot[$id]).'</b></td>';
 
-                $this->tpl = $tpl;
-        }
+			$tot_class_jaminan .= '<td align="center"><b>'.intval($class_tot[$id]).'</b></td>';
+		}
+		$this->_infors($base, $tpl);
+
+		$hari_array = array(
+			'Minggu',
+			'Senin',
+			'Selasa',
+			'Rabu',
+			'Kamis',
+			'Jumat',
+			'Sabtu',
+		);
+    $hari = $hari_array[date('w')];
+		$tpl->assign(array(
+			'tgl1' 									=> $tgl1,
+			'tgl2' 									=> $tgl2,
+			'is_admin1' 						=> $is_admin1,
+			'tot_kunjungan_jml' 		=> $tot_kunjungan_jml,
+			'tot_kunjungan_amount' 	=> $this->format_money($base, $tot_kunjungan_amount),
+			'txt_kunjungan_amount' 	=> $base->money2string($tot_kunjungan_amount),
+			'thead_jaminan' 				=> $thead_jaminan,
+			'tot_dept_jaminan' 			=> $tot_dept_jaminan,
+			'tot_class_jaminan' 		=> $tot_class_jaminan,
+			'VTGL_NOW' 							=> $hari.', '.$dp->dbtstamp2stringina(date('Y-m-d')),
+			'SID' 									=> MYSID,
+		));
+
+		$this->tpl = $tpl;
+	}
+
         function sub_show_all_detail_kso ($base)
         {
                 // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
@@ -3141,14 +3205,43 @@ class report_top extends report
     }
 
     $tpl->defineDynamicBlock('row');
-                $tgl1 = $this->get_var('mydate', date('01-m-Y'));
-    $tgl2 = $this->get_var('mydate2', date('t-m-Y'));
     $status = $this->get_var('status', 'f');
     $jamin = $this->get_var('jamin');
     $did = $this->get_var('did');
 
+		$tipe_filter = $this->get_var('tipe_filter', 'per-hari');
+		$hari = $this->get_var('hari', date('d-m-Y'));
+		$tgl1 = $this->get_var('mydate', date('01-m-Y'));
+    $tgl2 = $this->get_var('mydate2', date('t-m-Y'));
+		$m = $this->get_var('m', date('m'));
+		$y = $this->get_var('y', date('Y'));
+		$dp = new dateparse;
+		$tpl->assign(array(
+			'tipe_filter' => $tipe_filter,
+			'hari' => $this->get_var('hari', $tgl1),
+			'CMB_BULAN' => $dp->get_combo_option_month_long($m),
+			'CMB_TAHUN' => $dp->get_combo_option_year($y, date('Y')-3, date('Y')),
+		));
+
     $addSQL = "";
     $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		switch($tipe_filter) {
+			case 'per-hari':
+				$addSQL .= " AND b.reg_date::date = '{$hari}'::date";
+				break;
+			case 'per-bulan':
+				$fdate = strtotime($y.'-'.$m.'-01');
+				$fstart = date('Y-m-01', $fdate);
+				$fend = date('Y-m-t', $fdate);
+				$addSQL .= " AND b.reg_date::date BETWEEN '{$fstart}'::date AND '{$fend}'::date";
+				break;
+			case 'per-periode':
+				$addSQL .= " AND b.reg_date::date BETWEEN '{$tgl1}'::date AND '{$tgl2}'::date";
+				break;
+			default:
+				$addSQL .= " AND 1=2";
+				break;
+		}
 
     if ($status == 'f')
       $addSQL .= " AND b.is_inpatient = 'f' AND b.pid <> 0";
@@ -3186,7 +3279,7 @@ class report_top extends report
                                             LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
 																						LEFT JOIN person e ON (b.doctor_id = e.pid)
                                             LEFT JOIN bill_patient f ON b.regpid = f.regpid
-                                            WHERE DATE(b.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+                                            WHERE 1=1
 																							AND b.current_dept_nr NOT IN (57)
 																							AND b.current_dept_nr NOT IN ({$did_facility})
 																							AND b.is_inpatient = 'f' $addSQL
@@ -3316,7 +3409,7 @@ class report_top extends report
       'cmb_status'              => $cmb_status,
 			'cmb_penjamin'  => $cmb_penjamin,
 			'cmb_dept'  => $cmb_dept,
-      'tot_pasien'              => $tot_pasien,
+      'tot_pasien'              => intval($tot_pasien),
       'th_status'                       => $th_status,
       'SID'                             => MYSID,
                 ));
@@ -3358,6 +3451,33 @@ class report_top extends report
       'Sabtu'
     );
 
+		$tipe_filter = $this->get_var('tipe_filter', 'per-hari');
+		$hari = $this->get_var('hari', date('d-m-Y'));
+		$tgl1 = $this->get_var('mydate', date('01-m-Y'));
+    $tgl2 = $this->get_var('mydate2', date('t-m-Y'));
+		$m = $this->get_var('m', date('m'));
+		$y = $this->get_var('y', date('Y'));
+		$dp = new dateparse;
+
+    $addSQL = "";
+		switch($tipe_filter) {
+			case 'per-hari':
+				$addSQL .= " AND b.reg_date::date = '{$hari}'::date";
+				break;
+			case 'per-bulan':
+				$fdate = strtotime($y.'-'.$m.'-01');
+				$fstart = date('Y-m-01', $fdate);
+				$fend = date('Y-m-t', $fdate);
+				$addSQL .= " AND b.reg_date::date BETWEEN '{$fstart}'::date AND '{$fend}'::date";
+				break;
+			case 'per-periode':
+				$addSQL .= " AND b.reg_date::date BETWEEN '{$tgl1}'::date AND '{$tgl2}'::date";
+				break;
+			default:
+				$addSQL .= " AND 1=2";
+				break;
+		}
+
     $hr = date('w', strtotime($tgl_sekarang));
     $hari = $hari_array[$hr];
 		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
@@ -3372,12 +3492,13 @@ class report_top extends report
 			LEFT JOIN department c ON c.did = b.current_dept_nr
 			LEFT JOIN insurance_firm d ON d.ifirm_id = b.ifirm_id
 			LEFT JOIN bill_patient e ON b.regpid = e.regpid
-			WHERE DATE(b.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+			WHERE 1=1
 				AND b.is_inpatient = 'f'
 				AND b.current_dept_nr NOT IN (57)
 				AND b.current_dept_nr NOT IN ({$did_facility})
 				AND b.pid <> 0
 				AND (CASE WHEN b.ifirm_id IN ($ifirm_bpjs) THEN e.bpid IS NOT NULL ELSE TRUE END)
+				$addSQL
 			-- GROUP BY a.pid, nama_pasien, DATE(b.reg_date), c.name_formal, penjamin, b.no_reg, DATE(b.discharge_date)";
     $rs_rajal = $base->dbQuery($sql_rajal);
 
@@ -3399,9 +3520,10 @@ class report_top extends report
 			LEFT JOIN regpatient b ON a.pid = b.pid
 			LEFT JOIN department c ON c.did = b.current_dept_nr
 			LEFT JOIN insurance_firm d ON d.ifirm_id = b.ifirm_id
-			WHERE DATE(b.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+			WHERE 1=1
 				AND b.is_inpatient = 'f'
 				AND b.current_dept_nr NOT IN (57, {$did_facility}) AND b.pid = 0
+				$addSQL
 			-- GROUP BY a.pid, nama_pasien, DATE(b.reg_date), c.name_formal, penjamin, b.no_reg, DATE(b.discharge_date)";
     $rs_otc = $base->dbQuery($sql_otc);
 
@@ -3416,10 +3538,10 @@ class report_top extends report
 		$sql_ranap = "SELECT ROUND(sum(aa.numcount)) AS jml FROM (
 			SELECT e.regpid, (CASE WHEN SUM(e.numcount) > 3 THEN 3 ELSE SUM(e.numcount) END) as numcount
 			FROM bill_patient_row e
-			JOIN regpatient x ON (e.regpid = x.regpid)
+			JOIN regpatient b ON (e.regpid = b.regpid)
 			WHERE bphid = 7
-			AND x.is_inpatient IS TRUE
-			AND DATE(x.reg_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2')
+			AND b.is_inpatient IS TRUE
+			$addSQL
 			GROUP BY e.regpid
 		) aa";
 		$no_ranap = $base->dbGetOne($sql_ranap);

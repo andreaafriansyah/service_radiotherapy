@@ -1,0 +1,64 @@
+<!-- START: show_all_rekap_kso_excel.html -->
+
+<div id="previews">
+		<table width="100%" class="bdr1 pad">
+				<thead>
+					<tr>
+            <th colspan="5">Rekapitulasi Kunjungan Pasien Rawat Inap, Rawat Jalan, OTC</th>
+					</tr>
+					<tr>
+            <th colspan="5">LAPORAN KSO {RS_NAME_LONG} - TERAMEDIK</th>
+					</tr>
+					<tr>
+            <th colspan="5">Periode {periode}</th>
+					</tr>
+						<tr>
+								<th>{{Tipe Pasien}}</th>
+								<th>{{Jaminan}}</th>
+								<th style="text-align: center">{{Jumlah Kunjungan}}</th>
+								<th style="text-align: center; display: {is_admin1};">Rp.</th>
+								<th style="text-align: center; display: {is_admin1};">{{Summary}}</th>
+						</tr>
+				</thead>
+				<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row_kunjungan -->
+						<tr style="background-color: {kunjungan_color};">
+								<td>{kunjungan_name}</td>
+								<td align="center">{kunjungan_jaminan}</td>
+								<td align="center">{kunjungan_jml}</td>
+								<td align="right" style="display: {is_admin1}">{kunjungan_tarif}</td>
+								<td align="right" style="display: {is_admin1}">{kunjungan_amount}</td>
+						</tr>
+						{kunjungan_row_sum}
+						{kunjungan_row_empty}
+						<!-- END DYNAMIC BLOCK: row_kunjungan -->
+
+						<tr>
+								<td colspan="2"><b>{{TOTAL SEMUA}}</b></td>
+								<td align="center"><b>{tot_kunjungan_jml}</b></td>
+								<td colspan="2" align="right" style="display: {is_admin1}"><b>{tot_kunjungan_amount}</b></td>
+						</tr>
+					<tr>
+            <td colspan="5">Berdasarkan perhitungan diatas, maka masih berada di minimum payment sebesar :</td>
+					</tr>
+					<tr>
+            <td colspan="5">{txt_kunjungan_amount}</td>
+					</tr>
+					<tr>
+            <td colspan="5"><b>Payout For Quota : Rp. {tot_kunjungan_amount}</b></td>
+					</tr>
+					<tr>
+            <td colspan="4"></td>
+            <td align="center">
+							<p>{VTGL_NOW}</p>
+							<p>Project Manager</p>
+							<br>
+							<br>
+							<p>Erik Dani Apriadi</p>
+						</td>
+					</tr>
+				</tbody>
+		</table>
+</div>
+
+<!-- END: show_all_rekap_kso_excel.html -->
