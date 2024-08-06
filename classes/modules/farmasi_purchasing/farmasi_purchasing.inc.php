@@ -9377,8 +9377,6 @@ class farmasi_purchasing extends modules
         'VDURASI_PO_GR'       => $durasi_po_grn,
 
         'VKETERANGAN_GRN'     => $rs->fields['keterangan_grn'],
-        'VPRINCIPAL_BRG'      => $rs->fields['principal_brg'],
-        'VKEL_BRG'     				=> $rs->fields['kel_brg'],
 				'VHARGA_GRN' 					=> $this->format_money($base, $rs->fields['harga_grn']),
 				'VSUBTOT_GRN' 				=> $this->format_money($base, $rs->fields['subtot_grn']),
 				'VDISKON_GRN' 				=> $this->format_money($base, $rs->fields['diskon_grn']),
@@ -9415,6 +9413,8 @@ class farmasi_purchasing extends modules
         'VKODE_SATUAN'        => $rs->fields['kode_satuan'],
         'VTGL_SPBGK'          => $rs->fields['tgl_pr'],
         'VKETERANGAN_PR'      => $rs->fields['keterangan_pr'],
+        'VPRINCIPAL_BRG'      => $rs->fields['principal_brg'],
+        'VKEL_BRG'     				=> $rs->fields['kel_brg'],
 
         'VAPPROVAL_PR_1'      => $rs->fields['approval_pr_1'],
         'VAPPROVAL_PR_2'      => $rs->fields['approval_pr_2'],
@@ -9470,6 +9470,20 @@ class farmasi_purchasing extends modules
       $rs->MoveNext();
     }
 
+		$placeholder = array(
+			'VNO', 'VKODE_SPBGK', 'VNAMA_BRG', 'VBANYAK', 'VKODE_SATUAN', 'VKETERANGAN_PR', 'VTGL_SPBGK', 
+			'VAPPROVAL_PR_1', 'VAPPROVAL_PR_2', 'VAPPROVAL_PR_3', 'VAPPROVAL_PR_LAST', 'VKODE_PO', 'VTANGGAL_PO', 
+			'VBANYAK_PO', 'VHARGA_PO', 'VDISKON_PO', 'VDISKON_RP_PO', 'VSUBTOT_PO', 'VPPN_PO', 'VPPNRP_PO', 
+			'VGTOTAL_PO', 'VKETERANGAN_PO', 'VSUPP_PO', 'VAPPROVAL_PO_1', 'VAPPROVAL_PO_2', 'VAPPROVAL_PO_3', 
+			'VDURASI_PR_PO', 'VKODE_PENERIMAAN', 'VTANGGAL_PENERIMAAN', 'VBANYAK_PENERIMAAN', 'VHARGA_GRN', 
+			'VDISKON_GRN', 'VDISKON_RP_GRN', 'VSUBTOT_GRN', 'VPPN_GRN', 'VPPN_RP_GRN', 'VGTOTAL_GRN', 
+			'VKETERANGAN_GRN', 'VDURASI_PO_GR', 'VKEL_BRG', 'VPRINCIPAL_BRG', 
+		);
+		$arr_p = array();
+		foreach($placeholder as $p) {
+			$arr_p[$p] = '';
+		}
+
 		$i = $j = $k = 0;
 		$ia = $ja = $ka = 0;
 		foreach ($group_data as $kode_pr => $pr) {
@@ -9480,26 +9494,46 @@ class farmasi_purchasing extends modules
 					$row_pr = $row_po = $row_grn = 0;
 
 					$tpl2 = null;
-					if ($last_pr !== $kode_pr) {
+					if ($last_pr !== $kode_pr || $kode_pr == '') {
 						$tpl2 = $base->_get_tpl('lead_time_grid_pr.html');
-						$tpl2->assign($pr['data_pr']);
-						$tpl2->assign('rowspan_pr', $pr['grn_count']);
+						if ($kode_pr == '') $tpl2->assign($arr_p);
+						else {
+							$tpl2->assign($pr['data_pr']);
+							$tpl2->assign('rowspan_pr', $pr['grn_count']);
+						}
 					}
 					$tpl->assignDynamic('row', 'row_pr', $tpl2, 'template');
 
 					$tpl2 = null;
-					if ($last_po !== $kode_po) {
+					if ($last_po !== $kode_po || $kode_po == '') {
 						$tpl2 = $base->_get_tpl('lead_time_grid_po.html');
-						$tpl2->assign($po['data_po']);
-						$tpl2->assign('rowspan_po', $po['grn_count']);
+						if ($kode_po == '') $tpl2->assign($arr_p);
+						else {
+							$tpl2->assign($po['data_po']);
+							$tpl2->assign('rowspan_po', $po['grn_count']);
+						}
 					}
 					$tpl->assignDynamic('row', 'row_po', $tpl2, 'template');
 
 					$tpl2 = null;
 					$tpl2 = $base->_get_tpl('lead_time_grid_grn.html');
-					$tpl2->assign($grn['data_grn']);
-					$tpl2->assign('rowspan_grn', 1);
+					if ($kode_grn == '') $tpl2->assign($arr_p);
+					else {
+						$tpl2->assign($grn['data_grn']);
+						$tpl2->assign('rowspan_grn', 1);
+					}
 					$tpl->assignDynamic('row', 'row_grn', $tpl2, 'template');
+
+					$tpl2 = null;
+					if ($last_pr !== $kode_pr || $kode_pr == '') {
+						$tpl2 = $base->_get_tpl('lead_time_grid_more.html');
+						if ($kode_pr == '') $tpl2->assign($arr_p);
+						else {
+							$tpl2->assign($pr['data_pr']);
+							$tpl2->assign('rowspan_pr', $pr['grn_count']);
+						}
+					}
+					$tpl->assignDynamic('row', 'row_more', $tpl2, 'template');
 
 					$tpl->parseConcatDynamic('row');
 
