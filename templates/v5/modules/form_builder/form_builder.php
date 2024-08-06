@@ -342,11 +342,12 @@
         if($isUsed == "") {
           $isUsedStatus = 'f';
         } else {
-          $editCondition = 'href="javascript:void(0);" onclick="disableEdit();"';
+          if ($this->S['userdata']->pid != 1) $editCondition = 'href="javascript:void(0);" onclick="disableEdit();"';
           $trcolor = 'background-color: #baefff';
           $isUsedStatus = 't';
         }
         $tpl->assignDynamic('row',array(
+          'ALID' => $rs->fields['alid'],
           'KODE' => $rs->fields['listcode'],
           'TIPE' => $tipe,
           'IFORM' => $rs->fields['iform'],
