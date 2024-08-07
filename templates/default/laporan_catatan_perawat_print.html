@@ -1,0 +1,83 @@
+<!-- START: laporan_catatan_perawat_print.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{TITLE}
+	</h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr align="center">
+				<th style="width: 0px;">No</th>
+				<th width="5%">Tanggal Catatan</th>
+				<th width="5%">No Registrasi</th>
+				<th width="3%">No RM</th>
+				<th width="11%">Nama</th>
+				<th width="7%">Kelas</th>
+				<th width="5%">Ruang</th>
+				<th width="7%">Penjamin</th>
+				<th width="8%">DPJP</th>
+				<th width="32%">Notes</th>
+				<th width="7%">Perawat / Dokter</th>
+				<th width="5%">Shift</th>
+				<th width="5%">Tanggal Input</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{no}</th>
+				<td align="center">{tgl_notes}</td>
+				<td align="center">{no_reg}</td>
+				<td align="center">{norm}</td>
+				<td align="left">{nama}</td>
+				<td align="left">{kelas}</td>
+				<td align="left">{ruang}</td>
+				<td align="left">{penjamin}</td>
+				<td align="left">{dpjp}</td>
+				<td align="left" style="text-transform: none;">{notes}</td>
+				<td align="left">{perawat}</td>
+				<td align="center">{shift}</td>
+				<td align="center">{tgl_input}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: laporan_catatan_perawat_print.html -->

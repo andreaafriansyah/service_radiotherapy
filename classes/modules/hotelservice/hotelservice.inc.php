@@ -67,6 +67,9 @@ class hotelservice extends modules
 			//$base->getLang('Plasma Rawat Inap')   => array('plasma.png','?mod=plasma_antrian&cmd=rawat_inap&hnsid=1&' .MYSID)
             $base->getLang('Plasma Rawat Inap')   => array('plasma.png','?mod=list_plasma_rain&' .MYSID),
             $base->getLang('Jadwal Operasi')   => array('daftar_pasien_bedah.png','?mod=janji_operasi_ranap&ruang=ok&from=ranap&' .MYSID),
+            $base->getLang('Laporan')   => array('report.png', array(
+							$base->getLang('Laporan Catatan Perawat') => '?mod=hotelservice_ut&cmd=laporan_catatan_perawat&' .MYSID,
+						)),
 	    //$base->getLang('Perkiraan Tarif ina-CBG')	=> array('laporan.png','?mod=inacbg_tarif&cmd=list_perkiraan_tarif&' . MYSID),
             '<p1 style="background:#B9EDDD;font-weight:bolder;padding:10px;border:2px dashed #577D86;color:#000">'.$base->getLang('Siap Pulang').' : '.$tot_verif.'</p1>'   => array('custom_report.png','?mod=hotelservice_monitoring&cmd=verif_pulang&' . MYSID),
 				     );
@@ -7987,6 +7990,156 @@ $warna = "";
 
         $this->tpl = $tpl;
     }
+
+	function sub_laporan_catatan_perawat($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+		$norm = trim($this->get_var('pid'));
+		$pid = intval(preg_replace('/\D/', '', $norm));
+		$noreg = trim($this->get_var('noreg'));
+		$nama = trim($this->get_var('nama'));
+		$ifirm_id = intval($this->get_var('ifirm_id'));
+		$hcid = $this->get_var('hcid');
+		$room_prefix = $this->get_var('room_prefix');
+		$doc_id = intval($this->get_var('doc_id'));
+
+		$is_excel = $this->get_var('mode') == 'is_excel';
+		$is_print = $this->get_var('mode') == 'is_print';
+		if ($is_excel)
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=laporan_catatan_perawat.xls');
+			$tpl = $base->_get_tpl('laporan_catatan_perawat_print.html');
+
+			$filename   = $base->kcfg['basedir']."/images/style.css";
+			$fd         = fopen ($filename, "r");
+			$css        = fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+			$this->no_format_money = true;
+
+			$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+			$tpl->assign('XLSHIDE', '');
+			$tpl->assign('XLSHIDE_2', '');
+
+			$this->no_format_money = true;
+		} elseif ($is_print) {
+			$tpl = $base->_get_tpl('laporan_catatan_perawat_print.html');
+		} else {
+			$tpl = $base->_get_tpl('laporan_catatan_perawat.html');
+		}
+
+		$this->info_rs($base, $tpl);
+
+		$sql = "SELECT 'Umum' AS ifirm_name, -1 AS ifirm_id
+			UNION ALL
+			(SELECT ifirm_name, ifirm_id FROM insurance_firm WHERE is_penjamin IS TRUE ORDER BY ifirm_name)";
+		$firm = $base->dbquery($sql);
+		$cb_firm = $firm->GetMenu2('ifirm_id', $ifirm_id, true, false, 0, 'id="ifirm_id"');
+
+		$sql = "SELECT class_name,hcid FROM hotel_class ORDER BY hcid ASC";
+		$class = $base->dbquery($sql);
+		$cb_class = $class->GetMenu2('hcid', $hcid, true, false, 0, 'id="hcid"');
+
+		$sql = "SELECT TRIM(room_prefix) AS name, TRIM(room_prefix) AS id FROM hotel_room GROUP BY TRIM(room_prefix) ORDER BY TRIM(room_prefix)";
+		$room = $base->dbquery($sql);
+		$cb_room = $room->GetMenu2('room_prefix', $room_prefix, true, false, 0, 'id="room_prefix"');
+
+		$sql = "SELECT nama, pid FROM list_dokter ORDER BY nama";
+		$doc = $base->dbquery($sql);
+		$cb_doc = $doc->GetMenu2('doc_id', $doc_id, true, false, 0, 'id="doc_id"');
+
+		$tpl->assign(array(
+			'CB_FIRM' => $cb_firm,
+			'CB_CLASS' => $cb_class,
+			'CB_ROOM' => $cb_room,
+			'CB_DOC' => $cb_doc,
+			'tgl1' => $this->get_var('tgl1', date('d-m-Y')),
+			'tgl2' => $this->get_var('tgl2', date('d-m-Y')),
+			'pid' => trim($this->get_var('pid')),
+			'noreg' => trim($this->get_var('noreg')),
+			'nama' => trim($this->get_var('nama')),
+
+			'TITLE' => $base->getLang('Laporan Catatan Perawat'),
+		));
+
+		$tpl->defineDynamicBlock(array('row'));
+
+		$addSQL = " AND b.reg_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date";
+
+		if ($pid) $addSQL .= " AND b.pid = $pid";
+		if ($noreg) $addSQL .= " AND b.no_reg = '$noreg'";
+		if ($nama) $addSQL .= " AND d.name_real ILIKE '%$nama%'";
+		if ($hcid) $addSQL .= " AND c.hcid = $hcid";
+		if ($room_prefix) $addSQL .= " AND c.room_prefix = '$room_prefix'";
+		if ($doc_id) $addSQL .= " AND b.doctor_id = $doc_id";
+		if ($ifirm_id == -1) $addSQL .= " AND b.ifirm_id IS NULL";
+		else if ($ifirm_id) $addSQL .= " AND b.ifirm_id = $ifirm_id";
+
+		$sql = "SELECT to_char(a.create_time,'YYYY-MM-dd HH24:MI') as tgl_input
+				, to_char(a.diag_date,'YYYY-MM-dd HH24:MI') as tgl, format_rm(b.pid) AS norm
+				, a.diagnosa, a.tindakan, g.name_real as perawat, f.name_real AS dpjp
+				, CASE WHEN a.shift = '1' THEN 'Pagi' WHEN a.shift = '2' THEN 'Siang' WHEN a.shift = '3' THEN 'Malam' END as shift 
+				, to_char(a.diag_date,'HH24:MI') as jam
+				, a.odid, a.doctor_id, d.name_real AS pasien
+				, b.no_reg, c.class_name, c.room_prefix
+				, COALESCE(e.ifirm_name, 'Umum') AS penjamin
+			FROM ops_diagnosa a
+			INNER JOIN regpatient b ON a.regpid = b.regpid AND b.is_inpatient = 't'
+			INNER JOIN vhotel_allbed c ON b.current_bed_nr = c.hbid
+			INNER JOIN person d ON b.pid = d.pid
+			LEFT JOIN insurance_firm e ON b.ifirm_id = e.ifirm_id
+			INNER JOIN person f ON b.doctor_id = f.pid
+			INNER JOIN person g ON a.doctor_id = g.pid
+			WHERE 1=1
+				AND a.is_perawat = 't'
+				$addSQL
+			ORDER BY a.diag_date";
+
+    $p = New TeraNavbar($base, 'row');
+    $maxnum = $base->kcfg['maxnum'];
+    // $p->show_page_num = false; // ngga ada paging
+
+    if ($is_excel || $is_print) $rs = $base->dbQuery($sql);
+    else $rs = $p->Execute($sql, $maxnum, $maxnum);
+
+    $l = "";
+    $links = $p->getlinks("all","on");
+		for ($y = 0; $y < count($links); $y++) $l .= $links[$y] ."&nbsp;&nbsp;";
+    $tpl->assign('PREVNEXT', $l);
+
+		if ($rs->EOF) {
+			$tpl->assign(array(
+				'row' => '<tr><td colspan="99" align="center">Data tidak ditemukan...</td></tr>',
+			));
+		}
+
+		$no = 1;
+		while (!$rs->EOF) {
+			$tpl->assignDynamic('row', array(
+				'no' => $no++,
+				'tgl_notes' => $rs->fields['tgl'],
+				'no_reg' => $rs->fields['no_reg'],
+				'norm' => $rs->fields['norm'],
+				'nama' => $rs->fields['pasien'],
+				'kelas' => $rs->fields['class_name'],
+				'ruang' => $rs->fields['room_prefix'],
+				'penjamin' => $rs->fields['penjamin'],
+				'dpjp' => $rs->fields['dpjp'],
+				'notes' => nl2br($rs->fields['diagnosa']),
+				'perawat' => $rs->fields['perawat'],
+				'shift' => $rs->fields['shift'],
+				'tgl_input' => $rs->fields['tgl_input'],
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		$this->tpl = $tpl;
+	} /*}}}*/
 
 }
 ?>
