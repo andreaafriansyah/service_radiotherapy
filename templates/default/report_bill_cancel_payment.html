@@ -1,6 +1,14 @@
 <!-- START: report_bill_cancel_payment.html -->
 
-<form name="login_form" method="POST" action="?mod=report_bill_cancel_payment&{SID}" class="forms">
+<script>
+	function excelHandler() {
+		let url = $('#frm').serialize();
+		window.open('cetak.php?is_excel=1&'+url);
+	}
+</script>
+
+<form name="login_form" id="frm" method="GET" action="index.php" class="forms">
+		<input type="hidden" name="mod" value="report_bill_cancel_payment" />
     <header>{{CANCEL PAYMENT REPORT}}</header>
 
     <div class="form-bg padding-10">
@@ -19,8 +27,11 @@
     </div>
 
     <footer>
+				<div class="left">
+					<input class="btn btn-default" type="button" value="{Tutup}" onClick="JavaScript:window.close();" />
+				</div>
+				<input class="btn btn-default" type="button" value="Excel" onClick="excelHandler();" />
         <input class="btn btn-primary" type="submit" name="login_button" value="{Tampil}" onClick="document.login_form.login_button.disabled = true;document.login_form.login_button.bgcolor = '#ABB4CC';document.login_form.login_button.value = 'PLEASE WAIT ....';document.login_form.submit();" />
-        <input class="btn btn-default" type="button" value="{Tutup}" onClick="JavaScript:window.close();" />
         <!--{SAVE_TO_EXCEL}-->
     </footer>
 </form>
