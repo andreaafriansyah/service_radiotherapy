@@ -9297,7 +9297,7 @@ class farmasi_purchasing extends modules
 		LEFT JOIN approval_proses s ON sa.apid = s.apid
 		-- APPROVAL PR
 		WHERE 1=1 AND b.is_purchase IS TRUE {$addsql}
-		ORDER BY b.tgl_spbgk DESC";
+		ORDER BY b.tgl_spbgk DESC, jb.create_time DESC, ka.create_time DESC";
 
     if (!empty($this->P)) $arr = $this->P;
     elseif (!empty($this->Q)) $arr = $this->Q;
@@ -9434,7 +9434,7 @@ class farmasi_purchasing extends modules
       ));
 			*/
 
-			$kode_pr = $rs->fields['kode_pr'];
+			$kode_pr = $rs->fields['kode_pr_d'];
 			$kode_po = $rs->fields['kode_po'];
 			$kode_grn = $rs->fields['kode_grn'];
 
