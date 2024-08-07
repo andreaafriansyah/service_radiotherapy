@@ -5546,47 +5546,47 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 		return $tpl;
 } /*}}}*/
 
-	function sub_popup_edit_doctor($base)/*{{{*/
-    {
+		function sub_popup_edit_doctor($base)/*{{{*/
+			{
 
-			  if($this->S['userdata']->pid==1)$base->db->debug=true;
-				$from = $this->get_var('from');
-				if($from == 'verif'){
-        	$tpl = $base->_get_tpl('popup_edit_doctor_verif.html');
-				}else{
-					$tpl = $base->_get_tpl('popup_edit_doctor.html');
-				}
-        
-        $tpl->defineDynamicBlock('row');
-        
-        $bpid = $this->get_var('bpid');
-        
-        $regpid = $this->get_var('regpid');
-        
-        $doctor_id = $this->get_var('doctor_id');
-        
-        $pid = $this->get_var('pid');
+					if($this->S['userdata']->pid==1)$base->db->debug=true;
+					$from = $this->get_var('from');
+					if($from == 'verif'){
+						$tpl = $base->_get_tpl('popup_edit_doctor_verif.html');
+					}else{
+						$tpl = $base->_get_tpl('popup_edit_doctor.html');
+					}
+					
+					$tpl->defineDynamicBlock('row');
+					
+					$bpid = $this->get_var('bpid');
+					
+					$regpid = $this->get_var('regpid');
+					
+					$doctor_id = $this->get_var('doctor_id');
+					
+					$pid = $this->get_var('pid');
 
-        $bprid = $this->get_var('bprid');
-        
-        $nama=($pid=='0')?$this->_get_patient_bebas_name($base,$regpid):$this->_get_patient_name($base,$pid);
-        
-        $norm = $this->get_medical_record_id($pid);
-        
-        $noreg = $this->get_admit_id($regpid);
-       
-				$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
-				$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'"); 
-        $tpl->assign(array(
-              'VDOC_ID' => $doctor_id,
-              'VBPID'   => $bpid,
-              'VPID'    => $pid,
-              'VREGPID' => $regpid
-        ));
-        
-        #$base->db->debug =true;
-        
-        $billid=$this->get_var('billid');
+					$bprid = $this->get_var('bprid');
+					
+					$nama=($pid=='0')?$this->_get_patient_bebas_name($base,$regpid):$this->_get_patient_name($base,$pid);
+					
+					$norm = $this->get_medical_record_id($pid);
+					
+					$noreg = $this->get_admit_id($regpid);
+				 
+					$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+					$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'"); 
+					$tpl->assign(array(
+								'VDOC_ID' => $doctor_id,
+								'VBPID'   => $bpid,
+								'VPID'    => $pid,
+								'VREGPID' => $regpid
+					));
+					
+					#$base->db->debug =true;
+					
+					$billid=$this->get_var('billid');
 
 				if  (!empty($bprid)) $addSQL = " AND a.bprid = {$bprid}";
     	
@@ -5596,7 +5596,9 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 								LEFT JOIN monitoring_biaya c ON (a.regpid = c.regpid)
 								JOIN bill_patient_row d ON (a.bprid = d.bprid)
 								LEFT JOIN or_order_dokter e ON (d.bill_id = e.oodid AND d.bphid = 10)
-                WHERE 1=1 AND a.amount <> 0 AND a.bpid = $bpid
+                WHERE 1=1
+									-- AND a.amount <> 0
+									AND a.bpid = $bpid
                   AND a.doctor_id = $doctor_id AND a.regpid = $regpid
 									{$addSQL}
                 ORDER BY a.bprid, a.bpid, DATE(a.input_date)";
