@@ -21905,8 +21905,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				$fgid = $this->get_var('fgid');
         if ($is_excel == 'yes')
         {
-//            header('content-type: application/vnd.ms-excel');
-//            header('Content-Disposition: attachment; filename=laporan_pendapatan_rawat_inap.xls');
+            header('content-type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment; filename=laporan_pendapatan_rawat_inap.xls');
             $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap_prn.html');
 
             // CSS. dadan 2006-08-31
