@@ -9505,7 +9505,7 @@ class farmasi_purchasing extends modules
 					$tpl->assignDynamic('row', 'row_pr', $tpl2, 'template');
 
 					$tpl2 = null;
-					if ($last_po !== $kode_po || $kode_po == '') {
+					if ($last_po !== $kode_pr.'-'.$kode_po || $kode_po == '') {
 						$tpl2 = $base->_get_tpl('lead_time_grid_po.html');
 						if ($kode_po == '') $tpl2->assign($arr_p);
 						else {
@@ -9537,8 +9537,8 @@ class farmasi_purchasing extends modules
 
 					$tpl->parseConcatDynamic('row');
 
-					$last_po = $kode_po;
 					$last_pr = $kode_pr;
+					$last_po = $kode_pr.'-'.$kode_po;
 					$k++;
 				}
 				$j++;
