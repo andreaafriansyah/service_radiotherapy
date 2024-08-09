@@ -342,6 +342,13 @@
                             <input name="view_noresep" type="radio" value="0" {CHKVIEWNORESEPNO} /> {No}
                         </td>
                     </tr>
+										<tr>
+                        <td class="label" style="vertical-align: middle;">Tampilkan No Antrian Farmasi</td>
+                        <td>
+                            <input name="view_antfar" type="radio" value="1" {CHKVIEWANTFARYES} /> {Yes}
+                            <input name="view_antfar" type="radio" value="0" {CHKVIEWANTFARNO} /> {No}
+                        </td>
+                    </tr>
                     <tr>
                         <td class="label" style="vertical-align: middle;">Bahasa</td>
                         <td>
@@ -463,6 +470,10 @@
 												<td style="{DISP_PENJAMIN}">: {VPENJAMIN}</td>
 												<td>{{ICD}}</td>
 												<td>: {VICD}</td>
+										</tr>
+										<tr style="{DISP_ANTFAR}">
+											<td>No Antrian Farmasi</td>
+											<td> : {VNOA}</td>
 										</tr>
 								</table>
 							</td>
