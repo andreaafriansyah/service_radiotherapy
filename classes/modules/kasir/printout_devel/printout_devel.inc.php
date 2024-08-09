@@ -3815,7 +3815,10 @@ echo '</pre>';
 		
 		$view_firm = $this->get_var('view_firm',(($dijamin=='false')? '0' : '1'));
 		($view_firm == '1') ? $tpl->assign("DISP_PENJAMIN" ,"") : $tpl->assign("DISP_PENJAMIN" ,"display:none");
-		
+	
+		$view_antfar = $this->get_var('view_antfar',0);
+    ($view_antfar == '1') ? $tpl->assign("DISP_ANTFAR" ,"") : $tpl->assign("DISP_ANTFAR" ,"display:none");
+
 		$view_kelasdijamin = $this->get_var('view_kelasdijamin',(($dijamin=='false')? '0' : '1'));
 		($view_kelasdijamin == '1') ? $tpl->assign("DISP_KLSJAMIN" ,"") : $tpl->assign("DISP_KLSJAMIN" ,"display:none");
 		
@@ -3956,20 +3959,20 @@ echo '</pre>';
 							FROM bill_patient_row b 
 							INNER JOIN transaksi_d td  ON b.bill_id = td.kode_trans_d 
 							INNER JOIN transaksi t ON t.kode_trans = td.kode_trans 
-							WHERE b.bpid IN ($bpid_all) AND t.no_antrian IS NOT NULL )");
+							WHERE b.bpid IN ($bpid_all) AND b.bphid IN (16) AND t.no_antrian IS NOT NULL )");
 				$no_flag = $base->dbGetOne("SELECT ARRAY(
 							SELECT DISTINCT t.flag_antrian 
 							FROM bill_patient_row b 
 							INNER JOIN transaksi_d td  ON b.bill_id = td.kode_trans_d 
 							INNER JOIN transaksi t ON t.kode_trans = td.kode_trans 
-							WHERE b.bpid IN ($bpid_all) AND t.no_antrian IS NOT NULL )");
+							WHERE b.bpid IN ($bpid_all) AND b.bphid IN (16) AND t.no_antrian IS NOT NULL )");
 
 				$vnoa = trim($no_flag,"{}");
-
 				$no_ant = trim($no_antriannya,"{}");
 				$no_ant = str_pad($no_ant, 3, "0", STR_PAD_LEFT);
 				$vnoa .= $no_ant;
 			}
+//			echo $vnoa;
 			$sqk = "SELECT (SELECT class_name FROM hotel_class WHERE hcid = 0) as class_name, c.name_short 
 							FROM regpatient b, department c
 							WHERE b.current_dept_nr = c.did AND b.regpid = $regpid";
@@ -5259,6 +5262,9 @@ echo '</pre>';
 			
 			'CHKVIEWFIRMYES'								=>  ($view_firm=='1') ? 'checked="checked"' : '',
 			'CHKVIEWFIRMNO'									=>  ($view_firm=='0') ? 'checked="checked"' : '',
+
+			'CHKVIEWANTFARYES'                =>  ($view_antfar=='1') ? 'checked="checked"' : '',
+      'CHKVIEWANTFARNO'                 =>  ($view_antfar=='0') ? 'checked="checked"' : '',
 			
 			'CHKVIEWDIJAMINYES'								=>  ($view_kelasdijamin=='1') ? 'checked="checked"' : '',
 			'CHKVIEWDIJAMINNO'								=>  ($view_kelasdijamin=='0') ? 'checked="checked"' : '',
