@@ -1629,8 +1629,8 @@ class hemodialisa extends modules
 		if ($cek_finish != 't')
 		{
 			$cek_bhp = $base->dbGetOne("SELECT COUNT(kode_trans) FROM transaksi WHERE  noreg = ".$regpid);
-			if (intval($cek_bhp) == 0)
-				die("<script language='javascript'>alert(\"BHP Belum Diproses !\");window.close();</script>");
+//			if (intval($cek_bhp) == 0)
+//				die("<script language='javascript'>alert(\"BHP Belum Diproses !\");window.close();</script>");
 		}
 
 		$dispMsg = 'style="display: none"';
