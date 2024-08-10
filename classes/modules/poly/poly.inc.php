@@ -3628,11 +3628,13 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 
   function sub_poly_tindakan_list($base)/*{{{*/
   {
-	// $base->db->debug=true;
+	// if ($this->S['userdata']->pid == 1) $base->db->debug=true;
 	$tpl = $base->_get_tpl('list_tindakan_poliklinik.html');	
 	$ptiid=$this->get_var('ptiid');
 	$did = $this->get_var('did');		
 	$key = rtrim(strtolower($this->get_var('key','')));	
+	$hcid = intval($this->get_var('hcid', 0));
+	$is_detail = $this->get_var('is_detail');
 		
 	$curr_periode_id = $base->dbgetone("select MAX(periode_id) FROM periode_tarif WHERE periode_start <= now()");	
 	$periode_id = $this->get_var('periode_id',$curr_periode_id);	
@@ -3690,7 +3692,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
                       else null 
                         end,x.name_short ASC";
 	$rs1  = $base->dbQuery($sql1);
-	$lnd =  $rs1->getMenu2('did',$did,true,false,0, ' onchange="this.form.submit();" class="textbox"');
+	$lnd =  $rs1->getMenu2('did',$did,true,false,0, ' onchange="this.form.submit();" class="textbox" id="did"');
 	
 	$sql2 = "SELECT fgname,fgid FROM firm_group ORDER BY fgname";
 	$rs2  = $base->dbQuery($sql2);
@@ -3711,13 +3713,25 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 			SELECT 'Tidak Aktif' AS name, 't' AS id";
 	$rs4  = $base->dbQuery($sql4);
 	$data4 =  $rs4->getMenu2('is_del', $is_del, false, false, 0, ' onchange="this.form.submit();" class="textbox" id="is_del"');
+
+	$ptsid = intval($this->get_var('ptsid', 0));
+  $sql_group = "SELECT subname,ptsid FROM poly_tdk_sub where did=$did ORDER BY ptsid ASC";
+  $rs_group  = $base->dbQuery($sql_group);
+  $cb_group =  $rs_group->getMenu2('ptsid',$ptsid,true,false,0, ' onchange="this.form.submit();" class="textbox"');
+
+	$sqlc = "SELECT class_name, hcid FROM hotel_class WHERE is_delete IS NOT TRUE ORDER BY urutan, class_name";
+	$rsc  = $base->dbQuery($sqlc);
+	$cmb_class =  $rsc->GetMenu2('hcid', $hcid, false, false, 0, ' onchange="this.form.submit();" class="textbox" id="hcid"');
+	$rsc->moveFirst();
+	$arr_rsc = $rsc->getAssoc();
+	$class_name = array_search($hcid, $arr_rsc);
 	
 	$tpl->assign(array(
 	'TYPE' => $rs_type_name,
 	'COLS' => $cols,
 	));
 									
-						
+	$dept_name = ($from == 'tarif') ? 'Department' : 'Poliklinik';
 	$tpl->assign(array(
 		'TITLE'	=> $base->getLang('Daftar Tindakan Poliklinik'),
 		'ND'	=> $base->getLang('Nama Poliklinik'),
@@ -3751,16 +3765,24 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 		'DEPT'	=> $base->getLang('DEPT'),
 
 		'CBAKTIF'	=> $data4,
+
+		'CLASS' 		=> $base->getLang('Kelas'),
+		'VCLASS' 		=> $cmb_class,
+		'DEPARTMENT_NAME' => $dept_name,
+		'CB_GROUP' 	=> $cb_group,
+		'CLASS_NAME'=> $class_name,
+		'CHK_TDK'=> $is_detail == 't' ? 'checked' : '',
 	));
 	
 	if($did!="") $add_did = " AND did=".$did;
+	if($ptsid != "") $add_ptsid = " AND ptsid=".$ptsid;
 
   if($did == -1){
     $sql = "SELECT -1 as ptsid, 'Unassigned' as subname";
   }else{
     $sql = "SELECT * FROM poly_tdk_sub a
             LEFT JOIN department b on a.did = b.did
-            WHERE a.did = ".$did."";  
+            WHERE a.did = ".$did." $add_ptsid ORDER BY a.subname ASC";  
   }
 	
 	
@@ -3777,6 +3799,14 @@ function sub_poly_doctor_dutty($base)/*{{{*/
  //                     LEFT JOIN department b on a.did = b.did
  //                WHERE a.did = ".$did."";
  //    $rssub = $base->dbQuery($sqlsub);
+
+	$addSELECT = $addJOIN = "";
+	if ($is_detail == 't') {
+		$addSELECT = ", string_agg(' - '||y.name_short||' <b>[ '||w.subname||' ]</b> ', '<br>') AS department";
+		$addJOIN = "INNER JOIN poly_tdk_list_sub v ON l.ptiid = v.ptiid
+			INNER JOIN poly_tdk_sub w ON v.ptsid = w.ptsid
+			INNER JOIN department y ON w.did = y.did";
+	}
 
   if ($rsd->EOF)
   {
@@ -3810,21 +3840,27 @@ function sub_poly_doctor_dutty($base)/*{{{*/
                      u.name_real as user_tarif,
                      t.modify_time as time_tarif
                      , l.tdkcode_old,l.id_konsol
+										 $addSELECT
                 FROM poly_tdk_list l
                 LEFT JOIN poly_tdk_tarif t ON (l.ptiid=t.ptiid AND t.hcid=0  AND t.fgid=1 AND t.ttid=1 AND t.periode_id = 6) 
                 LEFT JOIN person u ON t.modify_id = u.pid
+								$addJOIN
                 WHERE 1=1  AND l.is_del = 'f' AND l.ptiid NOT IN (SELECT ptiid FROM poly_tdk_list_sub GROUP BY ptiid)  $addSQLKey 
+  				    GROUP BY l.ptiid, s.ptsid, t.pttid, u.pid
                 ORDER BY l.tdkname ";
     }else{
   		$sql = "SELECT l.tdkcode, l.tdkname, l.ptiid, s.subname, s.ptsid, l.is_del, t.cost_dr,t.cost_dr_hemo2,t.cost_dr_hemo3, t.sales_rs, t.cost_jp, t.cost_other, t.tarif_tdk, t.pttid, t.sales_bahp, t.kso
                       ,u.name_real as user_tarif, t.modify_time as time_tarif
                      , l.tdkcode_old,l.id_konsol
+										 $addSELECT
   				    FROM poly_tdk_list l 
   					  JOIN poly_tdk_list_sub x ON l.ptiid = x.ptiid
   					  JOIN poly_tdk_sub s ON x.ptsid = s.ptsid
-  					  LEFT JOIN poly_tdk_tarif t ON (l.ptiid=t.ptiid AND t.hcid=0  AND t.fgid=".$fgid." AND t.ttid=".$ttid." AND t.periode_id = ".$periode_id.") 
+  					  LEFT JOIN poly_tdk_tarif t ON (l.ptiid=t.ptiid AND t.hcid=".$hcid." AND t.fgid=".$fgid." AND t.ttid=".$ttid." AND t.periode_id = ".$periode_id.") 
               LEFT JOIN person u ON t.modify_id = u.pid
+							$addJOIN
   				    WHERE 1=1 AND s.ptsid = ".$rsd->fields['ptsid']." $addSQLKey 
+  				    GROUP BY l.ptiid, s.ptsid, t.pttid, u.pid
   				    ORDER BY l.tdkname ";
     }
 									
@@ -3902,6 +3938,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 					'VCOL'			=> ($rst->fields['is_del']=='t')? 'style="color: #CC0000;"' : '',
 					'PERIODE_ID'	=> $periode_id,
 					'VHISTORY_EDIT' => $rst->fields['time_tarif'] !='' ? $history_edit : '',
+					'VDEPT'    	=> $rst->fields['department'],
 				));
 				$tpl1->parseConcatDynamic('subpoly');
 				$rst->moveNext();
