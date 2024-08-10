@@ -1,8 +1,17 @@
 <!-- start lap_ruangan_transfer.html -->
+
+<script>
+	function excelHandler() {
+		let url = $('#frm').serialize();
+		window.open('cetak.php?is_excel=1&'+url);
+	}
+</script>
+
 <div class="popwrap">
     <div class="general-container">
                 
-        <FORM METHOD="POST" action="?mod=lap_ruangan_transfer" name="frm" id="frm" class="forms">
+        <form method="GET" action="index.php" name="frm" id="frm" class="forms">
+						<input type="hidden" name="mod" value="lap_ruangan_transfer" />
             <div class="header">{Laporan Transfer Ruangan}</div>
             <div class="padding-10 form-bg">
                 <fieldset>
@@ -17,7 +26,10 @@
                 </fieldset>
             </div>
             <footer>
-                <input class="btn btn-default" type="button" name="button" value="{Tutup}" onclick="window.close();" />
+								<div class="left">
+									<input class="btn btn-default" type="button" name="button" value="{Tutup}" onclick="window.close();" />
+								</div>
+								<input class="btn btn-default" type="button" name="btne" value="Excel" onclick="excelHandler();" />
                 <input class="btn btn-primary" type="submit" name="tampil_button" value="{Tampil}" />
             </footer>
         </FORM>
