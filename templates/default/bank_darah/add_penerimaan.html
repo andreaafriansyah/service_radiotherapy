@@ -262,6 +262,11 @@ function prosesPenerimaan() {
     var tgl_exp   = document.getElementsByName('tgl_exp[]');
     var harga   = document.getElementsByName('harga[]');
 	
+   if($('#kode_supp').val() == '') {
+        alert('UTD belum dipilih !');
+        return false;
+    }
+
    if(lastRow<1) {
         alert('List item belum dipilih !');
         return false;
