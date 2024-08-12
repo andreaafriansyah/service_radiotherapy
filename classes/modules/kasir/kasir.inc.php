@@ -22007,7 +22007,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)
                     LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
-                    LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_i)
+                    LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
                     LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
 										LEFT JOIN person g ON (b.doctor_id = g.pid)
 						        LEFT JOIN department h ON (b.current_dept_nr = h.did)
