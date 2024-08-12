@@ -21972,7 +21972,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as debet_cimb
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2287 THEN COALESCE(bb.amount,0) END)as debet_mandiri
                   ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id = x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id = x.ifirm_id  THEN aa.total_discount END)as piutang
-                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id != x.ifirm_id THEN aa.total_discount END)as piutang_tambahan
+                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) END)as piutang_tambahan
 									,SUM(aa.total_discount) as tot_dis
                   ,SUM(CASE WHEN bb.pay_type = 5 THEN COALESCE(bb.amount,0) END)as dp
                   ,SUM(CASE WHEN bb.pay_type = 88 THEN COALESCE(bb.amount,0) END)as diskon
@@ -22007,12 +22007,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)
                     LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
-                    LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid)
+                    LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_i)
                     LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
 										LEFT JOIN person g ON (b.doctor_id = g.pid)
 						        LEFT JOIN department h ON (b.current_dept_nr = h.did)
 										LEFT JOIN firm_group i ON (COALESCE(d.fgid,1) = i.fgid)
-										LEFT JOIN firm_group j ON (COALESCE(f.fgid,1) = j.fgid)
+										LEFT JOIN firm_group j ON (f.fgid = j.fgid)
                     WHERE 1=1--b.is_inpatient IS TRUE
                     AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
