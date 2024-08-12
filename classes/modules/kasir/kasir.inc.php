@@ -18765,12 +18765,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		));
 		
 		$sql = "SELECT 
-                        (case when a.ifirm_id is not null or a.ifirm_id=0 then
+/*                        (case when a.ifirm_id is not null or a.ifirm_id=0 then
                         ' - '||(SELECT ifirm_name from insurance_firm where ifirm_id=a.ifirm_id)
                         ELSE
                         '-'
                         END
-                        ) as ifirm,
+                        ) as ifirm,*/
+												' - '||COALESCE(j.ifirm_name,'UMUM') as ifirm,
                         a.regpid as regpidpat, a.*, b.* ,c.*, d.name_real as userreg, e.name_real as namadokter, f.name_formal as namadept
 						,(SELECT count(g.bprid) FROM bill_patient_row g WHERE a.regpid = g.regpid AND g.bphid IN (3,42)) as ada_tdk
 						,(SELECT count(h.bprid) FROM bill_patient_row h WHERE a.regpid = h.regpid AND h.bphid=16) as ada_obat
@@ -18797,12 +18798,16 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 						   END) as paybycomp, a.ifirm_id as id_ifirm
 						, a.firm_txt
 						, a.is_prioritas,g.room_prefix,c.vip_position
+						, (CASE WHEN l.ifirm_name IS NOT NULL THEN '<br> - '||l.ifirm_name ELSE '' END) as firm_tambahan
 				FROM regpatient a 
 					 LEFT JOIN bill_patient b ON a.regpid = B.regpid
 					 LEFT JOIN person d ON a.create_id = d.pid
 					 LEFT JOIN person e ON a.doctor_id = e.pid
 					 LEFT JOIN department f ON a.current_dept_nr= f.did
 					 LEFT JOIN vhotel_allbed g ON (a.current_bed_nr = g.hbid)
+					 LEFT JOIN insurance_firm j ON (a.ifirm_id = j.ifirm_id)
+					 LEFT JOIN regpatient_insurance k ON (k.regpid = a.regpid AND a.ifirm_id <> k.ifirm_id)
+					 LEFT JOIN insurance_firm l ON (k.ifirm_id = l.ifirm_id)
 					 --LEFT JOIN bill_patient i ON a.regpid= b.regpid
 					 ,person c
 				WHERE a.pid = c.pid 
@@ -18830,7 +18835,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				$addper2 .= ' ('.$rs->fields['firm_txt'].')';
 			}
 
-			if($rs->fields['id_ifirm'])
+/*			if($rs->fields['id_ifirm'])
 			{       
 					//echo $no."<br>";
 					$rs_penjamin_tambahan = $base->dbquery("SELECT c.ifirm_id, c.ifirm_name
@@ -18843,6 +18848,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 							$rs_penjamin_tambahan->movenext();
 					}
 			}
+		*/
 
 
 			$cek_diluarbill = 0;
@@ -18912,7 +18918,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				'VTIMEPAY'		=>($rs->fields['paybycomp']=='t') ? $base->getlang('Dijamin') :  $dp->dbtstamp2europedate($rs->fields['time_pay']).' - '.$dp->dbtstamp2stringtime($rs->fields['time_pay']),
 				'VUSERPAY'		=> ($rs->fields['paybycomp']=='t') ? $base->getlang('Dijamin') : $rs->fields['user_pay'],
 				'VFUNGSI'		=> $fungsi,
-				'VPENJAMIN'		=> $rs->fields['ifirm']. $addper2,
+				'VPENJAMIN'		=> $rs->fields['ifirm']. $rs->fields['firm_tambahan'],
 				'VTIMEDISCH'		=> $timedisch,
 				'VUSERDISCH'		=> $userdisch,
 			));
