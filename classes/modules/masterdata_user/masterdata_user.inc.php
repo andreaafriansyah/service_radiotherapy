@@ -446,13 +446,7 @@ class MasterData_User extends Modules
 					die('DEBUG');
 				}
 
-				if (!$auth) {
-					$base->db->rollbackTrans();
-					echo("<script language='JavaScript'>alert('Data gagal disimpan!');</script>");
-				} else {
-					$base->db->commitTrans();
-					echo("<script language='JavaScript'>alert('Data berhasil disimpan!');</script>");
-				}
+				$base->db->commitTrans();
 
         die("<script language='JavaScript'>window.location.replace('?mod=masterdata_user&cmd=list_user&".SID."');</script>");
     }/*}}}*/
