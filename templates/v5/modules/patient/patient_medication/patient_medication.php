@@ -484,7 +484,7 @@
 										$status = '';
 										$timestamp_exec = '';
 										if ($rsrd->fields['kode_trans_exec'] != '') {
-											$timestamp_exec = date('d-m-Y H:i', strtotime($rsrd->fields['create_time_exec'])).'<br/>oleh '.$rsrd->fields['nama_user'];
+											$timestamp_exec = date('d-m-Y H:i', strtotime($rsrd->fields['create_time_exec'])).'<br/>oleh '.$rsrd->fields['nama_user_exec'];
 											if ($rsrd->fields['nama_barang_ganti'] != '') {
 												$status = 'Diganti '.$rsrd->fields['nama_barang_ganti'];
 											} else if ($rsrd->fields['kode_brg_exec'] == '') {
