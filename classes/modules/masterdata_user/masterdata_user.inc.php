@@ -333,13 +333,13 @@ class MasterData_User extends Modules
         $gudang = unserialize($data_grup->fields['gudang']);
         
         $label_gudang = '';
-        $txt_kode_gudang = '';
+        $txt_kode_gudang = implode($gudang, ';');
         if ($gudang) {
             foreach ($gudang as $key => $kode) {
                 if ($kode) {
                     $nama_gudang = $base->dbGetOne("SELECT otoritas_d FROM mst_otoritas_d WHERE kode_otoritas_d = ".$kode);
                     $label_gudang .= '<p id="label-'.$kode.'">'.$nama_gudang.'</p>';
-                    $txt_kode_gudang .= $kode.';';
+                    // $txt_kode_gudang .= $kode.';';
                 }
             }
         }
@@ -393,7 +393,8 @@ class MasterData_User extends Modules
 
     function sub_add_user_act($base)/*{{{*/
     {
-        // $base->db->debug=true;
+        if ($this->S['userdata']->pid == 1) $base->db->debug=true;
+				$base->db->beginTrans();
         $pid = $this->get_var('pid');
         $login_id = $this->get_var('login_id');
         $login_name = $this->get_var('login_name');
@@ -439,6 +440,19 @@ class MasterData_User extends Modules
                 }
             }
         }
+
+				if ($base->db->debug) {
+					$base->db->rollbackTrans();
+					die('DEBUG');
+				}
+
+				if (!$auth) {
+					$base->db->rollbackTrans();
+					echo("<script language='JavaScript'>alert('Data gagal disimpan!');</script>");
+				} else {
+					$base->db->commitTrans();
+					echo("<script language='JavaScript'>alert('Data berhasil disimpan!');</script>");
+				}
 
         die("<script language='JavaScript'>window.location.replace('?mod=masterdata_user&cmd=list_user&".SID."');</script>");
     }/*}}}*/
