@@ -393,7 +393,7 @@ class MasterData_User extends Modules
 
     function sub_add_user_act($base)/*{{{*/
     {
-        if ($this->S['userdata']->pid == 1) $base->db->debug=true;
+        // if ($this->S['userdata']->pid == 1) $base->db->debug=true;
 				$base->db->beginTrans();
         $pid = $this->get_var('pid');
         $login_id = $this->get_var('login_id');
