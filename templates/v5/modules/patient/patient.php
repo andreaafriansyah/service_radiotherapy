@@ -1685,7 +1685,7 @@
             FROM patient_vital_signs
             LEFT JOIN person ON person.pid = patient_vital_signs.entry_by
             WHERE patient_vital_signs.pid = {$pid} $additionalWhereQuery
-            ORDER BY entry_time DESC --LIMIT $limit"; //[TID: 57187] TAMBAHIN MAP
+            ORDER BY patient_vital_signs.entry_time DESC --LIMIT $limit"; //[TID: 57187] TAMBAHIN MAP
 
       $r = $base->dbQuery($q);
 
