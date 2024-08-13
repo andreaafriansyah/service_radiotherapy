@@ -1,1 +1,1 @@
-/var/www/php56_new/rs_sentra_cirebon/plasma.php
+/data/teramedikv5/plasma.php

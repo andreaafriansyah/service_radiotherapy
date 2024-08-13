@@ -1,1 +1,1 @@
-/var/www/php56_new/rs_sentra_cirebon/robots.txt
+/data/teramedikv5/robots.txt

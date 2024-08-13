@@ -1,1 +1,1 @@
-/var/www/php56_new/rs_sentra_cirebon/cetak.php
+/data/teramedikv5/cetak.php

@@ -1,1 +1,1 @@
-/var/www/php56_new/rs_sentra_cirebon/index.php
+/data/teramedikv5/index.php

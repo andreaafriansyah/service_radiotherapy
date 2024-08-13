@@ -7,7 +7,7 @@ Description: Konfigurasi Utama
 */
 
 ///tambahan script sql injection
-require('/var/www/development/teramedikv5/sentra_medika_cirebon/sql_safe.php');
+require('/data/teramedikv5/sql_safe.php');
 //
 define("KCFG_LOADED",TRUE);
 unset($kcfg);
@@ -15,14 +15,14 @@ $SERVER_NAME = $_SERVER['SERVER_NAME'];
 
 ///* ----- [system] ----- */ // dir ending with "/"
 
-if ($SERVER_NAME == 'teramedik06.terakorp.com') {
-  $kcfg['relpath'] = "/";
-  $kcfg['url']     = "https://teramedik06.terakorp.com:5098/pelatihan/"; //base url
-}else{
-  $kcfg['relpath'] = "/rs_sentra_cirebon/pelatihan/";
-  $kcfg['url']     = "http://{$SERVER_NAME}:5600/{$kcfg['relpath']}"; //base url
-}
-$kcfg['basedir'] = "/var/www/php56_new/rs_sentra_cirebon/pelatihan/";
+//if ($SERVER_NAME == 'teramedik06.terakorp.com') {
+//  $kcfg['relpath'] = "/";
+//  $kcfg['url']     = "https://teramedik06.terakorp.com:5098/"; //base url
+//}else{
+  $kcfg['relpath'] = "/pelatihan/";
+  $kcfg['url']     = "http://{$SERVER_NAME}{$kcfg['relpath']}"; //base url
+//}
+$kcfg['basedir'] = "/data/teramedikv5/pelatihan/";
 
 $kcfg['tmp_dir'] = "/tmp/"; //please set this correctly
 $kcfg['expire_time'] = "900"; //expire registration to 15 minutes
@@ -78,7 +78,7 @@ $_SESSION['template'] =& $kcfg['template'];
 
 /* ----- [session] ----- */
 $kcfg['sess_expiry']    = 60*60*120;           //expiry in seconds;     60*60*12 = dua belas jam
-$kcfg['sess_name']      = "SMHG_PELATIHAN";
+$kcfg['sess_name']      = "SMHG_CIREBON_PELATIHAN";
 /* ----- [application] ----- */
 $ADODB_FETCH_MODE    = ADODB_FETCH_ASSOC;
 $kcfg['soft_error']  = false; //set true untuk tidak langsung die saat error!
