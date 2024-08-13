@@ -266,7 +266,7 @@ class perjanjian extends Patient
 				
 		}
 		$tpl->defineDynamicBlock(array('row','row2'));
-		$pid=@intval($this->get_var('pid'));	
+		$pid=@intval(preg_replace('/\D/', '', $this->get_var('pid')));
 		$doctor_id=@intval($this->get_var('doctor_id'));	
 		$did=@intval($this->get_var('did'));	
 		$nama=strtolower($this->get_var('nama'));	
