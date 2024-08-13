@@ -2531,7 +2531,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
 	
 	function sub_popup_select_barang_terima_retur($base) /*{{{*/
 	{
-	   //$base->db->debug = true;
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 	    $tpl = $base->_get_tpl('popup_select_barang_terima_retur.html');
     	$tpl->defineDynamicBlock('row'); 
         
@@ -2566,7 +2566,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
         
 				if($no_faktur != '')
 				{
-					$sql_cari = " AND lower(a.other_code) LIKE '%".$no_faktur."%' ";
+					$sql_cari = " AND a.other_code ILIKE '%".$no_faktur."%' ";
 				}
 				
 				if($no_batch != '')
