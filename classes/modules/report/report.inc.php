@@ -36766,13 +36766,17 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 	// s gi laporan waiting time
 	function sub_laporan_waiting_time ($base) /*{{{*/
 	{
-		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
+		//B: use_db_mirror
+		$use_db_mirror = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_db_mirror'");
+		$use_db_mirror = $use_db_mirror == 't' && $base->kcfg['is_mirroring'] == 'yes';
+		if($use_db_mirror) {
 			$db = $base->db; // simpan state $base->db ke variabel sementara
 			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
 			$base->dbQuery("set statement_timeout=0"); // no timeout
 			$base->dbQuery("set work_mem to '1GB'"); // set work memory
 		}
+		//E: use_db_mirror
 
 		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
@@ -36912,10 +36916,12 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 			'tgl2'		=> $tgl2,
 		));
 
-		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
+		//B: use_db_mirror
+		if($use_db_mirror) {
 			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
 			$base->db = $db; // kembalikan variabel $base->db ke state awal
 		}
+		//E: use_db_mirror
 
 		$this->tpl = $tpl;
 	}
@@ -37413,8 +37419,11 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$tpl = $base->_get_tpl('laporan_morning_report.html');
 			}
 
+			//B: use_db_mirror
+			$use_db_mirror = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_db_mirror'");
 			$use_main_db = $this->get_var('use_main_db', 'f');
-			if ($base->kcfg['is_mirroring'] == 'yes' && $use_main_db == 'f') { // is_mirroring
+			$use_db_mirror = $use_db_mirror == 't' && $base->kcfg['is_mirroring'] == 'yes' && $use_main_db == 'f';
+			if ($use_db_mirror) {
 				$db = $base->db; // simpan state $base->db ke variabel sementara
 				$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
@@ -37694,12 +37703,15 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				'CBFIRM' => $cbpenjamin,
 				'CBROOM' => $cbroom,
 				'DISP_ADMIN' => ($this->S['userdata']->pid == 1) ? '' : 'hidden',
+				'is_use_main_db' => $this->get_var('use_main_db') == 't' ? 'checked' : '',
 			));
 
-			if ($base->kcfg['is_mirroring'] == 'yes' && $use_main_db == 'f') { // is_mirroring
+			//B: use_db_mirror
+			if ($use_db_mirror) {
 				$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
 				$base->db = $db; // kembalikan variabel $base->db ke state awal
 			}
+			//E: use_db_mirror
 
 			$this->tpl = $tpl;
 		} /*}}}*/
