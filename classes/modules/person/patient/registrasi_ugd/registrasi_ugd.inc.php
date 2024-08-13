@@ -680,7 +680,7 @@ class Registrasi_UGD extends Patient
 							$sql_cek_pttid = "SELECT pttid
 														FROM poly_tdk_tarif
 														WHERE ptiid = $ptiid AND
-															hcid = 0 AND
+															hcid = get_effective_hcid(0, $regpid) AND
 															ttid = (SELECT ttid FROM person WHERE pid = $doc_id) AND
 															fgid = COALESCE((SELECT fgid FROM insurance_firm WHERE ifirm_id = COALESCE({$record_reg['ifirm_id']},0)),1) AND
 															periode_start <= '$myinput_date'::TIMESTAMP AND 

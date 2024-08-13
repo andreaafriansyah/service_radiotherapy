@@ -1,0 +1,47 @@
+<!-- START: show_all_rekap_kso_email.html -->
+<script>
+	$(document).ready(function () {
+		$('*').attr('contenteditable', true);
+		$('#functions *').attr('contenteditable', false);
+	});
+</script>
+
+<div id="previews">
+	<p>Dear Pak Bambang Ysh,</p>
+	<p></p>
+	<p>Berikut ini Laporan Kunjungan KSO Pasien {RS_NAME_LONG} periode bulan {periode_email}.</p>
+	<br>
+		<table width="70%" class="bdr1 pad">
+				<thead>
+						<tr>
+								<th>{{Tipe Pasien}}</th>
+								<th>{{Jaminan}}</th>
+								<th style="text-align: center">{{Jumlah Kunjungan}}</th>
+								<th style="text-align: center; display: {is_admin1};">Rp.</th>
+								<th style="text-align: center; display: {is_admin1};">{{Summary}}</th>
+						</tr>
+				</thead>
+				<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row_kunjungan -->
+						<tr style="background-color: {kunjungan_color};">
+								<td>{kunjungan_name}</td>
+								<td align="center">{kunjungan_jaminan}</td>
+								<td align="center">{kunjungan_jml}</td>
+								<td align="right" style="display: {is_admin1}">{kunjungan_tarif}</td>
+								<td align="right" style="display: {is_admin1}">{kunjungan_amount}</td>
+						</tr>
+						{kunjungan_row_sum}
+						<!-- END DYNAMIC BLOCK: row_kunjungan -->
+						<tr>
+								<td colspan="2"><b>{{TOTAL SEMUA}}</b></td>
+								<td align="center"><b>{tot_kunjungan_jml}</b></td>
+								<td colspan="2" align="right" style="display: {is_admin1}"><b>{tot_kunjungan_amount}</b></td>
+						</tr>
+				</tbody>
+		</table>
+	<br>
+	<p>Mohon untuk konfirmasi dengan Reply All email ini terlebih dahulu sebelum data ini kami sampaikan  ke bagian keuangan keperluan administrasi implementasi.</p>
+	<p>Terima kasih</p>
+</div>
+
+<!-- END: show_all_rekap_kso_email.html -->

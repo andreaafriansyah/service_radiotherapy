@@ -1,0 +1,28 @@
+<!-- START : bpjs/hapus_janji_jkn_alasan.html -->
+<!-- hapus_massal_jkn -->
+<div class="general-container">
+	<form class="forms">
+		<header>Pilih Alasan</header>
+		<div class="padding-10">
+			<fieldset>
+	        		<div>
+					<select id="alasan" class="textbox">
+						<option value="Perjanjian dibatalkan karena rubah jadwal dokter">Perjanjian dibatalkan karena rubah jadwal dokter</option>
+                                		<option value="Perjanjian dibatalkan karena pasien tidak datang">Perjanjian dibatalkan karena pasien tidak datang</option>
+		                                <option value="Perjanjian dibatalkan karena pasien ingin merubah jadwal">Perjanjian dibatalkan karena pasien ingin merubah jadwal</option>
+					</select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input type="button" class="btn btn-primary" value="Pilih" onClick="pilih_alasan();" />
+		</footer>
+	</form>
+</div>
+<script type="text/javascript">
+function pilih_alasan(){
+	window.opener.prosesHapus($("#alasan").val());
+	window.close();
+}
+</script>
+<!-- END : bpjs/hapus_janji_jkn_alasan.html -->

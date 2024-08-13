@@ -1,0 +1,281 @@
+<!-- START : bpjs/hapus_janji_jkn.html -->
+<!-- hapus_massal_jkn -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script language="javascript">
+
+
+ $( document ).ready(function() {
+        $("select[name='id_jadwal']").select2();
+ });
+</script>
+<style type="text/css">
+
+        form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+        }
+
+        .select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+        }
+
+        .select2-results{
+                font-size: 80%;
+        }
+
+	.w-badge {
+		border-radius: 10%;
+	}
+
+	.w-badge-primary {
+		background-color: #1a75ff;
+		color: #fff;
+		display: inline-block;
+		padding: 2px;
+		padding-right: 10px;
+		padding-left: 10px;
+		text-align: center;
+	}
+
+	.w-badge-success {
+		background-color: #00cc66;
+		color: #fff;
+		display: inline-block;
+		padding: 2px;
+		padding-right: 10px;
+		padding-left: 10px;
+		text-align: center;
+	}
+
+	.w-badge-warning {
+		background-color: #ffcc00;
+		color: #fff;
+		display: inline-block;
+		padding: 2px;
+		padding-right: 10px;
+		padding-left: 10px;
+		text-align: center;
+	}
+
+	.w-badge-danger {
+		background-color: #ff4d4d;
+		color: #fff;
+		display: inline-block;
+		padding: 2px;
+		padding-right: 10px;
+		padding-left: 10px;
+		text-align: center;
+	}
+
+	.w-badge-info {
+		background-color: #cc0099;
+		color: #fff;
+		display: inline-block;
+		padding: 2px;
+		padding-right: 10px;
+		padding-left: 10px;
+		text-align: center;
+	}
+
+	.w-badge-pink {
+		background-color: #ff0080;
+		color: #fff;
+		display: inline-block;
+		padding: 2px;
+		padding-right: 10px;
+		padding-left: 10px;
+		text-align: center;
+	}
+
+	#legend1 {
+	        display: none;
+        	position: fixed;
+	        bottom: 0;
+        	left: 0;
+	        right: 0;
+        	width: 100%;
+	        z-index: 100000;
+        	text-transform: unset !important;
+  	}
+</style>
+<div class="general-container">
+	<form class="forms" style="width:70%;margin:auto;" method="POST">
+		<header>Hapus Janji JKN Massal
+			<a style="font-size: 8pt;float:right;cursor:pointer;" class="fas fa-question-circle" onclick="show_tooltip(1);" title="Klik Untuk penjelasan fitur"> </a>
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label>{{Bulan - Tahun}}</label>
+					<select class="float" name="bulan" id="bulan" style="width:50%;">{MONTHS}</select>
+					{YEARS}
+				</div>
+			</fieldset>
+			<fieldset class="tsx">
+				<div>
+					<label>{{Jadwal}}</label>
+					{CBJADWAL}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-default" value="Hapus Data Ter-Ceklis" id="btn-proses" type="button" style="float:left;" onClick="prosesHapus();" />
+			<b style="color:red;float:left;padding:5px;display:none;" id="txt-proses"><i>Sedang Di Proses, Harap Tunggu...</i></b>
+			<input class="btn btn-primary" type="submit" value="Tampil" />
+			<input type="text" id="list_peid" style="display:none;" />
+		</footer>
+	</form>
+	<br>
+	<table class="typ1 strp" width="100%">
+		<thead>
+		<tr align="center">
+			<th rowspan="2" width="1%"><input type="checkbox" onclick="checkAllFields(this);" id="checkAll" /></th>
+			<th rowspan="2" width="3%">No</th>
+			<th rowspan="2">Kode Booking</th>
+			<th rowspan="2">Antrian / NIK</th>
+			<th rowspan="2">Identitas</th>
+			<th rowspan="2">Tgl. Perjanjian</th>
+			<th rowspan="2">Layanan</th>
+			<th rowspan="2">No.HP / Email</th>
+			<th style="text-align: center!important;" colspan="2">Verifikasi</th>
+			<th colspan="2">{{Data JKN Mobile}}</th>
+			<th rowspan="2">Respon Hapus JKN</th>
+		</tr>
+		<tr align="center">
+			<th>Konfirmasi</th>
+			<th>Penjamin</th>
+			<th>No. Kartu</th>
+			<th>No. Referensi</th>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">
+				<input type="checkbox" name="chk[{VPEID}]" id="chk_{VPEID}" value="{VPEID}" onClick="chk_data('{VPEID}', this);" class="chk_detail" />
+			</td>
+			<td align="center">
+				{VNO}	
+			</td>
+			<td align="left" style="vertical-align: top;">
+				{kode_booking}
+				{asal_booking}
+			</td>
+			<td>{VNOURUT}<br>{VNIK}</td>
+			<td>
+				<img src="img/icons/{VSEX}" alt="{VSEX_ALT}" style="width:32px;height: 32px;">
+				{VNAMA_NEW}
+				<span>{VNORM}</span>
+			</td>
+			<td>
+				Tgl Janji Temu : {VTGL_JANJI} {VJAM_JANJI}
+				<br>
+				Tgl Booking : {VTGL_BOOK}
+			</td>
+			<td>
+				{DEPT}
+				<br>
+				{VDOKTER}
+			</td>
+			<td>
+				{VTELP}
+				<br>
+				{VMAIL}
+			</td>
+			<td align="center">{VCHECKIN}</td>
+			<td align="center">{VPENJAMIN}</td>
+			<td>{VNOKARTU_JKN}</td>
+			<td>{VNOREFF_MOBILE}</td>
+			<td>{VRESP_HAPUS_JKN}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td style="text-transform:none !important;">
+                        <div class="alert alert-warning" style="text-align: justify;font-size:11pt;line-height:19pt;padding:15px;">
+                          <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                          <br>
+                          <br>
+                          <b>
+                            <p id="notif">
+			      - Harap ceklis data yang akan dihapus lalu klik tombol "Hapus Data Ter-Ceklis"<br>
+			      - Proses hapus akan melakukan batal pada data JKN Mobile terlebih dahulu sebelum hapus perjanjian di aplikasi dengan detail sebagai berikut :<br>
+			      ** Batal JKN akan melakukan akses pada API "Update Waktu > Taskid 99", dilanjut API "Batal Antrean" (apabila aksi taskid 99 tidak berhasil)<br>
+			      ** Apabila respon taskid 99 berupa "Ok", "Kode Booking tidak ditemukan" atau "TaskId=99 sudah ada", maka perjanjian pada aplikasi akan dihapus<br>
+			      ** Apabila respon taskid 99 selain diatas, maka akan dilakukan akses API "Batal Antrean"<br>
+			      ** Apabila respon "Batal Antrean" berupa "Ok", maka perjanjian pada aplikasi akan dihapus<br>
+			      ** Pastikan konfigurasi pengiriman API "Update Waktu > Taskid 99" dan "Batal Antrean" pada control panel bernilai "t" (true)<br>
+			      - Data alasan hapus akan terisi sesuai dengan pilihan PopUp yang muncul saat klik "Hapus Data Ter-Ceklis"<br>
+			      - Harap pastikan data yang di ceklis dan akan dihapus sudah sesuai<br>
+                            </p>
+                          </b>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+function chk_data(peid, obj){
+	if(obj.checked){
+		$("#list_peid").val($("#list_peid").val()+"_"+peid+"_");
+	}else{
+		$("#list_peid").val($("#list_peid").val().replace("_"+peid+"_",""));
+	}
+}
+
+function checkAllFields(obj){
+	$("#list_peid").val('');
+	var chk_detail = $(".chk_detail");
+	for(var x = 0; x < chk_detail.length; x++){
+		chk_data(chk_detail[x].value, obj);
+		if(obj.checked) chk_detail[x].checked = true;
+		else chk_detail[x].checked = false;
+	}
+}
+
+function prosesHapus(is_sikat = ''){
+	if($("#list_peid").val() == ''){
+		alert('Proses Gagal, Belum Ada Data Ter-Ceklis !');
+		return false;
+	}else{
+		if(is_sikat != ''){
+			$("#btn-proses").attr('disabled','disabled');
+			$("#txt-proses").css('display','');
+			$.ajax({
+				url	: '?mod=webservice_pendaftaran&cmd=hapus_janji_jkn&act=gas',
+				data	: {list_peid:$("#list_peid").val(),alasan:is_sikat},
+				type	: 'POST',
+				success	: function(d){
+					var h = JSON.parse(d);
+					console.log(h);
+					alert(h.msg);
+					location.reload();
+					$("#btn-proses").removeAttr('disabled');
+					$("#txt-proses").css('display','none');
+				}
+			});	
+		}else{
+			if(confirm("Apakah anda yakin akan melakukan proses hapus ? Aksi akan melakukan cancel data JKN serta otomatis menghapus perjanjian pada aplikasi")){
+				NewWindow('index.php?mod=webservice_pendaftaran_nh&cmd=hapus_janji_jkn&act=alasan','popAlasan','500','250','yes');
+			}
+			return false
+		}
+	}
+}
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+}
+</script>
+<!-- END : bpjs/hapus_janji_jkn.html -->

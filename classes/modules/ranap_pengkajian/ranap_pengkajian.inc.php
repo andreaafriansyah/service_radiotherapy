@@ -14523,6 +14523,8 @@ function sub_ranap_act_alat_invasif($base) /*{{{*/ {
 
 		$tpl->defineDynamicBlock('tableRow');
 
+		$this->info_rs($base, $tpl);
+
 		if(!$rs){
 			$tpl->assign('tableRow','<tr><td colspan="5" align="center">Tidak ada data.</td></tr>');
 		}else{

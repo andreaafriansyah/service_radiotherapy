@@ -1873,6 +1873,7 @@ die();*/
             'VMAKS_BELI'           => $maks_beli,  
             'NO_PO'                => $this->get_var('no_po',$rs->fields['reff_name']),
             'COID'                 => $this->get_var('coid',$rs->fields['coid']),
+            'KODE_SUPP'            => $this->get_var('kode_supp',$rs->fields['kode_supp']),
             'NAMA_SUPPLIER'        => $this->get_var('nama_supplier',$rs->fields['nama_supp']),
             'KET'                  => $this->get_var('ket',$rs->fields['description']),
             'NO_FAKTUR'            => $this->get_var('no_faktur',$rs->fields['other_code']),

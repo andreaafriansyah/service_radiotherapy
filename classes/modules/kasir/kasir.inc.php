@@ -2626,6 +2626,10 @@ class kasir extends modules
                 $txt_bayar = '<i style="color:red;">('.$this->format_money($base,$rs->fields['jaminan_sejumlah_uang']).')</i> ' . $txt_bayar;
             }
 
+			if (in_array($firm_id_reg,$arr_ifirm_bpjs))
+            {
+			$antrian_farmasi = '<input type="button" value="Print Antrian Farmasi" onclick="NewWindow(\'cetak.php?mod=ant_awal&cmd=print_antrian_farmasi&noreg='.$regpid.'&MYSID\',\'noantrian\',1,1,\'yes\');" class="btn btn-small btn-default" />';
+			}
 			$tpl->assignDynamic('row', array(
 					'VNO'    			=> $i,
 					'BPID'   			=> $rs->fields['bpid'],
@@ -2658,6 +2662,7 @@ class kasir extends modules
                     'DIJAMIN'           => $dijamin,
                     'VDISP_STAT'        => $display_status,
 					'BILL_FIRM'         => $print_bill_firm,
+					'ANTRIAN_FARMASI'	=> $antrian_farmasi,
 			));
 			$tpl->parseConcatDynamic('row');		
 			$rs->moveNext();
@@ -9206,7 +9211,7 @@ class kasir extends modules
 				  (SELECT d.nama FROM list_dokter d WHERE d.pid=a.doctor_id) as dokter,
 				  a.reg_date,a.current_dept_nr,a.pid, c.name_real,c.name_marga,a.no_reg,
 				  c.name_family, c.addr_str,c.addr_city, c.addr_province,
-				  (CASE WHEN e.pay_type = 1 THEN e.amount + COALESCE(e.pembulatan_akhir, 0) ELSE e.amount END) as jml_bayar,e.pay_date,e.bpayid,e.paid_by,
+				  (e.amount) as jml_bayar,e.pay_date,e.bpayid,e.paid_by,
 				  (SELECT myconcats(g.name_real,g.name_marga) FROM person g WHERE g.pid=(CASE WHEN e.pay_type =2 THEN e.create_id ELSE e.modify_id END)) as namap
 				  , f.name_formal, a.is_malam, a.is_inpatient, e.pay_type, e.description
 				FROM
@@ -9496,7 +9501,7 @@ class kasir extends modules
         /*$sqlpay = "SELECT format_money(amount), bpayid
                     FROM bill_patient_payment WHERE pay_type <> 3 AND bpid = ".$bpid." 
                     ";*/
-        $sqlpay = "SELECT (CASE WHEN pay_type = 1 THEN format_money(amount+COALESCE(pembulatan_akhir, 0)) ELSE format_money(amount) END), bpayid
+        $sqlpay = "SELECT  format_money(amount), bpayid
                     FROM bill_patient_payment WHERE pay_type NOT IN (3,88) $addBPID";
 		$rspay  = $base->dbQuery($sqlpay);
 		$cb_pay = $rspay->getMenu2('bpayid', $bpayid, true, true, 0, ' class="textbox" id="bpayid" onchange="select_kuitansi(this);" ');
@@ -18760,12 +18765,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		));
 		
 		$sql = "SELECT 
-                        (case when a.ifirm_id is not null or a.ifirm_id=0 then
+/*                        (case when a.ifirm_id is not null or a.ifirm_id=0 then
                         ' - '||(SELECT ifirm_name from insurance_firm where ifirm_id=a.ifirm_id)
                         ELSE
                         '-'
                         END
-                        ) as ifirm,
+                        ) as ifirm,*/
+												' - '||COALESCE(j.ifirm_name,'UMUM') as ifirm,
                         a.regpid as regpidpat, a.*, b.* ,c.*, d.name_real as userreg, e.name_real as namadokter, f.name_formal as namadept
 						,(SELECT count(g.bprid) FROM bill_patient_row g WHERE a.regpid = g.regpid AND g.bphid IN (3,42)) as ada_tdk
 						,(SELECT count(h.bprid) FROM bill_patient_row h WHERE a.regpid = h.regpid AND h.bphid=16) as ada_obat
@@ -18792,12 +18798,16 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 						   END) as paybycomp, a.ifirm_id as id_ifirm
 						, a.firm_txt
 						, a.is_prioritas,g.room_prefix,c.vip_position
+						, (CASE WHEN l.ifirm_name IS NOT NULL THEN '<br> - '||l.ifirm_name ELSE '' END) as firm_tambahan
 				FROM regpatient a 
 					 LEFT JOIN bill_patient b ON a.regpid = B.regpid
 					 LEFT JOIN person d ON a.create_id = d.pid
 					 LEFT JOIN person e ON a.doctor_id = e.pid
 					 LEFT JOIN department f ON a.current_dept_nr= f.did
 					 LEFT JOIN vhotel_allbed g ON (a.current_bed_nr = g.hbid)
+					 LEFT JOIN insurance_firm j ON (a.ifirm_id = j.ifirm_id)
+					 LEFT JOIN regpatient_insurance k ON (k.regpid = a.regpid AND a.ifirm_id <> k.ifirm_id)
+					 LEFT JOIN insurance_firm l ON (k.ifirm_id = l.ifirm_id)
 					 --LEFT JOIN bill_patient i ON a.regpid= b.regpid
 					 ,person c
 				WHERE a.pid = c.pid 
@@ -18825,7 +18835,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				$addper2 .= ' ('.$rs->fields['firm_txt'].')';
 			}
 
-			if($rs->fields['id_ifirm'])
+/*			if($rs->fields['id_ifirm'])
 			{       
 					//echo $no."<br>";
 					$rs_penjamin_tambahan = $base->dbquery("SELECT c.ifirm_id, c.ifirm_name
@@ -18838,6 +18848,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 							$rs_penjamin_tambahan->movenext();
 					}
 			}
+		*/
 
 
 			$cek_diluarbill = 0;
@@ -18907,7 +18918,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				'VTIMEPAY'		=>($rs->fields['paybycomp']=='t') ? $base->getlang('Dijamin') :  $dp->dbtstamp2europedate($rs->fields['time_pay']).' - '.$dp->dbtstamp2stringtime($rs->fields['time_pay']),
 				'VUSERPAY'		=> ($rs->fields['paybycomp']=='t') ? $base->getlang('Dijamin') : $rs->fields['user_pay'],
 				'VFUNGSI'		=> $fungsi,
-				'VPENJAMIN'		=> $rs->fields['ifirm']. $addper2,
+				'VPENJAMIN'		=> $rs->fields['ifirm']. $rs->fields['firm_tambahan'],
 				'VTIMEDISCH'		=> $timedisch,
 				'VUSERDISCH'		=> $userdisch,
 			));
@@ -21897,6 +21908,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $is_print = $this->get_var('is_print');
 				$is_inpatient = $this->get_var('is_inpatient');
 				$ifirm_id = $this->get_var('ifirm_id');
+				$fgid = $this->get_var('fgid');
         if ($is_excel == 'yes')
         {
             header('content-type: application/vnd.ms-excel');
@@ -21934,8 +21946,19 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 						$add_sql .= " AND b.ifirm_id = $ifirm_id";
 					}
 				}
+				if($fgid){
+					if($is_excel == 'yes' || $is_print == 'yes'){
+						$fgid_jadi = $fgid;
+					}else{
+						$fgid_jadi = "0";
+						foreach($fgid as $key => $value){
+							$fgid_jadi .= ",".$value;				
+						}
+					}
+					$add_sql .= " AND i.fgid IN (".$fgid_jadi.")";
+				}
 
-       	$sql = "SELECT xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
+       	$sql = "SELECT xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,SUM(xx.tot_visit) as tot_visit,xx.no_sep,COALESCE(xx.penjamin,'UMUM') as penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar,SUM(xx.adm) as adm ,SUM(xx.alat) as alat ,SUM(xx.tdk) as tdk ,SUM(xx.lab) as lab ,SUM(xx.rad) as rad ,SUM(xx.kamar) as kamar ,SUM(xx.visit) as visit ,SUM(xx.operasi) as operasi ,SUM(xx.persalinan) as persalinan
                 ,SUM(xx.obat) as obat ,SUM(xx.facility) as facility ,SUM(xx.mcu) as mcu ,SUM(xx.paket) as paket ,SUM(xx.darah) as darah ,SUM(xx.ambulance) as ambulance ,SUM(xx.hemo) as hemo ,SUM(xx.rehab) as rehab ,SUM(xx.biaya_lain) as biaya_lain ,SUM(xx.subtotal) as subtotal,SUM(xx.disc) as disc ,SUM(xx.rounding) as rounding ,SUM(xx.total) as total
                 ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
                   FROM (
@@ -21949,13 +21972,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as debet_cimb
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2287 THEN COALESCE(bb.amount,0) END)as debet_mandiri
                   ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id = x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id = x.ifirm_id  THEN aa.total_discount END)as piutang
-                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id != x.ifirm_id THEN aa.total_discount END)as piutang_tambahan
+                  ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) END)as piutang_tambahan
 									,SUM(aa.total_discount) as tot_dis
                   ,SUM(CASE WHEN bb.pay_type = 5 THEN COALESCE(bb.amount,0) END)as dp
                   ,SUM(CASE WHEN bb.pay_type = 88 THEN COALESCE(bb.amount,0) END)as diskon
                   ,SUM(CASE WHEN bb.pay_type = 7 THEN COALESCE(bb.amount,0) END)as transfer
                     FROM(
-                    SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(b.discharge_date) as tgl_keluar
+                    SELECT a.bpid,(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real,b.regpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date) as tgl_masuk,DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) as tgl_keluar
                     ,SUM(CASE WHEN a.bphid = 1 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as adm
                     ,SUM(CASE WHEN a.bphid = 2 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as alat
                     ,SUM(CASE WHEN a.bphid = 3 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as tdk
@@ -21979,29 +22002,31 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     ,SUM(CASE WHEN a.bphid = 17 AND a.title = 'Rounding' THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as rounding
                     ,SUM(COALESCE(a.amount,0) + COALESCE(a.potongan,0)) as total
                     ,d.ifirm_id,d.ifirm_name as penjamin, string_agg(DISTINCT f.ifirm_name,',') as penjamin_tambahan,b.no_sep
-										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit
+										,g.name_real as nama_dokter, h.name_formal as dept,SUM(CASE WHEN a.bphid = 8 THEN 1 ELSE 0 END) as tot_visit,i.fgname as grup,j.fgname as grup_tambahan
                     FROM bill_patient_row a
                     JOIN regpatient b ON (a.regpid = b.regpid)
                     JOIN person c ON (b.pid = c.pid)
                     LEFT JOIN insurance_firm d ON (b.ifirm_id = d.ifirm_id)
-                    LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid)
+                    LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
                     LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
 										LEFT JOIN person g ON (b.doctor_id = g.pid)
 						        LEFT JOIN department h ON (b.current_dept_nr = h.did)
+										LEFT JOIN firm_group i ON (COALESCE(d.fgid,1) = i.fgid)
+										LEFT JOIN firm_group j ON (f.fgid = j.fgid)
                     WHERE 1=1--b.is_inpatient IS TRUE
-                    AND DATE(b.discharge_date) BETWEEN '$tgl1' AND '$tgl2'
+                    AND DATE(CASE WHEN b.current_dept_nr = 57 THEN b.reg_date ELSE b.discharge_date END) BETWEEN '$tgl1' AND '$tgl2'
                     AND is_discharged IS TRUE
                     $add_sql
-                    GROUP BY g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date)
+                    GROUP BY i.fgname,j.fgname,g.name_real,h.name_formal,b.no_sep,d.ifirm_name,d.ifirm_id,c.name_real,b.regpid,a.bpid,b.kode_reg,b.no_reg,b.pid,DATE(b.reg_date),DATE(b.discharge_date)
                   )x
                   JOIN bill_patient aa ON (x.bpid = aa.bpid)
                   LEFT JOIN bill_patient_payment bb ON (aa.bpid = bb.bpid)
-                  GROUP BY x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
+                  GROUP BY x.grup,x.grup_tambahan,x.nama_dokter,x.dept,x.tot_visit,x.no_sep,x.ifirm_id,x.penjamin,x.penjamin_tambahan,x.bpid,x.name_real,x.regpid,x.kode_reg,x.no_reg,x.pid,x.tgl_masuk,x.tgl_keluar
                   ,x.adm,x.alat,x.tdk,x.lab,x.rad,x.kamar,x.visit,x.operasi,x.persalinan
                   ,x.obat,x.facility,x.mcu,x.paket,x.darah,x.ambulance,x.hemo,x.rehab,x.biaya_lain,
                   x.subtotal,x.disc,x.rounding,x.total
                   )xx
-                GROUP BY xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar";
+                GROUP BY xx.grup,xx.grup_tambahan,xx.nama_dokter,xx.dept,xx.no_sep,xx.penjamin,xx.penjamin_tambahan,xx.name_real,xx.regpid,xx.kode_reg,xx.no_reg,xx.pid,xx.tgl_masuk,xx.tgl_keluar";
  
   //if($_SESSION['userdata']->pid == 1) $this->myprint_r($sql);
 
@@ -22065,6 +22090,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 'VNO_REG'               => $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
 								'VPENJAMIN'             => $rs->fields['penjamin'],
                 'VPENJAMIN_TAMBAHAN'    => $rs->fields['penjamin_tambahan'],
+								'VGRUP'                 => $rs->fields['grup'],
+                'VGRUP_TAMBAHAN'        => $rs->fields['grup_tambahan'],
                 'VNO_SEP'               => $rs->fields['no_sep'],
 								'VDOKTER'               => $rs->fields['nama_dokter'],
 								'VDEPT'                 => $rs->fields['dept'],
@@ -22163,13 +22190,19 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $rsf = $base->dbquery($sqlf);
         $cb_firm = $rsf->getMenu2('ifirm_id',$ifirm_id,true,false,0,"class='textboxt' id='ifirm_id'");
 
+				$sqlg = " SELECT fgname, fgid FROM firm_group
+                    ORDER BY fgname";
+        $rsg = $base->dbquery($sqlg);
+        $cb_grup = $rsg->getMenu2('fgid',$fgid,true,true,0,"class='textboxt' id='fgid'");
 
         $tpl->assign(array(
             'TITLE'                 => ('Laporan Pendapatan Rawat Inap dan Rawat Jalan'),
 						'CB_TIPE'               => $cb_tipe,
 						'CB_FIRM'								=> $cb_firm,
+						'CB_GRUP'								=> $cb_grup,
             'VTGL1'                 => $tgl1,
             'VTGL2'                 => $tgl2,
+						'VFGID_JADI'						=> $fgid_jadi,
             'tot_adm'              	=> $this->format_money($base, $tot_adm),
             'tot_alat'              => $this->format_money($base, $tot_alat),
             'tot_tdk'              	=> $this->format_money($base, $tot_tdk),
@@ -22865,7 +22898,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $norm = $this->get_var('norm');
 			  $no_sep = $this->get_var('no_sep');
 			  $is_inpatient = $this->get_var('is_inpatient');
-        $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+        $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 
         $sql_p = "SELECT UPPER(aa.name_short) AS penunjang, aa.did
                 FROM (

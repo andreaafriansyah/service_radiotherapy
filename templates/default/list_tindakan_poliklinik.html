@@ -1,4 +1,33 @@
 <!-- start list_tindakan_poliklinik --> 
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#hcid, #did').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
 <script language="javascript">
 function countit(){
     var key = $('#key').val().length;
@@ -24,16 +53,22 @@ function countit(){
                     {CMBPERIODE}
                 </div>
             </fieldset>
-            <fieldset class="sxt">
-                <div>
-                    <label>Status</label>
-                    {CBAKTIF}
-                </div>
-            </fieldset>
             <fieldset class="fth">
                 <div>
                     <label>{ND}</label>
                     {LND}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Group Tindakan {DEPARTMENT_NAME}</label>
+                    {CB_GROUP}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Status</label>
+                    {CBAKTIF}
                 </div>
             </fieldset>
             <fieldset class="sxt">
@@ -48,7 +83,13 @@ function countit(){
                     {VTTYPE}
                 </div>
             </fieldset>
-            <fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{CLASS}</label>
+                    {VCLASS}
+                </div>
+            </fieldset>
+            <fieldset class="tsx">
                 <div>
                     <label>{TKEY}</label>
                     <input type="text" name="key" id="key" value="{VKEY}" />
@@ -60,6 +101,7 @@ function countit(){
                 <input class="btn btn-default" type="button" name="add"  value="Tambah / Edit Group Tindakan" onclick="NewWindow('?mod=new_tindakan&did={DID}&jns_tdk=1&jml=1&fgid='+GetObjectByName('fgid').value+'&ttid='+GetObjectByName('ttid').value+'&{SID}&act=tamlist','Tindakan','800','400','yes');return false;">
                 <input class="btn btn-default" type="button" name="add"  value="Tambah Tindakan" onclick="NewWindow('?mod=new_tindakan&did={DID}&jns_tdk=2&jml=1&fgid='+GetObjectByName('fgid').value+'&ttid='+GetObjectByName('ttid').value+'&{SID}&act=tamlist','Tindakan','800','400','yes');return false;">
             </div>
+						<p style="color:red;font-size:8pt;display:inline;">* Cheklist jika akan menampilkan informasi SubTindakan Poliklinik</p> <input type="checkbox" name="is_detail" value="t" {CHK_TDK}>
             <input class="btn btn-primary" type="button" name="cari" value="{Cari}" onclick="countit(this);" />
        </footer>
     </form>
@@ -74,7 +116,7 @@ function countit(){
 						<th rowspan="2" align="center" >ID KONSOL</th>
         	<th rowspan="2" align="center" >{NAMA}</th>	    
         	<th rowspan="2" align="center" >Poliklinik</th>	
-        	<th colspan="{COLS_HEMO}" align="center" >TARIF </th>
+        	<th colspan="{COLS_HEMO}" align="center" >TARIF {CLASS_NAME}</th>
         	<th align="center" rowspan="2" >TOTAL</th> 	
         	<th rowspan="2" >KSO</th>
 		<th rowspan="2" width="15%">Riwayat Terakhir Ubah Tarif</th>
@@ -104,9 +146,12 @@ function countit(){
 						<td>{VID_KONSOL}</td>
     		<td style="width: 20%">{VNAMATDK}</td>
     		<!-- <td style="width: 7%">{VDEPT}</td> -->
-            <td style="width: 5%">
+            <td style="width: 20%">
                 <input type="button" class="btn btn-small btn-primary" value="DETAIL" 
             onclick="NewWindow('?mod=poly_nh&cmd=treatment_detail&item_type=3&ptiid={VPTIID}&{SID}','treatment_tarif',400,500,'yes');"/>
+							<div>
+								{VDEPT}
+							</div>
             </td>
     		<td align="right">{VDOKTER}</td>
             <td align="right" style="display: {DISP_HEMO}">{VDOKTER_HEMO2}</td>

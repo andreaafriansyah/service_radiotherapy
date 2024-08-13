@@ -4755,9 +4755,9 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     if($tampil=='yes')
     {
       //check: kalau kode_gk dan kode_brg null maka stop!
-      if ( ($kode_brg=='') && ($kode_gk=='0') && ($coaid=='') && ($id_barcode=='') && ($kat_brg==''))
+      if ( ($kode_brg=='') && ($kode_gk=='0') && ($gol=='') && ($id_barcode=='') && ($kat_brg==''))
       {
-        die("<script>alert('Harap mengisi salah satu dari kode barang atau kode gudang atau kategori barang atau COA Inventory!');history.go(-1);</script>");
+        die("<script>alert('Harap mengisi salah satu dari kode barang atau kode gudang atau kategori barang atau Jenis Barang!');history.go(-1);</script>");
       }
 
       //check: kalau tampil total tapi wacc tidak tampil maka stop!

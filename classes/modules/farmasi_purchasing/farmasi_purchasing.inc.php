@@ -9113,11 +9113,11 @@ class farmasi_purchasing extends modules
       header('Content-Disposition: attachment; filename=laporan_lead_time_pr.xls');
       $tpl = $base->_get_tpl('report_lead_time_pr_excel.html');
 			$this->no_format_money = true;
-    }
-    elseif ($prn == 't')
+    } elseif ($prn == 't') {
       $tpl = $base->_get_tpl('report_lead_time_pr_print.html');
-    else
-      $tpl = $base->_get_tpl('report_lead_time_pr.html');
+    } else {
+			$tpl = $base->_get_tpl('report_lead_time_pr.html');
+		}
 
 		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
 			$db = $base->db; // simpan state $base->db ke variabel sementara
@@ -9130,12 +9130,13 @@ class farmasi_purchasing extends modules
 		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dp = New DateParse;
-    $tpl->defineDynamicBlock('row');
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
     $no_pr = $this->get_var('no_pr');
     $is_log = $this->get_var('is_log');
     $is_inpatient = $this->get_var('is_inpatient');
+
+    $tpl->defineDynamicBlock('row');
 
 		$periode_type = $this->get_var('periode_type', 1);
 		$rs_periode = $base->dbQuery("SELECT 'Tanggal PR', 1 UNION ALL
@@ -9296,7 +9297,7 @@ class farmasi_purchasing extends modules
 		LEFT JOIN approval_proses s ON sa.apid = s.apid
 		-- APPROVAL PR
 		WHERE 1=1 AND b.is_purchase IS TRUE {$addsql}
-		ORDER BY b.tgl_spbgk DESC";
+		ORDER BY b.tgl_spbgk DESC, jb.create_time DESC, ka.create_time DESC";
 
     if (!empty($this->P)) $arr = $this->P;
     elseif (!empty($this->Q)) $arr = $this->Q;
@@ -9335,11 +9336,9 @@ class farmasi_purchasing extends modules
       $tpl->assign('row', '<tr><td colspan="14" align="center">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
 
     $no = @intval($this->get_var('row') * $maxnum) + 1;
+		$group_data = [];
     while (!$rs->EOF)
     {
-      if ($kode_pr != $rs->fields['kode_pr']) $kode_prnya  = $rs->fields['kode_pr'];
-
-      $tgl_pr = $rs->fields['tgl_pr'];
 
       // B: ALL DATA PO NYA
       $kode_po = '';
@@ -9371,51 +9370,13 @@ class farmasi_purchasing extends modules
       }
       // E: ALL DATA GRN NYA
 
-      $tpl->assignDynamic('row', array(
-        'VNO'                 => $no++,
-        'VKODE_SPBGK'         => $kode_prnya,
-        'VNAMA_BRG'           => $rs->fields['nama_brg'],
-        'VBANYAK'             => $rs->fields['qty_pr'],
-        'VKODE_SATUAN'        => $rs->fields['kode_satuan'],
-        'VTGL_SPBGK'          => $tgl_pr,
-        'VKODE_PO'            => $rs->fields['kode_po'],
-        'VTANGGAL_PO'         => $tgl_po,
-        'VBANYAK_PO'          => $qty_po,
+			$data_grn = array(
         'VKODE_PENERIMAAN'    => $kode_grn,
         'VTANGGAL_PENERIMAAN' => $tgl_grn,
         'VBANYAK_PENERIMAAN'  => $qty_grn,
-        'VDURASI_PR_PO'       => $durasi_pr_po,
         'VDURASI_PO_GR'       => $durasi_po_grn,
-        'VKODE_APP'           => $kode_app,
-        'VTANGGAL_APP'        => $tgl_app,
-        'VDURASI_GR_APP'      => $durasi_grn_app,
-        'VKODE_PAY'           => $kode_pay,
-        'VTANGGAL_PAY'        => $tgl_pay,
-        'VDURASI_APP_PAY'     => $durasi_app_pay,
 
-				'VKETERANGAN_PO' 			=> $rs->fields['keterangan_po'],
-				'VHARGA_PO' 					=> $this->format_money($base, $rs->fields['harga_po']),
-
-        'VAPPROVAL_PR_1'      => $rs->fields['approval_pr_1'],
-        'VAPPROVAL_PR_2'      => $rs->fields['approval_pr_2'],
-        'VAPPROVAL_PR_3'      => $rs->fields['approval_pr_3'],
-        'VAPPROVAL_PR_LAST'   => $rs->fields['approval_pr_last'],
-        'VAPPROVAL_PO_1'      => $rs->fields['approval_po_1'],
-        'VAPPROVAL_PO_2'      => $rs->fields['approval_po_2'],
-        'VAPPROVAL_PO_3'      => $rs->fields['approval_po_3'],
-
-        'VKETERANGAN_PR'      => $rs->fields['keterangan_pr'],
         'VKETERANGAN_GRN'     => $rs->fields['keterangan_grn'],
-        'VPRINCIPAL_BRG'      => $rs->fields['principal_brg'],
-        'VSUPP_PO'     				=> $rs->fields['supp_po'],
-        'VKEL_BRG'     				=> $rs->fields['kel_brg'],
-
-        'VSUBTOT_PO'     			=> $this->format_money($base, $rs->fields['subtot_po']),
-				'VDISKON_PO' 					=> (float) $rs->fields['diskon_po'],
-				'VDISKON_RP_PO' 			=> $this->format_money($base, $rs->fields['diskon_rp_po']),
-				'VPPN_PO' 						=> (float) $rs->fields['ppn_po'],
-				'VPPNRP_PO' 					=> $this->format_money($base, $rs->fields['ppnrp_po']),
-				'VGTOTAL_PO' 					=> $this->format_money($base, $rs->fields['grand_total_po']),
 				'VHARGA_GRN' 					=> $this->format_money($base, $rs->fields['harga_grn']),
 				'VSUBTOT_GRN' 				=> $this->format_money($base, $rs->fields['subtot_grn']),
 				'VDISKON_GRN' 				=> $this->format_money($base, $rs->fields['diskon_grn']),
@@ -9423,13 +9384,167 @@ class farmasi_purchasing extends modules
 				'VPPN_GRN' 						=> $this->format_money($base, $rs->fields['ppn_grn']),
 				'VPPN_RP_GRN' 				=> $this->format_money($base, $rs->fields['ppn_rp_grn']),
 				'VGTOTAL_GRN' 				=> $this->format_money($base, $rs->fields['grand_total_grn']),
+			);
+
+			$data_po = array(
+        'VKODE_PO'            => $rs->fields['kode_po'],
+        'VTANGGAL_PO'         => $tgl_po,
+        'VBANYAK_PO'          => $qty_po,
+        'VDURASI_PR_PO'       => $durasi_pr_po,
+				'VKETERANGAN_PO' 			=> $rs->fields['keterangan_po'],
+        'VSUPP_PO'     				=> $rs->fields['supp_po'],
+				'VHARGA_PO' 					=> $this->format_money($base, $rs->fields['harga_po']),
+        'VSUBTOT_PO'     			=> $this->format_money($base, $rs->fields['subtot_po']),
+				'VDISKON_PO' 					=> (float) $rs->fields['diskon_po'],
+				'VDISKON_RP_PO' 			=> $this->format_money($base, $rs->fields['diskon_rp_po']),
+				'VPPN_PO' 						=> (float) $rs->fields['ppn_po'],
+				'VPPNRP_PO' 					=> $this->format_money($base, $rs->fields['ppnrp_po']),
+				'VGTOTAL_PO' 					=> $this->format_money($base, $rs->fields['grand_total_po']),
+
+        'VAPPROVAL_PO_1'      => $rs->fields['approval_po_1'],
+        'VAPPROVAL_PO_2'      => $rs->fields['approval_po_2'],
+        'VAPPROVAL_PO_3'      => $rs->fields['approval_po_3'],
+			);
+
+			$data_pr = array(
+        'VKODE_SPBGK'         => $rs->fields['kode_pr'],
+        'VNAMA_BRG'           => $rs->fields['nama_brg'],
+        'VBANYAK'             => $rs->fields['qty_pr'],
+        'VKODE_SATUAN'        => $rs->fields['kode_satuan'],
+        'VTGL_SPBGK'          => $rs->fields['tgl_pr'],
+        'VKETERANGAN_PR'      => $rs->fields['keterangan_pr'],
+        'VPRINCIPAL_BRG'      => $rs->fields['principal_brg'],
+        'VKEL_BRG'     				=> $rs->fields['kel_brg'],
+
+        'VAPPROVAL_PR_1'      => $rs->fields['approval_pr_1'],
+        'VAPPROVAL_PR_2'      => $rs->fields['approval_pr_2'],
+        'VAPPROVAL_PR_3'      => $rs->fields['approval_pr_3'],
+        'VAPPROVAL_PR_LAST'   => $rs->fields['approval_pr_last'],
+			);
+
+			/*
+      $tpl->assignDynamic('row', array(
+        'VNO'                 => $no++,
+        'VKODE_APP'           => $kode_app,
+        'VTANGGAL_APP'        => $tgl_app,
+        'VDURASI_GR_APP'      => $durasi_grn_app,
+        'VKODE_PAY'           => $kode_pay,
+        'VTANGGAL_PAY'        => $tgl_pay,
+        'VDURASI_APP_PAY'     => $durasi_app_pay,
       ));
+			*/
 
-      $kode_pr = $rs->fields['kode_pr'];
+			$kode_pr = $rs->fields['kode_pr_d'];
+			$kode_po = $rs->fields['kode_po'];
+			$kode_grn = $rs->fields['kode_grn'];
 
-      $tpl->parseConcatDynamic('row');
+			if (!isset($group_data[$kode_pr])) {
+				$group_data[$kode_pr] = [
+					'data_pr' => $data_pr,
+					'kode_pr' => $kode_pr,
+					'po_count' => 0,
+					'grn_count' => 0,
+					'po' => [],
+				];
+			}
+
+			if (!isset($group_data[$kode_pr]['po'][$kode_po])) {
+				$group_data[$kode_pr]['po'][$kode_po] = [
+					'data_po' => $data_po,
+					'kode_po' => $kodePo,
+					'grn_count' => 0,
+					'grn' => [],
+				];
+				$group_data[$kode_pr]['po_count']++;
+			}
+
+			if (!isset($group_data[$kode_pr]['po'][$kode_po]['grn'][$kode_grn])) {
+				$group_data[$kode_pr]['po'][$kode_po]['grn'][$kode_grn] = [
+					'data_grn' => $data_grn,
+					'kode_grn' => $kode_grn,
+				];
+				$group_data[$kode_pr]['po'][$kode_po]['grn_count']++;
+				$group_data[$kode_pr]['grn_count']++;
+			}
+
       $rs->MoveNext();
     }
+
+		$placeholder = array(
+			'VNO', 'VKODE_SPBGK', 'VNAMA_BRG', 'VBANYAK', 'VKODE_SATUAN', 'VKETERANGAN_PR', 'VTGL_SPBGK', 
+			'VAPPROVAL_PR_1', 'VAPPROVAL_PR_2', 'VAPPROVAL_PR_3', 'VAPPROVAL_PR_LAST', 'VKODE_PO', 'VTANGGAL_PO', 
+			'VBANYAK_PO', 'VHARGA_PO', 'VDISKON_PO', 'VDISKON_RP_PO', 'VSUBTOT_PO', 'VPPN_PO', 'VPPNRP_PO', 
+			'VGTOTAL_PO', 'VKETERANGAN_PO', 'VSUPP_PO', 'VAPPROVAL_PO_1', 'VAPPROVAL_PO_2', 'VAPPROVAL_PO_3', 
+			'VDURASI_PR_PO', 'VKODE_PENERIMAAN', 'VTANGGAL_PENERIMAAN', 'VBANYAK_PENERIMAAN', 'VHARGA_GRN', 
+			'VDISKON_GRN', 'VDISKON_RP_GRN', 'VSUBTOT_GRN', 'VPPN_GRN', 'VPPN_RP_GRN', 'VGTOTAL_GRN', 
+			'VKETERANGAN_GRN', 'VDURASI_PO_GR', 'VKEL_BRG', 'VPRINCIPAL_BRG', 
+		);
+		$arr_p = array();
+		foreach($placeholder as $p) {
+			$arr_p[$p] = '';
+		}
+
+		$i = $j = $k = 0;
+		$ia = $ja = $ka = 0;
+		foreach ($group_data as $kode_pr => $pr) {
+			$pr['data_pr']['VNO'] = $no++;
+			$tpl->assignDynamic('row', $pr);
+			foreach ($pr['po'] as $kode_po => $po) {
+				foreach ($po['grn'] as $kode_grn =>  $grn) {
+					$row_pr = $row_po = $row_grn = 0;
+
+					$tpl2 = null;
+					if ($last_pr !== $kode_pr || $kode_pr == '') {
+						$tpl2 = $base->_get_tpl('lead_time_grid_pr.html');
+						if ($kode_pr == '') $tpl2->assign($arr_p);
+						else {
+							$tpl2->assign($pr['data_pr']);
+							$tpl2->assign('rowspan_pr', $pr['grn_count']);
+						}
+					}
+					$tpl->assignDynamic('row', 'row_pr', $tpl2, 'template');
+
+					$tpl2 = null;
+					if ($last_po !== $kode_pr.'-'.$kode_po || $kode_po == '') {
+						$tpl2 = $base->_get_tpl('lead_time_grid_po.html');
+						if ($kode_po == '') $tpl2->assign($arr_p);
+						else {
+							$tpl2->assign($po['data_po']);
+							$tpl2->assign('rowspan_po', $po['grn_count']);
+						}
+					}
+					$tpl->assignDynamic('row', 'row_po', $tpl2, 'template');
+
+					$tpl2 = null;
+					$tpl2 = $base->_get_tpl('lead_time_grid_grn.html');
+					if ($kode_grn == '') $tpl2->assign($arr_p);
+					else {
+						$tpl2->assign($grn['data_grn']);
+						$tpl2->assign('rowspan_grn', 1);
+					}
+					$tpl->assignDynamic('row', 'row_grn', $tpl2, 'template');
+
+					$tpl2 = null;
+					if ($last_pr !== $kode_pr || $kode_pr == '') {
+						$tpl2 = $base->_get_tpl('lead_time_grid_more.html');
+						if ($kode_pr == '') $tpl2->assign($arr_p);
+						else {
+							$tpl2->assign($pr['data_pr']);
+							$tpl2->assign('rowspan_pr', $pr['grn_count']);
+						}
+					}
+					$tpl->assignDynamic('row', 'row_more', $tpl2, 'template');
+
+					$tpl->parseConcatDynamic('row');
+
+					$last_pr = $kode_pr;
+					$last_po = $kode_pr.'-'.$kode_po;
+					$k++;
+				}
+				$j++;
+			}
+			$i++;
+		}
 
 		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
 			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT

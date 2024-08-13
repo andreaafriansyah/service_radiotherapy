@@ -218,7 +218,7 @@ function do_submit_form(frm)
 	if (!checkBlankText(frm.coaid_bank)) return false;  
     if (!checkBlankText(frm.bank_id)) return false;
 		
-	if(total_all <= 0) 
+	if(total_all <= 0 && frm1.doc_id.value != -937) 
 	{	
 		alert('Total Payment Tidak Boleh Nol atau Minus!!');
 		return false;
@@ -287,8 +287,6 @@ function do_submit_form(frm)
       return false;
     }
 
-
-
 	if (confirm('Save Data ?')) 
 	{		
 		restoreMoneyValueFloat_Multi(frm.pay);
@@ -346,7 +344,7 @@ function do_submit_form(frm)
 		//frm.totrajal.value = restoreMoneyValueFloat(frm.totrajal);
     
 		//check total semua
-		if(document.getElementById('totpayall').value<=0)
+		if(document.getElementById('totpayall').value<=0 && frm1.doc_id.value != -937)
 		{ 
 			alert('Total Payment tidak boleh minus atau 0, harap sesuaikan nilai Add/Less A/P');
 			return false;
@@ -612,7 +610,7 @@ function calculate_db_cr(obj)
 	totpayall = restoreMoneyValueFloat(frm.totpayall); //- totrajal - totranap;
 	//if(parseFloat(valtotpay) + parseFloat(totdb) - parseFloat(totcr) - parseFloat(valpph) - parseFloat(valpot_cc) < 0)
 	/*
-	if(parseFloat(totpayall) + parseFloat(totdb) - parseFloat(totcr)< 0)
+	if(parseFloat(totpayall) + parseFloat(totdb) - parseFloat(totcr)< 0 && frm1.doc_id.value != -937)
 	{
 		alert('Total Payment tidak boleh minus, harap sesuaikan nilai Add/Less A/P');
 		if(obj) obj.value = 0;
@@ -707,7 +705,7 @@ function calculate_db_cr_ap(obj)
 	//- parseFloat(valpph) - parseFloat(valpot_cc)
 	if(parseFloat(valtotpay) + parseFloat(totdb) - parseFloat(totcr)  < 0)
 	{
-    if (from_popup == false)
+    if (from_popup == false && frm1.doc_id.value != -937)
     {
   		alert('Total Payment tidak boleh minus, harap sesuaikan nilai Add/Less A/P');
     }
@@ -1846,7 +1844,7 @@ function pop_edit_doc()
 			<!-- <div class="left">
 				<input class="btn btn-default" name="Input" type="button" class="button" value="Reject" onClick="if (confirm('Reject ?')) {frm3.alstatus.value=0;frm3.submit();}">         
 			</div> -->
-			<input class="btn btn-primary" name="button" type="button" class="button" onClick="if(document.getElementById('totpayall').value<=0){ alert('Total Payment tidak boleh minus, harap sesuaikan nilai Add/Less A/P'); return false;} else {if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}}" value="Approve">
+			<input class="btn btn-primary" name="button" type="button" class="button" onClick="if(document.getElementById('totpayall').value<=0 && document.getElementById('doc_id').value != -937){ alert('Total Payment tidak boleh minus, harap sesuaikan nilai Add/Less A/P'); return false;} else {if (confirm('Approve Now?')) {frm3.alstatus.value=1;frm3.submit();}}" value="Approve">
 		</footer>
 	</form>
 	<!-- END DYNAMIC BLOCK: approval_form -->

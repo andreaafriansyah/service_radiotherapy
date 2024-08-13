@@ -515,7 +515,7 @@ class rekap_jasa_medis extends keuangan
 						default: $title_kunjungan = '';break;
 					}
 					
-					if($nx!=0)
+					if($nx!=1)
 					{
 						$subtotal_unit='<tr><td colspan="7" class="sum td_border" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.($excel ? $subjasadr : $this->format_money($base, $subjasadr)).'</td><td class="sum" align="right">'.($excel ? $subjkp : $this->format_money($base, $subjkp)).'</td><td class="sum">&nbsp;</td></tr>';
 					}
@@ -669,8 +669,8 @@ class rekap_jasa_medis extends keuangan
 					'vnoreg2' => $rs->fields['no_reg'],
 					'vnama2' => $rs->fields['name_real'],
 					'vtindakan2' => $rs->fields['description'],
-					'vdr2' => $excel ? $rs->fields['cost_dr'] : $this->format_money($base, $rs->fields['cost_dr']),
-					'vjkp2' => $excel ? $rs->fields['jkp'] : $this->format_money($base, $rs->fields['jkp']),
+					'vdr2' => $excel ? intval($rs->fields['cost_dr']) : $this->format_money($base, $rs->fields['cost_dr']),
+					'vjkp2' => $excel ? intval($rs->fields['jkp']) : $this->format_money($base, $rs->fields['jkp']),
 					'vnobayar2' => $prn || $excel ? '' : $rs->fields['paycode'],
 					'SUBTOTAL_UNIT2' => $subtotal_unit,
 					'SUBTOTAL_INSTANSI2' => $subtotal_instansi,

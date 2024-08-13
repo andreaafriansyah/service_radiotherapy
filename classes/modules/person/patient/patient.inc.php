@@ -29132,6 +29132,26 @@ function sub_person_edit_name($base)/*{{{*/
 			$add_paket_mcu = "<br><b>".$consul_ordered."</b>";
 		}
 
+		if (!empty($rs->fields['dsid'])) {
+			$rs_sesi = $base->dbQuery("SELECT x.*
+				FROM (
+					SELECT a.is_vip, a.dsid,
+					LPAD(a.start_hour::TEXT, 2, '0')||'.'||LPAD(a.start_minute::TEXT, 2, '0')
+					||' - '||
+					LPAD(a.end_hour::TEXT, 2, '0')||'.'||LPAD(a.end_minute::TEXT, 2, '0') AS jadwal,
+					ROW_NUMBER() OVER (PARTITION BY a.is_vip ORDER BY make_time(a.start_hour, a.start_minute, 0)) AS rowno,
+					COUNT(a.*) OVER (PARTITION BY a.is_vip) AS rowtotal
+					FROM doctor_schedule a
+					WHERE 1=1
+						AND (a.weekday, a.pid, a.did) = (SELECT weekday, pid, did FROM doctor_schedule WHERE dsid = {$rs->fields['dsid']})
+				) AS x
+				WHERE dsid = {$rs->fields['dsid']}");
+			$sesi_no = intval($rs_sesi->fields['rowno']);
+			$jadwal = $rs_sesi->fields['jadwal'];
+			$sesi_count = intval($rs_sesi->fields['rowtotal']);
+			$is_vip = $rs_sesi->fields['is_vip'];
+		}
+
     	$tpl->assign(array(
     		'IS_AUTO_PRINT'	=> $is_auto_print,
     		'VIP_PRINTER'	=> $ip_printer,
@@ -29144,13 +29164,13 @@ function sub_person_edit_name($base)/*{{{*/
     		'V_REG'			=> date('d M Y - H:i', strtotime($rs->fields['reg_date'])),
 			'FIRM'			=> $penjamin,
 			'VJENIS_KUNJUNGAN'=> ($base->dbGetone("SELECT regpid FROM perjanjian_for_backup WHERE regpid = $regpid") != '') ? 'PERJANJIAN' : 'WALK IN',
-			'EKSEKUTIF'		=> $rsd->fields['is_vip'] == 't' ? ' [Eksekutif]' : '',
+			'EKSEKUTIF'		=> $rsd->fields['is_vip'] == 't' ? ' [Eksekutif] ' : '',
 			// start hendri 20-05-2018
 			'NOREG'			=> $rs->fields['no_reg'],
 		  'KODE_REG'  => $rs->fields['kode_reg'].'#',
-			'RUANG'			=> $rsd->fields['daily_room'],
-			'LANTAI'		=> $rsd->fields['daily_floor'],
 			// end hendri 20-05-2018
+			'SESI'		=> $sesi_count > 1 ? '(SESI '.$sesi_no.')' : '',
+			'JADWAL'	=> $jadwal,
     	));
 
     	$this->tpl =& $tpl;

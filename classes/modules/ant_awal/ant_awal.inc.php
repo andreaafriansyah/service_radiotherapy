@@ -840,6 +840,32 @@ class ant_awal extends Modules
     $this->tpl = $tpl;
   }/*}}}*/
   
+	function sub_print_antrian_farmasi($base)/*{{{*/
+  {
+//		$base->db->debug=true;
+    $tpl = $base->_get_tpl('print_antrian_farmasi.html');
+		$tpl->defineDynamicBlock('row');
+
+		$noreg = $this->get_var('noreg');
+
+    $sql = "SELECT * from transaksi WHERE noreg = $noreg AND no_antrian IS NOT NULL";
+    $rs = $base->dbQuery($sql);
+	
+		while(!$rs->EOF){
+			$tpl->assignDynamic('row', array(
+        'ANTRIAN'   => $rs->fields['flag_antrian'].$rs->fields['no_antrian'],
+				'PRS'	=> 'ANTRIAN FARMASI',
+				'JAM' => $tanggal = date('d-M-Y H:i:s'),
+    	));
+    	$tpl->parseConcatDynamic('row');
+    	$rs->moveNext();
+
+		}
+    $this->tpl = $tpl;
+		
+  }/*}}}*/
+
+
   function sub_act_next($base)/*{{{*/
   {
     //$base->db->debug = true;

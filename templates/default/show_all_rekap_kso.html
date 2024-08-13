@@ -1,39 +1,99 @@
 <!-- START: show_all_rekap_kso.html -->
 
 <script type="text/javascript">
-    function show_rekap (frm)
-    {
-        $link  = 'cetak.php?mod=report_top&cmd=show_all_rekap_kso';
-        $link += '&mydate=' + frm.mydate.value;
-        $link += '&mydate2=' + frm.mydate2.value;
-        $link += '&is_print=t';
-        $link += '&{SID}';
+	function export_xls (frm)
+	{
+		let url = new URLSearchParams($('#frm').serialize());
+		url.set('mod', 'report_top');
+		url.set('cmd', 'show_all_rekap_kso');
+		url.set('is_excel', 't');
+		popFullScreen('cetak.php?'+url);
+	}
 
-        popFullScreen($link);
-    }
+	function show_email (frm)
+	{
+		let url = new URLSearchParams($('#frm').serialize());
+		url.set('mod', 'report_top');
+		url.set('cmd', 'show_all_rekap_kso');
+		url.set('is_email', 't');
+		popFullScreen('cetak.php?'+url);
+	}
+
+	function show_rekap (frm)
+	{
+		let url = new URLSearchParams($('#frm').serialize());
+		url.set('mod', 'report_top');
+		url.set('cmd', 'show_all_rekap_kso');
+		url.set('is_print', 't');
+		popFullScreen('cetak.php?'+url);
+	}
+
+	$(document).ready(function () {
+		$('#filter_tipe input[type="button"]').off('click').on('click', function () {
+			let val = $(this).data('value');
+			$('#tipe_filter').val(val);
+			$('.tipe').hide();
+			$('.tipe.'+val).show();
+		});
+		$('.tipe').hide();
+		$('.tipe.'+$('#tipe_filter').val()).show();
+	});
 </script>
 
 <div class="general-container">
-    <form name="frm" id="frm" method="POST" action="?mod=report_top_keuangan&cmd=show_all_rekap_kso&{SID}" class="forms">
+    <form name="frm" id="frm" method="GET" action="index.php" class="forms">
+				<input type="hidden" name="mod" id="mod" value="report_top_keuangan" />
+				<input type="hidden" name="cmd" id="cmd" value="show_all_rekap_kso" />
         <header>{{Laporan Pasien (KSO)}}</header>
 
         <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
         <div class="padding-10 form-bg">
-            <fieldset class="fth">
-                <div>
-                    <label class="float-fix">{{Periode}}</label>
-                    <input class="float" style="width: 32%;" type="text" id="mydate" name="mydate" value="{tgl1}" readonly="" />
-                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate', 'dd-mm-y');"></span>
-                    <span class="float" style="margin: 5px 5px;">S/D</span>
-                    <input class="float" style="width: 32%;" type="text" id="mydate2" name="mydate2" value="{tgl2}" readonly="" />
-                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y');"></span>
-                </div>
-            </fieldset>
+                <fieldset class="fth">
+                    <div id="filter_tipe">
+                        <label class="float-fix">Tipe Filter Periode</label>
+												<input type="hidden" name="tipe_filter" id="tipe_filter" value="{tipe_filter}" />
+												<input type="button" value="Per Hari" data-value="per-hari" class="btn btn-default" />
+												<input type="button" value="Per Bulan" data-value="per-bulan" class="btn btn-default" />
+												<input type="button" value="Per Periode" data-value="per-periode" class="btn btn-default" />
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth tipe per-hari">
+                    <div>
+                        <label>{{Per Hari}}</label>
+                        <input class="float" style="width: 32%;" type="text" id="hari" name="hari" value="{hari}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('hari', 'dd-mm-y');"></span>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth tipe per-bulan">
+                    <div>
+                        <label>{{Per Bulan}}</label>
+												<select id="m" name="m" style="width: 45%; display: inline-flex;">
+													{CMB_BULAN}
+												</select>
+												<select id="y" name="y" style="width: 45%; display: inline-flex;">
+													{CMB_TAHUN}
+												</select>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fth tipe per-periode">
+                    <div>
+                        <label>{{Per Periode}}</label>
+                        <input class="float" style="width: 32%;" type="text" id="mydate" name="mydate" value="{tgl1}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate', 'dd-mm-y');"></span>
+                        <span class="float" style="margin: 5px 5px;">S/D</span>
+                        <input class="float" style="width: 32%;" type="text" id="mydate2" name="mydate2" value="{tgl2}" />
+                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y');"></span>
+                    </div>
+                </fieldset>
         </div>
 
         <footer>
             <div class="left">
-                <!-- <input type="button" name="xls" value="XLS" class="btn btn-default" onclick="export_xls(this.form);" /> -->
+                <input type="button" name="email" value="Email" class="btn btn-default" style="display: {is_admin1};" onclick="show_email(this.form);" />
+                <input type="button" name="xls" value="Excel" class="btn btn-default" style="display: {is_admin1};" onclick="export_xls(this.form);" />
                 <input type="button" name="rekap" value="Print" class="btn btn-default" onclick="show_rekap(this.form);" />
                 <!-- <input type="button" name="invoice" value="Print Invoice" class="btn btn-default" onclick="NewWindow('print.php?mod=keuangan_nh&cmd=print_invoice_kso&tgl1={TGL1}&tgl2={TGL2}&{SID}', 'print_detail', '800', '600', 'yes');return false;"> -->
             </div>

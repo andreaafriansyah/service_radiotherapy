@@ -78,6 +78,7 @@ function do_printxls (type) {
             </fieldset>
         </div>
         <footer>
+	    <input class="btn btn-default" type="button" name="hapus_janji_jkn" id="hapus_janji_jkn" value="Hapus Janji JKN" onClick="hapus_janji_jkn_massal();" style="float:left;" /> <!-- hapus_massal_jkn -->
             <input class="btn btn-default" type="button" name="xls" id="xls" value="Simpan Ke Excel" onclick="do_printxls(1);" />
             <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="do_printxls();" />
             <input class="btn btn-primary" name="submit2" type="submit" value=" CARI " />
@@ -133,4 +134,10 @@ function do_printxls (type) {
         </tfoot>
     </table>
 </div>
+
+<script type="text/javascript">
+function hapus_janji_jkn_massal(){
+	location.replace('index.php?mod=webservice_pendaftaran&cmd=hapus_janji_jkn');
+}
+</script>
 <!-- end data_antrian_jkn.html -->

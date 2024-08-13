@@ -26,6 +26,9 @@
     $('#ifirm_id').select2({
       dropdownPosition: 'below',
     });
+		$('#fgid').select2({
+      dropdownPosition: 'below',
+    });
   });
 </script>
 <script type="text/javascript">
@@ -34,6 +37,8 @@
         $link += "&tgl1="+frm.tgl1.value;
         $link += "&tgl2="+frm.tgl2.value;
 				$link += "&is_inpatient="+frm.is_inpatient.value;
+				$link += "&ifirm_id="+frm.ifirm_id.value;
+				$link += "&fgid="+"{VFGID_JADI}";
         if (type == 1) {
             $link += "&is_excel=yes";
             window.location.replace($link);
@@ -49,7 +54,7 @@
     <form name="frm" id="frm" method="POST" action="?mod=kasir_laporan&cmd=laporan_pendapatan_rawat_inap&{SID}" class="forms">
         <header>{TITLE}</header>
         <div class="padding-10 form-bg">
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label>Periode Tgl Input</label>
                     <input class="float" style="width: 20%" type="text" name="tgl1" id="tgl1" value="{VTGL1}" readonly="" />
@@ -59,16 +64,22 @@
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
-						<fieldset class="thd">
+						<fieldset class="fth">
                 <div>
                     <label>Tipe Rawat</label>
                     {CB_TIPE}
                 </div>
             </fieldset>
-						<fieldset class="thd">
+						<fieldset class="fth">
                 <div>
                     <label>Penjamin</label>
                     {CB_FIRM}
+                </div>
+            </fieldset>
+						<fieldset class="fth">
+                <div>
+                    <label>Tipe Jaminan</label>
+                    {CB_GRUP}
                 </div>
             </fieldset>
         </div>
@@ -88,6 +99,8 @@
                 <th>NO REG</th>
 								<th>Penjamin</th>
                 <th>Penjamin Tambahan</th>
+								<th>Tipe Jaminan</th>
+                <th>TIpe Jaminan Tambahan</th>
                 <th>No. SEP</th>
 								<th>Dokter DPJP</th>
 								<th>Department</th>
@@ -141,6 +154,8 @@
 				<td>{VNO_REG}</td>
 				<td>{VPENJAMIN}</td>
         <td>{VPENJAMIN_TAMBAHAN}</td>
+				<td>{VGRUP}</td>
+        <td>{VGRUP_TAMBAHAN}</td>
         <td>{VNO_SEP}</td>
 				<td>{VDOKTER}</td>
 				<td>{VDEPT}</td>
@@ -188,7 +203,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td class="label" colspan="12" align="right"><b>Total</b></td>
+                <td class="label" colspan="14" align="right"><b>Total</b></td>
                 <td class="label"><b>{tot_adm}</b></td>
                 <td class="label"><b>{tot_alat}</b></td>
                 <td class="label"><b>{tot_tdk}</b></td>

@@ -281,6 +281,7 @@ var AskepForm =
 					timeFormat: 'HH:mm',
 					minuteStep: 1,
 					showMeridian: false,
+					defaultTime: null,
 				});
 			});
 		}

@@ -4613,24 +4613,24 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
   //B: new_config_file
   function _file_conf_enc($base,$data,$type){
-		$cipher = "aes-256-cbc";
-		$str = bin2hex("8pjsM4nt@p");
-		$str2 = base64_encode($base->kcfg['dbname']);
-		$encryption_key = $str.$str2;
-		$iv = substr(base64_encode($encryption_key),0,(@intval(openssl_cipher_iv_length($cipher))));
-		//$this->myprint_r($data);
-		//echo "<hr>";
-		//echo $encryption_key." <br>";
-		//echo $iv." <hr>";
-		if($type == '1'){
-			$ret = openssl_encrypt($data, $cipher, $encryption_key, 0, $iv);
-		}
-		elseif($type == '2'){
-			$ret = openssl_decrypt($data, $cipher, $encryption_key, 0, $iv);
-		}
-		//$this->myprint_r($ret);
-		//die();
-		return $ret;
+	$cipher = "aes-256-cbc";
+        $str = bin2hex("8pjsM4nt@p");
+	$str2 = substr(base64_encode($base->kcfg['dbname']),-8);
+        $encryption_key = $str2.$str;
+	$iv = substr(base64_encode($encryption_key),0,(@intval(openssl_cipher_iv_length($cipher))));
+	//$this->myprint_r($data);
+	//echo "<hr>";
+	//echo $encryption_key." <br>";
+	//echo $iv." <hr>";
+	if($type == '1'){
+		$ret = openssl_encrypt($data, $cipher, $encryption_key, 0, $iv);
+	}
+	elseif($type == '2'){
+		$ret = openssl_decrypt($data, $cipher, $encryption_key, 0, $iv);
+	}
+	//$this->myprint_r($ret);
+	//die();
+	return $ret;
   }
 
   function get_config_file($base)

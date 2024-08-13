@@ -1,0 +1,157 @@
+<!-- START laporan_catatan_perawat.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	form fieldset {
+		min-height: 55px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#hcid, #room_prefix, #ifirm_id, #doc_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+	function printHandler(type) {
+		let form = new URLSearchParams($('#frm').serialize());
+		form.set('mode', type);
+
+		if (type == 'is_excel') window.open('cetak.php?'+form.toString());
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form.toString());
+	}
+</script>
+
+<div class="general-container">    
+
+	<form class="forms" action="index.php" name="frm" id="frm" method="GET">
+		<input type="hidden" name="mod" id="mod" value="report_pop" />
+		<input type="hidden" name="cmd" id="cmd" value="laporan_catatan_perawat" />
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">Periode</label>
+					<input class="float" style="width: 30%" type="text" name="tgl1" id="tgl1" readonly="" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+					<span class="float" style="margin: 5px 10px;">S/D</span>
+					<input class="float" style="width: 30%" type="text" name="tgl2" id="tgl2" readonly="" value="{tgl2}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>No. RM</label>
+					<input type="text" name="pid"  value="{pid}">
+				</div>
+			</fieldset>
+			<fieldset class="nin">
+				<div>
+					<label>No Reg</label>
+					<input type="text" name="noreg"  value="{noreg}" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>NAMA</label>
+					<input type="text" name="nama"  value="{nama}"/>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Kelas</label>
+					{CB_CLASS}
+				</div>
+			</fieldset>
+			<fieldset class="nin">
+				<div>
+					<label>Ruangan</label>
+					{CB_ROOM}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Dokter</label>
+					{CB_DOC}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Penjamin</label>
+					{CB_FIRM}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btne" value="Excel" onclick="printHandler('is_excel');" />
+				<input class="btn btn-default" type="button" name="btnp" value="Print" onclick="printHandler('is_print');" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="Submit"  value="Cari">
+		</footer>
+	</form>
+
+	<div class="header">&nbsp;</div>
+	<table width='100%' class="typ1 strp">
+		<thead>
+			<tr>
+				<th style="width: 0px;">No</th>
+				<th width="5%">Tanggal Catatan</th>
+				<th width="5%">No Registrasi</th>
+				<th width="3%">No RM</th>
+				<th width="11%">Nama</th>
+				<th width="7%">Kelas</th>
+				<th width="5%">Ruang</th>
+				<th width="7%">Penjamin</th>
+				<th width="8%">DPJP</th>
+				<th width="32%">Notes</th>
+				<th width="7%">Perawat / Dokter</th>
+				<th width="5%">Shift</th>
+				<th width="5%">Tanggal Input</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{no}</th>
+				<td align="center">{tgl_notes}</td>
+				<td align="center">{no_reg}</td>
+				<td align="center">{norm}</td>
+				<td align="left">{nama}</td>
+				<td align="left">{kelas}</td>
+				<td align="left">{ruang}</td>
+				<td align="left">{penjamin}</td>
+				<td align="left">{dpjp}</td>
+				<td align="left" style="text-transform: none;">{notes}</td>
+				<td align="left">{perawat}</td>
+				<td align="center">{shift}</td>
+				<td align="center">{tgl_input}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="99" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- END laporan_catatan_perawat.html -->
