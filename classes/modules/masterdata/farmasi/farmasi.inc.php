@@ -4338,6 +4338,58 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
     	$this->tpl = $tpl;
 	} /*}}}*/
+
+	function sub_masterdata_barang_satuan($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('masterdata_barang_satuan.html');
+		$is_log = $this->get_var('is_log');
+
+		header('content-type: application/vnd.ms-excel');
+		header('Content-Disposition: attachment; filename=masterdata_barang_satuan.xls');
+
+		$filename   = $base->kcfg['basedir']."/images/style.css";
+		$fd         = fopen ($filename, "r");
+		$css        = fread ($fd, filesize ($filename));
+		fclose ($fd);
+
+		$tpl->assign('STYLE.CSS', $css);
+
+		$addSQL = "";
+		if ($is_log) $addSQL .= " AND a.is_logistik = '{$is_log}'";
+		$sql = "SELECT a.kode_brg, a.kode_brg_lama, a.id_konsol, nama_brg, a.kel_brg, c.kode_satuan,
+				c.satuan, b.isikecil, aa.kode_satuan AS kode_satuan_kecil, ab.satuan AS satuan_kecil,
+				(CASE WHEN b.is_aktif IS TRUE THEN 'Ya' ELSE 'Tidak' END) AS is_active
+			FROM mst_barang a
+			INNER JOIN barang_satuan b ON a.kode_brg = b.kode_brg
+			INNER JOIN mst_satuan c ON b.kode_satuan = c.kode_satuan
+			INNER JOIN barang_satuan aa ON a.kode_brg = aa.kode_brg AND aa.isikecil = 1
+			LEFT JOIN barang_satuan aaa ON a.kode_brg = aaa.kode_brg AND aaa.isikecil = 1 AND aaa.bsid < aa.bsid
+			INNER JOIN mst_satuan ab ON aa.kode_satuan = ab.kode_satuan
+			WHERE 1=1
+				{$addSQL}
+			GROUP BY a.kode_brg, b.bsid, c.kode_satuan, aa.bsid, ab.kode_satuan
+			HAVING COUNT(aaa.bsid) < 1
+			ORDER BY a.kode_brg, b.isikecil";
+		$rs = $base->dbQuery($sql);
+
+		$tpl->assign(array(
+			'TITLE' => 'Masterdata Barang Satuan',
+		));
+
+		$tpl->defineDynamicBlock(array('row'));
+
+		if ($rs->EOF) {
+			$tpl->assign('row', '<tr><td colspan="10" align="center">Tidak ada data ditemukan...</td></tr>');
+		}
+
+		while (!$rs->EOF) {
+			$tpl->assignDynamic('row', $rs->fields);
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		$this->tpl = $tpl;
+	} /*}}}*/
 }
 ?>
 

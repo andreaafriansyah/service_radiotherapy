@@ -1,0 +1,46 @@
+<!-- START: masterdata_barang_satuan.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+
+<div id="previews">
+
+	<h2 class="bdr">
+		{TITLE}
+	</h2>
+
+	<table width="100%" class="bdr1 pad" border="1">
+		<thead>
+			<tr align="center">
+				<th>{{Kode Barang}}</th> 
+				<th>{{Kode Barang Lama}}</th> 
+				<th>{{ID Konsol}}</th> 
+				<th>{{Nama Barang}}</th> 
+				<th>{{Kategori Barang}}</th> 
+				<th>{{Aktif (Ya/Tidak)}}</th> 
+				<th>{{Kode Satuan Besar}}</th> 
+				<th>{{QTY}}</th> 
+				<th>{{Kode Satuan Kecil}}</th> 
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{kode_brg}</td>
+				<td>{kode_brg_lama}</td>
+				<td>{id_konsol}</td>
+				<td>{nama_brg}</td>
+				<td>{kel_brg}</td>
+				<td>{is_active}</td>
+				<td>{kode_satuan}</td>
+				<td>{isikecil}</td>
+				<td>{kode_satuan_kecil}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: masterdata_barang_satuan.html -->
