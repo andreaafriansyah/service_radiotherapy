@@ -111,6 +111,7 @@
                 <input class="btn btn-default" type="button" value="Excel Detail" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=farmasi_list_obat_barang_print&is_log={LOG}';myForm.submit();" />
                 <input class="btn btn-default" type="button" value="Excel Rekap" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=farmasi_list_obat_barang_print&is_log={LOG}&is_rekap=t';myForm.submit();" />
                 <input class="btn btn-default" onclick="window.location.replace('?mod=farmasi_add_obat_barang&act=1&is_log={LOG}');" style="text-transform:none;"  type="button" name="btn_add" value="{TAMBAH}" />
+                <input class="btn btn-default" onclick="window.open('?mod=farmasi_master_nh&cmd=masterdata_barang_satuan&is_log={LOG}');" style="text-transform:none;"  type="button" name="btn_satuan" value="Excel Barang Satuan" />
             </div>
             <input class="btn btn-primary"  type="submit" style="text-transform:none;"  id="btn_search" name="btn_search" value="{CARI}" onclick="myForm.xls.value='';this.form.action='?mod=farmasi_list_obat_barang&is_log={LOG}';myForm.submit();"/>
         </footer>

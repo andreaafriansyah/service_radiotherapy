@@ -1081,7 +1081,8 @@ function set_restore_obj(type,p,ret=''){
 					<th width="5%"  rowspan="2" />{NO}</td>
 					<th width="20%" align="center"  rowspan="2">{NAMA_PASIEN}</th>
 					<th width="10%" align="center"  rowspan="2">{{No Registrasi}}</th>
-					<th width="14%" align="center"  rowspan="2">{PAYMENT_DATE}</th>
+					<th width="7%" align="center"  rowspan="2">{{No SEP}}</th>
+					<th width="7%" align="center"  rowspan="2">{PAYMENT_DATE}</th>
 					<th width="9%" align="center"  rowspan="2">{DUE_DATE}</th>
 					<th width="10%" align="center"  rowspan="2">{TOTAL_HUTANG}</th>
 					<th align="center"  rowspan="2" width="10%">{FUNGSI}<div><input id="checkAll" type="checkbox" onClick="chk_all_row(this.checked);"></div></th>
@@ -1101,7 +1102,7 @@ function set_restore_obj(type,p,ret=''){
 			<tbody>
 				<!-- BEGIN DYNAMIC BLOCK: grp -->
 				<tr>
-				<td colspan="4" >
+				<td colspan="5" >
 					{FIRM} (<font size="0.5pt">Ref : {INV_NUM}</font>) (Total Invoice : {INV_AMT})
 
 					<a href="#" Onclick="NewWindow('?mod=report_company_bill_popup&cmd=invoice_notes&chg_gaaid={GAAID}&invoice_no={INV_NUM}&corporate={FIRM}&invoice_amount={INV_AMT}&{SID}','Invoive Notes',800,400,'yes');return false;">
@@ -1143,6 +1144,7 @@ function set_restore_obj(type,p,ret=''){
 				<td align="right">{VNO}</td>
 				<td>{VPATIENT}</td>
 				<td>{VREG}</td>
+				<td>{VSEP}</td>
 				<td>{VPAYMENT_DATE}</td>
 				<td>{VDUE_DATE}</td>
 				<td align="right">
@@ -1176,7 +1178,7 @@ function set_restore_obj(type,p,ret=''){
 				</tr>
 				<!-- END DYNAMIC BLOCK: row -->    	
 				<tr >
-				<td align="right" colspan="9" class="label">
+				<td align="right" colspan="10" class="label">
 					Discount : {CMBCOADISC} &nbsp;&nbsp;&nbsp;
 					<input type=hidden name="semua_gajidnya_gaaid[{GAAID}]" value="{ALLGAJID}">          
 					<input type=text style="width: 10%;" size="2" name="discount[{GAAID}]" id="discount_{GAAID}" data-gaaid-discount="{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_discount({GAAID},this.value);" onchange="set_diskon_patient({GAAID},this.value);"> 
@@ -1200,14 +1202,14 @@ function set_restore_obj(type,p,ret=''){
 					<td colspan="2" class="label">
 						{CBDCC}
 					</td>
-					<td colspan="9" class="label">
+					<td colspan="10" class="label">
 						
 					</td>
 				</tr>
 				<tr >
-					<td align="right" colspan="7" class="label">Administrasi : {CMBCOAADM} &nbsp;&nbsp;&nbsp;
+					<td align="right" colspan="8" class="label">Administrasi : {CMBCOAADM} &nbsp;&nbsp;&nbsp;
 						<input type=hidden name="semua_gajidnya_gaaid2[{GAAID}]" value="{ALLGAJID}">
-						<input type=text style="width: 20%;" size="9" name="administrasi_rp[{GAAID}]" class="administrasi_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);update_total_administrasi_rp({GAAID},this.value);">
+						<input type=text style="width: 20%;" size="10" name="administrasi_rp[{GAAID}]" class="administrasi_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);update_total_administrasi_rp({GAAID},this.value);">
 						<input type="hidden" name="tmp_administrasi_rp[{GAAID}]" value="0">
 					</td>
 					<td height="25" align="right" nowrap class="label">&nbsp;</td>
@@ -1218,9 +1220,9 @@ function set_restore_obj(type,p,ret=''){
 					<td class="label" colspan="3">&nbsp;</td>
 					</tr>
 					<tr >
-					<td align="right" colspan="7" class="label">Penerimaan : {CMBCOAPENERIMAAN} &nbsp;&nbsp;&nbsp;
+					<td align="right" colspan="8" class="label">Penerimaan : {CMBCOAPENERIMAAN} &nbsp;&nbsp;&nbsp;
 					<input type=hidden name="semua_gajidnya_gaaid3[{GAAID}]" value="{ALLGAJID}">
-					<input type=text style="width: 20%;" size="9" name="penerimaan_rp[{GAAID}]" class="penerimaan_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_penerimaan_rp({GAAID},this.value);">
+					<input type=text style="width: 20%;" size="10" name="penerimaan_rp[{GAAID}]" class="penerimaan_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="update_total_penerimaan_rp({GAAID},this.value);">
 					<input type="hidden" name="tmp_penerimaan_rp[{GAAID}]" value="0">
 					</td>
 					<td height="25" align="right" nowrap class="label">&nbsp;</td>
@@ -1231,9 +1233,9 @@ function set_restore_obj(type,p,ret=''){
 					<td class="label" colspan="3">&nbsp;</td>
 					</tr>
 					<tr >
-          <td align="right" colspan="7" class="label">PPH : {CMBCOAPPH} &nbsp;&nbsp;&nbsp;
+          <td align="right" colspan="8" class="label">PPH : {CMBCOAPPH} &nbsp;&nbsp;&nbsp;
             <input type=hidden name="semua_gajidnya_gaaid4[{GAAID}]" value="{ALLGAJID}">
-            <input type=text style="width: 20%;" size="9" name="pph_rp[{GAAID}]" class="pph_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);update_total_pph_rp({GAAID},this.value);">
+            <input type=text style="width: 20%;" size="10" name="pph_rp[{GAAID}]" class="pph_rp_{GAAID}" value="0" onkeypress="return cek_angka(event);" onkeyup="entryFormatMoneyFloat(this);update_total_pph_rp({GAAID},this.value);">
             <input type="hidden" name="tmp_pph_rp[{GAAID}]" value="0">
           </td>
           <td height="25" align="right" nowrap class="label">&nbsp;</td>
@@ -1245,7 +1247,7 @@ function set_restore_obj(type,p,ret=''){
           </tr>
           <tr >
 				<tr >
-				<td align="right" colspan="9" class="label">{Sub_Total}</td>
+				<td align="right" colspan="10" class="label">{Sub_Total}</td>
 				<td height="25" align="right" nowrap class="label">{jml_up0}</td>
 				<td height="25" align="right" nowrap class="label">{jml_up1}</td>
 				<td height="25" align="right" nowrap class="label">{jml_up2}</td>
@@ -1257,7 +1259,7 @@ function set_restore_obj(type,p,ret=''){
 			</tbody>
 			<tfoot>
 				<tr>
-				<td colspan="9" align="right" class="label">{Total}</td>    	
+				<td colspan="10" align="right" class="label">{Total}</td>
 				<td align="right" nowrap class="label">{jml20}</td>
 				<td height="25" align="right" nowrap class="label">{jml21}</td>
 				<td height="25" align="right" nowrap class="label">{jml22}</td>
@@ -1266,7 +1268,7 @@ function set_restore_obj(type,p,ret=''){
 				<td class="label">&nbsp;</td>	
 				</tr>
 				<tr>
-				<td colspan="9" align="right" class="label">Total Summary</td>    	
+				<td colspan="10" align="right" class="label">Total Summary</td>
 				<td align="right" nowrap colspan=5 class="label">{totsum}</td>
 				<td class="label">&nbsp;</td>	
 				</tr>

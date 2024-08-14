@@ -207,7 +207,7 @@ function sub_pharmacy_menu($base)/*{{{*/
 
 //          $base->getLang('Penerimaan Logistik') => '?mod=farmasi_list_penerimaan_obat_alkes&is_log=t&'.MYSID,
           
-          $base->getLang('Distribusi Barang')   => '?mod=farmasi_transfer_obat_alkes&cmd=farmasi_list_transfer_obat_alkes&'.MYSID,
+          $base->getLang('Distribusi Barang')   => '?mod=farmasi_transfer_obat_alkes&cmd=farmasi_list_transfer_obat_alkes&from=pharmacy_depot&'.MYSID,
           $base->getLang('Konfirmasi Distribusi Barang')   => '?mod=farmasi_transfer_obat_alkes_konfirm&cmd=farmasi_list_transfer_obat_alkes&t_konfirm=t&'.MYSID,
           //$base->getLang('Transfer Obat/Alkes Dengan Batch Number') => '?mod=farmasi_transfer_obat_alkes&cmd=farmasi_list_transfer_obat_alkes_nobatch&version=batch&'.MYSID,
           //$base->getLang('Cost Item Usage')       => '?mod=farmasi_transfer_obat_alkes&cmd=farmasi_list_transfer_cost_center&'.MYSID, //Rename sama yg dibawah

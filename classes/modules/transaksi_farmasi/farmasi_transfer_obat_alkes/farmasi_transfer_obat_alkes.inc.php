@@ -528,7 +528,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     
   function sub_farmasi_list_transfer_obat_alkes($base) /*{{{*/
   {
-    if($this->S['userdata']->pid==1) $base->db->debug = true;  
+    // if($this->S['userdata']->pid==1) $base->db->debug = true;  
 
     $tpl = $base->_get_tpl('farmasi_list_transfer_obat_alkes.html');
     $tpl->defineDynamicBlock('row');
@@ -4592,12 +4592,24 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 		$gudang_log = explode(';', $list_gudang['f']);
 		$user_obt = count(array_intersect($a_gudang, $gudang_obt)) > 0;
 		$user_log = count(array_intersect($a_gudang, $gudang_log)) > 0;
-		if ($user_obt && $user_log) {
-			$ord_type = 'amprah_all';
-		} else if ($user_obt) {
-			$ord_type = 'amprah_obt';
-		} else if ($user_log) {
-			$ord_type = 'amprah_log';
+		$user_barang = array();
+		if ($from == 'pharmacy_depot') {
+			if ($user_obt && $user_log) {
+				$user_barang['all'] = 'all';
+				$user_barang['t'] = 't';
+				$user_barang['f'] = 'f';
+				// $ord_type = 'amprah_all';
+			} else if ($user_obt) {
+				$user_barang['f'] = 'f';
+				if ($ord_type == 'amprah_all') $ord_type = 'amprah_obt';
+			} else if ($user_log) {
+				$user_barang['t'] = 't';
+				if ($ord_type == 'amprah_all') $ord_type = 'amprah_log';
+			}
+		} else {
+			$user_barang['all'] = 'all';
+			$user_barang['t'] = 't';
+			$user_barang['f'] = 'f';
 		}
       
        $tpl->assign(array(
@@ -4627,22 +4639,23 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
       'VIS_COST'      => $is_cost,
        ));
 
-  if ($ord_type == 'amprah_all') {
+			if ($ord_type == 'amprah_all') {
         $jenis_barang = 'all';
         $msg_error = "Tidak Ada Akses Untuk Pilihan Semua";
       }
       elseif($ord_type == 'amprah_obt')
       {
         $jenis_barang = 'f';
-        $msg_error = "Tidak Ada Akses Untuk Barang Logistik";
+        $msg_error = "Tidak Ada Akses Untuk Barang Obat / Alkes";
       }
       elseif($ord_type == 'amprah_log')
       {
         $jenis_barang = 't';
-        $msg_error = "Tidak Ada Akses Untuk Barang Obat / Alkes";
+        $msg_error = "Tidak Ada Akses Untuk Barang Logistik";
       }
       
-  $cek_jenis_barang = $this->_get_akses_jenis_barang($base, $jenis_barang, 'pharmacy_depot');
+		$cek_jenis_barang = $user_barang;
+		// $cek_jenis_barang = $this->_get_akses_jenis_barang($base, $jenis_barang, 'pharmacy_depot');
     if (in_array($jenis_barang, $cek_jenis_barang)) { 
      if($darimana=='penerimaan'){
        $addSQL = ($key=='')?"":" AND (LOWER(c.nama_supp) LIKE LOWER('%$key%') 
@@ -4765,7 +4778,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
        }
            
        if($rs->recordCount() < 1)
-           $tpl->assign('row',"<tr><td colspan='5'>".$base->getLang("Data tidak ditemukan")."</td></tr>");
+           $tpl->assign('row',"<tr><td colspan='7'>".$base->getLang("Data tidak ditemukan")."</td></tr>");
         
        $id = 0;
        $no =1*$arr['row']*$base->kcfg['maxnum'];
@@ -4813,7 +4826,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 
   } else {
         $tpl->assign('PREVNEXT', '');
-        $tpl->assign('row', "<tr><td colspan='5' align='center'>".$msg_error."</td></tr>");
+        $tpl->assign('row', "<tr><td colspan='7' align='center'>".$msg_error."</td></tr>");
       }
        
        $this->tpl = $tpl;
