@@ -16933,9 +16933,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		$ins_pay_type = $base->dbGetOne("SELECT ins_pay_type FROM regpatient WHERE regpid='".$regpid."'");
 		
 		$sql_reg = "SELECT a.is_inpatient, b.name_formal, c.room_prefix, c.class_name,a.reg_date
+								, (' (Titipan dari : '||d.class_name||')') AS kelas_titipan
 								FROM regpatient a 
 									LEFT JOIN department b ON (a.current_dept_nr=b.did)
 									LEFT JOIN vhotel_bed c ON (a.current_bed_nr=c.hbid)
+									LEFT JOIN hotel_class d ON (a.req_hcid = d.hcid AND a.is_inpatient IS TRUE)
 								WHERE a.regpid=$regpid";
 		$rs_reg = $base->dbQuery($sql_reg);
 		
@@ -16948,7 +16950,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'SID' => MYSID,
       'PID'    => $pid,
       'FROM'	=> $this->get_var('from'),
-			'VUNIT' => ($rs_reg->fields['is_inpatient'] == 't') ? $rs_reg->fields['class_name']." / ".$rs_reg->fields['room_prefix'] : $rs_reg->fields['name_formal'],
+			'VUNIT' => ($rs_reg->fields['is_inpatient'] == 't') ? $rs_reg->fields['class_name']." / ".$rs_reg->fields['room_prefix'].$rs_reg->fields['kelas_titipan'] : $rs_reg->fields['name_formal'],
             'VUNIT2' => ($rs_reg->fields['is_inpatient'] == 't') ? ('RAWAT INAP - '.$rs_reg->fields['class_name']." / ".$rs_reg->fields['room_prefix']) : $rs_reg->fields['name_formal'],
             'VTGL_KUNJ' => date('d-m-Y H:i',strtotime($rs_reg->fields['reg_date'])),
       ));
@@ -18799,6 +18801,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 						, a.firm_txt
 						, a.is_prioritas,g.room_prefix,c.vip_position
 						, (CASE WHEN l.ifirm_name IS NOT NULL THEN '<br> - '||l.ifirm_name ELSE '' END) as firm_tambahan
+						, ('<br>(Titipan dari : '||m.class_name||')') AS kelas_titipan
 				FROM regpatient a 
 					 LEFT JOIN bill_patient b ON a.regpid = B.regpid
 					 LEFT JOIN person d ON a.create_id = d.pid
@@ -18809,6 +18812,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 					 LEFT JOIN regpatient_insurance k ON (k.regpid = a.regpid AND a.ifirm_id <> k.ifirm_id)
 					 LEFT JOIN insurance_firm l ON (k.ifirm_id = l.ifirm_id)
 					 --LEFT JOIN bill_patient i ON a.regpid= b.regpid
+					 LEFT JOIN hotel_class m ON (a.req_hcid = m.hcid AND a.is_inpatient IS TRUE)
 					 ,person c
 				WHERE a.pid = c.pid 
 					  AND date(a.reg_date) BETWEEN '".$start."' AND '".$end."' 
@@ -18909,7 +18913,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				'VNAMA'			=> ($rs->fields['pid']==0) ? $rs->fields['nama_bebas'] : $rs->fields['name_real'],
 				'VPRIORITY' => ($rs->fields['is_prioritas'] == 't')? '<font><strong class="text-warning" style="font-weight:bold">PASIEN PRIORITAS</strong></font>' : '',
 				'VUSERREG'		=> $rs->fields['userreg'],
-				'VDEPT'			=> ($rs->fields['is_inpatient']=='f') ? $rs->fields['namadept'] : $rs->fields['namadept'].' - '.$rs->fields['room_prefix'],
+				'VDEPT'			=> ($rs->fields['is_inpatient']=='f') ? $rs->fields['namadept'] : $rs->fields['namadept'].' - '.$rs->fields['room_prefix'].$rs->fields['kelas_titipan'],
 				'VDOKTER'		=> $rs->fields['namadokter'],
 				'VTREATMENT' 	=> ($rs->fields['ada_tdk']>0) ? $rs->fields['ada_tdk'] : '',
 				'VRESEP'		=> ($rs->fields['ada_obat']>0) ?  $rs->fields['ada_obat'] : '',
