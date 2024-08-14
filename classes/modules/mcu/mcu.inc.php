@@ -2661,7 +2661,7 @@ class mcu extends modules
 						if($locid=='')
         			$vonp="alert('".$base->getLang('Order tidak ditemukan')."');";
 						else {
-              $href = "index.php?mod=laboratory_list_order_search_detail&locid={$locid}&".MYSID."";
+              $href = "sysmex/pdf/{$locid}.pdf";
         			$vonp="NewWindow('{$href}', 'mcu_lab_print', 900,630, 'yes');";
             }
         		break;		        	   		
