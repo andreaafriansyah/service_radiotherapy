@@ -88,3 +88,10 @@ INSERT INTO "public"."mst_medis_tipe" ("mmtid", "code_type", "display_type", "no
 INSERT INTO "public"."mst_medis_tipe" ("mmtid", "code_type", "display_type", "notes") VALUES (2, 'SD', 'Gives of such doses', 'Obat racikan dengan instruksi berikan dalam dosis demikian / d.t.d');
 INSERT INTO "public"."mst_medis_tipe" ("mmtid", "code_type", "display_type", "notes") VALUES (3, 'EP', 'Divide into equal parts', 'Obat racikan non-d.t.d');
 -- E: MST_MEDIS_TIPE
+
+-- B: APOTEKER -> PERSON
+ALTER TABLE public.person ADD COLUMN is_apoteker bool DEFAULT false;
+COMMENT ON COLUMN public.person.is_apoteker IS 'Kebutuhan Satusehat USECASE 3';
+
+INSERT INTO "public"."configs" ("cid", "data", "confname", "keterangan", "is_editable", "cgid", "is_show") VALUES (113, 'PID Apoteker', 'pid_apoteker', 'PID Apoteker (Untuk kebutuhan satusehat usecase 3)', 't', 6, 't');
+-- E: APOTEKER -> PERSON

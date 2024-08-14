@@ -286,6 +286,19 @@
     }
   }
 
+	// TRIGGER CHANGE APOTEKER IF IS_NURSE TRUE
+	$('select[name=is_nurse]').live('change', function(){
+		if ( this.value == 't' ) {
+			$('select[name=is_apoteker]').val('f').change();
+		}
+	});
+
+	// TRIGGER CHANGE APOTEKER IF IS_APOTEKER TRUE
+	$('select[name=is_apoteker]').live('change', function(){
+		if ( this.value == 't' ) {
+			$('select[name=is_nurse]').val('f').change();
+		}
+	});
 </script>  
 
 <div class="general-container">
@@ -297,8 +310,17 @@
 				<div>
 					<label>Perawat ?</label>
 					<select name="is_nurse">
-						<option value="t">{Ya}</option>
-						<option value="f" {nel}>{Tidak}</option>
+						<option value="t">{{Ya}}</option>
+						<option value="f" {nel}>{{Tidak}}</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>Apoteker ?</label>
+					<select name="is_apoteker">
+						<option value="t">{{Ya}}</option>
+						<option value="f" {SEL_APOTEKER}>{{Tidak}}</option>
 					</select>
 				</div>
 			</fieldset>
@@ -320,7 +342,7 @@
 					<input name="name_marga" type="text" id="name_marga" value="{VNAME_MARGA}" size="44" maxlength="63" />
 				</div>
 			</fieldset>
-			<fieldset class="sxt">
+			<fieldset class="fth">
 				<div>
 					<label>{NAME_FAMILY}{(Ayah/Ibu/Suami/Istri/Marga)}</label>
 					<input name="name_family" type="text" id="name_family" value="{VNAME_FAMILY}" size="44" maxlength="63">
@@ -346,7 +368,7 @@
 					<input class="float" style="width: 15%;" name="byear" type="text" value="{BYEAR}" size="6" maxlength="4">
 				</div>
 			</fieldset>
-			<fieldset class="sxt">
+			<fieldset class="fth">
 				<div>
 					<label class="required">{SEX}</label>
 					<span>
@@ -361,13 +383,13 @@
 					<input name="citizenship" type="text" id="citizenship" value="{VCITIZENSHIP}" maxlength="30">
 				</div>
 			</fieldset>
+			<div class="clear-fix clear"></div>
 			<fieldset class="fth">
 				<div>
 					<label>{RELIGION}</label>
 					<input name="religion" type="text" id="religion" value="{VRELIGION}" maxlength="50" size="54">
 				</div>
 			</fieldset>
-			<div class="clear-fix clear"></div>
 			<fieldset class="fth">
 				<div>
 					<label>{LAST_EDU}</label>
@@ -386,7 +408,7 @@
 					{COM_TENAGA_MEDIS}
 				</div>
 			</fieldset>
-
+			<div class="clear-fix clear"></div>
 			<!-- myTask : soap perawat dept -->
 			<fieldset class="fth" id="tipe_perawat">
 				<div>
