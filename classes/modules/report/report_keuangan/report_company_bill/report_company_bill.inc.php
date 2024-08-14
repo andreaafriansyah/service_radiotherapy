@@ -2274,7 +2274,7 @@ class report_company_bill extends report_keuangan
   	//YANG INI ASLI
 	function sub_ar_company_bill_list(&$base)/*{{{*/
 	{    	    		
-//		if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		   
 		if ($is_excel == 1)
@@ -2309,7 +2309,8 @@ class report_company_bill extends report_keuangan
 			'DISP_REKAP1'		=> ($is_rekap == 'yes') ? 'display:none;' : '', //rekap
 			'DISP_REKAP2'		=> ($is_rekap != 'yes') ? 'display:none;' : '', // ga rekap
 		));
-		
+
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 		$ifirm_id = $this->get_var('ifirm_id', null);
 		if($ifirm_id != ''){
 			$rs_info = $base->dbQuery("SELECT ifirm_id,parent_firm,is_penjamin FROM insurance_firm WHERE ifirm_id=".$ifirm_id);
@@ -2593,6 +2594,7 @@ class report_company_bill extends report_keuangan
 				$sql_grp_ord="GROUP BY c.pid, a.regpid,a.bpid,a.bill_type||'-'||a.bill_no,fullname,total_bill,f.gaaid,f.invoice_num,f.coid,
 							g.ifirm_id, g.ifirm_name,f.duedate,f.mydate,f.myamount,e.gajid, c.ins_pay_type ,f.nama_ar,f.notes,f.tgl_ar
 							, COALESCE(c.kode_reg||'#', '')||c.no_reg
+							, (CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN c.no_sep ELSE NULL END)
 					      		ORDER BY a.bpid,f.coid,f.mydate";
 				
 				if($rs->fields['jenis_ar']=='1')
@@ -2616,6 +2618,7 @@ class report_company_bill extends report_keuangan
 								c.ins_pay_type
 								,f.nama_ar,f.notes,to_char(f.tgl_ar,'DD-MM-YYYY') as tgl_ar
 								, COALESCE(c.kode_reg||'#', '')||c.no_reg AS no_reg
+								, (CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN c.no_sep ELSE NULL END) AS no_sep
 						" . $sql_from ." 
 						". $sql_where ." 
 						". $sql_grp_ord;	
@@ -2721,6 +2724,7 @@ class report_company_bill extends report_keuangan
 
 					$tpl1->assignDynamic('row', array(
 						'VREG'     		=> $row['no_reg'],
+						'VSEP'     		=> $row['no_sep'],
 						'VNO'       	=> $row['kodebill'],//$no,
 						'PID'    		  => $row['pid'],
 						'REGPID'    	=> $row['regpid'],
@@ -2829,6 +2833,8 @@ class report_company_bill extends report_keuangan
 				$checkRegpid = '';
 
 				$tpl1->assign(array(
+					'VREG'          => '',
+					'VSEP'          => '',
 					'VNO'           => '',
 					'PID'    	      => '',
 					'REGPID'        => '',
