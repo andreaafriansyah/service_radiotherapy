@@ -321,7 +321,7 @@ class MasterData_User extends Modules
                     'VADDR' =>  $rs->fields['alamat']
                     ));
         $sql = "SELECT * FROM web_group ORDER BY LOWER(wgname)";
-        $rs = $base->db->SelectLimit($sql,100);
+        $rs = $base->dbQuery($sql);
 
         if($rs->EOF)
         {
