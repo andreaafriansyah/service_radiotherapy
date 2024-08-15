@@ -1,4 +1,35 @@
 <!-- start transaksi_apotek_list_retur_resep.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset {
+		min-height: 55px;
+	}
+
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#firm_id, #hcid, #room').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
 <div class="general-container">
     <!-- BEGIN DYNAMIC BLOCK: html -->
     <!-- BEGIN DYNAMIC BLOCK: xlshide -->
@@ -21,10 +52,16 @@
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
                 </Div>
             </fieldset>
-            <fieldset class="fth">
+            <fieldset class="sxt">
                 <Div>
                     <label>{nama pasien}</label>
                     <input type="text" name="nama_pasien" id="nama_pasien" value="" />
+                </Div>
+            </fieldset>
+            <fieldset class="sxt">
+                <Div>
+                    <label>{nama item}</label>
+                    <input type="text" name="nama_item" id="nama_item" value="" />
                 </Div>
             </fieldset>
             <fieldset class="fth">
@@ -33,11 +70,17 @@
                     {CPENJAMIN}
                 </Div>
             </fieldset>
-            <fieldset class="fth">
-                <Div>
-                    <label>{nama item}</label>
-                    <input type="text" name="nama_item" id="nama_item" value="" />
-                </Div>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Kelas}}</label>
+										{CB_HCID}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Ruang}}</label>
+										{CB_ROOM}
+                </div>
             </fieldset>
         </div>
         <footer>
@@ -57,6 +100,9 @@
         		<th width="30" rowspan="2">{No}</th>
         		<th width="50" rowspan="2">{TGLRETUR}</th>
         		<th rowspan="2">{Nama}</th>
+        		<th rowspan="2">{{Departemen}}</th>
+        		<th rowspan="2">{{Kelas}}</th>
+        		<th rowspan="2">{{Ruangan}}</th>
         		<th width="100" rowspan="2">{penjamin}</th>
         		<th rowspan="2">{nama item}</th>		
         		<th width="50" colspan="2">{retur}</th>        
@@ -75,6 +121,9 @@
             <td align="center">{VNO}</td>
             <td align="left" nowrap>{VTGLRETUR}</td>
             <td align="left" nowrap>{VNAMA}</td>
+            <td align="left" nowrap>{VDEPT}</td>
+            <td align="left" nowrap>{VCLASS}</td>
+            <td align="left" nowrap>{VROOM}</td>
             <td align="left">{VPENJAMIN}</td>
             <td align="left" nowrap>{VITEM}</td>
             <td align="right" nowrap>{VJML}</td>    
@@ -85,7 +134,7 @@
           </tr>
         <!-- END DYNAMIC BLOCK: row -->
         	<tr>
-        		<td colspan="6">&nbsp;</td>
+        		<td colspan="9">&nbsp;</td>
         		<td align="right">Total:</td>
         		<td align="right">{VTOT1}</td>
         		<td align="right">{VTOT2}</td>
@@ -93,7 +142,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="9" class="paging">{PREVNEXT}</td>
+                <td colspan="12" class="paging">{PREVNEXT}</td>
             </tr>
         </tfoot>
     </table>

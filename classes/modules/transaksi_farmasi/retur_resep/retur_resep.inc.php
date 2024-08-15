@@ -1558,7 +1558,7 @@ class retur_resep extends transaksi_farmasi
 		$firm_id = $this->get_var('firm_id');
 		$nama_item = $this->get_var('nama_item');
 		
-		#$base->db->debug = true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		
 		//XLS ATAU HTML ?
 		if ($this->get_var('xls') == 'yes')
@@ -1590,7 +1590,15 @@ class retur_resep extends transaksi_farmasi
 		}
 		
         $pj	= $base->dbQuery("select ifirm_name,ifirm_id from insurance_firm WHERE is_valid='t' AND is_penjamin='t' order by ifirm_name");
-		$penjamin = $pj->getMenu2('firm_id', $firm_id, true, false, '', 'id="firm_id" class="textbox" style="width:200px;"');
+		$penjamin = $pj->getMenu2('firm_id', $firm_id, true, false, '', 'id="firm_id" class="textbox"');
+
+		$hcid = $this->get_var('hcid');
+		$rs_hcid = $base->dbQuery("SELECT class_name, hcid FROM hotel_class ORDER BY class_name");
+		$cb_hcid = $rs_hcid->getMenu2('hcid', $hcid, true, false, 0, 'id="hcid"');
+
+		$room = $this->get_var('room');
+		$rs_room = $base->dbQuery("SELECT room_prefix, room_prefix FROM hotel_room GROUP BY room_prefix ORDER BY room_prefix");
+		$cb_room = $rs_room->getMenu2('room', $room, true, false, 0, 'id="room"');
 		
 		$tpl->assign(array(
 			  'TITLE' => $base->getLang('Laporan Retur Resep Pasien'),
@@ -1617,6 +1625,9 @@ class retur_resep extends transaksi_farmasi
 			  'GK' => $base->getLang('Gd.Penerima'),
 			  'FUNGSI'  => $base->getLang('Fungsi'),
 			  'SID'		=> MYSID,
+
+				'CB_HCID' => $cb_hcid,
+				'CB_ROOM' => $cb_room,
 		));
 		
 		
@@ -1646,6 +1657,14 @@ class retur_resep extends transaksi_farmasi
 		{
 			$addSql .= " AND a.subid = $firm_id";
 		}
+
+		if ($hcid != '') {
+			$addSql .= " AND h.hcid = {$hcid}";
+		}
+
+		if ($room != '') {
+			$addSql .= " AND h.room_prefix = '{$room}'";
+		}
 		
 		loadclass('dateparse');
 		$dp = new dateparse;
@@ -1663,12 +1682,17 @@ class retur_resep extends transaksi_farmasi
 						,d.name_real as nama_pasien
 						,f.ifirm_name
 						,a.subid
+						, g.name_formal
+						, h.class_name
+						, h.room_prefix
 				FROM gl_transdetail a
 						LEFT JOIN gl_trans b ON (a.gltid=b.gltid)
 						LEFT JOIN regpatient c ON (b.regpid = c.regpid)
 						LEFT JOIN person d ON (c.pid = d.pid)
 						LEFT JOIN mst_barang e ON (a.kode_brg=e.kode_brg)
 						LEFT JOIN insurance_firm f ON (f.ifirm_id=c.ifirm_id)
+						LEFT JOIN department g ON (c.current_dept_nr = g.did)
+						LEFT JOIN vhotel_allbed h ON (c.current_bed_nr = h.hbid)
 				WHERE a.gttid = 55 
 						AND a.gttid IS NOT NULL 
 						AND a.kode_brg IS NOT NULL 
@@ -1734,6 +1758,9 @@ class retur_resep extends transaksi_farmasi
 						'VTUNAI'	=> $hrg_tunai,
 						'VJAMIN'	=> $hrg_dijamin,
 						'VPENJAMIN' => $rs->fields['ifirm_name'],
+						'VDEPT' => $rs->fields['name_formal'],
+						'VCLASS' => $rs->fields['class_name'],
+						'VROOM' => $rs->fields['room_prefix'],
 					));
 				}
 				else
@@ -1748,6 +1775,9 @@ class retur_resep extends transaksi_farmasi
 						'VTUNAI'	=> $hrg_tunai,
 						'VJAMIN'	=> $hrg_dijamin,
 						'VPENJAMIN' => '',
+						'VDEPT' => '',
+						'VCLASS' => '',
+						'VROOM' => '',
 					));
 				}
 				
