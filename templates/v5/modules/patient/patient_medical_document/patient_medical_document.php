@@ -2364,7 +2364,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             loadClass('dateparse');
             $dp = new dateparse;
 
-            $sql = "SELECT a.adlid, a.alid, a.tanggal, b.listname, get_name(a.create_id) AS input_by, b.link_print,a.data_askep,
+            $sql = "SELECT a.adlid, a.alid, a.tanggal, b.listname, e.name_real AS input_by, b.link_print,a.data_askep,
                         b.is_scan, (CASE WHEN b.is_scan = 't' THEN b.link_scan ELSE b.link_askep END) AS link, b.is_form_builder
                         ,a.is_final, b.is_old_templates,c.no_reg,d.name_formal,a.pid,a.regpid
                         -- , (CASE WHEN a.is_final IS TRUE OR age(now(), a.tanggal) > INTERVAL '2 hours' 
@@ -2375,6 +2375,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                     INNER JOIN askep_list b ON b.alid = a.alid
                     INNER JOIN regpatient c ON a.regpid = c.regpid
                     INNER JOIN department d ON d.did = c.current_dept_nr
+										LEFT JOIN person e ON a.create_id = e.pid
                     WHERE a.pid = $pid
                     ORDER BY a.tanggal";
         $rs = $base->dbQuery($sql);
