@@ -88,12 +88,14 @@
     <table width="100%" class="typ1 strp">
         <thead align="center"> 
             <tr>
+                <th>{{Kode Referensi}}</th>
                 <th>{NM_RUANG}</th>
                 <th>{TGL_ADJ}</th>
                 <th>{KODE_ADJ}</th>
                 <th>{NM_ITEM}</th>
                 <th>{EXP}</th>
                 <th>{NOBATCH}</th>
+                <th>{{Satuan}}</th>
                 <th>{Stock System Sebelum Adj}</th>
                 <th>{Adjustment}</th>
                 <th>Nominal</th>
@@ -107,12 +109,14 @@
         <tbody>
             <!-- BEGIN DYNAMIC BLOCK: row -->
             <tr>
+                <td>{VKODE}</td>
                 <td>{VRUANG}</td>
                 <td>{VTGLADJ}</td>
                 <td>{VKODEADJ}</td> 
                 <td>{NAME}</td>
                 <td align="center">{VEXP}</td>
                 <td align="center">{VNOB}</td>
+                <td align="center">{VKODESAT}</td>
                 <td align="center">{VSS}</td>
                 <td align="center">{VADJ}</td>
                 <td align="center">{VNOMINAL}</td>
@@ -125,7 +129,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="13" class="paging">{PREVNEXT}</td>
+                <td colspan="15" class="paging">{PREVNEXT}</td>
             </tr>
         </tfoot>
     </table>

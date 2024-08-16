@@ -1325,7 +1325,11 @@ class ant_farmasi extends Modules
 		$cbfirm  = $rs_firm->getMenu2('firm',$firm, true, false, true, ' id="firm" class="textbox"');
 
     $jns_resep = $this->get_var('jns_resep');
-    $rs_jns_resep = $base->dbQuery("SELECT judul, mjrid FROM mst_jenis_resep WHERE is_deleted IS NOT TRUE ORDER BY mjrid");
+    $rs_jns_resep = $base->dbQuery("SELECT 'UDD DOKTER' AS judul, -1 AS mjrid
+			UNION ALL
+			SELECT 'ORDER PERAWAT' AS judul, -2 AS mjrid
+			UNION ALL
+			SELECT judul, mjrid FROM mst_jenis_resep WHERE is_deleted IS NOT TRUE ORDER BY mjrid");
     $cb_jns_resep = $rs_jns_resep->GetMenu2('jns_resep', $jns_resep, true, false, 0, 'class="textbox" id="jns_resep"');
 
     $hcid = $this->get_var('hcid');
@@ -1410,9 +1414,12 @@ class ant_farmasi extends Modules
 		if($nama!='') $addsql .= " AND a.nama_pasien ILIKE '%$nama%' ";
 		if($pid!='') $addsql .= " AND c.pid = $pid ";
 		if($no_resep!='') $addsql .= " AND a.no_resep = '$no_resep' ";
-		if($jns_resep!='') $addsql .= " AND h.jns_resep = $jns_resep ";
 		if($hcid!='') $addsql .= " AND g.hcid = $hcid ";
 		if($room!='') $addsql .= " AND g.room_prefix = '$room' ";
+
+    if ($jns_resep == -1) $addsql .= " AND h.type_data <> '3' AND h.is_nurse IS NOT TRUE";
+    else if ($jns_resep == -2) $addsql .= " AND h.type_data <> '3' AND h.is_nurse IS TRUE";
+		else if ($jns_resep != '') $addsql .= " AND h.jns_resep = $jns_resep ";
 
 		switch($firm) {
 			case -1: $addsql .= " AND c.ifirm_id IS NULL"; break;
@@ -1434,7 +1441,12 @@ class ant_farmasi extends Modules
 				, a.waktu_selesai_jkn
 				, (count(b.kode_trans_d) FILTER(WHERE b.kode_brg = 'OBT00000')) > 0 AS is_racik
 				, MIN(f.bill_date) AS waktu_billing
-				, g.class_name, g.room_prefix, i.judul
+				, g.class_name, g.room_prefix
+				, (CASE
+					WHEN h.type_data <> '3' AND h.is_nurse IS NOT TRUE THEN 'UDD DOKTER'
+					WHEN h.type_data <> '3' AND h.is_nurse IS TRUE THEN 'ORDER PERAWAT'
+					ELSE i.judul
+				END) AS judul
 			FROM transaksi a
 			LEFT JOIN transaksi_d b ON (a.kode_trans = b.kode_trans)
 			INNER JOIN regpatient c ON(c.regpid=a.noreg) 
@@ -1451,7 +1463,11 @@ class ant_farmasi extends Modules
 				a.tanggal, a.waktu_pemrosesan, a.waktu_selesai_proses
 				, hitung_durasi_tera(a.tanggal, waktu_pemrosesan, 'id')
 				, COALESCE(d.ifirm_name, 'Umum'), a.waktu_selesai_jkn
-				, g.class_name, g.room_prefix, i.judul
+				, g.class_name, g.room_prefix, (CASE
+          WHEN h.type_data <> '3' AND h.is_nurse IS NOT TRUE THEN 'UDD DOKTER'
+          WHEN h.type_data <> '3' AND h.is_nurse IS TRUE THEN 'ORDER PERAWAT'
+          ELSE i.judul
+        END)
 			ORDER BY a.tanggal DESC";
 		//echo '<pre>'.$sql.'</pre>';die();
 		if ($prn=='_prn'){

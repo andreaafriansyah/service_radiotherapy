@@ -69,6 +69,7 @@ class Pgmonitorv2 extends Modules
   {
 //  	$base->db->debug =true;
     $tpl = $base->_get_tpl('one_var.html');
+		$mod = $this->get_var('mod');
     $jeda = $this->get_var('jeda',11);
     $now = date('H:i:s');
     $top = array();$tops = '';
@@ -150,7 +151,7 @@ class Pgmonitorv2 extends Modules
     $sql = "SELECT (NOW()-query_start) as waktu,query  AS current_query,pid as procpid,* FROM pg_stat_activity a ORDER BY current_query  DESC,waktu DESC";
     $rs = $base->dbquery($sql);
     $stat = '<div class="listing">
-      <table border=1><tr><td>PID</td><td>CMD</td><td>IP</td><td>TIME</td><td>DB</td><td>QUERY</td></tr>';
+      <table border=1><tr><td>PID</td><td>CMD</td><td>IP</td><td>TIME</td><td>DB</td><td>USER</td><td>STATE</td><td>QUERY</td></tr>';
     while (!$rs->EOF)
     {
       $color = '';
@@ -195,8 +196,12 @@ class Pgmonitorv2 extends Modules
         $color3 = $color2;
       }
 
+      if ($_SESSION['userdata']->pid == 1)
+        $proses_kill = "<a href='?mod={$mod}&cmd=kill_pid&pid={$rs->fields['procpid']}' target='_blank' onClick=\"if (confirm('Stop proses ini?')){return true;}else return false;\">Kill</a>";
+      else
+        $proses_kill = "&nbsp;";
 
-      $stat .= "<tr><td $color>{$rs->fields['procpid']}</td><td $color4><a href='?mod=pgmonitorv2&cmd=kill_pid&pid={$rs->fields['procpid']}' target='_blank' onClick=\"if (confirm('Stop proses ini?')){return true;}else return false;\">Kill</a></td><td>{$rs->fields['client_addr']}</td><td $color3 >{$rs->fields['waktu']}</td><td>{$rs->fields['datname']}</td><td $color2><pre>".htmlentities($rs->fields['current_query'])."</pre></td></tr>\n";
+      $stat .= "<tr><td $color>{$rs->fields['procpid']}</td><td $color4>$proses_kill</td><td>{$rs->fields['client_addr']}</td><td $color3 >{$rs->fields['waktu']}</td><td>{$rs->fields['datname']}</td><td>{$rs->fields['usename']}</td><td>{$rs->fields['state']}</td><td $color2><pre>".htmlentities($rs->fields['current_query'])."</pre></td></tr>\n";
       $rs->moveNext();
     }
     $stat .= "</table></div>";
@@ -222,7 +227,7 @@ class Pgmonitorv2 extends Modules
    $locks2 .= "</table>\n</div>\n";
 
 
-    $ref = "<META http-equiv=\"refresh\" content=\"$jeda;URL=?mod=pgmonitorv2&cmd=monitor&jeda=$jeda\">";
+    $ref = "<META http-equiv=\"refresh\" content=\"$jeda;URL=?mod={$mod}&cmd=monitor&jeda=$jeda\">";
     if ($this->get_var('stop') != '') $ref = '';
 
 
@@ -234,7 +239,7 @@ class Pgmonitorv2 extends Modules
         <td>
         <form action='' method='GET'>
         <b>MONITORINGv2 </b> Time: $now<br>
-        <input type=hidden name='mod' value='pgmonitorv2'>
+        <input type=hidden name='mod' value='{$mod}'>
         <input type=hidden name='cmd' value='monitor'>
         Interval: <input type=text name='jeda' value='$jeda'><br>
         <input type=submit name='submit' value='START & Update Interval'>
@@ -262,11 +267,11 @@ class Pgmonitorv2 extends Modules
         </pre>
         </td>
         <td valign=top>$stat
-	<br>
-		$locks
-		<br>
-		$locks2
-	</td>
+					<br>
+					$locks
+					<br>
+					$locks2
+				</td>
         </tr>
         </table>
 

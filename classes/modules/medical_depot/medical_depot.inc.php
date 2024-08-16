@@ -11282,7 +11282,7 @@ function  sub_print_po($base)
 	
   function sub_adjustment($base)/*{{{*/
   {
-    #$base->db->debug = true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tpl = $base->_get_tpl('pharmacy_depot_adjustment_list.html');
 	$tgl1 = $this->get_var('tgl1',date('d-m-Y'));
     $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
@@ -11402,7 +11402,7 @@ function  sub_print_po($base)
 	
       
       $sql = "SELECT (a.trans_date) AS tgl,b.kode_brg||' '||b.nama_brg AS item,
-      		 a.vol ||' '||COALESCE(a.kode_satuan,'') AS qty,CASE WHEN a.vol=0 THEN 0 ELSE ((a.debet-a.credit)/a.vol) END AS hrgsat,COALESCE(a.kode_satuan,'') AS kodesat,a.detailnote,
+      		 a.vol AS qty,CASE WHEN a.vol=0 THEN 0 ELSE ((a.debet-a.credit)/a.vol) END AS hrgsat,COALESCE(a.kode_satuan,'') AS kodesat,a.detailnote,
       		 a.gltid,a.reff_id AS src_row_id,a.reff_code AS kode,a.log_data AS descr,format_id_date(a.reff_date) AS expdate,
       		 d.name_real AS by,a.kode_gk,coalesce(a.other_value,0) AS vol_before_adj,e.otoritas_d as ruangan,
 			 (other_text) As no_batch
@@ -11450,6 +11450,7 @@ function  sub_print_po($base)
     while (!$rs->EOF)
     {
 			$del_ref="<a href=?mod=farmasi_revaluation&cmd=adjustment_delete&gltid=".$rs->fields['gltid']."&gltdid=".$rs->fields['gltdid']."&kel_brg=".$kel_brg."&kode_gk=".$kode_gk."&brg=".$brg."&exp=".$exp."&tgl1=".$tgl1."&tgl2=".$tgl2."&".MYSID."' onClick=\"return confirm('Anda Yakin akan menghapus Data Adjusmnet ".$rs->fields['item']."?');\" ><img src=\"images/delete.gif\" alt=\"Delete Adjustment\"> </a>" ;
+			$kode = '<a href="?mod=accounting_noheader&cmd=detail_jurnal&__submenu=1&gltid='.$rs->fields['gltid'].'&jurnal_tipe=" onclick="popFullScreen2(this.href); return false;">'.$rs->fields['kode'].'</a>';
 			//$del = ($rs->fields['banyak'] =='0')?"":$del_ref;
 			$del = ($sr=='adj')?$del_ref:'';
       $tpl->assignDynamic('row', array(
@@ -11457,9 +11458,10 @@ function  sub_print_po($base)
         'VTGLADJ'      => $rs->fields['tgl'],
 		'VKODEADJ'      => $rs->fields['detailnote'],
 		'NAME'        => $rs->fields['item'],
-        'VSS'     => $rs->fields['vol_before_adj'].' '.$rs->fields['kodesat'],
-		'VSF'     => $rs->fields['vol_before_adj']+$rs->fields['qty'].' '.$rs->fields['kodesat'],
-		'VSA'     => $rs->fields['vol_before_adj']+$rs->fields['qty'].' '.$rs->fields['kodesat'],
+        'VSS'     => $rs->fields['vol_before_adj'],
+		'VSF'     => $rs->fields['vol_before_adj']+$rs->fields['qty'],
+		'VSA'     => $rs->fields['vol_before_adj']+$rs->fields['qty'],
+		'VKODESAT'  => $rs->fields['kodesat'],
 		'VEXP'      => $rs->fields['expdate'],
 		'VADJ'     => $rs->fields['qty'],
 		'VU'     => $rs->fields['by'],
@@ -11467,6 +11469,8 @@ function  sub_print_po($base)
 		'DEL_BUTT'	  => $del,
 		'VNOB'	=> $rs->fields['no_batch'],
         'VNOMINAL'  => $rs->fields['hrgsat']*$rs->fields['qty'],
+				'VKODE' => ($this->get_var('xls') == 'yes') ? $rs->fields['kode'] : $kode,
+				'VGLTID' => $rs->fields['gltid'],
     
       ));
       $tpl->parseConcatDynamic('row');

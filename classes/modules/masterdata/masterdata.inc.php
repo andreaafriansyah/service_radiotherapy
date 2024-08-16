@@ -297,8 +297,10 @@ class MasterData extends Modules
 			$menus[$base->getLang('Demo Marketing')] = array('setup.png','?mod=masterdata_ruprak&cmd=modul_aplikasi&' . MYSID);
 		}
 
-				
-			
+		if($this->S['userdata']->is_admin == 't'){
+			$menus[$base->getLang('Monitoring Load Server')] = array('setup.png', '?mod=masterdata_pgmonitorv2&cmd=monitor&' . MYSID);
+		}
+
 		$mod = $this->get_var('mod');
     $this->set_topmenu($menus,$tpl);
     $this->tpl =& $tpl;

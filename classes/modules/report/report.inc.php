@@ -36808,56 +36808,32 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 		$sql = "SELECT a.regpid, a.pid, a.no_reg, b.name_real AS pasien, a.is_inpatient
 				, ba.name_real AS nama_dokter, ca.name_formal AS departemen, c.ifirm_name AS penjamin
 				, a.reg_date, a.kode_reg
-				, d.diag_date AS perawat
-				, e.diag_date AS dokter
-				, f.order_date AS lab
-				, g.tgl_order AS rad
-				, h.tgl_tindakan AS hemo
-				, i.tgl_tindakan AS fisio
-				, j.tanggal AS apotek
-				, k.bill_date AS bill
+				, MIN(d.diag_date) AS perawat
+				, MIN(e.diag_date) AS dokter
+				, MIN(f.order_date) AS lab
+				, MIN(g.tgl_order) AS rad
+				, MIN(h.tgl_tindakan) AS hemo
+				, MIN(i.tgl_tindakan) AS fisio
+				, MIN(j.tanggal) AS apotek
+				, MIN(k.bill_date) AS bill
 			FROM regpatient a
 			JOIN person b ON b.pid = a.pid
 			LEFT JOIN person ba ON ba.pid = a.doctor_id
 			LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
 			LEFT JOIN department ca ON a.current_dept_nr = ca.did
 			LEFT JOIN ops_diagnosa_perawat d ON a.regpid = d.regpid
-			LEFT JOIN ops_diagnosa_perawat da ON a.regpid = da.regpid AND da.odpid < d.odpid
 			LEFT JOIN ops_diagnosa e ON a.regpid = e.regpid
-			LEFT JOIN ops_diagnosa ea ON a.regpid = ea.regpid AND ea.odid < e.odid
 			LEFT JOIN laboratory_order_chem f ON a.regpid = f.regpid
-			LEFT JOIN laboratory_order_chem fa ON a.regpid = fa.regpid AND fa.locid < f.locid
 			LEFT JOIN radiologi_order_mst g ON a.regpid = g.regpid
-			LEFT JOIN radiologi_order_mst ga ON g.regpid = ga.regpid AND ga.romid < g.romid
 			LEFT JOIN hemodialisa_tindakan_list h ON a.regpid = h.regpid
-			LEFT JOIN hemodialisa_tindakan_list ha ON h.regpid = ha.regpid AND ha.ptid < h.ptid
 			LEFT JOIN rehab_medik_tindakan_list i ON a.regpid = i.regpid
-			LEFT JOIN rehab_medik_tindakan_list ia ON i.regpid = ia.regpid AND ia.ptid < i.ptid
 			LEFT JOIN transaksi j ON a.regpid = j.noreg
-			LEFT JOIN transaksi ja ON j.noreg = ja.noreg AND ja.kode_trans < j.kode_trans
 			LEFT JOIN bill_patient k ON a.regpid = k.regpid
-			LEFT JOIN bill_patient ka ON k.regpid = ka.regpid AND ka.bpid < k.bpid
 			WHERE 1=1
 				AND a.reg_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date
 				AND a.is_inpatient IS FALSE
 			GROUP BY a.regpid, b.pid, ba.pid, c.ifirm_id, ca.did
-				, d.odpid
-				, e.odid
-				, f.locid
-				, g.romid
-				, h.ptid
-				, i.ptid
-				, j.kode_trans
-				, k.bpid
-			HAVING 1=1
-				AND count(da.odpid) < 1
-				AND count(ea.odid) < 1
-				AND count(fa.locid) < 1
-				AND count(ga.romid) < 1
-				AND count(ha.ptid) < 1
-				AND count(ia.ptid) < 1
-				AND count(ja.kode_trans) < 1
-				AND count(ka.bpid) < 1";
+			ORDER BY a.reg_date";
 		$rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)
