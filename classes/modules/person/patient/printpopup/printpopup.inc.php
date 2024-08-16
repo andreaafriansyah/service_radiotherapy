@@ -2201,7 +2201,7 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$regpid = $this->get_var('regpid', $_REQUEST['regpid']);
 			$rs = $base->dbQuery("SELECT a.pid, a.no_reg, a.kode_reg, a.reg_date, b.name_real, b.title, b.date_birth,
 					get_age_tera(date_birth, 3) as umur, b.sex, COALESCE(c.ifirm_name, 'UMUM') AS ifirm_name, b.nat_id_nr,
-					(CASE WHEN (SELECT COUNT(*) FROM regpatient WHERE pid = a.pid AND regpid < a.regpid) > 1 OR COALESCE(b.old_rm, '') <> '' THEN 'LAMA' ELSE 'BARU' END) AS jenis_pasien,
+					(CASE WHEN (SELECT COUNT(*) FROM regpatient WHERE pid = a.pid AND regpid < a.regpid) > 0 OR COALESCE(b.old_rm, '') <> '' THEN 'LAMA' ELSE 'BARU' END) AS jenis_pasien,
 					get_name(doctor_id) AS doctor_name, d.name_short AS dept_name,
 					(CASE WHEN is_perjanjian THEN 'Booking' ELSE 'Walk-in' END) AS tag_reg,
 					(CASE WHEN sex = 'm' THEN 'L' ELSE 'P' END) AS gender, get_age_tera(date_birth) AS umur_full
