@@ -4582,34 +4582,28 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 
 		$d_gudang = $base->dbgetone("SELECT gudang FROM web_users WHERE pid = ".$_SESSION['userdata']->pid);
 		$a_gudang = unserialize($d_gudang);
-		$list_gudang = $base->dbQuery("SELECT is_farmasi, array_to_string(array_agg(kode_otoritas_d), ';') AS list_gudang
+		$list_gudang = $base->dbQuery("SELECT (kode_otoritas_d = 2) AS is_logistik, array_to_string(array_agg(kode_otoritas_d), ';') AS list_gudang
 			FROM mst_otoritas_d
 			WHERE kode_otoritas = 1
-			GROUP BY is_farmasi
-			ORDER BY is_farmasi");
+			GROUP BY (kode_otoritas_d = 2)
+      ORDER BY (kode_otoritas_d = 2)");
 		$list_gudang = $list_gudang->GetAssoc();
-		$gudang_obt = explode(';', $list_gudang['t']);
-		$gudang_log = explode(';', $list_gudang['f']);
+		$gudang_obt = explode(';', $list_gudang['f']);
+		$gudang_log = explode(';', $list_gudang['t']);
 		$user_obt = count(array_intersect($a_gudang, $gudang_obt)) > 0;
 		$user_log = count(array_intersect($a_gudang, $gudang_log)) > 0;
 		$user_barang = array();
-		if ($from == 'pharmacy_depot') {
-			if ($user_obt && $user_log) {
-				$user_barang['all'] = 'all';
-				$user_barang['t'] = 't';
-				$user_barang['f'] = 'f';
-				// $ord_type = 'amprah_all';
-			} else if ($user_obt) {
-				$user_barang['f'] = 'f';
-				if ($ord_type == 'amprah_all') $ord_type = 'amprah_obt';
-			} else if ($user_log) {
-				$user_barang['t'] = 't';
-				if ($ord_type == 'amprah_all') $ord_type = 'amprah_log';
-			}
-		} else {
+		if ($user_obt && $user_log) {
 			$user_barang['all'] = 'all';
 			$user_barang['t'] = 't';
 			$user_barang['f'] = 'f';
+			// $ord_type = 'amprah_all';
+		} else if ($user_obt) {
+			$user_barang['f'] = 'f';
+			if ($ord_type == 'amprah_all') $ord_type = 'amprah_obt';
+		} else if ($user_log) {
+			$user_barang['t'] = 't';
+			if ($ord_type == 'amprah_all') $ord_type = 'amprah_log';
 		}
       
        $tpl->assign(array(
