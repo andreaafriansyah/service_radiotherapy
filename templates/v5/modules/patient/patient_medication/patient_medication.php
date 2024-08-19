@@ -528,7 +528,7 @@
                         'VFUNC_D'   => $fungsi_d,
                         'ROWID_D'          => $rsrd->fields['kode_trans'],
                         #'LOCATIONEDIT_D'   => 'index.php?mod=patient_obat_daily_v2&cmd=resep_daily_v2&kode_gk='.$rsrd->fields['kode_gk'].'&id_resep='.$rsrd->fields['kode_trans'].'&pid='.$this->get_var('pid').'&regpid='.$regpid.'&from=medication&'.MYSID,
-                        'LOCATIONEDIT_D'   => 'index.php?mod=patient_outpatient_resep_noheader&cmd=resep_daily&type_data=2&is_udd=t&kode_gk='.$rsrd->fields['kode_gk'].'&id_resep='.$rsrd->fields['kode_trans'].'&pid='.$this->get_var('pid').'&regpid='.$regpid.'&from=medication&'.MYSID,
+                        'LOCATIONEDIT_D'   => 'index.php?mod=patient_outpatient_resep_noheader&cmd=resep_daily&type_data=2&kode_gk='.$rsrd->fields['kode_gk'].'&id_resep='.$rsrd->fields['kode_trans'].'&pid='.$this->get_var('pid').'&regpid='.$regpid.'&from=medication&'.MYSID,
                         'LOCATIONDEL_D'    => 'index.php?mod=patient_obat&cmd=hapus_resep_daily&transid='.$rsrd->fields['kode_trans'].'&pid='.$this->get_var('pid').'&regpid='.$regpid.'&from=medication&'.MYSID,
                         'LOCATIONDETAIL_D' => 'index.php?mod=patient_obat&cmd=detail_resep_daily&transid='.$rsrd->fields['kode_trans'].'&pid='.$this->get_var('pid').'&regpid='.$regpid.'&'.MYSID,
                         'ISCONFM_D'        => "yes",
