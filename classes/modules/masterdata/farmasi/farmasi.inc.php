@@ -242,6 +242,7 @@ class Farmasi extends MasterData
 			'JS_DET'					=> $tipe_tampilan == 2 ? "if(typeof tableScroll == 'function'){tableScroll('scrolled');}" : '',
 			'VKODE_BRG_LAMA' => $kode_brg_lama,
       'VID_KONSOL' => $id_konsol,
+      'VHIDELOG' => $is_log == 't' ? 'none' : '',
 		));
         
         $sql_add  = "";
@@ -407,7 +408,9 @@ class Farmasi extends MasterData
 
 			// $fungsi2 = '<input type="button" name="btnedit" value="EDIT" class="btn btn-default btn-small" onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&act=2\',\'2\');">';
 			$fungsi2 = '<i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&act=2\',\'2\');"></i>';
-			$fungsi2 .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-tag" title="Edit HNA Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&is_edit_hna=t&act=2\',\'2\');"></i>';
+			if($this->get_var('is_log') != 't'){
+				$fungsi2 .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-tag" title="Edit HNA Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&is_edit_hna=t&act=2\',\'2\');"></i>';
+			}
 			$fungsi2 .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-history" title="Log Barang" style="font-weight:bold;font-size:15pt;"  onclick="NewWindow(\'index.php?mod=farmasi_add_obat_barang_nh&cmd=log_barang&kode_brg='.$rs->fields['kode_brg'].'&act=addedit\',\'Pilih_Satuan\', 900, 430,\'yes\');return false;"></i>';
 			if($this->get_var('is_log') == 't'){
 				$fungsi2 .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-image" title="Gambar Item" style="font-weight:bold;font-size:15pt;"  onclick="showPopup(\''.$rs->fields['kode_brg'].'\');"></i>';
