@@ -91,19 +91,22 @@ class patient_cancel extends modules
     return $this->tpl = $tpl;
   }
   
-  //$sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."'";
-  # tambahan kondisi kecuali tindakan auto discharge - isal (6 april 2020)
-  // $sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."' AND ptiid IN (SELECT ptiid FROM poly_tdk_list WHERE is_autocharge IS NOT TRUE)";
-	$sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."' AND ptiid NOT IN (SELECT b.ptiid FROM emp b WHERE b.pid = {$doctor_id})";
-  if($base->dbGetOne($sql)=='t' && $current_dept_nr <> 27)
-  {
-    $tpl = $base->_get_tpl('message_action.html');
-    $tpl->assign(array(
-      'ALERTMSG'  => $base->getLang('Registrasi tidak bisa dibatalkan karena sudah ada tindakan.'),
-      'CLOSE'   => $base->getLang('Tutup'),
-    ));
-    return $this->tpl = $tpl;
-  }
+	if (!empty($doctor_id)) {
+		//$sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."'";
+		# tambahan kondisi kecuali tindakan auto discharge - isal (6 april 2020)
+		// $sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."' AND ptiid IN (SELECT ptiid FROM poly_tdk_list WHERE is_autocharge IS NOT TRUE)";
+		$sql = "SELECT 't' FROM patient_tindakan WHERE regpid='".$regpid."' AND ptiid NOT IN (SELECT b.ptiid FROM emp b WHERE b.pid = {$doctor_id})";
+		if($base->dbGetOne($sql)=='t' && $current_dept_nr <> 27)
+		{
+			$tpl = $base->_get_tpl('message_action.html');
+			$tpl->assign(array(
+				'ALERTMSG'  => $base->getLang('Registrasi tidak bisa dibatalkan karena sudah ada tindakan.'),
+				'CLOSE'   => $base->getLang('Tutup'),
+			));
+			return $this->tpl = $tpl;
+		}
+	}
+
   // ddn @ 05-02-16
   $sql = "SELECT 't' FROM transaksi WHERE noreg='".$regpid."'";
   if($base->dbGetOne($sql)=='t')
