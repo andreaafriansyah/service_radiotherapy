@@ -22942,9 +22942,11 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			 if ($mod == 'pelayanan_jaminan_kasir'){
             $addsql .= " AND COALESCE(bb.ifirm_id, 0) IN ($ifirm_bpjs)";
             $addins = "  AND COALESCE(ifirm_id, 0) IN ($ifirm_bpjs)";
+						$addJOIN = " LEFT JOIN patient_icd_eklaim kk ON (bb.regpid = kk.regpid)";
         }else{
             $addsql .= " AND COALESCE(bb.ifirm_id, 0) NOT IN (0, $ifirm_bpjs)";
             $addins = "  AND COALESCE(ifirm_id, 0) NOT IN ($ifirm_bpjs)";
+						$addJOIN = " LEFT JOIN patient_icd kk ON (bb.regpid = kk.regpid)";
         }
 
         $sql_j = "SELECT ifirm_name, ifirm_id FROM insurance_firm WHERE is_penjamin = 't' $addins  ORDER BY ifirm_name";
@@ -23004,7 +23006,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                         bb.is_inpatient, ee.class_name, ff.name_short AS dept_name,
                         --MAX(COALESCE(gg.confirm_pid, 0)) AS confirm_pid,
 												MAX(COALESCE((CASE WHEN aa.did = 46 THEN aa.bill_id  WHEN aa.did = 81 AND aa.bill_id = -1 THEN aa.bill_id ELSE gg.confirm_pid END), 0)) as confirm_pid,
-												bb.no_sep
+												bb.no_sep, STRING_AGG(DISTINCT ll.kode|| ' - '||ll.nama,',' ORDER BY ll.kode|| ' - '||ll.nama) as diagnosa
                     FROM (
                         SELECT a.regpid, 15 AS did, a.order_date AS tgl_tindakan, b.lodid AS bill_id
                         FROM laboratory_order_chem a
@@ -23056,6 +23058,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     JOIN department ff ON ff.did = bb.current_dept_nr
                     JOIN person cc ON cc.pid = bb.pid
                     JOIN insurance_firm dd ON dd.ifirm_id = bb.ifirm_id
+										$addJOIN
+                    LEFT JOIN icd10 ll ON (kk.icdid = ll.icdid)
                     WHERE gg.bpid IS NULL AND bb.ifirm_id IS NOT NULL AND bb.current_dept_nr NOT IN (27)
                         AND bb.is_discharged IS NOT TRUE AND COALESCE(bb.bill_status, 0) = 0
                         $addsql
@@ -23073,6 +23077,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
             while (!$rs->EOF)
             {
+						/*
 								if ($this->get_var('mod') == 'pelayanan_jaminan_kasir'){
 									$sqld = "SELECT b.kode, b.nama, a.is_utama
                     FROM patient_icd_eklaim a, icd10 b
@@ -23100,6 +23105,21 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
                 	$rsd->MoveNext();
             		}
+*/
+								$diag = $rs->fields['diagnosa'];
+                $arr_diag = explode(',',$diag);
+                $f = 1;
+                $diagnosa = '';
+                foreach($arr_diag as $k => $v){
+                  if($f == 1){
+                    if($v){
+                      $diagnosa .= ' - '.$v;
+                      $f=2;
+                    }
+                  }else{
+                    $diagnosa .= '<br> - '.$v;
+                  }
+                }
 
                 if ($rs->fields["confirm_pid"] == "" || $rs->fields["confirm_pid"] == "0")
                     $classrow = "";
