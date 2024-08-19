@@ -19989,12 +19989,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 	(CASE WHEN a.to_ifirm_id IS NULL THEN 'Umum' ELSE c.ifirm_name END) as to_asuransi,
                     e.regpid,e.no_reg,e.pid,e.reg_date,
                     (CASE WHEN e.pid IS NULL OR e.pid=0 THEN e.nama_bebas ELSE f.name_real END) as pasien
+										, g.name_formal
                 FROM history_edit_penjamin a
                 	LEFT JOIN insurance_firm b ON a.from_ifirm_id = b.ifirm_id 
                     LEFT JOIN insurance_firm c ON a.to_ifirm_id = c.ifirm_id
                     LEFT JOIN person d ON a.create_id = d.pid
                     LEFT JOIN regpatient e ON a.regpid = e.regpid
                     LEFT JOIN person f ON e.pid = f.pid
+										LEFT JOIN department g ON e.current_dept_nr = g.did
                 WHERE DATE(a.create_time) BETWEEN '".$start."' AND '".$end."' ".$addsql."
                 ORDER BY a.create_time";
     		//echo '<pre>'.$sql.'</pre>';
@@ -20031,7 +20033,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         
         $p = new TeraNavbar($base,'row');
         $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-        if ($this->get_var('xls') == 'yes')
+        if ($this->get_var('is_excel') == 1)
         {
           $rs = $base->dbquery($sql); //ngga ada paging
         }
@@ -20080,6 +20082,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'VUSER'         => $rs->fields['user'],
             'VASAL'         => $rs->fields['form_asuransi'],
             'VKE'           => $rs->fields['to_asuransi'],
+            'VDEPT'         => $rs->fields['name_formal'],
           ));
           $tpl->parseConcatDynamic('row');
           $rs->moveNext();

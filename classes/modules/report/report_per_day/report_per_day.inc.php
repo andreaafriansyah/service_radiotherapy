@@ -4603,13 +4603,16 @@ class report_per_day extends modules
     # END TOTAL JUMLAH TINDAKAN PASIEN
 
     $sql = "SELECT b.time_merge , c.pid as rm_lama , c.no_reg as noreg_lama , c.reg_date as regdate_lama , a.pid as rm_baru , a.no_reg as noreg_baru , a.reg_date as regdate_baru
+									, ab.name_formal AS dept_baru, cb.name_formal AS dept_lama
                 FROM regpatient a
                   JOIN bill_patient_row b on a.regpid = b.regpid
                   JOIN regpatient c on b.from_regpid = c.regpid
                   -- LEFT JOIN person aa ON (aa.pid = a.pid)
                   -- LEFT JOIN person cc ON (cc.pid = c.pid)
+									LEFT JOIN department ab ON a.current_dept_nr = ab.did
+									LEFT JOIN department cb ON c.current_dept_nr = cb.did
                 where date(c.reg_date) BETWEEN date('".$startX."') AND date('".$endX."') AND b.from_regpid is not null $addsql
-                GROUP BY b.time_merge , c.pid , c.no_reg , c.reg_date , a.pid , a.no_reg , a.reg_date
+                GROUP BY b.time_merge , c.pid , c.no_reg , c.reg_date , a.pid , a.no_reg , a.reg_date, ab.name_formal, cb.name_formal
                 ";
 
     if ($is_print == 't')
@@ -4655,6 +4658,8 @@ class report_per_day extends modules
           'VRM_BARU'        => $this->get_medical_record_id($rs->fields['rm_baru']),
           'VNOREG_BARU'     => $rs->fields['noreg_baru'],
           'VTGLREG_BARU'    => date('d-m-Y H:i' , strtotime($rs->fields['regdate_baru'])),
+          'VDEPT_BARU'     => $rs->fields['dept_baru'],
+          'VDEPT_LAMA'     => $rs->fields['dept_lama'],
 
         ));
         $tpl->parseConcatDynamic('row');

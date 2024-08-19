@@ -9,12 +9,18 @@
 	    </header>
 
 	    <div class="form-bg padding-10">
-	    	<fieldset>
+	    	<fieldset class="tsx">
 	            <div>
 	                <label>{nama_gudang}</label>
 	                <input type="text" name="otoritas_d" id="otoritas_d" value="" />
 	            </div>
 	        </fieldset>
+        <fieldset class="thd">
+              <div>
+                  <label>{{Jenis Gudang}}</label>
+									{CB_IS_INPATIENT}
+              </div>
+          </fieldset>
 	    </div>
 
 	    <footer>
@@ -31,6 +37,7 @@
 				<th style="text-align:center;">{lokasi}</th>
 				<th style="text-align:center;">{is_apotek}</th>
 				<th style="text-align:center;">{cost_center}</th>
+				<th style="text-align:center;">{{Jenis Gudang}}</th>
 				<th style="text-align:center;">User & Tanggal Input</th>
 				 <th style="text-align:center;">User & Tanggal Edit</th>
 				<!--th>{is_req_gudang}</th>
@@ -46,6 +53,7 @@
 				<td style="text-align:center;">{vlokasi}</td>
 				<td style="text-align:center;">{vis_apotek}</td>
 				<td style="text-align:center;">{vcost_center}</td>
+				<td style="text-align:center;">{vjenis_gudang}</td>
 				<td style="text-align:center;">{vuser_input}</td>
 				<td style="text-align:center;">{vuser_edit}</td>
 				<!--td>{vis_req_gudang}</td>

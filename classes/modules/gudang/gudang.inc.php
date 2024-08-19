@@ -110,10 +110,20 @@ class gudang extends Modules
 			));
 		*/
 		$otoritas_d = $this->get_var('otoritas_d');
-                $kode_otoritas = $this->get_var('kode_otoritas');
+		$kode_otoritas = $this->get_var('kode_otoritas');
+		$is_inpatient = $this->get_var('is_inpatient');
 
-                $addsql = ($otoritas_d!="")?" AND lower(otoritas_d) LIKE '%".strtolower($otoritas_d)."%'":"";
-                $addsql .= ($kode_otoritas!="")?" AND kode_otoritas=$kode_otoritas":"";
+		$rs_is_inp = $base->dbQuery("SELECT '[ALL]', '' UNION ALL
+			SELECT 'General', 'null' UNION ALL
+			SELECT 'Rawat Inap', 't' UNION ALL
+			SELECT 'Rawat Jalan', 'f'");
+		$cb_is_inp = $rs_is_inp->getMenu2('is_inpatient', $is_inpatient, false, false, 0, 'id="is_inpatient"');
+		$tpl->assign(array( 'CB_IS_INPATIENT' => $cb_is_inp ));
+
+		$addsql = ($otoritas_d!="")?" AND lower(otoritas_d) LIKE '%".strtolower($otoritas_d)."%'":"";
+		$addsql .= ($kode_otoritas!="")?" AND kode_otoritas=$kode_otoritas":"";
+		if ($is_inpatient == 'null') $addsql .= " AND is_inpatient IS NULL";
+		else if ($is_inpatient != '') $addsql .= " AND is_inpatient = '{$is_inpatient}'";
                 
 		/*$sql = "SELECT * FROM mst_otoritas_d a
 				--LEFT JOIN mst_otoritas b ON (a.kode_otoritas=b.kode_otoritas)
@@ -156,6 +166,10 @@ class gudang extends Modules
 		    $delete = '<a href="?mod=gudang_delete&{SID}&kode_otoritas_d='.$rs->fields['kode_otoritas_d'].'" onclick="return confirm(\''.$base->getLang('Yakin akan hapus').'?\')">
             <img src="images/delete.gif" style="border:none;text-align:center;" alt="{deletedata}" title="{deletedata}"></a>';
 			$edit = '<a href="?mod=gudang_edit&{SID}&kode_otoritas_d='.$rs->fields['kode_otoritas_d'].'"><img src="images/icons/functions/data-edit.png" alt="{editdata}" title="{editdata}"></a>';
+			$jenis_gudang = 'General';
+			if ($rs->fields['is_inpatient'] != '') {
+				$jenis_gudang = ($rs->fields['is_inpatient'] == 't') ? 'Rawat Inap' : 'Rawat Jalan';
+			}
 			$tpl->assignDynamic('row',array(
            // 'vno'  =>  $i,
             'vnama_gudang'   => $rs->fields['otoritas_d'],
@@ -164,6 +178,7 @@ class gudang extends Modules
             //'vis_req_gudang' => $rs->fields['is_req_gudang'],
             //'vis_farmasi'    => $rs->fields['is-farmasi'],
 			'vcost_center'     => $rs->fields['dccname'],
+            'vjenis_gudang'  => $jenis_gudang,
             'aksiUrl'        => $delete.'&nbsp;',
 	    'aksiUrll'       => $edit,
 	    'vuser_input'    => $rs->fields['create_id'] !='' ? $this->_get_patient_name($base,$rs->fields['create_id']).'<br><p1 style="color:red"> [ '.$dp->dbtstamp2stringlong($rs->fields['create_time']).' ]</p1>' : '',
