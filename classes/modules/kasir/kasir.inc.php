@@ -20033,7 +20033,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         
         $p = new TeraNavbar($base,'row');
         $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-        if ($this->get_var('xls') == 'yes')
+        if ($this->get_var('is_excel') == 1)
         {
           $rs = $base->dbquery($sql); //ngga ada paging
         }
