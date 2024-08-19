@@ -15811,15 +15811,17 @@ WHERE A.did=0";
 		if ($pid && $is_all) $addSQL .= " AND b.pid = $pid";
 			$sql = "SELECT a.regpid, a.diag_date, to_char(a.diag_date,'HH24:MI') as jam,
 					to_char(a.diag_date,'YYYY-MM-dd') as tanggal, to_char(a.create_time,'dd-MM-YYYY HH24:MI') as tanggalcreate,
-					(SELECT d.name_real FROM person d WHERE d.pid=a.doctor_id) as perawat,
+					d.name_real as perawat,
 					a.diagnosa, a.is_cat,a.img,a.odid,a.resep,a.create_id, a.tindakan,
-					(SELECT c.login_name FROM web_users c WHERE c.pid = a.create_id) AS entry_by,
+					e.name_real AS entry_by,
 					a.shift as shift
 					, b.no_reg, c.name_formal
-				FROM ops_diagnosa a,regpatient b, department c
+				FROM ops_diagnosa a
+				INNER JOIN regpatient b ON a.regpid = b.regpid
+				INNER JOIN department c ON b.current_dept_nr = c.did
+				LEFT JOIN person d ON a.doctor_id = d.pid
+				LEFT JOIN person e ON a.create_id = e.pid
 				WHERE 1=1
-					AND a.regpid=b.regpid
-					AND b.current_dept_nr = c.did
 					AND a.is_perawat='t'
 					$addSQL
 				ORDER BY a.diag_date ASC";
