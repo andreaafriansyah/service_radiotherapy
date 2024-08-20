@@ -386,7 +386,9 @@ class Farmasi extends MasterData
 			// $fungsi="<img border='0' src='images/icns/edit.gif' style='cursor: pointer;' onClick=\"confirm_fungtion('?is_log=".$is_log."&mod=farmasi_add_obat_barang&id=".$rs->fields['kode_brg']."&act=2','2');\">";
 				$fungsi = '<i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&act=2\',\'2\');"></i>';
 
-				$fungsi .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-tag" title="Edit HNA Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&is_edit_hna=t&act=2\',\'2\');"></i>';
+				if($this->get_var('is_log') != 't'){
+					$fungsi .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-tag" title="Edit HNA Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&is_edit_hna=t&act=2\',\'2\');"></i>';
+				}
 
 
 			//$fungsi.=" &nbsp;<img border='0' src='images/icns/delete.gif' style='cursor: pointer;' onClick=\"removeObat('?is_log=".$is_log."&mod=farmasi_add_obat_barang&id=".$rs->fields['kode_brg']."&act=3&main=t','".$rs->fields['nama_brg']."');\">";
