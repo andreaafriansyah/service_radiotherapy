@@ -1271,6 +1271,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
                     ) st ON(a.nomorpr=st.nomorpr)
                     WHERE 
                         a.is_proccesed_all='t' AND a.approval_type='1'
+												AND a.total_app > 0
                          {$addsql_asdir} {$sqlJoin_asdir} {$addsqlAsdir}
                           -- AND a.apid IN (SELECT apid FROM approval_proses_d aa JOIN mst_barang bb ON aa.kode_brg = bb.kode_brg AND apidd_app_type = '1a'--AND is_logistik = 'f'
                           --   )
@@ -1343,7 +1344,9 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 							GROUP BY aa.nomorpr,aa.is_proccesed_all
 						) st ON(a.nomorpr=st.nomorpr)
 						WHERE  
-							a.is_te=False AND a.is_proccesed_all='t' AND a.approval_type='2' {$addsqlFM}
+							a.is_te=False AND a.is_proccesed_all='t' AND a.approval_type='2'
+							AND a.total_app > 0
+							{$addsqlFM}
 							{$sqlJoinFM}
 						ORDER BY a.nomorpr";
         }  
@@ -1492,7 +1495,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 							) st ON(a.nomorpr=st.nomorpr)
 							WHERE 1=1
 								AND a.is_te=False AND a.is_proccesed_all='t'
-								AND (SELECT COUNT(apidd) FROM approval_proses_d d WHERE a.apid = d.apid AND right(d.apidd_app_type, 1) <> 'c') > 0
+								AND a.total_app > 0
 								{$addsqlFM}
 								{$sqlJoinFM}
 							ORDER BY a.nomorpr";
