@@ -26,7 +26,13 @@
                 <tr>
                     <th>{NAMA_GUDANG}</th>
                     <th>{LOKASI}</th>
-                    <th>SELECT</th>
+                    <th>
+											{{SELECT}}
+                      <br>
+                      <div style="text-align: center;">
+                        <input type="checkbox" id="check_all" />
+                      </div>
+										</th>
                 </tr>
             </thead>
             <tbody>
@@ -47,5 +53,13 @@
         </footer>
     </form>
 </div>
+
+<script>
+  $(document).ready(function () {
+    $('#check_all').off('click').on('click', function () {
+      $('[name^="kode_otoritas_d["]').attr('checked', $(this).is(':checked'));
+    });
+  });
+</script>
 
 <!-- END: nurse_setup_gudang.html -->
