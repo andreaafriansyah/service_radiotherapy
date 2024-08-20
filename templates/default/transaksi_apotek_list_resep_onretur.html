@@ -1,4 +1,30 @@
 <!-- start transaksi_apotek_list_resep_onretur.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#hcid, #room').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
 <div class="general-container">
 
     <!-- BEGIN DYNAMIC BLOCK: html -->
@@ -51,6 +77,18 @@
                     <input type="text" name="nama_pasien" id="nama_pasien" value="" />
                 </div>
             </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{{Kelas}}</label>
+										{CB_HCID}
+                </div>
+            </fieldset>
+            <fieldset class="fot">
+                <div>
+                    <label>{{Ruangan}}</label>
+										{CB_ROOM}
+                </div>
+            </fieldset>
         </div>
         <footer>
             <div class="left">
@@ -73,6 +111,8 @@
         <th width="50">{noreg}</th>        
         <th>{nmdokter}</th>
         <th>{DEPT}</th>
+        <th>{{Kelas}}</th>
+        <th>{{Ruangan}}</th>
         <!-- <th>{penjamin}</th> -->
         <th width="50">{status}</th>
         <th width="50">{FUNGSI}</th>
@@ -87,6 +127,8 @@
         <td align="left" nowrap>{VNOREG}</td>    
         <td align="left" nowrap>{VDOKTER}</td>
         <td align="left" nowrap>{VDEPT}</td>
+        <td align="left" nowrap>{VKELAS}</td>
+        <td align="left" nowrap>{VROOM}</td>
         <!-- <td align="left" nowrap>{VPENJAMIN}</td> -->
         <td align="center">{VSTATUS}</td>
         <td align="left" nowrap>{VFUNGSI}</td>
@@ -95,7 +137,7 @@
         </tbody>
         <tfoot>
         <tr>
-        <td class="paging" colspan="10">{PREVNEXT}</td>
+        <td class="paging" colspan="12">{PREVNEXT}</td>
         </tr>
         </tfoot>
     </table>

@@ -548,6 +548,14 @@ class retur_resep extends transaksi_farmasi
 		  $tpl->defineDynamicBlock(array('row'));
 		}
 
+		$hcid = $this->get_var('hcid');
+		$rs_hcid = $base->dbQuery("SELECT class_name, hcid FROM hotel_class ORDER BY class_name");
+		$cb_hcid = $rs_hcid->getMenu2('hcid', $hcid, true, false, 0, 'id="hcid"');
+
+		$room = $this->get_var('room');
+		$rs_room = $base->dbQuery("SELECT room_prefix, room_prefix FROM hotel_room GROUP BY room_prefix ORDER BY room_prefix");
+		$cb_room = $rs_room->getMenu2('room', $room, true, false, 0, 'id="room"');
+
 		$tpl->assign(array(
 			  'TITLE' => $base->getLang('Cari Registrasi Pasien (Tambah Retur Resep)'),
 			  'Kembali' => $base->getLang('Kembali'),
@@ -572,6 +580,8 @@ class retur_resep extends transaksi_farmasi
 			  'VNAMA_BRG' => $nama_brg,	
 			  'CHKRETUR' => $retur_room == 't' ? 'checked="checked"' : '',
 			  'SID'		=> MYSID,
+				'CB_HCID' => $cb_hcid,
+				'CB_ROOM' => $cb_room,
 		));
 
 		$addsql2 = '';
@@ -619,6 +629,14 @@ class retur_resep extends transaksi_farmasi
 			$addsql2 .= " AND a.is_inpatient IS TRUE";
 		}
 
+		if ($hcid != '') {
+			$addsql2 .= " AND i.hcid = {$hcid}";
+		}
+
+		if ($room != '') {
+			$addsql2 .= " AND i.room_prefix = '{$room}'";
+		}
+
 		if($this->get_var('aksi')=='ok')
 		{		
 		
@@ -635,13 +653,15 @@ class retur_resep extends transaksi_farmasi
 						   ELSE
 						   		'f'
 						   END) as ada_bill
+							 , i.class_name, i.room_prefix
 					FROM regpatient a 
 						 LEFT JOIN insurance_firm e ON a.ifirm_id = e.ifirm_id
 						 --LEFT JOIN transaksi g on a.regpid=g.noreg
 						 INNER JOIN transaksi g on g.noreg = a.regpid
 						 $addJOIN
 						 LEFT JOIN transaksi_d h on g.kode_trans = h.kode_trans
-						 LEFT JOIN bill_patient f ON a.regpid = f.regpid,
+						 LEFT JOIN bill_patient f ON a.regpid = f.regpid
+						 LEFT JOIN vhotel_allbed i ON a.current_bed_nr = i.hbid,
 						 person b,
 						 department c,
 						 person d
@@ -667,6 +687,7 @@ class retur_resep extends transaksi_farmasi
                              d.name_real ,
                              e.ifirm_name,
                              ada_bill
+														 , i.class_name, i.room_prefix
 					ORDER BY a.reg_date DESC";		
 			#echo '<pre>'.$sql.'</pre>';				
 								
@@ -742,6 +763,8 @@ class retur_resep extends transaksi_farmasi
 					'VSTATUS'	=> ($rs->fields['ada_bill']=='t') ? 'Tutup' : 'Buka',
 					'VCLASS'	=> ($rs->fields['ada_bill']=='t') ? 'class="yellow"' : '',
 					'VFUNGSI'	=> $fungsi,
+					'VKELAS'	=> $rs->fields['class_name'],
+					'VROOM'	  => $rs->fields['room_prefix'],
 				));
 			  
 			  $tpl->parseConcatDynamic('row');
