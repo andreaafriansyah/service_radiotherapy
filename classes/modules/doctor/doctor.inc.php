@@ -85,7 +85,7 @@ class Doctor extends Modules
 	{
 		$tpl = $base->_get_tpl('formula_add_dokter.html');
 		$tpl->defineDynamicBlock('row');
-		
+	//	if($this->S['userdata']->pid==1) $base->db->debug=true;	
 		$pid=$this->S['userdata']->pid;
 		$tpid = $this->get_var('tpid','0');
 		$cek_tpid = $base->dbGetOne("SELECT tpid FROM template_paket WHERE tpid = $tpid");
@@ -116,16 +116,18 @@ class Doctor extends Modules
 			$addTitle = $base->getLang('Edit');
 			
 			$sql = "SELECT a.*, b.*,
-									c.tppdid, c.kode_brg AS kode_brg_puy, c.nama_barang AS nama_barang_puy,
-									c.vol AS vol_puy, c.kode_satuan AS kode_satuan_puy, c.dosis,
-									c.satuan_dosis, db.kode_satuan AS satuan, dc.kode_satuan AS satuan_puy
+									--c.tppdid --, c.kode_brg AS kode_brg_puy, c.nama_barang AS nama_barang_puy,
+									--c.vol AS vol_puy, c.kode_satuan AS kode_satuan_puy
+									--, c.dosis,
+									--c.satuan_dosis, 
+									db.kode_satuan AS satuan--, dc.kode_satuan AS satuan_puy
 							FROM template_paket a
 									INNER JOIN template_paket_d b ON (a.tpid=b.tpid)
 									LEFT JOIN mst_barang db ON (db.kode_brg=b.kode_brg)
-									LEFT JOIN template_paket_puyer_d c ON (b.tpdid=c.tpdid)
-									LEFT JOIN mst_barang dc ON (dc.kode_brg=c.kode_brg)
+									--LEFT JOIN template_paket_puyer_d c ON (b.tpdid=c.tpdid)
+									--LEFT JOIN mst_barang dc ON (dc.kode_brg=c.kode_brg)
 							WHERE a.tpid = $cek_tpid
-							ORDER BY a.tpid,b.tpdid ,c.tppdid";
+							ORDER BY a.tpid,b.tpdid --,c.tppdid";
 			// $this->myprint_r($sql);
 			$rs = $base->dbQuery($sql);
 			
@@ -145,27 +147,51 @@ class Doctor extends Modules
 				$signa = $rs->fields['signa'];
 				$signa_add = $rs->fields['signa_tambahan'];
 				$iter = $rs->fields['iter'];
-				$kode_brg_puy = $rs->fields['kode_brg_puy'];
+				/*$kode_brg_puy = $rs->fields['kode_brg_puy'];
 				$nama_brg_puy = $rs->fields['nama_barang_puy'];
 				$jumlah_puy = str_replace(".00","",$rs->fields['vol_puy']);
 				$kode_satuan_puy = $rs->fields['kode_satuan_puy'];
+				*/
 				$dosis = $rs->fields['dosis'];
 				$sat_dosis = $rs->fields['satuan_dosis'];
 				$list_satuan = $rs->fields['satuan'].':::'.$sat_dosis;
-				$list_satuan_puy = $rs->fields['satuan_puy'].':::'.$sat_dosis;
+				//$list_satuan_puy = $rs->fields['satuan_puy'].':::'.$sat_dosis;
 				
+				$durasi = $rs->fields['duration'];
+        $waktu_minum = $rs->fields['waktu_minum'];
+        $waktu_minum_tambahan = $rs->fields['waktu_minum_tambahan'];
+        $instruksi_tambahan = $rs->fields['peringatan'];
+        $satuan_dosis = $rs->fields['satuan_dosis'];
+
 				if($rs->fields['kode_brg']=='OBT00000') { //racikan
-					if($tpdid != $rs->fields['tpdid']) {
-						$parentRow = $row;
-						$vadd_item = "addItem_racikan('$kode_brg','$nama_brg','$kode_satuan','$jumlah','','$signa','$signa_add','$iter');";
-						$vadd_item .= "add_detail_racikan($parentRow,'$kode_brg_puy','$nama_brg_puy','$kode_satuan_puy','$dosis','$sat_dosis','$list_satuan_puy','','','$jumlah_puy');";
-						$row++;
-					} else {
-						$vadd_item = "add_detail_racikan($parentRow,'$kode_brg_puy','$nama_brg_puy','$kode_satuan_puy','$dosis','$sat_dosis','$list_satuan_puy','','','$jumlah_puy');";
-					}
-				} else { //non racikan
-					$vadd_item = "addItem('$kode_brg','$nama_brg','$kode_satuan','$jumlah','','','$signa','$signa_add','$iter');";
-				}
+					$vadd_item = "addItem_racikan('$kode_brg','$nama_brg','$kode_satuan','$jumlah','','$signa','$signa_add','$iter','$durasi','$waktu_minum','$waktu_minum_tambahan','$instruksi_tambahan','$satuan_dosis','".$parent_row."_".$myrnd."');";
+                                        //$vadd_item .= "add_detail_racikan($parentRow,'$kode_brg_puy','$nama_brg_puy','$kode_satuan_puy','$dosis','$sat_dosis','$list_satuan_puy','','','$jumlah_puy');";
+
+                                        $sql_puyer = "SELECT a.*, c.kode_satuan AS kode_satuan_default
+                                                    FROM template_paket_puyer_d a
+                                                      JOIN template_paket_d b ON (b.tpdid=a.tpdid)
+                                                      JOIN mst_barang c ON(a.kode_brg=c.kode_brg)
+                                                      LEFT JOIN signa d ON(d.scode=c.komposisi AND d.type=5)
+                                                    WHERE b.tpdid=".$rs->fields['tpdid'];
+
+                                        $rs_puyer = $base->dbQuery($sql_puyer);
+
+                                        if( $rs_puyer->numRows() > 0 )
+                                        {
+                                                $child_row = 1;
+                                                while(!$rs_puyer->EOF) {
+                                                  $vadd_item .= "add_detail_racikan('".$parent_row."_".$myrnd."','{$rs_puyer->fields['kode_brg']}','{$rs_puyer->fields['nama_barang']}','{$rs_puyer->fields['kode_satuan']}','{$rs_puyer->fields['dosis']}','{$rs_puyer->fields['satuan_dosis']}','{$rs_puyer->fields['kode_satuan_default']}','','','".@intval($rs_puyer->fields['vol'])."');";
+                                                  $rs_puyer->moveNext();
+                                                  $child_row++;
+                                                }
+                                        }
+
+                                        $parent_row += $child_row;
+        } else { //non racikan
+          $parent_row++;
+                                        $vadd_item = "addItem('$kode_brg','$nama_brg','$kode_satuan','$jumlah','','','$signa','$signa_add','$iter','$durasi','$waktu_minum','$waktu_minum_tambahan','$instruksi_tambahan','$satuan_dosis');";
+
+        }
 				$row++;
 				
 				$tpdid = $rs->fields['tpdid'];
@@ -186,7 +212,29 @@ class Doctor extends Modules
 								) xx";
 		$rs_cb = $base->dbquery($sql_cb);			
 		$cmbtiperacikan = $rs_cb->getmenu2('tipe_racikan','',false,false,0,'class="textbox" id="tipe_racikan" style="width:30%;"');
-		
+	
+		$satuans = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'satuan_obat_resep_elektronik'");
+
+                $o_satuan = '';
+
+                if ( $satuans )
+                {
+                        foreach (explode(',', $satuans) as $satuan) {
+                                $o_satuan .= '<option value="'.$satuan.'" class="satuan_config"> '.strtoupper($satuan).' </option>';
+                        }
+                }
+
+                //satuan racikan
+                $sql_r = "SELECT DISTINCT kode_satuan FROM barang_satuan where kode_brg = 'OBT00000' AND isikecil=1";
+                $rs_r = $base->dbquery($sql_r);
+                $rac_sat = '';
+                while (!$rs_r->EOF)
+                {
+                  $rac_sat .= "<option value='{$rs_r->fields['kode_satuan']}'>{$rs_r->fields['kode_satuan']}</option>";
+                  $rs_r->moveNext();
+                }
+                $tpl->Assign('RACIKAN_SATUAN', $rac_sat);
+
 		$tpl->assign(array(
 			'TAMBAH_TEMPLATE_RESEP'	=> $addTitle.' '.$base->getLang('Template Resep'),
 			'CMD'	                  => 'formula_add_act',
@@ -216,6 +264,7 @@ class Doctor extends Modules
 			'ifirm_bpjs'            => $ifirm_bpjs,
 			'chkbpjs'								=> ($this->get_var('ifirm_id') == $ifirm_bpjs) ? 'checked="checked"' : '',
 			'ronlybpjs'							=> ($cek_tpid != '') ? 'style="pointer-events:none"' : '',
+			'O_SATUAN'      => $o_satuan,
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/

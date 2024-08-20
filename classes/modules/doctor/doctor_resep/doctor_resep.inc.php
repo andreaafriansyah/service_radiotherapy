@@ -471,6 +471,16 @@ class doctor_resep extends Doctor
     $iter = $this->get_var('iter');
   	$is_bpjs = $this->get_var('is_bpjs');
 
+		$randomId = $this->get_var('randomId','');
+    $waktu_minum1 = $this->get_var('waktu_minum1','');
+    $waktu_minum2 = $this->get_var('waktu_minum2','');
+    $waktu_minum3 = $this->get_var('waktu_minum3','');
+    $waktu_minum4 = $this->get_var('waktu_minum4','');
+    $waktu_minum5 = $this->get_var('waktu_minum5','');
+    $instruksi_tambahan = $this->get_var('instruksi_tambahan');
+    $satuan_dosis = $this->get_var('satuan_obat');
+    $waktu_minum_tambahan = $this->get_var('waktu_minum_tambahan');
+    $durasi = $this->get_var('durasi');
   
     $is_racikan = $this->get_var('is_racikan');
     $head_racikan = $this->get_var('head_racikan');
@@ -535,6 +545,21 @@ class doctor_resep extends Doctor
         $template_d['iter'] = $iter[$k];
         $template_d['tpid'] = $tpidnya;
         
+				$waktu_minum = array();
+
+        if ( $waktu_minum1[$randomId[$k]] ) array_push($waktu_minum, $waktu_minum1[$randomId[$k]]);
+        if ( $waktu_minum2[$randomId[$k]] ) array_push($waktu_minum, $waktu_minum2[$randomId[$k]]);
+        if ( $waktu_minum3[$randomId[$k]] ) array_push($waktu_minum, $waktu_minum3[$randomId[$k]]);
+        if ( $waktu_minum4[$randomId[$k]] ) array_push($waktu_minum, $waktu_minum4[$randomId[$k]]);
+        if ( $waktu_minum5[$randomId[$k]] ) array_push($waktu_minum, $waktu_minum5[$randomId[$k]]);
+
+        $template_d['waktu_minum'] = implode(',',$waktu_minum);
+        $template_d['peringatan'] = $instruksi_tambahan[$k];
+        $template_d['dosis'] = $dosis_pakai[$k];
+        $template_d['satuan_dosis'] = $satuan_dosis[$k];
+        $template_d['waktu_minum_tambahan'] = $waktu_minum_tambahan[$k];
+        $template_d['duration'] = $durasi[$k];
+
         $simbol_r = "R/ ";
         if($is_racikan[$k] == 't') { //racikan
           if($head_racikan[$k] == 't') {//header
