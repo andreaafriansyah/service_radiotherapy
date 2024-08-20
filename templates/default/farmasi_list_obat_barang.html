@@ -343,7 +343,8 @@ function confirm_fungtion(url,type,pass=false)
 	}
 	else{
 			if('{LOG}' == 'f' ){
-				NewWindow("?mod=authentifikasi&mode=editmasterbarang&autgid=92&id="+btoa("{VKODE}|"+url)+"&description=editmaster_barang_{VKODE}&{SID}", "ganti_status", 600, 500, "no");
+				let autgid = (url.includes('is_edit_hna=t')) ? '95' : '92';
+				NewWindow("?mod=authentifikasi&mode=editmasterbarang&autgid="+autgid+"&id="+btoa("{VKODE}|"+url)+"&description=editmaster_barang_{VKODE}&{SID}", "ganti_status", 600, 500, "no");
 		    return false;	
 			}
 			$('#content').fadeOut('5000');
