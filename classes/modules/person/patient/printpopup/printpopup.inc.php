@@ -2528,8 +2528,19 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Cell(25, 1, '');
 			$pdf->Cell(25, 1, date('d M Y H:i', strtotime($rs->fields['reg_date'])));
 
-			$pdf->Output();
-			ob_end_flush();
+      $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+      $filename = 'tmp/tracer_pdf/'.$file;
+
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $target_printer = $base->kcfg['10.6.15.135']['tracer-rm'];
+        $print_settings = 'noscale,1x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+        @unlink($filename);
+        die();
+      } else {
+        $ok = $pdf->Output($file, 'I');
+        exit;
+      }
     }
 
     function sub_label_gelang_dua($base)
@@ -2658,7 +2669,7 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 		{
 			$pid = $this->get_var('pid', $_REQUEST['pid']);
 			$regpid = $this->get_var('regpid', $_REQUEST['regpid']);
-			$rs = $base->dbQuery("SELECT COALESCE(a.title_bebas, b.title) AS title_pasien,
+			$rs = $base->dbQuery("SELECT a.pid, COALESCE(a.title_bebas, b.title) AS title_pasien,
 					COALESCE(a.nama_bebas, b.name_real) AS nama_pasien, c.name_formal,
 					get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'DD Mon YYYY HH:MI:SS') AS reg_date,
 					format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
@@ -2768,10 +2779,20 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Cell($label_width, 1, "Register Number");
 			$pdf->Cell(0, 1, ": {$rs->fields['last_reg']}");
 
-			$file = $rs->fields['pid'].date('_YmdHis').'.pdf';
-			$filename = 'tmp/tracer_pdf/'.$file;
+      $file = 'tracer_'.$rs->fields['pid'].date('_YmdHis').'.pdf';
+      $filename = 'tmp/tracer_pdf/'.$file;
 
-			$ok = $pdf->Output($file, 'I');
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+				$target_ip = '10.6.15.135';
+        $target_printer = $base->kcfg[$target_ip]['tracer'];
+        $print_settings = 'noscale,1x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+        @unlink($filename);
+        die();
+      } else {
+        $ok = $pdf->Output($file, 'I');
+        exit;
+      }
 
 		} /*}}}*/
 
@@ -2836,6 +2857,48 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 
 		} /*}}}*/
  
+    function _send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings = '') /*{{{*/
+    {
+      if ($pdf) $ok = $pdf->Output($filename, 'F');
+      $url = "http://$target_ip:8088/autoprint-pdf";
+      $ch = curl_init();
+      $options = array(
+        // CURLOPT_URL => 'https://jsonplaceholder.typicode.com/todos/1',
+        CURLOPT_URL => $url,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => array(
+          'print_to' => $target_printer,
+          'pdf' => curl_file_create($filename, mime_content_type($filename), basename($filename)),
+          'print_settings' => $print_settings,
+        ),
+        CURLOPT_FOLLOWLOCATION => 1,
+        CURLOPT_HEADER => 0,
+        CURLOPT_RETURNTRANSFER => 1,
+        CURLOPT_CONNECTTIMEOUT => 5, //Limit
+        CURLOPT_TIMEOUT => 5, //Limit
+      );
+      curl_setopt_array($ch, $options);
+
+      $ret = curl_exec($ch);
+      $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+      $err = curl_error($ch);
+      curl_close($ch);
+
+      $ret = json_decode($ret,true);
+      if ($this->S['userdata']->pid == 1 || $this->get_var('debug') == 't') {
+        var_dump($ch);
+        myprint_r($options);
+        var_dump($url);
+        var_dump($ret);
+        var_dump($httpCode);
+        var_dump($err);
+        // if ($this->S['userdata']->pid == 1) die('DEBUG');
+      }
+
+      $success = ($httpCode != 200 || $ret['error'] == true);
+      return $success;
+    } /*}}}*/
+
 }
 
 

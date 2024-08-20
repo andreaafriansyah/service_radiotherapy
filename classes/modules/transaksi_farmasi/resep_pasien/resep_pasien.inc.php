@@ -18244,7 +18244,22 @@ class resep_pasien extends transaksi_farmasi
       }
     }
 
-    $pdf->output();
+    $file = 'etiket_'.$val['VRESEP'][0].date('_YmdHis').'.pdf';
+    $filename = 'tmp/tracer_pdf/'.$file;
+
+    $target_ip = $_SERVER['REMOTE_ADDR'];
+    // if ($this->S['userdata']->pid == 1) $target_ip = '10.2.15.91';
+    if ($base->kcfg['etiket']['ip'][$target_ip]) $target_ip = $base->kcfg['etiket']['ip'][$target_ip];
+    $target_printer = $base->kcfg['etiket'][$target_ip][$this->get_var('tipe_print_biruputih')];
+    if ($target_printer) {
+      LoadClass('modules.person.patient.printpopup');
+      $tpr = new PrintPopUp($base,'do_nothing');
+      $print_settings = 'landscape';
+      $ok = $tpr->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+      @unlink($filename);
+    }
+
+    $pdf->output($file, 'I');
   }
 
 

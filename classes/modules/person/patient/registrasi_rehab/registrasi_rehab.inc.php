@@ -1007,7 +1007,7 @@ class Registrasi_Rehab extends Patient
 		          $_REQUEST['pid'] = $pid;
 		          $_REQUEST['regpid'] = $newregpid;
 		          $_REQUEST['send_tracer'] = 't';
-		          $tpr->sub_print_label_rm($base);
+		          $tpr->sub_print_tracer_v2($base);
 		        }
 		      // }
 			//E : PRINT TRACER	
