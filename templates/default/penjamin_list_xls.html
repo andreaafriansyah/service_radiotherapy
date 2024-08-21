@@ -7,8 +7,10 @@
   <thead>
         <tr>
             <th>{NO}</th>
+						<th>Kode Perusahaan</th>
             <th>{TARIFF_GROUP}</th>
             <th>{FIRM_NAME}</th>
+						<th>Alamat</th>
             <th>{{Periode Kerjasama}}</th>
            <!--  <th>{CONTACT_PERSON}</th> -->
             <th>{{Riwayat Ubah}}</th>
@@ -18,6 +20,7 @@
   	<!-- BEGIN DYNAMIC BLOCK: penjamin -->
         <tr class="{red}">
             <td align="center">{VNO}</td>
+						<td>{VIFIRM_CODE}</td>
           	<td align="center">{VTARIF_GROUP}</td>
       		<td class="{styblacklist}" title="{titleblacklist}">
                 <span style="padding: 0; font-size: 1.1em; cursor: pointer; color: #223551;" onClick="NewWindow('?mod=penjamin_detail&ifirm_id={VIFIRM_ID}&{SID}','detail_penjamin','800','600','yes');return false;">
@@ -26,10 +29,12 @@
                         ( {VFIRM_TYPE} )
                 </span>
                 </span>
-                <span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">
+                          </td>
+						<td>
+							<span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">
                 {VADDR} , Phone : {VPHONE_MAIN}, Fax : {VFAX_MAIN}
         </span>
-            </td>
+						</td>
                 <td>
                     <span style="font: .95em normal Arial, Helvetica, sans-serif; padding: 0; color: #666;">
                         Awal : {SDATE}

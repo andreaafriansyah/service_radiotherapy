@@ -235,7 +235,7 @@ class penjamin extends Modules
 							SELECT a.ftid, a.ifirm_name, a.addr, a.phone_main
 									, a.fax_main, a.contact_person, a.ifirm_id
 									, b.type_name as firm_type,a.parent_firm,a.fgid, a.end_date, a.blacklist_description,a.status_aktif,a.start_date
-									, a.modify_id, a.modify_time
+									, a.modify_id, a.modify_time,a.ifirm_code
 							FROM insurance_firm a LEFT JOIN firm_type b ON (b.ftid=a.ftid)
 							{$com_pf} --where COALESCE(a.parent_firm,0) = 0
 						) z LEFT JOIN
@@ -243,7 +243,7 @@ class penjamin extends Modules
 							SELECT a.ftid, a.ifirm_name, a.addr, a.phone_main
 									, a.fax_main, a.contact_person, a.ifirm_id
 									, b.type_name as firm_type,a.parent_firm,a.fgid, a.blacklist_description ,a.status_aktif,a.start_date
-									, a.modify_id, a.modify_time
+									, a.modify_id, a.modify_time,a.ifirm_code
 							FROM insurance_firm a LEFT JOIN firm_type b ON (b.ftid=a.ftid)
 							{$com_pf} where COALESCE(a.parent_firm,0) <> 0
 						) y ON z.ifirm_id=y.parent_firm 
@@ -318,6 +318,7 @@ class penjamin extends Modules
 												'VFIRM_TYPE'		=>	$rs->fields['firm_type'],
 												'VFTID'				=>	$rs->fields['ftid'],
 												'VFIRM_NAME' 		=>	$rs->fields['ifirm_name'],
+												'VIFIRM_CODE'		=> $rs->fields['ifirm_code'],
 												'VFIRM_ANAK'		=>	'',
 												'VADDR'				=>	$rs->fields['addr'],
 												'VPHONE_MAIN'		=>	$rs->fields['phone_main'],
@@ -346,6 +347,7 @@ class penjamin extends Modules
 												'VFTID'				=>	$rs->fields['ftid_1'],
 												'VFIRM_NAME' 		=>	'',
 												'VFIRM_ANAK'		=>	"&nbsp;&nbsp;&nbsp;*&nbsp;&nbsp;".$rs->fields['ifirm_name_1'],
+												'VIFIRM_CODE'   => $rs->fields['ifirm_code'],
 												'VADDR'				=>	$rs->fields['addr_1'],
 												'VPHONE_MAIN'		=>	$rs->fields['phone_main_1'],
 												'VFAX_MAIN'			=>	$rs->fields['fax_main_1'],	
