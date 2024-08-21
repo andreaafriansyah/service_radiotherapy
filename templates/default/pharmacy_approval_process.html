@@ -299,6 +299,9 @@ function check_input(frm)
       return false;
   }
   document.getElementById('is_cancel_all').value = cancel_all;
+
+	refresh_total();
+
   if(confirm('Pastikan data-data telah diinput dengan benar. Lanjutkan proses ?'))
       document.getElementById('frm_app').submit();  
   else
@@ -741,5 +744,8 @@ $("document").ready(function() {
 	}
 	//E: setup readonly
 
+	restore_moneyval();
+	refresh_total();
+	set_moneyval();
 });
 </script>
