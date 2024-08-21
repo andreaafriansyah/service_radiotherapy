@@ -5009,7 +5009,7 @@ $pi = $base->dbGetOne($sqb);
 
      function sub_laporan_poliklinik_new ($base) /*{{{*/
     {
-       	#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+       	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
        	$tpl = $base->_get_tpl('laporan_poliklinik_new.html');
 
@@ -5084,37 +5084,48 @@ $pi = $base->dbGetOne($sqb);
 		elseif ($status_pasien == 2)
 			$addSQL .= " AND a.pid IN (SELECT aa.pid FROM (SELECT x.pid, COUNT(x.pid) AS jml FROM regpatient x WHERE x.is_inpatient != 't' GROUP BY x.pid) aa WHERE aa.jml > 1)";
 */
+		/*
 		$addSqlSubQuery = '';
 		if ($status_pasien == 1)
 			$addSqlSubQuery .= " AND x.status_pasien = 'Pasien Baru'";
 		elseif ($status_pasien == 2)
 			$addSqlSubQuery .=  " AND x.status_pasien = 'Pasien Lama'";
+		*/
+		$addHAVING = '';
+		if ($status_pasien == 1)
+			$addHAVING .= " AND COUNT(aa.regpid) < 1 AND COALESCE(b.old_rm, '') = ''";
+		elseif ($status_pasien == 2)
+			$addHAVING .=  " AND (count(aa.regpid) >= 1 OR COALESCE(b.old_rm, '') <> '')";
 
     if ($jenis_pasien == 1) $addSQL .= " AND a.pid = 0";
     elseif ($jenis_pasien == 2) $addSQL .= " AND a.pid <> 0";
 
 		$sql = "SELECT AGE(b.date_birth) AS umur, a.no_reg,a.kode_reg, a.doctor_id, b.addr_str1, DATE(a.reg_date) AS reg_date,
-    				a.regpid, a.pid, (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE b.addr_str1 END) AS alamat_pasien,
-					a.current_dept_nr, a.ifirm_id, (CASE WHEN a.ifirm_id IS NOT NULL THEN d.ifirm_name ELSE 'UMUM' END) AS penjamin,
-					(CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS nama_pasien,
-					(CASE WHEN b.sex = 'm' THEN 'L' ELSE 'P' END) AS jk, c.name_formal, c.did, a.referrer_dr,
-					get_name(a.create_id) AS petugas, get_doctor_name(a.doctor_id) AS namadokter, b.email,
-					COALESCE(b.ph_code, '') || '-' || COALESCE(b.ph_nr, '') || ' / ' || COALESCE(b.mobile_nr, '') AS phone_nr,
-					(SELECT (CASE WHEN (SELECT COUNT(x.pid) FROM regpatient x WHERE x.pid = a.pid AND x.is_inpatient != 't' AND x.regpid <= a.regpid) > 1 THEN
-                            'Pasien Lama'
-                        ELSE
-                            'Pasien Baru' END)
-                    ) AS status_pasien,a.is_discharged,a.reg_status
-                FROM regpatient a
-                LEFT JOIN person b ON a.pid = b.pid
-                LEFT JOIN department c ON a.current_dept_nr = c.did
-                LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
-				WHERE DATE(a.reg_date) BETWEEN '$tgl' AND '$tgl2' -- AND a.pid <> 0
-					AND c.did NOT IN ($config_did) $addSQL
-                ORDER BY c.name_formal, namadokter, a.reg_date";
-        $sql = "SELECT x.* FROM ($sql) x WHERE 1=1 $addSqlSubQuery ORDER BY x.name_formal, x.namadokter, x.reg_date";
-        // echo "<pre>$sql</pre>";
-        $rs = $base->dbquery($sql);
+				a.regpid, a.pid, (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE b.addr_str1 END) AS alamat_pasien,
+				a.current_dept_nr, a.ifirm_id, (CASE WHEN a.ifirm_id IS NOT NULL THEN d.ifirm_name ELSE 'UMUM' END) AS penjamin,
+				(CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS nama_pasien,
+				(CASE WHEN b.sex = 'm' THEN 'L' ELSE 'P' END) AS jk, c.name_formal, c.did, a.referrer_dr,
+				get_name(a.create_id) AS petugas, get_doctor_name(a.doctor_id) AS namadokter, b.email,
+				COALESCE(b.ph_code, '') || '-' || COALESCE(b.ph_nr, '') || ' / ' || COALESCE(b.mobile_nr, '') AS phone_nr,
+				(CASE
+					WHEN COUNT(aa.regpid) < 1 AND COALESCE(b.old_rm, '') = '' THEN 'Pasien Baru'
+					ELSE 'Pasien Lama'
+				END) AS status_pasien,
+				a.is_discharged,a.reg_status
+			FROM regpatient a
+			LEFT JOIN person b ON a.pid = b.pid
+			LEFT JOIN department c ON a.current_dept_nr = c.did
+			LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+			LEFT JOIN regpatient aa ON a.pid = aa.pid AND aa.reg_date < a.reg_date
+			WHERE DATE(a.reg_date) BETWEEN '$tgl' AND '$tgl2' -- AND a.pid <> 0
+				AND c.did NOT IN ($config_did) $addSQL
+			GROUP BY a.regpid, b.pid, c.did, d.ifirm_id
+			HAVING 1=1
+				$addHAVING
+			ORDER BY c.name_formal, namadokter, a.reg_date";
+		// $sql = "SELECT x.* FROM ($sql) x WHERE 1=1 $addSqlSubQuery ORDER BY x.name_formal, x.namadokter, x.reg_date";
+		// echo "<pre>$sql</pre>";
+		$rs = $base->dbquery($sql);
 
         if ($rs->EOF)
         	$tpl->assign('row', '');

@@ -32,70 +32,55 @@
 <script language="javascript">
 	function print ()
 	{
-		$link = 'cetak.php?mod=laporan_poliklinik';
-		$link += '&mydate='+frm.mydate.value;
-		$link += '&mydate2='+frm.mydate2.value;
-		$link += '&did='+frm.did.value;
-		$link += '&doc_id='+frm.doc_id.value;
-		$link += '&jamin='+frm.jamin.value;
-		$link += '&status_pasien='+frm.status_pasien.value;
-    $link += '&jenis_pasien='+frm.jenis_pasien.value;
-		$link += '&print=1&{MYSID}';
+		let url = new URLSearchParams($('#frm').serialize());
+		url.set('mod', 'laporan_poliklinik');
+		url.set('print', '1');
+		url = 'cetak.php?'+url+'&{MYSID}';
 
-		popFullScreen($link);
+		popFullScreen2(url);
 	}
 
 	function print_doc ()
 	{
-		$link = 'cetak.php?mod=laporan_poliklinik';
-		$link += '&mydate='+frm.mydate.value;
-		$link += '&mydate2='+frm.mydate2.value;
-		$link += '&did='+frm.did.value;
-		$link += '&doc_id='+frm.doc_id.value;
-		$link += '&jamin='+frm.jamin.value;
-		$link += '&print=2&{MYSID}';
+		let url = new URLSearchParams($('#frm').serialize());
+		url.set('mod', 'laporan_poliklinik');
+		url.set('print', '2');
+		url = 'cetak.php?'+url+'&{MYSID}';
 
-		popFullScreen($link);
+		popFullScreen2(url);
 	}
 
 	function print_doc_bpjs ()
 	{
-		$link = 'cetak.php?mod=laporan_poliklinik';
-		$link += '&mydate='+frm.mydate.value;
-		$link += '&mydate2='+frm.mydate2.value;
-		$link += '&did='+frm.did.value;
-		$link += '&doc_id='+frm.doc_id.value;
-		$link += '&jamin='+frm.jamin.value;
-		$link +=  '&bpjs=t'
-		$link += '&print=2&{MYSID}';
+		let url = new URLSearchParams($('#frm').serialize());
+		url.set('mod', 'laporan_poliklinik');
+		url.set('print', '2');
+		url.set('bpjs', 't');
+		url = 'cetak.php?'+url+'&{MYSID}';
 
-		popFullScreen($link);
+		popFullScreen2(url);
 	}
 
 	function printRecap ()
 	{
-		$link = 'cetak.php?mod=report_pop&cmd=laporan_poliklinik_per_dokter';
-		$link += '&tgl1='+frm.mydate.value;
-		$link += '&tgl2='+frm.mydate2.value;
-		$link += '&did='+frm.did.value;
-		$link += '&doc_id='+frm.doc_id.value;
-		$link += '&jamin='+frm.jamin.value;
-		$link += '&print=3&{MYSID}';
+		let url = new URLSearchParams($('#frm').serialize());
+		url.set('mod', 'report_pop');
+		url.set('cmd', 'laporan_poliklinik_per_dokter');
+		url.set('print', '3');
+		url = 'cetak.php?'+url+'&{MYSID}';
 
-		popFullScreen($link);
+		popFullScreen2(url);
 	}
 
 	function printRecapNew ()
   {
-    $link = 'cetak.php?mod=report_pop&cmd=laporan_poliklinik_per_dokter_new';
-    $link += '&tgl1='+frm.mydate.value;
-    $link += '&tgl2='+frm.mydate2.value;
-    $link += '&did='+frm.did.value;
-    $link += '&doc_id='+frm.doc_id.value;
-    $link += '&jamin='+frm.jamin.value;
-    $link += '&print=3&{MYSID}';
+		let url = new URLSearchParams($('#frm').serialize());
+		url.set('mod', 'report_pop');
+		url.set('cmd', 'laporan_poliklinik_per_dokter_new');
+		url.set('print', '3');
+		url = 'cetak.php?'+url+'&{MYSID}';
 
-    popFullScreen($link);
+		popFullScreen2(url);
   }
 
 
@@ -113,7 +98,8 @@
 <div class="general-container">
 
 
-	<form name="frm" id="frm" action="index.php?mod={VMOD}&{MYSID}" method="post" class="forms">
+	<form name="frm" id="frm" action="index.php" method="get" class="forms">
+		<input type="hidden" name="mod" value="{VMOD}" />
 		<header>Filter</header>
 		<div class="padding-10 form-bg">
 			<fieldset class="fth">

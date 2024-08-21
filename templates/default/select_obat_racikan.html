@@ -23,10 +23,10 @@
 		//return false;
 		if('{IS_RANAP}' == 't') {
 			//add_detail_racikan(parentRow,kode_brg,nama_brg,kode_satuan,jumlah=0,hari='',diberi='',status='',xsigna='', dosis,signa_free='',harga, zat_aktif, zat_aktif2,periode_id,list_satuan)
-			window.opener.add_detail_racikan({THISROW},kode_brg,nama_brg,kode_satuan,0,'','','','',dosis,'',harga, zat_aktif, zat_aktif2,periode_id,list_satuan);
+			window.opener.add_detail_racikan('{THISROW}',kode_brg,nama_brg,kode_satuan,0,'','','','',dosis,'',harga, zat_aktif, zat_aktif2,periode_id,list_satuan);
 		} else {
 			//add_detail_racikan(parentRow,kode_brg,nama_brg,kode_satuan,dosis,list_satuan,signa='',signa_add='',jumlah=0,hari='',diberi='',status='');
-			window.opener.add_detail_racikan({THISROW},kode_brg,nama_brg,kode_satuan,dosis,sat_dosis,list_satuan);
+			window.opener.add_detail_racikan('{THISROW}',kode_brg,nama_brg,kode_satuan,dosis,sat_dosis,list_satuan);
 		}
 	}
 </script>

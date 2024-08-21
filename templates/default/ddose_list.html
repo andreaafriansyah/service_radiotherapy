@@ -2508,7 +2508,9 @@ function insert_resep_lama(kode_trans,is_template='f') {
                                           text: '{{OK}}',
                                           btnClass: 'btn-blue',
                                           action: function () {
-                                            addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','','','','','','');
+                                            //addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','','','','','','');
+																						addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','',rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].satuan_dosis,rs[i].waktu_minum_tambahan);
+
                                           }
                                       },
                                       close: {
@@ -2523,11 +2525,13 @@ function insert_resep_lama(kode_trans,is_template='f') {
                                 addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','','','','','','');
                               }*/
                             } else {
-                              addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','','','','','','');
+                              //addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','','','','','','');
+															addItem(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f','',rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].satuan_dosis,rs[i].waktu_minum_tambahan);
                             }
                         } else {
                             if(kode_trans_d != rs[i].kode_trans_d) {
-                                addItem_racikan(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter,'','','','','');
+                                //addItem_racikan(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter,'','','','','');
+ 															  addItem_racikan(rs[i].kode_brg,rs[i].nama_brg,rs[i].kode_satuan,banyak2,'','','','',rs[i].dosis,rs[i].signa,rs[i].signa_plus_txt,rs[i].harga,rs[i].zat_aktif,rs[i].zat_aktif2,'f',rs[i].iter,rs[i].peringatan,rs[i].duration,rs[i].waktu_minum,rs[i].waktu_minum_tambahan,'','','','',rs[i].satuan_dosis);
 
                                 parent_row = i+lastRow;
                             } else {

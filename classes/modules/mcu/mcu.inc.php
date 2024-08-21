@@ -398,10 +398,19 @@ class mcu extends modules
 		$addsql = "";
 		if($moduls_name!='')
 		{
-			$addsql .= " WHERE lower(module_name) like lower('%".$moduls_name."%')";
+			$addsql .= " AND lower(a.module_name) like lower('%".$moduls_name."%')";
 		}
 
-		$sql="SELECT * FROM mcu_module {$addsql} ORDER BY urutan";
+		// $sql="SELECT * FROM mcu_module {$addsql} ORDER BY urutan";
+		$sql = "SELECT a.is_need_doctor, a.mmid, a.module_name, a.cost_dr, a.sales_rs, a.tarif, a.keterangan, a.urutan,
+				b.ptiid||' : '||b.tdkname AS ptiid, c.hdrname AS bphid, d.name_formal AS did, e.ttname AS ttid
+			FROM mcu_module a
+			LEFT JOIN poly_tdk_list b ON a.id_master = b.ptiid
+			LEFT JOIN bill_patient_header c ON a.kategori_master = c.bphid
+			LEFT JOIN department d ON a.did = d.did
+			LEFT JOIN tariff_type e ON a.ttid = e.ttid
+			WHERE 1=1 {$addsql}
+			ORDER BY urutan";
 		$rss= $base->db->Execute($sql);
 		$count_row= $rss->RecordCount();
 		
@@ -438,6 +447,10 @@ class mcu extends modules
 				'VBD'=>$butuh_apanya_dok,
 				'VU'=>$rs->fields['urutan'],
 				'Apakah_anda_yakin?'=>$base->getLang('Apakah anda yakin')." ?",
+				'VPTIID'=>$rs->fields['ptiid'],
+				'VBPHID'=>$rs->fields['bphid'],
+				'VDID'=>$rs->fields['did'],
+				'VTTID'=>$rs->fields['ttid'],
 			));
       
 			$i++;

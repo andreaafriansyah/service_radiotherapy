@@ -612,6 +612,7 @@ class MasterData_User extends Modules
         $tpl = $base->_get_tpl('user_hakakses.html');
         $tpl->defineDynamicBlock(array('row'));
         $login_id = $this->get_var('login_id');
+        $askep_only = $this->get_var('askep_only');
 
         $act = ($login_id !='')? 'edit':'add';
 
@@ -696,8 +697,10 @@ class MasterData_User extends Modules
 						$check='';
 				}
 				                
+
+				$disp = ($askep_only == 't' && $rs->fields['amid'] <> 34) ? 'none' : '';
 				$tpl->assignDynamic('row',array(
-					'VMOD'=>"<tr><td align=\"left\" class=\"linebuttom_grey\" bgcolor=\"#E2E2E2\"><a href=\"#\" onClick=\"showHide($no,$max,this);return false;\">[+]</a><input type=\"checkbox\" name=\"asmid[{VAMID}][0]\" id=\"t[$no][$mo]\" value=\"{VAMID}\" $check1 onclick=\"toogle_child(this,$no,$max);\" class=\"small_checkbox\"><strong>".ucwords($rs->fields['modtitle']). "</strong> </td></tr>",
+					'VMOD'=>"<tr style=\"display: $disp;\"><td align=\"left\" class=\"linebuttom_grey\" bgcolor=\"#E2E2E2\"><a href=\"#\" onClick=\"showHide($no,$max,this);return false;\">[+]</a><input type=\"checkbox\" name=\"asmid[{VAMID}][0]\" id=\"t[$no][$mo]\" value=\"{VAMID}\" $check1 onclick=\"toogle_child(this,$no,$max);\" class=\"small_checkbox\"><strong>".ucwords($rs->fields['modtitle']). "</strong> </td></tr>",
 					'VDESC' => ucwords($rs->fields['description']),
 					'VNO' => $no,
 					'VMO' => $mo+1,
@@ -1259,6 +1262,7 @@ class MasterData_User extends Modules
         $all_groups = $rss->getArray();
         $rss->close();
         $no = 1;
+
         while (!$rs->EOF) {
             $group='';
             if ($rs->fields['webgroups']) {
@@ -1292,13 +1296,20 @@ class MasterData_User extends Modules
                     //$group.='- '.$base->dbGetOne("SELECT wgname FROM web_group WHERE wgid=$key");
                 }
             }
-        
+
+            $list_gk = unserialize($rs->fields['gudang']);
+            $gudang_txt = '';
+            foreach ($list_gk as $gk) {
+              $gudang_txt .= '- ' . $gudang[$gk] . '<br>';
+            }
+
             $dis_ane=($rs->fields['is_lock']=='f')?'disable':'enable';
             if($this->S['userdata']->is_admin=='t')
             {
                 if($rs->fields['is_admin']=='t' && $this->S['userdata']->login_id!=$rs->fields['login_id'] && $this->S['userdata']->login_id!=1)
                 {
                     $uakses = '<FONT COLOR="#C0C0C0">['.$base->getLang('akses').']</FONT>';
+                    $uaskep = '<FONT COLOR="#C0C0C0">['.$base->getLang('Akses Askep').']</FONT>';
                     // $uedit  = ($this->S['userdata']->login_id==$rs->fields['login_id'])?'[<a href="?mod=masterdata_userpass&login_id={LOGIN_ID}&{SID}" onClick="NewWindow(this.href,\'gantipass\',\'650\',\'420\',\'no\');return false;">edit data</a>]':'<FONT COLOR="#C0C0C0">[edit data]</FONT>';
                     $uedit  = ($this->S['userdata']->login_id==$rs->fields['login_id'])?'[<a href="?mod=masterdata_user&cmd=add_user&pid={PID}&login_id={LOGIN_ID}&{SID}">edit data</a>]':'<FONT COLOR="#C0C0C0">[edit data]</FONT>';
                     $uhapus = '<FONT COLOR="#C0C0C0">['.$base->getLang('hapus').']</FONT>';
@@ -1310,6 +1321,7 @@ class MasterData_User extends Modules
                 else
                 {
                     $uakses = '[<a href="?mod=masterdata_user&cmd=edit_akses&login_id={LOGIN_ID}&{SID}">'.$base->getLang('akses').'</a>]';
+                    $uaskep = '[<a onclick="NewWindow(\'?mod=masterdata_user_nh&cmd=edit_akses&login_id={LOGIN_ID}&askep_only=t&{SID}\', \'akses_askep\', 800, 500);">'.$base->getLang('Akses Askep').'</a>]';
                     // $uedit  = '[<a href="?mod=masterdata_userpass&login_id={LOGIN_ID}&{SID}" onClick="NewWindow(this.href,\'gantipass\',\'650\',\'420\',\'no\');return false;">edit data</a>]';
                     $uedit  = '[<a href="?mod=masterdata_user&cmd=add_user&pid={PID}&login_id={LOGIN_ID}&{SID}">edit data</a>]';
                     $uhapus = ($this->S['userdata']->login_id!=$rs->fields['login_id'])?'[<a href="?mod=masterdata_userhapus&login_id={LOGIN_ID}&{SID}" onClick="NewWindow(this.href,\'hapususer\',\'470\',\'230\',\'no\');return false;">'.$base->getLang('hapus').'</a>]':'<FONT COLOR="#C0C0C0">['.$base->getLang('hapus').']</FONT>';
@@ -1323,6 +1335,7 @@ class MasterData_User extends Modules
             {
 //              $uakses = '<FONT COLOR="#C0C0C0">['.$base->getLang('akses').']</FONT>';
                  $uakses = '[<a href="?mod=masterdata_user&cmd=edit_akses&login_id={LOGIN_ID}&{SID}">'.$base->getLang('akses').'</a>]';
+                $uaskep = '[<a href="?mod=masterdata_user_nh&cmd=edit_akses&login_id={LOGIN_ID}&askep_only=t&{SID}" onclick="NewWindow(this.href, \'akses_askep\', 800, 500);">'.$base->getLang('Akses Askep').'</a>]';
         //      $uedit  = ($this->S['userdata']->login_id==$rs->fields['login_id'])?'[<a href="?mod=masterdata_userpass&login_id={LOGIN_ID}&{SID}" onClick="NewWindow(this.href,\'gantipass\',\'470\',\'230\',\'no\');return false;">edit data</a>]':'<FONT COLOR="#C0C0C0">[edit data]</FONT>';
                 // $uedit  = '[<a href="?mod=masterdata_userpass&login_id={LOGIN_ID}&{SID}" onClick="NewWindow(this.href,\'gantipass\',\'650\',\'420\',\'no\');return false;">edit data</a>]';
                 $uedit  = '[<a href="?mod=masterdata_user&cmd=add_user&pid={PID}&login_id={LOGIN_ID}&{SID}">edit data</a>]';
@@ -1339,10 +1352,14 @@ class MasterData_User extends Modules
             'UGROUP'    => ($this->S['userdata']->is_admin=='t')?'[<a href="?mod=masterdata_user&cmd=edit_group&login_id={LOGIN_ID}&{SID}">group</a>]':'<FONT COLOR="#C0C0C0">[group]</FONT>',
             'UDISABLE'  => (($this->S['userdata']->is_admin=='t')&&($this->S['userdata']->login_id!=$rs->fields['login_id']))?'[<a href="?mod=masterdata_userdisable&login_id={LOGIN_ID}&{SID}" onClick="NewWindow(this.href,\'disableuser\',\'470\',\'230\',\'no\');return false;">'.$dis_ane.'</a>]':'<FONT COLOR="#C0C0C0">['.$dis_ane.']</FONT>',
 */          
+
+            $ugudang  = '[<a href="?mod=akses_gudang&cmd=setup_gudang&pid='.$rs->fields['pid'].'&{SID}" onClick="NewWindow(this.href,\'setup_gudang\',\'500\',\'600\',\'no\');return false;">Gudang</a>]';
             $tpl->assignDynamic('row', array(
                 'VNO'       => $no++,
                 'UAKSES'    => $uakses,
+                'UASKEP'    => $uaskep,
                 'UEDIT'     => $uedit,
+                'UGUDANG'   => $ugudang,
                 'UHAPUS'    => $uhapus,
                 'UGROUP'    => $ugroup,
                 'UNOTIF'    => $unotif,

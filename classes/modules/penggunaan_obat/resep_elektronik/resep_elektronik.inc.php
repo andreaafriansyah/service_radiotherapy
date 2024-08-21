@@ -4482,7 +4482,9 @@ class resep_elektronik extends penggunaan_obat
                   hrg_puy.selling AS harga_puy, brg_puy.komposisi AS zat_aktif_puy, sg_puy.sdesc AS zat_aktif2_puy,
                   (CASE WHEN brg_puy.satuan_dosis ISNULL OR brg_puy.satuan_dosis='' THEN brg_puy.kode_satuan 
                     ELSE brg_puy.kode_satuan || ':::' ||brg_puy.satuan_dosis END) AS list_satuan_puy
-              FROM template_paket_d tdd
+								,COALESCE(tdd.peringatan,'') as peringatan, COALESCE(tdd.duration,'') as duration, COALESCE(tdd.waktu_minum,'') as waktu_minum,
+                COALESCE(tdd.satuan_dosis) as satuan_dosis, COALESCE(tdd.waktu_minum_tambahan) as waktu_minum_tambahan
+	              FROM template_paket_d tdd
                   LEFT JOIN mst_barang brg ON (tdd.kode_brg=brg.kode_brg)
                   LEFT JOIN (
                       SELECT * 
@@ -4513,6 +4515,7 @@ class resep_elektronik extends penggunaan_obat
                   hrg_puy.selling AS harga_puy, brg_puy.komposisi AS zat_aktif_puy, sg_puy.sdesc AS zat_aktif2_puy,
                   (CASE WHEN brg_puy.satuan_dosis ISNULL OR brg_puy.satuan_dosis='' THEN brg_puy.kode_satuan 
                     ELSE brg_puy.kode_satuan || ':::' ||brg_puy.satuan_dosis END) AS list_satuan_puy
+									,tdd.peringatan, tdd.duration, tdd.waktu_minum, tdd.satuan_dosis, tdd.waktu_minum_tambahan
               FROM transaksi_daily_d tdd
                   LEFT JOIN mst_barang brg ON (tdd.kode_brg=brg.kode_brg)
                   LEFT JOIN (
@@ -4591,6 +4594,12 @@ class resep_elektronik extends penggunaan_obat
         $arr_resep[$rs->fields['kode_trans_d']]['iter'] = $rs->fields['iter'];
         $arr_resep[$rs->fields['kode_trans_d']]['list_satuan'] = $rs->fields['list_satuan'];
         
+				$arr_resep[$rs->fields['kode_trans_d']]['peringatan'] = $rs->fields['peringatan'];
+        $arr_resep[$rs->fields['kode_trans_d']]['duration'] = $rs->fields['duration'];
+        $arr_resep[$rs->fields['kode_trans_d']]['waktu_minum'] = $rs->fields['waktu_minum'];
+        $arr_resep[$rs->fields['kode_trans_d']]['satuan_dosis'] = $rs->fields['satuan_dosis'];
+        $arr_resep[$rs->fields['kode_trans_d']]['waktu_minum_tambahan'] = $rs->fields['waktu_minum_tambahan'];
+
         if($rs->fields['kode_brg']=='OBT00000') {
           $arr_resep[$rs->fields['kode_trans_d']]['trans_dp'][$child_row]['parent_row'] = $parent_row;
           $arr_resep[$rs->fields['kode_trans_d']]['trans_dp'][$child_row]['kode_trans_d_pd'] = $rs->fields['kode_trans_d_pd'];
