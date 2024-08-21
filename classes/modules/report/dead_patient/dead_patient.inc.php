@@ -249,30 +249,34 @@ class dead_patient extends report
 
             //$penjamin = $base->dbGetOne("SELECT ifirm_name from insurance_firm where ifirm_id='".$rs->fields['ifirm_id']."'");
 
-		 // echo "<pre>".$sql."</pre>";
-		/* TERA NAVBAR */
-		foreach($this->P as $k => $v){
-	      		$add_link .= "&".$k."=".$v;
-	  }  
-    $link .= $add_link;
-	  //$link_excel .= $add_link;
-	  global $QUERY_STRING;
-	  $QUERY_STRING = $link; 
-		
-		$p = new TeraNavbar($base,'baris');
-      //$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
-	  $maxnum = 40;
-		$rs = $p->Execute($sql,$maxnum,$maxnum);
-		$l = "";
-		$links = $p->getlinks("all", "on");
-		for ($y = 0; $y < count($links); $y++)
-		{
-			$l .= $links[$y] . "&nbsp;&nbsp;";
-		}
-		$tpl->assign('PREVNEXT',$l);
-	
-		$i=@intval($this->get_var('baris') * $maxnum);
-	
+    if($is_excel == 1) {
+      $rs = $base->dbQuery($sql);
+    } else {
+      // echo "<pre>".$sql."</pre>";
+      /* TERA NAVBAR */
+      foreach($this->P as $k => $v){
+              $add_link .= "&".$k."=".$v;
+      }
+      $link .= $add_link;
+      //$link_excel .= $add_link;
+      global $QUERY_STRING;
+      $QUERY_STRING = $link;
+
+      $p = new TeraNavbar($base,'baris');
+        //$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+      $maxnum = 40;
+      $rs = $p->Execute($sql,$maxnum,$maxnum);
+      $l = "";
+      $links = $p->getlinks("all", "on");
+      for ($y = 0; $y < count($links); $y++)
+      {
+        $l .= $links[$y] . "&nbsp;&nbsp;";
+      }
+    }
+    $tpl->assign('PREVNEXT',$l);
+
+    $i=@intval($this->get_var('baris') * $maxnum);
+
 		if($rs->EOF) 
 		{
 			$tpl->assign('PREVNEXT',"");
