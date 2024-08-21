@@ -1,6 +1,7 @@
 <!-- start report_dead_patient -->
 <div class="general-container">
-    <form method="POST" action="?mod=report_dead_patient" name="login_form" class="forms">
+    <form method="get" action="index.php" id="frm" name="frm" class="forms">
+        <input type="hidden" name="mod" id="mod" value="report_dead_patient" />
         <header>{JUDUL}</header>
         <div class="padding-10 form-bg">
             <fieldset class="fth">
@@ -44,6 +45,7 @@
                <!-- {SAVE_TO_EXCEL} -->
                <input type="button" class="btn btn-default" value = "{Tutup}" onclick="JavaScript:window.close();"> 
             </div>
+           <input type="button" class="btn btn-default" value="Excel" onclick="window.open('cetak.php?is_excel=1&'+$('#frm').serialize());">
            <input name="login_button" type="submit" class="btn btn-primary"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
         </footer>
     </form>

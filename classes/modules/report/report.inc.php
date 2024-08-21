@@ -33853,7 +33853,7 @@ $jmly=$jmla+$jmlb;
 		
 function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
     {
-//        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+       if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_poliklinik_per_doc_new_prn.html');
 
@@ -33875,8 +33875,8 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 
         $dp = New Dateparse;
         $tpl->defineDynamicBlock('row');
-        $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
-        $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+        $tgl1 = $this->get_var('mydate', date('d-m-Y'));
+        $tgl2 = $this->get_var('mydate2', date('d-m-Y'));
         $did = $this->get_var('did');
         $doc_id = $this->get_var('doc_id');
         #$jamin = $this->get_var('jamin', -1);
@@ -33948,8 +33948,9 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 				LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
 				LEFT JOIN firm_type e ON (d.ftid = e.ftid)
 				WHERE DATE(a.reg_date) BETWEEN '$tgl1' AND '$tgl2' $addSQL -- AND a.pid <> 0
-				AND c.did NOT IN (326, 324, 303, 29,  325, 317, 322, 311, 54, 304, 18, 81, 57, 15, 16, 17, 67, 5 $addDID) 
-				AND c.dept_type = '0' AND c.admit_outpatient = 't' 
+				AND c.did NOT IN (326, 324, 303, 29,  325, 317, 322, 311, 54, 304, 18, 81, 57, 15, 16, 67, 5 $addDID) 
+				--AND c.dept_type = '0' 
+				AND c.admit_outpatient = 't' 
 				) x WHERE 1=1 
 				GROUP BY x.current_dept_nr,x.dept,x.doctor_id,x.doctor
 				ORDER BY x.dept";
@@ -38060,6 +38061,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 		$tpl->defineDynamicBlock('row');
 
 		$listcode = $this->get_var('listcode');
+		$sort = $this->get_var('sort','listcode');
+    $asc = $this->get_var('asc','ASC');
 		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
 
