@@ -16614,6 +16614,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                                      c.date_birth as umur,
                                                      a.ifirm_id,
                                                     c.email, c.mobile_nr
+																										, a.no_sep
                                         FROM regpatient a
                                              LEFT JOIN vhotel_allbed x ON x.hbid = a.current_bed_nr
                                              LEFT JOIN person n ON n.pid = a.doctor_id
@@ -16678,6 +16679,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                                     c.date_birth as umur,
                                                     b.ifirm_id,
                                                     c.email, c.mobile_nr
+																										, b.no_sep
                                         FROM patient_bed_usage a
                                             LEFT JOIN vhotel_allbed x ON x.hbid = a.hbid
                                             JOIN regpatient b ON a.regpid = b.regpid
@@ -16894,6 +16896,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                 'VPAS_BPJS' => $rs->fields['pasien_bpjs'],
                                 'VPAS_ASU'  => $rs->fields['pasien_asuransi'],
                                 'VJUM_PAS'  => $rs->fields['jumlah_pasien'],
+                                'VSEP' 			=> $rs->fields['no_sep'],
                             ));
                             
                             $i++;
