@@ -1728,6 +1728,7 @@ class monthly extends report
 		
 		$sql="SELECT date(A.create_time) AS tgl,TO_CHAR(A.create_time,'HH:mm:ss AM') AS jam,B.pid,B.regpid,C.name_real,
 			  A.hbid_to,A.hbid,(SELECT name_real FROM person WHERE pid = A.create_id) as nama_user
+				, B.no_sep
 				FROM patient_bed_usage A
        				INNER JOIN regpatient B ON A.regpid=B.regpid
        				INNER JOIN person C ON B.pid=C.pid
@@ -1816,6 +1817,7 @@ class monthly extends report
 					'Vtransfer_ke_kelas' 	 =>$vroom_now,
 					'Vtransfer_ke_no_bed' 	 =>$vroom_now_no_bed,
 					'VUSER_TRANSFER'		=> $rs->fields['nama_user'],
+					'VSEP' => $rs->fields['no_sep'],
 					//end tambahan 3
 				  	));
 
