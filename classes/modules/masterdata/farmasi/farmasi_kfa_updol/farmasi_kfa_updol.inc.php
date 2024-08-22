@@ -100,8 +100,8 @@ class farmasi_kfa_updol extends Farmasi {
                     $error_msg.= "Kolom Kode Barang masih kosong (CELL: A" . $myidx . ") <br>";
                   } elseif ($myrow[2] == "") {
                     $error_msg.= "Kolom Nama Barang masih kosong (CELL: B" . $myidx . ") <br>";
-                  } elseif ($myrow[4] == "") {
-                    $error_msg.= "Kolom Satuan masih kosong (CELL: D" . $myidx . ") <br>";
+                  } elseif ($myrow[5] == "") {
+                    $error_msg.= "Kolom Satuan masih kosong (CELL: E" . $myidx . ") <br>";
                   }
 
                   if ($record['kode_brg'] == '') { // insert
