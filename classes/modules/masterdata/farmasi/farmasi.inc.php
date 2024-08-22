@@ -289,7 +289,7 @@ class Farmasi extends MasterData
         
         $sql = "SELECT a.harga_beli,a.kode_brg,a.nama_brg, a.kode_golbrg, b.golongan, f.keterangan AS komoditi, 
 						e.bentuk AS material, c.satuan,a.hna,d.nama_pabrik as principal,
-						a.is_aktif,a.kode_satuan,
+						a.is_aktif,a.kode_satuan, a.kfa_form_code ||':'|| a.kfa_form_display AS kfa_form, a.route,
 						(SELECT selling FROM mst_harga_perusahaan g
 						 WHERE a.kode_brg=g.kode_brg and g.fgid=1 and hcid=0 AND is_active = true AND periode_start <= now()
 						 ORDER BY periode_start DESC 
@@ -384,7 +384,7 @@ class Farmasi extends MasterData
 		while(!$rs->EOF)
 		{
 			// $fungsi="<img border='0' src='images/icns/edit.gif' style='cursor: pointer;' onClick=\"confirm_fungtion('?is_log=".$is_log."&mod=farmasi_add_obat_barang&id=".$rs->fields['kode_brg']."&act=2','2');\">";
-				$fungsi = '<i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&act=2\',\'2\');"></i>';
+				$fungsi = '<i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&form_kfa='.$rs->fields['kfa_form'].'&route_kfa='.$rs->fields['route'].'&act=2\',\'2\');"></i>';
 
 				if($this->get_var('is_log') != 't'){
 					$fungsi .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-tag" title="Edit HNA Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&is_edit_hna=t&act=2\',\'2\');"></i>';
@@ -409,7 +409,7 @@ class Farmasi extends MasterData
 			//if($ada>0) $fungsi='';
 
 			// $fungsi2 = '<input type="button" name="btnedit" value="EDIT" class="btn btn-default btn-small" onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&act=2\',\'2\');">';
-			$fungsi2 = '<i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&act=2\',\'2\');"></i>';
+			 $fungsi2 = '<i class="fas fa-edit" title="Edit Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&form_kfa='.$rs->fields['kfa_form'].'&route_kfa='.$rs->fields['route'].'&act=2\',\'2\');"></i>';
 			if($this->get_var('is_log') != 't'){
 				$fungsi2 .= '&nbsp;&nbsp;&nbsp;<i class="fas fa-tag" title="Edit HNA Barang" style="font-weight:bold;font-size:15pt;"  onclick="confirm_fungtion(\'?is_log='.$is_log.'&mod=farmasi_add_obat_barang&id='.$rs->fields['kode_brg'].'&is_edit_hna=t&act=2\',\'2\');"></i>';
 			}
@@ -2158,6 +2158,38 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			$disp_kode = '';
 			$read_kode = 'readonly="readonly"';
 		}
+
+		// B: FORM KODE KFA
+		$form_kfa = $this->get_var('form_kfa', '', 'txt');
+		$rs_code_form_kfa  = $base->dbQuery("SELECT display_form,code_form || ':' || display_form AS form_kfa FROM mst_form_kode_kfa ORDER BY code_form");
+		$cb_code_form_kfa =  $rs_code_form_kfa->getMenu2('kfa_form_code',$form_kfa,false,false,0, 'class="textbox" style="width: 95%;"');
+
+		$parts = $this->get_var('kfa_form_code','','txt');
+		$arr_code_form_kfa = explode(':', $parts);
+		// E: FORM KODE KFA
+
+		// B: ROUTE KFA
+		$route_kfa = $this->get_var('route_kfa', '', 'txt');
+		$rs_route_kfa  = $base->dbQuery("SELECT display_route,code_route FROM mst_route_kfa ORDER BY display_route");
+		$cb_route_kfa =  $rs_route_kfa->getMenu2('route_kfa',$route_kfa,false,false,0, 'class="textbox" style="width: 95%;"');
+		// E: ROUTE KFA
+
+		// B: DETAIL ZAT AKTIF -> TO ARRAY
+		$arr_detail_zat_aktif = explode('|', $this->get_var('komposisi_d', '', 'txt'));
+		$arr_komposisi_d = [];
+
+		foreach ($arr_detail_zat_aktif as $value) {
+			$temp = explode(';', $value);
+			$temp_arr = array(
+				'kode_bza' => $temp[0],
+				'nama' => $temp[1],
+				'value' => $temp[2],
+				'kode' => $temp[3]
+			);
+			array_push($arr_komposisi_d, $temp_arr);
+		}
+		// E: DETAIL ZAT AKTIF -> TO ARRAY
+
 		//delete data
 		//--------------------------------start delete------------------------------------
 		
@@ -2292,6 +2324,14 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
     $ijin_edar = $this->get_var('ijin_edar', '');
     $is_high_alert = $this->get_var('is_high_alert', 'f');
     $kode_produk = $this->get_var('kode_produk');
+    $kategori_iso = $this->get_var('kategori_iso', '', 'txt');
+    $subkategori_iso = $this->get_var('subkategori_iso', '', 'txt');
+    $indikasi_iso = $this->get_var('indikasi_iso', '', 'txt');
+    $kontraindikasi = $this->get_var('kontraindikasi', '', 'txt');
+    $interaksi_obat = $this->get_var('interaksi_obat', '', 'txt');
+    $komposisi_d = $this->get_var('komposisi_d', '', 'txt');
+	$kfa_form_code = $this->get_var('kfa_form_code', '', 'txt');
+	$kfa_form_display = $this->get_var('kfa_form_display', '', 'txt');
         
 		//pengecekan nilai jika eksekusi unutk edit data
 		//-----------------------start---------------------
@@ -2376,6 +2416,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                 $kfa_poa = $data_barang->fields['kfa_poa'];
                 $kfa_poak = $data_barang->fields['kfa_poak'];
 				// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+				$kfa_form_code = $data_barang->fields['kfa_form_code'];
+				$kfa_form_display = $data_barang->fields['kfa_form_display'];
 	 $tpl->assign(array(
                         'CHKGENERIK1'   => $paten_generik == '1' ? 'selected' : '',
                         'CHKGENERIK2'   => $paten_generik == '2' ? 'selected' : '',
@@ -2418,6 +2460,15 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				$ijin_edar = $data_barang->fields['ijin_edar'];
 				$is_high_alert = ($data_barang->fields['is_high_alert']) ? $data_barang->fields['is_high_alert'] : 'f';
 				$kode_produk = $data_barang->fields['kode_produk'];
+
+			// B: DECODE DETAIL ZAT AKTIF -> TO ARRAY
+			$arr = json_decode($komposisi_d, true);
+			$arr_komposisi_d_decode = '';
+			foreach ($arr as $item) {
+				$arr_komposisi_d_decode .= $item['kode_bza'] .';'. $item['nama'] .';'. $item['value'] .';'. $item['kode'].'|';
+			}
+			$arr_komposisi_d_decode = rtrim($arr_komposisi_d_decode, '|'); //DELETE LAST CHARACTER '|'
+			// E: DECODE DETAIL ZAT AKTIF -> TO ARRAY
 
                 $sqlsat="SELECT rtrim(kode_satuan) AS kode_satuan,isikecil, is_aktif FROM barang_satuan WHERE kode_brg='".$id."' ORDER BY bsid";
 				$sat=$base->dbQuery($sqlsat);
@@ -2644,7 +2695,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 sellingop,sellingip,minfm,discount,is_aktif,is_askes,harga_beli,is_logistik, satuan_dosis, is_pembulatan, generik, is_oot
 			      	 , route, instruksi_tambahan, jenis_penjamin, lama_hari,nama_brg_alias,keterangan_dosis,acid,reguid,tipe_obat,is_obat_luar,is_depleting_stok
 			      	 , ijin_edar, is_high_alert,kode_produk,skid,p_umum, p_bpjs
-               , kode_brg_lama, id_konsol) 
+               , kode_brg_lama, id_konsol,kode_kategori_iso,indikasi,kontradiksi,interaksi_obat,kode_subkategori_iso,komposisi_d,kode_infocom,kode_lama,kfa_form_code, kfa_form_display) 
 			      	 VALUES 
 			      	 ('".$new_kode_barang."','".$mat_group."','".$lokasi."','".$kd_principal."','".$default."','".$gol."','".$kate_brg."',
 			      	 '".$nm_brg."',".$hrg_dsr.",'".$ket."',0,'".$stok_min."',0,".$hrg_dsr.",0,
@@ -2653,8 +2704,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 '".$signa."','".$signa_tamb."',".$dosis.",'".$expire."','".$peringatan."',
 			      	 0,".$ppn_rj.",".$ppn_ri.",".$mrgn_op.",".$mrgn_ip.",
 			      	 ".$mrgn_op2.",".$mrgn_ip2.",0,0,'".$aktif."','".$askes."',".$hrg_bli.",'".$is_log."','".$satuan_dosis."','".$is_pembulatan."', '".$paten_generik."', '".$is_oot."' 
-			      	 ,'$route', '$instruksi_tambahan', '$jenis_penjamin', '$lama_hari', '".$nama_brg_alias."','".$keterangan_dosis."',".$atc_class_id.",".$regulatory_id.",".$tipe_obat.",'".$is_obat_luar."','".$is_depleting_stok."', '".$ijin_edar."', '".$is_high_alert."', '".$kode_produk."',".$skid." , '".$jenis_penjamin_umum."' , '".$jenis_penjamin_bpjs."'
-               , '".$kode_brg_lama."', '".$id_konsol."')";
+			      	 ,'$route_kfa', '$instruksi_tambahan', '$jenis_penjamin', '$lama_hari', '".$nama_brg_alias."','".$keterangan_dosis."',".$atc_class_id.",".$regulatory_id.",".$tipe_obat.",'".$is_obat_luar."','".$is_depleting_stok."', '".$ijin_edar."', '".$is_high_alert."', '".$kode_produk."',".$skid." , '".$jenis_penjamin_umum."' , '".$jenis_penjamin_bpjs."'
+               , '".$kode_brg_lama."', '".$id_konsol."','".$kategori_iso."','".$indikasi_iso."','".$kontraindikasi."','".$interaksi_obat."','".$subkategori_iso."','".json_encode($arr_komposisi_d)."','".$kode_infocom."','".$kode_lama."','".$arr_code_form_kfa[0]."','".$arr_code_form_kfa[1]."')";
 				$ok=$base->dbQuery($sql);
 				//print_r($ok);
 				//die();
@@ -3195,7 +3246,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                      satuan_dosis='".$satuan_dosis."',
                      is_pembulatan='".$is_pembulatan."',
                      generik='".$paten_generik."',
-                     route='$route',
+					 route='$route_kfa', -- route='$route',
                      instruksi_tambahan='$instruksi_tambahan',
                      jenis_penjamin='$jenis_penjamin',
                      lama_hari='$lama_hari',
@@ -3218,8 +3269,10 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                      kontradiksi='".$kontraindikasi."',
                      interaksi_obat='".$interaksi_obat."',
                      kode_subkategori_iso='".$subkategori_iso."',
-                     komposisi_d='".$komposisi_d."',
+                     komposisi_d='".json_encode($arr_komposisi_d)."',
                      kode_infocom='".$kode_infocom."',
+					 kfa_form_code='".$arr_code_form_kfa[0]."',
+					 kfa_form_display='".$arr_code_form_kfa[1]."',
 					 -- B: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
 					 kfa_bza='".$kode_bza."',
 					 kfa_pov='".$kode_pov."',
@@ -3662,6 +3715,13 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 		$tpl->assign(array(
 
+			'CBKATEGORI_ISO' => $rs_kat_iso->getMenu2('kategori_iso',$kategori_iso,true,0,true,'class="textbox" id="kategori_iso"'),
+			'CBSUBKATEGORI_ISO' => $rs_subkat_iso->getMenu2('subkategori_iso',$subkategori_iso,true,0,true,'class="textbox" id="subkategori_iso"'),
+			'vindikasi_iso' => $indikasi_iso,
+			'vkontraindikasi' => $kontraindikasi,
+			'vinteraksi_obat' => $interaksi_obat,
+			'VKOMPOSISI_D' => $arr_komposisi_d_decode,
+
 			'vtipe_obat' => $tipe_obat, # dyn_grouping
 			'vchk_kemo' => $chk_kemo, # dyn_grouping
 			'vchk_kronis' => $chk_kronis, # dyn_grouping
@@ -3808,6 +3868,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'VKFA_POA'				=> $kfa_poa,
 			'VKFA_POAK'				=> $kfa_poak,
 			// E: KEBUTUHAN RIWAYAT EDIT KFA DI MASTERDATA OBAT
+			'VCB_KODE_FORM_KFA'		=> $cb_code_form_kfa,
+			'VCB_ROUTE_KFA'			=> $cb_route_kfa,
 		)); 
 		
 		$this->tpl = $tpl;

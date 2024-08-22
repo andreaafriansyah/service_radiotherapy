@@ -817,7 +817,17 @@ function show_tooltip(tipe)
 														Kode Lainnya<br>
 														5. Kode Infocom : Kode barang mapping dgn RxPert DIS Infocom<br>
 														*Untuk fitur restriksi dan interaksi obat<br>`;
-    }
+    } else if (tipe==25) {
+		document.getElementById('notif').innerHTML = `Untuk pengisian komponen detail wajib memakai format seperti contoh (ada separator tanda " ; " titik koma)<br>
+		- Contoh 91000101;Paracetamol;325;mg<br>
+		Jika komponen detail lebih dari 2 bisa ikuti contoh seperti berikut (ada separator tanda " | " vertikal bar)<br>
+		- Contoh 91000101;Paracetamol;325;mg|91000333;Amoxicilin;300;mg<br>
+		Uraian dari contoh di atas<br>
+		1. KODE BZA : 91000101<br>
+		2. NAMA ZAT AKTIF : Paracetamol<br>
+		3. VALUE : 325<br>
+		4. KODE : mg`;
+	}
 }
 
 function tampilGambar(){
@@ -831,6 +841,16 @@ function tampilGambar(){
 		let img = `<img src="${gambarUrl}" alt="Gambar Item" style="height:100">`;
 		$('#preview').html(img);
         };
+async function fill_selected_product(data)
+{
+	// B: KEBUTUHAN MAPPING KFA AMBIL DARI INFOCOM
+	$('#kode_poa').val(data?.kfa93);
+	$('#kode_pov').val(data?.kfa92);
+	$('#kode_bza').val(data?.kfa91);
+	// E: KEBUTUHAN MAPPING KFA AMBIL DARI INFOCOM
+
+	const clear = await clearSatuan();
+	$('#komp').val('');
 
         img.onerror = function() {
             console.log('Gambar tidak ditemukan atau gagal dimuat.');
@@ -1146,6 +1166,12 @@ $('#preview').html('');
 					</fieldset>
 					<fieldset class="thd">
 						<div>
+							<label class="float-fix">KODE FORM KFA</label>
+							{VCB_KODE_FORM_KFA}
+						</div>
+					</fieldset>
+					<fieldset class="thd">
+						<div>
 							<label class="float-fix">BZA</label>
 							<input class="float" style="width: 95%; text-align: center;" type="text" name="kode_bza" id="kode_bza" value="{VKFA_BZA}" placeholder="91xxxxxxx" /> 
 							<input type="hidden" name="previous_kfa_bza" value="{VKFA_BZA}"/>
@@ -1178,6 +1204,14 @@ $('#preview').html('');
 							<input class="float" style="width: 95%; text-align: center;" type="text" name="kode_infocom" id="kode_infocom" value="{VKODE_INFOCOM}" maxlength="15"/> 
 						</div>
 					</fieldset>
+					<!-- B: ROUTE - KEBUTUHAN SATUSEHAT -->
+					<fieldset class="thd">
+						<div>
+							<label>{{Route}}</label>
+							{VCB_ROUTE_KFA}
+						</div>
+					</fieldset>
+					<!-- E: ROUTE - KEBUTUHAN SATUSEHAT -->
 				</fieldset>
 				<fieldset class="fixed">&nbsp;</fieldset>
 				<fieldset class="hlf">
@@ -1258,6 +1292,13 @@ $('#preview').html('');
 					</div>
 				</fieldset>
 				<fieldset class="hlf" {HIDE_IS_EDIT_HNA}>
+				<fieldset {DISP_LOG}>
+					<div>
+						<label>Komposisi Detail <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(25);"></a></label>
+						<textarea name="komposisi_d" id="komposisi_d">{VKOMPOSISI_D}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
 					<div>
 						<label>{Aktif} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(9);"></a></label>
 						<span>

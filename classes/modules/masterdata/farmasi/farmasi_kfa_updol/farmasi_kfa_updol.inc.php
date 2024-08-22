@@ -64,11 +64,28 @@ class farmasi_kfa_updol extends Farmasi {
       if (!empty($data)) {
           foreach ($data as $myidx => $myrow) {
               if ($myidx >= 5) {
+
+                  // B: UPLOAD DETAIL ZAT AKTIF -> TO ARRAY
+                  $arr_detail_zat_aktif = explode('|', $myrow[4]);
+                  $arr = [];
+
+                  foreach ($arr_detail_zat_aktif as $value) {
+                    $temp = explode(';', $value);
+                    $temp_arr = array(
+                      'kode_bza' => $temp[0],
+                      'nama' => $temp[1],
+                      'value' => $temp[2],
+                      'kode' => $temp[3]
+                    );
+                    array_push($arr, $temp_arr);
+                  }
+                  // E: UPLOAD DETAIL ZAT AKTIF -> TO ARRAY
+
                   $record = array();
                   $record['kode_brg'] = $myrow[1];
                   $record['nama_brg'] = $myrow[2];
                   $record['komposisi'] = $myrow[3];
-                  $record['komposisi_d'] = $myrow[4];
+                  $record['komposisi_d'] = json_encode($arr);
                   $record['kode_satuan'] = $myrow[5];
                   $record['kfa_bza'] = $myrow[6];
                   $record['kfa_pov'] = $myrow[7];
@@ -142,11 +159,23 @@ class farmasi_kfa_updol extends Farmasi {
           ORDER BY kode_brg";
       $rs = $base->dbquery($sql);
       $myidx = 5;
+
+      // B: DOWNLOAD DETAIL ZAT AKTIF -> TO ARRAY
+      $arr = json_decode($rs->fields['komposisi_d'], true);
+      if ($with_data == 'true') {
+        $arr_komposisi_d = '';
+        foreach ($arr as $item) {
+            $arr_komposisi_d .= $item['kode_bza'] .';'. $item['nama'] .';'. $item['value'] .';'. $item['kode'].'|';
+        }
+      }
+      $arr_komposisi_d = rtrim($arr_komposisi_d, '|'); //DELETE LAST CHARACTER '|'
+      // E: DOWNLOAD DETAIL ZAT AKTIF -> TO ARRAY
+
       while (!$rs->EOF) {
           $objPHPExcel->getActiveSheet()->setCellValue("A" . $myidx, $rs->fields['kode_brg']);
           $objPHPExcel->getActiveSheet()->setCellValue("B" . $myidx, $rs->fields['nama_brg']);
           $objPHPExcel->getActiveSheet()->setCellValue("C" . $myidx, $rs->fields['komposisi']);
-          $objPHPExcel->getActiveSheet()->setCellValue("D" . $myidx, $rs->fields['komposisi_d']);
+          $objPHPExcel->getActiveSheet()->setCellValue("D" . $myidx, $arr_komposisi_d);
           $objPHPExcel->getActiveSheet()->setCellValue("E" . $myidx, $rs->fields['kode_satuan']);
           $objPHPExcel->getActiveSheet()->setCellValue("F" . $myidx, $rs->fields['kfa_bza']);
           $objPHPExcel->getActiveSheet()->setCellValue("G" . $myidx, $rs->fields['kfa_pov']);
