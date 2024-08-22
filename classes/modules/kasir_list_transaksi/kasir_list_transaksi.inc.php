@@ -585,7 +585,7 @@ $sql_penjamin = "SELECT ifirm_name,ifirm_id
 	function sub_list_transaksi_all_print($base) /*{{{*/
 	{
 		//$base->db->debug=true;
-		if($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+//		if($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 		set_time_limit(0); 
 		$is_excel = $this->get_var('is_excel');
 		$print    = $this->get_var('print');
@@ -4849,7 +4849,7 @@ if($penjamin=='1'){ //JKN / BPJS
 			else
 			{
 				$ket = $this->_get_doctor_name($base, $rs->fields['doctor_id']);
-				$ket .= "<br/>".$this->_get_dept_name($base, $rs->fields['current_dept_nr'], true);
+				$ket .= "<br style='mso-data-placement:same-cell;'/>".$this->_get_dept_name($base, $rs->fields['current_dept_nr'], true);
 				$noid = $this->get_patient_bill_no($base, $rs->fields['bpid']);
 			}
 
@@ -4917,7 +4917,7 @@ if($penjamin=='1'){ //JKN / BPJS
 
 						if (!$rskcc->EOF) while (!$rskcc->EOF) {
 							$cc_number = substr($rskcc->fields['cc_number'], 0, -3) . 'xxx';
-							$ketcc .= $rskcc->fields['origin'].'<br>(Credit: '.$cc_number.')';
+							$ketcc .= $rskcc->fields['origin'].'<br style="mso-data-placement:same-cell;">(Credit: '.$cc_number.')';
 
 							$rskcc->MoveNext();
 						}
@@ -4931,7 +4931,7 @@ if($penjamin=='1'){ //JKN / BPJS
 
 						if (!$rskcc->EOF) while (!$rskcc->EOF) {
 							$cc_number = substr($rskcc->fields['cc_number'], 0, -3) . 'xxx';
-							$ketcc .= $rskcc->fields['origin'].'<br>(Debet: '.$cc_number.')';
+							$ketcc .= $rskcc->fields['origin'].'<br style="mso-data-placement:same-cell;">(Debet: '.$cc_number.')';
 
 							$rskcc->MoveNext();
 						}
@@ -4945,7 +4945,7 @@ if($penjamin=='1'){ //JKN / BPJS
 
 						if (!$rskcc->EOF) while (!$rskcc->EOF) {
 							$cc_number = substr($rskcc->fields['cc_number'], 0, -3) . 'xxx';
-							$ketcc .= $rskcc->fields['origin'].'<br>(Multipayment: '.$cc_number.')';
+							$ketcc .= $rskcc->fields['origin'].'<br style="mso-data-placement:same-cell;">(Multipayment: '.$cc_number.')';
 
 							$rskcc->MoveNext();
 						}
@@ -5068,7 +5068,7 @@ if($penjamin=='1'){ //JKN / BPJS
 		 	if ($penjamin == '0')
 				$ins = 0;
 
-			$ket_pay = $ketcc.'<br />'.$kett.'<br />'.$ketpk;
+			$ket_pay = $ketcc.'<br style="mso-data-placement:same-cell;"/>'.$kett.'<br style="mso-data-placement:same-cell;"/>'.$ketpk;
 
 			$tpl->assignDynamic('row', array(
 				'PBREAK'			=> $pbreak,
