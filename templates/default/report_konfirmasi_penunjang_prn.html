@@ -1,0 +1,93 @@
+<!-- START report_konfirmasi_penunjang_prn.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{TITLE}
+	</h2>
+
+	<table width="100%" class="bdr1 pad" border="1">
+		<thead>
+			<tr align="center">
+				<th width="5px">No.</th>
+				<th>{{Tgl Registrasi}}</th> 
+				<th>{{No Registrasi}}</th>
+				<th>{{Tipe Kunjungan}}</th>
+				<th>{{Kunjungan}}</th>
+				<th>{{No RM}}</th>
+				<th>{{Nama Pasien}}</th>
+				<th>{{Diagnosa}}</th>
+				<th>{{No SEP}}</th>
+				<th>{{Penjamin}}</th>
+				<th>{{Tipe Penunjang}}</th>
+				<th>{{No Order}}</th>
+				<th>{{Nama Pemeriksaan}}</th>
+				<th>{{Nominal Item (Rp)}}</th>
+				<th>{{Nominal Order (Rp)}}</th>
+				<th>{{Status Verifikasi}}</th>
+				<th>{{User Verifikasi}}</th>
+				<th>{{Waktu Verifikasi}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td width="5px">{no}</td>
+				<td>{reg_date}</td> 
+				<td>{no_reg}</td> 
+				<td>{tipe_kunjungan}</td> 
+				<td>{kunjungan}</td> 
+				<td>{norm}</td> 
+				<td>{nama}</td> 
+				<td>{diagnosa}</td> 
+				<td>{no_sep}</td> 
+				<td>{penjamin}</td> 
+				<td>{tipe_penunjang}</td> 
+				<td>{no_order}</td> 
+				<td>{bill_name}</td> 
+				<td align="right">{nominal}</td> 
+				<td align="right">{total_nominal}</td> 
+				<td>{status_verifikasi}</td>
+				<td>{user_verifikasi}</td> 
+				<td>{waktu_verifikasi}</td> 
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END report_konfirmasi_penunjang_prn.html -->

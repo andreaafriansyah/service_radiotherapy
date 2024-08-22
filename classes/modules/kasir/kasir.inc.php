@@ -263,11 +263,7 @@ class kasir extends modules
                         $base->getLang('Laporan Pasien Belum Tutup Kunjungan') => '?mod=kasir_controller&cmd=laporan_belum_tutup_kunjugan&' . MYSID,
                         $base->getLang('Laporan Belum Simpan Transaksi **')   => '?mod=kasir_report_unbill&' .MYSID,
                         $base->getLang('Laporan Outstanding Bill')   => '?mod=kasir_report_osbill&' .MYSID,
-                    )), 
-                    $base->getLang('Laporan Monitoring Kasir') => array('ap.png', array(
-                        $base->getLang('Laporan Pasien Belum Tutup Kunjungan') => '?mod=kasir_controller&cmd=laporan_belum_tutup_kunjugan&' . MYSID,
-                        $base->getLang('Laporan Belum Simpan Transaksi **')   => '?mod=kasir_report_unbill&' .MYSID,
-                        $base->getLang('Laporan Outstanding Bill')   => '?mod=kasir_report_osbill&' .MYSID,
+												$base->getLang('Laporan Konfirmasi Penunjang Medis Jaminan') => '?mod=pelayanan_jaminan_report_jangmed&cmd=report_konfirmasi_penunjang&is_bpjs=f&' . MYSID,
                     )), 
                     $base->getLang('Laporan Pasien Perjanjian') => array('ap.png', array(
                         $base->getLang('Jadwal Operasi') => '?mod=janji_operasi_kasir&ruang=ok&from=kasir&'. MYSID,
@@ -346,11 +342,7 @@ class kasir extends modules
                         $base->getLang('Laporan Pasien Belum Tutup Kunjungan') => '?mod=kasir_controller&cmd=laporan_belum_tutup_kunjugan&' . MYSID,
                         $base->getLang('Laporan Belum Simpan Transaksi **')   => '?mod=kasir_report_unbill&' .MYSID,
                         $base->getLang('Laporan Outstanding Bill')   => '?mod=kasir_report_osbill&' .MYSID,
-                    )), 
-                    $base->getLang('Laporan Monitoring Kasir') => array('ap.png', array(
-                        $base->getLang('Laporan Pasien Belum Tutup Kunjungan') => '?mod=kasir_controller&cmd=laporan_belum_tutup_kunjugan&' . MYSID,
-                        $base->getLang('Laporan Belum Simpan Transaksi **')   => '?mod=kasir_report_unbill&' .MYSID,
-                        $base->getLang('Laporan Outstanding Bill')   => '?mod=kasir_report_osbill&' .MYSID,
+												$base->getLang('Laporan Konfirmasi Penunjang Medis Jaminan') => '?mod=pelayanan_jaminan_report_jangmed&cmd=report_konfirmasi_penunjang&is_bpjs=f&' . MYSID,
                     )), 
                     $base->getLang('Laporan Pasien Perjanjian') => array('ap.png', array(
                         $base->getLang('Jadwal Operasi') => '?mod=janji_operasi_kasir&ruang=ok&from=kasir&'. MYSID,
