@@ -3598,10 +3598,17 @@ echo '</pre>';
 		$tambahan		= $this->get_var('tambahan', 'f');
 		$ifirm_id_tambahan	= $this->get_var('ifirm_id_tambahan', 'f');
 		$inputtime = $this->get_var('input_time', 'f'); 
-		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 		$firm_id_reg = $this->get_firm_id_by_reg($base, $regpid);
 		$keterangan_cetak 	= $this->get_var('keterangan_cetak');
-		$is_print_bpjs = $ifirm_id_tambahan == $ifirm_bpjs;
+		$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
+		if (in_array($ifirm_id_tambahan,$arr_ifirm_bpjs))
+    {
+			$is_print_bpjs = true;
+		}else{
+			$is_print_bpjs = false;
+		}
+//		$is_print_bpjs = $ifirm_id_tambahan == $ifirm_bpjs;
 
 		if($regpid !='' AND $bpid=='') {
 			$bpid_all = $base->dbGetOne("SELECT array(select bpid from bill_patient_row where regpid=$regpid group by bpid)");
