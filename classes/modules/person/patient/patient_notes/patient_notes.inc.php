@@ -651,6 +651,35 @@ LEFT JOIN person m ON (k.pid = m.pid)
 	}
 
 	}
+
+	function sub_crontab_save_final_askep($base) /*{{{*/
+	{
+		myprint_r('START OF FUNCTION "crontab_save_final_askep"');
+
+		$base->db->beginTrans();
+		$base->kcfg['soft_error'] = true;
+
+		$user_id = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
+		$ok = $base->dbQuery("UPDATE askep_data_list SET final_id = $user_id, final_time = now(), is_final = TRUE
+			WHERE adlid IN (
+				SELECT a.adlid FROM askep_data_list a
+				INNER JOIN regpatient b ON a.regpid = b.regpid
+				WHERE a.is_final IS NOT TRUE
+					AND b.is_discharged IS TRUE
+					AND AGE(now(), b.discharge_date) > INTERVAL '48 hours');");
+
+		echo('Error: ' . $base->db->errormsg());
+
+		if ($base->db->debug) {
+			$base->db->rollbackTrans();
+			echo('D.E.B.U.G');
+		} else {
+			$base->db->commitTrans();
+		}
+
+		myprint_r('END OF FUNCTION "crontab_save_final_askep"');
+		die();
+	} /*}}}*/
 	
 
 }
