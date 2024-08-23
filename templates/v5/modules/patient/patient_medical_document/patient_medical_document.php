@@ -1585,6 +1585,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 								'NAME_USER'     => $this->get_var("ext") == 't' ? '' : $base->dbGetone("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'"),
 								'VPEMFISIK'			=> '&nbsp;',
 								'VDIAG_AWAL'		=> '&nbsp;',
+								'VTGL_REGIS'        => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
     ));
 
             $this->_infors($base, $tpl);
@@ -2096,6 +2097,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 'disable_verif'     => ($rs->fields['is_verif'] == 't') ? 'style="pointer-events:none"' : '',
                 'REGPID'            => $regpid,
                 'MYJSON'            => $data_json,
+								'VTGL_REGIS'        => $regpid ? $base->dbGetOne("SELECT TO_CHAR(reg_date, 'DD-MM-YYYY') FROM regpatient WHERE regpid = ".$regpid) : '',
                 'PROFILE_HEADER'    => $this->get_var('only_form_askep', false) ? '' : _getProfilePasientHeader($base, $pid, $regnum, $jwt, $regpid),
                 'NAV'               => $this->get_var('only_form_askep', false) ? '' : _getNav($base, $pid, $regnum, $jwt, $regpid),
                 'class_nav'         => $this->get_var('only_form_askep', false) ? 'col-xs-12 col-sm-1 no-padding' : 'col-xs-12 col-sm-2 no-padding',

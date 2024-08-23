@@ -57,6 +57,9 @@ class pelayanan_jaminan extends Modules
     $menus = array(
       $base->getLang('Konfirmasi Penunjang BPJS') => array('setup.png', '?mod=pelayanan_jaminan_kasir&cmd=konfirmasi_penunjang_medis&' . MYSID),
       $base->getLang('Monitoring Perkiraan Tarif BPJS') => array('setup.png', '?mod=pelayanan_jaminan_inacbg&cmd=list_perkiraan_tarif&' . MYSID),
+      $base->getLang('Laporan') => array('setup.png', array(
+				$base->getLang('Laporan Konfirmasi Penunjang BPJS') => '?mod=pelayanan_jaminan_report_jangmed&cmd=report_konfirmasi_penunjang&is_bpjs=t&' . MYSID,
+			)),
     );
     $this->set_topmenu($menus,$tpl);
     $this->tpl =& $tpl;

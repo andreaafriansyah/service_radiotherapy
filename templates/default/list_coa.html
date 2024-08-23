@@ -13,6 +13,7 @@
 					<a class="btn btn-default" href="?mod=accounting&cmd=list_coa&coatid={VCOATID}&__submenu=0&{SID}"><span>{VCOATYPE} {VTYPECODE}</span></a>
 					<!-- END DYNAMIC BLOCK: coatype -->
 					<div style="float: right;">
+					<a href="#" onCLick="window.open('?mod=accounting_noheader&cmd=export_excel_coa_group&{SID}');" class="btn btn-default"><span>Export Excel</span></a> 
 					<a href="#" onCLick="NewWindow('?mod=accounting_noheader&cmd=add_coa&coatid={VCOATID}&{SID}','add_coa',690,380,'yes');" class="btn btn-default"><span>Add New COA</span></a> 
 					<a href="?mod=accounting&cmd=list_coa&show_invalid=t&coatid={VCOATID}&{SID}" class="btn btn-default"><span>Show Invalid Account</span></a>
 				</div>

@@ -1,0 +1,239 @@
+<!-- START report_konfirmasi_penunjang.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	form fieldset {
+		min-height: 55px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#ifirm_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+  $(document).ready(function () {
+		$("#legend-toggle").click(function () {
+			$("#legend").slideToggle();
+		});  
+  });
+</script>
+<script type="text/javascript">
+	function submitHandler(type) {
+		$('#mode').val(type);
+		let form = new URLSearchParams($('#frm').serialize());
+		form.set('mod', 'report_jangmed');
+
+		if (type == 'is_excel') window.open('cetak.php?'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+	}
+</script>
+
+<div id="legend">
+	<div class="legend-container">
+		<table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+			<tbody>
+				<tr>
+					<td>
+						<div class="messages info">
+<pre style="white-space: break-spaces; text-transform: none;">
+KONDISI AUTO APPROVE PENUNJANG MEDIS DENGAN PENJAMIN BPJS
+	I. RAWAT JALAN
+		1. Untuk order Laboratorium dengan total nominal tidak melebihi Rp 250.000
+		2. Untuk order Radiologi dengan total nominal tidak melebihi Rp 250.000
+		3. Untuk order Radiologi yang kategorinya bukan CT SCAN dan MRI
+		4. Untuk order Tim Rehab
+		5. Untuk order Hemodialisa mengikuti aturan 'AUTO APPROVE PENUNJANG MEDIS DENGAN PENJAMIN SELAIN BPJS' bagian Hemodialisa
+	II. RAWAT INAP
+		1. Mengikuti aturan 'AUTO APPROVE PENUNJANG MEDIS DENGAN PENJAMIN SELAIN BPJS'
+KONDISI AUTO APPROVE PENUNJANG MEDIS DENGAN PENJAMIN SELAIN BPJS
+	I. RAWAT JALAN
+		1. Untuk order Laboratorium mengikuti config 'lab_confirm_ranap_firm'
+		2. Untuk order Radiologi mengikuti config 'rad_confirm_ranap_firm'
+		3. Untuk order Tim Rehab mengikuti config 'rehab_confirm_ranap_firm'
+		3. Untuk order Hemodialisa mengikuti config 'hemo_confirm_ranap_firm'
+	II. RAWAT INAP
+		1. Untuk order Laboratorium mengikuti config 'lab_confirm_rajal_firm'
+		2. Untuk order Radiologi mengikuti config 'rad_confirm_rajal_firm'
+		3. Untuk order Tim Rehab mengikuti config 'rehab_confirm_rajal_firm'
+		3. Untuk order Hemodialisa mengikuti config 'hemo_confirm_rajal_firm'
+TAMBAHAN
+	I. Untuk tindakan Hemodialisa tidak langsung masuk billing karena harus ada aksi konfirmasi di Unit Terkait
+</pre>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" value="{mod}" />
+		<input type="hidden" name="cmd" value="report_konfirmasi_penunjang" />
+		<input type="hidden" id="is_bpjs" name="is_bpjs" value="{is_bpjs}" />
+		<input type="hidden" id="mode" name="mode" value="" />
+		<header>
+			{TITLE}
+			<a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan</a>
+		</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="thd">
+        <div>
+          <label class="float-fix">Tanggal Order</label>
+          <input class="float" style="width: 30%" type="text" size="12" name="tgl1" id="tgl1"  value="{tgl1}" readonly>
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+          <span class="float" style="width: 10%; text-align: center;">s/d</span>
+          <input class="float" style="width: 30%" type="text" size="12" name="tgl2" id="tgl2"  value="{tgl2}" readonly>
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Tipe Penunjang</label>
+          {VPENUNJANG}
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Penjamin</label>
+          {VPENJAMIN}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>Tipe Registrasi</label>
+          {VIS_INPATIENT}
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>No RM</label>
+          <input type="text" name="norm" placeholder="Contoh : 00-03-81-66" value="{norm}" class="form-control"/>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>No Reg</label>
+          <input type="text" name="noreg" value="{noreg}" placeholder="Contoh : 1704200107" class="form-control"/>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Nama Pasien</label>
+          <input type="text" name="nama" value="{nama}" placeholder="Contoh : ANANG WAHYUDI" class="form-control"/>
+        </div>
+      </fieldset>
+			<fieldset class="fth">
+        <div>
+          <label>No SEP</label>
+          <input type="text" name="no_sep" value="{no_sep}" class="form-control"/>
+        </div>
+      </fieldset>
+    </div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#mode').val('');" />
+		</footer>
+	</form>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th width="5px">No.</th>
+				<th>{{Tgl Registrasi}}</th> 
+				<th>{{No Registrasi}}</th>
+				<th>{{Tipe Kunjungan}}</th>
+				<th>{{Kunjungan}}</th>
+				<th>{{No RM}}</th>
+				<th>{{Nama Pasien}}</th>
+				<th>{{Diagnosa}}</th>
+				<th>{{No SEP}}</th>
+				<th>{{Penjamin}}</th>
+				<th>{{Tipe Penunjang}}</th>
+				<th>{{No Order}}</th>
+				<th>{{Nama Pemeriksaan}}</th>
+				<th>{{Nominal Item (Rp)}}</th>
+				<th>{{Nominal Order (Rp)}}</th>
+				<th>{{Status Verifikasi}}</th>
+				<th>{{User Verifikasi}}</th>
+				<th>{{Waktu Verifikasi}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td width="5px">{no}</td>
+				<td>{reg_date}</td> 
+				<td>{no_reg}</td> 
+				<td>{tipe_kunjungan}</td> 
+				<td>{kunjungan}</td> 
+				<td>{norm}</td> 
+				<td>{nama}</td> 
+				<td>{diagnosa}</td> 
+				<td>{no_sep}</td> 
+				<td>{penjamin}</td> 
+				<td>{tipe_penunjang}</td> 
+				<td>{no_order}</td> 
+				<td>{bill_name}</td> 
+				<td align="right">{nominal}</td> 
+				<td align="right">{total_nominal}</td> 
+				<td>{status_verifikasi}</td>
+				<td>{user_verifikasi}</td> 
+				<td>{waktu_verifikasi}</td> 
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="99" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- END report_konfirmasi_penunjang.html -->
