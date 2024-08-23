@@ -29309,6 +29309,108 @@ WHERE a.pplid = b.pplid AND a.is_valid IS TRUE $addsql";
 		</script>');
 	} /*}}}*/
 
+	function sub_export_excel_coa_group($base) /*{{{*/
+	{
+		header('content-type: application/vnd.ms-excel');
+		header('Content-Disposition: attachment; filename=export_excel_coa_with_group.xls');
+		$tpl = $base->_get_tpl('export_excel_coa_group.html');
+
+		$filename   = $base->kcfg['basedir']."/images/style.css";
+		$fd         = fopen ($filename, "r");
+		$css        = fread ($fd, filesize ($filename));
+		fclose ($fd);
+
+		$tpl->assign('STYLE.CSS', $css);
+		$this->no_format_money = true;
+
+		$tpl->assign(array(
+			'TITLE' => 'Masterdata COA dengan Grup COA',
+		));
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT
+				coaid as \"ID COA TERA\",
+				coatid as \"COA (1/2/3/4/5)\",
+
+				(CASE
+					WHEN allow_post = 'f' THEN 'Yes'
+					WHEN allow_post = 't' THEN 'No'
+					END) as \"HEADER COA (Y/N)\",
+
+				coacode as \"COA CODE\",
+				coaname as \"COA NAME\",
+
+				(CASE
+					WHEN default_debet = 'f' THEN 'Credit'
+					WHEN default_debet = 't' THEN 'Debet'
+					END) as \"Db / Cr\",
+
+				(CASE
+					WHEN period_reset = 'f' THEN 'No'
+					WHEN period_reset = 't' THEN 'Yes'
+					END) as \"PL Account (Y/N)\",
+
+				(CASE
+					WHEN is_manual = 'f' THEN 'No'
+					WHEN is_manual = 't' THEN 'Yes'
+					END) as \"Manual Jurnal (Y/N)\",
+
+				(CASE
+					WHEN is_valid = 'f' THEN 'No'
+					WHEN is_valid = 't' THEN 'Yes'
+					END) as \"Is Valid (Y/N)\",
+
+				(CASE
+					WHEN is_ar_emp = 'f' THEN 'No'
+					WHEN is_ar_emp = 't' THEN 'Yes'
+					END) as \"Settelment Piutang Pegawai (Y/N)\",
+
+				(CASE
+					WHEN use_petty_cash = 'f' THEN 'No'
+					WHEN use_petty_cash = 't' THEN 'Yes'
+					END) as \"Use in Petty Cash (Y/N)\",
+
+				(CASE
+					WHEN is_akun_penunjang = 'f' THEN 'No'
+					WHEN is_akun_penunjang = 't' THEN 'Yes'
+					END) as \"Is Akun Penunjang (Y/N)\",
+
+				 b.coagroup as \"Group COA\"
+
+			FROM gl_coa a
+				LEFT JOIN gl_coagroup b ON (a.coagid = b.coagid)
+				ORDER BY coacode ASC";
+		$rs = $base->dbQuery($sql);
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		$tpl->defineDynamicBlock('th');
+		$keys = array_keys($rs->fields);
+		foreach($keys as $i => $key) {
+			$tpl->assignDynamic('th', array(
+				'TH' => $key,
+			));
+			$tpl->parseConcatDynamic('th');
+		}
+
+		$tpl2 =& $tpl->defineDynamicBlock('row');
+		$tpl3 =& $tpl2->defineDynamicBlock('row_td');
+
+		while (!$rs->EOF) {
+			foreach($keys as $i => $key) {
+				$tpl2->assignDynamic('row_td', array(
+					'TD' => $rs->fields[$key],
+				));
+				$tpl2->parseConcatDynamic('row_td');
+			}
+			$tpl->parseConcatDynamic('row');
+			$tpl3->emptyparsedpage();
+			$rs->moveNext();
+		}
+
+		$this->tpl = $tpl;
+
+	} /*}}}*/
+
 }
 // vim: sw=2 ts=2 foldmethod=marker cindent
 ?>
