@@ -463,6 +463,8 @@ function calc_qty(x, satuan, racikan=false)
     cek = cek0.split('dd');
     console.log('2. kode_signa:'+ kode_signa + ' len:' + cek.length);
 
+		if (kode_signa == 'S.U.C') kode_signa = '1dd1';
+
     if ( kode_signa )
     {
       console.log('3. masuk sini');

@@ -1225,6 +1225,11 @@ $rsp = $base->dbquery($sqlp);
                 );
             }
 
+						if ($final == 't') {
+							$rec['final_id'] = $this->S['userdata']->pid;
+							$rec['final_time'] = 'now()';
+						}
+
             //myprint_r($rec);
 
             if ($adlid != 0)
