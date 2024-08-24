@@ -1,60 +1,38 @@
 <!-- START: doctor_unschedule.html -->
-
-<script language="javascript">
-	function chkform_addform (frm)
-	{
-		var jam_awal = parseInt(frm.hour_start.value);
-		var jam_akhir = parseInt(frm.hour_end.value);
-		var menit_awal = parseInt(frm.minute_start.value);
-		var menit_akhir = parseInt(frm.minute_end.value);
-		
-		if($('select[name="pid"]').val() === $('select[name="pid_change"]').val()){
-			alert('Dokter Cuti dan Dokter Pengganti Tidak boleh sama.')
-			return false
-		}
-
-		if (jam_awal > jam_akhir)
-		{
-			alert('Perioda mulai tidak boleh lebih besar dari Perioda selesai !');
-			frm.hour_start.focus();
-			frm.hour_start.style.backgroundColor = 'wheat';
-			return false;
-		}
-
-		if (jam_awal == jam_akhir)
-		{
-		   	if (menit_awal > menit_akhir)
-			{
-				alert('Perioda mulai tidak boleh lebih besar dari Perioda selesai !');
-		   		frm.minute_start.focus();
-		   		frm.minute_start.style.backgroundColor = 'wheat';
-		   		return false;
-			}
-		}
-
-		if (pid.options[pid.selectedIndex].value == '')
-		{
-	  	   alert('Harap memilih dokter !');
-		   pid.focus();
-		   pid.style.backgroundColor = 'wheat';
-		   return false;
-		}
-
-
-		return true
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
 	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('select[name="pid"], select[name="pid_change"]').select2({
+			dropdownPosition: 'below',
+			width: '100%',
+		});
+	});
 </script>
 
-<center>{ERRORMSG}</center>
-
 <div class="general-container">
-	<form name="frm" method="POST" action="?mod=doctor_unschedule_act" onsubmit="return chkform_addform(this);" class="forms">
-		<input type="hidden" name="act" value="add" />
-		<input type="hidden" name="pid" value="{VPID}" />
+	<form name="frm" method="GET" action="index.php" class="forms">
+		<input type="hidden" name="mod" value="doctor_unschedule" />
+		<header>{Pembatalan_Jadwal_Dokter}</header>
 
-        <header>{Pembatalan_Jadwal_Dokter}</header>
-
-        <div class="padding-10 form-bg">
+		<div class="padding-10 form-bg">
 			<fieldset class="hlf">
 				<div>
 					<label>{NAMA_DOKTER}</label>
@@ -72,49 +50,36 @@
 			<fieldset class="egh">
 				<div>
 					<label class="float-fix">{Perioda_Tanggal}</label>
-                    <select name="d" class="float" style="width: 8%;">{DAYS}</select>
-                    <select name="m" class="float" style="width: 17%;">{MONTHS}</select>
-                    <select name="y" class="float" style="width: 10%;">{YEARS}</select>
-                    
-                    <select name="hour_start" class="float" style="width: 5%;">{OPT_HOUR}</select>
-                    <select name="minute_start" id="minute_start" class="float" style="width: 5%;">{OPT_MINUTE_S}</select>
+					<select name="d" class="float" style="width: 8%;">{DAYS}</select>
+					<select name="m" class="float" style="width: 17%;">{MONTHS}</select>
+					<select name="y" class="float" style="width: 10%;">{YEARS}</select>
 
-                    <span class="float" style="width: 8%; text-align: center;">{Sampai}</span>
+					<select name="hour_start" class="float" style="width: 5%;">{OPT_HOUR}</select>
+					<select name="minute_start" id="minute_start" class="float" style="width: 5%;">{OPT_MINUTE_S}</select>
 
-                    <select name="d2" class="float" style="width: 8%;">{DAYS2}</select>
-                    <select name="m2" class="float" style="width: 17%;">{MONTHS2}</select>
-                    <select name="y2" class="float" style="width: 10%;">{YEARS2}</select>
-                    
-                    <select name="hour_end" class="float" style="width: 5%;">{OPT_HOUR_E}</select>
-                    <select name="minute_end" id="minute_end" class="float" style="width: 5%;">{OPT_MINUTE_E}</select>
+					<span class="float" style="width: 8%; text-align: center;">{Sampai}</span>
+
+					<select name="d2" class="float" style="width: 8%;">{DAYS2}</select>
+					<select name="m2" class="float" style="width: 17%;">{MONTHS2}</select>
+					<select name="y2" class="float" style="width: 10%;">{YEARS2}</select>
+
+					<select name="hour_end" class="float" style="width: 5%;">{OPT_HOUR_E}</select>
+					<select name="minute_end" id="minute_end" class="float" style="width: 5%;">{OPT_MINUTE_E}</select>
 				</div>
 			</fieldset>	
-
-			<!--fieldset class="fth">
-				<div>
-					<label class="float-fix">{Perioda_Jam}</label>
-                    <select name="hour_start" class="float" style="width: 20%;">{OPT_HOUR}</select>
-                    <select name="minute_start"  id="minute_start" class="float" style="width: 20%;">{OPT_MINUTE_S}</select>
-
-                    <span class="float" style="width: 20%; text-align: center;">{JAM_AKHIR}</span>
-
-                    <select name="hour_end" class="float" style="width: 20%;">{OPT_HOUR_E}</select>
-                    <select name="minute_end"  id="minute_end" class="float" style="width: 20%;">{OPT_MINUTE_E}</select>
-                </div>
-			</fieldset-->
 
 			<fieldset class="hlf">
 				<div>
 					<label>{ALASAN_CUTI}</label>
-					<input type="text" name="alasan_cuti" id="alasan_cuti" />
+					<input type="text" name="alasan_cuti" id="alasan_cuti" value="{VALASAN_CUTI}" />
 				</div>
 			</fieldset>
-        </div>
+		</div>
 
-        <footer>
-	        <input type="submit" name="simpan" value="{Simpan Pembatalan}" class="btn btn-default" />
-	        <input type="button" name="cancel" value="{Batal}" class="btn btn-primary" />
-        </footer>
+		<footer>
+			<input type="button" name="btna" value="Tambah" class="btn btn-default" onclick="window.location.assign('index.php?mod=doctor_unschedule_cmd&cmd=doctor_unschedule_add');" />
+			<input type="submit" name="btns" value="Cari" class="btn btn-primary" />
+		</footer>
 	</form>
 
     <!-- <div class="tableTitle">{List_Pembatalan_Jadwal_Dokter}</div> -->
