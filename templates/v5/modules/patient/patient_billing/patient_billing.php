@@ -53,7 +53,9 @@
             $is_askes = $this->check_firm_is_askes($base, $ifirm_id);
             $fgid = $this->get_patient_fgid($base, $regpid);
 
-            $ifirm_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+            // $ifirm_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+            $ifirm_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+
             $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
 
             $sql_kelas_inacbg = "SELECT b.class_name, b.hcid
