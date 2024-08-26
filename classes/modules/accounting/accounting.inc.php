@@ -17810,7 +17810,7 @@ WHERE src.tahun=$year
 
     //List coa asset ::info k. ervil semua coa yg ada di kategory asset ::OMNI by roh
     $addsql .= " AND a.coaid NOT IN (
-        SELECT coaid_fa FROM fixed_asset_category WHERE coaid_fa IS NOT NULL UNION ALL
+       -- SELECT coaid_fa FROM fixed_asset_category WHERE coaid_fa IS NOT NULL UNION ALL
         SELECT coaid_accumulated FROM fixed_asset_category WHERE coaid_accumulated IS NOT NULL UNION ALL
         SELECT coaid_depreciation FROM fixed_asset_category WHERE coaid_depreciation IS NOT NULL
       )";
@@ -25060,7 +25060,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
         $tpl->Assign('print','');
         $tableTitle = 'tableTitle';
         header('content-type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment; filename=print_laporan_ppn_masukan.xls');
+				if($r_type=='2' || $r_type=='3')
+          header('Content-Disposition: attachment; filename=print_laporan_ppn_masukan.xls');
+        else
+        	header('Content-Disposition: attachment; filename=print_laporan_ppn_masukan.xls');
         
         $filename   = $base->kcfg['basedir']."/images/style.css";
         $fd         = fopen ($filename, "r");
@@ -25135,6 +25138,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
             'VSUBLED'           => $this->get_var('subled'),
             'VRTYPE'            => $this->get_var('r_type'),
             'VCOID'             => $this->get_var('coid'),
+						'VNOREG'            => $this->get_var('noreg'),
 		
             ));
 
@@ -25331,9 +25335,9 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 			$ppn = $rs->fields['debet'] - $rs->fields['credit'];
 			$subtot = $dpp + $ppn;
 
-			$totdpp += $dpp;
+			//$totdpp += $dpp;
 			$totppn += $ppn;
-			$totall += $subtot;
+			//$totall += $subtot;
 
 			$tot_pendapatannya += $rs->fields['pendapatan'];
 			$tot_selisihnya += $rs->fields['selisih'];
@@ -25342,6 +25346,15 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 
 			$dpp_in = $rs->fields['dpp'];
 			$total_in = $dpp_in + $ppn;
+
+			if($r_type == '2'){
+        $totdpp += $dpp_in;
+        $totall += $total_in;
+      }else{
+        $totdpp += $dpp;
+        $totall += $subtot;
+      }
+
 
 			$tpl->assignDynamic('row',array(
 				'VNO'	=> $vno++,
@@ -25403,7 +25416,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 		//$tpl->parseConcatDynamic('row');
 
 		$tpl->assign(array(
-			'TDPP' => $this->format_money($base,$totdpp),
+			'TDPP' => $this->format_money($base,ceil($totdpp)),
 			'TPPN' => $this->format_money($base,$totppn),
 			'TTOTAL' => $this->format_money($base,$totall),
 			'VTOT_PENDAPATAN' => $this->format_money($base,$tot_pendapatannya),
