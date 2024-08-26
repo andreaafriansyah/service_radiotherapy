@@ -1368,7 +1368,7 @@ class Doctor extends Modules
   function sub_pop_doctor_schedule($base)/*{{{*/
   {
 
-  //	$base->db->debug=true;
+  	// if ($this->S['userdata']->pid == 1) $base->db->debug=true;
   	$tpl = $base->_get_tpl('pop_doctor_schedule.html');
     $d = new dateparse;
     $act = $this->get_var('act', 0);
@@ -1513,6 +1513,12 @@ class Doctor extends Modules
       $num_dsid = $base->dbGetOne($sqc);
       if($num_dsid == 0){
 				$ok = TRUE;
+
+				$ok = $base->dbQuery("INSERT INTO doctor_schedule_backup
+					SELECT nextval('doctor_schedule_backup_dsbid_seq'), {$this->S['userdata']->pid}, now(), 'edit-jadwal-dokter', *
+					FROM doctor_schedule
+					WHERE dsid = {$dsid_new}");
+
         $sql = "SELECT * FROM doctor_schedule WHERE dsid=".$dsid_new;
         $rs = $base->dbquery($sql);
         $sqli = $base->db->getUpdateSQL($rs,$rec);
@@ -1613,6 +1619,11 @@ class Doctor extends Modules
       }else{
 
       	$data_db = $base->dbQuery("SELECT * FROM doctor_schedule WHERE dsid = ".$dsid_new);
+
+				$ok = $base->dbQuery("INSERT INTO doctor_schedule_backup
+					SELECT nextval('doctor_schedule_backup_dsbid_seq'), {$this->S['userdata']->pid}, now(), 'delete-jadwal-dokter', *
+					FROM doctor_schedule
+					WHERE dsid = {$dsid_new}");
 
       	$sqli = "delete from doctor_schedule where dsid=".$dsid_new;
 				$ok = $base->dbQuery($sqli);

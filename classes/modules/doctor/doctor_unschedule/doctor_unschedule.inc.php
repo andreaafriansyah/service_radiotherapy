@@ -27,6 +27,11 @@ class doctor_unschedule extends Doctor
 		$d2 = $this->get_var('d2', date('d'));
 		$m2 = $this->get_var('m2', date('m'));
 		$y2 = $this->get_var('y2', date('Y'));
+		$alasan_cuti = $this->get_var('alasan_cuti');
+		$hour_start = $this->get_var('hour_start', 00);
+		$minute_start = $this->get_var('minute_start', 01);
+		$hour_end = $this->get_var('hour_end', 23);
+		$minute_end = $this->get_var('minute_end', 59);
 
 		$sqj = "SELECT a.weekday, a.start_hour || ' - ' || a.end_hour AS poe, a.dsid, b.name_formal, b.dept_location
 				FROM doctor_schedule a
@@ -55,10 +60,17 @@ class doctor_unschedule extends Doctor
 			}
 		}
 
+		$addSQL = " AND (a.mulai, a.akhir) OVERLAPS (make_timestamp($y, $m, $d, $hour_start, $minute_start, 00), make_timestamp($y2, $m2, $d2, $hour_end, $minute_end, 59))";
+		if ($pid != '') $addSQL .= " AND a.pid = $pid";
+		if ($pid_change != '') $addSQL .= " AND a.pid_change = $pid_change";
+		if ($alasan_cuti != '') $addSQL .= " AND a.alasan_cuti ILIKE '%$alasan_cuti%'";
+
 		$sql = "SELECT a.create_id, a.duid, a.pid, a.mulai, a.akhir, b.name_real, a.pid_change, a.alasan_cuti, c.name_real AS dokter_pengganti
 				FROM doctor_unschedule a
 				JOIN person b ON b.pid = a.pid
 				JOIN person c ON c.pid = a.pid_change
+				WHERE 1=1
+					{$addSQL}
 				ORDER BY a.duid DESC";
 		$rs	= $base->dbQuery($sql);
 
@@ -175,6 +187,134 @@ class doctor_unschedule extends Doctor
 			'DAYS2'  						=> $dp->get_combo_option_date($d2),
 			'MONTHS2'						=> $dp->get_combo_option_month_long($m2),
 			'YEARS2' 						=> $dp->get_combo_option_year($y2, date('Y') - 5, date('Y') + 1),
+			'OPT_HOUR'						=> $dp->get_combo_option_hour($hour_start),
+			'OPT_HOUR_E'						=> $dp->get_combo_option_hour($hour_end),
+			'OPT_MINUTE_S'					=> $dp->get_combo_option_minute($minute_start),
+    		'OPT_MINUTE_E'					=> $dp->get_combo_option_minute($minute_end),
+			'SID'							=> MYSID,
+			'VALASAN_CUTI' => $alasan_cuti,
+		));
+
+	  	$this->tpl = $tpl;
+	} /*}}}*/
+
+	function sub_doctor_unschedule_add($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('doctor_unschedule_add.html');
+
+		$dp = New DateParse;
+		$tpl->defineDynamicBlock('row');
+		$pid = @intval($this->get_var('pid'));
+		$pid_change = @intval($this->get_var('pid_change'));
+
+		// Set tanggal
+		$d = $this->get_var('d', date('d'));
+		$m = $this->get_var('m', date('m'));
+		$y = $this->get_var('y', date('Y'));
+		$d2 = $this->get_var('d2', date('d'));
+		$m2 = $this->get_var('m2', date('m'));
+		$y2 = $this->get_var('y2', date('Y'));
+
+		$sqj = "SELECT a.weekday, a.start_hour || ' - ' || a.end_hour AS poe, a.dsid, b.name_formal, b.dept_location
+				FROM doctor_schedule a
+				LEFT JOIN department b ON a.did = b.did
+				WHERE a.pid = $pid
+				ORDER BY weekday";
+		$rj = $base->dbQuery($sqj);
+
+		if (!$rj->EOF)
+		{
+			$onClick = array();
+			while (!$rj->EOF)
+			{
+				$name_formal[0] = $rj->fields['name_formal'];
+				$dept_location[0] = $rj->fields['dept_location'];
+
+				if ($curr_wd != $rj->fields['weekday'])
+				{
+					$curr_wd = $rj->fields['weekday'];
+					$onClick[$rj->fields['weekday']] = $rj->fields['poe'];
+				}
+				else
+					$onClick[$rj->fields['weekday']] .= '<br>'.$rj->fields['poe'];
+
+				$rj->MoveNext();
+			}
+		}
+
+		$str = "".$base->getLang('Anda Belum memilih dokter')."..";
+		if ($pid != '') $str = "".$base->getLang('Tidak Ada Cuti')."";
+
+		$sql = "SELECT a.nama, a.pid FROM list_dokter a WHERE is_discharged = 'f' ORDER BY LOWER(a.nama)";
+		$rs2 = $base->dbQuery($sql);
+		$rs3 = $base->dbQuery($sql);
+
+		$onclick = " onChange=\"window.location.replace('?mod=doctor_unschedule&pid='+pid.options[pid.selectedIndex].value+'&".MYSID."');\"";
+		$onclick = "";
+		$alldoctor = $rs2->GetMenu2('pid', $pid, true, 0, 0, "$onclick");
+
+		// BEGIN HAEKAL : 16 Nobember 2007
+		#$doctor_berubah = $rs3->getMenu2('pid_change',$this->get_var('pid_change'),true,0,0,"class=\"textbox\" style=\"width:200\" onChange=\"window.location.replace('?mod=doctor_unschedule&pid_change=' + this.value + '&".MYSID."');\"");
+		$doctor_berubah = $rs3->getMenu2('pid_change', $pid_change, true, 0, 0, "");
+
+		$sqshce = "SELECT b.name_real || ' [' || (CASE WHEN a.weekday = 0 THEN 'Sunday'
+							WHEN a.weekday = 1 THEN 'Monday'
+	                        WHEN a.weekday = 2 THEN 'Tuesday'
+	                        WHEN a.weekday = 3 THEN 'Wednesday'
+	                        WHEN a.weekday = 4 THEN 'Thursday'
+	                        WHEN a.weekday = 5 THEN 'Friday'
+	                        ELSE 'Saturday'
+	                        END) || ' : ' || a.start_hour || '-' || a.end_hour || ']',
+                    	a.dsid
+                    FROM doctor_schedule a
+                    JOIN person b ON b.pid = a.pid
+                    WHERE a.pid = ".@intval($pid_change);
+		$sche = $base->dbQuery($sqshce);
+		$docsche = $sche->getMenu2('dsid_change', '', true, 0, 0, "");
+		// END HAEKAL : 16 Nobember 2007
+
+		$tpl->assign(array(
+			'TITLE'							=> '',
+			'NAMA_DOKTER'					=> $base->getlang('Nama Dokter'),
+			'DOKTER_PENGGANTI'				=> $base->getlang('Dokter Pengganti'),
+			'SELDOC'						=> $alldoctor,
+			'SELDOCGANTI'					=> $doctor_berubah,
+			'SELSCHE'						=> $docsche,
+			'ERRORMSG'						=> $this->page_msg,
+			'VPID'							=> $this->get_var('pid'),
+			'Pembatalan_Jadwal_Dokter'		=> $base->getlang('Cuti Dokter'),
+			'Dokter'						=> $base->getlang('Dokter'),
+			'POLIKLINIK'					=> $base->getlang('POLIKLINIK'),
+			'RUANG'							=> $base->getlang('RUANG'),
+			'List_Pembatalan_Jadwal_Dokter'	=> $base->getlang('List Cuti Dokter'),
+			'No'							=> $base->getlang('No'),
+			'Tanggal_mulai'					=> $base->getlang('Tanggal Mulai'),
+			'Tanggal_Akhir'					=> $base->getlang('Tanggal Akhir'),
+			'Jam_Mulai'						=> $base->getlang('Jam Mulai'),
+			'Jam_akhir'						=> $base->getlang('Jam Akhir'),
+			'Perioda_Tanggal'				=> $base->getlang('Perioda Tanggal'),
+			'Perioda_Jam'					=> $base->getlang('Perioda Jam'),
+			'ALASAN_CUTI'					=> $base->getlang('Alasan Cuti'),
+			'Sampai'						=> $base->getlang('Sampai'),
+			'Simpan Pembatalan'				=> $base->getlang('Simpan Cuti'),
+			'Batal'							=> $base->getlang('Batal'),
+			'NAMA'							=> $name_formal[0],
+			'R'								=> $dept_location[0],
+			'SENIN'							=> $onClick[1] != '' ? $onClick[1] : '-',
+			'SELASA'						=> $onClick[2] != '' ? $onClick[2] : '-',
+			'RABU'							=> $onClick[3] != '' ? $onClick[3] : '-',
+			'KAMIS'							=> $onClick[4] != '' ? $onClick[4] : '-',
+			'JUMAT'							=> $onClick[5] != '' ? $onClick[5] : '-',
+			'SABTU'							=> $onClick[6] != '' ? $onClick[6] : '-',
+			'BGC'							=> '#ADC2B3',
+			'VNAMA_DOKTER'					=> $this->_get_doctor_name($base, @intval($pid)),
+			'JAM_AKHIR'						=> $base->getlang('Sampai'),
+        	'DAYS'   						=> $dp->get_combo_option_date($d),
+			'MONTHS' 						=> $dp->get_combo_option_month_long($m),
+			'YEARS'  						=> $dp->get_combo_option_year($y, date('Y') - 5, date('Y') + 1),
+			'DAYS2'  						=> $dp->get_combo_option_date($d2),
+			'MONTHS2'						=> $dp->get_combo_option_month_long($m2),
+			'YEARS2' 						=> $dp->get_combo_option_year($y2, date('Y') - 5, date('Y') + 1),
 			'OPT_HOUR'						=> $dp->get_combo_option_hour(),
 			'OPT_HOUR_E'						=> $dp->get_combo_option_hour(23),
 			'OPT_MINUTE_S'					=> $dp->get_combo_option_minute(01),
@@ -182,7 +322,7 @@ class doctor_unschedule extends Doctor
 			'SID'							=> MYSID
 		));
 
-	  	$this->tpl = $tpl;
+		$this->tpl = $tpl;
 	} /*}}}*/
 
 	function sub_doctor_unschedule_act($base)//*{{{*//
@@ -220,7 +360,7 @@ class doctor_unschedule extends Doctor
 		{
 			die('<script language="javascript">
 				alert(\'Cuti tidak bisa diproses, sudah ada pasien perjanjian diperiode cuti !!!\')
-					window.location.replace(\'?mod=doctor_unschedule&'.MYSID.'\');
+					window.location.replace(\'?mod=doctor_unschedule_cmd&cmd=doctor_unschedule_add&'.MYSID.'\');
 				</script>');
 		}
 
@@ -231,7 +371,7 @@ class doctor_unschedule extends Doctor
 		{
 			die('<script language="javascript">
 				alert(\'Cuti tidak bisa diproses, sudah ada pasien registrasi diperiode cuti !!!\')
-					window.location.replace(\'?mod=doctor_unschedule&'.MYSID.'\');
+					window.location.replace(\'?mod=doctor_unschedule_cmd&cmd=doctor_unschedule_add&'.MYSID.'\');
 				</script>');
 		}
 		
@@ -279,7 +419,7 @@ class doctor_unschedule extends Doctor
 		{
 			$this->page_msg = "Kesalahan Insert data ! ($sql || $sql_add ||".$this->get_var('act')." ||".$this->get_var('submit').")";
 			if($aksi=='jadwal') die('<script language="javascript">window.location.replace(\'?mod=doctor_schedule_list_today_kel&did='.$did.'&currYear='.$y.'&currMonth='.$m.'&currDay='.$d.'&'.MYSID.'\');</script>');
-			else die('<script language="javascript">window.location.replace(\'?mod=doctor_unschedule&'.MYSID.'\');</script>');
+			else die('<script language="javascript">window.location.replace(\'?mod=doctor_unschedule_cmd&cmd=doctor_unschedule_add&'.MYSID.'\');</script>');
 			return;
 		}else{
 			if($aksi=='jadwal') die('<script language="javascript">window.location.replace(\'?mod=doctor_schedule_list_today_kel&did='.$did.'&currYear='.$y.'&currMonth='.$m.'&currDay='.$d.'&'.MYSID.'\');</script>');

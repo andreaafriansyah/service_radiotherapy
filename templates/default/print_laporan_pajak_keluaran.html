@@ -1,5 +1,19 @@
 <!-- print_overiew_ledger_bs -->
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<script language="javascript">
+//by cv 130715
+function to_excel()
+{
+    link = '&startdate='+$("#startdate").val()+'&enddate='+$("#enddate").val();
+    link += '&noreg='+$("#noreg").val();
+
+    window.location.replace('?mod=accounting_noheader&cmd=popup_laporan_pajak&account=MY_PPN_KELUAR&is_excel=t'+link);
+
+    $("#print").val('');
+    $("#xls").val('');
+}
+</script>
+
 <html>
 <head>
 <title>Sistem Informasi Rumah Sakit</title>
@@ -18,7 +32,12 @@
 <body>
 <div class="print_function" id="divButtons">
     <input type="button" value="Print"  onClick="window.print();">
-    <input type="button" value="Close" onClick="JavaScript:window.close();"><input name="id_show" id="id_show" type="hidden" value="n" />
+		<input type="button" value="Excel"  onClick="to_excel();"/>
+    <input type="button" value="Close" onClick="JavaScript:window.close();">
+		<input name="id_show" id="id_show" type="hidden" value="n" />
+		<input type="hidden" name="startdate" id="startdate" value="{STARTDATE}" />
+    <input type="hidden" name="enddate" id="enddate" value="{ENDDATE}" />
+    <input type="hidden" name="noreg" id="noreg" value="{VNOREG}" />
 </div>
 
 <div class="print">
