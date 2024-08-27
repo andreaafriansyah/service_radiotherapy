@@ -42,6 +42,14 @@ var RegistrationDetail = {
       NewWindow('cetak.php?mod=patient_printpopup&cmd=print_label_rm&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 600, 400, 'yes');
 		});
 
+    $(document).off('click', '#label_tracer_rshb').on('click', '#label_tracer_rshb', function(){
+      NewWindow('cetak.php?mod=patient_printpopup&cmd=print_tracer_v2&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 600, 400, 'yes');
+    });
+
+    $(document).off('click', '#label_rm_v2').on('click', '#label_rm_v2', function(){
+      NewWindow('cetak.php?mod=patient_printpopup&cmd=print_label_rm_v2&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 600, 400, 'yes');
+    });
+
 		$(document).off('click', '#label_rm_pdf').on('click', '#label_rm_pdf', function(){
       NewWindow('cetak.php?mod=patient_printpopup&cmd=label_rm_pdf&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 600, 400, 'yes');
 		});
@@ -49,6 +57,10 @@ var RegistrationDetail = {
 		$(document).off('click', '#label_rm_pdf_2').on('click', '#label_rm_pdf_2', function(){
       NewWindow('cetak.php?mod=patient_printpopup&cmd=label_rm_pdf_2&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 600, 400, 'yes');
 		});
+
+    $(document).off('click', '#label_rm_pdf_3').on('click', '#label_rm_pdf_3', function(){
+      NewWindow('cetak.php?mod=patient_printpopup&cmd=label_rm_pdf_3&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 600, 400, 'yes');
+    });
 
   //[TID: 57596]<
 		$(document).off('click', '#label_rm').on('click', '#label_rm', function(){
