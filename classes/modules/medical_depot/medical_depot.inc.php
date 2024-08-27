@@ -6759,6 +6759,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 									AND DATE(xx.trans_date) < '$tgl1'
 									AND xx.kode_brg IS NOT NULL AND xx.kode_gk IS NOT NULL AND xx.vol IS NOT NULL 
 									AND xx.kode_satuan IS NOT NULL AND xx.reff_date IS NOT NULL
+									AND xx.kode_gk=$kode_gk
 									----AND   ( SUBSTRING(xx.log_data,1,7)<>'HD_ADM:'  OR xx.log_data ISNULL or SUBSTRING(xx.log_data,1,3)<>'HD:')
 								GROUP BY xx.kode_brg, zz.nama_brg, zz.kel_brg, zz.kode_satuan 
 								ORDER BY zz.nama_brg 
@@ -6839,6 +6840,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                           AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.kode_satuan IS NOT NULL 
                           AND aa.reff_date IS NOT NULL AND aa.vol IS NOT NULL
                           AND DATE(aa.trans_date) <= date('$tgl2')
+													AND aa.kode_gk=$kode_gk
                           ----AND   ( SUBSTRING(aa.log_data,1,7)<>'HD_ADM:'  OR aa.log_data ISNULL or SUBSTRING(aa.log_data,1,3)<>'HD:') 
                           $addsqlnya
                         GROUP BY aa.kode_brg, cc.nama_brg, cc.kel_brg,  cc.kode_satuan, cc.kode_golbrg, xx.golongan, komoditi, material
@@ -6851,7 +6853,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 								, cc.nama_rak
 	      		ORDER BY cc.nama_brg";
     }
-
+//myprint_r($sql);die();
     
 
       if ($h1 == 't') 
@@ -7048,6 +7050,72 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                       	      SUM(x.adj) as alladj
 			   FROM (".$sqlnew.") x ";
 			//echo "<pre>$sqlc</pre>";
+			$sqlc = "SELECT SUM(x.amount_awal) as tvawalamount,
+                                SUM(x.masuk_amount) as tvinamount,
+                                SUM(COALESCE(x.keluaramount,0)) as keluaramount,
+                                SUM(COALESCE(x.masukamount,0)) as masukamount,
+                                SUM(COALESCE(x.adjamount,0)) as adjamount,
+                                SUM(x.keluar_amount) as tvoutamount,
+                                SUM(x.adj_amount) as tvadjamount,
+                                SUM(x.amount) as tvamount,
+                                SUM(x.awal) as allawal,
+                                SUM(x.masuk) as allmasuk,
+                                SUM(x.keluar) as allkeluar,
+                                SUM(x.adj) as alladj
+                                FROM (
+                                     SELECT
+                                        COALESCE(ROUND(CASE WHEN y.tots != 0
+                                        THEN y.wacc_pergerakan * (y.masuk * 1)
+                                        WHEN y.pergerakan_wac != 0
+                                        THEN (y.masuk * y.wac_awal) + y.pergerakan_wac
+                                        WHEN y.pergerakan_wac = 0
+                                        THEN y.masuk_amount
+                                        END),0) as masukamount,
+                                        COALESCE(ROUND(CASE WHEN y.tots != 0
+                                        THEN y.wacc_pergerakan * (y.keluar * 1)
+                                        WHEN y.pergerakan_wac != 0
+                                        THEN y.wac_awal * (y.keluar *1)
+                                        WHEN y.pergerakan_wac = 0 THEN
+                                        (CASE
+                                                WHEN (CASE WHEN ((y.masuk * y.wac_awal) + y.pergerakan_wac) = 0 AND y.masuk > 0
+                                                THEN y.masuk_amount
+                                                ELSE ((y.masuk * y.wac_awal) + y.pergerakan_wac) END) = 0
+                                                AND y.keluar < 0 AND y.adj > 0
+                                                THEN y.keluar * (y.adj_amount / y.adj)
+                                                WHEN (y.wac_awal * (y.keluar *1)) = 0 AND y.keluar < 0
+                                                THEN (CASE WHEN y.masuk = y.keluar
+                                                THEN (-1 * (y.masuk * y.wac_awal) + y.pergerakan_wac)
+                                                ELSE y.wacnew * y.keluar
+                                                END)
+                                                ELSE y.keluar_amount*-1
+                                        END)
+                                        END),0) as keluaramount,
+                                        COALESCE(ROUND(CASE WHEN y.tots != 0
+                                        THEN y.wacc_pergerakan * (y.adj * 1)
+                                        WHEN y.pergerakan_wac   != 0
+                                        THEN y.wac_awal * (y.adj *1)
+                                        WHEN y.pergerakan_wac = 0 THEN
+                                        (CASE
+                                                WHEN (y.wac_awal * (y.adj *1)) = 0 AND y.adj <> 0
+                                                THEN (CASE WHEN y.masuk > 0
+                                                THEN  y.wacnew * y.adj
+                                                ELSE y.adj_amount
+                                                END)
+                                        ELSE y.wac_awal * (y.adj *1)
+                                        END)
+                                        END),0) as adjamount,
+                                        y.* FROM (
+                                             SELECT (amount - amount_awal ) / (CASE WHEN (masuk + keluar + adj) = 0 THEN 1
+                                             ELSE (masuk + keluar + adj) END) as wacc_pergerakan ,
+                                             (CASE WHEN awal > 0 THEN amount_awal / COALESCE(awal,1) ELSE 0 END) as wac_awal,
+                                             (masuk + keluar + adj) as tots,
+                                             (amount - amount_awal) as pergerakan_wac
+                                             ,(COALESCE(masuk_amount,0) / (CASE WHEN masuk = 0 THEN 1 ELSE masuk END))  as wacnew
+                                             ,*
+                                              FROM my_inventory_tmp
+                                             )y
+                                        ) x    ";
+                        //echo "<pre>$sqlc</pre>";
 			$rsx = $base->dbquery($sqlc);
 			$TVAWALAMOUNT = $rsx->fields['tvawalamount'];
 			$TVINAMOUNT   = $rsx->fields['tvinamount'];

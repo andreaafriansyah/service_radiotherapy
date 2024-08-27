@@ -23224,7 +23224,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                             FROM rehab_medik_tindakan_list a
                                     LEFT JOIN poly_tdk_list b ON a.ptiid = b.ptiid 
                                     LEFT JOIN poly_tdk_tarif c ON a.pttid = c.pttid
-																		LEFT JOIN jangmed_order d ON (a.jmid = d.jmid)
+																		LEFT JOIN rehab_jangmed_order d ON (a.jmid = d.jmid)
                             WHERE date(a.tgl_tindakan) between '$tgl1' and '$tgl2'
                                     AND a.regpid = ".$regpid."
 

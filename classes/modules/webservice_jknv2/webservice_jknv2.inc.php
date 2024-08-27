@@ -3270,7 +3270,7 @@ class webservice_jknv2 extends Modules
   //B: mobile_jknv2_new
   function sub_getAntrean($base) /*{{{*/
   {
-//	if($this->S['userdata']->pid==1)$base->db->debug = true;
+	//if($this->S['userdata']->pid==1)$base->db->debug = true;
     $is_testing_jkn = $this->get_var('is_cobacoba_tera',0,'int');
     if($is_testing_jkn == 1)
 		$check_auth = false;
@@ -3400,14 +3400,21 @@ class webservice_jknv2 extends Modules
 			}
 			//E: Bloking jika dokter cuti
 
+
+			if($dsid){
+				$docs = $base->dbGetOne("SELECT pid FROM doctor_schedule WHERE dsid = $dsid");
+			}
 			$cek_double  = $base->dbQuery("SELECT xx.peid FROM (
 							-- B: Cek yg masih data perjanjian
 							(SELECT peid
                 	                                FROM perjanjian
         	                                        WHERE 1=1 -- no_referensi_jkn = '{$nomorreferensi}'
 	                                                AND DATE(tgl_janji) = DATE('{$time}')
-                                                	AND no_kartu_jkn = '{$nomorkartu}'
-							AND dsid = ".$dsid.") 
+                                                	--AND no_kartu_jkn = '{$nomorkartu}'
+																									AND pid = '".$norm."'
+							--AND dsid = ".$dsid."
+							AND doctor_id = ".$docs."
+							) 
 							-- E: Cek yg masih data perjanjian
 							/*
 							UNION ALL
@@ -3424,7 +3431,7 @@ class webservice_jknv2 extends Modules
 						      ) xx");
 			//B: Bloking kalo sudah ada di perjanjian
 			if(!$cek_double->EOF){
-				$message = 'Nomor Antrean Hanya Dapat Diambil 1 Kali Pada Tanggal Yang Sama';
+				$message = 'Nomor Antrean Hanya Dapat Diambil 1 Kali Pada Tanggal dan Dokter Yang Sama';
 				$code = 201;
 				$data_meta['message'] = $message;
 				$data_meta['code'] = $code;
