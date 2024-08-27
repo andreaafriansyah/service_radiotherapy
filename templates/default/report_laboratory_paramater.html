@@ -77,10 +77,12 @@
     <th width="10%">NAMA</th>
 	<th width="10%">DOKTER PEMERIKSA</th>
   <th width="10%">NO ORDER</th>
+	 <th width="10%">GROUP</th>
 	<th width="10%">PEMERIKSAAN</th>
     <th width="5%">REG DATE</th>
 	<th width="5%">DISCHARGE DATE</th>
     <th width="5%">DEPARTMENT</th>
+		<th width="10%">TIPE BAYAR</th>
     <th width="10%">STATUS</th>
     <th width="10%">Diagnosa</th>
     <!--th width="10%">Share Dr</th>
@@ -97,10 +99,12 @@
     <td align="center">{VNAMA}</td>
     <td>{VDOKTER}</td>
   <td>{VORDER}</td>
+	<td>{VGROUP}</td>
 	<td>{VPEMERIKSAAN}</td>
     <td align="center">{VREGDATE}</td>
 	<td align="center">{VDISCHARGEDATE}</td>
     <td align="center">{VDEPARTMENT}</td>
+		<td>{VTIPE_BAYAR}</td>
     <td>{VSTATUS}</td>
     <td>{VDIAG}</td>
     <!--td>{VDR}</td>
@@ -109,7 +113,7 @@
   <!-- END DYNAMIC BLOCK: row -->
   </tbody>
   <tfoot>
-  <td colspan="11" align="right" valign="middle" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
+  <td colspan="12" align="right" valign="middle" class="paging">&nbsp;{PREVNEXT}&nbsp;</td>
   </tfoot>
 </table>
 {SAVE_TO_EXCEL}

@@ -7609,11 +7609,15 @@ function sub_patient_inside_lab($base)/*{{{*/
                     date(a.reg_date) as reg_date,
                     date(a.discharge_date) as discharge_date,b.is_valid,
                     get_department_name(a.current_dept_nr) as department,d.lpname
-                  FROM  regpatient a, laboratory_order_chem b, 
-                    laboratory_order_chem_detail c,laboratory_param d
+										,e.lpgrname, COALESCE(y.fgname,'UMUM') as tipe_bayar
+                  FROM  regpatient a
+									LEFT JOIN insurance_firm x ON (a.ifirm_id = x.ifirm_id)
+									LEFT JOIN firm_group y ON (x.fgid = y.fgid)
+									, laboratory_order_chem b, 
+                    laboratory_order_chem_detail c,laboratory_param d, lab_paramgroup e
 		          WHERE  date(b.order_date)>= '$tgl_key%' 
                     AND date(b.order_date)<='$tgl_key2%' 
-                    and  a.regpid = b.regpid and c.locid = b.locid AND c.lpid=d.lpid AND c.lpid_parent is null $addsql  $sqlruang  ";
+                    and  a.regpid = b.regpid and c.locid = b.locid AND c.lpid=d.lpid AND d.lpgid = e.lpgid  AND c.lpid_parent is null $addsql  $sqlruang  ";
 	
 		//echo "<pre>".$sql."</pre>";
 		
@@ -7666,7 +7670,9 @@ function sub_patient_inside_lab($base)/*{{{*/
 				'VNAMA'				=> $rs->fields['name'],
 				'VDOKTER'			=> $rs->fields['doctor'],
 				'VORDER'		=> $rs->fields['locid'],
+				'VGROUP'		=> $rs->fields['lpgrname'],
 				'VPEMERIKSAAN'		=> $rs->fields['lpname'],
+				'VTIPE_BAYAR'	=> $rs->fields['tipe_bayar'],
 				'VREGDATE' 			=> $rs->fields['reg_date'],
 				'VDISCHARGEDATE'	=>($rs->fields['discharge_date'] =='')? 'Not Discharge Yet': $rs->fields['discharge_date'],
 				 'VSTATUS'			=>($rs->fields['is_valid'] == 't')? 'Confirm':'Un Confirm',
