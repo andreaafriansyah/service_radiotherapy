@@ -3638,6 +3638,7 @@ echo '</pre>';
 	
 		if ($this->get_var('xls')=='t')
 		{
+      $this->no_format_money = true;
 			// if ($this->S['userdata']->pid != 1) {
 				header('content-type: application/vnd.ms-excel');
 				header('Content-Disposition: attachment; '.'filename=list_client.xls');
