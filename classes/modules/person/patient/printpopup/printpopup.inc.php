@@ -2788,12 +2788,12 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       $filename = 'tmp/tracer_pdf/'.$file;
 
       if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
-				$target_ip = '10.6.15.135';
-        $target_printer = $base->kcfg[$target_ip]['tracer'];
+        $target_ip = $base->kcfg['tracer']['send-to'];
+        $target_printer = $base->kcfg['tracer']['print-to'];
         $print_settings = 'noscale,1x';
         if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
         @unlink($filename);
-        die();
       } else {
         $ok = $pdf->Output($file, 'I');
         exit;
