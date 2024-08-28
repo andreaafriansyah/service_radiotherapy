@@ -2673,14 +2673,14 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 		{
 			$pid = $this->get_var('pid', $_REQUEST['pid']);
 			$regpid = $this->get_var('regpid', $_REQUEST['regpid']);
-			$rs = $base->dbQuery("SELECT a.pid, COALESCE(a.title_bebas, b.title) AS title_pasien,
-					COALESCE(a.nama_bebas, b.name_real) AS nama_pasien, c.name_formal,
+			$rs = $base->dbQuery("SELECT a.pid, COALESCE(b.title, a.title_bebas) AS title_pasien,
+					COALESCE(b.name_real, a.nama_bebas) AS nama_pasien, c.name_formal,
 					get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'DD Mon YYYY HH:MI:SS') AS reg_date,
 					format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
 					(CASE WHEN p.last_regpid IS NULL THEN 'BARU' ELSE 'LAMA' END) AS patient_visit,
 					COALESCE(d.ifirm_name, 'Pribadi') AS ifirm_name, p.*
 				FROM regpatient a
-				INNER JOIN person b ON a.pid = b.pid
+				LEFT JOIN person b ON a.pid = b.pid AND b.pid <> 0
 				INNER JOIN department c ON a.current_dept_nr = c.did
 				LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
 				-- LAST VISITE
