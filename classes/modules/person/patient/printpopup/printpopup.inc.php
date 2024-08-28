@@ -2548,6 +2548,70 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       }
     }
 
+    function sub_label_rm_pdf_3($base)
+    {
+      $pid = $this->get_var('pid');
+      $regpid = $this->get_var('regpid');
+      $rs = $base->dbQuery("SELECT a.pid, a.no_reg, a.kode_reg, a.reg_date, b.name_real, b.title, b.date_birth,
+          get_age_tera(date_birth, 3) as umur, b.sex, COALESCE(c.ifirm_name, 'UMUM') AS ifirm_name, b.nat_id_nr,
+          (CASE WHEN (SELECT COUNT(*) FROM regpatient WHERE pid = a.pid) > 1 THEN 'LAMA' ELSE 'BARU' END) AS jenis_pasien,
+          get_name(doctor_id) AS doctor_name, d.name_short AS dept_name,
+          (CASE WHEN is_perjanjian THEN 'Booking' ELSE 'Walk-in' END) AS tag_reg,
+          (CASE WHEN sex = 'm' THEN 'L' ELSE 'P' END) AS gender, get_age_tera(date_birth) AS umur_full
+        FROM regpatient a
+        INNER JOIN person b ON (a.pid = b.pid)
+        LEFT JOIN insurance_firm c ON (a.ifirm_id = c.ifirm_id)
+        INNER JOIN department d ON (a.current_dept_nr = d.did)
+        WHERE a.pid = '{$pid}'
+          AND a.regpid = '{$regpid}'");
+      $d = new dateparse;
+
+      ob_start();
+      require('code128.php');
+      $pdf=new PDF_Code128('P', 'mm', array(70,32.5));
+      $pdf->AddPage();
+      $pdf->SetTopMargin(0);
+      $pdf->SetLeftMargin(4);
+      $pdf->SetRightMargin(0);
+      $pdf->SetAutoPageBreak(false);
+      $code = $this->get_medical_record_id($rs->fields['pid']);
+      $space = 4;
+
+      $pdf->SetFont('Arial', '', 8);
+      $pdf->ln(-4);
+      $pdf->Cell(15, 1, $rs->fields['tag_reg']);
+      $pdf->Cell(47, 1, date('d M Y H:i', strtotime($rs->fields['reg_date'])), 0, 0, 'R');
+
+      $pdf->SetFont('Arial', '', 7);
+      $pdf->ln($space);
+      $pdf->Cell(7.5, 1, "RM");
+      $pdf->Cell(25, 1, ': '.$code);
+      $pdf->Cell(0, 1, $rs->fields['jenis_pasien'], 0, 0, 'C');
+
+      $pdf->ln($space);
+      $pdf->Cell(7.5, 1, "Nama");
+      $pdf->Cell(25, 1, ': '.$this->ellipsisText($rs->fields['name_real'], 12).', '.$rs->fields['title']);
+      $pdf->Cell(0, 1, $this->ellipsisText($rs->fields['ifirm_name'], 12), 0, 0, 'C');
+
+      $pdf->ln($space);
+      $pdf->Cell(7.5, 1, "Dokter");
+      $pdf->Cell(25, 1, ": ");
+      $pdf->ln(-1);
+      $currY = $pdf->GetY();
+      $pdf->SetFont('Arial', '', 7);
+      // $pdf->Cell(2.5, 1, ': '.$rs->fields['doctor_name']);
+      $pdf->Cell(9, 1, '');
+      $pdf->MultiCell(25, 3, trim($rs->fields['doctor_name']), '', 'L');
+      $pdf->SetY($currY);
+      $pdf->Cell(37, 1, '');
+      $pdf->MultiCell(25, 3, $rs->fields['dept_name'], '', 'C');
+
+      $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+      $filename = 'tmp/tracer_pdf/'.$file;
+
+			$ok = $pdf->Output($file, 'I');
+    }
+
     function sub_label_gelang_dua($base)
 		{
 			$rs = $base->dbQuery("SELECT *, get_age_tera(date_birth, 3) as umur FROM regpatient INNER JOIN person ON (regpatient.pid = person.pid) WHERE regpatient.pid = '{$this->get_var('pid')}' AND regpatient.regpid = '{$this->get_var('regpid')}'");
@@ -2679,7 +2743,7 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 					get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'DD Mon YYYY HH:MI:SS') AS reg_date,
 					format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
 					(CASE WHEN p.last_regpid IS NULL THEN 'BARU' ELSE 'LAMA' END) AS patient_visit,
-					COALESCE(d.ifirm_name, 'Pribadi') AS ifirm_name, p.*
+					COALESCE(d.ifirm_name, 'Pribadi') AS ifirm_name, p.*, c.did, d.ifirm_id
 				FROM regpatient a
 				LEFT JOIN person b ON a.pid = b.pid AND b.pid <> 0
 				INNER JOIN department c ON a.current_dept_nr = c.did
@@ -2861,6 +2925,92 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$ok = $pdf->Output($file, 'I');
 
 		} /*}}}*/
+
+    function sub_convert_sep_topdf($base) /*{{{*/
+    {
+      $dir = $base->kcfg['basedir'];
+      $regpid = $this->get_var('regpid');
+      $pid = $this->get_var('pid');
+      $curls = curl_init();
+      $file = $pid.date('_YmdHis').str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT).'.pdf';
+      $filename = "tmp/autoprint/".$file;
+      $data_pdf = array(
+          'files'     => array(
+            'xsep' => array(
+              'type' => 'html',
+              'url' => "http://localhost/cetak.php?mod=vclaim_no_auth&cmd=print_bpjs&regpid=$regpid&print=yes&from=kiosk&is_merge=t",
+            ),
+          ),
+          'filename'  => $dir.$filename,
+      );
+
+      $old_data_pdf = $data_pdf;
+      $data_pdf = stripcslashes(json_encode($data_pdf));
+
+      curl_setopt($curls,CURLOPT_CUSTOMREQUEST,"POST");
+      curl_setopt($curls,CURLOPT_RETURNTRANSFER,true);
+      curl_setopt($curls,CURLOPT_POSTFIELDS,$data_pdf);
+      curl_setopt($curls,CURLOPT_HTTPHEADER,array('Content-Type:application/json'));
+      curl_setopt($curls,CURLOPT_URL,"http://localhost:8302");
+      $result = curl_exec($curls);
+      curl_close($curls);
+
+      $target_ip = $this->get_var('ip_apm');
+      // if ($this->S['userdata']->pid == 1) $target_ip = '10.2.15.12';
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $target_printer = $base->kcfg[$target_ip]['sep'];
+        $print_settings = 'potrait,3x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, NULL, $filename, $target_ip, $target_printer, $print_settings);
+        die();
+      } else if ($this->get_var('debug') == 't') {
+        die(var_dump($dir, $filename, $dir.$filename));
+      }
+			@unlink($filename);
+
+      exit;
+    } /*}}}*/
+
+    function _send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings = '') /*{{{*/
+    {
+      if ($pdf) $ok = $pdf->Output($filename, 'F');
+      $url = "http://$target_ip:8088/autoprint-pdf";
+      $ch = curl_init();
+      $options = array(
+        // CURLOPT_URL => 'https://jsonplaceholder.typicode.com/todos/1',
+        CURLOPT_URL => $url,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => array(
+          'print_to' => $target_printer,
+          'pdf' => curl_file_create($filename, mime_content_type($filename), basename($filename)),
+          'print_settings' => $print_settings,
+        ),
+        CURLOPT_FOLLOWLOCATION => 1,
+        CURLOPT_HEADER => 0,
+        CURLOPT_RETURNTRANSFER => 1,
+        CURLOPT_CONNECTTIMEOUT => 5, //Limit
+        CURLOPT_TIMEOUT => 5, //Limit
+      );
+      curl_setopt_array($ch, $options);
+
+      $ret = curl_exec($ch);
+      $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+      $err = curl_error($ch);
+      curl_close($ch);
+
+      $ret = json_decode($ret,true);
+      if ($this->S['userdata']->pid == 1 || $this->get_var('debug') == 't') {
+        var_dump($ch);
+        myprint_r($options);
+        var_dump($url);
+        var_dump($ret);
+        var_dump($httpCode);
+        var_dump($err);
+        // if ($this->S['userdata']->pid == 1) die('DEBUG');
+      }
+
+      $success = ($httpCode != 200 || $ret['error'] == true);
+      return $success;
+    } /*}}}*/
  
     function _send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings = '') /*{{{*/
     {

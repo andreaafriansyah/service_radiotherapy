@@ -1,4 +1,34 @@
 <!-- start transaksi_apotek_list_retur_resep.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+	form fieldset {
+		min-height: 58px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#room, #hcid').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
 <div class="general-container">
 
 <!-- BEGIN DYNAMIC BLOCK: html -->
@@ -23,8 +53,14 @@
             </fieldset>
             <fieldset class="fth">
                 <div>
-                    <label>{wing}</label>
-                    {vwing}
+                    <label>{{Ruang}}</label>
+                    {CB_ROOM}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Kelas}}</label>
+                    {CB_HCID}
                 </div>
             </fieldset>
             <fieldset class="sxt">
@@ -45,7 +81,6 @@
                     <input type="text" name="noretur" id="noretur" value="" />
                 </div>
             </fieldset>
-            <div class="clear-fix clear"></div>
             <fieldset class="hlf">
                 <div>
                     <label>{nama pasien}</label>
@@ -83,6 +118,7 @@
             <th width="100">{TGLREG}</th>
             <th>{penjamin}</th>
             <th width="50">{GK}</th>
+            <th width="50">{{Kelas}}</th>
             <th width="50">{RUANG}</th>
             <th width="50">{TOTAL}</th>
             <th width="50">{FUNGSI}</th>
@@ -99,6 +135,7 @@
         <td align="left" nowrap>{VTGL}</td>
         <td align="left" nowrap>{VPENJAMIN}</td>
         <td align="left" nowrap>{VGK}</td>
+        <td align="left" nowrap>{VKELAS}</td>
         <td align="left" nowrap>{VRUANG}</td>
         <td align="right" nowrap>{VTOTAL}</td>
         <td align="left" nowrap>{VFUNGSI}</td>

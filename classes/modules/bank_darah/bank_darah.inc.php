@@ -300,6 +300,7 @@ class bank_darah extends modules
                 'DISP_AMBIL'      => $rs->fields['is_crossmatch'] =='t' && $rs->fields['is_ambil'] !='t' ? '' : 'none',
 		'DISP_BERI'      => $rs->fields['is_ambil'] =='t' ? '' : 'none',
 		'VREAKSI'	=> $rs->fields['reaksi_alergi'],
+		'VGOL_DARAH'	=> $rs->fields['gol_darah'],
 		'VVOLUME'       => $rs->fields['vol'],
 		'VTGL_LAHIR'    => $dp->dbtstamp2stringina($rs->fields['tgl_lahir']),
 		'VTIPE_ORDER'	=> $data_tipe_order,

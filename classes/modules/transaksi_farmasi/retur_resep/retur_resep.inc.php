@@ -102,6 +102,14 @@ class retur_resep extends transaksi_farmasi
 		$rs=$base->dbquery($sql);
 		$cbwing=$rs->getMenu2('wing',$wing,true,0,true,'class="textbox"');
         //E : icep 020712
+
+		$hcid = $this->get_var('hcid');
+		$rs_hcid = $base->dbQuery("SELECT class_name, hcid FROM hotel_class ORDER BY class_name");
+		$cb_hcid = $rs_hcid->getMenu2('hcid', $hcid, true, false, 0, 'id="hcid"');
+
+		$room = $this->get_var('room');
+		$rs_room = $base->dbQuery("SELECT room_prefix, room_prefix FROM hotel_room GROUP BY room_prefix ORDER BY room_prefix");
+		$cb_room = $rs_room->getMenu2('room', $room, true, false, 0, 'id="room"');
         
 		$tpl->assign(array(
 			  'TITLE' => $base->getLang('Daftar Retur Resep Pasien'),
@@ -125,7 +133,9 @@ class retur_resep extends transaksi_farmasi
               'vwing'   => $cbwing,
               'TOTAL'   => $base->getLang('Total'),
               'RUANG'   => $base->getLang('Ruang'),
-			  'NO_RESEP' => $no_resep
+			  'NO_RESEP' => $no_resep,
+				'CB_HCID' => $cb_hcid,
+				'CB_ROOM' => $cb_room,
 		));
 
 		$addsql = '';
@@ -158,6 +168,14 @@ class retur_resep extends transaksi_farmasi
                 $addsql .= " AND va.room_location='".$wing."'";
             }
         }
+
+    if ($hcid != '') {
+      $addsql .= " AND va.hcid = {$hcid}";
+    }
+
+    if ($room != '') {
+      $addsql .= " AND va.room_prefix = '{$room}'";
+    }
 
 		$tglcek = explode("-",$tgl1);				
 		$tglstart = $tglcek[2]."-".$tglcek[1]."-".$tglcek[0];
@@ -254,6 +272,8 @@ class retur_resep extends transaksi_farmasi
                            ,va.room_location as wing, 
                            --SUM(aa.debet-aa.credit) as total2,
                            ABS(SUM(cc.amount+cc.potongan)) as total
+							 ,va.class_name
+							 ,va.room_prefix
 					FROM gl_trans a
                         JOIN gl_Transdetail aa ON aa.gltid=a.gltid AND aa.gttid_type =1
                         JOIN bill_patient_row  cc ON aa.other_id = cc.retur_bprid AND cc.bphid IN (16,40) AND aa.gltid = cc.bill_id AND aa.regpid = cc.regpid
@@ -284,7 +304,9 @@ class retur_resep extends transaksi_farmasi
 						   f.ifirm_name,
 						   a.gltid,
 						   g.name_real
-                           ,va.room_location
+							 ,va.room_location
+							 ,va.class_name
+							 ,va.room_prefix
 					ORDER BY a.trans_date DESC";
 			$rs  = $base->dbQuery($sql);   					
 						
@@ -344,8 +366,10 @@ class retur_resep extends transaksi_farmasi
 					'VPENJAMIN'		=> $rs->fields['ifirm_name'],
 					'VFUNGSI'		=> $fungsi,
                     //add icep 020712
-                    'VRUANG'        => $rs->fields['wing'],
+                    // 'VRUANG'        => $rs->fields['wing'],
                     'VTOTAL'        => ($xls == 'yes')?$rs->fields['total']:$this->format_money($base,$rs->fields['total']),
+					'VRUANG' => $rs->fields['room_prefix'],
+					'VKELAS' => $rs->fields['class_name'],
 				));
 			  
 			  $tpl->parseConcatDynamic('row');
