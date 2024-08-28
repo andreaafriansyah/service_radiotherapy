@@ -189,7 +189,7 @@ class report_ok extends report
 										WHEN b.referrer_dr = 'Dari Luar' THEN COALESCE(b.referrer_name, '')||
 											'<br>'||COALESCE(NULLIF(b.referrer_individu_perujuk, 'default'), '')
 										WHEN b.referrer_dr = 'Faskes BPJS' THEN b.nama_provider
-									END) AS perujuk
+									END) AS perujuk,b.no_reg
                 FROM or_order a
 						 LEFT JOIN or_order_tdk c on a.ooid = c.ooid
 						 LEFT JOIN or_tindakan d on c.otdkid = d.otdkid
@@ -206,7 +206,7 @@ class report_ok extends report
                 GROUP BY a.ooid,b.pid,b.reg_date,b.discharge_date,a.tgl_operasi,a.tgl_selesai,a.doctor_id
                 		,a.log_operasi,a.is_odc,e.nama,d.tdkname,c.ootid,a.regpid
 						, f.oa_name, g.asa_name,h.ifirm_name, c.detail_tindakan, j.utname, c.jam_masuk_kamar_ok,c.jam_keluar_kamar_ok,c.jam_selesai_operasi,COALESCE(i.type_name,'PRIBADI')
-						, b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.nama_provider, b.referrer_individu_perujuk
+						, b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.nama_provider, b.referrer_individu_perujuk,b.no_reg
                 ORDER BY a.tgl_operasi, a.ooid asc";
 
 		$rs = $base->dbQuery($sql);
@@ -330,6 +330,7 @@ class report_ok extends report
               'VAGE'              => $umur,
               'ICD9BOX'     =>$icd9view,
 							'VPERUJUK'              => $rs->fields['perujuk'],
+							'VNO_REG'		=> $rs->fields['no_reg'],
     				));
                 }else{
                     $tpl->assignDynamic('row', array(
@@ -367,6 +368,7 @@ class report_ok extends report
               'VAGE'              => $umur,
               'ICD9BOX'     =>$icd9view,
 							'VPERUJUK'              => $rs->fields['perujuk'],
+							'VNO_REG'	=> $rs->fields['no_reg'],
     				));
                 }
     			//echo "<br/>regpid=".$rs->fields['regpid']." cek=".$regpidCek;	
