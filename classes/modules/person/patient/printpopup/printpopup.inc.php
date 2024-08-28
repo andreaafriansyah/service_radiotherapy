@@ -2535,9 +2535,10 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
       $filename = 'tmp/tracer_pdf/'.$file;
 
+			$target_ip = $this->get_var('ip_apm');
       if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
-        $target_printer = $base->kcfg['10.6.15.135']['tracer-rm'];
-        $print_settings = 'noscale,1x';
+        $target_printer = $base->kcfg[$target_ip]['label'];
+        $print_settings = 'landscape,8x';
         if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
         @unlink($filename);
         die();
