@@ -767,7 +767,7 @@ class Registrasi_UGD extends Patient
 			$_REQUEST['pid'] = $pid;
 			$_REQUEST['regpid'] = $this->Q['regpid'];
 			$_REQUEST['send_tracer'] = 't';
-			$tpr->print_tracer_v2($base);
+			$tpr->sub_print_tracer_v2($base);
 		}
 
 		$regnum = $base->dbgetone("SELECT no_reg FROM regpatient WHERE regpid={$regpid}");
