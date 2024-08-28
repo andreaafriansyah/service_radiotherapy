@@ -25063,7 +25063,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				if($r_type=='2' || $r_type=='3')
           header('Content-Disposition: attachment; filename=print_laporan_ppn_masukan.xls');
         else
-        	header('Content-Disposition: attachment; filename=print_laporan_ppn_masukan.xls');
+        	header('Content-Disposition: attachment; filename=print_laporan_ppn_keluaran.xls');
         
         $filename   = $base->kcfg['basedir']."/images/style.css";
         $fd         = fopen ($filename, "r");
