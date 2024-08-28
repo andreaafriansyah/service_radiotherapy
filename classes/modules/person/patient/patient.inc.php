@@ -5551,7 +5551,7 @@ WHERE A.did=0";
 				$checktracer = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'print_tracer_pemakaian'");
 				if ($checktracer == 't') {
 					$_REQUEST['pid'] = $pid;
-					$_REQUEST['regpid'] = $this->Q['regpid'];
+					$_REQUEST['regpid'] = $newregpid;
 					$_REQUEST['send_tracer'] = 't';
 					$tpr->sub_print_tracer_v2($base);
 				}
