@@ -2521,10 +2521,14 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 
 			$pdf->ln($space);
 			$pdf->Cell(25, 1, $rs->fields['nat_id_nr']);
-			$pdf->Cell(0, 1, $this->ellipsisText($rs->fields['ifirm_name'], 12));
+			$pdf->Cell(25, 1, $this->ellipsisText($rs->fields['doctor_name'], 23));
 
 			$pdf->ln($space);
-			$pdf->Code128($pdf->GetX() + 2, $pdf->GetY(), $code, 22.5, 4);
+			$pdf->Code128($pdf->GetX() + 2, $pdf->GetY() - 1, $code, 22.5, 6.5);
+			$pdf->Cell(25, 1, '');
+			$pdf->Cell(0, 1, $this->ellipsisText($rs->fields['ifirm_name'], 15));
+
+			$pdf->ln($space);
 			$pdf->Cell(25, 1, '');
 			$pdf->Cell(25, 1, date('d M Y H:i', strtotime($rs->fields['reg_date'])));
 
