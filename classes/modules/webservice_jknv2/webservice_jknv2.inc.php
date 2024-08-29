@@ -3387,7 +3387,7 @@ class webservice_jknv2 extends Modules
 					FROM doctor_schedule a, doctor_unschedule b
 					WHERE a.dsid = ?
 						AND a.pid = b.pid
-						AND '$time'::date BETWEEN b.mulai AND b.akhir::date
+						AND '$time'::date BETWEEN b.mulai::date AND b.akhir::date
 					LIMIT 1", array($dsid))->fields['data'];
 				if ($is_cuti == 't') {
 					$message = 'Dokter tersebut berhalangan hadir pada tanggal yang dipilih, silahkan reschedule ke tanggal yang lain';
