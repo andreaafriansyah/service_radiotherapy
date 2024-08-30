@@ -1472,6 +1472,9 @@ $rsp = $base->dbquery($sqlp);
 
             $form_data = json_decode($rs->fields['data_json']);
 
+						handleAskepValues($form_data); // diganti biar recursive - ihsan
+            $data_json = json_encode($form_data);
+						/*
             $data_form = array();
             foreach ($form_data as $k => $v)
             {
@@ -1483,8 +1486,10 @@ $rsp = $base->dbquery($sqlp);
 								}
             }
 
-            $data_json = json_encode($data_form);
+            // $data_json = json_encode($data_form);
             // myprint_r($data_json);
+						*/
+
             #echo $this->myprint_r($t);
             $tpl->assign('DATA_BODY', $t);
         
@@ -2535,6 +2540,20 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 
     return $contents;
   }
+
+	function handleAskepValues(&$data) {
+			foreach ($data as &$value) {
+					if (is_array($value)) {
+							handleAskepValues($value);
+					} else {
+						$value = str_replace(array("'", '"'), '', $value);
+						$value = str_replace('\\', '/', $value);
+						if (strpos($value, 'askep_image/') !== false) {
+							$value = '../../../../../' . $value;
+						}
+					}
+			}
+	}
 
     auto_exec(__FILE__);
 ?>
