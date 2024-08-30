@@ -9119,13 +9119,17 @@ class farmasi_purchasing extends modules
 			$tpl = $base->_get_tpl('report_lead_time_pr.html');
 		}
 
-		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
+		//B: use_db_mirror
+		$use_db_mirror = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_db_mirror'");
+		$use_db_mirror = $use_db_mirror == 't' && $base->kcfg['is_mirroring'] == 'yes';
+		if($use_db_mirror) {
 			$db = $base->db; // simpan state $base->db ke variabel sementara
 			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
 			$base->dbQuery("set statement_timeout=0"); // no timeout
 			$base->dbQuery("set work_mem to '1GB'"); // set work memory
 		}
+		//E: use_db_mirror
 
 		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
@@ -9546,10 +9550,13 @@ class farmasi_purchasing extends modules
 			$i++;
 		}
 
-		if($base->kcfg['is_mirroring'] == 'yes') { // is_mirroring
+		//B: use_db_mirror
+		if($use_db_mirror) {
+      $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
 			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
 			$base->db = $db; // kembalikan variabel $base->db ke state awal
 		}
+		//E: use_db_mirror
 
     $this->tpl = $tpl;
   } /*}}}*/

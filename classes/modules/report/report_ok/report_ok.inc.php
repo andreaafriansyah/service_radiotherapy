@@ -233,15 +233,15 @@ class report_ok extends report
 				if ($rs->fields['ootid']) {					
 					$tim_asisten = $base->dbGetOne("select array (SELECT get_name(doctor_id) FROM or_order_dokter WHERE status_dokter IN (10) AND ootid=".$rs->fields['ootid'].")" );
 					$tim_asisten = trim($tim_asisten,'{}"');
-					$tim_asisten = str_replace('","',',<br>',$tim_asisten);
+					$tim_asisten = str_replace('","',',<br style="mso-data-placement:same-cell;">',$tim_asisten);
 
           $perawat_instrument = $base->dbGetOne("select array (SELECT get_name(doctor_id) FROM or_order_dokter WHERE status_dokter IN (11) AND ootid=".$rs->fields['ootid'].")" );
           $perawat_instrument = trim($perawat_instrument,'{}"');
-          $perawat_instrument = str_replace('","',',<br>',$perawat_instrument);
+          $perawat_instrument = str_replace('","',',<br style="mso-data-placement:same-cell;">',$perawat_instrument);
 
           $perawat_sirkuler = $base->dbGetOne("select array (SELECT get_name(doctor_id) FROM or_order_dokter WHERE status_dokter IN (12) AND ootid=".$rs->fields['ootid'].")" );
           $perawat_sirkuler = trim($perawat_sirkuler,'{}"');
-          $perawat_sirkuler = str_replace('","',',<br>',$perawat_sirkuler);
+          $perawat_sirkuler = str_replace('","',',<br style="mso-data-placement:same-cell;">',$perawat_sirkuler);
 				} else {
           $tim_asisten = $perawat_instrument = $perawat_sirkuler = '';
 				}
@@ -329,7 +329,7 @@ class report_ok extends report
               'VSEX'              => $rs->fields['jk'] == 'm' ? 'L' : 'P',
               'VAGE'              => $umur,
               'ICD9BOX'     =>$icd9view,
-							'VPERUJUK'              => $rs->fields['perujuk'],
+							'VPERUJUK'              => str_replace('<br>','<br style="mso-data-placement:same-cell;">',$rs->fields['perujuk']),
 							'VNO_REG'		=> $rs->fields['no_reg'],
     				));
                 }else{
@@ -367,7 +367,7 @@ class report_ok extends report
               'VSEX'              => $rs->fields['jk'] == 'm' ? 'L' : 'P',
               'VAGE'              => $umur,
               'ICD9BOX'     =>$icd9view,
-							'VPERUJUK'              => $rs->fields['perujuk'],
+							'VPERUJUK'              => str_replace('<br>','<br style="mso-data-placement:same-cell;">',$rs->fields['perujuk']),
 							'VNO_REG'	=> $rs->fields['no_reg'],
     				));
                 }

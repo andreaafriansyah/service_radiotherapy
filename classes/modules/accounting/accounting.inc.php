@@ -8147,16 +8147,17 @@ where xa.pengid  = xb.pengid
 		$sectimeout = 1000 * 60 * 60 * 2; //2 jam
 		$timeout = intval($base->kcfg['statement_timeout']);
 
-		$is_mirror = $this->get_var('is_mirror', 'f') == 't';
-		if($is_mirror) { // is_mirroring
+		//B: use_db_mirror
+		$use_db_mirror = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_db_mirror'");
+		$use_db_mirror = $use_db_mirror == 't' && $base->kcfg['is_mirroring'] == 'yes';
+		if($use_db_mirror) {
 			$db = $base->db; // simpan state $base->db ke variabel sementara
 			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
-			$base->db->Execute("set statement_timeout=$sectimeout");
-			// $base->dbQuery("set statement_timeout=0"); // no timeout
-
+			$base->dbQuery("set statement_timeout=0"); // no timeout
 			$base->dbQuery("set work_mem to '1GB'"); // set work memory
 		}
+		//E: use_db_mirror
 
 		// if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 
@@ -9086,9 +9087,9 @@ where xa.pengid  = xb.pengid
             'JO' 		=> $noreg,
             'PATIENT' 	=> $nama_patient,//$rst->fields['patient'],
             'COMP'		=> $nama_comp,//$rst->fields['company_name'],
-            'DVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['debet']),false,2),
-            'CVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['credit']),false,2),
-            'VAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $a.$this->format_money($base,$sdval,false,2).$b,          
+            'DVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['debet']),false,0),
+            'CVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['credit']),false,0),
+            'VAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $a.$this->format_money($base,$sdval,false,0).$b,          
             'DESC' 		=> $rst->fields['detailnote'].$adddesc,
             'DOCTOR'  	=> $doctor,
             'INFO'  	=> $infos,
@@ -9154,12 +9155,13 @@ where xa.pengid  = xb.pengid
         } // end while looping recordset
       }
 
-      $base->db->Execute("set statement_timeout=$timeout");
-
-			if($is_mirror) { // is_mirroring
+			//B: use_db_mirror
+			if($use_db_mirror) {
+				$base->db->Execute("set statement_timeout=$timeout");
 				$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
 				$base->db = $db; // kembalikan variabel $base->db ke state awal
 			}
+			//E: use_db_mirror
 
       $tpl->Assign(array(
       'COA' 		  => $coacode,
@@ -9178,12 +9180,13 @@ where xa.pengid  = xb.pengid
     }
     else
     {
-      $base->db->Execute("set statement_timeout=$timeout");
-
-			if($is_mirror) { // is_mirroring
+			//B: use_db_mirror
+			if($use_db_mirror) {
+				$base->db->Execute("set statement_timeout=$timeout");
 				$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
 				$base->db = $db; // kembalikan variabel $base->db ke state awal
 			}
+			//E: use_db_mirror
 
       $tpl = $base->_get_tpl('one_var.html');
       $tpl->Assign('ONE',"<font color=red><b>Warning: KODE COA TIDAK DITEMUKAN!</b>

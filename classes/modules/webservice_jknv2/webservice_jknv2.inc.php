@@ -3387,7 +3387,7 @@ class webservice_jknv2 extends Modules
 					FROM doctor_schedule a, doctor_unschedule b
 					WHERE a.dsid = ?
 						AND a.pid = b.pid
-						AND '$time'::date BETWEEN b.mulai AND b.akhir::date
+						AND '$time'::date BETWEEN b.mulai::date AND b.akhir::date
 					LIMIT 1", array($dsid))->fields['data'];
 				if ($is_cuti == 't') {
 					$message = 'Dokter tersebut berhalangan hadir pada tanggal yang dipilih, silahkan reschedule ke tanggal yang lain';
@@ -4852,7 +4852,7 @@ class webservice_jknv2 extends Modules
 
   function sub_monitoring_pengiriman($base)  /*{{{*/
   {
-        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+        // if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $excel = $this->get_var('excel');
         $print = $this->get_var('print');
 
@@ -4993,7 +4993,7 @@ class webservice_jknv2 extends Modules
 
         if($sumber_ta != ''){
             if($sumber_ta == 'mjkn'){
-                $addSql .= " AND aa.regpid IS NOT NULL AND aa.kode_booking_jkn IS NOT NULL ";
+                $addSql .= " AND ((aa.regpid IS NOT NULL AND aa.kode_booking_jkn IS NOT NULL) OR (ca.peid IS NOT NULL AND ca.kode_booking_jkn IS NOT NULL)) ";
                 $vfilter .= " <b>Pembuatan Tambah Antrean</b> : Mobile JKN <br>";
             }
             else{
@@ -5026,53 +5026,66 @@ class webservice_jknv2 extends Modules
         }
 
         $sql = "SELECT a.*
-                    , (CASE WHEN a.create_id = -9999 THEN 'CRONTAB' ELSE get_name(a.create_id) END) as nama_buat
-                    , (CASE WHEN a.modify_id = -9999 THEN 'CRONTAB' ELSE get_name(a.modify_id) END) as nama_modify 
-                    , b.count, b.kode, d.name_real as nama_cancel, format_rm(d.pid) as no_rm_cancel
-                    , (CASE WHEN aa.regpid IS NOT NULL
-                                         THEN aa.regpid
-                                         ELSE bb.regpid
-                                      END) as regpid
-                                      , (CASE WHEN aa.regpid IS NOT NULL
-                                         THEN ab.no_reg
-                                         ELSE bb.no_reg
-                                      END) as no_reg
-                                      , (CASE WHEN aa.regpid IS NOT NULL
-                                         THEN (CASE WHEN ab.pid = 0 THEN ab.nama_bebas ELSE get_name(ab.pid) END)
-                                         WHEN ab.regpid IS NULL AND bb.regpid IS NULL AND a.norm IS NOT NULL THEN get_name(a.norm) -- jknvalidate
-                                         ELSE (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END)
-                                      END) as nama_pasien
-                                      , (CASE WHEN aa.regpid IS NOT NULL
-                                         THEN format_rm(ab.pid)
-                                         WHEN ab.regpid IS NULL AND bb.regpid IS NULL AND a.norm IS NOT NULL THEN format_rm(a.norm) -- jknvalidate
-                                         ELSE format_rm(bb.pid)
-                                      END) as no_rm
-                                      , (CASE WHEN aa.regpid IS NOT NULL
-                                         THEN ac.name_formal
-                                         ELSE bc.name_formal
-                                      END) as dept
-                    FROM log_waktu_jkn a 
-                    LEFT JOIN ant_klik_kiostombol b ON (b.kode_booking_jkn = COALESCE(a.kode_booking_asal, a.kode_booking))
+						, (CASE WHEN a.create_id = -9999 THEN 'CRONTAB' ELSE get_name(a.create_id) END) as nama_buat
+						, (CASE WHEN a.modify_id = -9999 THEN 'CRONTAB' ELSE get_name(a.modify_id) END) as nama_modify
+						, b.count, b.kode, d.name_real as nama_cancel, format_rm(d.pid) as no_rm_cancel
+						, (CASE
+							WHEN aa.regpid IS NOT NULL THEN aa.regpid
+							WHEN bb.regpid IS NOT NULL THEN bb.regpid
+						END) as regpid
+						, (CASE
+							WHEN aa.regpid IS NOT NULL THEN ab.no_reg
+							WHEN bb.regpid IS NOT NULL THEN bb.no_reg
+						END) as no_reg
+						, (CASE
+							WHEN aa.regpid IS NOT NULL THEN (CASE WHEN ab.pid = 0 THEN ab.nama_bebas ELSE get_name(ab.pid) END)
+							WHEN ab.regpid IS NULL AND bb.regpid IS NULL AND a.norm IS NOT NULL THEN get_name(a.norm) -- jknvalidate
+							WHEN ca.peid IS NOT NULL THEN get_name(ca.pid)
+							ELSE (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END)
+						END) as nama_pasien
+						, (CASE
+							WHEN aa.regpid IS NOT NULL THEN format_rm(ab.pid)
+							WHEN ab.regpid IS NULL AND bb.regpid IS NULL AND a.norm IS NOT NULL THEN format_rm(a.norm) -- jknvalidate
+							WHEN ca.peid IS NOT NULL THEN format_rm(ca.pid)
+							ELSE format_rm(bb.pid)
+						END) as no_rm
+						, (CASE
+							WHEN aa.regpid IS NOT NULL THEN ac.name_formal
+							WHEN bb.regpid IS NOT NULL THEN bc.name_formal
+							WHEN ca.peid IS NOT NULL THEN cc.name_formal
+						END) as dept
+					FROM log_waktu_jkn a
+					LEFT JOIN ant_klik_kiostombol b ON (b.kode_booking_jkn = COALESCE(a.kode_booking_asal, a.kode_booking))
 
-                    -- Relasi cancel regis --
-                                      LEFT JOIN regcancel c ON (a.regpid = c.regpid)
-                                      LEFT JOIN person d ON (c.pid = d.pid)
+					-- Relasi cancel regis --
+					LEFT JOIN regcancel c ON (a.regpid = c.regpid)
+					LEFT JOIN person d ON (c.pid = d.pid)
 
-                                      -- Relasi dari JKN Mobile --
-                                      LEFT JOIN perjanjian_for_backup aa ON (aa.regpid = a.regpid)
-                                      LEFT JOIN regpatient ab ON (aa.regpid = ab.regpid AND aa.delete_note = 'registered')
-                                      LEFT JOIN department ac ON (ab.current_dept_nr = ac.did)
-                                      LEFT JOIN department_jkn ad ON (ac.did = ad.did)
+					-- Relasi masih Perjanjian JKN --
+					LEFT JOIN perjanjian ca ON (ca.kode_booking_jkn = a.kode_booking)
+					LEFT JOIN department cc ON (ca.did = cc.did)
+					LEFT JOIN department_jkn cd ON (cc.did = cd.did)
 
-                                      -- Relasi NON JKN atau JKN offline --
-                                      LEFT JOIN regpatient bb ON (bb.regpid = a.regpid)
-																			LEFT JOIN department bc ON (bb.current_dept_nr = bc.did)
-                                      LEFT JOIN department_jkn bd ON (bc.did = bd.did)
+					-- Relasi dari JKN Mobile --
+					LEFT JOIN perjanjian_for_backup aa ON (aa.regpid = a.regpid)
+					LEFT JOIN regpatient ab ON (aa.regpid = ab.regpid AND aa.delete_note = 'registered')
+					LEFT JOIN department ac ON (ab.current_dept_nr = ac.did)
+					LEFT JOIN department_jkn ad ON (ac.did = ad.did)
 
-                    WHERE 1=1
-											AND (CASE WHEN aa.regpid IS NOT NULL THEN ad.did IS NOT NULL ELSE bd.did IS NOT NULL END)
-											{$addSql}
-                    ORDER BY lwjid DESC";
+					-- Relasi NON JKN atau JKN offline --
+					LEFT JOIN regpatient bb ON (bb.regpid = a.regpid)
+					LEFT JOIN department bc ON (bb.current_dept_nr = bc.did)
+					LEFT JOIN department_jkn bd ON (bc.did = bd.did)
+
+					WHERE 1=1
+						AND (CASE
+							WHEN aa.regpid IS NOT NULL THEN ad.did IS NOT NULL
+							WHEN bb.regpid IS NOT NULL THEN bd.did IS NOT NULL
+							WHEN ca.peid IS NOT NULL THEN cd.did IS NOT NULL
+							ELSE TRUE
+						END)
+						{$addSql}
+					ORDER BY lwjid DESC";
 
         if($excel == 't' || $print == 't'){ 
             $rs = $base->dbQuery($sql);

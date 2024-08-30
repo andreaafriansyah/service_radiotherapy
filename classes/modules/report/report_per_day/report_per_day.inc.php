@@ -1585,7 +1585,7 @@ class report_per_day extends modules
 		$sql = "SELECT DATE(h.bill_date) as tgl_bill,a.input_date as tgl_input,b.no_reg,b.pid,a.description as tdkname,
 								(CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as namapasien,
 								a.numcount as jml,COALESCE(a.amount,0)+COALESCE(a.potongan,0) as harga,COALESCE(a.amount,0)+COALESCE(a.potongan,0)+COALESCE(discount,0) as harga_awal, COALESCE(a.discount,0) as diskon,
-								(CASE WHEN a.bpid IS NULL THEN 'Not Billed' ELSE 'Billed' END) as status,COALESCE(f.ifirm_name,'PRIBADI') as penjamin, g.hdrname
+								(CASE WHEN a.bpid IS NULL THEN 'Not Billed' ELSE 'Billed' END) as status,COALESCE(f.ifirm_name,'PRIBADI') as penjamin, g.hdrname,(CASE WHEN b.is_inpatient IS NOT TRUE THEN i.name_formal ELSE COALESCE(j.class_name,'')||' - '||COALESCE(j.room_prefix,'') END) as poli
 						FROM bill_patient_row a 
 								LEFT JOIN regpatient b ON (a.regpid=b.regpid) 
 								LEFT JOIN person c ON (b.pid = c.pid)
@@ -1594,6 +1594,8 @@ class report_per_day extends modules
 								LEFT JOIN insurance_firm f ON (b.ifirm_id = f.ifirm_id)
 								LEFT JOIN bill_patient_header g ON (a.bphid = g.bphid)
 						  	JOIN bill_patient h ON (a.bpid = h.bpid)
+								LEFT JOIN department i ON (b.current_dept_nr = i.did)
+								LEFT JOIN vhotel_allbed j ON (b.current_bed_nr = j.hbid)
 						WHERE 1=1 AND a.bphid NOT IN(16,40,6,7,1,8,17)
 								
 								$addsql
@@ -1650,7 +1652,7 @@ class report_per_day extends modules
 					// 'VTGLINPUT'   => substr($dp->dbtstamp2stringlong($rs->fields['tgl_input']),0,-3),
 					'VTGLINPUT'   => $dp->dbtstamp2stringlong($rs->fields['tgl_input']),
 					'VTGLBILL'   => $dp->dbtstamp2string($rs->fields['tgl_bill']),
-
+					'VDEPT'			=> $rs->fields['poli'],
 					'VHDRNAME'    => $rs->fields['hdrname'],
 
 				));
