@@ -4231,55 +4231,55 @@ if($penjamin=='1'){ //JKN / BPJS
  
    	}/*}}}*/
 
-	function sub_list_transaksi_kasir_new ($base) /*{{{*/
-	{
-	//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		function sub_list_transaksi_kasir_new ($base) /*{{{*/
+		{
+			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
-		$type = $this->get_var('type');
-		$is_excel = $this->get_var('is_excel');
+			$type = $this->get_var('type');
+			$is_excel = $this->get_var('is_excel');
 
-		if ($type == 'misc' || $type == 'misc1' || $type == 'misc2')
-			return $this->sub_list_transaksi_misc_print($base);
+			if ($type == 'misc' || $type == 'misc1' || $type == 'misc2')
+				return $this->sub_list_transaksi_misc_print($base);
 
-		if ($is_excel == 1) {
-			header('content-type: application/vnd.ms-excel');
-            header('Content-Disposition: attachment; filename=list_transaksi_kasir.xls');
-            $tpl = $base->_get_tpl('list_transaksi_kasir_new.html');
+			if ($is_excel == 1) {
+				header('content-type: application/vnd.ms-excel');
+							header('Content-Disposition: attachment; filename=list_transaksi_kasir.xls');
+							$tpl = $base->_get_tpl('list_transaksi_kasir_new.html');
 
-            // CSS. dadan 2006-08-31
-            $filename   = $base->kcfg['basedir']."/images/style.css";
-            $fd         = fopen ($filename, "r");
-            $css        = fread ($fd, filesize ($filename));
-            fclose ($fd);
-            $tpl->assign('STYLE.CSS', $css);
+							// CSS. dadan 2006-08-31
+							$filename   = $base->kcfg['basedir']."/images/style.css";
+							$fd         = fopen ($filename, "r");
+							$css        = fread ($fd, filesize ($filename));
+							fclose ($fd);
+							$tpl->assign('STYLE.CSS', $css);
 
-            $tpl->defineDynamicBlock('XLSHIDE');
-            $tpl->assign('XLSHIDE', '');
+							$tpl->defineDynamicBlock('XLSHIDE');
+							$tpl->assign('XLSHIDE', '');
 
-            $this->no_format_money = true;
-        } else
-            $tpl = $base->_get_tpl('list_transaksi_kasir_new.html');
+							$this->no_format_money = true;
+					} else
+							$tpl = $base->_get_tpl('list_transaksi_kasir_new.html');
 
-        $dp = New DateParse;
-        $dt = $this->_get_date_param();
-        $tpl->defineDynamicBlock('row');
+					$dp = New DateParse;
+					$dt = $this->_get_date_param();
+					$tpl->defineDynamicBlock('row');
 
-        $d = $this->get_var('d');
-		$m = $this->get_var('m');
-		$y = $this->get_var('y');
-		$d2 = $this->get_var('d2');
-		$m2 = $this->get_var('m2');
-		$y2 = $this->get_var('y2');
-		$h = $this->get_var('h');
-		$i = $this->get_var('i');
-		$h2 = $this->get_var('h2');
-		$i2 = $this->get_var('i2');
-		$cb_id = $this->get_var('cb_id', 1);
-    	$did = $this->get_var('did');
-		$doc_id = $this->get_var('doc_id');
-		$is_inp = $this->get_var('is_inp');
-		$view_cash = $this->get_var('view_cash');
-        $shift = $this->get_var('shift');
+					$d = $this->get_var('d');
+			$m = $this->get_var('m');
+			$y = $this->get_var('y');
+			$d2 = $this->get_var('d2');
+			$m2 = $this->get_var('m2');
+			$y2 = $this->get_var('y2');
+			$h = $this->get_var('h');
+			$i = $this->get_var('i');
+			$h2 = $this->get_var('h2');
+			$i2 = $this->get_var('i2');
+			$cb_id = $this->get_var('cb_id', 1);
+				$did = $this->get_var('did');
+			$doc_id = $this->get_var('doc_id');
+			$is_inp = $this->get_var('is_inp');
+			$view_cash = $this->get_var('view_cash');
+					$shift = $this->get_var('shift');
         $view_cn = $this->get_var('view_cn');
         $is_clinic = $this->get_var('is_clinic');
 		$op_id = $this->get_var('op_id');
@@ -4320,10 +4320,10 @@ if($penjamin=='1'){ //JKN / BPJS
 		elseif ($cb_id == 7) // REFUND DP
 			$sql_cbid = " AND cbid IN (3, 4)";
 
-		if ($penjamin) {
+		if ($penjamin !='') {
             if ($penjamin == '0') {
-                $add_query = " LEFT JOIN bill_patient_payment f ON (a.bpayid = f.bpayid)";
-                $filter_penjamin1 = " AND (c.ifirm_id IS NULL OR f.pay_type IN (1, 3))";
+                $add_query = " JOIN bill_patient_payment f ON (a.bpayid = f.bpayid)";
+                $filter_penjamin1 = " AND (c.ifirm_id IS NULL OR f.pay_type IN (1,2,5,7))";
                 $filter_penjamin3 = " AND c.ifirm_id IS NULL";
                 $filter_penjamin2 = " AND d.ifirm_id IS NULL";
            	} else {
