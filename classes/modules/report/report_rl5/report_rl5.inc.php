@@ -794,7 +794,7 @@ class report_rl5 extends report
 
     function sub_rl53_pennyakitranaprajal ($base) /*{{{*/
     {
-     	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
      	$from = $this->get_var('from');
 
      	if($from=='sub_report') {
@@ -895,7 +895,7 @@ class report_rl5 extends report
 					AND DATE(a.create_time) BETWEEN '$tgl_baru1' AND '$tgl_baru2'
 					$addSQL
 				     GROUP BY a.icdid) b ON (b.icdid = a.icdid)
-		      WHERE 1=1 $addSQL2
+		      WHERE 1=1 AND NOT kode ~* '^Z|^R|^O8[02]' $addSQL2
 		      GROUP BY a.kode, a.nama) xx
 		ORDER BY (xx.klm + xx.klf + xx.kl + xx.kdm + xx.kdf + xx.kd) DESC, xx.kode LIMIT 10";
 		// $this->myprint_r($sql);
