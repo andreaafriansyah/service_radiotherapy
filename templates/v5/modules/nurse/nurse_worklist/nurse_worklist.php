@@ -43,7 +43,9 @@
       }
 
       $sql = "SELECT DISTINCT a.dsid, a.did as poly_id, b.name_formal
-                , b.name_formal ||' : '|| LPAD(a.start_hour::text, 2, '0') ||'.00 - '|| LPAD(a.end_hour::text, 2, '0') || '.00 ' as poly_name
+                , b.name_formal ||' : '|| LPAD(a.start_hour::text, 2, '0') ||'.'|| LPAD(a.start_minute::text, 2, '0')
+									||' - '||
+									LPAD(a.end_hour::text, 2, '0') ||'.'|| LPAD(a.end_minute::text, 2, '0') as poly_name
                 , c.pid as doc_id, c.name_real as doc_name, a.is_vip
               FROM doctor_schedule a
                 INNER JOIN department b ON b.did = a.did
