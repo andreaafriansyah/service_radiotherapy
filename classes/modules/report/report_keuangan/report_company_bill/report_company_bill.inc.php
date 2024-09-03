@@ -30603,7 +30603,7 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 	          HAVING SUM(aa.sisa) >0.5
 	      ";
 
-	      echo "<pre>$sql</pre>";
+//	      echo "<pre>$sql</pre>";
 	      $rs = $base->dbquery($sql);
 	      if($rs->EOF) $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
 
