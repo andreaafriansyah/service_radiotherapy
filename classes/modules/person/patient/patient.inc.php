@@ -42009,6 +42009,12 @@ $tpl->assign(array(
                 ob_end_flush();
         }/*}}}*/
 
+		function sub_check_use_db_mirror($base) /*{{{*/
+		{
+			$json['use_db_mirror'] = $this->_check_use_db_mirror($base);
+			die(json_encode($json));
+		} /*}}}*/
+
 
 }
 ?>

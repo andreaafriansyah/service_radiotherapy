@@ -327,6 +327,7 @@ function createPenjualanObatPayload(payload)
 </script>
 <style>
 	#datesel select { float: left; width: 35%; }
+	[hidden] { visibility: hidden; }
 </style>
 <div class="general-container">
 
@@ -545,8 +546,8 @@ function createPenjualanObatPayload(payload)
 				<input class="btn btn-default" type='button' value="Simpan Ke Excel" name="btnExcel" onclick="preview_print('excel')" /> 
 				<input class="btn btn-default" type='button' value=" Pengaturan " name="btnSetting" onclick="NewWindow('?mod=setup_penandatangan_report&cmd=setup_penandatangan&{SID}', 'setup_penandatangan', 600, 300, 'yes')" /> 
 			</div>
-			<button class="btn btn-primary" id="btnProses">Download Laporan</button>
-			<input class="btn btn-primary" type='button' value="Tampilkan" name="btnView" onclick="preview_print('')" />
+			<button class="btn btn-primary" id="btnProses" hidden>Download Laporan</button>
+			<input class="btn btn-report" type='button' value="Tampilkan" name="btnView" onclick="preview_print('')" />
 		</footer>
 	</form>
 

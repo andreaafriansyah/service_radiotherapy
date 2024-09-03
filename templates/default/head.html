@@ -114,6 +114,25 @@
 						}
 				}
 
+				$(document).ready(function () {
+					let use_db_mirror = localStorage.getItem('use_db_mirror');
+					if (!use_db_mirror) {
+						$.ajax({
+							url: '?mod=patient_noheader&cmd=check_use_db_mirror',
+							type: 'GET',
+							dataType: 'json',
+							success: function(res) {
+								use_db_mirror = res['use_db_mirror'];
+								localStorage.setItem('use_db_mirror', use_db_mirror);
+								console.log(use_db_mirror);
+								$('.btn-report').addClass((use_db_mirror == 't') ? 'btn-success' : 'btn-primary');
+							}
+						});
+					} else {
+						$('.btn-report').addClass((use_db_mirror == 't') ? 'btn-success' : 'btn-primary');
+					}
+				});
+
     </script>
 
     <!-- E: V3 -->
