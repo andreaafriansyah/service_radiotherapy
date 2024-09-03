@@ -1009,6 +1009,9 @@
         'scriptload'                      => $script_load,
         'is_gabung'                       => $is_gabung,
 
+        'for'                       			=> $this->get_var('for'),
+        'idx'                       			=> $this->get_var('idx'),
+
 				'CBPER_TDK'			  => $CBPER_TDK,
 
         // 'gcs'                             => $gcs, // new layout tidak perlu
@@ -3299,7 +3302,7 @@
 						UNION ALL
 
 						-- ICD
-						SELECT 3 AS id, pi.paid AS id_order, icd.kode || '-' || icd.nama || (CASE WHEN pi.is_utama IS TRUE THEN ' - Utama' ELSE ' - Sekunder' END) AS nama,
+						SELECT 3 AS id, pi.paid AS id_order, icd.kode || ' - ' || icd.nama || (CASE WHEN pi.is_utama IS TRUE THEN ' - Utama' ELSE ' - Sekunder' END) AS nama,
 							pi.is_utama AS utama, NULL AS dept
 						FROM patient_icd pi
 						JOIN icd10 icd ON icd.icdid = pi.icdid
