@@ -5151,7 +5151,8 @@ class radiologi extends modules
       	$regpid = $this->get_var('regpid');
       	$romid = $this->get_var('romid');
 	  	$rgrid = $this->get_var('rgrid');
-	  	$roid = $this->get_var('roid', $base->dbGetOne("SELECT MIN(roid) FROM radiologi_order WHERE romid = {$romid}"));
+	  	// $roid = $this->get_var('roid', $base->dbGetOne("SELECT MIN(roid) FROM radiologi_order WHERE romid = {$romid}"));
+	  	$roid = $this->get_var('roid', 0);
 	  	$maxrow = 24;
 	  	$rowheader = 15;
 	  	$print = $this->get_var('print', 'no');

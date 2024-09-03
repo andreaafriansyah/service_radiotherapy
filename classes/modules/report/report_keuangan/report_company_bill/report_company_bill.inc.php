@@ -2274,7 +2274,7 @@ class report_company_bill extends report_keuangan
   	//YANG INI ASLI
 	function sub_ar_company_bill_list(&$base)/*{{{*/
 	{    	    		
-		// if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		 if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		   
 		if ($is_excel == 1)
@@ -23825,7 +23825,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
 	        function sub_payment_manual_ar_all($base)/*{{{*/
     {
-        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
                 $tpl = $base->_get_tpl('payment_manual_ar_all.html');
                 $tpl->defineDynamicBlock('row');
@@ -24058,7 +24058,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
         function sub_act_payment_manual_ar_all ($base)/*{{{*/
         {
-        //        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+                if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
                 $base->db->beginTrans();
                 /* VARIABLE HEADER */
@@ -30477,7 +30477,7 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 
 	function sub_report_outstanding_cc($base){ /*}}}*/
 
-	    #if($this->S['userdata']->pid=='1' AND  $this->get_var('xls')!=1)$base->db->debug = true;
+//    if($this->S['userdata']->pid=='1' AND  $this->get_var('xls')!=1)$base->db->debug = true;
 	    $is_excel       = $this->get_var('xls');
 	    $ifirm_id = $this->get_var('ifirm_id');
 	    $d = new dateparse;
@@ -30513,7 +30513,7 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 
 	    if($ifirm_id !='')
 	    	$add_filter = " AND bb.assurance_id =".$ifirm_id;
-	      $sql = "SELECT aa.no_reg, aa.pid,aa.nama_pasien
+	      $sql = "SELECT aa.no_reg, aa.pid,aa.nama_pasien,aa.nama_kasir
 	                , aa.cc_number
 	                    , aa.batch_num
 	                    , aa.auth_num
@@ -30546,12 +30546,15 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 	                                (CASE WHEN gg.pid = 0 THEN ff.nama_bebas ELSE gg.name_real END) is NULL 
 	                              THEN '' ELSE hh.ifirm_name  END) as bank_cc
 	            
-	                      ,SUM(aa.amount_gl) AS sisa 
+	                      ,SUM(aa.amount_gl) AS sisa , ii.name_real as nama_kasir
 	                      
 	              FROM (
 	                SELECT CASE WHEN a.gttid = 18 THEN g.bpayid 
 	                          WHEN a.gttid = 8 THEN h.bpayid 
 	                            ELSE d.bpayid END as bpayid,
+															CASE WHEN a.gttid = 18 THEN g.create_id
+	                          WHEN a.gttid = 8 THEN h.create_id
+	                            ELSE d.create_id END as id_kasir,
 	                    f.bpdid,h.bppid,
 	                      (b.debet-b.credit) AS amount_gl
 	                      ,coalesce(e.regpid,a.regpid) as myregpid
@@ -30582,11 +30585,12 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 	                LEFT JOIN regpatient ff ON (cc.regpid = ff.regpid)
 	                LEFT JOIN person gg ON ((ff.pid = gg.pid) OR (dd.pid = gg.pid) OR (ee.pid = gg.pid))
 	                LEFT JOIN insurance_firm hh on hh.ifirm_id =bb.assurance_id  
+									LEFT JOIN person ii ON (aa.id_kasir = ii.pid)
 	                WHERE 1=1 $add_filter
 	                GROUP BY aa.bpayid,cc.bpid,dd.bpdid,ee.bppid, ff.no_reg, gg.pid,gg.name_real,ff.nama_bebas
 	                    , bb.cc_number, bb.batch_num, bb.auth_num
 	                        ,aa.bpdid
-	                        , bb.pay_date,hh.ifirm_name
+	                        , bb.pay_date,hh.ifirm_name,ii.name_real
 	                        
 	                HAVING SUM(aa.amount_gl)<>0
 	          ) aa
@@ -30594,12 +30598,12 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 	                  , aa.batch_num
 	                  , aa.auth_num
 	              ,aa.ket --,aa.bpayid
-	                  , aa.pay_date,aa.bank_cc
+	                  , aa.pay_date,aa.bank_cc,aa.nama_kasir
 	                 
 	          HAVING SUM(aa.sisa) >0.5
 	      ";
 
-	      //echo "<pre>$sql</pre>";
+//	      echo "<pre>$sql</pre>";
 	      $rs = $base->dbquery($sql);
 	      if($rs->EOF) $tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
 
@@ -30617,6 +30621,7 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 	        $tpl->assignDynamic('row',array(
 	          'VDATE_BAYAR' => $mydate,//date('d-m-Y',strtotime($rs->fields['pay_date'])),//$d->dbtstamp2string($rs->fields['pay_date']),
 	          'VNAMA_PASIEN'=> $rs->fields['nama_pasien'],
+						'VNAMA_KASIR'=> $rs->fields['nama_kasir'],
 	          'VRM'         => $rs->fields['no_rm'],
 	          'VNO_REG'     => $rs->fields['no_reg'],
 	          'VBANK'       => $rs->fields['bank_cc'],

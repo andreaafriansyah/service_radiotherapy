@@ -18283,10 +18283,12 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
       }
       else{
         $rs = $base->dbQuery("SELECT * FROM perjanjian_operasi_jkn WHERE poid = ".$record['poid']);
-        $sql        = $base->db->getUpdateSQL($rs,$record);
+        $sql        = $base->db->getUpdateSQL($rs,$record, true);
       }
 
-      return $base->dbQuery($sql);
+			if (!empty($sql)) $ok = $base->dbQuery($sql);
+
+      return $ok;
 
     }
 

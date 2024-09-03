@@ -613,7 +613,7 @@ var NurseWorklist = {
 			"autoWidth" : false,
 			"destroy"	: true,
 			"processing" : true,
-			"order": [[2, 'asc']], // order by col index
+			"order": [[_OUT_ORDER_BY, 'asc']], // order by col index
 			"pageLength": 100, // default 100 rows
 			// custom label search dengan glyphicon
 			"oLanguage": {
@@ -658,7 +658,8 @@ var NurseWorklist = {
 				// referensi lengkap bisa dilihat disini : https://datatables.net/reference/option/columns.render
 				{
 					targets: [0],
-					visible: false,
+					className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+					visible: (USE_NOMOR_ANTRIAN == 't'),
 				},
 				{
 					targets: [1],
@@ -666,7 +667,8 @@ var NurseWorklist = {
 				},
 				{
 					targets: [2],
-	      	className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+					className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+					visible: (USE_NOMOR_ANTRIAN != 't'),
 				},
 				{
 					targets: [3],

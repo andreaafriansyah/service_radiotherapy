@@ -69,6 +69,8 @@ class Modules
 	var $_configfiledir = "config/";
 	//E: new_config_file
 
+	var $use_db_mirror; // use_db_mirror
+
 	//constructor
 	function Modules()/*{{{*/
 	{
@@ -4753,6 +4755,17 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 		}
 	}
 	//E: image_bodymap_soap
+
+	//B: use_db_mirror
+	function _check_use_db_mirror(&$base) /*{{{*/
+	{
+		if (!isset($this->use_db_mirror)) {
+			$use_db_mirror = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_db_mirror'");
+			$this->use_db_mirror = $use_db_mirror == 't' && $base->kcfg['is_mirroring'] == 'yes' ? 't' : 'f';
+		}
+		return $this->use_db_mirror;
+	} /*}}}*/
+	//E: use_db_mirror
 
 }
 

@@ -847,7 +847,7 @@ function autosize(){
 	});
 
     $(document).off('click', '#LOGTTV').on('click', '#LOGTTV', function() {
-		let modal = $(`<div class="modal-body">`).load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_log&pid={PID}&regpid={REGPID}&soap_nurse={soap_nurse}`);
+		let modal = $(`<div class="modal-body">`).load(`${_PATH}/modules/patient/?cmd=apiGetTpl&filename=patient_vital_sign_log&pid={PID}&regpid={REGPID}&soap_nurse={soap_nurse}&for={for}&idx={idx}`);
 		openModal(modal, null, true);
 		$('#myModal .modal-dialog').removeAttr('style');
 		$('#myModal .modal-dialog').addClass('modal-xl');
@@ -1373,6 +1373,52 @@ function autosize(){
 			return false;
 		}
 
+		//B: bikin payload
+		const data = {
+			cmd: 'apiSaveVitalSigns',
+			regpid: {REGPID},
+			from: '{from}',
+			bp: bp_sistolik,
+			bp_diastolik: bp_diastolik,
+			structure: structure,
+			map: map,
+			bp_interpretation: bp_interpretation,
+			bp_diastolik_interpretation: bp_diastolik_interpretation,
+			pr: pr,
+			pr_interpretation: pr_interpretation,
+			rr: rr,
+			rr_interpretation: rr_interpretation,
+			temperature: temperature,
+			temperature_interpretation: temperature_interpretation,
+			oxygen_saturation: oxygen_saturation,
+			oxygen_saturation_interpretation: oxygen_saturation_interpretation,
+			height: height,
+			weight: weight,
+			bmi: bmi,
+			bmi_interpretation: bmi_interpretation,
+			head_circumference: head_circumference,
+			arm_circumference: arm_circumference,
+			waist_circumference: waist_circumference,
+			hip_circumference: hip_circumference,
+			gcse: gcse,
+			gcsv: gcsv,
+			gcsm: gcsm,
+			gcs: gcs,
+			gcs_interpretation: gcs_interpretation,
+			pain_level: pain_level,
+			keluhan_utama: keluhan_utama,
+			entry_time: entry_time,
+		};
+		//E: bikin payload
+
+		//B: setTTV baru khusus dokumen SMHG
+		if ('{for}' == 'document_smhg' && '{idx}' != '') {
+			setTTV(data, '{idx}');
+			closeModal();
+			return true;
+		}
+		//E: setTTV baru khusus dokumen SMHG
+
 		let text_data = '';
 
 		if ('{from}' == 'nurse_worklist') {
@@ -1459,41 +1505,6 @@ function autosize(){
 
 		// alert('1');
 		/* save ke temp table */
-		const data = {
-			cmd: 'apiSaveVitalSigns',
-			regpid: {REGPID},
-			from: '{from}',
-			bp: bp_sistolik,
-			bp_diastolik: bp_diastolik,
-			structure: structure,
-			map: map,
-			bp_interpretation: bp_interpretation,
-			bp_diastolik_interpretation: bp_diastolik_interpretation,
-			pr: pr,
-			pr_interpretation: pr_interpretation,
-			rr: rr,
-			rr_interpretation: rr_interpretation,
-			temperature: temperature,
-			temperature_interpretation: temperature_interpretation,
-			oxygen_saturation: oxygen_saturation,
-			oxygen_saturation_interpretation: oxygen_saturation_interpretation,
-			height: height,
-			weight: weight,
-			bmi: bmi,
-			bmi_interpretation: bmi_interpretation,
-			head_circumference: head_circumference,
-			arm_circumference: arm_circumference,
-			waist_circumference: waist_circumference,
-			hip_circumference: hip_circumference,
-			gcse: gcse,
-			gcsv: gcsv,
-			gcsm: gcsm,
-			gcs: gcs,
-			gcs_interpretation: gcs_interpretation,
-			pain_level: pain_level,
-			keluhan_utama: keluhan_utama,
-			entry_time: entry_time,
-		};
 
 		if ( insert ){
 			$.get('{RELPATH}/modules/patient', data, function(d){

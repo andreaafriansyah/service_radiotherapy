@@ -227,7 +227,7 @@ class report_rl5 extends report
 	{
 		$bulan = array("", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember");
 		$nowbln      = date("m");
-		//$base->db->debug = true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$bln = "<select name='bulan' style=' font-size:11px'>";
 		for($y=1;$y<=12;$y++)
 		{    
@@ -274,6 +274,7 @@ class report_rl5 extends report
 		$is_excel_new = $this->get_var('is_excel_new');
 		if ($is_excel == "Excel") 
 		{
+			$this->no_format_money = true;
 			header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename=rl52_kunjungan_rajal.xls');
 			$tpl = $base->_get_tpl('rl52kunjunganrajal_xls.html');       
@@ -286,6 +287,7 @@ class report_rl5 extends report
 		}
 		elseif ($is_excel_new) 
 		{
+			$this->no_format_money = true;
 			header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename=rl52_kunjungan_rajal.xls');
 			$tpl = $base->_get_tpl('rl52kunjunganrajal_xls_new.html');
@@ -301,8 +303,8 @@ class report_rl5 extends report
 			$tpl = $base->_get_tpl('rl52kunjunganrajal.html');       
 		}
 		$tpl->defineDynamicBlock(array('row'));
-		$save_to_excel = '<input type="submit" value = "Excel" name="is_excel"  class="buttons">';
-		$save_to_excell = '<input type="submit" value = "Excel New Format" name="is_excel_new"  class="buttons">';		
+		$save_to_excel = '<input type="submit" value = "Excel" name="is_excel"  class="btn btn-default">';
+		$save_to_excell = '<input type="submit" value = "Excel New Format" name="is_excel_new"  class="btn btn-default">';
 
 		$city = $base->dbgetone("SELECT data from configs WHERE confname = 'city'");
         	$kode_prov = $base->dbgetone("SELECT data from configs WHERE confname = 'kode_prov'");
@@ -351,37 +353,55 @@ class report_rl5 extends report
                 
                 FROM (SELECT a.lrl_id, a.nama_layanan, a.rl_id
                 FROM master_layanan_rl a WHERE a.rl_id = '18') AS list_rl_5_2";
-	    $rs  = $base->dbquery($sql);
-        $no = 1;
-        $tot = 0;	
+
+		$sql = "SELECT a.lrl_id, a.rl_id, a.nama_layanan,
+				COUNT(c.regpid) AS jumlah,
+				COUNT(c.regpid) FILTER (WHERE COALESCE(d.sex, c.sex_bebas) = 'm') AS jumlah_l,
+				COUNT(c.regpid) FILTER (WHERE COALESCE(d.sex, c.sex_bebas) = 'f') AS jumlah_p
+			FROM master_layanan_rl a
+			LEFT JOIN department b ON b.spesialist_id = a.lrl_id
+			LEFT JOIN regpatient c ON b.did = c.current_dept_nr
+				AND EXTRACT(MONTH FROM c.reg_date) = $blnx
+				AND EXTRACT(YEAR FROM c.reg_date) = $thnx
+			LEFT JOIN person d ON c.pid = d.pid AND c.pid <> 0
+			WHERE a.rl_id = '18'
+			GROUP BY a.lrl_id";
+		$rs  = $base->dbquery($sql);
+		$no = 1;
+		$tot = 0;
 		while(!$rs->EOF)
 		{
 		  $tpl->assignDynamic('row',array(
-			
-            'VNO'	 	            =>  $no++,
-            'VJENISKEGIATAN'	 	=>  $rs->fields['nama_layanan'],
-		    'VJUMLAH'	 	        =>  $rs->fields['jumlah_tindakan'],
-          ));
-          $tot += $rs->fields['jumlah_tindakan'];
-          $tpl->parseConcatDynamic('row');
+				'VNO'	 	            => $no++,
+				'VJENISKEGIATAN'	 	=> $rs->fields['nama_layanan'],
+				'VJUMLAH'	 	        => $this->format_money($base, $rs->fields['jumlah']),
+				'VJUMLAH_L'	 	      => $this->format_money($base, $rs->fields['jumlah_l']),
+				'VJUMLAH_P'	 	      => $this->format_money($base, $rs->fields['jumlah_p']),
+			));
+			$tot += $rs->fields['jumlah'];
+			$tot_l += $rs->fields['jumlah_l'];
+			$tot_p += $rs->fields['jumlah_p'];
+			$tpl->parseConcatDynamic('row');
 		  $rs->MoveNext();
 		}
 		$tpl->assign(array(
-				'TITLE'                      => '5.2',
-				'EXCEL'	                     => $save_to_excel,
-				'JUDUL'                      => 'KUNJUNGAN RAWAT JALAN',
-				'VTAHUN'                     => $tahun,
-				'VTAHUN2'                    => $thnx,
-				'VBULAN2'                    => $blnx,
-				'VJMBR'                      => $pbaru,
-				'VJMLM'                      => $plama,
-				'VBULAN'                     => $bln,
-				'VRS'                        => $base->dbGetOne("select data from configs where confname='company_name'"),
-                'TMLTOT'                     => $tot,   
-				'EXCELL'					=> $save_to_excell,
-				'VKODE_RS'					=> $kode_rs,
-				'VCITY'						=> $city,
-				'VKODE_PROV'				=> $kode_prov,		
+			'TITLE'                      => '5.2',
+			'EXCEL'	                     => $save_to_excel,
+			'JUDUL'                      => 'KUNJUNGAN RAWAT JALAN',
+			'VTAHUN'                     => $tahun,
+			'VTAHUN2'                    => $thnx,
+			'VBULAN2'                    => $blnx,
+			'VJMBR'                      => $pbaru,
+			'VJMLM'                      => $plama,
+			'VBULAN'                     => $bln,
+			'VRS'                        => $base->dbGetOne("select data from configs where confname='company_name'"),
+			'TMLTOT'                     => $this->format_money($base, $tot),
+			'TMLTOT_L'                   => $this->format_money($base, $tot_l),
+			'TMLTOT_P'                   => $this->format_money($base, $tot_p),
+			'EXCELL'					=> $save_to_excell,
+			'VKODE_RS'					=> $kode_rs,
+			'VCITY'						=> $city,
+			'VKODE_PROV'				=> $kode_prov,
 		));
 		
 		
@@ -774,7 +794,7 @@ class report_rl5 extends report
 
     function sub_rl53_pennyakitranaprajal ($base) /*{{{*/
     {
-     	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
      	$from = $this->get_var('from');
 
      	if($from=='sub_report') {
@@ -875,7 +895,7 @@ class report_rl5 extends report
 					AND DATE(a.create_time) BETWEEN '$tgl_baru1' AND '$tgl_baru2'
 					$addSQL
 				     GROUP BY a.icdid) b ON (b.icdid = a.icdid)
-		      WHERE 1=1 $addSQL2
+		      WHERE 1=1 AND NOT kode ~* '^Z|^R|^O8[02]' $addSQL2
 		      GROUP BY a.kode, a.nama) xx
 		ORDER BY (xx.klm + xx.klf + xx.kl + xx.kdm + xx.kdf + xx.kd) DESC, xx.kode LIMIT 10";
 		// $this->myprint_r($sql);

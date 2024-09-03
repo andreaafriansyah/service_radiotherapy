@@ -1104,8 +1104,15 @@ class Advanced extends Modules
 		));
 		$urladd = "?mod=".$mod."&cmd=submission_add";
 
+
 		//filterquery
 		$addsql = '';
+		if($this->S['userdata']->pid!=1){
+			if($this->get_var('mod') == 'depo_advanced'){
+		  	$addsql .= " AND (a.pengaju = ".$this->S['userdata']->pid." OR a.create_id = ".$this->S['userdata']->pid." )";	
+    	}
+		}
+
 		//if($spengaju!=''){ 	  $addsql .= " AND UPPER(p.name_real) LIKE '%".strtoupper($spengaju)."%' "; }
 		if($spengaju!=''){ 	  $addsql .= " AND a.pengaju = $spengaju "; }
 		if($sketerangan!=''){ $addsql .= " AND UPPER(a.description) LIKE '%".strtoupper($sketerangan)."%' "; }

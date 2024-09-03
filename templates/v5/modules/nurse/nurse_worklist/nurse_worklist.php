@@ -43,7 +43,9 @@
       }
 
       $sql = "SELECT DISTINCT a.dsid, a.did as poly_id, b.name_formal
-                , b.name_formal ||' : '|| LPAD(a.start_hour::text, 2, '0') ||'.00 - '|| LPAD(a.end_hour::text, 2, '0') || '.00 ' as poly_name
+                , b.name_formal ||' : '|| LPAD(a.start_hour::text, 2, '0') ||'.'|| LPAD(a.start_minute::text, 2, '0')
+									||' - '||
+									LPAD(a.end_hour::text, 2, '0') ||'.'|| LPAD(a.end_minute::text, 2, '0') as poly_name
                 , c.pid as doc_id, c.name_real as doc_name, a.is_vip
               FROM doctor_schedule a
                 INNER JOIN department b ON b.did = a.did
@@ -128,12 +130,17 @@
         'CBSTAT' => $cbstat,
       ));
 
+
+			$use_nomor_antrian = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'");
+			$out_order_by = $use_nomor_antrian == 't' ? 0 : 2;
       # set javascript variable
       echo "<script>
               var _PATH = '".$base->kcfg['relpath'] . 'templates/' . $_SESSION['template']."';
               var _JWT = '".create_token()."';
               var dataList = ".json_encode($result).";
               var LOGGED_USER = ".$this->S['userdata']->pid.";
+              var USE_NOMOR_ANTRIAN = '".$use_nomor_antrian."';
+              var _OUT_ORDER_BY = ".$out_order_by.";
               var _MDL = '';
             </script>";
 

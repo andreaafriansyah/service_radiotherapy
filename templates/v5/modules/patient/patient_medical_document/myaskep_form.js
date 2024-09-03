@@ -227,7 +227,7 @@ var AskepForm =
               openModal($(tpl).html(), null, true);
               $('#myModal .modal-dialog').removeAttr('style');
               $('#myModal .modal-dialog').addClass('modal-xl');
-              $('#allDataNotesFromDocument').find('button[id^="toggle-note"]').hide();
+              // $('#allDataNotesFromDocument').find('button[id^="toggle-note"]').hide();
               $('#allDataNotesFromDocument').find('#regis_info').removeClass('hidden');
 
             } else {
@@ -257,40 +257,13 @@ var AskepForm =
     });
     $('input[mtype=pukul]').trigger('change');
 
-		if ($.fn.datepicker) {
-			$('.datepicker').each(function () {
-
-				var $this = $(this),
-					dataDateFormat = $this.attr('data-dateformat') || 'dd-mm-yy';
-
-				$this.datepicker({
-					dateFormat: dataDateFormat,
-					prevText: '<i class="fa fa-chevron-left"></i>',
-					nextText: '<i class="fa fa-chevron-right"></i>',
-					todayBtn: 'linked'
-				});
-
-			});
-		}
-
-		if ($.fn.timepicker) {
-			$('.timepicker').each(function () {
-				var $this = $(this);
-
-				$('.timepicker').timepicker({
-					timeFormat: 'HH:mm',
-					minuteStep: 1,
-					showMeridian: false,
-					defaultTime: null,
-				});
-			});
-		}
-
+		this.initPicker();
+		
   },
 
   initTemplates: function() {
     // tempaltes
-    var tplAllDataSoapFromDocument, tplPatientNotesFromDocument;
+    var tplAllDataSoapFromDocument, tplPatientNotesFromDocument, tplPatientNotes;
   },
 
   saveAskep: function (tipe)
@@ -559,6 +532,37 @@ var AskepForm =
       }
 
   },
+
+	initPicker: function () {
+		if ($.fn.datepicker) {
+			$('.datepicker').each(function () {
+
+				var $this = $(this),
+					dataDateFormat = $this.attr('data-dateformat') || 'dd-mm-yy';
+
+				$this.datepicker({
+					dateFormat: dataDateFormat,
+					prevText: '<i class="fa fa-chevron-left"></i>',
+					nextText: '<i class="fa fa-chevron-right"></i>',
+					todayBtn: 'linked'
+				});
+
+			});
+		}
+
+		if ($.fn.timepicker) {
+			$('.timepicker').each(function () {
+				var $this = $(this);
+
+				$('.timepicker').timepicker({
+					timeFormat: 'HH:mm',
+					minuteStep: 1,
+					showMeridian: false,
+					defaultTime: null,
+				});
+			});
+		}
+	},
 };
 
 

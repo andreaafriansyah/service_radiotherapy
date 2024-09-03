@@ -156,12 +156,16 @@
       }
 
 			if (!$notif_verif) $notif_verif = "var notif_verif;";
+    	$use_nomor_antrian = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'");
+			$out_order_by = $use_nomor_antrian == 't' ? 1 : 2;
       # set javascript variable
       echo "<script>
               var _PATH = '".$base->kcfg['relpath'] . 'templates/' . $_SESSION['template']."';
               var _JWT = '".create_token()."';
               var _ISDOCTOR = '".$is_dokter."';
               var _TMID     = '".$tmid."';
+              var USE_NOMOR_ANTRIAN = '".$use_nomor_antrian."';
+              var _OUT_ORDER_BY = ".$out_order_by.";
               ".$notif_verif."
             </script>";
 
@@ -490,8 +494,8 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 
         # set data sesuai dengan urutan di HTML nya
         $data[] = array(
-          $rs->fields['urutan'],
           $rs->fields['num'],
+          $rs->fields['urutan'],
           $no++,
           date('d-m-Y H:i', strtotime($rs->fields['reg_date'])),
           $rs->fields['no_rm'],

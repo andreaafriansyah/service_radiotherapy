@@ -3538,9 +3538,8 @@ UNION SELECT 'Direktur RS', '4'";
 	function sub_act_laporan_penjualan_barang($base)/*{{{*/
   {     
 		//B: use_db_mirror
-		$use_db_mirror = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_db_mirror'");
-		$use_db_mirror = $use_db_mirror == 't' && $base->kcfg['is_mirroring'] == 'yes';
-		if($use_db_mirror) {
+		$use_db_mirror = $this->_check_use_db_mirror($base);
+		if($use_db_mirror == 't') {
 			$db = $base->db; // simpan state $base->db ke variabel sementara
 			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
 
@@ -4450,7 +4449,7 @@ UNION SELECT 'Direktur RS', '4'";
     ));
 
 		//B: use_db_mirror
-		if($use_db_mirror) {
+		if($use_db_mirror == 't') {
       $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
 			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
 			$base->db = $db; // kembalikan variabel $base->db ke state awal

@@ -583,28 +583,22 @@ class expedisi extends rekam_medis
       if($is_excel || $is_print) {
         $rs = $base->dbQuery($sql);
       } else {
-				$rs = $base->dbQuery($sql);
-/*        $rss = $base->db->Execute($sql);
-        $count_row = $rss->RecordCount();
+				// $rs = $base->dbQuery($sql);
+        // $rss = $base->db->Execute($sql);
+        // $count_row = $rss->RecordCount();
     
         $p = new TeraNavbar($base);
-        $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
-       $rsn = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+				$p->show_page_num = false;
+				$maxnum = 30;
+        $rs = $p->Execute($sql, $maxnum, $maxnum);
+        // $rsn = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
         $l= "";
         $links = $p->getlinks("all","on");
-        if($count_row > $base->kcfg['maxnum'])
-        {
-          for ($y = 0; $y < count($links); $y++)
-          {
-            $l .= $links[$y] ."&nbsp;&nbsp;";
-          }
-          $tpl->assign('PREVNEXT',$l);
-        }
-        else
-        {
-          $tpl->assign('PREVNEXT','');
-        }
-				*/
+				for ($y = 0; $y < count($links); $y++)
+				{
+					$l .= $links[$y] ."&nbsp;&nbsp;";
+				}
+				$tpl->assign('PREVNEXT',$l);
       }
 
       $tpl->defineDynamicBlock('row');
@@ -613,7 +607,7 @@ class expedisi extends rekam_medis
       }
 
       $page = $this->get_var('row');
-      $no = 1;// + ($base->kcfg['maxnum'] * $page);
+      $no = 1 + ($maxnum * $page);
       while (!$rs->EOF) {
         $tpl->assignDynamic('row', array(
           'VNO' => $no++,

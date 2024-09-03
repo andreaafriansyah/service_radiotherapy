@@ -5663,7 +5663,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 
   function sub_popup_select_barang_rev($base) /*{{{*/
   {
-        //$base->db->debug = true;
+        // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('popup_select_barang_rev.html');
         $tpl->defineDynamicBlock('row');
@@ -5728,9 +5728,9 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         {
             //$addSQL = " AND c.coa_cogs NOTNULL";
     if($type_tr=='1')
-      $addSQL = " AND e.coa_cogs NOTNULL";
+      $addSQL = " AND e.coa_ciu NOTNULL";
     else
-        $addSQL = " AND a.coa_cogs NOTNULL";
+        $addSQL = " AND a.coa_ciu NOTNULL";
 
       $filter_ciu = " AND e.is_fixed_asset <> 't' -- block untuk barang F/A";
       $filter_ciu2 = " AND dd.is_fixed_asset <> 't' -- block untuk barang F/A";

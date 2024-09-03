@@ -29160,7 +29160,7 @@ function sub_person_edit_name($base)/*{{{*/
     		'VNAMA_PRINTER'	=> $nama_printer,
     		'DR'			=> $base->dbGetOne("SELECT nama from list_dokter where pid = ".$rs->fields['doctor_id']." "),
     		'KLINIK'		=> $base->dbGetOne("SELECT name_formal from department where did = ".$rs->fields['current_dept_nr']." ").$add_paket_mcu,
-    		'ANTRIAN'		=> $base->dbGetone("SELECT no_urut FROM regpatient WHERE regpid={$regpid}"),
+				'ANTRIAN'		=> $base->dbGetone("SELECT urutan FROM regpatient WHERE regpid={$regpid}"),
     		'VNORM'			=> $this->get_medical_record_id($rs->fields['pid']) .' / '. date('d-m-Y', strtotime($base->dbGetone("SELECT date_birth from person where pid = '".$rs->fields['pid']."'"))),
     		'VNAMA'			=> $base->dbGetone("SELECT name_real||', '||title from person where pid = '".$rs->fields['pid']."'"),
     		'V_REG'			=> date('d M Y - H:i', strtotime($rs->fields['reg_date'])),
@@ -29173,6 +29173,8 @@ function sub_person_edit_name($base)/*{{{*/
 			// end hendri 20-05-2018
 			'SESI'		=> $sesi_count > 1 ? '(SESI '.$sesi_no.')' : '',
 			'JADWAL'	=> $jadwal,
+			'DISP_ADMIN'	=> ($this->S['userdata']->pid == 1) ? '' : 'none',
+			'USE_NOMOR_ANTRIAN' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'") == 't' ? '' : 'none',
     	));
 
     	$this->tpl =& $tpl;
@@ -42006,6 +42008,12 @@ $tpl->assign(array(
                 $pdf->output();
                 ob_end_flush();
         }/*}}}*/
+
+		function sub_check_use_db_mirror($base) /*{{{*/
+		{
+			$json['use_db_mirror'] = $this->_check_use_db_mirror($base);
+			die(json_encode($json));
+		} /*}}}*/
 
 
 }
