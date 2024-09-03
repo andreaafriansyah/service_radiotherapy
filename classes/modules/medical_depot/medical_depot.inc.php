@@ -4436,7 +4436,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
-    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+  //   if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
@@ -4865,16 +4865,16 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
       
         if($mat_group!='-1')
             $addSQL .= " AND cc.kode_benbrg='{$mat_group}'";
-        
+     
         if($gol!="")
 		{
 			if($gol=="1")
 			{
-				$addJOIN = " AND cc.is_logistik='t'";
+				$addSQL = " AND cc.is_logistik='t'";
 			}
 			elseif($gol=="2")
 			{
-				$addJOIN = "  AND cc.is_logistik='f'";
+				$addSQL = "  AND cc.is_logistik='f'";
 			}
 		}	
         
@@ -4913,11 +4913,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
               { 
                $tgltemp=explode("-",$this->get_var('tgl_trans'));
                $tgljam=$tgltemp[2]."-".$tgltemp[1]."-".$tgltemp[0]." ".$jm.":".$mt.":".$det;
-               $addSQL .= "AND (aa.trans_date) <= '$tgljam' "; 
+               $addSQL .= " AND (aa.trans_date) <= '$tgljam' "; 
               }
             else
               {
-               $addSQL .= "AND date(aa.trans_date) <= date('$tgl_trans')";
+               $addSQL .= " AND date(aa.trans_date) <= date('$tgl_trans')";
               }
 
         if($id_barcode !=''){
