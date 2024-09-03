@@ -130,12 +130,17 @@
         'CBSTAT' => $cbstat,
       ));
 
+
+			$use_nomor_antrian = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'");
+			$out_order_by = $use_nomor_antrian == 't' ? 0 : 2;
       # set javascript variable
       echo "<script>
               var _PATH = '".$base->kcfg['relpath'] . 'templates/' . $_SESSION['template']."';
               var _JWT = '".create_token()."';
               var dataList = ".json_encode($result).";
               var LOGGED_USER = ".$this->S['userdata']->pid.";
+              var USE_NOMOR_ANTRIAN = '".$use_nomor_antrian."';
+              var _OUT_ORDER_BY = ".$out_order_by.";
               var _MDL = '';
             </script>";
 
