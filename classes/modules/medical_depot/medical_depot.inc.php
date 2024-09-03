@@ -4870,11 +4870,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 		{
 			if($gol=="1")
 			{
-				$addSQL = " AND cc.is_logistik='t'";
+				$addSQL .= " AND cc.is_logistik='t'";
 			}
 			elseif($gol=="2")
 			{
-				$addSQL = "  AND cc.is_logistik='f'";
+				$addSQL .= "  AND cc.is_logistik='f'";
 			}
 		}	
         
