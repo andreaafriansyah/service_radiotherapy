@@ -173,14 +173,15 @@ class farmasi_penerimaan_obat_alkes extends transaksi_farmasi
         }
         
         $addJOIN ="";
-        
+
+				$is_inpatient_txt = $is_inpatient == 't' ? 'inpatient' : 'outpatient';
         if($is_log=='t') {
+						$is_inpatient_txt .= '-log';
             $addJOIN .=" AND b.is_logistik='t'";
         } else {
             $addJOIN .=" AND b.is_logistik='f'";
-            $is_inpatient_txt = $is_inpatient == 't' ? 'inpatient' : 'outpatient';
-            $sql_add .= " AND glt.other_text = '$is_inpatient_txt'";
         }
+				$sql_add .= " AND glt.other_text = '$is_inpatient_txt'";
 
         
         if ($xls == 'yes') {
