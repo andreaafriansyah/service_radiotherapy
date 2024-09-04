@@ -1651,6 +1651,8 @@ class farmasi_purchasing extends modules
     if ($type_pr == 2)
       $addSQL .= " AND g.stok_max <> 0 AND (CASE WHEN gg.stok_pakai ISNULL THEN 0 ELSE gg.stok_pakai END <= CASE WHEN g.stok_min ISNULL THEN 0 ELSE g.stok_min END)";
 
+		$addSQL .= " AND a.is_aktif = TRUE AND UPPER(a.kode_brg || a.nama_brg) LIKE UPPER('%$keyw%')";
+
     if ($type_pr == 1 || $type_pr == 3 || $type_pr == 4)
     {
       // B: cv, show sisa stok
@@ -1679,13 +1681,18 @@ class farmasi_purchasing extends modules
       $joinSisa_stok = "LEFT JOIN (SELECT gt.kode_brg, SUM(gt.vol * bs.isikecil) AS stok_pakai,
                             SUM(CASE WHEN DATE(gt.reff_date) <= DATE(NOW()) THEN 0 ELSE gt.vol * bs.isikecil END) AS volume_sisa
                           FROM gl_transdetail gt
-                          INNER JOIN barang_satuan bs ON bs.kode_brg = gt.kode_brg AND bs.kode_satuan = gt.kode_satuan
+                          INNER JOIN mst_barang a ON gt.kode_brg = a.kode_brg
+													INNER JOIN mst_golongan f ON f.kode_golongan = a.kode_golbrg AND $addJOIN
+                          INNER JOIN barang_satuan bs ON bs.kode_brg = a.kode_brg AND bs.kode_satuan = gt.kode_satuan
 												  WHERE gt.kode_brg IS NOT NULL AND gt.kode_gk IS NOT NULL AND gt.vol IS NOT NULL
                             AND gt.reff_date IS NOT NULL AND gt.kode_satuan IS NOT NULL AND gt.gttid IS NOT NULL $addSqlStok
 														AND gt.reff_date::date >= NOW()::date
+														$addSQL
 												  GROUP BY gt.kode_brg) ss ON a.kode_brg = ss.kode_brg";
       // E: cv
 
+			// ! note SMHG: untuk tipe PR 3 (1 minggu) dan tipe PR 4 (2 minggu) di HIDE jadi gak bakal masuk sini, saya komen aja karena belum dioptimalisasi, akan dioptimalisasi kalo udah mau dipake
+			/*
     	if ($type_pr == 3 || $type_pr == 4)
       {
         $min_day = $type_pr == 3 ? '3 days' : '3 days';
@@ -1710,6 +1717,7 @@ class farmasi_purchasing extends modules
         $join_minmax_stock = "";
         $where_minmax = "";
       }
+			*/
 
       if ($kode)
       {
@@ -1744,7 +1752,7 @@ class farmasi_purchasing extends modules
 									AND g.is_supplier_utama = 't' AND 1=2 -- add ihsan untuk PR belum ada harga PBF
 								LEFT JOIN mst_setup_minimal h ON a.kode_brg = h.kode_brg AND h.kode_gk = $kode_gks
                 INNER JOIN mst_kel_brg i ON (a.kel_brg  = i.kel_brg)
-                WHERE a.is_aktif = TRUE $addSQL AND UPPER(a.kode_brg || a.nama_brg) LIKE UPPER('%$keyw%') $myaddsql $where_minmax
+                WHERE 1=1 $addSQL $myaddsql $where_minmax
                 ORDER BY a.nama_brg";
       }
     }
@@ -1928,6 +1936,8 @@ class farmasi_purchasing extends modules
 	      ORDER BY data_pr.jumlah_app DESC";
 	//}
     }
+		/*
+		// ! note SMHG: untuk tipe PR 2 (Reorder Level) di HIDE jadi gak bakal masuk sini, saya komen aja karena belum dioptimalisasi, akan dioptimalisasi kalo udah mau dipake
     else // Reorder level
     {
       $sql = "SELECT i.is_fixed_asset,a.is_oot, a.is_askes,a.is_depleting_stok, a.kode_brg, a.nama_brg, get_satuan(a.kode_brg) AS allsatuan, a.kode_satuan, a.harga_beli AS harga,
@@ -1948,6 +1958,7 @@ class farmasi_purchasing extends modules
               WHERE a.is_aktif = TRUE $addSQL AND UPPER(a.kode_brg || a.nama_brg) LIKE UPPER('%$keyw%') $myaddsql
               ORDER BY a.nama_brg";
     }
+		*/
 
     if (!empty($this->P)) $arr = $this->P;
     elseif (!empty($this->Q)) $arr = $this->Q;
@@ -2083,7 +2094,7 @@ class farmasi_purchasing extends modules
                     TO_CHAR(a.request_ddate, 'dd-mm-YYYY') AS tgl_kirim, a.petugas_peminta AS user, SUM(b.banyak) AS jumlah_po,
                     MAX(b.subtot) AS total, a.po_id, b.turunan_to
                   FROM spb_gudang_besar a, spb_gudang_besar_d b
-                  WHERE a.po_id = b.po_id AND a.is_reject IS NOT TRUE AND a.is_closed != 't' AND b.kode_brg IN ($mykode_brg) AND a.tgl_spbgb >= (DATE(NOW()) - '60 days'::INTERVAL) {$addSQL_PO}
+                  WHERE a.po_id = b.po_id AND a.is_reject IS NOT TRUE AND a.is_closed != 't' AND b.kode_brg IN ($mykode_brg) AND date(a.tgl_spbgb) >= (DATE(NOW()) - '60 days'::INTERVAL) {$addSQL_PO}
                   -- myTask : outstanding PR , nambah b.kode_satuan
                   GROUP BY b.kode_satuan, b.kode_brg, a.kode_spbgb, a.kode_supp, a.po_id, TO_CHAR(a.tgl_spbgb, 'dd-mm-YYYY'), a.tgl_spbgb, b.turunan_to,
                     TO_CHAR(a.request_ddate, 'dd-mm-YYYY'), a.petugas_peminta) aa
@@ -2093,6 +2104,7 @@ class farmasi_purchasing extends modules
                   FROM gl_transdetail
                   WHERE gttid = 5 AND kode_brg NOTNULL AND kode_gk NOTNULL AND kode_satuan NOTNULL AND reff_date NOTNULL
                     AND gttid_sub_type <> 'bonus' AND vol NOTNULL
+										AND kode_brg IN ($mykode_brg)
                   -- myTask : outstanding PR , nambah b.kode_satuan
                   GROUP BY other_reff_code, kode_brg, kode_satuan) bb ON aa.kode_spbgb = bb.other_reff_code AND bb.kode_brg = aa.kode_brg 
                 LEFT JOIN barang_satuan yy ON yy.kode_brg = bb.kode_brg AND yy.kode_satuan = bb.kode_satuan -- myTask : outstanding PR
@@ -2112,7 +2124,29 @@ class farmasi_purchasing extends modules
 
         $rsd->MoveNext();
       }
-    }
+
+			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+			$sql_conv = "SELECT a.kode_brg, j.kode_satuan, j.isikecil
+				FROM mst_barang a
+				INNER JOIN barang_satuan j ON a.kode_brg = j.kode_brg
+				WHERE 1=1 AND a.kode_brg IN ($mykode_brg)
+				ORDER BY a.kode_brg, j.isikecil";
+			$rs_conv = $base->dbQuery($sql_conv);
+			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+			$conv = array();
+			$conv_txt = array();
+			$conv_min = array();
+			while (!$rs_conv->EOF) {
+				if ($rs_conv->fields['isikecil'] == 1 && !$conv_min[$rs->fields['kode_brg']]) {
+					$conv_min[$rs_conv->fields['kode_brg']] = $rs_conv->fields['kode_satuan'];
+				} else {
+					$conv_txt[$rs_conv->fields['kode_brg']] .= '<b>1 '.$rs_conv->fields['kode_satuan'].'</b> : '.$rs_conv->fields['isikecil'].' '.$conv_min[$rs_conv->fields['kode_brg']].'<br>';
+				}
+				$conv[$rs_conv->fields['kode_brg']][$rs_conv->fields['isikecil']] = $rs_conv->fields['kode_satuan'];
+				$rs_conv->moveNext();
+		}
+
+	}
 
     $no = 1 * $arr['row'] * $base->kcfg['maxnum'];
     $id = 0;
@@ -2120,10 +2154,13 @@ class farmasi_purchasing extends modules
     $id2 = 0;
     while (!$rs->EOF)
     {
+			/*
+			// ! karena di HTML di komen, mending disini juga dikomen karena jadi ada query yang gak kepake
       $rs_sat_besar = $base->dbQuery("SELECT kode_satuan, isikecil FROM barang_satuan WHERE kode_brg = '".$rs->fields['kode_brg']."' and is_aktif iS TRUE ORDER BY isikecil DESC LIMIT 1");
       $rs_sat_kecil = $base->dbQuery("SELECT kode_satuan, isikecil FROM barang_satuan WHERE kode_brg = '".$rs->fields['kode_brg']."' and is_aktif iS TRUE ORDER BY isikecil ASC LIMIT 1");
       $all_satuan = explode(' ', trim($rs->fields['allsatuan']));
       $last_all_satuan = end($all_satuan);
+			*/
 
       if ($type_pr == 5)
         $kode_satuan = "<select name='kode_satuan1' id='kode_satuan1' class='textbox' onChange='hitung_minmax(".$id2++.", this.value)'>";
@@ -2132,23 +2169,22 @@ class farmasi_purchasing extends modules
 
       $ieu_satuan = '';
 
-			// if ($this->S['userdata']->pid == 1) myprint_r($all_satuan);
-			$ieu_satuan = $all_satuan[0];
-      foreach($all_satuan as $key => $value)
-      {
-        // if(trim($value) == trim($last_all_satuan))
-        // if(trim($value) == trim($rs->fields['kode_satuan']))
+			$ieu_satuan = $conv[$rs->fields['kode_brg']][1];
+			foreach($conv[$rs->fields['kode_brg']] as $key => $value)
+			{
+				// if(trim($value) == trim($last_all_satuan))
+				// if(trim($value) == trim($rs->fields['kode_satuan']))
 
-        if(trim($value) == trim($rs_sat_besar->fields['kode_satuan'])) {
-          $kode_satuan .= "<option value='".$value."' selected='selected'>".$value."</option>";
+				if(trim($value) == end($conv[$rs->fields['kode_brg']])) {
+					$kode_satuan .= "<option value='".$value."' selected='selected'>".$value."</option>";
 					// $ieu_satuan = $value;
-        }
-        else
-        {
-          $kode_satuan .= "<option value='".$value."'>".$value."</option>";
-          // $ieu_satuan = $value;
-        }
-      }
+				}
+				else
+				{
+					$kode_satuan .= "<option value='".$value."'>".$value."</option>";
+					// $ieu_satuan = $value;
+				}
+			}
 
       $kode_satuan .= "</select>";
 
@@ -2217,11 +2253,15 @@ class farmasi_purchasing extends modules
         'VSALDO_INS_FARMASI' => floatval($mydata[$rs->fields['kode_brg']]['saldo_ins_far']), # myTask : print PR
         'VSALDO_EXPIRED'   => floatval($mydata[$rs->fields['kode_brg']]['saldo_expired']), # myTask : print PR
         'vbaris_det'       => $baris++,
+				/*
+				// ! karena di HTML di komen, mending disini juga dikomen karena jadi ada query yang gak kepake
         'VSATBESAR_JML'    => $rs_sat_besar->fields['isikecil'],
         'VSATBESAR'        => $rs_sat_besar->fields['kode_satuan'],
         'VSATKECIL'        => $rs_sat_kecil->fields['kode_satuan'],
         'VSATKECIL_JML'    => $rs_sat_kecil->fields['isikecil'],
         'VKONVERS'         => $this->get_list_satuan($base, $rs->fields['kode_brg']),
+				*/
+        'VKONVERS'         => $conv_txt[$rs->fields['kode_brg']],
       ));
 
       $tpl->parseConcatDynamic('row');
