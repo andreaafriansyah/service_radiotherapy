@@ -9232,25 +9232,67 @@ class farmasi_purchasing extends modules
 			'APP_PO_3' => $mst_label_approval[$is_log][3],
 		));
 
-    $addsql = '';
-    if ($no_pr != '') $addsql .= " AND a.kode_spbgk = '$no_pr'";
-
-    if($is_log == 't')
-        $addJOIN = " AND d.is_log='t'";
-    else
-        $addJOIN = " AND (d.is_log='f' OR d.is_log IS NULL)";
-
-		if ($is_log != 't') $addsql .= " AND COALESCE(b.is_inpatient, 't') = '{$is_inpatient}'";
 		$tgl_field = array(
 			1 => 'b.create_time',
 			2 => 'jb.tgl_spbgb',
 			3 => 'ka.trans_date',
 		);
-		$addsql .= " AND {$tgl_field[$periode_type]}::date BETWEEN '$tgl1'::date AND '$tgl2'::date";
+		$addsql = " AND date({$tgl_field[$periode_type]}) BETWEEN date('$tgl1') AND date('$tgl2')";
 
-		$addJOINPO = $addJOINGRN = 'LEFT';
-		if ($periode_type >= 2) $addJOINPO = 'INNER';
-		if ($periode_type >= 3) $addJOINGRN = 'INNER';
+    if ($no_pr != '') $addsql .= " AND a.kode_spbgk = '$no_pr'";
+
+    if($is_log == 't') {
+			$addJOIN = " AND d.is_log='t'";
+			$addsql .= " AND kb.other_text IN ('inpatient-log', 'outpatient-log')";
+		} else {
+			$addJOIN = " AND (d.is_log='f' OR d.is_log IS NULL)";
+			$inpatient_text = ($is_inpatient == 'f') ? "outpatient" : "inpatient";
+			$addsql .= " AND COALESCE(b.is_inpatient, 't') = '{$is_inpatient}' AND kb.other_text = '{$inpatient_text}'";
+		}
+
+		if ($periode_type == 3) {
+			$addFROM = "
+			-- JOIN DATA GRN
+			FROM gl_trans kb
+			INNER JOIN gl_transdetail ka ON kb.gltid = ka.gltid AND ka.gttid_type = 1
+			INNER JOIN mst_barang c ON c.kode_brg = ka.kode_brg
+			INNER JOIN mst_golongan d ON (d.kode_golongan=c.kode_golbrg $addJOIN)
+			LEFT JOIN mst_pabrik e ON c.kode_pabrik = e.kode_pabrik
+			-- JOIN DATA GRN
+			-- JOIN DATA PO
+			INNER JOIN spb_gudang_besar jb ON kb.reff_name = jb.kode_spbgb
+			INNER JOIN spb_gudang_besar_d ja ON jb.po_id = ja.po_id AND ka.kode_brg = ja.kode_brg
+			INNER JOIN mst_supplier jc ON jb.kode_supp = jc.kode_supp
+			-- JOIN DATA PO
+			-- JOIN DATA PR
+			INNER JOIN spb_gudang_kecil_d a ON ja.nomorpr_d = a.kode_spbgk_d AND ja.kode_brg = a.kode_brg
+			INNER JOIN spb_gudang_kecil b ON a.kode_po = b.kode_po
+			-- JOIN DATA PR
+			";
+			$addsql .= "AND kb.gttid = 5";
+		} else {
+			$addJOINPO = 'LEFT';
+			if ($periode_type == 2) $addJOINPO = 'INNER';
+
+			$addFROM = "
+			-- JOIN DATA PR
+			FROM spb_gudang_kecil_d a
+			JOIN spb_gudang_kecil b ON b.kode_spbgk = a.kode_spbgk
+			JOIN mst_barang c ON c.kode_brg = a.kode_brg
+			JOIN mst_golongan d ON (d.kode_golongan=c.kode_golbrg {$addJOIN})
+			LEFT JOIN mst_pabrik e ON c.kode_pabrik = e.kode_pabrik
+			-- JOIN DATA PR
+			-- JOIN DATA PO
+			$addJOINPO JOIN spb_gudang_besar_d ja ON a.kode_spbgk_d = ja.nomorpr_d AND a.kode_brg = ja.kode_brg
+			$addJOINPO JOIN spb_gudang_besar jb ON jb.po_id = ja.po_id
+			$addJOINPO JOIN mst_supplier jc ON jb.kode_supp = jc.kode_supp
+			-- JOIN DATA PO
+			-- JOIN DATA GRN
+			LEFT JOIN gl_transdetail ka ON ka.gttid = 5 AND ka.gttid_type = 1 AND ka.other_reff_code = jb.kode_spbgb AND ka.kode_brg = a.kode_brg
+			LEFT JOIN gl_trans kb ON kb.gltid = ka.gltid
+			-- JOIN DATA GRN
+			";
+		}
 
 		$sql = "SELECT b.kode_spbgk AS kode_pr
 			, a.kode_spbgk_d AS kode_pr_d
@@ -9305,22 +9347,7 @@ class farmasi_purchasing extends modules
 			, ka.debet + (ka.debet * (ja.ppn / 100)) AS grand_total_grn
 			, CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
 			-- DATA GRN
-		FROM spb_gudang_kecil_d a
-		JOIN spb_gudang_kecil b ON b.kode_spbgk = a.kode_spbgk
-		JOIN mst_barang c ON c.kode_brg = a.kode_brg
-		JOIN mst_golongan d ON (d.kode_golongan=c.kode_golbrg {$addJOIN})
-		LEFT JOIN mst_pabrik e ON c.kode_pabrik = e.kode_pabrik
-		-- JOIN DATA PO
-		$addJOINPO JOIN spb_gudang_besar_d ja ON a.kode_spbgk_d = ja.nomorpr_d AND a.kode_brg = ja.kode_brg
-		$addJOINPO JOIN spb_gudang_besar jb ON jb.po_id = ja.po_id
-		$addJOINPO JOIN mst_supplier jc ON jb.kode_supp = jc.kode_supp
-		-- JOIN DATA PO
-		-- JOIN DATA GRN
-		$addJOINGRN JOIN gl_transdetail ka ON ka.gttid = 5 AND ka.gttid_type = 1 
-			AND ka.other_reff_code = jb.kode_spbgb AND ka.kode_brg = a.kode_brg
-		$addJOINGRN JOIN gl_trans kb ON kb.gltid = ka.gltid
-		LEFT JOIN gl_transdetail kc ON kc.gltid = ka.gltid AND kc.gttid = 5 AND kc.gttid_type = 3
-		-- JOIN DATA GRN
+		$addFROM
 		-- APPROVAL PR
 		LEFT JOIN approval_proses_d pa ON a.kode_spbgk_d = pa.nomorpr_d
 		 AND a.kode_brg = pa.kode_brg
@@ -9339,8 +9366,8 @@ class farmasi_purchasing extends modules
 		 AND LEFT(sa.apidd_app_type, LENGTH(sa.apidd_app_type) - 1)::int = -1
 		LEFT JOIN approval_proses s ON sa.apid = s.apid
 		-- APPROVAL PR
-		WHERE 1=1 AND b.is_purchase IS TRUE {$addsql}
-		ORDER BY b.tgl_spbgk DESC, jb.create_time DESC, ka.create_time DESC";
+		WHERE 1=1 AND b.is_purchase = 't' {$addsql}
+		ORDER BY b.tgl_spbgk DESC, jb.create_time DESC, kb.trans_date DESC";
 
     if (!empty($this->P)) $arr = $this->P;
     elseif (!empty($this->Q)) $arr = $this->Q;
