@@ -1531,6 +1531,7 @@ class petty_cash extends modules
     //
     $tpl->assignDynamic('row',array(
       'tgl' => '',
+			'vno' => '',
       'docno' => '',
       'tipe' => '',
       'descr' => '',
@@ -1625,9 +1626,11 @@ class petty_cash extends modules
     $rs = $base->dbquery($sql);
     $old_docno = '';
 	$all_hltid = 0;
+	$no = 1;
     while (!$rs->EOF)
     {
       $rec = $rs->fields;
+			$rec['vno'] = $no++;
       $bal += round($rec['amount']);
       $rec['bal'] = $this->format_money($base,$bal);
       $rec['amount'] = $this->format_money($base,$rec['amount']);	  
@@ -1642,7 +1645,7 @@ class petty_cash extends modules
 	  } else {
 		$rec['print_voucher'] = '';	  
     $rec['cek_voucher'] = '';
-		$rec['HIDEREKAP'] = $jenis_report == 2 ? 'style="display:none;"' : '';
+		$rec['HIDEREKAP'] = $jenis_report == 2 ? 'display:none;' : '';
 	  }
 	  $gltid=$rs->fields['gltid'];
 	  
