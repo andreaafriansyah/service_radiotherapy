@@ -18040,6 +18040,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
         WHERE a.gaaid = ".$gaaid."
         --AND c.coaid = 4398 
 				AND c.dccid iS NULL AND c.gttid IS NULL
+				AND c.coid IS NOT NULL
 		";
 
 		$rs_ppn = $base->dbQuery($sql_ppn);
