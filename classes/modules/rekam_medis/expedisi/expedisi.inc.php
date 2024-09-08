@@ -4800,7 +4800,7 @@ $sql[] = "update person set file_status=0 where pid=".$pid;
 		$base->db->BeginTrans();
 
     $base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-		$mst_taskid_rm = $base->dbQuery("SELECT taskid, flag, title FROM mst_rekam_medis_journey WHERE flag = 'rm'");
+		$mst_taskid_rm = $base->dbQuery("SELECT taskid, flag, title FROM mst_rekam_medis_journey");
     $mst_taskid_rm = $mst_taskid_rm->GetAssoc();
     $mst_taskid_poli = $base->dbQuery("SELECT taskid, flag, title FROM mst_rekam_medis_journey WHERE flag = 'poli'");
     $mst_taskid_poli = $mst_taskid_poli->GetAssoc();
