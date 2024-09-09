@@ -709,7 +709,7 @@ class tarif_operasi_upload extends operasi
 					$sqltdk = " INSERT INTO or_tindakan 	
 									(orkid,id_konsol,tdkname,orjid,tdkcode,billname,modify_id,create_id,coaid,coaid_cost,coaid_out,coaid_cost_out) 
 								VALUES
-									(1,'".$csv[0][1]."',,'".$csv[0][2]."',$v,'".$csv[0][3]."','".$csv[0][2]."',$user_id,$user_id,
+									(1,'".$csv[0][1]."','".$csv[0][2]."',$v,'".$csv[0][3]."','".$csv[0][2]."',$user_id,$user_id,
 									(SELECT d.coaid FROM department_coa d WHERE (d.did = $did) AND ((d.mytype)::text = 'ot_in'::text)),
 									(SELECT d.coaid_cost FROM department_coa d WHERE (d.did = $did) AND ((d.mytype)::text = 'ot_in'::text)),
 									(SELECT d.coaid FROM department_coa d WHERE (d.did = $did) AND ((d.mytype)::text = 'ot_out'::text)),

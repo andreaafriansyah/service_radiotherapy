@@ -6314,7 +6314,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 
   function sub_tebusan_resep_elektronik($base) /*{{{*/
   {
-    // if($this->S['userdata']->pid==1)  $base->db->debug=true;
+  //  if($this->S['userdata']->pid==1)$base->db->debug=true;
     //$base->db->debug = 1;
     $tpl = $base->_get_tpl('apotek.report.tebusan_resep_elektronik.html');
 
@@ -6369,7 +6369,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
     if($fnoreg) $addsql .= " AND za.no_reg = '{$fnoreg}'";
 		if ($ftid) {
 			if ($ftid == -1) {
-				$addsql .=" AND b.ifirm_id IS NULL ";
+				$addsql .=" AND za.ifirm_id IS NULL ";
 			} else {
 				$addsql .=" AND h.ftid = {$ftid} ";
 			}
@@ -6404,6 +6404,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 					INNER JOIN person zb ON za.pid = zb.pid
 					INNER JOIN person zc ON a.kode_dr = zc.pid
 					LEFT JOIN insurance_firm zd ON za.ifirm_id = zd.ifirm_id
+					LEFT JOIN firm_type h ON (zd.ftid = h.ftid)
 					WHERE 1=1
 						AND a.tanggal::date BETWEEN '{$tgl1}'::date AND '{$tgl2}'::date
 						{$addsql}

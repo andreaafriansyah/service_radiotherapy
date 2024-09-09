@@ -2274,7 +2274,7 @@ class report_company_bill extends report_keuangan
   	//YANG INI ASLI
 	function sub_ar_company_bill_list(&$base)/*{{{*/
 	{    	    		
-		 if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		 //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		   
 		if ($is_excel == 1)
@@ -2803,7 +2803,7 @@ class report_company_bill extends report_keuangan
 
 
 
-				$sql_other = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104') ORDER BY coacode";
+				$sql_other = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','499010105','499020105') ORDER BY coacode";
                         $rs_other = $base->dbQuery($sql_other);
 
                         $cm_penerimaan = $rs_other->getmenu2('coaid_penerimaan['.$rs->fields['gaaid'].']',$default,true,false,0,'class="textbox" style="width:250"');
@@ -18040,6 +18040,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
         WHERE a.gaaid = ".$gaaid."
         --AND c.coaid = 4398 
 				AND c.dccid iS NULL AND c.gttid IS NULL
+				AND c.coid IS NOT NULL
 		";
 
 		$rs_ppn = $base->dbQuery($sql_ppn);

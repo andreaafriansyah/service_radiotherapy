@@ -26,9 +26,11 @@ function printPage()
     </h1>
 <table width="100%">
     <tr>
-        <td><table width="98%"  cellpadding="2" cellspacing="1">
+        <td style>
+				<table width="98%"  cellpadding="2" cellspacing="1" border="1">
           <thead>
             <tr>
+							<th>NO</th>
               <th align="left">DATE</th>
               <th align="left" {HIDEREKAP}> DOC. NO </th>
               <th align="left" {HIDEREKAP}>TIPE</th>
@@ -45,17 +47,18 @@ function printPage()
           <tbody>
             <!-- BEGIN DYNAMIC BLOCK: row -->
             <tr valign="top" bgcolor="#ffffff">
-              <td>{tgl}</td>
-              <td {HIDEREKAP}>{docno}</td>
-              <td {HIDEREKAP}>{tipe}</td>
-              <td>{descr}</td>
-              <td>{coa}</td>
-              <td {HIDEREKAP}>{draft}</td>
-              <td {HIDEREKAP}>{final}</td>
+							<td style="border-bottom:1px solid black !important">{vno}</td>
+              <td style="border-bottom:1px solid black !important">{tgl}</td>
+              <td style="border-bottom:1px solid black !important;{HIDEREKAP}">{docno}</td>
+              <td style="border-bottom:1px solid black !important;{HIDEREKAP}">{tipe}</td>
+              <td style="border-bottom:1px solid black !important">{descr}</td>
+              <td style="border-bottom:1px solid black !important">{coa}</td>
+              <td style="border-bottom:1px solid black !important;{HIDEREKAP}">{draft}</td>
+              <td style="border-bottom:1px solid black !important;{HIDEREKAP}">{final}</td>
 	      <!-- <td {HIDEREKAP}>{approve}</td> -->
-              <td>{status}</td>
-              <td>{amount}</td>
-              <td>{bal}</td>
+              <td style="border-bottom:1px solid black !important">{status}</td>
+              <td style="border-bottom:1px solid black !important">{amount}</td>
+              <td style="border-bottom:1px solid black !important">{bal}</td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
           </tbody>
