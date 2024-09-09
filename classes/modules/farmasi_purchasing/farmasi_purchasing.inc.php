@@ -9246,8 +9246,9 @@ class farmasi_purchasing extends modules
 			$addsql .= " AND kb.other_text IN ('inpatient-log', 'outpatient-log')";
 		} else {
 			$addJOIN = " AND (d.is_log='f' OR d.is_log IS NULL)";
+			$addsql .= " AND COALESCE(b.is_inpatient, 't') = '{$is_inpatient}'";
 			$inpatient_text = ($is_inpatient == 'f') ? "outpatient" : "inpatient";
-			$addsql .= " AND COALESCE(b.is_inpatient, 't') = '{$is_inpatient}' AND kb.other_text = '{$inpatient_text}'";
+      if ($periode_type == 3) $addsql .= " AND kb.other_text = '{$inpatient_text}'";
 		}
 
 		if ($periode_type == 3) {
