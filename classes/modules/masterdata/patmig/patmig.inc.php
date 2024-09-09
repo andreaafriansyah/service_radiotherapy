@@ -185,6 +185,7 @@ class patmig extends MasterData
 					$ayah = str_replace("'","",trim($row[32]));
 					$ibu = str_replace("'","",trim($row[33]));
 					$bsid = str_replace("'","",trim($row[34]));
+					$nopeg = str_replace("'","",trim($row[35]));
 					/*$kecamatan 	= str_replace("'","",trim($row[9]));
 					$kelurahan 	= str_replace("'","",trim($row[10]));
 					$kabupaten 	= str_replace("'","",trim($row[11]));
@@ -230,25 +231,25 @@ class patmig extends MasterData
 								continue;
 							} else {
 								$sql = "INSERT INTO person(pid,nat_id_nr,old_rm, name_real, sex, birth_place, date_birth,addr_str1, title, kecamatan, kelurahan, kabupaten,addr_zip, ph_nr1,ph_nr_ktp,mobile_nr1, contact_person, contact_addr,
-											addr_province, last_education, kd_kerjaan, job,addr_ktp,kabupaten_ktp,kecamatan_ktp,kelurahan_ktp,province_ktp,zip_code_ktp,pasien_lama,is_blacklist,is_dead,status,religion,blood_group,suku,email,ifirm_id,workplace,ayah,ibu,bsid)
+											addr_province, last_education, kd_kerjaan, job,addr_ktp,kabupaten_ktp,kecamatan_ktp,kelurahan_ktp,province_ktp,zip_code_ktp,pasien_lama,is_blacklist,is_dead,status,religion,blood_group,suku,email,ifirm_id,workplace,ayah,ibu,bsid, nopeg)
 										VALUES  (".$pid.",'".$nat_id_nr."','".$old_rm."','".$name_real."','".$sex."','".$birth_place."', '".$tgllahir."','".$addr_str1."','".$title."','".$kecamatan."','".$kelurahan."', '".$kabupaten."',
-											'".$addr_zip."','".$ph_nr1."','".$ph_nr1."','".$mobile_nr1."','".$contact_person."', '".$contact_addr."', '".$provinsi."', '".$pendidikan."', '".$kd_job."', '".$job."','".$addr_str1."','".$kabupaten."','".$kecamatan."','".$kelurahan."','".$provinsi."','".$addr_zip."','".$pasien_lama."','".$is_blacklist."','".$is_dead."','".$status."','".$religion."','".$blood_group."','".$suku."','".$email."','".$ifirm_id."','".$workplace."','".$ayah."','".$ibu."','".$bsid."')";
+											'".$addr_zip."','".$ph_nr1."','".$ph_nr1."','".$mobile_nr1."','".$contact_person."', '".$contact_addr."', '".$provinsi."', '".$pendidikan."', '".$kd_job."', '".$job."','".$addr_str1."','".$kabupaten."','".$kecamatan."','".$kelurahan."','".$provinsi."','".$addr_zip."','".$pasien_lama."','".$is_blacklist."','".$is_dead."','".$status."','".$religion."','".$blood_group."','".$suku."','".$email."','".$ifirm_id."','".$workplace."','".$ayah."','".$ibu."','".$bsid."', '".$nopeg."')";
 							}
 						} elseif($pid == '' && (strtoupper($old_rm) == '')){
 							//echo 'masuk sini pid tidak kosong dan old rm kosong:<br>';
 							$genpid = $base->dbGetOne("SELECT MAX(pid)+1 FROM person");
 							$sql = "INSERT INTO person(pid,nat_id_nr, name_real, sex, birth_place, date_birth,addr_str1, title, kecamatan, kelurahan, kabupaten,addr_zip, ph_nr1,ph_nr_ktp,mobile_nr1, contact_person, contact_addr,
-										addr_province, last_education, kd_kerjaan, job,addr_ktp,kabupaten_ktp,kecamatan_ktp,kelurahan_ktp,province_ktp,zip_code_ktp,pasien_lama,is_blacklist,is_dead,status,religion,blood_group,suku,email,ifirm_id,workplace,ayah,ibu,bsid)
+										addr_province, last_education, kd_kerjaan, job,addr_ktp,kabupaten_ktp,kecamatan_ktp,kelurahan_ktp,province_ktp,zip_code_ktp,pasien_lama,is_blacklist,is_dead,status,religion,blood_group,suku,email,ifirm_id,workplace,ayah,ibu,bsid, nopeg)
 									VALUES  (".$genpid.",'".$nat_id_nr."','".$name_real."','".$sex."','".$birth_place."', '".$tgllahir."','".$addr_str1."','".$title."','".$kecamatan."','".$kelurahan."', '".$kabupaten."',
-										'".$addr_zip."','".$ph_nr1."','".$ph_nr1."','".$mobile_nr1."','".$contact_person."', '".$contact_addr."', '".$provinsi."', '".$pendidikan."', '".$kd_job."', '".$job."','".$addr_str1."','".$kabupaten."','".$kecamatan."','".$kelurahan."','".$provinsi."','".$addr_zip."','".$pasien_lama."','".$is_blacklist."','".$is_dead."','".$status."','".$religion."','".$blood_group."','".$suku."','".$email."','".$ifirm_id."','".$workplace."','".$ayah."','".$ibu."','".$bsid."')";
+										'".$addr_zip."','".$ph_nr1."','".$ph_nr1."','".$mobile_nr1."','".$contact_person."', '".$contact_addr."', '".$provinsi."', '".$pendidikan."', '".$kd_job."', '".$job."','".$addr_str1."','".$kabupaten."','".$kecamatan."','".$kelurahan."','".$provinsi."','".$addr_zip."','".$pasien_lama."','".$is_blacklist."','".$is_dead."','".$status."','".$religion."','".$blood_group."','".$suku."','".$email."','".$ifirm_id."','".$workplace."','".$ayah."','".$ibu."','".$bsid."', '".$nopeg."')";
 						}
 						elseif($pid == '' && (strtoupper($old_rm) != 'HAPUS')){
 							//echo 'masuk sini pid tidak kosong:<br>';
 							$genpid = $base->dbGetOne("SELECT MAX(pid)+1 FROM person");
 							$sql = "INSERT INTO person(pid,nat_id_nr,old_rm, name_real, sex, birth_place, date_birth,addr_str1, title, kecamatan, kelurahan, kabupaten,addr_zip, ph_nr1,ph_nr_ktp,mobile_nr1, contact_person, contact_addr,
-										addr_province, last_education, kd_kerjaan, job,addr_ktp,kabupaten_ktp,kecamatan_ktp,kelurahan_ktp,province_ktp,zip_code_ktp,pasien_lama,is_blacklist,is_dead,status,religion,blood_group,suku,email,ifirm_id,workplace,ayah,ibu,bsid)
+										addr_province, last_education, kd_kerjaan, job,addr_ktp,kabupaten_ktp,kecamatan_ktp,kelurahan_ktp,province_ktp,zip_code_ktp,pasien_lama,is_blacklist,is_dead,status,religion,blood_group,suku,email,ifirm_id,workplace,ayah,ibu,bsid, nopeg)
 									VALUES  (".$genpid.",'".$nat_id_nr."','".$old_rm."','".$name_real."','".$sex."','".$birth_place."', '".$tgllahir."','".$addr_str1."','".$title."','".$kecamatan."','".$kelurahan."', '".$kabupaten."',
-										'".$addr_zip."','".$ph_nr1."','".$ph_nr1."','".$mobile_nr1."','".$contact_person."', '".$contact_addr."', '".$provinsi."', '".$pendidikan."', '".$kd_job."', '".$job."','".$addr_str1."','".$kabupaten."','".$kecamatan."','".$kelurahan."','".$provinsi."','".$addr_zip."','".$pasien_lama."','".$is_blacklist."','".$is_dead."','".$status."','".$religion."','".$blood_group."','".$suku."','".$email."','".$ifirm_id."','".$workplace."','".$ayah."','".$ibu."','".$bsid."')";
+										'".$addr_zip."','".$ph_nr1."','".$ph_nr1."','".$mobile_nr1."','".$contact_person."', '".$contact_addr."', '".$provinsi."', '".$pendidikan."', '".$kd_job."', '".$job."','".$addr_str1."','".$kabupaten."','".$kecamatan."','".$kelurahan."','".$provinsi."','".$addr_zip."','".$pasien_lama."','".$is_blacklist."','".$is_dead."','".$status."','".$religion."','".$blood_group."','".$suku."','".$email."','".$ifirm_id."','".$workplace."','".$ayah."','".$ibu."','".$bsid."', '".$nopeg."')";
 						}
 						else if(($pid != '')&&(strpos(strtoupper($old_rm),'UPDATE') !== TRUE)){
 							//echo 'masuk sini pid tidak kosong:<br>';
@@ -302,7 +303,8 @@ class patmig extends MasterData
 									workplace = '".$workplace."',
 									ayah = '".$ayah."',
 									ibu = '".$ibu."',
-									bsid = '".$bsid."'
+									bsid = '".$bsid."',
+									nopeg = '".$nopeg."'
 									WHERE pid 		= ".$pid;                            
                           //close dulu yah sementara
                           // $sql = "INSERT INTO person(pid,old_rm, name_real, sex, birth_place, date_birth, 
