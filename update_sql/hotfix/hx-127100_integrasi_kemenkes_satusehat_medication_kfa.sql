@@ -201,3 +201,15 @@ INSERT INTO "public"."mst_form_kode_kfa" ("mfkkid", "code_form", "display_form")
 INSERT INTO "public"."mst_form_kode_kfa" ("mfkkid", "code_form", "display_form") VALUES (96, 'BS096', 'Vaginal Tissue');
 INSERT INTO "public"."mst_form_kode_kfa" ("mfkkid", "code_form", "display_form") VALUES (97, 'BS097', 'Suspensi Inhalasi');
 -- E: FORM KODE KFA
+
+-- B: TRANSAKSI_D
+ALTER TABLE transaksi_d
+    ADD column medis_type varchar;
+COMMENT ON COLUMN transaksi_d.medis_type IS 'Kebutuhan Satusehat Tipe Medis';
+-- E: TRANSAKSI_D
+
+-- B: TRANSAKSI_D_BACKUP
+ALTER TABLE transaksi_d_backup
+    ADD column medis_type varchar;
+COMMENT ON COLUMN transaksi_d_backup.medis_type IS 'Kebutuhan Satusehat Tipe Medis';
+-- E: TRANSAKSI_D_BACKUP
