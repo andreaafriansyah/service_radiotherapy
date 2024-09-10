@@ -3401,44 +3401,6 @@ class webservice_jknv2 extends Modules
 			//E: Bloking jika dokter cuti
 
 
-			if($dsid){
-				$docs = $base->dbGetOne("SELECT pid FROM doctor_schedule WHERE dsid = $dsid");
-			}
-			$cek_double  = $base->dbQuery("SELECT xx.peid FROM (
-							-- B: Cek yg masih data perjanjian
-							(SELECT peid
-                	                                FROM perjanjian
-        	                                        WHERE 1=1 -- no_referensi_jkn = '{$nomorreferensi}'
-	                                                AND DATE(tgl_janji) = DATE('{$time}')
-                                                	--AND no_kartu_jkn = '{$nomorkartu}'
-																									AND pid = '".$norm."'
-							--AND dsid = ".$dsid."
-							AND doctor_id = ".$docs."
-							) 
-							-- E: Cek yg masih data perjanjian
-							/*
-							UNION ALL
-							-- B: Cek yg sudah di registrasi (dipadang masuk for_backup)
-							(SELECT peid
-							FROM perjanjian_for_backup a
-							JOIN regpatient b ON (a.regpid = b.regpid)
-                                                        WHERE 1=1 -- a.no_referensi_jkn = '{$nomorreferensi}'
-                                                        AND DATE(a.tgl_janji) = DATE('{$time}')
-                                                        AND a.no_kartu_jkn = '{$nomorkartu}'
-							AND a.dsid = ".$dsid.")
-							-- E: Cek yg sudah di registrasi (dipadang masuk for_backup)
-							*/
-						      ) xx");
-			//B: Bloking kalo sudah ada di perjanjian
-			if(!$cek_double->EOF){
-				$message = 'Nomor Antrean Hanya Dapat Diambil 1 Kali Pada Tanggal dan Dokter Yang Sama';
-				$code = 201;
-				$data_meta['message'] = $message;
-				$data_meta['code'] = $code;
-				$data['metadata'] = $data_meta;
-				die(json_encode($data));
-			}
-			//E: Bloking kalo sudah ada di perjanjian
 
 			$rs_pasien = $base->dbQuery("SELECT a.*
 								, (CASE WHEN 
@@ -3487,6 +3449,47 @@ class webservice_jknv2 extends Modules
 					$rs_pasien->moveFirst();
 				}
 				$pasien_baru = $rs_pasien->fields['pasien_baru'];
+
+				        if($dsid){
+          $docs = $base->dbGetOne("SELECT pid FROM doctor_schedule WHERE dsid = $dsid");
+        }
+
+          $cek_double  = $base->dbQuery("SELECT xx.peid FROM (
+              -- B: Cek yg masih data perjanjian
+              (SELECT peid
+                                                  FROM perjanjian
+                                                  WHERE 1=1 -- no_referensi_jkn = '{$nomorreferensi}'
+                                                  AND DATE(tgl_janji) = DATE('{$time}')
+                                                  --AND no_kartu_jkn = '{$nomorkartu}'
+                                                  AND pid = '".$rs_pasien->fields['pid']."'
+              --AND dsid = ".$dsid."
+              AND doctor_id = ".$docs."
+              )
+              -- E: Cek yg masih data perjanjian
+              /*
+              UNION ALL
+              -- B: Cek yg sudah di registrasi (dipadang masuk for_backup)
+              (SELECT peid
+              FROM perjanjian_for_backup a
+              JOIN regpatient b ON (a.regpid = b.regpid)
+                                                        WHERE 1=1 -- a.no_referensi_jkn = '{$nomorreferensi}'
+                                                        AND DATE(a.tgl_janji) = DATE('{$time}')
+                                                        AND a.no_kartu_jkn = '{$nomorkartu}'
+              AND a.dsid = ".$dsid.")
+              -- E: Cek yg sudah di registrasi (dipadang masuk for_backup)
+              */
+                  ) xx");
+      //B: Bloking kalo sudah ada di perjanjian
+      if(!$cek_double->EOF){
+        $message = 'Nomor Antrean Hanya Dapat Diambil 1 Kali Pada Tanggal dan Dokter Yang Sama';
+        $code = 201;
+        $data_meta['message'] = $message;
+        $data_meta['code'] = $code;
+        $data['metadata'] = $data_meta;
+        die(json_encode($data));
+      }
+      //E: Bloking kalo sudah ada di perjanjian
+
 
 				//B: Tambah pengecekan sudah ada registrasi walk in / perjanjian atau belum
 				$cek_app_walk = $base->dbQuery("SELECT a.* FROM (
@@ -3614,6 +3617,67 @@ class webservice_jknv2 extends Modules
         $dates = getdate($tstamp);
         $numday = $dates['wday'];
 
+				// s: pola antrian
+        // aturan pola antrian yang didahulukan, apakah yg WALKIN atau APPOINTMENT
+        $the_first_queue_pattern = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='queuing_first'");
+
+        if($the_first_queue_pattern=='WI') { // WALKIN yang didahulukan
+          // aturan antrian untuk dokter bersangkutan,
+          // setting nya ada di setup dokter
+          $sql_queue_role = "SELECT (string_to_array(a.queuing_rules,':'))[1]::INTEGER as walkin,
+                                    (string_to_array(a.queuing_rules,':'))[2]::INTEGER as appointment
+                              FROM person a, doctor_schedule b WHERE a.pid=b.pid AND b.dsid = {$dsid}";
+          $rs_queue_role = $base->dbquery($sql_queue_role);
+
+          $sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+
+          if($sum_queuing_rules == 0) {
+            // JIKA DOKTER BELUM DI SETTING AMBIL DEFAULT KE table configs_rs
+            $sql_queue_role = "SELECT (string_to_array(a.data,':'))[1]::INTEGER as walkin,
+                                    (string_to_array(a.data,':'))[2]::INTEGER as appointment
+                              FROM configs_rs a WHERE a.confname = 'queuing_rules'";
+            $rs_queue_role = $base->dbquery($sql_queue_role);
+            $sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+            if($sum_queuing_rules == 0) {
+              // belum tau tindakan apa, untuk sementara sy kosongin dulu
+            }
+          }
+
+          // mencari id mod appoinment berdasarkan rumus mod
+          $mymodappointment = $rs_queue_role->fields['walkin'];
+          for($idarray=1;$idarray<=$mymodappointment;$idarray++) {
+            $myidappointment[] = $idarray;
+          }
+        } else { // APPOINTMENT yang didahulukan
+          // aturan antrian untuk dokter bersangkutan,
+          // setting nya ada di setup dokter
+          $sql_queue_role = "SELECT (string_to_array(a.queuing_rules,':'))[1]::INTEGER as appointment,
+                                    (string_to_array(a.queuing_rules,':'))[2]::INTEGER as walkin
+                              FROM person a, doctor_schedule b WHERE a.pid=b.pid AND b.dsid = {$dsid}";
+          $rs_queue_role = $base->dbquery($sql_queue_role);
+
+          $sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+
+          if($sum_queuing_rules == 0) {
+            // JIKA DOKTER BELUM DI SETTING AMBIL DEFAULT KE table configs_rs
+            $sql_queue_role = "SELECT (string_to_array(a.data,':'))[1]::INTEGER as appointment,
+                                    (string_to_array(a.data,':'))[2]::INTEGER as walkin
+                              FROM configs_rs a WHERE a.confname = 'queuing_rules'";
+            $rs_queue_role = $base->dbquery($sql_queue_role);
+            $sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+            if($sum_queuing_rules == 0) {
+              // belum tau tindakan apa, untuk sementara sy kosongin dulu
+            }
+          }
+
+          // mencari id mod wi berdasarkan rumus mod
+          $myidwi[] = 0;
+          $mymodwi = $rs_queue_role->fields['appointment'] + 1;
+          for($idarray=$mymodwi;$idarray<$sum_queuing_rules;$idarray++) {
+            $myidwi[] = $idarray;
+          }
+        }
+
         $sql_jadwal = "SELECT   a.name_real,b.*
         FROM    person a, doctor_schedule b
         WHERE   a.pid=b.pid
@@ -3644,7 +3708,7 @@ class webservice_jknv2 extends Modules
                 $next_time = 0;
                 $no = 0;
 
-                while($next_time < $finish_time)
+/*                while($next_time < $finish_time)
                 {
                         $pasien = array();
                         $add_minute += $per_duration;
@@ -3659,20 +3723,36 @@ class webservice_jknv2 extends Modules
 
                         $no++;
                 }
+							*/
         }
 
         $temp_urutan = $no_urut_sequence+1;
 	        if(!$ls_ant_janji->EOF){
+						$noss = 1;
             while(!$ls_ant_janji->EOF){
+										$modwi = ($noss % $sum_queuing_rules);
+//                    echo $noss." || ".$ls_ant_janji->fields['urutan']."<br>";
+                    if (in_array($modwi, $myidwi))
+                    {
+                      $rs_ls_ant_janji[] = $noss;
+                      $noss++;
+                    }
+                    $noss++;
                     $rs_ls_ant_janji[] = $ls_ant_janji->fields['urutan'];
                     $ls_ant_janji->moveNext();
             }
 
             foreach($rs_ls_ant_janji as $k => $v){
                     if($temp_urutan == $v){
-                            $temp_urutan++;
+                          $temp_urutan++;
                     }
             }
+	          
+						$modwi = ($temp_urutan % $sum_queuing_rules);
+            if (in_array($modwi, $myidwi)){
+              $temp_urutan++;
+            }
+
             $urutan = $temp_urutan;
         }else{
             $urutan = $temp_urutan;
