@@ -6983,7 +6983,8 @@ class farmasi_purchasing extends modules
                   b.diskon_final, a.*, d.nama_supp, d.alamat_supp, d.tlp, e.fmtcode  ,b.pic_terima,b.alamat_pengiriman, c.komposisi, c.ketbrg,
                   (CASE WHEN g.isikecil = 1 THEN NULL ELSE g.isikecil || ' ' || c.kode_satuan END) AS sat_kecil, h.is_consignee
                   , a.tipe_barang AS tipenya, d.izin_edar, c.ijin_edar, i.otoritas_d AS unit, f.kode_spbgk, c.kel_brg, h.is_fixed_asset
-									, b.approve_time_t3
+									, COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time) AS sign_time
+									, b.approve_name AS sign_name
                 FROM spb_gudang_besar_d_backup a
                    INNER JOIN spb_gudang_besar_backup b ON (b.po_id=a.po_id AND b.revno={$revno})
                    INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
@@ -7004,7 +7005,8 @@ class farmasi_purchasing extends modules
                   a.*, d.nama_supp, d.alamat_supp, d.tlp, e.fmtcode, d.fax, d.kontak_person ,b.pic_terima,b.alamat_pengiriman, b.diskon_final, c.komposisi, COALESCE(c.dosis,'')||' '||COALESCE(c.satuan_dosis,'') as ketbrg,--c.ketbrg,
                   b.is_po_turunan, (CASE WHEN g.isikecil = 1 THEN NULL ELSE g.isikecil || ' ' || c.kode_satuan END) AS sat_kecil, h.is_consignee
                   , a.tipe_barang AS tipenya,  d.izin_edar, c.ijin_edar, i.otoritas_d AS unit, f.kode_spbgk, c.kel_brg, h.is_fixed_asset
-									, b.approve_time_t3
+									, COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time) AS sign_time
+									, b.approve_name AS sign_name
                 FROM spb_gudang_besar_d a
                    INNER JOIN spb_gudang_besar b ON (b.po_id=a.po_id)
                    INNER JOIN mst_barang c ON (a.kode_brg=c.kode_brg)
@@ -7047,7 +7049,8 @@ class farmasi_purchasing extends modules
 					     , MAX(data_po.keterangan) AS keterangan
 					     , MAX(data_po.fmtcode) AS fmtcode
 					     , MAX(data_po.kode_spbgb) AS kode_spbgb
-							 , MAX(b.approve_time_t3) AS approve_time_t3
+								, MAX(COALESCE(b.approve_time_t3, b.approve_time_t2, b.approve_time)) AS sign_time
+								, MAX(b.approve_name) AS sign_name
 
       				FROM (".$sql.") AS data_po
       				GROUP BY data_po.kode_brg
@@ -7098,8 +7101,9 @@ class farmasi_purchasing extends modules
             'VDISKON_FINAL'=> number_format($diskon_final,2,',','.'),
                 'VIZIN_PBF'   => $rs->fields['izin_edar'],
                 'VUNIT'       => $rs->fields['unit'],
-                'app_date' => $d->dbtstamp2hari($rs->fields['approve_time_t3']) .', '. date('d M Y', strtotime($rs->fields['approve_time_t3'])),
-                'app_time' => date('H:i:s ', strtotime($rs->fields['approve_time_t3'])) . 'WIB',
+                'app_date' => $d->dbtstamp2hari($rs->fields['sign_time']) .', '. date('d M Y', strtotime($rs->fields['sign_time'])),
+                'app_time' => date('H:i:s ', strtotime($rs->fields['sign_time'])) . 'WIB',
+								'app_name' => $rs->fields['sign_name'],
       ));
       
       $no = 1;
