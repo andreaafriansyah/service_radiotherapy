@@ -3732,7 +3732,7 @@ class webservice_jknv2 extends Modules
             while(!$ls_ant_janji->EOF){
 										$modwi = ($noss % $sum_queuing_rules);
 //                    echo $noss." || ".$ls_ant_janji->fields['urutan']."<br>";
-                    if (in_array($modwi, $myidwi))
+                    if (in_array($modwi, $myidwi) && $noss != $ls_ant_janji->fields['urutan'])
                     {
                       $rs_ls_ant_janji[] = $noss;
                       $noss++;
