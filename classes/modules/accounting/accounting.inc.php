@@ -17257,7 +17257,17 @@ WHERE src.tahun=$year
                               LEFT JOIN gl_fixed_asset_reg e ON (a.gfaid = e.gfaid)
                               WHERE gfastatus = 4 
                               AND DATE(a.startdate) <= '".$last_month_day."'
-                              AND b.gltid ISNULL   
+                              AND b.gltid ISNULL
+															AND a.gfacode_seq NOT IN (
+																'04-B00119-000015',
+																'04-B00119-000020',
+																'04-C10121-000031',
+																'04-C10121-000060',
+																'04-C10121-000083',
+																'04-C20122-000072',
+																'04-F20116-000146',
+																'04-F20124-000300'
+															)
                               GROUP BY a.gfacode_seq,a.age_month
                               ) x WHERE x.age_month > x.total_akum
 						");
@@ -25028,9 +25038,6 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 		}
 //    echo $res;
 
-
-
-
   }/*}}}*/
 
   function sub_popup_laporan_pajak($base) /*{{{*/
@@ -25430,7 +25437,62 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 		$this->tpl = $tpl;
  
 	} /*}}}*/
-  
+ 
+	function sub_ready_to_post_perday($base)/*{{{*/
+  {
+    #$base->db->debug = true;
+    $tpl = $base->_get_tpl('posting_jurnal_perday.html');
+    $tpl->defineDynamicBlock('row');
+
+    $sql = "SELECT DATE(trans_date) as tgl_jurnal, COUNT(gltid) as jml FROM gl_trans WHERE gttid NOT IN (1,5,6,28,34,52,51,53,54,55,56,67) AND is_posted IS NOT TRUE GROUP BY DATE(trans_date) ORDER BY DATE(trans_date) ASC";
+    $rs = $base->dbQuery($sql);
+
+    while(!$rs->EOF){
+      $tpl->assignDynamic('row',array(
+        'VTGL' => $rs->fields['tgl_jurnal'],
+        'VJML' => $rs->fields['jml'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $rs->moveNext();
+    }
+
+		$act = $this->get_var('act');
+    if($act == 'yes'){
+
+    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (1,5,6,28,34,52,51,53,54,55,56,67)";
+    $rs = $base->dbquery($sql);
+    $no=0;
+    $sqlgttid='-1';
+		$tgl= $this->get_var('tgl');
+    while (!$rs->EOF)
+    {
+      $no++;
+      $sqlgttid .= ",".$rs->fields['gttid'];
+      $rs->moveNext();
+    }
+
+
+    //ubah dulu jadi fast_update='t'
+    $sql = "UPDATE gl_trans SET is_fast_update='t' WHERE DATE(trans_date) <= DATE('$tgl') AND is_posted<>'t' AND gttid IN ({$sqlgttid})";
+    $ok = $base->dbquery($sql);
+
+    //smoga lebih cepet
+    $sql = "SELECT fast_update_gl_summary_cron2(DATE(now()),DATE('$tgl'),'$sqlgttid','".strtolower($description)."')";
+    if ($ok) $ok = $base->dbquery($sql);
+    if ($ok == FALSE)
+    {
+			die("<script>alert('Posting Gagal');window.location.replace('?mod=auto_posting_perday&act=no')</script>");
+		}
+    else
+   {
+			die("<script>alert('Posting Berhasil');window.location.replace('?mod=auto_posting_perday&act=no')</script>");
+		}
+
+    }
+//    echo $res;
+     $this->tpl = $tpl;
+  }/*}}}*/
+
   function sub_popup_laporan_pajak_old($base){
     //$base->db->debug = true;
     $tpl = $base->_get_tpl('print_laporan_pajak.html');

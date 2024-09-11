@@ -301,7 +301,8 @@ function doreport(frm)
             <input type="hidden" id="all_coa" name="all_coa">
             <input id="trsub_all_coa" style="display: none;" class="btn btn-primary" type="button" value=" tampilkan semua coa" onclick="frm.all_coa.value='yes';frm.is_excel.value=0;doreport(frm);">
             <input id="trsub" style="display: none;" class="btn btn-primary" type="button" value=" tampil " onclick="frm.all_coa.value='no';frm.is_excel.value=0;doreport(frm);">
-						<input type="button" value="POSTING" class="btn btn-primary" style="float:left" onclick="NewWindow('?mod=auto_posting','posting','1000','1000','yes')">
+						<input type="button" value="POSTING" class="btn btn-primary" style="float:left" onclick="NewWindow('?mod=auto_posting','posting','1000','1000','yes')">&nbsp;
+						<input type="button" value="POSTING PER HARI" class="btn btn-primary" style="float:left;margin-left:10px" onclick="NewWindow('?mod=auto_posting_perday','posting','1000','1000','yes')">
         </footer>
     </form>
 

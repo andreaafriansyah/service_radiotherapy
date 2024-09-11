@@ -10189,8 +10189,10 @@ if($cek_konfirm == 't'){
 			$rs_doc = $base->dbquery($sql_doc);
 			$cb_doc = $rs_doc->getMenu2('doctor_id-label', null, true, false, 0, 'id="doctor_id-label" class="textbox"');
 
-			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 			$rs_reg = $base->dbQuery("SELECT ifirm_id, no_sep FROM regpatient WHERE regpid = {$regpid}");
+			$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
+		
 
 			$tpl->assign(array(
 				'CB_DEPT' => $cb_dept,
@@ -10200,8 +10202,8 @@ if($cek_konfirm == 't'){
 				'PID' => $pid,
 				'FROM' => $from,
 				'SEP' => $rs_reg->fields['no_sep'],
-				'IS_BPJS' => $rs_reg->fields['ifirm_id'] == $ifirm_bpjs,
-				'DISP_BPJS' => $rs_reg->fields['ifirm_id'] == $ifirm_bpjs ? '' : 'style="display: none;"',
+				'IS_BPJS' => (in_array($rs_reg->fields['ifirm_id'],$arr_ifirm_bpjs)) ? TRUE : FALSE,
+				'DISP_BPJS' => (in_array($rs_reg->fields['ifirm_id'],$arr_ifirm_bpjs))? '' : 'style="display: none;"',
 			));
 
 			// , '{VPEID}','{VTGL}','{VDSID}', '{VDID}', '{VDOCTOR_ID}'
