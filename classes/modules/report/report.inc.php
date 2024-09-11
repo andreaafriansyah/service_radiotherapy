@@ -37441,7 +37441,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$base->dbQuery("set work_mem to '1GB'"); // set work memory
 			}
 
-			if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 			$this->info_rs($base, $tpl);
 
