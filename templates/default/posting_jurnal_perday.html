@@ -1,0 +1,25 @@
+<div class="general-container">
+	<table class="typ1 strp" width="50%">
+		<thead>
+			<tr>
+				<th>Tanggal</th>
+				<th>Jumlah Jurnal Belum Posting</th>
+				<th>Fungsi</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->	
+			<tr>
+				<td>{VTGL}</td>
+				<td>{VJML}</td>
+				<td><input type="button" class="btn btn-primary" value="POSTING" onclick="window.location.replace('?mod=auto_posting_perday&tgl={VTGL}&act=yes');" />
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="3"><div>&nbsp;<font style="background-color:#a90329;;padding:5px;" id="note" ><b style="color:white">*Note : Harap Posting Dari Tanggal Yang Terdahulu Lebih Dulu</b></font></div></td>
+			</tr>
+		<tfoot>
+	</table>
+</div>
