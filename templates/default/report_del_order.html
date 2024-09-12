@@ -38,7 +38,7 @@ function export_to_excel()
                     <input name="name_real" type="text" id="name_real"  value="{VCARI_NAMA}" size="25">
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label class="float-fix">{SCARI_TANGGAL}</label>
                     <input class="float" style="width: 30%; text-align: center;" name="stanggal_order" type="text" id="stanggal_order"  value="{VSCARI_TANGGAL}" size="12" readonly>
@@ -46,6 +46,12 @@ function export_to_excel()
                     <span class="float" style="width: 15%; text-align: center;">{ECARI_TANGGAL}</span>
                     <input class="float" style="width: 30%; text-align: center;" name="etanggal_order" type="text" id="etanggal_order"  value="{VECARI_TANGGAL}" size="12" readonly>
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{{Cara Bayar}}</label>
+                    {CB_FT}
                 </div>
             </fieldset>
             <fieldset class="sxt">
@@ -81,6 +87,7 @@ function export_to_excel()
         <th align="center" width="80">{NO_ORDER}</th>
         <th align="center" width="127">{TYPE_KUN}</th>
         <th align="center" width="127">{Penjamin}</th>
+        <th align="center" width="80">{{Cara Bayar}}</th>
         <th align="center" width="108">Order</th>
         <th align="center" width="90">Tgl Hapus<br>Pertama</th>
         <th align="center" width="100">Hapus Oleh</th>
@@ -102,6 +109,7 @@ function export_to_excel()
         
         <td align="left">&nbsp;{VTYPE_KUN} {VKELAS} {VRUANG}</td>
         <td align="center">&nbsp;{VPEN}</td>
+        <td align="center">{VCARA_BAYAR}</td>
         <td align="center">{VORDER}</td>
         <td align="center"> {VTGLDEL}</td>
         <td align="center"> {VNAMADEL}</td>
@@ -113,7 +121,7 @@ function export_to_excel()
       </tbody>
       <tfoot>
       	<tr>
-        	<td colspan="14" class="paging">{PREVNEXT}&nbsp;</td>
+        	<td colspan="15" class="paging">{PREVNEXT}&nbsp;</td>
         </tr>
       </tfoot>
     </table>
