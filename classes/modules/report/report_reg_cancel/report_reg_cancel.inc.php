@@ -76,6 +76,7 @@ class report_reg_cancel extends report
 		//$dt = $this->fill_date_options($base,$tpl);			
 				$sql = "
 						SELECT b.pid,
+							 a.no_reg,
 						   b.name_real,
 						   a.reg_date,
 						   a.cancel_date,
@@ -124,6 +125,7 @@ class report_reg_cancel extends report
 				$tpl->assignDynamic('row', array(
 					'NO'			=>	$i++,
 					'MRN'			=>	$mrn,
+					'NO_REG'	=>  $rs->fields['no_reg'],
 					'NAME'			=>	$rs->fields['name_real'],
 					'ADM DATE'		=>	$adm_date.' - '.$time1,	
 					'CANCEL DATE'	=>	$cancel_date.' - '.$time,
