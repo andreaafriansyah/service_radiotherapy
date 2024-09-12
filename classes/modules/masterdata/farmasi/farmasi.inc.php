@@ -3266,7 +3266,10 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		                    
 		                    $margin_rp = $hrg_stndr2 * ($margin_jual_persen) / 100;
 		                    $selling = $hrg_stndr2 * ($margin_jual_persen+100) / 100;
-		                    $selling = ($ppn_rj/100 * $selling) + $selling;
+												$cek_ppn_op = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_rj'");
+												if($cek_ppn_op == 't'){
+													$selling = ($ppn_rj/100 * $selling) + $selling;
+												}
                                                         
                             // $mhpid = $base->dbgetOne("SELECT mhpid FROM mst_harga_perusahaan 
                             // WHERE fgid=".$rs_group->fields['fgid']." AND hcid=".$rs_kelas->fields['hcid']." AND kode_brg='".$id."'");
@@ -3291,7 +3294,9 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 				                
 				                $margin_rpp = $hrg_stndr2 * ($margin_persen)/100;
 				                $selling_new =  $hrg_stndr2 * ($margin_persen+100) / 100;
-				                $selling_new = ($ppn_rj/100 * $selling_new) + $selling_new;
+												if($cek_ppn_op == 't'){
+													$selling_new = ($ppn_rj/100 * $selling_new) + $selling_new;
+												}
 
 				                // backup dulu
 				                $ok=$base->dbQuery("INSERT INTO mst_harga_perusahaan_history SELECT *,".$selling_new.",".$this->S['userdata']->pid.", now(), ".$hrg_stndr2.", ".$margin_persen.", ".$margin_rpp." FROM mst_harga_perusahaan WHERE kode_brg='".$id."' AND 
