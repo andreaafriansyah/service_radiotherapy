@@ -20990,10 +20990,6 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
   function sub_list_manual_ap($base) /*{{{*/
   {
       $tpl = $base->_get_tpl('list_manual_ap.html');
-      
-      $tpl->defineDynamicBlock('row');
-      
-      if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
       $tgl1      = $this->get_var('tgl1',date('d-m-Y'));
       $tgl2      = $this->get_var('tgl2',date('d-m-Y'));
@@ -21001,6 +20997,25 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
       $invoice   = $this->get_var('invoice');
       $kode_ap   = trim($this->get_var('kode_ap'));
       $is_paid   = $this->get_var('is_paid');
+
+			if ($this->get_var('xls') == 'yes') {
+				header('content-type: application/vnd.ms-excel');
+				$is_paid_txt = $is_paid == 1 ? 'sudah_dibayar'  : 'belum_dibayar';
+				header('Content-Disposition: attachment; filename=list_manual_ap_'.$is_paid_txt.'.xls');
+				$tpl = $base->_get_tpl('list_manual_ap_excel.html');
+
+				$filename   = $base->kcfg['basedir']."/images/style.css";
+				$fd         = fopen ($filename, "r");
+				$css        = fread ($fd, filesize ($filename));
+				fclose ($fd);
+
+				$tpl->assign('STYLE.CSS', $css);
+				$this->no_format_money = true;
+			}
+
+      $tpl->defineDynamicBlock('row');
+
+      // if($_SESSION['userdata']->pid==1) $base->db->debug = true;
       
       $urladd = '#';
       $urladd2 = "?mod=finance_ap&inp=list_manual_ap&cmd=payment_manual_ap&__submenu=1";
