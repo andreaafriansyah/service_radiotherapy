@@ -1753,10 +1753,11 @@ class radiologi extends modules
 			// e: delete pengurangan stok ostomatis
 
 
+								$desc = $this->get_var('desc');
                 $sqlmst = "INSERT INTO radiologi_order_mst_for_backup 
-                           SELECT *,{$pid},'now()' FROM radiologi_order_mst where romid=".$romid;
+                           SELECT *,{$pid},'now()', '{$desc}' FROM radiologi_order_mst where romid=".$romid;
                 $ok_backupmst  = $base->dbQuery($sqlmst);
-                $sqlorder = "INSERT INTO radiologi_order_for_backup SELECT *,{$pid},'now()' FROM radiologi_order where romid=".$romid;
+                $sqlorder = "INSERT INTO radiologi_order_for_backup SELECT *,{$pid},'now()', '{$desc}' FROM radiologi_order where romid=".$romid;
                 $ok_backuporder  = $base->dbQuery($sqlorder);
                 //end icep
                 $sql_delete_mst="DELETE FROM radiologi_order_mst WHERE romid='$romid'";
@@ -10157,7 +10158,7 @@ class radiologi extends modules
 	
 	function sub_report_delete_param ($base) /*{{{*/
 	{
-		#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('report_delete_param_radiologi.html');
 
@@ -10187,8 +10188,9 @@ class radiologi extends modules
         $rgrid = $this->get_var('rgrid');
 		$ifirm_id = $this->get_var('ifirm_id');
 		$hcid = $this->get_var('hcid');
+		$ftid = @intval($this->get_var('ftid'));
 
-		$addSQL = "";
+		$addSQL = " AND date(a.delete_time) BETWEEN date('$tgl1') AND date('$tgl2')";
 		if ($rgrid)
 			$addSQL .= " AND d.rgrid = ".$rgrid;
 
@@ -10197,6 +10199,14 @@ class radiologi extends modules
 
 		if ($hcid)
 			$addSQL .= " AND g.hcid = ".$hcid;
+
+		if ($ftid) {
+			if ($ftid == -1) {
+				$addSQL .=" AND b.ifirm_id IS NULL ";
+			} else {
+				$addSQL .=" AND i.ftid = {$ftid} ";
+			}
+		}
 
 		$sql = "SELECT b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) AS nama_pasien, get_department_name(b.current_dept_nr) AS department, b.no_reg,
 				    (CASE WHEN b.current_bed_nr IS NULL THEN
@@ -10209,6 +10219,9 @@ class radiologi extends modules
 				    ELSE
 				    	f.ifirm_name
 				    END) AS penjamin, a.romid, e.rad_group_name, d.jenis_periksa, get_name(a.delete_id::INTEGER) AS user_delete, a.delete_time
+						, COALESCE(h.description, a.delete_desc) AS delete_desc
+						, COALESCE(i.type_name, 'Pribadi') AS cara_bayar
+						, (j.cost_dr + j.cost_jp + j.cost_other + j.sales_rs + j.sales_bahp) AS harga
 				FROM radiologi_order_for_backup a
 				INNER JOIN regpatient b ON (b.regpid = a.regpid)
 				INNER JOIN person c ON (c.pid = b.pid)
@@ -10216,12 +10229,19 @@ class radiologi extends modules
 				INNER JOIN radiologi_group e ON (e.rgrid = d.rgrid)
 				LEFT JOIN insurance_firm f ON (b.ifirm_id = f.ifirm_id)
 				LEFT JOIN vhotel_allbed g ON (b.current_bed_nr = g.hcid)
+				LEFT JOIN auth_history h ON h.autgid = 5
+					AND COALESCE(a.delete_desc, '') = ''
+					AND a.delete_id = h.create_id
+					AND a.delete_time BETWEEN h.create_time AND h.create_time + INTERVAL '10 seconds'
+				LEFT JOIN firm_type i ON (f.ftid = i.ftid)
+				LEFT JOIN radiologi_tarif j ON get_effective_hcid(g.hcid, b.regpid) = j.hcid
+					AND j.periode_id = 1 AND COALESCE(f.fgid, 1) = j.fgid AND a.rsid = j.rsid
 				WHERE 1 = 1 $addSQL
 				ORDER BY a.romid DESC, DATE(a.delete_time), e.rad_group_name, d.jenis_periksa";
 		$rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)
-			$tpl->assign('row', '<tr><td colspan="11" align="center">Data Tidak Ditemukan</td></tr>');
+			$tpl->assign('row', '<tr><td colspan="12" align="center">Data Tidak Ditemukan</td></tr>');
 
 		$no = 1;
 		while (!$rs->EOF) {
@@ -10238,6 +10258,9 @@ class radiologi extends modules
 				'VPARAM'		=> $rs->fields['jenis_periksa'],
 				'VUSER'			=> $rs->fields['user_delete'],
 				'VUSER_TIME'	=> $dp->dbtstamp2stringina($rs->fields['delete_time']).' '.date('H:i:s', strtotime($rs->fields['delete_time'])),
+				'VDESC'			=> $rs->fields['delete_desc'],
+				'VCARA_BAYAR' => $rs->fields['cara_bayar'],
+				'VHARGA' => $this->format_money($base, $rs->fields['harga']),
 			));
 
 			$tpl->parseConcatDynamic('row');
@@ -10253,10 +10276,14 @@ class radiologi extends modules
         $sqlc = "SELECT class_name, hcid FROM hotel_class WHERE COALESCE(is_aktif, 'f') IS TRUE AND hcid <> 0 ORDER BY hcid";
         $rsc = $base->dbQuery($sqlc);
 
+				$rs_ft = $base->dbquery("SELECT 'Pribadi', -1 UNION ALL
+					SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+				$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
+
         $this->_infors($base, $tpl);
         $tpl->assign(array(
             'TITLE'     	=> $base->getLang('Laporan Hapus Pemeriksaan Radiologi'),
-            'PERIODE'     	=> $base->getLang('Periode'),
+            'PERIODE'     	=> $base->getLang('Periode Hapus'),
             'VTGL1'     	=> $tgl1,
             'VTG1'     		=> $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
             'VTGL2'     	=> $tgl2,
@@ -10280,6 +10307,8 @@ class radiologi extends modules
             'USER'     		=> $base->getLang('User Delete'),
             'VIEW'     		=> $base->getLang('View'),
             'SID'       	=> MYSID,
+
+						'CB_FT' => $cb_ft,
         ));
 
 		$this->tpl = $tpl;
