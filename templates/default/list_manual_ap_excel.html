@@ -1,0 +1,34 @@
+<!-- start list_manual_ap.html -->
+<h3 class="header">{TITLES}</h3>
+
+<div id="previews">
+	<table width="100%" class="bdr1" border="1">
+		<thead>
+		<tr> 
+				<th class="label" width="8%" align="center">Tgl. Tagihan </td>
+				<th class="label" width="8%" align="center">Tgl. Jatuh Tempo</td>
+				<th class="label" width="15%" align="center"> {AP/GL} </td>
+				<th class="label" width="10%" align="center"> Invoice </td>
+				<th class="label" align="center"> Suplier </td>
+				<th class="label" width="8%" align="center"> Jumlah Tagihan </td>
+				<th class="label" width="8%" align="center"> {Outstanding}</td>
+		</tr>
+		</thead>
+		<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr {VCLASS}>
+				<!--<td>{no}</td> -->
+				<td align="center">{VINVOICE_DATE}</td>
+				<td align="center">{VDUEDATE}</td>
+				<td nowrap>{VAP_CODE}</td>
+				<td>{VINVOICE} </td>
+				<td>{VSUPPLIER}</td>
+				<td align="right">{VAMOUNT}</td>
+				<td align="right">{VOUTSTANDING}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- end list_manual_ap.html -->

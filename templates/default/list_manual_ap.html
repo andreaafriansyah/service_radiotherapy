@@ -149,6 +149,13 @@ font-size: 11px;
 	        }
 		}
 	}
+
+	function excelHandler() {
+		let url = new URLSearchParams($('#frm').serialize());
+		url.set('mod', 'finance_ap_noheader');
+		url.set('xls', 'yes');
+		window.open('cetak.php?'+url.toString());
+	}
 </script>
 <div class="general-container">
 
@@ -194,7 +201,8 @@ font-size: 11px;
 
 			<input class="btn btn-default" type="button" name="payment_all" id="payment_all" value="Create Payment" onClick="create_paymentall();" style="{DISP_VCHR2}" />
 			<input class="btn btn-default" type="button" name="approve_all" id="approve_all" value="Approve Payment" onClick="approve_paymentall();" style="{DISP_VCHR3}" />
-			<input class="btn btn-primary" type='submit' value=" Cari " onClick="frm.xls.value='';" class="buttons"/>
+			<input class="btn btn-default" type='button' value="Excel" onClick="excelHandler();" />
+			<input class="btn btn-primary" type='submit' value=" Cari " onClick="frm.xls.value='';" />
 		</footer>
 	</form>
 	<!-- END DYNAMIC BLOCK: search -->
