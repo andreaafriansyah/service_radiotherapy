@@ -148,10 +148,12 @@
       return 't';
     }
     #elseif($rs->fields['is_inpatient']=='f' && is_bill_created($base,$regpid))
+		/*
     elseif($rs->fields['is_inpatient']=='t' && is_bill_created($base,$regpid))
     {
       return 't';
     }
+		*/
     else
     {
       return 'f';

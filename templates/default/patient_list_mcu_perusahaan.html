@@ -192,7 +192,7 @@ function export_xls(){
           <td>{DIVISI}</td>
           <td>{departmen}</td>
           <td>{pic}</td>
-		<td align="center">{img}<input name="cek[{VNO}]" type="checkbox" id="cek[{VNO}]" value="{mcfdid}" onchange="getPerson(this,{PID},'{VNAMA}','{BIRTH}','{KELAMIN}','{mcfdid}');"; class="mcu" style="display:{NONE};" /></td>
+		<td align="center">{img}<input name="cek[{VNO}]" type="checkbox" id="cek[{VNO}]" value="{mcfdid}" onchange="getPerson(this,{PID},'{name}','{BIRTH}','{KELAMIN}','{mcfdid}');"; class="mcu" style="display:{NONE};" /></td>
 	        <td align="center"><input name="cek_label[{VNO}]" type="checkbox" id="cek_label[{VNO}]" value="{mcfdid}" class="clabel" /></td>
 		<td><input type="button" name="edit" style="display:{VDISP_EDIT}" value="Edit Identitas" class="btn btn-primary" onClick="popFullScreen('?mod=patient_mcu_edit&mpapid={VMPAPID}&{SID}')"></td>
 	    </tr>

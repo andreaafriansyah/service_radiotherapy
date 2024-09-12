@@ -4972,7 +4972,16 @@ class webservice_jknv2 extends Modules
         $addSql = " AND DATE(a.create_time) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') ";
         $vfilter = " <b>Periode </b> : ".date('d M Y',strtotime($tgl1))." s/d ".date('d M Y',strtotime($tgl2))."<br>";
 
-        if(trim($kode_booking_get) != ''){
+				if (strpos(trim($kode_booking_get), '|') !== false) {
+						$kode_booking_get = explode('|', $kode_booking_get);
+						$kode_booking_sql;
+						foreach($kode_booking_get as $kode) {
+							$kode_booking_sql[] = "'$kode'";
+						}
+						$kode_booking_sql = implode(',', $kode_booking_sql);
+            $addSql .= " AND trim(a.kode_booking) IN ($kode_booking_sql) ";
+            $vfilter .= " <b>Kode Booking </b> : ".trim($kode_booking_get)."<br>";
+				} else if(trim($kode_booking_get) != ''){
             $addSql .= " AND trim(a.kode_booking) = '".trim($kode_booking_get)."' ";
             $vfilter .= " <b>Kode Booking </b> : ".trim($kode_booking_get)."<br>";
         }
