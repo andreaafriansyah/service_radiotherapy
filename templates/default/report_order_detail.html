@@ -15,6 +15,7 @@
 		$link += "&no_reg="+frm.no_reg.value;
 		$link += "&jenis_pasien="+frm.jenis_pasien.value;
 		$link += "&room_id="+frm.room_id.value;
+		$link += "&ftid="+frm.ftid.value;
 
 		if (type == 1) {
 			$link += "&is_excel=yes";
@@ -25,6 +26,13 @@
 		};
 	}
 </script>
+
+<style>
+	form fieldset {
+		min-height: 54.5px;
+	}
+</style>
+
 <div class="general-container">
 
 	<form name="frm" id="frm" method="POST" action="?mod=laboratory_report&cmd=report_order_detail&{SID}" class="forms">
@@ -76,6 +84,12 @@
 					{CBROOM}
 				</div>
 			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{Cara Bayar}}</label>
+					{CB_FT}
+				</div>
+			</fieldset>
 		</div>
 		<footer>
 			<input class="btn btn-default" type="button" name="xls" id="xls" value="SIMPAN KE EXCEL" onclick="do_printxls(1);" />
@@ -94,11 +108,12 @@
 				<th width="3%">{NO_REG}</th>
 				<th width="5%">{NO_ORDER}</th>
 				<th width="7%">{TYPE_REG}</th>
+				<th width="3%">{FIRM_TYPE}</th>
 				<th width="7%">{FIRM}</th>
 				<th width="8%">{USER_ORDER}</th>
 				<th width="10%">{DOK_SEND}</th>
 				<th width="10%">{PARAM}</th>
-				<th width="10%">{CAT}</th>
+				<th width="7%">{CAT}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -111,6 +126,7 @@
 				<td align="center">{VNO_REGD}</td>
 				<td align="center">{VNO_ORDERD}</td>
 				<td align="center">{VTYPE_REG}</td>
+				<td align="center">{VFIRM_TYPE}</td>
 				<td align="center">{VFIRM}</td>
 				<td>{VUSER_ORDER}</td>
 				<td>{VDOK_SEND}</td>
@@ -119,11 +135,13 @@
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
 		</tbody>
+		<!--
 		<tfoot>
 			<tr>
-				<td colspan="12" class="paging">{PREVNEXT}</td>
+				<td colspan="13" class="paging">{PREVNEXT}</td>
 			</tr>
 		</tfoot>
+		-->
 	</table>
 
 </div>
