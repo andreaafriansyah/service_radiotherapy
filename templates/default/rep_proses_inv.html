@@ -1,7 +1,24 @@
 <!-- start laporan_blm_proses_inv.html -->
+<script>
+	function excelHandler() {
+		let form = new URLSearchParams($('#frmcari').serialize());
+		form.set('mod', 'report_ar_nh');
+		form.set('is_excel', 't');
+		form.set('btncari', 't');
+		window.open('cetak.php?'+form.toString());
+
+	}
+</script>
+
+<style>
+	[hidden] { visibility: hidden; }
+</style>
+
 <div class="general-container">
 
-    <form action="?mod=report_ar&cmd=rep_proses_inv&{SID}" method="post" name="frmcari" class="forms">
+    <form action="index.php" method="get" id="frmcari" name="frmcari" class="forms">
+				<input type="hidden" name="mod" value="report_ar" />
+				<input type="hidden" name="cmd" value="rep_proses_inv" />
         <header>{TITLE}</header>
         <div class="padding-10 form-bg">  
             <fieldset class="sxt">
@@ -17,13 +34,20 @@
                         {combo_coa_piutang}
                    </div>
                </fieldset>
+							 <fieldset class="sxt">
+                   <div>
+                        <label>{{Tipe Laporan}}</label>
+                        {CB_REKAP}
+                   </div>
+               </fieldset>
         </div>
         <footer>
+            <input class="btn btn-default" type="button" value="{{Excel}}" name="btnexcel" onclick="excelHandler();" />
             <input class="btn btn-primary" type="submit" value="{{Cari}}" name="btncari">
         </footer>
     </form>
 
-    <table width="100%" class="typ1 strp">
+    <table width="100%" class="typ1 strp" {DISP_DETAIL}>
         <thead class="multi-header">
             <tr>
                 <th width="10">No</th>
@@ -52,6 +76,43 @@
             <tr >
                 <td colspan="5" align="right">Total</td>
                 <td align="right" nowrap>{total}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <table width="100%" class="typ1 strp" {DISP_REKAP}>
+        <thead class="multi-header">
+            <tr>
+                <th width="10">No</th>
+                <th>{{Nama Penjamin}}</th>                
+                <th>{{Total IP}}</th>
+                <th>{{Total OP}}</th>
+                <th>{{Total Tagihan IP}}</th>
+                <th>{{Total Tagihan OP}}</th>
+                <th>{{Total Tagihan}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row_2 -->
+            <tr style="display: {none};">
+                <td>{VNO}</td>
+                <td>{VIFIRM_NAME}</td>
+                <td align="right">{VTOT_IP}</td>
+                <td align="right">{VTOT_OP}</td>
+                <td align="right">{VTOT_TAGIHAN_IP}</td>
+                <td align="right">{VTOT_TAGIHAN_OP}</td>
+                <td align="right">{VTOT_TAGIHAN}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row_2 -->
+        </tbody>
+        <tfoot>
+            <tr >
+                <td colspan="2" align="right">Total</td>
+                <td align="right">{TOT_IP}</td>
+                <td align="right">{TOT_OP}</td>
+                <td align="right">{TOT_TAGIHAN_IP}</td>
+                <td align="right">{TOT_TAGIHAN_OP}</td>
+                <td align="right">{TOT_TAGIHAN}</td>
             </tr>
         </tfoot>
     </table>

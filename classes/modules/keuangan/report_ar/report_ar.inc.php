@@ -462,9 +462,11 @@ class report_ar extends Keuangan
 
 	function sub_rep_proses_inv($base)/*{{{*/
 	{
-//		if($this->S['userdata']->pid==1)$base->db->debug = true;
+		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$is_excel = $this->get_var('is_excel') == 't';
+		$is_rekap = $this->get_var('is_rekap') == 't';
 		$tpl = $base->_get_tpl('rep_proses_inv.html');
-		$tpl->defineDynamicBlock('row');
 		$dp = new dateparse;
 		
 		$mydate1 = $this->get_var('mydate1',date("d-m-Y"));
@@ -477,14 +479,21 @@ class report_ar extends Keuangan
 	                              SELECT b.coacode || ' - ' || b.coaname, b.coaid FROM insurance_firm a, gl_coa b WHERE a.coaid_ar = b.coaid AND a.ftid NOT IN (7,8) GROUP BY b.coacode || ' - ' || b.coaname, b.coaid
 	                                            ) x GROUP BY x.coaname, x.coaid";
 	    $rs_combo_coa_piutang = $base->dbquery($sql_combo_coa_piutang);
-		
+
+		$rs_rekap = $base->dbQuery("SELECT 'Detail', 'f' UNION ALL
+			SELECT 'Rekap', 't'");
+		$cb_rekap = $rs_rekap->getMenu2('is_rekap', $this->get_var('is_rekap', 'f'), false, false, 0, 'id="is_rekap"');
+
 		$tpl->assign(array(
 			'TITLE'				=> $base->getLang('Laporan Piutang Pasien Instansi Proses Invoice'),
 			'VMYDATE1'			=> $mydate1,
 			'VMYDATE2'			=> $mydate2,
 			'CMBPERUSHAAN'		=> $cmbcomp,
       		'combo_coa_piutang' => $rs_combo_coa_piutang->getMenu2('coaid', $coaid, false, false, 0, 'id="coaid"'),
+			'CB_REKAP' => $cb_rekap,
 			'SID'				=> MYSID,
+			'DISP_DETAIL' => $is_rekap ? 'hidden' : '',
+			'DISP_REKAP' => $is_rekap ? '' : 'hidden',
 		));
 		
 		//if($ifirm_id!='')
@@ -504,6 +513,8 @@ class report_ar extends Keuangan
 			{
 				$add_sql = " AND (select ftid from insurance_firm where ifirm_id = b.ifirm_id) = '".$ftid."'";
 			}
+
+			$coa_receivable_acct = $base->dbGetOne("SELECT x.coaid FROM gl_coa x WHERE x.default_account='C_RECEIVABLE_ACCT'");
 						
 			$sql = "SELECT b.ifirm_id,
 						    z.regpid as myregpid,             
@@ -512,7 +523,7 @@ class report_ar extends Keuangan
 							z.bill_no  as mybill_no,
 							sum(aa.debet - aa.credit) as saldo,
 							SUM(CASE WHEN b.ins_pay_type = 1 THEN 
-							    	(CASE WHEN aa.coaid = (SELECT x.coaid FROM gl_coa x WHERE x.default_account='C_RECEIVABLE_ACCT') AND aa.gttid IN (4,22,23) THEN aa.debet - aa.credit ELSE 0 END) 
+										(CASE WHEN aa.coaid = $coa_receivable_acct AND aa.gttid IN (4,22,23) THEN aa.debet - aa.credit ELSE 0 END)
                   				ELSE  
                         			(CASE WHEN aa.coaid = ".$coa_ar." AND aa.gttid IN (4,22,23,75) THEN aa.debet - aa.credit ELSE 0 END) 
                       		END) as tot_tagihan,							
@@ -525,7 +536,7 @@ class report_ar extends Keuangan
 								 ,a.trans_date, b.other_id, b.coaid, b.gttid_type
 						  FROM gl_trans a
 							   JOIN gl_transdetail b ON a.gltid = b.gltid
-						  WHERE a.is_posted='t') aa
+						  WHERE a.is_posted='t' AND DATE(a.trans_date) <= '".$mydatesql2."') aa
 						  LEFT JOIN bill_patient_payment x ON x.bpayid = aa.myreff_id AND aa.gttid = 15
 						  LEFT JOIN gl_ar_ap_jo y ON y.gajid = aa.myreff_id AND aa.gttid IN (21,75)
 						  LEFT JOIN bill_patient z ON z.bpid = (CASE WHEN aa.gttid = 4 THEN aa.myreff_id
@@ -533,65 +544,111 @@ class report_ar extends Keuangan
 															   WHEN aa.gttid IN (21,75) THEN y.bpid
 															   END)
 						   LEFT JOIN regpatient b ON z.regpid = b.regpid
-					WHERE (DATE(aa.trans_date) <= '".$mydatesql2."') AND z.bpid IN (SELECT e.bpid FROM gl_ar_ap_jo e) 
+					WHERE 1=1 AND z.bpid IN (SELECT e.bpid FROM gl_ar_ap_jo e)
           			".$add_sql."
 					GROUP BY myregpid, mybill_date,b.ifirm_id, mybill_type, mybill_no
 					ORDER BY ifirm_id,mybill_date";
 
-			$sql = "SELECT a.ifirm_id, a.myregpid, a.mybill_date, a.mybill_type, a.mybill_no, (a.tot_tagihan - a.byr_pasien) as tot_tagihan, b.pid, --c.name_real
+			if ($is_rekap) {
+				$sql = "SELECT
+						a.ifirm_id,
+						COALESCE(d.ifirm_name, 'Perusahaan lain-lain / Credit Note') AS ifirm_name,
+						COUNT(a.*) FILTER (WHERE a.mybill_type = 'IP') as tot_ip,
+						COUNT(a.*) FILTER (WHERE a.mybill_type = 'OP') as tot_op,
+						SUM(a.tot_tagihan - a.byr_pasien) FILTER (WHERE a.mybill_type = 'IP') AS tot_tagihan_ip,
+						SUM(a.tot_tagihan - a.byr_pasien) FILTER (WHERE a.mybill_type = 'OP') AS tot_tagihan_op,
+						SUM(a.tot_tagihan - a.byr_pasien) AS tot_tagihan
+					FROM ($sql) a
+					LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+					WHERE 1=1 ".$addSql." AND ((COALESCE(tot_tagihan,0) - COALESCE(byr_pasien,0) - COALESCE(byr_penjamin,0)) <> 0 OR saldo<>0)
+					GROUP BY a.ifirm_id, d.ifirm_name
+					ORDER BY a.ifirm_id";
+			} else {
+				$sql = "SELECT a.ifirm_id, a.myregpid, a.mybill_date, a.mybill_type, a.mybill_no, (a.tot_tagihan - a.byr_pasien) as tot_tagihan, b.pid, --c.name_real
 							(CASE WHEN b.pid = 0  THEN b.nama_bebas ELSE c.name_real END) as name_real
+							, COALESCE(d.ifirm_name, 'Perusahaan lain-lain / Credit Note') AS ifirm_name
 					FROM ($sql) a
 						 LEFT JOIN regpatient b ON a.myregpid = b.regpid
 						 LEFT JOIN person c ON b.pid = c.pid
+						 LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
 					WHERE 1=1 ".$addSql." AND ((COALESCE(tot_tagihan,0) - COALESCE(byr_pasien,0) - COALESCE(byr_penjamin,0)) <> 0 OR saldo<>0)
 					ORDER BY ifirm_id,a.mybill_date";			
+			}
+
 			//echo '<pre>'.$sql.'</pre>';			
 			$rs = $base->dbquery($sql);
+
+			if ($this->S['userdata']->pid == 1 && $is_rekap && $is_excel) return $this->_export_excel_rep_proses_inv_rekap($base, $rs);
+			else if ($this->S['userdata']->pid == 1 && $is_excel) return $this->_export_excel_rep_proses_inv($base, $rs);
 			
 			$i = 1;	$subtotal = 0; $total = 0;
+			$tpl->defineDynamicBlock('row');
+			$tpl->defineDynamicBlock('row_2');
 			if($rs->EOF)
 			{
 				$tpl->assign('row','<tr><td colspan="5" align="center">-</td></tr>');
 			}
-			
+
+			$total_rekap = array(
+				'tot_ip' => 0,
+				'tot_op' => 0,
+				'tot_tagihan_ip' => 0,
+				'tot_tagihan_op' => 0,
+				'tot_tagihan' => 0,
+			);
 			while(!$rs->EOF)
 			{	
-				if ($ifirmid != $rs->fields['ifirm_id']) 
-				{
-					if($i > 1) $txtsubtotal = '<tr><td colspan="5"><b>'.$base->getLang('Sub Total').'</b></td><td align="right">'.$this->format_money($base,$subtotal).'</td></tr>';
-					$subtotal = 0;
-
-					$ifirmid = $rs->fields['ifirm_id'];
-					if ($ifirmid != NULL) {
-						$ifirm_name= $base->dbGetOne("select ifirm_name from insurance_firm where ifirm_id = $ifirmid");
-					} else {
-						$ifirm_name = $base->getLang("Perusahaan lain-lain / Credit Note");
+				if ($is_rekap) {
+					$tpl->assignDynamic('row', array(
+						'VPERUSAHAAN' => '',
+					));
+					$tpl->assignDynamic('row_2', array(
+						'VNO' => $i++,
+						'VIFIRM_NAME' => $rs->fields['ifirm_name'],
+						'VTOT_IP' => $this->format_money($base, $rs->fields['tot_ip']),
+						'VTOT_OP' => $this->format_money($base, $rs->fields['tot_op']),
+						'VTOT_TAGIHAN_IP' => $this->format_money($base, $rs->fields['tot_tagihan_ip']),
+						'VTOT_TAGIHAN_OP' => $this->format_money($base, $rs->fields['tot_tagihan_op']),
+						'VTOT_TAGIHAN' => $this->format_money($base, $rs->fields['tot_tagihan']),
+					));
+					foreach ($total_rekap as $kolom => $v) {
+						$total_rekap[$kolom] = $v + intval($rs->fields[$kolom]);
 					}
-					$perusahaan = "<tr><td colspan='15'><b> $ifirm_name </b></td></tr>";					
-				} 
-				else 
-				{
-					$perusahaan = "";
-					$txtsubtotal = '';
+					$tpl->parseConcatDynamic('row_2');
+				} else {
+					if ($ifirmid != $rs->fields['ifirm_id'])
+					{
+						if($i > 1) $txtsubtotal = '<tr><td colspan="5"><b>'.$base->getLang('Sub Total').'</b></td><td align="right">'.$this->format_money($base,$subtotal).'</td></tr>';
+						$subtotal = 0;
+
+						$ifirmid = $rs->fields['ifirm_id'];
+						$ifirm_name = $rs->fields['ifirm_name'];
+						$perusahaan = "<tr><td colspan='15'><b> $ifirm_name </b></td></tr>";
+					}
+					else
+					{
+						$perusahaan = "";
+						$txtsubtotal = '';
+					}
+
+					$tpl->assignDynamic('row',array(
+						'VNO'				=> $i++,
+						'VTGL_BILL'			=> $dp->dbtstamp2stringlong($rs->fields['mybill_date']),
+						'VAGE'				=> $up,
+						'VNOBILL'			=> $rs->fields['mybill_type'].'-'.$rs->fields['mybill_no'],
+						'VRM'				=> $this->get_medical_record_id($rs->fields['pid']),
+						'VNAMA_PASIEN'		=> $rs->fields['name_real'],
+						'VJUMLAH_TAGIHAN'	=> $this->format_money($base,$rs->fields['tot_tagihan']),
+						'VPERUSAHAAN'		=> $perusahaan,
+						'SUBTOTAL'			=> $txtsubtotal,
+						'none'				=> '',
+					));
+
+					$subtotal += $rs->fields['tot_tagihan'];
+					$total += $rs->fields['tot_tagihan'];
+
+					$tpl->parseConcatDynamic('row');
 				}
-								
-				$tpl->assignDynamic('row',array(
-					'VNO'				=> $i++,
-					'VTGL_BILL'			=> $dp->dbtstamp2stringlong($rs->fields['mybill_date']),
-					'VAGE'				=> $up,
-					'VNOBILL'			=> $rs->fields['mybill_type'].'-'.$rs->fields['mybill_no'],
-					'VRM'				=> $this->get_medical_record_id($rs->fields['pid']),
-					'VNAMA_PASIEN'		=> $rs->fields['name_real'],
-					'VJUMLAH_TAGIHAN'	=> $this->format_money($base,$rs->fields['tot_tagihan']),
-					'VPERUSAHAAN'		=> $perusahaan,
-					'SUBTOTAL'			=> $txtsubtotal,
-					'none'				=> '',
-				));
-
-				$subtotal += $rs->fields['tot_tagihan'];
-				$total += $rs->fields['tot_tagihan'];
-
-				$tpl->parseConcatDynamic('row');
 				$rs->movenext();
 			}
 
@@ -611,6 +668,12 @@ class report_ar extends Keuangan
 		$tpl->assign(array(			
 			'total'     	=> $this->format_money($base,$total),
 		));
+
+		foreach ($total_rekap as $kolom => $v) {
+			$tpl->assign(array(
+				strtoupper($kolom) => $this->format_money($base, $v),
+			));
+		}
 		
 	    $this->tpl = $tpl;
 	}/*}}}*/
@@ -4692,6 +4755,179 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
         ));
 
         $this->tpl = $tpl;
+	} /*}}}*/
+
+	function _export_excel_rep_proses_inv($base, $rs) /*{{{*/
+	{
+		$dp = new dateparse;
+
+		require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
+		$spreadsheet = new PHPExcel();
+		$sheet = $spreadsheet->getActiveSheet();
+
+		$sheet->getDefaultRowDimension()->setRowHeight(20);
+		$sheet->setCellValue('A1', 'Laporan Piutang Pasien Instansi Proses Invoice');
+		$sheet->getStyle('A1')->getFont()->applyFromArray(array(
+			'bold' => true,
+			'size' => 12,
+		));
+		$sheet->mergeCells('A1:F1');
+
+		$header = array(
+			'No',
+			'Tgl. Tagihan',
+			'No Tagihan',
+			'No RM',
+			'Nama Pasien',
+			'Jumlah Tagihan',
+		);
+		$row = 3;
+
+		$sheet->fromArray($header, null, 'A'.$row);
+		$sheet->getStyle('A'.$row.':'.'F'.$row)->getFont()->setBold(true);
+		$row++;
+
+		$i = 1;
+		$subtotal = $total = 0;
+		while(!$rs->EOF) {
+			if ($ifirm_id != $rs->fields['ifirm_id']) 
+			{
+				if ($i > 1) {
+					$sheet->getStyle('A'.$row.':'.'F'.$row)->getFont()->setBold(true);
+					$sheet->setCellValue('A'.$row, $base->getLang('Sub Total'));
+					$sheet->mergeCells('A'.$row.':'.'E'.$row);
+					$sheet->setCellValue('F'.$row, intval($subtotal));
+					$row++;
+				}
+
+				$subtotal = 0;
+
+				$ifirm_id = $rs->fields['ifirm_id'];
+				$ifirm_name = $rs->fields['ifirm_name'];
+				$sheet->getStyle('A'.$row.':'.'F'.$row)->getFont()->setBold(true);
+				$sheet->setCellValue('A'.$row, $ifirm_name);
+				$sheet->mergeCells('A'.$row.':'.'F'.$row);
+				$row++;
+			}
+
+			$data = array(
+				'A' => $i++,
+				'B' => $dp->dbtstamp2stringlong($rs->fields['mybill_date']),
+				'C' => $rs->fields['mybill_type'].'-'.$rs->fields['mybill_no'],
+				'D' => $this->get_medical_record_id($rs->fields['pid']),
+				'E' => $rs->fields['name_real'],
+				'F' => intval($rs->fields['tot_tagihan']),
+			);
+			foreach ($data as $cell => $value) {
+				$sheet->getColumnDimension($cell)->setAutoSize(true);
+				$sheet->setCellValue($cell.$row, $value);
+			}
+			$subtotal += $rs->fields['tot_tagihan'];
+			$total += $rs->fields['tot_tagihan'];
+			$row++;
+			$rs->moveNext();
+		}
+
+		$sheet->getStyle('A'.$row.':'.'F'.$row)->getFont()->setBold(true);
+		$sheet->setCellValue('A'.$row, $base->getLang('Total'));
+		$sheet->mergeCells('A'.$row.':'.'E'.$row);
+		$sheet->setCellValue('F'.$row, intval($total));
+
+		$sheet->getStyle('F3:F'.$row)->getNumberFormat()->setFormatCode('#,##0');
+
+		// $sheet->getStyle($start_cell.$row.':'.$end_cell.$row)->getBorders()->getOutline()->setBorderStyle(3);
+		// $sheet->getStyle($start_cell.$row.':'.$end_cell.$row)->getBorders()->getInside()->setBorderStyle(1);
+
+		$objWriter = PHPExcel_IOFactory::createWriter($spreadsheet, 'Excel5');
+		$filename = 'rep_proses_inv.xls';
+
+		header('Content-Type: application/vnd.ms-excel');
+		header('Content-Disposition: attachment;filename="'.$filename.'"');
+		header('Cache-Control: max-age=0');
+
+		$objWriter->save('php://output');
+		echo '<script>window.close();</script>';
+		exit;
+	} /*}}}*/
+
+	function _export_excel_rep_proses_inv_rekap($base, $rs) /*{{{*/
+	{
+		$dp = new dateparse;
+
+		require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
+		$spreadsheet = new PHPExcel();
+		$sheet = $spreadsheet->getActiveSheet();
+
+		$sheet->getDefaultRowDimension()->setRowHeight(20);
+		$sheet->setCellValue('A1', 'Rekapitulasi Laporan Piutang Pasien Instansi Proses Invoice');
+		$sheet->getStyle('A1')->getFont()->applyFromArray(array(
+			'bold' => true,
+			'size' => 12,
+		));
+		$sheet->mergeCells('A1:F1');
+
+		$header = array(
+			'No',
+			'Nama Pejamin',
+			'Total IP',
+			'Total OP',
+			'Total Tagihan IP',
+			'Total Tagihan OP',
+			'Total Tagihan',
+		);
+		$row = 3;
+
+		$sheet->fromArray($header, null, 'A'.$row);
+		$sheet->getStyle('A'.$row.':'.'G'.$row)->getFont()->setBold(true);
+		$row++;
+
+		$i = 1;
+		$total = array();
+		$data_col = array(
+			'C' => 'tot_ip',
+			'D' => 'tot_op',
+			'E' => 'tot_tagihan_ip',
+			'F' => 'tot_tagihan_op',
+			'G' => 'tot_tagihan',
+		);
+		while(!$rs->EOF) {
+			$data = array();
+			$data['A'] = $i++;
+			$data['B'] = $rs->fields['ifirm_name'];
+			foreach($data_col as $col => $field) {
+				$data[$col] = $rs->fields[$field];
+				$total[$field] += $rs->fields[$field];
+			}
+			foreach ($data as $cell => $value) {
+				$sheet->getColumnDimension($cell)->setAutoSize(true);
+				$sheet->setCellValue($cell.$row, $value);
+			}
+			$row++;
+			$rs->moveNext();
+		}
+
+		$sheet->getStyle('A'.$row.':'.'G'.$row)->getFont()->setBold(true);
+		$sheet->setCellValue('A'.$row, $base->getLang('Total'));
+		$sheet->mergeCells('A'.$row.':'.'B'.$row);
+		foreach($data_col as $col => $field) {
+			$sheet->setCellValue($col.$row, intval($total[$field]));
+		}
+
+		$sheet->getStyle('C3:G'.$row)->getNumberFormat()->setFormatCode('#,##0');
+
+		// $sheet->getStyle($start_cell.$row.':'.$end_cell.$row)->getBorders()->getOutline()->setBorderStyle(3);
+		// $sheet->getStyle($start_cell.$row.':'.$end_cell.$row)->getBorders()->getInside()->setBorderStyle(1);
+
+		$objWriter = PHPExcel_IOFactory::createWriter($spreadsheet, 'Excel5');
+		$filename = 'rep_proses_inv_rekap.xls';
+
+		header('Content-Type: application/vnd.ms-excel');
+		header('Content-Disposition: attachment;filename="'.$filename.'"');
+		header('Cache-Control: max-age=0');
+
+		$objWriter->save('php://output');
+		echo '<script>window.close();</script>';
+		exit;
 	} /*}}}*/
 }
 ?>
