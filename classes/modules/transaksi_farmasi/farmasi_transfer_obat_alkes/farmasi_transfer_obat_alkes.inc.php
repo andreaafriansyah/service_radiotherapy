@@ -1692,6 +1692,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                 'VSPBGK'    => $rs->fields['kode_spbgk'],
                 'VPETUGAS'  => $rs->fields['login_name'],
         'VTANGGAL'  => $d->dbtstamp2string($rs->fields['trans_date']),
+                'VKODE_BRG' => $rs->fields['kode_brg'],
+                'VNAMA_BRG' => $rs->fields['nama_brg'],
                 'VSPB'      => $rs->fields['kode_brg']." :: ".$rs->fields['nama_brg'],
                 'VPENERIMA' => $rs->fields['penerima'],
                 'VPENGIRIM' => $rs->fields['pengirim'],
