@@ -1,27 +1,52 @@
 <!-- START: report_delete_param_radiologi.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset {
+		min-height: 54.5px;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#rgrid, #ifirm_id, #hcid').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
 
 <script type="text/javascript">
 	function do_printxls (type) {
-		$link = "cetak.php?mod=radiologi_no_header&cmd=report_delete_param";
-		$link += "&tgl1="+frm.tgl1.value;
-		$link += "&tgl2="+frm.tgl2.value;
-		$link += "&rgrid="+frm.rgrid.value;
-		$link += "&ifirm_id="+frm.ifirm_id.value;
-		$link += "&hcid="+frm.hcid.value;
-
+		let link = new URLSearchParams($('#frm').serialize());
+		link.set('mod', 'radiologi_no_header');
 		if (type == 1) {
-			$link += "&is_excel=yes";
-			window.location.replace($link);
+			link.set('is_excel', 'yes');
+			window.location.replace('cetak.php?'+link.toString());
 		} else {
-			$link += "&is_print=yes";
-			popFullScreen($link);
+			link.set('is_print', 'yes');
+			popFullScreen('cetak.php?'+link.toString());
 		};
 	}
 </script>
 <div class="general-container">
 
-
-	<form name="frm" id="frm" method="POST" action="?mod=radiologi_report&cmd=report_delete_param&{SID}" class="forms">
+	<form name="frm" id="frm" method="GET" action="index.php" class="forms">
+		<input type="hidden" id="mod" name="mod" value="radiologi_report" />
+		<input type="hidden" id="cmd" name="cmd" value="report_delete_param" />
 		<header>{TITLE}</header>
 		<div class="padding-10 form-bg">
 			
@@ -53,6 +78,12 @@
 					{CBCLASS}
 				</div>
 			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Cara Bayar}}</label>
+					{CB_FT}
+				</div>
+			</fieldset>
 
 		</div>
 		<footer>
@@ -69,13 +100,16 @@
 				<th width="5%">{NO_RM}</th>
 				<th width="10%">{NAMA_PASIEN}</th>
 				<th width="5%">{DEPT}</th>
-				<th width="10%">{NO_REG}</th>
-				<th width="10%">{CLASS_ROOM}</th>
-				<th width="10%">{FIRM}</th>
+				<th width="7%">{NO_REG}</th>
+				<th width="7%">{CLASS_ROOM}</th>
+				<th width="7%">{FIRM}</th>
+				<th width="3%">{{Cara Bayar}}</th>
 				<th width="5%">{NO_ORDER}</th>
 				<th width="5%">{KATE}</th>
 				<th width="10%">{PARAM}</th>
-				<th width="10%">{USER}</th>
+				<th width="3%">{{Harga}}</th>
+				<th width="7%">{{Alasan Hapus}}</th>
+				<th width="6%">{USER}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -88,9 +122,12 @@
 				<td align="center">{VNO_REG}</td>
 				<td align="center">{VCLASS_ROOM}</td>
 				<td align="center">{VFIRM}</td>
+				<td align="center">{VCARA_BAYAR}</td>
 				<td align="center">{VNO_ORDER}</td>
 				<td align="center">{VKATE}</td>
 				<td>{VPARAM}</td>
+				<td align="right">{VHARGA}</td>
+				<td>{VDESC}</td>
 				<td align="center">
 					{VUSER}
 					<span style="color: #B11624; white-space: nowrap;">( {VUSER_TIME} )</span>

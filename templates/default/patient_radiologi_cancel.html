@@ -6,7 +6,7 @@
 
 
 <script type="text/javascript">
-function set_val(id){
+function set_val(id, desc){
 	var datasplit = id.split("_");
 	var bpid   = datasplit[2];
 	var pid    = datasplit[1];
@@ -14,7 +14,7 @@ function set_val(id){
 	
 //	NewWindow('?mod=cancel_payment&regpid='+regpid+'&pid='+pid+'&bpid='+bpid+'&".MYSID."','kwitansi',700,220,'yes');
 
-window.location="?mod=radiologi_cancel&romid="+id+"&act_ref=cancel&regpid={REGPID}";
+window.location="?mod=radiologi_cancel&romid="+id+"&desc="+desc+"&act_ref=cancel&regpid={REGPID}";
 	alert('kadieu jang'+id);
 
 }
