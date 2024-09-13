@@ -520,10 +520,6 @@ class expedisi extends rekam_medis
 
       if($doc_id)
         $addSQL .= " AND a.doctor_id='".$doc_id."' ";
-      if($hcid)
-        $addSQL .= " AND d.hcid='".$hcid."' ";
-      if($hrid)
-        $addSQL .= " AND d.hrid='".$hrid."' ";
 
 			$pid = $this->reset_medical_record($pid);
 			if($pid!='')
@@ -533,6 +529,16 @@ class expedisi extends rekam_medis
 				$addSQL .= " AND LOWER(b.name_real) LIKE '%%".$nama."%%'";
 
 			$addSQL2 = $addSQL;
+
+      if($hcid) {
+        $addSQL .= " AND d.hcid='".$hcid."' ";
+        $addSQL2 .= " AND 1=2 ";
+			}
+
+      if($hrid) {
+        $addSQL .= " AND d.hrid='".$hrid."' ";
+        $addSQL2 .= " AND 1=2 ";
+			}
 
 			if($is_inp=='jalan') {
 				$addSQL .= " AND a.current_dept_nr NOT IN ('18','5')";
