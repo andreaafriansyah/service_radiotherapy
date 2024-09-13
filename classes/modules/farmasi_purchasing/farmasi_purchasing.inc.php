@@ -9037,7 +9037,7 @@ class farmasi_purchasing extends modules
       $grand_total = $rs->fields['grand_total_curr'];
       $ket = $rs->fields['keterangan'];
       $sign_time = $rs->fields['create_time'];
-      $sign_name = $rs->fields['create_user'];
+      $sign_name = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_ttd_po_spk'");
 
       $no = 1;
       while (!$rs->EOF) {
