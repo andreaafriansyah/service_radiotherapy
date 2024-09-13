@@ -816,7 +816,7 @@ class report_unbill extends report
 				    END), 
 				    bb.create_id, 
 				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END)
-				HAVING SUM(b.debet - b.credit) <> 0
+				HAVING ROUND(SUM(b.debet - b.credit)) <> 0
 				ORDER BY DATE(bb.reg_date) {$orderx}";
 
 		//if($this->S['userdata']->pid==1) echo "<pre>".$sql."</pre>";
