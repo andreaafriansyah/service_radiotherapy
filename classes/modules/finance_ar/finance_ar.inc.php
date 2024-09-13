@@ -3143,7 +3143,7 @@ $ok  = $base->dbQuery($sql);
           'VINSTANSI'=> $ins,//($from == 'manual_ar') ? $rs->fields['nama_costumer'] : $rs->fields['ifirm_name'],
           'VTRANS_DATE'=> date('d-F-Y',strtotime($tanggal_transaksi)),
           'VJAM'=> date('H:i'),
-          'VTOTAMOUNTINVOICE'=> $this->format_money($base,$total_invoice-$total_discount),
+          'VTOTAMOUNTINVOICE'=> $this->format_money($base,$total_invoice-$total_discount - $total_artax),
 					'VTOTDISCOUNT'=> $this->format_money($base,$total_discount),
 					'VTOTARTAX'=> $this->format_money($base,$total_artax),
           'VTOTALINVOICETEXT'=> strtoupper($base->money2string($text, $_SESSION['language']) . ' RUPIAH'),
