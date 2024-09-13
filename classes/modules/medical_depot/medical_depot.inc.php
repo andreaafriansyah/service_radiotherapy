@@ -12589,7 +12589,7 @@ function  sub_print_po($base)
 	{
 		$dp = new dateparse;		
 		
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 				
 		$tgl1 = $this->get_var('tgl1',date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2',date('d-m-Y'));
@@ -12645,7 +12645,8 @@ function  sub_print_po($base)
 				LEFT JOIN obatsupplier g ON b.kode_brg = g.kode_brg
 				LEFT JOIN mst_supplier h ON g.kode_supp = h.kode_supp
 				LEFT JOIN spb_gudang_kecil ia ON a.kode_trans = ia.kode_trans
-				LEFT JOIN spb_gudang_besar_d ib ON ib.nomorpr_d LIKE ia.kode_spbgk||'%'
+				LEFT JOIN spb_gudang_kecil_d id ON ia.kode_po = id.kode_po AND id.kode_brg = b.kode_brg
+				LEFT JOIN spb_gudang_besar_d ib ON ib.nomorpr_d = id.kode_spbgk_d
 				LEFT JOIN spb_gudang_besar ic ON ib.po_id = ic.po_id AND ic.is_reject IS NOT TRUE AND ic.is_approve = 3
 			WHERE 1=1
 				".$addsql."
