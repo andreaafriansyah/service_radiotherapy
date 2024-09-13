@@ -6072,6 +6072,237 @@ WHERE is_doctor is TRUE {$w_id}";
 		$this->send_response($data);
 	} /*}}}*/
 
+	function sub_get_data_prescription($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$medical_record = $this->get_var('medical_record');
+
+		$data = $this->validator(array('medical_record'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$medical_record = intval(preg_replace('/\D/', '', $medical_record));
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT row_to_json(xxx) AS data
+			FROM (
+				SELECT xx.no_reg AS registration_number, xx.name_formal AS unit, TO_CHAR(xx.reg_date, 'YYYY-MM-DD HH24:MI:SS') AS admission_date,
+					array_agg(xxa) AS resep
+				FROM (
+					SELECT c.no_reg, c.reg_date, e.name_formal, TO_CHAR(b.tanggal, 'YYYY-MM-DD HH24:MI:SS') AS tanggal, b.no_resep,
+						i.name_real AS nama_dokter, (CASE
+								WHEN b.type_data = '1' THEN 'Resep Harian Dokter'
+							WHEN b.type_data = '2' THEN 'Resep Rawat Jalan'
+							WHEN b.type_data = '3' THEN 'Resep Pulang Rawat Inap'
+						END) AS type_data,
+						array_agg(h) AS detail_resep
+					FROM transaksi a
+					INNER JOIN transaksi_daily b ON a.kode_trans_daily = b.kode_trans 
+					INNER JOIN regpatient c ON a.noreg = c.regpid
+					INNER JOIN department e ON c.current_dept_nr = e.did
+					LEFT JOIN transaksi_daily_d d ON b.kode_trans = d.kode_trans
+					LEFT JOIN mst_satuan f ON d.kode_satuan = f.kode_satuan
+					LEFT JOIN mst_barang g ON d.kode_brg_ganti = g.kode_brg
+					LEFT JOIN person i ON b.kode_dr = i.pid
+					INNER JOIN LATERAL (
+						SELECT d.nama_barang, d.signa, d.duration, ROUND(d.banyak) AS banyak, f.satuan, g.nama_brg AS nama_barang_ganti
+					) h ON TRUE
+					WHERE a.kode_trans IN (SELECT x.kode_trans 
+						FROM transaksi x 
+						INNER JOIN transaksi_daily y ON x.kode_trans_daily = y.kode_trans 
+						INNER JOIN regpatient z ON x.noreg = z.regpid 
+						WHERE y.is_nurse IS NOT TRUE AND z.pid = ?
+						ORDER BY x.kode_trans LIMIT 10)
+					GROUP BY c.no_reg, c.reg_date, e.name_formal, b.tanggal, b.no_resep,
+						i.name_real, (CASE
+								WHEN b.type_data = '1' THEN 'Resep Harian Dokter'
+							WHEN b.type_data = '2' THEN 'Resep Rawat Jalan'
+							WHEN b.type_data = '3' THEN 'Resep Pulang Rawat Inap'
+						END), a.kode_trans
+					ORDER BY c.reg_date DESC, a.kode_trans DESC
+				) xx
+				INNER JOIN LATERAL (
+					SELECT xx.tanggal, xx.no_resep, xx.detail_resep
+				) xxa ON TRUE
+				GROUP BY xx.no_reg, xx.reg_date, xx.name_formal
+				ORDER BY xx.reg_date DESC
+			) xxx";
+		$rs = $base->db->Execute($sql, array($medical_record));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = [];
+		while (!$rs->EOF) {
+			$data[] = json_decode($rs->fields['data']);
+			$rs->moveNext();
+		}
+
+		$this->send_response($data);
+	} /*}}}*/
+
+	function sub_get_data_latest_registration_by_doctor_name($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$doctor_name = $this->get_var('doctor_name');
+
+		$data = $this->validator(array('doctor_name'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT row_to_json(xx) AS data
+			FROM (
+				SELECT format_rm(a.pid) AS medical_record, a.no_reg, b.name_formal AS unit, c.name_real AS doctor_name,
+					to_char(a.reg_date, 'YYYY-MM-DD HH24:MI:SS') AS admission_date
+				FROM regpatient a
+				INNER JOIN department b ON a.current_dept_nr = b.did
+				INNER JOIN person c ON a.doctor_id = c.pid
+				WHERE c.name_real ILIKE ?
+				ORDER BY a.regpid DESC
+				LIMIT 1
+			) xx";
+		$rs = $base->db->Execute($sql, array('%'.$doctor_name.'%'));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = json_decode($rs->fields['data']);
+
+		$this->send_response($data);
+	} /*}}}*/
+
+	function sub_get_data_latest_registration_by_medical_record($base) /*{{{*/
+	{
+		// $this->check_authorization($base, $return_type);
+
+		$medical_record = $this->get_var('medical_record');
+
+		$data = $this->validator(array('medical_record'));
+		if (!$data['status']) {
+			$this->send_response(null, $data['message'], false, 400);
+		}
+
+		$medical_record = intval(preg_replace('/\D/', '', $medical_record));
+
+		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT row_to_json(xx) AS data
+			FROM (
+				SELECT format_rm(a.pid) AS medical_record, a.no_reg, b.name_formal AS unit, c.name_real AS doctor_name,
+					to_char(a.reg_date, 'YYYY-MM-DD HH24:MI:SS') AS admission_date,
+					d.ifirm_name AS penjamin
+				FROM regpatient a
+				INNER JOIN department b ON a.current_dept_nr = b.did
+				LEFT JOIN person c ON a.doctor_id = c.pid
+				LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+				WHERE a.pid = ?
+				ORDER BY a.regpid DESC
+				LIMIT 1
+			) xx";
+		$rs = $base->db->Execute($sql, array($medical_record));
+		$base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+		if($rs->EOF){
+			http_response_code(404);
+			$data = json_encode(array(
+				'status' => false,
+				'message' => 'Not Found',
+				'data' => null,
+			));
+			die($data);
+		}
+
+		$data = json_decode($rs->fields['data']);
+
+		$this->send_response($data);
+	} /*}}}*/
+
+	function sub_get_data_registration_by_regnumber($base) /*{{{*/
+  {
+    // $this->check_authorization($base, $return_type);
+
+//		myprint_r($this->Q);die();
+    $start_date = $this->get_var('start_date');
+		$end_date = $this->get_var('end_date');
+
+    $data = $this->validator(array('start_date','end_date'));
+    if (!$data['status']) {
+      $this->send_response(null, $data['message'], false, 400);
+    }
+		
+    $base->db->setFetchMode(ADODB_FETCH_ASSOC);
+    $sql = "SELECT row_to_json(xx) AS data
+      FROM (
+        SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE c.name_real END) as nama_lengkap,
+        DATE(CASE WHEN a.pid = 0 THEN  a.lahir_bebas ELSE c.date_birth END) as tanggal_lahir, 
+        (CASE WHEN (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE c.sex END) = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END) as jenis_kelamin, 
+        (CASE WHEN a.pid = 0 THEN a.nopeg ELSE c.nat_id_nr END) as no_identitas, format_rm(a.pid) AS no_rm, 
+        (CASE WHEN a.pid = 0 THEN a.mobile_nr_bebas ELSE COALESCE(c.mobile_nr,c.mobile_nr1) END) as no_ponsel, (CASE WHEN a.pid = 0 THEN '' ELSE c.email END), (CASE WHEN a.pid = 0 THEN a.subgroup ELSE c.workplace END) as pekerjaan, 
+        COALESCE(c.office_ph_code,'')||' '||COALESCE(c.office_ph_nr,'') as divisi, (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE COALESCE(c.addr_str,c.addr_str1) END) as alamat, 
+        DATE(a.reg_date) as tanggal_registrasi,i.locid as id_order, 4 as id_cabang, f.paket_name as nama_paket
+        ,STRING_AGG(' - '||h.module_name,',') as detail_paket
+        FROM regpatient a
+        INNER JOIN department b ON a.current_dept_nr = b.did
+        JOIN person c ON a.pid = c.pid
+        LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+        JOIN mcu_pasien e ON (a.regpid = e.regpid)
+        JOIN mcu_paket f ON (e.mpid = f.mpid)
+        JOIN mcu_paket_d g ON (f.mpid = g.mpid)
+        JOIN mcu_module h ON (g.mmid = h.mmid)
+        LEFT JOIN laboratory_order_chem i ON (a.regpid = i.regpid)
+        WHERE DATE(a.reg_date) BETWEEN ? AND ?
+        GROUP BY (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE c.name_real END),
+        DATE(CASE WHEN a.pid = 0 THEN  a.lahir_bebas ELSE c.date_birth END), (CASE WHEN (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE c.sex END) = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END),
+				(CASE WHEN a.pid = 0 THEN a.nopeg ELSE c.nat_id_nr END),format_rm(a.pid),(CASE WHEN a.pid = 0 THEN a.mobile_nr_bebas ELSE COALESCE(c.mobile_nr,c.mobile_nr1) END),
+				(CASE WHEN a.pid = 0 THEN '' ELSE c.email END),(CASE WHEN a.pid = 0 THEN a.subgroup ELSE c.workplace END), COALESCE(c.office_ph_code,'')||' '||COALESCE(c.office_ph_nr,''), (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE COALESCE(c.addr_str,c.addr_str1) END),
+				DATE(a.reg_date),i.locid,f.paket_name
+      ) xx";
+//			myprint_r($sql);die();
+    $rs = $base->db->Execute($sql, array($start_date,$end_date));
+    $base->db->setFetchMode(ADODB_FETCH_DEFAULT);
+
+    if($rs->EOF){
+      http_response_code(404);
+      $data = json_encode(array(
+        'status' => false,
+        'message' => 'Not Found',
+        'data' => null,
+      ));
+      die($data);
+    }else{
+			$data['status'] = 'success';
+			$data['message'] = 'OK';
+			while(!$rs->EOF){
+   	 		$data['data'][] = json_decode($rs->fields['data']);
+				$rs->moveNext();
+			}
+		}
+		die(json_encode($data));
+    $this->send_response($data);
+  } /*}}}*/
+
+
 	function send_response($data = null, $message = 'OK', $status = true, $status_code = 200) /*{{{*/
 	{
 		$response = array();
