@@ -8993,7 +8993,7 @@ class farmasi_purchasing extends modules
 
   function sub_print_po_jasa_spk($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+    // if($_SESSION['userdata']->pid==1)$base->db->debug = true;
 
     $tpl = $base->_get_tpl('print_po_jasa_spk.html');
 
@@ -9008,6 +9008,7 @@ class farmasi_purchasing extends modules
 								b.kode_supp, b.user_request, b.keterangan, b.subtotal_curr AS subtotal, b.diskon_final, 
 								a.ppn, a.ppn_rp, b.grand_total, b.grand_total_curr, b.kode_po, c.nama_supp, 
 								c.alamat_supp, c.kontak_person, c.tlp, d.fmtcode, a.kode_satuan, e.name AS tax_type, a.tax_rp_curr
+								, b.create_time, get_name(b.create_id) AS create_user
             FROM spgb_jasa_spk_d a
 								LEFT JOIN (
 									SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' 
@@ -9035,6 +9036,8 @@ class farmasi_purchasing extends modules
       $total = $rs->fields['subtotal'];
       $grand_total = $rs->fields['grand_total_curr'];
       $ket = $rs->fields['keterangan'];
+      $sign_time = $rs->fields['create_time'];
+      $sign_name = $rs->fields['create_user'];
 
       $no = 1;
       while (!$rs->EOF) {
@@ -9101,6 +9104,10 @@ class farmasi_purchasing extends modules
       'TTD_NAME2'     => $base->dbGetOne("SELECT data FROM configs WHERE confname='spk_name'"),
       'TTD_NAME3'     => $base->dbGetOne("SELECT data FROM configs WHERE confname='nama_direktur'"),
       'SID'           => MYSID,
+
+			'app_date' => $dp->dbtstamp2hari($sign_time) .', '. date('d M Y', strtotime($sign_time)),
+			'app_time' => date('H:i:s ', strtotime($sign_time)) . 'WIB',
+			'app_name' => $sign_name,
     ));
 
     $this->tpl = $tpl;
