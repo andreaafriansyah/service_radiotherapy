@@ -18574,7 +18574,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                       (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE b.sex END) AS sex, a.is_inpatient, a.reg_date,
                       (CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END) AS tgl_lahir, a.discharge_date,
                       AGE(DATE(a.reg_date), DATE(CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END)) AS umur,
-                      c.room_prefix || ' ' || c.room_nr AS ruang_rawat, c.class_name || ' ' || c.room_prefix AS class_room,
+                      c.class_name||' - '||c.room_prefix || ' ' || c.room_nr || ' - '||c.bed_nr AS ruang_rawat, c.class_name || ' ' || c.room_prefix AS class_room,
                       a.current_dept_nr AS did, d.name_formal AS poli,coalesce(e.sep,a.no_sep) as no_sep,
 											coalesce((SELECT reg_date FROM regpatient WHERE regpid = (
 													SELECT from_regpid FROM bill_patient_row 
