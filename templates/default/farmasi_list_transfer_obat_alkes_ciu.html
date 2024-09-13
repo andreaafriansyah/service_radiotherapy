@@ -132,7 +132,8 @@ function otorisasi (id) {
         <th >KODE</th>   
         <th width="120">{TANGGAL}</th>
         <th >Kategori Barang</th>   
-        <th width="225">{ITEM}</th>
+        <th width="50">{{Kode Barang}}</th>
+        <th width="175">{{Nama Barang}}</th>
         <th width="25">JMLREQ</th>
         <th width="35">{JUMLAH}</th>
         <th width="85">NOMINAL</th>
@@ -153,7 +154,8 @@ function otorisasi (id) {
     <td >{VKODE}</td>       
     <td align="center">{VTANGGAL}</td>
     <td >{VKEL_BRG}</td>       
-    <td>{VSPB}</td>
+    <td>{VKODE_BRG}</td>
+    <td>{VNAMA_BRG}</td>
     <td>{VJMLREQ}</td>
     <td>{VJUMLAH}</td>
     <td align="right">{VNOMINAL}</td>
@@ -174,7 +176,7 @@ function otorisasi (id) {
 </tbody>
 <tfoot>
     <tr>
-        <td colspan="12" class="paging">{PREVNEXT}</td>
+        <td colspan="15" class="paging">{PREVNEXT}</td>
     </tr>
 </tfoot>
 </table>
