@@ -3030,7 +3030,9 @@ $ok  = $base->dbQuery($sql);
 		 }
 		 if($from == 'manual_ar'){
 			$sql = "SELECT aa.gltid, date(aa.trans_date) as tgl_bayar, sum(aa.amount) as amount, aa.glcode, aa.reff_id, f.ifirm_name,i.mydate as create_invoice,i.invoice_num,aa.si_payment,
-                          get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&RSDH=uonsg4p61j5m5d0hktit1c6gb7') as mystat,sum(g.diskon_amount) as diskon,aa.gcode,j.nama_costumer,aa.bank
+                          get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&RSDH=uonsg4p61j5m5d0hktit1c6gb7') as mystat
+													--,sum(g.diskon_amount) as diskon
+													,aa.gcode,j.nama_costumer,aa.bank
             FROM (
                         SELECT g.gltid, DATE(g.trans_date) as trans_date, SUM(h.credit) as amount, g.glcode,
                           (CASE WHEN g.reff_id = 0 THEN
@@ -3051,8 +3053,8 @@ $ok  = $base->dbQuery($sql);
                         ORDER BY DATE(g.trans_date) DESC
                     ) aa
                     LEFT JOIN insurance_firm f ON aa.reff_id = f.ifirm_id
-                    LEFT JOIN gl_ar_ap_jo g on aa.reff_gajid = g.gajid
-                    LEFT JOIN gl_ap_ar i on g.gaaid = i.gaaid
+                    --LEFT JOIN gl_ar_ap_jo g on aa.reff_gajid = g.gajid
+                    LEFT JOIN gl_ap_ar i on aa.reff_gajid = i.gaaid
                     LEFT JOIN mst_costumer j ON (aa.other_id = j.coid)
                     WHERE 1=1  AND (CASE WHEN '$from' = 'payment_ar' THEN 1 = 1 WHEN '$from' = 'manual_ar' THEN 1=1 ELSE aa.reff_id = $ifirm_id END)
                     AND aa.gltid = '".$gltid."'
@@ -3143,7 +3145,7 @@ $ok  = $base->dbQuery($sql);
           'VINSTANSI'=> $ins,//($from == 'manual_ar') ? $rs->fields['nama_costumer'] : $rs->fields['ifirm_name'],
           'VTRANS_DATE'=> date('d-F-Y',strtotime($tanggal_transaksi)),
           'VJAM'=> date('H:i'),
-          'VTOTAMOUNTINVOICE'=> $this->format_money($base,$total_invoice-$total_discount),
+          'VTOTAMOUNTINVOICE'=> $this->format_money($base,$total_invoice-$total_discount - $total_artax),
 					'VTOTDISCOUNT'=> $this->format_money($base,$total_discount),
 					'VTOTARTAX'=> $this->format_money($base,$total_artax),
           'VTOTALINVOICETEXT'=> strtoupper($base->money2string($text, $_SESSION['language']) . ' RUPIAH'),
