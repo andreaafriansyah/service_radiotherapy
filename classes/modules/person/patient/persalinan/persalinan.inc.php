@@ -1669,7 +1669,7 @@ function sub_persalinan_view_old($base)/*{{{*/
       $sql1 = "SELECT   a.nama,a.pjid
               FROM  vpersalinan_jenis a
               --WHERE   a.pjid in(SELECT pjid FROM vpersalinan_tarif WHERE fgid = ".$fgid.") 
-						  WHERE a.ptsid = 7 
+						  WHERE a.ptsid = 7 AND a.is_del IS FALSE
               ORDER BY a.nama";
       $rs1 = $base->dbQuery($sql1);
       //if($_SESSION['userdata']->pid==1) echo "<pre>".$sql1."</pre>";
@@ -1803,7 +1803,7 @@ function sub_persalinan_view_old($base)/*{{{*/
                               UNION ALL */
                               (SELECT a.tdkname,a.ptiid 
                  FROM poly_tdk_list a, poly_tdk_list_sub b
-                 WHERE a.ptiid = b.ptiid AND b.ptsid IN (".$ptsid_list.") 
+                 WHERE a.ptiid = b.ptiid AND b.ptsid IN (".$ptsid_list.") AND a.is_del IS FALSE
                  ORDER BY UPPER(a.tdkname)) ";
                  
     $rs_treatment_anastesi = $base->dbQuery($sql_treatment_anastesi);
@@ -1838,7 +1838,7 @@ function sub_persalinan_view_old($base)/*{{{*/
   
   $sql_treatment_anak = "SELECT a.tdkname,a.ptiid 
               FROM poly_tdk_list a, poly_tdk_list_sub b
-              WHERE a.ptiid = b.ptiid AND b.ptsid IN (".$ptsid_list.")
+              WHERE a.ptiid = b.ptiid AND b.ptsid IN (".$ptsid_list.") AND a.is_del IS FALSE
               ORDER BY UPPER(tdkname)";
   $rs_treatment_anak = $base->dbQuery($sql_treatment_anak);
   $treatment_anak = $rs_treatment_anak->getMenu2('treatment_anak',$selected_anak,true,false,0,'class="textbox" id="treatment_anak"');
