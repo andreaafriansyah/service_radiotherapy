@@ -17199,7 +17199,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 						}
 					}
 										
-					$sql = "SELECT aa.*, (CASE WHEN aa.regpid = ab.regpid AND COALESCE(aa.old_rm, '') = '' THEN 'Baru' ELSE 'Lama' END) AS pasien_barulama
+					$sql = "SELECT aa.*, (CASE WHEN COUNT(ab.regpid) < 1 AND COALESCE(aa.old_rm, '') = '' THEN 'Baru' ELSE 'Lama' END) AS pasien_barulama
 							FROM (
 										--- YANG SUDAH KELUAR atau SUDAH DITRANSFER( sudah ada row pada patient_bed_usage )
 										(SELECT c.pid, c.name_real, c.name_marga, b.regpid, a.start_date as reg_date,
@@ -17211,7 +17211,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 													 END AS kedatangan,
 													 --((((m.short_id::text || ' ' ::character varying::text) ||
 												-- n.name_real::text) || ' ' ::character varying::text) || m.ir_code::text) AS nama_dokter,
-							get_doctor_name(b.doctor_id) AS nama_dokter,
+												n.name_real AS nama_dokter,
                                                     --erfin
                                                     /*
 													 CASE 
@@ -17244,7 +17244,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 																'<br>'||COALESCE(NULLIF(b.referrer_individu_perujuk, 'default'), '')
 															WHEN b.referrer_dr = 'Faskes BPJS' THEN b.nama_provider
 														END), '') AS perujuk,
-													 c.addr_str,
+													 c.addr_str1,
 													 ((((COALESCE(x.class_name::text, '' ::text) || ' - ' ::text) ||
 														 COALESCE(x.room_prefix::text, '' ::text)) || ' ( ' ::text) ||
 															COALESCE(x.bed_prefix::text, '' ::text)) || ' ) ' ::text AS last_bed,
@@ -17253,10 +17253,16 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 													 x.room_location,
 													 x.room_prefix,
 													 b.referrer_notes,
-													 c.date_birth as umur,
+													 c.date_birth,
 													 b.ifirm_id,
 													c.email, c.mobile_nr1
 													, d.ifirm_name, e.type_name AS cara_bayar, c.old_rm
+													, (CASE WHEN c.sex = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END) AS sex
+													, c.religion
+													, c.suku
+													, get_age_tera(c.date_birth) AS umur
+													, g.pendidikan
+													, f.fgname
 										FROM patient_bed_usage a
 											 LEFT JOIN vhotel_allbed x ON x.hbid = a.hbid
 											 JOIN regpatient b ON a.regpid = b.regpid
@@ -17265,6 +17271,8 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 											 JOIN person c ON b.pid = c.pid
 										LEFT JOIN insurance_firm d ON b.ifirm_id = d.ifirm_id
 										LEFT JOIN firm_type e ON d.ftid = e.ftid
+										LEFT JOIN firm_group f ON d.fgid = f.fgid
+										LEFT JOIN pendidikan g ON c.kd_last_education = g.id_pendidikan
 										WHERE (DATE(a.start_date) >= '".$start."' AND DATE(a.start_date) <= '".$end."') 
 												 ".$sql_filter."
                                                  ".$sql_filter2."  )
@@ -17281,7 +17289,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 													 END AS kedatangan,
 													-- ((((m.short_id::text || ' ' ::character varying::text) ||
 												-- n.name_real::text) || ' ' ::character varying::text) || m.ir_code::text) AS nama_dokter,
-														get_doctor_name(a.doctor_id) AS nama_dokter,
+												n.name_real AS nama_dokter,
 													 a.reg_status,
 													 /*
 													 CASE
@@ -17302,7 +17310,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 																'<br>'||COALESCE(NULLIF(a.referrer_individu_perujuk, 'default'), '')
 															WHEN a.referrer_dr = 'Faskes BPJS' THEN a.nama_provider
 														END) AS perujuk,
-													 c.addr_str,
+													 c.addr_str1,
 													 ((((COALESCE(x.class_name::text, '' ::text) || ' - ' ::text) ||
 														 COALESCE(x.room_prefix::text, '' ::text)) || ' ( ' ::text) ||
 															COALESCE(x.bed_prefix::text, '' ::text)) || ' ) ' ::text AS last_bed,
@@ -17311,10 +17319,16 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 													 x.room_location,
 													 x.room_prefix,
 													 a.referrer_notes,
-													 c.date_birth as umur,
+													 c.date_birth,
 													 a.ifirm_id,
 													c.email, c.mobile_nr1
 													, d.ifirm_name, e.type_name AS cara_bayar, c.old_rm
+													, (CASE WHEN c.sex = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END) AS sex
+													, c.religion
+													, c.suku
+													, get_age_tera(c.date_birth) AS umur
+													, g.pendidikan
+													, f.fgname
 										FROM regpatient a
 											 LEFT JOIN vhotel_allbed x ON x.hbid = a.current_bed_nr
 											 LEFT JOIN person n ON n.pid = a.doctor_id
@@ -17322,6 +17336,8 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 											 JOIN person c ON a.pid = c.pid
 										LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
 										LEFT JOIN firm_type e ON d.ftid = e.ftid
+										LEFT JOIN firm_group f ON a.fgid = f.fgid
+										LEFT JOIN pendidikan g ON c.kd_last_education = g.id_pendidikan
 										WHERE  a.is_discharged IS NOT TRUE AND
 												--DATE(x.start_booked) <= '".$end."'
 												(DATE(x.start_booked) >= '".$start."' AND DATE(x.start_booked) <= '".$end."') 
@@ -17329,17 +17345,24 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                                  ".$sql_filter1.")
 												 
 										) aa 
-										JOIN LATERAL (SELECT MIN(a.regpid) AS regpid FROM regpatient a WHERE a.pid = aa.pid) ab ON TRUE
+										LEFT JOIN regpatient ab ON ab.pid = aa.pid AND ab.regpid < aa.regpid
 								WHERE 1=1";
 
 					// if($wing) $sql .= " AND UPPER(trim(aa.room_location)) = trim('$wing')";
 					if($wing) $sql .= " AND UPPER(trim(aa.room_prefix)) = UPPER(trim('$wing'))";
 
-					if ($p_baru == 't') $sql .= " AND aa.regpid = ab.regpid AND COALESCE(aa.old_rm, '') = ''";
-					else if ($p_baru == 'f') $sql .= " AND (aa.regpid != ab.regpid OR COALESCE(aa.old_rm, '') <> '')";
+					if ($p_baru == 't') $havingSQL .= " AND COUNT(ab.regpid) < 1 AND COALESCE(aa.old_rm, '') = ''";
+					else if ($p_baru == 'f') $havingSQL .= " AND (COUNT(ab.regpid) >= 1 OR COALESCE(aa.old_rm, '') <> '')";
 
 					#$sql .= " ORDER BY aa.discharge_date";
-					$sql .= " ORDER BY aa.reg_date";
+					$sql .= " GROUP BY aa.pid, aa.name_real, aa.name_marga, aa.regpid, aa.reg_date, aa.discharge_date,
+											aa.reg_procedure, aa.kedatangan, aa.nama_dokter, aa.reg_status, aa.perujuk, aa.addr_str1,
+											aa.last_bed, aa.hbid, aa.hcid, aa.room_location, aa.room_prefix, aa.referrer_notes, aa.date_birth,
+											aa.umur, aa.ifirm_id, aa.email, aa.mobile_nr1, aa.ifirm_name, aa.cara_bayar, aa.old_rm, aa.sex,
+											aa.religion, aa.pendidikan, aa.suku, aa.fgname
+										HAVING 1=1
+											$havingSQL
+										ORDER BY aa.reg_date";
 
 					if ($is_rekap == 1) {
                         $sql = "SELECT aa.nama_dokter, COUNT(aa.regpid) AS jumlah_pasien,
@@ -17482,6 +17505,12 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                 'VJUM_PAS'  => $rs->fields['jumlah_pasien'],
 								'VCARA_BAYAR' => $rs->fields['cara_bayar'],
 								'VBARU_LAMA' => $rs->fields['pasien_barulama'],
+								'VSEX' => $rs->fields['sex'],
+								'VAGAMA' => $rs->fields['religion'],
+								'VSUKU' => $rs->fields['suku'],
+								'VUSIA' => $rs->fields['umur'],
+								'VPENDIDIKAN' => $rs->fields['pendidikan'],
+								'VFGNAME' => $rs->fields['fgname'],
 							));
 							
 							$i++;

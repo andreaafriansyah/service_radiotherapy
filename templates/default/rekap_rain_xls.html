@@ -9,13 +9,21 @@
     <thead>
     <tr> 
       <th rowspan="2">No</th>
+			<th rowspan="2">Pasien (Baru/Lama)</th>
       <th rowspan="2">No RM </th>
       <th rowspan="2">Nama</th>
       <th rowspan="2">Alamat</th>
       <th rowspan="2">Email</th>
       <th rowspan="2">No. Hp</th>
+			<th rowspan="2">Jenis Kelamin</th>
+			<th rowspan="2">Agama</th>
+			<th rowspan="2">Suku Bangsa</th>
+			<th rowspan="2">Usia</th>
+			<th rowspan="2">Pendidikan</th>
+			<th rowspan="2">Tipe Penjamin</th>
       <th rowspan="2">Penjamin</th>
       <th rowspan="2">No SEP</th>
+			<th rowspan="2">Cara Bayar</th>
       <th rowspan="2">Kelas-Ruang</th>
       <th rowspan="2">Tanggal Masuk</th>
       <th rowspan="2">Tanggal Keluar</th>
@@ -39,13 +47,21 @@
     <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr bgcolor="{VBG}"> 
       <td height="18" align="right" class="TDBorder">{VNO}&nbsp;</td>
+			<td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VBARU_LAMA}</td>
       <td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VNORM}</td>
       <td class="TDBorder" style="display : {DISPLAY1}">&nbsp;{VNAMA}</td>
       <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VALM}</td>
       <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VEMAIL}</td>
       <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VHP}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VSEX}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VAGAMA}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VSUKU}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VUSIA}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VPENDIDIKAN}</td>
+			<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFGNAME}</td>
       <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFIRM}</td>
       <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VSEP}</td>
+			<td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VCARA_BAYAR}</td>
       <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRK}</td>
       <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_M}</td>
       <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_K}</td>
