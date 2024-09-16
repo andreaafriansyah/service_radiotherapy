@@ -338,6 +338,163 @@ Class report_rawat_inap extends report
 		$this->tpl = $tpl;
 	} /*}}}*/
 
+	function sub_report_monitoring_igd ($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$tpl = $base->_get_tpl('report_monitoring_igd.html');
+		$dp = new dateparse;
+		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+		$norm = trim($this->get_var('norm'));
+		$pid = intval(preg_replace('/\D/', '', $norm));
+		$nama = trim($this->get_var('nama'));
+		$ifirm_id = intval($this->get_var('ifirm_id'));
+
+		$is_excel = $this->get_var('mode') == 'is_excel';
+		if ($is_excel)
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=report_monitoring_igd.xls');
+			$tpl = $base->_get_tpl('report_monitoring_igd_exc.html');
+
+			$filename   = $base->kcfg['basedir']."/images/style.css";
+			$fd         = fopen ($filename, "r");
+			$css        = fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+			$this->no_format_money = true;
+
+			$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+			$tpl->assign('XLSHIDE', '');
+			$tpl->assign('XLSHIDE_2', '');
+
+			$this->no_format_money = true;
+		} elseif ($is_print) {
+			$tpl = $base->_get_tpl('report_monitoring_igd_exc.html');
+		}
+
+		$sql_firm = "SELECT 'UMUM' AS ifirm_name, -1 AS ifirm_id UNION SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
+		$rs_firm = $base->dbQuery($sql_firm);
+		$cb_firm = $rs_firm->getMenu2('ifirm_id', $ifirm_id, true, false, 0, 'class="textbox" id="ifirm_id"');
+
+		$tpl->assign(array(
+			'TITLE' => 'Report Monitoring IGD',
+			'tgl1' => $tgl1,
+			'tgl2' => $tgl2,
+			'norm' => $norm,
+			'nama' => $nama,
+			'CBFIRM' => $cb_firm,
+		));
+
+		$addSQL = " AND date(a.reg_date) BETWEEN date('$tgl1') AND date('$tgl2')";
+
+		if ($pid) $addSQL .= " AND a.pid = $pid";
+		if ($nama) $addSQL .= " AND b.name_real ILIKE '%$nama%'";
+		if ($ifirm_id == -1) $addSQL .= " AND a.ifirm_id IS NULL";
+		if ($ifirm_id > 0) $addSQL .= " AND a.ifirm_id = $ifirm_id";
+
+		$sql = "SELECT a.regpid, b.pid, a.no_reg, b.name_real, format_rm(b.pid) AS norm, c.ifirm_id, COALESCE(c.ifirm_name, 'UMUM') AS ifirm_name,
+				a.reg_date::timestamp(0), NULL AS jam_triage, NULL AS kriteria_triage, NULL AS jam_asesmen, d.order_date::timestamp(0) AS lab_order_date,
+				MAX(f.confirm_date)::timestamp(0) AS lab_acc_upj, d.tgl_konfirm::timestamp(0) AS lab_confirm_date, d.finish_date::timestamp(0) AS lab_finish_date,
+				g.tgl_order::timestamp(0) AS rad_order_date, MAX(i.confirm_date)::timestamp(0) AS rad_acc_upj, g.tgl_konfirm::timestamp(0) AS rad_confirm_date,
+				g.tgl_selesai::timestamp(0) AS rad_finish_date, j.tanggal::timestamp(0) AS resep_order_date, k.tanggal::timestamp(0) AS resep_finish_date,
+				NULL AS pengantar_pulang_date, m.reg_date::timestamp(0) AS ranap_date, n.room_prefix AS ranap_room, a.discharge_date::timestamp(0)
+			FROM regpatient a
+			INNER JOIN person b ON a.pid = b.pid
+			LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+			LEFT JOIN laboratory_order_chem d ON a.regpid = d.regpid
+			LEFT JOIN laboratory_order_chem da ON a.regpid = da.regpid AND d.locid < da.locid
+			LEFT JOIN laboratory_order_chem_detail e ON d.locid = e.locid
+			LEFT JOIN bill_patient_row f ON e.lodid = f.bill_id AND f.bphid = 4
+			LEFT JOIN radiologi_order_mst g ON a.regpid = g.regpid
+			LEFT JOIN radiologi_order_mst ga ON a.regpid = ga.regpid AND g.romid < ga.romid
+			LEFT JOIN radiologi_order h ON g.romid = h.romid
+			LEFT JOIN bill_patient_row i ON h.romid = i.bill_id AND f.bphid = 5
+			LEFT JOIN transaksi_daily j ON a.regpid = j.noreg
+			LEFT JOIN transaksi_daily ja ON a.regpid = ja.noreg AND j.kode_trans < ja.kode_trans
+			LEFT JOIN transaksi k ON j.kode_trans = k.kode_trans_daily
+			LEFT JOIN regpatient m ON a.regpid = m.referral_registration
+			LEFT JOIN vhotel_allbed n ON m.current_bed_nr = n.hbid
+			WHERE 1=1
+				AND a.current_dept_nr = 18
+				$addSQL
+			GROUP BY a.regpid, b.pid, c.ifirm_id, d.locid, g.romid, j.kode_trans, k.kode_trans, m.regpid, n.room_prefix
+			HAVING 1=1
+				AND count(da.locid) < 1
+				AND count(ga.romid) < 1
+				AND count(ja.kode_trans) < 1";
+
+    $p = New TeraNavbar($base, 'row');
+    $maxnum = $base->kcfg['maxnum'];
+    $p->show_page_num = false; // ngga ada paging
+
+    if ($excel == 't' || $prn == 't') $rs = $base->dbQuery($sql);
+    else $rs = $p->Execute($sql, $maxnum, $maxnum);
+
+    $l = "";
+    $links = $p->getlinks("all","on");
+    if (count($links) > 0)
+    {
+      for ($y = 0; $y < count($links); $y++) $l .= $links[$y] ."&nbsp;&nbsp;";
+
+      $tpl->assign('PREVNEXT', $l);
+    }
+    else $tpl->assign('PREVNEXT','');
+
+		$tpl->defineDynamicBlock(array('row'));
+
+		$no = 1;
+		while (!$rs->EOF) {
+			if ($rs->fields['lab_order_date'] != '') {
+				$rs->fields['lab_order_time'] = date('H:i', strtotime($rs->fields['lab_order_date']));
+				$rs->fields['lab_order_date'] = date('Y-m-d', strtotime($rs->fields['lab_order_date']));
+				if ($rs->fields['ifirm_id'] != '') $rs->fields['lab_acc_upj'] = $dp->dbtstamp2string($rs->fields['lab_acc_upj']);
+			}
+
+			if ($rs->fields['rad_order_date'] != '') {
+				$rs->fields['rad_order_time'] = date('H:i', strtotime($rs->fields['rad_order_date']));
+				$rs->fields['rad_order_date'] = date('Y-m-d', strtotime($rs->fields['rad_order_date']));
+				if ($rs->fields['ifirm_id'] != '') $rs->fields['rad_acc_upj'] = $dp->dbtstamp2string($rs->fields['rad_acc_upj']);
+			}
+
+			$tpl->assignDynamic('row', array(
+				'VNO' => $no++,
+				'VNO_REGISTRASI' => $rs->fields['no_reg'],
+				'VNAMA_PASIEN' => $rs->fields['name_real'],
+				'VNO_MR' => $rs->fields['norm'],
+				'VGUARANTOR' => $rs->fields['ifirm_name'],
+				'VTANGGAL_REGISTRASI' => date('Y-m-d', strtotime($rs->fields['reg_date'])),
+				'VJAM_TRIAGE' => NULL,
+				'VKRITERIA_TRIAGE' => NULL,
+				'VJAM_REGISTRASI_IGD' => date('H:i', strtotime($rs->fields['reg_date'])),
+				'VJAM_ISI_ASESMEN_DOKTER' => NULL,
+				'VTANGGAL_ORDER_LAB' => $rs->fields['lab_order_date'],
+				'VJAM_ORDER_LAB' => $rs->fields['lab_order_time'],
+				'VACC_ORDER_LAB_JAMINAN' => $rs->fields['lab_acc_upj'],
+				'VJAM_MULAI_PEMERIKSAAN_LAB' => $rs->fields['lab_confirm_date'],
+				'VJAM_HASIL_PEMERIKSAAN_LAB' => $rs->fields['lab_finish_date'],
+				'VTANGGAL_ORDER_RADIOLOGI' => $rs->fields['rad_order_date'],
+				'VJAM_ORDER_RADIOLOGI' => $rs->fields['rad_order_time'],
+				'VACC_ORDER_RADIOLOGI_JAMINAN' => $rs->fields['rad_acc_upj'],
+				'VJAM_MULAI_PEMERIKSAAN_RADIOLOGI' => $rs->fields['rad_confirm_date'],
+				'VJAM_HASIL_PEMERIKSAAN_RADIOLOGI' => $rs->fields['rad_finish_date'],
+				'VJAM_ORDER_RESEP' => $rs->fields['resep_order_date'],
+				'VJAM_SELESAI_RESEP' => $rs->fields['resep_finish_date'],
+				'VJAM_DAPAT_PENGANTAR_RAWAT_INAP_INFO_BOLEH_PULANG' => NULL,
+				'VJAM_REGISTRASI_RAWAT_INAP_JIKA_ADA' => $rs->fields['ranap_date'],
+				'VRUANGAN_REGISTRASI_RAWAT_INAP' => $rs->fields['ranap_room'],
+				'VJAM_MERGE_TRANSAKSI_RAWAT_INAP_CLOSE_BILLING_IGD' => $rs->fields['discharge_date'],
+			));
+			$tpl->parseConcatDynamic('row');
+
+			$rs->moveNext();
+		}
+
+		$this->tpl = $tpl;
+	} /*}}}*/
+
 }
 
 ?>

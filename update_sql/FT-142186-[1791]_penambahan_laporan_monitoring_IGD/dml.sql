@@ -1,0 +1,3 @@
+INSERT INTO list_report_teramedik (lrtid, nama, keterangan, url, create_id, create_time, modify_id, modify_time, kelompok, is_aktif, status) VALUES(124, 'Report Monitoring IGD (SMHG)', 'Menampilkan informasi monitoring pasien IGD sesuai periode', '?mod=report_rawat_inap&cmd=report_monitoring_igd&{SID}', 1, '2024-09-16 10:43:28.593', 1, '2024-09-16 10:43:28.593', 2, true, 'new');
+
+INSERT INTO appsubmodule (asmid, amid, modname, varname, description, varvalue, is_all, is_strict) VALUES(5514, 5, 'report_rawat_inap', 'cmd', 'Laporan > Laporan Rawat Inap > Report Monitoring IGD', 'report_monitoring_igd', false, NULL);

@@ -1,0 +1,159 @@
+<!-- START: report_monitoring_igd.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#ifirm_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+	function submitHandler(type) {
+		$('#mode').val(type);
+		let form = $('#frm').serialize();
+
+		if (type == 'is_excel') window.open('cetak.php?'+form);
+		// else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+	}
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" value="report_rawat_inap" />
+		<input type="hidden" name="cmd" value="report_monitoring_igd" />
+		<input type="hidden" id="mode" name="mode" value="" />
+		<header>
+			{TITLE}
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{{Periode}}</label>
+					<input class="float" style="width: 35%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 10px;">S/D</span>
+					<input class="float" style="width: 35%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="" value="{tgl2}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{{RM}}</label>
+					<input type="text" name="norm" placeholder="00-00-00-00" value="{norm}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{Nama Pasien}}</label>
+					<input type="text" name="nama" placeholder="John Doe" value="{nama}" />
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>{{Penjamin}}</label>
+					{CBFIRM}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+				<!-- <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" /> -->
+			</div>
+			<input class="btn btn-report" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#mode').val('');" />
+		</footer>
+	</form>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th width="5px">No</th>
+				<th>No Registrasi</th>
+				<th>Nama Pasien</th>
+				<th>No MR</th>
+				<th>Guarantor</th>
+				<th>Tanggal Registrasi</th>
+				<th>Jam Triage</th>
+				<th>Kriteria Triage</th>
+				<th>Jam Registrasi IGD</th>
+				<th>Jam Isi Asesmen Dokter</th>
+				<th>Tanggal Order Lab</th>
+				<th>Jam Order Lab</th>
+				<th>Acc Order Lab (Jaminan)	</th>
+				<th>Jam Mulai Pemeriksaan Lab</th>
+				<th>Jam Hasil Pemeriksaan Lab</th>
+				<th>Tanggal Order Radiologi</th>
+				<th>Jam Order Radiologi</th>
+				<th>Acc Order Radiologi (Jaminan)</th>
+				<th>Jam Mulai Pemeriksaan Radiologi</th>
+				<th>Jam Hasil Pemeriksaan Radiologi</th>
+				<th>Jam Order Resep</th>
+				<th>Jam Selesai Resep</th>
+				<th>Jam Dapat Pengantar Rawat Inap / Info Boleh Pulang</th>
+				<th>Jam Registrasi Rawat Inap (Jika Ada)</th>
+				<th>Ruangan Registrasi Rawat Inap</th>
+				<th>Jam Merge Transaksi Rawat Inap / Close Billing Igd</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VNO_REGISTRASI}</td>
+				<td>{VNAMA_PASIEN}</td>
+				<td align="center">{VNO_MR}</td>
+				<td>{VGUARANTOR}</td>
+				<td align="center">{VTANGGAL_REGISTRASI}</td>
+				<td align="center">{VJAM_TRIAGE}</td>
+				<td>{VKRITERIA_TRIAGE}</td>
+				<td align="center">{VJAM_REGISTRASI_IGD}</td>
+				<td>{VJAM_ISI_ASESMEN_DOKTER}</td>
+				<td align="center">{VTANGGAL_ORDER_LAB}</td>
+				<td>{VJAM_ORDER_LAB}</td>
+				<td>{VACC_ORDER_LAB_JAMINAN}</td>
+				<td>{VJAM_MULAI_PEMERIKSAAN_LAB}</td>
+				<td>{VJAM_HASIL_PEMERIKSAAN_LAB}</td>
+				<td>{VTANGGAL_ORDER_RADIOLOGI}</td>
+				<td>{VJAM_ORDER_RADIOLOGI}</td>
+				<td>{VACC_ORDER_RADIOLOGI_JAMINAN}</td>
+				<td>{VJAM_MULAI_PEMERIKSAAN_RADIOLOGI}</td>
+				<td>{VJAM_HASIL_PEMERIKSAAN_RADIOLOGI}</td>
+				<td>{VJAM_ORDER_RESEP}</td>
+				<td>{VJAM_SELESAI_RESEP}</td>
+				<td>{VJAM_DAPAT_PENGANTAR_RAWAT_INAP_INFO_BOLEH_PULANG}</td>
+				<td>{VJAM_REGISTRASI_RAWAT_INAP_JIKA_ADA}</td>
+				<td>{VRUANGAN_REGISTRASI_RAWAT_INAP}</td>
+				<td>{VJAM_MERGE_TRANSAKSI_RAWAT_INAP_CLOSE_BILLING_IGD}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="99" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
+</div>
+<!-- END: report_monitoring_igd.html -->

@@ -1,0 +1,109 @@
+<!-- START: report_monitoring_igd_exc.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{TITLE}
+	</h2>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th width="5px">No</th>
+				<th>No Registrasi</th>
+				<th>Nama Pasien</th>
+				<th>No MR</th>
+				<th>Guarantor</th>
+				<th>Tanggal Registrasi</th>
+				<th>Jam Triage</th>
+				<th>Kriteria Triage</th>
+				<th>Jam Registrasi IGD</th>
+				<th>Jam Isi Asesmen Dokter</th>
+				<th>Tanggal Order Lab</th>
+				<th>Jam Order Lab</th>
+				<th>Acc Order Lab (Jaminan)	</th>
+				<th>Jam Mulai Pemeriksaan Lab</th>
+				<th>Jam Hasil Pemeriksaan Lab</th>
+				<th>Tanggal Order Radiologi</th>
+				<th>Jam Order Radiologi</th>
+				<th>Acc Order Radiologi (Jaminan)</th>
+				<th>Jam Mulai Pemeriksaan Radiologi</th>
+				<th>Jam Hasil Pemeriksaan Radiologi</th>
+				<th>Jam Order Resep</th>
+				<th>Jam Selesai Resep</th>
+				<th>Jam Dapat Pengantar Rawat Inap / Info Boleh Pulang</th>
+				<th>Jam Registrasi Rawat Inap (Jika Ada)</th>
+				<th>Ruangan Registrasi Rawat Inap</th>
+				<th>Jam Merge Transaksi Rawat Inap / Close Billing Igd</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VNO_REGISTRASI}</td>
+				<td>{VNAMA_PASIEN}</td>
+				<td align="center">{VNO_MR}</td>
+				<td>{VGUARANTOR}</td>
+				<td align="center">{VTANGGAL_REGISTRASI}</td>
+				<td align="center">{VJAM_TRIAGE}</td>
+				<td>{VKRITERIA_TRIAGE}</td>
+				<td align="center">{VJAM_REGISTRASI_IGD}</td>
+				<td>{VJAM_ISI_ASESMEN_DOKTER}</td>
+				<td align="center">{VTANGGAL_ORDER_LAB}</td>
+				<td>{VJAM_ORDER_LAB}</td>
+				<td>{VACC_ORDER_LAB_JAMINAN}</td>
+				<td>{VJAM_MULAI_PEMERIKSAAN_LAB}</td>
+				<td>{VJAM_HASIL_PEMERIKSAAN_LAB}</td>
+				<td>{VTANGGAL_ORDER_RADIOLOGI}</td>
+				<td>{VJAM_ORDER_RADIOLOGI}</td>
+				<td>{VACC_ORDER_RADIOLOGI_JAMINAN}</td>
+				<td>{VJAM_MULAI_PEMERIKSAAN_RADIOLOGI}</td>
+				<td>{VJAM_HASIL_PEMERIKSAAN_RADIOLOGI}</td>
+				<td>{VJAM_ORDER_RESEP}</td>
+				<td>{VJAM_SELESAI_RESEP}</td>
+				<td>{VJAM_DAPAT_PENGANTAR_RAWAT_INAP_INFO_BOLEH_PULANG}</td>
+				<td>{VJAM_REGISTRASI_RAWAT_INAP_JIKA_ADA}</td>
+				<td>{VRUANGAN_REGISTRASI_RAWAT_INAP}</td>
+				<td>{VJAM_MERGE_TRANSAKSI_RAWAT_INAP_CLOSE_BILLING_IGD}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: report_monitoring_igd_exc.html -->
