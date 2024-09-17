@@ -5114,14 +5114,20 @@ $pi = $base->dbGetOne($sqb);
 					ELSE 'Pasien Lama'
 				END) AS status_pasien,
 				a.is_discharged,a.reg_status
+				, b.religion
+				, b.suku
+				, f.pendidikan
+				, e.type_name
 			FROM regpatient a
+			LEFT JOIN regpatient aa ON a.pid = aa.pid AND aa.reg_date < a.reg_date
 			LEFT JOIN person b ON a.pid = b.pid
 			LEFT JOIN department c ON a.current_dept_nr = c.did
 			LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
-			LEFT JOIN regpatient aa ON a.pid = aa.pid AND aa.reg_date < a.reg_date
+			LEFT JOIN firm_type e ON d.ftid = e.ftid
+			LEFT JOIN pendidikan f ON b.kd_last_education = f.id_pendidikan
 			WHERE DATE(a.reg_date) BETWEEN '$tgl' AND '$tgl2' -- AND a.pid <> 0
 				AND c.did NOT IN ($config_did) $addSQL
-			GROUP BY a.regpid, b.pid, c.did, d.ifirm_id
+			GROUP BY a.regpid, b.pid, c.did, d.ifirm_id, e.ftid, f.id_pendidikan
 			HAVING 1=1
 				$addHAVING
 			ORDER BY c.name_formal, namadokter, a.reg_date";
@@ -5147,7 +5153,7 @@ $pi = $base->dbGetOne($sqb);
 	        		if ($print == 2)
 			            $tr_poli = "<tr><td colspan='".$colspan_new."' style='background-color:#B7B7B7' height='30px'><strong>".$rs->fields['name_formal']."</strong></td></tr>";
 			        else
-			            $tr_poli = "<tr><td colspan='16' style='background-color:#B7B7B7' height='30px'><strong>".$rs->fields['name_formal']."</strong></td></tr>";
+			            $tr_poli = "<tr><td colspan='20' style='background-color:#B7B7B7' height='30px'><strong>".$rs->fields['name_formal']."</strong></td></tr>";
 
 			        if ($noo > 0) {
 		            	if ($print == 2)
@@ -5158,7 +5164,7 @@ $pi = $base->dbGetOne($sqb);
 			            					</tr>";
 			            else
 			                $tr_sub_poli = "<tr>
-										<td colspan='16' style='border-top:#000 solid 2px; padding-top=0' align='right'>
+										<td colspan='20' style='border-top:#000 solid 2px; padding-top=0' align='right'>
 			            							<strong>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
 			            						</td>
 			            					</tr>";
@@ -5177,7 +5183,7 @@ $pi = $base->dbGetOne($sqb);
 	        		if ($print == 2)
 		                $tr_dokter = "<tr><td colspan='".$colspan_new."' class='label'><b>".$rs->fields['namadokter']."</b></td></tr>";
 		            else
-		                $tr_dokter = "<tr><td colspan='16' class='label'><b>".$rs->fields['namadokter']."</b></td></tr>";
+		                $tr_dokter = "<tr><td colspan='20' class='label'><b>".$rs->fields['namadokter']."</b></td></tr>";
 
 		            if ($noo2 > 0) {
 		            	
@@ -5201,7 +5207,7 @@ $pi = $base->dbGetOne($sqb);
 			            						</tr>";
 			            else
 			                $tr_sub_dokter = "<tr>
-				            						<td colspan='16' style='border-top:#000 solid 2px; padding-top=0' align='right'>
+				            						<td colspan='20' style='border-top:#000 solid 2px; padding-top=0' align='right'>
 				            							<strong>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
 				            						</td>
 			            						</tr>";
@@ -5299,10 +5305,14 @@ $pi = $base->dbGetOne($sqb);
 							    <td align="center">'.$umur.'</td>
 							    <td>'.$rs->fields['alamat_pasien'].'</td>
 							    <td align="center">'.$rs->fields['penjamin'].'</td>
+							    <td align="center">'.$rs->fields['type_name'].'</td>
 							    <td align="center">'.$rs->fields['referrer_dr'].'</td>
 							    <td>'.$rs->fields['petugas'].'</td>
 							    <td align="center">'.$rs->fields['email'].'</td>
 							    <td align="center">'.$rs->fields['phone_nr'].'</td>
+							    <td align="center">'.$rs->fields['religion'].'</td>
+							    <td align="center">'.$rs->fields['suku'].'</td>
+							    <td align="center">'.$rs->fields['pendidikan'].'</td>
 							    <td align="center">'.$rs->fields['status_pasien'].'</td>
 							    <td align="center">'.$reg_text.'</td>		
 							    <td align="center">'.$pulang.' '.$cancel_regis.'</td>';
@@ -5356,7 +5366,7 @@ $pi = $base->dbGetOne($sqb);
             					</tr>";
             else
                 $tr_sub_poli = "<tr>
-            						<td colspan='16' style='border-top:#000 solid 2px; padding-top=0' align='right'>
+            						<td colspan='20' style='border-top:#000 solid 2px; padding-top=0' align='right'>
             							<strong>TOTAL ".$nama_poli." : ".$jml_per_poli." Pasien</strong>
             						</td>
             					</tr>";
@@ -5369,7 +5379,7 @@ $pi = $base->dbGetOne($sqb);
             						</tr>";
             else
                 $tr_sub_dokter = "<tr>
-	            						<td colspan='16' style='border-top:#000 solid 2px; padding-top=0' align='right'>
+	            						<td colspan='20' style='border-top:#000 solid 2px; padding-top=0' align='right'>
 	            							<strong>SUBTOTAL ".$nama_dokter." : ".$jml_per_dokter." Pasien</strong>
 	            						</td>
             						</tr>";
@@ -5458,10 +5468,14 @@ $pi = $base->dbGetOne($sqb);
 					    <th width="5%">Umur / Tahun</th>
 					    <th width="10%">Alamat</th>
 					    <th width="10%">Penjamin</th>
+					    <th width="5%">Cara Bayar</th>
 					    <th width="10%">Pengirim</th>
 					    <th width="10%">Petugas</th>
 					    <th width="5%">Email</th>
 					    <th width="5%">No. HP</th>
+					    <th width="5%">Agama</th>
+					    <th width="5%">Suku</th>
+					    <th width="5%">Pendidikan</th>
 					    <th width="5%">Status Pasien</th>
 					    <th width="10%">Status Keluar</th>
 					    <th width="5%">Fungsi</th>';
