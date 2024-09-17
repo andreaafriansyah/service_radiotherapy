@@ -20780,6 +20780,12 @@ function ubah(tipe)
       {
         $addsql .= " LOWER(a.description||b.detailnote) LIKE '%".strtolower($description).'%\' AND ';
       }
+
+			$description_header = trim($this->get_var('description_header'));
+      if ($description_header != '')
+      {
+        $addsql .= " LOWER(a.description||a.reff_code) LIKE '%".strtolower($description_header).'%\' AND ';
+      }
       	
       $voucher = trim($this->get_var('voucher'));
       if ($voucher != '')
@@ -20847,7 +20853,7 @@ function ubah(tipe)
       //query inti display detail jurnal
       $sql_real="SELECT b.cf_group_id,b.gltid,b.gltdid,b.debet, b.credit,b.detailnote,a.trans_date,f.cf_type || ' - ' || cfg.cf_group as cf_group,
       					 				d.coacode,d.coaname,c.dcccode||' '||c.dccname AS cc,e.typename,format_glcode(a.trans_date,h.prefix_code,a.form_id,a.gltid) AS kodegl,a.gcode
-                        ,a.create_time,a.description
+                        ,a.create_time,a.description, a.reff_code
       					 FROM gl_trans a
       					 JOIN gl_transdetail b ON (a.gltid = b.gltid)
       					 JOIN gl_coa d ON (b.coaid=d.coaid)
@@ -20895,7 +20901,7 @@ function ubah(tipe)
 					 	'VDEB'   		=> $this->get_var('output')=='xls' ? $rs->fields['debet'] : $this->format_money($base,$rs->fields['debet']),
 						'VCRE'   		=> $this->get_var('output')=='xls' ? $rs->fields['credit']: $this->format_money($base,$rs->fields['credit']),
 						'VDESC'  		=> $rs->fields['detailnote'],
-						'VDESC2'    => $rs->fields['description'],
+						'VDESC2'    => $rs->fields['description'].' - '.$rs->fields['reff_code'],
 						'VCF'  			=> $rs->fields['cf_group'],
 						'VCC'    		=> trim($rs->fields['cc']) ,
 						'VTT'    		=> $rs->fields['typename'],
@@ -21028,6 +21034,14 @@ function ubah(tipe)
 
     $src = " <div class='clear-fix'></div><fieldset class=\"fth\"><div><label class='input'>Keterangan : </label>
              <input type=\"text\" size=\"50\" name=\"description\" value=\"$description\" class=\"textbox\">
+        </div></fieldset>";
+    $tpl2->assignDynamic('addtr',array(
+      'VADDTR' => $src,
+    ));
+    $tpl2->parseConcatDynamic('addtr');
+
+		$src = " <fieldset class=\"fth\"><div><label class='input'>Keterangan Header : </label>
+             <input type=\"text\" size=\"50\" name=\"description_header\" value=\"$description_header\" class=\"textbox\">
         </div></fieldset>";
     $tpl2->assignDynamic('addtr',array(
       'VADDTR' => $src,
