@@ -6624,7 +6624,10 @@ class radiologi extends modules
 				LEFT JOIN (SELECT a.romid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill,a.rsid
 					FROM radiologi_order a
 					JOIN bill_patient_row b ON a.roid = b.bill_id AND b.bphid = 5
+					JOIN radiologi_order_mst d ON (a.romid = d.romid)
 					LEFT JOIN bill_patient c ON b.bpid = c.bpid
+					WHERE  d.is_valid='t' AND d.tgl_selesai IS NOT NULL
+					AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
 					GROUP BY a.romid,a.rsid, c.is_closed, status_bill) bb ON a.romid = bb.romid
 					LEFT JOIN radiologi_setup rs ON (bb.rsid = rs.rsid)
 				LEFT JOIN person d ON a.confirmed_id = d.pid, person c , regpatient b			
