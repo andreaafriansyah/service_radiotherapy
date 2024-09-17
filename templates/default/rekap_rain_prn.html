@@ -38,12 +38,20 @@
         <thead>
             <tr>
                 <th rowspan="2">No</th>
+								<th rowspan="2">Pasien (Baru/Lama)</th>
                 <th rowspan="2">No RM </th>
                 <th rowspan="2">Nama</th>
                 <th rowspan="2">Alamat</th>
                 <th rowspan="2">Email</th>
                 <th rowspan="2">No. Hp</th>
+								<th rowspan="2">Jenis Kelamin</th>
+								<th rowspan="2">Agama</th>
+								<th rowspan="2">Suku Bangsa</th>
+								<th rowspan="2">Usia</th>
+								<th rowspan="2">Pendidikan</th>
+								<th rowspan="2">Tipe Penjamin</th>
                 <th rowspan="2">Penjamin</th>
+								<th rowspan="2">Cara Bayar</th>
                 <th rowspan="2">Kelas-Ruang</th>
                 <th rowspan="2">Tanggal Masuk</th>
                 <th rowspan="2">Tanggal Keluar</th>
@@ -67,12 +75,20 @@
             <!-- BEGIN DYNAMIC BLOCK: row -->
             <tr>
                 <td height="18" align="right">{VNO}</td>
+								<td align="center" style="display: {DISPLAY0}">&nbsp;{VBARU_LAMA}</td>
                 <td align="center" style="display: {DISPLAY0}">{VNORM}</td>
                 <td style="display: {DISPLAY1}">{VNAMA}</td>
                 <td style="display: {DISPLAY0}">{VALM}</td>
                 <td style="display: {DISPLAY0}">{VEMAIL}</td>
                 <td style="display: {DISPLAY0}">{VHP}</td>
+								<td style="display: {DISPLAY0}">{VSEX}</td>
+								<td style="display: {DISPLAY0}">{VAGAMA}</td>
+								<td style="display: {DISPLAY0}">{VSUKU}</td>
+								<td style="display: {DISPLAY0}">{VUSIA}</td>
+								<td style="display: {DISPLAY0}">{VPENDIDIKAN}</td>
+								<td style="display: {DISPLAY0}">{VFGNAME}</td>
                 <td style="display: {DISPLAY0}">{VFIRM}</td>
+								<td align="center" style="display: {DISPLAY0}">&nbsp;{VCARA_BAYAR}</td>
                 <td style="display: {DISPLAY0}">{VRK}</td>
                 <td align="center" style="display: {DISPLAY0}">{VTGL_M}</td>
                 <td align="center" style="display: {DISPLAY0}">{VTGL_K}</td>

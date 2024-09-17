@@ -409,7 +409,7 @@ class expedisi extends rekam_medis
 
 		function sub_view_patient_list_journey($base) /*{{{*/
 		{
-		//	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$mode = $this->get_var('mode');
 			$is_print = $mode == 'print';
 			$is_excel = $mode == 'excel';
@@ -450,7 +450,8 @@ class expedisi extends rekam_medis
 			$sqlTipeRawat = "SELECT '', 'all' UNION ALL
 				SELECT 'Rawat Jalan', 'rajal' UNION ALL
 				SELECT 'Rawat Inap', 'ranap' UNION ALL
-				SELECT 'UGD', 'ugd'";
+				SELECT 'UGD', 'ugd' UNION ALL
+				SELECT 'Batal Registrasi', 'cancel'";
 			$rsTipeRawat = $base->dbQuery($sqlTipeRawat);
 			$cbTipeRawat = $rsTipeRawat->getMenu2('tipe_rawat', $is_inp, false,false, 0, 'id="tipe_rawat"');
 
@@ -519,31 +520,44 @@ class expedisi extends rekam_medis
 
       if($doc_id)
         $addSQL .= " AND a.doctor_id='".$doc_id."' ";
-      if($hcid)
-        $addSQL .= " AND d.hcid='".$hcid."' ";
-      if($hrid)
-        $addSQL .= " AND d.hrid='".$hrid."' ";
 
 			$pid = $this->reset_medical_record($pid);
 			if($pid!='')
-				$addSQL .= " AND a.pid=".intval($pid);
-			else
-				$addSQL .= "";
+				$addSQL .= " AND a.pid = ".intval(preg_replace('/\D/', '', $pid));
 
 			if($nama!='')
 				$addSQL .= " AND LOWER(b.name_real) LIKE '%%".$nama."%%'";
-			else
-				$addSQL .= "";
 
-			if($is_inp=='f')
-				$addSQL .= " AND a.current_dept_nr NOT IN('18','5')";
-			else if($is_inp=='t')
+			$addSQL2 = $addSQL;
+
+      if($hcid) {
+        $addSQL .= " AND d.hcid='".$hcid."' ";
+        $addSQL2 .= " AND 1=2 ";
+			}
+
+      if($hrid) {
+        $addSQL .= " AND d.hrid='".$hrid."' ";
+        $addSQL2 .= " AND 1=2 ";
+			}
+
+			if($is_inp=='jalan') {
+				$addSQL .= " AND a.current_dept_nr NOT IN ('18','5')";
+				$addSQL2 .= " AND a.did NOT IN ('18','5')";
+			} else if($is_inp=='ranap') {
 				$addSQL .= " AND a.is_inpatient = true";
-			else if($is_inp=='u')
-				$addSQL .= " AND a.current_dept_nr IN('18')";
+				$addSQL2 .= " AND a.did IN ('5')";
+			} else if($is_inp=='ugd') {
+				$addSQL .= " AND a.current_dept_nr IN ('18')";
+				$addSQL2 .= " AND a.did IN ('18')";
+			} else if($is_inp=='cancel') {
+				$addSQL .= " AND 1=2";
+				$addSQL2 .= " AND 1=1";
+			}
 
-			if($did!=-1 && !empty($did))
+			if($did!=-1 && !empty($did)) {
 				$addSQL .= " AND a.current_dept_nr = ".intval($did);
+				$addSQL2 .= " AND a.did = ".intval($did);
+			}
 
 			if ($ftid) {
 				if ($ftid == -1) {
@@ -551,23 +565,26 @@ class expedisi extends rekam_medis
 				} else {
 					$addSQL .=" AND e.ftid = {$ftid} ";
 				}
+				$addSQL2 .=" AND 1=2";
 			}
 
       $addSELECT = $addJOIN = "";
       foreach ($mst_taskid as $taskid => $mst) {
         $addSELECT .= "
           to_char(t{$taskid}.task_timestamp, 'YYYY-MM-DD HH24:MI:SS') AS taskid_{$taskid}, 
-          get_name(t{$taskid}.task_user_id) AS taskid_{$taskid}_user,";
+          pt{$taskid}.name_real AS taskid_{$taskid}_user,";
         $addJOIN .= "
-          LEFT JOIN rekam_medis_journey t{$taskid} ON t{$taskid}.regpid = a.regpid AND t{$taskid}.taskid = {$taskid}";
+          LEFT JOIN rekam_medis_journey t{$taskid} ON t{$taskid}.regpid = a.regpid AND t{$taskid}.taskid = {$taskid}
+					LEFT JOIN person pt{$taskid} ON t{$taskid}.task_user_id = pt{$taskid}.pid";
       }
 			//E: addSQL
 
-			$sql = "SELECT a.regpid, a.pid, b.name_real AS nama_pasien, get_name(a.doctor_id) AS doctor, 
+			$sql = "
+			SELECT FALSE AS is_cancel, a.regpid, a.pid, b.name_real AS nama_pasien, f.name_real AS doctor, 
 				(CASE WHEN a.is_inpatient = 'f' THEN 'OP' ELSE 'IP' END) as code_inpatient, a.no_reg,
         c.name_formal, b.sex, a.reg_date, a.current_dept_nr, a.is_inpatient,
 				(d.class_name||' - '||d.room_prefix||' '||d.room_nr||' BED '||d.bed_prefix||' '||d.bed_nr) AS ruang,
-				e.ifirm_name,
+				COALESCE(e.ifirm_name, 'Umum') AS ifirm_name,
         $addSELECT
         NULL as fill
 			FROM regpatient a
@@ -575,9 +592,28 @@ class expedisi extends rekam_medis
 			INNER JOIN department c ON a.current_dept_nr = c.did
 			LEFT JOIN vhotel_allbed d ON a.current_bed_nr = d.hbid
 			LEFT JOIN insurance_firm e ON a.ifirm_id = e.ifirm_id
+			LEFT JOIN person f ON a.doctor_id = f.pid
       $addJOIN
-			WHERE 1=1 $addSQL
-			ORDER BY a.reg_date DESC";
+			WHERE 1=1 AND a.current_dept_nr NOT IN (57) $addSQL
+
+			UNION ALL
+
+			SELECT TRUE AS is_cancel, a.regpid, a.pid, b.name_real AS nama_pasien, f.name_real AS doctor, 
+				(CASE WHEN a.did <> 5 THEN 'OP' ELSE 'IP' END) as code_inpatient, a.no_reg,
+        c.name_formal, b.sex, a.reg_date, a.did AS current_dept_nr, (a.did = 5) is_inpatient,
+				NULL AS ruang,
+				NULL AS ifirm_name,
+        $addSELECT
+        NULL as fill
+			FROM regcancel a
+			INNER JOIN person b ON a.pid = b.pid
+			INNER JOIN department c ON a.did = c.did
+			LEFT JOIN person f ON a.doctor_id = f.pid
+      $addJOIN
+			WHERE 1=1 AND a.did NOT IN (57) $addSQL2
+
+			ORDER BY reg_date DESC
+			";
   //    $rs = $base->dbQuery($sql);
 
       if($is_excel || $is_print) {
@@ -622,8 +658,10 @@ class expedisi extends rekam_medis
           'VCURRENT' => ($rs->fields['is_inpatient'] == 't') ? $rs->fields['ruang'] : $rs->fields['name_formal'],
           'VDOCTOR' => $rs->fields['doctor'],
           'VNOREG' => $rs->fields['code_inpatient'].'#'.$rs->fields['no_reg'],
-          'VFIRM' => $rs->fields['ifirm_name'] ?: 'Umum',
-
+          'VFIRM' => $rs->fields['ifirm_name'],
+          'VIS_CANCEL_CLASS' => $rs->fields['is_cancel'] == 't' ? 'bg-color-redLight' : '',
+          'NAMA_CANCEL' => $rs->fields['is_cancel'] == 't' ? $rs->fields['nama_pasien'] : '',
+          'DISP_REG' => $rs->fields['is_cancel'] == 't' ? 'none' : 'block',
         ));
 
         foreach ($mst_taskid as $taskid => $mst) {
@@ -4800,7 +4838,7 @@ $sql[] = "update person set file_status=0 where pid=".$pid;
 		$base->db->BeginTrans();
 
     $base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-		$mst_taskid_rm = $base->dbQuery("SELECT taskid, flag, title FROM mst_rekam_medis_journey WHERE flag = 'rm'");
+		$mst_taskid_rm = $base->dbQuery("SELECT taskid, flag, title FROM mst_rekam_medis_journey");
     $mst_taskid_rm = $mst_taskid_rm->GetAssoc();
     $mst_taskid_poli = $base->dbQuery("SELECT taskid, flag, title FROM mst_rekam_medis_journey WHERE flag = 'poli'");
     $mst_taskid_poli = $mst_taskid_poli->GetAssoc();
@@ -4809,10 +4847,24 @@ $sql[] = "update person set file_status=0 where pid=".$pid;
 
 		if (!empty($regpid)) $addSQL = " AND a.regpid = {$regpid}";
 
-		$sql = "SELECT a.regpid, a.pid, a.doctor_id, a.no_reg, b.name_formal, get_name(a.doctor_id) AS nama_dokter
+    $base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+		$sql = "SELECT x.* FROM (
+			SELECT 'f' AS is_cancel, a.regpid, a.pid, a.doctor_id, a.no_reg, b.name_formal, get_name(a.doctor_id) AS nama_dokter, a.reg_date
 			FROM regpatient a, department b
-			WHERE a.current_dept_nr = b.did AND a.pid = {$pid} AND a.is_discharged IS NOT TRUE $addSQL
-			ORDER BY a.regpid DESC";
+			WHERE a.current_dept_nr = b.did AND a.pid = {$pid}
+				AND a.current_dept_nr NOT IN (57)
+				AND (CASE WHEN a.is_discharged IS TRUE THEN AGE(now(), a.discharge_date) <= INTERVAL '48 hours' ELSE TRUE END)
+				{$addSQL}
+			UNION ALL
+			SELECT 't' AS is_cancel, a.regpid, a.pid, a.doctor_id, a.no_reg, b.name_formal, get_name(a.doctor_id) AS nama_dokter, a.reg_date
+			FROM regcancel a, department b
+			WHERE a.did = b.did AND a.pid = {$pid}
+				AND a.did NOT IN (57)
+				AND AGE(now(), a.cancel_date) <= INTERVAL '168 hours'
+				{$addSQL}
+		) x
+		ORDER BY x.reg_date";
 		$rs = $base->dbQuery($sql);
     $base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 

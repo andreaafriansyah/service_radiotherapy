@@ -58,7 +58,7 @@
 	}
 </style>
 
-<div class="popwrap">
+<div class="">
     <div class="general-container">
 
         <form action="?mod=rekap_rain&cmd=act" method="post" name="tampil" enctype="multipart/form-data" class="forms">
@@ -125,12 +125,18 @@
             <thead>
             <tr> 
               <th rowspan="2">No</th>
-              <th rowspan="2">Pasien</th>
+              <th rowspan="2">Pasien (Baru/Lama)</th>
               <th rowspan="2">No RM </th>
               <th rowspan="2">Nama</th>
               <th rowspan="2">Alamat</th>
               <th rowspan="2">Email</th>
               <th rowspan="2">No. Hp</th>
+              <th rowspan="2">Jenis Kelamin</th>
+              <th rowspan="2">Agama</th>
+              <th rowspan="2">Suku Bangsa</th>
+              <th rowspan="2">Usia</th>
+              <th rowspan="2">Pendidikan</th>
+              <th rowspan="2">Tipe Penjamin</th>
               <th rowspan="2">Penjamin</th>
               <th rowspan="2">Cara Bayar</th>
               <th rowspan="2">Kelas-Ruang</th>
@@ -162,6 +168,12 @@
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VALM}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VEMAIL}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VHP}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VSEX}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VAGAMA}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VSUKU}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VUSIA}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VPENDIDIKAN}</td>
+              <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFGNAME}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFIRM}</td>
               <td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VCARA_BAYAR}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRK}</td>
@@ -174,18 +186,15 @@
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRUJUK}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDOKTER}</td>
               <td valign="top" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDIAG_A}</td>
-              <!-- <td class="TDBorder" align="right">&nbsp;{VLMRWT}</td> -->
               <td valign="top" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VDIAG}&nbsp;</td>
               <td class="TDBorder" align="center" style="display : {DISPLAY0}">&nbsp;{VPLG}</td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
             </tbody>
-        </table>
-        <table width="100%" class="typ1">
         <tfoot>
         	<tr>
-        		<td colspan="16" align="left" class="paging">{PREVNEXT}</td>
-        		<td colspan="2" align="right" style="font-size:12pt;padding-right:20px;"><b>Jumlah pasien : {VJML_PASIEN}</b></td>
+        		<td colspan="23" align="left" class="paging">{PREVNEXT}</td>
+        		<td colspan="4" align="right" style="font-size:12pt;padding-right:20px;"><b>Jumlah pasien : {VJML_PASIEN}</b></td>
         	</tr>
         </tfoot>
         </table>

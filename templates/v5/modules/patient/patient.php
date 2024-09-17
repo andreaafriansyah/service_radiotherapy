@@ -855,7 +855,7 @@
         $rsja = $base->dbQuery($sqlja);
         $cb_ja = $rsja->GetMenu2('oaid', $oaid, true, false, 0, 'class="input-sm selectpicker" data-size="5" id="oaid"');
 
-        $sql_tdk_vk = "SELECT a.nama, a.pjid FROM vpersalinan_jenis a ORDER BY a.nama";
+        $sql_tdk_vk = "SELECT a.nama, a.pjid FROM vpersalinan_jenis a WHERE a.is_del IS FALSE ORDER BY a.nama";
         $rs_tdk_vk = $base->dbQuery($sql_tdk_vk);
         $cb_tdk_vk = $rs_tdk_vk->GetMenu2('pjid', $pjid, true, false, 0, 'class="input-sm selectpicker" data-size="5" id="pjid"');
       }
@@ -898,7 +898,7 @@
       $rsja = $base->dbQuery($sqlja);
       $cb_ja = $rsja->GetMenu2('oaid', $oaid, true, false, 0, 'class="input-sm selectpicker" data-size="5" id="oaid"');
 
-      $sql_tdk_vk = "SELECT a.nama, a.pjid FROM vpersalinan_jenis a ORDER BY a.nama";
+      $sql_tdk_vk = "SELECT a.nama, a.pjid FROM vpersalinan_jenis a WHERE a.is_del IS FALSE ORDER BY a.nama";
       $rs_tdk_vk = $base->dbQuery($sql_tdk_vk);
       $cb_tdk_vk = $rs_tdk_vk->GetMenu2('pjid', $pjid, true, false, 0, 'class="input-sm selectpicker" data-size="5" id="pjid"');
 

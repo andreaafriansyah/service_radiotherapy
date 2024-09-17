@@ -1,4 +1,13 @@
 <!-- START expedisi_journey_print.html -->
+<style>
+.bg-color-redLight:nth-child(2n) {
+	background-color: #F9E4E4 !important;
+}
+.bg-color-redLight:hover {
+	background-color: #efbaba !important;
+}
+</style>
+
 <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
 <div id="functions">
     <ul>
@@ -63,7 +72,7 @@
 		</thead>
     <tbody>
       <!-- BEGIN DYNAMIC BLOCK: row -->
-      <tr>
+      <tr class="{VIS_CANCEL_CLASS}">
         <td>{VNO}</td>
         <td>{VNORM}</td>
         <td>{VNAMA}</td>

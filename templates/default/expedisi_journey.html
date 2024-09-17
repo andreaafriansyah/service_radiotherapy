@@ -177,6 +177,7 @@ function pickRegHandler(res) {
 		Object.keys(reg).forEach(function (key) {
 			card.find(`[data-reg="${key}"]`).html(reg[key]);
 		});
+		card.find('.is-cancel').toggle((reg.is_cancel == 't'));
 		content.append(card);
 	}
 	content.find('.card-reg').off('click').on('click', selCardRegHandler);
@@ -256,6 +257,19 @@ function printHandler(mode) {
 
 .card-reg:active {
 	background-color: #f6f6f6;
+}
+
+.bg-color-redLight {
+	color: black !important;
+}
+.bg-color-redLight:nth-child(2n) {
+	background-color: #F9E4E4 !important;
+}
+.bg-color-redLight:hover {
+	background-color: #efbaba !important;
+}
+[hidden] {
+	display: none;
 }
 </style>
 
@@ -370,7 +384,7 @@ function printHandler(mode) {
 		</thead>
     <tbody>
       <!-- BEGIN DYNAMIC BLOCK: row -->
-      <tr>
+      <tr class="{VIS_CANCEL_CLASS}">
         <td>{VNO}</td>
         <td>
             <div style="display: flex;">
@@ -378,11 +392,12 @@ function printHandler(mode) {
                 <img src="img/icons/{VSEX_IMG}" alt="{VSEX}" style="width:30px;height: 30px;">
               </div>
               <div>
-                <span class="text-muted">{VNORM}</span>
-                <a href="?mod=patient_select&pid={PID}&regpid={REGPID}&cmd=view_detail&{SID}">
-                  {VNAMA}
-                </a>
-                <span><strong class="text-danger">{VNOREG}</strong></span>
+               <b>{VNORM}</b><br>
+							 {NAMA_CANCEL}
+               <a href="?mod=patient_select&pid={PID}&regpid={REGPID}&cmd=view_detail&{SID}" style="display: {DISP_REG};">
+                 {VNAMA}
+               </a>
+               <span><strong class="text-danger">{VNOREG}</strong></span>
               </div>
             </div>
         </td>
@@ -434,38 +449,8 @@ function printHandler(mode) {
         <td colspan="5" class="bg-color-blue"><strong>Legenda</strong></td>
       </tr>
       <tr>
-        <td width="20%"><img src="images/icon/data_medis.gif"/> {Cetak_R2K} </td>
-        <td width="20%"><img src="images/icon/i07_1.gif"/> {Di_Kirim_Ke_Poli_Bersangkutan} </td>
-        <td width="20%"><img src="images/icon/i07_3.gif"/> {Tutup_Kunjungan}</td>
-        <td width="20%"><img src="images/icon/discharge.gif"/> {Label_Identitas}</td>
-        <td width="20%"><img src="images/icns/edit.gif"/> {Daftar_ICD}</td>
-      </tr>
-      <tr>
-        <td colspan="5" class="bg-color-blue"><strong>Legend Tipe Pasien</strong></td>
-      </tr>
-      <tr>
-        <td><span class="block-legend" style="background: #FFAA00;"></span> {Pasien_Baru}</td>
-        <td><span class="block-legend" style="background: #A4A4A4;"></span> {Pasien_Lama}</td>
+        <td><span class="block-legend bg-color-redLight"></span> Batal Registrasi</td>
         <td></td>
-        <td></td>
-        <td></td>
-      </tr>
-      <tr>
-        <td colspan="5" class="bg-color-blue"><strong>Legenda Status Pasien</strong></td>
-      </tr>
-      <tr>
-        <td><span class="block-legend" style="background: #FFFFFF;"></span> {Pasien_Batal_Registrasi}</td>
-        <td><span class="block-legend" style="background: #CCFFCC;"></span> {Dikirim_Ke_Poli_Bersangkutan}</td>
-        <td><span class="block-legend" style="background: #99CCFF;"></span> {Sudah_Diterima_oleh_Poli_Bersangkutan}</td>
-        <td><span class="block-legend" style="background: #FFCCCC;"></span> {Belum_terima_dari_Poli_Bersangkutan}</td>
-        <td><span class="block-legend" style="background: #FF0000;"></span> {File_Tidak_Ada_di_Rekam_Medis}</td>
-      </tr>
-      <tr>
-        <td colspan="5" class="bg-color-blue"><strong>Legenda Lama Peminjaman</strong></td>
-      </tr>
-      <tr>
-        <td><span class="block-legend" style="background: #fff000;"></span> {lebih_dari_24_jam}</td>
-        <td><span class="block-legend" style="background: #fc8686;"></span> {lebih_dari_48_jam}</td>
         <td></td>
         <td></td>
         <td></td>
@@ -477,6 +462,7 @@ function printHandler(mode) {
 <template id="reg-template">
 	<div class="card card-reg">
 		<div class="pull-right padding-10 text-muted" data-reg="no_reg"></div>
+		<div class="pull-right padding-10 text-danger is-cancel" hidden>Batal Registrasi</div>
 		<div class="card-header text-danger" data-reg="name_formal"></div>
 		<div class="card-header" data-reg="nama_dokter"></div>
 		</div>

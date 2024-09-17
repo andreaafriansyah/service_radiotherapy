@@ -1705,8 +1705,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                 'VFUNGSI'   => ($xls=='yes')?"":$print,
                 'SID'       => MYSID,
 								'VGLTID'  => $rs->fields['gltid'],
-								'VSHOW_DEL' => ($rs->fields['other_code']=='1' || $rs->fields['vol'] < 0)?"none":'',
-                'VSTATUS'   => ($rs->fields['other_code'] == '1') ? "Terbatalkan" : ($rs->fields['vol'] < 0 ? 'Pembatalan' : ''),
+								'VSHOW_DEL' => ($rs->fields['other_code']=='1' || $rs->fields['vol'] > 0)?"none":'',
+                'VSTATUS'   => ($rs->fields['other_code'] == '1') ? "Terbatalkan" : ($rs->fields['vol'] > 0 ? 'Pembatalan' : ''),
 								'VDESC' 		=> $rs->fields['description'],
 								'VKEL_BRG' 	=> $rs->fields['kel_brg'],
               ));

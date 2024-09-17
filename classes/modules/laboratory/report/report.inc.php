@@ -1691,7 +1691,7 @@ function sub_report_lab_rujukan($base)
 
 	function sub_report_del_order($base,$locid="")/*{{{*/
 	{			
-			//$base->db->debug = true;			
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;			
 			$tpl = $base->_get_tpl('report_del_order.html');
 			$exc = $this->get_var('exc');
 			if($exc=='t')
@@ -1781,6 +1781,11 @@ function sub_report_lab_rujukan($base)
             if($cbstatus == 0){$tpl->assign('TITLE_EXC','List Delete Order & Param Laboratorium');}
             elseif($cbstatus == 1){$tpl->assign('TITLE_EXC','List Delete Order Laboratorium');}
             elseif($cbstatus == 2){$tpl->assign('TITLE_EXC','List Delete Parameter Laboratorium');}
+
+			$ftid = @intval($this->get_var('ftid'));
+			$rs_ft = $base->dbquery("SELECT 'Pribadi', -1 UNION ALL
+				SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+			$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
 			
 			$tpl ->defineDynamicBlock('row');
 			$tpl->assign(array(
@@ -1826,11 +1831,23 @@ function sub_report_lab_rujukan($base)
 				'ECARI_TANGGAL'		=> $base->getLang('s/d'),
 				'VSCARI_TANGGAL'		=> $stgl_order,
 				'VECARI_TANGGAL'		=> $etgl_order,
-				'SID'				=> MYSID
+
+				'CB_FT' => $cb_ft,
+
+				'SID'				=> MYSID,
 				));
 		$addwhere = "";
 		$addwhere2 = "";
 		
+			if ($ftid) {
+				if ($ftid == -1) {
+					$addwhere .=" AND c.ifirm_id IS NULL ";
+					$addwhere2 .=" AND TBL.ifirm_id IS NULL ";
+				} else {
+					$addwhere .=" AND cb.ftid = {$ftid} ";
+					$addwhere2 .=" AND TBL.ftid = {$ftid} ";
+				}
+			}
 
 			if($cbstatus == 0){
 
@@ -1875,7 +1892,14 @@ function sub_report_lab_rujukan($base)
 				       ) as nama_kelas,
 				       a.create_id as user_order, a.sampling_date , b.title,a.delete_desc,
 				        d.delete_id, (SELECT xx.delete_time from laboratory_order_chem_detail_for_backup xx where xx.locid = a.locid order by xx.delete_time asc limit 1) as delete_time, 'semua' as status_del
-				FROM 	laboratory_order_chem_for_backup a,person b,regpatient c,laboratory_order_chem_detail_for_backup d
+								, COALESCE(cb.type_name, 'Pribadi') AS cara_bayar
+								, ca.ftid
+				FROM 	laboratory_order_chem_for_backup a,
+					person b,
+					regpatient c
+					lEFT JOIN insurance_firm ca ON c.ifirm_id = ca.ifirm_id
+					LEFT JOIN firm_type cb ON ca.ftid = cb.ftid,
+					laboratory_order_chem_detail_for_backup d
 				WHERE 	a.regpid=c.regpid and d.locid = a.locid
 				 $addwhere )
 				 UNION ALL (SELECT 	a.locid,d.doctor_id,d.regpid,d.order_date,b.pid,c.referrer_dr,d.finish_date,
@@ -1895,7 +1919,14 @@ function sub_report_lab_rujukan($base)
 				       ) as nama_kelas,
 				       a.create_id as user_order, d.sampling_date , b.title,a.delete_desc,
 				        a.delete_id, (SELECT xx.delete_time from laboratory_order_chem_detail_for_backup xx where xx.locid = d.locid order by xx.delete_time asc limit 1) as delete_time, 'sebagian' as status_del
-				FROM 	laboratory_order_chem_detail_for_backup a,person b,regpatient c, laboratory_order_chem d
+								, COALESCE(cb.type_name, 'Pribadi') AS cara_bayar
+								, ca.ftid
+				FROM 	laboratory_order_chem_detail_for_backup a,
+					person b,
+					regpatient c
+					lEFT JOIN insurance_firm ca ON c.ifirm_id = ca.ifirm_id
+					LEFT JOIN firm_type cb ON ca.ftid = cb.ftid,
+					laboratory_order_chem d
 				WHERE 	d.regpid=c.regpid and a.locid = d.locid
          AND a.locid NOT IN (SELECT DISTINCT locid FROM laboratory_order_chem_for_backup WHERE DATE(order_date) BETWEEN '$stgl_order' AND '$etgl_order')
 				 $addwhere )
@@ -1906,7 +1937,7 @@ function sub_report_lab_rujukan($base)
 				        nama_ruangan,
 				        nama_kelas,
 				       user_order,waktu, status_del, sampling_date , title,delete_desc,
-				       delete_id, delete_time
+				       delete_id, delete_time, cara_bayar, ftid
 					--AND a.finish_date is null
 					";
 
@@ -1969,7 +2000,14 @@ function sub_report_lab_rujukan($base)
 				       ) as nama_kelas,
 				       a.create_id as user_order, a.sampling_date , b.title,a.delete_desc,
 				        d.delete_id, (SELECT xx.delete_time from laboratory_order_chem_detail_for_backup xx where xx.locid = a.locid order by xx.delete_time asc limit 1) as delete_time, 'semua' as status_del
-				FROM 	laboratory_order_chem_for_backup a,person b,regpatient c,laboratory_order_chem_detail_for_backup d
+								, COALESCE(cb.type_name, 'Pribadi') AS cara_bayar
+								, ca.ftid
+				FROM 	laboratory_order_chem_for_backup a,
+					person b,
+					regpatient c
+					lEFT JOIN insurance_firm ca ON c.ifirm_id = ca.ifirm_id
+					LEFT JOIN firm_type cb ON ca.ftid = cb.ftid,
+					laboratory_order_chem_detail_for_backup d
 				WHERE 	a.regpid=c.regpid and d.locid = a.locid
 				 $addwhere $addwhere2 GROUP BY a.locid,a.doctor_id,a.regpid,a.order_date,b.pid,c.referrer_dr,a.finish_date,
           date_part('hour',a.order_date)||':'||date_part('minute',a.order_date),
@@ -1988,6 +2026,8 @@ function sub_report_lab_rujukan($base)
          ),
          a.create_id, a.sampling_date , b.title,a.delete_desc,
           d.delete_id, (SELECT xx.delete_time from laboratory_order_chem_detail_for_backup xx where xx.locid = a.locid order by xx.delete_time asc limit 1), status_del
+					, cb.type_name
+					, ca.ftid
 					--AND a.finish_date is null
 					";
 
@@ -2049,7 +2089,14 @@ function sub_report_lab_rujukan($base)
 				       ) as nama_kelas,
 				       a.create_id as user_order, d.sampling_date , b.title,a.delete_desc,
 				        a.delete_id, (SELECT xx.delete_time from laboratory_order_chem_detail_for_backup xx where xx.locid = d.locid order by xx.delete_time asc limit 1) as delete_time, 'sebagian' as status_del
-				FROM 	laboratory_order_chem_detail_for_backup a,person b,regpatient c, laboratory_order_chem d
+								, COALESCE(cb.type_name, 'Pribadi') AS cara_bayar
+								, ca.ftid
+				FROM 	laboratory_order_chem_detail_for_backup a,
+					person b,
+					regpatient c
+					lEFT JOIN insurance_firm ca ON c.ifirm_id = ca.ifirm_id
+					LEFT JOIN firm_type cb ON ca.ftid = cb.ftid,
+					laboratory_order_chem d
 				WHERE 	d.regpid=c.regpid and a.locid = d.locid
 				 $addwhere $addwhere2 GROUP BY d.locid,d.doctor_id,d.regpid,d.order_date,b.pid,c.referrer_dr,d.finish_date,
 				        date_part('hour',d.order_date)||':'||date_part('minute',d.order_date),
@@ -2068,6 +2115,8 @@ function sub_report_lab_rujukan($base)
 				       ),
 				       a.create_id, d.sampling_date , b.title,a.delete_desc,
 				        a.delete_id, (SELECT xx.delete_time from laboratory_order_chem_detail_for_backup xx where xx.locid = d.locid order by xx.delete_time asc limit 1), status_del
+								, cb.type_name
+								, ca.ftid
 					--AND a.finish_date is null
 					";
 
@@ -2124,7 +2173,7 @@ function sub_report_lab_rujukan($base)
     
 
 
-			$kosong = "<tr><td bgcolor=\"#F5F5F5\"align=\"center\" colspan=\"14\"><font color=\"red\">".$base->getLang('Tidak ada data')." !</font></td></tr>";
+			$kosong = "<tr><td bgcolor=\"#F5F5F5\"align=\"center\" colspan=\"15\"><font color=\"red\">".$base->getLang('Tidak ada data')." !</font></td></tr>";
 			if($rs->EOF)
 			{
 				$tpl->assign(array(
@@ -2294,7 +2343,8 @@ function sub_report_lab_rujukan($base)
 				'VTGLDEL'	 => $d->dbtstamp2stringlong($rs->fields['delete_time']),
 				'VNAMADEL'	 => $base->dbGetOne("SELECT name_real from person where pid = ".$rs->fields['delete_id']." "),
 				'VSTATUSDEL' => strtoupper("Detail"),
-				'vsparam'	 => $vsparam
+				'vsparam'	 => $vsparam,
+				'VCARA_BAYAR'	 => $rs->fields['cara_bayar'],
 				));
 				$tpl->parseConcatDynamic('row');
 				$no++;
@@ -2323,7 +2373,7 @@ function sub_report_lab_rujukan($base)
 
 	function sub_report_order_detail ($base) /*{{{*/
 	{
-		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('report_order_detail.html');
 
@@ -2361,6 +2411,7 @@ function sub_report_lab_rujukan($base)
         $no_reg = $this->get_var('no_reg');
         $jenis_pasien = $this->get_var('jenis_pasien');
         $room_id = $this->get_var('room_id');
+        $ftid = $this->get_var('ftid');
 
         $addSQL = '';
         if ($no_order)
@@ -2391,6 +2442,14 @@ function sub_report_lab_rujukan($base)
         if ($room_id)
         	$addSQL .= " AND d.room_prefix = '$room_id'";
 
+				if ($ftid) {
+					if ($ftid == -1) {
+						$addSQL .=" AND e.ifirm_id IS NULL ";
+					} else {
+						$addSQL .=" AND f.ftid = {$ftid} ";
+					}
+				}
+
         //$time1 = $tgl1.' '.$h.':'.$i;
         //$time2 = $tgl2.' '.$h2.':'.$i2;
         $time1 = $tgl1;
@@ -2403,7 +2462,7 @@ function sub_report_lab_rujukan($base)
         				get_department_name(b.current_dept_nr) || ' - ' || d.class_name || ' - ' || d.room_prefix
         			ELSE
         				get_department_name(b.current_dept_nr)
-        			END) AS type_kunjugan, (CASE WHEN b.ifirm_id IS NOT NULL THEN e.ifirm_name ELSE '-' END) AS penjamin, get_name(a.create_id) AS user_order,
+        			END) AS type_kunjugan, (CASE WHEN b.ifirm_id IS NOT NULL THEN e.ifirm_name ELSE 'Umum' END) AS penjamin, get_name(a.create_id) AS user_order,
         			(CASE WHEN COALESCE(a.doctor_id, 0) = 0 THEN
         				(CASE WHEN (b.referrer_name != NULL OR b.referrer_name != '') THEN
 							b.referrer_name
@@ -2413,11 +2472,13 @@ function sub_report_lab_rujukan($base)
 					ELSE
 						get_doctor_name(a.doctor_id)
 					END) AS dokter_pengirim, a.order_note AS catatan
+					, COALESCE(f.type_name, 'Pribadi') AS firm_type
         		FROM laboratory_order_chem a
         		INNER JOIN regpatient b ON b.regpid = a.regpid
         		LEFT JOIN person c ON b.pid = c.pid
         		LEFT JOIN vhotel_allbed d ON b.current_bed_nr = d.hbid
         		LEFT JOIN insurance_firm e ON b.ifirm_id = e.ifirm_id
+        		LEFT JOIN firm_type f ON e.ftid = f.ftid
         		WHERE a.is_valid IS TRUE AND DATE(a.order_date) BETWEEN '$tgl1' AND '$tgl2' $addSQL
         		ORDER BY a.locid DESC";
         $rs = $base->dbQuery($sql);
@@ -2456,6 +2517,7 @@ function sub_report_lab_rujukan($base)
         		'VDOK_SEND'     => $rs->fields['dokter_pengirim'],
         		'VPARAM'     	=> $param,
         		'VCAT'     		=> $rs->fields['catatan'],
+        		'VFIRM_TYPE' 	=> $rs->fields['firm_type'],
         	));
 
         	$tpl->parseConcatDynamic('row');
@@ -2477,6 +2539,10 @@ function sub_report_lab_rujukan($base)
 
         $jam1 = '<select name="h" id="h">'.$dp->get_combo_option_hour($h).'</select>&nbsp;:&nbsp;<select name="i" id="i">'.$dp->get_combo_option_minute($i).'</select>';
         $jam2 = '<select name="h2" id="h2">'.$dp->get_combo_option_hour($h2).'</select>&nbsp;:&nbsp;<select name="i2" id="i2">'.$dp->get_combo_option_minute($i2).'</select>';
+
+		$rs_ft = $base->dbquery("SELECT 'Pribadi', -1 UNION ALL
+			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
 
         $this->_infors($base, $tpl);
 		$tpl->assign(array(
@@ -2510,6 +2576,9 @@ function sub_report_lab_rujukan($base)
 			'PARAM'			=> $base->getLang('Pemeriksaan'),
 			'CAT'			=> $base->getLang('Catatan'),
 			'SID'			=> MYSID,
+
+			'CB_FT' => $cb_ft,
+			'FIRM_TYPE' => $base->getLang('Cara Bayar'),
 		));
 
 		$this->tpl = $tpl;
