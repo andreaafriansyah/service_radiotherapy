@@ -13657,7 +13657,7 @@ function  sub_print_po($base)
 
 	function sub_laporan_resep_farmasi_new($base)/*{{{*/
 	{
-		 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+//		 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('laporan_resep_farmasi_new.html');
 
@@ -13848,7 +13848,7 @@ function  sub_print_po($base)
 			    --B: Ngitung Jumlah Resep
 			    (SELECT
 			    	DATE(a.tanggal) as tgl , 
-			        SUM(CASE WHEN b.current_dept_nr <> 18 AND b.current_dept_nr <> 5 THEN 1 ELSE 0 END) as jum_poli , 
+			        SUM(CASE WHEN b.current_dept_nr <> 18 AND b.current_dept_nr <> 5 AND a.asal_pasien <> 'OTC' THEN 1 ELSE 0 END) as jum_poli , 
 			        SUM(CASE WHEN b.current_dept_nr = 18 THEN 1 ELSE 0 END) as jum_emer ,
 			        SUM(CASE WHEN b.current_dept_nr = 5 THEN 1 ELSE 0 END) as jum_inp ,
 			        SUM(CASE WHEN a.asal_pasien = 'OTC' THEN 1 ELSE 0 END) as jum_langsung , 'lembar_resep' as ket 
@@ -13871,7 +13871,7 @@ function  sub_print_po($base)
 			    FROM (
 				 (SELECT 
 			     	DATE(a.tanggal) as tgl , 
-			        SUM(CASE WHEN b.current_dept_nr <> 18 AND b.current_dept_nr <> 5 THEN 1 ELSE 0 END) as jum_poli , 
+			        SUM(CASE WHEN b.current_dept_nr <> 18 AND b.current_dept_nr <> 5 AND a.asal_pasien <> 'OTC' THEN 1 ELSE 0 END) as jum_poli , 
 			        SUM(CASE WHEN b.current_dept_nr = 18 THEN 1 ELSE 0 END) as jum_emer ,
 			        SUM(CASE WHEN b.current_dept_nr = 5 THEN 1 ELSE 0 END) as jum_inp ,
 			        SUM(CASE WHEN a.asal_pasien = 'OTC' THEN 1 ELSE 0 END) as jum_langsung 
@@ -13885,7 +13885,7 @@ function  sub_print_po($base)
 			    UNION ALL
 			    (SELECT 
 			    	DATE(a.tanggal) as tgl , 
-			        SUM(CASE WHEN b.current_dept_nr <> 18 AND b.current_dept_nr <> 5 THEN 1 ELSE 0 END) as jum_poli , 
+			        SUM(CASE WHEN b.current_dept_nr <> 18 AND b.current_dept_nr <> 5 AND a.asal_pasien <> 'OTC' THEN 1 ELSE 0 END) as jum_poli , 
 			        SUM(CASE WHEN b.current_dept_nr = 18 THEN 1 ELSE 0 END) as jum_emer ,
 			        SUM(CASE WHEN b.current_dept_nr = 5 THEN 1 ELSE 0 END) as jum_inp ,
 			        SUM(CASE WHEN a.asal_pasien = 'OTC' THEN 1 ELSE 0 END) as jum_langsung 
