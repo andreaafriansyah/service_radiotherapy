@@ -409,7 +409,7 @@ class expedisi extends rekam_medis
 
 		function sub_view_patient_list_journey($base) /*{{{*/
 		{
-		//	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$mode = $this->get_var('mode');
 			$is_print = $mode == 'print';
 			$is_excel = $mode == 'excel';
@@ -572,9 +572,10 @@ class expedisi extends rekam_medis
       foreach ($mst_taskid as $taskid => $mst) {
         $addSELECT .= "
           to_char(t{$taskid}.task_timestamp, 'YYYY-MM-DD HH24:MI:SS') AS taskid_{$taskid}, 
-          get_name(t{$taskid}.task_user_id) AS taskid_{$taskid}_user,";
+          pt{$taskid}.name_real AS taskid_{$taskid}_user,";
         $addJOIN .= "
-          LEFT JOIN rekam_medis_journey t{$taskid} ON t{$taskid}.regpid = a.regpid AND t{$taskid}.taskid = {$taskid}";
+          LEFT JOIN rekam_medis_journey t{$taskid} ON t{$taskid}.regpid = a.regpid AND t{$taskid}.taskid = {$taskid}
+					LEFT JOIN person pt{$taskid} ON t{$taskid}.task_user_id = pt{$taskid}.pid";
       }
 			//E: addSQL
 
@@ -591,6 +592,7 @@ class expedisi extends rekam_medis
 			INNER JOIN department c ON a.current_dept_nr = c.did
 			LEFT JOIN vhotel_allbed d ON a.current_bed_nr = d.hbid
 			LEFT JOIN insurance_firm e ON a.ifirm_id = e.ifirm_id
+			LEFT JOIN person f ON a.doctor_id = f.pid
       $addJOIN
 			WHERE 1=1 AND a.current_dept_nr NOT IN (57) $addSQL
 
