@@ -9502,6 +9502,7 @@ class kasir extends modules
             'PILIHPAY'  => '&nbsp;&nbsp;&nbsp;&nbsp;'.$base->getlang('Pilih kuitansi untuk pembayaran : '),
             'CBPAY'     => $cb_pay,
             'DSP_PAY'   => ($bpayid!='')? 'none' : '',
+            'company_kabupaten_kota' => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_kabupaten_kota'"),
         ));
         //end add cv 200816, pilih payment mana yg akan di tampilkan
 	
