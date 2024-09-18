@@ -137,7 +137,7 @@ class farmasi_purchasing extends modules
 
   function sub_list_pr ($base)/*{{{*/
   {
-//    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
   	
   	$list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
@@ -183,8 +183,8 @@ class farmasi_purchasing extends modules
       $tpl->defineDynamicBlock(array('row'));
     }
 
-    $tgl1 		= $this->get_var('tgl1');
-    $tgl2		= $this->get_var('tgl2');
+    $tgl1		= $this->get_var('tgl1', date('d-m-Y', strtotime('-1 days')));
+    $tgl2 		= $this->get_var('tgl2', date('d-m-Y'));
     $brg  		= $this->get_var('brg');
     $user       = $this->get_var('user');
     $pbf  		= $this->get_var('pbf');
@@ -206,8 +206,15 @@ class farmasi_purchasing extends modules
 
   	$rs_list_detail = $base->dbQuery("(SELECT 'Rekap' AS desc, 'f' AS is_detail) UNION ALL 
       (SELECT 'Bayangan' AS desc, 'bayangan' AS is_detail) UNION ALL 
+      (SELECT 'Konsinyasi' AS desc, 'konsinyasi' AS is_detail) UNION ALL 
       (SELECT 'Detail' AS desc, 't' AS is_detail) ");
   	$cblist_detail = $rs_list_detail->getMenu2('list_detail',$list_detail,false,0,false,'id="list_detail" ');
+		if ($list_detail == 'konsinyasi') {
+			$list_detail = 'f';
+			$is_konsinyasi = 't';
+		} else {
+			$is_konsinyasi = 'f';
+		}
 
     // $title = ($is_log=='t') ? ($is_aset=='t') ? $base->getLang(" Permintaan Pembelian Logistik Asset") : $base->getLang(" Permintaan Pembelian Logistik Umum") : $base->getLang("Permintaan Pembelian Obat/Alkes");
     $title = ($is_log=='t') 
@@ -303,7 +310,15 @@ class farmasi_purchasing extends modules
 		$addJoinOuts = "";
 	}
 
-    if ($is_log != 't') $addsql .= " AND a.is_inpatient = '$is_inpatient'";
+		if ($is_konsinyasi == 't') {
+			$addsql .= " AND COALESCE(a.kode_trans, 0) <> 0";
+		} else {
+			$addsql .= " AND COALESCE(a.kode_trans, 0) = 0";
+		}
+
+		if ($is_log != 't') {
+			$addsql .= " AND COALESCE(a.is_inpatient, 't') = '$is_inpatient'";
+		}
     $log_txt = ($is_log != 't') ? 'Farmasi' : 'Logistik';
 
     /*
@@ -1266,6 +1281,17 @@ class farmasi_purchasing extends modules
 			$tpl->assign(array(
 				'MORE_DATA' => base64_encode(json_encode($more_data)),
 			));
+
+			if ($kode_po != '') {
+				$kode_trans = $base->dbGetOne("SELECT kode_trans FROM spb_gudang_kecil WHERE kode_po = $kode_po");
+				if ( $kode_trans != '') {
+					$tpl->assign(array(
+						'HIDE2' => "style='display: none;'",
+						'HIDE' => "style='display: none;'",
+					));
+				}
+			}
+
       $this->tpl = $tpl;
       
   }  /*}}}*/

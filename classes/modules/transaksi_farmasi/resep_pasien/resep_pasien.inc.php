@@ -5391,6 +5391,7 @@ class resep_pasien extends transaksi_farmasi
 
 		$count_jumlah_obat = 0; // ttid_129202
 
+		$zz = 1;
     foreach($this->get_var('lists') as $k => $v)
     {
       if(!$ok) break;
@@ -6059,7 +6060,9 @@ class resep_pasien extends transaksi_farmasi
         **/
       }       
 
-      if($ok AND ($this->get_var('md') != 'edit_resep')){
+      // if($ok AND ($this->get_var('md') != 'edit_resep'))
+      if($ok) 
+			{
 
         $cek_kons = $base->dbQuery("SELECT is_consignee, harga_beli  FROM mst_barang a, mst_kel_brg b WHERE a.kel_brg=b.kel_brg AND a.kode_brg='".trim($v[13])."'");
         if($cek_kons->fields['is_consignee']=='t'){
@@ -6067,7 +6070,7 @@ class resep_pasien extends transaksi_farmasi
                         $kode_spbgk      = $base->dbGetOne("select get_next_kode_pr('PR PHARMACY')");
                         $kode_po         = $base->dbGetOne("select nextval('spb_gudang_kecil_kode_po_seq') as kode");
 
-                        $ok = $base->dbquery("INSERT INTO spb_gudang_kecil(kode_spbgk,kode_po,tgl_spbgk,keterangan, status,total, kode_gk, petugas_peminta, create_id, modify_id, is_purchase, is_obat, kode_trans) VALUES('".$kode_spbgk."',$kode_po,'".date('Y-m-d')."','Auto PR konsinyasi','1',0,1,'".trim(sprintf("%99s",$_SESSION['userdata']->real_name))."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'t','t',".$kode_trans.")");
+                        $ok = $base->dbquery("INSERT INTO spb_gudang_kecil(kode_spbgk,kode_po,tgl_spbgk,keterangan, status,total, kode_gk, petugas_peminta, create_id, modify_id, is_purchase, is_obat, kode_trans, is_inpatient) VALUES('".$kode_spbgk."',$kode_po,'".date('Y-m-d')."','Auto PR konsinyasi','1',0,1,'".trim(sprintf("%99s",$_SESSION['userdata']->real_name))."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'t','t',".$kode_trans.", 't')");
                         $sudah_pr = true;
                     }
 

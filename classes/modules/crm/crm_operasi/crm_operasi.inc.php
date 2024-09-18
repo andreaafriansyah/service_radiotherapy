@@ -111,14 +111,17 @@ class crm_operasi extends crm
 
 	function _list_crm_operasi(&$base, $tpl)
 	{
-	//	if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl->defineDynamicBlock('row');
 		$orjid = $this->get_var('orjid',33);
 		$ttid  = $this->get_var('ttid',1);
 		$fgid  = $this->get_var('fgid',1);
 		$hcid  = $this->get_var('hcid',0);
-		$periode_id  = $this->get_var('periode_id',1);
+		// $periode_id  = $this->get_var('periode_id',1);
+		$periode_id = $base->dbGetOne("SELECT periode_id FROM periode_tarif
+			WHERE date(periode_start) <= date(now()) AND is_active = 't'
+			ORDER BY periode_start DESC LIMIT 1");
 
 		$ntdk  = $this->get_var('nama_tindakan','');
 		if($ntdk=="") $add_ntdk = ""; else $add_ntdk = " AND lower(c.tdkname) like '%".strtolower($ntdk)."%'";
@@ -188,8 +191,9 @@ class crm_operasi extends crm
            FROM or_tarif_standard b 
            INNER JOIN or_tindakan c ON (b.otdkid = c.otdkid)
            INNER JOIN or_jenis d ON (d.orjid = c.orjid)
-           WHERE 
-        ttid = ".$ttid." AND fgid = ".$fgid." AND hcid = '{$hcid}' $add_ntdk $addSQLSTatus
+           WHERE 1=1
+				AND b.periode_id = {$periode_id}
+        AND ttid = ".$ttid." AND fgid = ".$fgid." AND hcid = '{$hcid}' $add_ntdk $addSQLSTatus
         ORDER BY tdkname
            ";
 		//echo "<pre>$sql</pre>";

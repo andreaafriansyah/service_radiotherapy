@@ -20780,6 +20780,12 @@ function ubah(tipe)
       {
         $addsql .= " LOWER(a.description||b.detailnote) LIKE '%".strtolower($description).'%\' AND ';
       }
+
+			$description_header = trim($this->get_var('description_header'));
+      if ($description_header != '')
+      {
+        $addsql .= " (LOWER(a.description) LIKE '%".strtolower($description_header)."%' OR LOWER(a.reff_code) LIKE '%".strtolower($description_header)."%' ) AND ";
+      }
       	
       $voucher = trim($this->get_var('voucher'));
       if ($voucher != '')
@@ -20847,7 +20853,7 @@ function ubah(tipe)
       //query inti display detail jurnal
       $sql_real="SELECT b.cf_group_id,b.gltid,b.gltdid,b.debet, b.credit,b.detailnote,a.trans_date,f.cf_type || ' - ' || cfg.cf_group as cf_group,
       					 				d.coacode,d.coaname,c.dcccode||' '||c.dccname AS cc,e.typename,format_glcode(a.trans_date,h.prefix_code,a.form_id,a.gltid) AS kodegl,a.gcode
-                        ,a.create_time,a.description
+                        ,a.create_time,a.description, a.reff_code
       					 FROM gl_trans a
       					 JOIN gl_transdetail b ON (a.gltid = b.gltid)
       					 JOIN gl_coa d ON (b.coaid=d.coaid)
@@ -20895,7 +20901,7 @@ function ubah(tipe)
 					 	'VDEB'   		=> $this->get_var('output')=='xls' ? $rs->fields['debet'] : $this->format_money($base,$rs->fields['debet']),
 						'VCRE'   		=> $this->get_var('output')=='xls' ? $rs->fields['credit']: $this->format_money($base,$rs->fields['credit']),
 						'VDESC'  		=> $rs->fields['detailnote'],
-						'VDESC2'    => $rs->fields['description'],
+						'VDESC2'    => $rs->fields['description'].' - '.$rs->fields['reff_code'],
 						'VCF'  			=> $rs->fields['cf_group'],
 						'VCC'    		=> trim($rs->fields['cc']) ,
 						'VTT'    		=> $rs->fields['typename'],
@@ -21028,6 +21034,14 @@ function ubah(tipe)
 
     $src = " <div class='clear-fix'></div><fieldset class=\"fth\"><div><label class='input'>Keterangan : </label>
              <input type=\"text\" size=\"50\" name=\"description\" value=\"$description\" class=\"textbox\">
+        </div></fieldset>";
+    $tpl2->assignDynamic('addtr',array(
+      'VADDTR' => $src,
+    ));
+    $tpl2->parseConcatDynamic('addtr');
+
+		$src = " <fieldset class=\"fth\"><div><label class='input'>Keterangan Header : </label>
+             <input type=\"text\" size=\"50\" name=\"description_header\" value=\"$description_header\" class=\"textbox\">
         </div></fieldset>";
     $tpl2->assignDynamic('addtr',array(
       'VADDTR' => $src,
@@ -23349,7 +23363,7 @@ function ubah(tipe)
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 181 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 181 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 361 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 360 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
-                        ,v.is_inpatient ,CASE WHEN aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.nama_pasien WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg
+                        ,v.is_inpatient ,CASE WHEN aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(ard.nama_pasien,mc.nama_costumer) WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg
                         FROM (
                         SELECT b.regpid, a.gltid, b.gltdid, b.gttid_sub_type,
                             (CASE WHEN (a.gttid = 21 OR a.gttid = 75) THEN b.reff_id ELSE
@@ -23358,8 +23372,8 @@ function ubah(tipe)
                             (CASE WHEN a.gttid IN (4,15,21) THEN b.other_id
                               WHEN a.gttid = 75 THEN d.coid 
                               WHEN a.gttid IN (63) then c.coid
-                            ELSE NULL END) AS ifirm_id, c.myamount as amount_migrasi, c.duedate AS manual_duedate, c.mydate AS tgl_manual, c.invoice_num
-                        FROM gl_trans a
+                            ELSE NULL END) AS ifirm_id, c.myamount as amount_migrasi,(CASE WHEN a.gttid = 63 THEN a.reff_date ELSE c.duedate END) AS manual_duedate, (CASE WHEN a.gttid = 63 THEN a.trans_date ELSE c.mydate END) AS tgl_manual, COALESCE(c.invoice_num,a.recurring_note) as invoice_num
+														FROM gl_trans a
                         JOIN gl_transdetail b ON a.gltid = b.gltid
                         LEFT JOIN gl_ap_ar c on  (CASE WHEN a.gttid=63 THEN a.reff_id ELSE b.subid END =c.gaaid AND c.mytype=105)
                         LEFT JOIN gl_ap_ar d ON (d.gaaid = a.reff_id AND a.gttid = 75)
@@ -23374,6 +23388,7 @@ function ubah(tipe)
                                                              WHEN (aa.gttid = 21 OR aa.gttid=75) THEN y.bpid END)
                         LEFT JOIN regpatient v ON (v.regpid = aa.regpid)
                         LEFT JOIN gl_ar_detail ard ON (case when aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=ard.gadid)
+												LEFT JOIN mst_costumer mc ON (case when aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=mc.coid)
                         
                     WHERE (DATE(aa.trans_date) <= '".$mydatesql2."')
                         $add_sq
@@ -23593,10 +23608,10 @@ function ubah(tipe)
           if($last_ifirmid != $rs->fields['myifirm_id'] ){
             $tpl->assignDynamic('row',array(
                 'TR_TOT_PER_IFIRM' => '<tr class="yellow">
-                                          <td colspan="10"></td>
+                                          <td colspan="11"></td>
                                           <td style="text-align: right; font-weight: bold;">Total :</td>
                                           <td style="text-align:right; font-weight: bold;">'.$this->format_money($base,$tot_per_ifirm).'</td>
-                                          <td colspan="8"></td>
+                                          <td colspan="9"></td>
                                        <tr/>
                                       ',
             ));

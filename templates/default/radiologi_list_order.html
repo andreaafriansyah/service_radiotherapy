@@ -86,6 +86,10 @@
         NewWindow('cetak.php?mod=kasir_controller_popup&cmd=print_pengantar&romid='+romid+'&regpid='+regpid+'&from=rad&{SID}', 'rincian_biaya', 800, 800, 'yes');
     }
 
+		function peminjam (romid, regpid) {
+			NewWindow('index.php?mod=radiologi_no_header&cmd=pinjaman&romid='+romid+'&regpid='+regpid+'&from=rad&{SID}', 'Detail Peminjaman', 800, 800, 'yes');
+		}
+
     function otorisasi (id)
     {
         var datasplit = id.split("_");
@@ -312,6 +316,7 @@ function get_neworder()
                         <li><a title="Detail Order" href="?mod=radiologi_list_order_edit&regpid={VREGPID}&romid={V_ROMID}&action=edit&{SID}" {ONCLICK}>Detail Order</a></li>
                         <li><a title="Cetak Label" href="" onclick="NewWindow('cetak.php?mod=print_label_rad&cmd=print_label_rad&regpid={REGPID}&romid={V_ROMID}&roid={V_ROID}&{SID}','yes');return false;">Cetak Label</a></li>
                         <li><a title="Cetak Gelang" href="" onclick="NewWindow('cetak.php?mod=wirstband2&pid={VPID}&regpid={VREGPID}&{SID','', 600, 400,'yes');return false;">Cetak Gelang</a></li>
+												<li><a href='#' onclick="peminjam('{V_ROMID}', '{VREGPID}');" title="Print Pengantar">Pinjaman Hasil</a></li>
                         {IMG}
                         {IMG2}
                       </ul>
