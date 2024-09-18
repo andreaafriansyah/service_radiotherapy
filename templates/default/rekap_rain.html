@@ -31,23 +31,17 @@
 
 <script type="text/javascript">
   function printPreview (type) {
-    $link = "cetak.php?mod=rekap_rain&cmd=act";
-    $link += "&tgl1="+tampil.tgl1.value;
-    $link += "&tgl2="+tampil.tgl2.value;
-    $link += "&hcid="+tampil.hcid.value;
-    $link += "&wing="+tampil.wing.value;
-    $link += "&cara_pulang="+tampil.cara_pulang.value;
-    $link += "&doctor_id="+tampil.doctor_id.value;
+		let link = new URLSearchParams($('#frm').serialize());
 
     if (type == 1) {
-      $link += "&is_excel=1";
-      window.location.replace($link);
+			link.set('is_kecil', 1);
+      window.location.replace('cetak.php?'+link.toString());
     } else if (type == 2) {
-      $link += "&is_rekap=1";
-      popFullScreen($link);
+			link.set('is_rekap', 1);
+      popFullScreen('cetak.php?'+link.toString());
     } else {
-      $link += "&is_print=1";
-      popFullScreen($link);
+			link.set('is_print', 1);
+      popFullScreen('cetak.php?'+link.toString());
     };
   }
 </script>
@@ -61,7 +55,9 @@
 <div class="">
     <div class="general-container">
 
-        <form action="?mod=rekap_rain&cmd=act" method="post" name="tampil" enctype="multipart/form-data" class="forms">
+        <form action="index.php" id="frm" method="get" name="tampil" enctype="multipart/form-data" class="forms">
+						<input type="hidden" name="mod" value="rekap_rain" />
+						<input type="hidden" name="cmd" value="act" />
             <header>{JUDUL}</header>
             <div class="padding-10 form-bg">
                 <fieldset class="thd">
