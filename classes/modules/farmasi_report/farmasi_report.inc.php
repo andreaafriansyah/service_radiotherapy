@@ -40,7 +40,7 @@ class farmasi_report extends modules
 
   function sub_print_report_penerimaan($base)/*{{{*/
   {
-//      if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+      // if($_SESSION['userdata']->pid==1) $base->db->debug = true;
       //B : cv 180215
       $itemprice   = $this->get_var('itemprice','f');
       $gizi   = $this->get_var('gizi','f');
@@ -204,7 +204,7 @@ class farmasi_report extends modules
              FROM gl_transdetail a
                    LEFT JOIN mst_supplier c ON (a.coid = c.coid)
                    INNER JOIN spb_gudang_besar spb ON (spb.kode_spbgb = a.other_reff_code)
-                   INNER JOIN spb_gudang_besar_d spbd ON (spb.po_id = spbd.po_id AND spbd.kode_brg=a.kode_brg)
+                   LEFT JOIN spb_gudang_besar_d spbd ON (spb.po_id = spbd.po_id AND spbd.kode_brg=a.kode_brg)
                    LEFT JOIN gl_trans glt ON (a.gltid = glt.gltid)
                    INNER JOIN mst_barang b ON (a.kode_brg = b.kode_brg)
                    INNER JOIN mst_golongan gol ON (gol.kode_golongan=b.kode_golbrg {$addJOIN})
