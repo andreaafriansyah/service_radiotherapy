@@ -12635,7 +12635,8 @@ function  sub_print_po($base)
 		if($kode_supp!='')
 			$addsql .= " AND h.kode_supp ='".$kode_supp."' ";
 		
-		$sql = "SELECT a.*, b.*, e.pid, e.name_real, f.name_real as dokter, h.nama_supp, d.kode_reg||'#'||d.no_reg AS no_reg, ic.kode_spbgb
+		$sql = "SELECT a.*, b.*, e.pid, e.name_real, f.name_real as dokter, h.nama_supp, d.kode_reg||'#'||d.no_reg AS no_reg,
+				COALESCE(ic.kode_spbgb, ia.kode_spbgk) AS kode_spbgb
 			FROM transaksi a
 				JOIN transaksi_d b ON a.kode_trans = b.kode_trans
 				JOIN mst_barang c ON b.kode_brg = c.kode_brg
@@ -12686,6 +12687,7 @@ function  sub_print_po($base)
 			$tpl->assign('row',"<tr><td colspan='8' align='center'>Tidak ada data.</td></tr>");
 		} else {
 			while(!$rs->EOF) {
+				$create_ksy = '<input type="button" class="btn btn-primary" onclick="createPRHandler(\''.$rs->fields['kode_trans'].'\');" value="Buat PR" />';
 				
 				$tpl->assignDynamic('row',array(
 					'VNO'			=> $no++,
@@ -12700,7 +12702,7 @@ function  sub_print_po($base)
 					'VDOKTER'		=> $rs->fields['dokter'], 
 					'VTANGGAL'	=> $dp->dbtstamp2stringlong($rs->fields['tanggal']),
 					'VNO_REG'		=> $rs->fields['no_reg'], 
-					'VKODE_PO'	=> $rs->fields['kode_spbgb'], 
+					'VKODE_PO'	=> $rs->fields['kode_spbgb'] ?: $create_ksy, 
 				));
 				
 				$tpl->parseConcatDynamic('row');
@@ -15895,6 +15897,94 @@ function  sub_print_po($base)
 			window.location.replace(\'index.php?mod=room_depot&cmd=list\');
 		</script>');
 	}/*}}}*/
+
+	function sub_create_pr_konsinyasi($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$kode_trans = $this->get_var('kode_trans');
+		$base->db->beginTrans();
+
+		if (empty($kode_trans)) die('empty parameter kode_trans');
+
+		$is_exists = $base->dbGetOne("SELECT TRUE FROM spb_gudang_kecil WHERE kode_trans = $kode_trans");
+		if ($is_exists == 't') die('<script>
+			alert(\'PR sudah dibuat!\');
+			window.history.back(-1);
+		</script>');
+
+		$rs = $base->dbQuery("SELECT * FROM spb_gudang_kecil WHERE 1=2");
+		$kode_spbgk = $base->dbGetOne("select get_next_kode_pr('PR PHARMACY')");
+		$kode_po = $base->dbGetOne("select nextval('spb_gudang_kecil_kode_po_seq') as kode");
+		$record = array(
+			'kode_spbgk' => $kode_spbgk,
+			'kode_po' => $kode_po,
+			'tgl_spbgk' => date('Y-m-d'),
+			'keterangan' => 'Auto PR konsinyasi',
+			'status' => '1',
+			'total' => 0,
+			'kode_gk' => 1,
+			'petugas_peminta' => trim(sprintf("%99s",$_SESSION['userdata']->real_name)),
+			'create_id' => $this->S['userdata']->pid,
+			'modify_id' => $this->S['userdata']->pid,
+			'is_purchase' => 't',
+			'is_obat' => 't',
+			'kode_trans' => $kode_trans,
+			'is_inpatient' => 't',
+		);
+		$sql = $base->db->getInsertSQL($rs, $record);
+		$ok = $base->dbQuery($sql);
+
+		$sql = "SELECT c.is_consignee, b.harga_beli, d.isikecil, a.kode_brg, a.kode_satuan, a.banyak FROM transaksi_d a, mst_barang b, mst_kel_brg c, barang_satuan d WHERE a.kode_brg = b.kode_brg AND b.kel_brg = c.kel_brg AND a.kode_brg = d.kode_brg AND a.kode_satuan = d.kode_satuan AND a.kode_trans = {$kode_trans}";
+		$rs = $base->dbQuery($sql);
+
+		$rsd = $base->dbQuery("SELECT * FROM spb_gudang_kecil_d WHERE 1=2");
+		$zz = 1;
+		while(!$rs->EOF) {
+			if (!$ok) break;
+
+			$kode_spbgk_d 		= $this->_get_next_po_ruang_detail($kode_spbgk,$zz++);
+			$status 					= 2;
+			$harga_beli 			= $rs->fields['harga_beli'];
+			$record_d = array(
+				'kode_spbgk_d' => $kode_spbgk_d,
+				'kode_po' => $kode_po,
+				'kode_spbgk' => $kode_spbgk,
+				'kode_brg' => $rs->fields['kode_brg'],
+				'kode_satuan' => $rs->fields['kode_satuan'],
+				'banyak' => $rs->fields['banyak'],
+				'harga_dasar' => $rs->fields['harga_beli'],
+				'sub_total' => $rs->fields['harga_beli'] * ($rs->fields['banyak'] * $rs->fields['isikecil']),
+				'status_item' => $status,
+				'kode_gk_ruangan' => 1,
+				'is_approve' => 'f',
+				'kode_satuan_awal' => $rs->fields['kode_satuan'],
+				'keterangan_detail_pr' => 'Auto PR konsinyasi',
+			);
+			$sql_d = $base->db->getInsertSQL($rsd, $record_d);
+			$ok = $base->dbQuery($sql_d);
+			$rs->moveNext();
+		}
+
+		if ($base->db->debug) {
+			$base->db->rollbackTrans();
+			die('DEBUG');
+		}
+
+		if (!$ok) {
+			$base->db->rollbackTrans();
+			$info = 'gagal';
+		} else {
+			$base->db->commitTrans();
+			$info = 'berhasil';
+		}
+
+		die('<script>
+			alert(\'PR '.$info.' dibuat!\');
+			window.history.back(-1);
+		</script>');
+
+		die();
+	} /*}}}*/
 
 }
 ?>
