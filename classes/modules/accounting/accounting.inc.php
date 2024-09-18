@@ -20784,7 +20784,7 @@ function ubah(tipe)
 			$description_header = trim($this->get_var('description_header'));
       if ($description_header != '')
       {
-        $addsql .= " LOWER(a.description||a.reff_code) LIKE '%".strtolower($description_header).'%\' AND ';
+        $addsql .= " (LOWER(a.description) LIKE '%".strtolower($description_header)."%' OR LOWER(a.reff_code) LIKE '%".strtolower($description_header)."%' ) AND ";
       }
       	
       $voucher = trim($this->get_var('voucher'));
