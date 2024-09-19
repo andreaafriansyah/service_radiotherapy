@@ -1545,7 +1545,20 @@ class ant_farmasi extends Modules
 				) {
 					$classname = 'overtime';
 				}
-			
+		
+				$tglnya = strtotime($rs->fields['tanggal_transaksi']);
+        $waktunya = strtotime(date('d-m-Y H:i:s' ,strtotime($rs->fields['waktu_pemrosesan'])));
+        if($waktunya != ''){
+          $datediff = ($waktunya - $tglnya);
+          $modhour = fmod($datediff,3600);
+          $diffhour = ($datediff / 3600);
+          $diffmin = $modhour/60;
+          $diffsec = fmod($modhour,60);
+          $selisihnya = str_pad(floor($diffhour),2,"0",STR_PAD_LEFT).':'.str_pad(floor($diffmin),2,"0",STR_PAD_LEFT).':'.str_pad($diffsec,2,"0",STR_PAD_LEFT);
+        }else{
+          $selisihnya = '';
+        }
+
 				$tpl->assignDynamic('row', array(
 					'VNO' 				=> ++$no,
 					'VREGDATE' 		=> $dp->dbtstamp2string($rs->fields['reg_date']),
@@ -1564,7 +1577,7 @@ class ant_farmasi extends Modules
 					'VWKT_SIAP' 	=> $wkt_siap,
 					'VWKT_SERAH' 	=> $wkt_selesai,
 					'VWKT_PANGGIL'=> $wkt_panggil,
-					'VSELISIH' 		=> $rs->fields['selisihwaktu'],
+					'VSELISIH' 		=> $selisihnya,//$rs->fields['selisihwaktu'],
 					'VIFIRM_NAME' => $rs->fields['ifirm_name'],
 					'VCLASSNAME' 	=> $classname,
 
