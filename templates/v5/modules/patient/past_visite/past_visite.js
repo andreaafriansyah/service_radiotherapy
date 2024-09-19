@@ -168,7 +168,7 @@ var pastVisite = {
 	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
 	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
 	      	}, 
-	      	"targets": [5] 
+	      	"targets": [6] 
 	      },
 	      {
 	      	"render": function( data, type, row, meta ) {	      		
@@ -177,7 +177,7 @@ var pastVisite = {
 	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
 	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
 	      	}, 
-	      	"targets": [6] 
+	      	"targets": [8] 
 	      },
 	      {
 	      	"render": function( data, type, row, meta ) {
@@ -211,7 +211,7 @@ var pastVisite = {
 	      			return tpl[0].outerHTML;
 	      	},
 
-			"targets": [7]
+			"targets": [9]
 		},
 
 	    // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap

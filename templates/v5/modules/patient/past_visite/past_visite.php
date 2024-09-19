@@ -69,11 +69,14 @@
             $sql = "SELECT a.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE a.name_real END) AS nama_pasien, b.regpid, b.no_reg,
                         (CASE WHEN b.is_inpatient = 't' THEN COALESCE(d.class_name, '') || COALESCE(d.room_prefix, '') ELSE c.name_formal END) AS unit,
                         dr.name_real AS dokter, TO_CHAR(b.reg_date, 'Month DD, YYYY') AS tgl_reg, TO_CHAR(b.reg_date, 'HH24:MI') AS jam_reg,
-                        TO_CHAR(b.discharge_date, 'Month DD, YYYY') AS tgl_dis, TO_CHAR(b.discharge_date, 'HH24:MI') AS jam_dis, b.is_inpatient AS is_inp
+                        TO_CHAR(b.discharge_date, 'Month DD, YYYY') AS tgl_dis, TO_CHAR(b.discharge_date, 'HH24:MI') AS jam_dis, b.is_inpatient AS is_inp,
+												preg.name_real AS user_reg, pdis.name_real AS user_dis
                     FROM person a, regpatient b
                     INNER JOIN department c ON c.did = b.current_dept_nr
                     LEFT JOIN person dr ON dr.pid = b.doctor_id
                     LEFT JOIN vhotel_allbed d ON b.current_bed_nr = d.hbid
+                    LEFT JOIN person preg ON b.create_id = preg.pid
+                    LEFT JOIN person pdis ON b.discharge_by = pdis.pid
                     WHERE a.pid = b.pid AND a.pid = ? AND date(b.reg_date) BETWEEN ? AND ?
                     ORDER BY b.regpid DESC";
 
@@ -92,7 +95,9 @@
                     $rs->fields['regpid'] .'|'. $rs->fields['no_reg'] .'|'. $rs->fields['is_inp'],
                     $rs->fields['unit'],
                     $rs->fields['dokter'],
+                    $rs->fields['user_reg'],
                     $rs->fields['tgl_reg'] .'|'. $rs->fields['jam_reg'],
+                    $rs->fields['user_dis'],
                     $rs->fields['tgl_dis'] .'|'. $rs->fields['jam_dis'],
                     ''
                 );
