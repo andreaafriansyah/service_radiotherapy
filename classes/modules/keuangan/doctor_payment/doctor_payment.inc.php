@@ -750,7 +750,7 @@ var $errormsg = "";
 
   function sub_list_unbilled_one ($base) /*{{{*/
   {
-   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
 
@@ -1019,6 +1019,8 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
               COALESCE(a.doctor_id, c.doctor_id) AS doctor_id_bpr,
               get_doctor_name(c.doctor_id) AS doc_name,
               c.ifirm_id,
+              m.ifirm_name,
+              string_agg(o.ifirm_name, '<br>') AS penjamin_tambahan,
               c.is_inpatient,
               z.amount,
               z.amount_paid,
@@ -1049,6 +1051,9 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
               JOIN person d ON c.pid = d.pid
               JOIN bill_patient h ON a.bpid = h.bpid
               LEFT JOIN vhotel_allbed l ON c.current_bed_nr = l.hbid
+              LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
+              LEFT JOIN regpatient_insurance n ON c.regpid = n.regpid
+              LEFT JOIN insurance_firm o ON n.ifirm_id = o.ifirm_id
             WHERE a.bpid IS NOT NULL AND a.doctor_id IS NOT NULL
               --AND (CASE WHEN c.ifirm_id IN ($ifirm_jaspel_bpjs) THEN TRUE ELSE a.cost_dr <> 0 END)
 							AND (a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
@@ -1067,6 +1072,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
               doctor_id_bpr,
               doc_name,
               c.ifirm_id,
+              m.ifirm_name,
               c.is_inpatient,
               z.amount,
               z.amount_paid,
@@ -1259,14 +1265,14 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
 				$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$rs->fields['regpid']);
 				if($ifirm_cob){
 					$percent = round((100 * ($payment/$subtot)), 2);
-					$penjamin_tambahan = "<br>Tambahan : ".$base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = $ifirm_cob");
+					// $penjamin_tambahan = "<br>Tambahan : ".$base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = $ifirm_cob");
 				}else{
 					$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
-					$penjamin_tambahan ="";
+					// $penjamin_tambahan ="";
 				}
 			}else{
       	$percent = round((100 * ($payment/($rs->fields['inacbg'] > 0 ? $rs->fields['inacbg'] : $subtot))), 2);
-				$penjamin_tambahan = "";
+				// $penjamin_tambahan = "";
 			}
 //			$percent = round((100 * ($payment/$subtot)), 2);
       $tot += @floatval($subtot);
@@ -1306,7 +1312,8 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         'VRM'             => $this->get_medical_record_id($rs->fields['pid']),
         'VREG'            => $this->get_admit_id($rs->fields['regpid']),
         'VBILL'           => $rs->fields['nama_kelas_perawatan'],//$rs->fields['bill_no'],
-        'VPENJAMIN'       => ($rs->fields['ifirm_id'] == '') ? 'Pasien Pribadi' : $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']).$penjamin_tambahan,
+        // 'VPENJAMIN'       => ($rs->fields['ifirm_id'] == '') ? 'Pasien Pribadi' : $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']).$penjamin_tambahan,
+        'VPENJAMIN'       => ($rs->fields['ifirm_name'] ?: 'Pasien Pribadi') .'<br>'. $rs->fields['penjamin_tambahan'],
         'VDOC_NAME'       => $rs->fields['doc_name'],
         'VNAME'           => $nama,
         'VSUB'            => $this->format_money($base, $subtot),
