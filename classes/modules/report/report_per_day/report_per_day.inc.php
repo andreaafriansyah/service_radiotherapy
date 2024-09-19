@@ -1819,7 +1819,7 @@ class report_per_day extends modules
 						LEFT JOIN person i ON (a.doctor_id = i.pid)
 						WHERE 1=1 $add_sql2 
 						GROUP BY a.kode_reg,a.no_reg,b.name_real,b.sex,a.doctor_id,b.date_birth,COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp),
-						c.name_formal, a.pid, h.ifirm_name";
+						c.name_formal, a.pid, h.ifirm_name, i.pid";
 
     if ($is_print == 't')
     {
