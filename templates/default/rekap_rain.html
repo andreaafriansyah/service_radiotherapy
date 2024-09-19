@@ -34,7 +34,7 @@
 		let link = new URLSearchParams($('#frm').serialize());
 
     if (type == 1) {
-			link.set('is_kecil', 1);
+			link.set('is_excel', 1);
       window.location.replace('cetak.php?'+link.toString());
     } else if (type == 2) {
 			link.set('is_rekap', 1);
