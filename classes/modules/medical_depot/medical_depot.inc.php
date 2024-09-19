@@ -15941,6 +15941,10 @@ function  sub_print_po($base)
 		$zz = 1;
 		while(!$rs->EOF) {
 			if (!$ok) break;
+			if ($rs->fields['is_consignee'] == 'f') {
+				$rs->moveNext();
+				continue;
+			}
 
 			$kode_spbgk_d 		= $this->_get_next_po_ruang_detail($kode_spbgk,$zz++);
 			$status 					= 2;
