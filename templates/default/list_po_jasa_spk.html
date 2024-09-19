@@ -20,14 +20,11 @@
 
 <script type="text/javascript">
 	function export_xls () {
-		$link = "?mod=farmasi_purchasing_nh&cmd=po_jasa_spk";
-		$link += "&kodepo="+frm.kodepo.value;
-		$link += "&kode_supp="+frm.kode_supp.value;
-		$link += "&is_excel=yes";
-		$link += "&is_inpatient={VIS_INPATIENT}";
-		$link += "&is_log={VIS_LOG}&{SID}";
+		let link = new URLSearchParams($('#frm').serialize());
+		link.set('mod', 'farmasi_purchasing_nh');
+		link.set('is_excel', 'yes');
 
-		window.location.replace($link);
+		window.location.replace('?'+link.toString()+'&{SID}');
 	}
 
 	function newPO (id) {
