@@ -2373,7 +2373,7 @@ function sub_report_lab_rujukan($base)
 
 	function sub_report_order_detail ($base) /*{{{*/
 	{
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	//	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('report_order_detail.html');
 
@@ -2412,6 +2412,7 @@ function sub_report_lab_rujukan($base)
         $jenis_pasien = $this->get_var('jenis_pasien');
         $room_id = $this->get_var('room_id');
         $ftid = $this->get_var('ftid');
+				$period = $this->get_var('period');
 
         $addSQL = '';
         if ($no_order)
@@ -2455,6 +2456,13 @@ function sub_report_lab_rujukan($base)
         $time1 = $tgl1;
         $time2 = $tgl2;
 
+//				echo $period;die();
+				if($period == 1){
+					$per = "a.tgl_konfirm";
+				}else{
+					$per = "a.order_date";
+				}
+
         $sql = "SELECT a.locid, a.order_date, a.sampling_date, b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) AS nama_pasien, b.no_reg,
         			a.status, (CASE WHEN b.current_dept_nr = 15 THEN
         				'Rawat Jalan Lab'
@@ -2472,14 +2480,14 @@ function sub_report_lab_rujukan($base)
 					ELSE
 						get_doctor_name(a.doctor_id)
 					END) AS dokter_pengirim, a.order_note AS catatan
-					, COALESCE(f.type_name, 'Pribadi') AS firm_type
+					, COALESCE(f.type_name, 'Pribadi') AS firm_type,a.tgl_konfirm
         		FROM laboratory_order_chem a
         		INNER JOIN regpatient b ON b.regpid = a.regpid
         		LEFT JOIN person c ON b.pid = c.pid
         		LEFT JOIN vhotel_allbed d ON b.current_bed_nr = d.hbid
         		LEFT JOIN insurance_firm e ON b.ifirm_id = e.ifirm_id
         		LEFT JOIN firm_type f ON e.ftid = f.ftid
-        		WHERE a.is_valid IS TRUE AND DATE(a.order_date) BETWEEN '$tgl1' AND '$tgl2' $addSQL
+        		WHERE a.is_valid IS TRUE AND DATE($per) BETWEEN '$tgl1' AND '$tgl2' $addSQL
         		ORDER BY a.locid DESC";
         $rs = $base->dbQuery($sql);
 
@@ -2506,6 +2514,7 @@ function sub_report_lab_rujukan($base)
         	$tpl->assignDynamic('row', array(
         		'VNO'			=> $no++,
         		'VTGL_ORDER'	=> $dp->dbtstamp2stringina($rs->fields['order_date']).' '.date('H:i', strtotime($rs->fields['order_date'])),
+						'VTGL_KONFIRMASI_DATANG'  => ($rs->fields['tgl_konfirm']) ? $dp->dbtstamp2stringina($rs->fields['tgl_konfirm']).' '.date('H:i', strtotime($rs->fields['tgl_konfirm'])) : '',
         		'VTGL_SAM'		=> ($rs->fields['sampling_date']) ? $dp->dbtstamp2stringina($rs->fields['sampling_date']).' '.date('H:i', strtotime($rs->fields['sampling_date'])) : '-',
         		'VNO_RMD'     	=> $this->get_medical_record_id($rs->fields['pid']),
         		'VNAMA_PASIEND'	=> $rs->fields['nama_pasien'],
@@ -2544,6 +2553,9 @@ function sub_report_lab_rujukan($base)
 			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
 		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
 
+		$rs_period = $base->dbQuery("SELECT 'Tgl Konfirmasi' as name, 1 as id UNION ALL SELECT 'Tgl Order' as name, 2 as id ORDER BY id");
+		$cb_period = $rs_period->getMenu2('period', $period, false, false, 0, 'id="period" class="textbox"');
+
         $this->_infors($base, $tpl);
 		$tpl->assign(array(
 			'TITLE'			=> $base->getLang('Laporan Order Laboratorium Detail'),
@@ -2578,6 +2590,7 @@ function sub_report_lab_rujukan($base)
 			'SID'			=> MYSID,
 
 			'CB_FT' => $cb_ft,
+			'CB_PERIOD' => $cb_period,
 			'FIRM_TYPE' => $base->getLang('Cara Bayar'),
 		));
 
