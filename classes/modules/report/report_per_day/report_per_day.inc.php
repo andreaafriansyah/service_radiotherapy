@@ -1804,7 +1804,7 @@ class report_per_day extends modules
 		} 
 
     $sql = "SELECT a.kode_reg,a.no_reg,b.name_real as nama_pasien,(CASE WHEN b.sex = 'f' THEN 'P' ELSE 'L' END) as jk,
-						AGE(b.date_birth) as usia, COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp) as alamat,c.name_formal as dept,get_doctor_name(a.doctor_id) as dokter,
+						AGE(b.date_birth) as usia, COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp) as alamat,c.name_formal as dept,i.name_real as dokter,
 						STRING_AGG(DISTINCT e.kode||' - '||e.nama,'<br>') as diag_utama,
 						STRING_AGG(DISTINCT g.kode||' - '||g.nama,'<br>') as diag_tambahan
 						, format_rm(a.pid) AS no_rm, COALESCE(h.ifirm_name, 'UMUM') AS ifirm_name
@@ -1816,6 +1816,7 @@ class report_per_day extends modules
 						LEFT JOIN patient_icd f ON (a.regpid = f.regpid AND f.is_utama IS NOT TRUE)
 						LEFT JOIN icd10 g ON (f.icdid = g.icdid)
 						LEFT JOIN insurance_firm h ON (a.ifirm_id = h.ifirm_id)
+						LEFT JOIN person i ON (a.doctor_id = i.pid)
 						WHERE 1=1 $add_sql2 
 						GROUP BY a.kode_reg,a.no_reg,b.name_real,b.sex,a.doctor_id,b.date_birth,COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp),
 						c.name_formal, a.pid, h.ifirm_name";
