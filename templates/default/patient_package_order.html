@@ -112,7 +112,12 @@ function pilih_item()
                           var satuan_dosis = hasil[1].list_satuan.split(':::');
                           satuan_dosis = satuan_dosis[1] != '' ? satuan_dosis[1] : '';
 
-                          window.opener.addItem(hasil[1].kode_brg,hasil[1].nama_brg,hasil[1].kode_satuan,'','','','','',hasil[1].dosis +' '+ satuan_dosis,'',hasil[1].harga,hasil[1].zat_aktif,hasil[1].zat_aktif2,hasil[1].is_fornas, hasil[1].route, hasil[1].instruksi_tambahan,'','','','',-1,-1,'', 'checked', ppid, jml_order);
+													// console.log(hasil[1]?.kel_brg);
+
+													hasil[1].signa_free = (hasil[1]?.kel_brg != 'OBAT') ? 'S.U.C' : '';
+													console.log('src signa_free: ', hasil[1].signa_free);
+
+                          window.opener.addItem(hasil[1].kode_brg,hasil[1].nama_brg,hasil[1].kode_satuan,'','','','','',hasil[1].dosis +' '+ satuan_dosis,hasil[1]?.signa_free,hasil[1].harga,hasil[1].zat_aktif,hasil[1].zat_aktif2,hasil[1].is_fornas, hasil[1].route, hasil[1].instruksi_tambahan,'','','','',-1,-1,'', 'checked', ppid, jml_order);
                       }
                       else
                       {
