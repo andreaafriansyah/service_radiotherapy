@@ -18944,6 +18944,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		$pid = $this->get_var('pid');
 		$noreg = $this->get_var('noreg');
     //$base->db->debug = true;
+
+		$ftid = @intval($this->get_var('ftid'));
     
     $dates = $this->getDateRange(); 
     $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
@@ -18963,6 +18965,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     $addsql .= ($doctor_id != '') ? " AND a.doctor_id = ".$doctor_id."" : "";
 	$addsql .= ($pid != '') ? " AND b.pid = ".$pid."" : "";
 	$addsql .= ($noreg != '') ? " AND b.no_reg = '".$noreg."'" : "";
+
+		if ($ftid) {
+			if ($ftid == -1) {
+				$addsql .=" AND b.ifirm_id IS NULL ";
+			} else {
+				$addsql .=" AND bb.ftid = {$ftid} ";
+			}
+		}
 		
     $sql = "SELECT a.bpid, a.description, a.regpid, a.doctor_id, a.input_date, a.amount, a.discount, (a.amount + a.discount + a.potongan) as real_amount,
             	c.name_real, format_rm(b.pid) as rm, b.no_reg, b.reg_date, b.discharge_date, e.name_real as nama_dr, d.bill_date, a.modify_id as create_id,
@@ -18970,9 +18980,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
               END AS disc_type
+							, bb.type_name
             FROM bill_patient_row a
 									LEFT JOIN person e ON a.doctor_id=e.pid 
-								, regpatient b, person c, bill_patient d
+								, regpatient b
+									LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
+									LEFT JOIN firm_type bb ON ba.ftid = bb.ftid
+								, person c, bill_patient d
             WHERE a.regpid=b.regpid AND b.pid=c.pid AND a.bpid=d.bpid AND a.bill_type <> 'n'  AND a.discount > 0
               AND DATE(d.bill_date) BETWEEN '".$dates['start']."' AND '".$dates['end']."' ".$addsql."
             ORDER BY bpid, regpid";
@@ -19005,6 +19019,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         'VDIBAYAR'  => ($this->get_var('is_excel') == 1) ? $rs->fields['amount'] : $this->format_money($base, $rs->fields['amount']),
         'VNAMA_DR'  => $rs->fields['nama_dr'],
         'VBILL_DATE'  => $d->dbtstamp2string($rs->fields['bill_date']),
+        'VTYPE_NAME'=> $rs->fields['type_name'],
       ));
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
@@ -19014,6 +19029,10 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     	
  	  $rs_doc = $base->dbquery("SELECT  a.nama,a.pid,lower(a.nama) FROM  list_dokter a order by a.nama");
 		$cb_doc = $rs_doc->getMenu2('doctor_id', $doctor_id,true,false);
+
+		$rs_ft = $base->dbquery("SELECT 'Pribadi', -1 UNION ALL
+			SELECT type_name, ftid FROM firm_type WHERE ftid IN (1,2,3)");
+		$cb_ft = $rs_ft->getMenu2('ftid', $ftid, true, false, 0, 'id="ftid" class="textbox"');
     
     $tpl->assign(array(
       'sdate' => $sdate,
@@ -19072,6 +19091,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'VTOTBAYAR' => $this->format_money($base,$totbayar),
       'VPID'	=> $this->get_var('pid'),
       'VNOREG'	=> $this->get_var('noreg'),
+			'CB_FTID' => $cb_ft,
     ));
     
     $this->tpl = $tpl;

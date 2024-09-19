@@ -1,4 +1,30 @@
 <!-- B: kasir_laporan_diskon.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('[name="doctor_id"]').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
 
 <script type="text/javascript">
     function otorisasi (id)
@@ -69,6 +95,12 @@
                     <input type="text" name="pid" id="pid" value="{VPID}">
                 </div>
             </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>{{Cara Bayar}}</label>
+                    {CB_FTID}
+                </div>
+            </fieldset>
         </div>
         <footer>
             <input class="btn btn-default" type="button" name="excel"  value="SImpan Ke Excel" onclick="otorisasi('excel_laporan_diskon');" />
@@ -84,6 +116,7 @@
                 <th>{NAMA_PASIEN}</th>
                 <th>{NOREG}</th>
                 <th>{NAMA_DR}</th>
+                <th>{{Cara Bayar}}</th>
                 <th>{REGDATE}</th>
                 <th>{DISCHARGE_DATE}</th>
                 <th>{BILL_DATE}</th>
@@ -103,6 +136,7 @@
                 <td>{VNAMA_PASIEN}</td>
                 <td align="center">{VNOREG}</td>
                 <td>{VNAMA_DR}</td>
+                <td align="center">{VTYPE_NAME}</td>
                 <td align="center">{VREGDATE}</td>
                 <td align="center">{VDISCHARGE_DATE}</td>
                 <td align="center">{VBILL_DATE}</td>
@@ -117,7 +151,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="10">Total :</td>
+                <td colspan="11">Total :</td>
                 <td>Total :</td>
                 <td align="right">{VTOTHARGA}</td>
                 <td align="right">{VTOTDISC}</td>

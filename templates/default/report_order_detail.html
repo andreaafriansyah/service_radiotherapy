@@ -16,6 +16,7 @@
 		$link += "&jenis_pasien="+frm.jenis_pasien.value;
 		$link += "&room_id="+frm.room_id.value;
 		$link += "&ftid="+frm.ftid.value;
+		$link += "&period="+frm.period.value;
 
 		if (type == 1) {
 			$link += "&is_excel=yes";
@@ -90,6 +91,12 @@
 					{CB_FT}
 				</div>
 			</fieldset>
+			<fieldset class="sxt">
+        <div>
+          <label>{{Periode Berdasarkan}}</label>
+          {CB_PERIOD}
+        </div>
+      </fieldset>
 		</div>
 		<footer>
 			<input class="btn btn-default" type="button" name="xls" id="xls" value="SIMPAN KE EXCEL" onclick="do_printxls(1);" />
@@ -103,6 +110,7 @@
 			<tr>
 				<th width="3%">No</th>
 				<th width="9%">{TGL_ORDER}</th>
+				<th width="9%">Tgl. Konf. Kedatangan</th>
 				<th width="3%">{NO_RM}</th>
 				<th width="10%">{NAMA_PASIEN}</th>
 				<th width="3%">{NO_REG}</th>
@@ -121,6 +129,7 @@
 			<tr>
 				<td align="center">{VNO}</td>
 				<td align="center">{VTGL_ORDER}</td>
+				<td align="center">{VTGL_KONFIRMASI_DATANG}</td>
 				<td align="center">{VNO_RMD}</td>
 				<td>{VNAMA_PASIEND}</td>
 				<td align="center">{VNO_REGD}</td>
