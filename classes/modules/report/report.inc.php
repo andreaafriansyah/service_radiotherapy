@@ -18488,7 +18488,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 			$tpl->assign('row' , '<tr align="center"><td colspan="14">'.$base->getLang('Data Tidak Ditemukan').'</td></tr>');
 			 $tpl->assign('PREVNEXT',"");
     }
-	$save_to_excel = '<input type="button" class="btn btn-default" value="Ekspor Ke Excel" onClick="window.location.replace(\'print_no_style.php?mod=rekap_rajal_rujuk&cmd=act&tgl1='.$this->get_var('tgl1').'&tgl2='.$this->get_var('tgl1').'&is_excel=1&'.MYSID.'\');"  class="buttons">';
+	$save_to_excel = '<input type="button" class="btn btn-default" value="Ekspor Ke Excel" onClick="window.location.replace(\'print_no_style.php?mod=rekap_rajal_rujuk&cmd=act&tgl1='.$this->get_var('tgl1').'&tgl2='.$this->get_var('tgl2').'&is_excel=1&'.MYSID.'\');"  class="buttons">';
 		
 	$tpl->assign(array(
 	'EXCEL'		=> $save_to_excel,
