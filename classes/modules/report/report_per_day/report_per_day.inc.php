@@ -1763,11 +1763,12 @@ class report_per_day extends modules
 
 	function sub_report_indeks_penyakit($base) /*{{{*/
   {
-  //   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dp = new dateparse;
     $is_print = $this->get_var('is_print');
     $is_excel = $this->get_var('is_excel');
+    $is_pivot = $this->get_var('is_pivot');
 
     if ($is_print == 't') {
       $tpl = $base->_get_tpl('report_indeks_penyakit_prn.html');
@@ -1803,11 +1804,18 @@ class report_per_day extends modules
 			$add_sql2 .= " AND d.icdid = $icdid";
 		} 
 
+		if ($is_pivot != 't') {
+			$addSELECT = "STRING_AGG(DISTINCT e.kode||' - '||e.nama,'<br>') as diag_utama,
+				STRING_AGG(DISTINCT g.kode||' - '||g.nama,'<br>') as diag_tambahan";
+		} else {
+			$addSELECT = "array_to_json(array_remove(array_agg(DISTINCT e.kode||' - '||e.nama), NULL)) as diag_utama,
+				array_to_json(array_remove(array_agg(DISTINCT g.kode||' - '||g.nama), NULL)) as diag_tambahan";
+		}
+
     $sql = "SELECT a.kode_reg,a.no_reg,b.name_real as nama_pasien,(CASE WHEN b.sex = 'f' THEN 'P' ELSE 'L' END) as jk,
-						AGE(b.date_birth) as usia, COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp) as alamat,c.name_formal as dept,get_doctor_name(a.doctor_id) as dokter,
-						STRING_AGG(DISTINCT e.kode||' - '||e.nama,'<br>') as diag_utama,
-						STRING_AGG(DISTINCT g.kode||' - '||g.nama,'<br>') as diag_tambahan
+						AGE(b.date_birth) as usia, COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp) as alamat,c.name_formal as dept,i.name_real as dokter,
 						, format_rm(a.pid) AS no_rm, COALESCE(h.ifirm_name, 'UMUM') AS ifirm_name
+						$addSELECT
 						FROM regpatient a
 						JOIN person b ON (a.pid = b.pid)
 						JOIN department c ON (a.current_dept_nr = c.did)
@@ -1816,9 +1824,9 @@ class report_per_day extends modules
 						LEFT JOIN patient_icd f ON (a.regpid = f.regpid AND f.is_utama IS NOT TRUE)
 						LEFT JOIN icd10 g ON (f.icdid = g.icdid)
 						LEFT JOIN insurance_firm h ON (a.ifirm_id = h.ifirm_id)
+						LEFT JOIN person i ON (a.doctor_id = i.pid)
 						WHERE 1=1 $add_sql2 
-						GROUP BY a.kode_reg,a.no_reg,b.name_real,b.sex,a.doctor_id,b.date_birth,COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp),
-						c.name_formal, a.pid, h.ifirm_name";
+						GROUP BY a.kode_reg,a.no_reg,b.name_real,b.sex,a.doctor_id,b.date_birth,COALESCE(b.addr_str,b.addr_str1),c.name_formal";
 
     if ($is_print == 't')
     {
@@ -1865,21 +1873,39 @@ class report_per_day extends modules
      	 $usia = str_replace('mon','bulan',$usia);
      	 $usia = str_replace('day','hari',$usia);
 
-        $tpl->assignDynamic('row', array(
-          'NO'          => $i++,
-         	'VNOREG'          => $rs->fields['kode_reg'].'#'.$rs->fields['no_reg'],
-          'VNORM'          => $rs->fields['no_rm'],
-          'VNAMA_PASIEN'          => $rs->fields['nama_pasien'],
-          'VJK'          => $rs->fields['jk'],
-          'VUSIA'          => $usia,
-          'VALAMAT'          => $rs->fields['alamat'],
-          'VPOLI'          => $rs->fields['dept'],
-          'VDOKTER'          => $rs->fields['dokter'],
-          'VDIAG_UTAMA'          => $rs->fields['diag_utama'],
-          'VDIAG_TAMBAHAN'          => $rs->fields['diag_tambahan'],	 
-          'VIFIRM_NAME'          => $rs->fields['ifirm_name'],
-        ));
-        $tpl->parseConcatDynamic('row');
+			 $assign_data = array(
+				'NO'          => $i++,
+				'VNOREG'          => $rs->fields['kode_reg'].'#'.$rs->fields['no_reg'],
+				'VNORM'          => $rs->fields['no_rm'],
+				'VNAMA_PASIEN'          => $rs->fields['nama_pasien'],
+				'VJK'          => $rs->fields['jk'],
+				'VUSIA'          => $usia,
+				'VALAMAT'          => $rs->fields['alamat'],
+				'VPOLI'          => $rs->fields['dept'],
+				'VDOKTER'          => $rs->fields['dokter'],
+				'VDIAG_UTAMA'          => $rs->fields['diag_utama'],
+				'VDIAG_TAMBAHAN'          => $rs->fields['diag_tambahan'],	 
+			 );
+
+				if ($is_pivot == 't') {
+					$diag_utama = json_decode($rs->fields['diag_utama'], true);
+					$diag_tambahan = json_decode($rs->fields['diag_tambahan'], true);
+					if (count($diag_utama) > count($diag_tambahan)) {
+						$rowd = count($diag_utama);
+					} else {
+						$rowd = count($diag_tambahan);
+					}
+
+					for ($i = 0; $i < $rowd; $i++) {
+						$assign_data['VDIAG_UTAMA'] = $diag_utama[$i];
+						$assign_data['VDIAG_TAMBAHAN'] = $diag_tambahan[$i];
+						$tpl->assignDynamic('row', $assign_data);
+						$tpl->parseConcatDynamic('row');
+					}
+				} else {
+					$tpl->assignDynamic('row', $assign_data);
+					$tpl->parseConcatDynamic('row');
+				}
         $rs->moveNext();
       }
     }

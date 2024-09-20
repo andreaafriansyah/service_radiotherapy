@@ -23372,7 +23372,7 @@ function ubah(tipe)
                             (CASE WHEN a.gttid IN (4,15,21) THEN b.other_id
                               WHEN a.gttid = 75 THEN d.coid 
                               WHEN a.gttid IN (63) then c.coid
-                            ELSE NULL END) AS ifirm_id, c.myamount as amount_migrasi,(CASE WHEN a.gttid = 63 THEN a.reff_date ELSE c.duedate END) AS manual_duedate, (CASE WHEN a.gttid = 63 THEN a.trans_date ELSE c.mydate END) AS tgl_manual, COALESCE(c.invoice_num,a.recurring_note) as invoice_num
+                            ELSE NULL END) AS ifirm_id, c.myamount as amount_migrasi,(CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN a.reff_date ELSE c.duedate END) AS manual_duedate, (CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN a.trans_date ELSE c.mydate END) AS tgl_manual, COALESCE(c.invoice_num,a.recurring_note) as invoice_num
 														FROM gl_trans a
                         JOIN gl_transdetail b ON a.gltid = b.gltid
                         LEFT JOIN gl_ap_ar c on  (CASE WHEN a.gttid=63 THEN a.reff_id ELSE b.subid END =c.gaaid AND c.mytype=105)
