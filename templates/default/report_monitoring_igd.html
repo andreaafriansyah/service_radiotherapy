@@ -88,63 +88,111 @@
 	<table width="100%" id="list_data" class="typ1 strp">
 		<thead>
 			<tr align="center">
-				<th width="5px">No</th>
-				<th>No Registrasi</th>
-				<th>Nama Pasien</th>
-				<th>No MR</th>
-				<th>Guarantor</th>
-				<th>Tanggal Registrasi</th>
-				<th>Jam Triage</th>
-				<th>Kriteria Triage</th>
-				<th>Jam Registrasi IGD</th>
-				<th>Jam Isi Asesmen Dokter</th>
-				<th>Tanggal Order Lab</th>
-				<th>Jam Order Lab</th>
-				<th>Acc Order Lab (Jaminan)	</th>
-				<th>Jam Mulai Pemeriksaan Lab</th>
-				<th>Jam Hasil Pemeriksaan Lab</th>
-				<th>Tanggal Order Radiologi</th>
-				<th>Jam Order Radiologi</th>
-				<th>Acc Order Radiologi (Jaminan)</th>
-				<th>Jam Mulai Pemeriksaan Radiologi</th>
-				<th>Jam Hasil Pemeriksaan Radiologi</th>
-				<th>Jam Order Resep</th>
-				<th>Jam Selesai Resep</th>
-				<th>Jam Dapat Pengantar Rawat Inap / Info Boleh Pulang</th>
-				<th>Jam Registrasi Rawat Inap (Jika Ada)</th>
-				<th>Ruangan Registrasi Rawat Inap</th>
-				<th>Jam Merge Transaksi Rawat Inap / Close Billing Igd</th>
+				<th rowspan="2" width="5px">No</th>
+				<th rowspan="2">No Registrasi</th>
+				<th rowspan="2">Nama Pasien</th>
+				<th rowspan="2">No MR</th>
+				<th rowspan="2">Guarantor</th>
+				<th colspan="2">Waktu Registrasi</th>
+				<th colspan="2">Waktu Triage</th>
+				<th rowspan="2">Kriteria Triage</th>
+				<th colspan="2">Waktu Isi Asesmen Dokter</th>
+				<th colspan="2">Waktu Order Lab</th>
+				<th colspan="2">Waktu Acc Order Lab (Jaminan)	</th>
+				<th colspan="2">Waktu Mulai Pemeriksaan Lab</th>
+				<th colspan="2">Waktu Hasil Pemeriksaan Lab</th>
+				<th colspan="2">Waktu Order Radiologi</th>
+				<th colspan="2">Waktu Acc Order Radiologi (Jaminan)</th>
+				<th colspan="2">Waktu Mulai Pemeriksaan Radiologi</th>
+				<th colspan="2">Waktu Hasil Pemeriksaan Radiologi</th>
+				<th colspan="2">Waktu Order Resep</th>
+				<th colspan="2">Waktu Selesai Resep</th>
+				<th colspan="2">Waktu Dapat Pengantar Rawat Inap / Info Boleh Pulang</th>
+				<th colspan="2">Waktu Registrasi Rawat Inap (Jika Ada)</th>
+				<th rowspan="2">Ruangan Registrasi Rawat Inap</th>
+				<th colspan="2">Waktu Merge Transaksi Rawat Inap / Close Billing Igd</th>
+				<th rowspan="2">DPJP IGD</th>
+				<th rowspan="2">DPJP Rawat Inap</th>
+			</tr>
+			<tr>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
+				<th>Tanggal</th>
+				<th>Jam</th>
 			</tr>
 		</thead>
 		<tbody>
 			<!-- BEGIN DYNAMIC BLOCK: row -->
 			<tr>
-				<td align="center">{VNO}</td>
-				<td align="center">{VNO_REGISTRASI}</td>
-				<td>{VNAMA_PASIEN}</td>
-				<td align="center">{VNO_MR}</td>
-				<td>{VGUARANTOR}</td>
-				<td align="center">{VTANGGAL_REGISTRASI}</td>
-				<td align="center">{VJAM_TRIAGE}</td>
-				<td>{VKRITERIA_TRIAGE}</td>
-				<td align="center">{VJAM_REGISTRASI_IGD}</td>
-				<td>{VJAM_ISI_ASESMEN_DOKTER}</td>
-				<td align="center">{VTANGGAL_ORDER_LAB}</td>
-				<td>{VJAM_ORDER_LAB}</td>
-				<td>{VACC_ORDER_LAB_JAMINAN}</td>
-				<td>{VJAM_MULAI_PEMERIKSAAN_LAB}</td>
-				<td>{VJAM_HASIL_PEMERIKSAAN_LAB}</td>
-				<td>{VTANGGAL_ORDER_RADIOLOGI}</td>
-				<td>{VJAM_ORDER_RADIOLOGI}</td>
-				<td>{VACC_ORDER_RADIOLOGI_JAMINAN}</td>
-				<td>{VJAM_MULAI_PEMERIKSAAN_RADIOLOGI}</td>
-				<td>{VJAM_HASIL_PEMERIKSAAN_RADIOLOGI}</td>
-				<td>{VJAM_ORDER_RESEP}</td>
-				<td>{VJAM_SELESAI_RESEP}</td>
-				<td>{VJAM_DAPAT_PENGANTAR_RAWAT_INAP_INFO_BOLEH_PULANG}</td>
-				<td>{VJAM_REGISTRASI_RAWAT_INAP_JIKA_ADA}</td>
-				<td>{VRUANGAN_REGISTRASI_RAWAT_INAP}</td>
-				<td>{VJAM_MERGE_TRANSAKSI_RAWAT_INAP_CLOSE_BILLING_IGD}</td>
+				<td align="center">{no}</td>
+				<td align="center">{no_reg}</td>
+				<td>{name_real}</td>
+				<td align="center">{norm}</td>
+				<td align="center">{ifirm_name}</td>
+				<td align="center">{reg_date}</td>
+				<td align="center">{reg_time}</td>
+				<td align="center">{triage_date}</td>
+				<td align="center">{triage_time}</td>
+				<td align="center">{kriteria_triage}</td>
+				<td align="center">{assesment_date}</td>
+				<td align="center">{assesment_time}</td>
+				<td align="center">{lab_order_date}</td>
+				<td align="center">{lab_order_time}</td>
+				<td align="center">{lab_acc_upj_date}</td>
+				<td align="center">{lab_acc_upj_time}</td>
+				<td align="center">{lab_confirm_date}</td>
+				<td align="center">{lab_confirm_time}</td>
+				<td align="center">{lab_finish_date}</td>
+				<td align="center">{lab_finish_time}</td>
+				<td align="center">{rad_order_date}</td>
+				<td align="center">{rad_order_time}</td>
+				<td align="center">{rad_acc_upj_date}</td>
+				<td align="center">{rad_acc_upj_time}</td>
+				<td align="center">{rad_confirm_date}</td>
+				<td align="center">{rad_confirm_time}</td>
+				<td align="center">{rad_finish_date}</td>
+				<td align="center">{rad_finish_time}</td>
+				<td align="center">{resep_order_date}</td>
+				<td align="center">{resep_order_time}</td>
+				<td align="center">{resep_finish_date}</td>
+				<td align="center">{resep_finish_time}</td>
+				<td align="center">{pengantar_pulang_date}</td>
+				<td align="center">{pengantar_pulang_time}</td>
+				<td align="center">{ranap_date}</td>
+				<td align="center">{ranap_time}</td>
+				<td align="center">{ranap_room}</td>
+				<td align="center">{discharge_date}</td>
+				<td align="center">{discharge_time}</td>
+				<td align="center">{dpjp_igd}</td>
+				<td align="center">{dpjp_ranap}</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
 		</tbody>
