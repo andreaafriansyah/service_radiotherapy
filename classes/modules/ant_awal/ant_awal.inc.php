@@ -3765,7 +3765,7 @@ class ant_awal extends Modules
             $waktu_checkin = date('d M Y H:i:s',@intval($rs->fields['checkin_time_jkn'])/1000);
           }elseif($rs->fields['is_checkin_jkn_manual'] == 't'){
             $data_ser = unserialize($rs->fields['data_checkin_jkn_manual']);
-            $status_checkin = 'Check-In Manual<br><b>['.$base->dbGetOne("SELECT get_name(".@intval($data_ser['user_checkin']).")").']</b>';
+            $status_checkin = 'Check-In Manual<br style="mso-data-placement:same-cell;"><b>['.$base->dbGetOne("SELECT get_name(".@intval($data_ser['user_checkin']).")").']</b>';
             $waktu_checkin = date('d M Y H:i:s',@intval($data_ser['waktu_checkin'])/1000);
             $ket_checkin = $data_ser['alasan_checkin'];
           }

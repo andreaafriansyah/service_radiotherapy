@@ -1814,7 +1814,7 @@ class report_per_day extends modules
 
     $sql = "SELECT a.kode_reg,a.no_reg,b.name_real as nama_pasien,(CASE WHEN b.sex = 'f' THEN 'P' ELSE 'L' END) as jk,
 						AGE(b.date_birth) as usia, COALESCE(NULLIF(b.addr_str, ''),NULLIF(b.addr_str1, ''),b.addr_ktp) as alamat,c.name_formal as dept,i.name_real as dokter,
-						, format_rm(a.pid) AS no_rm, COALESCE(h.ifirm_name, 'UMUM') AS ifirm_name
+						format_rm(a.pid) AS no_rm, COALESCE(h.ifirm_name, 'UMUM') AS ifirm_name,
 						$addSELECT
 						FROM regpatient a
 						JOIN person b ON (a.pid = b.pid)
@@ -1826,7 +1826,7 @@ class report_per_day extends modules
 						LEFT JOIN insurance_firm h ON (a.ifirm_id = h.ifirm_id)
 						LEFT JOIN person i ON (a.doctor_id = i.pid)
 						WHERE 1=1 $add_sql2 
-						GROUP BY a.kode_reg,a.no_reg,b.name_real,b.sex,a.doctor_id,b.date_birth,COALESCE(b.addr_str,b.addr_str1),c.name_formal";
+						GROUP BY a.kode_reg,a.no_reg,b.name_real,b.sex,a.doctor_id,b.date_birth,COALESCE(b.addr_str,b.addr_str1),c.name_formal,b.pid,i.pid,a.pid,h.ifirm_id";
 
     if ($is_print == 't')
     {
@@ -1885,6 +1885,7 @@ class report_per_day extends modules
 				'VDOKTER'          => $rs->fields['dokter'],
 				'VDIAG_UTAMA'          => $rs->fields['diag_utama'],
 				'VDIAG_TAMBAHAN'          => $rs->fields['diag_tambahan'],	 
+				'VIFIRM_NAME' => $rs->fields['ifirm_name'],
 			 );
 
 				if ($is_pivot == 't') {

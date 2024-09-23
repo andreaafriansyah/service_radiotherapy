@@ -396,31 +396,34 @@ Class report_rawat_inap extends report
 		if ($ifirm_id > 0) $addSQL .= " AND a.ifirm_id = $ifirm_id";
 
 		$sql = "SELECT a.regpid, b.pid, a.no_reg, b.name_real, format_rm(b.pid) AS norm, c.ifirm_id, COALESCE(c.ifirm_name, 'UMUM') AS ifirm_name,
-				a.reg_date::timestamp(0), NULL AS jam_triage, NULL AS kriteria_triage, NULL AS jam_asesmen, d.order_date::timestamp(0) AS lab_order_date,
-				MAX(f.confirm_date)::timestamp(0) AS lab_acc_upj, d.tgl_konfirm::timestamp(0) AS lab_confirm_date, d.finish_date::timestamp(0) AS lab_finish_date,
-				g.tgl_order::timestamp(0) AS rad_order_date, MAX(i.confirm_date)::timestamp(0) AS rad_acc_upj, g.tgl_konfirm::timestamp(0) AS rad_confirm_date,
+				a.reg_date::timestamp(0), NULL AS triage_date, NULL AS kriteria_triage, NULL AS assesment_date, d.order_date::timestamp(0) AS lab_order_date,
+				MAX(f.confirm_date)::timestamp(0) AS lab_acc_upj_date, d.tgl_konfirm::timestamp(0) AS lab_confirm_date, d.finish_date::timestamp(0) AS lab_finish_date,
+				g.tgl_order::timestamp(0) AS rad_order_date, MAX(i.confirm_date)::timestamp(0) AS rad_acc_upj_date, g.tgl_konfirm::timestamp(0) AS rad_confirm_date,
 				g.tgl_selesai::timestamp(0) AS rad_finish_date, j.tanggal::timestamp(0) AS resep_order_date, k.tanggal::timestamp(0) AS resep_finish_date,
-				NULL AS pengantar_pulang_date, m.reg_date::timestamp(0) AS ranap_date, n.room_prefix AS ranap_room, a.discharge_date::timestamp(0)
+				NULL AS pengantar_pulang_date, m.reg_date::timestamp(0) AS ranap_date, n.room_prefix AS ranap_room, a.discharge_date::timestamp(0),
+				l.name_real AS dpjp_igd, o.name_real AS dpjp_ranap
 			FROM regpatient a
 			INNER JOIN person b ON a.pid = b.pid
 			LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
 			LEFT JOIN laboratory_order_chem d ON a.regpid = d.regpid
-			LEFT JOIN laboratory_order_chem da ON a.regpid = da.regpid AND d.locid < da.locid
+			LEFT JOIN laboratory_order_chem da ON a.regpid = da.regpid AND d.locid > da.locid
 			LEFT JOIN laboratory_order_chem_detail e ON d.locid = e.locid
 			LEFT JOIN bill_patient_row f ON e.lodid = f.bill_id AND f.bphid = 4
 			LEFT JOIN radiologi_order_mst g ON a.regpid = g.regpid
-			LEFT JOIN radiologi_order_mst ga ON a.regpid = ga.regpid AND g.romid < ga.romid
+			LEFT JOIN radiologi_order_mst ga ON a.regpid = ga.regpid AND g.romid > ga.romid
 			LEFT JOIN radiologi_order h ON g.romid = h.romid
 			LEFT JOIN bill_patient_row i ON h.romid = i.bill_id AND f.bphid = 5
 			LEFT JOIN transaksi_daily j ON a.regpid = j.noreg
-			LEFT JOIN transaksi_daily ja ON a.regpid = ja.noreg AND j.kode_trans < ja.kode_trans
+			LEFT JOIN transaksi_daily ja ON a.regpid = ja.noreg AND j.kode_trans > ja.kode_trans
 			LEFT JOIN transaksi k ON j.kode_trans = k.kode_trans_daily
+			LEFT JOIN person l ON a.doctor_id = l.pid
 			LEFT JOIN regpatient m ON a.regpid = m.referral_registration
 			LEFT JOIN vhotel_allbed n ON m.current_bed_nr = n.hbid
+			LEFT JOIN person o ON m.doctor_id = o.pid
 			WHERE 1=1
 				AND a.current_dept_nr = 18
 				$addSQL
-			GROUP BY a.regpid, b.pid, c.ifirm_id, d.locid, g.romid, j.kode_trans, k.kode_trans, m.regpid, n.room_prefix
+			GROUP BY a.regpid, b.pid, c.ifirm_id, d.locid, g.romid, j.kode_trans, k.kode_trans, l.pid, m.regpid, n.room_prefix, o.pid
 			HAVING 1=1
 				AND count(da.locid) < 1
 				AND count(ga.romid) < 1
@@ -447,45 +450,29 @@ Class report_rawat_inap extends report
 
 		$no = 1;
 		while (!$rs->EOF) {
-			if ($rs->fields['lab_order_date'] != '') {
-				$rs->fields['lab_order_time'] = date('H:i', strtotime($rs->fields['lab_order_date']));
-				$rs->fields['lab_order_date'] = date('Y-m-d', strtotime($rs->fields['lab_order_date']));
-				if ($rs->fields['ifirm_id'] != '') $rs->fields['lab_acc_upj'] = $dp->dbtstamp2string($rs->fields['lab_acc_upj']);
+			if ($rs->fields['ifirm_id'] == '') {
+				$rs->fields['lab_acc_upj_date'] = '';
+				$rs->fields['rad_acc_upj_date'] = '';
 			}
 
-			if ($rs->fields['rad_order_date'] != '') {
-				$rs->fields['rad_order_time'] = date('H:i', strtotime($rs->fields['rad_order_date']));
-				$rs->fields['rad_order_date'] = date('Y-m-d', strtotime($rs->fields['rad_order_date']));
-				if ($rs->fields['ifirm_id'] != '') $rs->fields['rad_acc_upj'] = $dp->dbtstamp2string($rs->fields['rad_acc_upj']);
+			$pemisahan = array(
+				'reg_date', 'triage_date', 'assesment_date',
+				'lab_order_date', 'lab_acc_upj_date', 'lab_confirm_date', 'lab_finish_date',
+				'rad_order_date', 'rad_acc_upj_date', 'rad_confirm_date', 'rad_finish_date',
+				'resep_order_date', 'resep_finish_date',
+				'pengantar_pulang_date', 'ranap_date', 'discharge_date',
+			);
+			foreach($pemisahan as $field) {
+				$rs->fields[str_replace('date', 'time', $field)] = '';
+				if ($rs->fields[$field] != '') {
+					$rs->fields[str_replace('date', 'time', $field)] = date('H:i', strtotime($rs->fields[$field]));
+					$rs->fields[$field] = date('Y-m-d', strtotime($rs->fields[$field]));
+				}
 			}
 
+			$tpl->assignDynamic('row', $rs->fields);
 			$tpl->assignDynamic('row', array(
-				'VNO' => $no++,
-				'VNO_REGISTRASI' => $rs->fields['no_reg'],
-				'VNAMA_PASIEN' => $rs->fields['name_real'],
-				'VNO_MR' => $rs->fields['norm'],
-				'VGUARANTOR' => $rs->fields['ifirm_name'],
-				'VTANGGAL_REGISTRASI' => date('Y-m-d', strtotime($rs->fields['reg_date'])),
-				'VJAM_TRIAGE' => NULL,
-				'VKRITERIA_TRIAGE' => NULL,
-				'VJAM_REGISTRASI_IGD' => date('H:i', strtotime($rs->fields['reg_date'])),
-				'VJAM_ISI_ASESMEN_DOKTER' => NULL,
-				'VTANGGAL_ORDER_LAB' => $rs->fields['lab_order_date'],
-				'VJAM_ORDER_LAB' => $rs->fields['lab_order_time'],
-				'VACC_ORDER_LAB_JAMINAN' => $rs->fields['lab_acc_upj'],
-				'VJAM_MULAI_PEMERIKSAAN_LAB' => $rs->fields['lab_confirm_date'],
-				'VJAM_HASIL_PEMERIKSAAN_LAB' => $rs->fields['lab_finish_date'],
-				'VTANGGAL_ORDER_RADIOLOGI' => $rs->fields['rad_order_date'],
-				'VJAM_ORDER_RADIOLOGI' => $rs->fields['rad_order_time'],
-				'VACC_ORDER_RADIOLOGI_JAMINAN' => $rs->fields['rad_acc_upj'],
-				'VJAM_MULAI_PEMERIKSAAN_RADIOLOGI' => $rs->fields['rad_confirm_date'],
-				'VJAM_HASIL_PEMERIKSAAN_RADIOLOGI' => $rs->fields['rad_finish_date'],
-				'VJAM_ORDER_RESEP' => $rs->fields['resep_order_date'],
-				'VJAM_SELESAI_RESEP' => $rs->fields['resep_finish_date'],
-				'VJAM_DAPAT_PENGANTAR_RAWAT_INAP_INFO_BOLEH_PULANG' => NULL,
-				'VJAM_REGISTRASI_RAWAT_INAP_JIKA_ADA' => $rs->fields['ranap_date'],
-				'VRUANGAN_REGISTRASI_RAWAT_INAP' => $rs->fields['ranap_room'],
-				'VJAM_MERGE_TRANSAKSI_RAWAT_INAP_CLOSE_BILLING_IGD' => $rs->fields['discharge_date'],
+				'no' => $no++,
 			));
 			$tpl->parseConcatDynamic('row');
 

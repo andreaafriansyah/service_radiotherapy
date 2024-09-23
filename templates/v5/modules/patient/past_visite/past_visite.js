@@ -183,7 +183,7 @@ var pastVisite = {
 	      	"render": function( data, type, row, meta ) {
 
 	      		var arr = row[2].split('|');
-	      		var pulang = row[6].split('|');
+	      		var pulang = row[8].split('|');
 	      		var regpid = arr[0];
 	      		var regnum = arr[1];
 	      		var is_inp = arr[2];

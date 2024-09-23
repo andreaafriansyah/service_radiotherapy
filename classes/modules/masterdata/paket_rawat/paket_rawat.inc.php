@@ -793,6 +793,7 @@ class paket_rawat extends masterdata
     
     // combo group dan kelas
     $sql_cb = "select fgname,fgid from firm_group ".(($fgid==3) ? 'where fgid = 3' : 'where fgid <> 3')." order by fgid";
+		$sql_cb = "select fgname,fgid from firm_group  order by fgid";
     $rs_cb = $base->dbquery($sql_cb);
     $cmbfg = $rs_cb->getmenu2('fgid',$fgid,false,false,0,'id="fgid" class="textbox" onchange="window.location.replace(\'?mod=paket_rawat&cmd=paket_detail&prid='.$prid.'&umum='.$umum.'&fgid=\'+document.getElementById(\'fgid\').value+\'&hcid=\'+document.getElementById(\'hcid\').value+\'&disp_item=false&'.MYSID.'\')" ');   
               
