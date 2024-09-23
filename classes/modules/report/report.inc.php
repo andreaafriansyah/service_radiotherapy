@@ -16865,7 +16865,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 
                             $mulai_icd = $br_icd = $txtda = '';
                             while (!$rsicd10->EOF) {
-                                if ($mulai_icd) $br_icd = "<br />";
+                                if ($mulai_icd) $br_icd = ($is_excel == 1) ? '; ' : "<br />";
 
                                 $is_utama = $rsicd10->fields['is_utama'] == 't' ? '(Utama)' : '(Tambahan)';
                                 $txtda .= $br_icd.'- '.$rsicd10->fields['kode'].' '.$rsicd10->fields['nama'].' '.$is_utama;
