@@ -411,6 +411,7 @@ var PatientObservation = {
             vital.gcsv,
             vital.gcs,
             vital.pain_level,
+            vital.entry_user,
           ]);
         });
 
