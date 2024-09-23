@@ -5108,7 +5108,7 @@ $pi = $base->dbGetOne($sqb);
 				(CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS nama_pasien,
 				(CASE WHEN b.sex = 'm' THEN 'L' ELSE 'P' END) AS jk, c.name_formal, c.did, a.referrer_dr,
 				get_name(a.create_id) AS petugas, get_doctor_name(a.doctor_id) AS namadokter, b.email,
-				COALESCE(b.ph_code, '') || '-' || COALESCE(b.ph_nr, '') || ' / ' || COALESCE(b.mobile_nr, '') AS phone_nr,
+				COALESCE(b.ph_code, '') || '-' || COALESCE(b.ph_nr, '') || ' / ' || COALESCE(b.mobile_nr1, '') AS phone_nr,
 				(CASE
 					WHEN COUNT(aa.regpid) < 1 AND COALESCE(b.old_rm, '') = '' THEN 'Pasien Baru'
 					ELSE 'Pasien Lama'
