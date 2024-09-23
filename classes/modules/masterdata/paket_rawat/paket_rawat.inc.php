@@ -819,6 +819,7 @@ class paket_rawat extends masterdata
     $vget_cmbpaket = $vget_rs_cb->getmenu2('vget_prid',$vget_prid,true,false,0,'id="vget_prid" class="textbox"');
 
     $vget_sql_cb = "select fgname,fgid from firm_group ".(($fgid==3) ? 'where fgid = 3' : 'where fgid <> 3')." order by fgid";
+		$vget_sql_cb = "select fgname,fgid from firm_group order by fgid";
     $vget_rs_cb = $base->dbquery($vget_sql_cb);
     $vget_cmbfg = $vget_rs_cb->getmenu2('vget_fgid',$vget_fgid,true,false,0,'id="vget_fgid" class="textbox"');    
               

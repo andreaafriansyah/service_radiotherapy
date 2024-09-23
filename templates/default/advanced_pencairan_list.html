@@ -28,7 +28,9 @@ function cek_angka(e,id){
 
 <div class="general-container">
 
-    <FORM METHOD="POST" action="?mod=advanced&cmd=pencairan&{SID}" class="forms">
+    <form method="get" action="" class="forms">
+				<input type="hidden" name="mod" value="advanced" />
+				<input type="hidden" name="cmd" value="pencairan" />
         <header>{judul}</header>
         <input type="hidden" name="id_show" id="id_show" value="n" />
         <div class="padding-10 form-bg">

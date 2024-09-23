@@ -5141,6 +5141,28 @@ class vclaim extends webservice
 		$tpl = $base->_get_tpl('bpjs/vclaim_index.html');
 		$pid = intval($this->get_var('pid'));
 		$did = $this->get_var('did'); // new_ui_vclaim_update
+		$dsid = intval($this->get_var('dsid'));
+		$peid = intval($this->get_var('peid'));
+
+		if (empty($peid) && !empty($dsid)) {
+			//B: cek kuota JKN / Non JKN
+			$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
+			if ($is_use_kuota_jkn == 't') {
+				$date_now = date('Y-m-d');
+				$is_bpjs = 't';
+				if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, '$is_bpjs', '$date_now'::date)");
+				else $sisa_kuota = 1; // khusus non JKN untuk saat ini unlimited
+				if (@intval($sisa_kuota) < 1) {
+					$d = new dateparse;
+					$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
+					die("<script language=javascript>
+						alert(\"".$base->getLang('Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($date_now).' sudah habis!')."\");
+						window.close();
+					</script>");
+				}
+			}
+			//E: cek kuota JKN / Non JKN
+		}
 
 		$sql = "SELECT pid, name_real, format_rm(pid) AS norm, nat_id_nr, nopeg FROM person WHERE pid = '{$pid}' LIMIT 1";
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
