@@ -45,7 +45,9 @@ function cek_angka(e,id){
 </script>
 <div class="general-container">
 
-    <FORM METHOD="POST" action="?mod={mod}&cmd=submission_list&{SID}" id="dsetting" class="forms">
+    <form method="get" action="" id="dsetting" class="forms">
+				<input type="hidden" name="mod" value="{mod}" />
+				<input type="hidden" name="cmd" value="submission_list" />
         <header>{judul}</header>
         <input type="hidden" name="id_show" id="id_show" value="n" />  
         <div class="padding-10 form-bg">
