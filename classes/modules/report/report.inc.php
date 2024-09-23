@@ -16493,9 +16493,9 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                                         b.reg_status,
                                                      CASE
                                                          WHEN b.referrer_dr::text = 'Dari Luar' ::character varying::text THEN
-                                                            'Luar:<br>' ::text || b.referrer_name::text
+                                                            'Luar: ' ::text || b.referrer_name::text
                                                          WHEN b.referrer_dr::text = 'Dokter BMC' ::character varying::text THEN
-                                                            'Dalam:<br>' ::text ||((
+                                                            'Dalam: ' ::text ||((
                                                                                                             SELECT x.nama
                                                                                                             FROM list_dokter x
                                                                                                             WHERE x.pid = b.referrer_internal_dr
@@ -16541,9 +16541,9 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                                      a.reg_status,
                                                      CASE
                                                          WHEN a.referrer_dr::text = 'Dari Luar' ::character varying::text THEN
-                                                            'Luar:<br>' ::text || a.referrer_name::text
+                                                            'Luar: ' ::text || a.referrer_name::text
                                                          WHEN a.referrer_dr::text = 'Dokter Dalam' ::character varying::text THEN
-                                                            'Dalam:<br>' ::text ||((
+                                                            'Dalam: ' ::text ||((
                                                                                                             SELECT x.nama
                                                                                                             FROM list_dokter x
                                                                                                             WHERE x.pid = a.referrer_internal_dr
@@ -16593,9 +16593,9 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                                      a.reg_status,
                                                      CASE
                                                          WHEN a.referrer_dr::text = 'Dari Luar' ::character varying::text THEN
-                                                            'Luar:<br>' ::text || a.referrer_name::text
+                                                            'Luar: ' ::text || a.referrer_name::text
                                                          WHEN a.referrer_dr::text = 'Dokter Dalam' ::character varying::text THEN
-                                                            'Dalam:<br>' ::text ||((
+                                                            'Dalam: ' ::text ||((
                                                                                                             SELECT x.nama
                                                                                                             FROM list_dokter x
                                                                                                             WHERE x.pid = a.referrer_internal_dr
@@ -16658,9 +16658,9 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                                         b.reg_status,
                                                     CASE
                                                         WHEN b.referrer_dr::text = 'Dari Luar' ::character varying::text THEN
-                                                            'Luar:<br>' ::text || b.referrer_name::text
+                                                            'Luar: ' ::text || b.referrer_name::text
                                                         WHEN b.referrer_dr::text = 'Dokter BMC' ::character varying::text THEN
-                                                            'Dalam:<br>' ::text ||((
+                                                            'Dalam: ' ::text ||((
                                                                                                             SELECT x.nama
                                                                                                             FROM list_dokter x
                                                                                                             WHERE x.pid = b.referrer_internal_dr
@@ -16707,9 +16707,9 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                                     a.reg_status,
                                                     CASE
                                                         WHEN a.referrer_dr::text = 'Dari Luar' ::character varying::text THEN
-                                                            'Luar:<br>' ::text || a.referrer_name::text
+                                                            'Luar: ' ::text || a.referrer_name::text
                                                         WHEN a.referrer_dr::text = 'Dokter Dalam' ::character varying::text THEN
-                                                            'Dalam:<br>' ::text ||((
+                                                            'Dalam: ' ::text ||((
                                                                                                             SELECT x.nama
                                                                                                             FROM list_dokter x
                                                                                                             WHERE x.pid = a.referrer_internal_dr
