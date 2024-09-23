@@ -16845,8 +16845,12 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                             $txticd = '';
                             while (!$rs_icd->EOF)
                             {
-                                    $txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'<br>';
-                                    $rs_icd->moveNext();
+															if ($is_excel == 1) {
+																$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'; ';
+															}else{
+																$txticd .= '<b>'.$rs_icd->fields['kode'].':</b> '. $rs_icd->fields['nama'] .'<br>';
+															}
+															$rs_icd->moveNext();
                             }
                             
                             #$txtda = $rs->fields['referrer_notes'];
@@ -37437,7 +37441,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$base->dbQuery("set work_mem to '1GB'"); // set work memory
 			}
 
-			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 			$this->info_rs($base, $tpl);
 
