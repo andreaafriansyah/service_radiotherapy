@@ -6258,7 +6258,7 @@ WHERE is_doctor is TRUE {$w_id}";
         DATE(CASE WHEN a.pid = 0 THEN  a.lahir_bebas ELSE c.date_birth END) as tanggal_lahir, 
         (CASE WHEN (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE c.sex END) = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END) as jenis_kelamin, 
         (CASE WHEN a.pid = 0 THEN a.nopeg ELSE c.nat_id_nr END) as no_identitas, format_rm(a.pid) AS no_rm,a.kode_reg||'-'||a.no_reg as no_reg,
-        (CASE WHEN a.pid = 0 THEN a.mobile_nr_bebas ELSE COALESCE(c.mobile_nr,c.mobile_nr1) END) as no_ponsel, (CASE WHEN a.pid = 0 THEN '' ELSE c.email END), (CASE WHEN a.pid = 0 THEN a.subgroup ELSE c.workplace END) as pekerjaan, 
+        (CASE WHEN a.pid = 0 THEN a.mobile_nr_bebas ELSE COALESCE(c.mobile_nr,c.mobile_nr1) END) as no_ponsel, (CASE WHEN a.pid = 0 THEN '' ELSE c.email END), (CASE WHEN a.pid = 0 THEN a.subgroup ELSE COALESCE(d.ifirm_name,'Pribadi') END) as pekerjaan, 
         COALESCE(c.office_ph_code,'')||' '||COALESCE(c.office_ph_nr,'') as divisi, (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE COALESCE(c.addr_str,c.addr_str1) END) as alamat, 
         DATE(a.reg_date) as tanggal_registrasi,i.locid as id_order, 4 as id_cabang, f.paket_name as nama_paket
         ,STRING_AGG(' - '||h.module_name,',') as detail_paket
@@ -6275,7 +6275,7 @@ WHERE is_doctor is TRUE {$w_id}";
         GROUP BY (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE c.name_real END),
         DATE(CASE WHEN a.pid = 0 THEN  a.lahir_bebas ELSE c.date_birth END), (CASE WHEN (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE c.sex END) = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END),
 				(CASE WHEN a.pid = 0 THEN a.nopeg ELSE c.nat_id_nr END),format_rm(a.pid),a.kode_reg||'-'||a.no_reg,(CASE WHEN a.pid = 0 THEN a.mobile_nr_bebas ELSE COALESCE(c.mobile_nr,c.mobile_nr1) END),
-				(CASE WHEN a.pid = 0 THEN '' ELSE c.email END),(CASE WHEN a.pid = 0 THEN a.subgroup ELSE c.workplace END), COALESCE(c.office_ph_code,'')||' '||COALESCE(c.office_ph_nr,''), (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE COALESCE(c.addr_str,c.addr_str1) END),
+				(CASE WHEN a.pid = 0 THEN '' ELSE c.email END),(CASE WHEN a.pid = 0 THEN a.subgroup ELSE COALESCE(d.ifirm_name,'Pribadi') END), COALESCE(c.office_ph_code,'')||' '||COALESCE(c.office_ph_nr,''), (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE COALESCE(c.addr_str,c.addr_str1) END),
 				DATE(a.reg_date),i.locid,f.paket_name
       ) xx";
 //			myprint_r($sql);die();
