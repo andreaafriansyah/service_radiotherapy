@@ -4225,6 +4225,8 @@ class vclaim extends webservice
       'VPID_LOG'      => $pid_login,
 			'SID'	          => MYSID,
 			'DISP_MERGE'    => $this->get_var('is_merge')=='t' ? 'none' : '',
+			'DISP_ESEP'			=> $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_e_sep'") != 't' ? 'none' : '',
+			'HIDE_ESEP'			=> $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_e_sep'") == 't' ? 'none' : '',
      ));
      $this->tpl = $tpl;
   }/*}}}*/
