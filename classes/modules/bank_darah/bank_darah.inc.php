@@ -1639,14 +1639,20 @@ die();*/
 
         function sub_list_penerimaan($base) {
         $is_excel = $this->get_var('xls') == 'yes';
+        $versi = $this->get_var('versi', '1');
     
         if ($is_excel) {
             header('content-type: application/vnd.ms-excel');
             header('Content-Disposition: attachment; filename=list_penerimaan.xls');
     
-            $tpl = $base->_get_tpl('bank_darah/list_penerimaan_xls.html');
-            $tpl->defineDynamicBlock(array('row', 'xlshide'));
-            $tpl->Assign('xlshide', '');
+            if ($versi == 2) $tpl = $base->_get_tpl('bank_darah/list_penerimaan_xls.html');
+						else $tpl = $base->_get_tpl('bank_darah/list_penerimaan_detail_xls.html');
+            $tpl->defineDynamicBlock(array('row'));
+
+						$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+						$tpl->assign('XLSHIDE', '');
+						$tpl->assign('XLSHIDE_2', '');
+						$tpl->assign('TITLE', 'List Penerimaan');
         } else {
             $tpl = $base->_get_tpl('bank_darah/list_penerimaan.html');
             $tpl->defineDynamicBlock('row');
@@ -1657,7 +1663,6 @@ die();*/
         $kd_terima = $this->get_var('kd_terima');
         $key_name = $this->get_var('key_name');
         $no_kantong = $this->get_var('no_kantong');
-        $versi = $this->get_var('versi', '1');
     
         $tpl->assign(array(
             'VSTART' => $start,
@@ -1723,6 +1728,8 @@ die();*/
             while (!$rs->EOF) {
                 if ($kode_terima != $rs->fields['kode_terima']) {
                     $tpl->assignDynamic('row', array(
+                        'vuser_terima' => $rs->fields['user_input'],
+                        'vtgl_terima_raw' => $rs->fields['tgl_terima'],
                         'vtgl_terima' => $rs->fields['user_input'] . '<br><p1 style="color:red"> [ ' . $rs->fields['tgl_terima'] . ' ]',
                         'vkode_terima' => $rs->fields['kode_terima'],
                         'vno_kantong' => $rs->fields['no_kantong'],
