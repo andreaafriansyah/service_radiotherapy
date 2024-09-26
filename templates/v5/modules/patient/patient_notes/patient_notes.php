@@ -1541,6 +1541,10 @@
           $d['is_occupation']      = $occupation; # task_soap_perawat
           $d['create_id']          = $user;
 
+          if($gizi == 't'){
+            $updateInstruksi = $base->dbQuery("UPDATE regpatient set instruksi_pulang = '".$d['planning']."' WHERE regpid = ".$regpid);
+          }
+
           $sql = "SELECT * FROM ops_catper WHERE catperid = -1";
           $rs = $base->dbQuery($sql);
           $q = $base->db->getInsertSQL($rs,$d);
@@ -1582,6 +1586,10 @@
           $d['is_fisio']           = $fisio; # myTask : soap perawat dept
           $d['is_speech']          = $speech; # myTask : soap perawat dept
           $d['is_occupation']      = $occupation; # myTask : soap perawat dept
+
+          if($gizi == 't'){
+            $updateInstruksi = $base->dbQuery("UPDATE regpatient set instruksi_pulang = '".$d['planning']."' WHERE regpid = ".$regpid);
+          }
 
           $sql = "SELECT * FROM ops_diagnosa_perawat WHERE odpid = -1";
           $rs = $base->dbQuery($sql);
