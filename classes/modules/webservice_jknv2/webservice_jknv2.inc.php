@@ -3734,6 +3734,7 @@ class webservice_jknv2 extends Modules
 //                    echo $noss." || ".$ls_ant_janji->fields['urutan']."<br>";
                     if (in_array($modwi, $myidwi) && $noss != $ls_ant_janji->fields['urutan'])
                     {
+									//	echo $noss.'<br>';
                       $rs_ls_ant_janji[] = $noss;
                       $noss++;
                     }
@@ -3742,10 +3743,26 @@ class webservice_jknv2 extends Modules
                     $ls_ant_janji->moveNext();
             }
 
+			if($is_testing_jkn == 1){
+ // 			echo $sum_queuing_rules;
+//				myprint_r($myidwi);
+//				myprint_r($rs_ls_ant_janji);
+//				echo $temp_urutan;
+			}
+//			echo $temp_urutan."<br>";
+
+					$modwi = ($temp_urutan % $sum_queuing_rules);
+            if (in_array($modwi, $myidwi)){
+              $temp_urutan++;
+            }
+
+
             foreach($rs_ls_ant_janji as $k => $v){
                     if($temp_urutan == $v){
+//													echo $temp_urutan."<br>";
                           $temp_urutan++;
                     }
+//										echo $temp_urutan."<br>";
             }
 	          
 						$modwi = ($temp_urutan % $sum_queuing_rules);
@@ -3768,6 +3785,20 @@ class webservice_jknv2 extends Modules
 			$petugas_id = $this->petugas_jkn; // Hardcode pid
 			//B: Mulai insert data
 			$base->db->beginTrans();
+
+			//B: cek double antrian JKN / Non JKN
+      $urutan_seq = $base->dbGetOne("SELECT urutan FROM regpatient_sequence WHERE dsid = $dsid AND DATE(reg_date) = DATE('{$tanggalperiksa}') AND urutan = $urutan");
+      if ($urutan_seq) {
+          $d = new dateparse;
+          $message = 'Nomor Antrian '.$urutan.' sudah ada pada jadwal dokter di hari ini, silahkan coba lagi';
+          $code = 201;
+          $data_meta['message'] = $message;
+          $data_meta['code'] = $code;
+          $data['metadata'] = $data_meta;
+          die(json_encode($data));
+      }
+      //E: cek double antrian JKN / Non JKN
+
 
 			$data['pid']              = $rs_pasien->fields['pid'];
 			$data['nama']             = $rs_pasien->fields['name_real'];
@@ -6533,13 +6564,13 @@ class webservice_jknv2 extends Modules
       $resp = $this->_send_request_jkn_v2_1($completeurl, $this->HashBPJS($base), $uid, $timestmp, $base, 20);
       $response = json_decode($resp, true);
       
-      //$this->myprint_r($response);
       if(!(is_array($response))){
         $tpl->assign('row','<tr><td colspan="20" align="center">'.$resp.'</td></tr>');
       }
       elseif($response['metadata']['code'] == '200'){
         if($response['response'] != '') {
           $response['response'] = $this->_decripsi_respon_bpjs($uid, $pas, $response['response'], $timestmp);
+					if ($this->S['userdata']->pid == 1) $this->myprint_r(json_encode($response, JSON_PRETTY_PRINT));
           if ($response['response'] == '')
           {
             $tpl->assign('row','<tr><td colspan="20" align="center">Proses Encrypt Gagal</td></tr>');
