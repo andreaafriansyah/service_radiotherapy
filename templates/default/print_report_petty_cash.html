@@ -10,6 +10,11 @@ function printPage()
 
 </script>
 
+<style>
+[hidden] {
+	display: none;
+}
+</style>
 
 <div class="print">
     <!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
@@ -49,12 +54,12 @@ function printPage()
             <tr valign="top" bgcolor="#ffffff">
 							<td style="border-bottom:1px solid black !important">{vno}</td>
               <td style="border-bottom:1px solid black !important">{tgl}</td>
-              <td style="border-bottom:1px solid black !important;{HIDEREKAP}">{docno}</td>
-              <td style="border-bottom:1px solid black !important;{HIDEREKAP}">{tipe}</td>
+              <td style="border-bottom:1px solid black !important;" {HIDEREKAP}>{docno}</td>
+              <td style="border-bottom:1px solid black !important;" {HIDEREKAP}>{tipe}</td>
               <td style="border-bottom:1px solid black !important">{descr}</td>
               <td style="border-bottom:1px solid black !important">{coa}</td>
-              <td style="border-bottom:1px solid black !important;{HIDEREKAP}">{draft}</td>
-              <td style="border-bottom:1px solid black !important;{HIDEREKAP}">{final}</td>
+              <td style="border-bottom:1px solid black !important;" {HIDEREKAP}>{draft}</td>
+              <td style="border-bottom:1px solid black !important;" {HIDEREKAP}>{final}</td>
 	      <!-- <td {HIDEREKAP}>{approve}</td> -->
               <td style="border-bottom:1px solid black !important">{status}</td>
               <td style="border-bottom:1px solid black !important">{amount}</td>
