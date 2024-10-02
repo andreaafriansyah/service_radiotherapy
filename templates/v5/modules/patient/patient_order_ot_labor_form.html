@@ -81,7 +81,7 @@
 									<i></i>
 								</label>
 
-								<label class="font-xs txt-color-blueLight"><strong>{{Jenis Anastesi}}</strong></label>
+								<label class="font-xs txt-color-blueLight required-label"><strong>{{Jenis Anastesi}}</strong></label>
 								<label class="select">
 									{VJENIS_ANAS}
 									<i></i>
@@ -137,14 +137,35 @@
 									</label>
 								</div>
 
-								<div class="col col-xs-12 pull-left no-padding margin-top-10 hidden" id="checkbox_perjanjian" style="display: none">
+								<div class="col col-xs-12 pull-left no-padding margin-top-10 hidden" id="checkbox_perjanjian">
 									<label>
-									  <input type="checkbox" id="is_perjanjian" class="checkbox style-3" name="is_perjanjian">
+									  <input type="checkbox" id="is_perjanjian" class="checkbox style-3" name="is_perjanjian" onClick="checkJanji()">
 									  <span></span>
 									  <strong>{{Wajib centang jika perjanjian}} *</strong>
 									</label> <br />
 									<i class="text-danger text-sm">** {{Jika akan melakukan perjanjian OK maka opsi ini wajib dicentang}}</i>
 								</div>
+
+								<div class="col col-xs-12 pull-left no-padding margin-top-10 isian_bpjs" id="checkbox_perjanjian_bpjs" style="display:none;">
+                                                                    <label>
+                                                                        <input type="checkbox" id="is_perjanjian_bpjs" class="checkbox style-3" name="is_perjanjian_bpjs" >
+                                                                        <span></span>
+                                                                        <strong>{{Merupakan Perjanjian Operasi BPJS}} ?</strong>
+                                                                    </label>
+                                                                </div>
+								<div class="col col-xs-12 pull-left no-padding margin-top-10 isian_bpjs detail_bpjs" style="display:none;">
+                                                                        <label class="font-xs txt-color-blueLight"><strong>{{No. Kartu BPJS}} *</strong></label>
+                                                                        <label class="input">
+                                                                                <input type="text" id="no_kartu_bpjs" value="{VNOKA_PASIEN}" placeholder="{{No. Kartu BPJS}}" />
+                                                                        </label>
+
+                                                                        <label class="font-xs txt-color-blueLight"><strong>{{Department}} *</strong></label>
+                                                                        <label class="select">
+                                                                                {CBDEPT}
+                                                                        </label>
+                                                                </div>
+
+
 							</section>
 
 							<section class="col col-lg-6 col-xs-6">
@@ -494,6 +515,7 @@
 </template>
 
 <script type="text/javascript">
+checkJanji();
 	if ($.fn.datepicker) {
 		$('.datepicker').each(function() {
 
@@ -698,7 +720,43 @@
 	  	var rencana_tdk_op = $('#'+tab_type+'Form #rencana_tdk_op').val();
 	  	var spo = $('#'+tab_type+'Form #spo:checked').val();
 	  	var riwayat_penyakit = $('#'+tab_type+'Form #riwayat_penyakit').val();
+			var is_perjanjian = ($('#'+tab_type+'Form #is_perjanjian').is(':checked')) ? 't' : ((is_perjanjian) ? 't' : 'f');
+      var is_perjanjian_bpjs = no_kartu_bpjs = did = '';
 		
+			if(is_perjanjian == 't'){
+          is_perjanjian_bpjs = ($('#'+tab_type+'Form #is_perjanjian_bpjs').is(':checked')) ? 't' : 'f';
+          if(is_perjanjian_bpjs == 't'){
+                no_kartu_bpjs = $('#'+tab_type+'Form #no_kartu_bpjs').val();
+                did = $('#'+tab_type+'Form #did').val();
+                var noka_length = no_kartu_bpjs.length;
+                console.log(noka_length);
+                var rencana_tdk_op_name = $("#rencana_tdk_op_name").val();
+                //alert(rencana_tdk_op_name);
+                if(no_kartu_bpjs == '' || did == '' || (typeof rencana_tdk_op_name === "undefined") || oaid == ''){
+                    $.bigBox({
+                        title : "Isian belum lengkap",
+                        content : "Isian belum terisi semua, silakan lengkapi semua inputan yg tersedia untuk melanjutkan proses !",
+                        color : "#E43C3A",
+                        icon : "fa fa-warning shake animated",
+                        timeout : 5000
+                    });
+
+                    return false;
+                }
+                if(noka_length != 13){
+                    $.bigBox({
+                        title : "No Kartu Pasien Belum Sesuai",
+                        content : "Pastikan No Kartu Pasien Memiliki 13 Angka Untuk Melanjutkan Proses !",
+                        color : "#E43C3A",
+                        icon : "fa fa-warning shake animated",
+                        timeout : 5000
+                    });
+                    return false;
+                }
+         }
+     }
+
+
 			if(tab_type == 'ESWL'){
 				if ( tgl_op == '' || jam_op == '' || diagnosa_ok == '' || use_type == '' || hcid == '' || doc_op == '')
         {
@@ -769,6 +827,9 @@
 			list_rancana_tdk_op_ppid: tdk_op_ppids,
 			spo: spo,
 			riwayat_penyakit: riwayat_penyakit,
+			is_perjanjian_bpjs: is_perjanjian_bpjs,
+      no_kartu_bpjs: no_kartu_bpjs,
+      did: did,
 		};
 
 		if ( typeof PatientNotes != "undefined" && _FROM != 'ot_labor' )
@@ -985,5 +1046,30 @@
 	} else if ( '{VCHK_SPO0}' != '' ) {
 		$('#'+form+'Form input[id=spo][value=0]').prop('checked', true);
 	}
+
+	$("#is_perjanjian_bpjs").click(function(){
+        if($("#is_perjanjian_bpjs").is(":checked")){
+                $(".detail_bpjs").css("display","");
+                $(".bpjs_mandatory").html('*');
+        }else{
+                $(".detail_bpjs").css("display","none");
+                $(".bpjs_mandatory").html('');
+        }
+    });
+
+
+	function checkJanji(){
+        $('input[id=is_perjanjian_bpjs]').prop('checked', false);
+        var tab_type = module.replace('Add', '');
+        if ( tab_type == 'Operation' ) tab_type = 'operation';
+        var is_perjanjian = ($('#'+tab_type+'Form #is_perjanjian').is(':checked')) ? 't' : ((is_perjanjian) ? 't' : 'f');
+        if(is_perjanjian == 't') $("#checkbox_perjanjian_bpjs").css("display","");
+        else {
+            $("#checkbox_perjanjian_bpjs").css("display","none");
+            $(".isian_bpjs").css("display","none");
+            $(".bpjs_mandatory").html('');
+        }
+    }
+
 
 </script>

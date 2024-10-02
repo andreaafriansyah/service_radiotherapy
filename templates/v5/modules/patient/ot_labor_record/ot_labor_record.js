@@ -655,6 +655,7 @@ var OTLabor = {
 	      if ( _ISINPATIENT !== 't' ) {
 	        $('input[id=is_perjanjian]').prop('checked', true);
 	      };
+				checkJanji();
 	      /* 01092020 */
 	  }, 2500);
     	$('#myModal .modal-dialog').addClass('modal-xl');
