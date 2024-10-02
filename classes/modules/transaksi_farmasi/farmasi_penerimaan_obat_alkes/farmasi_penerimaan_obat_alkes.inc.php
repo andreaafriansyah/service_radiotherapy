@@ -5368,7 +5368,7 @@ ORDER BY date(c.trans_date) DESC";
                        glt.description, a.gcid, a.curr_rate, a.gttid_sub_type, e.is_consignee, spb.term
                        ,spb.lain_lain, a.other_subtotal AS disc_all, glt.other_data2 AS ongkir
                         ,c.is_tunai,spbd.discount,spbd.harga_satuan, a.ppn_persen_barang as ptkp --,spbd.discount_rp as disc_rp
-                        ,COALESCE(glt.is_ptkp,'f') as is_ptkp
+                        ,COALESCE(glt.is_ptkp,'f') as is_ptkp,ee.otoritas_d as nama_gudang
                   FROM gl_transdetail a
                        LEFT JOIN mst_supplier c ON (a.coid = c.coid)
                        LEFT JOIN spb_gudang_besar spb ON (spb.kode_spbgb = a.other_reff_code)
@@ -5377,13 +5377,14 @@ ORDER BY date(c.trans_date) DESC";
                        INNER JOIN mst_barang b ON (a.kode_brg = b.kode_brg)
                        INNER JOIN mst_kel_brg e ON (e.kel_brg=b.kel_brg)
                        LEFT JOIN person d ON(d.pid <= 2 AND a.create_id = d.pid)
+											 LEFT JOIN mst_otoritas_d ee ON (a.kode_gk = ee.kode_otoritas_d)
                   WHERE a.gttid = 5 AND a.gttid_type=1 AND a.gltid = {$gltid}
           GROUP BY b.nama_brg, a.vol, a.kode_satuan, a.debet, a.debet_curr, a.other_code, a.reff_code,
                 a.gcid, a.reff_date, a.other_text, a.other_reff_code, a.other_id, a.other_value, a.trans_date,
                 a.other_date, glt.reff_date, glt.other_data, glt.other_value, c.nama_supp, d.name_real,c.alamat_supp,
                 glt.description, a.gcid, a.curr_rate, a.gttid_sub_type, e.is_consignee, spb.term, spb.lain_lain,
                 a.other_subtotal, glt.other_data2, c.is_tunai, spbd.discount, spbd.harga_satuan,a.ppn_persen_barang  --, spbd.discount_rp
-                ,COALESCE(glt.is_ptkp,'f') 
+                ,COALESCE(glt.is_ptkp,'f'),ee.otoritas_d 
                   ORDER BY b.nama_brg";
         
         $rs = $base->dbQuery($sql);
@@ -5449,6 +5450,7 @@ ORDER BY date(c.trans_date) DESC";
             'VNAME'                => $rs->fields['name_real'],
             'CURR'                => $base->dbGetOne("SELECT fmtcode FROM gl_currency WHERE gcid=".$rs->fields['gcid']),  
             'VKODE_TERIMA'        => $rs->fields['kode_terima'],
+						'VNAMA_GUDANG'        => $rs->fields['nama_gudang'],
             'VTGL_TERIMA'         => date('d F Y',strtotime($rs->fields['tgl_terima'])),
             'VNO_FAKTUR'          => $rs->fields['no_faktur'],
             'VJAM_TERIMA'         => date('H:i:s'),
