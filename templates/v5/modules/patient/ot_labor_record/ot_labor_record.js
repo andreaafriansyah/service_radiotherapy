@@ -653,7 +653,7 @@ var OTLabor = {
     	$('#checkbox_perjanjian').removeClass('hidden')
 
 	      if ( _ISINPATIENT !== 't' ) {
-	        $('input[id=is_perjanjian]').prop('checked', true);
+	         $('input[id=is_perjanjian]').prop('checked', false);
 	      };
 				checkJanji();
 	      /* 01092020 */
