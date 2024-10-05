@@ -36858,7 +36858,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 			LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
 			LEFT JOIN department ca ON a.current_dept_nr = ca.did
 			LEFT JOIN ops_diagnosa_perawat d ON a.regpid = d.regpid
-			LEFT JOIN ops_diagnosa e ON a.regpid = e.regpid AND is_perawat IS FALSE
+			LEFT JOIN ops_diagnosa e ON a.regpid = e.regpid AND e.is_perawat IS FALSE
 			LEFT JOIN laboratory_order_chem f ON a.regpid = f.regpid
 			LEFT JOIN radiologi_order_mst g ON a.regpid = g.regpid
 			LEFT JOIN hemodialisa_tindakan_list h ON a.regpid = h.regpid
