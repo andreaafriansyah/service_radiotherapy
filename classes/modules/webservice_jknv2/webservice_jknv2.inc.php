@@ -3317,7 +3317,7 @@ class webservice_jknv2 extends Modules
 			}
 		}
 
-		$hari_ke      	= DATE('N', strtotime($tanggalperiksa));
+		$hari_ke      	= DATE('N', strtotime($tanggalperiksa)) % 7;
 		$jampraktek_  	= explode("-", $jampraktek);
 		$waktumulai		= explode(":", $jampraktek_[0]);
 		$waktuakhir     = explode(":", $jampraktek_[1]);
