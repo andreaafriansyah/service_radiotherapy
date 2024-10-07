@@ -178,7 +178,7 @@ class patient_soap extends Patient
 		while(!$rs->EOF) {
 			$tpl->assignDynamic('row', array(
 				'no' => $no++,
-				'tab' => ($rs->fields['jml_askep'] > 0) ? 'tabAssesment' : 'tabCater',
+				'tab' => ($rs->fields['jml'] > 0) ? 'tabCater' : 'tabAssesment',
 			));
 			$tpl->assignDynamic('row', $rs->fields);
 			$tpl->parseConcatDynamic('row');
