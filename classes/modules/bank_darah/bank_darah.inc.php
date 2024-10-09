@@ -1637,165 +1637,136 @@ die();*/
         $this->tpl = $tpl;
     } /*}}}*/
 
-        function sub_list_penerimaan($base){
-        // $base->db->debug=true;
-        if ($this->get_var('xls') == 'yes')
-        {
-          $tpl = $base->_get_tpl('list_penerimaan_xls.html');
-          $tpl->defineDynamicBlock(array('row','xlshide'));
-          $tpl->Assign('xlshide','');
-          header('content-type: application/vnd.ms-excel');
-          header('Content-Disposition: attachment; filename=list_penerimaan.xls');
+        function sub_list_penerimaan($base) {
+        $is_excel = $this->get_var('xls') == 'yes';
+        $versi = $this->get_var('versi', '1');
+    
+        if ($is_excel) {
+            header('content-type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment; filename=list_penerimaan.xls');
+    
+            if ($versi == 2) $tpl = $base->_get_tpl('bank_darah/list_penerimaan_xls.html');
+						else $tpl = $base->_get_tpl('bank_darah/list_penerimaan_detail_xls.html');
+            $tpl->defineDynamicBlock(array('row'));
 
-          $filename = $base->kcfg['basedir']."/images/style.css";
-          $fd       = fopen ($filename, "r");
-          $css      = fread ($fd, filesize ($filename));
-          fclose ($fd);
-          $filename = $base->kcfg['basedir']."assets/styles/reset.css";
-          $fd       = fopen ($filename, "r");
-          $css     .= fread ($fd, filesize ($filename));
-          fclose ($fd);
-          $filename = $base->kcfg['basedir']."assets/styles/frame.css";
-          $fd       = fopen ($filename, "r");
-          $css     .= fread ($fd, filesize ($filename));
-          fclose ($fd);
-          $newtpl   = $base->_get_tpl('one_var.html');
-          $newtpl->assign('ONE'  , '<html><head><style>'.$css.'</style></head><body>');
-          $newtpl->parseConcat();
-        }
-        else
-        {
+						$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+						$tpl->assign('XLSHIDE', '');
+						$tpl->assign('XLSHIDE_2', '');
+						$tpl->assign('TITLE', 'List Penerimaan');
+        } else {
             $tpl = $base->_get_tpl('bank_darah/list_penerimaan.html');
             $tpl->defineDynamicBlock('row');
         }
-
-        $start = $this->get_var('startdate', date('d-m-Y'));
-        $end = $this->get_var('enddate', date('d-m-Y'));
+    
+        $start = $this->get_var('startdate', date('Y-m-d'));
+        $end = $this->get_var('enddate', date('Y-m-d'));
         $kd_terima = $this->get_var('kd_terima');
         $key_name = $this->get_var('key_name');
-        $versi = $this->get_var('versi','1');
         $no_kantong = $this->get_var('no_kantong');
-
-  // $cek_so = $base->dbGetone("SELECT count(lsoid) from bank_darah_stok_opname where is_freeze is true");
-  // if($cek_so > 0){
-  //   die("<script>alert('Sedang Berlangsung Proses Stok Opname.');window.location.replace('index.php?mod=bank_darah');</script>");
-  // }
-
+    
         $tpl->assign(array(
-            'VSTART'  => $start,
-            'VEND'    => $end,
-            'kd_terima'    => $kd_terima,
-            'key_name'    => $key_name,
-            'no_kantong'    => $no_kantong,
-            'CHK_VERSI1'    => $versi=='1' ? 'checked="checked"' : '',
-            'CHK_VERSI2'    => $versi=='2' ? 'checked="checked"' : '',
-            'disp_laporan'   => $versi =='2' ? 'none' : '',
-            'disp_qty'   => $versi =='2' ? '' : 'none',
+            'VSTART' => $start,
+            'VEND' => $end,
+            'kd_terima' => $kd_terima,
+            'key_name' => $key_name,
+            'no_kantong' => $no_kantong,
+            'CHK_VERSI1' => $versi == '1' ? 'checked="checked"' : '',
+            'CHK_VERSI2' => $versi == '2' ? 'checked="checked"' : '',
+            'disp_laporan' => $versi == '2' ? 'none' : '',
+            'disp_qty' => $versi == '2' ? '' : 'none',
         ));
-
-        if($kd_terima!=''){
-            $addsql .="AND a.kode_terima='".$kd_terima."' ";
+    
+        $addsql = "";
+    
+        if (!empty($kd_terima)) {
+            $addsql .= " AND a.kode_terima = '" . pg_escape_string($kd_terima) . "' ";
         }
-
-        if($key_name!=''){
-            $addsql .="AND (upper(b.kode_brg) like '%%".strtoupper($key_name)."%%' OR upper(d.nama_brg) like '%%".strtoupper($key_name)."%%') ";
+    
+        if (!empty($key_name)) {
+            $addsql .= " AND (upper(b.kode_brg) like '%" . strtoupper(pg_escape_string($key_name)) . "%' OR upper(d.nama_brg) like '%" . strtoupper(pg_escape_string($key_name)) . "%') ";
         }
-
-        if($versi==2){
-            $add_qty =",SUM(d.vol) as qty";
-            $add_field ="";
-        }else{
-            $add_qty ="";
-            $add_field =",d.no_kantong";
+    
+        if (!empty($no_kantong)) {
+            $addsql .= " AND d.no_kantong = '" . pg_escape_string($no_kantong) . "' ";
         }
-
-        if($no_kantong!=''){
-            $addsql .="AND d.no_kantong='".$no_kantong."' ";
-        }
-
-        $sql = "SELECT a.tgl_terima,d.kode_terima,d.nama_brg,d.jenis_darah,c.nama_supp,'BANK DARAH' as nama,get_name(a.create_id) as user_input $add_qty $add_field
-                FROM bank_darah_terima a,bank_darah_terima_detail d,mst_darah b,mst_supplier c
-                WHERE a.kode_terima=d.kode_terima AND d.kode_brg=b.kode_brg AND a.coid=c.coid
-                AND date(a.tgl_terima) between date('".$start."') AND date('".$end."') $addsql
-                GROUP BY a.tgl_terima,d.nama_brg,a.create_id,d.kode_terima,d.jenis_darah,c.nama_supp $add_field
-                ORDER BY a.tgl_terima DESC,d.kode_terima ASC $add_field";
-        $rs  = $base->dbQuery($sql);
-
-        /*if(!empty($this->P))    $arr=$this->P;
-        else if(!empty($this->Q))   $arr=$this->Q;
-        foreach($arr as $k => $v){
-                if($k!='row' && $k!='mod')$add_link .= "&".$k."=".$v;
-        }
-        $link .= $add_link;
-        global $QUERY_STRING;
-        $QUERY_STRING = $link;
-        if ($this->get_var('xls') == 'yes')
-        {
-            $rs  = $base->dbQuery($sql);
-            #echo 'xls==>'.$sql;
-            }
-        else
-        {
-            #echo 'bukan xls==>'.$sql;
-            $p = new TeraNavbar($base,'row');
+    
+        $add_qty = $versi == 2 ? ", SUM(d.vol) as qty" : "";
+        $add_field = $versi == 2 ? "" : ", d.no_kantong";
+    
+        $sql = sprintf(
+            "SELECT a.tgl_terima, d.kode_terima, d.nama_brg, d.jenis_darah, c.nama_supp, 'BANK DARAH' as nama, get_name(a.create_id) as user_input %s %s
+            FROM bank_darah_terima a
+            JOIN bank_darah_terima_detail d ON a.kode_terima = d.kode_terima
+            JOIN mst_darah b ON d.kode_brg = b.kode_brg
+            JOIN mst_supplier c ON a.coid = c.coid
+            WHERE date(a.tgl_terima) BETWEEN date('%s') AND date('%s') %s
+            GROUP BY a.tgl_terima, d.nama_brg, a.create_id, d.kode_terima, d.jenis_darah, c.nama_supp %s
+            ORDER BY a.tgl_terima DESC, d.kode_terima ASC %s",
+            $add_qty, $add_field, $start, $end, $addsql, $add_field, $add_field
+        );
+    
+        if ($is_excel) {
+            $rs = $base->dbQuery($sql);
+        } else {
+            $p = new TeraNavbar($base, 'row');
             $p->show_page_num = false;
             $maxnum = 50;
-            $rs = $p->Execute($sql,$maxnum,$maxnum);
-            $l = "";
+            $rs = $p->Execute($sql, $maxnum, $maxnum);
+    
             $links = $p->getlinks("all", "on");
-            for ($y = 0; $y < count($links); $y++)
-            {
-                $l .= $links[$y] . "&nbsp;&nbsp;";
+            $l = "";
+            foreach ($links as $link) {
+                $l .= $link . "&nbsp;&nbsp;";
             }
-            $tpl->assign('PREVNEXT',$l);
+            $tpl->assign('PREVNEXT', $l);
         }
-
-        $no=1*$arr['row']*30;*/
-
-        $kode_terima = '';
-
-        if($rs->EOF){
+    
+        if ($rs->EOF) {
             $tpl->assign('row', '<tr><td align="center" colspan="4">Data Tidak Ditemukan</td></tr>');
-        }
-        while (!$rs->EOF){
-
-            if($kode_terima != $rs->fields['kode_terima']){
-                $tpl->assignDynamic('row',array(
-                    'vtgl_terima'    => $rs->fields['user_input'].'<br><p1 style="color:red"> [ '.$rs->fields['tgl_terima'].' ]',
-                    'vkode_terima'   => $rs->fields['kode_terima'],
-                    'vno_kantong'    => $rs->fields['no_kantong'],
-                    'vnama_item'     => $rs->fields['nama_brg'],
-                    'vnama_ruangan'  => $rs->fields['nama'],
-                    'vjenis_darah'   => $rs->fields['jenis_darah'],
-                    'vnama_supp'     => $rs->fields['nama_supp'],
-                    'vqty'           => $rs->fields['qty'],
-                    'disp_id'        => '',
-                    'disp_laporan'   => $versi =='2' ? 'none' : '',
-                    'disp_qty'   => $versi =='2' ? '' : 'none',
-                ));
-            }else{
-                $tpl->assignDynamic('row',array(
-                    'vtgl_terima'    => '',
-                    'vkode_terima'   => '',
-                    'vno_kantong'    => $rs->fields['no_kantong'],
-                    'vnama_item'     => $rs->fields['nama_brg'],
-                    'vjenis_darah'   => $rs->fields['jenis_darah'],
-                    'vnama_ruangan'  => '',
-                    'vnama_supp'  => '',
-                    'vqty'  => $rs->fields['qty'],
-                    'disp_id'        => 'none',
-                    'disp_laporan'   => $versi =='2' ? 'none' : '',
-                    'disp_qty'   => $versi =='2' ? '' : 'none',
-                ));
+        } else {
+            $kode_terima = '';
+            while (!$rs->EOF) {
+                if ($kode_terima != $rs->fields['kode_terima']) {
+                    $tpl->assignDynamic('row', array(
+                        'vuser_terima' => $rs->fields['user_input'],
+                        'vtgl_terima_raw' => $rs->fields['tgl_terima'],
+                        'vtgl_terima' => $rs->fields['user_input'] . '<br><p1 style="color:red"> [ ' . $rs->fields['tgl_terima'] . ' ]',
+                        'vkode_terima' => $rs->fields['kode_terima'],
+                        'vno_kantong' => $rs->fields['no_kantong'],
+                        'vnama_item' => $rs->fields['nama_brg'],
+                        'vnama_ruangan' => $rs->fields['nama'],
+                        'vjenis_darah' => $rs->fields['jenis_darah'],
+                        'vnama_supp' => $rs->fields['nama_supp'],
+                        'vqty' => $rs->fields['qty'],
+                        'disp_id' => '',
+                        'disp_laporan' => $versi == '2' ? 'none' : '',
+                        'disp_qty' => $versi == '2' ? '' : 'none',
+                    ));
+                } else {
+                    $tpl->assignDynamic('row', array(
+                        'vtgl_terima' => '',
+                        'vkode_terima' => '',
+                        'vno_kantong' => $rs->fields['no_kantong'],
+                        'vnama_item' => $rs->fields['nama_brg'],
+                        'vjenis_darah' => $rs->fields['jenis_darah'],
+                        'vnama_ruangan' => '',
+                        'vnama_supp' => '',
+                        'vqty' => $rs->fields['qty'],
+                        'disp_id' => 'none',
+                        'disp_laporan' => $versi == '2' ? 'none' : '',
+                        'disp_qty' => $versi == '2' ? '' : 'none',
+                    ));
+                }
+                $kode_terima = $rs->fields['kode_terima'];
+                $tpl->parseConcatDynamic('row');
+                $rs->moveNext();
             }
-            $kode_terima = $rs->fields['kode_terima'];
-
-            $tpl->parseConcatDynamic('row');
-            $rs->moveNext();
         }
-
+    
         $this->tpl = $tpl;
     }
+    
+
 
     function sub_add_penerimaan($base) /*{{{*/
     {

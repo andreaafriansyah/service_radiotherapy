@@ -22883,6 +22883,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 		$sql_filter_promo .= " AND pgid <> 3 ";
 	}
 	
+	/*
 	// cek tap cash	
 	$rs_tapcash = $base->dbquery("SELECT b.plid, a.pmid
 									FROM regpatient a, promo_list b
@@ -22899,6 +22900,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 		// pakai plid terakhir dari mastering promo member
 		$promo_plid = $new_plid;	
 	}
+	*/
 		
 	// cek penjamin
 	if($pasien_tipe=='perusahaan') 

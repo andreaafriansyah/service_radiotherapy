@@ -1251,7 +1251,7 @@ class monthly extends report
 				'VRUJUK'		    => $rs->fields['referrer_dr'].' ('.$rs->fields['ket_rujuk'].')',
 				'VBENTUK_MAKANAN'	=> strtoupper($base->dbGetOne("SELECT bentuk_makanan FROM makanan WHERE regpid = {$rs->fields['regpid']} ORDER BY idmak DESC LIMIT 1")),
 				'VDIET'		    	=> strtoupper($base->dbGetOne("SELECT diet FROM makanan WHERE regpid = {$rs->fields['regpid']} ORDER BY idmak DESC LIMIT 1")),
-				'VKET'				=> $base->dbGetOne("SELECT keterangan FROM makanan WHERE regpid = {$rs->fields['regpid']} ORDER BY idmak DESC LIMIT 1"),
+				'VKET'				=> htmlentities($base->dbGetOne("SELECT keterangan FROM makanan WHERE regpid = {$rs->fields['regpid']} ORDER BY idmak DESC LIMIT 1")),
 				'VCHARGETYPE'   => $rs->fields['req_hcid'] ? $base->dbGetone("SELECT class_name FROM hotel_class WHERE hcid = ".$rs->fields['req_hcid']) : '',
 				'VDIAGNOSA_AKHIR' => $rs->fields['diag_akhir']
 	  	));

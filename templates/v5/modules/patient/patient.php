@@ -916,6 +916,10 @@
         $umur_pasien = intval($umur_pasien);
       }
 
+			$nopeg = $base->dbGetOne("SELECT (CASE WHEN a.nopeg IS NOT NULL AND a.nopeg <> '' THEN a.nopeg ELSE b.nopeg END) as nopeg FROM regpatient a, person b WHERE a.pid = b.pid AND a.regpid = ".$regpid." ");
+      $rsdept = $base->dbQuery("SELECT xx.name_formal, xx.did FROM department xx WHERE xx.bpjs_dept_code IS NOT NULL AND xx.bpjs_dept_code <> ''
+                                ORDER BY (CASE WHEN xx.did = 5 THEN 1 ELSE 2 END), xx.name_formal");
+
       # s : coding_darah
       $kode_jenis = $this->get_var('kode_jenis');
       $sql_jenis = "SELECT nama_jenis, kode_jenis FROM mst_jenis_darah ORDER BY nama_jenis ASC";
@@ -1008,6 +1012,8 @@
         
         'scriptload'                      => $script_load,
         'is_gabung'                       => $is_gabung,
+				'VNOKA_PASIEN'                    => $nopeg,
+        'CBDEPT'                          => $rsdept->getMenu2('did', $current_dept_nr, false, false, 0, 'class="textbox" id="did"'),
 
         'for'                       			=> $this->get_var('for'),
         'idx'                       			=> $this->get_var('idx'),

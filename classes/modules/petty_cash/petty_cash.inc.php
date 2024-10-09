@@ -1488,7 +1488,7 @@ class petty_cash extends modules
       'TTD_NAME2' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kepala_akunting'"),
       'TTD_NAME3' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ar_nama_keuangan'"),
       'CBJENIS'   => $rsj->getMenu2('jenis_report', $jenis_report, false, false, 0, 'class="jenis_report" id="jenis_report"'),
-      'HIDEREKAP' => $jenis_report == 2 ? 'style="display:none;"' : '',
+      'HIDEREKAP' => $jenis_report == 2 ? 'hidden' : '',
       'CBTIPET'   => $rstt->getMenu2('gttid', $gttid, true, false, 0, 'class=textbox id="gttid" style="width:250px"'),
       'CBUSERI'   => $rsui->getMenu2('pid', $pid, true, false, 0, 'class=textbox id="pid" style="width:250px"'),
     ));
@@ -1544,7 +1544,7 @@ class petty_cash extends modules
       'print_voucher' => $print,
       'cek_voucher' => $cek_print,
       'bal' => $this->format_money($base,$bal),
-      'HIDEREKAP' => $jenis_report == 2 ? 'style="display:none;"' : '',
+      'HIDEREKAP' => $jenis_report == 2 ? 'hidden' : '',
     ));
     $tpl->parseConcatDynamic('row');
     //
@@ -1645,7 +1645,7 @@ class petty_cash extends modules
 	  } else {
 		$rec['print_voucher'] = '';	  
     $rec['cek_voucher'] = '';
-		$rec['HIDEREKAP'] = $jenis_report == 2 ? 'display:none;' : '';
+		$rec['HIDEREKAP'] = $jenis_report == 2 ? 'hidden' : '';
 	  }
 	  $gltid=$rs->fields['gltid'];
 	  

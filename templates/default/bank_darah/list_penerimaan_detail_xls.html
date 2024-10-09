@@ -1,0 +1,69 @@
+<!-- START: bank_darah/list_penerimaan_detail_xls.html -->
+<style media="print">
+    #previews {
+        margin-top: 12px;
+    }
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+    <!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+    <table width="100%">
+        <thead>
+            <tr>
+                <td align="left">
+                    <div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+                        <img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+                        <span style="margin-left: 20px;">
+                            <h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+                            {RS_ADDRESS} {RS_CITY}<br>
+                            Telp. {RS_PHONE} Fax. {RS_FAX}<br>
+                            NPWP: {RS_NPWP}<br>
+                        </span>
+                    </div>
+                </td>
+            </tr>
+        </thead>
+    </table>
+    <!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+    <h2 class="bdr">{TITLE}</h2>
+
+    <table width="100%" id="list_data" class="typ1 strp">
+        <thead>
+            <tr align="center">
+                <th>Kode Terima</th>
+                <th>No Kantong</th>
+                <th>Nama Barang</th>
+                <th>Jenis Darah</th>
+                <th>Ruangan</th>
+                <th>Nama Supplier</th>
+                <th>User Terima</th>
+                <th>Tanggal Terima</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td align="center">{vkode_terima}</td>
+                <td align="center">{vno_kantong}</td>
+                <td>{vnama_item}</td>
+                <td align="center">{vjenis_darah}</td>
+                <td align="center">{vnama_ruangan}</td>
+                <td>{vnama_supp}</td>
+                <td align="center">{vuser_terima}</td>
+                <td align="center">{vtgl_terima_raw}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
+<!-- END: bank_darah/list_penerimaan_detail_xls.html -->

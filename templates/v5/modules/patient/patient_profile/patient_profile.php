@@ -240,6 +240,18 @@
         $data_app = $base->dbQuery("SELECT * FROM perjanjian WHERE pid = {$pid} AND pid <> 0 AND date(tgl_janji) = date(now())");
 
         if (!$data_app->EOF) {
+					$arrlistmenu = array();
+					$arrlistmenu['Radiologi'] = $base->kcfg['listmenu']['Radiologi'];
+					$arrlistmenu['Laboratorium'] = $base->kcfg['listmenu']['Laboratorium'];
+
+					foreach($arrlistmenu AS $key => $value)
+					{
+						$res['rec'][] = array(
+							'title_menu' => $key,
+							'onclick'    => 'window.location.replace(\''.$value.'\');',
+						);
+					}
+
           $d = date('d',strtotime($data_app->fields['tgl_janji']));
           $m = date('m',strtotime($data_app->fields['tgl_janji']));
           $y = date('Y',strtotime($data_app->fields['tgl_janji']));
