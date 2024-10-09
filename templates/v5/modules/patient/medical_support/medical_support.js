@@ -681,6 +681,7 @@ var MedicalSupport = {
 						var nk_rad = $('#rad_catatan_klinik').val();
 						var tgl_sampling = $('#tgl_perj_rad').val();
 						var rad_tester = $('#rad_tester_id').val();
+						var tgl_perj_rad = $('#tgl_perj_rad').val();
 
 						if(rad_tester=='') {
 							//alert(dt.msg);
@@ -751,6 +752,7 @@ var MedicalSupport = {
 							citos: rad_citos,
 							ext_romid: ext_romid,
 							tgl_sampling: tgl_sampling,
+							tgl_perj_rad: tgl_perj_rad,
               klinotes: nk_rad,
               qtys: rad_qtys, /* fix bug qty rad */
 						};
