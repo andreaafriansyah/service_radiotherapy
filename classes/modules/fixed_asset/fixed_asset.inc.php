@@ -1281,7 +1281,7 @@ class fixed_asset extends modules
  //    echo "<pre>".$sql."</pre>";
       $gfaname  = $rs->fields['gfaname'];
       $gfacode  = $rs->fields['gfacode'];
-      $original_amount  = $rs->fields['original_amount'];
+      $original_amount  = round($rs->fields['original_amount']);
       $minimum_value    = $rs->fields['minimum_value'];
       $gfadesc    = $rs->fields['gfadesc'];
       $startdate  = $rs->fields['startdate'];
