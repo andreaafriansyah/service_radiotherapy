@@ -1186,6 +1186,7 @@ class fixed_asset extends modules
     $serial_number= $this->get_var('serial_number');
     $nama_alias= $this->get_var('nama_alias');
     $kode_spbgb= $this->get_var('kode_spbgb');
+		$relasi_aset = $this->get_var('relasi_aset');
     $location = $lokasi_gedung.'-'.$lokasi_lantai.'-'.$lokasi_lokasi;//$this->get_var('location');
 
     $age_month = ($age_month_year * 12) + $age_month_month;
@@ -1195,8 +1196,8 @@ class fixed_asset extends modules
     if ($gfaid==0)
     {
       $sql = "INSERT into gl_fixed_asset 
-      (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location,kode_supp_asset,gfacode_seq,serial_number,nama_alias,tipe_fixed_asset, kode_spbgb) values
-      ($coaid_depreciation,$coaid_accumulated,$coaid_cashbank,'$gfaname','$gfacode',$original_amount,$minimum_value,'$gfadesc','$startdate','$is_monthly',$gfastatus,$coaid,$fatid,$age_month,$pid,$pid,$dccid,'$startdate','$location','".$kode_perusahaan."','$gfacode_seq','".$serial_number."','".$nama_alias."','".$tipe_fixed_asset."', '$kode_spbgb') ";   
+      (coaid_depreciation,coaid_accumulated,coaid_cashbank,gfaname,gfacode,original_amount,minimum_value,gfadesc,startdate,is_monthly,gfastatus,coaid,fatid,age_month,modify_id,create_id,dccid,original_startdate,location,kode_supp_asset,gfacode_seq,serial_number,nama_alias,tipe_fixed_asset, kode_spbgb, relasi_aset) values
+      ($coaid_depreciation,$coaid_accumulated,$coaid_cashbank,'$gfaname','$gfacode',$original_amount,$minimum_value,'$gfadesc','$startdate','$is_monthly',$gfastatus,$coaid,$fatid,$age_month,$pid,$pid,$dccid,'$startdate','$location','".$kode_perusahaan."','$gfacode_seq','".$serial_number."','".$nama_alias."','".$tipe_fixed_asset."', '$kode_spbgb','$relasi_aset') ";   
     }
     else
     {
@@ -1211,7 +1212,8 @@ class fixed_asset extends modules
       nama_alias = '$nama_alias',
       tipe_fixed_asset = '$tipe_fixed_asset',
       location = '$location',
-      kode_spbgb = '$kode_spbgb'
+      kode_spbgb = '$kode_spbgb',
+			relasi_aset = '$relasi_aset'
       where gfaid=$gfaid";
     }
     //$base->db->debug=true;
@@ -1305,6 +1307,7 @@ class fixed_asset extends modules
       $nama_alias  = $rs->fields['nama_alias'];
       $tipe_fixed_asset  = $rs->fields['tipe_fixed_asset'];
       $kode_spbgb = $rs->fields['kode_spbgb'];
+			$relasi_aset = $rs->fields['relasi_aset'];
       $gltid = $rs->fields['gltid'];
       if ($gfacode_seq != '') $display_gfaid = 'none';
 
@@ -1474,6 +1477,7 @@ class fixed_asset extends modules
       'VDISP_GFAID'=> $display_gfaid,
       'gfacode_seq'=> $gfacode_seq,
       'KODE_SPBGB'=> $kode_spbgb,
+			'RELASI_ASET' => $relasi_aset,
       'D_KODE_SPBGB'=> empty($gltid) ? '' : 'readonly',
 
       'VDISP_EDIT_LOC' => $gfastatus == '4' ? '' : 'none',
@@ -1859,7 +1863,7 @@ class fixed_asset extends modules
     $sql    = "SELECT a.location,b.fatname,--format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YYYY')) as facode
                  a.gfacode_seq as facode
                  ,gfaname,age_month/12 AS myage,
-                 format_money(original_amount) AS orig_value,
+                 original_amount AS orig_value,
                  DATE(startdate) AS startdate,
                  a.gfadesc, a.gfaid,
                  a.gltid,
@@ -1955,7 +1959,7 @@ class fixed_asset extends modules
             'VKODMANUAL'        => $rs->fields['gfacode'],
             'VNFA'              => $rs->fields['gfaname'],
             'VTAKSIR'             => $rs->fields['myage'],
-            'VNILAIAWAL'          => $rs->fields['orig_value'],
+            'VNILAIAWAL'          => ($is_excel == 't') ? $rs->fields['orig_value'] :  $this->format_money($base,$rs->fields['orig_value']),
             'VEFEKTIF'            => $dp->iddate2isodate($rs->fields['startdate']),
             'VDESK'               => $rs->fields['gfadesc'],
             'VSTAT'               => $rs->fields['stat'],
