@@ -12632,7 +12632,7 @@ $pilih		= "";
 
   function sub_popup_select_po_consignee($base) /*{{{*/
     {
-//        if($this->S['userdata']->pid=='1')$base->db->debug = true;
+       if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_select_po_consignee.html');
         $tpl->defineDynamicBlock(array('row'));
 
@@ -13010,7 +13010,7 @@ $pilih		= "";
     
     $kode_brg = str_replace(",","','",$kode_brg);
     
-    $sql ="SELECT a.kode_brg, c.nama_brg, a.banyak AS jumpo, COALESCE(b.sisa,0) AS jumlah_terjual, 
+    $sql ="SELECT x.* FROM(SELECT a.kode_brg, c.nama_brg, a.banyak AS jumpo, COALESCE(b.sisa,0) AS jumlah_terjual, 
                   -- a.harga_satuan-COALESCE(f.diskon,0) as harga_satuan,
                   a.harga_satuan as harga_satuan,
 									g.ppn, a.kode_satuan, e.coa_cogs_ap_konsinyasi AS coaid, COALESCE(d.vol_telah_ap,0) AS vol_telah_ap,
@@ -13052,7 +13052,9 @@ $pilih		= "";
          AND aa.other_reff_code='$kodepo' GROUP BY aa.kode_brg
      ) f ON (a.kode_brg=f.kode_brg)
 		 INNER JOIN spb_gudang_besar g ON (a.po_id = g.po_id)
-            WHERE a.po_id=$po_id AND COALESCE(b.sisa,0)*-1 > 0";
+            WHERE a.po_id=$po_id 
+						--AND COALESCE(b.sisa,0)*-1 > 0
+						)x WHERE x.vol_sisa > 0";
  
     #die("<pre>$sql</pre>");
     $rs = $base->dbQuery($sql);
@@ -21330,7 +21332,7 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
       {
         $jsmap .= "tmp[$i] = $i;\r\n";
 
-				$sql = "SELECT a.coacode||' '||a.coaname,a.coaid FROM gl_coa a WHERE  a.coaid IN (4674,4321,5507) ORDER BY a.coacode";
+				$sql = "SELECT a.coacode||' '||a.coaname,a.coaid FROM gl_coa a WHERE  a.coaid IN (4674,4321,5507,5101,6170,6217) ORDER BY a.coacode";
         $rscoa_pot = $base->dbquery($sql);
         $cb_pot = $rscoa_pot->getMenu2('coaid_pot['.$i.']','coa_pot','true',0,'false');
 
@@ -24343,10 +24345,11 @@ Order by s.nama_supp
                                           MAX(CASE WHEN c.gttid=28 THEN a.reff_code ELSE '' END) AS kode_payment,
 										  MAX(CASE WHEN c.gttid in(28) AND c.gltid=$gltid THEN a.other_value ELSE 0 END) AS pot,
                       MAX(CASE WHEN c.gttid in(28) AND c.gltid=$gltid THEN a.other_code ELSE '' END) AS desc_pot,
-										  max(a.description) as desc, max(a.other_text) no_bayar,
+										  max(a.description) as desc, max(a.other_text) no_bayar
+											,MAX(c.detailnote) as detail,
                                           MAX(get_payment_type(a.other_id)) as cara_bayar
                                           ,max(d.no_invoice) as no_tagihan
-																					,MAX(c.other_code) as no_app
+																					,MAX(CASE WHEN c.gttid IN (28) THEN c.other_code ELSE '' END) as no_app
                                   from gl_trans a
                                   left join header_invoice d on (case when a.gttid = 6 then a.other_data2 else null end)::integer = d.hiid
                                   ,gl_transdetail c
@@ -24397,6 +24400,7 @@ Order by s.nama_supp
                   'VKETERANGAN' => $rs->fields['desc'],
                   'VNOMINAL'    => number_format($rs->fields['debet'],0,',','.'),
                   'VNO_INV'     => $rs->fields['ref_text'],
+									'VAPP'				=> $rs->fields['no_app'],
                   'VNO_TAGIHAN'     => ($rs->fields['no_tagihan']) ? $rs->fields['no_tagihan'] : $rs->fields['no_app'],
             ));
             
@@ -26044,7 +26048,7 @@ Order by s.nama_supp
 
   function sub_input_ap_spk ($base)/*{{{*/
   {
-    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+//    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('finance_input_ap_spk.html');
 
@@ -26326,7 +26330,7 @@ Order by s.nama_supp
     while (!$rspo->EOF) {
       $sjsdid = $rspo->fields['sjsdid'];
 
-      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE coacode::integer > 500000000 AND allow_post=TRUE ORDER BY coacode";
+      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::integer > 500000000 OR (coacode::integer > 102020101 AND coacode::integer < 102020117) ) AND allow_post=TRUE ORDER BY coacode";
       $rs_coa = $base->dbQuery($sql_coa);
       #$cbcoa_item = $rs_coa->getMenu2('coaid_item['.$sjsdid.']', $coaid_item[$sjsdid], true, false, 0, 'class="textbox" id="coaid_item['.++$n2.']"');
 			if($gaaid <> 0)
@@ -26923,7 +26927,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     //PPN
     if ($rec['other_value'] <> 0){
-      $sql = "SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK' AND allow_post='t'";
+      $sql = "SELECT coaid FROM gl_coa WHERE default_account='MY_PPN_MASUK_LOG' AND allow_post='t'";
       $coaid_ppn = $base->dbGetOne($sql);
       $rec['coaid'] = $coaid_ppn;
       $rec['gttid_type'] = 3; //harus 3
@@ -30904,7 +30908,16 @@ if ($gaaid <> 0 && $mystatus =='4'){
        $this->tpl = $tpl;
     }/*}}}*/
 
-		function sub_update_faktur_ap($base) {
+function sub_ready_to_post_perday($base)/*{{{*/
+  {
+    #$base->db->debug = true;
+    $tpl = $base->_get_tpl('posting_jurnal_perday.html');
+//    echo $res;
+     $this->tpl = $tpl;
+  }/*}}}*/
+
+
+function sub_update_faktur_ap($base) {
 			// $base->db->debug = true;
 			$gltid = $this->get_var('gltid');
 			$reff_id = $this->get_var('reff_id');
