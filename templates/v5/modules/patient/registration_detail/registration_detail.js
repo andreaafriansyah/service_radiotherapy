@@ -201,6 +201,7 @@ var RegistrationDetail = {
 			NewWindow('cetak.php?mod=formulir_patient&cmd=patient_list_ops_add_r2mk&regpid='+_REGPID+'pid='+_PID+'&'+_SID,'','width='+screen.availWidth+',height='+screen.availHeight+',menubar=no,resizable=yes,scrollbars=yes');
     });
     // end hendri 20-05-2018
+  
 
 /*
     $(document).off('click','#edit_dpjp').on('click','#edit_dpjp',function(){
@@ -252,6 +253,12 @@ var RegistrationDetail = {
 
     $(document).off('click', 'button#verifikasi_bpjs').on('click', 'button#verifikasi_bpjs', function(){
       NewWindow('index.php?mod=patient_noheader&cmd=verifikasi_bpjs&pid='+_PID+'&regpid='+_REGPID+'&userid='+_USERID+'&'+_SID, 'rekam_medis', 800, 1024, 'yes'); return false;
+    });
+
+    $(document).off('click', '#edit_diagnosa_awal').on('click', '#edit_diagnosa_awal', function(){
+      var winl = (screen.width - 800) / 2;
+      var wint = (screen.height - 600) / 2;
+      NewWindow('index.php?mod=patient_noheader&cmd=edit_diagnosa_awal&act=tampil&regpid='+_REGPID+'&'+_SID, 'edit_diagnosa', 800, 600, 'yes');
     });
 
 	},
