@@ -1,0 +1,302 @@
+<!-- START laporan_visite_dokter.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  #table_target_wrapper .dt-buttons {
+    float:right;
+  }
+  
+  #table_target_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    margin-bottom: 10px;
+  }
+  
+  #table_target_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 600px;
+  }
+ 
+  #table_target_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #table_target_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	form fieldset {
+		min-height: 55px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#ifirm_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
+<script type="text/javascript">
+  $(document).ready(function () {
+		$("#legend-toggle").click(function () {
+			$("#legend").slideToggle();
+		});  
+  });
+</script>
+<script type="text/javascript">
+	function submitHandler(type) {
+		let form = new URLSearchParams($('#frm').serialize());
+		form.set('mode', type);
+
+		if (type == 'is_excel') {
+			window.open('cetak.php?'+form);
+		} else if (type == 'is_print') {
+			popFullScreen('cetak.php?'+form);
+		} else {
+			window.location.assign('index.php?'+form);
+		}
+	}
+
+	$(document).ready(function () {
+		$('#xls-light').off('click').on('click', function () {
+			console.log('#xls-light');
+			Swal.fire ({
+				title: 'Harap Tunggu',
+				allowOutsideClick: false,
+				didOpen: () => {
+					Swal.showLoading();
+				},
+			});
+
+			$.ajax({
+				method: 'GET',
+				url: window.location.href+'&mode=is_excel_light',
+				statusCode: {
+					200: function (res) {
+						let html = $(res).find('#table_target');
+						$('#table-container').html(html.prop('outerHTML'));
+						$('#table-container #table_target #row-inc').remove();
+						// $('#table-container').show();
+						let table = $('#table-container').find('#table_target').DataTable({
+							/* dom option : 
+								l - length changing input control
+								f - filtering input
+								t - The table!
+								i - Table information summary
+								p - pagination control
+								r - processing display element
+								B - Buttons
+								R - ColReorder
+								S - Scroller
+								P - SearchPanes
+								Q - SearchBuilder
+							*/
+							dom : 'Bt',
+							paging: false,
+							buttons: [
+								{
+									extend: 'excel',
+									title: '{TITLE}',
+									className: 'btn-export btn btn-default',
+									exportOptions: {
+										columns: ':not(.td_fungsi)',
+										modifier: {
+											page: 'all',
+										},
+									},
+								},
+							],
+						});
+
+						// Export table to XLS
+						let excelButton = $('#table-container .btn-export');
+						excelButton.click();
+						$('#table-container').html();
+					},
+				},
+				complete: function (res) {
+					console.log('complete');
+					return Swal.close();
+				},
+			});
+		});
+	});
+</script>
+
+<div id="legend">
+	<div class="legend-container">
+		<table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+			<tbody>
+				<tr>
+					<td>
+						<div class="messages info">
+<pre style="white-space: break-spaces; text-transform: none;">
+Data yang Masuk ke Report Ini Adalah Dengan Mengisi SOAP Dokter
+</pre>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" value="{mod}" />
+		<input type="hidden" name="cmd" value="laporan_visite_dokter_ranap" />
+		<header>
+			{TITLE}
+			<a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan</a>
+		</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="thd">
+        <div>
+          <label class="float-fix">Periode</label>
+          <input class="float" style="width: 30%" type="text" size="12" name="tgl1" id="tgl1"  value="{tgl1}" readonly>
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+          <span class="float" style="width: 10%; text-align: center;">s/d</span>
+          <input class="float" style="width: 30%" type="text" size="12" name="tgl2" id="tgl2"  value="{tgl2}" readonly>
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+      <fieldset class="egt">
+        <div>
+          <label>No RM</label>
+          <input type="text" name="norm" placeholder="Contoh : 00-03-81-66" value="{norm}" class="form-control"/>
+        </div>
+      </fieldset>
+      <fieldset class="nin">
+        <div>
+          <label>No Reg</label>
+          <input type="text" name="noreg" value="{noreg}" placeholder="Contoh : 1704200107" class="form-control"/>
+        </div>
+      </fieldset>
+      <fieldset class="fot">
+        <div>
+          <label>Nama Pasien</label>
+          <input type="text" name="nama" value="{nama}" placeholder="Contoh : ANANG WAHYUDI" class="form-control"/>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>Penjamin</label>
+          {CBPENJAMIN}
+        </div>
+      </fieldset>
+    </div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+				<input class="btn btn-default" type="button" name="xls-light" id="xls-light" value="Export ke Excel (Kecil)" >
+				<!-- <input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" /> -->
+			</div>
+			<input class="btn btn-primary" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#mode').val('');" />
+		</footer>
+	</form>
+
+	<div style="max-width: 100%; overflow-y: scroll; border: 1px solid #CCCCCC;">
+		<table id="table_target" class="typ1 strp" style="min-width: 100vw;">
+			<thead>
+				<tr align="center">
+					<th rowspan="2" width="5px">No.</th>
+					<th rowspan="2">Nama Pasien</th>
+					<th rowspan="2">Tanggal Registrasi</th>
+					<th rowspan="2">Tanggal Pulang</th>
+					<th rowspan="2">Ruang Perawatan</th>
+					<!-- BEGIN DYNAMIC BLOCK: bln -->
+					<th colspan="{cols}">{bln}</th> 
+					<!-- END DYNAMIC BLOCK: bln -->
+				</tr>
+				<tr id="row-tgl">
+					<!-- BEGIN DYNAMIC BLOCK: tgl -->
+					<th colspan="{cols}" align="center">{tgl}</th> 
+					<!-- END DYNAMIC BLOCK: tgl -->
+				</tr>
+				<tr id="row-inc">
+					<!-- BEGIN DYNAMIC BLOCK: inc -->
+					<th align="center">{inc}</th> 
+					<!-- END DYNAMIC BLOCK: inc -->
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td rowspan="{cols}" width="5px">{no}</td>
+					<td rowspan="{cols}">{nama_pasien}</td> 
+					<td rowspan="{cols}" align="center">{reg_date}</td> 
+					<td rowspan="{cols}" align="center">{discharge_date}</td> 
+					<td rowspan="{cols}">{room_prefix}</td> 
+					{fill}
+				</tr>
+				{more}
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<!--
+			<tfoot>
+				<tr>
+					<td colspan="99" class="paging">{PREVNEXT}</td>
+				</tr>
+			</tfoot>
+			-->
+		</table>
+	</div>
+
+</div>
+
+<div id="table-container" style="display: none;"></div>
+
+<!-- END laporan_visite_dokter.html -->

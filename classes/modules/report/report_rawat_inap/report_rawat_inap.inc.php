@@ -482,6 +482,236 @@ Class report_rawat_inap extends report
 		$this->tpl = $tpl;
 	} /*}}}*/
 
+	function sub_laporan_visite_dokter_ranap ($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$tgl1 = $this->get_var('tgl1', date('d-m-Y'), 'txt');
+		$tgl2 = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+		$norm = trim($this->get_var('norm', '', 'txt'));
+		$pid = intval(preg_replace('/\D/', '', $norm));
+		$noreg = trim($this->get_var('noreg', '', 'txt'));
+		$nama = trim($this->get_var('nama', '', 'txt'));
+		$mode = $this->get_var('mode', '', 'txt');
+		$is_print = $mode == 'is_print';
+		$is_excel = $mode == 'is_excel';
+		$is_excel_light = $mode == 'is_excel_light';
+
+    if ($is_excel)
+    {
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=laporan_visite_dokter_ranap.xls');
+      $tpl = $base->_get_tpl('laporan_visite_dokter_ranap_excel.html');
+			$this->no_format_money = true;
+    } else {
+			$tpl = $base->_get_tpl('laporan_visite_dokter_ranap.html');
+		}
+
+		$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
+		$rspenjamin = $base->dbQuery($sql);
+		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
+
+		$tpl->assign(array(
+			'TITLE' => $base->getLang('Laporan Visite Dokter'),
+			'mod' => $this->get_var('mod', '', 'txt'),
+			'mode' => $this->get_var('mode', '', 'txt'),
+			'CBPENJAMIN' => $cbpenjamin,
+			'tgl1' => $tgl1,
+			'tgl2' => $tgl2,
+			'norm' => $norm,
+			'nama' => $nama,
+			'noreg' => $noreg,
+			'DISP_INC' => ($is_excel_light) ? 'hidden' : '',
+		));
+
+		$rs_tgl = $base->dbQuery("SELECT date(tgl) AS tgl FROM generate_series(date('$tgl1'), date('$tgl2'), '1 day') tgl");
+
+		$sql = "SELECT a.regpid, to_char(a.reg_date, 'DD-MM-YYYY') AS reg_date, to_char(a.discharge_date, 'DD-MM-YYYY') AS discharge_date,
+				ab.name_real AS nama_pasien, ac.room_prefix, DENSE_RANK() OVER (ORDER BY a.regpid) AS regpid_rank,
+				array_to_json(array_remove(array_agg(ad ORDER BY ad.kdid), NULL)) AS soap
+			FROM regpatient a
+			LEFT JOIN kunjungan_dokter b ON a.regpid = b.regpid AND date(b.tgl_kunjungan) BETWEEN date('$tgl1') AND date('$tgl2')
+			LEFT JOIN person c ON b.pid = c.pid
+			INNER JOIN person ab ON a.pid = ab.pid
+			INNER JOIN vhotel_allbed ac ON a.current_bed_nr = ac.hbid
+			INNER JOIN LATERAL (
+				SELECT b.kdid, date(b.tgl_kunjungan) AS tgl_kunjungan_raw, to_char(b.tgl_kunjungan, 'DD-MM-YYYY') AS tgl_kunjungan,
+					to_char(b.tgl_kunjungan, 'HH24:MI') AS jam_kunjungan, c.name_real AS nama_dokter
+			) ad ON TRUE
+			WHERE 1=1
+				AND a.is_inpatient IS TRUE
+				AND date(a.reg_date) <= date('$tgl2')
+				AND date(COALESCE(a.discharge_date, now())) >= date('$tgl1')
+			GROUP BY a.regpid, ab.pid, ac.room_prefix";
+
+		$p = New TeraNavbar($base, 'row');
+		$maxnum = $base->kcfg['maxnum'];
+		$p->show_page_num = false; // ngga ada paging
+
+		if ($is_excel || $is_print || $is_excel_light) $rs = $base->dbQuery($sql);
+		else $rs = $p->Execute($sql, $maxnum, $maxnum);
+
+		// $rs = $p->Execute($sql, $maxnum, $maxnum);
+
+		$l = "";
+		$links = $p->getlinks("all","on");
+		for ($y = 0; $y < count($links); $y++) $l .= $links[$y] ."&nbsp;&nbsp;";
+		$tpl->assign('PREVNEXT', $l);
+
+		$tpl->defineDynamicBlock(array('row', 'bln', 'tgl', 'inc'));
+
+		if ($rs_tgl->EOF) {
+			$tpl->assign('tgl', '<tr><th>Pastikan periode diinput dengan benar...</th></tr>');
+		}
+
+		$arr_tgl = [];
+		$periode = [];
+		while(!$rs_tgl->EOF) {
+			$tmp = strtotime($rs_tgl->fields['tgl']);
+			$bln = date('F Y', $tmp);
+			$tgl = date('j', $tmp);
+			$arr_tgl[$bln][] = $tgl;
+			$periode[] = $rs_tgl->fields['tgl'];
+			$rs_tgl->moveNext();
+		}
+
+		$c = 0;
+		$times = ($is_excel || $is_excel_light) ? 3 : 1;
+		foreach($arr_tgl as $bln => $tmp) {
+			$tpl->assignDynamic('bln', array(
+				'cols' => count($tmp) * $times,
+				'bln' => $bln,
+			));
+			$tpl->parseConcatDynamic('bln');
+			foreach($tmp as $tgl) {
+				if ($is_excel_light) {
+					foreach (['Tanggal', 'Jam', 'Dokter'] as $tl) {
+						$tgl = "{$tgl} {$bln} | {$tl}";
+						$tpl->assignDynamic('tgl', array( 'tgl' => $tgl ));
+						$tpl->parseConcatDynamic('tgl');
+					}
+				} else {
+					$tpl->assignDynamic('tgl', array( 'tgl' => $tgl ));
+					$tpl->parseConcatDynamic('tgl');
+				}
+				$c++;
+			}
+		}
+
+		for ($i = 1; $i <= ($c*$times)+5; $i++) {
+			$tpl->assignDynamic('inc', array( 'inc' => $this::romanNumerals($i) ));
+			$tpl->parseConcatDynamic('inc');
+		}
+
+		if ($rs->EOF) {
+			$tpl->assign('row', '<tr><td align="center" colspan="99">Tidak ada data ditemukan...</td></tr>');
+		}
+
+		$no = 1;
+		$kosong = '<td></td>';
+		$berisi = '<td align="center">
+			<p>{nama_dokter}</p>
+			<p>{jam_kunjungan}</p>
+			<p>{tgl}</p>
+		</td>';
+		if ($is_excel || $is_excel_light) {
+			$kosong = '<td></td><td></td><td></td>';
+			$berisi = '<td>{tgl}</td>
+				<td align="center">{jam_kunjungan}</td>
+				<td align="center">{nama_dokter}</td>';
+		}
+
+		while(!$rs->EOF) {
+			$tpl->assignDynamic('row', array(
+				'no' => $no++,
+			));
+
+			$kdid = json_decode($rs->fields['soap'], true);
+			$data = NULL;
+			foreach ($kdid as $soap) {
+				$data[$soap['tgl_kunjungan_raw']][] = $soap;
+			}
+
+			$html = [];
+			$max_rows = 1;
+			foreach ($periode as $tgl) {
+				$row = 0;
+				foreach ((array) $data[$tgl] as $k => $soap) {
+					$html[$row][$tgl] = strtr($berisi, array(
+						'{nama_dokter}' => $soap['nama_dokter'],
+						'{jam_kunjungan}' => $soap['jam_kunjungan'],
+						'{tgl}' => $soap['tgl_kunjungan'],
+					));
+					$row++;
+				}
+				if ($row > $max_rows) $max_rows = $row;
+			}
+
+			$more = '';
+			for ($i = 0; $i < $max_rows; $i++) {
+				foreach ($periode as $tgl) {
+					if (!$html[$i][$tgl]) $html[$i][$tgl] = $kosong;
+				}
+				$res = implode($html[$i], '');
+				if ($i == 0 || $is_excel_light) $fill = $res;
+				else $more .= '<tr>'.$res.'</tr>';
+
+				$rs->fields['fill'] = $fill;
+				$rs->fields['more'] = $more;
+				$rs->fields['cols'] = ($is_excel_light) ? 1 : $max_rows;
+
+				$tpl->assignDynamic('row', $rs->fields);
+				if ($is_excel_light) $tpl->parseConcatDynamic('row');
+			}
+
+			if (!$is_excel_light) $tpl->parseConcatDynamic('row');
+
+			$rs->moveNext();
+		}
+
+		if ($is_excel_light) {
+			header('Content-Type: application/json');
+			echo json_encode($tpl->parsedPage());
+			die();
+		}
+
+		$this->tpl = $tpl;
+	} /*}}}*/
+
+	static function romanNumerals($num)/*{{{*/ 
+	{
+		$n = intval($num);
+		$res = '';
+		/*** roman_numerals array  ***/
+		$roman_numerals = array(
+			'M'  => 1000,
+			'CM' => 900,
+			'D'  => 500,
+			'CD' => 400,
+			'C'  => 100,
+			'XC' => 90,
+			'L'  => 50,
+			'XL' => 40,
+			'X'  => 10,
+			'IX' => 9,
+			'V'  => 5,
+			'IV' => 4,
+			'I'  => 1
+		);
+
+		foreach ($roman_numerals as $roman => $number) 
+		{
+			/*** divide to get  matches ***/
+			$matches = intval($n / $number);
+			/*** assign the roman char * $matches ***/
+			$res .= str_repeat($roman, $matches);
+			/*** substract from the number ***/
+			$n = $n % $number;
+		}
+
+		/*** return the res ***/
+		return $res;
+	}/*}}}*/
+
 }
 
 ?>
