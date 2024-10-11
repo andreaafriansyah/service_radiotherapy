@@ -506,6 +506,7 @@ Class report_rawat_inap extends report
 			$tpl = $base->_get_tpl('laporan_visite_dokter_ranap.html');
 		}
 
+		$ifirm_id = $this->get_var('ifirm_id', 0, 'int');
 		$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
 		$rspenjamin = $base->dbQuery($sql);
 		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
@@ -523,14 +524,34 @@ Class report_rawat_inap extends report
 			'DISP_INC' => ($is_excel_light) ? 'hidden' : '',
 		));
 
+		$addSQL = "";
+
+		if (!empty($pid)) {
+			$addSQL .= " AND a.pid = {$pid}";
+		}
+
+		if (!empty($noreg)) {
+			$addSQL .= " AND a.no_reg = '{$noreg}'";
+		}
+
+		if (!empty($nama)) {
+			$addSQL .= " AND ab.name_real ILIKE '%{$nama}%'";
+		}
+
+		if (!empty($ifirm_id)) {
+			$addSQL .= " AND a.ifirm_id = {$ifirm_id}";
+		}
+
 		$rs_tgl = $base->dbQuery("SELECT date(tgl) AS tgl FROM generate_series(date('$tgl1'), date('$tgl2'), '1 day') tgl");
 
-		$sql = "SELECT a.regpid, to_char(a.reg_date, 'DD-MM-YYYY') AS reg_date, to_char(a.discharge_date, 'DD-MM-YYYY') AS discharge_date,
+		$sql = "SELECT format_rm(a.pid) AS norm, a.regpid, a.no_reg, COALESCE(d.ifirm_name, 'Pribadi') AS ifirm_name,
+				to_char(a.reg_date, 'DD-MM-YYYY') AS reg_date, to_char(a.discharge_date, 'DD-MM-YYYY') AS discharge_date,
 				ab.name_real AS nama_pasien, ac.room_prefix, DENSE_RANK() OVER (ORDER BY a.regpid) AS regpid_rank,
 				array_to_json(array_remove(array_agg(ad ORDER BY ad.kdid), NULL)) AS soap
 			FROM regpatient a
 			LEFT JOIN kunjungan_dokter b ON a.regpid = b.regpid AND date(b.tgl_kunjungan) BETWEEN date('$tgl1') AND date('$tgl2')
 			LEFT JOIN person c ON b.pid = c.pid
+			LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
 			INNER JOIN person ab ON a.pid = ab.pid
 			INNER JOIN vhotel_allbed ac ON a.current_bed_nr = ac.hbid
 			INNER JOIN LATERAL (
@@ -541,7 +562,8 @@ Class report_rawat_inap extends report
 				AND a.is_inpatient IS TRUE
 				AND date(a.reg_date) <= date('$tgl2')
 				AND date(COALESCE(a.discharge_date, now())) >= date('$tgl1')
-			GROUP BY a.regpid, ab.pid, ac.room_prefix";
+				{$addSQL}
+			GROUP BY a.regpid, ab.pid, ac.room_prefix, d.ifirm_id";
 
 		$p = New TeraNavbar($base, 'row');
 		$maxnum = $base->kcfg['maxnum'];
@@ -597,7 +619,7 @@ Class report_rawat_inap extends report
 			}
 		}
 
-		for ($i = 1; $i <= ($c*$times)+5; $i++) {
+		for ($i = 1; $i <= ($c*$times)+8; $i++) {
 			$tpl->assignDynamic('inc', array( 'inc' => $this::romanNumerals($i) ));
 			$tpl->parseConcatDynamic('inc');
 		}

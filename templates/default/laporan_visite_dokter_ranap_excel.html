@@ -7,9 +7,12 @@
 		<thead>
 			<tr align="center">
 				<th rowspan="2" width="5px">No.</th>
+				<th rowspan="2">No. RM</th>
 				<th rowspan="2">Nama Pasien</th>
+				<th rowspan="2">No. Registrasi</th>
 				<th rowspan="2">Tanggal Registrasi</th>
 				<th rowspan="2">Tanggal Pulang</th>
+				<th rowspan="2">Penjamin</th>
 				<th rowspan="2">Ruang Perawatan</th>
 				<!-- BEGIN DYNAMIC BLOCK: bln -->
 				<th colspan="{cols}">{bln}</th> 
@@ -30,9 +33,12 @@
 			<!-- BEGIN DYNAMIC BLOCK: row -->
 			<tr>
 				<td rowspan="{cols}" width="5px">{no}</td>
+				<td rowspan="{cols}" align="center">{norm}</td> 
 				<td rowspan="{cols}">{nama_pasien}</td> 
+				<td rowspan="{cols}" align="center">{no_reg}</td> 
 				<td rowspan="{cols}" align="center">{reg_date}</td> 
 				<td rowspan="{cols}" align="center">{discharge_date}</td> 
+				<td rowspan="{cols}" align="center">{ifirm_name}</td> 
 				<td rowspan="{cols}">{room_prefix}</td> 
 				{fill}
 			</tr>
