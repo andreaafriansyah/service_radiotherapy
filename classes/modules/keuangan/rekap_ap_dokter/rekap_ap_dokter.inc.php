@@ -2055,11 +2055,12 @@ class rekap_ap_dokter extends keuangan
                       b.is_confirmed, NULL as create_id,a.input_by, a.pid, a.nama, a.hcid, a.is_cito, d.pid as no_rm, d.name_real as nama_pasien, c.no_reg as regis, 1 as aktifna
                       ,c.ifirm_id,
                       (CASE WHEN c.ifirm_id IN ($ifirm_jaspel_bpjs) THEN COALESCE(fn_bpjs_total_inacbg(a.regpid, e.bpid), 0) ELSE 0 END) AS inacbg,
-                      (b.amount + b.potongan) as tarif_rs, c.reg_date AS tgl_msk, c.discharge_date AS tgl_klr
+                      (b.amount + b.potongan) as tarif_rs, c.reg_date AS tgl_msk, c.discharge_date AS tgl_klr,va.class_name||' - '||va.room_prefix||' '||va.room_nr as ruang
         FROM v_kunjungan_dokter a
         JOIN regpatient c ON (a.regpid = c.regpid)
         JOIN person d ON (c.pid = d.pid)
         JOIN person f ON (c.doctor_id = f.pid)
+				LEFT JOIN vhotel_allbed va ON (c.current_bed_nr = va.hbid)
         LEFT JOIN bill_patient_row b
                       ON (a.rowid=b.bill_id
                       AND b.bphid=8)
@@ -2156,7 +2157,7 @@ class rekap_ap_dokter extends keuangan
                 'LOCATION' => "?mod=pop_penata_rekening&cmd=delete_catper_kundok&page=pengkajian_dokter_visit&rowid=" . $rs2->fields['rowid'] . "&regpid=" . $regpid . "&pid=" . $pid,
                 'LOCATION2' => "?mod=pop_penata_rekening&cmd=citouncito&kdid=" . $rs2->fields['kdid'] . "&regpid=" . $regpid . "&pid=" . $pid,
                 'VDOKTER' => $rs2->fields['nama'],
-                'VCLASS' => $base->dbGetOne("SELECT class_name FROM hotel_class WHERE hcid=" . $rs2->fields['hcid'] . ""),
+                'VCLASS' => $rs2->fields['ruang'],//$base->dbGetOne("SELECT class_name FROM hotel_class WHERE hcid=" . $rs2->fields['hcid'] . ""),
                 'VCITO' => ($rs2->fields['is_cito'] == 't') ? 'Ya' : '-',
                 'VFUNC' => $vfunc,
                 'VPAS'  => $rs2->fields['nama_pasien'],
@@ -2205,6 +2206,214 @@ class rekap_ap_dokter extends keuangan
             'no_regis'      => $no_regis,
             'CHKUNUSE'		=> ($is_unuse_operasi) ? 'checked' : '',
             'CHKDOKREP'		=> ($is_doc_rep) ? 'checked' : '',
+        ));
+
+        $this->tpl = $tpl;
+     }
+
+	function sub_visite_dokter_new($base)
+     {
+  //    if($this->S['userdata']->pid==1)$base->db->debug = true;
+        if($this->get_var('is_excel') == 1){
+            $tpl = $base->_get_tpl('laporan_visite_dokter_new_prn.html');
+            header('content-type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment; filename=laporan_visite_dokter_new.xls');
+        }
+        elseif($this->get_var('is_print') == 1)
+            $tpl = $base->_get_tpl('laporan_visite_dokter_new_prn.html');
+        else
+            $tpl = $base->_get_tpl('laporan_visite_dokter_new.html');
+        $tpl->defineDynamicBlock('row');
+        $tgl1 = $this->get_var('tgl1',date('d-m-Y'));
+        $tgl2 = $this->get_var('tgl2',date('d-m-Y'));
+        $doc_id = $this->get_var('doc_id','');
+        $nama_pasien = $this->get_var('nama_pasien','');
+        $no_rm = $this->get_var('no_rm','');
+        $no_regis = $this->get_var('no_regis','');
+        $ifirm_id = $this->get_var('ifirm_id','');
+        $is_unuse_operasi = $this->get_var('is_unuse_operasi','');
+        $is_doc_rep = $this->get_var('is_doc_rep','');
+
+        $dp = new dateparse;
+        $d = new dateparse;
+
+        if($nama_pasien)
+            $addsql .= " AND lower(d.name_real) LIKE lower('%".$nama_pasien."%')";
+        if($no_rm)
+            $addsql .= " AND c.pid = ".str_replace("-", "", str_replace(" ", "", $no_rm));
+        if($no_regis)
+            $addsql .= " AND c.no_reg = '".$no_regis."' ";
+        if($doc_id)
+            $addsql .= " AND a.pid = ".$doc_id;
+        if($ifirm_id)
+            $addsql .= " AND c.ifirm_id = ".$ifirm_id;
+        if($is_unuse_operasi)
+          $addsql .= " AND c.regpid NOT IN (SELECT regpid FROM or_order WHERE ooid IN (SELECT ooid FROM or_order_tdk)) ";
+        if($is_doc_rep)
+          $addsql .= " AND a.kdid IN (SELECT kdid FROM kunjungan_dokter WHERE replacement_doc_id IS NULL)";
+
+        $ifirm_jaspel_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_jaspel_bpjs'");
+
+        $sql2 = "SELECT aa.* FROM (
+                (SELECT f.name_real as dokter_pemeriksa,
+                  b.is_confirmed, NULL as create_id, d.pid as no_rm, 
+                  d.name_real as nama_pasien, c.no_reg as regis, 1 as aktifna
+                  ,c.ifirm_id,
+                  (CASE WHEN c.ifirm_id IN (1000) THEN COALESCE(fn_bpjs_total_inacbg(c.regpid, e.bpid), 0) ELSE 0 END) AS inacbg,
+                  SUM(b.amount + b.potongan) as tarif_rs, c.reg_date AS tgl_msk, c.discharge_date AS tgl_klr,
+                  DATE(c.reg_date) as tgl_masuk, DATE(c.discharge_date) as tgl_keluar,
+                  va.class_name||' - '||va.room_prefix||' '||va.room_nr as ruang, COALESCE(g.ifirm_name,'UMUM') as penjamin
+                FROM regpatient c
+                JOIN person d ON (c.pid = d.pid)
+                JOIN person f ON (c.doctor_id = f.pid)
+                LEFT JOIN vhotel_allbed va ON (c.current_bed_nr = va.hbid)
+                LEFT JOIN bill_patient_row b ON (c.regpid=b.regpid AND b.bphid=8)
+                LEFT JOIN bill_patient e ON (b.bpid = e.bpid)
+								LEFT JOIN insurance_firm g ON (c.ifirm_id = g.ifirm_id)
+                WHERE DATE(e.bill_date) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') AND b.bpid IS NOT NULL
+
+                GROUP BY f.name_real,b.is_confirmed,COALESCE(g.ifirm_name,'UMUM'), d.pid,d.name_real, c.no_reg,c.ifirm_id,(CASE WHEN c.ifirm_id IN (1000) THEN COALESCE(fn_bpjs_total_inacbg(c.regpid, e.bpid), 0) ELSE 0 END)
+                , c.reg_date,c.discharge_date,va.class_name||' - '||va.room_prefix||' '||va.room_nr
+                )
+
+                ) aa
+                ORDER BY aa.tgl_msk DESC";
+         // echo "<pre>$sql2</pre>";
+        if ($this->get_var('is_excel')==1 || $this->get_var('is_print')==1 )
+            {
+              $rs2 = $base->dbquery($sql2); //ngga ada paging
+              $tpl->assign('PREVNEXT','');
+            }
+            else
+            {
+
+                $p = new TeraNavbar($base);
+                $maxnum = 20;
+                $rs2 = $p->Execute($sql2,$maxnum,$maxnum);
+
+                foreach($this->P as $k => $v)
+                {
+                    if($k!='row') $add_link .= "&".$k."=".$v;
+                }
+                $link = "&cmd=laporan_igd".$add_link;
+                global $QUERY_STRING;
+                $QUERY_STRING = $link;
+                $l= "";
+                $links = $p->getlinks("all","on");
+
+                if($count_row > $base->kcfg['maxnum'])
+                {
+                    for ($y = 0; $y < count($links); $y++)
+                        {
+                            $l .= $links[$y] ."&nbsp;&nbsp;";
+                        }
+                        $tpl->assign('PREVNEXT',$l);
+                }else{
+                    $tpl->assign('PREVNEXT','');
+                }
+                $l= "";
+                $links = $p->getlinks("all","on");
+                if(count($links) > 0)
+                {
+                  for ($y = 0; $y < count($links); $y++)
+                  {
+                    $l .= $links[$y] ."&nbsp;&nbsp;";
+                  }
+                  $tpl->assign('PREVNEXT',$l);
+                }
+                else
+                {
+                  $tpl->assign('PREVNEXT','');
+                }
+
+            }
+
+        if ($rs2->EOF) {
+            $tpl->assign('row', '');
+        }
+        while (!$rs2->EOF) {
+
+
+
+            if ($rs2->fields['status'] == 1 ) //Jika hasil entry lewat penata rekening, ada tombol delete
+            {
+                $vfunc = " <i> Input Manual </i>";
+
+            } else
+            {
+                $vfunc =  " <i>S O A P</i>";
+
+            }
+            if ($rs2->fields["aktifna"] == 0) $vfunc .= "<br><i style='color:red;'>[ Dihapus oleh ".$base->dbGetOne("SELECT name_real FROM person WHERE pid = (SELECT delete_id FROM kunjungan_dokter_backup WHERE kdid = ".$rs2->fields['rowid']." ) ")." ]</i>";
+            if ($rs2->fields["is_confirmed"] == "t") {
+                $is_confirm = "yes";
+            } else {
+                $is_confirm = "no";
+            }
+
+						$date1 = $rs2->fields['tgl_masuk'];
+						$date2 = $rs2->fields['tgl_keluar'];
+		
+						$diff = abs(strtotime($date2) - strtotime($date1));
+
+						$years = floor($diff / (365*60*60*24));
+						$months = floor(($diff - $years * 365*60*60*24) / (30*60*60*24));
+						$days = floor(($diff - $years * 365*60*60*24 - $months*30*60*60*24)/ (60*60*24));
+
+
+            $tpl->assignDynamic('row', array(
+                'VDOKTER' => $rs2->fields['nama'],
+                'VCLASS' => $rs2->fields['ruang'],//$base->dbGetOne("SELECT class_name FROM hotel_class WHERE hcid=" . $rs2->fields['hcid'] . ""),
+                'VCITO' => ($rs2->fields['is_cito'] == 't') ? 'Ya' : '-',
+                'VFUNC' => $vfunc,
+                'VPAS'  => $rs2->fields['nama_pasien'],
+                'VRM'   => $this->get_medical_record_id($rs2->fields['no_rm']),
+                'VNOREG'    => $rs2->fields['regis'],
+                'VPENJAMIN'     => $rs2->fields['penjamin'],
+                'VDOKTER_PEMERIKSA' => $rs2->fields['dokter_pemeriksa'],
+                'VTARIFRS'    => ($this->get_var('is_excel') == 1) ? $rs2->fields['tarif_rs'] : $this->format_money($base,$rs2->fields['tarif_rs']),
+                'VCLAIM'    => ($this->get_var('is_excel') == 1) ? $rs2->fields['inacbg'] : $this->format_money($base,$rs2->fields['inacbg']),
+                'VTGL_MSK' => $d->dbtstamp2string($rs2->fields['tgl_masuk']),//$d->dbtstamp2string($rs2->fields['tgl_msk']).' '.date('H:i:s', strtotime($rs2->fields['tgl_msk'])),
+                'VTGL_KLR' => $d->dbtstamp2string($rs2->fields['tgl_keluar']),//$rs2->fields['tgl_klr'] == '' ? '' : $d->dbtstamp2string($rs2->fields['tgl_klr']).' '.date('H:i:s', strtotime($rs2->fields['tgl_klr'])),
+								'VLAMA_PERIKSA' => $days.' Hari',
+            ));
+
+            $tpl->parseConcatDynamic('row');
+            $rs2->MoveNext();
+        }
+        //select dokter
+
+        $sql = ("select nama,pid from list_dokter order by nama");
+        $rs_dok = $base->dbquery($sql);
+        $tpl->assign('VDOC', $rs_dok->getmenu2('doc_id', $doc_id, true, false, 0, 'class="textbox" id="doc_id"'));
+
+        $sql = "(SELECT '[ALL]',NULL)
+                        UNION ALL
+                        (SELECT
+                                   CASE WHEN a.parent_firm IS NOT NULL
+                                   THEN (SELECT x.ifirm_name FROM insurance_firm x WHERE x.ifirm_id=a.parent_firm)||' / '||a.ifirm_name
+                                                ELSE a.ifirm_name
+                                                END AS ifirm_name
+                                                ,a.ifirm_id
+                        FROM   insurance_firm a, firm_type b
+                        WHERE  a.is_valid = 't'
+                                   AND b.is_cc = 'f'
+                                   AND a.ftid = b.ftid
+                                   ORDER BY ifirm_name
+                        )";
+  $res = $base->dbQuery($sql);
+  $cbo_firm = $res->getMenu2('ifirm_id', $ifirm_id, false,false, 0, 'class=textbox id="ifirm_id"');
+
+
+        $tpl->assign(array(
+                'CBPENJAMIN'    => $cbo_firm,
+            'tgl1'  => $tgl1,
+            'tgl2'  => $tgl2,
+            'nama_pasien'   => $nama_pasien,
+            'no_rm'         => $no_rm,
+            'no_regis'      => $no_regis,
+            'CHKUNUSE'    => ($is_unuse_operasi) ? 'checked' : '',
+            'CHKDOKREP'   => ($is_doc_rep) ? 'checked' : '',
         ));
 
         $this->tpl = $tpl;
