@@ -7,7 +7,7 @@ function toExcel(){
         if(document.getElementById('is_unuse_operasi').checked == true) var uop = 't';
         else var uop = '';
 
-        window.location.replace("?mod=rekap_ap_dokter_nomenu&cmd=visite_dokter_new&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&ifirm_id="+$("#ifirm_id").val()+"&is_unuse_operasi="+uop+"&is_doc_rep="+dok_rep+"&is_excel=1");
+        window.location.replace("?mod=rekap_ap_dokter_nomenu&cmd=visite_dokter_new&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&ifirm_id="+$("#ifirm_id").val()+"&order_by="+$("#order_by").val()+"&is_unuse_operasi="+uop+"&is_doc_rep="+dok_rep+"&is_excel=1");
 }
 function toPrint(){
         if(document.getElementById('is_doc_rep').checked == true) var dok_rep = 't';
@@ -16,17 +16,17 @@ function toPrint(){
         if(document.getElementById('is_unuse_operasi').checked == true) var uop = 't';
         else var uop = '';
 
-        popFullScreen("print.php?mod=rekap_ap_dokter_nomenu&cmd=visite_dokter_new&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&ifirm_id="+$("#ifirm_id").val()+"&is_unuse_operasi="+uop+"&is_doc_rep="+dok_rep+"&is_print=1");
+        popFullScreen("print.php?mod=rekap_ap_dokter_nomenu&cmd=visite_dokter_new&tgl1="+$("#tgl1").val()+"&tgl2="+$("#tgl2").val()+"&doc_id="+$("#doc_id").val()+"&nama_pasien="+$("#nama_pasien").val()+"&no_rm="+$("#no_rm").val()+"&no_regis="+$("#no_regis").val()+"&ifirm_id="+$("#ifirm_id").val()+"&order_by="+$("#order_by").val()+"&is_unuse_operasi="+uop+"&is_doc_rep="+dok_rep+"&is_print=1");
 }
 </script>
 <div class="general-container">
 
-    <form method="GET" action="?mod=rekap_ap_dokter&cmd=visite_dokter" id="frm" name="frm" class="forms">
+    <form method="GET" action="?mod=rekap_ap_dokter&cmd=visite_dokter_new" id="frm" name="frm" class="forms">
         <header>Laporan Visite Dokter</header>
         <input type="hidden" name="mod" value="rekap_ap_dokter" />
-        <input type="hidden" name="cmd" value="visite_dokter" />
+        <input type="hidden" name="cmd" value="visite_dokter_new" />
         <div class="padding-10 form-bg">
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label class="float-fix">Tanggal</label>
                     <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" value="{tgl1}" readonly />
@@ -36,13 +36,19 @@ function toPrint(){
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
-            <fieldset class="thd">
+						<fieldset class="fth">
+                <div>
+                    <label>Periode Berdasarkan</label>
+                    {VORDER}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
                 <div>
                     <label>Dokter</label>
                     {VDOC}
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label>Penjamin</label>
                     {CBPENJAMIN}

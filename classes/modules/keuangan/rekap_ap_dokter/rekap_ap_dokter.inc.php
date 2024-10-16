@@ -2213,7 +2213,7 @@ class rekap_ap_dokter extends keuangan
 
 	function sub_visite_dokter_new($base)
      {
-  //    if($this->S['userdata']->pid==1)$base->db->debug = true;
+      if($this->S['userdata']->pid==1)$base->db->debug = true;
         if($this->get_var('is_excel') == 1){
             $tpl = $base->_get_tpl('laporan_visite_dokter_new_prn.html');
             header('content-type: application/vnd.ms-excel');
@@ -2233,9 +2233,16 @@ class rekap_ap_dokter extends keuangan
         $ifirm_id = $this->get_var('ifirm_id','');
         $is_unuse_operasi = $this->get_var('is_unuse_operasi','');
         $is_doc_rep = $this->get_var('is_doc_rep','');
+				$order_by = $this->get_var('order_by',1);
 
         $dp = new dateparse;
         $d = new dateparse;
+
+				if($order_by == 1){
+					$addsql = " AND DATE(c.reg_date) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') AND b.bpid IS NOT NULL";
+				}else{
+					$addsql = " AND DATE(c.discharge_date) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') AND b.bpid IS NOT NULL";
+				}
 
         if($nama_pasien)
             $addsql .= " AND lower(d.name_real) LIKE lower('%".$nama_pasien."%')";
@@ -2266,18 +2273,17 @@ class rekap_ap_dokter extends keuangan
                 FROM regpatient c
                 JOIN person d ON (c.pid = d.pid)
                 JOIN person f ON (c.doctor_id = f.pid)
-                LEFT JOIN vhotel_allbed va ON (c.current_bed_nr = va.hbid)
-                LEFT JOIN bill_patient_row b ON (c.regpid=b.regpid AND b.bphid=8)
-                LEFT JOIN bill_patient e ON (b.bpid = e.bpid)
+                JOIN vhotel_allbed va ON (c.current_bed_nr = va.hbid)
+                JOIN bill_patient_row b ON (c.regpid=b.regpid AND b.bphid=8)
+                JOIN bill_patient e ON (b.bpid = e.bpid)
 								LEFT JOIN insurance_firm g ON (c.ifirm_id = g.ifirm_id)
-                WHERE DATE(e.bill_date) BETWEEN DATE('".$tgl1."') AND DATE('".$tgl2."') AND b.bpid IS NOT NULL
-
+                WHERE 1=1 AND c.is_inpatient IS TRUE AND c.is_discharged IS TRUE $addsql
                 GROUP BY f.name_real,b.is_confirmed,COALESCE(g.ifirm_name,'UMUM'), d.pid,d.name_real, c.no_reg,c.ifirm_id,(CASE WHEN c.ifirm_id IN (1000) THEN COALESCE(fn_bpjs_total_inacbg(c.regpid, e.bpid), 0) ELSE 0 END)
                 , c.reg_date,c.discharge_date,va.class_name||' - '||va.room_prefix||' '||va.room_nr
                 )
 
                 ) aa
-                ORDER BY aa.tgl_msk DESC";
+                ORDER BY aa.regis";
          // echo "<pre>$sql2</pre>";
         if ($this->get_var('is_excel')==1 || $this->get_var('is_print')==1 )
             {
@@ -2387,6 +2393,10 @@ class rekap_ap_dokter extends keuangan
         $rs_dok = $base->dbquery($sql);
         $tpl->assign('VDOC', $rs_dok->getmenu2('doc_id', $doc_id, true, false, 0, 'class="textbox" id="doc_id"'));
 
+				$sql = ("select 'Tgl Masuk' as name , 1 as id UNION ALL SELECT 'Tgl Keluar' as name, 2 as id ORDER BY id");
+        $rs_order = $base->dbquery($sql);
+        $tpl->assign('VORDER', $rs_order->getmenu2('order_by', $order_by, false, false, 0, 'class="textbox" id="order_by"'));
+
         $sql = "(SELECT '[ALL]',NULL)
                         UNION ALL
                         (SELECT
@@ -2403,6 +2413,8 @@ class rekap_ap_dokter extends keuangan
                         )";
   $res = $base->dbQuery($sql);
   $cbo_firm = $res->getMenu2('ifirm_id', $ifirm_id, false,false, 0, 'class=textbox id="ifirm_id"');
+
+
 
 
         $tpl->assign(array(
