@@ -16103,7 +16103,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END) AS tgl
         , a.bpid, 2 AS tipe_data, '' AS nama_pasien
 	,g.gltid as no_pay
-        ,ee.invoice_num as no_inv,f.gttid_sub_type
+        ,ee.invoice_num as no_inv,COALESCE(f.gttid_sub_type,'0') as gttid_sub_type
         FROM 
         (gl_transdetail f JOIN gl_trans g ON (g.gltid=f.gltid AND g.gttid=21 AND DATE(g.trans_date) <= DATE('{$edate}')))
         JOIN gl_ar_ap_jo e ON f.reff_id=e.gajid AND e.dp_reversed <> 0 AND f.gttid_sub_type ISNULL
@@ -16125,7 +16125,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END) 
         , a.bpid
 	,g.gltid
-        ,ee.invoice_num,f.gttid_sub_type
+        ,ee.invoice_num,COALESCE(f.gttid_sub_type,'0')
         UNION ALL
         SELECT
         '2000-01-01' AS checkout,'payment' as type,h.ifirm_name
@@ -16140,7 +16140,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END) AS tgl
         , 0 AS bpid, 3 AS tipe_data, MAX(e.nama_pasien) AS nama_pasien
 	, g.gltid as no_pay
-        , ee.invoice_num as no_inv,f.gttid_sub_type
+        , ee.invoice_num as no_inv,COALESCE(f.gttid_sub_type,'0') as gttid_sub_type
         FROM  (gl_transdetail f JOIN gl_trans g ON (g.gltid=f.gltid AND g.gttid=21 AND DATE(g.trans_date) <= DATE('{$edate}')))
         JOIN gl_ar_detail e ON f.reff_id=e.gadid AND e.amount_settled <> 0 AND f.gttid_sub_type='105'
         JOIN gl_ap_ar ee ON ee.gaaid = e.gaaid , insurance_firm h
@@ -16153,7 +16153,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_id ELSE 0 END) 
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END)
 	,g.gltid
-        ,ee.invoice_num,f.gttid_sub_type
+        ,ee.invoice_num,COALESCE(f.gttid_sub_type,'0')
       ) ax LEFT JOIN regpatient c ON (ax.no_reg=c.no_reg), person a, person b 
       WHERE ax.pid=a.pid AND ax.create_id=b.pid $add_sql
       ORDER BY ax.ifirm_id,ax.no_reg,ax.ref_text,ax.date ";
@@ -16550,7 +16550,7 @@ if($is_inpatient=='a'){
 	    {
 	      	$sql = "SELECT (a.credit)::INTEGER AS amount, a.credit, a.debet, a.gltid, a.gltdid, a.gttid_sub_type
 	      			FROM gl_transdetail a, gl_trans b
-	      			WHERE a.gltid = b.gltid AND b.gttid = 21 AND a.gttid_sub_type = '".$gttid_sub_type[$k]."' AND a.reff_id = ".abs($k);
+	      			WHERE a.gltid = b.gltid AND b.gttid = 21 AND COALESCE(a.gttid_sub_type,'0') = '".$gttid_sub_type[$k]."' AND a.reff_id = ".abs($k);
 	      	$rs = $base->dbQuery($sql);
 
 		  	if ($rs->fields['amount'] != 0)
