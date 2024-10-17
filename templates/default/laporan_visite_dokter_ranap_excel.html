@@ -1,0 +1,51 @@
+<!-- START laporan_visite_dokter.html -->
+<h1>{TITLE}</h1>
+
+<div class='listing'>
+
+	<table border="1">
+		<thead>
+			<tr align="center">
+				<th rowspan="2" width="5px">No.</th>
+				<th rowspan="2">No. RM</th>
+				<th rowspan="2">Nama Pasien</th>
+				<th rowspan="2">No. Registrasi</th>
+				<th rowspan="2">Tanggal Registrasi</th>
+				<th rowspan="2">Tanggal Pulang</th>
+				<th rowspan="2">Penjamin</th>
+				<th rowspan="2">Ruang Perawatan</th>
+				<!-- BEGIN DYNAMIC BLOCK: bln -->
+				<th colspan="{cols}">{bln}</th> 
+				<!-- END DYNAMIC BLOCK: bln -->
+			</tr>
+			<tr>
+				<!-- BEGIN DYNAMIC BLOCK: tgl -->
+				<th colspan="3" align="center">{tgl}</th> 
+				<!-- END DYNAMIC BLOCK: tgl -->
+			</tr>
+			<tr>
+				<!-- BEGIN DYNAMIC BLOCK: inc -->
+				<th align="center">{inc}</th> 
+				<!-- END DYNAMIC BLOCK: inc -->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td rowspan="{cols}" width="5px">{no}</td>
+				<td rowspan="{cols}" align="center">{norm}</td> 
+				<td rowspan="{cols}">{nama_pasien}</td> 
+				<td rowspan="{cols}" align="center">{no_reg}</td> 
+				<td rowspan="{cols}" align="center">{reg_date}</td> 
+				<td rowspan="{cols}" align="center">{discharge_date}</td> 
+				<td rowspan="{cols}" align="center">{ifirm_name}</td> 
+				<td rowspan="{cols}">{room_prefix}</td> 
+				{fill}
+			</tr>
+			{more}
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END laporan_visite_dokter.html -->

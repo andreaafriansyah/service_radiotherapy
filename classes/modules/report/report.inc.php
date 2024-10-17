@@ -36850,7 +36850,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 				, MIN(g.tgl_order) AS rad
 				, MIN(h.tgl_tindakan) AS hemo
 				, MIN(i.tgl_tindakan) AS fisio
-				, MIN(j.tanggal) AS apotek
+				, MIN(j.tanggal) AS apotik
 				, MIN(k.bill_date) AS bill
 			FROM regpatient a
 			JOIN person b ON b.pid = a.pid

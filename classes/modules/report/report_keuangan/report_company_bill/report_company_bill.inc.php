@@ -15929,7 +15929,7 @@ if($is_inpatient=='a'){
 	function sub_company_settlement_report_edited($base)/*{{{*/
 	{
     	//$awal = $this->myutime();
-		//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+		if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 		#$show_all = $this->get_var("show_all");
 		$tpl = $base->_get_tpl('ar_settlement_report.html');
 		$sdate = $this->get_var('sdate',date('d-m-Y'));
@@ -16061,7 +16061,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(a.bill_date) BETWEEN '{$sdate}' AND '{$edate}' THEN a.create_time ELSE '2000-01-01' END) AS tgl
         , a.bpid, 1 AS tipe_data, '' AS nama_pasien
         , 0 as no_pay
-        , ee.invoice_num as no_inv
+        , ee.invoice_num as no_inv,'999' as gttid_sub_type
         FROM bill_patient a
         LEFT JOIN (SELECT aa.bpid ,SUM(aa.amount) AS amount, aa.ifirm_id FROM bill_patient_payment aa WHERE aa.pay_type=3 GROUP BY aa.bpid, aa.ifirm_id ) aaa ON (a.bpid=aaa.bpid)
         LEFT JOIN (SELECT bbb.ref_id,SUM(aaa.debet) as debet FROM cashbank_inoutdetail aaa,cashbank_inout bbb WHERE aaa.cbiid=bbb.cbiid AND bbb.cbitype=5 GROUP BY bbb.ref_id) aaaa ON (a.bpid=aaaa.ref_id)
@@ -16103,7 +16103,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END) AS tgl
         , a.bpid, 2 AS tipe_data, '' AS nama_pasien
 	,g.gltid as no_pay
-        ,ee.invoice_num as no_inv
+        ,ee.invoice_num as no_inv,COALESCE(f.gttid_sub_type,'0') as gttid_sub_type
         FROM 
         (gl_transdetail f JOIN gl_trans g ON (g.gltid=f.gltid AND g.gttid=21 AND DATE(g.trans_date) <= DATE('{$edate}')))
         JOIN gl_ar_ap_jo e ON f.reff_id=e.gajid AND e.dp_reversed <> 0 AND f.gttid_sub_type ISNULL
@@ -16125,7 +16125,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END) 
         , a.bpid
 	,g.gltid
-        ,ee.invoice_num
+        ,ee.invoice_num,COALESCE(f.gttid_sub_type,'0')
         UNION ALL
         SELECT
         '2000-01-01' AS checkout,'payment' as type,h.ifirm_name
@@ -16140,7 +16140,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END) AS tgl
         , 0 AS bpid, 3 AS tipe_data, MAX(e.nama_pasien) AS nama_pasien
 	, g.gltid as no_pay
-        , ee.invoice_num as no_inv
+        , ee.invoice_num as no_inv,COALESCE(f.gttid_sub_type,'0') as gttid_sub_type
         FROM  (gl_transdetail f JOIN gl_trans g ON (g.gltid=f.gltid AND g.gttid=21 AND DATE(g.trans_date) <= DATE('{$edate}')))
         JOIN gl_ar_detail e ON f.reff_id=e.gadid AND e.amount_settled <> 0 AND f.gttid_sub_type='105'
         JOIN gl_ap_ar ee ON ee.gaaid = e.gaaid , insurance_firm h
@@ -16153,7 +16153,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_id ELSE 0 END) 
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END)
 	,g.gltid
-        ,ee.invoice_num
+        ,ee.invoice_num,COALESCE(f.gttid_sub_type,'0')
       ) ax LEFT JOIN regpatient c ON (ax.no_reg=c.no_reg), person a, person b 
       WHERE ax.pid=a.pid AND ax.create_id=b.pid $add_sql
       ORDER BY ax.ifirm_id,ax.no_reg,ax.ref_text,ax.date ";
@@ -16192,6 +16192,7 @@ if($is_inpatient=='a'){
 				$arr_move[$rs->fields['no_reg']]['bill_no'][] = $rs->fields['ref_text'];
 				$arr_move[$rs->fields['no_reg']]['type'][] = $rs->fields['type'];
 			    $arr_move[$rs->fields['no_reg']]['gajid'][] = $rs->fields['gajid'];
+					$arr_move[$rs->fields['no_reg']]['gttid_sub_type'][] = $rs->fields['gttid_sub_type'];
 			    $arr_move[$rs->fields['no_reg']]['bpid'][] = $rs->fields['bpid'];
 				$arr_move[$rs->fields['no_reg']]['user'][] = $rs->fields['user']; // icep
         		$arr_move[$rs->fields['no_reg']]['tgl'][] = $dp->dbtstamp2stringlong($rs->fields['tgl']); // icep
@@ -16409,7 +16410,7 @@ if($is_inpatient=='a'){
 						'vno_pay'	=> $arr_move[$noreg][$arr_move[$noreg]['bpid'][$k]][$arr_move[$noreg]['tgl'][$k]],
 						'myamount'	=> ($xls)? $myamount:$this->format_money($base,$myamount),
 						'saldo'			=> ($xls)? $mysaldo:$this->format_money($base,$mysaldo),   
-            			'cancel'    => ($arr_move[$noreg]['type'][$k] == 'payment') ? "<input type='checkbox' id='cancel_ar_".$idx++."' class='cancel_ar' data-noreg='".$noreg."' data-bpid='".$arr_move[$noreg]['bpid'][$k]."' name='gajid[".$arr_move[$noreg]['gajid'][$k]."]' value='t' />" : "",
+            			'cancel'    => ($arr_move[$noreg]['type'][$k] == 'payment') ? "<input type='checkbox' id='cancel_ar_".$idx++."' class='cancel_ar' data-noreg='".$noreg."' data-bpid='".$arr_move[$noreg]['bpid'][$k]."' name='gajid[".$arr_move[$noreg]['gajid'][$k]."]' value='t' /><input type='hidden' name='gttid_sub_type[".$arr_move[$noreg]['gajid'][$k]."]' value='".$arr_move[$noreg]['gttid_sub_type'][$k]."'/> " : "",
 					));
 			
 					$rs->moveNext();
@@ -16537,9 +16538,10 @@ if($is_inpatient=='a'){
 	//---------------------------------------------
   	function sub_cancel_ar_receive_payment($base)/*{{{*/
   	{
-		#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	    $gajid = $this->get_var('gajid', array());
+			$gttid_sub_type = $this->get_var('gttid_sub_type', array());
 	    $total_deb = $sqlu = $posted_gltid = array();
 		$pid = $_SESSION['userdata']->pid;
 		$date = date("Y-n-d H:m:s");
@@ -16548,7 +16550,7 @@ if($is_inpatient=='a'){
 	    {
 	      	$sql = "SELECT (a.credit)::INTEGER AS amount, a.credit, a.debet, a.gltid, a.gltdid, a.gttid_sub_type
 	      			FROM gl_transdetail a, gl_trans b
-	      			WHERE a.gltid = b.gltid AND b.gttid = 21 AND a.reff_id = ".abs($k);
+	      			WHERE a.gltid = b.gltid AND b.gttid = 21 AND COALESCE(a.gttid_sub_type,'0') = '".$gttid_sub_type[$k]."' AND a.reff_id = ".abs($k);
 	      	$rs = $base->dbQuery($sql);
 
 		  	if ($rs->fields['amount'] != 0)
@@ -24059,7 +24061,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
         function sub_act_payment_manual_ar_all ($base)/*{{{*/
         {
-                if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//                if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
                 $base->db->beginTrans();
                 /* VARIABLE HEADER */
@@ -28220,6 +28222,7 @@ echo '<br>';
         //coa bpjs
             if ($coid == $ifirm_bpjs) {
                 $coaid_piutang_baru = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
+								$coaid_piutang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
                 $coaid_diskon_baru = $coaid_bpjs_selisih;
             }
         $pid = $this->S['userdata']->pid;

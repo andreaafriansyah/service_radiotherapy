@@ -90,7 +90,8 @@ class report_ar extends Keuangan
 							z.bill_no  as mybill_no,
 							sum(aa.debet - aa.credit) as saldo,
 							SUM(CASE WHEN b.ins_pay_type = 1 THEN 
-							    	(CASE WHEN aa.coaid = (SELECT x.coaid FROM gl_coa x WHERE x.default_account='C_RECEIVABLE_ACCT') AND aa.gttid IN (4,22,23) THEN aa.debet - aa.credit ELSE 0 END) 
+							    	--(CASE WHEN aa.coaid = (SELECT x.coaid FROM gl_coa x WHERE x.default_account='C_RECEIVABLE_ACCT') AND aa.gttid IN (4,22,23) THEN aa.debet - aa.credit ELSE 0 END) 
+										(CASE WHEN aa.coaid = ".$coa_ar." AND aa.gttid IN (4,22,23,15) THEN aa.debet - aa.credit ELSE 0 END)
                   				ELSE  
                         			(CASE WHEN aa.coaid = ".$coa_ar." AND aa.gttid IN (4,22,23,75) THEN aa.debet - aa.credit ELSE 0 END) 
                       		END) as tot_tagihan,							
@@ -103,7 +104,7 @@ class report_ar extends Keuangan
 								 ,a.trans_date, b.other_id, b.coaid, b.gttid_type
 						  FROM gl_trans a
 							   JOIN gl_transdetail b ON a.gltid = b.gltid
-						  WHERE a.is_posted='t') aa
+						  WHERE a.is_posted='t' AND b.coaid = ".$coa_ar.") aa
 						  LEFT JOIN bill_patient_payment x ON x.bpayid = aa.myreff_id AND aa.gttid = 15
 						  LEFT JOIN gl_ar_ap_jo y ON y.gajid = aa.myreff_id AND aa.gttid IN (21,75)
 						  LEFT JOIN bill_patient z ON z.bpid = (CASE WHEN aa.gttid = 4 THEN aa.myreff_id

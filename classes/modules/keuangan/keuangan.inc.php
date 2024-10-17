@@ -220,6 +220,7 @@ class Keuangan extends Modules
 						$base->getLang('Laporan Kunjungan Pasien')				=> '?mod=laporan_poliklinik_keuangan&' . MYSID,
 						$base->getLang('Laporan Pasien Baru Dokter')        => '?mod=report_per_day_keu&cmd=pasien_baru_dokter&' . MYSID,
 						$base->getLang('Laporan Visite Dokter')					=> '?mod=rekap_ap_dokter&cmd=visite_dokter&' . MYSID,
+						$base->getLang('Laporan Visite Dokter New')         => '?mod=rekap_ap_dokter&cmd=visite_dokter_new&' . MYSID,
 						$base->getLang('Aging AP Dokter') 						=> "?mod=accounting_report&cmd=utang_dokter&".MYSID,
 						$base->getLang('Aging AP Dokter Belum Verifikasi') 		=> "?mod=accounting_report&cmd=utang_dokter_belum_proses&".MYSID,
 						$base->getLang('Laporan Jasa Perawat') 					=> "?mod=finance_ap&cmd=laporan_jasa_perawat&".MYSID,
