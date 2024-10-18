@@ -4400,6 +4400,198 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 		$this->tpl = $tpl;
 	} /*}}}*/
+
+	function sub_update_harga_barang_via_upload ($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('update_harga_barang_via_upload.html');
+
+		$tpl->assign(array(
+			'TITLE' => 'Update Harga Barang Via Upload',
+			'ERROR_JSON' => $this->S['userdata']->update_harga_barang_via_upload,
+		));
+
+		$this->tpl = $tpl;
+	} /*}}}*/
+
+	function sub_act_update_harga_barang_via_upload ($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$files = $base->get_uploaded_files('file', array('csv','xls'), false, true)[0];
+		$files['mime'] = strtolower($_FILES['file']['type']);
+		$fp = @fopen($files['tmp_name'],'r');
+		if(!$fp){
+			return $this->sub_error_page($base, 'Can not open '.htmlentities($files['tmp_name']));
+		}
+
+		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+		$periode = $base->dbQuery("SELECT periode_id, periode_start FROM periode_tarif WHERE periode_start <= now() AND is_active IS TRUE ORDER BY periode_start DESC LIMIT 1");
+		$periode_id = $periode->fields['periode_id'];
+		$periode_start = $periode->fields['periode_start'];
+
+		$rs_group = $base->dbQuery("SELECT fgid FROM firm_group ORDER BY fgid");
+		$data_fgid = $rs_group->GetArray();
+		$rs_kelas = $base->dbQuery("SELECT hcid FROM hotel_class ORDER BY hcid");
+		$data_hcid = $rs_kelas->GetArray();
+		$rs_margin = $base->dbQuery("SELECT a.skid, a.fgid, a.hcid, json_agg(c) AS data
+				FROM mst_margin_obat_kelas a
+				INNER JOIN range_harga b ON a.rhid = b.rhid
+				INNER JOIN LATERAL (
+					SELECT b.batas_bawah, b.batas_atas, a.margin
+					ORDER BY b.batas_bawah
+				) c ON TRUE
+				WHERE 1=1
+				GROUP BY a.skid, a.fgid, a.hcid
+				ORDER BY a.skid, a.fgid, a.hcid");
+		while (!$rs_margin->EOF) {
+			$data_margin[$rs_margin->fields['skid']][$rs_margin->fields['fgid']][$rs_margin->fields['hcid']] = json_decode($rs_margin->fields['data'], true);
+			$rs_margin->moveNext();
+		}
+		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+		if ($files['mime'] == 'application/vnd.ms-excel') {
+			// myprint_r('XLS');
+			loadClass('Spreadsheet_Excel_Reader');
+			$xls = new Spreadsheet_Excel_Reader;
+					
+			$xls->read($files['tmp_name']);
+			$data = $xls->sheets[0]['cells'];
+			$data = array_values($data);
+			foreach ($data as $k => $v) {
+				$data[$k] = array_values($v);
+			}
+		} else if ($files['mime'] == 'text/csv') {
+			loadclass('Bs_CsvUtil');
+			// myprint_r('CSV');
+			$bs = new Bs_CsvUtil;
+			$data = NULL;
+			while (($row = fgetcsv($fp)) !== FALSE) {
+				$data[] = $bs->csvArrayToArray($row,';')[0];
+			}
+			if (count($data) < 1) {
+				return $this->sub_error_page($base, 'No data in the given file!');
+			}
+		}
+
+		unset ($data[0]);
+		$base->db->beginTrans();
+
+		$ok = true;
+		// myprint_r('START ACTION');
+
+		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+		$list_kode_brg = implode(array_column($data, 0), "','");
+		$rs_skid = $base->dbQuery("SELECT kode_brg, skid FROM mst_barang WHERE kode_brg IN ('$list_kode_brg')");
+		$list_skid = $rs_skid->GetAssoc();
+		$rs_backup = $base->dbQuery("SELECT * FROM mst_harga_perusahaan_history WHERE 1=2"); // setup backup
+		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+		$cek_ppn_op = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_rj'");
+
+		$sqli = [];
+		$error = array(
+			'hna_nol' => [],
+			'hna_kecil' => [],
+		);
+		foreach ($data as $k => $barang) {
+			$kode_brg = $barang[0];
+			$harga_baru = $barang[1];
+			$skid = $list_skid[$kode_brg];
+			$margin_baru = 0;
+
+			if ($harga_baru <= 0) {
+				$error['hna_nol'][] = $kode_brg;
+				continue;
+			}
+
+			foreach ($data_fgid as $i => $fg) {
+				$fgid = $fg['fgid'];
+				foreach ($data_hcid as $i => $hc) {
+					if(!$ok) break;
+					$hcid = $hc['hcid'];
+					foreach ($data_margin[$skid][$fgid][$hcid] as $margin) {
+						if ($harga_baru >= $margin['batas_bawah'] && $harga_baru <= $margin['batas_atas']) {
+							$margin_baru = $margin['margin'];
+							break;
+						}
+					}
+
+					$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+					$rs = $base->dbQuery("SELECT * FROM mst_harga_perusahaan
+						WHERE 1=1
+							AND periode_id = $periode_id
+							AND fgid = $fgid
+							AND hcid = $hcid
+							AND kode_brg = '$kode_brg'");
+					$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+					if ($harga_baru < $rs->fields['hna']) {
+						if (!in_array($kode_brg, $error['hna_kecil'])) $error['hna_kecil'][] = $kode_brg;
+						continue;
+					}
+
+					$margin_rp = $harga_baru * ($margin_baru) / 100;
+					$selling = $harga_baru * ($margin_baru+100) / 100;
+					if($cek_ppn_op == 't'){
+						$selling = ($ppn_rj / 100 * $selling) + $selling;
+					}
+
+					$record = array(
+						'hna' => $harga_baru,
+						'selling' => $selling,
+						'margin_persen' => $margin_baru,
+						'margin_rp' => $margin_rp,
+						'modify_id' => $this->S['userdata']->pid,
+						'modify_time' => 'now()',
+					);
+					if ($rs->EOF) {
+						$sqli[] = $base->db->getInsertSQL($rs, $record);
+					} else {
+						// backup dulu
+						$record_backup = $rs->fields;
+						$record_backup = array_merge($record_backup, array(
+							'selling_new' => $selling,
+							'create_id_edit' => $user_id,
+							'create_time_edit' => 'now()',
+							'hna_new' => $harga_baru,
+							'margin_persen_new' => $margin_baru,
+							'margin_rp_new' => $margin_rp,
+						));
+						$sqli[] = $base->db->getInsertSQL($rs_backup, $record_backup);
+						// backup done
+
+						$sqli[] = $base->db->getUpdateSQL($rs, $record, true); // forced update
+					}
+				}
+			}
+		}
+
+		if ($base->db->debug) {
+			$base->db->rollbackTrans();
+			die("DEBUG");
+		}
+
+		if (count($error['hna_nol']) > 0 || count($error['hna_kecil']) > 0) {
+			$this->S['userdata']->update_harga_barang_via_upload = json_encode($error);
+			die('<script>window.location.assign(\'?mod=farmasi_master_nh&cmd=update_harga_barang_via_upload\');</script>');
+		}
+
+		$ret = $base->array_trans_execute($sqli, $base->db->debug);
+
+		if ($ret != '') {
+			myprint_r($ret);
+			$base->db->rollbackTrans();
+			$msg = "Data gagal disimpan!";
+		} else {
+			$base->db->commitTrans();
+			$msg = "Data berhasil disimpan!";
+		}
+		// myprint_r('END ACTION');
+
+		die('<script>
+			alert(\''.$msg.'\');
+			window.location.assign(\'?mod=farmasi_master_nh&cmd=update_harga_barang_via_upload\');
+		</script>');
+	} /*}}}*/
 }
 ?>
 
