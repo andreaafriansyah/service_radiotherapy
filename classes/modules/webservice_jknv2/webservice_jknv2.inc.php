@@ -3598,7 +3598,7 @@ class webservice_jknv2 extends Modules
                             SELECT coalesce(urutan,0) as urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date('{$tanggalperiksa}')
         )");
 
-        $ls_ant_janji = $base->dbQuery("SELECT xx.urutan FROM (
+        $ls_ant_janji = $base->dbQuery("SELECT DISTINCT xx.urutan FROM (
                                             SELECT coalesce(urutan,0) as urutan FROM perjanjian_for_backup WHERE dsid = $dsid
                                             AND regpid IS NOT NULL AND date(tgl_janji) =date('{$tanggalperiksa}')
                                             UNION ALL

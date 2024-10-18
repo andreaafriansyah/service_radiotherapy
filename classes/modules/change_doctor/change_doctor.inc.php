@@ -159,7 +159,7 @@ class Change_Doctor extends Modules
                                             SELECT urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date(now())
                         )");
 
-        $ls_ant_janji = $base->dbQuery("SELECT xx.urutan FROM (
+        $ls_ant_janji = $base->dbQuery("SELECT DISTINCT xx.urutan FROM (
                                             SELECT urutan FROM perjanjian_for_backup WHERE dsid = $dsid
                                             AND regpid IS NOT NULL AND date(tgl_janji) =date(now())
                                             UNION ALL
@@ -343,7 +343,7 @@ class Change_Doctor extends Modules
                                             SELECT urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date(now())
                         )");
 
-        $ls_ant_janji = $base->dbQuery("SELECT xx.urutan FROM (
+        $ls_ant_janji = $base->dbQuery("SELECT DISTINCT xx.urutan FROM (
                                             SELECT urutan FROM perjanjian_for_backup WHERE dsid = $dsid
                                             AND regpid IS NOT NULL AND date(tgl_janji) =date(now())
                                             UNION ALL
