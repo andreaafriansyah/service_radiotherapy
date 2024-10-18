@@ -3274,12 +3274,12 @@ class resep_elektronik extends penggunaan_obat
         {
 					// if ( $ifirm == $firm_bpjs ){
 					if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
-						$cek_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid);
-						if($cek_cob){
-          		$addCond = "";
-						}else{
+						//$cek_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid);
+						//if($cek_cob){
+          	//	$addCond = "";
+						//}else{
 							$addCond = " AND p_bpjs IS TRUE";
-						}
+						//}
 					}else{
 						$addCond = " AND p_umum IS TRUE";
 					}
