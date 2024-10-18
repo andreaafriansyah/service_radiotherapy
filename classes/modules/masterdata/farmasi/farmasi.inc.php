@@ -4572,7 +4572,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 		if (count($error['hna_nol']) > 0 || count($error['hna_kecil']) > 0) {
 			$this->S['userdata']->update_harga_barang_via_upload = json_encode($error);
-			die('<script>window.location.assign(\'?mod=farmasi_master_nh&cmd=update_harga_barang_via_upload\');</script>');
+			die('<script>window.location.assign(\'?mod=farmasi_master_migrasi&cmd=update_harga_barang_via_upload\');</script>');
 		}
 
 		$ret = $base->array_trans_execute($sqli, $base->db->debug);
@@ -4589,7 +4589,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 		die('<script>
 			alert(\''.$msg.'\');
-			window.location.assign(\'?mod=farmasi_master_nh&cmd=update_harga_barang_via_upload\');
+			window.location.assign(\'?mod=farmasi_master_migrasi&cmd=update_harga_barang_via_upload\');
 		</script>');
 	} /*}}}*/
 }
