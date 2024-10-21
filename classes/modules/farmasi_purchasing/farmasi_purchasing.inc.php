@@ -9370,19 +9370,19 @@ class farmasi_purchasing extends modules
 			-- DATA PO
 			-- DATA GRN
 			, ka.reff_code AS kode_grn
-			, ka.vol AS qty_grn
+			, SUM(ka.vol) AS qty_grn
 			, TO_CHAR(ka.create_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS tgl_grn
 			, kb.description AS keterangan_grn
-			, ((ka.debet + (ka.vol * ka.other_value)) / ka.vol) AS harga_grn
-			, ka.debet AS subtot_grn
-			, (CASE
+			, SUM(((ka.debet + (ka.vol * ka.other_value)) / ka.vol)) AS harga_grn
+			, SUM(ka.debet) AS subtot_grn
+			, SUM((CASE
 				WHEN COALESCE(ka.other_value, 0) <> 0 THEN COALESCE(ka.other_value, 0) / ((ka.debet / ka.vol) + ka.other_value) * 100
 				ELSE NULL
-			END) AS diskon_grn
-			, ka.other_value * ka.vol AS diskon_rp_grn
+			END)) AS diskon_grn
+			, SUM(ka.other_value * ka.vol) AS diskon_rp_grn
 			, ja.ppn AS ppn_grn
-			, (ka.debet * (ja.ppn / 100)) AS ppn_rp_grn
-			, ka.debet + (ka.debet * (ja.ppn / 100)) AS grand_total_grn
+			, SUM((ka.debet * (ja.ppn / 100))) AS ppn_rp_grn
+			, SUM(ka.debet + (ka.debet * (ja.ppn / 100))) AS grand_total_grn
 			, CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
 			-- DATA GRN
 		$addFROM
@@ -9405,6 +9405,8 @@ class farmasi_purchasing extends modules
 		LEFT JOIN approval_proses s ON sa.apid = s.apid
 		-- APPROVAL PR
 		WHERE 1=1 AND b.is_purchase = 't' {$addsql}
+		GROUP BY b.kode_po, a.kode_po_d, c.kode_brg, e.kode_pabrik, p.apid, q.apid, r.apid, s.apid,
+			jb.po_id, ja.kode_spbgb_d, jc.kode_supp, ka.reff_code, ka.create_time, kb.description, kb.gltid
 		ORDER BY b.tgl_spbgk DESC, jb.create_time DESC, kb.trans_date DESC";
 
     if (!empty($this->P)) $arr = $this->P;
