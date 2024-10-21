@@ -275,7 +275,7 @@ class resep_elektronik extends penggunaan_obat
     $tpl = $base->_get_tpl("choose_obat_racikan.html");
     $tpl->defineDynamicBlock('row');
     
-    //$base->db->debug = true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $thisRow = $this->get_var('thisRow');
     $kode_gk = $this->get_var('kode_gk');
     $regpid = $this->get_var('regpid');
@@ -305,21 +305,21 @@ class resep_elektronik extends penggunaan_obat
 				//if($cek_cob){
 				//	$addSql3 = "";
 				//}else{
-				$addSql3 = " AND p_bpjs IS TRUE";
+				$addSql3 = " AND p_bpjs IS TRUE ";
 				//}
 			}else{
-				$addSql3 = " AND p_umum IS TRUE";
+				$addSql3 = " AND p_umum IS TRUE ";
 			}
 			//if ( $ifirm == $firm_inhealth )
 			//$addSql3 = " AND jenis_penjamin = 'inhealth' ";
 		}else{
-			$addSql3 = " AND p_umum IS TRUE";
+			$addSql3 = " AND p_umum IS TRUE ";
 		}
 
     if ($kode_brg != '') {
-      $addSql1 .= "AND kode_brg='$kode_brg'";
-      $addSql2 .= "AND b.kode_brg='$kode_brg'";
-      $addSql3 .= "AND a.kode_brg='$kode_brg'";
+      $addSql1 .= " AND kode_brg='$kode_brg'";
+      $addSql2 .= " AND b.kode_brg='$kode_brg'";
+      $addSql3 .= " AND a.kode_brg='$kode_brg'";
     }
     
     if($key_item !='') {
