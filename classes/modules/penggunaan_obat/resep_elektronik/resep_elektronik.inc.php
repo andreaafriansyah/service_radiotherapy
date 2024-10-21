@@ -4278,9 +4278,9 @@ class resep_elektronik extends penggunaan_obat
 			$ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
 		}
 	
-		$firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-		if($ifirm == $firm_bpjs){
-				$adds = " AND a.is_bpjs IS TRUE";
+		$ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+		if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
+			$adds = " AND a.is_bpjs IS TRUE";
 		}else{
       $adds = " AND a.is_bpjs IS NOT TRUE";
     }
