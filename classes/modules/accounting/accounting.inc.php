@@ -17821,11 +17821,11 @@ WHERE src.tahun=$year
 		*/
 
     //List coa asset ::info k. ervil semua coa yg ada di kategory asset ::OMNI by roh
-    $addsql .= " AND a.coaid NOT IN (
+    /*$addsql .= " AND a.coaid NOT IN (
        -- SELECT coaid_fa FROM fixed_asset_category WHERE coaid_fa IS NOT NULL UNION ALL
         SELECT coaid_accumulated FROM fixed_asset_category WHERE coaid_accumulated IS NOT NULL UNION ALL
         SELECT coaid_depreciation FROM fixed_asset_category WHERE coaid_depreciation IS NOT NULL
-      )";
+      )";*/
 
     //List coa hutang supplier
     $addsql .= " AND a.coaid NOT IN (
