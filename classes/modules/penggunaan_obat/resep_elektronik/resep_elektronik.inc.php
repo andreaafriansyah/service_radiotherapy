@@ -305,15 +305,15 @@ class resep_elektronik extends penggunaan_obat
 				//if($cek_cob){
 				//	$addSql3 = "";
 				//}else{
-				$addSql3 = " AND p_bpjs IS TRUE";
+				$addSql3 = " AND p_bpjs IS TRUE ";
 				//}
 			}else{
-				$addSql3 = " AND p_umum IS TRUE";
+				$addSql3 = " AND p_umum IS TRUE ";
 			}
 			//if ( $ifirm == $firm_inhealth )
 			//$addSql3 = " AND jenis_penjamin = 'inhealth' ";
 		}else{
-			$addSql3 = " AND p_umum IS TRUE";
+			$addSql3 = " AND p_umum IS TRUE ";
 		}
 
     if ($kode_brg != '') {
