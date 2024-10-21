@@ -288,6 +288,34 @@ class resep_elektronik extends penggunaan_obat
     $hcid = $this->get_patient_default_hcid($base,$regpid);
     
     $addSql1 = $addSql2 = $addSql3 = "";
+
+		$ifirm = $this->get_firm_id_by_reg($base, $regpid);
+
+		$firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+		$firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+
+		$addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+
+		if ( $ifirm )
+		{
+			// if ( $ifirm == $firm_bpjs ){
+			if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
+				//$cek_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid);
+				//if($cek_cob){
+				//	$addSql3 = "";
+				//}else{
+				$addSql3 = " AND p_bpjs IS TRUE";
+				//}
+			}else{
+				$addSql3 = " AND p_umum IS TRUE";
+			}
+			//if ( $ifirm == $firm_inhealth )
+			//$addSql3 = " AND jenis_penjamin = 'inhealth' ";
+		}else{
+			$addSql3 = " AND p_umum IS TRUE";
+		}
+
     if ($kode_brg != '') {
       $addSql1 .= "AND kode_brg='$kode_brg'";
       $addSql2 .= "AND b.kode_brg='$kode_brg'";
