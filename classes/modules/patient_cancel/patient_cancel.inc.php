@@ -355,7 +355,7 @@ class patient_cancel extends modules
     $sqlx[0] = "DELETE FROM bill_patient_payment WHERE bpid IN (SELECT b.bpid FROM bill_patient b WHERE b.regpid='$regpid')";
 
     # delete tindakan autocharge otomatis
-    if($is_inpatient == 'f' && $current_dept_nr <> 27)
+    if($is_inpatient == 'f' && $current_dept_nr <> 27 && $doctor_id != '')
     {
 			/*
       $sqlx[1] = "DELETE FROM bill_patient_row WHERE regpid = $regpid AND (
