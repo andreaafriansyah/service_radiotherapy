@@ -722,6 +722,46 @@
             die(json_encode($dataJson));
         } /*}}}*/
 
+        function sub_apiCopyDocument(&$base) /*{{{*/
+        {
+            $adlid = intval($this->get_var('adlid'));
+        
+            if ($adlid != 0) {
+                $sql = "SELECT * FROM askep_data_list WHERE adlid = " . $adlid;
+                $rs = $base->dbQuery($sql);
+        
+                if (!$rs->EOF) {
+                    $original_data = $rs->fields;
+                    $new_adlid = $base->dbGetOne("SELECT nextval('askep_data_list_adlid_seq') as adlid");
+        
+                    $original_data['adlid'] = $new_adlid;
+                    $original_data['is_final'] = 'f';      
+                    $original_data['modify_id'] = $this->S['userdata']->pid; 
+                    $original_data['tanggal'] = "NOW()";   
+                    unset($original_data['modify_time']);
+        
+                    $base->db->BeginTrans();
+        
+                    $sql = $base->db->GetInsertSQL($rs, $original_data);
+                    $ok = $base->dbQuery($sql);
+        
+                    if ($ok) {
+                        $base->db->CommitTrans(); 
+                        $ret = array('result' => 'ok', 'message' => 'Askep berhasil disalin.');
+                    } else {
+                        $base->db->RollbackTrans(); 
+                        $ret = array('result' => 'DB error', 'message' => 'Gagal menyalin askep.');
+                    }
+                } else {
+                    $ret = array('result' => 'error', 'message' => 'Askep asli tidak ditemukan.');
+                }
+            } else {
+                $ret = array('result' => 'error', 'message' => 'ID askep tidak valid.');
+            }
+        
+            echo json_encode($ret);
+        } /*}}}*/
+
         function sub_ringkasan_pasien_pulang (&$base)/*{{{*/
         {
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/patient_ringkasan_pasien_pulang.html');
