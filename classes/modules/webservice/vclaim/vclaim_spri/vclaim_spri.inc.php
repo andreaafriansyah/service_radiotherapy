@@ -558,6 +558,7 @@ class vclaim_spri extends vclaim
     $jns_kontrol = $this->get_var('jns_kontrol',$jns_kontrol_cari);
     $kode_poli = $this->get_var('sel_poli');
     $kode_dpjp = $this->get_var('sel_dpjp');
+    $from = $this->get_var('from','','txt');
 
     if(($jns_kontrol_cari == '2' && $sep != '') || ($jns_kontrol_cari == '1' && $kartu != '')) {
       $disp_cari_sep = "";
@@ -624,6 +625,7 @@ class vclaim_spri extends vclaim
     $rs_pelayanan_cari = $base->dbQuery($this->sql_pelayanan);
     $cb_pelayanan_cari = $rs_pelayanan_cari->getMenu2("jns_kontrol_cari", $jns_kontrol, false,false,0,'id="jns_kontrol_cari" class="textbox" onchange="get_cb_cari();"');
 
+		if ($from == 'rk_pasien') $disp_reset = "display : none;";
     $tpl->assign(array(
       'TITLE'         => ($jns_kontrol == '2') ? $base->getLang("Tambah Rencana Kontrol") : $base->getLang("Tambah SPRI"),
       'Simpan'        => $base->getLang("Simpan"),
@@ -659,6 +661,8 @@ class vclaim_spri extends vclaim
       'IS_INP'        => $is_inpatient,//mobilejkn_aspel
 			'IS_USE_KUOTA_JKN' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'"), // cek kuota JKN / Non JKN
       'SID'           => MYSID,
+
+      'VDISRK_PASIEN' => $from == 'rk_pasien' ? '' : 'none',
     ));
 
     $this->tpl =& $tpl;
@@ -1951,5 +1955,46 @@ class vclaim_spri extends vclaim
       return $ret;
    }
    //E: mobilejkn_rk
+
+	function sub_select_sep_history($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('select_sep_history.html');
+
+		$tpl->assign(array(
+			'TITLE' => 'Pilih SEP Peserta',
+			'SID' => MYSID,
+		));
+
+		$pid = intval($this->get_var('pid', 0, 'int'));
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs cr WHERE confname = 'ifirm_bpjs_new'");
+
+		$sql = "SELECT a.no_reg, a.no_sep, c.name_formal AS dept, b.name_real AS dpjp, TO_CHAR(a.reg_date, 'DD-MM-YYYY HH24:MI') AS reg_date
+			FROM regpatient a
+			INNER JOIN person b ON a.doctor_id = b.pid
+			INNER JOIN department c ON a.current_dept_nr = c.did
+			WHERE 1=1
+				AND a.pid = $pid
+				AND c.did NOT IN (18)
+				AND a.ifirm_id IN ($ifirm_bpjs)
+			ORDER BY a.reg_date DESC";
+		$rs = $base->dbQuery($sql);
+
+		$tpl->defineDynamicBlock(array('row'));
+		if ($rs->EOF) {
+			$tpl->assign('row', '<tr><td align="center" colspan="5">Data tidak ditemukan</td></tr>');
+		}
+
+		$no = 1;
+		while (!$rs->EOF) {
+			$tpl->assignDynamic('row', $rs->fields);
+			$tpl->assignDynamic('row', array(
+				'no' => $no++,
+			));
+			$tpl->parseConcatDynamic('row');
+			$rs->moveNext();
+		}
+
+		$this->tpl = $tpl;
+	} /*}}}*/
 
 } //end of class
