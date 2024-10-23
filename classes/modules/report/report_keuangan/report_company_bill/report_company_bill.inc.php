@@ -28159,14 +28159,15 @@ echo '<br>';
                 $yr = date('Y');
 
         // $base->dbQuery("SELECT * FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."' FOR UPDATE");
-                $sql ="SELECT MAX(TO_NUMBER(substring(invoice_num, 1, 3), '999999')) FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."'";
+                /*$sql ="SELECT MAX(TO_NUMBER(substring(invoice_num, 1, 3), '999999')) FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."'";
                 $rs_f = $base->dbGetOne($sql);
 
                 $counter2 = str_pad((intval($rs_f) + 1), 3, 0, STR_PAD_LEFT);
                 $invv = $base->dbgetone("SELECT data FROM configs WHERE confname = 'config_nomor_inv'");
 
                 //ganti format kode invoice
-                $inv_num = $counter2."/".$invv."/".$mth2."/".$yr;
+                $inv_num = $counter2."/".$invv."/".$mth2."/".$yr;*/
+								$inv_num = $base->dbGetOne("SELECT get_ar_invoice_num(now()::date)");
 
 		 $sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND a.coid = $ifirm_bpjs AND b.bpid in ($bpid)");
                 if ($sql_check =='ada') {

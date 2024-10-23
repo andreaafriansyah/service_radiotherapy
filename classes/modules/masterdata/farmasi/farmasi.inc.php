@@ -4424,6 +4424,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			return $this->sub_error_page($base, 'Can not open '.htmlentities($files['tmp_name']));
 		}
 
+		$fgid_bpjs = $base->dbGetOne("SELECT fgid FROM firm_group WHERE fgname = 'BPJS'");
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$periode = $base->dbQuery("SELECT periode_id, periode_start FROM periode_tarif WHERE periode_start <= now() AND is_active IS TRUE ORDER BY periode_start DESC LIMIT 1");
 		$periode_id = $periode->fields['periode_id'];
@@ -4483,7 +4484,21 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$list_kode_brg = implode(array_column($data, 0), "','");
 		$rs_skid = $base->dbQuery("SELECT kode_brg, skid FROM mst_barang WHERE kode_brg IN ('$list_kode_brg')");
 		$list_skid = $rs_skid->GetAssoc();
-		$rs_backup = $base->dbQuery("SELECT * FROM mst_harga_perusahaan_history WHERE 1=2"); // setup backup
+
+		// setup rs
+		$rs = $base->dbQuery("SELECT * FROM mst_harga_perusahaan WHERE 1=2"); // setup rs
+		$rs_backup = $base->dbQuery("SELECT * FROM mst_harga_perusahaan_history WHERE 1=2"); // setup rs backup
+		// setup rs
+
+		$data_harga = array();
+		$rs_harga = $base->dbQuery("SELECT a.kode_brg, a.periode_id, a.fgid, a.hcid, a.*
+			FROM mst_harga_perusahaan a
+			WHERE 1=1 AND a.kode_brg IN ('$list_kode_brg')
+			ORDER BY a.kode_brg, a.periode_id, a.fgid, a.hcid");
+		while (!$rs_harga->EOF) {
+			$data_harga[$rs_harga->fields['kode_brg']][$rs_harga->fields['periode_id']][$rs_harga->fields['fgid']][$rs_harga->fields['hcid']] = $rs_harga->fields;
+			$rs_harga->moveNext();
+		}
 		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
 		$cek_ppn_op = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_rj'");
@@ -4516,15 +4531,16 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 						}
 					}
 
-					$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-					$rs = $base->dbQuery("SELECT * FROM mst_harga_perusahaan
-						WHERE 1=1
-							AND periode_id = $periode_id
-							AND fgid = $fgid
-							AND hcid = $hcid
-							AND kode_brg = '$kode_brg'");
-					$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
-					if ($harga_baru < $rs->fields['hna']) {
+					if(floatval($harga_baru) == 0 AND $fgid != $fgid_bpjs AND $hcid != 20)
+					{
+						$txt_str = $kode_brg. ' : Rp.'.$this->format_money($base, $harga_baru);
+						if (!in_array($txt_str, $error['margin_nol'])) $error['margin_nol'][] = $txt_str;
+						continue;
+					}
+
+					$harga_ori = $data_harga[$kode_brg][$periode_id][$fgid][$hcid];
+
+					if ($harga_baru < $harga_ori['hna']) {
 						if (!in_array($kode_brg, $error['hna_kecil'])) $error['hna_kecil'][] = $kode_brg;
 						continue;
 					}
@@ -4543,11 +4559,11 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 						'modify_id' => $this->S['userdata']->pid,
 						'modify_time' => 'now()',
 					);
-					if ($rs->EOF) {
+					if (!$harga_ori) {
 						$sqli[] = $base->db->getInsertSQL($rs, $record);
 					} else {
 						// backup dulu
-						$record_backup = $rs->fields;
+						$record_backup = $harga_ori;
 						$record_backup = array_merge($record_backup, array(
 							'selling_new' => $selling,
 							'create_id_edit' => $user_id,
@@ -4559,21 +4575,28 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 						$sqli[] = $base->db->getInsertSQL($rs_backup, $record_backup);
 						// backup done
 
-						$sqli[] = $base->db->getUpdateSQL($rs, $record, true); // forced update
+						$sql_update = $base->db->getUpdateSQL($rs, $record, true); // forced update
+						$where_to = "1=1 AND kode_brg = '$kode_brg' AND periode_id = '$periode_id' AND fgid = '$fgid' AND hcid = '$hcid'";
+						$sqli[] = str_replace('1=2', $where_to, $sql_update);
 					}
 				}
 			}
 		}
 
 		if ($base->db->debug) {
+			myprint_r($sqli);
 			$base->db->rollbackTrans();
 			die("DEBUG");
 		}
 
-		if (count($error['hna_nol']) > 0 || count($error['hna_kecil']) > 0) {
+		if (count($error['hna_nol']) > 0 || count($error['hna_kecil']) > 0 || count($error['margin_nol']) > 0) {
 			$this->S['userdata']->update_harga_barang_via_upload = json_encode($error);
-			die('<script>window.location.assign(\'?mod=farmasi_master_migrasi&cmd=update_harga_barang_via_upload\');</script>');
+			die('<script>
+				alert(\'Data gagal disimpan!\');
+				window.location.assign(\'?mod=farmasi_master_migrasi&cmd=update_harga_barang_via_upload\');
+			</script>');
 		}
+		$this->S['userdata']->update_harga_barang_via_upload = null;
 
 		$ret = $base->array_trans_execute($sqli, $base->db->debug);
 
