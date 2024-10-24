@@ -4116,11 +4116,11 @@ class resep_elektronik extends penggunaan_obat
       $dr_luar = $this->_get_doctor_name($base, $rs->fields['dr_id']);
 
       // if($rs->fields['dr_resep']==$mypid || $this->S['userdata']->is_admin == 't') {
-			$fungsi = '';
       if($this->S['userdata']->is_doctor == 't' || $this->S['userdata']->is_admin == 't') {
-        $fungsi .='<input type="button" name="btn_copy_resep" id="btn_copy_resep" value="Pilih" onClick="pilih_resep('.$rs->fields['kode_trans'].');" class="btn btn-small btn-primary">';
+        $fungsi ='<input type="button" name="btn_copy_resep" id="btn_copy_resep" value="Pilih" onClick="pilih_resep('.$rs->fields['kode_trans'].');" class="btn btn-small btn-primary">';
+      } else {
+        $fungsi ='';
       }
-			$fungsi .='<input type="button" name="btn_detail_resep" id="btn_detail_resep" value="Detail" onClick="detail_resep('.$no.');" class="btn btn-small btn-primary">';
 
       $tpl->assignDynamic('row', array(
         'selected'         => $no==1?' selected="1"' : '',
