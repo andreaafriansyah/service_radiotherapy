@@ -869,11 +869,11 @@ var $errormsg = "";
       $newjoin = "join (
                      select a.bpid,coalesce(a.total_amount + a.total_discount,0) as tot_bill, coalesce(bp.bill,0) as bill , coalesce (ap.ar,0) as ar
                      FROM bill_patient a left join      
-                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
+                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.bpid=bp.bpid) left join     
                      (SELECT SUM(dp_reversed) as ar,bpid FROM gl_ar_ap_jo group by bpid) ap on (a.bpid=ap.bpid)
                   ) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
-                     100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill)) else 0 end)=100";
+                     100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill)) else 0 end)>=100";
     }
     elseif ($paypas == 'belum_lunas')
     {
@@ -889,11 +889,11 @@ var $errormsg = "";
       $newjoin = "join (
                      select a.bpid,coalesce(a.total_amount + a.total_discount,0) as tot_bill, coalesce(bp.bill,0) as bill , coalesce (ap.ar,0) as ar
                      FROM bill_patient a left join      
-                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
+                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.bpid=bp.bpid) left join     
                      (SELECT SUM(dp_reversed + diskon_amount) as ar,bpid FROM gl_ar_ap_jo group by bpid) ap on (a.bpid=ap.bpid)
                   ) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN 
-                     100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) else 0 end) != 100";
+                     100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) else 0 end) < 100";
 
     }
 
