@@ -3148,7 +3148,7 @@ $ok  = $base->dbQuery($sql);
           'VTOTAMOUNTINVOICE'=> $this->format_money($base,$total_invoice-$total_discount - $total_artax),
 					'VTOTDISCOUNT'=> $this->format_money($base,$total_discount),
 					'VTOTARTAX'=> $this->format_money($base,$total_artax),
-          'VTOTALINVOICETEXT'=> strtoupper($base->money2string($text, $_SESSION['language']) . ' RUPIAH'),
+          'VTOTALINVOICETEXT'=> strtoupper($base->money2string(round($text), $_SESSION['language']) . ' RUPIAH'),
           'VUSER'=> ($si_payment != '') ? $base->dbGetOne("SELECT name_real from person where pid = '".$si_payment."'") : '',
           'VCODE'=> $gcode,//$base->dbGetOne("SELECT gcode from gl_trans where gltid = '".$gltid."'"),
 //          'VINSTANSI'=> $ifirm_name,

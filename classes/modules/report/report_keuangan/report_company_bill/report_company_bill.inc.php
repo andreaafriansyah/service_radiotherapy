@@ -17433,7 +17433,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
         }
 		
 		$tamount=$rs->fields['myamount'];
-		$terbilang = $base->money2stringuc($tamount,'ind');
+		$terbilang = $base->money2stringuc(round($tamount),'ind');
 		$nokwitansi = str_replace ( 'INV', 'KWT', $rs->fields['invoice_num'] );
 
     $firm_members = array();
@@ -17872,7 +17872,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 			$selisihkata = $base->money2string($diff,'ind');
 	loadClass('nominal');
     $nom = new nominal;
-		$terbilang = $nom->money2string($tamount);
+		$terbilang = $nom->money2string(round($tamount));
 		
 
 			$tpl->assign(array(
