@@ -185,6 +185,7 @@
                         CROSS JOIN LATERAL jsonb_array_elements(a.did_detail) as did_element
                         WHERE a.is_active IS true
                         AND did_element->>'did' IN (".$user_dept.")
+												group by a.apgid, a.apgname
                         ORDER BY a.apgname";
             }else{
                  $sql = "SELECT x.apgid,x.apgname
