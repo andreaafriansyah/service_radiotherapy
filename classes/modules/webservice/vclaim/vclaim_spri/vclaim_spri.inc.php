@@ -1410,7 +1410,7 @@ class vclaim_spri extends vclaim
 			$addSELECT = "";
 			$jkn_blocking_dokter_cuti = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'jkn_blocking_dokter_cuti'");
 			if ($jkn_blocking_dokter_cuti == 't') {
-				$addSELECT = ", (SELECT TRUE FROM doctor_unschedule aa WHERE a.pid = aa.pid AND '$tgl_kontrol'::date BETWEEN aa.mulai AND aa.akhir LIMIT 1) AS is_cuti";
+				$addSELECT = ", (SELECT TRUE FROM doctor_unschedule aa WHERE a.pid = aa.pid AND '$tgl_kontrol'::date BETWEEN aa.mulai::date AND aa.akhir::date LIMIT 1) AS is_cuti";
 			}
 			//E: Bloking jika dokter cuti
 
