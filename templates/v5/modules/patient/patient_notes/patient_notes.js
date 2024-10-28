@@ -4568,7 +4568,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
         {
           "render": function( data, type, row, meta ) {
-            var arr = row[5].split('|');
+            var arr = row[6].split('|');
             var adlid = arr[0];
             var butuh_verif = arr[1];
             var is_verif = arr[2];
@@ -4577,13 +4577,13 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
             //alert(is_verif);
 
-            if(butuh_verif == 't' && is_verif != 't' && (user_login == dpjp || IS_ADMIN == 't')){
+            if(butuh_verif == 't' && is_verif != 't' && (user_login == dpjp || IS_ADMIN == 1)){
 
               tpl1 = $.parseHTML(tplBtnVerifDPJP.innerHTML.trim());
               tpl1 = $(tpl1).attr({'data-adlid': adlid});
               tpl = tpl1[0].outerHTML ;
 
-            }else if(butuh_verif == 't' && is_verif != 't' && ( user_login != dpjp || IS_ADMIN == 't')){
+            }else if(butuh_verif == 't' && is_verif != 't' && ( user_login != dpjp || IS_ADMIN == 1)){
               tpl  = " Menunggu Verifikasi ";
             }else if (is_verif == 't'){
               tpl  = " Sudah Verifikasi ";
