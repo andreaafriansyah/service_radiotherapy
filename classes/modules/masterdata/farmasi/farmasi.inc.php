@@ -4405,9 +4405,13 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 	{
 		$tpl = $base->_get_tpl('update_harga_barang_via_upload.html');
 
+		$rs_group = $base->dbQuery("SELECT fgname, fgid FROM firm_group ORDER BY fgid");
+		$cb_group = $rs_group->getMenu2('fgid', NULL, true, 0, false, 'id="fgid"');
+
 		$tpl->assign(array(
 			'TITLE' => 'Update Harga Barang Via Upload',
 			'ERROR_JSON' => $this->S['userdata']->update_harga_barang_via_upload,
+			'CB_GROUP' => $cb_group,
 		));
 
 		$this->tpl = $tpl;
@@ -4420,6 +4424,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$files = $base->get_uploaded_files('file', array('csv','xls'), false, true)[0];
 		$files['mime'] = strtolower($_FILES['file']['type']);
 		$fp = @fopen($files['tmp_name'],'r');
+		$fgid = intval($this->get_var('fgid', 0, 'int'));
 		if(!$fp){
 			return $this->sub_error_page($base, 'Can not open '.htmlentities($files['tmp_name']));
 		}
@@ -4430,7 +4435,8 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$periode_id = $periode->fields['periode_id'];
 		$periode_start = $periode->fields['periode_start'];
 
-		$rs_group = $base->dbQuery("SELECT fgid FROM firm_group ORDER BY fgid");
+		$addSQL_group = ($fgid > 0) ? "AND fgid = {$fgid}" : "";
+		$rs_group = $base->dbQuery("SELECT fgid FROM firm_group WHERE 1=1 {$addSQL_group} ORDER BY fgid");
 		$data_fgid = $rs_group->GetArray();
 		$rs_kelas = $base->dbQuery("SELECT hcid FROM hotel_class ORDER BY hcid");
 		$data_hcid = $rs_kelas->GetArray();

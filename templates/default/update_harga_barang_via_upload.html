@@ -35,10 +35,11 @@
 			err = JSON.parse(err);
 			let info = $('#error-content');
 			Object.keys(err).forEach(function (key) {
+				console.log(err[key]);
 				if (err[key].length < 1) info.find('.ul-'+key).append('<span>- Tidak ada</span>');
 				if (err[key].length < 1) console.log($('.ul-'+key));
-				err[key]?.forEach(function (kode_brg, i) {
-					info.find('.ul-'+key).append('<span>'+(i+1)+'. '+kode_brg+'</span>');
+				err[key]?.forEach(function (value, i) {
+					info.find('.ul-'+key).append('<span>'+(i+1)+'. '+value+'</span>');
 				});
 			});
 		} catch (e) {
@@ -65,12 +66,24 @@
 					<div class="ul-hna_kecil"></div>
 				</div>
 			</div>
+			<div class="text-bold container-ul-margin_nol" style="margin-left: 32px; line-height: 1.5em;">
+				<span>3. Margin NOL atau tidak ada margin : </span>
+				<div style="margin-left: 32px;">
+					<div class="ul-margin_nol"></div>
+				</div>
+			</div>
 		</div>
 		<div class="form-bg padding-10">
-			<fieldset>
+			<fieldset class="hlf">
 				<div>
 					<label>Upload File (.xls/.csv)</label>
 					<input type="file" name="file" accept="application/vnd.ms-excel,.csv" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Group Penjamin</label>
+					{CB_GROUP}
 				</div>
 			</fieldset>
 		</div>

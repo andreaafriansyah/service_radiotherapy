@@ -2312,7 +2312,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
 /*=================================================================================================== SETUP ORDER =============================================*/
     /* ORDER MODAL */
-    $(document).off('click', '#table-planning-soap #ORDER, .r-addMedicalOrder').on('click', '#table-planning-soap #ORDER, .r-addMedicalOrder', function(){
+    $(document).off('click', '#table-planning-soap #ADDORDER, .r-addMedicalOrder').on('click', '#table-planning-soap #ADDORDER, .r-addMedicalOrder', function(){
       $(this).editable('toggle');
       var mbody = t.setupData;
       openModal(mbody,null,true);
@@ -3192,7 +3192,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
           }
 
           if ( dataTxt ) {
-            $('#ORDER').editable('setValue', dataTxt);
+            $('#ADDORDER').editable('setValue', dataTxt);
             $('textarea[name=ORDER]').val(dataTxt);
             $('#dis_order').html('');
             //PatientNotes.saveSessionSOAP(REGPID, 'planning', 'ORDER', dataTxt);
@@ -3202,7 +3202,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             }
           }
           else {
-            $('#ORDER').editable('setValue', '');
+            $('#ADDORDER').editable('setValue', '');
             $('textarea[name=ORDER]').val('');
             $('#dis_order').html('. . . . . .');
             //PatientNotes.saveSessionSOAP(REGPID, 'planning', 'ORDER', '');
@@ -5389,7 +5389,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                   });
 
                   if ( txt_order.length > 0 ) {
-                    $('#ORDER').editable('setValue',txt_order);
+                    $('#ADDORDER').editable('setValue',txt_order);
                     $('textarea[name=ORDER]').text(txt_order);
                     $('#dis_order').html('');
                   }

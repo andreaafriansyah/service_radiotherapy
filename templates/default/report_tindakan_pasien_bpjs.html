@@ -20,9 +20,9 @@
 </style>
 
 <script type="text/javascript">
-	function printHandler() {
+	function printHandler(mode) {
 		let url = 'printnew.php?'+$('#frm_srch').serialize()+'&is_print=t';
-		if (mode == 'excel') url += '&is_excel=t';
+		if (mode === 'excel') url += '&is_excel=t';
 
 		popFullScreen2(url);
 	}
