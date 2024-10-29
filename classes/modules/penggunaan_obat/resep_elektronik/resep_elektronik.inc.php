@@ -2893,8 +2893,19 @@ class resep_elektronik extends penggunaan_obat
       else
         $isi_tdaily['is_draft'] = $is_draft;
       
-      $sql_ft       = "SELECT * FROM transaksi_daily WHERE kode_trans='".$id_resep."'";
+      $sql_ft       = "SELECT is_draft FROM transaksi_daily WHERE kode_trans='".$id_resep."'";
       $field_tdaily = $base->dbquery($sql_ft);    
+
+	//Pengecekan saat proses edit, jika tujuan nya jadi temporary (is_draft=t), tapi ternyata resep sblm edit udh tidak temporary (sudah disimpan soap)
+        if($isi_tdaily['is_draft'] == 't'){
+                if($field_tdaily->fields['is_draft'] != 't'){
+			die('<script language="javascript">
+				alert(\'Gagal proses edit resep, Status Resep sudah dilakukan simpan SOAP !\');
+				window.close();
+			    </script>');
+		}
+        }
+
       $sql_update   = $base->db->getUpdateSQL($field_tdaily,$isi_tdaily);
       $ok           = $base->dbquery($sql_update);
 
