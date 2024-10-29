@@ -39,7 +39,7 @@
 
         // Loop through all table rows, and hide those who don't match the search query
         for (i = 0; i < tr.length; i++) {
-          td = tr[i].getElementsByTagName("td")[1];
+          td = tr[i].getElementsByTagName("td")[2];
           if (td) {
             txtValue = td.textContent || td.innerText;
             if (txtValue.toUpperCase().indexOf(filter) > -1) {
@@ -76,7 +76,7 @@
   
                 // Loop through all table rows, and hide those who don't match the search query
                 for (i = 0; i < tr.length; i++) {
-                  td = tr[i].getElementsByTagName("td")[3];
+                  td = tr[i].getElementsByTagName("td")[4];
                   if (td) {
                     txtValue = td.textContent || td.innerText;
                     if (txtValue.toUpperCase().indexOf(filter) > -1) {
@@ -104,7 +104,7 @@
   
                 // Loop through all table rows, and hide those who don't match the search query
                 for (i = 0; i < tr.length; i++) {
-                  td = tr[i].getElementsByTagName("td")[2];
+                  td = tr[i].getElementsByTagName("td")[3];
                   if (td) {
                     txtValue = td.textContent || td.innerText;
                     if (txtValue.toUpperCase().indexOf(filter) > -1) {
@@ -375,6 +375,7 @@
                   <table id="" class="table table-striped font-xs">
                     <thead>
                       <tr>
+                        <th>No Urut</th>
                         <th>Kode</th>
                         <th>Nama</th>
                         <th>Type</th>
@@ -390,6 +391,7 @@
                     <tbody id="table-data">
                       <!-- BEGIN DYNAMIC BLOCK: row -->
                       <tr style="{TRSTYLE}" data-status="{STATUS}" data-tipe="{TIPE}" data-used="{USED_STATUS}" class="line-content">
+                        <td>{URUTAN}</td>
                         <td>{KODE}</td>
                         <td>{NAMA}</td>
                         <td>{TIPE}</td>
