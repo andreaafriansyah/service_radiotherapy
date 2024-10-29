@@ -1,15 +1,30 @@
 <!-- start edit_diagnosa_awal.html -->
-<h1>{EDIT DIAGNOSA}</h1>
-<form action="?mod=patient_popup&cmd=edit_diagnosa_awal&act=simpan&regpid={REGPID}" method="post" name="frm" id="frm" onsubmit="return chkform_addform(this);">
-	<input name="alasan" type="hidden" value="{ALASAN}" />
-  <table width="100%"   >
-    <thead align="center"> 
-      <th height="30" colspan="3" class="label">{EDIT DIAGNOSA}</th>
-    </thead>
-    <tr> 
-      <td colspan="3" align="left" ><textarea name="diagnosa_awal" id="textarea2" cols="40" rows="4"  style="width: 100%;">{DIAGAWAL}</textarea></td>
-    </tr>
-  </table>
-<input type="submit" name="Submit" value="{Simpan}" >
+<form class="forms clear" action="?mod=patient_noheader&cmd=edit_diagnosa_awal&act=simpan" method="post" name="frm" id="frm" onsubmit="return chkform(this);">
+    <input type="hidden" name="regpid" id="regpid" value="{REGPID}">
+    <fieldset>
+        <header>Edit Diagnosa Awal</header>
+        <div>
+            <label for="diagnosa_awal">Diagnosa Awal:</label>
+            <textarea name="diagnosa_awal" id="diagnosa_awal" rows="5" cols="50">{DIAGAWAL}</textarea>
+        </div>
+        <div>
+            <label for="alasan">Alasan Perubahan:</label>
+            <input type="text" name="alasan" id="alasan" value="{ALASAN}">
+        </div>
+    </fieldset>
+    <footer>
+        <input class="btn btn-default" type="button" value="Tutup" onclick="window.close();">
+        <input class="btn btn-primary" type="submit" value="{Simpan}">
+    </footer>
 </form>
+
+<script type="text/javascript">
+function chkform(frm) {
+    if (confirm('Apakah Anda yakin ingin menyimpan perubahan diagnosa awal?')) {
+        return true;
+    } else {
+        return false;
+    }
+}
+</script>
 <!-- end edit_diagnosa_awal.html -->

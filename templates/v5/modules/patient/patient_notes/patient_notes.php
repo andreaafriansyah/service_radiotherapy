@@ -3404,6 +3404,7 @@
         $record['pttid']           = $pttid_new;
         $record['tgl_tindakan']    = $tm;
         $record['ptiid']           = $ptiid;  
+				$record['doctor_id'] 			 = $doc_id;
 
         if( $r->fields['qty'] > 1 )
         {
