@@ -7,7 +7,14 @@
 		$("select[name='ifirm_id']").select2();
 		$("select[name='tester_id']").select2();
     $("select[name='doc_id']").select2();
+
+    $("input[name='rujukan']").on('change', function() {
+        $("select[name='doc_id']").val(null).trigger('change');
+    });
 	});
+
+  
+  
 </script>
 <style type="text/css">
 	.select2-container{
