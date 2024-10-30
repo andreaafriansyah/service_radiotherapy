@@ -37508,7 +37508,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 			$sql2 = "SELECT bbb.*
 					, bbb.total_billing + (CASE
-						WHEN 'Persentasi' = 'Persentasi' THEN (SELECT
+						WHEN '{$perhitungan_biaya_adm}' = 'Persentasi' THEN (SELECT
 							(CASE WHEN is_min='t' AND persentasi*bbb.total_billing/100 < harga_min THEN harga_min
 								WHEN is_max='t' AND persentasi*bbb.total_billing/100 > harga_max THEN harga_max
 								ELSE persentasi*bbb.total_billing/100 END)
@@ -37518,7 +37518,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 								persentasi > 0
 							ORDER BY periode_start DESC
 							LIMIT 1)
-						WHEN 'Persentasi' = 'Perkelas' THEN (SELECT tarif_adm
+						WHEN '{$perhitungan_biaya_adm}' = 'Perkelas' THEN (SELECT tarif_adm
 							FROM adm_inap_tarif
 							WHERE fgid = COALESCE(bbb.fgid, 1) AND hcid = bbb.effective_hcid AND 
 								periode_start <= now() AND is_active ='t' AND tarif_adm > 0
