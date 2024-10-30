@@ -5107,7 +5107,7 @@ $pi = $base->dbGetOne($sqb);
 				a.current_dept_nr, a.ifirm_id, (CASE WHEN a.ifirm_id IS NOT NULL THEN d.ifirm_name ELSE 'UMUM' END) AS penjamin,
 				(CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS nama_pasien,
 				(CASE WHEN b.sex = 'm' THEN 'L' ELSE 'P' END) AS jk, c.name_formal, c.did, a.referrer_dr,
-				get_name(a.create_id) AS petugas, get_doctor_name(a.doctor_id) AS namadokter, b.email,
+				g.name_real AS petugas, h.name_real AS namadokter, b.email,
 				COALESCE(b.ph_code, '') || '-' || COALESCE(b.ph_nr1, '') || ' / ' || COALESCE(b.mobile_nr1, '') AS phone_nr,
 				(CASE
 					WHEN COUNT(aa.regpid) < 1 AND COALESCE(b.old_rm, '') = '' THEN 'Pasien Baru'
@@ -5125,9 +5125,11 @@ $pi = $base->dbGetOne($sqb);
 			LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
 			LEFT JOIN firm_type e ON d.ftid = e.ftid
 			LEFT JOIN pendidikan f ON b.kd_last_education = f.id_pendidikan
+			LEFT JOIN person g ON a.create_id = g.pid
+			LEFT JOIN person h ON a.doctor_id = h.pid
 			WHERE DATE(a.reg_date) BETWEEN '$tgl' AND '$tgl2' -- AND a.pid <> 0
 				AND c.did NOT IN ($config_did) $addSQL
-			GROUP BY a.regpid, b.pid, c.did, d.ifirm_id, e.ftid, f.id_pendidikan
+			GROUP BY a.regpid, b.pid, c.did, d.ifirm_id, e.ftid, f.id_pendidikan, g.pid, h.pid
 			HAVING 1=1
 				$addHAVING
 			ORDER BY c.name_formal, namadokter, a.reg_date";
