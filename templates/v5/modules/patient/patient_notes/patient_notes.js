@@ -5347,6 +5347,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                   } else {
                       PatientNotes.getData('reload');
                   }
+                  location.reload();
       
                   var color = "#739E73";
                   var icon = "fa fa-check";
