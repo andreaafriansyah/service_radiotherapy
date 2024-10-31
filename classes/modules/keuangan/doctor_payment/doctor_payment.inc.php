@@ -5605,6 +5605,14 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
         
         $rs_doc = $base->dbQuery("SELECT name_real, pid FROM person WHERE pid<0 AND is_doctor='t' ORDER BY name_real");
         
+				$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+		    $arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
+			
+			$persen_ok_operator = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'persen_ok_operator'");
+			$persen_ok_anas = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'persen_ok_anas'");
+			$persen_sc_operator = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'persen_sc_operator'");
+			$persen_sc_resus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'persen_sc_resus'");
+			$base_id_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'base_id_sc'");
     	while (!$rs->EOF)
         {		
       		if (@floatval($rs->fields['numcount']) == 0)
@@ -5615,13 +5623,28 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
             $rs_doc->moveFirst();
             $i++;
           	$tot += $rs->fields['amount'];
-					  if($ifirm_id == $ifirm_bpjs){
-							if($rs->fields['bphid'] == 10){
-								$persen = 12.5;
-							}else if($rs->fields['bphid'] == 11){
-								$persen = 5;
+
+					  if(in_array($ifirm_id,$arr_ifirm_bpjs)){
+							if($rs->fields['base_id'] == $base_id_sc){
+								if($rs->fields['bphid'] == 10){
+									if($rs->fields['status_dokter'] == 1){
+										$persen = $persen_sc_operator;
+									}else if($rs->fields['status_dokter'] == 5){
+										$persen = $persen_sc_resus;
+									}else{
+										$persen = 100;
+									}
+								}else{
+									$persen = 100;
+								}
 							}else{
-								$persen = 100;
+								if($rs->fields['bphid'] == 10){
+                  $persen = $persen_ok_operator;
+                }else if($rs->fields['bphid'] == 11){
+                  $persen = $persen_ok_anas;
+                }else{
+                  $persen = 100;
+                }
 							}
 						}else{
 							$persen = 100;

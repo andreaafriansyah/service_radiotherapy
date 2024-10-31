@@ -316,7 +316,7 @@ class bank_darah extends modules
     function sub_list_barang_darah($base) /*{{{*/
     {
 
-        //if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+        // if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
         if ($this->get_var('xls') == 'yes')
         {
           $tpl = $base->_get_tpl('list_barang_darah_xls.html');
@@ -379,11 +379,12 @@ class bank_darah extends modules
         }
 
 
-        $sql = "SELECT a.*,h.name_real as userinput,i.name_real as useredit,b.nama_jenis
+        $sql = "SELECT a.*,h.name_real as userinput,i.name_real as useredit,b.nama_jenis, c.tdkname
                 FROM mst_darah a
                 LEFT JOIN mst_jenis_darah b ON (a.kode_jenis=b.kode_jenis)
                 LEFT JOIN person h ON a.create_id=h.pid
                 LEFT JOIN person i ON a.modify_id=i.pid
+								LEFT JOIN poly_tdk_list c ON a.ptiid = c.ptiid
                 WHERE 1=1 $sql_add
                 --AND a.is_aktif = 't'
                 ORDER BY a.kode_brg";
@@ -452,6 +453,7 @@ class bank_darah extends modules
                 'VHARGA'=> $this->format_money($base,$rs->fields['harga']),
                 'VUSERINPUT'=> $rs->fields['userinput'].' <br><p1 style="color:red">['.$dp->dbtstamp2stringlong($rs->fields['create_time']).']</p1>',
                 'VUSERUPDATE'=> $rs->fields['modify_time'] !='' ? $rs->fields['useredit'].' <br><p1 style="color:red">['.$dp->dbtstamp2stringlong($rs->fields['modify_time']).']</p1>' : '',
+                'VTDKNAME' => $rs->fields['tdkname'],
             ));
             $tpl->parseConcatDynamic('row');
             $rs->movenext();
