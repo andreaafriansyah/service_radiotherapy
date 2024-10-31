@@ -27743,7 +27743,7 @@ if($val['gcid']<>0)
 	function sub_save_upload_create_ar ($base) /*{{{*/
         {
 
-  //            if($this->S['userdata']->pid == '1') $base->db->debug = true;
+             if($this->S['userdata']->pid == '1') $base->db->debug = true;
 
                 loadClass('Spreadsheet_Excel_Reader');
                 $xls = new Spreadsheet_Excel_Reader;
@@ -27754,8 +27754,9 @@ if($val['gcid']<>0)
                 $no                        = $data[22][2];
                 $sep                       = $data[22][7];
                 $amount_disetujui  = $data[22][29];
-        $ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+        				$ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
                 $firm_id                   = $ifirm_bpjs;
+								$ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
                 $description       = $this->get_var('keterangan');
                 $gdd                       = $this->get_var('date_due');
                 $tgl                       = date('Y-m-d', strtotime($this->get_var('tgl')));
@@ -27867,13 +27868,13 @@ if($val['gcid']<>0)
 
 						$sql_awal = "SELECT *
                                         FROM temp_upload_create_ar a
-                                        LEFT JOIN (SELECT ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN
+                                        LEFT JOIN (SELECT ((CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN
                                                                 a.total_discount
                                                         ELSE
                                                                 0
                                                         END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
                                                                 WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-                                                                        c.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
+                                                                        c.ifirm_id) IN ($ifirm_bpjs) ), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
                                                                                 cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5
                                                                                         AND bbb.ref_id = a.bpid), 0)) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created,
                                                         f.tarif_cbg, a.bpid, a.total_discount,c.regpid,c.is_inpatient
@@ -27882,10 +27883,10 @@ if($val['gcid']<>0)
                                                 INNER JOIN person d ON c.pid = d.pid
                                                 LEFT JOIN gl_ar_ap_jo e ON TRIM(c.no_sep) = TRIM(e.no_sep)
                                                 LEFT JOIN history_cbg f ON a.regpid = f.regpid
-                                                WHERE ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN a.total_discount
+                                                WHERE ((CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN a.total_discount
 														ELSE 0
 													END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-														WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id, c.ifirm_id) = $ifirm_bpjs), 0)
+														WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id, c.ifirm_id) IN ($ifirm_bpjs) ), 0)
 														- COALESCE((SELECT SUM(aaa.debet)
 															FROM cashbank_inoutdetail aaa, cashbank_inout bbb
 															WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = a.bpid), 0)) != 0
@@ -28169,7 +28170,7 @@ echo '<br>';
                 $inv_num = $counter2."/".$invv."/".$mth2."/".$yr;*/
 								$inv_num = $base->dbGetOne("SELECT get_ar_invoice_num(now()::date)");
 
-		 $sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND a.coid = $ifirm_bpjs AND b.bpid in ($bpid)");
+		 $sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND a.coid IN ($ifirm_bpjs) AND b.bpid in ($bpid)");
                 if ($sql_check =='ada') {
                         die("<script>alert('Pasien Sudah Pernah Di create payment');window.location.replace('?mod=report_company_bill&cmd=company_bill_list&".MYSID."&d=".$dates['d_s']."&m=".$dates['m_s']."&y=".$dates['y_s']."&d2=".$dates['d_e']."&m2=".$dates['m_e']."&y2=".$dates['y_e']."&ifirm_id=$ifirm_id&is_paid=$is_paid&$is_inpatient=$is_inpatient');</script>");
                 }
@@ -28221,7 +28222,9 @@ echo '<br>';
         $coaid_piutang = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT_COMPANY'");
         $coaid_diskon = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_DISCOUNT_GUARANTOR'");
         //coa bpjs
-            if ($coid == $ifirm_bpjs) {
+//            if ($coid == $ifirm_bpjs) {
+				$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
+						if (in_array($coid,$arr_ifirm_bpjs)){
                 $coaid_piutang_baru = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
 								$coaid_piutang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
                 $coaid_diskon_baru = $coaid_bpjs_selisih;
@@ -28256,13 +28259,13 @@ echo '<br>';
                         $sql_check      = $base->dbGetOne("SELECT COUNT(bpid)
                                                         FROM regpatient a
                                                         INNER JOIN bill_patient b ON a.regpid = b.regpid
-                                                        WHERE ((CASE WHEN a.ifirm_id = $ifirm_bpjs THEN
+                                                        WHERE ((CASE WHEN a.ifirm_id IN ($ifirm_bpjs) THEN
                                                                                                 b.total_discount
                                                                                         ELSE
                                                                                                 0
                                                                                         END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
                                                                                    WHERE aa.bpid = b.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-                                                                                   a.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
+                                                                                   a.ifirm_id) IN ($ifirm_bpjs) ), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
                                                                                    cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid =
                                                                                    bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = b.bpid), 0)) != 0
                                                                 AND upper(a.no_sep) = upper('".$rs2->fields['sep']."') AND b.bpid != '".$id."' AND b.amount_invoiced != 0");
@@ -28381,7 +28384,8 @@ echo '<br>';
                         $rs2->MoveNext();
 
                 }
-		if ($excute AND ($coid == $ifirm_bpjs))
+
+		if ($excute AND (in_array($coid,$ifirm_bpjs)))
 		{
 			$newgltid = $base->dbGetone("SELECT CURRVAL('gl_trans_gltid_seq')");
 
@@ -30085,7 +30089,7 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 		$rsb = $base->dbquery($sql);
 
 		$default = ($rs->fields['coid'] != $ifirm_bpjs) ?$rs->fields['coid']:$ifirm_bpjs;
-		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
+		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010104','499020104') ORDER BY coacode");
 		$cm_discount = $rsdiscount->getmenu2('coaid_disc',$default,true,false,0,'class="textbox" style="width:250"');
 
 		$tpl->assign(array(
