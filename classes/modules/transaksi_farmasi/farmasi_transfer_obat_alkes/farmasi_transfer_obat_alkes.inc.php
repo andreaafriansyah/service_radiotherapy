@@ -5108,7 +5108,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                       WHERE ag.gttid=52 AND ag.kode_brg NOTNULL AND ag.kode_gk NOTNULL
                         AND ag.reff_date NOTNULL AND ag.kode_satuan NOTNULL AND ag.vol NOTNULL
                         AND ag.vol >0 AND ag.gttid_sub_type IS NOT NULL
-                        AND ag.other_reff_code=a.kode_spbgk) AS jum_belum_konfirmasi -- optimalisasi query
+                        AND ag.other_reff_code=a.kode_spbgk AND ag.kode_brg=a.kode_brg) AS jum_belum_konfirmasi -- optimalisasi query
                 FROM spb_gudang_kecil_d a 
                 LEFT JOIN (SELECT 
                               aa.kode_brg,
