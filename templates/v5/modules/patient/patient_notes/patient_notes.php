@@ -9119,8 +9119,10 @@ if($cek_konfirm == 't'){
         $q_homeMed = "SELECT b.nama_barang, b.satuan_dosis as kode_satuan, b.signa
                 , b.banyak
                 , a.kode_trans, b.kode_brg, b.kode_trans_d, b.peringatan, b.duration
+								, a.resep_manual, c.judul AS jns_resep
               FROM transaksi_daily a 
                 LEFT JOIN transaksi_daily_d b ON b.kode_trans = a.kode_trans
+								LEFT JOIN mst_jenis_resep c ON a.jns_resep = c.mjrid
               WHERE a.noreg = $regpid AND a.create_id = $user AND a.is_draft = 't' AND a.type_data = '3'
               ORDER BY b.kode_trans_d";
         $r_homeMed = $base->dbQuery($q_homeMed);
@@ -9128,7 +9130,8 @@ if($cek_konfirm == 't'){
         if ( !$r_homeMed->EOF )
         {
           $data['planning']['ORDERLIST_OBAT']['RESEP']['kode_trans_homeMed'] = $r_homeMed->fields['kode_trans'];
-          $data['planning']['ORDERLIST_OBAT']['RESEP']['text'] .= "\n\n" . 'HOME MEDICATION' . "\n";
+					$data['planning']['ORDERLIST_OBAT']['RESEP']['text'] .= "\n\n" . $r_homeMed->fields['resep_manual'] . "\n";
+					$data['planning']['ORDERLIST_OBAT']['RESEP']['text'] .= $r_homeMed->fields['jns_resep'] . "\n";
           $data['planning']['ORDERLIST_OBAT']['RESEP']['text'] .= 'Input Elektronik' . "\n" . '---------------------------------------------------';
 
           while ( !$r_homeMed->EOF )
