@@ -4350,6 +4350,7 @@ ORDER BY b.coacode";
             FROM gl_summary a, gl_coa b, gl_period c, gl_coatype f
             WHERE a.coaid=b.coaid AND a.gpid=c.gpid AND b.coatid=f.coatid AND
               b.coatid=4 AND
+							b.coacode::integer < 501000000 AND
               c.gpid='$gpid'
             ORDER BY b.coacode DESC,b.coatid,b.level ASC";#echo $sql;
     $sales = $this->hitung_gl_income_sentra($base,$sql,$tpl);
@@ -13499,23 +13500,31 @@ $sql    = "SELECT * FROM (
     if($rs->EOF) $tpl->assign('row','<tr><td colspan="3">&nbsp;</td></tr>');
     $total = 0;
     $no = 1;
+		$pembulatan_akhir = 0;
     while (!$rs->EOF) {
 
-      $tpl->assignDynamic('row',array(
-        'vno' => $no++,
-        'nama_supp' => $rs->fields['nama_supp'],
-        'nominal' => ($xls=='yes')?$rs->fields['nominal']*1:number_format($rs->fields['nominal'],2,',','.'),
-        'no_po' => $rs->fields['no_po'],
-	'DISP_TIPE' => $tipe == 2 ? 'none' : '',
-        'tgl_penerimaan' => date('d-m-Y',strtotime($rs->fields['tgl_penerimaan']))
-      ));
+			if($rs->fields['nominal'] < 1){
+      	$pembulatan_akhir += $rs->fields['nominal'];
+      	$total += $rs->fields['nominal'];
+      	$rs->movenext();
+    	}else{
+      	$tpl->assignDynamic('row',array(
+        	'vno' => $no++,
+        	'nama_supp' => $rs->fields['nama_supp'],
+        	'nominal' => ($xls=='yes')?$rs->fields['nominal']*1:number_format($rs->fields['nominal'],2,',','.'),
+        	'no_po' => $rs->fields['no_po'],
+					'DISP_TIPE' => $tipe == 2 ? 'none' : '',
+        	'tgl_penerimaan' => date('d-m-Y',strtotime($rs->fields['tgl_penerimaan']))
+      	));
 
-      $total += $rs->fields['nominal'];
-      $tpl->parseConcatDynamic('row');
-      $rs->movenext();
+      	$total += $rs->fields['nominal'];
+      	$tpl->parseConcatDynamic('row');
+     	 	$rs->movenext();
+			}
     }
 
     $tpl->assign(array(
+			'VROW_PEMBULATAN' => '<tr><td>'.$no++.'</td><td colspan="3" align="right">Total Rounding</td><td align="right">'.$pembulatan_akhir.'</td></tr>',
       'VTGL1' => $tgl1,
       'cb_dokter' => $rs_supplier->getMenu2('coid',$coid,true,false,1,'id="coid"'),
       'DISP_TIPE' => $tipe == 2 ? 'none' : '',
@@ -16861,7 +16870,7 @@ $sql    = "SELECT * FROM (
 				h.name_formal AS service_unit_regis, z.title AS title_dokter
 			FROM gl_transdetail b
 			LEFT JOIN bill_patient_row a ON b.bprid = a.bprid
-			INNER JOIN gl_coa ba ON b.coaid = ba.coaid AND ba.coatid = 4
+			INNER JOIN gl_coa ba ON b.coaid = ba.coaid AND ba.coatid = 4 AND ba.coacode < '500000000' 
 			INNER JOIN gl_trans c ON b.gltid = c.gltid
 			LEFT JOIN bill_patient_header d ON a.bphid = d.bphid
 			LEFT JOIN regpatient e ON b.regpid = e.regpid
@@ -16952,7 +16961,7 @@ $sql    = "SELECT * FROM (
                                 '' AS grup_su, '' AS guarantor_type,
                                 '' AS service_unit_regis, '' AS title_dokter
 			FROM gl_trans a,gl_transdetail b,gl_coa c
-			WHERE a.gltid=b.gltid AND b.coaid=c.coaid AND c.coatid=4 AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
+			WHERE a.gltid=b.gltid AND b.coaid=c.coaid AND c.coatid=4 AND c.coacode < '500000000' AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
 			AND a.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date) as x
 			ORDER BY x.journal_id";
 
