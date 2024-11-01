@@ -1,0 +1,109 @@
+<!-- START select_sep_history.html -->
+
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  #table_target_wrapper .dt-buttons {
+    float:right;
+  }
+  
+  #table_target_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin-right:10px;
+    padding-right : 15px;
+    margin-bottom: 10px;
+  }
+  
+  #table_target_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 600px;
+  }
+ 
+  #table_target_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #table_target_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+</style>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+    let tableTarget = $('#table_target').DataTable({
+      scrollY : '62vh',
+      dom : 'frti',
+			paging: false,
+    });
+
+		$('.btn-select-sep').on('click', function () {
+			let sep = $(this).data('sep');
+			window.opener.location.replace('index.php?mod=vclaim_spri_nh&cmd=rencana_kontrol_add&jns_kontrol_cari=2&sep_cari='+sep+'&{SID}');
+			window.close();
+		});
+
+  } );
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<header>
+			{TITLE}
+		</header>
+	</form>
+
+	<table width="100%" id="table_target" class="typ1 strp">
+		<thead>
+			<tr>
+				<th>No</th>
+				<th>Reg #</th>
+				<th>SEP #</th>
+				<th>Unit</th>
+				<th>Doctor</th>
+				<th>Admission Date</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{no}</td>
+				<td align="center">{no_reg}</td>
+				<td align="center">{no_sep}</td>
+				<td align="center">{dept}</td>
+				<td>{dpjp}</td>
+				<td align="center">{reg_date}</td>
+				<td align="center">
+					<button data-sep="{no_sep}" class="btn-select-sep btn btn-xs btn-default"><i class="fas fa-link"></i></button>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<!-- END select_sep_history.html -->
