@@ -130,6 +130,9 @@ class indexpage extends Modules
     $url_nodejs = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'ip_nodejs'");
     $tpl->assign('URL_NODEJS', $url_nodejs);
 
+    $use_konsep_blocking_encounter = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'use_konsep_blocking_encounter'");
+    $tpl->assign('USE_KONSEP_BLOCKING_ENCOUNTER', $use_konsep_blocking_encounter);
+
 
     $this->tpl =& $tpl;
     return $tpl;
