@@ -503,7 +503,14 @@ var DoctorWorklist = {
 	      		var is_prioritas = spl[4];
 						if (is_prioritas == 't') data = `<font color="red">[Prioritas]</font><br>${data}`;
 	      		if(regpid=='NULL' || regpid=='') return data;
-	      		else return '<a href="index5.php#m/patient/patient_notes/?pid='+pid+'&regpid='+regpid+'&regnum='+regnum+'&tab=tabSOAP" title="View Soap" rel="tooltip">' +data+ '</a>';
+	      		else {
+							var patient_status = row[11];
+							if (['Engaged', 'Completed'].includes(patient_status) || USE_KONSEP_BLOCKING_ENCOUNTER != 't') {
+								return '<a href="index5.php#m/patient/patient_notes/?pid='+pid+'&regpid='+regpid+'&regnum='+regnum+'&tab=tabSOAP" title="View Soap" rel="tooltip">' +data+ '</a>';
+							} else {
+								return `<div title="Silahkan mulai periksa pasien sebelum membuka modul pasien ini!" rel="tooltip">${data}</div>`;
+							}
+						}
 					} /*end render*/
 				},
 	      {
@@ -1651,7 +1658,7 @@ var DoctorWorklist = {
 												DoctorWorklist.updateDatatable('out');
 												getTotal('out');
 											} else {
-												alert('Patient Status Update Failed ('+status+')!');
+												alert(data.message || 'Patient Status Update Failed ('+status+')!');
 												return false;
 											}
 									},

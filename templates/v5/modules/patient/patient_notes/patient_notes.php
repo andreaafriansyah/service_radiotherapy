@@ -1780,6 +1780,21 @@
           die(json_encode(array('success'=>false, 'msg'=>'DEBUG')));
         }
 
+				if ($inpatient == 'f') {
+					//B: mobile_jknv2_new
+					// Taskid 5 dipindah ke simpan SOAP
+					$is_exists = $base->dbGetOne("SELECT TRUE FROM log_waktu_jkn WHERE regpid = {$regpid} AND status = '5' LIMIT 1");
+					if ( $ok && $is_exists != 't' ) {
+						LoadClass('modules.webservice_jknv2');
+						$jkn = new webservice_jknv2($base);
+						$petugas_id = $_SESSION['userdata']->pid;
+						$data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
+						$kode_update = 5; // akhir waktu tunggu poli/mulai waktu layan poli
+						$ok = $jkn->sub_save_log_jkn_new($base, '', $kode_update, $data_req, $petugas_id, $regpid); // save lokal
+					}
+					//E: mobile_jknv2_new
+				}
+
         # commit data & unset SOAP session
         if ( $ok )
         {
@@ -1787,7 +1802,7 @@
           unset($_SESSION['SOAP'][$regpid][$user]);
           die(json_encode(array('success'=>true, 'msg'=>'SOAP berhasil disimpan')));
         }
-      /*}
+      /*
       else
       {
         $base->db->rollBackTrans();
