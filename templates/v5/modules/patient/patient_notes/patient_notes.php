@@ -1790,7 +1790,7 @@
 						$petugas_id = $_SESSION['userdata']->pid;
 						$data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
 						$kode_update = 5; // akhir waktu tunggu poli/mulai waktu layan poli
-						$ok = $jkn->sub_save_log_jkn_new($base, '', $kode_update, $data_req, $petugas_id, $regpid); // save lokal
+						$ok_jkn = $jkn->sub_save_log_jkn_new($base, '', $kode_update, $data_req, $petugas_id, $regpid); // save lokal // nama variabel $ok dibedain biar gak ganggu save SOAP
 					}
 					//E: mobile_jknv2_new
 				}
