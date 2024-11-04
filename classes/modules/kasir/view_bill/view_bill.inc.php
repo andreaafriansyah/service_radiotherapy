@@ -1836,8 +1836,9 @@ class view_bill extends kasir
 			'BILL_PATIENT_TMP'     => $bill_patient_tmp,//add cv 020915
 			'VNOM_PLAFON'		   => ($base->dbGetone("SELECT COALESCE(tarif_cbg,0) FROM history_cbg WHERE regpid = ".$regpid) >0) ? $this->format_money($base,$base->dbGetone("SELECT COALESCE(tarif_cbg,0) FROM history_cbg WHERE regpid = ".$regpid)):0,	
 			'VNOM_TAG'		       => $this->format_money($base,$get_tag),
+			'BTN_REG_MERGE' => $base->dbGetone("SELECT 'btn-danger' FROM regpatient a INNER JOIN bill_patient_row b ON a.regpid = b.regpid WHERE a.regpid NOT IN ({$regpid}) AND (pid, date(a.reg_date)) = (SELECT pid, date(x.reg_date) FROM regpatient x WHERE x.regpid = {$regpid} LIMIT 1) HAVING COUNT (DISTINCT a.regpid) > 0") ?: 'btn-default',
 		));
-		
+
 		$this->tpl = $tpl;
 	}/*}}}*/
 	
@@ -6396,6 +6397,45 @@ class view_bill extends kasir
 
         $this->tpl = $tpl;
     }/*}}}*/
+
+		function sub_list_regpatient_to_merge ($base) /*{{{*/
+		{
+			$tpl = $base->_get_tpl('list_regpatient_to_merge.html');
+			$regpid = intval($this->get_var('regpid', 0, 'int'));
+			$pid = intval($this->get_var('pid', 0, 'int'));
+
+			$tpl->assign(array(
+				'TITLE' => 'List Registrasi Hari ini',
+				'SID' => MYSID,
+			));
+
+			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+			$sql = "SELECT a.regpid, TO_CHAR(a.reg_date, 'YYYY-MM-DD HH24:MI:SS') AS reg_date,
+					a.no_reg, b.name_formal AS dept, c.name_real AS nama_dokter,
+					ROW_NUMBER() OVER (ORDER BY a.reg_date) AS no
+				FROM regpatient a
+				INNER JOIN department b ON a.current_dept_nr = b.did
+				INNER JOIN person c ON a.doctor_id = c.pid
+				WHERE 1=1
+					AND a.pid = {$pid}
+					AND date(a.reg_date) = (SELECT date(x.reg_date) FROM regpatient x WHERE x.regpid = $regpid)
+				ORDER BY a.reg_date";
+			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+			$rs = $base->dbQuery($sql);
+
+			$tpl->defineDynamicBlock(array('row'));
+			if ($rs->EOF) {
+				$tpl->assign('row', '<tr><td colspan="6" align="center">Tidak ada data ditemukan...</td></tr>');
+			}
+
+			while(!$rs->EOF) {
+				$tpl->assignDynamic('row', $rs->fields);
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}
+
+			$this->tpl = $tpl;
+		} /*}}}*/
 
 
 }

@@ -1273,6 +1273,7 @@ $(document).ready(function(){
             <fieldset class="tsx">
                 <div style="padding: 2px; text-align: right;">
 {UBAH_KELAS}{DISCHRG}{BILL_PATIENT_TMP}{BILL_PATIENT}{EDIT_PENJAMIN}{EDIT_PRIORITAS}
+                    <button class="btn btn-small {BTN_REG_MERGE}" onclick="NewWindow('?mod=view_bill_controller_popup&cmd=list_regpatient_to_merge&regpid={REGPID}&pid={PID}&{SID}','list_regpatient_to_merge','980','600','yes');return false;">Merge Registrasi</button>
                     <button class="btn btn-small btn-default" onclick="NewWindow('?mod=patient_list_notes{NOMENU}&from={FROM}&regpid={REGPID}&pid={PID}&{SID}','Notes','800','400','yes');return false;" style="background: {BG_NOTE}">{NOTES}</button>
                 </div>
             </fieldset>
