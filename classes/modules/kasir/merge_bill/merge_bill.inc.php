@@ -122,8 +122,9 @@ class merge_bill extends kasir
   	$tpl = $base->_get_tpl('kasir_mergeBillConfirmTarif.html');
 	$tpl->defineDynamicBlock('row');
 	$idMerge = $this->get_var('idMerge');
-	$vidMerge = substr($idMerge, 0, -1);
-	$vidMerge = "'".str_replace(',',"','", $vidMerge)."'";
+	$vidMerge = trim($idMerge, ',');
+	$vidMerge = explode(',', $vidMerge);
+	$vidMerge = "'".implode("','", $vidMerge)."'";
 	
 	// cek apakah sudah ada bill yang di merge sebelumnya, kalo udah ada tidak boleh melakukan merge bill, karena tidak akan bisa di balikkan ke semula
 	$cek_merge = $base->dbquery("SELECT e.name_short||' ke '||d.name_short as oldmerge
@@ -188,6 +189,7 @@ class merge_bill extends kasir
 		'SUBMIT'		=>	$base->getLang('Simpan'),
 		'Tutup'			=>	$base->getLang('Tutup'),
 		'TUTUPKUNJUNGANLAIN'	=> $base->getLang('Tutup kunjungan yang bukan tujuan merge (Hanya untuk Rawat Jalan).'),
+		'from' => $this->get_var('from', '', 'txt'),
 		'sid'			=>	MYSID
 	));
 	
@@ -198,9 +200,10 @@ class merge_bill extends kasir
   {  	  		
   	//$base->db->debug = true;
   
-  	$idMerge = $this->get_var('idMerge');
-	$vidMerge = substr($idMerge, 0, -1);
-	$vidMerge = "'".str_replace(',',"','", $vidMerge)."'";
+  $idMerge = $this->get_var('idMerge');
+	$vidMerge = trim($idMerge, ',');
+	$vidMerge = explode(',', $vidMerge);
+	$vidMerge = "'".implode("','", $vidMerge)."'";
 	$cekDept = $this->get_var('cekDept');
 	
 	$close_other = $this->get_var('close_other');
@@ -247,6 +250,7 @@ class merge_bill extends kasir
 		'SUBMIT'		=>	$base->getLang('Simpan'),
 		'Tutup'			=>	$base->getLang('Tutup'),
 		'VIEWCLOSEREG'	=> 'none',
+		'from' => $this->get_var('from', '', 'txt'),
 		'sid'			=>	MYSID
 	));	
 	
@@ -306,7 +310,7 @@ class merge_bill extends kasir
 	
 	if($countBedaFGID < 2) {
 		die('<script language="javascript">
-				window.location.replace(\'?mod=merge_bill&cmd=mergeBillConfirmAct&close_other='.$close_other.'&idMerge='.$idMerge_orig.'&idDept='.$cek.'&cekTipe='.$ifirm_id.'&'.MYSID.'\');
+				window.location.replace(\'?mod=merge_bill&cmd=mergeBillConfirmAct&close_other='.$close_other.'&idMerge='.$idMerge_orig.'&idDept='.$cek.'&cekTipe='.$ifirm_id.'&from='.$this->get_var('from', '', 'txt').'&'.MYSID.'\');
 			</script>');
 	}
 	
@@ -316,9 +320,10 @@ class merge_bill extends kasir
   {
  	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
-  	$idMerge = $this->get_var('idMerge');
-	$vidMerge = substr($idMerge, 0, -1);
-	$vidMerge = "'".str_replace(',',"','", $vidMerge)."'";
+  $idMerge = $this->get_var('idMerge');
+	$vidMerge = trim($idMerge, ',');
+	$vidMerge = explode(',', $vidMerge);
+	$vidMerge = "'".implode("','", $vidMerge)."'";
 	$idDept = $this->get_var('idDept');
 	$cekTipe = $this->get_var('cekTipe',0); # asalny fgid diganti jadi ifirm_id
 	
@@ -333,7 +338,7 @@ class merge_bill extends kasir
 	if(empty($cekFGID)) {
 		die('<script language="javascript">
 				alert(\''.$base->getLang('Harap pilih tipe tarif perusahaan yang mau dipakai untuk gabungan registrasinya.').'\');
-				window.location.replace(\'?mod=merge_bill&cmd=mergeBillConfirm&cekDept='.$idDept.'&idMerge='.$idMerge.'&'.MYSID.'\');
+				window.location.replace(\'?mod=merge_bill&cmd=mergeBillConfirm&cekDept='.$idDept.'&idMerge='.$idMerge.'&from'.$this->get_var('from', '', 'txt').'&'.MYSID.'\');
 			</script>');
 	}
 		
@@ -586,11 +591,16 @@ ORDER BY bb.reg_date  ) x ORDER BY x.confirm_pid = 0 DESC");
 		$error = $base->getLang('Merge Billing telah selesai di proses.');
 	}
 	$base->kcfg['soft_error'] = false;
+
+	if ($this->get_var('from', '', 'txt') == 'view_bill') {
+		$die_act = 'window.opener.window.opener.location.reload();window.opener.close();window.close();';
+	} else {
+		$die_act = 'window.opener.location.reload();window.close();';
+	}
 	
   	die('<script language="javascript">
 			alert(\''.$error.'\');
-			window.opener.location.reload();
-			window.close();
+			'.$die_act.'
 		</script>');
   }
 }

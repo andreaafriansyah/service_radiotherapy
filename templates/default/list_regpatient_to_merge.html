@@ -1,0 +1,58 @@
+<!-- START list_regpatient_to_merge.html -->
+<script>
+	$(document).ready(function () {
+		$('#merge-button').on('click', function () {
+			let arr_no_reg = $('.select-reg:checked').map((i, el) => $(el).data('no_reg')).toArray();
+
+			if(arr_no_reg.length < 2) {
+				alert('Terlebih dahulu pilih registrasi yang mau digabungkan (minimal 2).');
+				return false;
+			}
+
+			NewWindow('index.php?mod=merge_bill&cmd=mergeDepartmentBillConfirm&idMerge='+arr_no_reg.join(',')+'&from=view_bill&{SID}', 'merge-bill', 600, 400, 'yes');
+		});
+	});
+</script>
+
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms" onsubmit="return false;">
+		<header>
+			{TITLE}
+		</header>
+		<table width="100%" id="table_target" class="typ1 strp">
+			<thead>
+				<tr>
+					<th>No</th>
+					<th>Tanggal Registrasi</th>
+					<th>No Registrasi</th>
+					<th>Departemen</th>
+					<th>Nama Dokter</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{no}</td>
+					<td align="center">{reg_date}</td>
+					<td align="center">{no_reg}</td>
+					<td>{dept}</td>
+					<td>{nama_dokter}</td>
+					<td align="center">
+						<input type="checkbox" class="select-reg" data-no_reg="{no_reg}" />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="6" align="right">
+						<input type="button" id="merge-button" class="btn btn-primary" value="Save Merge" />
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</form>
+</div>
+
+<!-- END list_regpatient_to_merge.html -->
