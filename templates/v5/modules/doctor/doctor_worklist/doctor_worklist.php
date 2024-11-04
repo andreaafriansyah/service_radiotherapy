@@ -157,6 +157,7 @@
 
 			if (!$notif_verif) $notif_verif = "var notif_verif;";
     	$use_nomor_antrian = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'");
+    	$use_konsep_blocking_encounter = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsep_blocking_encounter'");
 			$out_order_by = $use_nomor_antrian == 't' ? 1 : 2;
       # set javascript variable
       echo "<script>
@@ -165,6 +166,7 @@
               var _ISDOCTOR = '".$is_dokter."';
               var _TMID     = '".$tmid."';
               var USE_NOMOR_ANTRIAN = '".$use_nomor_antrian."';
+              var USE_KONSEP_BLOCKING_ENCOUNTER = '".$use_konsep_blocking_encounter."';
               var _OUT_ORDER_BY = ".$out_order_by.";
               ".$notif_verif."
             </script>";
@@ -1258,6 +1260,26 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 
       $status = $this->get_var('status','1');
       $regpid = $this->get_var('regpid');
+			$pid_login = $this->S['userdata']->pid;
+
+			$use_konsep_blocking_encounter = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'use_konsep_blocking_encounter'");
+			if ($use_konsep_blocking_encounter == 't') {
+				$cek_current = $base->dbGetOne("SELECT COALESCE(b.title||' ', '')||b.name_real
+					FROM regpatient a, person b
+					WHERE 1=1
+						AND a.pid = b.pid
+						AND a.doctor_id = {$pid_login}
+						AND a.regpid <> {$regpid}
+						AND date(a.reg_date) = date(now())
+						AND patient_status = '1'");
+
+				if ($cek_current != '') {
+					die(json_encode(array(
+						'success' => false,
+						'message' => 'Silahkan selesaikan pasien a/n '.$cek_current.' sebelum masuk ke pasien lainnya!',
+					)));
+				}
+			}
 
       if ( isset($regpid) && isset($status) )
       {
@@ -1285,7 +1307,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
         else
           $updData = json_encode($newData);
 
-        $sql = "UPDATE regpatient SET patient_status = '$status', status_log = '$updData' WHERE regpid = $regpid";
+        $sql = "UPDATE regpatient SET patient_status = '$status', status_log = '$updData', status_modify_time = now() WHERE regpid = $regpid";
         $res = $base->db->Execute($sql);
 
         //B: mobile_jknv2_new
@@ -1297,6 +1319,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
             $petugas_id = $_SESSION['userdata']->pid;
             $custom_waktu = 4; // Info kang eko, khusus taskid 5 di padang, dibatas 4 detik aja saat aksi dari worklist dokter
             $data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
+						$use_konsep_blocking_encounter = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsep_blocking_encounter'");
             if($status == '1') {
               $kode_update = 4; // akhir waktu tunggu poli/mulai waktu layan poli
 
@@ -1319,7 +1342,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
               */
               //E: Request user jika mulai pasien, maka pasien no urut sebelumnya dibuat mengirim taskid 5
             }
-            elseif($status == '2') {
+            elseif($status == '2' && $use_konsep_blocking_encounter != 't') { // Dikomen karena taskid 5 dipindah ke simpan SOAP
               $kode_update = 5; // akhir waktu layan poli/mulai waktu tunggu farmasi
             }
 

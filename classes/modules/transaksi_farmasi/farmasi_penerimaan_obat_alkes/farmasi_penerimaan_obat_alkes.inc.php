@@ -9335,7 +9335,10 @@ ORDER BY date(c.trans_date) DESC";
 
         $no_po = $base->dbGetone("SELECT other_reff_code FROM gl_transdetail where gltid=".$gltid);
 
-        $cek_pengakuan = $base->dbGetOne("SELECT gaaid FROM gl_ap_ar WHERE ref_text = '".$no_faktur."' AND mynote = '".$no_po."'");
+        // $cek_pengakuan = $base->dbGetOne("SELECT gaaid FROM gl_ap_ar WHERE ref_text = '".$no_faktur."' AND mynote = '".$no_po."'");
+        $cek_pengakuan = $base->dbGetOne("SELECT TRUE FROM gl_transdetail
+          WHERE gttid = 6 AND gttid_type = 1 AND other_code = '{$no_faktur}' AND other_reff_code = '{$no_po}'
+          LIMIT 1");
 
         if($cek_pengakuan !=''){
             die("<script>alert('Nomor Faktur Sudah Dilakukan Proses Pengakuan');window.close();</script>");
