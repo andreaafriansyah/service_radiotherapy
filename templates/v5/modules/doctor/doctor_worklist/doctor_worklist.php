@@ -1319,6 +1319,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
             $petugas_id = $_SESSION['userdata']->pid;
             $custom_waktu = 4; // Info kang eko, khusus taskid 5 di padang, dibatas 4 detik aja saat aksi dari worklist dokter
             $data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
+						$use_konsep_blocking_encounter = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsep_blocking_encounter'");
             if($status == '1') {
               $kode_update = 4; // akhir waktu tunggu poli/mulai waktu layan poli
 
@@ -1341,12 +1342,9 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
               */
               //E: Request user jika mulai pasien, maka pasien no urut sebelumnya dibuat mengirim taskid 5
             }
-						/*
-						// Dikomen karena taskid 5 dipindah ke simpan SOAP
-            elseif($status == '2') {
+            elseif($status == '2' && $use_konsep_blocking_encounter != 't') { // Dikomen karena taskid 5 dipindah ke simpan SOAP
               $kode_update = 5; // akhir waktu layan poli/mulai waktu tunggu farmasi
             }
-						*/
 
             if($kode_update != ''){
               $ok = $jkn->sub_save_log_jkn_new($base, '', $kode_update, $data_req, $petugas_id, $regpid); // save lokal
