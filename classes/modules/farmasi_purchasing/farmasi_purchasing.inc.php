@@ -9372,7 +9372,7 @@ class farmasi_purchasing extends modules
 			, COALESCE(jb.is_reject, FALSE) AS approval_po_status
 			-- APPROVAL PO
 			-- , CEIL(EXTRACT(EPOCH FROM jb.create_time::TIMESTAMP - b.create_time::TIMESTAMP) / 86400) as durasi_pr_po
-			, EXTRACT(DAY FROM AGE(jb.create_time::TIMESTAMP, b.create_time::TIMESTAMP)) as durasi_pr_po
+			, EXTRACT(DAY FROM AGE(jb.create_time::TIMESTAMP, b.create_time::TIMESTAMP)) + 1 as durasi_pr_po
 			-- DATA PO
 			-- DATA GRN
 			, ka.reff_code AS kode_grn
@@ -9390,7 +9390,7 @@ class farmasi_purchasing extends modules
 			, SUM((ka.debet * (ja.ppn / 100))) AS ppn_rp_grn
 			, SUM(ka.debet + (ka.debet * (ja.ppn / 100))) AS grand_total_grn
 			-- , CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
-			, EXTRACT(DAY FROM AGE(ka.create_time::TIMESTAMP, jb.create_time::TIMESTAMP)) as durasi_po_grn
+			, EXTRACT(DAY FROM AGE(ka.create_time::TIMESTAMP, jb.create_time::TIMESTAMP)) + 1 as durasi_po_grn
 			-- DATA GRN
 		$addFROM
 		-- APPROVAL PR
