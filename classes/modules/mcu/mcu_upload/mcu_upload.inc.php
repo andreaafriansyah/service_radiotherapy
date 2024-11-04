@@ -330,6 +330,7 @@ class mcu_upload extends mcu
 					if($is_need_doctor!='t')
 					{
 						$doclist = '';	
+						$tpl->assign('mcu_row_check', '');
 					}
 					else
 					{
