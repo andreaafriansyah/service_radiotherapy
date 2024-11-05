@@ -2975,7 +2975,8 @@ class report_top extends report
 			),
 		);
 
-		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		// $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 		$did_facility = intval($base->dbGetOne("SELECT did FROM department WHERE lower(dept_code) = 'facility'"));
 
 		$sql = "SELECT aa.name_formal, aa.class_name, aa.is_inpatient, aa.urutan, aa.jaminan, SUM(aa.jml) AS jml
@@ -3224,7 +3225,8 @@ class report_top extends report
 		));
 
     $addSQL = "";
-    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+    // $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 		switch($tipe_filter) {
 			case 'per-hari':
 				$addSQL .= " AND b.reg_date::date = '{$hari}'::date";
@@ -3480,7 +3482,8 @@ class report_top extends report
 
     $hr = date('w', strtotime($tgl_sekarang));
     $hari = $hari_array[$hr];
-		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		// $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 		$did_facility = intval($base->dbGetOne("SELECT did FROM department WHERE lower(dept_code) = 'facility'"));
 
 		$sql_rajal = "SELECT DISTINCT a.pid, (CASE WHEN a.pid = 0 THEN b.nama_bebas ELSE a.name_real END) AS nama_pasien

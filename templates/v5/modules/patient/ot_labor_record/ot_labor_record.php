@@ -630,7 +630,7 @@
             $record['spo']              = $this->get_var('spo');
             $record['is_draft']         = $is_draft;
             $record['is_perjanjian']    = $is_perjanjian;
-						$record['is_bpjs']          = $this->get_var('is_perjanjian_bpjs');
+						$record['is_bpjs']          = $this->get_var('is_perjanjian_bpjs') == 't' ? 't' : 'f';
             $record['no_kartu_bpjs']    = trim($this->get_var('no_kartu_bpjs'));
             $record['did']              = $this->get_var('did');
             $depan                      = substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 1);
