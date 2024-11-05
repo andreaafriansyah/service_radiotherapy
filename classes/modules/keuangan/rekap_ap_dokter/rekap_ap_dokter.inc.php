@@ -949,13 +949,13 @@ class rekap_ap_dokter extends keuangan
             $a = $i + 1;
             $bln_ap = $i + 1;
 
-        $rl[$i + 1] = $base->dbQuery("SELECT aa.guarantee_income, SUM(aa.jasa_dokter) AS jasa_dokter,
+        $rl[$i + 1] = $base->dbQuery("SELECT aa.guarantee_income,aa.gross_addless, SUM(aa.jasa_dokter) AS jasa_dokter,
                         SUM(aa.jasa_dokter_kena_pajak) AS jasa_dokter_kena_pajak, aa.paydate,aa.cbidate,
                         SUM(aa.d_before) AS d_before, SUM(aa.c_before) AS c_before,
                         SUM(aa.total_jasa_dokter) AS total_jasa_dokter,
                         SUM(aa.total_jasa_dokter_setahun) AS total_jasa_dokter_setahun,
                         SUM(aa.dpp) AS dpp, aa.cbiid, aa.tahun_pajak, aa.ref_id, aa.pph
-                      FROM (SELECT x.guarantee_income, x.paydate,x.cbidate,
+                      FROM (SELECT x.guarantee_income, x.paydate,x.gross_addless,x.cbidate,
                           SUM(CASE WHEN c.coaid IS NULL THEN c.debet - c.credit ELSE 0 END) AS jasa_dokter,
                           SUM(CASE WHEN c.coaid IS NULL THEN b.amount_gross ELSE 0 END) AS jasa_dokter_kena_pajak,
                           SUM(CASE WHEN c.coaid IS NULL THEN c.debet_curr ELSE 0 END) AS d_before,
@@ -975,9 +975,9 @@ class rekap_ap_dokter extends keuangan
                         WHERE (CASE WHEN x.tahun_pajak < 2024 THEN DATE_PART('MONTH', x.cbidate) ELSE COALESCE(x.bulan_pajak, 0) END) = $a AND  
                         			(CASE WHEN x.tahun_pajak < 2024 THEN DATE_PART('YEAR', x.cbidate) ELSE COALESCE(x.tahun_pajak, 0) END) = $ryear 
 															$addsql
-                        GROUP BY x.guarantee_income, x.paydate, x.cbidate, total_jasa_dokter_setahun, dpp, x.cbiid, x.tahun_pajak,
+                        GROUP BY x.guarantee_income, x.paydate, x.cbidate,x.gross_addless, total_jasa_dokter_setahun, dpp, x.cbiid, x.tahun_pajak,
                           x.ref_id, x.pph) aa
-                      GROUP BY aa.guarantee_income, aa.paydate, x.cbidate, aa.cbiid, aa.tahun_pajak, aa.ref_id, aa.pph
+                      GROUP BY aa.guarantee_income, aa.paydate,aa.gross_addless, aa.cbidate, aa.cbiid, aa.tahun_pajak, aa.ref_id, aa.pph
 											ORDER BY aa.cbidate, aa.cbiid");
 
         if ($rl[$i + 1]->EOF) $isian .= '';
@@ -1037,7 +1037,7 @@ class rekap_ap_dokter extends keuangan
           }
 
           //$tambahan[$i + 1] = $rl[$i + 1]->fields['jasa_dokter_kena_pajak'] + $before_tax_Debet + $before_tax_Credit;
-					$curr_gross_income = $rl[$i + 1]->fields['guarantee_income'] + $rl[$i + 1]->fields['jasa_dokter_kena_pajak'] + $before_tax_Debet + $before_tax_Credit;
+					$curr_gross_income = $rl[$i + 1]->fields['guarantee_income'] + $rl[$i + 1]->fields['jasa_dokter_kena_pajak'] + $rl[$i + 1]->fields['gross_addless'] + $before_tax_Debet - $before_tax_Credit;
 					if($ryear >= 2024)
 		      $addsql_filter = " AND a.bulan_pajak = $bln_ap ";
 
@@ -1128,6 +1128,7 @@ class rekap_ap_dokter extends keuangan
                                         else if($k == 250000000){$tarif_3 = $mytax;}
                                         else if($k == 60000000 || $k == 50000000){$tarif_4 = $mytax;}
                                         else {$tarif_5 = $mytax;}
+																	
                                         //echo "mytax=$mytax = v=$v * amount tax=$tax amount=$amount taxable_income=$taxable_income k=$k break<br>\n";
                                         //$taxable_income -= $amount;
                                         break;
@@ -1145,6 +1146,7 @@ class rekap_ap_dokter extends keuangan
     $paid_tax = $tax - $prev_tax;
 		$tot_ap_after_pajak = ($curr_gross_income - $paid_tax) + $pajak_tanggung_rs;
 		$tot_ap_after_pajak = $curr_gross_income - $paid_tax;
+		$tot_ap_after_pajak = round($rl[$i + 1]->fields['jasa_dokter']) + round($before_tax_Debet) - round($before_tax_Credit) + round($after_tax_Debet) - round($after_tax_Credit) - round($paid_tax);
 
 
                 if((int)$thn >= 2022) {$tarif_1_d = '<td align="right">'.$this->format_money($base,$tarif_1).'</td>';}
@@ -1156,6 +1158,7 @@ class rekap_ap_dokter extends keuangan
                       <td {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['jasa_dokter_kena_pajak']).'</td>
                       <td {VDISP} align="right">'.$this->format_money($base, $before_tax_Debet).'</td>
                       <td {VDISP} align="right">'.$this->format_money($base, $before_tax_Credit).'</td>
+											<td {VDISP} align="right">'.$this->format_money($base, $rl[$i + 1]->fields['gross_addless']).'</td>
                       <td align="right">'.$this->format_money($base, $curr_gross_income).'</td>
                       <td align="right">'.$this->format_money($base, $total_jasa_dokter_setahun).'</td>
                       <td align="right">'.$this->format_money($base, $taxable_income_text).'</td>
@@ -1188,32 +1191,32 @@ class rekap_ap_dokter extends keuangan
 				                </tr>";
 	$ket_tarif = "<thead>
 	                <tr>
-	                        <Th colspan='19' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
+	                        <Th colspan='20' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
 	                </tr>
                 </thead>
                 ".$ket_kenaikan."
                 <tr>
                         <td colspan='5' class='label'> DPP PPh 21 Kumulatif <= Rp. 60.000.000,-</td>
-                        <td  colspan='14'> 5%</td>
+                        <td  colspan='15'> 5%</td>
 
                 </tr>
                 <tr>
                         <td colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 60.000.000,- <= Rp. 250.000.000,- </td>
-                        <td colspan='14'> 15%</td>
+                        <td colspan='15'> 15%</td>
 
                 </tr>
                 <tr>
                         <td colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
-                        <td colspan='14'> 25%</td>
+                        <td colspan='15'> 25%</td>
 
                 </tr>
                 <tr>
                         <td colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,- <= Rp. 5.000.000.000</td>
-                        <td colspan='14'> 30%</td>
+                        <td colspan='15'> 30%</td>
                 </tr>
                 <tr>
                         <td colspan='5' class='label'> DPP PPh 21 Kumulatif > Rp. 5.000.000.000,-</td>
-                        <td colspan='14'> 35%</td>
+                        <td colspan='15'> 35%</td>
                 </tr>
 	";
 
@@ -1221,28 +1224,28 @@ class rekap_ap_dokter extends keuangan
                 $ket_tarif = "
                 <thead>
 	                <tr>
-	                        <Th colspan='18' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
+	                        <Th colspan='19' align='left'>KETENTUAN TARIF PASAL AYAT (1) HURUF A UU PPH</Th>
 	                </tr>
                 </thead>
                 ".$ket_kenaikan."
 								<tr>
                         <td colspan='4' class='label'> DPP PPh 21 Kumulatif <= Rp. 50.000.000,-</td>
-                        <td  colspan='14'> 5%</td>
+                        <td  colspan='15'> 5%</td>
 
                 </tr>
                 <tr>
                         <td colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 50.000.000,- <= Rp. 250.000.000,- </td>
-                        <td colspan='14'> 15%</td>
+                        <td colspan='15'> 15%</td>
 
                 </tr>
                 <tr>
                         <td colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 250.000.000,- <= Rp. 500.000.000</td>
-                        <td colspan='14'> 25%</td>
+                        <td colspan='15'> 25%</td>
 
                 </tr>
                 <tr>
                         <td colspan='4' class='label'> DPP PPh 21 Kumulatif > Rp. 500.000.000,-</td>
-                        <td colspan='14'> 30%</td>
+                        <td colspan='15'> 30%</td>
                 </tr>
                 ";
         }
