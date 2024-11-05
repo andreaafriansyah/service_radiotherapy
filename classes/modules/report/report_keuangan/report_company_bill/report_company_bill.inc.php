@@ -30089,7 +30089,7 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 		$rsb = $base->dbquery($sql);
 
 		$default = ($rs->fields['coid'] != $ifirm_bpjs) ?$rs->fields['coid']:$ifirm_bpjs;
-		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010104','499020104') ORDER BY coacode");
+		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010105','499020105') ORDER BY coacode");
 		$cm_discount = $rsdiscount->getmenu2('coaid_disc',$default,true,false,0,'class="textbox" style="width:250"');
 
 		$tpl->assign(array(
@@ -30243,10 +30243,12 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 
 		$tot = 0;
 	
+		$ifirm_bpjsnya = $base->dbGetOne("SELECT data FROM confirgs_rs WHERE confname = 'ifirm_bpjs'");
 		while(!$rs_other->EOF){	
 
 			$myregpid   = ($rs_other->fields['regpid']=='') ? 'NULL' : $rs_other->fields['regpid'];
 			$myifirm_id = ($rs_other->fields['ifirm_id']=='') ? 'NULL' : $rs_other->fields['ifirm_id'];
+			$myifirm_id = $ifirm_bpjsnya;
 			$gajid 		= $rs_other->fields['gajid'];
 			$invoice_value 		= $rs_other->fields['invoice_value'];
 			$kodebill 			= $rs_other->fields['kodebill'];
