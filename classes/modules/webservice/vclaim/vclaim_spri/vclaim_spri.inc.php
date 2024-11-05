@@ -1803,6 +1803,11 @@ class vclaim_spri extends vclaim
                     $ls_ant_janji->moveNext();
             }
 
+						$modwi = ($temp_urutan % $sum_queuing_rules);
+            if (in_array($modwi, $myidwi)){
+              $temp_urutan++;
+            }
+
             foreach($rs_ls_ant_janji as $k => $v){
                     if($temp_urutan == $v){
                             $temp_urutan++;
@@ -1840,6 +1845,13 @@ class vclaim_spri extends vclaim
       $petugas_id = $this->S['userdata']->pid; // Hardcode pid
       //B: Mulai insert data
       $base->db->beginTrans();
+
+			$urutan_seq = $base->dbGetOne("SELECT urutan FROM regpatient_sequence WHERE dsid = $dsid AND DATE(reg_date) = DATE('{$tanggalperiksa}') AND urutan = $urutan");
+      if ($urutan_seq) {
+				$ret = false;
+        $base->db->rolBackTrans();
+        echo "<script language='javascript'>alert('Nomor Antrian '.$urutan.' sudah ada pada jadwal dokter di hari ini, silahkan coba lagi');</script>";
+			}
 
       $data_janji['pid']              = $rs_pasien->fields['pid'];
       $data_janji['nama']             = $rs_pasien->fields['name_real'];
