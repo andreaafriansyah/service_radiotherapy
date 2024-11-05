@@ -3707,7 +3707,7 @@ function sub_cek_stok_minus ($base)/*{{{*/
   function sub_stock_opname_summary($base)/*{{{*/
   {
 		
-		// if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+//		 if($_SESSION['userdata']->pid==1) $base->db->debug = true;
     $tpl = $base->_get_tpl('list_stok_opname.html');
     
     $tpl->defineDynamicBlock(array('row'));
@@ -4919,7 +4919,8 @@ function sub_cek_stok_minus ($base)/*{{{*/
       
       $nama_rak = $base->dbGetOne("SELECT 'RAK : ' || nama_rak FROM mst_rak_penyimpanan WHERE mrpid=$mrpid");
       if($mrpid=='-1'){
-      	$add_join = " LEFT JOIN mst_setup_minimal f ON(b.kode_brg=f.kode_brg AND f.kode_gk=$kode_gk AND  COALESCE(f.mrpid,0) = 0)";
+      	$add_join = " LEFT JOIN mst_setup_minimal f ON(b.kode_brg=f.kode_brg AND f.kode_gk=$kode_gk )";
+				$addsql = " AND COALESCE(f.mrpid,0) = 0";
       }
       else{
 		$add_join = " INNER JOIN mst_setup_minimal f ON(b.kode_brg=f.kode_brg AND f.kode_gk=$kode_gk AND f.mrpid=$mrpid)";      	
@@ -4934,7 +4935,7 @@ function sub_cek_stok_minus ($base)/*{{{*/
                           FROM stock_take_detail b
                           INNER JOIN mst_barang c ON(b.kode_brg=c.kode_brg AND c.is_logistik='".$jenis_brg."')
                           $add_join
-                          WHERE b.stid= $stid AND b.adj_stock<>0");
+                          WHERE b.stid= $stid $addsql AND b.adj_stock<>0 ORDER BY c.nama_brg ASC");
                           
     $base->dbquery("CREATE TEMPORARY TABLE list_kode_brg AS (SELECT kode_brg FROM stock_take_detail WHERE stid=$stid AND adj_stock<>0)");
     
