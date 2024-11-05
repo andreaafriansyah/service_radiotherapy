@@ -1,5 +1,9 @@
 <!-- start lap_rawat_jln_new.html -->
 <script type="text/javascript">
+$(document).ready(function () {
+	ch_dep('{TYPEPOLI}');
+});
+
 function ch_dep(nilai){
     if(nilai=='2'){
         $('#dept').css('display','');
@@ -13,6 +17,12 @@ function ch_dep(nilai){
     }
 }
 </script>
+
+<style>
+	form fieldset {
+		min-height: 54.5px;
+	}
+</style>
 
 <div class="general-container">
 
@@ -152,7 +162,7 @@ function ch_dep(nilai){
                 <td>{vpp}&nbsp;</td>
                 <td>{vpl}&nbsp;</td>
             	<td>{up}&nbsp;</td>
-                <td>{lp}&nbsp;</td>
+                <td>{ul}&nbsp;</td>
                 <td>{kb}&nbsp;</td>
                 <td>{kl}&nbsp;</td>
                 <td>{diagnosa}&nbsp;</td>
@@ -197,6 +207,11 @@ function ch_dep(nilai){
                 <td align="center">&nbsp;</td>
             </tr>
         </tbody>
+        <tfoot>
+					<tr>
+						<td class="paging" align="center" colspan="99">{PREVNEXT}</td>
+					</tr>
+        </tfoot>
     </table>
 
 
