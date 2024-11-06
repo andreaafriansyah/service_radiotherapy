@@ -187,17 +187,17 @@
 
       if ($stat!='-1') {
         if ($stat == '0') {
-           $addsql = "AND (a.patient_status = '0' OR a.patient_status is null)";
+           $addsql = "AND (a.nurse_patient_status = '0' OR a.nurse_patient_status is null)";
         }elseif ($stat == '1') {
-           $addsql = "AND a.patient_status = '1'";
+           $addsql = "AND a.nurse_patient_status = '1'";
         }elseif ($stat == '2') {
-           $addsql = "AND a.patient_status = '2'";
+           $addsql = "AND a.nurse_patient_status = '2'";
         }elseif ($stat == '3') {
-           $addsql = "AND a.patient_status = '3'";
+           $addsql = "AND a.nurse_patient_status = '3'";
         }elseif ($stat == '4') {
-           $addsql = "AND a.patient_status = '4'";
+           $addsql = "AND a.nurse_patient_status = '4'";
         }elseif ($stat =='-2'){
-           $addsql = "AND (a.patient_status IN ('0','1','3','4') OR a.patient_status is null)";
+           $addsql = "AND (a.nurse_patient_status IN ('0','1','3','4') OR a.nurse_patient_status is null)";
         }
       }
 //		if($this->S['userdata']->pid==1){
@@ -214,12 +214,12 @@
                     , (CASE WHEN b.date_birth IS NOT NULL THEN date_part('year', age(b.date_birth)) || ' Years' ELSE ' ' END) as umur
                     ,(case when a.asal_booking is null or a.asal_booking = '' then 'Onsite' else a.asal_booking end ) as src
                     , (SELECT COUNT(x.regpid) FROM regpatient x WHERE x.pid = a.pid AND x.current_dept_nr=a.current_dept_nr AND x.doctor_id = $doctor_id LIMIT 1) as cnt
-                    , (CASE WHEN a.patient_status IS NULL THEN 'Waiting' 
-                            WHEN a.patient_status = '1' THEN 'Engaged' 
-                            WHEN a.patient_status = '2' AND a.is_discharged IS NOT TRUE THEN 'Completed'
-                            WHEN a.patient_status = '3' AND a.is_discharged IS NOT TRUE THEN 'Hold'
-                            WHEN a.patient_status = '4' AND a.is_discharged IS NOT TRUE THEN 'Hold By Doctor'
-                            WHEN a.patient_status = '2' AND a.is_discharged IS TRUE THEN 'Discharged' END) as status,a.reg_status
+                    , (CASE WHEN a.nurse_patient_status IS NULL THEN 'Waiting' 
+                            WHEN a.nurse_patient_status = '1' THEN 'Engaged' 
+                            WHEN a.nurse_patient_status = '2' AND a.is_discharged IS NOT TRUE THEN 'Completed'
+                            WHEN a.nurse_patient_status = '3' AND a.is_discharged IS NOT TRUE THEN 'Hold'
+                            WHEN a.nurse_patient_status = '4' AND a.is_discharged IS NOT TRUE THEN 'Hold By Doctor'
+                            WHEN a.nurse_patient_status = '2' AND a.is_discharged IS TRUE THEN 'Discharged' END) as status,a.reg_status
                     , a.no_reg || '|' || a.regpid || '|' || a.pid || '|' || (SELECT COALESCE((SELECT w.pvsid FROM patient_vital_signs w WHERE w.regpid = a.regpid ORDER BY w.pvsid LIMIT 1),-1)) as col8
 		    , a.is_waiting_list,d.plid,e.suara_plasma,e.is_spesialis,e.name_short as dept
 				, f.ifirm_name||(CASE WHEN a.ifirm_id IS NOT NULL 
@@ -337,7 +337,7 @@
           '3' => 'Hold',
         );
 
-        $q = "SELECT status_log FROM regpatient WHERE regpid = $regpid";
+        $q = "SELECT nurse_status_log FROM regpatient WHERE regpid = $regpid";
         $r = $base->db->Execute($q);
 
         $newData = array(
@@ -351,7 +351,7 @@
         else
           $updData = json_encode($newData);
 
-        $sql = "UPDATE regpatient SET patient_status = '$status', status_log = '$updData' WHERE regpid = $regpid";
+        $sql = "UPDATE regpatient SET nurse_patient_status = '$status', nurse_status_log = '$updData' WHERE regpid = $regpid";
         $res = $base->db->Execute($sql);
 
         if ( $res )
@@ -716,7 +716,7 @@
       else
         die(json_encode(array('success'=>false,'msg'=>'Process Up Queue Failed')));
 /*
-      $q = "SELECT MAX(urutan) as max_antrian FROM regpatient_sequence WHERE patient_status IN ('1','2') AND dsid = $dsid AND DATE(reg_date)=DATE(now())";
+      $q = "SELECT MAX(urutan) as max_antrian FROM regpatient_sequence WHERE nurse_patient_status IN ('1','2') AND dsid = $dsid AND DATE(reg_date)=DATE(now())";
       $r = $base->db->Execute($q);
 
       if ( $r->EOF )
