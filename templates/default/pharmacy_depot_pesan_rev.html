@@ -20,6 +20,16 @@ function getCheckedValue(radioObj) {
 
 function cek_angka(e){
     var ank=e.charCode? e.charCode : e.keyCode;
+
+    if (ank!=8){
+        if ((ank<48||ank>57) && (ank!=9)){
+            return false;
+        }
+    }
+}
+
+function cek_angka_old(e){
+    var ank=e.charCode? e.charCode : e.keyCode;
     
     if ((ank!=8) && (ank!=46) && (!(ank>=37)||!(ank<=40))){        
         if (ank<48||ank>57){
