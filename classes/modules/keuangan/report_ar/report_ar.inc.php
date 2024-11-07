@@ -83,7 +83,7 @@ class report_ar extends Keuangan
 				$add_sql = " AND (select ftid from insurance_firm where ifirm_id = b.ifirm_id) = '".$ftid."'";
 			}
 						
-			$sql = "SELECT b.ifirm_id,
+			$sql = "SELECT COALESCE(x.ifirm_id,b.ifirm_id) as ifirm_id,
 						    z.regpid as myregpid,             
 							z.bill_date  as mybill_date, 
 							z.bill_type as mybill_type, 
@@ -114,8 +114,8 @@ class report_ar extends Keuangan
 						   LEFT JOIN regpatient b ON z.regpid = b.regpid
 					WHERE (DATE(aa.trans_date) <= '".$mydatesql2."') AND z.bpid NOT IN (SELECT e.bpid FROM gl_ar_ap_jo e) 
           			".$add_sql."
-					GROUP BY myregpid, mybill_date,b.ifirm_id, mybill_type, mybill_no
-					ORDER BY ifirm_id,mybill_date";
+					GROUP BY myregpid, mybill_date,COALESCE(x.ifirm_id,b.ifirm_id), mybill_type, mybill_no
+					ORDER BY COALESCE(x.ifirm_id,b.ifirm_id) ,mybill_date";
 
 			$sql = "SELECT a.ifirm_id, a.myregpid, a.mybill_date, a.mybill_type, a.mybill_no, (a.tot_tagihan - a.byr_pasien) as tot_tagihan, b.pid,-- c.name_real
 							(CASE WHEN b.pid = 0  THEN b.nama_bebas ELSE c.name_real END) as name_real 

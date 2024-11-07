@@ -5612,6 +5612,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 			$persen_ok_anas = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'persen_ok_anas'");
 			$persen_sc_operator = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'persen_sc_operator'");
 			$persen_sc_resus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'persen_sc_resus'");
+			$persen_sc_anas = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'persen_sc_anas'");
 			$base_id_sc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'base_id_sc'");
     	while (!$rs->EOF)
         {		
@@ -5634,6 +5635,8 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 									}else{
 										$persen = 100;
 									}
+								}else if($rs->fields['bphid'] == 11){
+									$persen = $persen_sc_anas;
 								}else{
 									$persen = 100;
 								}

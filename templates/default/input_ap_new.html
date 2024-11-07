@@ -669,7 +669,8 @@ add_grn('{id_grn}','{kode_po}','{kode_grn}', '{tgl_grn}', '{keterangan}', '{nomi
 
       subtotal = nominal_ori - diskon - retur - dp - cicilan;
 		
-			var subtotal_sentra = nominal_ori;
+			var subtotal_sentra = nominal_ori - diskon;
+
       pph_rp = subtotal_sentra * (pph_persen/100);
 
       ppn_rp = subtotal_sentra * (ppn_persen/100);

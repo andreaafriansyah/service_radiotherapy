@@ -2595,7 +2595,7 @@ class report_company_bill extends report_keuangan
 							g.ifirm_id, g.ifirm_name,f.duedate,f.mydate,f.myamount,e.gajid, c.ins_pay_type ,f.nama_ar,f.notes,f.tgl_ar
 							, COALESCE(c.kode_reg||'#', '')||c.no_reg
 							, (CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN c.no_sep ELSE NULL END)
-					      		ORDER BY a.bpid,f.coid,f.mydate";
+					      		ORDER BY fullname,a.bpid,f.coid,f.mydate";
 				
 				if($rs->fields['jenis_ar']=='1')
 				{
