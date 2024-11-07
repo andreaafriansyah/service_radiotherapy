@@ -3015,7 +3015,7 @@ class report_top extends report
 						$addSQL
 					GROUP BY e.regpid
 				) e ON b.regpid = e.regpid
-				LEFT JOIN vhotel_allbed f ON b.current_bed_nr = f.hcid
+				LEFT JOIN vhotel_allbed f ON b.current_bed_nr = f.hbid
 				WHERE 1=1
 					AND b.is_inpatient = 't'
 					$addSQL
