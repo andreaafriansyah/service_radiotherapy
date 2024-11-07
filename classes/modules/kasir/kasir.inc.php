@@ -20444,7 +20444,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                         ELSE a.bphid END) AS bphid
                 
                 ,a.bill_id,a.coaid
-                ,a.amount
+                ,a.amount+a.potongan AS amount
                 ,a.numcount,a.discount,a.title
                 ,a.description,a.doctor_id,a.is_billed,a.modify_id,a.modify_time,a.create_id,a.create_time
                 ,a.input_date,a.gmtid,a.real_amount,a.ifirm_id,a.jkid,a.is_paid,a.bill_type,a.potongan,a.bphid_type,a.is_acc_done
@@ -20480,7 +20480,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 $sql_x .= " AND a.bphid NOT IN (9,10,11,14) -- 9,10,11 adalah operasi dan 14 adalah VK
                 UNION ALL 
                   ( SELECT NULL as bprid, a.regpid, a.bpid, 9 AS bphid, NULL as bill_id, a.coaid, 
-                          SUM(a.amount) as amount, SUM(a.numcount) as numcount, SUM(a.discount) as discount, a.title,
+                          SUM(a.amount+a.potongan) as amount, SUM(a.numcount) as numcount, SUM(a.discount) as discount, a.title,
                           (CASE WHEN a.bphid = 10 THEN
                              /*07102020 (SELECT v.nama||' - '||x.tdkname FROM or_tindakan x 
                                INNER JOIN or_jenis v ON v.orjid = x.orjid
@@ -20534,7 +20534,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $sql_x .= " UNION ALL
             
             SELECT NULL as bprid,a.regpid,NULL as bpid,a.bphid,NULL as bill_id,
-                NULL as coaid,SUM(a.amount) AS amount,a.numcount,NULL as discount,
+                NULL as coaid,SUM(a.amount+a.potongan) AS amount,a.numcount,NULL as discount,
                 a.title,'Jasa Tim Operasi' as description,
                 NULL as doctor_id,'f' as is_billed,NULL as modify_id,NULL as modify_time,
                 NULL as create_id,NULL as create_time,
@@ -20561,7 +20561,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             ";
 
         $sql_x .= " UNION ALL
-                SELECT  NULL as bprid, $regpid as regpid,NULL as bpid,b.bphid,NULL as bill_id,NULL as coaid,sum(amount) as amount,
+                SELECT  NULL as bprid, $regpid as regpid,NULL as bpid,b.bphid,NULL as bill_id,NULL as coaid,sum(a.amount+a.potongan) as amount,
                     1 AS numcount,sum(discount) as discount,NULL as title,a.description AS description,
                     NULL as doctor_id,'f' as is_billed,NULL as modify_id,NULL as modify_time,NULL as create_id,NULL as create_time,input_date as input_date,
                     NULL as gmtid,sum(real_amount) as real_amount,NULL as ifirm_id,NULL as jkid,NULL as is_paid,bill_type,
@@ -20642,12 +20642,17 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
       //  if($_SESSION['userdata']->pid==1) echo "<pre>".$sql."</pre>";
 
+				$totDisc_br = 0;
         while (!$rs->EOF)
         {
             // hanya untuk kedoya tercinta
             if($rs->fields['hdrname']=='Biaya Kamar OT') $rs->fields['hdrname'] = 'Biaya OT';
             
             $tgl_input =  $d->dbtstamp2stringlong($rs->fields['input_date']);
+						$persentase_diskon = $rs->fields['discount'] / ($rs->fields['amount'] + $rs->fields['discount']);
+						$rs->fields['tarifkelas_discount'] = $rs->fields['tarifkelas'] * $persentase_diskon;
+						$rs->fields['tarifkelas'] = $rs->fields['tarifkelas'] - $rs->fields['tarifkelas_discount'];
+						$totDisc_br += $rs->fields['tarifkelas_discount'];
             
             //if($rs->fields['ifirm_id'] > 0) { # asuransi
                     //$rs->fields['amount'] = $rs->fields['amount'] + $rs->fields['potongan']; //di qry si amount itu (a.amount + a.potongan) as amount, so jangan di tambahkan lg sama potongan
@@ -21261,12 +21266,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 				}
 				else
 				{
-				  $b_administrasi_br =($is_excel == 1)? trim($b_administrasi_br) : $this->format_money2($base,$b_administrasi_br);
+				  // $b_administrasi_br =($is_excel == 1)? trim($b_administrasi_br) : $this->format_money2($base,$b_administrasi_br);
 				}
 				
                 $tpl->assignDynamic('row_rinapAdministrasi', array(
                     'RINAPADMIN'            => ($is_excel == 1)? trim($b_administrasi) : $this->format_money2($base,$b_administrasi),
-                    'RINAPADMIN_BR'         => $b_administrasi_br,
+                    'RINAPADMIN_BR'         => ($is_excel == 1)? trim($b_administrasi_br) : $this->format_money2($base,$b_administrasi_br),
                     'BIAYA_ADMINISTRASI'    => $base->getLang('BIAYA ADMINISTRASI'),
                     'DSP'                   => ($this->get_var('hide')=='t')?'none':'',
                     'DSPA'                  => ($this->get_var('hide_ori') == 't') ? 'none' : '',
@@ -21333,7 +21338,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         //uangmuka
         $um   = $base->dbgetOne("SELECT deposit FROM person WHERE pid='$pid'");
         $sisa = $tothrg - $um;
-        $sisa_br=$tothrg_br-$um;
+        $sisa_br = $tothrg_br - $um;
         if ($sisa < 0) $sisa = 0;
         if (!$isRekap){
             $rekap_button = '<input type="button" name="Button" value="Print Rekap"  onClick="cetakRekap();">';
@@ -21356,9 +21361,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'UM'              => ($is_excel == 1)? trim($um) : $this->format_money2($base,$um),
             'UM_BR'              => ($is_excel == 1)? trim($um) : $this->format_money2($base,$um),
             'TOTBAYAR'        => ($is_excel == 1)? trim($tothrg) : $this->format_money2($base,$tothrg + $totDisc),
-            'TOTBAYAR_BR'     => ($is_excel == 1)? trim($tothrg_br) : $this->format_money2($base,$tothrg_br),
+            'TOTBAYAR_BR'     => ($is_excel == 1)? trim($tothrg_br + $totDisc_br) : $this->format_money2($base,$tothrg_br + $totDisc_br),
             'TOTDISC'         => ($is_excel == 1)? trim($totDisc) : $this->format_money2($base,$totDisc),
-            'TOTDISC_BR'         => ($is_excel == 1)? trim($totDisc) : $this->format_money2($base,$totDisc),
+            'TOTDISC_BR'         => ($is_excel == 1)? trim($totDisc_br) : $this->format_money2($base,$totDisc_br),
             'BAYAR'           => "?",
             'KA_SIE_KEUANGAN' => $ketua_keuangan,
             'REGPID'          => $regpid,
