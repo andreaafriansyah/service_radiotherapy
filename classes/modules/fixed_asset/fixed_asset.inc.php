@@ -112,13 +112,15 @@ class fixed_asset extends modules
             ORDER BY --format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY'))
               gfacode_seq, a.gfacode";
     $rs = $base->dbquery($sql);
+		$sql2 = "SELECT fatname,fatid FROM fixed_asset_type ORDER BY fatname";
+		$rs2 = $base->dbQuery($sql2);
     $data = array(
       'depreon' => $this->get_var('depreon',date('m-Y')),
       'MSG'     => '<font color=red>'.$this->pesan.'</font>',
       'ECHO'    => "",
       'facode' => $this->get_var('facode'),
       'CBFACODE' => $rs->getMenu2('gfaid',$this->get_var('gfaid'),true,false,0),
-
+			'CB_KATEGORI' => $rs2->getMenu2('fatid',$this->get_var('fatid'),true,false,0),
       'MOD'           => 'fixed_asset',
       'SUB'           => $this->get_var('__submenu'),      
       'SID'           => MYSID,
@@ -137,6 +139,7 @@ class fixed_asset extends modules
     $sql = "SELECT * FROM gl_fixed_asset FOR UPDATE";
 
     $facode = $this->get_var('facode');
+		$fatid = $this->get_var('fatid');
     //die("INI: $facode");
 
     $tpl      = $base->_get_tpl('fixed_asset_update_fa.html');    
@@ -285,9 +288,14 @@ class fixed_asset extends modules
     $this->transdate_gl = date('Y-m-d',strtotime($this->limit_atas));
 
  
-    if ($facode == '')
+    if ($facode == '' && $fatid == '')
       $tpl->Assign('ECHO',$this->_update_fa ($base,$tpl));
-    else
+    else if($fatid != '')
+		{
+			$this->tpl = $tpl;
+      $tpl->Assign('ECHO',$this->_update_fa ($base,$tpl,'',$fatid));
+		}
+		else
     {
       $gfaid = $base->dbGetOne("SELECT a.gfaid FROM gl_fixed_asset a LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::integer = c.mpfaid, fixed_asset_type b WHERE /*format_facode(gfaid,fatid, original_startdate)*/
                   a.fatid=b.fatid
@@ -308,10 +316,10 @@ class fixed_asset extends modules
     $this->tpl = $tpl;  
   }/*}}}*/
 
-  function _update_fa ($base,$tpl,$gfaid='')/*{{{*/
+  function _update_fa ($base,$tpl,$gfaid='',$fatid='')/*{{{*/
   { 
     $facode = $this->get_var('facode');
-
+		$fatid = $this->get_var('fatid');
     /* 
     $sqla = "select
       (select count(b.gfarid)
@@ -337,34 +345,18 @@ class fixed_asset extends modules
       group by b.gfaid) b on b.gfaid=a.gfaid
       INNER JOIN fixed_asset_category c ON a.fatid = c.fatid AND c.is_not_penyusutan IS NOT TRUE -- add ihsan
       where a.gfastatus=4 and coalesce(b.numbdepre,0) < a.age_month 
-/*  AND a.gfaid IN(
-2099
-,2097
-,2098
-,2081
-,2086
-,2088
-,2080
-,2090
-,2089
-,2091
-,2082
-,2092
-,2084
-,2083
-,2085
-,2093
-,2094
-,2095
-,2096
-,2087
-)*/
+
 ";
 
     if ($gfaid != '')
     {
       $sqla .= " AND a.gfaid=$gfaid";
     }
+		
+		if($fatid != ''){
+			$sqla .= " AND a.fatid=$fatid";
+		}
+
     //$base->db->debug=true;
     $rs = $base->dbQuery($sqla);    
     //$base->db->debug=false;
@@ -3682,7 +3674,7 @@ class fixed_asset extends modules
 
   function sub_get_facode ($base) /*{{{*/
   {
-   // if($this->S['userdata']->pid==1)$base->db->debug=true;
+   if($this->S['userdata']->pid==1)$base->db->debug=true;
     $startdate = $this->get_var('startdate');
     $mpfaid = $this->get_var('kode_perusahaan');
     $lokasi_gedung = $this->get_var('lokasi_gedung');
