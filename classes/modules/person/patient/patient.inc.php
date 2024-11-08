@@ -40365,7 +40365,9 @@ $tpl->assign(array(
                        JOIN doctor_schedule c ON (c.dsid = a.dsid)
                        WHERE a.doctor_id = '".$pid_login."' AND date(tgl_janji) = date(now())
                       ";
-					$sql  = "SELECT x.* FROM (".$sql_pasien.") x ORDER BY x.regpid";
+					$sql  = "SELECT x.* FROM (".$sql_pasien.") x";
+					$use_nomor_antrian = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'");
+					$sql .= " ORDER BY " . (($use_nomor_antrian == 't') ? "x.urutan" : "x.regpid");
 				} else {
 					$sql = "WITH list_pasien AS (
 						SELECT 'f' as is_perjanjian,a.pid,a.regpid,b.name_real,b.sex,a.no_reg,c.start_hour,c.start_minute,
