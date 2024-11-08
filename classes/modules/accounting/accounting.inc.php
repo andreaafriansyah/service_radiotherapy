@@ -25036,7 +25036,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $ok = $base->dbquery($sql);
 
     //smoga lebih cepet
-    $sql = "SELECT fast_update_gl_summary_cron2(DATE(now()),DATE(NOW()),'$sqlgttid','".strtolower($description)."')";
+    $sql = "SELECT fast_update_gl_summary_cron2_new(DATE(now()),DATE(NOW()),'$sqlgttid','".strtolower($description)."')";
     if ($ok) $ok = $base->dbquery($sql);
     if ($ok == FALSE)
     {
@@ -25492,7 +25492,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $ok = $base->dbquery($sql);
 
     //smoga lebih cepet
-    $sql = "SELECT fast_update_gl_summary_cron2(DATE(now()),DATE('$tgl'),'$sqlgttid','".strtolower($description)."')";
+    $sql = "SELECT fast_update_gl_summary_cron2_new(DATE(now()),DATE('$tgl'),'$sqlgttid','".strtolower($description)."')";
     if ($ok) $ok = $base->dbquery($sql);
     if ($ok == FALSE)
     {
