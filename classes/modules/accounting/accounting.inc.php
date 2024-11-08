@@ -17272,11 +17272,11 @@ WHERE src.tahun=$year
                               ) x WHERE x.age_month > x.total_akum
 						");
 
-            if ( @intval($cek_asset_belum_susut) > 0 ) {
+            /*if ( @intval($cek_asset_belum_susut) > 0 ) {
               //$ada_error[$k] = 1;
                echo "<script language='javascript'>alert('Gagal Lock Coa Pada ".$last_month_susut." Terdapat ".$cek_asset_belum_susut." Asset yang belum disusuti pada ".$last_month_susut."');</script>";
                continue;
-            }
+            }*/
         }
 
         if ($v == '') $v = date('d-m-Y');
