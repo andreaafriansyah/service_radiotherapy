@@ -25916,6 +25916,7 @@ Order by s.nama_supp
     $start = $this->get_var('startdate');  
     $end = $this->get_var('enddate');  
     $filt = $this->get_var('filter'); 
+    $coid = intval($this->get_var('coid', 0, 'int')); 
 
     $addsql = "";
     $addsql2 = "";
@@ -25946,6 +25947,10 @@ Order by s.nama_supp
     } else {
       $addsql4 = "";
     }
+
+		if (!empty($coid)) {
+			$addsql .= " AND c.coid = {$coid}";
+		}
     
 
     $sql = "SELECT SUM(a.credit) AS credit, DATE(a.trans_date) AS trans_date, DATE(MAX(a.reff_date)) AS duedate, aa.gltid, a.reff_code AS apcode, a.other_reff_code AS pocode,
@@ -26016,6 +26021,9 @@ Order by s.nama_supp
       $rs->movenext();
     }
 
+		$rs_coid = $base->dbQuery("SELECT nama_supp, coid FROM mst_supplier ORDER BY nama_supp");
+		$cb_coid = $rs_coid->getMenu2('coid', $coid, true, 0, false, 'id="coid"');
+
     $tpl->assign(array(
       'AP TITLE'          => $base->getLang('Hutang Jasa dan Servis'),
       'AP'                => 'No. Hutang',
@@ -26040,6 +26048,7 @@ Order by s.nama_supp
       'TGLS'              => $startdate,
       'TGLE'              => $enddate,
       'SID'               => MYSID,
+			'CB_COID'						=> $cb_coid,
     ));
   
     $this->tpl = $tpl;
