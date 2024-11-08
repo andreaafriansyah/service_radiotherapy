@@ -25310,20 +25310,20 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 		}
 			$sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
 							SELECT b.kode_reg,b.no_reg,(CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) as tipe
-							,SUM(CASE WHEN c.coaid IN (5293,5257,5563,5294) THEN c.credit-c.debet ELSE 0 END) as pendapatan
+							,SUM(CASE WHEN c.coaid IN (5257,5563) THEN c.credit-c.debet ELSE 0 END) as pendapatan
 							,SUM(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN c.debet-c.credit ELSE 0 END) as selisih
 							,SUM(CASE WHEN c.coaid IN (4398) THEN c.credit-c.debet ELSE 0 END) as ppn
 							FROM bill_patient_row a
 							JOIN regpatient b ON (a.regpid = b.regpid)
 							JOIN gl_transdetail c ON (a.bprid = c.bprid)
 							WHERE a.bphid IN (16,40)
-							AND a.bpid IS NOT NULL	
-							AND b.current_dept_nr NOT IN (5,18)
+							--AND a.bpid IS NOT NULL	
+							--AND b.current_dept_nr NOT IN (5,18)
 							AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
 							$add_reg
 							GROUP BY b.kode_reg,b.no_reg,(CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) $add_group
 							$order_in
-						)x $order_out";
+						)x WHERE x.pendapatan > 0 $order_out";
 	}						  
 
 		$rs     = $base->dbquery($sql);
