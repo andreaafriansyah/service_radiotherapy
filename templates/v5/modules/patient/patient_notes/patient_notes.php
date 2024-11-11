@@ -1541,6 +1541,10 @@
           $d['is_occupation']      = $occupation; # task_soap_perawat
           $d['create_id']          = $user;
 
+          if($gizi == 't'){
+            $updateInstruksi = $base->dbQuery("UPDATE regpatient set instruksi_pulang = '".$d['planning']."' WHERE regpid = ".$regpid);
+          }
+
           $sql = "SELECT * FROM ops_catper WHERE catperid = -1";
           $rs = $base->dbQuery($sql);
           $q = $base->db->getInsertSQL($rs,$d);
@@ -1582,6 +1586,10 @@
           $d['is_fisio']           = $fisio; # myTask : soap perawat dept
           $d['is_speech']          = $speech; # myTask : soap perawat dept
           $d['is_occupation']      = $occupation; # myTask : soap perawat dept
+
+          if($gizi == 't'){
+            $updateInstruksi = $base->dbQuery("UPDATE regpatient set instruksi_pulang = '".$d['planning']."' WHERE regpid = ".$regpid);
+          }
 
           $sql = "SELECT * FROM ops_diagnosa_perawat WHERE odpid = -1";
           $rs = $base->dbQuery($sql);
@@ -1772,6 +1780,21 @@
           die(json_encode(array('success'=>false, 'msg'=>'DEBUG')));
         }
 
+				if ($inpatient == 'f') {
+					//B: mobile_jknv2_new
+					// Taskid 5 dipindah ke simpan SOAP
+					$is_exists = $base->dbGetOne("SELECT TRUE FROM log_waktu_jkn WHERE regpid = {$regpid} AND status = '5' LIMIT 1");
+					if ( $ok && $is_exists != 't' ) {
+						LoadClass('modules.webservice_jknv2');
+						$jkn = new webservice_jknv2($base);
+						$petugas_id = $_SESSION['userdata']->pid;
+						$data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
+						$kode_update = 5; // akhir waktu tunggu poli/mulai waktu layan poli
+						$ok_jkn = $jkn->sub_save_log_jkn_new($base, '', $kode_update, $data_req, $petugas_id, $regpid); // save lokal // nama variabel $ok dibedain biar gak ganggu save SOAP
+					}
+					//E: mobile_jknv2_new
+				}
+
         # commit data & unset SOAP session
         if ( $ok )
         {
@@ -1779,7 +1802,7 @@
           unset($_SESSION['SOAP'][$regpid][$user]);
           die(json_encode(array('success'=>true, 'msg'=>'SOAP berhasil disimpan')));
         }
-      /*}
+      /*
       else
       {
         $base->db->rollBackTrans();
@@ -3396,6 +3419,7 @@
         $record['pttid']           = $pttid_new;
         $record['tgl_tindakan']    = $tm;
         $record['ptiid']           = $ptiid;  
+				$record['doctor_id'] 			 = $doc_id;
 
         if( $r->fields['qty'] > 1 )
         {
@@ -4405,7 +4429,7 @@
     // jika ada perubahan di function ini, harus update juga di function _insertOrderRad($base)
     function sub_apiSaveOrderRad($base)
     {
-    // if($this->S['userdata']->pid==1)$base->db->debug = true;
+			// if($this->S['userdata']->pid==1)$base->db->debug = true;
       # validate_token();
 
       $pid            = $this->get_var('pid');
@@ -4437,11 +4461,33 @@
 
       $tgl_sampling    = $this->get_var('tgl_sampling');
       if($tgl_sampling !=''){
-     	$tgl_sampling = $tgl_sampling; 
-      }
-	else{
-		$tgl_sampling = date('Y-m-d H:i:s');
-	}
+				$tgl_sampling = $tgl_sampling; 
+			} else{
+				$tgl_sampling = date('Y-m-d H:i:s');
+			}
+
+      $tgl_perj_rad    = $this->get_var('tgl_perj_rad');
+			$dari_janji = 'f';
+			$table_ins = 'radiologi_order_mst';
+			$table_ins_d = 'radiologi_order';
+			$fields = ", tgl_sampling";
+			$values = ", '{$tgl_sampling}'";
+			if ($tgl_perj_rad != '') {
+				$tgl_o = $tgl_perj_rad;
+				$dari_janji = 't';
+				$table_ins = 'radiologi_order_mst_perj';
+				$table_ins_d = 'radiologi_order_perj';
+        # set data khusus perjanjian
+        if ( $pid )
+        {
+          $pasien = $base->dbQuery("SELECT name_real as nama, date_birth as tgl_lahir, birth_place as tempat_lahir, addr_str1 as alamat,
+							sex, ph_nr1 as telp, mobile_nr1 as hp
+						FROM person WHERE pid = $pid");
+
+          $fields = ", nama_pasien, tgl_lahir_pasien, tempat_lahir_pasien, alamat_pasien, jk_pasien, telp_pasien, hp_pasien, pid_pasien";
+          $values = ", '{$pasien->fields['nama']}', '{$pasien->fields['tgl_lahir']}', '{$pasien->fields['tempat_lahir']}', '{$pasien->fields['alamat']}', '{$pasien->fields['sex']}', '{$pasien->fields['telp']}', '{$pasien->fields['hp']}', {$pid}";
+        }
+			}
 
       $klinotes = $this->get_var('klinotes','');
 
@@ -4459,207 +4505,209 @@
         {
 
 				  $ok = true;
-        $base->kcfg['soft_error'] = true;
-        $base->db->beginTrans();
-        $ins_failed = 0;
-        $vrom = $base->dbGetOne("SELECT NEXTVAL('radiologi_order_mst_romid_seq')");
+					$base->kcfg['soft_error'] = true;
+					$base->db->beginTrans();
+					$ins_failed = 0;
+					$vrom = $base->dbGetOne("SELECT NEXTVAL('radiologi_order_mst_romid_seq')");
 
-  		  if( $tester_id == '' ){
-          $sql_inst = "INSERT INTO radiologi_order_mst(romid,tgl_order,regpid,diag_klinik,perujuk_id,no_photo,notes,tgl_sampling)
-                        VALUES ($vrom,'{$tgl_o}',$regpid_parent,'{$ref_notes}',".$doc_id.",$vrom,'$klinotes','$tgl_sampling')";
-        }
-        else{
-          $sql_inst = "INSERT INTO radiologi_order_mst(romid,tgl_order,regpid,tester_id,diag_klinik,perujuk_id,no_photo,notes,tgl_sampling)
-                        VALUES ($vrom,'{$tgl_o}',$regpid_parent,".$tester_id.",'{$ref_notes}',".$doc_id.",$vrom,'$klinotes','$tgl_sampling')";
-        }
-
-        if($ok) $ok = $base->db->Execute($sql_inst);
-
-        $ins_failed += (!$ok) ? 1 : 0;
-
-					# Ambil romid yang baru di input
-					$romid = $base->dbGetOne("SELECT CURRVAL('radiologi_order_mst_romid_seq') as maks_romid");
-
-          $class_arr[0] = ($class_arr[0]=='NULL') ? 0 : $class_arr[0];
-          $is_notread = 'f';
-
-          $cito = ($citos[$v] == 'true') ? 't' : 'f';
-          $ppid = $ppids[$v]!='' ? $ppids[$v] : 'NULL';
-					$janis_periksa = $base->dbgetone("select jenis_periksa from radiologi_setup where rsid = $v");
-
-					/*
-					#cek order
-					$cek_order = $base->dbgetone("select count(roid) from radiologi_order where regpid = $regpid_parent AND rsid = $v AND date(create_time) = date(now())");
-					if( $cek_order > 0 )
-      	  {
-						die(json_encode(array('success'=>false, 'msg'=>$janis_periksa.' : Sudah di order !!')));
-      	  }
-					*/
-            
-          /* fix bug qty rad */
-          if ( $qtys[$v] > 0 )
-          {
-            for ( $i = 1; $i <= $qtys[$v]; $i++ )
-            {
-              if($tester_id=='')
-              {
-                $sql = "INSERT INTO radiologi_order(
-                                      regpid, tgl_order, rsid, hcid, modify_id, create_id
-                                      ,romid, is_cito, is_notread, ppid) 
-                                VALUES(
-                                      '$regpid_parent', '{$tgl_o}', '$v', ".$class_arr[0].", $create_id, $create_id
-                                      ,$romid, '{$cito}', '$is_notread', $ppid)";
-              }
-              else
-              {
-                $sql = "INSERT INTO radiologi_order(
-                                      regpid,tgl_order,tester_id,rsid,hcid,modify_id,create_id
-                                      ,romid,is_cito,is_notread, ppid)
-                                    VALUES(
-                                      '$regpid_parent', '{$tgl_o}', $tester_id, '$v', ".$class_arr[0].", $create_id, $create_id
-                                      ,$romid, '{$cito}', '$is_notread', $ppid)";
-              }
-
-              if($ok) $ok = $base->db->Execute($sql);
-              else break;
-              $ins_failed += (!$rs) ? 1 : 0;
-            }
-          }
-          else
-          {
-            if($tester_id=='')
-            {
-              $sql = "INSERT INTO radiologi_order(
-                                    regpid, tgl_order, rsid, hcid, modify_id, create_id
-                                    ,romid, is_cito, is_notread, ppid) 
-                              VALUES(
-                                    '$regpid_parent', '{$tgl_o}', '$v', ".$class_arr[0].", $create_id, $create_id
-                                    ,$romid, '{$cito}', '$is_notread', $ppid)";
-            }
-            else
-            {
-              $sql = "INSERT INTO radiologi_order(
-                                    regpid,tgl_order,tester_id,rsid,hcid,modify_id,create_id
-                                    ,romid,is_cito,is_notread, ppid)
-                                  VALUES(
-                                    '$regpid_parent', '{$tgl_o}', $tester_id, '$v', ".$class_arr[0].", $create_id, $create_id
-                                    ,$romid, '{$cito}', '$is_notread', $ppid)";
-            }
-
-            if($ok) $ok = $base->db->Execute($sql);
-            else break;
-            $ins_failed += (!$rs) ? 1 : 0;
-          }
-
-				/* s : myTask : konfirmasi kedatangan penunjang */
-        $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid_parent");
-        if ( $ifirm_id )
-        {
-          if ( $inp == 't' )
-          {
-            $cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_ranap_firm'"); # ranap asuransi
-          }
-          else
-          {
-            $cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_rajal_firm'"); # rajal asuransi
-          }
-
-          if ( !in_array(strtolower($cek_konfirm), array('t','f')) )
-          {
-            $cek_konfirm = 'f';
-          }
-        }
-        else
-        {
-          if ( $inp == 't' )
-          {
-            $cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_ranap'"); # ranap umum
-          }
-          else
-          {
-            $cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_confirm'"); # rajal umum
-          }
-
-          if ( !in_array(strtolower($cek_konfirm), array('t','f')) )
-          {
-            $cek_konfirm = 't';
-          }
-        }
-
-		  $id_group = $base->dbGetOne("SELECT rgrid FROM radiologi_setup WHERE rsid = $v ");
-			$tipe_group = $base->dbGetOne("SELECT tipe_group FROM radiologi_group WHERE rgrid = $id_group");
-
-      $q = "SELECT d.tarif_khusus as tarif
-                    FROM radiologi_tarif d
-                    WHERE d.rsid = ".$v." AND d.hcid = $hcid AND d.fgid = $fgid AND d.periode_start <= '$periode' AND d.is_active IS TRUE
-                    ORDER BY d.periode_start DESC LIMIT 1";
-      $harga = $base->dbGetOne($q);
-			$roidnya = $base->dbGetOne("SELECT CURRVAL('radiologi_order_roid_seq') as maks_roid");
-//			echo $roidnya.' - '.intval($harga);
-/*				if($tipe_group == 'CT SCAN' || $tipe_group == 'MRI'){
-					$cek_konfirm = $cek_konfirm;
-				}else if($tipe_group == 'RADIOLOGI'){
-					if(intval($harga) < 250000){
-						$cek_konfirm = 't';
-				}else{
-						$cek_konfirm = $cek_konfirm;
+					if( $tester_id == '' ){
+						$sql_inst = "INSERT INTO $table_ins(romid,tgl_order,regpid,diag_klinik,perujuk_id,no_photo,notes $fields)
+													VALUES ($vrom,'{$tgl_o}',$regpid_parent,'{$ref_notes}',".$doc_id.",$vrom,'$klinotes' $values)";
 					}
-				}else if($tipe_group == 'USG'){
-					if(intval($harga) < 500000){
-						$cek_konfirm = 't';
-				}else{
-            $cek_konfirm = $cek_konfirm;
-          }
-				}
-*/
-				if($tipe_group == 'CT SCAN' || $tipe_group == 'MRI'){
-          $cek_konfirm = $cek_konfirm;
-        }else{
-          if($is_inpatient != 't' && $ifirm_id != ''){
-            if($ifirm_id == 1000){
-              if($harga > 250000){
-                $cek_konfirm = 'f';
-              }else{
-                $cek_konfirm = 't';
-              }
-            }else{
-              $cek_konfirm = 'f';
-            }
-          }
-        }
+					else{
+						$sql_inst = "INSERT INTO $table_ins(romid,tgl_order,regpid,tester_id,diag_klinik,perujuk_id,no_photo,notes $fields)
+													VALUES ($vrom,'{$tgl_o}',$regpid_parent,".$tester_id.",'{$ref_notes}',".$doc_id.",$vrom,'$klinotes' $values)";
+					}
 
-				$didnya = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid_parent");
-          if($didnya == 27){
-            $cek_konfirm = 't';
-          }
+					if($ok) $ok = $base->db->Execute($sql_inst);
 
-        if($ok) $ok = $base->dbQuery("UPDATE radiologi_order_mst SET is_valid = '".strtolower($cek_konfirm)."' WHERE romid = $romid");
-        $data['is_closed'] = ''.strtolower($cek_konfirm).'';
-        /* e : myTask : konfirmasi kedatangan penunjang */
+					$ins_failed += (!$ok) ? 1 : 0;
 
-				if(strtolower($cek_konfirm) == 't' && $ifirm_id == 1000){
-						$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
-						$ok = $base->dbQuery("UPDATE bill_patient_row
-                         SET is_dijamin = 't',
-                             is_fix = 0,
-                             --confirm_pid = ".$this->S['userdata']->pid.",
-														 confirm_pid = ".$user_auto.",
-                             confirm_date = NOW()
-                        WHERE bphid = 5 AND bill_id = ".$roidnya);
-				}
+						# Ambil romid yang baru di input
+						$romid = $base->dbGetOne("SELECT CURRVAL('radiologi_order_mst_romid_seq') as maks_romid");
 
-        # insert into note_patient
-        $data['pid']          = $pid;
-        $data['create_id']    = $data['modify_id'] = $this->S['userdata']->pid;
-        $data['src']          = 'Radiologi';
-        $data['description']  = 'Radiologi Test Order';
-        $data['regpid']       = $regpid_parent;
-        $data['romid']        = $romid;
-	
-	  		$sql = 'SELECT * FROM note_patient WHERE 1=2';
-        $rs  = $base->db->Execute($sql);
-        $sql = $base->db->getInsertSql($rs, $data);
-				if($ok) $ok = $base->dbQuery($sql);
+						$class_arr[0] = ($class_arr[0]=='NULL') ? 0 : $class_arr[0];
+						$is_notread = 'f';
+
+						$cito = ($citos[$v] == 'true') ? 't' : 'f';
+						$ppid = $ppids[$v]!='' ? $ppids[$v] : 'NULL';
+						$janis_periksa = $base->dbgetone("select jenis_periksa from radiologi_setup where rsid = $v");
+
+						/*
+						#cek order
+						$cek_order = $base->dbgetone("select count(roid) from radiologi_order where regpid = $regpid_parent AND rsid = $v AND date(create_time) = date(now())");
+						if( $cek_order > 0 )
+						{
+							die(json_encode(array('success'=>false, 'msg'=>$janis_periksa.' : Sudah di order !!')));
+						}
+						*/
+
+						/* fix bug qty rad */
+						if ( $qtys[$v] > 0 )
+						{
+							for ( $i = 1; $i <= $qtys[$v]; $i++ )
+							{
+								if($tester_id=='')
+								{
+									$sql = "INSERT INTO $table_ins_d(
+																				regpid, tgl_order, rsid, hcid, modify_id, create_id
+																				,romid, is_cito, is_notread, ppid) 
+																	VALUES(
+																				'$regpid_parent', '{$tgl_o}', '$v', ".$class_arr[0].", $create_id, $create_id
+																				,$romid, '{$cito}', '$is_notread', $ppid)";
+								}
+								else
+								{
+									$sql = "INSERT INTO $table_ins_d(
+																				regpid,tgl_order,tester_id,rsid,hcid,modify_id,create_id
+																				,romid,is_cito,is_notread, ppid)
+																			VALUES(
+																				'$regpid_parent', '{$tgl_o}', $tester_id, '$v', ".$class_arr[0].", $create_id, $create_id
+																				,$romid, '{$cito}', '$is_notread', $ppid)";
+								}
+
+								if($ok) $ok = $base->db->Execute($sql);
+								else break;
+								$ins_failed += (!$rs) ? 1 : 0;
+							}
+						}
+						else
+						{
+							if($tester_id=='')
+							{
+								$sql = "INSERT INTO $table_ins_d(
+																			regpid, tgl_order, rsid, hcid, modify_id, create_id
+																			,romid, is_cito, is_notread, ppid) 
+																VALUES(
+																			'$regpid_parent', '{$tgl_o}', '$v', ".$class_arr[0].", $create_id, $create_id
+																			,$romid, '{$cito}', '$is_notread', $ppid)";
+							}
+							else
+							{
+								$sql = "INSERT INTO $table_ins_d(
+																			regpid,tgl_order,tester_id,rsid,hcid,modify_id,create_id
+																			,romid,is_cito,is_notread, ppid)
+																		VALUES(
+																			'$regpid_parent', '{$tgl_o}', $tester_id, '$v', ".$class_arr[0].", $create_id, $create_id
+																			,$romid, '{$cito}', '$is_notread', $ppid)";
+							}
+
+							if($ok) $ok = $base->db->Execute($sql);
+							else break;
+							$ins_failed += (!$rs) ? 1 : 0;
+						}
+
+					/* s : myTask : konfirmasi kedatangan penunjang */
+					$inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid_parent");
+					if ( $ifirm_id )
+					{
+						if ( $inp == 't' )
+						{
+							$cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_ranap_firm'"); # ranap asuransi
+						}
+						else
+						{
+							$cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_rajal_firm'"); # rajal asuransi
+						}
+
+						if ( !in_array(strtolower($cek_konfirm), array('t','f')) )
+						{
+							$cek_konfirm = 'f';
+						}
+					}
+					else
+					{
+						if ( $inp == 't' )
+						{
+							$cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_ranap'"); # ranap umum
+						}
+						else
+						{
+							$cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_confirm'"); # rajal umum
+						}
+
+						if ( !in_array(strtolower($cek_konfirm), array('t','f')) )
+						{
+							$cek_konfirm = 't';
+						}
+					}
+
+				$id_group = $base->dbGetOne("SELECT rgrid FROM radiologi_setup WHERE rsid = $v ");
+				$tipe_group = $base->dbGetOne("SELECT tipe_group FROM radiologi_group WHERE rgrid = $id_group");
+
+				if ($dari_janji != 't') {
+					$q = "SELECT d.tarif_khusus as tarif
+												FROM radiologi_tarif d
+												WHERE d.rsid = ".$v." AND d.hcid = $hcid AND d.fgid = $fgid AND d.periode_start <= '$periode' AND d.is_active IS TRUE
+												ORDER BY d.periode_start DESC LIMIT 1";
+					$harga = $base->dbGetOne($q);
+					$roidnya = $base->dbGetOne("SELECT CURRVAL('radiologi_order_roid_seq') as maks_roid");
+		//			echo $roidnya.' - '.intval($harga);
+		/*				if($tipe_group == 'CT SCAN' || $tipe_group == 'MRI'){
+							$cek_konfirm = $cek_konfirm;
+						}else if($tipe_group == 'RADIOLOGI'){
+							if(intval($harga) < 250000){
+								$cek_konfirm = 't';
+						}else{
+								$cek_konfirm = $cek_konfirm;
+							}
+						}else if($tipe_group == 'USG'){
+							if(intval($harga) < 500000){
+								$cek_konfirm = 't';
+						}else{
+								$cek_konfirm = $cek_konfirm;
+							}
+						}
+		*/
+						if($tipe_group == 'CT SCAN' || $tipe_group == 'MRI'){
+							$cek_konfirm = $cek_konfirm;
+						}else{
+							if($is_inpatient != 't' && $ifirm_id != ''){
+								if($ifirm_id == 1000){
+									if($harga > 250000){
+										$cek_konfirm = 'f';
+									}else{
+										$cek_konfirm = 't';
+									}
+								}else{
+									$cek_konfirm = 'f';
+								}
+							}
+						}
+
+						$didnya = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid_parent");
+						if($didnya == 27){
+							$cek_konfirm = 't';
+						}
+
+						if($ok) $ok = $base->dbQuery("UPDATE radiologi_order_mst SET is_valid = '".strtolower($cek_konfirm)."' WHERE romid = $romid");
+						$data['is_closed'] = ''.strtolower($cek_konfirm).'';
+						/* e : myTask : konfirmasi kedatangan penunjang */
+
+						if(strtolower($cek_konfirm) == 't' && $ifirm_id == 1000){
+								$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
+								$ok = $base->dbQuery("UPDATE bill_patient_row
+														 SET is_dijamin = 't',
+																 is_fix = 0,
+																 --confirm_pid = ".$this->S['userdata']->pid.",
+																 confirm_pid = ".$user_auto.",
+																 confirm_date = NOW()
+														WHERE bphid = 5 AND bill_id = ".$roidnya);
+						}
+
+						# insert into note_patient
+						$data['pid']          = $pid;
+						$data['create_id']    = $data['modify_id'] = $this->S['userdata']->pid;
+						$data['src']          = 'Radiologi';
+						$data['description']  = 'Radiologi Test Order';
+						$data['regpid']       = $regpid_parent;
+						$data['romid']        = $romid;
+
+						$sql = 'SELECT * FROM note_patient WHERE 1=2';
+						$rs  = $base->db->Execute($sql);
+						$sql = $base->db->getInsertSql($rs, $data);
+						if($ok) $ok = $base->dbQuery($sql);
+					}
 
 
         }
@@ -9086,8 +9134,10 @@ if($cek_konfirm == 't'){
         $q_homeMed = "SELECT b.nama_barang, b.satuan_dosis as kode_satuan, b.signa
                 , b.banyak
                 , a.kode_trans, b.kode_brg, b.kode_trans_d, b.peringatan, b.duration
+								, a.resep_manual, c.judul AS jns_resep
               FROM transaksi_daily a 
                 LEFT JOIN transaksi_daily_d b ON b.kode_trans = a.kode_trans
+								LEFT JOIN mst_jenis_resep c ON a.jns_resep = c.mjrid
               WHERE a.noreg = $regpid AND a.create_id = $user AND a.is_draft = 't' AND a.type_data = '3'
               ORDER BY b.kode_trans_d";
         $r_homeMed = $base->dbQuery($q_homeMed);
@@ -9095,7 +9145,8 @@ if($cek_konfirm == 't'){
         if ( !$r_homeMed->EOF )
         {
           $data['planning']['ORDERLIST_OBAT']['RESEP']['kode_trans_homeMed'] = $r_homeMed->fields['kode_trans'];
-          $data['planning']['ORDERLIST_OBAT']['RESEP']['text'] .= "\n\n" . 'HOME MEDICATION' . "\n";
+					$data['planning']['ORDERLIST_OBAT']['RESEP']['text'] .= "\n\n" . $r_homeMed->fields['resep_manual'] . "\n";
+					$data['planning']['ORDERLIST_OBAT']['RESEP']['text'] .= $r_homeMed->fields['jns_resep'] . "\n";
           $data['planning']['ORDERLIST_OBAT']['RESEP']['text'] .= 'Input Elektronik' . "\n" . '---------------------------------------------------';
 
           while ( !$r_homeMed->EOF )

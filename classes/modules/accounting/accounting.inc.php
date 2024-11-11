@@ -1152,10 +1152,10 @@ class accounting extends modules
     {
     	$sql = "SELECT a.* , d.coacode,d.coaname --b.jocode
         ,c.dcccode||' '||c.dccname AS cc,
-        k.no_reg, (CASE WHEN (a.coaid = 6301 OR a.coaid = 6302) AND e.is_inpatient IS NOT TRUE THEN ' *' ELSE '' END) as bintang
+        k.no_reg, (CASE WHEN (a.coaid = 6301 OR a.coaid = 6302) AND e.is_inpatient IS NOT TRUE AND a.gttid = 10 THEN ' *' ELSE '' END) as bintang
         FROM gl_transdetail a
         LEFT JOIN mst_otoritas_d e ON (a.kode_gk = e.kode_otoritas_d)
-        JOIN gl_coa d ON ((CASE WHEN a.coaid = 6301 AND e.is_inpatient IS NOT TRUE THEN 5369 WHEN a.coaid = 6302 AND e.is_inpatient IS NOT TRUE THEN 5144 ELSE a.coaid END)=d.coaid)
+        JOIN gl_coa d ON ((CASE WHEN a.coaid = 6301 AND e.is_inpatient IS NOT TRUE AND a.gttid = 10 THEN 5369 WHEN a.coaid = 6302 AND e.is_inpatient IS NOT TRUE AND a.gttid = 10 THEN 5144 ELSE a.coaid END)=d.coaid)
         LEFT JOIN regpatient k ON (a.regpid=k.regpid)
         --LEFT JOIN v_list_jo b ON (a.joid=b.joid)
         LEFT JOIN dept_cost_center c ON (a.dccid=c.dccid)
@@ -8798,7 +8798,7 @@ where xa.pengid  = xb.pengid
                   'BY' 		=> '',
                   'DVAL' 		=> '',
                   'CVAL' 		=> '',
-                  'VAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $rets[0].$this->format_money($base,$obal,false,2).$rets[2],
+                  'VAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $rets[0].$this->format_money($base,$obal,false,0).$rets[2],
                   'DESC' 		=> 'BEGINING BALANCE',
                   'DOCTOR' 	=> '',
                   'INFO'  	=> $infos,
@@ -8835,7 +8835,7 @@ where xa.pengid  = xb.pengid
                   'BY' 		=> '',
                   'DVAL' 		=> '',
                   'CVAL' 		=> '',
-                  'VAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $rets[0].$this->format_money($base,$obal,false,2).$rets[2],
+                  'VAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $rets[0].$this->format_money($base,$obal,false,0).$rets[2],
                   'DESC' 		=> 'BEGINING BALANCE',
                   'DOCTOR' 	=> '',
                   'INFO'  	=> $infos,
@@ -9126,9 +9126,9 @@ where xa.pengid  = xb.pengid
             // 'DVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['debet']),false,2),
             // 'CVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['credit']),false,2),
             // 'VAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $a.$this->format_money($base,$sdval,false,2).$b,          
-            'DVAL'     => $this->get_var('is_detail') == 't' ? 0 : number_format($rst->fields['debet'], 2, ',', ''),
-            'CVAL'     => $this->get_var('is_detail') == 't' ? 0 : number_format($rst->fields['credit'], 2, ',', ''),
-            'VAL'     => $this->get_var('is_detail') == 't' ? 0 : $a.number_format($sdval, 2, ',', '').$b,          
+            'DVAL'     => $this->get_var('is_detail') == 't' ? 0 : number_format($rst->fields['debet'], 0, ',', ''),
+            'CVAL'     => $this->get_var('is_detail') == 't' ? 0 : number_format($rst->fields['credit'], 0, ',', ''),
+            'VAL'     => $this->get_var('is_detail') == 't' ? 0 : $a.number_format($sdval, 0, ',', '').$b,          
             'DESC' 		=> ($is_csv != 1) ? $rst->fields['detailnote'].$adddesc : str_replace('"',"'",$rst->fields['detailnote'].$adddesc),
             'DOCTOR'  	=> $doctor,
             'INFO'  	=> ($is_csv != 1) ? $infos : str_replace('"',"'",$infos),
@@ -17272,11 +17272,11 @@ WHERE src.tahun=$year
                               ) x WHERE x.age_month > x.total_akum
 						");
 
-            if ( @intval($cek_asset_belum_susut) > 0 ) {
+            /*if ( @intval($cek_asset_belum_susut) > 0 ) {
               //$ada_error[$k] = 1;
                echo "<script language='javascript'>alert('Gagal Lock Coa Pada ".$last_month_susut." Terdapat ".$cek_asset_belum_susut." Asset yang belum disusuti pada ".$last_month_susut."');</script>";
                continue;
-            }
+            }*/
         }
 
         if ($v == '') $v = date('d-m-Y');
@@ -17821,11 +17821,11 @@ WHERE src.tahun=$year
 		*/
 
     //List coa asset ::info k. ervil semua coa yg ada di kategory asset ::OMNI by roh
-    $addsql .= " AND a.coaid NOT IN (
+    /*$addsql .= " AND a.coaid NOT IN (
        -- SELECT coaid_fa FROM fixed_asset_category WHERE coaid_fa IS NOT NULL UNION ALL
         SELECT coaid_accumulated FROM fixed_asset_category WHERE coaid_accumulated IS NOT NULL UNION ALL
         SELECT coaid_depreciation FROM fixed_asset_category WHERE coaid_depreciation IS NOT NULL
-      )";
+      )";*/
 
     //List coa hutang supplier
     $addsql .= " AND a.coaid NOT IN (
@@ -25036,7 +25036,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $ok = $base->dbquery($sql);
 
     //smoga lebih cepet
-    $sql = "SELECT fast_update_gl_summary_cron2(DATE(now()),DATE(NOW()),'$sqlgttid','".strtolower($description)."')";
+    $sql = "SELECT fast_update_gl_summary_cron2_new(DATE(now()),DATE(NOW()),'$sqlgttid','".strtolower($description)."')";
     if ($ok) $ok = $base->dbquery($sql);
     if ($ok == FALSE)
     {
@@ -25310,20 +25310,20 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 		}
 			$sql ="SELECT x.*,(COALESCE(x.pendapatan,0) - COALESCE(x.selisih,0)) as total FROM (
 							SELECT b.kode_reg,b.no_reg,(CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) as tipe
-							,SUM(CASE WHEN c.coaid IN (5293,5257,5563,5294) THEN c.credit-c.debet ELSE 0 END) as pendapatan
+							,SUM(CASE WHEN c.coaid IN (5257,5563) THEN c.credit-c.debet ELSE 0 END) as pendapatan
 							,SUM(CASE WHEN c.coaid IN (5909,5895,6224,6059,6136,6138,6139,6147) THEN c.debet-c.credit ELSE 0 END) as selisih
 							,SUM(CASE WHEN c.coaid IN (4398) THEN c.credit-c.debet ELSE 0 END) as ppn
 							FROM bill_patient_row a
 							JOIN regpatient b ON (a.regpid = b.regpid)
 							JOIN gl_transdetail c ON (a.bprid = c.bprid)
 							WHERE a.bphid IN (16,40)
-							AND a.bpid IS NOT NULL	
-							AND b.current_dept_nr NOT IN (5,18)
+							--AND a.bpid IS NOT NULL	
+							--AND b.current_dept_nr NOT IN (5,18)
 							AND DATE(c.trans_date) BETWEEN '".$startdate."' AND '".$enddate."'
 							$add_reg
 							GROUP BY b.kode_reg,b.no_reg,(CASE WHEN b.is_inpatient IS TRUE THEN 'RI' ELSE 'RJ' END) $add_group
 							$order_in
-						)x $order_out";
+						)x WHERE x.pendapatan > 0 $order_out";
 	}						  
 
 		$rs     = $base->dbquery($sql);
@@ -25492,7 +25492,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $ok = $base->dbquery($sql);
 
     //smoga lebih cepet
-    $sql = "SELECT fast_update_gl_summary_cron2(DATE(now()),DATE('$tgl'),'$sqlgttid','".strtolower($description)."')";
+    $sql = "SELECT fast_update_gl_summary_cron2_new(DATE(now()),DATE('$tgl'),'$sqlgttid','".strtolower($description)."')";
     if ($ok) $ok = $base->dbquery($sql);
     if ($ok == FALSE)
     {

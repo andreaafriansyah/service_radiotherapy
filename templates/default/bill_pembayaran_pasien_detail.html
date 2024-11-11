@@ -273,8 +273,6 @@ function hitung_kembalian(obj1,obj2,asc)
 
   	bayar = parseFloat(parseFloat(cash) + parseFloat(cc) + parseFloat(asuransi) + parseFloat(ins) + parseFloat(transfer) + parseFloat(transfer_dr) + parseFloat(diskon)); /* type_diskon */
   
-		var bayar_tanpa_cash = parseFloat(parseFloat(cc) + parseFloat(asuransi) + parseFloat(ins) + parseFloat(transfer) + parseFloat(transfer_dr) + parseFloat(diskon));
-
 	//alert(parseFloat(cash)+" "+parseFloat(cc)+" "+parseFloat(asuransi)+" "+parseFloat(ins)+" "+parseFloat(transfer)+" "+parseFloat(transfer_dr));
 
 	hutang = hutang - promo_amount;
@@ -285,7 +283,9 @@ function hitung_kembalian(obj1,obj2,asc)
 	angsulana = parseFloat(MWJ_findObj('angsulan').value);
     kembali = depo + bayar - hutang;
     sisa_tagihan = hutang - depo - bayar;
-
+	
+		var bayar_tanpa_cash = parseFloat(parseFloat(cc) + parseFloat(depo) + parseFloat(asuransi) + parseFloat(ins) + parseFloat(transfer) + parseFloat(transfer_dr) + parseFloat(diskon));
+  console.log(hutang+' - '+depo+' - ');
 	 if($('#use_pembulatan').is(":checked")){
 
       var x = sisa_tagihan;
@@ -296,8 +296,8 @@ function hitung_kembalian(obj1,obj2,asc)
       var z = parseInt(x) % parseInt(a);
       var y = parseInt({refund_round});
 
-    console.log(x+' | '+z+' | '+kembali);
-      if(z > 0 && z < 250){
+    console.log(a + ' | '+' | '+x+' | '+z+' | '+kembali);
+		if(z > 0 && z < 250){
         a = 0;
         z = z;
       }else if(z >= 250 && z <= 500){

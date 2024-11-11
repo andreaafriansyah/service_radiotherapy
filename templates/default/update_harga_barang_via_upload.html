@@ -1,0 +1,95 @@
+<!-- START update_harga_barang_via_upload.html -->
+<style type="text/css">
+.alert-warning {
+	border-color: #dfb56c;
+	color: #826430;
+	background-color: #efe1b3;
+}
+
+.alert-danger {
+	border-color: #f5c6cb;
+	color: #721c24;
+	background-color: #f8d7da;
+}
+
+.alert {
+	margin-top: 0;
+	color: #675100;
+	border-width: 0;
+	border-left-width: 5px;
+	padding: 10px;
+	border-radius: 0;
+	-webkit-border-radius: 0;
+	-moz-border-radius: 0;
+}
+.ul-hna_nol, .ul-hna_kecil {
+	display: grid;
+	grid-template-columns: auto auto auto auto auto auto;
+}
+</style>
+
+<script>
+	$(document).ready(function () {
+		try {
+			let err = $("<div/>").html('{ERROR_JSON}').text();
+			err = JSON.parse(err);
+			let info = $('#error-content');
+			Object.keys(err).forEach(function (key) {
+				console.log(err[key]);
+				if (err[key].length < 1) info.find('.ul-'+key).append('<span>- Tidak ada</span>');
+				if (err[key].length < 1) console.log($('.ul-'+key));
+				err[key]?.forEach(function (value, i) {
+					info.find('.ul-'+key).append('<span>'+(i+1)+'. '+value+'</span>');
+				});
+			});
+		} catch (e) {
+			console.error(e);
+			$('#error-content').remove();
+		}
+	});
+</script>
+
+<div class="general-container">
+	<form class="forms" method="POST" action="?mod=farmasi_master_nh&cmd=act_update_harga_barang_via_upload" enctype="multipart/form-data">
+		<header>{TITLE}</header>
+		<div class="alert alert-danger" id="error-content" style="text-align: justify;">
+			<span class="text-bold"><i class="fa fa-info-circle"></i> Error Upload Info : </span>
+			<div class="text-bold container-ul-hna_nol" style="margin-top: 12px; margin-left: 32px; line-height: 1.5em;">
+				<span>1. HNA Lebih Kecil dari NOL : </span>
+				<div style="margin-left: 32px;">
+					<div class="ul-hna_nol"></div>
+				</div>
+			</div>
+			<div class="text-bold container-ul-hna_kecil" style="margin-left: 32px; line-height: 1.5em;">
+				<span>2. HNA Lebih Kecil dari yang sebelumnya : </span>
+				<div style="margin-left: 32px;">
+					<div class="ul-hna_kecil"></div>
+				</div>
+			</div>
+			<div class="text-bold container-ul-margin_nol" style="margin-left: 32px; line-height: 1.5em;">
+				<span>3. Margin NOL atau tidak ada margin : </span>
+				<div style="margin-left: 32px;">
+					<div class="ul-margin_nol"></div>
+				</div>
+			</div>
+		</div>
+		<div class="form-bg padding-10">
+			<fieldset class="hlf">
+				<div>
+					<label>Upload File (.xls/.csv)</label>
+					<input type="file" name="file" accept="application/vnd.ms-excel,.csv" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Group Penjamin</label>
+					{CB_GROUP}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="btns" value="{{Simpan}}" />
+		</footer>
+	</form>
+</div>
+<!-- END update_harga_barang_via_upload.html -->

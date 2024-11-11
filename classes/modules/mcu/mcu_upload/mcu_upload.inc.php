@@ -307,6 +307,7 @@ class mcu_upload extends mcu
 					$tpl->assign('mcu_mod_check', '');
 				}
 	
+				$count_need_doctor = 0;
 				while(!$rs->EOF) 
 				{				
 					$mmid = $rs->fields['mmid'];
@@ -333,6 +334,7 @@ class mcu_upload extends mcu
 					}
 					else
 					{
+						$count_need_doctor++;
 						$tpl->assignDynamic('mcu_row_check', array(
 							'MYCHECKDOCTOR'	=> "if(!checkBlank(MWJ_findObj('"."doctor_id[".$mmid."]'))) return false;",
 						));
@@ -356,8 +358,11 @@ class mcu_upload extends mcu
 			else 
 			{
 				$tpl->assign('mcu_row_mod', '');
-				$tpl->assign('mcu_row_check', '');
 			}			
+
+			if ($count_need_doctor < 1) {
+				$tpl->assign('mcu_row_check', '');
+			}
 			
 			$tpl->assign(array(
 				'Registrasi_MCU_Pasien_Perusahaan_via_Upload_File'=>$base->getlang('Registrasi MCU Pasien Perusahaan')." via Upload File",

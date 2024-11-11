@@ -209,43 +209,37 @@
             // console.log(arr)
             var div = '';
             $.each(arr, function( i, v ) {
-              const regpid = i
-              const nama = v.nama_pasien
-              const norm = v.norm
-              const pid = v.pid
-              const urutan = v.urutan
-              const sex = v.sex
-              const plid = v.plid
-              const suara_plasma = v.suara_plasma
-              const dsid = v.dsid
-              const no_reg = v.no_reg
-              const status = v.patient_status
-              const is_spesialis = v.is_spesialis
-              const is_perjanjian = v.is_perjanjian
-              const call_from_dr = v.call_from_dr
-              var img = ''
-              var url = ''
-              var disp_start = ''
-              var disp_stop = ''
-              var disp_status = ''
-              var disp_tunggu = ''
-              if (status === '1') {
-                disp_start = 'none';
-                disp_tunggu = 'none';
-                disp_stop = '';
-                disp_status = '';
-              }else{
-                disp_start = '';
-                disp_tunggu = '';
-                disp_stop = 'none';
-                disp_status = 'none';
-              }
+              const regpid = i;
+              const nama = v.nama_pasien;
+              const norm = v.norm;
+              const pid = v.pid;
+              const urutan = v.urutan;
+              const sex = v.sex;
+              const plid = v.plid;
+              const suara_plasma = v.suara_plasma;
+              const dsid = v.dsid;
+              const no_reg = v.no_reg;
+              const status = v.patient_status;
+              const is_spesialis = v.is_spesialis;
+              const is_perjanjian = v.is_perjanjian;
+              const call_from_dr = v.call_from_dr;
+              var img = '';
+              var url = '';
+              var disp_start = '';
+              var disp_stop = '';
+              var disp_status = '';
+              var disp_tunggu = '';
 
-              if(status === '2'){
-                disp_start = '';
+              if (status === '2') {
                 disp_stop = 'none';
                 disp_status = 'none'; 
                 disp_tunggu = 'none'; 
+              } else if (status === '1') {
+                disp_start = 'none';
+                disp_tunggu = 'none';
+              } else {
+                disp_stop = 'none';
+                disp_status = 'none';
               }
 
               if(sex === 'f'){
@@ -258,11 +252,15 @@
               div += '<span class="unread">';
               div += '<a href="javascript:void(0);" class="msg">';
               div += '<img src="'+img+'" alt="" class="air air-top-left margin-top-5" width="40" height="40" />';
-              if(is_perjanjian === 'f'){
+
+              if (is_perjanjian === 'f' && (parseInt(status) > 0 || '{USE_KONSEP_BLOCKING_ENCOUNTER}' != 't')) {
                 div += '<span class="from" onclick="$(\'.ajax-dropdown\').hide(); location.replace(\''+url+'\')">'+nama+'</span>';
-              }else{
+              } else if (is_perjanjian === 'f') {
+                div += '<span class="from" onclick="alert(\'Silahkan mulai periksa pasien sebelum membuka modul pasien ini!\');">'+nama+'</span>';
+              } else {
                 div += '<span class="from">'+nama+'</span>';
               }
+
               div += '<time style="color:#91a5b5; font-weight: bold;font-size: 30px;">'+urutan+'</time>';
               div += '<span style="margin-top: -12px;" class="subject">'+norm+'</span>';
               div += '<span class="msg-body">';
@@ -461,7 +459,7 @@
                         }
                         // DoctorWorklist.updateDatatable('out');
                       } else {
-                        alert('Patient Status Update Failed ('+status+')!');
+                        alert(data.message || 'Patient Status Update Failed ('+status+')!');
                         return false;
                       }
                   },

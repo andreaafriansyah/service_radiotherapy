@@ -6678,7 +6678,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
   
     function sub_list_approval_ok ($base) /*{{{*/
     {
-      #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
       $tpl = $base->_get_tpl('list_approval_ok.html');
 
@@ -6719,12 +6719,6 @@ $sql_cb = "select ttname,ttid from tariff_type";
       if ($stat_id)
         $addSQL .= ' AND a.status_approve = '.$stat_id;
 
-    if ($type_ok != '' && $type_ok != '-1'){
-        $addSQL .= ' AND a.type_ok = '.$type_ok;
-    }else{
-      $addSQL .= ' AND a.type_ok IS NULL';
-    }
-
     # myTask : penunjang lainnya
     $addSQL_satu = '';
     if ( $osjid )
@@ -6734,6 +6728,15 @@ $sql_cb = "select ttname,ttid from tariff_type";
     else
     {
       $addSQL_satu .= " AND a.osjid ISNULL ";
+    }
+
+    if ($type_ok != '' && $type_ok != '-1'){
+			$addSQL .= ' AND a.type_ok = '.$type_ok;
+    } else if ($type_ok == '-1'){
+      $addSQL_satu .= " AND 1=2 ";
+			// $addSQL .= ' AND a.type_ok IS NOT NULL';
+    }else{
+			// $addSQL .= ' AND a.type_ok IS NULL';
     }
 
       $sql_21072018 = "SELECT a.ooid, a.tgl_operasi, get_name(b.pid) AS nama_pasien, b.doctor_id, c.room_name, a.log_operasi AS diagnosa,

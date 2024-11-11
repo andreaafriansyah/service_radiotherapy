@@ -125,6 +125,7 @@ class patient_soap extends Patient
 
 	function sub_list_verif_soap($base) /*{{{*/
 	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$tpl = $base->_get_tpl('list_verif_soap.html');
 
 		$user_id = $_SESSION['userdata']->pid;
@@ -133,23 +134,29 @@ class patient_soap extends Patient
 		$base->db->setFetchMode(ADODB_FETCH_ASSOC);
 		$sql = "SELECT COALESCE(NULLIF(TRIM(y.nama_bebas), ''), z.name_real) AS nama_pasien, y.pid, format_rm(y.pid) AS norm,
 				b.room_prefix, a.name_formal, y.no_reg, COALESCE(y.kode_reg, '')||'#'||y.no_reg AS no_registrasi, x.regpid,
-				SUM(x.id) AS jml, 0 AS jml_askep
+				COALESCE((SUM(x.id) FILTER (WHERE x.src = 1))::INT, 0) AS jml,
+				COALESCE((SUM(x.id) FILTER (WHERE x.src = 2))::INT, 0) AS jml_askep
 			FROM (
-				SELECT regpid, count(odid) AS id FROM ops_diagnosa
-				WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
-				GROUP BY regpid
+				SELECT 1 AS src, a.regpid, count(a.odid) AS id FROM ops_diagnosa a
+				WHERE COALESCE(a.is_verif, FALSE) IS NOT TRUE AND a.verif_by = $user_id
+				GROUP BY a.regpid
 				UNION ALL
-				SELECT regpid, count(odpid) AS id FROM ops_diagnosa_perawat
-				WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
-				GROUP BY regpid
+				SELECT 1 AS src, a.regpid, count(a.odpid) AS id FROM ops_diagnosa_perawat a
+				WHERE COALESCE(a.is_verif, FALSE) IS NOT TRUE AND a.verif_by = $user_id
+				GROUP BY a.regpid
 				UNION ALL
-				SELECT regpid, count(catperid) AS id FROM ops_catper
-				WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
-				GROUP BY regpid
+				SELECT 1 AS src, a.regpid, count(a.catperid) AS id FROM ops_catper a
+				WHERE COALESCE(a.is_verif, FALSE) IS NOT TRUE AND a.verif_by = $user_id
+				GROUP BY a.regpid
 				UNION ALL
-				SELECT regpid, count(kdid) AS id FROM kunjungan_dokter
-				WHERE COALESCE(is_verif, FALSE) IS NOT TRUE AND verif_by = $user_id
-				GROUP BY regpid
+				SELECT 1 AS src, a.regpid, count(a.kdid) AS id FROM kunjungan_dokter a
+				WHERE COALESCE(a.is_verif, FALSE) IS NOT TRUE AND a.verif_by = $user_id
+				GROUP BY a.regpid
+				UNION ALL
+				SELECT 2 AS src, a.regpid, count(a.adlid) AS id FROM askep_data_list a
+				INNER JOIN regpatient b ON a.regpid = b.regpid
+				WHERE a.butuh_verif IS TRUE AND COALESCE(a.is_verif, FALSE) IS NOT TRUE AND b.doctor_id = $user_id
+				GROUP BY a.regpid
 			) x
 			INNER JOIN regpatient y ON x.regpid = y.regpid
 			LEFT JOIN person z ON y.pid = z.pid
@@ -171,6 +178,7 @@ class patient_soap extends Patient
 		while(!$rs->EOF) {
 			$tpl->assignDynamic('row', array(
 				'no' => $no++,
+				'tab' => ($rs->fields['jml'] > 0) ? 'tabCater' : 'tabAssesment',
 			));
 			$tpl->assignDynamic('row', $rs->fields);
 			$tpl->parseConcatDynamic('row');

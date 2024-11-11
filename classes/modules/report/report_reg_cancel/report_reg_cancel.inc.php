@@ -84,11 +84,12 @@ class report_reg_cancel extends report
 						   a.did,
 						   c.name_formal,
 						   d.nama,
-						   (SELECT name_real FROM person WHERE pid = a.create_id) AS user_name
-					FROM regcancel a, person b, department c, list_dokter d
+						   e.name_real AS user_name
+					FROM regcancel a, person b, department c, list_dokter d, person e
 					WHERE a.pid = b.pid
 					AND a.did = c.did
 					AND a.doctor_id = d.pid
+					AND a.create_id = e.pid
 					AND date(a.reg_date) >= '$start'
 					AND date(a.reg_date) <= '$end'
 					";

@@ -83,14 +83,15 @@ class report_ar extends Keuangan
 				$add_sql = " AND (select ftid from insurance_firm where ifirm_id = b.ifirm_id) = '".$ftid."'";
 			}
 						
-			$sql = "SELECT b.ifirm_id,
+			$sql = "SELECT COALESCE(x.ifirm_id,b.ifirm_id) as ifirm_id,
 						    z.regpid as myregpid,             
 							z.bill_date  as mybill_date, 
 							z.bill_type as mybill_type, 
 							z.bill_no  as mybill_no,
 							sum(aa.debet - aa.credit) as saldo,
 							SUM(CASE WHEN b.ins_pay_type = 1 THEN 
-							    	(CASE WHEN aa.coaid = (SELECT x.coaid FROM gl_coa x WHERE x.default_account='C_RECEIVABLE_ACCT') AND aa.gttid IN (4,22,23) THEN aa.debet - aa.credit ELSE 0 END) 
+							    	--(CASE WHEN aa.coaid = (SELECT x.coaid FROM gl_coa x WHERE x.default_account='C_RECEIVABLE_ACCT') AND aa.gttid IN (4,22,23) THEN aa.debet - aa.credit ELSE 0 END) 
+										(CASE WHEN aa.coaid = ".$coa_ar." AND aa.gttid IN (4,22,23,15) THEN aa.debet - aa.credit ELSE 0 END)
                   				ELSE  
                         			(CASE WHEN aa.coaid = ".$coa_ar." AND aa.gttid IN (4,22,23,75) THEN aa.debet - aa.credit ELSE 0 END) 
                       		END) as tot_tagihan,							
@@ -103,7 +104,7 @@ class report_ar extends Keuangan
 								 ,a.trans_date, b.other_id, b.coaid, b.gttid_type
 						  FROM gl_trans a
 							   JOIN gl_transdetail b ON a.gltid = b.gltid
-						  WHERE a.is_posted='t') aa
+						  WHERE a.is_posted='t' AND b.coaid = ".$coa_ar.") aa
 						  LEFT JOIN bill_patient_payment x ON x.bpayid = aa.myreff_id AND aa.gttid = 15
 						  LEFT JOIN gl_ar_ap_jo y ON y.gajid = aa.myreff_id AND aa.gttid IN (21,75)
 						  LEFT JOIN bill_patient z ON z.bpid = (CASE WHEN aa.gttid = 4 THEN aa.myreff_id
@@ -113,8 +114,8 @@ class report_ar extends Keuangan
 						   LEFT JOIN regpatient b ON z.regpid = b.regpid
 					WHERE (DATE(aa.trans_date) <= '".$mydatesql2."') AND z.bpid NOT IN (SELECT e.bpid FROM gl_ar_ap_jo e) 
           			".$add_sql."
-					GROUP BY myregpid, mybill_date,b.ifirm_id, mybill_type, mybill_no
-					ORDER BY ifirm_id,mybill_date";
+					GROUP BY myregpid, mybill_date,COALESCE(x.ifirm_id,b.ifirm_id), mybill_type, mybill_no
+					ORDER BY COALESCE(x.ifirm_id,b.ifirm_id) ,mybill_date";
 
 			$sql = "SELECT a.ifirm_id, a.myregpid, a.mybill_date, a.mybill_type, a.mybill_no, (a.tot_tagihan - a.byr_pasien) as tot_tagihan, b.pid,-- c.name_real
 							(CASE WHEN b.pid = 0  THEN b.nama_bebas ELSE c.name_real END) as name_real 

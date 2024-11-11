@@ -1877,8 +1877,6 @@ class perjanjian extends Patient
 			$modRequest	= $this->mobileRequest($url, $json_data, false);
             //E: teramobilev3        
 
-    if($this->S['userdata']->pid == 1)die();
-                
             if($is_inpatient=='t')
 			die("<script language=javascript>window.location.replace('?mod=patient_perjanjian&is_inpatient=t&".SID."');</script>");
             else

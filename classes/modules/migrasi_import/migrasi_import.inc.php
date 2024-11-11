@@ -317,6 +317,7 @@ class migrasi_import extends modules
         )),     
         $base->getLang('SMHG') => array('akuntansi.png',array(
           $base->getLang('Migrasi Perjanjian') => '?mod=migrasi_patmig&cmd=migrasi_perjanjian&' . MYSID,
+          $base->getLang('Update Harga Jual (Upload)') => '?mod=farmasi_master_migrasi&cmd=update_harga_barang_via_upload&' . MYSID,
         )),
         
 

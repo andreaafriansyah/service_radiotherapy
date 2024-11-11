@@ -1486,6 +1486,26 @@ class mcu extends patient
 					$rslab  = $base->dbQuery($sql);
 					$sqli = $base->db->getInsertSql($rslab,$note);
 					if($ok) $ok = $base->dbquery($sqli);
+					if($this->S['userdata']->pid==1){
+					if($ok){
+	        	$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
+  	      	if($cek_ada_konfirmasi=='t'){
+            	$rs = $base->dbQuery("SELECT * FROM laboratory_order_chem_detail WHERE locid = $newlocid");
+              while(!$rs->EOF){
+              $sql = "UPDATE bill_patient_row
+                      	 SET is_dijamin = 't',
+                             is_fix = 0,
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+                             confirm_pid = ".$user_auto.",
+                             confirm_date = NOW()
+                        WHERE bphid = 4 AND bill_id = ".$rs->fields['lodid'];
+                        $sqli = $base->dbquery($sql);
+                        $rs->moveNext();
+              }
+           }
+      	}
+				}
+
 				}
 				else // kalau di cancel semua, hapus aja ordernya
 				{

@@ -916,6 +916,10 @@
         $umur_pasien = intval($umur_pasien);
       }
 
+			$nopeg = $base->dbGetOne("SELECT (CASE WHEN a.nopeg IS NOT NULL AND a.nopeg <> '' THEN a.nopeg ELSE b.nopeg END) as nopeg FROM regpatient a, person b WHERE a.pid = b.pid AND a.regpid = ".$regpid." ");
+      $rsdept = $base->dbQuery("SELECT xx.name_formal, xx.did FROM department xx WHERE xx.bpjs_dept_code IS NOT NULL AND xx.bpjs_dept_code <> ''
+                                ORDER BY (CASE WHEN xx.did = 5 THEN 1 ELSE 2 END), xx.name_formal");
+
       # s : coding_darah
       $kode_jenis = $this->get_var('kode_jenis');
       $sql_jenis = "SELECT nama_jenis, kode_jenis FROM mst_jenis_darah ORDER BY nama_jenis ASC";
@@ -1008,6 +1012,8 @@
         
         'scriptload'                      => $script_load,
         'is_gabung'                       => $is_gabung,
+				'VNOKA_PASIEN'                    => $nopeg,
+        'CBDEPT'                          => $rsdept->getMenu2('did', $current_dept_nr, false, false, 0, 'class="textbox" id="did"'),
 
         'for'                       			=> $this->get_var('for'),
         'idx'                       			=> $this->get_var('idx'),
@@ -3270,15 +3276,42 @@
 			}
 
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-			if ($type == 9) {
-				if($this->get_var('jns_resep') != '') $addSQL = " AND d.jns_resep = ".$this->get_var('jns_resep');
-				$sql = "SELECT 9 AS id, a.kode_trans_d AS id_order, c.nama_brg || ' / durasi (' || COALESCE(a.duration::int, 1) || ') / signa ' || a.signa AS nama,
+			if ($type == 9 || $type == 10) {
+				$type_data = $this->get_var('type_data');
+				$jns_resep = $this->get_var('jns_resep');
+				$addSQL = "";
+				if($type_data != '') {
+					if ($type_data[0] == '!') {
+						$type_data = ltrim($type_data, $type_data[0]);
+						$addSQL .= " AND COALESCE(d.type_data::INT, 0) NOT IN ($type_data)";
+					} else {
+						$addSQL .= " AND d.type_data::INT IN ($type_data)";
+					}
+				}
+				if($jns_resep != '') {
+					if ($jns_resep[0] == '!') {
+						$jns_resep = ltrim($jns_resep, $jns_resep[0]);
+						$addSQL .= " AND COALESCE(d.jns_resep, 0) NOT IN ($jns_resep)";
+					} else {
+						$addSQL .= " AND d.jns_resep IN ($jns_resep)";
+					}
+				}
+				if ($type == 9) {
+					$sql = "SELECT 9 AS id, a.kode_trans_d AS id_order, c.nama_brg || ' / durasi (' || COALESCE(a.duration::int, 1) || ') / signa ' || a.signa AS nama,
 							(CASE WHEN d.type_data::INTEGER = 1 THEN TRUE ELSE FALSE END) AS utama, NULL AS dept
 						FROM transaksi b
 						JOIN transaksi_d a ON b.kode_trans = a.kode_trans
 						JOIN mst_barang c ON c.kode_brg = a.kode_brg AND kel_brg = 'OBAT'
 						LEFT JOIN transaksi_daily d ON b.kode_trans_daily = d.kode_trans AND d.noreg IN ($in_regpid)
 						WHERE b.noreg IN ($in_regpid) $addSQL";
+				} else {
+					$sql = "SELECT 10 AS id, a.kode_trans_d AS id_order, c.nama_brg || ' / durasi (' || COALESCE(a.duration::int, 1) || ') / signa ' || a.signa AS nama,
+              (CASE WHEN d.type_data::INTEGER = 1 THEN TRUE ELSE FALSE END) AS utama, NULL AS dept
+            FROM transaksi_daily d
+            JOIN transaksi_daily_d a ON d.kode_trans = a.kode_trans
+            JOIN mst_barang c ON c.kode_brg = a.kode_brg AND kel_brg = 'OBAT'
+            WHERE d.noreg IN ($in_regpid) $addSQL";
+				}
 			} else {
 				$sql = "SELECT *
 					FROM (

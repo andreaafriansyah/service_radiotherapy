@@ -2595,7 +2595,7 @@ class report_company_bill extends report_keuangan
 							g.ifirm_id, g.ifirm_name,f.duedate,f.mydate,f.myamount,e.gajid, c.ins_pay_type ,f.nama_ar,f.notes,f.tgl_ar
 							, COALESCE(c.kode_reg||'#', '')||c.no_reg
 							, (CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN c.no_sep ELSE NULL END)
-					      		ORDER BY a.bpid,f.coid,f.mydate";
+					      		ORDER BY fullname,a.bpid,f.coid,f.mydate";
 				
 				if($rs->fields['jenis_ar']=='1')
 				{
@@ -15929,7 +15929,7 @@ if($is_inpatient=='a'){
 	function sub_company_settlement_report_edited($base)/*{{{*/
 	{
     	//$awal = $this->myutime();
-		//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+		if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 		#$show_all = $this->get_var("show_all");
 		$tpl = $base->_get_tpl('ar_settlement_report.html');
 		$sdate = $this->get_var('sdate',date('d-m-Y'));
@@ -16061,7 +16061,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(a.bill_date) BETWEEN '{$sdate}' AND '{$edate}' THEN a.create_time ELSE '2000-01-01' END) AS tgl
         , a.bpid, 1 AS tipe_data, '' AS nama_pasien
         , 0 as no_pay
-        , ee.invoice_num as no_inv
+        , ee.invoice_num as no_inv,'999' as gttid_sub_type
         FROM bill_patient a
         LEFT JOIN (SELECT aa.bpid ,SUM(aa.amount) AS amount, aa.ifirm_id FROM bill_patient_payment aa WHERE aa.pay_type=3 GROUP BY aa.bpid, aa.ifirm_id ) aaa ON (a.bpid=aaa.bpid)
         LEFT JOIN (SELECT bbb.ref_id,SUM(aaa.debet) as debet FROM cashbank_inoutdetail aaa,cashbank_inout bbb WHERE aaa.cbiid=bbb.cbiid AND bbb.cbitype=5 GROUP BY bbb.ref_id) aaaa ON (a.bpid=aaaa.ref_id)
@@ -16103,7 +16103,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END) AS tgl
         , a.bpid, 2 AS tipe_data, '' AS nama_pasien
 	,g.gltid as no_pay
-        ,ee.invoice_num as no_inv
+        ,ee.invoice_num as no_inv,COALESCE(f.gttid_sub_type,'0') as gttid_sub_type
         FROM 
         (gl_transdetail f JOIN gl_trans g ON (g.gltid=f.gltid AND g.gttid=21 AND DATE(g.trans_date) <= DATE('{$edate}')))
         JOIN gl_ar_ap_jo e ON f.reff_id=e.gajid AND e.dp_reversed <> 0 AND f.gttid_sub_type ISNULL
@@ -16125,7 +16125,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END) 
         , a.bpid
 	,g.gltid
-        ,ee.invoice_num
+        ,ee.invoice_num,COALESCE(f.gttid_sub_type,'0')
         UNION ALL
         SELECT
         '2000-01-01' AS checkout,'payment' as type,h.ifirm_name
@@ -16140,7 +16140,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END) AS tgl
         , 0 AS bpid, 3 AS tipe_data, MAX(e.nama_pasien) AS nama_pasien
 	, g.gltid as no_pay
-        , ee.invoice_num as no_inv
+        , ee.invoice_num as no_inv,COALESCE(f.gttid_sub_type,'0') as gttid_sub_type
         FROM  (gl_transdetail f JOIN gl_trans g ON (g.gltid=f.gltid AND g.gttid=21 AND DATE(g.trans_date) <= DATE('{$edate}')))
         JOIN gl_ar_detail e ON f.reff_id=e.gadid AND e.amount_settled <> 0 AND f.gttid_sub_type='105'
         JOIN gl_ap_ar ee ON ee.gaaid = e.gaaid , insurance_firm h
@@ -16153,7 +16153,7 @@ if($is_inpatient=='a'){
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_id ELSE 0 END) 
         ,(CASE WHEN DATE(g.trans_date) BETWEEN '{$sdate}' AND '{$edate}' THEN f.create_time ELSE '2000-01-01' END)
 	,g.gltid
-        ,ee.invoice_num
+        ,ee.invoice_num,COALESCE(f.gttid_sub_type,'0')
       ) ax LEFT JOIN regpatient c ON (ax.no_reg=c.no_reg), person a, person b 
       WHERE ax.pid=a.pid AND ax.create_id=b.pid $add_sql
       ORDER BY ax.ifirm_id,ax.no_reg,ax.ref_text,ax.date ";
@@ -16192,6 +16192,7 @@ if($is_inpatient=='a'){
 				$arr_move[$rs->fields['no_reg']]['bill_no'][] = $rs->fields['ref_text'];
 				$arr_move[$rs->fields['no_reg']]['type'][] = $rs->fields['type'];
 			    $arr_move[$rs->fields['no_reg']]['gajid'][] = $rs->fields['gajid'];
+					$arr_move[$rs->fields['no_reg']]['gttid_sub_type'][] = $rs->fields['gttid_sub_type'];
 			    $arr_move[$rs->fields['no_reg']]['bpid'][] = $rs->fields['bpid'];
 				$arr_move[$rs->fields['no_reg']]['user'][] = $rs->fields['user']; // icep
         		$arr_move[$rs->fields['no_reg']]['tgl'][] = $dp->dbtstamp2stringlong($rs->fields['tgl']); // icep
@@ -16409,7 +16410,7 @@ if($is_inpatient=='a'){
 						'vno_pay'	=> $arr_move[$noreg][$arr_move[$noreg]['bpid'][$k]][$arr_move[$noreg]['tgl'][$k]],
 						'myamount'	=> ($xls)? $myamount:$this->format_money($base,$myamount),
 						'saldo'			=> ($xls)? $mysaldo:$this->format_money($base,$mysaldo),   
-            			'cancel'    => ($arr_move[$noreg]['type'][$k] == 'payment') ? "<input type='checkbox' id='cancel_ar_".$idx++."' class='cancel_ar' data-noreg='".$noreg."' data-bpid='".$arr_move[$noreg]['bpid'][$k]."' name='gajid[".$arr_move[$noreg]['gajid'][$k]."]' value='t' />" : "",
+            			'cancel'    => ($arr_move[$noreg]['type'][$k] == 'payment') ? "<input type='checkbox' id='cancel_ar_".$idx++."' class='cancel_ar' data-noreg='".$noreg."' data-bpid='".$arr_move[$noreg]['bpid'][$k]."' name='gajid[".$arr_move[$noreg]['gajid'][$k]."]' value='t' /><input type='hidden' name='gttid_sub_type[".$arr_move[$noreg]['gajid'][$k]."]' value='".$arr_move[$noreg]['gttid_sub_type'][$k]."'/> " : "",
 					));
 			
 					$rs->moveNext();
@@ -16537,9 +16538,10 @@ if($is_inpatient=='a'){
 	//---------------------------------------------
   	function sub_cancel_ar_receive_payment($base)/*{{{*/
   	{
-		#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	    $gajid = $this->get_var('gajid', array());
+			$gttid_sub_type = $this->get_var('gttid_sub_type', array());
 	    $total_deb = $sqlu = $posted_gltid = array();
 		$pid = $_SESSION['userdata']->pid;
 		$date = date("Y-n-d H:m:s");
@@ -16548,7 +16550,7 @@ if($is_inpatient=='a'){
 	    {
 	      	$sql = "SELECT (a.credit)::INTEGER AS amount, a.credit, a.debet, a.gltid, a.gltdid, a.gttid_sub_type
 	      			FROM gl_transdetail a, gl_trans b
-	      			WHERE a.gltid = b.gltid AND b.gttid = 21 AND a.reff_id = ".abs($k);
+	      			WHERE a.gltid = b.gltid AND b.gttid = 21 AND COALESCE(a.gttid_sub_type,'0') = '".$gttid_sub_type[$k]."' AND a.reff_id = ".abs($k);
 	      	$rs = $base->dbQuery($sql);
 
 		  	if ($rs->fields['amount'] != 0)
@@ -24059,7 +24061,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
         function sub_act_payment_manual_ar_all ($base)/*{{{*/
         {
-                if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//                if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
                 $base->db->beginTrans();
                 /* VARIABLE HEADER */
@@ -27741,7 +27743,7 @@ if($val['gcid']<>0)
 	function sub_save_upload_create_ar ($base) /*{{{*/
         {
 
-  //            if($this->S['userdata']->pid == '1') $base->db->debug = true;
+             if($this->S['userdata']->pid == '1') $base->db->debug = true;
 
                 loadClass('Spreadsheet_Excel_Reader');
                 $xls = new Spreadsheet_Excel_Reader;
@@ -27752,8 +27754,9 @@ if($val['gcid']<>0)
                 $no                        = $data[22][2];
                 $sep                       = $data[22][7];
                 $amount_disetujui  = $data[22][29];
-        $ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+        				$ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
                 $firm_id                   = $ifirm_bpjs;
+								$ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
                 $description       = $this->get_var('keterangan');
                 $gdd                       = $this->get_var('date_due');
                 $tgl                       = date('Y-m-d', strtotime($this->get_var('tgl')));
@@ -27865,13 +27868,13 @@ if($val['gcid']<>0)
 
 						$sql_awal = "SELECT *
                                         FROM temp_upload_create_ar a
-                                        LEFT JOIN (SELECT ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN
+                                        LEFT JOIN (SELECT ((CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN
                                                                 a.total_discount
                                                         ELSE
                                                                 0
                                                         END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
                                                                 WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-                                                                        c.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
+                                                                        c.ifirm_id) IN ($ifirm_bpjs) ), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
                                                                                 cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5
                                                                                         AND bbb.ref_id = a.bpid), 0)) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created,
                                                         f.tarif_cbg, a.bpid, a.total_discount,c.regpid,c.is_inpatient
@@ -27880,10 +27883,10 @@ if($val['gcid']<>0)
                                                 INNER JOIN person d ON c.pid = d.pid
                                                 LEFT JOIN gl_ar_ap_jo e ON TRIM(c.no_sep) = TRIM(e.no_sep)
                                                 LEFT JOIN history_cbg f ON a.regpid = f.regpid
-                                                WHERE ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN a.total_discount
+                                                WHERE ((CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN a.total_discount
 														ELSE 0
 													END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-														WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id, c.ifirm_id) = $ifirm_bpjs), 0)
+														WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id, c.ifirm_id) IN ($ifirm_bpjs) ), 0)
 														- COALESCE((SELECT SUM(aaa.debet)
 															FROM cashbank_inoutdetail aaa, cashbank_inout bbb
 															WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = a.bpid), 0)) != 0
@@ -28157,16 +28160,17 @@ echo '<br>';
                 $yr = date('Y');
 
         // $base->dbQuery("SELECT * FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."' FOR UPDATE");
-                $sql ="SELECT MAX(TO_NUMBER(substring(invoice_num, 1, 3), '999999')) FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."'";
+                /*$sql ="SELECT MAX(TO_NUMBER(substring(invoice_num, 1, 3), '999999')) FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."'";
                 $rs_f = $base->dbGetOne($sql);
 
                 $counter2 = str_pad((intval($rs_f) + 1), 3, 0, STR_PAD_LEFT);
                 $invv = $base->dbgetone("SELECT data FROM configs WHERE confname = 'config_nomor_inv'");
 
                 //ganti format kode invoice
-                $inv_num = $counter2."/".$invv."/".$mth2."/".$yr;
+                $inv_num = $counter2."/".$invv."/".$mth2."/".$yr;*/
+								$inv_num = $base->dbGetOne("SELECT get_ar_invoice_num(now()::date)");
 
-		 $sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND a.coid = $ifirm_bpjs AND b.bpid in ($bpid)");
+		 $sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND a.coid IN ($ifirm_bpjs) AND b.bpid in ($bpid)");
                 if ($sql_check =='ada') {
                         die("<script>alert('Pasien Sudah Pernah Di create payment');window.location.replace('?mod=report_company_bill&cmd=company_bill_list&".MYSID."&d=".$dates['d_s']."&m=".$dates['m_s']."&y=".$dates['y_s']."&d2=".$dates['d_e']."&m2=".$dates['m_e']."&y2=".$dates['y_e']."&ifirm_id=$ifirm_id&is_paid=$is_paid&$is_inpatient=$is_inpatient');</script>");
                 }
@@ -28218,8 +28222,11 @@ echo '<br>';
         $coaid_piutang = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT_COMPANY'");
         $coaid_diskon = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_DISCOUNT_GUARANTOR'");
         //coa bpjs
-            if ($coid == $ifirm_bpjs) {
+//            if ($coid == $ifirm_bpjs) {
+				$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
+						if (in_array($coid,$arr_ifirm_bpjs)){
                 $coaid_piutang_baru = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
+								$coaid_piutang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
                 $coaid_diskon_baru = $coaid_bpjs_selisih;
             }
         $pid = $this->S['userdata']->pid;
@@ -28252,13 +28259,13 @@ echo '<br>';
                         $sql_check      = $base->dbGetOne("SELECT COUNT(bpid)
                                                         FROM regpatient a
                                                         INNER JOIN bill_patient b ON a.regpid = b.regpid
-                                                        WHERE ((CASE WHEN a.ifirm_id = $ifirm_bpjs THEN
+                                                        WHERE ((CASE WHEN a.ifirm_id IN ($ifirm_bpjs) THEN
                                                                                                 b.total_discount
                                                                                         ELSE
                                                                                                 0
                                                                                         END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
                                                                                    WHERE aa.bpid = b.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-                                                                                   a.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
+                                                                                   a.ifirm_id) IN ($ifirm_bpjs) ), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
                                                                                    cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid =
                                                                                    bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = b.bpid), 0)) != 0
                                                                 AND upper(a.no_sep) = upper('".$rs2->fields['sep']."') AND b.bpid != '".$id."' AND b.amount_invoiced != 0");
@@ -28377,7 +28384,8 @@ echo '<br>';
                         $rs2->MoveNext();
 
                 }
-		if ($excute AND ($coid == $ifirm_bpjs))
+
+		if ($excute AND (in_array($coid,$ifirm_bpjs)))
 		{
 			$newgltid = $base->dbGetone("SELECT CURRVAL('gl_trans_gltid_seq')");
 
@@ -30081,7 +30089,7 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 		$rsb = $base->dbquery($sql);
 
 		$default = ($rs->fields['coid'] != $ifirm_bpjs) ?$rs->fields['coid']:$ifirm_bpjs;
-		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE substring(coacode FROM 1 FOR 1)> '4' ORDER BY coacode");
+		$rsdiscount = $base->dbquery("SELECT coacode||' - '||coaname, coaid FROM gl_coa WHERE coacode IN ('499010105','499020105') ORDER BY coacode");
 		$cm_discount = $rsdiscount->getmenu2('coaid_disc',$default,true,false,0,'class="textbox" style="width:250"');
 
 		$tpl->assign(array(
@@ -30235,10 +30243,12 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 
 		$tot = 0;
 	
+		$ifirm_bpjsnya = $base->dbGetOne("SELECT data FROM confirgs_rs WHERE confname = 'ifirm_bpjs'");
 		while(!$rs_other->EOF){	
 
 			$myregpid   = ($rs_other->fields['regpid']=='') ? 'NULL' : $rs_other->fields['regpid'];
 			$myifirm_id = ($rs_other->fields['ifirm_id']=='') ? 'NULL' : $rs_other->fields['ifirm_id'];
+			$myifirm_id = $ifirm_bpjsnya;
 			$gajid 		= $rs_other->fields['gajid'];
 			$invoice_value 		= $rs_other->fields['invoice_value'];
 			$kodebill 			= $rs_other->fields['kodebill'];

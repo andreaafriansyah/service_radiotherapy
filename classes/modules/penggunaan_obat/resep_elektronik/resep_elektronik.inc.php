@@ -275,7 +275,7 @@ class resep_elektronik extends penggunaan_obat
     $tpl = $base->_get_tpl("choose_obat_racikan.html");
     $tpl->defineDynamicBlock('row');
     
-    //$base->db->debug = true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $thisRow = $this->get_var('thisRow');
     $kode_gk = $this->get_var('kode_gk');
     $regpid = $this->get_var('regpid');
@@ -288,10 +288,38 @@ class resep_elektronik extends penggunaan_obat
     $hcid = $this->get_patient_default_hcid($base,$regpid);
     
     $addSql1 = $addSql2 = $addSql3 = "";
+
+		$ifirm = $this->get_firm_id_by_reg($base, $regpid);
+
+		$firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		$ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+		$firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+
+		$addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+
+		if ( $ifirm )
+		{
+			// if ( $ifirm == $firm_bpjs ){
+			if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
+				//$cek_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid);
+				//if($cek_cob){
+				//	$addSql3 = "";
+				//}else{
+				$addSql3 = " AND p_bpjs IS TRUE ";
+				//}
+			}else{
+				$addSql3 = " AND p_umum IS TRUE ";
+			}
+			//if ( $ifirm == $firm_inhealth )
+			//$addSql3 = " AND jenis_penjamin = 'inhealth' ";
+		}else{
+			$addSql3 = " AND p_umum IS TRUE ";
+		}
+
     if ($kode_brg != '') {
-      $addSql1 .= "AND kode_brg='$kode_brg'";
-      $addSql2 .= "AND b.kode_brg='$kode_brg'";
-      $addSql3 .= "AND a.kode_brg='$kode_brg'";
+      $addSql1 .= " AND kode_brg='$kode_brg'";
+      $addSql2 .= " AND b.kode_brg='$kode_brg'";
+      $addSql3 .= " AND a.kode_brg='$kode_brg'";
     }
     
     if($key_item !='') {
@@ -2864,9 +2892,20 @@ class resep_elektronik extends penggunaan_obat
         $isi_tdaily['is_draft'] = 't';
       else
         $isi_tdaily['is_draft'] = $is_draft;
-      
-      $sql_ft       = "SELECT * FROM transaksi_daily WHERE kode_trans='".$id_resep."'";
-      $field_tdaily = $base->dbquery($sql_ft);    
+
+			$sql_ft       = "SELECT * FROM transaksi_daily WHERE kode_trans='".$id_resep."'";
+			$field_tdaily = $base->dbquery($sql_ft);    
+
+			//Pengecekan saat proses edit, jika tujuan nya jadi temporary (is_draft=t), tapi ternyata resep sblm edit udh tidak temporary (sudah disimpan soap)
+			if($isi_tdaily['is_draft'] == 't'){
+				if($field_tdaily->fields['is_draft'] != 't'){
+					die('<script language="javascript">
+						alert(\'Gagal proses edit resep, Status Resep sudah dilakukan simpan SOAP !\');
+						window.close();
+					</script>');
+				}
+			}
+
       $sql_update   = $base->db->getUpdateSQL($field_tdaily,$isi_tdaily);
       $ok           = $base->dbquery($sql_update);
 
@@ -3274,12 +3313,12 @@ class resep_elektronik extends penggunaan_obat
         {
 					// if ( $ifirm == $firm_bpjs ){
 					if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
-						$cek_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid);
-						if($cek_cob){
-          		$addCond = "";
-						}else{
+						//$cek_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = ".$regpid);
+						//if($cek_cob){
+          	//	$addCond = "";
+						//}else{
 							$addCond = " AND p_bpjs IS TRUE";
-						}
+						//}
 					}else{
 						$addCond = " AND p_umum IS TRUE";
 					}
@@ -4250,9 +4289,9 @@ class resep_elektronik extends penggunaan_obat
 			$ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
 		}
 	
-		$firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-		if($ifirm == $firm_bpjs){
-				$adds = " AND a.is_bpjs IS TRUE";
+		$ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+		if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
+			$adds = " AND a.is_bpjs IS TRUE";
 		}else{
       $adds = " AND a.is_bpjs IS NOT TRUE";
     }

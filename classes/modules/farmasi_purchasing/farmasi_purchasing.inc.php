@@ -9343,9 +9343,13 @@ class farmasi_purchasing extends modules
 			, a.banyak AS qty_pr
 			-- APPROVAL PR
 			, TO_CHAR(p.approval_date::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_pr_1
+			, RIGHT(pa.apidd_app_type, 1) AS approval_pr_status_1
 			, TO_CHAR(q.approval_date::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_pr_2
+			, RIGHT(qa.apidd_app_type, 1) AS approval_pr_status_2
 			, TO_CHAR(r.approval_date::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_pr_3
+			, RIGHT(ra.apidd_app_type, 1) AS approval_pr_status_3
 			, TO_CHAR(s.approval_date::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_pr_last
+			, RIGHT(sa.apidd_app_type, 1) AS approval_pr_status_last
 			-- APPROVAL PR
 			-- DATA PO
 			, b.keterangan AS keterangan_pr
@@ -9365,25 +9369,28 @@ class farmasi_purchasing extends modules
 			, TO_CHAR(jb.approve_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_1
 			, TO_CHAR(jb.approve_time_t2::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_2
 			, TO_CHAR(jb.approve_time_t3::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS approval_po_3
+			, COALESCE(jb.is_reject, FALSE) AS approval_po_status
 			-- APPROVAL PO
-			, CEIL(EXTRACT(EPOCH FROM jb.create_time::TIMESTAMP - b.create_time::TIMESTAMP) / 86400) as durasi_pr_po
+			-- , CEIL(EXTRACT(EPOCH FROM jb.create_time::TIMESTAMP - b.create_time::TIMESTAMP) / 86400) as durasi_pr_po
+			, COALESCE(NULLIF(EXTRACT(DAY FROM AGE(jb.create_time::TIMESTAMP, b.create_time::TIMESTAMP)), 0), 1) as durasi_pr_po
 			-- DATA PO
 			-- DATA GRN
 			, ka.reff_code AS kode_grn
-			, ka.vol AS qty_grn
+			, SUM(ka.vol) AS qty_grn
 			, TO_CHAR(ka.create_time::TIMESTAMP, 'YYYY-MM-DD HH24:MI:SS') AS tgl_grn
 			, kb.description AS keterangan_grn
-			, ((ka.debet + (ka.vol * ka.other_value)) / ka.vol) AS harga_grn
-			, ka.debet AS subtot_grn
-			, (CASE
+			, SUM(((ka.debet + (ka.vol * ka.other_value)) / ka.vol)) AS harga_grn
+			, SUM(ka.debet) AS subtot_grn
+			, SUM((CASE
 				WHEN COALESCE(ka.other_value, 0) <> 0 THEN COALESCE(ka.other_value, 0) / ((ka.debet / ka.vol) + ka.other_value) * 100
 				ELSE NULL
-			END) AS diskon_grn
-			, ka.other_value * ka.vol AS diskon_rp_grn
+			END)) AS diskon_grn
+			, SUM(ka.other_value * ka.vol) AS diskon_rp_grn
 			, ja.ppn AS ppn_grn
-			, (ka.debet * (ja.ppn / 100)) AS ppn_rp_grn
-			, ka.debet + (ka.debet * (ja.ppn / 100)) AS grand_total_grn
-			, CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
+			, SUM((ka.debet * (ja.ppn / 100))) AS ppn_rp_grn
+			, SUM(ka.debet + (ka.debet * (ja.ppn / 100))) AS grand_total_grn
+			-- , CEIL(EXTRACT(EPOCH FROM ka.create_time::TIMESTAMP - jb.create_time::TIMESTAMP) / 86400) as durasi_po_grn
+			, COALESCE(NULLIF(EXTRACT(DAY FROM AGE(ka.create_time::TIMESTAMP, jb.create_time::TIMESTAMP)), 0), 1) as durasi_po_grn
 			-- DATA GRN
 		$addFROM
 		-- APPROVAL PR
@@ -9405,6 +9412,8 @@ class farmasi_purchasing extends modules
 		LEFT JOIN approval_proses s ON sa.apid = s.apid
 		-- APPROVAL PR
 		WHERE 1=1 AND b.is_purchase = 't' {$addsql}
+		GROUP BY b.kode_po, a.kode_po_d, c.kode_brg, e.kode_pabrik, pa.apidd, p.apid, qa.apidd, q.apid, ra.apidd, r.apid, sa.apidd, s.apid,
+			jb.po_id, ja.kode_spbgb_d, jc.kode_supp, ka.reff_code, ka.create_time, kb.description, kb.gltid
 		ORDER BY b.tgl_spbgk DESC, jb.create_time DESC, kb.trans_date DESC";
 
     if (!empty($this->P)) $arr = $this->P;
@@ -9512,6 +9521,7 @@ class farmasi_purchasing extends modules
         'VAPPROVAL_PO_1'      => $rs->fields['approval_po_1'],
         'VAPPROVAL_PO_2'      => $rs->fields['approval_po_2'],
         'VAPPROVAL_PO_3'      => $rs->fields['approval_po_3'],
+        'VAPPROVAL_PO_STATUS' => $rs->fields['approval_po_status'],
 			);
 
 			$data_pr = array(
@@ -9525,9 +9535,13 @@ class farmasi_purchasing extends modules
         'VKEL_BRG'     				=> $rs->fields['kel_brg'],
 
         'VAPPROVAL_PR_1'      => $rs->fields['approval_pr_1'],
+        'VAPPROVAL_PR_STATUS_1' => $rs->fields['approval_pr_status_1'],
         'VAPPROVAL_PR_2'      => $rs->fields['approval_pr_2'],
+        'VAPPROVAL_PR_STATUS_2' => $rs->fields['approval_pr_status_2'],
         'VAPPROVAL_PR_3'      => $rs->fields['approval_pr_3'],
+        'VAPPROVAL_PR_STATUS_3' => $rs->fields['approval_pr_status_3'],
         'VAPPROVAL_PR_LAST'   => $rs->fields['approval_pr_last'],
+        'VAPPROVAL_PR_STATUS_LAST' => $rs->fields['approval_pr_status_last'],
 			);
 
 			/*
@@ -9580,12 +9594,12 @@ class farmasi_purchasing extends modules
 
 		$placeholder = array(
 			'VNO', 'VKODE_SPBGK', 'VNAMA_BRG', 'VBANYAK', 'VKODE_SATUAN', 'VKETERANGAN_PR', 'VTGL_SPBGK', 
-			'VAPPROVAL_PR_1', 'VAPPROVAL_PR_2', 'VAPPROVAL_PR_3', 'VAPPROVAL_PR_LAST', 'VKODE_PO', 'VTANGGAL_PO', 
-			'VBANYAK_PO', 'VHARGA_PO', 'VDISKON_PO', 'VDISKON_RP_PO', 'VSUBTOT_PO', 'VPPN_PO', 'VPPNRP_PO', 
-			'VGTOTAL_PO', 'VKETERANGAN_PO', 'VSUPP_PO', 'VAPPROVAL_PO_1', 'VAPPROVAL_PO_2', 'VAPPROVAL_PO_3', 
-			'VDURASI_PR_PO', 'VKODE_PENERIMAAN', 'VTANGGAL_PENERIMAAN', 'VBANYAK_PENERIMAAN', 'VHARGA_GRN', 
-			'VDISKON_GRN', 'VDISKON_RP_GRN', 'VSUBTOT_GRN', 'VPPN_GRN', 'VPPN_RP_GRN', 'VGTOTAL_GRN', 
-			'VKETERANGAN_GRN', 'VDURASI_PO_GR', 'VKEL_BRG', 'VPRINCIPAL_BRG', 
+			'VAPPROVAL_PR_1', 'VAPPROVAL_PR_2', 'VAPPROVAL_PR_3', 'VAPPROVAL_PR_LAST', 'VAPPROVAL_PR_STATUS',
+			'VKODE_PO', 'VTANGGAL_PO', 'VBANYAK_PO', 'VHARGA_PO', 'VDISKON_PO', 'VDISKON_RP_PO', 'VSUBTOT_PO',
+			'VPPN_PO', 'VPPNRP_PO', 'VGTOTAL_PO', 'VKETERANGAN_PO', 'VSUPP_PO', 'VAPPROVAL_PO_1', 'VAPPROVAL_PO_2',
+			'VAPPROVAL_PO_3', 'VAPPROVAL_PO_STATUS', 'VDURASI_PR_PO', 'VKODE_PENERIMAAN', 'VTANGGAL_PENERIMAAN',
+			'VBANYAK_PENERIMAAN', 'VHARGA_GRN', 'VDISKON_GRN', 'VDISKON_RP_GRN', 'VSUBTOT_GRN', 'VPPN_GRN',
+			'VPPN_RP_GRN', 'VGTOTAL_GRN', 'VKETERANGAN_GRN', 'VDURASI_PO_GR', 'VKEL_BRG', 'VPRINCIPAL_BRG',
 		);
 		$arr_p = array();
 		foreach($placeholder as $p) {
@@ -9594,6 +9608,12 @@ class farmasi_purchasing extends modules
 
 		$i = $j = $k = 0;
 		$ia = $ja = $ka = 0;
+		$status_arr = array(
+			'a' => 'Approved',
+			'c' => 'Rejected',
+			'f' => 'Approved',
+			't' => 'Rejected',
+		);
 		foreach ($group_data as $kode_pr => $pr) {
 			$pr['data_pr']['VNO'] = $no++;
 			$tpl->assignDynamic('row', $pr);
@@ -9606,6 +9626,13 @@ class farmasi_purchasing extends modules
 						$tpl2 = $base->_get_tpl('lead_time_grid_pr.html');
 						if ($kode_pr == '') $tpl2->assign($arr_p);
 						else {
+							$pr['data_pr']['VAPPROVAL_PR_STATUS'] =
+								$pr['data_pr']['VAPPROVAL_PR_STATUS_LAST'] ?:
+								$pr['data_pr']['VAPPROVAL_PR_STATUS_3'] ?:
+								$pr['data_pr']['VAPPROVAL_PR_STATUS_2'] ?:
+								$pr['data_pr']['VAPPROVAL_PR_STATUS_1'];
+
+							$pr['data_pr']['VAPPROVAL_PR_STATUS'] = $status_arr[$pr['data_pr']['VAPPROVAL_PR_STATUS']] ?: '';
 							$tpl2->assign($pr['data_pr']);
 							$tpl2->assign('rowspan_pr', $pr['grn_count']);
 						}
@@ -9617,6 +9644,7 @@ class farmasi_purchasing extends modules
 						$tpl2 = $base->_get_tpl('lead_time_grid_po.html');
 						if ($kode_po == '') $tpl2->assign($arr_p);
 						else {
+							$po['data_po']['VAPPROVAL_PO_STATUS'] = $status_arr[$po['data_po']['VAPPROVAL_PO_STATUS']] ?: '';
 							$tpl2->assign($po['data_po']);
 							$tpl2->assign('rowspan_po', $po['grn_count']);
 						}

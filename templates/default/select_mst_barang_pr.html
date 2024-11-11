@@ -241,7 +241,7 @@ function mycheck(frm)
         <td align="right">{VPR}</td>
         <!--td align="right">{VSALDO}</td>
         <td align="right">{VSALDO_EXPIRED}</td-->
-        <td align="right"><input type="text" name="order[]" id="order[{VID}]" value="{VORDER}" /></td>
+        <td align="right"><input type="text" name="order[]" id="order[{VID}]" onkeypress="return cek_angka(event);" value="{VORDER}" /></td>
         <td align="center">
             <input class="btn btn-small btn-default" type="button" name="pilih" id="pilih" value="{Pilih}" onclick="pushData({VID});" />
         </td>

@@ -1251,7 +1251,7 @@ class monthly extends report
 				'VRUJUK'		    => $rs->fields['referrer_dr'].' ('.$rs->fields['ket_rujuk'].')',
 				'VBENTUK_MAKANAN'	=> strtoupper($base->dbGetOne("SELECT bentuk_makanan FROM makanan WHERE regpid = {$rs->fields['regpid']} ORDER BY idmak DESC LIMIT 1")),
 				'VDIET'		    	=> strtoupper($base->dbGetOne("SELECT diet FROM makanan WHERE regpid = {$rs->fields['regpid']} ORDER BY idmak DESC LIMIT 1")),
-				'VKET'				=> $base->dbGetOne("SELECT keterangan FROM makanan WHERE regpid = {$rs->fields['regpid']} ORDER BY idmak DESC LIMIT 1"),
+				'VKET'				=> htmlentities($base->dbGetOne("SELECT keterangan FROM makanan WHERE regpid = {$rs->fields['regpid']} ORDER BY idmak DESC LIMIT 1")),
 				'VCHARGETYPE'   => $rs->fields['req_hcid'] ? $base->dbGetone("SELECT class_name FROM hotel_class WHERE hcid = ".$rs->fields['req_hcid']) : '',
 				'VDIAGNOSA_AKHIR' => $rs->fields['diag_akhir']
 	  	));
@@ -3105,10 +3105,420 @@ $pi = $base->dbGetOne($sqb);
     	$this->tpl = $tpl;
   
   	}/*}}}*/  
-	
+
 	function sub_sensus_rawatjln_new($base)/*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$is_excel = $this->get_var('is_excel', 0, 'int') == '1';
+
+		if ($is_excel) {
+      header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=rekap_lap_rawat_jln.xls');
+			$this->no_format_money = true;
+			$tpl = $base->_get_tpl('lap_rawat_jln_new_xls.html');
+		} else {
+			$tpl = $base->_get_tpl('lap_rawat_jln_new.html');
+		}
+
+		$typepas = $this->get_var('typepas', -1, 'int');
+		$typepoli = $this->get_var('typepoli', -1, 'int');
+		$dept = $this->get_var('dept', -1, 'int');
+		$pmed = $this->get_var('pmed', -1, 'int');
+		$penunjang_otc = $this->get_var('penunjang_otc', 'f', 'txt') == 't';
+		$religion = $this->get_var('religion', '', 'txt');	
+		$doc_id = $this->get_var('doc_id', 0, 'int');
+		$start = $this->get_var('tgl1', date('d-m-Y'), 'txt');	
+		$end = $this->get_var('tgl2', date('d-m-Y'), 'txt');	
+		$pid_user = $this->get_var('pid_user', 0, 'int');
+
+		$tpl->defineDynamicBlock(array('row'));
+
+		//tipe pasien OTC,OP
+		$sql = "SELECT 'OP', '1' UNION ALL SELECT 'OTC','0'";
+		$rs = $base->dbquery($sql);
+		$cbtypepas = $rs->getMenu2('typepas', $typepas, true, 0, true, 'id="typepas" class="textbox"');
+
+		//pilihan tipe poli ketika typepas = OP
+		$sql = "SELECT 'ALL', '-1' UNION ALL
+		SELECT 'UGD','4' UNION ALL
+		SELECT 'POLIKLINIK','2' UNION ALL
+		SELECT 'PENUNJANG MEDIS','3'";
+		$rs = $base->dbquery($sql);
+		$cbtypepoli = $rs->getMenu2('typepoli', $typepoli, false, false, true, 'class="textbox" id="typepoli" onchange="ch_dep(this.value);" ');
+
+		$style2 = $style3 = 'hidden';
+		if($typepoli=='2'){ 
+			$style2 = 'hidden';
+		}else if($typepoli=='3'){
+			$style3 = 'hidden';
+		}
+
+		//pilihan departement ketika typepoli = POLIKLINIK
+		//igd gak masuk atas req bu desi
+		$sql = "SELECT a.name_short, a.did FROM department a 
+			where a.is_del = FALSE
+			and a.is_dept_list = '2' and a.did NOT IN (18)-- $addDID)
+			ORDER BY name_short";
+		$rs = $base->dbquery($sql);
+		$cbdept = $rs->getMenu2('dept', $dept, true, 0, true, 'class="textbox"  id="dept" '.$style2);
+
+		//pilihan ketipa typepoli = PENUNJANG MEDIS
+		$sql = "SELECT a.name_short, a.did FROM department a 
+			where a.is_del = FALSE
+			and a.is_dept_list = '3'  
+			ORDER BY name_short";
+		$rs = $base->dbquery($sql);
+		$cbpmed = $rs->getMenu2('pmed', $pmed, true, 0, true, 'class="textbox" id="pmed" '.$style3);
+
+		$sql = "SELECT nama, pid FROM list_dokter ORDER BY UPPER(nama)";
+		$rs = $base->dbQuery($sql);
+		$cbDok = $rs->getMenu2('doc_id', $doc_id, true, false, 0, ' class="textbox"');
+
+		$sql = "SELECT DISTINCT a.name_real, a.pid FROM person a INNER JOIN regpatient b ON a.pid=b.create_id";
+		$rs = $base->dbQuery($sql);
+		$cbUser = $rs->getMenu2('pid_user', $pid_user, true, false, 0, ' class="textbox"');
+
+		//add cv 280115
+		$id_usia = $this->get_var('id_usia');
+		$sql = "SELECT '0 s/d 5 Tahun','0' UNION ALL
+			SELECT '6 s/d 10 Tahun','6' UNION ALL
+			SELECT '11 s/d 15 Tahun','11' UNION ALL
+			SELECT '16 s/d 20 Tahun','16' UNION ALL
+			SELECT '21 s/d 25 Tahun','21' UNION ALL
+			SELECT '26 s/d 30 Tahun','26' UNION ALL
+			SELECT '31 s/d 35 Tahun','31' UNION ALL
+			SELECT '36 s/d 40 Tahun','36' UNION ALL
+			SELECT '41 s/d 45 Tahun','41' UNION ALL
+			SELECT '46 s/d 50 Tahun','46' UNION ALL
+			SELECT '51 s/d 55 Tahun','51' UNION ALL
+			SELECT '56 s/d 60 Tahun','56' UNION ALL
+			SELECT '60 Tahun Keatas','60'";
+		$rs = $base->dbQuery($sql);
+		$cbusia = $rs->getMenu2('id_usia', $id_usia, true, false, 0, ' class="textbox"');	
+
+		$sql = "SELECT DISTINCT(upper(religion)) ,upper(religion) FROM person WHERE pid > 1 ORDER BY upper(religion)";
+		$rs = $base->dbQuery($sql);
+		$cbreligion = $rs->getMenu2('religion', $religion, true, false, 0, ' class="textbox"');
+
+		//tpl list legend
+		$tpl->assign(array(
+			'tgl1' => $start,
+			'tgl2' => $end,
+			'DATE' => $base->getlang('PERIODE') . ' : ' . $start.' - '.$end,
+			'DISXLS' => $disxls,
+			'is_malam' => $is_malam,
+			'DJML' => '',
+			'USER' => $base->getlang('Petugas'),
+			'CBUSER' => $cbUser,
+
+			'Keterangan' => $base->getlang('Keterangan'),
+			'CBRELIGION' => $cbreligion,
+			'VDEPT' => $cbdept,
+			'VPMED' => $cbpmed,
+			'VTYPE' => $cbtypepas,
+			'PIL_DEPT' => $cbtypepoli,
+			'TYPEPOLI' => $typepoli,
+			'cbDok' => $cbDok,
+			'CBUSIA' => $cbusia, //add cv
+
+			'CHKPO1' => $penunjang_otc ? 'checked="checked"' : '',
+			'CHKPO2' => !$penunjang_otc ? 'checked="checked"' : '',
+		));
+
+		$btnSubmit	= $this->get_var('Submit','');	
+		if($btnSubmit == ''){
+			$tpl->assign('DTABEL', 'none');
+		}else{
+			$tpl->assign('DTABEL', '');
+		}
+
+		if($dept != -1) $addsql .= " and B.current_dept_nr = $dept ";
+		if($doc_id != 0) $addsql .= "and B.doctor_id = $doc_id ";
+		if($typepas != -1){ 
+			if($typepas == 0){ 
+				$addsql .= " and B.pid = 0 "; 
+			}else{ 
+				$addsql .= "and B.pid <> 0"; 
+			}
+		}
+
+		if($typepoli=='2'){
+			if($dept == ''){ 
+				$addsql .= " and B.current_dept_nr=$dept "; 
+			}else{ 
+				$addsql .= "and B.current_dept_nr IN (SELECT a.did FROM department a 
+					where a.is_del = FALSE
+						and a.is_dept_list = '2' and a.did <> 18 ) "; 
+			}
+		}else if($typepoli=='3'){
+			if($pmed != '-1'){ 
+				$addsql .= " and B.current_dept_nr=$pmed "; 
+			}else{ 
+				$addsql .= "and B.current_dept_nr IN (SELECT a.did FROM department a 
+					where a.is_del = FALSE
+						and a.is_dept_list = '3') "; 
+			}
+		}else if($typepoli=='4'){
+			$addsql .= " and B.current_dept_nr=18 ";
+		}
+
+		// Begin cv, filter usia
+		//$filterUsia = "";
+		if($id_usia!=''){
+			$mst_usia = array(
+				0 => [0, 5],
+				6 => [6, 10],
+				11 => [11, 15],
+				16 => [16, 20],
+				21 => [21, 25],
+				26 => [26, 30],
+				31 => [31, 35],
+				36 => [36, 40],
+				41 => [41, 45],
+				46 => [46, 50],
+				51 => [51, 55],
+				56 => [56, 60],
+			);
+
+			$id_usia_fil = $mst_usia[$id_usia];
+			$addsql .= " AND (CASE WHEN B.pid <> 0 THEN (DATE_PART('year',AGE(A.date_birth))) BETWEEN '{$id_usia_fil[0]}' AND '{$id_usia_fil[1]}'
+				ELSE (DATE_PART('year',AGE(B.lahir_bebas))) BETWEEN '{$id_usia_fil[0]}' AND '{$id_usia_fil[1]}' END)";
+		}
+		// E cv
+
+		if (!$penunjang_otc) {
+			$addsql .= " AND B.current_dept_nr NOT IN (15,16,23,27,29,57,67,81,303) AND B.pid != 0";
+		}
+
+		if($religion != '') {
+			$addsql .= " AND UPPER(A.religion) = '".$religion."'";
+		}
+
+		$sqlCON_female = "COALESCE(A.sex, B.sex_bebas) <> 'm'";
+		$sqlCON_male = "COALESCE(A.sex, B.sex_bebas) = 'm'";
+		$sqlSELECT = "A.pid, COALESCE(A.name_real, B.nama_bebas) AS name_real, A.addr_city, A.addr_str1, A.sex, B.regpid, B.reg_date, B.is_perjanjian, B.rdid,
+				B.ifirm_id, B.current_dept_nr, AA.name_real AS nama_dokter, B.referrer_dr, B.referrer_name, B.referrer_address, AE.ifirm_name,
+				B.referrer_internal_dr, AC.name_real AS referrer_internal_dr_name, format_rm(A.pid) AS norm, AD.name_formal,
+				AB.name_real AS nama_user, STRING_AGG(DISTINCT ic.kode, ', ') AS kode, STRING_AGG(DISTINCT ic.nama, ', ') AS nama,
+				STRING_AGG(DISTINCT id.diagnosa_name, ', ') AS diagnosa, A.mobile_nr1, A.religion";
+		$sql = "SELECT %s
+				, (CASE WHEN $sqlCON_female THEN get_age_tera(COALESCE(A.date_birth, B.lahir_bebas)) END) AS up
+				, (CASE WHEN $sqlCON_male THEN get_age_tera(COALESCE(A.date_birth, B.lahir_bebas)) END) AS ul
+				, (CASE WHEN $sqlCON_female THEN 'V' END) AS pp
+				, (CASE WHEN $sqlCON_male THEN 'V' END) AS pl
+				, (CASE WHEN XA.peid IS NULL THEN 'V' END) AS dts
+				, (CASE WHEN XA.peid IS NOT NULL THEN 'V' END) AS prj
+				, (CASE WHEN COALESCE(B.rdid, 0) = 6 THEN 'V' END) AS rpol
+				, (CASE WHEN COALESCE(B.rdid, 0) <> 6 AND COALESCE(B.referrer_dr, '') = 'Dalam R.S.' THEN 'V' END) AS rdrs
+				, (CASE WHEN COALESCE(B.rdid, 0) <> 6 AND COALESCE(B.referrer_dr, '') <> 'Dalam R.S.' THEN 'V' END) AS rll
+				, (CASE WHEN COUNT(XX.regpid) < 1 AND COALESCE(A.old_rm, '') = '' THEN format_rm(A.pid) END) AS baru
+				, (CASE WHEN COUNT(XX.regpid) >= 1 OR COALESCE(A.old_rm, '') <> '' THEN format_rm(A.pid) END) AS lama
+				, (CASE WHEN COUNT(XZ.icdid) < 1 THEN 'V' END) AS kb
+				, (CASE WHEN COUNT(XZ.icdid) >= 1 THEN 'V' END) AS kl
+			FROM regpatient B
+			LEFT JOIN person A ON A.pid = B.pid AND A.pid <> 0 -- DI LEFT JOIN BIAR GAMPANG KONDISI PASIEN BEBAS NYA
+			LEFT JOIN person AA ON B.doctor_id = AA.pid
+			LEFT JOIN person AB ON B.create_id = AB.pid
+			LEFT JOIN person AC ON B.referrer_internal_dr = AC.pid
+			LEFT JOIN department AD ON B.current_dept_nr = AD.did
+			LEFT JOIN insurance_firm AE ON B.ifirm_id = AE.ifirm_id
+			LEFT JOIN patient_icd pi ON B.regpid = pi.regpid
+			LEFT JOIN icd10 ic ON pi.icdid = ic.icdid
+			LEFT JOIN icd_diagnosa id ON ic.icddid = id.icddid
+			LEFT JOIN regpatient XX ON B.pid = XX.pid AND XX.regpid < B.regpid
+			LEFT JOIN patient_icd XY ON XX.regpid = XY.regpid AND XY.icdid NOT IN (pi.icdid)
+			LEFT JOIN icd10 XZ ON XY.icdid = XZ.icdid
+			LEFT JOIN perjanjian_for_backup XA ON B.regpid = XA.regpid
+			WHERE B.is_inpatient = 'f' AND DATE(B.reg_date) BETWEEN '$start' AND '$end' $addsql
+			GROUP BY A.pid, (CASE WHEN B.pid = 0 THEN B.nama_bebas ELSE A.name_real END), A.addr_city, A.addr_str1, A.sex, B.regpid,
+				B.reg_date, B.is_perjanjian, B.rdid, B.ifirm_id, B.current_dept_nr, AA.pid, AB.pid, B.referrer_dr, B.referrer_name, B.referrer_address,
+				B.referrer_internal_dr, A.mobile_nr1, A.religion, AC.pid, AD.did, AE.ifirm_id, XA.peid
+			ORDER BY B.regpid";
+
+		$sqlTOTAL = "SELECT
+				COUNT(x.baru) AS t_baru, COUNT(x.lama) AS t_lama
+				, COUNT(x.pp) AS t_pp, COUNT(x.pl) AS t_pl
+				, COUNT(x.up) AS t_up, COUNT(x.ul) AS t_ul
+				, COUNT(x.dts) AS t_dts, COUNT(x.prj) AS t_prj
+				, COUNT(x.rpol) AS t_rpol, COUNT(x.rdrs) AS t_rdrs, COUNT(x.rll) AS t_rll
+				, COUNT(x.kb) AS t_kb, COUNT(x.kl) AS t_kl
+			FROM (".sprintf($sql, "''").") x";
+		$rs_total = $base->dbQuery($sqlTOTAL);
+
+		$sql = sprintf($sql, $sqlSELECT);
+
+		$p = New TeraNavbar($base, 'row');
+		$maxnum = $base->kcfg['maxnum'];
+		$p->show_page_num = false; // ngga ada paging
+
+		if ($is_excel) $rs = $base->dbQuery($sql);
+		else $rs = $p->Execute($sql, $maxnum, $maxnum);
+
+		$l = "";
+		$links = $p->getlinks("all","on");
+		for ($y = 0; $y < count($links); $y++) $l .= $links[$y] ."&nbsp;&nbsp;";
+		$tpl->assign('PREVNEXT', $l);
+
+		if($rs->EOF){ 
+			$tpl->assign('row','<tr><td colspan=25>'.$base->getLang('Data Tidak Ada').'</td></tr>');
+			$tpl->assign('DJML','none');
+		}
+
+		$no = ($this->get_var('row', 0, 'int') * $maxnum) + 1;
+		$vrm_lama = $vrm_baru = $vup = $vlp = $vkb = $vkl = $vdts = $vprj = $vrpol = $vrll = $vtelp = 0;
+		$vcod = $vdkpol = $vdkrw = $vdkll = $vjumpp = $vjumpl = $jpb = $jpl = 0;
+
+		while(!$rs->EOF) {
+			$is_male = $rs->fields['sex'] == 'm';
+			$bl = $rs->fields['bl'];
+
+			if ($rs->fields['mrnew'] == 'Pasien Baru') $vrm_baru += 1;
+			else $vrm_lama += 1;
+
+			$vpp = $vpl = '';
+			if($rs->fields['sex'] == 'm') {
+				$vpl = 'V';
+			} else {
+				$vpp = 'V';
+			}
+
+			$dts = $prj = '';
+			if ($rs->fields['is_perjanjian']=='f') {
+				$dts = 'V';
+				$ket = 'Datang Sendiri';
+			} else {
+				$prj = 'V';
+				$ket = 'Perjanjian';
+			}
+
+			$rdrs = $rpol = $rll = '';
+			if($rs->fields['rdid'] == 6) {
+				$rpol = 'V';
+			} else if ($rs->fields['referrer_dr'] == 'Dalam R.S.') {
+				$rdrs = 'V';
+			} else {
+				$rll = 'V';
+			}
+
+			switch($rs->fields['referrer_dr']) {
+				case 'Keinginan Sendiri'	:
+					$ket = $rs->fields['referrer_dr'];
+					break;
+				case 'Dalam R.S.'	:
+					$ket = $rs->fields['referrer_dr'] . ' : ' . (($rs->fields['referrer_internal_dr']) ? $rs->fields['referrer_internal_dr_name'] : "-");
+					break;
+				case 'Dari Luar'	:
+					$ket = $rs->fields['referrer_dr'] . ' : ' . $rs->fields['referrer_name'] . ', ' . $rs->fields['referrer_address'];
+					break;
+			}
+
+			$tpl->assignDynamic('row',array(
+				'no' => $no++,
+				'bgc' => ($no%2==1)?'#FFFFFF':'#F5F5F5',
+				'baru' => $rs->fields['baru'],
+				'lama' => $rs->fields['lama'],
+				'pasien' => $rs->fields['name_real'],
+				'dokter' => $rs->fields['nama_dokter'],
+				'valm' => $rs->fields['addr_str1'],
+				'vtelp' => $rs->fields['mobile_nr1'],
+				'vreligion' => $rs->fields['religion'],
+				'vwil' => $rs->fields['addr_city'],
+				// umur pasien
+				'up' => $rs->fields['up'],
+				'ul' => $rs->fields['ul'],
+				// umur pasien
+				// kasus baru/lama
+				'kb' => $kb,
+				'kl' => $kl,
+				// kasus baru/lama
+				'diagnosa' => $rs->fields['diagnosa'],
+				'icdx' => $rs->fields['kode'],
+				//end edit
+				'dts' => $dts, // Datang Sendiri
+				'prj' => $prj, // Perjanjian
+				'rdrs' => $rs->fields['rdrs'], // Rujukan Dalam RS
+				'rpol' => $rs->fields['rpol'], // Rujukan Polisi
+				'rll' => $rs->fields['rll'], // Rujukan Lain-lain
+				'VUSER' => $rs->fields['nama_user'],
+				//koreksi yahya
+				'vpp' => $rs->fields['pp'],
+				'vpl' => $rs->fields['pl'],
+				//end
+
+				'VDEPT' => $rs->fields['name_formal'],
+				'VPENJAMIN' => ($rs->fields['ifirm_id']=='')? $rs->fields['name_real'] : $rs->fields['ifirm_name'],
+				'ket' => $ket,
+			));
+			
+			$tpl->parseConcatDynamic('row');                
+			$rs->moveNext();
+		}
+
+		$tpl->assign(array(
+			'WKT'   => $wkt,
+			'jbaru' => $rs_total->fields['t_baru'],
+			'jlama' => $rs_total->fields['t_lama'],
+			'jup'   => $rs_total->fields['t_up'],
+			'jlp'   => $rs_total->fields['t_lp'],
+			'jkb'   => $rs_total->fields['t_kb'],
+			'jkl'   => $rs_total->fields['t_kl'],
+			'jdts'  => $rs_total->fields['t_dts'],
+			'jtelp' => '',
+			'jprj'  => $rs_total->fields['t_prj'],
+			'jcod'  => '',
+			'jrdrs' => $rs_total->fields['t_rdrs'],
+			'jrpol' => $rs_total->fields['t_rpol'],
+			'jrll'  => $rs_total->fields['t_rll'],
+			'jdkpol'=> '',
+			'jdkrw' => '',
+			'jdkll' => '',
+			//koreksi yahya
+			'jumpp'	=> $rs_total->fields['t_up'],
+			'jumpl'	=> $rs_total->fields['t_up'],
+		));
+
+		$this->info_rs($base, $tpl);
+		$tpl->assign(array(
+			'Sensus_Harian_Rawat_Jalan'	=> $base->getlang('Sensus Harian Pasien Rawat Jalan'),
+			'SENSUS_HARIAN_RAWAT_JALAN'	=> $base->getlang('Sensus Harian Pasien Rawat Jalan'),
+			'Tampil' => $base->getlang('Tampil'),
+			'Departement' => $base->getlang('Poliklinik'),
+			'TypePasien' => $base->getlang('Tipe Pasien'),
+			'TANGGAL'	=> $base->getlang('Tanggal'),
+			'Penyakit_Dalam' => $base->getlang('Penyakit Dalam'),
+			'WKT'	=> $base->getlang('WKT'),
+			'Nomor_Rekam_Medis'=> $base->getlang('No.Rekam Medis'),
+			'Nama_Pasien'=> $base->getlang('Nama Pasien'),
+			'Nama_Dokter'=> $base->getlang('Nama Dokter'),
+			'Identitas_Pasien'=> $base->getlang('Identitas Pasien'),	
+			'Asal_Pasien'=> $base->getlang('Asal Pasien'),
+			'Baru'=> $base->getlang('Baru'),
+			'Lama'=> $base->getlang('Lama'),
+			'Umur'=> $base->getlang('Umur'),
+			'Kasus'=> $base->getlang('Kasus'),
+			'Diagnosa'=> $base->getlang('Diagnosa'),
+			'Rujukan'=> $base->getlang('Rujukan'),
+			'DEPT'=> $base->getlang('Departemen'),
+			'Dokter'=> $base->getlang('Dokter'),
+			'PENJAMIN'=> $base->getlang('Penjamin'),
+			'Keterangan'=> $base->getlang('Keterangan'),
+			'Dirujuk_Ke'=> $base->getlang('Dirujuk Ke'),	
+			'ALM'=> $base->getlang('Alamat'),
+			'Tutup'=> $base->getLang('Tutup'),
+			'JML'=> $base->getLang('Jml'),	
+			'WIL'=> $base->getLang('Wilayah'),
+			//tambahan elfan lagi
+			'Pasien' => $base->getLang('Pasien'),
+			//end tambahan elfan lagi	
+		));
+
+		$this->tpl = $tpl;
+	}
+	
+	function sub_sensus_rawatjln_new_old20241105($base)/*{{{*/
   	{
-  //		$base->db->debug = true;
+  		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     	$is_excel = $this->get_var('is_excel');
 		$dp = new dateparse;
         
@@ -5107,7 +5517,7 @@ $pi = $base->dbGetOne($sqb);
 				a.current_dept_nr, a.ifirm_id, (CASE WHEN a.ifirm_id IS NOT NULL THEN d.ifirm_name ELSE 'UMUM' END) AS penjamin,
 				(CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS nama_pasien,
 				(CASE WHEN b.sex = 'm' THEN 'L' ELSE 'P' END) AS jk, c.name_formal, c.did, a.referrer_dr,
-				get_name(a.create_id) AS petugas, get_doctor_name(a.doctor_id) AS namadokter, b.email,
+				g.name_real AS petugas, h.name_real AS namadokter, b.email,
 				COALESCE(b.ph_code, '') || '-' || COALESCE(b.ph_nr1, '') || ' / ' || COALESCE(b.mobile_nr1, '') AS phone_nr,
 				(CASE
 					WHEN COUNT(aa.regpid) < 1 AND COALESCE(b.old_rm, '') = '' THEN 'Pasien Baru'
@@ -5125,9 +5535,11 @@ $pi = $base->dbGetOne($sqb);
 			LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
 			LEFT JOIN firm_type e ON d.ftid = e.ftid
 			LEFT JOIN pendidikan f ON b.kd_last_education = f.id_pendidikan
+			LEFT JOIN person g ON a.create_id = g.pid
+			LEFT JOIN person h ON a.doctor_id = h.pid
 			WHERE DATE(a.reg_date) BETWEEN '$tgl' AND '$tgl2' -- AND a.pid <> 0
 				AND c.did NOT IN ($config_did) $addSQL
-			GROUP BY a.regpid, b.pid, c.did, d.ifirm_id, e.ftid, f.id_pendidikan
+			GROUP BY a.regpid, b.pid, c.did, d.ifirm_id, e.ftid, f.id_pendidikan, g.pid, h.pid
 			HAVING 1=1
 				$addHAVING
 			ORDER BY c.name_formal, namadokter, a.reg_date";

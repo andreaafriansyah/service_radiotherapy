@@ -1,0 +1,1 @@
+INSERT INTO configs_rs (confname, "data", description, data_type, is_editable, cgid, is_show, tipe_config) VALUES('is_use_e_sep', 't', 'Gunakan fitur E-SEP (Jika E-SEP sudah di approve BPJS)', 'boolean (f atau t)', true, 22, true, 'vclaim');

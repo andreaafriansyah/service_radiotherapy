@@ -1109,8 +1109,15 @@ class Advanced extends Modules
 		$addsql = '';
 		if($this->S['userdata']->pid!=1){
 			if($this->get_var('mod') == 'depo_advanced'){
-		  	$addsql .= " AND (a.pengaju = ".$this->S['userdata']->pid." OR a.create_id = ".$this->S['userdata']->pid." )";	
-    	}
+		  	$cek_kadiv = $base->dbGetOne("SELECT job FROM person WHERE pid = ".$this->S['userdata']->pid);
+        if($cek_kadiv == 'KADIV'){
+          $empid = $base->dbGetOne("SELECT empid FROM emp WHERE pid = ".$this->S['userdata']->pid);
+          $didnya = $base->dbGetOne("SELECT STRING_AGG(did::text,',') FROM doctor_dept WHERE empid = $empid");
+          $addsql .= " AND a.did IN ($didnya)";
+        }else{
+          $addsql .= " AND (a.pengaju = ".$this->S['userdata']->pid." OR a.create_id = ".$this->S['userdata']->pid." )";
+        }
+			}
 		}
 
 		//if($spengaju!=''){ 	  $addsql .= " AND UPPER(p.name_real) LIKE '%".strtoupper($spengaju)."%' "; }

@@ -1098,7 +1098,7 @@ function bpjs_sep_manual(is_checked) {
 						<label>{{ISI NO. ANTRIAN KIOSK}} <a style="font-size: 10pt;cursor:pointer;" class="fas fa-question-circle" onclick="show_legend('jkn');" title="Klik untuk menampilkan informasi fitur"></a></label>
 						<span>
 							<input type="text" name="no_antrian_pendaftaran" id="no_antrian_pendaftaran" value="" style="width:60px;display:inline;" onChange="chAnt();" />
-							<input type="checkbox" name="is_tanpa_antrian" id="is_tanpa_antrian" value="t" onClick="chAnt();" checked /> <b>[Uncheck jika pasien baru]</b>
+							<input type="checkbox" name="is_tanpa_antrian" id="is_tanpa_antrian" value="t" onClick="chAnt();" /> <b>[Uncheck jika pasien baru]</b>
 						</span>
 					</div>
 				</fieldset>
@@ -1471,18 +1471,18 @@ function chAnt(){
 	if($("#pasien_tipe:checked").val() != 'bpjs'){
 		if('{vpengiriman_taskid_non_jkn}' != 't') // jika config pengiriman non-jkn bernilai false
 		{
-			$(".no_ant").css("display","none");
-	                $("#is_tanpa_antrian").attr("checked","checked");
+//			$(".no_ant").css("display","none");
+//	    $("#is_tanpa_antrian").attr("checked","checked");
 		}
 	}
 	if('{VISNEWPATIENT}' != 't'){ // jika bukan pasien baru
-		$(".no_ant").css("display","none");
-		$("#is_tanpa_antrian").attr("checked","checked");
+//		$(".no_ant").css("display","none");
+//		$("#is_tanpa_antrian").attr("checked","checked");
 	}
 
 	var no_antrian_pendaftaran = $("#no_antrian_pendaftaran").val();
 	if(!($("#is_tanpa_antrian").is(":checked"))){
-		$("#no_antrian_pendaftaran").removeAttr("disabled");
+//		$("#no_antrian_pendaftaran").removeAttr("disabled");
 		$("#no_antrian_pendaftaran").css("cursor","auto");
 		if(no_antrian_pendaftaran.trim() != '' && no_antrian_pendaftaran.trim() != '-'){
 			$.ajax({
@@ -1499,8 +1499,8 @@ function chAnt(){
 		}
 	}else{
 		$("#no_antrian_pendaftaran").val('');
-		$("#no_antrian_pendaftaran").attr("disabled","disabled");
-		$("#no_antrian_pendaftaran").css("cursor","not-allowed");
+//		$("#no_antrian_pendaftaran").attr("disabled","disabled");
+//		$("#no_antrian_pendaftaran").css("cursor","not-allowed");
 	}
 }
 //E: mobile_jknv2_new

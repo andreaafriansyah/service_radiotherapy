@@ -4840,7 +4840,7 @@ WHERE A.did=0";
                             SELECT coalesce(urutan,0) as urutan FROM perjanjian WHERE dsid = $dsid AND date(tgl_janji) =date(now())
         )");
 
-        $ls_ant_janji = $base->dbQuery("SELECT xx.urutan FROM (
+        $ls_ant_janji = $base->dbQuery("SELECT DISTINCT xx.urutan FROM (
                                             SELECT coalesce(urutan,0) as urutan FROM perjanjian_for_backup WHERE dsid = $dsid
                                             AND regpid IS NOT NULL AND date(tgl_janji) =date(now())
                                             UNION ALL
@@ -22883,6 +22883,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 		$sql_filter_promo .= " AND pgid <> 3 ";
 	}
 	
+	/*
 	// cek tap cash	
 	$rs_tapcash = $base->dbquery("SELECT b.plid, a.pmid
 									FROM regpatient a, promo_list b
@@ -22899,6 +22900,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 		// pakai plid terakhir dari mastering promo member
 		$promo_plid = $new_plid;	
 	}
+	*/
 		
 	// cek penjamin
 	if($pasien_tipe=='perusahaan') 
@@ -40337,11 +40339,15 @@ $tpl->assign(array(
 
     function sub_get_data_patient($base)
     {
-    	// $base->db->debug=true;
+    	// if ($this->S['userdata']->pid == 1) $base->db->debug=true;
     	// $dokter_id = $this->get_var('dokter_id');
     	$pid_login = $this->get_var('dokter_id') == '' ? $this->S['userdata']->pid : $this->get_var('dokter_id');
     	$_SESSION['id_dok_slider'] = $pid_login;
-    	$sql_pasien = "SELECT 'f' as is_perjanjian,a.pid,a.regpid,b.name_real,b.sex,a.no_reg,c.start_hour,c.start_minute,c.end_hour,c.end_minute,format_rm(a.pid) AS format_rm,a.urutan,
+
+			$use_konsep_blocking_encounter = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsep_blocking_encounter'");
+
+			if ($use_konsep_blocking_encounter != 't') {
+				$sql_pasien = "SELECT 'f' as is_perjanjian,a.pid,a.regpid,b.name_real,b.sex,a.no_reg,c.start_hour,c.start_minute,c.end_hour,c.end_minute,format_rm(a.pid) AS format_rm,a.urutan,
     							d.plid,e.suara_plasma,a.dsid,a.patient_status,e.is_spesialis
                           FROM regpatient a
                           JOIN person b ON (a.pid = b.pid)
@@ -40359,8 +40365,44 @@ $tpl->assign(array(
                        JOIN doctor_schedule c ON (c.dsid = a.dsid)
                        WHERE a.doctor_id = '".$pid_login."' AND date(tgl_janji) = date(now())
                       ";
-        $sql  = "SELECT x.* FROM (".$sql_pasien.") x ORDER BY x.regpid";
-        $rs = $base->dbquery($sql);
+					$sql  = "SELECT x.* FROM (".$sql_pasien.") x";
+					$use_nomor_antrian = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'");
+					$sql .= " ORDER BY " . (($use_nomor_antrian == 't') ? "x.urutan" : "x.regpid");
+				} else {
+					$sql = "WITH list_pasien AS (
+						SELECT 'f' as is_perjanjian,a.pid,a.regpid,b.name_real,b.sex,a.no_reg,c.start_hour,c.start_minute,
+							c.end_hour,c.end_minute,format_rm(a.pid) AS format_rm,a.urutan,d.plid,e.suara_plasma,a.dsid,a.patient_status,e.is_spesialis,
+							ROW_NUMBER() OVER (ORDER BY a.urutan) AS row_id, a.status_modify_time,
+							(CASE WHEN patient_status = '1' THEN 1 WHEN patient_status = '2' THEN 2 ELSE 3 END) AS priority
+						FROM regpatient a
+						JOIN person b ON (a.pid = b.pid)
+						JOIN doctor_schedule c ON (c.dsid = a.dsid)
+						LEFT JOIN list_dokter_loket d ON c.dsid = d.dsid
+						LEFT JOIN department e ON e.did = c.did
+						WHERE a.doctor_id = '{$pid_login}' AND date(reg_date) = date(now())
+							AND a.is_inpatient IS NOT TRUE 
+							-- AND coalesce(a.patient_status,'0') <> '2'
+						UNION ALL
+						SELECT 't' as is_perjanjian,a.pid,a.peid as regpid,b.name_real,b.sex,'' as no_reg,c.start_hour,c.start_minute,
+							c.end_hour,c.end_minute,format_rm(a.pid) AS format_rm,a.urutan,0 as plid,'' as suara_plasma,a.dsid,'' as patient_status,'f' as is_spesialis,
+							ROW_NUMBER() OVER (ORDER BY a.urutan) AS row_id, NULL, 4
+						FROM perjanjian a
+						JOIN person b ON b.pid = a.pid
+						JOIN doctor_schedule c ON (c.dsid = a.dsid)
+						WHERE a.doctor_id = '{$pid_login}' AND date(tgl_janji) = date(now())
+					), current_pasien AS (
+						SELECT xx.row_id FROM list_pasien xx
+						WHERE xx.priority < 3 AND xx.status_modify_time IS NOT NULL
+						ORDER BY xx.priority, xx.status_modify_time DESC LIMIT 1
+					)
+					SELECT x.*
+					FROM list_pasien x
+					WHERE 1=1
+						AND x.row_id BETWEEN
+							COALESCE((SELECT row_id - 2 FROM current_pasien), 1) AND COALESCE((SELECT row_id + 1 FROM current_pasien), 4)
+					ORDER BY x.urutan";
+				}
+				$rs = $base->dbquery($sql);
 
         $call_from_dr = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'call_plasma_from'");
         $call_from_dr = $call_from_dr == 2 ? 't' : (($this->S['userdata']->is_doctor) == 't' ? 'f' : 't');

@@ -185,6 +185,7 @@
                         CROSS JOIN LATERAL jsonb_array_elements(a.did_detail) as did_element
                         WHERE a.is_active IS true
                         AND did_element->>'did' IN (".$user_dept.")
+												group by a.apgid, a.apgname
                         ORDER BY a.apgname";
             }else{
                  $sql = "SELECT x.apgid,x.apgname
@@ -916,16 +917,22 @@ $rsp = $base->dbquery($sqlp);
                     elseif ($last_education2 == 'SLP') $last_education2 = 'SMP';
             else $last_education2 = strtoupper($last_education2);
 
-            $opt_doctor = $opt_nurse = $opt_emp = '';
+            $opt_doctor = $opt_doctor_dpjp = $opt_nurse = $opt_nurse_login = $opt_emp = '';
             $sql_emp = $this->_comboDoctorNurse($base);
             $rs_emp = $base->dbQuery($sql_emp);
             while (!$rs_emp->EOF)
             {
-                if ($rs_emp->fields['is_doctor'] == 't')
+                if ($rs_emp->fields['is_doctor'] == 't'){
                     $opt_doctor .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
+										$selected = ($rs_emp->fields['pid'] == $rs_header->fields['doctor_id']) ? "selected" : "";
+                    $opt_doctor_dpjp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
+							  }
 
-                if ($rs_emp->fields['is_nurse'] == 't')
+                if ($rs_emp->fields['is_nurse'] == 't') {
                     $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
+										$selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
+                    $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
+								}
 
                 $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
@@ -991,6 +998,8 @@ $rsp = $base->dbquery($sqlp);
                 'opt_doctor'    => $opt_doctor,
                 'opt_nurse'     => $opt_nurse,
                 'opt_emp'       => $opt_emp,
+                'opt_doctor_dpjp'=> $opt_doctor_dpjp,
+                'opt_nurse_login'=> $opt_nurse_login,
 
                 'DROBG'            => $dr_obg, #khusus form informasi bayi FMR
                 'DIAG_LAHIR'            => $diagnosa_lahir, #khusus form informasi bayi FMR
@@ -1546,7 +1555,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 								'RS_LOGO_PRINT_NOTXT' => $base->dbGetOne("select data from configs where confname='logo_print_notxt'"),
     );
 
-        $opt_doctor = $opt_nurse = $opt_emp = '';
+				$opt_doctor = $opt_doctor_dpjp = $opt_nurse = $opt_nurse_login = $opt_emp = '';
         $sql_emp = $this->_comboDoctorNurse($base);
         $rs_emp = $base->dbQuery($sql_emp);
         while (!$rs_emp->EOF)
@@ -1554,8 +1563,11 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             if ($rs_emp->fields['is_doctor'] == 't')
                 $opt_doctor .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
-            if ($rs_emp->fields['is_nurse'] == 't')
-                $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
+						if ($rs_emp->fields['is_nurse'] == 't') {
+								$opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
+								$selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
+								$opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
+						}
 
             $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
@@ -1566,6 +1578,8 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 'opt_doctor'               => $opt_doctor,
                 'opt_nurse'                => $opt_nurse,
                 'opt_emp'                  => $opt_emp,
+                'opt_doctor_dpjp'					 => $opt_doctor_dpjp,
+                'opt_nurse_login' 				 => $opt_nurse_login,
                 'PID'               => $pid,
                 'IS_FINAL'          => $rs->fields['is_final'],
                 'REGPID'            => $regpid,
@@ -2090,7 +2104,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $rsp = $base->dbquery($sqlp);
 
-            $opt_doctor = $opt_nurse = $opt_emp = '';
+            $opt_doctor = $opt_doctor_dpjp = $opt_nurse = $opt_nurse_login = $opt_emp = '';
             $sql_emp = $this->_comboDoctorNurse($base);
             $rs_emp = $base->dbQuery($sql_emp);
             while (!$rs_emp->EOF)
@@ -2098,8 +2112,11 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 if ($rs_emp->fields['is_doctor'] == 't')
                     $opt_doctor .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
-                if ($rs_emp->fields['is_nurse'] == 't')
+                if ($rs_emp->fields['is_nurse'] == 't') {
                     $opt_nurse .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
+										$selected = ($rs_emp->fields['pid'] == $this->S['userdata']->pid) ? "selected" : "";
+                    $opt_nurse_login .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'" '.$selected.'>'.$rs_emp->fields['nama'].'</option>';
+								}
 
                 $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
@@ -2129,8 +2146,10 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 'VSHOWPRINT'        => $rs->fields['print_data'] == '' ? 'none':'',
                 
                 'opt_doctor'        => $opt_doctor,
-                'opt_nurse' 				=> $opt_nurse,
-                'opt_emp' 					=> $opt_emp,
+                'opt_nurse'         => $opt_nurse,
+                'opt_emp'           => $opt_emp,
+                'opt_doctor_dpjp'		=> $opt_doctor_dpjp,
+                'opt_nurse_login' 	=> $opt_nurse_login,
 
                 'OPT_DAY'           => $dp->get_combo_option_date(date('d')),
                 'OPT_MONTH'         => $dp->get_combo_option_month(date('m')),

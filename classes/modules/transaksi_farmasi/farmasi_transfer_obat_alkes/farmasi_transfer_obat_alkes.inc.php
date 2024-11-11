@@ -1686,6 +1686,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
             $det++;
             // $print = "<a id=\"print\" href='' onclick=\"window.open('print.php?mod=print_transfer&ciu=t&gltid=".$rs->fields['gltid']."&is_cost=yes','Window1','menubar=no,,,toolbar=no');\"><img border='0' title='Remove item' src='images/tb_print.png'></a>";
             $print = "<a id=\"print\" href='' onclick=\"window.open('print.php?mod=print_transfer&ciu=t&gltid=".$rs->fields['gltid']."&is_cost=yes','Window1','menubar=no,,,toolbar=no');\"><button class=\"btn btn-default\">CETAK</button></a>";
+						$vol = trim($this->format_money($base,$rs->fields['vol'],false,3,false)*1, "-");
             $tpl->assignDynamic('row',array(
                 'VNO'       => $no,
                 'VKODE'     => $rs->fields['reff_code'],
@@ -1698,7 +1699,9 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                 'VPENERIMA' => $rs->fields['penerima'],
                 'VPENGIRIM' => $rs->fields['pengirim'],
                 // 'VJUMLAH'   => trim($rs->fields['vol'], "-")."&nbsp;".$rs->fields['kode_satuan'],
-                'VJUMLAH'   => trim($this->format_money($base,$rs->fields['vol'],false,3,false)*1, "-")."&nbsp;".$rs->fields['kode_satuan'],
+                'VJUMLAH'   => $vol."&nbsp;".$rs->fields['kode_satuan'],
+                'VVOL'   		=> $vol,
+                'VKODE_SAT' => $rs->fields['kode_satuan'],
                 'VNOMINAL'  => number_format($rs->fields['nominal'],2,',','.'),
                 // 'VJMLREQ'   => $rs->fields['banyak'] ? $rs->fields['banyak']." ".$rs->fields['kode_satuan'] : "",
                 'VJMLREQ'   => $rs->fields['banyak'] ?  $this->format_money($base,$rs->fields['banyak'],false,3,false)*1 . " ".$rs->fields['kode_satuan'] : "",
@@ -5105,7 +5108,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
                       WHERE ag.gttid=52 AND ag.kode_brg NOTNULL AND ag.kode_gk NOTNULL
                         AND ag.reff_date NOTNULL AND ag.kode_satuan NOTNULL AND ag.vol NOTNULL
                         AND ag.vol >0 AND ag.gttid_sub_type IS NOT NULL
-                        AND ag.other_reff_code=a.kode_spbgk) AS jum_belum_konfirmasi -- optimalisasi query
+                        AND ag.other_reff_code=a.kode_spbgk AND ag.kode_brg=a.kode_brg) AS jum_belum_konfirmasi -- optimalisasi query
                 FROM spb_gudang_kecil_d a 
                 LEFT JOIN (SELECT 
                               aa.kode_brg,

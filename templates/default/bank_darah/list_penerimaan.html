@@ -9,9 +9,9 @@
                 <div>
                     <label class="float-fix">Periode</label>
                     <input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" value="{VSTART}" size='11' maxlength='10'>
-                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <span class="float fas fa-calendar append" style="margin-right: 10px;" onclick="return showCalendar('startdate', 'y-mm-dd')"></span>
                     <input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" value="{VEND}" size='11' maxlength='10'>
-                    <span class="float fas fa-calendar append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                    <span class="float fas fa-calendar append" onclick="return showCalendar('enddate', 'y-mm-dd')"></span>
                 </div>
             </fieldset>
             <fieldset class="sxt">
@@ -44,7 +44,7 @@
             <div class="left">
        <!-- <input class="btn btn-default" type="button" value="Simpan Ke Excel" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=bank_darah_noheader&cmd=list_penerimaan&';myForm.submit();" /> -->
                 <input class="btn btn-default" type="button" value="Simpan Ke Excel" style="text-transform:none;"  
-                onclick="myForm.xls.value='yes';this.form.action='?mod=bank_darah&cmd=list_penerimaan&';myForm.submit();" />
+                onclick="myForm.xls.value='yes';this.form.action='?mod=bank_darah_noheader&cmd=list_penerimaan&';myForm.submit();" />
             </div>
             <div class="right">
         <!--input class="btn btn-default" type="button" value="SIMPAN KE EXCEL" style="text-transform:none;"  onclick="myForm.xls.value='yes';this.form.action='?mod=bank_darah_noheader&cmd=list_penerimaan&';myForm.submit();" /-->

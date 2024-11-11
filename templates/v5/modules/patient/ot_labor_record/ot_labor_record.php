@@ -537,7 +537,7 @@
 
         function _OperationAdd ($base) /*{{{*/
         {
-            # if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
+        //     if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
 
             $base->kcfg['soft_error'] = true;
             $base->db->BeginTrans();
@@ -630,6 +630,15 @@
             $record['spo']              = $this->get_var('spo');
             $record['is_draft']         = $is_draft;
             $record['is_perjanjian']    = $is_perjanjian;
+						$record['is_bpjs']          = $this->get_var('is_perjanjian_bpjs') == 't' ? 't' : 'f';
+            $record['no_kartu_bpjs']    = trim($this->get_var('no_kartu_bpjs'));
+            $record['did']              = $this->get_var('did');
+            $depan                      = substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 1);
+            $huruf                      = substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 4);
+            $tahun                      = date('y');
+            $bulan                      = date('m');
+            $kode_booking               = $tahun.$depan.$bulan.$huruf;
+            $record['kode_booking']     = $kode_booking;
 
             # myTask : penunjang lainnya
             if ( $type )
@@ -699,11 +708,17 @@
             }
             else
             {
-                $ok = $this->_PostingOrderOperation($base, $orderid, $record);
+								if($record['is_perjanjian'] == 't'){
+                    $ret = $this->_PostingOrderOperation($base, $orderid, $record);
+                    $ok = $ret['status'];
+                    $poid = $ret['poid'];
+                }else
+                		$ok = $this->_PostingOrderOperation($base, $orderid, $record);
 
                 // rencana tindakan
                 if(is_array($list_rancana_tdk_op))
                 {
+									if($record['is_perjanjian'] != 't'){
                     $sql_rencana = "SELECT * FROM or_order_rencana_tdk WHERE 1 = 2";
                     $rs_rencana = $base->dbQuery($sql_rencana);
 
@@ -725,6 +740,20 @@
                         $sql = $base->db->GetInsertSQL($rs_rencana, $record_rencana);
                         $ok = $base->dbQuery($sql);
                     }
+									}else{
+                    if($poid != ''){
+                        $sql_rencana = "SELECT * FROM perjanjian_or_order_rencana_tdk WHERE 1 = 2";
+                        $rs_rencana = $base->dbQuery($sql_rencana);
+                        foreach ($list_rancana_tdk_op as $idx => $rencana_otdkid) {
+                                $record_rencana = array();
+                                $record_rencana['poid'] = $poid;
+                                $record_rencana['otdkid'] = $rencana_otdkid;
+
+                                $sql = $base->db->GetInsertSQL($rs_rencana, $record_rencana);
+                                $ok = $base->dbQuery($sql);
+                        }
+                    }
+                  }
                 }
             }
 
@@ -782,6 +811,12 @@
                 $data['checksum'] = $checksum;
               }
 
+								if($poid != ''){
+                  LoadClass('modules.webservice');
+                  $tpr = new webservice($base);
+                  $ok = $tpr->sub_send_jkn_ok($base,'tambah_janji',$poid);
+                }
+
                 $base->db->CommitTrans();
 
                 $data['success']    = true;
@@ -836,7 +871,8 @@
                 $record['oaid']         = $record['jenis_anestesi'];
                 $record['diagnosa']     = $record['log_operasi'];
                 $record['alamat']       = $data_p->fields['alamat'];
-                $record['otdkid']       = $base->dbGetOne("SELECT MAX(otdkid) FROM or_order_rencana_tdk_temp WHERE ootid = " . $record['ootid']);
+                //$record['otdkid']       = $base->dbGetOne("SELECT MAX(otdkid) FROM or_order_rencana_tdk_temp WHERE ootid = " . $record['ootid']);
+								$record['poid']         = $base->dbGetone("SELECT NEXTVAL('perjanjian_operasi_poid_seq')");
             }
 
             $sql = "SELECT * FROM $tblname WHERE $idtable = ".$orderid;
@@ -909,6 +945,12 @@
 
                 header('Content-Type: application/json');
                 die(json_encode($data));
+            }
+
+						if($record['is_perjanjian'] == 't'){
+                $ret['status'] = $ok;
+                $ret['poid'] = $record['poid'];
+                return $ret;
             }
 
             return $ok;

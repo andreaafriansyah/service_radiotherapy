@@ -102,6 +102,12 @@
 
 		return true;
   }
+
+	function selectSEPHandler() {
+		let pid = '{VPID}';
+		console.log(pid);
+		NewWindow('index.php?mod=vclaim_spri_nh&cmd=select_sep_history&pid={VPID}', 'select-sep', 1280, 500);
+	}
 </script>
 <style type="text/css">
   .select2-container{
@@ -189,6 +195,12 @@
             <td>No. RM Pasien<br><b>{VNORM}</b></td>
           </tr>
           <!-- E: mobilejkn_rk -->
+          <tr style="display: {VDISRK_PASIEN};">
+            <td>
+							Ganti SEP Peserta<br>
+							<input type="button" name="btn-pilih-sep" value="Pilih SEP" class="btn btn-default" onclick="selectSEPHandler();" />
+						</td>
+          </tr>
         </table>
       </td>
       <td width="70%">
