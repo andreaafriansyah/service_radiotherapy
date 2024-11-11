@@ -6,19 +6,21 @@ Description: Konfigurasi Utama
 ------------------------------------
 */
 
-require('/var/www/teramedikv5/sql_safe.php');
-
+///tambahan script sql injection
+require('/data/teramedikv5/sql_safe.php');
+//
 define("KCFG_LOADED",TRUE);
 unset($kcfg);
 $SERVER_NAME = $_SERVER['SERVER_NAME'];
 
-/* ----- [system] ----- */ // dir ending with "/"
+///* ----- [system] ----- */ // dir ending with "/"
+
 $kcfg['relpath'] = "/migrasi/";
 $kcfg['url']     = "http://{$SERVER_NAME}{$kcfg['relpath']}"; //base url
 
-$kcfg['basedir'] = "/var/www/teramedikv5/migrasi/";
+$kcfg['basedir'] = "/data/teramedikv5/migrasi/";
 
-$kcfg['tmp_dir'] = "/tmp/migrasi/"; //please set this correctly
+$kcfg['tmp_dir'] = "/tmp/"; //please set this correctly
 $kcfg['expire_time'] = "900"; //expire registration to 15 minutes
 
 //query timeout in milisecond (default 10 minute)
@@ -34,6 +36,41 @@ $kcfg['print_tracer_cmd'] = "lp -o scaling=120 %s -d hplj";
 $kcfg['print_tracer_resep_cmd'] = "lp -o scaling=110 %s -d farmasi ";
 //$kcfg['print_tracer_cmd'] = "cat %s|html2text|lpr -l -P TRACER";
 //$kcfg['print_bill_cmd'] = "cat %s|html2text -nobs -width 50|lpr -l -P edimaxport%s";
+
+// AUTOPRINT APM
+$kcfg['10.2.15.12']['label'] = "label-apm1";
+$kcfg['10.2.15.12']['sep'] = "sep-apm1";
+$kcfg['10.2.15.57']['label'] = "label-apm2";
+$kcfg['10.2.15.57']['sep'] = "sep-apm2";
+$kcfg['10.2.15.51']['label'] = "label-apm3";
+$kcfg['10.2.15.51']['sep'] = "sep-apm3";
+$kcfg['192.168.10.3']['label'] = "label-apm4";
+$kcfg['192.168.10.3']['sep'] = "sep-apm4";
+
+# AUTOPRINT ETIKET
+## FARMASI RAWAT INAP
+$kcfg['etiket']['ip']['10.2.9.22'] = '10.2.15.91';
+$kcfg['etiket']['ip']['10.2.9.21'] = '10.2.15.91';
+$kcfg['etiket']['10.2.15.91']['biru'] = "TSC TE210 biru";
+$kcfg['etiket']['10.2.15.91']['putih'] = "TSC TE210 putih";
+## FARMASI PRIORITAS
+$kcfg['etiket']['ip']['10.2.9.16'] = '10.2.10.226';
+$kcfg['etiket']['ip']['10.2.9.19'] = '10.2.10.226';
+$kcfg['etiket']['10.2.10.226']['biru'] = "ETIKETLABELBIRUU";
+$kcfg['etiket']['10.2.10.226']['putih'] = "ETIKETLABELPUTIHH";
+## FARMASI BPJS
+$kcfg['etiket']['ip']['10.2.9.9'] = '10.2.8.96';
+$kcfg['etiket']['ip']['10.2.9.10'] = '10.2.8.96';
+$kcfg['etiket']['ip']['10.2.9.18'] = '10.2.8.96';
+$kcfg['etiket']['ip']['10.2.8.25'] = '10.2.8.96';
+$kcfg['etiket']['ip']['10.2.9.8'] = '10.2.8.96';
+$kcfg['etiket']['ip']['10.2.8.76'] = '10.2.8.96';
+$kcfg['etiket']['ip']['10.2.9.6'] = '10.2.8.96';
+$kcfg['etiket']['ip']['10.2.9.17'] = '10.2.8.96';
+$kcfg['etiket']['ip']['10.2.9.7'] = '10.2.8.96';
+$kcfg['etiket']['ip']['10.2.9.5'] = '10.2.8.96';
+$kcfg['etiket']['10.2.8.96']['biru'] = "TSC E BIRUUU";
+$kcfg['etiket']['10.2.8.96']['putih'] = "TSC TE210 PUTIHHHH";
 
 /////$kcfg['print_tracer_cmd'] = '/usr/bin/wget -t2 --connect-timeout=2 -q -O /dev/null "http://192.168.16.25/print.php?%s"';
 ////$kcfg['print_tracer_label_cmd'] = '/usr/bin/wget -O /dev/null "http://192.168.16.25/print_label.php?%s"';
@@ -72,7 +109,7 @@ $_SESSION['template'] =& $kcfg['template'];
 
 /* ----- [session] ----- */
 $kcfg['sess_expiry']    = 60*60*120;           //expiry in seconds;     60*60*12 = dua belas jam
-$kcfg['sess_name']      = "SMHGM";
+$kcfg['sess_name']      = "SMHG_CIKARANG";
 /* ----- [application] ----- */
 $ADODB_FETCH_MODE    = ADODB_FETCH_ASSOC;
 $kcfg['soft_error']  = false; //set true untuk tidak langsung die saat error!

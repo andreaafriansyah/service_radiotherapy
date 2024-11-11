@@ -15135,7 +15135,7 @@ class resep_pasien extends transaksi_farmasi
                 
             // add---------------
             $p = new TeraNavbar($base,'row');
-            // $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+            $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
             if ($this->get_var('xls') == 'yes')
             {
               $rs = $base->dbquery($sql); //ngga ada paging

@@ -1,1 +1,1 @@
-/var/www/teramedikv5/popup5.php
+../popup5.php
