@@ -283,9 +283,11 @@ class accounting extends modules
     // if ($this->Q['show_invalid'] != 't') $addsql = ' AND is_valid=\'t\'';
 
     //list detail coa
-    $sql = "SELECT * FROM gl_coa
-			      WHERE coatid=$coatid AND is_del='f' $addsql
-			      ORDER BY level,coacode,parent_coaid";
+    $sql = "SELECT gl_coa.*, gl_coagroup.coagroup AS group_name, gl_coa.is_manual 
+        FROM gl_coa 
+        LEFT JOIN gl_coagroup ON gl_coa.coagid = gl_coagroup.coagid
+        WHERE gl_coa.coatid = $coatid AND gl_coa.is_del = 'f' $addsql
+        ORDER BY gl_coa.level, gl_coa.coacode, gl_coa.parent_coaid";
     $rs = $base->dbquery($sql);
     $par = array();
     $chl = array();
@@ -20207,6 +20209,8 @@ function ubah(tipe)
 				'VISOKE'  	=> $par[$coaid]['is_valid'] == 't' ? 'Y' : 'N',
 				'VISVAL'  	=> $drcr,
 				'VISPL'  	  => $par[$coaid]['period_reset'] == 't' ? 'Y' : 'N',
+        'VGROUPCOA' => $par[$coaid]['group_name'],
+        'VMANUALJURNAL' => ($par[$coaid]['manual'] == 't') ? 'Y' : 'N',
 				'VMAPPING_RL'   => $par[$coaid]['pplid'] !='' && $par[$coaid]['pplid'] <> 0 ? 'Y' : 'N',
 				'VMAPPING_NA'   => $par[$coaid]['ppnid'] !='' && $par[$coaid]['ppnid'] <> 0 ? 'Y' : 'N',
 				'SID'				=> MYSID,
