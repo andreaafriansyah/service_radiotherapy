@@ -1486,7 +1486,6 @@ class mcu extends patient
 					$rslab  = $base->dbQuery($sql);
 					$sqli = $base->db->getInsertSql($rslab,$note);
 					if($ok) $ok = $base->dbquery($sqli);
-					if($this->S['userdata']->pid==1){
 					if($ok){
 	        	$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
   	      	if($cek_ada_konfirmasi=='t'){
@@ -1504,7 +1503,6 @@ class mcu extends patient
               }
            }
       	}
-				}
 
 				}
 				else // kalau di cancel semua, hapus aja ordernya
