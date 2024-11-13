@@ -4257,5 +4257,88 @@ class MasterData extends Modules
     die("<script language='javascript'>alert('Konfigurasi Berhasil diSimpan'); window.location.replace('?mod=masterdata_ruprak&cmd=konfigurasi_mobile&')</script>");
 
   }
+
+  function sub_list_askep_export(&$base) /*{{{*/
+  {
+    $is_excel = $this->get_var('is_excel');
+    $relpath = $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'];
+    
+    if ($is_excel == 1) {
+      header('Content-Type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=askep_list_excel.xls');
+      $tpl = $base->_get_tpl('modules/form_builder/list_askep_excel.html');
+
+      $filename = $base->kcfg['basedir'] . "/images/style.css";
+      if (file_exists($filename)) {
+        $fd = fopen($filename, "r");
+        $css = fread($fd, filesize($filename));
+        fclose($fd);
+        $tpl->assign('STYLE.CSS', $css);
+      } else {
+        $tpl->assign('STYLE.CSS', '');
+      }
+  
+      $tpl->defineDynamicBlock('XLSHIDE');
+      $tpl->assign('XLSHIDE', '');
+  
+      $tpl->defineDynamicBlock('row');
+  
+      $sql = "SELECT *, COALESCE(a.urutan, 0) AS urutan, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0 
+        ,COALESCE(
+                (SELECT STRING_AGG(b.description, ', ') 
+                 FROM askep_provider_module apm 
+                 JOIN appsubmodule b ON apm.asmid = b.asmid 
+                 WHERE apm.alid = a.alid),
+                'All'
+            ) AS nama_provider, c.wgid AS apid
+        FROM askep_list a LEFT JOIN askep_kategori b ON (a.akid=b.akid) 
+        LEFT JOIN web_group c ON (a.apid=c.wgid)
+        WHERE is_form_builder='t'
+        ORDER BY a.urutan ASC, a.listname ASC";
+      $rs = $base->dbquery($sql);
+  
+      $row_count = 0;
+      while (!$rs->EOF) {
+        $row_count++;
+  
+        $tipe = $rs->fields['is_inpatient'] == 't' ? 'Inpatient' : ($rs->fields['is_inpatient'] == 'f' ? 'Outpatient' : 'Semua');
+        $status = $rs->fields['is_valid'] == 't' ? 'Enabled' : 'Disabled';
+        $trcolor = ($rs->fields['is_active'] == 't') ? '' : 'background-color: #f1c8c8;';
+		$active_status = ($rs->fields['is_active'] == 't') ? 't' : 'f'; 
+    	$isUsed = $base->dbGetone("SELECT alid FROM askep_data_list WHERE alid = '{$rs->fields['alid']}'");
+    	$isUsedStatus = ($isUsed == "") ? 'f' : 't'; 
+
+		if ($isUsedStatus == 't') {
+			$trcolor = 'background-color: #baefff';
+		}
+        
+        $tpl->assignDynamic('row', array(
+          'KODE' => $rs->fields['listcode'],
+          'NAMA' => $rs->fields['listname'],
+          'TIPE' => $tipe,
+          'IFORM' => $rs->fields['iform'],
+		  'URUTAN' => $rs->fields['urutan'],
+          'KAT' => $rs->fields['nama_kategori'],
+          'PROV' => $rs->fields['nama_provider'],
+          'LAST' => $rs->fields['modify_time0'],
+          'TRSTYLE' => $trcolor,
+          'STATUS' => $status,
+		  'ACTIVE_STATUS' => $active_status, 
+          'USED_STATUS' => $isUsedStatus,
+        ));
+        $tpl->parseConcatDynamic('row');
+        $rs->moveNext();
+      }
+  
+    } else {
+      $tpl = $base->_get_tpl('modules/form_builder/list_askep.html');
+    }
+
+	$this->tpl = $tpl;
+	
+  }
+	
+  
+  
 }
 ?>

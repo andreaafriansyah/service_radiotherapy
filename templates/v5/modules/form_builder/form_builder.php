@@ -300,11 +300,18 @@
     {
       $relpath = $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'];
       $tpl = $base->_get_tpl('modules/form_builder/list_askep.html');
+      
       $jwt = create_token(null,300);
 
       $tpl->defineDynamicBlock(array('row'));
       $sql = "SELECT *, COALESCE(a.urutan, 0) AS urutan, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0 
-        ,COALESCE(c.wgname,'All') as nama_provider, c.wgid AS apid
+        ,COALESCE(
+                (SELECT STRING_AGG(b.description, ', ') 
+                 FROM askep_provider_module apm 
+                 JOIN appsubmodule b ON apm.asmid = b.asmid 
+                 WHERE apm.alid = a.alid),
+                'All'
+            ) AS nama_provider, c.wgid AS apid
         FROM askep_list a LEFT JOIN askep_kategori b ON (a.akid=b.akid) 
         LEFT JOIN web_group c ON (a.apid=c.wgid)
         WHERE is_form_builder='t'
