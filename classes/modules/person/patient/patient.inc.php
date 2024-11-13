@@ -40369,29 +40369,35 @@ $tpl->assign(array(
 					$use_nomor_antrian = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'");
 					$sql .= " ORDER BY " . (($use_nomor_antrian == 't') ? "x.urutan" : "x.regpid");
 				} else {
-					$sql = "WITH list_pasien AS (
+					$weekday = date('w');
+					$curr_dsid = intval($base->dbGetOne("SELECT dsid FROM regpatient WHERE doctor_id = {$pid_login} AND status_modify_time IS NOT NULL ORDER BY status_modify_time DESC LIMIT 1"));
+					if ($curr_dsid > 0) $addSQL = " AND a.dsid = $curr_dsid";
+
+					$sql = "WITH list_pasien_raw AS (
 						SELECT 'f' as is_perjanjian,a.pid,a.regpid,b.name_real,b.sex,a.no_reg,c.start_hour,c.start_minute,
 							c.end_hour,c.end_minute,format_rm(a.pid) AS format_rm,a.urutan,d.plid,e.suara_plasma,a.dsid,a.patient_status,e.is_spesialis,
-							ROW_NUMBER() OVER (ORDER BY a.urutan) AS row_id, a.status_modify_time,
-							(CASE WHEN patient_status = '1' THEN 1 WHEN patient_status = '2' THEN 2 ELSE 3 END) AS priority
+							a.status_modify_time, (CASE WHEN patient_status = '1' THEN 1 WHEN patient_status = '2' THEN 2 ELSE 3 END) AS priority
 						FROM regpatient a
 						JOIN person b ON (a.pid = b.pid)
 						JOIN doctor_schedule c ON (c.dsid = a.dsid)
 						LEFT JOIN list_dokter_loket d ON c.dsid = d.dsid
 						LEFT JOIN department e ON e.did = c.did
 						WHERE a.doctor_id = '{$pid_login}' AND date(reg_date) = date(now())
+							{$addSQL}
 							AND a.is_inpatient IS NOT TRUE 
 							-- AND coalesce(a.patient_status,'0') <> '2'
 						UNION ALL
 						SELECT 't' as is_perjanjian,a.pid,a.peid as regpid,b.name_real,b.sex,'' as no_reg,c.start_hour,c.start_minute,
 							c.end_hour,c.end_minute,format_rm(a.pid) AS format_rm,a.urutan,0 as plid,'' as suara_plasma,a.dsid,'' as patient_status,'f' as is_spesialis,
-							ROW_NUMBER() OVER (ORDER BY a.urutan) AS row_id, NULL, 4
+							NULL, 4
 						FROM perjanjian a
 						JOIN person b ON b.pid = a.pid
 						JOIN doctor_schedule c ON (c.dsid = a.dsid)
-						WHERE a.doctor_id = '{$pid_login}' AND date(tgl_janji) = date(now())
+						WHERE a.doctor_id = '{$pid_login}' AND date(tgl_janji) = date(now()) {$addSQL}
+					), list_pasien AS (
+						SELECT ROW_NUMBER() OVER (ORDER BY x.urutan) AS row_id, x.* FROM list_pasien_raw x
 					), current_pasien AS (
-						SELECT xx.row_id FROM list_pasien xx
+						SELECT xx.row_id, xx.dsid FROM list_pasien xx
 						WHERE xx.priority < 3 AND xx.status_modify_time IS NOT NULL
 						ORDER BY xx.priority, xx.status_modify_time DESC LIMIT 1
 					)
@@ -40407,23 +40413,27 @@ $tpl->assign(array(
         $call_from_dr = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'call_plasma_from'");
         $call_from_dr = $call_from_dr == 2 ? 't' : (($this->S['userdata']->is_doctor) == 't' ? 'f' : 't');
 
+				$i = 0;
         while (!$rs->EOF) {
-			$data[$rs->fields['regpid']]['is_perjanjian'] = $rs->fields['is_perjanjian'];
-			$data[$rs->fields['regpid']]['nama_pasien'] = $rs->fields['name_real'];
-			$data[$rs->fields['regpid']]['norm'] = $rs->fields['format_rm'];
-			$data[$rs->fields['regpid']]['pid'] = $rs->fields['pid'];
-			$data[$rs->fields['regpid']]['urutan'] = $rs->fields['urutan'];
-			$data[$rs->fields['regpid']]['sex'] = $rs->fields['sex'];
-			$data[$rs->fields['regpid']]['plid'] = $rs->fields['plid'];
-			$data[$rs->fields['regpid']]['suara_plasma'] = $rs->fields['suara_plasma'];
-			$data[$rs->fields['regpid']]['dsid'] = $rs->fields['dsid'];
-			$data[$rs->fields['regpid']]['no_reg'] = $rs->fields['no_reg'];
-			$data[$rs->fields['regpid']]['patient_status'] = $rs->fields['patient_status'];
-			$data[$rs->fields['regpid']]['is_spesialis'] = $rs->fields['is_spesialis'];
-			$data[$rs->fields['regpid']]['call_from_dr'] = $call_from_dr;
+			$data[$i]['regpid'] = $rs->fields['regpid'];
+			$data[$i]['is_perjanjian'] = $rs->fields['is_perjanjian'];
+			$data[$i]['nama_pasien'] = $rs->fields['name_real'];
+			$data[$i]['norm'] = $rs->fields['format_rm'];
+			$data[$i]['pid'] = $rs->fields['pid'];
+			$data[$i]['urutan'] = $rs->fields['urutan'];
+			$data[$i]['sex'] = $rs->fields['sex'];
+			$data[$i]['plid'] = $rs->fields['plid'];
+			$data[$i]['suara_plasma'] = $rs->fields['suara_plasma'];
+			$data[$i]['dsid'] = $rs->fields['dsid'];
+			$data[$i]['no_reg'] = $rs->fields['no_reg'];
+			$data[$i]['patient_status'] = $rs->fields['patient_status'];
+			$data[$i]['is_spesialis'] = $rs->fields['is_spesialis'];
+			$data[$i]['call_from_dr'] = $call_from_dr;
 
+			$i++;
 			$rs->moveNext();
         }
+
         // echo $_SESSION['id_dok_slider'];
         die(json_encode($data));
     }
