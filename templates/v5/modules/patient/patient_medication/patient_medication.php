@@ -866,7 +866,7 @@
 								INNER JOIN transaksi_daily y ON x.kode_trans_daily = y.kode_trans 
 								INNER JOIN regpatient z ON x.noreg = z.regpid 
 								WHERE y.is_nurse IS NOT TRUE AND z.pid = ? AND z.regpid < ?
-								ORDER BY x.kode_trans LIMIT 10)
+								ORDER BY x.kode_trans DESC LIMIT 10)
 						ORDER BY a.kode_trans DESC";
 					$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 					$rs = $base->db->Execute($sql, array($pid, $regpid));
