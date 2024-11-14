@@ -6254,13 +6254,14 @@ WHERE is_doctor is TRUE {$w_id}";
     $base->db->setFetchMode(ADODB_FETCH_ASSOC);
     $sql = "SELECT row_to_json(xx) AS data
       FROM (
+			SELECT x.* FROM (
         SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE c.name_real END) as nama_lengkap,
         DATE(CASE WHEN a.pid = 0 THEN  a.lahir_bebas ELSE c.date_birth END) as tanggal_lahir, 
         (CASE WHEN (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE c.sex END) = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END) as jenis_kelamin, 
         (CASE WHEN a.pid = 0 THEN a.nopeg ELSE c.nat_id_nr END) as no_identitas, format_rm(a.pid) AS no_rm,a.kode_reg||'-'||a.no_reg as no_reg,
-        (CASE WHEN a.pid = 0 THEN a.mobile_nr_bebas ELSE COALESCE(c.mobile_nr,c.mobile_nr1) END) as no_ponsel, (CASE WHEN a.pid = 0 THEN '' ELSE c.email END), (CASE WHEN a.pid = 0 THEN a.subgroup ELSE COALESCE(d.ifirm_name,'Pribadi') END) as pekerjaan, 
+        (CASE WHEN a.pid = 0 THEN a.mobile_nr_bebas ELSE COALESCE(c.mobile_nr,c.mobile_nr1) END) as no_ponsel, (CASE WHEN a.pid = 0 THEN '' ELSE c.email END) as email, COALESCE(d.ifirm_name,'Pribadi') as pekerjaan, 
         COALESCE(c.office_ph_code,'')||' '||COALESCE(c.office_ph_nr,'') as divisi, (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE COALESCE(c.addr_str,c.addr_str1) END) as alamat, 
-        DATE(a.reg_date) as tanggal_registrasi,i.locid as id_order, 4 as id_cabang, f.paket_name as nama_paket
+        DATE(a.reg_date) as tanggal_registrasi,i.locid as id_order, 4 as id_cabang,'f'::boolean as is_perjanjian, f.paket_name as nama_paket
         ,STRING_AGG(' - '||h.module_name,',') as detail_paket
         FROM regpatient a
         INNER JOIN department b ON a.current_dept_nr = b.did
@@ -6275,8 +6276,30 @@ WHERE is_doctor is TRUE {$w_id}";
         GROUP BY (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE c.name_real END),
         DATE(CASE WHEN a.pid = 0 THEN  a.lahir_bebas ELSE c.date_birth END), (CASE WHEN (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE c.sex END) = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END),
 				(CASE WHEN a.pid = 0 THEN a.nopeg ELSE c.nat_id_nr END),format_rm(a.pid),a.kode_reg||'-'||a.no_reg,(CASE WHEN a.pid = 0 THEN a.mobile_nr_bebas ELSE COALESCE(c.mobile_nr,c.mobile_nr1) END),
-				(CASE WHEN a.pid = 0 THEN '' ELSE c.email END),(CASE WHEN a.pid = 0 THEN a.subgroup ELSE COALESCE(d.ifirm_name,'Pribadi') END), COALESCE(c.office_ph_code,'')||' '||COALESCE(c.office_ph_nr,''), (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE COALESCE(c.addr_str,c.addr_str1) END),
+				(CASE WHEN a.pid = 0 THEN '' ELSE c.email END),COALESCE(d.ifirm_name,'Pribadi'), COALESCE(c.office_ph_code,'')||' '||COALESCE(c.office_ph_nr,''), (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE COALESCE(c.addr_str,c.addr_str1) END),
 				DATE(a.reg_date),i.locid,f.paket_name
+			)x
+        UNION ALL
+
+      SELECT x.* FROM (
+        SELECT a.name_real as nama_lengkap,a.date_birth as tanggal_lahir,
+        (CASE WHEN a.gender = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END) as jenis_kelamin,
+        a.nik as no_identitas, format_rm(a.pid) as no_rm,'MCU-'||a.mpapid::text as no_reg,
+        a.mobile_nr as no_ponsel, ''::varchar as email, COALESCE(c.ifirm_name,'Pribadi') as pekerjaan,
+        COALESCE(a.ph_code,'')||' '||COALESCE(a.ph_nr,'') as divisi, a.addr_str1 as alamat,
+        '01-01-1970'::DATE as tanggal_registrasi,0 as id_order, 4 as id_cabang,'t'::boolean as is_perjanjian,
+        f.paket_name as nama_paket
+        ,STRING_AGG(' - '||h.module_name,',') as detail_paket
+        FROM mcu_pasien_perusahaan a
+        JOIN mcu_firm b ON (a.mcfid = b.mcfid)
+        JOIN insurance_firm c ON (b.ifirm_id = c.ifirm_id)
+        JOIN mcu_paket f ON (a.mpid = f.mpid)
+        JOIN mcu_paket_d g ON (f.mpid = g.mpid)
+        JOIN mcu_module h ON (g.mmid = h.mmid)
+        GROUP BY a.name_real, a.date_birth, (CASE WHEN a.gender = 'm' THEN 'Laki-laki' ELSE 'Perempuan' END),
+        a.nik,format_rm(a.pid),'MCU-'||a.mpapid::text ,a.mobile_nr,COALESCE(c.ifirm_name,'Pribadi'),
+        COALESCE(a.ph_code,'')||' '||COALESCE(a.ph_nr,''),a.addr_str1,f.paket_name
+      )x
       ) xx";
 //			myprint_r($sql);die();
     $rs = $base->db->Execute($sql, array($start_date,$end_date));
@@ -6302,6 +6325,450 @@ WHERE is_doctor is TRUE {$w_id}";
     $this->send_response($data);
   } /*}}}*/
 
+	function sub_post_mcu_to_registration($base){
+
+  //  $base->db->debug=true;
+
+    $tstamp = date('Y-m-d H:i:s',mktime(date('G'), date('i'), date('s'), $m, $d, $y));
+    $now = date('Y-m-d H:i:s');
+    $create= $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
+    $did = $base->dbGetOne("SELECT did FROM department WHERE dept_code = 'mcu'");
+ 
+    $data = $this->validator(array('mpid'));
+    if (!$data['status']) {
+      $this->send_response(null, $data['message'], false, 400);
+    }
+
+
+    $cek = $this->get_var('mpid');
+//    $cek = array();
+//    $cek[0] = 2013;
+//    $cek[1] = 2022;
+    $base->db->beginTrans();
+    $ok = true;
+
+    if($cek && is_array($cek)) foreach($cek as $k => $v) {
+
+      $ada = $base->dbGetOne("SELECT mpapid FROM mcu_pasien_perusahaan WHERE mpapid = ".$v);
+      if ($ada) {
+        $sq1 = "SELECT c.ifirm_id,a.mcfid,a.mpapid, a.title, a.name_real, a.gender as sex, a.birth_place, a.date_birth, a.addr_str1, a.ph_code, a.ph_nr, a.mobile_nr,
+                      a.mpid, a.doc_id, b.coaid, b.tarif, a.mcfid, b.paket_name ,a.nik, a.divisi, a.bagian,a.pic,a.divisi,a.departmen
+                                              ,a.pid --,a.pic
+              FROM mcu_pasien_perusahaan a, mcu_paket b, mcu_firm c
+              WHERE a.mpid = b.mpid AND a.mcfid = c.mcfid AND a.mpapid = $v";
+      $r1 = $base->dbQuery($sq1);
+      $mcfid =  $r1->fields['mcfid'];
+      $ifirm_id =  $r1->fields['ifirm_id'];
+
+            // MASUKKAN DATA REGISTRASI
+             #$rec2['pid'] = 0;
+             $rec2['pid'] = $r1->fields['pid'];
+             $rec2['doctor_id'] = $r1->fields['doc_id'];
+             $rec2['is_inpatient'] = 'f';
+             $rec2['is_icu'] = 'f';
+             $rec2['is_discharged'] = 'f';
+             $rec2['is_in_dept'] = 'f';
+             $rec2['reg_date'] =  $now;
+             $rec2['create_time'] = $rec2['modify_time'] = $now;
+             $rec2['create_id'] = $rec2['modify_id'] = $create;
+             $rec2['is_perjanjian'] = 'f';
+             $rec2['current_dept_nr'] = $did;
+             $rec2['ifirm_id'] = $ifirm_id;
+             $rec2['nama_bebas'] = $r1->fields['name_real'];
+             $rec2['alamat_bebas'] = $r1->fields['addr_str1'];
+             $rec2['nopeg']=$r1->fields['nik'];
+             $rec2['subgroup']=$r1->fields['divisi'];
+             $rec2['bagian']=$r1->fields['bagian'];
+             $rec2['sex_bebas'] = $r1->fields['sex'];
+             $rec2['lahir_bebas'] = $r1->fields['date_birth'];
+             $rec2['birth_place_bebas'] = $r1->fields['birth_place'];
+             $rec2['ph_code_bebas'] = $r1->fields['ph_code'];
+             $rec2['ph_nr_bebas']= $r1->fields['ph_nr'];
+             $rec2['mobile_nr_bebas'] = $r1->fields['mobile_nr'];
+             $rec2['divisi'] = $r1->fields['divisi'];
+             $rec2['pic'] = $r1->fields['pic'];
+             $rec2['departmen'] = $r1->fields['departmen'];
+             $rec2['title_bebas'] = $r1->fields['title'];
+             //$rec2['pic'] = $r1->fields['pic'];
+
+
+      $sql = "SELECT * FROM regpatient where 1=2";
+      $rs  = $base->dbQuery($sql);
+      $sqli = $base->db->getInsertSql($rs, $rec2);
+
+      if($ok) $ok = $base->dbQuery($sqli);
+      else break;
+
+      // MASUKKAN DATA MCU PASIEN
+      $sqlcurr = "SELECT currval('regpatient_regpid_seq'::text)";
+      $regpidcurr = $base->dbGetOne($sqlcurr);
+
+      $rec3['regpid'] = $regpidcurr;
+      $rec3['mpid']   = $r1->fields['mpid'];
+      $rec3['doc_id'] = $r1->fields['doc_id'];
+      $rec3['create_id'] = $rec3 ['modify_id'] = $create;
+
+      $sql = "SELECT * FROM mcu_pasien where 1=2";
+      $rs  = $base->dbQuery($sql);
+      $sqli = $base->db->getInsertSql($rs, $rec3);
+
+      if($ok) $ok = $base->dbQuery($sqli);
+      else break;
+
+      $fgid = $base->dbgetone("SELECT fgid FROM insurance_firm WHERE ifirm_id=".$ifirm_id);
+      $tarif_mcu = $base->dbgetone("SELECT tarif FROM mcu_paket_tarif WHERE mpid = ".$r1->fields['mpid']." AND fgid = ".$fgid);
+      $tarif_mcu_pengurang = 0;
+
+      // MASUKKAN DETAIL MCU
+      $sqlcurr = "SELECT currval('mcu_pasien_mpaid_seq'::text)";
+      $newmpaid = $base->dbGetOne($sqlcurr);
+
+      $sqd = "SELECT a.doctor_id, b.*
+          FROM mcu_pasien_perusahaan_detail a,
+              mcu_paket_d b
+          WHERE a.mpdid = b.mpdid AND a.mpapid = $v";
+      $rpd = $base->dbQuery($sqd);
+      if(!$rpd->EOF) while(!$rpd->EOF) {
+        if($rpd->fields['mmid']==-1) { # Laboratorium
+          $lab = true;
+          $rec_lab_order['create_id']=$rec_lab_order['modify_id']=$create;
+          $rec_lab_order['doctor_id']= $r1->fields['doc_id'];
+          $rec_lab_order['tester_id']= $rpd->fields['doctor_id'];
+          $rec_lab_order['regpid'] = $regpidcurr;
+          $rec_lab_order['hcid'] = 0; # outpatient
+          $rec_lab_order['mpaid'] = $newmpaid;
+
+          $sql = "SELECT * FROM laboratory_order_chem WHERE 1=2";
+          $res =& $base->dbQuery($sql);
+
+          $sqli = $base->db->getInsertSQL($res, $rec_lab_order);
+          if($ok) $ok = $base->dbquery($sqli);
+          else break;
+
+          if($ok)
+          {
+            // Gets next insert id (locid) for laboratory_order_chem table).
+            $sql = "SELECT currval('laboratory_order_chem_locid_seq'::text)";
+            $newlocid = $base->dbGetOne($sql);
+          }
+
+          // {{{ insert into lab_order_chem_detail
+          // Build insert SQL command for table lab_order_chem_detail.
+          $sql = 'SELECT * FROM laboratory_order_chem_detail WHERE 1 = 2';
+          $res =& $base->dbQuery($sql);
+
+          $sqd = "select a.lpid, a.tarif from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
+          $rd = $base->dbquery($sqd);
+
+          $j=0;
+          $no_urut_lab=1;//add icep 19-08-2014
+          while(!$rd->EOF) {
+            $rec_lab_order_d[$j]['lpid']=$rd->fields['lpid'];
+            $rec_lab_order_d[$j]['harga_rujukan']=$rd->fields['tarif'];
+            $rec_lab_order_d[$j]['is_mcu']='t';
+            $rec_lab_order_d[$j]['create_id']=$rec_lab_order_d[$j]['modify_id']=$create;
+            $rec_lab_order_d[$j]['locid'] = $newlocid;
+            $rec_lab_order_d[$j]['is_bill'] = 't';
+            $rec_lab_order_d[$j]['mpaid'] = $newmpaid;
+            $rec_lab_order_d[$j]['id_parent'] = 1;
+
+            //add icep 20-08-2014, ada no_urut
+            $rec_lab_order_d[$j]['no_urut'] = $no_urut_lab;
+
+            if(is_array($is_cancel) && $is_cancel[$rpd->fields['mmid']][$rd->fields['lpid']]=='t')
+            {
+              $rec_lab_order_d[$j]['persentase_pengurang_tarif']=$persentase_potongan[$rpd->fields['mmid']][$rd->fields['lpid']];
+              $tarif_mcu_pengurang += (($persentase_potongan[$rpd->fields['mmid']][$rd->fields['lpid']]/100) * $rec_lab_order_d[$j]['harga_rujukan']);
+            } else {
+              $tarif_mcu_pengurang += 0;
+            }
+
+            $sqli = $base->db->getInsertSQL($res,$rec_lab_order_d[$j]);
+            if($ok) $ok = $base->dbquery($sqli);
+            else break;
+
+            //ini untuk anak2 nya
+            if($rec_lab_order_d[$j]['lpid'] != '')
+            {
+              $sql_child = "select * from laboratory_param_detail a, laboratory_param b
+                      where a.lpid = b.lpid and a.lpid_parent = ".$rec_lab_order_d[$j]['lpid'];
+              $rs_child = $base->dbquery($sql_child);
+              while(!$rs_child->EOF)
+              {
+                //add icep 20-08-2014, ada no_urut
+                $sqli = "INSERT INTO laboratory_order_chem_detail(locid,lpid_parent,lpid,modify_id,create_id,harga_rujukan,is_cito,is_bill,mpaid,no_urut,id_parent)
+                         VALUES($newlocid,".$rec_lab_order_d[$j]['lpid'].",".$rs_child->fields['lpid'].",
+                                ".$create.",".$create.",0,false,false,".$newmpaid.",".$no_urut_lab.",2)";
+                if($ok) $ok = $base->dbquery($sqli);
+                else break;
+
+                $sql_sub = "select b.lpid, '' AS hasil, a.lpid_urut from laboratory_param_detail a, laboratory_param b where a.lpid = b.lpid AND a.lpid_parent =".$rs_child->fields['lpid']." ORDER BY a.lpid_urut";
+                $rs_sub = $base->dbquery($sql_sub);
+
+                while(!$rs_sub->EOF)
+                {
+                  $sql_sub_sub = "select b.lpid, '' AS hasil from laboratory_param_detail a, laboratory_param b where a.lpid = b.lpid AND a.lpid_parent =".$rs_sub->fields['lpid']." ORDER BY a.lpid_urut";
+                  $rs_sub_sub = $base->dbquery($sql_sub_sub);
+
+                  $nreff_sub = explode('::',$this->_get_nilai_normal2($base,$regpidcurr,$rs_sub->fields['lpid'],$rs_sub->fields['tipe_hasil'],''));
+                  $nilai_normal_sub = $nreff_sub[2];
+
+                  $sqli = "INSERT INTO laboratory_order_chem_detail(locid,lpid_parent,lpid,is_mcu,modify_id,create_id,harga_rujukan,is_cito,is_bill,mpaid,nnormal,no_urut,id_parent)
+                       VALUES($newlocid,".$rs_child->fields['lpid'].",".$rs_sub->fields['lpid'].",'t',".$create.",".$create.",0,'false',false,".$newmpaid.",'".$nilai_normal_sub."',".($j+1).",3)";
+                  if($ok) $ok = $base->dbquery($sqli);
+                  else break;
+
+                  while(!$rs_sub_sub->EOF)
+                  {
+                    $nreff_sub_sub = explode('::',$this->_get_nilai_normal2($base,$regpidcurr,$rs_sub_sub->fields['lpid'],$rs_sub_sub->fields['tipe_hasil'],''));
+                    $nilai_normal_sub_sub = $nreff_sub_sub[2];
+
+                    $sqli = "INSERT INTO laboratory_order_chem_detail(locid,lpid_parent,lpid,is_mcu,modify_id,create_id,harga_rujukan,is_cito,is_bill,mpaid,nnormal,no_urut,id_parent)
+                        VALUES($newlocid,".$rs_sub->fields['lpid'].",".$rs_sub_sub->fields['lpid'].",'t',".$create.",".$create.",0,'false',false,".$newmpaid.",'".$nilai_normal_sub_sub."',".($j+1).",4)";
+                    if($ok) $ok = $base->dbquery($sqli);
+                    else break;
+                    $rs_sub_sub->movenext();
+                  }
+                  $rs_sub->movenext();
+                }
+
+                $rs_child->moveNext();
+              }
+            }
+
+            $j++;
+            $rd->moveNext();
+            $no_urut_lab++;//add icep 19-08-2014
+          }
+
+          //insert into note_patient
+          $note['locid'] = $newlocid;
+          $note['regpid'] = $regpidcurr;
+          $note['pid'] = 0;
+          $note['src'] = 'laboratorium';
+          $note['description'] = 'Order Laboratorium';
+          $note['create_id'] = $note['modify_id'] = $create;
+
+          $cek_ada_konfirmasi = 't' ;//$base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'lab_confirm_rajal_firm'");
+          if($cek_ada_konfirmasi == 't') { # AUTO CONFIRM
+            $recConfirm['is_valid'] = 't';
+            $recConfirm['tgl_konfirm'] = 'NOW()';
+            $recConfirm['konfirm_id'] = $create;
+            $sql = "select * from laboratory_order_chem where locid = $newlocid";
+            $rslab = $base->dbquery($sql);
+            $sqli = $base->db->getUpdateSql($rslab,$recConfirm);
+            if($ok) $ok = $base->dbquery($sqli);
+
+            //KALAU ADA CASE GAGAL INPUT DAN DOUBLE ORDER LAB SYSMEX PAKAI KODINGAN INI YA
+            if($ok){
+              $ok = $base->dbquery($sqli);
+              $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname like '%sysmex_mode%'");
+              if($sysmex_mode == 't')
+              {
+                $wsf = $this->_write_sysmax_file($base, $newlocid, 'NW');
+              }
+            }
+            //KALAU ADA CASE GAGAL INPUT DAN DOUBLE ORDER LAB SYSMEX PAKAI KODINGAN INI YA
+
+            $note['is_closed'] = 't';
+          } else {
+            $note['is_closed'] = 'f';
+          }
+
+          $sql = "select * from note_patient where 1=2";
+          $rslab  = $base->dbQuery($sql);
+          $sqli = $base->db->getInsertSql($rslab,$note);
+          if($ok) $ok = $base->dbquery($sqli);
+
+        } elseif($rpd->fields['mmid']==-2) { # Radiologi
+          $rad=true;
+          $rec_rad_order['create_id']=$rec_rad_order['modify_id']=$create;
+          $rec_rad_order['perujuk_id']=$r1->fields['doc_id'];
+          $rec_rad_order['regpid'] = $regpidcurr;
+          $rec_rad_order['mpaid'] = $newmpaid;
+          $rec_rad_order['tester_id']= $rpd->fields['doctor_id'];
+
+          $sql = 'SELECT * FROM radiologi_order_mst WHERE 1=2';
+          $res =& $base->dbQuery($sql);
+          $sqli = $base->db->getInsertSQL($res, $rec_rad_order);
+          if($ok) $ok = $base->dbquery($sqli);
+
+          if($ok)
+          {
+            // Gets next insert id (romid) for radiologi_order_mst.
+            $sql = "SELECT currval('radiologi_order_mst_romid_seq'::text)";
+            $newromid = $base->dbgetOne($sql);
+          }
+
+          $sql = 'SELECT * FROM radiologi_order WHERE 1=2';
+          $res =& $base->dbQuery($sql);
+
+          $sqd = "select a.rsid, a.tarif from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
+          $rd = $base->dbquery($sqd);
+
+          //B:konsep_nomor_rad
+          $sql_jml = "SELECT a.rgrid,COALESCE(b.jml,0) as jml_order, COALESCE(b.nopem,0) as no_periksa
+                FROM radiologi_setup a
+                          LEFT JOIN (
+                            SELECT b.rgrid,COUNT(b.rgrid) as jml, /*MAX(a.no_pemeriksaan)*/ 0 as nopem FROM radiologi_order a
+            JOIN radiologi_setup b ON (a.rsid = b.rsid)
+            WHERE DATE_PART('year', a.tgl_order) = DATE_PART('year', NOW())
+                              GROUP BY b.rgrid
+                          ) b ON (a.rgrid = b.rgrid)
+                          GROUP BY a.rgrid,COALESCE(b.jml,0), COALESCE(b.nopem,0)
+                          ORDER BY a.rgrid";
+                $rs_jml = $base->dbQuery($sql_jml);
+
+                $urutan = array();
+                while (!$rs_jml->EOF)
+                {
+                    $urutan[$rs_jml->fields['rgrid']] = $rs_jml->fields['no_periksa'];
+                    $rs_jml->MoveNext();
+                }
+          //E:konsep_nomor_rad
+
+          $j=0;
+          while(!$rd->EOF) {
+            $cek_group = $base->dbGetOne("SELECT y.rgrid FROM radiologi_setup y WHERE y.rsid=".$rd->fields['rsid']);
+                  $urutan[$cek_group] = ($urutan[$cek_group]==0) ? 1 : $urutan[$cek_group]+1;
+
+            $rec_rad_order_d[$j]['rsid']=$rd->fields['rsid'];
+            $rec_rad_order_d[$j]['tarif']=$rd->fields['tarif'];
+            $rec_rad_order_d[$j]['is_mcu']='t';
+            $rec_rad_order_d[$j]['tester_id']= $rpd->fields['doctor_id'];
+            $rec_rad_order_d[$j]['create_id']=$rec_rad_order_d[$j]['modify_id']=$create;
+            $rec_rad_order_d[$j]['romid'] = $newromid;
+            $rec_rad_order_d[$j]['regpid'] = $regpidcurr;
+            $rec_rad_order_d[$j]['hcid']=0;
+            $rec_rad_order_d[$j]['mpaid']=$newmpaid;
+            $rec_rad_order_d[$j]['no_pemeriksaan'] = $urutan[$cek_group]; //konsep_nomor_rad
+
+            if(is_array($is_cancel) && $is_cancel[$rs->fields['mmid']][$rd->fields['rsid']]=='t') {
+              $rec_rad_order_d[$j]['persentase_pengurang_tarif']=$persentase_potongan[$rpd->fields['mmid']][$rd->fields['rsid']];
+              $tarif_mcu_pengurang += (($persentase_potongan[$rpd->fields['mmid']][$rd->fields['rsid']]/100) * $rec_rad_order_d[$j]['tarif']);
+            } else {
+              $tarif_mcu_pengurang += 0;
+            }
+
+            $sqli = $base->db->getInsertSQL($res,$rec_rad_order_d[$j]);
+            if($ok) $ok = $base->dbquery($sqli);
+            else break;
+
+            $j++;
+            $rd->moveNext();
+          }
+
+          # Di pakai jika tidak ada konfirmasi di bagian radiologi
+          $cek_ada_konfirmasi = 't';//$base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_rajal_firm'");
+          if($cek_ada_konfirmasi == 't') {
+            $recConfirm['is_valid'] = 't';
+            $sql = "select * from radiologi_order_mst where romid = $newromid";
+            $rsrad = $base->dbquery($sql);
+            $sqli = $base->db->getUpdateSql($rsrad,$recConfirm);
+            if ($ok) $ok = $base->dbQuery($sqli);
+            $data['is_closed'] = 't';
+          }else{
+            $data['is_closed'] = 'f';
+          }
+
+          //insert into note_patient
+          $data['pid'] = 0;
+          $data['create_id'] = $data['modify_id'] = $create;
+          $data['src'] = 'Radiologi';
+          $data['description'] = 'Radiologi Test Order';
+          $data['regpid'] = $regpidcurr;
+          $data['romid'] = $newromid;
+
+          $sql = 'SELECT * FROM note_patient WHERE 1=2';
+          $rsrad  = $base->dbQuery($sql);
+          $sqli = $base->db->getInsertSql($rsrad, $data);
+          if($ok) $ok = $base->dbQuery($sqli);
+
+        } else { # equipment & treatment
+          if($is_cancel[$rpd->fields['mmid']]=='t') {
+            $rec_mcu_dok[$i]['persentase_pengurang_tarif'] = $persentase_potongan[$rpd->fields['mmid']];
+            $tarif_mcu_pengurang += (($persentase_potongan[$rpd->fields['mmid']]/100) * $rpd->fields['tarif']);
+          } else {
+            $tarif_mcu_pengurang += 0;
+          }
+
+          $rec_mcu_dok[$i]['mpdid']=$rpd->fields['mpdid'];
+          $rec_mcu_dok[$i]['doctor_id'] = $rpd->fields['doctor_id'] == '0' || $rpd->fields['doctor_id'] == '' ? 1 : $rpd->fields['doctor_id'];
+          $rec_mcu_dok[$i]['create_id'] = $rec_mcu_dok[$i]['modify_id'] = $create;
+          $rec_mcu_dok[$i]['regpid']=$regpidcurr;
+          $rec_mcu_dok[$i]['mpaid']=$newmpaid;
+
+          //{{{ insert into mcu_dokter
+          $sql="SELECT * FROM mcu_dokter WHERE 1=2";
+          $rsdet=$base->dbquery($sql);
+
+          $sql = $base->db->getInsertSQL($rsdet, $rec_mcu_dok[$i]);
+          if($ok) $ok = $base->dbquery($sql);
+        }
+
+        $rpd->moveNext();
+
+      }
+
+      // MASUKKAN KE BILL
+      $rec_bpr['regpid']      = $regpidcurr;
+      $rec_bpr['bphid']       = 32;
+      $rec_bpr['bill_id']     = $newmpaid;
+      $rec_bpr['base_id']     = $r1->fields['mpid'];
+      $rec_bpr['amount']      = $tarif_mcu - $tarif_mcu_pengurang;
+      $rec_bpr['real_amount']   = $tarif_mcu - $tarif_mcu_pengurang;
+      $rec_bpr['sales_rs']    = $tarif_mcu - $tarif_mcu_pengurang;
+      $rec_bpr['sales_rs_orig']   = $tarif_mcu - $tarif_mcu_pengurang;
+      $rec_bpr['numcount']    = 1;
+      $rec_bpr['description']   = $r1->fields['paket_name']."(MCU)";
+      $rec_bpr['modify_id']     = $create;
+      $rec_bpr['create_id']     = $create;
+      $rec_bpr['paket_id']    = $r1->fields['mpid'];
+
+      # Account
+      $coaid_header = $r1->fields['coaid'];
+      $rec_bpr['coaid'] = $coaid_header;
+
+      $sql = "SELECT * FROM bill_patient_row WHERE 1=2";
+      $rs_bpr = $base->dbQuery($sql);
+      $sqli = $base->db->getInsertSql($rs_bpr,$rec_bpr);
+      #echo $sqli . '<br>';
+      if($ok) $ok = $base->dbQuery($sqli);
+      else break;
+
+      $rec_mcf['mcfid'] = $r1->fields['mcfid'];
+      $rec_mcf['regpid'] = $regpidcurr;
+      $sql = "SELECT * FROM mcu_firm_d WHERE 1=2";
+      $rs  = $base->dbquery($sql);
+      $sqli = $base->db->getInsertSQL($rs, $rec_mcf);
+      if($ok) $ok = $base->dbQuery($sqli);
+      else break;
+
+      # HAPUS MCU PASIEN PERUSAHAAN
+      $sqli = "DELETE FROM mcu_pasien_perusahaan WHERE mpapid = $v";
+      if($ok) $ok = $base->dbQuery($sqli);
+      else break;
+      }else{
+
+      }
+    }
+
+    if (!$ok || $base->db->debug){
+        $errmsg = $base->db->errorMsg();
+        $base->db->rollbackTrans();
+
+        $data['status'] = 'failed';
+        $data['message'] = 'ERROR';
+        die(json_encode($data));
+        $this->send_response($data);
+
+    } else {
+        $data['status'] = 'success';
+        $data['message'] = 'OK';
+        $base->db->commitTrans();
+    }
+    #$base->kcfg['soft_error'] = false;
+	}
 
 	function send_response($data = null, $message = 'OK', $status = true, $status_code = 200) /*{{{*/
 	{
