@@ -29991,13 +29991,13 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     $base->db->beginTrans();
 
-    $ok = $base->dbQuery("INSERT INTO gl_trans ( DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATE, OTHER_CODE, OTHER_TEXT ) VALUES ( 'DP Purchasing SUPP.INV#{$invoice} F.PAJAK#{$faktur_pajak}', '$tgl_dp', $user_id, $user_id, 'f', 88, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp, '$tgl_faktur_pajak', '$invoice', '$faktur_pajak')");
+    $ok = $base->dbQuery("INSERT INTO gl_trans ( DESCRIPTION, TRANS_DATE, MODIFY_ID, CREATE_ID, IS_POSTED, GTTID, CURR_RATE, GCID, GLSTATUS, RECURRING_NOTE, COID, REFF_NAME, OTHER_VALUE, OTHER_DATE, OTHER_CODE, OTHER_TEXT ) VALUES ( 'DP Purchasing SUPP.INV#{$invoice} F.PAJAK#{$faktur_pajak} {$keterangan}', '$tgl_dp', $user_id, $user_id, 'f', 88, $curr_rate, $gcid, 3, '$keterangan', $coid, '', $ppn_rp, '$tgl_faktur_pajak', '$invoice', '$faktur_pajak')");
 
     $nominal_curr = ($gcid==1)?0:$nominal;
     $nominal = ($gcid==1)?$nominal:$nominal*$curr_rate;
     if($ok)
       $ok = $base->dbQuery("INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate) VALUES 
-           ('".$kode_po."',currval('gl_trans_gltid_seq'), $coaid_dp, ".$nominal.",".$nominal_curr.",'DP Purchasing PO#".$kode_po." SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak."',$user_id, $user_id, '$tgl_dp',  $coid, 88, 1, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+           ('".$kode_po."',currval('gl_trans_gltid_seq'), $coaid_dp, ".$nominal.",".$nominal_curr.",'DP Purchasing PO#".$kode_po." SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." ".$keterangan."',$user_id, $user_id, '$tgl_dp',  $coid, 88, 1, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
 
     
     if($ppn_rp>0){
@@ -30010,7 +30010,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
         if($ok)
           $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code,GLTID, COAID, DEBET, DEBET_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE,  COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate) VALUES 
-           ( '$kode_po', currval('gl_trans_gltid_seq'), $coaid_ppn, $ppn_rp, $ppn_rp_curr, 'DP Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPN', $user_id, $user_id, '$tgl_dp', $coid, 88, 2, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
+           ( '$kode_po', currval('gl_trans_gltid_seq'), $coaid_ppn, $ppn_rp, $ppn_rp_curr, 'DP Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." PPN ".$keterangan."', $user_id, $user_id, '$tgl_dp', $coid, 88, 2, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate)");
     }
 
     
@@ -30050,7 +30050,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     if($ok)
       $ok = $base->dbQuery("INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, CREDIT, CREDIT_CURR, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, COID, GTTID, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT,curr_rate, log_data, subid, other_id) VALUES 
-       ('$kode_po',currval('gl_trans_gltid_seq'), $coaid_credit, $total, $total_curr, 'DP Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." KAS/BANK', $user_id, $user_id, '$tgl_dp', $coid, 88, 3, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate, '$nomor',$id_bank, $paytype)");
+       ('$kode_po',currval('gl_trans_gltid_seq'), $coaid_credit, $total, $total_curr, 'DP Purchasing SUPP.INV#".$invoice." F.PAJAK#".$faktur_pajak." KAS/BANK ".$keterangan."', $user_id, $user_id, '$tgl_dp', $coid, 88, 3, '$tgl_faktur_pajak', '$invoice', '', $ppn_rp, $gcid, 'f', '$faktur_pajak',$curr_rate, '$nomor',$id_bank, $paytype)");
 
 
     if($ok)
