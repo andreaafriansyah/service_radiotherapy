@@ -4283,18 +4283,18 @@ class MasterData extends Modules
   
       $tpl->defineDynamicBlock('row');
   
-      $sql = "SELECT *, COALESCE(a.urutan, 0) AS urutan, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0 
-        ,COALESCE(
-                (SELECT STRING_AGG(b.description, ', ') 
-                 FROM askep_provider_module apm 
-                 JOIN appsubmodule b ON apm.asmid = b.asmid 
-                 WHERE apm.alid = a.alid),
-                'All'
-            ) AS nama_provider, c.wgid AS apid
-        FROM askep_list a LEFT JOIN askep_kategori b ON (a.akid=b.akid) 
-        LEFT JOIN web_group c ON (a.apid=c.wgid)
-        WHERE is_form_builder='t'
-        ORDER BY a.urutan ASC, a.listname ASC";
+      $sql = "SELECT a.*, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0,
+			COALESCE(STRING_AGG(DISTINCT d.description, ', '), 'All') AS nama_provider, c.wgid AS apid, 
+			a.listname, adl.alid AS is_used
+		FROM askep_list a 
+		LEFT JOIN askep_kategori b ON a.akid = b.akid 
+		LEFT JOIN web_group c ON a.apid = c.wgid
+		LEFT JOIN askep_provider_module apm ON a.alid = apm.alid
+		LEFT JOIN appsubmodule d ON apm.asmid = d.asmid
+		LEFT JOIN askep_data_list adl ON a.alid = adl.alid
+		WHERE is_form_builder = 't'
+		GROUP BY a.alid, a.urutan, a.modify_time, c.wgid, a.listname, adl.alid
+		ORDER BY a.urutan ASC, a.listname ASC";
       $rs = $base->dbquery($sql);
   
       $row_count = 0;
@@ -4305,8 +4305,7 @@ class MasterData extends Modules
         $status = $rs->fields['is_valid'] == 't' ? 'Enabled' : 'Disabled';
         $trcolor = ($rs->fields['is_active'] == 't') ? '' : 'background-color: #f1c8c8;';
 		$active_status = ($rs->fields['is_active'] == 't') ? 't' : 'f'; 
-    	$isUsed = $base->dbGetone("SELECT alid FROM askep_data_list WHERE alid = '{$rs->fields['alid']}'");
-    	$isUsedStatus = ($isUsed == "") ? 'f' : 't'; 
+    	$isUsedStatus = ($rs->fields['is_used'] == "") ? 'f' : 't'; 
 
 		if ($isUsedStatus == 't') {
 			$trcolor = 'background-color: #baefff';
