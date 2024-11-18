@@ -42061,6 +42061,279 @@ $tpl->assign(array(
                 ob_end_flush();
         }/*}}}*/
 
+		function sub_general_consent($base)
+		{
+			//$base->db->debug = true;
+			$is_print = $this->get_var('is_print');
+			$is_excel = $this->get_var('is_excel');
+			$regpid = $this->get_var('regpid');
+			$regpid_asal = $this->get_var('regpid_asal');
+			$is_ranap = $this->get_var('is_ranap');
+			$pid = $this->get_var('pid');
+
+			$has_general_consent = false;
+
+			if ($is_print === 't') {
+				$tpl = $this->get_general_consent_print_template($base);
+			} else {
+				$tpl = $this->get_general_consent_template($base);
+				$has_general_consent = $base->dbGetOne("SELECT TRUE FROM general_consent WHERE regpid = {$regpid}");
+			}
+
+			$dp = new dateparse;
+			$rs  = $base->dbQuery("SELECT * FROM general_consent WHERE regpid = " . ($regpid_asal ?: $regpid));
+
+			$sql_person = "SELECT a.name_real,a.title,a.pid,date(a.date_birth)as tgl_lahir,CASE WHEN a.sex='m' THEN 'Laki-Laki' ELSE 'Perempuan' END as js,a.ph_nr,
+				c.class_name,c.hbid,b.ifirm_id,age(a.date_birth) as umur,b.ifirm_id, get_name(b.doctor_id) as dokter,c.room_prefix
+				FROM person a
+				LEFT JOIN regpatient b ON a.pid=b.pid
+				LEFT JOIN vhotel_bed c ON c.hbid=b.current_bed_nr WHERE b.regpid = {$regpid}";
+			$person = $base->dbQuery($sql_person);
+
+			$data = json_decode($rs->fields['data']);
+			$tpl->assign(array(
+				'mode' => $has_general_consent ? 'edit' : 'add',
+				'VPID' => $pid,
+				'RELPATH' => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
+				'VNAMA' => $person->fields['name_real'],
+				'VDOKTER' => $person->fields['dokter'],
+				'VREGPID' => $regpid,
+				'CBPERAWATT' => $cb_perawat,
+				'VNORM' => $this->get_medical_record_id($person->fields['pid']),
+				'VTGLLHR' => $dp->isodate2string($person->fields['tgl_lahir']),
+				'VJENIS_KELAMIN' =>$person->fields['js'],
+				'VBED' => $person->fields['room_prefix'],
+				'VCLASS' => $person->fields['class_name'],
+				'VNOTELP' => $person->fields['ph_nr'],
+				'VJNPASIEN' => !empty($person->fields['ifirm_id']) ? 'Tidak' : 'Ya',
+				'VUMUR' => str_replace('years','tahun', str_replace('mons','bulan', str_replace('days','hari',$person->fields['umur']))),
+				'VPENJAMIN' => !empty($rs->fields['penjamin']) ? 'Tidak' : 'Ya',
+				'TITLE' => 'General Coscent Pasien Rawat Inap',
+				'CMD' => $this->get_var('cmd'),
+				'NAMA_RS' => $base->dbGetOne("SELECT data FROM configs WHERE confname='company_name'"),
+				'LOGO' => $base->dbGetOne("SELECT data FROM configs WHERE confname='logo_print'"),
+				'REGPID' => $regpid,
+				'PID' => $pid,
+				'nama1' => $data->nama1,
+				'nama2' => $data->nama2,
+				'hub1' => $data->hub1,
+				'tanggal' => $data->tanggal,
+				'pukul' => $data->pukul,
+				'hub2' => $data->hub2,
+
+				'medical_treatment_state' => $data->medical_treatment == 't' ? 'checked' : '',
+				'information_release_state' => $data->information_release == 't' ? 'checked' : '',
+				'patient_rights_state' => $data->patient_rights == 't' ? 'checked' : '',
+				'security_state' => $data->security == 't' ? 'checked' : '',
+				'beliefs_state' => $data->beliefs == 't' ? 'checked' : '',
+				'foodies_belief_yes_state' => $data->foodies_belief == 't' ? 'checked' : '',
+				'foodies_belief_no_state' => $data->foodies_belief == 'f' ? 'checked' : '',
+				'visitor_belief_yes_state' => $data->visitor_belief == 't' ? 'checked' : '',
+				'visitor_belief_no_state' => $data->visitor_belief == 'f' ? 'checked' : '',
+				'other_belief' => $data->other_belief,
+				'hospital_services_fees_state' => $data->hospital_services_fees == 't' ? 'checked' : '',
+				'spiritual_state' => $data->spiritual == 't' ? 'checked' : '',
+				'satusehat_general_consent_state' => $data->satusehat_general_consent == 't' ? 'checked' : '',
+				'unable_to_change_registration_type_state' => $data->unable_to_change_registration_type == 't' ? 'checked' : '',
+				'charge_for_second_insurance_state' => $data->charge_for_second_insurance == 't' ? 'checked' : '',
+				'apology_for_inconvinience_during_treatment_period_state' => $data->apology_for_inconvinience_during_treatment_period == 't' ? 'checked' : '',
+				'petugas' => ($data->petugas) ? $data->petugas : $base->dbGetone("SELECT name_real FROM person WHERE pid=".$this->S['userdata']->pid),
+				'keluarga' => $data->keluarga,
+				'VTGL' => ($rs->fields['create_time'] == '') ? date('d M Y') : date('d M Y', strtotime($rs->fields['create_time'])),
+				'VPKL' => ($rs->fields['create_time'] == '') ? date('H:i') : date('H:i', strtotime($rs->fields['create_time'])),
+				'diagnosa_pentablet'  => $rs->fields['ttd_pentablet'],
+				'DISTTDPEN'     => $rs->fields['ttd_pentablet'] == "" ? '' : 'none',
+				'DISTTD'      => $rs->fields['ttd_pentablet'] == "" ? 'none' : '',
+				'nurse_diagnosa_pentablet'  => $rs->fields['nurse_ttd_pentablet'],
+				'DISTTDPENNURSE'      => $rs->fields['nurse_ttd_pentablet'] == '' ? '' : 'none',
+				'DISTTDNURSE'     => $rs->fields['nurse_ttd_pentablet'] =="" ? 'none' : '',
+				'nurse_diagnosa_pentablet'  => $rs->fields['nurse_ttd_pentablet'],
+				'SRC_IMAGE_TTD'   => $rs->fields['ttd_pentablet'],
+				'SRC_IMAGE_TTD_NURSE'   => $rs->fields['nurse_ttd_pentablet'],
+				'ttd_petugas_name'  => $data->ttd_petugas_name,
+				'ttd_pas_name'    => $data->ttd_pas_name,
+			));
+
+			$this->tpl = $tpl;
+		}
+
+		function get_general_consent_print_template($base)
+		{
+			return $base->_get_tpl('general_consent_prn.html');
+		}
+
+		function get_general_consent_template($base)
+		{
+			$pid = $this->get_var('pid');
+			$regpid = $this->get_var('regpid');
+
+			$tpl = $base->_get_tpl('general_consent.html');
+
+			$tpl->defineDynamicBlock(array('row'));
+
+			$general_consent_query = "SELECT t.regpid, t.pid, t.create_time as create1,
+					r.create_time as create2, r.no_reg,
+					p.name_real as user_input,
+					d.name_formal as department
+				FROM general_consent t 
+				LEFT JOIN regpatient r ON (t.regpid = r.regpid)
+				LEFT JOIN person p ON p.pid = t.create_id
+				LEFT JOIN department d ON d.did = r.current_dept_nr
+				WHERE t.pid = {$pid}
+				ORDER BY t.create_time DESC";
+
+			$tera = new TeraNavbar($base);
+			$tera->show_page_num = true; //ngga ada nomor halaman biar querynya cepat ...
+
+			$general_consents = $tera->Execute($general_consent_query,5,5);
+
+			if($general_consents->EOF){
+				$tpl->assign(array(
+					'row' => '<td colspan="5" align="center">Data Tidak Ditemukan</td>',
+					'PREVNEXT' => $base->getlang(''),
+				));
+			}
+
+			foreach($this->P as $key => $value)
+			{
+				$add_link .= "&".$key."=".$value;
+			}
+
+			$link = "&".$add_link;
+			global $QUERY_STRING;
+			$QUERY_STRING = $link;
+			$navigationLinks = "";
+			$links = $tera->getlinks("all", "on");
+
+			foreach ($links?:array() as $index => $teraLink) {
+				$navigationLinks .= $links[$index] . "&nbsp;&nbsp;";
+			}
+
+			if ($is_excel == 1) {
+				$tpl->assign('PREVNEXT',"");
+			} else {
+				$tpl->assign('PREVNEXT',$navigationLinks);
+			}
+
+			$no = ($this->get_var('row') * 5) + 1;
+			while (!$general_consents->EOF) {
+				$tpl->assignDynamic("row",array(
+					'NO' => $no++,
+					'VTGL_REG' => date('d-m-Y H:i:s',strtotime($general_consents->fields['create2'])),
+					'VREG' => $general_consents->fields['no_reg'].' - '.$general_consents->fields['department'],
+					'VTGL_INPUT' => date('d-m-Y H:i:s',strtotime($general_consents->fields['create1'])),
+					'VUSER' => $general_consents->fields['user_input'],
+					'V_REGPID_ASAL' => $general_consents->fields['regpid'],
+				));
+
+				$tpl->parseConcatDynamic("row");
+				$general_consents->MoveNext();
+			}
+
+			return $tpl;
+		}
+
+		function sub_general_consent_act($base) /*{{{*/
+		{
+error_reporting(-1);
+ini_set('display_errors', 1);
+error_reporting(E_ALL & ~E_NOTICE);
+
+			// $base->db->debug = true;
+
+			$regpid = $this->get_var('regpid');
+			$pid = $this->get_var('pid');
+			$mode = $this->get_var('mode');
+			$satusehatGeneralConcern = $this->get_var('satusehat_general_consent');
+
+			$data_post = json_encode($_POST);
+
+			$base->db->beginTrans();
+
+			$rec['regpid']  = $regpid;
+			$rec['data'] = $data_post;
+			$rec['pid']  = $pid;
+			$rec['create_id'] = $this->S['userdata']->pid;
+			$rec['create_time'] = 'now()';
+			$rec['nurse_ttd_pentablet'] = $this->get_var('paraf_2');
+			$rec['ttd_pentablet'] = $this->get_var('paraf_1');
+
+			$sql = "SELECT * FROM general_consent WHERE TRUE LIMIT 1";
+			$method = "GetInsertSQL";
+
+			if($mode == 'edit') {
+				$sql = "SELECT * FROM general_consent WHERE regpid = {$regpid}";
+				$method = "GetUpdateSQL";
+			}
+
+			$rs  = $base->dbQuery($sql);
+			$newsql = $base->db->{$method}($rs, $rec);
+			$ok = $base->dbQuery($newsql);
+
+			$satusehatServiceUrl = $base->dbGetOne("SELECT data from configs_rs where confname = 'satusehat_service_url'");
+			$token = $this->generateSatusehatServiceToken($base);
+			$client = curl_init();
+			curl_setopt_array($client, array(
+				CURLOPT_URL => $satusehatServiceUrl . '/api/send/consent',
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_HTTPHEADER => array(
+					"Accept: application/json",
+					"Content-Type: application/json",
+					"Authorization: Bearer {$token}",
+				),
+				CURLOPT_POST => false,
+				CURLOPT_CUSTOMREQUEST => 'POST',
+				CURLOPT_POSTFIELDS => json_encode(array(
+					'pid' => $pid,
+					'consent' => $satusehatGeneralConcern == 't' ? 1 : 0,
+					'petugas' => $this->S['userdata']->real_name,
+				)),
+				CURLOPT_CONNECTTIMEOUT => 10, // Limit 10 Detik
+				CURLOPT_TIMEOUT => 10, // Limit 10 Detik
+			));
+
+			$response = curl_exec($client);
+			if (curl_errno($client)) {
+				$error = '<script>alert("Berhasil menyimpan data, namun gagal terhubung dengan satusehat")</script>';
+			}
+
+			curl_close($client);
+
+			if ($base->db->debug || !$ok) {
+				echo "<pre>";
+				myprint_r($rec);
+				echo "</pre>";
+				$base->db->rollBackTrans();
+				die();
+			}
+
+			$base->db->commitTrans();
+
+			die("<script>window.location.replace('?mod=patient_noheader&cmd=general_consent&regpid=$regpid&pid=$pid&from=$from&page=$page&".MYSID."');</script>");
+		} /*}}}*/
+
+		function generateSatusehatServiceToken($base)
+		{
+			list($__, $key) = explode(':', $base->kcfg['key']);
+			$key = base64_decode($key);
+			$encryptedPass = $base->dbGetOne("SELECT login_pass from web_users where login_name = '{$this->S['userdata']->login_name}'");
+			$auth = "{$this->S['userdata']->login_name}:{$encryptedPass}";
+
+			if (function_exists('openssl_random_pseudo_bytes')) {
+				$iv = openssl_random_pseudo_bytes(16);
+			} else {
+				$iv = mcrypt_create_iv(16);
+			}
+
+			if (function_exists('openssl_encrypt')) {
+				$encrypted = openssl_encrypt($auth, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
+			} else {
+				$encrypted = mcrypt_encrypt(MCRYPT_RIJNDAEL_128, $key, $auth, MCRYPT_MODE_CBC, $iv);
+			}
+
+			return base64_encode($iv . $encrypted);
+		}
+
 		function sub_check_use_db_mirror($base) /*{{{*/
 		{
 			$json['use_db_mirror'] = $this->_check_use_db_mirror($base);

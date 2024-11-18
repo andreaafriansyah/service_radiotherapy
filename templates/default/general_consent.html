@@ -1,0 +1,382 @@
+<!-- B: general_consent.html-->
+<script type="text/javascript">
+	$(document).ready(function () {
+		$(document).off('click', '#CreateTTD').on('click', '#CreateTTD', function () {
+			var id = $(this).attr('data-id');
+
+			ttd_paraf(id);
+		});
+
+		var is_ttd = $('form[class="forms smart-form"]').attr('data-ttd');
+
+		if (is_ttd == "yes") {
+			if (typeof SetTTD == 'function') {
+				// function_name is a function
+				SetTTD();
+			} else {
+				// do not exist
+			}
+		}
+	});
+
+	function ttd_paraf(id) {
+		var pid = '{PID}';
+		var regpid = '{REGPID}';
+
+		PopupCenter('index.php?mod=ttd_pentablet_2&cmd=ttd_pentablet_2&jenis=' + id + '&pid=' + pid + '&regpid=' + regpid, 'pop', 800, 400);
+	}
+
+	function tampil_ttd_2(x, y) {
+		$('#back_img_' + x).text('');
+		$('#back_img_' + x).css('display', 'none');
+		$("#paraf_" + x).val(y);
+		$("#image_paraf_" + x).css("display", "");
+		$("#image_paraf_" + x).attr("src", "" + y + "");
+	}
+
+	function SetTTD() {
+		$('input[data-name="paraf"]').each(function () {
+			var id = $(this).attr('data-id');
+			var ttd = $(this).val();
+			var def = 'paraf';
+			if (ttd == '') {
+				$('#back_img_' + id).text(def);
+				$('#back_img_' + id).css({ "display": "", "font-style": "italic", "width": 200, "height": 100, "text-align": "center" });
+				$('#image_paraf_' + id).css('display', 'none');
+			} else {
+				$('#back_img_' + id).text('');
+				$('#back_img_' + id).css('display', 'none');
+				$('#image_paraf_' + id).css('display', '');
+				$('#image_paraf_' + id).attr("src", "" + ttd + "");
+			}
+		});
+	}
+
+	function PopupCenter(url, title, w, h) {
+		var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+		var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+		var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+		var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+		var left = ((width / 2) - (w / 2)) + dualScreenLeft + 100;
+		var top = ((height / 2) - (h / 2)) + dualScreenTop + 100;
+
+		var newWindow = window.open(url, title, 'scrollbars=yes, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left);
+
+		if (window.focus) newWindow.focus();
+	}
+</script>
+<style type="text/css">
+	form {
+		border: unset;
+		background-color: unset;
+	}
+
+	form tbody {
+		border: 2px solid #ccc;
+	}
+
+	form table td.label {
+		background: #f1f1f1;
+		color: black;
+	}
+
+	form table th {
+		border: 1px solid #ccc;
+		border-bottom-color: #ccc;
+		border-bottom: 2px solid #ccc;
+		background: #f1f1f1;
+		color: black;
+	}
+
+	ul {
+		list-style: disc;
+		padding-left: 16px;
+	}
+
+	ol {
+		list-style: decimal;
+		padding-left: 16px;
+	}
+</style>
+
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/smartadmin-production-plugins.min.css">
+<style type="text/css">
+	.txt-sajo {
+		border: 0px !important;
+		border-bottom: 1px dotted !important;
+	}
+</style>
+
+<div class="general-container">
+	<form class="forms smart-form" data-ttd="yes" name="frm" id="frm"
+		action="?mod=patient_noheader&cmd=general_consent_act&regpid={REGPID}&pid={PID}&mode={mode}&{SID}"
+		method="post">
+		<header>General Consent</header>
+		<table class="typ1 strp" width="100%">
+			<thead>
+				<tr>
+					<th>No</th>
+					<th>Tanggal Registrasi</th>
+					<th>Registrasi</th>
+					<th>Tanggal Input</th>
+					<th>User Input</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{NO}</td>
+					<td>{VTGL_REG}</td>
+					<td><a href="index.php?mod=patient_noheader&cmd={CMD}&pid={VPID}&regpid={REGPID}&regpid_asal={V_REGPID_ASAL}">{VREG}</a></td>
+					<td>{VTGL_INPUT}</td>
+					<td>{VUSER}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="5" class="paging">{PREVNEXT}</td>
+				</tr>
+			</tfoot>
+		</table>
+
+		<div class="listing">
+			<table width="100%" class="typ1 bdr">
+				<tr>
+					<td class="">Tanggal</td>
+					<td>
+						<input type="text" style="width: 30% ; float: left;" id="tanggal" name="tanggal" readonly value="{tanggal}">
+						<img style="float: left;" width="16" src="images/date_picker.gif" onclick="return showCalendar('tanggal', 'dd/mm/y')" id="tanggal">
+					</td>
+					<td class="" align="right">Pukul</td>
+					<td><input type="text" name="pukul" value="{pukul}" style="width: 50px" placeholder="00:00"></td>
+				</tr>
+				<tr>
+					<th style="text-align: center;" width="5%">No</th>
+					<th style="text-align: center;" width="20%">Materi Penjelasan</th>
+					<th style="text-align: center;" width="50%">Isi Materi</th>
+					<th style="text-align: center;" width="25%">Beri Tanda ( &radic; )</th>
+				</tr>
+				<tr>
+					<td>1</td>
+					<td>PERSETUJUAN UNTUK TINDAKAN MEDIS</td>
+					<td>
+						<p>Saya menyetujui dan bersedia dilakukan :</p>
+						<ul>
+							<li>Pemeriksaan yang meliputi pemeriksaan radiologi, pemeriksaan laboratorium, tanda-tanda vital, serta pemeriksaan fisik lain yang diperlukan.</li>
+							<li>Pemberian obat dan tindakan keperawatan kolaboratif lain yang diperlukan dalam proses pengobatan.</li>
+							<li>Tindakan rehabilitasi medis lain yang diperlukan. Saya telah mengetahui bahwa pengobatan maupun tindakan lain yang berisiko tinggi akan dijelaskan kepada saya dan saya bersedia memberikan persetujuan tertulis jika diperlukan</li>
+						</ul>
+					</td>
+					<td align="center"><input type="checkbox" name="medical_treatment" value="t" {medical_treatment_state}></td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>PELEPASAN INFORMASI</td>
+					<td>
+						<ul>
+							<li>Memberikan wewenang kepada rumah sakit untuk memberikan informasi tentang diagnosis, hasil pelayanan dan pengobatan bila diperlukan untuk memproses klaim asuransi/perusahaan dan/atau lembaga pemerintah.</li>
+							<li>Memberikan wewenang kepada rumah sakit untuk memberikan informasi tentang diagnosis, hasil pelayanan dan pengobatan saya kepada :
+								<ol>
+									<li>
+										<input type="text" style="width: 20%" name="nama1" value="{nama1}">
+										hubungan dengan pasien
+										<input type="text" style="width: 20%" name="hub1" value="{hub1}">
+									</li>
+									<li>
+										<input type="text" style="width: 20%" name="nama2" value="{nama2}">
+										hubungan dengan pasien
+										<input type="text" style="width: 20%" name="hub2" value="{hub2}">
+									</li>
+								</ol>
+							</li>
+						</ul>
+					</td>
+					<td align="center"><input type="checkbox" name="information_release" value="t" {information_release_state}></td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>HAK DAN KEWAJIBAN PASIEN</td>
+					<td>Terlampir dalam (<i>FRM.Revisi.02.01/07/2019.</i> <b>RM 6.7</b>)</td>
+					<td align="center"><input type="checkbox" name="patient_rights" value="t" {patient_rights_state}></td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>KEAMANAN</td>
+					<td>Memberikan wewenang kepada rumah sakit untuk memberikan informasi {NAMA_RS} tidak memperkenankan membawa barang-barang berharga yang tidak diperlukan (seperti : perhiasan, barang elektronik, dll) dan rumah sakit tidak bertanggung jawab atas kerusakan atau kehilangan barang-barang tersebut. </td>
+					<td align="center"><input type="checkbox" name="security" value="t" {security_state}></td>
+				</tr>
+				<tr>
+					<td>5</td>
+					<td>KEYAKINAN DAN NILAI YANG DIANUT</td>
+					<td>
+						<p>Saya memiliki keyakinan dan nilai yang dianut .(Sebutkan bila ada) :</p>
+						<ul>
+							<li>
+								Makanan tertentu &nbsp;&nbsp;&nbsp;&nbsp;
+								<input type="radio" name="foodies_believe" value="t" {foodies_belief_yes_state}> Ya
+								<input type="radio" name="foodies_belief" value="f" {foodies_belief_no_state}> Tidak
+							</li>
+							<li>
+								Menerima kunjungan
+								<input type="radio" name="visitor_belief" value="t" {visitor_belief_yes_state}> Ya
+								<input type="radio" name="visitor_belief" value="f" {visitor_belief_no_state}> Tidak
+							</li>
+							<li>Lainnya <input type="text" name="other_belief" value="{other_belief}"></li>
+						</ul>
+					</td>
+					<td align="center"><input type="checkbox" name="beliefs" value="t" {beliefs_state}></td>
+				</tr>
+				<tr>
+					<td>6</td>
+					<td>PENJELASAN BIAYA PELAYANAN RUMAH SAKIT</td>
+					<td>
+						<ul>
+							<li>Saya telah dijelaskan tentang perkiraan biaya sesuai dengan kelas perawatan dan tindakan.</li>
+							<li>Saya (pasien) / keluarga pasien setuju untuk bertanggung jawab membayar seluruh biaya rumah sakit yang tidak termasuk pertanggungan dari pihak asuransi/perusahaan, yang dikarenakan oleh biaya yang melebihi nilai pertanggungan ataupun biaya yang klaimnya ditolak oleh pihak asuransi/ perusahaan</li>
+						</ul>
+					</td>
+					<td align="center"><input type="checkbox" name="hospital_services_fees" value="t" {hospital_services_fees_state}></td>
+				</tr>
+				<tr>
+					<td>7</td>
+					<td>PELAYANAN KEROHANIAN</td>
+					<td>
+						<ul>
+							<li>Menjalankan ibadah sesuai agama atau kepercayaan yang dianutnya selama hal itu tidak mengganggu pasien lainnya.</li>
+							<li>Informasi tentang pelayanan kerohanian yang ada di rumah sakit sesuai dengan agama atau kepercayaan pasien, dan cara pemberian/bimbingan disesuaikan dengan fasilitas rumah sakit yang ada</li>
+						</ul>
+					</td>
+					<td align="center"><input type="checkbox" name="spiritual" value="t" {spiritual_state}></td>
+				</tr>
+				<tr>
+					<td>8</td>
+					<td>PELEPASAN INFORMASI KE SATUSEHAT KEMENKES</td>
+					<td>
+						<ul>
+							<li>Saya menjamin bahwa saya sudah membaca dan menandatangani <i>form consent</i> pembukaan data dari SATUSEHAT.</li>
+							<li>Saya mengetahui dan menyutuji bahwa berdasarkan Peraturan Menteri Kesehatan Nomor 24 Tahun 2022 tentang Rekam Medis, fasilitas pelayanan kesehatan wajib membuka akses dan mengirim data rekam medis kepada Kementrian Kesehatan 
+							melalui Platform SATUSEHAT.</li>
+							<li>Menyetujui untuk menerima dan membuka data Pasien dari Fasilitas Pelayanan Kesehatan lainnya melalui SATUSEHAT untuk kepentingan pelayanan kesehatan dan/atau rujukan.</li>
+						</ul>
+					</td>
+					<td align="center"><input type="checkbox" name="satusehat_general_consent" value="t" {satusehat_general_consent_state}></td>
+				</tr>
+				<tr>
+					<td>9</td>
+					<td colspan="2">Pasien yang mendaftar dari awal sebagai pasien umum selama proses perawatan tidak diperkenankan berubah menjadi pasien jaminan asuransi/perusahaan.</td>
+					<td align="center"><input type="checkbox" name="unable_to_change_registration_type" value="t" {unable_to_change_registration_type_state}></td>
+				</tr>
+				<tr>
+					<td>10</td>
+					<td colspan="2">Untuk klaim asuransi ke-2 dan seterusnya dikenakan biaya sesuai dengan ketentuan yang berlaku di {NAMA_RS}.</td>
+					<td align="center"><input type="checkbox" name="charge_for_second_insurance" value="t" {charge_for_second_insurance_state}></td>
+				</tr>
+				<tr>
+					<td>11</td>
+					<td colspan="2">Mohon maaf atas ketidaknyamanan selama masa perawatan, bila ada proses renovasi atau perbaikan fasilitas rumah sakit.</td>
+					<td align="center">
+						<input type="checkbox" name="apology_for_inconvinience_during_treatment_period" value="t" {apology_for_inconvinience_during_treatment_period_state}>
+					</td>
+				</tr>
+				<tr>
+					<td colspan="3">
+						Dengan ini menyatakan bahwa saya ( petugas)
+						<input type="text" name="petugas" value="{petugas}" style="width: 30%;">
+						telah menerangkan hal-hal di atas secara benar dan jelas, memberikan kesempatan untuk bertanya dan/atau berdiskusi.
+					</td>
+					<td align="center">
+						<div id="back_img_1"></div>
+						<input myid="check_cara" type="hidden" name="paraf_1" id="paraf_1" value="{diagnosa_pentablet}" data-name="paraf" data-id="1">
+						<input myid="check_cara" type="hidden" name="paraf_txt_1" id="paraf_txt_1">
+						<input myid="check_cara" type="hidden" name="data_id[]" id="data_id_d" value="1">
+						<img id="image_paraf_1" src="" style="width: 200px; height: 100px; float: none;">
+						<br>
+						<label id="karyawan1" class="select" style="width:100%;">
+							(<input type="text" class="txt-sajo" name="ttd_petugas_name" value="{ttd_petugas_name}" style="width: 70%; text-align: center;">)
+						</label>
+						<br>
+						Nama & tanda tangan
+						<br>
+						<a id="CreateTTD" class="btn btn-default btn-sm text-center" data-id="1" style="margin-top: 5px;"> <i class="fa fa-edit"></i>
+						TTD PENTABLET
+						</a>
+					</td>
+				</tr>
+				<tr>
+					<td colspan="3">
+						Dengan ini menyatakan bahwa saya/keluarga pasien
+						<input type="text" name="keluarga" value="{keluarga}" style="width: 30%;">.
+						telah menerima informasi sebagaimana di atas yang saya beri tanda ( &radic; ) atau paraf di kolom sebelah kanan serta diberi kesempatan untuk bertanya/berdiskusi dan telah memahaminya.
+					</td>
+					<td align="center">
+						<div id="back_img_2"></div>
+						<input myid="check_cara" type="hidden" name="paraf_2" id="paraf_2" value="{nurse_diagnosa_pentablet}" data-name="paraf" data-id="2">
+						<input myid="check_cara" type="hidden" name="paraf_txt_2" id="paraf_txt_2">
+						<input myid="check_cara" type="hidden" name="data_id[]" id="data_id_d" value="2">
+						<img id="image_paraf_2" src="" style="width: 200px; height: 100px; float: none;">
+						<br>
+						<label id="karyawan1" class="select" style="width:100%;">
+						(<input type="text" class="txt-sajo" name="ttd_pas_name" value="{ttd_pas_name}" style="width: 70%; text-align: center;">)
+						</label>
+						<br>
+						Nama & tanda tangan
+						<br>
+						<a id="CreateTTD" class="btn btn-default btn-sm text-center" data-id="2" style="margin-top: 5px;"> <i class="fa fa-edit"></i>
+						TTD PENTABLET
+						</a>
+					</td>
+				</tr>
+
+			</table>
+			<div style="display: flex; justify-content: flex-end; margin: 12px 12px; gap: 12px;">
+				<input type="button" class="btn btn-default" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=patient_noheader&cmd=general_consent&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" />
+				<input type="button" class="btn btn-primary" name="Simpan" value="Simpan" onClick="chkform_addform(this);">
+			</div>
+		</div>
+	</form>
+</div>
+
+<script src="{RELPATH}/v5/js/plugin/bootstrap-timepicker/bootstrap-timepicker.min.js"></script>
+<script type="text/javascript">
+	$(() => {
+		$('input[name=pukul]').timepicker({
+			minuteStep: 1,
+			showMeridian: false
+		});
+	})
+
+	function chkform_addform(addform) {
+		if (!checkBlank(MWJ_findObj('tanggal'))) return false;
+		if (!checkBlank(MWJ_findObj('pukul'))) return false;
+		if (!checkBlank(MWJ_findObj('medical_treatment'))) return false;
+		if (!checkBlank(MWJ_findObj('nama1'))) return false;
+		if (!checkBlank(MWJ_findObj('nama2'))) return false;
+		if (!checkBlank(MWJ_findObj('hub1'))) return false;
+		if (!checkBlank(MWJ_findObj('hub2'))) return false;
+		if (!checkBlank(MWJ_findObj('other_belief'))) return false;
+		if (!checkBlank(MWJ_findObj('petugas'))) return false;
+		if (!checkBlank(MWJ_findObj('keluarga'))) return false;
+
+		if (confirm('Simpan Data ?')) {
+			$('form#frm').submit();
+		}
+	}
+
+	function ttd_pentablet(x) {
+		window.open('?mod=patient_noheader&cmd=ttd_pentablet&jenis=' + x + '&regpid={REGPID}&pid={PID}', 'pop', 800, 400)
+	}
+
+	function tampil_ttd(x, y) {
+		if (x == 2) {
+			$("#diagnosa_pentablet").val(y);
+		} else {
+			$("#nurse_diagnosa_pentablet").val(y);
+		}
+		$("#image_ttd_" + x).css("display", "");
+		$("#image_ttd_" + x).attr("src", "" + y + "");
+		$("#back_img_" + x).css("display", "none");
+	}
+</script>
+<!-- E: general_consent.html-->
