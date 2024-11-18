@@ -89,6 +89,10 @@ var RegistrationDetail = {
 
     });
 
+    $(document).off('click', 'button#general_consent').on('click', 'button#general_consent', function(){
+      NewWindow('index.php?mod=patient_noheader&cmd=general_consent&pid='+_PID+'&baru=f&regpid='+_REGPID+'&'+_SID, 'wirstband', 'fullscreen=yes,menubar=no,resizable=yes,scrollbars=yes');
+    });
+
     $(document).off('click', 'button#label_gelang_new').on('click', 'button#label_gelang_new', function(){
 			NewWindow('cetak.php?mod=patient_printpopup&cmd=label_gelang_new&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, 'label_gelang_new', 600, 400, 'yes');
     });

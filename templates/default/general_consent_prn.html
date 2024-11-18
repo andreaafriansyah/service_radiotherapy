@@ -1,5 +1,14 @@
 <!-- B: general_consent_prn.html-->
 <!-- <h1>General Consent</h1> -->
+<script>
+	$(document).ready(function () {
+		$('input:not([type="submit"])').attr('disabled', true);
+		$('input[type="text"]').each(function () {
+			$(this).attr('outerHTML', '<div style="white-space: break-spaces; display: inline-block;">' + $(this).val() + '</div>');
+		});
+	});
+</script>
+
 <style type="text/css">
 	.print table {
 		color: #333;
