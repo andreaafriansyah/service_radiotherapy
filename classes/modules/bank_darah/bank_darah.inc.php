@@ -2010,7 +2010,7 @@ die();*/
     } /*}}}*/
 
     function sub_act_terima_bank_darah($base){
-        // $base->db->debug=true;
+        // if ($this->S['userdata']->pid == 1) $base->db->debug=true;
         $kode_brg = $this->get_var('kode_brg');
         $kode_terima = $this->get_var('kode_terima');
         $no_kantong  = $this->get_var('no_kantong');
@@ -2029,8 +2029,18 @@ die();*/
         $no_faktur  = $this->get_var('no_faktur');
         $coid  = $this->get_var('coid');
 
-        // echo $no_kantong;
+				if ($kode_terima != '') {
+					$cek_usage = $base->dbGetOne("SELECT TRUE FROM bank_darah_stok a WHERE a.vol < 0
+						AND a.no_kantong IN (SELECT x.no_kantong FROM bank_darah_terima_detail x WHERE x.kode_terima = '{$kode_terima}') LIMIT 1");
+					if ($cek_usage == 't') {
+						die('<script>
+							alert(\'Penerimaan gagal diedit karena darah sudah digunakan!\');
+							window.history.back(-1);
+						</script>');
+					}
+				}
 
+        // echo $no_kantong;
 
         $base->db->beginTrans();
 
@@ -2085,6 +2095,9 @@ die();*/
 
                 $ok = $base->dbQuery("INSERT INTO bank_darah_terima_detail_backup SELECT *,'".$this->S['userdata']->pid."' as user_cancel,'now()' as waktu_cancel,2 as status FROM bank_darah_terima_detail WHERE kode_terima='".$kode_terima."'");
                 $ok = $base->dbQuery("DELETE FROM bank_darah_terima_detail WHERE kode_terima='".$kode_terima."'");
+
+                $ok = $base->dbQuery("INSERT INTO bank_darah_stok_backup SELECT *,'".$this->S['userdata']->pid."' as user_cancel,'now()' as waktu_cancel FROM bank_darah_stok WHERE reff_id = '".$kode_terima."'");
+                $ok = $base->dbQuery("DELETE FROM bank_darah_stok WHERE reff_id='".$kode_terima."'");
             }
         # end insert ke table penerimaan - isal [15 april 2021]
 
