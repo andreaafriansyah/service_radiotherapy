@@ -36,6 +36,7 @@
                 <th>No Registrasi</th> -->
                 <th width="7%">TGL DIBUAT</th>
                 <th width="20%">Doctor</th>
+								<th>Catatan</th>
                 <th>Komponen Biaya</th>
                 <th>Harga Ori</th>
 								<th>INACBG</th>
@@ -58,6 +59,8 @@
             <td>{VNO_REG}</td> -->
             <td>{VCREATE}</td>
             <td>{VDOC}</td>
+						<td><input name="catatan_ar_{VBPRID}" id="catatan_ar_{VBPRID}" type="text" value="{VCATATAN_AR}" data-id="{VBPRID}" size="80" />
+						</td>
             <td>{VKOMPONEN}</td>
             <td>
                 {VHARGA}
@@ -166,6 +169,7 @@ function update_doctor(myid, bprid){
     var cost_dr_ori = $('#cost_dr_ori_'+bprid).val();
 		var paket = $('#paket_'+bprid).val();
 		var doctor_id_val = $('#doctor_id_val_'+bprid).val();
+		var  catatan_ar = $('#catatan_ar_'+bprid).val();
 //		alert(paket);
 //    if (cost_dr > harga) {
 //			alert(parseFloat(amount)+' | '+parseFloat(cost_dr));
@@ -176,7 +180,7 @@ function update_doctor(myid, bprid){
     }
     else{
 
-        $.post('?mod=keuangan_dpay_popup&cmd=act_update_doctor&from=verif',{bprid:bprid,doctor_id:doctor_id,doctor_id_val:doctor_id_val, bpid:bpid, cost_dr:cost_dr, cost_dr_new:cost_dr_new,paket:paket},function(data){
+        $.post('?mod=keuangan_dpay_popup&cmd=act_update_doctor&from=verif',{bprid:bprid,doctor_id:doctor_id,doctor_id_val:doctor_id_val, bpid:bpid, cost_dr:cost_dr, cost_dr_new:cost_dr_new,paket:paket,catatan_ar:catatan_ar},function(data){
 
             $('#btn_'+bprid).val('Please Wait');
 
