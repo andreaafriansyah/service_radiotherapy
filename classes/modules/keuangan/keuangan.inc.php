@@ -4424,7 +4424,7 @@ class Keuangan extends Modules
 		if ($is_excel)
 		{
 			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename=laporan_morning_report.xls');
+			header('Content-Disposition: attachment; filename=setup_cost_center.xls');
 			$tpl = $base->_get_tpl('cost_center_prn.html');
 
 			$filename   = $base->kcfg['basedir']."/images/style.css";
