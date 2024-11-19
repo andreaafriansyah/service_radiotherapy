@@ -304,7 +304,7 @@
       $jwt = create_token(null,300);
 
       $tpl->defineDynamicBlock(array('row'));
-      $sql = "SELECT a.*, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0,
+      $sql = "SELECT a.*, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0, b.nama_katergori,
               COALESCE(STRING_AGG(DISTINCT d.description, ', '), 'All') AS nama_provider, c.wgid AS apid, a.listname
           FROM askep_list a 
           LEFT JOIN askep_kategori b ON a.akid = b.akid 
@@ -312,7 +312,7 @@
           LEFT JOIN askep_provider_module apm ON a.alid = apm.alid
           LEFT JOIN appsubmodule d ON apm.asmid = d.asmid 
           WHERE is_form_builder = 't'
-          GROUP BY a.alid, a.urutan, a.modify_time, c.wgid, a.listname  
+          GROUP BY a.alid, a.urutan, a.modify_time, c.wgid, a.listname, b.nama_kategori  
           ORDER BY a.urutan ASC, a.listname ASC";
       $rs = $base->dbquery($sql);
       while (!$rs->EOF)

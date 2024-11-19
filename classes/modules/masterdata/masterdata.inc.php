@@ -4283,7 +4283,7 @@ class MasterData extends Modules
   
       $tpl->defineDynamicBlock('row');
   
-      $sql = "SELECT a.*, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0,
+      $sql = "SELECT a.*, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0, b.nama_kategori
 			COALESCE(STRING_AGG(DISTINCT d.description, ', '), 'All') AS nama_provider, c.wgid AS apid, 
 			a.listname, adl.alid AS is_used
 		FROM askep_list a 
@@ -4293,7 +4293,7 @@ class MasterData extends Modules
 		LEFT JOIN appsubmodule d ON apm.asmid = d.asmid
 		LEFT JOIN askep_data_list adl ON a.alid = adl.alid
 		WHERE is_form_builder = 't'
-		GROUP BY a.alid, a.urutan, a.modify_time, c.wgid, a.listname, adl.alid
+		GROUP BY a.alid, a.urutan, a.modify_time, c.wgid, a.listname, adl.alid, b.nama_kategori
 		ORDER BY a.urutan ASC, a.listname ASC";
       $rs = $base->dbquery($sql);
   
