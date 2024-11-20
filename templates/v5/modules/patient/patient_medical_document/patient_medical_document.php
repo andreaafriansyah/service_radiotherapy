@@ -1225,65 +1225,52 @@ $rsp = $base->dbquery($sqlp);
                 }
             }
 
-            if ( $this->S['userdata']->pid == 1 ) {
-                // $base->db->debug = true;
-                //B: Coba save file gambar
+						// $base->db->debug = true;
+						//B: Coba save file gambar
 
-                //      $get_rand_number = $this->UniqueRandomNumbersWithinRange(0,25,5);
-                //      echo implode('',$get_rand_number);
-                //      die();
+						//      $get_rand_number = $this->UniqueRandomNumbersWithinRange(0,25,5);
+						//      echo implode('',$get_rand_number);
+						//      die();
 
-                //    $this->myprint_r($this->P);
-                //   die();
+						//    $this->myprint_r($this->P);
+						//   die();
 
-                //$this->myprint_r($this->P['paraf_4']);
-                if($adlid != 0){
-                    $data_adlid = $adlid;
-                }else{
-                    $data_adlid = $base->dbGetOne("SELECT nextval('askep_data_list_adlid_seq') as adlid");
-                }
+						//$this->myprint_r($this->P['paraf_4']);
+						if($adlid != 0){
+								$data_adlid = $adlid;
+						}else{
+								$data_adlid = $base->dbGetOne("SELECT nextval('askep_data_list_adlid_seq') as adlid");
+						}
 
-                foreach($this->P as $k=>$v){
-                    if(is_array($v)){
-                        $this->P[$k] = $this->sub_get_array_image($base, $data_adlid, $this->get_var('regpid'), $v, $k);
-                    }else{
-                        $cek_data_64 = $this->is_base64_encoded($v);
-                        if ( $cek_data_64 == true ) {
-                            $this->P[$k] = ($this->P[$k] == '') ? '' :  $this->convert_base64_to_jpeg($base, $data_adlid, $this->get_var('regpid'), $v, $k);
-                        }
-                    }
-                }
+						foreach($this->P as $k=>$v){
+								if(is_array($v)){
+										$this->P[$k] = $this->sub_get_array_image($base, $data_adlid, $this->get_var('regpid'), $v, $k);
+								}else{
+										$cek_data_64 = $this->is_base64_encoded($v);
+										if ( $cek_data_64 == true ) {
+												$this->P[$k] = ($this->P[$k] == '') ? '' :  $this->convert_base64_to_jpeg($base, $data_adlid, $this->get_var('regpid'), $v, $k);
+										}
+								}
+						}
 
-                // $this->P['paraf_4'] = ($this->P['paraf_4'] == '') ? '' :  $this->convert_base64_to_jpeg($base, $data_adlid, $this->get_var('regpid'), $this->P['paraf_4'], 'paraf4');
-                //$this->P['paraf_3'] = ($this->P['paraf_3'] == '') ? '' :  $this->convert_base64_to_jpeg($base, $data_adlid, $this->get_var('regpid'), $this->P['paraf_3'], 'paraf3');
-                //$this->myprint_r($this->P['paraf_4']);
-                //die("test");
+						// $this->P['paraf_4'] = ($this->P['paraf_4'] == '') ? '' :  $this->convert_base64_to_jpeg($base, $data_adlid, $this->get_var('regpid'), $this->P['paraf_4'], 'paraf4');
+						//$this->P['paraf_3'] = ($this->P['paraf_3'] == '') ? '' :  $this->convert_base64_to_jpeg($base, $data_adlid, $this->get_var('regpid'), $this->P['paraf_3'], 'paraf3');
+						//$this->myprint_r($this->P['paraf_4']);
+						//die("test");
 
-                //E: Coba save file gambar
+						//E: Coba save file gambar
 
-                 $rec = array(
-                    'adlid'     => $data_adlid, // Coba save file gambar
-                    'alid'          => $this->get_var('alid'),
-                    'regpid'        => $this->get_var('regpid'),
-                    'pid'           => $this->get_var('pid'),
-                    'data_json'     => json_encode($this->P, JSON_UNESCAPED_UNICODE),
-                    'tanggal'       => 'NOW()',
-                    'modify_id'     => $this->S['userdata']->pid,
-                    'is_final'      => $final,
-                    'butuh_verif'   => $butuh_verif,
-                );
-            }else{
-                $rec = array(
-                    'alid'          => $this->get_var('alid'),
-                    'regpid'        => $this->get_var('regpid'),
-                    'pid'           => $this->get_var('pid'),
-                    'data_json'     => json_encode($this->P, JSON_UNESCAPED_UNICODE),
-                    'tanggal'       => 'NOW()',
-                    'modify_id'     => $this->S['userdata']->pid,
-                    'is_final'      => $final,
-                    'butuh_verif'   => $butuh_verif,
-                );
-            }
+						 $rec = array(
+								'adlid'     => $data_adlid, // Coba save file gambar
+								'alid'          => $this->get_var('alid'),
+								'regpid'        => $this->get_var('regpid'),
+								'pid'           => $this->get_var('pid'),
+								'data_json'     => json_encode($this->P, JSON_UNESCAPED_UNICODE),
+								'tanggal'       => 'NOW()',
+								'modify_id'     => $this->S['userdata']->pid,
+								'is_final'      => $final,
+								'butuh_verif'   => $butuh_verif,
+						);
 
 						if ($final == 't') {
 							$rec['final_id'] = $this->S['userdata']->pid;
