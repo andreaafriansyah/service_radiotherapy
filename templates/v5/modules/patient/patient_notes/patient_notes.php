@@ -906,6 +906,20 @@
 
       if ($this->get_var('show_soap') == 1) $tab = 'tabSOAP';
 
+      $rs_react = $base->dbQuery("SELECT reaction as val,reaction FROM mst_reaction_alergi");
+      $cbreact =  $rs_react->getMenu2('reaction','-1',true,false,0, 'id="reaction" class="textbox" onchange="show_other(this)"');
+
+      $rs_clinical = $base->dbQuery("SELECT display as val,code FROM mst_clinical_status_alergi");
+      $cbclinical =  $rs_clinical->getMenu2('clinical','-1',true,false,0, 'id="clinical" class="textbox"');
+
+      $rs_verif = $base->dbQuery("SELECT display as val,code FROM mst_verif_status_alergi");
+      $cbverif =  $rs_verif->getMenu2('verif_stat','-1',true,false,0, 'id="verif_stat" class="textbox"');
+      $tpl->assign(array(
+        'cbreact' => $cbreact,
+        'cbclinical' => $cbclinical,
+        'cbverif' => $cbverif,
+      ));
+
       # set javascript variable
       echo "<script>
               var _PATH = '".$base->kcfg['relpath'] . 'templates/' . $_SESSION['template']."';
@@ -4157,31 +4171,47 @@
 
       while ( !$r->EOF )
       {
-        $cek_data = $base->dbGetOne("SELECT palid FROM patient_alergi WHERE data = '".$r->fields['data_text']."' AND pid = $pid");
-
-        if ( !$cek_data )
-        {
-          $data     = $r->fields['data_text'];
+        $palid = $base->dbGetOne("SELECT palid FROM patient_alergi WHERE data = '".$r->fields['data_text']."' AND pid = $pid");
+        $data     = $r->fields['data_text'];
+        if($data == 'Other : Tidak Ada Alergi'){
+          $q = "DELETE FROM patient_alergi WHERE pid = ".$pid;
+          $ok = $base->dbQuery($q);
+        }else{
           $severity = $r->fields['qty'];
           $nor      = $r->fields['other_notes'] ? $r->fields['other_notes'] : 'NULL';
           $tipe     = strpos($r->fields['qty'], 'Other') === false ? 1 : 2;
           $entry_by = $r->fields['user_id'];
 
-          # insert ke tabel baru
-          $q = "INSERT INTO patient_alergi(pid, regpid, data, severity, nature_of_reaction, tipe, entry_by) VALUES($pid, $regpid, '$data', $severity, '$nor', $tipe, $entry_by)";
-          $ok = $base->dbQuery($q);
+          $notes = $r->fields['notes'];
 
-          if ( !$ok )
-          {
-            $base->db->rollBackTrans();
-            die(json_encode(array('success'=>false, 'msg'=>'gagal insert patient_alergi'))); 
+          if ( !$palid ){
+            $q = "INSERT INTO patient_alergi(pid, regpid, data, severity, nature_of_reaction, tipe, entry_by,notes) VALUES($pid, $regpid, '$data', $severity, '$nor', $tipe, $entry_by,'$notes')";
+            $ok = $base->dbQuery($q);
+          }else{
+            $q = "UPDATE patient_alergi
+                    SET
+                    data = '$data',
+                    severity = '$severity',
+                    nature_of_reaction = '$nor',
+                    tipe = '$tipe',
+                    entry_by = '$entry_by',
+                    notes = '$notes'
+                  WHERE palid = ".$palid;
+            $ok = $base->dbQuery($q); 
           }
 
-          if ( $tipe == 1 )
-            $obt_alergi .= $obt_alergi ? $data : ', ' . $data;
-          else
-            $ket_alergi .= $ket_alergi ? $data : ', ' . $data;
         }
+
+        if ( !$ok )
+        {
+          $base->db->rollBackTrans();
+          die(json_encode(array('success'=>false, 'msg'=>'gagal insert patient_alergi'))); 
+        }
+
+         if ( $tipe == 1 )
+          $obt_alergi .= $obt_alergi ? $data : ', ' . $data;
+        else
+          $ket_alergi .= $ket_alergi ? $data : ', ' . $data;
 
         $r->moveNext();
       }
@@ -6919,6 +6949,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $doc_id = $this->get_var('doc_id', 'NULL');
       $dr_anastesi = $this->get_var('dr_anastesi');
       $tgl_sampling = $this->get_var('tgl_sampling');
+      $palid   = $this->get_var('palid', '','txt');
       $user   = $this->S['userdata']->pid;
 
       $perawat_id = $this->get_var('perawat_id');
@@ -7051,6 +7082,25 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
             $vdiag = $diag;
           }
 
+          if($tipe == 'alg'){
+            $arrNotes = explode('|||',$notes[$v]);
+            $arrAlergi = array(
+                'code_alergi' => $arrNotes[0],
+                'nama_alergi' => $arrNotes[1],
+                'notes_alergi' => $arrNotes[2],
+                'category' => $arrNotes[3],
+                'reaction' => $arrNotes[4],
+                'reaksi_alergi_lain' => $arrNotes[5],
+                'ket_alergi_lain' => $arrNotes[6],
+                'severity' => $arrNotes[7],
+                'clinical' => $arrNotes[8],
+                'verif_stat' => $arrNotes[9]
+            );
+            $notes_alergi = json_encode($arrAlergi);
+            $arrNotes = array();
+            $arrAlergi = array();
+          }
+
           $nvtext = str_replace(array('"',"'"), array('',''), $vtext);
           $nvdiag = str_replace(array('"',"'"), array('',''), $vdiag);
 
@@ -7066,8 +7116,13 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 		$add_value = ", ".(($perawat_id)?$perawat_id:"null")." ";
 	  }
 
-          $q = "INSERT INTO temp_soap_data(regpid, tipe, data_id, data_text, qty, cito, did, other_notes, doc_id, user_id, entry_time, notes, ppid, is_disc, disc_value, disc_type {$add_field}) 
-                                    VALUES($regpid, '$tipe', $v, '$nvtext', $vqty, '$vcito', $did, '$nvdiag', $doc_id, $user, 'NOW()', '$notes', '$vppid', '$is_disc', $disc_value, '$disc_type' {$add_value})";
+    if($tipe == 'alg'){
+      $q = "INSERT INTO temp_soap_data(regpid, tipe, data_id, data_text, qty, cito, did, other_notes, doc_id, user_id, entry_time, notes, ppid, is_disc, disc_value, disc_type {$add_field}) 
+                                VALUES($regpid, '$tipe', $v, '$nvtext', $vqty, '$vcito', $did, '$nvdiag', $doc_id, $user, 'NOW()', '$notes_alergi', '$vppid', '$is_disc', $disc_value, '$disc_type' {$add_value})";
+    }else{
+      $q = "INSERT INTO temp_soap_data(regpid, tipe, data_id, data_text, qty, cito, did, other_notes, doc_id, user_id, entry_time, notes, ppid, is_disc, disc_value, disc_type {$add_field}) 
+                                VALUES($regpid, '$tipe', $v, '$nvtext', $vqty, '$vcito', $did, '$nvdiag', $doc_id, $user, 'NOW()', '$notes', '$vppid', '$is_disc', $disc_value, '$disc_type' {$add_value})";
+    }
           $r = $base->dbQuery($q);
 
           if ( !$r ) break;
@@ -11107,6 +11162,30 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       die(json_encode(array('success'=>true, 'msg'=>'Konsultasi Gizi berhasil disimpan')));
     }
     /* s : coding_darah */
+
+    function sub_apiGetAlergi($base)
+    {
+      $param = strtolower($this->get_var('param','','txt'));
+      $tipe = $this->get_var('tipe','','txt');
+      if($tipe == 'snomed'){
+        $q = "SELECT code as id, display||' / '||display_id as value,category FROM mst_alergi WHERE (lower(display) like '%$param%' OR lower(display_id) like '%$param%') ORDER BY code";
+      }elseif($tipe == 'zat'){
+        $q = "SELECT scode as id, sdesc as value,'' as category FROM signa WHERE type = 5 AND lower(sdesc) LIKE '%$param%' ORDER BY sdesc";
+      }elseif($tipe == 'kel_alergi'){
+        $q = "SELECT code as id, grup_alergi as value,'' as category FROM mst_grup_alergi WHERE lower(grup_alergi) LIKE '%$param%' ORDER BY code";
+      }
+      $r = $base->db->Execute($q);
+
+      $data = array();
+
+      while ( !$r->EOF )
+      {
+        $data[] = $r->fields;
+        $r->moveNext();
+      }
+
+      die(json_encode($data));
+    }
 
 
 

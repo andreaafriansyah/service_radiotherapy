@@ -1,22 +1,30 @@
 <div class="general-container">
 	<form class="forms" name="frm_update" id="frm_update" action="" method="POST" >
 		<header>Riwayat Alergi Pasien : {NAMA}</header>
+		<div class="messages info" style="vertical-align: middle; display: none; cursor: pointer;" id="info_segmen" onclick="$('#info_segmen').hide();">
+		</div>
 		<table width="100%" style="margin:5px 0 " class="typ1 strp">
 			<thead>
 				<tr>
 					<th width="5%">No</th>
-					<th>Alergi</th>
-					<th>Severity</th>
-					<th>Nature Of Reaction</th>
+					<th>Name/Category</th>
+					<th>Notes</th>
+					<th>Reaction Manifestation</th>
+					<th>Severity <a href="javascript:void(0);" onclick="$('#info_segmen').show();$('#info_segmen').empty(); $('#info_segmen').html('1. Mild (Ringan) : Gejala ringan yang dapat termasuk gatal-gatal ringan, ruam kecil, atau hidung tersumbat ringan. Biasanya tidak mengganggu aktivitas sehari-hari dan dapat diatasi dengan perawatan sederhana.<br>2. Moderate (Sedang) : Gejala yang lebih mengganggu dan mungkin memerlukan perawatan medis yang lebih intensif. Ini bisa termasuk ruam yang lebih parah, sesak napas ringan, atau mual dan muntah.<br>3. Severe (Parah) : Reaksi yang serius dan berpotensi mengancam jiwa. Ini bisa termasuk anafilaksis, yang merupakan reaksi alergi akut yang cepat dan berat yang mempengaruhi beberapa sistem tubuh, menyebabkan gejala seperti sesak napas parah, penurunan tekanan darah, atau kesulitan bernapas.')" class="fa fa-question-circle"></a></th>
+					<th>Clinical Status <a href="javascript:void(0);" onclick="$('#info_segmen').show();$('#info_segmen').empty(); $('#info_segmen').html('1. Active (Aktif) : Ini mengindikasikan bahwa kondisi medis masih relevan atau berlangsung pada saat itu. Jadi, jika seseorang memiliki alergi aktif, ini berarti bahwa alergi tersebut masih memengaruhi mereka dan masih perlu diperhatikan dalam perawatan medis.<br>2. Inactive (Tidak Aktif) : Ini menunjukkan bahwa kondisi medis tersebut tidak lagi berpengaruh atau tidak aktif pada saat itu. Misalnya, jika alergi seseorang disebutkan sebagai tidak aktif, ini bisa berarti bahwa reaksi alergi tidak terjadi secara teratur atau tidak lagi memengaruhi kesehatan mereka.<br>3. Resolved (Tuntas atau Sembuh) : Ini mengindikasikan bahwa kondisi medis tersebut telah sepenuhnya diatasi atau sembuh. Dalam konteks alergi, jika alergi tersebut dianggap sudah selesai, ini berarti bahwa seseorang telah mengatasi alergi tersebut atau tidak lagi memiliki reaksi alergi terhadap pemicu tertentu.')" class="fa fa-question-circle"></a></th>
+					<th>Verificaion Status <a href="javascript:void(0);" onclick="$('#info_segmen').show();$('#info_segmen').empty(); $('#info_segmen').html('1. Unconfirmed (Belum Dikonfirmasi) : Informasi ini belum diverifikasi atau dikonfirmasi oleh profesional kesehatan yang berwenang. Ini menunjukkan bahwa kebenaran informasi tersebut masih harus diperiksa lebih lanjut.<br>2. Presumed (Diasumsikan) : Ini mengindikasikan bahwa informasi telah diasumsikan berdasarkan bukti atau indikasi yang ada, tetapi belum ada konfirmasi langsung. Ini dapat digunakan ketika diagnosis atau status medis belum dapat dipastikan secara definitif.<br>3. Confirmed (Terkonfirmasi) : Ini menunjukkan bahwa informasi tersebut telah diverifikasi dan dikonfirmasi sebagai benar oleh profesional kesehatan yang berwenang. Tingkat kepastian informasi ini tinggi.<br>4. Refuted (Dibantah) : Ini mengindikasikan bahwa informasi tersebut telah ditolak atau dibantah setelah pemeriksaan lebih lanjut. Ini menunjukkan bahwa informasi tersebut tidak valid atau tidak relevan.<br>5. Entered in Error (Dimasukkan dengan Kesalahan)**: Ini mengacu pada situasi di mana informasi yang dimasukkan ke dalam catatan medis atau sistem secara tidak sengaja salah atau tidak benar. Ini dapat terjadi karena kesalahan input atau pemahaman yang salah.')" class="fa fa-question-circle"></a></th>
 				</tr>
 			</thead>
 			<tbody>
 				<!-- BEGIN DYNAMIC BLOCK: row -->
 				<tr>
 					<td>{VNO}</td>
-					<td>{ALERGI}</td>
-					<td>{SEV}</td>
-					<td>{NAT}</td>
+					<td>{VNAMA}</td>
+					<td>{VNOTES}</td>
+					<td>{VREACT}</td>
+					<td>{VSEV}</td>
+					<td>{VCLINICAL}</td>
+					<td>{VSTAT}</td>
 				</tr>
 				<!-- END DYNAMIC BLOCK: row -->
 			</tbody>
