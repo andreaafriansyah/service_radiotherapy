@@ -117,7 +117,7 @@ $('.cost_dr').on('change',function(){
 $('.cost_dr_new').on('change',function(){
     let id = $(this).data('id');
     let amount = document.getElementById('amount_'+id).value;
-		var persen = (document.getElementById('cost_dr_new_'+id).value / document.getElementById('cost_dr_new_ori_'+id).value) * 100;
+		var persen = (document.getElementById('cost_dr_new_'+id).value / document.getElementById('cost_dr_ori_'+id).value) * 100;
 	  persen = parseFloat(persen);
 		let paket = document.getElementById('paket_'+id).value;
 		 document.getElementById('persen_'+id).value = persen;
@@ -139,12 +139,13 @@ $('.persentase').on('change',function(){
 		if((bphid == 10 || bphid == 11) && ifirm_id == 1000){
 			var cost_dr_ori = document.getElementById('inacbg2_'+id).value;	
 		}else{
-    	var cost_dr_ori = document.getElementById('cost_dr_new_ori_'+id).value;
+    	var cost_dr_ori = document.getElementById('cost_dr_ori_'+id).value;
 		}
 		var persen = $(this).val();
 //		if(persen <= 100){
 			var nilai = (persen / 100 ) * cost_dr_ori;
 				nilai = Math.ceil(nilai);
+//				alert(cost_dr_ori);
 //			nilai = nilai.toFixed(2);
 	  	document.getElementById('cost_dr_new_'+id).value = nilai;
 /*		}else{
@@ -155,7 +156,7 @@ $('.persentase').on('change',function(){
 	*/
 });
 
-$(".persentase").trigger("change");
+//$(".persentase").trigger("change");
 
 function update_doctor(myid, bprid){
 

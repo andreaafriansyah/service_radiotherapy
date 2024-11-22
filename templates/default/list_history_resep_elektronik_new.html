@@ -190,81 +190,87 @@ function pilih_resep(kode_trans) {
 		</div>
 
 		<div class="popcontent">
-	
-			<input type="hidden" name="tuslah" id="tuslah" value="" />
-			<div class="header">Header Resep Elektronik</div>
-			<table class="dhtmlxGrid typ1" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+
+			<div style="display: flex;">
+				<div style="width: 52%;">
+					<input type="hidden" name="tuslah" id="tuslah" value="" />
+					<div class="header">Header Resep Elektronik</div>
+					<table class="dhtmlxGrid typ1" gridHeight="auto" id="tblToGrid" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true">
+					<thead>
+						<tr>
+							<th width="110" type="ro">Tgl. Pembuatan</th>
+							<th width="100" type="ro">Nomor Resep</th>
+							<th width="100" type="ro">No.RM</th>
+							<th width="80" type="ro">No.Reg</th>
+							<!-- <th width="200" type="ro">Nama Pasien</th> -->
+							<th width="220" type="ro">Dokter</th>
+									<th width="170" type="ro">Fungsi</th>
+						</tr>	
+					</thead>
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+						<tr id="{vno}" {selected}>
+							<td>{vtgl}<input type="hidden" name="norm[{vno}]" id="norm[{vno}]" value="{vnorm}">
+								<input type="hidden" name="no_reg[{vno}]" id="no_reg[{vno}]" value="{vno_reg}">
+								<input type="hidden" name="nama[{vno}]" id="nama[{vno}]" value="{vnamapasien}">
+								<input type="hidden" name="no_telp[{vno}]" id="no_telp[{vno}]" value="{vno_telp}">
+								<input type="hidden" name="asal[{vno}]" id="asal[{vno}]" value="{vasal}">
+								<input type="hidden" name="tipe[{vno}]" id="tipe[{vno}]" value="{vtipe}">
+								<input type="hidden" name="dept[{vno}]" id="dept[{vno}]" value="{vdept}">
+								<input type="hidden" name="penjamin[{vno}]" id="penjamin[{vno}]" value="{vpenjamin}">
+								<input type="hidden" name="dr_id[{vno}]" id="dr_id[{vno}]" value="{vdr_id}">
+								<input type="hidden" name="dr_luar[{vno}]" id="dr_luar[{vno}]" value="{vdr_luar}"> 
+								<input type="hidden" name="regpid[{vno}]" id="regpid[{vno}]" value="{vregpid}"> 
+								<input type="hidden" name="firm_id[{vno}]" id="firm_id[{vno}]" value="{vfirmid}" />
+								<input type="hidden" name="hcid[{vno}]" id="hcid[{vno}]" value="{vhcid}" />
+								<input type="hidden" name="kode_trans[{vno}]" id="kode_trans[{vno}]" value="{vkode_trans}">
+								<input type="hidden" name="status[{vno}]" id="status[{vno}]" value="{vstatus}">
+								<input type="hidden" name="signa[{vno}]" id="signa[{vno}]" value="{vsigna}">
+								<input type="hidden" name="dosis[{vno}]" id="dosis[{vno}]" value="{vdosis}">
+								<input type="hidden" name="gudang[{vno}]" id="gudang[{vno}]" value="{vgudang}">
+								<input type="hidden" name="kode_gk[{vno}]" id="kode_gk[{vno}]" value="{vkode_gk}">
+								<input type="hidden" name="resep_elektronik[{vno}]" id="resep_elektronik[{vno}]" value="{VRESEP_ELEKRONIK}" />
+							</td>
+							<td>{vnoresep}&nbsp;</td>
+							<td>{vnorm}&nbsp;</td>
+							<td>{vno_reg}&nbsp;</td>
+							<!-- <td>{vnamapasien}&nbsp;</td> -->
+							<td>{vdokter}&nbsp;</td>
+							<td align="center">{VFUNGSI}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row -->
+					</tbody>
+				</table>
+				<table width="100%" class="typ1">
+					<tfoot>
+						<tr>
+							<td colspan="5" class="paging">{PREVNEXT}</td>
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+			<div style="width: 48%;">
+			<div class="header">Detail Resep Elektronik <span id="respon" style="float: right; display: none;">Please wait .... <img src="images/loading16x16.gif"/></span></div>
+			<table class="gridbox typ1" gridHeight="auto" id="gridbox" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true" >
 			<thead>
-				<tr>
-					<th width="110" type="ro">Tgl. Pembuatan</th>
-					<th width="100" type="ro">Nomor Resep</th>
-					<th width="100" type="ro">No.RM</th>
-					<th width="80" type="ro">No.Reg</th>
-					<th width="200" type="ro">Nama Pasien</th>
-					<th width="220" type="ro">Dokter</th>
-			        <th width="100" type="ro">Fungsi</th>
+				<tr>		
+					<th width="35" type="ro">No</th>
+					<th width="35" type="ro">&nbsp;</th>
+					<th width="350" type="ro">Nama Barang</th>	
+					<th width="100" type="ro">Satuan</th>
+					<th width="80" type="ro">Jumlah</th>
+					<th width="155" type="ro">Signa</th>
+					<th width="155" type="ro">Signa Tambahan</th>
 				</tr>	
 			</thead>
 			<tbody>
-				<!-- BEGIN DYNAMIC BLOCK: row -->
-				<tr id="{vno}" {selected}>
-					<td>{vtgl}<input type="hidden" name="norm[{vno}]" id="norm[{vno}]" value="{vnorm}">
-						<input type="hidden" name="no_reg[{vno}]" id="no_reg[{vno}]" value="{vno_reg}">
-						<input type="hidden" name="nama[{vno}]" id="nama[{vno}]" value="{vnamapasien}">
-						<input type="hidden" name="no_telp[{vno}]" id="no_telp[{vno}]" value="{vno_telp}">
-						<input type="hidden" name="asal[{vno}]" id="asal[{vno}]" value="{vasal}">
-						<input type="hidden" name="tipe[{vno}]" id="tipe[{vno}]" value="{vtipe}">
-						<input type="hidden" name="dept[{vno}]" id="dept[{vno}]" value="{vdept}">
-						<input type="hidden" name="penjamin[{vno}]" id="penjamin[{vno}]" value="{vpenjamin}">
-						<input type="hidden" name="dr_id[{vno}]" id="dr_id[{vno}]" value="{vdr_id}">
-						<input type="hidden" name="dr_luar[{vno}]" id="dr_luar[{vno}]" value="{vdr_luar}"> 
-						<input type="hidden" name="regpid[{vno}]" id="regpid[{vno}]" value="{vregpid}"> 
-						<input type="hidden" name="firm_id[{vno}]" id="firm_id[{vno}]" value="{vfirmid}" />
-						<input type="hidden" name="hcid[{vno}]" id="hcid[{vno}]" value="{vhcid}" />
-						<input type="hidden" name="kode_trans[{vno}]" id="kode_trans[{vno}]" value="{vkode_trans}">
-						<input type="hidden" name="status[{vno}]" id="status[{vno}]" value="{vstatus}">
-						<input type="hidden" name="signa[{vno}]" id="signa[{vno}]" value="{vsigna}">
-						<input type="hidden" name="dosis[{vno}]" id="dosis[{vno}]" value="{vdosis}">
-						<input type="hidden" name="gudang[{vno}]" id="gudang[{vno}]" value="{vgudang}">
-						<input type="hidden" name="kode_gk[{vno}]" id="kode_gk[{vno}]" value="{vkode_gk}">
-						<input type="hidden" name="resep_elektronik[{vno}]" id="resep_elektronik[{vno}]" value="{VRESEP_ELEKRONIK}" />
-			    </td>
-				  <td>{vnoresep}&nbsp;</td>
-				  <td>{vnorm}&nbsp;</td>
-				  <td>{vno_reg}&nbsp;</td>
-				  <td>{vnamapasien}&nbsp;</td>
-				  <td>{vdokter}&nbsp;</td>
-					<td align="center">{VFUNGSI}</td>
-				</tr>
-				<!-- END DYNAMIC BLOCK: row -->
+				<!-- BEGIN DYNAMIC BLOCK: row2 -->	
+				<!-- END DYNAMIC BLOCK: row2 -->
 			</tbody>
-		</table>
-		<table width="100%" class="typ1">
-			<tfoot>
-				<tr>
-					<td colspan="5" class="paging">{PREVNEXT}</td>
-				</tr>
-			</tfoot>
-		</table>
+			</table>
+			</div>
+		</div>
 
-		<div class="header">Detail Resep Elektronik <span id="respon" style="float: right; display: none;">Please wait .... <img src="images/loading16x16.gif"/></span></div>
-		<table class="gridbox typ1" gridHeight="auto" id="gridbox" imgpath="assets/dhtmlx/codebase/imgs/" style="width:100%;" lightnavigation="true" >
-		<thead>
-			<tr>		
-				<th width="35" type="ro">No</th>
-				<th width="35" type="ro">&nbsp;</th>
-				<th width="350" type="ro">Nama Barang</th>	
-		    <th width="100" type="ro">Satuan</th>
-				<th width="80" type="ro">Jumlah</th>
-		    <th width="155" type="ro">Signa</th>
-		    <th width="155" type="ro">Signa Tambahan</th>
-			</tr>	
-		</thead>
-		<tbody>
-			<!-- BEGIN DYNAMIC BLOCK: row2 -->	
-			<!-- END DYNAMIC BLOCK: row2 -->
-		</tbody>
-		</table>
 	</div>
 
 </div>
@@ -496,6 +502,26 @@ mygrid.attachEvent("onEnter", function(id,ind){
 		return false;
 		*/
 });
+
+function detail_resep(id) {
+	document.getElementById('respon').style.display = '';
+	mygrid.setSelectedRow(id);
+	var firm_id = document.getElementById('firm_id['+id+']').value;
+	var hcid    = document.getElementById('hcid['+id+']').value;
+	var status  = document.getElementById('status['+id+']').value;
+	var noresep = mygrid.cells(id,1).getValue();
+	if(status=='')
+	{	
+		$.post("?mod=patient_outpatient_resep_noheader&cmd=detailDoseHistory&{SID}", { no_resep:noresep,firm_id:firm_id,hcid:hcid }, function(data){
+			mygrid2.clearAll(); 
+			mygrid2.parse(data);
+			//mygrid2.selectRow('0');
+			//mygrid2.selectAll();		
+			return true;
+		}, "xml");
+	}
+	document.getElementById('respon').style.display = 'none';
+}
 
 
 function strstr (haystack, needle, bool) {
