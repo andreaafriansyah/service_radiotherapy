@@ -464,7 +464,7 @@ class rekap_jasa_medis extends keuangan
 								c.current_dept_nr<>18 AND c.current_dept_nr<>5 THEN 'rj'
 							WHEN c.is_inpatient='f' AND c.current_dept_nr=18 THEN 'rd'
 						ELSE 'rd'
-						END), bill.bill_date, c.no_reg ) x ORDER BY x.is_asuransi DESC,x.tipe_kunjungan";
+						END), bill.bill_date, c.no_reg ) x ORDER BY x.is_asuransi DESC,x.tipe_kunjungan,x.no_reg";
 		$rs = $base->dbQuery($sql);				
 		
 		$no = $nx = $ny = 1;
