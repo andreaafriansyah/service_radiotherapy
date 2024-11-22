@@ -5662,7 +5662,14 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 						$cek_paket = $base->dbGetOne("SELECT is_paket FROM bill_patient_row WHERE bprid =".$rs->fields['bprid']);
 
 
-						if (!empty($rs->fields['selisih_dr'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr']) / $rs->fields['amount'] * 100, 2);
+						//if (!empty($rs->fields['selisih_dr'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr']) / $rs->fields['amount'] * 100, 2);
+						if($rs->fields['inacbg'] != '' && $rs->fields['inacbg'] > 0){
+              if (!empty($rs->fields['selisih_dr']) || !empty($rs->fields['selisih_dr_plus'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr'] + $rs->fields['selisih_dr_plus']) / $rs->fields['inacbg'] * 100, 2);
+            }else{
+              if (!empty($rs->fields['selisih_dr']) || !empty($rs->fields['selisih_dr_plus'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr'] + $rs->fields['selisih_dr_plus']) / $rs->fields['amount'] * 100, 2);
+							echo $rs->fields['amount']." - ".$rs->fields['selisih_dr']." + ".$rs->fields['selisih_dr_plus'];
+            }
+
           	$tpl->assignDynamic('row', array(
     	        'VNUM'          => $i,
                 'VNAMA_PASIEN'  => $nama,
@@ -5783,7 +5790,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 
     function sub_act_update_doctor ($base) /*{{{*/
     {
-    //   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
       $base->db->BeginTrans();
 		 
@@ -5813,7 +5820,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
       else
       {
         // ganti nama dokter nya di description
-        $sql = "SELECT a.description, a.doctor_id , b.name_real,a.sales_rs,a.cost_dr
+        $sql = "SELECT a.description, a.doctor_id , b.name_real,a.sales_rs,a.cost_dr,a.selisih_dr,a.selisih_dr_plus
                 FROM bill_patient_row a, person b
                 WHERE a.doctor_id = b.pid AND a.bprid = ".$bprid;
         $data_lama = $base->dbQuery($sql);
@@ -5825,16 +5832,21 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 	// end - ganti namanya di description
 	$sales_rs = $base->dbGetone("SELECT (CASE WHEN is_paket = 't' AND COALESCE(ppid,0) > 0 THEN (cost_dr + sales_rs) - $cost_dr ELSE (amount + potongan) - $cost_dr END) as sales_rs from bill_patient_row where bprid=".$bprid);
 
+//				echo $cost_dr_new.' || '.$cost_dr .' - '.$data_lama->fields['selisih_dr'].' + '.$data_lama->fields['selisih_dr_plus']."<br>";
+				$hitung = $cost_dr-$data_lama->fields['selisih_dr']+$data_lama->fields['selisih_dr_plus'];
+//				echo "<br><br>".$hitung;
 				if($from == 'verif'){
-					if($cost_dr_new <= $cost_dr){
-            $selisih_dr = $cost_dr - $cost_dr_new;
-            $add = "selisih_dr = ".$selisih_dr.",";
-            $add .= "selisih_dr_plus = 0,";
+					if($cost_dr_new <= ($cost_dr - $data_lama->fields['selisih_dr'] + $data_lama->fields['selisih_dr_plus'])){
+            $selisih_dr = ($cost_dr - $data_lama->fields['selisih_dr'] + $data_lama->fields['selisih_dr_plus']) - $cost_dr_new;
+						$selisih_dr2 = $selisih_dr + $data_lama->fields['selisih_dr'];
+            $add = "selisih_dr = ".$selisih_dr2.",";
+            $add .= "selisih_dr_plus = ".intval($data_lama->fields['selisih_dr_plus']).",";
             $tipe = "min";
           }else{
-            $selisih_dr_plus = $cost_dr_new - $cost_dr;
-            $add = "selisih_dr = 0,";
-            $add .= "selisih_dr_plus = ".$selisih_dr_plus.",";
+            $selisih_dr_plus = $cost_dr_new - ($cost_dr - $data_lama->fields['selisih_dr'] + $data_lama->fields['selisih_dr_plus']);
+						$selisih_dr_plus2 = $selisih_dr_plus + $data_lama->fields['selisih_dr_plus'];
+            $add = "selisih_dr = ".intval($data_lama->fields['selisih_dr']).",";
+            $add .= "selisih_dr_plus = ".$selisih_dr_plus2.",";
             $tipe = "plus";
           }
 					$add .= "catatan_ar = '".$catatan_ar."',";
@@ -5855,19 +5867,19 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 
 	if($from == 'verif'){
 
-		$cek_data = $base->dbGetOne("SELECT gltid FROM gl_trans WHERE reff_id = $bprid AND gttid = 89");
-		if($cek_data){
-			$del_data = $base->dbGetOne("SELECT reverse_journal_by_gltid($cek_data)");
-		}
+	//	$cek_data = $base->dbGetOne("SELECT gltid FROM gl_trans WHERE reff_id = $bprid AND gttid = 89");
+	//	if($cek_data){
+	//		$del_data = $base->dbGetOne("SELECT reverse_journal_by_gltid($cek_data)");
+	//}
 
  		$mygltid = $base->dbGetOne("SELECT nextval('gl_trans_gltid_seq')");
 		$mycoaid_cost = $base->dbGetOne("SELECT coaid_provision FROM department_coa WHERE did = $did LIMIT 1");
 		
-		$sql = "INSERT INTO gl_trans (gltid, gttid,reff_id,trans_date,description,regpid,create_id,modify_id)
+		if($tipe == 'min' && $selisih_dr <> 0){
+			$sql = "INSERT INTO gl_trans (gltid, gttid,reff_id,trans_date,description,regpid,create_id,modify_id)
       VALUES ($mygltid, 89, $bprid , NOW(),'Koreksi Hutang Dokter ".$description_baru."  PS: ".$nama_pasien."', $regpid,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.")";
-		$ok = $base->dbQuery($sql);
-	 
-		if($tipe == 'min'){
+    $ok = $base->dbQuery($sql);
+
       $sql1 = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,regpid,bprid,trans_date,create_id,modify_id, dccid,gttid)
            VALUES (".$mygltid.",".$mycoaid_cost.",".$selisih_dr.",0,'".$description_baru." PS: ".$nama_pasien."', $regpid, $bprid , NOW() ,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.",$mydccid,89)";
        $ok1 = $base->dbQuery($sql1);
@@ -5875,7 +5887,11 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
        $sql2 = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,regpid,bprid,trans_date,create_id,modify_id, dccid,gttid)
            VALUES (".$mygltid.",".$mycoaid_charges.",0,".$selisih_dr.",'".$description_baru." PS: ".$nama_pasien."', $regpid, $bprid , NOW() ,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.",$mydccid,89)";
        $ok2 = $base->dbQuery($sql2);
-    }else{
+    }else if ($selisih_dr_plus <> 0){
+				$sql = "INSERT INTO gl_trans (gltid, gttid,reff_id,trans_date,description,regpid,create_id,modify_id)
+      VALUES ($mygltid, 89, $bprid , NOW(),'Koreksi Hutang Dokter ".$description_baru."  PS: ".$nama_pasien."', $regpid,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.")";
+		    $ok = $base->dbQuery($sql);
+			
         $sql1 = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,regpid,bprid,trans_date,create_id,modify_id, dccid,gttid)
            VALUES (".$mygltid.",".$mycoaid_cost.",0,".$selisih_dr_plus.",'".$description_baru." PS: ".$nama_pasien."', $regpid, $bprid , NOW() ,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.",$mydccid,89)";
        $ok1 = $base->dbQuery($sql1);
