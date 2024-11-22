@@ -10238,7 +10238,7 @@ if($is_inpatient=='a'){
                                                         SUM(CASE WHEN a.bphid IN (48) THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_fisio,
                                                         SUM(CASE WHEN a.bphid NOT IN (4,5,48,16,1) AND lower(a.description) not like lower('%administrasi%') THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_poli,
                                                         SUM(CASE WHEN a.bphid IN (16) THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_obat,
-                                                        SUM(CASE WHEN a.bphid IN (1) AND lower(a.description) like lower('%administrasi%') THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_adm,
+                                                        SUM(CASE WHEN a.bphid IN (1,24) AND lower(a.description) like lower('%administrasi%') THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_adm,
                                                         c.is_inpatient,c.nopeg,c.no_reg,c.ins_pay_type,d.bill_no,e.name_real as nama_dokter
 
                                                         FROM bill_patient_row a
