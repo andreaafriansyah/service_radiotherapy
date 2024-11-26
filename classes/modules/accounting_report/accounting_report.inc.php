@@ -8834,7 +8834,8 @@ AND x.ref_id in (select min(z.bpid) from bill_patient z where z.regpid = b.child
                                     LEFT JOIN gl_coa b ON (a.default_account=b.default_account)
                                     WHERE a.is_mandatory='t' 
                                     AND a.gdcid IN (67,155,196)
-                                    ORDER BY a.description )";
+                                    ORDER BY a.description ) UNION ALL
+									(SELECT '101070201 PPN Masukan NEW', 'MY_PPN_MASUK_NEW')";
     $rs     = $base->dbquery($sql);
 	$cb_paj = $rs->GetMenu2('account',true,false,0, '','id="account" onclick="change_pajak();" ');
 
