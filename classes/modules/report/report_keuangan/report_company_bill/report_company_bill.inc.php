@@ -24029,7 +24029,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
 
 						    $sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
 							    UNION ALL
-							    (SELECT coname,b.coaid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar))
+							    (SELECT coname,a.coid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar))
 							    UNION ALL
 							    (SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
 							    ORDER BY coaid  ASC , coname";
@@ -24200,7 +24200,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                                 $sql = "SELECT reffid FROM company0 WHERE coid={$bank_id}";
                                 $coaid_bank = $base->dbGetOne($sql);
 
-                                if(!$coaid_bank && ($bank_id == 5249 )){
+                                if(!$coaid_bank){
                                         $coaid_bank = $bank_id;
                                 }
                         }
