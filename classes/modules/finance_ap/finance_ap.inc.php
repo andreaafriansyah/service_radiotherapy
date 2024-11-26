@@ -21230,7 +21230,8 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
                 ORDER BY UPPER(a.nama_supp)";
     $rspp = $base->dbQuery($sql_supp);
 
-    $sql_bank = "SELECT coname, coid FROM company0 a, gl_coa b WHERE a.reffid = b.coaid AND a.is_bank = 't' AND coid IN (98,88,75,102,96) ORDER BY coname";
+		$list_bank_ap = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'list_bank_payment_ap'");
+    $sql_bank = "SELECT coname, coid FROM company0 a, gl_coa b WHERE a.reffid = b.coaid AND a.is_bank = 't' AND coid IN ($list_bank_ap) ORDER BY coname";
     $rb = $base->dbQuery($sql_bank);
 
     $sql_bayar = "SELECT 'Cash / Transfer', 3 AS payment_type UNION

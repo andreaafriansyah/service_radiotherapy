@@ -25289,6 +25289,80 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 								AND (CASE WHEN a.gttid = 5 THEN COALESCE(ap.trans_date,app.trans_date) ELSE DATE(a.trans_date) END) BETWEEN date('".$startdate."') AND date('".$enddate."')
 								ORDER BY x.coacode,a.trans_date,a.gltid)x";
 							//  echo "<pre>".$sql."</pre>";
+
+	if($account == 'MY_PPN_MASUK_NEW'){
+		$sql = "SELECT DISTINCT x.* FROM (
+                      SELECT od.otoritas_d AS nama_gudang,
+                      to_char(a.trans_date,'dd-mon-yyyy') AS tgl_ap
+                      ,to_char(y.other_date,'dd-mon-yyyy') AS tgl_faktur
+                      ,y.other_text AS no_faktur,
+                      y.reff_code AS no_ap
+                      ,ms.kode_supp, ms.kode_perusahaan
+                      , to_char(a.trans_date,'dd-mon-yyyy') as trans_date
+                      ,gt0.reff_code,y.debet,gt1.debet as ppn,
+                      (CASE WHEN ms.nama_supp IS NULL THEN w.typename ELSE ms.nama_supp END) as nama_supp
+                      , ms.npwp, ms.alamat_supp, y.other_text,a.recurring_note 
+											FROM (
+                      SELECT a.trans_date, a.is_posted, a.gttid, a.gcode, a.form_id, a.gltid, b.reff_id, a.kode_gk 
+                      , (CASE WHEN a.gttid = 1 THEN a.description ELSE a.recurring_note END) as recurring_note
+                      , b.coaid,b.gltdid
+                      FROM gl_trans a 
+                      JOIN gl_transdetail b ON (a.gltid = b.gltid)
+                      WHERE date(a.trans_date) BETWEEN date('".$startdate."') AND date('".$enddate."')
+                      AND a.is_posted='t'  
+                      AND a.gttid = 6
+                      AND b.gttid_type = 1
+                      ) a
+                      INNER JOIN gl_transdetail y ON (a.gltdid = y.gltdid)
+                      LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 0) yp ON (y.create_id = yp.pid)
+                      JOIN gl_transtype w ON (a.gttid = w.gttid)
+                      JOIN gl_coa x ON (y.coaid = x.coaid)     
+                      LEFT JOIN dept_cost_center b ON (y.dccid = b.dccid)
+                      JOIN gl_transdetail gt0 ON (a.reff_id = gt0.gltdid AND gt0.gttid = 5 AND gt0.gttid_type = 0)
+                      JOIN gl_transdetail gt1 ON (gt0.gltid = gt1.gltid AND gt1.gttid = 5 AND gt1.gttid_type = 3)
+                      JOIN gl_trans gt ON (gt1.gltid = gt.gltid)
+                      JOIN mst_supplier ms ON (gt0.coid = ms.coid)
+                      JOIN mst_otoritas_d od ON (gt.kode_gk = od.kode_otoritas_d)
+                      WHERE 
+                      DATE(a.trans_date) BETWEEN date('".$startdate."') AND date('".$enddate."')
+
+											UNION ALL
+                        
+                      SELECT od.otoritas_d AS nama_gudang,
+                      to_char(a.trans_date,'dd-mon-yyyy') AS tgl_ap
+                      ,to_char(y.other_date,'dd-mon-yyyy') AS tgl_faktur
+                      ,y.other_text AS no_faktur,
+                      y.reff_code AS no_ap
+                      ,ms.kode_supp, ms.kode_perusahaan
+                      , to_char(a.trans_date,'dd-mon-yyyy') as trans_date
+                      ,gt1.reff_code,y.credit as debet,gt1.debet as ppn,
+                      (CASE WHEN ms.nama_supp IS NULL THEN w.typename ELSE ms.nama_supp END) as nama_supp
+                      , ms.npwp, ms.alamat_supp, y.other_text,a.recurring_note
+                      FROM (
+                      SELECT a.trans_date, a.is_posted, a.gttid, a.gcode, a.form_id, a.gltid, b.reff_id, a.kode_gk 
+                      , (CASE WHEN a.gttid = 1 THEN a.description ELSE a.recurring_note END) as recurring_note
+                      , b.coaid,b.gltdid
+                      FROM gl_trans a 
+                      JOIN gl_transdetail b ON (a.gltid = b.gltid)
+                      WHERE date(a.trans_date) BETWEEN date('".$startdate."') AND date('".$enddate."')
+                      AND a.is_posted='t'  
+                      AND a.gttid = 6
+                      AND a.other_id=2 
+                      AND b.gttid_type = 6
+                      ) a
+                      INNER JOIN gl_transdetail y ON (a.gltdid = y.gltdid)
+                      LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 0) yp ON (y.create_id = yp.pid)
+                      JOIN gl_transtype w ON (a.gttid = w.gttid)
+                      JOIN gl_coa x ON (y.coaid = x.coaid)     
+                      LEFT JOIN dept_cost_center b ON (y.dccid = b.dccid)
+                      JOIN gl_transdetail gt1 ON (y.gltid = gt1.gltid AND gt1.gttid = 6 AND gt1.gttid_type = 3)
+                      JOIN mst_supplier ms ON (gt1.coid = ms.coid)
+                      LEFT JOIN mst_otoritas_d od ON (a.kode_gk = od.kode_otoritas_d)
+                          WHERE 
+                      DATE(a.trans_date) BETWEEN date('".$startdate."') AND date('".$enddate."')
+
+                      )x  ORDER BY x.trans_date";
+	}
 	// PPN MASUKAN REKAP
 	if($r_type=='3' && $account == 'MY_PPN_MASUK')
 	{
@@ -25359,8 +25433,6 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 			$ppn = $rs->fields['debet'] - $rs->fields['credit'];
 			$subtot = $dpp + $ppn;
 
-			//$totdpp += $dpp;
-			$totppn += $ppn;
 			//$totall += $subtot;
 
 			$tot_pendapatannya += $rs->fields['pendapatan'];
@@ -25368,8 +25440,15 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 			$tot_ppnnya += $rs->fields['ppn'];
 			$tot_totalnya += $rs->fields['total'];
 
-			$dpp_in = $rs->fields['dpp'];
-			$total_in = $dpp_in + $ppn;
+			if($account == 'MY_PPN_MASUK_NEW'){
+				$dpp_in = $rs->fields['debet'] - $rs->fields['ppn'];
+        $total_in = $rs->fields['debet'];
+				$totppn += $rs->fields['ppn'];
+			}else{
+				$dpp_in = $rs->fields['dpp'];
+				$total_in = $dpp_in + $ppn;
+				$totppn += $ppn;
+			}
 
 			if($r_type == '2'){
         $totdpp += $dpp_in;
@@ -25397,7 +25476,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 				'ALAMAT'	=> $rs->fields['alamat_supp'],
 				'No. FP'	=> $rs->fields['other_text'],
 				'VDPP'		=> $this->format_money($base,$dpp),
-				'VPPN'		=> $this->format_money($base,$ppn),
+				'VPPN'		=> ($account == 'MY_PPN_MASUK_NEW') ? $this->format_money($base,$rs->fields['ppn']) :  $this->format_money($base,$ppn),
 				'VKET'		=> $rs->fields['recurring_note'],
 				'VTOTAL'	=> $this->format_money($base,$subtot),
 

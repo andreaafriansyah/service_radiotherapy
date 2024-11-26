@@ -1260,12 +1260,15 @@ $rsp = $base->dbquery($sqlp);
 
 						//E: Coba save file gambar
 
+						 $data_json = $this->P;
+						 unset($data_json['adlid']);
+						 $data_json = json_encode($data_json, JSON_UNESCAPED_UNICODE);
 						 $rec = array(
 								'adlid'     => $data_adlid, // Coba save file gambar
 								'alid'          => $this->get_var('alid'),
 								'regpid'        => $this->get_var('regpid'),
 								'pid'           => $this->get_var('pid'),
-								'data_json'     => json_encode($this->P, JSON_UNESCAPED_UNICODE),
+								'data_json'     => $data_json,
 								'tanggal'       => 'NOW()',
 								'modify_id'     => $this->S['userdata']->pid,
 								'is_final'      => $final,

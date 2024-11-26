@@ -2334,12 +2334,15 @@ class report_company_bill extends report_keuangan
 		  "{$regs[3]}-{$regs[2]}-{$regs[1]}" : date('Y-m-d'));
 
 		//cash/bank
-    $sql = "(SELECT '[ALL]' AS coname,NULL AS coaid)
+
+		$list_bank_ar = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'list_bank_payment_ar'");
+
+    $sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
     UNION ALL
-    (SELECT coname,b.coaid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t')
+    (SELECT coname,b.coaid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar))
     UNION ALL
-    (SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249))
-    ORDER BY coname";
+    (SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
+    ORDER BY coaid  ASC , coname";
 		$rsb = $base->dbquery($sql);
 		
 		$tpl->assign(array(
@@ -10235,7 +10238,7 @@ if($is_inpatient=='a'){
                                                         SUM(CASE WHEN a.bphid IN (48) THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_fisio,
                                                         SUM(CASE WHEN a.bphid NOT IN (4,5,48,16,1) AND lower(a.description) not like lower('%administrasi%') THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_poli,
                                                         SUM(CASE WHEN a.bphid IN (16) THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_obat,
-                                                        SUM(CASE WHEN a.bphid IN (1) AND lower(a.description) like lower('%administrasi%') THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_adm,
+                                                        SUM(CASE WHEN a.bphid IN (1,24) AND lower(a.description) like lower('%administrasi%') THEN (a.amount+a.potongan) ELSE 0 END ) as biaya_adm,
                                                         c.is_inpatient,c.nopeg,c.no_reg,c.ins_pay_type,d.bill_no,e.name_real as nama_dokter
 
                                                         FROM bill_patient_row a
@@ -24022,8 +24025,17 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                         $docid = '';
                 }
 
-                $sql = "SELECT coname,coid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' UNION ALL SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249) 
-								ORDER BY coname";
+								$list_bank_ar = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'list_bank_payment_ar'");
+
+						    $sql = "(SELECT '[ALL]' AS coname,-1 AS coaid)
+							    UNION ALL
+							    (SELECT coname,a.coid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' AND a.coid IN ($list_bank_ar))
+							    UNION ALL
+							    (SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249,6279,6281))
+							    ORDER BY coaid  ASC , coname";
+
+              //  $sql = "SELECT coname,coid FROM company0 a,gl_coa b WHERE a.reffid=b.coaid AND a.is_bank='t' UNION ALL SELECT coaname,coaid FROM gl_coa WHERE coaid IN(5249) 
+							//	ORDER BY coname";
                 $rst = $base->dbQuery($sql);
                 $bank = $rst->getMenu2('bank_id',$bank_id,true,0,true,' '.$readon);
 
@@ -24188,7 +24200,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                                 $sql = "SELECT reffid FROM company0 WHERE coid={$bank_id}";
                                 $coaid_bank = $base->dbGetOne($sql);
 
-                                if(!$coaid_bank && ($bank_id == 5249 )){
+                                if(!$coaid_bank){
                                         $coaid_bank = $bank_id;
                                 }
                         }
