@@ -15651,7 +15651,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_print_penjualan_resep ($base) /*{{{*/
   {
-    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $from = $this->get_var('from');
     if ($from == 'telaah'){
@@ -15717,7 +15717,7 @@ class resep_pasien extends transaksi_farmasi
               (CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE c.date_birth END) AS tgl_lahir, a.kode_gk, 0 as gltid, d.is_inpatient, a.kode_trans_daily
               ,b.kode_brg
         --,x.nomor_dokter as sip
-    ,x.sip,d.doctor_id
+    ,x.sip,x.npwp,b.status_obat,d.doctor_id
               ,b.satuan_dosis
         ,b.banyak as qty
     ,(SELECT xx.class_name||' / '||xx.room_prefix||' / '||xx.bed_nr FROM vhotel_allbed xx WHERE xx.hbid = d.current_bed_nr) AS kelas
@@ -15747,7 +15747,7 @@ class resep_pasien extends transaksi_farmasi
             WHERE a.kode_trans = $cek_kode_trans_daily
             GROUP BY b.signa, b.kode_trans_d, a.nama_pasien, c.title, c.addr_str1, a.tanggal, a.create_time, a.kode_dr, a.no_resep, a.norm, d.no_reg, d.current_dept_nr,
               d.regpid, d.current_bed_nr, b.nama_barang, br.nama_brg, b.jumlah, br.nama_brg, if.ifirm_name, c.pid, c.mobile_nr1,
-              usia, b.is_dijamin, a.kode_gk  , d.is_inpatient, a.kode_trans_daily, b.kode_trans_d, x.nomor_dokter,x.sip,a.kode_trans
+              usia, b.is_dijamin, a.kode_gk  , d.is_inpatient, a.kode_trans_daily, b.kode_trans_d, x.nomor_dokter,x.sip,x.npwp,b.status_obat,a.kode_trans
 							, b.waktu_minum, b.waktu_minum_tambahan, b.peringatan
 							, z.banyak, z.kode_brg
             ORDER BY b.kode_trans_d";
@@ -15770,7 +15770,7 @@ class resep_pasien extends transaksi_farmasi
           (CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE c.date_birth END) AS tgl_lahir, a.kode_gk, gl.gltid, d.is_inpatient, a.kode_trans_daily,
           (CASE WHEN gl.subid IS NOT NULL THEN gl.kode_brg ELSE b.kode_brg END) AS kode_brg
     --,x.nomor_dokter as sip
-    ,x.sip,d.doctor_id
+    ,x.sip,x.npwp,b.status_obat,d.doctor_id
     ,(CASE WHEN v.satuan_dosis IS NOT NULL THEN v.satuan_dosis ELSE b.satuan_pakai END) as satuan_dosis
     ,(SELECT xx.class_name||' / '||xx.room_prefix||' / '||xx.bed_nr FROM vhotel_allbed xx WHERE xx.hbid = d.current_bed_nr) AS kelas
     ,(SELECT z.data from patient_alergi z where z.regpid=d.regpid ORDER BY z.palid desc LIMIT 1) AS alergi
@@ -15814,7 +15814,7 @@ class resep_pasien extends transaksi_farmasi
         GROUP BY b.signa, a.kode_trans, b.kode_trans_d, gl.subid, a.nama_pasien, c.title, c.addr_str1, a.tanggal, a.dr_luar, a.no_resep, a.norm, d.no_reg, d.current_dept_nr,
           d.regpid, d.current_bed_nr, b.nama_barang, br.nama_brg, gl.kode_satuan, b.jumlah, br.nama_brg, gl.kode_brg, if.ifirm_name, c.pid,
           (CASE WHEN d.current_dept_nr = 57 THEN a.notlp WHEN d.pid = 0 THEN d.mobile_nr_bebas ELSE c.mobile_nr1 END),
-          a.tanggal, usia, b.is_dijamin, a.kode_gk, gl.gltid, d.is_inpatient, a.kode_trans_daily, b.kode_trans_d_daily, x.nomor_dokter, v.satuan_dosis,x.sip,v.is_tipe_udd,v.jumlah_udd, br.satuan_dosis, v.banyak
+          a.tanggal, usia, b.is_dijamin, a.kode_gk, gl.gltid, d.is_inpatient, a.kode_trans_daily, b.kode_trans_d_daily, x.nomor_dokter, v.satuan_dosis,x.sip,x.npwp,b.status_obat,v.is_tipe_udd,v.jumlah_udd, br.satuan_dosis, v.banyak
         ORDER BY b.kode_trans_d, gl.subid DESC";
     }
 
@@ -15943,6 +15943,7 @@ class resep_pasien extends transaksi_farmasi
       //      'VDOKTER'              => $rs->fields['dr_luar'],
       'VDOKTER' => $this->_get_doctor_name($base,$rs->fields['doctor_id']),
       'VSIP'              => $rs->fields['sip'],
+      'VNPWP'                => $rs->fields['npwp'],
       'VNO_RESEP'            => $nores, // $rs->fields['no_resep'],
       'POLYNAME'             => $asl=='ip' ? ($rs->fields['kode_trans_daily']=='' ? $rs->fields['lokasi'] : $rs->fields['lokasi']) : $rs->fields['current_dept_nr'],
 			'VDATE_NOW'						 => date('d/m/Y'),
@@ -15956,6 +15957,7 @@ class resep_pasien extends transaksi_farmasi
       'VBB'        => $rs->fields['bb'],
 			'VAPOTEKER' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'nama_apoteker_copy_resep'"),
 			'VSIPA' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'sipa_apoteker_copy_resep'"),
+			'CHECKED_23' => $rs->fields['status_obat'] == 1 ? 't' : 'f',
     ));
 
     $total = $total_jamin = $total_tunai = 0;
@@ -16096,6 +16098,7 @@ class resep_pasien extends transaksi_farmasi
 				'VWAKTU_MINUM' => 'Waktu Pemberian ('.($rs->fields['waktu_minum'] ?: 'none').')',
 				'VWAKTU_MINUM_TAMBAHAN' => $rs->fields['waktu_minum_tambahan'],
 				'PERINGATAN' => $rs->fields['peringatan'],
+				'DISP_23' => $rs->fields['status_obat'] == 1 ? '' : 'hidden',
       ));
 
       if ($rs->fields['subid'] == '')
