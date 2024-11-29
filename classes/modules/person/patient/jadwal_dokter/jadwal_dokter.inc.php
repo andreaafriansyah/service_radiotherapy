@@ -1313,7 +1313,7 @@ class jadwal_dokter extends patient
 			$check_schedule = $this->check_schedule_registration_poly_lkp($base, $rs, $hour_start, $minute_start,$hour_end,$minute_end);
         
 			if($check_schedule!=''){
-                echo "<script>alert('Jadwal Dokter Belum Dimulai');location.replace('?mod=lihat_jadwal_dokter&pid=".$pid."&currYear=".$year."&currMonth=".$month."&currDay=".$day."&is_perj=".$is_perj."&from=jalan&".MYSID."');</script>";
+                echo "<script>alert('Tidak dapat melanjutkan pendaftaran! Jadwal dokter {$check_schedule}');location.replace('?mod=lihat_jadwal_dokter&pid=".$pid."&currYear=".$year."&currMonth=".$month."&currDay=".$day."&is_perj=".$is_perj."&from=jalan&".MYSID."');</script>";
                 return;
             }
             //end icep
@@ -1434,12 +1434,19 @@ class jadwal_dokter extends patient
 			$check_schedule = $this->check_schedule_registration_poly_lkp($base, $rs, $hour_start, $minute_start,$hour_end,$minute_end);
             //$check_schedule = $this->check_schedule_registration_poly($base, $rs->fields['dsid'], $hour=1, $minute=50);
             //end coding icep
+
+			/*
 			if($check_schedule=='ada')
 				$alert_schedule = "alert('Jadwal Dokter Belum Dimulai');return false;";
 			else if ($check_schedule=='adaa')
 				$alert_schedule = "alert('Jadwal Dokter Sudah Lewat');return false;";
 			else
 				$alert_schedule = '';
+			*/
+			$alert_schedule = '';
+			if($check_schedule!=''){
+				$alert_schedule = "alert('Tidak dapat melanjutkan pendaftaran! Jadwal dokter {$check_schedule}');return false;";
+			}
 			
 			if($rs->fields['is_vip']=='t')
                    $vip = " <font style='color:red!important'>[Poli Eksekutif]</font>";
@@ -2723,9 +2730,9 @@ class jadwal_dokter extends patient
 				
 		if($now < $schedule_start)
 		{
-			return 'ada';
+			return 'belum dimulai! Pasien dapat mulai didaftarkan pada jam '.date('H:i', $schedule_start).'!';
 		}else if ($now > $schedule_end){
-			return 'adaa';
+			return 'sudah selesai! adaa Pasien hanya dapat didaftarkan hingga jam '.date('H:i', $schedule_end).'!';
 		}
 		else
 		{
