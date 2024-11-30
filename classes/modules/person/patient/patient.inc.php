@@ -2691,10 +2691,12 @@ WHERE A.did=0";
 			loadClass('modules.person.patient.jadwal_dokter');
 			$jadwal_dokter = new jadwal_dokter($base, '_dummy');
 			$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $schedule, $hour_start, $minute_start,$hour_end,$minute_end);
-			die("<script>
-				alert('Tidak dapat melanjutkan pendaftaran! Jadwal dokter {$check_schedule}');
-				location.replace('?mod=patient_select&cmd=view_detail&pid=".$upid."&".MYSID."');
-			</script>");
+			if ($check_schedule != '') {
+				die("<script>
+					alert('Tidak dapat melanjutkan pendaftaran! Jadwal dokter {$check_schedule}');
+					location.replace('?mod=patient_select&cmd=view_detail&pid=".$upid."&".MYSID."');
+				</script>");
+			}
 		}
 
 		$tpl = $base->_get_tpl('patient_form_admit_jalan.html');
