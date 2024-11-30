@@ -2682,6 +2682,21 @@ WHERE A.did=0";
 		$peid = $this->get_var('peid'); # adam
 		if($peid != '') $is_perj = 't'; # adam :: edit dikit
 
+		if ($dsid != '') {
+			$before_cek = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'reg_praktek_dr_before' ");
+			$after_cek = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'reg_praktek_dr_after' ");
+			list($hour_start,$minute_start) = split(":",$before_cek);
+			list($hour_end,$minute_end) = split(":",$after_cek);
+			$schedule = $base->dbQuery("SELECT start_hour, start_minute, end_hour, end_minute FROM doctor_schedule WHERE dsid = {$dsid} LIMIT 1");
+			loadClass('modules.person.patient.jadwal_dokter');
+			$jadwal_dokter = new jadwal_dokter($base, '_dummy');
+			$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $schedule, $hour_start, $minute_start,$hour_end,$minute_end);
+			die("<script>
+				alert('Tidak dapat melanjutkan pendaftaran! Jadwal dokter {$check_schedule}');
+				location.replace('?mod=patient_select&cmd=view_detail&pid=".$upid."&".MYSID."');
+			</script>");
+		}
+
 		$tpl = $base->_get_tpl('patient_form_admit_jalan.html');
 		$tpl->assign('ERR_MSG','');
 		if ($this->page_msg != ''){

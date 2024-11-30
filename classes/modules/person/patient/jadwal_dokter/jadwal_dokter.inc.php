@@ -2732,7 +2732,7 @@ class jadwal_dokter extends patient
 		{
 			return 'belum dimulai! Pasien dapat mulai didaftarkan pada jam '.date('H:i', $schedule_start).'!';
 		}else if ($now > $schedule_end){
-			return 'sudah selesai! adaa Pasien hanya dapat didaftarkan hingga jam '.date('H:i', $schedule_end).'!';
+			return 'sudah selesai! Pasien hanya dapat didaftarkan hingga jam '.date('H:i', $schedule_end).'!';
 		}
 		else
 		{
