@@ -275,6 +275,25 @@
 	    width: 100%;
 	    z-index: 100000;
 	}
+
+	 .blink {
+	 display:flex;
+  width: 12px;
+  height: 12px;
+	margin-top:3px !important;
+	margin-left:10px !Important;
+    background-color: #ff0000; /* Merah */
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+  animation: blink-animation 1s infinite;
+}
+@keyframes blink-animation {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
 </style>
 
 <style type="text/css">
@@ -508,7 +527,9 @@
 				<!-- <td align="center">{VRM}</td> -->
 				<td>
 					<strong>
-					{VNAME}
+					<b style="display:flex">
+					{VNAME} {VNOTIF_CAT}
+					</b>
 					<span class="text-danger">{VRM}</span>
 					</strong>
 				</td>

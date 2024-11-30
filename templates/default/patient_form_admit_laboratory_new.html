@@ -6,7 +6,15 @@
 	$( document ).ready(function() {
 		$("select[name='ifirm_id']").select2();
 		$("select[name='tester_id']").select2();
+    $("select[name='doc_id']").select2();
+
+    $("input[name='rujukan']").on('change', function() {
+        $("select[name='doc_id']").val(null).trigger('change');
+    });
 	});
+
+  
+  
 </script>
 <style type="text/css">
 	.select2-container{
@@ -23,6 +31,15 @@
 	.select2-results{
 		font-size: 80%;
 	}
+
+  select[name="doc_id"] + .select2-container {
+    width: 50% !important;
+  }
+
+  select[name="doc_id"] + .select2-container .select2-selection--single {
+      padding-left: 5px !important;
+      height: 30px;
+  }
 </style>
 
 <!-- START : ICEP 121012 -->
@@ -483,6 +500,7 @@ function cek_angka(e,id){
       $.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
         function(data) {
           $('#perujuk_luar').html(data[0].combo);
+          $("select[name='id_perujuk_luar']").select2();
         }, 'json'
       );
 

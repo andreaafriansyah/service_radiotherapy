@@ -928,9 +928,11 @@ class payment extends modules
     if ($coid==0)
       $coid = $rs_coid->fields['coid'];
 
+		$list_bank_ap = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'list_bank_payment_ap'");
+
     $sql = "SELECT b.cocode||' '||b.coname,b.coid
       FROM gl_coa a
-			join company0 b on a.coaid=b.reffid AND b.coid IN(98,91,75,88,102,95)
+			join company0 b on a.coaid=b.reffid AND b.coid IN($list_bank_ap)
 			WHERE b.is_bank=true";
 			
     $r2b = $base->dbquery($sql);

@@ -2336,8 +2336,6 @@
           }
         }
 
-        $recConfirm['is_valid'] = ''.$cek_konfirm.'';
-        $note['is_closed']      = ''.$cek_konfirm.'';
 
         /*if ( $ifirm_id )
         {
@@ -2367,6 +2365,9 @@
           if($didnya == 27){
             $cek_konfirm = 't';
           }
+
+				$recConfirm['is_valid'] = ''.$cek_konfirm.'';
+        $note['is_closed']      = ''.$cek_konfirm.'';
 
         # update is_valid laboratory_order_chem
 				if($sudah_update == false){
@@ -5089,7 +5090,8 @@
           $rec['pttid']           = $pttid;
           $rec['tgl_tindakan']    = $tm;
           $rec['ptiid']           = $v;          
-          
+         	$rec['doctor_id']       = $rec['doc_id'];
+
           if( $qtys[$v] > 1 )
           {
             $rec['paket_parent_ptid'] = $rec['ptid'];

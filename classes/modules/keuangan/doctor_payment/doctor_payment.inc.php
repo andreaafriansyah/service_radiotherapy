@@ -1040,7 +1040,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
               MAX(CASE WHEN a.doctor_id = {$doctor_id} AND ((a.bphid = 10 AND a.title = 'resusitator') OR (a.bphid = 14 AND i.ob_detail_type = 3)) THEN 1 ELSE 0 END) as anak,
               SUM(CASE WHEN a.bphid = 5 THEN a.cost_dr ELSE 0 END) AS cost_dr_rad,
               (CASE WHEN (SELECT x.amsid FROM ap_medical_service x WHERE x.bpid=a.bpid AND x.pid='$doctor_id' LIMIT 1) IS NOT NULL THEN 'yes' ELSE 'no' END) as is_diakui, z.apdate, z.apdate_due
-              ,h.is_verif
+              ,h.is_verif,SUM(CASE WHEN a.catatan_ar IS NOT NULL AND a.catatan_ar <> '' THEN 1 ELSE 0 END) as ada_catatan
             FROM bill_patient_row a
               $newjoin
               LEFT JOIN ap_medical_service z ON z.bpid = a.bpid AND z.pid = $doctor_id
@@ -1089,7 +1089,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
 							a.msk, a.krl, a.doctor_id_bpr, a.doc_name, a.ifirm_id, a.ifirm_name, a.is_inpatient,
 							a.amount, a.amount_paid, a.is_bpjs, a.amsid, a.hari_rawat, a.nama_kelas_perawatan, a.top_up,
 							a.nama_kelas_tanggungan, a.cardiologist, a.visite, a.operator, a.anastesi, a.anak, a.cost_dr_rad,
-							a.is_diakui, a.apdate, a.apdate_due, a.is_verif
+							a.is_diakui, a.apdate, a.apdate_due, a.is_verif,a.ada_catatan
 						";
 
 
@@ -1373,7 +1373,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         //'DISABLE_TRANS'  => ($rs->fields['is_diakui'] == "yes") ? ($st == 2 ? '' : 'disabled') : '',
         'VAPDATE'       => $rs->fields['apdate'],
         'VAPDUEDATE'       => $rs->fields['apdate_due'],
-
+				'VNOTIF_CAT'			=> ($rs->fields['ada_catatan'] > 0) ? '<span class="blink"></span>' : '',
 
         'IMG_VERIF'	  => $img_verif,
       ));
@@ -2153,12 +2153,13 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
       	return;
     	}*/
 
-    	$sql = "SELECT DISTINCT ON (a.bprid) a.*, b.hdrname, DATE(a.create_time) AS create_time2
-              FROM v_doctor_unbilled_braw_2 a, bill_patient_header b
+    	$sql = "SELECT DISTINCT ON (a.bprid) a.*, b.hdrname, DATE(a.create_time) AS create_time2,c.catatan_ar
+              FROM v_doctor_unbilled_braw_2 a, bill_patient_header b,bill_patient_row c 
               WHERE b.bphid = a.bphid AND a.bpid = $billid
                 AND DATE(a.input_date) <= '{$tgls['end']}'
                 AND a.doctor_id = $doctor_id
                 AND a.regpid = $regpid AND a.amount <> 0
+								AND a.bprid = c.bprid
               ORDER BY a.bprid, a.bpid, DATE(a.input_date)";
 			//echo '<pre>'.$sql.'</pre>';
     	$rs = $base->dbquery($sql);
@@ -2188,6 +2189,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
 				      'VCREATE' => $rs->fields['create_time2'],
     	        'VSUBTOT' => $this->format_money($base,($rs->fields['amount']-$rs->fields['selisih_dr']+$rs->fields['selisih_dr_plus'])),
     	        'VKET'    => strtoupper($rs->fields['bill_type']),
+							'VCATATAN_AR' => $rs->fields['catatan_ar'],
           	));
           	$tpl->parseConcatDynamic('row');
           	$rs->moveNext();
@@ -5588,9 +5590,13 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 
 				if  (!empty($bprid)) $addSQL = " AND a.bprid = {$bprid}";
     	
-        $sql = "SELECT DISTINCT ON (a.bprid) a.*, b.hdrname,b.bphid, DATE(a.create_time) AS create_time2, (a.amount_bill + a.potongan) AS myamount,fn_bpjs_total_inacbg(a.regpid,a.bpid) as inacbg
-                FROM v_doctor_unbilled_braw_2 a, bill_patient_header b
-                WHERE b.bphid = a.bphid AND a.amount <> 0 AND bpid = $bpid
+        $sql = "SELECT DISTINCT ON (a.bprid) a.*, b.hdrname,b.bphid, DATE(a.create_time) AS create_time2, (a.amount_bill + a.potongan) AS myamount,COALESCE(fn_bpjs_total_inacbg(a.regpid,a.bpid),COALESCE(c.inacbg,0)) as inacbg,d.base_id,e.status_dokter,d.catatan_ar
+                FROM v_doctor_unbilled_braw_2 a
+								JOIN bill_patient_header b ON (b.bphid = a.bphid)
+								LEFT JOIN monitoring_biaya c ON (a.regpid = c.regpid)
+								JOIN bill_patient_row d ON (a.bprid = d.bprid)
+								LEFT JOIN or_order_dokter e ON (d.bill_id = e.oodid AND d.bphid = 10)
+                WHERE 1=1 AND a.amount <> 0 AND a.bpid = $bpid
                   AND a.doctor_id = $doctor_id AND a.regpid = $regpid
 									{$addSQL}
                 ORDER BY a.bprid, a.bpid, DATE(a.input_date)";
@@ -5656,7 +5662,14 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 						$cek_paket = $base->dbGetOne("SELECT is_paket FROM bill_patient_row WHERE bprid =".$rs->fields['bprid']);
 
 
-						if (!empty($rs->fields['selisih_dr'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr']) / $rs->fields['amount'] * 100, 2);
+						//if (!empty($rs->fields['selisih_dr'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr']) / $rs->fields['amount'] * 100, 2);
+						if($rs->fields['inacbg'] != '' && $rs->fields['inacbg'] > 0){
+              if (!empty($rs->fields['selisih_dr']) || !empty($rs->fields['selisih_dr_plus'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr'] + $rs->fields['selisih_dr_plus']) / $rs->fields['inacbg'] * 100, 2);
+            }else{
+              if (!empty($rs->fields['selisih_dr']) || !empty($rs->fields['selisih_dr_plus'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr'] + $rs->fields['selisih_dr_plus']) / $rs->fields['amount'] * 100, 2);
+							echo $rs->fields['amount']." - ".$rs->fields['selisih_dr']." + ".$rs->fields['selisih_dr_plus'];
+            }
+
           	$tpl->assignDynamic('row', array(
     	        'VNUM'          => $i,
                 'VNAMA_PASIEN'  => $nama,
@@ -5682,6 +5695,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 							'VPAKET'	=> $cek_paket,
 							'VIFIRM_ID' => $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$rs->fields['regpid']),
                 'VPROSES'       => '<input type="button" class="btn btn-primary" id="btn_'.$rs->fields['bprid'].'" value="Save" onclick="update_doctor(\'doctor_id'.$rs->fields['bprid'].'\','.$rs->fields['bprid'].');">',
+								'VCATATAN_AR' => $rs->fields['catatan_ar'],
                 'VAMOUNT' => $rs->fields['myamount']*1
           	));
           	$tpl->parseConcatDynamic('row');
@@ -5776,7 +5790,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 
     function sub_act_update_doctor ($base) /*{{{*/
     {
-    //   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
       $base->db->BeginTrans();
 		 
@@ -5797,7 +5811,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 			$nama_pasien = $base->dbGetOne("SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) FROM regpatient a JOIN person b ON (a.pid = b.pid) WHERE a.regpid = $regpid ");
     	$cek_ap = $base->dbGetOne("SELECT bpid, amount, amount_paid FROM ap_medical_service WHERE bpid = $bpid AND pid = ".$doctor_id_val);
 			$paket = $this->get_var('paket');
-
+			$catatan_ar = $this->get_var('catatan_ar');
       if ($cek_ap != '')
       {
         $base->db->RollbackTrans();
@@ -5806,7 +5820,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
       else
       {
         // ganti nama dokter nya di description
-        $sql = "SELECT a.description, a.doctor_id , b.name_real,a.sales_rs,a.cost_dr
+        $sql = "SELECT a.description, a.doctor_id , b.name_real,a.sales_rs,a.cost_dr,a.selisih_dr,a.selisih_dr_plus
                 FROM bill_patient_row a, person b
                 WHERE a.doctor_id = b.pid AND a.bprid = ".$bprid;
         $data_lama = $base->dbQuery($sql);
@@ -5818,18 +5832,24 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 	// end - ganti namanya di description
 	$sales_rs = $base->dbGetone("SELECT (CASE WHEN is_paket = 't' AND COALESCE(ppid,0) > 0 THEN (cost_dr + sales_rs) - $cost_dr ELSE (amount + potongan) - $cost_dr END) as sales_rs from bill_patient_row where bprid=".$bprid);
 
+//				echo $cost_dr_new.' || '.$cost_dr .' - '.$data_lama->fields['selisih_dr'].' + '.$data_lama->fields['selisih_dr_plus']."<br>";
+				$hitung = $cost_dr-$data_lama->fields['selisih_dr']+$data_lama->fields['selisih_dr_plus'];
+//				echo "<br><br>".$hitung;
 				if($from == 'verif'){
-					if($cost_dr_new <= $cost_dr){
-            $selisih_dr = $cost_dr - $cost_dr_new;
-            $add = "selisih_dr = ".$selisih_dr.",";
-            $add .= "selisih_dr_plus = 0,";
+					if($cost_dr_new <= ($cost_dr - $data_lama->fields['selisih_dr'] + $data_lama->fields['selisih_dr_plus'])){
+            $selisih_dr = ($cost_dr - $data_lama->fields['selisih_dr'] + $data_lama->fields['selisih_dr_plus']) - $cost_dr_new;
+						$selisih_dr2 = $selisih_dr + $data_lama->fields['selisih_dr'];
+            $add = "selisih_dr = ".$selisih_dr2.",";
+            $add .= "selisih_dr_plus = ".intval($data_lama->fields['selisih_dr_plus']).",";
             $tipe = "min";
           }else{
-            $selisih_dr_plus = $cost_dr_new - $cost_dr;
-            $add = "selisih_dr = 0,";
-            $add .= "selisih_dr_plus = ".$selisih_dr_plus.",";
+            $selisih_dr_plus = $cost_dr_new - ($cost_dr - $data_lama->fields['selisih_dr'] + $data_lama->fields['selisih_dr_plus']);
+						$selisih_dr_plus2 = $selisih_dr_plus + $data_lama->fields['selisih_dr_plus'];
+            $add = "selisih_dr = ".intval($data_lama->fields['selisih_dr']).",";
+            $add .= "selisih_dr_plus = ".$selisih_dr_plus2.",";
             $tipe = "plus";
           }
+					$add .= "catatan_ar = '".$catatan_ar."',";
 				}
 
         $sql = "UPDATE bill_patient_row
@@ -5847,19 +5867,19 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 
 	if($from == 'verif'){
 
-		$cek_data = $base->dbGetOne("SELECT gltid FROM gl_trans WHERE reff_id = $bprid AND gttid = 89");
-		if($cek_data){
-			$del_data = $base->dbGetOne("SELECT reverse_journal_by_gltid($cek_data)");
-		}
+	//	$cek_data = $base->dbGetOne("SELECT gltid FROM gl_trans WHERE reff_id = $bprid AND gttid = 89");
+	//	if($cek_data){
+	//		$del_data = $base->dbGetOne("SELECT reverse_journal_by_gltid($cek_data)");
+	//}
 
  		$mygltid = $base->dbGetOne("SELECT nextval('gl_trans_gltid_seq')");
 		$mycoaid_cost = $base->dbGetOne("SELECT coaid_provision FROM department_coa WHERE did = $did LIMIT 1");
 		
-		$sql = "INSERT INTO gl_trans (gltid, gttid,reff_id,trans_date,description,regpid,create_id,modify_id)
+		if($tipe == 'min' && $selisih_dr <> 0){
+			$sql = "INSERT INTO gl_trans (gltid, gttid,reff_id,trans_date,description,regpid,create_id,modify_id)
       VALUES ($mygltid, 89, $bprid , NOW(),'Koreksi Hutang Dokter ".$description_baru."  PS: ".$nama_pasien."', $regpid,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.")";
-		$ok = $base->dbQuery($sql);
-	 
-		if($tipe == 'min'){
+    $ok = $base->dbQuery($sql);
+
       $sql1 = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,regpid,bprid,trans_date,create_id,modify_id, dccid,gttid)
            VALUES (".$mygltid.",".$mycoaid_cost.",".$selisih_dr.",0,'".$description_baru." PS: ".$nama_pasien."', $regpid, $bprid , NOW() ,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.",$mydccid,89)";
        $ok1 = $base->dbQuery($sql1);
@@ -5867,7 +5887,11 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
        $sql2 = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,regpid,bprid,trans_date,create_id,modify_id, dccid,gttid)
            VALUES (".$mygltid.",".$mycoaid_charges.",0,".$selisih_dr.",'".$description_baru." PS: ".$nama_pasien."', $regpid, $bprid , NOW() ,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.",$mydccid,89)";
        $ok2 = $base->dbQuery($sql2);
-    }else{
+    }else if ($selisih_dr_plus <> 0){
+				$sql = "INSERT INTO gl_trans (gltid, gttid,reff_id,trans_date,description,regpid,create_id,modify_id)
+      VALUES ($mygltid, 89, $bprid , NOW(),'Koreksi Hutang Dokter ".$description_baru."  PS: ".$nama_pasien."', $regpid,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.")";
+		    $ok = $base->dbQuery($sql);
+			
         $sql1 = "INSERT INTO gl_transdetail (gltid,coaid,debet,credit,detailnote,regpid,bprid,trans_date,create_id,modify_id, dccid,gttid)
            VALUES (".$mygltid.",".$mycoaid_cost.",0,".$selisih_dr_plus.",'".$description_baru." PS: ".$nama_pasien."', $regpid, $bprid , NOW() ,".$this->S['userdata']->pid.",".$this->S['userdata']->pid.",$mydccid,89)";
        $ok1 = $base->dbQuery($sql1);

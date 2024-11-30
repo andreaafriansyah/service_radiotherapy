@@ -26,7 +26,7 @@ function fungsiTampil(){
 				urlnya = urlnya+'&doctor_id='+doctor_id;
 			}
 		
-		}else if (account == 'MY_PPN_MASUK'){
+		}else if (account == 'MY_PPN_MASUK' || account == 'MY_PPN_MASUK_NEW'){
 			
 			var subled		= 'supplier';
 				if(subled!='') {
@@ -175,7 +175,7 @@ var pilih = document.getElementById('account').value;
 		document.getElementById('td_regpid_x').style.display = "";	
 		document.getElementById('tr_masukan_jenis').style.display = "none";
 
-	}else if(pilih == "MY_PPN_MASUK"){
+	}else if(pilih == "MY_PPN_MASUK" || pilih == "MY_PPN_MASUK_NEW"){
 		document.getElementById('regis').value = 'regpid';	
 		document.getElementById('regis').style.display = "none";
 		document.getElementById('td_regpid').style.display = "none";	
