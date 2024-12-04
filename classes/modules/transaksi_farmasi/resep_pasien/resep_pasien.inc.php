@@ -9733,11 +9733,12 @@ class resep_pasien extends transaksi_farmasi
                 (CASE WHEN e.pid=0 THEN AGE(DATE(c.reg_date), c.lahir_bebas) ELSE AGE(DATE(c.reg_date), p.date_birth) END) as usia,
                 (CASE WHEN e.pid=0 THEN c.ph_nr_bebas ELSE p.ph_nr END) as ph_nr, get_department_name(c.current_dept_nr) AS dept, 
                 x.is_closed as acknowledge_kasir,a.is_cito
-                , COALESCE(
+                /*, COALESCE(
                   (SELECT TRUE FROM mst_barang aa, transaksi_daily_d ab 
                     WHERE aa.kode_brg=ab.kode_brg AND ab.kode_trans=a.kode_trans AND aa.is_high_alert IS TRUE LIMIT 1), 
                   FALSE
-                ) AS is_high_alert
+                ) AS is_high_alert*/
+								, (CASE WHEN COALESCE(bb.is_high_alert,0) > 0 THEN TRUE ELSE FALSE END) as is_high_alert
 								, ri.ifirm_id as ifirm_tambahan
 								, (SELECT array_to_string(array_agg(y.ifirm_name), '<br>')
 									FROM regpatient_insurance x, insurance_firm y
@@ -9752,6 +9753,16 @@ class resep_pasien extends transaksi_farmasi
               LEFT JOIN person p ON p.pid = c.pid
               LEFT JOIN note_patient n ON (a.kode_trans=n.kode_trans)
 							LEFT JOIN regpatient_insurance ri ON c.regpid = ri.regpid
+							LEFT JOIN(
+								SELECT COUNT(yy.kode_brg) as is_high_alert,xx.kode_trans
+    						FROM transaksi_daily xx
+    						JOIN transaksi_daily_d yy ON (xx.kode_trans = yy.kode_trans)
+    						JOIN mst_barang zz ON (yy.kode_brg = zz.kode_brg)
+    						JOIN regpatient aa ON (xx.noreg=aa.regpid)
+    						WHERE aa.is_discharged IS NOT TRUE AND zz.is_logistik IS NOT TRUE
+    						AND zz.is_high_alert IS TRUE
+    						GROUP BY xx.kode_trans
+							) bb ON (a.kode_trans = bb.kode_trans)
         WHERE 1=1 AND n.is_closed='f' AND a.is_draft IS NOT TRUE $addsql     
         ORDER BY a.is_cito DESC, a.create_time";
     //$this->myprint_r( $sql);
@@ -14971,7 +14982,7 @@ class resep_pasien extends transaksi_farmasi
     
     function sub_chooseDailyDose_ri($base)
   {
-     // if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+   // if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
   $tpl = $base->_get_tpl('transaksi_farmasi_daily_dose_list_ri.html');
   $tpl->defineDynamicBlock('row');
   //$no_reg = $this->get_var('no_reg');
@@ -15103,11 +15114,12 @@ class resep_pasien extends transaksi_farmasi
                 (CASE WHEN e.pid=0 THEN c.lahir_bebas ELSE p.date_birth END) as datebirth,
                 (CASE WHEN e.pid=0 THEN AGE(DATE(c.reg_date), c.lahir_bebas) ELSE AGE(DATE(c.reg_date), p.date_birth) END) as usia,
                 (CASE WHEN e.pid=0 THEN c.ph_nr_bebas ELSE p.ph_nr END) as ph_nr, a.is_cito
-                , COALESCE(
+                /*, COALESCE(
                   (SELECT TRUE FROM mst_barang aa, transaksi_daily_d ab 
                     WHERE aa.kode_brg=ab.kode_brg AND ab.kode_trans=a.kode_trans AND aa.is_high_alert IS TRUE LIMIT 1), 
                   FALSE
-                ) AS is_high_alert
+                ) AS is_high_alert*/
+								, (CASE WHEN COALESCE(bb.is_high_alert,0) > 0 THEN TRUE ELSE FALSE END) as is_high_alert
                 , a.jns_resep,a.is_nurse
 					, (SELECT array_to_string(array_agg(y.ifirm_name), '<br>')
 						FROM regpatient_insurance x, insurance_firm y
@@ -15120,6 +15132,16 @@ class resep_pasien extends transaksi_farmasi
         LEFT JOIN department g ON (g.did=c.current_bed_nr)
                 LEFT JOIN (SELECT kode_trans_daily FROM transaksi 
                   WHERE kode_trans_daily>0 AND date(tanggal)=date(NOW()) GROUP BY kode_trans_daily) d ON(a.kode_trans=d.kode_trans_daily)
+				LEFT JOIN(
+					SELECT COUNT(yy.kode_brg) as is_high_alert,xx.kode_trans
+			    FROM transaksi_daily xx
+			    JOIN transaksi_daily_d yy ON (xx.kode_trans = yy.kode_trans)
+			    JOIN mst_barang zz ON (yy.kode_brg = zz.kode_brg)
+			    JOIN regpatient aa ON (xx.noreg=aa.regpid)
+			    WHERE aa.is_discharged IS NOT TRUE AND zz.is_logistik IS NOT TRUE
+			    AND zz.is_high_alert IS TRUE
+			    GROUP BY xx.kode_trans
+				) bb ON (a.kode_trans = bb.kode_trans)
         LEFT JOIN person p ON p.pid = c.pid
         -- LEFT JOIN note_patient n ON (a.kode_trans=n.kode_trans)
         WHERE a.is_done='f'

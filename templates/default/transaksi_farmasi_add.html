@@ -561,8 +561,8 @@
       
       document.getElementById('tipe_rawat').value = 'otc';
       document.getElementById('nama_pasien').readOnly = false;        
-      document.getElementById('bListKaryawan').style.display = '';
-      document.getElementById('bListKaryawan').disabled = false;
+      document.getElementById('bListKaryawan').style.display = 'none';
+      document.getElementById('bListKaryawan').disabled = true;
       document.getElementById('norm').style.display = '';
       document.getElementById('nama_pasien').style.width = "200px";
       document.getElementById('no_telp').removeAttribute('readonly');
@@ -2583,7 +2583,7 @@
             <div>
               <label class="float-fix">{Nama Pasien}<font id="nama_pasien_otc"></font></label>
               <input class="float" type="text" name="nama_pasien" id="nama_pasien" value="{vnama_pasien}" {readNamaPasien} tabindex="5"/>
-              <input class="float append text" name="bListKaryawan" type="button" id="bListKaryawan" value="{Daftar Karyawan}" onClick="chooseKaryawan();" style="display:{noneKaryawan}; padding: 6px 10px;" />
+              <input class="float append text" name="bListKaryawan" type="button" id="bListKaryawan" value="{Daftar Karyawan}" onClick="chooseKaryawan();" style="padding: 6px 10px;display:none" />
                           
               <input class="float append text" name="resepiterreload" type="button" id="resepiterreload" value="{{e-Resep Iter}}" onClick="chooseDdoseReload();" style="/*display:{noneKaryawan};*/ padding: 6px 10px; padding-left:10px;" /> 
 
