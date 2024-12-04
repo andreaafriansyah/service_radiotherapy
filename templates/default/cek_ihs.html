@@ -1,0 +1,183 @@
+<!-- start cek_ihs -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+<script type='text/javascript' src='assets/js/moment.min.js'></script>
+
+<div class="general-container">
+    <form class="forms">
+        <header>Cek IHS Nakes & Pasien</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>Nama</label>
+                    <input type="text" name="nama" id="nama">
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>NIK</label>
+                    <input type="text" name="nik" id="nik">
+                </div>
+            </fieldset>
+            <fieldset class="thd" style="height: 54px;">
+                <div>
+                    <label>Ada IHS</label>
+                    <input type="checkbox" name="have_ihs" id="have_ihs" value="t" checked>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Tipe</label>
+                    <select name="tipe_ihs" id="tipe_ihs">
+                        <option value="1">Nakes</option>
+                        <option value="2">Pasien</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Tipe Nakes</label>
+                    <select name="tipe_nakes_ihs" id="tipe_nakes_ihs">
+                        <option value="0">Semua</option>
+                        <option value="1">Dokter</option>
+                        <option value="2">Perawat</option>
+                        <option value="3">Apoteker</option>
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <span id="btn-search" class="btn btn-primary">{{search}}</span>
+        </footer>  
+    </form>
+</div>
+    
+<div class="general-container">
+
+        <table id="table-content" width="100%" class="typ1 strp">
+            <thead>
+                <tr> 
+                    <th>No.</th>
+                    <th>Nama</th>
+                    <th>Tipe</th>
+                    <th>No. Registrasi</th>
+                    <th>NIK</th>
+                    <th>IHS</th>
+                    <th>Tgl. Pembuatan</th>
+                    <th>Tgl. Edit</th>
+                    <th>Fungsi</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+            </tbody>
+        </table>
+
+</div> 
+<script>
+    const tableContent = $('#table-content').DataTable({
+        searching: false,
+        ordering: false,
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: 'index.php?mod=satusehat_index&cmd=datatable_nakes_pasien',
+            data: params => {
+                params.nama = $('#nama').val(),
+                params.nik = $('#nik').val(),
+                params.tipe_ihs = $('#tipe_ihs').val(),
+                params.tipe_nakes_ihs = $('#tipe_nakes_ihs').val(),
+                params.have_ihs = $('#have_ihs').prop('checked')
+            },
+            dataSrc: 'data'
+        },
+        columns: [
+            {
+                data: null,
+                render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1,
+                width: '1px',
+            },
+            { data: 'name_real' },
+            {
+                data: null,
+				render: (data, type, row, meta) => {
+                    if (row.is_doctor === 't')
+                        return 'Dokter'
+                    else if (row.is_nurse === 't')
+                        return 'Perawat'
+                    else if (row.is_apoteker === 't')
+                        return 'Apoteker'
+                    else if (row.is_doctor === 'f' && row.is_nurse === 'f' && row.is_apoteker === 'f')
+                        return 'Pasien'
+                    return '-'
+			    }
+			},
+            {
+                data: 'no_reg'
+            },
+            { data: 'nat_id_nr' },
+            { 
+                data: null,
+                render: (data, type, row, meta) => {
+                    if (row.is_doctor === 't' || row.is_nurse === 't' || row.is_apoteker === 't')
+                        return row.ihs_nakes
+                    else
+                        return row.ihs_pasien
+                }
+            },
+            { 
+                data: 'create_time',
+                render: (data) => moment(data).format('DD-MM-YYYY HH:mm:ss')
+            },
+            {
+                data: 'modify_time',
+                render: (data) => moment(data).format('DD-MM-YYYY HH:mm:ss')
+            },
+            {
+                data: null,
+                width: '1px',
+                render: (data, type, row) => {
+                    const btn = `
+                                <button 
+                                    class="btn btn-default btn-small btn-edit-check-ihs" 
+                                    data-pid="${row.pid}"
+                                >
+                                    Edit & Cek IHS
+                                </button>`
+                    return btn
+                },
+            },
+
+        ],
+    }).on('draw', () => {
+        const hideNoReg = $('#tipe_ihs').val() == 2
+        tableContent.columns(3).visible(hideNoReg)
+
+        $('.btn-edit-check-ihs').off('click').on('click', e => {
+            e.preventDefault
+            const pid = e.currentTarget.dataset.pid
+            const url = `index.php?mod=person_cmd&cmd=edit_check_ihs&pid=${pid}`
+            
+            let popup = window.open(url, 'edit_ihs', `height=300,width=600,left=${(screen.width - 600) / 2},top=${(screen.height - 300) / 2},resizable=yes,scrollbars=yes`)
+            let checkClosed = setInterval(function() {
+                if (popup.closed) {
+                    clearInterval(checkClosed)
+                    tableContent.ajax.reload(null, false); 
+                }
+            }, 700)
+        })
+    });
+
+    $('#btn-search').off('click').on('click', (e) => {
+        tableContent.ajax.reload()
+    })
+
+    $('#tipe_ihs').off('change').on('change', (e) => {
+        const tipe = e.currentTarget.value
+
+        if (tipe == 1) $('#tipe_nakes_ihs').closest('fieldset').show()
+        else $('#tipe_nakes_ihs').closest('fieldset').hide()
+    }).trigger('change')    
+</script>
+<!-- end cek_ihs -->
+    

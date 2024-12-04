@@ -9580,6 +9580,58 @@ $sql .= " ORDER BY a.bphid, a.description";
 
 			die(json_encode($ret));
 		}
+
+		function sub_edit_check_ihs($base)
+		{
+			$tpl = $base->_get_tpl('edit_check_ihs.html');
+			$pid = $this->get_var('pid', '', 'int');
+
+			$sql = "SELECT name_real, nat_id_nr, ihs_nakes, ihs_pasien FROM person a WHERE a.pid = ".$pid; // mobile_jknv2_new
+			$rs  = $base->dbquery($sql);
+
+			$tpl->assign(array(
+				'VNAME_REAL' => $rs->fields['name_real'],
+				'vpid' => $pid,
+				'VNIK' => $rs->fields['nat_id_nr'],
+				'VRM' => $pid > 1 ? $this->get_medical_record_id($pid) : '',
+				'VIHS' => $pid > 1 ? $rs->fields['ihs_pasien'] : $rs->fields['ihs_nakes'],
+				'API_CMD' => $pid > 1 ? 'check_ihs_patient' :  'check_ihs_practitioner',
+			));
+
+			$this->tpl = &$tpl;
+		}
+
+		function sub_act_edit_check_ihs($base){
+			// $base->db->debug = true;
+			$pid = $this->get_var('pid', '', 'int');
+			$nat_idnr = $this->get_var('nat_idnr', '', 'txt');
+			$ihs = $this->get_var('ihs', '', 'txt');
+
+			$base->db->beginTrans();
+
+			$rs = $base->dbquery("SELECT * FROM person WHERE pid = $pid");
+			$updateData = ['nat_id_nr' => $nat_idnr];
+			if ($pid > 1) $updateData['ihs_pasien'] = $ihs;
+			else $updateData['ihs_nakes'] = $ihs;
+
+			$sql_update = $base->db->getUpdateSql($rs, $updateData);
+			$ok = $base->dbquery($sql_update);
+
+			if($base->db->debug) {
+				$base->db->rollbackTrans();
+				$ret['code'] = 500;
+				$ret['msg'] = 'DEBUG...';
+			} else if(!$ok) {
+				$base->db->rollBackTrans();
+				$ret['code'] = 500;
+				$ret['msg'] = 'Proses Gagal';
+			} else {
+				$base->db->commitTrans();
+				$ret['code'] = 200;
+				$ret['msg'] = 'Proses Berhasil';
+			}
+			die(json_encode($ret));
+		}
 }
 
 ?>

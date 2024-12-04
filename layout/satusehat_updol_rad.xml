@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="satusehat" sub="topmenu" />
+</top>
+<mid><part type="graphical" name="radiologi.rad_parameter_upload" sub="controller" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>
