@@ -396,7 +396,7 @@ class mcu_firm extends mcu
 	
 	function sub_mcu_firm_update_regpatient($base)
 	{
-		// if($this->S['userdata']->pid==1) $base->db->debug = true; # DEBUG   	
+	//	 if($this->S['userdata']->pid==1) $base->db->debug = true; # DEBUG   	
 
 		$mcfid = $this->get_var('mcfid');
 		$ifirm_id = $this->get_var('ifirm_id');
@@ -795,6 +795,7 @@ class mcu_firm extends mcu
 							# Account
 							$coaid_header = $r1->fields['coaid'];
 							$rec_bpr['coaid'] = $coaid_header;
+							$rec_bpr['coaid'] = $base->dbgetone("SELECT coaid FROM department_coa WHERE mytype = 'treatment_out' AND did = 27");
 										
 							$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
 							$rs_bpr = $base->dbQuery($sql);
@@ -1226,7 +1227,8 @@ class mcu_firm extends mcu
 			# Account
 			$coaid_header = $r1->fields['coaid'];
 			$rec_bpr['coaid'] = $coaid_header;
-						
+			$rec_bpr['coaid'] = $base->dbgetone("SELECT coaid FROM department_coa WHERE mytype = 'treatment_out' AND did = 27");
+
 			$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
 			$rs_bpr = $base->dbQuery($sql);
 			$sqli = $base->db->getInsertSql($rs_bpr,$rec_bpr);
