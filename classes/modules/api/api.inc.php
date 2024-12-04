@@ -6327,7 +6327,7 @@ WHERE is_doctor is TRUE {$w_id}";
 
 	function sub_post_mcu_to_registration($base){
 
-  //  $base->db->debug=true;
+  // $base->db->debug=true;
 
     $tstamp = date('Y-m-d H:i:s',mktime(date('G'), date('i'), date('s'), $m, $d, $y));
     $now = date('Y-m-d H:i:s');
@@ -6342,8 +6342,10 @@ WHERE is_doctor is TRUE {$w_id}";
 
     $cek = $this->get_var('mpid');
 //    $cek = array();
-//    $cek[0] = 2013;
+//    $cek[0] = 6035;
 //    $cek[1] = 2022;
+//myprint_r($cek);die();
+
     $base->db->beginTrans();
     $ok = true;
 
@@ -6752,20 +6754,30 @@ WHERE is_doctor is TRUE {$w_id}";
 
       }
     }
-
     if (!$ok || $base->db->debug){
         $errmsg = $base->db->errorMsg();
         $base->db->rollbackTrans();
 
-        $data['status'] = 'failed';
-        $data['message'] = 'ERROR';
-        die(json_encode($data));
-        $this->send_response($data);
+        $datas['status'] = 'failed';
+        $datas['message'] = 'ERROR';
+        die(json_encode($datas));
+        $this->send_response($datas);
 
     } else {
-        $data['status'] = 'success';
-        $data['message'] = 'OK';
-        $base->db->commitTrans();
+				$base->db->commitTrans();
+        $datas['status'] = 'success';
+        $datas['message'] = 'OK';
+				if($regpidcurr != ''){
+					$no_regs = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = $regpidcurr ");
+				}else{
+					$no_regs = '';
+				}
+				$datas['no_registrasi'] = $no_regs;
+				$datas['id_orde_lab'] = $newlocid;
+				$datas['id_cabang'] = 4;
+				die(json_encode($datas));
+        $this->send_response($datas);
+
     }
     #$base->kcfg['soft_error'] = false;
 	}
