@@ -4709,10 +4709,10 @@ ORDER BY b.coacode";
         'VCOA'=> '<b>'.$base->getLang('TOTAL LABA / RUGI').'</b>',
         'VDESC'=> '',
         'ADD'=> '',
-        'SBLN_PREV'=> ($this->get_var('xls')=='yes') ? '<b>'.number_format($tot_cog1, 0, ',', '').'</b>' :'<b>'.$this->format_money($base,($sales[2]-$cogs[2]-$cost[2]-$cost2[2]-$pph[2])).'</b>',
-        'SBLN'=> ($this->get_var('xls')=='yes') ? '<b>'.number_format($tot_cog2, 0, ',', '').'</b>' :'<b>'.$this->format_money($base,($sales[0]-$cogs[0]-$cost[0]-$cost2[0]-$pph[0])).'</b>',
+        'SBLN_PREV'=> ($this->get_var('xls')=='yes') ? '<b>'.number_format(($sales[2]-$cogs[2]-$cost[2]-$cost2[2]-$pph[2]), 0, ',', '').'</b>' :'<b>'.$this->format_money($base,($sales[2]-$cogs[2]-$cost[2]-$cost2[2]-$pph[2])).'</b>',
+        'SBLN'=> ($this->get_var('xls')=='yes') ? '<b>'.number_format(($sales[0]-$cogs[0]-$cost[0]-$cost2[0]-$pph[0]), 0, ',', '').'</b>' :'<b>'.$this->format_money($base,($sales[0]-$cogs[0]-$cost[0]-$cost2[0]-$pph[0])).'</b>',
         'BUDGET_M'=> '',
-        'STHN'=> ($this->get_var('xls')=='yes') ? '<b>'.number_format($tot_cog3, 0, ',', '').'</b>' :'<b>'.$this->format_money($base,($sales[1]-$cogs[1]-$cost[1]-$cost2[1]-$pph[1])).'</b>',
+        'STHN'=> ($this->get_var('xls')=='yes') ? '<b>'.number_format(($sales[1]-$cogs[1]-$cost[1]-$cost2[1]-$pph[1]), 0, ',', '').'</b>' :'<b>'.$this->format_money($base,($sales[1]-$cogs[1]-$cost[1]-$cost2[1]-$pph[1])).'</b>',
     ));
     $tpl->parseConcatDynamic('row');
 
