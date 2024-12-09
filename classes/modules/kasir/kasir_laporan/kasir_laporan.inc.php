@@ -692,7 +692,7 @@ class kasir_laporan extends kasir
 	#buat laporan paket pasien
 	
 	//versi erik :D
-	function sub_laporan_paket_pasien($base)/*{{{*/
+	function sub_laporan_paket_pasien_unformatted($base)/*{{{*/
 	{
 		#$base->db->debug=true; 
 		$dp 	=new dateparse;	
@@ -1050,6 +1050,280 @@ class kasir_laporan extends kasir
 		$tpl->assign(array('SAVE_TO_EXCEL' 	=> $save_to_excel));
 		
 		$this	->tpl=$tpl;
+	}/*}}}*/
+
+	//versi erik :D
+	function sub_laporan_paket_pasien($base)/*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug=true; 
+		$dp  = new dateparse;
+		$tpl = $base->_get_tpl('laporan_paket_pasien.html');
+		$tpl->defineDynamicBlock('row');
+		$tampil = $this->get_var('kirim');
+		if($tampil==2) {
+			$tpl->defineDynamicBlock(array('search'));
+			$tpl->assign('search','<h1>Laporan Paket Pasien</h1>');
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=Laporan_Paket_Pasien.xls');
+		} else if($tampil==1) {
+			$tpl = $base->_get_tpl('laporan_paket_pasien_print.html');
+			$tpl->defineDynamicBlock('row');
+			$tpl->defineDynamicBlock(array('search'));
+			$tpl->assign('search','<h1>Laporan Paket Pasien</h1>');
+		} else {
+			$tpl->defineDynamicBlock(array('row'));
+		}
+
+		$exstart        = $this->get_var('tgl1',date('d-m-Y'));
+		$exstart2       = explode("-",$exstart);
+		$start          = $exstart2[2]."-".$exstart2[1]."-".$exstart2[0];
+
+		$exend          = $this->get_var('tgl2',date('d-m-Y'));
+		$exend2         = explode("-",$exend);
+		$end            = $exend2[2]."-".$exend2[1]."-".$exend2[0];
+
+		$VNAMA          = $this->get_var('vnama');
+		$VREG           = $this->get_var('vreg');
+
+		$VRM = $this->get_var('vrm');
+		$VRM = str_replace("-","",$VRM);
+		$VRM = str_replace("/","",$VRM);
+		$VRM = str_replace("\\","",$VRM);
+		$VRM = @intval($VRM);
+
+		$jenis_paket = $this->get_var('jenis_paket','rawat');
+		$sqlpar = "SELECT 'Rawat','rawat' UNION ALL
+			SELECT 'MCU','mcu'";
+		$rspar  = $base->dbquery($sqlpar);
+		$vpar   = $rspar->getmenu2('jenis_paket',$jenis_paket,false,false,0,'onChange="ganti_paket()" id="jenis_paket"');
+
+		$doc_id = $this->get_var('doc_id');
+		$sqls = "SELECT nama, pid FROM list_dokter ORDER BY UPPER(nama)";
+		$rss = $base->dbQuery($sqls);
+		$combo = $rss->getMenu2('doc_id', $doc_id, true, false, 0, 'class="textbox"');
+		$tpl->assign('DOKTER_LIST', $combo);
+
+		$detail_mcu = $this->get_var('detail_mcu');
+		$detail_paket = $this->get_var('detail_rawat');
+
+		$rs_mcu = $base->dbquery("SELECT paket_name,mpid  FROM mcu_paket WHERE is_active=true ORDER BY paket_name;");
+		$combo_jenis_mcu = $rs_mcu->getMenu2('detail_mcu',$detail_mcu,true,false,0,'class="textbox" id="detail_mcu"');
+		$rs_paket =$base->dbquery("SELECT paket_nama,prid  FROM paket_rawat ORDER BY paket_nama;");
+		$combo_jenis_paket = $rs_paket->getMenu2('detail_rawat',$detail_paket,true,false,0,'class="textbox" id="detail_rawat"');
+
+		if(($start)&&($end)) $add_sql .= "AND c.reg_date BETWEEN date('$start') AND date('$end')";
+
+		if($jenis_paket=='rawat') {
+			$nama_paket = $this->get_var('detail_rawat');
+			if($VNAMA) $add_nama = " AND ((lower(c.name_real) LIKE '%".strtolower($VNAMA)."%' ) OR (lower(c.name_marga)LIKE '%".strtolower($VNAMA)."%')) ";
+			if($VRM) $add_vrm = " AND c.pid=$VRM ";
+			if($VREG) $add_reg = " AND b.no_reg='$VREG' ";
+			if($nama_paket) $add_nama_paket =" AND f.prid=$nama_paket ";
+			if($doc_id) $addsql .= " AND b.doctor_id = '$doc_id'";
+
+			$sql    ="SELECT a.bill_id as paket_bill_id, a.bphid, a.description, (a.amount + a.potongan) as harga_paket, (a.amount+ a.potongan ) as billed,
+					a.discount, a.jkid, d.bill_id, b.regpid, b.reg_date, b.no_reg, c.pid, c.ttid, c.name_real, e.ifirm_name, e.ifirm_id, d.description as detail_paket,
+					d.numcount * get_bill_price_braw(d.bphid, d.bill_id, COALESCE(m.hcid,0), d.title, b.ifirm_id, d.bphid_type, 1, e.fgid, NOW()::TIMESTAMP, NULL::INTEGER) as harga_detail,
+					d.numcount * get_bill_price_braw(d.bphid, d.bill_id, COALESCE(m.hcid,0), d.title, b.ifirm_id, d.bphid_type, 1, 1, NOW()::TIMESTAMP, NULL::INTEGER) as harga_detail_std,
+					d.cost_dr as beban_jasa, d.bphid_type, k.fgid, get_name(b.doctor_id) as doc_name, coalesce(h.sales_rs+h.cost_dr,0) as tot_detail_paket
+				FROM bill_patient_row a
+				LEFT JOIN regpatient b ON (b.regpid=a.regpid)
+				LEFT JOIN vhotel_allbed m ON (b.current_bed_nr = m.hbid)
+				INNER JOIN person c ON (c.pid=b.pid)
+				LEFT JOIN bill_patient_row d ON (a.bill_id = d.ppid AND d.regpid = a.regpid)  
+				LEFT JOIN insurance_firm e ON (e.ifirm_id=b.ifirm_id)
+				LEFT JOIN paket_pasien f ON (f.ppid = a.bill_id  AND a.regpid = f.regpid AND a.bphid = 31)
+				LEFT JOIN paket_rawat_detail h ON (a.base_id=h.item_id and h.prid=f.prid)
+				LEFT JOIN firm_group k ON (k.fgid=e.fgid)
+				LEFT JOIN bill_patient_header l ON (l.bphid=a.bphid)
+				WHERE l.bphid=31 AND DATE(b.reg_date) BETWEEN date('$start') AND date('$end') $add_nama $add_vrm $add_reg $add_nama_paket $addsql
+				ORDER BY b.reg_date, c.name_real, d.bphid, d.description";
+		} else if ($jenis_paket=='mcu') {
+			$nama_paket = $this->get_var('detail_mcu');
+			if($VNAMA) $add_nama = " AND ((lower(c.name_real) LIKE '%".strtolower($VNAMA)."%' ) OR (lower(c.name_marga)LIKE '%".strtolower($VNAMA)."%')) ";
+			if($VRM) $add_vrm =" AND c.pid=$VRM ";
+			if($VREG) $add_reg = " AND b.no_reg='$VREG' ";
+			if($nama_paket) $add_nama_paket = " AND g.mpid=$nama_paket";
+
+			$sql    ="SELECT a.bill_id as paket_bill_id, l.bphid, a.description, (a.amount + a.potongan + a.discount) as harga_paket, (a.amount+ a.potongan ) as billed,
+					a.discount, b.regpid, b.reg_date, b.no_reg, c.pid, c.name_real, e.ifirm_name, e.ifirm_id, d.description as detail_paket, d.real_amount, d.bill_id,
+					d.bphid_type, g.mpid,
+					d.numcount * (CASE WHEN d.bphid = 27 THEN h.tarif ELSE get_bill_price_braw(d.bphid, d.bill_id, COALESCE(m.hcid,0), d.title, b.ifirm_id, d.bphid_type, 1, e.fgid, NOW()::timestamp, NULL::INTEGER) END) as harga_detail,
+					d.numcount * (CASE WHEN d.bphid = 27 THEN NULL ELSE get_bill_price_braw(d.bphid, d.bill_id, COALESCE(m.hcid,0), d.title, b.ifirm_id, d.bphid_type, 1, 1, NOW()::timestamp, NULL::INTEGER) END) as harga_detail_std,
+					d.cost_dr as beban_jasa, k.fgid
+				FROM bill_patient_row a
+				LEFT JOIN regpatient b ON (b.regpid=a.regpid)
+				LEFT JOIN vhotel_allbed m ON (b.current_bed_nr = m.hbid)
+				INNER JOIN person c ON (c.pid=b.pid)
+				LEFT JOIN bill_patient_row d ON (d.is_paket = true AND d.regpid = a.regpid) 
+				LEFT JOIN insurance_firm e ON (e.ifirm_id=d.ifirm_id)
+				LEFT JOIN mcu_pasien f ON (f.mpaid = a.bill_id AND a.regpid = f.regpid)
+				LEFT JOIN mcu_paket g ON (g.mpid=f.mpid)
+				--begin harga
+				LEFT JOIN mcu_paket_d h ON (g.mpid=h.mpid AND d.base_id = h.mmid)
+				--end harga
+				LEFT JOIN firm_group k ON (k.fgid=e.fgid)
+				LEFT JOIN bill_patient_header l ON (l.bphid=a.bphid)
+				WHERE l.bphid=32 AND DATE(b.reg_date) BETWEEN date('$start') AND date('$end') $add_nama $add_vrm $add_reg $add_nama_paket
+				ORDER BY b.reg_date, c.name_real, d.bphid, d.description";
+			}
+
+			$rs = $base->dbquery($sql); #no paging
+
+			if($rs->EOF) {
+				$tpl->assign(array(
+					'row' => '<tr><td colspan=5><center>'.$base->getLang('Data tidak ditemukan').'</center></td></tr>',
+				));
+			} else {
+				$no2 = 1;
+				$mytotaldetail = 0;
+				while(!$rs->EOF) {
+				if($paket_bill_id == $rs->fields['paket_bill_id']) {
+					$viewno = "";
+					$VDBRM = "";
+					$VDBNO_REG = "";
+					$VDBTGL_REG = "";
+					$VDBNAMA = "";
+					$VDBHARGA = "";
+					$VDBBILL = "";
+					$VDBPENJAMIN = "";
+					$VDBNAMA_PAKET = "";
+					$BEDA = 0;
+				} else {
+					$no2 = 1;
+					$no++;
+					$viewno = $no;
+					$VDBRM = $this->get_medical_record_id($rs->fields['pid']);
+					$VDBNO_REG = $rs->fields['no_reg'];
+					$VDBTGL_REG = date('d-m-Y',strtotime($rs->fields['reg_date']));
+					$VDBNAMA = $rs->fields['name_real'];
+
+					if($rs->fields['discount'] > 0)
+						$VDBNAMA_PAKET = $rs->fields['description'].' [ Disc '.$this->format_money2($base,$rs->fields['discount']).' ]';
+					else
+						$VDBNAMA_PAKET = $rs->fields['description'];
+
+					$VDBHARGA = $this->format_money2($base,$rs->fields['harga_paket']);
+					$VDBBILL = $this->format_money2($base,$rs->fields['billed']);
+					$VDBPENJAMIN = ($rs->fields['ifirm_name']=='') ? '-' : $rs->fields['ifirm_name'];
+					$BEDA = 1;
+				}
+
+				$paket_bill_id =$rs->fields['paket_bill_id'];
+
+				$VDBHARGADETAIL = $rs->fields['harga_detail'];
+
+				if($VDBHARGADETAIL == 0) $VDBHARGADETAIL = $rs->fields['harga_detail_std'];
+
+				$mytotalheader = $this->format_money2($base,$rs->fields['harga_paket']);
+				$mytotalbill = $this->format_money2($base,$rs->fields['billed']);
+				$mytotaldetail += $VDBHARGADETAIL;
+				$mytotaldetail_paket  += $rs->fields['tot_detail_paket'];
+				$mytotalbeban  += $rs->fields['beban_jasa'];
+
+				$tpl->assignDynamic('row',array(
+					'VDBRM' => $VDBRM,
+					'VDBNO_REG' => $VDBNO_REG,
+					'VDBTGL_REG' => $VDBTGL_REG,
+					'VDBNAMA' => $VDBNAMA,
+					'VDBNAMA_PAKET' => $VDBNAMA_PAKET,
+					'VDBHARGA' => $VDBHARGA,
+					'VBILL' => $VDBBILL,
+					'VDBPENJAMIN' => $VDBPENJAMIN,
+					'VDBDETAIL_PAKET' => $rs->fields['detail_paket'],
+					'VDBHARGA_DETAIL_PAKET' => $this->format_money2($base,$VDBHARGADETAIL),
+					'VHARGA_DETAIL_PAKET' => $this->format_money2($base,$rs->fields['tot_detail_paket']),
+					'VBEBAN' => $this->format_money2($base,$rs->fields['beban_jasa']),
+					'VDBCOUNT' => $viewno,
+					'VNO2' => $no2++,
+					'VDOC_NAME' => $rs->fields['doc_name'],
+					'HRGPAKET<HRGDETAIL' => ($VDBHARGA < $rs->fields['tot_detail_paket']) ? 'background: #ffcaca' : '',
+				));
+				$rs->moveNext();
+
+				// VIEW TOTAL
+				if($paket_bill_id != $rs->fields['paket_bill_id']) {
+					$mytotaldetail = $this->format_money2($base,$mytotaldetail);
+					$mytotalbeban = $this->format_money2($base,$mytotalbeban);
+
+					$tpl->assignDynamic('row',array(
+						'TOTAL' => '<tr>
+							<td colspan="7" class="label" align="right"><strong>Total</strong></td>
+							<td class="label" align="right"><strong>'.$mytotalheader.'</strong></td>
+							<td class="label" align="right"><strong>'.$mytotalbill.'</strong></td>
+							<td class="label" colspan="3"></td>
+							<td class="label" align="right"><strong>'.$mytotaldetail_paket.'</strong></td>
+							<td class="label" align="right"><strong>'.$mytotaldetail.'</strong></td>
+							<td class="label" align="right"><strong>'.$mytotalbeban.'</strong></td>
+						</tr>',
+					));
+					$tpl->parseConcatDynamic('row');
+
+					$mytotaldetail = 0;
+					$mytotalbeban  = 0;
+				} else {
+					$tpl->assignDynamic('row',array(
+						'TOTAL' => '',
+					));
+					$tpl->parseConcatDynamic('row');
+				}
+				// END - VIEW TOTAL
+			}
+		}
+
+		if($jenis_paket=='rawat') $jenis = $combo_jenis_paket;
+		else if ($jenis_paket=='mcu') $jenis = $combo_jenis_mcu;
+
+		$tpl->assign(array(
+			'JUDUL' => $base->getLang('Laporan Paket Pasien'),
+			'PERIODE' => $base->getLang('Periode'),
+			'TGL1' => $exstart,
+			'TGL2' => $exend,
+			'NAMA' => $base->getLang('Nama Pasien'),
+			'RM' => $base->getLang('No. RM'),
+			'TAMPIL' => $base->getLang('TAMPIL'),
+			'XLS' => $base->getLang('XLS'),
+			'VNAMA' => $VNAMA,
+			'VRM' => ($VRM < 1) ? '' : $this->get_medical_record_id($VRM),
+			'VREG' => $VREG,
+			'VJENIS_MCU' => $combo_jenis_mcu,
+			'VJENIS_PAKET' => $combo_jenis_paket,
+			'JENIS_PAKET' => $base->getLang('Jenis Paket'),
+			'PAKET_RAWAT' => $base->getLang('Paket Rawat'),
+			'PAKET_MCU' => $base->getLang('Paket MCU'),
+			'NAMA_PAKET' => $base->getLang('Nama Paket'),
+			'PENJAMIN' => $base->getLang('PENJAMIN'),
+			'BILL' => $base->getLang('Bill'),
+			'HARGA_DETAIL_PAKET' => $base->getLang('Harga').'<br>'.$base->getLang('Master'),
+			'BEBAN' => $base->getLang('Beban').'<br>'.$base->getLang('Jasa'),
+			'COUNT' => $base->getLang('No.'),
+			'NO' => $base->getLang('No.'),
+			'NO_RM' => $base->getLang('No. RM.'),
+			'NO_REG' => $base->getLang('No. Reg.'),
+			'TGL_REG' => $base->getLang('Tgl. Reg.'),
+			'HARGA_PAKET' => $base->getLang('Harga Paket'),
+			'DETAIL_PAKET' => $base->getLang('Detail Paket'),
+			'vpar' => $vpar,
+			'vjenis' => $jenis,
+		));
+
+		#saveexcel 
+		$add_link = '';
+		$arr = $this->P;
+		foreach($arr as $k => $v) {
+			if($k=='mod') $v='kasir_laporan_nh';
+			$add_link .= "&".$k."=".$v;
+		}
+		$arr = $this->Q;
+		foreach($arr as $k => $v) {
+			if($k=='mod') $v='kasir_laporan_nh';
+			$add_link .= "&".$k."=".$v;
+		}
+		$link_excel .= $add_link;
+		$save_to_excel = '<input type="button" name="Button" value="'.$base->getLang('XLS').'" class="buttons" onClick="window.location.replace(\'?'.$link_excel.'&kirim=2\');">';
+		$tpl->assign(array( 'SAVE_TO_EXCEL' => $save_to_excel ));
+
+		$this->tpl = $tpl;
 	}/*}}}*/
 
 	function sub_report_dp_detail($base) 

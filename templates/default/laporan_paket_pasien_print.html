@@ -1,0 +1,80 @@
+<!-- start laporan_paket_pasien.html -->
+<script language="javascript">
+	function ganti_paket() {
+		var jenis_paket	=tampil.jenis_paket.value;
+		if(jenis_paket=='rawat')  {
+			//alert('Dar');
+			document.getElementById('detail_paket').innerHTML=`{VJENIS_PAKET}`;
+		}
+		else if(jenis_paket=='mcu') {
+			//alert('Dor');
+			document.getElementById('detail_paket').innerHTML=`{VJENIS_MCU}`;
+		}
+      	else {
+			//alert('Der');
+         	document.getElementById('detail_paket').innerHTML=''; 
+		}
+	}
+
+	function print_xls(type) {
+		var redir = 'index.php?kirim='+type+'&'+$('form').serialize();
+		if(type == '1') {
+			redir.replace("kasir_laporan", "kasir_laporan_nh");
+		}
+		window.location.replace(redir);
+	}
+</script>
+<body>
+<div id="functions">
+	<ul>
+		<li><a href="#" onclick="window.print();">Print</a></li>
+		<li><a href="#" onclick="window.close();">Close</a></li>
+	</ul>
+</div>
+<div id='previews'>
+	<h1>{JUDUL}</h1>
+	<table width='100%' class='bdr1 pad'>
+		<thead>
+			<tr>
+				<th align="center" width="">{COUNT}</th>
+				<th align="center" width="71">{RM}</th>
+				<th align="center">{NO_REG}</th>
+				<th align="center">{TGL_REG}</th>
+				<th align="center" width="95">{NAMA}</th>
+				<th align="center" width="95">{{Dokter DPJP}}</th>
+				<th align="center" width="153">{NAMA_PAKET}</th>
+				<th align="center">{HARGA_PAKET}</th>
+				<th align="center">{BILL}</th>
+				<th align="center" width="155">{PENJAMIN}</th>
+				<th align="center" width="">No</th>
+				<th align="center" width="300">{DETAIL_PAKET}</th>
+				<th align="center">Harga Detail Paket</th>
+				<th align="center">{HARGA_DETAIL_PAKET}</th>
+				<th align="center">{BEBAN}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VDBCOUNT}</td>
+				<td align="center">{VDBRM}</td>
+				<td align="center">{VDBNO_REG}</td>
+				<td>{VDBTGL_REG}</td>
+				<td>{VDBNAMA}</td>
+				<td>{VDOC_NAME}</td>
+				<td>{VDBNAMA_PAKET}</td>
+				<td align="right">{VDBHARGA}</td>
+				<td align="right">{VBILL}</td>
+				<td>{VDBPENJAMIN}</td>
+				<td>{VNO2}</td>
+				<td>{VDBDETAIL_PAKET}</td>
+				<td align="right">{VHARGA_DETAIL_PAKET}</td>
+				<td align="right">{VDBHARGA_DETAIL_PAKET}</td>
+				<td align="right">{VBEBAN}</td>
+			</tr>
+			{TOTAL}
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- end laporan_paket_pasien.html -->
