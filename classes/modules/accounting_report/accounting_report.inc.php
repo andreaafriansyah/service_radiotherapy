@@ -16829,7 +16829,7 @@ $sql    = "SELECT * FROM (
 
 		$this->info_rs($base, $tpl);
 
-		$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
+		$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm UNION ALL SELECT 'UMUM' as ifirm_name , -1 as ifirm_id ORDER BY ifirm_name";
 		$rspenjamin = $base->dbQuery($sql);
 		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
 
@@ -16856,14 +16856,19 @@ $sql    = "SELECT * FROM (
 		if ($noreg)
 			$addSQL .= " AND e.no_reg = '{$noreg}'";
 
-		if ($ifirm_id)
-			$addSQL .= " AND e.ifirm_id = $ifirm_id";
+		if ($ifirm_id){
+			if($ifirm_id == -1){
+        $addSQL .= " AND e.ifirm_id IS NULL";
+      }else{
+				$addSQL .= " AND e.ifirm_id = $ifirm_id";
+			}
+		}
 
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$sql = "SELECT x.* FROM (SELECT c.gltid AS journal_id, c.gcode AS document_number, to_char(c.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, x.item_id AS item_id,
 				a.description AS item_name, a.numcount AS qty, y.item_group_name AS item_group_name, d.hdrname AS item_type, y.item_group_name AS service_unit_name,
 				z.name_real AS dokter_dpjp, z.title AS title_dpjp, t.name_real AS main_paramedic, t.title AS title_main_paramedic, u.name_real AS dokter_pelaksana, 
-				f.ifirm_name AS guarantor_name, v.fgname AS guarantor_group, b.debet AS debet, b.credit AS credit,
+				COALESCE(f.ifirm_name,'UMUM') AS guarantor_name, v.fgname AS guarantor_group, b.debet AS debet, b.credit AS credit,
 				e.kode_reg||'#'||e.no_reg AS registration_no, w.no_reg AS reg_induk, p.no_reg AS reg_child, format_rm(e.pid) AS medical_no,
 				COALESCE(NULLIF(e.nama_bebas, ''), g.name_real) AS patientname, c.description AS description_header,
 				ba.coacode AS chart_of_account_code, ba.coaname AS chart_of_account_name, e.kode_reg AS registration_type, d.hdrname AS type_layanan,
