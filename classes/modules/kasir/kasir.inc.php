@@ -4612,7 +4612,7 @@ class kasir extends modules
         }
         
       }
-      elseif (($promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon) >= $sisa) //ada komponen cash/cheque/asuransi/transfer /* type_diskon */
+      elseif (($promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet) >= $sisa) //ada komponen cash/cheque/asuransi/transfer /* type_diskon */
       {				
         // echo "test : (".$deposit." > ".$sisa." || ".$deposit." < ".$sisa." ) AND (".$promo_amount." + ".$bayar." + ".$cheque." + ".$transfer." + ".$transfer_dr." + ".$diskon;
         // echo "test : (".$promo_amount." + ".$deposit." + ".$bayar." + ".$cheque." + ".$asuransi." + ".$transfer." + ".$transfer_dr." + ".$diskon.") >= ".$sisa;
@@ -23037,7 +23037,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                         bb.is_inpatient, ee.class_name, ff.name_short AS dept_name,
                         --MAX(COALESCE(gg.confirm_pid, 0)) AS confirm_pid,
 												MAX(COALESCE((CASE WHEN aa.did = 46 THEN aa.bill_id  WHEN aa.did = 81 AND aa.bill_id = -1 THEN aa.bill_id ELSE gg.confirm_pid END), 0)) as confirm_pid,
-												bb.no_sep, STRING_AGG(DISTINCT ll.kode|| ' - '||ll.nama,',' ORDER BY ll.kode|| ' - '||ll.nama) as diagnosa
+												bb.no_sep, STRING_AGG(DISTINCT ll.kode|| ' - '||ll.nama,'~' ORDER BY ll.kode|| ' - '||ll.nama) as diagnosa
                     FROM (
                         SELECT a.regpid, 15 AS did, a.order_date AS tgl_tindakan, b.lodid AS bill_id
                         FROM laboratory_order_chem a
@@ -23073,7 +23073,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 												UNION ALL								
 
-												SELECT a.regpid , 46 as did , a.tgl_order as tgl_tindakan, (CASE WHEN a.is_verif IS TRUE THEN 1 ELSE 0 END) as bill_id
+												SELECT a.regpid , 46 as did , a.tgl_order as tgl_tindakan, (CASE WHEN a.is_verif IS TRUE THEN a.verif_by ELSE 0 END) as bill_id
 												FROM bank_darah_order a
 											  WHERE DATE(a.tgl_order) BETWEEN '$tgl1' and '$tgl2'	
 	
@@ -23138,7 +23138,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             		}
 */
 								$diag = $rs->fields['diagnosa'];
-                $arr_diag = explode(',',$diag);
+                $arr_diag = explode('~',$diag);
                 $f = 1;
                 $diagnosa = '';
                 foreach($arr_diag as $k => $v){
