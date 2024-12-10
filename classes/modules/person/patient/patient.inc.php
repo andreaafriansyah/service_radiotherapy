@@ -23029,6 +23029,9 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 	}
    
 	$kode_booking_jkn = $this->get_var('kode_booking_jkn', '', 'txt'); #JKN Mobile 2.0 
+
+	$rs_perujuk_dr = $base->dbQuery("SELECT nama FROM perujuk_luar WHERE tipe_perujuk = 8 ORDER BY nama");
+	$cb_perujuk_dr = $rs_perujuk_dr->getMenu2("individu_perujuk", null, true, false, 0, 'id="individu_perujuk"');
 	$tpl->assign(array(
 		'VKODE_BOOKING_JKN'     => $kode_booking_jkn, #JKN Mobile 2.0
 			'NONE'				=> $cek_ugd < 1 ? '' : 'none',
@@ -23156,6 +23159,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 		  'VNOKTP'		=> $no_ktp,
 		  'IS_USE_NEW_BPJS_UI' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_new_bpjs_ui'"), // new_ui_vclaim
 		  'VREADBPJS'	=> $pasien_tipe =='bpjs' ? 'readonly' : '',
+			'VINDIVIDU_PERUJUK' => $cb_perujuk_dr,
         ));
     }/*}}}*/ 
 

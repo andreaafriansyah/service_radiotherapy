@@ -6,13 +6,13 @@
 	$( document ).ready(function() {
 		$("select[name='ifirm_id']").select2();
 		$("select[name='ptiid']").select2();
+		$('#individu_perujuk, [name="terapis"]').select2({
+			dropdownPosition: 'below',
+			width: '100%',
+		});
 	});
 </script>
 <style type="text/css">
-        .select2-container{
-                width: 100% !important;
-								float: left;
-        }
         form fieldset div span{
                 padding: 0px 0 ;
                 margin:0px 0 ;
@@ -447,12 +447,19 @@ function set_pasien_tipe(tipe_val)
 		document.getElementById('jamin4').style.display='{VDISJAMIN}';
 		document.getElementById('jamin5').style.display='{VDISJAMIN}';
 	
+		if ($('[name="doc_id"]').hasClass('select2-hidden-accessible')) {
+			$('[name="doc_id"]').select2('destroy');
+		}
 		if(document.frm.rujukan[0].checked == true)
 		{
 			document.frm.doc_id.disabled = false;
 			document.frm.id_luar.disabled =true;
 			alm_luar.innerHTML = "";
 			document.getElementById('perujuk_luar').innerHTML = "";
+			$('[name="doc_id"]').select2({
+				dropdownPosition: 'below',
+				width: '80%',
+			});
 		}
 		if(document.frm.rujukan[1].checked == true)
 		{
@@ -463,6 +470,7 @@ function set_pasien_tipe(tipe_val)
 			$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
 				function(data) {
 					$('#perujuk_luar').html(data[0].combo);
+          $("select[name='id_perujuk_luar']").select2();
 				}, 'json'
 			);
 
@@ -1123,6 +1131,7 @@ $(document).ready(function() {
 		$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
 			function(data) {
 				$('#perujuk_luar').html(data[0].combo);
+        $("select[name='id_perujuk_luar']").select2();
 				
 				$('#plid').val('');
 				$('#nama_luar').val('');
