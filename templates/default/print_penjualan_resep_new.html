@@ -65,13 +65,23 @@
             backgroundColor: "",
             lineColor: "#000"
         });
+
+		if ('{CHECKED_23}' == 't') {
+			$('#trigger-23').click();
+		}
+		$('.component-23').toggle($('#trigger-23').is(':checked'));
 	});
+
+	function showHide23Handler (checked) {
+		$('.component-23').toggle(checked);
+	}
 </script>
 
 <div id="functions">
 	<ul>
 		<li><a href="#" onclick="window.print();">{{Print}}</a></li>
 		<li><a href="#" onclick="JavaScript:window.close();">{{Close}}</a></li>
+		<li><input id="trigger-23" type="checkbox" value="t" onclick="showHide23Handler(this.checked);" /> Tampilan Obat Kronis 23</li>
 	</ul>
 </div>
 
@@ -85,7 +95,8 @@
 					<span style="margin-left: 20px; margin-top: -10px;">
 						{RS ADDRESS}<br>
 						Telp. {RS PHONE} Fax. {RS_FAX}
-						{RS CITY} - {RS PROVINSI}
+						{RS CITY} - {RS PROVINSI} <br>
+						{{NPWP}} : {RS_NPWP}
 					</span>
 				</td>
 			</tr>
@@ -186,7 +197,7 @@
 				<th align='center'>{Cara}</th>
 				<th align='center'>{{Qty}}</th>
 				<th align='center' style='display: none;'>{{Rak / Locator}}</th>
-				<th align='center' style='display: none;'>{{Subtotal}}</th>
+				<th align='center' class="component-23">{{Subtotal}}</th>
 				<th align='center' style='display: none;'>{{Keterangan}}</th>
 				<th align='center' style='display: ;'>{{Intruksi Tambahan}}</th>
 			</tr>
@@ -201,15 +212,15 @@
 				<td align="center">{SIGNA}</td>
 				<td align="center" style="white-space: nowrap;">{VQTY}</td>
 				<td align="left" style='display: none;'>{rak_locator}</td>
-				<td align="center" style='display: none;'>{VSUBTOTAL}</td>
+				<td align="center" class="component-23">{VSUBTOTAL}</td>
 				<td align="center" style='display: none;'>{VDET}</td>
 				<td align="center" style='display: ;'>{PERINGATAN}</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
-			<tr style='display: none;'>
-				<td style="display: none;">&nbsp;</td>
-				<td colspan="2" align="right">{{Total}} :</td>
-				<td align="right"><b style="">{VTOTAL}*</b></td>
+			<tr class="component-23">
+				<td colspan="3" align="right">{{TOTAL}}</td>
+				<td align="center">{VTOTAL}</td>
+				<td>&nbsp;</td>
 			</tr>
 			<tr style='display: none;'>
 				<td style="display: none;">&nbsp;</td>
