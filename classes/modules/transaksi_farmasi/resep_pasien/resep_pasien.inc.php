@@ -15717,7 +15717,7 @@ class resep_pasien extends transaksi_farmasi
               (CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE c.date_birth END) AS tgl_lahir, a.kode_gk, 0 as gltid, d.is_inpatient, a.kode_trans_daily
               ,b.kode_brg
         --,x.nomor_dokter as sip
-    ,x.sip,x.npwp,b.status_obat,d.doctor_id
+    ,x.sip,x.npwp,z.status_obat,d.doctor_id
               ,b.satuan_dosis
         ,b.banyak as qty
     ,(SELECT xx.class_name||' / '||xx.room_prefix||' / '||xx.bed_nr FROM vhotel_allbed xx WHERE xx.hbid = d.current_bed_nr) AS kelas
@@ -15747,7 +15747,7 @@ class resep_pasien extends transaksi_farmasi
             WHERE a.kode_trans = $cek_kode_trans_daily
             GROUP BY b.signa, b.kode_trans_d, a.nama_pasien, c.title, c.addr_str1, a.tanggal, a.create_time, a.kode_dr, a.no_resep, a.norm, d.no_reg, d.current_dept_nr,
               d.regpid, d.current_bed_nr, b.nama_barang, br.nama_brg, b.jumlah, br.nama_brg, if.ifirm_name, c.pid, c.mobile_nr1,
-              usia, b.is_dijamin, a.kode_gk  , d.is_inpatient, a.kode_trans_daily, b.kode_trans_d, x.nomor_dokter,x.sip,x.npwp,b.status_obat,a.kode_trans
+              usia, b.is_dijamin, a.kode_gk  , d.is_inpatient, a.kode_trans_daily, b.kode_trans_d, x.nomor_dokter,x.sip,x.npwp,z.status_obat,a.kode_trans
 							, b.waktu_minum, b.waktu_minum_tambahan, b.peringatan
 							, z.banyak, z.kode_brg
             ORDER BY b.kode_trans_d";
