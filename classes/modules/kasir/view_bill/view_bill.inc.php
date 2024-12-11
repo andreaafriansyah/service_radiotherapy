@@ -3512,11 +3512,11 @@ class view_bill extends kasir
         while(!$rs->EOF)
         { 
 
-          $cek_ada = $base->dbGetone("SELECT bprid FROM bill_patient_row_history WHERE is_current IS TRUE AND bprid = ".$rs->fields['bprid']);
+          /*$cek_ada = $base->dbGetone("SELECT bprid FROM bill_patient_row_history WHERE is_current IS TRUE AND bprid = ".$rs->fields['bprid']);
           
           if($cek_ada){
               $update = $base->dbQuery("UPDATE bill_patient_row_history SET is_current = 'f' WHERE is_current IS TRUE AND bprid = ".$rs->fields['bprid']);
-          }
+          }*/
 
           $ok = $base->dbQuery("INSERT INTO bill_patient_row_history SELECT (select nextval('bill_patient_row_history_bprhid_seq')) as bprhid,*,'".$this->P['ifirm_id']."' as ifirm_id_acuan, 't' as is_current , 'now()' as delete_time,'".$this->S['userdata']->pid."' as delete_id FROM bill_patient_row WHERE bprid=".$rs->fields['bprid']."");
 
