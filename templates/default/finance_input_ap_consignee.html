@@ -284,12 +284,17 @@ function hitungTotal(from) {
     var amount = document.getElementsByName('amount[]');
 		var tax_rp = document.getElementsByName('tax_rp_curr[]');
     var jumlah = document.getElementsByName('jumlah[]');
-    var ppn    = 11;//parseFloat(document.getElementById('ppn_persen').value);
+		var ppn_rps = document.getElementById('ppn_rps').value;
+		if(ppn_rps != 0){
+			var ppn = 11;
+		}else{
+			var ppn = 0;
+		}
+    //var ppn    = 11;//parseFloat(document.getElementById('ppn_persen').value);
     var diskon = isNaN(parseFloat(document.getElementById('diskon').value))?0:parseFloat(document.getElementById('diskon').value);
     var diskon_persen = document.getElementsByName('diskon_persen[]');
 		var diskon_rp = document.getElementsByName('diskon_rp[]');
     var total  = mydiskon = mytax = mytax2 = 0;
-   	var ppn_rps = document.getElementById('ppn_rps').value;
 		var tot_diskon = 0;
     for(var i=0; i<amount.length; i++) {
         total = total + parseFloat(amount[i].value);

@@ -12745,7 +12745,7 @@ $pilih		= "";
                            WHERE gttid=6 AND gttid_type=1 AND coid=$coid 
                            GROUP BY kode_brg, other_reff_code) ap ON ap.kode_brg=b.kode_brg AND a.kode_spbgb=ap.other_reff_code
                 LEFT JOIN gl_currency g ON (g.gcid=d.gcid)
-                WHERE 1=1 AND a.kode_spbgb NOT LIKE '%XPO%' {$addsql} {$addsql2}
+                WHERE 1=1 AND a.kode_spbgb NOT LIKE '%XPO%' AND a.is_closed IS NOT TRUE {$addsql} {$addsql2}
                 GROUP BY a.po_id, a.kode_spbgb, c.nama_supp, a.totalall, b.gcid, b.curr_rate, 
                          g.isocode, g.fmtcode, a.tgl_spbgb, c.coid, a.keterangan, a.term
                 ORDER BY a.tgl_spbgb";
