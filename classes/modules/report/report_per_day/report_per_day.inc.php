@@ -1725,7 +1725,7 @@ class report_per_day extends modules
                   WHERE a.bphid = b.bphid AND a.cost_jp <> 0
                   ORDER BY b.bphid";
 			*/
-			$sql_tdk = "SELECT b.hdrname, b.bphid FROM bill_patient_header b ORDER BY b.hdrname";
+			$sql_tdk = "SELECT b.hdrname, b.bphid FROM bill_patient_header b WHERE b.bphid NOT IN (16,40,6,7,1,8,17) ORDER BY b.hdrname";
       $rs_tdk = $base->dbQuery($sql_tdk);
       $cbtdk = $rs_tdk->GetMenu2('bphid', $bphid, true, false, 0, 'class="textbox" id="bphid"');
 
