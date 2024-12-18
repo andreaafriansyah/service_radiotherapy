@@ -5,6 +5,16 @@
 
  $( document ).ready(function() {
                 $("select[name='gttid']").select2();
+				$("select[name='cf_group_id']").select2({
+					templateSelection: function(data) {
+						if (!data.id) {
+							return data.text;
+						}
+						var truncatedText = data.text.length > 50 ? data.text.substring(0, 50) + '...' : data.text;
+						return truncatedText;
+					}
+				});
+				$("select[name='dccid']").select2();
  });
 </script>
 <style>
@@ -22,6 +32,7 @@ form fieldset div span{
 .select2-results{
     font-size: 80%;
 }
+
 </style>
 <script>
 function toogle_child(obj,id,m)
