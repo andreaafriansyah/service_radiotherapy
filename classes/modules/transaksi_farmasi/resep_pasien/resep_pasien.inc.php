@@ -15401,7 +15401,7 @@ class resep_pasien extends transaksi_farmasi
         if($rs->fields['kode_trans'] != $rs_kuisioner->fields['kode_trans_farmasi']){
           $kuisioner_color .= "color:red;";
           if($rs->fields['pid'] == 0){
-            $kuisioner_hidden .= "visibility:hidden;";
+            $kuisioner_hidden .= "display:none;";
           }
         } else {
           $kuisioner_color .= "color:green;";
@@ -15422,7 +15422,7 @@ class resep_pasien extends transaksi_farmasi
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"popFullScreen('index5.php?mod=v5_only#m/patient/patient_medication/medication_chart/?pid=".$rs->fields['pid']."&regpid=".$rs->fields['noreg']."');\"><img src=\"images/charmap.gif\" style=\"float:none;\" border=\"0\" title=\"Medication Chart\" alt=\"Medication Chart\"></a>";
 
-        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=tanggapan_kuisioner&pid=".$rs->fields['pid']."&regpid=".$rs->fields['noreg']."&kode_trans=".$rs->fields['kode_trans']."&act=dokter&".MYSID."', 'tanggapan_kuisioner', 'fullscreen=yes');\"><i title=\"Tanggapan Kuisioner\" class=\"fas fa-folder-open\" style=\"font-size: 1.5em; float:left; ".$kuisioner_color." ".$kuisioner_hidden."\"></i></a>";
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=tanggapan_kuisioner&pid=".$rs->fields['pid']."&regpid=".$rs->fields['noreg']."&kode_trans=".$rs->fields['kode_trans']."&".MYSID."', 'tanggapan_kuisioner', 'fullscreen=yes');\"><i title=\"Tanggapan Kuisioner\" class=\"fas fa-folder-open\" style=\"font-size: 1.5em; float:left; ".$kuisioner_color." ".$kuisioner_hidden."\"></i></a>";
 
         if($rs->fields['resep_hari_ini']=='') { 
           if($rs->fields['is_cito'] == 't') {
