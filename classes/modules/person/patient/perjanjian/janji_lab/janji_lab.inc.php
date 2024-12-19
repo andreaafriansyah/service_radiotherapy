@@ -38,6 +38,12 @@ class janji_lab extends patient
 		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('data_janji_lab.html');
+		$xls = $this->get_var('xls');
+		if($xls == 'yes'){
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=list_pasien_perjanjian_lab.xls');
+        $tpl = $base->_get_tpl('data_janji_lab_xls.html');
+    }
 
 		$tpl->defineDynamicBlock('row');
 		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
@@ -124,6 +130,10 @@ class janji_lab extends patient
                 $vfungsi .= "<a href='?mod=perjanjian_baru&peid=".$rs->fields['locid']."&cmd=janji_baru&lay=6&mode=edit&' onclick='window.location.replace(this.href);return false;'><img src='images/icns/edit.gif' title='Edit Perjanjian'/></a>";
 
 			}
+
+			if($xls == 'yes'){
+				$link = $nama_pasien;
+			}
 			
 			$sql_detail = "SELECT lpid FROM laboratory_order_chem_detail_perj WHERE lpid_parent IS NULL AND locid = ".$rs->fields['locid'];
 			$rd         = $base->dbquery($sql_detail);
@@ -158,6 +168,7 @@ class janji_lab extends patient
 				'VPARAM'		=> $param_lab,
 				'VUSER'			=> $base->dbGetOne("SELECT name_real FROM person WHERE pid = ".$rs->fields['create_id']),
 				'VFUNGSI'		=> $vfungsi,
+				'VNOREG_PASIEN' => $rs->fields['noreg_pasien'],
 			));
 
 			$tpl->parseConcatDynamic('row');
@@ -175,7 +186,7 @@ class janji_lab extends patient
 			'CMBSTAT'		=> $rs_stat->GetMenu2('stat_id', $stat_id, false, false, 0, 'class="textbox"'),
 			'CBROOM'		=> $cbroom,
 			'DISP_ADD'		=> $disp_add,
-			'mod'			=> $mod,
+			'mod'			=> ($xls == 'yes') ? 'janji_lab_nh'  : $mod,
 			'from_ok'		=> $from_ok,
 			'VFROM'			=> $from,
 			'VDISP_KASIR'	=> $from == 'kasir' ? 'style="display: none;"' : '',

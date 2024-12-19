@@ -38,6 +38,12 @@ class janji_rad extends patient
 		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('data_janji_rad.html');
+		$xls = $this->get_var('xls');
+    if($xls == 'yes'){
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=list_pasien_perjanjian_rad.xls');
+        $tpl = $base->_get_tpl('data_janji_rad_xls.html');
+    }
 
 		$tpl->defineDynamicBlock('row');
 		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
@@ -92,9 +98,10 @@ class janji_rad extends patient
 
 
 //		$sql = "SELECT * FROM perjanjian_rad WHERE DATE(tgl_perjanjian) BETWEEN '".$tgl1."' AND '".$tgl2."' {$filter} ORDER BY create_time DESC";
-		$sql = "SELECT a.* , a.pid_pasien AS pid, a.jk_pasien AS sex, c.name_real
+		$sql = "SELECT a.* , a.pid_pasien AS pid, a.jk_pasien AS sex, c.name_real, d.name_real as user
 				FROM radiologi_order_mst_perj a
 				LEFT JOIN person c ON c.pid = a.tester_id
+				LEFT JOIN person d ON (a.create_id = d.pid)
 				WHERE DATE(a.tgl_order) BETWEEN DATE('$tgl1') AND DATE('$tgl2') {$cond}
 				ORDER BY create_time DESC";
 		$rs = $base->dbQuery($sql);
@@ -116,7 +123,7 @@ class janji_rad extends patient
 
 			 	if($rs->fields['pid']){
 
-					$link = '<a href="main.php?mod=patient_admit_radiologi&cmd=admit_radiologi&is_perj=true&pid='.$rs->fields['pid'].'&peid='.$rs->fields['peid'].'&pradid='.$rs->fields['pradid'].'&docrad_id='.$rs->fields['docrad_id'].'&diagnosa='.$rs->fields['diagnosa'].'&'.MYSID.'" onclick="window.top.location.replace(this.href);return false;">
+					$link = '<a href="main.php?mod=patient_admit_radiologi&cmd=admit_radiologi&is_perj=true&pid='.$rs->fields['pid'].'&peid='.$rs->fields['peid'].'&romid='.$rs->fields['romid'].'&docrad_id='.$rs->fields['docrad_id'].'&diagnosa='.$rs->fields['diagnosa'].'&'.MYSID.'" onclick="window.top.location.replace(this.href);return false;">
 	                        <img src="img/icons/'.$this->get_sex_image($rs->fields['sex']).'" alt="'.$this->get_sex($rs->fields['sex']).'" border="0" align="absmiddle">'.$nama_pasien.'
 	                    	</a>';
 			 	}
@@ -127,7 +134,7 @@ class janji_rad extends patient
 					$bln = $this->date_part_month($tgl);
 					$thn = $this->date_part_year($tgl);
 
-			 		$link = '<a href="index.php?mod=person_add&is_perj=true&name_real='.rawurlencode(ucwords($rs->fields['nama'])).'&birth_place='.rawurlencode($rs->fields['tempat_lahir']).'&bdate='.$hariday.'&bmonth='.$bln.'&byear='.$thn.'&addr_ktp='.rawurlencode($rs->fields['alamat']).'&sex='.$rs->fields['sex'].'&ph_nr_ktp='.$rs->fields['telp_kantor'].'&mobile_nr1='.$rs->fields['telp'].'&peid='.$rs->fields['peid'].'&pradid='.$rs->fields['pradid'].'"/>
+			 		$link = '<a href="index.php?mod=person_add&is_perj=true&name_real='.rawurlencode(ucwords($rs->fields['nama'])).'&birth_place='.rawurlencode($rs->fields['tempat_lahir']).'&bdate='.$hariday.'&bmonth='.$bln.'&byear='.$thn.'&addr_ktp='.rawurlencode($rs->fields['alamat']).'&sex='.$rs->fields['sex'].'&ph_nr_ktp='.$rs->fields['telp_kantor'].'&mobile_nr1='.$rs->fields['telp'].'&peid='.$rs->fields['peid'].'&romid='.$rs->fields['romid'].'"/>
 			 			<img src="img/icons/'.$this->get_sex_image($rs->fields['sex']).'" alt="'.$this->get_sex($rs->fields['sex']).'" border="0" align="absmiddle">'.$nama_pasien.'
 	                    	</a>';
 	                    	/*$link = '<a href="main.php?mod=patient_admit_radiologi&cmd=admit_radiologi&is_perj=true&pid='.$rs->fields['pid'].'&peid='.$rs->fields['peid'].'&pradid='.$rs->fields['pradid'].'&docrad_id='.$rs->fields['docrad_id'].'&diagnosa='.$rs->fields['diagnosa'].'&'.MYSID.'" onclick="window.top.location.replace(this.href);return false;">
@@ -136,22 +143,25 @@ class janji_rad extends patient
 			 	}
 
 
-                $vfungsi = "<a href='#' onclick='cancel_janji(".$rs->fields['pradid'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
+                $vfungsi = "<a href='#' onclick='cancel_janji(".$rs->fields['romid'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
                 $vfungsi .= "<a href='?mod=perjanjian_baru&peid=".$rs->fields['peid']."&cmd=janji_baru&lay=7&mode=edit&' onclick='window.location.replace(this.href);return false;'><img src='images/icns/edit.gif' title='Edit Perjanjian'/></a>";
             }
             elseif($now > $tgl_janji)
             {
             	$link = $nama_pasien;
-                $vfungsi = "<a href='#' onclick='cancel_janji(".$rs->fields['pradid'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
+                $vfungsi = "<a href='#' onclick='cancel_janji(".$rs->fields['romid'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
             }
 			else{
 
 				$link = $nama_pasien;
-                $vfungsi = "<a href='#' onclick='cancel_janji(".$rs->fields['pradid'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
+                $vfungsi = "<a href='#' onclick='cancel_janji(".$rs->fields['romid'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
                 $vfungsi .= "<a href='?mod=perjanjian_baru&peid=".$rs->fields['peid']."&cmd=janji_baru&lay=7&mode=edit&' onclick='window.location.replace(this.href);return false;'><img src='images/icns/edit.gif' title='Edit Perjanjian'/></a>";
 
 			}
 			
+			if($xls == 'yes'){
+        $link = $nama_pasien;
+      }
 
 
 
@@ -161,10 +171,15 @@ class janji_rad extends patient
 			$param_rad = "";
 			if(!$rd->EOF)
 			{
+				$first = 1;
 				while(!$rd->EOF)
 				{
-	
-					$param_rad .= " - ".$base->dbgetone("SELECT jenis_periksa FROM radiologi_setup WHERE rsid = ".$rd->fields['rsid'])."<br>"; 
+					if($first == 1){
+						$param_rad .= " - ".$base->dbgetone("SELECT jenis_periksa FROM radiologi_setup WHERE rsid = ".$rd->fields['rsid']);
+						$first = 2;
+					}else{
+						$param_rad .= '<br style="mso-data-placement:same-cell;">'." - ".$base->dbgetone("SELECT jenis_periksa FROM radiologi_setup WHERE rsid = ".$rd->fields['rsid']); 
+					}
 					$rd->moveNext();
 				}
 			}
@@ -193,7 +208,8 @@ class janji_rad extends patient
 				'VDIAGNOSA'		=> $rs->fields['notes'],
 				'VPARAM'		=> $param_rad,//$base->dbGetOne("SELECT tdkname FROM poly_tdk_list WHERE ptiid = ".$rs->fields['ptiid']),
 				'VCATATAN'		=> $rs->fields['catatan'],
-				'VUSER'			=> $base->dbGetOne("SELECT name_real FROM person WHERE pid = ".$rs->fields['perujuk_id']),
+				'VUSER'			=> $rs->fields['user'],
+				'VNOREG_PASIEN' => $rs->fields['noreg_pasien'],
 				'VFUNGSI'		=> $vfungsi,
 			));
 

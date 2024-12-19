@@ -953,6 +953,40 @@
 			$rsv = $base->dbQuery("SELECT weight, height FROM patient_vital_signs WHERE regpid = $regpid ORDER BY pvsid DESC");
 			$weight = ($is_inpatient == 't') ? $rsv->fields['weight'] : '';
 			$height = ($is_inpatient == 't') ? $rsv->fields['height'] : '';
+
+      $rs_react = $base->dbQuery("SELECT reaction as val,reaction FROM mst_reaction_alergi");
+      $cbreact =  $rs_react->getMenu2('reaction','-1',true,false,0, 'id="reaction" class="textbox reaction" style="display:; width:100%" onchange="show_other(this)"');
+
+      $rs_clinical = $base->dbQuery("SELECT display as val,code FROM mst_clinical_status_alergi");
+      $cbclinical =  $rs_clinical->getMenu2('clinical','-1',true,false,0, 'id="clinical" class="textbox"');
+
+      $rs_verif = $base->dbQuery("SELECT display as val,code FROM mst_verif_status_alergi");
+      $cbverif =  $rs_verif->getMenu2('verif_stat','-1',true,false,0, 'id="verif_stat" class="textbox"');
+
+      $rs_type_con_lab = $base->dbquery("SELECT * FROM (VALUES ('text', 'text'), ('snomed-ct', 'snomed-ct'), ('loinc', 'loinc'), ('hl7', 'hl7')) AS type_con_lab (display, id)");
+			$cb_type_con_lab = $rs_type_con_lab->getMenu2('type_con_lab',(false),false,false,0, ' id="type_con_lab" class="textbox" style="width: 100%;" ');
+
+      $rs_conclusion_lab = $base->dbquery("SELECT display, code FROM snomedct_conclusion");
+			$cb_snomedct_conclusion_lab = $rs_conclusion_lab->getMenu2('finish_note_lab[snomed-ct]',(false),true,false,0, ' id="finish_note_lab_snomed-ct" class="textbox" style="width: 100%;" ');
+
+			$rs_loinc_answer_lab = $base->dbquery("SELECT DISTINCT displaytext, answerstringid FROM loinc_answer WHERE answerstringid IS NOT NULL ORDER BY displaytext");
+			$cb_loinc_answer_lab = $rs_loinc_answer_lab->getMenu2('finish_note_lab[loinc]',(false),true,false,0, ' id="finish_note_lab_loinc" class="textbox" style="width: 100%;" ');
+
+			$rs_hl7_lab = $base->dbquery("SELECT * FROM (VALUES ('Normal', 'N'), ('Abnormal', 'A')) AS hl7 (display, id)");
+			$cb_hl7_lab = $rs_hl7_lab->getMenu2('finish_note_lab[hl7]',(false),true,false,0, ' id="finish_note_lab_hl7" class="textbox" style="width: 100%;" ');
+      
+
+			$rs_procedure = $base->dbQuery("SELECT prosedur as val,code FROM mst_tdk_medis");
+      $cbprocedure =  $rs_procedure->getMenu2('procedure','',true,false,0, 'id="procedure" class="textbox"');
+
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+			$cek_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+			if($cek_ifirm == $ifirm_bpjs){
+				$disp_bpjs = 'none;';
+			}else{
+				$disp_bpjs = '';
+			}
+
       $tpl->assign(array(
         'tol_start_hour'                  => $hour_start, # myTask : multi konsul dokter
         'tol_start_min'                   => $minute_start, # myTask : multi konsul dokter
@@ -1026,6 +1060,18 @@
 
         'PVSID'                           => $this->get_var('pvsid', 0, 'int'),
 
+
+        'cbreact' => $cbreact,
+        'cbclinical' => $cbclinical,
+        'cbverif' => $cbverif,
+        
+        'CB_TYPE_CON_LAB' => $cb_type_con_lab,
+        'CB_SNOMEDCT_CON_LAB' => $cb_snomedct_conclusion_lab,
+        'CB_LOINC_ANS_LAB' => $cb_loinc_answer_lab,
+        'CB_HL7_LAB' => $cb_hl7_lab,
+
+				'cbprocedure' 										=> $cbprocedure,
+				'DISPBPJS'	=> $disp_bpjs, 
         'SID'                             => MYSID
       ));
 
