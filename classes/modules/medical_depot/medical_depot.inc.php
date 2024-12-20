@@ -4436,7 +4436,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
-  //   if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
@@ -4463,6 +4463,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $kel_brg = $this->get_var('kel_brg');
     $kat_brg = $this->get_var('kat_brg');
     $generik = $this->get_var('paten_generik');
+    $is_breakdown = $this->get_var('is_breakdown', 'f') == 't';
    
 	if($from=='depo' || $from == 'apotek' ){
 		$tpl = $base->_get_tpl('pharmacy_depot_stok_item_depo_new.html');
@@ -4516,6 +4517,8 @@ if($pna==1){
    $tpl->assign(array(
 	'SAVE_TO_EXCEL'	=> $save_to_excel,
     'VCHECKEDPNA'   =>$cmbpna,
+		'D_GUDANG' => ($is_breakdown) ? '<th width="8%" rowspan="1">GUDANG</th>' : '',
+		'COLS_TOTAL_ALL' => ($is_breakdown) ? '7' : '6',
 	));
 
 	$usergudang = $base->dbgetone("SELECT gudang FROM web_users WHERE login_id = ".$_SESSION['userdata']->login_id);
@@ -4935,6 +4938,12 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 	  $add_generik = "AND cc.generik='".$generik."'";
 	}
 
+	if ($is_breakdown) {
+		$add_fields .= ", hh.otoritas_d";
+		$addGROUP .= ", hh.kode_otoritas_d";
+		$addJOIN .= " INNER JOIN mst_otoritas_d hh ON (aa.kode_gk = hh.kode_otoritas_d)";
+	}
+
         $filter_asset =($is_asset=='t')?" AND COALESCE(ee.is_fixed_asset,'f')='t'":" AND COALESCE(ee.is_fixed_asset,'f')='f'";
 		//else $coainv = str_replace("}","",str_replace("{","",$base->dbgetone("SELECT array(SELECT DISTINCT coa_inv FROM mst_kel_brg)")));
         $sql = "SELECT s.*, ff.golongan FROM (
@@ -4948,6 +4957,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 					INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
 					LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
 					LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND aa.kode_gk=dd.kode_gk $add_join2)
+					{$addJOIN}
                 WHERE 1=1
                     {$addSQL} $add_generik
 					{$coaadd1}
@@ -4956,7 +4966,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                     AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
                     AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
                     AND aa.gttid IS NOT NULL
-                GROUP BY aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk
+                GROUP BY aa.coaid, aa.kode_brg, cc.nama_brg, cc.kode_satuan, cc.kode_golbrg, cc.is_aktif, gg.bentuk {$addGROUP}
                 --HAVING SUM(COALESCE(aa.vol,0)*COALESCE(bb.isikecil,0)) > 0
                   $having_vol
 
@@ -5113,7 +5123,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			'VKOMODITI'   => $rs->fields['komoditi'],
 			'DETAIL'      => $del_ref,
 			'ALERT'       => $alert_kurang,
-			'VAKTIF'      => ($rs->fields['is_aktif']=='t')?"yes":"no"
+			'VAKTIF'      => ($rs->fields['is_aktif']=='t')?"yes":"no",
+			'VGUDANG' 		=> ($is_breakdown) ? '<td>'.$rs->fields['otoritas_d'].'</td>' : '',
             ));
             $tpl->parseConcatDynamic('row');
             $rs->moveNext();
