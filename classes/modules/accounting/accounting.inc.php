@@ -23151,7 +23151,7 @@ function ubah(tipe)
 	  //New with aging, adopsi dari uob (5995)
   function sub_laporan_piutang_perusahaan($base) /*{{{*/  
   {
-    #if($this->S['userdata']->pid==1) $base->db->debug = true;
+    // if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23417,7 +23417,7 @@ function ubah(tipe)
                       where gr.mytype=101
                     ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
                     LEFT JOIN insurance_firm firm ON (ar.myifirm_id = firm.ifirm_id)
-                WHERE 1=1 AND saldo<>0
+                WHERE 1=1 AND saldo > 0
                     $addSql
                 GROUP by ar.myifirm_id,firm.ifirm_code, firm.ifirm_name
                 ORDER by UPPER(firm.ifirm_name) ASC";
@@ -23449,7 +23449,7 @@ function ubah(tipe)
                       where gr.mytype=101
                     ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
                     LEFT JOIN insurance_firm firm ON (firm.ifirm_id = ar.myifirm_id)
-                WHERE 1=1 AND (saldo<>0) 
+                WHERE 1=1 AND (saldo > 0) 
                     $addSql
                 ORDER BY ket_inv DESC,firm.ifirm_name,ar.mybill_date
                 ";
