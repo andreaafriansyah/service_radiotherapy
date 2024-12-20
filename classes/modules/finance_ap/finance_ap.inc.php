@@ -24434,7 +24434,7 @@ Order by s.nama_supp
         
         $gltid = $this->get_var('gltid');
 		$from = $this->get_var('from');
-        // $base->db->debug =true;
+//        $base->db->debug =true;
 		if ($from == 'manual')
 		{
         	/*$rs =$base->dbQuery("SELECT a.description,c.nama_supp, b.credit, b.other_code, b.reff_code, b.trans_date, a.recurring_note,format_apcode(x.ref_id, mydate, x.gaaid) AS apcode
@@ -24458,14 +24458,17 @@ Order by s.nama_supp
 										WHERE a.gltid IN ($gltid)";
 							
 			else
-				 $sql = "SELECT a.description,c.nama_supp, a.recurring_note,
+				 $sql = "SELECT a.description,b.coacode,b.coaname,b.detailnote,c.nama_supp, a.recurring_note,
 									format_apcode(x.ref_id, mydate, x.gaaid) AS apcode,
-									b.amount, b.other_code, b.reff_code, b.trans_date
+									b.amount,b.amount_deb, b.other_code, b.reff_code, b.trans_date
 							FROM gl_trans a
-									INNER JOIN (SELECT b.gltid, sum(b.credit) as amount, b.other_code, b.reff_code, DATE(b.trans_date) as trans_date, max(b.coid) as coid
-										from gl_transdetail b WHERE b.gttid=64
-										group by b.other_code, b.reff_code, DATE(b.trans_date),b.gltid
-										having sum(b.credit) > 0
+									INNER JOIN (SELECT b.gltid,c.coacode,c.coaname,b.detailnote, sum(b.debet) as amount_deb, sum(b.credit) as amount, b.other_code, b.reff_code, DATE(b.trans_date) as trans_date, max(b.coid) as coid
+										from gl_transdetail b
+										JOIN gl_coa c ON (b.coaid = c.coaid)
+										WHERE b.gttid=64
+										AND reff_id IS NOT NULL
+										group by b.other_code,c.coacode,c.coaname,b.detailnote, b.reff_code, DATE(b.trans_date),b.gltid
+										--having sum(b.credit) > 0
 										) b ON(a.gltid=b.gltid )
 									INNER JOIN mst_supplier c ON(b.coid=c.coid)
 									INNER JOIN gl_ap_ar x ON(x.gaaid=a.reff_id)
@@ -24485,7 +24488,7 @@ Order by s.nama_supp
 				  'VKEPADA'         => ($rs->fields['nma_detail_supplier'] != '') ? $rs->fields['nma_detail_supplier'] : $rs->fields['nama_supp'],
 				  'VTGL_INV'        => date('d-m-Y',strtotime($rs->fields['trans_date'])),
 				  'VNO_INV'         => $rs->fields['recurring_note'],
-				  'VKETERANGAN'     => $rs->fields['description'],
+				  'VKETERANGAN'     => $rs->fields['coaname'].' - '.$rs->fields['detailnote'],
 				  'VNOMINAL'        => $this->format_money($base,$rs->fields['amount']),//number_format($rs->fields['credit'],2,',','.'),
 				  'VTERBILANG'      => "# ".$base->money2string($text*1,$_SESSION['language'])." RUPIAH #"
 			));
@@ -24496,14 +24499,20 @@ Order by s.nama_supp
 					$text = rtrim($text,'.');
 
 					$jml_tagihan = $rs->fields['amount'];
-
-					$total += $jml_tagihan;
+					if($rs->fields['amount'] == 0){
+						$jml_tagihan = $rs->fields['amount_deb'];
+					}
+					if($rs->fields['amount'] == 0){
+						$total += $jml_tagihan;
+					}else{
+						$total -= $jml_tagihan;
+					}
 
 					$tpl->assignDynamic('row',array(
 					  'VTANGGAL'        => date('d-m-Y',strtotime($rs->fields['tgl_bayar'])),
 					  'VTGL_INV'        => date('d-m-Y',strtotime($rs->fields['trans_date'])),
 					  'VNO_INV'         => $rs->fields['recurring_note'],
-					  'VKETERANGAN'     => $rs->fields['description'],
+					  'VKETERANGAN'     => $rs->fields['coacode'].' - '.$rs->fields['coaname'].' - '.$rs->fields['detailnote'],
 					  'VNOMINAL'        => $this->format_money($base,$jml_tagihan),//number_format(round($rs->fields['credit'],0),0,',','.'),
 					  'VTERBILANG'      => "# ".$base->money2string(round($text,0)*1,$_SESSION['language'])." RUPIAH #"
 					));
@@ -30847,7 +30856,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
 		function sub_pilih_apunbill($base)/*{{{*/
     {
-			 $base->db->debug=true;
+			 //$base->db->debug=true;
        $tpl = $base->_get_tpl('pilih_apunbill.html');
        $tpl->defineDynamicBlock('row');
        $coid = $this->get_var('coid');
