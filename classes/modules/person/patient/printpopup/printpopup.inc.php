@@ -2828,25 +2828,7 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Cell(0, 1, ": {$rs->fields['ifirm_name']}");
 
 			$pdf->ln($space);
-			$pdf->SetFont($font_family, 'B', $font_size);
-			$pdf->Cell(0, 1, "Last Visite");
-			$pdf->SetFont($font_family, '', $font_size);
-
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Outpatient,Inpatient");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_dept']}");
-
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Doctor");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_doc']}");
-
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Date & Time");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_visite']}");
-
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Register Number");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_reg']}");
+      $pdf->Code128($pdf->GetX() + 8, $pdf->GetY(), $rs->fields['norm'], 48, 12);
 
       $file = 'tracer_'.$rs->fields['pid'].date('_YmdHis').'.pdf';
       $filename = 'tmp/tracer_pdf/'.$file;
