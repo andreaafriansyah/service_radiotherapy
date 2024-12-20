@@ -3009,7 +3009,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
             LEFT JOIN ap_medical_service ams ON h.bpid = ams.bpid
             ,bill_patient_header e
 					WHERE a.bpid IS NOT NULL
-					  AND a.cost_dr <> 0
+						AND (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 					  AND a.regpid=c.regpid
 					  AND c.pid=d.pid 
 					  AND a.bphid=e.bphid
