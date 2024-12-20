@@ -8968,7 +8968,9 @@ where xa.pengid  = xb.pengid
                 });
                 </script>':'';
             $editable = ($kepala>=5)?'<div class="editable_select'.$j.'" style="display: inline" id="'.$rst->fields['dccid'].'" title="klik untuk mengedit" alt="klik untuk mengedit"><a href="#">&nbsp;'.$rst->fields['dccname_sum'].'</a></div>':$rst->fields['dccname_sum'];
-          }
+          } else {
+            $editable = $rst->fields['dccname_sum'];
+					}
 
           /*luki: buat apa?
           if($rst->fields['coacode']=='111200')
