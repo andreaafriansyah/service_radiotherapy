@@ -1139,11 +1139,24 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         //$sql = "SELECT SUM(dp_reversed) FROM gl_ar_ap_jo WHERE bpid = ".$rs->fields['bpid'];
         //$payment = $payment + $base->dbGetOne($sql);
 
-        $sql = "SELECT SUM(b.credit-b.debet) as paid, MAX(c.trans_date::date) as trans_date
-				FROM gl_ar_ap_jo a
-					JOIN gl_transdetail b ON a.gajid = b.reff_id AND b.gttid_sub_type IS NULL --AND a.gaaid = b.subid
-					JOIN gl_trans c ON b.gltid = c.gltid AND c.gttid = 21
-				WHERE a.bpid = ".$rs->fields['bpid'];
+        $sql = "
+          SELECT SUM(COALESCE(x.paid,0)) as paid, MAX(x.trans_date) as trans_date FROM(
+          SELECT SUM(b.credit-b.debet) as paid, MAX(c.trans_date::date) as trans_date
+        FROM gl_ar_ap_jo a
+          JOIN gl_transdetail b ON a.gajid = b.reff_id AND b.gttid_sub_type IS NULL --AND a.gaaid = b.subid
+          JOIN gl_trans c ON b.gltid = c.gltid AND c.gttid = 21
+        WHERE a.bpid = ".$rs->fields['bpid']."
+
+          UNION ALL
+
+        SELECT SUM(a.credit-a.debet )as paid , MAX(b.trans_date::date) as trans_date
+        FROM gl_transdetail a
+        JOIN gl_trans b ON (a.gltid = b.gltid AND b.gttid = 61)
+        JOIN bill_patient_payment c ON (a.reff_id = c.bpayid)
+        WHERE b.gttid = 61 AND a.reff_id IS NOT NULL AND c.pay_type = 10
+        AND c.bpid = ".$rs->fields['bpid']."
+        )x
+        ";
     		$rs_ar = $base->dbquery($sql);
     		$payment_ar = $rs_ar->fields['paid'];
     		$payment_date = $rs_ar->fields['trans_date'] == '' ? '' : $dp->iddate2isodate($rs_ar->fields['trans_date']);
