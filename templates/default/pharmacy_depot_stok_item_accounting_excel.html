@@ -8,7 +8,7 @@
 <table width="100%">
   <thead align="center"> 
     <tr>
-				<th width="8%" rowspan="1">GUDANG</th>
+				{D_GUDANG}
         <th width="8%" rowspan="1">{KODE}</th>
         <th rowspan="1">{NM_ITEM}</th>
         <th width="8%" rowspan="1">{UNIT}</th>
@@ -35,7 +35,7 @@
 <tbody>
   <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr style="{COLORPNA}">
-				<td>{VGUDANG}</td>
+				{VGUDANG}
         <td>{CODES}</td>
         <td>{NAME}</td>
         <td align="center">{UNIT}</td>
@@ -56,7 +56,7 @@
       </tr>
   <!-- END DYNAMIC BLOCK: row -->
   <tr style="display:{SH_TALL}"><td colspan="20"><hr /></td></tr>
-  <tr style="display:{SH_TALL}"><td colspan="6"><strong>Total All</strong></td>
+  <tr style="display:{SH_TALL}"><td colspan="{COLS_TOTAL_ALL}"><strong>Total All</strong></td>
   	  <td align="right">&nbsp;<!--strong>{T_VAVG}</strong--></td>
       <td align="right"><strong>{T_VAMOUNT}</strong></td>
       <td align="right">&nbsp;<!--strong>{T_VSTOK}</strong--></td>

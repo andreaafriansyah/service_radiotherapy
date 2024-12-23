@@ -3453,7 +3453,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 				    $ifirmid_ = $rs->fields['coid'];
 				    if ($rs->fields['plafon'] != '')
 				    {
-						if ($rs->fields['plafon'] < $vjml_tot_row) $color_ifirm[$ifirmid_] = "red";
+						if ($rs->fields['plafon'] < $vjml_tot_row) $color_ifirm[$ifirmid_] = "salmon";
 						else $color_ifirm[$ifirmid_] = "";
 					}
 					else $color_ifirm[$ifirmid_] = "";
