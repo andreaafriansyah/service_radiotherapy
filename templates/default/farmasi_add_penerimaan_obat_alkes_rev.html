@@ -354,8 +354,13 @@ function hitungSubtotal(id,discountType) {
         discount[id].value = parseFloat(disc.formatMoney(2,'.',''));
         document.getElementsByName('disc_rp[]')[id].value= parseFloat(discountCurr.formatMoney(2,'.',''))*parseFloat(document.getElementById('curr_rate').value);
     } else {
-        var discountCurr= (parseFloat(discount[id].value)/100)*parseFloat(harga_beli[id].value)*parseFloat(jumlah[id].value);
-        var discountRp  = (parseFloat(discount[id].value)/100)*parseFloat(hargaRp)*parseFloat(jumlah[id].value);
+				//B: ! DISC RP NGIKUT DISC DI PO
+        // var discountCurr= (parseFloat(discount[id].value)/100)*parseFloat(harga_beli[id].value)*parseFloat(jumlah[id].value);
+        // var discountRp  = (parseFloat(discount[id].value)/100)*parseFloat(hargaRp)*parseFloat(jumlah[id].value);
+				var discountRpTotal = $(`[name="disc_rp_total[]"]:eq(${id})`).val();
+        var discountCurr = (parseFloat(jumlah[id].value))*parseFloat(discountRpTotal);
+        var discountRp = (parseFloat(jumlah[id].value))*parseFloat(discountRpTotal);
+				//E: ! DISC RP NGIKUT DISC DI PO
         document.getElementsByName('disc_rp[]')[id].value= parseFloat(discountRp.formatMoney(2,'.',''));
         document.getElementsByName('disc_curr[]')[id].value= parseFloat(discountCurr.formatMoney(5,'.',''));    
     }
@@ -601,7 +606,7 @@ function addItem_real(is_konsinyasi,is_bonus,coa_inv,kode_brg,nama_brg,expired,j
 	newCell.innerHTML = "<input type='text' size='5' name='discount[]' "+readnya+" id='discount[]' value='"+discount+"' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+lastRow+"');\" style='text-align:right' />";
 	
 	var newCell = row.insertCell(12);
-	newCell.innerHTML = "<input type='hidden' name='disc_rp[]' {READ_ONLY} id='disc_rp[]' value='"+disc_rp+"' /><input type='text' size='5' onkeyup=\"hitungSubtotal('"+lastRow+"','satuan');\" onkeypress=\"return cek_angka(event);\" "+readnya+" name='disc_curr[]' id='disc_curr[]' value='"+disc_curr+"' style='text-align:right' />";
+	newCell.innerHTML = "<input type='hidden' name='disc_rp_total[]' disabled id='disc_rp_total[]' value='"+disc_rp+"' /><input type='hidden' name='disc_rp[]' {READ_ONLY} id='disc_rp[]' value='"+disc_rp+"' /><input type='text' size='5' onkeyup=\"hitungSubtotal('"+lastRow+"','satuan');\" onkeypress=\"return cek_angka(event);\" "+readnya+" name='disc_curr[]' id='disc_curr[]' value='"+disc_curr+"' style='text-align:right' />";
 
  //    var newCell = row.insertCell(13);
  //    newCell.innerHTML = "<input type='text' size='5' name='ppn_ptkp[]' id='ppn_ptkp[]' class='ppn_ptkp' value='"+ppn_ptkp+"' onkeyup=\"entryFormatMoneyFloat(this);\" onchange=\"hitungSubtotal('"+lastRow+"');\" style='text-align:right' onkeypress=\"return cek_angka(event);\" readonly/>";
