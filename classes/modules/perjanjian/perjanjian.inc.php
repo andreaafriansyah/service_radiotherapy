@@ -3661,13 +3661,13 @@ function _janji_ok($base,&$tpl) {
         // ngga usah backup kalau sudah ada kepalanya
         if($cek_kepala=='')
             $ok = $base->dbquery("INSERT INTO laboratory_order_chem_for_backup
-                                    SELECT *, ".$user_id.", NOW(), '".$alasan_perjanjian."'
+                                    SELECT *, ".$user_id.", NOW(), 'Hapus Order Karena Perjanjian UPJ'
                                     FROM laboratory_order_chem
                                     WHERE locid = ".$order_id);
 
         // backup detailnya
         $ok = $base->dbquery("INSERT INTO laboratory_order_chem_detail_for_backup
-                                SELECT *, ".$user_id.", NOW(), '".$alasan_perjanjian."'
+                                SELECT *, ".$user_id.", NOW(), 'Hapus Order Karena Perjanjian UPJ'
                                 FROM laboratory_order_chem_detail
                                 WHERE lodid = ".intval($value));
 
@@ -3855,13 +3855,13 @@ function _janji_ok($base,&$tpl) {
       // ngga usah backup kalau sudah ada kepalanya
       if($cek_kepala=='')
           $ok = $base->dbquery("INSERT INTO radiologi_order_mst_for_backup
-                                  SELECT *, ".$user_id.", NOW(), '".$alasan_perjanjian."'
+                                  SELECT *, ".$user_id.", NOW(), 'Hapus Order Karena Perjanjian UPJ'
                                   FROM radiologi_order_mst
                                   WHERE romid = ".$order_id);
 
       // backup detailnya
       $ok = $base->dbquery("INSERT INTO radiologi_order_for_backup
-                              SELECT *, ".$user_id.", NOW(), '".$alasan_perjanjian."'
+                              SELECT *, ".$user_id.", NOW(), 'Hapus Order Karena Perjanjian UPJ'
                               FROM radiologi_order
                               WHERE roid = ".$value);
 
@@ -4119,7 +4119,50 @@ function _list_tanggal_merah($tahun, &$tpl) {
                 $this->tpl = $tpl;
 
         }
- function sub_form_add_tanggal_merah_act($base)/*{{{*/
+	
+				function sub_reschedule_janji($base){
+            //$base->db->debug=true;
+            $peid = $this->get_var('peid');
+						$lay = $this->get_var('lay');
+            $is_aksi = $this->get_var('is_aksi');
+            if($is_aksi == 't'){
+              $tgl_janji = $this->get_var('tgl_janji');
+              if($peid){
+								if($lay == 6){
+                	$ok = $base->dbQuery("UPDATE laboratory_order_chem_perj SET order_date = '".$tgl_janji."' WHERE locid = $peid ");
+								}else{
+									$ok = $base->dbQuery("UPDATE radiologi_order_mst_perj SET tgl_order = '".$tgl_janji."' WHERE romid = $peid ");
+								}
+              }
+							if($ok){
+              	die("<script>alert('Edit Tanggal Janji Berhasil');window.opener.location.reload();window.close();</script>");
+							}else{
+								die("<script>alert('Edit Tanggal Janji Gagal');window.opener.location.reload();window.close();</script>");
+							}
+
+            }else{
+              if($peid){
+								if($lay == 6){
+                	$rs_janji = $base->dbQuery("SELECT DATE(order_date) as tgl_janji, nama_pasien FROM laboratory_order_chem_perj WHERE locid = $peid");
+								}else{
+									$rs_janji = $base->dbQuery("SELECT DATE(tgl_order) as tgl_janji, nama_pasien FROM radiologi_order_mst_perj WHERE romid = $peid");
+								}
+              }
+
+              $tpl = $base->_get_tpl('reschedule_janji.html');
+              $tpl->assign(array(
+                'tgl_janji' => date('d-m-Y',strtotime($rs_janji->fields['tgl_janji'])),
+								'nama_pasien' => $rs_janji->fields['nama_pasien'],
+                'peid'=> $peid,
+								'lay'=> $lay,
+              ));
+
+              $this->tpl = $tpl;
+            }
+        }
+	
+				
+ 				function sub_form_add_tanggal_merah_act($base)/*{{{*/
         {
                 $recs = array();
                 $fields = array('tanggal', 'event');

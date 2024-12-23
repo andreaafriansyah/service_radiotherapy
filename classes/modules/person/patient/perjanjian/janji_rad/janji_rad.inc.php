@@ -144,18 +144,24 @@ class janji_rad extends patient
 
 
                 $vfungsi = "<a href='#' onclick='cancel_janji(".$rs->fields['romid'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
-                $vfungsi .= "<a href='?mod=perjanjian_baru&peid=".$rs->fields['peid']."&cmd=janji_baru&lay=7&mode=edit&' onclick='window.location.replace(this.href);return false;'><img src='images/icns/edit.gif' title='Edit Perjanjian'/></a>";
+                //$vfungsi .= "<a href='?mod=perjanjian_baru&peid=".$rs->fields['peid']."&cmd=janji_baru&lay=7&mode=edit&' onclick='window.location.replace(this.href);return false;'><img src='images/icns/edit.gif' title='Edit Perjanjian'/></a>";
+								$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji&peid='.$rs->fields['romid'].'&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
+
             }
             elseif($now > $tgl_janji)
             {
             	$link = $nama_pasien;
                 $vfungsi = "<a href='#' onclick='cancel_janji(".$rs->fields['romid'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
+								$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji&peid='.$rs->fields['romid'].'&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
+
             }
 			else{
 
 				$link = $nama_pasien;
                 $vfungsi = "<a href='#' onclick='cancel_janji(".$rs->fields['romid'].");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
-                $vfungsi .= "<a href='?mod=perjanjian_baru&peid=".$rs->fields['peid']."&cmd=janji_baru&lay=7&mode=edit&' onclick='window.location.replace(this.href);return false;'><img src='images/icns/edit.gif' title='Edit Perjanjian'/></a>";
+                //$vfungsi .= "<a href='?mod=perjanjian_baru&peid=".$rs->fields['peid']."&cmd=janji_baru&lay=7&mode=edit&' onclick='window.location.replace(this.href);return false;'><img src='images/icns/edit.gif' title='Edit Perjanjian'/></a>";
+								$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji&peid='.$rs->fields['romid'].'&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
+
 
 			}
 			

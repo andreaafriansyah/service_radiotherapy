@@ -23213,6 +23213,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $ins_pay_type = $rs->fields['ins_pay_type'];
 
         $tpl->assign(array(
+						'PID'		        => $rs->fields['pid'],
             'REGPID'        => $regpid,
             'VTGLREG'       => $rs->fields['reg_date'],
             'VNOREG'        => $rs->fields['no_reg'],
@@ -23223,6 +23224,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'VNAMAPASIEN'   => $rs->fields['name_real'],
             'VPENJAMIN'     => $rs->fields['ifirm_name'],
             'VJAMINAN'      => ($ins_pay_type==1) ? 'Jaminan Sejumlah Uang' : 'Semua kecuali komponen layanan yang tidak dijamin',
+						'IFIM_PENUNJANG'=> $base->dbGetOne("SELECT data FROM configs_rs WHERE confname ='ifirm_bpjs_penunjang'"),
             'SID'           => MYSID
         ));
 
@@ -23324,8 +23326,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             $harga = 0;
             $dijamin = 0;
             $wajib = 0;
-
-            // kalau harga kosong check master tarif
+						$disp3 = 'none';
+		
+	          // kalau harga kosong check master tarif
             if($rs->fields['bprid']=='') // yang belum ada bill_patient_row nya
             {
                 if($did==15)
@@ -23448,6 +23451,10 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 								}
 							}
 						}
+
+						if($did == 15 || $did == 16){
+							$disp3 = '';
+						}
             $tpl->assignDynamic('row',array(
                 'VNO'           => $no++,
                 'VDID'          => $rs->fields['did'],
@@ -23458,6 +23465,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 								'VNOTES'        => $rs->fields['notes'],
 								'VDISP'				  => $disp,
 								'VDISP2'        => $disp2,
+								'VDISP3'				=> $disp3,
                 'CHKDIJAMIN'    => $chkdijamin,
                 'DISCHKDIJAMIN' => $dischkdijamin,
                 'VPENUNJANG'    => $rs->fields['dept'],
@@ -23489,7 +23497,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $bprid      = $this->get_var('bprid');
         $order_id   = $this->get_var('order_id');
         $user_id    = $this->S['userdata']->pid;
-
+				$alasan_hapus = $this->get_var('alasan_hapus');
         $bphid_arr = array();
         $bphid_arr[15] = 4;
         $bphid_arr[16] = 5;
@@ -23526,13 +23534,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     // ngga usah backup kalau sudah ada kepalanya
                     if($cek_kepala=='')
                         $ok = $base->dbquery("INSERT INTO laboratory_order_chem_for_backup
-                                                SELECT *, ".$user_id.", NOW(), 'Konfirmasi Penunjang Medis'  
+                                                SELECT *, ".$user_id.", NOW(), '".$alasan_hapus."'  
                                                 FROM laboratory_order_chem 
                                                 WHERE locid = ".$order_id[$key]);
 
                     // backup detailnya
                     $ok = $base->dbquery("INSERT INTO laboratory_order_chem_detail_for_backup
-                                            SELECT *, ".$user_id.", NOW(), 'Konfirmasi Penunjang Medis'  
+                                            SELECT *, ".$user_id.", NOW(), '".$alasan_hapus."'  
                                             FROM laboratory_order_chem_detail 
                                             WHERE lodid = ".intval($bill_id[$key]));
 
@@ -23565,13 +23573,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     // ngga usah backup kalau sudah ada kepalanya
                     if($cek_kepala=='')
                         $ok = $base->dbquery("INSERT INTO radiologi_order_mst_for_backup
-                                                SELECT *, ".$user_id.", NOW()
+                                                SELECT *, ".$user_id.", NOW(), '".$alasan_hapus."'
                                                 FROM radiologi_order_mst 
                                                 WHERE romid = ".$order_id[$key]);
 
                     // backup detailnya
                     $ok = $base->dbquery("INSERT INTO radiologi_order_for_backup
-                                            SELECT *, ".$user_id.", NOW()
+                                            SELECT *, ".$user_id.", NOW(), '".$alasan_hapus."'
                                             FROM radiologi_order 
                                             WHERE roid = ".$bill_id[$key]);
 
