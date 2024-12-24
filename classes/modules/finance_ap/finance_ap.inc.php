@@ -20339,7 +20339,7 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
             WHERE a.is_del='f' AND a.allow_post='t' AND 
               --(a.parent_coaid = 5229 OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid = 5229 ))
               -- a.coacode = '21150300'
-              a.coacode IN ('201020104', '201020107')
+              a.coacode IN ('201020104', '201020107', '201020102')
             ORDER BY a.coacode";
     $rst = $base->dbQuery($sql);
     $cbcap = $rst->getMenu2('coaid_aptax',$coaid_aptax,true,0,true,' id="coaid_aptax" ');
