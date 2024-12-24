@@ -27755,7 +27755,7 @@ if($val['gcid']<>0)
 	function sub_save_upload_create_ar ($base) /*{{{*/
         {
 
-             if($this->S['userdata']->pid == '1') $base->db->debug = true;
+  //           if($this->S['userdata']->pid == '1') $base->db->debug = true;
 
                 loadClass('Spreadsheet_Excel_Reader');
                 $xls = new Spreadsheet_Excel_Reader;
@@ -28184,7 +28184,28 @@ echo '<br>';
 
 		 $sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND a.coid IN ($ifirm_bpjs) AND b.bpid in ($bpid)");
                 if ($sql_check =='ada') {
-                        die("<script>alert('Pasien Sudah Pernah Di create payment');window.location.replace('?mod=report_company_bill&cmd=company_bill_list&".MYSID."&d=".$dates['d_s']."&m=".$dates['m_s']."&y=".$dates['y_s']."&d2=".$dates['d_e']."&m2=".$dates['m_e']."&y2=".$dates['y_e']."&ifirm_id=$ifirm_id&is_paid=$is_paid&$is_inpatient=$is_inpatient');</script>");
+									$sql_cek = "SELECT a.no_reg,d.name_real as nama_pasien,a.no_sep as sep_saat_ini,c.no_sep as sep_bayar,e.invoice_num
+                    FROM regpatient a
+                    JOIN bill_patient b ON (a.regpid = b.regpid)
+                    JOIN gl_ar_ap_jo c ON (b.bpid = c.bpid)
+                    JOIN person d ON (a.pid = d.pid)
+										JOIN gl_ap_ar e ON (c.gaaid = e.gaaid)
+                    WHERE
+										e.coid IN ($ifirm_bpjs) AND 
+                    b.bpid in ($bpid) ";
+                  $rs_cek = $base->dbQuery($sql_cek);
+                  $notes = '';
+                  $first = 1;
+                  while(!$rs_cek->EOF){
+                    if($first == 1){
+                      $notes .= $rs_cek->fields['no_reg'].' - '.$rs_cek->fields['nama_pasien'].' - '.$rs_cek->fields['sep_saat_ini'].' - '.$rs_cek->fields['sep_bayar'].' - '.$rs_cek->fields['invoice_num'];
+                      $first = 2;
+                    }else{
+                      $notes .= "\\n".$rs_cek->fields['no_reg'].' - '.$rs_cek->fields['nama_pasien'].' - '.$rs_cek->fields['sep_saat_ini'].' - '.$rs_cek->fields['sep_bayar'].' - '.$rs_cek->fields['invoice_num'];
+                    }
+                    $rs_cek->moveNext();
+                  }
+                   	die("<script>alert(\"Pasien Sudah Pernah Di create payment \\n ".$notes." \");window.location.replace('?mod=report_company_bill&cmd=company_bill_list&".MYSID."&d=".$dates['d_s']."&m=".$dates['m_s']."&y=".$dates['y_s']."&d2=".$dates['d_e']."&m2=".$dates['m_e']."&y2=".$dates['y_e']."&ifirm_id=$ifirm_id&is_paid=$is_paid&$is_inpatient=$is_inpatient');</script>");
                 }
 
                 $sql            = "SELECT NEXTVAL('gl_ap_ar_gaaid_seq')";
@@ -28326,7 +28347,8 @@ echo '<br>';
             $nominal_bpjs   = abs($rs2->fields['disetujui']);
             $piutang_pasien = $total_bill;
 
-        if ($piutang_pasien > 0) {
+//echo $piutang_pasien.' | '.$nominal_bpjs.' | '.$diskon_amount.' | '.$total_bill;
+/*        if ($piutang_pasien > 0) {
                 if ($excute) // pebalik piutang penjamin
                         $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
                                                                 VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', ".$coaid_piutang.", 0, ".abs($piutang_pasien).", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
@@ -28338,16 +28360,26 @@ echo '<br>';
                                                                         $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
             }
 
-
+*/
             if ($diskon_amount > 0) {
                 $coaid_diskon_baru = $coaid_selisih_bpjs_minus;
 
                 if ($piutang_pasien > 0) {
+
+											if ($excute) // pebalik piutang penjamin
+                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
+                                                                VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', ".$coaid_piutang.", 0, ".abs($piutang_pasien).", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
+                                                                        $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
+
                                         if ($excute)
                                 $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
                                                 VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
                                                         ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
                 } else {
+											if ($excute) // pebalik piutang penjamin
+                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
+                                                                VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', ".$coaid_piutang.", ".abs($piutang_pasien).", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
+                                                                        $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
                                         if ($excute)
                                     $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
                                                 VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
@@ -28361,8 +28393,8 @@ echo '<br>';
 
 
 
-            } else {
-               if ($diskon_amount == 0) {
+            } else if($diskon_amount < 0){
+/*               if ($diskon_amount == 0) {
                                         $coaid_diskon_baru = $coaid_selisih_bpjs_minus;
                                         $coa_piutang_diskon = $billing_secondary ? $coaid_diskon_baru : $coaid_piutang_baru;
 
@@ -28375,12 +28407,23 @@ echo '<br>';
                                             $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
                                                                     VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coa_piutang_diskon, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'), ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
                                         }
-                                } else {
+                                } else {*/
+
                                 if ($piutang_pasien > 0) {
+																if ($excute) // pebalik piutang penjamin
+                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
+                                                                VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', ".$coaid_piutang.", 0, ".abs($piutang_pasien).", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
+                                                                        $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
                                                 if ($excute)
                                         $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
                                                                 VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'), ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
                                         } else {
+
+																				if ($excute)
+                                    $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
+                                                VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
+                                                        ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
+
                                                 if ($excute)
                                             $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
                                                                 VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'), ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
@@ -28390,7 +28433,7 @@ echo '<br>';
                                 $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
                                                                         VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_diskon_baru, 0, '".($diskon_amount * -1)."', '".$description." INV: ".$inv_num."',
                                                                                 CURRVAL('gl_ar_ap_jo_gajid_seq'), $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-                                }
+                               // }
             }
 
                         $rs2->MoveNext();
@@ -30255,7 +30298,7 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 
 		$tot = 0;
 	
-		$ifirm_bpjsnya = $base->dbGetOne("SELECT data FROM confirgs_rs WHERE confname = 'ifirm_bpjs'");
+		$ifirm_bpjsnya = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 		while(!$rs_other->EOF){	
 
 			$myregpid   = ($rs_other->fields['regpid']=='') ? 'NULL' : $rs_other->fields['regpid'];
