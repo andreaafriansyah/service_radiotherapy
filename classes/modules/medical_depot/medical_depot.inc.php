@@ -4518,6 +4518,7 @@ if($pna==1){
 	'SAVE_TO_EXCEL'	=> $save_to_excel,
     'VCHECKEDPNA'   =>$cmbpna,
 		'D_GUDANG' => ($is_breakdown) ? '<th width="8%" rowspan="1">GUDANG</th>' : '',
+		'D_NAMA_RAK' => ($is_breakdown) ? '<th width="8%" rowspan="1">NAMA RAK</th>' : '',
 		'COLS_TOTAL_ALL' => ($is_breakdown) ? '7' : '6',
 	));
 
@@ -4613,7 +4614,7 @@ if($pna==1){
     $rst = $base->dbquery($sql);
     
 	$sql = "SELECT coacode||'::'||coaname, coaid FROM gl_coa WHERE coacode LIKE '113%%%' and allow_post = 't'";
-	$sql = "SELECT coacode||'::'||coaname, coaid FROM gl_coa WHERE coaid IN (select coa_inv from mst_kel_brg) and allow_post = 't' order by coacode";
+	$sql = "SELECT coacode||'::'||coaname, coaid FROM gl_coa WHERE coaid IN (select coa_inv from mst_kel_brg WHERE is_fixed_asset IS NOT TRUE) and allow_post = 't' order by coacode";
     $coa = $base->dbquery($sql);
     
 	$sql = "SELECT 'Semua' as status, 'x' as is_aktif
@@ -4676,7 +4677,7 @@ if($pna==1){
     $rs_statbrg = $base->dbQuery($sql);
    	$cb_statbrg = $rs_statbrg->getMenu2('is_aktif', $is_aktif, false, false, 0, 'class="textbox" id="is_aktif"');
 //B:icep
-    $sql_katbrg = "select kel_brg,kel_brg from mst_kel_brg ORDER BY kel_brg";
+    $sql_katbrg = "select kel_brg,kel_brg from mst_kel_brg WHERE is_fixed_asset IS NOT TRUE ORDER BY kel_brg";
     $rs_katbrg=$base->dbQuery($sql_katbrg); 
    	$cb_katbrg = $rs_katbrg->getMenu2('kat_brg',$kat_brg,true,0,true,'class="textbox" id="kat_brg" ');
 $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
@@ -4939,9 +4940,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 	}
 
 	if ($is_breakdown) {
-		$add_fields .= ", hh.otoritas_d";
-		$addGROUP .= ", hh.kode_otoritas_d";
-		$addJOIN .= " INNER JOIN mst_otoritas_d hh ON (aa.kode_gk = hh.kode_otoritas_d)";
+		$add_join2 = "";
+		$add_fields .= ", hh.otoritas_d, ii.nama_rak";
+		$addGROUP .= ", hh.kode_otoritas_d, ii.mrpid";
+		$addJOIN .= " INNER JOIN mst_otoritas_d hh ON (aa.kode_gk = hh.kode_otoritas_d)
+			LEFT JOIN mst_rak_penyimpanan ii ON dd.mrpid = ii.mrpid";
 	}
 
         $filter_asset =($is_asset=='t')?" AND COALESCE(ee.is_fixed_asset,'f')='t'":" AND COALESCE(ee.is_fixed_asset,'f')='f'";
@@ -5125,6 +5128,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 			'ALERT'       => $alert_kurang,
 			'VAKTIF'      => ($rs->fields['is_aktif']=='t')?"yes":"no",
 			'VGUDANG' 		=> ($is_breakdown) ? '<td>'.$rs->fields['otoritas_d'].'</td>' : '',
+			'VNAMA_RAK' 	=> ($is_breakdown) ? '<td>'.$rs->fields['nama_rak'].'</td>' : '',
             ));
             $tpl->parseConcatDynamic('row');
             $rs->moveNext();
