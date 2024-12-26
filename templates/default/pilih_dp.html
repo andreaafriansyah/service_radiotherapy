@@ -34,22 +34,22 @@
 <script type="text/javascript">
 	function input_dp(){
 
-      var pilih_dp     = document.getElementsByName('pilih_dp[]');
-      var id_dp     = document.getElementsByName('id_dp[]');
+      var pilih_dp    = document.getElementsByName('pilih_dp[]');
+      var id_dp       = document.getElementsByName('id_dp[]');
       var kode_po     = document.getElementsByName('kode_po[]');
       var total = 0;
       var myid_dp = '';
       var mykode_po = '';
 
+			let id_dp_arr = [];
       for(var i=0; i<pilih_dp.length; i++) {
           if(pilih_dp[i].checked){
-                total = total + parseFloat(pilih_dp[i].value);
-                myid_dp += id_dp[i].value + ','
-              }else{
-                 myid_dp += '' + ','
-              }
+						total = total + parseFloat(pilih_dp[i].value);
+						id_dp_arr.push(id_dp[i].value);
+					}
           mykode_po = kode_po[i].value;
       }
+			myid_dp = id_dp_arr.join(',');
       myid_dp = myid_dp.replace("undefined", "")
           temp_retid_length = myid_dp.length;
           temp_retid_terakhir = myid_dp.substr((temp_retid_length-1),1);
