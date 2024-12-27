@@ -5069,7 +5069,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 
 			//echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
 			if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
+				if($is_breakdown){
+						$avg = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
+				}else{
             $avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
+				}
 			//if($avg<0) $avg = $avg * -1;
 
 			/*
