@@ -211,7 +211,7 @@ class rad_tarif_upload extends radiologi
 				{
 					//get grupna heula kmh tina $csv[0][1] 
 					if($csv[0][2])
-						$rgrid = $base->dbGetOne("SELECT rgrid FROM radiologi_group WHERE trim(lower(rad_group_name)) = '".trim(strtolower($csv[0][1]))."' LIMIT 1");
+						$rgrid = $base->dbGetOne("SELECT rgrid FROM radiologi_group WHERE trim(lower(rad_group_name)) = '".trim(strtolower($csv[0][2]))."' LIMIT 1");
 					else
 						return $this->rollback_and_error_page($base,"GRUP RAD invalid");
 					//insert polytdklist jika ptsidnya ga ada insert dulu sama kaya polinya
