@@ -7,6 +7,12 @@
         <div class="padding-10 form-bg">
             <fieldset class="sxt">
                 <div>
+                    <label>Periode</label>
+                    {cb_periode}
+                </div>
+            </fieldset>            
+            <fieldset class="sxt">
+                <div>
                     <label>Kelas</label>
                     {cb_hcid}
                 </div>
@@ -60,7 +66,8 @@ function cek_angka(e){
 }
 
 function ganti_kategori (){
-    var rhid = document.getElementById('rhid').value,
+    var periode_id = document.getElementById('periode_id').value,
+		rhid = document.getElementById('rhid').value,
     hcid = document.getElementById('hcid').value,
     fgid = document.getElementById('fgid').value;
 
@@ -74,18 +81,24 @@ function ganti_kategori (){
         return false;
     }
     
-    $.post('?mod=tarif_perusahaan&cmd=get_margin_jual_barang',{hcid:hcid,rhid:rhid,fgid:fgid},function(data){
-        
+    $.post('?mod=tarif_perusahaan&cmd=get_margin_jual_barang',{ periode_id, hcid, rhid, fgid },function(data){
         $('#margin').val(data);
     });
 }
 
 function proses_save(tipe_update){
     
-    var hcid = document.getElementById('hcid').value,
+    var periode_id = document.getElementById('periode_id').value,
+    		hcid = document.getElementById('hcid').value,
         fgid = document.getElementById('fgid').value,
         skid = document.getElementById('skid').value,
         margin = document.getElementById('margin');
+    
+    if(tipe_update=='1' && hcid==''){
+        
+        alert('Kelas Belum Dipilih !');
+        return false;
+    }
     
     if(tipe_update=='1' && hcid==''){
         

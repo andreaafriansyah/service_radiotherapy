@@ -2694,7 +2694,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 	                            {
 	                              if(!$ok) break;
 
-	                              $margin_jual_persen = $base->dbGetone("SELECT COALESCE(margin,0) FROM mst_margin_obat_kelas a, range_harga b WHERE a.hcid = {$rs_kelas->fields['hcid']} AND a.fgid={$rs_group->fields['fgid']} AND a.rhid=b.rhid AND a.skid = $skid AND $hrg_stndr2 BETWEEN b.batas_bawah AND b.batas_atas");
+	                              $margin_jual_persen = $base->dbGetone("SELECT COALESCE(margin,0) FROM mst_margin_obat_kelas a, range_harga b WHERE a.hcid = {$rs_kelas->fields['hcid']} AND a.fgid={$rs_group->fields['fgid']} AND a.rhid=b.rhid AND a.skid = $skid AND a.periode_id = {$rs_periode->fields['periode_id']} AND $hrg_stndr2 BETWEEN b.batas_bawah AND b.batas_atas");
 
 	                             	$margin_rp = $hrg_stndr2 * ($margin_jual_persen) / 100;
 				                    $selling = $hrg_stndr2 * ($margin_jual_persen+100) / 100;
@@ -3249,9 +3249,10 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                         {
                             if(!$ok) break;
 
-                            $margin_jual_persen = $base->dbGetOne("SELECT margin FROM mst_margin_obat_kelas a, range_harga b WHERE a.hcid={$rs_kelas->fields['hcid']} AND a.fgid={$rs_group->fields['fgid']} AND a.skid = $skid AND a.rhid=b.rhid AND $hrg_stndr2 BETWEEN b.batas_bawah AND b.batas_atas");
+                            $margin_jual_persen = $base->dbGetOne("SELECT margin FROM mst_margin_obat_kelas a, range_harga b WHERE a.hcid={$rs_kelas->fields['hcid']} AND a.fgid={$rs_group->fields['fgid']} AND a.skid = $skid AND a.rhid=b.rhid AND a.periode_id = {$periode_id} AND $hrg_stndr2 BETWEEN b.batas_bawah AND b.batas_atas");
                  
 		                    // if($margin_jual_persen=='' OR $margin_jual_persen=='0')
+												if($margin_jual_persen == '') $margin_jual_persen=0; 
 												if(($margin_jual_persen=='' OR $margin_jual_persen=='0') AND $rs_group->fields['fgid'] != 2 AND $rs_kelas->fields['hcid'] != 20 )
 		                    {
 		                        $ok = false;
@@ -3262,7 +3263,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		                                alert('Margin harga jual untuk kategori $kate_brg di kelas $setting_margin_kelas dan di group tarif $setting_margin_group belum disetting. Hubungi Keuangan !');
 		                                window.location.replace('?mod=farmasi_add_obat_barang&act=2&is_log=$is_log&id=$id&is_fa=$is_fa');    
 		                            </script>");
-		                    }
+												}
 		                    
 		                    $margin_rp = $hrg_stndr2 * ($margin_jual_persen) / 100;
 		                    $selling = $hrg_stndr2 * ($margin_jual_persen+100) / 100;
@@ -4405,12 +4406,16 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 	{
 		$tpl = $base->_get_tpl('update_harga_barang_via_upload.html');
 
+		$rs_periode = $base->dbQuery("SELECT periode_name||' [Start : '||to_char(periode_start,'dd-Mon-yyyy hh24:mi:ss')||']', periode_id
+			FROM periode_tarif ORDER BY periode_start DESC");
+		$cb_periode = $rs_periode->getMenu2('periode_id', NULL, false, 0, false, 'id="periode_id"');
 		$rs_group = $base->dbQuery("SELECT fgname, fgid FROM firm_group ORDER BY fgid");
 		$cb_group = $rs_group->getMenu2('fgid', NULL, true, 0, false, 'id="fgid"');
 
 		$tpl->assign(array(
 			'TITLE' => 'Update Harga Barang Via Upload',
 			'ERROR_JSON' => $this->S['userdata']->update_harga_barang_via_upload,
+			'CB_PERIODE' => $cb_periode,
 			'CB_GROUP' => $cb_group,
 		));
 
@@ -4425,16 +4430,15 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$files['mime'] = strtolower($_FILES['file']['type']);
 		$fp = @fopen($files['tmp_name'],'r');
 		$fgid = intval($this->get_var('fgid', 0, 'int'));
+		$periode_id = intval($this->get_var('periode_id', 0, 'int'));
 		if(!$fp){
 			return $this->sub_error_page($base, 'Can not open '.htmlentities($files['tmp_name']));
 		}
 
 		$fgid_bpjs = $base->dbGetOne("SELECT fgid FROM firm_group WHERE fgname = 'BPJS'");
-		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-		$periode = $base->dbQuery("SELECT periode_id, periode_start FROM periode_tarif WHERE periode_start <= now() AND is_active IS TRUE ORDER BY periode_start DESC LIMIT 1");
-		$periode_id = $periode->fields['periode_id'];
-		$periode_start = $periode->fields['periode_start'];
+		$periode_start = $base->dbGetOne("SELECT periode_start FROM periode_tarif WHERE periode_id = $periode_id")l
 
+		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$addSQL_group = ($fgid > 0) ? "AND fgid = {$fgid}" : "";
 		$rs_group = $base->dbQuery("SELECT fgid FROM firm_group WHERE 1=1 {$addSQL_group} ORDER BY fgid");
 		$data_fgid = $rs_group->GetArray();
