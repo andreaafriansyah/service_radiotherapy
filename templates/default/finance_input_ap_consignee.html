@@ -286,7 +286,7 @@ function hitungTotal(from) {
     var jumlah = document.getElementsByName('jumlah[]');
 		var ppn_rps = document.getElementById('ppn_rps').value;
 		if(ppn_rps != 0){
-			var ppn = 11;
+				var ppn = '{PPN_CONFIG}';
 		}else{
 			var ppn = 0;
 		}
@@ -322,7 +322,7 @@ function hitungTotal(from) {
 		if(ppn_rps != 0 && from == ''){
 		//	ppnRp = Math.round(ppn_rps);
 
-      document.getElementById('ppn_persen').value = 11;//Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
+      document.getElementById('ppn_persen').value = '{PPN_CONFIG}';//Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
     }
 
     var other_cost  = parseFloat(document.getElementById('other_cost').value);
@@ -334,7 +334,7 @@ function hitungTotal(from) {
 		document.getElementById('pph_rp').value      = parseFloat(mytax);
     document.getElementById('grand_total').value = parseFloat(grand_total).toFixed(2);//Math.round(grand_total);//parseFloat(grand_total.formatMoney(2,',',''));
 		if(ppn_rps != 0 && from == ''){
-			document.getElementById('ppn_persen').value = 11;//Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
+			document.getElementById('ppn_persen').value = '{PPN_CONFIG}';//Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
 		}
 
 }
