@@ -4436,7 +4436,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		}
 
 		$fgid_bpjs = $base->dbGetOne("SELECT fgid FROM firm_group WHERE fgname = 'BPJS'");
-		$periode_start = $base->dbGetOne("SELECT periode_start FROM periode_tarif WHERE periode_id = $periode_id")l
+		$periode_start = $base->dbGetOne("SELECT periode_start FROM periode_tarif WHERE periode_id = $periode_id");
 
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$addSQL_group = ($fgid > 0) ? "AND fgid = {$fgid}" : "";
