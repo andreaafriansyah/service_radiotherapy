@@ -2572,15 +2572,6 @@ class view_bill extends kasir
 						$ppn = $cek_ppn->fields['persenop'];
 					}
 
-
-					if($pasien_rawat_inap == 't'){
-						if($cek_bphid->fields['bphid'] == 7){
-							if(in_array($hcid,$hcid_exclusive)){
-								$ppn = $ppn_exclusive;
-							}
-						}
-					}
-
                     $ppn = ($ppn == '') ? 0 : $ppn;
 
                     $addsqli = ", bpid = ".$bpid."
