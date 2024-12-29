@@ -4452,6 +4452,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 					ORDER BY b.batas_bawah
 				) c ON TRUE
 				WHERE 1=1
+					AND a.periode_id = $periode_id
 				GROUP BY a.skid, a.fgid, a.hcid
 				ORDER BY a.skid, a.fgid, a.hcid");
 		while (!$rs_margin->EOF) {
@@ -4563,6 +4564,11 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 					$record = array(
 						'hna' => $harga_baru,
+						'kode_brg' => $kode_brg,
+						'periode_id' => $periode_id,
+						'periode_start' => $periode_start,
+						'fgid' => $fgid,
+						'hcid' => $hcid,
 						'selling' => $selling,
 						'margin_persen' => $margin_baru,
 						'margin_rp' => $margin_rp,
