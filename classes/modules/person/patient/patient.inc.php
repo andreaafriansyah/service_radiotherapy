@@ -13910,6 +13910,18 @@ WHERE A.did=0";
                 //NEW TASK :: FT3 - Tambahkan kolom LAB dan Radiologi pada monitoring pasien yang sudah daftar
                 'VMON_BILL' => $sysmbol_mon_bill,
                 'VMON_PAYMENT' => $sysmbol_mon_payment,
+
+				// Untuk Excel
+				'VMON_REGISTRASI_EXCEL' => ($cek_warna_mon_registrasi == '#B0EB98') ? 'Yes' : 'No',
+				'VMON_INFO_EXCEL' => ($cek_warna_mon_info == '#B0EB98') ? 'Yes' : 'No',
+				'VMON_SOAP_EXCEL' => ($cek_warna_mon_soap == '#B0EB98') ? 'Yes' : 'No',
+				'VMON_TINDAKAN_EXCEL' => ($cek_warna_mon_tindakan == '#B0EB98') ? 'Yes' : 'No',
+				'VMON_LAB_EXCEL' => ($cek_warna_mon_lab == '#B0EB98') ? 'Yes' : 'No',
+				'VMON_RAD_EXCEL' => ($cek_warna_mon_rad == '#B0EB98') ? 'Yes' : 'No',
+				'VMON_APOTEK_EXCEL' => ($cek_warna_mon_apotek == '#B0EB98') ? 'Yes' : 'No',
+				'VMON_BILL_EXCEL' => ($cek_warna_mon_bill == '#B0EB98') ? 'Yes' : 'No',
+				'VMON_PAYMENT_EXCEL' => ($cek_warna_mon_payment == '#B0EB98') ? 'Yes' : 'No',
+				
 				//'NU'			=> $rs->fields['urutan'],
 				'NU'			=> $xx,
 				'VVISIT'			=> $nilai_2,
