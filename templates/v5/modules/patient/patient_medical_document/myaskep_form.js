@@ -71,7 +71,7 @@ var AskepForm =
             lc.saveShape(myshape);
 
             // awal, samain
-            $('#data_'+$(val).attr('name')).val(lc.getImage().toDataURL());
+            $if (lc.getImage() !== null)('#data_'+$(val).attr('name')).val(lc.getImage().toDataURL());
 
             lc.on('drawingChange', function()
             {
