@@ -43,6 +43,12 @@ class lab_tarif_upload extends laboratory
         $xls->read($_FILES['file']['tmp_name']);
         $data = $xls->sheets[0]['cells'];
 
+        foreach ($data as $k => $v) {
+          foreach ($v as $kk => $vv) {
+            $data[$k][$kk] = preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $vv);
+          }
+        }
+
         //$this->myprint_r($data);
 
         // cek apakah judul data yang diinput adalah benar
