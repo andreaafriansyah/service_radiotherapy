@@ -1,0 +1,34 @@
+<!-- start list_margin_jual_excel.html -->
+<style type="text/css">
+  table tr th { vertical-align: middle; text-transform: uppercase; }
+  h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+  @page {
+      margin-top: -1.5cm;
+      padding: 0;
+  }
+</style>
+
+<div id="previews">
+
+  <h2 class="bdr">List Margin Jual</h2>
+
+  <table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th>No</th><th>Kelas</th><th>Group Tarif</th><th>Tipe Tarif</th><th>Ranges</th><th>Margin(%)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{vno}</td><td>{vkelas}</td><td>{vgroup_tarif}</td><td>{vtipe_tarif}</td><td>{vrange}</td><td align="right">{vmargin}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+
+</div>
+<!-- End list_margin_jual_excel.html -->

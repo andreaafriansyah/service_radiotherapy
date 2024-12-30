@@ -3126,7 +3126,24 @@ class tarif_perusahaan extends modules
 
 	function sub_list_margin_jual($base)
     {
-		$tpl = $base->_get_tpl('list_margin_jual_pc.html');
+		$is_excel = $this->get_var('is_excel');
+		if ($is_excel == 1) {
+			header('Content-Type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=margin_jual_list_excel.xls');
+			$tpl = $base->_get_tpl('list_margin_jual_excel.html');
+
+			$filename = $base->kcfg['basedir'] . "/styles/style.css";
+			$fd = fopen($filename, "r");
+			$css = fread($fd, filesize($filename));
+			fclose($fd);
+			$tpl->assign('STYLE.CSS', $css);
+
+			$tpl->defineDynamicBlock('XLSHIDE');
+			$tpl->assign('XLSHIDE', '');
+		} else {
+			$tpl = $base->_get_tpl('list_margin_jual_pc.html');
+		}
+		
 		$tpl->defineDynamicBlock('row');
 
 		$periode_id = $this->get_var('periode_id', $base->dbgetone("select periode_id FROM periode_tarif WHERE periode_start <= now() ORDER BY periode_start DESC LIMIT 1"));
