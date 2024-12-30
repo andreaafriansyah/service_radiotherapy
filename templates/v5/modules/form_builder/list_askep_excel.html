@@ -1,0 +1,50 @@
+<!-- start list_askep_excel.html -->
+<style type="text/css">
+  table tr th { vertical-align: middle; text-transform: uppercase; }
+  h2 { text-transform: uppercase; }
+</style>
+
+<style type="text/css" media="print">
+  @page {
+      margin-top: -1.5cm;
+      padding: 0;
+  }
+</style>
+
+<div id="previews">
+
+  <h2 class="bdr">List ASKEP FORM BUILDER</h2>
+<table class="table table-striped font-xs">
+    <thead>
+        <tr>
+            <th>No. Urut</th>
+            <th>Kode</th>
+            <th>Nama</th>
+            <th>Type</th>
+            <th style="display:none;">ACTIVE_STATUS</th>
+            <th>Iform</th>
+            <th>Kategori</th>
+            <th>Provider</th>
+            <th>Last Modified</th>
+        </tr>
+    </thead>
+    <tbody id="table-data">
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr style="{TRSTYLE}">
+            <td>{URUTAN}</td>
+            <td>{KODE}</td>
+            <td>{NAMA}</td>
+            <td>{TIPE}</td>
+            <td style="display:none;">{ACTIVE_STATUS}</td>
+            <td>{IFORM}</td>
+            <td>{KAT}</td>
+            <td>{PROV}</td>
+            <td>{LAST}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+
+
+</div>
+<!-- End list_askep_excel.html -->
