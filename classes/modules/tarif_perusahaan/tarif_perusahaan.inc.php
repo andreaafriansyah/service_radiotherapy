@@ -3129,21 +3129,26 @@ class tarif_perusahaan extends modules
 		$tpl = $base->_get_tpl('list_margin_jual_pc.html');
 		$tpl->defineDynamicBlock('row');
 
+		$periode_id = $this->get_var('periode_id', $base->dbgetone("select periode_id FROM periode_tarif WHERE periode_start <= now() ORDER BY periode_start DESC LIMIT 1"));
 		$fgid = $this->get_var('fgid');
 		$hcid = $this->get_var('hcid');
 	  $skid = $this->get_var('skid');	 
  
+		$rs_periode = $base->dbQuery("SELECT periode_name||' [Start : '||to_char(periode_start,'dd-Mon-yyyy hh24:mi:ss')||']', periode_id
+			FROM periode_tarif ORDER BY periode_start DESC");
 		$rs_fgid = $base->dbQuery("SELECT fgname,fgid FROM firm_group ORDER BY fgname");
 		$rs_hcid = $base->dbQuery("SELECT class_name,hcid FROM hotel_class WHERE is_delete <> 't' AND is_temp_closed <> 't' AND is_aktif = 't' ORDER BY urutan");
 		$rs_tipe_tarif = $base->dbQuery("SELECT skname,skid FROM sub_kategori ORDER BY skid ASC");
 
       	$tpl->assign(array(			
+			'cb_periode' => $rs_periode->getMenu2('periode_id',$periode_id,false,false,1,'id="periode_id"'),
 			'cb_fgid' => $rs_fgid->getMenu2('fgid',$fgid,true,false,1,'id="fgid"'),
 			'cb_hcid' => $rs_hcid->getMenu2('hcid',$hcid,true,false,1,'id="hcid"'),
 			'cb_tipe_tarif' => $rs_tipe_tarif->getMenu2('skid',$skid,true,false,1,'id="skid"')
 		));
 
       	$add_filter = '';      	
+				if($periode_id!='') $add_filter .=" AND b.periode_id='$periode_id'";
       	if($hcid!='') $add_filter .=" AND a.hcid='$hcid'";		
 			  if($fgid!='') $add_filter .=" AND b.fgid='$fgid'";
 			  if($skid!='') $add_filter .=" AND b.skid='$skid'";
@@ -3186,12 +3191,15 @@ class tarif_perusahaan extends modules
 	{
 		$tpl = $base->_get_tpl('proses_margin_jual_barang_pc.html');
 		#$base->db->debug =true;
+		$rs_periode = $base->dbQuery("SELECT periode_name||' [Start : '||to_char(periode_start,'dd-Mon-yyyy hh24:mi:ss')||']', periode_id
+			FROM periode_tarif ORDER BY periode_start DESC");
 		$rs_hcid = $base->dbQuery("SELECT class_name,hcid FROM hotel_class WHERE is_delete <> 't' AND is_temp_closed <> 't' AND is_aktif = 't' ORDER BY urutan");
 		$rs_fgid = $base->dbQuery("SELECT fgname,fgid, 2 urutan FROM firm_group ORDER BY fgname");
 		$rs_range = $base->dbQuery("SELECT batas_bawah || ' - ' || batas_atas AS range, rhid FROM range_harga ORDER BY batas_bawah");
 		$rs_tipe_tarif = $base->dbQuery("SELECT skname,skid FROM sub_kategori ORDER BY skid ASC");
 		
 		$tpl->assign(array(
+			'cb_periode' => $rs_periode->getMenu2('periode_id',$rs_periode->fields['periode_id'],false,false,1,'id="periode_id" onchange="ganti_kategori();"'),
 			'cb_hcid' => $rs_hcid->getMenu2('hcid',$hcid,true,false,1,'id="hcid" onchange="ganti_kategori();"'),
 			'cb_range'    => $rs_range->getMenu2('rhid',$rhid,false,false,1,'id="rhid" onchange="ganti_kategori();"'),
 			'cb_fgid' 		=> $rs_fgid->getMenu2('fgid',$fgid,true,false,1,'id="fgid" onchange="ganti_kategori();"'),
@@ -3203,7 +3211,7 @@ class tarif_perusahaan extends modules
 
 	function sub_get_margin_jual_barang($base)
 	{		
-		$margin = $base->dbGetOne("SELECT margin FROM mst_margin_obat_kelas WHERE hcid='".$this->get_var('hcid')."' AND rhid=".$this->get_var('rhid')."  AND fgid=".$this->get_var('fgid','0'));
+		$margin = $base->dbGetOne("SELECT margin FROM mst_margin_obat_kelas WHERE hcid='".$this->get_var('hcid')."' AND rhid=".$this->get_var('rhid')."  AND fgid=".$this->get_var('fgid','0')." AND periode_id = ".$this->get_var('periode_id'));
 		
 		die($margin);
 	}
@@ -3217,6 +3225,7 @@ class tarif_perusahaan extends modules
 		$rhid        = $this->get_var('rhid');
 		$fgid        = $this->get_var('fgid');
 		$skid        = $this->get_var('skid');
+		$periode_id  = $this->get_var('periode_id');
 		$pid         = $_SESSION['userdata']->pid;
 		$base->db->beginTrans();
 		
@@ -3236,12 +3245,12 @@ class tarif_perusahaan extends modules
 					
 					$fgid2 = $rs_fgid->fields['fgid'];
 					
-					$mmokid  =$base->dbGetOne("SELECT mmokid FROM mst_margin_obat_kelas WHERE hcid='$hcid' AND fgid=$fgid2 AND rhid=$rhid");
+					$mmokid  =$base->dbGetOne("SELECT mmokid FROM mst_margin_obat_kelas WHERE hcid='$hcid' AND fgid=$fgid2 AND rhid=$rhid AND periode_id = $periode_id");
 					
 					if($mmokid!='')
 					$ok = $base->dbQuery("UPDATE mst_margin_obat_kelas SET margin=$margin, rhid=$rhid, modify_id=$pid, modify_time='now()' WHERE mmokid=$mmokid");
 					else
-					$ok = $base->dbQuery("INSERT INTO mst_margin_obat_kelas (hcid, fgid , margin, skid, rhid, create_id) VALUES($hcid,$fgid2,$margin, $skid, $rhid, $pid)");
+					$ok = $base->dbQuery("INSERT INTO mst_margin_obat_kelas (hcid, fgid , margin, skid, rhid, periode_id, create_id) VALUES($hcid,$fgid2,$margin, $skid, $rhid, $periode_id, $pid)");
 					
 					$rs_fgid->moveNext();
 				}
@@ -3269,10 +3278,10 @@ class tarif_perusahaan extends modules
 							
 							$fgid2 = $rs_fgid->fields['fgid'];
 							
-							$mmokid = $base->dbGetOne("SELECT mmokid FROM mst_margin_obat_kelas WHERE hcid=".$rs->fields['hcid']." AND fgid=$fgid2 AND rhid=$rhid");
+							$mmokid = $base->dbGetOne("SELECT mmokid FROM mst_margin_obat_kelas WHERE hcid=".$rs->fields['hcid']." AND fgid=$fgid2 AND rhid=$rhid AND periode_id = $periode_id");
 							
 							if($mmokid=='')
-							$ok = $base->dbQuery("INSERT INTO mst_margin_obat_kelas (hcid, fgid, rhid, margin, create_id) VALUES(".$rs->fields['hcid'].",$fgid2,$rhid, $margin, $pid)");
+							$ok = $base->dbQuery("INSERT INTO mst_margin_obat_kelas (hcid, fgid, rhid, margin, periode_id, create_id) VALUES(".$rs->fields['hcid'].",$fgid2,$rhid, $margin, $periode_id, $pid)");
 							else
 							$ok = $base->dbQuery("UPDATE mst_margin_obat_kelas SET margin=$margin, modify_id=$pid, modify_time='now()' WHERE mmokid=$mmokid");
 						
@@ -3293,11 +3302,11 @@ class tarif_perusahaan extends modules
 			{
 				if(!$ok) break;
 				
-				$mmokid = $base->dbGetOne("SELECT mmokid FROM mst_margin_obat_kelas WHERE hcid=".$rs->fields['hcid']." AND rhid=$rhid AND fgid=$fgid");
+				$mmokid = $base->dbGetOne("SELECT mmokid FROM mst_margin_obat_kelas WHERE hcid=".$rs->fields['hcid']." AND rhid=$rhid AND fgid=$fgid AND periode_id = $periode_id");
 				
 				if($mmokid=='')
-					$ok = $base->dbQuery("INSERT INTO mst_margin_obat_kelas (hcid,fgid,skid, rhid, margin, create_id) 
-															VALUES(".$rs->fields['hcid'].",$fgid, $skid, $rhid, $margin, $pid)");
+					$ok = $base->dbQuery("INSERT INTO mst_margin_obat_kelas (hcid,fgid,skid, rhid, margin, periode_id, create_id) 
+															VALUES(".$rs->fields['hcid'].",$fgid, $skid, $rhid, $margin, $periode_id, $pid)");
 				else
 					$ok = $base->dbQuery("UPDATE mst_margin_obat_kelas SET margin=$margin, modify_id=$pid, modify_time = 'now()', hcid=".$rs->fields['hcid']." WHERE mmokid=$mmokid");
 				
@@ -3322,11 +3331,11 @@ class tarif_perusahaan extends modules
                 while(!$rs->EOF)
                 {
                         if(!$ok) break;
-                        $mmokid = $base->dbGetOne("SELECT mmokid FROM mst_margin_obat_kelas WHERE hcid=".$rs->fields['hcid']." AND rhid=$rhid AND fgid=$fgid AND skid=$skid ");
+                        $mmokid = $base->dbGetOne("SELECT mmokid FROM mst_margin_obat_kelas WHERE hcid=".$rs->fields['hcid']." AND rhid=$rhid AND fgid=$fgid AND skid=$skid AND periode_id = $periode_id");
 
                         if($mmokid=='')
-                                $ok = $base->dbQuery("INSERT INTO mst_margin_obat_kelas (hcid,fgid,skid, rhid, margin, create_id)
-                                                                                                                VALUES(".$rs->fields['hcid'].",$fgid,$skid, $rhid, $margin, $pid)");
+                                $ok = $base->dbQuery("INSERT INTO mst_margin_obat_kelas (hcid,fgid,skid, rhid, margin, periode_id, create_id)
+                                                                                                                VALUES(".$rs->fields['hcid'].",$fgid,$skid, $rhid, $margin, $periode_id, $pid)");
                         else
                                 $ok = $base->dbQuery("UPDATE mst_margin_obat_kelas SET margin=$margin, modify_id=$pid, modify_time = 'now()', hcid=".$rs->fields['hcid']." WHERE mmokid=$mmokid");
 

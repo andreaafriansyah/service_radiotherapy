@@ -6223,7 +6223,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
   // kalau edit movement report hati2.. baiknya konsultasi dulu
   function sub_movement_report_list($base) /*{{{*/
   {
-    //if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+    // if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     $xls      = $this->get_var('xls');
     
         $tgl1   = trim($this->get_var('tgl1',date('d-m-Y')));
@@ -6292,6 +6292,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     'QTY'        => $base->getLang('Jumlah'), // andri faj
     'FUNGSI'     => $base->getLang('Fungsi'),
     'Tutup'      => $base->getLang('Tutup'),
+    'OTHER_REFNO'=> $base->getLang('No Reff. Other'),
     'SID'        => MYSID            
     ));
     
@@ -6331,7 +6332,8 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     // pakai kondisi untuk buat saldo awal, yg lebih kecil dari awal periode mesti di group sebagai saldo awal
     
     $sql = "SELECT (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN DATE('".$tgl1."') - interval '1 day' ELSE a.trans_date END) as mytrans_date,
-            (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE b.reff_code END) as myreff_code, 
+            (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE b.reff_code END) as myreff_code,
+            (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE b.other_reff_code END) as myother_reff_code,
             (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN 'Saldo Awal' ELSE d.typename END) as mytypename, 
             (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE b.reff_date END) as myexp_date,
             (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE c.kode_satuan END) as mykode_satuan, 
@@ -6349,7 +6351,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
             (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE 
               (CASE WHEN b.gttid = 20 THEN '' 
                   WHEN b.vol > 0 THEN f.otoritas_d 
-                  WHEN b.gttid = 52 THEN  g.otoritas_d 
+                  WHEN b.gttid IN (52,59) THEN  g.otoritas_d 
                   WHEN b.gttid=10 THEN 'PS : '||b.other_reff_code
                   ELSE '' 
                END)
@@ -6362,7 +6364,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         FROM gl_trans a
            JOIN gl_transdetail b ON a.gltid = b.gltid
            JOIN mst_otoritas_d f ON b.kode_gk = f.kode_otoritas_d
-           LEFT JOIN mst_otoritas_d g ON b.reff_kode_gk = g.kode_otoritas_d AND b.gttid = 52
+           LEFT JOIN mst_otoritas_d g ON b.reff_kode_gk = g.kode_otoritas_d AND b.gttid IN (52,59)
            LEFT JOIN mst_supplier h ON b.gttid = 5 AND b.coid = h.coid
            JOIN barang_satuan e ON b.kode_brg = e.kode_brg AND b.kode_satuan = e.kode_satuan
            JOIN mst_barang c ON b.kode_brg = c.kode_brg
@@ -6372,7 +6374,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
             AND b.kode_brg IS NOT NULL AND b.kode_gk IS NOT NULL AND b.kode_satuan IS NOT NULL 
             AND b.reff_date IS NOT NULL 
             ".$addsql."           
-        GROUP BY mytrans_date, myreff_code, mytypename, myexp_date, mykode_satuan, myfrom, myto, mykode_gk, --a.create_id
+        GROUP BY mytrans_date, myreff_code, myother_reff_code, mytypename, myexp_date, mykode_satuan, myfrom, myto, mykode_gk, --a.create_id
             (CASE WHEN DATE(a.trans_date) < '".$tgl1."' THEN NULL ELSE b.create_id END)
         ORDER BY mytrans_date";
     
@@ -6450,6 +6452,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         
         'VQTY'        => $totvol,
         'VAMOUNT'     => $this->format_money($base, $totamount),
+        'VOTHER_REFNO'=> $rs->fields['myother_reff_code'],
       ));
       $tpl->parseConcatDynamic('row');
     

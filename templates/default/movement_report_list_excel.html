@@ -4,6 +4,7 @@
   <thead align="center">
     <tr>
       <th rowspan="2">{MOVEDATE}</th>
+			<th rowspan="2">{OTHER_REFNO}</th>
       <th rowspan="2">{REFNO}</th>
       <th rowspan="2">{TRANSTYPE}</th>
       <!--<th>{BATCH}</th>-->
@@ -28,13 +29,14 @@
   </thead>
   <tbody>
     <tr>
-      <td align="right" colspan="13"><strong>Saldo Awal</strong></td>
+      <td align="right" colspan="14"><strong>Saldo Awal</strong></td>
       <td align="right"><strong>{VVOLAWAL}</strong></td>
       <td align="right"><strong>{VSALDOAWAL}</strong></td>
     </tr>
     <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr>
       <td>{VMOVEDATE}</td>
+			<td>{VOTHER_REFNO}</td>
       <td>{VREFNO}</td>
       <td>{VTRANSTYPE}</td>
        <td>{VUSER}</td>
@@ -52,7 +54,7 @@
     </tr>
     <!-- END DYNAMIC BLOCK: row -->
     <tr>
-      <td align="right" colspan="13"><strong>Total Akhir</strong></td>
+      <td align="right" colspan="14"><strong>Total Akhir</strong></td>
       <td align="right"><strong>{VVOLAKHIR}</strong></td>
       <td align="right"><strong>{VSALDOAKHIR}</strong></td>
     </tr>
