@@ -1,9 +1,4 @@
 <script type="text/javascript">
-$(document).ready(function(){
-    document.getElementById('preload').style.display='none';
-    document.getElementById('divbtnPop_batal').style.cssFloat='none';
-    document.getElementById('btnPop_ok').style.display='none';
-});
 
 function show(x){
     var dmain = document.getElementById('main');
@@ -51,6 +46,10 @@ function validateForm() {
             return false; // Exit the loop early if any field is empty
         }
     });
+
+    if($("#ppn_rj").val() == '' || $("#ppn_rj option:selected").val() == ''){
+        isValid = false;
+    }
 
     if (!isValid) {
         alert('Silahkan Isi Data terlebih dahulu');
@@ -321,7 +320,17 @@ $(document).on('change', '#tipe_update', function () {
                         </select>
                     </div>
                 </fieldset>
-                <fieldset class="hlf seg-2">
+                <fieldset class="thd">
+                    <div>
+                        <label>Update PPN Rawat Jalan ? <a style="font-size: 8pt; margin-top: -10px;" class="fas fa-question-circle" onclick="show_tooltip(8);"></a></label>
+                        <select name="ppn_rj" id="ppn_rj">
+                            <option value=""></option>
+                            <option value="1">Update Data PPN terisi saja</option>
+                            <option value="2">Update Semua Tanpa Terkecuali</option>
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset class="thd seg-2">
                     <div>
                         <label>PPN Keluaran (%) <a style="font-size: 8pt; margin-top: -10px;" class="fas fa-question-circle" onclick="show_tooltip(5);"></a></label>
                         <input type="text" name="ppn" id="ppn" value="{ppn_keluaran}" readonly>
