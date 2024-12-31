@@ -24332,7 +24332,7 @@ Order by s.nama_supp
         $gltid = $this->get_var('gltid');
       // /  $base->db->debug =true;
         $rs =$base->dbQuery("SELECT aa.*, bb.nama_supp, bb.no_rekening
-                             FROM (SELECT DISTINCT c.reff_id FROM gl_transdetail c where c.gttid=28 and c.gltid=$gltid and c.gttid_type=1) c ,
+                             FROM (SELECT DISTINCT c.reff_id FROM gl_transdetail c where c.gttid=28 and c.gltid=$gltid and c.gttid_type IN (1,30)) c ,
                                   (       
                                   select 
                                           SUM(CASE WHEN c.gttid=28 AND c.gltid=$gltid THEN (debet-credit) ELSE 0 END) AS debet
@@ -24355,7 +24355,7 @@ Order by s.nama_supp
                                   left join header_invoice d on (case when a.gttid = 6 then a.other_data2 else null end)::integer = d.hiid
                                   ,gl_transdetail c
                                   where a.gltid=c.gltid  AND c.gttid IN (6,28)
-                                          AND (CASE WHEN c.gttid=6 THEN c.gttid_type=6 ELSE c.gttid_type=1 END)
+                                          AND (CASE WHEN c.gttid=6 THEN c.gttid_type=6 ELSE c.gttid_type IN (1,30) END)
                                   group by (CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END),c.coid
                                ) aa
                              LEFT JOIN mst_supplier bb ON(aa.coid=bb.coid)
@@ -24398,7 +24398,7 @@ Order by s.nama_supp
             $tpl->assignDynamic('row',array(
                   'VTGL_INV'    => date('d-m-Y',strtotime($rs->fields['tgl_bayar'])),
                   //'VKETERANGAN' => $rs->fields['keterangan'],
-                  'VKETERANGAN' => $rs->fields['desc'],
+                  'VKETERANGAN' => $rs->fields['detail'],
                   'VNOMINAL'    => number_format($rs->fields['debet'],0,',','.'),
                   'VNO_INV'     => $rs->fields['ref_text'],
 									'VAPP'				=> $rs->fields['no_app'],
