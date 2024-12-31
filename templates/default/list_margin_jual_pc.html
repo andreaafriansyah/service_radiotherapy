@@ -29,10 +29,18 @@
                     {cb_tipe_tarif}
                 </div>
             </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Range Harga</label>
+                    {cb_range_harga}
+                </div>
+            </fieldset>
         </div>
         <footer>
             <div class="left">
                 <input class="btn btn-default" type="button" value="Update Margin" onclick="window.location.replace('?mod=tarif_perusahaan&cmd=proses_margin_jual_barang');" />
+                <input class="btn btn-default" type="button" name="xls" id="xls" value="Export to Excel" 
+                   onclick="window.location.href='?mod=tarif_perusahaan_nomenu&cmd=list_margin_jual&is_excel=1&fgid=' + document.getElementById('fgid').value + '&hcid=' + document.getElementById('hcid').value + '&skid=' + document.getElementById('skid').value + '&rhid=' + document.getElementById('rhid').value;">
             </div>
             <input class="btn btn-primary" type="submit" value="Search" />
         </footer>
