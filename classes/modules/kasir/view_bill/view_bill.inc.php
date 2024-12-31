@@ -2559,13 +2559,14 @@ class view_bill extends kasir
                     {
                         #$cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang a, transaksi_d b WHERE b.kode_trans_d=".$cek_bphid->fields['bill_id']." AND a.kode_brg=b.kode_brg LIMIT 1");
                         $cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang WHERE mbid = ".$cek_bphid->fields['base_id']." LIMIT 1");
-                    }
+		    	$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
+	                if($pasien_rawat_inap == 't'){
+                            $ppn = $cek_ppn->fields['persenip'];
+                	}else{
+        	            $ppn = $cek_ppn->fields['persenop'];
+	                }
 
-                    $ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
-		    if($pasien_rawat_inap == 't'){
-			$ppn = $cek_ppn->fields['persenip'];
-		    }else{
-			$ppn = $cek_ppn->fields['persenop'];
+		    
 		    }
 
                     $ppn = ($ppn == '') ? 0 : $ppn;
