@@ -3126,25 +3126,46 @@ class tarif_perusahaan extends modules
 
 	function sub_list_margin_jual($base)
     {
-		$tpl = $base->_get_tpl('list_margin_jual_pc.html');
+		$is_excel = $this->get_var('is_excel');
+		if ($is_excel == 1) {
+			header('Content-Type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=margin_jual_list_excel.xls');
+			$tpl = $base->_get_tpl('list_margin_jual_excel.html');
+
+			$filename = $base->kcfg['basedir'] . "/styles/style.css";
+			$fd = fopen($filename, "r");
+			$css = fread($fd, filesize($filename));
+			fclose($fd);
+			$tpl->assign('STYLE.CSS', $css);
+
+			$tpl->defineDynamicBlock('XLSHIDE');
+			$tpl->assign('XLSHIDE', '');
+		} else {
+			$tpl = $base->_get_tpl('list_margin_jual_pc.html');
+		}
+		
 		$tpl->defineDynamicBlock('row');
 
 		$periode_id = $this->get_var('periode_id', $base->dbgetone("select periode_id FROM periode_tarif WHERE periode_start <= now() ORDER BY periode_start DESC LIMIT 1"));
 		$fgid = $this->get_var('fgid');
 		$hcid = $this->get_var('hcid');
-	  $skid = $this->get_var('skid');	 
+	  $skid = $this->get_var('skid');	
+	  $rhid = $this->get_var('rhid'); 
  
 		$rs_periode = $base->dbQuery("SELECT periode_name||' [Start : '||to_char(periode_start,'dd-Mon-yyyy hh24:mi:ss')||']', periode_id
 			FROM periode_tarif ORDER BY periode_start DESC");
 		$rs_fgid = $base->dbQuery("SELECT fgname,fgid FROM firm_group ORDER BY fgname");
 		$rs_hcid = $base->dbQuery("SELECT class_name,hcid FROM hotel_class WHERE is_delete <> 't' AND is_temp_closed <> 't' AND is_aktif = 't' ORDER BY urutan");
 		$rs_tipe_tarif = $base->dbQuery("SELECT skname,skid FROM sub_kategori ORDER BY skid ASC");
+		$rs_range_harga = $base->dbQuery("SELECT batas_bawah || ' - ' || batas_atas AS range, rhid FROM range_harga ORDER BY batas_bawah");
+
 
       	$tpl->assign(array(			
 			'cb_periode' => $rs_periode->getMenu2('periode_id',$periode_id,false,false,1,'id="periode_id"'),
 			'cb_fgid' => $rs_fgid->getMenu2('fgid',$fgid,true,false,1,'id="fgid"'),
 			'cb_hcid' => $rs_hcid->getMenu2('hcid',$hcid,true,false,1,'id="hcid"'),
-			'cb_tipe_tarif' => $rs_tipe_tarif->getMenu2('skid',$skid,true,false,1,'id="skid"')
+			'cb_tipe_tarif' => $rs_tipe_tarif->getMenu2('skid',$skid,true,false,1,'id="skid"'),
+			'cb_range_harga' => $rs_range_harga->getMenu2('rhid', $rhid, true, false, 1, 'id="rhid"')
 		));
 
       	$add_filter = '';      	
@@ -3152,6 +3173,8 @@ class tarif_perusahaan extends modules
       	if($hcid!='') $add_filter .=" AND a.hcid='$hcid'";		
 			  if($fgid!='') $add_filter .=" AND b.fgid='$fgid'";
 			  if($skid!='') $add_filter .=" AND b.skid='$skid'";
+			  if($rhid!='') $add_filter .=" AND b.rhid='$rhid'";
+		
 
       	$rs = $base->dbQuery("SELECT a.hcid, a.class_name, COALESCE(b.margin,0) AS margin, c.batas_bawah || ' - ' || c.batas_atas AS range ,
 									c.batas_bawah, c.batas_atas, d.fgname,e.skname
