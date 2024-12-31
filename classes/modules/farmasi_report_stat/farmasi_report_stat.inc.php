@@ -3548,7 +3548,7 @@ UNION SELECT 'Direktur RS', '4'";
 		}
 		//E: use_db_mirror
   
-		// if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+		//if($_SESSION['userdata']->pid==1) $base->db->debug = true;
    
     $tgl1     = $this->get_var('tgl1');
     $h        = $this->get_var('h');
@@ -3741,7 +3741,7 @@ UNION SELECT 'Direktur RS', '4'";
       $jenis_obat   = '';
       $generik    = '';
       //$sqlwheremain = ' AND b.obat_khusus = 1 ';
-      $sqlwheremain = " AND b.kode_benbrg='1104'";
+      $sqlwheremain = " AND b.kode_benbrg='M014'";
     }
     if($jenis_laporan == 'narkotika')
     {
@@ -3758,7 +3758,7 @@ UNION SELECT 'Direktur RS', '4'";
       $jenis_obat   = '';
       $generik    = '';
       //$sqlwheremain = ' AND b.obat_khusus = 2 ';
-      $sqlwheremain = " AND b.kode_benbrg='1103'";
+      $sqlwheremain = " AND b.kode_benbrg='M010'";
     }
     if($jenis_laporan == 'pabrik')
     {

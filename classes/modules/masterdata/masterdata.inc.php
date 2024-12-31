@@ -4283,7 +4283,7 @@ class MasterData extends Modules
   
       $tpl->defineDynamicBlock('row');
   
-      $sql = "SELECT a.*, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0, b.nama_kategori
+      $sql = "SELECT a.*, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0, b.nama_kategori,
 			COALESCE(STRING_AGG(DISTINCT d.description, ', '), 'All') AS nama_provider, c.wgid AS apid, 
 			a.listname, adl.alid AS is_used
 		FROM askep_list a 
