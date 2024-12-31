@@ -2495,12 +2495,12 @@ class view_bill extends kasir
         $sqli = array();
 		$ok = true;
 
-		$hcid_exclusive = array();
-		if($pasien_rawat_inap == 't'){
-			$hcid_exclusive = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_exclusive'");
-			$ppn_exclusive = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ppn_exclusive'");
-			$hcid_exclusive = explode(';', $hcid_exclusive);
-		}
+		//$hcid_exclusive = array();
+		//if($pasien_rawat_inap == 't'){
+		//	$hcid_exclusive = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_exclusive'");
+		//	$ppn_exclusive = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ppn_exclusive'");
+		//	$hcid_exclusive = explode(';', $hcid_exclusive);
+		//}
 
         /* setup723, handling COA penjamin belum di set */
         
@@ -2562,15 +2562,11 @@ class view_bill extends kasir
                     }
 
                     $ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
-					if($pasien_rawat_inap == 't'){
-						if(in_array($hcid,$hcid_exclusive)){
-							$ppn = $ppn_exclusive;
-						}else{
-							$cek_ppn->fields['persenip'];
-						}
-					}else{
-						$ppn = $cek_ppn->fields['persenop'];
-					}
+		    if($pasien_rawat_inap == 't'){
+			$ppn = $cek_ppn->fields['persenip'];
+		    }else{
+			$ppn = $cek_ppn->fields['persenop'];
+		    }
 
                     $ppn = ($ppn == '') ? 0 : $ppn;
 
