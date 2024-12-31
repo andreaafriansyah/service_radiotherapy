@@ -1,0 +1,428 @@
+<script type="text/javascript">
+
+function show(x){
+    var dmain = document.getElementById('main');
+    var dconf = document.getElementById('conf');
+    if (x == 1) {
+        if (dconf.style.display == 'none') {
+            if (dmain.style.display == '') {
+            dmain.style.display ='none';  
+            }
+            dconf.style.display = '';
+        }else{
+            dconf.style.display = 'none';
+        }
+    }else{
+        if (dmain.style.display == 'none') {
+            if (dconf.style.display == '') {
+            dconf.style.display ='none';  
+            }
+            dmain.style.display = '';
+        }else{
+            dmain.style.display ='none';
+        }
+    }
+}
+
+function hide(x){
+    var dmain = document.getElementById('main');
+    var dconf = document.getElementById('conf');
+    if (x == 1) {
+        dconf.style.display = 'none';
+    }else{
+        dmain.style.display ='none';
+    }
+}
+
+function validateForm() {
+    // Perform validation here
+    // For example, check if required fields are filled
+    var isValid = true;
+
+    // Example validation: Check if the input fields are not empty
+    $('#frm input[type="text"]').each(function() {
+        if ($.trim($(this).val()) === '') {
+            isValid = false;
+            return false; // Exit the loop early if any field is empty
+        }
+    });
+
+    if($("#ppn_rj").val() == '' || $("#ppn_rj option:selected").val() == ''){
+        isValid = false;
+    }
+
+    if (!isValid) {
+        alert('Silahkan Isi Data terlebih dahulu');
+    }
+
+    return isValid;
+}
+
+function proses() {
+
+    if (!validateForm()) {
+        return false; 
+    }
+
+    let tgl_update = $("#tgl_update").val();
+    const selectElement = document.querySelector('select[name="update_harga"]');
+    const selectedValue = selectElement.value;
+    if(selectedValue == 't'){
+        var confirmation = confirm(`Apakah Anda yakin ingin melanjutkan proses update PPN dan Harga Jual Barang mulai dari tanggal ${tgl_update}?`);
+    }else{
+        var confirmation = confirm(`Apakah Anda yakin ingin melanjutkan proses update PPN saja, mulai dari tanggal ${tgl_update}?`);
+    }
+    if (!confirmation) {
+        return false;
+    }
+
+    var $button = $("#doSetup");
+    var originalText = $button.val();
+
+    $button.prop("disabled", true).val("Loading...");
+
+    const data = $("#frm").serialize();
+    $.ajax({
+        type: "POST",
+        url: "?mod=migrasi_panel_nh&cmd=update_ppn_config_act&{MYSID}",
+        data: data,
+        dataType: "json",
+        success: function(res) {
+            if (res.status == 0) {
+                alert('PPN gagal di update');
+            } else {
+                alert('PPN berhasil di update');
+                location.reload();
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error(xhr.responseText);
+            alert('Silahkan lengkapi data terlebih dahulu.');
+        },
+        complete: function() {
+            $button.prop("disabled", false).val(originalText);
+        }
+    });
+}
+
+$(document).on('input', '#ppn', function () {
+    this.value = this.value.replace(/[^0-9]/g, '');
+});
+
+function show_tooltip(tipe)
+{
+    $("#legend1").slideToggle();
+    if (tipe==1) {
+        document.getElementById('notif').innerHTML = `Tanggal ini akan menjadi acuan periode tarif mana yang akan di update , contoh ilustrasi query nya sebagai berikut : 
+                                                        <br> 
+                                                        <b style="color:red">
+                                                            (select max(periode_start) as periode_start from periode_tarif where periode_start<={VALUE INPUT TANGGAL} and is_active='t')
+                                                        </b>`;
+    }
+    if (tipe==2) {
+        document.getElementById('notif').innerHTML = `Jika pilihan ini di pilih YA maka harga jual akan ikut terupdate otomatis sesuai dengan perhitungan PPN yang di tentukan`;
+    }
+    if (tipe==3) {
+        document.getElementById('notif').innerHTML = `Jika pilihan ini di pilih YA maka harga jual untuk Kelas yang termasuk Kategori kelas Mewah yang ada pada control panel akan di kenakan PPN sesuai pada konfigurasi control panel PPN kelas mewah.`;
+    }
+    if (tipe==4) {
+        document.getElementById('notif').innerHTML = `Jika pilihan ini di pilih YA maka Tarif Kamar untuk Kelas yang termasuk Kategori kelas Mewah yang ada pada control panel akan di kenakan PPN sesuai pada konfigurasi control panel PPN kelas mewah.`;
+    }
+    if (tipe==5) {
+        document.getElementById('notif').innerHTML = `Persentase PPN ini mengacu ke value yang ada pada control panel NILAI PPN KELUARAN, pastikan value ini sudah sesuai dengan kebijakan perusahaan.`;
+    }
+    if (tipe==6) {
+        document.getElementById('notif').innerHTML = `Jika memilih YA , makan PPN akan terupdate ke control panel ppn harga beli dan master data barang`;
+    }
+    if (tipe==7) {
+        document.getElementById('notif').innerHTML = `Persentase PPN ini mengacu ke value yang ada pada control panel NILAI PPN BARANG MEWAH, pastikan value ini sudah sesuai dengan kebijakan perusahaan.`;
+    }
+    if (tipe==8) {
+        document.getElementById('notif').innerHTML = `Jika memilih opsi "Update Semua Tanpa Terkecuali" itu akan mengupdate PPN RAWAT JALAN yang ada pada MASTER DATA BARANG <br>Jika memilih opsi "Update Data PPN terisi saja" itu akan mengupdate PPN RAWAT JALAN yang PPN RAWAT JALANYA terisi / lebih dari 0`;
+    }
+}
+
+$(document).on('change', '#is_periode_tarif', function () {
+    let val = $(this).val();
+    if (val == 't') {
+        $("#ipt-tgl").show();
+        $('.seg-1').addClass('thd').removeClass('hlf');
+    } else {
+        $("#ipt-tgl").hide();
+        $('.seg-1').removeClass('thd').addClass('hlf');
+    }
+});
+
+// $(document).on('change', '#update_harga', function () {
+//     let val = $(this).val();
+//     if (val == 't') {
+//         $("#inc-barang-mewah").show();
+//         $('.seg-2').addClass('thd').removeClass('hlf');
+//     } else {
+//         $("#inc-barang-mewah").hide();
+//         $('.seg-2').removeClass('thd').addClass('hlf');
+//     }
+// });
+
+$(document).on('change', '#tipe_update', function () {
+    let val = $(this).val();
+    if (val == 'b') {
+        $("#inc-barang-mewah").show();
+        $("#inc-kamar-mewah").show();
+        $("#inc-ppn-mewah").show();
+        $('.seg-2').addClass('fth');
+    } else {
+        $("#inc-barang-mewah").hide();
+        $("#inc-kamar-mewah").hide();
+        $("#inc-ppn-mewah").hide();
+        $('.seg-2').removeClass('fth');
+    }
+});
+
+</script>
+<style type="text/css">
+    .grid-containerx {
+        display: grid;
+        grid-template-columns: 100%;
+        padding: 10px;
+    }
+    .card {
+        background: #fff;
+        border-radius: 2px;
+        display: inline-block;
+        /*margin: 1rem;*/
+        padding: 10px;
+        position: relative;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+        transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+    }
+
+    .cm-s-monokai.CodeMirror {background: #272822; color: #f8f8f2;}
+    .cm-s-monokai div.CodeMirror-selected {background: #49483E !important;}
+    .cm-s-monokai .CodeMirror-gutters {background: #272822; border-right: 0px;}
+    .cm-s-monokai .CodeMirror-linenumber {color: #d0d0d0;}
+    .cm-s-monokai .CodeMirror-cursor {border-left: 1px solid #f8f8f0 !important;}
+
+    .cm-s-monokai span.cm-comment {color: #75715e;}
+    .cm-s-monokai span.cm-atom {color: #ae81ff;}
+    .cm-s-monokai span.cm-number {color: #ae81ff;}
+
+    .cm-s-monokai span.cm-property, .cm-s-monokai span.cm-attribute {color: #a6e22e;}
+    .cm-s-monokai span.cm-keyword {color: #f92672;}
+    .cm-s-monokai span.cm-string {color: #e6db74;}
+
+    .cm-s-monokai span.cm-variable {color: #a6e22e;}
+    .cm-s-monokai span.cm-variable-2 {color: #9effff;}
+    .cm-s-monokai span.cm-def {color: #fd971f;}
+    .cm-s-monokai span.cm-bracket {color: #f8f8f2;}
+    .cm-s-monokai span.cm-tag {color: #f92672;}
+    .cm-s-monokai span.cm-link {color: #ae81ff;}
+    .cm-s-monokai span.cm-error {background: #f92672; color: #f8f8f0;}
+
+    .cm-s-monokai .CodeMirror-activeline-background {background: #373831 !important;}
+    .cm-s-monokai .CodeMirror-matchingbracket {
+        text-decoration: underline;
+        color: white !important;
+    }
+
+    #legend1 {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+    }
+
+    .alert-warning {
+        border-color: #dfb56c;
+        color: #826430;
+        background-color: #efe1b3;
+    }
+
+    .alert {
+        margin-bottom: 20px;
+        margin-top: 0;
+        color: #675100;
+        border-width: 0;
+        border-left-width: 5px;
+        padding: 10px;
+        border-radius: 0;
+        -webkit-border-radius: 0;
+        -moz-border-radius: 0;
+    }
+</style>
+<div class="messages info" style="display: {disp};">
+    <b>NOTE</b>
+    <br>
+    1. Pastikan file <b><a style="padding: 1px;font-size: 0.7em;" class="btn btn-xs" onclick="show(1)">konfigurasi</a></b> sudah sesuai dengan setup project.
+    <br>
+    2. Pastikan <b><u>inputan persentase PPN</u></b> sudah sesuai.
+    <br>
+    3. Pastikan anda sudah melakukan <b><u>Konfirmasi kepada Rumah Sakit terkait PPN ini</u></b> sebelum melakukan eksekusi.
+    <br>
+    4. Pastikan anda telah mengisi dan melakukan tahapan CEKLIST QC terlebih dahulu setelah menggunakan fitur ini (untuk memastikan apakah config yg anda update sudah sesuai kebutuhan atau salah set)
+</div>
+<div id="legend1" style="display: none;">
+    <div class="legend-container">
+        <table width="100%" class="typ2">
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="alert alert-warning" style="text-align: justify;">
+                            <strong><i class="fa fa-info-circle"></i> Penjelasan Fitur : </strong>
+                            <br>
+                            <br>
+                            <p id="notif"></p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=migrasi_panel&cmd=hide_unhide&act=t&" class="forms">
+        <header>Update konfigurasi PPN harga jual dan master barang</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <fieldset class="thd seg-1">
+                    <div>
+                        <label>Menggunakan Periode Tarif ?</label>
+                        <select name="is_periode_tarif" id="is_periode_tarif">
+                            <option value="t">Ya</option>
+                            <option value="f">Tidak</option>
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset id="ipt-tgl" style="display: ;" class="thd">
+                    <div>
+                        <label class="float-fix">Tgl. Periode Tarif <a style="font-size: 8pt; margin-top: -10px;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
+                        <input type="text" name="tgl_update" id="tgl_update" maxlength="10" readonly="" value="" class="float" style="width: 83%;">
+                        <span class="float fas fa-calendar-alt append" style="margin-right: 5px;" onclick="return showCalendar('tgl_update', 'dd-mm-y')"></span>
+                    </div>
+                </fieldset>
+                <fieldset class="thd seg-1">
+                    <div>
+                        <label>Update Harga Jual Langsung ? <a style="font-size: 8pt; margin-top: -10px;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a></label>
+                        <select name="update_harga" id="update_harga">
+                            <option value="t">Ya</option>
+                            <option value="f">Tidak</option>
+                        </select>
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset class="hlf">
+                <fieldset class="thd">
+                    <div>
+                        <label>Update PPN Beli ? <a style="font-size: 8pt; margin-top: -10px;" class="fas fa-question-circle" onclick="show_tooltip(6);"></a></label>
+                        <select name="ppn_beli">
+                            <option value="t">Ya</option>
+                            <option value="f">Tidak</option>
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset class="thd">
+                    <div>
+                        <label>Update PPN Rawat Jalan ? <a style="font-size: 8pt; margin-top: -10px;" class="fas fa-question-circle" onclick="show_tooltip(8);"></a></label>
+                        <select name="ppn_rj" id="ppn_rj">
+                            <option value=""></option>
+                            <option value="1">Update Data PPN terisi saja</option>
+                            <option value="2">Update Semua Tanpa Terkecuali</option>
+                        </select>
+                    </div>
+                </fieldset>
+                <fieldset class="thd seg-2">
+                    <div>
+                        <label>PPN Keluaran (%) <a style="font-size: 8pt; margin-top: -10px;" class="fas fa-question-circle" onclick="show_tooltip(5);"></a></label>
+                        <input type="text" name="ppn" id="ppn" value="{ppn_keluaran}" readonly>
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset class=""></fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Username</label>
+                    <input type="text" name="username" id="username">
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>Password</label>
+                    <input type="password" name="pass" id="pass">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" name="doSetup" type="button" id="doSetup" value="Proses" onclick="proses();">
+        </footer>
+    </form>
+
+    <div class="grid-containerx">
+    <div id="conf" class="card cm-s-monokai CodeMirror" style="display:none">
+        <table style="width: 100%;">
+        <tr>
+            <td><button style="background:#d54848 !important; color: white" class="btn btn-danger" onclick="hide(1);">Tutup</button></td>
+        </tr>
+        </table>
+        <br>
+        <hr style="border:1px dashed;">
+        <!-- {conf} -->
+        <table width="100%">
+        <tr>
+            <td class="label" width="20%">BASE URL</td>
+            <td style="text-transform: none;">{url}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">BASE DIRECTORY</td>
+            <td style="text-transform: none;">{basedir}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">DBHOST</td>
+            <td style="text-transform: none;">{dbhost}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">DBNAME</td>
+            <td style="text-transform: none;">{dbname}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">DBPORT</td>
+            <td style="text-transform: none;">{dbport}
+        </tr>
+        </table>
+    </div>
+    <div id="main" class="card cm-s-monokai CodeMirror" style="display:none">
+        <table style="width: 100%;">
+        <tr>
+            <td><button style="background:#d54848 !important; color: white" class="btn btn-danger" onclick="hide(2);">Tutup</button></td>
+        </tr>
+        </table>
+        <br>
+        <hr style="border:1px dashed;">
+        <!-- {main} -->
+        <table width="100%">
+        <tr>
+            <td class="label" width="20%">BASE URL</td>
+            <td style="text-transform: none;">{url}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">BASE DIRECTORY</td>
+            <td style="text-transform: none;">{basedir}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">DBHOST</td>
+            <td style="text-transform: none;">{dbhost}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">DBNAME</td>
+            <td style="text-transform: none;">{dbname}</td>
+        </tr>
+        <tr>
+            <td class="label" width="20%">DBPORT</td>
+            <td style="text-transform: none;">{dbport}
+        </tr>
+        </table>
+    </div>
+    </div>
+</div>
