@@ -118,6 +118,7 @@ class migrasi_import extends modules
                 )),
                 $base->getLang('Lainnya') => array('custom_report.png',array(
                         $base->getLang('Peremajaan Data Barang') => '?mod=migrasi_panel&cmd=peremajaan_barang&' . MYSID,     
+                        $base->getLang('Update Config PPN') => '?mod=migrasi_panel&cmd=update_ppn_config&' . MYSID,
                 )),
                 
              
@@ -14099,6 +14100,130 @@ function updating(obj2)
         $data['messages'] = 'Gagal';
         die(json_encode($data));
       }
+  }
+
+  function sub_update_ppn_config($base){
+      $tpl = $base->_get_tpl("update_ppn_config.html");
+
+      $tpl->assign(array(
+          'url' => $base->kcfg['url'],
+          'basedir' => $base->kcfg['basedir'],
+          'dbhost' => $base->kcfg['dbhost'],
+          'dbname' => $base->kcfg['dbname'],
+          'dbport' => $base->kcfg['dbport'],
+          'ppn_keluaran' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ppn_keluaran'"),
+      ));
+
+      $this->tpl = $tpl;     
+  }
+
+  function sub_update_ppn_config_act ($base)
+  {
+    $base->db->debug = false;
+    $username = $this->get_var('username', '', 'txt');
+    $pass     = $this->get_var('pass', '', 'txt');
+    $update_harga = $this->get_var('update_harga','', 'txt'); 
+    $tgl_update = $this->get_var('tgl_update','', 'txt'); 
+    $is_periode_tarif = $this->get_var('is_periode_tarif','', 'txt'); 
+    $ppn_beli = $this->get_var('ppn_beli','', 'txt'); 
+    $ppn_rj = $this->get_var('ppn_rj', '','txt');
+
+    $cek = $base->dbGetOne("SELECT login_id FROM web_users WHERE login_name = '".$username."' and login_pass = '".md5($pass)."'");
+
+    if($cek){
+      $ppn     = $this->get_var('ppn', '', 'txt');
+
+      if($is_periode_tarif == 't'){
+        $table = ", (select max(periode_start) as periode_start from periode_tarif WHERE periode_start<='".$tgl_update." 00:00:00' and is_active='t') c";
+        $where = " and a.periode_start >=c.periode_start";
+        $table2 = ",(select max(periode_start) as periode_start from periode_tarif where periode_start<='".$tgl_update." 00:00:00' and is_active='t') c";
+        $where2 = " and mst_harga_perusahaan.periode_start >=c.periode_start";
+      }else{
+        $table = '';
+        $where = '';
+        $table2 = '';
+        $where2 = '';
+      }
+
+      if($ppn_rj == '1'){
+        $addPPNrj = '(case when persenop <> 0 then '.$ppn.' else 0 end)';
+      }elseif($ppn_rj == '2'){
+        $addPPNrj = $ppn;
+      }
+
+
+      $sqli[] = "UPDATE configs SET is_show='false' WHERE confname='persen_harga_dasar'";
+      $sqli[] = "UPDATE configs_rs SET is_show='false' WHERE confname='is_tax'";
+
+      if($ppn_beli=='t'){
+        $sqli[] = "UPDATE configs SET data = '".$ppn."' WHERE confname='persenhargabeli'";
+        $sqli[] = "UPDATE mst_barang set persenhna=".$ppn.", hna=harga_beli*1.".$ppn.", persenop=".$addPPNrj." WHERE persenhna <>".$ppn."";
+        $sqli[] = "INSERT INTO auth_history (autid, pid, autgid, description, modify_id, create_id)
+                    SELECT 3, 1, 2, a.kode_brg||'::'||a.nama_brg||' '||'Update PPN ".$ppn."%', 1, 1
+                    FROM mst_barang a
+                    WHERE a.persenhna = ".$ppn."";
+      }else{
+        $sqli[] = "UPDATE mst_barang set persenop=".$addPPNrj." WHERE persenop <>".$ppn."";
+        $sqli[] = "INSERT INTO auth_history (autid, pid, autgid, description, modify_id, create_id)
+                    SELECT 3, 1, 2, a.kode_brg||'::'||a.nama_brg||' '||'Update PPN ".$ppn."%', 1, 1
+                    FROM mst_barang a
+                    WHERE a.persenop = ".$ppn."";
+      }
+
+      $cek_ppn_op = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_rj'");
+      $cek_ppn_ip = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_ri'");
+
+      if ($cek_ppn_op == 't'){
+        $addSELPPNOP = 'b.persenop';
+      }else{
+        $addSELPPNOP = '0 AS persenop';
+      }
+
+      if ($cek_ppn_ip == 't'){
+        $addSELPPNIP = 'b.persenip';
+      }else{
+        $addSELPPNIP = '0 AS persenip';
+      }
+
+      if($update_harga == 't'){
+        $sqli[] = "INSERT INTO mst_harga_perusahaan_history                 
+                      SELECT a.*, 
+                            ROUND(
+                                CASE 
+                                    WHEN a.hcid = 0 
+                                    THEN (b.hna * (a.margin_persen + 100) / 100 * (100 + $addSELPPNOP) / 100) 
+                                    ELSE (b.hna * (a.margin_persen + 100) / 100 * (100 + $addSELPPNIP) / 100) 
+                                END
+                            ) AS selling_new, 
+                            1 as create_id_edit , now() as create_time_edit                
+                          ,b.hna as hna_new, a.margin_persen as margin_persen_new, b.hna*a.margin_persen/100 as margin_rp_new, 0 as gltid             
+                          FROM mst_harga_perusahaan a, mst_barang b $table
+                      WHERE a.kode_brg =b.kode_brg $where";
+        $sqli[] = "UPDATE mst_harga_perusahaan set
+                        hna=b.hna,             
+                        selling = ROUND(
+                            CASE 
+                                WHEN mst_harga_perusahaan.hcid = 0 
+                                THEN (b.hna * (mst_harga_perusahaan.margin_persen + 100) / 100 * (100 + $addSELPPNOP) / 100) 
+                                ELSE (b.hna * (mst_harga_perusahaan.margin_persen + 100) / 100 * (100 + $addSELPPNIP) / 100) 
+                            END
+                        ),        
+                        margin_rp =b.hna*mst_harga_perusahaan.margin_persen/100, modify_id = 1, modify_time = now()           
+                    FROM mst_barang b $table2                
+                    WHERE mst_harga_perusahaan.kode_brg =b.kode_brg $where2";
+      }
+
+      $base->array_trans_execute($sqli,$base->db->debug);
+      $data = [
+          'status' => 1,
+          'messages' => 'OK',
+      ];
+      die(json_encode($data));
+    }else{
+      $data['status'] = 0;
+      $data['messages'] = 'Otorisasi Gagal';
+      die(json_encode($data));
+    }
   }
 
 }

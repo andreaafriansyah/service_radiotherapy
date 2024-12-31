@@ -5783,7 +5783,7 @@ $pilih		= "";
         }
 
         $tpl->assign(array('Tanggal AP' => $base->getLang('Tanggal AP'), 'VTGL_AP' =>
-            date('d-m-Y'), 'VTGL_AP2' => "", 'VGLTID' => $gltid, 'VCOID' => "", 'VTGL_DUE' =>
+            date('d-m-Y'), 'VTGL_AP2' => "",'PPN_CONFIG' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ppn_keluaran'"), 'VGLTID' => $gltid, 'VCOID' => "", 'VTGL_DUE' =>
             "", 'VGCID' => "", 'VCURR_RATE' => "", 'VCURR' => "", 'VKODE_PO' => "",
             'VTGL_PO' => "", 'VFAKTUR_PAJAK' => "", 'VTERM' => "", 'VTGL_FAKTUR' => "",
             'VNAMA_SUPP' => "", 'VDUE_DATE' => "", 'VPO_AMOUNT' => "", 'VSUPP_INVOICE' => "",

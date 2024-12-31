@@ -4504,7 +4504,9 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$data_harga = array();
 		$rs_harga = $base->dbQuery("SELECT a.kode_brg, a.periode_id, a.fgid, a.hcid, a.*
 			FROM mst_harga_perusahaan a
-			WHERE 1=1 AND a.kode_brg IN ('$list_kode_brg')
+			WHERE 1=1
+				AND a.kode_brg IN ('$list_kode_brg')
+				AND a.periode_id = $periode_id
 			ORDER BY a.kode_brg, a.periode_id, a.fgid, a.hcid");
 		while (!$rs_harga->EOF) {
 			$data_harga[$rs_harga->fields['kode_brg']][$rs_harga->fields['periode_id']][$rs_harga->fields['fgid']][$rs_harga->fields['hcid']] = $rs_harga->fields;
@@ -4601,6 +4603,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 		if ($base->db->debug) {
 			myprint_r($sqli);
+			myprint_r($error);
 			$base->db->rollbackTrans();
 			die("DEBUG");
 		}
