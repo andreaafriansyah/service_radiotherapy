@@ -137,6 +137,9 @@ function show_tooltip(tipe)
     if (tipe==7) {
         document.getElementById('notif').innerHTML = `Persentase PPN ini mengacu ke value yang ada pada control panel NILAI PPN BARANG MEWAH, pastikan value ini sudah sesuai dengan kebijakan perusahaan.`;
     }
+    if (tipe==8) {
+        document.getElementById('notif').innerHTML = `Jika memilih opsi "Update Semua Tanpa Terkecuali" itu akan mengupdate PPN RAWAT JALAN yang ada pada MASTER DATA BARANG <br>Jika memilih opsi "Update Data PPN terisi saja" itu akan mengupdate PPN RAWAT JALAN yang PPN RAWAT JALANYA terisi / lebih dari 0`;
+    }
 }
 
 $(document).on('change', '#is_periode_tarif', function () {
@@ -150,16 +153,16 @@ $(document).on('change', '#is_periode_tarif', function () {
     }
 });
 
-$(document).on('change', '#update_harga', function () {
-    let val = $(this).val();
-    if (val == 't') {
-        $("#inc-barang-mewah").show();
-        $('.seg-2').addClass('thd').removeClass('hlf');
-    } else {
-        $("#inc-barang-mewah").hide();
-        $('.seg-2').removeClass('thd').addClass('hlf');
-    }
-});
+// $(document).on('change', '#update_harga', function () {
+//     let val = $(this).val();
+//     if (val == 't') {
+//         $("#inc-barang-mewah").show();
+//         $('.seg-2').addClass('thd').removeClass('hlf');
+//     } else {
+//         $("#inc-barang-mewah").hide();
+//         $('.seg-2').removeClass('thd').addClass('hlf');
+//     }
+// });
 
 $(document).on('change', '#tipe_update', function () {
     let val = $(this).val();
@@ -311,7 +314,7 @@ $(document).on('change', '#tipe_update', function () {
                 </fieldset>
             </fieldset>
             <fieldset class="hlf">
-                <fieldset class="hlf">
+                <fieldset class="thd">
                     <div>
                         <label>Update PPN Beli ? <a style="font-size: 8pt; margin-top: -10px;" class="fas fa-question-circle" onclick="show_tooltip(6);"></a></label>
                         <select name="ppn_beli">

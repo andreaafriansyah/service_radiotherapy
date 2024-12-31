@@ -14122,10 +14122,11 @@ function updating(obj2)
     $base->db->debug = false;
     $username = $this->get_var('username', '', 'txt');
     $pass     = $this->get_var('pass', '', 'txt');
-    $update_harga = $this->get_var('update_harga', 'txt'); 
-    $tgl_update = $this->get_var('tgl_update', 'txt'); 
-    $is_periode_tarif = $this->get_var('is_periode_tarif', 'txt'); 
-    $ppn_beli = $this->get_var('ppn_beli', 'txt'); 
+    $update_harga = $this->get_var('update_harga','', 'txt'); 
+    $tgl_update = $this->get_var('tgl_update','', 'txt'); 
+    $is_periode_tarif = $this->get_var('is_periode_tarif','', 'txt'); 
+    $ppn_beli = $this->get_var('ppn_beli','', 'txt'); 
+    $ppn_rj = $this->get_var('ppn_rj', '','txt');
 
     $cek = $base->dbGetOne("SELECT login_id FROM web_users WHERE login_name = '".$username."' and login_pass = '".md5($pass)."'");
 
@@ -14144,19 +14145,25 @@ function updating(obj2)
         $where2 = '';
       }
 
+      if($ppn_rj == '1'){
+        $addPPNrj = '(case when persenop <> 0 then '.$ppn.' else 0 end)';
+      }elseif($ppn_rj == '2'){
+        $addPPNrj = $ppn;
+      }
+
 
       $sqli[] = "UPDATE configs SET is_show='false' WHERE confname='persen_harga_dasar'";
       $sqli[] = "UPDATE configs_rs SET is_show='false' WHERE confname='is_tax'";
 
       if($ppn_beli=='t'){
         $sqli[] = "UPDATE configs SET data = '".$ppn."' WHERE confname='persenhargabeli'";
-        $sqli[] = "UPDATE mst_barang set persenhna=".$ppn.", hna=harga_beli*1.".$ppn.", persenop=".$ppn." WHERE persenhna <>".$ppn."";
+        $sqli[] = "UPDATE mst_barang set persenhna=".$ppn.", hna=harga_beli*1.".$ppn.", persenop=".$addPPNrj." WHERE persenhna <>".$ppn."";
         $sqli[] = "INSERT INTO auth_history (autid, pid, autgid, description, modify_id, create_id)
                     SELECT 3, 1, 2, a.kode_brg||'::'||a.nama_brg||' '||'Update PPN ".$ppn."%', 1, 1
                     FROM mst_barang a
                     WHERE a.persenhna = ".$ppn."";
       }else{
-        $sqli[] = "UPDATE mst_barang set persenop=".$ppn." WHERE persenop <>".$ppn."";
+        $sqli[] = "UPDATE mst_barang set persenop=".$addPPNrj." WHERE persenop <>".$ppn."";
         $sqli[] = "INSERT INTO auth_history (autid, pid, autgid, description, modify_id, create_id)
                     SELECT 3, 1, 2, a.kode_brg||'::'||a.nama_brg||' '||'Update PPN ".$ppn."%', 1, 1
                     FROM mst_barang a
