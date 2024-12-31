@@ -14163,14 +14163,29 @@ function updating(obj2)
                     WHERE a.persenop = ".$ppn."";
       }
 
+      $cek_ppn_op = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_rj'");
+      $cek_ppn_ip = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'ppn_margin_ri'");
+
+      if ($cek_ppn_op == 't'){
+        $addSELPPNOP = 'b.persenop';
+      }else{
+        $addSELPPNOP = '0 AS persenop';
+      }
+
+      if ($cek_ppn_ip == 't'){
+        $addSELPPNIP = 'b.persenip';
+      }else{
+        $addSELPPNIP = '0 AS persenip';
+      }
+
       if($update_harga == 't'){
         $sqli[] = "INSERT INTO mst_harga_perusahaan_history                 
                       SELECT a.*, 
                             ROUND(
                                 CASE 
                                     WHEN a.hcid = 0 
-                                    THEN (b.hna * (a.margin_persen + 100) / 100 * (100 + b.persenop) / 100) 
-                                    ELSE (b.hna * (a.margin_persen + 100) / 100 * (100 + b.persenip) / 100) 
+                                    THEN (b.hna * (a.margin_persen + 100) / 100 * (100 + $addSELPPNOP) / 100) 
+                                    ELSE (b.hna * (a.margin_persen + 100) / 100 * (100 + $addSELPPNIP) / 100) 
                                 END
                             ) AS selling_new, 
                             1 as create_id_edit , now() as create_time_edit                
@@ -14182,8 +14197,8 @@ function updating(obj2)
                         selling = ROUND(
                             CASE 
                                 WHEN mst_harga_perusahaan.hcid = 0 
-                                THEN (b.hna * (mst_harga_perusahaan.margin_persen + 100) / 100 * (100 + b.persenop) / 100) 
-                                ELSE (b.hna * (mst_harga_perusahaan.margin_persen + 100) / 100 * (100 + b.persenip) / 100) 
+                                THEN (b.hna * (mst_harga_perusahaan.margin_persen + 100) / 100 * (100 + $addSELPPNOP) / 100) 
+                                ELSE (b.hna * (mst_harga_perusahaan.margin_persen + 100) / 100 * (100 + $addSELPPNIP) / 100) 
                             END
                         ),        
                         margin_rp =b.hna*mst_harga_perusahaan.margin_persen/100, modify_id = 1, modify_time = now()           
