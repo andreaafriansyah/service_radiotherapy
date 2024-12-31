@@ -2495,6 +2495,13 @@ class view_bill extends kasir
         $sqli = array();
 		$ok = true;
 
+		//$hcid_exclusive = array();
+		//if($pasien_rawat_inap == 't'){
+		//	$hcid_exclusive = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hcid_exclusive'");
+		//	$ppn_exclusive = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ppn_exclusive'");
+		//	$hcid_exclusive = explode(';', $hcid_exclusive);
+		//}
+
         /* setup723, handling COA penjamin belum di set */
         
         if ( $ifirm_id && !$coaid_ar && $ifirm_id!='NULL' )
@@ -2545,16 +2552,23 @@ class view_bill extends kasir
                     $row_tagihan = true;
 
                     //ADD PPN By cx
-                    $cek_obat = $base->dbQuery("SELECT bphid, bill_id, regpid, description, base_id FROM bill_patient_row WHERE bprid=".$bprid." LIMIT 1");
+                    $cek_bphid = $base->dbQuery("SELECT bphid, bill_id, regpid, description, base_id FROM bill_patient_row WHERE bprid=".$bprid." LIMIT 1");
 
-                    #if((($cek_obat->fields['bphid']=='16') OR ($cek_obat->fields['bphid']=='40')))
-                    if ($cek_obat->fields['bphid'] == 16 || $cek_obat->fields['bphid'] == 29 || $cek_obat->fields['bphid'] == 30 || $cek_obat->fields['bphid'] == 40)
+                    #if((($cek_bphid->fields['bphid']=='16') OR ($cek_bphid->fields['bphid']=='40')))
+                    if ($cek_bphid->fields['bphid'] == 16 || $cek_bphid->fields['bphid'] == 29 || $cek_bphid->fields['bphid'] == 30 || $cek_bphid->fields['bphid'] == 40)
                     {
-                        #$cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang a, transaksi_d b WHERE b.kode_trans_d=".$cek_obat->fields['bill_id']." AND a.kode_brg=b.kode_brg LIMIT 1");
-                        $cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang WHERE mbid = ".$cek_obat->fields['base_id']." LIMIT 1");
-                    }
+                        #$cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang a, transaksi_d b WHERE b.kode_trans_d=".$cek_bphid->fields['bill_id']." AND a.kode_brg=b.kode_brg LIMIT 1");
+                        $cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang WHERE mbid = ".$cek_bphid->fields['base_id']." LIMIT 1");
+		    	$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
+	                if($pasien_rawat_inap == 't'){
+                            $ppn = $cek_ppn->fields['persenip'];
+                	}else{
+        	            $ppn = $cek_ppn->fields['persenop'];
+	                }
 
-                    $ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
+		    
+		    }
+
                     $ppn = ($ppn == '') ? 0 : $ppn;
 
                     $addsqli = ", bpid = ".$bpid."
