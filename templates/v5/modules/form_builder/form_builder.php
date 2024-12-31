@@ -304,7 +304,7 @@
       $jwt = create_token(null,300);
 
       $tpl->defineDynamicBlock(array('row'));
-      $sql = "SELECT a.*, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0, b.nama_katergori,
+      $sql = "SELECT a.*, to_char(a.modify_time, 'DD-MM-YYYY HH24:MI:SS') AS modify_time0, b.nama_kategori,
               COALESCE(STRING_AGG(DISTINCT d.description, ', '), 'All') AS nama_provider, c.wgid AS apid, a.listname
           FROM askep_list a 
           LEFT JOIN askep_kategori b ON a.akid = b.akid 
