@@ -106,6 +106,12 @@
                         {CB_BARULAMA}
                     </div>
                 </fieldset>
+								<fieldset class="nin">
+                    <div>
+                        <label>Status Pasien</label>
+                        {COMBO_STATUS}
+                    </div>
+                </fieldset>
             </div>
             <footer>
                 <div class="left">
@@ -134,6 +140,7 @@
               <th rowspan="2">Pendidikan</th>
               <th rowspan="2">Tipe Penjamin</th>
               <th rowspan="2">Penjamin</th>
+							<th rowspan="2">No SEP</th>
               <th rowspan="2">Cara Bayar</th>
               <th rowspan="2">Kelas-Ruang</th>
               <th rowspan="2">Tanggal Masuk</th>
@@ -171,6 +178,7 @@
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VPENDIDIKAN}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFGNAME}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VFIRM}</td>
+							<td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VNOSEP}</td>
               <td align="center" class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VCARA_BAYAR}</td>
               <td class="TDBorder" style="display : {DISPLAY0}">&nbsp;{VRK}</td>
               <td align="center" class="TDBorder" style="display : {DISPLAY0}">{VTGL_M}</td>
@@ -189,7 +197,7 @@
             </tbody>
         <tfoot>
         	<tr>
-        		<td colspan="23" align="left" class="paging">{PREVNEXT}</td>
+        		<td colspan="24" align="left" class="paging">{PREVNEXT}</td>
         		<td colspan="4" align="right" style="font-size:12pt;padding-right:20px;"><b>Jumlah pasien : {VJML_PASIEN}</b></td>
         	</tr>
         </tfoot>

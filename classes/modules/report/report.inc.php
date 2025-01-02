@@ -16926,8 +16926,9 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 			$end	= $this->get_var('tgl2',date('d-m-Y'));			
 			$hcid = $this->get_var('hcid');
 			$wing = $this->get_var('wing');
+			$is_discharged = $this->get_var('is_discharged','bp');
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-			// if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//			if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 			if ($is_excel == 1) {
                 header('content-type: application/vnd.ms-excel');
@@ -16991,6 +16992,12 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
                                 SELECT 'Masih Dirawat','masih_dirawat' ";
             $rc = $base->dbQuery($sql_cara_pulang);
 
+							$sql_status_pasien = "SELECT 'All','all' UNION ALL
+                                SELECT 'Sudah Pulang','sp' UNION ALL
+                                SELECT 'Belum Pulang','bp'";
+            $rsp = $base->dbQuery($sql_status_pasien);
+
+
 	    $doctor_id = $this->get_var('doctor_id');
             $sqld = "SELECT nama, pid FROM list_dokter WHERE is_dead = 'f' AND is_discharged = 'f' ORDER BY LOWER(nama)";
             $rsd = $base->dbQuery($sqld);
@@ -17020,7 +17027,8 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 					'LKELAS'				=>	$base->getLang('Kelas'),
 					'LWING'					=>	$base->getLang('Wing'),
 					'TAMPIL'				=>  $base->getLang('Tampil'),
-                    'COMBO_CARA'=> $rc->getMenu2('cara_pulang',$this->get_var('cara_pulang'),true,false,0,"class='textboxt'"),
+          'COMBO_CARA'=> $rc->getMenu2('cara_pulang',$this->get_var('cara_pulang'),true,false,0,"class='textboxt'"),
+					'COMBO_STATUS' => $rsp->getMenu2('is_discharged',$this->get_var('is_discharged','bp'),false,false,0,"class='textboxt'"),
 				'COMBO_DOC'=> $rsd->getMenu2('doctor_id', $doctor_id, true, false, 0, "class='textboxt' id='doctor_id'"),
 				'VJML_PASIEN' => $jml_pasien,
 				'XLS_LINK'                  => $_SERVER['REQUEST_URI'].'&is_excel2=1',
@@ -17190,6 +17198,15 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 
                     }
 
+							if($is_discharged == 'sp'){
+										$sql_filter1 = " AND a.is_discharged IS TRUE ";
+                    $sql_filter2 = " AND b.is_discharged IS TRUE ";
+							}else if($is_discharged == 'bp'){
+                    $sql_filter1 = " AND a.is_discharged IS NOT TRUE  ";
+                    $sql_filter2 = " AND b.is_discharged IS NOT TRUE ";
+              }
+
+	
 			if ($doctor_id) {
                         $sql_filter2 .= " AND b.doctor_id = ".$doctor_id;
                         $sql_filter1 .= " AND a.doctor_id = ".$doctor_id;
@@ -17266,7 +17283,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 													, c.suku
 													, get_age_tera(c.date_birth) AS umur
 													, g.pendidikan
-													, f.fgname
+													, f.fgname,b.no_sep
 										FROM patient_bed_usage a
 											 LEFT JOIN vhotel_allbed x ON x.hbid = a.hbid
 											 JOIN regpatient b ON a.regpid = b.regpid
@@ -17332,7 +17349,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 													, c.suku
 													, get_age_tera(c.date_birth) AS umur
 													, g.pendidikan
-													, f.fgname
+													, f.fgname,a.no_sep
 										FROM regpatient a
 											 LEFT JOIN vhotel_allbed x ON x.hbid = a.current_bed_nr
 											 LEFT JOIN person n ON n.pid = a.doctor_id
@@ -17342,7 +17359,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 										LEFT JOIN firm_type e ON d.ftid = e.ftid
 										LEFT JOIN firm_group f ON a.fgid = f.fgid
 										LEFT JOIN pendidikan g ON c.kd_last_education = g.id_pendidikan
-										WHERE  a.is_discharged IS NOT TRUE AND
+										WHERE  1=1 AND --a.is_discharged IS NOT TRUE AND
 												--DATE(x.start_booked) <= '".$end."'
 												(DATE(x.start_booked) >= '".$start."' AND DATE(x.start_booked) <= '".$end."') 
 												 ".$sql_filter."  
@@ -17363,7 +17380,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 											aa.reg_procedure, aa.kedatangan, aa.nama_dokter, aa.reg_status, aa.perujuk, aa.addr_str1,
 											aa.last_bed, aa.hbid, aa.hcid, aa.room_location, aa.room_prefix, aa.referrer_notes, aa.date_birth,
 											aa.umur, aa.ifirm_id, aa.email, aa.mobile_nr1, aa.ifirm_name, aa.cara_bayar, aa.old_rm, aa.sex,
-											aa.religion, aa.pendidikan, aa.suku, aa.fgname
+											aa.religion, aa.pendidikan, aa.suku, aa.fgname,aa.no_sep
 										HAVING 1=1
 											$havingSQL
 										ORDER BY aa.reg_date";
@@ -17515,6 +17532,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 								'VUSIA' => $rs->fields['umur'],
 								'VPENDIDIKAN' => $rs->fields['pendidikan'],
 								'VFGNAME' => $rs->fields['fgname'],
+								'VNOSEP'	=> $rs->fields['no_sep'],
 							));
 							
 							$i++;
