@@ -17198,13 +17198,13 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 
                     }
 
-							if($is_discharged == 'sp'){
-										$sql_filter1 = " AND a.is_discharged IS TRUE ";
-                    $sql_filter2 = " AND b.is_discharged IS TRUE ";
+							/*if($is_discharged == 'sp'){
+										$sql_filters1 .= " AND a.is_discharged IS TRUE ";
+                    $sql_filters2 .= " AND b.is_discharged IS TRUE ";
 							}else if($is_discharged == 'bp'){
-                    $sql_filter1 = " AND a.is_discharged IS NOT TRUE  ";
-                    $sql_filter2 = " AND b.is_discharged IS NOT TRUE ";
-              }
+                    $sql_filters1 .= " AND a.is_discharged IS NOT TRUE  ";
+                    $sql_filters2 .= " AND b.is_discharged IS NOT TRUE ";
+              }*/
 
 	
 			if ($doctor_id) {
@@ -17296,7 +17296,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 										LEFT JOIN pendidikan g ON c.kd_last_education = g.id_pendidikan
 										WHERE (DATE(a.start_date) >= '".$start."' AND DATE(a.start_date) <= '".$end."') 
 												 ".$sql_filter."
-                                                 ".$sql_filter2."  )
+                                                 ".$sql_filter2." )
 												 
 										UNION ALL 
 										
@@ -17359,11 +17359,11 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 										LEFT JOIN firm_type e ON d.ftid = e.ftid
 										LEFT JOIN firm_group f ON a.fgid = f.fgid
 										LEFT JOIN pendidikan g ON c.kd_last_education = g.id_pendidikan
-										WHERE  1=1 AND --a.is_discharged IS NOT TRUE AND
+										WHERE  a.is_discharged IS NOT TRUE AND
 												--DATE(x.start_booked) <= '".$end."'
 												(DATE(x.start_booked) >= '".$start."' AND DATE(x.start_booked) <= '".$end."') 
 												 ".$sql_filter."  
-                                                 ".$sql_filter1.")
+                                                 ".$sql_filter1." )
 												 
 										) aa 
 										LEFT JOIN regpatient ab ON ab.pid = aa.pid AND ab.regpid < aa.regpid
