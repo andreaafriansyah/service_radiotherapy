@@ -1,6 +1,13 @@
 <!-- start list_fixed_asset_new.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 
 <script type="text/javascript">
+
+$( document ).ready(function() {
+                $("select[name='kategori']").select2();
+});
+
   function doKodeFA (gfaid) {
     NewWindow('?mod=fixed_asset_noheader&cmd=edit_kode_manual_fa&gfaid='+gfaid+'&{SID}', '', 600, 350, 'no');
   }
@@ -36,6 +43,24 @@
   }
 
 </script>
+
+<style>
+    .select2-container{
+        width: 100% !important;
+    }
+    form fieldset div span{
+        padding: 0px 0 ;
+        margin:0px 0 ;
+    }
+    
+    .select2-container--default .select2-selection--single{
+        padding-left: 5px !important;
+    }
+    .select2-results{
+        font-size: 80%;
+    }
+</style>
+
 <div class="general-container">
 
     <FORM METHOD=POST action="{ACTION}" name="login_form" class="forms">
