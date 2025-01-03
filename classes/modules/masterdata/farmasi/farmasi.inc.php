@@ -2676,7 +2676,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                 	if($conf_relocate_after_safe==2)
 	                {         
 	                  
-	                    $rs_periode = $base->dbQuery("SELECT * FROM periode_tarif");   
+	                    $rs_periode = $base->dbQuery("SELECT * FROM periode_tarif WHERE is_active IS TRUE");   
 	                    $rs_group = $base->dbQuery("SELECT fgid,fgname FROM firm_group");
 	                    $rs_kelas = $base->dbQuery("SELECT hcid, class_name FROM hotel_class");
 	                   
@@ -4553,10 +4553,12 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 					$harga_ori = $data_harga[$kode_brg][$periode_id][$fgid][$hcid];
 
+					/*
 					if ($harga_baru < $harga_ori['hna']) {
 						if (!in_array($kode_brg, $error['hna_kecil'])) $error['hna_kecil'][] = $kode_brg;
 						continue;
 					}
+					*/
 
 					$margin_rp = $harga_baru * ($margin_baru) / 100;
 					$selling = $harga_baru * ($margin_baru+100) / 100;
