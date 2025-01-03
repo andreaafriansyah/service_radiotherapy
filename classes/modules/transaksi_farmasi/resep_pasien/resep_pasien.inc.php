@@ -5006,7 +5006,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_actTransaction ($base) /*{{{*/
   {
-  //   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     //if($this->S['userdata']->pid==1 && $_SERVER['REMOTE_ADDR'] == '10.100.4.51')  $base->db->debug = true;
 
     /**
@@ -6067,10 +6067,14 @@ class resep_pasien extends transaksi_farmasi
         $cek_kons = $base->dbQuery("SELECT is_consignee, harga_beli  FROM mst_barang a, mst_kel_brg b WHERE a.kel_brg=b.kel_brg AND a.kode_brg='".trim($v[13])."'");
         if($cek_kons->fields['is_consignee']=='t'){
                     if($ok AND !$sudah_pr){
-                        $kode_spbgk      = $base->dbGetOne("select get_next_kode_pr('PR PHARMACY')");
+												$is_inpatient    = $base->dbGetOne("SELECT is_inpatient FROM mst_otoritas_d WHERE kode_otoritas_d = $kode_gk") == 't' ? 't' : 'f';
+												$kode_spbgk      = $base->dbGetOne("select get_next_kode_pr('PR PHARMACY', '$is_inpatient')");
                         $kode_po         = $base->dbGetOne("select nextval('spb_gudang_kecil_kode_po_seq') as kode");
 
-                        $ok = $base->dbquery("INSERT INTO spb_gudang_kecil(kode_spbgk,kode_po,tgl_spbgk,keterangan, status,total, kode_gk, petugas_peminta, create_id, modify_id, is_purchase, is_obat, kode_trans, is_inpatient) VALUES('".$kode_spbgk."',$kode_po,'".date('Y-m-d')."','Auto PR konsinyasi','1',0,1,'".trim(sprintf("%99s",$_SESSION['userdata']->real_name))."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'t','t',".$kode_trans.", 't')");
+												$kode_gk_pr = $base->dbGetOne("SELECT kode_otoritas_d FROM mst_otoritas_d a
+													WHERE ((kode_otoritas = 1 AND is_farmasi IS TRUE AND is_inpatient = '$is_inpatient') AND is_req_gudang IS TRUE)
+													ORDER BY otoritas_d LIMIT 1");
+                        $ok = $base->dbquery("INSERT INTO spb_gudang_kecil(kode_spbgk,kode_po,tgl_spbgk,keterangan, status,total, kode_gk, petugas_peminta, create_id, modify_id, is_purchase, is_obat, kode_trans, is_inpatient) VALUES('".$kode_spbgk."',$kode_po,'".date('Y-m-d')."','Auto PR konsinyasi','1',0,$kode_gk_pr,'".trim(sprintf("%99s",$_SESSION['userdata']->real_name))."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'t','t',".$kode_trans.", '$is_inpatient')");
                         $sudah_pr = true;
                     }
 

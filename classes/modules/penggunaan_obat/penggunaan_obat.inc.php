@@ -898,12 +898,12 @@ class penggunaan_obat extends Modules
 				$trans_date = $base->dbgetone("SELECT to_char(tanggal,'YYYY-MM-DD HH24:MI:SS') FROM transaksi WHERE kode_trans='$trid'");
         		$tpl->assign('VTRANSDATE', $trans_date);
                 
-				$sql = "SELECT a.*,b.nama_brg, x.is_confirmed, x.bill_id,
+				$sql = "SELECT a.*,b.nama_brg, x.is_confirmed, x.bill_id, c.is_consignee,
                                CASE WHEN a.satuan_dosis ISNULL OR a.satuan_dosis='' THEN a.kode_satuan ELSE a.satuan_dosis || ':::' || a.kode_satuan END AS list_satuan 
                         FROM transaksi_d a 
                              JOIN bill_patient_row x ON (x.bill_id=a.kode_trans_d AND (x.bphid=40 OR x.bphid=43 OR x.bphid=16) AND x.title<>'Retur')
-                             ,mst_barang b 
-                        WHERE a.kode_brg=b.kode_brg 
+                             ,mst_barang b, mst_kel_brg c
+                        WHERE a.kode_brg=b.kode_brg AND b.kel_brg=c.kel_brg
                           AND a.kode_trans='$trid'";
     			$rs = $base->dbquery($sql);
 				
@@ -937,8 +937,9 @@ class penggunaan_obat extends Modules
 						'ISDIJAMIN'     => $rs->fields['is_dijamin'],
 						'VSUB'		    => round($rs->fields['harga_satuan'] * $rs->fields['banyak'],0),
 						'VSAT'    	    => $rs->fields['kode_satuan'],
-                        'VLIST_SATUAN'  => trim($rs->fields['list_satuan'],':::'),
-                        'VISI_DOSIS'    => $rs->fields['isi_dosis']
+						'VLIST_SATUAN'  => trim($rs->fields['list_satuan'],':::'),
+						'VISI_DOSIS'    => $rs->fields['isi_dosis'],
+						'VIS_CONSIGNEE' => $rs->fields['is_consignee'],
 					));
 					$tpl->parseConcatDynamic('row');
 										
@@ -2257,10 +2258,14 @@ class penggunaan_obat extends Modules
 
                 if($is_consignee[$k]=='t'){
                     if($ok AND !$sudah_pr){
-                        $kode_spbgk      = $base->dbGetOne("select get_next_kode_pr('PR PHARMACY')");
+												$is_inpatient    = $base->dbGetOne("SELECT is_inpatient FROM mst_otoritas_d WHERE kode_otoritas_d = $kode_gk") == 't' ? 't' : 'f';
+												$kode_spbgk      = $base->dbGetOne("select get_next_kode_pr('PR PHARMACY', '$is_inpatient')");
                         $kode_po         = $base->dbGetOne("select nextval('spb_gudang_kecil_kode_po_seq') as kode");
 
-                        $ok = $base->dbquery("INSERT INTO spb_gudang_kecil(kode_spbgk,kode_po,tgl_spbgk,keterangan, status,total, kode_gk, petugas_peminta, create_id, modify_id, is_purchase, is_obat, kode_trans, is_inpatient) VALUES('".$kode_spbgk."',$kode_po,'".date('Y-m-d')."','Auto PR konsinyasi','1',0,1,'".trim(sprintf("%99s",$_SESSION['userdata']->real_name))."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'t','t',".$record['kode_trans'].", 't')");
+												$kode_gk_pr = $base->dbGetOne("SELECT kode_otoritas_d FROM mst_otoritas_d a
+													WHERE ((kode_otoritas = 1 AND is_farmasi IS TRUE AND is_inpatient = '$is_inpatient') AND is_req_gudang IS TRUE)
+													ORDER BY otoritas_d LIMIT 1");
+                        $ok = $base->dbquery("INSERT INTO spb_gudang_kecil(kode_spbgk,kode_po,tgl_spbgk,keterangan, status,total, kode_gk, petugas_peminta, create_id, modify_id, is_purchase, is_obat, kode_trans, is_inpatient) VALUES('".$kode_spbgk."',$kode_po,'".date('Y-m-d')."','Auto PR konsinyasi','1',0,$kode_gk_pr,'".trim(sprintf("%99s",$_SESSION['userdata']->real_name))."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'t','t',".$record['kode_trans'].", '$is_inpatient')");
                         $sudah_pr = true;
                     }
 
