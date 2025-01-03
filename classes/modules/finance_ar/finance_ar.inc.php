@@ -3109,7 +3109,7 @@ $ok  = $base->dbQuery($sql);
           while(!$rs->EOF)
           {
 						if ($from == 'manual_ar') {
-							$diskon = $base->dbGetOne("SELECT SUM(debet-credit) from gl_transdetail where gltid = '".$rs->fields['gltid']."' and dccid is not null AND gttid <> 65");
+							$diskon = $base->dbGetOne("SELECT SUM(debet-credit) from gl_transdetail where gltid = '".$rs->fields['gltid']."' and dccid is not null AND COALESCE(gttid,0) <> 65");
 						} else {
 							$diskon = $base->dbGetOne("SELECT SUM(debet-credit) from gl_transdetail where gltid = '".$rs->fields['gltid']."' and dccid is not null");
 						}
