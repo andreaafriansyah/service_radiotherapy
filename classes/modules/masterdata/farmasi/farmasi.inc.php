@@ -4553,10 +4553,12 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 
 					$harga_ori = $data_harga[$kode_brg][$periode_id][$fgid][$hcid];
 
+					/*
 					if ($harga_baru < $harga_ori['hna']) {
 						if (!in_array($kode_brg, $error['hna_kecil'])) $error['hna_kecil'][] = $kode_brg;
 						continue;
 					}
+					*/
 
 					$margin_rp = $harga_baru * ($margin_baru) / 100;
 					$selling = $harga_baru * ($margin_baru+100) / 100;
