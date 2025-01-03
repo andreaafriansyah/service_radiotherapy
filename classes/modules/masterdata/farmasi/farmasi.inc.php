@@ -2676,7 +2676,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
                 	if($conf_relocate_after_safe==2)
 	                {         
 	                  
-	                    $rs_periode = $base->dbQuery("SELECT * FROM periode_tarif");   
+	                    $rs_periode = $base->dbQuery("SELECT * FROM periode_tarif WHERE is_active IS TRUE");   
 	                    $rs_group = $base->dbQuery("SELECT fgid,fgname FROM firm_group");
 	                    $rs_kelas = $base->dbQuery("SELECT hcid, class_name FROM hotel_class");
 	                   
