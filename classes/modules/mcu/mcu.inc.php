@@ -2184,7 +2184,7 @@ class mcu extends modules
     ));
 
 		$tpl2->defineDynamicBlock('row');
-    $periode_id = $base->dbGetOne("SELECT MAX(periode_id) FROM periode_tarif WHERE periode_start <= NOW()");
+    $periode_id = $base->dbGetOne("SELECT MAX(periode_id) FROM periode_tarif WHERE periode_start <= NOW() AND is_active IS TRUE");
 
 		// lab test group
     if($lpgid!='') $sql_filter_gr = " AND lpgid = ".$lpgid." ";
@@ -7746,8 +7746,8 @@ class mcu extends modules
           $objPHPExcel->getActiveSheet()->setCellValue("G".$myidx, $rs->fields['jasa_dr']);
           $objPHPExcel->getActiveSheet()->setCellValue("H".$myidx, $rs->fields['jasa_rs']);
           $objPHPExcel->getActiveSheet()->setCellValue("I".$myidx, $rs->fields['cost_jp']);
-          $objPHPExcel->getActiveSheet()->setCellValue("I".$myidx, $rs->fields['kso']);
-          $objPHPExcel->getActiveSheet()->setCellValue("J".$myidx, $rs->fields['ket']);
+          $objPHPExcel->getActiveSheet()->setCellValue("J".$myidx, $rs->fields['kso']);
+          $objPHPExcel->getActiveSheet()->setCellValue("K".$myidx, $rs->fields['ket']);
 
           $myidx++;
           $rs->movenext();
