@@ -1,0 +1,357 @@
+<!-- START laporan_rekap_detail_mutasi_stok.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#kode_gk, #kode_golongan, #kel_brg').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<style>
+#btnx {
+  float: right;
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 7px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: -10px;
+  margin-top: -5px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+#btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
+<script>
+	$(document).ready(function () {
+		$(".search-toggle").click(function(){
+			$("#legend").slideToggle();
+		});
+	});
+</script>
+
+<div class="general-container">
+	<form method="GET" id="frm" class="forms">
+		<input type="hidden" id="mod" name="mod" value="{VMOD}">
+		<input type="hidden" name="cmd" value="laporan_rekap_detail_mutasi_stok">
+		<input type="hidden" id="mode" name="mode" value="">
+		<header>
+			<a class="search-toggle" id="btnx"><i class="fas fa-question-circle"></i> Keteterangan Fitur</a>
+			{TITLE}
+		</header>
+
+		<div class="padding-10 form-bg">
+	    <fieldset class="fth">
+	      <div>
+	        <label class="float-fix">{{Periode}}</label>
+	        <input class="float" style="width: 30%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" />
+	        <span class="float fas fa-calendar append" onClick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+	        <span class="float" style="width: 10%; text-align: center;">-</span>
+	        <input class="float" style="width: 30%;" type="text" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+	        <span class="float fas fa-calendar append" onClick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+	      </div>
+	    </fieldset>
+	    <fieldset class="fth">
+	      <div>
+					<label>Gudang</label>
+					{CB_GUDANG}
+	      </div>
+	    </fieldset>
+	    <fieldset class="sxt">
+	      <div>
+					<label>Kode Barang</label>
+	        <input type="text" name="kode_brg" id="kode_brg" value="{kode_brg}" /> 
+	      </div>
+	    </fieldset>
+	    <fieldset class="thd">
+	      <div>
+					<label>Nama Barang</label>
+	        <input type="text" name="nama_brg" id="nama_brg" value="{nama_brg}" /> 
+	      </div>
+	    </fieldset>
+	    <fieldset class="fth">
+	      <div>
+					<label>Tipe</label>
+					{CB_TIPE}
+	      </div>
+	    </fieldset>
+	    <fieldset class="fth">
+	      <div>
+					<label>Golongan</label>
+					{CB_GOLONGAN}
+	      </div>
+	    </fieldset>
+	    <fieldset class="fth">
+	      <div>
+					<label>Material Group</label>
+					{CB_KELBRG}
+	      </div>
+	    </fieldset>
+		</div>
+
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" name="btne" type="button" id="btne" value="simpan ke Excel" onClick="$('#mode').val('is_excel');$('#mod').val('pharmacy_depot_nh');$('#frm').submit();" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="Submit" value="Cari" onclick="$('#mode').val('');$('#mod').val('{VMOD}');" />
+		</footer>
+	</form>
+
+	<div style="overflow-y: auto; width: 100%;">
+		<table class="typ1 strp" width="100%">
+			<thead>
+				<tr>
+					<th width="2%">{{No}}</th>
+					<th>Gudang</th>
+					<th>Kode Item</th>
+					<th>Nama Item</th>
+					<th>Golongan</th>
+					<th>Material Group</th>
+					<th>Satuan</th>
+					<th>Opening Stock WACC</th>
+					<th>Opening Stock Qty</th>
+					<th>Opening Stock Value</th>
+					<th>Purchase Qty</th>
+					<th>Purchase Value</th>
+					<th>Transfer Receipt Qty</th>
+					<th>Transfer Receipt Value</th>
+					<th>Adjustment Receipt Qty</th>
+					<th>Adjustment Receipt Value</th>
+					<th>Transfer Issue Qty</th>
+					<th>Transfer Issue Value</th>
+					<th>Patient Issue Qty</th>
+					<th>Patient Issue Value</th>
+					<th>Adjustment Issue Qty</th>
+					<th>Adjustment Issue Value</th>
+					<th>Cost Usage Issue Qty</th>
+					<th>Cost Usage Issue Value</th>
+					<th>Closing Stock WACC</th>
+					<th>Closing Stock Qty</th>
+					<th>Closing Stock Value</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{no}</td>
+					<td>{otoritas_d}</td>
+					<td>{kode_brg}</td>
+					<td>{nama_brg}</td>
+					<td>{golongan}</td>
+					<td>{kel_brg}</td>
+					<td>{kode_satuan}</td>
+					<td align="right">{open_wacc}</td>
+					<td align="right">{open_qty}</td>
+					<td align="right">{open_amo}</td>
+					<td align="right">{grn_qty}</td>
+					<td align="right">{grn_amo}</td>
+					<td align="right">{transfer_in_qty}</td>
+					<td align="right">{transfer_in_amo}</td>
+					<td align="right">{adj_in_qty}</td>
+					<td align="right">{adj_in_amo}</td>
+					<td align="right">{transfer_out_qty}</td>
+					<td align="right">{transfer_out_amo}</td>
+					<td align="right">{patient_out_qty}</td>
+					<td align="right">{patient_out_amo}</td>
+					<td align="right">{adj_out_qty}</td>
+					<td align="right">{adj_out_amo}</td>
+					<td align="right">{ciu_out_qty}</td>
+					<td align="right">{ciu_out_amo}</td>
+					<td align="right">{close_wacc}</td>
+					<td align="right">{close_qty}</td>
+					<td align="right">{close_amo}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td class="paging" colspan="99">{PREVNEXT}</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+</div>
+
+<div id="legend">
+  <div class="legend-container" style="max-height: 300px; overflow-y: auto;">
+    <table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th>No</th>
+					<th>Field</th>
+					<th>Description</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td align="center">1</td>
+					<td>Gudang</td>
+					<td>Posisi ruangan stock kode obat atau BMHP. Pada pemilihan ALL Store maka akan tertarik semua store dimana kode
+						itu berada. Jadi contoh misal Spuit 3 CC ada di 5 store, maka kelima store tersebut akan tampil seperti contoh.
+					</td>
+				</tr>
+				<tr>
+					<td align="center">2</td>
+					<td>Kode Item</td>
+					<td>Kode item sesuai master data</td>
+				</tr>
+				<tr>
+					<td align="center">3</td>
+					<td>Nama Item</td>
+					<td>Item name sesuai master data</td>
+				</tr>
+				<tr>
+					<td align="center">4</td>
+					<td>Golongan</td>
+					<td>Golongan Obat sesuai master data</td>
+				</tr>
+				<tr>
+					<td align="center">5</td>
+					<td>Material Group</td>
+					<td>Material Group sesuai master data</td>
+				</tr>
+				<tr>
+					<td align="center">6</td>
+					<td>Satuan</td>
+					<td>Satuan terkecil obat (contoh. Tablet, Ampul, Capsul)</td>
+				</tr>
+				<tr>
+					<td align="center">7</td>
+					<td>Opening Stock WACC</td>
+					<td>Nilai HPP satuan (Harga Pokok Penjualan)</td>
+				</tr>
+				<tr>
+					<td align="center">8</td>
+					<td>Opening Stock Qty</td>
+					<td>Jumlah stock awal sesuai range yang tertarik. Misal ditarik tanggal 1 - 30 oktober, maka terisi angka sesuai
+						stock tanggal 1 oktober</td>
+				</tr>
+				<tr>
+					<td align="center">9</td>
+					<td>Opening Stock Value</td>
+					<td>Jumlah nominal (rupiah) stock awal sesuai range yang tertarik. Misal ditarik tanggal 1 - 30 oktober, maka
+						terisi angka total nominal sesuai stock tanggal 1 oktober</td>
+				</tr>
+				<tr>
+					<td align="center">10</td>
+					<td>Purchase Qty</td>
+					<td>Jumlah stock yang terbeli (pembelian) selama periode tarikan. Jika saat PO menggunakan box, maka di data ini
+						harus terkonversi sesuai satuan terkecilnya</td>
+				</tr>
+				<tr>
+					<td align="center">11</td>
+					<td>Purchase Value</td>
+					<td>Jumlah nominal (rupiah) pembelian obat atau bmhp sesuai range yang tertarik.</td>
+				</tr>
+				<tr>
+					<td align="center">12</td>
+					<td>Transfer Receipt Qty</td>
+					<td>Jumlah stock yang masuk dari ruangan lain (transfer stock) selama periode tarikan</td>
+				</tr>
+				<tr>
+					<td align="center">13</td>
+					<td>Transfer Receipt Value</td>
+					<td>Jumlah nominal (rupiah) pemasukan obat atau bmhp dari ruangan lain (transfer stock) sesuai range yang
+						tertarik.</td>
+				</tr>
+				<tr>
+					<td align="center">14</td>
+					<td>Adjustment Receipt Qty</td>
+					<td>Jumlah stock penyesuaian positif yang diproses selama periode tarikan</td>
+				</tr>
+				<tr>
+					<td align="center">15</td>
+					<td>Adjustment Receipt Value</td>
+					<td>Jumlah nominal (rupiah) penyesuaian positif obat atau bmhp sesuai range yang tertarik.</td>
+				</tr>
+				<tr>
+					<td align="center">16</td>
+					<td>Transfer Issue Qty</td>
+					<td>Jumlah stock yang keluar ke ruangan lain (transfer stock) selama periode tarikan</td>
+				</tr>
+				<tr>
+					<td align="center">17</td>
+					<td>Transfer Issue Value</td>
+					<td>Jumlah nominal (rupiah) pengeluaran obat atau bmhp ke ruangan lain (transfer stock) sesuai range yang
+						tertarik.</td>
+				</tr>
+				<tr>
+					<td align="center">18</td>
+					<td>Patient Issue Qty</td>
+					<td>Jumlah stock yang terjual ke pasien (penjualan) selama periode tarikan.</td>
+				</tr>
+				<tr>
+					<td align="center">19</td>
+					<td>Patient Issue Value</td>
+					<td>Jumlah nominal (rupiah) penjualan obat atau bmhp ke pasien sesuai range yang tertarik.</td>
+				</tr>
+				<tr>
+					<td align="center">20</td>
+					<td>Adjustment Issue Qty</td>
+					<td>Jumlah stock penyesuaian negatif yang diproses selama periode tarikan</td>
+				</tr>
+				<tr>
+					<td align="center">21</td>
+					<td>Adjustment Issue Value</td>
+					<td>Jumlah nominal (rupiah) penyesuaian negatif obat atau bmhp sesuai range yang tertarik.</td>
+				</tr>
+				<tr>
+					<td align="center">22</td>
+					<td>Cost Usage Issue Qty</td>
+					<td>Jumlah stock pengeluaran lewat cost usage yang diproses selama periode tarikan</td>
+				</tr>
+				<tr>
+					<td align="center">23</td>
+					<td>Cost Usage Issue Value</td>
+					<td>Jumlah nominal (rupiah) pengeluaran lewat cost usage obat atau bmhp sesuai range yang tertarik.</td>
+				</tr>
+				<tr>
+					<td align="center">24</td>
+					<td>Closing Stock WACC</td>
+					<td>Nilai HPP satuan (Harga Pokok Penjualan) pada stock akhir</td>
+				</tr>
+				<tr>
+					<td align="center">25</td>
+					<td>Closing Stock Qty</td>
+					<td>Jumlah stock akhir sesuai range yang tertarik. Misal ditarik tanggal 1 - 30 oktober, maka terisi angka sesuai
+						stock tanggal 30 oktober</td>
+				</tr>
+				<tr>
+					<td align="center">26</td>
+					<td>Closing Stock Value</td>
+					<td>Jumlah nominal (rupiah) stock akhir sesuai range yang tertarik. Misal ditarik tanggal 1 - 30 oktober, maka
+						terisi angka total nominal sesuai stock tanggal 30 oktober</td>
+				</tr>
+			</tbody>
+    </table>
+  </div>
+</div>
+<!-- END laporan_rekap_detail_mutasi_stok.html -->
