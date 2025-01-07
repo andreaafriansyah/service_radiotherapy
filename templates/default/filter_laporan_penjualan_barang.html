@@ -1,5 +1,22 @@
 <!-- start filter_laporan_penjualan_barang.html --> 
+
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
 <script>
+
+$( document ).ready(function() {
+    $("select[name='jenis_laporan']").select2();
+    $("select[name='kodeUser']").select2();
+	$("select[name='kodePenjamin']").select2();
+	$("select[name='kodeGk']").select2();
+	$("select[name='kodePoli']").select2();
+	$("select[name='kodeGol']").select2();
+	$("select[name='kodeKat']").select2();
+	$("select[name='kodedokter']").select2();
+	$("select[name='kode_bentuk']").select2();
+});
+
 function show_hide_filter(myval)
 {
 	$viewpabrik = 'none';
@@ -328,6 +345,21 @@ function createPenjualanObatPayload(payload)
 <style>
 	#datesel select { float: left; width: 35%; }
 	[hidden] { visibility: hidden; }
+
+.select2-container{
+    width: 100% !important;
+}
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
 </style>
 <div class="general-container">
 
