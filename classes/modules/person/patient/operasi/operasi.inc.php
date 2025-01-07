@@ -665,7 +665,7 @@ class operasi extends patient
   
   function sub_add_new_ok_act($base)/*{{{*/
   {
-	//	 if ($this->S['userdata']->pid == 1) $base->db->debug=true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug=true;
     
     $base->db->beginTrans();
     
@@ -803,6 +803,7 @@ class operasi extends patient
 		 
 	//		echo $arr_tid;
 
+			$periode_id = $base->dbGetOne("SELECT periode_id FROM periode_tarif WHERE is_active IS TRUE ORDER BY periode_start DESC LIMIT 1");
 			$sql_urut = "SELECT
                         b.*, cost_dr_alat as cost_dr_alat_orig, sales_rs_alat as sales_rs_alat_orig
                     FROM or_tindakan a, or_tarif_standard b
@@ -811,8 +812,9 @@ class operasi extends patient
                         b.hcid = ".$hcid." AND
                         b.fgid = ".$rs_reg->fields['fgid']." AND
                         b.ttid IN (".$ttidnya.") AND
-                        b.periode_start <= '".$periode_date."' AND
-                        b.is_active IS TRUE AND
+												b.periode_id = {$periode_id} AND
+                        -- b.periode_start <= '".$periode_date."' AND
+                        -- b.is_active IS TRUE AND
                         (COALESCE(b.cost_dr, 0) + COALESCE(b.sales_rs, 0)) > 0
                     ORDER BY b.periode_start DESC, (COALESCE(b.cost_dr, 0) + COALESCE(b.sales_rs, 0)) DESC";
 
@@ -828,7 +830,6 @@ class operasi extends patient
 				}
 			}
 
-	//	myprint_r($otdkid);
     // insert tindakan operasi
     foreach($otdkid as $row => $myotdkid)
     {

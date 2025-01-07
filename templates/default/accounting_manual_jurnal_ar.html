@@ -3,6 +3,10 @@
 <link rel="stylesheet" href="assets/jquery_select2/select2.css">
 <style type="text/css">
 
+        .select2-container{
+            width: 100% !important;
+        }
+
         form fieldset div span{
                 padding: 0px 0 ;
                 margin:0px 0 ;
@@ -498,6 +502,7 @@ function hitung_ppn(from = ''){
 <script type="text/javascript">
   $( document ).ready(function() {
 		$('.dccnya').select2();
+        $("select[name='pid']").select2();
     set_moneyval();
 
     ret = new Number(Math.round({TCRE} * 100000) / 100000);
