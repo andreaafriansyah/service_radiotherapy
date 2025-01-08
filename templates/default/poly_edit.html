@@ -211,9 +211,13 @@
 
       $.each(mytypes, function(){
         if ( !this.value ) { 
-          cek = false;
-          alert('COA Sales belum terisi semua. Silahkan isi data COA untuk melanjutkan !'); 
-          return false;
+					if(this.name == 'mytype[bahp_in]' || this.name == 'mytype[bahp_out]'){
+						return true;
+					}else{
+          	cek = false;	
+          	alert('COA Sales belum terisi semua. Silahkan isi data COA untuk melanjutkan !'); 
+          	return false;
+					}
         }
       });
 
