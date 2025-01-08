@@ -1063,7 +1063,7 @@ function sub_view_detail_poly($base)/*{{{*/
 
 	function sub_poly_update($base)/*{{{*/
   {
-    // $base->db->debug = true;
+    //$base->db->debug = true;
 
     $tpl = $base->_get_tpl('one_var.html');
     $mod = $this->get_var('mod','','txt');
@@ -1136,6 +1136,7 @@ function sub_view_detail_poly($base)/*{{{*/
       $sql2 = "SELECT * FROM department_coa WHERE mytype='$k' AND did=$did";
       $rs2 = $base->dbquery($sql2);
       //var_dump($mytype[$k]);
+			
       $record2 = array();
       $record2['coaid'] = $mytype[$k];
       $record2['coaid_cost'] = $mytypecogs[$k];
@@ -1143,7 +1144,8 @@ function sub_view_detail_poly($base)/*{{{*/
       $record2['modify_id'] = $_SESSION['userdata']->pid;
       $record2['modify_time'] = date('Y-m-d');
       $record2['coaid_provision'] = $this->get_var('jdoc');
-      
+    
+			if($mytype[$k] != 0 ){
       if($rs2->EOF)
       {
         $record2['create_id'] = $_SESSION['userdata']->pid;
@@ -1155,6 +1157,7 @@ function sub_view_detail_poly($base)/*{{{*/
       }
       else
         $sqli[] = $base->db->getUpdateSQL($rs2,$record2);       
+			}
     }
     
     
