@@ -21481,7 +21481,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     (CASE WHEN a.pid = 0 THEN AGE(a.lahir_bebas) ELSE AGE(b.date_birth) END) AS usia,
                     (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE b.addr_str1 END) AS alamat, a.no_reg,
                     get_department_name(a.current_dept_nr) AS unit, a.doctor_id, (CASE WHEN COALESCE(a.ifirm_id, 0) = 0 THEN 'Umum' ELSE c.ifirm_name END) AS penjamin
-                    ,to_char(b.date_birth, 'DD - MM - YYYY') as lahir
+                    ,(CASE WHEN a.pid = 0 THEN to_char(a.lahir_bebas, 'DD - MM - YYYY') ELSE to_char(b.date_birth, 'DD - MM - YYYY')END) as lahir
                 FROM regpatient a 
                 JOIN person b ON (a.pid = b.pid)
                 LEFT JOIN insurance_firm c ON (a.ifirm_id = c.ifirm_id)

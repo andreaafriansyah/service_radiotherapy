@@ -5109,7 +5109,7 @@ class resep_pasien extends transaksi_farmasi
       $plasmoid             = ($rs_dtantrian->fields['plasmoid']=='')?'null':$rs_dtantrian->fields['plasmoid'];
       $plasmocur            = ($rs_dtantrian->fields['plasmocur']=='')?'null':"'".$rs_dtantrian->fields['plasmocur']."'";
       $isshow_antrian       = ($rs_dtantrian->fields['isshow_antrian']=='')?'null': "'".$rs_dtantrian->fields['isshow_antrian']."'";
-            
+      $tanggal_resep        = ($rs_dtantrian->fields['tanggal']=='')?'null': $rs_dtantrian->fields['tanggal'];      
       
       $add_field_antrian    = ", estimasi_waktu,waktu_penyerahan, no_antrian, pid_penyerah
                                , telah_diserahkan, waktu_pemrosesan, pid_pemroses, waktu_selesai_proses, pid_selesai_proses
