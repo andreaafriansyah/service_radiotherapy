@@ -24359,7 +24359,7 @@ Order by s.nama_supp
                                   group by (CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END),c.coid
                                ) aa
                              LEFT JOIN mst_supplier bb ON(aa.coid=bb.coid)
-                             WHERE c.reff_id=aa.gaaid ");
+                             WHERE c.reff_id=aa.gaaid AND aa.debet <> 0");
 							 
         $pot = $rs->fields['pot'];
         $desc_pot = $rs->fields['desc_pot'];
