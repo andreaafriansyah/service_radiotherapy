@@ -1,5 +1,15 @@
 <!-- start petty_cash_report -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
 <script type="text/javascript">
+
+	$( document ).ready(function() {
+					$("select[name='pccid']").select2();
+					$("select[name='gttid']").select2();
+					$("select[name='pid']").select2();
+	});
+
 	
 	function check_voucher(ref) {
 		var chkAll = document.getElementById('chk_all_vcr');
@@ -72,6 +82,21 @@
 [hidden] {
 	display: none;
 }
+
+.select2-container{
+    width: 100% !important;
+}
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
 </style>
 
 <div class="general-container">
@@ -123,13 +148,13 @@
 			</div>
 		</fieldset>
 
-		<fieldset class="thd">
+		<fieldset class="sxt">
 			<div>
 				<label>Tipe Transaksi</label>
 				{CBTIPET}
 			</div>
 		</fieldset>
-		<fieldset class="thd">
+		<fieldset class="sxt">
 			<div>
 				<label>User Input</label>
 				{CBUSERI}
