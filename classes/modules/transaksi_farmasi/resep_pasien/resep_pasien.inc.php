@@ -523,7 +523,9 @@ class resep_pasien extends transaksi_farmasi
                       JOIN transaksi_daily_d b ON (a.kode_trans=b.kode_trans)
                       JOIN regpatient c ON (a.noreg_new=c.no_reg)
                     WHERE a.kode_trans = '$kode'
-                      AND (CASE WHEN a.type_data = '1' AND b.is_tipe_udd <> 't' THEN
+                      AND (CASE
+												WHEN a.type_data = '2' OR a.type_data = '3' THEN ((b.banyak*b.duration::numeric) > COALESCE(telah_diberi,0))
+												WHEN a.type_data = '1' AND b.is_tipe_udd <> 't' THEN
                         b.banyak > (SELECT COALESCE(sum(x.banyak),0) 
                                     FROM transaksi_d x 
                                       JOIN transaksi y on x.kode_trans = y.kode_trans 
@@ -531,7 +533,7 @@ class resep_pasien extends transaksi_farmasi
                        WHEN lower(b.kode_satuan) = lower(b.satuan_dosis) THEN 
                         ((b.banyak*b.duration::numeric) > COALESCE(telah_diberi,0))
                        ELSE
-                        b.banyak > (SELECT COALESCE(sum(x.banyak),0) 
+												(CASE WHEN b.is_tipe_udd = 't' THEN b.banyak_udd ELSE b.banyak END) > (SELECT COALESCE(sum(x.banyak),0)
                                     FROM transaksi_d x 
                                       JOIN transaksi y on x.kode_trans = y.kode_trans 
                                     WHERE y.kode_trans_daily = '$kode' AND x.kode_brg = b.kode_brg)
