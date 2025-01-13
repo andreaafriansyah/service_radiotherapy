@@ -1,4 +1,7 @@
-<!-- B: ar_company_report.html -->
+<!-- B: ar_company_report_new.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
 <script language="javascript">
 function save_to_excel()
 {
@@ -40,7 +43,29 @@ $(function(){
     });
 });
 // end hendri 10-05-2018
+
+$(document).ready(function() {
+    $("select[name='ifirm_id']").select2();
+});
+
 </script>
+
+<style>
+    .select-container {
+        width: 100px !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+    .select-container--default .select-selection--single {
+        padding-left: 5px !important;
+    }
+    .select-results{
+        font-size: 80%;
+    }
+</style>
+
 <div class="general-container">
 
 
@@ -158,4 +183,4 @@ $(function(){
 
 </div>
 
-<!-- B: ar_company_report.html -->
+<!-- B: ar_company_report_new.html -->
