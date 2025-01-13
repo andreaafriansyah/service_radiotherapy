@@ -1,6 +1,7 @@
 <!-- start patient_form_admit_inap -->
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <style>
 .select2-container{
 		width: 340px !important;
@@ -403,6 +404,10 @@ function disable1()
     $('#tblbpjs').hide();
     $('#titip').hide();
 
+	if ($('#dokter_perujuk_bpjs').hasClass('select2-hidden-accessible')) {
+            $('#dokter_perujuk_bpjs').select2('destroy');
+    }
+
     if(rujukan=='1')
     {
 	$('#rujuk_id').show();
@@ -420,7 +425,12 @@ function disable1()
     }
     else if(rujukan=='4')
     {
-	$('#tblbpjs').show();
+		$('#tblbpjs').show();
+       	$('#dokter_perujuk_bpjs').show();
+    	$('#dokter_perujuk_bpjs').select2({
+        dropdownPosition: 'below',
+        width: '100%',
+		});
     }
 
     if($('input[name="titipan"]:checked').val() =='1')
@@ -1198,6 +1208,12 @@ function bpjs_sep_manual(is_checked) {
 							<div>
 								<label>Alamat Perujuk</label>
 								<textarea name="alamat_provider" id="alamat_provider">{ALMPROVIDER}</textarea>
+							</div>
+						</fieldset>
+						<fieldset>
+							<div>
+							    <label>Dokter Perujuk</label>
+							        {VINDIVIDU_PERUJUK_BPJS}
 							</div>
 						</fieldset>
 					</div>
