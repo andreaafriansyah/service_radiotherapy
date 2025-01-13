@@ -4189,7 +4189,7 @@ echo '</pre>';
 						FROM bill_patient_row a, bill_patient_header b 
 						WHERE a.regpid=$regpid AND a.bphid=b.bphid AND a.bpid IN ($bpid_all)
 							AND a.bphid = 7
-						GROUP BY b.hdrname, a.bill_id, b.bphid, b.no_urut, a.from_regpid, a.description
+						GROUP BY b.hdrname, (CASE WHEN a.bill_id = -7 THEN a.bprid ELSE a.bill_id END), b.bphid, b.no_urut, a.from_regpid, a.description
 					)";
 		//E: ihsan update rekap billing kamar jadi satu
 			
