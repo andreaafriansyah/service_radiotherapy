@@ -23411,7 +23411,7 @@ function ubah(tipe)
                     , SUM(ar.up1) as up1
                     , SUM(ar.up2) as up2
                     , SUM(ar.up3) as up3
-                    , firm.ifirm_code, firm.ifirm_name
+                    , firm.ifirm_code, COALESCE(firm.ifirm_name, ar.name_real) as ifirm_name
                 FROM (
                     $sqlUtama
                 ) ar
@@ -23425,12 +23425,12 @@ function ubah(tipe)
                     LEFT JOIN insurance_firm firm ON (ar.myifirm_id = firm.ifirm_id)
                 WHERE 1=1 AND (CASE WHEN ar.myifirm_id = -999 THEN saldo IS NOT NULL ELSE (saldo > 0) END)--AND saldo > 0
                     $addSql
-                GROUP by ar.myifirm_id,firm.ifirm_code, firm.ifirm_name
+                GROUP by ar.myifirm_id,COALESCE(firm.ifirm_name, ar.name_real), firm.ifirm_name
                 ORDER by UPPER(firm.ifirm_name) ASC";
       }
       else //DETAIL
       { 
-        $sql = "SELECT ar.*, bpay.byr_pasien,bpay.byr_karyawan, firm.ifirm_name, firm.ifirm_code,
+        $sql = "SELECT ar.*, bpay.byr_pasien,bpay.byr_karyawan, COALESCE(firm.ifirm_name, ar.name_real) as ifirm_name, firm.ifirm_code,
                     (CASE WHEN inv.gaaid IS NOT NULL OR ar.status_ar_manual=1 THEN 'SUDAH' ELSE 'BELUM' END) AS ket_inv ,
                     CASE WHEN ar.status_ar_manual=1 THEN ar.invoice_num ELSE inv.invoice_num END AS no_invoice, 
                     COALESCE(inv.tgl_inv,ar.tgl_manual) AS tgl_inv, 
@@ -23457,7 +23457,7 @@ function ubah(tipe)
                     LEFT JOIN insurance_firm firm ON (firm.ifirm_id = ar.myifirm_id)
                 WHERE 1=1 AND (CASE WHEN ar.myifirm_id = -999 THEN saldo IS NOT NULL ELSE (saldo > 0) END)--AND saldo > 0
                     $addSql
-                ORDER BY ket_inv DESC,firm.ifirm_name,ar.mybill_date
+                ORDER BY ket_inv DESC,COALESCE(firm.ifirm_name, ar.name_real),ar.mybill_date
                 ";
       }
       
