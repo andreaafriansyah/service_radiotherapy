@@ -23425,8 +23425,8 @@ function ubah(tipe)
                     LEFT JOIN insurance_firm firm ON (ar.myifirm_id = firm.ifirm_id)
                 WHERE 1=1 AND (CASE WHEN ar.myifirm_id = -999 THEN saldo IS NOT NULL ELSE (saldo > 0) END)--AND saldo > 0
                     $addSql
-                GROUP by ar.myifirm_id,COALESCE(firm.ifirm_name, ar.name_real), firm.ifirm_name
-                ORDER by UPPER(firm.ifirm_name) ASC";
+                GROUP by ar.myifirm_id,firm.ifirm_code, COALESCE(firm.ifirm_name, ar.name_real)
+                ORDER by UPPER(COALESCE(firm.ifirm_name, ar.name_real)) ASC";
       }
       else //DETAIL
       { 
