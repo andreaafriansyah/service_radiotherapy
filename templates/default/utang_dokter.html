@@ -1,12 +1,37 @@
 <!-- START: utang_dokter.html -->
 
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
 <script type="text/javascript">
     function show_data ()
     {
         document.getElementById('show').value = 'yes';
         $('#myform').submit();
     }
+
+    $( document ).ready(function() {
+        $("select[name='pid_dokter']").select2();
+
+    });
 </script>
+
+<style>
+    .select2-container{
+        width: 100% !important;
+    }
+    form fieldset div span{
+        padding: 0px 0 ;
+        margin:0px 0 ;
+    }
+    
+    .select2-container--default .select2-selection--single{
+        padding-left: 5px !important;
+    }
+    .select2-results{
+        font-size: 80%;
+    }
+</style>
 
 <form id="myform" method="POST" action="?mod=accounting_report&cmd=utang_dokter" class="forms">
     <input type="hidden" name="xls" id="xls" value="" />

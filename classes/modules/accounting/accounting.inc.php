@@ -17842,7 +17842,6 @@ WHERE src.tahun=$year
 				FROM gl_coa a
 				WHERE a.is_valid='t' AND a.allow_post='t' 
 				AND 1=1 {$addsql} ORDER BY coacode DESC";
-		myprint_r($sql);	
 		$p = new TeraNavbar($base,'row');
 		$p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
 		if ($this->get_var('xls') == 'yes')
@@ -23155,7 +23154,7 @@ function ubah(tipe)
 	  //New with aging, adopsi dari uob (5995)
   function sub_laporan_piutang_perusahaan($base) /*{{{*/  
   {
-    // if($this->S['userdata']->pid==1) $base->db->debug = true;
+    if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23359,7 +23358,7 @@ function ubah(tipe)
                         z.bill_no  as mybill_no,
                         z.bpid, aa.invoice_num, DATE(aa.tgl_manual) AS tgl_manual, DATE(aa.manual_duedate) AS manual_duedate,
                         SUM(aa.debet-aa.credit) as saldo,
-                        MAX(case when aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') then ard.amount else z.total_amount+z.total_discount END) as tot_tagihan,
+                        MAX(case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then ard.amount else z.total_amount+z.total_discount END) as tot_tagihan,
                         SUM(CASE WHEN aa.gttid IN (21) THEN aa.credit - aa.debet ELSE 0 END) as byr_penjamin,
                         SUM(CASE WHEN aa.gttid = 75 THEN aa.credit - aa.debet ELSE 0 END) as diskon_ar,
                         MAX(CASE WHEN aa.gttid IN (63,65) THEN 1 when aa.gttid=21 and aa.gttid_sub_type='105' then 1 ELSE 0 END) as status_ar_manual,
@@ -23369,19 +23368,22 @@ function ubah(tipe)
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 181 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 181 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 361 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 360 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
-                        ,v.is_inpatient ,CASE WHEN aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(ard.nama_pasien,mc.nama_costumer) WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg
+                        ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg
                         FROM (
                         SELECT b.regpid, a.gltid, b.gltdid, b.gttid_sub_type,
                             (CASE WHEN (a.gttid = 21 OR a.gttid = 75) THEN b.reff_id ELSE
-                            CASE WHEN a.gttid = 63 OR(a.gttid=21 and b.gttid_sub_type='105') THEN b.reff_id ELSE a.reff_id END END) as myreff_id,
+                            CASE WHEN a.gttid = 63 OR(a.gttid=21 and b.gttid_sub_type='105') THEN b.reff_id 
+														WHEN a.gttid = 65 THEN COALESCE((SELECT coid FROM mst_costumer WHERE kode_costumer = b.other_code),b.other_id)
+														ELSE a.reff_id END END) as myreff_id,
                             a.gttid, b.debet, b.credit ,a.trans_date, 
                             (CASE WHEN a.gttid IN (4,15,21) THEN b.other_id
                               WHEN a.gttid = 75 THEN d.coid 
-                              WHEN a.gttid IN (63) then c.coid
-                            ELSE NULL END) AS ifirm_id, c.myamount as amount_migrasi,(CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN a.reff_date ELSE c.duedate END) AS manual_duedate, (CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN a.trans_date ELSE c.mydate END) AS tgl_manual, COALESCE(c.invoice_num,a.recurring_note) as invoice_num
+                              WHEN a.gttid IN (63,65) then c.coid
+															WHEN a.gttid = 1 THEN -999
+                            ELSE NULL END) AS ifirm_id, c.myamount as amount_migrasi,(CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.duedate WHEN a.gttid = 65 THEN c.duedate  ELSE c.duedate END) AS manual_duedate, (CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.mydate WHEN a.gttid = 65 THEN c.mydate ELSE c.mydate END) AS tgl_manual, COALESCE(c.invoice_num,a.recurring_note) as invoice_num
 														FROM gl_trans a
                         JOIN gl_transdetail b ON a.gltid = b.gltid
-                        LEFT JOIN gl_ap_ar c on  (CASE WHEN a.gttid=63 THEN a.reff_id ELSE b.subid END =c.gaaid AND c.mytype=105)
+                        LEFT JOIN gl_ap_ar c on ((CASE WHEN a.gttid=63 THEN a.reff_id WHEN a.gttid = 65 THEN b.reff_id ELSE b.subid END ) = c.gaaid AND mytype IN (105,1))
                         LEFT JOIN gl_ap_ar d ON (d.gaaid = a.reff_id AND a.gttid = 75)
                         WHERE a.is_posted='t' AND b.coaid IN (".$coaid.")
                             $addSqlAr
@@ -23393,8 +23395,8 @@ function ubah(tipe)
                                                              WHEN aa.gttid = 21  AND aa.gttid_sub_type='105' THEN -1
                                                              WHEN (aa.gttid = 21 OR aa.gttid=75) THEN y.bpid END)
                         LEFT JOIN regpatient v ON (v.regpid = aa.regpid)
-                        LEFT JOIN gl_ar_detail ard ON (case when aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=ard.gadid)
-												LEFT JOIN mst_costumer mc ON (case when aa.gttid=63 or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=mc.coid)
+                        LEFT JOIN gl_ar_detail ard ON (case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=ard.gadid)
+												LEFT JOIN mst_costumer mc ON (case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=mc.coid)
                         
                     WHERE (DATE(aa.trans_date) <= '".$mydatesql2."')
                         $add_sq
@@ -23409,7 +23411,7 @@ function ubah(tipe)
                     , SUM(ar.up1) as up1
                     , SUM(ar.up2) as up2
                     , SUM(ar.up3) as up3
-                    , firm.ifirm_code, firm.ifirm_name
+                    , firm.ifirm_code, COALESCE(firm.ifirm_name, ar.name_real) as ifirm_name
                 FROM (
                     $sqlUtama
                 ) ar
@@ -23421,14 +23423,14 @@ function ubah(tipe)
                       where gr.mytype=101
                     ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
                     LEFT JOIN insurance_firm firm ON (ar.myifirm_id = firm.ifirm_id)
-                WHERE 1=1 AND saldo > 0
+                WHERE 1=1 AND (CASE WHEN ar.myifirm_id = -999 THEN saldo IS NOT NULL ELSE (saldo > 0) END)--AND saldo > 0
                     $addSql
-                GROUP by ar.myifirm_id,firm.ifirm_code, firm.ifirm_name
+                GROUP by ar.myifirm_id,COALESCE(firm.ifirm_name, ar.name_real), firm.ifirm_name
                 ORDER by UPPER(firm.ifirm_name) ASC";
       }
       else //DETAIL
       { 
-        $sql = "SELECT ar.*, bpay.byr_pasien,bpay.byr_karyawan, firm.ifirm_name, firm.ifirm_code,
+        $sql = "SELECT ar.*, bpay.byr_pasien,bpay.byr_karyawan, COALESCE(firm.ifirm_name, ar.name_real) as ifirm_name, firm.ifirm_code,
                     (CASE WHEN inv.gaaid IS NOT NULL OR ar.status_ar_manual=1 THEN 'SUDAH' ELSE 'BELUM' END) AS ket_inv ,
                     CASE WHEN ar.status_ar_manual=1 THEN ar.invoice_num ELSE inv.invoice_num END AS no_invoice, 
                     COALESCE(inv.tgl_inv,ar.tgl_manual) AS tgl_inv, 
@@ -23453,9 +23455,9 @@ function ubah(tipe)
                       where gr.mytype=101
                     ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
                     LEFT JOIN insurance_firm firm ON (firm.ifirm_id = ar.myifirm_id)
-                WHERE 1=1 AND (saldo > 0) 
+                WHERE 1=1 AND (CASE WHEN ar.myifirm_id = -999 THEN saldo IS NOT NULL ELSE (saldo > 0) END)--AND saldo > 0
                     $addSql
-                ORDER BY ket_inv DESC,firm.ifirm_name,ar.mybill_date
+                ORDER BY ket_inv DESC,COALESCE(firm.ifirm_name, ar.name_real),ar.mybill_date
                 ";
       }
       
