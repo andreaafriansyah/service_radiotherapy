@@ -15978,7 +15978,7 @@ function  sub_print_po($base)
 				'harga_dasar' => $rs->fields['harga_beli'],
 				'sub_total' => $rs->fields['harga_beli'] * ($rs->fields['banyak'] * $rs->fields['isikecil']),
 				'status_item' => $status,
-				'kode_gk_ruangan' => 1,
+				'kode_gk_ruangan' => $kode_gk_pr,
 				'is_approve' => 'f',
 				'kode_satuan_awal' => $rs->fields['kode_satuan'],
 				'keterangan_detail_pr' => 'Auto PR konsinyasi',

@@ -2283,7 +2283,7 @@ class penggunaan_obat extends Modules
                            kode_gk_ruangan, is_approve,discount_persen,kode_satuan_awal, keterangan_detail_pr, kode_supp)
                     VALUES('".$kode_spbgk_d."',".$kode_po.",'".$kode_spbgk."','".$kode_brg[$k]."','".$kode_satuan[$k]."',
                            ".$banyak[$k].",".$harga_beli.",".$subtotal_pr.",".$status.",
-                           1,'f',".$diskon_supp.",'".$kode_satuan[$k]."','Auto PR konsinyasi','".$obatsupplier->fields['kode_supp']."')";
+                           $kode_gk_pr,'f',".$diskon_supp.",'".$kode_satuan[$k]."','Auto PR konsinyasi','".$obatsupplier->fields['kode_supp']."')";
                     $ok  = $base->dbquery($sql);    
                     }
                 }
