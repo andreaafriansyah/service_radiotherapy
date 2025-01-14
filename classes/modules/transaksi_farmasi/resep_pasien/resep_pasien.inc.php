@@ -6096,7 +6096,7 @@ class resep_pasien extends transaksi_farmasi
                            kode_gk_ruangan, is_approve,discount_persen,kode_satuan_awal, keterangan_detail_pr, kode_supp)
                     VALUES('".$kode_spbgk_d."',".$kode_po.",'".$kode_spbgk."','".trim($v[13])."','".$kode_satuan_pr."',
                            ".($v[4] * $isi_kecil).",".$harga_beli.",".$subtotal_pr.",".$status.",
-                           1,'f',".$diskon_supp.",'".$kode_satuan_pr."','Auto PR konsinyasi','".$obatsupplier->fields['kode_supp']."')";
+                           $kode_gk_pr,'f',".$diskon_supp.",'".$kode_satuan_pr."','Auto PR konsinyasi','".$obatsupplier->fields['kode_supp']."')";
                     $ok  = $base->dbquery($sql);    
                     }
                 }
