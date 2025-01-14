@@ -4213,6 +4213,7 @@ class webservice_jknv2 extends Modules
         */
 			}
       
+			/*
 			//B: antfarm_jkn
 			elseif($data_cek[4] != '' && $data_cek[5] != ''){
 			if($data_cek_success[4] != '200' && $data_cek_success[4] != '208') $this->sub_send_log_jkn($base, $kode_booking, 4, $regpid);
@@ -4233,6 +4234,7 @@ class webservice_jknv2 extends Modules
 				}
 			}
 			//E: antfarm_jkn
+			*/
 		}
 	}
 
@@ -4594,13 +4596,14 @@ class webservice_jknv2 extends Modules
 
 		if($kode_update == 3 || $kode_update == 6 || $kode_update == 7){
 			//Jika taskid 6 atau 7, Cek taskid 3 s/d 5 nya
-			if($kode_update == 6) $ls_status = " AND a.status IN ('3', '4', '5') ";
+			if($kode_update == 6) $ls_status = " AND a.status IN ('3', '4', '5', '-5') ";
 			elseif($kode_update == 7) $ls_status = " AND a.status IN ('6') ";
 			elseif($kode_update == 3) $ls_status = " AND a.status IN ('1','2') AND a.kode_booking_asal IS NOT NULL ";
 			$cek_data_lama = $base->dbQuery("SELECT a.* FROM log_waktu_jkn a 
 								WHERE a.kode_booking = '".$kode_booking."' 
 								{$ls_status}
-								AND (a.status_code NOT IN ('200','208') OR a.status_code IS NULL)"); // 200 => OK, 208 => Terdpt duplikasi Kode alias sudah ada di bpjs
+								AND (a.status_code NOT IN ('200','208') OR a.status_code IS NULL)
+								ORDER BY array_position(ARRAY[-1,1,2,3,4,5,-5,6,7], status::int4)"); // 200 => OK, 208 => Terdpt duplikasi Kode alias sudah ada di bpjs
 			if(!$cek_data_lama->EOF){
 				$data_conf = $this->jkn_data_conf($base,'pengiriman_taskid_jkn'); //$base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pengiriman_taskid_jkn'"); // new_config_file
 				if($data_conf != ''){
@@ -4610,7 +4613,16 @@ class webservice_jknv2 extends Modules
 					if($skip != 't'){
 						$txt_param = (unserialize($cek_data_lama->fields['data_request']));
 						if(count($txt_param) > 0){ // Kalo data taskid antara 3,4,5 belum terkirim dan ada data request nya
-							if(strtolower(trim($arr[@intval($cek_data_lama->fields['status'])-1])) == 't'){ // tambahan kalo memang dari config nya di false
+							$sent_prev = 't';
+							if ($kode_update == 6 && in_array($cek_data_lama->fields['status'], array(5, -5))) {
+								$send = $this->sub_send_log_jkn($base, $kode_booking, $cek_data_lama->fields['status'], $regpid);
+								if (!in_array($send['status_code'], array(200, 208))) $sent_prev = 'f';
+							} else if ($kode_update == 7 && $cek_data_lama->fields['status'] == 6) {
+								$send = $this->sub_send_log_jkn($base, $kode_booking, $cek_data_lama->fields['status'], $regpid);
+								if (!in_array($send['status_code'], array(200, 208))) $sent_prev = 'f';
+							}
+
+							if($sent_prev == 'f' || strtolower(trim($arr[@intval($cek_data_lama->fields['status'])-1])) == 't'){ // tambahan kalo memang dari config nya di false
 								$response['metadata']['code'] = -998;
 								$response['metadata']['message'] = 'Terdapat data taskid '.$cek_data_lama->fields['status'].' pada kode booking '.$kode_booking.' belum selesai terkirim';
 								$resp = serialize($this->_replace_karakter($response, "'", "`"));
