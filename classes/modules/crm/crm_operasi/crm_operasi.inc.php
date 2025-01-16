@@ -380,12 +380,19 @@ class crm_operasi extends crm
 		$ttid = $this->get_var('ttid');
 		$fgid = $this->get_var('fgid');
 		$hcid = $this->get_var('hcid');
+		$periode_id = $base->dbGetOne("SELECT periode_id FROM periode_tarif
+			WHERE date(periode_start) <= date(now()) AND is_active = 't'
+			ORDER BY periode_start DESC LIMIT 1");
 
 		$sql = "SELECT * , b.hcid as valhcid
            FROM or_tarif_standard b 
            INNER JOIN or_tindakan c ON (b.otdkid = c.otdkid)
-        WHERE 
-        b.otdkid = ".$otdkid." AND ttid = ".$ttid." AND fgid = ".$fgid." AND hcid = '{$hcid}'
+        WHERE 1=1
+        	AND b.otdkid = ".$otdkid."
+					AND ttid = ".$ttid."
+					AND fgid = ".$fgid."
+					AND hcid = '{$hcid}'
+					AND b.periode_id = {$periode_id}
         ORDER BY b.hcid LIMIT 1";
 
     	$rs = $base->dbquery($sql);
