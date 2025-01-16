@@ -1,0 +1,167 @@
+<!-- START laporan_paket_perawatan_pasien.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+	form fieldset {
+		min-height: 54.5px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#detail_rawat, #doc_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script language="javascript">
+	function print_xls(type) {
+		let formData = new URLSearchParams($('form').serialize());
+		formData.set('kirim', type);
+		formData.set('mod', 'kasir_laporan_nh');
+		if(type == "2") {
+			window.location.replace('index.php?'+formData.toString());
+		} else {
+			popFullScreen('cetak.php?'+formData.toString());
+		}
+	}
+</script>
+
+<script language="javascript">
+	$(document).ready(function(){
+		$(".search-toggle").click(function(){
+			$("#legend").slideToggle();
+		});
+	});
+</script>
+
+<!-- BEGIN DYNAMIC BLOCK: search -->
+<div class="general-container">
+	<form method="get" name="tampil" enctype="multipart/form-data" class="forms"> 
+		<input type="hidden" name="mod" value="kasir_laporan_nh" />
+		<input type="hidden" name="cmd" value="laporan_paket_perawatan_pasien" />
+
+		<header>
+			{JUDUL}
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label class="float-fix">{PERIODE}</label>
+					<input type="text" style="width: 35%; float: left;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{TGL1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y');"></span>
+					<span class="float" style="width: 10%; text-align: center;">S/D</span>
+					<input type="text" style="width: 35%; float: left;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{TGL2}" /> 
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y');"></span>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{NAMA}</label>
+					<input type="text" name="vnama" id="vnama" value="{VNAMA}"/>
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{RM}</label>
+					<input type="text" name="vrm" id="vrm" value="{VRM}" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{NO_REG}</label>
+					<input type="text" name="vreg" id="vreg" value="{VREG}" />
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{NAMA_PAKET}</label>
+					{vjenis}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Dokter}}</label>
+					{DOKTER_LIST}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Filter Item Paket}}</label>
+					{VITEM_PAKET}
+				</div>
+			</fieldset>
+		</div>
+
+		<footer>
+			<input class="btn btn-default" type="button" name="xls" id="xls" value="{{XLS}}" onclick="print_xls(2)" />
+			<input class="btn btn-default" type="button" name="print" id="print" value="{{CETAK}}" onclick="print_xls(1)" />
+			<input class="btn btn-primary" type="submit" name="login_button"  value="{{CARI}}"/>
+		</footer>
+	</form>
+	<br />
+	<!-- END DYNAMIC BLOCK: search -->
+
+	<table width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th align="center" width="">{COUNT}</th>
+				<th align="center" width="71">{RM}</th>
+				<th align="center">{NO_REG}</th>
+				<th align="center">{TGL_REG}</th>
+				<th align="center" width="95">{NAMA}</th>
+				<th align="center" width="95">{{Dokter Pemeriksa}}</th>
+				<th align="center" width="153">{NAMA_PAKET}</th>
+				<th align="center">{HARGA_PAKET}</th>
+				<th align="center">{BILL}</th>
+				<th align="center" width="155">{PENJAMIN}</th>
+				<th align="center" width="">No</th>
+				<th align="center" width="300">{DETAIL_MASTER_PAKET}</th>
+				<th align="center" width="300">{DETAIL_PAKET}</th>
+				<th align="center">Harga Detail Paket</th>
+				<th align="center">{HARGA_DETAIL_PAKET}</th>
+				<th align="center">{BEBAN}</th>
+				<th align="center">{{Status Pemeriksaan}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VDBCOUNT}</td>
+				<td align="center">{VDBRM}</td>
+				<td align="center">{VDBNO_REG}</td>
+				<td>{VDBTGL_REG}</td>
+				<td>{VDBNAMA}</td>
+				<td>{VDOC_NAME}</td>
+				<td>{VDBNAMA_PAKET}</td>
+				<td align="right">{VDBHARGA}</td>
+				<td align="right">{VBILL}</td>
+				<td>{VDBPENJAMIN}</td>
+				<td>{VNO2}</td>
+				<td>{VDBDETAIL_MASTER_PAKET}</td>
+				<td>{VDBDETAIL_PAKET}</td>
+				<td align="right">{VHARGA_DETAIL_PAKET}</td>
+				<td align="right">{VDBHARGA_DETAIL_PAKET}</td>
+				<td align="right">{VBEBAN}</td>
+				<td align="center">{VSTATUS}</td>
+			</tr>
+			{TOTAL}
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- END laporan_paket_perawatan_pasien.html -->
