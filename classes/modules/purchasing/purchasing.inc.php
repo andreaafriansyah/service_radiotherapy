@@ -2224,13 +2224,15 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
       $sql = "SELECT DISTINCT a.*,
 					/* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
 					c.nomorpr,c.total_pr, c.pid_te, c.keterangan ,
-					d.isikecil, e.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian
+					d.isikecil, e.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian,
+					COALESCE(NULLIF(a.kode_supp_app, ''), g.kode_supp) AS kode_supp_app
 				FROM approval_proses_d a
 				LEFT JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
 				LEFT JOIN mst_barang b ON a.kode_brg=b.kode_brg
 				LEFT JOIN barang_satuan d ON d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
 				INNER JOIN approval_proses c ON a.apid=c.apid
 				LEFT JOIN spb_gudang_kecil e ON(c.nomorpr=e.kode_spbgk)
+				LEFT JOIN (SELECT kode_brg, MAX(kode_supp) AS kode_supp FROM obatsupplier WHERE is_supplier_utama='t' GROUP BY kode_brg) g ON(a.kode_brg=g.kode_brg)
 				WHERE a.apid='{$apid}' AND a.apidd_app_type<>'1c'
 					AND d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
 				ORDER BY a.apidd";
@@ -2456,7 +2458,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 			} else {
 				$rs_supp = $base->dbQuery("SELECT nama_supp, kode_supp FROM mst_supplier WHERE kode_supp = '{$rs->fields['kode_supp_app']}'");
 			}
-			$tpl->assign(array(
+			$tpl->assignDynamic('row', array(
 				//TASK :: ALL SUPPLIER
 				'VSUPA' => $aptype == -1 && $is_log == 't' ? $rs_supp->fields['nama_supp'] : '',
 				'VKODESUPA' => $aptype == -1 && $is_log == 't' ? $rs_supp->fields['kode_supp'] : '',
