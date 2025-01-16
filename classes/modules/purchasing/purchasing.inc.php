@@ -1989,7 +1989,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
   
   function sub_approval_process_action($base) /*{{{*/
   {
-//      if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tpl = &$base->_get_tpl("pharmacy_approval_process.html");
     $dp = new DateParse;
         
@@ -2460,8 +2460,8 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 			}
 			$tpl->assignDynamic('row', array(
 				//TASK :: ALL SUPPLIER
-				'VSUPA' => $aptype == -1 && $is_log == 't' ? $rs_supp->fields['nama_supp'] : '',
-				'VKODESUPA' => $aptype == -1 && $is_log == 't' ? $rs_supp->fields['kode_supp'] : '',
+				'VSUPA' => $rs_supp->fields['nama_supp'],
+				'VKODESUPA' => $rs_supp->fields['kode_supp'],
 				//TASK :: ALL SUPPLIER
 			));
       $tpl->parseConcatDynamic('row');
