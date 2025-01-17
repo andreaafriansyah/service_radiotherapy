@@ -4689,7 +4689,7 @@ class view_bill extends kasir
 						}
 					}
 				//tarif
-				$sql_visite = "SELECT * FROM doctor_tarif_visite WHERE pid='$newk_id' and fgid='$fgid' AND hcid=".$hcid;
+				$sql_visite = "SELECT * FROM doctor_tarif_visite WHERE pid='$newk_id' and fgid='$fgid' AND hcid=".$hcid." and date(periode_start) <= date('$periode_date') and is_active IS TRUE";
 				$rs_visite = $base->dbquery($sql_visite);
 				$tarif = $rs_visite->fields['tarif_khusus'] + $rs_visite->fields['tarif_khusus_p'];
 				
