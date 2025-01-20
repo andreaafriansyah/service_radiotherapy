@@ -371,7 +371,18 @@ function _reload(){
 		NewWindow('?mod=view_bill_controller_noheader&cmd=popup_cari_promo&plid='+plid+'&pid='+pid+'&{SID}','popup_promo','750','550','yes');
 	}
 
+	function checkScheduleHelper() {
+		let check_schedule = "{CHECK_SCHEDULE}";
+		if (check_schedule != '') {
+			alert('Tidak dapat melanjutkan pendaftaran! Jadwal dokter '+check_schedule);
+			return false;
+		}
+		return true;
+	}
+
  function bpjs_popup(){
+		if (!checkScheduleHelper()) return false;
+
         var cek_reg_ugd = {CEK_REG_UGD};
         if ({CEK_REG_UGD} > 0) {
                 if (!confirm('Pasien sudah ada registrasi ke UGD / Poli  dengan JKN pada hari ini,\napakah ingin dilanjutkan ? ')) {
@@ -455,6 +466,7 @@ function _reload(){
 
 			//if(document.getElementById('combobox').value=={IFIRMBPJS}){
 			if((arr_ifirmbpjs.indexOf(parseInt(ifirmId))) >= 0){
+				if (!checkScheduleHelper()) return false;
 				if (!checkBlank(MWJ_findObj('tgl_sep'))) return false;
 				if (!checkBlank(MWJ_findObj('no_sjp'))) return false;
 			}
@@ -654,6 +666,8 @@ function addPaket(nm, vl)
 {AUTO_POP_JADWAL}
 
 function bpjs_susulan_new() {
+		if (!checkScheduleHelper()) return false;
+
  var ifirm = document.getElementById('combobox').value;
 	var arr_ifirmbpjs = [{IFIRMBPJS}];
  //var ifirm = $('#ifirm_id').val();
@@ -1507,6 +1521,8 @@ function chAnt(){
 
 //B: autosep_vclaim
 function auto_sep_popup(){
+		if (!checkScheduleHelper()) return false;
+
 	var no_sjp = $("input[name='no_sjp']").val();
 	if(no_sjp.trim() != ''){
 		alert('SEP sudah terisi, tidak dapat melakukan proses auto SEP !');
