@@ -708,7 +708,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
   
     function sub_list_outstandingpr($base) /*{{{*/
     {
-      // if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
       $tpl = &$base->_get_tpl("pharmacy_approval_main.html");
 
 			if($this->get_var('xls') == "t") {
@@ -2225,14 +2225,14 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
 					/* b.nama_brg */ (CASE WHEN b.nama_brg IS NULL THEN f.nama_barang ELSE b.nama_brg END) AS nama_brg,
 					c.nomorpr,c.total_pr, c.pid_te, c.keterangan ,
 					d.isikecil, e.is_obat,right(a.apidd_app_type,1) as row_status, f.alasan_pembelian,
-					COALESCE(NULLIF(a.kode_supp_app, ''), g.kode_supp) AS kode_supp_app
+					COALESCE(NULLIF(a.kode_supp_app, ''), g.kode_supp) AS kode_supp_app,g.disc_persen
 				FROM approval_proses_d a
 				LEFT JOIN spb_gudang_kecil_d f ON f.kode_spbgk_d = a.nomorpr_d
 				LEFT JOIN mst_barang b ON a.kode_brg=b.kode_brg
 				LEFT JOIN barang_satuan d ON d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
 				INNER JOIN approval_proses c ON a.apid=c.apid
 				LEFT JOIN spb_gudang_kecil e ON(c.nomorpr=e.kode_spbgk)
-				LEFT JOIN (SELECT kode_brg, MAX(kode_supp) AS kode_supp FROM obatsupplier WHERE is_supplier_utama='t' GROUP BY kode_brg) g ON(a.kode_brg=g.kode_brg)
+				LEFT JOIN (SELECT kode_brg, MAX(kode_supp) AS kode_supp,disc_persen FROM obatsupplier WHERE is_supplier_utama='t' GROUP BY kode_brg,disc_persen) g ON(a.kode_brg=g.kode_brg)
 				WHERE a.apid='{$apid}' AND a.apidd_app_type<>'1c'
 					AND d.kode_brg=a.kode_brg AND d.kode_satuan=a.satuan
 				ORDER BY a.apidd";
@@ -2373,9 +2373,15 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
       //var_dump($apidparent);
       if($rs->fields['harga_app']=='0' OR $rs->fields['harga_app']=='')
           $diskon_persen = 0;
-      else
-          $diskon_persen = floatval(number_format(($rs->fields['discount_app']/$rs->fields['harga_app'])*100,2,'.',''));
-
+      else{
+          $diskon_persen = $rs->fields['disc_persen'];//floatval(number_format(($rs->fields['discount_app'] / $rs->fields['harga_app'])*100,2,'.',''));
+					if(!$diskon_persen) $diskon_persen = 0;
+					if($diskon_persen != 0){
+						$disc_rp = $rs->fields['harga_app'] * ($diskon_persen / 100);
+					}else{
+						$disc_rp = 0;
+					}
+			}
 			$kode_brg = ($this->get_var('pr')=='yes')?$rs->fields['kode_brg_app']:$rs->fields['kode_brg'];
 			$rs_satuan = $base->dbQuery("SELECT kode_satuan, isikecil FROM barang_satuan WHERE LOWER(kode_brg) = LOWER('{$kode_brg}') ORDER BY isikecil");
 			$desc_sat = '';
@@ -2404,7 +2410,7 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
         'VKODE_SAT' =>($this->get_var('pr')=='yes')?$rs->fields['satuan_app']:$rs->fields['satuan'],
         'VKODE_SUPP'=>($this->get_var('pr')=='yes')?$rs->fields['kode_supp_app']:$rs->fields['kode_supp'],
         'VDISCOUNT' =>($this->get_var('pr')=='yes')?$rs->fields['discount_app']:$rs->fields['discount'],
-        'VDISC'     =>number_format($rs->fields['discount_app'],'0','',''),
+        'VDISC'     => $disc_rp,//number_format($rs->fields['discount_app'],'0','',''),
         'VDISCPERSEN'=> $diskon_persen,
         'VHARGA'    =>($this->get_var('pr')=='yes')?number_format($rs->fields['harga_app'],0,'',''):number_format($rs->fields['harga'],0,'',''),
         'VJUMLAH'   =>($this->get_var('pr')=='yes')?$rs->fields['jumlah_app']:$rs->fields['jumlah'],
