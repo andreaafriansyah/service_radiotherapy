@@ -13015,8 +13015,9 @@ $pilih		= "";
                   a.harga_satuan as harga_satuan,
 									g.ppn, a.kode_satuan, e.coa_cogs_ap_konsinyasi AS coaid, COALESCE(d.vol_telah_ap,0) AS vol_telah_ap,
                   (a.banyak - COALESCE(d.vol_telah_ap,0)) AS jum_belum_po,
-                  (CASE WHEN COALESCE(b.sisa,0)*-1 < (a.banyak - COALESCE(d.vol_telah_ap,0)) THEN COALESCE(b.sisa,0)    
-                   ELSE a.banyak - COALESCE(d.vol_telah_ap,0) END) AS vol_sisa,COALESCE(a.discount_rp,0) as discount_rp,a.no_reg
+                  --(CASE WHEN COALESCE(b.sisa,0)*-1 < (a.banyak - COALESCE(d.vol_telah_ap,0)) THEN COALESCE(b.sisa,0) ELSE a.banyak - COALESCE(d.vol_telah_ap,0) END) AS vol_sisa,
+									(a.banyak - COALESCE(d.vol_telah_ap,0)) AS vol_sisa,
+									COALESCE(a.discount_rp,0) as discount_rp,a.no_reg
             FROM spb_gudang_besar_d a
             INNER JOIN
                   (      
