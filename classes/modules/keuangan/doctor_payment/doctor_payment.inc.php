@@ -5805,7 +5805,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 
     function sub_act_update_doctor ($base) /*{{{*/
     {
-    //  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
       $base->db->BeginTrans();
 		 
@@ -5889,6 +5889,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 
  		$mygltid = $base->dbGetOne("SELECT nextval('gl_trans_gltid_seq')");
 		$mycoaid_cost = $base->dbGetOne("SELECT coaid_provision FROM department_coa WHERE did = $did LIMIT 1");
+		$nama_pasien = pg_escape_string($nama_pasien);
 		
 		if($tipe == 'min' && $selisih_dr <> 0){
 			$sql = "INSERT INTO gl_trans (gltid, gttid,reff_id,trans_date,description,regpid,create_id,modify_id)

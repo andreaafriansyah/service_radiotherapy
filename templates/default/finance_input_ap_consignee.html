@@ -463,7 +463,7 @@ function hitung_tax (id) {
         var tax_type = document.getElementsByName('tax_type[]');
         var persen_tax = document.getElementsByName('persen_tax[]');
 
-        harga = parseInt(harga);// - parseInt(diskon);
+        harga = parseInt(harga) - parseInt(diskon);
 
         if(tax_type[id].value == '4397') // khusus PPh23
         {
