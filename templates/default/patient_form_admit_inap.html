@@ -408,6 +408,10 @@ function disable1()
 		if ($('#rujuk_id').hasClass('select2-hidden-accessible')) {
 			$('#rujuk_id').select2('destroy');
 		}
+	if ($('#dokter_perujuk_bpjs').hasClass('select2-hidden-accessible')) {
+            $('#dokter_perujuk_bpjs').select2('destroy');
+    }
+
     if(rujukan=='1')
     {
 			$('#rujuk_id').show();
@@ -429,7 +433,12 @@ function disable1()
     }
     else if(rujukan=='4')
     {
-	$('#tblbpjs').show();
+		$('#tblbpjs').show();
+       	$('#dokter_perujuk_bpjs').show();
+    	$('#dokter_perujuk_bpjs').select2({
+        dropdownPosition: 'below',
+        width: '100%',
+		});
     }
 
     if($('input[name="titipan"]:checked').val() =='1')
@@ -1208,6 +1217,12 @@ function bpjs_sep_manual(is_checked) {
 							<div>
 								<label>Alamat Perujuk</label>
 								<textarea name="alamat_provider" id="alamat_provider">{ALMPROVIDER}</textarea>
+							</div>
+						</fieldset>
+						<fieldset>
+							<div>
+							    <label>Dokter Perujuk</label>
+							        {VINDIVIDU_PERUJUK_BPJS}
 							</div>
 						</fieldset>
 					</div>

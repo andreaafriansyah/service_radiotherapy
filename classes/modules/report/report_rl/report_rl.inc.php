@@ -1326,6 +1326,14 @@ class report_rl extends report
 			else $type_name = "rl2a1";
 			header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename='.$type_name.'_'.date('Y-m-d').'.xls');
+		}elseif ($this->get_var('xls_2')) {
+			$tpl = $base->_get_tpl('rl4rajal_xls_new.html');
+			if($tipe==2) $type_name = "rl2a";
+			elseif($tipe==1) $type_name = "rl2b";
+			elseif($tipe==3) $type_name = "rl2b1";
+			else $type_name = "rl2a1";
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename='.$type_name.'_'.date('Y-m-d').'.xls');
 		} else 
 			$tpl = $base->_get_tpl('rl4rajal.html');
 		$tpl->defineDynamicBlock('row');		
@@ -1356,7 +1364,7 @@ class report_rl extends report
 				AND TO_CHAR(z.discharge_date,'YYYY') = '".$ynow."' AND z.is_inpatient='f' AND x.kasus=1
 				AND x.is_utama='t'
 				ORDER BY  a.page,a.no_urut ";
-		if($this->get_var('to_excel')){
+		if($this->get_var('xls') || $this->get_var('xls_2')){
 			$rs = $base->dbquery($sql);
 			$rs2 = $base->dbquery($sql);
 		}else 
@@ -1366,7 +1374,7 @@ class report_rl extends report
 			$count_row= $rss->RecordCount();
 		
 			$p = new TeraNavbar($base);
-			$rs = $p->Execute($sql,50,50);
+			$rs = $p->Execute($sql,100,100);
 			$l= "";
 			$links = $p->getlinks("all","on");
 		
