@@ -563,7 +563,7 @@
                     <td align="right" class="label">{VPEMBULATAN}</td>
                 </tr>
 				</table>
-				<table width="100%">
+				<table width="100%" style="font-family: Tw Cen MT;">
                 <tr style="display: {DISP1}">
                     <td width="85%" colspan="{colspan_subtotal}" align="right" class="label">{{Total Tagihan}}</td>
                     <td align="right" class="label">{VTOTALLTAGIHANAKHIR}</td>
@@ -614,7 +614,7 @@
                     <td align="right">{VTOTALASURANSI}</td>
                 </tr-->
 				</table>
-				<table width="100%" style="display: {HIDE_BPJS};">
+				<table width="100%" style="display: {HIDE_BPJS};font-family: Tw Cen MT";>
                 <tr style="display: {DISP2NEWWB}">
                     <td width="85%" colspan="{colspan_subtotal}" align="right">{{Total Sudah Bayar}}</td>
                     <td align="right">{VTOTALBAYAR}</td>
@@ -674,9 +674,74 @@
 						</tr>
 					</tbody>
         </table>
-           
+     <center>
+    <br>
+    <br> <br> <br> <br> <br> <br> <br>  <br> <br> <br> <br><br><br><br><br><br>
+           <div class="page" style="font-family: Tw Cen MT;">
+   
+             <table class="print_footer">
+       <tr>
+           <td style="width:50%;" ><p> &nbsp; &nbsp;  &#x2022;<i style="font-style: italic;">  &nbsp; &nbsp;Invoice</i>   ini berlaku sebagai faktur pajak sesuai Peraturan Direktur Jendral
+   Pajak </br> &nbsp; &nbsp; &nbsp; &nbsp;  Nomor :  PER 03/PJ/2022 tgl 31 Maret 2022</p></td>
+           <td><p>  &nbsp; &nbsp; &nbsp; &nbsp;  &nbsp;  &#x2022; &nbsp; Harga jual obat rawat jalan sudah termasuk PPN. PPN atas tagihan
+   pelayanan kesehatan </br> &nbsp;&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;medik dibebaskan sesuai PP Nomor 49 Tahun 2022</p></td>
+       </tr>
+     <!--  <tr>
+           <td><p> &#x2022;  Rumah sakit tidak bertanggung jawab apabila obat-obatan tidak diambil dalam jangka
+   waktu 7X24 jam</p></td>
+           <td><p> &#x2022;  Pengambilan hasil laboratorium dan radiologi paling lambat 2 bulan setelah
+   hasil tersedia. Setelah periode tersebut, hasil perlu diterbitkan ulang dan
+   dikenakan biaya</p></td>
+       </tr> -->    
+       <tr>
+          <td><p>  &nbsp; &nbsp;  &#x2022;  &nbsp; Keberatan yang diajukan lebih dari 14 hari tidak dapat dilayani </p></td>
+          <td><p>  &nbsp; &nbsp; &nbsp; &nbsp;  &nbsp; &#x2022; &nbsp; Pemeriksaan laboratorium  dan radiologi yang telah dilaksanakan tidak dapat dibatalkan</p></td>
+       </tr>
+   
+        <tr>
+          <td><p>  &nbsp; &nbsp; &#x2022;  &nbsp; Pembayaran sah setelah kasir rumah sakit  memberikan cap lunas</p></td>
+          <td><p>  &nbsp; &nbsp; &nbsp; &nbsp;  &nbsp;  &#x2022; &nbsp; Barang dan jasa yang telah dibeli tidak dapat dikembalikan atau ditukar</p></td>
+       </tr>
+   </table>
+       </div>
+       </center>           
     </div>
+   <style>
+    .print_footer p {
+        margin: 0;
+        font-size: 8px;
+        font-weight: normal;
+        text-transform: none;
+        /* Mengembalikan teks ke format normal (kapitalisasi sesuai kebutuhan) */
+    }
 
+    .page {
+        width: 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        /* Memastikan footer berada di bawah */
+        /*   height: 100vh;  /* Memastikan halaman setinggi viewport */
+    }
+
+    @media print {
+        .page {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            /*   height: 100vh;  /* Memastikan halaman setinggi viewport */
+        }
+
+        .print_footer {
+            border: 1px solid black !important;
+        }
+    }
+
+    .print_footer {
+        margin-top: auto;
+        /* Menyusun footer di bagian bawah */
+    }
+</style>
     <script language="javascript">
         {VONLOAD}
     </script> 
