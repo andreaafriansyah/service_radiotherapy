@@ -2496,7 +2496,7 @@ function sub_report_lab_rujukan($base)
 
         $no = 1;
         while (!$rs->EOF) {
-        	$cito = ($rs->fields['status']) ? "&nbsp;<font color=\"red\"><strong>[CITO]</strong></font>" : '';
+        	$cito = ($rs->fields['status']== 't') ? "&nbsp;<font color=\"red\"><strong>[CITO]</strong></font>" : '';
 
         	$sqlp = "SELECT a.lodid, b.lpname FROM laboratory_order_chem_detail a, laboratory_param b WHERE b.lpid = a.lpid AND a.locid = ".$rs->fields['locid']." ORDER BY lpname";
         	$rsp = $base->dbQuery($sqlp);
