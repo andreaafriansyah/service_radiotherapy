@@ -79,6 +79,7 @@ class apotek extends Modules
 					$base->getLang('Antrian') => array('setup.png', array(
 						$base->getLang('Antrian Farmasi') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&'.MYSID,
 						$base->getLang('Antrian Farmasi (BPJS)') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&is_bpjs=t&'.MYSID,
+						$base->getLang('Antrian Farmasi (Single Antrian)') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&single_antrian=t&'.MYSID,
 						$base->getLang('Plasma Farmasi For User') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&plasma=t&'.MYSID,
 						$base->getLang('Plasma Farmasi For User (BPJS)') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&plasma=t&is_bpjs=t&'.MYSID,
 						$base->getLang('Report Waktu Antrian') => '?mod=ant_farmasi_user&cmd=report_waktu_antrian&'.MYSID,
@@ -208,6 +209,7 @@ class apotek extends Modules
 					$base->getLang('Antrian') => array('setup.png', array(
 						$base->getLang('Antrian Farmasi') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&'.MYSID,
 						$base->getLang('Antrian Farmasi (BPJS)') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&is_bpjs=t&'.MYSID,
+						$base->getLang('Antrian Farmasi (Single Antrian)') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&single_antrian=t&'.MYSID,
 						$base->getLang('Plasma Farmasi For User') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&plasma=t&'.MYSID,
 						$base->getLang('Plasma Farmasi For User (BPJS)') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&plasma=t&is_bpjs=t&'.MYSID,
 						$base->getLang('Report Waktu Antrian') => '?mod=ant_farmasi_user&cmd=report_waktu_antrian&'.MYSID,
@@ -273,6 +275,7 @@ class apotek extends Modules
 					$base->getLang('Antrian') => array('setup.png', array(
 						$base->getLang('Antrian Farmasi') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&'.MYSID,
 						$base->getLang('Antrian Farmasi (BPJS)') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&is_bpjs=t&'.MYSID,
+						$base->getLang('Antrian Farmasi (Single Antrian)') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&single_antrian=t&'.MYSID,
 						$base->getLang('Plasma Farmasi For User') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&plasma=t&'.MYSID,
 						$base->getLang('Plasma Farmasi For User (BPJS)') => '?mod=ant_farmasi_user_noauth&cmd=plasmauser&plasma=t&is_bpjs=t&'.MYSID,
 						$base->getLang('Report Waktu Antrian') => '?mod=ant_farmasi_user&cmd=report_waktu_antrian&'.MYSID,

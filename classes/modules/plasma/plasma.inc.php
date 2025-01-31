@@ -71,6 +71,10 @@ class plasma extends Modules
                 $base->getLang('Kios') => '?mod=plasma_socket&cmd=kios_antrian&from=farmasi&' . MYSID,
                 $base->getLang('Plasma') => '?mod=antrian_plasma_socket&cmd=setting_plasma&from=farmasi&'.MYSID
             )),
+            $base->getLang('Single Antrian') => array('plasma.png', array(
+                $base->getLang('Setup') => '?mod=plasma_socket&cmd=plasma_single_antrian_setup&' . MYSID,
+                $base->getLang('Plasma') => '?mod=plasma_socket&cmd=plasma_single_antrian&'.MYSID
+            )),
         );
         $this->set_topmenu($menus,$tpl);
         $this->tpl =& $tpl;
@@ -1173,6 +1177,286 @@ class plasma extends Modules
         $response2 = curl_exec($session2);
         //trigger counting patient
     }
+
+		function sub_plasma_single_antrian_setup ($base) /*{{{*/
+		{
+			$tpl = $base->_get_tpl('plasma_single_antrian_setup.html');
+
+			$rs_did = $base->dbQuery("SELECT name_formal, did FROM department ORDER BY name_formal");
+			$cb_did = $rs_did->getMenu2('did', null, false, false, 0, 'class="combobox" id="did"');
+
+			$tpl->assign(array(
+				'CB_DID' => $cb_did,
+			));
+
+			$sql = "SELECT a.*, b.name_formal FROM plasma_single_antrian a, department b WHERE a.did = b.did ORDER BY a.psaid";
+			$rs = $base->dbQuery($sql);
+
+			$tpl->defineDynamicBlock(array('row'));
+			if ($rs->EOF) {
+				$tpl->assign('row', '<tr><td align="center" colspan="4" class="text-danger no-data">Data tidak ditemukan</td></tr>');
+			}
+
+			$i = 1;
+			while (!$rs->EOF) {
+				$rs_did->moveFirst();
+				$rs_did = $base->dbQuery("SELECT name_formal, did FROM department ORDER BY name_formal");
+				$cb_did = $rs_did->getMenu2('did', $rs->fields['did'], false, false, 0, 'class="combobox" id="did"');
+
+				$tpl->assignDynamic('row', array(
+					'no' => $i++,
+					'psaid' => $rs->fields['psaid'],
+					'nama_plasma' => $rs->fields['name'],
+					'department' => $rs->fields['name_formal'],
+					'CB_DID' => $cb_did,
+				));
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}
+
+			$this->tpl = $tpl;
+		} /*}}}*/
+
+		function sub_act_plasma_single_antrian_setup ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$payload = $this->get_var('payload', array());
+
+			if ($payload['action'] == 'delete') return $this->sub_delete_plasma_single_antrian_setup($base, $payload['psaid']);
+
+			$base->db->beginTrans();
+			$ok = true;
+
+			if (!is_array($payload)) $ok = false;
+
+			$response;
+			foreach ((array) $payload as $k => $data) {
+				if (!$ok) break;
+				$addSQL = ($data['psaid'] == '') ? "1=2" : "psaid = {$data['psaid']}";
+				$rs = $base->dbQuery("SELECT * FROM plasma_single_antrian WHERE $addSQL");
+
+				$record = $data;
+				if ($rs->EOF) {
+					unset($record['psaid']);
+					$sql = $base->db->getInsertSQL($rs, $record);
+					$sql .= " RETURNING psaid";
+
+					$ok = $base->dbQuery($sql);
+					$response[] = array(
+						'psaid' => $data['temp_psaid'],
+						'new_psaid' => $ok->fields['psaid'],
+					);
+				} else {
+					$sql = $base->db->getUpdateSQL($rs, $record);
+
+					if (!$sql) continue;
+					$ok = $base->dbQuery($sql);
+					$response[] = array(
+						'psaid' => $data['temp_psaid'],
+						'new_psaid' => $data['psaid'],
+					);
+				}
+			}
+
+			if (!$ok || $base->db->debug) {
+				$msg = $base->db->ErrorMsg();
+				$base->db->rollbackTrans();
+				if ($base->db->debug) die('DEBUG: '.$msg);
+				$msg = "Data gagal disimpan!\n$msg";
+			} else {
+				$base->db->commitTrans();
+				$msg = "Data berhasil disimpan!";
+			}
+
+			header('Content-Type: application/json');
+			echo json_encode(array(
+				'success' => (bool) $ok,
+				'message' => $msg,
+				'data' => $response,
+			));
+			die();
+		} /*}}}*/
+
+		function sub_delete_plasma_single_antrian_setup ($base, $psaid) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$base->db->beginTrans();
+
+			$ok = $base->db->Execute("DELETE FROM plasma_single_antrian WHERE psaid = ?", array($psaid));
+
+			if (!$ok || $base->db->debug) {
+				$msg = $base->db->ErrorMsg();
+				$base->db->rollbackTrans();
+				if ($base->db->debug) die('DEBUG: '.$msg);
+				$msg = "Data gagal dihapus!\n$msg";
+			} else {
+				$base->db->commitTrans();
+				$msg = "Data berhasil dihapus!";
+			}
+
+			header('Content-Type: application/json');
+			echo json_encode(array(
+				'success' => (bool) $ok,
+				'message' => $msg,
+				'data' => null,
+			));
+			die();
+		} /*}}}*/
+
+		function sub_plasma_single_antrian ($base) /*{{{*/
+		{
+			$tpl = $base->_get_tpl('plasma_single_antrian.html');
+			$psaid = $this->get_var('psaid', '', 'int');
+
+			$sql = "SELECT a.name, a.psaid FROM plasma_single_antrian a ORDER BY a.name";
+			$rs = $base->dbQuery($sql);
+			$cb_psaid = $rs->getMenu2('psaid', $psaid, true, false, 0, 'class="combobox" id="psaid"');
+
+			$tpl->assign(array(
+				'CB_PSAID' => $cb_psaid,
+				'PSAID' => $psaid,
+			));
+
+			if (!empty($psaid)) {
+				$tpl->assign('PLASMA_INTERNAL', $this->_render_plasma_internal($base, $psaid), 'template');
+			} else {
+				$tpl->assign('PLASMA_INTERNAL', '');
+			}
+
+			$this->tpl = $tpl;
+		} /*}}}*/
+
+		function _render_plasma_internal ($base, $psaid) /*{{{*/
+		{
+			$tpl = $base->_get_tpl('render_plasma_internal.html');
+
+			$sql = "SELECT a.* FROM plasma_single_antrian a WHERE a.psaid = {$psaid}";
+			$rs = $base->dbQuery($sql);
+
+			$tpl->assign(array(
+				'TITLE' => $base->getLang('Antrian '.$rs->fields['name']),
+			));
+
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+			$sql = "SELECT a.*, COALESCE(c.name_real, b.nama_bebas) AS nama_pasien, (CASE
+						WHEN b.ifirm_id IS NULL THEN 'Tunai'
+						WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id NOT IN ($ifirm_bpjs) THEN 'Asuransi/Perusahaan'
+						WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS'
+					END) AS penjamin
+				FROM plasma_single_antrian_checkin a
+				INNER JOIN regpatient b ON a.regpid = b.regpid
+				LEFT JOIN person c ON b.pid = c.pid AND c.pid <> 0
+				WHERE 1=1
+					-- AND date(a.create_time) = date(now())
+					AND date(a.create_time) = date('2025-01-30')
+					AND a.psaid = {$psaid}
+				ORDER BY (CASE 
+					WHEN LEFT(a.single_antrian, 1) IN ('A','B') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('A','B') ORDER BY a.create_time) - 0.1
+					WHEN LEFT(a.single_antrian, 1) IN ('C') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('C') ORDER BY a.create_time)-1) / 3)
+				END)";
+			$rs = $base->dbQuery($sql);
+
+			$tpl->defineDynamicBlock(array('row'));
+			if ($rs->EOF) {
+				$tpl->assign(array(
+					'row' => '',
+				));
+			}
+
+			while (!$rs->EOF) {
+				$tpl->assignDynamic('row', array(
+					'single_antrian' => $rs->fields['single_antrian'],
+					'nama_pasien' => $rs->fields['nama_pasien'],
+					'penjamin' => $rs->fields['penjamin'],
+					'render_data' => $rs->fields['psacid'].'|'.$rs->fields['upcall_time'],
+				));
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}
+
+			return $tpl;
+		} /*}}}*/
+
+		function sub_checkin_single_antrian ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$base->db->beginTrans();
+
+			$psaid = $this->get_var('psaid', '', 'int');
+			$single_antrian = $this->get_var('single_antrian', '', 'txt');
+			$regpid = $base->dbGetOne("SELECT regpid FROM regpatient WHERE single_antrian = '$single_antrian' AND date(reg_date) = date(now()) LIMIT 1");
+
+			if (empty($regpid)) {
+        die('Tidak Ditemukan Registrasi Hari Ini Dengan Nomor Antrian Tersebut!');
+			}
+
+			$record = array(
+				'regpid' => $regpid,
+				'psaid' => $psaid,
+				'single_antrian' => $single_antrian,
+				'create_time' => 'now()',
+				'checkin_time' => 'now()',
+			);
+
+			$rs = $base->dbQuery("SELECT * FROM plasma_single_antrian_checkin WHERE 1=2");
+			$sql = $base->db->GetInsertSQL($rs, $record);
+			$ok = $base->dbQuery($sql);
+
+      if ($base->db->debug) {
+        $base->db->rollbackTrans();
+        echo 'D.E.B.U.G checkin_single_antrian';
+				die();
+      } else if (!$ok) {
+        $base->db->rollbackTrans();
+      } else {
+        $base->db->commitTrans();
+      }
+
+			header('Content-Type: application/json');
+			http_response_code($ok ? 200 : 400);
+      echo json_encode(array(
+        'success' => (bool) $ok,
+        'message' => $ok ? 'Ok' : 'Error',
+      ));
+			die();
+		} /*}}}*/
+
+		function sub_upcall_single_antrian ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$base->db->beginTrans();
+
+			$psacid = $this->get_var('psacid', '', 'int');
+			$user_id = $this->S['userdata']->pid;
+
+			$record = array(
+				'upcall_id' => $user_id,
+				'upcall_time' => 'now()',
+			);
+
+			$rs = $base->dbQuery("SELECT * FROM plasma_single_antrian_checkin WHERE psacid = {$psacid}");
+			$sql = $base->db->GetUpdateSQL($rs, $record);
+
+			$ok = $base->dbQuery($sql);
+
+      if ($base->db->debug) {
+        $base->db->rollbackTrans();
+        echo 'D.E.B.U.G upcall_single_antrian';
+				die();
+      } else if (!$ok) {
+        $base->db->rollbackTrans();
+      } else {
+        $base->db->commitTrans();
+      }
+
+			header('Content-Type: application/json');
+			http_response_code($ok ? 200 : 400);
+      echo json_encode(array(
+        'success' => (bool) $ok,
+        'message' => $ok ? 'Ok' : 'Error',
+      ));
+			die();
+		} /*}}}*/
 
 }
 ?>

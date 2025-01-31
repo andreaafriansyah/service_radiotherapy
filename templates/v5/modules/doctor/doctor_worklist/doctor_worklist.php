@@ -410,7 +410,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 ) x 	
 	";
 	}else{
-      $sql = "SELECT x.*, y.urutan, y.urutan_orig FROM ( ";
+      $sql = "SELECT x.*, y.urutan, y.urutan_orig, y.single_antrian FROM ( ";
 
       $sql .= "SELECT 'f' AS is_appointment, a.regpid as sid, 'f' as is_appoinment, TO_CHAR(a.waktu_periksa, 'HH24:MI') as jam
                     , format_rm(a.pid) as no_rm, get_name(a.pid) as nama
@@ -498,6 +498,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
         $data[] = array(
           $rs->fields['num'],
           $rs->fields['urutan'],
+          $rs->fields['single_antrian'],
           $no++,
           date('d-m-Y H:i', strtotime($rs->fields['reg_date'])),
           $rs->fields['no_rm'],

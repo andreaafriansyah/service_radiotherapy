@@ -1,0 +1,186 @@
+<!-- START render_plasma_internal.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  #table_target_wrapper .dt-buttons {
+    float:right;
+  }
+  
+  #table_target_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin: 0px;
+    padding: 8px;
+  }
+  
+  #table_target_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 600px;
+  }
+ 
+  #table_target_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #table_target_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+	#table_target_info {
+		padding: 8px;
+	}
+</style>
+
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+    let tableTarget = $('#table_target').DataTable({
+      scrollY : '57vh',
+      dom : 'Bfrti',
+			paging: false,
+			ordering: false,
+			buttons: {
+				dom: {
+					button: {
+						className: ''
+					}
+				},
+				buttons: [],
+			},
+      columnDefs: [
+				{
+					targets: [3],
+          render: function( data, type, row, meta ) {
+						let data_arr = data.split('|');
+						let psacid = data_arr[0];
+						let upcall_time = data_arr[1];
+						let html = $($('#tplBtnUpCall').html());
+						html.attr('data-psacid', psacid);
+						console.log({ data_arr, upcall_time });
+						if (upcall_time != '') html.removeClass('btn-default').addClass('btn-success');
+						return html[0].outerHTML;
+					},
+				},
+			],
+    });
+
+		initEventUpCall();
+  } );
+
+	function initEventUpCall() {
+		$('.btnUpCall').off('click').on('click', upCallHandler);
+	}
+
+	async function upCallHandler() {
+		let thisBtn = $(this);
+		let psacid = thisBtn.data('psacid');
+
+		Swal.fire ({
+			title: 'Memanggil',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		let success, message;
+		try {
+			await $.ajax({
+				url: 'index.php?mod=plasma_socket_nh&cmd=upcall_single_antrian',
+				data: { psacid },
+				type: 'post',
+				dataType: 'json',
+			}).done(function (res) {
+				success = res.success;
+				message = res.message;
+				if (res.success) {
+					message = `Pemanggilan Berhasil!`;
+					thisBtn.removeClass('btn-default').addClass('btn-success');
+				} else {
+					message = `Pemanggilan Gagal!`;
+				}
+			}).fail(function (res) {
+				success = false;
+				message = res.responseText;
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data!';
+		}
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message,
+			allowEnterKey: true,
+			allowEscapeKey: true,
+		});
+	}
+</script>
+
+<style>
+	.bg-color-greenLight:nth-child(odd) {
+		background: #E0F5E1 !important;
+		color: #333333 !important;
+	}
+	.bg-color-greenLight:nth-child(even) {
+		background: #e0f5ec !important;
+		color: #333333 !important;
+	}
+</style>
+
+<div class="general-container">
+	<form method="get" action="#" class="forms">
+		<header>{TITLE}</header>
+		<table id="table_target" width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th>Nomor Pasien</th>
+					<th>Nama Pasien</th>
+					<th>Penjamin</th>
+					<th>Panggilan</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr style="text-align: center;">
+					<td width="20%">{single_antrian}</td>
+					<td width="40%">{nama_pasien}</td>
+					<td width="20%">{penjamin}</td>
+					<td width="20%">{render_data}</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</form>
+</div>
+
+<template id="tplBtnUpCall">
+  <a class="btn btn-default btn-xs btnUpCall" rel="tooltip" data-placement="bottom" data-original-title="Panggil" title="Panggil">
+    <i class="fa fa-bullhorn"></i>
+  </a>
+</template>
+<!-- END render_plasma_internal.html -->

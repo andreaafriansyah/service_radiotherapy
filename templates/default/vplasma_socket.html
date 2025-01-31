@@ -207,6 +207,10 @@ start vplasma_socket.html -->
 		const initSocket = () => {
 		  const socket = io(NODE_URL)
 
+		  socket.on('connect', err => {
+		    console.log('Connected.')
+		  })
+
 		  socket.on('connect_error', err => {
 		    alert('Gagal menghubungkan ke socket.')
 		  })
@@ -226,12 +230,17 @@ start vplasma_socket.html -->
 			var is_spesialis 	 = data[4];
 			var antrian = urutan.toString();
 
-			const no_urut = parseInt(urutan)
+			// const no_urut = parseInt(urutan)
+			const cek_match = urutan.match(/(^\D+)(\d{3})/);
+			const no_urut_code = cek_match[1];
+			const no_urut = parseInt(cek_match[2]);
       const nPisah = no_urut.toString().split('')
       const panjang = nPisah.length
       const nAkhir = nPisah[panjang - 1]
 
       let panggilAkhir = false
+
+			currentQueue.push('audio/alfabet/'+no_urut_code+'.mp3');
 
       // Set no urut.
       if (no_urut <= 20) {
@@ -265,16 +274,15 @@ start vplasma_socket.html -->
         }
       }
 
-		
 			// currentQueue.push('audio/'+antrian+'.mp3');
 			currentQueue.push('audio/menuju_poliklinik.mp3');
 			if (is_spesialis==='t') {
 				currentQueue.push('audio/plasma-default/Spesialis.mp3');
 			}
 			currentQueue.push('audio/plasma-default/'+poli);
-			
 
-			var no_ant = ('000' + antrian).slice(-3);
+			// var no_ant = ('000' + antrian).slice(-3);
+			var no_ant = urutan;
 			$(".label_"+dsid).html(no_ant);
 
 			responsePlasma(regpid, '{plid}')
@@ -315,7 +323,7 @@ start vplasma_socket.html -->
 							}else{
 								$("#img_"+i).attr("src",'photo_dokter/'+v.photo);
 							}
-							$("#label_nomor_"+i).html('000');
+							$("#label_nomor_"+i).html('X000');
 							$("#label_nomor_"+i).attr("class", "label_"+v.dsid);
 							$("#label_total_"+i).attr("class", "label_total_"+v.dsid);
 							$("#label_sisa_"+i).attr("class", "label_sisa_"+v.dsid);

@@ -47,6 +47,7 @@ class ant_farmasi extends Modules
 			$tpl->defineDynamicBlock(array('row', 'row2', 'row3'));
 		}
 
+		/*
 		if ($this->get_var('is_bpjs') == 't') {
 			$tpl->assign(array(
 				'row' => '<div class="frame1" id="reseplist"></div>',
@@ -62,6 +63,48 @@ class ant_farmasi extends Modules
 			'size_umum' => $this->get_var('is_bpjs') != 't' ? '50%' : '0%',
 			'DISPBPJS'  => $this->get_var('is_bpjs') == 't' ? '' : 'none',
 			'DISPUMUM'  => $this->get_var('is_bpjs') != 't' ? '' : 'none',
+		));
+		*/
+
+		$size_umum = $size_bpjs = '0%';
+		$dispbpjs = $dispumum = $dispsingle = 'none';
+		if ($this->get_var('is_bpjs') == 't') {
+			$tpl->assign(array(
+				'row' => '<div class="frame1" id="reseplist"></div>',
+				'row2' => '<div class="frame2" id="reseplist"></div>',
+			));
+			$tpl->assignDynamic('row3', 'flag_antrian', 'C');
+			$tpl->parseConcatDynamic('row3');
+			$size_bpjs = '100%';
+			$dispbpjs = '';
+		} else if ($this->get_var('single_antrian') == 't') {
+			$tpl->assign(array(
+				'row3' => '<div class="frame3" id="reseplist"></div>',
+			));
+			$tpl->assignDynamic('row', 'flag_antrian', 'NR');
+			$tpl->parseConcatDynamic('row');
+			$tpl->assignDynamic('row2', 'flag_antrian', 'R');
+			$tpl->parseConcatDynamic('row2');
+			$size_umum = '50%';
+			$dispsingle = '';
+		} else {
+			$tpl->assign(array(
+				'row3' => '<div class="frame3" id="reseplist"></div>',
+			));
+			$tpl->assignDynamic('row', 'flag_antrian', 'A');
+			$tpl->parseConcatDynamic('row');
+			$tpl->assignDynamic('row2', 'flag_antrian', 'B');
+			$tpl->parseConcatDynamic('row2');
+			$size_umum = '50%';
+			$dispumum = '';
+		}
+		$tpl->assign(array(
+			'size_bpjs' => $size_bpjs,
+			'size_umum' => $size_umum,
+			'DISPBPJS'  => $dispbpjs,
+			'DISPUMUM'  => $dispumum,
+			'DISPSINGLE'=> $dispsingle,
+			'SID'  => MYSID,
 		));
 
 		$this->tpl = $tpl;
@@ -256,9 +299,17 @@ class ant_farmasi extends Modules
 			{
 				$tipe_pasien ='PASIEN ASURANSI';
 			}
-			else
+			elseif($flag_antrian == 'C')
 			{	
 				$tipe_pasien = 'PASIEN BPJS';
+			}
+			elseif($flag_antrian == 'NR')
+			{	
+				$tipe_pasien = 'RESEP NON RACIKAN';
+			}
+			elseif($flag_antrian == 'R')
+			{	
+				$tipe_pasien = 'RESEP RACIKAN';
 			}
 
 		$vcr  = "500";
@@ -537,16 +588,21 @@ class ant_farmasi extends Modules
 			}
 		}
 
+		$addWHERE = "";
+		if (in_array($flag_antrian, array('A', 'B', 'C'))) {
+			$addWHERE .= " AND a.flag_antrian = '$flag_antrian'";
+		}
 		$sql = "SELECT no_resep,  estimasi_waktu, telah_diserahkan, b.name_real AS dokter, pid_pemroses,pid_selesai_proses,
 					   a.nama_pasien, a.kode_trans, a.no_antrian, c.pid, c.regpid, 
 					   to_char(a.waktu_pemrosesan,'yyyy-mm-dd hh24:mi:ss') as waktu_pemrosesan, a.plasmoid ,a.flag_antrian  
+						 , c.single_antrian
 				FROM transaksi a 
 				LEFT JOIN person b ON(b.pid=a.kode_dr)
 				LEFT JOIN regpatient c ON(c.regpid=a.noreg) 
 				WHERE c.is_inpatient = 'f' AND telah_diserahkan IN (1,2,3,4) 
 				AND a.no_antrian IS NOT NULL 
 				AND a.flag_antrian IS NOT NULL
-				AND a.flag_antrian = '".$flag_antrian."'
+				$addWHERE
 				-- revisi tgl 28 6 2012 agar yg muncul cma sadinten harita wae (pa ridwan)
 				AND date(a.create_time) = date('".date('d-m-Y')."') 
                 -- tambahan pas bayar baru muncul
@@ -561,7 +617,7 @@ class ant_farmasi extends Modules
 		$no_antrian = $flag_antrian.'000';
 		
 		if($plasma<>'t')
-			$jumlah_row = ($flag_antrian == 'C') ? 8 : 4;
+			$jumlah_row = (in_array($flag_antrian, array('C', 'R', 'NR'))) ? 9 : 4;
 		else
 			$jumlah_row = 8;
 
@@ -594,33 +650,12 @@ class ant_farmasi extends Modules
 				}
 
 
-				$no_antrian = $rs->fields['flag_antrian'].str_pad($rs->fields['no_antrian'], 3, "0", STR_PAD_LEFT);
+				if (in_array($flag_antrian, array('A', 'B', 'C'))) {
+					$no_antrian = $rs->fields['flag_antrian'].str_pad($rs->fields['no_antrian'], 3, "0", STR_PAD_LEFT);
+				} else {
+					$no_antrian = $rs->fields['single_antrian'];
+				}
 				$statusnya = $status; 
-
-/*
-				'<li style="overflow: hidden; border: 1px solid #ccc; border-radius: 3px; margin-bottom: 5px; background: #F5FAF5; box-shadow: 0 0 2px rgba(0,0,0,.08);">
-							<div style="float: left; padding: 8px 20px; font-size: 32px; font-weight: bold; margin: 1px; margin-right: 10px; border-radius: 3px; background: #4D9E27; border: 1px solid #ccc; color:  #FFFFFF;">01</div>
-							<div style="padding: 10px; font-size: 32px; color: #4D9E27;">Siap</div>
-						</li>
-						<li style="overflow: hidden; border: 1px solid #ccc; border-radius: 3px; margin-bottom: 5px; background: #FBF6F6; box-shadow: 0 0 2px rgba(0,0,0,.08);">
-							<div style="float: left; padding: 8px 20px; font-size: 32px; font-weight: bold; margin: 1px; margin-right: 10px; border-radius: 3px; background: #A6293C; border: 1px solid #ccc; color:  #FFFFFF;">02</div>
-							<div style="padding: 10px; font-size: 32px; color: #A6293C;">Dibatalkan</div>
-						</li>
-						<li style="overflow: hidden; border: 1px solid #ccc; border-radius: 3px; margin-bottom: 5px; background: #FBFBF6; box-shadow: 0 0 2px rgba(0,0,0,.08);">
-							<div style="float: left; padding: 8px 20px; font-size: 32px; font-weight: bold; margin: 1px; margin-right: 10px; border-radius: 3px; background: #B2A62C; border: 1px solid #ccc; color:  #FFFFFF;">03</div>
-							<div style="padding: 10px; font-size: 32px; color: #B2A62C;">Dalam Proses</div>
-						
-						<li style="overflow: hidden; border: 1px solid #ccc; border-radius: 3px; margin-bottom: 5px; background: #F5F7FA; box-shadow: 0 0 2px rgba(0,0,0,.08);">
-							<div style="float: left; padding: 8px 20px; font-size: 32px; font-weight: bold; margin: 1px; margin-right: 10px; border-radius: 3px; background: #256597; border: 1px solid #ccc; color:  #FFFFFF;">04</div>
-							<div style="padding: 10px; font-size: 32px; color: #256597;">Diterima</div>
-						</li>';
-*/
-
-
-				/*$table.="<tr>";
-				$table.="<td align='center' style='font-size:18.6pt !important;font-weight: bold;background: #eef1f7;border:1px solid #ccc' width='150px'>".$no_antrian."</td>
-						 <td align='center' style='font-size:12.6pt !important;".$fcolor."font-weight: bold;background: ".$colorna.";vertical-align:middle;border:1px solid #ccc'>".$text_status."</td>";
-				$table.="</tr>";*/
 
 				$table .= '<li style="overflow: hidden; border: 1px solid #ccc; border-radius: 3px; margin-bottom: 5px; background: '.$colorna.'; box-shadow: 0 0 2px rgba(0,0,0,.08);">';
 				$table .= '<div style="float: left; padding: 8px 20px; font-size: 32px; font-weight: bold; margin: 1px; margin-right: 10px; border-radius: 3px; background: '.$colorna2.'; border: 1px solid #ccc; color:  #FFFFFF;">'.$no_antrian.'</div>';
@@ -657,13 +692,22 @@ class ant_farmasi extends Modules
     $flag_antrian = $this->get_var('flag_antrian');
     $date_now = date('d-m-Y');
 
-//		if($this->S['userdata']->pid==1)$base->db->debug=true;
+		// if($this->S['userdata']->pid==1)$base->db->debug=true;
+		$addWHERE = $addHAVING = "";
+		if (in_array($flag_antrian, array('A', 'B', 'C'))) {
+			$addWHERE .= " AND a.flag_antrian = '$flag_antrian'";
+		} else if ($flag_antrian == 'NR') {
+			$addHAVING .= " AND (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) <= 0";
+		} else if ($flag_antrian == 'R') {
+			$addHAVING .= " AND (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) > 0";
+		}
     $sql = "SELECT no_resep, estimasi_waktu, telah_diserahkan, b.name_real AS dokter, pid_pemroses,
           pid_selesai_proses, a.nama_pasien, a.kode_trans, a.no_antrian, c.pid, c.regpid,
           TO_CHAR(a.waktu_pemrosesan, 'yyyy-mm-dd hh24:mi:ss') AS waktu_pemrosesan, a.plasmoid,
           a.flag_antrian, a.no_resep, a.is_send_wa, d.notif_wa
 					, (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) > 0 AS is_racik
           , TO_CHAR(MIN(f.bill_date), 'yyyy-mm-dd hh24:mi:ss') AS waktu_billing
+					, c.single_antrian
         FROM transaksi a
         LEFT JOIN person b ON a.kode_dr = b.pid
         LEFT JOIN regpatient c ON a.noreg = c.regpid
@@ -671,7 +715,7 @@ class ant_farmasi extends Modules
 				LEFT JOIN transaksi_d g ON a.kode_trans = g.kode_trans
 				LEFT JOIN bill_patient_row e ON g.kode_trans_d = e.bill_id AND e.bphid = 16
 				LEFT JOIN bill_patient f ON e.bpid = f.bpid
-        WHERE c.is_inpatient = 'f' AND telah_diserahkan IN (1, 2, 3, 4) AND a.no_antrian IS NOT NULL AND a.flag_antrian = '$flag_antrian'
+        WHERE c.is_inpatient = 'f' AND telah_diserahkan IN (1, 2, 3, 4) AND a.no_antrian IS NOT NULL
           -- revisi tgl 28 6 2012 agar yg muncul cma sadinten harita wae (pa ridwan)
           AND DATE(a.create_time) = DATE('$date_now')
           -- telah_diserahkan IN (1,2) AND date('date_now')
@@ -680,10 +724,12 @@ class ant_farmasi extends Modules
           --AND a.pid_pemroses IS NULL AND pid_selesai_proses IS NULL
           AND (a.pid_pemroses IS NULL OR pid_selesai_proses IS NULL)
 					AND a.isshow_antrian = 't'
+					{$addWHERE}
 				GROUP BY no_resep, estimasi_waktu, telah_diserahkan, b.name_real, pid_pemroses,
           pid_selesai_proses, a.nama_pasien, a.kode_trans, a.no_antrian, c.pid, c.regpid,
           TO_CHAR(a.waktu_pemrosesan, 'yyyy-mm-dd hh24:mi:ss'), a.plasmoid,
           a.flag_antrian, a.no_resep, a.is_send_wa, d.notif_wa
+				HAVING 1=1 {$addHAVING}
         ORDER BY no_antrian";
     $rs  = $base->dbquery($sql);
 
@@ -729,6 +775,7 @@ class ant_farmasi extends Modules
         'is_kirim_wa'   => $rs->fields['is_send_wa'],
         'waktu_billing' => $rs->fields['waktu_billing'],
         'classname' 		=> $classname,
+        'single_antrian'=> $rs->fields['single_antrian'],
       );
 
       if ($_SESSION['user_farmasi_list_resep'][$no] != $dtJSON[$no]) $beda = true;
@@ -1685,6 +1732,10 @@ class ant_farmasi extends Modules
 		{
     		$tpl = $base->_get_tpl('vf_plasma_bpjs_new.html');
 		}
+		elseif($tipe==3)
+		{
+    		$tpl = $base->_get_tpl('vf_plasma_single_antrian_new.html');
+		}
 		else
 		{
     		$tpl = $base->_get_tpl('vf_plasma_new.html');
@@ -1700,50 +1751,6 @@ class ant_farmasi extends Modules
 		$batasrow = 3;
 		$page 	  = 0;
 		$no = 1;
-        
-        /*$sql = $this->_query_jadwaldokter($base);
-		$rs = $base->dbQuery($sql);
-        $did = "";
-        $vclass = "poli2";
-        while(!$rs->EOF)
-		{
-		    
-		    //jadwal
-            $starthour = str_pad($rs->fields['start_hour'],2,"0",STR_PAD_LEFT);
-            $startminute = str_pad($rs->fields['start_minute'],2,"0",STR_PAD_LEFT);
-            $endhour = str_pad($rs->fields['end_hour'],2,"0",STR_PAD_LEFT);
-            $endminute = str_pad($rs->fields['end_minute'],2,"0",STR_PAD_LEFT);
-            $jadwal = $starthour.':'.$startminute.' - '.$endhour.':'.$endminute;
-            //foto
-            $folder = "images/vf_plasma/images/";
-            $namafile = $folder.$rs->fields['pid'].".jpg";
-            
-            if(!file_exists($namafile)){
-                if($rs->fields['sex']=='m'){
-                    $thefile = "avatar-male.png";
-                }else{
-                    $thefile = "avatar-female.png";
-                }
-                $namafile = $folder.$thefile;
-            }
-            if($did!=$rs->fields['did']){
-                if($vclass=="poli2"){
-                    $vclass = "poli1";
-                }else{
-                    $vclass = "poli2";
-                }
-            }
-			$tpl->assignDynamic('row',array(
-			'vname_formal'	=> $rs->fields['name_formal'],
-            'vname_real'	=> $rs->fields['name_real'],
-            'vjadwal'       => $jadwal,
-            'vimage'        => $namafile,
-            'vclass'        => $vclass,
-			));
-            $did = $rs->fields['did'];
-            $tpl->parseConcatDynamic('row');
-			$rs->movenext();
-		}*/
         
         $tpl->assign(array(
         //defaul angkana

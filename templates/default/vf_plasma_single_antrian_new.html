@@ -1,0 +1,189 @@
+<!-- start vf_plasma_single_antrian_new.html -->
+<script type="text/javascript" src="assets/base/scripts/system/jquery.layout.min.js"></script>
+<script type="text/javascript" src="assets/base/scripts/system/jquery.marquee.js"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        $('body').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".general-container" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.general-container').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".center" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+            ,   north__paneSelector:    ".top" 
+            ,   north__size:            68
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+
+
+            ,   south__paneSelector:    ".bottom" 
+            ,   south__size:            50
+            ,   south__resizable:       false
+            ,   south__closable:        false
+            ,   south__spacing_open:    0
+
+
+        });
+
+        $('.center').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".bottom-center" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+        });
+
+        $('.bottom-center').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".bottom-right" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+            ,   west__paneSelector:    ".bottom-left" 
+            ,   west__size:            "50%"
+            ,   west__resizable:       false
+            ,   west__closable:        false
+            ,   west__spacing_open:    0
+
+        });
+
+        $('.bottom-left').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".list-bl" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+            ,   north__paneSelector:    ".list-header-bl" 
+            ,   north__size:            32
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+
+        });
+
+        $('.bottom-right').layout({ 
+            
+                applyDefaultStyles:     false
+            ,   center__paneSelector:   ".list-br" 
+            ,   center__onresize:       "middleLayout.resizeAll" 
+
+            ,   north__paneSelector:    ".list-header-br" 
+            ,   north__size:            32
+            ,   north__resizable:       false
+            ,   north__closable:        false
+            ,   north__spacing_open:    0
+
+        });
+
+		$("#marquee").marquee({yScroll: "bottom"});
+
+    });
+
+
+function show_list_resep(awal)
+{
+	$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=NR",{a:1},function(data){
+		$('#paten_single').html(data);
+	});
+
+	$.post("?mod=ant_farmasi&cmd=get_pasien&flag_antrian=R&is_racikan=t",{a:1},function(data){
+		$('#racik_single').html(data);
+	});
+}
+
+function setAutoRefreshList(awal)
+{
+	//per 8 detik ngerefresh data
+	show_list_resep(awal);
+	setTimeout("setAutoRefreshList(1)",18000);
+}
+
+$(document).ready(function () {
+
+	setAutoRefreshList(0);
+});
+</script>
+
+<div class='general-container' style="padding: 20px; background: #F5F7FA;">
+
+	<div class="top">
+		<center>
+			<img src='{logo}' height='60px' style="display: block;" />
+		</center>
+	</div>
+	<div class="center" style="background: #F5F7FA; overflow: hidden;">
+		
+		<div class="bottom-center">
+
+			<div class="bottom-left" style="padding: 5px;">
+				<div class="list-header-bl" style="border: 1px solid #ccc; border-bottom: none; text-align: center; padding: 12px; font-family: 'Circular Std Bold'; font-size: 18px; border-top-left-radius: 3px; border-top-right-radius: 3px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.08); color: #234B9E;">
+					ANTRIAN OBAT NON RACIKAN
+				</div>
+				<div class="list-bl" style="border: 1px solid #ccc; border-top: none; overflow: hidden; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.08);">
+					<ul style="margin: 15px; text-shadow: 0 0 2px rgba(0,0,0,.08);" id='paten_single'></ul>
+				</div>
+			</div>
+
+			<div class="bottom-right" style="padding: 5px;">
+				<div class="list-header-br" style="border: 1px solid #ccc; border-bottom: none; text-align: center; padding: 12px; font-family: 'Circular Std Bold'; font-size: 18px; border-top-left-radius: 3px; border-top-right-radius: 3px; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,.08); color: #234B9E;">
+					ANTRIAN OBAT RACIKAN
+				</div>
+				<div class="list-br" style="border: 1px solid #ccc; border-top: none; overflow: hidden; border-bottom-left-radius: 3px; border-bottom-right-radius: 3px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.08);">
+					<ul style="margin: 15px; text-shadow: 0 0 2px rgba(0,0,0,.08);" id='racik_single'></ul>
+				</div>
+			</div>
+
+		</div>
+	</div>
+	<div class="bottom">
+		<style>
+			/* Marquee */
+			ul.marquee {
+				/* required styles */
+				display: block;
+				padding: 0;
+				margin: 5px;
+				list-style: none;
+				line-height: 1;
+				position: relative;
+				overflow: hidden;
+				/* optional styles for appearance */
+				height: 40px; /* height should be included to reserve visual space for the marquee */
+				background: #fff;
+				border: 1px solid #ccc;
+				border-radius: 3px;
+				box-shadow: 0 2px 2px rgba(0,0,0,.08);
+			}
+
+			ul.marquee li {
+				/* required styles */
+				position: absolute;
+				top: -999em;
+				left: 0;
+				display: block;
+				white-space: nowrap; /* keep all text on a single line */
+				/* optional styles for appearance */
+				color: #244CA0;
+				font-family: 'Circular Std Medium';
+				font-size: 1.4rem;
+				padding: 10px;
+				text-shadow: 0 0 2px rgba(0,0,0,.08);
+			}
+		</style>
+		<ul id="marquee" class="marquee">
+      <li>{VF_RUNTEXT}</li>
+		</ul>
+	</div>
+
+</div>
+<!-- end vf_plasma_single_antrian_new.html -->

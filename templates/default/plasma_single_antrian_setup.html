@@ -1,0 +1,241 @@
+<!-- START plasma_single_antrian_setup.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('.combobox').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<style>
+	[hidden] {
+		display: none;
+	}
+</style>
+
+<script>
+	function addHandler() {
+		let html = $('#row-template')[0].innerHTML.trim();
+		let temp_id = Math.floor(Math.random()*(999-100+1)+100);
+		html = html.replaceAll('{psaid}', temp_id);
+		html = html.replaceAll('{no}', parseInt($('#table-data > tbody > tr:last td:first').html()) + 1 || 1);
+		$('#table-data .no-data').remove();
+		$('#table-data > tbody').append(html);
+		$('.combobox').select2({
+			dropdownPosition: 'below',
+		});
+	}
+
+	function editHandler(psaid) {
+		let row = $('#row-'+psaid);
+		row.find(`label.name, label.did`).hide();
+		row.find(`div.name, div.did`).show();
+		row.find(`#btne`).hide();
+		row.find(`#btns`).show();
+	}
+
+	async function saveHandler(psaid) {
+		let row = $('#row-'+psaid);
+		let payload = {
+			temp_psaid: psaid,
+			psaid: row.find('#psaid').val(),
+			name: row.find('#name').val(),
+			did: row.find('#did').val(),
+		};
+
+		let action = await saveDataAction([ payload ]);
+
+		if (action.success) {
+			action.data.forEach(function (val) {
+				row.attr('id', 'row-' + val.new_psaid);
+				row.find('#psaid').val(val.new_psaid);
+				row.find('#btne').off('click').on('click', function () {
+					editHandler(val.new_psaid.toString());
+				});
+				row.find('#btns').off('click').on('click', function () {
+					saveHandler(val.new_psaid.toString());
+				});
+				row.find('#btnd').off('click').on('click', function () {
+					deleteHandler(val.new_psaid.toString());
+				});
+			});
+			row.find(`label.name`).html(payload.name);
+			row.find(`label.did`).html(row.find('#did option:selected').text());
+			row.find(`label.name, label.did`).show();
+			row.find(`div.name, div.did`).hide();
+			row.find(`#btns`).hide();
+			row.find(`#btne`).show();
+		}
+	}
+
+	async function saveDataAction (payload) {
+		let success = false;
+		let data;
+		Swal.fire ({
+			title: 'Saving Data',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		await $.ajax({
+			url: 'index.php?mod=plasma_socket_nh&cmd=act_plasma_single_antrian_setup',
+			data: { payload },
+			type: 'post',
+			dataType: 'json',
+		}).done(function (res) {
+			success = res.success;
+			data = res.data;
+			Swal.fire({
+				icon: res.success ? 'success' : 'error',
+				title: res.message,
+			});
+		}).fail(function (res) {
+			Swal.fire({
+				icon: 'error',
+				title: res.responseText || 'Something wrong while retrieving the data!',
+			});
+		});
+
+		return { success, data };
+	}
+
+	async function deleteHandler(psaid) {
+		if (!confirm('Apakah anda yakin akan menghapus data ini?')) {
+			return false;
+		}
+
+		let row = $('#row-'+psaid);
+		if (row.find('#psaid').val() == '') {
+			row.remove();
+			return true;
+		}
+
+		let action = await saveDataAction({ action: 'delete', psaid });
+
+		if (action.success) {
+			row.remove();
+			return true;
+		}
+
+		return false;
+	}
+
+	async function submitHandler() {
+		let rows = $('#table-data > tbody tr');
+		let payload = [];
+		rows.each(function () {
+			let row = $(this);
+			payload.push({
+				temp_psaid: null,
+				psaid: row.find('#psaid').val(),
+				name: row.find('#name').val(),
+				did: row.find('#did').val(),
+			});
+		});
+
+		let action = await saveDataAction(payload);
+
+		if (action.success) {
+			window.location.reload();
+		}
+	}
+</script>
+
+<div class="general-container">
+	<form method="get" action="#" class="forms">
+		<header>{{Masterdata Plasma Single Antrian}}</header>
+		<table width="100%" class="typ1" id="table-data">
+			<thead>
+				<tr>
+					<th>{{No}}</th>
+					<th width="40%">{{Nama Plasma}}</th>
+					<th width="40%">{{Departemen}}</th>
+					<th width="20%" style="text-align: center !important;">
+						<input class="btn btn-primary" type="button" name="btna"  value="{{Tambah}}" onClick="addHandler();" />
+					</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr id="row-{psaid}">
+					<td align="center">{no}</td>
+					<td>
+						<input type="hidden" id="psaid" value="{psaid}" />
+						<label class="name">
+							{nama_plasma}
+						</label>
+						<div class="name" hidden>
+							<input type="text" class="textbox" id="name" value="{nama_plasma}" />
+						</div>
+					</td>
+					<td>
+						<label class="did">
+							{department}
+						</label>
+						<div class="did" hidden>{CB_DID}</div>
+					</td>
+					<td align="center">
+						<input class="btn btn-default" type="button" id="btne" name="btne" value="{{Edit}}" onClick="editHandler('{psaid}');" />
+						<input class="btn btn-primary" hidden type="button" id="btns" name="btns" value="{{Simpan}}" onClick="saveHandler('{psaid}');" />
+						<input class="btn btn-danger" type="button" id="btnd" name="btnd" value="{{Hapus}}" onClick="deleteHandler('{psaid}');" />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<footer>
+			<input class="btn btn-primary" type="button" id="btnsa" name="btnsa" value="{{Simpan Semua}}" onClick="submitHandler();" />
+		</footer>
+	</form>
+</div>
+
+<template id="row-template">
+	<tr id="row-{psaid}">
+		<td align="center">{no}</td>
+		<td>
+			<input type="hidden" id="psaid" value="" />
+			<label class="name"></label>
+			<div class="name">
+				<input type="text" class="textbox" id="name" value="" />
+			</div>
+		</td>
+		<td>
+			<label class="did"></label>
+			<div class="did">{CB_DID}</div>
+		</td>
+		<td align="center">
+			<input class="btn btn-default" type="button" hidden id="btne" name="btne" value="{{Edit}}" onClick="editHandler('{psaid}');" />
+			<input class="btn btn-primary" type="button" id="btns" name="btns" value="{{Simpan}}" onClick="saveHandler('{psaid}');" />
+			<input class="btn btn-danger" type="button" id="btnd" name="btnd" value="{{Hapus}}" onClick="deleteHandler('{psaid}');" />
+		</td>
+	</tr>
+</template>
+<!-- END plasma_single_antrian_setup.html -->
