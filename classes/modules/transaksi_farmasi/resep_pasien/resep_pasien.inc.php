@@ -9921,7 +9921,7 @@ class resep_pasien extends transaksi_farmasi
    
 		$list_gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='gudang_op'");
  		$list_gudang = str_replace(';',',',$list_gudang);
-		$sql = "SELECT otoritas_d,kode_otoritas_d FROM mst_otoritas_d WHERE 1=1 AND kode_otoritas_d IN($list_gudang)  ORDER BY kode_otoritas_d, is_apotek DESC";
+		$sql = "SELECT otoritas_d,kode_otoritas_d FROM mst_otoritas_d WHERE 1=1 AND (kode_otoritas_d IN($list_gudang) OR kode_otoritas_d = 19 /*FMR*/)  ORDER BY kode_otoritas_d, is_apotek DESC";
     $rs = $base->dbquery($sql);
 
 		$sqld = "SELECT name_formal,did FROM department WHERE is_dept_list IN ('2','3') ORDER BY name_formal ASC";
@@ -11125,10 +11125,12 @@ class resep_pasien extends transaksi_farmasi
   $pid = $_SESSION['userdata']->pid;
   $html = "";
   
-  if($gudang == "" || $gudang=='undefined' || $gudang=='null')
+   if($gudang == "" || $gudang=='undefined' || $gudang=='null')
   {
     $gudang = "";
   }
+
+	
   
   if($mode!="" && $mode=='edit_resep')
   { 
@@ -11136,11 +11138,11 @@ class resep_pasien extends transaksi_farmasi
     if(!$kode_gk){
       if($asal=="Rawat Inap")
       {
-        $opsi = 'gudang_ip';
+        $opsi = 'gudang_ip_default';
         $gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='$opsi'");
       }
       else{
-        $opsi = 'gudang_op';
+        $opsi = 'gudang_op_default';
         $gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='$opsi'");
       }
     }else $gudang = $kode_gk;
@@ -11148,11 +11150,11 @@ class resep_pasien extends transaksi_farmasi
   else{
       if($asal=="Rawat Inap" || $tipe_rawat == 'ip')
       {
-        $opsi = 'gudang_ip';
+        $opsi = 'gudang_ip_default';
         $gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='$opsi'");
       }
       else{
-        $opsi = 'gudang_op';
+        $opsi = 'gudang_op_default';
         $gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='$opsi'");
       }
   }
@@ -11221,6 +11223,8 @@ class resep_pasien extends transaksi_farmasi
       $hasil .= $arr[$i];
     }
   }
+	if($asal == 'Rawat Jalan') $qadd .= "19,"; #FMR
+
   $qadd .= "0)";
   //$qadd = ' AND kode_otoritas_d in (78)'  ;
 //	echo $gudang ." - ".$hasil;die(); 
