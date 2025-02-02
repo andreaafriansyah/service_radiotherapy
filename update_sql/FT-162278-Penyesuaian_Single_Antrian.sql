@@ -3,6 +3,7 @@ CREATE TABLE plasma_single_antrian (
 	psaid serial4 NOT NULL,
 	name varchar NULL,
 	did int4 NULL,
+	is_active bool DEFAULT true NOT NULL,
 	CONSTRAINT plasma_single_antrian_pk PRIMARY KEY (psaid)
 );
 
@@ -14,20 +15,42 @@ INSERT INTO plasma_single_antrian ("name", did) VALUES('Laboratorium', 15);
 INSERT INTO plasma_single_antrian ("name", did) VALUES('Radiologi', 16);
 INSERT INTO plasma_single_antrian ("name", did) VALUES('Rehabilitasi Medik', 23);
 
+-- plasma_single_antrian_loket definition
+CREATE TABLE plasma_single_antrian_loket (
+	psalid serial4 NOT NULL,
+	psaid int4 NOT NULL,
+	name varchar NOT NULL,
+	code varchar(1) NOT NULL,
+	create_time timestamp DEFAULT now() NULL,
+	create_id int4 NULL,
+	modify_time timestamp NULL,
+	modify_id int4 NULL,
+	is_active bool DEFAULT true NULL,
+	CONSTRAINT plasma_single_antrian_loket_pk PRIMARY KEY (psalid),
+	CONSTRAINT plasma_single_antrian_loket_unique UNIQUE (psaid, name)
+);
+
+-- plasma_single_antrian_loket foreign keys
+ALTER TABLE plasma_single_antrian_loket ADD CONSTRAINT plasma_single_antrian_loket_plasma_single_antrian_fk FOREIGN KEY (psaid) REFERENCES plasma_single_antrian(psaid);
+
 -- plasma_single_antrian_checkin definition
 CREATE TABLE plasma_single_antrian_checkin (
 	psacid serial4 NOT NULL,
 	psaid int4 NULL,
+	psalid int4 NULL,
 	regpid int4 NULL,
 	single_antrian varchar NULL,
 	create_time timestamp DEFAULT now() NULL,
 	checkin_time timestamp DEFAULT now() NULL,
 	upcall_time timestamp NULL,
+	upcall_id int4 NULL,
+	other_data jsonb NULL,
 	CONSTRAINT plasma_single_antrian_checkin_pk PRIMARY KEY (psacid)
 );
 
 -- plasma_single_antrian_checkin foreign keys
 ALTER TABLE plasma_single_antrian_checkin ADD CONSTRAINT plasma_single_antrian_checkin_plasma_single_antrian_fk FOREIGN KEY (psaid) REFERENCES plasma_single_antrian(psaid);
+ALTER TABLE plasma_single_antrian_checkin ADD CONSTRAINT plasma_single_antrian_checkin_plasma_single_antrian_loket_fk FOREIGN KEY (psalid) REFERENCES plasma_single_antrian_loket(psalid);
 ALTER TABLE plasma_single_antrian_checkin ADD CONSTRAINT plasma_single_antrian_checkin_regpatient_fk FOREIGN KEY (regpid) REFERENCES regpatient(regpid);
 
 -- FUNCTION get_next_single_antrian

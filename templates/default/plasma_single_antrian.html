@@ -49,6 +49,10 @@ $(document).ready(function () {
 	});
 	$('#text_barcode').keyup(setupTextBarcode);
 	$('#text_barcode').focus();
+
+	$('#btn_plasma').off('click').on('click', function () {
+		popFullScreen2('plasma.php?mod=plasma_socket_noauth&cmd=plasma_eksternal_single_antrian&drf=p&psaid={PSAID}');
+	});
 });
 
 function setupTextBarcode(e) {
@@ -96,7 +100,6 @@ async function checkInHandler(single_antrian) {
     message = message || 'Something wrong while retrieving the data!';
   }
 
-  debugger;
   await Swal.fire({
 		icon: success ? 'info' : 'error',
 		title: message,
@@ -129,7 +132,8 @@ async function checkInHandler(single_antrian) {
 					</div>
 				</fieldset>
 			</div>
-			<input class="btn btn-primary" type="submit" name="btn_submit" value="{{Buka}}"  />
+			<input class="btn btn-default" type="button" id="btn_plasma" name="btn_plasma" value="{{Plasma}}"  />
+			<input class="btn btn-primary" type="submit" id="btn_submit" name="btn_submit" value="{{Buka}}"  />
 		</footer>
 	</form>
 </div>

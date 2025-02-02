@@ -44,8 +44,8 @@ class ant_farmasi extends Modules
 			$tpl = $base->_get_tpl('plasmaforuser.html');
 		} else {
 			$tpl = $base->_get_tpl('plasmauser_new.html');
-			$tpl->defineDynamicBlock(array('row', 'row2', 'row3'));
 		}
+		$tpl->defineDynamicBlock(array('row', 'row2', 'row3'));
 
 		/*
 		if ($this->get_var('is_bpjs') == 't') {
@@ -91,9 +91,9 @@ class ant_farmasi extends Modules
 			$tpl->assign(array(
 				'row3' => '<div class="frame3" id="reseplist"></div>',
 			));
-			$tpl->assignDynamic('row', 'flag_antrian', 'A');
+			$tpl->assignDynamic('row', array( 'flag_antrian' => 'A' ));
 			$tpl->parseConcatDynamic('row');
-			$tpl->assignDynamic('row2', 'flag_antrian', 'B');
+			$tpl->assignDynamic('row2', array( 'flag_antrian' => 'B' ));
 			$tpl->parseConcatDynamic('row2');
 			$size_umum = '50%';
 			$dispumum = '';
@@ -570,6 +570,7 @@ class ant_farmasi extends Modules
 
 	function sub_get_pasien($base)/*{{{*/
 	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$plasma = $this->get_var('plasma');
 		$flag_antrian = $this->get_var('flag_antrian');
 		$is_racikan = $this->get_var('is_racikan');
@@ -588,17 +589,35 @@ class ant_farmasi extends Modules
 			}
 		}
 
-		$addWHERE = "";
+		$addWHERE = $addHAVING = $addFROM = $addORDER = $addGROUP = "";
 		if (in_array($flag_antrian, array('A', 'B', 'C'))) {
 			$addWHERE .= " AND a.flag_antrian = '$flag_antrian'";
+			$addFROM = "FROM transaksi a";
+			$addORDER = "ORDER BY no_antrian";
+		} else {
+			if ($flag_antrian == 'NR') {
+				$addHAVING .= " AND (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) <= 0";
+			} else if ($flag_antrian == 'R') {
+				$addHAVING .= " AND (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) > 0";
+			}
+			$addFROM = "FROM plasma_single_antrian_checkin x
+				INNER JOIN LATERAL jsonb_array_elements_text(x.other_data) id ON TRUE
+				INNER JOIN transaksi a ON a.kode_trans = id::int4 ";
+			$addGROUP = ", x.psacid";
+			$addORDER = " ORDER BY (CASE 
+					WHEN LEFT(x.single_antrian, 1) IN ('A','B') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('A','B') ORDER BY x.create_time) - 1.1
+					WHEN LEFT(x.single_antrian, 1) IN ('C') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('C') ORDER BY x.create_time)-1) / 3)
+				END)";
 		}
 		$sql = "SELECT no_resep,  estimasi_waktu, telah_diserahkan, b.name_real AS dokter, pid_pemroses,pid_selesai_proses,
 					   a.nama_pasien, a.kode_trans, a.no_antrian, c.pid, c.regpid, 
 					   to_char(a.waktu_pemrosesan,'yyyy-mm-dd hh24:mi:ss') as waktu_pemrosesan, a.plasmoid ,a.flag_antrian  
 						 , c.single_antrian
-				FROM transaksi a 
+						 , (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) > 0 AS is_racik
+				{$addFROM}
 				LEFT JOIN person b ON(b.pid=a.kode_dr)
 				LEFT JOIN regpatient c ON(c.regpid=a.noreg) 
+				LEFT JOIN transaksi_d g ON a.kode_trans = g.kode_trans
 				WHERE c.is_inpatient = 'f' AND telah_diserahkan IN (1,2,3,4) 
 				AND a.no_antrian IS NOT NULL 
 				AND a.flag_antrian IS NOT NULL
@@ -609,7 +628,9 @@ class ant_farmasi extends Modules
                 AND a.isshow_antrian = 't' 
                 AND a.pid_selesai_proses is null
                 $addsql
-				ORDER BY a.no_antrian ASC --limit 5";
+				GROUP BY a.kode_trans, b.pid, c.regpid {$addGROUP}
+				HAVING 1=1 {$addHAVING}
+        {$addORDER}";
 				//telah_diserahkan IN (1,2) AND date('".date('d-m-Y')."') 
 		$rs  = $base->dbquery($sql);
 		$count_row = $rs->recordcount();
@@ -693,13 +714,25 @@ class ant_farmasi extends Modules
     $date_now = date('d-m-Y');
 
 		// if($this->S['userdata']->pid==1)$base->db->debug=true;
-		$addWHERE = $addHAVING = "";
+		$addWHERE = $addHAVING = $addFROM = $addORDER = $addGROUP = "";
 		if (in_array($flag_antrian, array('A', 'B', 'C'))) {
 			$addWHERE .= " AND a.flag_antrian = '$flag_antrian'";
-		} else if ($flag_antrian == 'NR') {
-			$addHAVING .= " AND (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) <= 0";
-		} else if ($flag_antrian == 'R') {
-			$addHAVING .= " AND (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) > 0";
+			$addFROM = "FROM transaksi a ";
+			$addORDER = "ORDER BY no_antrian";
+		} else {
+			if ($flag_antrian == 'NR') {
+				$addHAVING .= " AND (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) <= 0";
+			} else if ($flag_antrian == 'R') {
+				$addHAVING .= " AND (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) > 0";
+			}
+			$addFROM = "FROM plasma_single_antrian_checkin x
+				INNER JOIN LATERAL jsonb_array_elements_text(x.other_data) id ON TRUE
+				INNER JOIN transaksi a ON a.kode_trans = id::int4 ";
+			$addGROUP = ", x.psacid";
+			$addORDER = " ORDER BY (CASE 
+					WHEN LEFT(x.single_antrian, 1) IN ('A','B') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('A','B') ORDER BY x.create_time) - 1.1
+					WHEN LEFT(x.single_antrian, 1) IN ('C') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('C') ORDER BY x.create_time)-1) / 3)
+				END)";
 		}
     $sql = "SELECT no_resep, estimasi_waktu, telah_diserahkan, b.name_real AS dokter, pid_pemroses,
           pid_selesai_proses, a.nama_pasien, a.kode_trans, a.no_antrian, c.pid, c.regpid,
@@ -708,7 +741,7 @@ class ant_farmasi extends Modules
 					, (count(g.kode_trans_d) FILTER(WHERE g.kode_brg = 'OBT00000')) > 0 AS is_racik
           , TO_CHAR(MIN(f.bill_date), 'yyyy-mm-dd hh24:mi:ss') AS waktu_billing
 					, c.single_antrian
-        FROM transaksi a
+				{$addFROM}
         LEFT JOIN person b ON a.kode_dr = b.pid
         LEFT JOIN regpatient c ON a.noreg = c.regpid
         LEFT JOIN person d ON c.pid = d.pid
@@ -728,9 +761,9 @@ class ant_farmasi extends Modules
 				GROUP BY no_resep, estimasi_waktu, telah_diserahkan, b.name_real, pid_pemroses,
           pid_selesai_proses, a.nama_pasien, a.kode_trans, a.no_antrian, c.pid, c.regpid,
           TO_CHAR(a.waktu_pemrosesan, 'yyyy-mm-dd hh24:mi:ss'), a.plasmoid,
-          a.flag_antrian, a.no_resep, a.is_send_wa, d.notif_wa
+          a.flag_antrian, a.no_resep, a.is_send_wa, d.notif_wa {$addGROUP}
 				HAVING 1=1 {$addHAVING}
-        ORDER BY no_antrian";
+        {$addORDER}";
     $rs  = $base->dbquery($sql);
 
     $no = 1;

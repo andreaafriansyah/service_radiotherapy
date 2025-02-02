@@ -1091,7 +1091,9 @@ class plasma extends Modules
             $weekday = 6;
         }
 
-        $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
+				$local_addr = explode(' ', exec('hostname -I'))[0];
+				$ipnodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
+				$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ipnodejs}'");
 
         $this->info_rs($base,$tpl);
 
@@ -1189,7 +1191,11 @@ class plasma extends Modules
 				'CB_DID' => $cb_did,
 			));
 
-			$sql = "SELECT a.*, b.name_formal FROM plasma_single_antrian a, department b WHERE a.did = b.did ORDER BY a.psaid";
+			$sql = "SELECT a.*, b.name_formal, string_agg(c.code||' - '||c.name, '<br />' ORDER BY c.code) AS loket FROM plasma_single_antrian a
+				INNER JOIN department b ON a.did = b.did
+				LEFT JOIN plasma_single_antrian_loket c ON a.psaid = c.psaid AND c.is_active IS TRUE
+				GROUP BY a.psaid, b.did
+				ORDER BY a.psaid";
 			$rs = $base->dbQuery($sql);
 
 			$tpl->defineDynamicBlock(array('row'));
@@ -1208,6 +1214,9 @@ class plasma extends Modules
 					'psaid' => $rs->fields['psaid'],
 					'nama_plasma' => $rs->fields['name'],
 					'department' => $rs->fields['name_formal'],
+					'status' => $rs->fields['is_active'] == 't' ? 'Disable' : 'Enable',
+					'status_class' => $rs->fields['is_active'] == 't' ? 'danger' : 'success',
+					'loket' => $rs->fields['loket'],
 					'CB_DID' => $cb_did,
 				));
 				$tpl->parseConcatDynamic('row');
@@ -1222,7 +1231,7 @@ class plasma extends Modules
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$payload = $this->get_var('payload', array());
 
-			if ($payload['action'] == 'delete') return $this->sub_delete_plasma_single_antrian_setup($base, $payload['psaid']);
+			if ($payload['action'] == 'act_status') return $this->sub_act_status_plasma_single_antrian_setup($base, $payload['psaid']);
 
 			$base->db->beginTrans();
 			$ok = true;
@@ -1277,21 +1286,21 @@ class plasma extends Modules
 			die();
 		} /*}}}*/
 
-		function sub_delete_plasma_single_antrian_setup ($base, $psaid) /*{{{*/
+		function sub_act_status_plasma_single_antrian_setup ($base, $psaid) /*{{{*/
 		{
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$base->db->beginTrans();
 
-			$ok = $base->db->Execute("DELETE FROM plasma_single_antrian WHERE psaid = ?", array($psaid));
+			$ok = $base->db->Execute("UPDATE plasma_single_antrian SET is_active = NOT(is_active) WHERE psaid = ?", array($psaid));
 
 			if (!$ok || $base->db->debug) {
 				$msg = $base->db->ErrorMsg();
 				$base->db->rollbackTrans();
 				if ($base->db->debug) die('DEBUG: '.$msg);
-				$msg = "Data gagal dihapus!\n$msg";
+				$msg = "Status gagal diupdate!\n$msg";
 			} else {
 				$base->db->commitTrans();
-				$msg = "Data berhasil dihapus!";
+				$msg = "Status berhasil diupdate!";
 			}
 
 			header('Content-Type: application/json');
@@ -1303,12 +1312,101 @@ class plasma extends Modules
 			die();
 		} /*}}}*/
 
+		function sub_plasma_single_antrian_loket_setup ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$tpl = $base->_get_tpl('plasma_single_antrian_loket_setup.html');
+			$psaid = $this->get_var('psaid', '', 'int');
+
+			$sql = "SELECT a.* FROM plasma_single_antrian a WHERE a.psaid = {$psaid}";
+			$rs = $base->dbQuery($sql);
+
+			$tpl->assign(array(
+				'PSAID' => $psaid,
+				'TITLE' => $base->getLang('Loket Plasma '.$rs->fields['name']),
+			));
+
+			$sql = "SELECT a.* FROM plasma_single_antrian_loket a WHERE a.psaid = {$psaid}";
+			$rs = $base->dbQuery($sql);
+
+			$tpl->defineDynamicBlock(array('row'));
+			if ($rs->EOF) {
+				$tpl->assign('row', '');
+			}
+
+			$i = 1;
+			while (!$rs->EOF) {
+				$tpl->assignDynamic('row', array(
+					'no' => $i++,
+					'psalid' => $rs->fields['psalid'],
+					'name' => $rs->fields['name'],
+					'code' => $rs->fields['code'],
+					'is_active' => $rs->fields['is_active'],
+					'is_active_check' => $rs->fields['is_active'] == 't' ? 'checked' : '',
+				));
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}
+
+			$this->tpl = $tpl;
+		} /*}}}*/
+
+		function sub_act_plasma_single_antrian_loket_setup ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$base->db->beginTrans();
+			$psaid = $this->get_var('psaid', '', 'int');
+			$psalid_arr = $this->get_var('psalid', array(), 'txt');
+			$name_arr = $this->get_var('name', array(), 'txt');
+			$code_arr = $this->get_var('code', array(), 'txt');
+			$is_active_arr = $this->get_var('is_active', array(), 'txt');
+			$user_id = $this->S['userdata']->pid;
+
+			foreach ((array) $psalid_arr as $i => $psalid) {
+				$addSQL = (!empty($psalid)) ? "psalid = {$psalid}" : "1=2";
+				$rs = $base->dbQuery("SELECT * FROM plasma_single_antrian_loket WHERE {$addSQL}");
+
+				$record = array(
+					'psaid' => $psaid,
+					'name' => $name_arr[$i],
+					'code' => $code_arr[$i],
+					'is_active' => $is_active_arr[$i],
+				);
+				if ($rs->EOF) {
+					$record['modify_time'] = 'now()';
+					$record['modify_id'] = $user_id;
+					$sql = $base->db->GetInsertSQL($rs, $record);
+				} else {
+					$record['create_time'] = 'now()';
+					$record['create_id'] = $user_id;
+					$sql = $base->db->GetUpdateSQL($rs, $record, true);
+				}
+				$ok = $base->dbQuery($sql);
+			}
+
+			if (!$ok || $base->db->debug) {
+				$msg = $base->db->ErrorMsg();
+				$base->db->rollbackTrans();
+				if ($base->db->debug) die('DEBUG: '.$msg);
+				$msg = "Data gagal disimpan!\n$msg";
+			} else {
+				$base->db->commitTrans();
+				$msg = "Data berhasil disimpan!";
+			}
+
+			die('<script>
+				alert("'.$msg.'");
+				window.location.reload();
+				window.close();
+			</script>');
+		} /*}}}*/
+
 		function sub_plasma_single_antrian ($base) /*{{{*/
 		{
 			$tpl = $base->_get_tpl('plasma_single_antrian.html');
 			$psaid = $this->get_var('psaid', '', 'int');
 
-			$sql = "SELECT a.name, a.psaid FROM plasma_single_antrian a ORDER BY a.name";
+			$sql = "SELECT a.name, a.psaid FROM plasma_single_antrian a WHERE a.is_active IS TRUE ORDER BY a.name";
 			$rs = $base->dbQuery($sql);
 			$cb_psaid = $rs->getMenu2('psaid', $psaid, true, false, 0, 'class="combobox" id="psaid"');
 
@@ -1333,9 +1431,27 @@ class plasma extends Modules
 			$sql = "SELECT a.* FROM plasma_single_antrian a WHERE a.psaid = {$psaid}";
 			$rs = $base->dbQuery($sql);
 
+			$sql_loket = "SELECT a.* FROM plasma_single_antrian_loket a WHERE a.is_active IS TRUE AND a.psaid = {$psaid}";
+			$rs_loket = $base->dbQuery($sql_loket);
+			if ($rs_loket->EOF) {
+				echo '<script>alert("Setup Loket Tidak Ditemukan!");</script>';
+				return '';
+			}
+
+			$loket_count = $rs_loket->RecordCount();
 			$tpl->assign(array(
 				'TITLE' => $base->getLang('Antrian '.$rs->fields['name']),
+				'LOKET_COUNT' => $loket_count,
 			));
+
+			$tpl->defineDynamicBlock(array('row_loket'));
+			while (!$rs_loket->EOF) {
+				$tpl->assignDynamic('row_loket', array(
+					'loket' => $rs_loket->fields['name'],
+				));
+				$tpl->parseConcatDynamic('row_loket');
+				$rs_loket->moveNext();
+			}
 
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
 			$sql = "SELECT a.*, COALESCE(c.name_real, b.nama_bebas) AS nama_pasien, (CASE
@@ -1351,8 +1467,8 @@ class plasma extends Modules
 					AND date(a.create_time) = date('2025-01-30')
 					AND a.psaid = {$psaid}
 				ORDER BY (CASE 
-					WHEN LEFT(a.single_antrian, 1) IN ('A','B') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('A','B') ORDER BY a.create_time) - 0.1
-					WHEN LEFT(a.single_antrian, 1) IN ('C') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('C') ORDER BY a.create_time)-1) / 3)
+					WHEN LEFT(a.single_antrian, 1) IN ('A','B') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('A','B') ORDER BY a.create_time) - 1.1 -- ganti antara 1.1 dan 0.1 untuk ubah rasio duluan
+					WHEN LEFT(a.single_antrian, 1) IN ('C') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('C') ORDER BY a.create_time)-1) / 3) -- ubah 3 untuk ganti rasio perbandingan
 				END)";
 			$rs = $base->dbQuery($sql);
 
@@ -1364,11 +1480,18 @@ class plasma extends Modules
 			}
 
 			while (!$rs->EOF) {
+				$td_function = '';
+				$rs_loket->moveFirst();
+				while (!$rs_loket->EOF) {
+					$td_function .= '<td>'.$rs_loket->fields['psalid'].'</td>';
+					$rs_loket->moveNext();
+				}
 				$tpl->assignDynamic('row', array(
 					'single_antrian' => $rs->fields['single_antrian'],
 					'nama_pasien' => $rs->fields['nama_pasien'],
 					'penjamin' => $rs->fields['penjamin'],
-					'render_data' => $rs->fields['psacid'].'|'.$rs->fields['upcall_time'],
+					'render_data' => $rs->fields['psacid'].'|'.$rs->fields['upcall_time'].'|'.$rs->fields['psalid'],
+					'td_function' => $td_function,
 				));
 				$tpl->parseConcatDynamic('row');
 				$rs->moveNext();
@@ -1390,12 +1513,15 @@ class plasma extends Modules
         die('Tidak Ditemukan Registrasi Hari Ini Dengan Nomor Antrian Tersebut!');
 			}
 
+			$other_data = $this->sub_checkin_rule($base, $psaid, $regpid);
+
 			$record = array(
 				'regpid' => $regpid,
 				'psaid' => $psaid,
 				'single_antrian' => $single_antrian,
 				'create_time' => 'now()',
 				'checkin_time' => 'now()',
+				'other_data' => $other_data,
 			);
 
 			$rs = $base->dbQuery("SELECT * FROM plasma_single_antrian_checkin WHERE 1=2");
@@ -1421,23 +1547,120 @@ class plasma extends Modules
 			die();
 		} /*}}}*/
 
+		function sub_checkin_rule ($base, $psaid, $regpid) /*{{{*/
+		{
+			$other_data = null;
+			$did = $base->dbGetOne("SELECT did FROM plasma_single_antrian WHERE psaid = $psaid");
+
+			if ($did == 57) {
+				$trans_obat = $base->dbGetOne("SELECT (CASE WHEN BOOL_OR(a.no_antrian IS NULL) THEN '2' ELSE json_agg(a.kode_trans)::TEXT END)
+					FROM plasma_single_antrian_checkin x
+					INNER JOIN LATERAL jsonb_array_elements_text(x.other_data) id ON TRUE
+					RIGHT JOIN transaksi a ON a.kode_trans = id::int4
+					WHERE a.tanggal::date = now()::date
+						AND x.psacid IS NULL
+						AND a.noreg = $regpid
+					LIMIT 1");
+
+				if ($trans_obat == '2') {
+					die('Status Resep Belum Dikonfirmasi, Silahkan Lanjutkan ke Bagian Kasir!');
+				}
+
+				if (empty($trans_obat)) {
+					die('Tidak Ditemukan Resep yang Perlu Ditunggu!');
+				}
+
+				$other_data = $trans_obat;
+			} else if ($did == 15 || $did == 16) {
+				if ($did == 15) {
+					$order_txt = 'Laboratorium';
+					$bill_id = $base->dbGetOne("SELECT (CASE
+							WHEN b.ifirm_id IS NOT NULL AND BOOL_OR(c.confirm_pid IS NULL) THEN '2'
+							WHEN b.ifirm_id IS NULL AND BOOL_OR(e.bpayid IS NULL) THEN '1'
+							ELSE json_agg(a.lodid)::TEXT
+						END)
+						FROM plasma_single_antrian_checkin x
+						INNER JOIN LATERAL jsonb_array_elements_text(x.other_data) id ON TRUE
+						RIGHT JOIN laboratory_order_chem_detail a ON a.lodid = id::int4
+						INNER JOIN laboratory_order_chem aa ON a.locid = aa.locid
+						INNER JOIN regpatient b ON aa.regpid = b.regpid
+						LEFT JOIN bill_patient_row c ON a.lodid = c.bill_id AND c.bphid = 4
+						LEFT JOIN bill_patient d ON c.bpid = d.bpid
+						LEFT JOIN bill_patient_payment e ON c.bpid = e.bpid
+						WHERE date(aa.order_date) = date(now())
+							AND x.psacid IS NULL
+							AND b.regpid = $regpid
+						GROUP BY b.regpid
+						LIMIT 1");
+				} else if ($did == 16) {
+					$order_txt = 'Radiologi';
+					$bill_id = $base->dbGetOne("SELECT (CASE
+							WHEN b.ifirm_id IS NOT NULL AND BOOL_OR(c.confirm_pid IS NULL) THEN '2'
+							WHEN b.ifirm_id IS NULL AND BOOL_OR(e.bpayid IS NULL) THEN '1'
+							ELSE json_agg(a.roid)::TEXT
+						END)
+						FROM plasma_single_antrian_checkin x
+						INNER JOIN LATERAL jsonb_array_elements_text(x.other_data) id ON TRUE
+						RIGHT JOIN radiologi_order a ON a.roid = id::int4
+						INNER JOIN radiologi_order_mst aa ON a.romid = aa.romid
+						INNER JOIN regpatient b ON aa.regpid = b.regpid
+						LEFT JOIN bill_patient_row c ON a.roid = c.bill_id AND c.bphid = 5
+						LEFT JOIN bill_patient d ON c.bpid = d.bpid
+						LEFT JOIN bill_patient_payment e ON c.bpid = e.bpid
+						WHERE date(aa.tgl_order) = date(now())
+							AND x.psacid IS NULL
+							AND b.regpid = $regpid
+						GROUP BY b.regpid
+						LIMIT 1");
+				}
+
+				if ($bill_id == '2') {
+					die('Status Order '.$order_txt.' Belum Dikonfirmasi Kasir/UPJ!');
+				}
+
+				if ($bill_id == '1') {
+					die('Status Order '.$order_txt.' Belum Dibayar, Silahkan Konfirmasi Ke Bagian Kasir!');
+				}
+
+				if (empty($bill_id)) {
+					die('Tidak Ditemukan Order '.$order_txt.' yang Perlu Ditunggu!');
+				}
+
+				$other_data = $bill_id;
+			}
+
+			return $other_data;
+		} /*}}}*/
+
 		function sub_upcall_single_antrian ($base) /*{{{*/
 		{
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$base->db->beginTrans();
 
 			$psacid = $this->get_var('psacid', '', 'int');
+			$psalid = $this->get_var('psalid', '', 'int');
 			$user_id = $this->S['userdata']->pid;
 
 			$record = array(
 				'upcall_id' => $user_id,
 				'upcall_time' => 'now()',
+				'psalid' => $psalid,
 			);
 
 			$rs = $base->dbQuery("SELECT * FROM plasma_single_antrian_checkin WHERE psacid = {$psacid}");
 			$sql = $base->db->GetUpdateSQL($rs, $record);
 
 			$ok = $base->dbQuery($sql);
+
+			$loket = $base->dbGetOne("SELECT name FROM plasma_single_antrian_loket WHERE psalid = {$psalid}");
+			$ip_nodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
+			$group = 'plasma.'.$rs->fields['psaid'];
+			$ws = $this::trigger_socket_single_antrian($ip_nodejs, array(
+				'group' => $group,
+				'single_antrian' => $rs->fields['single_antrian'],
+				'psacid' => $rs->fields['psacid'],
+				'loket' => $loket,
+			));
 
       if ($base->db->debug) {
         $base->db->rollbackTrans();
@@ -1457,6 +1680,70 @@ class plasma extends Modules
       ));
 			die();
 		} /*}}}*/
+
+		function sub_plasma_eksternal_single_antrian ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$tpl = $base->_get_tpl('plasma_eksternal_single_antrian.html');
+			$psaid = $this->get_var('psaid', '', 'int');
+
+			$sql = "SELECT a.* FROM plasma_single_antrian a WHERE a.psaid = {$psaid}";
+			$rs = $base->dbQuery($sql);
+
+			$local_addr = explode(' ', exec('hostname -I'))[0];
+			$ip_nodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
+			$ip_nodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ip_nodejs}'");
+			$tpl->assign(array(
+				'TITLE' => $base->getLang('Antrian '.$rs->fields['name']),
+				'RSNAME' => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'"),
+				'IPNODEJS' => $ip_nodejs,
+				'SOCKET_GROUP' => 'plasma.'.$psaid,
+			));
+
+			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+			$sql = "SELECT a.psacid, a.single_antrian, b.name AS loket
+				FROM plasma_single_antrian_checkin a
+				INNER JOIN plasma_single_antrian_loket b ON a.psalid = b.psalid
+				WHERE 1=1
+					AND date(a.create_time) = date(now())
+				ORDER BY a.upcall_time DESC";
+			$rs = $base->dbQuery($sql);
+			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+			$tpl->assign($rs->fields);
+
+			$tpl->defineDynamicBlock(array('row'));
+			if ($rs->EOF) {
+				$tpl->assign('row', '');
+			}
+
+			while (!$rs->EOF) {
+				$tpl->assignDynamic('row', $rs->fields);
+				$tpl->parseConcatDynamic('row');
+				$rs->moveNext();
+			}
+
+			$this->tpl = $tpl;
+		} /*}}}*/
+
+		public static function trigger_socket_single_antrian($ip_nodejs, $data) {
+			/* kirim data ke socket */
+			$url = $ip_nodejs.'/socket/trigger';
+			$payload = json_encode($data);
+			$session = curl_init($url);
+			curl_setopt($session, CURLOPT_HTTPHEADER, array(
+				'Content-Type: application/json',
+				'Content-Length: ' . strlen($payload))
+			);
+			curl_setopt($session, CURLOPT_RETURNTRANSFER, TRUE);
+			curl_setopt($session, CURLOPT_POST, 1);
+			curl_setopt($session,CURLOPT_CONNECTTIMEOUT,5); //Limit
+			curl_setopt($session,CURLOPT_TIMEOUT,5); //Limit
+			curl_setopt($session, CURLOPT_POSTFIELDS, $payload);
+			$response = curl_exec($session);
+
+			return $response;
+		}
 
 }
 ?>

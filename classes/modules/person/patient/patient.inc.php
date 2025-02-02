@@ -40929,7 +40929,6 @@ $tpl->assign(array(
 			"current_queue"    	=> $no_antrian,
 		);
 		$modRequest	= $this->mobileRequest($url, $json_data, false);
-		$this->myprint_r($modRequest);
 		if ($modRequest) {
 			return true;
 		}else{

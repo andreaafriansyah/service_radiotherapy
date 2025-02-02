@@ -71,19 +71,21 @@
 		let action = await saveDataAction([ payload ]);
 
 		if (action.success) {
-			action.data.forEach(function (val) {
-				row.attr('id', 'row-' + val.new_psaid);
-				row.find('#psaid').val(val.new_psaid);
-				row.find('#btne').off('click').on('click', function () {
-					editHandler(val.new_psaid.toString());
+			if (action.data) {
+				action.data.forEach(function (val) {
+					row.attr('id', 'row-' + val.new_psaid);
+					row.find('#psaid').val(val.new_psaid);
+					row.find('#btne').off('click').on('click', function () {
+						editHandler(val.new_psaid.toString());
+					});
+					row.find('#btns').off('click').on('click', function () {
+						saveHandler(val.new_psaid.toString());
+					});
+					row.find('#btnd').off('click').on('click', function () {
+						deleteHandler(val.new_psaid.toString());
+					});
 				});
-				row.find('#btns').off('click').on('click', function () {
-					saveHandler(val.new_psaid.toString());
-				});
-				row.find('#btnd').off('click').on('click', function () {
-					deleteHandler(val.new_psaid.toString());
-				});
-			});
+			}
 			row.find(`label.name`).html(payload.name);
 			row.find(`label.did`).html(row.find('#did option:selected').text());
 			row.find(`label.name, label.did`).show();
@@ -126,21 +128,19 @@
 		return { success, data };
 	}
 
-	async function deleteHandler(psaid) {
-		if (!confirm('Apakah anda yakin akan menghapus data ini?')) {
-			return false;
-		}
-
+	async function updateStatusHandler(psaid) {
 		let row = $('#row-'+psaid);
 		if (row.find('#psaid').val() == '') {
 			row.remove();
 			return true;
 		}
 
-		let action = await saveDataAction({ action: 'delete', psaid });
+		let action = await saveDataAction({ action: 'act_status', psaid });
 
 		if (action.success) {
-			row.remove();
+			let is_active = row.find('#btnd').val() == 'Enable';
+			row.find('#btnd').val(is_active ? 'Disable' : 'Enable');
+			row.find('#btnd').removeClass('btn-danger btn-primary').addClass(is_active ? 'btn-danger' : 'btn-success');
 			return true;
 		}
 
@@ -166,6 +166,10 @@
 			window.location.reload();
 		}
 	}
+
+	function loketHandler(psaid) {
+		NewWindow('index.php?mod=plasma_socket_nh&cmd=plasma_single_antrian_loket_setup&psaid='+psaid, 'loket-setup', 1000, 700);
+	}
 </script>
 
 <div class="general-container">
@@ -176,7 +180,8 @@
 				<tr>
 					<th>{{No}}</th>
 					<th width="40%">{{Nama Plasma}}</th>
-					<th width="40%">{{Departemen}}</th>
+					<th width="20%">{{Departemen}}</th>
+					<th width="20%">{{Loket}}</th>
 					<th width="20%" style="text-align: center !important;">
 						<input class="btn btn-primary" type="button" name="btna"  value="{{Tambah}}" onClick="addHandler();" />
 					</th>
@@ -201,10 +206,16 @@
 						</label>
 						<div class="did" hidden>{CB_DID}</div>
 					</td>
+					<td>
+						<label>
+							{loket}
+						</label>
+					</td>
 					<td align="center">
+						<input class="btn btn-default" type="button" id="btnl" name="btnl" value="{{Loket}}" onClick="loketHandler('{psaid}');" />
 						<input class="btn btn-default" type="button" id="btne" name="btne" value="{{Edit}}" onClick="editHandler('{psaid}');" />
 						<input class="btn btn-primary" hidden type="button" id="btns" name="btns" value="{{Simpan}}" onClick="saveHandler('{psaid}');" />
-						<input class="btn btn-danger" type="button" id="btnd" name="btnd" value="{{Hapus}}" onClick="deleteHandler('{psaid}');" />
+						<input class="btn btn-{status_class}" type="button" id="btnd" name="btnd" value="{status}" onClick="updateStatusHandler('{psaid}');" />
 					</td>
 				</tr>
 				<!-- END DYNAMIC BLOCK: row -->
@@ -231,7 +242,9 @@
 			<label class="did"></label>
 			<div class="did">{CB_DID}</div>
 		</td>
+		<td></td>
 		<td align="center">
+			<input class="btn btn-default" type="button" id="btnl" name="btnl" value="{{Loket}}" onClick="loketHandler('{psaid}');" />
 			<input class="btn btn-default" type="button" hidden id="btne" name="btne" value="{{Edit}}" onClick="editHandler('{psaid}');" />
 			<input class="btn btn-primary" type="button" id="btns" name="btns" value="{{Simpan}}" onClick="saveHandler('{psaid}');" />
 			<input class="btn btn-danger" type="button" id="btnd" name="btnd" value="{{Hapus}}" onClick="deleteHandler('{psaid}');" />

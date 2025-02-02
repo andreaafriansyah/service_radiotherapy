@@ -1,0 +1,232 @@
+<!-- START plasma_eksternal_single_antrian.html -->
+<style>
+@font-face {
+	font-family: 'Tw Cen MT';
+	src: url('assets/fonts/TwCenMT.ttf') format('truetype');
+	font-weight: normal;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Tw Cen MT';
+	src: url('assets/fonts/TwCenMTBold.ttf') format('truetype');
+	font-weight: bold;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Tw Cen MT';
+	src: url('assets/fonts/TwCenMTItalic.ttf') format('truetype');
+	font-weight: normal;
+	font-style: italic;
+}
+body, html {
+	font-family: 'Tw Cen MT' !important;
+	font-size: 1.5em;
+}
+marquee {
+	font-family: 'Tw Cen MT' !important;
+	padding: 4px;
+	position: absolute;
+	bottom: 0px;
+	background-color: #5B9AD4;
+}
+</style>
+<style>
+.kiosk-container {
+	background-color: #EDECEC !important;
+	background-image: none !important;
+}
+
+.kiosk-header {
+	padding: 48px;
+	margin-bottom: 14px;
+}
+
+.kiosk-content, .kiosk-footer {
+	border: none !important;
+}
+
+.kiosk-header .kiosk-title {
+	width: 100%;
+	padding: 12px 0px;
+	font-size: 2.5em;
+	letter-spacing: 8px;
+	text-transform: uppercase;
+	text-align: center;
+	background-color: #5B9AD4;
+}
+
+#content-container {
+	display: flex;
+	justify-content: space-between;
+	padding: 0px 48px;
+}
+
+.content-body {
+	width: 48%;
+	display: flex;
+	flex-direction: column;
+	background-color: #5B9AD4;
+}
+
+.data-header {
+	width: 100%;
+	font-size: 1.5em;
+	color: white;
+	display: flex;
+	justify-content: center;
+	padding: 8px 0px;
+	border: 6px solid white;
+	box-sizing: border-box;
+}
+
+.data-content {
+	width: 100%;
+	height: 600px;
+	border: 6px solid white;
+	box-sizing: border-box;
+	display: flex;
+	overflow: hidden;
+}
+
+#left-data {
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+	background-color: #D2DFEE;
+}
+
+#show-single-antrian {
+	font-size: 7em;
+}
+
+#show-loket {
+	font-size: 2.5em;
+}
+
+#right-data {
+	flex-direction: column;
+	background-color: #FFFFFF;
+}
+
+.done-list {
+	width: 100%;
+	display: grid;
+	grid-template-columns: auto auto;
+	grid-template-rows: auto auto;
+	gap: 4px;
+}
+
+.done-list:nth-child(odd) > div {
+	background-color: #D2DFEE;
+}
+
+.done-list:nth-child(even) > div {
+	background-color: #EBEFF6;
+}
+
+.done-list > div {
+	padding: 4px 0px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.kiosk-footer {
+	padding: 0px;
+}
+</style>
+
+<script>
+function initSocket() {
+	const NODE_URL = "{IPNODEJS}";
+	const initSocket = () => {
+	const socket = io(NODE_URL)
+		socket.on('connect_error', err => {
+			alert('Gagal menghubungkan ke socket.')
+		})
+		socket.on('connect', err => {
+			console.log('Connected.')
+		})
+		return socket
+	}
+
+	const socket = initSocket();
+
+	socket.on('socket.{SOCKET_GROUP}', function(data){
+		$('#row-psacid-'+data.psacid).remove();
+
+		$('#show-single-antrian').html(data.single_antrian);
+		$('#show-loket').html(data.loket);
+
+		let html = $($('#done-list-template').html());
+		html.attr('id', 'row-psacid-'+data.psacid);
+		html.find('.done-single-antrian').html(data.single_antrian);
+		html.find('.done-loket').html(data.loket);
+		$('#right-data').prepend(html[0].outerHTML);
+	});
+}
+
+$(document).ready(function () {
+	$('body').layout({
+		center__paneSelector: ".kiosk-container"
+	});
+
+	$('.kiosk-container').layout({
+			center__paneSelector: ".kiosk-content"
+		, north__paneSelector: ".kiosk-header"
+		, north__size: 194
+		, north__spacing_open: 0
+		, south__paneSelector: ".kiosk-footer"
+		, south__spacing_open: 0
+	});
+
+	initSocket();
+});
+</script>
+
+<div class="kiosk-container">
+
+	<div class="kiosk-header">
+		<div class="kiosk-title">{TITLE}</div>
+	</div>
+
+	<div class="kiosk-content">
+		<div id="content-container">
+			<div class="content-body" id="content-left">
+				<div class="data-header" id="left-header">
+					Nomor yang sedang dipanggil
+				</div>
+				<div class="data-content" id="left-data">
+					<div id="show-single-antrian">{single_antrian}</div>
+					<div id="show-loket">{loket}</div>
+				</div>
+			</div>
+			<div class="content-body" id="content-right">
+				<div class="data-header" id="right-header">
+					Nomor yang sudah dipanggil
+				</div>
+				<div class="data-content" id="right-data">
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<div class="done-list" id="row-psacid-{psacid}">
+						<div class="done-single-antrian">{single_antrian}</div>
+						<div class="done-loket">{loket}</div>
+					</div>
+					<!-- END DYNAMIC BLOCK: row -->
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div style="background-color: #036ca3" class="kiosk-footer">
+		<marquee>{RSNAME}</marquee>
+	</div>
+
+</div>
+
+<template id="done-list-template">
+	<div class="done-list">
+		<div class="done-single-antrian">X000</div>
+		<div class="done-loket">Loket X</div>
+	</div>
+</template>
+<!-- END plasma_eksternal_single_antrian.html -->

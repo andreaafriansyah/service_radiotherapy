@@ -41,6 +41,7 @@
 
 <link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
 <script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/lodash.min.js"></script>
 
 <script type="text/javascript">
   $(document).ready( function () {
@@ -58,6 +59,8 @@
       Q - SearchBuilder
     */
     
+		let loket_count = parseInt('{LOKET_COUNT}');
+		let target_loket = _.range(4, 4 + loket_count);
     let tableTarget = $('#table_target').DataTable({
       scrollY : '57vh',
       dom : 'Bfrti',
@@ -73,15 +76,22 @@
 			},
       columnDefs: [
 				{
-					targets: [3],
+					targets: [0],
+					visible: false,
+				},
+				{
+					targets: target_loket,
           render: function( data, type, row, meta ) {
-						let data_arr = data.split('|');
+						let psalid = data;
+						let data_arr = row[0].split('|');
 						let psacid = data_arr[0];
 						let upcall_time = data_arr[1];
+						let upcall_psalid = data_arr[2];
 						let html = $($('#tplBtnUpCall').html());
 						html.attr('data-psacid', psacid);
+						html.attr('data-psalid', psalid);
 						console.log({ data_arr, upcall_time });
-						if (upcall_time != '') html.removeClass('btn-default').addClass('btn-success');
+						if (upcall_time != '' && upcall_psalid == psalid) html.removeClass('btn-default').addClass('btn-success');
 						return html[0].outerHTML;
 					},
 				},
@@ -98,6 +108,7 @@
 	async function upCallHandler() {
 		let thisBtn = $(this);
 		let psacid = thisBtn.data('psacid');
+		let psalid = thisBtn.data('psalid');
 
 		Swal.fire ({
 			title: 'Memanggil',
@@ -111,7 +122,7 @@
 		try {
 			await $.ajax({
 				url: 'index.php?mod=plasma_socket_nh&cmd=upcall_single_antrian',
-				data: { psacid },
+				data: { psacid, psalid },
 				type: 'post',
 				dataType: 'json',
 			}).done(function (res) {
@@ -119,6 +130,7 @@
 				message = res.message;
 				if (res.success) {
 					message = `Pemanggilan Berhasil!`;
+					$(`.btnUpCall[data-psacid="${psacid}"`).removeClass('btn-success btn-default').addClass('btn-default');
 					thisBtn.removeClass('btn-default').addClass('btn-success');
 				} else {
 					message = `Pemanggilan Gagal!`;
@@ -137,6 +149,7 @@
 			title: message,
 			allowEnterKey: true,
 			allowEscapeKey: true,
+			timer: 1000,
 		});
 	}
 </script>
@@ -158,19 +171,23 @@
 		<table id="table_target" width="100%" class="typ1 strp">
 			<thead>
 				<tr>
-					<th>Nomor Pasien</th>
-					<th>Nama Pasien</th>
-					<th>Penjamin</th>
-					<th>Panggilan</th>
+					<th>Render Data (Do Not be Shown)</th>
+					<th width="15%">Nomor Pasien</th>
+					<th width="30%">Nama Pasien</th>
+					<th width="15%">Penjamin</th>
+					<!-- BEGIN DYNAMIC BLOCK: row_loket -->
+					<th>{loket}</th>
+					<!-- END DYNAMIC BLOCK: row_loket -->
 				</tr>
 			</thead>
 			<tbody>
 				<!-- BEGIN DYNAMIC BLOCK: row -->
 				<tr style="text-align: center;">
-					<td width="20%">{single_antrian}</td>
-					<td width="40%">{nama_pasien}</td>
-					<td width="20%">{penjamin}</td>
-					<td width="20%">{render_data}</td>
+					<td>{render_data}</td>
+					<td>{single_antrian}</td>
+					<td>{nama_pasien}</td>
+					<td>{penjamin}</td>
+					{td_function}
 				</tr>
 				<!-- END DYNAMIC BLOCK: row -->
 			</tbody>
