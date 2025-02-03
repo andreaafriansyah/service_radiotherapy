@@ -118,6 +118,7 @@ function viewprint()
         <thead align="center"> 
             <tr><th>{NO}</th>  
               <th>{TANGGAL}</th>
+						<th>{{Gudang}}</th>
             <th width="30%">{ITEM}</th>
             <th>{JUMLAH}</th>
             <th width="20%">{PENERIMA}</th>
@@ -132,6 +133,7 @@ function viewprint()
             <td>{VNO}</td>     
 
             <td nowrap="" align="center">{VTANGGAL}</td>
+            <td nowrap="" align="left">{VGUDANG}</td>
             <td nowrap="" align="left">&nbsp;{VSPB}</td>
             <td nowrap="" align="left">&nbsp;{VJUMLAH}</td>
             <td nowrap="" align="left">{VPENERIMA}</td>
@@ -144,7 +146,7 @@ function viewprint()
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>
         <tfoot>
-            <tr><td class="paging" colspan="9">{PREVNEXT}</td></tr>
+            <tr><td class="paging" colspan="10">{PREVNEXT}</td></tr>
         </tfoot>
     </table>
 
