@@ -448,7 +448,9 @@ Class report_rawat_inap extends report
 
 		$tpl->defineDynamicBlock(array('row'));
 
-		$no = 1;
+$page = $this->get_var('row', 0, 'int'); 
+$offset = $page  * $maxnum; 
+$no = $offset + 1;
 		while (!$rs->EOF) {
 			if ($rs->fields['ifirm_id'] == '') {
 				$rs->fields['lab_acc_upj_date'] = '';
