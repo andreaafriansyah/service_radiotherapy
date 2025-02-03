@@ -2696,6 +2696,8 @@ class report_company_bill extends report_keuangan
 					$total[3] += $jml[3];
 					$total[4] += $jml[4];			
 					$total[5] += $jml[5];
+
+					if($row['invoice_num'] != $pemicu_invoice){
 	                
 					                $name_all = $base->dbquery("SELECT c.pid			
 										                FROM bill_patient a, person b, regpatient c,
@@ -2713,6 +2715,9 @@ class report_company_bill extends report_keuangan
 									AND round(e.invoice_value - e.diskon_amount - coalesce(e.dp_reversed,0))<>0
 									AND f.invoice_num='".$row['invoice_num']."'
 									--AND f.gaaid=4199");
+					
+						$pemicu_invoice = $row['invoice_num'];
+					}
 									
 					$arr_regpid[] = $row['bpid'];
 					
