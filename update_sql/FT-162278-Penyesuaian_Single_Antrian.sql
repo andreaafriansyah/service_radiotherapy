@@ -66,11 +66,11 @@ DECLARE
 BEGIN
 	myifirm_bpjs := (SELECT string_to_array(data, ',') FROM configs_rs WHERE confname = 'ifirm_bpjs_new')::int4[];
 
-	mysingle_antrian_code := 'A';
+	mysingle_antrian_code := 'C'; -- UMUM
 	IF (myifirm_id IS NOT NULL AND myifirm_id <> ALL(myifirm_bpjs)) THEN
-		mysingle_antrian_code := 'B';
+		mysingle_antrian_code := 'A'; -- JAMINAN
 	ELSEIF (myifirm_id = ANY(myifirm_bpjs)) THEN
-		mysingle_antrian_code := 'C';
+		mysingle_antrian_code := 'B'; -- BPJS
 	END IF;
 
 	SELECT INTO mysingle_antrian LPAD((COALESCE(MAX(RIGHT(single_antrian, LENGTH(single_antrian) - 1)::INT), 0) + 1)::varchar, 3, '0')
@@ -78,9 +78,9 @@ BEGIN
 		WHERE is_inpatient <> 't' AND current_dept_nr <> 18
 			AND single_antrian IS NOT NULL
 			AND (CASE
-					WHEN mysingle_antrian_code = 'A' THEN ifirm_id IS NULL
-					WHEN mysingle_antrian_code = 'B' THEN ifirm_id IS NOT NULL AND ifirm_id <> ALL(myifirm_bpjs)
-					WHEN mysingle_antrian_code = 'C' THEN ifirm_id = ANY(myifirm_bpjs)
+					WHEN mysingle_antrian_code = 'A' THEN ifirm_id IS NOT NULL AND ifirm_id <> ALL(myifirm_bpjs)
+					WHEN mysingle_antrian_code = 'B' THEN ifirm_id = ANY(myifirm_bpjs)
+					WHEN mysingle_antrian_code = 'C' THEN ifirm_id IS NULL
 				END)
 			AND date(reg_date) = myreg_date;
 

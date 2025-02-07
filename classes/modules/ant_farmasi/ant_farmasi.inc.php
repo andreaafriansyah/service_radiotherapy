@@ -605,8 +605,8 @@ class ant_farmasi extends Modules
 				INNER JOIN transaksi a ON a.kode_trans = id::int4 ";
 			$addGROUP = ", x.psacid";
 			$addORDER = " ORDER BY (CASE 
-					WHEN LEFT(x.single_antrian, 1) IN ('A','B') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('A','B') ORDER BY x.create_time) - 1.1
-					WHEN LEFT(x.single_antrian, 1) IN ('C') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('C') ORDER BY x.create_time)-1) / 3)
+					WHEN LEFT(x.single_antrian, 1) IN ('A','C') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('A','C') ORDER BY x.create_time) - 1.1
+					WHEN LEFT(x.single_antrian, 1) IN ('B') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('B') ORDER BY x.create_time)-1) / 3)
 				END)";
 		}
 		$sql = "SELECT no_resep,  estimasi_waktu, telah_diserahkan, b.name_real AS dokter, pid_pemroses,pid_selesai_proses,
@@ -730,8 +730,8 @@ class ant_farmasi extends Modules
 				INNER JOIN transaksi a ON a.kode_trans = id::int4 ";
 			$addGROUP = ", x.psacid";
 			$addORDER = " ORDER BY (CASE 
-					WHEN LEFT(x.single_antrian, 1) IN ('A','B') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('A','B') ORDER BY x.create_time) - 1.1
-					WHEN LEFT(x.single_antrian, 1) IN ('C') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('C') ORDER BY x.create_time)-1) / 3)
+					WHEN LEFT(x.single_antrian, 1) IN ('A','C') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('A','C') ORDER BY x.create_time) - 1.1
+					WHEN LEFT(x.single_antrian, 1) IN ('B') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('B') ORDER BY x.create_time)-1) / 3)
 				END)";
 		}
     $sql = "SELECT no_resep, estimasi_waktu, telah_diserahkan, b.name_real AS dokter, pid_pemroses,

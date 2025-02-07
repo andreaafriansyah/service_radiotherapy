@@ -1467,8 +1467,8 @@ class plasma extends Modules
 					AND date(a.create_time) = date('2025-01-30')
 					AND a.psaid = {$psaid}
 				ORDER BY (CASE 
-					WHEN LEFT(a.single_antrian, 1) IN ('A','B') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('A','B') ORDER BY a.create_time) - 1.1 -- ganti antara 1.1 dan 0.1 untuk ubah rasio duluan
-					WHEN LEFT(a.single_antrian, 1) IN ('C') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('C') ORDER BY a.create_time)-1) / 3) -- ubah 3 untuk ganti rasio perbandingan
+					WHEN LEFT(a.single_antrian, 1) IN ('A','C') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('A','C') ORDER BY a.create_time) - 1.1 -- ganti antara 1.1 dan 0.1 untuk ubah rasio duluan
+					WHEN LEFT(a.single_antrian, 1) IN ('B') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('B') ORDER BY a.create_time)-1) / 3) -- ubah 3 untuk ganti rasio perbandingan
 				END)";
 			$rs = $base->dbQuery($sql);
 
@@ -1706,11 +1706,15 @@ class plasma extends Modules
 				INNER JOIN plasma_single_antrian_loket b ON a.psalid = b.psalid
 				WHERE 1=1
 					AND date(a.create_time) = date(now())
+					AND a.psaid = {$psaid}
 				ORDER BY a.upcall_time DESC";
 			$rs = $base->dbQuery($sql);
 			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
-			$tpl->assign($rs->fields);
+			$tpl->assign(array(
+				'single_antrian' => $rs->fields['single_antrian'],
+				'loket' => $rs->fields['loket'],
+			));
 
 			$tpl->defineDynamicBlock(array('row'));
 			if ($rs->EOF) {

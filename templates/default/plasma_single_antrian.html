@@ -51,6 +51,12 @@ $(document).ready(function () {
 	$('#text_barcode').focus();
 
 	$('#btn_plasma').off('click').on('click', function () {
+		let psaid = $('#psaid option:selected').val();
+		if (psaid == '') {
+			alert('Plasma Tidak Boleh Kosong!');
+			return false;
+		}
+
 		popFullScreen2('plasma.php?mod=plasma_socket_noauth&cmd=plasma_eksternal_single_antrian&drf=p&psaid={PSAID}');
 	});
 });
