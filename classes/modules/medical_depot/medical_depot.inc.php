@@ -4436,7 +4436,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
-    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
@@ -4778,7 +4778,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             $addSQL    = "";
             $add_field = "";
             $add_join2 = " AND dd.kode_gk=-100";
-            $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc, 
+            $add_fields = "SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END AS wacc,
                            (SUM(aa.debet - aa.credit)) as debminkredit,
                            --SUM(aa.debet - aa.credit) / CASE WHEN SUM(aa.vol*bb.isikecil)=0 THEN 1 ELSE SUM(aa.vol*bb.isikecil) END * SUM(aa.vol*bb.isikecil) AS debminkredit,  
                           round( SUM(aa.vol*bb.isikecil),4) AS stok,
@@ -4957,7 +4957,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 				    gl_transdetail aa
 					INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
 					INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
-					INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
+					INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.is_fixed_asset IS NOT TRUE AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
 					LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
 					LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND aa.kode_gk=dd.kode_gk $add_join2)
 					{$addJOIN}
@@ -5162,7 +5162,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
-  //    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
