@@ -145,7 +145,8 @@ function do_printxls (type) {
   $link += "&type_ok="+frm.type_ok.value;
 
   if (frm.ruang.value == 'ok')
-    $link += "&orrid="+frm.orrid.value;
+   $link += "&osjid="+frm.osjid.value;
+	 $link += "&orrid="+frm.orrid.value;
 
   if (type == 1) {
     $link += "&is_excel=yes";

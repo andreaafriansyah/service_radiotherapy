@@ -42,6 +42,7 @@ class adm_rawat_inap extends masterdata
 	
 	function sub_view_adm_rawat_inap($base)/*{{{*/
 	{
+		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 			$tpl = $base->_get_tpl('view_adm_rawat_inap.html');
 			$tpl->defineDynamicBlock(array('row'));
 			$tpl->defineDynamicBlock(array('riw'));
@@ -133,7 +134,7 @@ class adm_rawat_inap extends masterdata
 					 FROM firm_group b 
 					 		LEFT JOIN adm_firm_group_inap a ON a.fgid= b.fgid AND periode_id = ".$periode_id." 
 					 		LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
-					 ORDER BY a.afgid, c.ifirm_id";
+					 ORDER BY b.fgid,(CASE WHEN c.ifirm_id IS NULL THEN 0 ELSE 1 END), c.ifirm_id";
 			$rs2 = $base->dbquery($sql2);
 			
 			if($rs2->EOF)
