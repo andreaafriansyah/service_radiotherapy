@@ -1254,7 +1254,7 @@ class lab_tarif_upload extends laboratory
         $rsclass = $base->dbquery($sql);
 
         // colom tarif dimulai dari 
-        $col_start = 6;
+        $col_start = 7;
         $col_wide = 7;
 
         $class_idx = 0;
@@ -1318,6 +1318,7 @@ class lab_tarif_upload extends laboratory
           $objPHPExcel->getActiveSheet()->setCellValue("D".$myidx, $rs->fields['lpsatuan']);
           $objPHPExcel->getActiveSheet()->setCellValue("E".$myidx, $rs->fields['tipe_hasil']);
           $objPHPExcel->getActiveSheet()->setCellValue("F".$myidx, $rs->fields['is_test']);
+          $objPHPExcel->getActiveSheet()->setCellValue("G".$myidx, $rs->fields['is_active']);
 
           //cari detail harga yg sdh ada per kalas
           $sql = "SELECT b.tarif,b.cost_dr,b.cost_jp, b.sales_bahp,b.cost_other,b.sales_rs,b.kso
