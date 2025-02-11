@@ -244,28 +244,22 @@
 					$arrlistmenu['Radiologi'] = $base->kcfg['listmenu']['Radiologi'];
 					$arrlistmenu['Laboratorium'] = $base->kcfg['listmenu']['Laboratorium'];
 
-					foreach($arrlistmenu AS $key => $value)
-					{
-						$res['rec'][] = array(
-							'title_menu' => $key,
-							'onclick'    => 'window.location.replace(\''.$value.'\');',
-						);
-					}
-
           $d = date('d',strtotime($data_app->fields['tgl_janji']));
           $m = date('m',strtotime($data_app->fields['tgl_janji']));
           $y = date('Y',strtotime($data_app->fields['tgl_janji']));
           $h = date('H',strtotime($data_app->fields['tgl_janji']));
           $i = date('i',strtotime($data_app->fields['tgl_janji']));
+          $arrlistmenu['Pasien Memiliki Perjanjian Hari Ini'] = 'main.php?mod=patient_admit&tipe=1&pid='.$data_app->fields['pid'].'&dsid='.$data_app->fields['dsid'].'&did='.$data_app->fields['did'].'&doctor_id='.$data_app->fields['doctor_id'].'&d='.$d.'&m='.$m.'&y='.$y.'&h='.$h.'&i='.$i.'&peid='.$data_app->fields['peid'].'&'.MYSID;
+
+					foreach($arrlistmenu AS $key => $value)
+					{
+						$res['rec'][] = array(
+							'title_menu' => $key,
+							'onclick'    => 'window.location.assign(\''.$value.'\');',
+						);
+					}
           $res['title_header'] = 'Note';
           $res['tipe'] = 'appointment';
-          $res['rec'][] = array(
-            'title_menu' => 'Pasien Memiliki Perjanjian Hari Ini',
-            'onclick'      => 'main.php?mod=patient_admit&tipe=1&pid='.$data_app->fields['pid'].'&dsid='.$data_app->fields['dsid'].'&did='.$data_app->fields['did'].'&doctor_id='.$data_app->fields['doctor_id'].'&d='.$d.'&m='.$m.'&y='.$y.'&h='.$h.'&i='.$i.'&peid='.$data_app->fields['peid'].'&'.MYSID,
-            'pid'       => $pid,
-            'regpid'    => $maxregpid,
-            'sid'       => MYSID
-          );
         }else{
           if (!$dead)
           {     
