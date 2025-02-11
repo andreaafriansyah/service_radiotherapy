@@ -16,7 +16,7 @@ var PatientProfile = {
 
   initEvent: function() {
     $(document).off('click', 'a.liApp').on('click', 'a.liApp', function(){    
-      window.location.replace($(this).data('link'))
+      window.location.assign($(this).data('link'))
     });
 
     $(document).off('click', 'a.liDead').on('click', 'a.liDead', function(){    
@@ -282,7 +282,8 @@ var PatientProfile = {
             $('h2.c_select_service').html(data.title_header);
             var submenu = "";
             $.each(data.rec, function (k,v) {
-              submenu += '<li><a style="cursor:pointer;" class="liApp" data-pid="'+v.pid+'" data-regpid="'+v.regpid+'" data-sid="'+v.sid+'" data-link="'+v.onclick+'"><i class="fa fa-2x fa-windows side-icons"></i><span class="data-name font-md">'+v.title_menu+'</span></a></li>';
+              // submenu += '<li><a style="cursor:pointer;" class="liApp" data-pid="'+v.pid+'" data-regpid="'+v.regpid+'" data-sid="'+v.sid+'" data-link="'+v.onclick+'"><i class="fa fa-2x fa-windows side-icons"></i><span class="data-name font-md">'+v.title_menu+'</span></a></li>';
+              submenu += '<li><a style="cursor:pointer;" onclick="'+v.onclick+'"><i class="fa fa-windows side-icons"></i><span class="data-name font-md">'+v.title_menu+'</span></a></li>';            
             });
           } else {
 
