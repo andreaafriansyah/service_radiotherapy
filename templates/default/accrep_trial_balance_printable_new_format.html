@@ -1,0 +1,61 @@
+<!-- start accrep_trial_balance_printable -->
+<style>
+	.tb, .tb tr, .tb th {
+		border: 1px solid black !important;
+	}
+</style>
+<div class="print_function">
+    <input type="button" value="Print" onclick="window.print('')" />
+    <input type="button" value="Close Window" onclick="window.close()" />
+</div>
+
+<div class="print">
+<h1>
+	Trial Balance (New Format)
+	<span>{PERIODE} {VBLN} {YEAR} {VTHN}</span>
+</h1>
+
+<h2 align="right">
+    {APERIODE} {VAP}
+</h2>
+<table width="100%" class="tb">
+	<thead>
+    <tr>
+        <th rowspan="2">Account Code</th>
+        <th rowspan="2">Account Name</th>
+				<th colspan="2">Saldo Awal Tahun</th>
+				<th colspan="2">Mutasi Bulan Ini</th>
+				<th colspan="2">Mutasi s/d Bulan Ini</th>
+				<th colspan="2">Saldo Akhir Tahun</th>
+		</tr>
+		<tr>
+				<th>Debit</th>
+				<th>Credit</th>
+				<th>Debit</th>
+        <th>Credit</th>
+				<th>Debit</th>
+        <th>Credit</th>
+				<th>Debit</th>
+        <th>Credit</th>
+		</tr>
+    </thead>
+    <tbody>
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+        <td>{VCOA}</td>
+        <td>{VDESC}</td>
+        <td>{BBAL_DEBIT_FIRST_YEAR}</td>
+				<td>{BBAL_DEBIT_FIRST_YEAR}</td>
+				<td>{DEB}</td>
+				<td>{KRE}</td>
+				<td>{DEB_TO_THISMONTH}</td>
+				<td>{KRE_TO_THISMONTH}</td>
+				<td>{DEB_TO_END}</td>
+				<td>{KRE_TO_END}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+</table>
+<span class="generated">{GENERAETED_DATE}</span>
+</div>
+<!-- end accrep_trial_balance_printable -->
