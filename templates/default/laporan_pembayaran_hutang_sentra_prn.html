@@ -1,0 +1,43 @@
+<!-- start laporan_pembayaran_hutang_prn.html -->
+<center><h1>{TITLE}</h1>{SUB_TITLE}
+</center>
+<div class="print">
+<table width="100%" style="border:1px solid #000;">
+  <tr>
+		<th valign="top" class="subhead">No</th>
+		<th valign="top" class="subhead">No Invoice </th>
+		<th valign="top" class="subhead">APP DATE</th>
+		<th valign="top" class="subhead">NO APP</th>
+		<th valign="top" class="subhead">{SUPPLIER}</th>
+		<th valign="top" class="subhead">{BANK}</th>
+		<th valign="top" class="subhead">{TGL_VOUCHER}</th>
+		<th valign="top" class="subhead">PAYP</th>
+		<th valign="top" class="subhead">Lama Bayar</th>
+		<th valign="top" class="subhead">{NO_VOUCHER}</th>
+		<th valign="top" class="subhead">Saldo Awal</th>
+		<th valign="top" class="subhead">{PEMBAYARAN}</th>
+		<th valign="top" class="subhead">Sisa</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  {TITLE_PEMBAYARAN}
+  <tr style="display:{none_title};">
+		<td valign="top" class="subhead">{VNO}</td>
+		<td valign="top" class="subhead">{VNO_VOUCHER}</td>
+		<td valign="top" class="subhead">{VAP_DATE}</td>
+		<td valign="top" class="subhead">{VAP_CODE}</td>
+		<td valign="top" class="subhead">{VSUPPLIER}</td>
+		<td valign="top" class="subhead">{VBANK}</td>
+		<td valign="top" class="subhead" >{VTGL_VOUCHER}</td>
+		<td valign="top" class="subhead">{VPAYP}</td>
+		<td align="center" valign="top" class="subhead">{VLAMA_BAYAR}</td>
+		<td valign="top" class="subhead" align='center'>{VNO_INV}</td>
+		<td align="right" valign="top" class="subhead">{VSALDO_AWAL}</td>
+		<td align="right" valign="top" class="subhead">{VPEMBAYARAN}</td>
+		<td align="right" valign="top" class="subhead">{VSISA}</td>
+  </tr>
+  {SUBTOTAL}
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+<script language="javascript1.2">this.onload= function(){window.print();}</script>
+<!-- start laporan_pembayaran_hutang_prn.html -->
