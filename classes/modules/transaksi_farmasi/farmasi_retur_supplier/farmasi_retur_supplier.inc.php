@@ -2042,7 +2042,8 @@ class farmasi_retur_supplier extends transaksi_farmasi
 												AND a.gltid = f.gltid						
 												AND a.coid = g.coid
 												AND a.kode_gk = -2 
-												AND a.reff_kode_gk = 1						
+												-- AND a.reff_kode_gk = 1
+												AND d.kode_otoritas = 1
                         {$addsql}
                     GROUP BY a.kode_brg,a.gltid,
                             a.kode_satuan,a.reff_code,a.trans_date,
@@ -2122,6 +2123,7 @@ class farmasi_retur_supplier extends transaksi_farmasi
                     'VJMLREQ' => $rs->fields['banyak'] ? $rs->fields['banyak']." ".$rs->fields['kode_satuan'] : "", 
                     'VFUNGSI' => $del,
                     'VCHECKBOX' => $checkbox,
+                    'VGUDANG' => $rs->fields['penerima'],
                     'I' => $i,
                     //'SID'  => MYSID,
                   ));
@@ -2350,8 +2352,11 @@ class farmasi_retur_supplier extends transaksi_farmasi
             $tpl->assign("DATEPICK" , "");
         }
         
+				$rs_gudang = $base->dbQuery("SELECT otoritas_d, kode_otoritas_d FROM mst_otoritas_d WHERE kode_otoritas=1");
+				$cb_gudang = $rs_gudang->GetMenu2('kode_gk', $kode_gk, true, false, 0, 'id="kode_gk" required');
         $tpl->assign(array(
 				         'SID'=>MYSID,
+						 'CB_GUDANG' => $cb_gudang,
 						 'VFROM'   => $from,
 						 'VMOD'   => $vmod,
 						 'VNONE'   => $disp,

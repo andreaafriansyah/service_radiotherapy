@@ -3,7 +3,6 @@
 
     <form class="forms" onsubmit="return cek_item(event)" id="frm_main" name="frm_main" action="?mod={VMOD}&cmd=terima_retur_tukar_act_newdata&{SID}" method="post" enctype="multipart/form-data">
         <input type="hidden" name="numitem" value="{NUMVAL}">
-        <input type="hidden" name="kode_gk" id="kode_gk" value="1" />
         <input type="hidden" name="kode_gk_asal" id="kode_gk_asal" value="-2">
         <header>{TITLE}</header>
         <div class="padding-10 form-bg">
@@ -34,6 +33,12 @@
                 <div>
                     <label>{KET}</label>
                     <textarea id="keterangan" name="keterangan" placeholder="Isikan keterangan jika perlu untuk memudahkan pencarian." onkeypress="if(event.keyCode==13){document.frm_main.btnpesan.focus();return false;}">{VKET}</textarea>
+                </div>
+            </fieldset>
+            <fieldset>
+                <div>
+                    <label>{{Gudang}}</label>
+										{CB_GUDANG}
                 </div>
             </fieldset>
 
@@ -91,7 +96,7 @@ function setParam()
   var param;
   param  = "&tgl1=" + document.getElementById("tgl1").value;
   
-  param += "&kode_gk=1";
+  param += "&kode_gk=" + document.getElementById("kode_gk").value;
   
   param += "&kode_gk_asal=-2" ;
   
