@@ -6191,13 +6191,13 @@ print_r($response);
       $sql_ruang      = "SELECT a.room_prefix, a.room_applicare_code, b.applicare_code,
           ARRAY_TO_STRING(ARRAY_AGG(a.hrid), E',') AS hrid_list,
           SUM((SELECT COUNT(b.hbid) FROM hotel_bed b
-            WHERE b.hrid = a.hrid AND b.is_del = 'f')) AS jml_bed
+            WHERE b.hrid = a.hrid AND b.is_del = 'f' AND b.is_aktif = 't')) AS jml_bed
         FROM hotel_room a
         INNER JOIN hotel_class b ON (a.hcid=b.hcid)
         WHERE b.is_temp_closed='f' and b.is_delete='f'  AND
           a.is_aktif IS TRUE AND -- tambahan kondisi permintaan kang eko untuk kirim data hanya yang aktif saja
           a.is_temporary_closed='f' AND
-          a.is_del='f' and COALESCE(a.room_applicare_code,NULL) NOTNULL and COALESCE(b.applicare_code,NULL) NOTNULL
+          a.is_del='f' and COALESCE(NULLIF(a.room_applicare_code,''),NULL) NOTNULL and COALESCE(NULLIF(b.applicare_code,''),NULL) NOTNULL
         GROUP BY a.room_prefix, a.room_applicare_code, b.applicare_code
         ORDER BY a.room_applicare_code";
       $rs_ruang       = $base->dbQuery($sql_ruang);
@@ -6272,13 +6272,13 @@ print_r($response);
       $sql_ruang      = "SELECT a.room_prefix, a.room_applicare_code, b.applicare_code,
           ARRAY_TO_STRING(ARRAY_AGG(a.hrid), E',') AS hrid_list,
           SUM((SELECT COUNT(b.hbid) FROM hotel_bed b
-            WHERE b.hrid = a.hrid AND b.is_del = 'f')) AS jml_bed
+            WHERE b.hrid = a.hrid AND b.is_del = 'f' AND b.is_aktif = 't')) AS jml_bed
         FROM hotel_room a
         INNER JOIN hotel_class b ON (a.hcid=b.hcid)
         WHERE b.is_temp_closed='f' and b.is_delete='f'  AND
           a.is_aktif IS TRUE AND -- tambahan kondisi permintaan kang eko untuk kirim data hanya yang aktif saja
           a.is_temporary_closed='f' AND
-          a.is_del='f' and COALESCE(a.room_applicare_code,NULL) NOTNULL and COALESCE(b.applicare_code,NULL) NOTNULL
+          a.is_del='f' and COALESCE(NULLIF(a.room_applicare_code,''),NULL) NOTNULL and COALESCE(NULLIF(b.applicare_code,''),NULL) NOTNULL
         GROUP BY a.room_prefix, a.room_applicare_code, b.applicare_code
         ORDER BY a.room_applicare_code";
       $rs_ruang       = $base->dbQuery($sql_ruang);
