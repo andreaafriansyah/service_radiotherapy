@@ -17048,6 +17048,7 @@ $sql    = "SELECT * FROM (
     $tbtype = $this->get_var('tbtype');
     $tbreverse = $this->get_var('tbreverse');
     $show_all_coa = $this->get_var('all_coa');
+		$is_excel = $this->get_var('is_excel');
 
     if ($is_excel)
     {
@@ -17090,7 +17091,7 @@ $sql    = "SELECT * FROM (
     }
 
     $tpl->Assign(array(
-    	'VAP'   => $rs->UserDate("{$rs->fields['gpbegin']}","M Y") . ' - ' . $rs->UserDate("{$rs->fields['gpend']}","M Y"),
+			'VAP'		=> date('M Y', strtotime("{$ryear}-{$rmonth}")),
     	'PDF_URL'   => "?mod=accounting_report&cmd=report_trial_balance_pdf&ryear=$ryear&rmonth=$rmonth&tbtype=$tbtype&all_coa=$show_all_coa&" . MYSID,
     	'CSV_URL'   => "?mod=accounting_report&cmd=report_trial_balance_csv&ryear=$ryear&rmonth=$rmonth&tbtype=$tbtype&all_coa=$show_all_coa&" . MYSID,
     ));
@@ -17327,13 +17328,13 @@ GROUP BY a.coaid");
 				}
 
 				//Cari closing balance tahun ini
-				for($bulan = 1; $bulan <= 15; $bulan++) {
+				for($bulan = 1; $bulan <= $rmonth; $bulan++) {
           $deb_to_end += $rs->fields["amount{$bulan}_debet"];
           $kre_to_end += $rs->fields["amount{$bulan}_credit"];
 				}
 
-				$deb_to_thismonth = $bb_deb + $deb_to_thismonth;
-				$kre_to_thismonth = $bb_kre + $kre_to_thismonth;
+				$deb_to_thismonth = $deb_to_thismonth;
+				$kre_to_thismonth = $kre_to_thismonth;
 
 				$deb_closing = $bb_deb + $deb_to_end;
 				$kre_closing = $bb_kre + $kre_to_end;

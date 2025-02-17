@@ -1,4 +1,9 @@
 <!-- start accrep_trial_balance_printable -->
+<script>
+	var excel = function() {
+		window.location.href = window.location.href+"&is_excel=t";
+	}
+</script>
 <style>
 	.tb, .tb tr, .tb th {
 		border: 1px solid black !important;
@@ -6,12 +11,13 @@
 </style>
 <div class="print_function">
     <input type="button" value="Print" onclick="window.print('')" />
+		<input type="button" value="Export To Excel" onclick="excel()" />
     <input type="button" value="Close Window" onclick="window.close()" />
 </div>
 
 <div class="print">
 <h1>
-	Trial Balance (New Format)
+	Trial Balance
 	<span>{PERIODE} {VBLN} {YEAR} {VTHN}</span>
 </h1>
 
