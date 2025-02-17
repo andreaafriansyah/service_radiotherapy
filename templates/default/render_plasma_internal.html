@@ -63,7 +63,7 @@
 		let target_loket = _.range(4, 4 + loket_count);
     let tableTarget = $('#table_target').DataTable({
       scrollY : '57vh',
-      dom : 'Bfrti',
+      dom : 'Brti',
 			paging: false,
 			ordering: false,
 			buttons: {
@@ -73,6 +73,17 @@
 					}
 				},
 				buttons: [],
+			},
+			rowCallback: function (row, data) {
+				let data_arr = data[0].split('|');
+				let psacid = data_arr[0];
+				let other_data = data_arr[4];
+				try {
+					other_data = JSON.parse(other_data == '' ? null : other_data);
+					if (!other_data) $(row).addClass(`empty row-psacid-${psacid}`);
+				} catch (e){
+					console.error(e);
+				}
 			},
       columnDefs: [
 				{
@@ -86,12 +97,22 @@
 						let data_arr = row[0].split('|');
 						let psacid = data_arr[0];
 						let upcall_time = data_arr[1];
-						let upcall_psalid = data_arr[2];
-						let html = $($('#tplBtnUpCall').html());
-						html.attr('data-psacid', psacid);
-						html.attr('data-psalid', psalid);
-						console.log({ data_arr, upcall_time });
-						if (upcall_time != '' && upcall_psalid == psalid) html.removeClass('btn-default').addClass('btn-success');
+						let finish_time = data_arr[2];
+						let upcall_psalid = data_arr[3];
+						let html = $('<div>', { class: 'btn-container' });
+
+						let htmlUpCall = $($('#tplBtnUpCall').html());
+						htmlUpCall.attr('data-psacid', psacid);
+						htmlUpCall.attr('data-psalid', psalid);
+						if (upcall_time != '' && upcall_psalid == psalid) htmlUpCall.removeClass('btn-default').addClass('btn-success');
+						html.append(htmlUpCall);
+
+						let htmlFinish = $($('#tplBtnFinish').html());
+						htmlFinish.attr('data-psacid', psacid);
+						htmlFinish.attr('data-psalid', psalid);
+						if (finish_time != '' && upcall_psalid == psalid) htmlFinish.removeClass('btn-default').addClass('btn-success');
+						html.append(htmlFinish);
+
 						return html[0].outerHTML;
 					},
 				},
@@ -99,19 +120,26 @@
     });
 
 		initEventUpCall();
+
+		$('#show').on('change', function () {
+			let url = new URLSearchParams(window.location.href.split('?')[1]);
+			url.set('show', $(this).val());
+			window.location.assign('index.php?'+url.toString());
+		});
   } );
 
 	function initEventUpCall() {
-		$('.btnUpCall').off('click').on('click', upCallHandler);
+		$('.btnUpCall, .btnFinish').off('click').on('click', loketHandler);
 	}
 
-	async function upCallHandler() {
+	async function loketHandler() {
 		let thisBtn = $(this);
 		let psacid = thisBtn.data('psacid');
 		let psalid = thisBtn.data('psalid');
+		let act = thisBtn.data('act');
 
 		Swal.fire ({
-			title: 'Memanggil',
+			title: thisBtn.data('original-title'),
 			allowOutsideClick: false,
 			didOpen: () => {
 				Swal.showLoading();
@@ -121,19 +149,23 @@
 		let success, message;
 		try {
 			await $.ajax({
-				url: 'index.php?mod=plasma_socket_nh&cmd=upcall_single_antrian',
-				data: { psacid, psalid },
+				url: 'index.php?mod=plasma_socket_nh&cmd=act_loket_single_antrian',
+				data: { psacid, psalid, act },
 				type: 'post',
 				dataType: 'json',
 			}).done(function (res) {
 				success = res.success;
 				message = res.message;
 				if (res.success) {
-					message = `Pemanggilan Berhasil!`;
-					$(`.btnUpCall[data-psacid="${psacid}"`).removeClass('btn-success btn-default').addClass('btn-default');
+					message = `Aksi Berhasil!`;
+					let target = (act == 1) ? 'btnUpCall' : 'btnFinish';
+					$(`.${target}[data-psacid="${psacid}"`).removeClass('btn-success btn-default').addClass('btn-default');
 					thisBtn.removeClass('btn-default').addClass('btn-success');
+					let url = new URLSearchParams(window.location.href.split('?')[1]);
+					let show = url.get('show');
+					if (show == 1) $(`.row-psacid-${psacid}`).remove();
 				} else {
-					message = `Pemanggilan Gagal!`;
+					message = `Aksi Gagal!`;
 				}
 			}).fail(function (res) {
 				success = false;
@@ -160,14 +192,50 @@
 		color: #333333 !important;
 	}
 	.bg-color-greenLight:nth-child(even) {
-		background: #e0f5ec !important;
+		background: #E0F5EC !important;
 		color: #333333 !important;
+	}
+	.empty.odd {
+		background: #EDEDED !important;
+		color: #000000 !important;
+	}
+	.empty.even {
+		background: #D3D3D3 !important;
+		color: #000000 !important;
+	}
+	.empty.odd:hover {
+		background: #BABABA !important;
+		color: #000000 !important;
+	}
+	.empty.even:hover {
+		background: #ADADAD !important;
+		color: #000000 !important;
+	}
+	.btn-container {
+		display: grid;
+		grid-template-columns: auto auto;
+		padding: 0px 20px;
+		gap: 8px;
 	}
 </style>
 
 <div class="general-container">
 	<form method="get" action="#" class="forms">
 		<header>{TITLE}</header>
+		<div class="form-bg padding-10">
+			<fieldset class="hlf">
+				<div>
+					<label>Search</label>
+					<input type="text" class="textbox" id="search" value="" />
+				</div>
+			</fieldset>
+			<fieldset class="hlf">
+				<div>
+					<label>Show</label>
+					{CB_SHOW}
+				</div>
+			</fieldset>
+		</div>
 		<table id="table_target" width="100%" class="typ1 strp">
 			<thead>
 				<tr>
@@ -196,8 +264,14 @@
 </div>
 
 <template id="tplBtnUpCall">
-  <a class="btn btn-default btn-xs btnUpCall" rel="tooltip" data-placement="bottom" data-original-title="Panggil" title="Panggil">
+  <a class="btn btn-default btn-xs btnUpCall" rel="tooltip" data-placement="bottom" data-original-title="Memanggil" data-act="1" title="Panggil">
     <i class="fa fa-bullhorn"></i>
+  </a>
+</template>
+
+<template id="tplBtnFinish">
+  <a class="btn btn-default btn-xs btnFinish" rel="tooltip" data-placement="bottom" data-original-title="Menyelesaikan" data-act="2" title="Selesai">
+    <i class="fa fa-check"></i>
   </a>
 </template>
 <!-- END render_plasma_internal.html -->

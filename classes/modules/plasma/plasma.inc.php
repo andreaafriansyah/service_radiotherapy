@@ -1438,10 +1438,17 @@ class plasma extends Modules
 				return '';
 			}
 
+			$show = $this->get_var('show', '1', 'int');
+			$rs_show = $base->dbQuery("SELECT 'Semua', 0 UNION ALL
+				SELECT 'Belum Selesai', 1 UNION ALL
+				SELECT 'Sudah Selesai', 2");
+			$cb_show = $rs_show->getMenu2('show', $show, false, false, 0, 'id="show"');
+
 			$loket_count = $rs_loket->RecordCount();
 			$tpl->assign(array(
 				'TITLE' => $base->getLang('Antrian '.$rs->fields['name']),
 				'LOKET_COUNT' => $loket_count,
+				'CB_SHOW' => $cb_show,
 			));
 
 			$tpl->defineDynamicBlock(array('row_loket'));
@@ -1451,6 +1458,13 @@ class plasma extends Modules
 				));
 				$tpl->parseConcatDynamic('row_loket');
 				$rs_loket->moveNext();
+			}
+
+			$addSQL = "";
+			if ($show == 2) {
+				$addSQL .= " AND a.finish_time IS NOT NULL";
+			} else if ($show == 1) {
+				$addSQL .= " AND a.finish_time IS NULL";
 			}
 
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
@@ -1466,6 +1480,7 @@ class plasma extends Modules
 					-- AND date(a.create_time) = date(now())
 					AND date(a.create_time) = date('2025-01-30')
 					AND a.psaid = {$psaid}
+					{$addSQL}
 				ORDER BY (CASE 
 					WHEN LEFT(a.single_antrian, 1) IN ('A','C') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('A','C') ORDER BY a.create_time) - 1.1 -- ganti antara 1.1 dan 0.1 untuk ubah rasio duluan
 					WHEN LEFT(a.single_antrian, 1) IN ('B') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('B') ORDER BY a.create_time)-1) / 3) -- ubah 3 untuk ganti rasio perbandingan
@@ -1490,7 +1505,7 @@ class plasma extends Modules
 					'single_antrian' => $rs->fields['single_antrian'],
 					'nama_pasien' => $rs->fields['nama_pasien'],
 					'penjamin' => $rs->fields['penjamin'],
-					'render_data' => $rs->fields['psacid'].'|'.$rs->fields['upcall_time'].'|'.$rs->fields['psalid'],
+					'render_data' => $rs->fields['psacid'].'|'.$rs->fields['upcall_time'].'|'.$rs->fields['finish_time'].'|'.$rs->fields['psalid'].'|'.$rs->fields['other_data'],
 					'td_function' => $td_function,
 				));
 				$tpl->parseConcatDynamic('row');
@@ -1513,7 +1528,7 @@ class plasma extends Modules
         die('Tidak Ditemukan Registrasi Hari Ini Dengan Nomor Antrian Tersebut!');
 			}
 
-			$other_data = $this->sub_checkin_rule($base, $psaid, $regpid);
+			$other_data = $this->sub_checkin_rule($base, $psaid, $regpid); // gak jadi pake rule :'(
 
 			$record = array(
 				'regpid' => $regpid,
@@ -1563,11 +1578,13 @@ class plasma extends Modules
 					LIMIT 1");
 
 				if ($trans_obat == '2') {
-					die('Status Resep Belum Dikonfirmasi, Silahkan Lanjutkan ke Bagian Kasir!');
+					// die('Status Resep Belum Dikonfirmasi, Silahkan Lanjutkan ke Bagian Kasir!');
+					return null;
 				}
 
 				if (empty($trans_obat)) {
-					die('Tidak Ditemukan Resep yang Perlu Ditunggu!');
+					// die('Tidak Ditemukan Resep yang Perlu Ditunggu!');
+					return null;
 				}
 
 				$other_data = $trans_obat;
@@ -1615,15 +1632,18 @@ class plasma extends Modules
 				}
 
 				if ($bill_id == '2') {
-					die('Status Order '.$order_txt.' Belum Dikonfirmasi Kasir/UPJ!');
+					// die('Status Order '.$order_txt.' Belum Dikonfirmasi Kasir/UPJ!');
+					return null;
 				}
 
 				if ($bill_id == '1') {
-					die('Status Order '.$order_txt.' Belum Dibayar, Silahkan Konfirmasi Ke Bagian Kasir!');
+					// die('Status Order '.$order_txt.' Belum Dibayar, Silahkan Konfirmasi Ke Bagian Kasir!');
+					return null;
 				}
 
 				if (empty($bill_id)) {
-					die('Tidak Ditemukan Order '.$order_txt.' yang Perlu Ditunggu!');
+					// die('Tidak Ditemukan Order '.$order_txt.' yang Perlu Ditunggu!');
+					return null;
 				}
 
 				$other_data = $bill_id;
@@ -1632,20 +1652,29 @@ class plasma extends Modules
 			return $other_data;
 		} /*}}}*/
 
-		function sub_upcall_single_antrian ($base) /*{{{*/
+		function sub_act_loket_single_antrian ($base) /*{{{*/
 		{
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$base->db->beginTrans();
 
 			$psacid = $this->get_var('psacid', '', 'int');
 			$psalid = $this->get_var('psalid', '', 'int');
+			$act = $this->get_var('act', '', 'int');
 			$user_id = $this->S['userdata']->pid;
 
-			$record = array(
-				'upcall_id' => $user_id,
-				'upcall_time' => 'now()',
-				'psalid' => $psalid,
-			);
+			if ($act == 1) {
+				$record = array(
+					'upcall_id' => $user_id,
+					'upcall_time' => 'now()',
+				);
+			} else {
+				$record = array(
+					'finish_id' => $user_id,
+					'finish_time' => 'now()',
+				);
+			}
+
+			$record['psalid'] = $psalid;
 
 			$rs = $base->dbQuery("SELECT * FROM plasma_single_antrian_checkin WHERE psacid = {$psacid}");
 			$sql = $base->db->GetUpdateSQL($rs, $record);
@@ -1660,6 +1689,7 @@ class plasma extends Modules
 				'single_antrian' => $rs->fields['single_antrian'],
 				'psacid' => $rs->fields['psacid'],
 				'loket' => $loket,
+				'act' => $act,
 			));
 
       if ($base->db->debug) {
