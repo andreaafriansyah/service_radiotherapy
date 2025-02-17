@@ -1765,7 +1765,7 @@ class report_ap extends finance_ap
 				, (aa.debet - aa.credit) AS pembayaran
 				, ((SUM(bb.debet - bb.credit) - COALESCE(SUM(cc.amount), 0)) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END)) - (aa.debet - aa.credit) AS sisa
 				, (CASE WHEN a.gttid = 64 THEN format_apcode(ab.ref_id, ab.mydate, ab.gaaid) ELSE bb.reff_code END) AS ap_code
-				, bb.log_data, bb.other_reff_code
+				, COALESCE(bb.log_data, bb.other_reff_code) AS other_reff_code
 				, d.nama_supp, e.coname
 				, get_payment_type(CASE WHEN a.gttid = 64 THEN ac.paytype ELSE a.other_id END) AS paytype
 				, to_char((CASE WHEN a.gttid = 64 THEN ab.tgl_faktur ELSE f.tgl_faktur END), 'DD Mon YYYY') as tgl_faktur
@@ -1835,7 +1835,8 @@ class report_ap extends finance_ap
 			$tpl->assignDynamic('row', array(
 				'TITLE_PEMBAYARAN' => $title_pembayaran,
 				'VNO'	=> $rs->fields['no_bayar'],
-				'VNO_VOUCHER'		=> $rs->fields['no_voucher'],
+				'VNO_GRN' => $rs->fields['other_reff_code'],
+				'VNO_VOUCHER' => $rs->fields['no_voucher'],
 				'VAP_DATE' => $rs->fields['ap_date'],
 				'VAP_CODE' => $rs->fields['ap_code'],
 				'VSALDO_AWAL'	=> $this->format_money($base, $rs->fields['saldo_awal']),
@@ -1850,11 +1851,8 @@ class report_ap extends finance_ap
 				'VPPN' => $this->format_money($base, $rs->fields['ppn']),
 				'VPPH' => $this->format_money($base, $rs->fields['pph']),
 				'VTOTAL' => $this->format_money($base, $rs->fields['total']),
-				'none_title'		=> '',
-				'SUBTOTAL'			=> '',
-				'VTGL_FAKTUR'		=> $rs->fields['tgl_faktur'],
-				'VTGL_PUR'		=> $rs->fields['tgl_purchasing'],
-				'VNO_PO'            	=> $rs->fields['no_po'],
+				'none_title' => '',
+				'SUBTOTAL' => '',
 			));
 			$tpl->parseConcatDynamic('row');
 
@@ -1872,7 +1870,7 @@ class report_ap extends finance_ap
 			if($tgl_date != $rs->fields['tgl_voucher'])
 			{
 				$subtotal = '<tr>
-					<td colspan="10" valign="top" class="sum th_border" align="right">'.$base->getlang('Total').' per Tanggal '.($tgl_date?$tgl_date:$tgl_date_awal).'</td>
+					<td colspan="11" valign="top" class="sum th_border" align="right">'.$base->getlang('Total').' per Tanggal '.($tgl_date?$tgl_date:$tgl_date_awal).'</td>
 					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_saldo_awal).'</td>
 					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_sisa).'</td>
 					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_pembayaran).'</td>
