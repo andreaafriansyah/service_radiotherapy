@@ -28,7 +28,9 @@
             <tr>
                 <th width="5%" >No</th>
                 <th>{Nama_Paket}</th>    
-                <th width="27%" >&nbsp;</th>
+                <th>Riwayat Terakhir Edit</th>
+                <th width="35%" >&nbsp;</th>
+
             </tr>
         </thead>
         <tbody>
@@ -36,6 +38,7 @@
             <tr {LISTCLASS}> 
                 <td align="center">{VNO}</td>
                 <td><a href="?mod=mcu_sub_setup&cmd=view_paket_mcu&mpid={VMPID}&{SID}">{VNMP}</a></td>
+                <td align="center"><b>{VHISTORY_EDIT}</b></td>
                 <td align="center">
                     <input type="button" name="btn" value="Penjamin" class="btn btn-default btn-small" onclick="NewWindow('?mod=mcu1&cmd=mcu_paket_penjamin&mpid={VMPID}&{SID}','paket','600','500','yes');return false;">
                     <input type="button" name="btn" value="Tarif" class="btn btn-default btn-small" onclick="NewWindow('?mod=mcu1&cmd=mcu_tarif&mpid={VMPID}&{SID}','paket','600','500','yes');return false;">

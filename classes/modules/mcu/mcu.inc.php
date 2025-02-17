@@ -310,7 +310,7 @@ class mcu extends modules
 
   function sub_list_paket_mcu($base)/*{{{*/
   {
-  	$from = $this->get_var('from');
+	$from = $this->get_var('from');
 
 	if ($from == 'crm')
 		$tpl = $base->_get_tpl("crm_mcu_list.html");
@@ -346,15 +346,23 @@ class mcu extends modules
 	if($st != "all")
 		$sql_filter .=" AND is_active='$st'";
 			
-	$sql = "SELECT * FROM mcu_paket WHERE 1=1 ".$sql_filter." ORDER BY paket_name";
+	$sql = "SELECT a.*, b.name_real 
+	FROM mcu_paket a
+	LEFT JOIN person b ON a.modify_id = b.pid
+	WHERE 1=1 ".$sql_filter." ORDER BY paket_name";
 			
 	$rs=$base->dbquery($sql);
 	$i=1;
 	
+	$dp = new dateparse;
+
 	if($rs->EOF)
 		$tpl->assign('row','<tr><td colspan="5" align="center" bgcolor="#FFFFFF">'.$base->getLang('Tidak Ada Paket Medical Check Up').'!</td></tr>');
 		
 	while(!$rs->EOF){
+		$tgl_edit = $dp->dbtstamp2stringlong($rs->fields['modify_time']);
+		$history_edit = strtoupper($rs->fields['name_real']).'<br><p1 style="color:red"> [ '.$tgl_edit.' ] </p1>';
+
 		$tpl->assignDynamic('row',array(
 			'LISTCLASS' => ($rs->fields['is_active']=='f') ? 'class="red"' : '',
 			'IMGHAPUS'	=> ($rs->fields['is_active']=='f') ? 'images/icon/approved.gif' : 'images/icon/cancel_admission.gif',
@@ -368,6 +376,7 @@ class mcu extends modules
 			'VTOT'=>'0',
 			'VMPID'=>$rs->fields['mpid'],
 			'SID'=> MYSID,
+			'VHISTORY_EDIT' => $rs->fields['modify_time'] !='' ? $history_edit : '',
 		));
 		$i++;
 		$rs->moveNext();
