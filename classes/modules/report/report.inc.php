@@ -15803,7 +15803,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 		//echo $y.date('Y');
 		$vjml2=$vjml3=$vjml4=$vjml5=$vjml6=$vjml7=$vjml8=$vjml9=$vjml10=$vjml11=$vjml12=$vjml13=0;
    		$tpl->assign('FROM', $this->get_var('from')); 
-		$tgl_key1=date('Y-m-d H:i:s',mktime (0,0,0,$m,1,$y));
+		$tgl_key1=date('Y-m-d H:i:s',mktime (0,0,0,$m + 1,1,$y));
 		//bulan&tahun
 		#$tgls .= "<select name=\"d\" class=\"buttons\">\r\n".dateparse::get_combo_option_date($d)."</select>&nbsp;-&nbsp;\r\n";
 		$tgls .= "<select name=\"m\" class=\"textbox\">\r\n".dateparse::get_combo_option_month_long($m)."</select>&nbsp;-&nbsp;\r\n";
@@ -15847,10 +15847,10 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 		$sql = "SELECT (
 							SELECT COUNT(c.hbid) FROM hotel_bed c,hotel_room d 
 							WHERE c.is_temporary_closed='f' AND c.hrid=d.hrid AND d.hcid=a.hcid 
-									AND date(c.create_time)<=date('$tgl_key1') AND c.is_del='f' ".$addSqlTT."
+									AND date(c.create_time)<=date('$tgl_key1') AND c.is_del='f' AND c.is_aktif='t' AND d.room_applicare_code != '' ".$addSqlTT."
 						) AS jml_bed 
 						FROM hotel_class a 
-						WHERE 1=1 AND a.is_temp_closed='f' ";
+						WHERE 1=1 AND a.is_temp_closed='f' AND a.is_aktif='t'";
 		if($hcid > 0 ) $sql .= " AND a.hcid=$hcid";
 		
 		$sql = "select sum(jml_bed) jml_bed from (
