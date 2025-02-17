@@ -1,0 +1,61 @@
+<!-- start mapping_rl_63_kegiatan_pelayanan.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
+<div class="general-container">
+
+	<form id="form-filter" name="search" method="POST" action="" class="forms">
+		<header>{HEADER_NAME}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label style="display: block;">{LABEL_FILTER}</label>
+				</div>
+				{CB_FILTER}
+			</fieldset>
+		</div>
+	</form>
+
+	<form method="POST" action="{URL_ACT}">
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="1">No.</th>
+					<th width="50%">{TH}</th>
+					<th width="50%">Mapping</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{VNO}</td>
+					<td>{VNAME}</td>
+					<td>
+						{CB_MAPPING}
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="3">
+						<input type="submit" class="btn btn-primary" value="Simpan">
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</form>
+
+</div>
+<script>
+	$('#form-filter select').change(e => {
+		$('#form-filter').submit()
+	})
+
+	$('select').select2({
+		width: '100%',
+		allowClear: true,
+		placeholder: '',
+	});
+</script>
+<!-- end mapping_rl_63_kegiatan_pelayanan.html -->
