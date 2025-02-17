@@ -1415,9 +1415,7 @@ class vclaim_spri extends vclaim
 			//E: Bloking jika dokter cuti
 
       $rs = $base->dbQuery("SELECT get_doctor_name(a.pid) as nama_dokter, a.dsid, a.start_hour, a.start_minute, a.end_hour, a.end_minute,
-                                a.kuota_jkn --, get_sisa_kuota_jadwal_dokter(a.dsid, TRUE, '$tgl_kontrol'::date) AS sisa_kuota_jkn /*FMR di komen dulu karena bingung nyari table doctor_schedule_setup_kuota tidak ada di master maupun di site ini*/
-																,0 as sisa_kuota_jkn -- FMR di buat aja 0 dulu
-
+                                a.kuota_jkn, get_sisa_kuota_jadwal_dokter(a.dsid, TRUE, '$tgl_kontrol'::date) AS sisa_kuota_jkn
 																$addSELECT
                                       FROM doctor_schedule a
                                         JOIN department b ON (a.did = b.did)
