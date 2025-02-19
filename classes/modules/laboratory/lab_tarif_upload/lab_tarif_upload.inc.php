@@ -1037,7 +1037,7 @@ class lab_tarif_upload extends laboratory
         $list_kelas = array();
 
         // colom tarif dimulai dari 
-        $col_start = 7;
+        $col_start = 8;
         $col_wide = 7;
 
         // data dimulai dari row ke 5      
@@ -1121,7 +1121,8 @@ class lab_tarif_upload extends laboratory
               if($myrow[5]=="") $error_msg .= "Kolom Tipe Hasil masih kosong (CELL: E".$myidx.") <br>";
               $record['tipe_hasil']       = $myrow[5];
 
-              $record['is_test']        = $myrow[7]=='f' ? 'f' : 't';
+              $record['is_test']        = $myrow[6]=='f' ? 'f' : 't';
+							$record['is_active']        = $myrow[7]=='f' ? 'f' : 't';
 
               //$this->myprint_r($record);
 
