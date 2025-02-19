@@ -1,0 +1,2394 @@
+<?php
+
+class Report_rl_63 extends Modules
+{
+  var $tpl = '';
+  var $modname = "";
+
+  public function report_rl_63(&$base, $submenu="")
+  {
+    if (!defined("BASE_LOADED")) {
+      die("Report_rl_63: base class not loaded");
+    }
+
+    $this->modules();
+
+    if (method_exists($this, "sub_$submenu")) {
+      $func = "sub_$submenu";
+      $this->$func($base);
+    }
+
+    return $this;
+  }
+
+  public function sub_controller($base)
+  {
+    $submenu = $this->get_var("cmd");
+
+    if (method_exists($this, "sub_$submenu") && $submenu != "controller") {
+      $func = "sub_$submenu";
+      $this->$func($base);
+    }
+    else return $this->sub_index($base);
+  }
+
+  function sub_index($base)
+  {
+      $tpl = $base->_get_tpl("report_list_rl_63.html");
+      $this->info_rs($base, $tpl);
+
+      $tpl->assign([
+        'SID' => MYSID,
+      ]);
+              
+      $this->tpl =& $tpl;
+  }
+
+  function sub_rl_besar_penyakit_ranap($base){
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=10_BESAR_PENYAKIT_RANAPA.xls');
+      $tpl=$base->_get_tpl('rl_besar_penyakit_ranap_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_besar_penyakit_ranap.html');
+    }
+
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $mnow = $this->get_var('rmonth',date('m'),'int');
+    $ynow = $this->get_var('ryear',date('Y'),'int');
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+    $limit = $this->get_var('limitasi',10,'int');
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $selected = '';
+        if($ynow == ($i)){
+          $selected = 'selected';
+        }
+      $ryear .= '<option value="'.$i.'" '.$selected.'> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $selected = '';
+        if($mnow == ($index+1)){
+          $selected = 'selected';
+        }
+        $rmonth .= '<option value="'.($index + 1).'" '.$selected.'>'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $rs = $base->dbQuery("SELECT 
+                                a.icdid,
+                                d.kode,
+                                d.nama,
+                                COUNT(a.icdid) AS jml,
+                                COUNT(CASE WHEN c.sex = 'm' THEN 1 END) AS jml_laki,
+                                COUNT(CASE WHEN c.sex = 'f' THEN 1 END) AS jml_perempuan,
+                                COUNT(CASE WHEN b.reg_status = 'dead' THEN 1 END) AS jml_mati,
+                                COUNT(CASE WHEN (c.sex = 'm' and b.reg_status = 'dead') THEN 1 END) AS jml_laki_mati,
+                                COUNT(CASE WHEN (c.sex = 'f' and b.reg_status = 'dead') THEN 1 END) AS jml_perempuan_mati
+                            FROM patient_icd a
+                            JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS TRUE
+                            JOIN person c ON c.pid = b.pid 
+                            JOIN icd10 d ON d.icdid = a.icdid 
+                            WHERE EXTRACT(MONTH FROM a.create_time) = $mnow 
+                              AND EXTRACT(YEAR FROM a.create_time) = $ynow
+                              AND d.kode NOT IN ('O80', 'O82') 
+                              AND d.kode NOT LIKE 'R%' 
+                              AND d.kode NOT LIKE 'V%' 
+                              AND d.kode NOT LIKE 'W%' 
+                              AND d.kode NOT LIKE 'X%' 
+                              AND d.kode NOT LIKE 'Y%' 
+                              AND d.kode NOT LIKE 'Z%'
+                            GROUP BY a.icdid, d.kode, d.nama
+                            ORDER BY jml desc,d.kode
+                            limit $limit");
+
+    $tpl->defineDynamicBlock('row');
+
+    if ($rs->EOF) 
+    $tpl->assign('row',"<tr><td colspan='17'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
+
+    $no = 1;
+    while(!$rs->EOF)
+    {
+      $tpl->assignDynamic('row',array(
+            'vno' => $no++,
+            'vkode' => $rs->fields['kode'],
+            'vnama' => $rs->fields['nama'],
+            'vjml_l' => $rs->fields['jml_laki'],
+            'vjml_p' => $rs->fields['jml_perempuan'],
+            'vjml_total' => $rs->fields['jml'],
+            'vjml_l_mati' => $rs->fields['jml_laki_mati'],
+            'vjml_p_mati' => $rs->fields['jml_perempuan_mati'],
+            'vjml_total_mati' => $rs->fields['jml_mati'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $rs->movenext();
+    }
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+      'sel10' => $limit == '10' ? 'selected' : '',
+      'sel20' => $limit == '20' ? 'selected' : '',
+      'sel30' => $limit == '30' ? 'selected' : '',
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat($base){
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat.html');
+      $yearNow = date('Y');
+      $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      $ynow = $this->get_var('ryear',date('Y'));
+      $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+      for ($i=2000; $i <= $yearNow ; $i++) {
+        $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      }
+
+      $ryear .= "</select>";
+      $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+      foreach ($months as $index => $month) {
+          $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+      }
+      $rmonth .= "</select>";
+
+
+      $tpl->assign(array(
+        'VMONTH' => $rmonth,
+        'VTAHUN' => $ynow,
+        'VCB_YEAR' => $ryear,
+      ));
+      $this->tpl = $tpl;
+  }
+
+  function sub_indikator_pelayanan($base)
+  {
+    $tpl = $base->_get_tpl("rl_63_indikator_pelayanan.html");
+    $month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+    ]);
+
+    $this->tpl = &$tpl;
+  }
+
+  function sub_kompilasi_morbiditas_pasien_rawat_jalan($base)
+  {
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RAJAL.xls');
+      $tpl = $base->_get_tpl("rl_63_kompilasi_morbiditas_pasien_rawat_jalan_xls.html");
+    }else{
+      $tpl = $base->_get_tpl("rl_63_kompilasi_morbiditas_pasien_rawat_jalan.html");
+    }
+    $month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+    $limit = $this->get_var('limitasi',10,'int');
+
+    $dp = new dateparse;
+
+    $arrKelompokUmur = [
+        '< 1 jam',
+        '1-23 jam',
+        '1-7 hr',
+        '8-28 hr',
+        '29 hr – <3 bln',
+        '3 - < 6 bln',
+        '6-11 bln',
+        '1-4 th',
+        '5-9 th',
+        '10-14 th',
+        '15-19 th',
+        '20-24 th',
+        '25-29 th',
+        '30-34 th',
+        '35-39 th',
+        '40-44 th',
+        '45-49 th',
+        '50-54 th',
+        '55-59 th',
+        '60-64 th',
+        '65-69 th',
+        '70-74 th',
+        '75-79 th',
+        '80-84 th',
+        '≥85 th'
+    ];
+
+    $headerUmur = '';
+    foreach ($arrKelompokUmur as $key => $value) {
+      $headerUmur .= '<th colspan="2" style="text-align: center;">'.$value.'</th>';
+    }
+
+    $dataHeader3 = array_merge(
+        array_fill(0, 52, 'L'),
+        ['Total', 'L', 'P', 'Total']
+    );
+    
+    array_walk($dataHeader3, function(&$item, $key) {
+        if ($key % 2 !== 0 && $key < 52) $item = 'P';
+    });
+
+    $header3 = '';
+    foreach ($dataHeader3 as $key => $value) {
+      $header3 .= '<th style="text-align: center;">'.$value.'</th>';
+    }
+
+
+    $kondisi_khusus_10_64 = " AND d.kode NOT LIKE 'O%' AND (d.kode NOT BETWEEN 'Z32' AND 'Z37') AND d.kode != 'Z39' ";
+    $kondisi_khusus_kurang_1jam_28hr = " AND (d.kode NOT LIKE 'P%' AND d.kode != 'Z38') ";
+    $kondisi_khusus_kurang_1jam_14th = " AND d.kode !=  'Z00.1'";
+    $kondisi_khusus_lebih_10 = " AND d.kode NOT BETWEEN 'Z30' AND 'Z31'";
+
+    $rs = $base->dbQuery("SELECT 
+                                a.icdid,
+                                d.kode,
+                                d.nama,
+                                COUNT(a.icdid) AS jml,
+                                COUNT(CASE WHEN c.sex = 'm' THEN 1 END) AS jml_laki,
+                                COUNT(CASE WHEN c.sex = 'f' THEN 1 END) AS jml_perempuan,
+                                COUNT(CASE WHEN b.reg_status = 'dead' THEN 1 END) AS jml_mati,
+                                COUNT(CASE WHEN (c.sex = 'm' and b.reg_status = 'dead') THEN 1 END) AS jml_laki_mati,
+                                COUNT(CASE WHEN (c.sex = 'f' and b.reg_status = 'dead') THEN 1 END) AS jml_perempuan_mati,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) < INTERVAL '1 hour' AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    THEN 1
+                                END) AS jml_kategori_1_jam_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) < INTERVAL '1 hour' AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    THEN 1
+                                END) AS jml_kategori_1_jam_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 hour' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '24 hours' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_1_23_jam_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 hour' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '24 hours' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_1_23_jam_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 day' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '7 days' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_1_7_hr_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 day' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '7 days' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_1_7_hr_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '7 days' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '28 days' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_8_28_hr_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '7 days' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '28 days' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_8_28_hr_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '28 days' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '3 months' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_29_hr_3_bln_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '28 days' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '3 months' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_29_hr_3_bln_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '3 months' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '6 months' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_3_6_bln_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '3 months' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '6 months' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_3_6_bln_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '6 months' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '11 months' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_6_11_bln_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '6 months' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '11 months' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_6_11_bln_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 1 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 4 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_1_4_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 1 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 4 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_1_4_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 4 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 10 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_5_9_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 4 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 10 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_5_9_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 10 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 15 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_10_14_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 10 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 15 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_10_14_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 15 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 20 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_15_19_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 15 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 20 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_15_19_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 20 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 25 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_20_24_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 20 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 25 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_20_24_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 25 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 30 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_25_29_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 25 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 30 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_25_29_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 30 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 35 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_30_34_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 30 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 35 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_30_34_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 35 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 40 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_35_39_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 35 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 40 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_35_39_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 40 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 45 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_40_44_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 40 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 45 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_40_44_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 45 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 50 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_45_49_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 45 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 50 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_45_49_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 50 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 55 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_50_54_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 50 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 55 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_50_54_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 55 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 60 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_55_59_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 55 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 60 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_55_59_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 60 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 65 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_60_64_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 60 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 65 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_60_64_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 65 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 70 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_65_69_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 65 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 70 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_65_69_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 70 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 75 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_70_74_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 70 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 75 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_70_74_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 75 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 80 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_75_79_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 75 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 80 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_75_79_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 80 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 85 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_80_84_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 80 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 85 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_80_84_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 85 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_85_t_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 85 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_85_t_perempuan
+                            FROM patient_icd a
+                            JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS FALSE
+                            JOIN person c ON c.pid = b.pid 
+                            JOIN icd10 d ON d.icdid = a.icdid 
+                            WHERE EXTRACT(MONTH FROM a.create_time) = $month 
+                              AND EXTRACT(YEAR FROM a.create_time) = $year
+                              AND (d.kode NOT BETWEEN 'O60' AND 'O75')
+                              AND (d.kode NOT BETWEEN 'O80' AND 'O84')
+                              AND (d.kode NOT BETWEEN 'O85' AND 'O92')
+                              AND (d.kode != 'P95')
+                              AND (d.kode != 'Z38')
+                            GROUP BY a.icdid, d.kode, d.nama
+                            ORDER BY jml desc,d.kode
+                            limit $limit");
+
+    $tpl->defineDynamicBlock('row');
+
+    if ($rs->EOF) 
+    $tpl->assign('row',"<tr><td colspan='17'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
+
+    $no = 1;
+    while(!$rs->EOF)
+    {
+      $tpl->assignDynamic('row',array(
+            'vno' => $no++,
+            'vkode' => $rs->fields['kode'],
+            'vnama' => $rs->fields['nama'],
+            'vjml_l' => $rs->fields['jml_laki'],
+            'vjml_p' => $rs->fields['jml_perempuan'],
+            'vjml_total' => $rs->fields['jml'],
+            'vjml_l_mati' => $rs->fields['jml_laki_mati'],
+            'vjml_p_mati' => $rs->fields['jml_perempuan_mati'],
+            'vjml_total_mati' => $rs->fields['jml_mati'],
+            'jml_kategori_1_jam_laki' => $rs->fields['jml_kategori_1_jam_laki'],
+            'jml_kategori_1_jam_perempuan' => $rs->fields['jml_kategori_1_jam_perempuan'],
+            'jml_kategori_1_23_jam_laki' => $rs->fields['jml_kategori_1_23_jam_laki'],
+            'jml_kategori_1_23_jam_perempuan' => $rs->fields['jml_kategori_1_23_jam_perempuan'],
+            'jml_kategori_1_7_hr_laki' => $rs->fields['jml_kategori_1_7_hr_laki'],
+            'jml_kategori_1_7_hr_perempuan' => $rs->fields['jml_kategori_1_7_hr_perempuan'],
+            'jml_kategori_8_28_hr_laki' => $rs->fields['jml_kategori_8_28_hr_laki'],
+            'jml_kategori_8_28_hr_perempuan' => $rs->fields['jml_kategori_8_28_hr_perempuan'],
+            'jml_kategori_29_hr_3_bln_laki' => $rs->fields['jml_kategori_29_hr_3_bln_laki'],
+            'jml_kategori_29_hr_3_bln_perempuan' => $rs->fields['jml_kategori_29_hr_3_bln_perempuan'],
+            'jml_kategori_3_6_bln_laki' => $rs->fields['jml_kategori_3_6_bln_laki'],
+            'jml_kategori_3_6_bln_perempuan' => $rs->fields['jml_kategori_3_6_bln_perempuan'],
+            'jml_kategori_6_11_bln_laki' => $rs->fields['jml_kategori_6_11_bln_laki'],
+            'jml_kategori_6_11_bln_perempuan' => $rs->fields['jml_kategori_6_11_bln_perempuan'],
+            'jml_kategori_1_4_th_laki' => $rs->fields['jml_kategori_1_4_th_laki'],
+            'jml_kategori_1_4_th_perempuan' => $rs->fields['jml_kategori_1_4_th_perempuan'],
+            'jml_kategori_5_9_th_laki' => $rs->fields['jml_kategori_5_9_th_laki'],
+            'jml_kategori_5_9_th_perempuan' => $rs->fields['jml_kategori_5_9_th_perempuan'],
+            'jml_kategori_10_14_th_laki' => $rs->fields['jml_kategori_10_14_th_laki'],
+            'jml_kategori_10_14_th_perempuan' => $rs->fields['jml_kategori_10_14_th_perempuan'],
+            'jml_kategori_15_19_th_laki' => $rs->fields['jml_kategori_15_19_th_laki'],
+            'jml_kategori_15_19_th_perempuan' => $rs->fields['jml_kategori_15_19_th_perempuan'],
+            'jml_kategori_20_24_th_laki' => $rs->fields['jml_kategori_20_24_th_laki'],
+            'jml_kategori_20_24_th_perempuan' => $rs->fields['jml_kategori_20_24_th_perempuan'],
+            'jml_kategori_25_29_th_laki' => $rs->fields['jml_kategori_25_29_th_laki'],
+            'jml_kategori_25_29_th_perempuan' => $rs->fields['jml_kategori_25_29_th_perempuan'],
+            'jml_kategori_30_34_th_laki' => $rs->fields['jml_kategori_30_34_th_laki'],
+            'jml_kategori_30_34_th_perempuan' => $rs->fields['jml_kategori_30_34_th_perempuan'],
+            'jml_kategori_35_39_th_laki' => $rs->fields['jml_kategori_35_39_th_laki'],
+            'jml_kategori_35_39_th_perempuan' => $rs->fields['jml_kategori_35_39_th_perempuan'],
+            'jml_kategori_40_44_th_laki' => $rs->fields['jml_kategori_40_44_th_laki'],
+            'jml_kategori_40_44_th_perempuan' => $rs->fields['jml_kategori_40_44_th_perempuan'],
+            'jml_kategori_45_49_th_laki' => $rs->fields['jml_kategori_45_49_th_laki'],
+            'jml_kategori_45_49_th_perempuan' => $rs->fields['jml_kategori_45_49_th_perempuan'],
+            'jml_kategori_50_54_th_laki' => $rs->fields['jml_kategori_50_54_th_laki'],
+            'jml_kategori_50_54_th_perempuan' => $rs->fields['jml_kategori_50_54_th_perempuan'],
+            'jml_kategori_55_59_th_laki' => $rs->fields['jml_kategori_55_59_th_laki'],
+            'jml_kategori_55_59_th_perempuan' => $rs->fields['jml_kategori_55_59_th_perempuan'],
+            'jml_kategori_60_64_th_laki' => $rs->fields['jml_kategori_60_64_th_laki'],
+            'jml_kategori_60_64_th_perempuan' => $rs->fields['jml_kategori_60_64_th_perempuan'],
+            'jml_kategori_65_69_th_laki' => $rs->fields['jml_kategori_65_69_th_laki'],
+            'jml_kategori_65_69_th_perempuan' => $rs->fields['jml_kategori_65_69_th_perempuan'],
+            'jml_kategori_70_74_th_laki' => $rs->fields['jml_kategori_70_74_th_laki'],
+            'jml_kategori_70_74_th_perempuan' => $rs->fields['jml_kategori_70_74_th_perempuan'],
+            'jml_kategori_75_79_th_laki' => $rs->fields['jml_kategori_75_79_th_laki'],
+            'jml_kategori_75_79_th_perempuan' => $rs->fields['jml_kategori_75_79_th_perempuan'],
+            'jml_kategori_80_84_th_laki' => $rs->fields['jml_kategori_80_84_th_laki'],
+            'jml_kategori_80_84_th_perempuan' => $rs->fields['jml_kategori_80_84_th_perempuan'],
+            'jml_kategori_85_t_laki' => $rs->fields['jml_kategori_85_t_laki'],
+            'jml_kategori_85_t_perempuan' => $rs->fields['jml_kategori_85_t_perempuan'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $rs->movenext();
+    }
+
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'headerUmur' => $headerUmur,
+      'header3' => $header3,
+      'sel10' => $limit == '10' ? 'selected' : '',
+      'sel20' => $limit == '20' ? 'selected' : '',
+      'sel30' => $limit == '30' ? 'selected' : '',
+      'SID' => MYSID,
+    ]);
+    $this->tpl = &$tpl;
+  }
+  
+  function sub_10_besar_kasus_baru_penyakit_rawat_jalan($base)
+  {
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=10_BESAR_PENYAKIT_RAJAL.xls');
+      $tpl = $base->_get_tpl("rl_63_10_besar_kasus_baru_penyakit_rawat_jalan_xls.html");
+    }else{
+      $tpl = $base->_get_tpl("rl_63_10_besar_kasus_baru_penyakit_rawat_jalan.html");
+    }
+    $month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+    $limit = $this->get_var('limitasi',10,'int');
+
+    $rs = $base->dbQuery("SELECT 
+                                a.icdid,
+                                d.kode,
+                                d.nama,
+                                COUNT(a.icdid) AS jml,
+                                COUNT(CASE WHEN c.sex = 'm' THEN 1 END) AS jml_laki,
+                                COUNT(CASE WHEN c.sex = 'f' THEN 1 END) AS jml_perempuan,
+                                COUNT(CASE WHEN b.reg_status = 'dead' THEN 1 END) AS jml_mati,
+                                COUNT(CASE WHEN (c.sex = 'm' and b.reg_status = 'dead') THEN 1 END) AS jml_laki_mati,
+                                COUNT(CASE WHEN (c.sex = 'f' and b.reg_status = 'dead') THEN 1 END) AS jml_perempuan_mati
+                            FROM patient_icd a
+                            JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS FALSE
+                            JOIN person c ON c.pid = b.pid 
+                            JOIN icd10 d ON d.icdid = a.icdid 
+                            WHERE EXTRACT(MONTH FROM a.create_time) = $month 
+                              AND EXTRACT(YEAR FROM a.create_time) = $year
+                              AND d.kode NOT IN ('O80', 'O82') 
+                              AND d.kode NOT LIKE 'R%' 
+                              AND d.kode NOT LIKE 'V%' 
+                              AND d.kode NOT LIKE 'W%' 
+                              AND d.kode NOT LIKE 'X%' 
+                              AND d.kode NOT LIKE 'Y%' 
+                              AND d.kode NOT LIKE 'Z%'
+                            GROUP BY a.icdid, d.kode, d.nama
+                            ORDER BY jml desc,d.kode
+                            limit $limit");
+
+    $tpl->defineDynamicBlock('row');
+
+    if ($rs->EOF) 
+    $tpl->assign('row',"<tr><td colspan='17'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
+
+    $no = 1;
+    while(!$rs->EOF)
+    {
+      $tpl->assignDynamic('row',array(
+            'vno' => $no++,
+            'vkode' => $rs->fields['kode'],
+            'vnama' => $rs->fields['nama'],
+            'vjml_l' => $rs->fields['jml_laki'],
+            'vjml_p' => $rs->fields['jml_perempuan'],
+            'vjml_total' => $rs->fields['jml'],
+            'vjml_l_mati' => $rs->fields['jml_laki_mati'],
+            'vjml_p_mati' => $rs->fields['jml_perempuan_mati'],
+            'vjml_total_mati' => $rs->fields['jml_mati'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $rs->movenext();
+    }
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'sel10' => $limit == '10' ? 'selected' : '',
+      'sel20' => $limit == '20' ? 'selected' : '',
+      'sel30' => $limit == '30' ? 'selected' : '',
+      'SID' => MYSID,
+    ]);
+    $this->tpl = &$tpl;
+  }
+
+  function sub_10_besar_kunjungan_penyakit_rawat_jalan($base)
+  {
+    $tpl = $base->_get_tpl("rl_63_10_besar_kunjungan_penyakit_rawat_jalan.html");
+    $month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+    ]);
+    $this->tpl = &$tpl;
+  }
+
+  function sub_rekapitulasi_pengunjung($base){ 
+    $base->db->debug = true;
+    $tpl = $base->_get_tpl('rl_63_rekapitulasi_pengunjung.html');   
+    
+		$month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+    ]);
+
+    $this->tpl = $tpl;
+  }
+
+  function sub_rekapitulasi_kunjungan($base){
+    $tpl = $base->_get_tpl("rl_63_rekapitulasi_kunjungan.html");
+    $tpl->defineDynamicBlock('row');
+
+    $month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+    ]);
+    
+    $kegiatan = ['Penyakit Dalam','Bedah','Kesehatan Anak (Neonatal)','Kesehatan Anak (Lainnya)',
+      'Obstetri & Ginekologi (Ibu Hamil)','Obstetri & Ginekologi (Lainnya)','Keluarga Berencana', 'Jiwa',
+      'Napza','Psikologi','THT','Mata','Kulit dan Kelamin','Gigi & Mulut','Geriatri','Kardiologi','Radiologi','Bedah Orthopedi',
+      'Paru - Paru','Kanker','Uronefrologi','Kusta','Umum','Rawat Darurat','Rehabilitasi Medik','Akupungtur Medik','Konsultasi Gizi',
+      'Day Care','Medical Check Up','Bedah Saraf (Stroke)','Bedah Saraf (Lainnya)','Saraf (Stroke)','Saraf (Lainnya)','Lain – Lain'
+    ];
+
+    $no = 0;
+    foreach ($kegiatan as $data) {
+      $tpl->assignDynamic('row', [
+        'VNO' => ++$no,
+        'VKEGIATAN' => $data,
+      ]);
+
+      $tpl->parseConcatDynamic('row');
+    }
+            
+    $this->tpl =& $tpl;
+  }
+
+  function sub_rekapitulasi_kegiatan_pelayanan_kebidanan($base){
+    $tpl = $base->_get_tpl("rl_63_rekapitulasi_kegiatan_pelayanan_kebidanan.html");
+    $tpl->defineDynamicBlock(['rowPersalinan','rowObstetri','rowAborsi','rowNonObstetri','rowIbuHamil']);
+
+    $month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+    ]);
+    
+    //Persalinan
+    $data = ['Persalinan pervaginam tanpa penyulit (normal)','Persalinan pervaginam spontan dengan penyulit',
+      'Persalinan pervaginam dengan bantuan','Persalinan Sectio caesaria'
+    ];
+    
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowPersalinan', [
+        'VNO' => "3.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowPersalinan');
+    }
+
+    //Komplikasi obstetri pada ibu hamil, bersalin, dan nifas
+    $data = ['Perdarahan sebelum persalinan','Perdarahan setelah persalinan','Pre eklamsia','Eklamsia',
+      'Infeksi','Abortus','Komplikasi lainnya'
+    ];
+    
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowObstetri', [
+        'VNO' => "4.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowObstetri');
+    }
+
+    //Aborsi
+    $data = ['Aborsi atas indikasi kedaruratan medis','Aborsi atas indikasi kehamilan akibat perkosaan'];
+    
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowAborsi', [
+        'VNO' => "5.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowAborsi');
+    }
+
+    //Komplikasi non obstetri pada ibu hamil, bersalin, dan nifas
+    $data = ['HIV','Hepatitis B','Sifilis','Tuberkulosis','Penyakit jantung','Anemia',
+      'Diabetes Melitus','Terkonfirmasi COVID-19','Komplikasi lainnya'
+    ];
+    
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowNonObstetri', [
+        'VNO' => "7.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowNonObstetri');
+    }
+
+    //Ibu Hamil berisiko mempunyai bayi prematur 
+    $data = ['Diberikan antenatal kortikosteroid','Tidak diberikan antenatal kortikosteroid'];
+    
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowIbuHamil', [
+        'VNO' => "8.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowIbuHamil');
+    }
+            
+    $this->tpl =& $tpl;
+  }
+
+  function sub_rekapitulasi_kegiatan_pelayanan_neonatal_bayi_balita($base){
+    $tpl = $base->_get_tpl("rl_63_rekapitulasi_kegiatan_pelayanan_neonatal_bayi_balita.html");
+    $tpl->defineDynamicBlock(['rowPrematur','rowNonPrematur','row41Mg','rowLahirMati','rowKematianNeonatal','rowKomplikasiNeonatal',
+      'rowBayiBalita','rowGiziBuruk','rowSkrining','rowPengobatanBayi','rowHiv','rowSifilis','rowHepatitis','rowPengobatanBalita','rowBalitaGiziBuruk'
+    ]);
+
+    $month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+    ]);
+
+    //Lahir Prematur (< 37 minggu)
+    $data = ['1500 - <2500 gram (BBLR)','1000 - <1500 gram (BBLSR','<1000 gram (BBLER)'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowPrematur', [
+        'VNO' => "1.1.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowPrematur');
+    }
+
+    //Lahir Non Prematur (≥ 37 - 41 minggu)
+    $data = ['1500 - <2500 gram (BBLR)','2500 - <4000 gram (BBLN)','≥4000 gram (BBLL)'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowNonPrematur', [
+        'VNO' => "1.2.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowNonPrematur');
+    }
+
+    //Lahir Lebih dari 41 minggu
+    $data = ['1500 - <2500 gram (BBLR)','2500 - <4000 gram (BBLN)','≥4000 gram (BBLL)'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row41Mg', [
+        'VNO' => "1.3.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row41Mg');
+    }
+
+    //Lahir Mati
+    $data = ['Lahir Mati Antepartum','Lahir Mati Intrapartum'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowLahirMati', [
+        'VNO' => "2.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowLahirMati');
+    }
+
+    //Kematian Neonatal dan Perinatal
+    $data = ['Kematian Neonatal Dini (0 - 7 hari)','Kematian Neonatal Lanjut Perinatal (8 - 28 hari)'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowKematianNeonatal', [
+        'VNO' => "3.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowKematianNeonatal');
+    }
+
+    //Komplikasi Neonatal
+    $data = ['Asfiksia','Trauma Kelahiran','BBLR','Tetanus Neonatorum','Kelainan Bawaan','Covid-19',
+      'Infeksi / Sepsis','Komplikasi lainnya'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowKomplikasiNeonatal', [
+        'VNO' => "4.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowKomplikasiNeonatal');
+    }
+
+    //Bayi dan Anak Balita
+    $data = ['Bayi Baru Lahir (0 - 28 hari)','Bayi (29 hari – 11 bulan)','Anak Balita (12 - 59 bulan)'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowBayiBalita', [
+        'VNO' => "8.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowBayiBalita');
+    }
+
+    //Balita Gizi Buruk
+    $data = ['Balita Gizi Buruk usia 0-5 bulan','Balita Gizi Buruk usia 6-59 bulan'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowGiziBuruk', [
+        'VNO' => "9.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowGiziBuruk');
+    }
+
+    //Balita dilakukan skrining pertumbuhan dan perkembangan
+    $data = ['Skrining Pertumbuhan sesuai umur','Skrining perkembangan sesuai umur','Skrining keterlambatan bicara dan bahasa',
+      'Assessment kelainan motoric','Skrining Kelainan Perilaku','Skrining Gangguan Pendengaran','Skrining Gangguan Penglihatan'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowSkrining', [
+        'VNO' => "11.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowSkrining');
+    }
+
+    //Bayi mendapatkan imunisasi, Vitamin, dan Pengobatan Profilaksis
+    $data = ['Hb 0','BCG','Polio 1,2,3','DPT-HB-HiB 1, 2,3,4','IPV','Campak-Rubella','Vitamin A 100.000 SI (1 kali dalam setahun)','Pemberian Komunikasi, Informasi dan Edukasi (KIE)'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowPengobatanBayi', [
+        'VNO' => "12.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowPengobatanBayi');
+    }
+
+    //Bayi yang lahir dari Ibu HIV +
+    $data = ['Pemeriksaan Early Infant Diagnosis (EID)','Pengobatan ARV bagi balita HIV+','Pengobatan profilaksis kotrimoksazol'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowHiv', [
+        'VNO' => "13.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowHiv');
+    }
+
+    //Bayi yang lahir dari Ibu Sifilis +
+    $data = ['Pemeriksaan Titer RPR','Pengobatan dosis tunggal Benzatin Penicilin G '];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowSifilis', [
+        'VNO' => "14.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowSifilis');
+    }
+    //Bayi yang lahir dari Ibu Sifilis +
+    $data = ['Pemeriksaan Titer RPR','Pengobatan dosis tunggal Benzatin Penicilin G'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowSifilis', [
+        'VNO' => "14.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowSifilis');
+    }
+
+    //Bayi yang lahir dari Ibu Hepatitis +
+    $data = ['Pemeriksaan serologis HBs Ag','Pemberian Hb 0','Pemberian Hb Ig'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowHepatitis', [
+        'VNO' => "15.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowHepatitis');
+    }
+
+    //Anak Balita (12 – 59 bulan) mendapatkan Imunisasi, Vitamin, dan Pengobatan profilaksis
+    $data = ['Campak-Rubela','Vitamin A 200.000 SI (2kali dalam setahun)','Anak balita mendapat obat pencegahan kecacingan 1 kali setahun',
+      'Balita (0-59 bulan) terduga TBC/ kontak erat mendapat TPT (Terapi Pencegahan TBC)','Balita (0-59 bulan) TBC mendapatkan OAT','Pemberian Komunikasi, Informasi dan Edukasi (KIE)'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowPengobatanBalita', [
+        'VNO' => "16.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowPengobatanBalita');
+    }
+
+    //Balita Gizi Buruk mendapat perawatan
+    $data = ['Balita Gizi Buruk usia 0-5 bulan yang mendapat rawat inap','Balita Gizi Buruk usia 6-59 bulan yang mendapat rawat inap','Balita Gizi Buruk usia 6-59 bulan yang mendapat rawat jalan'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('rowBalitaGiziBuruk', [
+        'VNO' => "17.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('rowBalitaGiziBuruk');
+    }
+
+    $this->tpl =& $tpl;
+  }
+
+  function sub_rekapitulasi_kegiatan_pelayanan_laboratorium($base){ 
+    $base->db->debug = true;
+    $tpl = $base->_get_tpl('rl_63_rekapitulasi_kegiatan_pelayanan_laboratorium.html');
+    $tpl->defineDynamicBlock(['row1','row2','row3','row4','row5','row6','row10','row11','row12','row13','row14','row15',
+      'row16','row17','row18','row19','row20','row21'
+    ]); 
+    
+		$month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+    ]);
+
+    //Hematologi
+    $data = ['Kadar Hemoglobin','Nilai Hematokrit','Hitung Lekosit','Hitung Eritrosit','Hitung Eosinophil',
+      'Hitung Jenis Lekosit (%/absolut)','Laju Endap Darah','Hitung Retikulosit','Hitung Trombosit'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row1', [
+        'VNO' => "1.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row1');
+    }
+
+    //Kimia Klinik
+    $data = ['Protein Total','Albumin','Globulin','Bilirubin Total/Direk/Indirek','SGOT/AST',
+      'SGPT/ALT','Ureum/BUN','Kreatinin (eGFR)','Asam Urat','Trigliserida','Kolesterol Total',
+      'Kolesterol HDL','Kolesterol LDL (direk)','Glukosa Sewaktu/Puasa / 2jam PP','HbA1c','Fosfatase alkali',
+      'Gamma GT','LDH','G 6 PD','Amilase','Lipase','Cholinesterase','CK Total -CK MB','SI/TIBC',
+      'Elektrolit Darah (Na, K, Cl, Ca, Mg, P)','Analisa Gas Darah'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row2', [
+        'VNO' => "2.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row2');
+    }
+
+    //Imunologi Klinik
+    $data = ['Widal','Antibodi anti SARS-CoV-2','Antigen SARS-CoV-2','Dengue IgG-IgM','HBs Ag',
+      'Anti HBs','Anti HBc','Anti HBe','Hbe Ag','Anti HCV','IgM Anti HAV','Anti HIV',
+      'NS1 (non structure antigen) Dengue','Tes Antigen Malaria','T3/T4 total','FT3/FT4','TSH'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row3', [
+        'VNO' => "3.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row3');
+    }
+
+    //Urinalisis dan analisis cairan
+    $data = ['Protein/albumin','Urobilinogen','Bilirubin','Sedimen Urine','NAPZA Skrining'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row4', [
+        'VNO' => "4.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row4');
+    }
+
+    //Hemostasis
+    $data = ['Masa perdarahan','Masa pembekuan','Masa prothrombin plasma','Masa tromboplastin partial teraktivasi',
+      'Masa thrombin','Fibrinogen','D-dimer','Lupus anticoagulant'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row5', [
+        'VNO' => "5.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row5');
+    }
+
+    //Pemeriksaan dahak mikroskopis TBC Bakteri Tahan Asam (Mycobakterium tuberkulosis)
+    $data = ['Negatif','1-9','1+','2+','3+','Tidak Dilakukan'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row6', [
+        'VNO' => "6.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row6');
+    }
+
+    /* Pemeriksaan berbasis molekuler untuk deteksi 
+      virus DNA dan RNA terutama virus Influenza, 
+      SARS-CoV 1 dan 2, HIV */
+    $data = ['PCR','Real time PCR','Tes Cepat Molekuler','Hibridisasi','Sekuensing','Metode lainnya'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row10', [
+        'VNO' => "10.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row10');
+    }
+
+    /* Pemeriksaan Tes Cepat Molekuler (TCM) untuk 
+      TBC dan TBC Resistan Obat (RO) */
+    $data = ['Negatif','Rif Sen','Rif Res','Rif Indet','Invalid','Error','No Result','Tidak Dilakukan'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row11', [
+        'VNO' => "11.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row11');
+    }
+
+    /* Pemeriksaan berbasis molekuler untuk deteksi 
+      bakteri aerob, anaerob dan bakteri fastidious 
+      lainnya */
+    $data = ['PCR','Real time PCR','Tes Cepat Molekuler','Hibridisasi','Sekuensing','Metode lainnya'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row12', [
+        'VNO' => "12.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row12');
+    }
+
+    /* Pemeriksaan berbasis molekuler untuk deteksi gen 
+      pengkode resistensi antimikroba */
+    $data = ['PCR','Real time PCR','Tes Cepat Molekuler','Hibridisasi','Sekuensing','Metode lainnya'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row13', [
+        'VNO' => "13.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row13');
+    }
+
+    /* Pemeriksaan berbasis molekuler untuk deteksi jamur */
+    $data = ['PCR','Real time PCR','Tes Cepat Molekuler','Hibridisasi','Sekuensing','Metode lainnya'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row14', [
+        'VNO' => "14.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row14');
+    }
+
+    /* Pemeriksaan Mikroskopis */
+    $data = ['Identifikasi cacing, larva/proglottid','Identifikasi arthropoda (tuma, tungau, pinjal, kutu, arachnida, crustacea)',
+      'Identifikasi nyamuk, larva nyamuk','Identifikasi lalat dan larva lalat'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row15', [
+        'VNO' => "15.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row15');
+    }
+
+    /* Pemeriksaan Jamur */
+    $data = ['Pemeriksaan langsung KOH','Pemeriksaan langsung LPCB/tinta India','Pemeriksaan jamur dengan pulasan khusus',
+      'Kultur dan identifikasi jamur dari spesimen kulit, rambut, kuku, mukosa, cairan tubuh (LCS, darah, urin, sputum, BAL, cairan pleura, cairan mata, cairan telinga)',
+      'Identifikasi jamur dari biakan','Uji kepekaan jamur ragi (manual/semiotomatis)','Uji kepekaan jamur kapang (manual)'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row16', [
+        'VNO' => "16.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row16');
+    }
+
+    /* Pemeriksaan Sitopatologi */
+    $data = ['Pemeriksaan Pap’s Smear','Pemeriksaan sitologi apus non ginekologi','Pemeriksaan sitologi cairan'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row18', [
+        'VNO' => "18.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row18');
+    }
+
+    /* Pemeriksaan Histopatologi */
+    $data = ['Pemeriksaan jaringan kecil','Pemeriksaan jaringan sedang','Pemeriksaan jaringan besar'];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row19', [
+        'VNO' => "19.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row19');
+    }
+
+    /* Pemeriksaan Patologi Molekuler */
+    $data = ['Deteksi mutasi EGFR','Deteksi mutasi all-RAS','Deteksi mutasi BRAF','Deteksi HPV Genotyping',
+      'ISH','CISH','FISH'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row21', [
+        'VNO' => "21.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row21');
+    }
+
+    /* Pemeriksaan Imunopatologi */
+    $data = ['Pemeriksaan imunohistokimia Payudara','Pemeriksaan imunohistokimia Limfoma','Pemeriksaan imunohistokimia lanjutan (limfoma lanjut, kasus sulit, GIST, PD-L1, ALK, dll)',
+      'Pemeriksaan imunositokimia','Pemeriksaan imunofluoresensi (deteksi auto antibodi, deteksi komplek imun pada jaringan kulit dan ginjal, dll)'
+    ];
+
+    $no = 0;
+    foreach ($data as $row) {
+      ++$no;
+
+      $tpl->assignDynamic('row20', [
+        'VNO' => "20.$no",
+        'VDATA' => $row,
+      ]);
+
+      $tpl->parseConcatDynamic('row20');
+    }
+
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_pelayanan_khusus($base){
+    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_khusus.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+  function sub_rl_kompilasi_penyakit_morbiditas_pasien_ranap($base){
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RANAP.xls');
+      $tpl = $base->_get_tpl('rl_kompilasi_penyakit_morbiditas_pasien_ranap_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_kompilasi_penyakit_morbiditas_pasien_ranap.html');
+    }
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $mnow = $this->get_var('rmonth',date('m'),'int');
+    $ynow = $this->get_var('ryear',date('Y'),'int');
+    $limit = $this->get_var('limitasi',10,'int');
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+    
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $selected = '';
+      if($ynow == ($i)){
+        $selected = 'selected';
+      }
+      $ryear .= '<option value="'.$i.'" '.$selected.'> '.$i.' </option>';
+    }
+    $ryear .= "</select>";
+
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+      $selected = '';
+      if($mnow == ($index+1)){
+        $selected = 'selected';
+      }
+      $rmonth .= '<option value="'.($index + 1).'" '.$selected.'>'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+    $arrKelompokUmur = [
+        '< 1 jam',
+        '1-23 jam',
+        '1-7 hr',
+        '8-28 hr',
+        '29 hr – <3 bln',
+        '3 - < 6 bln',
+        '6-11 bln',
+        '1-4 th',
+        '5-9 th',
+        '10-14 th',
+        '15-19 th',
+        '20-24 th',
+        '25-29 th',
+        '30-34 th',
+        '35-39 th',
+        '40-44 th',
+        '45-49 th',
+        '50-54 th',
+        '55-59 th',
+        '60-64 th',
+        '65-69 th',
+        '70-74 th',
+        '75-79 th',
+        '80-84 th',
+        '≥85 th'
+    ];
+
+    $headerUmur = '';
+    foreach ($arrKelompokUmur as $key => $value) {
+      $headerUmur .= '<th colspan="2" style="text-align: center;">'.$value.'</th>';
+    }
+
+    $dataHeader3 = array_merge(
+        array_fill(0, 52, 'L'),
+        ['Total', 'L', 'P', 'Total']
+    );
+    
+    array_walk($dataHeader3, function(&$item, $key) {
+        if ($key % 2 !== 0 && $key < 52) $item = 'P';
+    });
+
+    $header3 = '';
+    foreach ($dataHeader3 as $key => $value) {
+      $header3 .= '<th style="text-align: center;">'.$value.'</th>';
+    }
+
+    $kondisi_khusus_10_64 = " AND d.kode NOT LIKE 'O%' AND (d.kode NOT BETWEEN 'Z32' AND 'Z37') AND d.kode != 'Z39' ";
+    $kondisi_khusus_kurang_1jam_28hr = " AND (d.kode NOT LIKE 'P%' AND d.kode != 'Z38') ";
+    $kondisi_khusus_kurang_1jam_14th = " AND d.kode !=  'Z00.1'";
+    $kondisi_khusus_lebih_10 = " AND d.kode NOT BETWEEN 'Z30' AND 'Z31'";
+
+    $rs = $base->dbQuery("SELECT 
+                                a.icdid,
+                                d.kode,
+                                d.nama,
+                                COUNT(a.icdid) AS jml,
+                                COUNT(CASE WHEN c.sex = 'm' THEN 1 END) AS jml_laki,
+                                COUNT(CASE WHEN c.sex = 'f' THEN 1 END) AS jml_perempuan,
+                                COUNT(CASE WHEN b.reg_status = 'dead' THEN 1 END) AS jml_mati,
+                                COUNT(CASE WHEN (c.sex = 'm' and b.reg_status = 'dead') THEN 1 END) AS jml_laki_mati,
+                                COUNT(CASE WHEN (c.sex = 'f' and b.reg_status = 'dead') THEN 1 END) AS jml_perempuan_mati,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) < INTERVAL '1 hour' AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    THEN 1
+                                END) AS jml_kategori_1_jam_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) < INTERVAL '1 hour' AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    THEN 1
+                                END) AS jml_kategori_1_jam_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 hour' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '24 hours' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_1_23_jam_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 hour' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '24 hours' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_1_23_jam_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 day' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '7 days' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_1_7_hr_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 day' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '7 days' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_1_7_hr_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '7 days' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '28 days' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_8_28_hr_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '7 days' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '28 days' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        THEN 1
+                                END) AS jml_kategori_8_28_hr_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '28 days' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '3 months' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_29_hr_3_bln_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '28 days' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '3 months' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_29_hr_3_bln_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '3 months' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '6 months' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_3_6_bln_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '3 months' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '6 months' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_3_6_bln_perempuan,
+
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '6 months' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '11 months' AND c.sex = 'm' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_6_11_bln_laki,
+                                COUNT(CASE 
+                                    WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '6 months' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '11 months' AND c.sex = 'f' 
+                                        $kondisi_khusus_10_64
+                                        $kondisi_khusus_lebih_10
+                                        $kondisi_khusus_kurang_1jam_28hr
+                                        THEN 1
+                                END) AS jml_kategori_6_11_bln_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 1 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 4 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_1_4_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 1 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 4 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_1_4_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 4 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 10 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_5_9_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 4 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 10 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_lebih_10
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_5_9_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 10 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 15 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_10_14_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 10 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 15 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    THEN 1
+                                    END) AS jml_kategori_10_14_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 15 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 20 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_15_19_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 15 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 20 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_15_19_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 20 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 25 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_20_24_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 20 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 25 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_20_24_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 25 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 30 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_25_29_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 25 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 30 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_25_29_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 30 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 35 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_30_34_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 30 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 35 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_30_34_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 35 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 40 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_35_39_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 35 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 40 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_35_39_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 40 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 45 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_40_44_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 40 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 45 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_40_44_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 45 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 50 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_45_49_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 45 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 50 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_45_49_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 50 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 55 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_50_54_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 50 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 55 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_50_54_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 55 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 60 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_55_59_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 55 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 60 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_55_59_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 60 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 65 AND c.sex = 'm' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_60_64_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 60 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 65 AND c.sex = 'f' 
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_60_64_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 65 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 70 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_65_69_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 65 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 70 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_65_69_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 70 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 75 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_70_74_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 70 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 75 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_70_74_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 75 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 80 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_75_79_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 75 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 80 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_75_79_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 80 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 85 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_80_84_th_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 80 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 85 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_80_84_th_perempuan,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 85 AND c.sex = 'm' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_85_t_laki,
+                                COUNT(CASE 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 85 AND c.sex = 'f' 
+                                    $kondisi_khusus_10_64
+                                    $kondisi_khusus_kurang_1jam_28hr
+                                    $kondisi_khusus_kurang_1jam_14th
+                                    THEN 1
+                                    END) AS jml_kategori_85_t_perempuan
+                            FROM patient_icd a
+                            JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS TRUE
+                            JOIN person c ON c.pid = b.pid 
+                            JOIN icd10 d ON d.icdid = a.icdid 
+                            WHERE EXTRACT(MONTH FROM a.create_time) = $mnow 
+                              AND EXTRACT(YEAR FROM a.create_time) = $ynow
+                              AND NOT (
+                                          (d.kode LIKE 'R%' AND d.kode ~ '^[R][0-9]{2}$')  -- R00 sampai R99
+                                          OR (d.kode LIKE 'Z2%' AND d.kode ~ '^[Z][2][3-7]$')  -- Z23 sampai Z27
+                                      )
+                            GROUP BY a.icdid, d.kode, d.nama
+                            ORDER BY jml desc,d.kode
+                            limit $limit");
+
+    $tpl->defineDynamicBlock('row');
+
+    if ($rs->EOF) 
+    $tpl->assign('row',"<tr><td colspan='17'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
+
+    $no = 1;
+    while(!$rs->EOF)
+    {
+      $tpl->assignDynamic('row',array(
+            'vno' => $no++,
+            'vkode' => $rs->fields['kode'],
+            'vnama' => $rs->fields['nama'],
+            'vjml_l' => $rs->fields['jml_laki'],
+            'vjml_p' => $rs->fields['jml_perempuan'],
+            'vjml_total' => $rs->fields['jml'],
+            'vjml_l_mati' => $rs->fields['jml_laki_mati'],
+            'vjml_p_mati' => $rs->fields['jml_perempuan_mati'],
+            'vjml_total_mati' => $rs->fields['jml_mati'],
+            'jml_kategori_1_jam_laki' => $rs->fields['jml_kategori_1_jam_laki'],
+            'jml_kategori_1_jam_perempuan' => $rs->fields['jml_kategori_1_jam_perempuan'],
+            'jml_kategori_1_23_jam_laki' => $rs->fields['jml_kategori_1_23_jam_laki'],
+            'jml_kategori_1_23_jam_perempuan' => $rs->fields['jml_kategori_1_23_jam_perempuan'],
+            'jml_kategori_1_7_hr_laki' => $rs->fields['jml_kategori_1_7_hr_laki'],
+            'jml_kategori_1_7_hr_perempuan' => $rs->fields['jml_kategori_1_7_hr_perempuan'],
+            'jml_kategori_8_28_hr_laki' => $rs->fields['jml_kategori_8_28_hr_laki'],
+            'jml_kategori_8_28_hr_perempuan' => $rs->fields['jml_kategori_8_28_hr_perempuan'],
+            'jml_kategori_29_hr_3_bln_laki' => $rs->fields['jml_kategori_29_hr_3_bln_laki'],
+            'jml_kategori_29_hr_3_bln_perempuan' => $rs->fields['jml_kategori_29_hr_3_bln_perempuan'],
+            'jml_kategori_3_6_bln_laki' => $rs->fields['jml_kategori_3_6_bln_laki'],
+            'jml_kategori_3_6_bln_perempuan' => $rs->fields['jml_kategori_3_6_bln_perempuan'],
+            'jml_kategori_6_11_bln_laki' => $rs->fields['jml_kategori_6_11_bln_laki'],
+            'jml_kategori_6_11_bln_perempuan' => $rs->fields['jml_kategori_6_11_bln_perempuan'],
+            'jml_kategori_1_4_th_laki' => $rs->fields['jml_kategori_1_4_th_laki'],
+            'jml_kategori_1_4_th_perempuan' => $rs->fields['jml_kategori_1_4_th_perempuan'],
+            'jml_kategori_5_9_th_laki' => $rs->fields['jml_kategori_5_9_th_laki'],
+            'jml_kategori_5_9_th_perempuan' => $rs->fields['jml_kategori_5_9_th_perempuan'],
+            'jml_kategori_10_14_th_laki' => $rs->fields['jml_kategori_10_14_th_laki'],
+            'jml_kategori_10_14_th_perempuan' => $rs->fields['jml_kategori_10_14_th_perempuan'],
+            'jml_kategori_15_19_th_laki' => $rs->fields['jml_kategori_15_19_th_laki'],
+            'jml_kategori_15_19_th_perempuan' => $rs->fields['jml_kategori_15_19_th_perempuan'],
+            'jml_kategori_20_24_th_laki' => $rs->fields['jml_kategori_20_24_th_laki'],
+            'jml_kategori_20_24_th_perempuan' => $rs->fields['jml_kategori_20_24_th_perempuan'],
+            'jml_kategori_25_29_th_laki' => $rs->fields['jml_kategori_25_29_th_laki'],
+            'jml_kategori_25_29_th_perempuan' => $rs->fields['jml_kategori_25_29_th_perempuan'],
+            'jml_kategori_30_34_th_laki' => $rs->fields['jml_kategori_30_34_th_laki'],
+            'jml_kategori_30_34_th_perempuan' => $rs->fields['jml_kategori_30_34_th_perempuan'],
+            'jml_kategori_35_39_th_laki' => $rs->fields['jml_kategori_35_39_th_laki'],
+            'jml_kategori_35_39_th_perempuan' => $rs->fields['jml_kategori_35_39_th_perempuan'],
+            'jml_kategori_40_44_th_laki' => $rs->fields['jml_kategori_40_44_th_laki'],
+            'jml_kategori_40_44_th_perempuan' => $rs->fields['jml_kategori_40_44_th_perempuan'],
+            'jml_kategori_45_49_th_laki' => $rs->fields['jml_kategori_45_49_th_laki'],
+            'jml_kategori_45_49_th_perempuan' => $rs->fields['jml_kategori_45_49_th_perempuan'],
+            'jml_kategori_50_54_th_laki' => $rs->fields['jml_kategori_50_54_th_laki'],
+            'jml_kategori_50_54_th_perempuan' => $rs->fields['jml_kategori_50_54_th_perempuan'],
+            'jml_kategori_55_59_th_laki' => $rs->fields['jml_kategori_55_59_th_laki'],
+            'jml_kategori_55_59_th_perempuan' => $rs->fields['jml_kategori_55_59_th_perempuan'],
+            'jml_kategori_60_64_th_laki' => $rs->fields['jml_kategori_60_64_th_laki'],
+            'jml_kategori_60_64_th_perempuan' => $rs->fields['jml_kategori_60_64_th_perempuan'],
+            'jml_kategori_65_69_th_laki' => $rs->fields['jml_kategori_65_69_th_laki'],
+            'jml_kategori_65_69_th_perempuan' => $rs->fields['jml_kategori_65_69_th_perempuan'],
+            'jml_kategori_70_74_th_laki' => $rs->fields['jml_kategori_70_74_th_laki'],
+            'jml_kategori_70_74_th_perempuan' => $rs->fields['jml_kategori_70_74_th_perempuan'],
+            'jml_kategori_75_79_th_laki' => $rs->fields['jml_kategori_75_79_th_laki'],
+            'jml_kategori_75_79_th_perempuan' => $rs->fields['jml_kategori_75_79_th_perempuan'],
+            'jml_kategori_80_84_th_laki' => $rs->fields['jml_kategori_80_84_th_laki'],
+            'jml_kategori_80_84_th_perempuan' => $rs->fields['jml_kategori_80_84_th_perempuan'],
+            'jml_kategori_85_t_laki' => $rs->fields['jml_kategori_85_t_laki'],
+            'jml_kategori_85_t_perempuan' => $rs->fields['jml_kategori_85_t_perempuan'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $rs->movenext();
+    }
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+      'headerUmur' => $headerUmur,
+      'header3' => $header3,
+      'sel10' => $limit == '10' ? 'selected' : '',
+      'sel20' => $limit == '20' ? 'selected' : '',
+      'sel30' => $limit == '30' ? 'selected' : '',
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_pelayanan_pembedahan($base){
+    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_pembedahan.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_cara_bayar($base){
+    $tpl = $base->_get_tpl('rl_rekap_cara_bayar.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_pelayanan_kesehatan_jiwa($base){
+    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_kesehatan_jiwa.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_pelayanan_farmasi_rs_resep($base){
+    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_resep.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_pelayanan_gigi_mulut($base){
+    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_gigi_mulut.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_kb($base){
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_kb.html');
+      $ynow = $this->get_var('ryear',date('Y'));
+      $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+      for ($i=2000; $i <= 2025 ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      }
+
+      $ryear .= "</select>";
+
+      $tpl->assign(array(
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+      ));
+      $this->tpl = $tpl;
+  }
+
+  function sub_rekap_rawat_inap($base)
+  {
+    $tpl = $base->_get_tpl("rl_63_rekap_rawat_inap.html");
+		$tpl->defineDynamicBlock('row');
+
+    $month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+    ]);
+
+    $pelayanan = [
+      'Umum', 'Penyakit Dalam', 'Kesehatan Anak', 'Kesehatan Remaja', 'Obstetri', 'Ginekologi', 'Bedah', 'Bedah Orthopedi', 'Bedah Saraf', 'Luka Bakar', 'Saraf', 'Jiwa', 'Psikologi', 'Penatalaksana Penyalahgunaan NAPZA', 'THT', 'Mata', 'Kulit dan Kelamin', 'Kardiologi', 'Paru', 'Kanker', 'Uronefrologi', 'Geriatri', 'Kusta', 'Radioterapi', 'Kedokteran Nuklir', 'Rehabilitasi Medik', 'ICU', 'HCU', 'ICCU/ICVCU', 'RICU', 'NICU', 'PICU', 'Isolasi', 'Gigi dan Mulut', 'Pelayanan Rawat Darurat', 'Perinatologi'
+    ];
+
+    $no = 0;
+    foreach ($pelayanan as $layanan) {
+      $tpl->assignDynamic('row', [
+        'VNO' => ++$no,
+        'VLAYANAN' => $layanan,
+      ]);
+
+      $tpl->parseConcatDynamic('row');
+    }
+
+    $this->tpl = &$tpl;
+  }
+  
+  function sub_rl_besar_kematian_penyakit_ranap($base){
+    $tpl = $base->_get_tpl('rl_besar_kematian_penyakit_ranap.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_pelayanan_rehabilitasi_medik($base){
+    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rehabilitasi_medik.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rekap_rawat_darurat($base)
+  {
+    $tpl = $base->_get_tpl("rl_63_rekap_rawat_darurat.html");
+    $month = $this->get_var('month', date('m'), 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $tpl->assign([
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+    ]);
+
+    $this->tpl = &$tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_pelayanan_radiologi($base){
+    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_radiologi.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+
+  function sub_rl_rekap_kegiatan_pelayanan_rujukan($base){
+    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rujukan.html');
+    $yearNow = date('Y');
+    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $ynow = $this->get_var('ryear',date('Y'));
+    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    for ($i=2000; $i <= $yearNow ; $i++) {
+      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    }
+
+    $ryear .= "</select>";
+    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    foreach ($months as $index => $month) {
+        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    }
+    $rmonth .= "</select>";
+
+
+    $tpl->assign(array(
+      'VMONTH' => $rmonth,
+      'VTAHUN' => $ynow,
+      'VCB_YEAR' => $ryear,
+    ));
+    $this->tpl = $tpl;
+  }
+  
+}
