@@ -4658,11 +4658,11 @@ WHERE A.did=0";
 			$doctor_id = @intval($this->get_var('ddoctor_id'));
 			$did = @intval($this->get_var('ddid'));
 
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 			if ($vpeid == '') {
 				//B: cek kuota JKN / Non JKN
 				$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
 				if ($is_use_kuota_jkn == 't') {
-					$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 					$ifirm_id = $this->get_var('ifirm_id');
 					$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
 					if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter($dsid, '$is_bpjs', '$date_now'::date)");
