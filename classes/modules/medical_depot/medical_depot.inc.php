@@ -16009,5 +16009,183 @@ function  sub_print_po($base)
 		die();
 	} /*}}}*/
 
+	function sub_laporan_rekap_detail_mutasi_stok ($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$is_excel = $this->get_var('mode') == 'is_excel';
+		if ($is_excel) {
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=laporan_rekap_detail_mutasi_stok.xls');
+			$tpl = $base->_get_tpl('laporan_rekap_detail_mutasi_stok_xls.html');
+
+			$filename   = $base->kcfg['basedir']."/images/style.css";
+			$fd         = fopen ($filename, "r");
+			$css        = fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+			$this->no_format_money = true;
+
+			$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+			$tpl->assign('XLSHIDE', '');
+			$tpl->assign('XLSHIDE_2', '');
+
+			$this->no_format_money = true;
+		} else {
+			$tpl = $base->_get_tpl('laporan_rekap_detail_mutasi_stok.html');
+		}
+
+		$tgl1 = $this->get_var('tgl1', date('d-m-Y'), 'txt');
+		$tgl2 = $this->get_var('tgl2', date('d-m-Y'), 'txt');
+		$kode_gk = $this->get_var('kode_gk', '', 'int');
+		$kode_brg = trim($this->get_var('kode_brg', '', 'txt'));
+		$nama_brg = trim($this->get_var('nama_brg', '', 'txt'));
+		$is_logistik = $this->get_var('is_logistik', 'f', 'txt');
+		$kode_golongan = $this->get_var('kode_golongan', '', 'txt');
+		$kel_brg = $this->get_var('kel_brg', '', 'txt');
+		$d = new dateparse;
+
+		$rs_gudang = $base->dbQuery("SELECT otoritas_d, kode_otoritas_d FROM mst_otoritas_d ORDER BY otoritas_d");
+		$cb_gudang = $rs_gudang->GetMenu2('kode_gk', $kode_gk, true, false, 0, 'id="kode_gk"');
+
+    $rs_tipe = $base->dbQuery("SELECT 'Obat/Alkes', 'f' UNION SELECT 'Logistik', 't'");
+		$cb_tipe = $rs_tipe->GetMenu2('is_logistik', $is_logistik, false, false, 0, 'id="is_logistik"');
+
+    $rs_golongan = $base->dbQuery("SELECT golongan, kode_golongan FROM mst_golongan ORDER BY golongan");
+		$cb_golongan = $rs_golongan->GetMenu2('kode_golongan', $kode_golongan, true, false, 0, 'id="kode_golongan"');
+
+    $rs_kelbrg = $base->dbQuery("SELECT kel_brg, kel_brg FROM mst_kel_brg ORDER BY kel_brg");
+		$cb_kelbrg = $rs_kelbrg->GetMenu2('kel_brg', $kel_brg, true, false, 0, 'id="kel_brg"');
+
+		$tpl->assign(array(
+			'TITLE' => $base->getLang('Laporan Rekap Detail Mutasi Stok'),
+			'VMOD' => $this->get_var('mod'),
+			'tgl1' => $tgl1,
+			'tgl2' => $tgl2,
+			'kode_brg' => $kode_brg,
+			'nama_brg' => $nama_brg,
+			'CB_GUDANG' => $cb_gudang,
+			'CB_TIPE' => $cb_tipe,
+			'CB_GOLONGAN' => $cb_golongan,
+			'CB_KELBRG' => $cb_kelbrg,
+		));
+
+		$tgl1 = $d->iddate2isodate($tgl1);
+		$tgl2 = $d->iddate2isodate($tgl2);
+		$tgl_open = date('Y-m-d', strtotime($tgl1 . ' -1 days'));
+
+		$addSQL = " AND cc.is_logistik = '$is_logistik'";
+		if (!empty($this->get_var('init'))) $addSQL .= " AND 1=2";
+		if (!empty($kode_gk)) $addSQL .= " AND aa.kode_gk = $kode_gk";
+		if (!empty($kode_brg)) $addSQL .= " AND aa.kode_brg = '$kode_brg'";
+		if (!empty($nama_brg)) $addSQL .= " AND cc.nama_brg = '$nama_brg'";
+		if (!empty($kode_golongan)) $addSQL .= " AND cc.kode_golbrg = '$kode_golongan'";
+		if (!empty($kel_brg)) $addSQL .= " AND cc.kel_brg = '$kel_brg'";
+
+		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT
+				dd.otoritas_d, aa.kode_brg, cc.nama_brg, ee.golongan, ff.kel_brg, gg.kode_satuan
+				, get_avg_value_by_date_new(aa.kode_brg, date('$tgl_open'))::NUMERIC AS open_wacc
+				, SUM(CASE WHEN date(trans_date) < date('$tgl1') THEN aa.vol*bb.isikecil ELSE 0 END)::NUMERIC AS open_qty
+				, SUM(CASE WHEN date(trans_date) < date('$tgl1') THEN aa.debet - aa.credit ELSE 0 END)::NUMERIC AS open_amo
+				, SUM(CASE WHEN (aa.vol >= 0 AND aa.gttid = 5) AND date(trans_date) >= date('$tgl1') THEN aa.vol*bb.isikecil ELSE 0 END)::NUMERIC AS grn_qty
+				, SUM(CASE WHEN (aa.vol >= 0 AND aa.gttid = 5) AND date(trans_date) >= date('$tgl1') THEN aa.debet - aa.credit ELSE 0 END)::NUMERIC AS grn_amo
+				, SUM(CASE WHEN (aa.vol >= 0 AND aa.gttid = 52) AND date(trans_date) >= date('$tgl1') THEN aa.vol*bb.isikecil ELSE 0 END)::NUMERIC AS transfer_in_qty
+				, SUM(CASE WHEN (aa.vol >= 0 AND aa.gttid = 52) AND date(trans_date) >= date('$tgl1') THEN aa.debet - aa.credit ELSE 0 END)::NUMERIC AS transfer_in_amo
+				, SUM(CASE WHEN (aa.vol >= 0 AND aa.gttid IN (20,53)) AND date(trans_date) >= date('$tgl1') THEN aa.vol*bb.isikecil ELSE 0 END)::NUMERIC AS adj_in_qty
+				, SUM(CASE WHEN (aa.vol >= 0 AND aa.gttid IN (20,53)) AND date(trans_date) >= date('$tgl1') THEN aa.debet - aa.credit ELSE 0 END)::NUMERIC AS adj_in_amo
+				, SUM(CASE WHEN (aa.vol < 0 AND aa.gttid = 52) AND date(trans_date) >= date('$tgl1') THEN aa.vol*bb.isikecil ELSE 0 END)::NUMERIC AS transfer_out_qty
+				, SUM(CASE WHEN (aa.vol < 0 AND aa.gttid = 52) AND date(trans_date) >= date('$tgl1') THEN aa.debet - aa.credit ELSE 0 END)::NUMERIC AS transfer_out_amo
+				, SUM(CASE WHEN (aa.vol < 0 AND aa.gttid = 10) AND date(trans_date) >= date('$tgl1') THEN aa.vol*bb.isikecil ELSE 0 END)::NUMERIC AS patient_out_qty
+				, SUM(CASE WHEN (aa.vol < 0 AND aa.gttid = 10) AND date(trans_date) >= date('$tgl1') THEN aa.debet - aa.credit ELSE 0 END)::NUMERIC AS patient_out_amo
+				, SUM(CASE WHEN (aa.vol < 0 AND aa.gttid IN (20,53)) AND date(trans_date) >= date('$tgl1') THEN aa.vol*bb.isikecil ELSE 0 END)::NUMERIC AS adj_out_qty
+				, SUM(CASE WHEN (aa.vol < 0 AND aa.gttid IN (20,53)) AND date(trans_date) >= date('$tgl1') THEN aa.debet - aa.credit ELSE 0 END)::NUMERIC AS adj_out_amo
+				, SUM(CASE WHEN (aa.vol < 0 AND aa.gttid = 59) AND date(trans_date) >= date('$tgl1') THEN aa.vol*bb.isikecil ELSE 0 END)::NUMERIC AS ciu_out_qty
+				, SUM(CASE WHEN (aa.vol < 0 AND aa.gttid = 59) AND date(trans_date) >= date('$tgl1') THEN aa.debet - aa.credit ELSE 0 END)::NUMERIC AS ciu_out_amo
+				, get_avg_value_by_date_new(aa.kode_brg, date('$tgl2'))::NUMERIC AS close_wacc
+				, SUM(aa.vol*bb.isikecil) AS close_qty
+				, SUM(aa.debet - aa.credit) AS close_amo
+			FROM gl_transdetail aa
+			INNER JOIN barang_satuan bb ON (aa.kode_brg = bb.kode_brg AND aa.kode_satuan = bb.kode_satuan)
+			INNER JOIN mst_barang cc ON (aa.kode_brg = cc.kode_brg)
+			INNER JOIN mst_otoritas_d dd ON aa.kode_gk = dd.kode_otoritas_d
+			INNER JOIN mst_golongan ee ON cc.kode_golbrg = ee.kode_golongan
+			INNER JOIN mst_kel_brg ff ON cc.kel_brg = ff.kel_brg
+			INNER JOIN barang_satuan gg ON cc.kode_brg = gg.kode_brg AND gg.isikecil = 1
+			WHERE 1=1
+				AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.kode_satuan IS NOT NULL 
+				AND aa.reff_date IS NOT NULL AND aa.vol IS NOT NULL
+				AND DATE(aa.trans_date) <= date('$tgl2')
+				$addSQL
+			GROUP BY aa.kode_brg, cc.kode_brg, aa.kode_gk, dd.kode_otoritas_d, ee.kode_golongan, ff.kel_brg, gg.bsid
+			ORDER BY cc.nama_brg, dd.otoritas_d";
+
+		if ($is_excel) {
+			$rs = $base->dbQuery($sql);
+		} else {
+			$p = new TeraNavbar($base);
+			$p->show_page_num = false;
+			$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+			$l= "";
+			$links = $p->getlinks("all","on");
+
+			for ($y = 0; $y < count($links); $y++) {
+				$l .= $links[$y] ."&nbsp;&nbsp;";
+			}
+			$tpl->assign('PREVNEXT', $l);
+		}
+		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+		$i = 1;
+		$tpl->defineDynamicBlock(array('row'));
+		if (!$rs || $rs->EOF) {
+			$tpl->assign(array(
+				'row' => '<tr><td align="center" colspan="27">Data tidak ditemukan...</td></tr>',
+			));
+		}
+
+		$t_count = array();
+		while (!$rs->EOF) {
+			$cols = array_keys($rs->fields);
+			foreach($cols AS $key) {
+				if (!in_array($key, array('otoritas_d', 'kode_brg', 'nama_brg', 'golongan', 'kel_brg', 'kode_satuan'))) {
+					$t_count[$key] += $rs->fields[$key];
+					$rs->fields[$key] = $this->format_money($base, $rs->fields[$key]);
+				}
+			}
+			$tpl->assignDynamic('row', array(
+				'no' => $i++,
+				'T_ROW' => '',
+			));
+			$tpl->assignDynamic('row', $rs->fields);
+
+			$kode_brg = $rs->fields['kode_brg'];
+			$rs->moveNext();
+
+			$t_col = '';
+			if ($kode_brg != $rs->fields['kode_brg']) {
+				foreach($cols AS $key) {
+					if (!in_array($key, array('otoritas_d', 'kode_brg', 'nama_brg', 'golongan', 'kel_brg', 'kode_satuan', 'open_wacc'))) {
+						$t_col .= '<td align="right" class="label">'.$this->format_money($base, $t_count[$key]).'</td>';
+					}
+				}
+
+				$t_row = '<tr>
+					<td colspan="8" align="right" class="label">TOTAL</td>
+					'.$t_col.'
+				</tr>';
+				$tpl->assignDynamic('row', array(
+					'T_ROW' => $t_row,
+				));
+			}
+
+			$tpl->parseConcatDynamic('row');
+		}
+
+
+		$this->tpl = $tpl;
+	} /*}}}*/
+
 }
 ?>

@@ -1,0 +1,112 @@
+<!-- START: laporan_rekap_detail_mutasi_stok_xls.html -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{TITLE}
+	</h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead>
+			<tr align="center">
+				<th width="2%">{{No}}</th>
+				<th>Gudang</th>
+				<th>Kode Item</th>
+				<th>Nama Item</th>
+				<th>Golongan</th>
+				<th>Material Group</th>
+				<th>Satuan</th>
+				<th>Opening Stock WACC</th>
+				<th>Opening Stock Qty</th>
+				<th>Opening Stock Value</th>
+				<th>Purchase Qty</th>
+				<th>Purchase Value</th>
+				<th>Transfer Receipt Qty</th>
+				<th>Transfer Receipt Value</th>
+				<th>Adjustment Receipt Qty</th>
+				<th>Adjustment Receipt Value</th>
+				<th>Transfer Issue Qty</th>
+				<th>Transfer Issue Value</th>
+				<th>Patient Issue Qty</th>
+				<th>Patient Issue Value</th>
+				<th>Adjustment Issue Qty</th>
+				<th>Adjustment Issue Value</th>
+				<th>Cost Usage Issue Qty</th>
+				<th>Cost Usage Issue Value</th>
+				<th>Closing Stock WACC</th>
+				<th>Closing Stock Qty</th>
+				<th>Closing Stock Value</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{no}</td>
+				<td>{otoritas_d}</td>
+				<td>{kode_brg}</td>
+				<td>{nama_brg}</td>
+				<td>{golongan}</td>
+				<td>{kel_brg}</td>
+				<td>{kode_satuan}</td>
+				<td align="right">{open_wacc}</td>
+				<td align="right">{open_qty}</td>
+				<td align="right">{open_amo}</td>
+				<td align="right">{grn_qty}</td>
+				<td align="right">{grn_amo}</td>
+				<td align="right">{transfer_in_qty}</td>
+				<td align="right">{transfer_in_amo}</td>
+				<td align="right">{adj_in_qty}</td>
+				<td align="right">{adj_in_amo}</td>
+				<td align="right">{transfer_out_qty}</td>
+				<td align="right">{transfer_out_amo}</td>
+				<td align="right">{patient_out_qty}</td>
+				<td align="right">{patient_out_amo}</td>
+				<td align="right">{adj_out_qty}</td>
+				<td align="right">{adj_out_amo}</td>
+				<td align="right">{ciu_out_qty}</td>
+				<td align="right">{ciu_out_amo}</td>
+				<td align="right">{close_wacc}</td>
+				<td align="right">{close_qty}</td>
+				<td align="right">{close_amo}</td>
+			</tr>
+			{T_ROW}
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+
+</div>
+<!-- END: laporan_rekap_detail_mutasi_stok_xls.html -->
