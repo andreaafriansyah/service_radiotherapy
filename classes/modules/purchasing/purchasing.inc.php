@@ -2371,9 +2371,10 @@ function sub_list_outstandingpr_OLD23112010($base) /*{{{*/
               $apidparent=$rs->fields['apidd_parent'];
       }
       //var_dump($apidparent);
-      if($rs->fields['harga_app']=='0' OR $rs->fields['harga_app']=='')
+      if($rs->fields['harga_app']=='0' OR $rs->fields['harga_app']=='') {
           $diskon_persen = 0;
-      else{
+					$disc_rp = 0;
+      } else {
           $diskon_persen = $rs->fields['disc_persen'];//floatval(number_format(($rs->fields['discount_app'] / $rs->fields['harga_app'])*100,2,'.',''));
 					if(!$diskon_persen) $diskon_persen = 0;
 					if($diskon_persen != 0){
