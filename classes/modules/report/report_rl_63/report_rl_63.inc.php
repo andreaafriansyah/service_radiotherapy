@@ -1549,8 +1549,8 @@ class Report_rl_63 extends Modules
     $xls = $this->get_var('xls','','txt');
     
     if($xls == 't'){
-      // header('content-type: application/vnd.ms-excel');
-      // header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RANAP.xls');
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RANAP.xls');
       $tpl = $base->_get_tpl('rl_kompilasi_penyakit_morbiditas_pasien_ranap_xls.html');
     }else{
       $tpl = $base->_get_tpl('rl_kompilasi_penyakit_morbiditas_pasien_ranap.html');
