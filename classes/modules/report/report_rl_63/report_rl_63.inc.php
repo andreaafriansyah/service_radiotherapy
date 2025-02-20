@@ -49,7 +49,7 @@ class Report_rl_63 extends Modules
     
     if($xls == 't'){
       header('content-type: application/vnd.ms-excel');
-      header('Content-Disposition: attachment; filename=10_BESAR_PENYAKIT_RANAPA.xls');
+      header('Content-Disposition: attachment; filename=10_BESAR_PENYAKIT_RANAP.xls');
       $tpl=$base->_get_tpl('rl_besar_penyakit_ranap_xls.html');
     }else{
       $tpl = $base->_get_tpl('rl_besar_penyakit_ranap.html');
@@ -57,10 +57,29 @@ class Report_rl_63 extends Modules
 
     $yearNow = date('Y');
     $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    $mnow = $this->get_var('rmonth',date('m'),'int');
+    $mnow = $this->get_var('rmonth','','int');
     $ynow = $this->get_var('ryear',date('Y'),'int');
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
     $limit = $this->get_var('limitasi',10,'int');
+    $room_id = $this->get_var('room_id','','txt');
+    $ifirm_id = $this->get_var('ifirm_id','','int');
+    $doc_id = $this->get_var('doc_id','','int');
+    $nama_dokter = $this->get_var('nama_dokter','','txt');
+    $nama_penjamin = $this->get_var('nama_penjamin','','txt');
+
+    $desc = '';
+    $dataDesc = [];
+    if (!empty($nama_dokter)) {
+        $dataDesc[] = "Dokter: $nama_dokter";
+    }
+    if (!empty($nama_penjamin)) {
+        $dataDesc[] = "Penjamin: $nama_penjamin";
+    }
+    if (!empty($room_id)) {
+        $dataDesc[] = "Room: $room_id";
+    }
+    $desc = implode(" | ", $dataDesc);
+
 
     for ($i=2000; $i <= $yearNow ; $i++) {
       $selected = '';
@@ -72,6 +91,7 @@ class Report_rl_63 extends Modules
 
     $ryear .= "</select>";
     $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    $rmonth .= '<option value=""></option>';
     foreach ($months as $index => $month) {
         $selected = '';
         if($mnow == ($index+1)){
@@ -80,6 +100,22 @@ class Report_rl_63 extends Modules
         $rmonth .= '<option value="'.($index + 1).'" '.$selected.'>'.$month.'</option>';
     }
     $rmonth .= "</select>";
+  
+    if($mnow){
+      $addSql .= " AND DATE_PART('month', a.create_time) = '".$mnow."'";
+    }
+
+    if($room_id){
+      $addSql .= " AND f.room_prefix = '".$room_id."'";
+    }
+
+    if($ifirm_id){
+      $addSql .= " AND b.ifirm_id = ".$ifirm_id;
+    }
+
+    if($doc_id){
+      $addSql .= " AND b.doctor_id = ".$doc_id;
+    }
 
 
     $rs = $base->dbQuery("SELECT 
@@ -96,8 +132,10 @@ class Report_rl_63 extends Modules
                             JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS TRUE
                             JOIN person c ON c.pid = b.pid 
                             JOIN icd10 d ON d.icdid = a.icdid 
-                            WHERE EXTRACT(MONTH FROM a.create_time) = $mnow 
-                              AND EXTRACT(YEAR FROM a.create_time) = $ynow
+                            join hotel_bed e on e.hbid = b.current_dept_nr
+                            join hotel_room f on f.hrid = e.hrid
+                            WHERE DATE_PART('year', a.create_time) = '".$ynow."'
+                              $addSql
                               AND d.kode NOT IN ('O80', 'O82') 
                               AND d.kode NOT LIKE 'R%' 
                               AND d.kode NOT LIKE 'V%' 
@@ -132,6 +170,19 @@ class Report_rl_63 extends Modules
       $rs->movenext();
     }
 
+    $sqlr = "SELECT TRIM(room_prefix) AS ruang, TRIM(room_prefix) AS room_id FROM hotel_room WHERE is_aktif = 't' GROUP BY ruang ORDER BY ruang";
+    $rsr = $base->dbQuery($sqlr);
+
+    $sqlf = "SELECT 'UMUM' AS ifirm_name, -1 AS ifirm_id UNION
+             SELECT ifirm_name, ifirm_id FROM insurance_firm
+             ORDER BY ifirm_name";
+    $rsf = $base->dbQuery($sqlf);
+    
+    $sql_dokter = "SELECT a.nama,a.pid FROM list_dokter a WHERE a.is_dead='f' AND a.is_discharged='f' ORDER BY a.nama";
+    $rs_dokter = $base->dbQuery($sql_dokter);
+    $cb_dokter = $rs_dokter->getMenu2("doc_id",$doc_id,true,false,0,"id='doc_id'");
+    
+
     $tpl->assign(array(
       'VMONTH' => $rmonth,
       'VTAHUN' => $ynow,
@@ -139,6 +190,12 @@ class Report_rl_63 extends Modules
       'sel10' => $limit == '10' ? 'selected' : '',
       'sel20' => $limit == '20' ? 'selected' : '',
       'sel30' => $limit == '30' ? 'selected' : '',
+      'bulan' => $months[$mnow-1],
+      'tahun' => $ynow,
+      'CBROOM'    => $rsr->getMenu2('room_id', $room_id, true, false, 0, 'class="textbox" id="room_id"'),
+      'CBFIRM'    => $rsf->getMenu2('ifirm_id', $ifirm_id, true, false, 0, 'class="textbox" id="ifirm_id"'),
+      'CB_DOKTER' => $cb_dokter,
+      'desc' => $desc,
     ));
     $this->tpl = $tpl;
   }

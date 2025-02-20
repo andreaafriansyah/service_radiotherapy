@@ -1,0 +1,58 @@
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 10px;
+		font-weight: bold;
+    }
+
+    .txt-center {
+        text-align: center !important;
+    }
+</style>
+<div class="general-container">
+    <header>
+		Formulir RL 4.2 - 4.3 10 Besar Penyakit dan Kematian Penyakit Rawat Inap
+		<br>
+		Periode : {bulan} {tahun}
+		<br>
+		{desc}
+	</header>
+	<table width="100%" class="typ1 strp table table-border" id="table-rl-kegiatan-kb">
+		<thead>
+			<tr>
+				<th rowspan="2" class="bg-color-bluelight txt-center">No</th>
+				<th rowspan="2" class="bg-color-bluelight txt-center">Kelompok ICD-10</th>
+                <th rowspan="2" class="bg-color-bluelight txt-center">Kelompok Diagnosis Penyakit</th>
+				<th colspan="3" class="bg-color-bluelight txt-center"> Jumlah Pasien Hidup dan Mati Menurut Jenis Kelamin</th>
+				<th colspan="3" class="bg-color-bluelight txt-center"> Jumlah Pasien Keluar Mati</th>
+			</tr>
+			<tr>
+				<th class="bg-color-bluelight txt-center"> L </th>
+				<th class="bg-color-bluelight txt-center"> P </th>
+				<th class="bg-color-bluelight txt-center"> Total </th>
+                <th class="bg-color-bluelight txt-center"> L </th>
+				<th class="bg-color-bluelight txt-center"> P </th>
+				<th class="bg-color-bluelight txt-center"> Total </th>
+			</tr>
+		</thead>
+	    <tbody>
+			 <!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{vno}</td>
+				<td>{vkode}</td>
+				<td>{vnama}</td>
+				<td align="center">{vjml_l}</td>
+				<td align="center">{vjml_p}</td>
+				<td align="center" class="bg-color-bluelight">{vjml_total}</td>
+				<td align="center">{vjml_l_mati}</td>
+				<td align="center">{vjml_p_mati}</td>
+				<td align="center" class="bg-color-bluelight">{vjml_total_mati}</td>
+		  	</tr>
+		  <!-- END DYNAMIC BLOCK: row -->  
+	    </tbody>
+	</table>
+</div>
