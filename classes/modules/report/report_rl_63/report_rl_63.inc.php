@@ -1549,15 +1549,15 @@ class Report_rl_63 extends Modules
     $xls = $this->get_var('xls','','txt');
     
     if($xls == 't'){
-      header('content-type: application/vnd.ms-excel');
-      header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RANAP.xls');
+      // header('content-type: application/vnd.ms-excel');
+      // header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RANAP.xls');
       $tpl = $base->_get_tpl('rl_kompilasi_penyakit_morbiditas_pasien_ranap_xls.html');
     }else{
       $tpl = $base->_get_tpl('rl_kompilasi_penyakit_morbiditas_pasien_ranap.html');
     }
     $yearNow = date('Y');
     $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    $mnow = $this->get_var('rmonth',date('m'),'int');
+    $mnow = $this->get_var('rmonth','','int');
     $ynow = $this->get_var('ryear',date('Y'),'int');
     $limit = $this->get_var('limitasi',10,'int');
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
@@ -1573,6 +1573,7 @@ class Report_rl_63 extends Modules
     $ryear .= "</select>";
 
     $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
+    $rmonth .= '<option value=""></option>';
     foreach ($months as $index => $month) {
       $selected = '';
       if($mnow == ($index+1)){
@@ -1633,6 +1634,11 @@ class Report_rl_63 extends Modules
     $kondisi_khusus_kurang_1jam_28hr = " AND (d.kode NOT LIKE 'P%' AND d.kode != 'Z38') ";
     $kondisi_khusus_kurang_1jam_14th = " AND d.kode !=  'Z00.1'";
     $kondisi_khusus_lebih_10 = " AND d.kode NOT BETWEEN 'Z30' AND 'Z31'";
+
+    $addSql = '';
+    if($mnow){
+      $addSql .= "AND DATE_PART('month', a.create_time) = '".$mnow."'";
+    }
 
     $rs = $base->dbQuery("SELECT 
                                 a.icdid,
@@ -1984,8 +1990,8 @@ class Report_rl_63 extends Modules
                             JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS TRUE
                             JOIN person c ON c.pid = b.pid 
                             JOIN icd10 d ON d.icdid = a.icdid 
-                            WHERE EXTRACT(MONTH FROM a.create_time) = $mnow 
-                              AND EXTRACT(YEAR FROM a.create_time) = $ynow
+                            WHERE DATE_PART('year', a.create_time) = '".$ynow."'
+                            $addSql
                               AND NOT (
                                           (d.kode LIKE 'R%' AND d.kode ~ '^[R][0-9]{2}$')  -- R00 sampai R99
                                           OR (d.kode LIKE 'Z2%' AND d.kode ~ '^[Z][2][3-7]$')  -- Z23 sampai Z27
@@ -2069,13 +2075,14 @@ class Report_rl_63 extends Modules
 
     $tpl->assign(array(
       'VMONTH' => $rmonth,
-      'VTAHUN' => $ynow,
       'VCB_YEAR' => $ryear,
       'headerUmur' => $headerUmur,
       'header3' => $header3,
       'sel10' => $limit == '10' ? 'selected' : '',
       'sel20' => $limit == '20' ? 'selected' : '',
       'sel30' => $limit == '30' ? 'selected' : '',
+      'bulan' => $months[$mnow-1],
+      'tahun' => $ynow,
     ));
     $this->tpl = $tpl;
   }

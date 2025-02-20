@@ -1,0 +1,90 @@
+<header>
+    Formulir RL 4.1 Kompilasi Penyakit/Morbiditas Pasien Rawat Inap
+    <br>
+    Periode : {bulan} {tahun}
+</header>
+<div class="table-container">
+    <table width="100%" class="typ1 strp table table-border" id="table-rl-kompilasi-penyakit-morbiditas-pasien-ranap">
+        <thead>
+            <tr>
+                <th rowspan="3" style="text-align: center;">Kode ICD</th>
+                <th rowspan="3" style="text-align: center;">Diagnosis Penyakit</th>
+                <th colspan="50" style="text-align: center;">Jumlah Pasien Keluar Hidup dan Mati Menurut Kelompok Umur & Jenis Kelamin</th>
+                <th rowspan="2" colspan="3" style="text-align: center;">Jumlah Pasien Keluar Hidup dan Mati Menurut Jenis Kelamin</th>
+                <th rowspan="2" colspan="3" style="text-align: center;">Jumlah Pasien Keluar Mati</th>
+            </tr>
+            <tr>
+                {headerUmur}
+            </tr>
+            <tr>
+                {header3}
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{vkode}</td>
+                <td>{vnama}</td>
+                
+                <td align="center">{jml_kategori_1_jam_laki}</td>
+                <td align="center">{jml_kategori_1_jam_perempuan}</td>
+                <td align="center">{jml_kategori_1_23_jam_laki}</td>
+                <td align="center">{jml_kategori_1_23_jam_perempuan}</td>
+                <td align="center">{jml_kategori_1_7_hr_laki}</td>
+                <td align="center">{jml_kategori_1_7_hr_perempuan}</td>
+                <td align="center">{jml_kategori_8_28_hr_laki}</td>
+                <td align="center">{jml_kategori_8_28_hr_perempuan}</td>
+                <td align="center">{jml_kategori_29_hr_3_bln_laki}</td>
+                <td align="center">{jml_kategori_29_hr_3_bln_perempuan}</td>
+                <td align="center">{jml_kategori_3_6_bln_laki}</td>
+                <td align="center">{jml_kategori_3_6_bln_perempuan}</td>
+                <td align="center">{jml_kategori_6_11_bln_laki}</td>
+                <td align="center">{jml_kategori_6_11_bln_perempuan}</td>
+                <td align="center">{jml_kategori_1_4_th_laki}</td>
+                <td align="center">{jml_kategori_1_4_th_perempuan}</td>
+                <td align="center">{jml_kategori_5_9_th_laki}</td>
+                <td align="center">{jml_kategori_5_9_th_perempuan}</td>
+                <td align="center">{jml_kategori_10_14_th_laki}</td>
+                <td align="center">{jml_kategori_10_14_th_perempuan}</td>
+                <td align="center">{jml_kategori_15_19_th_laki}</td>
+                <td align="center">{jml_kategori_15_19_th_perempuan}</td>
+                <td align="center">{jml_kategori_20_24_th_laki}</td>
+                <td align="center">{jml_kategori_20_24_th_perempuan}</td>
+                <td align="center">{jml_kategori_25_29_th_laki}</td>
+                <td align="center">{jml_kategori_25_29_th_perempuan}</td>
+                <td align="center">{jml_kategori_30_34_th_laki}</td>
+                <td align="center">{jml_kategori_30_34_th_perempuan}</td>
+                <td align="center">{jml_kategori_35_39_th_laki}</td>
+                <td align="center">{jml_kategori_35_39_th_perempuan}</td>
+                <td align="center">{jml_kategori_40_44_th_laki}</td>
+                <td align="center">{jml_kategori_40_44_th_perempuan}</td>
+                <td align="center">{jml_kategori_45_49_th_laki}</td>
+                <td align="center">{jml_kategori_45_49_th_perempuan}</td>
+                <td align="center">{jml_kategori_50_54_th_laki}</td>
+                <td align="center">{jml_kategori_50_54_th_perempuan}</td>
+                <td align="center">{jml_kategori_55_59_th_laki}</td>
+                <td align="center">{jml_kategori_55_59_th_perempuan}</td>
+                <td align="center">{jml_kategori_60_64_th_laki}</td>
+                <td align="center">{jml_kategori_60_64_th_perempuan}</td>
+                <td align="center">{jml_kategori_65_69_th_laki}</td>
+                <td align="center">{jml_kategori_65_69_th_perempuan}</td>
+                <td align="center">{jml_kategori_70_74_th_laki}</td>
+                <td align="center">{jml_kategori_70_74_th_perempuan}</td>
+                <td align="center">{jml_kategori_75_79_th_laki}</td>
+                <td align="center">{jml_kategori_75_79_th_perempuan}</td>
+                <td align="center">{jml_kategori_80_84_th_laki}</td>
+                <td align="center">{jml_kategori_80_84_th_perempuan}</td>
+                <td align="center">{jml_kategori_85_t_laki}</td>
+                <td align="center">{jml_kategori_85_t_perempuan}</td>
+                
+                <td align="center">{vjml_l}</td>
+                <td align="center">{vjml_p}</td>
+                <td align="center" class="bg-color-bluelight">{vjml_total}</td>
+                <td align="center">{vjml_l_mati}</td>
+                <td align="center">{vjml_p_mati}</td>
+                <td align="center" class="bg-color-bluelight">{vjml_total_mati}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->  
+        </tbody>
+    </table>
+</div>
