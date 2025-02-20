@@ -17336,14 +17336,16 @@ GROUP BY a.coaid");
 				$deb_to_thismonth = $deb_to_thismonth;
 				$kre_to_thismonth = $kre_to_thismonth;
 
-				$deb_closing = $bb_deb + $deb_to_end;
-				$kre_closing = $bb_kre + $kre_to_end;
+				$deb_closing = ($bb_deb - $bb_kre) + ($deb_to_thismonth - $kre_to_thismonth);
+				$kre_closing = $kre_to_thismonth;
 
 				if($rs->fields['default_debet']=='f') {
 					$bb_deb = 0;
+					$bb_kre = $bb;
 					$deb_closing = 0;
 				} else {
 					$bb_kre = 0;
+					$bb_deb = $bb;
 					$kre_closing = 0;
 				}
 
