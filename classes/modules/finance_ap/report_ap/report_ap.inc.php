@@ -1746,11 +1746,15 @@ class report_ap extends finance_ap
 		$cbsupp = $rs_supp->getMenu2('coid', $supplier, true, false, 0, 'class="textbox" id="coid"');
 
 		if ($apcode != '') {
-			$addSQL .="AND b.reff_code like '%".$apcode."%'";
+			$addSQL .=" AND b.reff_code like '%".$apcode."%'";
 		}
 
 		if ($payp != '') {
-			$addSQL .="AND a.reff_code like '%".$payp."%'";
+			$addSQL .=" AND a.reff_code like '%".$payp."%'";
+		}
+
+		if ($supplier != '') {
+			$addSQL .= " AND a.coid = {$supplier}";
 		}
 
 		$sql = "SELECT 
@@ -1759,11 +1763,11 @@ class report_ap extends finance_ap
 				, a.coid, a.reff_id as myreff_id
 				, (CASE WHEN a.gttid = 64 THEN ab.ref_text ELSE c.no_invoice END) AS no_voucher
 				, to_char(a.trans_date, 'DD Mon YYYY') as tgl_voucher
-				, SUM(bb.debet - bb.credit) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END) AS nilai_ap
+				, (COALESCE(bb.debet - bb.credit, 0) + COALESCE(bc.debet - bc.credit, 0)) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END) AS nilai_ap
 				, COALESCE(SUM(cc.amount), 0) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END) AS terbayar
-				, ((SUM(bb.debet - bb.credit) - COALESCE(SUM(cc.amount), 0)) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END)) AS saldo_awal
+				, (((COALESCE(bb.debet - bb.credit, 0) + COALESCE(bc.debet - bc.credit, 0)) - COALESCE(SUM(cc.amount), 0)) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END)) AS saldo_awal
 				, (aa.debet - aa.credit) AS pembayaran
-				, ((SUM(bb.debet - bb.credit) - COALESCE(SUM(cc.amount), 0)) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END)) - (aa.debet - aa.credit) AS sisa
+				, (((COALESCE(bb.debet - bb.credit, 0) + COALESCE(bc.debet - bc.credit, 0)) - COALESCE(SUM(cc.amount), 0)) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END)) - (aa.debet - aa.credit) AS sisa
 				, (CASE WHEN a.gttid = 64 THEN format_apcode(ab.ref_id, ab.mydate, ab.gaaid) ELSE bb.reff_code END) AS ap_code
 				, COALESCE(bb.log_data, bb.other_reff_code) AS other_reff_code
 				, d.nama_supp, e.coname
@@ -1778,6 +1782,7 @@ class report_ap extends finance_ap
 			LEFT JOIN cashbank_inout ac ON a.cbiid = ac.cbiid
 			LEFT JOIN gl_trans b ON b.gttid IN (6,62) AND (CASE WHEN a.gttid = 64 THEN ab.gaaid = b.reff_id ELSE aa.reff_id = b.gltid END)
 			LEFT JOIN gl_transdetail bb on (bb.gltid = b.gltid AND (CASE WHEN b.gttid = 62 THEN bb.reff_date IS NOT NULL ELSE bb.gttid_type IN (1,3) END))
+			LEFT JOIN gl_transdetail bc on (bc.gltid = b.gltid AND (CASE WHEN b.gttid = 62 THEN FALSE ELSE bc.gttid_type IN (3) END))
 			LEFT JOIN header_invoice c ON b.other_data2 = c.hiid
 			LEFT JOIN (
 				SELECT cca.gltid, ccb.other_code, cca.reff_id, (ccb.debet - ccb.credit) * (CASE WHEN cca.gttid = 64 THEN -1 ELSE 1 END) AS amount
@@ -1790,7 +1795,7 @@ class report_ap extends finance_ap
 			LEFT JOIN company0 e ON (CASE WHEN b.gttid = 62 THEN ac.bank_id ELSE a.reff_id END) = e.coid
 			LEFT JOIN gl_ap_ar f on(f.mytype = 2 AND f.mystatus = 4 AND f.ref_text = bb.other_code AND f.coid = b.coid AND f.id_group = b.other_data2)
 			WHERE a.gttid IN (28,64) AND date(a.trans_date) BETWEEN date('{$tgl_awal}') AND date('{$tgl_akhir}') {$addSQL}
-			GROUP BY a.gltid, aa.gltdid, ab.gaaid, b.gltid, bb.reff_code, bb.log_data, bb.other_code, bb.other_reff_code, ac.cbiid, c.hiid, d.kode_supp, e.coid, f.gaaid
+			GROUP BY a.gltid, aa.gltdid, ab.gaaid, b.gltid, bb.gltdid, bc.gltdid, ac.cbiid, c.hiid, d.kode_supp, e.coid, f.gaaid
 			ORDER BY a.gltid";
 
 		global $QUERY_STRING;
@@ -1872,8 +1877,8 @@ class report_ap extends finance_ap
 				$subtotal = '<tr>
 					<td colspan="11" valign="top" class="sum th_border" align="right">'.$base->getlang('Total').' per Tanggal '.($tgl_date?$tgl_date:$tgl_date_awal).'</td>
 					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_saldo_awal).'</td>
-					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_sisa).'</td>
 					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_pembayaran).'</td>
+					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_sisa).'</td>
 					<!--
 					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_ppn).'</td>
 					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_pph).'</td>
