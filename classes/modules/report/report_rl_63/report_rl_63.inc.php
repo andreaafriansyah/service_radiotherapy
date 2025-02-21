@@ -249,13 +249,13 @@ class Report_rl_63 extends Modules
     $xls = $this->get_var('xls','','txt');
     
     if($xls == 't'){
-      header('content-type: application/vnd.ms-excel');
-      header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RAJAL.xls');
+      // header('content-type: application/vnd.ms-excel');
+      // header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RAJAL.xls');
       $tpl = $base->_get_tpl("rl_63_kompilasi_morbiditas_pasien_rawat_jalan_xls.html");
     }else{
       $tpl = $base->_get_tpl("rl_63_kompilasi_morbiditas_pasien_rawat_jalan.html");
     }
-    $month = $this->get_var('month', date('m'), 'int');
+    $month = $this->get_var('month', '', 'int');
     $year = $this->get_var('year', date('Y'), 'int');
     $limit = $this->get_var('limitasi',10,'int');
 
@@ -314,6 +314,11 @@ class Report_rl_63 extends Modules
     $kondisi_khusus_kurang_1jam_14th = " AND d.kode !=  'Z00.1'";
     $kondisi_khusus_lebih_10 = " AND d.kode NOT BETWEEN 'Z30' AND 'Z31'";
 
+    $addSql = '';
+    if($month){
+      $addSql .= "AND DATE_PART('month', a.create_time) = '".$month."'";
+    }
+
     $rs = $base->dbQuery("SELECT 
                                 a.icdid,
                                 d.kode,
@@ -321,70 +326,66 @@ class Report_rl_63 extends Modules
                                 COUNT(a.icdid) AS jml,
                                 COUNT(CASE WHEN c.sex = 'm' THEN 1 END) AS jml_laki,
                                 COUNT(CASE WHEN c.sex = 'f' THEN 1 END) AS jml_perempuan,
-                                COUNT(CASE WHEN b.reg_status = 'dead' THEN 1 END) AS jml_mati,
-                                COUNT(CASE WHEN (c.sex = 'm' and b.reg_status = 'dead') THEN 1 END) AS jml_laki_mati,
-                                COUNT(CASE WHEN (c.sex = 'f' and b.reg_status = 'dead') THEN 1 END) AS jml_perempuan_mati,
+                                COUNT(CASE WHEN a.kasus = 1 THEN 1 END) AS jml_baru,
+                                COUNT(CASE WHEN c.sex = 'm' AND a.kasus = 1 THEN 1 END) AS jml_laki_baru,
+                                COUNT(CASE WHEN c.sex = 'f' AND a.kasus = 1 THEN 1 END) AS jml_perempuan_baru,
                                 COUNT(CASE 
-                                    WHEN AGE(b.reg_date, c.date_birth) < INTERVAL '1 hour' AND c.sex = 'm' 
+                                    WHEN AGE(b.reg_date, c.date_birth) < INTERVAL '1 hour' AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_lebih_10
                                     THEN 1
                                 END) AS jml_kategori_1_jam_laki,
                                 COUNT(CASE 
-                                    WHEN AGE(b.reg_date, c.date_birth) < INTERVAL '1 hour' AND c.sex = 'f' 
+                                    WHEN AGE(b.reg_date, c.date_birth) < INTERVAL '1 hour' AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_lebih_10
                                     THEN 1
                                 END) AS jml_kategori_1_jam_perempuan,
-
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 hour' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '24 hours' AND c.sex = 'm' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '24 hours' AND a.kasus = 1 AND c.sex = 'm' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         THEN 1
                                 END) AS jml_kategori_1_23_jam_laki,
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 hour' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '24 hours' AND c.sex = 'f' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '24 hours' AND a.kasus = 1 AND c.sex = 'f' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         THEN 1
                                 END) AS jml_kategori_1_23_jam_perempuan,
-
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 day' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '7 days' AND c.sex = 'm' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '7 days' AND a.kasus = 1 AND c.sex = 'm' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         THEN 1
                                 END) AS jml_kategori_1_7_hr_laki,
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '1 day' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '7 days' AND c.sex = 'f' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '7 days' AND a.kasus = 1 AND c.sex = 'f' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         THEN 1
                                 END) AS jml_kategori_1_7_hr_perempuan,
-
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '7 days' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '28 days' AND c.sex = 'm' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '28 days' AND a.kasus = 1 AND c.sex = 'm' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         THEN 1
                                 END) AS jml_kategori_8_28_hr_laki,
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '7 days' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '28 days' AND c.sex = 'f' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '28 days' AND a.kasus = 1 AND c.sex = 'f' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         THEN 1
                                 END) AS jml_kategori_8_28_hr_perempuan,
-
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '28 days' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '3 months' AND c.sex = 'm' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '3 months' AND a.kasus = 1 AND c.sex = 'm' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         $kondisi_khusus_kurang_1jam_28hr
@@ -392,16 +393,15 @@ class Report_rl_63 extends Modules
                                 END) AS jml_kategori_29_hr_3_bln_laki,
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '28 days' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '3 months' AND c.sex = 'f' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '3 months' AND a.kasus = 1 AND c.sex = 'f' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         $kondisi_khusus_kurang_1jam_28hr
                                         THEN 1
                                 END) AS jml_kategori_29_hr_3_bln_perempuan,
-
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '3 months' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '6 months' AND c.sex = 'm' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '6 months' AND a.kasus = 1 AND c.sex = 'm' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         $kondisi_khusus_kurang_1jam_28hr
@@ -409,16 +409,15 @@ class Report_rl_63 extends Modules
                                 END) AS jml_kategori_3_6_bln_laki,
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '3 months' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '6 months' AND c.sex = 'f' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '6 months' AND a.kasus = 1 AND c.sex = 'f' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         $kondisi_khusus_kurang_1jam_28hr
                                         THEN 1
                                 END) AS jml_kategori_3_6_bln_perempuan,
-
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '6 months' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '11 months' AND c.sex = 'm' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '11 months' AND a.kasus = 1 AND c.sex = 'm' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         $kondisi_khusus_kurang_1jam_28hr
@@ -426,235 +425,235 @@ class Report_rl_63 extends Modules
                                 END) AS jml_kategori_6_11_bln_laki,
                                 COUNT(CASE 
                                     WHEN AGE(b.reg_date, c.date_birth) >= INTERVAL '6 months' 
-                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '11 months' AND c.sex = 'f' 
+                                        AND AGE(b.reg_date, c.date_birth) < INTERVAL '11 months' AND a.kasus = 1 AND c.sex = 'f' 
                                         $kondisi_khusus_10_64
                                         $kondisi_khusus_lebih_10
                                         $kondisi_khusus_kurang_1jam_28hr
                                         THEN 1
                                 END) AS jml_kategori_6_11_bln_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 1 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 4 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 1 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 4 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_lebih_10
                                     $kondisi_khusus_kurang_1jam_28hr
                                     THEN 1
                                     END) AS jml_kategori_1_4_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 1 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 4 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 1 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 4 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_lebih_10
                                     $kondisi_khusus_kurang_1jam_28hr
                                     THEN 1
                                     END) AS jml_kategori_1_4_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 4 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 10 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 4 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 10 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_lebih_10
                                     $kondisi_khusus_kurang_1jam_28hr
                                     THEN 1
                                     END) AS jml_kategori_5_9_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 4 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 10 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 4 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 10 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_lebih_10
                                     $kondisi_khusus_kurang_1jam_28hr
                                     THEN 1
                                     END) AS jml_kategori_5_9_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 10 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 15 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 10 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 15 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     THEN 1
                                     END) AS jml_kategori_10_14_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 10 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 15 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 10 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 15 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     THEN 1
                                     END) AS jml_kategori_10_14_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 15 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 20 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 15 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 20 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_15_19_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 15 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 20 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 15 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 20 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_15_19_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 20 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 25 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 20 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 25 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_20_24_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 20 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 25 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 20 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 25 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_20_24_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 25 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 30 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 25 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 30 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_25_29_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 25 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 30 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 25 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 30 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_25_29_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 30 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 35 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 30 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 35 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_30_34_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 30 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 35 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 30 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 35 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_30_34_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 35 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 40 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 35 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 40 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_35_39_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 35 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 40 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 35 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 40 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_35_39_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 40 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 45 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 40 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 45 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_40_44_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 40 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 45 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 40 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 45 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_40_44_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 45 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 50 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 45 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 50 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_45_49_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 45 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 50 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 45 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 50 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_45_49_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 50 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 55 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 50 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 55 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_50_54_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 50 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 55 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 50 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 55 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_50_54_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 55 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 60 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 55 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 60 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_55_59_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 55 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 60 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 55 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 60 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_55_59_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 60 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 65 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 60 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 65 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_60_64_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 60 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 65 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 60 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 65 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_60_64_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 65 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 70 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 65 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 70 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_65_69_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 65 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 70 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 65 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 70 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_65_69_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 70 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 75 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 70 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 75 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_70_74_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 70 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 75 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 70 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 75 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_70_74_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 75 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 80 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 75 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 80 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_75_79_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 75 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 80 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 75 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 80 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_75_79_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 80 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 85 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 80 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 85 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_80_84_th_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 80 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 85 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 80 AND EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) < 85 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_80_84_th_perempuan,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 85 AND c.sex = 'm' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 85 AND a.kasus = 1 AND c.sex = 'm' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
                                     THEN 1
                                     END) AS jml_kategori_85_t_laki,
                                 COUNT(CASE 
-                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 85 AND c.sex = 'f' 
+                                    WHEN EXTRACT(YEAR FROM AGE(b.reg_date, c.date_birth)) >= 85 AND a.kasus = 1 AND c.sex = 'f' 
                                     $kondisi_khusus_10_64
                                     $kondisi_khusus_kurang_1jam_28hr
                                     $kondisi_khusus_kurang_1jam_14th
@@ -664,8 +663,8 @@ class Report_rl_63 extends Modules
                             JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS FALSE
                             JOIN person c ON c.pid = b.pid 
                             JOIN icd10 d ON d.icdid = a.icdid 
-                            WHERE EXTRACT(MONTH FROM a.create_time) = $month 
-                              AND EXTRACT(YEAR FROM a.create_time) = $year
+                            WHERE a.is_utama is TRUE AND DATE_PART('year', a.create_time) = $year 
+                              $addSql
                               AND (d.kode NOT BETWEEN 'O60' AND 'O75')
                               AND (d.kode NOT BETWEEN 'O80' AND 'O84')
                               AND (d.kode NOT BETWEEN 'O85' AND 'O92')
@@ -690,9 +689,9 @@ class Report_rl_63 extends Modules
             'vjml_l' => $rs->fields['jml_laki'],
             'vjml_p' => $rs->fields['jml_perempuan'],
             'vjml_total' => $rs->fields['jml'],
-            'vjml_l_mati' => $rs->fields['jml_laki_mati'],
-            'vjml_p_mati' => $rs->fields['jml_perempuan_mati'],
-            'vjml_total_mati' => $rs->fields['jml_mati'],
+            'vjml_l_baru' => $rs->fields['jml_laki_baru'],
+            'vjml_p_baru' => $rs->fields['jml_perempuan_baru'],
+            'vjml_total_baru' => $rs->fields['jml_baru'],
             'jml_kategori_1_jam_laki' => $rs->fields['jml_kategori_1_jam_laki'],
             'jml_kategori_1_jam_perempuan' => $rs->fields['jml_kategori_1_jam_perempuan'],
             'jml_kategori_1_23_jam_laki' => $rs->fields['jml_kategori_1_23_jam_laki'],
@@ -748,7 +747,7 @@ class Report_rl_63 extends Modules
       $rs->movenext();
     }
 
-
+    $arrmonths = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $tpl->assign([
       'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
       'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
@@ -757,6 +756,8 @@ class Report_rl_63 extends Modules
       'sel10' => $limit == '10' ? 'selected' : '',
       'sel20' => $limit == '20' ? 'selected' : '',
       'sel30' => $limit == '30' ? 'selected' : '',
+      'bulan' => $arrmonths[$month-1],
+      'tahun' => $year,
       'SID' => MYSID,
     ]);
     $this->tpl = &$tpl;
