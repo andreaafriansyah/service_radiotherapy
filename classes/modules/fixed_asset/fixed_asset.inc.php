@@ -2054,7 +2054,7 @@ class fixed_asset extends modules
   
   function sub_report_fa($base)/*{{{*/
   {
-   if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+   //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
   
   if ($this->get_var('xls') == 'yes')
   {
