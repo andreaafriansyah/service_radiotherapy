@@ -603,10 +603,10 @@ function addItem_real(is_konsinyasi,is_bonus,coa_inv,kode_brg,nama_brg,expired,j
 	newCell.innerHTML = "<input type='hidden' readonly='readonly' size='5' name='harga_po[]' id='harga_po[]'  value='"+harga_po+"' /><input type='text' readonly='readonly' size='5' name='harga_po_curr[]' id='harga_po_curr[]'  value='"+harga_po_curr+"' style='text-align:right' />";
 		
 	var newCell = row.insertCell(11);
-	newCell.innerHTML = "<input type='text' size='5' name='discount[]' "+readnya+" id='discount[]' value='"+discount+"' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+lastRow+"');\" style='text-align:right' />";
+	newCell.innerHTML = "<input type='hidden' name='discount_ori[]' disabled id='discount_ori[]' value='"+discount+"' /><input type='text' size='5' name='discount[]' "+readnya+" id='discount[]' value='"+discount+"' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+lastRow+"');\" style='text-align:right' />";
 	
 	var newCell = row.insertCell(12);
-	newCell.innerHTML = "<input type='hidden' name='disc_rp_total[]' disabled id='disc_rp_total[]' value='"+disc_rp+"' /><input type='hidden' name='disc_rp[]' {READ_ONLY} id='disc_rp[]' value='"+disc_rp+"' /><input type='text' size='5' onkeyup=\"hitungSubtotal('"+lastRow+"','satuan');\" onkeypress=\"return cek_angka(event);\" "+readnya+" name='disc_curr[]' id='disc_curr[]' value='"+disc_curr+"' style='text-align:right' />";
+	newCell.innerHTML = "<input type='hidden' name='disc_rp_total_ori[]' disabled id='disc_rp_total_ori[]' value='"+disc_rp+"' /><input type='hidden' name='disc_rp_total[]' disabled id='disc_rp_total[]' value='"+disc_rp+"' /><input type='hidden' name='disc_rp[]' {READ_ONLY} id='disc_rp[]' value='"+disc_rp+"' /><input type='text' size='5' onkeyup=\"hitungSubtotal('"+lastRow+"','satuan');\" onkeypress=\"return cek_angka(event);\" "+readnya+" name='disc_curr[]' id='disc_curr[]' value='"+disc_curr+"' style='text-align:right' />";
 
  //    var newCell = row.insertCell(13);
  //    newCell.innerHTML = "<input type='text' size='5' name='ppn_ptkp[]' id='ppn_ptkp[]' class='ppn_ptkp' value='"+ppn_ptkp+"' onkeyup=\"entryFormatMoneyFloat(this);\" onchange=\"hitungSubtotal('"+lastRow+"');\" style='text-align:right' onkeypress=\"return cek_angka(event);\" readonly/>";
@@ -751,30 +751,29 @@ function updateIndex() {
     for (var i = 0; i < tblBody.rows.length; i++) {
         tblBody.rows[i].cells[0].innerHTML  ="<img src=\"images/mark1.gif\" onclick=\"removeItem(" +i+ ");\" border=\"0\" title=\"Remove item\" style='cursor: pointer;' /><input type='hidden' name='is_konsinyasi[]' id='is_konsinyasi[]' value='"+is_konsinyasi[i].value+"' />";
 		tblBody.rows[i].cells[3].innerHTML = "<input type='text' readonly='readonly' size='5' style='width:80' name='satuan[]' id='satuan["+i+"]' value='"+satuan[i].value+"' />&nbsp;<input type='button' name='bInfo' id='bInfo' class='btn btn-primary btn-small' value='...' style='min-width: 0px !important;' onclick=\"NewWindow('popupW.php?mod=farmasi_satuan_barang&from=penerimaan&id="+i+"&kd_brg="+kode_brg[i].value+"&asal_bayar="+asal_bayar+"&{SID}','popSatuanBarang', 400, 200, 'auto');return false;\" />";
-        tblBody.rows[i].cells[4].innerHTML  ="<input type='hidden' name='expired_edit[]' id='expired_edit["+i+"]' value='"+expired[i].value+"' /><input type='text' size='7' maxlength='10' readonly='readonly' name='expired[]' id='expired["+i+"]' value='"+expired[i].value+"' onclick=\"return showCalendar('expired["+i+"]', 'dd-mm-y');\" />";    
+        tblBody.rows[i].cells[4].innerHTML  ="<input type='hidden' name='expired_edit[]' id='expired_edit["+i+"]' value='"+expired[i].value+"' /><input type='text' size='7' maxlength='10' name='expired[]' id='expired["+i+"]' value='"+expired[i].value+"' onclick=\"return showCalendar('expired["+i+"]', 'dd-mm-y');\" />";    
 	
         if(is_bonus[i].checked) {
             tblBody.rows[i].cells[1].innerHTML  ="<input type='checkbox' name='is_bonus[]' id='is_bonus[]' checked='checked' value='bonus' onclick=\"setBonus(this,"+i+ ");\" /><input type='hidden' name='bonus_item[]' id='bonus_item[]'>";
             tblBody.rows[i].cells[8].innerHTML  ="<input type='hidden' id='jum_terima_edit[]' name='jum_terima_edit[]' value='"+jumlah[i].value+"' /><input type='text' id='jum_terima[]' name='jum_terima[]' readonly='readonly' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+i+"');\"  size='5' {READ_ONLY} value='"+jumlah[i].value+"' style='text-align:right' />";
             tblBody.rows[i].cells[9].innerHTML  ="<input type='hidden' size='5' name='beli_rp[]' {READ_ONLY} readonly='readonly' id='beli_rp[]' value='"+harga_rp[i].value+"' /><input type='text' size='5' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+i+"');\" name='beli_curr[]' {READ_ONLY} id='beli_curr[]' value='"+harga_curr[i].value+"' style='text-align:right'/>";
             tblBody.rows[i].cells[10].innerHTML  ="<input type='hidden' size='5' name='harga_po[]' {READ_ONLY} id='harga_po[]' value='"+harga_po[i].value+"' /><input type='text' size='5' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+i+"');\" name='harga_po_curr[]' {READ_ONLY} id='harga_po_curr[]' value='"+harga_po_curr[i].value+"' style='text-align:right'/>";
-            tblBody.rows[i].cells[11].innerHTML ="<input type='text' size='5' name='discount[]' {READ_ONLY} readonly='readonly' id='discount[]' value='"+discount[i].value+"' onkeyup=\"hitungSubtotal('"+i+"');\" style='text-align:right' />";
-            tblBody.rows[i].cells[12].innerHTML ="<input type='hidden' name='disc_rp_total[]' disabled id='disc_rp_total[]' value='"+disc_rp_total[i].value+"' /> <input type='hidden' name='disc_rp[]' {READ_ONLY} id='disc_rp[]' readonly='readonly' value='"+disc_rp[i].value+"' /> <input type='text' size='5' onkeyup=\"hitungSubtotal('"+i+"','satuan');\" onkeypress=\"return cek_angka(event);\" "+readnya+" name='disc_curr[]' {READ_ONLY} id='disc_curr[]' value='"+disc_curr[i].value+"' style='text-align:right' />";
+            tblBody.rows[i].cells[11].innerHTML ="<input type='hidden' name='discount_ori[]' disabled id='discount_ori[]' value='"+discount[i].value+"' /><input type='text' size='5' name='discount[]' "+readnya+" id='discount[]' value='"+discount[i].value+"' onkeyup=\"hitungSubtotal('"+i+"');\" style='text-align:right' />";
+            tblBody.rows[i].cells[12].innerHTML ="<input type='hidden' name='disc_rp_total_ori[]' disabled id='disc_rp_total_ori[]' value='"+disc_rp_total[i].value+"' /><input type='hidden' name='disc_rp_total[]' disabled id='disc_rp_total[]' value='"+disc_rp_total[i].value+"' /> <input type='hidden' name='disc_rp[]' {READ_ONLY} id='disc_rp[]' readonly='readonly' value='"+disc_rp[i].value+"' /> <input type='text' size='5' onkeyup=\"hitungSubtotal('"+i+"','satuan');\" onkeypress=\"return cek_angka(event);\" "+readnya+" name='disc_curr[]' {READ_ONLY} id='disc_curr[]' value='"+disc_curr[i].value+"' style='text-align:right' />";
         }
         else {
             tblBody.rows[i].cells[1].innerHTML  ="<input type='checkbox' name='is_bonus[]' id='is_bonus[]' value='bonus' onclick=\"setBonus(this,"+i+ ");\" /><input type='hidden' name='bonus_item[]' id='bonus_item[]'>";
             tblBody.rows[i].cells[8].innerHTML  ="<input type='hidden' id='jum_terima_edit[]' name='jum_terima_edit[]' value='"+jumlah[i].value+"' /><input type='text' id='jum_terima[]' name='jum_terima[]' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+i+"');\"  size='5' {READ_ONLY} value='"+jumlah[i].value+"' style='text-align:right' />";
             tblBody.rows[i].cells[9].innerHTML  ="<input type='hidden' size='5' name='beli_rp[]' {READ_ONLY} id='beli_rp[]' value='"+harga_rp[i].value+"' /><input type='text' size='5' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+i+"');\" name='beli_curr[]' {READ_ONLY} id='beli_curr[]' value='"+harga_curr[i].value+"' style='text-align:right'/>";
             tblBody.rows[i].cells[10].innerHTML  ="<input type='hidden' size='5' name='harga_po[]' {READ_ONLY} id='harga_po[]' value='"+harga_po[i].value+"' /><input type='text' size='5' onkeypress=\"return cek_angka(event);\" onkeyup=\"hitungSubtotal('"+i+"');\" name='harga_po_curr[]' {READ_ONLY} id='harga_po_curr[]' value='"+harga_po_curr[i].value+"' style='text-align:right'/>";
-            tblBody.rows[i].cells[11].innerHTML ="<input type='text' size='5' name='discount[]' {READ_ONLY} id='discount[]' value='"+discount[i].value+"' onkeyup=\"hitungSubtotal('"+i+"');\" style='text-align:right' />";
-            tblBody.rows[i].cells[12].innerHTML ="<input type='hidden' name='disc_rp_total[]' disabled id='disc_rp_total[]' value='"+disc_rp_total[i].value+"' /> <input type='hidden' name='disc_rp[]' {READ_ONLY} id='disc_rp[]' readonly='readonly' value='"+disc_rp[i].value+"' /> <input type='text' size='5' onkeyup=\"hitungSubtotal('"+i+"','satuan');\" onkeypress=\"return cek_angka(event);\" "+readnya+" name='disc_curr[]' {READ_ONLY} id='disc_curr[]' value='"+disc_curr[i].value+"' style='text-align:right' />";
+            tblBody.rows[i].cells[11].innerHTML ="<input type='hidden' name='discount_ori[]' disabled id='discount_ori[]' value='"+discount[i].value+"' /><input type='text' size='5' name='discount[]' "+readnya+" id='discount[]' value='"+discount[i].value+"' onkeyup=\"hitungSubtotal('"+i+"');\" style='text-align:right' />";
+            tblBody.rows[i].cells[12].innerHTML ="<input type='hidden' name='disc_rp_total_ori[]' disabled id='disc_rp_total_ori[]' value='"+disc_rp_total[i].value+"' /><input type='hidden' name='disc_rp_total[]' disabled id='disc_rp_total[]' value='"+disc_rp_total[i].value+"' /> <input type='hidden' name='disc_rp[]' {READ_ONLY} id='disc_rp[]' readonly='readonly' value='"+disc_rp[i].value+"' /> <input type='text' size='5' onkeyup=\"hitungSubtotal('"+i+"','satuan');\" onkeypress=\"return cek_angka(event);\" "+readnya+" name='disc_curr[]' {READ_ONLY} id='disc_curr[]' value='"+disc_curr[i].value+"' style='text-align:right' />";
         }      
     }
     hitungTotal();
 }
 
 function removeItem(id) {
-		restoreMoney();
     var tblList    = document.getElementById("list_barang");
     var tblBody    = tblList.tBodies[0];
     var jml_tdk_aktif = $('#sum_aktif').val();
@@ -806,8 +805,11 @@ function removeItem(id) {
 function setBonus(cek,id) {
     var beli_curr     = document.getElementsByName('beli_curr[]');
     var harga_po_curr = document.getElementsByName('harga_po_curr[]');
+    var discount_ori  = document.getElementsByName('discount_ori[]');
     var discount      = document.getElementsByName('discount[]');
     var disc_curr     = document.getElementsByName('disc_curr[]');
+    var disc_rp_total_ori = document.getElementsByName('disc_rp_total_ori[]');
+    var disc_rp_total = document.getElementsByName('disc_rp_total[]');
     var jumlah        = document.getElementsByName('jum_terima[]');
     var is_konsinyasi = document.getElementsByName('is_konsinyasi[]');
     var bonus_item    = document.getElementsByName('bonus_item[]');
@@ -824,6 +826,7 @@ function setBonus(cek,id) {
         beli_curr[id].value     = 0;
         discount[id].value      = 0;
         disc_curr[id].value     = 0;
+        disc_rp_total[id].value = 0;
         bonus_item[id].value    = 'bonus';
         
         beli_curr[id].readOnly  = true;
@@ -831,11 +834,13 @@ function setBonus(cek,id) {
         disc_curr[id].readOnly  = true;
     } else {
         bonus_item[id].value    = '';
-        beli_curr[id].readOnly  = false;
-        discount[id].readOnly   = false;
-        disc_curr[id].readOnly  = false;
+        // beli_curr[id].readOnly  = false;
+        // discount[id].readOnly   = false;
+        // disc_curr[id].readOnly  = false;
         //jumlah[id].value        = '0';
         beli_curr[id].value     = harga_po_curr[id].value;
+        discount[id].value      = discount_ori[id].value;
+        disc_rp_total[id].value = disc_rp_total_ori[id].value;
     }
         
     hitungSubtotal(id);
@@ -1381,7 +1386,6 @@ function tot_after_ppn(ppn) {
                 itemUniq[i][15] = document.getElementsByName("discount[]")[i].value;
                 itemUniq[i][16] = document.getElementsByName("disc_rp_total[]")[i].value;
                 itemUniq[i][17] = document.getElementsByName("disc_rp[]")[i].value;
-                itemUniq[i][18] = document.getElementsByName("disc_curr[]")[i].value;
             }
         }
         setMoney();
