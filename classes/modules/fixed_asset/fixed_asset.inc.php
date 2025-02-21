@@ -2079,7 +2079,6 @@ class fixed_asset extends modules
   $lokasi =$this->get_var('lokasi');
   $awal0 = $ye."-".$me."-1";
   $awal = $base->dbGetOne("select DATE(DATE('$awal0')+'1 month'::interval-'1 day'::interval)");
- 	echo $awal; 
   $sql_kat="SELECT fatname,fatid FROM fixed_asset_type";
   $rs_kat = $base->dbQuery($sql_kat);
   $drop_kategori = $rs_kat->getMenu2('kategori',$kategori, true, false, 0,' class="textbox" id="kategori"');
