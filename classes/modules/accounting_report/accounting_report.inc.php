@@ -17336,8 +17336,18 @@ GROUP BY a.coaid");
 				$deb_to_thismonth = $deb_to_thismonth;
 				$kre_to_thismonth = $kre_to_thismonth;
 
-				$deb_closing = $bb_deb + $deb_to_end;
-				$kre_closing = $bb_kre + $kre_to_end;
+				$deb_closing = ($bb_deb - $bb_kre) + ($deb_to_thismonth - $kre_to_thismonth);
+				$kre_closing = $kre_to_thismonth;
+
+				if($rs->fields['default_debet']=='f') {
+					$bb_deb = 0;
+					$bb_kre = $bb;
+					$deb_closing = 0;
+				} else {
+					$bb_kre = 0;
+					$bb_deb = $bb;
+					$kre_closing = 0;
+				}
 
         $tpl->assignDynamic('row', array(
           'VNO'   => $i,
@@ -17354,8 +17364,8 @@ GROUP BY a.coaid");
           'EB'    => ($is_excel) ? number_format($eb, 2, ',', '') : $this->format_money($base,$eb,false,2),
           'KRE'   => ($is_excel) ? number_format($cre, 2, ',', '') : $this->format_money($base,$cre,false,2),
           'DEB'   => ($is_excel) ? number_format($deb, 2, ',', '') : $this->format_money($base,$deb,false,2),
-					'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($bbal_deb, 2, ',', '') : $this->format_money($base,$bb_deb,false,2),
-          'BBAL_CREDIT_FIRST_YEAR' => ($is_excel) ? number_format($bbal_kre, 2, ',', '') : $this->format_money($base,$bb_kre,false,2),
+					'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($bb_deb, 2, ',', '') : $this->format_money($base,$bb_deb,false,2),
+          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($bb_kre, 2, ',', '') : $this->format_money($base,$bb_kre,false,2),
 					'DEB_TO_THISMONTH' => ($is_excel) ? number_format($deb_to_thismonth, 2, ',', '') : $this->format_money($base,$deb_to_thismonth,false,2),
 					'KRE_TO_THISMONTH' => ($is_excel) ? number_format($kre_to_thismonth, 2, ',', '') : $this->format_money($base,$kre_to_thismonth,false,2),
 					'DEB_TO_END' => ($is_excel) ? number_format($deb_closing, 2, ',', '') : $this->format_money($base,$deb_closing,false,2),
