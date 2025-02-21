@@ -2054,7 +2054,7 @@ class fixed_asset extends modules
   
   function sub_report_fa($base)/*{{{*/
   {
-  // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+   if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
   
   if ($this->get_var('xls') == 'yes')
   {
@@ -2079,7 +2079,7 @@ class fixed_asset extends modules
   $lokasi =$this->get_var('lokasi');
   $awal0 = $ye."-".$me."-1";
   $awal = $base->dbGetOne("select DATE(DATE('$awal0')+'1 month'::interval-'1 day'::interval)");
-  
+ 	echo $awal; 
   $sql_kat="SELECT fatname,fatid FROM fixed_asset_type";
   $rs_kat = $base->dbQuery($sql_kat);
   $drop_kategori = $rs_kat->getMenu2('kategori',$kategori, true, false, 0,' class="textbox" id="kategori"');
@@ -2131,7 +2131,7 @@ class fixed_asset extends modules
                 original_startdate,
                 DATE(startdate) AS startdate,gfaname,
                 a.age_month,coalesce(jml_ad,0)+ coalesce(jml_yad,0) as prevdcc,
-                coalesce(c.original_amount,a.original_amount) AS orig_value,
+                coalesce(NULLIF(c.original_amount,0), a.original_amount) AS orig_value,
                 (coalesce(c.ad,0)+coalesce(c.yad,0)) AS ad,
                 coalesce(c.yad,0) AS yad,
                 coalesce(c.mad,0) AS mad,
@@ -2148,7 +2148,8 @@ class fixed_asset extends modules
                   SUM(CASE WHEN (date_part('year',b.regdate) < $last_year) THEN round(b.regamount,2) ELSE 0 END) AS ad,
                   SUM(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) <= $last_month) THEN round(b.regamount,2) ELSE 0 END) AS yad,
                   SUM(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) = $last_month) THEN round(b.regamount,2) ELSE 0 END) AS mad,
-                  MAX(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) <= $last_month) THEN b.original_amount ELSE 0 END) AS original_amount, 
+                  --MAX(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) <= $last_month) THEN b.original_amount ELSE 0 END) AS original_amount, 
+									MAX(b.original_amount) AS original_amount,
                   COUNT(CASE WHEN (date_part('year',b.regdate) < $last_year) THEN b.gfaid END) AS jml_ad,
                   COUNT(CASE WHEN ((date_part('year',b.regdate) = $last_year) and date_part('month',b.regdate) <= $last_month) THEN b.gfaid END) AS jml_yad
 
@@ -3674,7 +3675,7 @@ class fixed_asset extends modules
 
   function sub_get_facode ($base) /*{{{*/
   {
-   if($this->S['userdata']->pid==1)$base->db->debug=true;
+//   if($this->S['userdata']->pid==1)$base->db->debug=true;
     $startdate = $this->get_var('startdate');
     $mpfaid = $this->get_var('kode_perusahaan');
     $lokasi_gedung = $this->get_var('lokasi_gedung');
