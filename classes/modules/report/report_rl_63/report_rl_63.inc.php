@@ -196,6 +196,8 @@ class Report_rl_63 extends Modules
       'CBFIRM'    => $rsf->getMenu2('ifirm_id', $ifirm_id, true, false, 0, 'class="textbox" id="ifirm_id"'),
       'CB_DOKTER' => $cb_dokter,
       'desc' => $desc,
+      'nama_dokter' => $nama_dokter,
+      'nama_penjamin' => $nama_penjamin,
     ));
     $this->tpl = $tpl;
   }
@@ -249,8 +251,8 @@ class Report_rl_63 extends Modules
     $xls = $this->get_var('xls','','txt');
     
     if($xls == 't'){
-      // header('content-type: application/vnd.ms-excel');
-      // header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RAJAL.xls');
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=KOMPILASI_PENYAKIT_MORBIDITAS_PASIEN_RAJAL.xls');
       $tpl = $base->_get_tpl("rl_63_kompilasi_morbiditas_pasien_rawat_jalan_xls.html");
     }else{
       $tpl = $base->_get_tpl("rl_63_kompilasi_morbiditas_pasien_rawat_jalan.html");
@@ -774,9 +776,32 @@ class Report_rl_63 extends Modules
     }else{
       $tpl = $base->_get_tpl("rl_63_10_besar_kasus_baru_penyakit_rawat_jalan.html");
     }
-    $month = $this->get_var('month', date('m'), 'int');
+    $month = $this->get_var('month', '', 'int');
     $year = $this->get_var('year', date('Y'), 'int');
     $limit = $this->get_var('limitasi',10,'int');
+    $did = $this->get_var('did','','txt');
+    $ifirm_id = $this->get_var('ifirm_id','','int');
+    $doc_id = $this->get_var('doc_id','','int');
+    $nama_dokter = $this->get_var('nama_dokter','','txt');
+    $nama_penjamin = $this->get_var('nama_penjamin','','txt');
+    $nama_dept = $this->get_var('nama_dept','','txt');
+
+    $addSql = '';
+    if($month){
+      $addSql .= " AND DATE_PART('month', a.create_time) = '".$month."'";
+    }
+
+    if($did){
+      $addSql .= " AND b.current_dept_nr = '".$did."'";
+    }
+
+    if($ifirm_id){
+      $addSql .= " AND b.ifirm_id = ".$ifirm_id;
+    }
+
+    if($doc_id){
+      $addSql .= " AND b.doctor_id = ".$doc_id;
+    }
 
     $rs = $base->dbQuery("SELECT 
                                 a.icdid,
@@ -785,15 +810,15 @@ class Report_rl_63 extends Modules
                                 COUNT(a.icdid) AS jml,
                                 COUNT(CASE WHEN c.sex = 'm' THEN 1 END) AS jml_laki,
                                 COUNT(CASE WHEN c.sex = 'f' THEN 1 END) AS jml_perempuan,
-                                COUNT(CASE WHEN b.reg_status = 'dead' THEN 1 END) AS jml_mati,
-                                COUNT(CASE WHEN (c.sex = 'm' and b.reg_status = 'dead') THEN 1 END) AS jml_laki_mati,
-                                COUNT(CASE WHEN (c.sex = 'f' and b.reg_status = 'dead') THEN 1 END) AS jml_perempuan_mati
+                                COUNT(CASE WHEN a.kasus = 1 THEN 1 END) AS jml_baru,
+                                COUNT(CASE WHEN (c.sex = 'm' and a.kasus = 1) THEN 1 END) AS jml_laki_baru,
+                                COUNT(CASE WHEN (c.sex = 'f' and a.kasus = 1) THEN 1 END) AS jml_perempuan_baru
                             FROM patient_icd a
                             JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS FALSE
                             JOIN person c ON c.pid = b.pid 
                             JOIN icd10 d ON d.icdid = a.icdid 
-                            WHERE EXTRACT(MONTH FROM a.create_time) = $month 
-                              AND EXTRACT(YEAR FROM a.create_time) = $year
+                            WHERE a.is_utama is TRUE AND DATE_PART('year', a.create_time) = '".$year."'
+                              $addSql
                               AND d.kode NOT IN ('O80', 'O82') 
                               AND d.kode NOT LIKE 'R%' 
                               AND d.kode NOT LIKE 'V%' 
@@ -820,9 +845,9 @@ class Report_rl_63 extends Modules
             'vjml_l' => $rs->fields['jml_laki'],
             'vjml_p' => $rs->fields['jml_perempuan'],
             'vjml_total' => $rs->fields['jml'],
-            'vjml_l_mati' => $rs->fields['jml_laki_mati'],
-            'vjml_p_mati' => $rs->fields['jml_perempuan_mati'],
-            'vjml_total_mati' => $rs->fields['jml_mati'],
+            'vjml_l_baru' => $rs->fields['jml_laki_baru'],
+            'vjml_p_baru' => $rs->fields['jml_perempuan_baru'],
+            'vjml_total_baru' => $rs->fields['jml_baru'],
       ));
       $tpl->parseConcatDynamic('row');
       $rs->movenext();
@@ -830,12 +855,50 @@ class Report_rl_63 extends Modules
 
     $dp = new dateparse;
 
+    $sqd = "SELECT name_formal, did
+        FROM department
+        WHERE is_del <> 't' AND dept_type = '0' AND admit_outpatient = 't'
+        ORDER BY name_formal";
+    $rd = $base->dbQuery($sqd);
+    $cbdept = $rd->getMenu2('did', $did, true, false, 0, 'class="textbox" id="did"');
+
+    $sqlf = "SELECT 'UMUM' AS ifirm_name, -1 AS ifirm_id UNION
+             SELECT ifirm_name, ifirm_id FROM insurance_firm
+             ORDER BY ifirm_name";
+    $rsf = $base->dbQuery($sqlf);
+    
+    $sql_dokter = "SELECT a.nama,a.pid FROM list_dokter a WHERE a.is_dead='f' AND a.is_discharged='f' ORDER BY a.nama";
+    $rs_dokter = $base->dbQuery($sql_dokter);
+    $cb_dokter = $rs_dokter->getMenu2("doc_id",$doc_id,true,false,0,"id='doc_id'");
+
+    $desc = '';
+    $dataDesc = [];
+    if (!empty($nama_dokter)) {
+        $dataDesc[] = "Dokter: $nama_dokter";
+    }
+    if (!empty($nama_penjamin)) {
+        $dataDesc[] = "Penjamin: $nama_penjamin";
+    }
+    if (!empty($nama_dept)) {
+        $dataDesc[] = "Departmen: $nama_dept";
+    }
+    $desc = implode(" | ", $dataDesc);
+    $arrmonths = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $tpl->assign([
       'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
       'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
       'sel10' => $limit == '10' ? 'selected' : '',
       'sel20' => $limit == '20' ? 'selected' : '',
       'sel30' => $limit == '30' ? 'selected' : '',
+      'CBFIRM'    => $rsf->getMenu2('ifirm_id', $ifirm_id, true, false, 0, 'class="textbox" id="ifirm_id"'),
+      'CB_DOKTER' => $cb_dokter,
+      'CBDEPT' => $cbdept,
+      'desc' => $desc,
+      'bulan' => $arrmonths[$month-1],
+      'tahun' => $year,
+      'nama_dokter' => $nama_dokter,
+      'nama_penjamin' => $nama_penjamin,
+      'nama_dept' => $nama_dept,
       'SID' => MYSID,
     ]);
     $this->tpl = &$tpl;
