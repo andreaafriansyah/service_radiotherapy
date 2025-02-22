@@ -6071,7 +6071,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 				  FROM gl_transdetail x
 				  INNER JOIN mst_barang br ON(x.kode_brg=br.kode_brg AND br.is_aktif=true)
 				  INNER JOIN barang_satuan y ON (x.kode_brg=y.kode_brg and x.kode_satuan=y.kode_satuan)
-				  WHERE x.gttid=10 AND x.credit>0 AND x.gttid IS NOT NULL AND x.kode_brg IS NOT NULL AND x.kode_gk IS NOT NULL 
+				  WHERE x.gttid IN (10,55) AND x.credit > -1 AND x.gttid IS NOT NULL AND x.kode_brg IS NOT NULL AND x.kode_gk IS NOT NULL 
 						AND x.vol IS NOT NULL AND x.reff_date IS NOT NULL AND x.kode_satuan IS NOT NULL   
 						AND (SUBSTRING(x.log_data,1,7)<>'HD_ADM:' OR x.log_data ISNULL) AND x.kode_brg=aa.kode_brg $addSQL2
 						AND x.kode_gk <> 1
