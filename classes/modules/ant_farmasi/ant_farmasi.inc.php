@@ -1451,7 +1451,7 @@ class ant_farmasi extends Modules
 			LEFT JOIN transaksi_d b ON (a.kode_trans = b.kode_trans)
 			INNER JOIN regpatient c ON(c.regpid=a.noreg) 
 			LEFT JOIN insurance_firm d ON c.ifirm_id = d.ifirm_id
-			LEFT JOIN bill_patient_row e ON b.kode_trans_d = e.bill_id AND e.bphid = 16
+			LEFT JOIN bill_patient_row e ON b.kode_trans_d = e.bill_id AND e.bphid = 16 AND e.numcount > 0
 			LEFT JOIN bill_patient f ON e.bpid = f.bpid
 			LEFT JOIN vhotel_allbed g ON c.current_bed_nr = g.hbid
 			LEFT JOIN transaksi_daily h ON a.kode_trans_daily = h.kode_trans

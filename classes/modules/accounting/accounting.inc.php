@@ -25065,7 +25065,7 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 
   function sub_popup_laporan_pajak($base) /*{{{*/
 	{
-	//	if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
+		// if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
 	
     $r_type    = $this->get_var('r_type'); // jenis laporan untuk ppn masukan
 	
@@ -25355,7 +25355,8 @@ GROUP BY a.coacode,a.coaname,a.coaid";
                       WHERE date(a.trans_date) BETWEEN date('".$startdate."') AND date('".$enddate."')
                       AND a.is_posted='t'  
                       AND a.gttid = 6
-                      AND a.other_id=2 
+                      -- AND a.other_id=2 
+											AND (a.other_id = 2 OR COALESCE(a.reff_name, '') <> '')
                       AND b.gttid_type = 6
                       ) a
                       INNER JOIN gl_transdetail y ON (a.gltdid = y.gltdid)
