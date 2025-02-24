@@ -415,8 +415,8 @@ class Registrasi_UGD extends Patient
 		//$pay = $this->get_var('pay');
 		$no_urut = $this->get_var('nomer_urut');
 		$create_id = $_SESSION['userdata']->pid;
-		 $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
-    
+   $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+
 		//insert into regpatient
 		$record_reg = array();
 		$record_reg['pid'] = $pid;
