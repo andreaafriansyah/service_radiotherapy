@@ -20354,10 +20354,11 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
     $rsppn = $base->dbQuery($sql);
     $cbppn = $rsppn->getMenu2('coaid_ppn',$coaid_ppn,true,0,true,' id="coaid_ppn" ');
 
+		$rsp_config = $base->kcfg['coaid_peng'] ?: 0;
 		$sql = "SELECT a.coacode||' - '||a.coaname as name, a.coaid FROM gl_coa a
             WHERE a.is_del='f' AND a.allow_post='t' AND
               --(a.parent_coaid = 5229 OR a.parent_coaid IN (SELECT a.coaid FROM gl_coa a WHERE a.parent_coaid = 5229 ))
-              a.coacode = '502030101'
+              a.coacode IN ({$rsp_config})
             ORDER BY a.coacode";
     $rsp = $base->dbQuery($sql);
     $cbpeng = $rsp->getMenu2('coaid_peng',$coaid_peng,true,0,true,' id="coaid_peng" style="width:50%"');

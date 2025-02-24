@@ -415,8 +415,8 @@ class Registrasi_UGD extends Patient
 		//$pay = $this->get_var('pay');
 		$no_urut = $this->get_var('nomer_urut');
 		$create_id = $_SESSION['userdata']->pid;
-		 $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
-    
+   $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+
 		//insert into regpatient
 		$record_reg = array();
 		$record_reg['pid'] = $pid;
@@ -491,16 +491,17 @@ class Registrasi_UGD extends Patient
 		$record_reg['no_sep']= $this->get_var('no_sjp');
 		$record_reg['tgl_sep']= ($this->get_var('no_sjp') != '' ) ? $this->get_var('tgl_sep').' '.date('H:i:s') : '' ;
 		$record_reg['ugd_type'] = $ugd_type;
-			
+		
+		if($this->P['ifirm_id'] == $ifirm_bpjs){
+      $record_reg['ins_pay_type'] = 1;
+    }
+
 		// promo
 		$record_reg['plid'] = ($this->get_var('promo_plid') > 0) ? $this->get_var('promo_plid') : NULL;
 		$record_reg['pmid'] = ($this->get_var('pmid') > 0) ? $this->get_var('pmid') : NULL;
 		// END - PROMO
 
-		if($this->P['ifirm_id'] == $ifirm_bpjs){
-      $record_reg['ins_pay_type'] = 1;
-    }
-		
+
 		$sql = "select * from regpatient where 1=2";
 		$rs = $base->dbquery($sql);
 		$sql_reg = $base->db->getInsertSql($rs,$record_reg);
