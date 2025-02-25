@@ -21153,7 +21153,7 @@ function sub_latest_rain2_print($base)/*{{{*/
 						else 
 						(select sum(x.total_discount) from bill_patient x where x.regpid=a.regpid)
 					   end) as total_asuransi
-					, (select count(x.bpid) from bill_patient x where x.regpid=a.regpid) as ada_bpid,h.workplace 
+					, (select count(x.bpid) from bill_patient x where x.regpid=a.regpid) as ada_bpid,h.workplace , a.firm_txt
 	  		FROM regpatient a              
             LEFT JOIN bill_patient g on (a.regpid=g.regpid)
             ".$addJOIN."
@@ -21237,8 +21237,8 @@ function sub_latest_rain2_print($base)/*{{{*/
             'VBAG'  => $rs->fields['bagian'],
             'VHUB' => $rs->fields['hub_pegawai'],
             'VGRP'  => $rs->fields['subgroup'],
-            'VUSAHA'=> $rs->fields['workplace'],//($rs->fields['firm_member']=='')?'':$base->dbGetOne("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id='".$rs->fields['firm_member']."'"),
-			'VJENIS'  => $rs->fields['type_name'],
+	    'VUSAHA'=> ($rs->fields['workplace'] != '') ? $rs->fields['workplace'] : $rs->fields['firm_txt'],
+	    'VJENIS'  => $rs->fields['type_name'],
 		'VTOTASURANSI' => $is_excel == 1 ? $rs->fields['total_asuransi'] : $this->format_money2($base, $rs->fields['total_asuransi']),
 			'VKET' => $rs->fields['total_asuransi'] > 0 ? 'Billed' : 'Unbilled',
             ));
