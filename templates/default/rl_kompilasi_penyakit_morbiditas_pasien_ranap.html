@@ -1,0 +1,278 @@
+<!-- start rl kompilasi penyakit morbiditas pasien rawat inap -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+    .table-container{
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1200px;
+    }
+
+    .greey-color{
+        background-color:#B7B7B7;
+    }
+
+    .txt-left{
+        text-align: left !important;
+    }
+
+    .btnx {
+    background-color: #d54848;
+    border: none;
+    color: white;
+    padding: 8px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+    float: right;
+    margin-right: -10px;
+    margin-top: -6px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+    background-color: #8e3535;
+    color: white;
+    }
+
+    .popover-content{
+    display:none;
+    position: absolute;
+    left: 105%;
+    display: none;
+    font-size: 9pt;
+    background-color: rgba(230, 230, 230, 1);
+    padding: 10px 20px;
+    border-radius: 16px;
+    font-family: Tahoma, Verdana, Segoe, sans-serif;
+    font-weight: normal;
+    z-index:111;
+    width:300px;
+    }
+
+    .popover-content:hover{
+    display:none!important;
+    }
+    .card-2:hover .popover-content{
+    display: block;
+    }
+
+    .select2-container{
+		width: 295px !important;
+	}
+	form fieldset div span{
+		padding: 0px 0 ;
+		margin:0px 0 ;
+	}
+
+	.select2-container--default .select2-selection--single{
+		padding-left: 5px !important;
+	}
+	.select2-results{
+		font-size: 80%;
+	}
+
+</style>
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="#" class="forms">
+        <input type="hidden" id="xls" name="xls">
+        <input type="hidden" id="nama_kelas" name="nama_kelas" value="{nama_kelas}">
+		<header>
+            Formulir RL 4.1 Kompilasi Penyakit/Morbiditas Pasien Rawat Inap
+            <button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+        </header>
+		<div class="padding-10 form-bg">
+            <fieldset class="sxt">
+				<div>
+					<label>Bulan</label>
+					{VMONTH}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>TAHUN</label>
+					{VCB_YEAR}
+				</div>
+			</fieldset>
+            <fieldset class="sxt">
+				<div>
+					<label>LIMIT DATA</label>
+					<select name="limitasi" id="limitasi">
+						<option value="10" {sel10}>10 Data</option>
+						<option value="20" {sel20}>20 Data</option>
+						<option value="30" {sel30}>30 Data</option>
+					</select>
+				</div>
+			</fieldset>
+            <fieldset class="sxt">
+				<div>
+					<label>Kelas</label>
+					{CBCLASS}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Ruangan</label>
+					{CBROOM}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
+			</div>
+		  	<input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
+		</footer>
+	</form>
+
+    <div class="table-container">
+        <table width="100%" class="typ1 strp table table-border" id="table-rl-kompilasi-penyakit-morbiditas-pasien-ranap">
+            <thead>
+                <tr>
+                    <th rowspan="3" style="text-align: center;">Kode ICD</th>
+                    <th rowspan="3" style="text-align: center;">Diagnosis Penyakit</th>
+                    <th colspan="50" style="text-align: center;">Jumlah Pasien Keluar Hidup dan Mati Menurut Kelompok Umur & Jenis Kelamin</th>
+                    <th rowspan="2" colspan="3" style="text-align: center;">Jumlah Pasien Keluar Hidup dan Mati Menurut Jenis Kelamin</th>
+                    <th rowspan="2" colspan="3" style="text-align: center;">Jumlah Pasien Keluar Mati</th>
+                </tr>
+                <tr>
+                    {headerUmur}
+                </tr>
+                <tr>
+                    {header3}
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{vkode}</td>
+                    <td>{vnama}</td>
+                    
+                    <td align="center">{jml_kategori_1_jam_laki}</td>
+                    <td align="center">{jml_kategori_1_jam_perempuan}</td>
+                    <td align="center">{jml_kategori_1_23_jam_laki}</td>
+                    <td align="center">{jml_kategori_1_23_jam_perempuan}</td>
+                    <td align="center">{jml_kategori_1_7_hr_laki}</td>
+                    <td align="center">{jml_kategori_1_7_hr_perempuan}</td>
+                    <td align="center">{jml_kategori_8_28_hr_laki}</td>
+                    <td align="center">{jml_kategori_8_28_hr_perempuan}</td>
+                    <td align="center">{jml_kategori_29_hr_3_bln_laki}</td>
+                    <td align="center">{jml_kategori_29_hr_3_bln_perempuan}</td>
+                    <td align="center">{jml_kategori_3_6_bln_laki}</td>
+                    <td align="center">{jml_kategori_3_6_bln_perempuan}</td>
+                    <td align="center">{jml_kategori_6_11_bln_laki}</td>
+                    <td align="center">{jml_kategori_6_11_bln_perempuan}</td>
+                    <td align="center">{jml_kategori_1_4_th_laki}</td>
+                    <td align="center">{jml_kategori_1_4_th_perempuan}</td>
+                    <td align="center">{jml_kategori_5_9_th_laki}</td>
+                    <td align="center">{jml_kategori_5_9_th_perempuan}</td>
+                    <td align="center">{jml_kategori_10_14_th_laki}</td>
+                    <td align="center">{jml_kategori_10_14_th_perempuan}</td>
+                    <td align="center">{jml_kategori_15_19_th_laki}</td>
+                    <td align="center">{jml_kategori_15_19_th_perempuan}</td>
+                    <td align="center">{jml_kategori_20_24_th_laki}</td>
+                    <td align="center">{jml_kategori_20_24_th_perempuan}</td>
+                    <td align="center">{jml_kategori_25_29_th_laki}</td>
+                    <td align="center">{jml_kategori_25_29_th_perempuan}</td>
+                    <td align="center">{jml_kategori_30_34_th_laki}</td>
+                    <td align="center">{jml_kategori_30_34_th_perempuan}</td>
+                    <td align="center">{jml_kategori_35_39_th_laki}</td>
+                    <td align="center">{jml_kategori_35_39_th_perempuan}</td>
+                    <td align="center">{jml_kategori_40_44_th_laki}</td>
+                    <td align="center">{jml_kategori_40_44_th_perempuan}</td>
+                    <td align="center">{jml_kategori_45_49_th_laki}</td>
+                    <td align="center">{jml_kategori_45_49_th_perempuan}</td>
+                    <td align="center">{jml_kategori_50_54_th_laki}</td>
+                    <td align="center">{jml_kategori_50_54_th_perempuan}</td>
+                    <td align="center">{jml_kategori_55_59_th_laki}</td>
+                    <td align="center">{jml_kategori_55_59_th_perempuan}</td>
+                    <td align="center">{jml_kategori_60_64_th_laki}</td>
+                    <td align="center">{jml_kategori_60_64_th_perempuan}</td>
+                    <td align="center">{jml_kategori_65_69_th_laki}</td>
+                    <td align="center">{jml_kategori_65_69_th_perempuan}</td>
+                    <td align="center">{jml_kategori_70_74_th_laki}</td>
+                    <td align="center">{jml_kategori_70_74_th_perempuan}</td>
+                    <td align="center">{jml_kategori_75_79_th_laki}</td>
+                    <td align="center">{jml_kategori_75_79_th_perempuan}</td>
+                    <td align="center">{jml_kategori_80_84_th_laki}</td>
+                    <td align="center">{jml_kategori_80_84_th_perempuan}</td>
+                    <td align="center">{jml_kategori_85_t_laki}</td>
+                    <td align="center">{jml_kategori_85_t_perempuan}</td>
+                    
+                    <td align="center">{vjml_l}</td>
+                    <td align="center">{vjml_p}</td>
+                    <td align="center" class="bg-color-bluelight">{vjml_total}</td>
+                    <td align="center">{vjml_l_mati}</td>
+                    <td align="center">{vjml_p_mati}</td>
+                    <td align="center" class="bg-color-bluelight">{vjml_total_mati}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->  
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(50% - 5rem);">
+	<div>
+        <table class="typ1 strp table table-border">
+            <tr>
+                <td class="label" colspan="2"><b>Aturan Pengisian formulir RL 4.1 Kompilasi Penyakit/Morbiditas Pasien Rawat Inap sebagai berikut:</b></td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">1.</td>
+                <td> Kode ICD-10 yang hanya ada di jenis kelamin laki-laki yaitu B26.0, C60-C63, D07.4-D07.6, D17.6, D29, D40, E29, E89.5, F52.4, I86.1, L29.1, N40-N51, Q53-Q55, R86, S31.2-S31.3, dan Z12.5.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">2.</td>
+                <td> Kode ICD-10 yang hanya ada di jenis kelamin perempuan yaitu A34, B37.3, C51-C58, C79.6, D06, D07.0-D07.3, D25-D28, D39, E28, E89.4, F52.5, F53, I86.3,L29.2, L70.5, M80.0-M80.1, M81.0-M81.1, M83.0, N70-N98, N99.2-N99.3, O00-O99, P54.6, Q50-Q52, R87, S31.4, S37.4-S37.6, T19.2-T19.3, T83.3, Y76,Z01.4, Z12.4, Z30.1, Z30.3, Z30.5, Z31.1, Z31.2, Z32-Z37, Z39, Z43.7, Z87.5, dan Z97.5.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">3.</td>
+                <td> Kode ICD-10 yang tidak ada di rawat inap yaitu R00 - R99 dan Z23-Z27.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">4.</td>
+                <td> Kode O, Z32-Z37, dan Z39 hanya diisi pada kelompok umur mulai 10 th s.d. 64th.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">5.</td>
+                <td> Kode P dan Z38 hanya diisi pada kelompok umur mulai < 1 jam s.d. 28hr.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">6.</td>
+                <td> Kode Z00.1 hanya diisi pada kelompok umur mulai < 1 jam s.d. 14th.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">7.</td>
+                <td> Kode Z30-Z31 hanya diisi pada kelompok umur mulai 10 th, dst.</td>
+            </tr>
+        </table>
+
+    </div>
+</dialog>
+<script>
+    function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+
+    $("#hrid").select2();
+	$("#hcid").select2();
+
+    $('#hcid').change(function() {
+        var val = $(this).val(); 
+        var text = $("#hcid option:selected").text(); 
+        $("#nama_kelas").val(text)
+    });
+</script>
+<!-- end rl ompilasi penyakit morbiditas pasien rawat inap   -->

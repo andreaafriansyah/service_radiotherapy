@@ -1682,6 +1682,19 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'),'int');
     $limit = $this->get_var('limitasi',10,'int');
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
+    $hcid = $this->get_var('hcid','','txt');
+    $hrid = $this->get_var('hrid','','txt');
+    $nama_kelas = $this->get_var('nama_kelas','','txt');
+
+    $desc = '';
+    $dataDesc = [];
+    if (!empty($nama_kelas)) {
+        $dataDesc[] = "Kelas: $nama_kelas";
+    }
+    if (!empty($hrid)) {
+        $dataDesc[] = "Room: $hrid";
+    }
+    $desc = implode(" | ", $dataDesc);
     
 
     for ($i=2000; $i <= $yearNow ; $i++) {
@@ -1759,6 +1772,14 @@ class Report_rl_63 extends Modules
     $addSql = '';
     if($mnow){
       $addSql .= "AND DATE_PART('month', a.create_time) = '".$mnow."'";
+    }
+
+    if($hrid){
+      $addSql .= " AND f.room_prefix = '".$hrid."'";
+    }
+    
+    if($hcid){
+      $addSql .= " AND f.hcid = '".$hcid."'";
     }
 
     $rs = $base->dbQuery("SELECT 
@@ -2111,6 +2132,8 @@ class Report_rl_63 extends Modules
                             JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS TRUE
                             JOIN person c ON c.pid = b.pid 
                             JOIN icd10 d ON d.icdid = a.icdid 
+                            join hotel_bed e on e.hbid = b.current_dept_nr
+                            join hotel_room f on f.hrid = e.hrid
                             WHERE DATE_PART('year', a.create_time) = '".$ynow."'
                             $addSql
                               AND NOT (
@@ -2194,6 +2217,12 @@ class Report_rl_63 extends Modules
       $rs->movenext();
     }
 
+    $sql = "SELECT class_name,hcid FROM hotel_class WHERE hcid <> 0 AND is_aktif is true ORDER BY hcid ASC";
+		$kelas = $base->dbquery($sql);
+    
+    $sqlr = "SELECT TRIM(room_prefix) AS ruang, TRIM(room_prefix) AS room_id FROM hotel_room WHERE is_aktif = 't' GROUP BY ruang ORDER BY ruang";
+    $rsr = $base->dbQuery($sqlr);
+
     $tpl->assign(array(
       'VMONTH' => $rmonth,
       'VCB_YEAR' => $ryear,
@@ -2204,6 +2233,10 @@ class Report_rl_63 extends Modules
       'sel30' => $limit == '30' ? 'selected' : '',
       'bulan' => $months[$mnow-1],
       'tahun' => $ynow,
+      'desc' => $desc,
+      'nama_kelas' => $nama_kelas,
+      'CBROOM' => $rsr->getMenu2('hrid', $hrid, true, false, 0, 'class="textbox" id="hrid"'),
+      'CBCLASS' => $kelas->getMenu2('hcid', $hcid, true, false, 0, 'class="textbox" id="hcid"'),
     ));
     $this->tpl = $tpl;
   }
