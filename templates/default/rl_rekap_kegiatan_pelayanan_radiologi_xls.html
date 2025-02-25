@@ -1,0 +1,38 @@
+<!-- start rl rekap kegiatan pelayanan radiologi -->
+<header>
+    Formulir RL 3.9 Rekapitulasi Kegiatan Pelayanan Radiologi
+    <br>
+    Periode : {MONTH} {YEAR}
+</header>
+<table width="100%" class="typ1 strp table table-border" id="table-rl-rekap-kegiatan-pelayanan-rehabilitasi-medik">
+	<thead>
+		<tr>
+			<th class="bg-color-bluelight">No</th>
+			<th class="bg-color-bluelight">Jenis Kegiatan</th>
+			<th class="bg-color-bluelight">Jumlah</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: header -->
+		<tr>
+			<th class="bg-color-bluelight">{H_NO}</th>
+			<th class="bg-color-bluelight">{H_NAME}</th>
+			<th class="bg-color-bluelight">{H_SUM}</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: child -->
+		<tr>
+			<td>{H_NO}.{C_NO}</td>
+			<td>{C_NAME}</td>
+			<td>{C_SUM}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: child -->  
+		<!-- END DYNAMIC BLOCK: header -->
+		<tr>
+			<th class="bg-color-bluelight">99</th>
+			<th class="bg-color-bluelight">TOTAL</th>
+			<th class="bg-color-bluelight">{VTOTAL}</t>
+		</tr>
+
+	</tbody>
+</table>
+<!-- end rl rekap kegiatan pelayanan radiologi  -->
