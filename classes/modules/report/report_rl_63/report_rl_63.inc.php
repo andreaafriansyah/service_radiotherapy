@@ -81,7 +81,7 @@ class Report_rl_63 extends Modules
     $desc = implode(" | ", $dataDesc);
 
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $selected = '';
         if($ynow == ($i)){
           $selected = 'selected';
@@ -132,7 +132,7 @@ class Report_rl_63 extends Modules
                             JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS TRUE
                             JOIN person c ON c.pid = b.pid 
                             JOIN icd10 d ON d.icdid = a.icdid 
-                            join hotel_bed e on e.hbid = b.current_dept_nr
+                            join hotel_bed e on e.hbid = b.current_bed_nr
                             join hotel_room f on f.hrid = e.hrid
                             WHERE DATE_PART('year', a.create_time) = '".$ynow."'
                               $addSql
@@ -209,7 +209,7 @@ class Report_rl_63 extends Modules
       $ynow = $this->get_var('ryear',date('Y'));
       $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-      for ($i=2000; $i <= $yearNow ; $i++) {
+      for ($i=2015; $i <= $yearNow ; $i++) {
         $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
       }
 
@@ -1647,7 +1647,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
@@ -1697,7 +1697,7 @@ class Report_rl_63 extends Modules
     $desc = implode(" | ", $dataDesc);
     
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $selected = '';
       if($ynow == ($i)){
         $selected = 'selected';
@@ -2132,7 +2132,7 @@ class Report_rl_63 extends Modules
                             JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS TRUE
                             JOIN person c ON c.pid = b.pid 
                             JOIN icd10 d ON d.icdid = a.icdid 
-                            join hotel_bed e on e.hbid = b.current_dept_nr
+                            join hotel_bed e on e.hbid = b.current_bed_nr
                             join hotel_room f on f.hrid = e.hrid
                             WHERE DATE_PART('year', a.create_time) = '".$ynow."'
                             $addSql
@@ -2248,7 +2248,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
@@ -2275,7 +2275,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
@@ -2302,7 +2302,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
@@ -2329,7 +2329,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
@@ -2356,7 +2356,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
@@ -2381,7 +2381,7 @@ class Report_rl_63 extends Modules
       $ynow = $this->get_var('ryear',date('Y'));
       $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-      for ($i=2000; $i <= 2025 ; $i++) {
+      for ($i=2015; $i <= 2025 ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
       }
 
@@ -2434,7 +2434,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
@@ -2461,7 +2461,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
@@ -2505,7 +2505,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
@@ -2532,7 +2532,7 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
-    for ($i=2000; $i <= $yearNow ; $i++) {
+    for ($i=2015; $i <= $yearNow ; $i++) {
       $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
     }
 
