@@ -1062,17 +1062,45 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rekapitulasi_pengunjung($base){ 
-    $base->db->debug = true;
-    $tpl = $base->_get_tpl('rl_63_rekapitulasi_pengunjung.html');   
+
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=RL_34_REKAPITULASI_PENGUNJUNG.xls');
+      $tpl = $base->_get_tpl('rl_63_rekapitulasi_pengunjung_xls.html');   
+    }else{
+      $tpl = $base->_get_tpl('rl_63_rekapitulasi_pengunjung.html');   
+    }
     
 		$month = $this->get_var('month', date('m'), 'int');
     $year = $this->get_var('year', date('Y'), 'int');
 
     $dp = new dateparse;
 
+    $rs = $base->dbQuery("SELECT 
+                              COALESCE(SUM(CASE WHEN x.jml = 1 THEN 1 ELSE 0 END),0) AS pbaru,
+                              COALESCE(SUM(CASE WHEN x.jml > 1 THEN 1 ELSE 0 END),0) AS plama
+                          FROM (
+                              SELECT 
+                                  a.pid, 
+                                  COUNT(b.regpid) AS jml
+                              FROM person a
+                              LEFT JOIN regpatient b ON b.pid = a.pid AND b.pid > 0 
+                              WHERE DATE_PART('month', a.create_time) = '".$month."' 
+                                  AND DATE_PART('year', a.create_time) = '".$year."'
+                              GROUP BY a.pid
+                          ) x");
+
+    $arrmonths = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $tpl->assign([
       'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
       'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'pbaru' => $rs->fields['pbaru'],
+      'plama' => $rs->fields['plama'],
+      'ptotal' => $rs->fields['plama'] + $rs->fields['pbaru'],
+      'bulan' => $arrmonths[$month-1],
+      'tahun' => $year,
       'SID' => MYSID,
     ]);
 
