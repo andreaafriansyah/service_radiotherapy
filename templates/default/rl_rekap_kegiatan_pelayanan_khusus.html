@@ -1,0 +1,112 @@
+<!-- start rl_kegiatan_rekap_pelayanan_khusus -->
+ <style>
+	.bg-color-bluelight td {
+		font-weight: 600;
+	}
+
+	.btnx {
+        background-color: #d54848;
+        border: none;
+        color: white;
+        padding: 8px 8px;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-right: 10px;
+        float: right;
+        margin-right: -10px;
+        margin-top: -6px;
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+        background-color: #8e3535;
+        color: white;
+    }
+ </style>
+<div class="general-container">
+	<form name="search" method="POST" action="#" class="forms">
+		<header>
+			Formulir RL 3.14 Rekapitulasi Kegiatan Pelayanan Khusus
+            <button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div>
+					<label>Bulan</label>
+					<select name="month" id="">
+						<option value=""></option>
+						{CB_MONTH}
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>TAHUN</label>
+					<select name="year" id="">
+						{CB_YEAR}
+					</select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="submit" class="btn btn-default" name="xls"  value="Export to Excel">
+			</div>
+		  	<input type="submit" class="btn btn-primary" name="Submit"  value="CARI">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp table table-border" id="table-rl-kegiatan-pelayanan-khusus">
+		<thead>
+			<tr class="bg-color-bluelight">
+				<th>No</th>
+				<th>Jenis Kegiatan</th>
+                <th>Jumlah</th>
+			</tr>
+		</thead>
+	    <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: header -->
+			<tr class="{H_CLASS}">
+				<td>{H_NO}</td>
+				<td>{H_NAME}</td>
+				<td>{H_SUM}</td>
+		  	</tr>
+			<!-- BEGIN DYNAMIC BLOCK: child -->
+			<tr>
+				<td>{H_NO}.{C_NO}</td>
+				<td>{C_NAME}</td>
+				<td>{C_SUM}</td>
+		  	</tr>
+		    <!-- END DYNAMIC BLOCK: child -->  
+		    <!-- END DYNAMIC BLOCK: header -->
+            <tr class="bg-color-bluelight">
+				<th>99</th>
+				<th>Total </th>
+				<th>{VTOTAL}</th>
+			</tr>
+	    </tbody>
+	</table>
+
+</div>
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(50% - 5rem);">
+	<div>
+        <table class="typ1 strp table table-border">
+            <tr>
+                <td class="label" colspan="2"><b>Aturan Pengisian formulir RL 3.14 Rekapitulasi Kegiatan Pelayanan Khusus sebagai berikut:</b></td>
+            </tr>
+            <tr>
+                <td width="2%">1.</td>
+                <td>Data yang ditampilkan harus terlebih dahulu dimapping di Rekam Medis > Setup > Setup Mapping Laporan RL 6.3 > RL 3.14 Rekapitulasi Kegiatan Pelayanan Khusus.</td>
+            </tr>
+			<tr>
+                <td>2.</td>
+                <td>Data kegiatan pelayanan khusus diisi dengan jumlah pelayanan khusus yang diberikan menurut jenis kegiatan pelayanannya.</td>
+            </tr>
+        </table>
+    </div>
+</dialog>
+
+<!-- end rl_kegiatan_rekap_pelayanan_khusus  -->

@@ -2495,31 +2495,95 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_khusus($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_khusus.html');
-    $yearNow = date('Y');
-    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    $ynow = $this->get_var('ryear',date('Y'));
-    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+    $base->dbsetMode(ADODB_FETCH_ASSOC);
 
-    for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Pelayanan_Khusus.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_khusus_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_khusus.html');
+    }
+    $month = $this->get_var('month', '', 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $sql_where = '';
+    if ($month) $sql_where .= " AND EXTRACT(MONTH FROM aa.tgl_tindakan) = $month ";
+    if ($year) $sql_where .= " AND EXTRACT(YEAR FROM aa.tgl_tindakan) = $year ";
+    $sql = "SELECT a.rdmid, a.data_name, a.parent_id, a.is_header, a.data_order, COUNT(c.ptlsid) AS count_data
+            FROM rl_data_mapping a
+            LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
+            LEFT JOIN (
+              SELECT cc.ptlsid, dd.tdkname
+              FROM patient_tindakan aa
+              JOIN regpatient bb ON (bb.regpid = aa.regpid)
+              JOIN poly_tdk_list_sub cc ON (cc.ptiid = aa.ptiid)
+              JOIN poly_tdk_list dd ON (cc.ptiid = dd.ptiid)
+              WHERE 1=1
+              {$sql_where}
+            ) AS c ON (b.base_id = c.ptlsid)
+            WHERE a.rtmid = 5
+            GROUP BY a.rdmid
+            ORDER BY a.parent_id ASC NULLS FIRST, a.data_order";
+
+    $datas = $base->db->getAll($sql);
+    $data_child = [];
+    $data_header = [];
+    foreach ($datas as $data) {
+      if ($data['parent_id']) $data_child[$data['parent_id']][] = $data;
+      else $data_header[] = $data;
     }
 
-    $ryear .= "</select>";
-    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
-    foreach ($months as $index => $month) {
-        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
-    }
-    $rmonth .= "</select>";
+    $headerTpl = $tpl->defineDynamicBlock('header');
+    $childTpl = $headerTpl->defineDynamicBlock('child');
 
+    $total = 0;
+    foreach ($data_header as $header) {
+      $h_sub_total = intval($header['count_data']);
+
+      if (is_array($data_child[$header['rdmid']])) {
+        foreach ($data_child[$header['rdmid']] as $child) {
+          $headerTpl->assignDynamic('child', [
+            'C_NO' => $child['data_order'],
+            'C_NAME' => $child['data_name'],
+            'C_SUM' => $child['count_data'],
+          ]);
+  
+          $h_sub_total = $h_sub_total + intval($child['count_data']);
+          $headerTpl->parseConcatDynamic('child');
+        }
+      } else {
+          $headerTpl->assign('child', '');
+      }
+
+      $tpl->assignDynamic('header', [
+        'H_NO' => $header['data_order'],
+        'H_NAME' => $header['data_name'],
+        'H_SUM' => $h_sub_total,
+        'H_CLASS' => $header['is_header'] == 't' ? 'bg-color-bluelight' : '',
+      ]);
+
+      $total = $total + $h_sub_total;
+
+      $tpl->parseConcatDynamic('header');
+      $headerTpl->assignKey('child', $childTpl, 'dynamic');
+      $childTpl->emptyparsedpage();
+    }
 
     $tpl->assign(array(
-      'VMONTH' => $rmonth,
-      'VTAHUN' => $ynow,
-      'VCB_YEAR' => $ryear,
+      'MONTH' => $dp->monthnamelong[$month],
+      'YEAR' => $year,
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'VTOTAL' => $total,
+      'SID' => MYSID,
     ));
     $this->tpl = $tpl;
   }
+  
   function sub_rl_kompilasi_penyakit_morbiditas_pasien_ranap($base){
     $xls = $this->get_var('xls','','txt');
     
