@@ -911,14 +911,28 @@ class Registrasi_UGD extends Patient
         WHERE a.regpid = ".$regpid;
     $rs = $base->dbQuery($sql);
     
-    $sql = "SELECT * FROM (
-          SELECT '".$base->getLang('Kecelakaan')."'   AS desc, 1 AS reg_reason UNION
-          SELECT '".$base->getLang('Kecelakaan Kerja')."'   AS desc, 2 AS reg_reason UNION
-          SELECT '".$base->getLang('Perkelahian')."' AS desc, 3 AS reg_reason UNION
-          SELECT '".$base->getLang('Keracunan')."' AS desc, 4 AS reg_reason UNION
-          --SELECT '".$base->getLang('Melahirkan')."'    AS desc, 5 AS reg_reason UNION
-          SELECT '".$base->getLang('Sakit')."'    AS desc, 6 AS reg_reason
-        ) x ORDER BY reg_reason";
+    // $sql = "SELECT * FROM (
+    //       SELECT '".$base->getLang('Kecelakaan')."'   AS desc, 1 AS reg_reason UNION
+    //       SELECT '".$base->getLang('Kecelakaan Kerja')."'   AS desc, 2 AS reg_reason UNION
+    //       SELECT '".$base->getLang('Perkelahian')."' AS desc, 3 AS reg_reason UNION
+    //       SELECT '".$base->getLang('Keracunan')."' AS desc, 4 AS reg_reason UNION
+    //       --SELECT '".$base->getLang('Melahirkan')."'    AS desc, 5 AS reg_reason UNION
+    //       SELECT '".$base->getLang('Sakit')."'    AS desc, 6 AS reg_reason
+    //     ) x ORDER BY reg_reason";
+    $sql = "SELECT $base->getLang('Kecelakaan lalu lintas darat')  AS desc, 7 AS reg_reason UNION
+            SELECT $base->getLang('Kecelakaan lalu lintas perairan')  AS desc, 8 AS reg_reason UNION
+            SELECT $base->getLang('Kecelakaan lalu lintas udara')  AS desc, 9 AS reg_reason UNION
+            SELECT $base->getLang('Bedah lainnya (non kecelakaan)')  AS desc, 10 AS reg_reason UNION
+            SELECT $base->getLang('Kekerasan terhadap Perempuan (≥18 tahun)')  AS desc, 11 AS reg_reason UNION
+            SELECT $base->getLang('Kekerasan terhadap Anak (<18 tahun)')  AS desc, 12 AS reg_reason UNION
+            SELECT $base->getLang('Kekerasan lainnya')  AS desc, 13 AS reg_reason UNION
+            SELECT $base->getLang('Non bedah lainnya')  AS desc, 14 AS reg_reason UNION
+            SELECT $base->getLang('Kebidanan')  AS desc, 15 AS reg_reason UNION
+            SELECT $base->getLang('Psikiatrik')  AS desc, 16 AS reg_reason UNION
+            SELECT $base->getLang('Bayi')  AS desc, 17 AS reg_reason UNION
+            SELECT $base->getLang('Anak')  AS desc, 18 AS reg_reason UNION
+            SELECT $base->getLang('Geriatri')  AS desc, 19 AS reg_reason
+            ";
     $rr = $base->dbQuery($sql);
     $reg_reason = $rr->GetMenu2('reg_reason',$rs->fields['reg_reason'],$blank1stItem=true,$multiple=false,$size=0, $selectAttr='class="textbox"');
     
