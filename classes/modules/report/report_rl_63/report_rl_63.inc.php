@@ -1073,10 +1073,15 @@ class Report_rl_63 extends Modules
       $tpl = $base->_get_tpl('rl_63_rekapitulasi_pengunjung.html');   
     }
     
-		$month = $this->get_var('month', date('m'), 'int');
+		$month = $this->get_var('month', '', 'int');
     $year = $this->get_var('year', date('Y'), 'int');
 
     $dp = new dateparse;
+
+    $addSql = '';
+    if($month){
+      $addSql .= " AND DATE_PART('month', a.create_time) = '".$month."'";
+    }
 
     $rs = $base->dbQuery("SELECT 
                               COALESCE(SUM(CASE WHEN x.jml = 1 THEN 1 ELSE 0 END),0) AS pbaru,
@@ -1087,8 +1092,8 @@ class Report_rl_63 extends Modules
                                   COUNT(b.regpid) AS jml
                               FROM person a
                               LEFT JOIN regpatient b ON b.pid = a.pid AND b.pid > 0 
-                              WHERE DATE_PART('month', a.create_time) = '".$month."' 
-                                  AND DATE_PART('year', a.create_time) = '".$year."'
+                              WHERE DATE_PART('year', a.create_time) = '".$year."'
+                              $addSql
                               GROUP BY a.pid
                           ) x");
 
