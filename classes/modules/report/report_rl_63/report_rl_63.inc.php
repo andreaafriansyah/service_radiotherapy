@@ -2865,19 +2865,152 @@ class Report_rl_63 extends Modules
 
   function sub_rekap_rawat_darurat($base)
   {
-    $tpl = $base->_get_tpl("rl_63_rekap_rawat_darurat.html");
-    $month = $this->get_var('month', date('m'), 'int');
-    $year = $this->get_var('year', date('Y'), 'int');
+      $xls = $this->get_var('xls','','txt');
+      if($xls){
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=REKAPITULASI_KEGIATAN_PELAYANAN_RAWAT_DARURAT.xls');
+        $tpl = $base->_get_tpl("rl_63_rekap_rawat_darurat_xls.html");
+      }else{
+        $tpl = $base->_get_tpl("rl_63_rekap_rawat_darurat.html");
+      }
+      $month = $this->get_var('month', '', 'int');
+      $year = $this->get_var('year', date('Y'), 'int');
 
-    $dp = new dateparse;
+      $addSql = '';
+      if ($month) {
+          $addSql .= "AND DATE_PART('month', b.reg_date) = '".$month."'";
+      }
 
-    $tpl->assign([
-      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
-      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
-      'SID' => MYSID,
-    ]);
+      //alasan regis IGD ada di halaman igd notes
+      $reasons = [
+          7 => 'kecelakaan_darat',
+          8 => 'kecelakaan_air',
+          9 => 'kecelakaan_udara',
+          10 => 'bedah_lain',
+          11 => 'kekerasan_perempuan',
+          12 => 'kekerasan_anak',
+          13 => 'kekerasan_lain',
+          14 => 'nonbedah_lain',
+          15 => 'bidan',
+          16 => 'psikiatri',
+          17 => 'bayi',
+          18 => 'anak',
+          19 => 'geriatri'
+      ];
 
-    $this->tpl = &$tpl;
+      $counts = [];
+      foreach ($reasons as $reason => $label) {
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.referrer_dr = 'Keinginan Sendiri' THEN 1 END) AS non_rujukan_$label";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.referrer_dr <> 'Keinginan Sendiri' THEN 1 END) AS rujukan_$label";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.reg_status='dead' AND b.js_kematian<>'doa' AND c.sex = 'm' THEN 1 END) AS mati_{$label}_laki";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.reg_status='dead' AND b.js_kematian<>'doa' AND c.sex = 'f' THEN 1 END) AS mati_{$label}_perempuan";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.js_kematian='doa' AND c.sex = 'm' THEN 1 END) AS doa_{$label}_laki";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.js_kematian='doa' AND c.sex = 'f' THEN 1 END) AS doa_{$label}_perempuan";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.reg_status='rujuk' THEN 1 END) AS dirujuk_$label";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.reg_status='inpatient' THEN 1 END) AS ranap_$label";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND (b.reg_status='sembuh' OR b.reg_status='pulang_paksa') THEN 1 END) AS sembuh_$label";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND lower(b.emg_type) = 'false emergency' THEN 1 END) AS false_emergency_$label";
+      }
+
+      $sql = "SELECT " . implode(", ", $counts) . " FROM igd_notes a 
+              JOIN regpatient b ON a.regpid = b.regpid
+              JOIN person c ON c.pid = b.pid
+              WHERE DATE_PART('year', b.reg_date) = '".$year."'
+              $addSql";
+
+      $rs = $base->dbQuery($sql);
+
+      $dp = new dateparse;
+
+      $total_rujukan = 0;
+      $total_non_rujukan = 0;
+      $total_dirujuk = 0;
+      $total_ranap = 0;
+      $total_sembuh = 0;
+      $total_false_emergency = 0;
+      $total_mati_laki = 0;
+      $total_mati_perempuan = 0;
+      $total_doa_laki = 0;
+      $total_doa_perempuan = 0;
+      $total_luka_laki = 0;
+      $total_luka_perempuan = 0;
+
+      foreach ($reasons as $reason => $label) {
+          $total_rujukan += $rs->fields["rujukan_$label"];
+          $total_non_rujukan += $rs->fields["non_rujukan_$label"];
+          $total_dirujuk += $rs->fields["dirujuk_$label"];
+          $total_ranap += $rs->fields["ranap_$label"];
+          $total_sembuh += $rs->fields["sembuh_$label"];
+          $total_false_emergency += $rs->fields["false_emergency_$label"];
+          $total_mati_laki += $rs->fields["mati_{$label}_laki"];
+          $total_mati_perempuan += $rs->fields["mati_{$label}_perempuan"];
+          $total_doa_laki += $rs->fields["doa_{$label}_laki"];
+          $total_doa_perempuan += $rs->fields["doa_{$label}_perempuan"];
+      }
+
+      $arrmonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      $tpl->assign([
+          'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+          'CB_YEAR' => $dp->get_combo_option_year($year, date('Y') - 10, date('Y')),
+          'SID' => MYSID,
+          'bulan' => $arrmonths[$month - 1],
+          'tahun' => $year,
+          'total_rujukan' => $total_rujukan,
+          'total_non_rujukan' => $total_non_rujukan,
+          'total_dirujuk' => $total_dirujuk,
+          'total_ranap' => $total_ranap,
+          'total_sembuh' => $total_sembuh,
+          'total_false_emergency' => $total_false_emergency,
+          'total_mati_laki' => $total_mati_laki,
+          'total_mati_perempuan' => $total_mati_perempuan,
+          'total_doa_laki' => $total_doa_laki,
+          'total_doa_perempuan' => $total_doa_perempuan,
+          'luka_kecelakaan_darat_laki' => 0,
+          'luka_kecelakaan_darat_perempuan' => 0,
+          'luka_kecelakaan_air_laki' => 0,
+          'luka_kecelakaan_air_perempuan' => 0,
+          'luka_kecelakaan_udara_laki' => 0,
+          'luka_kecelakaan_udara_perempuan' => 0,
+          'luka_bedah_lain_laki' => 0,
+          'luka_bedah_lain_perempuan' => 0,
+          'luka_kekerasan_perempuan_laki' => 0,
+          'luka_kekerasan_perempuan_perempuan' => 0,
+          'luka_kekerasan_anak_laki' => 0,
+          'luka_kekerasan_anak_perempuan' => 0,
+          'luka_kekerasan_lain_laki' => 0,
+          'luka_kekerasan_lain_perempuan' => 0,
+          'luka_nonbedah_lain_laki' => 0,
+          'luka_nonbedah_lain_perempuan' => 0,
+          'luka_bidan_laki' => 0,
+          'luka_bidan_perempuan' => 0,
+          'luka_psikiatri_laki' => 0,
+          'luka_psikiatri_perempuan' => 0,
+          'luka_bayi_laki' => 0,
+          'luka_bayi_perempuan' => 0,
+          'luka_anak_laki' => 0,
+          'luka_anak_perempuan' => 0,
+          'luka_geriatri_laki' => 0,
+          'luka_geriatri_perempuan' => 0,
+          'total_luka_laki' => $total_luka_laki,
+          'total_luka_perempuan' => $total_luka_perempuan,
+      ]);
+
+      foreach ($reasons as $reason => $label) {
+          $tpl->assign([
+              "non_rujukan_$label" => $rs->fields["non_rujukan_$label"],
+              "rujukan_$label" => $rs->fields["rujukan_$label"],
+              "mati_{$label}_laki" => $rs->fields["mati_{$label}_laki"],
+              "mati_{$label}_perempuan" => $rs->fields["mati_{$label}_perempuan"],
+              "doa_{$label}_laki" => $rs->fields["doa_{$label}_laki"],
+              "doa_{$label}_perempuan" => $rs->fields["doa_{$label}_perempuan"],
+              "dirujuk_$label" => $rs->fields["dirujuk_$label"],
+              "ranap_$label" => $rs->fields["ranap_$label"],
+              "sembuh_$label" => $rs->fields["sembuh_$label"],
+              "false_emergency_$label" => $rs->fields["false_emergency_$label"],
+          ]);
+      }
+
+      $this->tpl = &$tpl;
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_radiologi($base){
