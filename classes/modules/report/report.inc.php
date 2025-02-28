@@ -21296,7 +21296,7 @@ function sub_latest_rain2_print($base)/*{{{*/
 			'Tanggal_Keluar'=>$base->getlang('Tanggal Keluar'),
 			'UNIT'=>$base->getlang('UNIT'),
 			'Penjamin'=>$base->getlang('Penjamin'),
-			'Tempat_kerja' => $base->getlang('Tempat Kerja'),
+			'Nama_kantor' => $base->getlang('Nama kantor'),
 			'Perusahaan'=>$base->getlang('Perusahaan'),
 			'No_Pegawai/No.Polis'=>$base->getlang('No Pegawai/No.Polis'),
 			'Nama_Pegawai'=>$base->getlang('Nama Pegawai'),
