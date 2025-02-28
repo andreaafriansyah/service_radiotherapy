@@ -3097,28 +3097,85 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_pembedahan($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_pembedahan.html');
-    $yearNow = date('Y');
-    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    $ynow = $this->get_var('ryear',date('Y'));
-    $ryear = '<select name="ryear" id="ryear" width="100%;">';
-
-    for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Pelayanan_Pembedahan.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_pembedahan_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_pembedahan.html');
     }
+    
+    $month = $this->get_var('month', '', 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
 
-    $ryear .= "</select>";
-    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
-    foreach ($months as $index => $month) {
-        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+    $dp = new dateparse;
+
+    $sql_where = '';
+    if ($month) $sql_where .= " AND EXTRACT(MONTH FROM cc.tgl_operasi) = $month ";
+    if ($year) $sql_where .= " AND EXTRACT(YEAR FROM cc.tgl_operasi) = $year ";
+    $sql = "SELECT 
+              a.rdmid, a.data_name, a.data_order
+              , count(CASE WHEN c.tipe_operasi = 425 THEN 1 END) AS count_khusus
+              , count(CASE WHEN c.tipe_operasi = 426 THEN 1 END) AS count_besar
+              , count(CASE WHEN c.tipe_operasi = 427 THEN 1 END) AS count_sedang
+              , count(CASE WHEN c.tipe_operasi = 428 THEN 1 END) AS count_kecil
+            FROM rl_data_mapping a
+            LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
+            LEFT JOIN (
+              SELECT aa.otdkid, aa.tdkname, aa.otid, dd.rdmid AS tipe_operasi
+              FROM or_tindakan aa
+              JOIN or_order_tdk bb ON (bb.otdkid = aa.otdkid)
+              JOIN or_order cc ON (bb.ooid = cc.ooid)
+              LEFT JOIN rl_mapping_assign dd ON (dd.base_id = aa.otid AND dd.rtmid = 13)
+              WHERE cc.status_approve = 1 ${sql_where}
+            ) AS c ON (b.base_id = c.otdkid)
+            WHERE a.rtmid = 7
+            GROUP BY a.rdmid
+            ORDER BY a.data_order";
+
+    $datas = $base->dbQuery($sql);
+
+    $tpl->defineDynamicBlock('row');
+
+    $sub_total = 0;
+    $total_khusus = 0;
+    $total_besar = 0;
+    $total_sedang = 0;
+    $total_kecil = 0;
+    $total_all = 0;
+    while($data = $datas->fetchRow()){
+      $sub_total = intval($data['count_khusus']) + intval($data['count_besar']) + intval($data['count_sedang']) + intval($data['count_kecil']);
+      $total_khusus += intval($data['count_khusus']);
+      $total_besar += intval($data['count_besar']);
+      $total_sedang += intval($data['count_sedang']);
+      $total_kecil += intval($data['count_kecil']);
+      $total_all += $sub_total;
+
+      $tpl->assignDynamic('row', [
+        'VNO' => $data['data_order'],
+        'VNAME' => $data['data_name'],
+        'VKHUSUS' => $data['count_khusus'],
+        'VBESAR' => $data['count_besar'],
+        'VSEDANG' => $data['count_sedang'],
+        'VKECIL' => $data['count_kecil'],
+        'VSUB_TOTAL' => $sub_total,
+      ]);
+
+      $tpl->parseConcatDynamic('row');
     }
-    $rmonth .= "</select>";
-
 
     $tpl->assign(array(
-      'VMONTH' => $rmonth,
-      'VTAHUN' => $ynow,
-      'VCB_YEAR' => $ryear,
+      'MONTH' => $dp->monthnamelong[$month],
+      'YEAR' => $year,
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'VTOTAL_KHUSUS' => $total_khusus,
+      'VTOTAL_BESAR' => $total_besar,
+      'VTOTAL_SEDANG' => $total_sedang,
+      'VTOTAL_KECIL' => $total_kecil,
+      'VTOTAL_ALL' => $total_all,
+      'SID' => MYSID,
     ));
     $this->tpl = $tpl;
   }
