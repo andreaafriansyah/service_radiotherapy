@@ -6263,7 +6263,7 @@ WHERE A.did=0";
 		
 		if($this->get_var('reload')=='')
 		{
-			$sql = "SELECT ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,ins_pay_type,no_sep
+			$sql = "SELECT ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,ins_pay_type,no_sep, firm_txt
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 			$rs  = $base->dbQuery($sql);
@@ -6281,6 +6281,7 @@ WHERE A.did=0";
 
                 $this->P['no_sep'] 	    = $rs->fields['no_sep'];
 				$this->P['tgl_sep']     = $rs->fields['tgl_sep'];
+				$this->P['firm_txt']     = $rs->fields['firm_txt'];
 			}
 		}
 		
@@ -6414,7 +6415,8 @@ WHERE A.did=0";
 		'DISP'			=> ($ifirm=='') ? 'none' : '',
 		'REGPID'		=> $regpid,
 		'VPENJAMIN'		=> $cbo_firm,
-		'VPENJAMIN_A'	=> $cbo_firm1,
+		//'VPENJAMIN_A'	=> $cbo_firm1,
+		'VPENJAMIN_A'	=> $this->P['firm_txt'],
 //		'VNOPEG'		=> $this->P['nopeg'],
 		'VNAMAPEG'		=> ($this->P['nama_pegawai'])?$this->P['nama_pegawai']:$namapeserta,
 		'VBAGIAN'		=> $this->P['bagian'],
@@ -6761,7 +6763,7 @@ WHERE A.did=0";
 	
 	function sub_act_edit_penjamin($base)/*{{{*/
 	{
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
+		 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 
 		$regpid = $this->get_var('regpid');
 		$sql = "SELECT b.pid, b.is_inpatient, b.ifirm_id, b.ins_pay_type, b.current_dept_nr,
@@ -6871,9 +6873,10 @@ WHERE A.did=0";
 			$record['fgid'] 	= $base->dbGetOne('SELECT fgid FROM insurance_firm WHERE ifirm_id='.$this->P['ifirm_id']);
 			
             $record['no_sep'] = ($this->get_var('no_sep'))?$this->get_var('no_sep'):$this->get_var('no_sjp');
-            $record['tgl_sep'] = $this->get_var('tgl_sep');
+			$record['tgl_sep'] = $this->get_var('tgl_sep');
+			$record['firm_txt'] = $this->get_var('firm_txt');
 			// UPDATE regpatient yang berhubungan dengan penjamin
-			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep
+			$sql = "SELECT fgid, ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,financial_class_nr,ins_pay_type,no_sep,tgl_sep, firm_txt
 					FROM regpatient 
 					WHERE regpid = ".$regpid;
 			$rs  = $base->dbQuery($sql);
