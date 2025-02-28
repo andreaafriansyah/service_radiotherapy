@@ -128,7 +128,14 @@
                     $file_loc = $base->kcfg['relpath'].'templates/'.$_SESSION['template']."/modules/patient/patient_medical_document/?cmd=viewAskepForm&pid=$pid&regnum=$regnum&regpid=$regpid&adlid={$rs->fields['adlid']}";
 								}
 
-                if ($rs->fields['is_final'] == 't')
+                if ($rs->fields['is_cancel'] == 't')
+                {
+                  $isfinal = "<font color='grey'>cancel</font>";
+                } elseif ($rs->fields['is_cancel'] == 'f')
+                {
+                  $isfinal = "<font color='green'>lanjutan</font>";
+                }
+                elseif ($rs->fields['is_final'] == 't')
                 {
                   $isfinal = "<font color='green'>final</font>";
                 }
@@ -142,7 +149,8 @@
                 }
                 $data[] = array(
                     $rs->fields['adlid'].'|'.$rs->fields['alid'].'|'.$pid.'|'.$regnum.'|'.$regpid.'|'.$rs->fields['is_scan'].'|'.$rs->fields['is_upload'].'|'.$rs->fields['link'].'|'.$rs->fields['link_print'].'|'.$rs->fields['is_form_builder'].'|'.$file_loc.'|'.$rs->fields['is_old_templates'].'|'.$rs->fields['is_final'],
-                    date('F d, Y', strtotime($rs->fields['tanggal'])),
+                    //date('F d, Y', strtotime($rs->fields['tanggal'])),
+                    date('F d, Y | H:i:s', strtotime(str_replace('.', ':', $rs->fields['tanggal']))),
                     $rs->fields['listname'],
                     $judul_file,
                     ($rs->fields['iform'] == '' ? '-' : $rs->fields['iform']),
@@ -723,9 +731,11 @@
             die(json_encode($dataJson));
         } /*}}}*/
 
+
         function sub_apiCopyDocument(&$base) /*{{{*/
         {
             $adlid = intval($this->get_var('adlid'));
+            $isCancel = $this->get_var('isCancel') === 'true';
         
             if ($adlid != 0) {
                 $sql = "SELECT * FROM askep_data_list WHERE adlid = " . $adlid;
@@ -736,21 +746,30 @@
                     $new_adlid = $base->dbGetOne("SELECT nextval('askep_data_list_adlid_seq') as adlid");
         
                     $original_data['adlid'] = $new_adlid;
-                    $original_data['is_final'] = 'f';      
-                    $original_data['modify_id'] = $this->S['userdata']->pid; 
-                    $original_data['tanggal'] = "NOW()";   
+                    $original_data['is_final'] = 'f';
+                    $original_data['modify_id'] = $this->S['userdata']->pid;
+                    $original_data['tanggal'] = "NOW()";
                     unset($original_data['modify_time']);
         
                     $base->db->BeginTrans();
+        
+                    // Update status is_cancel untuk dokumen lama
+                    if ($isCancel) {
+                        $updateSql = "UPDATE askep_data_list SET is_cancel = 't' WHERE adlid = " . $adlid;
+                        $base->dbQuery($updateSql);
+                    } else {
+                        $updateSql = "UPDATE askep_data_list SET is_cancel = 'f' WHERE adlid = " . $adlid;
+                        $base->dbQuery($updateSql);
+                    }
         
                     $sql = $base->db->GetInsertSQL($rs, $original_data);
                     $ok = $base->dbQuery($sql);
         
                     if ($ok) {
-                        $base->db->CommitTrans(); 
+                        $base->db->CommitTrans();
                         $ret = array('result' => 'ok', 'message' => 'Askep berhasil disalin.');
                     } else {
-                        $base->db->RollbackTrans(); 
+                        $base->db->RollbackTrans();
                         $ret = array('result' => 'DB error', 'message' => 'Gagal menyalin askep.');
                     }
                 } else {
