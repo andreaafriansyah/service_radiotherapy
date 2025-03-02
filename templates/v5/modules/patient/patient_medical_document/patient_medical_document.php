@@ -149,8 +149,8 @@
                 }
                 $data[] = array(
                     $rs->fields['adlid'].'|'.$rs->fields['alid'].'|'.$pid.'|'.$regnum.'|'.$regpid.'|'.$rs->fields['is_scan'].'|'.$rs->fields['is_upload'].'|'.$rs->fields['link'].'|'.$rs->fields['link_print'].'|'.$rs->fields['is_form_builder'].'|'.$file_loc.'|'.$rs->fields['is_old_templates'].'|'.$rs->fields['is_final'],
-                    //date('F d, Y', strtotime($rs->fields['tanggal'])),
-                    date('F d, Y | H:i:s', strtotime(str_replace('.', ':', $rs->fields['tanggal']))),
+                    date('F d, Y', strtotime($rs->fields['tanggal'])),
+                   // date('F d, Y | H:i:s', strtotime(str_replace('.', ':', $rs->fields['tanggal']))),
                     $rs->fields['listname'],
                     $judul_file,
                     ($rs->fields['iform'] == '' ? '-' : $rs->fields['iform']),
