@@ -1,0 +1,182 @@
+<!-- begin:pengajuan_esign.html -->
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<style type="text/css">
+    .ttl_span {
+        color: #1C3F80;
+        background: #E2EAF7;
+        padding: 10px 0;
+        display: block;
+        font-weight: bold;
+        font-size: 12pt;
+        text-transform: uppercase;
+        border-bottom: 1px solid #E6E6E6;
+    }
+    .num_span{
+        display: block; 
+        padding: 20px 0; 
+        background-color: #fffeee; 
+        color:#216295fa; 
+        font-weight: bold;
+        font-size: 28px; 
+        font-family: Circular Std Black;
+    }
+    .det_span{
+        color: #1C3F80; 
+        background: #F6F8FD; 
+        padding: 10px 0; 
+        display: block; 
+        font-weight: normal; 
+        font-size: 10px; 
+        text-transform: uppercase; 
+        border-top: 1px solid #E6E6E6;
+    }
+    #wing-panel { margin: 2px; font-family: 'Montserrat'; }
+    #wing-panel .wing { float: left; width: 25%; }  
+    #wing-panel .wing .wing-wrap { margin: 2px; background: #DFE8F6; border: 1px solid #99BBE8; box-shadow: 0 0 2px rgba(0,0,0,.2); }  
+    #wing-panel .wing .wing-wrap .wing-content { border-top: 1px solid rgba(255,255,255,.5); color: #0D213C; padding: 10px 15px; line-height: 1.2em; font-size: 12px; }
+</style>
+
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+    form fieldset {
+        min-height: 57px;
+    }
+
+    .select2-results__option:not([id]) {
+        min-height: 12.8px;
+    }
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+
+<script>
+    $('document').ready(function(){
+        $('#cari_doc_id').select2();        
+    });
+</script>
+
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: myform --> 
+    <form name="myform" method="post" action="?mod=e_sign&cmd=riwayat" class="forms">
+        <header>
+            {{Riwayat e-Sign}}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset  class="fot">
+                <div>
+                    <label class="float-fix">{{Tgl. Pengajuan}}</label>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" id="startdate" value="{MYDATE1}" size='11' maxlength='10' readonly>
+                    <span class="float fas fa-calendar-alt append mr-10" onclick="return showCalendar('startdate', 'dd-mm-y');"></span>
+                    <span class="float" style="margin: 5px;">S/D</span>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" id="enddate" value="{MYDATE2}" size='11' maxlength='10' readonly>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{Nomor Pengajuan}}</label>
+                    <input type="text" name="cari_no_pengajuan" id="cari_no_pengajuan" value="{VCARINOPENGAJUAN}"/>
+                </div>
+            </fieldset>
+            <fieldset  class="fth">
+                <div>
+                    <label class="float-fix">{{Dokter}}</label>
+                    {CMBDOC}
+                </div>
+            </fieldset>
+            <fieldset  class="egt">
+                <div>
+                    <label class="float-fix">{{Status}}</label>
+                    {CMBSTAT}
+                </div>
+            </fieldset>
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{Nama Dokumen}}</label>
+                    <input type="text" name="cari_dokumen" id="cari_dokumen" value="{VCARIDOKUMEN}"/>
+                </div>
+            </fieldset>
+
+            <div class="clear-fix"></div>
+
+            <fieldset  class="egt">
+                <div>
+                    <label class="float-fix">{{No. RM}}</label>
+                    <input type="text" name="cari_no_rm" id="cari_no_rm" value="{VCARINORM}"/>
+                </div>
+            </fieldset>
+            <fieldset  class="fot">
+                <div>
+                    <label class="float-fix">{{Nama Pasien}}</label>
+                    <input type="text" name="cari_nama_pasien" id="cari_nama_pasien" value="{VCARINAMAPASIEN}"/>
+                </div>
+            </fieldset>
+            <fieldset  class="fot">
+                <div>
+                    <label class="float-fix">{{No. Reg}}</label>
+                    <input type="text" name="cari_no_reg" id="cari_no_reg" value="{VCARINOREG}"/>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="Cari" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: myform --> 
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{No}}</th>
+                <th>{{No. Pengajuan}}</th>
+                <th>{{Tgl. Pengajuan}}</th>
+                <th>{{daftar Dokumen}}</th>
+                <th>{{Daftar Dokter}}</th>
+                <th>{{Status}}</th>
+                <th>{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->      
+            <tr>
+                <td>{VNO}</td>
+                <td>{VNOMOR}</td>
+                <td>{VTGL}</td>
+                <td width="10%">
+                    <input class="btn btn-default" type="button" name="btn_add" id="btn_add" value="{{Daftar Dokumen}}" onClick="NewWindow('?mod=e_sign_nh&cmd=daftar_dokumen&erid={VERID}&from=riwayat','daftar_dokumen','900','768','yes');return false;">
+                </td>
+                <td>{VDOKTER}</td>
+                <td>{VSTATUS}</td>
+                <td width="10%" style="white-space: nowrap;">
+                    <!-- <input class="btn btn-default" type="button" name="btn_add" id="btn_add" value="{{Cek Status}}" onClick="NewWindow('?mod=e_sign_nh&cmd=cek_status&erid={VERID}','cek_status','500','250','yes');return false;"> -->
+                    {VBTNTTD}
+                </td>
+            </tr>        
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>  
+        <tfoot>
+            <tr>
+                <td colspan="7" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end:pengajuan_esign.html -->

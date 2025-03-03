@@ -1,0 +1,216 @@
+<!-- begin:monitoring.html -->
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+    form fieldset {
+        min-height: 57px;
+    }
+
+    .select2-results__option:not([id]) {
+        min-height: 12.8px;
+    }
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+
+<script>
+    function show_periode()
+    {
+        var statSign = $('#status').val();
+        var statExp = $('#status_exp').val();
+
+        $('#statDok').show(); 
+        $('#periode').show(); 
+
+        if(statSign=='0') // waiting
+        {
+            $('#periode').hide(); 
+        }
+        else if(statSign=='1') // signed
+        {
+            $('#statDok').hide();
+        }
+    }
+
+    $('document').ready(function(){
+        $('#cari_did').select2();        
+        $('#cari_doc_id').select2();        
+        show_periode();       
+    });
+</script>
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: myform --> 
+    <form name="myform" method="post" action="?mod=e_sign&cmd=monitoring" class="forms">
+        <header>
+            {{Monitoring Dokumen}}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset  class="egt">
+                <div>
+                    <label class="float-fix">{{Status}}</label>
+                    {CMBSTAT}
+                </div>
+            </fieldset>
+            <fieldset  class="fot" id="statDok">
+                <div>
+                    <label class="float-fix">{{Exp. Dokumen}}</label>
+                    {CMBSTATEXP}
+                </div>
+            </fieldset>
+            <fieldset  class="fot" id="periode">
+                <div>
+                    <label class="float-fix">{{Tgl. Upload}}</label>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="startdate" id="startdate" value="{MYDATE1}" size='11' maxlength='10' readonly>
+                    <span class="float fas fa-calendar-alt append mr-10" onclick="return showCalendar('startdate', 'dd-mm-y');"></span>
+                    <span class="float" style="margin: 5px;">S/D</span>
+                    <input class="float" style="width: 30%;" type='text' class='textbox' name="enddate" id="enddate" value="{MYDATE2}" size='11' maxlength='10' readonly>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y');"></span>
+                </div>
+            </fieldset>
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{Nomor Pengajuan}}</label>
+                    <input type="text" name="cari_no_pengajuan" id="cari_no_pengajuan" value="{VCARINOPENGAJUAN}"/>
+                </div>
+            </fieldset>
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{Nama Dokumen}}</label>
+                    <input type="text" name="cari_dokumen" id="cari_dokumen" value="{VCARIDOKUMEN}"/>
+                </div>
+            </fieldset>
+
+            <div class="clear-fix"></div>
+
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{Dokumen}}</label>
+                    <select name="tipe" class="textbox" id="tipe">
+                        <option value="t">Casemix</option>
+                        <option value="f">Dokumen Satuan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{Departemen}}</label>
+                    {CMBDEPT}
+                </div>
+            </fieldset>
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{Dokter}}</label>
+                    {CMBDOC}
+                </div>
+            </fieldset>
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{No. RM}}</label>
+                    <input type="text" name="cari_no_rm" id="cari_no_rm" value="{VCARINORM}"/>
+                </div>
+            </fieldset>
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{Nama Pasien}}</label>
+                    <input type="text" name="cari_nama_pasien" id="cari_nama_pasien" value="{VCARINAMAPASIEN}"/>
+                </div>
+            </fieldset>
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{No. Reg}}</label>
+                    <input type="text" name="cari_no_reg" id="cari_no_reg" value="{VCARINOREG}"/>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input class="btn btn-default" type="button" name="btn_add" id="btn_add" value="{{Tutup}}" onclick="window.close();">
+            <input class="btn btn-primary" type="submit" name="Submit" value="{{Cari}}" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: myform --> 
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{Nama Dokumen}}</th>
+                <th>{{Pasien}}</th>
+                <th>{{Registrasi}}</th>
+                <th>{{Pengajuan}}</th>
+                <th>{{Order Id}} <br/> /
+                    {{Status}}</th>
+                <th>{{Penandatangan}}</th>
+                <th>{{Tanggal Upload}} <br/> /
+                    {{Status Dokumen}}</th>
+                <th width="10px">{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->      
+            <tr>
+                <td>
+                    <a href="" title="Tampilkan" style="display: {VDISP};" onClick="NewWindow('?mod=e_sign_nh&cmd=view_dokumen&edid={VEDID}','preview_dokumen','1000','768','yes');return false;">
+                        {VDOKTITLE}
+                        <span style="color: red">{VDOKFILENAME}</span>
+                    </a>
+                </td>
+                <td>
+                    <div style="display: {VDISP};">
+                        {VNAMAPASIEN}
+                        <span style="color: red">{VRM}</span>
+                    </div>
+                </td>
+                <td>
+                    <div style="display: {VDISP};">
+                        {VREG}
+                        <span style="color: red">{VREGDATE}</span>
+                    </div>
+                </td>
+                <td>
+                    <div style="display: {VDISP};">
+                        {VNOMOR}
+                        <span style="color: red">{VTGL}</span>
+                    </div>
+                </td>
+                <td>
+                    {VORDER}
+                    {VSTATUSSIGN}
+                </td>
+                <td>
+                    {VUSERTTD}</span>
+                </td>
+                <td>
+                    {VTGLUPLOAD}
+                    {VSTATUSEXP}
+                </td>
+                <td>
+                    {VBTNREUPLOAD}
+                </td>
+            </tr>        
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>  
+        <tfoot>
+            <tr>
+                <td colspan="8" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+<!-- end:monitoring.html -->

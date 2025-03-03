@@ -29,6 +29,8 @@ pelatihan/*
 medical_documents/*
 upload_pdf_bpjs/*
 tmp/*
+esign/unsigned/*
+esign/signed/*
 *.swp
 *.swn
 *.swo

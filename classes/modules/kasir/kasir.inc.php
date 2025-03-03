@@ -8997,6 +8997,7 @@ class kasir extends modules
 	
         $inap = $this->get_var('inap');
 
+    $esign_print = $this->get_var('esign_print', 'f', 'txt');
 		//cek dari cn bukan bill_patientnya
 
 		if ($all == 't'){
@@ -9007,8 +9008,10 @@ class kasir extends modules
 		
 //$base->db->debug=true;
 		if($prin=='no')
-		{		
+		{
 
+			$tpl = $this->_get_tpl('print_kwitansi.html', $language);
+			/*
 			if ( $inap == '1' ) {
 					$tpl = $this->_get_tpl('print_kwitansi_inap.html', $language);
 			} else {
@@ -9018,6 +9021,7 @@ class kasir extends modules
 							$tpl = $this->_get_tpl('print_kwitansi.html', $language);
 					}
 			}
+			*/
 
 			$tpl->defineDynamicBlock('row_setting');
 						
@@ -9036,13 +9040,13 @@ class kasir extends modules
 				$bprid_toprint .= ",".$bp;
 			}
 						
-		        if ($all == 't'){
-                		$sql = "SELECT b.hdrname, a.bprid, a.description
-                        		FROM bill_patient_row a, bill_patient_header b
-                        		WHERE a.bphid = b.bphid AND a.regpid = ".$regpid."
-                        		ORDER BY b.no_urut, a.description";
+			if ($all == 't'){
+				$sql = "SELECT b.hdrname, a.bprid, a.description
+					FROM bill_patient_row a, bill_patient_header b
+					WHERE a.bphid = b.bphid AND a.regpid = ".$regpid."
+					ORDER BY b.no_urut, a.description";
 
-            		}else{					
+			}else{					
 				$sql = "SELECT b.hdrname, a.bprid, a.description
 					FROM bill_patient_row a, bill_patient_header b
 					WHERE a.bphid = b.bphid AND a.bpid = ".$bpid."
@@ -9065,13 +9069,13 @@ class kasir extends modules
 				else
 					$header = "";
 
-               //====================Start ridwan ================================
-                
-                $id_kwitansi=$base->dbGetOne("SELECT max(A.print_no) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'");
-                $id_kwitansi_asli = $hasil_counter;
-                $is_otorisasi=$base->dbGetOne("SELECT A.is_otorisasi FROM histori_print_kwitansi A WHERE A.print_no='".$id_kwitansi_asli."' AND A.bpid='$bpid'");
-            
-               //=================================================================
+				//====================Start ridwan ================================
+				
+				$id_kwitansi=$base->dbGetOne("SELECT max(A.print_no) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'");
+				$id_kwitansi_asli = $hasil_counter;
+				$is_otorisasi=$base->dbGetOne("SELECT A.is_otorisasi FROM histori_print_kwitansi A WHERE A.print_no='".$id_kwitansi_asli."' AND A.bpid='$bpid'");
+		
+				//=================================================================
 			
 				$tpl->assignDynamic('row_setting',array(
 					'GROUPSETTING' 	=> $header,
@@ -9135,8 +9139,8 @@ class kasir extends modules
 			$array['pid']			=$pid;
 			$array['jumlah']		=$jumlah;
 			$array['bill_no']		=$bill_no;
-            $array['is_otorisasi']	=$vasli;
-            $array['otorisasi_id']	=$otorisasi_id;
+			$array['is_otorisasi']	=$vasli;
+			$array['otorisasi_id']	=$otorisasi_id;
 
 			
 			$sql="SELECT * FROM histori_print_kwitansi WHERE 1=2";
@@ -9144,9 +9148,9 @@ class kasir extends modules
 		
 			$rs=$base->dbquery($base->db->getInsertSql($rs,$array));
 
-            $id_kwitansi=$base->dbGetOne("SELECT max(A.print_no) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'");
-            $id_kwitansi_asli = $hasil_counter;
-            $is_otorisasi=$base->dbGetOne("SELECT A.is_otorisasi FROM histori_print_kwitansi A WHERE A.print_no='".$id_kwitansi_asli."' AND A.bpid='$bpid'");
+			$id_kwitansi=$base->dbGetOne("SELECT max(A.print_no) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'");
+			$id_kwitansi_asli = $hasil_counter;
+			$is_otorisasi=$base->dbGetOne("SELECT A.is_otorisasi FROM histori_print_kwitansi A WHERE A.print_no='".$id_kwitansi_asli."' AND A.bpid='$bpid'");
             
 			
 			$tpl->assign(array(
@@ -9162,7 +9166,7 @@ class kasir extends modules
 			));
 		}
 		
-        $this->info_rs($base,$tpl); //add cv
+		$this->info_rs($base,$tpl); //add cv
         
 		$vlogo = $base->dbgetone("SELECT data FROM configs WHERE confname = 'logo_print' ");
 		$vcompanyname = $base->dbgetone("SELECT data FROM configs WHERE confname = 'company_name' ");
@@ -9187,36 +9191,52 @@ class kasir extends modules
 		$bpid   = $this->get_var('bpid');
 		$regpid = @intval($this->get_var('regpid'));		
 		$pay_date = $this->get_var('pay_date');
-				
-        	if ($all == 't'){
-            		$addx = " b.regpid='$regpid'";
-        	}else{
-            		$addx = " b.bpid='$bpid'";
-        	}	
+
+    $addJOIN = $addSELECT = $addGROUP = "";
+    if ($all == 't'){
+      $addx = " b.regpid='$regpid'";
+    }else{
+      $addx = " b.bpid='$bpid'";
+      $addSELECT .= ", json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+          , (CASE
+            WHEN bool_and(ay.signer_status = 1) THEN 2
+            WHEN bool_or(ay.signer_status = 1) THEN 1
+            WHEN ax.edid IS NOT NULL THEN 0
+            ELSE -1
+          END) AS esign_status";
+      $addJOIN .= "LEFT JOIN esign_document ax ON b.bpid = ax.reff_id AND ax.source = 'kwitansi'
+        LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+        LEFT JOIN person az ON ay.pid = az.pid";
+      $addGROUP .= ", b.bpid, a.regpid, c.pid, f.did, ax.edid";
+    }
 
 		//add cv 200816
-            if($bpayid!='')
-                $addx .= " AND e.bpayid IN ($bpayid)";
+		if($bpayid!='') $addx .= " AND e.bpayid IN ($bpayid)";
 
 		$sql = "SELECT
-				  b.*,
-				  (SELECT d.nama FROM list_dokter d WHERE d.pid=a.doctor_id) as dokter,
-				  a.reg_date,a.current_dept_nr,a.pid, c.name_real,c.name_marga,a.no_reg,
-				  c.name_family, c.addr_str,c.addr_city, c.addr_province,
-				  (e.amount) as jml_bayar,e.pay_date,e.bpayid,e.paid_by,
-				  (SELECT myconcats(g.name_real,g.name_marga) FROM person g WHERE g.pid=(CASE WHEN e.pay_type =2 THEN e.create_id ELSE e.modify_id END)) as namap
-				  , f.name_formal, a.is_malam, a.is_inpatient, e.pay_type, e.description
-				FROM
-				  bill_patient b,regpatient a, person c, bill_patient_payment e, department f
-				WHERE
-				  {$addx}  AND b.regpid=a.regpid AND a.pid=c.pid AND a.current_dept_nr=f.did AND e.bpid=b.bpid 
-                  --AND e.pay_type IN (1,2,5)
-				  ";	
-					
+				b.*,
+				(SELECT d.nama FROM list_dokter d WHERE d.pid=a.doctor_id) as dokter,
+				a.reg_date,a.current_dept_nr,a.pid, c.name_real,c.name_marga,a.no_reg,
+				c.name_family, c.addr_str,c.addr_city, c.addr_province,
+        f.name_formal, a.is_malam, a.is_inpatient,
+        get_name((ARRAY_AGG(e.modify_id ORDER BY e.bpayid DESC))[1]) AS namap
+        , SUM(e.amount) as jml_bayar, string_agg(e.description, E'\\n') FILTER (WHERE e.pay_type = 10) AS description
+        , (ARRAY_AGG(e.modify_id ORDER BY e.bpayid DESC))[1] AS modify_id
+        {$addSELECT}
+      FROM bill_patient b
+      INNER JOIN regpatient a ON b.regpid = a.regpid
+      INNER JOIN person c ON a.pid = c.pid
+      INNER JOIN bill_patient_payment e ON e.bpid = b.bpid
+      INNER JOIN department f ON a.current_dept_nr = f.did
+      {$addJOIN}
+			WHERE {$addx}
+				-- AND e.pay_type IN (1,2,5)
+      GROUP BY 1 {$addGROUP}";
+
 		$rs = $base->dbquery($sql);		
 
-        $dpjp = $rs->fields['dokter'];
-        $jenis_registrasi = $rs->fields['is_inpatient'] == 't' ? $base->getLang('Rawat Inap') : $base->getLang('Rawat Jalan');
+		$dpjp = $rs->fields['dokter'];
+		$jenis_registrasi = $rs->fields['is_inpatient'] == 't' ? $base->getLang('Rawat Inap') : $base->getLang('Rawat Jalan');
 		
 		if ($rs->EOF)
 		{
@@ -9224,15 +9244,34 @@ class kasir extends modules
 		}
 		$tot = 0;
 		$paid_emp = '';
-		while (!$rs->EOF)
-		{
-			if($rs->fields['pay_type']==10) 
-				$paid_emp .= ' '.$rs->fields['description'];
-			
-			$tot += $rs->fields['jml_bayar'];
-			$rs->MoveNext();
-		}
-		$rs->MoveLast();
+    $tot = $rs->fields['jml_bayar'];
+    $paid_emp = $rs->fields['description'];
+
+    // B: E-Sign
+    loadClass('modules.e_sign');
+    $e_s = new e_sign($base, '_dummy');
+    $tpl->assign(array(
+      'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+      'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
+      'VREFF_ID' => $rs->fields['bpid'],
+      'VSOURCE_ESIGN' => 'kwitansi',
+      'RANDOM_ID' => uniqid('',true),
+      'DISP_PRINT' => $esign_print == 't' ? '' : 'hidden',
+      'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
+    ));
+
+    $signature = $this->get_var('signature', array(), 'txt');
+    if (!empty($signature)) {
+      $signature_pid = implode(',', array_column($signature, 'signer_id'));
+      $rs_signer = $base->dbQuery("SELECT pid, name_real FROM person WHERE pid IN ($signature_pid)");
+      $arr_signer = $rs_signer->GetAssoc();
+      foreach ($signature as $k => $v) {
+        $tpl->assign(array(
+          'VSIGNATURE_'.$k.'_NAME_REAL' => $arr_signer[$v['signer_id']],
+        ));
+      }
+    }
+    // E: E-Sign
 		
 		$nama = ($rs->fields['pid']!='0')?$rs->fields['name_real'] .' '. $rs->fields['name_marga']:$this->_get_patient_bebas_name($base,$regpid);
 		
@@ -9242,8 +9281,8 @@ class kasir extends modules
 
 		# DISKON PEMBAYARAN #
 		if(!$all){
-		$sql_disc_bayar = "SELECT SUM(amount) from bill_patient_payment bpp where bpp.bpid IN ($bpid) AND bpp.pay_type = 88";
-		$disc_bayar = $base->dbGetOne($sql_disc_bayar);
+			$sql_disc_bayar = "SELECT SUM(amount) from bill_patient_payment bpp where bpp.bpid IN ($bpid) AND bpp.pay_type = 88";
+			$disc_bayar = $base->dbGetOne($sql_disc_bayar);
 		}
 		if($bpayid!='') 
 			$tot = $tot;
@@ -9309,12 +9348,12 @@ class kasir extends modules
         // $terbilang = $base->money2string($tot,$_SESSION['language']);
 		$terbilang = $base->money2string($tot,$language);
 
-
-	if ($all=='t') {
+				if ($all=='t') {
             $hasil_counter=$base->dbGetone("SELECT count(A.id_kwi_print) FROM histori_print_kwitansi A WHERE A.regpid='$regpid'");        
         }else{
             $hasil_counter=$base->dbGetone("SELECT count(A.id_kwi_print) FROM histori_print_kwitansi A WHERE A.bpid='$bpid'");    
         }
+				if ($esign_print == 't') $hasil_counter = 0; // ESIGN
 	
       	$print = '';
         $display='';
@@ -9479,6 +9518,7 @@ class kasir extends modules
             'CHKLANGIN'         => $language == 'id' ? 'checked="checked"' : '',
             'CHKLANGEN'         => $language == 'en' ? 'checked="checked"' : '',
             'VLANG'             => $language,
+            'vall'              => $all,
 		));
 
 		//begin add cv 200816, pilih payment mana yg akan di tampilkan
@@ -9503,6 +9543,8 @@ class kasir extends modules
             'CBPAY'     => $cb_pay,
             'DSP_PAY'   => ($bpayid!='')? 'none' : '',
             'company_kabupaten_kota' => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_kabupaten_kota'"),
+            'DISP_ALL' => ($all == 't') ? '' : 'hidden',
+            'DISP_NO_ALL' => ($all == 't') ? 'hidden' : '',
         ));
         //end add cv 200816, pilih payment mana yg akan di tampilkan
 	

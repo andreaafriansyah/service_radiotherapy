@@ -171,6 +171,7 @@
 																<section class="col col-4">
 																	<label class="font-xs text-muted">NO HP</label>
 																	<label class="label" id="mobile_nr1"><i class="text-danger">N/A</i></label>
+                                  <input type="hidden" name="esign_phone" id="esign_phone" value='{ESIGN_PHONE}'>
 																</section>
 																<section class="col col-4">
 																	<label class="font-xs text-muted">NO TELP. KANTOR</label>
@@ -179,6 +180,8 @@
 																<section class="col col-4">
 																	<label class="font-xs text-muted">EMAIL</label>
 																	<label class="label" id="email"><i class="text-danger">N/A</i></label>
+                                  <input type="hidden" name="esign_name" id="esign_name" value='{ESIGN_NAME}'>
+                                  <input type="hidden" name="esign_email" id="esign_email" value='{ESIGN_EMAIL}'>
 																</section>
 															</section>
 														</fieldset>
@@ -434,6 +437,8 @@
 				                  	<button type="button" class="btn btn-warning font-xs" id="btn_family">{{RELASI KELUARGA}}</button>
 				                  	<button type="button" class="btn btn-default font-xs" id="edit_data_pasien_only">{{EDIT IDENTITAS}}</button> <!-- mobile_jknv2_new -->
 														<button type="button" class="btn btn-default font-xs {hide_pasien_luar}" id="edit_data_pasien_bl">PASIEN BLACKLIST</button>
+														<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign" onclick="PatientProfile.checkEsign()">{{E-SIGN PASIEN}}</button>
+														<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign_relation" onclick="PatientProfile.checkEsignRelation()">{{E-SIGN KELUARGA}}</button>
 								</footer>
 
 							</form>
