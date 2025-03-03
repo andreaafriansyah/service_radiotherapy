@@ -1,0 +1,54 @@
+<!-- start rl_63_indikator_pelayanan -->
+<div class="general-container">
+
+    <form name="search" method="POST" action="" class="forms">
+        <header>RL 3.1 INDIKATOR PELAYANAN</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>Bulan</label>
+                    <select name="month" id="">
+                        <option value=""></option>
+                        {CB_MONTH}
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Tahun</label>
+                    <select name="year" id="">
+                        {CB_YEAR}
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+              <input type="submit" class="btn btn-default" name="Submit"  value="Export to Excel">
+            </div>
+              <input type="submit" class="btn btn-primary" name="Submit"  value="Cari">
+        </footer>
+    </form>
+    
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width="1">No.</th>
+                <th>Jenis Pelayanan</th>
+                <th>BOR</th>
+                <th>ALOS</th>
+                <th>BTO</th>
+                <th>TOI</th>
+                <th>NDR</th>
+                <th>GDR</th>
+            </tr>
+        </thead>
+        <tbody>
+            {tr}
+        </tbody>
+        
+    </table>
+    
+</div>
+    
+<!-- end rl_63_indikator_pelayanan -->

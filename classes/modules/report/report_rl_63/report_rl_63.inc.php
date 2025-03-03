@@ -232,43 +232,171 @@ class Report_rl_63 extends Modules
 
   function sub_indikator_pelayanan($base)
   {
-    $tpl = $base->_get_tpl("rl_63_indikator_pelayanan.html");
-    $month = $this->get_var('month', date('m'), 'int');
-    $year = $this->get_var('year', date('Y'), 'int');
+      $tpl = $base->_get_tpl("rl_63_indikator_pelayanan.html");
+      $month = $this->get_var('month', '', 'int');
+      $year = $this->get_var('year', date('Y'), 'int');
 
-    $dp = new dateparse;
+      if ($month) {
+          $start_date = "$year-$month-01";
+          $end_date = date("Y-m-t", strtotime($start_date)); 
+      } else {
+          $start_date = "$year-01-01";
+          $end_date = "$year-12-31";
+      }
 
-    // $rs = $base->dbQuery("");
+      $dp = new dateparse;
 
-    $jenpel['Non Intensif'] = [];
-    $jenpel['ICU'] = [];
-    $jenpel['NICU'] = [];
-    $jenpel['PICU'] = [];
-    $jenpel['Intensif Lainnya'] = [];
+      //ini sesuai juknis
+      $nonIntensif = ['Umum','Penyakit Dalam','Kesehatan Anak','Kesehatan','Remaja','Obstetri','Ginekologi','Bedah','Bedah Orthopedi','Bedah Saraf','Luka Bakar','Saraf','Jiwa','Psikologi','Penatalaksana Penyalahgunaan NAPZA','THT','Mata','Kulit dan Kelamin','Kardiologi','Paru','Kanker','Uronefrologi','Geriatri','Radioterapi','Kedokteran Nuklir','Kusta','Rehabilitasi Medik','Isolasi','Gigi dan Mulut','Pelayanan Rawat Darurat','Perinatolog'];
+      $icu = ['ICU'];
+      $nicu = ['NICU'];
+      $picu = ['PICU'];
+      $intensif_lainnya = ['HCU','ICCU/ICVCU','RICU'];
 
-    $tr = '';
-    $no = 1;
-    foreach ($jenpel as $key => $value) {
-      $tr .= '<tr>
-                <td>'.$no++.'</td>
-                <td>'.$key.'</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
+      $nonIntensifList = "'" . implode("','", $nonIntensif) . "'";
+      $icuList = "'" . implode("','", $icu) . "'";
+      $nicuList = "'" . implode("','", $nicu) . "'";
+      $picuList = "'" . implode("','", $picu) . "'";
+      $intensifLainnyaList = "'" . implode("','", $intensif_lainnya) . "'";
+
+      $dataMapping = $base->dbQuery("SELECT 
+                                          STRING_AGG(CASE WHEN b.data_name IN ($nonIntensifList) THEN a.base_id::text END, ',') AS nonIntensif,
+                                          STRING_AGG(CASE WHEN b.data_name IN ($icuList) THEN a.base_id::text END, ',') AS icu,
+                                          STRING_AGG(CASE WHEN b.data_name IN ($nicuList) THEN a.base_id::text END, ',') AS nicu,
+                                          STRING_AGG(CASE WHEN b.data_name IN ($picuList) THEN a.base_id::text END, ',') AS picu,
+                                          STRING_AGG(CASE WHEN b.data_name IN ($intensifLainnyaList) THEN a.base_id::text END, ',') AS intensif_lainnya
+                                      FROM rl_mapping_assign a
+                                      JOIN rl_data_mapping b ON b.rdmid = a.rdmid
+                                      WHERE a.rtmid = 11");
+      
+      $jenpel['Non Intensif'] = $dataMapping->fields['nonintensif'];
+      $jenpel['ICU'] = $dataMapping->fields['icu'];
+      $jenpel['NICU'] = $dataMapping->fields['nicu'];
+      $jenpel['PICU'] = $dataMapping->fields['picu'];
+      $jenpel['Intensif Lainnya'] = $dataMapping->fields['intensif_lainnya'];
+      
+      $tr = '';
+      $no = 1;
+      $totBor = $totLos = $totBto = $totToi = $totNdr = $totGdr = 0;
+      $count = count($jenpel);
+
+      foreach ($jenpel as $key => $hrid) {
+          $lamaRawat = $base->dbGetOne("SELECT SUM(CASE WHEN (DATE(a.exit_date) - DATE(a.start_date)) = 0 THEN 1 ELSE (DATE(a.exit_date) - DATE(a.start_date)) END)
+                                        FROM patient_bed_usage a, regpatient b, hotel_bed c, hotel_room d, hotel_nurse_station e
+                                        WHERE date(a.exit_date) >= '$start_date' and date(a.exit_date) < '$end_date' and
+                                                b.regpid=a.regpid 
+                                                AND a.hbid=c.hbid AND c.hrid=d.hrid AND 
+                                                e.hnsid=d.hnsid and d.hcid IN ($hrid)");		
+          if($lamaRawat=='') $lamaRawat =0;
+
+          $totalBed = $base->dbGetOne("select count(a.hbid) 
+                                      from hotel_room d,hotel_bed a 
+                                      where d.hrid=a.hrid AND a.hrid IN ($hrid)");
+
+          $end_of_the_day = mktime(0, 0, 0, $month ? $month + 1 : 1, 0, $year);
+          $intervalDay = $next_of_the_day = $jmlPasien = $jmlPasienKeluar = $jmlPasienKeluarHidup = $jmlPasienMatiKurang48 = $jmlPasienMatiLebih48 = 0;
+          while($next_of_the_day < $end_of_the_day) {			
+              $next_of_the_day = mktime(0, 0, 0, $month ? $month : 1, 1 + $intervalDay, $year);
+              $theDay	= date('Y-m-d', $next_of_the_day);
+          
+              $sql = "SELECT 
+                          SUM(CASE WHEN DATE(a.reg_date) < '$theDay' AND DATE(a.discharge_date) > '$theDay' THEN 1 ELSE 0 END) AS jmlPasienLamaPerDay,
+                          SUM(CASE WHEN DATE(a.reg_date) >= '$theDay' AND DATE(a.discharge_date) < '$theDay' THEN 1 ELSE 0 END) AS jmlPasienMasukPerDay,
+                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND (a.reg_status <> 'dead' OR a.reg_status IS NULL) THEN 1 ELSE 0 END) AS jmlPasienKeluarHidup,
+                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND a.reg_status = 'dead' AND (DATE_PART('day', AGE(DATE(a.discharge_date), DATE(a.reg_date))) * 24 + DATE_PART('hour', AGE(a.discharge_date, a.reg_date))) <= 48 THEN 1 ELSE 0 END) AS jmlPasienMatiKurang48,
+                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND a.reg_status = 'dead' AND (DATE_PART('day', AGE(DATE(a.discharge_date), DATE(a.reg_date))) * 24 + DATE_PART('hour', AGE(a.discharge_date, a.reg_date))) > 48 THEN 1 ELSE 0 END) AS jmlPasienMatiLebih48
+                      FROM regpatient a
+                      JOIN hotel_bed b ON a.current_bed_nr = b.hbid
+                      JOIN hotel_room c ON b.hrid = c.hrid
+                      WHERE a.is_inpatient = true AND c.hrid IN ($hrid)";
+              $rs = $base->dbQuery($sql);
+          
+              $jmlPasienLamaPerDay = $rs->fields['jmlPasienLamaPerDay'];
+              $jmlPasienMasukPerDay = $rs->fields['jmlPasienMasukPerDay'];
+              $jmlPasienKeluarHidup = $rs->fields['jmlPasienKeluarHidup'];
+              $jmlPasienMatiKurang48 = $rs->fields['jmlPasienMatiKurang48'];
+              $jmlPasienMatiLebih48 = $rs->fields['jmlPasienMatiLebih48'];
+          
+              # JUMLAH PASIEN
+              $jmlPasien += (intval($jmlPasienLamaPerDay) + intval($jmlPasienMasukPerDay));
+          
+              # PASIEN KELUAR HIDUP-HIDUP
+              $jmlPasienKeluarHidup += $jmlPasienKeluarHidup;
+          
+              # PASIEN KELUAR MATI KURANG SAMADENGAN DARI 48 JAM
+              $jmlPasienMatiKurang48 += $jmlPasienMatiKurang48;
+          
+              # PASIEN KELUAR MATI LEBIH DARI 48 JAM
+              $jmlPasienMatiLebih48 += $jmlPasienMatiLebih48;
+          
+              $intervalDay++;
+          }
+          
+          $hariRawat = $jmlPasien - $jmlPasienKeluar;
+          $pasien_out = $jmlPasienKeluarHidup + $jmlPasienMatiKurang48 + $jmlPasienMatiLebih48;
+
+          # BOR 
+          $BOR = ($totalBed == 0 || $hariRawat == 0) ? 0 : round((($hariRawat / ($totalBed * $intervalDay)) * 100), 2);
+          $totBor += $BOR;
+
+          # LOS
+          $LOS = ($pasien_out != 0) ? round(($lamaRawat / $pasien_out), 2) : 0;
+          $totLos += $LOS;
+
+          # BTO
+          $BTO = ($totalBed != 0) ? round($pasien_out / $totalBed, 2) : 0;
+          $totBto += $BTO;
+
+          # TOI
+          $TOI = ($pasien_out != 0) ? round((($totalBed * $intervalDay) - $hariRawat) / $pasien_out, 2) : 0;
+          $totToi += $TOI;
+
+          # NDR
+          $NDR = ($jmlPasienMatiLebih48 == 0 || $pasien_out == 0) ? 0 : round($jmlPasienMatiLebih48 / $pasien_out, 2);
+          $totNdr += $NDR;
+
+          # GDR
+          $GDR = ($jmlPasienMatiLebih48 == 0 || $pasien_out == 0 || $jmlPasienMatiKurang48 == 0) ? 0 : round(($jmlPasienMatiLebih48 + $jmlPasienMatiKurang48) / $pasien_out, 2);
+          $totGdr += $GDR;
+          
+          $tr .= '<tr>
+                      <td align="center">'.$no++.'</td>
+                      <td>'.$key.'</td>
+                      <td align="center">'.$BOR.'</td>
+                      <td align="center">'.$LOS.'</td>
+                      <td align="center">'.$BTO.'</td>
+                      <td align="center">'.$TOI.'</td>
+                      <td align="center">'.$NDR.'</td>
+                      <td align="center">'.$GDR.'</td>
+                  </tr>';
+      }
+
+      $avgBor = $totBor / $count;
+      $avgLos = $totLos / $count;
+      $avgBto = $totBto / $count;
+      $avgToi = $totToi / $count;
+      $avgNdr = $totNdr / $count;
+      $avgGdr = $totGdr / $count;
+
+      $tr .= '<tr class="bg-color-bluelight">
+                  <td align="center">77</td>
+                  <td>Rata-rata</td>
+                  <td align="center">'.$avgBor.'</td>
+                  <td align="center">'.$avgLos.'</td>
+                  <td align="center">'.$avgBto.'</td>
+                  <td align="center">'.$avgToi.'</td>
+                  <td align="center">'.$avgNdr.'</td>
+                  <td align="center">'.$avgGdr.'</td>
               </tr>';
-    }
 
-    $tpl->assign([
-      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
-      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
-      'SID' => MYSID,
-      'tr' => $tr,
-    ]);
+      $tpl->assign([
+          'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+          'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+          'SID' => MYSID,
+          'tr' => $tr,
+      ]);
 
-    $this->tpl = &$tpl;
+      $this->tpl = &$tpl;
   }
 
   function sub_kompilasi_morbiditas_pasien_rawat_jalan($base)
