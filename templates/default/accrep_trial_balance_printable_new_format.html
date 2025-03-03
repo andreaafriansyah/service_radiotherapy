@@ -8,6 +8,10 @@
 	.tb, .tb tr, .tb th {
 		border: 1px solid black !important;
 	}
+
+	tr td {
+		text-align: right;
+		}
 </style>
 <div class="print_function">
     <input type="button" value="Print" onclick="window.print('')" />
@@ -48,10 +52,10 @@
     <tbody>
     <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr>
-        <td>{VCOA}</td>
-        <td>{VDESC}</td>
+        <td style="text-align: left">{VCOA}</td>
+        <td style="text-align: left">{VDESC}</td>
         <td>{BBAL_DEBIT_FIRST_YEAR}</td>
-				<td>{BBAL_DEBIT_FIRST_YEAR}</td>
+				<td>{BBAL_KREDIT_FIRST_YEAR}</td>
 				<td>{DEB}</td>
 				<td>{KRE}</td>
 				<td>{DEB_TO_THISMONTH}</td>

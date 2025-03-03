@@ -17337,17 +17337,21 @@ GROUP BY a.coaid");
 				$kre_to_thismonth = $kre_to_thismonth;
 
 				$deb_closing = ($bb_deb - $bb_kre) + ($deb_to_thismonth - $kre_to_thismonth);
-				$kre_closing = $kre_to_thismonth;
+				$kre_closing = (($bb_kre + $bb_deb) + ($kre_to_thismonth + $deb_to_thismonth)) * -1;
 
 				if($rs->fields['default_debet']=='f') {
 					$bb_deb = 0;
-					$bb_kre = $bb;
+					$bb_kre = ($opening_balance[$rs->fields['coaid']]['credit'] + $opening_balance[$rs->fields['coaid']]['debet']);
+					if(($rs->fields['coatid'] == '1') && ($rs->fields['default_debet']=='f') && ($rs->fields['default_account']!='RETAINEDEARNING_ACCT')) {
+						$bb_kre *= -1;
+					}
 					$deb_closing = 0;
 				} else {
 					$bb_kre = 0;
-					$bb_deb = $bb;
+					$bb_deb = $opening_balance[$rs->fields['coaid']]['debet'] - $opening_balance[$rs->fields['coaid']]['credit'];
 					$kre_closing = 0;
 				}
+
 
         $tpl->assignDynamic('row', array(
           'VNO'   => $i,
