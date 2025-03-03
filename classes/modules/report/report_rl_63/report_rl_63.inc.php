@@ -238,10 +238,34 @@ class Report_rl_63 extends Modules
 
     $dp = new dateparse;
 
+    // $rs = $base->dbQuery("");
+
+    $jenpel['Non Intensif'] = [];
+    $jenpel['ICU'] = [];
+    $jenpel['NICU'] = [];
+    $jenpel['PICU'] = [];
+    $jenpel['Intensif Lainnya'] = [];
+
+    $tr = '';
+    $no = 1;
+    foreach ($jenpel as $key => $value) {
+      $tr .= '<tr>
+                <td>'.$no++.'</td>
+                <td>'.$key.'</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>';
+    }
+
     $tpl->assign([
       'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
       'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
       'SID' => MYSID,
+      'tr' => $tr,
     ]);
 
     $this->tpl = &$tpl;
