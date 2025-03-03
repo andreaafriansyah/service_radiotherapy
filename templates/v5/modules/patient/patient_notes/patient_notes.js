@@ -3594,30 +3594,29 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       });
     });
 
-    $(document).off('click', '#btnCopyDoc, #btnCopyDocResume').on('click', '#btnCopyDoc, #btnCopyDocResume', function () {
-      var pid = $(this).attr('data-pid'),
-          regpid = $(this).attr('data-regpid'),
-          regnum = $(this).attr('data-regnum'),
-          alid = $(this).attr('data-alid'),
-          selfId = $(this).attr('id'),
-          adlid = $(this).attr('data-adlid');
-  
-      // Konfirmasi kepada pengguna sebelum menyalin
-      $.SmartMessageBox({
-          title: "Salin Document?",
-          content: "Apakah Anda yakin ingin menyalin document ini? Status salinan akan menjadi draft.",
-          buttons: "[Tidak][Ya]"
-      }, function (ButtonPress) {
-          if (ButtonPress == "Tidak") return 0;
-  
-          // Proses salin askep berdasarkan tombol yang diklik
-          if (selfId == 'btnCopyDocResume') {
-              t.copyDocument(pid, regpid, regnum, alid, adlid, true);
-          } else {
-              t.copyDocument(pid, regpid, regnum, alid, adlid);
-          }
-      });
-  });
+      $(document).off('click', '#btnCopyDoc, #btnCopyDocResume').on('click', '#btnCopyDoc, #btnCopyDocResume', function () {
+    var pid = $(this).attr('data-pid'),
+        regpid = $(this).attr('data-regpid'),
+        regnum = $(this).attr('data-regnum'),
+        alid = $(this).attr('data-alid'),
+        selfId = $(this).attr('id'),
+        adlid = $(this).attr('data-adlid');
+
+    // Pilihan Cancel atau Lanjutan
+    $.SmartMessageBox({
+        title: "Salin Document?",
+        content: "Apakah Anda ingin membatalkan dokumen lama atau melanjutkan?",
+        buttons: "[Tutup][Cancel][Lanjutan]"
+    }, function (ButtonPress) {
+        if (ButtonPress == "Cancel") {
+            // Set is_cancel = true untuk dokumen lama
+            t.copyDocument(pid, regpid, regnum, alid, adlid, false, true);
+        } else if (ButtonPress == "Lanjutan") {
+            // Set is_cancel = false untuk dokumen lama
+            t.copyDocument(pid, regpid, regnum, alid, adlid, false, false);
+        }
+    });
+});
 
     $(document).off('click', '#back').on('click', '#back', function(){
       loadURL('#' + _AURL[1], $('div[id=content]'));
@@ -5313,62 +5312,63 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     });
   },
 
-  copyDocument: function (pid, regpid, regnum, alid, adlid, resume = false) {
+
+  copyDocument: function (pid, regpid, regnum, alid, adlid, resume = false, isCancel = false) {
     $.ajax({
         url: _PATH + '/modules/patient/patient_medical_document',
         data: {
-            cmd: 'apiCopyDocument', JWT: _JWT, pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid
+            cmd: 'apiCopyDocument', JWT: _JWT, pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid, isCancel: isCancel
         },
-        type: 'GET', // typena bisana GET uy ga bisa POST
+        type: 'GET',
         dataType: 'JSON',
         error: function (req, stat, err) {
             return false;
         },
         success: function (data, text) {
-          if (data.status == 'expired') {
-              getToken(_JWT, 'PatientNotes', 'copyDocument', { pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid });
-              return false;
-          } else {
-              let title = data.result === 'ok' ? 'Sukses' : 'Gagal';
-              let content = data.message;
-      
-              if (data.result === 'ok') {
-                  if (resume) {
-                      PatientNotes.setResumeTab();
-      
-                      if (_interval) {
-                          clearInterval(_interval);
-                      }
-                      _interval = setInterval(function () {
-                          PatientNotes.setResumeTab();
-                      }, 30000);
-      
-                      $('#tabResume .resume-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid=' + PID + '&regnum=&regpid=' + REGPID + '&alid=5&only_form_askep=1&caller=resume', function (res, stat, xhr) {});
-                  } else {
-                      PatientNotes.getData('reload');
-                  }
-                  location.reload();
-      
-                  var color = "#739E73";
-                  var icon = "fa fa-check";
-              } else {
-                  var color = "#C46A69";
-                  var icon = "fa fa-warning shake animated";
-              }
-      
-              $.bigBox({
-                  title: title,
-                  content: content,
-                  color: color,
-                  icon: icon,
-                  timeout: 3000
-              });
-          }
-        },      
+            if (data.status == 'expired') {
+                getToken(_JWT, 'PatientNotes', 'copyDocument', { pid: pid, regpid: regpid, regnum: regnum, alid: alid, adlid: adlid });
+                return false;
+            } else {
+                let title = data.result === 'ok' ? 'Sukses' : 'Gagal';
+                let content = data.message;
+
+                if (data.result === 'ok') {
+                    if (resume) {
+                        PatientNotes.setResumeTab();
+
+                        if (_interval) {
+                            clearInterval(_interval);
+                        }
+                        _interval = setInterval(function () {
+                            PatientNotes.setResumeTab();
+                        }, 30000);
+
+                        $('#tabResume .resume-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid=' + PID + '&regnum=&regpid=' + REGPID + '&alid=5&only_form_askep=1&caller=resume', function (res, stat, xhr) {});
+                    } else {
+                        PatientNotes.getData('reload');
+                    }
+                    location.reload();
+
+                    var color = "#739E73";
+                    var icon = "fa fa-check";
+                } else {
+                    var color = "#C46A69";
+                    var icon = "fa fa-warning shake animated";
+                }
+
+                $.bigBox({
+                    title: title,
+                    content: content,
+                    color: color,
+                    icon: icon,
+                    timeout: 3000
+                });
+            }
+        },
         async: false,
         cache: false
     });
-  },
+},
 
   setSoapValue: function() {
     var param = {
