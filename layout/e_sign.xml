@@ -2,6 +2,7 @@
 <layout>
 <top>
   <part type="graphical" name="user" sub="auth" />
+	<part type="graphical" name="e_sign" sub="esign_menu" />
 </top>
 <mid>
   <part type="graphical" name="e_sign" sub="controller" />

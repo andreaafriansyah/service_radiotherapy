@@ -4595,7 +4595,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
         // custom value
         // referensi lengkap bisa dilihat disini : https://datatables.net/reference/option/columns.render
         {
-          "targets": [0],
+          "targets": [0, 9],
           "visible": false
         },
 
