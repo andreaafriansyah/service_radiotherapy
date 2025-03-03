@@ -6677,8 +6677,6 @@ class radiologi extends modules
         LEFT JOIN esign_document ax ON a.romid = ax.reff_id AND ax.source = 'radiologi'
         LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
         LEFT JOIN person az ON ay.pid = az.pid
-				LEFT JOIN insurance_firm ins ON ins.ifirm_id = b.ifirm_id
-				LEFT JOIN firm_group fg ON ins.fgid = fg.fgid
 				WHERE a.is_valid='t' AND a.tgl_selesai IS NOT NULL AND a.status = 't' {$addSQL}
         GROUP BY a.romid, per.pid, bb.status_bill, bb.is_closed, b.regpid, c.pid, d.pid, fg.fgid, rs.rsid, ins.ifirm_id, ax.edid, ins.ifirm_id, fg.fgid";
 

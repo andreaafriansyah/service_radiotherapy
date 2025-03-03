@@ -20,10 +20,11 @@ loadClass('dateparse');
 
 class pdf_utility
 {
+	$default_url = "http://{$_SERVER['SERVER_ADDR']}:5055";
 	function convertToPDF ($base, $data) /*{{{*/
 	{
 		$url = $base->dbGetOne("SELECT data::jsonb->>'esign_teratools_base_url' FROM configs_rs WHERE confname = 'esign_configs'");
-		// $url .= "/pdf/convert";
+		if (empty($url)) $url = $this->default_url;
 		$url .= "/convert/url-to-pdf";
 		$request = self::request($url, $data);
 
@@ -33,6 +34,7 @@ class pdf_utility
 	function mergeToPDF ($base, $data) /*{{{*/
 	{
 		$url = $base->dbGetOne("SELECT data::jsonb->>'esign_teratools_base_url' FROM configs_rs WHERE confname = 'esign_configs'");
+		if (empty($url)) $url = $this->default_url;
 		$url .= "/pdf/convert";
 		$request = self::request($url, $data);
 
@@ -48,6 +50,7 @@ class pdf_utility
     );
 
 		$url = $base->dbGetOne("SELECT data::jsonb->>'esign_teratools_base_url' FROM configs_rs WHERE confname = 'esign_configs'");
+		if (empty($url)) $url = $this->default_url;
 		$url .= "/pdf/find-coordinates";
 		$request = self::request($url, $data);
 
@@ -83,7 +86,8 @@ class pdf_utility
 		$response = json_decode($response, true);
 
 		/*
-		myprint_r(json_decode($data, true));
+		myprint_r($url);
+		myprint_r(json_encode(json_decode($data, true), JSON_PRETTY_PRINT));
 		var_dump('response', $response);
 		var_dump('err', $err);
 		var_dump('errno', $errno);

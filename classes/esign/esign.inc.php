@@ -166,6 +166,7 @@ class esign
             $fileContent = base64_decode($result['data']->data->base64Document);
 
             $dir = "esign/signed/";
+						if (strpos($_SERVER['REQUEST_URI'], 'pelatihan') !== false) $dir = "pelatihan/".$dir;
             $filePath = $dir.$filename;
 
             if (file_put_contents($filePath, $fileContent)) {

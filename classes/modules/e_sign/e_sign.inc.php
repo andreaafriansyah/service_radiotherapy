@@ -1794,7 +1794,10 @@
 			$es = new esign($this->cfg->driver, $this->S['userdata']->esign_configs);
 			$result = $es->download_and_write($file_id, $rs->fields['filename']);
 			if ($result['status'] != 'ok') {
-				// $this->_handleResponseThenClose('Gagal Mengambil Dokumen dari Provider!\n'.$result['msg']);
+				die('<script>
+					alert(\''.$result['msg'].'\');
+					window.close();
+				</script>');
 			}
 
 			$base->db->beginTrans();
@@ -2570,9 +2573,6 @@
 				$ok = $pdf_utility->findCoordinate($base, $base->kcfg['url'].$dir.$filename, $reff_id.':'.$signature['signature_name'], $this->S['userdata']->esign_configs->driver);
 				$xy['x'] = intval($ok['response']['coordinate'][0]['x']);
 				$xy['y'] = intval($ok['response']['coordinate'][0]['y']);
-				if (strpos($source, 'patient_bill') !== false) {
-					$xy['y'] = $xy['y'] + 60;
-				}
 				$xy['page'] = intval($ok['response']['coordinate'][0]['page']);
 				if (!$xy['x'] && !$xy['y'] && !$xy['page']) {
 					die($signature['signature_name'].' : PDF Coordinate Not Found!');
