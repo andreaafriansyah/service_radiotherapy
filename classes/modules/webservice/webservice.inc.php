@@ -21632,7 +21632,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                 $delimiter = "_";
                 $splitcontents = explode($delimiter, $value);
                 $no_sep_file = str_replace('.pdf','',$splitcontents);
-								if($no_sep==$no_sep_file[3]){
+								if($no_sep==$no_sep_file[2] || $no_sep==$no_sep_file[3]){
                     //              $from_d = "<button class='btn btn-small btn-default' onclick='hapus_file(\"".$dir.$value."\")'>Hapus File</button>";
                     $no_before = $jml_file+1;
                     $link_file = "<a href='".$dir_url.$value."'  onclick='NewWindow(this.href,\"\",\"1800\",\"1800\",\"yes\");return false;'title='Download File PDF ".$value."'>".$value."</a> <font style='float:right'>".$from_d."</font>";
@@ -21973,8 +21973,6 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 				$is_pdf = 'f';
 				$is_pdf_alert = 'Dokumen tidak bisa dipilih, silahkan convert ke PDF sebelum dipilih!';
 			}
-			$print = '<input type="button" class="btn btn-primary" value="PRINT VIEW" onClick="popFullScreen2(\''.$url_print.'\');">';
-			$conv = '<input type="button" class="btn '.$stat_conv.'" title="'.$title.'" value="CONVERT PDF" onClick="popFullScreen2(\''.$url_conv.'&'.MYSID.'\');">';
 			if ($this->S['userdata']->esign_configs->driver == 'privy') {
 				if ($rs_askep->fields['esign_status'] != 2) {
 					$is_pdf_alert = 'Dokumen tidak bisa dipilih, status dokumen belum ditandatangani!';
@@ -21982,6 +21980,8 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 				$conv = '';
 			}
 
+			$print = '<input type="button" class="btn btn-primary" value="PRINT VIEW" onClick="popFullScreen2(\''.$url_print.'\');">';
+			$conv = '<input type="button" class="btn '.$stat_conv.'" title="'.$title.'" value="CONVERT PDF" onClick="popFullScreen2(\''.$url_conv.'&'.MYSID.'\');">';
 			$butuh_esign = count(json_decode($rs_askep->fields['data_signer'], true)) > 0
 				? '<img src="images/icon/ceklist.gif">'
 				: '<img src="images/icon/rejected.gif">';
@@ -22542,10 +22542,12 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 			}
 		}
 
+				/*
 				$data2 ['x-pakta-integritas'] = array(
 					"type"  => 'pdf',
 					"url"   => $base->kcfg['url'].'esign/pakta-integritas.pdf',
 				);
+				*/
 
         $datas = array(
            'files' => $data2,
