@@ -63,6 +63,7 @@ class indexpage extends Modules
 
     $is_latihan = $base->dbGetOne("SELECT LOWER(data) FROM configs_rs WHERE confname='app_latihan'");
     $running_text_header = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='running_text_header'");
+		$is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
 
     if($is_latihan=='t')      
       $app_pelatihan = '<div class="site" style="background: none;text-align: center;margin-top: 1px;font-size: 22pt;width: 570px;color: red;">
@@ -75,6 +76,7 @@ class indexpage extends Modules
 
     $tpl->assign('APPPELATIHAN',$app_pelatihan);
     $tpl->assign('ipnodejs',$ipnodejs);
+		$tpl->assign('DISPLAY_ESIGN',$is_use_esign_configs === 't' ? '' : 'none');
 
     // list selectbox dokter
     $sq_doc = "SELECT p.name_real 

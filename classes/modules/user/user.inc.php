@@ -433,6 +433,7 @@ class User extends Modules
             $this->permission = unserialize($rs->fields['permission']);
             $this->group      = unserialize($rs->fields['webgroups']);
 						$this->notif_access = unserialize($rs->fields['notif_access']);
+						$this->esign_configs = json_decode($base->dbGetOne("SELECT data FROM configs_rs WHERE confname='esign_configs'"));
 
             //--------------------- web access log ----------------------------
             $wal_status = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='web_access_logs'");

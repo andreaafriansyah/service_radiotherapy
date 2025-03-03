@@ -1,0 +1,280 @@
+<!-- START esign/esign_request_detail.html -->
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script>
+function pickRegHandler() {
+	if ('{signer_status}' == 2) {
+		alert('Dokumen-dokumen Sudah Ditandatangani!');
+		return false;
+	}
+
+	if ('{expired_doc}' > 0) {
+		alert('Reupload dokumen yang sudah expired terlebih dahulu! (expired : {expired_doc} dokumen)');
+		return false;
+	}
+
+	let content = $('#input-otp-template')[0].innerHTML.trim();
+
+  $.confirm({
+    ...confirmStyle,
+		boxWidth: '65%',
+		backgroundDismiss: true,
+    title: 'Input OTP',
+		content: content,
+		buttons: {
+			ok: { isHidden: true },
+			close: { isHidden: true },
+		},
+		onContentReady: function () {
+			initEventOTP();
+		},
+	});
+}
+
+function initEventOTP() {
+	$('#input-otp .otp-input').on('input', function() {
+		// Allow only numbers
+		this.value = this.value.replace(/[^0-9]/g, '');
+
+		// Move to the next input field
+		if ($(this).val().length === 1) {
+			$(this).next('.otp-input').focus();
+		}
+	});
+
+	// If the input is empty, move to the previous input field
+	$('#input-otp .otp-input').on('keydown', function(e) {
+		if (e.key === 'Backspace' && $(this).val().length === 0) {
+			$(this).prev('.otp-input').focus();
+		}
+	});
+
+	$('#btn-send-otp').on('click', sendOTPHandler);
+	$('#btn-submit-otp').on('click', submitOTPHandler);
+}
+
+function sendOTPHandler() {
+	Swal.fire ({
+		title: 'Requesting OTP',
+		allowOutsideClick: false,
+		didOpen: () => {
+			Swal.showLoading();
+		},
+	});
+
+	let order_id_arr = [];
+	$('[name="order_id"]').each(function () {
+		order_id_arr.push($(this).val());
+	});
+	$.ajax({
+		url: 'index.php?mod=e_sign_nh&cmd=send_otp_to_user',
+		data: { esign_name: '{esign_name}', erid: '{erid}', order_id_arr },
+		type: 'post',
+		dataType: 'json',
+	}).done(function (res) {
+		if (res.success) {
+			alert(`OTP berhasil dikirim, silahkan cek email/sms anda!`);
+			$('#input-otp .otp-input:first').focus();
+		} else {
+			alert(`OTP gagal dikirim!`);
+		}
+	}).fail(function (res) {
+		alert(res.responseText || 'Something wrong while retrieving the data!');
+	}).always(function () {
+		Swal.close();
+	});
+}
+
+async function submitOTPHandler() {
+	Swal.fire ({
+		title: 'Submitting OTP',
+		allowOutsideClick: false,
+		didOpen: () => {
+			Swal.showLoading();
+		},
+	});
+
+	let otp = [];
+	$('#input-otp .otp-input').each(function () {
+		otp.push($(this).val());
+	});
+	otp = otp.join('');
+
+	let success, message;
+	try {
+		await $.ajax({
+			url: 'index.php?mod=e_sign_nh&cmd=submit_otp_to_provider',
+			data: { erid: '{erid}', otp },
+			type: 'post',
+			dataType: 'json',
+		}).done(function (res) {
+			success = res.success;
+			if (res.success) {
+				message = `Dokumen-dokumen berhasil ditandatangani!`;
+			} else {
+				message = `Dokumen-dokumen gagal ditandatangani!`;
+			}
+		}).fail(function (res) {
+			success = false;
+			message = res.responseText;
+		});
+	} catch (e) {
+		success = false;
+		message = message || 'Something wrong while retrieving the data!';
+	}
+
+	debugger;
+	alert(message);
+	Swal.close();
+	if (success) {
+		window.opener.location.reload();
+		window.close();
+	}
+}
+</script>
+
+<style>
+	.card {
+		background: #FFF;
+		border: 1px solid #ccc;
+		box-shadow: 0 0 2px rgba(0, 0, 0, 0.1);
+		margin: 5px;
+		border-radius: 0.5em;
+		overflow: hidden;
+	}
+	.card .card-header {
+		padding: 10px;
+		border-bottom: 1px solid #ccc;
+		font-weight: bold;
+	}
+	.card .card-content {
+		background: #FAFAFA;
+	}
+	.otp-container {
+		display: flex;
+		justify-content: center;
+		gap: 10px;
+	}
+	.otp-input {
+		flex-grow: 1;
+		width: 75px;
+		padding: 0.5em 0.5em;
+		text-align: center;
+		font-size: 2.5em;
+		border: 2px solid #ccc;
+		border-radius: 5px;
+		outline: none;
+		transition: border-color 0.3s;
+	}
+	.otp-input:focus {
+		border-color: #007bff;
+	}
+	.jconfirm-content-pane {
+		min-height: 200px;
+		min-width: 550px;
+	}
+	.swal2-container {
+		z-index: 100000000 !important;
+	}
+</style>
+
+<div class="general-container">
+	<form method="get" id="frm" name="frm" class="forms" action="#">
+
+		<header>{{Detail E-Sign Request}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="thd">
+				<div>
+					<label>{{Request No.}}</label>
+					{request_no}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Request Date}}</label>
+					{request_date}
+				</div>
+			</fieldset>
+			<fieldset class="thd">
+				<div>
+					<label>{{Nama Dokter}}</label>
+					{nama}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="button" name="btns" value="{{Sign}}" onclick="pickRegHandler();" />
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1">
+		<thead>
+			<tr>
+          <th>{{No}}</th>
+          <th>{{Nama Dokumen}}</th>
+          <th>{{Pasien}}</th>
+          <th>{{Registrasi}}</th>
+          <th>{{Status}}</th>
+          <th width="10px">{{Fungsi}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr style="display: {VDISP_ROW};">
+					<td align="center">{VNO}						
+					<input type="hidden" name="order_id" value="{order_id}" />
+					</td>
+          <td>
+              <div style="display: {VDISP};">
+                  <a href="" title="Tampilkan" onClick="NewWindow('?mod=e_sign_nh&cmd=view_dokumen&edid={VEDID}','preview_dokumen','1000','768','yes');return false;">
+                      {VDOKTITLE}
+                      <span style="color: red">{VDOKFILENAME}</span>
+                  </a>
+              </div>
+          </td>
+          <td>
+              <div style="display: {VDISP};">
+                  {VNAMAPASIEN}
+                  <span style="color: red">{VRM}</span>
+              </div>
+          </td>
+          <td>
+              <div style="display: {VDISP};">
+                  {VREG}
+                  <span style="color: red">{VREGDATE}</span>
+              </div>
+          </td>
+          <td>
+              {VSTATUSEXP}
+          </td>
+          <td>
+              <!-- <input class="btn btn-default" type="button" name="btn_add" id="btn_add" value="{{Tampilkan}}" onClick="NewWindow('{VLOKASIFINAL}','preview_dokumen','1000','768','yes');return false;"> -->
+              {VBTNREUPLOAD}
+          </td>
+      </tr>  
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+
+<template id="input-otp-template">
+	<div id="input-otp">
+		<div style="display: flex; justify-content: center; gap: 14px;">
+			<div class="card-body" style="display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 28px; padding: 14px 28px;">
+				<div class="otp-container" style="width: 100%;">
+					<input type="text" maxlength="1" class="otp-input" id="otp-1">
+					<input type="text" maxlength="1" class="otp-input" id="otp-2">
+					<input type="text" maxlength="1" class="otp-input" id="otp-3">
+					<input type="text" maxlength="1" class="otp-input" id="otp-4">
+					<input type="text" maxlength="1" class="otp-input" id="otp-5">
+					<input type="text" maxlength="1" class="otp-input" id="otp-6">
+				</div>
+				<div style="width: 200px;">
+					<a href="#" id="btn-send-otp" class="btn btn-success">Request OTP</a>
+					<a href="#" id="btn-submit-otp" class="btn btn-primary">Submit OTP</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</template>
+<!-- END esign/esign_request_detail.html -->

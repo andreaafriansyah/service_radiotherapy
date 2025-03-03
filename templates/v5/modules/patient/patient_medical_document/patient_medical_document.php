@@ -103,10 +103,19 @@
                         , (CASE WHEN a.is_final IS TRUE OR age(now(), c.discharge_date) > INTERVAL '48 hours' 
                             THEN TRUE ELSE FALSE END) AS is_final -- untuk 2x24 jam setelah discharged, dianggap final
                         , b.is_old_templates, b.iform,a.butuh_verif,a.is_verif,c.doctor_id,c.no_reg
+                        , (CASE
+                          WHEN bool_and(e.signer_status = 1) THEN 2
+                          WHEN bool_or(e.signer_status = 1) THEN 1
+                          WHEN d.edid IS NOT NULL THEN 0
+                          ELSE -1
+                        END) AS esign_status
                     FROM askep_data_list a
                     INNER JOIN askep_list b ON b.alid = a.alid
                     JOIN regpatient c ON (a.regpid = c.regpid)
+                    LEFT JOIN esign_document d ON a.adlid = d.reff_id AND d.source = 'form_builder'
+                    LEFT JOIN esign_document_signer e ON d.edid = e.edid
                     WHERE a.pid = ? AND a.regpid = ? $addCond
+                    GROUP BY a.adlid, b.alid, c.regpid, d.edid
                     ORDER BY a.tanggal";
 
             // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
@@ -116,6 +125,8 @@
 
             $data = array();
             $no = 1;
+            loadClass('modules.e_sign');
+            $es = new e_sign($base, '_dummy');
             while (!$rs->EOF)
             {
 								$regnum = $rs->fields['no_reg'];
@@ -140,6 +151,9 @@
                 {
                   $isfinal = "<font color='red'>draft</font>";
                 }
+
+                $esign_status = $es->status_req_disp[$rs->fields['esign_status']];
+
                 $data[] = array(
                     $rs->fields['adlid'].'|'.$rs->fields['alid'].'|'.$pid.'|'.$regnum.'|'.$regpid.'|'.$rs->fields['is_scan'].'|'.$rs->fields['is_upload'].'|'.$rs->fields['link'].'|'.$rs->fields['link_print'].'|'.$rs->fields['is_form_builder'].'|'.$file_loc.'|'.$rs->fields['is_old_templates'].'|'.$rs->fields['is_final'],
                     date('F d, Y', strtotime($rs->fields['tanggal'])),
@@ -149,6 +163,8 @@
                     $rs->fields['input_by'],
                     $rs->fields['adlid'].'|'.$rs->fields['butuh_verif'].'|'.$rs->fields['is_verif'].'|'.$this->S['userdata']->pid.'|'.$rs->fields['doctor_id'],
                     $isfinal,
+                    $esign_status,
+                    $rs->fields['esign_status'],
                     ''
                 );
 				
@@ -1122,6 +1138,7 @@ $rsp = $base->dbquery($sqlp);
                 'VDATE_NOW' => date('d-m-Y'),
                 'VTIME_NOW' => date('H:i'),
 								'PATH_ASSETS'               => '',
+								'IS_USE_ESIGN_CONFIGS' => (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f',
             ));
 
             if (in_array($alid, array(5, 745)))
@@ -1260,6 +1277,17 @@ $rsp = $base->dbquery($sqlp);
 
 						//E: Coba save file gambar
 
+            $signature_name_arr = $this->get_var('signature_name_arr', array());
+            $signer_id_arr = $this->get_var('signer_id_arr', array());
+            $signer_name_arr = $this->get_var('signer_name_arr', array());
+            $data_signer = array();
+            for ($i = 0; $i < count($signature_name_arr); $i++) {
+              $data_signer[$signature_name_arr[$i]] = array(
+                'signer_id' => $signer_id_arr[$i],
+                'signer_name' => $signer_name_arr[$i],
+              );
+            }
+
 						 $data_json = $this->P;
 						 unset($data_json['adlid']);
 						 $data_json = json_encode($data_json, JSON_UNESCAPED_UNICODE);
@@ -1273,6 +1301,7 @@ $rsp = $base->dbquery($sqlp);
 								'modify_id'     => $this->S['userdata']->pid,
 								'is_final'      => $final,
 								'butuh_verif'   => $butuh_verif,
+								'data_signer'   => json_encode($data_signer),
 						);
 
 						if ($final == 't') {
@@ -1403,6 +1432,7 @@ $rsp = $base->dbquery($sqlp);
     function sub_printAskepForm (&$base) /*{{{*/
 		{
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$regpid = intval($this->get_var('regpid', '', 'int'));
 
             // $tpl = $base->_get_tpl('one_var.html');
 						//INI VERSI LAMA:   $tpl = $base->_get_tpl('modules/patient/patient_medical_document/printAskepForm.html');
@@ -1611,11 +1641,14 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 'opt_doctor_dpjp'					 => $opt_doctor_dpjp,
                 'opt_nurse_login' 				 => $opt_nurse_login,
                 'PID'               => $pid,
+                'ALID'              => $rs->fields['alid'],
+                'ADLID'             => $rs->fields['adlid'],
                 'IS_FINAL'          => $rs->fields['is_final'],
                 'REGPID'            => $regpid,
                 'MYJSON'            => $data_json,
                 'RELPATH'           => $this->get_var("ext") == 't' ? $base->kcfg['relpath'] . 'templates/v5' : $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
+								'IS_CONVERT_PDF'    => $this->get_var('from', '', 'txt') == 'convert_pdf' ? 't' : 'f',
 
                 'PATH_ASSETS'               => '../../../../../',
                 'no_rm'                     => $rs_header->fields['norm'],
@@ -2153,6 +2186,28 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 $rs_emp->MoveNext();
             }
 
+            $is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
+            if (!empty(json_decode($rs->fields['data_signer'], true))) {
+              $base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+              $data_signer = $base->dbQuery("SELECT x.*, b.name_real AS signer_name_real, d.signer_status, c.edid, d.sign_url,
+                  (CASE
+                    WHEN d.signer_status = 0 THEN 'Waiting'
+                    WHEN d.signer_status = 1 THEN 'Signed'
+                    WHEN c.edid IS NULL THEN 'Belum Dilakukan Pengajuan'
+                    ELSE ''
+                  END) AS signer_status_text
+                FROM (
+                  SELECT signature, a.adlid, NULLIF(signer->>'signer_id', '')::int4 AS signer_id, signer->>'signer_name' AS signer_name
+                  FROM askep_data_list a, jsonb_each(a.data_signer) AS _(signature, signer)
+                  WHERE a.adlid = $adlid
+                ) x
+                LEFT JOIN person b ON x.signer_id = b.pid
+                LEFT JOIN esign_document c ON x.adlid = c.reff_id AND c.source = 'form_builder'
+                LEFT JOIN esign_document_signer d ON c.edid = d.edid AND x.signature = d.signature_text");
+              $base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+              $data_signer = $data_signer->GetAssoc();
+            }
+
             $tpl->Assign(array(
                 'RELPATH'           => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
                 'RND'               => rand(999,999999),
@@ -2192,6 +2247,13 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 								'PATH_ASSETS'               => '',
 								'VPEMFISIK'     => '&nbsp;',
 								'VDIAG_AWAL'    => '&nbsp;',
+
+                'DISP_REQUEST_ESIGN' => $rs->fields['is_final'] == 't' && $is_use_esign_configs == 't' ? '' : 'hidden',
+                'IS_USE_ESIGN_CONFIGS' => $is_use_esign_configs,
+                'ESIGN_DRIVER' => $this->S['userdata']->esign_configs->driver,
+                'IS_REQUEST_ESIGN' => $base->dbGetOne("SELECT 't' FROM esign_document WHERE source = 'form_builder' AND reff_id = {$adlid}"),
+                'DATA_SIGNER' => json_encode($data_signer),
+                'VUSER_ID' => $this->S['userdata']->pid,
     ));
 
             $tpl->echoParsedPage();
@@ -3007,6 +3069,254 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
 			header('Content-Type: application/json');
 			die(json_encode(array('success'=>true, 'data'=>json_encode($data))));
 		} /*}}}*/
+
+    function sub_apiConvertAskepToPDF ($base) /*{{{*/
+    {
+      $regpid = $this->get_var('regpid', '', 'int');
+      $pid = $this->get_var('pid', '', 'int');
+      $adlid = $this->get_var('adlid', '', 'int');
+      $ok = true;
+
+      $esign_is_use_basedir = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'esign_is_use_basedir'");
+      $dir = $base->kcfg['basedir'];
+      $filename = "esign/unsigned/".$pid.'-'.$regpid.'-'.$adlid.".pdf";
+
+      if (!file_exists($dir.$filename)) {
+        $ok = $this->_convertAskepToPDF($base, $pid, $regpid, $adlid, (($esign_is_use_basedir == 't') ? $dir : 'source/').$filename);
+        $ok = $ok['response']['status'];
+      }
+
+      echo json_encode(array(
+        'success' => (bool) $ok,
+        'message' => $ok ? 'Ok' : 'Error',
+      ));
+      die();
+    } /*}}}*/
+
+    function _convertAskepToPDF ($base, $pid, $regpid, $adlid, $pdf_location) /*{{{*/
+    {
+      $complete_url = $base->kcfg['url'].'index.php?mod=patient_notes_noauth&cmd=printAskepForm&pid='.$pid.'&regpid='.$regpid.'&adlid='.$adlid.'&ext=t&from=convert_pdf';
+      // $complete_url = $base->kcfg['url'].'templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid='.$pid.'&regpid='.$regpid.'&adlid='.$adlid.'&from=convert_pdf';
+      /*
+      $data_pdf = array(
+        'files'     => array(
+          'x0' => array(
+            "type"  => 'html',
+            "url"   => $complete_url,
+          ),
+        ),
+        'filename'  => $pdf_location,
+      );
+      */
+      $data_pdf = array(
+        'filename'  => $pdf_location,
+        'url'  => $complete_url,
+      );
+
+      loadClass('pdf_utility');
+      $pdf_utility = new pdf_utility;
+      $res = $pdf_utility->ConvertToPDF($base, $data_pdf);
+
+      return $res;
+    } /*}}}*/
+
+    function sub_apiRequestEsignAskep ($base) /*{{{*/
+    {
+      $regpid = $this->get_var('regpid', '', 'int');
+      $pid = $this->get_var('pid', '', 'int');
+      $adlid = $this->get_var('adlid', '', 'int');
+      $ok = true;
+
+      $act = $this->_editSignerAskep($base);
+      $ok = $act['success'];
+      if (!$ok) {
+        die('Failed on Updating E-Sign Signer Data!');
+      }
+
+      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      $base->db->beginTrans();
+
+      $dir = "esign/unsigned/";
+      $filename = $pid.'-'.$regpid.'-'.$adlid.".pdf";
+
+      if (!file_exists($base->kcfg['basedir'].$dir.$filename)) {
+        die('File PDF Not Exists!');
+      }
+
+      $rs = $base->dbQuery("SELECT a.data_signer, b.listname FROM askep_data_list a INNER JOIN askep_list b ON a.alid = b.alid WHERE a.adlid = {$adlid}");
+      $data_signer = $rs->fields['data_signer'];
+      $listname = $rs->fields['listname'];
+      $data_signer = json_decode($data_signer, true);
+
+      $edid = $base->dbGetOne("SELECT nextval('esign_document_edid_seq')");
+      $record = array(
+        'edid' => $edid,
+        'reff_id' => $adlid,
+        'regpid' => $regpid,
+        'title' => $listname,
+        'filename' => $filename,
+        'pdf_location_original' => $dir.$filename,
+        'source' => 'form_builder',
+        'status' => 1,
+        'create_id' => $this->S['userdata']->pid,
+        'create_time' => 'now()',
+      );
+
+      $rs = $base->dbQuery("SELECT * FROM esign_document WHERE source = 'form_builder' AND reff_id = {$adlid}");
+
+      if (!$rs->EOF) {
+        die('Dokumen Sudah Pernah Dilakukan Request E-Sign dan Tidak Bisa Dilakukan Request E-Sign Ulang!');
+      }
+
+      $sql = $base->db->GetInsertSQL($rs, $record);
+      if ($ok) $ok = $base->dbQuery($sql);
+
+      $user_data = array();
+      loadClass('pdf_utility');
+      $pdf_utility = new pdf_utility;
+      foreach ($data_signer as $signature => $signer) {
+        if (!$ok) break;
+
+        $ok = $pdf_utility->findCoordinate($base, $base->kcfg['url'].$dir.$filename, $adlid.':'.$signature, $this->S['userdata']->esign_configs->driver);
+        $xy['x'] = intval($ok['response']['coordinate'][0]['x']);
+        $xy['y'] = intval($ok['response']['coordinate'][0]['y']);
+        $xy['page'] = intval($ok['response']['coordinate'][0]['page']);
+        if (!$xy['x'] && !$xy['y'] && !$xy['page']) {
+          die($signature.' : PDF Coordinate Not Found!');
+        }
+
+        $coordinate = array(
+          'isVisualSign' => 'YES',
+          'coordinateX' => (string) $xy['x'],
+          'coordinateY' => (string) $xy['y'],
+          'lowerLeftX' => (string) ($xy['x'] - 24),
+          'lowerLeftY' => (string) ($xy['y'] + 40),
+          'upperRightX' => (string) ($xy['x'] + 104),
+          'upperRightY' => (string) ($xy['y'] - 24),
+          'page' => (string) $xy['page'],
+          'certificateLevel' => 'NOT_CERTIFIED',
+          'varLocation' => 'Bandung',
+          'varReason' => $this->S['userdata']->esign_configs->esign_reason,
+        );
+
+        if ($ok) {
+          $user_data[] = array(
+            'data' => $coordinate,
+            'user_id' => $signer['signer_name'],
+          );
+        } else {
+          $ok = false;
+        }
+      }
+
+      if ($ok) {
+        loadClass('esign');
+        $es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
+        $upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
+        if ($upload_result['status'] != 'ok') {
+          die('Gagal Mengirim Dokumen ke Provider!');
+        }
+      }
+
+      $rs = $base->dbQuery("SELECT * FROM esign_document_signer WHERE 1=2");
+      $i = 0;
+      foreach ($data_signer as $signature => $signer) {
+        if (!$ok) break;
+
+        $record = array(
+          'edid' => $edid,
+          'pid' => $signer['signer_id'],
+          'esign_name' => $signer['signer_name'],
+          'signature_text' => $signature,
+          'signature_data' => json_encode(compact(array('signature', 'signer'))),
+          'coordinate' => json_encode($user_data[$i]),
+          'order_id' => $upload_result['user_file_map'][$i]['file_id'],
+          'signer_status' => 0,
+          'sign_url' => $upload_result['user_file_map'][$i]['sign_url'],
+        );
+
+        $sql = $base->db->GetInsertSQL($rs, $record);
+        if ($ok) $ok = $base->dbQuery($sql);
+
+        $i++;
+      }
+
+      if ($ok) $ok = $base->db->Execute("UPDATE esign_document SET data = ? WHERE edid = ?", array(json_encode($upload_result), $edid));
+
+      if ($base->db->debug) {
+        $base->db->rollbackTrans();
+        die('D.E.B.U.G');
+      } else if (!$ok) {
+        $base->db->rollbackTrans();
+      } else {
+        $base->db->commitTrans();
+      }
+
+      echo json_encode(array(
+        'success' => (bool) $ok,
+        'message' => $ok ? 'Ok' : 'Error',
+      ));
+      die();
+    } /*}}}*/
+
+    function sub_apiEditSignerAskep ($base) /*{{{*/
+    {
+      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      $act = $this->_editSignerAskep($base);
+      $ok = $act['success'];
+
+      if ($base->db->debug) {
+        $base->db->rollbackTrans();
+        die('D.E.B.U.G');
+      } else if (!$ok) {
+        $base->db->rollbackTrans();
+      } else {
+        $base->db->commitTrans();
+      }
+
+      echo json_encode(array(
+        'success' => (bool) $ok,
+        'message' => $ok ? 'Ok' : 'Error',
+      ));
+
+      die();
+    } /*}}}*/
+
+    function _editSignerAskep ($base, $data_signer = null) /*{{{*/
+    {
+      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      if (!$data_signer) {
+        $signature_name_arr = $this->get_var('signature_name_arr', array());
+        $signer_id_arr = $this->get_var('signer_id_arr', array());
+        $signer_name_arr = $this->get_var('signer_name_arr', array());
+        $data_signer = array();
+        for ($i = 0; $i < count($signature_name_arr); $i++) {
+          $data_signer[$signature_name_arr[$i]] = array(
+            'signer_id' => $signer_id_arr[$i],
+            'signer_name' => $signer_name_arr[$i],
+          );
+        }
+      }
+      $data_signer = json_encode($data_signer);
+
+      $base->db->beginTrans();
+
+      $ok = $base->db->Execute("UPDATE askep_data_list SET data_signer = ? WHERE adlid = ?", array($data_signer, $this->get_var('adlid', '', 'int')));
+
+      if ($base->db->debug) {
+        $base->db->rollbackTrans();
+        echo 'D.E.B.U.G _editSignerAskep';
+      } else if (!$ok) {
+        $base->db->rollbackTrans();
+      } else {
+        $base->db->commitTrans();
+      }
+
+      return array(
+        'success' => (bool) $ok,
+        'message' => $ok ? 'Ok' : 'Error',
+      );
+    } /*}}}*/
 
 	}
 

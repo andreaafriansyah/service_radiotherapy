@@ -45,7 +45,7 @@ var MedicalSupport = {
 		var tplModalImages, tplModalLoading;
 
 		// icons
-		var tplDel, tplBtnLabPrint, tplBtnRadPrint, tplBtnRadPrint2, tplStatusDarah, tplSamplingDarah;
+		var tplDel, tplBtnLabPrint, tplBtnRadPrint, tplBtnRadPrint2, tplStatusDarah, tplSamplingDarah, tplBtnEsignRequest, tplBtnEsignDoc;
 	},
 
 	initEvent: function() {
@@ -235,6 +235,13 @@ var MedicalSupport = {
           });
 */
     });
+
+    //B: ESIGN
+    $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+    $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
+    $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
+    $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+    //E: ESIGN
 
 		$(document).off('click', 'a#idModalRad2').on('click', 'a#idModalRad2', function(){
       var pid = $(this).attr('data-pid'),
@@ -1779,10 +1786,15 @@ var MedicalSupport = {
 				{defaultContent:''},				
 				{defaultContent:''},
 				{defaultContent:''},
-				{defaultContent:''}
+        {defaultContent:''}, // E-Sign
+        {defaultContent:''},
 			],
 
 			"columnDefs": [
+        {
+          "targets": [ 11, 12 ],
+          "className": 'text-center',
+        },
 				{
 	      	"targets": [ 0 ],
           "visible": false
@@ -1808,28 +1820,58 @@ var MedicalSupport = {
 	      		var arrAttr = row[0];
 	      		var arr = arrAttr.split('|');
 
-	      		tpl = $.parseHTML(tplBtnLabPrint.innerHTML.trim());
-	      		tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
-	      		// tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+            let tplRender = '';
 
-	      		// if(arr[5]=='t') return tpl[0].outerHTML;
-	      		// else return 'Belum ada hasil';
+            tpl = $.parseHTML(tplBtnLabPrint.innerHTML.trim());
+            tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+            // tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
 
-	      		tpl_del = $.parseHTML(tplBtnLabDel.innerHTML.trim());
-				tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
-			// alert(arr[6]);
-	      		if (arr[6]=='t') {
-					return tpl[0].outerHTML;
-				}else{
-					if(arr[5] == 't'){
-						return 'Belum Ada Hasil';	
-					}else{
-					//	return 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
-						return tpl_del[0].outerHTML;
-					}
-				}
+            // if(arr[5]=='t') return tpl[0].outerHTML;
+            // else return 'Belum ada hasil';
+
+            tpl_del = $.parseHTML(tplBtnLabDel.innerHTML.trim());
+            tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
+
+            let esign_data = row[13].split('|');
+            let esignStatus = parseInt(esign_data[0]);
+            let dataSigner = esign_data[esign_data.length - 1];
+            tplEsignRequest = $.parseHTML(tplBtnEsignRequest.innerHTML.trim());
+            tplEsignRequest = $(tplEsignRequest).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign': row[13], 'data-esign-source': 'laboratorium' });
+
+            tplEsignSign = $.parseHTML(tplBtnEsignSign.innerHTML.trim());
+            tplEsignSign = $(tplEsignSign).attr({ 'data-regpid': arr[3], 'data-idorder': arr[0], 'data-idsource': 'laboratorium', 'data-signer': dataSigner });
+
+            tplEsignCheckStatus = $.parseHTML(tplBtnEsignCheckStatus.innerHTML.trim());
+            tplEsignCheckStatus = $(tplEsignCheckStatus).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'laboratorium' });
+
+            tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
+            tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'laboratorium', 'data-esign-regpid': arr[3] });
+
+            // alert(arr[6]);
+            if (arr[6]=='t') {
+              tplRender = tpl[0].outerHTML;
+
+              if (esignStatus < 0) {
+                tplRender = tplEsignRequest[0].outerHTML + tplRender;
+              } else if (esignStatus < 2) {
+                tplRender = tplEsignSign[0].outerHTML + tplRender;
+                tplRender = tplEsignCheckStatus[0].outerHTML + tplRender;
+              } else {
+                tplRender = tplEsignDoc[0].outerHTML + tplRender;
+              }
+
+            }else{
+              if(arr[5] == 't'){
+                tplRender = 'Belum Ada Hasil';
+              }else{
+                //  return 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
+                tplRender =  tpl_del[0].outerHTML;
+              }
+            }
+
+            return '<div class="flex-center">'+tplRender+'</div>';
 	      	}, 
-	      	"targets": [11] 
+	      	"targets": [12] 
 	      },
 
 			//24092020
@@ -1920,10 +1962,15 @@ var MedicalSupport = {
 				{defaultContent:''},
 				{defaultContent:''},
 				{defaultContent:''},
+        {defaultContent:''}, // E-Sign
 				{defaultContent:''},
 			],
 
 			"columnDefs": [
+        {
+          "targets": [ 11, 12 ],
+          "className": 'text-center',
+        },
 				{
 	      	"targets": [ 0 ],
           "visible": false
@@ -1940,29 +1987,57 @@ var MedicalSupport = {
 	      		var arrAttr = row[0];
 	      		var arr = arrAttr.split('|');
 
-	      		tpl = $.parseHTML(tplBtnRadPrint.innerHTML.trim());
-	      		tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
-	      		//tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+            let tplRender = '';
 
-						tpl2 = $.parseHTML(tplBtnRadPrint2.innerHTML.trim());
+            tpl = $.parseHTML(tplBtnRadPrint.innerHTML.trim());
+            tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+            //tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+
+            tpl2 = $.parseHTML(tplBtnRadPrint2.innerHTML.trim());
             tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
 
-	      		// if(arr[5]=='t') return tpl[0].outerHTML;
-	      		// else return 'Belum ada hasil';	      		
-	      		tpl_del = $.parseHTML(tplBtnRadDel.innerHTML.trim());
-						tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
+            // if(arr[5]=='t') return tpl[0].outerHTML;
+            // else return 'Belum ada hasil';           
+            tpl_del = $.parseHTML(tplBtnRadDel.innerHTML.trim());
+            tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
+
+            let esign_data = row[13].split('|');
+            let esignStatus = parseInt(esign_data[0]);
+            let dataSigner = esign_data[esign_data.length - 1];
+            tplEsignRequest = $.parseHTML(tplBtnEsignRequest.innerHTML.trim());
+            tplEsignRequest = $(tplEsignRequest).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign': row[13], 'data-esign-source': 'radiologi' });
+
+            tplEsignSign = $.parseHTML(tplBtnEsignSign.innerHTML.trim());
+            tplEsignSign = $(tplEsignSign).attr({ 'data-regpid': arr[3], 'data-idorder': arr[0], 'data-idsource': 'radiologi', 'data-signer': dataSigner });
+
+            tplEsignCheckStatus = $.parseHTML(tplBtnEsignCheckStatus.innerHTML.trim());
+            tplEsignCheckStatus = $(tplEsignCheckStatus).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi' });
+
+            tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
+            tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3] });
 
 	      		if (arr[5]=='t') {
-					return tpl[0].outerHTML+' '+tpl2[0].outerHTML;
-				}else{
-					if(arr[5] == 't'){
-						return 'Belum Ada Hasil';	
-					}else{
-						return 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
-					}
-				}
+              tplRender = tpl[0].outerHTML+' '+tpl2[0].outerHTML;
+
+              if (esignStatus < 0) {
+                tplRender = tplEsignRequest[0].outerHTML + tplRender;
+              } else if (esignStatus < 2) {
+                tplRender = tplEsignSign[0].outerHTML + tplRender;
+                tplRender = tplEsignCheckStatus[0].outerHTML + tplRender;
+              } else {
+                tplRender = tplEsignDoc[0].outerHTML + tplRender;
+              }
+            }else{
+              if(arr[5] == 't'){
+                tplRender = 'Belum Ada Hasil';
+              }else{
+                tplRender = 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
+              }
+            }
+
+            return '<div class="flex-center">'+tplRender+'</div>';
 	      	}, 
-	      	"targets": [11] 
+	      	"targets": [12] 
 	      }
 	    ],
 

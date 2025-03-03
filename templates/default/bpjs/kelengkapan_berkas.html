@@ -1,4 +1,9 @@
 <!-- start bpjs/kelengkapan_berkas.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
 <script>
 function hapus_file(dir){
         //aler('ada');
@@ -37,19 +42,19 @@ function do_merge ()
       var koma = '';
       started = false;
       arr = new Array();
+      askep_arr = [];
       for (i = 1; i <= '{VJML}'; i++)
       {
         obj = MWJ_findObj("mpid" + i);
+				let target = $(obj);
 
-        if (obj.checked)
-        {
-          if (started) koma = ",";
-
-
-          addUrl += koma + obj.value;
-          started = true;
+				if (target.data('is-askep') == 't' && obj.checked) {
+					askep_arr.push(obj.value);
+				} else if (obj.checked) {
+					arr.push(obj.value);
         }
       }
+			addUrl += arr.join(',') + '&askep_adlid=' + askep_arr.join(',');
 
       var url = "index.php?mod=kelengkapan_berkas&cmd=mergepdf&regpid={regpid}&"+addUrl+"&{SID}";
 
@@ -72,6 +77,277 @@ function do_merge ()
       window.alert("Harap Memilih Formulir Terlebih Dahulu");
       return false;
     }
+  }
+
+	const alid_arr = JSON.parse('{ALID_ARR}');
+	$(document).ready(function () {
+		$('.btn-request-esign').on('click', SelectSigner);
+		$('.btn-esign-url').on('click', SignerUrl);
+		$('.btn-esign-check-status').on('click', checkStatusDocument);
+
+		$('.btn-print-esign').on('click', function () {
+			let cmeid = $(this).data('cmeid');
+			popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&regpid={regpid}&source=casemix&reff_id='+cmeid);
+		});
+
+		$('.btn-disabled').attr('disabled', true);
+	});
+
+	function GetSignerList () {
+		let signerList;
+		$.ajax({
+			method: 'get',
+			url: 'index.php',
+			data: { mod: 'e_sign_nh', cmd: 'apiGetSignerList' },
+			dataType: 'json',
+			async: false,
+			success: function (data) {
+				signerList = data;
+			},
+			error: function (xhr) {
+				alert(xhr.responseText || 'Something wrong while retrieving the data');
+			},
+		});
+		return signerList;
+	}
+
+	function SelectSigner() {
+		let tpl  = $($('#tplSelectSigner').html().trim());
+		let tplRow  = $('#tplSelectSignerRow').html().trim();
+		let signerList = GetSignerList();
+		let signerOption = $('<select>').addClass('input-sm signer-list');
+		signerOption.append($('<option></option>').val('').text(''));
+		$.each(signerList, function (index, value) {
+			let opt = $('<option></option>');
+			opt.val(value.pid);
+			opt.text(value.nama);
+			opt.attr('data-esign-name', value.esign_name);
+			signerOption.append(opt);
+		});
+		let data_signer = $(this).data('signer');
+		let last_adlid;
+		Object.keys(data_signer).forEach(function (key) {
+			let optionVal = data_signer[key].signer_id;
+			let row = $(tplRow);
+			let option = signerOption.clone();
+			let adlid = key.split(':')[0];
+			let signature = key.split(':')[1];
+
+			let listname = '';
+			if (adlid != last_adlid) {
+				alid_arr.forEach(function (alid) {
+					if (alid.adlid_arr.includes(parseInt(adlid))) {
+						listname = alid.listname;
+						return false;
+					}
+				});
+			}
+			last_adlid = adlid;
+
+			option.attr('data-signature-name', key);
+			if ('{ESIGN_DRIVER}' == 'privy') option.attr('disabled', true);
+
+			if (optionVal != '') {
+				option.find(`option`).attr('selected', false);
+				option.find(`option[value="${optionVal}"]`).attr('selected', true);
+			}
+
+			row.find('.signer-listname').html(listname);
+			row.find('.signer-label').html(signature);
+			row.find('.signer-option').prepend(option);
+
+			tpl.find('#list-signer > tbody').append(row);
+		});
+		tpl.find('#act').val($(this).data('act'));
+		tpl.find('#cmeid').val($(this).data('cmeid'));
+
+		$.confirm({
+			...confirmStyle,
+			boxWidth: '80%',
+			backgroundDismiss: true,
+			title: 'Silakan Pilih Penanda Tangan Dokumen',
+			content: tpl.prop('outerHTML'),
+			buttons: {
+				confirm: {
+					text: 'Simpan',
+					btnClass: 'btn btn-primary pull-right',
+					action: SignerSubmitHandler,
+				},
+				cancel: {
+					text: 'Tutup',
+					btnClass: 'btn btn-default pull-left',
+					action: function () {
+						return true;
+					},
+				},
+			},
+		});
+	}
+
+	function SignerUrl() {
+		let tpl  = $($('#tplSignerUrl').html().trim());
+		let tplRow  = $('#tplSignerUrlRow').html().trim();
+		let data_signer = $(this).data('signer');
+		let last_adlid;
+		Object.keys(data_signer).forEach(function (key) {
+			let row = $(tplRow);
+
+			row.find('.signer-label').html(data_signer[key].name_real);
+			row.find('.signer-url > a').attr('href', data_signer[key].sign_url).html(data_signer[key].sign_url).css('text-transform', 'none');
+
+			tpl.find('#list-signer-urls > tbody').append(row);
+		});
+		tpl.find('#act').val($(this).data('act'));
+		tpl.find('#cmeid').val($(this).data('cmeid'));
+
+		$.confirm({
+			...confirmStyle,
+			boxWidth: '80%',
+			backgroundDismiss: true,
+			title: 'Silakan Pilih Penanda Tangan Dokumen',
+			content: tpl.prop('outerHTML'),
+			buttons: {
+				cancel: {
+					text: 'Tutup',
+					btnClass: 'btn btn-default pull-left',
+					action: function () {
+						return true;
+					},
+				},
+			},
+		});
+	}
+
+	function SignerSubmitHandler () {
+		let act = $('#form-select-signer #act').val();
+		if (act == 'request-esign' && $('select.signer-list option:selected[value=""]').length > 0) {
+			alert('Seluruh Penandatangan Wajib Diisi Jika Ingin Dilakukan Pengajuan E-Sign!');
+			return false;
+		}
+
+		if ($('select.signer-list option:selected[value=""]').length > 0) {
+			if (!confirm('Ada kolom tanda tangan yang belum ditentukan penanda tangannya, apa anda yakin akan lanjut Save Edit?')) {
+				return false;
+			}
+		}
+
+		let formData = new URLSearchParams();
+		let cmeid = $('#form-select-signer #cmeid').val();
+		$('select.signer-list').each(function (i) {
+			let signatureName = $(this).data('signature-name');
+			formData.set(`signature_name_arr[${i}]`, signatureName);
+			formData.set(`signer_id_arr[${i}]`, $(this).find('option:selected').val());
+			formData.set(`signer_name_arr[${i}]`, $(this).find('option:selected').data('esign-name'));
+		});
+
+		switch (act) {
+			case 'edit-only':
+				formData.set('cmeid', cmeid);
+				EditSignerOnly(formData);
+				break;
+			default:
+				RequestEsignCasemix(cmeid, formData);
+				break;
+		}
+	}
+
+	async function EditSignerOnly (formData) {
+		let success, message;
+		Swal.fire ({
+			title: 'Editing Signer<br>[Saving Data]',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		try {
+			await $.ajax({
+				method: 'get',
+				url: 'index.php?mod=e_sign_nh&cmd=apiEditSignerCasemix&'+formData.toString(),
+				dataType: 'json',
+				success: function (res) {
+					success = res.success;
+					if (res.success) {
+						message = `Dokumen-dokumen berhasil ditandatangani!`;
+					} else {
+						message = `Dokumen-dokumen gagal ditandatangani!`;
+					}
+				},
+				error: function (xhr) {
+					success = false;
+					message = xhr.responseText;
+				},
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data';
+		}
+
+		alert(((success) ? 'Berhasil' : 'Gagal')+"\n"+message);
+		Swal.close();
+		window.location.reload();
+	}
+
+	function RequestEsignCasemix (cmeid, formData = null) {
+		Swal.fire ({
+			title: 'Requesting E-Sign<br>[Uploading Data To Provider]',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		let url = 'index.php?mod=e_sign_nh&cmd=requestEsignCasemix&regpid={regpid}&cmeid='+cmeid;
+		if (formData) url += '&'+formData.toString();
+		window.location.assign(url);
+	}
+
+	async function checkStatusDocument() {
+		console.log('START : checkStatusDocument');
+		Swal.fire ({
+			title: 'Requesting E-Sign<br>[Getting Status From Provider]',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+		let success, message;
+		let signer_status_done;
+
+		try {
+			await $.ajax({
+				method: 'get',
+				url: 'index.php',
+				data: { mod: 'e_sign_nh', cmd: 'apiCheckStatusDocument', source: 'casemix', reff_id: $(this).data('cmeid') },
+				dataType: 'json',
+				success: function (data) {
+					success = data.success;
+					message = 'Check Data Status '+(success ? 'Berhasil' : 'Gagal')+' Dilakukan!';
+					signer_status_done = data.data.signer_status_done;
+				},
+				error: function (xhr) {
+					message = xhr.responseText;
+				},
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data';
+		}
+
+		Swal.close();
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message || '',
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 2000,
+		}).then(function () {
+			window.location.reload();
+		});
+
+		console.log('END : checkStatusDocument');
   }
 </script>
 <div class="general-container">
@@ -116,6 +392,8 @@ function do_merge ()
                                 <th width="1%">No</th>
                                 <!--th>Urutan</th-->
                                 <th>Nama File</th>
+                                <th width="10%" {DIS_ESIGN}>E-Sign</th>
+                                <th width="20%" {DIS_ESIGN}>Fungsi</th>
 
                         </Tr>
                 </thead>
@@ -132,6 +410,8 @@ function do_merge ()
                     <th width="%"> NAMA FORMULIR</th>
                     <th width="10%">Mapping URL</th>
                     <th width="13%">Status Pengisian</th>
+										<th width="10%" {DIS_ESIGN}>Butuh E-Sign</th>
+										<th width="10%" {DIS_ESIGN}>Status E-Sign</th>
                     <th width="10%">                FUNGSI</th>
                 </tr>
                         <!-- BEGIN DYNAMIC BLOCK: row -->
@@ -141,11 +421,56 @@ function do_merge ()
                     <td>{VFORM}</td>
                     <td>{VSTATUS_PDF}</td>
                     <td>{VSTATUS}</td>
-                    <td> {VPRINT}&nbsp;
+                    <td>{VBUTUH_ESIGN}</td>
+                    <td align="center">{VSTATUS_ESIGN}</td>
+                    <td>{VPRINT}
                     </td>
                 </tr>
                         <!-- END DYNAMIC BLOCK: row -->
             </table>
     </form>
 </div>
+
+<!-- Silakan Pilih Penanda Tangan Dokumen -->
+<template id="tplSelectSigner">
+	<div id="form-select-signer">
+		<input type="hidden" id="cmeid" />
+		<input type="hidden" id="act" />
+		<div class="padding-10">
+			<table width="100%" id="list-signer" class="typ1 strp">
+				<tbody></tbody>
+			</table>
+		</div>
+	</div>
+</template>
+
+<template id="tplSelectSignerRow">
+	<tr>
+		<td width="40%" align="left" class="signer-listname"></td>
+		<td width="23%" align="left" class="signer-label"></td>
+		<td width="1%">:</td>
+		<td width="46%" align="left">
+			<label class="select signer-option"><i></i></label>
+		</td>
+	</tr>
+</template>
+
+<template id="tplSignerUrl">
+		<div class="padding-10">
+			<table width="100%" id="list-signer-urls" class="typ1 strp">
+				<tbody></tbody>
+			</table>
+		</div>
+</template>
+<!-- end bpjs/kelengkapan_berkas.html -->
+
+<template id="tplSignerUrlRow">
+	<tr>
+		<td width="40%" align="left" class="signer-label"></td>
+		<td width="1%">:</td>
+		<td width="59%" align="left" class="signer-url">
+			<a href="#" onclick="NewWindow(this.href, 'sign-this-document', 800, 700); return false;"></a>
+		</td>
+	</tr>
+</template>
 <!-- end bpjs/kelengkapan_berkas.html -->

@@ -348,6 +348,7 @@ class Nurse extends Modules
             'VPID'  => $rs->fields['pid'],
             'SID' => MYSID,
             'VEMPID'  => $rs->fields['empid'],
+						'VESIGN' => $rs->fields['esign_certified'] == 't' ? '<label style="color: green;">Certified</label>' : '<label style="color: red;">Not Certified</label>',
 						));
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
@@ -596,6 +597,12 @@ class Nurse extends Modules
 		$empid_delete=@intval($this->Q['empid']);
 		$act= $this->Q['act'];
 
+    $esign_name=$this->get_var('esign_name', '', 'txt');
+    $esign_other=$this->get_var('esign_other', '', 'txt');
+    $esign_certified=$this->get_var('esign_certified', 'f', 'txt');
+
+    $email=$this->get_var('email', '', 'txt');
+
 		if($pid == '' && $pid_delete == '')
 		{
 			if ((!$this->P['sex']))
@@ -634,6 +641,14 @@ class Nurse extends Modules
 			$record['tmid'] = $this->get_var('id_tenaga');
 			$record['pid'] = $newpid;
 			$record['fgid'] = $this->get_var('fgid');
+
+      // B: e-Sign
+      $record['esign_name'] = $esign_name;
+      $record['esign_other'] = json_encode(array('data' => $esign_other));
+      $record['esign_certified'] = $esign_certified;
+      // E: e-Sign
+      $record['email'] = $email;
+
 			//unset($record['pid']);
 	  		//insert
 			#echo '<pre>';
@@ -702,6 +717,14 @@ class Nurse extends Modules
 			$record2['modify_id'] = $_SESSION['userdata']->pid;
 			$record['tmid'] = $this->get_var('id_tenaga');
 			$record['fgid'] = $this->get_var('fgid');
+
+      // B: e-Sign
+      $record['esign_name'] = $esign_name;
+      $record['esign_other'] = json_encode(array('data' => $esign_other));
+      $record['esign_certified'] = $esign_certified;
+      // E: e-Sign
+      $record['email'] = $email;
+
 			//$record['modify_time'] = "";
 			//$record2['modify_time'] = "";
 			$sql = "SELECT * FROM person WHERE pid = '$pid' ";
@@ -1632,6 +1655,14 @@ class Nurse extends Modules
 		$rs_jab = $base->dbQuery("SELECT jabatan,jabatan FROM mst_jabatan_pegawai ORDER BY jabatan ASC");
 		$cb_jabatan = $rs_jab->getMenu2('job_function_title', $rs->fields['job_function_title'], true, false, 0, 'class="combobox" id="job_function_title"');
 
+    // B: e-Sign
+    $esign = json_decode($rs->fields['esign_other'], true);
+    $esign_other = isset($esign['data']) ? $esign['data'] : '';
+    $esgin_configs = !empty($this->S['userdata']->esign->configs);
+    $esign_display = $esgin_configs == 't' ? '' : 'display:none;';
+    $esign_uuid = json_decode($rs->fields['esign_uuid']);
+    // E: e-Sign
+
 		$tpl->assign(array(
 					'CB_JABATAN' => $cb_jabatan,			
 					'NURSE_DEPT' => $nurse_dept,
@@ -1700,6 +1731,16 @@ class Nurse extends Modules
 					'VEXPIRE_DATE_RAW' => date('d-m-Y', strtotime($rs->fields['expire_date'])),
 					'VEXPIRE_DATE_STR' => $vexpire_date_str,
 					'VEXPIRE_DATE_STR_RAW' => date('d-m-Y', strtotime($rs->fields['expire_date_str'])),
+
+          // B: e-Sign
+          'VESIGN_NAME' => $rs->fields['esign_name'],
+          'VESIGN_OTHER' => $esign_other === '' ? '' : $esign_other,
+          'VESIGN_DISPLAY' => $esign_display,
+          'VESIGN_CERTIFIED' => $rs->fields['esign_certified'],
+          'VDRIVER' => $this->S['userdata']->esign_configs->driver,
+          'REGISTRATION_URL' => $esign_uuid->registration_url,
+          // E: e-Sign
+          'VEMAIL' => $rs->fields['email'],
 					));
 			
 		}/*}}}*/

@@ -1,0 +1,107 @@
+<!-- begin:konfigurasi_esign.html -->
+
+<script type="text/javascript">
+    function pilih_jenis(vjenis)
+    {
+        if(vjenis=='detail')
+        {
+            document.getElementById('tbl_Detail').style.display = "";
+            document.getElementById('tbl_Json').style.display = "none";
+        }
+        else if(vjenis=='json')
+        {
+            document.getElementById('tbl_Detail').style.display = "none";
+            document.getElementById('tbl_Json').style.display = "";
+        }
+    }
+</script>
+
+<div class="general-container">
+	<form id="form" class="forms" action="?mod=e_sign&cmd=konfigurasi_act" method="POST" style="width:100%;">
+  		<header>Konfigurasi e-Sign</header>
+
+        <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+                <tr>
+                    <td>
+                       <input name="jenis" type="radio" id="jenis" value="detail" onclick="pilih_jenis('detail')" checked> Detail 
+                       <input name="jenis" type="radio" id="jenis" value="json" onclick="pilih_jenis('json')"> JSON
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+  		<div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp" id="tbl_Detail">
+                <!-- BEGIN DYNAMIC BLOCK: row -->   
+                <tr>
+                    <td class="label" width="20%">{VDESC}</td>
+                    <td>
+                        <input type="text" style="width:100%" name="confname[{VNAME}]" id="{VNAME}" value="{VDATA}">
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->   
+            </table>
+            <table width="100%" class="typ1 strp" id="tbl_Json" style="display: none;">
+                <tr>
+                    <td class="label" width="20%">{{JSON}}</td>
+                    <td>
+                        <textarea id="confdata_json" name="confdata_json" rows="8" cols="50">{VDATAJSON}</textarea>
+                    </td>
+                </tr>  
+            </table>
+  		</div>
+        <footer>
+            <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Simpan" onclick="if(!confirm('Pastikan data yang sudah terinput benar. Update Konfigurasi?')) return false;"/>
+        </footer>
+    </form>
+
+    <form class="forms">
+        <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+                <tr>
+                    <th>{{Keterangan Konfigurasi}}</th>
+                </tr>
+                <tr>
+                    <td rowspan="2" class="label" width="15%"><div style="font-weight: bold;">{{PERURI}}</div></td>
+                    <td>
+                        <div style="font-weight: bold;">{{Contoh}} JSON : </div>
+                        <div>
+                        {"esign_reason":"on behalf of RS Teramedik","esign_upload_url":"","esign_channel_id":"RS-TERAMEDIK","esign_secret":"2b8bfda6-df4t-4f7a-b9e7-f5fdg4654779","esign_api_url":"https://apgdev.peruri.co.id:19044/gateway","esign_teratools_base_url":"http://192.168.0.11:5055","esign_uploader_email":"emailtest@email.com","esign_document_expired_in_days":"3","esign_max_order_per_pengajuan": "5"}
+                        </div>
+                    </td>
+                </tr>  
+                <tr>
+                    <td>
+                        <div style="font-weight: bold;">{{Catatan}} : </div>
+                        <div>
+                        1. {{Jika Konfigurasi masih kosong, maka copy dan paste <font style="font-weight: bold;">Contoh JSON</font> diatas ke menu pilihan <font style="font-weight: bold;">JSON</font>, dan lakukan proses simpan.}} <br>
+                        2. {{Sesuaikan kembali pada menu pilihan <font style="font-weight: bold;">Detail</font>, jika sudah sesuai maka lakukan proses simpan.}} <br>
+                        3. ketik <font style="font-weight: bold;">esign_max_order_per_pengajuan = 0</font>, jika maksimum order tidak gunakan (tidak membatasi jumlah order).
+                        </div>
+                    </td>
+                </tr>  
+            </table>
+        </div>
+  	</form>
+
+    <form id="form_download" class="forms" action="?mod=e_sign_download_new_document" method="POST" style="width:100%;">
+        <header>Download Dokumen Baru</header>
+
+        <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp">
+                <tr>
+                    <td>
+                        {{Aksi ini akan men-download dokumen-dokumen terbaru yang belum ter-download.}} <br/>
+                        {{Tanggal dokumen tertandatangan lebih besar dari tanggal dokumen terakhirkali di-download.}}
+                    </td>
+                </tr>  
+            </table>
+        </div>
+
+        <footer>
+            <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Simpan" onclick="if(!confirm('Download Dokumen Terbaru?')) return false;"/>
+        </footer>
+    </form>
+</div>
+<!-- end:konfigurasi_esign.html -->

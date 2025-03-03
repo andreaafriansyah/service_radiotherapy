@@ -1,0 +1,224 @@
+<!-- begin:register_user.html -->
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<style>
+.register-container {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.register-header {
+    background: #2196F3;
+    color: white;
+    padding: 15px;
+    border-radius: 5px 5px 0 0;
+}
+
+.register-header h2 {
+    margin: 0;
+    font-size: 1.5em;
+}
+
+.register-form {
+    padding: 25px;
+    background: #fff;
+    border-radius: 0 0 5px 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    transition: border-color 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #2196F3;
+    outline: none;
+}
+
+.form-control[type="file"] {
+    padding: 8px;
+    background: #f9f9f9;
+}
+
+.register-footer {
+    text-align: right;
+    padding: 20px 0;
+}
+
+.btn-register {
+    padding: 12px 30px;
+    background: #2196F3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.btn-register:hover {
+    background: #1976D2;
+}
+</style>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('#btn-register').on('click', function() {
+            // Validate required fields
+            const email = $('#email_esign').val();
+            const phone = $('#phone_esign').val();
+
+            if (!email) {
+                Swal.fire({
+                    icon: 'error', 
+                    title: 'Validasi Gagal',
+                    text: 'Alamat Email harus diisi',
+                    confirmButtonColor: '#d33'
+                });
+                return;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validasi Gagal', 
+                    text: 'Format Email tidak valid',
+                    confirmButtonColor: '#d33'
+                });
+                return;
+            }
+
+            // Validate phone number is not empty
+            if (!phone) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validasi Gagal',
+                    text: 'Nomor HP harus diisi',
+                    confirmButtonColor: '#d33'
+                });
+                return;
+            }
+
+            // Validate phone number format
+            const phoneRegex = /^0\d+$/;
+            if (!phoneRegex.test(phone)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validasi Gagal',
+                    text: 'Nomor HP harus diawali dengan angka 0',
+                    confirmButtonColor: '#d33'
+                });
+                return;
+            }
+
+            if(!confirm('Pastikan data yang sudah diinput benar. Lanjutkan registrasi?')) {
+                return false;
+            }
+
+            if ('{REGISTRATION_URL}') {
+                NewWindow('{REGISTRATION_URL}', "_blank", "yes");
+                return;
+            }
+
+            // Show loading
+            Swal.fire({
+                title: 'Mohon Tunggu',
+                text: 'Sedang memproses registrasi...',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            $.ajax({
+                url: '?mod=e_sign&cmd=register_user',
+                type: 'POST',
+                data: {
+                    email_esign: email,
+                    phone_esign: phone
+                },
+                dataType: 'json',
+                success: function(response) {
+                    console.log(response);
+                    if(response.status === 'ok') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: 'Registrasi e-Sign berhasil, link registrasi sudah di kirim ke email anda',
+                            confirmButtonColor: '#3085d6'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                window.location.reload();
+                            }
+                        });
+
+                        NewWindow(response.data.data.registration_url, "_blank", "yes");
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal!',
+                            text: response.data.msg,
+                            confirmButtonColor: '#d33'
+                        });
+                    }
+                },
+                error: function() {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Terjadi Kesalahan',
+                        text: 'Silakan coba lagi nanti'
+                    });
+                }
+            });
+        });
+    });
+</script>
+
+<div class="general-container">
+    <div class="register-container">
+        <div class="register-header">
+            <h2>Registrasi e-Sign</h2>
+        </div>
+
+        <div class="register-form">
+            <div class="form-content">
+                <div class="form-group">
+                    <label for="email_esign">Email *</label>
+                    <input type="email" id="email_esign" name="email_esign" value="{EMAIL}" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone_esign">Nomer HP *</label>
+                    <input type="text" id="phone_esign" name="phone_esign" value="{MOBILE_NR}" class="form-control">
+                </div>
+            </div>
+        </div>
+
+        <div class="register-footer">
+            <button type="button" id="btn-register" class="btn-register">
+                Daftar Sekarang
+            </button>
+        </div>
+    </div>
+</div>
+<!-- end:register_user.html -->

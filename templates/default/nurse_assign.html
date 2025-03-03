@@ -1,5 +1,6 @@
 <!-- start nurse_assign.html --> 
 {ERRORMSG}
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
 <script language="JavaScript">
 	function chkform_addform(frm)
 	{		
@@ -33,6 +34,258 @@
 			$('#tipe_perawat').show();
 		}
 	});*/
+
+  function checkEsignCertificate() {
+    if('{VDRIVER}' == 'peruri') {
+      var username = $('#esign_name').val();
+
+      if (!username) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Perhatian!',
+          text: 'Silakan isi Username / Email e-Sign terlebih dahulu'
+        });
+        return false;
+      }
+
+      Swal.fire({
+        title: 'Mohon tunggu...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      $.ajax({
+        type: 'POST',
+        url: '?mod=e_sign&cmd=check_user',
+        data: {
+          esign_name: username
+        },
+        dataType: 'json',
+        success: function(response) {
+          if (response.status === 'ok') {
+            $('#esign_certified').val(true);
+            Swal.fire({
+              icon: 'success',
+              title: 'Berhasil',
+              text: 'Email atau username e-Sign terdaftar / certified'
+            });
+          } else {
+            $('#esign_certified').val(false);
+            Swal.fire({
+              icon: 'error',
+              title: 'Gagal',
+              text: 'Email atau username e-Sign tidak terdaftar / not certified'
+            });
+          }
+        },
+        error: function() {
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal',
+            text: 'Terjadi kesalahan saat memeriksa sertifikat'
+          });
+        }
+      });
+    } else if ('{VDRIVER}' == 'privy') {
+      // Show loading
+      Swal.fire({
+        title: 'Mohon Tunggu',
+        text: 'Sedang memeriksa status...',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      $.ajax({
+        url: '?mod=e_sign&cmd=check_register_status',
+        type: 'POST',
+        data: {
+          check_status: true,
+          pid: '{VPID}'
+        },
+        dataType: 'json',
+        success: function(response) {
+          if (response.status === 'ok' && response.data.data.status === 'registered') {
+            // $('#esign_certified').val(true);
+            Swal.fire({
+              icon: 'success',
+              title: 'Berhasil',
+              text: 'Email atau username e-Sign terdaftar / certified'
+            });
+          } else {
+            // $('#esign_certified').val(false);
+            Swal.fire({
+              icon: 'error',
+              title: 'Gagal',
+              text: 'Email atau username e-Sign tidak terdaftar / not certified'
+            });
+          }
+        },
+        error: function() {
+          Swal.fire({
+            icon: 'error',
+            title: 'Terjadi Kesalahan',
+            text: 'Silakan coba lagi nanti'
+          });
+        }
+      });
+    }
+  }
+
+  function onBoardingEsign() {
+    if('{VDRIVER}' == 'peruri') {
+      var username = $('#esign_name').val();
+
+      if (!username) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Perhatian!',
+          text: 'Silakan isi Username / Email e-Sign terlebih dahulu'
+        });
+        return false;
+      }
+
+      Swal.fire({
+        title: 'Mohon tunggu...',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      $.ajax({
+        type: 'POST',
+        url: '?mod=e_sign&cmd=generate_onboarding_link',
+        data: {
+          esign_name: username
+        },
+        dataType: 'json',
+        success: function(response) {
+          if (response.status === 'ok') {
+            Swal.fire({
+              icon: 'success',
+              title: 'Berhasil!',
+              text: 'Link berhasil dibuat!'
+            });
+            NewWindow(response.data.data.url, "_blank", "yes");
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Gagal!',
+              text: response.msg
+            });
+          }
+        },
+        error: function() {
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal',
+            text: 'Terjadi kesalahan saat generate onboarding link'
+          });
+        }
+      });
+    } else if ('{VDRIVER}' == 'privy') {
+      Swal.fire({
+        title: 'Registrasi e-Sign',
+        html: `
+          <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+            <label for="swal-email" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px);">Email</label>
+            <input id="swal-email" class="swal2-input" style="width: 100%; margin: 0 !important; border: 1px solid #ddd; border-radius: 4px; font-size: clamp(14px, 2vw, 16px);" placeholder="Masukkan email" value="{VEMAIL}">
+          </div>
+          <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+            <label for="swal-phone" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px);">Nomer HP</label>
+            <input id="swal-phone" class="swal2-input" style="width: 100%; margin: 0 !important; border: 1px solid #ddd; border-radius: 4px; font-size: clamp(14px, 2vw, 16px);" placeholder="Masukkan Nomer HP" value="{VMOBILE_NR}">
+
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Submit',
+        confirmButtonColor: '#3085d6',
+        cancelButtonText: 'Batal',
+        cancelButtonColor: '#d33',
+        width: '600px',
+        preConfirm: () => {
+          const email_esign = $('#swal-email').val();
+          const phone_esign = $('#swal-phone').val();
+
+          if (!email_esign || !phone_esign) {
+            Swal.showValidationMessage('Silakan lengkapi semua data');
+            return false;
+          }
+
+          if (!phone_esign.startsWith('0')) {
+            Swal.showValidationMessage('Nomer HP harus diawali dengan angka 0');
+            return false;
+          }
+
+          return {
+            email_esign: email_esign,
+            phone_esign: phone_esign
+          };
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          if (result.value.email_esign === '{VEMAIL}' && result.value.phone_esign === '{VMOBILE_NR}' && '{REGISTRATION_URL}' !== '') {
+            NewWindow('{REGISTRATION_URL}', "_blank", "yes");
+            return;
+          }
+
+          Swal.fire({
+            title: 'Mohon tunggu...',
+            text: 'Sedang memproses registrasi',
+            allowOutsideClick: false,
+            didOpen: () => {
+              Swal.showLoading();
+            }
+          });
+
+          $.ajax({
+            type: 'POST',
+            url: '?mod=e_sign&cmd=register_user',
+            data: {
+              email_esign: result.value.email_esign,
+              phone_esign: result.value.phone_esign,
+              pid: '{VPID}'
+            },
+            dataType: 'json',
+            success: function(response) {
+              console.log(response);
+              if (response.status === 'ok') {
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Berhasil!',
+                  text: 'Registrasi e-Sign berhasil, link registrasi sudah di kirim ke email anda',
+                  confirmButtonColor: '#3085d6'
+                });
+                NewWindow(response.data.data.registration_url, "_blank", "yes");
+              } else {
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Gagal!',
+                  text: response.data.msg,
+                  confirmButtonColor: '#d33'
+                });
+              }
+            },
+            error: function() {
+              Swal.fire({
+                icon: 'error',
+                title: 'Gagal',
+                text: 'Terjadi kesalahan saat melakukan registrasi',
+                confirmButtonColor: '#d33'
+              });
+            }
+          });
+        }
+      });
+    }
+  }
+
 </script>  
 
 <div class="general-container">
@@ -168,6 +421,12 @@
             <span class="float fas fa-calendar-alt append" onClick="return showCalendar('expire_date_str', 'dd-mm-y')"></span>
 				</div>
 			</fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Email}}</label>
+          <input name="email" type="text" id="email" value="{VEMAIL}">
+        </div>
+      </fieldset>
 
 		</div>
 		<header>{ADDR_DESC}</header>
@@ -320,6 +579,29 @@
 				</div>
 			</fieldset>
 		</div>
+
+    <!-- B: e-Sign -->
+    <div style="{VESIGN_DISPLAY}">
+      <header>{{e-Sign}}</header>
+      <div class="padding-10 form-bg">
+        <fieldset class="fth">
+          <div>
+            <label>{{Username / Email}}</label>
+            <input type="text" name="esign_name" id="esign_name" placeholder="e-Sign Username / Email" value="{VESIGN_NAME}" />
+            <button type="button" class="btn btn-success" style="margin-top: 10px; width: 49%;" onclick="checkEsignCertificate()">Check Certificate</button>
+            <button type="button" class="btn btn-primary" style="margin-top: 10px; width: 49%;" onclick="onBoardingEsign()">Registrasi e-Sign</button>
+          </div>
+        </fieldset>
+        <fieldset class="fth">
+          <div>
+            <label>{{Data Lainnya}}</label>
+            <textarea name="esign_other" id="esign_other">{VESIGN_OTHER}</textarea>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+    <!-- E: e-Sign -->
+
 		<header>{DEPT}</header>
 		<div class="padding-10 form-bg">
 			 <ul class="list-compact float-3">
@@ -341,6 +623,7 @@
 		</div>
 		<footer>
 			<input name="pid" type="hidden" id="pid" value="{VPID}">
+      <input name="esign_certified" id="esign_certified" type="hidden" value="{VESIGN_CERTIFIED}">
 			<div class="left">
 				<input class="btn btn-default" name="batal" type="button" id="batal" value="{CANCEL}" onclick="window.history.back();">
 			</div>

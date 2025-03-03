@@ -342,66 +342,32 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 			and b.regpid=f.regpid AND f.pid=g.pid 
 		  
 	";*/
-	$sqlinner = "";
-	$sqlwhere = "";
-	$addgroup = "";
-
-	if ($name_real !=''){
-		$addgroup = "";
-	} 
-
-	if ($pemeriksaan != '' || $pid != '' || $locid != '' || $name_real != '')
-	{
-		$sqlinner .= "LEFT JOIN laboratory_order_chem_detail a on (a.locid = b.locid)
-									LEFT JOIN bill_patient_row x ON (x.bill_id=a.lodid AND x.bphid=4)
-									LEFT JOIN laboratory_param e on (e.lpid = a.lpid)"; 
-		$sqlwhere .= "and a.is_bill is true";
-		$addgroup = " GROUP BY b.regpid, b.locid, b.order_date, b.order_date,
-							    b.finish_date, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real,
-							    f.current_dept_nr, h.status_bill, h.is_closed ,g.notif_wa, b.is_send_wa";
-	}
-
-	$sql = "SELECT b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
-				b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
-				get_department_name(f.current_dept_nr) AS unit, h.status_bill, h.is_closed,g.notif_wa, b.is_send_wa
-				,b.is_sent_to_patient,TO_CHAR(b.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(b.sent_to_patient_user) as user_kirim_pasien 
-			FROM laboratory_order_chem b
-			LEFT JOIN (SELECT a.locid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill
-				FROM laboratory_order_chem_detail a
-				JOIN bill_patient_row b ON a.lodid = b.bill_id AND b.bphid = 4
-				LEFT JOIN bill_patient c ON b.bpid = c.bpid
-				GROUP BY a.locid, c.is_closed, status_bill) h ON b.locid = h.locid
-			$sqlinner, regpatient f, person g,person orr
-			where b.regpid = f.regpid and f.pid = g.pid and b.create_id = orr.pid $sqlwhere
-			AND b.is_finished = 't'";
 	
-	if($no_reg!='') $sql .= " AND f.no_reg = '{$no_reg}'";
-	if ($pid != '')$sql .= " AND g.pid = {$pid}";
-	if ($locid != '')$sql .= " AND b.locid = {$locid}";
-	#if ($name_real != '')$sql .= " AND ((LOWER(g.name_real) LIKE '%%{$name_real}%%') OR (LOWER(f.nama_bebas) LIKE '%%{$name_real}%% ')) ";
-	if ($name_real) $sql .= " AND (LOWER(g.name_real) LIKE LOWER('%$name_real%') OR LOWER(f.nama_bebas) LIKE LOWER('%$name_real%'))";
-	if ($pemeriksaan != '')$sql .= " AND (LOWER(e.lpname) LIKE '%%{$pemeriksaan}%%')";
-	#if (($stgl_order != '') and ($etgl_order != '')) $sql.= " AND DATE(b.order_date) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') group by b.regpid,b.locid,b.order_date, waktu,b.finish_date,  b.is_finished,f.nama_bebas,f.pid,g.name_real,f.current_dept_nr,b.status, g.name_real  ";
-	if (($stgl_order != '') and ($etgl_order != '')) $sql.= " AND DATE(b.order_date) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')";
-	if ($status_bill != 'x') $sql .= " AND COALESCE(h.is_closed, 'f') = '$status_bill'";
+	if($no_reg!='') $addSQL .= " AND f.no_reg = '{$no_reg}'";
+	if ($pid != '')$addSQL .= " AND g.pid = {$pid}";
+	if ($locid != '')$addSQL .= " AND b.locid = {$locid}";
+	#if ($name_real != '')$addSQL .= " AND ((LOWER(g.name_real) LIKE '%%{$name_real}%%') OR (LOWER(f.nama_bebas) LIKE '%%{$name_real}%% ')) ";
+	if ($name_real) $addSQL .= " AND (LOWER(g.name_real) LIKE LOWER('%$name_real%') OR LOWER(f.nama_bebas) LIKE LOWER('%$name_real%'))";
+	if ($pemeriksaan != '')$addSQL .= " AND (LOWER(e.lpname) LIKE '%%{$pemeriksaan}%%')";
+	#if (($stgl_order != '') and ($etgl_order != '')) $addSQL.= " AND DATE(b.order_date) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') group by b.regpid,b.locid,b.order_date, waktu,b.finish_date,  b.is_finished,f.nama_bebas,f.pid,g.name_real,f.current_dept_nr,b.status, g.name_real  ";
+	if (($stgl_order != '') and ($etgl_order != '')) $addSQL.= " AND DATE(b.order_date) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')";
+	if ($status_bill != 'x') $addSQL .= " AND COALESCE(h.is_closed, 'f') = '$status_bill'";
 	if ($is_inp !='')
 	{
 		if ($is_inp == 'z')
-			$sql .= " AND f.current_dept_nr = 18";
+			$addSQL .= " AND f.current_dept_nr = 18";
 		elseif ($is_inp == 't')
-			$sql .= " AND f.is_inpatient = 't'";
+			$addSQL .= " AND f.is_inpatient = 't'";
 		elseif ($is_inp == 'f')
-			$sql .= " AND f.is_inpatient = 'f' AND f.current_dept_nr != 18";
+			$addSQL .= " AND f.is_inpatient = 'f' AND f.current_dept_nr != 18";
 		elseif ($is_inp == 'm')
-					$sql .= "  AND f.current_dept_nr = 27";
+			$addSQL .= "  AND f.current_dept_nr = 27";
 	}
 
 	if($ifirm_id!='')
-		$sql .= " AND f.ifirm_id = '".$ifirm_id."' ";
-
-	if($pid == '0') $pid = '';
-	if($locid == '0') $locid = '';
+		$addSQL .= " AND f.ifirm_id = '".$ifirm_id."' ";
 	
+	/*
 	$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
 	if($sysmex_mode == 't')
 	{
@@ -416,15 +382,10 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 			while(!$rsnotin->EOF)
 			{
 				$pdf_hrefnotin = $this->_get_sysmex_file($rsnotin->fields['pid'], $rsnotin->fields['locid']);
-				//difilter hanya yg ada hasilnya aja
-				//if($pdf_hrefnotin == ""){
 					$ketemunotin++;
 					$addnotin .= $rsnotin->fields['locid'];
 					$addnotin .= ",";
 					$rsnotin->moveNext();
-				/*}else{
-					$rsnotin->moveNext();
-				}*/
 			}
 			$addnotin = rtrim($addnotin, ",");
 			$addnotin .= ") ";
@@ -433,12 +394,42 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 			$sql .= $addnotin;
 		}
 	}
-
-	$sql .= $addgroup;
+	*/
 	
 	$sortby = $this->get_var('sortby');
-	$sql .= ($sortby=='date' || $sortby=='')?" ORDER BY b.order_date desc":' ';
-	$sql .= ($sortby=='nama')?" ORDER BY LOWER(c.name_real)":" ";
+	$addORDER .= ($sortby=='date' || $sortby=='')?" ORDER BY b.order_date desc":' ';
+	$addORDER .= ($sortby=='nama')?" ORDER BY LOWER(c.name_real)":" ";
+
+	$sql = "SELECT b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
+				b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
+				get_department_name(f.current_dept_nr) AS unit, h.status_bill, h.is_closed,g.notif_wa, b.is_send_wa
+				,b.is_sent_to_patient,TO_CHAR(b.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(b.sent_to_patient_user) as user_kirim_pasien 
+        , b.tester_id
+        , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+        , (CASE
+          WHEN bool_and(ay.signer_status = 1) THEN 2
+          WHEN bool_or(ay.signer_status = 1) THEN 1
+          WHEN ax.edid IS NOT NULL THEN 0
+          ELSE -1
+        END) AS esign_status
+			FROM laboratory_order_chem b
+			LEFT JOIN (SELECT a.locid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill
+				FROM laboratory_order_chem_detail a
+				JOIN bill_patient_row b ON a.lodid = b.bill_id AND b.bphid = 4
+				LEFT JOIN bill_patient c ON b.bpid = c.bpid
+				GROUP BY a.locid, c.is_closed, status_bill) h ON b.locid = h.locid
+      INNER JOIN regpatient f ON b.regpid = f.regpid
+      INNER JOIN person g ON f.pid = g.pid
+      INNER JOIN person orr ON b.create_id = orr.pid
+      LEFT JOIN esign_document ax ON b.locid = ax.reff_id AND ax.source = 'laboratorium'
+      LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+      LEFT JOIN person az ON ay.pid = az.pid
+			WHERE 1=1 AND b.is_finished = 't' {$addSQL}
+			GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed
+			{$addORDER}";
+
+	if($pid == '0') $pid = '';
+	if($locid == '0') $locid = '';
 	
 	$link  = "?mod=".$this->get_var('mod');
 	$link .= ($pid!='')?"&pid=$pid":'';
@@ -490,6 +481,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$regpid = $rs->fields['regpid'];
 	$noo = 1; 
 				
+  loadClass('modules.e_sign');
+  $e_s = new e_sign($base, '_dummy');
 	while(!$rs->EOF)
 	{
 		//get sysmex pdf result file when config_rs sysmex_mode='t'
@@ -599,6 +592,9 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 		'ONCLICK'	 =>	$rs->fields['is_finished'] == 't' ? 'onclick="otorisasi(\''.$rs->fields['locid'].'\');return false;"' : '',
                 'DISPSENTTO_PATIENT'    => ($rs->fields['is_sent_to_patient']=='t')?"style='display:none;'":'',
                 'VSTATUS_SENT'          => ($rs->fields['is_sent_to_patient']=='t')?"Hasil Sudah Di Berikan Ke Pasien Pada $jam_kirim_pasien Oleh $user_kirim_pasien":'Hasil Belum Di Berikan Ke Pasien',
+      'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+      'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
+      'VPID' => $rs->fields['pid'],
 		));
 		$tpl->parseConcatDynamic('row');
 		if($pid != $rs->fields['pid'])
@@ -615,6 +611,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	'PID' => $pid,
 	'REGPID' => $regpid,
 	'DISPPIL'	=> $disppil,
+  'RANDOM_ID' => uniqid('',true),
 	));
 
 	$this->tpl = $tpl;

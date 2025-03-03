@@ -5290,7 +5290,51 @@ echo '</pre>';
       'CHKVIEWNORESEPNO'                =>  ($view_noresep=='0') ? 'checked="checked"' : '',
 			'VDISP_MERGE'      => ($this->get_var('is_merge') == 't') ? 'none' : '',
 		));
-		
+
+    // B: E-Sign
+    $addSQL = (!empty($bpid)) ? " AND a.bpid = {$bpid}" : " AND 1=2";
+    $sql = "SELECT a.bpid, b.regpid
+        , json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+        , (CASE
+          WHEN bool_and(ay.signer_status = 1) THEN 2
+          WHEN bool_or(ay.signer_status = 1) THEN 1
+          WHEN ax.edid IS NOT NULL THEN 0
+          ELSE -1
+        END) AS esign_status
+      FROM bill_patient a
+      LEFT JOIN regpatient b ON a.regpid = b.regpid
+      LEFT JOIN esign_document ax ON a.bpid = ax.reff_id AND ax.source = 'patient_bill_{$vg_tipe}_{$ifirm_id_tambahan}'
+      LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+      LEFT JOIN person az ON ay.pid = az.pid
+      WHERE 1=1 {$addSQL}
+      GROUP BY a.bpid, b.regpid, ax.edid";
+    $rs = $base->dbQuery($sql);
+    loadClass('modules.e_sign');
+    $e_s = new e_sign($base, '_dummy');
+    $esign_print = $this->get_var('esign_print', 'f', 'txt');
+    $tpl->assign(array(
+      'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+      'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
+      'VREFF_ID' => $rs->fields['bpid'],
+      'VSOURCE_ESIGN' => "patient_bill_{$vg_tipe}_{$ifirm_id_tambahan}",
+      'RANDOM_ID' => uniqid('',true),
+      'DISP_PRINT' => $esign_print == 't' ? '' : 'hidden',
+      'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
+    ));
+
+    $signature = $this->get_var('signature', array(), 'txt');
+    if (!empty($signature)) {
+      $signature_pid = implode(',', array_column($signature, 'signer_id'));
+      $rs_signer = $base->dbQuery("SELECT pid, name_real FROM person WHERE pid IN ($signature_pid)");
+      $arr_signer = $rs_signer->GetAssoc();
+      foreach ($signature as $k => $v) {
+        $tpl->assign(array(
+          'VSIGNATURE_'.$k.'_NAME_REAL' => $arr_signer[$v['signer_id']],
+        ));
+      }
+    }
+    // E: E-Sign
+
 		$this->tpl = $tpl;
     }/*}}}*/ 
 

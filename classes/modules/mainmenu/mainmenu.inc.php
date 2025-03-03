@@ -434,11 +434,14 @@ $this->tpl->assign(array(
 
     $url_nodejs = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'ip_nodejs'");
 
+		$is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
+
     $tpl->assign(array(
       'RSNAME'              => $rsname,
       'RUNNING_TEXT_HEADER' => $running_text_header,
       'LOGGEDIN_PID'        => $loggedin_pid,
       'URL_NODEJS'          => $url_nodejs,
+			'DISPLAY_ESIGN'       => $is_use_esign_configs === 't' ? '' : 'none',
     ));
 
     $tpl->echoParsedpage();

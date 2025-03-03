@@ -1,0 +1,240 @@
+/* MODAL STYLING */
+.modal.esign {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.modal.esign .modal-content {
+    background-color: #fefefe;
+    margin: 2% auto;
+    padding: 0;
+    border: 1px solid #e0e0e0;
+    width: 90%;
+    max-width: 1200px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.modal.esign .modal-header {
+    position: relative;
+    padding: 20px 25px;
+    border-bottom: 1px solid #eee;
+    background-color: #f8f9fa;
+    border-radius: 12px 12px 0 0;
+}
+
+.modal.esign .modal-title {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.modal.esign .modal-body {
+    padding: 25px;
+}
+
+.modal.esign .close {
+    position: absolute;
+    right: 25px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.modal.esign .close:hover {
+    color: #333;
+}
+
+.modal.esign .logo-right-container {
+    text-align: right;
+    margin-top: 10px;
+}
+
+.modal.esign .logo-right {
+    height: 40px;
+}
+
+.modal.esign .btn-esign {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 8px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+.modal.esign .btn-esign:hover {
+    background: #0b5ed7;
+}
+
+.modal.esign .btn-esign.danger {
+    background: #dc3545;
+}
+
+.modal.esign .btn-esign.danger:hover {
+    background: #bb2d3b;
+}
+
+.modal.esign .esign-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 20px 0 0;
+    border-top: 1px solid #eee;
+}
+
+.modal.esign .loading {
+    display: none;
+    text-align: center;
+    padding: 20px;
+}
+
+.modal.esign .loader {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #0a5fb3;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* SEARCH STYLING */
+#search-table {
+    width: 40%;
+    padding: 8px 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+/* TABULATOR CUSTOM STYLING */
+.tabulator {
+    border: 1px solid #e0e0e0;
+    background-color: #fff;
+    margin: 15px 0;
+    font-family: inherit;
+}
+
+.tabulator .tabulator-header {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    padding: 8px 0;
+}
+
+.tabulator .tabulator-header .tabulator-col {
+    background-color: #f8f9fa;
+    border-right: 1px solid #dee2e6;
+    padding: 12px 15px;
+}
+
+.tabulator .tabulator-header .tabulator-col-content {
+    padding: 0;
+    font-weight: 600;
+    color: #333;
+}
+
+.tabulator .tabulator-tableholder {
+    overflow-x: auto;
+    background-color: #ffffff;
+}
+
+.tabulator .tabulator-row {
+    border-bottom: 1px solid #eee;
+    background-color: #fff;
+}
+
+.tabulator .tabulator-row.tabulator-row-even {
+    background-color: #f9f9f9;
+}
+
+.tabulator .tabulator-row .tabulator-cell {
+    padding: 12px 15px;
+    border-right: none;
+    vertical-align: middle;
+}
+
+.tabulator .tabulator-footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    padding: 12px;
+}
+
+.tabulator .tabulator-page {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    margin: 0 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tabulator .tabulator-page.active {
+    background-color: #0d6efd;
+    color: white;
+    border-color: #0d6efd;
+}
+
+.tabulator .tabulator-page:not(.active):hover {
+    background-color: #f8f9fa;
+    border-color: #0d6efd;
+}
+
+.tabulator-placeholder {
+    background-color: #fff !important;
+    padding: 20px !important;
+    color: #666 !important;
+    text-align: center;
+    font-style: italic;
+}
+
+.modal.esign .btn-action {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    text-decoration: none;
+    display: inline-block;
+    transition: background-color 0.2s;
+}
+
+.modal.esign .btn-action:hover {
+    background: #0b5ed7;
+}
+
+.modal.esign .table-responsive {
+    margin: -10px -15px;
+    padding: 0 15px;
+    overflow-x: auto;
+}
+
+/* BADGE STYLING */
+.esign-notification {
+    position: relative;
+}

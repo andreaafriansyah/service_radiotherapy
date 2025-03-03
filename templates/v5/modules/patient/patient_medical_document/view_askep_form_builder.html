@@ -1,8 +1,37 @@
 <!-- START: view_askep_form_builder -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
 <style>
 .fb-render {
   margin: auto;
   /* max-width: 1280px */
+}
+#list-signer tbody tr {
+  border-bottom: 1px solid #ddd !important;
+}
+#list-signer tbody tr td {
+  padding: 8px 0px;
+}
+.select2-results__option:not([id]) {
+  min-height: 30.5px;
+}
+.select2-selection.select2-selection--single {
+  height: 32px;
+}
+[hidden] {
+  display: none !important;
+}
+#row-signer-container {
+  margin-bottom: 0px;
+  border-top: 3px solid #3276B1 !important;
+  border-right: 5px solid #9cb4c5 !important;
+}
+#row-signer td {
+  padding: 5px 8px;
+}
+.swal2-input {
+  text-align: center;
+  font-size: 2.5em;
 }
 </style>
 	<script>
@@ -65,6 +94,21 @@ $(document).ready(function() {
 												<h2>{{Fill Askep Form}}</h2>
 											</header>
 
+                      <section class="alert alert-info padding-10" id="row-signer-container">
+                        <h6>{{E-Sign Signer}}</h6>
+                        <table id="row-signer" border="1">
+                          <thead>
+                            <tr>
+                              <th width="5%">No</th>
+                              <th width="15%">Signature</th>
+                              <th width="40%">Penandatangan</th>
+                              <th width="15%">Status</th>
+                              <th width="25%">Fungsi</th>
+                            </tr>
+                          </thead>
+                        </table>
+                      </section>
+
 <div id="fb" class="fb-render">
 
 {DATA}
@@ -76,6 +120,9 @@ $(document).ready(function() {
 											<input class="form-control" type="hidden" myid="check_cara" name="pid" value="{PID}">
 											<input class="form-control" type="hidden" myid="check_cara" name="regpid" value="{REGPID}">
 											<input class="form-control" type="hidden" myid="check_cara" name="regnum" value="{regnum}">
+                      <input class="form-control" type="hidden" id="is_use_esign_configs" value="{IS_USE_ESIGN_CONFIGS}">
+                      <input class="form-control" type="hidden" id="esign_driver" value="{ESIGN_DRIVER}">
+                      <input class="form-control" type="hidden" myid="check_cara" name="user_id" value="{VUSER_ID}">
 											<input id="save_draft" class="btn btn-primary" type="button"
 												onClick="AskepForm.saveAskep('draft', '{caller}');" 
 												value=" Save Draft "> </input>
@@ -95,6 +142,8 @@ $(document).ready(function() {
 												Butuh Verifikasi DPJP
 											</input>
 
+                      <input id="edit_signer" name="edit_signer" class="btn" type="button" value="Edit Signer" data-act="edit-only" {DISP_REQUEST_ESIGN} />
+                      <input id="request_esign" name="request_esign" class="btn" type="button" value="Request E-Sign" data-act="request-esign" data-is-request-esign="{IS_REQUEST_ESIGN}" {DISP_REQUEST_ESIGN} />
 
 										</div>
 									</ul>
@@ -327,6 +376,56 @@ $(document).ready(function() {
   </div>
 </template>
 
+<template id="tplSelectSigner">
+  <div class="modal-body">
+    <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
+      <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+      <div class="padding-10">
+        <table width="100%" id="list-signer" class="typ1 strp">
+          <tbody></tbody>
+        </table>
+      </div>
+      <footer>
+        <input type="hidden" id="act" />
+        <button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+        <button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+      </footer>
+    </div>
+  </div>
+</template>
+
+<template id="tplSelectSignerRow">
+  <tr>
+    <td width="33%" align="left" class="signer-label"></td>
+    <td width="1%">:</td>
+    <td width="66%" align="left">
+      <label class="select signer-option"><i></i></label>
+    </td>
+  </tr>
+</template>
+
+<template id="data_signer">{DATA_SIGNER}</template>
+
+<div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content"></div>
+  </div>
+</div>
+
+<template id="tplModalLoading">
+  <center>
+    <div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+  </center>
+</template>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-body"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 var _PATH = '{RELPATH}';
 var myrnd='{RND}';
@@ -437,5 +536,8 @@ function showHistory(Url) {
 
 </script>
 
+<script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
 <script src="{RELPATH}/modules/patient/patient_medical_document/myaskep_form.js?rnd={RND}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <!-- END: view_askep_form_builder -->

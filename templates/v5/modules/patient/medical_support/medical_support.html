@@ -1,4 +1,6 @@
 <!-- Bread crumb is created dynamically -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
 
 <div class="row padding-10">
 
@@ -161,6 +163,7 @@
 													<th>{{Parameter}}</th>
 													<th>{{Konfirmasi Oleh}}</th>
 													<th>{{Konfirmasi UPJ / Kasir}}</th>
+                          <th>{{E-Sign}}</th>
 													<th>&nbsp;</th>
 												</tr>
 											</thead>
@@ -200,6 +203,7 @@
 													<th>{{Konfirmasi Oleh}}</th>
 													<th>{{Tgl. Dilaksanakan}}</th>
 													<th>{{Konfirmasi UPJ}}</th>
+                          <th>{{E-Sign}}</th>
 													<th>&nbsp;</th>
 												</tr>
 											</thead>
@@ -690,15 +694,107 @@
 	</a>
 </template>
 
+<template id="tplSelectSigner">
+  <div class="modal-body">
+    <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
+      <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+      <div class="padding-10">
+        <table width="100%" id="list-signer" class="typ1 strp">
+          <tbody></tbody>
+        </table>
+      </div>
+      <footer>
+        <input type="hidden" id="act" value="request-esign" />
+        <input type="hidden" id="source" />
+        <input type="hidden" id="reff_id" />
+        <button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+        <button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+      </footer>
+    </div>
+  </div>
+</template>
+
+<template id="tplSelectSignerRow">
+  <tr>
+    <td width="33%" align="left" class="signer-name"></td>
+    <td width="1%">:</td>
+    <td width="66%" align="left">
+      <label class="select signer-option"><i></i></label>
+    </td>
+  </tr>
+</template>
+
+<template id="tplBtnEsignRequest">
+  <a class="btn btn-default btn-sm" id="btnEsignRequest" title="Request E-Sign">
+    <i class="fa fa-upload"></i>
+  </a>
+</template>
+
+<template id="tplBtnEsignSign">
+  <a class="btn btn-default btn-sm" id="btnEsignSign" title="E-Sign This Document">
+    <i class="fa fa-pencil-square"></i>
+  </a>
+  </a>
+</template>
+
+<template id="tplBtnEsignCheckStatus">
+  <a class="btn btn-default btn-sm" id="btnEsignCheckStatus" title="E-Sign Check Status">
+    <i class="fa fa-refresh"></i>
+  </a>
+</template>
+
+<template id="tplBtnEsignDoc">
+  <a class="btn btn-default btn-sm" id="btnEsignDoc" title="Dokumen E-Sign">
+    <i class="fa fa-file-o"></i>
+  </a>
+</template>
+
+<template id="tplSignDocument">
+  <div class="modal-body">
+    <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form">
+      <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+      <div class="padding-10">
+        <table width="100%" id="list-signer-urls" class="typ1 strp">
+          <tbody></tbody>
+        </table>
+      </div>
+      <footer>
+        <button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+      </footer>
+    </div>
+  </div>
+</template>
+
+<template id="tplSignDocumentRow">
+  <tr>
+    <td width="40%" align="left" class="signer-name"></td>
+    <td width="1%">:</td>
+    <td width="59%" align="left" class="signer-url">
+      <input type="hidden" id="signer_name_real" />
+      <input type="hidden" id="signer_id" />
+      <input type="hidden" id="sign_url" />
+      <label class="btn btn-primary badge btn-esign-sign-this-document" title="Tanda Tangani Dokumen Ini">
+        Tanda Tangani
+      </label>
+      <label class="btn btn-primary badge btn-esign-input-otp-today" title="Input OTP Hari Ini">
+        Input OTP
+      </label>
+    </td>
+  </tr>
+</template>
+
 <!-- MODAL TEMPLATE LOADING -->
 <template id="tplModalLoading">
 	<center>
-		<div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80""></i></div>
+		<div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
 	</center>
 </template>
 
 <!-- LOAD JS FILE -->
+<script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
 <script src="{RELPATH}/modules/patient/medical_support/medical_support.js?v={RANDOM_ID}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <style type="text/css">
 .custom-dialog {
   position:absolute;
@@ -731,6 +827,19 @@
   bottom:0;
   left:0;
   right:0;
+}
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+.signer-url > .btn {
+  padding: 2px 4px;
+}
+.swal2-input {
+  text-align: center;
+  font-size: 2.5em;
 }
 </style>
 <!-- end row -->

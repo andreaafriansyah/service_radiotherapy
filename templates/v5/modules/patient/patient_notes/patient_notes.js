@@ -119,7 +119,7 @@ var PatientNotes = {
     var tplData, tplPatientNotes, tplFormSOAP, tplPlainSOAP
         , tplCategorizeSOAP, tplModalDiagnosis, tplLocalize, tplRightBlockLab
         , tplModalAlergi, tplAddSOAP, tplAddDocument, tplBtnChooseDoc, tplVerif, tplInfoVerif, tplAllDataSoap
-        , tplBtnViewDoc, tplBtnPrnDoc, tplBtnPdfDoc, tplBtnDelDoc, tplBtnUpStat, tplWarningTempData
+        , tplBtnViewDoc, tplBtnPrnDoc, tplBtnPdfDoc, tplBtnDelDoc, tplBtnEsignDoc, tplBtnUpStat, tplWarningTempData
         , tplDeletedTempData, tplPermissionDenied, tplMissmatchPidRegpid, tplModalLoading, tplBtnVerifDPJP
         , tplContentMPP, tplAllResumeMPP;
   },
@@ -3856,6 +3856,14 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       });
     }
 
+    $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', function () {
+      var pid = $(this).attr('data-pid'),
+      regpid = $(this).attr('data-regpid'),
+      regnum = $(this).attr('data-regnum'),
+      adlid = $(this).attr('data-adlid');
+      popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='+regpid+'&source=form_builder&reff_id='+adlid);
+    });
+
   }, // End initEvent
 
   setValueSOAP: function(id, kategori, data) {
@@ -4668,44 +4676,59 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             tpl6 = $.parseHTML(tplBtnCopyDoc.innerHTML.trim());
             tpl6 = $(tpl6).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
 
+            tpl7 = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
+            tpl7 = $(tpl7).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid});
+
             //console.log(arr[6] + ' => ' + url);
+
+            tpl = '';
+            // if (row[9] != -1) {
+            if (row[9] == 2) {
+              tpl += tpl7[0].outerHTML;
+              tpl2.hide();
+            }
+
            if (is_upload == 't') 
 						{
 							if (is_final == 't')
-								tpl =  tpl5[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+								tpl +=  tpl5[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
 							else
-								tpl = tpl5[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+								tpl += tpl5[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
 						} 
 						else if (is_scan == 'f' && is_form_builder == 'f')
             {
               if (is_final == 't')
-                tpl = tpl1[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+                tpl += tpl1[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
               else
-                tpl = tpl1[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+                tpl += tpl1[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
             }
             else if (is_scan == 't' || is_form_builder == 't')
             {
               if (is_final == 't')
-                tpl = tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+                tpl += tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
               else
-                tpl = tpl2[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+                tpl += tpl2[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
             }
             else
             {
               if (is_final == 't')
-                tpl = tpl1[0].outerHTML + tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl4[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
               else
-                tpl = tpl1[0].outerHTML + tpl2[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
+                tpl += tpl1[0].outerHTML + tpl2[0].outerHTML + tpl6[0].outerHTML + tpl3[0].outerHTML;
             }
 
             return tpl;
           },
 
-          "targets": [8]
+          "targets": [10]
         },
 
         // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
-        { className: "text-center", "targets": [1, 4, 5, 6, 7] }
+        { className: "text-center", "targets": [1, 4, 5, 6, 7, 8] },
+        {
+          "targets": [8],
+          "visible": $('#is_use_esign_configs').val() == 't',
+        },
       ]
     });
   },
@@ -5311,6 +5334,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       async   : false,
       cache   : false
     });
+		window.location.reload();
   },
 
   copyDocument: function (pid, regpid, regnum, alid, adlid, resume = false) {

@@ -344,6 +344,209 @@ var PatientProfile = {
     NewWindow(`index.php?mod=patient_popup&cmd=viewDetailStatusIntegrasi&pid=${pid}`, "detailStatusIntegrasi", 600, 500, "no");
   }
 
+  checkEsign: function(e) {
+    if (_DRIVER === 'peruri') {
+      const username = $('#esign_name').val();
+
+      if (!username) {
+        showAlert('warning', 'Perhatian!', 'Silakan edit identitas dan isi email terlebih dahulu');
+        return false;
+      }
+
+      showLoadingAlert();
+
+      checkEsignCertificate(username)
+        .then(response => {
+          if (response.status === 'ok') {
+            showAlert('success', 'Berhasil', 'Email atau username e-Sign terdaftar / certified');
+          } else {
+            showSignUpPrompt(username);
+          }
+        })
+        .catch(() => {
+          showAlert('error', 'Gagal', 'Terjadi kesalahan saat memeriksa sertifikat');
+        });
+
+      function checkEsignCertificate(username) {
+        return $.ajax({
+          type: 'POST',
+          url: _PATH+'/modules/patient/patient_profile/index.php?cmd=apiCheckCertificateEsign',
+          data: { esign_name: username },
+          dataType: 'json'
+        });
+      }
+
+      function generateOnboardingLink(username) {
+        return $.ajax({
+          type: 'POST',
+          url: _PATH+'/modules/patient/patient_profile/index.php?cmd=apiGenerateOnboardingLink',
+          data: { esign_name: username },
+          dataType: 'json'
+        });
+      }
+
+      function showAlert(icon, title, text, options = {}) {
+        return Swal.fire({
+          icon,
+          title,
+          text,
+          ...options
+        });
+      }
+
+      function showLoadingAlert() {
+        return Swal.fire({
+          title: 'Mohon tunggu...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+      }
+
+      function showSignUpPrompt(username) {
+        showAlert('warning', 'Perhatian!', 'Email atau username e-Sign tidak terdaftar / not certified', {
+          showCancelButton: true,
+          confirmButtonText: 'Sign Up e-Sign',
+          cancelButtonText: 'Cancel',
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            showLoadingAlert();
+
+            generateOnboardingLink(username)
+              .then(response => {
+                if (response.status === 'ok') {
+                  showAlert('success', 'Berhasil', 'Link pendaftaran e-Sign telah dikirim ke email Anda');
+                  NewWindow(response.data.data.url, "_blank", "yes");
+                } else {
+                  showAlert('error', 'Gagal', response.msg);
+                }
+              })
+              .catch(() => {
+                showAlert('error', 'Gagal', 'Terjadi kesalahan saat generate link pendaftaran');
+              });
+          }
+        });
+      }
+    } else if (_DRIVER === 'privy') {
+      const email = $('#esign_email').val();
+      const phone = $('#esign_phone').val();
+
+      if (!email || !phone) {
+        showAlert('warning', 'Perhatian!', 'Silakan lengkapi email dan nomor telepon terlebih dahulu di halaman edit identitas');
+        return false;
+      }
+
+      if (!phone.startsWith('0')) {
+        showAlert('warning', 'Perhatian!', 'Nomor telepon harus diawali dengan angka 0');
+        return false;
+      }
+
+      showLoadingAlert();
+
+      checkPrivyRegistrationStatus()
+        .then(response => {
+          if (response.status === 'ok' && response.data.data.status === 'registered') {
+            showAlert('success', 'Berhasil', 'Email atau username e-Sign terdaftar / certified');
+          } else {
+            if (_REGISTRATION_URL) {
+              showAlert('info', 'Pendaftaran e-Sign', `Akun anda sudah terdaftar di ${_DRIVER}, sedang dalam proses / belum selesai registrasi. Jika ingin melihat status registrasi silahkan klik tombol dibawah ini`, {
+                confirmButtonText: 'Link Registrasi',
+                preConfirm: () => {
+                  NewWindow(_REGISTRATION_URL, "_blank", "yes");
+                }
+              });
+            } else {
+              showPrivySignUpPrompt();
+            }
+          }
+        })
+        .catch(() => {
+          showAlert('error', 'Gagal', 'Terjadi kesalahan saat memeriksa status registrasi');
+        });
+
+      function checkPrivyRegistrationStatus() {
+        return $.ajax({
+          type: 'POST',
+          url: 'index.php?mod=e_sign&cmd=check_register_status',
+          data: {
+            check_status: true,
+            pid: _PID
+          },
+          dataType: 'json'
+        });
+      }
+
+      function registerPrivyUser() {
+        return $.ajax({
+          type: 'POST',
+          url: 'index.php?mod=e_sign&cmd=register_user',
+          data: {
+            email_esign: email,
+            phone_esign: phone,
+            pid: _PID
+          },
+          dataType: 'json'
+        });
+      }
+
+      function showAlert(icon, title, text, options = {}) {
+        return Swal.fire({
+          icon,
+          title,
+          text,
+          ...options
+        });
+      }
+
+      function showLoadingAlert() {
+        return Swal.fire({
+          title: 'Mohon tunggu...',
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+      }
+
+      function showPrivySignUpPrompt() {
+        showAlert('warning', 'Perhatian!', 'Email atau username e-Sign tidak terdaftar / not certified', {
+          showCancelButton: true,
+          confirmButtonText: 'Sign Up e-Sign',
+          cancelButtonText: 'Cancel',
+          confirmButtonColor: "#3085d6",
+          cancelButtonColor: "#d33",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            showLoadingAlert();
+
+            registerPrivyUser()
+              .then(response => {
+                if (response.status === 'ok') {
+                  showAlert('success', 'Berhasil', 'Registrasi user e-Sign berhasil').then(() => {
+                    window.location.reload();
+                  });
+                  NewWindow(response.data.data.registration_url, "_blank", "yes");
+                } else {
+                  showAlert('error', 'Gagal', response.msg);
+                }
+              })
+              .catch(() => {
+                showAlert('error', 'Gagal', 'Terjadi kesalahan saat registrasi user');
+              });
+          }
+        });
+      }
+    }
+  },
+
+  checkEsignRelation: function(e) { // fungsi ini untuk register e-sign keluarga pasien
+    if (_DRIVER === 'privy') {
+      NewWindow('index.php?mod=e_sign_nh&cmd=redirect_register_user_relation&pid='+_PID+'&'+_SID, "_blank", "yes");
+    }
+  }
 };
 
 $(document).ready(function() {

@@ -43,19 +43,18 @@
           $where = 'b.regpid=?';
           $param = intval($regpid);
         }
-        $sql = "SELECT a.photo,a.pid FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
+        $sql = "SELECT a.photo,a.pid,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
         $rs = $base->db->Execute($sql, array($param));
         $photo = $this->show_person_photo($rs->fields['pid'],$rs->fields['photo'],50,50);
         $pid = $rs->fields['pid'];
       }
       else //gunakan pid sbg base
       {
-        $sql = "SELECT a.photo,a.pid,b.no_reg FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
+        $sql = "SELECT a.photo,a.pid,b.no_reg,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
         $rs = $base->db->Execute($sql, array($pid));
         $regnum = $rs->fields['no_reg'];
         $photo = $this->show_person_photo($pid,$rs->fields['photo'],50,50);
       }
-      
 
       $tpl = $base->_get_tpl('modules/patient/patient_profile/patient_profile.html');
 
@@ -63,6 +62,10 @@
       $last_regpid = intval($base->db->Getone($sql, array($pid)));
 
       $reg_status = $base->dbGetOne("SELECT reg_status FROM regpatient WHERE reg_status = 'dead' AND pid = ".$pid);
+			$is_use_esign_configs = !empty($this->S['userdata']->esign_configs);
+      $email = $rs->fields['email'] ? $rs->fields['email'] : '';
+      $mobile_nr = $rs->fields['mobile_nr'] ? $rs->fields['mobile_nr'] : '';
+      $esign_uuid = json_decode($rs->fields['esign_uuid']);
     
       $jwt = create_token(null,600);
 			$tpl->assign(array(
@@ -77,6 +80,11 @@
         'NAV'     => _getNav($base, $pid, $regnum, $jwt, $regpid),
         'hide_pasien_luar' => $pid == 0 ? 'hidden' : '',
         'DISP_BTN_DEAD' => !$reg_status ? 'hidden' : '',
+        'ESIGN_NAME' => $email,
+        'ESIGN_EMAIL' => $rs->fields['email'],
+        'ESIGN_PHONE' => $rs->fields['mobile_nr1'],
+        'IS_USE_ESIGN_CONFIGS' => $is_use_esign_configs == 't' ? '' : 'hidden',
+        'VDRIVER' => $this->S['userdata']->esign_configs->driver,
         'SID'     => MYSID
 			));
 
@@ -102,6 +110,10 @@
       echo "<script>
               var _PID = ".$pid.";
               var _LAST_REGPID = ".$last_regpid.";
+              var _DRIVER = '".$this->S['userdata']->esign_configs->driver."';
+              var _EMAIL = '".$email."';
+              var _MOBILE_NR = '".$mobile_nr."';
+              var _REGISTRATION_URL = '".$esign_uuid->registration_url."';
               var _SID = '".MYSID."';
             </script>";
 
@@ -910,6 +922,60 @@
 
       $tpl->echoParsedPage();
     } /*}}}*/
+
+    function sub_apiCheckCertificateEsign(&$base)
+    {
+      loadClass('esign');
+      $this->cfg = json_decode($base->dbGetOne("SELECT data FROM configs_rs WHERE confname='esign_configs'"));
+
+      $es = new esign('peruri', $this->cfg);
+      $cek = $es->check_user($this->get_var('esign_name'));
+        if($cek['status']=='ok')
+        {
+            $ret = array(
+                'status' => 'ok',
+                'msg'    => 'User ditemukan',
+                'data'   => $cek['data']
+            );
+        }
+        else
+        {
+            $ret = array(
+                'status' => 'error',
+                'msg'    => $cek['msg']
+            );
+        }
+
+        echo json_encode($ret);
+        exit;
+    } /*}}}*/
+
+    function sub_apiGenerateOnboardingLink(&$base)
+    {
+      loadClass('esign');
+      $this->cfg = json_decode($base->dbGetOne("SELECT data FROM configs_rs WHERE confname='esign_configs'"));
+
+      $es = new esign('peruri', $this->cfg);
+      $cek = $es->generate_onboarding_link($this->get_var('esign_name'));
+        if($cek['status']=='ok')
+        {
+            $ret = array(
+                'status' => 'ok',
+                'msg'    => 'Berhasil generate onboarding link',
+                'data'   => $cek['data']
+            );
+        }
+        else
+        {
+            $ret = array(
+                'status' => 'error',
+                'msg'    => $cek['msg']->resultDesc
+            );
+        }
+
+        echo json_encode($ret);
+        exit;
+    }
 	}
 
 	auto_exec(__FILE__);
