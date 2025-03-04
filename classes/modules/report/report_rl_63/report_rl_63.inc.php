@@ -232,6 +232,7 @@ class Report_rl_63 extends Modules
 
   function sub_indikator_pelayanan($base)
   {
+      $base->db->debug=true;
       $tpl = $base->_get_tpl("rl_63_indikator_pelayanan.html");
       $month = $this->get_var('month', '', 'int');
       $year = $this->get_var('year', date('Y'), 'int');
@@ -295,6 +296,8 @@ class Report_rl_63 extends Modules
 
           $end_of_the_day = mktime(0, 0, 0, $month ? $month + 1 : 1, 0, $year);
           $intervalDay = $next_of_the_day = $jmlPasien = $jmlPasienKeluar = $jmlPasienKeluarHidup = $jmlPasienMatiKurang48 = $jmlPasienMatiLebih48 = 0;
+          $SDate = $month ? "$year-$month-01" : "$year-01-01";
+          $EDate = $month ? date("Y-m-t", strtotime($SDate)) : "$year-12-31";
           while($next_of_the_day < $end_of_the_day) {			
               $next_of_the_day = mktime(0, 0, 0, $month ? $month : 1, 1 + $intervalDay, $year);
               $theDay	= date('Y-m-d', $next_of_the_day);
@@ -309,6 +312,11 @@ class Report_rl_63 extends Modules
                       JOIN hotel_bed b ON a.current_bed_nr = b.hbid
                       JOIN hotel_room c ON b.hrid = c.hrid
                       WHERE a.is_inpatient = true AND c.hrid IN ($hrid)";
+              if (!$month) {
+                $sql .= " AND DATE(a.reg_date) >= '$SDate' AND DATE(a.discharge_date) <= '$EDate'";
+              }else{
+                $sql .= " AND '$theDay' BETWEEN DATE(a.reg_date) AND DATE(a.discharge_date)";
+              }
               $rs = $base->dbQuery($sql);
           
               $jmlPasienLamaPerDay = $rs->fields['jmlPasienLamaPerDay'];
