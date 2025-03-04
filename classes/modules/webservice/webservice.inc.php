@@ -18569,6 +18569,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         $this->info_rs($base, $tpl);
         $dp = New DateParse;
         $regpid = $this->get_var('regpid');
+				$is_merge = $this->get_var('is_merge', 'f', 'txt') == 't';
         $sql_reg = "SELECT a.pid, (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS nama_pasien,
                       UPPER(CASE WHEN a.pid = 0 THEN '' ELSE ', ' || b.title END) AS title, a.doctor_id,
                       (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE b.sex END) AS sex, a.is_inpatient, a.reg_date,
@@ -18652,7 +18653,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
                   $tpl->assign($key,$value);
                 }
                 $tpl->assign(array(
-									    'ALERTDATA' => "alert('Sudah ada aksi simpan oleh bagian casemix, data tidak lagi mengambil ke resume modul pasien')",
+									    'ALERTDATA' => ($is_merge) ? '' :  "alert('Sudah ada aksi simpan oleh bagian casemix, data tidak lagi mengambil ke resume modul pasien')",
 											'DISP_TARIK' => '',
 											'BCI' => ($data->paraf_doctor == '{paraf_doctor}') ? '<!--' : '',
                       'ECI' => ($data->paraf_doctor == '{paraf_doctor}') ? '-->' : '',
@@ -18884,7 +18885,8 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
             'RSWEBSITE'         => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'website'"),
             'RSLOGO'            => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'report_image'"),
             'SID'               => MYSID,
-            'DISP_MERGE'    => $this->get_var('is_merge')=='t' ? 'none' : '',
+            'DISP_MERGE'    => $is_merge ? 'none' : '',
+            'HIDE_IS_MERGE'    => $is_merge ? 'hidden' : '',
             'VISI_FILE'         => $this->_list_all_pdf($base,$no_sep),
             'IS_MERGE'          => $this->get_var('is_merge'),
         ));
