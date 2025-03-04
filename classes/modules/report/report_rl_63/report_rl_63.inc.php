@@ -232,7 +232,7 @@ class Report_rl_63 extends Modules
 
   function sub_indikator_pelayanan($base)
   {
-      $base->db->debug=true;
+      // $base->db->debug=true;
       $tpl = $base->_get_tpl("rl_63_indikator_pelayanan.html");
       $month = $this->get_var('month', '', 'int');
       $year = $this->get_var('year', date('Y'), 'int');
