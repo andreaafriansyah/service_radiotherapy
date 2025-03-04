@@ -288,6 +288,7 @@ function autosize(){
               <div class="jarviswidget" id="soap-content">
 
                 <input type="hidden" name="def_soap" id="def_soap" value="{DEF_SOAP}">
+								<input type="hidden" name="is_use_esign_configs" id="is_use_esign_configs" value="{IS_USE_ESIGN_CONFIGS}">
                 <div class="widget-body">
                   <ul id="patient_notes_tab" class="nav nav-tabs tabs-pull-left font-xs">
                     <li style="display: {hide_askep}" class="{act_askep}">
@@ -334,6 +335,8 @@ function autosize(){
                               <th style="text-align: center;">{{User Input}}</th>
                               <th style="text-align: center;">{{Verifikasi}}</th>
                               <th style="text-align: center;">{{Status}}</th>
+															<th style="text-align: center;">{{E-Sign}}</th>
+                              <th style="text-align: center;"></th>
                               <th style="text-align: center;"></th>
                             </tr>
                           </thead>
@@ -1913,6 +1916,12 @@ function autosize(){
 <template id="tplBtnCopyDoc">
   <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="btnCopyDocResume" title="Copy Dokumen">
     <i class="fa fa-files-o"></i>
+  </a>
+</template>
+
+<template id="tplBtnEsignDoc">
+  <a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="btnEsignDoc" title="Dokumen E-Sign">
+    <i class="fa fa-file-o"></i>
   </a>
 </template>
 

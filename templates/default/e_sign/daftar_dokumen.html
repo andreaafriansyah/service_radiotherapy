@@ -1,0 +1,162 @@
+<!-- begin:daftar_pengajuan.html -->
+
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+    form fieldset {
+        min-height: 57px;
+    }
+
+    .select2-results__option:not([id]) {
+        min-height: 12.8px;
+    }
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+
+<script>
+    $('document').ready(function(){
+        $('#cari_did').select2();        
+        $('#cari_doc_id').select2();        
+    });
+</script>
+
+<div class="general-container">
+
+    <!-- BEGIN DYNAMIC BLOCK: myform --> 
+    <form name="myform" method="post" action="?mod=e_sign_nh&cmd=daftar_dokumen&from={VFROM}&erid={VERID}" class="forms">
+        <header>
+            {{Daftar Dokumen}}
+        </header>
+
+        <div class="form-bg padding-10">
+            <fieldset  class="fot">
+                <div>
+                    <label class="float-fix">{{Dokumen}}</label>
+                    <select name="tipe" class="textbox" id="tipe">
+                        <option value="t">Casemix</option>
+                        <option value="f">Dokumen Satuan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset  class="thd">
+                <div>
+                    <label class="float-fix">{{Departemen}}</label>
+                    {CMBDEPT}
+                </div>
+            </fieldset>
+            <fieldset  class="thd">
+                <div>
+                    <label class="float-fix">{{Dokter}}</label>
+                    {CMBDOC}
+                </div>
+            </fieldset>
+
+            <div class="clear-fix"></div>
+
+            <fieldset  class="fot">
+                <div>
+                    <label class="float-fix">{{No. RM}}</label>
+                    <input type="text" name="cari_no_rm" id="cari_no_rm" value="{VCARINORM}"/>
+                </div>
+            </fieldset>
+            <fieldset  class="thd">
+                <div>
+                    <label class="float-fix">{{Nama Pasien}}</label>
+                    <input type="text" name="cari_nama_pasien" id="cari_nama_pasien" value="{VCARINAMAPASIEN}"/>
+                </div>
+            </fieldset>
+            <fieldset  class="thd">
+                <div>
+                    <label class="float-fix">{{No. Reg}}</label>
+                    <input type="text" name="cari_no_reg" id="cari_no_reg" value="{VCARINOREG}"/>
+                </div>
+            </fieldset>
+
+            <div class="clear-fix"></div>
+            
+            <fieldset  class="sxt">
+                <div>
+                    <label class="float-fix">{{Nama Dokumen}}</label>
+                    <input type="text" name="cari_dokumen" id="cari_dokumen" value="{VCARIDOKUMEN}"/>
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <div style="float: left">
+                <input class="btn btn-primary" type="button" name="btns" value="{{Sign}}" onclick="window.location.replace('?mod=e_sign_nh&cmd=esign_request_detail&erid={VERID}')" />
+            </div>
+            <input class="btn btn-default" type="button" name="btn_add" id="btn_add" value="{{Tutup}}" onclick="window.close();">
+            <input class="btn btn-primary" type="submit" name="Submit" value="{{Cari}}" />
+        </footer>
+    </form>
+    <!-- END DYNAMIC BLOCK: myform --> 
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{No}}</th>
+                <th>{{Nama Dokumen}}</th>
+                <th>{{Pasien}}</th>
+                <th>{{Registrasi}}</th>
+                <th style="display: {DISPDOC}">{{Dokter}}</th>
+                <th>{{Status}}</th>
+                <th width="10px">{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->      
+            <tr>
+                <td align="center">{VNO}</td>
+                <td>
+                    <div style="display: {VDISP};">
+                        <a href="" title="Tampilkan" onClick="NewWindow('?mod=e_sign_nh&cmd=view_dokumen&edid={VEDID}','preview_dokumen','1000','768','yes');return false;">
+                            {VDOKTITLE}
+                            <span style="color: red">{VDOKFILENAME}</span>
+                        </a>
+                    </div>
+                </td>
+                <td>
+                    <div style="display: {VDISP};">
+                        {VNAMAPASIEN}
+                        <span style="color: red">{VRM}</span>
+                    </div>
+                </td>
+                <td>
+                    <div style="display: {VDISP};">
+                        {VREG}
+                        <span style="color: red">{VREGDATE}</span>
+                    </div>
+                </td>
+                <td style="display: {DISPDOC}">
+                    {VDOKTER}
+                    <span style="color: red">{VORDERID}</span>
+                </td>
+                <td>
+                    {VSTATUSSIGN}
+                    {VSTATUSEXP}
+                </td>
+                <td>
+                    <!-- <input class="btn btn-default" type="button" name="btn_add" id="btn_add" value="{{Tampilkan}}" onClick="NewWindow('{VLOKASIFINAL}','preview_dokumen','1000','768','yes');return false;"> -->
+                    {VBTNREUPLOAD}
+                </td>
+            </tr>        
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>  
+    </table>
+
+</div>
+<!-- end:daftar_pengajuan.html -->

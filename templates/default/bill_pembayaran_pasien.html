@@ -193,7 +193,7 @@ function otorisasi(id){
 	    <tr>
 	      <td colspan="9">
 	        <!-- BEGIN DYNAMIC BLOCK: row_allbillsbtnA -->
-	        <input class="btn btn-primary" onClick="NewWindow('?mod=kasir_preview_kwitansi&regpid={REGPID}&pid={PID}&bpid=&pay_date=&all=t&print=no&language=id&{SID}','kwitansi',900,600,'yes');return false;" name="preview_payment" type="button"  value="Semua Kwitansi" {disabled_receipt}>
+	        <input class="btn btn-primary" onClick="NewWindow('cetak.php?mod=kasir_preview_kwitansi&regpid={REGPID}&pid={PID}&bpid=&pay_date=&all=t&print=no&language=id&{SID}','kwitansi',900,600,'yes');return false;" name="preview_payment" type="button"  value="Semua Kwitansi" {disabled_receipt}>
 
 	        <input class="btn btn-primary" name="btnAllBillsA" type="button"  value="{Semua Tagihan Pasien}" onClick="popFullScreen('cetak.php?mod=kasir_allbillsdetail&regpid={REGPID}&pid={PID}&tipe=a&{SID}');" style="display:none;"> 
 

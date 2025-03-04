@@ -3447,7 +3447,7 @@ $pi = $base->dbGetOne($sqb);
 				//end
 
 				'VDEPT' => $rs->fields['name_formal'],
-				'VPENJAMIN' => ($rs->fields['ifirm_id']=='')? $rs->fields['name_real'] : $rs->fields['ifirm_name'],
+				'VPENJAMIN' => ($rs->fields['ifirm_id']=='')? 'Pribadi' : $rs->fields['ifirm_name'],
 				'ket' => $ket,
 			));
 			

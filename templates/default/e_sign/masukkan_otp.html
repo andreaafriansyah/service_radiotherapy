@@ -1,0 +1,27 @@
+<!-- begin:masukkan_otp.html -->
+
+<div class="general-container">
+
+    <form name="myform" method="post" action="?mod=e_sign_nh&cmd=tanda_tangan_act&erid={VERID}" class="forms">
+        <header>
+            {{Masukkan OTP}}
+        </header>
+
+        <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp" >
+                <tr>
+                    <td class="label" width="50%">{{OTP}}</td>
+                    <td>
+                        <input type="text" name="otp" id="otp" value=""/>
+                    </td>
+                </tr>  
+            </table>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{{Tanda tangan}}" />
+        </footer>
+    </form>
+
+</div>
+<!-- end:masukkan_otp.html -->

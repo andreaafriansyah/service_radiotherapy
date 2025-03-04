@@ -1,0 +1,32 @@
+<!-- START: e_sign/status_document_casemix.html -->
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<header>
+			{TITLE}
+		</header>
+	</form>
+
+	<table width="100%" id="table_target" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="1%">No</th>
+				<th width="29%">Nama Dokumen</th>
+				<th width="15%">TTD</th>
+				<th width="20%">Nama Penandatangan</th>
+				<th width="15%">Status</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{no}.</td>
+				<td>{title}</td>
+				<td>{signature}</td>
+				<td>{nama}</td>
+				<td align="center">{status}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+	</table>
+</div>
+<!-- END: e_sign/status_document_casemix.html -->

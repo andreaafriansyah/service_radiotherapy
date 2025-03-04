@@ -8,7 +8,7 @@ function winconfirm(){
 }
 </script>
 <div class="general-container">	
-	<form name="frm" action="?mod=nurse_act_detail&{SID}" method="post" class="forms">
+	<form name="frm" action="?mod=nurse_act_detail&pid={VPID}&empid={VEMPID}&{SID}" method="post" class="forms">
 	<header>{Data_Identitas_Perawat}</header>
 	    
 		
@@ -65,6 +65,10 @@ function winconfirm(){
 					Tenaga Medis / non Medis		</td>
 				<td colspan="3">{STATUS}</td>
 			</tr>
+      <tr>
+          <td align="left" class="label">{{Email}}</td>
+            <td colspan="3" align="left" >{VEMAIL}</td>
+      </tr>
 			</table>
 			<h2>{ADDR_DESC}</h2>
 			<table width="100%" class="typ1 strp">
@@ -169,6 +173,19 @@ function winconfirm(){
                           <td colspan="3" align="left" >{VEXPIRE_DATE}</td>
                         </tr>
 			</table>
+      <div style="{VESIGN_DISPLAY}">
+        <h2>{{e-Sign}}</h2>
+        <table width="100%" class="typ1 strp">
+          <tr>
+            <td width="30%" align="left" class="label">{{Username / Email}}</td>
+            <td colspan="3" align="left" >{VESIGN_NAME}</td>
+          </tr>
+          <tr>
+            <td align="left" class="label">{{Data Lainnya}}</td>
+            <td colspan="3" align="left" >{VESIGN_OTHER}</td>
+          </tr>
+        </table>
+      </div>
 		    
 		    <footer style="float: left;">
 		    	<input name="pid" type="hidden" value="{VPID}">
