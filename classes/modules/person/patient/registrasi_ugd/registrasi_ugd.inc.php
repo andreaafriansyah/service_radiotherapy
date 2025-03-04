@@ -904,7 +904,7 @@ class Registrasi_UGD extends Patient
           a.reg_type, a.regpid, a.a_counter, a.v_counter, a.no_reg, COALESCE(c.dead_time, a.dead_time) AS dead_time,
           get_doctor_name(a.doctor_id) AS dokter, COALESCE(c.keadaan_keluar, a.keadaan_keluar) AS keadaan_keluar,
           COALESCE(c.is_discharged, a.is_discharged) AS is_discharged, COALESCE(c.discharge_by, a.discharge_by) AS discharge_by,
-          COALESCE(c.js_kematian, a.js_kematian) AS js_kematian
+          COALESCE(c.js_kematian, a.js_kematian) AS js_kematian,c.patient_luka
         FROM regpatient a
         JOIN person b ON b.pid = a.pid
         LEFT JOIN igd_notes c ON a.regpid = c.regpid
@@ -1131,6 +1131,8 @@ class Registrasi_UGD extends Patient
       'is_discharged'   => $is_discharged,
       'discharge_date'  => $exit_date,
       'discharge_by'    => $discharge_by,
+      'sel_tidak_luka' => $rs->fields['patient_luka'] == 'f' ? 'selected' : '',
+      'sel_luka'     => $rs->fields['patient_luka'] == 't' ? 'selected' : '',
     ));
     
     $this->tpl = $tpl;
