@@ -342,7 +342,7 @@ var PatientProfile = {
 
   openDetailIntegrasiMobile: function(e) {
     NewWindow(`index.php?mod=patient_popup&cmd=viewDetailStatusIntegrasi&pid=${pid}`, "detailStatusIntegrasi", 600, 500, "no");
-  }
+  },
 
   checkEsign: function(e) {
     if (_DRIVER === 'peruri') {
