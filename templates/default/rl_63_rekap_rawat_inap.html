@@ -1,0 +1,118 @@
+<!-- start rl_63_rekap_rawat_inap -->
+<div class="general-container">
+
+    <form name="search" method="POST" action="" class="forms">
+        <header>RL 3.2 REKAPITULASI KEGIATAN PELAYANAN RAWAT INAP</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>Bulan</label>
+                    <select name="month" id="">
+                        {CB_MONTH}
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Tahun</label>
+                    <select name="year" id="">
+                        {CB_YEAR}
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+              <input type="submit" class="btn btn-default" name="Submit"  value="Export to Excel">
+            </div>
+              <input type="submit" class="btn btn-primary" name="Submit"  value="Cari">
+        </footer>
+    </form>
+    
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2" width="1">No.</th>
+                <th rowspan="2">Jenis Pelayanan</th>
+                <th rowspan="2">Pasien Awal Bulan</th>
+                <th rowspan="2">Pasien Masuk</th>
+                <th rowspan="2">Pasien Pindahan</th>
+                <th rowspan="2">Pasien Dipindahkan</th>
+                <th rowspan="2">Pasien Keluar Hidup</th>
+                <th colspan="2">Pasien Laki-laki Keluar Mati</th>
+                <th colspan="2">Pasien Perempuan Keluar Mati</th>
+                <th rowspan="2">Jumlah Lama Dirawat</th>
+                <th rowspan="2">Pasien Akhir Bulan</th>
+                <th rowspan="2">Jumlah Hari Perawatan</th>
+                <th colspan="6">Rincian Hari Perawatan per Kelas</th>
+                <th rowspan="2">Jumlah alokasi tempat tidur awal bulan</th>
+            </tr>
+            <tr>
+                <th>&lt;48 jam</th>
+                <th>&ge;48 jam</th>
+                <th>&lt;48 jam</th>
+                <th>&ge;48 jam</th>
+                <th>VVIP</th>
+                <th>VIP</th>
+                <th>I</th>
+                <th>II</th>
+                <th>III</th>
+                <th>Kelas Khusus</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{vno}</td>
+                <td>{vlayanan}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td class="bg-color-bluelight">{v}</td>
+                <td class="bg-color-bluelight">{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+                <td>{v}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr class="bg-color-bluelight" style="font-weight: bold;">
+                <td>99</td>
+                <td>TOTAL</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+                <td>37</td>
+            </tr>
+        </tbody>
+        
+    </table>
+    
+</div>
+    
+<!-- end rl_63_rekap_rawat_inap -->

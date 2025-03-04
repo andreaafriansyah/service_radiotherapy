@@ -814,7 +814,8 @@ class Report_rl_63 extends Modules
                               AND (d.kode != 'Z38')
                             GROUP BY a.icdid, d.kode, d.nama
                             ORDER BY jml desc,d.kode
-                            limit $limit");
+                            --limit $limit
+                            ");
 
     $tpl->defineDynamicBlock('row');
 
@@ -2282,7 +2283,8 @@ class Report_rl_63 extends Modules
                                       )
                             GROUP BY a.icdid, d.kode, d.nama
                             ORDER BY jml desc,d.kode
-                            limit $limit");
+                            --limit $limit
+                            ");
 
     $tpl->defineDynamicBlock('row');
 
@@ -2550,18 +2552,20 @@ class Report_rl_63 extends Modules
       'SID' => MYSID,
     ]);
 
-    $pelayanan = [
-      'Umum', 'Penyakit Dalam', 'Kesehatan Anak', 'Kesehatan Remaja', 'Obstetri', 'Ginekologi', 'Bedah', 'Bedah Orthopedi', 'Bedah Saraf', 'Luka Bakar', 'Saraf', 'Jiwa', 'Psikologi', 'Penatalaksana Penyalahgunaan NAPZA', 'THT', 'Mata', 'Kulit dan Kelamin', 'Kardiologi', 'Paru', 'Kanker', 'Uronefrologi', 'Geriatri', 'Kusta', 'Radioterapi', 'Kedokteran Nuklir', 'Rehabilitasi Medik', 'ICU', 'HCU', 'ICCU/ICVCU', 'RICU', 'NICU', 'PICU', 'Isolasi', 'Gigi dan Mulut', 'Pelayanan Rawat Darurat', 'Perinatologi'
-    ];
-
-    $no = 0;
-    foreach ($pelayanan as $layanan) {
-      $tpl->assignDynamic('row', [
-        'VNO' => ++$no,
-        'VLAYANAN' => $layanan,
-      ]);
-
+    $dataPelayanan = $base->dbQuery("SELECT a.data_name,STRING_AGG(b.base_id::text, ',') as hrid 
+                                      FROM rl_data_mapping a , rl_mapping_assign b 
+                                      WHERE b.rdmid = a.rdmid AND a.rtmid = 11 
+                                      GROUP BY a.data_name,a.data_order
+                                      ORDER BY a.data_order");
+    $no = 1;
+    while(!$dataPelayanan->EOF)
+    {
+      $tpl->assignDynamic('row',array(
+            'vno' => $no++,
+            'vlayanan' => $dataPelayanan->fields['data_name'],
+      ));
       $tpl->parseConcatDynamic('row');
+      $dataPelayanan->movenext();
     }
 
     $this->tpl = &$tpl;
