@@ -141,6 +141,12 @@ function check_input(){
                     <span>{VEXPIRE_DATE_STR}&nbsp;</span>
                 </div>
             </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Email}}</label>
+                    <span>{VEMAIL}</span>
+                </div>
+            </fieldset>
         </div>
         <header>{ADDR_DESC}</header>
         <div class="padding-10 form-bg">
@@ -317,6 +323,24 @@ function check_input(){
                     <span>{CBDPJP}</span>
                 </div>
             </fieldset>
+        </div>
+
+        <div style="{VESIGN_DISPLAY}">
+            <header>{{e-Sign}}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="fth">
+                    <div>
+                        <label>{{Username / Email}}</label>
+                        <span>{VESIGN_NAME}</span>
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{{Data Lainnya}}</label>
+                        <span>{VESIGN_OTHER}</span>
+                    </div>
+                </fieldset>
+            </div>
         </div>
         <footer>
             <input name="pid" type="hidden" value="{VPID}">

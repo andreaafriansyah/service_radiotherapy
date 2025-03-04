@@ -3377,6 +3377,12 @@ $this->tpl = $tpl;
 			$record['tmid'] = $this->get_var('id_tenaga');
 			//unset($record['pid']);
 
+      // B: e-Sign
+      $record['esign_name'] = $esign_name;
+      $record['esign_other'] = json_encode(array('data' => $esign_other));
+      $record['esign_certified'] = $esign_certified;
+      // E: e-Sign
+			$record['email'] = $email;
   		//insert
 
 			$sql = "SELECT * FROM person WHERE pid= -1";
@@ -3434,6 +3440,14 @@ $this->tpl = $tpl;
 			$record['modify_time'] = time();
 			$record2['modify_time'] = time();
 			$record['tmid'] = $this->get_var('id_tenaga');
+
+      // B: e-Sign
+      $record['esign_name'] = $esign_name;
+      $record['esign_other'] = json_encode(array('data' => $esign_other));
+      $record['esign_certified'] = $esign_certified;
+      // E: e-Sign
+      $record['email'] = $email;
+
 			$sql = "SELECT * FROM person WHERE pid = '$pid' ";
 			$rs = $base->db->Execute($sql);
 			$newsql = $base->db->GetUpdateSQL($rs, $record);
@@ -6988,6 +7002,14 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
     $cbdpjp      .= "</select>";
     /* KODE DPJP BPJS */
 
+		// B: e-Sign
+		$esign = json_decode($rs->fields['esign_other'], true);
+		$esign_other = isset($esign['data']) ? $esign['data'] : '';
+		$esign_configs = !empty($this->S['userdata']->esign_configs);
+		$esign_display = $esign_configs ? '' : 'display:none;';
+		$esign_uuid = json_decode($rs->fields['esign_uuid']);
+		// E: e-Sign
+
 		$tpl->assign(array(
 					'CBDPJP'					=> $ronly ? $vdpjp : $cbdpjp,
 					'kd_dpjp'       => ' kd_dpjp : '.$rs->fields['kd_dpjp'], //JKN Mobile 2.0
@@ -7085,6 +7107,16 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 						'VEXPIRE_DATE_RAW' => $rs->fields['expire_date'],
 						'VEXPIRE_DATE_STR' => $vexpire_date_str,
 						'VEXPIRE_DATE_STR_RAW' => $rs->fields['expire_date_str'],
+
+            // B: e-Sign
+            'VESIGN_NAME' => $rs->fields['esign_name'],
+            'VESIGN_OTHER' => $esign_other === '' ? '' : $esign_other,
+            'VESIGN_DISPLAY' => $esign_display,
+            'VESIGN_CERTIFIED' => $rs->fields['esign_certified'],
+            'VDRIVER' => $this->S['userdata']->esign_configs->driver,
+            'REGISTRATION_URL' => $esign_uuid->registration_url,
+            // E: e-Sign
+						'VEMAIL' => $rs->fields['email'],
 
           ));
           

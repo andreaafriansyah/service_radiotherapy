@@ -1,0 +1,290 @@
+<!-- begin:redirect_register_user_relation.html -->
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<script>
+function addRegistration() {
+    Swal.fire({
+        title: 'Registrasi e-Sign',
+        html: `
+            <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+                <label for="swal-nama" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px);">Nama</label>
+                <input type="text" id="swal-nama" name="swal-nama" class="swal2-input" placeholder="Masukkan Nama Lengkap" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+                <label for="swal-nik" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px); color: #333;">NIK</label>
+                <input type="text" id="swal-nik" name="swal-nik" class="swal2-input" placeholder="Masukkan NIK" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+                <label for="swal-email" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px); color: #333;">Email</label>
+                <input type="email" id="swal-email" name="swal-email" class="swal2-input" placeholder="Masukkan Email" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+                <label for="swal-nohp" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px); color: #333;">No. HP</label>
+                <input type="text" id="swal-nohp" name="swal-nohp" class="swal2-input" placeholder="Masukkan No. HP" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal',
+        preConfirm: () => {
+            const nama = $('#swal-nama').val();
+            const nik = $('#swal-nik').val(); 
+            const email = $('#swal-email').val();
+            const nohp = $('#swal-nohp').val();
+
+            if (!nama || !nik || !email || !nohp) {
+                Swal.showValidationMessage('Harap lengkapi semua data');
+                return false;
+            }
+
+            if (!nohp.startsWith('0')) {
+                Swal.showValidationMessage('Nomor HP harus diawali dengan angka 0');
+                return false;
+            }
+
+            return { nama, nik, email, nohp };
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                title: 'Mohon tunggu...',
+                text: 'Sedang memproses registrasi',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            $.ajax({
+                type: 'POST',
+                url: '?mod=e_sign&cmd=register_user_relation',
+                data: {
+                    pid: '{VPID}',
+                    nama: result.value.nama,
+                    nik: result.value.nik,
+                    email: result.value.email,
+                    phone: result.value.nohp
+                },
+                dataType: 'json',
+                success: function(response) {
+                    console.log(response);
+                    if (response.status === 'ok') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: 'Registrasi e-Sign berhasil, link registrasi sudah di kirim ke email anda',
+                            confirmButtonColor: '#3085d6'
+                        }).then(() => {
+                            location.reload();
+                        });
+                        NewWindow(response.data.data.registration_url, "_blank", "yes");
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal!',
+                            text: response.data.msg,
+                            confirmButtonColor: '#d33'
+                        });
+                    }
+                },
+                error: function() {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: 'Terjadi kesalahan saat melakukan registrasi',
+                        confirmButtonColor: '#d33'
+                    });
+                }
+            });
+        }
+    });
+}
+
+function checkRegistrationStatus(ereid) {
+    Swal.fire({
+        title: 'Mohon tunggu...',
+        text: 'Sedang memeriksa status registrasi',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    $.ajax({
+        url: '?mod=e_sign&cmd=check_register_status_relation', 
+        type: 'POST',
+        data: {
+            ereid: ereid
+        },
+        dataType: 'json',
+        success: function(response) {
+            if(response.status === 'ok') {
+                let data = response.data.data;
+
+                let html = `
+                    <div style="text-align:left">
+                        <p><strong>STATUS:</strong> ${data.status.toUpperCase()}</p>
+                        <p><strong>Privy ID:</strong> ${data.privy_id || '-'}</p>
+                        <p><strong>Reference Number:</strong> ${data.reference_number}</p>
+                        <p><strong>Register Token:</strong> ${data.register_token}</p>
+                        <p><strong>Identity:</strong></p>
+                        <ul style="margin-top:0">
+                            <li>NIK: ${data.identity?.nik || '-'}</li>
+                            <li>Nama: ${data.identity?.nama || '-'}</li>
+                            <li>Tanggal Lahir: ${data.identity?.tanggalLahir || '-'}</li>
+                        </ul>
+                    </div>
+                `;
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Status Registrasi',
+                    html: html,
+                    confirmButtonColor: '#3085d6'
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Status Registrasi',
+                    text: response.msg,
+                    confirmButtonColor: '#d33'
+                });
+            }
+        },
+        error: function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal',
+                text: 'Terjadi kesalahan saat memeriksa status registrasi',
+                confirmButtonColor: '#d33'
+            });
+        }
+    });
+}
+
+
+function checkCertified(ereid) {
+    Swal.fire({
+        title: 'Mohon tunggu...',
+        text: 'Sedang memeriksa status sertifikat',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    $.ajax({
+        url: '?mod=e_sign&cmd=check_register_status_relation',
+        type: 'POST',
+        data: {
+            ereid: ereid
+        },
+        dataType: 'json',
+        success: function(response) {
+            if (response.status === 'ok' && response.data.data.status === 'registered') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil', 
+                    text: 'Email atau username e-Sign terdaftar / certified'
+                }).then(() => {
+                    location.reload();
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal',
+                    text: 'Email atau username e-Sign tidak terdaftar / not certified'
+                }).then(() => {
+                    location.reload();
+                });
+            }
+        },
+        error: function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal',
+                text: 'Terjadi kesalahan saat memeriksa sertifikat',
+                confirmButtonColor: '#d33'
+            });
+        }
+    });
+}
+</script>
+
+<div class="general-container">
+    <form name="myform" method="post" action="?mod=e_sign_nh&cmd=redirect_register_user_relation&pid={VPID}&{SID}" class="forms">
+        <header>
+            {{Daftar Registrasi e-Sign Keluarga}}
+        </header>
+        
+        <div class="form-bg padding-10">
+            <fieldset  class="fot">
+                <div>
+                    <label class="float-fix">{{Nama}}</label>
+                    <input type="text" name="cari_nama" id="cari_nama" value="{VNAME}" />
+                </div>
+            </fieldset>
+            <fieldset  class="fot">
+                <div>
+                    <label class="float-fix">{{NIK}}</label>
+                    <input type="text" name="cari_nik" id="cari_nik" value="{VNIK}" />
+                </div>
+            </fieldset>
+            <fieldset  class="fot">
+                <div>
+                    <label class="float-fix">{{Status Certificate}}</label>
+                    {VCMBSTAT}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <span style="float:left">
+                <input class="btn btn-danger" type="button" value="Tutup" id="btn_tutup" name="btn_tutup" onclick="window.close()">
+            </span>
+            <span style="float:right">
+                <input class="btn btn-default" type="button" name="btn_tambah" id="btn_tambah" value="{{Tambah}}" onclick="addRegistration()">
+                <input class="btn btn-primary" type="submit" name="Submit" value="{{Cari}}" />
+            </span>
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>{{No}}</th>
+                <th>{{Nama}}</th>
+                <th>{{Email}}</th>
+                <th>{{No. HP}}</th>
+                <th>{{NIK}}</th>
+                <th>{{e-Sign Username / Email}}</th>
+                <th>{{Status}}</th>
+                <th>{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td>{VNAMA}</td>
+                <td>{VEMAIL}</td>
+                <td>{VNOHP}</td>
+                <td>{VNIK}</td>
+                <td>{VESIGN_NAME}</td>
+                <td align="center">{VSTATUS}</td>
+                <td align="right">
+                    <button class="btn btn-success" onclick="checkCertified('{VEREID}')">Check Certificate</button>
+                    <button class="btn btn-primary" onclick="checkRegistrationStatus('{VEREID}')">Check Registrasi Status</button>
+                    <button class="btn btn-primary" onclick="window.open('{REGISTRATION_URL}', '_blank', 'yes')">Registrasi Ulang</button>
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="8" class="paging">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<!-- end:redirect_register_user_relation.html -->

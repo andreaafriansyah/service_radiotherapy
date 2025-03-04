@@ -235,7 +235,8 @@ var AskepForm =
                 title : "Tidak Ada Data SOAP",
                 content : "Tidak ada data SOAP yang tersimpan pada sistem.",
                 color : "#E43C3A",
-                icon : "fa fa-warning shake animated"
+                icon : "fa fa-warning shake animated",
+								timeout : 3000,
               });
               return false;
             }
@@ -258,12 +259,28 @@ var AskepForm =
     $('input[mtype=pukul]').trigger('change');
 
 		this.initPicker();
-		
+
+    if ($('[name="is_convert_pdf"]').val() == 't') printHandler(false);
+
+    $('#edit_signer').on('click', AskepForm.SelectSigner);
+
+    if ($('#request_esign[data-is-request-esign="t"]').length > 0) {
+      $('#request_esign, #edit_signer')
+        .attr('disabled', true)
+        .attr('title', 'Dokumen Sudah Dilakukan Request E-Sign')
+    }
+    $('#request_esign').on('click', AskepForm.SelectSigner);
+
+    if ($('#is_use_esign_configs').val() == 't' && $('[name="adlid"]').val() != '') {
+      AskepForm.initTableEsignInfo();
+    } else {
+      $('#row-signer-container').hide();
+    }
   },
 
   initTemplates: function() {
     // tempaltes
-    var tplAllDataSoapFromDocument, tplPatientNotesFromDocument, tplPatientNotes;
+    var tplAllDataSoapFromDocument, tplPatientNotesFromDocument, tplPatientNotes, tplSelectSigner, tplSelectSignerRow, tplModalLoading;
   },
 
   saveAskep: function (tipe)
@@ -276,7 +293,8 @@ var AskepForm =
           title : "Konten Mandatory Belum di isi!",
           content : "Silahkan Isi Diagnosa Utama Terlebih dahulu",
           color : "#E43C3A",
-          icon : "fa fa-warning shake animated"
+          icon : "fa fa-warning shake animated",
+					timeout : 3000,
         });
         return false;
       }
@@ -306,40 +324,17 @@ var AskepForm =
 					alert('inputan ttv belum lengkap');
 					return false;
 				}
-        /*
-        var vals = {};
-        $.each(s, function (k,v) {
-          if ($(v).val() != '') {
-            vals[$(v).attr('name')] = $(v).val();
-          }
-        });
 
-        console.log(vals);
-        console.log($(s).serialize());
-        */
+        let formData = new URLSearchParams(s.serialize());
+        formData.set('butuh_verif', (butuh_verif == 't') ? 't' : 'f');
 
-        var ss = $(s).serialize();
-
-        $.post(_PATH+'/modules/patient/patient_medical_document/?cmd=apiSaveAskepForm&butuh_verif='+butuh_verif+'&final=yes', ss,
-          function (data)
-          {
-            // $parent.html("<img src='../images/loader.gif' alt='loading...' />");
-            // $('#loading').toggle();
-            switch (data.result)
-            {
-              case "ok":
-                $('#save_final').attr('style', 'display: none;');
-                $('#save_draft').attr('style', 'display: none;');
-
-                alert('Data Tersimpan !');                
-								location.href = 'index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val();//+'&'+myrnd;
-                break;
-
-              default:
-                alert('Error.'+data.result);
-            }
-          }, 'json'
-        );
+        if ($('[class^="teraesign-placeholder"]').length > 0 && $('#is_use_esign_configs').val() == 't') {
+          AskepForm.SelectSigner();
+          return false;
+        } else {
+          AskepForm.SaveAskepRequest(formData, true);
+          return false;
+        }
       }
     } 
     else
@@ -347,41 +342,13 @@ var AskepForm =
       if (confirm('Save Draft ?'))
       {
         var s = $("[myid='check_cara']");
-
         var butuh_verif = $("#butuh_verif").is(":checked");
-        
-        /*
-        /*
-        var vals = {};
-        $.each(s, function (k,v) {
-          if ($(v).val() != '') {
-            vals[$(v).attr('name')] = $(v).val();
-          }
-        });
 
-        console.log(vals);
-        console.log($(s).serialize());
-        */
+        let formData = new URLSearchParams(s.serialize());
+        formData.set('butuh_verif', (butuh_verif == 't') ? 't' : 'f');
 
-        var ss = $(s).serialize();
-
-        $.post(_PATH+'/modules/patient/patient_medical_document/?cmd=apiSaveAskepForm&butuh_verif='+butuh_verif+'', ss,
-          function (data)
-          {
-            // $parent.html("<img src='../images/loader.gif' alt='loading...' />");
-            // $('#loading').toggle();
-            switch (data.result)
-            {
-              case "ok":
-                alert('Data Tersimpan !');
-								location.href = 'index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val();//+'&'+myrnd;
-                break;
-
-              default:
-                alert('Error.'+data.result);
-            }
-          }, 'json'
-        );
+        AskepForm.SaveAskepRequest(formData, false);
+        return false;
       }
     }
 
@@ -563,6 +530,350 @@ var AskepForm =
 			});
 		}
 	},
+
+  SaveAskepRequest: function (formData, is_final) {
+    $('#myModal').modal('hide');
+    formData.set('final', (is_final) ? 'yes' : '');
+    let ss = formData.toString();
+
+    $.post(_PATH+'/modules/patient/patient_medical_document/?cmd=apiSaveAskepForm', ss,
+      function (data)
+      {
+        // $parent.html("<img src='../images/loader.gif' alt='loading...' />");
+        // $('#loading').toggle();
+        switch (data.result)
+        {
+          case "ok":
+            $('#save_final').attr('style', 'display: none;');
+            $('#save_draft').attr('style', 'display: none;');
+
+            alert('Data Tersimpan !');
+            window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
+            window.location.reload();
+            break;
+
+          default:
+            alert('Error.'+data.result);
+        }
+      }, 'json'
+    );
+  },
+
+  SelectSigner: function () {
+    let tpl  = $(tplSelectSigner.innerHTML.trim());
+    let tplRow  = tplSelectSignerRow.innerHTML.trim();
+    let signerList = EsignModule.GetSignerList($('[name="pid"]').val());
+    let signerOption = $('<select>').addClass('input-sm signer-list');
+    let data_signer = JSON.parse($('#data_signer').html());
+    signerOption.append($('<option></option>').val('').text(''));
+    $.each(signerList, function (index, value) {
+      let opt = $('<option></option>');
+      opt.val(value.pid);
+      opt.text(value.nama);
+      opt.attr('data-esign-name', value.esign_name);
+      opt.attr('data-person-type', value.person_type);
+      signerOption.append(opt);
+    });
+    $('[class^="teraesign-placeholder"]').each(function () {
+      let src = $(this).data();
+      let row = $(tplRow);
+      let option = signerOption.clone();
+      let optionVal = $(`[myid="check_cara"][name="${src.reference}"]`).val();
+
+      option.attr('data-signature-name', src.signatureName);
+
+      if (src.personType && src.personType != 'all') {
+        option.find(`option:not([data-person-type="${src.personType}"])`).remove();
+      }
+
+      if (optionVal != '') {
+        option.find(`option`).attr('selected', false);
+        option.find(`option[value="${optionVal}"]`).attr('selected', true);
+      }
+      if (data_signer && data_signer[src.signatureName]['signer_id']) {
+        option.find(`option`).attr('selected', false);
+        option.find(`option[value="${data_signer[src.signatureName]['signer_id']}"]`).attr('selected', true);
+      }
+
+      row.find('.signer-label').html(src.name);
+      row.find('.signer-option').prepend(option);
+
+      tpl.find('#list-signer > tbody').append(row);
+    });
+    tpl.find('#act').val($(this).data('act'));
+
+    openModal(tpl.html(), null, true);
+    $('#myModal #form-select-signer #buttonSubmit').on('click', AskepForm.SignerSubmitHandler);
+
+    $('#myModal .modal-dialog').removeAttr('style');
+    $('#myModal .modal-dialog').addClass('modal-xl');
+    $("select.signer-list").select2({
+      width:'100%',
+      dropdownParent: $('#myModal'),
+    });
+  },
+
+  SignerSubmitHandler: function () {
+    let act = $('#form-select-signer #act').val();
+    if (act == 'request-esign' && $('select.signer-list option:selected[value=""]').length > 0) {
+      alert('Seluruh Penandatangan Wajib Diisi Jika Ingin Dilakukan Pengajuan E-Sign!');
+      return false;
+    }
+
+    if ($('select.signer-list option:selected[value=""]').length > 0) {
+      if (!confirm('Ada kolom tanda tangan yang belum ditentukan penanda tangannya, apa anda yakin akan lanjut Save Final?')) {
+        return false;
+      }
+    }
+
+    var s = $("[myid='check_cara']");
+    var butuh_verif = $("#butuh_verif").is(":checked");
+    let formData = new URLSearchParams(s.serialize());
+    formData.set('butuh_verif', (butuh_verif == 't') ? 't' : 'f');
+
+    $('select.signer-list').each(function (i) {
+      let signatureName = $(this).data('signature-name');
+      formData.set(`signature_name_arr[${i}]`, signatureName);
+      formData.set(`signer_id_arr[${i}]`, $(this).find('option:selected').val() || '');
+      formData.set(`signer_name_arr[${i}]`, $(this).find('option:selected').data('esign-name') || '');
+    });
+
+    $('#myModal').modal('hide');
+    $('#myModalLoading').modal('hide');
+    switch (act) {
+      case 'edit-only':
+        AskepForm.EditSignerOnly(formData);
+        break;
+      case 'request-esign':
+        AskepForm.RequestEsignAskep(formData);
+        break;
+      default:
+        AskepForm.SaveAskepRequest(formData, true);
+        break;
+    }
+
+  },
+
+  RequestEsignAskep: function (formData) {
+    console.log('START : RequestEsignAskep');
+    let adlid = $('[name="adlid"]').val();
+    let regpid = $('[name="regpid"]').val();
+    let pid = $('[name="pid"]').val();
+
+    if (confirm('Buat Permintaan E-Sign?')) {
+      AskepForm.RequestEsignAskepSubmit(adlid, regpid, pid, formData);
+    }
+    console.log('END : RequestEsignAskep');
+    return;
+  },
+
+  RequestEsignAskepSubmit: async function (adlid, regpid, pid, formData) {
+    console.log('START : RequestEsignAskepSubmit');
+    Swal.fire ({
+      title: 'Requesting E-Sign',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+
+    let success, message;
+
+    success = await AskepForm.ConvertAskepToPDF(adlid, regpid, pid);
+
+    if (success) {
+      let request = await AskepForm.RequestEsignAskepAct(adlid, regpid, pid, formData);
+      success = request.success;
+      message = request.message;
+    } else {
+      message = 'Gagal Convert Askep ke PDF, silahkan hubungi administrator!';
+    }
+
+    /*
+    setTimeout(() => {
+      AskepForm.closeModalLoading(tplModalLoading);
+    }, 1000);
+    */
+    Swal.close();
+
+    await Swal.fire({
+      icon: success ? 'info' : 'error',
+      title: message || '',
+      allowEnterKey: true,
+      allowEscapeKey: true,
+      timer: 2000,
+    }).then(function () {
+      window.location.reload();
+    });
+
+    console.log('END : RequestEsignAskepSubmit');
+    return;
+  },
+
+  ConvertAskepToPDF: async function (adlid, regpid, pid) {
+    console.log('START : ConvertAskepToPDF');
+    Swal.fire ({
+      title: 'Requesting E-Sign<br>[Converting To PDF]',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+    let ret;
+
+    try {
+      await $.ajax({
+        method: 'get',
+        url: _PATH + '/modules/patient/patient_medical_document',
+        data: { cmd: 'apiConvertAskepToPDF', adlid, regpid, pid }, // TODO koordinasi dengan tim terkait kejelasan file dan fungsi yang akan digunakan disimpan dimana.
+        dataType: 'json',
+        success: function (res) {
+          ret = res.success;
+        },
+        error: function (xhr) {
+          ret = false;
+        },
+      });
+    } catch (e) {
+      ret = false;
+    }
+
+    console.log('END : ConvertAskepToPDF');
+    return ret;
+  },
+
+  RequestEsignAskepAct: async function (adlid, regpid, pid, formData) {
+    console.log('START : RequestEsignAskepAct');
+    Swal.fire ({
+      title: 'Requesting E-Sign<br>[Uploading Data To Provider]',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+    let success, message;
+
+    try {
+      await $.ajax({
+        method: 'get',
+        url: _PATH + '/modules/patient/patient_medical_document?cmd=apiRequestEsignAskep&'+formData.toString(),
+        data: { adlid, regpid, pid },
+        dataType: 'json',
+        success: function (data) {
+          success = true;
+          // message = 'Request E-Sign berhasil dilakukan, harap tunggu dilakukan pengajuan oleh tim E-Sign supaya muncul di notifikasi E-Sign orang yang bersangkutan!';
+          message = 'Request E-Sign berhasil dilakukan!';
+        },
+        error: function (xhr) {
+          message = xhr.responseText;
+        },
+      });
+    } catch (e) {
+      success = false;
+      message = message || 'Something wrong while retrieving the data';
+    }
+
+    console.log('END : RequestEsignAskepAct');
+    return { success, message };
+  },
+
+  EditSignerOnly: function (formData) {
+    formData.set('adlid', $('[name="adlid"]').val());
+    AskepForm.openModalLoading(tplModalLoading);
+    let success, message;
+
+    $.ajax({
+      method: 'get',
+      url: _PATH + '/modules/patient/patient_medical_document?cmd=apiEditSignerAskep&'+formData.toString(),
+      dataType: 'json',
+      async: false,
+      success: function (data) {
+        success = true;
+        message = 'Update data signer E-sign berhasil!';
+      },
+      error: function (xhr) {
+        success = false;
+        message = xhr.responseText || 'Something wrong while retrieving the data';
+      },
+      complete: function () {
+        $.bigBox({
+          title : (success) ? 'Berhasil' : 'Gagal',
+          content : message || '',
+          color : (success) ? "#65B065" : "#E43C3A",
+          icon : (success) ? "fa fa-check" : "fa fa-warning shake animated",
+          timeout : 3000,
+        });
+
+        setTimeout(() => {
+          AskepForm.closeModalLoading();
+        }, 1000);
+      },
+    });
+
+  },
+
+  openModalLoading: function (tpl) {
+    if ( tpl ) {
+      tpl = eval(tpl);
+      $('#myModalLoading').find('.modal-content').html(tpl.innerHTML.trim());
+      $('#myModalLoading').modal({backdrop: 'static', keyboard: false});
+      $('#myModalLoading').modal('show');
+    } else {
+      alert('Template cannot be null');
+      return false;
+    }
+  },
+
+  closeModalLoading: function () {
+    $('#myModalLoading').modal('hide');
+    $('body').on('hidden.bs.modal', function () {
+      if($('.modal.in').length > 0) {
+        $('body').addClass('modal-open');
+      }
+    });
+  },
+
+  initTableEsignInfo: function () {
+    try {
+      let data_signer = JSON.parse($('#data_signer').html());
+      if (Object.keys(data_signer).length == 0) {
+          $('#row-signer-container').hide();
+      } else {
+        Object.keys(data_signer).forEach(function (v, i) {
+          let disp_esign = data_signer[v]['edid'] ? '' : 'hidden';
+          $('#row-signer').append(`
+            <tr>
+              <td align="center">${i+1}.</td>
+              <td>${v}</td>
+              <td>${data_signer[v]['signer_name_real'] || '<font color="red">Belum Ditentukan</font>'}</td>
+              <td>${data_signer[v]['signer_status_text']}</td>
+              <td align="center">
+                <input type="hidden" id="signer_name_real" value="${data_signer[v]['signer_name_real']}" />
+                <input type="hidden" id="signer_id" value="${data_signer[v]['signer_id']}" />
+                <input type="hidden" id="sign_url" value="${data_signer[v]['sign_url']}" />
+                <label class="btn btn-primary badge btn-esign-check-status ${disp_esign}" data-esign-source="form_builder" data-esign-reff-id="${$('[name="adlid"]').val()}" title="Update Status Dokumen Ini">
+                  Check Status
+                </label>
+                <label class="btn btn-primary badge disp-privy btn-esign-sign-this-document ${disp_esign}" title="Tanda Tangani Dokumen Ini">
+                  Tanda Tangani
+                </label>
+                <label class="btn btn-primary badge btn-esign-input-otp-today ${disp_esign}" title="Input OTP Hari Ini">
+                  Input OTP
+                </label>
+              </td>
+            </tr>
+          `);
+        });
+        $('.btn-esign-sign-this-document').off('click').on('click', EsignModule.esignSignThisDoc);
+        $('.btn-esign-input-otp-today').off('click').on('click', EsignModule.esignInputOTPToday);
+        $('.btn-esign-check-status').off('click').on('click', EsignModule.checkStatusDocument);
+        $('.disp-privy').toggle($('#esign_driver').val() == 'privy');
+      }
+    } catch (e) {
+      $('#row-signer-container').hide();
+      console.error(e);
+    }
+  },
 };
 
 

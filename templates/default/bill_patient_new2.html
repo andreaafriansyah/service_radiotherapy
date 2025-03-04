@@ -1,4 +1,26 @@
 <!-- START: bill_patient_new2.html -->
+<script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+  form fieldset div span {
+    padding: 0px 0;
+    margin:0px 0;
+  }
+
+  .select2-results__option:not([id]) {
+    min-height: 12.8px;
+  }
+  .select2-container--default .select2-selection--single {
+    padding-left: 5px !important;
+  }
+  .select2-results {
+    font-size: 80%;
+  }
+</style>
+
 <style type="text/css">
 .set {
   position: absolute;
@@ -42,6 +64,9 @@
   width: 70%;
   display: flex;
   align-items: center;
+}
+body {
+    font-family: "Tw Cen MT", sans-serif;
 }
 </style>
 <script language="JavaScript">
@@ -186,44 +211,232 @@
     td i { font-style: normal; }
     {css_ext}
 </style>
-<style media="print">
-    @page {
-        margin-top: 2cm; 
-        padding: 0;
+<style>
+    .text-ket{
+      font-size:10px;
+      font-family: 'Tw Cen MT', sans-serif;
     }
-    body {
-        margin: 0;
-        margin-top: -2cm; 
+    @media print {
+     .text-ket{
+      font-size:8px;
+      font-family: 'Tw Cen MT', sans-serif;
+      list-style-type: none;
+      padding-left: 2px;
+      margin: 0;
+
     }
+     .print-td {
+      padding: 0;
+    }
+    .print-li {
+      line-height: 1.2;
+      margin: 0;
+    }
+    #previews, body{
+      margin:0px !important;
+    }
+    }
+
 </style>
 
-<body onKeyPress="return disableCtrlKeyCombination(event);" leftmargin="0" topmargin="0" rightmargin="0" bottommargin="0" marginwidth="0" marginheight="0">
+<style>
+[hidden] {
+  display: none !important;
+}
+.padding-10 {
+  padding: 10px;
+}
+.esign-handler > div {
+  display: inline-block;
+}
+/* Buttons */
+.btn {
+  background: #FFF;
+  border: none;
+  box-shadow: 0 -3px 1px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+  border: 1px solid #CCCCCC;
+  border-radius: 3px;
+  color: #333333;
+  cursor: pointer;
+  display: inline-block;
+  font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
+  font-weight: 300;
+  font-size: 10px;
+  letter-spacing: 1px;
+  min-width: 75px;
+  margin-left: 1px;
+  margin-bottom: 1px;
+  padding: 8px 10px;
+  text-align: center;
+  text-shadow: none;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all .2s ease;
+}
+.btn:hover {
+  background: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  box-shadow: 0 0 2px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+}
+.btn.btn-primary {
+  background: #3276B1;
+  border: 1px solid #2F70A8;
+  box-shadow: 0 -3px 1px #2f70a8 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+.btn.btn-primary:hover {
+  background: #2C699D;
+}
+.btn.btn-primary:active {
+  background: #265C89;
+  box-shadow: 0 -1px 1px #265c89 inset, 0 0 5px rgba(0, 0, 0, 0.08);
+}
+.esign-action {
+  font-size: 1.25em;
+  width: 100%;
+  text-transform: none;
+}
+.modal-swal {
+  width: 80vw;
+  margin-top: 4em;
+}
+.select2-selection__rendered {
+  font-size: 14px;
+}
+#list-signer, #list-signer-urls {
+  border-collapse: separate;
+  border-spacing: 12px;
+}
+[class^="teraesign-placeholder"] {
+  color: white !important;
+  -webkit-print-color-adjust: exact;
+}
+.list-signer-urls td {
+  vertical-align: middle !important;
+}
+.badge {
+  display:inline-block;
+  min-width:10px;
+  padding:3px 7px;
+  font-size:12px;
+  font-weight:700;
+  color:#fff;
+  line-height:1;
+  vertical-align:middle;
+  white-space:nowrap;
+  text-align:center;
+  background-color:#999;
+  border-radius:3px;
+}
+.badge:empty {
+  display:none
+}
+.btn .badge {
+  position:relative;
+  top:-1px
+}
+a.badge:focus,
+a.badge:hover {
+  color:#fff;
+  text-decoration:none;
+  cursor:pointer
+}
+</style>
 
+<script>
+  var PID = null;
+  var REGPID = null;
+  var EsignMoreData = {};
+  var EsignSignerVisual = 1;
+  function EsignHandler() {
+    let url = new URLSearchParams(window.location.href.split('?')[1]);
+    url.set('esign_print', 't');
+    EsignMoreData['completeUrl'] = 'cetak.php?' + url.toString();
+
+    let dataEsign = $('.data-esign').html().split('|');
+
+    let tpl  = $($('#tplEsignActions')[0].innerHTML.trim());
+
+    Swal.fire({
+      title: 'E-Sign',
+      html: tpl[0].outerHTML,
+      showCloseButton: true,
+      showCancelButton: false,
+      showConfirmButton: false,
+      didOpen: function () {
+        let esignStatus = dataEsign[0];
+        let show = [];
+
+        if (esignStatus < 0) {
+          show = ['btnEsignRequest'];
+        } else if (esignStatus < 2) {
+          show = ['btnEsignSign', 'btnEsignCheckStatus'];
+        } else {
+          show = ['btnEsignDoc'];
+        }
+
+        $(`.esign-action`).each(function () {
+          if (show.includes($(this).attr('id'))) {
+            $(this)
+              .data('esign', $('.data-esign').html())
+              .data('esign-source', '{VSOURCE_ESIGN}')
+              .data('esign-module', 'kasir')
+              .data('esign-reff-id', '{VREFF_ID}')
+              .data('esign-regpid', '{REGPID}')
+              .data('esign-pid', '{PID}')
+              .data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
+          } else {
+            $(this).hide();
+          }
+        });
+        $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+        $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
+        $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
+        $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+      },
+    })
+
+    return;
+  }
+</script>
+
+<body onKeyPress="return disableCtrlKeyCombination(event);" leftmargin="0" topmargin="0" rightmargin="0" bottommargin="0" marginwidth="0" marginheight="0">
+<div class="content-first">
     <div id="functions" id="divButtons" style="display: {disp_ext} {VDISP_MERGE};">
-    	<form name="frmprint" id="frmprint" method="POST" action="?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&print=no&tipe={TIPE}&dijamin={DIJAMIN}&printable=notyet">
-				<input type="hidden" value="" id="link_app" />
-				<input type="hidden" value="{dari_print}" id="dari_print" />
-    		<input type="button" value="Print" onClick="printPageFirst();" />
-    		<input type="button" value="Close" onClick="JavaScript:window.close();" />
-            <input name="id_show" id="id_show" type="hidden" value="n" />
-    		<!--input type="button" value="PDF" onclick="makePDF();" /-->
-    		<input name="otorisasi_id" id="otorisasi_id" type="hidden" value="{OTORISASI_ID}" />
-    		<input id="bsetting" name="bsetting" type="button" value="Show/Hide Settings" onClick="show_setting();" />
-    		&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    		{DATA_PERPAGE} : &nbsp;
+      <form name="frmprint" id="frmprint" method="get">
+        <input type="hidden" name="mod" value="kasir_preview_bill_printable_new" />
+        <input type="hidden" name="regpid" value="{REGPID}" />
+        <input type="hidden" name="pid" value="{PID}" />
+        <input type="hidden" name="bpid" value="{BPID}" />
+        <input type="hidden" name="print" value="no" />
+        <input type="hidden" name="tipe" value="{TIPE}" />
+        <input type="hidden" name="dijamin" value="{DIJAMIN}" />
+        <input type="hidden" name="printable" value="notyet" />
+        <input type="hidden" value="" id="link_app" />
+        <input type="hidden" value="{dari_print}" id="dari_print" />
+        <ul style="display: inline-block;">
+            <li><a href="#" onClick="window.print();">Cetak</a></li>
+            <li><a href="#" onClick="window.close();">Tutup</a></li>
+            <li><a href="#" id="bsetting" onclick="show_setting();">Show/Hide Settings</a></li>
+            <li><a href="#" class="esign-handler" onClick="EsignHandler();">E-Sign : {VSTATUS_ESIGN}</a></li>
+        </ul>
+        <input name="id_show" id="id_show" type="hidden" value="n" />
+        <input name="otorisasi_id" id="otorisasi_id" type="hidden" value="{OTORISASI_ID}" />
+        {DATA_PERPAGE} : &nbsp;
             <select name="with_head" id="with_head">
                 <option value="f">{NO}</option>
                 <option value="t">{YES}</option>
             </select>
             <input type="button" name="Button" value="Save To Excel" onclick="export_to_excel()" />
-    		<input name="vprint2" id="vprint2" type="hidden" align="right" value="{VPRINT}" style="border: none; text-align: right;" readonly="" />
-    		{VCB_KELAS}
-    		<div style="float: right;">
+        <input name="vprint2" id="vprint2" type="hidden" align="right" value="{VPRINT}" style="border: none; text-align: right;" readonly="" />
+        {VCB_KELAS}
+        <div style="float: right;">
                 <input name="vasli" id="vasli" type="radio" value="t" onClick="otorisasi('{REGPID}_{BPID}_{PID}');" {CHK_ASLI} /> Asli
                 &nbsp;&nbsp;&nbsp;
                 <input name="vasli" id="vasli" type="radio" value="f" onClick="document.getElementById('txtprint').innerHTML = 'COPY';" {CHK_COPY} /> Copy
-    		</div>
-    	</form>
+        </div>
+      </form>
     </div>
 
     <div class="setfloat set" id="dsetting" style="display: none;overflow: scroll;">
@@ -654,12 +867,18 @@
                 </tr>
                 <tr>
                     <td align="center">
-                        <br><br><br><br>
-                        (<span class="ttd"></span>)
+                        <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
+                          <div class="teraesign-placeholder-2">[[TTD:{VREFF_ID}:PENERIMA]]</div>
+                        </div>
+                        <label {DISP_PRINT}><span class="esign-signer" style="white-space: nowrap!important">{VSIGNATURE_1_NAME_REAL}</span></label>
+                        <label {DISP_NO_PRINT}>(<span class="ttd"></span>)</label>
                     </td>
                     <td align="center">
-                        <br><br><br><br>
-                        (<span class="ttd">{VPETUGAS}</span>)
+                        <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
+                          <div class="teraesign-placeholder-1">[[TTD:{VREFF_ID}:PETUGAS-KASIR]]</div>
+                        </div>
+                        <label {DISP_PRINT}><span class="esign-signer" style="white-space: nowrap!important">{VSIGNATURE_0_NAME_REAL}</span></label>
+                        <label {DISP_NO_PRINT}>(<span class="ttd">{VPETUGAS}</span>)</label>
 												<br>
                         KASIR
 												<br>
@@ -738,6 +957,83 @@
         margin-top: auto;
     }
 </style>-->
+
+    <div hidden class="data-esign">{VDATA_ESIGN}</div>
+
+    <template id="tplEsignActions">
+      <div>
+        <div class="padding-10" style="display: flex; flex-direction: column; gap: 12px; justify-content: center; align-items: center;">
+          <button class="esign-action btn btn-primary" id="btnEsignRequest" title="Request E-Sign">Request E-Sign</button>
+          <button class="esign-action btn btn-primary" id="btnEsignSign" title="E-Sign This Document">E-Sign This Document</button>
+          <button class="esign-action btn btn-primary" id="btnEsignCheckStatus" title="E-Sign Check Status">E-Sign Check Status</button>
+          <button class="esign-action btn btn-primary" id="btnEsignDoc" title="Dokumen E-Sign">Dokumen E-Sign</button>
+        </div>
+      </div>
+    </template>
+
+    <template id="tplSelectSigner">
+      <div class="modal-body">
+        <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
+          <div class="padding-10">
+            <table width="100%" id="list-signer" class="typ1 strp">
+              <tbody></tbody>
+            </table>
+          </div>
+          <footer>
+            <input type="hidden" id="act" value="request-esign" />
+            <input type="hidden" id="source" />
+            <input type="hidden" id="reff_id" />
+            <input type="hidden" id="module" />
+            <input type="hidden" id="regpid" />
+            <input type="hidden" id="pid" />
+            <button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+            <button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+          </footer>
+        </div>
+      </div>
+    </template>
+
+    <template id="tplSelectSignerRow">
+      <tr>
+        <td width="33%" align="left" class="signer-name"></td>
+        <td width="1%">:</td>
+        <td width="66%" align="left">
+          <label class="select signer-option"><i></i></label>
+        </td>
+      </tr>
+    </template>
+
+    <template id="tplSignDocument">
+      <div class="modal-body">
+        <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form">
+          <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+          <div class="padding-10">
+            <table width="100%" id="list-signer-urls" class="typ1 strp">
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="tplSignDocumentRow">
+      <tr>
+        <td width="40%" align="left" class="signer-name"></td>
+        <td width="1%">:</td>
+        <td width="59%" align="left" class="signer-url">
+          <input type="hidden" id="signer_name_real" />
+          <input type="hidden" id="signer_id" />
+          <input type="hidden" id="sign_url" />
+          <label class="btn btn-primary badge btn-esign-sign-this-document" title="Tanda Tangani Dokumen Ini">
+            Tanda Tangani
+          </label>
+          <label class="btn btn-primary badge btn-esign-input-otp-today" title="Input OTP Hari Ini">
+            Input OTP
+          </label>
+        </td>
+      </tr>
+    </template>
+
     <script language="javascript">
         {VONLOAD}
     </script> 

@@ -1,0 +1,529 @@
+var EsignModule = {
+	mstEsign: {
+		'laboratorium': [
+			{ signatureName: 'DOKTER-PEMERIKSA', name: 'Dokter Pemeriksa Laboratorium' },
+		],
+		'radiologi': [
+			{ signatureName: 'DOKTER-PEMERIKSA', name: 'Dokter Pemeriksa Radiologi' },
+		],
+		'deposit': [
+			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
+		],
+		'payback': [
+			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
+			{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
+		],
+		'kwitansi': [
+			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
+			{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
+		],
+		'patient_bill': [
+			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
+			{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
+		],
+	},
+	SwalModule: [ 'laboratorium', 'radiologi', 'kasir' ],
+
+	OpenEsignDocument: function () {
+		let regpid = $(this).data('esign-regpid');
+		let source = $(this).data('esign-source');
+		let reffId = $(this).data('esign-reff-id');
+
+		popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='+regpid+'&source='+source+'&reff_id='+reffId);
+	},
+
+	esignSignThisDoc: async function () {
+		let signer_id = $(this).siblings('#signer_id').val();
+		let signer_name_real = $(this).siblings('#signer_name_real').val();
+		let sign_url = $(this).siblings('#sign_url').val();
+		if ($('[name="user_id"]').val() != signer_id) {
+			const { value: otp } = await Swal.fire({
+				icon: "info",
+				title: 'Anda tidak memiliki Akses untuk '+signer_name_real+'\nSilahkan Input OTP yang Bersangkutan Hari ini',
+				input: "text",
+				showCancelButton: true,
+				didOpen: (popup) => {
+					$('#myModal').removeAttr('tabindex');
+				},
+				inputValidator: (value) => {
+					if (!value) {
+						return "OTP harus diisi!!";
+					}
+				}
+			});
+			if (!otp) return false;
+			$('#myModal').attr('tabindex', -1);
+
+			let { success, message } = await EsignModule.validateOTP(otp, signer_id);
+			if (!success) {
+				await Swal.fire({
+					icon: 'error',
+					title: message || '',
+					allowEnterKey: true,
+					allowEscapeKey: true,
+					timer: 2000,
+				});
+				return false;
+			}
+		}
+
+		NewWindow(sign_url, 'sign-this-document', 800, 700);
+	},
+
+	validateOTP: async function (otp, signer_id) {
+		Swal.fire ({
+			title: 'E-Sign<br>[Validating OTP]',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		let success = false;
+		let message;
+		try {
+			await $.ajax({
+				method: 'post',
+				url: 'index.php?mod=e_sign_nh&cmd=act_validate_otp_today',
+				data: { signer_id, otp },
+				dataType: 'json',
+				success: function (data) {
+					success = data.success;
+					message = data.message;
+				},
+				error: function (xhr) {
+					message = xhr.responseText;
+				},
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data';
+		}
+
+		Swal.close();
+		return { success, message };
+	},
+
+	esignInputOTPToday: async function () {
+		let signer_id = $(this).siblings('#signer_id').val();
+		let signer_name_real = $(this).siblings('#signer_name_real').val();
+		const { value: otp } = await Swal.fire({
+			icon: "info",
+			title: "Input OTP Anda Hari ini",
+			input: "text",
+			showCancelButton: true,
+			didOpen: (popup) => {
+				$('#myModal').removeAttr('tabindex');
+			},
+			inputValidator: (value) => {
+				if (!value) {
+					return "OTP harus diisi!!";
+				}
+			}
+		});
+		if (!otp) return false;
+		$('#myModal').attr('tabindex', -1);
+
+		let success, message;
+		try {
+			await $.ajax({
+				method: 'post',
+				url: 'index.php?mod=e_sign_nh&cmd=act_input_otp_today',
+				data: { signer_id, otp },
+				dataType: 'json',
+				success: function (data) {
+					success = data.success;
+					message = data.message;
+				},
+				error: function (xhr) {
+					message = xhr.responseText;
+				},
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data';
+		}
+
+		Swal.close();
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message || '',
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 2000,
+		});
+	},
+
+	checkStatusDocument: async function () {
+		let thisBtn = $(this);
+		console.log('START : checkStatusDocument');
+		Swal.fire ({
+			title: 'Requesting E-Sign<br>[Getting Status From Provider]',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+		let success, message;
+		let signer_status_done;
+
+		try {
+			await $.ajax({
+				method: 'get',
+				url: 'index.php',
+				data: { mod: 'e_sign_nh', cmd: 'apiCheckStatusDocument', source: thisBtn.data('esign-source'), reff_id: thisBtn.data('esign-reff-id') },
+				dataType: 'json',
+				success: function (data) {
+					success = data.success;
+					message = 'Check Data Status '+(success ? 'Berhasil' : 'Gagal')+' Dilakukan!';
+					signer_status_done = data.data.signer_status_done;
+				},
+				error: function (xhr) {
+					message = xhr.responseText;
+				},
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data';
+		}
+
+		Swal.close();
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message || '',
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 2000,
+		}).then(function () {
+			if (signer_status_done && thisBtn.data('esign-source') == 'form_builder') {
+				window.location.assign('index5.php#m/patient/patient_notes/?pid='+$('[name="pid"]').val()+'&regnum='+$('[name="regnum"]').val()+'&regpid='+$('[name="regpid"]').val());//+'&'+myrnd;
+			}
+			window.location.reload();
+		});
+
+		console.log('END : checkStatusDocument');
+	},
+
+	GetSignerList: function (pid) {
+		let signerList;
+		$.ajax({
+			method: 'get',
+			url: 'index.php',
+			data: { mod: 'e_sign_nh', cmd: 'apiGetSignerList', pid },
+			dataType: 'json',
+			async: false,
+			success: function (data) {
+				signerList = data;
+			},
+			error: function (xhr) {
+				alert(xhr.responseText || 'Something wrong while retrieving the data');
+			},
+		});
+		return signerList;
+	},
+
+	// medical support
+	SignThisDocument: function () {
+		let tpl  = $($('#tplSignDocument')[0].innerHTML.trim());
+		let tplRow  = $('#tplSignDocumentRow')[0].innerHTML.trim();
+
+		let dataSigner = $(this).data('signer');
+		dataSigner.forEach(function (_, key) {
+			let row = $(tplRow);
+
+			row.find('.signer-name').html(dataSigner[key].signer_name_real);
+			row.find('#signer_name_real').val(dataSigner[key].signer_name_real);
+			row.find('#signer_id').val(dataSigner[key].signer_id);
+			row.find('#sign_url').val(dataSigner[key].sign_url);
+
+			tpl.find('#list-signer-urls > tbody').append(row);
+		});
+
+		if (EsignModule.SwalModule.includes($(this).data('esign-module'))) {
+			Swal.fire({
+				title: 'Silakan Pilih Penanda Tangan Dokumen',
+				html: tpl.html(),
+				customClass: {
+					popup: 'modal-swal' // Apply the custom class to the popup
+				},
+				position: 'top',
+				showCloseButton: true,
+				showCancelButton: false,
+				showConfirmButton: false,
+				didOpen: function () {
+					$('.btn-esign-sign-this-document').off('click').on('click', EsignModule.esignSignThisDoc);
+					$('.btn-esign-input-otp-today').off('click').on('click', EsignModule.esignInputOTPToday);
+				},
+			})
+		} else {
+			openModal(tpl.html(), null, true);
+
+			$('.btn-esign-sign-this-document').off('click').on('click', EsignModule.esignSignThisDoc);
+			$('.btn-esign-input-otp-today').off('click').on('click', EsignModule.esignInputOTPToday);
+
+			$('#myModal .modal-dialog').removeAttr('style');
+			$('#myModal .modal-dialog').addClass('modal-xl');
+		}
+	},
+
+	ConvertDocumentToPDF: async function (formData) {
+		const { source, reff_id, regpid, pid, signature } = formData;
+		console.log('START : ConvertDocumentToPDF');
+		Swal.fire ({
+			title: 'Requesting E-Sign<br>[Converting To PDF]',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+		let ret;
+		let moreData;
+		try {
+			moreData = EsignMoreData;
+		} catch (e) {
+			moreData = null;
+		}
+		debugger;
+
+		try {
+			await $.ajax({
+				type: 'post',
+				url: 'index.php?mod=e_sign_nh&cmd=apiConvertDocumentToPDF',
+				data: { ...formData, moreData },
+				dataType: 'json',
+				success: function (res) {
+					ret = res.success;
+				},
+				error: function (xhr) {
+					ret = false;
+				},
+			});
+		} catch (e) {
+			console.error(e);
+			ret = false;
+		}
+
+		console.log('END : ConvertDocumentToPDF');
+		return ret;
+	},
+
+	/*
+	 * @param {string} data-esign-source
+	 * @param {number} data-esign-reff-id
+	 * @param {module} data-esign-module
+	 * @param {number} data-esign-regpid
+	 * @param {number} data-esign-pid
+	 * @param {string} data-esign - splitable with |, [0] is signer_status, [1] is default value, [2] is data_signer
+	 */
+	SelectSigner: function () {
+		let tpl  = $(tplSelectSigner.innerHTML.trim());
+		let tplRow  = tplSelectSignerRow.innerHTML.trim();
+
+		let source = $(this).data('esign-source');
+		let reffId = $(this).data('esign-reff-id');
+		let module = $(this).data('esign-module');
+		let regpid = $(this).data('esign-regpid') || REGPID;
+		let pid = $(this).data('esign-pid') || PID;
+		let esign_data = $(this).data('esign').split('|');
+		debugger;
+
+		let signerList = EsignModule.GetSignerList(pid);
+		let signerOption = $('<select>').addClass('input-sm signer-list');
+
+		signerOption.append($('<option></option>').val('').text(''));
+		$.each(signerList, function (index, value) {
+			let opt = $('<option></option>');
+			opt.val(value.pid);
+			opt.text(value.nama);
+			opt.attr('data-esign-name', value.esign_name);
+			opt.attr('data-person-type', value.person_type);
+			signerOption.append(opt);
+		});
+		EsignModule.mstEsign[(source.includes('patient_bill') ? 'patient_bill' : source)].forEach(function (src, i) {
+			let row = $(tplRow);
+			let option = signerOption.clone();
+
+			option.attr('data-signature-name', src.signatureName);
+
+			if (src.personType && src.personType != 'all') {
+				option.find(`option:not([data-person-type="${src.personType}"])`).remove();
+			}
+
+			let optionVal = esign_data[1] || null;
+			if (optionVal) {
+				option.find(`option`).attr('selected', false);
+				option.find(`option[value="${optionVal}"]`).attr('selected', true);
+			}
+
+			row.find('.signer-name').html(src.name);
+			row.find('.signer-option').prepend(option);
+
+			tpl.find('#list-signer > tbody').append(row);
+		});
+		tpl.find('#source').val(source);
+		tpl.find('#reff_id').val(reffId);
+		tpl.find('#module').val(module);
+		tpl.find('#regpid').val(regpid);
+		tpl.find('#pid').val(pid);
+
+		if (EsignModule.SwalModule.includes(module)) {
+			Swal.fire({
+				title: 'Silakan Pilih Penanda Tangan Dokumen',
+				html: tpl.html(),
+				customClass: {
+					popup: 'modal-swal' // Apply the custom class to the popup
+				},
+				position: 'top',
+				showCloseButton: false,
+				showCancelButton: false,
+				showConfirmButton: false,
+				didOpen: function () {
+					$(document).off('click', '.swal2-container #buttonCancel').on('click', '.swal2-container #buttonCancel', function () {
+						Swal.close();
+					});
+					$(document).off('click', '.swal2-container #buttonSubmit').on('click', '.swal2-container #buttonSubmit', EsignModule.SignerSubmitHandler);
+					$("select.signer-list").select2({
+						width:'100%',
+						dropdownParent: $('.swal2-container'),
+					});
+				},
+			})
+		} else {
+			openModal(tpl.html(), null, true);
+			$('#myModal #form-select-signer #buttonSubmit').on('click', EsignModule.SignerSubmitHandler);
+
+			$('#myModal .modal-dialog').removeAttr('style');
+			$('#myModal .modal-dialog').addClass('modal-xl');
+			$("select.signer-list").select2({
+				width:'100%',
+				dropdownParent: $('#myModal'),
+			});
+		}
+	},
+
+	SignerSubmitHandler: function () {
+		if ($('select.signer-list option:selected[value=""]').length > 0) {
+			alert('Seluruh Penandatangan Wajib Diisi Jika Ingin Dilakukan Pengajuan E-Sign!');
+			return false;
+		}
+
+		let formData = {};
+		let source = $('#form-select-signer #source').val();
+		let reff_id = $('#form-select-signer #reff_id').val();
+		let module = $('#form-select-signer #module').val();
+		let regpid = $('#form-select-signer #regpid').val() || REGPID;
+		let pid = $('#form-select-signer #pid').val() || PID;
+		formData['source'] = source;
+		formData['reff_id'] = reff_id;
+		formData['regpid'] = regpid;
+		formData['pid'] = pid;
+		formData['signature'] = [];
+
+		let signerVisual;
+		try {
+			signerVisual = EsignSignerVisual;
+		} catch (e) {
+			signerVisual = 0;
+		}
+		$('select.signer-list').each(function (i) {
+			let signatureName = $(this).data('signature-name');
+			formData['signature'].push({
+				signature_name: signatureName,
+				signer_id: $(this).find('option:selected').val(),
+				signer_name: $(this).find('option:selected').data('esign-name'),
+				signer_visual: signerVisual,
+			});
+		});
+
+		if (EsignModule.SwalModule.includes(module)) {
+			Swal.close();
+		} else {
+			$('#myModal').modal('hide');
+			$('#myModalLoading').modal('hide');
+		}
+		debugger;
+
+		if (confirm('Buat Permintaan E-Sign?')) {
+			EsignModule.RequestEsignSubmit(formData);
+		}
+	},
+
+	RequestEsignSubmit: async function (formData) {
+		console.log('START : RequestEsignSubmit');
+		let source = formData['source'];
+		let reff_id = formData['reff_id'];
+		let regpid = formData['regpid'];
+		let pid = formData['pid'];
+		Swal.fire ({
+			title: 'Requesting E-Sign',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		let success, message;
+
+		success = await EsignModule.ConvertDocumentToPDF(formData);
+
+		if (success) {
+			let request = await EsignModule.RequestEsignDocumentAct(source, reff_id, regpid, pid, formData);
+			success = request.success;
+			message = request.message;
+		} else {
+			message = 'Gagal Convert Askep ke PDF, silahkan hubungi administrator!';
+		}
+
+		Swal.close();
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message || '',
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 2000,
+		}).then(function () {
+			if (success) window.location.reload();
+		});
+
+		console.log('END : RequestEsignSubmit');
+		return;
+	},
+
+	RequestEsignDocumentAct: async function (source, reff_id, regpid, pid, formData) {
+		console.log('START : RequestEsignDocumentAct');
+		Swal.fire ({
+			title: 'Requesting E-Sign<br>[Uploading Data To Provider]',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+		let success, message;
+		try {
+			await $.ajax({
+				method: 'post',
+				url: 'index.php?mod=e_sign_nh&cmd=apiRequestEsignDocument',
+				data: formData,
+				dataType: 'json',
+				success: function (data) {
+					success = true;
+					// message = 'Request E-Sign berhasil dilakukan, harap tunggu dilakukan pengajuan oleh tim E-Sign supaya muncul di notifikasi E-Sign orang yang bersangkutan!';
+					message = 'Request E-Sign berhasil dilakukan!';
+				},
+				error: function (xhr) {
+					message = xhr.responseText;
+				},
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data';
+		}
+
+		console.log('END : RequestEsignDocumentAct');
+		return { success, message };
+	},
+	// medical support
+};

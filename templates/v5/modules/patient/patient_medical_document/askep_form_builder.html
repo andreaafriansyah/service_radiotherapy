@@ -2,10 +2,23 @@
 <!--
 <script src="{RELPATH}/js/plugin/formbuilder/form-render.min.js"></script>
 -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <style>
     .fb-render {
       margin: auto;
       /* max-width: 1280px */
+    }
+    #list-signer tbody tr {
+      border-bottom: 1px solid #ddd !important;
+    }
+    #list-signer tbody tr td {
+      padding: 8px 0px;
+    }
+    .select2-results__option:not([id]) {
+      min-height: 30.5px;
+    }
+    .select2-selection.select2-selection--single {
+      height: 32px;
     }
     </style>
     
@@ -58,6 +71,7 @@
 													<input class="form-control" type="hidden" myid="check_cara" name="pid" value="{PID}">
 													<input class="form-control" type="hidden" myid="check_cara" name="regpid" value="{REGPID}">
 													<input class="form-control" type="hidden" myid="check_cara" name="regnum" value="{regnum}">
+													<input class="form-control" type="hidden" id="is_use_esign_configs" value="{IS_USE_ESIGN_CONFIGS}">
 													<footer>
 													<!--
 														<input class="btn btn-primary" type="button" onClick="AskepForm.saveAskep();" value=" Save "> </input>
@@ -303,6 +317,55 @@
       </div>
     </template>
 
+    <template id="tplSelectSigner">
+      <div class="modal-body">
+        <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
+          <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+          <div class="padding-10">
+            <table width="100%" id="list-signer" class="typ1 strp">
+              <tbody></tbody>
+            </table>
+          </div>
+          <footer>
+            <button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+            <button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+          </footer>
+        </div>
+      </div>
+    </template>
+
+    <template id="tplSelectSignerRow">
+      <tr>
+        <td width="33%" align="left" class="signer-label"></td>
+        <td width="1%">:</td>
+        <td width="66%" align="left">
+          <label class="select signer-option"><i></i></label>
+        </td>
+      </tr>
+    </template>
+
+    <template id="data_signer">null</template>
+
+    <div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content"></div>
+      </div>
+    </div>
+
+    <template id="tplModalLoading">
+      <center>
+        <div class="ajax-loading-animation"><i class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+      </center>
+    </template>
+
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-body"></div>
+        </div>
+      </div>
+    </div>
+
 <script>
     var _PATH = '{RELPATH}';
     var myrnd='{RND}';
@@ -319,6 +382,7 @@
 </script>
 
 <script src="{RELPATH}/js/lodash.min.js"></script>
+<script src="assets/esign/js/esign.module.js?rnd={RND}"></script>
 <script src="{RELPATH}/modules/patient/patient_medical_document/myaskep_form.js?rnd={RND}"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <!-- END: askep_form_builder -->
-    

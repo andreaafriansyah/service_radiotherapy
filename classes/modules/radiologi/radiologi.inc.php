@@ -6604,6 +6604,8 @@ class radiologi extends modules
 
 			'CB_PERAWAT' => $cb_perawat,
 
+      'RANDOM_ID' => uniqid('',true),
+
 			'SID'           => MYSID
 			  ));
 
@@ -6616,9 +6618,46 @@ class radiologi extends modules
       $name_real =strtolower($this->get_var('name_real'));
 	$rgrid = $this->get_var('rgrid');
 
+      $addSQL = "";
+
+      if ($pid != '')
+      {$addSQL .= " AND c.pid = {$pid}";}
+      if ($regpid != '')
+      {$addSQL .= " AND a.regpid = '{$regpid}'";}
+      if ($romid != '')
+      {$addSQL .= " AND a.romid = {$romid}";}
+      if ($name_real != '')
+      {$addSQL .= " AND (LOWER(c.name_real) LIKE '%%{$name_real}%%' OR LOWER(b.nama_bebas) LIKE '%%{$name_real}%%')";}
+    if (($stgl_order != '') and ($etgl_order != ''))
+    { $sql.= " AND DATE(a.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";}
+    if ($status_bill != 'x') $addSQL .= " AND COALESCE(bb.is_closed, 'f') = '$status_bill'";
+    if ($is_inp !='')
+    {
+      if ($is_inp == 'z')
+        $addSQL .= " AND b.current_dept_nr = 18";
+      elseif ($is_inp == 't')
+        $addSQL .= " AND b.is_inpatient = 't'";
+      elseif ($is_inp == 'f')
+        $addSQL .= " AND b.is_inpatient = 'f' AND b.current_dept_nr != 18";
+    }
+    if ($fgid == 0 && $fgid != '')
+      $addSQL .= " AND (b.ifirm_id IS NULL OR b.ifirm_id = 0)";
+    elseif ($fgid != '' && $fgid != 0)
+      $addSQL .= " AND ins.fgid = ".$fgid;
+
+      if ($doc_id != '') $addSQL .= " AND a.tester_id = {$doc_id}";
+
 		$sql = "SELECT a.romid, a.regpid, a.tgl_order, a.tgl_selesai AS status, a.status AS statuss, c.pid, b.nama_bebas, 
 					DATE_PART('hour',a.tgl_order) || ':' || DATE_PART('minute',a.tgl_order) AS waktu, a.is_cito, d.name_real AS confirm_by,
 					bb.status_bill, bb.is_closed, c.notif_wa,a.is_send_wa,fg.fgname,b.ifirm_id,a.is_sent_to_patient,TO_CHAR(a.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(a.sent_to_patient_user) as user_kirim_pasien, a.receiver_type, a.receiver_name,rs.jenis_periksa,per.name_real as pemeriksa,COALESCE(ins.ifirm_name,'UMUM') as penjamin
+          , a.tester_id
+          , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+          , (CASE
+            WHEN bool_and(ay.signer_status = 1) THEN 2
+            WHEN bool_or(ay.signer_status = 1) THEN 1
+            WHEN ax.edid IS NOT NULL THEN 0
+            ELSE -1
+          END) AS esign_status
 				FROM radiologi_order_mst a
 				LEFT JOIN person per ON (a.tester_id = per.pid)
 				LEFT JOIN (SELECT a.romid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill,a.rsid
@@ -6629,46 +6668,18 @@ class radiologi extends modules
 					WHERE  d.is_valid='t' AND d.tgl_selesai IS NOT NULL
 					AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
 					GROUP BY a.romid,a.rsid, c.is_closed, status_bill) bb ON a.romid = bb.romid
-					LEFT JOIN radiologi_setup rs ON (bb.rsid = rs.rsid)
-				LEFT JOIN person d ON a.confirmed_id = d.pid, person c , regpatient b			
-				LEFT JOIN insurance_firm ins ON ins.ifirm_id = b.ifirm_id
-				LEFT JOIN firm_group fg ON ins.fgid = fg.fgid
-				WHERE a.regpid=b.regpid AND b.pid=c.pid AND a.is_valid='t' AND a.tgl_selesai IS NOT NULL AND a.status = 't'";
+				LEFT JOIN radiologi_setup rs ON (bb.rsid = rs.rsid)
+				LEFT JOIN person d ON a.confirmed_id = d.pid
+        INNER JOIN regpatient b ON a.regpid=b.regpid
+        INNER JOIN person c ON b.pid=c.pid
+        LEFT JOIN insurance_firm ins ON ins.ifirm_id = b.ifirm_id
+        LEFT JOIN firm_group fg ON ins.fgid = fg.fgid
+        LEFT JOIN esign_document ax ON a.romid = ax.reff_id AND ax.source = 'radiologi'
+        LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+        LEFT JOIN person az ON ay.pid = az.pid
+				WHERE a.is_valid='t' AND a.tgl_selesai IS NOT NULL AND a.status = 't' {$addSQL}
+        GROUP BY a.romid, per.pid, bb.status_bill, bb.is_closed, b.regpid, c.pid, d.pid, fg.fgid, rs.rsid, ins.ifirm_id, ax.edid, ins.ifirm_id, fg.fgid";
 
-      if ($pid != '')
-      {$sql .= " AND c.pid = {$pid}";}
-      if ($regpid != '')
-      {$sql .= " AND a.regpid = '{$regpid}'";}
-      if ($romid != '')
-      {$sql .= " AND a.romid = {$romid}";}
-      if ($name_real != '')
-      {$sql .= " AND (LOWER(c.name_real) LIKE '%%{$name_real}%%' OR LOWER(b.nama_bebas) LIKE '%%{$name_real}%%')";}
-	  if (($stgl_order != '') and ($etgl_order != '')) 
-	  { $sql.= " AND DATE(a.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";}
-	  if ($status_bill != 'x') $sql .= " AND COALESCE(bb.is_closed, 'f') = '$status_bill'";
-	  if ($is_inp !='')
-		{
-			if ($is_inp == 'z')
-				$sql .= " AND b.current_dept_nr = 18";
-			elseif ($is_inp == 't')
-				$sql .= " AND b.is_inpatient = 't'";
-			elseif ($is_inp == 'f')
-				$sql .= " AND b.is_inpatient = 'f' AND b.current_dept_nr != 18";
-		}
-		if ($fgid == 0 && $fgid != '')
-			$sql .= " AND (b.ifirm_id IS NULL OR b.ifirm_id = 0)";
-		elseif ($fgid != '' && $fgid != 0) 
-			$sql .= " AND ins.fgid = ".$fgid;
-
-      if ($doc_id != '') $sql .= " AND a.tester_id = {$doc_id}";
-
-/*		if ($this->S['userdata']->pid != '') {
-			$is_dokter = $base->dbGetOne("SELECT true FROM list_dokter WHERE pid = {$this->S['userdata']->pid} LIMIT 1");
-			if ($is_dokter == 't' && $this->S['userdata']->pid != -63) {
-				$sql .= " AND a.tester_id = ".$this->S['userdata']->pid;
-			}
-		}
-*/
       if($regpid == '0') $regpid = '';
       if($romid == '0') $romid = '';
 
@@ -6709,8 +6720,11 @@ class radiologi extends modules
                   'KOSONG' =>$kosong
                   ));
       }
+
       $num = ($this->Q['row'])*20;
       $no='1';
+      loadClass('modules.e_sign');
+      $e_s = new e_sign($base, '_dummy');
       while(!$rs->EOF)
       {
         $tpl->assign('KOSONG','');
@@ -6811,6 +6825,9 @@ class radiologi extends modules
 		'VSTATUS_SENT'							=> ($rs->fields['is_sent_to_patient']=='t')
 			? "Hasil Sudah Di Berikan Ke ({$rs->fields['receiver_type']}) {$rs->fields['receiver_name']} Pada $jam_kirim_pasien Oleh $user_kirim_pasien"
 			: 'Hasil Belum Di Berikan Ke Pasien',
+    'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+    'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
+    'VPID' => $rs->fields['pid'],
 	));
 
         $tpl->parseConcatDynamic('row');

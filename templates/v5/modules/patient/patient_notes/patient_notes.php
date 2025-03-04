@@ -847,6 +847,7 @@
 			$rMed = $base->dbQuery($sqlMed);
       $cbMedis = $rMed->getMenu2('petugas_medis', $this->S['userdata']->pid, true, false, 0, 'class="select" id="petugas_medis" type="select"');
 
+      $is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
       $tpl->assign(array(
 				'CBMEDIS' => $cbMedis,
 				'def_provider' => $def_provider,
@@ -885,6 +886,7 @@
         'TIME_NOW'        => date('H:i'),
 				'PATH_ASSETS'               => '',
 				'disp_status_refraksi'  => $disp_status_refraksi,
+        'IS_USE_ESIGN_CONFIGS' => $is_use_esign_configs,
       ));
 
       # readback

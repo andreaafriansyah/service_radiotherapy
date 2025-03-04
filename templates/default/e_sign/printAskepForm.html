@@ -1,0 +1,293 @@
+<!-- START: printAskepForm.html -->
+<!-- Japar: Versi Baru Biar Lebih Rapi Tanpa CSS Bawaan Tera -->
+<!DOCTYPE HTML>
+<html>
+
+<head>
+	<title>{judul} | teraMedik : Healthcare Informatics</title>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1">
+	<link rel="shortcut icon" href="{PATH_ASSETS}images/favicon.ico" type="image/x-icon">
+	<link rel="stylesheet" type="text/css" href="{PATH_ASSETS}assets/prints/styles/formbuilder-print-plain.css" />
+	<link rel="stylesheet" type="text/css" href="{PATH_ASSETS}templates/v5/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="{PATH_ASSETS}templates/v5/css/smartadmin-production.min.css">
+	<link rel="stylesheet" type="text/css" href="{PATH_ASSETS}templates/v5/css/font-awesome.min.css">
+	<style>
+		.identity tr td {
+			text-align: left;
+		}
+
+		.identity tr td label.input {
+			line-height: 1;
+			margin-bottom: 0px;
+		}
+
+		body {
+			font-size: 14px;
+		}
+	</style>
+	<!-- E: Styles -->
+
+	<!-- B: Scripts -->
+	<script type="text/javascript" src="{PATH_ASSETS}assets/prints/scripts/jquery.js"></script>
+	<script type="text/javascript" src="{PATH_ASSETS}images/adm.js"></script>
+	<script type="text/javascript" src="{PATH_ASSETS}images/popUp.js"></script>
+	<!-- E: Scripts -->
+	<style>
+		html,
+		body {
+			background: #fff !important;
+		}
+
+		.thead-print {
+			display: table-header-group;
+		}
+
+		.tbody-print {
+			display: table-row-group;
+		}
+
+		[class^="teraesign-placeholder"] {
+			color: white !important;
+			-webkit-print-color-adjust: exact;
+		}
+
+		@media print {
+			#dokumen_page_1 {
+				padding-top: 0px;
+			}
+		}
+	</style>
+	<script>
+		function printHandler(doPrint = true) {
+			$('textarea').each(function () {
+				// $(this).prop('outerHTML', '<div style="white-space: pre;">'+$(this).val()+'</div>');
+				$(this).prop('outerHTML', '<div style="white-space: break-spaces;">' + $(this).val() + '</div>');
+			});
+
+			$('select').each(function () {
+				$(this).siblings('i').remove();
+				$(this).prop('outerHTML', $(this).find('option:selected').html());
+			});
+
+			$('.radio').removeClass('radio').addClass('checkbox');
+			$('.no-print').remove();
+
+			$('input[type="textarea"], input[type="text"]').each(function () {
+				let textAlign = $(this).css('text-align');
+				$(this).parent().css('text-align', textAlign);
+				$(this).prop('outerHTML', $(this).val());
+			});
+
+			if (doPrint) window.print();
+		}
+		$(document).ready(function () {
+			if ($('[name="is_convert_pdf"]').val() == 't') printHandler(false);
+		});
+	</script>
+
+</head>
+
+<body>
+	<div class="print-tools no-print">
+		<!-- <a class="a-button inline primary" href="#" onClick="window.print();"><i class="fa fa-print"></i> Cetak</a> -->
+		<a class="a-button inline primary" href="#" onClick="printHandler();"><i class="fa fa-print"></i> Cetak</a>
+		<a class="a-button inlne" href="#" onClick="window.close();"><i class="fa fa-times"></i> Tutup</a>
+		<button type="button" data-terasign="init" class="btn-terasign"><i class="fa fa-lock"></i> Tanda Tangan Digital</button>
+	</div>
+	<div class="pass-the-tools no-print"></div>
+	<center class="no-print">
+		<h3>Print Preview</h3>
+	</center>
+	<div class="line no-print"></div>
+	<div id="previews">
+		<div class="page">
+			<div>
+				<table class="table" width="100%" style="margin: 20px 10px 0px;border:1px solid black">
+					<tr>
+						<!-- <th colspan="2" style="background: unset;border-right: 1px solid black;padding:5px ; text-align:center ; width:50% ; vertical-align:middle ; border-top:0px solid black">
+							<img src="/images/ukm-header.png" style="width: 100%;height: auto;">
+							<img style="display:none;" src="{PATH_ASSETS}images/logoRSDH1.png" height="100px" align="middle"><br><br><b style="font-size:25px ; color:black;display: none;">{judul}</b>
+						</th> -->
+						<th style="width: 50%;">
+							<div id="lhd">
+								<table width="100%" style="margin-bottom: 8px;border:0px;margin: 0px 10px;background: unset;">
+									<thead>
+										<tr style="background: unset;">
+											<td align="left">
+												<div style="display: flex;">
+													<img src="{PATH_ASSETS}/{RS_LOGO_PRINT_NOTXT}" style="height: 80px; width: auto;" />
+													<span style="margin-left: 20px; margin-top: 12px; color: #666666; font-weight: normal; font-size: 10px;">
+														<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+														{RS ADDRESS} {RS CITY}<br>
+														Telp. {RS PHONE} Fax. {RS_FAX}<br>
+														<!-- NPWP: {RS_NPWP}<br> -->
+													</span>
+												</div>
+											</td>
+										</tr>
+									</thead>
+								</table>
+							</div>
+						</th>
+						<th style="width: 50%;vertical-align: top;background: unset;border-top: 1px solid black;">
+							<table style="border:0px;margin: 0px 10px;background: unset;" class="identity">
+								<tbody>
+									<!-- <tr>
+                    <td style="border: 0px;"><label class="input"> Identitas Pasien <i>(otomatis)</i></label></td>
+                  </tr> -->
+									<tr>
+										<td style="border: 0px;" width="40%"><label class="input"> Nama</label><br></td>
+										<td style="border: 0px;"> : {nama_lengkap}&nbsp;</td>
+									</tr>
+                  <tr>
+                    <td style="border: 0px;"><label class="input"> NIK</label><br></td>
+                    <td style="border: 0px;"> : {nik}&nbsp;</td>
+                  </tr>
+									<tr>
+										<td style="border: 0px;"><label class="input"> Tanggal Lahir</label><br></td>
+										<td style="border: 0px;"> : {tgl_lahir}&nbsp;</td>
+									</tr>
+									<tr style="display: none;">
+										<td style="border: 0px;"><label class="input"> Jenis Kelamin</label><br></td>
+										<td style="border: 0px;"> : <label class="input">
+												{gender}</label>
+										</td>
+									</tr>
+									<tr>
+										<td style="border: 0px;"><label class="input"> No RM</label><br></td>
+										<td style="border: 0px;"> : {no_rm}&nbsp;</td>
+									</tr>
+									<!--  <tr>
+                    <td><label class="input"> Ruang </label><br></td>
+                    <td> : {ruang}&nbsp;</td>
+                  </tr> -->
+									<tr style="display: ">
+										<td style="border: 0px;"><label class="input"> Departemen / Kelas</label><br></td>
+										<td style="border: 0px;"> : {kelas}&nbsp;</td>
+									</tr>
+									<tr>
+										<td style="border: 0px;"><label class="input"> DPJP</label><br></td>
+										<td style="border: 0px;"> : {dokter_pemeriksa}&nbsp;</td>
+									</tr>
+									<tr>
+										<td style="border: 0px;"><label class="input"> Penjamin</label><br></td>
+										<td style="border: 0px;"> : {perusahaan_penjamin}&nbsp;</td>
+									</tr>
+									<tr style="display: none;">
+										<td style="border: 0px;"><label class="input"><i>Dapat Tempelkan Stiker Identitas Pasien di
+													sini</i></label>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</th>
+					</tr>
+				</table>
+			</div>
+			<div>
+
+				<!-- {HEADER} -->
+
+				{DATA_BODY}
+
+			</div>
+
+			<input class="form-control" type="hidden" myid="check_cara" name="alid" value="{ALID}">
+			<input class="form-control" type="hidden" myid="check_cara" name="adlid" value="{ADLID}">
+			<input class="form-control" type="hidden" myid="check_cara" name="pid" value="{PID}">
+			<input class="form-control" type="hidden" myid="check_cara" name="regpid" value="{REGPID}">
+			<input class="form-control" type="hidden" myid="check_cara" name="is_convert_pdf" value="{IS_CONVERT_PDF}">
+			<input id="save_draft" class="btn btn-primary" type="hidden" onClick="AskepForm.saveAskep('draft');"
+				value=" Save Draft "> </input>
+			<input class="btn btn-default" type="hidden"
+				onClick="showHistory('templates/v5/modules/patient/patient_medical_document/?cmd=historyAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))"
+				value=" History "> </input>
+			<input id="save_final" name="save_final" class="btn btn-primary" type="hidden"
+				onClick="AskepForm.saveAskep('final');" value=" Save Final "> </input>
+			<input style="display:{VSHOWPRINT}" class="btn" type="hidden"
+				onClick="printDoc('templates/v5/modules/patient/patient_medical_document/?cmd=printAskepForm&pid=' + $('[name=\'pid\']').attr('value') + '&regpid='+ $('[name=\'regpid\']').attr('value') +'&adlid='+ $('[name=\'adlid\']').attr('value'))"
+				value=" Print "> </input>
+		</div>
+	</div>
+</body>
+
+</html>
+<script>
+	var _PATH = '{RELPATH}';
+	var myrnd = '{RND}';
+	var is_read_only = '{IS_FINAL}';
+
+	var data_jason = '{MYJSON}';
+	var myjson = data_jason.replace(/\r\n|\r|\n/g, '<br />');
+	myjson = myjson.replace(/\t/g, '\\t');
+	var arr_select = [];
+
+	if (typeof myjson !== 'undefined')
+	{
+		var mydata = JSON.parse(myjson);
+
+		$.each(mydata, function (idx, val)
+		{
+			if (jQuery.isArray(val))
+			{
+				$.each(val, function (idx2, val2)
+				{
+					// console.log('   inside idx:'+idx+' '+'val:'+val2);
+					// console.log('[name="['+idx+']"][value="'+val2+'"]');
+					$('[name="'+idx+'[]"][value="'+val2+'"]').prop('checked', true).trigger('change');
+				});
+
+				// continue;
+			}
+			else
+			{
+				if (val != '')
+				{
+					val = val.replace(/<br\s*\/?>/mg, "\n");
+					var obj = $('[name="'+idx+'"]');
+					// console.log(idx + ' = ' + obj.attr('type'));
+					// console.log(idx + ' = ' + val);
+					if (obj.length) {
+						if (obj.attr('type').toLowerCase() == 'radio' || obj.attr('type').toLowerCase() == 'checkbox')
+							$('[name="'+idx+'"][value="'+val+'"]').prop('checked', true).trigger('change');
+						else if (obj.attr('type').toLowerCase() == 'text')
+							$('[name="'+idx+'"]').attr('value', val).trigger('change');
+						else if (obj.attr('type').toLowerCase() == 'hidden')
+							$('[name="'+idx+'"]').attr('value', val);
+						else if (obj.attr('type').toLowerCase() == 'textarea')
+							$('[name="'+idx+'"]').val(val);
+						else if (obj.attr('type').toLowerCase() == 'select')
+						{
+							$('[name="' + idx + '"]').attr("selected", "selected").val(val);
+
+							arr_select.push({
+								obj: idx,
+								nilai: val
+							});
+						}
+					}
+				}
+
+				/* myTask : ICD 9 CM di Laporan Operasi */
+				if ( is_read_only != 't' ) {
+					var val_1 = $('#tindakan_bedah_1').val(),
+							val_2 = $('#tindakan_bedah_2').val(),
+							val_3 = $('#tindakan_bedah_3').val(),
+							val_4 = $('#tindakan_bedah_4').val();
+
+					if ( val_1 != '' ) { $('#clear_tdk_1').removeClass('hidden'); }
+					if ( val_2 != '' ) { $('#clear_tdk_2').removeClass('hidden'); }
+					if ( val_3 != '' ) { $('#clear_tdk_3').removeClass('hidden'); }
+					if ( val_4 != '' ) { $('#clear_tdk_4').removeClass('hidden'); }
+				}
+				
+			}
+
+			// console.log('idx:'+idx+' '+'val:'+val);
+		});
+	}
+
+</script>
+<!--<script src="{RELPATH}/modules/patient/patient_medical_document/custom_print.js?rnd={RND}"></script> -->
+
+<!-- END: printAskepForm.html -->

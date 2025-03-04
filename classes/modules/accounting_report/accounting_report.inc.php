@@ -15130,7 +15130,7 @@ $sql    = "SELECT * FROM (
   }
 
   function sub_ar_deposit_new($base){
-  	# $base->db->debug=1;
+  	// if($_SESSION['userdata']->pid == 1) $base->db->debug=1;
     $formatMoney = true;
     $is_excel = $this->get_var('is_excel');
     $tgl1 = $this->get_var('tgl1',date('d-m-Y'));
@@ -15155,63 +15155,60 @@ $sql    = "SELECT * FROM (
     	die("<script>alert('COA Deposit Patient belum di setting!'); window.location.replace('?mod=keuangan')</script>");
     }
 
-    $sql = "
-      (
-        SELECT
-          aa.pid,
-          bb.name_real,
-          SUM(CASE WHEN aa.gttid = 18 THEN aa.credit - aa.debet ELSE 0 END) as amount_deposit,
-          SUM(CASE WHEN aa.gttid = 15 THEN aa.debet - aa.credit ELSE 0 END) as amount_pemakaian,
-          SUM(CASE WHEN aa.gttid = 8 THEN aa.debet - aa.credit ELSE 0 END) as amount_payback
-        FROM (
-          SELECT
-            b.reff_id as pid, a.gttid, b.debet, b.credit
-          FROM
-            gl_trans a
-          JOIN gl_transdetail b ON a.gltid = b.gltid
-          WHERE
-            a.is_posted = 't'
-          AND b.coaid = $coaid
-          AND a.gttid IN (8, 18)
-          AND date(a.trans_date) <= DATE('$tgl1')
+    $sql = "(
+			SELECT
+				COALESCE(xb.pid, xa.pid) as mypid, COALESCE(xb.name_real, xa.name_real) as myname_real,
+				SUM(CASE WHEN aa.gttid = 18 THEN aa.credit - aa.debet ELSE 0 END) as amount_deposit,
+				SUM(CASE WHEN aa.gttid = 15 THEN aa.debet - aa.credit ELSE 0 END) as amount_pemakaian,
+				SUM(CASE WHEN aa.gttid = 8 THEN aa.debet - aa.credit ELSE 0 END) as amount_payback
+			FROM (
+				SELECT
+					b.reff_id as pid, a.gttid, b.debet, b.credit
+				FROM
+					gl_trans a
+				JOIN gl_transdetail b ON a.gltid = b.gltid
+				WHERE
+					a.is_posted = 't'
+				AND b.coaid = $coaid
+				AND a.gttid IN (8, 18)
+				AND date(a.trans_date) <= DATE('$tgl1')
 
-          UNION ALL
+				UNION ALL
 
-          SELECT
-            c.pid as pid, a.gttid, b.debet, b.credit
-          FROM
-            gl_trans a
-          JOIN gl_transdetail b ON a.gltid = b.gltid
-          LEFT JOIN regpatient c ON b.regpid = c.regpid
-          WHERE
-            a.is_posted = 't'
-          AND a.gttid = 15
-          AND b.coaid = $coaid
-          AND date(a.trans_date) <= DATE('$tgl1')
-        ) as aa
-        JOIN person bb ON aa.pid = bb.pid
-        GROUP BY aa.pid, bb.name_real
-        ORDER BY aa.pid ASC
-      )
-      UNION ALL
-      (
-        SELECT
-          null as pid,
-          'Other Transaction' as name_real,
-          SUM(b.credit-b.debet) as amount_deposit,
-          0 as amount_pemakaian,
-          0 as amount_payback
-        FROM
-          gl_trans a
-        JOIN gl_transdetail b ON a.gltid = b.gltid
-        WHERE
-          a.is_posted = 't'
-        AND a.gttid NOT IN (8,15,18)
-        AND b.coaid = $coaid
-        AND date(a.trans_date) <= DATE('$tgl1')
-      )
-
-    ";
+				SELECT
+					c.pid as pid, a.gttid, b.debet, b.credit
+				FROM
+					gl_trans a
+				JOIN gl_transdetail b ON a.gltid = b.gltid
+				LEFT JOIN regpatient c ON b.regpid = c.regpid
+				WHERE
+					a.is_posted = 't'
+				AND a.gttid = 15
+				AND b.coaid = $coaid
+				AND date(a.trans_date) <= DATE('$tgl1')
+			) as aa
+		LEFT JOIN person xa ON xa.pid = aa.pid
+		LEFT JOIN person xb ON xa.merge_pid = xb.pid
+    GROUP BY mypid, myname_real
+    ORDER BY mypid ASC
+		)
+		UNION ALL
+		(
+			SELECT
+				null as mypid,
+				'Other Transaction' as myname_real,
+				SUM(b.credit-b.debet) as amount_deposit,
+				0 as amount_pemakaian,
+				0 as amount_payback
+			FROM
+				gl_trans a
+			JOIN gl_transdetail b ON a.gltid = b.gltid
+			WHERE
+				a.is_posted = 't'
+			AND a.gttid NOT IN (8,15,18)
+			AND b.coaid = $coaid
+			AND date(a.trans_date) <= DATE('$tgl1')
+		)";
     $rs = $base->dbquery($sql);
 
     if($rs->EOF) 
@@ -15232,12 +15229,12 @@ $sql    = "SELECT * FROM (
 
       $tpl->assignDynamic('row', array(
         'VNO'     => $vno++,
-        'PEGAWAI'   => $rs->fields['name_real'],
+        'PEGAWAI'   => $rs->fields['myname_real'],
         'VDEP'      => ($formatMoney) ? $this->format_money($base,$amount_deposit) : $amount_deposit,
         'VPENG'     => ($formatMoney) ? $this->format_money($base,$amount_payback) : $amount_payback,
         'VPEM'      => ($formatMoney) ? $this->format_money($base,$amount_pemakaian) : $amount_pemakaian,
         'VSALDO'    => ($formatMoney) ? $this->format_money($base,$saldo) : $saldo,
-        'VNO_RM'    => $this->get_medical_record_id($rs->fields['pid']),
+        'VNO_RM'    => $this->get_medical_record_id($rs->fields['mypid']),
       ));
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
@@ -17337,17 +17334,21 @@ GROUP BY a.coaid");
 				$kre_to_thismonth = $kre_to_thismonth;
 
 				$deb_closing = ($bb_deb - $bb_kre) + ($deb_to_thismonth - $kre_to_thismonth);
-				$kre_closing = $kre_to_thismonth;
+				$kre_closing = (($bb_kre + $bb_deb) + ($kre_to_thismonth + $deb_to_thismonth)) * -1;
 
 				if($rs->fields['default_debet']=='f') {
 					$bb_deb = 0;
-					$bb_kre = $bb;
+					$bb_kre = ($opening_balance[$rs->fields['coaid']]['credit'] + $opening_balance[$rs->fields['coaid']]['debet']);
+					if(($rs->fields['coatid'] == '1') && ($rs->fields['default_debet']=='f') && ($rs->fields['default_account']!='RETAINEDEARNING_ACCT')) {
+						$bb_kre *= -1;
+					}
 					$deb_closing = 0;
 				} else {
 					$bb_kre = 0;
-					$bb_deb = $bb;
+					$bb_deb = $opening_balance[$rs->fields['coaid']]['debet'] - $opening_balance[$rs->fields['coaid']]['credit'];
 					$kre_closing = 0;
 				}
+
 
         $tpl->assignDynamic('row', array(
           'VNO'   => $i,

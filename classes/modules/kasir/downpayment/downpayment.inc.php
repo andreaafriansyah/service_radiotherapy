@@ -495,64 +495,98 @@ class downpayment extends kasir
 		$tipe   = $this->get_var('tipe');
 		
 		//-----begin fill static DB
-		
-		
-	if ($tipe =='DP')
-	{
-		
-		$sql = "SELECT
-              (select bb.room_location from hotel_bed aa left join hotel_room bb ON (
-                    aa.hrid = bb.hrid) where aa.hbid = a.current_bed_nr) as ruangan, b.*,
-              '' as dokter,
-							x.name_short,x.dept_code,
-              a.reg_date,a.discharge_date,a.financial_class_nr,a.referrer_dr,a.current_dept_nr,a.pid,
-              c.name_real,c.name_marga,c.name_family,c.addr_str,c.addr_city,c.contact_person,
-              c.addr_province
-			  ,AGE(c.date_birth) as age
-              ,-1 as jml_bayar
-	          ,-1 as tot_tagihan
-			  ,a.regpid
-				, a.no_reg
-            FROM bill_patient_deposit b
-							LEFT JOIN regpatient a ON a.regpid = $regpid
-							LEFT JOIN person c ON b.pid = c.pid
-							LEFT JOIN department x ON x.did = a.current_dept_nr
-            WHERE
-              b.bpdid='$bpdid'";
-		$tpl->assign(array(
-			'dpnone'	=> 'none',
-			'pengembalian'	=> '',
-      //'TITLE' => 'KWITANSI PEMBAYARAN SEMENTARA',
-			'TITLE' => 'BUKTI PEMBAYARAN UANG MUKA',
-		));
+
+		if ($tipe =='DP')
+		{
+			$sql = "SELECT
+          (select bb.room_location from hotel_bed aa left join hotel_room bb ON (aa.hrid = bb.hrid) where aa.hbid = a.current_bed_nr) as ruangan,
+          b.*, '' as dokter, x.name_short,x.dept_code, a.reg_date,a.discharge_date,a.financial_class_nr,a.referrer_dr,a.current_dept_nr,a.pid,
+          c.name_real,c.name_marga,c.name_family,c.addr_str,c.addr_city,c.contact_person, c.addr_province,AGE(c.date_birth) as age,-1 as jml_bayar,
+          -1 as tot_tagihan,a.regpid, a.no_reg
+          , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+          , (CASE
+            WHEN bool_and(ay.signer_status = 1) THEN 2
+            WHEN bool_or(ay.signer_status = 1) THEN 1
+            WHEN ax.edid IS NOT NULL THEN 0
+            ELSE -1
+          END) AS esign_status
+        FROM bill_patient_deposit b
+        LEFT JOIN regpatient a ON a.regpid = $regpid
+        LEFT JOIN person c ON b.pid = c.pid
+        LEFT JOIN department x ON x.did = a.current_dept_nr
+        LEFT JOIN esign_document ax ON b.bpdid = ax.reff_id AND ax.source = 'deposit'
+        LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+        LEFT JOIN person az ON ay.pid = az.pid
+        WHERE
+        b.bpdid='$bpdid'
+        GROUP BY b.bpdid, a.regpid, c.pid, x.did, ax.edid";
+			$tpl->assign(array(
+				'dpnone'	=> 'none',
+				'pengembalian'	=> '',
+				//'TITLE' => 'KWITANSI PEMBAYARAN SEMENTARA',
+				'TITLE' => 'BUKTI PEMBAYARAN UANG MUKA',
+			));
+      $esignSource = 'deposit';
     }
     else
     {
-    	$sql = "SELECT        
-                (select bb.room_location from hotel_bed aa left join hotel_room bb ON (
-                    aa.hrid = bb.hrid) where aa.hbid = a.current_bed_nr) as ruangan,
-              b.*,
-              '' as dokter,
-							x.name_short,x.dept_code,
-              a.reg_date,a.discharge_date,a.financial_class_nr,a.referrer_dr,a.current_dept_nr,a.pid,
-              c.name_real,c.name_marga,c.name_family,c.addr_str,c.addr_city,c.contact_person,
-              c.addr_province
-			  ,AGE(c.date_birth) as age
-              ,-1 as jml_bayar
-	          ,-1 as tot_tagihan
-				, a.no_reg
-			  ,a.regpid
-            FROM bill_patient_payback b,regpatient a, person c,department x
-            WHERE
-              b.bppid='$bppid' AND a.regpid=$regpid AND b.pid=c.pid AND a.pid=c.pid AND x.did=a.current_dept_nr";
-		$tpl->assign(array(
-			'dpnone'	=> '',
-			'pengembalian'	=> $base->getLang('PENGEMBALIAN'),
-      'TITLE' => 'BUKTI PENGEMBALIAN UANG',
-		));
+      $sql = "SELECT        
+          (select bb.room_location from hotel_bed aa left join hotel_room bb ON (aa.hrid = bb.hrid) where aa.hbid = a.current_bed_nr) as ruangan,
+          b.*, '' as dokter, x.name_short,x.dept_code, a.reg_date,a.discharge_date,a.financial_class_nr,a.referrer_dr,a.current_dept_nr,a.pid,
+          c.name_real,c.name_marga,c.name_family,c.addr_str,c.addr_city,c.contact_person, c.addr_province,AGE(c.date_birth) as age,-1 as jml_bayar,
+          -1 as tot_tagihan, a.no_reg, a.regpid
+          , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+          , (CASE
+            WHEN bool_and(ay.signer_status = 1) THEN 2
+            WHEN bool_or(ay.signer_status = 1) THEN 1
+            WHEN ax.edid IS NOT NULL THEN 0
+            ELSE -1
+          END) AS esign_status
+        FROM bill_patient_payback b
+        INNER JOIN regpatient a ON a.regpid = {$regpid}
+        INNER JOIN person c ON b.pid = c.pid
+        INNER JOIN department x ON x.did = a.current_dept_nr
+        LEFT JOIN esign_document ax ON b.bppid = ax.reff_id AND ax.source = 'payback'
+        LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+        LEFT JOIN person az ON ay.pid = az.pid
+        WHERE
+        b.bppid='$bppid'
+        GROUP BY b.bppid, a.regpid, c.pid, x.did, ax.edid";
+			$tpl->assign(array(
+				'dpnone'	=> '',
+				'pengembalian'	=> $base->getLang('PENGEMBALIAN'),
+				'TITLE' => 'BUKTI PENGEMBALIAN UANG',
+			));
+      $esignSource = 'payback';
     }
     
     $rs = $base->dbquery($sql);
+
+    // B: E-Sign
+    loadClass('modules.e_sign');
+    $e_s = new e_sign($base, '_dummy');
+    $tpl->assign(array(
+      'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+      'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['create_id'].'|'.$rs->fields['data_signer'],
+      'VREFF_ID' => ($tipe =='DP') ? $bpdid : $bppid,
+      'VSOURCE_ESIGN' => $esignSource,
+      'RANDOM_ID' => uniqid('',true),
+      'DISP_PRINT'    => $print == 't' ? '' : 'hidden',
+      'DISP_NO_PRINT' => $print == 't' ? 'hidden' : '',
+    ));
+
+    $signature = $this->get_var('signature', array(), 'txt');
+    if (!empty($signature)) {
+      $signature_pid = implode(',', array_column($signature, 'signer_id'));
+      $rs_signer = $base->dbQuery("SELECT pid, name_real FROM person WHERE pid IN ($signature_pid)");
+      $arr_signer = $rs_signer->GetAssoc();
+      foreach ($signature as $k => $v) {
+        $tpl->assign(array(
+          'VSIGNATURE_'.$k.'_NAME_REAL' => $arr_signer[$v['signer_id']],
+        ));
+      }
+    }
+    // E: E-Sign
     
 $addtxt = ' (tunai)';
         $insu = $rs->fields['assurance_id'];
@@ -630,7 +664,6 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
       'SID'         => MYSID,
       'BPID'        => $this->get_var('bpid'),
       'NKW'         => $nkw,
-      'NAMA'        => ucwords($nama),
       'NOREG'       => $reg,
       'NOPID'       => $this->get_medical_record_id($rs->fields['pid']),
       'ADDR'        => wordwrap(ucwords($addr), 50, "\n&nbsp;"),
@@ -751,7 +784,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
       'BIL'         => '-',
       'NKP'         => $nkw,
       'NKW'         => '-',
-      'NAMA'        => $nama,
+      'NAMA'        => ucwords($this->get_var('pembayar', $nama, 'txt')),
       'NOREG'       => $reg,
       'NOPID'       => $this->get_medical_record_id($rs->fields['pid']),
       'ADDR'        => $addr,
@@ -782,7 +815,7 @@ if($tipe=='PU' and $insu !='' and $ccnu !=''){
 	// UNTUK
 	$tpl->assign(array(
   //    'TANGGAL'     => $tgl.' / '.$jam,
-        'TEXT_BAYAR'       	=> $base->getLang($txtum) . $addtxt,
+        'TEXT_BAYAR'        => $print == 't' ? nl2br($this->get_var('ket', '', 'txt')) : $base->getLang($txtum) . $addtxt,
         'BAYAR'       		=> $bayar,
 		'Sudah terima dari'	=> $katakata,
 		'Banyaknya uang'	=> $base->getLang('Banyaknya uang'),

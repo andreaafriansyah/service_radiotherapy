@@ -1,4 +1,12 @@
 <!-- start print_uangmuka2.html -->
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+
+<script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
 <style type="text/css">
 	.print table td.hinfo {padding:4px;}
 	.print table.cleared td { padding:0 8px;}
@@ -22,123 +30,182 @@
     #previews { margin-top: 0cm !important; }
     textarea, input { border: none !important; }
 </style>
+<style media="print">
+  #functions {
+    display: none;
+  }
+</style>
 
-<script language="javascript">
-function printPageItem()
-{
-	if(document.all) 
-	{
-		document.all.css.style.visibility = 'hidden'; 
-		document.all.header.style.visibility = 'hidden';
-		document.all.text1.style.visibility = 'hidden'; 
-		document.all.text2.style.visibility = 'hidden';
-		document.all.text3.style.visibility = 'hidden'; 
-		document.all.text4.style.visibility = 'hidden';
-		document.all.button.style.visibility = 'hidden';
-		window.print();
-		document.all.css.style.visibility = 'visible'; 
-		document.all.header.style.visibility = 'visible';
-		document.all.text1.style.visibility = 'visible'; 
-		document.all.text2.style.visibility = 'visible';
-		document.all.text3.style.visibility = 'visible'; 
-		document.all.text4.style.visibility = 'visible';
-		document.all.button.style.visibility = 'visible';
-	}
-	else
-	{
-		document.all.css.style.visibility = 'hidden'; 
-		document.all.header.style.visibility = 'hidden';
-		document.all.text1.style.visibility = 'hidden'; 
-		document.all.text2.style.visibility = 'hidden';
-		document.all.text3.style.visibility = 'hidden'; 
-		document.all.text4.style.visibility = 'hidden';
-		document.all.button.style.visibility = 'hidden';
-		jsPrint(window, true);
-		document.all.css.style.visibility = 'visible'; 
-		document.all.header.style.visibility = 'visible';
-		document.all.text1.style.visibility = 'visible'; 
-		document.all.text2.style.visibility = 'visible';
-		document.all.text3.style.visibility = 'visible'; 
-		document.all.text4.style.visibility = 'visible';
-		document.all.button.style.visibility = 'visible';
-	}
+<style>
+.padding-10 {
+  padding: 10px;
 }
-
-function print_new() 
-{ 
-	document.getElementById('divButtons').style.visibility = 'hidden'; 
-	//document.getElementById('divGroup').style.visibility = 'hidden'; 
-	jsPrint(window, true);
-	//window.print(); 
-	
-	document.getElementById('divButtons').style.visibility = 'visible'; 
-	//document.getElementById('divGroup').style.visibility = 'visible'; 
-} 
-
-function show_setting() 
-{
-    var id_show = document.getElementById('id_show').value;
-    if (id_show == 'n') {
-        document.getElementById('id_show').value = 'y';
-        document.getElementById('dsetting').style.display = '';
-    } else {
-        document.getElementById('id_show').value = 'n';
-        document.getElementById('dsetting').style.display = 'none';
-    }
+#esign-handler > div {
+  display: inline-block;
 }
-
-function ChangeTitle () {
-    var jenis = myfrm.pay_obat.value;
-    var mytitle = 'KWITANSI PEMBAYARAN SEMENTARA';
-    var mypayfor = '{TEXT_BAYAR}';
-
-    if (jenis == 'yes') {
-        mytitle = 'PEMBELIAN OBAT';
-        mypayfor = 'Pembelian Obat';
-    }
-
-    var html = '<textarea name="ket" id="ket2" cols="45" rows="5" style="width:100%;" onchange="document.getElementById(`ket`).value = document.getElementById(`ket2`).value;">'+mypayfor+'</textarea>';
-    $('#mytitle').html(mytitle);
-    $('#mypayfor').html(html);
-    show_setting();
+/* Buttons */
+.btn {
+  background: #FFF;
+  border: none;
+  box-shadow: 0 -3px 1px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+  border: 1px solid #CCCCCC;
+  border-radius: 3px;
+  color: #333333;
+  cursor: pointer;
+  display: inline-block;
+  font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
+  font-weight: 300;
+  font-size: 10px;
+  letter-spacing: 1px;
+  min-width: 75px;
+  margin-left: 1px;
+  margin-bottom: 1px;
+  padding: 8px 10px;
+  text-align: center;
+  text-shadow: none;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all .2s ease;
 }
+.btn:hover {
+  background: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  box-shadow: 0 0 2px #f2f2f2 inset, 0 0 2px rgba(0, 0, 0, 0.08);
+}
+.btn.btn-primary {
+  background: #3276B1;
+  border: 1px solid #2F70A8;
+  box-shadow: 0 -3px 1px #2f70a8 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+.btn.btn-primary:hover {
+  background: #2C699D;
+}
+.btn.btn-primary:active {
+  background: #265C89;
+  box-shadow: 0 -1px 1px #265c89 inset, 0 0 5px rgba(0, 0, 0, 0.08);
+}
+.esign-action {
+  font-size: 1.25em;
+  width: 100%;
+  text-transform: none;
+}
+.modal-swal {
+  width: 80vw;
+  margin-top: 4em;
+}
+.select2-selection__rendered {
+  font-size: 14px;
+}
+#list-signer, #list-signer-urls {
+  border-collapse: separate;
+  border-spacing: 12px;
+}
+[class^="teraesign-placeholder"] {
+  color: white !important;
+  -webkit-print-color-adjust: exact;
+}
+.list-signer-urls td {
+  vertical-align: middle !important;
+}
+.badge {
+  display:inline-block;
+  min-width:10px;
+  padding:3px 7px;
+  font-size:12px;
+  font-weight:700;
+  color:#fff;
+  line-height:1;
+  vertical-align:middle;
+  white-space:nowrap;
+  text-align:center;
+  background-color:#999;
+  border-radius:3px;
+}
+.badge:empty {
+  display:none
+}
+.btn .badge {
+  position:relative;
+  top:-1px
+}
+a.badge:focus,
+a.badge:hover {
+  color:#fff;
+  text-decoration:none;
+  cursor:pointer
+}
+</style>
+
+<script>
+  var PID = null;
+  var REGPID = null;
+  var EsignMoreData = {};
+  var EsignSignerVisual = 1;
+  function EsignHandler() {
+    let url = new URLSearchParams(window.location.href.split('?')[1]);
+    url.set('mod', 'kasir_preview_kwitansi_dp_noauth');
+    url.set('print', 't');
+    url.set('pembayar', $('#pembayar2').html());
+    url.set('ket', $('#ket2').val());
+    EsignMoreData['completeUrl'] = 'cetak.php?' + url.toString();
+
+    let dataEsign = $('.data-esign').html().split('|');
+
+    let tpl  = $($('#tplEsignActions')[0].innerHTML.trim());
+
+    Swal.fire({
+      title: 'E-Sign',
+      html: tpl[0].outerHTML,
+      showCloseButton: true,
+      showCancelButton: false,
+      showConfirmButton: false,
+      didOpen: function () {
+        let esignStatus = dataEsign[0];
+        let show = [];
+
+        if (esignStatus < 0) {
+          show = ['btnEsignRequest'];
+        } else if (esignStatus < 2) {
+          show = ['btnEsignSign', 'btnEsignCheckStatus'];
+        } else {
+          show = ['btnEsignDoc'];
+        }
+
+        $(`.esign-action`).each(function () {
+          if (show.includes($(this).attr('id'))) {
+            $(this)
+              .data('esign', $('.data-esign').html())
+              .data('esign-source', '{VSOURCE_ESIGN}')
+              .data('esign-module', 'kasir')
+              .data('esign-reff-id', '{VREFF_ID}')
+              .data('esign-regpid', '{REGPID}')
+              .data('esign-pid', '{PID}')
+              .data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
+          } else {
+            $(this).hide();
+          }
+        });
+        $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+        $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
+        $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
+        $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+      },
+    })
+
+    return;
+  }
 </script>
-<!--
-<div class="print_function">
-	<input type="button" value="  "   />&nbsp;
-    <input type="button" value=""  onClick="window.close();" />&nbsp;
 
-	<input type="button" value="Show / Hide " />
-</div>
- 
-<-->
 <div id="functions">
     <input name="id_show" id="id_show" type="hidden" value="n" />
     <ul>
         <li><a href="#" onClick="window.print();">{Cetak}</a></li>
         <li><a href="#" onClick="window.close();">{Tutup}</a></li>
-        <li><a href="#" onClick="show_setting();">Setting</a></li>
+        <li><a href="#" id="esign-handler" onClick="EsignHandler();">E-Sign : {VSTATUS_ESIGN}</a></li>
     </ul>
 </div>
-
-<div class="setfloat" id="dsetting" style="display: none;">
-    <form name="myfrm" id="myfrm">
-        <div class="tableTitle frm">Print Settings</div>
-        <table width="100%">
-            <tbody>
-                <tr>
-                    <td class="label" style="vertical-align: middle;">pembelian Obat</td>
-                    <td>
-                        <input type="radio" name="pay_obat" value="yes" /> Ya
-                        <input type="radio" name="pay_obat" value="no" checked="" /> Tidak
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-
-        <input type="button" name="reload" value="Simpan" onclick="ChangeTitle();" />
-    </form>
-</div> 
 
 <div id="previews">
 
@@ -159,23 +226,6 @@ function ChangeTitle () {
     </div>
 
     <h3 class="ctr">{TITLE}</h3>
-
-<!--    <div id="ftr" class="tp2">
-        <div class="wpr" style="width: 80% !important;">
-            <h3 class="ctr">{TITLE}</h3>
-        </div>
-
-        <div class="wpr" style="width: 20% !important; margin-left: -90px !important;">
-            <div id="lhd" style="margin: 0 !important; padding: 0 !important; border: none !important;">
-                <div class="hif" style="padding: 0 !important;">
-                    <ul>
-                        <li><span style="width: 100px !important;">Receipt Number</span>: {COUNTER}</li>
-                        <li><span style="width: 100px !important;">{TANGGAL_CETAK}</span>: {VNOW}</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>-->
 	
 	<table width="100%" class="bdr pad">
 
@@ -185,7 +235,10 @@ function ChangeTitle () {
                 <table width="100%">
                 	<tr>
                         <td width="20%" class="label" valign="top">{Sudah terima dari}</td>
-                        <td><input type="text" name="pembayar" id="pembayar2" value="{NAMA}" style="width:100%" onchange="document.getElementById('pembayar').value = document.getElementById('pembayar2').value;" /></td>
+                        <td>
+                          <p {DISP_PRINT}>{NAMA}</p>
+                          <input  {DISP_NO_PRINT} type="text" name="pembayar" id="pembayar2" value="{NAMA}" style="width:100%" />
+                        </td>
                     </tr>
                     <tr>
                         <td class="label" valign="top">Pasien</td>
@@ -207,7 +260,10 @@ function ChangeTitle () {
                     </tr>
                     <tr>
                         <td class="label" valign="top">{Untuk pembayaran}</td>
-                        <td id="mypayfor"><textarea name="ket" id="ket2" cols="45" rows="5" style="width:100%;" onchange="document.getElementById('ket').value = document.getElementById('ket2').value;">{TEXT_BAYAR}</textarea></td>
+                        <td id="mypayfor">
+                          <p {DISP_PRINT}>{TEXT_BAYAR}</p>
+                          <textarea {DISP_NO_PRINT} name="ket" id="ket2" cols="45" rows="5" style="width:100%;" onchange="document.getElementById('ket').value = document.getElementById('ket2').value;">{TEXT_BAYAR}</textarea>
+                        </td>
                     </tr>
                 </table>
             	<!-- E: Content -->
@@ -221,17 +277,11 @@ function ChangeTitle () {
             <span style="white-space: nowrap!important">
                 <br />Diterima
             </span>
-            <span style="display: block; height: 40px;"></span>
-            <span style="white-space: nowrap!important">
-                <u>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                </u>
-            </span>
+            <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
+              <div class="teraesign-placeholder-2">[[TTD:{VREFF_ID}:PENERIMA]]</div>
+            </div>
+            <span class="esign-signer" {DISP_PRINT} style="white-space: nowrap!important">{VSIGNATURE_1_NAME_REAL}</span>
+            <span class="esign-signer" {DISP_NO_PRINT} style="white-space: nowrap!important">________________________________</span>
         </div>
 
         <div style="text-align: center; margin: 0 50px; margin-bottom: 10px; float:right; width:200px;">
@@ -239,11 +289,90 @@ function ChangeTitle () {
                 {RS CITY}, {VDATE} <br>
                 Petugas Kasir
             </span>
-            <span style="display: block; height: 40px;"></span>
-            <span style="white-space: nowrap!important">({VLOGIN})</span>
+            <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
+              <div class="teraesign-placeholder-1">[[TTD:{VREFF_ID}:PETUGAS-KASIR]]</div>
+            </div>
+            <span class="esign-signer" {DISP_PRINT} style="white-space: nowrap!important">{VSIGNATURE_0_NAME_REAL}</span>
+            <span class="esign-signer" {DISP_NO_PRINT} style="white-space: nowrap!important">{VLOGIN}</span>
         </div>
 
         <span style="display: block; clear: both;"></span>      
     </div>
 </div>
+
+<div hidden class="data-esign">{VDATA_ESIGN}</div>
+
+<template id="tplEsignActions">
+  <div>
+    <div class="padding-10" style="display: flex; flex-direction: column; gap: 12px; justify-content: center; align-items: center;">
+      <button class="esign-action btn btn-primary" id="btnEsignRequest" title="Request E-Sign">Request E-Sign</button>
+      <button class="esign-action btn btn-primary" id="btnEsignSign" title="E-Sign This Document">E-Sign This Document</button>
+      <button class="esign-action btn btn-primary" id="btnEsignCheckStatus" title="E-Sign Check Status">E-Sign Check Status</button>
+      <button class="esign-action btn btn-primary" id="btnEsignDoc" title="Dokumen E-Sign">Dokumen E-Sign</button>
+    </div>
+  </div>
+</template>
+
+<template id="tplSelectSigner">
+  <div class="modal-body">
+    <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
+      <div class="padding-10">
+        <table width="100%" id="list-signer" class="typ1 strp">
+          <tbody></tbody>
+        </table>
+      </div>
+      <footer>
+        <input type="hidden" id="act" value="request-esign" />
+        <input type="hidden" id="source" />
+        <input type="hidden" id="reff_id" />
+        <input type="hidden" id="module" />
+        <input type="hidden" id="regpid" />
+        <input type="hidden" id="pid" />
+        <button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+        <button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+      </footer>
+    </div>
+  </div>
+</template>
+
+<template id="tplSelectSignerRow">
+  <tr>
+    <td width="33%" align="left" class="signer-name"></td>
+    <td width="1%">:</td>
+    <td width="66%" align="left">
+      <label class="select signer-option"><i></i></label>
+    </td>
+  </tr>
+</template>
+
+<template id="tplSignDocument">
+  <div class="modal-body">
+    <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form">
+      <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+      <div class="padding-10">
+        <table width="100%" id="list-signer-urls" class="typ1 strp">
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tplSignDocumentRow">
+  <tr>
+    <td width="40%" align="left" class="signer-name"></td>
+    <td width="1%">:</td>
+    <td width="59%" align="left" class="signer-url">
+      <input type="hidden" id="signer_name_real" />
+      <input type="hidden" id="signer_id" />
+      <input type="hidden" id="sign_url" />
+      <label class="btn btn-primary badge btn-esign-sign-this-document" title="Tanda Tangani Dokumen Ini">
+        Tanda Tangani
+      </label>
+      <label class="btn btn-primary badge btn-esign-input-otp-today" title="Input OTP Hari Ini">
+        Input OTP
+      </label>
+    </td>
+  </tr>
+</template>
 <!-- end print_uangmuka2.html -->

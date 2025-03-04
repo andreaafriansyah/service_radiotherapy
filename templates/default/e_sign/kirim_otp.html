@@ -1,0 +1,33 @@
+<!-- begin:kirim_otp.html -->
+
+<div class="general-container">
+
+    <form name="myform" method="post" action="?mod=e_sign_nh&cmd=tanda_tangan_kirim_otp&erid={VERID}" class="forms">
+        <header>
+            {{Kirim OTP}}
+        </header>
+
+        <div class="form-bg padding-10">
+            <table width="100%" class="typ1 strp" >
+                <tr>
+                    <td class="label" width="50%">{{Nomor Pengajuan}}</td>
+                    <td>
+                        {VNOMORPENGAJUAN}
+                    </td>
+                </tr>  
+                <tr>
+                    <td class="label">{{Tanggal Pengajuan}}</td>
+                    <td>
+                        {VTANGGALPENGAJUAN}
+                    </td>
+                </tr>  
+            </table>
+        </div>
+
+        <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{{Kirim OTP}}" />
+        </footer>
+    </form>
+
+</div>
+<!-- end:kirim_otp.html -->
