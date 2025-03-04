@@ -2910,6 +2910,8 @@ class Report_rl_63 extends Modules
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.reg_status='inpatient' THEN 1 END) AS ranap_$label";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND (b.reg_status='sembuh' OR b.reg_status='pulang_paksa') THEN 1 END) AS sembuh_$label";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND lower(b.emg_type) = 'false emergency' THEN 1 END) AS false_emergency_$label";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.patient_luka is true AND c.sex = 'm' THEN 1 END) AS luka_{$label}_laki";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.patient_luka is true AND c.sex = 'f' THEN 1 END) AS luka_{$label}_perempuan";
       }
 
       $sql = "SELECT " . implode(", ", $counts) . " FROM igd_notes a 
@@ -2946,6 +2948,8 @@ class Report_rl_63 extends Modules
           $total_mati_perempuan += $rs->fields["mati_{$label}_perempuan"];
           $total_doa_laki += $rs->fields["doa_{$label}_laki"];
           $total_doa_perempuan += $rs->fields["doa_{$label}_perempuan"];
+          $total_luka_laki += $rs->fields["luka_{$label}_laki"];
+          $total_luka_perempuan += $rs->fields["luka_{$label}_perempuan"];
       }
 
       $arrmonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -2965,32 +2969,6 @@ class Report_rl_63 extends Modules
           'total_mati_perempuan' => $total_mati_perempuan,
           'total_doa_laki' => $total_doa_laki,
           'total_doa_perempuan' => $total_doa_perempuan,
-          'luka_kecelakaan_darat_laki' => 0,
-          'luka_kecelakaan_darat_perempuan' => 0,
-          'luka_kecelakaan_air_laki' => 0,
-          'luka_kecelakaan_air_perempuan' => 0,
-          'luka_kecelakaan_udara_laki' => 0,
-          'luka_kecelakaan_udara_perempuan' => 0,
-          'luka_bedah_lain_laki' => 0,
-          'luka_bedah_lain_perempuan' => 0,
-          'luka_kekerasan_perempuan_laki' => 0,
-          'luka_kekerasan_perempuan_perempuan' => 0,
-          'luka_kekerasan_anak_laki' => 0,
-          'luka_kekerasan_anak_perempuan' => 0,
-          'luka_kekerasan_lain_laki' => 0,
-          'luka_kekerasan_lain_perempuan' => 0,
-          'luka_nonbedah_lain_laki' => 0,
-          'luka_nonbedah_lain_perempuan' => 0,
-          'luka_bidan_laki' => 0,
-          'luka_bidan_perempuan' => 0,
-          'luka_psikiatri_laki' => 0,
-          'luka_psikiatri_perempuan' => 0,
-          'luka_bayi_laki' => 0,
-          'luka_bayi_perempuan' => 0,
-          'luka_anak_laki' => 0,
-          'luka_anak_perempuan' => 0,
-          'luka_geriatri_laki' => 0,
-          'luka_geriatri_perempuan' => 0,
           'total_luka_laki' => $total_luka_laki,
           'total_luka_perempuan' => $total_luka_perempuan,
       ]);
@@ -3007,6 +2985,8 @@ class Report_rl_63 extends Modules
               "ranap_$label" => $rs->fields["ranap_$label"],
               "sembuh_$label" => $rs->fields["sembuh_$label"],
               "false_emergency_$label" => $rs->fields["false_emergency_$label"],
+              "luka_{$label}_laki" => $rs->fields["luka_{$label}_laki"],
+              "luka_{$label}_perempuan" => $rs->fields["luka_{$label}_perempuan"],
           ]);
       }
 
