@@ -1,0 +1,75 @@
+<!-- start rl_63_rekapitulasi_kegiatan_pelayanan_kebidanan.html -->
+<style>
+    .black-cell {
+        background: #000000;
+        color: #ffffff;
+    }
+</style>
+
+<div class="general-container">
+
+    <form name="search" method="POST" action="" class="forms">
+        <header>RL 3.6 REKAPITULASI KEGIATAN PELAYANAN KEBIDANAN</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>Bulan</label>
+                    <select name="month" id="">
+                        {CB_MONTH}
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Tahun</label>
+                    <select name="year" id="">
+                        {CB_YEAR}
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+              <input type="submit" class="btn btn-default" name="Submit"  value="Export to Excel">
+            </div>
+            <input type="submit" class="btn btn-primary" name="Submit"  value="Cari">
+        </footer>
+    </form>
+    
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2" width="1">No.</th>
+                <th rowspan="2">Jenis Kegiatan</th>
+                <th colspan="7">Rujukan Medis</th>
+                <th colspan="3">Rujukan Non Medis</th>
+                <th colspan="3">Non Rujukan</th>
+                <th rowspan="2">Dirujuk</th>
+            </tr>
+            <tr>
+                <th>Rumah Sakit</th>
+                <th>Bidan</th>
+                <th>Puskesmas</th>
+                <th>Faskes Lainnya</th>
+                <th>Jumlah Hidup</th>
+                <th>Jumlah Mati</th>
+                <th>Total Rujukan Medis</th>
+
+                <th>Jumlah Hidup</th>
+                <th>Jumlah Mati</th>
+                <th>Total Rujukan Non Medis</th>
+
+                <th>Jumlah Hidup</th>
+                <th>Jumlah Mati</th>
+                <th>Total Non Rujukan</th>
+            </tr>
+        </thead>
+        <tbody>
+            {data}
+        </tbody>
+        
+    </table>
+    
+</div>
+    
+<!-- end rl_63_rekapitulasi_kegiatan_pelayanan_kebidanan.html -->

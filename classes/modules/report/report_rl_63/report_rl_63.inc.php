@@ -1270,88 +1270,65 @@ class Report_rl_63 extends Modules
       'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
       'SID' => MYSID,
     ]);
-    
-    //Persalinan
-    $data = ['Persalinan pervaginam tanpa penyulit (normal)','Persalinan pervaginam spontan dengan penyulit',
-      'Persalinan pervaginam dengan bantuan','Persalinan Sectio caesaria'
-    ];
-    
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
 
-      $tpl->assignDynamic('rowPersalinan', [
-        'VNO' => "3.$no",
-        'VDATA' => $row,
-      ]);
+    $dataMapping = $base->dbQuery("SELECT * FROM rl_data_mapping WHERE rtmid = 9 ORDER BY rdmid");
+    $jenisKegiatan = [];
+    $indexed = [];
+    $grouped = [];
 
-      $tpl->parseConcatDynamic('rowPersalinan');
+    while(!$dataMapping->EOF){
+        $item = array_filter($dataMapping->fields, function($key) {
+            return !is_int($key);
+        }, ARRAY_FILTER_USE_KEY);
+        $jenisKegiatan[] = $item;
+        $indexed[$item['rdmid']] = $item;
+        $indexed[$item['rdmid']]['children'] = [];
+        $dataMapping->movenext();
+    }
+    
+    foreach ($indexed as $rdmid => $item) {
+        if (!empty($item['parent_id'])) {
+            $indexed[$item['parent_id']]['children'][] = $item;
+        } else {
+            $grouped[] = &$indexed[$rdmid];
+        }
+    }
+    
+    $final = array_filter($grouped, function($item) {
+        return $item['is_header'] === 't' || empty($item['parent_id']);
+    });
+
+    $this->myprint_r($final);
+
+    $data = '';
+    $no = 1;
+    foreach ($final as $key => $kegiatan) {
+      if($kegiatan['is_header'] == 't'){
+        $data .= "<tr>
+                    <td align='center' style='font-weight:bold;'>".$no."</td>
+                    <td style='font-weight:bold;'>".$kegiatan['data_name']."</td>
+                    <td colspan='14' class='bg-color-bluelight' style='font-weight:bold;'></td>
+                  </tr>";
+        $subno = 1;
+        foreach ($kegiatan['children'] as $child) {
+          $data .= "<tr>
+                      <td align='center'>".$no.".".$subno."</td>
+                      <td>".$child['data_name']."</td>
+                    </tr>";
+          $subno++;
+        }
+      }else{
+        $data .= "<tr>
+                    <td align='center'>".$no."</td>
+                    <td>".$kegiatan['data_name']."</td>
+                  </tr>";
+      }
+      $no++;
     }
 
-    //Komplikasi obstetri pada ibu hamil, bersalin, dan nifas
-    $data = ['Perdarahan sebelum persalinan','Perdarahan setelah persalinan','Pre eklamsia','Eklamsia',
-      'Infeksi','Abortus','Komplikasi lainnya'
-    ];
+    $tpl->assign('data',$data); 
     
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowObstetri', [
-        'VNO' => "4.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowObstetri');
-    }
-
-    //Aborsi
-    $data = ['Aborsi atas indikasi kedaruratan medis','Aborsi atas indikasi kehamilan akibat perkosaan'];
     
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowAborsi', [
-        'VNO' => "5.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowAborsi');
-    }
-
-    //Komplikasi non obstetri pada ibu hamil, bersalin, dan nifas
-    $data = ['HIV','Hepatitis B','Sifilis','Tuberkulosis','Penyakit jantung','Anemia',
-      'Diabetes Melitus','Terkonfirmasi COVID-19','Komplikasi lainnya'
-    ];
-    
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowNonObstetri', [
-        'VNO' => "7.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowNonObstetri');
-    }
-
-    //Ibu Hamil berisiko mempunyai bayi prematur 
-    $data = ['Diberikan antenatal kortikosteroid','Tidak diberikan antenatal kortikosteroid'];
-    
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowIbuHamil', [
-        'VNO' => "8.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowIbuHamil');
-    }
-            
     $this->tpl =& $tpl;
   }
 
