@@ -2343,304 +2343,153 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rekapitulasi_kegiatan_pelayanan_laboratorium($base){ 
-    $base->db->debug = true;
-    $tpl = $base->_get_tpl('rl_63_rekapitulasi_kegiatan_pelayanan_laboratorium.html');
-    $tpl->defineDynamicBlock(['row1','row2','row3','row4','row5','row6','row10','row11','row12','row13','row14','row15',
-      'row16','row17','row18','row19','row20','row21'
-    ]); 
+    $base->dbsetMode(ADODB_FETCH_ASSOC);
+
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=REKAPITULASI_KEGIATAN_PELAYANAN_LABORATORIUM.xls');
+      $tpl = $base->_get_tpl('rl_63_rekapitulasi_kegiatan_pelayanan_laboratorium_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_63_rekapitulasi_kegiatan_pelayanan_laboratorium.html');
+    }
     
-		$month = $this->get_var('month', date('m'), 'int');
+		$month = $this->get_var('month', '', 'int');
     $year = $this->get_var('year', date('Y'), 'int');
 
     $dp = new dateparse;
 
+    $sql_where = '';
+    if ($month) $sql_where .= " AND EXTRACT(MONTH FROM bb.order_date) = $month ";
+    if ($year) $sql_where .= " AND EXTRACT(YEAR FROM bb.order_date) = $year ";
+    $sql = "SELECT a.rdmid, a.data_name, a.parent_id, a.is_header, a.data_order
+            , SUM(CASE WHEN c.sex = 'm' THEN c.count_l END) AS sum_l
+            , SUM(CASE WHEN c.sex = 'f' THEN c.count_p END) AS sum_p
+            , COUNT(CASE WHEN c.sex = 'm' THEN 1 END) AS pasien_l
+            , COUNT(CASE WHEN c.sex = 'f' THEN 1 END) AS pasien_p
+            FROM rl_data_mapping a
+            LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
+            LEFT JOIN (
+              SELECT aa.lpid, cc.lpname, ee.sex, dd.regpid
+              , count(CASE WHEN ee.sex = 'm' THEN 1 END) AS count_l
+              , count(CASE WHEN ee.sex = 'f' THEN 1 END) AS count_p
+              FROM laboratory_order_chem_detail aa
+              JOIN laboratory_order_chem bb ON (aa.locid = bb.locid)
+              JOIN laboratory_param cc ON (cc.lpid = aa.lpid)
+              JOIN regpatient dd ON (dd.regpid = bb.regpid)
+              JOIN person ee ON (ee.pid = dd.pid)
+              WHERE aa.lpid_parent IS NULL AND bb.is_valid IS TRUE
+              {$sql_where}
+              GROUP BY aa.lpid, cc.lpname, ee.sex, dd.regpid
+            ) AS c ON (b.base_id = c.lpid)
+            WHERE a.rtmid = 1
+            GROUP BY a.rdmid
+            ORDER BY a.parent_id ASC NULLS FIRST, a.data_order";
+
+    $datas = $base->db->getAll($sql);
+
+    $studi_id = [];
+    $data_child = [];
+    $data_header = [];
+    $data_studi = [];
+    foreach ($datas as $data) {
+      if ( is_null($data['parent_id']) ) {
+        $studi_id[] = $data['rdmid'];
+        $data_studi[] = $data;
+      } else if (in_array($data['parent_id'], $studi_id)) {
+        $data_header[$data['parent_id']][] = $data;
+      } else {
+        $data_child[$data['parent_id']][] = $data;
+      }
+    }
+
+    // local function
+    function divider($numerator, $denominator) {
+      $denominator = $denominator == 0 ? 1 : $denominator;
+      $value = $numerator / $denominator;
+      return round($value, 2);
+    }
+    
+    $studiTpl = $tpl->defineDynamicBlock('studi');
+    $headerTpl = $studiTpl->defineDynamicBlock('header');
+    $childTpl = $headerTpl->defineDynamicBlock('child');
+
+    $alphanum = range('A', 'Z');
+    $id_header_without_avg = [10, 15, 19, 20, 21, 22, 23, 24, 25, 26, 27]; 
+    // STUDI
+    foreach ($data_studi as $studi) {
+      $s_sub_total_l = 0;
+      $s_sub_total_p = 0;
+
+      if (is_array($data_header[$studi['rdmid']])) {
+        // HEADER
+        foreach ($data_header[$studi['rdmid']] as $header) {
+          $h_sub_total_l = intval($header['sum_l']);
+          $h_sub_total_p = intval($header['sum_p']);
+
+          if (is_array($data_child[$header['rdmid']])) {
+            // CHILD
+            foreach ($data_child[$header['rdmid']] as $child) {
+              $headerTpl->assignDynamic('child', [
+                'C_NO' => $child['data_order'],
+                'C_NAME' => $child['data_name'],
+                'C_SUM_L' => intval($child['sum_l']),
+                'C_SUM_P' => intval($child['sum_p']),
+                'C_AVG_L' => in_array($header['rdmid'], $id_header_without_avg) ? '' : divider(intval($child['sum_l']), intval($child['pasien_l'])),
+                'C_AVG_P' => in_array($header['rdmid'], $id_header_without_avg) ? '' : divider(intval($child['sum_p']), intval($child['pasien_p'])),
+                'C_CLASS_AVG' => in_array($header['rdmid'], $id_header_without_avg) ? 'black-cell' : '',
+              ]);
+      
+              $h_sub_total_l += intval($child['sum_l']);
+              $h_sub_total_p += intval($child['sum_p']);
+              $headerTpl->parseConcatDynamic('child');
+            }
+          } else {
+              $headerTpl->assign('child', '');
+          }
+
+          $studiTpl->assignDynamic('header', [
+            'H_NO' => $header['data_order'],
+            'H_NAME' => $header['data_name'],
+            'H_SUM_L' => $h_sub_total_l,
+            'H_SUM_P' => $h_sub_total_p,
+            'H_AVG_L' => $header['is_header'] == 't' || in_array($header['rdmid'], $id_header_without_avg)  ? '' : divider(intval($header['sum_l']), intval($header['pasien_l'])),
+            'H_AVG_P' => $header['is_header'] == 't' || in_array($header['rdmid'], $id_header_without_avg)  ? '' : divider(intval($header['sum_p']), intval($header['pasien_p'])),
+            'H_CLASS_SUM' => $header['is_header'] == 't' ? 'bg-color-bluelight' : '',
+            'H_CLASS_AVG' => $header['is_header'] == 't' || in_array($header['rdmid'], $id_header_without_avg)  ? 'black-cell' : '',
+          ]);
+
+          $s_sub_total_l += $h_sub_total_l;
+          $s_sub_total_p += $h_sub_total_p;
+          $studiTpl->parseConcatDynamic('header');
+          $headerTpl->assignKey('child', $childTpl, 'dynamic');
+          $childTpl->emptyparsedpage();
+        }
+      } else {
+          $studiTpl->assign('header', '');
+      }
+
+      $tpl->assignDynamic('studi', [
+        'S_NO' => $alphanum[$studi['data_order']-1],
+        'S_NAME' => $studi['data_name'],
+        'S_SUM_L' => $s_sub_total_l,
+        'S_SUM_P' => $s_sub_total_p,
+      ]);
+
+      $tpl->parseConcatDynamic('studi');
+      $studiTpl->assignKey('header', $headerTpl, 'dynamic');
+      $headerTpl->emptyparsedpage();
+      $headerTpl->assignKey('child', $childTpl, 'dynamic');
+      $childTpl->emptyparsedpage();
+    }
+
     $tpl->assign([
+      'MONTH' => $dp->monthnamelong[$month],
+      'YEAR' => $year,
       'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
       'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
       'SID' => MYSID,
     ]);
-
-    //Hematologi
-    $data = ['Kadar Hemoglobin','Nilai Hematokrit','Hitung Lekosit','Hitung Eritrosit','Hitung Eosinophil',
-      'Hitung Jenis Lekosit (%/absolut)','Laju Endap Darah','Hitung Retikulosit','Hitung Trombosit'
-    ];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row1', [
-        'VNO' => "1.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row1');
-    }
-
-    //Kimia Klinik
-    $data = ['Protein Total','Albumin','Globulin','Bilirubin Total/Direk/Indirek','SGOT/AST',
-      'SGPT/ALT','Ureum/BUN','Kreatinin (eGFR)','Asam Urat','Trigliserida','Kolesterol Total',
-      'Kolesterol HDL','Kolesterol LDL (direk)','Glukosa Sewaktu/Puasa / 2jam PP','HbA1c','Fosfatase alkali',
-      'Gamma GT','LDH','G 6 PD','Amilase','Lipase','Cholinesterase','CK Total -CK MB','SI/TIBC',
-      'Elektrolit Darah (Na, K, Cl, Ca, Mg, P)','Analisa Gas Darah'
-    ];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row2', [
-        'VNO' => "2.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row2');
-    }
-
-    //Imunologi Klinik
-    $data = ['Widal','Antibodi anti SARS-CoV-2','Antigen SARS-CoV-2','Dengue IgG-IgM','HBs Ag',
-      'Anti HBs','Anti HBc','Anti HBe','Hbe Ag','Anti HCV','IgM Anti HAV','Anti HIV',
-      'NS1 (non structure antigen) Dengue','Tes Antigen Malaria','T3/T4 total','FT3/FT4','TSH'
-    ];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row3', [
-        'VNO' => "3.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row3');
-    }
-
-    //Urinalisis dan analisis cairan
-    $data = ['Protein/albumin','Urobilinogen','Bilirubin','Sedimen Urine','NAPZA Skrining'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row4', [
-        'VNO' => "4.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row4');
-    }
-
-    //Hemostasis
-    $data = ['Masa perdarahan','Masa pembekuan','Masa prothrombin plasma','Masa tromboplastin partial teraktivasi',
-      'Masa thrombin','Fibrinogen','D-dimer','Lupus anticoagulant'
-    ];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row5', [
-        'VNO' => "5.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row5');
-    }
-
-    //Pemeriksaan dahak mikroskopis TBC Bakteri Tahan Asam (Mycobakterium tuberkulosis)
-    $data = ['Negatif','1-9','1+','2+','3+','Tidak Dilakukan'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row6', [
-        'VNO' => "6.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row6');
-    }
-
-    /* Pemeriksaan berbasis molekuler untuk deteksi 
-      virus DNA dan RNA terutama virus Influenza, 
-      SARS-CoV 1 dan 2, HIV */
-    $data = ['PCR','Real time PCR','Tes Cepat Molekuler','Hibridisasi','Sekuensing','Metode lainnya'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row10', [
-        'VNO' => "10.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row10');
-    }
-
-    /* Pemeriksaan Tes Cepat Molekuler (TCM) untuk 
-      TBC dan TBC Resistan Obat (RO) */
-    $data = ['Negatif','Rif Sen','Rif Res','Rif Indet','Invalid','Error','No Result','Tidak Dilakukan'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row11', [
-        'VNO' => "11.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row11');
-    }
-
-    /* Pemeriksaan berbasis molekuler untuk deteksi 
-      bakteri aerob, anaerob dan bakteri fastidious 
-      lainnya */
-    $data = ['PCR','Real time PCR','Tes Cepat Molekuler','Hibridisasi','Sekuensing','Metode lainnya'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row12', [
-        'VNO' => "12.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row12');
-    }
-
-    /* Pemeriksaan berbasis molekuler untuk deteksi gen 
-      pengkode resistensi antimikroba */
-    $data = ['PCR','Real time PCR','Tes Cepat Molekuler','Hibridisasi','Sekuensing','Metode lainnya'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row13', [
-        'VNO' => "13.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row13');
-    }
-
-    /* Pemeriksaan berbasis molekuler untuk deteksi jamur */
-    $data = ['PCR','Real time PCR','Tes Cepat Molekuler','Hibridisasi','Sekuensing','Metode lainnya'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row14', [
-        'VNO' => "14.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row14');
-    }
-
-    /* Pemeriksaan Mikroskopis */
-    $data = ['Identifikasi cacing, larva/proglottid','Identifikasi arthropoda (tuma, tungau, pinjal, kutu, arachnida, crustacea)',
-      'Identifikasi nyamuk, larva nyamuk','Identifikasi lalat dan larva lalat'
-    ];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row15', [
-        'VNO' => "15.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row15');
-    }
-
-    /* Pemeriksaan Jamur */
-    $data = ['Pemeriksaan langsung KOH','Pemeriksaan langsung LPCB/tinta India','Pemeriksaan jamur dengan pulasan khusus',
-      'Kultur dan identifikasi jamur dari spesimen kulit, rambut, kuku, mukosa, cairan tubuh (LCS, darah, urin, sputum, BAL, cairan pleura, cairan mata, cairan telinga)',
-      'Identifikasi jamur dari biakan','Uji kepekaan jamur ragi (manual/semiotomatis)','Uji kepekaan jamur kapang (manual)'
-    ];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row16', [
-        'VNO' => "16.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row16');
-    }
-
-    /* Pemeriksaan Sitopatologi */
-    $data = ['Pemeriksaan Pap’s Smear','Pemeriksaan sitologi apus non ginekologi','Pemeriksaan sitologi cairan'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row18', [
-        'VNO' => "18.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row18');
-    }
-
-    /* Pemeriksaan Histopatologi */
-    $data = ['Pemeriksaan jaringan kecil','Pemeriksaan jaringan sedang','Pemeriksaan jaringan besar'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row19', [
-        'VNO' => "19.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row19');
-    }
-
-    /* Pemeriksaan Patologi Molekuler */
-    $data = ['Deteksi mutasi EGFR','Deteksi mutasi all-RAS','Deteksi mutasi BRAF','Deteksi HPV Genotyping',
-      'ISH','CISH','FISH'
-    ];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row21', [
-        'VNO' => "21.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row21');
-    }
-
-    /* Pemeriksaan Imunopatologi */
-    $data = ['Pemeriksaan imunohistokimia Payudara','Pemeriksaan imunohistokimia Limfoma','Pemeriksaan imunohistokimia lanjutan (limfoma lanjut, kasus sulit, GIST, PD-L1, ALK, dll)',
-      'Pemeriksaan imunositokimia','Pemeriksaan imunofluoresensi (deteksi auto antibodi, deteksi komplek imun pada jaringan kulit dan ginjal, dll)'
-    ];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row20', [
-        'VNO' => "20.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row20');
-    }
 
     $this->tpl = $tpl;
   }
