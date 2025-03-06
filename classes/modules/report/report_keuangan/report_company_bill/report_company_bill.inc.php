@@ -29850,7 +29850,7 @@ echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
 						AND a.is_final = 't'
         				AND (CASE WHEN c.ifirm_id = {$myifirm_id} THEN c.ifirm_id ELSE {$myifirm_id} END) = d.ifirm_id
 						AND c.is_discharged = true AND (c.ifirm_id = {$myifirm_id} OR a.bpid IN (SELECT x.bpid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.ifirm_id = {$myifirm_id}))  AND a.bpid NOT IN (SELECT e.bpid FROM gl_ar_ap_jo e, gl_ap_ar f WHERE e.gaaid = f.gaaid AND f.coid = {$myifirm_id})
-							AND (CASE WHEN c.ifirm_id = {$myifirm_id} THEN COALESCE(a.check_ar, 'f') ELSE COALESCE((SELECT z.check_ar FROM bill_patient_payment z WHERE z.bpid = a.bpid AND z.ifirm_id = {$myifirm_id}), 'f') END) = 't' GROUP BY c.current_bed_nr, c.current_dept_nr, c.firm_member, (CASE WHEN c.ifirm_id = {$myifirm_id} THEN c.ifirm_id ELSE {$myifirm_id} END),
+							AND (CASE WHEN c.ifirm_id = {$myifirm_id} THEN COALESCE(a.check_ar, 'f') ELSE COALESCE((SELECT z.check_ar FROM bill_patient_payment z WHERE z.bpid = a.bpid AND z.ifirm_id = {$myifirm_id} limit 1), 'f') END) = 't' GROUP BY c.current_bed_nr, c.current_dept_nr, c.firm_member, (CASE WHEN c.ifirm_id = {$myifirm_id} THEN c.ifirm_id ELSE {$myifirm_id} END),
 					c.ifirm_id, a.bpid, a.regpid, c.regpid, fullname, total_bill, c.no_reg,tglout, c.pid, a.bill_type, a.bill_no, d.default_discount 
 				---HAVING total_bill <> 0
 				HAVING ((CASE WHEN c.ifirm_id = {$myifirm_id} THEN a.total_discount ELSE 0 END) +

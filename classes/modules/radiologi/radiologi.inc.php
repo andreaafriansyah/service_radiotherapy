@@ -6629,7 +6629,7 @@ class radiologi extends modules
       if ($name_real != '')
       {$addSQL .= " AND (LOWER(c.name_real) LIKE '%%{$name_real}%%' OR LOWER(b.nama_bebas) LIKE '%%{$name_real}%%')";}
     if (($stgl_order != '') and ($etgl_order != ''))
-    { $sql.= " AND DATE(a.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";}
+    { $addSQL .= " AND DATE(a.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";}
     if ($status_bill != 'x') $addSQL .= " AND COALESCE(bb.is_closed, 'f') = '$status_bill'";
     if ($is_inp !='')
     {
