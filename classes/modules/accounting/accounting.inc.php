@@ -5699,7 +5699,7 @@ function sub_list_mandatory_coa($base)
   //--------------------------
   function sub_manual_journal ($base,$nonAdmin=false)/*{{{*/
   {
-  //  if($this->S['userdata']->pid==1) $base->db->debug = true;
+    //if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     //ambil class untuk csv jaga2 kalo user milih import :)
     loadclass('Bs_CsvUtil');
@@ -5952,14 +5952,13 @@ function sub_list_mandatory_coa($base)
       {
         //isi detailnote
         $sql = "SELECT coaname AS coa,coaid,
-          default_account,period_reset 
+          default_account,period_reset, is_manual 
           FROM gl_coa 
           WHERE is_valid='t' AND 
           coacode='".rtrim(str_replace('.','',$coacode_detail[$i]))."'";
         $rstd = $base->dbquery($sql);
         $val2['COANAME'] = $rstd->fields['coa'];
         $xcoaid = $rstd->fields['coaid'];
-
         if ($val2['COANAME'] == '')
         {
           $val2['COANAME'] = '(Invalid COA)';
@@ -5968,6 +5967,11 @@ function sub_list_mandatory_coa($base)
         else
         {
           $val2['COANAME'] = '&nbsp;[<I>'.$val2['COANAME'].']</I>';
+					//Cek boleh manual journal gak?
+					if ($rstd->fields['is_manual'] == 'f') {
+						die("<script>alert('Baris $j: COA {$rstd->fields['coa']} Tidak Dapat Digunakan Untuk Manual Journal');window.location = document.referrer</script>");
+					}
+
           //check5: bila coa WIP maka hrs ada jocode
           if ($rstd->fields['default_account'] == 'MY_WIP_JO')
           {
@@ -17791,7 +17795,8 @@ WHERE src.tahun=$year
 
   function sub_pop_all_coa_nonadmin ($base)/*{{{*/
   {
-		$tpl = $base->_get_tpl('pop_all_coa_nonadmin.html');
+	  if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	  $tpl = $base->_get_tpl('pop_all_coa_nonadmin.html');
 		$tpl->defineDynamicBlock('row');
 		$gltdid = $this->get_var('gltdid');
 		$coacode = $this->get_var('coacode');
@@ -23162,6 +23167,7 @@ function ubah(tipe)
     $mydate2 = $this->get_var('mydate2',date("d-m-Y"));
     $ftid = $this->get_var('ftid');
     $ifirm_id = $this->get_var('ifirm_id');
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
     $ifirmid = "";
 
     /*** B : add cv 030318 print dan export to excel ***/
@@ -23349,7 +23355,7 @@ function ubah(tipe)
                         ,v.is_inpatient ,v.pid, name_real
                     ORDER BY myifirm_id,mybill_date";
 
-      $sqlUtama =  "SELECT (CASE WHEN aa.gttid=4 OR (aa.gttid=15 AND aa.credit > 0) THEN v.ifirm_id
+      	$sqlUtama =  "SELECT (CASE WHEN aa.gttid=4 OR (aa.gttid=15 AND aa.credit > 0) THEN v.ifirm_id
                             WHEN (aa.gttid=15 AND aa.debet > 0) THEN COALESCE(x.ifirm_id, x.assurance_id)
                             ELSE aa.ifirm_id END) AS myifirm_id,
                         z.regpid as myregpid,
@@ -23358,7 +23364,7 @@ function ubah(tipe)
                         z.bill_no  as mybill_no,
                         z.bpid, aa.invoice_num, DATE(aa.tgl_manual) AS tgl_manual, DATE(aa.manual_duedate) AS manual_duedate,
                         SUM(aa.debet-aa.credit) as saldo,
-                        MAX(case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then ard.amount else z.total_amount+z.total_discount END) as tot_tagihan,
+                        MAX(case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then COALESCE(ard.amount,aa.debet-aa.credit) else z.total_amount+z.total_discount END) as tot_tagihan,
                         SUM(CASE WHEN aa.gttid IN (21) THEN aa.credit - aa.debet ELSE 0 END) as byr_penjamin,
                         SUM(CASE WHEN aa.gttid = 75 THEN aa.credit - aa.debet ELSE 0 END) as diskon_ar,
                         MAX(CASE WHEN aa.gttid IN (63,65) THEN 1 when aa.gttid=21 and aa.gttid_sub_type='105' then 1 ELSE 0 END) as status_ar_manual,
@@ -23368,7 +23374,7 @@ function ubah(tipe)
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 181 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 181 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 361 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 360 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
-                        ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg
+                        ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN aa.ifirm_id = -999 THEN 'Manual Jurnal / Petty Cash / Transaksi Lainnya' WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg
                         FROM (
                         SELECT b.regpid, a.gltid, b.gltdid, b.gttid_sub_type,
                             (CASE WHEN (a.gttid = 21 OR a.gttid = 75) THEN b.reff_id ELSE
@@ -23377,14 +23383,16 @@ function ubah(tipe)
 														ELSE a.reff_id END END) as myreff_id,
                             a.gttid, b.debet, b.credit ,a.trans_date, 
                             (CASE WHEN a.gttid IN (4,15,21) THEN b.other_id
-                              WHEN a.gttid = 75 THEN d.coid 
+                              WHEN a.gttid = 75 THEN (CASE WHEN f.ftid = 3 THEN $ifirm_bpjs ELSE d.coid END) 
                               WHEN a.gttid IN (63,65) then c.coid
 															WHEN a.gttid = 1 THEN -999
-                            ELSE NULL END) AS ifirm_id, c.myamount as amount_migrasi,(CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.duedate WHEN a.gttid = 65 THEN c.duedate  ELSE c.duedate END) AS manual_duedate, (CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.mydate WHEN a.gttid = 65 THEN c.mydate ELSE c.mydate END) AS tgl_manual, COALESCE(c.invoice_num,a.recurring_note) as invoice_num
+                            ELSE -999 END) AS ifirm_id, c.myamount as amount_migrasi,(CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.duedate WHEN a.gttid = 65 THEN c.duedate  ELSE c.duedate END) AS manual_duedate, (CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.mydate WHEN a.gttid = 65 THEN c.mydate ELSE c.mydate END) AS tgl_manual, COALESCE(c.invoice_num,a.recurring_note) as invoice_num
 														FROM gl_trans a
                         JOIN gl_transdetail b ON a.gltid = b.gltid
                         LEFT JOIN gl_ap_ar c on ((CASE WHEN a.gttid=63 THEN a.reff_id WHEN a.gttid = 65 THEN b.reff_id ELSE b.subid END ) = c.gaaid AND mytype IN (105,1))
                         LEFT JOIN gl_ap_ar d ON (d.gaaid = a.reff_id AND a.gttid = 75)
+												LEFT JOIN regpatient e ON (b.regpid = e.regpid AND a.gttid = 75)
+                        LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
                         WHERE a.is_posted='t' AND b.coaid IN (".$coaid.")
                             $addSqlAr
                     ) aa
@@ -23455,7 +23463,7 @@ function ubah(tipe)
                       where gr.mytype=101
                     ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
                     LEFT JOIN insurance_firm firm ON (firm.ifirm_id = ar.myifirm_id)
-                WHERE 1=1 AND (CASE WHEN ar.myifirm_id = -999 THEN saldo IS NOT NULL ELSE (saldo > 0) END)--AND saldo > 0
+                WHERE 1=1 AND (CASE WHEN ar.myifirm_id = -999 THEN saldo IS NOT NULL ELSE (saldo > 0.5) END)--AND saldo > 0
                     $addSql
                 ORDER BY ket_inv DESC,COALESCE(firm.ifirm_name, ar.name_real),ar.mybill_date
                 ";
@@ -23554,7 +23562,7 @@ function ubah(tipe)
           //echo "<h1>ASDASD</h1>";print_r($rs->fields);exit;
         }
         
-        if($ifirmid === NULL) {
+        if($ifirmid == -999) {
           $tot_tagihan = $rs->fields['saldo'];
           $byr_penjamin_lain = 0;
         } else {
@@ -25286,10 +25294,10 @@ GROUP BY a.coacode,a.coaname,a.coaid";
 								LEFT JOIN gl_transdetail gt0 ON (a.gltid = gt0.gltid AND gt0.gttid_type = 0)
 								LEFT JOIN gl_transdetail ap ON (ap.reff_id = gt0.gltdid AND ap.gttid = 6)
 								LEFT JOIN (
-									SELECT xx.other_reff_code,xx.reff_code,xx.trans_date,xx.other_date,xx.other_text
+									SELECT xx.other_reff_code,xx.reff_code,xx.trans_date,xx.other_date,xx.other_text,xx.log_data
 					        FROM gl_transdetail xx
         					WHERE xx.gttid = 6
-        					GROUP BY xx.other_reff_code,xx.reff_code,xx.trans_date,xx.other_date,xx.other_text
+        					GROUP BY xx.other_reff_code,xx.reff_code,xx.trans_date,xx.other_date,xx.other_text,xx.log_data
      						) app ON app.other_reff_code = gt0.other_reff_code
 								WHERE 
 									".$sqlaccount."
