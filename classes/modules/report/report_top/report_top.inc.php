@@ -3273,7 +3273,7 @@ class report_top extends report
                                         , b.no_reg, b.reg_date, b.discharge_date, c.name_formal, NULL AS class_name, NULL AS room_prefix
                                         , NULL AS room_nr, NULL::int AS bed_nr
                                         , (CASE WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 'PASIEN PRIBADI' ELSE d.ifirm_name END) AS penjamin,b.regpid,e.name_real as nama_dokter
-																				, (CASE WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id <> 1000 THEN 'JAMINAN' WHEN b.ifirm_id = 1000 THEN 'BPJS' ELSE 'UMUM' END) as tipe_penjamin
+																				, (CASE WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id NOT IN ($ifirm_bpjs) THEN 'JAMINAN' WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS' ELSE 'UMUM' END) as tipe_penjamin
 																				, 0 as lama_rawat
                                             FROM regpatient b
                                             INNER JOIN person a ON a.pid = b.pid
@@ -3293,7 +3293,7 @@ class report_top extends report
                                         , b.no_reg, b.reg_date, b.discharge_date, c.name_formal, f.class_name, f.room_prefix
                                         , f.room_nr, f.bed_nr
                                         , (CASE WHEN COALESCE(b.ifirm_id, 0) = 0 THEN 'PASIEN PRIBADI' ELSE d.ifirm_name END) AS penjamin,b.regpid,g.name_real as nama_dokter
-																				, (CASE WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id <> 1000 THEN 'JAMINAN' WHEN b.ifirm_id = 1000 THEN 'BPJS' ELSE 'UMUM' END) as tipe_penjamin
+																				, (CASE WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id NOT IN ($ifirm_bpjs) THEN 'JAMINAN' WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS' ELSE 'UMUM' END) as tipe_penjamin
 																				, x.lama_rawat
                                             FROM regpatient b
                                             INNER JOIN person a ON a.pid = b.pid
