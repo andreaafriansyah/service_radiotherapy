@@ -250,3 +250,5 @@ END;
 $function$
 ;
 
+ALTER TABLE public.plasma_lokasi_socket ADD is_use_video bool DEFAULT true NULL;
+

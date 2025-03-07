@@ -254,6 +254,7 @@ class plasma extends Modules
                 'vname' => $rs->fields['plname'],
                 'vket' => $rs->fields['keterangan'],
                 'vdept' => $rs->fields['dept'],
+                'vis_use_video' => $rs->fields['is_use_video'] == 't' ? 'Ya' : 'Tidak',
             ));
             $tpl->parseConcatDynamic('row');
             $rs->moveNext();
@@ -294,6 +295,7 @@ class plasma extends Modules
             'lokasi'    =>$rs->fields['plname'],
             'did'    =>$rs->fields['did'].";",
             'did_name'    =>$rs->fields['dept'].";",
+            'vis_use_video_checked' => $rs->fields['is_use_video'] == 't' ? 'checked' : '',
         ));
 
         $this->tpl =& $tpl;
@@ -334,11 +336,14 @@ class plasma extends Modules
 
     function sub_add_lokasi_save($base)
     {
-        $lokasi = $this->get_var('lokasi');
-        $did = $this->get_var('did');
-        $keterangan = $this->get_var('keterangan');
-        $plid = $this->get_var('plid');
-        $del = $this->get_var('del','');
+				// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+        $lokasi = $this->get_var('lokasi', '', 'txt');
+        $did = $this->get_var('did', '', 'int');
+        $keterangan = $this->get_var('keterangan', '', 'txt');
+        $plid = $this->get_var('plid', '', 'int');
+        $del = $this->get_var('del', '', 'txt');
+        $is_use_video = $this->get_var('is_use_video', 'f', 'txt');
+				$base->db->beginTrans();
 
         if($del == ''){
             if($plid=='0'){
@@ -347,13 +352,21 @@ class plasma extends Modules
                 $data['plid'] = $plid;
                 $data['plname'] = $lokasi;
                 $data['keterangan'] = $keterangan;
+                $data['is_use_video'] = $is_use_video;
                 $insert = $base->db->getInsertSQL($rs,$data);
                 $ok = $base->dbQuery($insert);
             }else{
                 $rs = $base->dbQuery("SELECT * FROM plasma_lokasi_socket WHERE plid=".$plid);
+								$dsid_exceed_max = $base->db->Execute("SELECT TRUE FROM list_dokter_loket a, doctor_schedule b
+									WHERE a.dsid = b.dsid AND a.plid = ? GROUP BY b.weekday HAVING count(b.dsid) > 4 LIMIT 1", array($plid));
+								$dsid_exceed_max = $dsid_exceed_max->fields[0];
+								if ($is_use_video == 't' && $dsid_exceed_max == 't') {
+									die("<script>alert('Tidak dapat mengupdate penggunaan video karena setup jadwal melebihi ketentuan 4 jadwal per hari!.');window.close();window.opener.location.reload();</script>");
+								}
                 $data['plid'] = $plid;
                 $data['plname'] = $lokasi;
                 $data['keterangan'] = $keterangan;
+                $data['is_use_video'] = $is_use_video;
                 $update = $base->db->getUpdateSQL($rs,$data);
                 if($update){
                     $ok = $base->dbQuery($update);
@@ -380,7 +393,8 @@ class plasma extends Modules
             if($base->db->debug || !$ok || !$ok2)
             {
                 $base->db->rollBackTrans();
-                // die("<script>alert('Data Gagal Tersimpan.');window.close();window.opener.location.reload();</script>");
+								if ($base->db->debug) die('DEBUG');
+                die("<script>alert('Data Gagal Tersimpan.');window.close();window.opener.location.reload();</script>");
             }
 
             $base->db->commitTrans();
@@ -402,9 +416,15 @@ class plasma extends Modules
     {
         $tpl = $base->_get_tpl("add_jadwal_dokter.html");
         $tpl->defineDynamicBlock('row');
-        $plid = $this->get_var('plid');
+        $plid = $this->get_var('plid', '', 'int');
 
         $tpl->assign('plid' ,$plid);
+
+				$sql = "SELECT a.is_use_video FROM plasma_lokasi_socket a WHERE a.plid = ?";
+				$rs = $base->db->Execute($sql, array($plid));
+				$tpl->assign(array(
+					'dsid_max_count' => $rs->fields['is_use_video'] == 't' ? '4' : '8',
+				));
 
         $dsid = $base->dbGetOne("SELECT string_agg(dsid::text,';' order by dsid) FROM list_dokter_loket WHERE plid = ".$plid);
         $dsid = explode(';',$dsid);
@@ -1105,6 +1125,8 @@ class plasma extends Modules
             'IMAGE'   => $image == '' || $image == null ? 'banner_sample.png' : $image,
             'weekday'   =>$weekday,
             'ipnodejs'   =>$ipnodejs,
+            'DISP_USE_VIDEO' => $is_use_video == 't' ? '' : 'hidden',
+            'HIDE_USE_VIDEO' => $is_use_video == 't' ? 'hidden' : '',
         ));
 
         $this->tpl =& $tpl;

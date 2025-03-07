@@ -1,4 +1,4 @@
-start vplasma_socket.html -->
+<!-- start vplasma_socket.html -->
 <script type="text/javascript" src="assets/scripts/jquery.sound.js"></script>
 <script type="text/javascript" src="assets/farmasi_plasma/scripts/jquery.blockUI.js"></script>
 <script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
@@ -40,6 +40,7 @@ start vplasma_socket.html -->
 	.kop span.tit { font-size: .7em; letter-spacing: 1px; }
 	.kop span.hnm { font-family: Cambria;font-size: 1.3em; letter-spacing: 1.5px; margin-bottom: 2px;font-weight:bold;}
 	.kop span.addr { font-size: .6em; line-height: 1.3em; }
+	[hidden] { display: none; }
 </style>
 <div id="kiosk-container" class="kiosk-container">
 	<div style="margin-top: -20px;" class="kiosk-header">
@@ -72,111 +73,46 @@ start vplasma_socket.html -->
 						<table style="margin-top:-5px" width="100%">
 							<tr>
 								<td width="50%">
-									<div style="background-color:#036ca3;padding: 5Px;margin: 5px;" align="center">
-										<label style="color: white;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_poli_1">-</label>
-									</div>
-									<div class="kop">
-							      <img src="photo/male.jpeg" id="img_1" style="width:15.3%; margin-left: 5px; margin-top: 0px;">
-							      <div class="hif" style="float:left;margin-top:0px;width: 83%;margin-left: -10px;">
-							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
-												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_dokter_1">-</label>
-											</div>
-							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
-												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_jam_1">-</label>
-											</div>
-							      </div> 
-							    </div>
-									<div style="background-color:white;padding: 20px;margin: 5px;margin-top: -5px;" align="center">
-										<label style="color: black;font-size: 100px;font-family: 'Helvetica Neue Lt';" id="label_nomor_1">---</label>
-									</div>
-									<div style="background-color:#036ca3;padding: 5px;padding-top: 20px;padding-bottom: 20px;margin: 5px;margin-top: -4px;" align="center">
-										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Total Antrian</label>
-										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px; margin: 5px;" id="label_total_1">0</label>
-										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Sisa Antrian</label>
-										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px;margin: 5px;" id="label_sisa_1">0</label>
-									</div>
+									<div id="plasma-antrian-1"></div>
 								</td>
 								<td width="50%">
-									<div style="background-color:#036ca3;padding: 5Px;margin: 5px;" align="center">
-										<label style="color: white;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_poli_2">-</label>
-									</div>
-									<div class="kop">
-							      <img src="photo/male.jpeg" id="img_2" style="width:15.3%; margin-left: 5px; margin-top: 0px;">
-							      <div class="hif" style="float:left;margin-top:0px;width: 83%;margin-left: -10px;">
-							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
-												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_dokter_2">-</label>
-											</div>
-							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
-												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_jam_2">-</label>
-											</div>
-							      </div> 
-							    </div>
-									<div style="background-color:white;padding: 20px;margin: 5px;margin-top: -4px;" align="center">
-										<label style="color: black;font-size: 100px;font-family: 'Helvetica Neue Lt';" id="label_nomor_2">---</label>
-									</div>
-									<div style="background-color:#036ca3;padding: 5px;padding-top: 20px;padding-bottom: 20px;margin: 5px;margin-top: -4px;" align="center">
-										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Total Antrian</label>
-										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px; margin: 5px;" id="label_total_2">0</label>
-										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Sisa Antrian</label>
-										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px;margin: 5px;" id="label_sisa_2">0</label>
-									</div>
+									<div id="plasma-antrian-2"></div>
 								</td>
 							</tr>
 							<tr>
 								<td width="50%">
-									<div style="background-color:#036ca3;padding: 5Px;margin: 5px;" align="center">
-										<label style="color: white;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_poli_3">-</label>
-									</div>
-									<div class="kop">
-							      <img src="photo/male.jpeg" id="img_3" style="width:15.3%; margin-left: 5px; margin-top: 0px;">
-							      <div class="hif" style="float:left;margin-top:0px;width: 83%;margin-left: -10px;">
-							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
-												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_dokter_3">-</label>
-											</div>
-							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
-												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_jam_3">-</label>
-											</div>
-							      </div> 
-							    </div>
-									<div style="background-color:white;padding: 20px;margin: 5px;margin-top: -4px;" align="center">
-										<label style="color: black;font-size: 100px;font-family: 'Helvetica Neue Lt';" id="label_nomor_3">---</label>
-									</div>
-									<div style="background-color:#036ca3;padding: 5px;padding-top: 20px;padding-bottom: 20px;margin: 5px;margin-top: -4px;" align="center">
-										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Total Antrian</label>
-										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px; margin: 5px;" id="label_total_3">0</label>
-										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Sisa Antrian</label>
-										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px;margin: 5px;" id="label_sisa_3">0</label>
-									</div>
+									<div id="plasma-antrian-3"></div>
 								</td>
 								<td width="50%">
-									<div style="background-color:#036ca3;padding: 5Px;margin: 5px;" align="center">
-										<label style="color: white;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_poli_4">-</label>
-									</div>
-									<div class="kop">
-							      <img src="photo/male.jpeg" id="img_4" style="width:15.3%; margin-left: 5px; margin-top: 0px;">
-							      <div class="hif" style="float:left;margin-top:0px;width: 83%;margin-left: -10px;">
-							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
-												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_dokter_4">-</label>
-											</div>
-							        <div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
-												<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_jam_4">-</label>
-											</div>
-							      </div> 
-							    </div>
-									<div style="background-color:white;padding: 20px;margin: 5px;margin-top: -4px;" align="center">
-										<label style="color: black;font-size: 100px;font-family: 'Helvetica Neue Lt';" id="label_nomor_4">---</label>
-									</div>
-									<div style="background-color:#036ca3;padding: 5px;padding-top: 20px;padding-bottom: 20px;margin: 5px;margin-top: -4px;" align="center">
-										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Total Antrian</label>
-										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px; margin: 5px;" id="label_total_4">0</label>
-										<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Sisa Antrian</label>
-										<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px;margin: 5px;" id="label_sisa_4">0</label>
-									</div>
+									<div id="plasma-antrian-4"></div>
 								</td>
 							</tr>
 						</table>
 				</div>
-				<div class="card">
+				<div class="card" {HIDE_USE_VIDEO}>
+						<div style="background-color:#036ca3;padding: 10px;margin: 5px;border-radius: 2px;" align="center">
+							<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">{VNAMA_LOKASI}</label>
+						</div>
+						<table style="margin-top:-5px" width="100%">
+							<tr>
+								<td width="50%">
+									<div id="plasma-antrian-5"></div>
+								</td>
+								<td width="50%">
+									<div id="plasma-antrian-6"></div>
+								</td>
+							</tr>
+							<tr>
+								<td width="50%">
+									<div id="plasma-antrian-7"></div>
+								</td>
+								<td width="50%">
+									<div id="plasma-antrian-8"></div>
+								</td>
+							</tr>
+						</table>
+				</div>
+				<div class="card" {DISP_USE_VIDEO}>
 						<div style="background-color:#036ca3;padding: 13Px;margin: 5px; width:95.7%" align="center">
 							<label style="color: white;font-size: 12px;font-family: 'Helvetica Neue Lt';">INFO PROMO AREA</label>
 						</div>
@@ -199,6 +135,35 @@ start vplasma_socket.html -->
 		</div>
 	</div>
 </div>
+
+<template id="tpl-plasma-antrian">
+	<div>
+		<div style="background-color:#036ca3;padding: 5Px;margin: 5px;" align="center">
+			<label style="color: white;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_poli">-</label>
+		</div>
+		<div class="kop">
+			<img src="photo/male.jpeg" id="img" style="width:15.3%; margin-left: 5px; margin-top: 0px;">
+			<div class="hif" style="float:left;margin-top:0px;width: 83%;margin-left: -10px;">
+				<div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+					<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_dokter">-</label>
+				</div>
+				<div style="background-color:#DFF6FF;padding: 5Px;margin: 5px;margin-top: -3px;">
+					<label style="color: black;font-size: 14px;font-family: 'Helvetica Neue Lt';" id="label_jam">-</label>
+				</div>
+			</div> 
+		</div>
+		<div style="background-color:white;padding: 20px;margin: 5px;margin-top: -5px;" align="center">
+			<label style="color: black;font-size: 100px;font-family: 'Helvetica Neue Lt';" id="label_nomor">---</label>
+		</div>
+		<div style="background-color:#036ca3;padding: 5px;padding-top: 20px;padding-bottom: 20px;margin: 5px;margin-top: -4px;" align="center">
+			<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Total Antrian</label>
+			<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px; margin: 5px;" id="label_total">0</label>
+			<label style="color: white;font-size: 16px;font-family: 'Helvetica Neue Lt';">Sisa Antrian</label>
+			<label style="background-color: #DFF6FF;color: black;font-size: 17px;font-family: 'Helvetica Neue Lt';padding: 8px;padding-right: 20px;padding-left: 20px;margin: 5px;" id="label_sisa">0</label>
+		</div>
+	</div>
+</template>
+
 <script type="text/javascript">
 	const queue = []
 	let running = false
@@ -311,22 +276,25 @@ start vplasma_socket.html -->
 	        success:function(val){
 	        	var arr_jadwal = JSON.parse(val);
 	        	$.each(arr_jadwal, function( i, v ) {
-	        		console.log(v.photo);
-	        		$("#label_poli_"+i).html(v.nama_poli);
+							let tpl = $($('#tpl-plasma-antrian')[0].innerHTML);
+							console.log(i);
+	        		// console.log(v.photo);
+	        		tpl.find("#label_poli").html(v.nama_poli);
 	        		if (v.nama_dr.length > 35) {
 	        			v.nama_dr = v.nama_dr.slice(0,35)+'...'
 	        		}
-							$("#label_dokter_"+i).html(v.nama_dr);
-							$("#label_jam_"+i).html(v.jadwal);
+							tpl.find("#label_dokter").html(v.nama_dr);
+							tpl.find("#label_jam").html(v.jadwal);
 							if (v.photo==='' || v.photo=== null) {
-								$("#img_"+i).attr("src",'photo/male.jpeg');
+								tpl.find("#img").attr("src",'photo/male.jpeg');
 							}else{
-								$("#img_"+i).attr("src",'photo_dokter/'+v.photo);
+								tpl.find("#img").attr("src",'photo_dokter/'+v.photo);
 							}
-							$("#label_nomor_"+i).html('X000');
-							$("#label_nomor_"+i).attr("class", "label_"+v.dsid);
-							$("#label_total_"+i).attr("class", "label_total_"+v.dsid);
-							$("#label_sisa_"+i).attr("class", "label_sisa_"+v.dsid);
+							tpl.find("#label_nomor").html('X000');
+							tpl.find("#label_nomor").attr("class", "label_"+v.dsid);
+							tpl.find("#label_total").attr("class", "label_total_"+v.dsid);
+							tpl.find("#label_sisa").attr("class", "label_sisa_"+v.dsid);
+							$('#plasma-antrian-'+i).html(tpl.html());
 						});
 	        }
 	    });
@@ -453,4 +421,4 @@ start vplasma_socket.html -->
       return e;
     }
 </script>
-<!-- end vplasma_socket.html 
+<!-- end vplasma_socket.html -->
