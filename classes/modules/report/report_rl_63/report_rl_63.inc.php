@@ -2539,20 +2539,100 @@ class Report_rl_63 extends Modules
   function sub_rekap_rawat_inap($base)
   {
     // $base->db->debug=true;
-    $tpl = $base->_get_tpl("rl_63_rekap_rawat_inap.html");
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=REKAPITULASI_KEGIATAN_PELAYANAN_RAWAT_INAP.xls');
+      $tpl = $base->_get_tpl("rl_63_rekap_rawat_inap_xls.html");
+    }else{
+      $tpl = $base->_get_tpl("rl_63_rekap_rawat_inap.html");
+    }
 		$tpl->defineDynamicBlock('row');
 
     $month = $this->get_var('month', date('m'), 'int');
     $year = $this->get_var('year', date('Y'), 'int');
+    
+    $tglAwal = $year . '-' . $month . '-01';
+    $tglAkhir = date('Y-m-t', strtotime($tglAwal));
 
     $dp = new dateparse;
 
+    $arrmonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $tpl->assign([
       'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
       'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
       'SID' => MYSID,
+      'bulan' => $arrmonths[$month - 1],
+      'tahun' => $year,
     ]);
 
+    if ($month == 1) {
+        $prevYear = $year - 1;
+        $prevMonth = 12;
+    } else {
+        $prevYear = $year;
+        $prevMonth = $month - 1;
+    }
+
+    $rs = $base->dbQuery("SELECT x.*
+                            from 
+                            (
+                              (
+                                select 1 as type,a.regpid,b.pid,a.hbid as bed_asal,a.hbid_to as bed_tujuan,c.sex,a.start_date as tgl_awal,b.reg_date as tgl_regis,b.discharge_date,a.exit_date as tgl_akhir,d.hrid,
+                                        (case when date(a.start_date) <> date(b.reg_date) then 't' else 'f' end) as pasien_transfer,b.reg_status,f.data_name as pelayanan,
+                                        (case when b.reg_status = 'dead' AND c.sex = 'm' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) <= 48 then 't' else 'f' end) as mati_kurang_48_laki,
+                                        (case when b.reg_status = 'dead' AND c.sex = 'm' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_laki,
+                                        (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) <= 48 then 't' else 'f' end) as mati_kurang_48_perempuan,
+                                        (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_perempuan,
+                                        DATE_PART('day', AGE(discharge_date, reg_date)) AS lama_rawat,
+                                        DATE_PART('day', AGE('now()', reg_date)) AS hari_rawat,
+                                        i.data_name as kelas_layanan
+                                from patient_bed_usage a 
+                                join regpatient b on b.regpid = a.regpid 
+                                join person c on c.pid = b.pid 
+                                join hotel_bed d on d.hbid = a.hbid 
+                                left join rl_mapping_assign e on e.base_id = d.hrid and e.rtmid = 11
+                                left join rl_data_mapping f on f.rdmid = e.rdmid and f.rtmid = 11
+                                join hotel_room g on g.hrid = d.hrid
+                                left join rl_mapping_assign h on h.base_id = g.hcid and h.rtmid = 12
+                                left join rl_data_mapping i on i.rdmid = h.rdmid and i.rtmid = 12
+                                where (DATE_PART('year', a.start_date) = '$year' AND DATE_PART('month', a.start_date) = '$month' OR DATE_PART('year', a.start_date) = '$prevYear' AND DATE_PART('month', a.start_date) = '$prevMonth')
+                                order by a.pbuid
+                              )
+
+                              union all 
+
+                              (
+                                select 2 as type,b.regpid,b.pid,b.current_bed_nr as bed_asal,null as bed_tujuan,c.sex,a.start_booked as tgl_awal,b.reg_date as tgl_regis,b.discharge_date,null as tgl_akhir,a.hrid,
+                                      (case when date(a.start_booked) <> date(b.reg_date) then 't' else 'f' end) as pasien_transfer,b.reg_status,f.data_name as pelayanan,
+                                      (case when b.reg_status = 'dead' AND c.sex = 'm' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) <= 48 then 't' else 'f' end) as mati_kurang_48_laki,
+                                      (case when b.reg_status = 'dead' AND c.sex = 'm' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_laki,
+                                      (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) <= 48 then 't' else 'f' end) as mati_kurang_48_perempuan,
+                                      (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_perempuan,
+                                      DATE_PART('day', AGE(discharge_date, reg_date)) AS lama_rawat,
+                                      DATE_PART('day', AGE('now()', reg_date)) AS hari_rawat,
+                                      i.data_name as kelas_layanan
+                                from hotel_bed a
+                                join regpatient b on b.current_bed_nr = a.hbid
+                                join person c on c.pid = b.pid 
+                                left join rl_mapping_assign e on e.base_id = a.hrid and e.rtmid = 11
+                                left join rl_data_mapping f on f.rdmid = e.rdmid and f.rtmid = 11
+                                join hotel_room g on g.hrid = a.hrid
+                                left join rl_mapping_assign h on h.base_id = g.hcid and h.rtmid = 12
+                                left join rl_data_mapping i on i.rdmid = h.rdmid and i.rtmid = 12
+                                where (DATE_PART('year', a.start_booked) = '$year' AND DATE_PART('month', a.start_booked) = '$month' OR DATE_PART('year', a.start_booked) = '$prevYear' AND DATE_PART('month', a.start_booked) = '$prevMonth')
+                                  and b.is_discharged is not true
+                              ) 
+                            ) x
+                            where x.pelayanan is not null and x.pelayanan <> ''
+                            ORDER BY x.regpid,x.type");
+    $i = 0;
+    while (!$rs->EOF) {
+        $dataRanap[$i++] = array_filter($rs->fields, function($key) {
+            return !is_int($key);
+        }, ARRAY_FILTER_USE_KEY);
+        $rs->movenext();
+    }
     $dataPelayanan = $base->dbQuery("SELECT a.data_name, STRING_AGG(b.base_id::text, ',') as hrid 
                                       FROM rl_data_mapping a 
                                       LEFT JOIN rl_mapping_assign b ON b.rdmid = a.rdmid 
@@ -2561,51 +2641,167 @@ class Report_rl_63 extends Modules
                                       ORDER BY a.data_order");
     if ($dataPelayanan->EOF) 
     $tpl->assign('row',"<tr><td colspan='22'>".$base->getLang('Data tidak ditemukan Karena Data belum di Mapping')."</td></tr>"); 
-
-    $no = 1;
+    
+    $arrPelayanan = [];
     while (!$dataPelayanan->EOF) {
-        $tglAwal = $year . '-' . $month . '-01';
-        $tglAkhir = date('Y-m-t', strtotime($tglAwal));
-        $hrid = $dataPelayanan->fields['hrid'] ? $dataPelayanan->fields['hrid'] : '-1';
+        $hrid = explode(',', $dataPelayanan->fields['hrid']);
+        $hrid = array_map('intval', $hrid);
+        $arrPelayanan[$dataPelayanan->fields['data_name']] = $hrid;
+        $dataPelayanan->movenext();
+    }
 
+    $no=1;
+    $total_pasien_awal_bulan = $total_pasien_masuk = $total_pasien_pindahan = $total_pasien_dipindahkan = $total_pasien_keluar_hidup = 0;
+    $total_pasien_mati_kurang_48_laki = $total_pasien_mati_lebih_48_laki = $total_pasien_mati_kurang_48_perempuan = $total_pasien_mati_lebih_48_perempuan = 0;
+    $total_lama_rawat = $total_hari_rawat = $total_akhir_bulan = 0;
+    $total_hari_rawat_vvip = $total_hari_rawat_vip = $total_hari_rawat_i = $total_hari_rawat_ii = $total_hari_rawat_iii = $total_hari_rawat_khusus = 0;
+    foreach ($arrPelayanan as $pelayanan => $hrid) {
+        $pasien_awal_bulan = $pasien_masuk = $pasien_pindahan = $pasien_dipindahkan = $pasien_keluar_hidup = 0;
+        $pasien_mati_kurang_48_laki = $pasien_mati_lebih_48_laki = $pasien_mati_kurang_48_perempuan = $pasien_mati_lebih_48_perempuan = 0;
+        $lama_rawat = $hari_rawat = 0;
+        $hari_rawat_vvip = $hari_rawat_vip = $hari_rawat_i = $hari_rawat_ii = $hari_rawat_iii = $hari_rawat_khusus = 0;
+        foreach ($dataRanap as $key => $data) {
+            if (in_array($data['hrid'], $hrid)) {
+                $tgl_awal_kamar = date('Y-m-d', strtotime($data['tgl_awal']));
+                $tgl_regis = date('Y-m-d', strtotime($data['tgl_regis']));
+                if(($tgl_awal_kamar == $tglAwal || $tgl_regis <= $tglAwal)){
+                  $pasien_awal_bulan++;
+                }
 
-        // (select 1 as type,a.regpid,b.pid,a.hbid as bed_asal,a.hbid_to as bed_tujuan,c.sex,a.start_date as tgl_awal,b.discharge_date,d.hrid,
-        //   (case when date(a.start_date) <> date(b.reg_date) then 't' else 'f' end) as pasien_transfer
-        // from patient_bed_usage a 
-        // join regpatient b on b.regpid = a.regpid 
-        // join person c on c.pid = b.pid 
-        // join hotel_bed d on d.hbid = a.hbid 
-        // where DATE_PART('year', a.start_date) = '2025'
-        // order by a.pbuid)
-        // union all 
-        // (select 2 as type,b.regpid,b.pid,b.current_bed_nr as bed_asal,null as bed_tujuan,c.sex,a.start_booked as tgl_awal,b.discharge_date,a.hrid,
-        //   (case when date(a.start_booked) <> date(b.reg_date) then 't' else 'f' end) as pasien_transfer
-        // from hotel_bed a
-        // join regpatient b on b.current_bed_nr = a.hbid
-        // join person c on c.pid = b.pid 
-        // where DATE_PART('year', a.start_booked) = '2025' and b.is_discharged is not true) 
-        
+                if($regpid != $data['regpid']){
+                  if(date('m', strtotime($tgl_awal_kamar)) == $month || date('m', strtotime($tgl_regis)) == $month){
+                    $pasien_masuk++;
+                  }
+
+                  if(strtolower($data['reg_status']) != 'dead' && $data['discharge_date'] != null && $data['discharge_date'] != ''){
+                    $pasien_keluar_hidup++;
+                  }
+
+                  if($data['tipe'] == 1 && $data['tgl_akhir'] != $data['discharge_date']){
+                    $pasien_dipindahkan++;
+                  }
+
+                  if($data['mati_kurang_48_laki'] == 't'){
+                    $pasien_mati_kurang_48_laki++;
+                  }
+
+                  if($data['mati_lebih_48_laki'] == 't'){
+                    $pasien_mati_lebih_48_laki++;
+                  }
+
+                  if($data['mati_kurang_48_perempuan'] == 't'){
+                    $pasien_mati_kurang_48_perempuan++;
+                  } 
+
+                  if($data['mati_lebih_48_perempuan'] == 't'){
+                    $pasien_mati_lebih_48_perempuan++;
+                  }
+
+                  if($data['discharge_date'] != null && $data['discharge_date'] != ''){
+                    $lama_rawat += $data['lama_rawat'];
+                  }else{
+                    $hari_rawat += $data['hari_rawat'];
+
+                    if($data['kelas_layanan'] == 'VVIP'){
+                      $hari_rawat_vvip += $data['hari_rawat'];
+                    }
+  
+                    if($data['kelas_layanan'] == 'VIP'){
+                      $hari_rawat_vip += $data['hari_rawat'];
+                    }
+  
+                    if($data['kelas_layanan'] == 'I'){
+                      $hari_rawat_i += $data['hari_rawat'];
+                    }
+  
+                    if($data['kelas_layanan'] == 'II'){
+                      $hari_rawat_ii += $data['hari_rawat'];
+                    }
+  
+                    if($data['kelas_layanan'] == 'III'){
+                      $hari_rawat_iii += $data['hari_rawat'];
+                    }
+  
+                    if($data['kelas_layanan'] == 'Kelas Khusus'){
+                      $hari_rawat_khusus += $data['hari_rawat'];
+                    }
+                  }
+                }
+
+                if($tgl_awal_kamar != $tgl_regis){
+                  $pasien_pindahan++;
+                }
+            }
+            $regpid = $data['regpid'];
+        }
+
+        $akhirBulan = ($pasien_awal_bulan + $pasien_masuk + $pasien_pindahan) - ($pasien_keluar_hidup + $pasien_mati_kurang_48_laki + $pasien_mati_lebih_48_laki + $pasien_mati_kurang_48_perempuan + $pasien_mati_lebih_48_perempuan + $pasien_dipindahkan);
 
         $tpl->assignDynamic('row', [
             'vno' => $no++,
-            'vlayanan' => $dataPelayanan->fields['data_name'],
-            'pasien_awal_bulan' => 0,
-            'pasien_masuk' => 0,
-            'pasien_pindahan' => 0,
-            'pasien_dipindahkan' => 0,
-            'pasien_keluar_hidup' => 0,
-            'pasien_mati_kurang_48_laki' => 0,
-            'pasien_mati_lebih_48_laki' => 0,
-            'pasien_mati_kurang_48_perempuan' => 0,
-            'pasien_mati_lebih_48_perempuan' => 0,
-            'pasien_akhir_bulan' => 0,
-            'jumlah_lama_rawat' => 0,
-            'jumlah_hari_perawatan' => 0,
+            'vlayanan' => $pelayanan,
+            'pasien_awal_bulan' => $pasien_awal_bulan,
+            'pasien_masuk' => $pasien_masuk,
+            'pasien_pindahan' => $pasien_pindahan,
+            'pasien_dipindahkan' => $pasien_dipindahkan,
+            'pasien_keluar_hidup' => $pasien_keluar_hidup,
+            'pasien_mati_kurang_48_laki' => $pasien_mati_kurang_48_laki,
+            'pasien_mati_lebih_48_laki' => $pasien_mati_lebih_48_laki,
+            'pasien_mati_kurang_48_perempuan' => $pasien_mati_kurang_48_perempuan,
+            'pasien_mati_lebih_48_perempuan' => $pasien_mati_lebih_48_perempuan,
+            'jumlah_lama_rawat' => $lama_rawat,
+            'pasien_akhir_bulan' => $akhirBulan,
+            'jumlah_hari_perawatan' => $hari_rawat,
+            'jumlah_hari_rawat_vvip' => $hari_rawat_vvip,
+            'jumlah_hari_rawat_vip' => $hari_rawat_vip,
+            'jumlah_hari_rawat_i' => $hari_rawat_i,
+            'jumlah_hari_rawat_ii' => $hari_rawat_ii,
+            'jumlah_hari_rawat_iii' => $hari_rawat_iii,
+            'jumlah_hari_rawat_khusus' => $hari_rawat_khusus,
             'jumlah_alokasi_tt' => 0,
         ]);
         $tpl->parseConcatDynamic('row');
-        $dataPelayanan->movenext();
+
+        $total_pasien_awal_bulan += $pasien_awal_bulan;
+        $total_pasien_masuk += $pasien_masuk;
+        $total_pasien_pindahan += $pasien_pindahan;
+        $total_pasien_dipindahkan += $pasien_dipindahkan;
+        $total_pasien_keluar_hidup += $pasien_keluar_hidup;
+        $total_pasien_mati_kurang_48_laki += $pasien_mati_kurang_48_laki;
+        $total_pasien_mati_lebih_48_laki += $pasien_mati_lebih_48_laki;
+        $total_pasien_mati_kurang_48_perempuan += $pasien_mati_kurang_48_perempuan;
+        $total_pasien_mati_lebih_48_perempuan += $pasien_mati_lebih_48_perempuan;
+        $total_lama_rawat += $lama_rawat;
+        $total_hari_rawat += $hari_rawat;
+        $total_hari_rawat_vvip += $hari_rawat_vvip;
+        $total_hari_rawat_vip += $hari_rawat_vip;
+        $total_hari_rawat_i += $hari_rawat_i;
+        $total_hari_rawat_ii += $hari_rawat_ii;
+        $total_hari_rawat_iii += $hari_rawat_iii;
+        $total_hari_rawat_khusus += $hari_rawat_khusus;
+        $total_akhir_bulan += $akhirBulan;
     }
+
+    $tpl->assign(array(
+      'total_pasien_awal_bulan' => $total_pasien_awal_bulan,
+      'total_pasien_masuk' => $total_pasien_masuk,
+      'total_pasien_pindahan' => $total_pasien_pindahan,
+      'total_pasien_dipindahkan' => $total_pasien_dipindahkan,
+      'total_pasien_keluar_hidup' => $total_pasien_keluar_hidup,
+      'total_pasien_mati_kurang_48_laki' => $total_pasien_mati_kurang_48_laki,
+      'total_pasien_mati_lebih_48_laki' => $total_pasien_mati_lebih_48_laki,
+      'total_pasien_mati_kurang_48_perempuan' => $total_pasien_mati_kurang_48_perempuan,
+      'total_pasien_mati_lebih_48_perempuan' => $total_pasien_mati_lebih_48_perempuan,
+      'total_lama_rawat' => $total_lama_rawat,
+      'total_hari_rawat' => $total_hari_rawat,
+      'total_hari_rawat_vvip' => $total_hari_rawat_vvip,
+      'total_hari_rawat_vip' => $total_hari_rawat_vip,
+      'total_hari_rawat_i' => $total_hari_rawat_i,
+      'total_hari_rawat_ii' => $total_hari_rawat_ii,
+      'total_hari_rawat_iii' => $total_hari_rawat_iii,
+      'total_hari_rawat_khusus' => $total_hari_rawat_khusus,
+      'total_akhir_bulan' => $total_akhir_bulan,
+    ));
 
     $this->tpl = &$tpl;
   }

@@ -1,8 +1,67 @@
 <!-- start rl_63_rekap_rawat_inap -->
+<style>
+.black-cell {
+    background: #000000;
+    color: #ffffff;
+    text-align:center;
+}
+
+td .centered{
+    text-align: center;
+}
+
+.btnx {
+background-color: #d54848;
+border: none;
+color: white;
+padding: 8px 8px;
+font-size: 11px;
+font-weight: bold;
+cursor: pointer;
+margin-right: 10px;
+float: right;
+margin-right: -10px;
+margin-top: -6px;
+border-top-left-radius: 10px;
+border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+background-color: #8e3535;
+color: white;
+}
+
+.popover-content{
+display:none;
+position: absolute;
+left: 105%;
+display: none;
+font-size: 9pt;
+background-color: rgba(230, 230, 230, 1);
+padding: 10px 20px;
+border-radius: 16px;
+font-family: Tahoma, Verdana, Segoe, sans-serif;
+font-weight: normal;
+z-index:111;
+width:300px;
+}
+
+.popover-content:hover{
+display:none!important;
+}
+.card-2:hover .popover-content{
+display: block;
+}
+</style>
 <div class="general-container">
 
-    <form name="search" method="POST" action="" class="forms">
-        <header>RL 3.2 REKAPITULASI KEGIATAN PELAYANAN RAWAT INAP</header>
+    <form name="frm" id="frm" method="POST" action="#" class="forms">
+		<input type="hidden" id="xls" name="xls">
+        <header>
+            RL 3.2 REKAPITULASI KEGIATAN PELAYANAN RAWAT INAP
+            <button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+        </header>
         <div class="padding-10 form-bg">
             <fieldset class="egt">
                 <div>
@@ -22,11 +81,11 @@
             </fieldset>
         </div>
         <footer>
-            <div class="left">
-              <input type="submit" class="btn btn-default" name="Submit"  value="Export to Excel">
-            </div>
-              <input type="submit" class="btn btn-primary" name="Submit"  value="Cari">
-        </footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
+			</div>
+		  	<input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
+		</footer>
     </form>
     
     <table width="100%" class="typ1 strp">
@@ -77,42 +136,107 @@
                 <td align="center">{jumlah_lama_rawat}</td>
                 <td align="center" class="bg-color-bluelight">{pasien_akhir_bulan}</td>
                 <td align="center" class="bg-color-bluelight">{jumlah_hari_perawatan}</td>
-                <td align="center">{v}</td>
-                <td align="center">{v}</td>
-                <td align="center">{v}</td>
-                <td align="center">{v}</td>
-                <td align="center">{v}</td>
-                <td align="center">{v}</td>
+                <td align="center">{jumlah_hari_rawat_vvip}</td>
+                <td align="center">{jumlah_hari_rawat_vip}</td>
+                <td align="center">{jumlah_hari_rawat_i}</td>
+                <td align="center">{jumlah_hari_rawat_ii}</td>
+                <td align="center">{jumlah_hari_rawat_iii}</td>
+                <td align="center">{jumlah_hari_rawat_khusus}</td>
                 <td align="center">{jumlah_alokasi_tt}</td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
             <tr class="bg-color-bluelight" style="font-weight: bold;">
                 <td>99</td>
                 <td>TOTAL</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
-                <td>37</td>
+                <td align="center">{total_pasien_awal_bulan}</td>
+                <td align="center">{total_pasien_masuk}</td>
+                <td align="center">{total_pasien_pindahan}</td>
+                <td align="center">{total_pasien_dipindahkan}</td>
+                <td align="center">{total_pasien_keluar_hidup}</td>
+                <td align="center">{total_pasien_mati_kurang_48_laki}</td>
+                <td align="center">{total_pasien_mati_lebih_48_laki}</td>
+                <td align="center">{total_pasien_mati_kurang_48_perempuan}</td>
+                <td align="center">{total_pasien_mati_lebih_48_perempuan}</td>
+                <td align="center">{total_lama_rawat}</td>
+                <td align="center">{total_akhir_bulan}</td>
+                <td align="center">{total_hari_rawat}</td>
+                <td align="center">{total_hari_rawat_vvip}</td>
+                <td align="center">{total_hari_rawat_vip}</td>
+                <td align="center">{total_hari_rawat_i}</td>
+                <td align="center">{total_hari_rawat_ii}</td>
+                <td align="center">{total_hari_rawat_iii}</td>
+                <td align="center">{total_hari_rawat_khusus}</td>
+                <td align="center">0</td>
             </tr>
         </tbody>
         
     </table>
     
 </div>
-    
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(60% - 5rem);">
+	<div>
+        <table class="typ1 strp table table-border">
+            <tr>
+                <td class="label" colspan="2"><b>Aturan Pengisian formulir RL 3.2 REKAPITULASI KEGIATAN PELAYANAN RAWAT INAP sebagai berikut:</b></td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">1.</td>
+                <td>Pasien awal bulan diisi dengan jumlah pasien awal pada hari pertama bulan tersebut. Pasien awal bulan merupakan pasien sisa hari terakhir bulansebelumnya.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">2.</td>
+                <td>Pasien masuk diisi dengan jumlah pasien masuk selama satu bulan.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">3.</td>
+                <td>Pasien Pindahan diisi dengan jumlah pasien yang masuk dari jenis pelayanan lainnya selama satu bulan.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">4.</td>
+                <td>Pasien Dipindahkan diisi dengan jumlah pasien yang dipindahkan keluar ke jenis pelayanan lainnya selama satu bulan.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">5.</td>
+                <td>Pasien keluar hidup diisi dengan jumlah pasien keluar dalam kondisi hidup selama satu bulan.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">6.</td>
+                <td>Pasien keluar mati dibedakan menurut jenis kelamin (laki-laki dan perempuan) serta waktu perawatan (<48 jam dan ≥ 48 jam).</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">7.</td>
+                <td>Pasien Keluar Mati < 48 Jam diisi dengan jumlah pasien meninggal setelah masuk rawat inap kurang dari 48 jam selama satu bulan.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">8.</td>
+                <td>Pasien Keluar Mati ≥ 48 jam diisi dengan jumlah pasien meninggal setelah masuk rawat inap dalam waktu 48 jam atau lebih selama satu bulan.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">9.</td>
+                <td>Pasien akhir bulan= {Pasien awal bulan + pasien masuk + pasien pindahan} – {pasien keluar hidup + pasien keluar mati (<48 jam + ≥ 48 jam) + pasien dipindahkan}.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">10.</td>
+                <td>Jumlah lama dirawat pasien = tanggal keluar – tanggal masuk.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">11.</td>
+                <td>Jumlah hari perawatan = rincian hari perawatan VVIP + VIP + I + II + III + Kelas Khusus.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">12.</td>
+                <td>umlah alokasi tempat tidur awal bulan diisi dengan jumlah alokasi tempat tidur yang berlaku di awal bulan, biasanya tertuang dalam SK Direktur/Kepala Rumah Sakit.</td>
+            </tr>
+            </tr>
+        </table>
+
+    </div>
+</dialog>
+<script>
+    function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+</script>
 <!-- end rl_63_rekap_rawat_inap -->
