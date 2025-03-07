@@ -857,44 +857,75 @@ var $errormsg = "";
     $newhaving = '';
     if ($paypas == 'lunas')
     {
-      $old_not_used_addsql = " AND (SELECT (CASE WHEN (a.bill + a.ar) != 0 AND a.tot_bill != 0 THEN
-                        100 * ((a.bill + a.ar) / a.tot_bill)
-                      ELSE
-                        0
-                      END) AS percent
-                    FROM (SELECT COALESCE((SELECT SUM(amount) FROM bill_patient_payment WHERE bpid = a.bpid AND pay_type <> 3), 0) AS bill,
-                      COALESCE((SELECT SUM(dp_reversed) FROM gl_ar_ap_jo WHERE bpid = a.bpid), 0) AS ar,
-                      COALESCE((SELECT SUM(total_amount + total_discount) FROM bill_patient WHERE bpid = a.bpid), 0) AS tot_bill) a) = 100
-		      /*h.is_closed = 't'*/";
-      $newjoin = "join (
-                     select a.bpid,coalesce(a.total_amount + a.total_discount,0) as tot_bill, coalesce(bp.bill,0) as bill , coalesce (ap.ar,0) as ar
-                     FROM bill_patient a left join      
-                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
-                     (SELECT SUM(dp_reversed) as ar,bpid FROM gl_ar_ap_jo group by bpid) ap on (a.bpid=ap.bpid)
-                  ) mybill on (a.bpid=mybill.bpid)";
-      $newhaving = "HAVING (CASE WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
-                     100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill)) else 0 end)=100";
+      $newjoin = "JOIN (
+					SELECT x.bpid, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
+					FROM (
+						SELECT a.bpid, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
+						FROM bill_patient a
+						LEFT JOIN (
+							SELECT SUM(CASE
+								WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0)
+								WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1)
+								ELSE amount END) as bill, bpid
+							FROM bill_patient_payment
+							WHERE pay_type NOT IN (3,10)
+							GROUP BY bpid
+						 ) bp on (a.bpid=bp.bpid)
+						LEFT JOIN (
+							SELECT SUM(dp_reversed +diskon_amount) as ar, bpid
+							FROM gl_ar_ap_jo
+							group by bpid
+						) ap on (a.bpid=ap.bpid)
+						UNION ALL
+						SELECT a.bpid, 0 AS bill, sum(c.credit - c.debet) AS ar
+						FROM bill_patient a
+						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
+						INNER JOIN gl_transdetail c ON c.reff_id = b.bpayid
+						INNER JOIN gl_trans d ON c.gltid = d.gltid AND d.gttid = 61
+						GROUP BY a.bpid
+					) x
+					INNER JOIN bill_patient xa ON x.bpid = xa.bpid
+					GROUP BY x.bpid, xa.bpid
+				) mybill on (a.bpid=mybill.bpid)";
+      $newhaving = "HAVING (CASE
+					WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
+					ELSE 0
+				END) = 100";
     }
     elseif ($paypas == 'belum_lunas')
     {
-      $old_not_used_addsql = " AND (SELECT (CASE WHEN (a.bill + a.ar) != 0 AND a.tot_bill != 0 THEN
-                        100 * ((a.bill + a.ar) / a.tot_bill)
-                      ELSE
-                        0
-                      END) AS percent
-                    FROM (SELECT COALESCE((SELECT SUM(amount) FROM bill_patient_payment WHERE bpid = a.bpid AND pay_type <> 3), 0) AS bill,
-                      COALESCE((SELECT SUM(dp_reversed + diskon_amount) FROM gl_ar_ap_jo WHERE bpid = a.bpid), 0) AS ar,
-                      COALESCE((SELECT SUM(total_amount + total_discount) FROM bill_patient WHERE bpid = a.bpid), 0) AS tot_bill) a) != 100
-		      /*h.is_closed = 'f'*/";
-      $newjoin = "join (
-                     select a.bpid,coalesce(a.total_amount + a.total_discount,0) as tot_bill, coalesce(bp.bill,0) as bill , coalesce (ap.ar,0) as ar
-                     FROM bill_patient a left join      
-                     (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid FROM bill_patient_payment WHERE pay_type <> 3 group by bpid) bp on (a.bpid=bp.bpid) left join     
-                     (SELECT SUM(dp_reversed + diskon_amount) as ar,bpid FROM gl_ar_ap_jo group by bpid) ap on (a.bpid=ap.bpid)
-                  ) mybill on (a.bpid=mybill.bpid)";
+      $newjoin = "JOIN (
+					SELECT x.bpid, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
+					FROM (
+						SELECT a.bpid, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
+						FROM bill_patient a
+						LEFT JOIN (
+							SELECT SUM(CASE
+								WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0)
+								WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1)
+								ELSE amount END) as bill, bpid
+							FROM bill_patient_payment
+							WHERE pay_type NOT IN (3,10)
+							GROUP BY bpid
+						 ) bp on (a.bpid=bp.bpid)
+						LEFT JOIN (
+							SELECT SUM(dp_reversed +diskon_amount) as ar, bpid
+							FROM gl_ar_ap_jo
+							group by bpid
+						) ap on (a.bpid=ap.bpid)
+						UNION ALL
+						SELECT a.bpid, 0 AS bill, sum(c.credit - c.debet) AS ar
+						FROM bill_patient a
+						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
+						INNER JOIN gl_transdetail c ON c.reff_id = b.bpayid
+						INNER JOIN gl_trans d ON c.gltid = d.gltid AND d.gttid = 61
+						GROUP BY a.bpid
+					) x
+					INNER JOIN bill_patient xa ON x.bpid = xa.bpid
+					GROUP BY x.bpid, xa.bpid
+				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN 
                      100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) else 0 end) != 100";
-
     }
 
     if ($paystat == 'paid')
