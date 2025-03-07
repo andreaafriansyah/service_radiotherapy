@@ -1460,6 +1460,12 @@ class plasma extends Modules
 				return '';
 			}
 
+			$is_noorder = $this->get_var('is_noorder', '', 'txt');
+			$rs_is_noorder = $base->dbQuery("SELECT 'Semua', '' UNION ALL
+				SELECT 'Sudah Ada Order', 'f' UNION ALL
+				SELECT 'Tidak Ada Order', 't'");
+			$cb_is_noorder = $rs_is_noorder->getMenu2('is_noorder', $is_noorder, false, false, 0, 'id="is_noorder"');
+
 			$show = $this->get_var('show', '1', 'int');
 			$rs_show = $base->dbQuery("SELECT 'Semua', 0 UNION ALL
 				SELECT 'Belum Selesai', 1 UNION ALL
@@ -1471,6 +1477,7 @@ class plasma extends Modules
 				'TITLE' => $base->getLang('Antrian '.$rs->fields['name']),
 				'LOKET_COUNT' => $loket_count,
 				'CB_SHOW' => $cb_show,
+				'CB_IS_NOORDER' => $cb_is_noorder,
 			));
 
 			$tpl->defineDynamicBlock(array('row_loket'));
@@ -1487,6 +1494,10 @@ class plasma extends Modules
 				$addSQL .= " AND a.finish_time IS NOT NULL";
 			} else if ($show == 1) {
 				$addSQL .= " AND a.finish_time IS NULL";
+			}
+
+			if (!empty($is_noorder)) {
+				$addSQL .= " AND a.other_data IS " . ($is_noorder == 't' ? "NULL" : "NOT NULL");
 			}
 
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");

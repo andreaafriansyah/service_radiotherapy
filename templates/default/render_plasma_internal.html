@@ -126,9 +126,10 @@
 
 		initEventUpCall();
 
-		$('#show').on('change', function () {
+		$('#show, #is_noorder').on('change', function () {
 			let url = new URLSearchParams(window.location.href.split('?')[1]);
-			url.set('show', $(this).val());
+			url.set('show', $('#show').val());
+			url.set('is_noorder', $('#is_noorder').val());
 			window.location.assign('index.php?'+url.toString());
 		});
   } );
@@ -284,8 +285,8 @@
 			</fieldset>
 			<fieldset class="fth">
 				<div>
-					<label>&nbsp;</label>
-					{CB_SHOW}
+					<label>Status Order</label>
+					{CB_IS_NOORDER}
 				</div>
 			</fieldset>
 			<fieldset class="fth">
