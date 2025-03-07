@@ -1595,7 +1595,7 @@ class kasir extends modules
 						    FROM bill_patient_row x 
 							WHERE x.regpid=b.regpid)::INTEGER AS jum_bpr			
 							,(SELECT c.name_short FROM department c WHERE c.did=b.current_dept_nr) as dept
-							,b.ifirm_id, b.is_discharged, COALESCE(pe.episode,'f') as episode,a.vip_position
+							,b.ifirm_id, b.is_discharged, COALESCE(pe.episode,'f') as episode,b.vip_position_reg as vip_position
 						FROM
 						  person a
 						  JOIN regpatient b ON
@@ -1738,7 +1738,7 @@ class kasir extends modules
         }else{
           $style = "filter: brightness(1.50);";
         }
-        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&regpid=".$rs->fields['regpid']."&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
 
         // keterangan
         if($rs->fields['is_inpatient']=='t')
@@ -18834,7 +18834,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 						   		false
 						   END) as paybycomp, a.ifirm_id as id_ifirm
 						, a.firm_txt
-						, a.is_prioritas,g.room_prefix,c.vip_position
+						, a.is_prioritas,g.room_prefix,a.vip_position_reg as vip_position
 						, (CASE WHEN l.ifirm_name IS NOT NULL THEN '<br> - '||l.ifirm_name ELSE '' END) as firm_tambahan
 						, ('<br>(Titipan dari : '||m.class_name||')') AS kelas_titipan
 				FROM regpatient a 
@@ -18928,7 +18928,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         }else{
           $style = "filter: brightness(1.50);";
         }
-        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&regpid=".$rs->fields['regpidpat']."&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
 
 
 			// var_dump($rs->fields['is_discharged'] . '-' . $rs->fields['discharge_date']);
