@@ -113,6 +113,11 @@
 						if (finish_time != '' && upcall_psalid == psalid) htmlFinish.removeClass('btn-default').addClass('btn-success');
 						html.append(htmlFinish);
 
+						let htmlRefresh = $($('#tplBtnRefresh').html());
+						htmlRefresh.attr('data-psacid', psacid);
+						htmlRefresh.attr('data-psalid', psalid);
+						html.append(htmlRefresh);
+
 						return html[0].outerHTML;
 					},
 				},
@@ -130,6 +135,7 @@
 
 	function initEventUpCall() {
 		$('.btnUpCall, .btnFinish').off('click').on('click', loketHandler);
+		$('.btnRefresh').off('click').on('click', refreshHandler);
 	}
 
 	async function loketHandler() {
@@ -184,6 +190,53 @@
 			timer: 1000,
 		});
 	}
+
+	async function refreshHandler() {
+		let thisBtn = $(this);
+		let psacid = thisBtn.data('psacid');
+
+		Swal.fire ({
+			title: thisBtn.data('original-title'),
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		let success, message;
+		try {
+			await $.ajax({
+				url: 'index.php?mod=plasma_socket_nh&cmd=refresh_loket_single_antrian',
+				data: { psacid },
+				type: 'post',
+				dataType: 'json',
+			}).done(function (res) {
+				success = res.success;
+				message = res.message;
+				if (res.success) {
+					message = `Pembaruan Berhasil!`;
+					$('.row-psacid-'+psacid).removeClass('empty');
+				} else {
+					message = `Pembaruan Gagal!`;
+				}
+			}).fail(function (res) {
+				success = false;
+				message = res.responseText;
+			});
+		} catch (e) {
+			debugger;
+			success = false;
+			message = message || 'Something wrong while retrieving the data!';
+		}
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message,
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 1000,
+		});
+	}
 </script>
 
 <style>
@@ -213,9 +266,9 @@
 	}
 	.btn-container {
 		display: grid;
-		grid-template-columns: auto auto;
+		grid-template-columns: auto auto auto;
 		padding: 0px 20px;
-		gap: 8px;
+		gap: 24px;
 	}
 </style>
 
@@ -225,13 +278,19 @@
 		<div class="form-bg padding-10">
 			<fieldset class="hlf">
 				<div>
-					<label>Search</label>
+					<label>Cari</label>
 					<input type="text" class="textbox" id="search" value="" />
 				</div>
 			</fieldset>
-			<fieldset class="hlf">
+			<fieldset class="fth">
 				<div>
-					<label>Show</label>
+					<label>&nbsp;</label>
+					{CB_SHOW}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Tampilkan</label>
 					{CB_SHOW}
 				</div>
 			</fieldset>
@@ -272,6 +331,12 @@
 <template id="tplBtnFinish">
   <a class="btn btn-default btn-xs btnFinish" rel="tooltip" data-placement="bottom" data-original-title="Menyelesaikan" data-act="2" title="Selesai">
     <i class="fa fa-check"></i>
+  </a>
+</template>
+
+<template id="tplBtnRefresh">
+  <a class="btn btn-default btn-xs btnRefresh" rel="tooltip" data-placement="bottom" data-original-title="Memperbarui" data-act="2" title="Perbarui">
+    <i class="fa fa-sync"></i>
   </a>
 </template>
 <!-- END render_plasma_internal.html -->

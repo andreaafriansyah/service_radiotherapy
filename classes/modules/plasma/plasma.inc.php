@@ -1584,7 +1584,7 @@ class plasma extends Modules
 			die();
 		} /*}}}*/
 
-		function sub_checkin_rule ($base, $psaid, $regpid) /*{{{*/
+		function sub_checkin_rule ($base, $psaid, $regpid, $die_response = false) /*{{{*/
 		{
 			$other_data = null;
 			$did = $base->dbGetOne("SELECT did FROM plasma_single_antrian WHERE psaid = $psaid");
@@ -1600,12 +1600,12 @@ class plasma extends Modules
 					LIMIT 1");
 
 				if ($trans_obat == '2') {
-					// die('Status Resep Belum Dikonfirmasi, Silahkan Lanjutkan ke Bagian Kasir!');
+					if ($die_response) die('Status Resep Belum Dikonfirmasi, Silahkan Lanjutkan ke Bagian Kasir!');
 					return null;
 				}
 
 				if (empty($trans_obat)) {
-					// die('Tidak Ditemukan Resep yang Perlu Ditunggu!');
+					if ($die_response) die('Tidak Ditemukan Resep yang Perlu Ditunggu!');
 					return null;
 				}
 
@@ -1654,17 +1654,17 @@ class plasma extends Modules
 				}
 
 				if ($bill_id == '2') {
-					// die('Status Order '.$order_txt.' Belum Dikonfirmasi Kasir/UPJ!');
+					if ($die_response) die('Status Order '.$order_txt.' Belum Dikonfirmasi Kasir/UPJ!');
 					return null;
 				}
 
 				if ($bill_id == '1') {
-					// die('Status Order '.$order_txt.' Belum Dibayar, Silahkan Konfirmasi Ke Bagian Kasir!');
+					if ($die_response) die('Status Order '.$order_txt.' Belum Dibayar, Silahkan Konfirmasi Ke Bagian Kasir!');
 					return null;
 				}
 
 				if (empty($bill_id)) {
-					// die('Tidak Ditemukan Order '.$order_txt.' yang Perlu Ditunggu!');
+					if ($die_response) die('Tidak Ditemukan Order '.$order_txt.' yang Perlu Ditunggu!');
 					return null;
 				}
 
@@ -1800,6 +1800,50 @@ class plasma extends Modules
 
 			return $response;
 		}
+
+		function sub_refresh_loket_single_antrian($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$psacid = $this->get_var('psacid', '', 'int');
+
+			if (empty($psacid)) {
+				die('empty psacid!');
+			}
+
+			$base->db->beginTrans();
+
+			$rs = $base->db->Execute("SELECT * FROM plasma_single_antrian_checkin WHERE psacid = ?", array($psacid));
+			$regpid = $rs->fields['regpid'];
+			$psaid = $rs->fields['psaid'];
+			$rs->fields['other_data'] = json_decode($rs->fields['other_data'], true);
+			if (!$rs->fields['other_data']) $rs->fields['other_data'] = [];
+			$other_data = $this->sub_checkin_rule($base, $psaid, $regpid, true);
+			$other_data = json_decode($other_data, true);
+			$other_data = array_merge(array_merge($rs->fields['other_data'], $other_data));
+
+			$record = array();
+			$record['other_data'] = json_encode($other_data);
+			$sql = $base->db->GetUpdateSQL($rs, $record);
+			$ok = $base->db->Execute($sql, array($psacid));
+
+      if ($base->db->debug) {
+        $base->db->rollbackTrans();
+        echo 'D.E.B.U.G refresh_loket_single_antrian';
+				die();
+      } else if (!$ok) {
+        $base->db->rollbackTrans();
+      } else {
+        $base->db->commitTrans();
+      }
+
+			header('Content-Type: application/json');
+			http_response_code($ok ? 200 : 400);
+      echo json_encode(array(
+        'success' => (bool) $ok,
+        'message' => $ok ? 'Ok' : 'Error',
+      ));
+			die();
+		} /*}}}*/
 
 }
 ?>
