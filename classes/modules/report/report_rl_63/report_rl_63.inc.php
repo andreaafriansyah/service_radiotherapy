@@ -2538,6 +2538,7 @@ class Report_rl_63 extends Modules
 
   function sub_rekap_rawat_inap($base)
   {
+    // $base->db->debug=true;
     $tpl = $base->_get_tpl("rl_63_rekap_rawat_inap.html");
 		$tpl->defineDynamicBlock('row');
 
@@ -2552,20 +2553,58 @@ class Report_rl_63 extends Modules
       'SID' => MYSID,
     ]);
 
-    $dataPelayanan = $base->dbQuery("SELECT a.data_name,STRING_AGG(b.base_id::text, ',') as hrid 
-                                      FROM rl_data_mapping a , rl_mapping_assign b 
-                                      WHERE b.rdmid = a.rdmid AND a.rtmid = 11 
-                                      GROUP BY a.data_name,a.data_order
+    $dataPelayanan = $base->dbQuery("SELECT a.data_name, STRING_AGG(b.base_id::text, ',') as hrid 
+                                      FROM rl_data_mapping a 
+                                      LEFT JOIN rl_mapping_assign b ON b.rdmid = a.rdmid 
+                                      WHERE a.rtmid = 11 
+                                      GROUP BY a.data_name, a.data_order 
                                       ORDER BY a.data_order");
+    if ($dataPelayanan->EOF) 
+    $tpl->assign('row',"<tr><td colspan='22'>".$base->getLang('Data tidak ditemukan Karena Data belum di Mapping')."</td></tr>"); 
+
     $no = 1;
-    while(!$dataPelayanan->EOF)
-    {
-      $tpl->assignDynamic('row',array(
+    while (!$dataPelayanan->EOF) {
+        $tglAwal = $year . '-' . $month . '-01';
+        $tglAkhir = date('Y-m-t', strtotime($tglAwal));
+        $hrid = $dataPelayanan->fields['hrid'] ? $dataPelayanan->fields['hrid'] : '-1';
+
+
+        // (select 1 as type,a.regpid,b.pid,a.hbid as bed_asal,a.hbid_to as bed_tujuan,c.sex,a.start_date as tgl_awal,b.discharge_date,d.hrid,
+        //   (case when date(a.start_date) <> date(b.reg_date) then 't' else 'f' end) as pasien_transfer
+        // from patient_bed_usage a 
+        // join regpatient b on b.regpid = a.regpid 
+        // join person c on c.pid = b.pid 
+        // join hotel_bed d on d.hbid = a.hbid 
+        // where DATE_PART('year', a.start_date) = '2025'
+        // order by a.pbuid)
+        // union all 
+        // (select 2 as type,b.regpid,b.pid,b.current_bed_nr as bed_asal,null as bed_tujuan,c.sex,a.start_booked as tgl_awal,b.discharge_date,a.hrid,
+        //   (case when date(a.start_booked) <> date(b.reg_date) then 't' else 'f' end) as pasien_transfer
+        // from hotel_bed a
+        // join regpatient b on b.current_bed_nr = a.hbid
+        // join person c on c.pid = b.pid 
+        // where DATE_PART('year', a.start_booked) = '2025' and b.is_discharged is not true) 
+        
+
+        $tpl->assignDynamic('row', [
             'vno' => $no++,
             'vlayanan' => $dataPelayanan->fields['data_name'],
-      ));
-      $tpl->parseConcatDynamic('row');
-      $dataPelayanan->movenext();
+            'pasien_awal_bulan' => 0,
+            'pasien_masuk' => 0,
+            'pasien_pindahan' => 0,
+            'pasien_dipindahkan' => 0,
+            'pasien_keluar_hidup' => 0,
+            'pasien_mati_kurang_48_laki' => 0,
+            'pasien_mati_lebih_48_laki' => 0,
+            'pasien_mati_kurang_48_perempuan' => 0,
+            'pasien_mati_lebih_48_perempuan' => 0,
+            'pasien_akhir_bulan' => 0,
+            'jumlah_lama_rawat' => 0,
+            'jumlah_hari_perawatan' => 0,
+            'jumlah_alokasi_tt' => 0,
+        ]);
+        $tpl->parseConcatDynamic('row');
+        $dataPelayanan->movenext();
     }
 
     $this->tpl = &$tpl;
