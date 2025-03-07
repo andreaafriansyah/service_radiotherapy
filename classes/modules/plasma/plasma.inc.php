@@ -1125,8 +1125,8 @@ class plasma extends Modules
             'IMAGE'   => $image == '' || $image == null ? 'banner_sample.png' : $image,
             'weekday'   =>$weekday,
             'ipnodejs'   =>$ipnodejs,
-            'DISP_USE_VIDEO' => $is_use_video == 't' ? '' : 'hidden',
-            'HIDE_USE_VIDEO' => $is_use_video == 't' ? 'hidden' : '',
+            'DISP_USE_VIDEO' => $rs->fields['is_use_video'] == 't' ? '' : 'hidden',
+            'HIDE_USE_VIDEO' => $rs->fields['is_use_video'] == 't' ? 'hidden' : '',
         ));
 
         $this->tpl =& $tpl;
