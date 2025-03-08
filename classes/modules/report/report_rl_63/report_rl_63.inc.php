@@ -1271,7 +1271,12 @@ class Report_rl_63 extends Modules
       'SID' => MYSID,
     ]);
 
-    $dataMapping = $base->dbQuery("SELECT * FROM rl_data_mapping WHERE rtmid = 9 ORDER BY rdmid");
+    $dataMapping = $base->dbQuery("SELECT a.*,string_agg(b.base_id::text,',') as ptlsid 
+                                    FROM rl_data_mapping a
+                                    left join rl_mapping_assign b on b.rdmid = a.rdmid and b.rtmid = 9
+                                    WHERE a.rtmid = 9 
+                                    group by a.rdmid,a.parent_id ,a.data_name ,a.data_order ,a.is_header ,a.rtmid
+                                    ORDER BY a.rdmid");
     $jenisKegiatan = [];
     $indexed = [];
     $grouped = [];
@@ -1280,6 +1285,7 @@ class Report_rl_63 extends Modules
         $item = array_filter($dataMapping->fields, function($key) {
             return !is_int($key);
         }, ARRAY_FILTER_USE_KEY);
+        $item['ptlsid'] = isset($item['ptlsid']) ? explode(',', $item['ptlsid']) : [];
         $jenisKegiatan[] = $item;
         $indexed[$item['rdmid']] = $item;
         $indexed[$item['rdmid']]['children'] = [];
@@ -1294,15 +1300,41 @@ class Report_rl_63 extends Modules
         }
     }
     
-    $final = array_filter($grouped, function($item) {
+    $dataKegiatan = array_filter($grouped, function($item) {
         return $item['is_header'] === 't' || empty($item['parent_id']);
     });
 
-    $this->myprint_r($final);
+    $rs = $base->dbQuery("SELECT c.ptlsid,a.ptid,a.regpid,a.tgl_tindakan,e.data_name as kegiatan
+                                    ,b.referrer_dr
+                                    ,(case when b.rdid in (1,2) then 't' end) as rs
+                                    ,(case when b.rdid = 6 then 't' end) as bidan
+                                    ,(case when b.rdid = 3 then 't' end) as puskesmas
+                                    ,(case when b.rdid in (4,5) or b.referrer_dr = 'Faskes BPJS' then 't' end) as faskes_lain
+                                    ,(CASE WHEN b.reg_status = 'dead' and b.dead_time IS NOT NULL AND b.rdid in (1,2,6,3,4,5) THEN 't' END) AS rujuk_mati
+                                    ,(case when b.rdid = 7 then 't' end) as non_medis
+                                    ,(CASE WHEN b.reg_status = 'dead' and b.dead_time IS NOT NULL AND b.rdid = 7 THEN 't' END) AS non_medis_mati
+                                    ,(case when b.referrer_dr = 'Keinginan Sendiri' or b.referrer_dr = 'Inisiatif Sendiri' then 't' end) as non_rujuk
+                                    ,(case when b.reg_status = 'dead' and b.dead_time IS NOT NULL AND (b.referrer_dr = 'Keinginan Sendiri' OR b.referrer_dr = 'Inisiatif Sendiri') then 't' end) as non_rujuk_mati
+                                  from patient_tindakan a 
+                                  join regpatient b  on b.regpid = a.regpid 
+                                  join poly_tdk_list_sub c on c.ptiid = a.ptiid
+                                  join rl_mapping_assign d on d.base_id = c.ptlsid and d.rtmid = 9
+                                  join rl_data_mapping e on e.rdmid = d.rdmid
+                                  where date_part('month',a.tgl_tindakan) = '$month' and  date_part('year',a.tgl_tindakan) = '$year'");
+    $i = 0;
+    while (!$rs->EOF) {
+        $dataPasien[$i++] = array_filter($rs->fields, function($key) {
+            return !is_int($key);
+        }, ARRAY_FILTER_USE_KEY);
+        $rs->movenext();
+    }
+
+    // $this->myprint_r($dataKegiatan);
+    // $this->myprint_r($dataPasien);
 
     $data = '';
     $no = 1;
-    foreach ($final as $key => $kegiatan) {
+    foreach ($dataKegiatan as $key => $kegiatan) {
       if($kegiatan['is_header'] == 't'){
         $data .= "<tr>
                     <td align='center' style='font-weight:bold;'>".$no."</td>
@@ -1311,16 +1343,79 @@ class Report_rl_63 extends Modules
                   </tr>";
         $subno = 1;
         foreach ($kegiatan['children'] as $child) {
+          $ptlsid = $child['ptlsid'];
+          $jml_rs = $jml_bidan = $jml_puskesmas = $jml_faskes_lain = $jml_rujuk_mati = 0;
+          $jml_non_medis = $jml_non_medis_mati = 0;
+          $jml_non_rujuk = $jml_non_rujuk_mati = 0;
+          foreach ($dataPasien as $k => $v) {
+            if (in_array($v['ptlsid'], $ptlsid)) {
+                if($v['rs'] == 't') $jml_rs++;
+                if($v['bidan'] == 't') $jml_bidan++;
+                if($v['puskesmas'] == 't') $jml_puskesmas++;
+                if($v['faskes_lain'] == 't') $jml_faskes_lain++;
+                if($v['rujuk_mati'] == 't') $jml_rujuk_mati++;
+                if($v['non_medis'] == 't') $jml_non_medis++;
+                if($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
+                if($v['non_rujuk'] == 't') $jml_non_rujuk++;
+                if($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
+            }
+          }
+
           $data .= "<tr>
                       <td align='center'>".$no.".".$subno."</td>
                       <td>".$child['data_name']."</td>
+                      <td align='center'>".$jml_rs."</td>
+                      <td align='center'>".$jml_bidan."</td>
+                      <td align='center'>".$jml_puskesmas."</td>
+                      <td align='center'>".$jml_faskes_lain."</td>
+                      <td align='center'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
+                      <td align='center'>".$jml_rujuk_mati."</td>
+                      <td align='center'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
+                      <td align='center'>".($jml_non_medis - $jml_non_medis_mati)."</td>
+                      <td align='center'>".$jml_non_medis_mati."</td>
+                      <td align='center'>".$jml_non_medis."</td>
+                      <td align='center'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
+                      <td align='center'>".$jml_non_rujuk_mati."</td>
+                      <td align='center'>".$jml_non_rujuk."</td>
+                      <td align='center'>0</td>
                     </tr>";
           $subno++;
         }
       }else{
+        $ptlsid = $kegiatan['ptlsid'];
+        $jml_rs = $jml_bidan = $jml_puskesmas = $jml_faskes_lain = $jml_rujuk_mati = 0;
+        $jml_non_medis = $jml_non_medis_mati = 0;
+        $jml_non_rujuk = $jml_non_rujuk_mati = 0;
+        foreach ($dataPasien as $k => $v) {
+          if (in_array($v['ptlsid'], $ptlsid)) {
+              if($v['rs'] == 't') $jml_rs++;
+              if($v['bidan'] == 't') $jml_bidan++;
+              if($v['puskesmas'] == 't') $jml_puskesmas++;
+              if($v['faskes_lain'] == 't') $jml_faskes_lain++;
+              if($v['rujuk_mati'] == 't') $jml_rujuk_mati++;
+              if($v['non_medis'] == 't') $jml_non_medis++;
+              if($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
+              if($v['non_rujuk'] == 't') $jml_non_rujuk++;
+              if($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
+          }
+        }
         $data .= "<tr>
                     <td align='center'>".$no."</td>
                     <td>".$kegiatan['data_name']."</td>
+                    <td align='center'>".$jml_rs."</td>
+                    <td align='center'>".$jml_bidan."</td>
+                    <td align='center'>".$jml_puskesmas."</td>
+                    <td align='center'>".$jml_faskes_lain."</td>
+                    <td align='center'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
+                    <td align='center'>".$jml_rujuk_mati."</td>
+                    <td align='center'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
+                    <td align='center'>".($jml_non_medis - $jml_non_medis_mati)."</td>
+                    <td align='center'>".$jml_non_medis_mati."</td>
+                    <td align='center'>".$jml_non_medis."</td>
+                    <td align='center'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
+                    <td align='center'>".$jml_non_rujuk_mati."</td>
+                    <td align='center'>".$jml_non_rujuk."</td>
+                    <td align='center'>0</td>
                   </tr>";
       }
       $no++;
