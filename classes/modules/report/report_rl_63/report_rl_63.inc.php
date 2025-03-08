@@ -2574,6 +2574,9 @@ class Report_rl_63 extends Modules
         $prevMonth = $month - 1;
     }
 
+    $wherePeriode1 = "((DATE(a.start_date) BETWEEN '$tglAwal' AND '$tglAkhir' OR DATE(a.exit_date) BETWEEN '$tglAwal' AND '$tglAkhir') OR (DATE(a.start_date) < '$tglAwal' AND (a.exit_date IS NULL OR DATE(a.exit_date) >= '$tglAwal')))";
+    $wherePeriode2 = "((DATE(a.start_booked) BETWEEN '$tglAwal' AND '$tglAkhir' OR DATE(a.last_booked) BETWEEN '$tglAwal' AND '$tglAkhir') OR (DATE(a.start_booked) < '$tglAwal' AND (a.last_booked IS NULL OR DATE(a.last_booked) >= '$tglAwal')))";
+
     $rs = $base->dbQuery("SELECT x.*
                             from 
                             (
@@ -2596,7 +2599,7 @@ class Report_rl_63 extends Modules
                                 join hotel_room g on g.hrid = d.hrid
                                 left join rl_mapping_assign h on h.base_id = g.hcid and h.rtmid = 12
                                 left join rl_data_mapping i on i.rdmid = h.rdmid and i.rtmid = 12
-                                where (DATE_PART('year', a.start_date) = '$year' AND DATE_PART('month', a.start_date) = '$month' OR DATE_PART('year', a.start_date) = '$prevYear' AND DATE_PART('month', a.start_date) = '$prevMonth')
+                                where $wherePeriode1
                                 order by a.pbuid
                               )
 
@@ -2620,7 +2623,7 @@ class Report_rl_63 extends Modules
                                 join hotel_room g on g.hrid = a.hrid
                                 left join rl_mapping_assign h on h.base_id = g.hcid and h.rtmid = 12
                                 left join rl_data_mapping i on i.rdmid = h.rdmid and i.rtmid = 12
-                                where (DATE_PART('year', a.start_booked) = '$year' AND DATE_PART('month', a.start_booked) = '$month' OR DATE_PART('year', a.start_booked) = '$prevYear' AND DATE_PART('month', a.start_booked) = '$prevMonth')
+                                where $wherePeriode2
                                   and b.is_discharged is not true
                               ) 
                             ) x
