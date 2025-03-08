@@ -1257,7 +1257,14 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rekapitulasi_kegiatan_pelayanan_kebidanan($base){
-    $tpl = $base->_get_tpl("rl_63_rekapitulasi_kegiatan_pelayanan_kebidanan.html");
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=REKAPITULASI_KEGIATAN_PELAYANAN_KEBIDANAN.xls');
+      $tpl = $base->_get_tpl("rl_63_rekapitulasi_kegiatan_pelayanan_kebidanan_xls.html");
+    }else{
+      $tpl = $base->_get_tpl("rl_63_rekapitulasi_kegiatan_pelayanan_kebidanan.html");
+    }
     $tpl->defineDynamicBlock(['rowPersalinan','rowObstetri','rowAborsi','rowNonObstetri','rowIbuHamil']);
 
     $month = $this->get_var('month', date('m'), 'int');
