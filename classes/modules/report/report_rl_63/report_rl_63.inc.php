@@ -3851,28 +3851,175 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_rujukan($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rujukan.html');
-    $yearNow = date('Y');
-    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    $ynow = $this->get_var('ryear',date('Y'));
-    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+    $base->dbsetMode(ADODB_FETCH_ASSOC);
 
-    for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Pelayanan_Rujukan.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rujukan_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rujukan.html');
+    }
+    
+    $month = $this->get_var('month', '', 'int');
+    $year = $this->get_var('year', date('Y'), 'int');
+
+    $dp = new dateparse;
+
+    $sql = "SELECT a.rdmid, a.data_name, a.parent_id, a.is_header, a.data_order
+            , 0 AS rujukan_puskesmas
+            , 0 AS rujukan_rs
+            , 0 AS rujukan_lain
+            , 0 AS rujukan_dikembalikan_puskesmas
+            , 0 AS rujukan_dikembalikan_rs
+            , 0 AS rujukan_dikembalikan_lain
+            , 0 AS pasien_rujukan_keluar_rujuk
+            , 0 AS pasien_mandiri_keluar_rujuk
+            , 0 AS terima_kembali_keluar_rujuk
+            FROM rl_data_mapping a
+            LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
+            WHERE a.rtmid = 10
+            GROUP BY a.rdmid
+            ORDER BY a.data_order";
+
+    $table = $base->db->getAssoc($sql);
+
+    $sql_where = '';
+    if ($month) $sql_where .= " AND EXTRACT(MONTH FROM a.reg_date) = $month ";
+    if ($year) $sql_where .= " AND EXTRACT(YEAR FROM a.reg_date) = $year ";
+    $sql = "SELECT b.rdmid, a.current_dept_nr, a.regpid
+            , a.referrer_dr
+            , a.rdid
+            , a.reg_status
+            , a.is_discharged
+            , a.diterima_kembali
+            , a.keterangan_rujuk
+            FROM regpatient a
+            JOIN rl_mapping_assign b ON (b.base_id = a.current_dept_nr)
+            WHERE b.rtmid = 10
+            $sql_where";
+            
+    $datas = $base->db->getAll($sql);
+
+    foreach ($datas as $data) {
+      $table_key = $data['rdmid']; 
+      $data['keterangan_rujuk'] = unserialize($data['keterangan_rujuk']);
+
+      // BEGIN rujukan masuk diterima dari
+      if ($data['referrer_dr'] == 'Dari Luar' && $data['rdid'] == 3) {
+        $table[$table_key]['rujukan_puskesmas']++;
+      }
+
+      if ($data['referrer_dr'] == 'Dari Luar' && $data['rdid'] == 1) {
+        $table[$table_key]['rujukan_rs']++;
+      }
+
+      if ($data['referrer_dr'] == 'Dari Luar' && !in_array($data['rdid'], [1,3])) {
+        $table[$table_key]['rujukan_lain']++;
+      }
+      // END rujukan masuk diterima dari
+
+      // BEGIN rujukan masuk dikembalikan ke
+      // id_luar => 1 = RUMAH SAKIT, 2 = RUMAH SAKIT BERSALIN, 3 = PUSKESMAS, 4 = KLINIK, 5 = DOKTER LUAR, 6 = BIDAN, 7 = AGENT ASURANSI / LAIN-LAIN
+      if ($data['reg_status'] == 'rujuk_dikembalikan' && $data['keterangan_rujuk']['id_luar'] == 3) {
+        $table[$table_key]['rujukan_dikembalikan_puskesmas']++;
+      }
+
+      if ($data['reg_status'] == 'rujuk_dikembalikan' && $data['keterangan_rujuk']['id_luar'] == 1) {
+        $table[$table_key]['rujukan_dikembalikan_rs']++;
+      }
+
+      if ($data['reg_status'] == 'rujuk_dikembalikan' && !in_array($data['keterangan_rujuk']['id_luar'], [1,3])) {
+        $table[$table_key]['rujukan_dikembalikan_lain']++;
+      }
+      // END rujukan masuk dikembalikan ke
+
+      // BEGIN dirujuk keluar
+      if (!in_array($data['referrer_dr'], ['Inisiatif Sendiri', 'Keinginan Sendiri']) && !is_null($data['referrer_dr']) && $data['reg_status'] == 'rujuk' && $data['is_discharged'] == 't') {
+        $table[$table_key]['pasien_rujukan_keluar_rujuk']++;
+      }
+
+      if (in_array($data['referrer_dr'], [null, 'Inisiatif Sendiri', 'Keinginan Sendiri']) && $data['reg_status'] == 'rujuk' && $data['is_discharged'] == 't') {
+        $table[$table_key]['pasien_mandiri_keluar_rujuk']++;
+      }
+
+      if ($data['diterima_kembali'] == 't') {
+        $table[$table_key]['terima_kembali_keluar_rujuk']++;
+      }
+      // END dirujuk keluar
     }
 
-    $ryear .= "</select>";
-    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
-    foreach ($months as $index => $month) {
-        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
-    }
-    $rmonth .= "</select>";
+    $tpl->defineDynamicBlock('row');
 
+    $total_1 = 0;
+    $total_2 = 0;
+    $total_3 = 0;
+    $total_4 = 0;
+    $total_5 = 0;
+    $total_6 = 0;
+    $total_7 = 0;
+    $total_8 = 0;
+    $total_9 = 0;
+    $total_10 = 0;
+    $total_11 = 0;
+    $total_12 = 0;
+    foreach ($table as $data) {
+      $total_rujuk_masuk = intval($data['rujukan_puskesmas']) + intval($data['rujukan_rs']) + intval($data['rujukan_lain']);
+      $total_rujuk_masuk_dikembalikan = intval($data['rujukan_dikembalikan_puskesmas']) + intval($data['rujukan_dikembalikan_rs']) + intval($data['rujukan_dikembalikan_lain']);
+      $total_dirujuk_keluar = intval($data['pasien_mandiri_keluar_rujuk']) + intval($data['pasien_rujukan_keluar_rujuk']);
+      
+      $tpl->assignDynamic('row', [
+        'VNO' => $data['data_order'],
+        'VNAME' => $data['data_name'],
+        'VDATA_1' => $data['rujukan_puskesmas'],
+        'VDATA_2' => $data['rujukan_rs'],
+        'VDATA_3' => $data['rujukan_lain'],
+        'VDATA_4' => $total_rujuk_masuk,
+        'VDATA_5' => $data['rujukan_dikembalikan_puskesmas'],
+        'VDATA_6' => $data['rujukan_dikembalikan_rs'],
+        'VDATA_7' => $data['rujukan_dikembalikan_lain'],
+        'VDATA_8' => $total_rujuk_masuk_dikembalikan,
+        'VDATA_9' => $data['pasien_rujukan_keluar_rujuk'],
+        'VDATA_10' => $data['pasien_mandiri_keluar_rujuk'],
+        'VDATA_11' => $total_dirujuk_keluar,
+        'VDATA_12' => $data['terima_kembali_keluar_rujuk'],
+      ]);
+
+      $total_1 += intval($data['rujukan_puskesmas']);
+      $total_2 += intval($data['rujukan_rs']);
+      $total_3 += intval($data['rujukan_lain']);
+      $total_4 += $total_rujuk_masuk;
+      $total_5 += intval($data['rujukan_dikembalikan_puskesmas']);
+      $total_6 += intval($data['rujukan_dikembalikan_rs']);
+      $total_7 += intval($data['rujukan_dikembalikan_lain']);
+      $total_8 += $total_rujuk_masuk_dikembalikan;
+      $total_9 += intval($data['pasien_rujukan_keluar_rujuk']);
+      $total_10 += intval($data['pasien_mandiri_keluar_rujuk']);
+      $total_11 += $total_dirujuk_keluar;
+      $total_12 += intval($data['terima_kembali_keluar_rujuk']);
+
+      $tpl->parseConcatDynamic('row');
+    }
 
     $tpl->assign(array(
-      'VMONTH' => $rmonth,
-      'VTAHUN' => $ynow,
-      'VCB_YEAR' => $ryear,
+      'MONTH' => $dp->monthnamelong[$month],
+      'YEAR' => $year,
+      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'VTOTAL_1' => $total_1,
+      'VTOTAL_2' => $total_2,
+      'VTOTAL_3' => $total_3,
+      'VTOTAL_4' => $total_4,
+      'VTOTAL_5' => $total_5,
+      'VTOTAL_6' => $total_6,
+      'VTOTAL_7' => $total_7,
+      'VTOTAL_8' => $total_8,
+      'VTOTAL_9' => $total_9,
+      'VTOTAL_10' => $total_10,
+      'VTOTAL_11' => $total_11,
+      'VTOTAL_12' => $total_12,
+      'SID' => MYSID,
     ));
     $this->tpl = $tpl;
   }

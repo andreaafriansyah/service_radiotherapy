@@ -385,7 +385,9 @@ class Registrasi_UGD extends Patient
         return;
       }
 
-		$rujukan = $this->get_var('rujukan',3);
+				$rujukan = $this->get_var('rujukan',3);
+				
+		$diterima_kembali = null;
 		if($rujukan == '1')//dr dari dalam
 		{
 			$ref_dr = "Dalam R.S.";
@@ -393,6 +395,7 @@ class Registrasi_UGD extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
+			$diterima_kembali = null;
 		}
 		elseif($rujukan == '2')  //dr dari luar
 		{
@@ -401,6 +404,7 @@ class Registrasi_UGD extends Patient
 			$ref_addr = $this->get_var('alm_luar');
 			$rdid = $this->get_var('id_luar');
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
+			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
 		}
 		elseif($rujukan == '3')	//keinginan sendiri
 		{
@@ -409,6 +413,15 @@ class Registrasi_UGD extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
+			$diterima_kembali = null;
+		}elseif($rujukan == '4'){   //bpjs
+			$ref_dr = "Faskes BPJS";
+			$ref_name = "";
+			$ref_ind_per = "";
+			$ref_addr = "";
+			$rdid = NULL;
+			$ref_int_dr = "";
+			$diterima_kembali = null;
 		}
 		//echo 'RUJUKAN'.$rujukan.'HUHUY'.$ref_int_dr;
 		$ref_notes = $this->get_var('catatan');
@@ -449,6 +462,7 @@ class Registrasi_UGD extends Patient
 		$record_reg['referrer_dr'] = $ref_dr;
 		$record_reg['referrer_name'] = $ref_name;
 		$record_reg['referrer_address'] = $ref_addr;
+		$record_reg['diterima_kembali'] = $diterima_kembali;
 		$record_reg['surat_rujukan'] = $this->get_var('surat_rujuk','f');
 		$record_reg['rdid'] = $rdid;
 		$record_reg['referrer_internal_dr'] = $ref_int_dr;

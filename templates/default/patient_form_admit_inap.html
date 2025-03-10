@@ -1163,6 +1163,80 @@ function bpjs_sep_manual(is_checked) {
 	                		    </div>
 	                		</fieldset>
 					<fieldset class="hlf" id="dokter_luar_rujuk">
+					<div>
+						<label>{Telp}</label>
+						<input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}">
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label>{Alamat}</label>
+						<textarea name="alm_luar" id="textarea">{VALM_LUAR}</textarea>
+					</div>
+				</fieldset>
+				<fieldset>
+					<div>
+						<label>
+							<input type="checkbox" name="diterima_kembali" id="diterima_kembali" value="t">
+							Diterima Kembali
+						</label>
+					</div>
+				</fieldset>
+			</div>
+			<fieldset >
+				<div id="refout">
+				    <label class="float-fix">Faskes BPJS</label>
+				            <span class="float prepend" style="padding: 14px 5px; margin-right: 10px; border-right: 1px solid #ccc;">
+				                    <input type="radio" name="rujukan" id="rujukan4" value="4" {VRUJUK_BPJS} onClick="return disablexx();">
+				            </span>
+				            <span class="append">Faskes BPJS</span>
+				</div>
+				<div style="display:none; margin: 0;" id="tblbpjs">
+				    <header>Detail Faskes BPJS</header>
+
+				    <div class="padding-10 form-bg">
+				            <fieldset class="hlf">
+				                    <div>
+				                            <label>Kode Perujuk</label>
+				                            <input type="text" name="kode_provider" value="{KODEPROVIDER}" id="kode_provider" />
+				                    </div>
+				                    <div>
+				                            <label>Nama Perujuk</label>
+				                            <input type="text" name="nama_provider" style="width:70%" value="{NMPROVIDER}"  id="nama_provider"/>
+				                    </div>
+				            </fieldset>
+				            <fieldset class="hlf">
+				                    <div>
+				                            <label>Alamat Perujuk</label>
+				                            <textarea name="alamat_provider" id="alamat_provider">{ALMPROVIDER}</textarea>
+				                    </div>
+				            </fieldset>
+				    </div>
+				</div>
+				</fieldset>
+			<fieldset id="jamin5">
+				<div>
+					<label>{{PILIH PROMO}}</label>
+					{SELECT_PROMO}
+				</div>
+			</fieldset>
+			<fieldset class="sxh" id="jamin5">
+				<div>
+					<label>{{CARD/VOUCHER}}</label>
+					<input type="hidden" name="pmid" id="pmid" value="" style="width:50px" />
+					<input type="text" name="cari_card" id="cari_card" value="" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>&nbsp;</label>
+					<input class="btn btn-small btn-default" name="btn_cari_promo" id="btn_cari_promo" type="button"  value="{{Cari}}" onClick="popup_promo();" style="display:none">
+				</div>
+			</fieldset>
+
+			<div style="display: {VIS_PRB}">
+				<div class="padding-10 form-bg">
+					<fieldset style="text-align: center;">
 						<div>
 							<label>Nama Dokter</label>
 							<input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}">
