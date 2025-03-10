@@ -1113,7 +1113,14 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rekapitulasi_kunjungan($base){
-    $tpl = $base->_get_tpl("rl_63_rekapitulasi_kunjungan.html");
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=REKAPITULASI_KUNJUNGAN.xls');
+      $tpl = $base->_get_tpl("rl_63_rekapitulasi_kunjungan_xls.html");
+    }else{
+      $tpl = $base->_get_tpl("rl_63_rekapitulasi_kunjungan.html");
+    }
     $tpl->defineDynamicBlock('row');
 
     $month = $this->get_var('month', date('m'), 'int');
@@ -1121,28 +1128,114 @@ class Report_rl_63 extends Modules
 
     $dp = new dateparse;
 
+    $arrmonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $tpl->assign([
       'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
       'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'bulan' => $arrmonths[$month - 1],
+      'tahun' => $year,
       'SID' => MYSID,
     ]);
     
-    $kegiatan = ['Penyakit Dalam','Bedah','Kesehatan Anak (Neonatal)','Kesehatan Anak (Lainnya)',
-      'Obstetri & Ginekologi (Ibu Hamil)','Obstetri & Ginekologi (Lainnya)','Keluarga Berencana', 'Jiwa',
-      'Napza','Psikologi','THT','Mata','Kulit dan Kelamin','Gigi & Mulut','Geriatri','Kardiologi','Radiologi','Bedah Orthopedi',
-      'Paru - Paru','Kanker','Uronefrologi','Kusta','Umum','Rawat Darurat','Rehabilitasi Medik','Akupungtur Medik','Konsultasi Gizi',
-      'Day Care','Medical Check Up','Bedah Saraf (Stroke)','Bedah Saraf (Lainnya)','Saraf (Stroke)','Saraf (Lainnya)','Lain – Lain'
-    ];
+    $dataMapping = $base->dbQuery("SELECT a.*--,string_agg(b.base_id::text,',') as ptlsid 
+                                    FROM rl_data_mapping a
+                                    left join rl_mapping_assign b on b.rdmid = a.rdmid and b.rtmid = 8
+                                    WHERE a.rtmid = 8 
+                                    group by a.rdmid,a.parent_id ,a.data_name ,a.data_order ,a.is_header ,a.rtmid
+                                    ORDER BY a.data_order,a.rdmid");
+    $jenisKegiatan = [];
+    while(!$dataMapping->EOF){
+      $item = array_filter($dataMapping->fields, function($key) {
+          return !is_int($key);
+      }, ARRAY_FILTER_USE_KEY);
+      // $item['ptlsid'] = isset($item['ptlsid']) ? explode(',', $item['ptlsid']) : [];
+      $jenisKegiatan[] = $item;
+      $dataMapping->movenext();
+    }
+
+    $rs = $base->dbQuery("SELECT distinct a.regpid,e.data_name as kegiatan,f.sex,(CASE WHEN g.data IS NULL THEN 'Luar Kota' ELSE 'Dalam Kota' END) AS kategori
+                                      from patient_tindakan a 
+                                      join regpatient b  on b.regpid = a.regpid 
+                                      join poly_tdk_list_sub c on c.ptiid = a.ptiid
+                                      join rl_mapping_assign d on d.base_id = c.ptlsid and d.rtmid = 8
+                                      join rl_data_mapping e on e.rdmid = d.rdmid
+                                      join person f on f.pid = b.pid
+                                      LEFT JOIN configs g ON g.confname = 'city' AND lower(f.kabupaten) LIKE '%' || lower(g.data) || '%'
+                                      where date_part('month',a.tgl_tindakan) = '$month' and  date_part('year',a.tgl_tindakan) = '$year'
+                                      ORDER BY a.regpid,e.data_name");
+    $dataKunjungan = [];
+    while(!$rs->EOF){
+      $item = array_filter($rs->fields, function($key) {
+          return !is_int($key);
+      }, ARRAY_FILTER_USE_KEY);
+      $dataKunjungan[] = $item;
+      $rs->movenext();
+    }
+
+    $jmlKegiatan = [];
+    $totalKegiatan = [];
+    $totalSub = [];
+    $totalKunjungan = count($dataKunjungan);
+    foreach ($dataKunjungan as $item) {
+        $sex = $item['sex'];
+        $kategori = $item['kategori'];
+        $kegiatan = $item['kegiatan'];
+
+        if (!isset($jmlKegiatan[$sex])) {
+            $jmlKegiatan[$sex] = [];
+        }
+
+        if (!isset($jmlKegiatan[$sex][$kategori])) {
+            $jmlKegiatan[$sex][$kategori] = [];
+        }
+
+        if (!isset($jmlKegiatan[$sex][$kategori][$kegiatan])) {
+            $jmlKegiatan[$sex][$kategori][$kegiatan] = 1;
+        } else {
+            $jmlKegiatan[$sex][$kategori][$kegiatan]++;
+        }
+
+        if (!isset($totalKegiatan[$kegiatan])) {
+            $totalKegiatan[$kegiatan] = 1;
+        } else {
+            $totalKegiatan[$kegiatan]++;
+        }
+        
+        if (!isset($totalSub[$sex][$kategori])) {
+            $totalSub[$sex][$kategori] = 1;
+        } else {
+            $totalSub[$sex][$kategori]++;
+        }
+    }
 
     $no = 0;
-    foreach ($kegiatan as $data) {
+    foreach ($jenisKegiatan as $key => $val) {
       $tpl->assignDynamic('row', [
         'VNO' => ++$no,
-        'VKEGIATAN' => $data,
+        'VKEGIATAN' => $val['data_name'],
+        'JML_DALAM_KOTA_LAKI' => $jmlKegiatan['m']['Dalam Kota'][$val['data_name']] ? $jmlKegiatan['m']['Dalam Kota'][$val['data_name']] : 0 ,
+        'JML_DALAM_KOTA_PEREMPUAN' => $jmlKegiatan['f']['Dalam Kota'][$val['data_name']] ? $jmlKegiatan['f']['Dalam Kota'][$val['data_name']] : 0 ,
+        'JML_LUAR_KOTA_LAKI' => $jmlKegiatan['m']['Luar Kota'][$val['data_name']] ? $jmlKegiatan['m']['Luar Kota'][$val['data_name']] : 0 ,
+        'JML_LUAR_KOTA_PEREMPUAN' => $jmlKegiatan['f']['Luar Kota'][$val['data_name']] ? $jmlKegiatan['f']['Luar Kota'][$val['data_name']] : 0 ,
+        'TOTAL_KEGIATAN' => $totalKegiatan[$val['data_name']] ? $totalKegiatan[$val['data_name']] : 0,
       ]);
 
-      $tpl->parseConcatDynamic('row');
+      $tpl->parseConcatDynamic('row'); 
     }
+
+    $total = '<tr class="bg-color-bluelight">
+                  <td>99</td>
+                  <td>Total</td>
+                  <td align="center">'.$totalSub['m']['Dalam Kota'].'</td>
+                  <td align="center">'.$totalSub['f']['Dalam Kota'].'</td>
+                  <td align="center">'.$totalSub['m']['Luar Kota'].'</td>
+                  <td align="center">'.$totalSub['f']['Luar Kota'].'</td>
+                  <td align="center">'.$totalKunjungan.'</td>
+              </tr>';
+
+    $tpl->assign([
+      'total' => $total,
+    ]);
             
     $this->tpl =& $tpl;
   }

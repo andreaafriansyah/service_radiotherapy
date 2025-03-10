@@ -1,0 +1,55 @@
+<header>
+    Formulir RL 3.5 REKAPITULASI KUNJUNGAN
+    <br>
+    Periode : {bulan} {tahun}
+</header>
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th rowspan="2" width="1">No.</th>
+            <th rowspan="2">Jenis Kegiatan</th>
+            <th colspan="2">Kunjungan Pasien Dalam Kab/Kota</th>
+            <th colspan="2">Kunjungan Pasien Luar Kab/Kota</th>
+            <th rowspan="2">Total Kunjungan</th>
+        </tr>
+        <tr>
+            <th>Laki-laki</th>
+            <th>Perempuan</th>
+            <th>Laki-laki</th>
+            <th>Perempuan</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+         <tr>
+            <td>{VNO}</td>
+            <td>{VKEGIATAN}</td>
+            <td align="center">{JML_DALAM_KOTA_LAKI}</td>
+            <td align="center">{JML_DALAM_KOTA_PEREMPUAN}</td>
+            <td align="center">{JML_LUAR_KOTA_LAKI}</td>
+            <td align="center">{JML_LUAR_KOTA_PEREMPUAN}</td>
+            <td align="center" class="bg-color-bluelight">{TOTAL_KEGIATAN}</td>
+         </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+         {total}
+         <tr>
+            <td>66</td>
+            <td>Rata-Rata Hari Poliklinik Buka</td>
+            <td align="center">-</td>
+            <td align="center">-</td>
+            <td align="center">-</td>
+            <td align="center">-</td>
+            <td align="center">-</td>
+         </tr>
+         <tr class="bg-color-bluelight">
+            <td>77</td>
+            <td>Rata-Rata Kunjungan per Hari</td>
+            <td align="center">-</td>
+            <td align="center">-</td>
+            <td align="center">-</td>
+            <td align="center">-</td>
+            <td align="center">-</td>
+         </tr>
+    </tbody>
+    
+</table>

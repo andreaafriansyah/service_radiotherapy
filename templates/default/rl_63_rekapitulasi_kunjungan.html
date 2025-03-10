@@ -1,0 +1,148 @@
+<!-- start rl_63_rekapitulasi_kunjungan.html -->
+<style>
+    .black-cell {
+        background: #000000;
+        color: #ffffff;
+        text-align:center;
+    }
+
+    td .centered{
+        text-align: center;
+    }
+
+    .btnx {
+    background-color: #d54848;
+    border: none;
+    color: white;
+    padding: 8px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+    float: right;
+    margin-right: -10px;
+    margin-top: -6px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+    background-color: #8e3535;
+    color: white;
+    }
+
+    .popover-content{
+    display:none;
+    position: absolute;
+    left: 105%;
+    display: none;
+    font-size: 9pt;
+    background-color: rgba(230, 230, 230, 1);
+    padding: 10px 20px;
+    border-radius: 16px;
+    font-family: Tahoma, Verdana, Segoe, sans-serif;
+    font-weight: normal;
+    z-index:111;
+    width:300px;
+    }
+
+    .popover-content:hover{
+    display:none!important;
+    }
+    .card-2:hover .popover-content{
+    display: block;
+    }
+
+
+ </style>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="#" class="forms">
+		<input type="hidden" id="xls" name="xls">
+        <header>RL 3.5 REKAPITULASI KUNJUNGAN</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>Bulan</label>
+                    <select name="month" id="">
+                        {CB_MONTH}
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Tahun</label>
+                    <select name="year" id="">
+                        {CB_YEAR}
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
+			</div>
+		  	<input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
+		</footer>
+    </form>
+    
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th rowspan="2" width="1">No.</th>
+                <th rowspan="2">Jenis Kegiatan</th>
+                <th colspan="2">Kunjungan Pasien Dalam Kab/Kota</th>
+                <th colspan="2">Kunjungan Pasien Luar Kab/Kota</th>
+                <th rowspan="2">Total Kunjungan</th>
+            </tr>
+            <tr>
+                <th>Laki-laki</th>
+                <th>Perempuan</th>
+                <th>Laki-laki</th>
+                <th>Perempuan</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+             <tr>
+                <td>{VNO}</td>
+                <td>{VKEGIATAN}</td>
+                <td align="center">{JML_DALAM_KOTA_LAKI}</td>
+                <td align="center">{JML_DALAM_KOTA_PEREMPUAN}</td>
+                <td align="center">{JML_LUAR_KOTA_LAKI}</td>
+                <td align="center">{JML_LUAR_KOTA_PEREMPUAN}</td>
+                <td align="center" class="bg-color-bluelight">{TOTAL_KEGIATAN}</td>
+             </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+             {total}
+             <tr>
+                <td>66</td>
+                <td>Rata-Rata Hari Poliklinik Buka</td>
+                <td align="center">-</td>
+                <td align="center">-</td>
+                <td align="center">-</td>
+                <td align="center">-</td>
+                <td align="center">-</td>
+             </tr>
+             <tr class="bg-color-bluelight">
+                <td>77</td>
+                <td>Rata-Rata Kunjungan per Hari</td>
+                <td align="center">-</td>
+                <td align="center">-</td>
+                <td align="center">-</td>
+                <td align="center">-</td>
+                <td align="center">-</td>
+             </tr>
+        </tbody>
+        
+    </table>
+    
+</div>
+<script>
+    function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+</script>
+<!-- end rl_63_rekapitulasi_kunjungan.html -->
