@@ -5111,7 +5111,7 @@ class resep_pasien extends transaksi_farmasi
       $plasmoid             = ($rs_dtantrian->fields['plasmoid']=='')?'null':$rs_dtantrian->fields['plasmoid'];
       $plasmocur            = ($rs_dtantrian->fields['plasmocur']=='')?'null':"'".$rs_dtantrian->fields['plasmocur']."'";
       $isshow_antrian       = ($rs_dtantrian->fields['isshow_antrian']=='')?'null': "'".$rs_dtantrian->fields['isshow_antrian']."'";
-      $tanggal_resep        = ($rs_dtantrian->fields['tanggal']=='')?'null': $rs_dtantrian->fields['tanggal'];      
+      $tanggal_resep        = ($rs_dtantrian->fields['tanggal']=='')?'null': $rs_dtantrian->fields['tanggal'];
       
       $add_field_antrian    = ", estimasi_waktu,waktu_penyerahan, no_antrian, pid_penyerah
                                , telah_diserahkan, waktu_pemrosesan, pid_pemroses, waktu_selesai_proses, pid_selesai_proses
@@ -9860,7 +9860,7 @@ class resep_pasien extends transaksi_farmasi
           $style = "filter: brightness(1.50);";
         }
 
-        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&regpid=".$rs->fields['noreg']."&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
 
 
         if($rs->fields['jk']=='m') $jk = $base->getLang('Laki-laki');
@@ -12280,6 +12280,7 @@ class resep_pasien extends transaksi_farmasi
           ,a.kode_gk,r.current_dept_nr, a.asal_pasien, r.dsid,a.waktu_selesai_jkn
 					, r.ifirm_id
 					, (SELECT count(z.kode_trans) FROM transaksi_d z WHERE a.kode_trans=z.kode_trans AND z.status_obat=1) as status_obat
+					,a.noreg,r.vip_position_reg as vip_position
         FROM transaksi a
         INNER JOIN gl_trans e ON (a.no_resep=e.reff_code AND e.gttid=10) 
         LEFT JOIN regpatient r ON (a.noreg=r.regpid) 
@@ -12301,7 +12302,7 @@ class resep_pasien extends transaksi_farmasi
             , aa.dsid
             , aa.waktu_selesai_jkn 
             -- E: mobile_jknv2_new
-						, aa.ifirm_id, aa.status_obat
+						, aa.ifirm_id, aa.status_obat,aa.noreg,aa.vip_position
         FROM (".$sql.") aa
            JOIN transaksi_d bb ON aa.kode_trans = bb.kode_trans
            JOIN bill_patient_row cc ON cc.bill_id= bb.kode_trans_d and bb.bphid=cc.bphid AND lower(cc.title)<>'retur'
@@ -12313,7 +12314,7 @@ class resep_pasien extends transaksi_farmasi
             , aa.dsid
             , aa.waktu_selesai_jkn 
             -- E: mobile_jknv2_new
-						, aa.ifirm_id, aa.status_obat
+						, aa.ifirm_id, aa.status_obat,aa.noreg,aa.vip_position
         ORDER BY aa.no_resep DESC";
 
     // level 3 (cek jenis bayar)
@@ -12329,7 +12330,7 @@ class resep_pasien extends transaksi_farmasi
             , aaa.dsid
             , aaa.waktu_selesai_jkn 
             -- E: mobile_jknv2_new
-						, aaa.ifirm_id, aaa.status_obat
+						, aaa.ifirm_id, aaa.status_obat,aaa.noreg,aaa.vip_position
         FROM (".$sql.") aaa
             LEFT JOIN bill_patient_payment bbb ON aaa.bpid = bbb.bpid
         GROUP BY aaa.kode_trans_daily, aaa.no_resep, aaa.kode_trans, aaa.nama_pasien,aaa.tanggal,aaa.gltid,aaa.no_reg,aaa.pid,aaa.doctor_id, aaa.doctor_name, 
@@ -12339,7 +12340,7 @@ class resep_pasien extends transaksi_farmasi
             , aaa.dsid
             , aaa.waktu_selesai_jkn 
             -- E: mobile_jknv2_new
-						, aaa.ifirm_id, aaa.status_obat
+						, aaa.ifirm_id, aaa.status_obat,aaa.noreg,aaa.vip_position
         ORDER BY aaa.no_resep DESC";
                     
       $p = new TeraNavbar($base);
@@ -12476,6 +12477,17 @@ class resep_pasien extends transaksi_farmasi
                     //end icep
                     // $prev_ref="<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=printPreview&tgl=".$tgl."&kode=".$kode_trans."&mode=printPreview&gltid=".$gltid."&kode_gk=".$kode_gk."&asl=".$asl."&".MYSID."', 'DaftarDosis', 1024, 800, 'yes');\"><img src=\"images/icon/PrintPreview.gif\" style=\"float:none\" border=\"0\" title=\"Print Preview\" alt=\"Print Preview\"></a>";
                     $prev_ref="<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=printPreview&tgl=".$tgl."&kode=".$kode_trans."&mode=printPreview&gltid=".$gltid."&kode_gk=".$kode_gk."&asl=".$asl."&".MYSID."', 'DaftarDosis', 1024, 800, 'yes');\"><i title=\"Print Preview\" class=\"fas fa-search fa-lg\"></i></a>";
+
+					if($rs->fields['vip_position']){
+          $style = "color:red";
+        }else{
+          $style = "";
+        }
+					 $cat_pen= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&regpid=".$rs->fields['noreg']."&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><i class=\"fas fa-clipboard fa-lg\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\"/></i></a>";
+
+
+
+
           // $etiket="<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=jmlPrint&tgl=".$tgl."&kode=".$kode_trans."&mode=printEtiket&gltid=".$gltid."&kode_gk=".$kode_gk."&asl=".$asl."&".MYSID."', 'etiket', 800, 400, 'yes');\"><img src=\"images/icon/tb_print.png\" style=\"float:none\" border=\"0\" title=\"Print Etiket\" alt=\"Print Etiket\"></a>";
           $etiket="<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=jmlPrint&tgl=".$tgl."&kode=".$kode_trans."&mode=printEtiket&gltid=".$gltid."&kode_gk=".$kode_gk."&asl=".$asl."&".MYSID."', 'etiket', 800, 400, 'yes');\"><i title=\"Print Etiket\" class=\"fas fa-ticket-alt fa-lg\"></i></a>";
           /*$lresep="<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=printResep&tgl=".$tgl."&kode=".$kode_trans."&mode=printResep&gltid=".$gltid."&kode_trans_daily=".$kode_trans_daily."&kode_gk=".$kode_gk."&asl=".$asl."&".MYSID."', 'resep', 1024, 800, 'yes');\"><img src=\"images/icon/printButton.png\" style=\"float:none\" border=\"0\" title=\"Print Salinan Resep\" alt=\"Print Salinan Resep\"></a>";*/
@@ -12537,6 +12549,9 @@ class resep_pasien extends transaksi_farmasi
     // $print_resep="<a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_copy_resep_baru&from=copy&kode_trans=".$kode_trans_daily."&from=telaah&".MYSID."', 'penjualan_resep', 600, 600, 'yes');\"><img src=\"images/icon/print[1].gif\" style=\"float:none\" border=\"0\" title=\"Print Resep\" alt=\"Print Resep\"></a>";
     $print_resep="<a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_copy_resep_baru&from=copy&kode_trans=".$kode_trans_daily."&from=telaah&".MYSID."', 'penjualan_resep', 600, 600, 'yes');\"><i title=\"Print Resep\" class=\"fas fa-print fa-lg\"></i></a>";
 
+
+
+
         //B: mobile_jknv2_new
         if($rs->fields['waktu_selesai_jkn'] == '' && $rs->fields['dsid'] != ''){
           /*
@@ -12564,7 +12579,7 @@ class resep_pasien extends transaksi_farmasi
           'VNAMA'     => $rs->fields['nama_pasien'],
           'VTGL'      => $dp->dbtstamp2stringlong($rs->fields['tanggal']),
           // 'VFUNGSI'   => $kwitansi_blank."&nbsp;".$edit_ref."&nbsp;".$prev_ref."&nbsp;".$etiket."&nbsp;".$lresep.$tambahan_link."&nbsp;".$penjualan."&nbsp;".$hutang."&nbsp;".$serah."&nbsp;".$telaah."&nbsp;".$print_resep,
-          'VFUNGSI'   => $edit_ref."&nbsp;&nbsp;".$etiket."&nbsp;&nbsp;".$penjualan."&nbsp;&nbsp;".$prev_ref.'&nbsp;'.$selesai_resep, //mobile_jknv2_new (tambah selesai_resep)
+          'VFUNGSI'   => $edit_ref."&nbsp;&nbsp;".$etiket."&nbsp;&nbsp;".$penjualan."&nbsp;&nbsp;".$prev_ref.'&nbsp;'.$selesai_resep.'&nbsp;'.$kuisioner.'&nbsp;'.$cat_pen, //mobile_jknv2_new (tambah selesai_resep)
                     'VDEL'      => $del_ref,
           'VNORM'   => $this->get_medical_record_id($rs->fields['pid']),
           'VNOREG'  => $rs->fields['no_reg'],
@@ -15241,7 +15256,7 @@ class resep_pasien extends transaksi_farmasi
         }
 
 
-        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&regpid=".$rs->fields['noreg']."&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"popFullScreen('index5.php?mod=v5_only#m/patient/patient_medication/medication_chart/?pid=".$rs->fields['pid']."&regpid=".$rs->fields['noreg']."');\"><img src=\"images/charmap.gif\" style=\"float:none;\" border=\"0\" title=\"Medication Chart\" alt=\"Medication Chart\"></a>";
 

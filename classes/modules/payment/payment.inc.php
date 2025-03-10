@@ -900,7 +900,7 @@ class payment extends modules
 
 	function sub_input_payment ($base)/*{{{*/
   {
-     if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+    // if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     //$this->my_print_r($this->Q);
     //$this->my_print_r($this->P);
 	  //$base->db->debug = true;
@@ -1382,11 +1382,12 @@ class payment extends modules
 
     /********* BEGIN : ADDLESS by Rahmat 08-10-2020 - Adopsi BWCH Antasari *********/
     $head_coa_al = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='head_coaid_addless_ap_purchasing'");
+		$coaid_al_harcode_config = $base->kcfg['coaid_al_ap_payment'] ?: 0;
     if($head_coa_al=='') $head_coa_al='4';
     //COA
     $sql = "SELECT  coacode||' '||coaname AS coaname,coaid
         FROM  gl_coa
-        WHERE (substr(coacode,1,1)::INTEGER IN ({$head_coa_al})) AND allow_post='t' OR coaid IN (4321,6297,4342,6306)
+        WHERE (substr(coacode,1,1)::INTEGER IN ({$head_coa_al})) AND allow_post='t' OR coaid IN ($coaid_al_harcode_config)
         ORDER BY coacode";
     $rs_coa_al = $base->dbQuery($sql); 
 
