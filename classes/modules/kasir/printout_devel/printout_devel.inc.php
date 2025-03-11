@@ -3773,7 +3773,7 @@ echo '</pre>';
 		$is_date = $this->get_var('is_date','');
 		$view_subtotal = $this->get_var('view_subtotal','1');
     	$view_noresep = $this->get_var('view_noresep','1');
-		$view_jamnya = $this->get_var('view_jamnya','1');
+		$view_jamnya = $this->get_var('view_jamnya','0');
     // $def_new_format = $is_inpatient == 't' ? 0 : 1;
      $def_new_format = 0;
     $new_format = $this->get_var('new_format', $def_new_format);
@@ -4490,12 +4490,14 @@ echo '</pre>';
 				} 
 				
 				//tampilkan tgl saja dari setting print
+				/*
 				if ($is_date=='1') 
 				{
 					$desc = "";
 					$jml = "";
 					$nilai = "";
 				}
+				*/
 				
 				// jika ingin memunculkan detai racikan
 				if($detailra == 'yes' && (in_array($rs->fields['bphid'],array(16,29,30,40))) && $rs->fields['bill_id'] != '' && $rs->fields['numcount'] > 0)
@@ -4629,7 +4631,7 @@ echo '</pre>';
 					'KWT'	=> $is_rekap == 1 || $is_print_bpjs ? 'none' : '',
 					'COLSPAN_KWT'	=> $is_rekap == 1 || $is_print_bpjs ? '6' : '5',
 					'VHDR_NAME'		=> $vhdr_name,
-					'VTGL_HEAD' 	=> ($view_jamnya=='0')? $date : $date.' '.$date_time,
+					'VTGL_HEAD' 	=> ($view_jamnya=='0' || $is_date == '1')? $date : $date.' '.$date_time,
 					'VKET_HEAD'		=> $desc.' '.$get_detail.' '.$no_resep,
 					'VJML_HEAD' 	=> $jml,
 					'VNILAI_HEAD'	=> $nilai,
