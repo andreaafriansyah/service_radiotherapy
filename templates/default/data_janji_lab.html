@@ -60,7 +60,7 @@
     <form name="formcari" method="POST" action="?mod={mod}&cp={from_ok}&cmd=data_janji_lab&from={VFROM}&{SID}" class="forms">
         <input type="hidden" name="mod" id="mod" value="{mod}" />
         <input type="hidden" name="cmd" id="cmd" value="data_janji_lab" />
-
+				<input type="hidden" name="xls" id="xls" value=""/>
         <header>
             <div class="search-toggle">
                 <img src="img/info-symbol.png" id="legend-toggle">
@@ -111,8 +111,8 @@
         </div>
 
         <footer>
-            <input type="button" name="btnExcel" value="cetak" onclick="popFullScreen('{urlprint}');" class="btn btn-default" />
-            <input type="submit" name="btnCari" value="{{Cari}}" class="btn btn-primary" />
+            <input type="button" name="btnExcel" value="excel" onclick="document.getElementById('mod').value = 'janji_lab_nh';document.getElementById('xls').value = 'yes';formcari.submit()" class="btn btn-default" />
+            <input type="submit" name="btnCari" value="{{Cari}}" onclick="document.getElementById('mod').value = 'janji_lab';document.getElementById('xls').value = '';" class="btn btn-primary" />
         </footer>
     </form>
 
@@ -126,6 +126,7 @@
                 <th width="75px">{{Tanggal Perjanjian}}</th>
                 <th width="300px">{{Pasien}}</a></th>
                 <th width="70px">{{Sex}}</th>
+								<th width="100px">{{No.Reg Asal}}</th>
                 <th>{{Diagnosa}}</th>
                 <th>Parameter</th>
                 <th>{{USER INPUT}}</th>
@@ -139,6 +140,7 @@
                 <td align="center">{VTGL_JANJI}</td>
                 <td>{VLINK}</td>
                 <td align="center">{VSEX}</td>
+								<td>{VNOREG_PASIEN}</td>
                 <td>{VDIAGNOSA}</td>
                 <td>{VPARAM}</td>
                 <td align="center">{VUSER}</td>

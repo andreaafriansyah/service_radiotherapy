@@ -794,8 +794,10 @@ function _janji_ok($base,&$tpl) {
 		}
 		else
 		{
-			$tpl->assign('row_rad','');
-			$tpl->assign('row_lab','');
+			if($this->get_var('darimana') != 'perjanjian_upj'){
+				$tpl->assign('row_rad','');
+				$tpl->assign('row_lab','');
+			}
 		}
 
 		//end elfan	
@@ -1375,7 +1377,54 @@ function _janji_ok($base,&$tpl) {
 		  'VLAY'	=> $lay, # perj_lab
 		  'VNOTES_LAB'=> $notes_lab,
 		  'VNOTES_RAD'=> $notes_rad,
+			'darimana' => $this->get_var('darimana'),
+			'alasan_perjanjian' => $this->get_var('alasan'),
+			'regpidnya' => $this->get_var('regpid'),
+			'arr_bill_id' => $this->get_var('arr_bill_id'),
 		));
+
+		if($this->get_var('darimana') == 'perjanjian_upj'){
+			if($lay == 6){
+				$arr_lpid = $this->get_var('arr_base_id'); 
+				$sql_lab = "SELECT * FROM laboratory_param WHERE lpid IN ($arr_lpid)";
+        $rb      = $base->dbquery($sql_lab);
+
+        if(!$rb->EOF)
+        {
+          while(!$rb->EOF)
+          {
+            $tpl->assignDynamic('row_lab',array(
+              'VLPID' => $rb->fields['lpid'],
+              'VNAMA_PARAM'=> $rb->fields['lpname'],
+            ));
+
+            $tpl->parseConcatDynamic('row_lab');
+            $rb->moveNext();
+
+          }
+        }
+			}else if($lay == 7){
+        $arr_rsid = $this->get_var('arr_base_id');
+        $sql_rad = "SELECT * FROM radiologi_setup WHERE rsid IN ($arr_rsid)";
+        $rb      = $base->dbquery($sql_rad);
+
+        if(!$rb->EOF)
+        {
+          while(!$rb->EOF)
+          {
+            $tpl->assignDynamic('row_rad',array(
+              'VRSID' => $rb->fields['rsid'],
+              'VNAMA_PARAM'=> $rb->fields['jenis_periksa'],
+            ));
+
+            $tpl->parseConcatDynamic('row_rad');
+            $rb->moveNext();
+
+          }
+        }
+      }
+
+		}
 
     $this->tpl = $tpl;
   }/*}}}*/
@@ -2433,7 +2482,7 @@ function _janji_ok($base,&$tpl) {
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$d = new DateParse();	
 		$date_birth = $this->get_var('byear')."-".$this->get_var('bmonth')."-".$this->get_var('bdate');
@@ -2448,7 +2497,6 @@ function _janji_ok($base,&$tpl) {
 		$ifirm_id = $this->get_var('ifirm_id');
 		// $this->myprint_r($this->P);
 		#die($this->get_var('lay'));
-
 		if ($peid == '')
 		{
 			$data['peid'] = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
@@ -3510,6 +3558,12 @@ function _janji_ok($base,&$tpl) {
 		$did 		 		= $this->get_var('ddid');
 		$diagnose 		 	= $this->get_var('diagnose');
 		$doclab_id          = $this->get_var('doclab_id');
+		$darimana = $this->get_var('darimana');
+    $regpidnya = $this->get_var('regpidnya');
+    if($regpidnya){
+      $noreg_pasien = $base->dbGetOne("SELECT kode_reg||'-'||no_reg FROM regpatient WHERE regpid = $regpidnya");
+    }
+		$ifirm_id = $this->get_var('ifirm_id');
 
 
 		/*if($peid!='' && $plabid_first != '{VPLABID}')
@@ -3538,7 +3592,8 @@ function _janji_ok($base,&$tpl) {
 		$record['order_date'] 			= $tgl_janji;
 		$record['tester_id'] 			= $doclab_id;
 		$record['order_note'] 			= $diagnose;
-	
+		$record['noreg_pasien']			= $noreg_pasien;
+		$record['ifirm_id']     = $ifirm_id;
 		if($rs->EOF)
 		{
 			$record['create_id'] 	= $_SESSION['userdata']->pid;
@@ -3589,7 +3644,55 @@ function _janji_ok($base,&$tpl) {
 
 			/* INSERT DETAIL PEMERIKSAAN LAB NYA */
 		}
+//	echo $darimana;
+		if($darimana == 'perjanjian_upj'){
+//echo $this->get_var('arr_bill_id');
+			$arr_bill_id = $this->get_var('arr_bill_id');
+			$arr_bill_id = explode(',',$arr_bill_id);
+			$user_id = $_SESSION['userdata']->pid;
+			$alasan_perjanjian = $this->get_var('alasan_perjanjian');
+			foreach ($arr_bill_id as $key => $value)
+      {
+				// di backup dulu
+				$order_id = $base->dbGetOne("SELECT locid FROM laboratory_order_chem_detail WHERE lodid = $value");
 
+        $cek_kepala  = $base->dbgetone("SELECT locid FROM laboratory_order_chem_for_backup WHERE locid = ".$order_id);
+
+        // ngga usah backup kalau sudah ada kepalanya
+        if($cek_kepala=='')
+            $ok = $base->dbquery("INSERT INTO laboratory_order_chem_for_backup
+                                    SELECT *, ".$user_id.", NOW(), 'Hapus Order Karena Perjanjian UPJ'
+                                    FROM laboratory_order_chem
+                                    WHERE locid = ".$order_id);
+
+        // backup detailnya
+        $ok = $base->dbquery("INSERT INTO laboratory_order_chem_detail_for_backup
+                                SELECT *, ".$user_id.", NOW(), 'Hapus Order Karena Perjanjian UPJ'
+                                FROM laboratory_order_chem_detail
+                                WHERE lodid = ".intval($value));
+
+        // Hapus Anak Parameternya
+        $no_urut_param = $base->dbGetone("SELECT no_urut FROM laboratory_order_chem_detail WHERE lodid = ".intval($value));
+        if ($no_urut_param == '') $no_urut_param = 0;
+
+        $ok = $base->dbquery("DELETE FROM laboratory_order_chem_detail WHERE no_urut = $no_urut_param AND locid = ".$order_id);
+
+        // hapus detail
+        // $ok = $base->dbquery("DELETE FROM laboratory_order_chem_detail WHERE lodid = ".$bill_id[$key]);
+
+        // cek ada detail lain atau ngga dalam orderan yang sama
+        $cek_lain = $base->dbgetone("SELECT COUNT(lodid) FROM laboratory_order_chem_detail WHERE locid = ".$order_id);
+
+        // kalau kosong hapus juga orderannya
+        if($cek_lain==0)
+        {
+            $ok = $base->dbquery("DELETE FROM laboratory_order_chem WHERE locid = ".$order_id);
+
+            $sql_notes ="DELETE FROM note_patient WHERE locid = ".$order_id;
+            if ($ok) $ok = $base->dbQuery($sql_notes);
+        }	
+			}	
+		}
 
 		$urlback = "?mod=janji_lab&".MYSID;
 
@@ -3601,13 +3704,20 @@ function _janji_ok($base,&$tpl) {
 		if($ok)
 		{
 			$base->db->commitTrans();
-
-			die ("<script language='javascript'>window.alert('Proses ".$ketact." Sukses');window.location.replace('".$urlback."');</script>");
+			if($darimana == 'perjanjian_upj'){
+				die ("<script language='javascript'>window.alert('Proses ".$ketact." Sukses');window.opener.location.reload();window.close();</script>");
+			}else{
+				die ("<script language='javascript'>window.alert('Proses ".$ketact." Sukses');window.location.replace('".$urlback."');</script>");
+			}
 		}
 		else 
 		{
 			$base->db->rollbackTrans();
-			die ("<script language='javascript'>window.alert('Proses ".$ketact." Gagal');window.location.replace('".$urlback."');</script>");
+			if($darimana == 'perjanjian_upj'){
+				die ("<script language='javascript'>window.alert('Proses ".$ketact." Gagal');window.opener.location.reload();window.close();</script>");
+			}else{
+				die ("<script language='javascript'>window.alert('Proses ".$ketact." Gagal');window.location.replace('".$urlback."');</script>");
+			}
 		}
 
 	}
@@ -3643,9 +3753,15 @@ function _janji_ok($base,&$tpl) {
 		$did 		 		= $this->get_var('ddid');
 		$diagnose 		 	= $this->get_var('diagnose');
 		$docrad_id          = $this->get_var('docrad_id');
+		$darimana = $this->get_var('darimana');
+    $regpidnya = $this->get_var('regpidnya');
+    if($regpidnya){
+      $noreg_pasien = $base->dbGetOne("SELECT kode_reg||'-'||no_reg FROM regpatient WHERE regpid = $regpidnya");
+    }
+		$ifirm_id = $this->get_var('ifirm_id');
 
 
-		if($peid!='' && $pradid_first != '{VPRADID}' AND is_numeric($pradid_first))
+/*		if($peid!='' && $pradid_first != '{VPRADID}' AND is_numeric($pradid_first))
 		{
 			$plabid = $base->dbgetone("SELECT pradid FROM perjanjian_rad WHERE peid = ".$peid);
 			$sql = "DELETE FROM perjanjian_rad_list WHERE pradid = ".$pradid;
@@ -3653,26 +3769,26 @@ function _janji_ok($base,&$tpl) {
 			$sql = "DELETE FROM perjanjian_rad WHERE pradid = ".$pradid;
 			$ok  = $base->dbquery($sql);
 		}
-		
+*/	
 
-		$sql = "SELECT * FROM perjanjian_rad WHERE pradid=$id";
+		$sql = "SELECT * FROM radiologi_order_mst_perj WHERE romid=0";
 		$rs  = $base->dbquery($sql);
 
-		$record['peid']				= $peid;
-		$record['pid'] 				= $norm;
-		$record['nama'] 			= $nama;
-		$record['tempat_lahir'] 	= $birth_place;
-		$record['tanggal_lahir'] 	= $byear.'-'.$bmonth.'-'.$bdate;
-		$record['alamat'] 			= $alt;
-		$record['sex'] 				= $sex;
-		$record['nama_kantor'] 		= $ktr;
-		$record['telp_kantor'] 		= $tlp;
-		$record['telp'] 			= $tlp1;
+		//$record['peid']				= $peid;
+		$record['pid_pasien'] 				= $norm;
+		$record['nama_pasien'] 			= $nama;
+		$record['tempat_lahir_pasien'] 	= $birth_place;
+		$record['tgl_lahir_pasien'] 	= $byear.'-'.$bmonth.'-'.$bdate;
+		$record['alamat_pasien'] 			= $alt;
+		$record['jk_pasien'] 				= $sex;
+		$record['kantor_pasien'] 		= $ktr;
+		$record['telp_pasien'] 			= $tlp;
+		$record['hp_pasien']      = $tlp1;
 		$record['tgl_perjanjian'] 	= $tgl_janji;
 		$record['docrad_id'] 		= $docrad_id;
 		$record['diagnosa'] 		= $diagnose;
-	
-
+		$record['noreg_pasien']     = $noreg_pasien;
+		$record['ifirm_id']     = $ifirm_id;
 		if($rs->EOF){
 
 			$record['create_id'] 	= $_SESSION['userdata']->pid;
@@ -3681,19 +3797,22 @@ function _janji_ok($base,&$tpl) {
 			$record['modify_time'] 	= 'now()';
 
 			$sql = $base->db->getInsertSQL($rs,$record);
+			$ok  = $base->dbquery($sql);
 
-		}else{
-
+      $plabid_first = $base->dbGetOne("SELECT CURRVAL('radiologi_order_mst_perj_romid_seq')");
+		}
+		else
+		{
 			$record['modify_id'] 	= $_SESSION['userdata']->pid;
 			$record['modify_time'] 	= 'now()';
 
 			$sql = $base->db->getUpdateSQL($rs,$record);
-
+			$ok  = $base->dbquery($sql);
 		}
 
-		$ok  = $base->dbquery($sql);
-
-
+		if ( $ok ) {
+      $ok = $base->dbQuery("DELETE FROM laboratory_order_chem_detail_perj WHERE locid = $plabid_first");
+    }
 
 		if($ok)
 		{
@@ -3702,23 +3821,68 @@ function _janji_ok($base,&$tpl) {
 			$rsid = $this->get_var('rsid');
 			$rgrid = $this->get_var('rgrid');
 			$qty = $this->get_var('qty');
-			$record2 = array();
 			if(!empty($rsid))
 			{
 				foreach ($rsid as $key => $value) {
-					$record2['pradid'] = $base->dbgetone("SELECT pradid FROM perjanjian_rad WHERE peid = ".$record['peid']);
-					$record2['rsid']   = $value;
-					$record2['rgrid']  = $rgrid[$value];
-					$record2['qty']	   = $qty[$value];
-					$sqla = "SELECT * FROM perjanjian_rad_list WHERE 1=2";
-					$ra   = $base->dbquery($sqla);
-					$insert = $base->db->getInsertSQL($ra,$record2);
-					$ok     = $base->dbquery($insert);
+					for ( $i = 0; $i < $qty[$value]; $i++ )
+         	{
+            $record2 = array();
+            $record2['romid'] = $plabid_first;
+            $record2['rsid']  = $value;
+            $sqla = "SELECT * FROM radiologi_order_perj WHERE 1=2";
+            $ra   = $base->dbquery($sqla);
+            $insert = $base->db->getInsertSQL($ra,$record2);
+            $ok     = $base->dbquery($insert);
+          }
 				}
 			}
 			/* INSERT DETAIL PEMERIKSAAN LAB NYA */
 		}
 
+		if($darimana == 'perjanjian_upj'){
+//echo $this->get_var('arr_bill_id');
+      $arr_bill_id = $this->get_var('arr_bill_id');
+      $arr_bill_id = explode(',',$arr_bill_id);
+      $user_id = $_SESSION['userdata']->pid;
+			$alasan_perjanjian = $this->get_var('alasan_perjanjian');
+      foreach ($arr_bill_id as $key => $value)
+      {
+			// di backup dulu
+			$order_id = $base->dbGetOne("SELECT romid FROM radiologi_order WHERE roid = $value");
+
+      $cek_kepala  = $base->dbgetone("SELECT romid FROM radiologi_order_mst_for_backup WHERE romid = ".$order_id);
+
+      // ngga usah backup kalau sudah ada kepalanya
+      if($cek_kepala=='')
+          $ok = $base->dbquery("INSERT INTO radiologi_order_mst_for_backup
+                                  SELECT *, ".$user_id.", NOW(), 'Hapus Order Karena Perjanjian UPJ'
+                                  FROM radiologi_order_mst
+                                  WHERE romid = ".$order_id);
+
+      // backup detailnya
+      $ok = $base->dbquery("INSERT INTO radiologi_order_for_backup
+                              SELECT *, ".$user_id.", NOW(), 'Hapus Order Karena Perjanjian UPJ'
+                              FROM radiologi_order
+                              WHERE roid = ".$value);
+
+      // hapus detail
+      $ok = $base->dbquery("DELETE FROM radiologi_order WHERE roid = ".$value);
+
+      // cek ada detail lain atau ngga dalam orderan yang sama
+      $cek_lain = $base->dbgetone("SELECT COUNT(roid) FROM radiologi_order WHERE romid = ".$order_id);
+
+      // kalau kosong hapus juga orderannya
+      if($cek_lain==0)
+      {
+          $ok = $base->dbquery("DELETE FROM radiologi_order_mst WHERE romid = ".$order_id);
+
+          $sql_notes ="DELETE FROM note_patient WHERE romid = ".$order_id;
+          if ($ok) $ok = $base->dbQuery($sql_notes);
+      }
+
+
+      }
+    }
 
 		$urlback = "?mod=janji_rad&".MYSID;
 
@@ -3730,13 +3894,20 @@ function _janji_ok($base,&$tpl) {
 		if($ok)
 		{
 			$base->db->commitTrans();
-
-			die ("<script language='javascript'>window.alert('Proses ".$ketact." Sukses');window.location.replace('".$urlback."');</script>");
+			if($darimana == 'perjanjian_upj'){
+				die ("<script language='javascript'>window.alert('Proses ".$ketact." Sukses');window.opener.location.reload();window.close();</script>");
+			}else{
+				die ("<script language='javascript'>window.alert('Proses ".$ketact." Sukses');window.location.replace('".$urlback."');</script>");
+			}
 		}
 		else 
 		{
 			$base->db->rollbackTrans();
-			die ("<script language='javascript'>window.alert('Proses ".$ketact." Gagal');window.location.replace('".$urlback."');</script>");
+			if($darimana == 'perjanjian_upj'){
+				die ("<script language='javascript'>window.alert('Proses ".$ketact." Sukses');window.opener.location.reload();window.close();</script>");
+			}else{
+				die ("<script language='javascript'>window.alert('Proses ".$ketact." Gagal');window.location.replace('".$urlback."');</script>");
+			}
 		}
 
 	}
@@ -3948,7 +4119,50 @@ function _list_tanggal_merah($tahun, &$tpl) {
                 $this->tpl = $tpl;
 
         }
- function sub_form_add_tanggal_merah_act($base)/*{{{*/
+	
+				function sub_reschedule_janji($base){
+            //$base->db->debug=true;
+            $peid = $this->get_var('peid');
+						$lay = $this->get_var('lay');
+            $is_aksi = $this->get_var('is_aksi');
+            if($is_aksi == 't'){
+              $tgl_janji = $this->get_var('tgl_janji');
+              if($peid){
+								if($lay == 6){
+                	$ok = $base->dbQuery("UPDATE laboratory_order_chem_perj SET order_date = '".$tgl_janji."' WHERE locid = $peid ");
+								}else{
+									$ok = $base->dbQuery("UPDATE radiologi_order_mst_perj SET tgl_order = '".$tgl_janji."' WHERE romid = $peid ");
+								}
+              }
+							if($ok){
+              	die("<script>alert('Edit Tanggal Janji Berhasil');window.opener.location.reload();window.close();</script>");
+							}else{
+								die("<script>alert('Edit Tanggal Janji Gagal');window.opener.location.reload();window.close();</script>");
+							}
+
+            }else{
+              if($peid){
+								if($lay == 6){
+                	$rs_janji = $base->dbQuery("SELECT DATE(order_date) as tgl_janji, nama_pasien FROM laboratory_order_chem_perj WHERE locid = $peid");
+								}else{
+									$rs_janji = $base->dbQuery("SELECT DATE(tgl_order) as tgl_janji, nama_pasien FROM radiologi_order_mst_perj WHERE romid = $peid");
+								}
+              }
+
+              $tpl = $base->_get_tpl('reschedule_janji.html');
+              $tpl->assign(array(
+                'tgl_janji' => date('d-m-Y',strtotime($rs_janji->fields['tgl_janji'])),
+								'nama_pasien' => $rs_janji->fields['nama_pasien'],
+                'peid'=> $peid,
+								'lay'=> $lay,
+              ));
+
+              $this->tpl = $tpl;
+            }
+        }
+	
+				
+ 				function sub_form_add_tanggal_merah_act($base)/*{{{*/
         {
                 $recs = array();
                 $fields = array('tanggal', 'event');
