@@ -12,12 +12,55 @@
 	tr td {
 		text-align: right;
 		}
+
+		#lhd {
+    border-bottom: 3px double #000000;
+    clear: both;
+    overflow: hidden;
+    margin: 10px 0;
+		margin-top: 0px;font-size: 0.8em;padding: 0 10px;
+}
+
+#lhd .lgo {
+    float: left;
+    margin: 0;
+		margin-bottom: 25px;
+}
+
+#lhd .ttl {
+    float: left;
+    line-height: 1.2em;
+    padding: 15px 0 10px 0;
+		margin-left: 10px;
+    margin-top: -5px;
+    float: right;
+}
+
+#lhd .ttl span.nme {
+    font-family: 'Trabold';
+    font-weight: bold;
+    font-size: 1.5em;
+    margin-bottom: 5px;
+}
+#lhd .ttl span {
+    display: block;
+}
 </style>
 <div class="print_function">
     <input type="button" value="Print" onclick="window.print('')" />
 		<input type="button" value="Export To Excel" onclick="excel()" />
     <input type="button" value="Close Window" onclick="window.close()" />
 </div>
+
+<div id="lhd" style="margin-top: 0px;">
+        <div class="lgo" style="margin-bottom: 25px;"><img src="{RSLOGO}" style="height: 65px;"></div>
+        <div class="ttl" style="margin-left: 10px ; margin-top: -5px; float: right;">
+            <span class="nme">{RSNAME}</span>
+            <span>{RSADDR}</span>
+            <span>Phone : {RSPHONE}, Fax : {RSFAX}</span>
+            <span>{RSCITY} - {RSPROV}</span>
+        </div>
+    </div>
 
 <div class="print">
 <h1>
