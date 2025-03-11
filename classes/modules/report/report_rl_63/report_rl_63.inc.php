@@ -1366,7 +1366,7 @@ class Report_rl_63 extends Modules
                 if($v['non_rujuk'] == 't') $jml_non_rujuk++;
                 if($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
             }
-          }
+          }          
 
           $data .= "<tr>
                       <td align='center'>".$no.".".$subno."</td>
@@ -1375,15 +1375,15 @@ class Report_rl_63 extends Modules
                       <td align='center'>".$jml_bidan."</td>
                       <td align='center'>".$jml_puskesmas."</td>
                       <td align='center'>".$jml_faskes_lain."</td>
-                      <td align='center'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
+                      <td align='center' class='bg-color-bluelight'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
                       <td align='center'>".$jml_rujuk_mati."</td>
-                      <td align='center'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
+                      <td align='center' class='bg-color-bluelight'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
                       <td align='center'>".($jml_non_medis - $jml_non_medis_mati)."</td>
                       <td align='center'>".$jml_non_medis_mati."</td>
-                      <td align='center'>".$jml_non_medis."</td>
+                      <td align='center' class='bg-color-bluelight'>".$jml_non_medis."</td>
                       <td align='center'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
                       <td align='center'>".$jml_non_rujuk_mati."</td>
-                      <td align='center'>".$jml_non_rujuk."</td>
+                      <td align='center' class='bg-color-bluelight'>".$jml_non_rujuk."</td>
                       <td align='center'>0</td>
                     </tr>";
           $subno++;
@@ -1406,6 +1406,17 @@ class Report_rl_63 extends Modules
               if($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
           }
         }
+
+        $bgHitam = '';
+        $bgHitamRujuk = '';
+        if($kegiatan['data_name'] == 'Pemberian Buku KIA pada Ibu Hamil' || $kegiatan['data_name'] == 'Ibu Nifas mendapat vitamin A'){
+          $bgHitam = 'black-cell';
+        }
+
+        if($kegiatan['data_name'] == 'Pemberian Buku KIA pada Ibu Hamil'){
+          $bgHitamRujuk = 'black-cell';
+        }
+
         $data .= "<tr>
                     <td align='center'>".$no."</td>
                     <td>".$kegiatan['data_name']."</td>
@@ -1413,16 +1424,16 @@ class Report_rl_63 extends Modules
                     <td align='center'>".$jml_bidan."</td>
                     <td align='center'>".$jml_puskesmas."</td>
                     <td align='center'>".$jml_faskes_lain."</td>
-                    <td align='center'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
-                    <td align='center'>".$jml_rujuk_mati."</td>
-                    <td align='center'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
+                    <td align='center' class='bg-color-bluelight'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
+                    <td align='center' class='".$bgHitam."'>".$jml_rujuk_mati."</td>
+                    <td align='center' class='bg-color-bluelight'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
                     <td align='center'>".($jml_non_medis - $jml_non_medis_mati)."</td>
-                    <td align='center'>".$jml_non_medis_mati."</td>
-                    <td align='center'>".$jml_non_medis."</td>
+                    <td align='center' class='".$bgHitam."'>".$jml_non_medis_mati."</td>
+                    <td align='center' class='bg-color-bluelight'>".$jml_non_medis."</td>
                     <td align='center'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
-                    <td align='center'>".$jml_non_rujuk_mati."</td>
-                    <td align='center'>".$jml_non_rujuk."</td>
-                    <td align='center'>0</td>
+                    <td align='center' class='".$bgHitam."'>".$jml_non_rujuk_mati."</td>
+                    <td align='center' class='bg-color-bluelight'>".$jml_non_rujuk."</td>
+                    <td align='center' class='".$bgHitamRujuk."'>0</td>
                   </tr>";
       }
       $no++;
