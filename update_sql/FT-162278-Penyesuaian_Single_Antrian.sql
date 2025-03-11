@@ -244,7 +244,7 @@ SELECT INTO cekranap COUNT(regpid) FROM regpatient WHERE pid = NEW.pid AND is_in
 		SELECT INTO NEW.single_antrian get_next_single_antrian(NEW.ifirm_id, now()::date);
   END IF;
 
-	IF (SELECT TRUE FROM regpatient WHERE date(reg_date) = date(NEW.reg_date) AND single_antrian = NEW.single_antrian) THEN
+	IF NEW.single_antrian IS NOT NULL AND (SELECT TRUE FROM regpatient WHERE date(reg_date) = date(NEW.reg_date) AND single_antrian = NEW.single_antrian) THEN
 		RAISE EXCEPTION '<script>alert(''Registrasi Gagal, terdapat registrasi dengan single antrian yang sama (%), silahkan coba lagi!'');window.history.back(-1);</script> ', NEW.single_antrian;
 	END IF;
 	-- E: SINGLE ANTRIAN
