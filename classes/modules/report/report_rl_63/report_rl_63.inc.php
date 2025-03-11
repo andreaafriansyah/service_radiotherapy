@@ -233,7 +233,14 @@ class Report_rl_63 extends Modules
   function sub_indikator_pelayanan($base)
   {
       // $base->db->debug=true;
-      $tpl = $base->_get_tpl("rl_63_indikator_pelayanan.html");
+      $xls = $this->get_var('xls','','txt');
+      if($xls == 't'){
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=INDIKATOR_PELAYANAN.xls');
+        $tpl = $base->_get_tpl("rl_63_indikator_pelayanan_xls.html");
+      }else{
+        $tpl = $base->_get_tpl("rl_63_indikator_pelayanan.html");
+      }
       $month = $this->get_var('month', '', 'int');
       $year = $this->get_var('year', date('Y'), 'int');
 
@@ -397,9 +404,12 @@ class Report_rl_63 extends Modules
                   <td align="center">'.$avgGdr.'</td>
               </tr>';
 
+      $arrmonths = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       $tpl->assign([
           'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
           'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+          'bulan' => $arrmonths[$month-1],
+          'tahun' => $year,
           'SID' => MYSID,
           'tr' => $tr,
       ]);

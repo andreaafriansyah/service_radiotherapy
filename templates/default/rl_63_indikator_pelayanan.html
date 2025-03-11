@@ -1,7 +1,9 @@
 <!-- start rl_63_indikator_pelayanan -->
+
 <div class="general-container">
 
-    <form name="search" method="POST" action="" class="forms">
+    <form name="frm" id="frm" method="POST" action="#" class="forms">
+		<input type="hidden" id="xls" name="xls">
         <header>RL 3.1 INDIKATOR PELAYANAN</header>
         <div class="padding-10 form-bg">
             <fieldset class="egt">
@@ -23,11 +25,11 @@
             </fieldset>
         </div>
         <footer>
-            <div class="left">
-              <input type="submit" class="btn btn-default" name="Submit"  value="Export to Excel">
-            </div>
-              <input type="submit" class="btn btn-primary" name="Submit"  value="Cari">
-        </footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
+			</div>
+		  	<input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
+		</footer>
     </form>
     
     <table width="100%" class="typ1 strp">
@@ -50,5 +52,11 @@
     </table>
     
 </div>
-    
+<script>
+    function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+</script>
 <!-- end rl_63_indikator_pelayanan -->
