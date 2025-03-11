@@ -59,7 +59,10 @@
 <div class="general-container">
     <form name="frm" id="frm" method="POST" action="#" class="forms">
 		<input type="hidden" id="xls" name="xls">
-        <header>RL 3.5 REKAPITULASI KUNJUNGAN</header>
+        <header>
+            RL 3.5 REKAPITULASI KUNJUNGAN
+            <button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+        </header>
         <div class="padding-10 form-bg">
             <fieldset class="egt">
                 <div>
@@ -138,6 +141,20 @@
     </table>
     
 </div>
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(50% - 5rem);">
+	<div>
+        <table class="typ1 strp table table-border">
+            <tr>
+                <td class="label" colspan="2"><b>Aturan Pengisian formulir RL 3.5 REKAPITULASI KUNJUNGAN sebagai berikut:</b></td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">1.</td>
+                <td>Data yang tampil pada laporan ini harus terlebih dahulu di mapping pada halaman : <b>Rekam Medis > Setup > Setup Mapping Laporan RL 6.3 > RL 3.5 Rekapitulasi Kunjungan</b>.</td>
+            </tr>
+        </table>
+
+    </div>
+</dialog>
 <script>
     function submitform(xls = '')
 	{
