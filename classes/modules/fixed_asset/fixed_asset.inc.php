@@ -3987,7 +3987,7 @@ class fixed_asset extends modules
 
     if($mode=='insert')
     {
-        $id_gedung = $base->dbGetOne("SELECT max(id_lokasi) FROM lokasi_fixed_asset") + 10;
+        $id_gedung = $base->dbGetOne("SELECT max(id_lokasi::INTEGER) FROM lokasi_fixed_asset") + 10;
         $sql = "INSERT INTO lokasi_fixed_asset (id_lokasi, nama_lokasi, dccid)VALUES('$id_gedung','$nama_lokasi', $dccid)";
         $ok = $base->dbQuery($sql);
     }
