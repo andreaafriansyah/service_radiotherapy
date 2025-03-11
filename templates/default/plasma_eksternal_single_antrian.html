@@ -29,112 +29,116 @@ marquee {
 	bottom: 0px;
 	background-color: #5B9AD4;
 }
-</style>
-<style>
-.kiosk-container {
-	background-color: #EDECEC !important;
-	background-image: none !important;
-}
-
-.kiosk-header {
-	padding: 48px;
-	margin-bottom: 14px;
-}
-
-.kiosk-content, .kiosk-footer {
-	border: none !important;
-}
-
-.kiosk-header .kiosk-title {
-	width: 100%;
-	padding: 12px 0px;
-	font-size: 2.5em;
-	letter-spacing: 8px;
-	text-transform: uppercase;
-	text-align: center;
-	background-color: #5B9AD4;
-}
-
-#content-container {
-	display: flex;
-	justify-content: space-between;
-	padding: 0px 48px;
-}
-
-.content-body {
-	width: 48%;
-	display: flex;
-	flex-direction: column;
-	background-color: #5B9AD4;
-}
-
-.data-header {
-	width: 100%;
-	font-size: 1.5em;
-	color: white;
-	display: flex;
-	justify-content: center;
-	padding: 8px 0px;
-	border: 6px solid white;
-	box-sizing: border-box;
-}
-
-.data-content {
-	width: 100%;
-	height: 600px;
-	border: 6px solid white;
-	box-sizing: border-box;
-	display: flex;
-	overflow: hidden;
-}
-
-#left-data {
-	justify-content: center;
-	align-items: center;
-	flex-direction: column;
-	background-color: #D2DFEE;
-}
-
-#show-single-antrian {
-	font-size: 7em;
-}
-
-#show-loket {
-	font-size: 2.5em;
-}
-
-#right-data {
-	flex-direction: column;
-	background-color: #FFFFFF;
-}
-
-.done-list {
-	width: 100%;
-	display: grid;
-	grid-template-columns: auto auto;
-	grid-template-rows: auto auto;
-	gap: 4px;
-}
-
-.done-list:nth-child(odd) > div {
-	background-color: #D2DFEE;
-}
-
-.done-list:nth-child(even) > div {
-	background-color: #EBEFF6;
-}
-
-.done-list > div {
-	padding: 4px 0px;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-}
-
-.kiosk-footer {
-	padding: 0px;
+label {
+	display: block;
+	font-weight: bold;
 }
 </style>
+
+<style type="text/css">
+	#kiosk-container{
+		background:linear-gradient(135deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px),
+					linear-gradient(225deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px)0 64px;
+		background-color:#ffffff;
+		background-size: 64px 128px;
+	}
+	.grid-containerx {
+		width: 96.5%;
+	  display: grid;
+	  grid-template-columns: 50% 50%;
+	  padding: 10px;
+	  background-color: #F9F9F9; 
+	  margin:20px; 
+	  padding: 5px;
+	}
+	.card {
+	  background: #fff;
+	  border-radius: 2px;
+	  display: inline-block;
+	  /*margin: 1rem;*/
+	  padding: 10px;
+	  position: relative;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+
+	[hidden] { display: none; }
+
+	#plasma-antrian-container {
+		display: flex;
+		flex-direction: column;
+	}
+
+	#plasma-current-container {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		height: 250px;
+		/* background-color: #036CA3; */
+		margin: 5px;
+	}
+	#plasma-current-antrian {
+		font-size: 3.5em;
+	}
+	#plasma-current-loket {
+		font-size: 1.5em;
+	}
+
+	#plasma-table-antrian {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		overflow: hidden;
+		max-height: 325px;
+	}
+	.done-list {
+		display: flex;
+		text-align: center;
+		gap: 4px;
+		border: 1px solid #036CA3;
+	}
+	.done-list > div {
+		padding: 4px;
+		box-sizing: border-box;
+	}
+	.done-antrian {
+		flex-grow: 2;
+		background-color: #036CA3;
+		color: #FFF;
+	}
+	.done-loket {
+		flex-grow: 1;
+	}
+</style>
+
+<script type="text/javascript">
+	window.onload = function() { jam(); }
+
+	function jam() {
+		var e = document.getElementById('jam'),
+		d = new Date(), h, m, s;
+		day = d.getDay();
+		h = d.getHours();
+		m = set(d.getMinutes());
+		s = set(d.getSeconds());
+		daysInWeek = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+		var today = new Date();
+		var dd = String(today.getDate()).padStart(2, '0');
+		var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+		var yyyy = today.getFullYear();
+
+		e.innerHTML = daysInWeek[day] + ', '+dd+'-'+mm+'-'+yyyy+'<br>' + h +':'+ m +':'+ s;
+
+		setTimeout('jam()', 1000);
+	}
+
+	function set(e) {
+		e = e < 10 ? '0'+ e : e;
+		return e;
+	}
+</script>
 
 <script>
 function initSocket() {
@@ -155,77 +159,99 @@ function initSocket() {
 	socket.on('socket.{SOCKET_GROUP}', function(data){
 		$('#row-psacid-'+data.psacid).remove();
 
-		$('#show-single-antrian').html(data.single_antrian);
-		$('#show-loket').html(data.loket);
+		$('#plasma-current-antrian').html(data.single_antrian);
+		$('#plasma-current-loket').html(data.loket);
+
+		$('#row-psacid-'+data.psacid).remove();
 
 		let html = $($('#done-list-template').html());
 		html.attr('id', 'row-psacid-'+data.psacid);
-		html.find('.done-single-antrian').html(data.single_antrian);
+		html.find('.done-antrian').html(data.single_antrian);
 		html.find('.done-loket').html(data.loket);
-		$('#right-data').prepend(html[0].outerHTML);
+		$('#plasma-table-antrian').prepend(html[0].outerHTML);
+
+		$('#plasma-table-antrian').children().each(function(index) {
+			if (index >= 7) {
+				$(this).remove();
+			}
+		});
 	});
 }
 
 $(document).ready(function () {
-	$('body').layout({
-		center__paneSelector: ".kiosk-container"
-	});
-
-	$('.kiosk-container').layout({
-			center__paneSelector: ".kiosk-content"
-		, north__paneSelector: ".kiosk-header"
-		, north__size: 194
-		, north__spacing_open: 0
-		, south__paneSelector: ".kiosk-footer"
-		, south__spacing_open: 0
-	});
-
 	initSocket();
 });
 </script>
 
-<div class="kiosk-container">
-
-	<div class="kiosk-header">
-		<div class="kiosk-title">{TITLE}</div>
+<div id="kiosk-container" class="kiosk-container">
+	<div style="margin-top: -20px;" class="kiosk-header">
+		<div style="float: left;" class="appdeveloper">
+            <font style="font-size: 28px;" color="#036ca3">tera</font><span style="font-size: 28px;">Medik</span>
+            <span style="color: black;font-size: 8px;" class="appdesc">HOSPITAL INFORMATION SYSTEM</span>
+        </div>
+        <center>
+        	<div style="text-align: center;" class="">
+            <div style="font-style: normal;color: black;font-size: 24px;margin-top: 10px; margin-bottom: -50px;margin-left: 45%;" align="left">
+                <span>SITE : </span>
+                <br>
+                <b>{RSNAME}</b>
+            </div>
+        </div>
+        </center>
+        <div style="float: right;" class="appslogan">
+            <div style="font-style: normal;color: #036ca3;font-size: 18px; text-shadow: 0 0 1px rgba(0, 0, 0, 0.8);" align="right">
+                <p id="jam"></p>
+            </div>
+        </div>
 	</div>
-
-	<div class="kiosk-content">
-		<div id="content-container">
-			<div class="content-body" id="content-left">
-				<div class="data-header" id="left-header">
-					Nomor yang sedang dipanggil
+	<div style="border:none;" class="kiosk-content">
+		<div style="">
+			<div class="grid-containerx">
+				<div class="card">
+						<div style="background-color:#036ca3;padding: 10px;margin: 5px;border-radius: 2px;" align="center">
+							<label style="color: white;font-size: 18px; font-weight: bold; text-transform: uppercase;">{TITLE}</label>
+						</div>
+						<div id="plasma-antrian-container">
+							<div id="plasma-current-container">
+								<label id="plasma-current-antrian">{single_antrian}</label>
+								<label id="plasma-current-loket">{loket}</label>
+							</div>
+							<div id="plasma-table-antrian">
+								<!-- BEGIN DYNAMIC BLOCK: row -->
+								<div class="done-list" id="row-psacid-{psacid}">
+									<div class="done-antrian">{single_antrian}</div>
+									<div class="done-loket">{loket}</div>
+								</div>
+								<!-- END DYNAMIC BLOCK: row -->
+							</div>
+						</div>
 				</div>
-				<div class="data-content" id="left-data">
-					<div id="show-single-antrian">{single_antrian}</div>
-					<div id="show-loket">{loket}</div>
-				</div>
-			</div>
-			<div class="content-body" id="content-right">
-				<div class="data-header" id="right-header">
-					Nomor yang sudah dipanggil
-				</div>
-				<div class="data-content" id="right-data">
-					<!-- BEGIN DYNAMIC BLOCK: row -->
-					<div class="done-list" id="row-psacid-{psacid}">
-						<div class="done-single-antrian">{single_antrian}</div>
-						<div class="done-loket">{loket}</div>
-					</div>
-					<!-- END DYNAMIC BLOCK: row -->
+				<div class="card">
+						<div style="background-color:#036ca3;padding: 13Px;margin: 5px; width:95.7%" align="center">
+							<label style="color: white;font-size: 16px;">INFO PROMO AREA</label>
+						</div>
+						<div style="background-color:#036ca3;padding: 5px;margin: 5px;border-radius: 2px; width: 97.6%; height: 387px;" align="center">
+							<video width="100%" height="100%" autoplay="true" loop="loop" controls muted>
+								<!-- <source src="images/upload_videos/Earth_Zoom_In_new1.mp4" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'/> -->
+								<source src="images/upload_videos/{VIDEO}" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'/>
+								Video not supported.
+							</video>
+						</div>
+						<div style="background-color:#036ca3;padding: 13Px;margin: 5px; width:95.7%" align="center">
+							<label style="color: white;font-size: 16px;">SALAM HANGAT <br>TERIMAKASIH TELAH BERKUNJUNG, SILAHKAN MENUNGGU</label>
+						</div>
+						<div style="background-color:#036ca3;padding: 5Px;margin: 5px; width: 97.6%;height: 95px;" align="center">
+							<img src="images/{IMAGE}" style="width:100%;height: 100%">
+						</div>
 				</div>
 			</div>
 		</div>
 	</div>
-
-	<div style="background-color: #036ca3" class="kiosk-footer">
-		<marquee>{RSNAME}</marquee>
-	</div>
-
 </div>
 
 <template id="done-list-template">
 	<div class="done-list">
-		<div class="done-single-antrian">X000</div>
+		<div class="done-antrian">X000</div>
 		<div class="done-loket">Loket X</div>
 	</div>
 </template>

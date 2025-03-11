@@ -316,6 +316,7 @@ function cek_data(frm)
     //if (!checkBlank(frm.lahir_bebas_mm)) return false;
     //if (!checkBlank(frm.lahir_bebas_yy)) return false;
     if (!checkBlank(frm.lahir_bebas)) return false;
+		if (!checkBlank(frm.no_antrian_pendaftaran)) return false;
 
     // check tanggal lahir
     tgl_lahir = frm.lahir_bebas.value;
@@ -990,6 +991,14 @@ $(document).ready(function() {
           <div>
             <label>{{Pasien prioritas}}</label>
             <span><input type="checkbox" name="is_prioritas" id="is_prioritas" value="t" /> Ya</span>
+          </div>
+        </fieldset>
+        <fieldset class="thd">
+          <div>
+            <label>{{No Antrian Pendaftaran}}</label>
+						<span>
+							<input type="text" name="no_antrian_pendaftaran" id="no_antrian_pendaftaran" value="" style="width:60px;display:inline;" />
+						</span>
           </div>
         </fieldset>
       </div>

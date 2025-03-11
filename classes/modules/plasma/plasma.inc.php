@@ -1770,7 +1770,8 @@ class plasma extends Modules
 				WHERE 1=1
 					AND date(a.create_time) = date(now())
 					AND a.psaid = {$psaid}
-				ORDER BY a.upcall_time DESC";
+				ORDER BY a.upcall_time DESC
+				LIMIT 7";
 			$rs = $base->dbQuery($sql);
 			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
