@@ -17029,7 +17029,7 @@ $sql    = "SELECT * FROM (
 
   function sub_report_trial_balance_new_format($base, $is_excel=false, $from_cf_report = false)/*{{{*/
   {
-  	//$base->db->debug = true;
+  	//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     //luki: auto balance ajalah
     loadclass('modules.accounting');
@@ -17037,6 +17037,7 @@ $sql    = "SELECT * FROM (
     $app->sub_balance_ledger_tb($base,false,true);
 
     $tpl = $base->_get_tpl('accrep_trial_balance_printable_new_format.html');
+		$this->_infors($base, $tpl);
     $tpl->defineDynamicBlock(array('row'));
     //$tpl = $base->_get_tpl('accrep_trial_balance.html');
     $this->_fill_static_report($base,$tpl);
@@ -17142,7 +17143,15 @@ GROUP BY a.coaid");
             SELECT MAX(d.gpend) 
             FROM gl_summary e,gl_period d 
             WHERE e.gpid=d.gpid AND e.coaid=a.coaid AND d.gpend<=DATE('{$rs->fields['gpend']}')) 
-        ORDER BY b.coacode";
+					UNION ALL
+			SELECT NULL as gsid, a.coaid as coaid, (SELECT MAX(gpid) FROM gl_summary) as gpid, NULL as openingbal, NULL as amount1, NULL as amount2, NULL as amount3, NULL as amount4, NULL as amount5, NULL as amount6, NULL as amount7, NULL as amount8, NULL as amount9, NULL as amount10, NULL as amount11, NULL as amount12, NULL as closingbal, NULL as amount1_debet, NULL as amount1_credit, NULL as amount2_debet, NULL as amount2_credit, NULL as amount3_debet, NULL as amount3_credit, NULL as amount4_debet, NULL as amount4_credit, NULL as amount5_debet, NULL as amount5_credit, NULL as amount6_debet, NULL as amount6_credit, NULL as amount7_debet, NULL as amount7_credit, NULL as amount8_debet, NULL as amount8_credit, NULL as amount9_debet,
+			NULL as amount9_credit, NULL as amount10_debet, NULL as amount10_credit, NULL as amount11_debet, NULL as amount11_credit, NULL as amount12_debet, NULL as amount12_credit,
+			NULL as amount13, NULL as amount14, NULL as amount15, NULL as amount13_debet, NULL as amount13_credit, NULL as amount14_debet,
+			NULL as amount14_credit, NULL as amount15_debet, NULL as amount15_credit, a.coatid as coatid, a.coacode as coacode,a.coaname as coaname,a.default_debet as default_debet, a.period_reset as period_reset,a.default_account as default_account
+			FROM gl_coa a
+		 WHERE default_account = 'RETAINEDEARNING_ACCT'
+		 ORDER BY coacode
+			";
       }
     }
     elseif ($tbtype == 'group')
@@ -17220,10 +17229,14 @@ GROUP BY a.coaid");
           'SNORM' => '',
           'BBAL'  => ($is_excel) ? number_format($bbg, 2, ',', '') : $this->format_money($base,$bbg,false,2),
           'EB'    => ($is_excel) ? number_format($ebg, 2, ',', '') : $this->format_money($base,$ebg,false,2),
-          'KRE'   => ($is_excel) ? number_format($totcreg, 2, ',', '') : $this->format_money($base,$totcreg,false,2),
-          'DEB'   => ($is_excel) ? number_format($totdebg, 2, ',', '') : $this->format_money($base,$totdebg,false,2),
-					'BBAL_DEBIT' => ($is_excel) ? number_format($bbal_deb, 2, ',', '') : $this->format_money($base,$bbal_deb,false,2),
-					'BBAL_KREDIT' => ($is_excel) ? number_format($bbal_kre, 2, ',', '') : $this->format_money($base,$bbal_kre,false,2),
+					'KRE'   => ($is_excel) ? number_format($sub_cre, 2, ',', '') : $this->format_money($base,$sub_cre,false,2),
+          'DEB'   => ($is_excel) ? number_format($sub_deb, 2, ',', '') : $this->format_money($base,$sub_deb,false,2),
+          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($sub_bb_deb, 2, ',', '') : $this->format_money($base,$sub_bb_deb,false,2),
+          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($sub_bb_kre, 2, ',', '') : $this->format_money($base,$sub_bb_kre,false,2),
+          'DEB_TO_THISMONTH' => ($is_excel) ? number_format($sub_deb_to_thismonth, 2, ',', '') : $this->format_money($base,$sub_deb_to_thismonth,false,2),
+          'KRE_TO_THISMONTH' => ($is_excel) ? number_format($sub_kre_to_thismonth, 2, ',', '') : $this->format_money($base,$sub_kre_to_thismonth,false,2),
+          'DEB_TO_END' => ($is_excel) ? number_format($sub_deb_closing, 2, ',', '') : $this->format_money($base,$sub_deb_closing,false,2),
+          'KRE_TO_END' => ($is_excel) ? number_format($sub_kre_closing, 2, ',', '') : $this->format_money($base,$sub_kre_closing,false,2),
         ));
         $tpl->parseConcatDynamic('row');
 
@@ -17238,6 +17251,7 @@ GROUP BY a.coaid");
 
         $old_coagroup = $coagroup;
         $totdebg = $totcreg = $bbg = $ebg = 0;
+				$sub_bb_deb = $sub_bb_kre = $sub_deb_to_thismonth = $sub_kre_to_thismonth = $sub_deb_closing = $sub_kre_closing = $sub_deb = $sub_cre = 0;
       }
       elseif ($old_coagroup=='')
       {
@@ -17253,16 +17267,19 @@ GROUP BY a.coaid");
         if ($rs->fields['period_reset'] == 'f')
         {
           $eb = $bb;
+					$is_reset = 0;
         }
         else if ( $show_all_coa == 'yes' ) # munculkan semua coa walaupun blm pernah ada transaksi
         {
           $eb = 0;
           $bb = 0;
+					$is_reset = 0;
         }
         else
         {
           $eb = 0; // P/L account is resetted on new period
           $bb = 0; // P/L account is resetted on new period
+					$is_reset = 1;
           $rs->moveNext();continue;
         }
         $cre = 0;
@@ -17348,6 +17365,26 @@ GROUP BY a.coaid");
 					$bb_deb = $opening_balance[$rs->fields['coaid']]['debet'] - $opening_balance[$rs->fields['coaid']]['credit'];
 					$kre_closing = 0;
 				}
+				if($is_reset == 1 || $bb == 0) {
+						$bb_deb = $bb_kre = 0;
+				}
+
+				if($rs->fields['default_debet']=='f') {
+						$bb_deb = 0;
+						$bb_kre = $bb; 
+				} else {
+					$bb_deb = $bb;
+					$bb_kre = 0;
+				}
+
+				$sub_bb_deb += $bb_deb;
+$sub_bb_kre += $bb_kre;
+$sub_deb_to_thismonth += $deb_to_thismonth;
+$sub_kre_to_thismonth += $kre_to_thismonth;
+$sub_deb_closing += $deb_closing;
+$sub_kre_closing += $kre_closing;
+$sub_deb += $deb;
+$sub_cre += $cre;
 
 
         $tpl->assignDynamic('row', array(
@@ -17372,6 +17409,16 @@ GROUP BY a.coaid");
 					'DEB_TO_END' => ($is_excel) ? number_format($deb_closing, 2, ',', '') : $this->format_money($base,$deb_closing,false,2),
 					'KRE_TO_END' => ($is_excel) ? number_format($kre_closing, 2, ',', '') : $this->format_money($base,$kre_closing,false,2),
         ));
+				$totot[] = $bb_deb;
+				$tot_bb_deb += $bb_deb;
+				$tot_bb_kre += $bb_kre;
+				$tot_deb_to_thismonth += $deb_to_thismonth;
+				$tot_kre_to_thismonth += $kre_to_thismonth;
+				$tot_deb_closing += $deb_closing;
+				$tot_kre_closing += $kre_closing;
+				$tot_deb += $deb;
+				$tot_cre += $cre;
+
         $tpl->parseConcatDynamic('row');
       }
       $rs->moveNext();
@@ -17429,14 +17476,17 @@ GROUP BY a.coaid");
     $tpl->assignDynamic('row', array(
 			  'VNO'   => '',
 				'VCOA'  => '',
-				'VDESC' => '<b>S U B T O T A L</b>',
+				'VDESC' => '<b>GRAND TOTAL</b>',
 				'SNORM' => '',
 				'BBAL'  => '',
-				'EB'    => '',
-				// 'KRE'   => $this->format_money($base,$totcre,false,2),
-				// 'DEB'   => $this->format_money($base,$totdeb,false,2),
-				'KRE'   => ($is_excel) ? number_format($totcre, 2, ',', '') : $this->format_money($base,$totcre,false,2),
-				'DEB'   => ($is_excel) ? number_format($totdeb, 2, ',', '') : $this->format_money($base,$totdeb,false,2),
+				'KRE'   => ($is_excel) ? number_format($tot_cre, 2, ',', '') : $this->format_money($base,$tot_cre,false,2),
+          'DEB'   => ($is_excel) ? number_format($tot_deb, 2, ',', '') : $this->format_money($base,$tot_deb,false,2),
+          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($tot_bb_deb, 2, ',', '') : $this->format_money($base,$tot_bb_deb,false,2),
+          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($tot_bb_kre, 2, ',', '') : $this->format_money($base,$tot_bb_kre,false,2),
+          'DEB_TO_THISMONTH' => ($is_excel) ? number_format($tot_deb_to_thismonth, 2, ',', '') : $this->format_money($base,$tot_deb_to_thismonth,false,2),
+          'KRE_TO_THISMONTH' => ($is_excel) ? number_format($tot_kre_to_thismonth, 2, ',', '') : $this->format_money($base,$tot_kre_to_thismonth,false,2),
+          'DEB_TO_END' => ($is_excel) ? number_format($tot_deb_closing, 2, ',', '') : $this->format_money($base,$tot_deb_closing,false,2),
+          'KRE_TO_END' => ($is_excel) ? number_format($tot_kre_closing, 2, ',', '') : $this->format_money($base,$tot_kre_closing,false,2),
     ));
     $tpl->parseConcatDynamic('row');
 
@@ -17447,7 +17497,6 @@ GROUP BY a.coaid");
     }
 
     //echo "DEBUG:TESTTTTTTTTT $sql";
-
     $this->tpl =& $tpl;
   }/*}}}*/
 

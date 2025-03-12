@@ -89,10 +89,70 @@
 		update_total();
 	}
 
+	function ckeck_perjanjian(){
+	let allSame = true; // Flag untuk menentukan apakah semua nilai sama
+  let firstValue = null;
+	var first = 1;
+	let arr_base_id = [];
+	let arr_bill_id = [];
+	var lay = 0;
+		$('.perj').each(function () {
+            if($(this).is(":checked")){
+							const currentValue = $('input[name="penunjang['+this.value+']"]').val();
+							const base_id = $('input[name="base_id['+this.value+']"]').val();
+							const bill_id = $('input[name="bill_id['+this.value+']"]').val();
+							if (firstValue === null) {
+            		firstValue = currentValue;
+        			}
+			        // Bandingkan dengan nilai pertama
+      			  if (currentValue !== firstValue) {
+            		allSame = false;
+            		return false; // Keluar dari loop jika ada yang berbeda
+        			}
+							if(currentValue == 'LABORATORIUM'){
+								lay = 6;
+							}else if (currentValue == 'RADIOLOGI'){
+								lay = 7;
+							}
+			  			first = first+1;
+							arr_base_id.push(base_id);
+							arr_bill_id.push(bill_id);
+            }
+        });
+
+				if (allSame) {
+				var alasan = '';
+						NewWindow('?mod=perjanjian_baru_nh&pid={PID}&cmd=janji_baru&ifirm_id={IFIM_PENUNJANG}&regpid={REGPID}&darimana=perjanjian_upj&alasan='+alasan+'&lay='+lay+'&arr_bill_id='+arr_bill_id+'&arr_base_id='+arr_base_id,'perjanjian_upj', 900, 700, 'yes');
+						return false;
+    			} else {
+	        	alert("Perjanjian hanya bisa dibuat per penunjang dan tidak bisa di gabung dengan penunjang lain");
+						return false;
+    		}
+	}
+
+	function chkForm(){
+		var isi = 0;
+		$('.hapuz').each(function () {
+            if($(this).is(":checked")){
+							isi++;
+            }
+        });
+		if(isi > 0){
+			const alasan = prompt("Alasan Hapus");
+			document.getElementById('alasan_hapus').value = alasan;
+			if(alasan == '' || alasan == null){
+				return false;
+			}
+		}
+		frm = document.getElementById('frm');
+		frm.submit();
+	}
+
 </script>
 
 <div class='general-container'>
-	<form name="frm_search" method="POST" action="?mod=kasir_nh&cmd=konfirmasi_penunjang_medis_act&regpid={REGPID}&{SID}" class="forms">
+	<form name="frm_search" method="POST" action="?mod=kasir_nh&cmd=konfirmasi_penunjang_medis_act&regpid={REGPID}&{SID}" class="forms" name="frm" id="frm">
+		<input type="hidden" name="alasan_hapus" id="alasan_hapus" />
 		<header>{{Form Konfirmasi Penunjang Medis}}</header>
 			
 		<table width="100%" class="typ1 strp">
@@ -135,6 +195,7 @@
 				<th width="100">{{Dijamin}}</th>
 				<th width="100">{{Wajib Bayar}}</td>
 				<th>{{Hapus}}</td>
+				<th>{{Perjanjian}}</td>
 		    </tr>
 		  </thead>
 		  <tbody>
@@ -148,7 +209,7 @@
 										<input type="hidden" name="order_id[{VNO}]" id="order_id[{VNO}]" value="{VORDERID}" >
 					</td>
 					<td align='center'><input type="checkbox" name="chkdijamin[{VNO}]" id="chkdijamin[{VNO}]" value="t" {CHKDIJAMIN} {DISCHKDIJAMIN} onclick="ckeck_item(this.checked, {VNO})" ></td>
-					<td align="left">{VPENUNJANG}</td>
+					<td align="left"><input type="hidden" name="penunjang[{VNO}]" value="{VPENUNJANG}" />{VPENUNJANG}</td>
 					<td align="center">{VTGLORDER}</td>
 					<td align="left">{VTINDAKAN}</td>
 					<td>{VNOTES}</td>
@@ -157,7 +218,8 @@
 						<input type="text" name="harga[{VNO}]" id="harga[{VNO}]" class="harga" value="{VHARGA}" style="text-align:right;display:{VDISP}" readonly="readonly" ></td>
 					<td align="right"><input type="text" name="dijamin[{VNO}]" id="dijamin[{VNO}]" class="dijamin" value="{VDIJAMIN}" style="text-align:right;display:{VDISP}" readonly="readonly" ></td>
 					<td align='right'><input type="text" name="wajib[{VNO}]" id="wajib[{VNO}]" class="wajib" value="{VWAJIB}" style="text-align:right;display:{VDISP}" readonly="readonly" ></td>
-					<td align='center'><input type="checkbox" name="chkhapus[{VNO}]" id="chkhapus[{VNO}]" value="t" style="text-align:right;display:{VDISP2}" onclick="ckeck_delete(this.checked, {VNO})"></td>
+					<td align='center'><input type="checkbox" class="hapuz" name="chkhapus[{VNO}]" id="chkhapus[{VNO}]" value="t" style="text-align:right;display:{VDISP2}" onclick="ckeck_delete(this.checked, {VNO})"></td>
+					<td align='center'><input type="checkbox" class="perj" name="chkperj[{VNO}]" id="chkperj[{VNO}]" value="{VNO}" style="text-align:right;display:{VDISP3}" ></td>
 				</tr>
 				<!-- END DYNAMIC BLOCK: row -->
 			</tbody>
@@ -168,13 +230,15 @@
 					<td align="right"><input type="text" name="totdijamin" id="totdijamin" value="0" style="text-align:right" readonly="readonly" ></td>
 					<td align='right'><input type="text" name="totwajib" id="totwajib" value="0" style="text-align:right" readonly="readonly" ></td>
 					<td></td>
+					<td></td>
 				</tr>
 			</tfoot>
 		</table>
 
 		<footer>
-			<input class="btn btn-default" type="button" name="tutup" id="tutup" value="{{Batal}}" onclick="window.close();">
-			<input class="btn btn-primary" type="submit" name="simpan" id="simpan" value="{{Konfirmasi}}">
+			<input class="btn btn-default" type="button" name="tutup" id="tutup" value="{{Batal}}" onclick="window.close();" style="float:left">
+			<input class="btn btn-success" type="button" name="perjanjian" id="perjanjian" value="{{Perjanjian}}" onclick="ckeck_perjanjian()">
+			<input class="btn btn-primary" type="button" name="simpan" id="simpan" value="{{Konfirmasi}}" onclick="chkForm()">
 		</footer>
 	</form>
 </div>

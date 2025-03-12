@@ -343,12 +343,12 @@ class Registrasi_Radiologi extends Patient
 		}
 
     // looping data tindakan radiologi
-    $pradid = $this->get_var('pradid',-1);
-    $data_rsid = $base->dbQuery("SELECT rsid FROM perjanjian_rad_list WHERE pradid = ".$pradid);
+    $romid = $this->get_var('romid',-1);
+    $data_rsid = $base->dbQuery("SELECT rsid FROM radiologi_order_perj WHERE romid = ".$romid);
     $add = '';
     while (!$data_rsid->EOF) {
       $rsid = $data_rsid->fields['rsid'];
-      $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM perjanjian WHERE peid = ".$this->get_var('peid'));
+      $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM radiologi_order_mst_perj WHERE romid = ".$this->get_var('romid'));
       $fgid = $ifirm_id == '0' || $ifirm_id == null  ? '1' : $base->dbgetone("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".$ifirm_id);
       $sql ="SELECT a.rsid,a.jenis_periksa ,b.tarif_khusus
               FROM radiologi_setup a 

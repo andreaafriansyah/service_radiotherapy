@@ -5098,6 +5098,48 @@ class list_order extends laboratory
           die("<script language='javascript'>window.location.reload();window.close();;</script>");
       }/*}}}*/
 
+		function sub_print_massal_lab($base) /*{{{*/
+		{
+			$locid = $this->get_var('locid','','txt');
+			if($locid == ''){
+				die("<script type='text/javascript'>alert('Belum ada pasien yang dipilih !');window.close();</script>");
+			}
+
+			$rs = $base->dbQuery("SELECT a.locid , (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as nama_pasien
+									FROM laboratory_order_chem a
+									JOIN regpatient b ON (a.regpid = b.regpid)
+									JOIN person c ON (b.pid = c.pid)
+									WHERE a.locid IN (".$locid.")");
+
+		  if($rs->EOF){
+				die("<script type='text/javascript'>alert('Data Order tidak ditemukan !');window.close();</script>");
+			}else{
+				$file_not_exists = "";
+				while(!$rs->EOF){
+					$path_file = $base->kcfg['basedir'].'sysmex/pdf/'.$rs->fields['locid'].'.pdf';
+					if (file_exists($path_file)) {
+						echo '<script>window.open("?mod=laboratory_list_order_nh&cmd=get_pdf_custom&locid='.$rs->fields['locid'].'&nama_pasien='.$rs->fields['nama_pasien'].'");</script>';
+					}else{
+				  	$file_not_exists .= '\n'.$rs->fields['nama_pasien'];
+					}
+					$rs->moveNext();
+				}
+			}
+			if($file_not_exists != '') echo '<script>alert("Terdapat file hasil tidak ditemukan untuk pasien :'.$file_not_exists.'");</script>';
+			die('<script>window.close();</script>');
+		} /*}}}*/
+
+		function sub_get_pdf_custom($base) /*{{{*/
+		{
+			$locid = $this->get_var('locid','','int');
+			$nama_pasien = $this->get_var('nama_pasien','','txt');
+			$file = $base->kcfg['basedir'].'sysmex/pdf/'.$locid.'.pdf';
+			$filename = $nama_pasien.'.pdf';
+			header("Content-Type: application/pdf");
+			header("Content-Disposition: attachment; filename=\"$filename\"");
+			readfile($file);
+		} /*}}}*/
+
 }
 
 ?>
