@@ -216,6 +216,32 @@ $(document).ready(function ()
 
     }
 
+  function do_all_print ()
+  {
+    if (cek_blank() == false) return false;
+
+    var addUrl = '';
+    addUrl += '&locid=';
+
+    var koma = '';
+    started = false;
+    arr = new Array();
+    for (i = 1; i < '{VJML}'; i++)
+    {
+        obj = MWJ_findObj("is_finish" + i);
+
+        if (obj.checked && obj.className!='none')
+        {
+            if (started) koma = ",";
+
+            addUrl += koma + obj.value;
+            started = true;
+        }
+    }
+    var url = "?mod=laboratory_list_order_nh&cmd=print_massal_lab&"+addUrl;
+
+    NewWindow(url, 'print_massal_lab', 810, 1024, 'yes');
+  }
 </script>
 
 <style type="text/css">

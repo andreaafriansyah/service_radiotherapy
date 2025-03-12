@@ -954,7 +954,9 @@
 			$weight = ($is_inpatient == 't') ? $rsv->fields['weight'] : '';
 			$height = ($is_inpatient == 't') ? $rsv->fields['height'] : '';
 
-      $rs_react = $base->dbQuery("SELECT reaction as val,reaction FROM mst_reaction_alergi");
+      //Perubahan untuk kebutuhan satusehat, di hide dulu
+			/*
+			$rs_react = $base->dbQuery("SELECT reaction as val,reaction FROM mst_reaction_alergi");
       $cbreact =  $rs_react->getMenu2('reaction','-1',true,false,0, 'id="reaction" class="textbox reaction" style="display:; width:100%" onchange="show_other(this)"');
 
       $rs_clinical = $base->dbQuery("SELECT display as val,code FROM mst_clinical_status_alergi");
@@ -978,6 +980,7 @@
 
 			$rs_procedure = $base->dbQuery("SELECT prosedur as val,code FROM mst_tdk_medis");
       $cbprocedure =  $rs_procedure->getMenu2('procedure','',true,false,0, 'id="procedure" class="textbox"');
+			*/
 
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 			$cek_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
@@ -1060,7 +1063,7 @@
 
         'PVSID'                           => $this->get_var('pvsid', 0, 'int'),
 
-
+				/*
         'cbreact' => $cbreact,
         'cbclinical' => $cbclinical,
         'cbverif' => $cbverif,
@@ -1071,6 +1074,7 @@
         'CB_HL7_LAB' => $cb_hl7_lab,
 
 				'cbprocedure' 										=> $cbprocedure,
+				*/
 				'DISPBPJS'	=> $disp_bpjs, 
         'SID'                             => MYSID
       ));
