@@ -2902,13 +2902,13 @@ class Report_rl_63 extends Modules
       foreach ($reasons as $reason => $label) {
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.referrer_dr = 'Keinginan Sendiri' THEN 1 END) AS non_rujukan_$label";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.referrer_dr <> 'Keinginan Sendiri' THEN 1 END) AS rujukan_$label";
-          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.reg_status='dead' AND b.js_kematian<>'doa' AND c.sex = 'm' THEN 1 END) AS mati_{$label}_laki";
-          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.reg_status='dead' AND b.js_kematian<>'doa' AND c.sex = 'f' THEN 1 END) AS mati_{$label}_perempuan";
-          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.js_kematian='doa' AND c.sex = 'm' THEN 1 END) AS doa_{$label}_laki";
-          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.js_kematian='doa' AND c.sex = 'f' THEN 1 END) AS doa_{$label}_perempuan";
-          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND b.reg_status='rujuk' THEN 1 END) AS dirujuk_$label";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.reg_status='dead' AND a.js_kematian is null AND c.sex = 'm' THEN 1 END) AS mati_{$label}_laki";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.reg_status='dead' AND a.js_kematian is null AND c.sex = 'f' THEN 1 END) AS mati_{$label}_perempuan";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.js_kematian='doa' AND c.sex = 'm' THEN 1 END) AS doa_{$label}_laki";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.js_kematian='doa' AND c.sex = 'f' THEN 1 END) AS doa_{$label}_perempuan";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.reg_status='rujuk' THEN 1 END) AS dirujuk_$label";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.reg_status='inpatient' THEN 1 END) AS ranap_$label";
-          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND (b.reg_status='sembuh' OR b.reg_status='pulang_paksa') THEN 1 END) AS sembuh_$label";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND (a.reg_status='sembuh' OR a.reg_status='pulang_paksa') THEN 1 END) AS sembuh_$label";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND lower(b.emg_type) = 'false emergency' THEN 1 END) AS false_emergency_$label";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.patient_luka is true AND c.sex = 'm' THEN 1 END) AS luka_{$label}_laki";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.patient_luka is true AND c.sex = 'f' THEN 1 END) AS luka_{$label}_perempuan";
