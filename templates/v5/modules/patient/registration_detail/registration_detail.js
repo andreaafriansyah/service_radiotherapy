@@ -38,6 +38,10 @@ var RegistrationDetail = {
       NewWindow('cetak.php?mod=patient_noheader&cmd=slip_dokter&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 600, 400, 'yes');
 		});
 
+		$(document).off('click', '#catatan_penting_reg').on('click', '#catatan_penting_reg', function(){
+      NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 600, 400, 'yes');
+    });
+
 		$(document).off('click', '#label_tracer').on('click', '#label_tracer', function(){
       NewWindow('cetak.php?mod=patient_printpopup&cmd=print_label_rm&pid='+_PID+'&regpid='+_REGPID+'&'+_SID, '', 600, 400, 'yes');
 		});
