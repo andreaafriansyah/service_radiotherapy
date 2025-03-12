@@ -6300,19 +6300,19 @@ class resep_pasien extends transaksi_farmasi
           }
           //E: antfarm_jkn
 
-          //(newJKNtaskid)
-          //Taskid 6 Pindah ke aksi "Resep sudah siap di ambil" pada plasma farmasi
-          /*
-          $petugas_id = $this->S['userdata']->pid;
-          $data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
-          $kode_update = 6; // akhir waktu tunggu farmasi/mulai waktu layan farmasi membuat obat
-          $ok_save_jkn = $jkn->sub_save_log_jkn_new($base, '', $kode_update, $data_req, $petugas_id, $regpid); // save lokal
-          if($ok_save_jkn){
-            if($jkn->sub_get_config_send_jkn($base,$kode_update)){ // Cek config pengiriman
-              $jkn->sub_send_log_jkn($base, '', $kode_update, $regpid); // Kirim taskid
-            }
-          }
-					*/
+					//B: mobile_jknv2_new (perngiriman taskid 6 (newJKNtaskid))
+					$kode_update = 6; // Sepakat acuan akhir waktu tunggu farmasi/mulai waktu layan farmasi membuat obat
+					$data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
+					$petugas_id = $this->S['userdata']->pid;
+					LoadClass('modules.webservice_jknv2');
+					$jkn = new webservice_jknv2($base);
+					$ok_save_jkn = $jkn->sub_save_log_jkn_new($base, '', $kode_update, $data_req, $petugas_id, $regpid); 
+					if($ok_save_jkn){
+						if($jkn->sub_get_config_send_jkn($base,$kode_update)){ // Cek config pengiriman
+							// $jkn->sub_send_log_jkn($base, '', $kode_update, $regpid); // Kirim taskid // pending pengiriman, kirim nanti di taskid 7
+						}
+					}
+					//E: mobile_jknv2_new (perngiriman taskid 6 (newJKNtaskid))
         }
         //E: mobile_jknv2_new
 				if($count_jumlah_obat == 0 && $this->get_var('md') != 'edit_resep'){

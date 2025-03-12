@@ -356,6 +356,7 @@ class ant_farmasi extends Modules
 			$regpid = $base->dbGetOne("SELECT noreg FROM transaksi WHERE norm = '{$pid}' and no_antrian = '".$no_antrian_new."'
 														AND date(create_time) = date('".date('d-m-Y')."')");
 			if ($regpid) {
+				/*
 				//B: mobile_jknv2_new (perngiriman taskid 6 (newJKNtaskid))
 				$kode_update = 6; // Sepakat acuan akhir waktu tunggu farmasi/mulai waktu layan farmasi membuat obat
 				$data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
@@ -369,6 +370,20 @@ class ant_farmasi extends Modules
 					}
 				}
 				//E: mobile_jknv2_new (perngiriman taskid 6 (newJKNtaskid))
+				*/
+				//B: mobile_jknv2_new (perngiriman taskid 7 (newJKNtaskid))
+				$kode_update = 7; // Sepakat acuan akhir waktu layan farmasi
+				$data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
+				$petugas_id = $this->S['userdata']->pid;
+				LoadClass('modules.webservice_jknv2');
+				$jkn = new webservice_jknv2($base);
+				$ok_save_jkn = $jkn->sub_save_log_jkn_new($base, '', $kode_update, $data_req, $petugas_id, $regpid); 
+				if($ok_save_jkn){
+					if($jkn->sub_get_config_send_jkn($base,$kode_update)){ // Cek config pengiriman
+						$jkn->sub_send_log_jkn($base, '', $kode_update, $regpid); // Kirim taskid
+					}
+				}
+				//E: mobile_jknv2_new (perngiriman taskid 7 (newJKNtaskid))
 
 				$peid = $base->dbGetOne("SELECT peid FROM regpatient WHERE regpid = ".$regpid);
 		    if ($peid != '' && $peid != null) {
@@ -434,6 +449,7 @@ class ant_farmasi extends Modules
           AND date(create_time) = date('".date('d-m-Y')."') ");
       }
 			if ($regpid) {
+				/*
 				//B: mobile_jknv2_new (perngiriman taskid 7 (newJKNtaskid))
 				$kode_update = 7; // Sepakat acuan akhir waktu layan farmasi
 				$data_req = array(); // DIkosongkan, pengambilan data di webservice_jknv2
@@ -447,6 +463,7 @@ class ant_farmasi extends Modules
 					}
 				}
 				//E: mobile_jknv2_new (perngiriman taskid 7 (newJKNtaskid))
+				*/
 			}
 		}
 
@@ -1417,8 +1434,8 @@ class ant_farmasi extends Modules
 		if($hcid!='') $addsql .= " AND g.hcid = $hcid ";
 		if($room!='') $addsql .= " AND g.room_prefix = '$room' ";
 
-    if ($jns_resep == -1) $addsql .= " AND h.type_data <> '3' AND h.is_nurse IS NOT TRUE";
-    else if ($jns_resep == -2) $addsql .= " AND h.type_data <> '3' AND h.is_nurse IS TRUE";
+    if ($jns_resep == -1) $addsql .= " AND h.type_data = '1' AND h.is_nurse IS NOT TRUE";
+    else if ($jns_resep == -2) $addsql .= " AND h.type_data = '3' AND h.is_nurse IS TRUE";
 		else if ($jns_resep != '') $addsql .= " AND h.jns_resep = $jns_resep ";
 
 		switch($firm) {
@@ -1443,8 +1460,8 @@ class ant_farmasi extends Modules
 				, MIN(f.bill_date) AS waktu_billing
 				, g.class_name, g.room_prefix
 				, (CASE
-					WHEN h.type_data <> '3' AND h.is_nurse IS NOT TRUE THEN 'UDD DOKTER'
-					WHEN h.type_data <> '3' AND h.is_nurse IS TRUE THEN 'ORDER PERAWAT'
+					WHEN h.type_data = '1' AND h.is_nurse IS NOT TRUE THEN 'UDD DOKTER'
+					WHEN h.type_data = '3' AND h.is_nurse IS TRUE THEN 'ORDER PERAWAT'
 					ELSE i.judul
 				END) AS judul
 			FROM transaksi a
@@ -1464,8 +1481,8 @@ class ant_farmasi extends Modules
 				, hitung_durasi_tera(a.tanggal, waktu_pemrosesan, 'id')
 				, COALESCE(d.ifirm_name, 'Umum'), a.waktu_selesai_jkn
 				, g.class_name, g.room_prefix, (CASE
-          WHEN h.type_data <> '3' AND h.is_nurse IS NOT TRUE THEN 'UDD DOKTER'
-          WHEN h.type_data <> '3' AND h.is_nurse IS TRUE THEN 'ORDER PERAWAT'
+          WHEN h.type_data = '1' AND h.is_nurse IS NOT TRUE THEN 'UDD DOKTER'
+          WHEN h.type_data = '3' AND h.is_nurse IS TRUE THEN 'ORDER PERAWAT'
           ELSE i.judul
         END)
 			ORDER BY a.tanggal DESC";
