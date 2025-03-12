@@ -1123,7 +1123,7 @@ class Report_rl_63 extends Modules
     }
     $tpl->defineDynamicBlock('row');
 
-    $month = $this->get_var('month', date('m'), 'int');
+    $month = $this->get_var('month', '', 'int');
     $year = $this->get_var('year', date('Y'), 'int');
 
     $dp = new dateparse;
@@ -1152,7 +1152,8 @@ class Report_rl_63 extends Modules
       $jenisKegiatan[] = $item;
       $dataMapping->movenext();
     }
-
+    $sql_where = '';
+    if ($month) $sql_where .= " AND date_part('month',a.tgl_tindakan) = '$month'";
     $rs = $base->dbQuery("SELECT distinct a.regpid,e.data_name as kegiatan,f.sex,(CASE WHEN g.data IS NULL THEN 'Luar Kota' ELSE 'Dalam Kota' END) AS kategori
                                       from patient_tindakan a 
                                       join regpatient b  on b.regpid = a.regpid 
@@ -1161,7 +1162,8 @@ class Report_rl_63 extends Modules
                                       join rl_data_mapping e on e.rdmid = d.rdmid
                                       join person f on f.pid = b.pid
                                       LEFT JOIN configs g ON g.confname = 'city' AND lower(f.kabupaten) LIKE '%' || lower(g.data) || '%'
-                                      where date_part('month',a.tgl_tindakan) = '$month' and  date_part('year',a.tgl_tindakan) = '$year'
+                                      where date_part('year',a.tgl_tindakan) = '$year' 
+                                      $sql_where
                                       ORDER BY a.regpid,e.data_name");
     $dataKunjungan = [];
     while(!$rs->EOF){
