@@ -1267,14 +1267,17 @@ class Report_rl_63 extends Modules
     }
     $tpl->defineDynamicBlock(['rowPersalinan','rowObstetri','rowAborsi','rowNonObstetri','rowIbuHamil']);
 
-    $month = $this->get_var('month', date('m'), 'int');
+    $month = $this->get_var('month', '', 'int');
     $year = $this->get_var('year', date('Y'), 'int');
 
     $dp = new dateparse;
-
+    
+    $arrmonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $tpl->assign([
       'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
       'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'bulan' => $arrmonths[$month - 1],
+      'tahun' => $year,
       'SID' => MYSID,
     ]);
 
@@ -1311,6 +1314,8 @@ class Report_rl_63 extends Modules
         return $item['is_header'] === 't' || empty($item['parent_id']);
     });
 
+    $sql_where = '';
+    if ($month) $sql_where .= " AND date_part('month',a.tgl_tindakan) = '$month' ";
     $rs = $base->dbQuery("SELECT c.ptlsid,a.ptid,a.regpid,a.tgl_tindakan,e.data_name as kegiatan
                                     ,b.referrer_dr
                                     ,(case when b.rdid in (1,2) then 't' end) as rs
@@ -1327,7 +1332,8 @@ class Report_rl_63 extends Modules
                                   join poly_tdk_list_sub c on c.ptiid = a.ptiid
                                   join rl_mapping_assign d on d.base_id = c.ptlsid and d.rtmid = 9
                                   join rl_data_mapping e on e.rdmid = d.rdmid
-                                  where date_part('month',a.tgl_tindakan) = '$month' and  date_part('year',a.tgl_tindakan) = '$year'");
+                                  where date_part('year',a.tgl_tindakan) = '$year' 
+                                  $sql_where");
     $i = 0;
     while (!$rs->EOF) {
         $dataPasien[$i++] = array_filter($rs->fields, function($key) {
