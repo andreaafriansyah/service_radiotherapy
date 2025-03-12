@@ -5141,33 +5141,39 @@ class kasir extends modules
     //jika dalam billnya terdapat bphid 16 (transaksi obat ruangan) maka 
     //update ke tabel transaksi > isshow_antrian > 't' (ini terkait diantrian farmasi yg muncul yg udah bayar)
     //update tgl 04-01-2013 by Anonymous :D
-    $cekbpid16 = $base->dbGetOne("SELECT COALESCE(count(bprid),0) FROM bill_patient_row WHERE bpid = $bpid AND bphid = 16");
+		$rs_reg = $base->dbQuery("SELECT is_inpatient, current_dept_nr FROM regpatient WHERE regpid = ".$regpid);
+		$is_inpatient = $rs_reg->fields['is_inpatient'];
+		$current_dept_nr = $rs_reg->fields['current_dept_nr'];
+		if ($is_inpatient == 't' || $current_dept_nr == 18) {
+			$cekbpid16 = 0;
+		} else {
+			$cekbpid16 = $base->dbGetOne("SELECT COALESCE(count(bprid),0) FROM bill_patient_row WHERE bpid = $bpid AND bphid = 16");
 
-    ## AMBIL FLAG ANTRIAN
-    # A => PASIEN UMUM
-    # B => PASIEN ASURANSI
-    # C => PASIEN BPJS
-    $ifirm_bpjsnya = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-		$arr_ifirm_bpjs     = explode(",",$ifirm_bpjsnya);
-    $ifirm_idnya   = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
+			## AMBIL FLAG ANTRIAN
+			# A => PASIEN UMUM
+			# B => PASIEN ASURANSI
+			# C => PASIEN BPJS
+			$ifirm_bpjsnya = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+			$arr_ifirm_bpjs     = explode(",",$ifirm_bpjsnya);
+			$ifirm_idnya   = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
 
-    // if($ifirm_idnya == $ifirm_bpjsnya)
-		if (in_array($ifirm_idnya,$arr_ifirm_bpjs))
-    {
-        $flag_antrian = 'C';
-    }
-    // elseif($ifirm_idnya!='' and $ifirm_idnya!=$ifirm_bpjsnya)
-    elseif($ifirm_idnya!='' and (!in_array($ifirm_idnya,$arr_ifirm_bpjs)))
-    {
-        $flag_antrian = 'B';
-    }
-    else
-    {
-        $flag_antrian = 'A';
-    }
+			// if($ifirm_idnya == $ifirm_bpjsnya)
+			if (in_array($ifirm_idnya,$arr_ifirm_bpjs))
+			{
+					$flag_antrian = 'C';
+			}
+			// elseif($ifirm_idnya!='' and $ifirm_idnya!=$ifirm_bpjsnya)
+			elseif($ifirm_idnya!='' and (!in_array($ifirm_idnya,$arr_ifirm_bpjs)))
+			{
+					$flag_antrian = 'B';
+			}
+			else
+			{
+					$flag_antrian = 'A';
+			}
 
-    # END AMBIL FLAG ANTRIAN
-
+			# END AMBIL FLAG ANTRIAN
+		}
 
     //if($_SESSION['userdata']->pid==1){
 		// if($cekbpid16>0 && ($ok) && $this->S['userdata']->is_admin != 't') // antfarm_jkn (aksi diganti saat simpan resep)
