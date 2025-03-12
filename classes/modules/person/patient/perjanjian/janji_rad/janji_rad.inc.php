@@ -101,9 +101,9 @@ class janji_rad extends patient
 		$sql = "SELECT a.* , a.pid_pasien AS pid, a.jk_pasien AS sex, c.name_real, d.name_real as user
 				FROM radiologi_order_mst_perj a
 				LEFT JOIN person c ON c.pid = a.tester_id
-				LEFT JOIN person d ON (a.create_id = d.pid)
+				LEFT JOIN person d ON (a.tester_id = d.pid)
 				WHERE DATE(a.tgl_order) BETWEEN DATE('$tgl1') AND DATE('$tgl2') {$cond}
-				ORDER BY create_time DESC";
+				ORDER BY a.tgl_order DESC";
 		$rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)
