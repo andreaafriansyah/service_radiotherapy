@@ -2909,7 +2909,7 @@ class Report_rl_63 extends Modules
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.reg_status='rujuk' THEN 1 END) AS dirujuk_$label";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.reg_status='inpatient' THEN 1 END) AS ranap_$label";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND (a.reg_status='sembuh' OR a.reg_status='pulang_paksa') THEN 1 END) AS sembuh_$label";
-          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND lower(b.emg_type) = 'false emergency' THEN 1 END) AS false_emergency_$label";
+          $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND lower(a.emg_type) = 'false emergency' THEN 1 END) AS false_emergency_$label";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.patient_luka is true AND c.sex = 'm' THEN 1 END) AS luka_{$label}_laki";
           $counts[] = "COUNT(CASE WHEN a.reg_reason = $reason AND a.patient_luka is true AND c.sex = 'f' THEN 1 END) AS luka_{$label}_perempuan";
       }
@@ -2936,8 +2936,43 @@ class Report_rl_63 extends Modules
       $total_doa_perempuan = 0;
       $total_luka_laki = 0;
       $total_luka_perempuan = 0;
+      $tot_bedah_rujuk = $tot_bedah_nonrujuk = $tot_bedah_rawat = $tot_bedah_dirujuk = $tot_bedah_pulang = $tot_bedah_mati_laki = $tot_bedah_mati_perempuan = $tot_bedah_doa_laki = $tot_bedah_doa_perempuan = $tot_bedah_luka_laki = $tot_bedah_luka_perempuan = $tot_bedah_false = 0;
+      $tot_nonbedah_rujuk = $tot_nonbedah_nonrujuk = $tot_nonbedah_rawat = $tot_nonbedah_dirujuk = $tot_nonbedah_pulang = $tot_nonbedah_mati_laki = $tot_nonbedah_mati_perempuan = $tot_nonbedah_doa_laki = $tot_nonbedah_doa_perempuan = $tot_nonbedah_luka_laki = $tot_nonbedah_luka_perempuan = $tot_nonbedah_false = 0;
+
+      $arrBedah = [7,8,9,10];
+      $arrNonBedah = [11,12,13,14];
 
       foreach ($reasons as $reason => $label) {
+          if(in_array($reason,$arrBedah)){
+            $tot_bedah_rujuk += $rs->fields["rujukan_$label"];
+            $tot_bedah_nonrujuk += $rs->fields["non_rujukan_$label"];
+            $tot_bedah_rawat += $rs->fields["ranap_$label"];
+            $tot_bedah_dirujuk += $rs->fields["dirujuk_$label"];
+            $tot_bedah_pulang += $rs->fields["sembuh_$label"];
+            $tot_bedah_mati_laki += $rs->fields["mati_{$label}_laki"];
+            $tot_bedah_mati_perempuan += $rs->fields["mati_{$label}_perempuan"];
+            $tot_bedah_doa_laki += $rs->fields["doa_{$label}_laki"];
+            $tot_bedah_doa_perempuan += $rs->fields["doa_{$label}_perempuan"];
+            $tot_bedah_luka_laki += $rs->fields["luka_{$label}_laki"];
+            $tot_bedah_luka_perempuan += $rs->fields["luka_{$label}_perempuan"];
+            $tot_bedah_false += $rs->fields["false_emergency_$label"];
+          }
+
+          if(in_array($reason,$arrNonBedah)){
+            $tot_nonbedah_rujuk += $rs->fields["rujukan_$label"];
+            $tot_nonbedah_nonrujuk += $rs->fields["non_rujukan_$label"];
+            $tot_nonbedah_rawat += $rs->fields["ranap_$label"];
+            $tot_nonbedah_dirujuk += $rs->fields["dirujuk_$label"];
+            $tot_nonbedah_pulang += $rs->fields["sembuh_$label"];
+            $tot_nonbedah_mati_laki += $rs->fields["mati_{$label}_laki"];
+            $tot_nonbedah_mati_perempuan += $rs->fields["mati_{$label}_perempuan"];
+            $tot_nonbedah_doa_laki += $rs->fields["doa_{$label}_laki"];
+            $tot_nonbedah_doa_perempuan += $rs->fields["doa_{$label}_perempuan"];
+            $tot_nonbedah_luka_laki += $rs->fields["luka_{$label}_laki"];
+            $tot_nonbedah_luka_perempuan += $rs->fields["luka_{$label}_perempuan"];
+            $tot_nonbedah_false += $rs->fields["false_emergency_$label"];
+          }
+
           $total_rujukan += $rs->fields["rujukan_$label"];
           $total_non_rujukan += $rs->fields["non_rujukan_$label"];
           $total_dirujuk += $rs->fields["dirujuk_$label"];
@@ -2951,6 +2986,8 @@ class Report_rl_63 extends Modules
           $total_luka_laki += $rs->fields["luka_{$label}_laki"];
           $total_luka_perempuan += $rs->fields["luka_{$label}_perempuan"];
       }
+
+      echo $tot_bedah_rujuk;
 
       $arrmonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       $tpl->assign([
@@ -2971,6 +3008,32 @@ class Report_rl_63 extends Modules
           'total_doa_perempuan' => $total_doa_perempuan,
           'total_luka_laki' => $total_luka_laki,
           'total_luka_perempuan' => $total_luka_perempuan,
+
+          'tot_bedah_rujuk' => $tot_bedah_rujuk,
+          'tot_bedah_nonrujuk' => $tot_bedah_nonrujuk,
+          'tot_bedah_rawat' => $tot_bedah_rawat,
+          'tot_bedah_dirujuk' => $tot_bedah_dirujuk,
+          'tot_bedah_pulang' => $tot_bedah_pulang,
+          'tot_bedah_mati_laki' => $tot_bedah_mati_laki,
+          'tot_bedah_mati_perempuan' => $tot_bedah_mati_perempuan,
+          'tot_bedah_doa_laki' => $tot_bedah_doa_laki,
+          'tot_bedah_doa_perempuan' => $tot_bedah_doa_perempuan,
+          'tot_bedah_luka_laki' => $tot_bedah_luka_laki,
+          'tot_bedah_luka_perempuan' => $tot_bedah_luka_perempuan,
+          'tot_bedah_false' => $tot_bedah_false,
+          
+          'tot_nonbedah_rujuk' => $tot_nonbedah_rujuk,
+          'tot_nonbedah_nonrujuk' => $tot_nonbedah_nonrujuk,
+          'tot_nonbedah_rawat' => $tot_nonbedah_rawat,
+          'tot_nonbedah_dirujuk' => $tot_nonbedah_dirujuk,
+          'tot_nonbedah_pulang' => $tot_nonbedah_pulang,
+          'tot_nonbedah_mati_laki' => $tot_nonbedah_mati_laki,
+          'tot_nonbedah_mati_perempuan' => $tot_nonbedah_mati_perempuan,
+          'tot_nonbedah_doa_laki' => $tot_nonbedah_doa_laki,
+          'tot_nonbedah_doa_perempuan' => $tot_nonbedah_doa_perempuan,
+          'tot_nonbedah_luka_laki' => $tot_nonbedah_luka_laki,
+          'tot_nonbedah_luka_perempuan' => $tot_nonbedah_luka_perempuan,
+          'tot_nonbedah_false' => $tot_nonbedah_false,
       ]);
 
       foreach ($reasons as $reason => $label) {
