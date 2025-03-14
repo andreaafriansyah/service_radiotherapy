@@ -2987,8 +2987,6 @@ class Report_rl_63 extends Modules
           $total_luka_perempuan += $rs->fields["luka_{$label}_perempuan"];
       }
 
-      echo $tot_bedah_rujuk;
-
       $arrmonths = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       $tpl->assign([
           'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
