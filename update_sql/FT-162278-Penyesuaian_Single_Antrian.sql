@@ -39,6 +39,7 @@ CREATE TABLE plasma_single_antrian_checkin (
 	psaid int4 NULL,
 	psalid int4 NULL,
 	regpid int4 NULL,
+	akktid int4 NULL,
 	single_antrian varchar NULL,
 	create_time timestamp DEFAULT now() NULL,
 	checkin_time timestamp DEFAULT now() NULL,
@@ -52,6 +53,7 @@ CREATE TABLE plasma_single_antrian_checkin (
 ALTER TABLE plasma_single_antrian_checkin ADD CONSTRAINT plasma_single_antrian_checkin_plasma_single_antrian_fk FOREIGN KEY (psaid) REFERENCES plasma_single_antrian(psaid);
 ALTER TABLE plasma_single_antrian_checkin ADD CONSTRAINT plasma_single_antrian_checkin_plasma_single_antrian_loket_fk FOREIGN KEY (psalid) REFERENCES plasma_single_antrian_loket(psalid);
 ALTER TABLE plasma_single_antrian_checkin ADD CONSTRAINT plasma_single_antrian_checkin_regpatient_fk FOREIGN KEY (regpid) REFERENCES regpatient(regpid);
+ALTER TABLE public.plasma_single_antrian_checkin ADD CONSTRAINT plasma_single_antrian_checkin_ant_klik_kiostombol_fk FOREIGN KEY (akktid) REFERENCES public.ant_klik_kiostombol(akktid);
 
 -- FUNCTION get_next_single_antrian
 CREATE OR REPLACE FUNCTION public.get_next_single_antrian(myifirm_id int4, myreg_date date)
