@@ -218,7 +218,7 @@
 					message = `Pembaruan Berhasil!`;
 					$('.row-psacid-'+psacid).removeClass('empty');
 				} else {
-					message = `Pembaruan Gagal!`;
+					message = res.message;
 				}
 			}).fail(function (res) {
 				success = false;
@@ -237,6 +237,7 @@
 			allowEscapeKey: true,
 			timer: 1000,
 		});
+		window.location.reload();
 	}
 </script>
 

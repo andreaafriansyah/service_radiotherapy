@@ -1501,13 +1501,14 @@ class plasma extends Modules
 			}
 
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
-			$sql = "SELECT a.*, COALESCE(c.name_real, b.nama_bebas) AS nama_pasien, (CASE
+			$sql = "SELECT a.*, COALESCE(c.name_real, b.nama_bebas, 'PASIEN OTC') AS nama_pasien, (CASE
+						WHEN b.regpid IS NULL THEN '-'
 						WHEN b.ifirm_id IS NULL THEN 'Tunai'
 						WHEN b.ifirm_id IS NOT NULL AND b.ifirm_id NOT IN ($ifirm_bpjs) THEN 'Asuransi/Perusahaan'
 						WHEN b.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS'
 					END) AS penjamin
 				FROM plasma_single_antrian_checkin a
-				INNER JOIN regpatient b ON a.regpid = b.regpid
+				LEFT JOIN regpatient b ON a.regpid = b.regpid
 				LEFT JOIN person c ON b.pid = c.pid AND c.pid <> 0
 				WHERE 1=1
 					-- AND date(a.create_time) = date(now())
@@ -1515,6 +1516,7 @@ class plasma extends Modules
 					AND a.psaid = {$psaid}
 					{$addSQL}
 				ORDER BY (CASE 
+					WHEN LEFT(a.single_antrian, 1) IN ('X') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('X') ORDER BY a.create_time) - 1.2 -- ganti antara 1.2 dan 0.2 untuk ubah rasio duluan
 					WHEN LEFT(a.single_antrian, 1) IN ('A','C') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('A','C') ORDER BY a.create_time) - 1.1 -- ganti antara 1.1 dan 0.1 untuk ubah rasio duluan
 					WHEN LEFT(a.single_antrian, 1) IN ('B') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('B') ORDER BY a.create_time)-1) / 3) -- ubah 3 untuk ganti rasio perbandingan
 				END)";
@@ -1555,16 +1557,26 @@ class plasma extends Modules
 
 			$psaid = $this->get_var('psaid', '', 'int');
 			$single_antrian = $this->get_var('single_antrian', '', 'txt');
-			$regpid = $base->dbGetOne("SELECT regpid FROM regpatient WHERE single_antrian = '$single_antrian' AND date(reg_date) = date(now()) LIMIT 1");
 
+			$regpid = $base->dbGetOne("SELECT regpid FROM regpatient WHERE single_antrian = '$single_antrian' AND date(reg_date) = date(now()) LIMIT 1");
 			if (empty($regpid)) {
-        die('Tidak Ditemukan Registrasi Hari Ini Dengan Nomor Antrian Tersebut!');
+				$kode = preg_replace('/\d+/', '', $single_antrian);
+				$ant = (int) preg_replace('/[^0-9]/', '', $single_antrian);
+				$akktid = $base->dbGetOne("SELECT akktid FROM ant_klik_kiostombol WHERE kode = '$kode' AND count = $ant AND date(create_time) = date(now()) LIMIT 1");
 			}
 
-			$other_data = $this->sub_checkin_rule($base, $psaid, $regpid); // gak jadi pake rule :'(
+			if (empty($regpid)) {
+				if (empty($akktid)) {
+					die('Tidak Ditemukan Antrian Ataupun Registrasi Hari Ini Dengan Nomor Antrian Tersebut!');
+				}
+			} else {
+				$checkin_rule = $this->sub_checkin_rule($base, $psaid, $regpid);
+				if ($checkin_rule['success']) $other_data = $checkin_rule['other_data'];
+			}
 
 			$record = array(
 				'regpid' => $regpid,
+				'akktid' => $akktid,
 				'psaid' => $psaid,
 				'single_antrian' => $single_antrian,
 				'create_time' => 'now()',
@@ -1595,9 +1607,14 @@ class plasma extends Modules
 			die();
 		} /*}}}*/
 
-		function sub_checkin_rule ($base, $psaid, $regpid, $die_response = false) /*{{{*/
+		function sub_checkin_rule ($base, $psaid, $regpid) /*{{{*/
 		{
 			$other_data = null;
+			$response = array(
+				'success' => false,
+				'message' => null,
+				'other_data' => $other_data,
+			);
 			$did = $base->dbGetOne("SELECT did FROM plasma_single_antrian WHERE psaid = $psaid");
 
 			if ($did == 57) {
@@ -1611,13 +1628,13 @@ class plasma extends Modules
 					LIMIT 1");
 
 				if ($trans_obat == '2') {
-					if ($die_response) die('Status Resep Belum Dikonfirmasi, Silahkan Lanjutkan ke Bagian Kasir!');
-					return null;
+					$response['message'] = 'Status Resep Belum Dikonfirmasi, Silahkan Lanjutkan ke Bagian Kasir!';
+					return $response;
 				}
 
 				if (empty($trans_obat)) {
-					if ($die_response) die('Tidak Ditemukan Resep yang Perlu Ditunggu!');
-					return null;
+					$response['message'] = 'Tidak Ditemukan Resep yang Perlu Ditunggu!';
+					return $response;
 				}
 
 				$other_data = $trans_obat;
@@ -1665,24 +1682,26 @@ class plasma extends Modules
 				}
 
 				if ($bill_id == '2') {
-					if ($die_response) die('Status Order '.$order_txt.' Belum Dikonfirmasi Kasir/UPJ!');
-					return null;
+					$response['message'] = 'Status Order '.$order_txt.' Belum Dikonfirmasi Kasir/UPJ!';
+					return $response;
 				}
 
 				if ($bill_id == '1') {
-					if ($die_response) die('Status Order '.$order_txt.' Belum Dibayar, Silahkan Konfirmasi Ke Bagian Kasir!');
-					return null;
+					$response['message'] = 'Status Order '.$order_txt.' Belum Dibayar, Silahkan Konfirmasi Ke Bagian Kasir!';
+					return $response;
 				}
 
 				if (empty($bill_id)) {
-					if ($die_response) die('Tidak Ditemukan Order '.$order_txt.' yang Perlu Ditunggu!');
-					return null;
+					$response['message'] = 'Tidak Ditemukan Order '.$order_txt.' yang Perlu Ditunggu!';
+					return $response;
 				}
 
 				$other_data = $bill_id;
 			}
 
-			return $other_data;
+			$response['success'] = true;
+			$response['other_data'] = $other_data;
+			return $response;
 		} /*}}}*/
 
 		function sub_act_loket_single_antrian ($base) /*{{{*/
@@ -1825,15 +1844,24 @@ class plasma extends Modules
 			$base->db->beginTrans();
 
 			$rs = $base->db->Execute("SELECT * FROM plasma_single_antrian_checkin WHERE psacid = ?", array($psacid));
+			$single_antrian = $rs->fields['single_antrian'];
+			$akktid = $rs->fields['akktid'];
 			$regpid = $rs->fields['regpid'];
 			$psaid = $rs->fields['psaid'];
 			$rs->fields['other_data'] = json_decode($rs->fields['other_data'], true);
 			if (!$rs->fields['other_data']) $rs->fields['other_data'] = [];
-			$other_data = $this->sub_checkin_rule($base, $psaid, $regpid, true);
+
+			if (empty($regpid)) {
+				$regpid = $base->dbGetOne("SELECT regpid FROM regpatient WHERE single_antrian = '$single_antrian' AND date(reg_date) = date(now()) LIMIT 1");
+			}
+
+			$checkin_rule = $this->sub_checkin_rule($base, $psaid, $regpid, true);
+			if ($checkin_rule['success']) $other_data = $checkin_rule['other_data'];
 			$other_data = json_decode($other_data, true);
 			$other_data = array_merge(array_merge($rs->fields['other_data'], $other_data));
 
 			$record = array();
+			$record['regpid'] = $regpid;
 			$record['other_data'] = json_encode($other_data);
 			$sql = $base->db->GetUpdateSQL($rs, $record);
 			$ok = $base->db->Execute($sql, array($psacid));
@@ -1851,8 +1879,8 @@ class plasma extends Modules
 			header('Content-Type: application/json');
 			http_response_code($ok ? 200 : 400);
       echo json_encode(array(
-        'success' => (bool) $ok,
-        'message' => $ok ? 'Ok' : 'Error',
+        'success' => $ok && $checkin_rule['success'],
+        'message' => $ok && $checkin_rule['success'] ? 'Ok' : ($checkin_rule['message'] ?: 'Error'),
       ));
 			die();
 		} /*}}}*/
