@@ -1225,7 +1225,7 @@ class Report_rl_63 extends Modules
       $tpl->parseConcatDynamic('row'); 
     }
 
-    $total = '<tr class="bg-color-bluelight">
+    $total = '<tr class="bg-color-bluelight" style="font-weight:bold;">
                   <td>99</td>
                   <td>Total</td>
                   <td align="center">'.$totalSub['m']['Dalam Kota'].'</td>
