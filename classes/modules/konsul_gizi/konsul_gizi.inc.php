@@ -5284,7 +5284,7 @@ else
 	function sub_list_etiket_gizi_ranap($base) /*{{{*/
 	{
 		//die();
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$dt = new dateparse;
 		$tpl = $base->_get_tpl('list_etiket_gizi_ranap_new2.html');
 
@@ -5753,6 +5753,12 @@ else
 					$stat = '';
 				}
 
+
+				$skor_gizi = $base->dbgetone("SELECT data_json::json->>'total_nilai' AS total_nilai
+FROM askep_data_list
+WHERE regpid = ".$rs->fields['regpid']."
+  AND (alid = 456 OR alid = 475 OR alid = 474)");
+
 				//NEW RHX GIZI
 				//$age = $base->dbgetone("SELECT  AGE(DATE('now()'), DATE(date_birth)) as age FROM person WHERE pid =".$rs->fields['pid']);	
 				$age = $base->dbgetone("SELECT get_age_tera(date_birth) as age FROM person WHERE pid =".$rs->fields['pid']);
@@ -5774,6 +5780,7 @@ else
 					'VDIAG'     => $det_makanan->fields['diagnosa'],
 					'VKET'     => nl2br($det_makanan->fields['keterangan']),
 					'VSTATUS' => $stat,
+					'VSKORGIZI' => $skor_gizi,
 
 					'VNO'			=> $vno++,
 					'VKELAS'    	=> $rs->fields['class_name'],
