@@ -4374,14 +4374,14 @@ echo '</pre>';
 
 					$vhdr_name = "<tr>
 									<!--td colspan='5'><b>".strtoupper($base->getLang($rs->fields['hdrname']))." :</b></td-->
-									<td style='font-size:9px !important' colspan='".$colspan_subtotal."'><b>".strtoupper($this->getLang($rs->fields['hdrname'], $language))." :</b></td>
+									<td style='font-size:12px !important' colspan='".$colspan_subtotal."'><b>".strtoupper($this->getLang($rs->fields['hdrname'], $language))." :</b></td>
 									<td align='right'><b style='{DISP_NILAIREKAP}'>".$this->_get_format_money_new($nilai2)."</b></td>
 								</tr>";
 
 					if ($no != 1)
 					{
 						$sub_tot = "<tr style='$disp_subtot;'>
-										<td style='font-size:9px !important' colspan='".$colspan_subtotal."' align='right'><b><i>".$base->getLang("Subtotal")." :</i></b></td>
+										<td style='font-size:12px !important' colspan='".$colspan_subtotal."' align='right'><b><i>".$base->getLang("Subtotal")." :</i></b></td>
 										<td align='right' style='border-top: 1px solid #000;'><b>".$this->_get_format_money_new($tot_per_bphid)."</b></td>
 									</tr>";
 
@@ -4647,7 +4647,7 @@ echo '</pre>';
 			}
 
 			$vtot_per_bphid  = "<tr style='$disp_subtot'>
-									<td style='font-size:9px !important' colspan='".$colspan_subtotal."' align='right'><b><i>".$base->getLang("Subtotal")." :</i></b></td>
+									<td style='font-size:12px !important' colspan='".$colspan_subtotal."' align='right'><b><i>".$base->getLang("Subtotal")." :</i></b></td>
 									<td align='right' style='border-top: 1px solid #000;'><b>".$this->_get_format_money_new($tot_per_bphid)."</b></td>
 								</tr>";
 
