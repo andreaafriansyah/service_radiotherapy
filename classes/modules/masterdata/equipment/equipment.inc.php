@@ -560,9 +560,9 @@ class Equipment extends MasterData
 		
 		// bahp
 		$coa->movefirst();	
-        $coabahpin = $coa->getMenu2("coaid_sales_bahp_in",$rs->fields['coaid_sales_bahp_in'],false,false,0,'class="textbox"');
+        $coabahpin = $coa->getMenu2("coaid_sales_bahp_in",$rs->fields['coaid_sales_bahp_in'],true,false,0,'class="textbox"');
 		$coa->movefirst();	
-        $coabahpout = $coa->getMenu2("coaid_sales_bahp_out",$rs->fields['coaid_sales_bahp_out'],false,false,0,'class="textbox"');
+        $coabahpout = $coa->getMenu2("coaid_sales_bahp_out",$rs->fields['coaid_sales_bahp_out'],true,false,0,'class="textbox"');
 		
 		// other
 		$coa->movefirst();	
