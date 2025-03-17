@@ -68,7 +68,7 @@ class report_perjanjian extends report
       }
     }
 
-    $rs = $base->dbQuery("SELECT a.pid,a.nama,a.tgl_janji,a.delete_time as tgl_batal,c.name_short as dept,b.name_real as dokter,a.alasan,(CASE WHEN a.pid = 0 THEN a.nama ELSE d.name_real END) as user,a.alasan
+    $rs = $base->dbQuery("SELECT a.pid,a.nama,a.tgl_janji,a.delete_time as tgl_batal,c.name_short as dept,b.name_real as dokter,a.alasan,(CASE WHEN a.pid = 0 THEN a.nama ELSE d.name_real END) as user,a.delete_note as alasan
                           FROM perjanjian_for_backup a
                           LEFT JOIN person b ON b.pid = a.doctor_id
                           LEFT JOIN department c ON c.did = a.did
