@@ -3002,14 +3002,15 @@ class kasir_laporan extends kasir
 			$add_sql_1 .= " AND 1=2";
 		}
 
-		$sql    ="SELECT format_rm(xa.pid) AS norm, xa.no_reg, to_char(xa.reg_date, 'DD-MM-YYYY') AS reg_date,
-				xb.name_real AS nama_pasien, xe.paket_nama, COALESCE(SUM(x.harga_detail), 0) AS tot_detail_paket,
-				COALESCE(xi.amount + xi.potongan, 0) AS bill_paket, xf.ifirm_name, json_agg(xh ORDER BY xh.prdid, xh.id) AS detail_paket
+		$sql    ="SELECT format_rm(x.pid) AS norm, x.no_reg, to_char(x.reg_date, 'DD-MM-YYYY') AS reg_date,
+				x.nama_pasien, x.paket_nama, COALESCE(SUM(x.harga_detail), 0) AS tot_detail_paket,
+				COALESCE(xi.amount + xi.potongan, 0) AS bill_paket, x.ifirm_name, json_agg(xh ORDER BY xh.prdid, xh.id) AS detail_paket
 			FROM (
 				SELECT b.bprid AS id, a.regpid, b.description, e.item_text, d.paket_nama, b.cost_dr AS beban_jasa, b.doctor_id, b.ppid, b.bill_id,
 					COALESCE(b.sales_rs + b.cost_dr, 0) AS billed, COALESCE(e.sales_rs + e.cost_dr, 0) AS harga_detail, b.numcount,
 					b.bphid, b.bphid_type, h.name_real AS nama_dokter, e.prdid,
-					get_bill_price_braw(b.bphid, b.bill_id, COALESCE(f.hcid,0), b.description, a.ifirm_id, b.bphid_type, 1, a.fgid, NOW()::TIMESTAMP, NULL::INTEGER) AS std
+					get_bill_price_braw(b.bphid, b.bill_id, COALESCE(f.hcid,0), b.description, a.ifirm_id, b.bphid_type, 1, a.fgid, NOW()::TIMESTAMP, NULL::INTEGER) AS std,
+					a.pid, a.no_reg, a.reg_date, a.ifirm_id, g.name_real AS nama_pasien, i.ifirm_name
 				FROM regpatient a
 				INNER JOIN bill_patient_row b ON a.regpid = b.regpid AND b.ppid IS NOT NULL
 				INNER JOIN paket_pasien c ON a.regpid = c.regpid AND b.ppid = c.ppid
@@ -3018,17 +3019,20 @@ class kasir_laporan extends kasir
 				LEFT JOIN vhotel_allbed f ON a.current_bed_nr = f.hbid
 				INNER JOIN person g ON a.pid = g.pid
 				INNER JOIN person h ON b.doctor_id = h.pid
+				LEFT JOIN insurance_firm i ON a.ifirm_id = i.ifirm_id
 				WHERE 1=1 $add_sql $add_sql_1
 				UNION ALL
 				SELECT NULL AS id, a.regpid, NULL AS description, e.item_text, d.paket_nama, NULL AS beban_jasa, NULL AS doctor_id, c.ppid,
 					NULL AS bill_id, 0 AS billed, COALESCE(e.sales_rs + e.cost_dr, 0) AS harga_detail, 0 AS numcount, e.bphid, NULL AS bphid_type,
-					NULL AS nama_dokter, e.prdid, 0 AS std
+					NULL AS nama_dokter, e.prdid, 0 AS std,
+					a.pid, a.no_reg, a.reg_date, a.ifirm_id, g.name_real AS nama_pasien, i.ifirm_name
 				FROM regpatient a
 				INNER JOIN paket_pasien c ON a.regpid = c.regpid
 				INNER JOIN paket_rawat d ON c.prid = d.prid
 				INNER JOIN paket_rawat_detail e ON d.prid = e.prid
 				LEFT JOIN bill_patient_row b ON a.regpid = b.regpid AND c.ppid = b.ppid AND e.item_id = b.base_id
 				INNER JOIN person g ON a.pid = g.pid
+				LEFT JOIN insurance_firm i ON a.ifirm_id = i.ifirm_id
 				WHERE 1=1
 					AND b.bprid IS NULL
 					$add_sql $add_sql_2
@@ -3042,7 +3046,7 @@ class kasir_laporan extends kasir
 				SELECT x.*
 			) xh ON TRUE
 			LEFT JOIN bill_patient_row xi ON xa.regpid = xi.regpid AND x.ppid = xi.bill_id AND xi.bphid = 31
-			GROUP BY xa.regpid, xb.pid, xd.ppid, xe.prid, xf.ifirm_id, xi.bprid";
+			GROUP BY xi.bprid, x.regpid, x.pid, x.no_reg, x.reg_date, x.nama_pasien, x.ifirm_name, x.paket_nama";
 
 			$rs = $base->dbquery($sql); #no paging
 
