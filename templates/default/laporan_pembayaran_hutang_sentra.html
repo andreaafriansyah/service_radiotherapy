@@ -1,0 +1,118 @@
+<!-- start: laporan_pembayaran_hutang.html -->
+<script>
+	function PrintHandler(mode) {
+		let url = new URLSearchParams($('#forms').serialize());
+		url.set('mod', 'finance_ap_report_noheader');
+		url.set(mode, 't');
+		if (mode == 'prn') {
+			popFullScreen('cetak.php?'+url.toString());
+		} else {
+			window.open('cetak.php?'+url.toString());
+		}
+	}
+</script>
+<div class="general-container">
+	<form method="GET" class="forms" id="forms">
+		<input type="hidden" name="mod" value="finance_ap_report" />
+		<input type="hidden" name="cmd" value="laporan_pembayaran_sentra" />
+		<header>Filter</header>
+
+		<div class="padding-10 form-bg">
+			<fieldset class="fth">
+				<div>
+					<label class="float-fix">{{Periode Pembayaran}}</label>
+					<input class="float" style="width: 30%;" id="sdate" type="text" readonly="" size="12" value="{SDATE}" name="sdate">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('sdate', 'dd-mm-y')"></span>
+					<span class="float" style="margin: 5px 10px;">{{s/d}}</span>
+					<input class="float" style="width: 30%;" id="edate" type="text" readonly="" size="12" value="{EDATE}" name="edate">
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('edate', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>NO AP</label>
+					<input name="apcode" type="text" value="{APCODE}"/>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>SUPPLIER</label>
+					{VSUPP}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>PAYP</label>
+					<input name="payp" type="text" value="{PAYP}"/>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="btnp" id="btnp" value="Print" onclick="PrintHandler('prn');" />
+				<input class="btn btn-default" type="button" name="btne" id="btne" value="Ekspor Ke Excel" onclick="PrintHandler('exc');" />
+			</div>
+			<input class="btn btn-primary" type="submit" name="act" id="act" value="Cari"/>
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp">
+		<div class="header">{TITLE} - {SUB_TITLE}</div>
+		<thead>
+			<tr>
+				<th valign="top" class="subhead">No</th>
+				<th valign="top" class="subhead">No GRN</th>
+				<th valign="top" class="subhead">No Invoice </th>
+				<th valign="top" class="subhead">APP DATE</th>
+				<th valign="top" class="subhead">NO APP</th>
+				<th valign="top" class="subhead">{SUPPLIER}</th>
+				<th valign="top" class="subhead">{BANK}</th>
+				<th valign="top" class="subhead">{TGL_VOUCHER}</th>
+				<th valign="top" class="subhead">PAYP</th>
+				<th valign="top" class="subhead">Lama Bayar</th>
+				<th valign="top" class="subhead">{NO_VOUCHER}</th>
+				<th valign="top" class="subhead">Saldo Awal</th>
+				<th valign="top" class="subhead">{PEMBAYARAN}</th>
+				<th valign="top" class="subhead">Sisa</th>
+				<!--
+				<th valign="top" class="subhead">{PPN}</th>
+				<th valign="top" class="subhead">{PPH}</th>
+				<th valign="top" class="subhead">{TOTAL}</th>
+				-->
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{TITLE_PEMBAYARAN}
+			<tr style="display:{none_title};">
+				<td valign="top" class="subhead">{VNO}</td>
+				<td valign="top" class="subhead">{VNO_GRN}</td>
+				<td valign="top" class="subhead">{VNO_VOUCHER}</td>
+				<td valign="top" class="subhead">{VAP_DATE}</td>
+				<td valign="top" class="subhead">{VAP_CODE}</td>
+				<td valign="top" class="subhead">{VSUPPLIER}</td>
+				<td valign="top" class="subhead">{VBANK}</td>
+				<td valign="top" class="subhead" >{VTGL_VOUCHER}</td>
+				<td valign="top" class="subhead">{VPAYP}</td>
+				<td align="center" valign="top" class="subhead">{VLAMA_BAYAR}</td>
+				<td valign="top" class="subhead" align='center'>{VNO_INV}</td>
+				<td align="right" valign="top" class="subhead">{VSALDO_AWAL}</td>
+				<td align="right" valign="top" class="subhead">{VPEMBAYARAN}</td>
+				<td align="right" valign="top" class="subhead">{VSISA}</td>
+				<!--
+				<td align="right" valign="top" class="subhead">{VPPN}</td>
+				<td align="right" valign="top" class="subhead">{VPPH}</td>
+				<td align="right" valign="top" class="subhead">{VTOTAL}</td>
+				-->
+			</tr>
+			{SUBTOTAL}
+			<!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+			<tr>
+				<td colspan="16" valign="top" class="paging">{PREVNEXT}</td>
+			</tr>
+    </tfoot>
+	</table>
+</div>
+<!-- end: laporan_pembayaran_hutang.html -->
