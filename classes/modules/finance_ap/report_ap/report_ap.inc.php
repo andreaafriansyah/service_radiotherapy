@@ -1847,7 +1847,7 @@ class report_ap extends finance_ap
 				'VSALDO_AWAL'	=> $this->format_money($base, $rs->fields['saldo_awal']),
 				'VSISA'	=> $this->format_money($base, $rs->fields['sisa']),
 				'VSUPPLIER'	=> $rs->fields['nama_supp'],
-				'VBANK'	=> $rs->fields['bank'],
+				'VBANK'	=> $rs->fields['coname'],
 				'VTGL_VOUCHER' => $rs->fields['tgl_voucher'],
 				'VPAYP'	=> $rs->fields['reff_code'],
 				'VLAMA_BAYAR'	=> $rs->fields['lama_bayar'],
