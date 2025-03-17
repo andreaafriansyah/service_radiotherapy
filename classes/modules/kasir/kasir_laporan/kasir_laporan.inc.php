@@ -3037,15 +3037,10 @@ class kasir_laporan extends kasir
 					AND b.bprid IS NULL
 					$add_sql $add_sql_2
 			) x
-			INNER JOIN regpatient xa ON x.regpid = xa.regpid
-			INNER JOIN person xb ON xa.pid = xb.pid
-			INNER JOIN paket_pasien xd ON x.ppid = xd.ppid
-			INNER JOIN paket_rawat xe ON xd.prid = xe.prid
-			LEFT JOIN insurance_firm xf ON xa.ifirm_id = xf.ifirm_id
 			INNER JOIN LATERAL (
 				SELECT x.*
 			) xh ON TRUE
-			LEFT JOIN bill_patient_row xi ON xa.regpid = xi.regpid AND x.ppid = xi.bill_id AND xi.bphid = 31
+			LEFT JOIN bill_patient_row xi ON x.regpid = xi.regpid AND x.ppid = xi.bill_id AND xi.bphid = 31
 			GROUP BY xi.bprid, x.regpid, x.pid, x.no_reg, x.reg_date, x.nama_pasien, x.ifirm_name, x.paket_nama";
 
 			$rs = $base->dbquery($sql); #no paging
