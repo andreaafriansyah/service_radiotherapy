@@ -1348,102 +1348,135 @@ class Report_rl_63 extends Modules
     $data = '';
     $no = 1;
     foreach ($dataKegiatan as $key => $kegiatan) {
-      if($kegiatan['is_header'] == 't'){
-        $data .= "<tr>
-                    <td align='center' style='font-weight:bold;'>".$no."</td>
-                    <td style='font-weight:bold;'>".$kegiatan['data_name']."</td>
-                    <td colspan='14' class='bg-color-bluelight' style='font-weight:bold;'></td>
-                  </tr>";
-        $subno = 1;
-        foreach ($kegiatan['children'] as $child) {
-          $ptlsid = $child['ptlsid'];
+      if ($kegiatan['is_header'] == 't') {
+          $jml_rs = $jml_bidan = $jml_puskesmas = $jml_faskes_lain = $jml_rujuk_mati = 0;
+          $jml_non_medis = $jml_non_medis_mati = 0;
+          $jml_non_rujuk = $jml_non_rujuk_mati = 0;
+          foreach ($kegiatan['children'] as $child) {
+              $ptlsid = $child['ptlsid'];
+              foreach ($dataPasien as $k => $v) {
+                  if (in_array($v['ptlsid'], $ptlsid)) {
+                      if ($v['rs'] == 't') $jml_rs++;
+                      if ($v['bidan'] == 't') $jml_bidan++;
+                      if ($v['puskesmas'] == 't') $jml_puskesmas++;
+                      if ($v['faskes_lain'] == 't') $jml_faskes_lain++;
+                      if ($v['rujuk_mati'] == 't') $jml_rujuk_mati++;
+                      if ($v['non_medis'] == 't') $jml_non_medis++;
+                      if ($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
+                      if ($v['non_rujuk'] == 't') $jml_non_rujuk++;
+                      if ($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
+                  }
+              }
+          }
+  
+          $data .= "<tr class='bg-color-bluelight'>
+                      <td align='center' style='font-weight:bold;'>{$no}</td>
+                      <td style='font-weight:bold;'>{$kegiatan['data_name']}</td>
+                      <td align='center' style='font-weight:bold;'>{$jml_rs}</td>
+                      <td align='center' style='font-weight:bold;'>{$jml_bidan}</td>
+                      <td align='center' style='font-weight:bold;'>{$jml_puskesmas}</td>
+                      <td align='center' style='font-weight:bold;'>{$jml_faskes_lain}</td>
+                      <td align='center' class='bg-color-bluelight' style='font-weight:bold;'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
+                      <td align='center' style='font-weight:bold;'>{$jml_rujuk_mati}</td>
+                      <td align='center' class='bg-color-bluelight' style='font-weight:bold;'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
+                      <td align='center' style='font-weight:bold;'>".($jml_non_medis - $jml_non_medis_mati)."</td>
+                      <td align='center' style='font-weight:bold;'>{$jml_non_medis_mati}</td>
+                      <td align='center' class='bg-color-bluelight' style='font-weight:bold;'>{$jml_non_medis}</td>
+                      <td align='center' style='font-weight:bold;'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
+                      <td align='center' style='font-weight:bold;'>{$jml_non_rujuk_mati}</td>
+                      <td align='center' class='bg-color-bluelight' style='font-weight:bold;'>{$jml_non_rujuk}</td>
+                      <td align='center' style='font-weight:bold;'>0</td>
+                    </tr>";
+          $subno = 1;
+          foreach ($kegiatan['children'] as $child) {
+              $ptlsid = $child['ptlsid'];
+              $jml_rs = $jml_bidan = $jml_puskesmas = $jml_faskes_lain = $jml_rujuk_mati = 0;
+              $jml_non_medis = $jml_non_medis_mati = 0;
+              $jml_non_rujuk = $jml_non_rujuk_mati = 0;
+              foreach ($dataPasien as $k => $v) {
+                  if (in_array($v['ptlsid'], $ptlsid)) {
+                      if ($v['rs'] == 't') $jml_rs++;
+                      if ($v['bidan'] == 't') $jml_bidan++;
+                      if ($v['puskesmas'] == 't') $jml_puskesmas++;
+                      if ($v['faskes_lain'] == 't') $jml_faskes_lain++;
+                      if ($v['rujuk_mati'] == 't') $jml_rujuk_mati++;
+                      if ($v['non_medis'] == 't') $jml_non_medis++;
+                      if ($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
+                      if ($v['non_rujuk'] == 't') $jml_non_rujuk++;
+                      if ($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
+                  }
+              }
+  
+              $data .= "<tr>
+                          <td align='center'>{$no}.{$subno}</td>
+                          <td>{$child['data_name']}</td>
+                          <td align='center'>{$jml_rs}</td>
+                          <td align='center'>{$jml_bidan}</td>
+                          <td align='center'>{$jml_puskesmas}</td>
+                          <td align='center'>{$jml_faskes_lain}</td>
+                          <td align='center' class='bg-color-bluelight'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
+                          <td align='center'>{$jml_rujuk_mati}</td>
+                          <td align='center' class='bg-color-bluelight'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
+                          <td align='center'>".($jml_non_medis - $jml_non_medis_mati)."</td>
+                          <td align='center'>{$jml_non_medis_mati}</td>
+                          <td align='center' class='bg-color-bluelight'>{$jml_non_medis}</td>
+                          <td align='center'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
+                          <td align='center'>{$jml_non_rujuk_mati}</td>
+                          <td align='center' class='bg-color-bluelight'>{$jml_non_rujuk}</td>
+                          <td align='center'>0</td>
+                        </tr>";
+              $subno++;
+          }
+      } else {
+          $ptlsid = $kegiatan['ptlsid'];
           $jml_rs = $jml_bidan = $jml_puskesmas = $jml_faskes_lain = $jml_rujuk_mati = 0;
           $jml_non_medis = $jml_non_medis_mati = 0;
           $jml_non_rujuk = $jml_non_rujuk_mati = 0;
           foreach ($dataPasien as $k => $v) {
-            if (in_array($v['ptlsid'], $ptlsid)) {
-                if($v['rs'] == 't') $jml_rs++;
-                if($v['bidan'] == 't') $jml_bidan++;
-                if($v['puskesmas'] == 't') $jml_puskesmas++;
-                if($v['faskes_lain'] == 't') $jml_faskes_lain++;
-                if($v['rujuk_mati'] == 't') $jml_rujuk_mati++;
-                if($v['non_medis'] == 't') $jml_non_medis++;
-                if($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
-                if($v['non_rujuk'] == 't') $jml_non_rujuk++;
-                if($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
-            }
-          }          
-
+              if (in_array($v['ptlsid'], $ptlsid)) {
+                  if ($v['rs'] == 't') $jml_rs++;
+                  if ($v['bidan'] == 't') $jml_bidan++;
+                  if ($v['puskesmas'] == 't') $jml_puskesmas++;
+                  if ($v['faskes_lain'] == 't') $jml_faskes_lain++;
+                  if ($v['rujuk_mati'] == 't') $jml_rujuk_mati++;
+                  if ($v['non_medis'] == 't') $jml_non_medis++;
+                  if ($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
+                  if ($v['non_rujuk'] == 't') $jml_non_rujuk++;
+                  if ($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
+              }
+          }
+  
+          $bgHitam = '';
+          $bgHitamRujuk = '';
+          if ($kegiatan['data_name'] == 'Pemberian Buku KIA pada Ibu Hamil' || $kegiatan['data_name'] == 'Ibu Nifas mendapat vitamin A') {
+              $bgHitam = 'black-cell';
+          }
+  
+          if ($kegiatan['data_name'] == 'Pemberian Buku KIA pada Ibu Hamil') {
+              $bgHitamRujuk = 'black-cell';
+          }
+  
           $data .= "<tr>
-                      <td align='center'>".$no.".".$subno."</td>
-                      <td>".$child['data_name']."</td>
-                      <td align='center'>".$jml_rs."</td>
-                      <td align='center'>".$jml_bidan."</td>
-                      <td align='center'>".$jml_puskesmas."</td>
-                      <td align='center'>".$jml_faskes_lain."</td>
+                      <td align='center'>{$no}</td>
+                      <td>{$kegiatan['data_name']}</td>
+                      <td align='center'>{$jml_rs}</td>
+                      <td align='center'>{$jml_bidan}</td>
+                      <td align='center'>{$jml_puskesmas}</td>
+                      <td align='center'>{$jml_faskes_lain}</td>
                       <td align='center' class='bg-color-bluelight'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
-                      <td align='center'>".$jml_rujuk_mati."</td>
+                      <td align='center' class='{$bgHitam}'>{$jml_rujuk_mati}</td>
                       <td align='center' class='bg-color-bluelight'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
                       <td align='center'>".($jml_non_medis - $jml_non_medis_mati)."</td>
-                      <td align='center'>".$jml_non_medis_mati."</td>
-                      <td align='center' class='bg-color-bluelight'>".$jml_non_medis."</td>
+                      <td align='center' class='{$bgHitam}'>{$jml_non_medis_mati}</td>
+                      <td align='center' class='bg-color-bluelight'>{$jml_non_medis}</td>
                       <td align='center'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
-                      <td align='center'>".$jml_non_rujuk_mati."</td>
-                      <td align='center' class='bg-color-bluelight'>".$jml_non_rujuk."</td>
-                      <td align='center'>0</td>
+                      <td align='center' class='{$bgHitam}'>{$jml_non_rujuk_mati}</td>
+                      <td align='center' class='bg-color-bluelight'>{$jml_non_rujuk}</td>
+                      <td align='center' class='{$bgHitamRujuk}'>0</td>
                     </tr>";
-          $subno++;
-        }
-      }else{
-        $ptlsid = $kegiatan['ptlsid'];
-        $jml_rs = $jml_bidan = $jml_puskesmas = $jml_faskes_lain = $jml_rujuk_mati = 0;
-        $jml_non_medis = $jml_non_medis_mati = 0;
-        $jml_non_rujuk = $jml_non_rujuk_mati = 0;
-        foreach ($dataPasien as $k => $v) {
-          if (in_array($v['ptlsid'], $ptlsid)) {
-              if($v['rs'] == 't') $jml_rs++;
-              if($v['bidan'] == 't') $jml_bidan++;
-              if($v['puskesmas'] == 't') $jml_puskesmas++;
-              if($v['faskes_lain'] == 't') $jml_faskes_lain++;
-              if($v['rujuk_mati'] == 't') $jml_rujuk_mati++;
-              if($v['non_medis'] == 't') $jml_non_medis++;
-              if($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
-              if($v['non_rujuk'] == 't') $jml_non_rujuk++;
-              if($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
-          }
-        }
-
-        $bgHitam = '';
-        $bgHitamRujuk = '';
-        if($kegiatan['data_name'] == 'Pemberian Buku KIA pada Ibu Hamil' || $kegiatan['data_name'] == 'Ibu Nifas mendapat vitamin A'){
-          $bgHitam = 'black-cell';
-        }
-
-        if($kegiatan['data_name'] == 'Pemberian Buku KIA pada Ibu Hamil'){
-          $bgHitamRujuk = 'black-cell';
-        }
-
-        $data .= "<tr>
-                    <td align='center'>".$no."</td>
-                    <td>".$kegiatan['data_name']."</td>
-                    <td align='center'>".$jml_rs."</td>
-                    <td align='center'>".$jml_bidan."</td>
-                    <td align='center'>".$jml_puskesmas."</td>
-                    <td align='center'>".$jml_faskes_lain."</td>
-                    <td align='center' class='bg-color-bluelight'>".(($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain) - $jml_rujuk_mati)."</td>
-                    <td align='center' class='".$bgHitam."'>".$jml_rujuk_mati."</td>
-                    <td align='center' class='bg-color-bluelight'>".($jml_rs + $jml_bidan + $jml_puskesmas + $jml_faskes_lain)."</td>
-                    <td align='center'>".($jml_non_medis - $jml_non_medis_mati)."</td>
-                    <td align='center' class='".$bgHitam."'>".$jml_non_medis_mati."</td>
-                    <td align='center' class='bg-color-bluelight'>".$jml_non_medis."</td>
-                    <td align='center'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
-                    <td align='center' class='".$bgHitam."'>".$jml_non_rujuk_mati."</td>
-                    <td align='center' class='bg-color-bluelight'>".$jml_non_rujuk."</td>
-                    <td align='center' class='".$bgHitamRujuk."'>0</td>
-                  </tr>";
       }
       $no++;
-    }
+  }
 
     $tpl->assign('data',$data); 
     
