@@ -2353,15 +2353,16 @@
         /* e : myTask : konfirmasi kedatangan penunjang */
 
 				if($is_inpatient != 't' && $ifirm_id != ''){
-            if($ifirm_id == 1000){
+           /* if($ifirm_id == 1000){
               if($sum_tarif > 250000){
                 $cek_konfirm = 'f';
               }else{
                 $cek_konfirm = 't';
               }
-            }else{
+            }else{*/
+						// Menonaktifkan kondisi auto-confirm untuk pasien BPJS
               $cek_konfirm = 'f';
-            }
+           // }
          }
 				$didnya = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
           if($didnya == 27){
@@ -2637,16 +2638,17 @@
       if($tipe_group == 'CT SCAN' || $tipe_group == 'MRI'){
           $cek_konfirm = $cek_konfirm;
         }else{
+				// Menonaktifkan kondisi auto-confirm untuk pasien BPJS
           if($is_inpatient != 't' && $ifirm_id != ''){
-            if($ifirm_id == 1000){
+           /* if($ifirm_id == 1000){
               if($harga > 250000){
                 $cek_konfirm = 'f';
               }else{
                 $cek_konfirm = 't';
               }
-            }else{
+            }else{*/
               $cek_konfirm = 'f';
-            }
+           // }
           }
         }
 
@@ -4289,15 +4291,16 @@
           }
 
 					if($is_inpatient != 't' && $ifirm_id != ''){
-            if($ifirm_id == 1000){
+           // Menonaktifkan kondisi auto-confirm untuk pasien BPJS
+					/* if($ifirm_id == 1000){
               if($sum_tarif > 250000){
                 $cek_konfirm = 'f';
               }else{
                 $cek_konfirm = 't';
               }
-            }else{
+            }else{*/
               $cek_konfirm = 'f';
-            }
+           // }
           }
 
 					$didnya = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
@@ -4665,16 +4668,17 @@
 						if($tipe_group == 'CT SCAN' || $tipe_group == 'MRI'){
 							$cek_konfirm = $cek_konfirm;
 						}else{
+						// Menonaktifkan kondisi auto-confirm untuk pasien BPJS
 							if($is_inpatient != 't' && $ifirm_id != ''){
-								if($ifirm_id == 1000){
+							/*	if($ifirm_id == 1000){
 									if($harga > 250000){
 										$cek_konfirm = 'f';
 									}else{
 										$cek_konfirm = 't';
 									}
-								}else{
+								}else{*/
 									$cek_konfirm = 'f';
-								}
+							//	}
 							}
 						}
 
