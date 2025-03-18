@@ -1763,11 +1763,11 @@ class report_ap extends finance_ap
 				, a.coid, a.reff_id as myreff_id
 				, (CASE WHEN a.gttid = 64 THEN ab.ref_text ELSE c.no_invoice END) AS no_voucher
 				, to_char(a.trans_date, 'DD Mon YYYY') as tgl_voucher
-				, (COALESCE(bb.credit - bb.debet, 0)) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END) AS nilai_ap
+				, COALESCE(bb.credit - bb.debet, 0) AS nilai_ap
 				, COALESCE(SUM(cc.amount), 0) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END) AS terbayar
-				, (((COALESCE(bb.credit - bb.debet, 0)) - COALESCE(SUM(cc.amount), 0)) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END)) AS saldo_awal
+				, COALESCE(bb.credit - bb.debet, 0) - COALESCE(SUM(cc.amount), 0) AS saldo_awal
 				, (aa.debet - aa.credit) AS pembayaran
-				, (((COALESCE(bb.credit - bb.debet, 0)) - COALESCE(SUM(cc.amount), 0)) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END)) - (aa.debet - aa.credit) AS sisa
+				, COALESCE(bb.credit - bb.debet, 0) - COALESCE(SUM(cc.amount), 0) - (aa.debet - aa.credit) AS sisa
 				, (CASE WHEN a.gttid = 64 THEN format_apcode(ab.ref_id, ab.mydate, ab.gaaid) ELSE bb.reff_code END) AS ap_code
 				, COALESCE(bc.log_data, bc.other_reff_code) AS other_reff_code
 				, d.nama_supp, e.coname
@@ -1785,11 +1785,11 @@ class report_ap extends finance_ap
 			LEFT JOIN gl_transdetail bc on (bc.gltid = b.gltid AND (CASE WHEN b.gttid = 62 THEN FALSE ELSE bc.gttid_type IN (1) END))
 			LEFT JOIN header_invoice c ON b.other_data2 = c.hiid
 			LEFT JOIN (
-				SELECT cca.gltid, ccb.other_code, cca.reff_id, (ccb.debet - ccb.credit) * (CASE WHEN cca.gttid = 64 THEN -1 ELSE 1 END) AS amount
+				SELECT cca.gltid, ccb.other_code, cca.reff_id, (ccb.credit - ccb.debet) AS amount
 				FROM gl_trans cca
 				INNER JOIN gl_transdetail ccb ON cca.gltid = ccb.gltid
 				WHERE cca.gttid IN (28,64)
-					AND (CASE WHEN cca.gttid = 64 THEN ccb.reff_date IS NOT NULL ELSE ccb.gttid_type = 1 END)
+					AND (CASE WHEN cca.gttid = 64 THEN ccb.reff_date IS NOT NULL ELSE ccb.gttid_type = 6 END)
 			) cc ON cc.gltid < a.gltid AND (CASE WHEN a.gttid = 64 THEN a.reff_id = cc.reff_id ELSE cc.other_code = bb.reff_code END)
 			LEFT JOIN mst_supplier d ON a.coid = d.coid
 			LEFT JOIN company0 e ON (CASE WHEN b.gttid = 62 THEN ac.bank_id ELSE a.reff_id END) = e.coid
