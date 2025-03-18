@@ -4436,7 +4436,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
-    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
@@ -4614,7 +4614,7 @@ if($pna==1){
     $rst = $base->dbquery($sql);
     
 	$sql = "SELECT coacode||'::'||coaname, coaid FROM gl_coa WHERE coacode LIKE '113%%%' and allow_post = 't'";
-	$sql = "SELECT coacode||'::'||coaname, coaid FROM gl_coa WHERE coaid IN (select coa_inv from mst_kel_brg WHERE is_fixed_asset IS NOT TRUE) and allow_post = 't' order by coacode";
+	$sql = "SELECT coacode||'::'||coaname, coaid FROM gl_coa WHERE coaid IN (select coa_inv from mst_kel_brg WHERE is_fixed_asset IS NOT TRUE AND is_consignee IS NOT TRUE) and allow_post = 't' order by coacode";
     $coa = $base->dbquery($sql);
     
 	$sql = "SELECT 'Semua' as status, 'x' as is_aktif
@@ -4677,7 +4677,7 @@ if($pna==1){
     $rs_statbrg = $base->dbQuery($sql);
    	$cb_statbrg = $rs_statbrg->getMenu2('is_aktif', $is_aktif, false, false, 0, 'class="textbox" id="is_aktif"');
 //B:icep
-    $sql_katbrg = "select kel_brg,kel_brg from mst_kel_brg WHERE is_fixed_asset IS NOT TRUE ORDER BY kel_brg";
+    $sql_katbrg = "select kel_brg,kel_brg from mst_kel_brg WHERE is_fixed_asset IS NOT TRUE AND is_consignee IS NOT TRUE ORDER BY kel_brg";
     $rs_katbrg=$base->dbQuery($sql_katbrg); 
    	$cb_katbrg = $rs_katbrg->getMenu2('kat_brg',$kat_brg,true,0,true,'class="textbox" id="kat_brg" ');
 $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
@@ -4957,7 +4957,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 				    gl_transdetail aa
 					INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
 					INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
-					INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.is_fixed_asset IS NOT TRUE AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
+					INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.is_fixed_asset IS NOT TRUE AND ee.is_consignee IS NOT TRUE AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
 					LEFT JOIN mst_bentuk gg ON(gg.kode_bentuk=cc.kode_benbrg)
 					LEFT JOIN mst_setup_minimal dd ON(aa.kode_brg=dd.kode_brg AND aa.kode_gk=dd.kode_gk $add_join2)
 					{$addJOIN}

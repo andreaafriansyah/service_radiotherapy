@@ -2625,7 +2625,7 @@ class payment extends modules
   {
     //$this->myprint_r($this->P);
   
-    if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
+    // if($_SESSION['userdata']->pid == 1)$base->db->debug = true;
     loadclass('dateparse');
    	$cbiid = $this->get_var('cbiid', 0);
 

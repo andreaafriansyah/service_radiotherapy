@@ -233,6 +233,7 @@ class Keuangan extends Modules
 						$base->getLang('Umur Hutang Pembelian (Tgl Penerimaan)') 				=> "?mod=finance_ap&cmd=aging_ap&from=terima&".MYSID, 
 						$base->getLang('Laporan Hutang Jatuh Tempo')	=> "?mod=finance_ap_report&cmd=pengajuan_pemby_pbf&".MYSID, 
 						$base->getLang('Laporan Pembayaran Hutang') 				=> "?mod=finance_ap_report&cmd=laporan_pembayaran&".MYSID,
+						$base->getLang('Laporan Pembayaran Hutang (Sentra)') => "?mod=finance_ap_report&cmd=laporan_pembayaran_sentra&".MYSID,
 						$base->getLang('Rekap Hutang Pembelian') => "?mod=rekap_ap_purchasing&cmd=rekap_ap_purchasing&".MYSID,
 						$base->getLang('Laporan Tukar Faktur') => "?mod=finance_ap_report&cmd=laporan_tukar_faktur&".MYSID,
 						$base->getLang('Pembatalan Hutang Pembelian') 			=> "?mod=finance_ap&cmd=list_c_ap&".MYSID,  
