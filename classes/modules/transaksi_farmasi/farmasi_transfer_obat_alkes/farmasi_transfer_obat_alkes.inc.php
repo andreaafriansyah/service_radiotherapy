@@ -8292,6 +8292,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 			'VMOD'            => $this->get_var('mod'),
 		));
 
+		$brg = $this->get_var('brg', '', 'txt');
 		if($brg!='') {
 			$addsql = " AND UPPER(b.nama_brg) LIKE UPPER('%$brg%')";
 		}

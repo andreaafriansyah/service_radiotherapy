@@ -1699,6 +1699,241 @@ class report_ap extends finance_ap
 		));
 		$this->tpl = $tpl;
 	}
+
+	function sub_laporan_pembayaran_sentra ($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$tpl = $base->_get_tpl('laporan_pembayaran_hutang_sentra.html');
+		$sdate = $this->get_var('sdate',date('d-m-Y'));
+		$edate = $this->get_var('edate',date('d-m-Y'));
+		$exc = $this->get_var('exc', '', 'txt');
+		$prn = $this->get_var('prn', '', 'txt');
+		$supplier = $this->get_var('coid', '', 'int');
+		$payp = $this->get_var('payp', '', 'txt');
+		$apcode = $this->get_var('apcode', '', 'txt');
+		$d = new dateparse;
+
+		if ($exc=='t')
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=laporan_pembayaran_hutang.xls');
+			$tpl = $base->_get_tpl('laporan_pembayaran_hutang_sentra_xls.html');
+
+			$filename 	= $base->kcfg['basedir']."assets/styles/reset.css";
+			$fd 		= fopen ($filename, "r");
+			$css 		= fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$filename 	= $base->kcfg['basedir']."assets/styles/default.css";
+			$fd 		= fopen ($filename, "r");
+			$css 		.= fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$newtpl     = $base->_get_tpl('one_var.html');
+			$newtpl->assign('ONE'  , '<html><head><style>'.$css.'</style></head><body>');
+			$newtpl->parseConcat();
+			$this->no_format_money = true;
+		} elseif($this->get_var('prn')) {
+			$tpl = $base->_get_tpl('laporan_pembayaran_hutang_sentra_prn.html');
+		}
+
+		$tpl->defineDynamicBlock('row');
+		$tgl_awal = $d->iddate2isodate($sdate);
+		$tgl_akhir = $d->iddate2isodate($edate);
+
+		$sql_supp = "SELECT nama_supp||'-'||kode_supp, coid FROM mst_supplier WHERE coid>0 ORDER BY nama_supp";
+		$rs_supp  = $base->dbQuery($sql_supp);
+		$cbsupp = $rs_supp->getMenu2('coid', $supplier, true, false, 0, 'class="textbox" id="coid"');
+
+		if ($apcode != '') {
+			$addSQL .=" AND b.reff_code like '%".$apcode."%'";
+		}
+
+		if ($payp != '') {
+			$addSQL .=" AND a.reff_code like '%".$payp."%'";
+		}
+
+		if ($supplier != '') {
+			$addSQL .= " AND a.coid = {$supplier}";
+		}
+
+		$sql = "SELECT 
+				a.gltid, (CASE WHEN a.gttid = 64 THEN ac.paytype ELSE a.other_id END) AS other_id, a.trans_date, a.gcode as no_bayar
+				, (CASE WHEN a.gttid = 64 THEN format_apcode(ab.ref_id, ab.mydate, ab.gaaid) ELSE a.reff_code END) AS reff_code
+				, a.coid, a.reff_id as myreff_id
+				, (CASE WHEN a.gttid = 64 THEN ab.ref_text ELSE c.no_invoice END) AS no_voucher
+				, to_char(a.trans_date, 'DD Mon YYYY') as tgl_voucher
+				, COALESCE(bb.credit - bb.debet, 0) AS nilai_ap
+				, COALESCE(SUM(cc.amount), 0) * (CASE WHEN a.gttid = 64 THEN -1 ELSE 1 END) AS terbayar
+				, COALESCE(bb.credit - bb.debet, 0) - COALESCE(SUM(cc.amount), 0) AS saldo_awal
+				, (aa.debet - aa.credit) AS pembayaran
+				, COALESCE(bb.credit - bb.debet, 0) - COALESCE(SUM(cc.amount), 0) - (aa.debet - aa.credit) AS sisa
+				, (CASE WHEN a.gttid = 64 THEN format_apcode(ab.ref_id, ab.mydate, ab.gaaid) ELSE bb.reff_code END) AS ap_code
+				, COALESCE(bc.log_data, bc.other_reff_code) AS other_reff_code
+				, d.nama_supp, e.coname
+				, get_payment_type(CASE WHEN a.gttid = 64 THEN ac.paytype ELSE a.other_id END) AS paytype
+				, to_char((CASE WHEN a.gttid = 64 THEN ab.tgl_faktur ELSE f.tgl_faktur END), 'DD Mon YYYY') as tgl_faktur
+				, to_char(b.trans_date, 'DD Mon YYYY') as ap_date
+				, bb.other_code AS no_invoice
+				, (DATE(a.trans_date) - DATE(b.trans_date)) AS lama_bayar
+			FROM gl_trans a
+			INNER JOIN gl_transdetail aa on (aa.gltid = a.gltid AND (CASE WHEN a.gttid = 64 THEN aa.reff_id IS NOT NULL ELSE aa.gttid_type = 1 END))
+			LEFT JOIN gl_ap_ar ab ON a.reff_id = ab.gaaid
+			LEFT JOIN cashbank_inout ac ON a.cbiid = ac.cbiid
+			LEFT JOIN gl_trans b ON b.gttid IN (6,62) AND (CASE WHEN a.gttid = 64 THEN ab.gaaid = b.reff_id ELSE aa.reff_id = b.gltid END)
+			LEFT JOIN gl_transdetail bb on (bb.gltid = b.gltid AND (CASE WHEN b.gttid = 62 THEN bb.reff_date IS NOT NULL ELSE bb.gttid_type IN (6) END))
+			LEFT JOIN gl_transdetail bc on (bc.gltid = b.gltid AND (CASE WHEN b.gttid = 62 THEN FALSE ELSE bc.gttid_type IN (1) END))
+			LEFT JOIN header_invoice c ON b.other_data2 = c.hiid
+			LEFT JOIN (
+				SELECT cca.gltid, ccb.other_code, cca.reff_id, (ccb.credit - ccb.debet) AS amount
+				FROM gl_trans cca
+				INNER JOIN gl_transdetail ccb ON cca.gltid = ccb.gltid
+				WHERE cca.gttid IN (28,64)
+					AND (CASE WHEN cca.gttid = 64 THEN ccb.reff_date IS NOT NULL ELSE ccb.gttid_type = 6 END)
+			) cc ON cc.gltid < a.gltid AND (CASE WHEN a.gttid = 64 THEN a.reff_id = cc.reff_id ELSE cc.other_code = bb.reff_code END)
+			LEFT JOIN mst_supplier d ON a.coid = d.coid
+			LEFT JOIN company0 e ON (CASE WHEN b.gttid = 62 THEN ac.bank_id ELSE a.reff_id END) = e.coid
+			LEFT JOIN gl_ap_ar f on(f.mytype = 2 AND f.mystatus = 4 AND f.ref_text = bb.other_code AND f.coid = b.coid AND f.id_group = b.other_data2)
+			WHERE a.gttid IN (28,64) AND date(a.trans_date) BETWEEN date('{$tgl_awal}') AND date('{$tgl_akhir}') {$addSQL}
+			GROUP BY a.gltid, aa.gltdid, ab.gaaid, b.gltid, bb.gltdid, bc.gltdid, ac.cbiid, c.hiid, d.kode_supp, e.coid, f.gaaid
+			ORDER BY a.gltid";
+
+		global $QUERY_STRING;
+		$QUERY_STRING = $link;  
+
+		$p = new TeraNavbar($base,'row');
+		$p->show_page_num = false;
+		if ($this->get_var('exc') || $this->get_var('prn')) {
+			$rs = $base->dbquery($sql); //ngga ada paging
+		} else {
+			$rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+		}
+
+		$l= "";
+		$links = $p->getlinks("all","on");
+		if(count($links) > 0) {
+			for ($y = 0; $y < count($links); $y++) {
+				$l .= $links[$y] ."&nbsp;&nbsp;";
+			}
+		}
+		$tpl->assign('PREVNEXT', $l);
+
+		if ($rs->recordCount()<1) {
+			$tpl->assign('row','<tr><td colspan="8" align="center">'.$base->getLang('Data tidak ditemukan').'</td></tr>');
+		}
+
+		$no=1+($arr['row']*$base->kcfg['maxnum']);
+		$paytype = $tgl_date = "";
+
+		while(!$rs->EOF) {
+			if($paytype != $rs->fields['paytype']) {
+				$title_pembayaran = '<tr>
+					<td colspan="16" valign="top" class="label th_border">'.$rs->fields['paytype'].'</td>
+				</tr>';
+				$paytype = $rs->fields['paytype'];
+			} else {
+				$title_pembayaran = "";
+			}
+
+			$rs->fields['total'] = $rs->fields['pembayaran'];
+
+			$tpl->assignDynamic('row', array(
+				'TITLE_PEMBAYARAN' => $title_pembayaran,
+				'VNO'	=> $rs->fields['no_bayar'],
+				'VNO_GRN' => $rs->fields['other_reff_code'],
+				'VNO_VOUCHER' => $rs->fields['no_voucher'],
+				'VAP_DATE' => $rs->fields['ap_date'],
+				'VAP_CODE' => $rs->fields['ap_code'],
+				'VSALDO_AWAL'	=> $this->format_money($base, $rs->fields['saldo_awal']),
+				'VSISA'	=> $this->format_money($base, $rs->fields['sisa']),
+				'VSUPPLIER'	=> $rs->fields['nama_supp'],
+				'VBANK'	=> $rs->fields['coname'],
+				'VTGL_VOUCHER' => $rs->fields['tgl_voucher'],
+				'VPAYP'	=> $rs->fields['reff_code'],
+				'VLAMA_BAYAR'	=> $rs->fields['lama_bayar'],
+				'VNO_INV'	=> $rs->fields['no_invoice'],
+				'VPEMBAYARAN'	=> $this->format_money($base, $rs->fields['pembayaran']),
+				'VPPN' => $this->format_money($base, $rs->fields['ppn']),
+				'VPPH' => $this->format_money($base, $rs->fields['pph']),
+				'VTOTAL' => $this->format_money($base, $rs->fields['total']),
+				'none_title' => '',
+				'SUBTOTAL' => '',
+			));
+			$tpl->parseConcatDynamic('row');
+
+			$totalall_saldo_awal 	+= $rs->fields['saldo_awal'];
+			$totalall_sisa 				+= $rs->fields['sisa'];
+			$totalall_pembayaran 	+= $rs->fields['pembayaran'];
+			$totalall_ppn 				+= $rs->fields['ppn'];
+			$totalall_pph 				+= $rs->fields['pph'];
+			$totalall_total 			+= $rs->fields['total'];
+			$no++;
+			$tgl_date = $rs->fields['tgl_voucher'];
+			$rs->moveNext();
+
+			//echo $paytype.'!='.$rs->fields['paytype'] .'&&'. $tgl_date .'!='. $rs->fields['tgl_voucher'] . '<br>';
+			if($tgl_date != $rs->fields['tgl_voucher'])
+			{
+				$subtotal = '<tr>
+					<td colspan="11" valign="top" class="sum th_border" align="right">'.$base->getlang('Total').' per Tanggal '.($tgl_date?$tgl_date:$tgl_date_awal).'</td>
+					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_saldo_awal).'</td>
+					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_pembayaran).'</td>
+					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_sisa).'</td>
+					<!--
+					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_ppn).'</td>
+					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_pph).'</td>
+					<td align="right" valign="top" class="sum th_border">'.$this->format_money($base, $totalall_total).'</td>
+					-->
+				</tr>';
+				$tpl->assignDynamic('row',array(
+					'TITLE_PEMBAYARAN'	=> '',
+					'SUBTOTAL'		=> $subtotal,
+					'none_title'	=> 'none',
+				));
+				$tgl_date = $rs->fields['tgl_voucher'];
+
+				$totalall_pembayaran 	= 0;
+				$totalall_ppn 				= 0;
+				$totalall_pph 				= 0;
+				$totalall_total 			= 0;
+
+				$tpl->parseConcatDynamic('row');
+			}
+		}
+
+		$title_tgl_awal = date('d M Y', strtotime($tgl_awal));
+		$title_tgl_akhir = date('d M Y', strtotime($tgl_akhir));
+
+		$tpl->assign(array(
+			'HEADER' 		=> '',
+			'TITLE' 		=> strtoupper($base->getLang('Laporan Pembayaran Hutang')),
+			'S_D'	=> $base->getLang('<b>s/d</b>'), 
+			'SUB_TITLE' 	=> $base->getLang('Periode').' '.$title_tgl_awal.' s/d '.$title_tgl_akhir,
+			'SDATE'			=> $sdate,
+			'EDATE'			=> $edate,
+			'VNOPO'         => $nopo,
+			'NO'			=> $base->getLang('NO Bayar'),
+			'SUPPLIER'		=> $base->getLang('Supplier'),
+			'BANK'			=> $base->getLang('Bank'),
+			'TGL_VOUCHER'	=> $base->getLang('Tanggal Pembayaran'),
+			'NO_VOUCHER'	=> $base->getLang('No Voucher'),
+			'PEMBAYARAN'	=> $base->getLang('Pembayaran'),
+			'PPN'			=> $base->getlang('PPN'),
+			'PPH'			=> $base->getlang('PPH'),
+			'VTOTALALLPEMBAYARAN' => $this->get_var('exc') ? $totalall_pembayaran : $this->format_money($base, $totalall_pembayaran),
+			'VTOTALALLPPN'	=> $this->get_var('exc') ? $totalall_ppn : $this->format_money($base, $totalall_ppn),
+			'VTOTALALLPPH'	=> $this->get_var('exc') ? $totalall_pph : $this->format_money($base, $totalall_pph),
+			'VTOTALALL'		=> $this->get_var('exc') ? $totalall_total : $this->format_money($base, $totalall_total),
+			'TOTAL'			=> $base->getLang('Total'),
+			'TGL_FAKTUR'	=> $base->getLang('Tanggal Faktur'),
+			'VSUPP'	=> $cbsupp,
+			'APCODE' => $apcode,
+			'PAYP' => $payp,
+			'SID'			=> MYSID,
+		));
+
+		$this->tpl = $tpl;
+	} /*}}}*/
     
   //-----------------------------------------------------------
 }
