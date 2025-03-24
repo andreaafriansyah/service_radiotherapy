@@ -1,0 +1,743 @@
+<!-- start rl_63_rekapitulasi_kegiatan_pelayanan_neonatal_bayi_balita -->
+<header>
+    Formulir RL 3.7 REKAPITULASI KEGIATAN PELAYANAN NEONATAL, BAYI DAN BALITA
+    <br>
+    Periode : {MONTH} {YEAR}
+</header>
+<table width="100%" class="typ1 strp">
+	<thead>
+		<tr>
+			<th rowspan="3">No.</th>
+			<th rowspan="3">Jenis Kegiatan</th>
+			<th colspan="10">Rujukan</th>
+			<th rowspan="2" colspan="3">Non Rujukan</th>
+			<th rowspan="3">Dirujuk</th>
+		</tr>
+		<tr>
+			<th colspan="7">Medis</th>
+			<th colspan="3">Non Medis</th>
+		</tr>
+		<tr>
+			<th>Rumah Sakit</th>
+			<th>Bidan</th>
+			<th>Puskesmas</th>
+			<th>Faskes Lainnya</th>
+			<th>Jumlah Hidup</th>
+			<th>Jumlah Mati</th>
+			<th>Total Rujukan Medis</th>
+
+			<th>Jumlah Hidup</th>
+			<th>Jumlah Mati</th>
+			<th>Total Rujukan Non Medis</th>
+
+			<th>Jumlah Hidup</th>
+			<th>Jumlah Mati</th>
+			<th>Total Non Rujukan</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr style="font-weight: 600;" class="bg-color-bluelight">
+			<td>A</td>
+			<td>NEONATAL</td>
+			<td class="bg-color-bluelight">{totNeonatal_1}</td>
+			<td class="bg-color-bluelight">{totNeonatal_2}</td>
+			<td class="bg-color-bluelight">{totNeonatal_3}</td>
+			<td class="bg-color-bluelight">{totNeonatal_4}</td>
+			<td class="bg-color-bluelight">{totNeonatal_5}</td>
+			<td class="bg-color-bluelight">{totNeonatal_6}</td>
+			<td class="bg-color-bluelight">{totNeonatal_7}</td>
+			<td class="bg-color-bluelight">{totNeonatal_8}</td>
+			<td class="bg-color-bluelight">{totNeonatal_9}</td>
+			<td class="bg-color-bluelight">{totNeonatal_10}</td>
+			<td class="bg-color-bluelight">{totNeonatal_11}</td>
+			<td class="bg-color-bluelight">{totNeonatal_12}</td>
+			<td class="bg-color-bluelight">{totNeonatal_13}</td>
+			<td class="bg-color-bluelight">{totNeonatal_14}</td>
+		</tr>
+		<tr style="font-weight: 600;">
+			<td>1</td>
+			<td>Bayi Lahir Hidup</td>
+			<td class="bg-color-bluelight">{totLahirHidup_1}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_2}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_3}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_4}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_5}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_6}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_7}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_8}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_9}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_10}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_11}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_12}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_13}</td>
+			<td class="bg-color-bluelight">{totLahirHidup_14}</td>
+		</tr>
+		<tr style="font-weight: 600;">
+			<td>1.1</td>
+			<td>Lahir Prematur (< 37 minggu)</td>
+			<td class="bg-color-bluelight">{rowPrematur_1}</td>
+			<td class="bg-color-bluelight">{rowPrematur_2}</td>
+			<td class="bg-color-bluelight">{rowPrematur_3}</td>
+			<td class="bg-color-bluelight">{rowPrematur_4}</td>
+			<td class="bg-color-bluelight">{rowPrematur_5}</td>
+			<td class="bg-color-bluelight">{rowPrematur_6}</td>
+			<td class="bg-color-bluelight">{rowPrematur_7}</td>
+			<td class="bg-color-bluelight">{rowPrematur_8}</td>
+			<td class="bg-color-bluelight">{rowPrematur_9}</td>
+			<td class="bg-color-bluelight">{rowPrematur_10}</td>
+			<td class="bg-color-bluelight">{rowPrematur_11}</td>
+			<td class="bg-color-bluelight">{rowPrematur_12}</td>
+			<td class="bg-color-bluelight">{rowPrematur_13}</td>
+			<td class="bg-color-bluelight">{rowPrematur_14}</td>
+		</tr>
+		  <!-- BEGIN DYNAMIC BLOCK: rowPrematur -->
+		  <tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowPrematur -->
+
+		<tr style="font-weight: 600;">
+			<td>1.2</td>
+			<td>Lahir Non Prematur (≥ 37 - 41 minggu)</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_1}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_2}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_3}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_4}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_5}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_6}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_7}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_8}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_9}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_10}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_11}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_12}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_13}</td>
+			<td class="bg-color-bluelight">{rowNonPrematur_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowNonPrematur -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowNonPrematur -->
+
+		<tr style="font-weight: 600;">
+			<td>1.3</td>
+			<td>Lahir Lebih dari 41 minggu</td>
+			<td class="bg-color-bluelight">{row41Mg_1}</td>
+			<td class="bg-color-bluelight">{row41Mg_2}</td>
+			<td class="bg-color-bluelight">{row41Mg_3}</td>
+			<td class="bg-color-bluelight">{row41Mg_4}</td>
+			<td class="bg-color-bluelight">{row41Mg_5}</td>
+			<td class="bg-color-bluelight">{row41Mg_6}</td>
+			<td class="bg-color-bluelight">{row41Mg_7}</td>
+			<td class="bg-color-bluelight">{row41Mg_8}</td>
+			<td class="bg-color-bluelight">{row41Mg_9}</td>
+			<td class="bg-color-bluelight">{row41Mg_10}</td>
+			<td class="bg-color-bluelight">{row41Mg_11}</td>
+			<td class="bg-color-bluelight">{row41Mg_12}</td>
+			<td class="bg-color-bluelight">{row41Mg_13}</td>
+			<td class="bg-color-bluelight">{row41Mg_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row41Mg -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row41Mg -->
+
+		<tr style="font-weight: 600;">
+			<td>2</td>
+			<td>Lahir Mati</td>
+			<td class="bg-color-bluelight">{rowLahirMati_1}</td>
+			<td class="bg-color-bluelight">{rowLahirMati_2}</td>
+			<td class="bg-color-bluelight">{rowLahirMati_3}</td>
+			<td class="bg-color-bluelight">{rowLahirMati_4}</td>
+			<td class="black-cell">{rowLahirMati_5}</td>
+			<td class="bg-color-bluelight">{rowLahirMati_6}</td>
+			<td class="bg-color-bluelight">{rowLahirMati_7}</td>
+			<td class="black-cell">{rowLahirMati_8}</td>
+			<td class="bg-color-bluelight">{rowLahirMati_9}</td>
+			<td class="bg-color-bluelight">{rowLahirMati_10}</td>
+			<td class="black-cell">{rowLahirMati_11}</td>
+			<td class="bg-color-bluelight">{rowLahirMati_12}</td>
+			<td class="bg-color-bluelight">{rowLahirMati_13}</td>
+			<td class="black-cell">{rowLahirMati_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowLahirMati -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="black-cell">{VDATA_5}</td>
+			<td class="bg-color-bluelight">{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td class="black-cell">{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td class="black-cell">{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td class="black-cell">{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowLahirMati -->
+
+		<tr style="font-weight: 600;">
+			<td>3</td>
+			<td>Kematian Neonatal dan Perinatal</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_1}</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_2}</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_3}</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_4}</td>
+			<td class="black-cell">{rowKematianNeonatal_5}</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_6}</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_7}</td>
+			<td class="black-cell">{rowKematianNeonatal_8}</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_9}</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_10}</td>
+			<td class="black-cell">{rowKematianNeonatal_11}</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_12}</td>
+			<td class="bg-color-bluelight">{rowKematianNeonatal_13}</td>
+			<td class="black-cell">{rowKematianNeonatal_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowKematianNeonatal -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="black-cell">{VDATA_5}</td>
+			<td class="bg-color-bluelight">{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td class="black-cell">{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td class="black-cell">{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td class="black-cell">{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowKematianNeonatal -->
+
+		<tr style="font-weight: 600;">
+			<td>4</td>
+			<td>Komplikasi Neonatal</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_1}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_2}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_3}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_4}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_5}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_6}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_7}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_8}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_9}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_10}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_11}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_12}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_13}</td>
+			<td class="bg-color-bluelight">{rowKomplikasiNeonatal_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowKomplikasiNeonatal -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowKomplikasiNeonatal -->
+
+		<!-- BEGIN DYNAMIC BLOCK: rowMetodeBayi -->
+		<tr style="font-weight: 600;">
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowMetodeBayi -->
+
+		<!-- BEGIN DYNAMIC BLOCK: rowHipertiroid -->
+		<tr style="font-weight: 600;">
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowHipertiroid -->
+		<tr style="font-weight: 600;" class="bg-color-bluelight">
+			<td>B</td>
+			<td>BAYI DAN ANAK BALITA</td>
+			<td class="bg-color-bluelight">{totBayiBalita_1}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_2}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_3}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_4}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_5}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_6}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_7}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_8}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_9}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_10}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_11}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_12}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_13}</td>
+			<td class="bg-color-bluelight">{totBayiBalita_14}</td>
+		</tr>
+
+		<tr style="font-weight: 600;">
+			<td>8</td>
+			<td>Bayi dan Anak Balita</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_1}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_2}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_3}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_4}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_5}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_6}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_7}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_8}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_9}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_10}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_11}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_12}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_13}</td>
+			<td class="bg-color-bluelight">{rowBayiBalita_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowBayiBalita -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowBayiBalita -->
+
+		<tr style="font-weight: 600;">
+			<td>9</td>
+			<td>Balita Gizi Buruk</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_1}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_2}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_3}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_4}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_5}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_6}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_7}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_8}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_9}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_10}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_11}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_12}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_13}</td>
+			<td class="bg-color-bluelight">{rowGiziBuruk_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowGiziBuruk -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowGiziBuruk -->
+
+		<!-- BEGIN DYNAMIC BLOCK: rowBalitaKIA -->
+		<tr style="font-weight: 600;">
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowBalitaKIA -->
+
+		<tr style="font-weight: 600;">
+			<td>11</td>
+			<td>Balita dilakukan skrining pertumbuhan dan perkembangan</td>
+			<td class="bg-color-bluelight">{rowSkrining_1}</td>
+			<td class="bg-color-bluelight">{rowSkrining_2}</td>
+			<td class="bg-color-bluelight">{rowSkrining_3}</td>
+			<td class="bg-color-bluelight">{rowSkrining_4}</td>
+			<td class="bg-color-bluelight">{rowSkrining_5}</td>
+			<td class="bg-color-bluelight">{rowSkrining_6}</td>
+			<td class="bg-color-bluelight">{rowSkrining_7}</td>
+			<td class="bg-color-bluelight">{rowSkrining_8}</td>
+			<td class="bg-color-bluelight">{rowSkrining_9}</td>
+			<td class="bg-color-bluelight">{rowSkrining_10}</td>
+			<td class="bg-color-bluelight">{rowSkrining_11}</td>
+			<td class="bg-color-bluelight">{rowSkrining_12}</td>
+			<td class="bg-color-bluelight">{rowSkrining_13}</td>
+			<td class="bg-color-bluelight">{rowSkrining_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowSkrining -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowSkrining -->
+
+		<tr style="font-weight: 600;">
+			<td>12</td>
+			<td>Bayi mendapatkan imunisasi, Vitamin, dan Pengobatan Profilaksis</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_1}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_2}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_3}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_4}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_5}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_6}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_7}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_8}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_9}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_10}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_11}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_12}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_13}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBayi_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowPengobatanBayi -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowPengobatanBayi -->
+		
+		<tr style="font-weight: 600;">
+			<td>13</td>
+			<td>Bayi yang lahir dari Ibu HIV +</td>
+			<td class="bg-color-bluelight">{rowHiv_1}</td>
+			<td class="bg-color-bluelight">{rowHiv_2}</td>
+			<td class="bg-color-bluelight">{rowHiv_3}</td>
+			<td class="bg-color-bluelight">{rowHiv_4}</td>
+			<td class="bg-color-bluelight">{rowHiv_5}</td>
+			<td class="bg-color-bluelight">{rowHiv_6}</td>
+			<td class="bg-color-bluelight">{rowHiv_7}</td>
+			<td class="bg-color-bluelight">{rowHiv_8}</td>
+			<td class="bg-color-bluelight">{rowHiv_9}</td>
+			<td class="bg-color-bluelight">{rowHiv_10}</td>
+			<td class="bg-color-bluelight">{rowHiv_11}</td>
+			<td class="bg-color-bluelight">{rowHiv_12}</td>
+			<td class="bg-color-bluelight">{rowHiv_13}</td>
+			<td class="bg-color-bluelight">{rowHiv_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowHiv -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowHiv -->
+
+		<tr style="font-weight: 600;">
+			<td>14</td>
+			<td>Bayi yang lahir dari Ibu Sifilis +</td>
+			<td class="bg-color-bluelight">{rowSifilis_1}</td>
+			<td class="bg-color-bluelight">{rowSifilis_2}</td>
+			<td class="bg-color-bluelight">{rowSifilis_3}</td>
+			<td class="bg-color-bluelight">{rowSifilis_4}</td>
+			<td class="bg-color-bluelight">{rowSifilis_5}</td>
+			<td class="bg-color-bluelight">{rowSifilis_6}</td>
+			<td class="bg-color-bluelight">{rowSifilis_7}</td>
+			<td class="bg-color-bluelight">{rowSifilis_8}</td>
+			<td class="bg-color-bluelight">{rowSifilis_9}</td>
+			<td class="bg-color-bluelight">{rowSifilis_10}</td>
+			<td class="bg-color-bluelight">{rowSifilis_11}</td>
+			<td class="bg-color-bluelight">{rowSifilis_12}</td>
+			<td class="bg-color-bluelight">{rowSifilis_13}</td>
+			<td class="bg-color-bluelight">{rowSifilis_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowSifilis -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowSifilis -->
+		
+		<tr style="font-weight: 600;">
+			<td>15</td>
+			<td>Bayi yang lahir dari Ibu Hepatitis +</td>
+			<td class="bg-color-bluelight">{rowHepatitis_1}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_2}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_3}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_4}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_5}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_6}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_7}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_8}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_9}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_10}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_11}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_12}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_13}</td>
+			<td class="bg-color-bluelight">{rowHepatitis_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowHepatitis -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowHepatitis -->
+		
+		<tr style="font-weight: 600;">
+			<td>16</td>
+			<td>Anak Balita (12 - 59 bulan) mendapatkan Imunisasi, Vitamin, dan Pengobatan profilaksis</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_1}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_2}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_3}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_4}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_5}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_6}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_7}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_8}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_9}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_10}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_11}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_12}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_13}</td>
+			<td class="bg-color-bluelight">{rowPengobatanBalita_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowPengobatanBalita -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowPengobatanBalita -->
+		
+		<tr style="font-weight: 600;">
+			<td>17</td>
+			<td>Balita Gizi Buruk mendapat perawatan</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_1}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_2}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_3}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_4}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_5}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_6}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_7}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_8}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_9}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_10}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_11}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_12}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_13}</td>
+			<td class="bg-color-bluelight">{rowBalitaGiziBuruk_14}</td>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: rowBalitaGiziBuruk -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td>{VDATA_4}</td>
+			<td class="bg-color-bluelight">{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td class="bg-color-bluelight">{VDATA_7}</td>
+			<td>{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td class="bg-color-bluelight">{VDATA_10}</td>
+			<td>{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+			<td class="bg-color-bluelight">{VDATA_13}</td>
+			<td>{VDATA_14}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: rowBalitaGiziBuruk -->
+	</tbody>
+	
+</table>
+<!-- end rl_63_rekapitulasi_kegiatan_pelayanan_neonatal_bayi_balita  -->

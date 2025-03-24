@@ -1492,266 +1492,852 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rekapitulasi_kegiatan_pelayanan_neonatal_bayi_balita($base){
-    $tpl = $base->_get_tpl("rl_63_rekapitulasi_kegiatan_pelayanan_neonatal_bayi_balita.html");
-    $tpl->defineDynamicBlock(['rowPrematur','rowNonPrematur','row41Mg','rowLahirMati','rowKematianNeonatal','rowKomplikasiNeonatal',
-      'rowBayiBalita','rowGiziBuruk','rowSkrining','rowPengobatanBayi','rowHiv','rowSifilis','rowHepatitis','rowPengobatanBalita','rowBalitaGiziBuruk'
+    $base->dbsetMode(ADODB_FETCH_ASSOC);
+    // $base->db->debug=true;
+
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=REKAPITULASI_KEGIATAN_PELAYANAN_NEONATAL_BAYI_DAN_BALITA.xls');
+      $tpl = $base->_get_tpl('rl_63_rekapitulasi_kegiatan_pelayanan_neonatal_bayi_balita_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_63_rekapitulasi_kegiatan_pelayanan_neonatal_bayi_balita.html');
+    }
+    
+    $tpl->defineDynamicBlock(['rowPrematur','rowNonPrematur','row41Mg','rowLahirMati','rowKematianNeonatal','rowKomplikasiNeonatal', 'rowMetodeBayi','rowHipertiroid',
+      'rowBayiBalita','rowGiziBuruk','rowBalitaKIA','rowSkrining','rowPengobatanBayi','rowHiv','rowSifilis','rowHepatitis','rowPengobatanBalita','rowBalitaGiziBuruk'
     ]);
 
-    $month = $this->get_var('month', date('m'), 'int');
+    $month = $this->get_var('month', '', 'int');
     $year = $this->get_var('year', date('Y'), 'int');
 
     $dp = new dateparse;
 
+    // local function
+    function row_render(&$tpl, $dyblock, $data) {
+      $tpl->assignDynamic($dyblock, [
+        'VNO' => $data['no'],
+        'VNAME' => $data['data_name'],
+        'VDATA_1' => $data['rujuk_rs'],
+        'VDATA_2' => $data['rujuk_bidan'],
+        'VDATA_3' => $data['rujuk_puskesmas'],
+        'VDATA_4' => $data['rujuk_faskes_lain'],
+        'VDATA_5' => $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? 0 : ( intval($data['rujuk_rs']) + intval($data['rujuk_bidan']) + intval($data['rujuk_puskesmas']) + intval($data['rujuk_faskes_lain']) ) - intval($data['rujuk_mati']), 
+        'VDATA_6' => $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? intval($data['rujuk_rs']) + intval($data['rujuk_bidan']) + intval($data['rujuk_puskesmas']) + intval($data['rujuk_faskes_lain']) : $data['rujuk_mati'],
+        'VDATA_7' => intval($data['rujuk_rs']) + intval($data['rujuk_bidan']) + intval($data['rujuk_puskesmas']) + intval($data['rujuk_faskes_lain']),
+        'VDATA_8' => $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? 0 : intval($data['rujuk_nonmedis']) - intval($data['rujuk_nonmedis_mati']),
+        'VDATA_9' => $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? intval($data['rujuk_nonmedis']) : $data['rujuk_nonmedis_mati'],
+        'VDATA_10' => $data['rujuk_nonmedis'],
+        'VDATA_11' => $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? 0 : intval($data['non_rujuk']) - intval($data['non_rujuk_mati']),
+        'VDATA_12' => $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? intval($data['non_rujuk']) : $data['non_rujuk_mati'],
+        'VDATA_13' => $data['non_rujuk'],
+        'VDATA_14' => $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? 0 : $data['dirujuk'],
+      ]);
+
+      $tpl->parseConcatDynamic($dyblock);
+    }
+
+    $total_a_1 = 0;
+    $total_a_2 = 0;
+    $total_a_3 = 0;
+    $total_a_4 = 0;
+    $total_a_5 = 0;
+    $total_a_6 = 0;
+    $total_a_7 = 0;
+    $total_a_8 = 0;
+    $total_a_9 = 0;
+    $total_a_10 = 0;
+    $total_a_11 = 0;
+    $total_a_12 = 0;
+    $total_a_13 = 0;
+    $total_a_14 = 0;
+
+    $total_b_1 = 0;
+    $total_b_2 = 0;
+    $total_b_3 = 0;
+    $total_b_4 = 0;
+    $total_b_5 = 0;
+    $total_b_6 = 0;
+    $total_b_7 = 0;
+    $total_b_8 = 0;
+    $total_b_9 = 0;
+    $total_b_10 = 0;
+    $total_b_11 = 0;
+    $total_b_12 = 0;
+    $total_b_13 = 0;
+    $total_b_14 = 0;
+
+    $myrow = [
+      // 1.1
+      'rowPrematur' => [
+        [
+          'no' => '1.1.1',
+          'name' => '1500 - < 2500 gram (BBLR)',
+          'where' => " AND gestasi < 37 AND berat >= 1500 AND berat < 2500 ",
+        ],
+        [
+          'no' => '1.1.2',
+          'name' => '1000 - < 1500 gram (BBLSR)',
+          'where' => " AND gestasi < 37 AND berat >= 1000 AND berat < 1500 ",
+        ],
+        [
+          'no' => '1.1.3',
+          'name' => '< 1000 gram (BBLER)',
+          'where' => " AND gestasi < 37 AND berat < 1000 ",
+        ],
+      ],
+      // 1.2
+      'rowNonPrematur' => [
+        [
+          'no' => '1.2.1',
+          'name' => '1500 - < 2500 gram (BBLR)',
+          'where' => " AND gestasi BETWEEN 37 AND 41 AND berat >= 1500 AND berat < 2500 ",
+        ],
+        [
+          'no' => '1.2.2',
+          'name' => '2500 - < 4000 gram (BBLN)',
+          'where' => " AND gestasi BETWEEN 37 AND 41 AND berat >= 2500 ",
+        ],
+        [
+          'no' => '1.2.3',
+          'name' => '≥ 4000 gram (BBLL)',
+          'where' => " AND gestasi BETWEEN 37 AND 41 AND berat >= 4000 ",
+        ],
+      ],
+      // 1.3
+      'row41Mg' => [
+        [
+          'no' => '1.3.1',
+          'name' => '1500 - < 2500 gram (BBLR)',
+          'where' => " AND gestasi >= 41 AND berat >= 1500 AND berat < 2500 ",
+        ],
+        [
+          'no' => '1.3.2',
+          'name' => '2500 - < 4000 gram (BBLN)',
+          'where' => " AND gestasi >= 41 AND berat >= 2500 AND berat < 4000 ",
+        ],
+        [
+          'no' => '1.3.3',
+          'name' => '≥ 4000 gram (BBLL)',
+          'where' => " AND gestasi >= 41 AND berat >= 4000 ",
+        ],
+      ],
+      // 2
+      'rowLahirMati' => [
+        [
+          'no' => '2.1',
+          'name' => 'Lahir Mati Antepartum',
+          'where' => " AND ((b.reg_status = 'dead' AND b.dead_time IS NOT NULL) OR (a.is_dead IS TRUE AND a.dead_time IS NOT NULL)) AND a.lahir_mati = 1 ",
+        ],
+        [
+          'no' => '2.2',
+          'name' => 'Lahir Mati Intrapartum',
+          'where' => " AND ((b.reg_status = 'dead' AND b.dead_time IS NOT NULL) OR (a.is_dead IS TRUE AND a.dead_time IS NOT NULL)) AND a.lahir_mati = 2 ",
+        ],
+      ],
+      // 3
+      'rowKematianNeonatal' => [
+        [
+          'no' => '3.1',
+          'name' => 'Kematian Neonatal Dini (0 - 7 hari)',
+          'where' => " AND ((b.reg_status = 'dead' AND b.dead_time IS NOT NULL) OR (a.is_dead IS TRUE AND a.dead_time IS NOT NULL)) AND NOW()::DATE - c.date_birth BETWEEN 0 AND 7 ",
+        ],
+        [
+          'no' => '3.2',
+          'name' => 'Kematian Neonatal Lanjut Perinatal (8 - 28 hari)',
+          'where' => " AND ((b.reg_status = 'dead' AND b.dead_time IS NOT NULL) OR (a.is_dead IS TRUE AND a.dead_time IS NOT NULL)) AND NOW()::DATE - c.date_birth BETWEEN 8 AND 28 ",
+        ],
+      ],
+      // 4
+      'rowKomplikasiNeonatal' => [
+        [
+          'no' => '4.1',
+          'name' => 'Asfiksia',
+          'where' => " AND a.komplikasi_bayi = 1 ",
+        ],
+        [
+          'no' => '4.2',
+          'name' => 'Trauma Kelahiran',
+          'where' => " AND a.komplikasi_bayi = 2 ",
+        ],
+        [
+          'no' => '4.3',
+          'name' => 'BBLR',
+          'where' => " AND a.komplikasi_bayi = 3 ",
+        ],
+        [
+          'no' => '4.4',
+          'name' => 'Tetanus Neonatorum',
+          'where' => " AND a.komplikasi_bayi = 4 ",
+        ],
+        [
+          'no' => '4.5',
+          'name' => 'Kelainan Bawaan',
+          'where' => " AND a.komplikasi_bayi = 5 ",
+        ],
+        [
+          'no' => '4.6',
+          'name' => 'Covid-19',
+          'where' => " AND a.komplikasi_bayi = 6 ",
+        ],
+        [
+          'no' => '4.7',
+          'name' => 'Infeksi / Sepsis',
+          'where' => " AND a.komplikasi_bayi = 7 ",
+        ],
+        [
+          'no' => '4.8',
+          'name' => 'Komplikasi lainnya',
+          'where' => " AND a.komplikasi_bayi = 8 ",
+        ],
+      ],
+      // 5-6
+      'rowMetodeBayi' => [
+        [
+          'no' => '5',
+          'name' => 'Bayi BBLR yang dilakukan perawatan metode kanguru',
+          'where' => " AND a.metode_kanguru IS TRUE ",
+        ],
+        [
+          'no' => '6',
+          'name' => 'Bayi baru lahir yang dilakukan IMD',
+          'where' => " AND a.imd IS TRUE ",
+        ],
+      ],
+    ];
+
+    $totLH_1 = 0;
+    $totLH_2 = 0;
+    $totLH_3 = 0;
+    $totLH_4 = 0;
+    $totLH_5 = 0;
+    $totLH_6 = 0;
+    $totLH_7 = 0;
+    $totLH_8 = 0;
+    $totLH_9 = 0;
+    $totLH_10 = 0;
+    $totLH_11 = 0;
+    $totLH_12 = 0;
+    $totLH_13 = 0;
+    $totLH_14 = 0;
+    foreach ($myrow as $dyblock => $row) {
+        $tot_1 = 0;
+        $tot_2 = 0;
+        $tot_3 = 0;
+        $tot_4 = 0;
+        $tot_5 = 0;
+        $tot_6 = 0;
+        $tot_7 = 0;
+        $tot_8 = 0;
+        $tot_9 = 0;
+        $tot_10 = 0;
+        $tot_11 = 0;
+        $tot_12 = 0;
+        $tot_13 = 0;
+        $tot_14 = 0;
+        foreach ($row as $rs) {
+            $sql_where = '';
+            if ($month) $sql_where .= " AND EXTRACT(MONTH FROM a.child_reg_date) = $month ";
+            if ($year) $sql_where .= " AND EXTRACT(YEAR FROM a.child_reg_date) = $year ";
+            $sql = "SELECT
+                COUNT(CASE WHEN b.rdid IN (1,2) THEN 1 END) AS rujuk_rs
+                    , COUNT(CASE WHEN b.rdid = 6 THEN 1 END) AS rujuk_bidan
+                    , COUNT(CASE WHEN b.rdid = 3 THEN 1 END) AS rujuk_puskesmas
+                    , COUNT(CASE WHEN b.rdid IN (4,5) OR b.referrer_dr = 'Faskes BPJS' THEN 1 END) AS rujuk_faskes_lain
+                    , COUNT(CASE WHEN b.reg_status = 'dead' AND b.dead_time IS NOT NULL AND b.rdid IN (1,2,6,3,4,5) THEN 1 END) AS rujuk_mati
+        
+                    , COUNT(CASE WHEN b.rdid = 7 THEN 1 END) AS rujuk_nonmedis
+                    , COUNT(CASE WHEN b.reg_status = 'dead' AND b.dead_time IS NOT NULL AND b.rdid = 7 THEN 1 END) AS rujuk_nonmedis_mati
+        
+                    , COUNT(CASE WHEN b.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk
+                    , COUNT(CASE WHEN b.reg_status = 'dead' AND b.dead_time IS NOT NULL AND b.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk_mati
+        
+                    , COUNT(CASE WHEN b.reg_status = 'rujuk' AND b.is_discharged IS TRUE THEN 1 END) AS dirujuk
+                    FROM mom_child a
+                    JOIN regpatient b ON (a.regpid = b.regpid)
+                    JOIN person c ON (a.childpid = c.pid)
+                    WHERE 1 = 1 
+                    {$rs['where']}
+                    $sql_where";
+        
+            $datas = $base->db->getAll($sql);
+            $datas[0]['no'] = $rs['no'];
+            $datas[0]['data_name'] = $rs['name'];
+            row_render($tpl, $dyblock, $datas[0]);
+            
+            $tot_1 += $datas[0]['rujuk_rs'];
+            $tot_2 += $datas[0]['rujuk_bidan'];
+            $tot_3 += $datas[0]['rujuk_puskesmas'];
+            $tot_4 += $datas[0]['rujuk_faskes_lain'];
+            $tot_5 += $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? 0 : ( intval($datas[0]['rujuk_rs']) + intval($datas[0]['rujuk_bidan']) + intval($datas[0]['rujuk_puskesmas']) + intval($datas[0]['rujuk_faskes_lain']) ) - intval($datas[0]['rujuk_mati']); 
+            $tot_6 += $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? intval($datas[0]['rujuk_rs']) + intval($datas[0]['rujuk_bidan']) + intval($datas[0]['rujuk_puskesmas']) + intval($datas[0]['rujuk_faskes_lain']) : $datas[0]['rujuk_mati'];
+            $tot_7 += intval($datas[0]['rujuk_rs']) + intval($datas[0]['rujuk_bidan']) + intval($datas[0]['rujuk_puskesmas']) + intval($datas[0]['rujuk_faskes_lain']);
+            $tot_8 += $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? 0 : intval($datas[0]['rujuk_nonmedis']) - intval($datas[0]['rujuk_nonmedis_mati']);
+            $tot_9 += $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? intval($datas[0]['rujuk_nonmedis']) : $datas[0]['rujuk_nonmedis_mati'];
+            $tot_10 += $datas[0]['rujuk_nonmedis'];
+            $tot_11 += $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? 0 : intval($datas[0]['non_rujuk']) - intval($datas[0]['non_rujuk_mati']);
+            $tot_12 += $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? intval($datas[0]['non_rujuk']) : $datas[0]['non_rujuk_mati'];
+            $tot_13 += $datas[0]['non_rujuk'];
+            $tot_14 += $dyblock == 'rowLahirMati' || $dyblock == 'rowKematianNeonatal' ? 0 : $datas[0]['dirujuk'];
+        }
+        
+        if ($dyblock == 'rowPrematur' || $dyblock == 'rowNonPrematur' || $dyblock == 'row41Mg') {
+            $totLH_1 += $tot_1;
+            $totLH_2 += $tot_2;
+            $totLH_3 += $tot_3;
+            $totLH_4 += $tot_4;
+            $totLH_5 += $tot_5;
+            $totLH_6 += $tot_6;
+            $totLH_7 += $tot_7;
+            $totLH_8 += $tot_8;
+            $totLH_9 += $tot_9;
+            $totLH_10 += $tot_10;
+            $totLH_11 += $tot_11;
+            $totLH_12 += $tot_12;
+            $totLH_13 += $tot_13;
+            $totLH_14 += $tot_14;
+        }
+
+        $tpl->assign([
+            "{$dyblock}_1" => $tot_1,
+            "{$dyblock}_2" => $tot_2,
+            "{$dyblock}_3" => $tot_3,
+            "{$dyblock}_4" => $tot_4,
+            "{$dyblock}_5" => $tot_5,
+            "{$dyblock}_6" => $tot_6,
+            "{$dyblock}_7" => $tot_7,
+            "{$dyblock}_8" => $tot_8,
+            "{$dyblock}_9" => $tot_9,
+            "{$dyblock}_10" => $tot_10,
+            "{$dyblock}_11" => $tot_11,
+            "{$dyblock}_12" => $tot_12,
+            "{$dyblock}_13" => $tot_13,
+            "{$dyblock}_14" => $tot_14,
+        ]);
+
+        $total_a_1 += $tot_1;
+        $total_a_2 += $tot_2;
+        $total_a_3 += $tot_3;
+        $total_a_4 += $tot_4;
+        $total_a_5 += $tot_5;
+        $total_a_6 += $tot_6;
+        $total_a_7 += $tot_7;
+        $total_a_8 += $tot_8;
+        $total_a_9 += $tot_9;
+        $total_a_10 += $tot_10;
+        $total_a_11 += $tot_11;
+        $total_a_12 += $tot_12;
+        $total_a_13 += $tot_13;
+        $total_a_14 += $tot_14;
+    }
+
     $tpl->assign([
-      'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
-      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
-      'SID' => MYSID,
+        "totLahirHidup_1" => $totLH_1,
+        "totLahirHidup_2" => $totLH_2,
+        "totLahirHidup_3" => $totLH_3,
+        "totLahirHidup_4" => $totLH_4,
+        "totLahirHidup_5" => $totLH_5,
+        "totLahirHidup_6" => $totLH_6,
+        "totLahirHidup_7" => $totLH_7,
+        "totLahirHidup_8" => $totLH_8,
+        "totLahirHidup_9" => $totLH_9,
+        "totLahirHidup_10" => $totLH_10,
+        "totLahirHidup_11" => $totLH_11,
+        "totLahirHidup_12" => $totLH_12,
+        "totLahirHidup_13" => $totLH_13,
+        "totLahirHidup_14" => $totLH_14,
     ]);
 
-    //Lahir Prematur (< 37 minggu)
-    $data = ['1500 - <2500 gram (BBLR)','1000 - <1500 gram (BBLSR','<1000 gram (BBLER)'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowPrematur', [
-        'VNO' => "1.1.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowPrematur');
-    }
-
-    //Lahir Non Prematur (≥ 37 - 41 minggu)
-    $data = ['1500 - <2500 gram (BBLR)','2500 - <4000 gram (BBLN)','≥4000 gram (BBLL)'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowNonPrematur', [
-        'VNO' => "1.2.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowNonPrematur');
-    }
-
-    //Lahir Lebih dari 41 minggu
-    $data = ['1500 - <2500 gram (BBLR)','2500 - <4000 gram (BBLN)','≥4000 gram (BBLL)'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('row41Mg', [
-        'VNO' => "1.3.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('row41Mg');
-    }
-
-    //Lahir Mati
-    $data = ['Lahir Mati Antepartum','Lahir Mati Intrapartum'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowLahirMati', [
-        'VNO' => "2.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowLahirMati');
-    }
-
-    //Kematian Neonatal dan Perinatal
-    $data = ['Kematian Neonatal Dini (0 - 7 hari)','Kematian Neonatal Lanjut Perinatal (8 - 28 hari)'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowKematianNeonatal', [
-        'VNO' => "3.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowKematianNeonatal');
-    }
-
-    //Komplikasi Neonatal
-    $data = ['Asfiksia','Trauma Kelahiran','BBLR','Tetanus Neonatorum','Kelainan Bawaan','Covid-19',
-      'Infeksi / Sepsis','Komplikasi lainnya'
+    $myrow2 = [
+      // 8
+      'rowBayiBalita' => [
+        [
+          'no' => '8.1',
+          'name' => 'Bayi Baru Lahir (0 - 28 hari)',
+          'where' => " AND NOW()::DATE - b.date_birth BETWEEN 0 AND 28 ",
+        ],
+        [
+          'no' => '8.2',
+          'name' => 'Bayi (29 hari - 11 bulan)',
+          'where' => " AND NOW()::DATE - b.date_birth BETWEEN 29 AND 11*30 ",
+        ],
+        [
+          'no' => '8.3',
+          'name' => 'Anak Balita (12 - 59 bulan)',
+          'where' => " AND NOW()::DATE - b.date_birth BETWEEN 12*30 AND 59*30 ",
+        ],
+      ],
     ];
+    
+    foreach ($myrow2 as $dyblock => $row) {
+        $tot_1 = 0;
+        $tot_2 = 0;
+        $tot_3 = 0;
+        $tot_4 = 0;
+        $tot_5 = 0;
+        $tot_6 = 0;
+        $tot_7 = 0;
+        $tot_8 = 0;
+        $tot_9 = 0;
+        $tot_10 = 0;
+        $tot_11 = 0;
+        $tot_12 = 0;
+        $tot_13 = 0;
+        $tot_14 = 0;
+        foreach ($row as $rs) {
+            $sql_where = '';
+            if ($month) $sql_where .= " AND EXTRACT(MONTH FROM a.reg_date) = $month ";
+            if ($year) $sql_where .= " AND EXTRACT(YEAR FROM a.reg_date) = $year ";
+            $sql = "SELECT 
+                    COUNT(CASE WHEN a.rdid IN (1,2) THEN 1 END) AS rujuk_rs
+                    , COUNT(CASE WHEN a.rdid = 6 THEN 1 END) AS rujuk_bidan
+                    , COUNT(CASE WHEN a.rdid = 3 THEN 1 END) AS rujuk_puskesmas
+                    , COUNT(CASE WHEN a.rdid IN (4,5) OR a.referrer_dr = 'Faskes BPJS' THEN 1 END) AS rujuk_faskes_lain
+                    , COUNT(CASE WHEN a.reg_status = 'dead' AND a.dead_time IS NOT NULL AND a.rdid IN (1,2,6,3,4,5) THEN 1 END) AS rujuk_mati
 
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
+                    , COUNT(CASE WHEN a.rdid = 7 THEN 1 END) AS rujuk_nonmedis
+                    , COUNT(CASE WHEN a.reg_status = 'dead' AND a.dead_time IS NOT NULL AND a.rdid = 7 THEN 1 END) AS rujuk_nonmedis_mati
 
-      $tpl->assignDynamic('rowKomplikasiNeonatal', [
-        'VNO' => "4.$no",
-        'VDATA' => $row,
-      ]);
+                    , COUNT(CASE WHEN a.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk
+                    , COUNT(CASE WHEN a.reg_status = 'dead' AND a.dead_time IS NOT NULL AND a.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk_mati
 
-      $tpl->parseConcatDynamic('rowKomplikasiNeonatal');
+                    , COUNT(CASE WHEN a.reg_status = 'rujuk' AND a.is_discharged IS TRUE THEN 1 END) AS dirujuk
+                    FROM regpatient a
+                    JOIN person b ON (a.pid = b.pid)
+                    WHERE 1 = 1
+                    {$rs['where']}
+                    $sql_where";
+
+            $datas = $base->db->getAll($sql);
+            $datas[0]['no'] = $rs['no'];
+            $datas[0]['data_name'] = $rs['name'];
+            row_render($tpl, $dyblock, $datas[0]);
+
+            $tot_1 += $datas[0]['rujuk_rs'];
+            $tot_2 += $datas[0]['rujuk_bidan'];
+            $tot_3 += $datas[0]['rujuk_puskesmas'];
+            $tot_4 += $datas[0]['rujuk_faskes_lain'];
+            $tot_5 += ( intval($datas[0]['rujuk_rs']) + intval($datas[0]['rujuk_bidan']) + intval($datas[0]['rujuk_puskesmas']) + intval($datas[0]['rujuk_faskes_lain']) ) - intval($datas[0]['rujuk_mati']); 
+            $tot_6 += $datas[0]['rujuk_mati'];
+            $tot_7 += intval($datas[0]['rujuk_rs']) + intval($datas[0]['rujuk_bidan']) + intval($datas[0]['rujuk_puskesmas']) + intval($datas[0]['rujuk_faskes_lain']);
+            $tot_8 += intval($datas[0]['rujuk_nonmedis']) - intval($datas[0]['rujuk_nonmedis_mati']);
+            $tot_9 += $datas[0]['rujuk_nonmedis_mati'];
+            $tot_10 += $datas[0]['rujuk_nonmedis'];
+            $tot_11 += intval($datas[0]['non_rujuk']) - intval($datas[0]['non_rujuk_mati']);
+            $tot_12 += $datas[0]['non_rujuk_mati'];
+            $tot_13 += $datas[0]['non_rujuk'];
+            $tot_14 += $datas[0]['dirujuk'];
+        }
+
+        $tpl->assign([
+            "{$dyblock}_1" => $tot_1,
+            "{$dyblock}_2" => $tot_2,
+            "{$dyblock}_3" => $tot_3,
+            "{$dyblock}_4" => $tot_4,
+            "{$dyblock}_5" => $tot_5,
+            "{$dyblock}_6" => $tot_6,
+            "{$dyblock}_7" => $tot_7,
+            "{$dyblock}_8" => $tot_8,
+            "{$dyblock}_9" => $tot_9,
+            "{$dyblock}_10" => $tot_10,
+            "{$dyblock}_11" => $tot_11,
+            "{$dyblock}_12" => $tot_12,
+            "{$dyblock}_13" => $tot_13,
+            "{$dyblock}_14" => $tot_14,
+        ]);
+
+        $total_b_1 += $tot_1;
+        $total_b_2 += $tot_2;
+        $total_b_3 += $tot_3;
+        $total_b_4 += $tot_4;
+        $total_b_5 += $tot_5;
+        $total_b_6 += $tot_6;
+        $total_b_7 += $tot_7;
+        $total_b_8 += $tot_8;
+        $total_b_9 += $tot_9;
+        $total_b_10 += $tot_10;
+        $total_b_11 += $tot_11;
+        $total_b_12 += $tot_12;
+        $total_b_13 += $tot_13;
+        $total_b_14 += $tot_14;
     }
 
-    //Bayi dan Anak Balita
-    $data = ['Bayi Baru Lahir (0 - 28 hari)','Bayi (29 hari – 11 bulan)','Anak Balita (12 - 59 bulan)'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowBayiBalita', [
-        'VNO' => "8.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowBayiBalita');
-    }
-
-    //Balita Gizi Buruk
-    $data = ['Balita Gizi Buruk usia 0-5 bulan','Balita Gizi Buruk usia 6-59 bulan'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowGiziBuruk', [
-        'VNO' => "9.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowGiziBuruk');
-    }
-
-    //Balita dilakukan skrining pertumbuhan dan perkembangan
-    $data = ['Skrining Pertumbuhan sesuai umur','Skrining perkembangan sesuai umur','Skrining keterlambatan bicara dan bahasa',
-      'Assessment kelainan motoric','Skrining Kelainan Perilaku','Skrining Gangguan Pendengaran','Skrining Gangguan Penglihatan'
+    $myrow3 = [
+      // 9
+      'rowGiziBuruk' => [
+        [
+          'no' => '9.1',
+          'name' => 'Balita Gizi Buruk usia 0-5 bulan',
+          'where' => " AND NOW()::DATE - b.date_birth BETWEEN 0 AND 5*30 ",
+        ],
+        [
+          'no' => '9.2',
+          'name' => 'Balita Gizi Buruk usia 6-59 bulan',
+          'where' => " AND NOW()::DATE - b.date_birth BETWEEN 6*30 AND 59*30 ",
+        ],
+      ],
+      // 17
+      'rowBalitaGiziBuruk' => [
+        [
+          'no' => '17.1',
+          'name' => 'Balita Gizi Buruk usia 0-5 bulan yang mendapat rawat inap',
+          'where' => " AND NOW()::DATE - b.date_birth BETWEEN 0 AND 5*30 AND a.current_dept_nr = 5 ",
+        ],
+        [
+          'no' => '17.2',
+          'name' => 'Balita Gizi Buruk usia 6-59 bulan yang mendapat rawat inap',
+          'where' => " AND NOW()::DATE - b.date_birth BETWEEN 6*30 AND 59*30 AND a.current_dept_nr = 5 ",
+        ],
+        [
+          'no' => '17.3',
+          'name' => 'Balita Gizi Buruk usia 6-59 bulan yang mendapat rawat jalan',
+          'where' => " AND NOW()::DATE - b.date_birth BETWEEN 6*30 AND 59*30 AND a.current_dept_nr != 5 ",
+        ],
+      ],
     ];
+    
+    foreach ($myrow3 as $dyblock => $row) {
+        $tot_1 = 0;
+        $tot_2 = 0;
+        $tot_3 = 0;
+        $tot_4 = 0;
+        $tot_5 = 0;
+        $tot_6 = 0;
+        $tot_7 = 0;
+        $tot_8 = 0;
+        $tot_9 = 0;
+        $tot_10 = 0;
+        $tot_11 = 0;
+        $tot_12 = 0;
+        $tot_13 = 0;
+        $tot_14 = 0;
+        foreach ($row as $rs) {
+            $sql_where = '';
+            if ($month) $sql_where .= " AND EXTRACT(MONTH FROM a.reg_date) = $month ";
+            if ($year) $sql_where .= " AND EXTRACT(YEAR FROM a.reg_date) = $year ";
 
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
+            $sql = "SELECT 
+                    COUNT(CASE WHEN a.rdid IN (1,2) THEN 1 END) AS rujuk_rs
+                    , COUNT(CASE WHEN a.rdid = 6 THEN 1 END) AS rujuk_bidan
+                    , COUNT(CASE WHEN a.rdid = 3 THEN 1 END) AS rujuk_puskesmas
+                    , COUNT(CASE WHEN a.rdid IN (4,5) OR a.referrer_dr = 'Faskes BPJS' THEN 1 END) AS rujuk_faskes_lain
+                    , COUNT(CASE WHEN a.reg_status = 'dead' AND a.dead_time IS NOT NULL AND a.rdid IN (1,2,6,3,4,5) THEN 1 END) AS rujuk_mati
 
-      $tpl->assignDynamic('rowSkrining', [
-        'VNO' => "11.$no",
-        'VDATA' => $row,
-      ]);
+                    , COUNT(CASE WHEN a.rdid = 7 THEN 1 END) AS rujuk_nonmedis
+                    , COUNT(CASE WHEN a.reg_status = 'dead' AND a.dead_time IS NOT NULL AND a.rdid = 7 THEN 1 END) AS rujuk_nonmedis_mati
 
-      $tpl->parseConcatDynamic('rowSkrining');
+                    , COUNT(CASE WHEN a.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk
+                    , COUNT(CASE WHEN a.reg_status = 'dead' AND a.dead_time IS NOT NULL AND a.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk_mati
+
+                    , COUNT(CASE WHEN a.reg_status = 'rujuk' AND a.is_discharged IS TRUE THEN 1 END) AS dirujuk
+                    FROM regpatient a
+                    JOIN person b ON (a.pid = b.pid)
+                    JOIN patient_icd c ON (a.regpid = c.regpid)
+                    JOIN icd10 d ON (d.icdid = c.icdid)
+                    WHERE d.kode ~ '^[E][4][0-6].*$'
+                    {$rs['where']}
+                    $sql_where";
+
+            $datas = $base->db->getAll($sql);
+            $datas[0]['no'] = $rs['no'];
+            $datas[0]['data_name'] = $rs['name'];
+            row_render($tpl, $dyblock, $datas[0]);
+
+            $tot_1 += $datas[0]['rujuk_rs'];
+            $tot_2 += $datas[0]['rujuk_bidan'];
+            $tot_3 += $datas[0]['rujuk_puskesmas'];
+            $tot_4 += $datas[0]['rujuk_faskes_lain'];
+            $tot_5 += ( intval($datas[0]['rujuk_rs']) + intval($datas[0]['rujuk_bidan']) + intval($datas[0]['rujuk_puskesmas']) + intval($datas[0]['rujuk_faskes_lain']) ) - intval($datas[0]['rujuk_mati']); 
+            $tot_6 += $datas[0]['rujuk_mati'];
+            $tot_7 += intval($datas[0]['rujuk_rs']) + intval($datas[0]['rujuk_bidan']) + intval($datas[0]['rujuk_puskesmas']) + intval($datas[0]['rujuk_faskes_lain']);
+            $tot_8 += intval($datas[0]['rujuk_nonmedis']) - intval($datas[0]['rujuk_nonmedis_mati']);
+            $tot_9 += $datas[0]['rujuk_nonmedis_mati'];
+            $tot_10 += $datas[0]['rujuk_nonmedis'];
+            $tot_11 += intval($datas[0]['non_rujuk']) - intval($datas[0]['non_rujuk_mati']);
+            $tot_12 += $datas[0]['non_rujuk_mati'];
+            $tot_13 += $datas[0]['non_rujuk'];
+            $tot_14 += $datas[0]['dirujuk'];
+        }
+
+        $tpl->assign([
+            "{$dyblock}_1" => $tot_1,
+            "{$dyblock}_2" => $tot_2,
+            "{$dyblock}_3" => $tot_3,
+            "{$dyblock}_4" => $tot_4,
+            "{$dyblock}_5" => $tot_5,
+            "{$dyblock}_6" => $tot_6,
+            "{$dyblock}_7" => $tot_7,
+            "{$dyblock}_8" => $tot_8,
+            "{$dyblock}_9" => $tot_9,
+            "{$dyblock}_10" => $tot_10,
+            "{$dyblock}_11" => $tot_11,
+            "{$dyblock}_12" => $tot_12,
+            "{$dyblock}_13" => $tot_13,
+            "{$dyblock}_14" => $tot_14,
+        ]);
+
+        $total_b_1 += $tot_1;
+        $total_b_2 += $tot_2;
+        $total_b_3 += $tot_3;
+        $total_b_4 += $tot_4;
+        $total_b_5 += $tot_5;
+        $total_b_6 += $tot_6;
+        $total_b_7 += $tot_7;
+        $total_b_8 += $tot_8;
+        $total_b_9 += $tot_9;
+        $total_b_10 += $tot_10;
+        $total_b_11 += $tot_11;
+        $total_b_12 += $tot_12;
+        $total_b_13 += $tot_13;
+        $total_b_14 += $tot_14;
     }
 
-    //Bayi mendapatkan imunisasi, Vitamin, dan Pengobatan Profilaksis
-    $data = ['Hb 0','BCG','Polio 1,2,3','DPT-HB-HiB 1, 2,3,4','IPV','Campak-Rubella','Vitamin A 100.000 SI (1 kali dalam setahun)','Pemberian Komunikasi, Informasi dan Edukasi (KIE)'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowPengobatanBayi', [
-        'VNO' => "12.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowPengobatanBayi');
-    }
-
-    //Bayi yang lahir dari Ibu HIV +
-    $data = ['Pemeriksaan Early Infant Diagnosis (EID)','Pengobatan ARV bagi balita HIV+','Pengobatan profilaksis kotrimoksazol'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowHiv', [
-        'VNO' => "13.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowHiv');
-    }
-
-    //Bayi yang lahir dari Ibu Sifilis +
-    $data = ['Pemeriksaan Titer RPR','Pengobatan dosis tunggal Benzatin Penicilin G '];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowSifilis', [
-        'VNO' => "14.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowSifilis');
-    }
-    //Bayi yang lahir dari Ibu Sifilis +
-    $data = ['Pemeriksaan Titer RPR','Pengobatan dosis tunggal Benzatin Penicilin G'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowSifilis', [
-        'VNO' => "14.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowSifilis');
-    }
-
-    //Bayi yang lahir dari Ibu Hepatitis +
-    $data = ['Pemeriksaan serologis HBs Ag','Pemberian Hb 0','Pemberian Hb Ig'];
-
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
-
-      $tpl->assignDynamic('rowHepatitis', [
-        'VNO' => "15.$no",
-        'VDATA' => $row,
-      ]);
-
-      $tpl->parseConcatDynamic('rowHepatitis');
-    }
-
-    //Anak Balita (12 – 59 bulan) mendapatkan Imunisasi, Vitamin, dan Pengobatan profilaksis
-    $data = ['Campak-Rubela','Vitamin A 200.000 SI (2kali dalam setahun)','Anak balita mendapat obat pencegahan kecacingan 1 kali setahun',
-      'Balita (0-59 bulan) terduga TBC/ kontak erat mendapat TPT (Terapi Pencegahan TBC)','Balita (0-59 bulan) TBC mendapatkan OAT','Pemberian Komunikasi, Informasi dan Edukasi (KIE)'
+    $myrow4 = [
+      // 10
+      'rowBalitaKIA' => [
+        'prefix' => null,
+        'sub_where' => " AND NOW()::DATE - ee.date_birth BETWEEN 0 AND 59*30 ",
+        'where' => " AND a.rdmid = 430 ",
+      ],
+      // 11.
+      'rowSkrining' => [
+        'prefix' => '11.',
+        'sub_where' => " AND NOW()::DATE - ee.date_birth BETWEEN 0 AND 59*30 ",
+        'where' => " AND a.parent_id = 431 ",
+      ],
+      // 12.
+      'rowPengobatanBayi' => [
+        'prefix' => '12.',
+        'sub_where' => " AND NOW()::DATE - ee.date_birth BETWEEN 0 AND 59*30 ",
+        'where' => " AND a.parent_id = 439 ",
+      ],
+      // 13.
+      'rowHiv' => [
+        'prefix' => '13.',
+        'sub_where' => " AND NOW()::DATE - ee.date_birth BETWEEN 29 AND 11*30 ",
+        'where' => " AND a.parent_id = 448 ",
+      ],
+      // 14.
+      'rowSifilis' => [
+        'prefix' => '14.',
+        'sub_where' => " AND NOW()::DATE - ee.date_birth BETWEEN 29 AND 11*30 ",
+        'where' => " AND a.parent_id = 452 ",
+      ],
+      // 15.
+      'rowHepatitis' => [
+        'prefix' => '15.',
+        'sub_where' => " AND NOW()::DATE - ee.date_birth BETWEEN 29 AND 11*30 ",
+        'where' => " AND a.parent_id = 455 ",
+      ],
+      // 16.
+      'rowPengobatanBalita' => [
+        'prefix' => '16.',
+        'sub_where' => " AND NOW()::DATE - ee.date_birth BETWEEN 0 AND 59*30 ",
+        'where' => " AND a.parent_id = 459 ",
+      ],
     ];
+    
+    foreach ($myrow4 as $dyblock => $row) {
+        $sql_where = '';
+        if ($month) $sql_where .= " AND EXTRACT(MONTH FROM aa.tgl_tindakan) = $month ";
+        if ($year) $sql_where .= " AND EXTRACT(YEAR FROM aa.tgl_tindakan) = $year ";
 
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
+        $sql = "SELECT a.rdmid, a.data_name, a.parent_id, a.is_header, a.data_order
+                , COUNT(CASE WHEN c.rdid IN (1,2) THEN 1 END) AS rujuk_rs
+                , COUNT(CASE WHEN c.rdid = 6 THEN 1 END) AS rujuk_bidan
+                , COUNT(CASE WHEN c.rdid = 3 THEN 1 END) AS rujuk_puskesmas
+                , COUNT(CASE WHEN c.rdid IN (4,5) OR c.referrer_dr = 'Faskes BPJS' THEN 1 END) AS rujuk_faskes_lain
+                , COUNT(CASE WHEN c.reg_status = 'dead' AND c.dead_time IS NOT NULL AND c.rdid IN (1,2,6,3,4,5) THEN 1 END) AS rujuk_mati
 
-      $tpl->assignDynamic('rowPengobatanBalita', [
-        'VNO' => "16.$no",
-        'VDATA' => $row,
-      ]);
+                , COUNT(CASE WHEN c.rdid = 7 THEN 1 END) AS rujuk_nonmedis
+                , COUNT(CASE WHEN c.reg_status = 'dead' AND c.dead_time IS NOT NULL AND c.rdid = 7 THEN 1 END) AS rujuk_nonmedis_mati
 
-      $tpl->parseConcatDynamic('rowPengobatanBalita');
+                , COUNT(CASE WHEN c.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk
+                , COUNT(CASE WHEN c.reg_status = 'dead' AND c.dead_time IS NOT NULL AND c.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk_mati
+
+                , COUNT(CASE WHEN c.reg_status = 'rujuk' AND c.is_discharged IS TRUE THEN 1 END) AS dirujuk
+                FROM rl_data_mapping a
+                LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
+                LEFT JOIN (
+                    SELECT cc.ptlsid, dd.tdkname, bb.*
+                    FROM patient_tindakan aa
+                    JOIN regpatient bb ON (bb.regpid = aa.regpid)
+                    JOIN poly_tdk_list_sub cc ON (cc.ptiid = aa.ptiid)
+                    JOIN poly_tdk_list dd ON (cc.ptiid = dd.ptiid)
+                    JOIN person ee ON (ee.pid = bb.pid)
+                    WHERE 1 = 1
+                    {$row['sub_where']}
+                    $sql_where
+                ) AS c ON (b.base_id = c.ptlsid)
+                WHERE a.rtmid = 14
+                {$row['where']}
+                GROUP BY a.rdmid
+                ORDER BY a.data_order";
+  
+        $datas = $base->db->execute($sql);
+
+        $tot_1 = 0;
+        $tot_2 = 0;
+        $tot_3 = 0;
+        $tot_4 = 0;
+        $tot_5 = 0;
+        $tot_6 = 0;
+        $tot_7 = 0;
+        $tot_8 = 0;
+        $tot_9 = 0;
+        $tot_10 = 0;
+        $tot_11 = 0;
+        $tot_12 = 0;
+        $tot_13 = 0;
+        $tot_14 = 0;
+        while($data = $datas->fetchRow()){
+            $data['no'] = $row['prefix'] . $data['data_order'];
+            row_render($tpl, $dyblock, $data);
+
+            $tot_1 += $data['rujuk_rs'];
+            $tot_2 += $data['rujuk_bidan'];
+            $tot_3 += $data['rujuk_puskesmas'];
+            $tot_4 += $data['rujuk_faskes_lain'];
+            $tot_5 += ( intval($data['rujuk_rs']) + intval($data['rujuk_bidan']) + intval($data['rujuk_puskesmas']) + intval($data['rujuk_faskes_lain']) ) - intval($data['rujuk_mati']); 
+            $tot_6 += $data['rujuk_mati'];
+            $tot_7 += intval($data['rujuk_rs']) + intval($data['rujuk_bidan']) + intval($data['rujuk_puskesmas']) + intval($data['rujuk_faskes_lain']);
+            $tot_8 += intval($data['rujuk_nonmedis']) - intval($data['rujuk_nonmedis_mati']);
+            $tot_9 += $data['rujuk_nonmedis_mati'];
+            $tot_10 += $data['rujuk_nonmedis'];
+            $tot_11 += intval($data['non_rujuk']) - intval($data['non_rujuk_mati']);
+            $tot_12 += $data['non_rujuk_mati'];
+            $tot_13 += $data['non_rujuk'];
+            $tot_14 += $data['dirujuk'];
+        }
+
+        $tpl->assign([
+            "{$dyblock}_1" => $tot_1,
+            "{$dyblock}_2" => $tot_2,
+            "{$dyblock}_3" => $tot_3,
+            "{$dyblock}_4" => $tot_4,
+            "{$dyblock}_5" => $tot_5,
+            "{$dyblock}_6" => $tot_6,
+            "{$dyblock}_7" => $tot_7,
+            "{$dyblock}_8" => $tot_8,
+            "{$dyblock}_9" => $tot_9,
+            "{$dyblock}_10" => $tot_10,
+            "{$dyblock}_11" => $tot_11,
+            "{$dyblock}_12" => $tot_12,
+            "{$dyblock}_13" => $tot_13,
+            "{$dyblock}_14" => $tot_14,
+        ]);
+
+        $total_b_1 += $tot_1;
+        $total_b_2 += $tot_2;
+        $total_b_3 += $tot_3;
+        $total_b_4 += $tot_4;
+        $total_b_5 += $tot_5;
+        $total_b_6 += $tot_6;
+        $total_b_7 += $tot_7;
+        $total_b_8 += $tot_8;
+        $total_b_9 += $tot_9;
+        $total_b_10 += $tot_10;
+        $total_b_11 += $tot_11;
+        $total_b_12 += $tot_12;
+        $total_b_13 += $tot_13;
+        $total_b_14 += $tot_14;
     }
 
-    //Balita Gizi Buruk mendapat perawatan
-    $data = ['Balita Gizi Buruk usia 0-5 bulan yang mendapat rawat inap','Balita Gizi Buruk usia 6-59 bulan yang mendapat rawat inap','Balita Gizi Buruk usia 6-59 bulan yang mendapat rawat jalan'];
+    // nomor 7
+    $sql_where = '';
+    if ($month) $sql_where .= " AND EXTRACT(MONTH FROM aa.tgl_tindakan) = $month ";
+    if ($year) $sql_where .= " AND EXTRACT(YEAR FROM aa.tgl_tindakan) = $year ";
+    $sql = "SELECT a.rdmid, a.data_name, a.parent_id, a.is_header, a.data_order
+            , COUNT(CASE WHEN c.rdid IN (1,2) THEN 1 END) AS rujuk_rs
+            , COUNT(CASE WHEN c.rdid = 6 THEN 1 END) AS rujuk_bidan
+            , COUNT(CASE WHEN c.rdid = 3 THEN 1 END) AS rujuk_puskesmas
+            , COUNT(CASE WHEN c.rdid IN (4,5) OR c.referrer_dr = 'Faskes BPJS' THEN 1 END) AS rujuk_faskes_lain
+            , COUNT(CASE WHEN c.reg_status = 'dead' AND c.dead_time IS NOT NULL AND c.rdid IN (1,2,6,3,4,5) THEN 1 END) AS rujuk_mati
 
-    $no = 0;
-    foreach ($data as $row) {
-      ++$no;
+            , COUNT(CASE WHEN c.rdid = 7 THEN 1 END) AS rujuk_nonmedis
+            , COUNT(CASE WHEN c.reg_status = 'dead' AND c.dead_time IS NOT NULL AND c.rdid = 7 THEN 1 END) AS rujuk_nonmedis_mati
 
-      $tpl->assignDynamic('rowBalitaGiziBuruk', [
-        'VNO' => "17.$no",
-        'VDATA' => $row,
-      ]);
+            , COUNT(CASE WHEN c.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk
+            , COUNT(CASE WHEN c.reg_status = 'dead' AND c.dead_time IS NOT NULL AND c.referrer_dr IN (NULL, 'Inisiatif Sendiri', 'Keinginan Sendiri') THEN 1 END) AS non_rujuk_mati
 
-      $tpl->parseConcatDynamic('rowBalitaGiziBuruk');
+            , COUNT(CASE WHEN c.reg_status = 'rujuk' AND c.is_discharged IS TRUE THEN 1 END) AS dirujuk
+            FROM rl_data_mapping a
+            LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
+            LEFT JOIN (
+              SELECT cc.ptlsid, dd.tdkname, bb.*
+              FROM patient_tindakan aa
+              JOIN regpatient bb ON (bb.regpid = aa.regpid)
+              JOIN poly_tdk_list_sub cc ON (cc.ptiid = aa.ptiid)
+              JOIN poly_tdk_list dd ON (cc.ptiid = dd.ptiid)
+              JOIN person ee ON (ee.pid = bb.pid)
+              JOIN mom_child ff ON (ff.regpid = bb.regpid)
+              WHERE 1=1
+              $sql_where
+            ) AS c ON (b.base_id = c.ptlsid)
+            WHERE a.rtmid = 14 AND a.rdmid = 429
+            GROUP BY a.rdmid
+            ORDER BY a.data_order";
+
+    $rs = $base->dbQuery($sql);
+
+    while($row = $rs->fetchRow()){
+        $row['no'] = $row['data_order'];
+
+        row_render($tpl, 'rowHipertiroid', $row);
+
+        $total_a_1 += $row['rujuk_rs'];
+        $total_a_2 += $row['rujuk_bidan'];
+        $total_a_3 += $row['rujuk_puskesmas'];
+        $total_a_4 += $row['rujuk_faskes_lain'];
+        $total_a_5 += ( intval($row['rujuk_rs']) + intval($row['rujuk_bidan']) + intval($row['rujuk_puskesmas']) + intval($row['rujuk_faskes_lain']) ) - intval($row['rujuk_mati']); 
+        $total_a_6 += $row['rujuk_mati'];
+        $total_a_7 += intval($row['rujuk_rs']) + intval($row['rujuk_bidan']) + intval($row['rujuk_puskesmas']) + intval($row['rujuk_faskes_lain']);
+        $total_a_8 += intval($row['rujuk_nonmedis']) - intval($row['rujuk_nonmedis_mati']);
+        $total_a_9 += $row['rujuk_nonmedis_mati'];
+        $total_a_10 += $row['rujuk_nonmedis'];
+        $total_a_11 += intval($row['non_rujuk']) - intval($row['non_rujuk_mati']);
+        $total_a_12 += $row['non_rujuk_mati'];
+        $total_a_13 += $row['non_rujuk'];
+        $total_a_14 += $row['dirujuk'];
     }
+
+    $tpl->assign([
+        'MONTH' => $dp->monthnamelong[$month],
+        'YEAR' => $year,
+        'CB_MONTH' => $dp->get_combo_option_month_long_ina($month),
+        'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+        'SID' => MYSID,
+
+        "totNeonatal_1" => $total_a_1,
+        "totNeonatal_2" => $total_a_2,
+        "totNeonatal_3" => $total_a_3,
+        "totNeonatal_4" => $total_a_4,
+        "totNeonatal_5" => $total_a_5,
+        "totNeonatal_6" => $total_a_6,
+        "totNeonatal_7" => $total_a_7,
+        "totNeonatal_8" => $total_a_8,
+        "totNeonatal_9" => $total_a_9,
+        "totNeonatal_10" => $total_a_10,
+        "totNeonatal_11" => $total_a_11,
+        "totNeonatal_12" => $total_a_12,
+        "totNeonatal_13" => $total_a_13,
+        "totNeonatal_14" => $total_a_14,
+
+        "totBayiBalita_1" => $total_b_1,
+        "totBayiBalita_2" => $total_b_2,
+        "totBayiBalita_3" => $total_b_3,
+        "totBayiBalita_4" => $total_b_4,
+        "totBayiBalita_5" => $total_b_5,
+        "totBayiBalita_6" => $total_b_6,
+        "totBayiBalita_7" => $total_b_7,
+        "totBayiBalita_8" => $total_b_8,
+        "totBayiBalita_9" => $total_b_9,
+        "totBayiBalita_10" => $total_b_10,
+        "totBayiBalita_11" => $total_b_11,
+        "totBayiBalita_12" => $total_b_12,
+        "totBayiBalita_13" => $total_b_13,
+        "totBayiBalita_14" => $total_b_14,
+    ]);
 
     $this->tpl =& $tpl;
   }

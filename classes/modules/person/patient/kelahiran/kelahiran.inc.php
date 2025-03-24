@@ -601,6 +601,10 @@ class kelahiran extends patient
         $record3['doctor_sip'] = $this->get_var('doctor_sip');
         $record3['pihak_rs'] = $this->get_var('pihak_rs');
 
+        $record3['komplikasi_bayi'] = $this->get_var('komplikasi_bayi');
+        $record3['metode_kanguru'] = $this->get_var('metode_kanguru');
+        $record3['imd'] = $this->get_var('imd');
+
         $is_dead = $this->get_var('keadaan');
         $dead_time = $this->get_var('dead_time').' '.$this->get_var('h2').':'.$this->get_var('mnt2').':00';
         if ($is_dead == 'f') {
@@ -608,6 +612,7 @@ class kelahiran extends patient
             $record3['is_dead'] = $is_dead;
             $record3['dead_time'] = $dead_time;
             $record3['dead_notes'] = $this->get_var('reason_die');
+            $record3['lahir_mati'] = $this->get_var('lahir_mati');
         }
         
         //cv 311014
@@ -2489,6 +2494,7 @@ class kelahiran extends patient
 												, (CASE WHEN e.sip IS NULL THEN ez.sip ELSE e.sip END) as sip
 												, (CASE WHEN p.tmid IS NULL THEN (SELECT description FROM tenaga_medis WHERE tmid=pz.tmid) ELSE (SELECT description FROM tenaga_medis WHERE tmid=p.tmid) END) as profesi
 												, (CASE WHEN p.tmid IS NULL THEN pz.tmid ELSE p.tmid END) as tmid
+                        , d.metode_kanguru, d.imd, d.komplikasi_bayi, d.lahir_mati
                 FROM person a 
                     JOIN regpatient z ON a.pid = z.pid
                     JOIN hotel_bed c ON z.current_bed_nr=c.hbid
@@ -2587,6 +2593,29 @@ class kelahiran extends patient
             case 11: $blnbayi = 11; break;
             case 12: $blnbayi = 12; break;
         }
+
+        $rs_lh = "SELECT display, id FROM (
+                            VALUES
+                            (1,'Antepartum'),
+                            (2,'Intrapartum')
+                        ) AS tmp (id, display)";
+        $rs_lh = $base->dbQuery($rs_lh);
+        $cb_lh = $rs_lh->getMenu2('lahir_mati',$rs->fields['lahir_mati'],true,false,0,'class="textbox" id="lahir_mati"');
+
+        $rs_kombayi = "SELECT display, id FROM (
+                            VALUES
+                            (1,'Asfiksia'),
+                            (2,'Trauma Kelahiran'),
+                            (3,'BBLR'),
+                            (4,'Tetanus Neonatorum'),
+                            (5,'Kelainan Bawaan'),
+                            (6,'Covid-19'),
+                            (7,'Infeksi / Sepsis'),
+                            (8,'Komplikasi lainnya')
+                        ) AS tmp (id, display)";
+        $rs_kombayi = $base->dbQuery($rs_kombayi);
+        $cb_kombayi = $rs_kombayi->getMenu2('komplikasi_bayi',$rs->fields['komplikasi_bayi'],true,false,0,'class="textbox" id="komplikasi_bayi"');
+        
         
 				$sqlabor = "SELECT '' AS name, '' AS id, 0 as no UNION
         SELECT 'Spontan' AS name, 'Spontan' AS id, 1 as no UNION
@@ -2746,6 +2775,12 @@ class kelahiran extends patient
                     'VPIHAK_RS'   => $rs->fields['pihak_rs'] ?: 'dr.P.Lanjar Sugiyanto,MARS',
                     'VSPONTAN_LABOR_TXT' => $rs->fields['spontan_labor'] == 'Kelahiran Normal' ? '' : $rs->fields['spontan_labor_txt'],
                     'VTGL_NOW'   => date('d F Y'),
+                    'CBKOMBAYI' => $cb_kombayi,
+                    'CBLAHIRMATI' => $cb_lh,
+                    'CHK_METODE_KANGURU_T' => $rs->fields['metode_kanguru'] == 't' ? 'checked' : '',
+                    'CHK_METODE_KANGURU_F' => $rs->fields['metode_kanguru'] == 't' ? '' : 'checked',
+                    'CHK_IMD_T' => $rs->fields['imd'] == 't' ? 'checked' : '',
+                    'CHK_IMD_F' => $rs->fields['imd'] == 't' ? '' : 'checked',
                     ));
     }/*}}}*/
     
