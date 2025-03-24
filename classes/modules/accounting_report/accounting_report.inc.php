@@ -13297,29 +13297,32 @@ $sql    = "SELECT * FROM (
 
         function sub_utang_dokter_detail ($base)
 	{
+    	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     	$tpl = $base->_get_tpl('utang_dokter_detail.html');
 
     	$tpl->defineDynamicBlock('row');
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
-    	$pid_dokter = $this->get_var('pid_dokter');
+    	$pid_dokter = $this->get_var('doc_id');
     	$show = $this->get_var('show');
 
-    	if ($show == '') $sql = "SELECT 1 WHERE 1 = 2";
-	    else
-	    {
 	    	$coaid_dr_ap_ctrl_ac = $base->dbGetOne("SELECT coaid FROM gl_coa a WHERE a.default_account = 'MY_DR_AP_CTRL_ACC'");
 
-	    	if ($pid_dokter != '') $add_filter = " AND COALESCE(c.pid, 0) = ".$pid_dokter;
-
-	    	$sql = "SELECT SUM(b.credit - b.debet) AS nominal, (CASE WHEN COALESCE(c.pid, 0) = 0 THEN 'LAIN - LAIN' ELSE c.name_real END) AS nama_dokter
-					FROM gl_trans a
+	$sql = "
+			select sum(b.debet - b.credit) as nominal,
+					case
+						when p.name_real = '' then rp.nama_bebas 
+						else p.name_real
+					end as nama_pasien,
+					p.pid,
+					rp.no_reg,c.name_real as nama_dokter FROM gl_trans a
 	                INNER JOIN gl_transdetail b ON a.gltid = b.gltid
 					LEFT JOIN person c ON (CASE WHEN a.gttid IN (17, 19) THEN a.coid ELSE 0 END) = c.pid
-					WHERE b.coaid = $coaid_dr_ap_ctrl_ac AND DATE(a.trans_date) <= '$tgl1' $add_filter
-					GROUP BY nama_dokter
-					HAVING SUM(b.credit - b.debet) <> 0
-					ORDER BY nama_dokter";
-	    }
+					left join regpatient rp on rp.regpid = b.regpid
+					left join person p on rp.pid = p.pid
+					WHERE b.coaid = $coaid_dr_ap_ctrl_ac AND DATE(a.trans_date) <= '$tgl1'
+					and c.pid = $pid_dokter
+					group by p.name_real,rp.no_reg,c.name_real,rp.nama_bebas,p.pid
+		";
 
 	    $rs = $base->dbQuery($sql);
 
@@ -13331,8 +13334,11 @@ $sql    = "SELECT * FROM (
 	    {
 	    	$tpl->assignDynamic('row', array(
 	    		'vno' 			=> $no++,
-	    		'nama_dokter'	=> '<a href="javascript:void(0)">'.$rs->fields['nama_dokter'].'</a>',
-	    		'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
+	    		'nama_dokter'	=> $rs->fields['nama_dokter'],
+	    		'nama_pasien'	=> $rs->fields['nama_pasien'],
+	    		'no_reg'	=> $rs->fields['no_reg'],
+			'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
+			'vrm'    => $this->get_medical_record_id($rs->fields['pid']),
 	      	));
 
 	      	$total += $rs->fields['nominal'];
@@ -13381,7 +13387,7 @@ $sql    = "SELECT * FROM (
     if($show=='')
     $rs = $base->dbquery("SELECT 1 WHERE 1=2");
     else
-    $rs = $base->dbQuery("SELECT SUM(credit-debet) AS nominal, CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS nama_dokter
+    $rs = $base->dbQuery("SELECT SUM(credit-debet) AS nominal, CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS nama_dokter,d.pid
                           FROM gl_trans a
                           INNER JOIN gl_transdetail b ON a.gltid=b.gltid 
                           LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
@@ -13389,7 +13395,7 @@ $sql    = "SELECT * FROM (
 			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE c.doctor_id END))
                           --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
                           WHERE b.coaid=4804 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
-                          GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END
+                          GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END,d.pid
                           HAVING SUM(debet-credit) <> 0
                           ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END");
 
@@ -13400,7 +13406,7 @@ $sql    = "SELECT * FROM (
 
       $tpl->assignDynamic('row',array(
         'vno' => $no++,
-        'nama_dokter' => $rs->fields['nama_dokter'],
+	'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
         'nominal' => ($xls=='yes')?$rs->fields['nominal']*1:number_format($rs->fields['nominal'],2,',','.')
       ));
     
@@ -13416,7 +13422,74 @@ $sql    = "SELECT * FROM (
     ));
 
     $this->tpl = $tpl;
-  }
+	}
+
+        function sub_utang_dokter_belum_diproses_detail ($base)
+	{
+    	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    	$tpl = $base->_get_tpl('utang_dokter_belum_proses_detail.html');
+
+    	$tpl->defineDynamicBlock('row');
+    	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+    	$pid_dokter = $this->get_var('doc_id');
+    	$show = $this->get_var('show');
+
+	    	$coaid_dr_ap_ctrl_ac = $base->dbGetOne("SELECT coaid FROM gl_coa a WHERE a.default_account = 'MY_DR_AP_CTRL_ACC'");
+
+	$sql = "
+			SELECT SUM(credit-debet) AS nominal, CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END AS nama_dokter,
+		e.no_reg,f.pid, case
+                                                when f.name_real = '' then e.nama_bebas
+                                                else f.name_real
+                                        end as nama_pasien
+                          FROM gl_trans a
+                          INNER JOIN gl_transdetail b ON a.gltid=b.gltid 
+                          LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
+                          left join regpatient e on e.regpid = c.regpid 
+                          left join person f on f.pid = e.pid
+                          --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
+			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE c.doctor_id END))
+                          --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='24-03-2025'
+                          WHERE b.coaid=4804 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1' and d.pid = $pid_dokter
+                          GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real end,e.no_reg,f.pid,f.name_real,e.nama_bebas
+                          HAVING SUM(debet-credit) <> 0
+                          ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END  
+		";
+
+	    $rs = $base->dbQuery($sql);
+
+	    if ($rs->EOF) $tpl->assign('row','<tr><td colspan="3">&nbsp;</td></tr>');
+
+	    $total = 0;
+	    $no = 1;
+	    while (!$rs->EOF)
+	    {
+	    	$tpl->assignDynamic('row', array(
+	    		'vno' 			=> $no++,
+	    		'nama_dokter'	=> $rs->fields['nama_dokter'],
+	    		'nama_pasien'	=> $rs->fields['nama_pasien'],
+	    		'no_reg'	=> $rs->fields['no_reg'],
+			'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
+			'vrm'    => $this->get_medical_record_id($rs->fields['pid']),
+	      	));
+
+	      	$total += $rs->fields['nominal'];
+
+	      	$tpl->parseConcatDynamic('row');
+	      	$rs->MoveNext();
+	    }
+
+    	$sql_dokter = "SELECT nama, pid FROM list_dokter WHERE is_dead = 'f' AND is_discharged = 'f' ORDER BY UPPER(nama)";
+	    $rs_dokter = $base->dbQuery($sql_dokter);
+
+	    $tpl->assign(array(
+	    	'VTGL1' 	=> $tgl1,
+	    	'cb_dokter'	=> $rs_dokter->GetMenu2('pid_dokter', $pid_dokter, true, false, 1, 'class="textbox" id="pid_dokter"'),
+	    	'total' 	=> $xls == 'yes' ? $total : number_format($total, 2, ',', '.'),
+	    ));
+		
+	    $this->tpl = $tpl;
+	}
 
   	function sub_utang_dokter_belum_proses_21april2020 ($base)
   	{
