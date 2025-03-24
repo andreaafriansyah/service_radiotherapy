@@ -13328,7 +13328,7 @@ $sql    = "SELECT * FROM (
                           LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
                           --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
 			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE c.doctor_id END))
-                          WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
+                          WHERE b.coaid=/*4416*/4804 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
                           GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END
                           HAVING SUM(debet-credit) <> 0
                           ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END");
