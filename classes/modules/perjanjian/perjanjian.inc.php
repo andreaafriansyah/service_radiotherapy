@@ -3776,6 +3776,7 @@ function _janji_ok($base,&$tpl) {
 
 		//$record['peid']				= $peid;
 		$record['pid_pasien'] 				= $norm;
+$record['regpid']             = $regpid;
 		$record['nama_pasien'] 			= $nama;
 		$record['tempat_lahir_pasien'] 	= $birth_place;
 		$record['tgl_lahir_pasien'] 	= $byear.'-'.$bmonth.'-'.$bdate;
@@ -3829,6 +3830,7 @@ function _janji_ok($base,&$tpl) {
             $record2 = array();
             $record2['romid'] = $plabid_first;
             $record2['rsid']  = $value;
+            $record2['regpid']             = $regpid;
             $sqla = "SELECT * FROM radiologi_order_perj WHERE 1=2";
             $ra   = $base->dbquery($sqla);
             $insert = $base->db->getInsertSQL($ra,$record2);
