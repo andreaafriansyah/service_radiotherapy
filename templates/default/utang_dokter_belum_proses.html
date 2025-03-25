@@ -83,5 +83,18 @@ function show_data(myxls){
    }
    $('#myform').submit();
 }
+	function check_detail(x){
+		var url = 'index.php?mod=accounting_report_noheader&cmd=utang_dokter_belum_diproses_detail'
+		    url += '&tgl1='+tgl1.value+'&doc_id='+x
+    		var width = 800;
+		var height = 600;
+    		var screenWidth = window.screen.width;
+		var screenHeight = window.screen.height;
+
+    		var left = (screenWidth - width) / 2;
+		var top = (screenHeight - height) / 2;
+
+    		window.open(url, '_blank', `width=${width},height=${height},top=${top},left=${left}`);
+	}
 </script>
 <!-- end utang_dokter_belum_proses.html -->
