@@ -3705,8 +3705,9 @@ class farmasi_purchasing extends modules
     }
 
     if ($is_lab != 'f' && $is_log != 't') $title .= ' ' . $base->getLang(($is_inpatient == 't' ? 'Rawat Inap' : 'Rawat Jalan'));
+    if ($is_log == 'f') $add_filter = " WHERE is_medis IS TRUE";
 
-    $sql_supp = "SELECT nama_supp, coid FROM mst_supplier ORDER BY UPPER(nama_supp)";
+    $sql_supp = "SELECT nama_supp, coid FROM mst_supplier $add_filter ORDER BY UPPER(nama_supp)";
     $rs_supp = $base->dbQuery($sql_supp);
     $cb_supp = $rs_supp->GetMenu2('coid', $coid, true, false, 0, "class='textbox' id='coid'");
 		
