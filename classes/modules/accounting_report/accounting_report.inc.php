@@ -13241,7 +13241,15 @@ $sql    = "SELECT * FROM (
 
     	$tpl = $base->_get_tpl('utang_dokter.html');
 
-    	$tpl->defineDynamicBlock('row');
+    	$tpl->defineDynamicBlock(array('row', 'search'));
+
+      $xls = $this->get_var('xls');
+      if ($xls == 'yes') {
+          header('content-type: application/vnd.ms-excel');
+          header('Content-Disposition: attachment; filename=Hutang_dokter.xls');
+          $tpl->assign('search', '');
+      }
+
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	$pid_dokter = $this->get_var('pid_dokter');
     	$show = $this->get_var('show');
