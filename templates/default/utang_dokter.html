@@ -4,9 +4,15 @@
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 
 <script type="text/javascript">
-    function show_data ()
-    {
+   function show_data(myxls) {
         document.getElementById('show').value = 'yes';
+        if (myxls == 'yes') {
+            document.getElementById('xls').value = 'yes';
+            $('#myform').attr('action', '?mod=accounting_report_noheader&cmd=utang_dokter');
+        } else {
+            document.getElementById('xls').value = '';
+            $('#myform').attr('action', '?mod=accounting_report&cmd=utang_dokter');
+        }
         $('#myform').submit();
     }
 
@@ -33,6 +39,7 @@
     }
 </style>
 
+<!-- BEGIN DYNAMIC BLOCK: search -->
 <form id="myform" method="POST" action="?mod=accounting_report&cmd=utang_dokter" class="forms">
     <input type="hidden" name="xls" id="xls" value="" />
     <input type="hidden" name="show" id="show" value="" />
@@ -58,9 +65,10 @@
 
     <footer>
         <input class="btn btn-primary" type="button" value="{{Views}}" onclick="show_data();" />
-        <input class="btn btn-default" type="button" value="{{XLS}}" />
+        <input class="btn btn-default" type="button" value="{{XLS}}" onclick="show_data('yes');" />
     </footer>
 </form>
+<!-- END DYNAMIC BLOCK: search -->
 
 <table style="width: 100%;" class="typ1 strp">
     <thead>
