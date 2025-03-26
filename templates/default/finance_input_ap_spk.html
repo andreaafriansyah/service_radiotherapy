@@ -61,8 +61,20 @@
                 var price = document.getElementById('price['+i+']');
                 //var coaid_item = document.getElementById('coaid_item['+i+']');
                 var coaid_item = document.getElementById('coaid_item_'+i);
+								var dccid = document.getElementById('dccid_'+i);
 
-                if (!checkBlank(coaid_item)) return false;
+                //if (!checkBlank(coaid_item)) return false;
+								// Validasi coaname
+                if (!checkBlank(coaid_item)) {
+                    alert('Coaname harus diisi untuk baris ' + i);
+                    return false;
+                }
+
+                // Validasi cost center
+                if (!checkBlank(dccid)) {
+                    alert('Cost center harus diisi untuk baris ' + i);
+                    return false;
+                }
 
                 /*if (price.value==0 && frm.dpamount.value==0) {
                     alert('Harap isi DP atau nominal item');
@@ -455,7 +467,8 @@
             <thead>
                 <tr> 
                     <th width="3%" align="center">No</th>
-                    <th width="33%" align="center">Coaname</th>
+                    <th width="30%" align="center">Coaname</th>
+										<th width="30%" align="center">Cost Center</th>
                     <th width="14%" align="center">Uraian Pekerjaan</th>
                     <th width="10%" align="center">Satuan</th>
                     <th width="10%" align="center">Tax Type</th>
@@ -469,6 +482,7 @@
                 <tr> 
                     <td align="center">{no} </td>
                     <td align="center" >{vcoaid}</td>
+										<td align="center"> {cost_center_dropdown}</td>
                     <td align="left">
                         {iname} <br>
                         <font color="red">Total PO [ {amountpo} ]</font>
@@ -769,8 +783,10 @@
 $(function() {
     for (var i=1; i<={VJML}; i++) {
         $('#coaid_item_'+i).combobox();
+				$('#dccid_'+i).combobox();
         $("#toggle").click(function() {
             $('#coaid_item_'+i).toggle();
+						$('#dccid_'+i).toggle();
         });
     };
 });
