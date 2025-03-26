@@ -26088,6 +26088,7 @@ Order by s.nama_supp
     $biaya_transport = $this->get_var('biaya_transport');
     $faktur_pajak = $this->get_var('faktur_pajak');
     $items = $this->get_var('items', 'yes');
+		$dccid = $this->get_var('dccid', array());
     $po = array();
     $gaa = array();
     if ($gaaid<>0) { // dari A/P
@@ -26148,12 +26149,13 @@ Order by s.nama_supp
       $gaa['faktur_date'] = $rs->fields['other_date'];
       $gaa['id_supp_inv'] = $rs->fields['subid'];
       $gaa['pocode'] = $rs->fields['reff_name'];
+			$gaa['dccid'] = $base->dbGetOne("SELECT dccid FROM gl_transdetail WHERE gltid=$gaaid LIMIT 1");
       $mysubtot = 0;
       $mysubtot_detail = 0;
       $coid = $rs->fields['coid'];
 
       // data-data po
-      $sql_po = "SELECT a.nama_item AS item, c.coaid, c.debet AS total_curr, c.vol AS qty, c.other_reff_code AS pocode, TO_CHAR(b.date_po, 'DD-MM-YYYY') AS tdate,
+      $sql_po = "SELECT a.nama_item AS item, c.coaid, c.dccid, c.debet AS total_curr, c.vol AS qty, c.other_reff_code AS pocode, TO_CHAR(b.date_po, 'DD-MM-YYYY') AS tdate,
                 (SELECT SUM(debet+credit) FROM gl_transdetail WHERE gltid=$gaaid AND gttid_type=6) AS totalall,
                 (SELECT nama_supp FROM mst_supplier WHERE coid={$rs->fields['coid']}) AS supplier, a.sjsdid, cc.pph, cc.coaid AS coaid_pph, a.total_curr AS total_curr_ori, a.kode_satuan, a.persen_tax23
                 FROM spgb_jasa_spk_d a
@@ -26350,6 +26352,17 @@ Order by s.nama_supp
 			else
       	$cbcoa_item = $rs_coa->getMenu2('coaid_item['.$sjsdid.']', $coaid_item[$sjsdid], true, false, 0, 'class="textbox" id="coaid_item_'.++$n2.'"');
 
+			$sql_cc = "SELECT dcccode||' '||dccname AS dccname, dccid FROM dept_cost_center ORDER BY dcccode";
+     $rscc = $base->dbquery($sql_cc);
+
+		 if ($gaaid != 0) {
+      $current_dccid_db = $base->dbGetOne("SELECT dccid FROM gl_transdetail WHERE gltid=$gaaid AND reff_id=$sjsdid AND gttid_type=1");
+      $current_dccid = isset($dccid[$sjsdid]) ? $dccid[$sjsdid] : $current_dccid_db;
+      } else {
+          $current_dccid = isset($dccid[$sjsdid]) ? $dccid[$sjsdid] : 0;
+      }
+    $cbdccid = $rscc->getMenu2('dccid['.$sjsdid.']', $current_dccid, true, 0, true, 'class="textbox" id="dccid_'.++$n4.'"');
+
       $sql_tax = "SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' WHEN a.setup_name='coa_pph23' THEN 'PPh 23' WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4' END) AS name, 
                     a.setup_value
                   FROM global_setup a 
@@ -26401,6 +26414,8 @@ Order by s.nama_supp
                                 <input type="hidden" name="price_orig['.$sjsdid.']" value="'.floatval($price_new[$sjsdid]).'" />',
         'pph23_rp'          => ($gaaid<>0 && $is_posted == 't') ? $this->format_money($base, $pph_23_total_new[$sjsdid]).'<input type="hidden" name="pph_23_total['.$sjsdid.']" id="pph_23_total['.$sjsdid.']" class="pph_23_total_val_{'.$sjsdid.'}" style="text-align:right;" value="'.$this->format_money($base, floatval($pph_23_total_new[$sjsdid])).'" onKeyup="entryFormatMoneyFloat(this);"  onblur="onchange_pph23_value(this.value, '.$sjsdid.');" size="10" '.$reado.' />' : '<input type="text" name="pph_23_total['.$sjsdid.']" id="pph_23_total['.$sjsdid.']" class="pph_23_total_val_{'.$sjsdid.'}" style="text-align:right;" value="'.$this->format_money($base, floatval($pph_23_total_new[$sjsdid])).'" onKeyup="entryFormatMoneyFloat(this);"  onblur="onchange_pph23_value(this.value, '.$sjsdid.');" size="10" '.$reado.' />',
         'VNO4'              => ++$no4,
+				'cost_center_dropdown' => ($gaaid==0 || $is_posted != 't') ? $cbdccid : $base->dbGetOne("SELECT dcccode||' '||dccname AS dccname, dccid FROM dept_cost_center WHERE dccid=".$rspo->fields['dccid']),
+        'selected_dccid'       => $dccid,
       ));
 
       $subtot += $price_new[$sjsdid];
@@ -26808,6 +26823,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
     $rec['create_id'] = $_SESSION['userdata']->pid;
     $coaid_ap = $this->get_var('coaid_item', array());
+		$dccid = $this->get_var('dccid', array());
 
     //gl_transdetail
     $sql = "SELECT * FROM gl_transdetail WHERE 1=2";
@@ -26838,17 +26854,18 @@ if ($gaaid <> 0 && $mystatus =='4'){
       #$rec['other_subtotal'] = $rec['vol'] * $original_prices[$k] * $gcrid;
       $rec['other_subtotal'] = $original_prices[$k] * $gcrid;
       $rec['coaid'] = $coaid_ap[$k];
+			$rec['dccid'] = isset($dccid[$k]) ? $dccid[$k] : 0;
       $rec['other_id'] = $k;
       $rec['detailnote_orig'] = "A/P Purchasing : ".$nama_supp.", PO#{$rec['reff_name']} SUPP.INV#{$rec['other_code']} F.PAJAK#{$rec['other_text']}";
       $rec['detailnote'] = $rec['detailnote_orig'] . " item:{$items[$k]} qty:{$vols[$k]} {$kode_satuans[$k]}";
 
       //JANGAN ISI REF_DATE !!!
       $sqli[] = " INSERT INTO gl_transdetail (gltdid, other_reff_code, GLTID, COAID, DEBET, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, OTHER_ID, DEBET_CURR, COID, GTTID, 
-                    GTTID_SUB_TYPE, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , other_subtotal, curr_rate, vol, kode_satuan, REFF_ID, subid) 
+                    GTTID_SUB_TYPE, GTTID_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , other_subtotal, curr_rate, vol, kode_satuan, REFF_ID, subid, dccid) 
                   VALUES ({$rec['gltdid']}, '{$rec['other_reff_code']}', $gltid, {$rec['coaid']}, {$rec['debet']}, '{$rec['detailnote']}', {$rec['modify_id']}, {$rec['create_id']}, 
                     '{$rec['trans_date']}', {$rec['other_id']}, {$rec['debet_curr']}, {$rec['coid']}, {$rec['gttid']}, '{$rec['gttid_sub_type']}', {$rec['gttid_type']}, 
                     '{$rec['other_date']}', '{$rec['other_code']}', '{$rec['reff_code']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', '{$rec['other_text']}' ,
-                    {$rec['other_subtotal']}, {$rec['curr_rate']}, {$rec['vol']}, '{$rec['kode_satuan']}', {$rec['sjsdid']}, $id_supp_inv)";
+                    {$rec['other_subtotal']}, {$rec['curr_rate']}, {$rec['vol']}, '{$rec['kode_satuan']}', {$rec['sjsdid']}, $id_supp_inv, {$rec['dccid']})";
 
       $rec['detailnote'] = $rec['detailnote_orig'];
       if ($price_orig[$k] != $v){
@@ -26890,11 +26907,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
         $rec['detailnote'] .= ' PPH23 NPWP: '.$npwp;
 
         $sqli[] = "INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, OTHER_ID, CREDIT_CURR, COID, GTTID, GTTID_TYPE, 
-                    GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, reff_id, subid) 
+                    GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, reff_id, subid, dccid) 
                   VALUES ('{$rec['other_reff_code']}',$gltid, {$rec['coaid']}, {$rec['credit']}, '{$rec['detailnote']}', {$rec['modify_id']}, {$rec['create_id']}, 
                     '{$rec['trans_date']}', {$rec['other_id']}, {$rec['credit_curr']}, {$rec['coid']}, {$rec['gttid']}, {$rec['gttid_type']}, '{$rec['gttid_sub_type']}', 
                     '{$rec['other_date']}', '{$rec['other_code']}', '{$rec['reff_code']}', '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', 
-                    '{$rec['other_text']}', {$rec['curr_rate']}, '{$rec['reff_id']}', $id_supp_inv)";
+                    '{$rec['other_text']}', {$rec['curr_rate']}, '{$rec['reff_id']}', $id_supp_inv, {$rec['dccid']})";
 
         $rec['detailnote'] = $orig_detailnote;
         $rec['other_id'] = $other_id_orig;
@@ -26928,11 +26945,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
       $rec['detailnote'] .= ' DISCOUNT';
 
       $sqli[] = "INSERT INTO gl_transdetail (other_reff_code,GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, OTHER_ID, CREDIT_CURR, COID, GTTID, GTTID_TYPE, 
-                  GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid ) 
+                  GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid,dccid ) 
                 VALUES ( '{$rec['other_reff_code']}', $gltid, {$rec['coaid']}, {$rec['credit']}, '{$rec['detailnote']}', {$rec['modify_id']}, {$rec['create_id']}, 
                   '{$rec['trans_date']}', {$rec['other_id']}, {$rec['credit_curr']}, {$rec['coid']}, {$rec['gttid']}, {$rec['gttid_type']}, '{$rec['gttid_sub_type']}', 
                   '{$rec['other_date']}', '{$rec['other_code']}', '{$rec['reff_code']}', '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', 
-                  '{$rec['other_text']}', {$rec['curr_rate']}, $id_supp_inv)";
+                  '{$rec['other_text']}', {$rec['curr_rate']}, $id_supp_inv, {$rec['dccid']})";
 
       $rec['detailnote'] = $orig_detailnote;
     }
@@ -26961,11 +26978,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
       $rec['detailnote'] .= ' PPN';
 
       $sqli[] = "INSERT INTO gl_transdetail (other_reff_code,GLTID, COAID, DEBET, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, OTHER_ID, DEBET_CURR, COID, GTTID, GTTID_TYPE, 
-                  GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid) 
+                  GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid, dccid) 
                 VALUES ('{$rec['other_reff_code']}', $gltid, {$rec['coaid']}, {$rec['debet']}, '{$rec['detailnote']}', {$rec['modify_id']}, {$rec['create_id']}, '{$rec['trans_date']}', 
                   {$rec['other_id']}, {$rec['debet_curr']}, {$rec['coid']}, {$rec['gttid']}, {$rec['gttid_type']}, '{$rec['gttid_sub_type']}', '{$rec['other_date']}', 
                   '{$rec['other_code']}', '{$rec['reff_code']}', '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', '{$rec['other_text']}', 
-                  {$rec['curr_rate']}, $id_supp_inv)";
+                  {$rec['curr_rate']}, $id_supp_inv, {$rec['dccid']})";
 
       $rec['detailnote'] = $orig_detailnote;
     }
@@ -26989,11 +27006,11 @@ if ($gaaid <> 0 && $mystatus =='4'){
       $rec['detailnote'] .= ' OTHER';
 
       $sqli[] = "INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, OTHER_ID, DEBET_CURR, COID, GTTID, GTTID_TYPE, 
-                  GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid) 
+                  GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid, dccid) 
                 VALUES ('{$rec['other_reff_code']}',$gltid, {$rec['coaid']}, {$rec['debet']}, '{$rec['detailnote']}', {$rec['modify_id']}, {$rec['create_id']}, '{$rec['trans_date']}', 
                   {$rec['other_id']}, {$rec['debet_curr']}, {$rec['coid']}, {$rec['gttid']}, {$rec['gttid_type']}, '{$rec['gttid_sub_type']}', '{$rec['other_date']}', 
                   '{$rec['other_code']}', '{$rec['reff_code']}', '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', '{$rec['other_text']}',
-                  {$rec['curr_rate']}, $id_supp_inv)";
+                  {$rec['curr_rate']}, $id_supp_inv, {$rec['dccid']})";
 
       $rec['detailnote'] = $orig_detailnote;
     }
@@ -27020,10 +27037,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
       $rec['detailnote'] .= ' DP';
 
       $sql0 = "INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, DEBET, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, OTHER_ID, DEBET_CURR, COID, GTTID, GTTID_TYPE, 
-                GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, subid) 
+                GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT ,curr_rate, subid, dccid) 
               VALUES ('{$rec['other_reff_code']}', $gltid, {$rec['coaid']}, {$rec['debet']}, '{$rec['detailnote']}', {$rec['modify_id']}, {$rec['create_id']}, '{$rec['trans_date']}', 
                 {$rec['other_id']}, {$rec['debet_curr']}, {$rec['coid']}, {$rec['gttid']}, {$rec['gttid_type']}, '{$rec['gttid_sub_type']}', '{$rec['other_date']}', '{$rec['other_code']}', 
-                '{$rec['reff_code']}', '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', '{$rec['other_text']}', {$rec['curr_rate']}, $id_supp_inv)";
+                '{$rec['reff_code']}', '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', '{$rec['other_text']}', {$rec['curr_rate']}, $id_supp_inv, {$rec['dccid']})";
       $sqli[] = $sql0;
 
       $rec['detailnote'] = $orig_detailnote;
@@ -27066,10 +27083,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
       $rec['detailnote'] .= ' Settlement DP';
 
       $sql0 = "INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, OTHER_ID, CREDIT_CURR, COID, GTTID, GTTID_TYPE, 
-                GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid) 
+                GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid, dccid) 
               VALUES ('{$rec['other_reff_code']}', $gltid, {$rec['coaid']}, {$rec['credit']}, '{$rec['detailnote']}', {$rec['modify_id']}, {$rec['create_id']}, '{$rec['trans_date']}', 
                 {$rec['other_id']}, {$rec['credit_curr']}, {$rec['coid']}, {$rec['gttid']}, {$rec['gttid_type']}, '{$rec['gttid_sub_type']}', '{$rec['other_date']}', '{$rec['other_code']}', '{$rec['reff_code']}', 
-                '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', '{$rec['other_text']}', {$rec['curr_rate']}, $id_supp_inv)";
+                '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', '{$rec['other_text']}', {$rec['curr_rate']}, $id_supp_inv, {$rec['dccid']})";
       $sqli[] = $sql0;
 
       $rec['detailnote'] = $orig_detailnote;
@@ -27099,10 +27116,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
       $rec['detailnote'] .= ' A/P';
 
       $sqli[] = "INSERT INTO gl_transdetail ( other_reff_code, GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, OTHER_ID, CREDIT_CURR, COID, GTTID, GTTID_TYPE, 
-                  GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid) 
+                  GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, subid, dccid) 
                 VALUES ('{$rec['other_reff_code']}',$gltid, {$rec['coaid']}, {$rec['credit']}, '{$rec['detailnote']}', {$rec['modify_id']}, {$rec['create_id']}, '{$rec['trans_date']}', 
                   {$rec['other_id']}, {$rec['credit_curr']}, {$rec['coid']}, {$rec['gttid']}, {$rec['gttid_type']}, '{$rec['gttid_sub_type']}', '{$rec['other_date']}', '{$rec['other_code']}', '{$rec['reff_code']}', 
-                  '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', '{$rec['other_text']}', {$rec['curr_rate']}, $id_supp_inv)";
+                  '{$rec['reff_date']}', {$rec['other_value']}, {$rec['gcid']}, '{$rec['is_posted']}', '{$rec['other_text']}', {$rec['curr_rate']}, $id_supp_inv, {$rec['dccid']})";
 
       $rec['detailnote'] = $orig_detailnote;
     }
