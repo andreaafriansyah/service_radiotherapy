@@ -16,6 +16,10 @@
 	  {
 	        $( "#coid" ).select2();
 	        $( "#principal" ).select2();
+
+	        $(document).on('click', '.show-bridging', function() {
+	        	return popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${$(this).attr('data-po-id')}`);
+	        })
 	  });
 </script>
 <style>
@@ -152,7 +156,7 @@
 			<td>{vapproval}</td>
 			<td align="center" {WH}>
 				{status}
-				{B_COMENT2}{print}{E_COMENT2}
+				{B_COMENT2}{print}{E_COMENT2}{BRIDGING}
 			</td>
 		</tr>
 		<!-- END DYNAMIC BLOCK: row -->

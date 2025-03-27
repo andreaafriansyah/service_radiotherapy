@@ -3839,6 +3839,13 @@ class farmasi_purchasing extends modules
 	} else {
 		//BEGIN LIST_REKAP
 
+    /*
+      Note: 
+      Jika Ada Perubahan Pada Mastering Harga Dibawah Ini.
+      Mohon Update Juga Pada classes/modules/bridging_ppgos/bridging_ppgos.inc.php
+      Pada Fungsi: _isPurchaseOrderFullyApproved($base, $po_id, $is_log)
+      ------------------------------------------------------------------
+    */
 		$mst_min_harga = array(
 			'f' => array(
 				1 => " AND a.totalall > 0", // maksimal 20jt
@@ -3870,7 +3877,7 @@ class farmasi_purchasing extends modules
 						, a.approve_name, a.approve_name_t2, a.approve_name_t3
 						, a.approve_time, a.approve_time_t2, a.approve_time_t3
 						, a.reject_name, a.reject_time
-						, a.is_approve, a.reject_at, $max_level
+						, a.is_approve, a.reject_at, a.kode_supp, a.ppgos_bridging_status, $max_level
 					FROM spb_gudang_besar a
 						INNER JOIN spb_gudang_besar_d b ON (b.po_id=a.po_id)
 						INNER JOIN mst_barang c ON (c.kode_brg=b.kode_brg)
@@ -3879,7 +3886,7 @@ class farmasi_purchasing extends modules
 						LEFT JOIN mst_supplier d ON (a.kode_supp=d.kode_supp)
           WHERE a.is_closed='f'
 						$addsql
-					GROUP BY a.po_id, e.otoritas_d, d.nama_supp
+					GROUP BY a.po_id, e.otoritas_d, d.nama_supp, a.kode_supp
 				) aa
 				order by DATE(aa.date) DESC, aa.kode DESC";
     
@@ -3929,6 +3936,7 @@ class farmasi_purchasing extends modules
 	$det=0;
 	$kode ='';
 	$real_no = $no;
+  $listSupplierBridging = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_supplier_code'");
 	while(!$rs->EOF)
 	{
 	  /*  
@@ -3984,6 +3992,22 @@ class farmasi_purchasing extends modules
 			if (!empty($rs->fields['reject_at']) && $rs->fields['reject_at'] >= $rs->fields['is_approve']) {
 				$approval_txt = '<div class="rejected">[Reject '.$approve_label.']</div>'.$rs->fields['reject_name'].'<br>'.date('d-m-Y H:i', strtotime($rs->fields['reject_time']));
 			}
+
+      if(in_array($rs->fields['kode_supp'], explode(",", $listSupplierBridging))) {
+          if($rs->fields['ppgos_bridging_status'] == 'done') {
+            $text_btn = 'Bridging PPGOS Berhasil';
+            $status_btn = 'success';
+          } else if($rs->fields['ppgos_bridging_status'] == 'fail') {
+            $text_btn = 'Bridging PPGOS Gagal';
+            $status_btn = 'danger';
+          }
+          $bridging = '<button class="btn btn-'.$status_btn.' show-bridging" data-po-id="'.$rs->fields['po_id'].'">'.$text_btn.'</button>';
+      } else {
+        $bridging = '';
+      }
+
+      
+  
 		  $tpl->assignDynamic('row',array(
 			'no'     => $no,
 			'kode'      => $rs->fields['kode'].$rs->fields['kode_rev'],
@@ -4000,6 +4024,7 @@ class farmasi_purchasing extends modules
 			//'HEADER'=> "style=background-color:fdf9fd;"
 			'HEADER'=>"",
 			'vapproval' => $approval_txt,
+      'BRIDGING' => $bridging
 		  ));  
 	  }
 	  else
@@ -4017,7 +4042,8 @@ class farmasi_purchasing extends modules
 			'tgl_pr'    => $rs->fields['tgl_pr'],
 			'no_pr'	    => $rs->fields['nomor_pr'],
 			//'HEADER'=> "style=background-color:fdf9fd;"
-			'HEADER'=>""
+			'HEADER'=>"",
+      'BRIDGING' => ''
 		  ));  
 	  }
 	  
