@@ -789,10 +789,12 @@ class report_unbill extends report
 				    END) AS location, 
 				    bb.create_id, 
 				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END) AS type_kun,
-				     SUM(b.debet - b.credit) AS amount
+				     SUM(b.debet - b.credit) AS amount,
+						 (CASE WHEN bb.regpid IS NOT NULL THEN 'REGISTRASI' ELSE aa.typename END) AS trans_type
 				FROM gl_trans a
 				     JOIN gl_transdetail b ON a.gltid = b.gltid
 				     JOIN gl_coa c ON b.coaid = c.coaid
+						 INNER JOIN gl_transtype aa ON a.gttid = aa.gttid
 				     LEFT JOIN bill_patient_row d ON a.reff_id = d.bprid AND a.gttid = 3
 				     LEFT JOIN bill_patient e ON a.reff_id = e.bpid AND a.gttid = 4
 				    LEFT JOIN regpatient bb ON bb.regpid = (CASE WHEN a.gttid = 3 THEN d.regpid WHEN a.gttid IN (76,77) THEN b.regpid ELSE e.regpid END)
@@ -815,7 +817,8 @@ class report_unbill extends report
 				        xxx.name_short
 				    END), 
 				    bb.create_id, 
-				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END)
+				    (CASE WHEN bb.is_inpatient = 't' THEN 'Ranap' ELSE 'Rajal' END),
+						(CASE WHEN bb.regpid IS NOT NULL THEN 'REGISTRASI' ELSE aa.typename END)
 				HAVING ROUND(SUM(b.debet - b.credit)) <> 0
 				ORDER BY DATE(bb.reg_date) {$orderx}";
 
@@ -882,7 +885,7 @@ class report_unbill extends report
 				'CORP CODE'		=> $rs->fields['ifirm_name'],
 				'WARD'			=> $rs->fields['location'],
 				'TOTAL'			=> ($is_excel=='1')?$rs->fields['amount']:$this->format_money($base, $rs->fields['amount']),
-				'VUSER'			=> ($rs->fields['regpid']) ? $rs->fields['user_input'] : 'Manual Jurnal',
+				'VUSER'			=> ($rs->fields['regpid']) ? $rs->fields['user_input'] : $rs->fields['trans_type'],
 
 				'VPID'			=> ($rs->fields['regpid'])?($this->get_medical_record_id($rs->fields['pid'])):'',
 				'PID'			=> $rs->fields['pid'],
