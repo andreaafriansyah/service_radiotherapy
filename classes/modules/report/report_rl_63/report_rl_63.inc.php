@@ -1327,6 +1327,7 @@ class Report_rl_63 extends Modules
                                     ,(CASE WHEN b.reg_status = 'dead' and b.dead_time IS NOT NULL AND b.rdid = 7 THEN 't' END) AS non_medis_mati
                                     ,(case when b.referrer_dr = 'Keinginan Sendiri' or b.referrer_dr = 'Inisiatif Sendiri' then 't' end) as non_rujuk
                                     ,(case when b.reg_status = 'dead' and b.dead_time IS NOT NULL AND (b.referrer_dr = 'Keinginan Sendiri' OR b.referrer_dr = 'Inisiatif Sendiri') then 't' end) as non_rujuk_mati
+                                    ,(case when b.reg_status = 'rujuk' then 't' end) as dirujuk
                                   from patient_tindakan a 
                                   join regpatient b  on b.regpid = a.regpid 
                                   join poly_tdk_list_sub c on c.ptiid = a.ptiid
@@ -1352,6 +1353,7 @@ class Report_rl_63 extends Modules
           $jml_rs = $jml_bidan = $jml_puskesmas = $jml_faskes_lain = $jml_rujuk_mati = 0;
           $jml_non_medis = $jml_non_medis_mati = 0;
           $jml_non_rujuk = $jml_non_rujuk_mati = 0;
+          $jml_dirujuk = 0;
           foreach ($kegiatan['children'] as $child) {
               $ptlsid = $child['ptlsid'];
               foreach ($dataPasien as $k => $v) {
@@ -1365,6 +1367,7 @@ class Report_rl_63 extends Modules
                       if ($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
                       if ($v['non_rujuk'] == 't') $jml_non_rujuk++;
                       if ($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
+                      if ($v['dirujuk'] == 't') $jml_dirujuk++;
                   }
               }
           }
@@ -1385,7 +1388,7 @@ class Report_rl_63 extends Modules
                       <td align='center' style='font-weight:bold;'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
                       <td align='center' style='font-weight:bold;'>{$jml_non_rujuk_mati}</td>
                       <td align='center' class='bg-color-bluelight' style='font-weight:bold;'>{$jml_non_rujuk}</td>
-                      <td align='center' style='font-weight:bold;'>0</td>
+                      <td align='center' style='font-weight:bold;'>{$jml_dirujuk}</td>
                     </tr>";
           $subno = 1;
           foreach ($kegiatan['children'] as $child) {
@@ -1393,6 +1396,7 @@ class Report_rl_63 extends Modules
               $jml_rs = $jml_bidan = $jml_puskesmas = $jml_faskes_lain = $jml_rujuk_mati = 0;
               $jml_non_medis = $jml_non_medis_mati = 0;
               $jml_non_rujuk = $jml_non_rujuk_mati = 0;
+              $jml_dirujuk = 0;
               foreach ($dataPasien as $k => $v) {
                   if (in_array($v['ptlsid'], $ptlsid)) {
                       if ($v['rs'] == 't') $jml_rs++;
@@ -1404,6 +1408,7 @@ class Report_rl_63 extends Modules
                       if ($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
                       if ($v['non_rujuk'] == 't') $jml_non_rujuk++;
                       if ($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
+                      if ($v['dirujuk'] == 't') $jml_dirujuk++;
                   }
               }
   
@@ -1423,7 +1428,7 @@ class Report_rl_63 extends Modules
                           <td align='center'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
                           <td align='center'>{$jml_non_rujuk_mati}</td>
                           <td align='center' class='bg-color-bluelight'>{$jml_non_rujuk}</td>
-                          <td align='center'>0</td>
+                          <td align='center'>{$jml_dirujuk}</td>
                         </tr>";
               $subno++;
           }
@@ -1432,6 +1437,7 @@ class Report_rl_63 extends Modules
           $jml_rs = $jml_bidan = $jml_puskesmas = $jml_faskes_lain = $jml_rujuk_mati = 0;
           $jml_non_medis = $jml_non_medis_mati = 0;
           $jml_non_rujuk = $jml_non_rujuk_mati = 0;
+          $jml_dirujuk = 0;
           foreach ($dataPasien as $k => $v) {
               if (in_array($v['ptlsid'], $ptlsid)) {
                   if ($v['rs'] == 't') $jml_rs++;
@@ -1443,6 +1449,7 @@ class Report_rl_63 extends Modules
                   if ($v['non_medis_mati'] == 't') $jml_non_medis_mati++;
                   if ($v['non_rujuk'] == 't') $jml_non_rujuk++;
                   if ($v['non_rujuk_mati'] == 't') $jml_non_rujuk_mati++;
+                  if ($v['dirujuk'] == 't') $jml_dirujuk++;
               }
           }
   
@@ -1472,7 +1479,7 @@ class Report_rl_63 extends Modules
                       <td align='center'>".($jml_non_rujuk - $jml_non_rujuk_mati)."</td>
                       <td align='center' class='{$bgHitam}'>{$jml_non_rujuk_mati}</td>
                       <td align='center' class='bg-color-bluelight'>{$jml_non_rujuk}</td>
-                      <td align='center' class='{$bgHitamRujuk}'>0</td>
+                      <td align='center' class='{$bgHitamRujuk}'>{$jml_dirujuk}</td>
                     </tr>";
       }
       $no++;
