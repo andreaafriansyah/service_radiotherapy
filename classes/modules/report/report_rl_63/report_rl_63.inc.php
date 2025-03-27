@@ -1154,17 +1154,31 @@ class Report_rl_63 extends Modules
     }
     $sql_where = '';
     if ($month) $sql_where .= " AND date_part('month',a.tgl_tindakan) = '$month'";
-    $rs = $base->dbQuery("SELECT distinct a.regpid,e.data_name as kegiatan,f.sex,(CASE WHEN g.data IS NULL THEN 'Luar Kota' ELSE 'Dalam Kota' END) AS kategori
-                                      from patient_tindakan a 
-                                      join regpatient b  on b.regpid = a.regpid 
-                                      join poly_tdk_list_sub c on c.ptiid = a.ptiid
-                                      join rl_mapping_assign d on d.base_id = c.ptlsid and d.rtmid = 8
-                                      join rl_data_mapping e on e.rdmid = d.rdmid
-                                      join person f on f.pid = b.pid
-                                      LEFT JOIN configs g ON g.confname = 'city' AND lower(f.kabupaten) LIKE '%' || lower(g.data) || '%'
-                                      where date_part('year',a.tgl_tindakan) = '$year' 
-                                      $sql_where
-                                      ORDER BY a.regpid,e.data_name");
+    $rs = $base->dbQuery("WITH ranked_data AS (
+                              SELECT 
+                                a.regpid, 
+                                b.pid, 
+                                a.tgl_tindakan, 
+                                a.ptid, 
+                                e.data_name AS kegiatan, 
+                                f.sex, 
+                                (CASE WHEN g.data IS NULL THEN 'Luar Kota' ELSE 'Dalam Kota' END) AS kategori,
+                                ROW_NUMBER() OVER (PARTITION BY date(a.tgl_tindakan), b.pid ORDER BY a.regpid ASC) AS rn
+                              from patient_tindakan a 
+                              join regpatient b  on b.regpid = a.regpid 
+                              join poly_tdk_list_sub c on c.ptiid = a.ptiid
+                              join poly_tdk_sub pts on pts.ptsid = c.ptsid  and pts.did = b.current_dept_nr
+                              join rl_mapping_assign d on d.base_id = c.ptlsid and d.rtmid = 8
+                              join rl_data_mapping e on e.rdmid = d.rdmid
+                              join person f on f.pid = b.pid
+                              LEFT JOIN configs g ON g.confname = 'city' AND lower(f.kabupaten) LIKE '%' || lower(g.data) || '%'
+                              where date_part('year',a.tgl_tindakan) = '$year' 
+                              $sql_where
+                              ORDER BY a.regpid,e.data_name
+                          )
+                          SELECT regpid, pid, tgl_tindakan, ptid, kegiatan, sex, kategori
+                          FROM ranked_data
+                          WHERE rn = 1;");
     $dataKunjungan = [];
     while(!$rs->EOF){
       $item = array_filter($rs->fields, function($key) {
