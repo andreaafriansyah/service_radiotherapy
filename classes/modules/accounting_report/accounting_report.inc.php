@@ -13392,6 +13392,8 @@ $sql    = "SELECT * FROM (
 
     $add_filter = ($pid_dokter!='')?" AND c.pid=$pid_dokter":"";
 
+    $addsql = ($pid_dokter!='')?" AND d.pid=$pid_dokter":"";
+
     if($show=='')
     $rs = $base->dbquery("SELECT 1 WHERE 1=2");
     else
@@ -13399,10 +13401,11 @@ $sql    = "SELECT * FROM (
                           FROM gl_trans a
                           INNER JOIN gl_transdetail b ON a.gltid=b.gltid 
                           LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
+			  left join ap_medical_service aps on aps.bpid = c.bpid
                           --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
 			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE c.doctor_id END))
                           --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
-                          WHERE b.coaid=4804 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
+                          WHERE b.coaid=4804 AND a.is_posted='t' and aps.bpid is null AND DATE(a.trans_Date)<='$tgl1' $addsql
                           GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END,d.pid
                           HAVING SUM(debet-credit) <> 0
                           ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END");
@@ -13473,10 +13476,11 @@ $sql    = "SELECT * FROM (
                           left join regpatient e on e.regpid = c.regpid 
                           left join person f on f.pid = e.pid
 													left join insurance_firm g on g.ifirm_id = e.ifirm_id
+			  left join ap_medical_service aps on aps.bpid = c.bpid
                           --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
 			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE c.doctor_id END))
                           --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='24-03-2025'
-                          WHERE b.coaid=4804 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1' $addsql
+                          WHERE b.coaid=4804 AND a.is_posted='t' and aps.bpid is null AND DATE(a.trans_Date)<='$tgl1' $addsql
 													GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real end,e.no_reg,f.pid,f.name_real,e.nama_bebas,g.ifirm_name
                           HAVING SUM(debet-credit) <> 0
                           ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END  
