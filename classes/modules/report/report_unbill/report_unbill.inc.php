@@ -795,12 +795,12 @@ class report_unbill extends report
 				     JOIN gl_coa c ON b.coaid = c.coaid
 				     LEFT JOIN bill_patient_row d ON a.reff_id = d.bprid AND a.gttid = 3
 				     LEFT JOIN bill_patient e ON a.reff_id = e.bpid AND a.gttid = 4
-				    JOIN regpatient bb ON bb.regpid = (CASE WHEN a.gttid = 3 THEN d.regpid WHEN a.gttid IN (76,77) THEN b.regpid ELSE e.regpid END)
-				    JOIN person cc ON  bb.pid = cc.pid
-				    JOIN person ccc ON  bb.create_id = ccc.pid
+				    LEFT JOIN regpatient bb ON bb.regpid = (CASE WHEN a.gttid = 3 THEN d.regpid WHEN a.gttid IN (76,77) THEN b.regpid ELSE e.regpid END)
+				    LEFT JOIN person cc ON  bb.pid = cc.pid
+				    LEFT JOIN person ccc ON  bb.create_id = ccc.pid
 				    LEFT JOIN insurance_firm x ON x.ifirm_id = bb.ifirm_id
 				    LEFT JOIN vhotel_allbed xx ON xx.hbid = bb.current_bed_nr
-				    JOIN department xxx ON xxx.did = bb.current_dept_nr
+				    LEFT JOIN department xxx ON xxx.did = bb.current_dept_nr
 				WHERE a.is_posted = 't' AND
 				        c.default_account = 'MY_AR_UNBILL'
 				        {$sql_filter}
@@ -893,7 +893,7 @@ class report_unbill extends report
 				'VCHECKOUT' 	=> $rs->fields['reg_date'],
 				'VBILL'  		=> $rs->fields['amount'],
 				'VBARIS'  		=> $vno,
-				'VDISMANUAL'		=> ($rs->fields['regpid'])?'':'none',
+				'VDISMANUAL'		=> ($rs->fields['regpid'])?'':'hidden',
 				'SID'			=> MYSID
 			));
 

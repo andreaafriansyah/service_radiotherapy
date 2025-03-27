@@ -164,11 +164,12 @@
       <td align="right">{TOTAL}</td>
       <td>{VUSER}</td>
   	<td align="center">
-  		<a href="#" onclick="window.location.replace('?mod=view_bill_controller&pid={PID}&regpid={VREGPID}&{SID}');" title="View Bill"><img src="images/icon/rp.gif"></a>
-  		<a href="#" onclick="NewWindow('?mod=report_unbill_popup&cmd=change_bill_notes&regpid={VREGPID}&patient={VPATIENT}&no_reg={VNOREG}&check_out={VCHECKOUT}&bill_amount={VBILL}&baris={VBARIS}','Changes Bill Notes',500,400,'yes');return false;"> <img src="images/edit_modify.gif" /> </a> 
-          
-          <a href="#" onclick="NewWindow('?mod=report_unbill_noheader&cmd=detail_user_input&regpid={VREGPID}&{SID}','pop_detail_user_input', 1024, 768, 'yes');return false;"><img src="images/data_medis.gif" /></a>
+			<div {VDISMANUAL}>
+				<a href="#" onclick="window.location.replace('?mod=view_bill_controller&pid={PID}&regpid={VREGPID}&{SID}');" title="View Bill"><img src="images/icon/rp.gif"></a>
+				<a href="#" onclick="NewWindow('?mod=report_unbill_popup&cmd=change_bill_notes&regpid={VREGPID}&patient={VPATIENT}&no_reg={VNOREG}&check_out={VCHECKOUT}&bill_amount={VBILL}&baris={VBARIS}','Changes Bill Notes',500,400,'yes');return false;"> <img src="images/edit_modify.gif" /> </a>
+						<a href="#" onclick="NewWindow('?mod=report_unbill_noheader&cmd=detail_user_input&regpid={VREGPID}&{SID}','pop_detail_user_input', 1024, 768, 'yes');return false;"><img src="images/data_medis.gif" /></a>
   		{VNOTES}
+			</div>
   	</td>
     </tr>
     <!-- END DYNAMIC BLOCK: row -->
