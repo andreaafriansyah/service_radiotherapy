@@ -4000,6 +4000,9 @@ class farmasi_purchasing extends modules
           } else if($rs->fields['ppgos_bridging_status'] == 'fail') {
             $text_btn = 'Bridging PPGOS Gagal';
             $status_btn = 'danger';
+          } else {
+            $text_btn = 'Bridging PPGOS Belum Dikirim';
+            $status_btn = 'default';
           }
           $bridging = '<button class="btn btn-'.$status_btn.' show-bridging" data-po-id="'.$rs->fields['po_id'].'">'.$text_btn.'</button>';
       } else {
@@ -4161,7 +4164,10 @@ class farmasi_purchasing extends modules
 
     $judul = ($is_log == 't') ? ($is_aset == 't') ? 'Logistik Asset' : 'Logistik Umum' : 'Obat/Alkes';
     if ($is_log != 't') $judul .= ' ' . ($is_inpatient == 't' ? 'Rawat Inap' : 'Rawat Jalan');
+
+
     $tpl->assign(array(
+                
                 'HITUNG_TOTAL'        => '',
                 // 'LIST'              => $base->getLang('New Purchase Orders'),
                 'LIST'              => $base->getLang('Order Pembelian '.$judul),
@@ -4335,8 +4341,16 @@ class farmasi_purchasing extends modules
             $hide_term_free = "";
             $term_free      = $rs->fields['term'];
         }
+
+          $ppgos_supplier = explode(",", $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_supplier_code'"));
+          if(in_array($rs->fields['kode_supp'], $ppgos_supplier)) {
+            $fungsiCancel = 'konfirmasiBatalPopup()';
+          } else {
+            $fungsiCancel = 'konfirmasiBatal()';
+          }
         
         $tpl->assign(array(
+          'FUNGSI_CANCEL'   => $fungsiCancel,
                 'LIST'        => $base->getLang('Edit Purchase Orders'). ' ['.$kode_spbgb.$rs->fields['kode_rev'].']',
                 'REV'         => $kode_rev,
                 'tgl1'        => date('d-m-Y',strtotime($rs->fields['tgl_spbgb'])),

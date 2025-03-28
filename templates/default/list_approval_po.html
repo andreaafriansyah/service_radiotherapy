@@ -20,6 +20,80 @@
 	.select2-results {
 		font-size: 80%;
 	}
+
+	 .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 500px;
+            padding: 30px;
+            text-align: left;
+            position: relative;
+            font-size: 13px;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        .modal-header {
+            color: #333;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+        .modal-content {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .checkbox-container input {
+            margin-right: 10px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .btn-submit:hover {
+            background-color: #0056b3;
+        }
+        .btn-submit:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .modal ol, .modal ul {
+            list-style: auto;
+        }
 </style>
 <script type="text/javascript">
 	$(document).ready(function () {
@@ -30,6 +104,8 @@
 </script>
 
 <script type="text/javascript">
+
+
 	function printXLS (type) {
 		
 		$link = "print.php?mod=purchasing_det&cmd=list_approval_po";
@@ -92,6 +168,8 @@
 		set_act(id);
 	}
 
+	
+
 	function set_act (id) {
 		var datasplit	= id.split("_");
 		var po_id 		= datasplit[0];
@@ -108,8 +186,9 @@
 			header: { 'X-Requested-With': 'json' },
 			success: function (data) {
 				if (data[0]?.ppgos_po.length > 0) {
-					alert('Approval Berhasil, PO Ini Akan Dikirim Ke Vendor (PPGOS), Mohon Tunggu..');
-					popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${data[0]?.ppgos_po}`);
+					openModal(data[0]?.ppgos_po);
+					alert('Approval Berhasil.');
+					// popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${data[0]?.ppgos_po}`); 
 				} else
 				if (data[0].status == 'success') {
 					alert(data[0].result);
@@ -358,4 +437,82 @@
 </form>
 </div>
 
+
+<div id="po-modal" class="modal-overlay">
+        <div class="modal">
+            <span class="modal-close">&times;</span>
+            <div class="modal-header">
+                Konfirmasi Cancel Purchase Order
+            </div>
+            <div class="modal-content">
+            	<input type="hidden" name="po_id_send">
+                <p>Purchase Order (PO) ini <b><u>akan</u></b> dikirimkan ke vendor resmi kami, PT. Parit Padang Global (PPGOS). Mohon diperhatikan beberapa hal penting:</p>
+                <br>
+                <p>Saat ini, sistem pengiriman Purchase Order hanya tersedia satu arah, yaitu pengiriman PO dari sistem kami ke vendor. Mohon diperhatikan hal-hal berikut:</p>
+                <br>
+                <ul>
+                    <li>Setelah PO dikirim, perubahan hanya dapat dilakukan melalui koordinasi langsung dengan vendor.</li>
+                    <li>Jika Anda ingin membatalkan atau mengubah PO, pastikan untuk melakukan pembatalan atau perubahan di sistem vendor (PPGOS).</li>
+                    <li>Pastikan semua detail dalam PO sudah benar sebelum mengirim.</li>
+                </ul>
+                
+                <p>Proses pembatalan atau perubahan di luar sistem memerlukan konfirmasi dan persetujuan dari pihak vendor.</p>
+            </div>
+            
+            <div class="checkbox-container">
+                <input type="checkbox" id="confirm-checkbox">
+                <label for="confirm-checkbox">Saya telah membaca dan memahami informasi di atas</label>
+            </div>
+            
+            <button class="btn-submit" id="submit-btn" disabled>Kirim Sekarang</button>
+        </div>
+    </div>
+
+
+<script>
+	// Dapatkan elemen-elemen yang dibutuhkan
+        const modalTrigger = document.getElementById('trigger-modal');
+        const modal = document.getElementById('po-modal');
+        const modalClose = document.querySelector('.modal-close');
+        const checkbox = document.getElementById('confirm-checkbox');
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Fungsi untuk membuka modal
+        function openModal(po_id) {
+            modal.style.display = 'flex';
+            $('[name="po_id_send"]').val(po_id)
+        }
+
+        // Fungsi untuk menutup modal
+        function closeModal() {
+            modal.style.display = 'none';
+            // Reset checkbox dan tombol submit
+            checkbox.checked = false;
+            submitBtn.disabled = true;
+        }
+
+        // Event listener untuk menutup modal
+        modalClose.addEventListener('click', closeModal);
+
+        // Event listener untuk menutup modal jika mengklik di luar area modal
+        modal.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Event listener untuk checkbox
+        checkbox.addEventListener('change', function() {
+            submitBtn.disabled = !this.checked;
+        });
+
+        // Event listener untuk tombol submit
+        $('#submit-btn').click(function() {
+            if (checkbox.checked) {
+                popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${$('[name="po_id_send"]').val()}`); 
+                closeModal();
+            }
+        });
+
+</script>
 <!-- END: list_approval_po.html -->
