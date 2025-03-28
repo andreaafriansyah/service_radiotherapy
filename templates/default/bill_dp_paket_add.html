@@ -1,0 +1,375 @@
+<!-- START: bill_dp_paket_add.html -->
+
+<script type="text/javascript">
+    function toNormalFormat ()
+    {
+        var div_cc = parseInt($('[id^=cc_status1]').length);
+
+        for (var i = 1; i <= div_cc; i++)
+        {
+            var cc_amount = document.getElementById('cc_amount['+i+']');
+
+            cc_amount.value = restoreMoneyValue(cc_amount);
+        }
+
+        document.billform.jml.value = restoreMoneyValue(document.billform.jml);
+    }
+
+    function toRestoreFormat ()
+    {
+        var div_cc = parseInt($('[id^=cc_status1]').length);
+
+        for (var i = 1; i <= div_cc; i++)
+        {
+            var cc_amount = document.getElementById('cc_amount['+i+']');
+
+            cc_amount.value = restoreMoneyValue(cc_amount);
+        }
+
+        document.billform.jml.value = restoreMoneyValue(document.billform.jml);
+    }
+
+    function check_add (frm)
+    {
+        if (document.billform.tipe[1].checked != true && !checkBlankAndNumber(document.billform.jml))
+        {
+            document.getElementById('add').value = '{Simpan}';
+            document.getElementById('add').disabled = false;
+            return false;
+        }
+
+        if (document.billform.tipe[1].checked)
+        {
+            var div_cc = parseInt($('[id^=cc_status1]').length);
+
+            for (var i = 1; i <= div_cc; i++)
+            {
+                var cc_amount = document.getElementById('cc_amount['+i+']');
+                var cc_id = document.getElementById('cc_id['+i+']');
+                var cc_number = document.getElementById('cc_number['+i+']');
+
+                if (!checkBlankText(cc_id))
+                {
+                    document.getElementById('add').value = '{Simpan}';
+                    document.getElementById('add').disabled = false;
+                    return false;
+                }
+
+                if (!checkBlankText(cc_number))
+                {
+                    document.getElementById('add').value = '{Simpan}';
+                    document.getElementById('add').disabled = false;
+                    return false;
+                }
+
+                if (!checkBlankText(cc_amount))
+                {
+                    document.getElementById('add').value = '{Simpan}';
+                    document.getElementById('add').disabled = false;
+                    return false;
+                }
+            }
+        }
+
+        if (confirm('Tambah DP ?'))
+    	{
+            toRestoreFormat();
+            // document.billform.jml.value = restoreMoneyValue(document.billform.jml);
+            document.billform.submit();
+    	}
+    	else
+    	{
+    		document.getElementById('add').value = '{Simpan}';
+    		document.getElementById('add').disabled = false;
+    		return false;
+    	}
+    }
+
+    /**
+        * Set style sheet display.
+        * Tested: IE, Mozilla, Mozilla Firefox
+        * @param object objID object ID.
+        * @param string value Value.
+        * @author Firman Wandayandi <firman@php.net>, 2005/01/04 16:01:56
+    */
+    function setDisplay (objId, value)
+    {
+        var obj = document.getElementById(objId);
+    	if (obj == null) return;
+
+        $('#div_cc_transfer').show();
+        $('#div_btn_add_cc').hide();
+
+    	if (objId == 'cc' && value == 'none')
+        {
+            obj.style.display = value;
+    		var objTransfer = document.getElementById('transfer');
+    		objTransfer.style.display = value;
+    	}
+        else if (objId == 'cc' && value == '')
+        {
+    		obj.style.display = value;
+    		var objTransfer = document.getElementById('transfer');
+    		objTransfer.style.display = 'none';
+
+            $('#div_cc_transfer').hide();
+            $('#div_btn_add_cc').show();
+    	}
+        else
+        {
+    		var objTransfer = document.getElementById('transfer');
+    		objTransfer.style.display = '';
+    		var objCC = document.getElementById('cc');
+    		objCC.style.display = 'none';
+    	}
+    }
+
+    function tambah_baris_cc ()
+    {
+        var template_baris_cc = $('#baris_cc').html();
+        var div_cc = $('[id^=cc_status1]').length;
+        var idx = parseInt(div_cc) + 1;
+        var template_cc = $.parseHTML(template_baris_cc);
+
+        $(template_cc).find('[id^=cc_status1]').attr('name', 'cc_status['+idx+']');
+        $(template_cc).find('[id^=cc_status1]').attr('id', 'cc_status1['+idx+']');
+
+        $(template_cc).find('[id^=cc_status2]').attr('name', 'cc_status['+idx+']');
+        $(template_cc).find('[id^=cc_status2]').attr('id', 'cc_status2['+idx+']');
+
+        $(template_cc).find('[id^=cc_number]').attr('name', 'cc_number['+idx+']');
+        $(template_cc).find('[id^=cc_number]').attr('id', 'cc_number['+idx+']');
+
+        $(template_cc).find('[id^=cc_id]').attr('name', 'cc_id['+idx+']');
+        $(template_cc).find('[id^=cc_id]').attr('id', 'id['+idx+']');
+
+        $(template_cc).find('[id^=auth_num]').attr('name', 'auth_num['+idx+']');
+        $(template_cc).find('[id^=auth_num]').attr('id', 'auth_num['+idx+']');
+
+        $(template_cc).find('[id^=batch_num]').attr('name', 'batch_num['+idx+']');
+        $(template_cc).find('[id^=batch_num]').attr('id', 'batch_num['+idx+']');
+
+        $(template_cc).find('[id^=cc_amount]').attr('name', 'cc_amount['+idx+']');
+        $(template_cc).find('[id^=cc_amount]').attr('id', 'cc_amount['+idx+']');
+
+        $('#cc').append(template_cc);
+    }
+
+    $(document).ready(function()
+    {
+        $('input[type="radio"][name="dp_alocation"]').change(function()
+        {
+            if ($(this).val() == 'active_reg')
+                $('#tr_dp_alocation').show();
+            else
+                $('#tr_dp_alocation').hide();
+        });
+
+        // auto hide
+        if ($('input[type="radio"][name="dp_alocation"]').val() == 'active_reg')
+            $('#tr_dp_alocation').show();
+        else
+            $('#tr_dp_alocation').hide();
+    });
+</script>
+
+<template id="baris_cc">
+    <fieldset class="sxt">
+        <div>
+            <label>{Tipe Kartu}</label>
+            <span>
+                <input type="radio" name="cc_status[]" id="cc_status1[]" value="1" checked="checked" /> Credit
+                <input type="radio" name="cc_status[]" id="cc_status2[]" value="2" /> Debet
+                <!-- <input name="cc_status" type="radio" value="3" /> BCA CARD  -->
+            </span>
+        </div>
+    </fieldset>
+    <fieldset class="sxt">
+        <div>
+            <label>{Nomor Kartu}</label>
+            <input type="text" name="cc_number[]" id="cc_number[]" />
+        </div>
+    </fieldset>
+    <fieldset class="sxt">
+        <div>
+            <label>{Origin}</label>
+            {CC}
+        </div>
+    </fieldset>
+    <fieldset class="sxt">
+        <div>
+            <label>{AUTH_NUM}</label>
+            <input type="text" name="auth_num[]" id="auth_num[]" />
+        </div>
+    </fieldset>
+    <fieldset class="sxt">
+        <div>
+            <label>{BATCH_NUM}</label>
+            <input type="text" name="batch_num[]" id="batch_num[]" />
+        </div>
+    </fieldset>
+    <fieldset class="sxt">
+        <div>
+            <label>{Jumlah}</label>
+            <span class="float prepend">Rp.</span>
+            <input class="float" type="text" name="cc_amount[]" id="cc_amount[]" style="width: 80%; text-align: right;" onkeyup="entryFormatMoneyFloat(this);" />
+        </div>
+    </fieldset>
+</template>
+
+<div class="general-container">
+    <form class="forms" name="billform" id="billform" method="POST" action="?mod=act_add_dpayment_paket&regpid={REGPID}&pid={PID}" onSubmit="toNormalFormat();">
+        <header>
+            <div class="search-toggle">{Tanggal} : {TGL}</div>
+            {Tambah Uang Muka Paket}
+        </header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{Tipe Pembayaran}</label>
+                    <span>
+                        <input type="radio" name="tipe" value="cash" checked onClick="javascript: setDisplay('cc', 'none');" /> Cash
+                        <input type="radio" name="tipe" value="cc" onClick="javascript: setDisplay('cc', '');" /> Credit Card
+                        <input type="radio" name="tipe" value="transfer" onClick="javascript: setDisplay('transfer', '');" /> Transfer
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Uang Muka Untuk</label>
+                    <span>
+                        <input type="radio" name="dp_alocation" id="dp_alocation" value="all" checked /> Semua
+                        <input type="radio" name="dp_alocation" id="dp_alocation" value="active_reg" /> Registrasi yang masih aktif
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="thd" id="div_cc_transfer">
+                <div>
+                    <label>{Jumlah}</label>
+                    <span class="float prepend">Rp.</span>
+                    <input class="float" type="text" name="jml" id="jml" style="width: 50%; text-align: right;" onkeyup="entryFormatMoneyFloat(this);" />
+                </div>
+            </fieldset>
+            <fieldset class="thd" id="div_btn_add_cc" style="display: none;">
+                <div>
+                    <label>{{Fungsi}}</label>
+                    <input class="btn btn-default" type="button" name="tambah_cc" value="{{Tambah Credit Card}}" onClick="tambah_baris_cc();" />
+                </div>
+            </fieldset>
+
+            <!-- B: Kartu Kredit -->
+            <div id="cc" style="display: none; clear: both;">
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Tipe Kartu}</label>
+                        <span>
+                            <input type="radio" name="cc_status[1]" id="cc_status1[1]" value="1" checked="checked" /> Credit
+                            <input type="radio" name="cc_status[1]" id="cc_status2[1]" value="2" /> Debet
+                            <!-- <input name="cc_status" type="radio" value="3" /> BCA CARD  -->
+                        </span>
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Nomor Kartu}</label>
+                        <input type="text" name="cc_number[1]" id="cc_number[1]" />
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Origin}</label>
+                        {CC}
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{AUTH_NUM}</label>
+                        <input type="text" name="auth_num[1]" id="auth_num[1]" />
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{BATCH_NUM}</label>
+                        <input type="text" name="batch_num[1]" id="batch_num[1]" />
+                    </div>
+                </fieldset>
+                <fieldset class="sxt">
+                    <div>
+                        <label>{Jumlah}</label>
+                        <span class="float prepend">Rp.</span>
+                        <input class="float" type="text" name="cc_amount[1]" id="cc_amount[1]" style="width: 80%; text-align: right;" onkeyup="entryFormatMoneyFloat(this);" />
+                    </div>
+                </fieldset>
+            </div>
+            <!-- E: Kartu Kredit -->
+
+            <!-- B: Bank Transfer Kredit -->
+            <div id="transfer" style="display: none; clear: both;">
+                <fieldset class="fth">
+                    <div>
+                        <label>{Transfer To}</label>
+                        {cbTransfer}
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{Transfer From}</label>
+                        <input name="transfer_from" type="text" id="transfer_from" />
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{Account No}</label>
+                        <input name="account_no" type="text" id="account_no" />
+                    </div>
+                </fieldset>
+                <fieldset class="fth">
+                    <div>
+                        <label>{an}</label>
+                        <input name="an" type="text" id="an" />
+                    </div>
+                </fieldset>
+            </div>
+            <!-- E: Bank Transfer Kredit -->
+
+            <fieldset>
+                <div>
+                    <label>{Keterangan}</label>
+                    <input name="description" type="text" id="description" />
+                </div>
+            </fieldset>
+        </div>
+
+        <table id="tr_dp_alocation" class="typ2" width="100%">
+            <thead>
+                <tr>
+                    <th width="2%"></th>
+                    <th>{NOREG}</th>
+                    <th>{REGDATE}</th>
+                    <th>{TIPE_KUNJUNGAN}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row_reg -->
+                <tr>
+                    <td><input type="checkbox" name="act_reg[]" value="{ACT_REGPID}" /></td>
+                    <td>{VNOREG}</td>
+                    <td>{VREGDATE}</td>
+                    <td>{VTYPE_KUNJUNGAN}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row_reg -->
+            </tbody>
+        </table>
+
+        <footer>
+            <div class="left">
+                <input class="btn btn-default" type="button" name="button" value="{Kembali}" onClick="window.history.back(1);" />
+            </div>
+
+            <input class="btn btn-primary" type="button" name="add" id="add" value="{Simpan}" onclick="this.value = 'Please Wait...';this.disabled = true;check_add(document.forms['billform'])" />
+        </footer>
+    </form>
+</div>
+
+<!-- END: bill_dp_paket_add.html -->

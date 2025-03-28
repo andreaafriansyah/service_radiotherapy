@@ -383,6 +383,7 @@ function hitung_yhdp(udp,obj1,obj2,asc)
 	var o_yhdp = MWJ_findObj('yhdp');
 	var use_dp = MWJ_findObj('use_dp');
 	var deposit_amount = MWJ_findObj('deposit_amount');
+	var deposit_amount_paket = MWJ_findObj('deposit_amount_paket');
 	var diskon = MWJ_findObj('diskon');
 	
 	//tmp = parseFloat(obj1.value) - parseFloat(obj2.value);
@@ -1421,6 +1422,7 @@ $('.kode_satuan_tambahan').each(function(){
 		  <li><a href="?mod=kasir_lihat_bill{NOMENU}&pid={PID}&regpid={REGPID}&{SID}">{TAGIHAN}</a></li>
 		  <li><a class="current in-form" href="?mod=kasir_payment{NOMENU}&pid={PID}&regpid={REGPID}&{SID}">{PEMBAYARAN} </a></li>
 		  <li><a href="?mod=kasir_down_payment{NOMENU}&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT} </a></li>
+		  <li><a href="?mod=kasir_down_payment_paket{NOMENU}&pid={PID}&regpid={REGPID}&{SID}">{DPAYMENT_PAKET} </a></li>
 		  <li><a href="?mod=patient_list_notes{NOMENU}&regpid={REGPID}&pid={PID}&{SID}" onClick="NewWindow(this.href,'Notes','800','400','yes');return false;">{Notes pasien} {VIMGNOTES}</a></li>
 		</ul>
 		<!-- END DYNAMIC BLOCK: singel -->
@@ -1941,6 +1943,16 @@ Nama Bank: {CC_NEW}
 					</fieldset>
 					<fieldset class="thd">
 						<div>
+							<label style="text-align: left;">Uang Muka Paket Pasien</label>
+							<strong style="font-size: 18px; display: block; padding: 5px 0; padding-right: 10px;">
+								<sup style="float: left; margin-right: 10px; font-size: 10px;" class="text-muted">Rp.</sup> 
+								<font id="mydeposit">{VDEPOSIT_PAKET}</font>
+		                   		<input type="hidden" name="deposit_amount_paket" id="deposit_amount_paket" value="{VDEPOSIT_PAKET}" />
+							</strong>
+						</div>
+					</fieldset>
+					<fieldset class="thd">
+						<div>
 							<label style="text-align: left;">Tagihan Pasien</label>
 							<strong style="font-size: 18px; display: block; padding: 5px 0;">
 								<sup style="float: left; margin-right: 10px; font-size: 10px;" class="text-muted">Rp.</sup> 
@@ -1968,6 +1980,15 @@ Nama Bank: {CC_NEW}
 								<input type="checkbox" style="display: inline-block; background: #000; display: inline-block; padding: 0; margin: 0 5px 0 0;" name="use_dp" id="use_dp" type="checkbox" value="t"  onchange="check_use_dp(this);" >
 								Bayar dengan uang muka
 		                    	<input type="hidden" name="deposit_amount_old" id="deposit_amount_old" value="{VDEP}" />
+							</span>
+						</div>
+					</fieldset>
+					<fieldset>
+						<div>
+							<span class="text-danger">
+								<input type="checkbox" style="display: inline-block; background: #000; display: inline-block; padding: 0; margin: 0 5px 0 0;" name="use_dp" id="use_dp" type="checkbox" value="t"  onchange="check_use_dp(this);" >
+								Bayar dengan uang muka paket
+		                    	<input type="hidden" name="deposit_amount_old" id="deposit_amount_old" value="{VDEPOSIT_PAKET}" />
 							</span>
 						</div>
 					</fieldset>

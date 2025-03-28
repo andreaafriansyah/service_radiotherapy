@@ -3944,13 +3944,30 @@ if ($this->S['userdata']->pid == 1) {
 		$hutang  = (float) $rs->fields['sisa'];
 
         // kalau CN atau retur (hutang = minus), maka tidak perlu lihat depositnya
-        if($hutang > 0)
+        if($hutang > 0) {
             $deposit = @floatval($base->dbGetOne("SELECT deposit FROM person WHERE pid=$pid"));
-        else
+			$deposit_paket = @floatval($base->dbGetOne("SELECT deposit_paket FROM person WHERE pid=$pid"));
+		}else {
             $deposit = 0;
+			$deposit_paket =0;
+		}
 
 		#echo '1 : ' . $hutang.'<br>';
 		$hutang  = intval($rs->fields['total_amount']) - intval($rs->fields['total_payment']);
+		if ($hutang > $deposit) {
+			$sisa_hutang = $hutang - $deposit;
+			$deposit = 0; // Habis digunakan
+			if ($sisa_hutang > $deposit_paket) {
+				$deposit_paket = 0; // Habis digunakan juga
+				$sisa_hutang -= $deposit_paket;
+			} else {
+				$deposit_paket -= $sisa_hutang;
+				$sisa_hutang = 0;
+			}
+		} else {
+			$deposit -= $hutang;
+			$sisa_hutang = 0;
+		}
 
         $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 
@@ -3988,8 +4005,8 @@ if ($this->S['userdata']->pid == 1) {
 		}
 		*/
 //		echo $nominal_bpjs;
-    $kembali = $deposit - $hutang;
-    if ($kembali < 0) $kembali = 0;
+		$kembali = $deposit + $deposit_paket - $sisa_hutang;
+		if ($kembali < 0) $kembali = 0;
 
 		$sql = "SELECT (myconcats(a.ifirm_name,'['||b.type_name||']')) AS nmfirm,a.ifirm_id FROM insurance_firm a,firm_type b WHERE a.ftid=b.ftid AND b.is_cc='f'";
 		$rs_asuransi=$base->dbquery($sql);
@@ -4068,6 +4085,7 @@ if ($this->S['userdata']->pid == 1) {
 			'NOTES'	=> $rs->fields['notes'],
 			'MSG'   => "<div class=\"messages warning\"><span>PERHATIAN</span>".$this->errmsg."</div>",
 			'VDEPOSIT' => $this->format_money($base,$deposit),
+			'VDEPOSIT_PAKET' => $this->format_money($base, $deposit_paket),
 			'BPID'  => $bpid,
 			'SID'  => MYSID,
 			'VDEP'  => $deposit,
@@ -4809,6 +4827,7 @@ if ($this->S['userdata']->pid == 1) {
     $rs = $base->dbquery($sql);
 	#echo $sql;
     $deposit = round(@floatval($base->dbGetOne("SELECT deposit FROM person WHERE pid=$pid")),2);
+	
     $hutang  = round((float) $rs->fields['sisa'],2);
 	#echo '1 : ' . $hutang.'<br>';
 	$hutang  = $this->_numround($base, intval($rs->fields['total_amount'])) - intval($rs->fields['total_payment']);
@@ -15785,6 +15804,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       'TAGIHAN'     => $base->getLang('Tagihan Pasien'),
       'PEMBAYARAN'  => $base->getLang('Pembayaran Pasien'),
       'DPAYMENT'    => $base->getLang('Uang Muka'),
+	  'DPAYMENT_PAKET'    => $base->getLang('Uang Muka Paket'),
       'PID'         => @intval($this->get_var('pid')),
       'REGPID'      => @intval($this->get_var('regpid')),
       'SID'         => MYSID));
@@ -17004,6 +17024,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     {
       $title = $base->getLang('Pengembalian Uang Pembatalan Registrasi Pasien');
     }
+    elseif ($mod == 'kasir_down_payment_paket')
+    {
+      $title = $base->getLang('Informasi Pembayaran Uang Muka Paket');
+    }
+    elseif ($mod == 'bill_add_dpayment_paket')
+    {
+      $title = $base->getLang('Tambah Pembayaran Uang Muka Paket');
+    }
 
     if ($this->get_var('editmode') != 'y' && $referrer != 'keuangan')
     {
@@ -17183,6 +17211,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     elseif ($mod == 'kasir_do_regcancel')
     {
       $title = $base->getLang('Pengembalian Uang Pembatalan Registrasi Pasien');
+    }elseif ($mod == 'kasir_down_payment_paket')
+    {
+      $title = $base->getLang('Informasi Pembayaran Uang Muka Paket Pasien');
+    }
+    elseif ($mod == 'bill_add_dpayment_paket')
+    {
+      $title = $base->getLang('Tambah Pembayaran Uang Muka Paket Pasien');
     }
 
     if ($this->get_var('editmode') != 'y' && $referrer != 'keuangan')
@@ -17230,6 +17265,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			'TAGIHAN'	                                                  =>	$base->getLang('Tagihan Pasien'),
 			'PEMBAYARAN'	                                              =>	$base->getLang('Pembayaran Pasien'),
 			'DPAYMENT'	                                                =>	$base->getLang('Uang Muka Pasien'),
+			'DPAYMENT_PAKET'	                                                =>	$base->getLang('Uang Muka Paket Pasien'),
 			'Notes pasien'                                              => $base->getLang('Notes Pasien'),
 			'NOTES'		                                                  => $base->getLang('Notes Pasien'),
 			//'No / Tgl Tagihan'                                        => $base->getLang('No/Tgl Tagihan'),
@@ -17296,6 +17332,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			''                                                          => $base->getLang(''),
 
 			'Informasi Uang Muka'	                                      => $base->getLang('Informasi Uang Muka'),
+			'Informasi Uang Muka Paket'	                                      => $base->getLang('Informasi Uang Muka Paket'),
 			'No Kwitansi'			                                          => $base->getLang('No Kwitansi'),
 			'Tgl Pembayaran'		                                        => $base->getLang('Tgl Pembayaran'),
 			'Jml Uang'			                                            => $base->getLang('Jml Uang'),
@@ -17303,6 +17340,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			'Tambah'				                                            => $base->getLang('Tambah'),
 			'Kembali'				                                            => $base->getLang('kembali'),
 			'Uang Muka Tersisa'	                                        => $base->getLang('Uang Muka Tersisa'),
+			'Uang Muka Paket Tersisa'	                                        => $base->getLang('Uang Muka Paket Tersisa'),
 			'Cetak'				                                              => $base->getLang('Cetak'),
 
 			'Informasi Pembayaran'	                                    => $base->getLang('INFORMASI TAGIHAN PASIEN'),
@@ -17332,8 +17370,19 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
   function _fill_dynamic_bill($base,$regpid,$pid,&$id_doc,&$tpl)/*{{{*/
   {
       $referrer = $this->get_var('referrer', '');
+	  $mod = $this->get_var('mod');
 
+	if ($mod == 'kasir_down_payment')
+    {
 		$sql = "SELECT deposit FROM person WHERE pid=$pid";
+    }
+    elseif ($mod == 'kasir_down_payment_paket')
+    {
+		$sql = "SELECT deposit_paket FROM person WHERE pid=$pid";
+    }else {
+		$sql = "SELECT deposit, deposit_paket FROM person WHERE pid=$pid";
+	}
+
 		$totum = intval($base->dbgetOne($sql));
 		$payum = '';
 		if ($totum > 0)
