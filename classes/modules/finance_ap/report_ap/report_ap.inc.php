@@ -1777,19 +1777,19 @@ class report_ap extends finance_ap
 				, bb.other_code AS no_invoice
 				, (DATE(a.trans_date) - DATE(b.trans_date)) AS lama_bayar
 			FROM gl_trans a
-			INNER JOIN gl_transdetail aa on (aa.gltid = a.gltid AND (CASE WHEN a.gttid = 64 THEN aa.reff_id IS NOT NULL ELSE aa.gttid_type = 1 END))
+			INNER JOIN gl_transdetail aa on (aa.gltid = a.gltid AND (CASE WHEN a.gttid = 64 THEN aa.reff_id IS NOT NULL AND aa.dccid IS NULL ELSE aa.gttid_type = 1 END))
 			LEFT JOIN gl_ap_ar ab ON a.reff_id = ab.gaaid
 			LEFT JOIN cashbank_inout ac ON a.cbiid = ac.cbiid
 			LEFT JOIN gl_trans b ON b.gttid IN (6,62) AND (CASE WHEN a.gttid = 64 THEN ab.gaaid = b.reff_id ELSE aa.reff_id = b.gltid END)
-			LEFT JOIN gl_transdetail bb on (bb.gltid = b.gltid AND (CASE WHEN b.gttid = 62 THEN bb.reff_date IS NOT NULL ELSE bb.gttid_type IN (6) END))
+			LEFT JOIN gl_transdetail bb on (bb.gltid = b.gltid AND (CASE WHEN b.gttid = 62 THEN bb.reff_date IS NOT NULL AND bb.coaid NOT IN (6385) ELSE bb.gttid_type IN (6) END))
 			LEFT JOIN gl_transdetail bc on (bc.gltid = b.gltid AND (CASE WHEN b.gttid = 62 THEN FALSE ELSE bc.gttid_type IN (1) END))
 			LEFT JOIN header_invoice c ON b.other_data2 = c.hiid
 			LEFT JOIN (
-				SELECT cca.gltid, ccb.other_code, cca.reff_id, (ccb.credit - ccb.debet) AS amount
+				SELECT cca.gltid, ccb.other_code, cca.reff_id, (ccb.debet - ccb.credit) AS amount
 				FROM gl_trans cca
 				INNER JOIN gl_transdetail ccb ON cca.gltid = ccb.gltid
 				WHERE cca.gttid IN (28,64)
-					AND (CASE WHEN cca.gttid = 64 THEN ccb.reff_date IS NOT NULL ELSE ccb.gttid_type = 6 END)
+					AND (CASE WHEN cca.gttid = 64 THEN ccb.reff_date IS NOT NULL ELSE ccb.gttid_type = 1 END)
 			) cc ON cc.gltid < a.gltid AND (CASE WHEN a.gttid = 64 THEN a.reff_id = cc.reff_id ELSE cc.other_code = bb.reff_code END)
 			LEFT JOIN mst_supplier d ON a.coid = d.coid
 			LEFT JOIN company0 e ON (CASE WHEN b.gttid = 62 THEN ac.bank_id ELSE a.reff_id END) = e.coid
