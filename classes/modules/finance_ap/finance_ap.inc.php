@@ -6251,7 +6251,7 @@ $pilih		= "";
 
   function sub_input_ap_consignee_act($base) /*{{{*/
 	{
-	//			 if($this->S['userdata']->pid=='1')$base->db->debug = true;
+				// if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $base->db->beginTrans();
         $base->kcfg['soft_error'] = true;
         #$lock_sql = "SELECT * FROM global_setup WHERE  setup_group='lock' AND setup_name='inventory_related' FOR UPDATE";
@@ -13543,14 +13543,15 @@ $pilih		= "";
                       MAX(CASE WHEN a.gttid IN(28,62) THEN b.isocode ELSE 'IDR' END) isocode,
                       MAX(CASE WHEN a.gttid IN(28,62) THEN b.gcid ELSE 1 END) gcid,
                       MAX(format_id_date(a.tgl_gl)) AS mydate,
-                      MIN(format_id_date(a.reff_date)) AS duedate,
                       -- SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS myamount,
                       SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,
                       --(DATE('$sd')-DATE(MAX(a.tgl_gl))) AS up
-                      (DATE('$sd')-DATE(MAX(a.reff_date))) AS up
+                      (DATE('$sd')-DATE(MAX(a.reff_date))) AS up,
+                      -- MIN(format_id_date(a.reff_date)) AS duedate,
+											format_id_date(a.duedate) AS duedate
                       FROM
                       (
-                       SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice, c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan
+                       SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice, c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan, ff.duedate
                        FROM gl_trans aa JOIN gl_transdetail a ON (aa.gltid=a.gltid)
                        LEFT JOIN mst_supplier c ON (a.coid=c.coid {$andkon})
                        LEFT JOIN (SELECT DISTINCT x.gltid, ARRAY(SELECT other_reff_code FROM gl_transdetail WHERE gttid = 6 AND gttid_type IN(1,21) AND gltid = x.gltid) AS pocode
@@ -13568,6 +13569,7 @@ $pilih		= "";
 													WHERE da.gttid IN (28,64) AND DATE(db.trans_date) <= DATE('{$sd}')
 													GROUP BY da.coaid, (CASE WHEN da.gttid = 28 THEN da.reff_id ELSE db.reff_id END)
 												) ee ON ee.reff_id = (CASE WHEN a.gttid = 6 THEN a.gltid ELSE aa.reff_id END) AND ee.coaid = a.coaid
+												LEFT JOIN gl_ap_ar ff ON aa.reff_id = ff.gaaid
                        {$addjoin}
                        WHERE aa.is_posted='t'
 											 	 AND a.gttid IN (6,62)
@@ -13582,8 +13584,8 @@ $pilih		= "";
                       --  WHEN a.gttid=6 THEN COALESCE(a.other_reff_code)
                       --  ELSE coalesce(a.other_code,'') END),
                       (CASE WHEN a.gttid IN (6, 64) THEN COALESCE(a.other_code, '') ELSE COALESCE(a.other_text, '') END),
-                  COALESCE(a.coid,0), coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , coalesce(a.limitamount,0)
-                      HAVING SUM(a.credit-a.debet) <> 0
+                  COALESCE(a.coid,0), coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , coalesce(a.limitamount,0), a.duedate
+                      HAVING SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) <> 0
                        {$addhaving}
                       ORDER BY coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , MAX(DATE(a.tgl_gl))
       ";
