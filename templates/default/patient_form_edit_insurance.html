@@ -65,7 +65,17 @@ function plwait()
 			if (!checkBlank(MWJ_findObj('no_sep'))) return false;
 		}
 		//E : cv
+		else {
+      // Jika bukan BPJS, kolom perusahaan wajib diisi
+      if($('#firm_txt').val().trim() == '') {
+        alert('Nama Perusahaan harus diisi!');
+        $('#firm_txt').focus().css({'background-color': 'wheat'});
+        return false;
+      }
+    }
 	}
+
+	
 	obj1 = document.getElementById('frm');
 	obj2 = document.getElementById('msg');
 	obj1.style.visibility = "hidden";
