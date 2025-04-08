@@ -27754,127 +27754,89 @@ if($val['gcid']<>0)
 		$this->tpl =& $tpl;
       } /*}}}*/
 
-	# Update pemberian status lewat upload save draft
-	# edit by isal - 15 oktober 2018
-	# optimalisasi kueri - isal (13 april 2020)
-	function sub_save_upload_create_ar ($base) /*{{{*/
+				# Update pemberian status lewat upload save draft
+				# edit by isal - 15 oktober 2018
+				# optimalisasi kueri - isal (13 april 2020)
+				# optimalisasi kueri - ihsan (8 maret 2025)
+				function sub_save_upload_create_ar ($base) /*{{{*/
         {
+					// if($this->S['userdata']->pid == '1') $base->db->debug = true;
+					set_time_limit(0);
 
-                // if($this->S['userdata']->pid == '1') $base->db->debug = true;
+					loadClass('Spreadsheet_Excel_Reader');
+					$xls = new Spreadsheet_Excel_Reader;
+					$xls->read($_FILES['file']['tmp_name']);
+					$data = $xls->sheets[0]['cells'];
+					$filename = '_'.$ifirm_id.'_'.$this->S['userdata']->pid.'_'.date('YmdHis').'.xls';
 
-                loadClass('Spreadsheet_Excel_Reader');
-                $xls = new Spreadsheet_Excel_Reader;
-                $xls->read($_FILES['file']['tmp_name']);
-                $data = $xls->sheets[0]['cells'];
-                $filename = '_'.$ifirm_id.'_'.$this->S['userdata']->pid.'_'.date('YmdHis').'.xls';
+					$no                        = $data[22][2];
+					$sep                       = $data[22][7];
+					$amount_disetujui  = $data[22][29];
+					$ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+					$firm_id                   = $ifirm_bpjs;
+					$ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
+					$description       = $this->get_var('keterangan');
+					$gdd                       = $this->get_var('date_due');
+					$tgl                       = date('Y-m-d', strtotime($this->get_var('tgl')));
+					$total_diskon      = $total_inv = 0;
+					$jenis_diskon      = 1;
+					$sep                       = '';
+					$save_draft        = $this->get_var('save_draft','f');
 
-                $no                        = $data[22][2];
-                $sep                       = $data[22][7];
-                $amount_disetujui  = $data[22][29];
-        				$ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-                $firm_id                   = $ifirm_bpjs;
-								$ifirm_bpjs        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'");
-                $description       = $this->get_var('keterangan');
-                $gdd                       = $this->get_var('date_due');
-                $tgl                       = date('Y-m-d', strtotime($this->get_var('tgl')));
-        $total_diskon      = $total_inv = 0;
-        $jenis_diskon      = 1;
-        $sep                       = '';
-                $save_draft        = $this->get_var('save_draft','f');
+					//echo $amount_disetujui;
 
-                 //echo $amount_disetujui;
+					// masukan dulu ke temporary table
+					if($save_draft !='t'){
+						$ok = $base->dbquery("CREATE TEMP TABLE temp_upload_create_ar(
+									tempid SERIAL,
+									no_row INTEGER,
+									sep VARCHAR,
+									inacbg NUMERIC(14,2) DEFAULT 0,
+									disetujui NUMERIC(14,2) DEFAULT 0,
+									is_process BOOLEAN default 't',
+									PRIMARY KEY(tempid)
+								) WITHOUT OIDS");
 
-                // masukan dulu ke temporary table
-                if($save_draft !='t'){
-                                $ok = $base->dbquery("CREATE TEMP TABLE temp_upload_create_ar(
-                                                                tempid SERIAL,
-                                                                no_row INTEGER,
-                                                                sep VARCHAR,
-                                                                inacbg NUMERIC(14,2) DEFAULT 0,
-                                                                disetujui NUMERIC(14,2) DEFAULT 0,
-                                                                is_process BOOLEAN default 't',
-                                                                PRIMARY KEY(tempid)
-                                                        ) WITHOUT OIDS");
+						if ($ok) $ok = $base->dbQuery("CREATE INDEX temp_upload_create_ar_tempid ON temp_upload_create_ar(tempid);"); # optimalisasi kueri - isal
 
-                                if ($ok) $ok = $base->dbQuery("CREATE INDEX temp_upload_create_ar_tempid ON temp_upload_create_ar(tempid);"); # optimalisasi kueri - isal
+						if ($ok) $ok = $base->dbQuery("CREATE INDEX temp_upload_create_ar_sep ON temp_upload_create_ar(sep);"); # optimalisasi kueri - isal
 
-                                if ($ok) $ok = $base->dbQuery("CREATE INDEX temp_upload_create_ar_sep ON temp_upload_create_ar(sep);"); # optimalisasi kueri - isal
+						if ($ok) $ok = $base->dbQuery("CREATE INDEX temp_upload_create_ar_no_row ON temp_upload_create_ar(no_row);"); # optimalisasi kueri - isal
 
-								if ($ok) $ok = $base->dbQuery("CREATE INDEX temp_upload_create_ar_no_row ON temp_upload_create_ar(no_row);"); # optimalisasi kueri - isal
-
-								$data_temp = ''; # optimalisasi kueri - isal
-								$data_sep = ''; # optimalisasi kueri - isal
-                }
+						$data_temp = ''; # optimalisasi kueri - isal
+						$data_sep = ''; # optimalisasi kueri - isal
+					}
 
 
-                foreach ($data as $myno => $myrow)
-		{
-                        if ($myno == 1) continue; //skip untuk judul header
-                        if ($myno == 2) continue; //skip untuk judul header
-/*                      if ($myno == 3) continue; //skip untuk judul header
-                        if ($myno == 4) continue; //skip untuk judul header
-                        if ($myno == 5) continue; //skip untuk judul header
-                        if ($myno == 6) continue; //skip untuk judul header
-                        if ($myno == 7) continue; //skip untuk judul header
-                        if ($myno == 8) continue; //skip untuk judul header
-                        if ($myno == 9) continue; //skip untuk judul header
-                        if ($myno == 10) continue; //skip untuk judul header
-                        if ($myno == 11) continue; //skip untuk judul header
-                        if ($myno == 12) continue; //skip untuk judul header
-                        if ($myno == 13) continue; //skip untuk judul header
-                        if ($myno == 14) continue; //skip untuk judul header
-                        if ($myno == 15) continue; //skip untuk judul header
-                        if ($myno == 16) continue; //skip untuk judul header
-                        if ($myno == 17) continue; //skip untuk judul header
-                        if ($myno == 18) continue; //skip untuk judul header
-                        if ($myno == 19) continue; //skip untuk judul header
-                        if ($myno == 20) continue; //skip untuk judul header
-                        if ($myno == 21) continue; //skip untuk judul header
+					foreach ($data as $myno => $myrow)
+					{
+						if ($myno == 1) continue; //skip untuk judul header
+						if ($myno == 2) continue; //skip untuk judul header
+						if ($myrow[2] == '') $myrow[2] = 0;
 
-*/                      if ($myrow[2] == '')
-                                $myrow[2] = 0;
+						if($save_draft =='t'){
+							$sep_draft = $myrow[2];
 
-                        if($save_draft =='t'){
-                        	$sep_draft = $myrow[2];
+							$sep_draft = rtrim($sep_draft, ',');
+							$bpid = $base->dbGetOne("SELECT b.bpid || ','
+									FROM regpatient a
+									INNER JOIN bill_patient b ON a.regpid = b.regpid
+									WHERE  TRIM(upper(a.no_sep)) IN (TRIM(upper('".$sep_draft."')))");
+							$bpid = rtrim($bpid, ',');
 
-	                        $sep_draft = rtrim($sep_draft, ',');
-	                        $bpid = $base->dbGetOne("SELECT b.bpid || ','
-	                                                                FROM regpatient a
-	                                                                INNER JOIN bill_patient b ON a.regpid = b.regpid
-	                                                                WHERE  TRIM(upper(a.no_sep)) IN (TRIM(upper('".$sep_draft."')))");
-	                        $bpid = rtrim($bpid, ',');
+							$excute = $base->dbQuery("UPDATE bill_patient SET is_draft = 't', draft_id=".$this->S['userdata']->pid.", draft_time='NOW()', draft_amount='".$myrow[5]."'
+									WHERE bpid = ".$bpid);
+						}
+						else{
+							$data_temp .= "(".($myno - 1).", UPPER('".trim($myrow[2])."'), ".$myrow[4].", ".$myrow[5]."), "; # optimalisasi kueri - isal
+							$data_sep .= "UPPER('".trim($myrow[2])."'),"; # optimalisasi kueri - isal
+						}
 
-                                        $excute = $base->dbQuery("UPDATE bill_patient SET is_draft = 't', draft_id=".$this->S['userdata']->pid.", draft_time='NOW()', draft_amount='".$myrow[5]."' WHERE bpid = ".$bpid);
-                        }
-                        else{
-                                        /*$ok = $base->dbQuery("INSERT INTO temp_upload_create_ar (no_row, sep, inacbg, disetujui) VALUES (".($myno-1).", UPPER('".trim($myrow[2])."'), ".$myrow[4].", ".$myrow[5].")");*/
-                                        $data_temp .= "(".($myno - 1).", UPPER('".trim($myrow[2])."'), ".$myrow[4].", ".$myrow[5]."), "; # optimalisasi kueri - isal
-										$data_sep .= "UPPER('".trim($myrow[2])."'),"; # optimalisasi kueri - isal
-                        }
+					}
 
-                        // $rec_bill = array();
-   //                   $rec_bill['is_draft']           = 't';
-   //              $rec_bill['draft_id']                = $this->S['userdata']->pid;
-   //              $rec_bill['draft_time']      = 'NOW()';
-   //              $rec_bill['draft_amount']    = $this->get_var('bpjs_amount'.$id);
-
-                        //      // Cek Penjamin Utama / Tambahan
-                        //      $cek_firm = $base->dbGetOne("SELECT b.ifirm_id FROM bill_patient a, regpatient b WHERE b.regpid = a.regpid AND a.bpid = $id AND b.ifirm_id = ".$firm_id);
-                        //      if ($cek_firm) // Penjamin utama
-   //                  $sql = "SELECT * FROM bill_patient WHERE bpid = ".$id;
-   //              else // Penjamin tambahan
-   //                   $sql = "SELECT * FROM bill_patient_payment WHERE bpid = $id AND ifirm_id = ".$firm_id;
-
-          //           $rs_rec_bill = $base->dbQuery($sql);
-          //           $sql = $base->db->getUpdateSQL($rs_rec_bill, $rec_bill);
-
-          //           if ($excute)
-          //            $excute = $base->dbQuery($sql);
-                }
-
-                if($save_draft !='t'){
-                		// insert temporary
-                		# start optimalisasi kueri - isal
+					if($save_draft !='t'){
+						// insert temporary
+						# start optimalisasi kueri - isal
 						if ($data_temp != '')
 						{
 							$data_temp = substr($data_temp, 0, -2);
@@ -27883,1683 +27845,454 @@ if($val['gcid']<>0)
 						}
 						$data_sep = substr($data_sep, 0, -1);
 
-						$sql_awal = "SELECT *
-                                        FROM temp_upload_create_ar a
-                                        LEFT JOIN (SELECT ((CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN
-                                                                a.total_discount
-                                                        ELSE
-                                                                0
-                                                        END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-                                                                WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-                                                                        c.ifirm_id) IN ($ifirm_bpjs) ), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-                                                                                cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5
-                                                                                        AND bbb.ref_id = a.bpid), 0)) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created,
-                                                        f.tarif_cbg, a.bpid, a.total_discount,c.regpid,c.is_inpatient
-                                                FROM bill_patient a
-                                                INNER JOIN regpatient c ON a.regpid = c.regpid
-                                                INNER JOIN person d ON c.pid = d.pid
-                                                LEFT JOIN gl_ar_ap_jo e ON TRIM(c.no_sep) = TRIM(e.no_sep)
-                                                LEFT JOIN history_cbg f ON a.regpid = f.regpid
-                                                WHERE ((CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN a.total_discount
-														ELSE 0
-													END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-														WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id, c.ifirm_id) IN ($ifirm_bpjs) ), 0)
-														- COALESCE((SELECT SUM(aaa.debet)
-															FROM cashbank_inoutdetail aaa, cashbank_inout bbb
-															WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = a.bpid), 0)) != 0
-													AND UPPER(c.no_sep) IN ($data_sep)
-                                            ) b ON UPPER(a.sep) = UPPER(b.no_sep)
-                                        ORDER BY no_row,b.total_bill desc, b.bpid";
-                        # end optimalisasi kueri - isal
+						$sql_awal = "SELECT a.* FROM temp_upload_create_ar a ORDER BY no_row";
+						$rsawal = $base->dbQuery($sql_awal);
 
-                        /*
-                        $sql_awal_old = "SELECT *
-                                        FROM temp_upload_create_ar a
-                                        LEFT JOIN (SELECT ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN
-                                                                a.total_discount
-                                                        ELSE
-                                                                0
-                                                        END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-                                                                WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-                                                                        c.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-                                                                                cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5
-                                                                                        AND bbb.ref_id = a.bpid), 0)) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created,
-                                                        f.tarif_cbg, a.bpid, a.total_discount
-                                                FROM bill_patient a
-                                                INNER JOIN regpatient c ON a.regpid = c.regpid
-                                                INNER JOIN person d ON c.pid = d.pid
-                                                LEFT JOIN gl_ar_ap_jo e ON TRIM(c.no_sep) = TRIM(e.no_sep)
-                                                LEFT JOIN history_cbg f ON a.regpid = f.regpid
-                                                INNER JOIN insurance_firm g ON (CASE WHEN c.ifirm_id = $ifirm_bpjs THEN c.ifirm_id ELSE $ifirm_bpjs END) = g.ifirm_id
-						WHERE ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN
-                                                                a.total_discount
-                                                        ELSE
-                                                                0
-                                                        END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-                                                   WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-                                                   c.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-                                                   cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid =
-                                                   bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = a.bpid), 0)) <> 0
-                                                        AND (c.ifirm_id = $ifirm_bpjs OR a.bpid IN (SELECT x.bpid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.ifirm_id = $ifirm_bpjs))
-                                                order by total_bill desc
-                                                ) b ON a.sep = b.notes_search(database_name, keywords)p
-                                        ORDER BY no_row,b.total_bill desc, b.bpid";
-                         */
-                $rsawal = $base->dbQuery($sql_awal);
+						$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+						$sql_data_reg = "SELECT xxx.*, c.regpid, c.no_reg, a.bpid, (
+									(CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0) - COALESCE(SUM(yy.debet), 0)
+								) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created, f.tarif_cbg, a.bpid, a.total_discount,c.regpid,c.is_inpatient
+							FROM temp_upload_create_ar xxx
+							INNER JOIN regpatient c ON UPPER(xxx.sep) = UPPER(c.no_sep)
+							INNER JOIN bill_patient a ON c.regpid = a.regpid
+							INNER JOIN person d ON c.pid = d.pid
+							LEFT JOIN gl_ar_ap_jo e ON TRIM(c.no_sep) = TRIM(e.no_sep) AND a.bpid = e.bpid
+							LEFT JOIN history_cbg f ON a.regpid = f.regpid
+							LEFT JOIN bill_patient_payment x ON x.bpid = a.bpid AND x.pay_type = 3 AND COALESCE(x.ifirm_id, c.ifirm_id) IN ($ifirm_bpjs)
+							LEFT JOIN cashbank_inout y ON y.cbitype = 5 AND y.ref_id = a.bpid
+							LEFT JOIN cashbank_inoutdetail yy ON y.cbiid = yy.cbiid
+							GROUP BY xxx.tempid, a.bpid, c.regpid, d.pid, e.gajid, f.hcbgid
+							HAVING (
+									(CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0) - COALESCE(SUM(yy.debet), 0)
+								) != 0";
+						$rs_data_reg = $base->dbQuery($sql_data_reg);
+						$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
-                $status = 'OK';
-                $myrec  = array();
-                $count_gagal = 0;
-                $temp_sep = ''; # optimalisasi kueri - isal
-				$temp_total_bill = -99999; # optimalisasi kueri - isal
-				$arr_tempid = '0';
-				$berhasil = true;
-                while (!$rsawal->EOF)
-                {
-                        $amount_bill            = $rsawal->fields['total_bill'];
-                        $no_row                 = $rsawal->fields['no_row'];
-                        $tempid                 = $rsawal->fields['tempid'];
+						$data_reg = array();
 
-                        $status = 'OK';
-                        // yang xx dipakai untuk mencari No Bill/No SEP itu ada atau tidak
-                        if ($amount_bill == '')
-                        {
-                                $berhasil               = false;
-                                // $update_null    = $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-                                $arr_tempid .= ', '.$tempid;
-                                $status                 = "Pasien (SEP) Tidak ditemukan";
-                                $count_gagal    += 1;
-                        }
+						while (!$rs_data_reg->EOF) {
+							$data_reg[$rs_data_reg->fields['no_sep']][] = $rs_data_reg->fields;
+							$rs_data_reg->moveNext();
+						}
 
-                        if ($rsawal->fields['sep_created'] != '') {
-                                $berhasil               = false;
-                                // $update_null    = $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-                                $arr_tempid .= ', '.$tempid;
-                                $status                 = "No SEP sudah di Buat Pengakuan";
-                                $count_gagal    += 1;
-                        }
-
-			if ($this->get_var('selisih') != 't') {
-                                if ($rsawal->fields['tarif_cbg'] != $rsawal->fields['inacbg']) {
-                                        $berhasil               = false;
-                                        // $update_null    = $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-                                        $arr_tempid .= ', '.$tempid;
-                                        $status                 = "Total Claim INACBG Aplikasi Berbeda Dengan Total Claim di Excel";
-                                        $count_gagal    += 1;
-                                }
-                        }
-
-                        /*$cek_double_reg =$base->dbGetOne("
-                                                        SELECT count(*) FROM (
-                                                                    SELECT a.regpid
-                                                                    FROM bill_patient_row a
-                                                                    INNER JOIN regpatient b ON (a.regpid = b.regpid)
-                                                                    INNER JOIN verifikasi_bpjs c ON (c.regpid=b.regpid)
-                                                                    WHERE upper(b.no_sep) =upper('".$rsawal->fields['sep']."')
-                                                                         GROUP BY a.regpid,date (reg_date) ) A");*/
-
-                        if ($cek_double_reg > 1) {
-                                $count_gagal    += 1;
-                                $berhasil               = false;
-//echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
-                                // -- $update_null    = $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-                                $arr_tempid .= ', '.$tempid;
-                                # start komen optimalisasi kueri - isal
-                                // $rsdob                  = $base->dbQUery("select pid from regpatient where no_sep='".$rsawal->fields['sep']."'");
-                                // $piddob                 = '';
-                                // while(!$rsdob->EOF)
-                                // {
-                                //         $piddob           .= $rsdob->fields['pid'].',';
-                                //         $rsdob->movenext();
-                                // }
-
-                                // $status                 = "TERDAPAT DOUBLE REGISTRASI UNTUK SEP INI (".$piddob.")";
-                                # end komen optimalisasi kueri - isal
-                        }
-
-                        # start optimalisasi kueri - isal
-                        /*if($temp_sep == $rsawal->fields['sep']) {
-							var_dump('SEP SAMA <br>');
-							var_dump($rsawal->fields['total_bill']);
-							if($rsawal->fields['total_bill'] > $temp_total_bill) {
-								$total_bill = $rsawal->fields['total_bill'];
-								$status = "TERDAPAT DOUBLE REGISTRASI UNTUK SEP INI (bpid:{$rsawal->fields['bpid']})";
+						$status = 'OK';
+						$myrec  = array();
+						$count_gagal = 0;
+						$berhasil = true;
+						$arr_tempid = array();
+						$total_inv = 0;
+						$total_diskon = 0;
+						while (!$rsawal->EOF)
+						{
+							$curr_berhasil = true;
+							$data_reg_sep = $data_reg[$rsawal->fields['sep']];
+							if (!$data_reg_sep) {
+								$rsawal->moveNext();
+								continue;
 							}
-						} else {
-							$total_bill = $rsawal->fields['total_bill'];
-						}*/
-						# end optimalisasi kueri - isal
 
-                        $myrec[$rsawal->fields['tempid']]['sep']                                = $rsawal->fields['sep'];
-                        $myrec[$rsawal->fields['tempid']]['nama_pasien']                = $rsawal->fields['name_real'];
-                        // $myrec[$rsawal->fields['tempid']]['total_tagihan']              = $rsawal->fields['total_bill']; # start komen optimalisasi kueri - isal
-                        $myrec[$rsawal->fields['tempid']]['total_tagihan'] 		= $total_bill;# start optimalisasi kueri - isal
-                        $myrec[$rsawal->fields['tempid']]['total_disetujui']    = $rsawal->fields['disetujui'];
-                        $myrec[$rsawal->fields['tempid']]['status']                     = $status;
-                        $myrec[$rsawal->fields['tempid']]['tarif_cbg']                  = $rsawal->fields['tarif_cbg'];
-                        $myrec[$rsawal->fields['tempid']]['inacbg']                     = $rsawal->fields['inacbg'];
+							foreach ($data_reg_sep as $data_sep) {
+								$amount_bill            = $data_sep['total_bill'];
+								$no_row                 = $data_sep['no_row'];
+								$tempid                 = $data_sep['tempid'];
 
-                        $rsawal->MoveNext();
- }
+								$status = 'OK';
+								// yang xx dipakai untuk mencari No Bill/No SEP itu ada atau tidak
+								if ($amount_bill == '')
+								{
+									$berhasil = false;
+									$curr_berhasil = false;
+									$status = "Pasien (SEP) Tidak ditemukan";
+									$count_gagal += 1;
+								}
 
+								if ($rsawal->fields['sep_created'] != '') {
+									$berhasil = false;
+									$curr_berhasil = false;
+									$status = "No SEP sudah di Buat Pengakuan";
+									$count_gagal += 1;
+								}
 
+								if ($this->get_var('selisih') != 't') {
+									if ($rsawal->fields['tarif_cbg'] != $rsawal->fields['inacbg']) {
+										$berhasil = false;
+										$curr_berhasil = false;
+										$status = "Total Claim INACBG Aplikasi Berbeda Dengan Total Claim di Excel";
+										$count_gagal += 1;
+									}
+								}
 
-                if ($berhasil == false)
-                {
-                	$update_null    = $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid IN ($arr_tempid)");
+								if (count($data_reg_sep) > 1) {
+									$count_gagal    += 1;
+									$berhasil       = false;
+									$curr_berhasil  = false;
+									$status         = "TERDAPAT DOUBLE REGISTRASI UNTUK SEP ".$rsawal->fields['sep']." (REGISTRASI : ".implode(',', array_column($data_reg_sep, 'no_reg')).")";
+								}
 
-                	require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
-                $objReader = PHPExcel_IOFactory::createReader('Excel5');
-                $objPHPExcel = $objReader->load("assets/create_ar_bpjs.xls");
+								if ($curr_berhasil) {
+									$total_inv      += $rsawal->fields['disetujui'];
+									$total_diskon   += $rsawal->fields['disetujui'] - $amount_bill;
+								} else {
+									$arr_tempid[] = $tempid;
+								}
 
-                // export data
-                if (is_array($myrec))
-                {
-                        // tambah kolom title
-                        /*
-                        $objPHPExcel->setActiveSheetIndex(0)->setCellValue("A1", 'No Invoice');
-                        */
+								$myrec[$rsawal->fields['tempid']]['sep'] = $rsawal->fields['sep'];
+								$myrec[$rsawal->fields['tempid']]['nama_pasien'] = $data_sep['name_real'];
+								$myrec[$rsawal->fields['tempid']]['total_tagihan'] = $amount_bill;
+								$myrec[$rsawal->fields['tempid']]['total_disetujui'] = $data_sep['disetujui'];
+								$myrec[$rsawal->fields['tempid']]['status'] = $status;
+								$myrec[$rsawal->fields['tempid']]['tarif_cbg'] = $data_sep['tarif_cbg'];
+								$myrec[$rsawal->fields['tempid']]['inacbg'] = $data_sep['inacbg'];
+							}
 
-                        // $objPHPExcel->getActiveSheet()->getStyle('C1:M1')->getFont()->setBold(true);
+							$rsawal->MoveNext();
+						}
 
-                        // isi data
-                        foreach ($myrec as $myrow => $mydata)
-                        {
-                                $objPHPExcel->setActiveSheetIndex(0)
-                                        ->setCellValue("A".($myrow+1), $mydata['sep'])
-                                        ->setCellValue("B".($myrow+1), $mydata['nama_pasien'])
-                                        ->setCellValue("C".($myrow+1), $mydata['total_tagihan'])
-                                        ->setCellValue("D".($myrow+1), $mydata['total_disetujui'])
-                                        ->setCellValue("E".($myrow+1), $mydata['inacbg'])
-                                        ->setCellValue("F".($myrow+1), $mydata['tarif_cbg'])
-                                        ->setCellValue("G".($myrow+1), $mydata['status']);
+						$total_amoun = $total_inv;
+						$total_bpjs  = $total_inv - $total_diskon;
+						$total_inv   = $total_inv - $total_diskon;
 
-                                // tandai bari dengan warna merah jika ada kesalahan
-                                if ($mydata['status'] != 'OK')
-                                        $objPHPExcel->getActiveSheet()->getStyle("C".($myrow+1).":M".($myrow+1))->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('FF9999');
-                                elseif ($mydata['status'] == 'OK')
-                                        $objPHPExcel->getActiveSheet()->getStyle("C".($myrow+1).":M".($myrow+1))->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('CCFF99');
-                        }
-                }
+						$arr_tempid = implode(',', $arr_tempid);
+						if ($berhasil == false)
+						{
+							$update_null    = $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid IN ($arr_tempid)");
 
-                $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
-                $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+							require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
+							$objReader = PHPExcel_IOFactory::createReader('Excel5');
+							$objPHPExcel = $objReader->load("assets/create_ar_bpjs.xls");
 
-                        $filename = 'UPLOAD_CREATE_AR_'.date('d-m-Y').$filename;
+							// export data
+							if (is_array($myrec))
+							{
+								// isi data
+								foreach ($myrec as $myrow => $mydata)
+								{
+									$objPHPExcel->setActiveSheetIndex(0)
+										->setCellValue("A".($myrow+1), $mydata['sep'])
+										->setCellValue("B".($myrow+1), $mydata['nama_pasien'])
+										->setCellValue("C".($myrow+1), $mydata['total_tagihan'])
+										->setCellValue("D".($myrow+1), $mydata['total_disetujui'])
+										->setCellValue("E".($myrow+1), $mydata['inacbg'])
+										->setCellValue("F".($myrow+1), $mydata['tarif_cbg'])
+										->setCellValue("G".($myrow+1), $mydata['status']);
 
-                   $objWriter->save('create_ar_bpjs_file/'.$filename);
+									// tandai bari dengan warna merah jika ada kesalahan
+									if ($mydata['status'] != 'OK')
+										$objPHPExcel->getActiveSheet()->getStyle("C".($myrow+1).":M".($myrow+1))->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('FF9999');
+									elseif ($mydata['status'] == 'OK')
+										$objPHPExcel->getActiveSheet()->getStyle("C".($myrow+1).":M".($myrow+1))->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('CCFF99');
+								}
+							}
 
-                 echo "<script>
-                              window.open('create_ar_bpjs_file/".$filename."');
-                              window.close();
-                      </script>";
+							$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+							$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
 
-                }
+							$filename = 'UPLOAD_CREATE_AR_'.date('d-m-Y').$filename;
 
-                // $rs  = $base->dbQuery("SELECT * FROM (".$sql_awal.") a WHERE a.is_process <> 'f'"); # start komen optimalisasi kueri - isal
-						// echo 'awal '.date('Y-m-d H:i:s');
+							$objWriter->save('create_ar_bpjs_file/'.$filename);
 
-                // $rs2  = $base->dbQuery("SELECT * FROM (".$sql_awal.") a WHERE a.is_process = 't'");# start optimalisasi kueri - isal
-                $rs2  = $base->dbQuery("SELECT * FROM (".$sql_awal.") a WHERE a.tempid NOT IN ($arr_tempid)");# start optimalisasi kueri - isal
+							die("<script>
+								window.open('create_ar_bpjs_file/".$filename."');
+							window.close();
+							</script>");
 
-                $berhasil = true;
-                $myrec = array();
+						}
 
-                if ($rs2->EOF) # start optimalisasi kueri jadi rs2 - isal
-                        $berhasil = false;
+						$mth = date('m');
+						switch ($mth)
+						{
+							case 1 : $mth2 = "I"; break;
+							case 2 : $mth2 = "II"; break;
+							case 3 : $mth2 = "III"; break;
+							case 4 : $mth2 = "IV"; break;
+							case 5 : $mth2 = "V"; break;
+							case 6 : $mth2 = "VI"; break;
+							case 7 : $mth2 = "VII"; break;
+							case 8 : $mth2 = "VIII"; break;
+							case 9 : $mth2 = "IX"; break;
+							case 10 : $mth2 = "X"; break;
+							case 11 : $mth2 = "XI"; break;
+							case 12 : $mth2 = "XII"; break;
+						}
 
-                $arr_count_bpid = array();
-                while (!$rs2->EOF) # start optimalisasi kueri jadi rs2 - isal
-                {
-                        if ($sepnya == $rs2->fields['sep']){ # start optimalisasi kueri jadi rs2 - isal
-                                $rs2->fields['disetujui'] = 0; # start optimalisasi kueri jadi rs2 - isal
-                        }
+						$sqli = array();
+						$base->db->beginTrans();
+						$yr = date('Y');
 
+						$inv_num = $base->dbGetOne("SELECT get_ar_invoice_num(now()::date)");
 
-                        $amount_bill    = $rs2->fields['total_bill']; # start optimalisasi kueri jadi rs2 - isal
-                $total_inv              += ($cekbill > 0)?'0':$rs2->fields['disetujui']; # start optimalisasi kueri jadi rs2 - isal
-                        $total_diskon   += $total_inv - ($amount_bill);
-                        $sep                    .= "'".strtoupper($rs2->fields['sep'])."'".',';
-                        $sepnya                 = $rs2->fields['sep']; # start optimalisasi kueri jadi rs2 - isal
+						// ! TODO KONFIRMASI KE DAUD BEDANYA SAMA SEP_CREATED DIATAS APA?
+						/*
+							 $sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND a.coid IN ($ifirm_bpjs) AND b.bpid in ($bpid)");
+							 if ($sql_check =='ada') {
+							 $sql_cek = "SELECT a.no_reg,d.name_real as nama_pasien,a.no_sep as sep_saat_ini,c.no_sep as sep_bayar,e.invoice_num
+							 FROM regpatient a
+							 JOIN bill_patient b ON (a.regpid = b.regpid)
+							 JOIN gl_ar_ap_jo c ON (b.bpid = c.bpid)
+							 JOIN person d ON (a.pid = d.pid)
+							 JOIN gl_ap_ar e ON (c.gaaid = e.gaaid)
+							 WHERE
+							 e.coid IN ($ifirm_bpjs) AND 
+							 b.bpid in ($bpid) ";
+							 $rs_cek = $base->dbQuery($sql_cek);
+							 $notes = '';
+							 $first = 1;
+							 while(!$rs_cek->EOF){
+							 if($first == 1){
+							 $notes .= $rs_cek->fields['no_reg'].' - '.$rs_cek->fields['nama_pasien'].' - '.$rs_cek->fields['sep_saat_ini'].' - '.$rs_cek->fields['sep_bayar'].' - '.$rs_cek->fields['invoice_num'];
+							 $first = 2;
+							 }else{
+							 $notes .= "\\n".$rs_cek->fields['no_reg'].' - '.$rs_cek->fields['nama_pasien'].' - '.$rs_cek->fields['sep_saat_ini'].' - '.$rs_cek->fields['sep_bayar'].' - '.$rs_cek->fields['invoice_num'];
+							 }
+							 $rs_cek->moveNext();
+							 }
+							 die("<script>alert(\"Pasien Sudah Pernah Di create payment \\n ".$notes." \");window.location.replace('?mod=report_company_bill&cmd=company_bill_list&".MYSID."&d=".$dates['d_s']."&m=".$dates['m_s']."&y=".$dates['y_s']."&d2=".$dates['d_e']."&m2=".$dates['m_e']."&y2=".$dates['y_e']."&ifirm_id=$ifirm_id&is_paid=$is_paid&$is_inpatient=$is_inpatient');</script>");
+							 }
+						 */
 
-                        $bpid                    .= $rs2->fields['bpid'].',';
+						$sql            = "SELECT NEXTVAL('gl_ap_ar_gaaid_seq')";
+						$gaaid          = $base->dbGetOne($sql);
+						$jml_gdd        = $gdd;
+						$coid           = $firm_id;
+						$final_dd       = date("Y-m-d", strtotime("+$jml_gdd day", strtotime($tgl)));
 
-                        $rs2->MoveNext(); # start optimalisasi kueri jadi rs2 - isal
-                }
+						$record['gaaid']                        = $gaaid;
+						$record['coid']                         = $firm_id;
+						$record['invoice_num']                  = $inv_num;
+						$record['mydate']                       = $tgl.' '.date('H:i:s');
+						$record['duedate']                      = $final_dd;
 
-				// echo 'tengah '.date('Y-m-d H:i:s');
+						// mytype harus =101
+						$record['mytype']               = "101";
+						$record['myamount']             = $total_amoun;
+						$record['mynote']               = $description;
+						$record['create_id']            = $this->S['userdata']->pid;
+						$record['modify_id']            = $this->S['userdata']->pid;
+						$record['create_time']          = date('Y-m-d H:i:s');
+						$record['jenis_diskon']         = $jenis_diskon;
+						$record['discount_amount']      = $total_diskon;
+						$record['upload_file_name']     = $filename;
 
-                $rs2->MoveFirst(); # start optimalisasi kueri - isal
+						$sql = "SELECT * FROM gl_ap_ar WHERE 1 = 2";
+						$rs_rec = $base->dbQuery($sql);
+						$sqli[] = $base->db->getInsertSQL($rs_rec, $record);
 
-                // echo 'akhir '.date('Y-m-d H:i:s');
+						$coaid_bpjs_selisih = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs'");
+						$coaid_selisih_bpjs_minus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_minus'");
 
-                // die();
+						if ($coaid_bpjs_selisih == '' || $coaid_selisih_bpjs_minus == '') {
+							die("<script language='javascript'>
+									alert('COA SELISIH BPJS Belum DI SETTING!!!');
+									window.location.replace('?mod=report_company_bill&cmd=company_bill_list')
+									</script>");
+						}
 
-                $sep = rtrim($sep, ',');
-                /*$bpid = $base->dbGetOne("SELECT b.bpid || ','
-                                                                FROM regpatient a
-                                                                INNER JOIN bill_patient b ON a.regpid = b.regpid
-                                                                WHERE UPPER(a.no_sep) IN (".$sep.")");*/
+						$gltid = $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')");
+						$sqli[] = "INSERT INTO gl_trans (gltid, gttid, trans_date, reff_id, description, create_id, modify_id, create_time, modify_time) VALUES($gltid, 75, '".$tgl."', ".$gaaid.", 'SELISIH PIUTANG JAMINAN  BPJS ".$description." INV:".$inv_num."', ".$this->S['userdata']->pid.", ".$this->S['userdata']->pid.", 'NOW()', 'NOW()')";
 
-        $total_amoun = $total_inv;
-        $total_bpjs      = $total_inv - ($total_diskon);
-                $total_inv   = $total_inv - $total_diskon;
-                $bpid        = rtrim($bpid, ',');
-	/*
-echo $total_amoun;
-echo '<br>';
-echo $total_bpjs;
-echo '<br>';
-echo $total_inv;
-echo '<br>';
-echo $total_diskon;
-echo '<br>';
-
-*/
-                $mth = date('m');
-                switch ($mth)
-                {
-                        case 1 : $mth2 = "I"; break;
-                        case 2 : $mth2 = "II"; break;
-                        case 3 : $mth2 = "III"; break;
-                        case 4 : $mth2 = "IV"; break;
-                        case 5 : $mth2 = "V"; break;
-                        case 6 : $mth2 = "VI"; break;
-                        case 7 : $mth2 = "VII"; break;
-                        case 8 : $mth2 = "VIII"; break;
-                        case 9 : $mth2 = "IX"; break;
-                        case 10 : $mth2 = "X"; break;
-                        case 11 : $mth2 = "XI"; break;
-                        case 12 : $mth2 = "XII"; break;
-                }
-
-                $base->db->beginTrans();
-                $yr = date('Y');
-
-        // $base->dbQuery("SELECT * FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."' FOR UPDATE");
-                /*$sql ="SELECT MAX(TO_NUMBER(substring(invoice_num, 1, 3), '999999')) FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."'";
-                $rs_f = $base->dbGetOne($sql);
-
-                $counter2 = str_pad((intval($rs_f) + 1), 3, 0, STR_PAD_LEFT);
-                $invv = $base->dbgetone("SELECT data FROM configs WHERE confname = 'config_nomor_inv'");
-
-                //ganti format kode invoice
-                $inv_num = $counter2."/".$invv."/".$mth2."/".$yr;*/
-								$inv_num = $base->dbGetOne("SELECT get_ar_invoice_num(now()::date)");
-
-		 $sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND a.coid IN ($ifirm_bpjs) AND b.bpid in ($bpid)");
-                if ($sql_check =='ada') {
-									$sql_cek = "SELECT a.no_reg,d.name_real as nama_pasien,a.no_sep as sep_saat_ini,c.no_sep as sep_bayar,e.invoice_num
-                    FROM regpatient a
-                    JOIN bill_patient b ON (a.regpid = b.regpid)
-                    JOIN gl_ar_ap_jo c ON (b.bpid = c.bpid)
-                    JOIN person d ON (a.pid = d.pid)
-										JOIN gl_ap_ar e ON (c.gaaid = e.gaaid)
-                    WHERE
-										e.coid IN ($ifirm_bpjs) AND 
-                    b.bpid in ($bpid) ";
-                  $rs_cek = $base->dbQuery($sql_cek);
-                  $notes = '';
-                  $first = 1;
-                  while(!$rs_cek->EOF){
-                    if($first == 1){
-                      $notes .= $rs_cek->fields['no_reg'].' - '.$rs_cek->fields['nama_pasien'].' - '.$rs_cek->fields['sep_saat_ini'].' - '.$rs_cek->fields['sep_bayar'].' - '.$rs_cek->fields['invoice_num'];
-                      $first = 2;
-                    }else{
-                      $notes .= "\\n".$rs_cek->fields['no_reg'].' - '.$rs_cek->fields['nama_pasien'].' - '.$rs_cek->fields['sep_saat_ini'].' - '.$rs_cek->fields['sep_bayar'].' - '.$rs_cek->fields['invoice_num'];
-                    }
-                    $rs_cek->moveNext();
-                  }
-                   	die("<script>alert(\"Pasien Sudah Pernah Di create payment \\n ".$notes." \");window.location.replace('?mod=report_company_bill&cmd=company_bill_list&".MYSID."&d=".$dates['d_s']."&m=".$dates['m_s']."&y=".$dates['y_s']."&d2=".$dates['d_e']."&m2=".$dates['m_e']."&y2=".$dates['y_e']."&ifirm_id=$ifirm_id&is_paid=$is_paid&$is_inpatient=$is_inpatient');</script>");
-                }
-
-                $sql            = "SELECT NEXTVAL('gl_ap_ar_gaaid_seq')";
-                $gaaid          = $base->dbGetOne($sql);
-                $jml_gdd        = $gdd;
-                $coid           = $firm_id;
-                $final_dd       = date("Y-m-d", strtotime("+$jml_gdd day", strtotime($tgl)));
-
-                $record['gaaid']                        = $gaaid;
-                $record['coid']                         = $firm_id;
-                $record['invoice_num']          = $inv_num;
-                $record['mydate']                       = $tgl.' '.date('H:i:s');
-                $record['duedate']                      = $final_dd;
-
-                // mytype harus =101
-                $record['mytype']                       = "101";
-                $record['myamount']                     = $total_amoun;
-                $record['mynote']                       = $description;
-                $record['create_id']            = $this->S['userdata']->pid;
-                $record['modify_id']            = $this->S['userdata']->pid;
-                $record['create_time']          = date('Y-m-d H:i:s');
-                $record['jenis_diskon']         = $jenis_diskon;
-        $record['discount_amount']      = $total_diskon;
-        $record['upload_file_name']     = $filename;
-
-                $sql = "SELECT * FROM gl_ap_ar WHERE 1 = 2";
-                $rs_rec = $base->dbQuery($sql);
-                $sql = $base->db->getInsertSQL($rs_rec, $record);
-                $excute = $base->dbQuery($sql);
-                // if ($ok) $ok = $base->dbQuery($sql);
-
-        $coaid_bpjs_selisih = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs'");
-        $coaid_selisih_bpjs_minus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_minus'");
-
-	if ($coaid_bpjs_selisih == '' || $coaid_selisih_bpjs_minus == '') {
-                        die("<script language='javascript'>
-                                alert('COA SELISIH BPJS Belum DI SETTING!!!');
-                    window.location.replace('?mod=report_company_bill&cmd=company_bill_list')
-                </script>");
-        }
-
-				$gltid = $base->dbGetOne("SELECT NEXTVAL('gl_trans_gltid_seq')");
-        if ($excute)
-            $excute = $base->dbQuery("INSERT INTO gl_trans (gltid, gttid, trans_date, reff_id, description, create_id, modify_id, create_time, modify_time)
-                                        VALUES($gltid, 75, '".$tgl."', ".$gaaid.", 'SELISIH PIUTANG JAMINAN  BPJS ".$description." INV:".$inv_num."', ".$this->S['userdata']->pid.", ".$this->S['userdata']->pid.",
-                                                'NOW()', 'NOW()')");
-
-        $coaid_piutang = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT_COMPANY'");
-        $coaid_diskon = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_DISCOUNT_GUARANTOR'");
-        //coa bpjs
-//            if ($coid == $ifirm_bpjs) {
-				$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
+						$coaid_piutang = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT_COMPANY'");
+						$coaid_diskon = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_DISCOUNT_GUARANTOR'");
+						//coa bpjs
+						$arr_ifirm_bpjs = explode(",",$ifirm_bpjs);
 						if (in_array($coid,$arr_ifirm_bpjs)){
-                $coaid_piutang_baru = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
-								$coaid_piutang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
-                $coaid_diskon_baru = $coaid_bpjs_selisih;
-            }
-        $pid = $this->S['userdata']->pid;
-                // ENd naming of invoice number
+							$coaid_piutang_baru = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
+							$coaid_piutang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
+							$coaid_diskon_baru = $coaid_bpjs_selisih;
+						}
+						$pid = $this->S['userdata']->pid;
+						// ENd naming of invoice number
 
-                // $rs2 = $base->dbQuery("SELECT * FROM (".$sql_awal.") a WHERE a.is_process <> 'f'"); # start komen optimalisasi kueri - isal
+						$mst_coaid_selisih_bpjs_ranap = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_ranap'");
+						$mst_coaid_selisih_bpjs_ranap_minus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_ranap_minus'");
+						$mst_coaid_selisih_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs'");
+						$mst_coaid_selisih_bpjs_minus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_minus'");
 
+						$rsawal->moveFirst();
+						$sql = "SELECT * FROM gl_ar_ap_jo WHERE 1 = 2";
+						$rs_jo = $base->dbQuery($sql);
+						$sqli_gajid = array();
+						$sqli_gltdid = array();
+						while (!$rsawal->EOF)
+						{
+							$data_reg_sep = $data_reg[$rsawal->fields['sep']];
+							if (!$data_reg_sep) {
+								$rsawal->moveNext();
+								continue;
+							}
 
-								$mst_coaid_selisih_bpjs_ranap = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_ranap'");
-								$mst_coaid_selisih_bpjs_ranap_minus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_ranap_minus'");
-								$mst_coaid_selisih_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs'");
-								$mst_coaid_selisih_bpjs_minus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_minus'");
-                while (!$rs2->EOF) {
-            $value = $rs2->fields['total_discount'];
-            // $rsn = $base->dbQuery("SELECT b.bpid,a.regpid
-            //                                                             FROM regpatient a
-            //                                                             INNER JOIN bill_patient b ON a.regpid = b.regpid
-            //                                                             WHERE upper(a.no_sep) = upper('".$rs2->fields['sep']."') AND b.bpid = ".$rs2->fields['bpid']);
+							foreach ($data_reg_sep as $data_sep) {
+								$value = $data_sep['total_discount'];
 
-                $id = $rs2->fields['bpid'];
-                $regpidx = $rs2->fields['regpid'];
-                $total_bill = $rs2->fields['total_bill'];
-								$is_inap = $rs2->fields['is_inpatient'];
+								$id = $data_sep['bpid'];
+								$regpidx = $data_sep['regpid'];
+								$total_bill = $data_sep['total_bill'];
+								$is_inap = $data_sep['is_inpatient'];
 
 								if($is_inap == 't'){
-               		$coaid_bpjs_selisih = $mst_coaid_selisih_bpjs_ranap;
-                  $coaid_selisih_bpjs_minus = $mst_coaid_selisih_bpjs_ranap_minus;
-                }else{
-                  $coaid_bpjs_selisih = $mst_coaid_selisih_bpjs;
-                  $coaid_selisih_bpjs_minus = $mst_coaid_selisih_bpjs_minus;
-                }
-
-
-	$rec_bill = array();
-                        $sql_check      = $base->dbGetOne("SELECT COUNT(bpid)
-                                                        FROM regpatient a
-                                                        INNER JOIN bill_patient b ON a.regpid = b.regpid
-                                                        WHERE ((CASE WHEN a.ifirm_id IN ($ifirm_bpjs) THEN
-                                                                                                b.total_discount
-                                                                                        ELSE
-                                                                                                0
-                                                                                        END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-                                                                                   WHERE aa.bpid = b.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-                                                                                   a.ifirm_id) IN ($ifirm_bpjs) ), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-                                                                                   cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid =
-                                                                                   bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = b.bpid), 0)) != 0
-                                                                AND upper(a.no_sep) = upper('".$rs2->fields['sep']."') AND b.bpid != '".$id."' AND b.amount_invoiced != 0");
-
-                if ($sql_check > 0) {
-                                $rs2->fields['disetujui'] = $total_bill;
-                                $billing_secondary = true;
-                        } else
-                                $billing_secondary = false;
-
-                        #$rec_bill['amount_invoiced']   = $value;
-                        $rec_bill['amount_invoiced']    = $total_bill;
-                        $rec_bill['modify_id']                  = $this->S['userdata']->pid;
-                        $rec_bill['modify_time']                = date('Y-m-d H:i:s');
-
-                        $sql = "SELECT * FROM bill_patient WHERE bpid = ".$id;
-                        $rs_rec_bill = $base->dbQuery($sql);
-                        $sql = $base->db->getUpdateSQL($rs_rec_bill, $rec_bill);
-
-            if ($excute)
-                        $excute = $base->dbQuery($sql);
-
-            $record2 = array();
-						$gajid = $base->dbGetOne("SELECT NEXTVAL('gl_ar_ap_jo_gajid_seq')");
-            $record2['gajid']                   = $gajid;
-            $record2['gaaid']                   = $gaaid;
-                        $diskon_amount = $total_bill - $rs2->fields['disetujui'];
- $record2['bpid']                        = $id;
-                        $record2['mytype']                      = "101";
-                        $record2['invoice_value']       = $total_bill;
-                        $record2['ar_jo_desc']          = $description;
-                        $record2['create_id']           = $pid;
-                        $record2['modify_id']           = $pid;
-                        $record2['create_time']         = date('Y-m-d H:i:s');
-                        $record2['no_sep']                      = $rs2->fields['sep'];
-
-            $record2['diskon_amount'] = ($diskon_amount == 0 && $billing_secondary) ? $total_bill : $diskon_amount;
-            $record2['diskon_persen'] = 0;
-
-                        $sql = "SELECT * FROM gl_ar_ap_jo WHERE 1 = 2";
-                        $rs_jo = $base->dbQuery($sql);
-                        $sql = $base->db->getInsertSQL($rs_jo, $record2);
-
-            if ($excute)
-                        $excute = $base->dbQuery($sql);
-
-            $diskon_bpjs    = $diskon_amount;
-            $nominal_bpjs   = abs($rs2->fields['disetujui']);
-            $piutang_pasien = $total_bill;
-
-//echo $piutang_pasien.' | '.$nominal_bpjs.' | '.$diskon_amount.' | '.$total_bill;
-/*        if ($piutang_pasien > 0) {
-                if ($excute) // pebalik piutang penjamin
-                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', ".$coaid_piutang.", 0, ".abs($piutang_pasien).", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-                                                                        $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-            } else {
-                if ($excute) // pebalik piutang penjamin
-                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', ".$coaid_piutang.", ".abs($piutang_pasien).", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-                                                                        $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-            }
-
-*/
-            if ($diskon_amount > 0) {
-                $coaid_diskon_baru = $coaid_selisih_bpjs_minus;
-
-                if ($piutang_pasien > 0) {
-
-											if ($excute) // pebalik piutang penjamin
-                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                VALUES ($gltid, 75, '".$tgl."', ".$coaid_piutang.", 0, ".abs($piutang_pasien).", '".$description." INV: ".$inv_num."', $gajid,
-                                                                        $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-
-                                        if ($excute)
-                                $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                VALUES ($gltid, 75, '".$tgl."', $coaid_piutang_baru, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', $gajid,
-                                                        ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-                } else {
-											if ($excute) // pebalik piutang penjamin
-                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                VALUES ($gltid, 75, '".$tgl."', ".$coaid_piutang.", ".abs($piutang_pasien).", 0, '".$description." INV: ".$inv_num."', $gajid,
-                                                                        $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-                                        if ($excute)
-                                    $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                VALUES ($gltid, 75, '".$tgl."', $coaid_piutang_baru, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', $gajid,
-                                                        ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-                                }
-
-                if ($excute)
-                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                VALUES ($gltid, 75, '".$tgl."', $coaid_diskon_baru, ".abs($diskon_amount).", 0, '".$description." INV: ".$inv_num."', $gajid,
-                                                                        $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-
-
-
-            } else if($diskon_amount < 0){
-/*               if ($diskon_amount == 0) {
-                                        $coaid_diskon_baru = $coaid_selisih_bpjs_minus;
-                                        $coa_piutang_diskon = $billing_secondary ? $coaid_diskon_baru : $coaid_piutang_baru;
-
-                                        if ($piutang_pasien > 0) {
-					 if ($excute)
-                                            $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                    VALUES ($gltid, 75, '".$tgl."', $coa_piutang_diskon, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', $gajid, ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-                                        } else {
-                                                if ($excute)
-                                            $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                    VALUES ($gltid, 75, '".$tgl."', $coa_piutang_diskon, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', $gajid, ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-                                        }
-                                } else {*/
-
-                                if ($piutang_pasien > 0) {
-																if ($excute) // pebalik piutang penjamin
-                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                VALUES ($gltid, 75, '".$tgl."', ".$coaid_piutang.", 0, ".abs($piutang_pasien).", '".$description." INV: ".$inv_num."', $gajid,
-                                                                        $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-                                                if ($excute)
-                                        $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                VALUES ($gltid, 75, '".$tgl."', $coaid_piutang_baru, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', $gajid, ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-                                        } else {
-
-																				if ($excute)
-                                    $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                VALUES ($gltid, 75, '".$tgl."', $coaid_piutang_baru, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', $gajid,
-                                                        ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-
-                                                if ($excute)
-                                            $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                VALUES ($gltid, 75, '".$tgl."', $coaid_piutang_baru, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', $gajid, ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-                                        }
-
-                        if ($excute)
-                                $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                                                        VALUES ($gltid, 75, '".$tgl."', $coaid_diskon_baru, 0, '".($diskon_amount * -1)."', '".$description." INV: ".$inv_num."',
-                                                                                $gajid, $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-                               // }
-            }
-
-                        $rs2->MoveNext();
-
-                }
-
-		if ($excute AND (in_array($coid,$ifirm_bpjs)))
-		{
-			$newgltid = $gltid;
-
-            $excute = $base->dbQuery("UPDATE gl_trans SET is_posted = 't' WHERE gltid = ".$newgltid);
-		}
-
-                // hapus temporary table
-                if ($ok) $ok = $base->dbQuery("DROP TABLE IF EXISTS temp_upload_payment_ar");
-
-                if ($ok) $ok = $base->dbQuery("INSERT INTO upload_ar (gaaid, nama_file, create_id, amount, keterangan, trans_date)
-                                                        VALUES (".$gaaid.", '".$filename."', '".$this->S['userdata']->pid."', ".$total_amoun.", '".$description."', '".$tgl."')");
-
-        if ($base->db->debug) {
-            $base->db->RollBackTrans();
-            // echo 'akhir waktu : '.date('d-m-Y H:i:s');
-            die("dharmadhiester de bugs");
-        }
-
-                if ($count_gagal != 0) {
-            $base->db->RollBackTrans();
-            die('<script>alert("Proses GAGAL !");window.close();</script>');
-                }
-                }
-
-
-                if ($excute) {
-            $base->db->CommitTrans();
-            if($save_draft !='t'){
-	            echo "<script language='javascript'>
-	                                        function NewWindow (mypage, myname, w, h, scroll) {
-	                                                var winl = (screen.width - w) / 2;
-	                                                var wint = (screen.height - h) / 2;
-	                                                winprops = 'height='+h+',width='+w+',top='+wint+',left='+winl+',scrollbars='+scroll+',resize=no'
-	                                                win = window.open(mypage, myname, winprops)
-
-	                                                if (parseInt(navigator.appVersion) >= 4) { win.window.focus(); }
-	                                        }
-                </script>";
-
-                        echo ("<script language='javascript'>
-                                        if (confirm('".$base->getLang('Cetak Tagihan ')."??')) {
-                                                //alert('Oke boss');
-                                                //NewWindow('?mod=print_invoice_company_bill&cmd=print_invoice_company_bill&".MYSID."&gaaid=".$gaaid."&inv_num=$inv_num&firm_id=$firm_id&is_printed=t&is_inpatient=$is_inpatient','Print_Invoice_Company_Bill',600,800,'yes');
-                                                NewWindow('printnew.php?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&".MYSID."&gaaid=".$gaaid."&inv_num=$inv_num&firm_id=$firm_id&is_printed=t&is_inpatient=$is_inpatient','Print_Invoice_Company_Bill',600,800,'yes');
-                                                //return false;
-                                window.close();
-                                        }
-                                </script>");
-            }
-            else{
-            	 die('<script>alert("Proses Upload Berhasil !");window.close();window.opener.location.reload();</script>');
-            }
-        } else {
-            $base->db->RollBackTrans();
-            echo '<script>alert("Proses GAGAL !");window.close();</script>';
-        }
-        } /*}}}*/
-
-	function sub_save_upload_create_ar_16juni2020($base) /*{{{*/
-	{
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-
-		$base->db->beginTrans();
-
-		loadClass('Spreadsheet_Excel_Reader');
-		$xls = new Spreadsheet_Excel_Reader;
-		$xls->read($_FILES['file']['tmp_name']);
-		$data = $xls->sheets[0]['cells'];
-		$filename = '_'.$ifirm_id.'_'.$_SESSION['userdata']->pid.'_'.date('YmdHis').'.xls';
-
-		$no 			   = $data[22][2];
-		$sep  			   = $data[22][7];
-		$amount_disetujui  = $data[22][29];
-
-		// start hendri 09-04-2019 #multi penjamin bpjs upload ar
-		// $ifirm_bpjs 	   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-		$ifirm_bpjs	= $this->get_var('ifirm_id');
-		// end hendri 09-04-2019 #multi penjamin bpjs upload ar
-				
-		$firm_id 		   = $ifirm_bpjs;
-		$description 	   = $this->get_var('keterangan');
-		$gdd 			   = $this->get_var('date_due');
-		$tgl 			   = date('Y-m-d', strtotime($this->get_var('tgl')));
-        $total_diskon 	   = $total_inv = 0;
-        $jenis_diskon 	   = 1;
-        $sep 			   = '';
-
-		// masukan dulu ke temporary table
-		$ok = $base->dbquery("CREATE TEMP TABLE temp_upload_create_ar(
-								tempid SERIAL,
-								no_row INTEGER,
-								sep VARCHAR,
-								inacbg NUMERIC(14,2) DEFAULT 0,
-								disetujui NUMERIC(14,2) DEFAULT 0,
-								is_process BOOLEAN default 't',
-								PRIMARY KEY(tempid)
-							) WITHOUT OIDS");
-
-
-		foreach ($data as $myno => $myrow)
-		{
-			if ($myno == 1) continue; //skip untuk judul header
-			if ($myno == 2) continue; //skip untuk judul header
-			if ($myno == 3) continue; //skip untuk judul header
-			if ($myno == 4) continue; //skip untuk judul header
-			if ($myno == 5) continue; //skip untuk judul header
-			if ($myno == 6) continue; //skip untuk judul header
-			if ($myno == 7) continue; //skip untuk judul header
-			if ($myno == 8) continue; //skip untuk judul header
-			if ($myno == 9) continue; //skip untuk judul header
-			if ($myno == 10) continue; //skip untuk judul header
-			if ($myno == 11) continue; //skip untuk judul header
-			if ($myno == 12) continue; //skip untuk judul header
-			if ($myno == 13) continue; //skip untuk judul header
-			if ($myno == 14) continue; //skip untuk judul header
-			if ($myno == 15) continue; //skip untuk judul header
-			if ($myno == 16) continue; //skip untuk judul header
-			if ($myno == 17) continue; //skip untuk judul header
-			if ($myno == 18) continue; //skip untuk judul header
-			if ($myno == 19) continue; //skip untuk judul header
-			if ($myno == 20) continue; //skip untuk judul header
-			if ($myno == 21) continue; //skip untuk judul header
-
-			if ($myrow[2] == '')
-				$myrow[2] = 0;
-
-			strtoupper(trim($myrow[7]));
-
-			if ($myrow[7] != '')
-				$ok = $base->dbQuery("INSERT INTO temp_upload_create_ar (no_row, sep, inacbg, disetujui) VALUES (".($myno-1).", '".$myrow[7]."', ".$myrow[25].", ".$myrow[29].")");
-		}
-
-		// start hendri 09-04-2019 #multi penjamin bpjs upload ar
-		$sql_awal = "SELECT *
-					FROM temp_upload_create_ar a
-					LEFT JOIN (SELECT ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN
-								a.total_discount
-							ELSE
-								0
-							END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-								WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-									c.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-										cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5
-											AND bbb.ref_id = a.bpid), 0)) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created,
-							f.tarif_cbg, a.bpid, a.total_discount
-						FROM bill_patient a
-						INNER JOIN regpatient c ON a.regpid = c.regpid
-						INNER JOIN person d ON c.pid = d.pid
-						LEFT JOIN gl_ar_ap_jo e ON TRIM(c.no_sep) = TRIM(e.no_sep) AND e.bpid = a.bpid
-						LEFT JOIN history_cbg f ON a.regpid = f.regpid
-						INNER JOIN insurance_firm g ON (CASE WHEN c.ifirm_id = $ifirm_bpjs THEN c.ifirm_id ELSE $ifirm_bpjs END) = g.ifirm_id
-						WHERE ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN
-								a.total_discount
-							ELSE
-								0
-							END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-					           WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-					           c.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-					           cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid =
-					           bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = a.bpid), 0)) <> 0 
-							AND (c.ifirm_id = $ifirm_bpjs OR a.bpid IN (SELECT x.bpid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.ifirm_id = $ifirm_bpjs))
-						order by total_bill desc
-						) b ON a.sep = b.no_sep
-					ORDER BY no_row,b.total_bill desc, b.bpid";
-
-		$sql_awal_new_backup = "SELECT *
-					FROM temp_upload_create_ar a
-					LEFT JOIN (SELECT ((CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN
-								a.total_discount
-							ELSE
-								0
-							END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-								WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-									c.ifirm_id) IN ($ifirm_bpjs)), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-										cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5
-											AND bbb.ref_id = a.bpid), 0)) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created,
-							f.tarif_cbg, a.bpid, a.total_discount
-						FROM bill_patient a
-						INNER JOIN regpatient c ON a.regpid = c.regpid
-						INNER JOIN person d ON c.pid = d.pid
-						LEFT JOIN gl_ar_ap_jo e ON TRIM(c.no_sep) = TRIM(e.no_sep)
-						LEFT JOIN history_cbg f ON a.regpid = f.regpid
-						INNER JOIN insurance_firm g ON (CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN c.ifirm_id = g.ifirm_id ELSE g.ifirm_id IN ($ifirm_bpjs) END)
-						WHERE ((CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN
-								a.total_discount
-							ELSE
-								0
-							END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-					           WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-					           c.ifirm_id) IN ($ifirm_bpjs)), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-					           cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid =
-					           bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = a.bpid), 0)) <> 0 
-							AND (c.ifirm_id IN ($ifirm_bpjs) OR a.bpid IN (SELECT x.bpid FROM bill_patient_payment x WHERE x.bpid = a.bpid AND x.ifirm_id IN ($ifirm_bpjs)))
-						order by total_bill desc
-						) b ON a.sep = b.no_sep
-					ORDER BY no_row,b.total_bill desc, b.bpid";
-		// end hendri 09-04-2019 #multi penjamin bpjs upload ar
-		$rsawal = $base->dbQuery($sql_awal);
-
-		$status = 'OK';
-		$myrec  = array();
-		$count_gagal = 0;
-		while (!$rsawal->EOF)
-		{
-			$amount_bill	 	= $rsawal->fields['total_bill'];
-			$no_row 		= $rsawal->fields['no_row'];
-			$tempid 		= $rsawal->fields['tempid'];
-
-			$status = 'OK';
-			// yang xx dipakai untuk mencari No Bill/No SEP itu ada atau tidak
-			if ($amount_bill == '')
-			{
-				$berhasil 		= false;
-				$update_null 	= $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-				$status 		= "Pasien (SEP) Tidak ditemukan";
-				$count_gagal 	+= 1;
-			}
-
-			if ($rsawal->fields['sep_created'] != '') {
-				$berhasil 		= false;
-				$update_null 	= $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-				$status 		= "No SEP sudah di Buat Pengakuan";
-				$count_gagal 	+= 1;
-			}
-
-			if ($this->get_var('selisih') != 't') {
-				if ($rsawal->fields['tarif_cbg'] != $rsawal->fields['inacbg']) {
-					$berhasil 		= false;
-					$update_null 	= $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-					$status 		= "Total Claim INACBG Aplikasi Berbeda Dengan Total Claim di Excel";
-					$count_gagal 	+= 1;
-				}
-			}
-
-			$cek_double_reg =$base->dbGetOne("
-							SELECT count(*) FROM (
-								    SELECT a.regpid
-								    FROM bill_patient_row a
-							            INNER JOIN regpatient b ON (a.regpid = b.regpid)
-							    	    INNER JOIN verifikasi_bpjs c ON (c.regpid=b.regpid)
-							            WHERE upper(b.no_sep) =upper('".$rsawal->fields['sep']."')
-								         GROUP BY a.regpid,date (reg_date) ) A");
-
-			if ($cek_double_reg > 1) {
-				$count_gagal 	+= 1;
-				$berhasil 		= false;
-echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
-				$update_null 	= $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-				$rsdob 			= $base->dbQUery("select pid from regpatient where no_sep='".$rsawal->fields['sep']."'");
-				$piddob 		= '';
-				while(!$rsdob->EOF)
-				{
-					$piddob 	  .= $rsdob->fields['pid'].',';
-					$rsdob->movenext();
-				}
-
-				$status 		= "TERDAPAT DOUBLE REGISTRASI UNTUK SEP INI (".$piddob.")";
-			}
-
-			$myrec[$rsawal->fields['tempid']]['sep'] 				= $rsawal->fields['sep'];
-			$myrec[$rsawal->fields['tempid']]['nama_pasien'] 		= $rsawal->fields['name_real'];
-			$myrec[$rsawal->fields['tempid']]['total_tagihan'] 		= $rsawal->fields['total_bill'];
-			$myrec[$rsawal->fields['tempid']]['total_disetujui'] 	= $rsawal->fields['disetujui'];
-			$myrec[$rsawal->fields['tempid']]['status'] 			= $status;
-			$myrec[$rsawal->fields['tempid']]['tarif_cbg'] 			= $rsawal->fields['tarif_cbg'];
-			$myrec[$rsawal->fields['tempid']]['inacbg'] 			= $rsawal->fields['inacbg'];
-
-			$rsawal->MoveNext();
-		}
-
-		require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
-		$objReader = PHPExcel_IOFactory::createReader('Excel5');
-		$objPHPExcel = $objReader->load("assets/create_ar_bpjs.xls");
-
-		// export data
-		if (is_array($myrec))
-		{
-			// tambah kolom title
-			/*
-			$objPHPExcel->setActiveSheetIndex(0)->setCellValue("A1", 'No Invoice');
-			*/
-
-			$objPHPExcel->getActiveSheet()->getStyle('C1:M1')->getFont()->setBold(true);
-
-			// isi data
-			foreach ($myrec as $myrow => $mydata)
-			{
-				$objPHPExcel->setActiveSheetIndex(0)
-					->setCellValue("A".($myrow+1), $mydata['sep'])
-					->setCellValue("B".($myrow+1), $mydata['nama_pasien'])
-					->setCellValue("C".($myrow+1), $mydata['total_tagihan'])
-					->setCellValue("D".($myrow+1), $mydata['total_disetujui'])
-					->setCellValue("E".($myrow+1), $mydata['inacbg'])
-					->setCellValue("F".($myrow+1), $mydata['tarif_cbg'])
-					->setCellValue("G".($myrow+1), $mydata['status']);
-
-				// tandai bari dengan warna merah jika ada kesalahan
-				if ($mydata['status'] != 'OK')
-					$objPHPExcel->getActiveSheet()->getStyle("C".($myrow+1).":M".($myrow+1))->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('FF9999');
-				elseif ($mydata['status'] == 'OK')
-					$objPHPExcel->getActiveSheet()->getStyle("C".($myrow+1).":M".($myrow+1))->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('CCFF99');
-			}
-		}
-
-		$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
-		$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
-
-		if ($berhasil == false)
-			$filename = 'UPLOAD_CREATE_AR_'.date('d-m-Y').$filename;
-
-		$objWriter->save('create_ar_bpjs_file/'.$filename);
-
-		echo "<script>
-				window.open('create_ar_bpjs_file/".$filename."');
-				window.close();
-			</script>";
-
-		$rs  = $base->dbQuery("SELECT * FROM (".$sql_awal.") a WHERE a.is_process <> 'f'");
-
-		$berhasil = true;
-		$myrec = array();
-
-		if ($rs->EOF)
-			$berhasil = false;
-
-			var_dump($berhasil);
-		while (!$rs->EOF)
-		{
-			if ($sepnya == $rs->fields['sep']){
-				$rs->fields['disetujui'] = 0;
-			}
-
-
-			$amount_bill 	= $rs->fields['total_bill'];
-	        $total_inv 		+= ($cekbill > 0)?'0':$rs->fields['disetujui'];
-			$total_diskon 	+= $total_inv - ($amount_bill);
-			$sep 			.= "'".strtoupper($rs->fields['sep'])."'".',';
-			$sepnya 		= $rs->fields['sep'];
-			$rs->MoveNext();
-		}
-
-		$sep = rtrim($sep, ',');
-		$bpid = $base->dbGetOne("SELECT b.bpid || ','
-								FROM regpatient a
-								INNER JOIN bill_patient b ON a.regpid = b.regpid
-								WHERE  upper(a.no_sep) IN (".$sep.")");
-
-        $total_amoun = $total_inv;
-        $total_bpjs	 = $total_inv - ($total_diskon);
-		$total_inv   = $total_inv - $total_diskon;
-		$bpid        = rtrim($bpid, ',');
-/*
-echo $total_amoun;
-echo '<br>';
-echo $total_bpjs;
-echo '<br>';
-echo $total_inv;
-echo '<br>';
-echo $total_diskon;
-echo '<br>';
-
-*/
-		$mth = date('m');
-		switch ($mth)
-		{
-			case 1 : $mth2 = "I"; break;
-			case 2 : $mth2 = "II"; break;
-			case 3 : $mth2 = "III"; break;
-			case 4 : $mth2 = "IV"; break;
-			case 5 : $mth2 = "V"; break;
-			case 6 : $mth2 = "VI"; break;
-			case 7 : $mth2 = "VII"; break;
-			case 8 : $mth2 = "VIII"; break;
-			case 9 : $mth2 = "IX"; break;
-			case 10 : $mth2 = "X"; break;
-			case 11 : $mth2 = "XI"; break;
-			case 12 : $mth2 = "XII"; break;
-		}
-
-		$yr = date('Y');
-
-				$base->dbQuery("SELECT * FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."' FOR UPDATE");
-		// start hendri 09-04-2019 #upload ar
-		$sql ="SELECT MAX(TO_NUMBER(substring(invoice_num, 8, 5), '999999')) FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."'";
-		$rs_f = $base->dbGetOne($sql);
-
-		$counter2 = str_pad((intval($rs_f) + 1), 5, 0, STR_PAD_LEFT);
-		$invv = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'config_nomor_inv'");
-
-		//ganti format kode invoice
-		// $inv_num = $counter2."/".$invv."/".$mth2."/".$yr;
-		$inv_num = "IVI".date('y').date('m').$counter2;		
-
-		$sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND a.coid IN ($ifirm_bpjs) AND b.bpid in ($bpid)");
-		// end hendri 09-04-2019 #upload ar
-		if ($sql_check =='ada') {
-			die("<script>alert('Pasien Sudah Pernah Di create payment');window.location.replace('?mod=report_company_bill&cmd=company_bill_list&".MYSID."&d=".$dates['d_s']."&m=".$dates['m_s']."&y=".$dates['y_s']."&d2=".$dates['d_e']."&m2=".$dates['m_e']."&y2=".$dates['y_e']."&ifirm_id=$ifirm_id&is_paid=$is_paid&$is_inpatient=$is_inpatient');</script>");
-		}
-
-		$sql 		= "SELECT NEXTVAL('gl_ap_ar_gaaid_seq')";
-		$gaaid 		= $base->dbGetOne($sql);
-		$jml_gdd 	= $gdd;
-		$coid    	= $firm_id;
-		$final_dd 	= date("Y-m-d", strtotime("+$jml_gdd day", strtotime($tgl)));
-
-		$record['gaaid']			= $gaaid;
-		$record['coid']				= $firm_id;
-		$record['invoice_num']		= $inv_num;
-		$record['mydate']			= $tgl.' '.date('H:i:s');
-		$record['duedate']			= $final_dd;
-
-		// mytype harus =101
-		$record['mytype']			= "101";
-		$record['myamount']			= $total_amoun;
-		$record['mynote']			= $description;
-		$record['create_id']		= $_SESSION['userdata']->pid;
-		$record['modify_id']		= $_SESSION['userdata']->pid;
-		$record['create_time']		= date('Y-m-d H:i:s');
-		$record['jenis_diskon']		= $jenis_diskon;
-        $record['discount_amount']	= $total_diskon;
-        $record['upload_file_name']	= $filename;
-
-		$sql = "SELECT * FROM gl_ap_ar WHERE 1 = 2";
-		$rs_rec = $base->dbQuery($sql);
-		$sql = $base->db->getInsertSQL($rs_rec, $record);
-		$excute = $base->dbQuery($sql);
-
-        $coaid_bpjs_selisih = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs'");
-		$coaid_selisih_bpjs_minus = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs_minus'");
-        if ($coaid_bpjs_selisih == '' || $coaid_selisih_bpjs_minus == '') {
-			die("<script language='javascript'>
-			        alert('COA SELISIH BPJS Belum DI SETTING!!!');
-                    window.location.replace('?mod=report_company_bill&cmd=company_bill_list')
-            	</script>");
-        }
-
-        if ($excute)
-            $excute = $base->dbQuery("INSERT INTO gl_trans (gttid, trans_date, reff_id, description, create_id, modify_id, create_time, modify_time)
-                                  	VALUES(75, '".$tgl."', ".$gaaid.", 'SELISIH PIUTANG JAMINAN  BPJS ".$description." INV:".$inv_num."', ".$_SESSION['userdata']->pid.", ".$_SESSION['userdata']->pid.",
-                                  		'NOW()', 'NOW()')");
-
-        $coaid_piutang = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT_COMPANY'");
-        $coaid_diskon = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_DISCOUNT_GUARANTOR'");
-        $pid = $_SESSION['userdata']->pid;
-		// ENd naming of invoice number
-
-		$rs2 = $base->dbQuery("SELECT * FROM (".$sql_awal.") a WHERE a.is_process <> 'f'");
-
-		while (!$rs2->EOF) {
-            $value = $rs2->fields['total_discount'];
-            $rsn = $base->dbQuery("SELECT b.bpid,a.regpid 
-									FROM regpatient a
-									INNER JOIN bill_patient b ON a.regpid = b.regpid
-									WHERE upper(a.no_sep) = upper('".$rs2->fields['sep']."') AND b.bpid = ".$rs2->fields['bpid']);
-
-	        $id = $rsn->fields['bpid'];
-	        $regpidx = $rsn->fields['regpid'];
-		$total_bill = $rs2->fields['total_bill'];
-
-					$rec_bill = array();
-					// start hendri 09-04-2019 #upload ar
-			$sql_check 	= $base->dbGetOne("SELECT COUNT(bpid)
-							FROM regpatient a
-							INNER JOIN bill_patient b ON a.regpid = b.regpid
-							WHERE ((CASE WHEN a.ifirm_id IN ($ifirm_bpjs) THEN
-												b.total_discount
-											ELSE
-												0
-											END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-									           WHERE aa.bpid = b.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-									           a.ifirm_id) IN ($ifirm_bpjs)), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-									           cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid =
-									           bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = b.bpid), 0)) <> 0
-								AND upper(a.no_sep) = upper('".$rs2->fields['sep']."') AND b.bpid <> '".$id."' AND b.amount_invoiced <> 0");
-					// end hendri 09-04-2019 #upload ar
-
-		if ($sql_check > 0) {
-				$rs2->fields['disetujui'] = $total_bill;
-				$billing_secondary = true;
-			} else
-				$billing_secondary = false;
-
-	                #$rec_bill['amount_invoiced']	= $value;
-			$rec_bill['amount_invoiced']	= $total_bill;
-			$rec_bill['modify_id']			= $_SESSION['userdata']->pid;
-			$rec_bill['modify_time']		= date('Y-m-d H:i:s');
-
-			$sql = "SELECT * FROM bill_patient WHERE bpid = ".$id;
-			$rs_rec_bill = $base->dbQuery($sql);
-			$sql = $base->db->getUpdateSQL($rs_rec_bill, $rec_bill);
-
-            if ($excute)
-			$excute = $base->dbQuery($sql);
-
-            $record2 = array();
-            $record2['gaaid']			= $gaaid;
-            $diskon_amount = $total_bill - $rs2->fields['disetujui'];
-
-			$record2['bpid']			= $id;
-			$record2['mytype']			= "101";
-			$record2['invoice_value']	= $total_bill;
-			$record2['ar_jo_desc']		= $description;
-			$record2['create_id']		= $pid;
-			$record2['modify_id']		= $pid;
-			$record2['create_time']		= date('Y-m-d H:i:s');
-			$record2['no_sep']			= $rs2->fields['sep'];
-
-            $record2['diskon_amount'] = ($diskon_amount == 0 && $billing_secondary) ? $total_bill : $diskon_amount;
-            $record2['diskon_persen'] = 0;
-
-			$sql = "SELECT * FROM gl_ar_ap_jo WHERE 1 = 2";
-			$rs_jo = $base->dbQuery($sql);
-			$sql = $base->db->getInsertSQL($rs_jo, $record2);
-
-            if ($excute)
-			$excute = $base->dbQuery($sql);
-
-            $diskon_bpjs    = $diskon_amount;
-            $nominal_bpjs   = abs($rs2->fields['disetujui']);
-            $piutang_pasien = $total_bill;
-
-	if ($piutang_pasien > 0) {
-            	if ($excute) // pebalik piutang penjamin
-            		$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid) 
-                       						VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', ".$coaid_piutang.", 0, ".abs($piutang_pasien).", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-	                       						$pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-            } else {
-            	if ($excute) // pebalik piutang penjamin
-            		$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid) 
-                       						VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', ".$coaid_piutang.", ".abs($piutang_pasien).", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-	                       						$pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-            }
-
-            //coa bpjs
-            if ($coid == $ifirm_bpjs) {
-                $coaid_piutang_baru = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
-                $coaid_diskon_baru = $coaid_bpjs_selisih;
-            }
-
-            if ($diskon_amount > 0) {
-		$coaid_diskon_baru = $coaid_selisih_bpjs_minus;
-
-		if ($piutang_pasien > 0) {
-					if ($excute)
-            			$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                          	VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-                                          		".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-            	} else {
-					if ($excute)
-			            $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                          	VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-                                          		".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-				}
-
-                if ($excute)
-                	$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                           					VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_diskon_baru, ".abs($diskon_amount).", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-                           						$pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-
-
-
-            } else {
-               if ($diskon_amount == 0) {
-					$coaid_diskon_baru = $coaid_selisih_bpjs_minus;
-					$coa_piutang_diskon = $billing_secondary ? $coaid_diskon_baru : $coaid_piutang_baru;
-
-					if ($piutang_pasien > 0) {
-						if ($excute)
-				            $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-				                                    VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coa_piutang_diskon, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'), ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
+									$coaid_bpjs_selisih = $mst_coaid_selisih_bpjs_ranap;
+									$coaid_selisih_bpjs_minus = $mst_coaid_selisih_bpjs_ranap_minus;
+								}else{
+									$coaid_bpjs_selisih = $mst_coaid_selisih_bpjs;
+									$coaid_selisih_bpjs_minus = $mst_coaid_selisih_bpjs_minus;
+								}
+
+								$sqli[] = "UPDATE bill_patient SET MODIFY_ID = {$this->S['userdata']->pid}, MODIFY_TIME = now(), AMOUNT_INVOICED = {$total_bill} WHERE bpid = {$id}";
+
+								$record2 = array();
+								$gajid = $base->dbGetOne("SELECT NEXTVAL('gl_ar_ap_jo_gajid_seq')");
+								$diskon_amount                  = $total_bill - $rsawal->fields['disetujui'];
+								$record2['gajid']               = $gajid;
+								$record2['gaaid']               = $gaaid;
+								$record2['bpid']                = $id;
+								$record2['mytype']              = "101";
+								$record2['invoice_value']       = $total_bill;
+								$record2['ar_jo_desc']          = $description;
+								$record2['create_id']           = $pid;
+								$record2['modify_id']           = $pid;
+								$record2['create_time']         = date('Y-m-d H:i:s');
+								$record2['no_sep']              = $rsawal->fields['sep'];
+
+								$record2['diskon_amount'] = $diskon_amount;
+								$record2['diskon_persen'] = 0;
+
+								$sqli_gajid[] = $base->db->getInsertSQL($rs_jo, $record2);
+
+								$diskon_bpjs    = $diskon_amount;
+								$nominal_bpjs   = abs($rsawal->fields['disetujui']);
+								$piutang_pasien = $total_bill;
+
+								$sqli_gltdid_stock = "($gltid, 75, '$tgl', :coaid, :debet, :credit, '$description INV: $inv_num', $gajid, $pid, $pid, 'NOW()', 'NOW()', $regpidx)";
+								if ($diskon_amount > 0) {
+									$coaid_diskon_baru = $coaid_selisih_bpjs_minus;
+
+									if ($piutang_pasien > 0) {
+										$sqli_gltdid[] = strtr($sqli_gltdid_stock, array(
+											':coaid' => $coaid_piutang,
+											':debet' => 0,
+											':credit' => abs($piutang_pasien),
+										)); // pebalik piutang penjamin
+										$sqli_gltdid[] = strtr($sqli_gltdid_stock, array(
+											':coaid' => $coaid_piutang_baru,
+											':debet' => $nominal_bpjs,
+											':credit' => 0,
+										));
+									} else {
+										$sqli_gltdid[] = strtr($sqli_gltdid_stock, array(
+											':coaid' => $coaid_piutang,
+											':debet' => abs($piutang_pasien),
+											':credit' => 0,
+										)); // pebalik piutang penjamin
+										$sqli_gltdid[] = strtr($sqli_gltdid_stock, array(
+											':coaid' => $coaid_piutang_baru,
+											':debet' => 0,
+											':credit' => $nominal_bpjs,
+										));
+									}
+
+									$sqli_gltdid[] = strtr($sqli_gltdid_stock, array(
+										':coaid' => $coaid_diskon_baru,
+										':debet' => abs($diskon_amount),
+										':credit' => 0,
+									));
+								} else if($diskon_amount < 0){
+									if ($piutang_pasien > 0) {
+										$sqli_gltdid[] = strtr($sqli_gltdid_stock, array(
+											':coaid' => $coaid_piutang,
+											':debet' => 0,
+											':credit' => abs($piutang_pasien),
+										)); // pebalik piutang penjamin
+										$sqli_gltdid[] = strtr($sqli_gltdid_stock, array(
+											':coaid' => $coaid_piutang_baru,
+											':debet' => $nominal_bpjs,
+											':credit' => 0,
+										));
+									} else {
+										$sqli_gltdid[] = strtr($sqli_gltdid_stock, array(
+											':coaid' => $coaid_piutang_baru,
+											':debet' => 0,
+											':credit' => $nominal_bpjs,
+										));
+									}
+
+									$sqli_gltdid[] = strtr($sqli_gltdid_stock, array(
+										':coaid' => $coaid_diskon_baru,
+										':debet' => 0,
+										':credit' => ($diskon_amount * -1),
+									));
+								}
+							}
+
+							$rsawal->MoveNext();
+						}
+
+						$ins_stmt_gajid = explode(') VALUES (', $sqli_gajid[0], 2);
+						$ins_stmt_gajid = $ins_stmt_gajid[0].") VALUES ";
+						foreach ($sqli_gajid as $k => $ins_gajid) {
+							$sqli_gajid[$k] = str_replace($ins_stmt_gajid, '', $ins_gajid);
+						}
+						$sqli[] = $ins_stmt_gajid . implode(',', $sqli_gajid);
+
+						$ins_stmt_gltdid = "INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid) VALUES ";
+						$sqli[] = $ins_stmt_gltdid . implode(',', $sqli_gltdid);
+
+						if (in_array($coid,$ifirm_bpjs))
+						{
+							$newgltid = $gltid;
+
+							$sqli[] = "UPDATE gl_trans SET is_posted = 't' WHERE gltid = ".$newgltid;
+						}
+
+						// hapus temporary table
+						if ($ok) $ok = $base->dbQuery("DROP TABLE IF EXISTS temp_upload_payment_ar");
+
+						$sqli[] = "INSERT INTO upload_ar (gaaid, nama_file, create_id, amount, keterangan, trans_date)
+								VALUES (".$gaaid.", '".$filename."', '".$this->S['userdata']->pid."', ".$total_amoun.", '".$description."', '".$tgl."')";
+
+						if ($base->db->debug) {
+							myprint_r($sqli);
+							$base->db->RollBackTrans();
+							// echo 'akhir waktu : '.date('d-m-Y H:i:s');
+							die("dharmadhiester de bugs");
+						}
+
+						if ($count_gagal != 0) {
+							$base->db->RollBackTrans();
+							die('<script>alert("Proses GAGAL !");window.close();</script>');
+							$ret = 'PROSES GAGAL';
+						} else {
+							$ret = $base->array_trans_execute($sqli, $base->db->debug);
+						}
+					}
+
+					if ($ret == '') {
+						$base->db->CommitTrans();
+						if($save_draft !='t'){
+							echo "<script language='javascript'>
+								function NewWindow (mypage, myname, w, h, scroll) {
+									var winl = (screen.width - w) / 2;
+									var wint = (screen.height - h) / 2;
+									winprops = 'height='+h+',width='+w+',top='+wint+',left='+winl+',scrollbars='+scroll+',resize=no'
+										win = window.open(mypage, myname, winprops)
+										if (parseInt(navigator.appVersion) >= 4) { win.window.focus(); }
+								}
+							</script>";
+
+							echo ("<script language='javascript'>
+								if (confirm('".$base->getLang('Cetak Tagihan ')."??')) {
+									NewWindow('printnew.php?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&".MYSID."&gaaid=".$gaaid."&inv_num=$inv_num&firm_id=$firm_id&is_printed=t&is_inpatient=$is_inpatient','Print_Invoice_Company_Bill',600,800,'yes');
+								}
+								window.close();
+							</script>");
+							die();
+						}
+						else{
+							die('<script>alert("Proses Upload Berhasil !");window.close();window.opener.location.reload();</script>');
+						}
 					} else {
-						if ($excute)
-				            $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-				                                    VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coa_piutang_diskon, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'), ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
+						$base->db->RollBackTrans();
+						echo '<script>alert("Proses GAGAL !");window.close();</script>';
 					}
-				} else {
-				if ($piutang_pasien > 0) {
-						if ($excute)
-                			$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                          			VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'), ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-					} else {
-						if ($excute)
-				            $excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                          			VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, 0, ".$nominal_bpjs.", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'), ".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-					}
-
-	                if ($excute)
-	                	$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-	                           					VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_diskon_baru, 0, '".($diskon_amount * -1)."', '".$description." INV: ".$inv_num."',
-	                           						CURRVAL('gl_ar_ap_jo_gajid_seq'), $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-				}
-            }
-
-			$rs2->MoveNext();
-
-		}
-
-        if ($excute AND ($coid == $ifirm_bpjs))
-       		$excute = $base->dbQuery("UPDATE gl_trans SET is_posted = 't' WHERE gltid = CURRVAL('gl_trans_gltid_seq')");
-
-		// hapus temporary table
-		$ok = $base->dbQuery("DROP TABLE IF EXISTS temp_upload_payment_ar");
-
-		$ok = $base->dbQuery("INSERT INTO upload_ar (gaaid, nama_file, create_id, amount, keterangan, trans_date)
-							VALUES (".$gaaid.", '".$filename."', '".$_SESSION['userdata']->pid."', ".$total_amoun.", '".$description."', '".$tgl."')");
-
-        if ($base->db->debug) {
-            $base->db->RollBackTrans();
-            die("dharmadhiester de bugs");
-        }
-
-		if ($count_gagal != 0) {
-            $base->db->RollBackTrans();
-            die('<script>alert("Proses GAGAL !");window.close();</script>');
-		}
-
-		if ($excute) {
-            $base->db->CommitTrans();
-            echo "<script language='javascript'>
-					function NewWindow (mypage, myname, w, h, scroll) {
-						var winl = (screen.width - w) / 2;
-						var wint = (screen.height - h) / 2;
-						winprops = 'height='+h+',width='+w+',top='+wint+',left='+winl+',scrollbars='+scroll+',resize=no'
-						win = window.open(mypage, myname, winprops)
-
-						if (parseInt(navigator.appVersion) >= 4) { win.window.focus(); }
-					}
-				</script>";
-
-			echo ("<script language='javascript'>
-					if (confirm('".$base->getLang('Cetak Tagihan ')."??')) {
-						//alert('Oke boss');
-						//NewWindow('?mod=print_invoice_company_bill&cmd=print_invoice_company_bill&".MYSID."&gaaid=".$gaaid."&inv_num=$inv_num&firm_id=$firm_id&is_printed=t&is_inpatient=$is_inpatient','Print_Invoice_Company_Bill',600,800,'yes');
-						NewWindow('printnew.php?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&".MYSID."&gaaid=".$gaaid."&inv_num=$inv_num&firm_id=$firm_id&is_printed=t&is_inpatient=$is_inpatient','Print_Invoice_Company_Bill',600,800,'yes');
-						//return false; 
-            			window.close();
-					}
-				</script>");
-        } else {
-            $base->db->RollBackTrans();
-            echo '<script>alert("Proses GAGAL !");window.close();</script>';
-        }
-	} /*}}}*/
-
-
-	function sub_save_upload_create_ar_olds_gaes ($base) /*{{{*/
-	{
-		#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-
-		loadClass('Spreadsheet_Excel_Reader');
-		$xls = new Spreadsheet_Excel_Reader;
-		$xls->read($_FILES['file']['tmp_name']);
-		$data = $xls->sheets[0]['cells'];
-		$filename = '_'.$ifirm_id.'_'.$_SESSION['userdata']->pid.'_'.date('YmdHis').'.xls';
-
-		$no 			   = $data[22][2];
-		$sep  			   = $data[22][7];
-		$amount_disetujui  = $data[22][29];
-        $ifirm_bpjs 	   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-		$firm_id 		   = $ifirm_bpjs;
-		$description 	   = $this->get_var('keterangan');
-		$gdd 			   = $this->get_var('date_due');
-		$tgl 			   = date('Y-m-d', strtotime($this->get_var('tgl')));
-        $total_diskon 	   = $total_inv = 0;
-        $jenis_diskon 	   = 1;
-        $sep 			   = '';
-
-		// masukan dulu ke temporary table
-		$ok = $base->dbquery("CREATE TEMP TABLE temp_upload_create_ar(
-								tempid SERIAL,
-								no_row INTEGER,
-								sep VARCHAR,
-								inacbg NUMERIC(14,2) DEFAULT 0,
-								disetujui NUMERIC(14,2) DEFAULT 0,
-								is_process BOOLEAN default 't',
-								PRIMARY KEY(tempid)
-							) WITHOUT OIDS");
-
-		foreach ($data as $myno => $myrow)
-		{
-			if ($myno == 1) continue; //skip untuk judul header
-			if ($myno == 2) continue; //skip untuk judul header
-			if ($myno == 3) continue; //skip untuk judul header
-			if ($myno == 4) continue; //skip untuk judul header
-			if ($myno == 5) continue; //skip untuk judul header
-			if ($myno == 6) continue; //skip untuk judul header
-			if ($myno == 7) continue; //skip untuk judul header
-			if ($myno == 8) continue; //skip untuk judul header
-			if ($myno == 9) continue; //skip untuk judul header
-			if ($myno == 10) continue; //skip untuk judul header
-			if ($myno == 11) continue; //skip untuk judul header
-			if ($myno == 12) continue; //skip untuk judul header
-			if ($myno == 13) continue; //skip untuk judul header
-			if ($myno == 14) continue; //skip untuk judul header
-			if ($myno == 15) continue; //skip untuk judul header
-			if ($myno == 16) continue; //skip untuk judul header
-			if ($myno == 17) continue; //skip untuk judul header
-			if ($myno == 18) continue; //skip untuk judul header
-			if ($myno == 19) continue; //skip untuk judul header
-			if ($myno == 20) continue; //skip untuk judul header
-			if ($myno == 21) continue; //skip untuk judul header
-
-			if ($myrow[2] == '')
-				$myrow[2] = 0;
-
-			$ok = $base->dbQuery("INSERT INTO temp_upload_create_ar (no_row, sep, inacbg, disetujui) VALUES (".($myno-1).", UPPER('".trim($myrow[7])."'), ".$myrow[25].", ".$myrow[29].")");
-		}
-
-		$sql_awal = "SELECT *
-					FROM temp_upload_create_ar a
-					LEFT JOIN (SELECT ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN
-								a.total_discount
-							ELSE
-								0
-							END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-								WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-									c.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-										cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid = bbb.cbiid AND bbb.cbitype = 5
-											AND bbb.ref_id = a.bpid), 0)) AS total_bill, UPPER(c.no_sep) as no_sep, d.name_real, UPPER(e.no_sep) AS sep_created,
-							f.tarif_cbg, a.bpid, a.total_discount
-						FROM bill_patient a
-						INNER JOIN regpatient c ON a.regpid = c.regpid
-						INNER JOIN person d ON c.pid = d.pid
-						LEFT JOIN gl_ar_ap_jo e ON TRIM(c.no_sep) = TRIM(e.no_sep)
-						LEFT JOIN history_cbg f ON a.regpid = f.regpid
-						WHERE ((CASE WHEN c.ifirm_id = $ifirm_bpjs THEN
-								a.total_discount
-							ELSE
-								0
-							END) + COALESCE((SELECT SUM(aa.amount) FROM bill_patient_payment aa
-					           WHERE aa.bpid = a.bpid AND aa.pay_type = 3 AND COALESCE(aa.ifirm_id,
-					           c.ifirm_id) = $ifirm_bpjs), 0) - COALESCE((SELECT SUM(aaa.debet) FROM
-					           cashbank_inoutdetail aaa, cashbank_inout bbb WHERE aaa.cbiid =
-					           bbb.cbiid AND bbb.cbitype = 5 AND bbb.ref_id = a.bpid), 0)) <> 0) b ON a.sep = b.no_sep
-					ORDER BY no_row, b.bpid";
-		$rsawal = $base->dbQuery($sql_awal);
-
-		$status = 'OK';
-		$myrec  = array();
-		$count_gagal = 0;
-		while (!$rsawal->EOF)
-		{
-			$amount_bill 	= $rsawal->fields['total_bill'];
-			$no_row 		= $rsawal->fields['no_row'];
-			$tempid 		= $rsawal->fields['tempid'];
-
-			$status = 'OK';
-			// yang xx dipakai untuk mencari No Bill/No SEP itu ada atau tidak
-			if ($amount_bill == '')
-			{
-				$berhasil 		= false;
-				$update_null 	= $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-				$status 		= "Pasien (SEP) Tidak ditemukan";
-				$count_gagal 	+= 1;
-			}
-
-			if ($rsawal->fields['sep_created'] != '') {
-				$berhasil 		= false;
-				$update_null 	= $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-				$status 		= "No SEP sudah di Buat Pengakuan";
-				$count_gagal 	+= 1;
-			}
-
-			if ($this->get_var('selisih') != 't') {
-				if ($rsawal->fields['tarif_cbg'] != $rsawal->fields['inacbg']) {
-					$berhasil 		= false;
-					$update_null 	= $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-					$status 		= "Total Claim INACBG Aplikasi Berbeda Dengan Total Claim di Excel";
-					$count_gagal 	+= 1;
-				}
-			}
-
-			$cek_double_reg =$base->dbGetOne("
-							SELECT count(*) FROM (
-								    SELECT a.regpid
-								    FROM bill_patient_row a
-							            INNER JOIN regpatient b ON (a.regpid = b.regpid)
-							    	    INNER JOIN verifikasi_bpjs c ON (c.regpid=b.regpid)
-							            WHERE upper(b.no_sep) =upper('".$rsawal->fields['sep']."')
-								         GROUP BY a.regpid,date (reg_date) ) A");
-
-			if ($cek_double_reg > 1) {
-				$count_gagal 	+= 1;
-				$berhasil 		= false;
-echo 'sep masalah : '. $rsawal->fields['sep'].'<br>';
-				$update_null 	= $base->dbQuery("UPDATE temp_upload_create_ar SET is_process = 'f' WHERE tempid = ".$tempid);
-				$rsdob 			= $base->dbQUery("select pid from regpatient where no_sep='".$rsawal->fields['sep']."'");
-				$piddob 		= '';
-				while(!$rsdob->EOF)
-				{
-					$piddob 	  .= $rsdob->fields['pid'].',';
-					$rsdob->movenext();
-				}
-
-				$status 		= "TERDAPAT DOUBLE REGISTRASI UNTUK SEP INI (".$piddob.")";
-			}
-
-			$myrec[$rsawal->fields['tempid']]['sep'] 				= $rsawal->fields['sep'];
-			$myrec[$rsawal->fields['tempid']]['nama_pasien'] 		= $rsawal->fields['name_real'];
-			$myrec[$rsawal->fields['tempid']]['total_tagihan'] 		= $rsawal->fields['total_bill'];
-			$myrec[$rsawal->fields['tempid']]['total_disetujui'] 	= $rsawal->fields['disetujui'];
-			$myrec[$rsawal->fields['tempid']]['status'] 			= $status;
-			$myrec[$rsawal->fields['tempid']]['tarif_cbg'] 			= $rsawal->fields['tarif_cbg'];
-			$myrec[$rsawal->fields['tempid']]['inacbg'] 			= $rsawal->fields['inacbg'];
-
-			$rsawal->MoveNext();
-		}
-
-		require_once(KCFG_CLASSDIR."phpexcel/phpexcel.php");
-		$objReader = PHPExcel_IOFactory::createReader('Excel5');
-		$objPHPExcel = $objReader->load("assets/create_ar_bpjs.xls");
-
-		// export data
-		if (is_array($myrec))
-		{
-			// tambah kolom title
-			/*
-			$objPHPExcel->setActiveSheetIndex(0)->setCellValue("A1", 'No Invoice');
-			*/
-
-			$objPHPExcel->getActiveSheet()->getStyle('C1:M1')->getFont()->setBold(true);
-
-			// isi data
-			foreach ($myrec as $myrow => $mydata)
-			{
-				$objPHPExcel->setActiveSheetIndex(0)
-					->setCellValue("A".($myrow+1), $mydata['sep'])
-					->setCellValue("B".($myrow+1), $mydata['nama_pasien'])
-					->setCellValue("C".($myrow+1), $mydata['total_tagihan'])
-					->setCellValue("D".($myrow+1), $mydata['total_disetujui'])
-					->setCellValue("E".($myrow+1), $mydata['inacbg'])
-					->setCellValue("F".($myrow+1), $mydata['tarif_cbg'])
-					->setCellValue("G".($myrow+1), $mydata['status']);
-
-				// tandai bari dengan warna merah jika ada kesalahan
-				if ($mydata['status'] != 'OK')
-					$objPHPExcel->getActiveSheet()->getStyle("C".($myrow+1).":M".($myrow+1))->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('FF9999');
-				elseif ($mydata['status'] == 'OK')
-					$objPHPExcel->getActiveSheet()->getStyle("C".($myrow+1).":M".($myrow+1))->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('CCFF99');
-			}
-		}
-
-		$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
-		$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
-
-		if ($berhasil == false)
-			$filename = 'UPLOAD_CREATE_AR_'.date('d-m-Y').$filename;
-
-		$objWriter->save('create_ar_bpjs_file/'.$filename);
-
-		echo "<script>
-				window.open('create_ar_bpjs_file/".$filename."');
-				window.close();
-			</script>";
-
-		$rs  = $base->dbQuery("SELECT * FROM (".$sql_awal.") a WHERE a.is_process <> 'f'");
-
-		$berhasil = true;
-		$myrec = array();
-
-		if ($rs->EOF)
-			$berhasil = false;
-
-		while (!$rs->EOF)
-		{
-			$amount_bill 	= $rs->fields['total_bill'];
-	        $total_inv 		+= $rs->fields['disetujui'];
-			$total_diskon 	+= $total_inv - ($amount_bill);
-			$sep 			.= "'".strtoupper($rs->fields['sep'])."'".',';
-			$rs->MoveNext();
-		}
-
-		$sep = rtrim($sep, ',');
-		$bpid = $base->dbGetOne("SELECT b.bpid || ','
-								FROM regpatient a
-								INNER JOIN bill_patient b ON a.regpid = b.regpid
-								WHERE  upper(a.no_sep) IN (".$sep.")");
-
-        $total_amoun = $total_inv;
-        $total_bpjs	 = $total_inv - ($total_diskon);
-		$total_inv   = $total_inv - $total_diskon;
-		$bpid        = rtrim($bpid, ',');
-
-		$mth = date('m');
-		switch ($mth)
-		{
-			case 1 : $mth2 = "I"; break;
-			case 2 : $mth2 = "II"; break;
-			case 3 : $mth2 = "III"; break;
-			case 4 : $mth2 = "IV"; break;
-			case 5 : $mth2 = "V"; break;
-			case 6 : $mth2 = "VI"; break;
-			case 7 : $mth2 = "VII"; break;
-			case 8 : $mth2 = "VIII"; break;
-			case 9 : $mth2 = "IX"; break;
-			case 10 : $mth2 = "X"; break;
-			case 11 : $mth2 = "XI"; break;
-			case 12 : $mth2 = "XII"; break;
-		}
-
-	  	$base->db->beginTrans();
-		$yr = date('Y');
-
-      	$base->dbQuery("SELECT * FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."' FOR UPDATE");
-		$sql ="SELECT MAX(TO_NUMBER(substring(invoice_num, 1, 3), '999999')) FROM gl_ap_ar WHERE mytype = 101 AND TO_CHAR(mydate, 'YYYY') = '$yr' AND TO_CHAR(mydate, 'MM') = '".str_pad($mth, 2, 0, STR_PAD_LEFT)."'";
-		$rs_f = $base->dbGetOne($sql);
-
-		$counter2 = str_pad((intval($rs_f) + 1), 3, 0, STR_PAD_LEFT);
-		$invv = $base->dbgetone("SELECT data FROM configs WHERE confname = 'config_nomor_inv'");
-
-		//ganti format kode invoice
-		$inv_num = $counter2."/".$invv."/".$mth2."/".$yr;
-
-		$sql_check = $base->dbgetone("SELECT DISTINCT 'ada' FROM gl_ap_ar a, gl_ar_ap_jo b WHERE a.gaaid = b.gaaid AND bpid in ($bpid)");
-		if ($sql_check =='ada') {
-			die("<script>alert('Pasien Sudah Pernah Di create payment');window.location.replace('?mod=report_company_bill&cmd=company_bill_list&".MYSID."&d=".$dates['d_s']."&m=".$dates['m_s']."&y=".$dates['y_s']."&d2=".$dates['d_e']."&m2=".$dates['m_e']."&y2=".$dates['y_e']."&ifirm_id=$ifirm_id&is_paid=$is_paid&$is_inpatient=$is_inpatient');</script>");
-		}
-
-		$sql 		= "SELECT NEXTVAL('gl_ap_ar_gaaid_seq')";
-		$gaaid 		= $base->dbGetOne($sql);
-		$jml_gdd 	= $gdd;
-		$coid    	= $firm_id;
-		$final_dd 	= date("Y-m-d", strtotime("+$jml_gdd day", strtotime($tgl)));
-
-		$record['gaaid']			= $gaaid;
-		$record['coid']				= $firm_id;
-		$record['invoice_num']		= $inv_num;
-		$record['mydate']			= $tgl.' '.date('H:i:s');
-		$record['duedate']			= $final_dd;
-
-		// mytype harus =101
-		$record['mytype']			= "101";
-		$record['myamount']			= $total_amoun;
-		$record['mynote']			= $description;
-		$record['create_id']		= $_SESSION['userdata']->pid;
-		$record['modify_id']		= $_SESSION['userdata']->pid;
-		$record['create_time']		= date('Y-m-d H:i:s');
-		$record['jenis_diskon']		= $jenis_diskon;
-        $record['discount_amount']	= $total_diskon;
-        $record['upload_file_name']	= $filename;
-
-		$sql = "SELECT * FROM gl_ap_ar WHERE 1 = 2";
-		$rs_rec = $base->dbQuery($sql);
-		$sql = $base->db->getInsertSQL($rs_rec, $record);
-		$excute = $base->dbQuery($sql);
-
-        $coaid_bpjs_selisih = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_selisih_bpjs'");
-        if ($coaid_bpjs_selisih == '') {
-			die("<script language='javascript'>
-			        alert('COA SELISIH BPJS Belum DI SETTING!!!');
-                    window.location.replace('?mod=report_company_bill&cmd=company_bill_list')
-            	</script>");
-        }
-
-        if ($excute)
-            $excute = $base->dbQuery("INSERT INTO gl_trans (gttid, trans_date, reff_id, description, create_id, modify_id, create_time, modify_time)
-                                  	VALUES(75, '".$tgl."', ".$gaaid.", 'SELISIH PIUTANG JAMINAN  BPJS ".$description." INV:".$inv_num."', ".$_SESSION['userdata']->pid.", ".$_SESSION['userdata']->pid.",
-                                  		'NOW()', 'NOW()')");
-
-        $coaid_piutang = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'C_RECEIVABLE_ACCT_COMPANY'");
-        $coaid_diskon = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account = 'MY_DISCOUNT_GUARANTOR'");
-        $pid = $_SESSION['userdata']->pid;
-		// ENd naming of invoice number
-
-		$rs2 = $base->dbQuery("SELECT * FROM (".$sql_awal.") a WHERE a.is_process <> 'f'");
-
-		while (!$rs2->EOF) {
-            $value = $rs2->fields['total_discount'];
-            $rsn = $base->dbQuery("SELECT b.bpid,a.regpid 
-									FROM regpatient a
-									INNER JOIN bill_patient b ON a.regpid = b.regpid
-									WHERE upper(a.no_sep) = upper('".$rs2->fields['sep']."') AND b.bpid = ".$rs2->fields['bpid']);
-
-	        $id = $rsn->fields['bpid'];
-	        $regpidx = $rsn->fields['regpid'];
-			$total_bill = $rs2->fields['total_bill'];
-
-	        $rec_bill = array();
-			$sql_check 	= $base->dbGetOne("SELECT COUNT(bpid)
-										FROM regpatient a
-										INNER JOIN bill_patient b ON a.regpid = b.regpid
-										WHERE upper(a.no_sep) = upper('".$rs2->fields['sep']."') AND b.bpid <> '".$id."' AND b.amount_invoiced <> 0");
-
-			if ($sql_check > 0)
-				$rs2->fields['disetujui'] = 0;
-
-	                $rec_bill['amount_invoiced']	= $value;
-			$rec_bill['modify_id']			= $_SESSION['userdata']->pid;
-			$rec_bill['modify_time']		= date('Y-m-d H:i:s');
-
-			$sql = "SELECT * FROM bill_patient WHERE bpid = ".$id;
-			$rs_rec_bill = $base->dbQuery($sql);
-			$sql = $base->db->getUpdateSQL($rs_rec_bill, $rec_bill);
-
-            if ($excute)
-				$excute = $base->dbQuery($sql);
-
-            $record2 = array();
-            $record2['gaaid']			= $gaaid;
-			$record2['bpid']			= $id;
-			$record2['mytype']			= "101";
-			$record2['invoice_value']	= $total_bill;
-			$record2['ar_jo_desc']		= $description;
-			$record2['create_id']		= $pid;
-			$record2['modify_id']		= $pid;
-			$record2['create_time']		= date('Y-m-d H:i:s');
-			$record2['no_sep']			= $rs2->fields['sep'];
-
-			$diskon_amount = $total_bill - $rs2->fields['disetujui'];
-            $record2['diskon_amount'] = $diskon_amount;
-            $record2['diskon_persen'] = 0;
-
-			$sql = "SELECT * FROM gl_ar_ap_jo WHERE 1 = 2";
-			$rs_jo = $base->dbQuery($sql);
-			$sql = $base->db->getInsertSQL($rs_jo, $record2);
-
-            if ($excute)
-				$excute = $base->dbQuery($sql);
-
-            $diskon_bpjs    = $diskon_amount;
-            $nominal_bpjs   = $rs2->fields['disetujui'];
-            $piutang_pasien = $total_bill;
-
-
-            if ($excute) // pebalik piutang penjamin
-            	$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid) 
-                       					VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', ".$coaid_piutang.", 0, ".abs($piutang_pasien).", '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-                       						$pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-
-            //coa bpjs
-            if ($coid == $ifirm_bpjs) {
-                $coaid_piutang_baru = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coa_piutang_bpjs'");
-                $coaid_diskon_baru = $coaid_bpjs_selisih;
-            }
-            if ($diskon_amount > 0) {
-                if ($excute)
-                	$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                          	VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-                                          		".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-
-                if ($excute)
-                	$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                           					VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_diskon_baru, ".abs($diskon_amount).", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-                           						$pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-            } else {
-                if ($excute)
-                	$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                                          	VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_piutang_baru, ".$nominal_bpjs.", 0, '".$description." INV: ".$inv_num."', CURRVAL('gl_ar_ap_jo_gajid_seq'),
-                                          		".$pid.", ".$pid.", 'NOW()', 'NOW()', $regpidx)");
-
-                if ($excute)
-                	$excute = $base->dbQuery("INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid)
-                           					VALUES (CURRVAL('gl_trans_gltid_seq'), 75, '".$tgl."', $coaid_diskon_baru, 0, '".($diskon_amount * -1)."', '".$description." INV: ".$inv_num."',
-                           						CURRVAL('gl_ar_ap_jo_gajid_seq'), $pid, $pid, 'NOW()', 'NOW()', $regpidx)");
-            }
-
-			$rs2->MoveNext();
-
-		}
-
-        if ($excute AND ($coid == $ifirm_bpjs))
-       		$excute = $base->dbQuery("UPDATE gl_trans SET is_posted = 't' WHERE gltid = CURRVAL('gl_trans_gltid_seq')");
-
-		// hapus temporary table
-		$ok = $base->dbQuery("DROP TABLE IF EXISTS temp_upload_payment_ar");
-
-		$ok = $base->dbQuery("INSERT INTO upload_ar (gaaid, nama_file, create_id, amount, keterangan, trans_date)
-							VALUES (".$gaaid.", '".$filename."', '".$_SESSION['userdata']->pid."', ".$total_amoun.", '".$description."', '".$tgl."')");
-
-        if ($base->db->debug) {
-            $base->db->RollBackTrans();
-            die("dharmadhiester de bugs");
-        }
-
-		if ($count_gagal != 0) {
-            $base->db->RollBackTrans();
-            die('<script>alert("Proses GAGAL !");window.close();</script>');
-		}
-
-		if ($excute) {
-            $base->db->CommitTrans();
-            echo "<script language='javascript'>
-					function NewWindow (mypage, myname, w, h, scroll) {
-						var winl = (screen.width - w) / 2;
-						var wint = (screen.height - h) / 2;
-						winprops = 'height='+h+',width='+w+',top='+wint+',left='+winl+',scrollbars='+scroll+',resize=no'
-						win = window.open(mypage, myname, winprops)
-
-						if (parseInt(navigator.appVersion) >= 4) { win.window.focus(); }
-					}
-				</script>";
-
-			echo ("<script language='javascript'>
-					if (confirm('".$base->getLang('Cetak Tagihan ')."??')) {
-						//alert('Oke boss');
-						//NewWindow('?mod=print_invoice_company_bill&cmd=print_invoice_company_bill&".MYSID."&gaaid=".$gaaid."&inv_num=$inv_num&firm_id=$firm_id&is_printed=t&is_inpatient=$is_inpatient','Print_Invoice_Company_Bill',600,800,'yes');
-						NewWindow('printnew.php?mod=print_invoice_company_bill&cmd=print_invoice_tanda_terima&".MYSID."&gaaid=".$gaaid."&inv_num=$inv_num&firm_id=$firm_id&is_printed=t&is_inpatient=$is_inpatient','Print_Invoice_Company_Bill',600,800,'yes');
-						//return false; 
-            			window.close();
-					}
-				</script>");
-        } else {
-            $base->db->RollBackTrans();
-            echo '<script>alert("Proses GAGAL !");window.close();</script>';
-        }
-	} /*}}}*/
+				} /*}}}*/
 
 	function sub_ajax_ap_payment($base)
 	{
