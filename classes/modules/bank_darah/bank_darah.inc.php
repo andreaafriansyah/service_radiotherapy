@@ -2540,6 +2540,7 @@ die();*/
                     (SELECT nama FROM list_dokter_perawat WHERE pid = a.doctor_id) AS name_doctor 
                     , r.pid, r.no_reg as regnum, r.regpid,b.nama_jenis,get_name(r.pid) as nama,get_name(a.user_sampling) as nama_sampling
                     , p.date_birth, p.addr_str1 as alamat
+										, r.is_discharged
                FROM bank_darah_order a
               INNER JOIN regpatient r ON r.regpid=a.regpid
               INNER JOIN person p ON p.pid=r.pid
