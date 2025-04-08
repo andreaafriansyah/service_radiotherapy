@@ -472,6 +472,14 @@ function _reload(){
 			}
 		}
 
+		if(frm.firm_txt.value.trim() == '') {
+    alert('Kolom Perusahaan wajib diisi!');
+    $("#firm_txt").focus();
+    $("#firm_txt").css({'background-color' : 'wheat'});
+    return false;
+		}
+
+
 		//B: mobile_jknv2_new	
 		if(!($("#is_tanpa_antrian").is(":checked"))){
 			if(!checkBlank(frm.no_antrian_pendaftaran)) return false;
