@@ -58,7 +58,7 @@ class SatuSehat extends Modules
           'Loinc Radiologi' => '?mod=satusehat_updol_rad&'.MYSID,
           'Data KFA' => [
             'key', [
-              'Master Data Barang' => '?mod=farmasi_list_obat_barang&is_log=f&'.MYSID,
+              // 'Master Data Barang' => '?mod=farmasi_list_obat_barang&is_log=f&'.MYSID,
               'Master Data Barang KFA' => '?mod=satusehat_farmasi_list_obat_barang_kfa&cmd=farmasi_list_obat_barang_kfa&is_log=f&'.MYSID,
               'Upload Data KFA' => '?mod=satusehat_updol_kfa&cmd=updol_kfa&'.MYSID,
               'Master Data Satuan' => '?mod=farmasi_satuan_obat&cmd=farmasi_satuan_obat&'.MYSID,
@@ -73,7 +73,10 @@ class SatuSehat extends Modules
           'Laporan Log Satusehat' => '?mod=satusehat_report&cmd=log_satu_sehat&'.MYSID,
           'Grafik Log Satusehat' => '?mod=satusehat_report&cmd=dashboard_log_satu_sehat&'.MYSID,
         ]
-      ]
+      ],
+      'Monitoring Dashboard Implementasi Satusehat' => [
+        'img', '?mod=satusehat_subindex&cmd=monitoring_dashboard_impl_satusehat&'.MYSID,
+      ],
     ];
 		
     $this->set_topmenu($menus,$tpl);
@@ -561,4 +564,10 @@ class SatuSehat extends Modules
 
     die($this->response_data("Berhasil mengambil data", $response));
   }
+
+  public function sub_monitoring_dashboard_impl_satusehat($base){
+    $tpl = $base->_get_tpl("satu_sehat_dashboard_impl.html");
+    $this->tpl = &$tpl;
+  }
+  
 }
