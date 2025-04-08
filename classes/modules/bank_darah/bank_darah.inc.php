@@ -2612,7 +2612,7 @@ die();*/
             'BDID'              => $id,
             'VTOT_BERI'         => $tot_pemberian,
             'VTOT_SISA'         => $tot_pemberian > 0 ? str_replace('-','',$tot_sisa)  : $rs->fields['jumlah'],
-            'DISP_EDIT'         => $act==2 && $tot_pemberian > 0 ? 'none' : '',
+            'DISP_EDIT'         => ($act==2 && $tot_pemberian > 0) || ($rs->fields['is_discharged']=='t') ? 'none' : '',
 
             'CB_DOK'            => $cb_dok,
             'CB_GOL'            => $cb_gol,
