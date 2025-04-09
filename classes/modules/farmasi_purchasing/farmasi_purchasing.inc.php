@@ -3993,7 +3993,7 @@ class farmasi_purchasing extends modules
 				$approval_txt = '<div class="rejected">[Reject '.$approve_label.']</div>'.$rs->fields['reject_name'].'<br>'.date('d-m-Y H:i', strtotime($rs->fields['reject_time']));
 			}
 
-      if(in_array($rs->fields['kode_supp'], explode(",", $listSupplierBridging))) {
+      if(in_array($rs->fields['kode_supp'], explode(",", $listSupplierBridging)) && (($rs->fields['is_approve'] >= $rs->fields['max_level'] && $rs->fields['reject_at'] < $rs->fields['max_level']) || strpos($rs->fields['kode'], 'XPO') !== false)) {
           if($rs->fields['ppgos_bridging_status'] == 'done') {
             $text_btn = 'Bridging PPGOS Berhasil';
             $status_btn = 'success';
@@ -4165,8 +4165,16 @@ class farmasi_purchasing extends modules
     $judul = ($is_log == 't') ? ($is_aset == 't') ? 'Logistik Asset' : 'Logistik Umum' : 'Obat/Alkes';
     if ($is_log != 't') $judul .= ' ' . ($is_inpatient == 't' ? 'Rawat Inap' : 'Rawat Jalan');
 
+    $ppgos_supplier = explode(",", $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_supplier_code'"));
+
+    $cb_tipe_po_ppgos = $base->dbQuery("(SELECT 'BPJS' AS setup_desc, 'BPJS' AS setup_value)
+                                UNION ALL
+                               (SELECT 'NON BPJS', 'NONBPJS' 
+                              )");
 
     $tpl->assign(array(
+      'VCB_TIPE_PO_PPGOS'    => $cb_tipe_po_ppgos->getMenu2('tipe_po_ppgos', $this->get_var('tipe_po_ppgos', ''),1,false,0,'class="textbox" id="tipe_po_ppgos"'),
+       'SUPPLIER_CODE_PPGOS' => json_encode($ppgos_supplier),
                 
                 'HITUNG_TOTAL'        => '',
                 // 'LIST'              => $base->getLang('New Purchase Orders'),
@@ -4266,7 +4274,7 @@ class farmasi_purchasing extends modules
                        aa.is_closed, aa.ppn, aa.ppnrp, aa.ongkir, aa.curr_rate, aa.gcid, aa.fmtcode, aa.kode_supp, aa.nama_supp, aa.keterangan, aa.keterangan_pr,  
                 	  (aa.jumlah_app - cc.tot_po + aa.jumlah_po) AS jum_max_edit
 					  ,aa.pic_terima,aa.alamat_pengiriman, aa.diskon_final, aa.tipe_barang,aa.is_fixed_asset
-						, aa.is_approve, aa.reject_at, aa.is_reject
+						, aa.is_approve, aa.reject_at, aa.is_reject, aa.ppgos_tipe_po
                 FROM
                        (SELECT a.po_id, b.kode_spbgb_d, b.apidd, b.nomorpr_d, b.kode_brg, c.nama_brg, b.kode_satuan, 
                        		  f.jumlah_app, b.banyak as jumlah_po, b.harga_awal, b.harga_satuan, b.harga_satuan_curr, 
@@ -4275,7 +4283,7 @@ class farmasi_purchasing extends modules
                               a.is_closed, b.ppn, b.ppnrp, b.ongkir, b.curr_rate, b.gcid, curr.fmtcode, a.kode_supp, 
 															d.nama_supp, a.keterangan, a.keterangan_pr
 															,a.pic_terima,a.alamat_pengiriman, f.harga_app, a.diskon_final, b.tipe_barang,i.is_fixed_asset
-															, a.is_approve, a.reject_at, a.is_reject
+															, a.is_approve, a.reject_at, a.is_reject, a.ppgos_tipe_po
                         FROM spb_gudang_besar a 
                              INNER JOIN spb_gudang_besar_d b ON (b.po_id=a.po_id AND b.po_id=$po_id)
                              INNER JOIN mst_barang c ON (c.kode_brg=b.kode_brg)
@@ -4342,7 +4350,7 @@ class farmasi_purchasing extends modules
             $term_free      = $rs->fields['term'];
         }
 
-          $ppgos_supplier = explode(",", $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_supplier_code'"));
+          
           if(in_array($rs->fields['kode_supp'], $ppgos_supplier)) {
             $fungsiCancel = 'konfirmasiBatalPopup()';
           } else {
@@ -4350,6 +4358,7 @@ class farmasi_purchasing extends modules
           }
         
         $tpl->assign(array(
+                'ppgos_tipe_po' => $rs->fields['ppgos_tipe_po'],
           'FUNGSI_CANCEL'   => $fungsiCancel,
                 'LIST'        => $base->getLang('Edit Purchase Orders'). ' ['.$kode_spbgb.$rs->fields['kode_rev'].']',
                 'REV'         => $kode_rev,
@@ -5409,7 +5418,7 @@ class farmasi_purchasing extends modules
   
   function sub_act_pesanPO($base)/*{{{*/
   { 
-  //   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
   $u = new User($base,'auth');
   $u->Q['cmd'] = 'pesan';
@@ -5446,6 +5455,8 @@ class farmasi_purchasing extends modules
     $record       = array();
     $barang_turunan = $this->get_var('barang_turunan');
     $tipe_barang = $this->get_var('tipe_barang');
+    $tipe_barang = $this->get_var('tipe_barang');
+    $tipe_po_ppgos = $this->get_var('tipe_po_ppgos');
 
     $is_inpatient = $this->get_var('is_inpatient');
     $is_aset = $this->get_var('is_aset', 'f');
@@ -5511,6 +5522,7 @@ class farmasi_purchasing extends modules
         $record['diskon_final']     = $diskon_final;
         $record['is_inpatient']     = $is_inpatient ?: 'null';
         $record['is_aset']     = $is_aset ?: 'null';
+        $record['ppgos_tipe_po'] = $tipe_po_ppgos;
 		
       
 		

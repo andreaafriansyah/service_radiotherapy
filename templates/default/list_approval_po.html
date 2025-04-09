@@ -185,11 +185,6 @@
 			dataType: 'json',
 			header: { 'X-Requested-With': 'json' },
 			success: function (data) {
-				if (data[0]?.ppgos_po.length > 0) {
-					openModal(data[0]?.ppgos_po);
-					alert('Approval Berhasil.');
-					// popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${data[0]?.ppgos_po}`); 
-				} else
 				if (data[0].status == 'success') {
 					alert(data[0].result);
 					window.location.reload();
@@ -442,7 +437,7 @@
         <div class="modal">
             <span class="modal-close">&times;</span>
             <div class="modal-header">
-                Konfirmasi Cancel Purchase Order
+                Konfirmasi Purchase Order
             </div>
             <div class="modal-content">
             	<input type="hidden" name="po_id_send">

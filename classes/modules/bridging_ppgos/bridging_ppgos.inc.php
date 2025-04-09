@@ -189,7 +189,7 @@ class Bridging_PPGOS extends Modules
         $commaSeparatedPO = implode(",", $listApprovedPO);
         $poInfo = $base->db->Execute("
             SELECT a.po_id, a.kode_spbgb, a.tgl_spbgb, c.kode_spbgk as nomorpr, LPAD(ROW_NUMBER() OVER (ORDER BY a.create_time)::text, 2, '0') AS baris, b.kode_brg, d.nama_brg, b.banyak, b.kode_satuan, 
-            b.harga_satuan, b.discount_rp, b.discount, b.subtot + b.ppnrp as total, b.ppnrp, b.subtot, a.ppgos_bridging_status
+            b.harga_satuan, b.discount_rp, b.discount, b.subtot + b.ppnrp as total, b.ppnrp, b.subtot, a.ppgos_bridging_status, a.ppgos_tipe_po
             FROM
             spb_gudang_besar a 
             INNER JOIN spb_gudang_besar_d b ON b.po_id = a.po_id
@@ -212,7 +212,7 @@ class Bridging_PPGOS extends Modules
           $convertToPDF = $this->_generatePurchaseOrderPdf($base, $linkPO, $filename);
 
           $dataTobeSended[$poInfo->fields['po_id']][] = array(
-            "TipePO" => "REG",
+            "TipePO" => $poInfo->fields['ppgos_tipe_po'],
             "NomorPO" => trim($poInfo->fields['kode_spbgb']),
             "TanggalPO" => date('d.m.Y', strtotime($poInfo->fields['tgl_spbgb'])), //"27.12.2024",
             "NomorPR" => trim($poInfo->fields['nomorpr']),

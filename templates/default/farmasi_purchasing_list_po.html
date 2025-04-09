@@ -18,7 +18,8 @@
 	        $( "#principal" ).select2();
 
 	        $(document).on('click', '.show-bridging', function() {
-	        	return popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${$(this).attr('data-po-id')}`);
+	        	if(confirm('Jika Status PPGOS Belum Terkirim, PO Ini Akan Dilakukan Pengiriman Data Ke PPGOS. Lanjutkan?'))
+	        		return popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${$(this).attr('data-po-id')}`);
 	        })
 	  });
 </script>

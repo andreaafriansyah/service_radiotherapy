@@ -100,8 +100,8 @@
 
     <script language="javascript">
     //sfii -->
-
-
+    const SUPPLIER_CODE_PPGOS = {SUPPLIER_CODE_PPGOS};
+    const ppgos_tipe_po = '{ppgos_tipe_po}';
     Number.prototype.formatMoney = function(c, d, t){
         var n = this, c = isNaN(c = Math.abs(c)) ? 2 : c, d = d == undefined ? "," : d, t = t == undefined ? "." : t, s = n < 0 ? "-" : "", i = parseInt(n = Math.abs(+n || 0).toFixed(c)) + "", j = (j = i.length) > 3 ? j % 3 : 0;
         return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
@@ -350,6 +350,11 @@
 					talert('Supplier tidak boleh kosong!');
 					return false;
 				}
+
+                if($('.tipe-po-ppgos').is(":visible") && $('[name="tipe_po_ppgos"]').val() == '') {
+                    talert('Untuk Supplier Ini, Mohon Untuk Memilih Tipe PO (PPGOS)');
+                    return false;
+                }
 
         var coid = document.getElementById('kode_supp').value;
         $.ajax({
@@ -1148,6 +1153,13 @@
                 </div>
             </fieldset>
 
+            <fieldset class="hlf tipe-po-ppgos" style="display: none">
+                <div id="terms">
+                    <label class="float-fix">{{Tipe PO (Bridging PPGOS)}}</label>
+                    {VCB_TIPE_PO_PPGOS}
+                </div>
+            </fieldset>
+
             <fieldset>
                 <div>
                     <label>{KET}</label>
@@ -1428,6 +1440,20 @@
         {HITUNG_TOTAL}
         $( "#kode_supp" ).select2();
         $( "#check_ppn" ).attr('checked', (parseInt($('#ppn').val()) != 0));
+
+
+
+
+        $('[name="kode_supp"]').change(function() {
+            if( SUPPLIER_CODE_PPGOS.indexOf( $(this).val() ) > -1) {
+                $('.tipe-po-ppgos').fadeIn();
+            } else {
+                $('.tipe-po-ppgos').hide();
+            }
+        });
+
+        $('[name="tipe_po_ppgos"]').val( ppgos_tipe_po )
+        $('[name="kode_supp"]').trigger('change');
     });
 
     function restore_moneyval()

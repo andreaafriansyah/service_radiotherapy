@@ -39,5 +39,15 @@ COMMENT ON COLUMN "public"."spb_gudang_besar"."ppgos_bridging_status" IS 'done =
 failed = gagal,
 notsended/null = tidak dikirim';
 
+ALTER TABLE "public"."spb_gudang_besar"
+  ADD COLUMN "ppgos_tipe_po" text;
+
+COMMENT ON COLUMN "public"."spb_gudang_besar"."ppgos_tipe_po" IS 'TIPE PO Untuk Bridging PPGOS';
+
+ALTER TABLE "public"."spb_gudang_besar_backup"
+  ADD COLUMN "ppgos_tipe_po" text;
+
+COMMENT ON COLUMN "public"."spb_gudang_besar"."ppgos_bridging_status" IS 'TIPE PO Untuk Bridging PPGOS';
+
 END;
 
