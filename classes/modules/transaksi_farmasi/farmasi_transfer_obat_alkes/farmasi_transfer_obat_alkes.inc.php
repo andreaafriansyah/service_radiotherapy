@@ -8374,7 +8374,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 				'VPENERIMA' => $rs->fields['penerima'],
 				'VPENGIRIM' => $rs->fields['pengirim'],
 				'VJUMLAH'   => trim($this->format_money($base,$rs->fields['vol'],false,3,false)*1, "-"),
-				'VJUMLAH'   => $rs->fields['kode_satuan'],
+				'VSATUAN'    => $rs->fields['kode_satuan'],
 				'VNOMINAL'  => $this->format_money($base, $rs->fields['nominal']),
 				'VJMLREQ'   => $rs->fields['banyak'] ?  $this->format_money($base,$rs->fields['banyak'],false,3,false)*1 . " ".$rs->fields['kode_satuan'] : "",
 				'SID'       => MYSID,
