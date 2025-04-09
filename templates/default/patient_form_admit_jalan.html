@@ -472,6 +472,14 @@ function _reload(){
 			}
 		}
 
+ var pasienTipe = $("#pasien_tipe:checked").val();
+    if(pasienTipe == 'perusahaan') {
+    if($('#firm_txt').val().trim() == '') {
+      alert('Nama Perusahaan harus diisi!');
+      $('#firm_txt').focus().css({'background-color': 'wheat'});
+      return false;
+    }
+  }
 	
 
 
