@@ -1,0 +1,79 @@
+<!-- start utang_dokter_belum_proses.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
+<script>
+        $( document ).ready(function() {
+                $("select[name='pid_dokter']").select2();
+        });
+</script>
+
+<style>
+.select2-container{
+    width: 100% !important;
+}
+form fieldset div span{
+    padding: 0px 0 ;
+    margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+    padding-left: 5px !important;
+}
+.select2-results{
+    font-size: 80%;
+}
+</style>
+
+<div class="general-container">
+  <!-- BEGIN DYNAMIC BLOCK: search -->
+<table style="width: 100%;" class="typ1 strp">
+    <thead>
+    	<tr>
+    		<th width="2%">No</th>
+            <th>{{Nama Dokter}}</th>
+	    <td>{{No RM}}</td>
+	    <td>{{Nama Pasien}}</td>
+	    <td>{{No Reg}}</td>
+            <th width="20%">{{Nominal Sisa}}</th>
+    	</tr>
+    </thead>
+	<tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{vno}</td>
+            <td>{nama_dokter}</td>
+            <td>{vrm}</td>
+            <td>{nama_pasien}</td>
+            <td>{no_reg}</td>
+            <td style="text-align: right;">{nominal}</td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+    </tbody>
+    <tfoot>
+        <tr style="text-align: right;">
+            <td colspan="5"><b>{{TOTAL}}</b></td>
+            <td><b>{total}</b></td>
+        </tr>
+    </tfoot>
+</table>
+  </div>
+</div>
+<script type="text/javascript">
+
+function show_data(myxls){
+   document.getElementById('show').value = 'yes';
+   if(myxls=='yes'){
+        document.getElementById('xls').value = 'yes';
+        $('#myform').attr('action','?mod=accounting_report_noheader&cmd=utang_dokter_belum_proses');
+   }
+   else
+   {
+        document.getElementById('xls').value = '';
+        $('#myform').attr('action','?mod=accounting_report&cmd=utang_dokter_belum_proses');
+
+   }
+   $('#myform').submit();
+}
+</script>
+<!-- end utang_dokter_belum_proses.html -->
