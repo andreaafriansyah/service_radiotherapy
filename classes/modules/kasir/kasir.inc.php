@@ -3847,7 +3847,7 @@ if ($this->S['userdata']->pid == 1) {
     $tpl->defineDynamicBlock(array('dep'));
 		
     $regpid = $this->get_var('regpid');
-		$from_cn = $this->get_var('from_cn');
+	$from_cn = $this->get_var('from_cn');
     $pid = $this->get_var('pid');
     $bpid = $this->get_var('bpid');
     $nomenu = ($this->get_var('from')=='apotek')?'_nomenu':'';
@@ -3954,20 +3954,6 @@ if ($this->S['userdata']->pid == 1) {
 
 		#echo '1 : ' . $hutang.'<br>';
 		$hutang  = intval($rs->fields['total_amount']) - intval($rs->fields['total_payment']);
-		if ($hutang > $deposit) {
-			$sisa_hutang = $hutang - $deposit;
-			$deposit = 0; // Habis digunakan
-			if ($sisa_hutang > $deposit_paket) {
-				$deposit_paket = 0; // Habis digunakan juga
-				$sisa_hutang -= $deposit_paket;
-			} else {
-				$deposit_paket -= $sisa_hutang;
-				$sisa_hutang = 0;
-			}
-		} else {
-			$deposit -= $hutang;
-			$sisa_hutang = 0;
-		}
 
         $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 
@@ -4005,7 +3991,7 @@ if ($this->S['userdata']->pid == 1) {
 		}
 		*/
 //		echo $nominal_bpjs;
-		$kembali = $deposit + $deposit_paket - $sisa_hutang;
+		$kembali = $deposit + $deposit_paket - $hutang;
 		if ($kembali < 0) $kembali = 0;
 
 		$sql = "SELECT (myconcats(a.ifirm_name,'['||b.type_name||']')) AS nmfirm,a.ifirm_id FROM insurance_firm a,firm_type b WHERE a.ftid=b.ftid AND b.is_cc='f'";
@@ -4089,7 +4075,8 @@ if ($this->S['userdata']->pid == 1) {
 			'BPID'  => $bpid,
 			'SID'  => MYSID,
 			'VDEP'  => $deposit,
-            'ONKEMBALIAN' => $deposit > 0 ? 'hitung_kembalian(document.pembayaran.amount,document.pembayaran.cc_amount);' : '',
+			'VDEP_PAKET'  => $deposit_paket,
+            'ONKEMBALIAN' =>($deposit > 0) || ($deposit_paket > 0) ? 'hitung_kembalian(document.pembayaran.amount,document.pembayaran.cc_amount);' : '',
 			'VPJWB' => $pjwb,
 					'VCMBPENJAMIN' => $rs_insurance->getMenu2('cmbifirm_id[1]',$ifirms,true,false,0,'class="textbox" id="cmbifirm_id[1]" '),
 			'KEMBALI'  => "Rp. ". $kembali,
