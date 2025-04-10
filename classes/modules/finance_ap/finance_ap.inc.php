@@ -13367,7 +13367,7 @@ $pilih		= "";
 
    function sub_aging_ap($base)/*{{{*/
   {
-     if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 
     $xls = ($this->get_var('xls','')=="")? false: true;
     $reload = ($this->get_var('reload','')=="")? false: true;
@@ -13551,10 +13551,10 @@ $pilih		= "";
                       SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,
                       --(DATE('$sd')-DATE(MAX(a.tgl_gl))) AS up
                       (DATE('$sd')-DATE(MAX(a.reff_date))) AS up,
-											a.nogrn
+											a.nogrn, a.no_supplier_invoice
                       FROM
                       (
-                       SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice,format_apcode(bb.ref_id, bb.mydate, bb.gaaid) AS apcode_manual , c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan, gt.log_data as nogrn
+                       SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice,format_apcode(bb.ref_id, bb.mydate, bb.gaaid) AS apcode_manual , c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan, gt.log_data as nogrn, aa.other_code as no_supplier_invoice
                        FROM gl_trans aa JOIN gl_transdetail a ON (aa.gltid=a.gltid)
 											 LEFT JOIN gl_transdetail gt ON gt.gttid = 6 AND gt.gltid = aa.gltid AND gt.log_data IS NOT NULL
                        LEFT JOIN mst_supplier c ON (a.coid=c.coid {$andkon})
@@ -13583,7 +13583,7 @@ $pilih		= "";
                       gl_currency b  ,gl_coa c
                       WHERE a.gcid=b.gcid AND a.coaid=c.coaid  AND 1=1
                            {$addsql}
-                      GROUP BY a.nogrn, a.reff_code,a.pocode,a.no_invoice,a.apcode_manual,
+                      GROUP BY a.no_supplier_invoice, a.nogrn, a.reff_code,a.pocode,a.no_invoice,a.apcode_manual,
                       -- (CASE WHEN a.gttid IN(28,62) THEN coalesce(a.other_text,'')
                       --  WHEN a.gttid=6 THEN COALESCE(a.other_reff_code)
                       --  ELSE coalesce(a.other_code,'') END),
@@ -13653,6 +13653,7 @@ $pilih		= "";
           'no'      => ++$i,
           'coname'  => $rs->fields['coname'],
 					'grn' => $rs->fields['nogrn'],
+					'no_supplier_invoice' => $rs->fields['no_supplier_invoice'],
           'ref_text'=> ($rs->fields['no_invoice'] != '') ? $rs->fields['no_invoice'] : $rs->fields['ref_text'],
           'pocode'=> $no_po,
 					'apcodes' => ($rs->fields['apcodes'] != '')? $rs->fields['apcodes']: $rs->fields['apcode_manual'],
