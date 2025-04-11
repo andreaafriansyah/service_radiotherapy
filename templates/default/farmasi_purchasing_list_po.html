@@ -159,10 +159,11 @@
 		<thead>
 		<tr> 
 			{B_COMENT2}
-			<th> No.</th>
 			<th>
 				<input type="checkbox" class="select-all-po">
 			</th>
+			<th> No.</th>
+			
 			{E_COMENT2}
 			<th> Kode PO. </th>
 			<th> Order Date</th>
@@ -186,9 +187,10 @@
 		<!-- BEGIN DYNAMIC BLOCK: row -->
 		<tr {HEADER}>
 			{B_COMENT2}
+			<td>{CHECKLIST_PPGOS}</td>
 			<td>{no}
 		</td>
-		<td>{CHECKLIST_PPGOS}</td>
+		
 			{E_COMENT2}
 			<td>{kode}</td>
 			<td align="center">{date}</td>
