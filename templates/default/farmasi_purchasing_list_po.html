@@ -24,6 +24,14 @@
 
 	        $(document).on('change', '.ppgos-po', function() {
 	        	let choosedPO = $('.ppgos-po:checked').length;
+	        	let allPO = $('.ppgos-po').length;
+
+	        	if(parseInt(choosedPO) == parseInt(allPO)) {
+	        		$('.select-all-po').prop('checked', true);
+	        	} else {
+	        		$('.select-all-po').prop('checked', false);
+	        	}
+
 	        	$('.choosed-ppgos').html(`Kirim PO Terpilih (${choosedPO}) Ke PPGOS`);
 	        });
 
@@ -34,9 +42,20 @@
 					    selectedPoIds.push($(checkbox).val());
 					});
 
+					if(selectedPoIds.length == 0) return alert('Mohon Memilih Minimal 1 PO')
+
 	        		return popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${selectedPoIds.join(',')}`);
 	        	}
 	        });
+
+	        $(document).on('change', '.select-all-po', function() {
+	        	if($(this).is(":checked")) {
+	        		$('.ppgos-po').prop('checked', true);
+	        	} else {
+	        		$('.ppgos-po').prop('checked', false);
+	        	}
+	        	$('.ppgos-po').trigger('change')
+	        })
 	  });
 </script>
 <style>
@@ -133,7 +152,7 @@
 
 	<!--  <div class="listing" style="font-family: arial; color: #45719D; font-size: 0.7em;"> <b><img src="images/processed.gif" border="0" /> Received &nbsp; &nbsp; <img src="images/not_processed.gif" border="0" /> Orders</b> </div> -->
 	 <!-- END DYNAMIC BLOCK: search --> 
-	<button class="btn btn-primary choosed-ppgos">
+	<button class="btn btn-primary choosed-ppgos toolbox-ppgos">
 		Kirim PO Terpilih (0) Ke PPGOS
 	</button><br><br>
 	<table width="100%" class="typ1 strp">
@@ -141,6 +160,9 @@
 		<tr> 
 			{B_COMENT2}
 			<th> No.</th>
+			<th>
+				<input type="checkbox" class="select-all-po">
+			</th>
 			{E_COMENT2}
 			<th> Kode PO. </th>
 			<th> Order Date</th>
@@ -164,9 +186,9 @@
 		<!-- BEGIN DYNAMIC BLOCK: row -->
 		<tr {HEADER}>
 			{B_COMENT2}
-			<td>{no} <br>
-			{CHECKLIST_PPGOS}
+			<td>{no}
 		</td>
+		<td>{CHECKLIST_PPGOS}</td>
 			{E_COMENT2}
 			<td>{kode}</td>
 			<td align="center">{date}</td>
