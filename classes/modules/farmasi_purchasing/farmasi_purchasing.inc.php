@@ -3632,7 +3632,7 @@ class farmasi_purchasing extends modules
     $list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_po.html');
-    if($this->S['userdata']->pid==1)$base->db->debug =true;
+    // if($this->S['userdata']->pid==1)$base->db->debug =true;
     if ($this->get_var('xls') == 'yes')
     {
       $tpl->defineDynamicBlock(array('row','search'));
@@ -3677,6 +3677,7 @@ class farmasi_purchasing extends modules
     $nopo = $this->get_var('nopo');
     $coid = $this->get_var('coid');
     $is_inpatient = $this->get_var('is_inpatient');
+    $status_bridging = $this->get_var('status_bridging');
     // $is_aset = $this->get_var('is_aset');
 
     $cb_principal = $base->dbQuery("(SELECT 'ALL' AS nama_pabrik, '' AS kode_pabrik) UNION ALL(SELECT nama_pabrik, kode_pabrik FROM mst_pabrik ORDER BY nama_pabrik)");
@@ -3709,8 +3710,15 @@ class farmasi_purchasing extends modules
     $sql_supp = "SELECT nama_supp, coid FROM mst_supplier ORDER BY UPPER(nama_supp)";
     $rs_supp = $base->dbQuery($sql_supp);
     $cb_supp = $rs_supp->GetMenu2('coid', $coid, true, false, 0, "class='textbox' id='coid'");
+
+
+    $sql_status = "SELECT 'Belum Dikirim / Gagal Terkirim', 'not_sended'
+    UNION SELECT 'Berhasil Terkirim', 'sended'";
+    $rs_status = $base->dbQuery($sql_status);
+    $cb_status = $rs_status->GetMenu2('status_bridging', $status_bridging, true, false, 0, "class='textbox'");
 		
     $tpl->Assign(array(
+      'VCB_PPGOS'          => $cb_status,
       'TITLE'     => $title,    
       'tgl1'      => $tgl1,
       'tgl2'      => $tgl2,
@@ -3786,6 +3794,9 @@ class farmasi_purchasing extends modules
         $addJOIN = "(f.is_log='f' OR f.is_log IS NULL)";
 
     if ($is_log != 't') $addsql .= " AND COALESCE(a.is_inpatient, 't') = '$is_inpatient'";
+
+    if($status_bridging == 'not_sended') $addsql .= " AND (NULLIF(a.ppgos_bridging_status,'') IS NULL OR a.ppgos_bridging_status = 'fail')";
+    if($status_bridging == 'sended') $addsql .= " AND (a.ppgos_bridging_status = 'done')";
 
     /* if($is_aset=='t'){
       $addsql .=" AND a.is_aset is true";
@@ -3993,20 +4004,24 @@ class farmasi_purchasing extends modules
 				$approval_txt = '<div class="rejected">[Reject '.$approve_label.']</div>'.$rs->fields['reject_name'].'<br>'.date('d-m-Y H:i', strtotime($rs->fields['reject_time']));
 			}
 
+      $checklist_ppgos = '<input type="checkbox" name="ppgos-po[]" class="ppgos-po" value="'.$rs->fields['po_id'].'">';
+
       if(in_array($rs->fields['kode_supp'], explode(",", $listSupplierBridging)) && (($rs->fields['is_approve'] >= $rs->fields['max_level'] && $rs->fields['reject_at'] < $rs->fields['max_level']) || strpos($rs->fields['kode'], 'XPO') !== false)) {
           if($rs->fields['ppgos_bridging_status'] == 'done') {
-            $text_btn = 'Bridging PPGOS Berhasil';
+            $text_btn = '<i class="fa fa-check"></i> Bridging PPGOS Berhasil';
             $status_btn = 'success';
+            $checklist_ppgos = '';
           } else if($rs->fields['ppgos_bridging_status'] == 'fail') {
-            $text_btn = 'Bridging PPGOS Gagal';
+            $text_btn = '<i class="fa fa-times"></i> Bridging PPGOS Gagal';
             $status_btn = 'danger';
           } else {
-            $text_btn = 'Bridging PPGOS Belum Dikirim';
+            $text_btn = '<i class="fa fa-clock"></i> Bridging PPGOS Belum Dikirim';
             $status_btn = 'default';
           }
-          $bridging = '<button class="btn btn-'.$status_btn.' show-bridging" data-po-id="'.$rs->fields['po_id'].'">'.$text_btn.'</button>';
+          $bridging = '<button style="width: 100%; margin-top: 10px;" class="btn btn-'.$status_btn.' show-bridging" data-po-id="'.$rs->fields['po_id'].'">'.$text_btn.'</button>';
       } else {
         $bridging = '';
+        $checklist_ppgos = '';
       }
 
       
@@ -4027,7 +4042,9 @@ class farmasi_purchasing extends modules
 			//'HEADER'=> "style=background-color:fdf9fd;"
 			'HEADER'=>"",
 			'vapproval' => $approval_txt,
-      'BRIDGING' => $bridging
+      'BRIDGING' => $bridging,
+      'PO_ID' => $rs->fields['po_id'],
+      'CHECKLIST_PPGOS' => $checklist_ppgos
 		  ));  
 	  }
 	  else

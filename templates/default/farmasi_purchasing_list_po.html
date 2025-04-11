@@ -21,6 +21,22 @@
 	        	if(confirm('Jika Status PPGOS Belum Terkirim, PO Ini Akan Dilakukan Pengiriman Data Ke PPGOS. Lanjutkan?'))
 	        		return popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${$(this).attr('data-po-id')}`);
 	        })
+
+	        $(document).on('change', '.ppgos-po', function() {
+	        	let choosedPO = $('.ppgos-po:checked').length;
+	        	$('.choosed-ppgos').html(`Kirim PO Terpilih (${choosedPO}) Ke PPGOS`);
+	        });
+
+	        $(document).on('click', '.choosed-ppgos', function() {
+	        	if(confirm('Beberapa PO Ini Akan Dilakukan Pengiriman Data Ke PPGOS. Lanjutkan?')) {
+	        		var selectedPoIds = [];
+					$('.ppgos-po:checked').each((_, checkbox) => {
+					    selectedPoIds.push($(checkbox).val());
+					});
+
+	        		return popFullScreen(`index.php?mod=bridging_ppgos&cmd=sendPurchaseOrder&po_id=${selectedPoIds.join(',')}`);
+	        	}
+	        });
 	  });
 </script>
 <style>
@@ -96,6 +112,13 @@
                                 </div>
                         </fieldset>
 
+            <fieldset class="fth">
+				<div>
+					<label>{{Status Bridging (PPGOS)}}</label>
+					{VCB_PPGOS}
+				</div>
+			</fieldset>
+
 
 		</div>
 		<footer>
@@ -110,7 +133,9 @@
 
 	<!--  <div class="listing" style="font-family: arial; color: #45719D; font-size: 0.7em;"> <b><img src="images/processed.gif" border="0" /> Received &nbsp; &nbsp; <img src="images/not_processed.gif" border="0" /> Orders</b> </div> -->
 	 <!-- END DYNAMIC BLOCK: search --> 
-
+	<button class="btn btn-primary choosed-ppgos">
+		Kirim PO Terpilih (0) Ke PPGOS
+	</button><br><br>
 	<table width="100%" class="typ1 strp">
 		<thead>
 		<tr> 
@@ -139,7 +164,9 @@
 		<!-- BEGIN DYNAMIC BLOCK: row -->
 		<tr {HEADER}>
 			{B_COMENT2}
-			<td>{no}</td>
+			<td>{no} <br>
+			{CHECKLIST_PPGOS}
+		</td>
 			{E_COMENT2}
 			<td>{kode}</td>
 			<td align="center">{date}</td>

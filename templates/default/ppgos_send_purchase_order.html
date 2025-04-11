@@ -688,6 +688,8 @@
                     alert('Semua proses bridging berhasil!');
                     $('#convert-status, #bridging-status').text(`Proses Berhasil.`);
                     $('#detail-btn').show();
+                    window.opener.location.reload();
+                    window.close();
                 })
                 .catch((failedPO) => {
                     $('#step-bridging').removeClass('active').addClass('error');

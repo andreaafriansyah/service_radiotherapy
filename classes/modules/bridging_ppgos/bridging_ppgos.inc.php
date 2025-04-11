@@ -202,7 +202,10 @@ class Bridging_PPGOS extends Modules
         $alreadySended = array();
 
         if($poInfo->fields['ppgos_bridging_status'] == 'done') {
-          die('ALL DONE');
+          return array(
+            'status' => 'success',
+            'message' => 'Semua PO Sudah Berhasil Terkirim Ke PPGOS'
+          );
         }
 
         while(!$poInfo->EOF) {  
