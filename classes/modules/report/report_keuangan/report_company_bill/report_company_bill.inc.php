@@ -27861,7 +27861,7 @@ if($val['gcid']<>0)
 							LEFT JOIN bill_patient_payment x ON x.bpid = a.bpid AND x.pay_type = 3 AND COALESCE(x.ifirm_id, c.ifirm_id) IN ($ifirm_bpjs)
 							LEFT JOIN cashbank_inout y ON y.cbitype = 5 AND y.ref_id = a.bpid
 							LEFT JOIN cashbank_inoutdetail yy ON y.cbiid = yy.cbiid
-							GROUP BY xxx.tempid, a.bpid, c.regpid, d.pid, e.gajid, f.hcbgid
+							GROUP BY xxx.tempid, a.bpid, c.regpid, d.pid, e.gajid, f.hcbgid, f.tarif_cbg
 							HAVING (
 									(CASE WHEN c.ifirm_id IN ($ifirm_bpjs) THEN a.total_discount ELSE 0 END) + COALESCE(SUM(x.amount), 0) - COALESCE(SUM(yy.debet), 0)
 								) != 0";
@@ -28233,13 +28233,17 @@ if($val['gcid']<>0)
 						$sqli[] = $ins_stmt_gajid . implode(',', $sqli_gajid);
 
 						$ins_stmt_gltdid = "INSERT INTO gl_transdetail (gltid, gttid, trans_date, coaid, debet, credit, detailnote, reff_id, create_id, modify_id, create_time, modify_time, regpid) VALUES ";
-						$sqli[] = $ins_stmt_gltdid . implode(',', $sqli_gltdid);
+						if (count($sqli_gltdid) > 0) {
+							$sqli[] = $ins_stmt_gltdid . implode(',', $sqli_gltdid);
 
-						if (in_array($coid,$ifirm_bpjs))
-						{
-							$newgltid = $gltid;
+							if (in_array($coid,$arr_ifirm_bpjs))
+							{
+								$newgltid = $gltid;
 
-							$sqli[] = "UPDATE gl_trans SET is_posted = 't' WHERE gltid = ".$newgltid;
+								$sqli[] = "UPDATE gl_trans SET is_posted = 't' WHERE gltid = ".$newgltid;
+							}
+						} else {
+							unset($sqli[1]);
 						}
 
 						// hapus temporary table
