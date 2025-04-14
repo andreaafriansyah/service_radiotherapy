@@ -2395,6 +2395,27 @@ class kasir extends modules
 			$tglp = $d->dbtstamp2string($tglp_param)." ".date('H:i:s', strtotime($tglp_param));
             $tgl = $d->dbtstamp2string($rs->fields['bill_date'])." ".date('H:i:s', strtotime($rs->fields['bill_date']));			
 			
+			$sql_pay = "select bpayid,amount,depo_amount,pay_type,cc_number
+                     ,description,history,fee_cc_rp
+                     ,pay_date,assurance_id,change,cc_status_done,bpp.coaid
+                 from bill_patient_payment bpp
+                 where bpp.bpid IN (".$rs->fields['bpid'].")
+                 and bpp.pay_type not in (5,9,8)
+                 ";
+             $rs_pay = $base->dbquery($sql_pay);
+                         $no  = 1;
+                         $tglp = "";
+             while (!$rs_pay->EOF) {
+				     if ($this->S['userdata']->pid == 1) {
+						$tglp = '<a href="index.php?mod=kasir_controller_popup&cmd=edit_tanggal_authentifikasi&act=akses_edit&autgid=89&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&bpayid='.$rs_pay->fields['bpayid'].'&' . MYSID .'"
+						onClick="popFullScreen(this.href); return false;">'.$d->dbtstamp2string($rs_pay->fields['pay_date'])." ".date('H:i:s',strtotime($rs_pay->fields['pay_date'])).' <br>[ Tgl Payment ]<br>';
+					 }else{
+						$tglp = $d->dbtstamp2string($rs_pay->fields['pay_date']) . ' '.date('H:i:s',strtotime($rs_pay->fields['pay_date']));
+					 }
+                     $rs_pay->moveNext();
+             }
+ 
+ 			//$tglp = $d->dbtstamp2string($tglp_param)." ".date('H:i:s', strtotime($tglp_param));
 			//var_dump($this->isPatientFirm($base, '49'));
 			// tidak terpakai
 			// terpakai untuk pembulatan	
@@ -2622,7 +2643,14 @@ class kasir extends modules
             {
 			$antrian_farmasi = '<input type="button" value="Print Antrian Farmasi" onclick="NewWindow(\'cetak.php?mod=ant_awal&cmd=print_antrian_farmasi&noreg='.$regpid.'&MYSID\',\'noantrian\',1,1,\'yes\');" class="btn btn-small btn-default" />';
 			}
+if ($this->S['userdata']->pid == 1) {
+    $href = "<td align='center'>{VNKWI}<br>
+        <a href='#' onClick=\"NewWindow('?mod=kasir_controller_popup&cmd=edit_tanggal_authentifikasi&act=akses_edit&autgid=28&regpid={REGPID}&pid={PID}&bpid={BPID}&{SID}','popup_auth_laboratory',700,500,'yes');return false;\">{VTGLK}</a><br>{VTGLP}</td>";
+} else {
+	$href = "<td align='center'>" . $rs->fields['bpid'] . "<br>" . $tgl . "<br>" .$tglp. "</td>";
+}
 			$tpl->assignDynamic('row', array(
+				    'HREF'              => $href,
 					'VNO'    			=> $i,
 					'BPID'   			=> $rs->fields['bpid'],
 					'PID'    			=> $pid,
@@ -2679,6 +2707,543 @@ class kasir extends modules
 		$this->tpl = $tpl;
 	} /*}}}*/
 
+	function sub_edit_tanggal_authentifikasi($base)
+	{
+		    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$regpid = $this->get_var('regpid');
+			$doAuth = $this->get_var('doAuth');
+			$bpid=@intval($this->get_var('bpid'));
+			$bpayid=@intval($this->get_var('bpayid'));
+			$waktu = @intval($this->get_var('waktu'));
+			$idmak = @intval($this->get_var('idmak'));
+			$pid = @intval($this->get_var('pid'));
+			$doc_id = @intval($this->get_var('doc_id'));
+			$is_family = $this->get_var('is_family');
+			$act = $this->get_var('act');
+			$autgid = $this->get_var("autgid");
+			$tpl = $base->_get_tpl('edit_tanggal_otorisasi.html');
+			$sql = "select  login_name , pid from web_users where pid = 1";
+			$rs  = $base->dbQuery($sql);
+			$autid = $this->get_var("autid",0);
+			$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
+			if($doAuth!=''){
+				$pass = $this->get_var('pass');
+
+			   $is_auth = $base->dbgetone("select count(pid) from web_users where pid = ".$autid." and login_pass = '".md5($pass)."'");
+			if($is_auth==0)
+			{
+			   die('<script language="javascript">
+					   alert(\'Autorisasi gagal.\');
+					   window.close();
+				   </script>');
+			} 
+			if($act=='backdate_registrasi'){
+				die("<script language='javascript'>
+				   window.location.replace('?mod=backdate_registrasi&cmd=backdate_registrasi&real=edit&regpid=".$regpid."&bpid=".$bpid."&bpayid=".$bpayid."&".MYSID."');
+				</script>");
+		  }
+		}else{
+				$tpl->assign(array(
+					// 'ACTION'    =>  '?mod=kasir_controller_popup&cmd=backdate_registrasi&real=edit&regpid='.$regpid.'&'.MYSID,
+					'ACTION' =>  '?mod=kasir_controller_popup&cmd=edit_tanggal_authentifikasi&autgid='.$autgid.'&regpid='.$regpid.'&pid='.$pid.'&bpid='.$bpid.'&bpayid='.$bpayid.'&prin=yes&act=backdate_registrasi&'.MYSID,
+					'ALERTMSG'  =>  $base->getLang('EDIT TANGGAL'),
+					'TITLE'     =>  $base->getLang('Autorisasi'),
+					'PASSWD'    =>  $base->getLang('Password'),
+					'VUSER'     => $vuser,
+					'USER'      => $base->getlang("Nama User"),
+					'LOGIN'     =>  $base->getLang('Submit'),
+					'CLOSE'     =>  $base->getLang('Tutup'),
+					'NOTE'      =>  $base->getLang('Note'),
+				));
+			}
+		
+			$this->tpl = $tpl;
+
+	}
+
+	function sub_backdate_registrasi ($base)/*{{{*/
+   {
+	 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+     $tpl = $base->_get_tpl('one_var.html');
+     $noreg = $this->get_var('noreg');
+     $tgl1 = $this->get_var('tgl1');
+     $bphid = $this->get_var('bphid');
+     $bpayid = $this->get_var('bpayid');
+     $bpid = $this->get_var('bpid');
+ 
+     if (($this->get_var('real') != 'edit') && ($this->get_var('real') != 'act_edit'))
+     {
+       $s = '
+ <script language="JavaScript">
+ var count = 0;
+ function plwait()
+ {
+ //var obj1;
+   obj1 = document.getElementById(\'frm\');
+  obj1.submit();
+ }
+ function updating(obj2)
+ {
+   count++;
+   obj2.innerHTML = obj2.innerHTML + ".";
+   if(count < 60)
+   {
+     setTimeout("updating(obj2);", 200);
+   }
+ }
+ </script>
+ <h1>Backdate Data Tanggal Registrasi</h1>
+ <p> NOTES !!!: <br>
+ 1. Tidak berlaku untuk rawat inap yang sudah create bill<br>
+ 2. Bila belum create bill maka ada opsi hanya merubah tanggal registrasi dan hotel_bed saja<br>
+ 3. Bila Rajal ada pilihan untuk update tanggal2 detail billing juga (bill_patient_row) <br>
+ 4. Bila sudah create bill maka ada pilihan ubah tanggal create bill (bill_patient) <br>
+ 5. Bila sudah payment maka ada opsi ubah tanggal Payment (bill_patient_payment) <br>
+ 6. Bila Merubah tanggal create bill dan payment dan lewat bulan maka jurnal berubah dan harus ada balance_Ledger_tb di bulan tsb.<br>
+ 7. Tools ini tidak merubah Deposit Payment !
+ 8. Tools ini tidak akan merubah tanggal transaksi inventory yang berhubungan dengan coa inv. stok dan cogs!
+ <br>
+ 
+ </p>
+ <br>
+ <form name="frm" id="frm" method="post" action="?mod=backdate_registrasi&cmd=backdate_registrasi&real=yes&'.MYSID.'" enctype="multipart/form-data" style="width: 500px;" class="centered">
+   <table width="100%">
+     <tr>
+       <td class="label" width="30%"> NO. REG (Nomor registrasi bisa mengunakan % bila banyak)</td>
+       <td><input type="text" name="noreg" value="'.$noreg.'" size="8" id="noreg" />
+               <input type="button" value="..." id="item1" class="button" onClick="NewWindow(\'?mod=kasir_pembayaran&{SID}\',\'detail_stok\',\'800\',\'600\',\'yes\');" />
+       </td>
+     </tr>
+     <tr>
+       <td class="label" width="30%">Tanggal Registrasi (kosongkan untuk semua)
+       </td>
+       <td><input type="text" name="tgl1" id="tgl1" size="11" maxlength="10" value="'.$tgl1.'" />
+         <img src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar(\'tgl1\', \'dd-mm-y\')" />
+       </td>
+     </tr>
+ 
+   </table>
+   <input type="button" name="Button" value="search"  onClick="plwait();">
+ </form>
+ <div id="msg" style="display:none; visibility:hidden;">Please Wait</div>
+ 
+       ';
+ 
+       //
+       if ($noreg != '')
+       {
+         $base->db->debug = true;
+         $addsql = '';
+         if ($tgl1 != '') $addsql .= " AND b.DATE(reg_date)='$tgl1'";
+         $sql = "SELECT to_char(b.reg_date,'YYYY-MM-DD HH24:MI') AS tanggal,d.name_real AS nama_pasien
+           ,to_char(b.discharge_date,'YYYY-MM-DD HH24:MI') AS tgl_pulang
+           ,CASE WHEN b.is_inpatient='t' THEN 'Rawin' ELSE 'Rajal' END AS tipe_rawat
+           ,(CASE WHEN (SELECT MAX(coalesce(f.bpid,0)) FROM bill_patient_row f WHERE f.regpid=b.regpid) <> 0 THEN 'Sudah' ELSE 'Belum' END) AS sudah_bill
+           ,'<a href=\"?mod=backdate_registrasi&cmd=backdate_registrasi&real=edit&regpid='||b.regpid||'\" target=\"_new\">[edit]</a>'::text AS mycmd
+           FROM regpatient b LEFT JOIN person d ON (b.pid=d.pid)
+           WHERE b.no_reg LIKE '{$noreg}%'
+           AND NOT ((CASE WHEN (SELECT MAX(coalesce(f.bpid,0)) FROM bill_patient_row f WHERE f.regpid=b.regpid) > 0 THEN 'Sudah' ELSE 'Belum' END)='Sudah' AND b.is_inpatient='t')
+           $addsql
+           ORDER BY reg_date";
+         $rs = $base->dbquery($sql);
+ 
+         require_once(KCFG_CLASSDIR.'adodb/tohtml.inc.php');
+         $s .= "\n<br><br><div class='listing'>\n";
+         $s .= rs2html($rs,false,false,false,false);
+ 
+             //$s .= "</table>";
+       }
+     }
+     elseif ($this->get_var('real') == 'edit')
+     {
+       $regpid = intval($this->get_var('regpid'));
+         $sql = "SELECT to_char(b.reg_date,'YYYY-MM-DD HH24:MI') AS tanggal,d.name_real AS nama_pasien, b.no_reg
+           ,to_char(b.discharge_date,'YYYY-MM-DD HH24:MI') AS tgl_pulang, b.is_discharged
+           ,(CASE WHEN (SELECT MAX(coalesce(f.bpid,0)) FROM bill_patient_row f WHERE f.regpid=b.regpid) <> 0 THEN 'Sudah' ELSE 'Belum' END) AS sudah_bill
+           ,CASE WHEN b.is_inpatient='f' THEN 'RAWAT JALAN' ELSE 'RAWAT INAP' END AS tipe
+           ,(SELECT to_char(MIN(bill_date),'YYYY-MM-DD HH24:MI') FROM bill_patient g WHERE regpid=$regpid) AS tanggal_bill
+           ,(SELECT to_char(MIN(pay_date),'YYYY-MM-DD HH24:MI') FROM bill_patient_payment a, bill_patient b WHERE a.pay_type NOT IN (5,9,8) AND a.bpid=b.bpid AND b.regpid=$regpid AND a.bpayid = $bpayid) AS tanggal_pay
+           ,'<a href=\"?mod=backdate_registrasi&cmd=backdate_registrasi&real=edit&regpid='||b.regpid||'\" target=\"_new\">[edit]</a>'::text AS mycmd
+           FROM regpatient b LEFT JOIN person d ON (b.pid=d.pid)
+           WHERE b.regpid=$regpid";
+         $rs = $base->dbquery($sql);
+ 
+         $status = 'Belum Create Bill';
+           $edit_pulang = 'none';
+           $edit_bill = 'none';
+           $edit_payment = 'none';
+         if($rs->fields['is_discharged'] == 't' && $rs->fields['tgl_pulang']!='')
+         {
+              $edit_pulang = '';
+         }
+         if ($rs->fields['tanggal_bill'] != '')
+         {
+           $status = 'Sudah Bill';
+           $edit_bill = '';
+         }
+         if ($rs->fields['tanggal_pay'] != '')
+         {
+           $status .= '<br>Sudah Payment';
+           $edit_payment = '';
+         }
+         else $status .= '<br>Belum Payment';
+ 
+       $s = '
+ 
+ <script language="JavaScript">
+ var count = 0;
+ function plwait()
+ {
+   obj4 = document.getElementById(\'frm\');
+   if (confirm("Update Nilai billing ?"))
+     obj4.submit();
+   else
+     alert("Cancelled");
+ }
+ 
+ function edit_bill(nilai,tgl,img)
+ {
+   //alert("Ini: "+nilai);
+   if (nilai == true)
+   {
+     document.getElementById(tgl).style.display=\'\';
+     document.getElementById(img).style.display=\'\';
+   }
+   else
+   {
+     document.getElementById(tgl).style.display=\'none\';
+     document.getElementById(img).style.display=\'none\';
+   }
+ }
+ 
+ </script>
+ <div class="general-container">
+ <!--h1>Edit Tanggal</h1>
+ <h2>Jangan lupa masukkan jam bila perlu</h2>
+ <p>
+ </p>
+ <br-->
+ <form name="frm" id="frm" method="post" action="?mod=backdate_registrasi&cmd=backdate_registrasi&real=act_edit&'.MYSID.'" enctype="multipart/form-data" style="width: 500px;" class="forms">
+ <header>Edit Tanggal [Jangan lupa masukkan jam bila perlu]</header>
+   <table width="100%" class="typ1">
+     <tr>
+       <td class="label" width="30%"> Nomor Registrasi</td>
+       <td><input type="hidden" name="regpid" id="regpid" value="'.$regpid.'">'.$rs->fields['no_reg'].' ::: '.$rs->fields['tipe'].'
+       <input type="hidden" name="bpid" id="bpid" value="'.$bpid.'">
+       <input type="hidden" name="bpayid" id="bpayid" value="'.$bpayid.'">
+       </td>
+     </tr>
+     <tr>
+       <td class="label" width="30%"> Nama Pasien</td>
+       <td>'.$rs->fields['nama_pasien'].' </td>
+     </tr>
+     <tr>
+       <td class="label" width="30%">Status Bill</td>
+       <td>'.$status.' </td>
+     </tr>
+ 
+     <tr>
+       <td class="label" width="30%">Tanggal Registrasi</td>
+       <td>'.$rs->fields['tanggal'].' </td>
+     </tr>
+     <tr style="display:none">
+       <td nowrap class="label" width="30%">Edit Tanggal Registrasi<input type="checkbox" name="ubahreg" id="ubahreg" value="yes" onChange="edit_bill(this.checked,\'tgl1\',\'img_tgl_reg\');"></td>
+       <td><input type="text" name="tgl1" id="tgl1" size="16" maxlength="16" value="'.$rs->fields['tanggal'].'"  style="display:none" />
+         <img id="img_tgl_reg" name="img_tgl_reg" src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar(\'tgl1\', \'y-mm-dd\')"  style="display:none"/> format (YYYY-MM-DD HH:MM)
+       </td>
+     </tr>
+     <tr style="display:'.$edit_pulang.'">
+       <td nowrap class="label" width="30%">Edit Tanggal Keluar<input type="checkbox" name="ubahpulang" id="ubahpulang" value="yes" onChange="edit_bill(this.checked,\'tgl_pulang\',\'img_tgl_pulang\');"></td>
+       <td><input type="text" name="tgl_pulang" id="tgl_pulang" size="16" maxlength="16" value="'.$rs->fields['tgl_pulang'].'"  style="display:none" />
+         <img id="img_tgl_pulang" name="img_tgl_pulang" src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar(\'tgl_pulang\', \'y-mm-dd\')"  style="display:none"/> format (YYYY-MM-DD HH:MM)
+       </td>
+     </tr>
+     <tr style="display:'.$edit_bill.'">
+       <td nowrap class="label" width="30%">Edit Tanggal Create Bill <input type="checkbox" name="ubahbill" id="ubahbill" value="yes" onChange="edit_bill(this.checked,\'tgl_bill\',\'img_tgl_bill\');"></td>
+       <td><input type="text" name="tgl_bill" id="tgl_bill" size="16" maxlength="16" value="'.$rs->fields['tanggal_bill'].'" style="display:none"/>
+         <img id="img_tgl_bill" name="img_tgl_bill" src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar(\'tgl_bill\', \'y-mm-dd\')" style="display:none"/> format (YYYY-MM-DD HH:MM)
+       </td>
+     </tr>
+     <tr style="display:'.$edit_payment.'">
+       <td nowrap class="label" width="30%">Edit Tanggal Payment <input type="checkbox" name="ubahpay" id="ubahpay" value="yes" onChange="edit_bill(this.checked,\'tgl_pay\',\'img_tgl_pay\');"></td>
+       <td><input type="text" name="tgl_pay" id="tgl_pay" size="16" maxlength="16" value="'.$rs->fields['tanggal_pay'].'" style="display:none"/>
+         <img id="img_tgl_pay" name="img_tgl_pay" src="images/date_picker.gif" width="16"  align="top" onclick="return showCalendar(\'tgl_pay\', \'y-mm-dd\')" style="display:none"/> format (YYYY-MM-DD HH:MM)
+       </td>
+     </tr>
+     <!--
+     <tr>
+       <td class="label" width="30%">Opsi Perubahan </td>
+       <td>
+       <input type="radio" name="ubah_transaksi" id="ubah_transaksi" value="none" checked /> Hanya merubah tanggal registrasi dan hotel_bed dan hotel_bed_usage (bila rawin) saja  <br>
+       <input type="radio" name="ubah_transaksi" id="ubah_transaksi" value="all" /> Ubah juga semua tanggal transaksi pasien beserta tanggal billing dan payment (bila ada)
+       </td>
+     </tr>
+     -->
+     <tr>
+       <td class="label" width="30%">Tipe Eksekusi
+       </td>
+       <td>
+       <select name="tipe"><option value="exec">Langsung Eksekusi</option><option value="echo">Echo SQL saja, tanpa eksekusi</option><!--option value="exec">Langsung Eksekusi</option--> </select>
+       </td>
+     </tr>
+ 
+   </table>
+   <footer>
+   <input type="button" name="Button" value="Update"  onClick="plwait();" class="btn btn-primary">
+   </footer>
+ </form>
+ </div>
+ 
+         ';
+     }
+     elseif ($this->get_var('real') == 'act_edit')
+     {
+       //print_r($this->P);exit;
+     $base->db->debug = true;
+ 	$base->db->beginTrans();
+ 
+       $tgl1 = $this->get_var('tgl1');
+       $tgl_pulang = $this->get_var('tgl_pulang');
+       $tgl_bill = $this->get_var('tgl_bill');
+       $tgl_pay = $this->get_var('tgl_pay');
+       $regpid = intval($this->get_var('regpid'));
+       $bpid = intval($this->get_var('bpid'));
+       $bpayid = intval($this->get_var('bpayid'));
+       $tipe = $this->get_var('tipe');
+       //$ubah_transaksi = $this->get_var('ubah_transaksi');
+       $ubahreg = $this->get_var('ubahreg');
+       $ubahpulang = $this->get_var('ubahpulang');
+       $ubahbill = $this->get_var('ubahbill');
+       $ubahpay = $this->get_var('ubahpay');
+ 
+       $sql = "SELECT to_char(b.reg_date,'DD-MM-YYYY') AS tanggal,b.no_reg,b.reg_date, b.discharge_date
+           ,(CASE WHEN (SELECT MAX(coalesce(f.bpid,0)) FROM bill_patient_row f WHERE f.regpid=b.regpid) <> 0 THEN 'Sudah' ELSE 'Belum' END) AS sudah_bill
+           -- ,CASE WHEN b.is_inpatient='f' THEN 'RAWAT JALAN' ELSE 'RAWAT INAP' END AS tipe
+           -- ,DATE('$tgl1')<=DATE(reg_date) AS lebih_awal
+           ,'$tgl_bill'<=(SELECT min(to_char(reg_date,'YYYY-MM-DD hh24:mi:ss')) FROM regpatient where regpid = $regpid) AS tanggal_regis
+           ,'$tgl_bill'<= (SELECT max(to_char(input_date,'YYYY-MM-DD hh24:mi:ss')) FROM bill_patient_row where regpid = $regpid and bphid<>17 and title<>'Rounding') AS tanggal_tindakan
+           -- ,(SELECT count(bprid) from bill_patient_row where regpid=$regpid and bphid=17 and note!='round') AS cek_pembulatan
+           FROM regpatient b
+           WHERE b.regpid=$regpid";
+ 
+       $rs = $base->dbquery($sql);
+       if ($rs->EOF) die("DATA ERROR: Data billing tidak ditemukan");
+       $sqlu = array();
+ 
+       /*$sqlu[] = "ALTER table gl_trans disable trigger gl_trans_tr";
+       $sqlu[] = "ALTER table gl_trans disable trigger gl_trans_tr1";
+       $sqlu[] = "ALTER table gl_trans disable trigger tfau_gl_trans";
+       $sqlu[] = "ALTER table gl_trans disable trigger tfbu_gl_trans";
+ 
+       $sqlu[] = "ALTER table gl_transdetail disable trigger gl_transdetail_tr";
+       $sqlu[] = "ALTER table gl_transdetail disable trigger tfaiud_gl_transdetail";*/
+       /* Ini dibuat tidak disable trigger biar ngg lock operasional by isal 29122023*/
+ 
+       if ($ubahreg == 'yes' || $ubahpulang == 'yes')
+       {
+         $sql = "SELECT reg_date,discharge_date,current_bed_nr FROM regpatient WHERE regpid=$regpid";
+         $rsu = $base->dbquery($sql);
+         $data = array();
+         if ($ubahreg == 'yes') $data['reg_date'] = $tgl1;
+         if($ubahpulang == 'yes') $data['discharge_date'] = $tgl_pulang;
+         $sqlu[] = $base->db->getUpdateSQL($rsu,$data);
+         //
+ 
+ 	$sql_bpr = "SELECT STRING_AGG((CASE WHEN DATE(input_date) = DATE('{$rs->fields['reg_date']}') THEN bprid::VARCHAR END), ',') AS bprid_reg_date,
+                         STRING_AGG((CASE WHEN DATE(input_date) = DATE('{$rs->fields['discharge_date']}') THEN bprid::VARCHAR END), ',') AS bprid_discharge_date
+                     FROM bill_patient_row
+                     WHERE regpid = ".$regpid;
+         $rs_bpr = $base->dbQuery($sql_bpr);
+ 
+ 	if ($ubahreg == 'yes')
+         {
+             $sqlu[] = "UPDATE bill_patient_row SET input_date = '$tgl1', description = description || ' ' WHERE bprid IN ({$rs_bpr->fields['bprid_reg_date']})";
+             $sqlu[] = "UPDATE gl_trans SET trans_date = '$tgl1' WHERE gttid = 3 AND reff_id IN ({$rs_bpr->fields['bprid_reg_date']})";
+             $sqlu[] = "UPDATE gl_transdetail SET trans_date = '$tgl1' WHERE gttid = 3 AND reff_id IN ({$rs_bpr->fields['bprid_reg_date']})";
+         }
+ 
+         if ($ubahpulang == 'yes' && $rs_bpr->fields['bprid_discharge_date'] != '')
+         {
+             $sqlu[] = "UPDATE bill_patient_row SET input_date = '$tgl_pulang', description = description || ' ' WHERE bprid IN ({$rs_bpr->fields['bprid_discharge_date']})";
+             $sqlu[] = "UPDATE gl_trans SET trans_date = '$tgl_pulang' WHERE gttid = 3 AND reff_id IN ({$rs_bpr->fields['bprid_discharge_date']})";
+             $sqlu[] = "UPDATE gl_transdetail SET trans_date = '$tgl_pulang' WHERE gttid = 3 AND reff_id IN ({$rs_bpr->fields['bprid_discharge_date']})";
+         }
+       }
+       //
+       //disini karena bill_patient_ro di atas otomatis jurnal balik
+       // $sqlu[] = "ALTER TABLE gl_trans DISABLE TRIGGER ALL";
+       // $sqlu[] = "ALTER TABLE gl_transdetail DISABLE TRIGGER ALL";
+ 
+       /*$sqlu[] = "ALTER table gl_trans disable trigger gl_trans_tr";
+       $sqlu[] = "ALTER table gl_trans disable trigger gl_trans_tr1";
+       $sqlu[] = "ALTER table gl_trans disable trigger tfau_gl_trans";
+       $sqlu[] = "ALTER table gl_trans disable trigger tfbu_gl_trans";
+ 
+       $sqlu[] = "ALTER table gl_transdetail disable trigger gl_transdetail_tr";
+       $sqlu[] = "ALTER table gl_transdetail disable trigger tfaiud_gl_transdetail";*/
+       //
+       if (($ubahbill == 'yes') && ($tgl_bill != ''))
+       {
+         if ($ubahreg == 'yes') $tgcheck = $tgl1;
+         else $tgcheck = $rs->fields['reg_date'];
+         //check & recheck
+         // echo
+         $check_tindakan = $rs->fields['tanggal_tindakan'];
+         $sql = "SELECT DATE('$tgl_bill') <= DATE('$tgcheck')";
+         // $check = $base->dbGetOne($sql);
+         $check = $rs->fields['tanggal_regis'];
+         if ($check=='t') die("Tanggal Bill tidak boleh lebih kecil dari tanggal registrasi");
+         if ($check_tindakan=='t') die("Tanggal Bill tidak boleh lebih kecil dari tanggal tindakan");
+         // if($rs->fields['cek_pembulatan'] > 0){
+         //    $sqlu[] = "UPDATE bill_patient_row SET input_date='$tgl_bill' WHERE regpid=$regpid and bphid=17 and title='Rounding'"; 
+         // }
+ 
+         $sql = "SELECT bill_date FROM bill_patient WHERE regpid=$regpid";
+         $rsu = $base->dbquery($sql);
+         $data = array();
+         $data['bill_date'] = $tgl_bill;
+         $sqlu[] = $base->db->getUpdateSQL($rsu,$data);
+         //
+         $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_bill' WHERE gttid=4 AND regpid=$regpid AND bpid IN (SELECT d.bpid FROM bill_patient d WHERE d.regpid=$regpid)";
+         $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_bill' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=4 AND d.regpid=$regpid AND d.bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid))";
+ 
+         //if($this->S['userdata']->pid==1){
+                 if($bpayid==0){
+                         $tipe_backdate = 1;
+                 }else{
+                         $tipe_backdate = 2;
+                 }
+ 
+                 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpayid,'".$rsu->fields['bill_date']."','".$tgl_bill."','now()','".$this->S['userdata']->pid."',$tipe_backdate)");
+         //}
+       }
+       //
+       if (($ubahpay == 'yes') && ($tgl_pay != ''))
+       {
+         // echo $ubahbill;
+         //check & recheck
+         if ($ubahreg == 'yes') $tgcheck = $tgl1;
+         else $tgcheck = $rs->fields['reg_date'];
+         // $sql = "SELECT DATE('$tgl_pay') < DATE('$tgcheck')";
+         $sql = "SELECT '$tgl_pay' <= '$tgcheck'";
+         $check = $base->dbGetOne($sql);
+         if ($check=='t') die("Tanggal Payment tidak boleh lebih kecil dari tanggal registrasi");
+         //check bill dan payment
+         // if (($ubahbill == 'yes')  && ($tgl_bill != ''))
+         if ($tgl_bill != '')
+         {
+           $tgcheck = $tgl_bill;
+           #$sql = "SELECT DATE('$tgl_pay') <= DATE('$tgl_bill')";
+           $sql = "SELECT '$tgl_pay' <= '$tgl_bill'";
+           $check = $base->dbGetOne($sql);
+           if ($check=='t') die("Tanggal Payment tidak boleh lebih kecil dari tanggal bill");
+ 
+           $sql_ar   = "SELECT '$tgl_pay'>=(SELECT min(to_char(c.create_time,'YYYY-MM-DD hh24:mi:ss'))
+                   FROM regpatient a,bill_patient_row b,gl_ar_ap_jo c
+                   where a.regpid = b.regpid AND b.bpid= c.bpid AND a.regpid = $regpid)";
+           $check_ar = $base->dbGetone($sql_ar);
+           if ($check_ar=='t') die("Tanggal Payment tidak boleh lebih besar dari tanggal pengakuan AR");
+         }
+ 
+         # $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid)";
+         # $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id IN (SELECT d.bpayid FROM bill_patient_payment d WHERE d.bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid) )";
+         # $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id IN (SELECT f.bpayid FROM bill_patient_payment f WHERE f.bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid))) ";
+         $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid = $bpayid";
+         $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id = $bpayid";
+         $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id = $bpayid) ";
+ 
+         //if($this->S['userdata']->pid==1){
+                 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid = $bpayid");
+                 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpayid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',2)");
+         //}
+ 
+         //
+       }
+ 
+       if ($rs->fields['tipe']=='RAWAT INAP')
+       {
+         //update hotelbed, patient_bed_usage
+         // $bed = $base->dbGetone("SELECT current_bed_nr from regpatient where regpid=$regpid");
+         if($rsu->fields['current_bed_nr'] !=''){
+             $sql = "SELECT * FROM hotel_bed WHERE hbid={$rsu->fields['current_bed_nr']}";
+             $rsa = $base->dbquery($sql);
+             if (!$rsa->EOF)
+             {
+               //update tgl
+               $rec = array();
+               $rec['start_booked'] = $tgl1;
+               $rec['last_booked'] = $tgl1;
+               $sqlu[] = $base->db->getUpdateSQL($rsa, $rec);
+             }
+             //patient_bed_usage yang kosong: pasien backdate
+             $sql = "SELECT * FROM patient_bed_usage WHERE regpid=$regpid AND DATE(start_date) > '$tgl1' ORDER BY start_date";
+             $rsa = $base->dbquery($sql);
+             if (!$rsa->EOF)
+             {
+               //sudah ada transfer
+               $sqlu[] = "UPDATE patient_bed_usage SET start_date='$tgl1' WHERE pbuid={$rsa->fields['pbuid']}";
+             }
+         }
+       }
+ 
+       //
+       // $sqlu[] = "ALTER TABLE gl_trans ENABLE TRIGGER ALL";
+       // $sqlu[] = "ALTER TABLE gl_transdetail ENABLE TRIGGER ALL";
+       $sqlu[] = "ALTER table gl_trans ENABLE trigger gl_trans_tr";
+       $sqlu[] = "ALTER table gl_trans ENABLE trigger gl_trans_tr1";
+       $sqlu[] = "ALTER table gl_trans ENABLE trigger tfau_gl_trans";
+       $sqlu[] = "ALTER table gl_trans ENABLE trigger tfbu_gl_trans";
+ 
+       $sqlu[] = "ALTER table gl_transdetail ENABLE trigger gl_transdetail_tr";
+       $sqlu[] = "ALTER table gl_transdetail ENABLE trigger tfaiud_gl_transdetail";
+ 
+       if ($tipe == 'exec')
+       {
+         $base->db->debug = true;
+         $base->kcfg['soft_error'] = true;
+ 
+ 	if ($_SESSION['userdata']->pid == 1)
+             $err = $base->array_trans_execute($sqlu);
+         else
+             $err = $base->array_trans_execute($sqlu);
+ 
+       	$base->db->RollbackTrans();
+         if ($ret == '') $ok = true;
+         else
+ 	{
+             $ok = false;
+             die('ERROR : '.$ret);
+         }
+       }
+       else
+       {
+         echo "ECHO SQL ONLY:<br>\n<b><PRE>";
+         print_r($sqlu);echo "</PRE></b>";
+ 	if ($this->S['userdata']->pid == 1) {
+ 		$base->db->RollbackTrans();
+ 		die('D.E.B.U.G');
+ 	}
+ 	else $base->db->commitTrans();
+ 	$ok = true;
+ 	die();
+       }
+       if ($ok == FALSE)
+       {
+         $js = str_replace("\n","<br>",$err);
+       }
+       else
+       {
+         $js = 'OK.';
+       }
+ 	  
+       // die('<script language="javascript">alert(\''.$js.'\');window.opener.plwait();</script>');
+       die('<script language="javascript">alert(\''.$js.'\');window.opener.location.reload();window.close();</script>');
+     }
+ 
+     $tpl->Assign('ONE',$s);
+ 
+     $this->tpl = $tpl;
+     }/*}}}*/
 	// nilai pembulatan numeric untuk total payment	
 	function sub_alasan_penundaan($base)
 	{				

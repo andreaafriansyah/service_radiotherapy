@@ -231,7 +231,7 @@ class gudang extends Modules
 
             $userid = $this->S['userdata']->pid;
 
-            $sql = "SELECT kode_otoritas_d, kode_otoritas, otoritas_d, lokasi, is_apotek, is_farmasi, dccid, relasi_gk,create_id,modify_id
+            $sql = "SELECT kode_otoritas_d, kode_otoritas, otoritas_d, lokasi, is_apotek, is_farmasi, dccid, relasi_gk, is_inpatient,create_id,modify_id
             		FROM mst_otoritas_d
             		WHERE 2 = 1";
 			$rs = $base->dbQuery($sql);
@@ -253,6 +253,7 @@ class gudang extends Modules
 			$record['is_apotek']       	= $apotek;
 			$record['dccid']			= $this->get_var('dccid');
 			$record['relasi_gk']		= $this->get_var('relasi_gk');
+			$record['is_inpatient'] = $this->get_var('is_inpatient');
 			$record['modify_id']       	= $this->S['userdata']->pid;
 			$record['create_id']       	= $this->S['userdata']->pid;
 
