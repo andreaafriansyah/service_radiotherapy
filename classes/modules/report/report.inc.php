@@ -28328,6 +28328,7 @@ function sub_rl2($base)/* {{{ */
     $this->tpl = $tpl;
   }
 
+
 	  function sub_lap_list_pasien_baru_perhari_04Feb2015($base)
   {
     $base->db->debug = false;
@@ -38231,7 +38232,176 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 		$this->tpl = $tpl;
 	} /*}}}*/
 
+	function sub_lap_utilitas_ventilator($base)
+  {
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $kelas = $this->get_var('kelas');
+    $kamar = $this->get_var('kamar');
+	$is_excel = $this->get_var('is_excel');
+		if ($is_excel == 't') 
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=report_list_utilitas_ventilator_'.$row.'.xls');
+			$tpl=$base->_get_tpl('report_list_utilitas_ventilator_excel.html');
+			
+			$filename 	= $base->kcfg['basedir']."/images/style.css";
+			$fd 		= fopen ($filename, "r");
+			$css 		= fread ($fd, filesize ($filename));
+			fclose ($fd);
+			
+			$tpl->assign('STYLE.CSS'	, $css);
+		}
+		else
+		{
+			$tpl=$base->_get_tpl('report_list_utilitas_ventilator.html');
+		}
+		
+		$tpl->defineDynamicBlock('row');
+		$dp = new dateparse;
+		//$dt = $this->fill_date_options($base,$tpl);		
+    $start	= $this->get_var('tgl1',date('d-m-Y'));		
+    $end	= $this->get_var('tgl2',date('d-m-Y'));	
+    
+   $sql_kelas = "SELECT class_name FROM hotel_class"; 
+	 $rs_kelas = $base->dbQuery($sql_kelas);
+    $cb_kelas = $rs_kelas->getMenu2('kelas', $kelas, true, false, 0, 'class="textbox" id="kelas" ');
+    
+    $sql_kamar = "SELECT room_location FROM hotel_room";
+    $rs_kamar = $base->dbQuery($sql_kamar);
+    $cb_kamar = $rs_kamar->getMenu2('kamar', $kamar, true, false);
+
+	$ventilator =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='id_ventilator'");
+
+    
+    $addsql = '';
+    
+	if ($kelas != '') {
+		$addsql .=" AND k.class_name = '{$kelas}' ";
+	}
+		
+		$sql = "SELECT b.name_real AS nama_pasien, a.regpid, a.pid, 
+				(CASE WHEN lower(b.sex) = 'f' THEN 'Perempuan' ELSE 'Laki-laki' END) AS gender, 
+				b.date_birth AS date_birth,
+				EXTRACT(YEAR FROM AGE(CAST(d.date_birth AS TIMESTAMP))) || ' Tahun' AS usia,
+				h.nama AS diagnosis, h.kode as kode_icd10,
+				d.name_real AS dpjp, 
+				(CASE WHEN c.ifirm_id IS NULL THEN 'Umum' ELSE c.ifirm_name END) AS penjamin, 
+				pa.tgl_pakai, 
+				--DATE_PART('day', pa.tgl_stop - pa.tgl_start) + 1 AS waktu_pemakaian,
+				(CASE WHEN a.is_discharged IS FALSE THEN 'Open' ELSE 'Closed' END) AS status_rawat,
+				k.class_name AS kelas, j.room_location AS kamar,
+				eq.longname AS tindakan
+			FROM regpatient a 
+			LEFT JOIN person b ON a.pid = b.pid
+			LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+			LEFT JOIN person d ON a.doctor_id = d.pid
+			LEFT JOIN patient_alat pa ON a.regpid = pa.regpid
+			LEFT JOIN patient_icd g ON a.regpid = g.regpid
+			LEFT JOIN icd10 h ON g.icdid = h.icdid
+			LEFT JOIN hotel_bed i ON a.current_bed_nr = i.hbid
+			LEFT JOIN hotel_room j ON i.hrid = j.hrid
+			LEFT JOIN hotel_class k ON j.hcid = k.hcid
+			LEFT JOIN equipment eq ON pa.eqid = eq.eqid
+			WHERE pa.tgl_pakai IS NOT NULL
+			AND pa.eqid IN ($ventilator)
+			AND a.is_inpatient IS TRUE
+			$addsql
+			AND DATE(pa.tgl_pakai) BETWEEN DATE('{$start}') AND DATE('{$end}')
+			ORDER BY pa.tgl_pakai DESC";
+
+		//echo "<pre>$sql</pre>";						
+    if($is_excel == 't')
+		{
+			$rs = $base->dbQuery($sql);
+		}
+		else
+		{
+			$rss= $base->db->Execute($sql);
+   		$count_row= $rss->RecordCount();
+			
+			$p = new TeraNavbar($base);
+			$rs = $p->Execute($sql,50,50);
+			$l= "";
+			$links = $p->getlinks("all","on");
+	
+			if($count_row > $base->kcfg['maxnum'])
+			{
+				for ($y = 0; $y < count($links); $y++)
+					{
+						$l .= $links[$y] ."&nbsp;&nbsp;";
+					}
+					$tpl->assign('PREVNEXT',$l);
+			}else{
+				$tpl->assign('PREVNEXT','');
+			}
+		}
+		
+		$i = ($this->get_var('row') * $base->kcfg['maxnum']);
+		if($rs->EOF) $tpl->assign('row', '<tr><td colspan=7 align=center>Tidak ada data</td></tr>');   
+   else while(!$rs->EOF)
+   {
+    $date = explode(' ', $rs->fields['date_birth']);				
+		$time_x = explode(':', $date[1]);
+		$time = $time_x[0].':'.$time_x[1];
+		$date_birth = $dp->dbtstamp2string($date[0]);
+
+    $tpl->assignDynamic('row', array(
+		'VNO' => ++$i,
+		'VNAMA' => $rs->fields['nama_pasien'],
+		'VNAMA_KELUARGA' => $rs->fields['name_family'],
+		'VTGL_LAHIR'  => $date_birth,
+		'VNO_RM'  => $this->get_medical_record_id($rs->fields['pid']),
+		'VALAMAT' => $rs->fields['addr_str'],
+		'VNO_TELP'  => $rs->fields['ph_nr'],
+		'VJENIS_KELAMIN' => $rs->fields['gender'],
+		'VUSIA' => $rs->fields['usia'],
+		'VTGL_REG' => date('d/m/Y', strtotime($rs->fields['reg_date'])),
+		'VJAM_REG' => date('H:i', strtotime($rs->fields['reg_date'])),
+		'VDEPT' => $rs->fields['name_formal'],
+		'VDOKTER' => $rs->fields['dpjp'],
+		'VPENJAMIN' => $rs->fields['penjamin'],
+		'VTGL_PAKAI' => date('d/m/Y', strtotime($rs->fields['tgl_pakai'])),
+		'VKELAS' => $rs->fields['kelas'],
+		'VKAMAR' => $rs->fields['kamar'],
+		'VDIAG' => $rs->fields['diagnosis'],
+		'VKODE' => $rs->fields['kode_icd10'],
+		'VTINDAKAN' => $rs->fields['tindakan'],
+
+    ));
+    $tpl->parseConcatDynamic('row');
+    $rs->moveNext();
+   }
+    
+    $tpl->assign(array(
+      'tgl1' => $start,
+      'tgl2' => $end,
+      'JUDUL' => $base->getLang('Laporan Utilitas Ventilator'),
+      'PERIODA'		=>	$base->getLang('Periode'),
+	  'OUTPATIENT'	=>	$base->getLang('Rawat Jalan'),
+	  'INPATIENT'		=>	$base->getLang('Rawat Inap'),
+      'Tutup'			=>	$base->getLang('Tutup'),
+	  'SAVE_TO_EXCEL'	=>	$save_to_excel,
+      'CB_KELAS'   => $cb_kelas,
+      'CB_KAMAR'    => $cb_kamar,
+      'Tampil'  => $base->getLang('Tampil'),
+      'NO_RM'   => $base->getLang('No. RM'),
+      'NAMA'    => $base->getLang('Nama Pasien'),
+      'NAMA KELUARGA'    => $base->getLang('Nama Keluarga'),
+      'TGL_LAHIR' => $base->getLang('Tanggal Lahir'),
+      'ALAMAT'  => $base->getLang('Alamat'),
+      'NO_TELP' => $base->getLang('No. Telepon'),
+      'JENIS_KELAMIN' => $base->getLang('Jenis Kelamin'),
+      'Excel'   => $base->getLang('Excel'),
+      'CB_FT' => $cb_ft,
+      'CB_DID' => $cb_did,
+    ));
+    
+    $this->tpl = $tpl;
+  }
+
 }
+
+
 
 	# thanks to raina77ow from stackoverflow who did this pretty function
   function mygetContents($str, $startDelimiter, $endDelimiter)
