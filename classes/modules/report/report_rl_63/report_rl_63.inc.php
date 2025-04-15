@@ -232,7 +232,7 @@ class Report_rl_63 extends Modules
 
   function sub_indikator_pelayanan($base)
   {
-      // $base->db->debug=true;
+      //$base->db->debug=true;
       $xls = $this->get_var('xls','','txt');
       if($xls == 't'){
         header('content-type: application/vnd.ms-excel');
@@ -268,11 +268,11 @@ class Report_rl_63 extends Modules
       $intensifLainnyaList = "'" . implode("','", $intensif_lainnya) . "'";
 
       $dataMapping = $base->dbQuery("SELECT 
-                                          STRING_AGG(CASE WHEN b.data_name IN ($nonIntensifList) THEN a.base_id::text END, ',') AS nonIntensif,
-                                          STRING_AGG(CASE WHEN b.data_name IN ($icuList) THEN a.base_id::text END, ',') AS icu,
-                                          STRING_AGG(CASE WHEN b.data_name IN ($nicuList) THEN a.base_id::text END, ',') AS nicu,
-                                          STRING_AGG(CASE WHEN b.data_name IN ($picuList) THEN a.base_id::text END, ',') AS picu,
-                                          STRING_AGG(CASE WHEN b.data_name IN ($intensifLainnyaList) THEN a.base_id::text END, ',') AS intensif_lainnya
+                                          COALESCE(STRING_AGG(CASE WHEN b.data_name IN ($nonIntensifList) THEN a.base_id::text END, ','), '-999') AS nonIntensif,
+                                          COALESCE(STRING_AGG(CASE WHEN b.data_name IN ($icuList) THEN a.base_id::text END, ','), '-999') AS icu,
+                                          COALESCE(STRING_AGG(CASE WHEN b.data_name IN ($nicuList) THEN a.base_id::text END, ','), '-999') AS nicu,
+                                          COALESCE(STRING_AGG(CASE WHEN b.data_name IN ($picuList) THEN a.base_id::text END, ','), '-999') AS picu,
+                                          COALESCE(STRING_AGG(CASE WHEN b.data_name IN ($intensifLainnyaList) THEN a.base_id::text END, ','), '-999') AS intensif_lainnya
                                       FROM rl_mapping_assign a
                                       JOIN rl_data_mapping b ON b.rdmid = a.rdmid
                                       WHERE a.rtmid = 11");
@@ -294,7 +294,7 @@ class Report_rl_63 extends Modules
                                         WHERE date(a.exit_date) >= '$start_date' and date(a.exit_date) < '$end_date' and
                                                 b.regpid=a.regpid 
                                                 AND a.hbid=c.hbid AND c.hrid=d.hrid AND 
-                                                e.hnsid=d.hnsid and d.hcid IN ($hrid)");		
+                                                e.hnsid=d.hnsid and d.hrid IN ($hrid)");		
           if($lamaRawat=='') $lamaRawat =0;
 
           $totalBed = $base->dbGetOne("select count(a.hbid) 
@@ -326,12 +326,11 @@ class Report_rl_63 extends Modules
               }
               $rs = $base->dbQuery($sql);
           
-              $jmlPasienLamaPerDay = $rs->fields['jmlPasienLamaPerDay'];
-              $jmlPasienMasukPerDay = $rs->fields['jmlPasienMasukPerDay'];
-              $jmlPasienKeluarHidup = $rs->fields['jmlPasienKeluarHidup'];
-              $jmlPasienMatiKurang48 = $rs->fields['jmlPasienMatiKurang48'];
-              $jmlPasienMatiLebih48 = $rs->fields['jmlPasienMatiLebih48'];
-          
+              $jmlPasienLamaPerDay = $rs->fields['jmlpasienlamaperday']; 
+		$jmlPasienMasukPerDay = $rs->fields['jmlpasienmasukperday']; 
+		$jmlPasienKeluarHidup = $rs->fields['jmlpasienkeluarhidup']; 
+		$jmlPasienMatiKurang48 = $rs->fields['jmlpasienmatikurang48']; 
+		$jmlPasienMatiLebih48 = $rs->fields['jmlpasienmatilebih48'];          
               # JUMLAH PASIEN
               $jmlPasien += (intval($jmlPasienLamaPerDay) + intval($jmlPasienMasukPerDay));
           
@@ -346,11 +345,10 @@ class Report_rl_63 extends Modules
           
               $intervalDay++;
           }
-          
           $hariRawat = $jmlPasien - $jmlPasienKeluar;
           $pasien_out = $jmlPasienKeluarHidup + $jmlPasienMatiKurang48 + $jmlPasienMatiLebih48;
 
-          # BOR 
+	  # BOR
           $BOR = ($totalBed == 0 || $hariRawat == 0) ? 0 : round((($hariRawat / ($totalBed * $intervalDay)) * 100), 2);
           $totBor += $BOR;
 
