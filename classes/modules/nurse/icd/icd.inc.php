@@ -35,10 +35,13 @@ class icd extends nurse
 					'Pencarian Dengan Kode' => $base->getLang('Pencarian Dengan Kode ICD'),
 					'VKODE'	=> $this->get_var('kode'),
 					));
-		$key = strtolower($this->get_var('key'));	
-		$is_dig = $this->get_var('is_dig');
-
-		$kode = strtoupper($this->get_var('kode'));
+		$key = strtolower($this->get_var('key', '', 'txt'));	
+		$is_dig = $this->get_var('is_dig', '', 'txt');
+		
+		$kode = strtoupper($this->get_var('kode', '', 'txt'));
+		$is_aktif = $this->get_var('is_aktif', 't', 'txt');
+		$tpl->assign('aktif', $is_aktif == 't' ? 'checked' : '');
+		$tpl->assign('nonaktif', $is_aktif == 't' ? '' : 'checked');
 		
 		for($i==0;$i<=2;$i++) {
 			if ($this->get_var('by')==$i) $tpl->assign('SEL'.$i,'SELECTED');
@@ -55,7 +58,7 @@ class icd extends nurse
 		*/
 		//sql
 		//$sql = "SELECT * FROM icd10".$sql_search." ORDER BY kode";
-    $sql = "SELECT * FROM icd10 a LEFT JOIN icd_diagnosa b ON (a.icddid=b.icddid) WHERE 1=1 ";
+    $sql = "SELECT * FROM icd10 a LEFT JOIN icd_diagnosa b ON (a.icddid=b.icddid) WHERE 1=1 AND icd2010 = 't' ";
     //$sql .= $sqlsearch;	
 	if($this->get_var('by')==0) $sql .= ""; // all
 	elseif($this->get_var('by')==1) $sql .= " AND a.icddid is NULL "; // icd
@@ -68,6 +71,7 @@ class icd extends nurse
     }
 
     $sql .= ($is_dig=='t')?" AND ((a.kode_lokal <> '') OR (a.nama_lokal <> ''))":"";
+    $sql .= ($is_aktif=='t')?" AND a.is_aktif = 't'":"AND a.is_aktif = 'f'";
     $sql .= " ORDER BY a.kode";    
 	
 		$rss= $base->db->Execute($sql);
@@ -536,7 +540,9 @@ class icd extends nurse
 						'Diagnosa'=>	$base->getLang('Diagnosa'),
 						'Kode_Diagnosa'=>	$base->getLang('Kode Diagnosa'),
 						'Nama_Diagnosa'=>	$base->getLang('Nama Diagnosa'),
-						'Batal'=>	$base->getLang('Batal')
+						'Batal'=>	$base->getLang('Batal'),
+						'aktif'    =>  $rs->fields('is_aktif') == 't' ? 'checked' : '',
+						'nonaktif'    =>  $rs->fields('is_aktif') == 't' ? '' : 'checked',
 						));
 			
 			$this->tpl = $tpl;
@@ -582,14 +588,15 @@ class icd extends nurse
 			}
 		*/
 
-		$rec['nama'] = $this->get_var('nama');
-		$rec['kode'] = $this->get_var('kode');
-		$rec['nama_lokal'] = $this->get_var('nama_lokal');
-		$rec['kode_lokal'] = $this->get_var('kode_lokal');
-		$rec['kode_l'] = $this->get_var('icdid');
-		$rec['icddid'] = $this->get_var('icddid');
-		$rec['header'] = $this->get_var('header','f');
-		$rec['penyakit'] = $this->get_var('penyakit','f');
+		$rec['nama'] = $this->get_var('nama', '', 'txt');
+		$rec['kode'] = $this->get_var('kode', '', 'txt');
+		$rec['nama_lokal'] = $this->get_var('nama_lokal', '', 'txt');
+		$rec['kode_lokal'] = $this->get_var('kode_lokal', '', 'txt');
+		$rec['kode_l'] = $this->get_var('icdid', '', 'int');
+		$rec['icddid'] = $this->get_var('icddid', '', 'int');
+		$rec['header'] = $this->get_var('header', 'f', 'txt');
+		$rec['penyakit'] = $this->get_var('penyakit', 'f', 'txt');
+		$rec['is_aktif'] = $this->get_var('is_aktif', 't', 'txt');
 		
 		if ($this->get_var('aksi')=='edit')
 		{

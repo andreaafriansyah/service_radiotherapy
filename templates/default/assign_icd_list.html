@@ -21,10 +21,17 @@
 					</select> 
 				</div>
 			</fieldset>
-			<fieldset class="hlf">
+			<fieldset class="fth">
 				<div>
 					<label>{Cari}</label>
 					<input type="text" name="key"  value="{KEY}">
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Status</label>
+					<input type="radio" name="is_aktif" value="t" {aktif}> Aktif
+					<input type="radio" name="is_aktif" value="f" {nonaktif}> Nonaktif
 				</div>
 			</fieldset>
 		</div>
@@ -56,8 +63,8 @@
 			<td align="center">&nbsp;{K}&nbsp;</td>
 			<td>{D}&nbsp;</td>
 			<td align="center">
-				<input type="button" name="" value="Edit" class="btn btn-default btn-small" onClick="NewWindow('?mod=aksi_icdassign&aksi=edit&icdid={VICDID}&row={ROW}&{SID}','assign_icd','700','200','no');return false;">
-				<input type="button" name="" value="Hapus" class="btn btn-default btn-small" onClick="return confirm('{Anda_Yakin_akan_menghapus_Data_ICD} \'{VKODE_ICD_ORG}\'?'); NewWindow('mod=icd_assign_act&aksi=delete&row={ROW}&icdid={VICDID}&{SID}','assign_icd','700','200','no');return false;">
+				<input type="button" name="" value="Edit" class="btn btn-default btn-small" onClick="NewWindow('?mod=aksi_icdassign&aksi=edit&icdid={VICDID}&row={ROW}&{SID}','assign_icd','1500','200','no');return false;">
+				<input type="button" name="" value="Hapus" class="btn btn-default btn-small" onClick="return confirm('{Anda_Yakin_akan_menghapus_Data_ICD} \'{VKODE_ICD_ORG}\'?'); NewWindow('mod=icd_assign_act&aksi=delete&row={ROW}&icdid={VICDID}&{SID}','assign_icd','1500','200','no');return false;">
 				<!-- <a href="?mod=aksi_icdassign&aksi=edit&icdid={VICDID}&row={ROW}&{SID}" onClick="NewWindow(this.href,'assign_icd','700','200','no');return false;"><img src="images/icon/waiting.gif" align="absmiddle"></a> -->
 				<!-- <a href="?mod=icd_assign_act&aksi=delete&row={ROW}&icdid={VICDID}&{SID}" onClick="return confirm('{Anda_Yakin_akan_menghapus_Data_ICD} \'{VKODE_ICD_ORG}\'?');"><img src="images/icon/cancel_admission.gif" align="absmiddle"></a> -->
 			</td>
