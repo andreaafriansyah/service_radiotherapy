@@ -28318,6 +28318,7 @@ function sub_rl2($base)/* {{{ */
     $this->tpl = $tpl;
   }
 
+
 	  function sub_lap_list_pasien_baru_perhari_04Feb2015($base)
   {
     $base->db->debug = false;
@@ -38929,6 +38930,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
   }
 
 }
+
+
 
 	# thanks to raina77ow from stackoverflow who did this pretty function
   function mygetContents($str, $startDelimiter, $endDelimiter)
