@@ -877,10 +877,9 @@ var $errormsg = "";
 							group by bpid
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
-						SELECT a.bpid, 0 AS bill, sum(c.settled_amount) AS ar
+						SELECT a.bpid, 0 AS bill, sum(b.settled_amount) AS ar
 						FROM bill_patient a
 						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
-						INNER JOIN laporan_piutang_dokter c ON c.bpayid = b.bpayid
 						GROUP BY a.bpid
 					) x
 					INNER JOIN bill_patient xa ON x.bpid = xa.bpid
@@ -913,10 +912,9 @@ var $errormsg = "";
 							group by bpid
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
-						SELECT a.bpid, 0 AS bill, sum(c.settled_amount) AS ar
+						SELECT a.bpid, 0 AS bill, sum(b.settled_amount) AS ar
 						FROM bill_patient a
 						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
-						INNER JOIN laporan_piutang_dokter c ON c.bpayid = b.bpayid
 						GROUP BY a.bpid
 					) x
 					INNER JOIN bill_patient xa ON x.bpid = xa.bpid
