@@ -1,0 +1,422 @@
+<!-- START poly_setup_ruang.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+.select2-container {
+	width: 100% !important;
+}
+form fieldset div span {
+	padding: 0px 0;
+	margin:0px 0;
+}
+
+.select2-results__option:not([id]) {
+	min-height: 12.8px;
+}
+.select2-container--default .select2-selection--single {
+	padding-left: 5px !important;
+}
+.select2-results {
+	font-size: 80%;
+}
+</style>
+
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+table.dataTable thead th, table.dataTable tfoot th {
+ font-weight : normal;
+}
+
+#table_target_wrapper .dt-buttons {
+ float:right;
+}
+
+#table_target_wrapper .dataTables_filter {
+ color : #15428B;
+ float : left;
+ font : .9em Arial, Helvetica, sans-serif;
+ text-align : left;
+ text-shadow: 1px 1px 0 #ccc;
+ margin: 0px;
+ padding: 8px;
+}
+
+#table_target_wrapper .dataTables_filter input {
+ padding: 4px;
+ width : 600px;
+}
+
+#table_target_wrapper .dataTables_length{
+ color : #15428B;
+ font: .9em Arial, Helvetica, sans-serif;
+ text-shadow: 1px 1px 0 #ccc;
+}
+#table_target_wrapper .dataTables_length select {
+ font: .8em Arial, Helvetica, sans-serif;
+}
+#table_target_info {
+	padding: 8px;
+}
+</style>
+
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<script type="text/javascript">
+	var tableTarget;
+	$(document).ready( function () {
+		/* dom option : 
+			l - length changing input control
+			f - filtering input
+			t - The table!
+			i - Table information summary
+			p - pagination control
+			r - processing display element
+			B - Buttons
+			R - ColReorder
+			S - Scroller
+			P - SearchPanes
+			Q - SearchBuilder
+		*/
+
+		tableTarget = $('#table_target').DataTable({
+			scrollY : '75vh',
+			dom : 'Brti',
+			paging: false,
+			buttons: {
+				dom: {
+					button: {
+						className: ''
+					}
+				},
+				buttons: [],
+			},
+			language: {
+				emptyTable: "No data available in table"
+			},
+		});
+
+		$('#search').off('keyup').on('keyup', function () {
+			tableTarget.search($(this).val()).draw();
+		});
+
+		$('#btn-edit-lantai-template').off('click').on('click', editLantaiTemplateHandler);
+
+		$('#btn-add-lantai').off('click').on('click', addLantaiHandler);
+
+		$('#btn-add-ruang, #btn-edit-ruang').off('click').on('click', addRuangHandler);
+
+		$('[name="btnd"]').off('click').on('click', deleteHandler);
+	});
+
+	function addLantaiHandler () {
+		let tpl = $($('#tplInputDataLantai').html());
+		if ($(this).data('json')) {
+			let data = JSON.parse(atob($(this).data('json')));
+			tpl.find('#plid').val(data.plid);
+			tpl.find('#name').attr('value', data.plname);
+		}
+
+		Swal.fire({
+			title: 'Insert/Edit Setup Lantai Poliklinik',
+			html: tpl.html(),
+			showCloseButton: true,
+			showCancelButton: false,
+			showConfirmButton: false,
+			customClass: {
+				popup: 'modal-swal' // Apply the custom class to the popup
+			},
+			didOpen: () => {
+				initSelect2();
+				$('#btn-confirm').off('click').on('click', () => inputDataHandler('poly_lantai'));
+				$('#btn-cancel').off('click').on('click', () => Swal.close());
+			},
+		});
+	}
+
+	function addRuangHandler () {
+		let tpl = $($('#tplInputDataRuang').html());
+		if ($(this).data('json')) {
+			let data = JSON.parse(atob($(this).data('json')));
+			tpl.find('#prid').val(data.prid);
+			tpl.find('#name').attr('value', data.prname);
+		}
+
+		Swal.fire({
+			title: 'Insert/Edit {TITLE}',
+			html: tpl.html(),
+			showCloseButton: true,
+			showCancelButton: false,
+			showConfirmButton: false,
+			customClass: {
+				popup: 'modal-swal' // Apply the custom class to the popup
+			},
+			didOpen: () => {
+				initSelect2();
+				$('#btn-confirm').off('click').on('click', () => inputDataHandler('poly_ruang'));
+				$('#btn-cancel').off('click').on('click', () => Swal.close());
+			},
+		});
+	}
+
+	function editLantaiTemplateHandler () {
+		let tpl = $($('#tplDataLantai').html());
+
+		Swal.fire({
+			title: 'Setup Lantai Poliklinik',
+			html: tpl.html(),
+			showCloseButton: true,
+			showCancelButton: false,
+			showConfirmButton: false,
+			customClass: {
+				popup: 'modal-swal' // Apply the custom class to the popup
+			},
+			didOpen: () => {
+				initSelect2();
+				$('.swal2-html-container [name="btne"]').off('click').on('click', addLantaiHandler);
+				$('.swal2-html-container [name="btnd"]').off('click').on('click', deleteHandler);
+			},
+		});
+	}
+
+	function inputDataHandler (table) {
+		let mst_frm = {
+			'poly_lantai': 'input-data-form-lantai',
+			'poly_ruang': 'input-data-form-ruang',
+		};
+
+		if (!mst_frm[table]) {
+			return Swal.fire({
+				icon: 'error',
+				title: 'invalid table provided!',
+				allowEnterKey: true,
+				allowEscapeKey: true,
+				timer: 2000,
+			});
+		}
+
+		const frm = $('#'+mst_frm[table]);
+		let data = frm.serializeArray().reduce((acc, {name, value}) => {
+			acc[name] = value;
+			return acc;
+		}, {});
+
+		return actHandler(table, data);
+	}
+
+	function initSelect2() {
+		$('.swal2-html-container .input-data-form select').select2({
+			dropdownParent: $('.swal2-html-container'),
+		});
+	}
+
+	async function deleteHandler() {
+		let id = $(this).data('id');
+		let mst_table = {
+			'btn-delete-lantai': 'poly_lantai',
+			'btn-delete-ruang': 'poly_ruang',
+		};
+
+		let conf = await Swal.fire({
+			title: 'Apakah anda yakin akan menghapus data ini?',
+			showCloseButton: true,
+			showCancelButton: true,
+		});
+
+		if (conf.isConfirmed) return actHandler(mst_table[$(this).attr('id')], { id, act: 'delete' });
+		else return false;
+	}
+
+	async function actHandler(table, data) {
+		let success, message;
+
+		let mst_cmd = {
+			'poly_lantai': 'act_poly_setup_lantai',
+			'poly_ruang': 'act_poly_setup_ruang',
+		};
+
+		try {
+			if (!mst_cmd[table]) throw new Error('Invalid table provided!');
+
+			await $.ajax({
+				type: 'post',
+				url: 'index.php?mod=poly_nh&cmd='+mst_cmd[table],
+				data: data,
+				dataType: 'json',
+				success: function (res) {
+					success = res.success;
+					message = 'Berhasil';
+				},
+				error: function (xhr) {
+					success = false;
+					message = xhr.responseText || 'Something wrong while retrieving the data';
+				},
+			});
+		} catch (e) {
+			console.error(e);
+			success = false;
+			message = message || e.message;
+		}
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message || '',
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 2000,
+		}).then(function () {
+			window.location.reload();
+		});
+	}
+</script>
+
+<style>
+.modal-swal {
+	width: 67vw;
+}
+.swal2-html-container {
+	text-align: left;
+}
+.input-data-form select, .input-data-form input {
+	font-size: 0.75em !important;
+}
+#swal2-action {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+</style>
+
+<div class="general-container">
+ 	<form method="get" action="#" class="forms">
+ 		<header>{TITLE}</header>
+ 		<div class="form-bg padding-10">
+ 			<fieldset class="trd">
+ 				<div>
+ 					<label>{{Cari}}</label>
+ 					<input type="text" class="textbox" id="search" value="" />
+ 				</div>
+ 			</fieldset>
+ 			<fieldset class="egt">
+ 				<div>
+ 					<label>&nbsp;</label>
+ 					<input type="button" style="width: 100%;" class="btn btn-primary" id="btn-add-lantai" value="Tambah Lantai" />
+ 				</div>
+ 			</fieldset>
+ 			<fieldset class="egt">
+ 				<div>
+ 					<label>&nbsp;</label>
+ 					<input type="button" style="width: 100%; color: #000;" class="btn btn-update" id="btn-edit-lantai-template" value="Edit Lantai" />
+ 				</div>
+ 			</fieldset>
+ 			<fieldset class="egt">
+ 				<div>
+ 					<label>&nbsp;</label>
+ 					<input type="button" style="width: 100%;" class="btn btn-primary" id="btn-add-ruang" value="Tambah Ruang" />
+ 				</div>
+ 			</fieldset>
+ 		</div>
+ 		<table width="100%" class="typ1" id="table_target">
+ 			<thead>
+ 				<tr>
+ 					<th width="5%">{{No}}</th>
+ 					<th width="35%">{{Lantai}}</th>
+ 					<th width="40%">{{Ruang}}</th>
+ 					<th width="20%">{{Fungsi}}</th>
+ 				</tr>
+ 			</thead>
+ 			<tbody>
+ 				<!-- BEGIN DYNAMIC BLOCK: row -->
+ 				<tr>
+ 					<td align="center">{no}</td>
+ 					<td>{lantai}</td>
+ 					<td>{ruang}</td>
+ 					<td align="center">
+ 						<input class="btn btn-default" id="btn-edit-ruang" type="button" name="btne" value="{{Edit}}" data-json="{data_json}" />
+ 						<input class="btn btn-danger" id="btn-delete-ruang" type="button" name="btnd" value="{{Hapus}}" data-id="{id}" />
+ 					</td>
+ 				</tr>
+ 				<!-- END DYNAMIC BLOCK: row -->
+ 			</tbody>
+ 		</table>
+</div>
+
+<template id="tplDataLantai">
+	<div>
+		<table width="100%" class="typ1" id="data_lantai">
+			<thead>
+				<tr>
+					<th width="5%">{{No}}</th>
+					<th width="35%">{{Lantai}}</th>
+					<th width="20%">{{Fungsi}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row_lantai -->
+				<tr>
+					<td align="center">{no}</td>
+					<td>{lantai}</td>
+					<td align="center">
+						<input class="btn btn-default" id="btn-edit-lantai" type="button" name="btne" value="{{Edit}}" data-json="{data_json}" />
+						<input class="btn btn-danger" id="btn-delete-lantai" type="button" name="btnd" value="{{Hapus}}" data-id="{id}" />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row_lantai -->
+			</tbody>
+		</table>
+	</div>
+</template>
+
+<template id="tplInputDataLantai">
+ 	<div>
+ 		<form action="#" class="input-data-form" id="input-data-form-lantai" onsubmit="return false;">
+ 			<input type="hidden" name="id" id="id" value="">
+ 			<div class="padding-10" style="display: flex;">
+				<fieldset>
+ 					<div>
+ 						<label>{{Nama}}</label>
+ 						<input type="text" name="name" id="name" value="" required>
+ 					</div>
+ 				</fieldset>
+ 			</div>
+ 			<div>
+ 				<div id="swal2-action">
+ 					<input class="swal2-confirm swal2-styled" id="btn-confirm" type="button" name="btne" value="{{OK}}" />
+ 					<input class="swal2-cancel swal2-styled" id="btn-cancel" type="button" name="btnd" value="{{Cancel}}" />
+ 				</div>
+ 			</div>
+ 		</form>
+ 	</div>
+</template>
+
+<template id="tplInputDataRuang">
+ 	<div>
+ 		<form action="#" class="input-data-form" id="input-data-form-ruang" onsubmit="return false;">
+ 			<input type="hidden" name="id" id="id" value="">
+ 			<div class="padding-10" style="display: flex;">
+ 				<fieldset class="hlf">
+ 					<div>
+ 						<label>{{Lantai}}</label>
+ 						{CB_PLID}
+ 					</div>
+ 				</fieldset>
+ 				<fieldset class="hlf">
+ 					<div>
+ 						<label>{{Nama}}</label>
+ 						<input type="text" name="name" id="name" value="" required>
+ 					</div>
+ 				</fieldset>
+ 			</div>
+ 			<div>
+ 				<div id="swal2-action">
+ 					<input class="swal2-confirm swal2-styled" id="btn-confirm" type="button" name="btne" value="{{OK}}" />
+ 					<input class="swal2-cancel swal2-styled" id="btn-cancel" type="button" name="btnd" value="{{Cancel}}" />
+ 				</div>
+ 			</div>
+ 		</form>
+ 	</div>
+</template>
+ <!-- END poly_setup_ruang.html -->

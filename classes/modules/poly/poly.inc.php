@@ -6283,5 +6283,169 @@ function sub_poly_doctor_dutty($base)/*{{{*/
     die('DEBUG');
   }/*}}}*/
 
+	function sub_poly_setup_ruang ($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('poly_setup_ruang.html');
+		$tpl->defineDynamicBlock(array('row', 'row_lantai'));
+
+		$sql = "SELECT a.plname, a.plid FROM poly_lantai a ORDER BY a.plname";
+		$rs = $base->db->Execute($sql);
+
+ 		$no = 1;
+ 		if ($rs->EOF) {
+ 			$tpl->assign('row_lantai', '');
+ 		}
+ 
+ 		while (!$rs->EOF) {
+ 			$tpl->assignDynamic('row_lantai', array(
+ 				'no' => $no++,
+ 				'id' => $rs->fields['plid'],
+ 				'lantai' => $rs->fields['plname'],
+ 				'data_json' => base64_encode(json_encode($rs->fields)),
+ 			));
+ 			$tpl->parseConcatDynamic('row_lantai');
+ 			$rs->moveNext();
+ 		}
+
+		$rs->moveFirst();
+		$cb_plid = $rs->getMenu2('plid', null, false, 0, false, 'id="plid"');
+
+		$sql = "SELECT a.plid, a.plname, b.prid, b.prname
+			FROM poly_lantai a
+			INNER JOIN poly_ruang b ON a.plid = b.plid
+			ORDER BY a.plname, b.prname";
+		$rs = $base->db->Execute($sql);
+
+ 		$no = 1;
+ 		if ($rs->EOF) {
+ 			$tpl->assign('row', '');
+ 		}
+ 
+ 		while (!$rs->EOF) {
+ 			$tpl->assignDynamic('row', array(
+ 				'no' => $no++,
+ 				'id' => $rs->fields['prid'],
+ 				'plid' => $rs->fields['plid'],
+ 				'lantai' => $rs->fields['plname'],
+ 				'ruang' => $rs->fields['prname'],
+ 				'data_json' => base64_encode(json_encode($rs->fields)),
+ 			));
+ 			$tpl->parseConcatDynamic('row');
+ 			$rs->moveNext();
+ 		}
+
+		$tpl->assign(array(
+ 			'TITLE' => $base->GetLang('Setup Ruang Poliklinik'),
+ 			'CB_PLID' => $cb_plid,
+ 		));
+
+		$this->tpl = $tpl;
+	} /*}}}*/
+
+	function sub_act_poly_setup_lantai ($base) /*{{{*/
+ 	{
+ 		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+ 		$act = $this->get_var('act', '', 'txt');
+ 		$plid = $this->get_var('id', -1, 'int');
+ 		$name = $this->get_var('name', '', 'txt');
+ 		$user_id = $this->S['userdata']->pid;
+ 		$base->db->beginTrans();
+
+ 		$rs = $base->db->Execute("SELECT * FROM poly_lantai WHERE plid = ?", array($plid));
+
+ 		if ($act == 'delete') {
+ 			$sql = "DELETE FROM poly_lantai WHERE plid = ?";
+ 			$ok = $base->db->Execute($sql, array($plid));
+ 		} else {
+ 			$record = array();
+ 			$record['plname'] = $name;
+
+ 			if ($rs->EOF) {
+ 				$record['create_id'] = $user_id;
+ 				$record['create_time'] = 'now()';
+ 				$sql = $base->db->GetInsertSQL($rs, $record);
+ 				$ok = $base->db->Execute($sql);
+ 			} else {
+ 				$record['modify_id'] = $user_id;
+ 				$record['modify_time'] = 'now()';
+ 				$sql = $base->db->GetUpdateSQL($rs, $record, true);
+ 				$ok = $base->db->Execute($sql, array($plid));
+ 			}
+ 		}
+
+ 		if ($base->db->debug) {
+ 			myprint_r($record);
+ 			$base->db->rollbackTrans();
+ 			die('D.E.B.U.G');
+ 		}
+
+ 		if (!$ok) {
+ 			$base->db->rollbackTrans();
+ 		} else {
+ 			$base->db->commitTrans();
+ 		}
+
+ 		echo json_encode(array(
+ 			'success' => (bool) $ok,
+ 			'message' => $ok ? 'Ok' : 'Error',
+ 		));
+ 		die();
+ 	} /*}}}*/
+
+	function sub_act_poly_setup_ruang ($base) /*{{{*/
+ 	{
+ 		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+ 		$act = $this->get_var('act', '', 'txt');
+ 		$plid = $this->get_var('plid', '', 'int');
+ 		$prid = $this->get_var('id', -1, 'int');
+ 		$name = $this->get_var('name', '', 'txt');
+ 		$user_id = $this->S['userdata']->pid;
+ 		$base->db->beginTrans();
+
+ 		$rs = $base->db->Execute("SELECT * FROM poly_ruang WHERE prid = ?", array($prid));
+
+ 		if ($act == 'delete') {
+ 			$sql = "DELETE FROM poly_ruang WHERE prid = ?";
+ 			$ok = $base->db->Execute($sql, array($prid));
+ 		} else {
+			if (!$plid) {
+				die('Empty plid!');
+			}
+ 			$record = array();
+ 			$record['plid'] = $plid;
+ 			$record['prname'] = $name;
+
+ 			if ($rs->EOF) {
+ 				$record['create_id'] = $user_id;
+ 				$record['create_time'] = 'now()';
+ 				$sql = $base->db->GetInsertSQL($rs, $record);
+ 				$ok = $base->db->Execute($sql);
+ 			} else {
+ 				$record['modify_id'] = $user_id;
+ 				$record['modify_time'] = 'now()';
+ 				$sql = $base->db->GetUpdateSQL($rs, $record, true);
+ 				$ok = $base->db->Execute($sql, array($prid));
+ 			}
+ 		}
+
+ 		if ($base->db->debug) {
+ 			myprint_r($record);
+ 			$base->db->rollbackTrans();
+ 			die('D.E.B.U.G');
+ 		}
+
+ 		if (!$ok) {
+ 			$base->db->rollbackTrans();
+ 		} else {
+ 			$base->db->commitTrans();
+ 		}
+
+ 		echo json_encode(array(
+ 			'success' => (bool) $ok,
+ 			'message' => $ok ? 'Ok' : 'Error',
+ 		));
+ 		die();
+ 	} /*}}}*/
+
 }
 ?>

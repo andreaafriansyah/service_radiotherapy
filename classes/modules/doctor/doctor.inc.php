@@ -794,6 +794,7 @@ class Doctor extends Modules
     	$menus = array(
 				$base->getLang('Jadwal Dokter')	=> array('jadwal_dokter.png', array(
 					$base->getLang('Jadwal Dokter Hari Ini')	=> '?mod=doctor_schedule_list_today_kel&' . MYSID,
+					$base->getLang('Setup Ruang') 				=> '?mod=poly_setup_ruang&' . MYSID,
 					$base->getLang('Setup Jadwal') 				=> '?mod=doctor_add_schedule2&' . MYSID,
 					$base->getLang('Cuti Dokter') 				=> '?mod=doctor_unschedule&' . MYSID,
 					$base->getLang('Libur Nasional') 				=> '?mod=add_tanggal_merah&' . MYSID,
@@ -813,6 +814,7 @@ class Doctor extends Modules
     	$menus = array(
 				$base->getLang('Jadwal Dokter')	=> array('jadwal_dokter.png', array(
 					$base->getLang('Jadwal Dokter Hari Ini')	=> '?mod=doctor_schedule_list_today_kel&' . MYSID,
+					$base->getLang('Setup Ruang') 				=> '?mod=poly_setup_ruang&' . MYSID,
 					$base->getLang('Setup Jadwal') 				=> '?mod=doctor_add_schedule2&' . MYSID,
 					$base->getLang('Cuti Dokter') 				=> '?mod=doctor_unschedule&' . MYSID,
 					$base->getLang('Libur Nasional') 				=> '?mod=add_tanggal_merah&' . MYSID,
@@ -1367,8 +1369,7 @@ class Doctor extends Modules
 
   function sub_pop_doctor_schedule($base)/*{{{*/
   {
-
-  	// if ($this->S['userdata']->pid == 1) $base->db->debug=true;
+  	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
   	$tpl = $base->_get_tpl('pop_doctor_schedule.html');
     $d = new dateparse;
     $act = $this->get_var('act', 0);
@@ -1416,6 +1417,9 @@ class Doctor extends Modules
     	}
 
 			$rs_doc = $base->dbQuery("SELECT a.nama, b.kd_dpjp FROM list_dokter a, emp b WHERE a.empid = b.empid AND a.pid = {$rs->fields['pid']} ");
+
+			$rs_prid = $base->dbQuery("SELECT a.plname||' - '||b.prname, b.prid FROM poly_lantai a, poly_ruang b WHERE a.plid = b.plid ORDER BY a.plname||' - '||b.prname");
+			$cb_prid = $rs_prid->getMenu2('prid', $rs->fields['prid'], true, 0, false, 'id="prid"');
     	$tpl->assign(array(
     		'VDSID'			=> $dsid_new,
     		'disp_cek_kuota' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pendaftaran_cek_kuota'") == 't' ? '' : 'none',
@@ -1471,6 +1475,8 @@ class Doctor extends Modules
 				'VKD_DPJP' => $rs_doc->fields['kd_dpjp'],
 				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
 				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
+
+				'CB_PRID' => $cb_prid,
       ));
 			$this->tpl = $tpl;
     }elseif($act == 1) {
@@ -1497,6 +1503,7 @@ class Doctor extends Modules
 			$rec['is_vip']  = $is_vip = $this->get_var('is_vip', 'f');
 			$rec['kuota_jkn']  = $kuota_jkn = $this->get_var('kuota_jkn');
 			$rec['kuota_non_jkn']  = $kuota_non_jkn = $this->get_var('kuota_non_jkn');
+			$rec['prid']  = $prid = $this->get_var('prid', null, 'int');
 
 			$sqc = "
 				SELECT COUNT(dsid) as num_dsid
