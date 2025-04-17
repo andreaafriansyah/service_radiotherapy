@@ -120,6 +120,12 @@ class Bridging_PPGOS extends Modules
   function sub_apiGeneratePurchaseOrderPdf($base)
   {
     $po_id = $this->get_var('po_id');
+		$poInfo = $base->db->Execute("
+            SELECT a.po_id, a.kode_spbgb
+            FROM
+            spb_gudang_besar a 
+            WHERE a.po_id = '{$po_id}'
+    ");
 
     // Pertama Cek Dulu, Barangkali Udah Ada
     $folderPath = "converted-po/{$po_id}.pdf";
@@ -128,24 +134,19 @@ class Bridging_PPGOS extends Modules
       die(json_encode(array(
         'status' => 'done',
         'url' => $folderPath,
-        'source' => 'existFile'
+        'source' => 'existFile',
+				'po_code' => $poInfo->fields['kode_spbgb']
       )));
     }
 
     // Proses Untuk Generate PDF
-    $poInfo = $base->db->Execute("
-            SELECT a.po_id, a.kode_spbgb
-            FROM
-            spb_gudang_besar a 
-            WHERE a.po_id = '{$po_id}'
-    ");
     if($poInfo->EOF || !$poInfo) {
       die(json_encode(array(
         'status' => 'error',
         'message' => "PO Tidak Ditemukan"
       )));
     }
-    $linkPO = "{$base->kcfg['url']}/cetak.php?mod=print_po_rev_noauth&cmd=print_po&kode_spbgb={$poInfo->fields['kode_spbgb']}&is_log=f&is_inpatient=f&is_aset=";
+    $linkPO = "{$base->kcfg['url']}/cetak.php?mod=print_po_rev_noauth&cmd=print_po&kode_spbgb={$poInfo->fields['kode_spbgb']}&is_log=f&is_inpatient=f&is_aset=&from=convert";
     $filename = "{$poInfo->fields['po_id']}.pdf";
     $generate = $this->_generatePurchaseOrderPdf($base, $linkPO, $filename);
 
@@ -268,6 +269,7 @@ class Bridging_PPGOS extends Modules
           } else {
             $bridging['status'] = "error";
             $bridging['message'] = $send['Message'];
+						$bridging['po_code'] = $detailPO[0]['NomorPO'];
 
             // Update Status:
             $base->db->Execute("UPDATE spb_gudang_besar SET ppgos_bridging_status = 'fail' WHERE po_id = '{$po_id}'");

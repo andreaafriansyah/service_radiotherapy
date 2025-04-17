@@ -3805,7 +3805,7 @@ class farmasi_purchasing extends modules
     if($status_bridging == 'sended' && $isBridgingPPGOS) $addsql .= " AND (a.ppgos_bridging_status = 'done')";
 
     if($isBridgingPPGOS) {
-      $addColumn = ", a.ppgos_bridging_status";
+      $addColumn = ", a.ppgos_bridging_status, a.ppgos_tipe_po";
     }
 
     /* if($is_aset=='t'){
@@ -4034,7 +4034,7 @@ class farmasi_purchasing extends modules
         $checklist_ppgos = '';
       }
 
-      if(!$isBridgingPPGOS) $bridging = '';
+      if(!$isBridgingPPGOS || $rs->fields['ppgos_tipe_po'] == '') $bridging = '';
       
   
 		  $tpl->assignDynamic('row',array(
@@ -4471,6 +4471,7 @@ class farmasi_purchasing extends modules
         $tpl->assign(array('VSUBTOTAL'=>$subtotal, 'VSUBTOTAL_CURR'=>$subtotCurr));
 
 				$cek_terima = $base->dbGetOne("SELECT other_reff_code FROM gl_transdetail WHERE other_reff_code='{$kode_spbgb}'");
+				$status_terima = $cek_terima != '';
 
 				$tpl->assign(array(
 					'RO'       => "readonly='readonly'",
@@ -5051,7 +5052,7 @@ class farmasi_purchasing extends modules
 		function sub_popup_select_item_po_rev($base)/*{{{*/
 		 {
 			//$base->db->debug = true;
-			// if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG
+			 if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG
 			$tpl = $base->_get_tpl('select_mst_barang_po_rev.html');
 			if ($this->get_var('is_multi') == 'yes')
 			{
@@ -7022,6 +7023,7 @@ class farmasi_purchasing extends modules
       $gabung     = $this->get_var('gabung', 'f'); 
 	  //if($_SESSION['userdata']->pid=='1')$base->db->debug=true;
       $tpl->assign(array(
+			'DISP_FROM'	=> $this->get_var('from') == 'convert' ? 'display: none' : '',
 		'VSID'		=> MYSID,
             'Kode PO'           => $base->getLang('Kode PO'),
             'Tanggal PO'        => $base->getLang('Tanggal PO'),
@@ -8159,7 +8161,8 @@ class farmasi_purchasing extends modules
         
         $status     = $this->get_var('status','0');
         // $arr_status = array("Outstanding","Processed","Partial","Done");
-				$rs_options = $base->dbQuery("SELECT 'Outstanding', 0 UNION ALL
+				$rs_options = $base->dbQuery("SELECT 'All', -1 UNION ALL
+				SELECT 'Outstanding', 0 UNION ALL
 					SELECT 'Process', 1 UNION ALL
 					SELECT 'Partial', 2 UNION ALL
 					SELECT 'Done', 3");
@@ -8266,7 +8269,11 @@ class farmasi_purchasing extends modules
             {
                 $addSql .= " AND 1=2";
             }
-            else
+            elseif ($status =='-1'){
+
+          }
+
+						else
             {
                 $addSql .= " AND a.jumlah_app > sum(COALESCE(b.banyak,0))";
             }
@@ -8357,14 +8364,25 @@ class farmasi_purchasing extends modules
                 //$diskon = floatval($rs->fields['diskon'])/$curr_rate;
                 $no++;
                 
-                if($status == '0')
+              /*  if($status == '0')
                     $status_msg = $base->getLang('Outstanding');
                 if($status == '1')
                     $status_msg = $base->getLang('Processed');
                 if($status == '2')
                     $status_msg = $base->getLang('Partial');
                 if($status == '3')
-                    $status_msg = $base->getLang('Done');
+                    $status_msg = $base->getLang('Done'); */
+							 if ($jum_telah == 0) {
+								    $status_msg = $base->getLang('Outstanding');
+							} elseif ($jum_belum > 0 && $jum_telah > 0) {
+   									 $status_msg = $base->getLang('Partial');
+							} elseif ($jum_belum <= 0) {
+   									 $status_msg = $base->getLang('Done');
+							} else {
+ 									   $status_msg = $base->getLang('Processed');
+							}
+
+
 
         		$tpl->AssignDynamic('row', array(
                     'VNO'              => $no,

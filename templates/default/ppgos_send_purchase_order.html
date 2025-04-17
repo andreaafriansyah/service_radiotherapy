@@ -538,13 +538,14 @@
             }
         }
 
-        function updatePOList(type, status, message) {
+        function updatePOList(type, status, message, nomorPO) {
             const listEl = $(`#${type}-po-list`);
             listEl.empty();
 
             Object.keys(status).forEach(po => {
                 const statusValue = status?.[po];
                 const messageValue = message?.[po];
+								const nomorPOValue = nomorPO?.[po];
 
                 if (statusValue !== null) {
                     const itemClass = statusValue ? 'success' : 'error';
@@ -555,7 +556,7 @@
                     listEl.append(`
                         <div class="po-item ${itemClass}">
                             <div class="po-item-icon">${icon}</div>
-                            <div>PO ${po} ${statusValue ? 'Berhasil' : 'Gagal'} ${typeof messageValue !== 'undefined' ? `<b>Pesan Server: ${messageValue}` : ''}</div>
+                            <div>PO ${nomorPOValue} ${statusValue ? 'Berhasil' : 'Gagal'} ${typeof messageValue !== 'undefined' ? `<b>Pesan Server: ${messageValue}` : ''}</div>
                         </div>
                     `);
                 }
@@ -575,6 +576,7 @@
             processingData.convertMessage = {};
             processingData.bridgingStatus = {};
             processingData.bridgingMessage = {};
+						processingData.nomorPO = {};
 
             // Mulai proses konversi
             convertAllPO();
@@ -601,14 +603,15 @@
                         dataType: 'json',
                         success: function(response) {
                             if(response?.status == 'error') {
-                                console.log(response);
                                 processingData.convertStatus[po] = false;
                                 processingData.convertMessage[po] = response?.['message'];
+																processingData.nomorPO[po] = response?.['po_code'];
                                 reject(po);
                                 return;
                             }
 
                             processingData.convertStatus[po] = true;
+														processingData.nomorPO[po] = response?.['po_code'];
                             resolve();
                         },
                         error: function(xhr) {
@@ -619,7 +622,7 @@
                             // Setelah selesai (baik sukses atau gagal)
                             updateCurrentProcess('convert');
                             console.log(processingData);
-                            updatePOList('convert', processingData.convertStatus, processingData?.convertMessage);
+                            updatePOList('convert', processingData.convertStatus, processingData?.convertMessage, processingData?.nomorPO);
                         }
                     });
                 });
@@ -660,12 +663,13 @@
                         data: { po_id: po },
                         dataType: 'json',
                         success: function(response) {
+														processingData.nomorPO[po] = response?.[po]?.['po_code'];
                             if(response?.[po]?.['status'] == "error") {
                                 processingData.bridgingStatus[po] = false;
-                                reject(po);
+                                reject(response?.[po]?.['po_code']);
                                 return;
                             }
-
+														
                             processingData.bridgingStatus[po] = true;
                             resolve();
                         },
@@ -676,7 +680,7 @@
                         complete: function() {
                             // Setelah selesai (baik sukses atau gagal)
                             updateCurrentProcess('bridging');
-                            updatePOList('bridging', processingData.bridgingStatus);
+                            updatePOList('bridging', processingData.bridgingStatus, null, processingData.nomorPO);
                         }
                     });
                 });
