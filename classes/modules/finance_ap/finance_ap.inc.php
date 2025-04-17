@@ -13416,6 +13416,8 @@ $pilih		= "";
     else
     {
         $sql = "
+				SELECT 'ALL' AS coacodename, -2 AS coaid_ap
+              UNION ALL
         SELECT DISTINCT (b.coacode||' '||b.coaname) AS coacodename,a.coaid_ap
         FROM   mst_supplier a, gl_coa b
         WHERE  a.coaid_ap=b.coaid
@@ -13552,6 +13554,8 @@ $pilih		= "";
                       --(DATE('$sd')-DATE(MAX(a.tgl_gl))) AS up
                       (DATE('$sd')-DATE(MAX(a.reff_date))) AS up,
 											a.nogrn, a.no_supplier_invoice
+                   ,MIN(format_id_date(a.reff_date)) AS duedate
+								--			format_id_date(a.duedate) AS duedate
                       FROM
                       (
                        SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice,format_apcode(bb.ref_id, bb.mydate, bb.gaaid) AS apcode_manual , c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan, gt.log_data as nogrn, aa.other_code as no_supplier_invoice
@@ -13588,7 +13592,8 @@ $pilih		= "";
                       --  WHEN a.gttid=6 THEN COALESCE(a.other_reff_code)
                       --  ELSE coalesce(a.other_code,'') END),
                       (CASE WHEN a.gttid IN (6, 64) THEN COALESCE(a.other_code, '') ELSE COALESCE(a.other_text, '') END),
-                  COALESCE(a.coid,0), coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , coalesce(a.limitamount,0), a.duedate
+                  COALESCE(a.coid,0), coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , coalesce(a.limitamount,0)
+								--	, a.duedate
                       HAVING SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) <> 0
                        {$addhaving}
                       ORDER BY coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , MAX(DATE(a.tgl_gl))
