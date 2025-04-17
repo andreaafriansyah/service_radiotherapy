@@ -2587,7 +2587,7 @@ class Report_rl_63 extends Modules
                                         (case when b.reg_status = 'dead' AND c.sex = 'm' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_laki,
                                         (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) <= 48 then 't' else 'f' end) as mati_kurang_48_perempuan,
                                         (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_perempuan,
-                                        DATE_PART('day', AGE(discharge_date, reg_date)) AS lama_rawat,
+                                        DATE_PART('day', AGE(coalesce(discharge_date,'now()'), reg_date)) AS lama_rawat,
                                         DATE_PART('day', AGE('now()', reg_date)) AS hari_rawat,
                                         i.data_name as kelas_layanan
                                 from patient_bed_usage a 
@@ -2612,7 +2612,7 @@ class Report_rl_63 extends Modules
                                       (case when b.reg_status = 'dead' AND c.sex = 'm' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_laki,
                                       (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) <= 48 then 't' else 'f' end) as mati_kurang_48_perempuan,
                                       (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_perempuan,
-                                      DATE_PART('day', AGE(discharge_date, reg_date)) AS lama_rawat,
+                                      DATE_PART('day', AGE(coalesce(discharge_date,'now()'), reg_date)) AS lama_rawat,
                                       DATE_PART('day', AGE('now()', reg_date)) AS hari_rawat,
                                       i.data_name as kelas_layanan
                                 from hotel_bed a
@@ -2700,34 +2700,34 @@ class Report_rl_63 extends Modules
                     $pasien_mati_lebih_48_perempuan++;
                   }
 
-                  if($data['discharge_date'] != null && $data['discharge_date'] != ''){
+                  // if($data['discharge_date'] != null && $data['discharge_date'] != ''){
                     $lama_rawat += $data['lama_rawat'];
-                  }else{
-                    $hari_rawat += $data['hari_rawat'];
+                  // }
 
-                    if($data['kelas_layanan'] == 'VVIP'){
-                      $hari_rawat_vvip += $data['hari_rawat'];
-                    }
-  
-                    if($data['kelas_layanan'] == 'VIP'){
-                      $hari_rawat_vip += $data['hari_rawat'];
-                    }
-  
-                    if($data['kelas_layanan'] == 'I'){
-                      $hari_rawat_i += $data['hari_rawat'];
-                    }
-  
-                    if($data['kelas_layanan'] == 'II'){
-                      $hari_rawat_ii += $data['hari_rawat'];
-                    }
-  
-                    if($data['kelas_layanan'] == 'III'){
-                      $hari_rawat_iii += $data['hari_rawat'];
-                    }
-  
-                    if($data['kelas_layanan'] == 'Kelas Khusus'){
-                      $hari_rawat_khusus += $data['hari_rawat'];
-                    }
+                  $hari_rawat += $data['hari_rawat']+1;
+
+                  if($data['kelas_layanan'] == 'VVIP'){
+                    $hari_rawat_vvip += $data['hari_rawat']+1;
+                  }
+
+                  if($data['kelas_layanan'] == 'VIP'){
+                    $hari_rawat_vip += $data['hari_rawat']+1;
+                  }
+
+                  if($data['kelas_layanan'] == 'I'){
+                    $hari_rawat_i += $data['hari_rawat']+1;
+                  }
+
+                  if($data['kelas_layanan'] == 'II'){
+                    $hari_rawat_ii += $data['hari_rawat']+1;
+                  }
+
+                  if($data['kelas_layanan'] == 'III'){
+                    $hari_rawat_iii += $data['hari_rawat']+1;
+                  }
+
+                  if($data['kelas_layanan'] == 'Kelas Khusus'){
+                    $hari_rawat_khusus += $data['hari_rawat']+1;
                   }
                 }
 
