@@ -4677,6 +4677,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
     $is_reject = $this->get_var('is_reject', 'f');
     $userid = $this->S['userdata']->pid;
     $namiuser = trim($this->S['userdata']->real_name);
+    $is_log = $this->get_var('is_log', '', 'txt');
 
     $record = array(
       'po_id' => $po_id,
@@ -4684,12 +4685,14 @@ function sub_popup_item_approval_info($base)/*{{{*/
       'username' => $namiuser,
       'level' => $level,
       'is_reject' => $is_reject,
+      'is_log' => $is_log
     );
     $data = $this->_update_approval_po($base, $record);
 
     $dtJSON[] = array(
       'status'    => $data['status'],
       'result'    => $data['result'],
+      'ppgos_po' => $data['ppgos_po']
     );
 
     die(json_encode($dtJSON));
@@ -4709,6 +4712,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
 		);
 		$lvl_field = $mst_lvl_field[$level];
     $is_reject = $record['is_reject'];
+    $is_log = $record['is_log'];
 
     $result = array();
 
@@ -4753,8 +4757,17 @@ function sub_popup_item_approval_info($base)/*{{{*/
     if ($ok) {
       $base->db->CommitTrans();
 
+      //FT-168483-2137_/_Bridging_PPGOS, Ketika Approve Langsung Lempar Aja, Nanti Di Fungsi Sana Divalidasi.
+      if($is_reject == 'f') {
+        loadclass('modules.bridging_ppgos');
+        $bridging = new Bridging_PPGOS($base,'_dummy');
+        $ppgos_po = $bridging->_getApprovedPoOnly($base, explode(",", $po_id), $is_log);  
+        $result['ppgos_po'] =  $ppgos_po;
+      }
+
       $result['status'] = 'success';
       $result['result'] = 'PO Berhasil ' . ($is_reject == 't' ? 'Direject' : 'Diapprove');
+      
     } else {
       $base->db->RollbackTrans();
 
@@ -4764,6 +4777,16 @@ function sub_popup_item_approval_info($base)/*{{{*/
     
     return $result;
   } /*}}}*/
+
+  function sub_cobian($base) {
+        loadclass('modules.bridging_ppgos');
+        $bridging = new Bridging_PPGOS($base,'_dummy');
+        
+
+        echo print_r($bridging->sendPurchaseOrderToPpgos($base, [33868], 'f'));
+
+        echo "OK";    
+  }
 
 	function sub_crontab_approval_po_farmasi_kainst($base) /*{{{*/
 	{
