@@ -76,6 +76,8 @@
 		<thead>
 		<tr> 
 			<th width="1%" rowspan="2">NO</th>
+			<th rowspan="2">No GRN</th>
+			<th rowspan="2">SUPPLIER INVOICE</th>
 		  <th rowspan="2">NAMA SUPPLIER</th>
 			<th rowspan="2">NO AP</th>
 		  <th rowspan="2">NO INVOICE</th>
@@ -86,14 +88,15 @@
       <th rowspan="2">Mata Uang</th>
       <th rowspan="2">Kurs Mata Uang</th>
       <th rowspan="2">JUMLAH UANG ASING</th>
-		  <th colspan="5">UMUR PEMBAYARAN</th>
+		  <th colspan="6">UMUR HUTANG</th>
  	  </tr>
 		<tr>
 		  <th>&lt;=0 ({{Current}})</th>
-		  <th>0-30</th>
-		  <th>30-60</th>
-		  <th>60-90</th>
-		  <th>&gt;90</th>
+		  <th>1-30</th>
+		  <th>31-60</th>
+		  <th>61-90</th>
+			<th>91-120</th>
+		  <th>&gt;121</th>
 	  </tr>
 	  </thead>
 	  <tbody>
@@ -102,6 +105,8 @@
 <!-- BEGIN DYNAMIC BLOCK: anak -->
 		<tr> 
 			<td>{no}</td>
+			<td>{grn}</td>
+			<td>{no_supplier_invoice}</td>
 			<td nowrap="nowrap">{coname}</td>
 			<td nowrap="nowrap">{apcodes}</td>
 			<td nowrap="nowrap">{ref_text}</td>
@@ -117,14 +122,15 @@
 			<td align="right" nowrap>{up2}</td>
 			<td align="right" nowrap>{up3}</td>
 			<td align="right" nowrap>{up4}</td>
+			<td align="right" nowrap>{up5}</td>
 	 	</tr>		
 <!-- END DYNAMIC BLOCK: anak -->
 		<tr> 
-			<td align="right" colspan="2" class="label">{coname}</td>
+			<td align="right" colspan="3" class="label">{coname}</td>
 			<td align="right" class="label">Limit  {jml_mylimit}</td>
 			<td align="right" class="label" nowrap> Sisa Limit  {jml_sisa}</td>
 			<td align="right" class="label" nowrap colspan="3">Total</td>
-			<td align="right" class="label" nowrap>{jml_myamount}</td>
+			<td align="right" class="label" nowrap colspan="2">{jml_myamount}</td>
       <td>&nbsp;</td>
       <td>&nbsp;</td>
       <td>&nbsp;</td>
@@ -133,6 +139,7 @@
 			<td align="right" class="label" nowrap>{jml_up2}</td>
 			<td align="right" class="label" nowrap>{jml_up3}</td>
 			<td align="right" class="label" nowrap>{jml_up4}</td>
+			<td align="right" class="label" nowrap>{jml_up5}</td>
 		</tr>
 <!-- END DYNAMIC BLOCK: row -->
 		</tbody>
@@ -148,6 +155,7 @@
 			<td align="right" nowrap>{ttl_up2}</td>
 			<td align="right" nowrap>{ttl_up3}</td>
 			<td align="right" nowrap>{ttl_up4}</td>
+<td align="right" nowrap>{ttl_up5}</td>
 		</tr>
         </tfoot>
 	</table>	
