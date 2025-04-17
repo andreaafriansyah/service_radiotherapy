@@ -315,15 +315,10 @@ function chkform_addform(frm)
       </fieldset>
       <fieldset class="hlf">
         <div>
-          <label>{Ruang}</label>
-          <input name="room" type="text" id="room" value="{VROOM}" size="6" />
+          <label>{{Ruang}}</label>
+					{CB_PRID}
         </div>
       </fieldset>
-      <fieldset class="hlf">
-        <div>
-          <label>{Lantai}</label>
-          <input name="floor" type="text" id="floor" value="{VFLOOR}" size="6" />
-        </div>
       </fieldset>
       <fieldset class="hlf">
         <div>
@@ -357,12 +352,6 @@ function chkform_addform(frm)
           <span>
             <input type="text" name="kuota_non_jkn" id="kuota_non_jkn" value="{VKUOTA_NON_JKN}">
           </span>
-        </div>
-      </fieldset>
-      <fieldset class="hlf">
-        <div>
-          <label>{{Ruang}}</label>
-					{CB_PRID}
         </div>
       </fieldset>
       <fieldset style="display: {disp_cek_kuota}">

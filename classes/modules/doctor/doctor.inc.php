@@ -1288,6 +1288,7 @@ class Doctor extends Modules
 		$onclick = " onChange=\"window.location.replace('?mod=doctor_add_schedule2_add_nh&rnd={$rnd}&did='+ this.options[this.selectedIndex].value +'&".MYSID."');message('Please Wait...');\"";
 		$rd = $this->_get_data_department($base, 'f', '0', 't');
     $dept = $rd->getMenu2('did',$did,true,0,0," id=\"did\" class=\"textbox\" $onclick");
+	$prid = $this->get_var('prid', null, 'int');
 
     if($did == -1 ){
         $add_did = "";
@@ -1309,6 +1310,14 @@ class Doctor extends Modules
     for($i=0;$i<=24;$i++){
         $jam_sel .= "<option value=\"$i\">$i</option>";
     }
+
+	$sql_ruang = "SELECT CONCAT(a.plname, ' - ', b.prname) as nama, b.prid
+						FROM poly_lantai a
+						INNER JOIN poly_ruang b ON a.plid = b.plid
+						ORDER BY a.plname, b.prname";
+$rs_ruang = $base->dbquery($sql_ruang);
+$cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" id="prid"');
+
 
 	  $tpl->assign([
 				'TITLE' => $base->getLang('Tambah Jadwal Dokter'),
@@ -1362,6 +1371,7 @@ class Doctor extends Modules
     		'disp_cek_kuota' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pendaftaran_cek_kuota'") == 't' ? '' : 'none',
 				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
 				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
+				'CBRUANG' => $cb_ruang,
     ]);
 
 	  $this->tpl = $tpl;
@@ -1392,6 +1402,7 @@ class Doctor extends Modules
     $persen_today = $max_slot == 0 ? 0 : round(($maks_pasien_kunjungan / $max_slot) * 100,2);
     $persen_janji = $max_slot == 0 ? 0 : round(($maks_pasien_perjanjian / $max_slot) * 100,2);
     $is_vip = $this->get_var('is_vip', $rs->fields['is_vip']);
+	$prid = $this->get_var('prid', null, 'int');
 
     if(!$is_vip) $is_vip = 'f';
 

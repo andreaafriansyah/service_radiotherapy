@@ -1,0 +1,50 @@
+<!-- B: report_list_utilitas_ventilator_excel -->
+<h1>{JUDUL}</h1>
+  <table width="100%">
+    <tr>
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+        {tgl1}" 
+        &nbsp; - &nbsp; 
+        {tgl2}
+      </td>
+      <td>
+        {lantai}
+      </td>
+      <td>
+        {ruang}
+      </td>
+    </tr>
+  </table>
+
+<div class="listing">
+<div class="listwrap">
+<table width="100%">
+  <tr>
+    <th>NO</th>
+    <th>{{Jadwal Dokter}}</th>
+    <th>{{ Nama Dokter }}</th>
+    <th>{{ Lantai }}</th>
+    <th>{{ Ruangan }}</th>
+    <th>{{ Utilitas Persen }}</th>
+    <th>{{ Jumlah Pasien }}</th>
+    <th>{{ Jumlah Maksimal Pasien}}</th>
+    <th>{{ Produktivitas Persen }}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VHARI}, {VJAM_MULAI} - {VJAM_AKHIR}</td>
+    <td>{VDOKTER}</td>
+    <td>{VLANTAI}</td>
+    <td>{VRUANG}</td>
+    <td>{VUTILITAS}</td>
+    <td>{VJUMLAH_PASIEN}</td>
+    <td>{VJUMLAH_MAKS_PASIEN}</td>
+    <td>{VPRODUK_PERSEN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+</div>
+<!-- E: report_list_utilitas_ventilator_excel -->

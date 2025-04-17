@@ -26,6 +26,12 @@
 			dropdownPosition: 'below',
 		});
 	});
+
+  $(document).ready(function () {
+		$('#prid').select2({
+			dropdownPosition: 'below',
+		});
+	});
 </script>
 <script language="javascript">
 var addform;
@@ -323,7 +329,7 @@ $(document).ready(function () {
             <fieldset class="hlf">
                 <div>
                     <label>{Ruang}</label>
-                    <input name="room" type="text" id="room" value="{VROOM}" size="6" placeholder="Contoh : Ruang 1" />
+                    {CBRUANG}
                 </div>
             </fieldset>
             <fieldset class="hlf">
