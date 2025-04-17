@@ -3707,6 +3707,11 @@ class farmasi_purchasing extends modules
 
     if ($is_lab != 'f' && $is_log != 't') $title .= ' ' . $base->getLang(($is_inpatient == 't' ? 'Rawat Inap' : 'Rawat Jalan'));
 
+    $isBridgingPPGOS = false;
+    $baseURLBridgingPPGOS = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_base_url'");
+    if($baseURLBridgingPPGOS != '' && strtolower($baseURLBridgingPPGOS) != 'disable') $isBridgingPPGOS = true;
+
+
     $sql_supp = "SELECT nama_supp, coid FROM mst_supplier ORDER BY UPPER(nama_supp)";
     $rs_supp = $base->dbQuery($sql_supp);
     $cb_supp = $rs_supp->GetMenu2('coid', $coid, true, false, 0, "class='textbox' id='coid'");
@@ -3747,6 +3752,7 @@ class farmasi_purchasing extends modules
       'SID'       => MYSID,
     'VIS_INPATIENT' => $is_inpatient,
     'VIS_ASET' => $is_aset,
+    'IS_BRIDGING_PPGOS' => $isBridgingPPGOS
     ));
     
     $addsql = ($is_lab=='t')?" AND a.is_lab='t'":" AND a.is_lab<>'t' ";
@@ -3795,8 +3801,12 @@ class farmasi_purchasing extends modules
 
     if ($is_log != 't') $addsql .= " AND COALESCE(a.is_inpatient, 't') = '$is_inpatient'";
 
-    if($status_bridging == 'not_sended') $addsql .= " AND (NULLIF(a.ppgos_bridging_status,'') IS NULL OR a.ppgos_bridging_status = 'fail')";
-    if($status_bridging == 'sended') $addsql .= " AND (a.ppgos_bridging_status = 'done')";
+    if($status_bridging == 'not_sended' && $isBridgingPPGOS) $addsql .= " AND (NULLIF(a.ppgos_bridging_status,'') IS NULL OR a.ppgos_bridging_status = 'fail')";
+    if($status_bridging == 'sended' && $isBridgingPPGOS) $addsql .= " AND (a.ppgos_bridging_status = 'done')";
+
+    if($isBridgingPPGOS) {
+      $addColumn = ", a.ppgos_bridging_status";
+    }
 
     /* if($is_aset=='t'){
       $addsql .=" AND a.is_aset is true";
@@ -3888,7 +3898,7 @@ class farmasi_purchasing extends modules
 						, a.approve_name, a.approve_name_t2, a.approve_name_t3
 						, a.approve_time, a.approve_time_t2, a.approve_time_t3
 						, a.reject_name, a.reject_time
-						, a.is_approve, a.reject_at, a.kode_supp, a.ppgos_bridging_status, $max_level
+						, a.is_approve, a.reject_at, a.kode_supp, $max_level $addColumn
 					FROM spb_gudang_besar a
 						INNER JOIN spb_gudang_besar_d b ON (b.po_id=a.po_id)
 						INNER JOIN mst_barang c ON (c.kode_brg=b.kode_brg)
@@ -4024,6 +4034,7 @@ class farmasi_purchasing extends modules
         $checklist_ppgos = '';
       }
 
+      if(!$isBridgingPPGOS) $bridging = '';
       
   
 		  $tpl->assignDynamic('row',array(

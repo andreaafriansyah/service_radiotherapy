@@ -14,6 +14,11 @@
 <script type="text/javascript">
 	$(document).ready(function ()
 	  {
+
+	  		if($('.show-bridging').length > 0) $('.toolbox-ppgos').fadeIn();
+	  		if('{IS_BRIDGING_PPGOS}' == '') {
+	  			$('.filter-status-bridging, .remove-for-no-bridging').remove();
+	  		}
 	        $( "#coid" ).select2();
 	        $( "#principal" ).select2();
 
@@ -131,7 +136,7 @@
                                 </div>
                         </fieldset>
 
-            <fieldset class="fth">
+            <fieldset class="fth filter-status-bridging">
 				<div>
 					<label>{{Status Bridging (PPGOS)}}</label>
 					{VCB_PPGOS}
@@ -152,14 +157,14 @@
 
 	<!--  <div class="listing" style="font-family: arial; color: #45719D; font-size: 0.7em;"> <b><img src="images/processed.gif" border="0" /> Received &nbsp; &nbsp; <img src="images/not_processed.gif" border="0" /> Orders</b> </div> -->
 	 <!-- END DYNAMIC BLOCK: search --> 
-	<button class="btn btn-primary choosed-ppgos toolbox-ppgos">
+	<button class="btn btn-primary choosed-ppgos toolbox-ppgos" style="display: none">
 		Kirim PO Terpilih (0) Ke PPGOS
 	</button><br><br>
 	<table width="100%" class="typ1 strp">
 		<thead>
 		<tr> 
 			{B_COMENT2}
-			<th>
+			<th class="remove-for-no-bridging">
 				<input type="checkbox" class="select-all-po">
 			</th>
 			<th> No.</th>
@@ -187,7 +192,7 @@
 		<!-- BEGIN DYNAMIC BLOCK: row -->
 		<tr {HEADER}>
 			{B_COMENT2}
-			<td>{CHECKLIST_PPGOS}</td>
+			<td class="remove-for-no-bridging">{CHECKLIST_PPGOS}</td>
 			<td>{no}
 		</td>
 		
