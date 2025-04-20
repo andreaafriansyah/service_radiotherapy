@@ -2499,7 +2499,7 @@ $sql="
 
   function sub_act_adjustment($base)/*{{{*/
   { 
-  	#if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+  	if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 	$data=$this->P;
 	$kode_gk = $this->get_var('kode_gk');
     $kode_brg = $this->get_var('kode_brg');
@@ -2519,9 +2519,11 @@ $sql="
 
 	$stok_min ='';
 	 
-	$coaadj=$base->dbGetOne("SELECT coa_adjustment FROM mst_kel_brg a,mst_barang b WHERE a.kel_brg=b.kel_brg and b.kode_brg='$kode_brg'");
+	$gk = $base->db->Execute("SELECT a.dccid, b.tipe FROM mst_otoritas_d a, dept_cost_center b WHERE a.dccid = b.dccid AND a.kode_otoritas_d = ?", array($kode_gk));
+	$dccid = $gk->fields['dccid'];
+	$tipe = $gk->fields['tipe'];
+	$coaadj=$base->dbGetOne("SELECT (CASE WHEN '{$tipe}' = '1' THEN coa_adjustment ELSE coa_adjustment_non_medis END) AS coa_adjustment FROM mst_kel_brg a,mst_barang b WHERE a.kel_brg=b.kel_brg and b.kode_brg='$kode_brg'");
 	$coainv=$base->dbGetOne("SELECT a.coa_inv FROM mst_kel_brg a,mst_barang b WHERE a.kel_brg=b.kel_brg and b.kode_brg='$kode_brg'");
-	$dccid=$base->dbGetOne("SELECT a.dccid FROM mst_otoritas_d a WHERE a.kode_otoritas_d=".$kode_gk);
 	$dccid=($dccid=='')?"NULL":$dccid;
 	if($coaadj != '' && $coainv != '') // JIKA COANYA SUDAH ADA
 	{	
