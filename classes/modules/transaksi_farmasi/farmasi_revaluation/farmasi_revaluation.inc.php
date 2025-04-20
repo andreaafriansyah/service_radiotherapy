@@ -2499,7 +2499,7 @@ $sql="
 
   function sub_act_adjustment($base)/*{{{*/
   { 
-  	if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+  	// if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 	$data=$this->P;
 	$kode_gk = $this->get_var('kode_gk');
     $kode_brg = $this->get_var('kode_brg');

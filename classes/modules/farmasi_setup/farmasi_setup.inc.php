@@ -58,7 +58,8 @@ class farmasi_setup extends modules
 		'COA_ID_UNBILL'		=> $base->getLang('COA ID UNBILL'),
 		'COA_ID_COGS'		=> $base->getLang('COA ID COGS'),
 		'COA_ID_COGS_INPATIENT'		=> $base->getLang('COA ID COGS INPATIENT'),
-		'COA_ID_ADJUSTMENT'	=> $base->getLang('COA ID ADJUSTMENT'),
+		'COA_ID_ADJUSTMENT'	=> $base->getLang('COA ID ADJUSTMENT MEDIS'),
+		'COA_ID_ADJUSTMENT_NON_MEDIS'	=> $base->getLang('COA ID ADJUSTMENT NON MEDIS'),
 		'IS_COST_CENTER'	=> $base->getLang('IS COST CENTER'),
         'IS_COSIGNE'	    => $base->getLang('IS CONSIGNEE'),
 		'IS_FIXED_ASSET'	    => $base->getLang('IS FIXED ASSET'),
@@ -444,6 +445,7 @@ class farmasi_setup extends modules
           $comb_adjustment = $comb_adjustment->getMenu2('adjustment',$rs->fields['idadjustment'],true,0,true,'class="textbox" id="coaid_adjustment"'.$disabled[6]);
         } 						
 
+				$comb_adjustment_non_medis->moveFirst();
 				if ($disabled[11])
 				{ 
 					$comb_adjustment_non_medis = $comb_adjustment_non_medis->getMenu2('null',$rs->fields['idadjustment_non_medis'],true,0,true,'class="textbox" id="coaid_adjustment_non_medis"'.$disabled[11]);
@@ -667,7 +669,8 @@ class farmasi_setup extends modules
 			'COA_COGS_INPATIENT' => $base->getLang('COA COGS INPATIENT'),
 		    'KATEGORI'			=>$base->getLang('KATEGORI'),
 			'COA_ID_COGS'		=> $base->getLang('COA COGS OUTPATIENT'),
-			'COA_ID_ADJUSTMENT'	=> $base->getLang('COA ADJUSTMENT'),
+			'COA_ID_ADJUSTMENT'	=> $base->getLang('COA ADJUSTMENT MEDIS'),
+			'COA_ID_ADJUSTMENT_NON_MEDIS'	=> $base->getLang('COA ADJUSTMENT NON MEDIS'),
 			'IS_COST_CENTER'	=> $base->getLang('IS COST CENTER'),
 			'SIMPAN'			=> $base->getLang('Simpan'),
 			'BATAL'				=> $base->getLang('Batal'),
