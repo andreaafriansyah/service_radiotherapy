@@ -49,6 +49,9 @@ class laboratory extends Modules
 	$base->getLang('Pesan Baru') => array('pesan_baru.png','?mod=laboratory_order&is_lab=t&is_inp=f&is_bebas=f&' . MYSID),
 	$base->getLang('Isi Hasil') => array('isi_hasil.png','?mod=laboratory_list_order&' . MYSID),
 	$base->getLang('Cari Hasil') => array('cari_hasil.png','?mod=laboratory_list_order_search&' . MYSID),
+		$base->getLang('Dashboard TATLAB') => array('setup.png', array(
+			$base->getLang('Dashboard TATLAB').":onclick=popFullScreen2('plasma.php?mod=dashboard_tatlab&drf=p');" => '#', // dashboard_koneksi
+		)),
 	//$base->getlang('Template Hasil') => array('reference.png','?mod=reff_laboratory&cmd=formula_list&tipe=lab&' . MYSID),
 	$base->getlang('Laporan') => array('laporan.png',array( //'?mod=lap_n&' . MYSID),
 		$base->getLang('Pemeriksaan') => array('setup.png', array(
@@ -8812,6 +8815,21 @@ function sub_patient_inside_lab($base)/*{{{*/
       $base->db->commitTrans();
       die(json_encode(array('success'=>true, 'msg'=>'Proses Perubahan Status Kirim Ke Pasien Berhasil')));
     }
+
+		function sub_dashboard_tatlab ($base) /*{{{*/
+		{
+			$tpl = $base->_get_tpl('dashboard_tatlab.html');
+			$d = new dateparse;
+
+			$tpl->assign(array(
+				'nama_plasma' => 'Laboratorium Patologi Klinik',
+				'ipnodejs' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'"),
+				'VRTEXT' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid eos saepe voluptatibus. Repudiandae laboriosam quod veritatis, alias tempore rerum ipsum hic, ut corrupti asperiores fugiat ipsam. Laboriosam ab blanditiis debitis.',
+				'VNOW' => $d->dayname[date('w')].', '.date('d').' '.$d->monthnamelong[date('n')].' '.date('Y'),
+			));
+
+			$this->tpl = $tpl;
+		} /*}}}*/
 
 }
 ?>
