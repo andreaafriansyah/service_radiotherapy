@@ -185,12 +185,30 @@ class privy
 
 	public function check_user($user_id)
 	{
+		$body_arr = explode('|', $user_id);
+		switch($body_arr[0]) {
+			case 'reference_number':
+				return $this->check_user_by_refnum($body_arr[1], $body_arr[2]);
+				break;
+			case 'privy_id':
+				return $this->check_user_by_privy_id($body_arr[1], $body_arr[2]);
+				break;
+			default:
+				return array(
+					'status'=>'error',
+					'msg'=> 'Invalid check user type'
+				);
+				break;
+		}
+	}
+
+	public function check_user_by_refnum($reference_number, $register_token)
+	{
 		$curl = curl_init();
 
-		$body_arr = explode('|', $user_id);
 		$data = array(
-			'reference_number' => $body_arr[0],
-			'register_token' => $body_arr[1],
+			'reference_number' => $reference_number,
+			'register_token' => $register_token,
 			'channel_id' => $this->cfg->esign_channel_id,
 		);
 
@@ -218,6 +236,51 @@ class privy
 
 		$ret = json_decode($response);
 		if ($httpCode !== 201) return
+			array(
+				'status'=>'error',
+				// 'debug' => print_r($this->curl_options, true),
+				'msg'=> $ret
+			);
+
+		curl_close($curl);
+		return array(
+			'status'=>'ok',
+			// 'debug' => $response,
+			'data' => $ret
+		);
+	}
+
+	public function check_user_by_privy_id($nik, $privy_id)
+	{
+		$curl = curl_init();
+
+		$data = array(
+			'nik' => $nik,
+			'privy_id' => $privy_id,
+		);
+
+		$this->curl_options[CURLOPT_URL] = $this->cfg->esign_api_url_secondary . '/ex/v1/identity/check';
+		$this->curl_options[CURLOPT_HTTPHEADER] = array(
+			'Content-Type: application/json',
+			'Authorization: Basic ' . base64_encode($this->cfg->esign_key_secondary.':'.$this->cfg->esign_secret_secondary),
+			'Accept: application/json',
+			'Merchant-Key: '.$this->cfg->esign_merchant_key,
+		);
+		$this->curl_options[CURLOPT_POSTFIELDS] = json_encode($data);
+
+		curl_setopt_array($curl, $this->curl_options);
+
+		$response = curl_exec($curl);
+		$httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+		if ($response === false) return
+			array(
+				'status'=>'error',
+				// 'debug' => print_r($this->curl_options, true),
+				'msg'=> curl_error($curl)
+			);
+
+		$ret = json_decode($response);
+		if ($httpCode !== 200 || !$ret->data->matched) return
 			array(
 				'status'=>'error',
 				// 'debug' => print_r($this->curl_options, true),
