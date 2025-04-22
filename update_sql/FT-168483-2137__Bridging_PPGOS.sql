@@ -4,8 +4,8 @@ INSERT INTO "public"."configs_rs" ("confname", "data", "description", "data_type
 INSERT INTO "public"."configs_rs" ("confname", "data", "description", "data_type", "is_editable", "cgid", "is_show", "tipe_config") VALUES ('ppgos_auth_username', 'STMD', '[PPGOS Bridging] Username API', 'text', 't', 10, 't', NULL);
 INSERT INTO "public"."configs_rs" ("confname", "data", "description", "data_type", "is_editable", "cgid", "is_show", "tipe_config") VALUES ('ppgos_auth_password', 'P@ssAp1STMD', '[PPGOS Bridging] Password API', 'text', 't', 10, 't', NULL);
 INSERT INTO "public"."configs_rs" ("confname", "data", "description", "data_type", "is_editable", "cgid", "is_show", "tipe_config") VALUES ('ppgos_business_group', 'STMD', '[PPGOS Bridging] Business Group', 'text', 't', 10, 't', NULL);
-INSERT INTO "public"."configs_rs" ("confname", "data", "description", "data_type", "is_editable", "cgid", "is_show", "tipe_config") VALUES ('ppgos_base_url', 'https://e-hospital_devapi.sohoglobalhealth.com', '[PPGOS Bridging] BASE URL API', 'text', 't', 10, 't', NULL);
-INSERT INTO "public"."configs_rs" ("confname", "data", "description", "data_type", "is_editable", "cgid", "is_show", "tipe_config") VALUES ('ppgos_supplier_code', 'zhrC,G3IS', '[PPGOS Bridging] Kode Supplier Yang Bridging', 'text (pisah dengan koma)', 't', 10, 't', NULL);
+INSERT INTO "public"."configs_rs" ("confname", "data", "description", "data_type", "is_editable", "cgid", "is_show", "tipe_config") VALUES ('ppgos_base_url', '', '[PPGOS Bridging] BASE URL API', 'text', 't', 10, 't', NULL);
+INSERT INTO "public"."configs_rs" ("confname", "data", "description", "data_type", "is_editable", "cgid", "is_show", "tipe_config") VALUES ('ppgos_supplier_code', '', '[PPGOS Bridging] Kode Supplier Yang Bridging', 'text (pisah dengan koma)', 't', 10, 't', NULL);
 INSERT INTO "public"."configs_rs" ("confname", "data", "description", "data_type", "is_editable", "cgid", "is_show", "tipe_config") VALUES ('ppgos_link_convertpdf', 'http://localhost:8302', '[PPGOS Bridging] Link Untuk Konversi PDF', 'text (tanpa garis miring diakhir)', 't', 10, 't', NULL);
 
 CREATE TABLE api_bridging_logs (
