@@ -2588,7 +2588,7 @@ class Report_rl_63 extends Modules
                                         (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) <= 48 then 't' else 'f' end) as mati_kurang_48_perempuan,
                                         (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_perempuan,
                                         DATE_PART('day', AGE(coalesce(discharge_date,'now()'), reg_date)) AS lama_rawat,
-                                        DATE_PART('day', AGE('now()', reg_date)) AS hari_rawat,
+                                        (NOW()::date - reg_date::date) AS hari_rawat,
                                         i.data_name as kelas_layanan
                                 from patient_bed_usage a 
                                 join regpatient b on b.regpid = a.regpid 
@@ -2613,7 +2613,7 @@ class Report_rl_63 extends Modules
                                       (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) <= 48 then 't' else 'f' end) as mati_kurang_48_perempuan,
                                       (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_perempuan,
                                       DATE_PART('day', AGE(coalesce(discharge_date,'now()'), reg_date)) AS lama_rawat,
-                                      DATE_PART('day', AGE('now()', reg_date)) AS hari_rawat,
+                                      (NOW()::date - reg_date::date) AS hari_rawat,
                                       i.data_name as kelas_layanan
                                 from hotel_bed a
                                 join regpatient b on b.current_bed_nr = a.hbid
@@ -2704,7 +2704,7 @@ class Report_rl_63 extends Modules
                     $lama_rawat += $data['lama_rawat'];
                   // }
 
-                  $hari_rawat += $data['hari_rawat']+1;
+                  $hari_rawat += $data['hari_rawat'];
 
                   if($data['kelas_layanan'] == 'VVIP'){
                     $hari_rawat_vvip += $data['hari_rawat']+1;
