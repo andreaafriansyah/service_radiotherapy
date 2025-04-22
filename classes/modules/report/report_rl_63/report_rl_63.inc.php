@@ -2707,27 +2707,27 @@ class Report_rl_63 extends Modules
                   $hari_rawat += $data['hari_rawat'];
 
                   if($data['kelas_layanan'] == 'VVIP'){
-                    $hari_rawat_vvip += $data['hari_rawat']+1;
+                    $hari_rawat_vvip += $data['hari_rawat'];
                   }
 
                   if($data['kelas_layanan'] == 'VIP'){
-                    $hari_rawat_vip += $data['hari_rawat']+1;
+                    $hari_rawat_vip += $data['hari_rawat'];
                   }
 
                   if($data['kelas_layanan'] == 'I'){
-                    $hari_rawat_i += $data['hari_rawat']+1;
+                    $hari_rawat_i += $data['hari_rawat'];
                   }
 
                   if($data['kelas_layanan'] == 'II'){
-                    $hari_rawat_ii += $data['hari_rawat']+1;
+                    $hari_rawat_ii += $data['hari_rawat'];
                   }
 
                   if($data['kelas_layanan'] == 'III'){
-                    $hari_rawat_iii += $data['hari_rawat']+1;
+                    $hari_rawat_iii += $data['hari_rawat'];
                   }
 
                   if($data['kelas_layanan'] == 'Kelas Khusus'){
-                    $hari_rawat_khusus += $data['hari_rawat']+1;
+                    $hari_rawat_khusus += $data['hari_rawat'];
                   }
                 }
 
