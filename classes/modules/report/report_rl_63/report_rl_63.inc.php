@@ -3915,7 +3915,7 @@ class Report_rl_63 extends Modules
         $table[$table_key]['rujukan_rs']++;
       }
 
-      if ($data['referrer_dr'] == 'Dari Luar' && !in_array($data['rdid'], [1,3])) {
+      if ($data['referrer_dr'] == 'Faskes BPJS' || !in_array($data['rdid'], [1,3])) {
         $table[$table_key]['rujukan_lain']++;
       }
       // END rujukan masuk diterima dari
