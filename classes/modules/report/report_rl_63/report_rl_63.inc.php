@@ -252,6 +252,8 @@ class Report_rl_63 extends Modules
           $end_date = "$year-12-31";
       }
 
+      $jml_hari_periode = (($end_date - $start_date) / 86400) + 1;
+
       $dp = new dateparse;
 
       //ini sesuai juknis
@@ -287,112 +289,72 @@ class Report_rl_63 extends Modules
       $no = 1;
       $totBor = $totLos = $totBto = $totToi = $totNdr = $totGdr = 0;
       $count = count($jenpel);
-
       foreach ($jenpel as $key => $hrid) {
-          $lamaRawat = $base->dbGetOne("SELECT SUM(CASE WHEN (DATE(a.exit_date) - DATE(a.start_date)) = 0 THEN 1 ELSE (DATE(a.exit_date) - DATE(a.start_date)) END)
-                                        FROM patient_bed_usage a, regpatient b, hotel_bed c, hotel_room d, hotel_nurse_station e
-                                        WHERE date(a.exit_date) >= '$start_date' and date(a.exit_date) < '$end_date' and
-                                                b.regpid=a.regpid 
-                                                AND a.hbid=c.hbid AND c.hrid=d.hrid AND 
-                                                e.hnsid=d.hnsid and d.hrid IN ($hrid)");		
-          if($lamaRawat=='') $lamaRawat =0;
-
           $totalBed = $base->dbGetOne("select count(a.hbid) 
                                       from hotel_room d,hotel_bed a 
                                       where d.hrid=a.hrid AND a.hrid IN ($hrid)");
 
-          $end_of_the_day = mktime(0, 0, 0, $month ? $month + 1 : 1, 0, $year);
-          $intervalDay = 0;
-          $jmlPasien = $jmlPasienKeluar = $jmlPasienKeluarHidup = $jmlPasienMatiKurang48 = $jmlPasienMatiLebih48 = 0;
+          $data = $base->dbQuery("SELECT SUM(x.lama_rawat) as lama_rawat
+                                    ,SUM(x.hari_rawat) as hari_rawat
+                                    ,SUM(x.jml_pasien_keluar_hidupmati) as pasien_keluar_hidupmati
+                                    ,SUM(x.jml_pasien_mati_lebih48) as pasien_mati_lebih48
+                                    ,SUM(x.jml_pasien_mati) as pasien_mati
+                                  from (
+                                    select a.regpid,a.start_date,a.exit_date,
+                                      date(a.exit_date) - date(a.start_date) as lama_rawat,
+                                      (a.exit_date::date - a.start_date::date)+1 as hari_rawat,
+                                      sum(case when b.is_discharged is true and b.reg_status <> 'dead' then 1 else 0 end) as jml_pasien_keluar_hidupmati,
+                                      SUM(CASE WHEN b.reg_status = 'dead' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 THEN 1 ELSE 0 END) as jml_pasien_mati_lebih48,
+                                      sum(case when b.reg_status = 'dead' then 1 else 0 end) as jml_pasien_mati
+                                    from patient_bed_usage a
+                                    inner join regpatient b on b.regpid = a.regpid 
+                                    inner join hotel_bed c on c.hbid = b.current_bed_nr 
+                                    inner join hotel_room d on d.hrid = c.hrid 
+                                    where date(a.exit_date) between '".$start_date."' and '".$end_date."' AND 
+                                    d.hrid in ($hrid)
+                                    group by a.regpid,a.start_date,a.exit_date
+                                    ) x");
 
-          $SDate = $month ? "$year-" . str_pad($month, 2, '0', STR_PAD_LEFT) . "-01" : "$year-01-01";
-          $EDate = $month ? date("Y-m-t", strtotime($SDate)) : "$year-12-31";
+          $lama_rawat = $data->fields['lama_rawat'];
+          $hari_rawat = $data->fields['hari_rawat'];
+          $pasien_keluar_hidupmati = $data->fields['pasien_keluar_hidupmati'];
+          $pasien_mati_lebih48 = $data->fields['pasien_mati_lebih48'];
+          $pasien_mati = $data->fields['pasien_mati'];
 
-          while (true) {
-              $theDay = date('Y-m-d', strtotime("$SDate +$intervalDay days"));
-              // Berhenti jika tanggal melebihi akhir bulan/tahun
-              if ($theDay > $EDate) {
-                  break;
-              }
+          $BOR = ($totalBed * $jml_hari_periode) > 0 ? ($hari_rawat / ($totalBed * $jml_hari_periode)) * 100 : 0;
+          $LOS = $pasien_keluar_hidupmati > 0 ? ($lama_rawat / $pasien_keluar_hidupmati) : 0;
+          $BTO = $totalBed > 0 ? ($pasien_keluar_hidupmati / $totalBed) : 0;
+          $TOI = $pasien_keluar_hidupmati > 0 ? ((($totalBed * $jml_hari_periode) - $hari_rawat) / $pasien_keluar_hidupmati) : 0;
+          $NDR = $pasien_keluar_hidupmati > 0 ? ($pasien_mati_lebih48 / $pasien_keluar_hidupmati) * 1000 : 0;
+          $GDR = $pasien_keluar_hidupmati > 0 ? ($pasien_mati / $pasien_keluar_hidupmati) * 1000 : 0;
 
-              $sql = "SELECT 
-                          SUM(CASE WHEN DATE(a.reg_date) < '$theDay' AND DATE(a.discharge_date) > '$theDay' THEN 1 ELSE 0 END) AS jmlPasienLamaPerDay,
-                          SUM(CASE WHEN DATE(a.reg_date) = '$theDay' THEN 1 ELSE 0 END) AS jmlPasienMasukPerDay,
-                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND (a.reg_status <> 'dead' OR a.reg_status IS NULL) THEN 1 ELSE 0 END) AS jmlPasienKeluarHidup,
-                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND a.reg_status = 'dead' AND 
-                                  (DATE_PART('day', AGE(DATE(a.discharge_date), DATE(a.reg_date))) * 24 + 
-                                    DATE_PART('hour', AGE(a.discharge_date, a.reg_date))) <= 48 THEN 1 ELSE 0 END) AS jmlPasienMatiKurang48,
-                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND a.reg_status = 'dead' AND 
-                                  (DATE_PART('day', AGE(DATE(a.discharge_date), DATE(a.reg_date))) * 24 + 
-                                    DATE_PART('hour', AGE(a.discharge_date, a.reg_date))) > 48 THEN 1 ELSE 0 END) AS jmlPasienMatiLebih48
-                      FROM regpatient a
-                      JOIN hotel_bed b ON a.current_bed_nr = b.hbid
-                      JOIN hotel_room c ON b.hrid = c.hrid
-                      WHERE a.is_inpatient = true AND c.hrid IN ($hrid)";
+          $BOR = number_format($BOR, 2);
+          $LOS = number_format($LOS, 2);
+          $BTO = number_format($BTO, 2);
+          $TOI = number_format($TOI, 2);
+          $NDR = number_format($NDR, 2);
+          $GDR = number_format($GDR, 2);
 
-              if (!$month) {
-                  $sql .= " AND DATE(a.reg_date) >= '$SDate' AND DATE(a.discharge_date) <= '$EDate'";
-              } else {
-                  $sql .= " AND '$theDay' BETWEEN DATE(a.reg_date) AND DATE(a.discharge_date)";
-              }
-
-              $rs = $base->dbQuery($sql);
-
-              $jmlPasienLamaPerDay     = intval($rs->fields['jmlpasienlamaperday']); 
-              $jmlPasienMasukPerDay    = intval($rs->fields['jmlpasienmasukperday']); 
-              $jmlKeluarHidupPerDay    = intval($rs->fields['jmlpasienkeluarhidup']); 
-              $jmlMatiKurang48PerDay   = intval($rs->fields['jmlpasienmatikurang48']); 
-              $jmlMatiLebih48PerDay    = intval($rs->fields['jmlpasienmatilebih48']); 
-
-              // Jumlah total pasien
-              $jmlPasien += $jmlPasienLamaPerDay + $jmlPasienMasukPerDay;
-
-              // Akumulasi total keluar
-              $jmlPasienKeluarHidup  += $jmlKeluarHidupPerDay;
-              $jmlPasienMatiKurang48 += $jmlMatiKurang48PerDay;
-              $jmlPasienMatiLebih48  += $jmlMatiLebih48PerDay;
-
-              $intervalDay++;
-          }
-          $hariRawat = $jmlPasien - $jmlPasienKeluar;
-          $pasien_out = $jmlPasienKeluarHidup + $jmlPasienMatiKurang48 + $jmlPasienMatiLebih48;
-
-	  # BOR
-          $BOR = ($totalBed == 0 || $hariRawat == 0) ? 0 : round((($hariRawat / ($totalBed * $intervalDay)) * 100), 2);
-          $totBor += $BOR;
-
-          # LOS
-          $LOS = ($pasien_out != 0) ? round(($lamaRawat / $pasien_out), 2) : 0;
-          $totLos += $LOS;
-
-          # BTO
-          $BTO = ($totalBed != 0) ? round($pasien_out / $totalBed, 2) : 0;
-          $totBto += $BTO;
-
-          # TOI
-          $TOI = ($pasien_out != 0) ? round((($totalBed * $intervalDay) - $hariRawat) / $pasien_out, 2) : 0;
-          $totToi += $TOI;
-
-          # NDR
-          $NDR = ($jmlPasienMatiLebih48 == 0 || $pasien_out == 0) ? 0 : round($jmlPasienMatiLebih48 / $pasien_out, 2);
-          $totNdr += $NDR;
-
-          # GDR
-          $GDR = ($jmlPasienMatiLebih48 == 0 || $pasien_out == 0 || $jmlPasienMatiKurang48 == 0) ? 0 : round(($jmlPasienMatiLebih48 + $jmlPasienMatiKurang48) / $pasien_out, 2);
-          $totGdr += $GDR;
           
           $tr .= '<tr>
                       <td align="center">'.$no++.'</td>
                       <td>'.$key.'</td>
-                      <td align="center">'.$BOR.'</td>
-                      <td align="center">'.$LOS.'</td>
-                      <td align="center">'.$BTO.'</td>
-                      <td align="center">'.$TOI.'</td>
-                      <td align="center">'.$NDR.'</td>
-                      <td align="center">'.$GDR.'</td>
+                      <td align="center">'.$BOR.' % </td>
+                      <td align="center">'.$LOS.' % </td>
+                      <td align="center">'.$BTO.' % </td>
+                      <td align="center">'.$TOI.' % </td>
+                      <td align="center">'.$NDR.' % </td>
+                      <td align="center">'.$GDR.' % </td>
                   </tr>';
-      }
 
+          $totBor += $BOR;
+          $totLos += $LOS;
+          $totBto += $BTO;
+          $totToi += $TOI;
+          $totNdr += $NDR;
+          $totGdr += $GDR;
+
+      }
       $avgBor = $totBor / $count;
       $avgLos = $totLos / $count;
       $avgBto = $totBto / $count;
