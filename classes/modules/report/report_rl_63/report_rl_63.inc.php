@@ -232,7 +232,7 @@ class Report_rl_63 extends Modules
 
   function sub_indikator_pelayanan($base)
   {
-      //$base->db->debug=true;
+      // $base->db->debug=true;
       $xls = $this->get_var('xls','','txt');
       if($xls == 't'){
         header('content-type: application/vnd.ms-excel');
@@ -302,47 +302,56 @@ class Report_rl_63 extends Modules
                                       where d.hrid=a.hrid AND a.hrid IN ($hrid)");
 
           $end_of_the_day = mktime(0, 0, 0, $month ? $month + 1 : 1, 0, $year);
-          $intervalDay = $next_of_the_day = $jmlPasien = $jmlPasienKeluar = $jmlPasienKeluarHidup = $jmlPasienMatiKurang48 = $jmlPasienMatiLebih48 = 0;
-          $SDate = $month ? "$year-$month-01" : "$year-01-01";
+          $intervalDay = 0;
+          $jmlPasien = $jmlPasienKeluar = $jmlPasienKeluarHidup = $jmlPasienMatiKurang48 = $jmlPasienMatiLebih48 = 0;
+
+          $SDate = $month ? "$year-" . str_pad($month, 2, '0', STR_PAD_LEFT) . "-01" : "$year-01-01";
           $EDate = $month ? date("Y-m-t", strtotime($SDate)) : "$year-12-31";
-          while($next_of_the_day < $end_of_the_day) {			
-              $next_of_the_day = mktime(0, 0, 0, $month ? $month : 1, 1 + $intervalDay, $year);
-              $theDay	= date('Y-m-d', $next_of_the_day);
-          
+
+          while (true) {
+              $theDay = date('Y-m-d', strtotime("$SDate +$intervalDay days"));
+              // Berhenti jika tanggal melebihi akhir bulan/tahun
+              if ($theDay > $EDate) {
+                  break;
+              }
+
               $sql = "SELECT 
                           SUM(CASE WHEN DATE(a.reg_date) < '$theDay' AND DATE(a.discharge_date) > '$theDay' THEN 1 ELSE 0 END) AS jmlPasienLamaPerDay,
-                          SUM(CASE WHEN DATE(a.reg_date) >= '$theDay' AND DATE(a.discharge_date) < '$theDay' THEN 1 ELSE 0 END) AS jmlPasienMasukPerDay,
+                          SUM(CASE WHEN DATE(a.reg_date) = '$theDay' THEN 1 ELSE 0 END) AS jmlPasienMasukPerDay,
                           SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND (a.reg_status <> 'dead' OR a.reg_status IS NULL) THEN 1 ELSE 0 END) AS jmlPasienKeluarHidup,
-                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND a.reg_status = 'dead' AND (DATE_PART('day', AGE(DATE(a.discharge_date), DATE(a.reg_date))) * 24 + DATE_PART('hour', AGE(a.discharge_date, a.reg_date))) <= 48 THEN 1 ELSE 0 END) AS jmlPasienMatiKurang48,
-                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND a.reg_status = 'dead' AND (DATE_PART('day', AGE(DATE(a.discharge_date), DATE(a.reg_date))) * 24 + DATE_PART('hour', AGE(a.discharge_date, a.reg_date))) > 48 THEN 1 ELSE 0 END) AS jmlPasienMatiLebih48
+                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND a.reg_status = 'dead' AND 
+                                  (DATE_PART('day', AGE(DATE(a.discharge_date), DATE(a.reg_date))) * 24 + 
+                                    DATE_PART('hour', AGE(a.discharge_date, a.reg_date))) <= 48 THEN 1 ELSE 0 END) AS jmlPasienMatiKurang48,
+                          SUM(CASE WHEN DATE(a.discharge_date) = '$theDay' AND a.reg_status = 'dead' AND 
+                                  (DATE_PART('day', AGE(DATE(a.discharge_date), DATE(a.reg_date))) * 24 + 
+                                    DATE_PART('hour', AGE(a.discharge_date, a.reg_date))) > 48 THEN 1 ELSE 0 END) AS jmlPasienMatiLebih48
                       FROM regpatient a
                       JOIN hotel_bed b ON a.current_bed_nr = b.hbid
                       JOIN hotel_room c ON b.hrid = c.hrid
                       WHERE a.is_inpatient = true AND c.hrid IN ($hrid)";
+
               if (!$month) {
-                $sql .= " AND DATE(a.reg_date) >= '$SDate' AND DATE(a.discharge_date) <= '$EDate'";
-              }else{
-                $sql .= " AND '$theDay' BETWEEN DATE(a.reg_date) AND DATE(a.discharge_date)";
+                  $sql .= " AND DATE(a.reg_date) >= '$SDate' AND DATE(a.discharge_date) <= '$EDate'";
+              } else {
+                  $sql .= " AND '$theDay' BETWEEN DATE(a.reg_date) AND DATE(a.discharge_date)";
               }
+
               $rs = $base->dbQuery($sql);
-          
-              $jmlPasienLamaPerDay = $rs->fields['jmlpasienlamaperday']; 
-		$jmlPasienMasukPerDay = $rs->fields['jmlpasienmasukperday']; 
-		$jmlPasienKeluarHidup = $rs->fields['jmlpasienkeluarhidup']; 
-		$jmlPasienMatiKurang48 = $rs->fields['jmlpasienmatikurang48']; 
-		$jmlPasienMatiLebih48 = $rs->fields['jmlpasienmatilebih48'];          
-              # JUMLAH PASIEN
-              $jmlPasien += (intval($jmlPasienLamaPerDay) + intval($jmlPasienMasukPerDay));
-          
-              # PASIEN KELUAR HIDUP-HIDUP
-              $jmlPasienKeluarHidup += $jmlPasienKeluarHidup;
-          
-              # PASIEN KELUAR MATI KURANG SAMADENGAN DARI 48 JAM
-              $jmlPasienMatiKurang48 += $jmlPasienMatiKurang48;
-          
-              # PASIEN KELUAR MATI LEBIH DARI 48 JAM
-              $jmlPasienMatiLebih48 += $jmlPasienMatiLebih48;
-          
+
+              $jmlPasienLamaPerDay     = intval($rs->fields['jmlpasienlamaperday']); 
+              $jmlPasienMasukPerDay    = intval($rs->fields['jmlpasienmasukperday']); 
+              $jmlKeluarHidupPerDay    = intval($rs->fields['jmlpasienkeluarhidup']); 
+              $jmlMatiKurang48PerDay   = intval($rs->fields['jmlpasienmatikurang48']); 
+              $jmlMatiLebih48PerDay    = intval($rs->fields['jmlpasienmatilebih48']); 
+
+              // Jumlah total pasien
+              $jmlPasien += $jmlPasienLamaPerDay + $jmlPasienMasukPerDay;
+
+              // Akumulasi total keluar
+              $jmlPasienKeluarHidup  += $jmlKeluarHidupPerDay;
+              $jmlPasienMatiKurang48 += $jmlMatiKurang48PerDay;
+              $jmlPasienMatiLebih48  += $jmlMatiLebih48PerDay;
+
               $intervalDay++;
           }
           $hariRawat = $jmlPasien - $jmlPasienKeluar;
