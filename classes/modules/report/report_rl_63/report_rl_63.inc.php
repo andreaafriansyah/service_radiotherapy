@@ -2552,7 +2552,7 @@ class Report_rl_63 extends Modules
     $month = $this->get_var('month', date('m'), 'int');
     $year = $this->get_var('year', date('Y'), 'int');
     
-    $tglAwal = $year . '-' . $month . '-01';
+    $tglAwal = $year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '-01';
     $tglAkhir = date('Y-m-t', strtotime($tglAwal));
 
     $dp = new dateparse;
