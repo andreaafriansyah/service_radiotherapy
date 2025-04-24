@@ -173,10 +173,13 @@ class icd extends nurse
                                         'Diagnosa'=>$base->getlang('Diagnosa'),
                                         'Anda_Yakin_akan_menghapus_Data_ICD_9'=>$base->getlang('anda yakin akan menghapus data ICD dengan kode'),
                                         'Pencarian Dengan Kode' => $base->getLang('Pencarian Dengan Kode ICD'),
-                                        'VKODE' => $this->get_var('kode'),
+                                        'VKODE' => $this->get_var('kode', '', 'txt'),
+                                        'aktif' => $this->get_var('is_aktif', 't', 'txt') == 't' ? 'checked' : '',
+                                        'nonaktif' => $this->get_var('is_aktif', 't', 'txt') == 't' ? '' : 'checked',
                                         ));
-                $key = strtolower($this->get_var('key'));
-                $is_dig = $this->get_var('is_dig');
+                $key = strtolower($this->get_var('key', '', 'txt'));
+                $is_dig = $this->get_var('is_dig', '', 'txt');
+                $is_aktif = $this->get_var('is_aktif', 't', 'txt');
 
                 $kode = strtoupper($this->get_var('kode'));
 
@@ -205,9 +208,9 @@ class icd extends nurse
                             LEFT JOIN icd9 b ON (a.aui = b.paui)
                             WHERE 1=1 AND (b.paui IS NULL OR b.paui = '') AND substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')";   */                         
             
-                $sql = "SELECT a.code,a.str FROM icd9_rel a
+                $sql = "SELECT a.code,a.str,a.is_aktif FROM icd9_rel a
                             LEFT JOIN icd9 b ON (a.aui = b.paui)
-                            WHERE 1=1 AND (b.paui IS NULL OR b.paui = '')";     
+                            WHERE 1=1 AND (b.paui IS NULL OR b.paui = '') AND a.icd9_2010 = 't'";     
 
                 //$sql .= $sqlsearch;
                 if($this->get_var('by')==0) $sql .= ""; // all
@@ -221,7 +224,13 @@ class icd extends nurse
                 $sql .=" AND (UPPER(a.code) LIKE '%%{$kode}%%')";
                 }
 
-                $sql .= " GROUP BY a.code,a.str ORDER BY a.code";
+				if($is_aktif == 't'){
+					$sql .= "AND a.is_aktif = 't'";
+				}else{
+					$sql .= "AND a.is_aktif = 'f'";
+				}
+
+                $sql .= " GROUP BY a.code,a.str,a.is_aktif ORDER BY a.code";
 
                 $rss= $base->db->Execute($sql);
                 $count_row= $rss->RecordCount();
@@ -284,6 +293,7 @@ class icd extends nurse
                         $max=$rs->fields['icdid'];
                         $tpl->assignDynamic('row1',array(
                                 'SID'           => MYSID,
+								'bgnonaktif'	=> $rs->fields['is_aktif'] == 't' ? '' : '#FFCBCB', 
                                 'BGCOLOR'       => $bgcolor,
                                 'VKODE_ICD'     => $kode,
                                 'VKODE_ICD_ORG' => $rs->fields['kode'],
@@ -331,14 +341,16 @@ class icd extends nurse
                                                 'ERROR'=>$this->get_var('error'),
                                                 'AKSI'  =>      'edit&kode='.$rs->fields('code'),
                                                 'DIAG'  =>      $diag,
-                        			'VCHECKED'  =>$checkd,
+												'VCHECKED'  =>$checkd,
                                                 'BUTTON'        =>      $base->getLang('Update'),
                                                 'KODE_ICD'=>    $base->getLang('KODE ICD'),
                                                 'Nama_ICD'=>    $base->getLang('Nama ICD'),
                                                 'Diagnosa'=>    $base->getLang('Diagnosa'),
                                                 'Kode_Diagnosa'=>       $base->getLang('Kode Diagnosa'),
                                                 'Nama_Diagnosa'=>       $base->getLang('Nama Diagnosa'),
-                                                'Batal'=>       $base->getLang('Batal')
+                                                'Batal'=>       $base->getLang('Batal'),
+                                                'aktif'    =>  $rs->fields('is_aktif') == 't' ? 'checked' : '',
+                                                'nonaktif'    =>  $rs->fields('is_aktif') == 't' ? '' : 'checked',
                                                 ));
 
                         $this->tpl = $tpl;
@@ -384,13 +396,14 @@ class icd extends nurse
                         }
                 */
 
-                $rec['str'] = $this->get_var('nama');
-                $rec['code'] = $this->get_var('kode');
+                $rec['str'] = $this->get_var('nama', '', 'txt');
+                $rec['code'] = $this->get_var('kode', '', 'txt');
+                $rec['is_aktif'] = $this->get_var('is_aktif', 't', 'txt');
                
                 if ($this->get_var('aksi')=='edit')
                 {
                                 //update
-                        $sql = "select * from icd9_rel where code='".$this->get_var('kode')."' ";
+                        $sql = "select * from icd9_rel where code='".$this->get_var('kode', '', 'txt')."' and icd9_2010 = 't'";
                         $rs = $base->dbQuery($sql);
 
                         if($rs->fields['aui']=="        ")
@@ -421,6 +434,7 @@ class icd extends nurse
 			$rec['tty'] = '';
 			$rec['srl'] = '';
 			$rec['suppress'] = '';
+			$rec['icd9_2010'] = 't';
                        $sql = "select * from icd9_rel where 1=2";
                         $rs = $base->dbQuery($sql);
                         //$sql = "INSERT INTO icd10(kode,nama) VALUES('{$kode}','{$nama}')";
@@ -432,10 +446,10 @@ class icd extends nurse
                 {
                         $icdid = $this->get_var('icdid');
                         //delete
-                        $sql = "DELETE FROM icd9_rel WHERE code = '".$this->get_var('kode')."' ";
+                        $sql = "DELETE FROM icd9_rel WHERE code = '".$this->get_var('kode', '', 'txt')."' AND icd9_2010 = 't'";
                         $rs = $base->dbquery($sql);
 
-                        die("<script language='javascript'>alert('Data telah dihapus');window.location.replace('?row=".$this->get_var('row')."&mod=icd_assign_9&".SID."');window.close();</script>");
+                        die("<script language='javascript'>alert('Data telah dihapus');window.location.replace('?row=".$this->get_var('row', '', 'txt')."&mod=icd_assign_9&".SID."');</script>");
                 }
         }/*}}}*/
 
