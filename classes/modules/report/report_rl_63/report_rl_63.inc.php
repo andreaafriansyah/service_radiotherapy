@@ -2587,9 +2587,9 @@ class Report_rl_63 extends Modules
                                         (case when b.reg_status = 'dead' AND c.sex = 'm' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_laki,
                                         (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) <= 48 then 't' else 'f' end) as mati_kurang_48_perempuan,
                                         (case when b.reg_status = 'dead' AND c.sex = 'f' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 then 't' else 'f' end) as mati_lebih_48_perempuan,
-                                        DATE_PART('day', AGE(coalesce(discharge_date,'now()'), reg_date)) AS lama_rawat,
-                                        (NOW()::date - reg_date::date) AS hari_rawat,
-                                        i.data_name as kelas_layanan
+					DATE_PART('day', AGE(coalesce(exit_date,'now()'), start_date)) AS lama_rawat,
+                                        (exit_date::date - reg_date::date) AS hari_rawat,
+					i.data_name as kelas_layanan
                                 from patient_bed_usage a 
                                 join regpatient b on b.regpid = a.regpid 
                                 join person c on c.pid = b.pid 
@@ -2671,7 +2671,7 @@ class Report_rl_63 extends Modules
                   $pasien_awal_bulan++;
                 }
 
-                if($regpid != $data['regpid']){
+                //if($regpid != $data['regpid']){
                   if(date('m', strtotime($tgl_awal_kamar)) == $month || date('m', strtotime($tgl_regis)) == $month){
                     $pasien_masuk++;
                   }
@@ -2729,7 +2729,7 @@ class Report_rl_63 extends Modules
                   if($data['kelas_layanan'] == 'Kelas Khusus'){
                     $hari_rawat_khusus += $data['hari_rawat'];
                   }
-                }
+                //}
 
                 if($tgl_awal_kamar != $tgl_regis){
                   $pasien_pindahan++;
