@@ -154,7 +154,7 @@ class icd extends nurse
 	 function sub_icd_list_9($base)/*{{{*/
         {
 
-                //$base->db->debug = true;
+               // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
                 $tpl = $base->_get_tpl('assign_icd_list_9.html');
                 $tpl->defineDynamicBlock('row1');
                 $tpl->assign(array(
@@ -210,7 +210,9 @@ class icd extends nurse
             
                 $sql = "SELECT a.code,a.str,a.is_aktif FROM icd9_rel a
                             LEFT JOIN icd9 b ON (a.aui = b.paui)
-                            WHERE 1=1 AND (b.paui IS NULL OR b.paui = '') AND a.icd9_2010 = 't'";     
+                            WHERE 1=1 
+													--	AND	(b.paui IS NULL OR b.paui = '') 
+														AND a.icd9_2010 = 't'";     
 
                 //$sql .= $sqlsearch;
                 if($this->get_var('by')==0) $sql .= ""; // all
