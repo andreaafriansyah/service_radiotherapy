@@ -17784,11 +17784,6 @@ GROUP BY a.coaid");
 
 				}
 			
-			if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
-					$deb_to_thismonth = $mutasi_laba_debit;
-					$kre_to_thismonth = $mutasi_laba_kredit;
-			}
-
 					$deb_closing = ($deb_to_thismonth - $kre_to_thismonth);
           $kre_closing = (($kre_to_thismonth + $deb_to_thismonth)) * -1;
 				if($rs->fields['default_debet'] == 'f') {
@@ -17910,14 +17905,24 @@ if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNI
 
 				if($rs->fields['coacode'] == "303010102") $deb_closing += ($bb_deb + $bb_kre);
 
+				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
+					$deb_closing = 0;
+				}
+
 				$sub_bb_deb += $bb_deb;
 $sub_bb_kre += $bb_kre;
 $sub_deb_to_thismonth += $deb_to_thismonth;
 $sub_kre_to_thismonth += $kre_to_thismonth;
+
 $sub_deb_closing += $deb_closing;
 $sub_kre_closing += $kre_closing;
 $sub_deb += $deb;
 $sub_cre += $cre;
+
+if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
+          $deb_to_thismonth = $mutasi_laba_debit;
+          $kre_to_thismonth = $mutasi_laba_kredit;
+      }
         $tpl->assignDynamic('row', array(
           'VNO'   => $i,
           'VCOA'  => $rs->fields['coacode'],
@@ -17940,6 +17945,10 @@ $sub_cre += $cre;
 					'DEB_TO_END' => ($is_excel) ? number_format($deb_closing, 2, ',', '') : $this->format_money($base,$deb_closing,false,2),
 					'KRE_TO_END' => ($is_excel) ? number_format($kre_closing, 2, ',', '') : $this->format_money($base,$kre_closing,false,2),
         ));
+
+				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
+					$deb_to_thismonth = $kre_to_thismonth = 0;
+				}
 				$totot[] = $bb_deb;
 				$tot_bb_deb[$rs->fields['coatid']] += $bb_deb;
 				$tot_bb_kre[$rs->fields['coatid']] += $bb_kre;
