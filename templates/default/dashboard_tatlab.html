@@ -74,22 +74,18 @@ body, html {
 .status-bar {
 	color: #fff;
 	border-radius: 12px;
-	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(0, 0, 0, 0.25);
+	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(93, 93, 93, 0.5);
 }
 .status-bar.early-bar {
-	width: 30%;
 	background-color: #e81f26;
 }
 .status-bar.pending-bar {
-	width: 50%;
 	background-color: #f99b56;
 }
 .status-bar.half-bar {
-	width: 70%;
 	background-color: #ffd967;
 }
 .status-bar.done-bar {
-	width: 100%;
 	background-color: #528235;
 }
 .running-text {
@@ -188,6 +184,9 @@ $(document).ready(function () {
 
 	initSocket();
 
+	$('.status-bar').each(function () {
+		$(this).css('width', $(this).attr('data-progress')+'%');
+	});
 });
 </script>
 
@@ -208,65 +207,27 @@ $(document).ready(function () {
 			<table id="content-table" width="100%">
 				<thead>
 					<tr>
-						<th width="15%">Nomor Antrian</th>
+						<!-- <th width="15%">Nomor Antrian</th> -->
 						<th width="15%">Sampel Diterima</th>
 						<th width="17%">Estimasi Selesai</th>
-						<th width="20%">Status</th>
+						<th width="35%">Status</th>
 						<th width="18%">Realisasi Hasil Selesai</th>
 						<th width="15%">Keterangan</th>
 					</tr>
 				</thead>
 				<tbody>
-					<tr>
-						<td>A001</td>
-						<td>09:10</td>
-						<td>09:40</td>
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr id="row-{locid}">
+						<!-- <td>{single_antrian}</td> -->
+						<td>{sampel_diterima}</td>
+						<td>{estimasi_selesai}</td>
 						<td class="status-bar-container">
-							<div class="status-bar early-bar">30%</div>
+							<div class="status-bar {bar_class}" data-progress="{progress}">{progress}</div>
 						</td>
-						<td>09:41</td>
-						<td>On Progress</td>
+						<td>{realisasi_hasil_selesai}</td>
+						<td>{keterangan}</td>
 					</tr>
-					<tr>
-						<td>A001</td>
-						<td>09:10</td>
-						<td>09:40</td>
-						<td class="status-bar-container">
-							<div class="status-bar pending-bar">50%</div>
-						</td>
-						<td>09:41</td>
-						<td>On Progress</td>
-					</tr>
-					<tr>
-						<td>A001</td>
-						<td>09:10</td>
-						<td>09:40</td>
-						<td class="status-bar-container">
-							<div class="status-bar half-bar">70%</div>
-						</td>
-						<td>09:41</td>
-						<td>On Progress</td>
-					</tr>
-					<tr>
-						<td>A001</td>
-						<td>09:10</td>
-						<td>09:40</td>
-						<td class="status-bar-container">
-							<div class="status-bar done-bar">100%</div>
-						</td>
-						<td>09:41</td>
-						<td>On Progress</td>
-					</tr>
-					<tr>
-						<td>A001</td>
-						<td>09:10</td>
-						<td>09:40</td>
-						<td class="status-bar-container">
-							<div class="status-bar pending-bar">50%</div>
-						</td>
-						<td>09:41</td>
-						<td>On Progress</td>
-					</tr>
+					<!-- END DYNAMIC BLOCK: row -->
 				</tbody>
 			</table>
 
