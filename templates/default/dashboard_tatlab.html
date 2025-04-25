@@ -1,0 +1,266 @@
+<!-- START dashboard_tatlab.html -->
+
+<style>
+@font-face {
+	font-family: 'Tw Cen MT';
+	src: url('assets/fonts/TwCenMT.ttf') format('truetype');
+	font-weight: normal;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Tw Cen MT';
+	src: url('assets/fonts/TwCenMTBold.ttf') format('truetype');
+	font-weight: bold;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Tw Cen MT';
+	src: url('assets/fonts/TwCenMTItalic.ttf') format('truetype');
+	font-weight: normal;
+	font-style: italic;
+}
+body, html { 
+	font-family: 'Tw Cen MT' !important;
+	font-weight: bold;
+	background: #0C043F;
+	background-size: cover;
+	height: 100%; 
+	font-size: 12px;
+}
+.kiosk-container {
+	background: #fff;
+	padding: 0px 64px;
+	border: none;
+}
+.kiosk-content {
+	border: none;
+}
+
+#content-table {
+	border-spacing: 24px;
+	border-collapse: inherit;
+}
+
+#content-table thead tr th {
+	text-align: center;
+	color: #fff;
+	background-color: #120f43;
+	border-radius: 12px;
+	font-size: 28px;
+	padding: 24px 16px;
+	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5);
+}
+
+#content-table tbody tr td {
+	text-align: center;
+	color: #120f43;
+	border-radius: 12px;
+	font-size: 32px;
+	padding: 16px;
+	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5);
+}
+
+#content-table tbody tr td:not(.status-bar-container) {
+	background-color: #fff;
+}
+
+.status-bar-container {
+	background-color: #f0f0f0;
+	padding: 0px !important;
+	overflow: hidden;
+	line-height: 2;
+}
+
+.status-bar {
+	color: #fff;
+	border-radius: 12px;
+	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(93, 93, 93, 0.5);
+}
+.status-bar.early-bar {
+	background-color: #e81f26;
+}
+.status-bar.pending-bar {
+	background-color: #f99b56;
+}
+.status-bar.half-bar {
+	background-color: #ffd967;
+}
+.status-bar.done-bar {
+	background-color: #528235;
+}
+.running-text {
+	color: #fff;
+	padding: 12px 0px;
+	font-size: 32px;
+	background-color: #120f43;
+	position: absolute;
+	bottom: 0;
+}
+
+.footer-separator {
+	margin: 24px;
+	border-bottom: 3px solid #120f43;
+}
+
+.kiosk-footer {
+	background-color: #fff;
+	border: none;
+}
+
+.footer-container {
+	color: #fff;
+	float: right;
+	display: inline-block;
+	width: 20%;
+	background-color: #ff0000;
+	border-radius: 18px;
+	margin: 12px 24px;
+	padding: 24px;
+	text-align: right;
+	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5);
+}
+.footer-date {
+	font-size: 24px;
+	font-weight: bold;
+}
+.footer-time {
+	font-size: 48px;
+}
+
+marquee {
+	z-index: 2;
+}
+</style>
+
+<script type="text/javascript">
+function jam() {
+	let d, h, m;
+	d = new Date();
+	h = d.getHours();
+	m = d.getMinutes();
+
+	$('.footer-time').html(h.toString().padStart(2, '0') + ':' + m.toString().padStart(2, '0'));
+
+	setTimeout('jam()', 1000);
+}
+
+function initSocket() {
+	console.log('initSocket');
+	const NODE_URL = "{ipnodejs}";
+  const socket2 = io(NODE_URL);
+  socket2.on('connect', err => {
+    console.info('Berhasil menghubungkan ke socket.')
+  });
+  socket2.on('connect_error', err => {
+    console.error('Gagal menghubungkan ke socket.')
+  });
+
+  socket2.on('socket_pg_notification', (data) => {
+    console.log('Database update received:', data);
+  });
+}
+
+$(document).ready(function () {
+	jam();
+								
+	$('body').layout({
+	  center__paneSelector: ".kiosk-container"
+	});
+	
+	$('.kiosk-container').layout({
+		  center__paneSelector: ".kiosk-content"
+		, north__paneSelector: ".kiosk-header"
+		, north__size: 140
+		, north__spacing_open: 0
+		, south__paneSelector: ".kiosk-footer"
+		, south__size: 0
+		, south__spacing_open: 0
+	});
+	
+	$('.kiosk-content').layout({
+		  center__paneSelector: ".display-left"
+		, east__spacing_open: 0
+	});
+
+	initSocket();
+
+	$('.status-bar').each(function () {
+		$(this).css('width', $(this).attr('data-progress')+'%');
+	});
+});
+</script>
+
+<div class="kiosk-container">
+
+	<div class="kiosk-header">
+
+		<div style="display: flex; font-size: 72px; justify-content: space-between; align-items: center;">
+			{nama_plasma}
+			<img src="images/logo_cibinong.png" style="height: 100px; width: auto;" />
+		</div>
+
+	</div>
+
+	<div class="kiosk-content">
+
+		<div id="content-container">
+			<table id="content-table" width="100%">
+				<thead>
+					<tr>
+						<!-- <th width="15%">Nomor Antrian</th> -->
+						<th width="15%">Sampel Diterima</th>
+						<th width="17%">Estimasi Selesai</th>
+						<th width="35%">Status</th>
+						<th width="18%">Realisasi Hasil Selesai</th>
+						<th width="15%">Keterangan</th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- BEGIN DYNAMIC BLOCK: row -->
+					<tr id="row-{locid}">
+						<!-- <td>{single_antrian}</td> -->
+						<td>{sampel_diterima}</td>
+						<td>{estimasi_selesai}</td>
+						<td class="status-bar-container">
+							<div class="status-bar {bar_class}" data-progress="{progress}">{progress}</div>
+						</td>
+						<td>{realisasi_hasil_selesai}</td>
+						<td>{keterangan}</td>
+					</tr>
+					<!-- END DYNAMIC BLOCK: row -->
+				</tbody>
+			</table>
+
+			<div class="footer-separator"></div>
+
+			<div class="footer-container">
+				<div class="footer-date">{VNOW}</div>
+				<div class="footer-time"></div>
+			</div>
+		</div>
+
+	</div>
+
+	<div class="kiosk-footer">
+	</div>
+
+</div>
+
+<marquee class="running-text">{VRTEXT}</marquee>
+
+<template id="template-content">
+	<div>
+		<tr>
+			<td>{nomor_antrian}</td>
+			<td>{sampel_diterima}</td>
+			<td>{estimasi_selesai}</td>
+			<td class="status-bar-container">
+				<div class="status-bar">{status}</div>
+			</td>
+			<td>{realisasi_selesai}</td>
+			<td>{keterangan}</td>
+		</tr>
+	</div>
+</template>
+
+<!-- END dashboard_tatlab.html
