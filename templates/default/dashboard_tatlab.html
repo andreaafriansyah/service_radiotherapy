@@ -36,12 +36,12 @@ body, html {
 	border: none;
 }
 
-#content-table {
+#header-table, #content-table {
 	border-spacing: 24px;
 	border-collapse: inherit;
 }
 
-#content-table thead tr th {
+#header-table thead tr th {
 	text-align: center;
 	color: #fff;
 	background-color: #120f43;
@@ -49,6 +49,11 @@ body, html {
 	font-size: 28px;
 	padding: 24px 16px;
 	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5);
+}
+
+#table-container {
+	max-height: 45vh;
+	overflow-y: scroll;
 }
 
 #content-table tbody tr td {
@@ -204,32 +209,36 @@ $(document).ready(function () {
 	<div class="kiosk-content">
 
 		<div id="content-container">
-			<table id="content-table" width="100%">
+			<table id="header-table" width="100%">
 				<thead>
 					<tr>
 						<!-- <th width="15%">Nomor Antrian</th> -->
 						<th width="15%">Sampel Diterima</th>
 						<th width="17%">Estimasi Selesai</th>
-						<th width="35%">Status</th>
+						<th width="32%">Status</th>
 						<th width="18%">Realisasi Hasil Selesai</th>
-						<th width="15%">Keterangan</th>
+						<th width="18%">Keterangan</th>
 					</tr>
 				</thead>
-				<tbody>
-					<!-- BEGIN DYNAMIC BLOCK: row -->
-					<tr id="row-{locid}">
-						<!-- <td>{single_antrian}</td> -->
-						<td>{sampel_diterima}</td>
-						<td>{estimasi_selesai}</td>
-						<td class="status-bar-container">
-							<div class="status-bar {bar_class}" data-progress="{progress}">{progress}</div>
-						</td>
-						<td>{realisasi_hasil_selesai}</td>
-						<td>{keterangan}</td>
-					</tr>
-					<!-- END DYNAMIC BLOCK: row -->
-				</tbody>
 			</table>
+			<div id="table-container">
+				<table id="content-table" width="100%">
+					<tbody>
+						<!-- BEGIN DYNAMIC BLOCK: row -->
+						<tr id="row-{locid}">
+							<!-- <td width="15%">{single_antrian}</td> -->
+							<td width="15%" class="sampel_diterima">{sampel_diterima}</td>
+							<td width="17%" class="estimasi_selesai">{estimasi_selesai}</td>
+							<td width="32%" class="status-bar-container">
+								<div class="status-bar {bar_class} progress" data-progress="{progress}">{progress}</div>
+							</td>
+							<td width="18%" class="realisasi_hasil_selesai">{realisasi_hasil_selesai}</td>
+							<td width="18%" class="keterangan">{keterangan}</td>
+						</tr>
+						<!-- END DYNAMIC BLOCK: row -->
+					</tbody>
+				</table>
+			</div>
 
 			<div class="footer-separator"></div>
 
@@ -249,18 +258,15 @@ $(document).ready(function () {
 <marquee class="running-text">{VRTEXT}</marquee>
 
 <template id="template-content">
-	<div>
-		<tr>
-			<td>{nomor_antrian}</td>
-			<td>{sampel_diterima}</td>
-			<td>{estimasi_selesai}</td>
-			<td class="status-bar-container">
-				<div class="status-bar">{status}</div>
-			</td>
-			<td>{realisasi_selesai}</td>
-			<td>{keterangan}</td>
-		</tr>
-	</div>
+	<tr>
+		<td width="15%" class="sampel_diterima">XX:XX</td>
+		<td width="17%" class="estimasi_selesai">XX:XX</td>
+		<td width="32%" class="status-bar-container">
+			<div class="status-bar progress" data-progress="{progress}">XX%</div>
+		</td>
+		<td width="18%" class="realisasi_hasil_selesai">XX:XX</td>
+		<td width="18%" class="keterangan">XXXX XXXXX</td>
+	</tr>
 </template>
 
 <!-- END dashboard_tatlab.html
