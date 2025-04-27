@@ -3315,7 +3315,7 @@ if ($this->S['userdata']->pid == 1) {
 	/** cancel bill yg belum dibayar */
 	function sub_cancel_bill($base)/*{{{*/
 	{
-		# if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		
 		//$base->kcfg['debug_level'] = 2;
 		$base->db->beginTrans();
@@ -9546,7 +9546,7 @@ if ($this->S['userdata']->pid == 1) {
 //--------------end print able-------------//
 	function sub_printout_kwitansi($base)/*{{{*/
 	{
-	//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
 		$prin   	 = $this->get_var('prin','no');
@@ -9766,6 +9766,7 @@ if ($this->S['userdata']->pid == 1) {
     $addJOIN = $addSELECT = $addGROUP = "";
     if ($all == 't'){
       $addx = " b.regpid='$regpid'";
+      $addGROUP .= ", a.regpid, c.pid, f.did";
     }else{
       $addx = " b.bpid='$bpid'";
       $addSELECT .= ", json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
