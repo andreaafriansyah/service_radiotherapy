@@ -9893,6 +9893,17 @@ if ($this->S['userdata']->pid == 1) {
 			}
 							
 			$new_text =$this->get_var('ket',$new_text);
+
+			if ($all == 't'){
+				 if($bprid_toprint == '-1')
+				$tot = $base->dbgetone("SELECT SUM(amount) FROM bill_patient_row WHERE regpid = ".$regpid);
+				 else    
+				$tot = $base->dbgetone("SELECT SUM(amount) FROM bill_patient_row WHERE bprid IN (".$bprid_toprint.")");
+		
+				$realtot = $tot;
+				$tot = abs($tot);
+				$bayar = $this->format_money($base,$tot);
+			}
 		}
 		else
 		{
