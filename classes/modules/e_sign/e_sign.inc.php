@@ -2181,9 +2181,11 @@
         }
         else
         {
+						$msg = $cek['msg']->message.': '.$cek['msg']->errors[0]->messages[0];
+						if (!$cek['data']->data->matched) $msg = 'NIK and Privy ID didn\'t match!';
             $ret = array(
                 'status' => 'error',
-                'msg'    => $cek['msg']
+                'msg'    => $msg,
             );
         }
 
@@ -2421,21 +2423,23 @@
         // Check registration status jika ada request AJAX
         if(isset($_POST['check_status'])) {
             $es = new esign($this->cfg->driver, $this->cfg);
-            $check_register = $es->check_user($reference_number.'|'.$register_token);
+						$param = $rs->fields['esign_uuid'] ? 'reference_number|'.$reference_number.'|'.$register_token : 'privy_id|'.$rs->fields['nat_id_nr'].'|'.$rs->fields['esign_name'];
+            $check_register = $es->check_user($param);
             
             if($check_register['status']=='ok') {
                 $privy_id = $check_register['data']->data->privy_id;
                 if ($pid) { // Ini untuk kondisi ambil pid dari master data dokter
-                    if($check_register['data']->data->status == 'registered') {
+                    if($check_register['data']->data->status == 'registered' || $check_register['data']->data->matched) {
+												if ($check_register['data']->data->matched) $privy_id = $rs->fields['esign_name'];
                         $sql = "UPDATE person SET esign_certified = 't', esign_name = '".$privy_id."' WHERE pid = ".$pid;
                     } else {
-                        $sql = "UPDATE person SET esign_certified = 'f', esign_name = null WHERE pid = ".$pid;
+                        $sql = "UPDATE person SET esign_certified = 'f' WHERE pid = ".$pid;
                     }
                 } else { // Ini untuk kondisi ambil pid dari session userdata yang sedang login
                     if($check_register['data']->data->status == 'registered') {
                         $sql = "UPDATE person SET esign_certified = 't', esign_name = '".$privy_id."' WHERE pid = ".$this->S['userdata']->pid;
                     } else {
-                        $sql = "UPDATE person SET esign_certified = 'f', esign_name = null WHERE pid = ".$this->S['userdata']->pid;
+                        $sql = "UPDATE person SET esign_certified = 'f' WHERE pid = ".$this->S['userdata']->pid;
                     }
                 }
 
@@ -2769,79 +2773,102 @@
 
     function sub_register_user_relation($base) 
     {
-        // $base->db->debug = true;
-        $es = new esign($this->cfg->driver, $this->cfg);
+        // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
-        $pid = $this->get_var('pid');
-        $data = array(
+				$base->db->beginTrans();
+				$es = new esign($this->cfg->driver, $this->cfg);
+
+				$control = $this->get_var('control', '', 'txt');
+				$pid = $this->get_var('pid', '', 'int');
+				$name_real = $this->get_var('nama', '', 'txt');
+				$nik = $this->get_var('nik', '', 'txt');
+				$email = $this->get_var('email', '', 'txt');
+				$phone = $this->get_var('nohp', '', 'txt');
+				$esignName = $this->get_var('esignName', '', 'txt');
+				$ok = false;
+
+				$data_other = array(
+					'pid' => $pid,
+					'name_real' => $name_real,
+					'nik' => $nik,
+					'mobile_nr' => $phone,
+					'email' => $email,
+					'create_id' => $this->S['userdata']->pid,
+					'create_time' => 'now()',
+					'modify_id' => $this->S['userdata']->pid,
+					'modify_time' => 'now()',
+				);
+				if ($control == 'connect') {
+					$cek = $es->check_user('privy_id|'.$nik.'|'.$esignName);
+					$ok = $cek['status'] == 'ok';
+					if ($ok) {
+						$data_other['esign_name'] = $esignName;
+						$data_other['esign_certified'] = 't';
+					} else {
+						$msg = $cek['msg']->message.': '.$cek['msg']->errors[0]->messages[0];
+						if (!$cek['data']->data->matched) $msg = 'NIK and Privy ID didn\'t match!';
+						$ret = array(
+							'status' => 'error',
+							'data'   => null,
+							'msg'    => $msg,
+						);
+					}
+				} else if ($control == 'registration') {
+					$data = array(
             'reference_number' => 'PRIV'.strtotime('now').'SMHG',
-            'email' => $this->get_var('email'),
-            'phone' => $this->get_var('phone'),
+            'email' => $email,
+            'phone' => $phone,
             'channel_id' => $this->cfg->esign_channel_id
-        );
+					);
 
-        $data_other = array(
-            'name_real' => $this->get_var('nama'),
-            'nik' => $this->get_var('nik'),
-            'create_id' => $this->S['userdata']->pid,
-            'create_time' => 'now()',
-            'modify_id' => $this->S['userdata']->pid,
-            'modify_time' => 'now()'
-        );
+					$register = $es->register_user($data);
+					$ok = $register['status'] == 'ok';
 
-        $register = $es->register_user($data);
+					if ($ok) {
+						$uuid_data = json_encode(array(
+							'register_token' => $register['data']->data->register_token,
+							'reference_number' => $data['reference_number'],
+							'registration_url' => $register['data']->data->registration_url
+						));
+
+						$data_other['esign_is_registered'] = 't';
+						$data_other['esign_uuid'] = $uuid;
+
+						$data_ret = $register['data'];
+					} else {
+						$ret = array(
+							'status' => 'error',
+							'data'   => $register,
+							'msg'    => $register['msg']->message,
+						);
+					}
+				}
         
-        if($register['status']=='ok')
-        {
-            // Update data person
-            $uuid_data = json_encode(array(
-                'register_token' => $register['data']->data->register_token,
-                'reference_number' => $data['reference_number'],
-                'registration_url' => $register['data']->data->registration_url
-            ));
+        if($ok) {
+					$rs = $base->dbQuery("SELECT * FROM esign_relations");
 
-            $sql = "INSERT INTO esign_relations (
-                pid,
-                email, 
-                mobile_nr,
-                name_real,
-                nik,
-                create_id,
-                create_time,
-                modify_id,
-                modify_time,
-                esign_is_registered,
-                esign_uuid
-            ) VALUES (
-                '$pid',
-                '{$data['email']}',
-                '{$data['phone']}', 
-                '{$data_other['name_real']}',
-                '{$data_other['nik']}',
-                '{$data_other['create_id']}',
-                {$data_other['create_time']},
-                '{$data_other['modify_id']}',
-                {$data_other['modify_time']},
-                't',
-                '$uuid_data'
-            )";
+					$sql = $base->db->GetInsertSQL($rs, $data_other);
+					$base->dbquery($sql);
 
-            $base->dbquery($sql);
-
-            $ret = array(
-                'status' => 'ok',
-                'msg'    => 'Berhasil menambah data',
-                'data'   => $register['data']
-            );
+					$ret = array(
+						'status' => 'ok',
+						'msg'    => 'Berhasil menambah data',
+						'data'   => $data_ret,
+					);
         }
-        else
-        {
-            $ret = array(
-                'status' => 'error',
-                'data'   => $register,
-                'msg'    => $register['msg']->message
-            );
-        }
+
+				if ($base->db->debug) {
+					myprint_r($data_other);
+					myprint_r(compact(array('ok', 'ret')));
+					$base->db->rollbackTrans();
+					die('D.E.B.U.G');
+				}
+
+				if (!$ok) {
+					$base->db->rollbackTrans();
+				} else {
+					$base->db->commitTrans();
+				}
 
         echo json_encode($ret);
         exit;
@@ -2859,12 +2886,14 @@
             $reference_number = $esign_uuid ? $esign_uuid->reference_number : '';
 
             $es = new esign($this->cfg->driver, $this->cfg);
-            $check_register = $es->check_user($reference_number.'|'.$register_token);
+						$param = $rs->fields['esign_uuid'] ? 'reference_number|'.$reference_number.'|'.$register_token : 'privy_id|'.$rs->fields['nik'].'|'.$rs->fields['esign_name'];
+            $check_register = $es->check_user($param);
             
             if($check_register['status']=='ok') {
                 $privy_id = $check_register['data']->data->privy_id;
                 
-                if($check_register['data']->data->status == 'registered') {
+                if($check_register['data']->data->status == 'registered' || $check_register['data']->data->matched) {
+										if ($check_register['data']->data->matched) $privy_id = $rs->fields['esign_name'];
                     $sql = "UPDATE esign_relations SET esign_certified = 't', esign_name = '".$privy_id."' WHERE ereid = ".$ereid;
                 } else {
                     $sql = "UPDATE esign_relations SET esign_certified = 'f', esign_name = null WHERE ereid = ".$ereid;
@@ -2959,6 +2988,40 @@
 				} else {
 					$message = 'OTP Salah!';
 				}
+			}
+
+			echo json_encode(array(
+				'success' => (bool) $ok,
+				'message' => $message
+			));
+			die();
+		} /*}}}*/
+
+		function sub_connect_privy_account ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$pid = $this->get_var('pid', '', 'int');
+			$esign_name = $this->get_var('esign_name', '', 'txt');
+
+			$rs = $base->db->Execute("SELECT esign_name, esign_certified FROM person WHERE pid = ?", array($pid));
+
+			$record = array(
+				'esign_name' => $esign_name,
+				'esign_certified' => 't',
+			);
+
+			$sql = $base->db->GetUpdateSQL($rs, $record, true);
+			$ok = $base->db->Execute($sql, array($pid));
+
+			if ($base->db->debug) {
+				$base->db->rollbackTrans();
+				die('DEBUG');
+			} else if (!$ok) {
+				$base->db->rollbackTrans();
+				$message = 'Konektifitas Gagal Disimpan!';
+			} else {
+				$base->db->commitTrans();
+				$message = 'Konektifitas Berhasil Disimpan!';
 			}
 
 			echo json_encode(array(

@@ -47,13 +47,13 @@
                 FROM icd9_rel a 
                   LEFT JOIN icd9 b ON (a.aui = b.paui)
                 WHERE b.paui IS NULL --and substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')
-                  AND (lower(a.str) LIKE lower('%".$param."%') OR lower(a.code) LIKE lower('%".$param."%'))";
+                  AND (lower(a.str) LIKE lower('%".$param."%') OR lower(a.code) LIKE lower('%".$param."%')) AND a.is_aktif = 't' AND a.icd9_2010 = 't'";
         }
         else
         {
           $q = "SELECT icdid as id, kode || ' ' || nama as value
                 FROM icd10
-                WHERE 1 = 1 AND (LOWER(kode) LIKE '%$param%' OR LOWER(nama) LIKE '%$param%')";
+                WHERE 1 = 1 AND (LOWER(kode) LIKE '%$param%' OR LOWER(nama) LIKE '%$param%') AND is_aktif = 't' AND icd2010 = 't'";
         }
         
         $r = $base->db->Execute($q);

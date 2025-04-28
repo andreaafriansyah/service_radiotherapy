@@ -16,19 +16,26 @@ function chkform_addform(frm)
         <header>{TITLE}</header>
         <input name="row" type="hidden" value="{ROW}">
         <div class="padding-10 form-bg">
-            <fieldset class="sxt">
+            <fieldset class="thd">
                 <div>
                     <label>{KODE_ICD}</label>
                     <input name="kode" type="text"  size="25" maxlength="64" value="{KODE}">
                 </div>
             </fieldset>
-           <fieldset class="hlf">
+           <fieldset class="thd">
                 <div>
                     <label>{Nama_ICD}</label>
                     <input name="nama" type="text"  size="60" value="{NAMA}">
                 </div>
             </fieldset>
-           </div>
+            <fieldset class="thd">
+                <div>
+                    <label>Status</label>
+                    <input type="radio" name="is_aktif" value="t" {aktif}> Aktif
+                    <input type="radio" name="is_aktif" value="f" {nonaktif}> Nonaktif
+                </div>
+            </fieldset>
+        </div>
         <footer>
             <input class="btn btn-default" type="button" name="close" value="{Batal}"  onClick="window.close();">
             <input class="btn btn-primary" type="Submit" name="submit" value="{BUTTON}" >

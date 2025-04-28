@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="blank" sub="blank" />
+</top>
+<mid>
+<part type="graphical" name="farmasi_purchasing" sub="controller" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

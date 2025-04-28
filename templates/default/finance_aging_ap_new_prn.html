@@ -5,6 +5,8 @@
 	<table width="100%" >
 		<tr> 
 			<td width="1%" align="center" valign="middle" class="title" rowspan="2">NO</td>
+			<th rowspan="2">No GRN</th>
+      <th rowspan="2">SUPPLIER INVOICE</th>
 			<td align="center" valign="middle" class="title" rowspan="2">NAMA SUPPLIER</td>
 			<td align="center" valign="middle" class="title" rowspan="2">NO AP</td>
 			<td align="center" valign="middle" class="title" rowspan="2">NO INVOICE</td>
@@ -17,15 +19,18 @@
 		<tr>
 		  <td align="center" valign="middle" class="title">&lt;=0 ({{Current}})</td>
 			<td align="center" valign="middle" class="title">0-30</td>
-			<td align="center" valign="middle" class="title">30-60</td>
-			<td align="center" valign="middle" class="title">60-30</td>
-			<td align="center" valign="middle" class="title">&gt;90</td>
+			<td align="center" valign="middle" class="title">31-60</td>
+			<td align="center" valign="middle" class="title">61-90</td>
+			<td align="center" valign="middle" class="title">91-120</td>
+      <td align="center" valign="middle" class="title">&gt;121</td>
 		</tr>
 <!-- BEGIN DYNAMIC BLOCK: row -->
 
 <!-- BEGIN DYNAMIC BLOCK: anak -->
 		<tr class=""> 
 			<td height="25" align="center" valign="middle">{no}</td>
+			<td>{grn}</td>
+      <td>{no_supplier_invoice}</td>
 			<td height="25" align="left" valign="middle" nowrap="nowrap">{coname}</td>
 			<td height="25" align="center" valign="middle" nowrap="nowrap">{apcodes}</td>
 			<td height="25" align="center" valign="middle" nowrap="nowrap">{ref_text}</td>
@@ -38,19 +43,21 @@
 			<td height="25" align="right" valign="middle" nowrap>{up2}</td>
 			<td height="25" align="right" valign="middle" nowrap>{up3}</td>
 			<td height="25" align="right" valign="middle" nowrap>{up4}</td>
+			<td height="25" align="right" valign="middle" nowrap>{up5}</td>
 	 	</tr>		
 <!-- END DYNAMIC BLOCK: anak -->
 		<tr class="rowB"> 
-			<td height="25" align="right" valign="middle" colspan="2">{coname}</td>
+			<td height="25" align="right" valign="middle" colspan="3">{coname}</td>
 			<td height="25" align="right" valign="middle">Limit {jml_mylimit}</td>
 			<td height="25" align="right" valign="middle" nowrap> Sisa Limit {jml_sisa}</td>
-			<td height="25" align="right" valign="middle" colspan="3">Total</td>
+			<td height="25" align="right" valign="middle" colspan="4">Total</td>
 			<td height="25" align="right" valign="middle" nowrap>{jml_myamount}</td>
 			<td align="right" valign="middle" nowrap>{jml_up0}</td>
 			<td height="25" align="right" valign="middle" nowrap>{jml_up1}</td>
 			<td height="25" align="right" valign="middle" nowrap>{jml_up2}</td>
 			<td height="25" align="right" valign="middle" nowrap>{jml_up3}</td>
 			<td height="25" align="right" valign="middle" nowrap>{jml_up4}</td>
+			 <td height="25" align="right" valign="middle" nowrap>{jml_up5}</td>
 		</tr>
 <!-- END DYNAMIC BLOCK: row -->
 		<tr class="rowSum"> 
@@ -61,6 +68,8 @@
 			<td height="25" align="right" valign="middle" nowrap>{ttl_up2}</td>
 			<td height="25" align="right" valign="middle" nowrap>{ttl_up3}</td>
 			<td height="25" align="right" valign="middle" nowrap>{ttl_up4}</td>
+			 <td height="25" align="right" valign="middle" nowrap>{ttl_up5}</td>
+
 		</tr>
 	</table>	
 </div>
