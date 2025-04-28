@@ -6101,6 +6101,12 @@ AND a.doctor_id = $doc_id
             }else if ($title_kunjungan_lama == 'Total Pasien JAMINAN Rawat Inap'){
               $nett_jaminan_ranap = $total2;
               $gross_jaminan_ranap = $total_gross2;
+            }else if ($title_kunjungan_lama == 'Total Pasien BPJSTK Rawat Jalan'){
+              $nett_bpjstk_rajal = $total2;
+              $gross_bpjstk_rajal = $total_gross2;
+            } else if ($title_kunjungan_lama == 'Total Pasien BPJSTK Rawat Inap'){
+              $nett_bpjstk_ranap = $total2;
+              $gross_bpjstk_ranap = $total_gross2;
             }
           }
           $nx++;
@@ -6163,10 +6169,10 @@ AND a.doctor_id = $doc_id
 
 		 $tpl->assign(array(
         'SUBTOT_LAST' => '<tr style="font-weight:bold"><td colspan="7" class="sum td_border" align="right" >'.$title_kunjungan.'</td><td class="sum" align="right">'. $this->format_money($base, $total2).'</td><td class="sum" align="right">'.$this->format_money($base, $total_gross2).'</td></tr>',
-				'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal),
-				'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal),
-				'gross_jaminan_ranap'=> $this->format_money($base, $total_gross2),
-        'nett_jaminan_ranap'=> $this->format_money($base, $total2),
+				'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_bpjstk_rajal),
+				'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_bpjstk_rajal),
+				'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $total_gross2),
+        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $total2),
 				'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal),
         'nett_umum_rajal'=> $this->format_money($base, $nett_umum_rajal),
         'gross_umum_ranap'=> $this->format_money($base, $gross_umum_ranap),
@@ -6175,8 +6181,8 @@ AND a.doctor_id = $doc_id
         'nett_bpjs_rajal'=> $this->format_money($base, $nett_bpjs_rajal),
         'gross_bpjs_ranap'=> $this->format_money($base, $gross_bpjs_ranap),
         'nett_bpjs_ranap'=> $this->format_money($base, $nett_bpjs_ranap),
-				'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_umum_ranap + $gross_umum_rajal + $total_gross2 + $gross_jaminan_rajal),
-				'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_umum_ranap + $nett_umum_rajal + $total2 + $nett_jaminan_rajal),
+				'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_ranap + $total_gross2 + $gross_jaminan_rajal + $gross_bpjstk_rajal),
+				'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_ranap + $total2 + $nett_jaminan_rajal + $nett_bpjstk_rajal),
       ));
 
     #add/less
