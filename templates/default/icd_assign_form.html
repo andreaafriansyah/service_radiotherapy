@@ -28,18 +28,25 @@ function chkform_addform(frm)
                     <span><input type="checkbox" value="1" {VCHECKED} name="header" /> is Header</span>
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label>{Diagnosa}</label>
                     {DIAG}
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label>{Nama_ICD}</label>
                     <input name="nama" type="text"  size="60" value="{NAMA}">
                 </div>
             </fieldset>
+            <fieldset class="sxt">
+				<div>
+					<label>Status</label>
+					<input type="radio" name="is_aktif" value="t" {aktif}> Aktif
+					<input type="radio" name="is_aktif" value="f" {nonaktif}> Nonaktif
+				</div>
+			</fieldset>
            </div>
         <footer>
             <input class="btn btn-default" type="button" name="close" value="{Batal}"  onClick="window.close();">

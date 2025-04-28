@@ -13401,11 +13401,12 @@ $sql    = "SELECT * FROM (
                           FROM gl_trans a
                           INNER JOIN gl_transdetail b ON a.gltid=b.gltid 
                           LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
-			  left join ap_medical_service aps on aps.bpid = c.bpid
+			  --left join ap_medical_service aps on aps.bpid = c.bpid
                           --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
 			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE c.doctor_id END))
                           --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
-                          WHERE b.coaid=4804 AND a.is_posted='t' and aps.bpid is null AND DATE(a.trans_Date)<='$tgl1' $addsql
+			  WHERE b.coaid=4804 AND a.is_posted='t' --and aps.bpid is null 
+			AND DATE(a.trans_Date)<='$tgl1' $addsql
                           GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END,d.pid
                           HAVING SUM(debet-credit) <> 0
                           ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END");
@@ -13476,11 +13477,12 @@ $sql    = "SELECT * FROM (
                           left join regpatient e on e.regpid = c.regpid 
                           left join person f on f.pid = e.pid
 													left join insurance_firm g on g.ifirm_id = e.ifirm_id
-			  left join ap_medical_service aps on aps.bpid = c.bpid
+			  --left join ap_medical_service aps on aps.bpid = c.bpid
                           --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
 			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE c.doctor_id END))
                           --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='24-03-2025'
-                          WHERE b.coaid=4804 AND a.is_posted='t' and aps.bpid is null AND DATE(a.trans_Date)<='$tgl1' $addsql
+			  WHERE b.coaid=4804 AND a.is_posted='t' --and aps.bpid is null 
+			AND DATE(a.trans_Date)<='$tgl1' $addsql
 													GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real end,e.no_reg,f.pid,f.name_real,e.nama_bebas,g.ifirm_name
                           HAVING SUM(debet-credit) <> 0
                           ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END  
@@ -17194,7 +17196,6 @@ $sql    = "SELECT * FROM (
   
 function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
   {
-
     //cari gpid periode yg dicari
     $sql = "
     SELECT a.gpid
@@ -17271,6 +17272,9 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 						$no = 0;
 						$amo = 0;
 						$pl = 0;
+
+						$debit_pl = 0;
+						$$credit_plcredit_pl = 0;
 						while (!$rs->EOF)
 						{
 						  //echo "TESTAH: {$rs->fields['mycoa']} {$rs->fields['closingbal']}<br>\r\n";
@@ -17327,11 +17331,13 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 						    {
 						      $pl -= $closingbal;
 						      $amo -= $closingbal;
+									$debit_pl -= $closingbal;
 						    }
 						    else
 						    {
 						      $pl += $closingbal;
 						      $amo += $closingbal;
+									$credit_pl += $closingbal;
 						    }
 						    $rs->moveNext();
 						    continue;
@@ -17376,7 +17382,11 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 
 						  //echo "TESTAH: PLHERE:$pl RET: $ret<br>\r\n";
 						  	
-						 	return $pl;
+						 	return array(
+										'pl' => $pl,
+										'debit' => $debit_pl,
+										'credit' => $credit_pl
+							);
 						  if ($rs === FALSE)
 						  {
 						    die("BAL_SHEET: " . $base->db->errorMsg());
@@ -17389,7 +17399,7 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 
   function sub_report_trial_balance_new_format($base, $is_excel=false, $from_cf_report = false)/*{{{*/
   {
-  	//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  	if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     //luki: auto balance ajalah
     loadclass('modules.accounting');
@@ -17582,25 +17592,49 @@ GROUP BY a.coaid");
 		$gpend_min2 = $gpend_min2_find->fields['gpend'];
 		$gpbegin_min2 = $gpend_min2_find->fields['gpbegin'];
 		$gpend_min2_first_month = date('Y-m-01', strtotime($gpend_min2));
+		
+		$find_laba_until_debit = $find_laba_until_credit = array();
+		for($i = 1; $i <= $mymonth; $i++) {
+				$find_laba_until_debit[] = "a.amount{$i}_debet";
+				$find_laba_until_credit[] = "a.amount{$i}_credit";
+		}
+
+		$find_laba_until_debit = implode(" + ", $find_laba_until_debit);
+		$find_laba_until_credit = implode(" + ", $find_laba_until_credit);
 
 		//cari seluruh p/l sampai periode SEBELUM periode report
-              $sql = "SELECT SUM(a.closingbal) AS tot,b.coatid
+              $sql = "SELECT SUM(a.closingbal) AS tot, SUM($find_laba_until_debit) as tot_debit, SUM($find_laba_until_credit) as tot_credit, b.coatid,
+											(CASE WHEN c.gpend > '$gpend_min2' AND c.gpend <= '$mygpend' THEN 'this_year' ELSE 'past_year' END) as tipe
                 FROM gl_summary a,gl_coa b ,gl_period c
                 WHERE a.coaid=b.coaid AND a.gpid=c.gpid AND
-                c.gpend < '$gpend_min2' AND
+                ((c.gpend < '$gpend_min2') OR (c.gpend > '$gpend_min2' AND c.gpend <= '$mygpend')) AND
                 b.period_reset='t'
-                GROUP BY b.coatid";
+                GROUP BY b.coatid, tipe";
               $ru = $base->dbQuery($sql);
               $rets = array();
+							$rets_this_year = array();
               while (!$ru->EOF)
               {
-                $rets[$ru->fields['coatid']] += $ru->fields['tot'];
-                $ru->moveNext();
+								if($ru->fields['tipe'] == 'past_year') {
+                	$rets[$ru->fields['coatid']] += $ru->fields['tot'];
+                } else {
+									$rets_this_year[$ru->fields['coatid']] += $ru->fields['tot'];
+									$rets_this_year_debit[$ru->fields['coatid']] += $ru->fields['tot_debit'];
+									$rets_this_year_kredit[$ru->fields['coatid']] += $ru->fields['tot_credit'];
+								}
+								$ru->moveNext();
               }
               $laba_tahun_lalu += $rets[4] - $rets[5] - $rets[6] + $rets[3];//bisi aya nu jurnal laba_ditahan misal akibat migration
+							$this_year_laba_mutation = $rets[4] - $rets[5] - $rets[6];
 
-					$laba_tahun_ini = $this->cariLabaTahunIni($base, 3, $gpend_min2, 12);
-					$laba_tahun_ini_closing = $this->cariLabaTahunIni($base, 3, $mygpend, $mymonth); 
+							$mutasi_laba_debit = $rets_this_year_debit[4] + $rets_this_year_debit[5] + $rets_this_year_debit[6];
+							$mutasi_laba_kredit = $rets_this_year_kredit[4] + $rets_this_year_kredit[5] + $rets_this_year_kredit[6];
+
+					$laba_tahun_ini_find = $this->cariLabaTahunIni($base, 3, $gpend_min2, 12);
+					$laba_tahun_ini_closing_find = $this->cariLabaTahunIni($base, 3, $mygpend, $mymonth);
+					$laba_tahun_ini = $laba_tahun_ini_find['pl']; //$this->cariLabaTahunIni($base, 3, $gpend_min2, 12);
+					$laba_tahun_ini_closing = $laba_tahun_ini_closing_find['pl']; //$this->cariLabaTahunIni($base, 3, $mygpend, $mymonth); 
+
 
 
     while (!$rs->EOF)
@@ -17749,8 +17783,15 @@ GROUP BY a.coaid");
 				}
 
 				}
-        $deb_closing = ($deb_to_thismonth - $kre_to_thismonth);
-        $kre_closing = (($kre_to_thismonth + $deb_to_thismonth)) * -1;
+			
+					$deb_closing = ($deb_to_thismonth - $kre_to_thismonth);
+          $kre_closing = (($kre_to_thismonth + $deb_to_thismonth)) * -1;
+				if($rs->fields['default_debet'] == 'f') {
+					$kre_closing = ($deb_to_thismonth - $kre_to_thismonth);	
+				} else {
+          $kre_closing = (($kre_to_thismonth + $deb_to_thismonth)) * -1;
+				}
+
 				if(in_array($rs->fields['coatid'], array(4,5,6,7,8,9))) {
 						if($rs->fields['default_debet'] == 'f') {
 							$kre_closing = 0 - $deb_to_thismonth + $kre_to_thismonth;
@@ -17821,7 +17862,12 @@ GROUP BY a.coaid");
 
         }
 
+if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNING_ACCT') {
+          $bb_deb = 0;
+      }
+
 		if($rs->fields['default_account'] != 'RETAINEDEARNING_ACCT' && $rs->fields['default_account'] != "INCOMESUMMARY_ACCT") {
+
           $deb_closing += $bb_deb;
           $kre_closing += $bb_kre;
 
@@ -17843,6 +17889,7 @@ GROUP BY a.coaid");
         }
 
 
+
 				if(in_array($rs->fields['coatid'], array(2)) && $curgpid == $rs->fields['gpid']) {
 					if($rs->fields['default_debet'] == 't' || ($kre_closing < 0 && $rs->fields['default_debet'] == 't')) {
 							$deb_closing = ($bb_deb + $bb_kre) + ($deb_closing + $kre_closing)  + $deb_to_thismonth - $kre_to_thismonth;
@@ -17858,14 +17905,24 @@ GROUP BY a.coaid");
 
 				if($rs->fields['coacode'] == "303010102") $deb_closing += ($bb_deb + $bb_kre);
 
+				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
+					$deb_closing = 0;
+				}
+
 				$sub_bb_deb += $bb_deb;
 $sub_bb_kre += $bb_kre;
 $sub_deb_to_thismonth += $deb_to_thismonth;
 $sub_kre_to_thismonth += $kre_to_thismonth;
+
 $sub_deb_closing += $deb_closing;
 $sub_kre_closing += $kre_closing;
 $sub_deb += $deb;
 $sub_cre += $cre;
+
+if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
+          $deb_to_thismonth = $mutasi_laba_debit;
+          $kre_to_thismonth = $mutasi_laba_kredit;
+      }
         $tpl->assignDynamic('row', array(
           'VNO'   => $i,
           'VCOA'  => $rs->fields['coacode'],
@@ -17888,6 +17945,10 @@ $sub_cre += $cre;
 					'DEB_TO_END' => ($is_excel) ? number_format($deb_closing, 2, ',', '') : $this->format_money($base,$deb_closing,false,2),
 					'KRE_TO_END' => ($is_excel) ? number_format($kre_closing, 2, ',', '') : $this->format_money($base,$kre_closing,false,2),
         ));
+
+				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
+					$deb_to_thismonth = $kre_to_thismonth = 0;
+				}
 				$totot[] = $bb_deb;
 				$tot_bb_deb[$rs->fields['coatid']] += $bb_deb;
 				$tot_bb_kre[$rs->fields['coatid']] += $bb_kre;

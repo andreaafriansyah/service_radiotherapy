@@ -3632,7 +3632,7 @@ class farmasi_purchasing extends modules
     $list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_po.html');
-    if($this->S['userdata']->pid==1)$base->db->debug =true;
+    // if($this->S['userdata']->pid==1)$base->db->debug =true;
     if ($this->get_var('xls') == 'yes')
     {
       $tpl->defineDynamicBlock(array('row','search'));
@@ -3677,6 +3677,7 @@ class farmasi_purchasing extends modules
     $nopo = $this->get_var('nopo');
     $coid = $this->get_var('coid');
     $is_inpatient = $this->get_var('is_inpatient');
+    $status_bridging = $this->get_var('status_bridging');
     // $is_aset = $this->get_var('is_aset');
 
     $cb_principal = $base->dbQuery("(SELECT 'ALL' AS nama_pabrik, '' AS kode_pabrik) UNION ALL(SELECT nama_pabrik, kode_pabrik FROM mst_pabrik ORDER BY nama_pabrik)");
@@ -3707,11 +3708,23 @@ class farmasi_purchasing extends modules
     if ($is_lab != 'f' && $is_log != 't') $title .= ' ' . $base->getLang(($is_inpatient == 't' ? 'Rawat Inap' : 'Rawat Jalan'));
     if ($is_log == 'f') $add_filter = " WHERE is_medis IS TRUE";
 
-    $sql_supp = "SELECT nama_supp, coid FROM mst_supplier $add_filter ORDER BY UPPER(nama_supp)";
+    $isBridgingPPGOS = false;
+    $baseURLBridgingPPGOS = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_base_url'");
+    if($baseURLBridgingPPGOS != '' && strtolower($baseURLBridgingPPGOS) != 'disable') $isBridgingPPGOS = true;
+
+
+    $sql_supp = "SELECT nama_supp, coid FROM mst_supplier ORDER BY UPPER(nama_supp)";
     $rs_supp = $base->dbQuery($sql_supp);
     $cb_supp = $rs_supp->GetMenu2('coid', $coid, true, false, 0, "class='textbox' id='coid'");
+
+
+    $sql_status = "SELECT 'Belum Dikirim / Gagal Terkirim', 'not_sended'
+    UNION SELECT 'Berhasil Terkirim', 'sended'";
+    $rs_status = $base->dbQuery($sql_status);
+    $cb_status = $rs_status->GetMenu2('status_bridging', $status_bridging, true, false, 0, "class='textbox'");
 		
     $tpl->Assign(array(
+      'VCB_PPGOS'          => $cb_status,
       'TITLE'     => $title,    
       'tgl1'      => $tgl1,
       'tgl2'      => $tgl2,
@@ -3740,6 +3753,7 @@ class farmasi_purchasing extends modules
       'SID'       => MYSID,
     'VIS_INPATIENT' => $is_inpatient,
     'VIS_ASET' => $is_aset,
+    'IS_BRIDGING_PPGOS' => $isBridgingPPGOS
     ));
     
     $addsql = ($is_lab=='t')?" AND a.is_lab='t'":" AND a.is_lab<>'t' ";
@@ -3787,6 +3801,13 @@ class farmasi_purchasing extends modules
         $addJOIN = "(f.is_log='f' OR f.is_log IS NULL)";
 
     if ($is_log != 't') $addsql .= " AND COALESCE(a.is_inpatient, 't') = '$is_inpatient'";
+
+    if($status_bridging == 'not_sended' && $isBridgingPPGOS) $addsql .= " AND (NULLIF(a.ppgos_bridging_status,'') IS NULL OR a.ppgos_bridging_status = 'fail')";
+    if($status_bridging == 'sended' && $isBridgingPPGOS) $addsql .= " AND (a.ppgos_bridging_status = 'done')";
+
+    if($isBridgingPPGOS) {
+      $addColumn = ", a.ppgos_bridging_status, a.ppgos_tipe_po";
+    }
 
     /* if($is_aset=='t'){
       $addsql .=" AND a.is_aset is true";
@@ -3840,6 +3861,13 @@ class farmasi_purchasing extends modules
 	} else {
 		//BEGIN LIST_REKAP
 
+    /*
+      Note: 
+      Jika Ada Perubahan Pada Mastering Harga Dibawah Ini.
+      Mohon Update Juga Pada classes/modules/bridging_ppgos/bridging_ppgos.inc.php
+      Pada Fungsi: _isPurchaseOrderFullyApproved($base, $po_id, $is_log)
+      ------------------------------------------------------------------
+    */
 		$mst_min_harga = array(
 			'f' => array(
 				1 => " AND a.totalall > 0", // maksimal 20jt
@@ -3871,7 +3899,7 @@ class farmasi_purchasing extends modules
 						, a.approve_name, a.approve_name_t2, a.approve_name_t3
 						, a.approve_time, a.approve_time_t2, a.approve_time_t3
 						, a.reject_name, a.reject_time
-						, a.is_approve, a.reject_at, $max_level
+						, a.is_approve, a.reject_at, a.kode_supp, $max_level $addColumn
 					FROM spb_gudang_besar a
 						INNER JOIN spb_gudang_besar_d b ON (b.po_id=a.po_id)
 						INNER JOIN mst_barang c ON (c.kode_brg=b.kode_brg)
@@ -3880,7 +3908,7 @@ class farmasi_purchasing extends modules
 						LEFT JOIN mst_supplier d ON (a.kode_supp=d.kode_supp)
           WHERE a.is_closed='f'
 						$addsql
-					GROUP BY a.po_id, e.otoritas_d, d.nama_supp
+					GROUP BY a.po_id, e.otoritas_d, d.nama_supp, a.kode_supp
 				) aa
 				order by DATE(aa.date) DESC, aa.kode DESC";
     
@@ -3930,6 +3958,7 @@ class farmasi_purchasing extends modules
 	$det=0;
 	$kode ='';
 	$real_no = $no;
+  $listSupplierBridging = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_supplier_code'");
 	while(!$rs->EOF)
 	{
 	  /*  
@@ -3985,6 +4014,30 @@ class farmasi_purchasing extends modules
 			if (!empty($rs->fields['reject_at']) && $rs->fields['reject_at'] >= $rs->fields['is_approve']) {
 				$approval_txt = '<div class="rejected">[Reject '.$approve_label.']</div>'.$rs->fields['reject_name'].'<br>'.date('d-m-Y H:i', strtotime($rs->fields['reject_time']));
 			}
+
+      $checklist_ppgos = '<input type="checkbox" name="ppgos-po[]" class="ppgos-po" value="'.$rs->fields['po_id'].'">';
+
+      if(in_array($rs->fields['kode_supp'], explode(",", $listSupplierBridging)) && (($rs->fields['is_approve'] >= $rs->fields['max_level'] && $rs->fields['reject_at'] < $rs->fields['max_level']) || strpos($rs->fields['kode'], 'XPO') !== false)) {
+          if($rs->fields['ppgos_bridging_status'] == 'done') {
+            $text_btn = '<i class="fa fa-check"></i> Bridging PPGOS Berhasil';
+            $status_btn = 'success';
+            $checklist_ppgos = '';
+          } else if($rs->fields['ppgos_bridging_status'] == 'fail') {
+            $text_btn = '<i class="fa fa-times"></i> Bridging PPGOS Gagal';
+            $status_btn = 'danger';
+          } else {
+            $text_btn = '<i class="fa fa-clock"></i> Bridging PPGOS Belum Dikirim';
+            $status_btn = 'default';
+          }
+          $bridging = '<button style="width: 100%; margin-top: 10px;" class="btn btn-'.$status_btn.' show-bridging" data-po-id="'.$rs->fields['po_id'].'">'.$text_btn.'</button>';
+      } else {
+        $bridging = '';
+        $checklist_ppgos = '';
+      }
+
+      if(!$isBridgingPPGOS || $rs->fields['ppgos_tipe_po'] == '') $bridging = '';
+      
+  
 		  $tpl->assignDynamic('row',array(
 			'no'     => $no,
 			'kode'      => $rs->fields['kode'].$rs->fields['kode_rev'],
@@ -4001,6 +4054,9 @@ class farmasi_purchasing extends modules
 			//'HEADER'=> "style=background-color:fdf9fd;"
 			'HEADER'=>"",
 			'vapproval' => $approval_txt,
+      'BRIDGING' => $bridging,
+      'PO_ID' => $rs->fields['po_id'],
+      'CHECKLIST_PPGOS' => $checklist_ppgos
 		  ));  
 	  }
 	  else
@@ -4018,7 +4074,8 @@ class farmasi_purchasing extends modules
 			'tgl_pr'    => $rs->fields['tgl_pr'],
 			'no_pr'	    => $rs->fields['nomor_pr'],
 			//'HEADER'=> "style=background-color:fdf9fd;"
-			'HEADER'=>""
+			'HEADER'=>"",
+      'BRIDGING' => ''
 		  ));  
 	  }
 	  
@@ -4136,7 +4193,18 @@ class farmasi_purchasing extends modules
 
     $judul = ($is_log == 't') ? ($is_aset == 't') ? 'Logistik Asset' : 'Logistik Umum' : 'Obat/Alkes';
     if ($is_log != 't') $judul .= ' ' . ($is_inpatient == 't' ? 'Rawat Inap' : 'Rawat Jalan');
+
+    $ppgos_supplier = explode(",", $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_supplier_code'"));
+
+    $cb_tipe_po_ppgos = $base->dbQuery("(SELECT 'BPJS' AS setup_desc, 'BPJS' AS setup_value)
+                                UNION ALL
+                               (SELECT 'NON BPJS', 'NONBPJS' 
+                              )");
+
     $tpl->assign(array(
+      'VCB_TIPE_PO_PPGOS'    => $cb_tipe_po_ppgos->getMenu2('tipe_po_ppgos', $this->get_var('tipe_po_ppgos', ''),1,false,0,'class="textbox" id="tipe_po_ppgos"'),
+       'SUPPLIER_CODE_PPGOS' => json_encode($ppgos_supplier),
+                
                 'HITUNG_TOTAL'        => '',
                 // 'LIST'              => $base->getLang('New Purchase Orders'),
                 'LIST'              => $base->getLang('Order Pembelian '.$judul),
@@ -4235,7 +4303,7 @@ class farmasi_purchasing extends modules
                        aa.is_closed, aa.ppn, aa.ppnrp, aa.ongkir, aa.curr_rate, aa.gcid, aa.fmtcode, aa.kode_supp, aa.nama_supp, aa.keterangan, aa.keterangan_pr,  
                 	  (aa.jumlah_app - cc.tot_po + aa.jumlah_po) AS jum_max_edit
 					  ,aa.pic_terima,aa.alamat_pengiriman, aa.diskon_final, aa.tipe_barang,aa.is_fixed_asset
-						, aa.is_approve, aa.reject_at, aa.is_reject
+						, aa.is_approve, aa.reject_at, aa.is_reject, aa.ppgos_tipe_po
                 FROM
                        (SELECT a.po_id, b.kode_spbgb_d, b.apidd, b.nomorpr_d, b.kode_brg, c.nama_brg, b.kode_satuan, 
                        		  f.jumlah_app, b.banyak as jumlah_po, b.harga_awal, b.harga_satuan, b.harga_satuan_curr, 
@@ -4244,7 +4312,7 @@ class farmasi_purchasing extends modules
                               a.is_closed, b.ppn, b.ppnrp, b.ongkir, b.curr_rate, b.gcid, curr.fmtcode, a.kode_supp, 
 															d.nama_supp, a.keterangan, a.keterangan_pr
 															,a.pic_terima,a.alamat_pengiriman, f.harga_app, a.diskon_final, b.tipe_barang,i.is_fixed_asset
-															, a.is_approve, a.reject_at, a.is_reject
+															, a.is_approve, a.reject_at, a.is_reject, a.ppgos_tipe_po
                         FROM spb_gudang_besar a 
                              INNER JOIN spb_gudang_besar_d b ON (b.po_id=a.po_id AND b.po_id=$po_id)
                              INNER JOIN mst_barang c ON (c.kode_brg=b.kode_brg)
@@ -4310,8 +4378,17 @@ class farmasi_purchasing extends modules
             $hide_term_free = "";
             $term_free      = $rs->fields['term'];
         }
+
+          
+          if(in_array($rs->fields['kode_supp'], $ppgos_supplier)) {
+            $fungsiCancel = 'konfirmasiBatalPopup()';
+          } else {
+            $fungsiCancel = 'konfirmasiBatal()';
+          }
         
         $tpl->assign(array(
+                'ppgos_tipe_po' => $rs->fields['ppgos_tipe_po'],
+          'FUNGSI_CANCEL'   => $fungsiCancel,
                 'LIST'        => $base->getLang('Edit Purchase Orders'). ' ['.$kode_spbgb.$rs->fields['kode_rev'].']',
                 'REV'         => $kode_rev,
                 'tgl1'        => date('d-m-Y',strtotime($rs->fields['tgl_spbgb'])),
@@ -4395,6 +4472,7 @@ class farmasi_purchasing extends modules
         $tpl->assign(array('VSUBTOTAL'=>$subtotal, 'VSUBTOTAL_CURR'=>$subtotCurr));
 
 				$cek_terima = $base->dbGetOne("SELECT other_reff_code FROM gl_transdetail WHERE other_reff_code='{$kode_spbgb}'");
+				$status_terima = $cek_terima != '';
 
 				$tpl->assign(array(
 					'RO'       => "readonly='readonly'",
@@ -4975,7 +5053,7 @@ class farmasi_purchasing extends modules
 		function sub_popup_select_item_po_rev($base)/*{{{*/
 		 {
 			//$base->db->debug = true;
-			// if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG
+			 if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG
 			$tpl = $base->_get_tpl('select_mst_barang_po_rev.html');
 			if ($this->get_var('is_multi') == 'yes')
 			{
@@ -5370,7 +5448,7 @@ class farmasi_purchasing extends modules
   
   function sub_act_pesanPO($base)/*{{{*/
   { 
-  //   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
   $u = new User($base,'auth');
   $u->Q['cmd'] = 'pesan';
@@ -5407,6 +5485,8 @@ class farmasi_purchasing extends modules
     $record       = array();
     $barang_turunan = $this->get_var('barang_turunan');
     $tipe_barang = $this->get_var('tipe_barang');
+    $tipe_barang = $this->get_var('tipe_barang');
+    $tipe_po_ppgos = $this->get_var('tipe_po_ppgos');
 
     $is_inpatient = $this->get_var('is_inpatient');
     $is_aset = $this->get_var('is_aset', 'f');
@@ -5472,6 +5552,7 @@ class farmasi_purchasing extends modules
         $record['diskon_final']     = $diskon_final;
         $record['is_inpatient']     = $is_inpatient ?: 'null';
         $record['is_aset']     = $is_aset ?: 'null';
+        $record['ppgos_tipe_po'] = $tipe_po_ppgos;
 		
       
 		
@@ -6943,6 +7024,7 @@ class farmasi_purchasing extends modules
       $gabung     = $this->get_var('gabung', 'f'); 
 	  //if($_SESSION['userdata']->pid=='1')$base->db->debug=true;
       $tpl->assign(array(
+			'DISP_FROM'	=> $this->get_var('from') == 'convert' ? 'display: none' : '',
 		'VSID'		=> MYSID,
             'Kode PO'           => $base->getLang('Kode PO'),
             'Tanggal PO'        => $base->getLang('Tanggal PO'),
@@ -8080,7 +8162,8 @@ class farmasi_purchasing extends modules
         
         $status     = $this->get_var('status','0');
         // $arr_status = array("Outstanding","Processed","Partial","Done");
-				$rs_options = $base->dbQuery("SELECT 'Outstanding', 0 UNION ALL
+				$rs_options = $base->dbQuery("SELECT 'All', -1 UNION ALL
+				SELECT 'Outstanding', 0 UNION ALL
 					SELECT 'Process', 1 UNION ALL
 					SELECT 'Partial', 2 UNION ALL
 					SELECT 'Done', 3");
@@ -8187,7 +8270,11 @@ class farmasi_purchasing extends modules
             {
                 $addSql .= " AND 1=2";
             }
-            else
+            elseif ($status =='-1'){
+
+          }
+
+						else
             {
                 $addSql .= " AND a.jumlah_app > sum(COALESCE(b.banyak,0))";
             }
@@ -8278,14 +8365,25 @@ class farmasi_purchasing extends modules
                 //$diskon = floatval($rs->fields['diskon'])/$curr_rate;
                 $no++;
                 
-                if($status == '0')
+              /*  if($status == '0')
                     $status_msg = $base->getLang('Outstanding');
                 if($status == '1')
                     $status_msg = $base->getLang('Processed');
                 if($status == '2')
                     $status_msg = $base->getLang('Partial');
                 if($status == '3')
-                    $status_msg = $base->getLang('Done');
+                    $status_msg = $base->getLang('Done'); */
+							 if ($jum_telah == 0) {
+								    $status_msg = $base->getLang('Outstanding');
+							} elseif ($jum_belum > 0 && $jum_telah > 0) {
+   									 $status_msg = $base->getLang('Partial');
+							} elseif ($jum_belum <= 0) {
+   									 $status_msg = $base->getLang('Done');
+							} else {
+ 									   $status_msg = $base->getLang('Processed');
+							}
+
+
 
         		$tpl->AssignDynamic('row', array(
                     'VNO'              => $no,

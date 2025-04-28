@@ -13367,7 +13367,7 @@ $pilih		= "";
 
    function sub_aging_ap($base)/*{{{*/
   {
-    // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 
     $xls = ($this->get_var('xls','')=="")? false: true;
     $reload = ($this->get_var('reload','')=="")? false: true;
@@ -13416,6 +13416,8 @@ $pilih		= "";
     else
     {
         $sql = "
+				SELECT 'ALL' AS coacodename, -2 AS coaid_ap
+              UNION ALL
         SELECT DISTINCT (b.coacode||' '||b.coaname) AS coacodename,a.coaid_ap
         FROM   mst_supplier a, gl_coa b
         WHERE  a.coaid_ap=b.coaid
@@ -13440,6 +13442,9 @@ $pilih		= "";
     $rs = $base->dbQuery($sql);
     $tpl->assign('VCURRENCY', $rs->getMenu2('gcid', $gcid, true, false));
 
+		$sql = "SELECT DISTINCT a.coaid_ap FROM   mst_supplier a, gl_coa b WHERE  a.coaid_ap=b.coaid";
+		$rs_coaid = $base->dbQuery($sql);
+
 
 
     $tplr =&$tpl->defineDynamicBlock('row');
@@ -13454,8 +13459,9 @@ $pilih		= "";
 
     if($coaid_ap!='')
     {
-      $addsql.=($coaid_ap=='-1')?" AND a.coaid IS NULL":($coaid_ap=='-2') ? "" : " AND a.coaid=$coaid_ap";
-      $addsql2.=($coaid_ap=='-1')?"": ($coaid_ap=='-2') ? "and a.coaid IN (4865,4321,4767)" : " AND a.coaid=$coaid_ap";
+      $addsql.=($coaid_ap=='-1')?" AND a.coaid IS NULL":($coaid_ap=='-2') ? "and a.coaid IN (6389, 5648, 6341, 5060, 6357, 6335, 5466, 6336)" : " AND a.coaid=$coaid_ap";
+     // $addsql2.=($coaid_ap=='-1')?"": ($coaid_ap=='-2') ? "and a.coaid IN (4865,4321,4767, 5466, )" : " AND a.coaid=$coaid_ap";
+		 $addsql2.=($coaid_ap=='-1')?"": ($coaid_ap=='-2') ? "and a.coaid IN (4865,4321,4767, 6389, 5648, 6341, 5060, 6357, 6335, 5466, 6336)" : " AND a.coaid=$coaid_ap";
     }
 
       $addsql.= $reload?" AND 1=2":"";
@@ -13533,7 +13539,7 @@ $pilih		= "";
     **/
 //$base->db->debug = true;
     $sql = "
-            SELECT    a.reff_code as apcodes,a.pocode,a.no_invoice,COALESCE(a.coid,0) as coid, coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) AS coname, coalesce(a.limitamount,0) as limitamount,
+            SELECT    a.reff_code as apcodes,a.pocode,a.no_invoice,a.apcode_manual,COALESCE(a.coid,0) as coid, coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) AS coname, coalesce(a.limitamount,0) as limitamount,
                       -- (CASE WHEN a.gttid IN(28,62) THEN coalesce(a.other_text,'')
                       --  WHEN a.gttid=6 THEN COALESCE(a.other_reff_code)
                       --  ELSE coalesce(a.other_code,'') END)  AS ref_text,
@@ -13547,17 +13553,19 @@ $pilih		= "";
                       SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,
                       --(DATE('$sd')-DATE(MAX(a.tgl_gl))) AS up
                       (DATE('$sd')-DATE(MAX(a.reff_date))) AS up,
-                      -- MIN(format_id_date(a.reff_date)) AS duedate,
-											format_id_date(a.duedate) AS duedate
+											a.nogrn, a.no_supplier_invoice
+                   ,MIN(format_id_date(a.reff_date)) AS duedate
+								--			format_id_date(a.duedate) AS duedate
                       FROM
                       (
-                       SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice, c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan, ff.duedate
+                       SELECT distinct a.*, (CASE WHEN aa.gttid = 1 THEN 'MANUAL JURNAL' ELSE c.nama_supp END) AS nama_supp,cc.pocode,bb.no_invoice,format_apcode(bb.ref_id, bb.mydate, bb.gaaid) AS apcode_manual , c.limitamount , {$fieldsa} AS tgl_gl, ee.amount AS pelunasan, gt.log_data as nogrn, aa.other_code as no_supplier_invoice
                        FROM gl_trans aa JOIN gl_transdetail a ON (aa.gltid=a.gltid)
+											 LEFT JOIN gl_transdetail gt ON gt.gttid = 6 AND gt.gltid = aa.gltid AND gt.log_data IS NOT NULL
                        LEFT JOIN mst_supplier c ON (a.coid=c.coid {$andkon})
                        LEFT JOIN (SELECT DISTINCT x.gltid, ARRAY(SELECT other_reff_code FROM gl_transdetail WHERE gttid = 6 AND gttid_type IN(1,21) AND gltid = x.gltid) AS pocode
                        FROM gl_transdetail x
                        WHERE x.gttid = 6 ) cc ON aa.gltid = cc.gltid
-                       LEFT JOIN (SELECT y.gaaid, z.no_invoice, z.hiid
+                       LEFT JOIN (SELECT y.gaaid,y.ref_id, DATE(y.mydate) AS mydate, z.no_invoice, z.hiid
                        FROM gl_ap_ar y, header_invoice z
                        WHERE y.id_group = z.hiid AND y.mytype = 2) bb ON aa.other_data2 = bb.hiid
 												LEFT JOIN (
@@ -13579,12 +13587,13 @@ $pilih		= "";
                       gl_currency b  ,gl_coa c
                       WHERE a.gcid=b.gcid AND a.coaid=c.coaid  AND 1=1
                            {$addsql}
-                      GROUP BY a.reff_code,a.pocode,a.no_invoice,
+                      GROUP BY a.no_supplier_invoice, a.nogrn, a.reff_code,a.pocode,a.no_invoice,a.apcode_manual,
                       -- (CASE WHEN a.gttid IN(28,62) THEN coalesce(a.other_text,'')
                       --  WHEN a.gttid=6 THEN COALESCE(a.other_reff_code)
                       --  ELSE coalesce(a.other_code,'') END),
                       (CASE WHEN a.gttid IN (6, 64) THEN COALESCE(a.other_code, '') ELSE COALESCE(a.other_text, '') END),
-                  COALESCE(a.coid,0), coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , coalesce(a.limitamount,0), a.duedate
+                  COALESCE(a.coid,0), coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , coalesce(a.limitamount,0)
+								--	, a.duedate
                       HAVING SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) <> 0
                        {$addhaving}
                       ORDER BY coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , MAX(DATE(a.tgl_gl))
@@ -13621,7 +13630,7 @@ $pilih		= "";
           //echo "TESTAH: OKOK {$rs->fields['myamount']}<br>\r\n";
         }
         $ada = true;
-        $up0 = $up1 = $up2 = $up3 = $up4 = '';
+        $up0 = $up1 = $up2 = $up3 = $up4 = $up5 = '';
         $up  = $rs->fields['up']=='00:00:00' ? 0 :
           trim($rs->fields['up'], ' days');
 
@@ -13630,7 +13639,8 @@ $pilih		= "";
         elseif ($up<31) $up1 = $rs->fields['myamount'];
         elseif ($up<61) $up2 = $rs->fields['myamount'];
         elseif ($up<91) $up3 = $rs->fields['myamount'];
-        else $up4 = $rs->fields['myamount'];
+				elseif ($up<121) $up4 = $rs->fields['myamount'];
+        else $up5 = $rs->fields['myamount'];
 
         $mycurr_rate = 1;
         if ($rs->fields['myamount_curr']<>0)
@@ -13647,9 +13657,11 @@ $pilih		= "";
         $tplr->assignDynamic('anak', array(
           'no'      => ++$i,
           'coname'  => $rs->fields['coname'],
-          'ref_text'=> $rs->fields['no_invoice'],
+					'grn' => $rs->fields['nogrn'],
+					'no_supplier_invoice' => $rs->fields['no_supplier_invoice'],
+          'ref_text'=> ($rs->fields['no_invoice'] != '') ? $rs->fields['no_invoice'] : $rs->fields['ref_text'],
           'pocode'=> $no_po,
-					'apcodes' => $rs->fields['apcodes'],
+					'apcodes' => ($rs->fields['apcodes'] != '')? $rs->fields['apcodes']: $rs->fields['apcode_manual'],
           'mydate'  => $rs->fields['mydate'],
           'duedate' => $rs->fields['duedate'],
           'myamount'=> ($xls)?$rs->fields['myamount']:$this->format_money($base,$rs->fields['myamount']),
@@ -13662,15 +13674,17 @@ $pilih		= "";
           'up1'     => ($xls)?$up1:$this->format_money($base,$up1),
           'up2'     => ($xls)?$up2:$this->format_money($base,$up2),
           'up3'     => ($xls)?$up3:$this->format_money($base,$up3),
-          'up4'     => ($xls)?$up4:$this->format_money($base,$up4)
+          'up4'     => ($xls)?$up4:$this->format_money($base,$up4),
+					'up5'     => ($xls)?$up5:$this->format_money($base,$up5)
         ));
         $jml[0] += $rs->fields['myamount'];
         $jml[1] += $up1;
         $jml[2] += $up2;
         $jml[3] += $up3;
         $jml[4] += $up4;
+				$jml[5] += $up5;
         // UQ add 0
-        $jml[5] += $up0;
+        $jml[6] += $up0;
 
         $rs->moveNext();
         $tplr->parseConcatDynamic('anak');
@@ -13684,8 +13698,9 @@ $pilih		= "";
       $total[2] += $jml[2];
       $total[3] += $jml[3];
       $total[4] += $jml[4];
+			$total[5] += $jml[5];
       // UQ add 0
-      $total[5] += $jml[5];
+      $total[6] += $jml[6];
 
 
       $tpl->assignDynamic('row', array(
@@ -13694,11 +13709,12 @@ $pilih		= "";
         'jml_mylimit'=> ($xls)?$limitamount:$this->format_money($base,$limitamount),
         'jml_sisa'=> ($xls)?$limitamount-$jml[0]:$this->format_money($base,$limitamount-$jml[0]),
         // UQ add 0
-        'jml_up0'     => ($xls)?$jml[5]:$this->format_money($base,$jml[5]),
+        'jml_up0'     => ($xls)?$jml[6]:$this->format_money($base,$jml[6]),
         'jml_up1'     => ($xls)?$jml[1]:$this->format_money($base,$jml[1]),
         'jml_up2'     => ($xls)?$jml[2]:$this->format_money($base,$jml[2]),
         'jml_up3'     => ($xls)?$jml[3]:$this->format_money($base,$jml[3]),
-        'jml_up4'     => ($xls)?$jml[4]:$this->format_money($base,$jml[4])
+        'jml_up4'     => ($xls)?$jml[4]:$this->format_money($base,$jml[4]),
+				'jml_up5'     => ($xls)?$jml[5]:$this->format_money($base,$jml[5]),
       ));
       $tpl->parseConcatDynamic('row');
       $tpla->emptyParsedPage();
@@ -13713,8 +13729,9 @@ $pilih		= "";
       'ttl_up2'     => ($xls)?$total[2]:$this->format_money($base,$total[2]),
       'ttl_up3'     => ($xls)?$total[3]:$this->format_money($base,$total[3]),
       'ttl_up4'     => ($xls)?$total[4]:$this->format_money($base,$total[4]),
+			'ttl_up5'     => ($xls)?$total[5]:$this->format_money($base,$total[5]),
       // UQ add 0
-      'ttl_up0'     => ($xls)?$total[5]:$this->format_money($base,$total[5]),
+      'ttl_up0'     => ($xls)?$total[6]:$this->format_money($base,$total[6]),
       //'PERTGL'      => "'{$sdate}' - '{$edate}'",
       'PERTGL'      => "'{$sdate}'",
       'SID'         => MYSID,
@@ -15372,7 +15389,7 @@ function sub_aging_ap_old($base)/*{{{*/
   function sub_print_reg_invoice ($base)/*{{{*/
   {
     $detail = $this->get_var('detail','no');
-//		if($this->S['userdata']->pid == 1)$base->db->debug=true;
+		if($this->S['userdata']->pid == 1)$base->db->debug=true;
     if ( $detail == 'yes' ) {
       return $this->sub_print_reg_invoice_detail($base);
     }
@@ -20995,7 +21012,8 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
   
   function sub_list_manual_ap($base) /*{{{*/
   {
-      $tpl = $base->_get_tpl('list_manual_ap.html');
+     if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		 $tpl = $base->_get_tpl('list_manual_ap.html');
 
       $tgl1      = $this->get_var('tgl1',date('d-m-Y'));
       $tgl2      = $this->get_var('tgl2',date('d-m-Y'));
@@ -25907,7 +25925,7 @@ Order by s.nama_supp
   } /*}}}*/
 
   function sub_list_ap_spk ($base){
-    #if($_SESSION['userdata']->pid=='1') $base->db->debug = true;  
+    if($_SESSION['userdata']->pid=='1') $base->db->debug = true;  
 
     $tpl = $base->_get_tpl('list_finance_ap_spk.html');
 
@@ -26062,7 +26080,7 @@ Order by s.nama_supp
 
   function sub_input_ap_spk ($base)/*{{{*/
   {
-//    if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('finance_input_ap_spk.html');
 

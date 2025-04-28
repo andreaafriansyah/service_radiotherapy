@@ -5,46 +5,58 @@
 function addRegistration() {
     Swal.fire({
         title: 'Registrasi e-Sign',
-        html: `
-            <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
-                <label for="swal-nama" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px);">Nama</label>
-                <input type="text" id="swal-nama" name="swal-nama" class="swal2-input" placeholder="Masukkan Nama Lengkap" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
-            </div>
-            <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
-                <label for="swal-nik" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px); color: #333;">NIK</label>
-                <input type="text" id="swal-nik" name="swal-nik" class="swal2-input" placeholder="Masukkan NIK" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
-            </div>
-            <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
-                <label for="swal-email" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px); color: #333;">Email</label>
-                <input type="email" id="swal-email" name="swal-email" class="swal2-input" placeholder="Masukkan Email" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
-            </div>
-            <div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
-                <label for="swal-nohp" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px); color: #333;">No. HP</label>
-                <input type="text" id="swal-nohp" name="swal-nohp" class="swal2-input" placeholder="Masukkan No. HP" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
-            </div>
-        `,
+        html: $($('#addRelationForm')).html(),
         showCancelButton: true,
         confirmButtonText: 'Simpan',
         cancelButtonText: 'Batal',
+				didOpen: () => {
+					const swal = $(Swal.getHtmlContainer());
+
+					$('#swal-btn-registration').off('click').on('click', function () {
+						swal.find('.add-relation-control').removeClass('btn-primary btn-default');
+						$(this).addClass('btn-primary');
+						swal.find('#control').val($(this).data('id'));
+
+						swal.find('#connect-container').hide();
+					});
+					$('#swal-btn-connect').off('click').on('click', function () {
+						swal.find('.add-relation-control').removeClass('btn-primary btn-default');
+						$(this).addClass('btn-primary');
+						swal.find('#control').val($(this).data('id'));
+
+						swal.find('#connect-container').show();
+					});
+
+					$('#swal-btn-registration').click();
+				},
         preConfirm: () => {
-            const nama = $('#swal-nama').val();
-            const nik = $('#swal-nik').val(); 
-            const email = $('#swal-email').val();
-            const nohp = $('#swal-nohp').val();
+					const swal = $(Swal.getHtmlContainer());
+					const control = swal.find('.add-relation-control.btn-primary').data('id');
+					let payload = { control };
 
-            if (!nama || !nik || !email || !nohp) {
-                Swal.showValidationMessage('Harap lengkapi semua data');
-                return false;
-            }
+					payload.nama = swal.find('#swal-nama').val();
+					payload.nik = swal.find('#swal-nik').val(); 
+					payload.nohp = swal.find('#swal-nohp').val();
+					payload.email = swal.find('#swal-email').val();
+					if (control == 'connect') {
+						payload.esignName = swal.find('#swal-esign-name').val();
+					}
 
-            if (!nohp.startsWith('0')) {
-                Swal.showValidationMessage('Nomor HP harus diawali dengan angka 0');
-                return false;
-            }
+					for (const key of Object.keys(payload)) {
+						if (!payload[key]) {
+							Swal.showValidationMessage('Harap lengkapi semua data');
+							return false;
+						}
+					}
 
-            return { nama, nik, email, nohp };
+					if (control == 'registration' && !payload.nohp.startsWith('0')) {
+						Swal.showValidationMessage('Nomor HP harus diawali dengan angka 0');
+						return false;
+					}
+
+					return payload;
         }
-    }).then((result) => {
+    }).then(async (result) => {
         if (result.isConfirmed) {
             Swal.fire({
                 title: 'Mohon tunggu...',
@@ -55,37 +67,42 @@ function addRegistration() {
                 }
             });
 
-            $.ajax({
+						await $.ajax({
                 type: 'POST',
                 url: '?mod=e_sign&cmd=register_user_relation',
                 data: {
                     pid: '{VPID}',
-                    nama: result.value.nama,
-                    nik: result.value.nik,
-                    email: result.value.email,
-                    phone: result.value.nohp
+										...result.value,
                 },
                 dataType: 'json',
                 success: function(response) {
-                    console.log(response);
                     if (response.status === 'ok') {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: 'Registrasi e-Sign berhasil, link registrasi sudah di kirim ke email anda',
-                            confirmButtonColor: '#3085d6'
-                        }).then(() => {
-                            location.reload();
-                        });
-                        NewWindow(response.data.data.registration_url, "_blank", "yes");
+												let text;
+												if (result.value.control == 'registration') {
+													text = 'Registrasi e-Sign berhasil, link registrasi sudah di kirim ke email anda';
+												} else if (result.value.control == 'connect') {
+													text = 'Akun E-Sign berhasil dikoneksikan!';
+												}
+
+												Swal.fire({
+													icon: 'success',
+													title: 'Berhasil!',
+													text,
+													confirmButtonColor: '#3085d6',
+													timer: 2000,
+												}).then(() => {
+													if (result.value.control == 'registration') NewWindow(response.data.data.registration_url, "_blank", "yes");
+													location.reload();
+												});
                     } else {
                         Swal.fire({
                             icon: 'error',
                             title: 'Gagal!',
-                            text: response.data.msg,
+                            text: response.msg,
                             confirmButtonColor: '#d33'
                         });
                     }
+										return;
                 },
                 error: function() {
                     Swal.fire({
@@ -94,8 +111,10 @@ function addRegistration() {
                         text: 'Terjadi kesalahan saat melakukan registrasi',
                         confirmButtonColor: '#d33'
                     });
+										return;
                 }
-            });
+					});
+					return;
         }
     });
 }
@@ -118,7 +137,7 @@ function checkRegistrationStatus(ereid) {
         },
         dataType: 'json',
         success: function(response) {
-            if(response.status === 'ok') {
+            if (response.status === 'ok' && response.data.data.status === 'registered') {
                 let data = response.data.data;
 
                 let html = `
@@ -141,6 +160,13 @@ function checkRegistrationStatus(ereid) {
                     title: 'Status Registrasi',
                     html: html,
                     confirmButtonColor: '#3085d6'
+                });
+            } else if (response.status === 'ok' && response.data.data.matched) {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Status Registrasi',
+                    text: 'Pasien Tidak Diregistrasikan Melalui Aplikasi Teramedik',
+                    confirmButtonColor: '#3fc3ee'
                 });
             } else {
                 Swal.fire({
@@ -181,7 +207,7 @@ function checkCertified(ereid) {
         },
         dataType: 'json',
         success: function(response) {
-            if (response.status === 'ok' && response.data.data.status === 'registered') {
+            if (response.status === 'ok' && (response.data.data.status === 'registered' || response.data.data.matched)) {
                 Swal.fire({
                     icon: 'success',
                     title: 'Berhasil', 
@@ -287,4 +313,40 @@ function checkCertified(ereid) {
         </tfoot>
     </table>
 </div>
+
+<template id="addRelationForm">
+	<div>
+		<div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+			<input type="hidden" name="control" id="control" value="" />
+			<div style="display: flex; justify-content: center;">
+				<input type="button" data-id="registration" id="swal-btn-registration" name="swal-btn-registration" class="swal2-input add-relation-control btn btn-primary" value="Buat Baru" style="margin: 0px; flex-grow: 1; border-radius: 3px 0px 0px 3px; font-size: 1em; padding: 0.5em 0.75em; height: auto;">
+				<input type="button" data-id="connect" id="swal-btn-connect" name="swal-btn-connect" class="swal2-input add-relation-control btn btn-default" value="Sudah Ada Akun" style="margin: 0px; flex-grow: 1; border-radius: 0px 3px 3px 0px; font-size: 1em; padding: 0.5em 0.75em; height: auto;">
+			</div>
+		</div>
+		<div class="add-relation-form">
+			<div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+				<label for="swal-nama" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px);">Nama</label>
+				<input type="text" id="swal-nama" name="swal-nama" class="swal2-input" placeholder="Masukkan Nama Lengkap" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
+			</div>
+			<div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+				<label for="swal-nik" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px); color: #333;">NIK</label>
+				<input type="text" id="swal-nik" name="swal-nik" class="swal2-input" placeholder="Masukkan NIK" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
+			</div>
+			<div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+				<label for="swal-nohp" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px); color: #333;">No. HP</label>
+				<input type="text" id="swal-nohp" name="swal-nohp" class="swal2-input" placeholder="Masukkan No. HP" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
+			</div>
+			<div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+				<label for="swal-email" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px); color: #333;">Email</label>
+				<input type="email" id="swal-email" name="swal-email" class="swal2-input" placeholder="Masukkan Email" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
+			</div>
+		</div>
+		<div class="add-relation-form" id="connect-container">
+			<div class="form-group" style="margin-bottom: 15px; max-width: 100%;">
+				<label for="swal-esign-name" style="display: block; text-align: left; margin-bottom: 5px; font-size: clamp(14px, 2vw, 16px);">Privy ID</label>
+				<input type="text" id="swal-esign-name" name="swal-esign-name" class="swal2-input" placeholder="Masukkan Privy ID" style="width: 100%; border: none; border-bottom: 1px solid #ddd; border-radius: 0; margin: 0 !important; font-size: clamp(14px, 2vw, 16px);">
+			</div>
+		</div>
+	</div>
+</template>
 <!-- end:redirect_register_user_relation.html -->

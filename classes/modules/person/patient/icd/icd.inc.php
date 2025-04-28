@@ -1265,13 +1265,13 @@ where htl.regpid=$regpid)
 	function sub_serach_icd9($base){
 
 		$key = $this->get_var('q');
-		//$base->db->debug=true;
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug=true;
 
 		$sql="SELECT a.aui, COALESCE(a.code, '') || ' - ' || COALESCE(a.str, '') as str 
 				FROM icd9_rel a 
 					LEFT JOIN icd9 b ON (a.aui = b.paui)
-				WHERE b.paui IS NULL and substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')
-				AND (lower(a.str) LIKE lower('%".$key."%') OR lower(a.code) LIKE lower('%".$key."%'))";
+				WHERE substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')
+				AND (lower(a.str) LIKE lower('%".$key."%') OR lower(a.code) LIKE lower('%".$key."%')) AND a.is_aktif = 't' AND a.icd9_2010 = 't'";
 		
 		$rs  = $base->dbQuery($sql);
 		while(!$rs->EOF)
@@ -2189,7 +2189,7 @@ where htl.regpid=$regpid)
 				from icd10 a
 					 left join icd_diagnosa b on (b.icddid=a.icddid)
 					 left join icd10_dept c on (c.icddid=b.icddid)
-				where LOWER(a.nama||a.kode) LIKE LOWER('%$q%')
+				where LOWER(a.nama||a.kode) LIKE LOWER('%$q%') AND a.is_aktif = 't' AND a.icd2010 = 't'
 				 ORDER BY lower(a.kode), lower(a.nama)";
 
     	$rs  = $base->dbQuery($sql);

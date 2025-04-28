@@ -448,7 +448,7 @@ var PatientProfile = {
 
       checkPrivyRegistrationStatus()
         .then(response => {
-          if (response.status === 'ok' && response.data.data.status === 'registered') {
+          if (response.status === 'ok' && (response.data.data.status === 'registered' || response.data.data.matched)) {
             showAlert('success', 'Berhasil', 'Email atau username e-Sign terdaftar / certified');
           } else {
             if (_REGISTRATION_URL) {
@@ -514,12 +514,18 @@ var PatientProfile = {
       function showPrivySignUpPrompt() {
         showAlert('warning', 'Perhatian!', 'Email atau username e-Sign tidak terdaftar / not certified', {
           showCancelButton: true,
-          confirmButtonText: 'Sign Up e-Sign',
-          cancelButtonText: 'Cancel',
+          showDenyButton: true,
+          confirmButtonText: 'Daftar Sekarang',
+          denyButtonText: 'Sudah Punya Akun',
+          cancelButtonText: 'Batal',
           confirmButtonColor: "#3085d6",
+          denyButtonColor: "#3085d6",
           cancelButtonColor: "#d33",
         }).then((result) => {
-          if (result.isConfirmed) {
+          if (result.isDenied) {
+						PatientProfile.connectPrivySwal();
+						return;
+          } else if (result.isConfirmed) {
             showLoadingAlert();
 
             registerPrivyUser()
@@ -541,6 +547,78 @@ var PatientProfile = {
       }
     }
   },
+
+	connectPrivySwal: async function () {
+		try {
+			const { value: esignName } = await Swal.fire({
+				icon: "info",
+				title: 'Masukkan Privy ID Anda',
+				input: "text",
+				showCancelButton: true,
+				inputValidator: (value) => {
+					if (!value) {
+						return "Privy ID Harus Diisi!";
+					}
+				}
+			});
+			if (!esignName) return false;
+
+			PatientProfile.connectPrivy(esignName);
+			return;
+		} catch (err) {
+			console.error(err);
+		}
+		return;
+	},
+
+	connectPrivy: async function (esignName) {
+		Swal.fire ({
+			title: 'E-Sign<br>[Checking Privy ID]',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		let success, message;
+		try {
+			const nik = $('#nat_id_nr').text();
+			const user = await $.ajax({
+				type: 'POST',
+				url: 'index.php?mod=e_sign&cmd=check_user',
+				data: { esign_name: 'privy_id'+'|'+nik+'|'+esignName },
+				dataType: 'json',
+			});
+
+			success = user.status === 'ok';
+			if (!success) throw new Error(user.msg);
+
+			const connect = await $.ajax({
+				type: 'POST',
+				url: 'index.php?mod=e_sign&cmd=connect_privy_account',
+				data: { pid: _PID, esign_name: esignName },
+				dataType: 'json',
+			});
+
+			success = connect.success;
+			if (!success) throw new Error(connect.message);
+			message = connect.message;
+		} catch (err) {
+			console.error(err);
+			success = false;
+			message = message || err.message;
+		}
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message || '',
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 2000,
+		}).then(() => window.location.reload());
+
+		return;
+	},
 
   checkEsignRelation: function(e) { // fungsi ini untuk register e-sign keluarga pasien
     if (_DRIVER === 'privy') {
