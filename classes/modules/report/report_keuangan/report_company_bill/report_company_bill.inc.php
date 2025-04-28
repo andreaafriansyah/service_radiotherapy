@@ -27807,6 +27807,13 @@ if($val['gcid']<>0)
 						$data_sep = ''; # optimalisasi kueri - isal
 					}
 
+					//B: REMOVE HIDDEN CHAR
+					foreach($data as $k => $v) {
+						foreach($v as $kk => $vv) {
+							$data[$k][$kk] = preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $vv);
+						}
+					}
+					//E: REMOVE HIDDEN CHAR
 
 					foreach ($data as $myno => $myrow)
 					{
@@ -27887,6 +27894,20 @@ if($val['gcid']<>0)
 							$curr_berhasil = true;
 							$data_reg_sep = $data_reg[$rsawal->fields['sep']];
 							if (!$data_reg_sep) {
+								$berhasil = false;
+								$curr_berhasil = false;
+								$status = "Pasien (SEP) Tidak ditemukan";
+								$count_gagal += 1;
+								$arr_tempid[] = $rsawal->fields['tempid'];
+
+								$myrec[$rsawal->fields['tempid']]['sep'] = $rsawal->fields['sep'];
+								$myrec[$rsawal->fields['tempid']]['nama_pasien'] = '';
+								$myrec[$rsawal->fields['tempid']]['total_tagihan'] = '';
+								$myrec[$rsawal->fields['tempid']]['total_disetujui'] = $rsawal->fields['disetujui'];
+								$myrec[$rsawal->fields['tempid']]['status'] = $status;
+								$myrec[$rsawal->fields['tempid']]['tarif_cbg'] = '';
+								$myrec[$rsawal->fields['tempid']]['inacbg'] = '';
+
 								$rsawal->moveNext();
 								continue;
 							}
