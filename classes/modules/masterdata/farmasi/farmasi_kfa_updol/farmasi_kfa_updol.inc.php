@@ -111,7 +111,7 @@ class farmasi_kfa_updol extends Farmasi {
                   } else { // update
                       $sql = "SELECT * FROM mst_barang WHERE kode_brg = " . strtoupper("'".$record['kode_brg']."'");
                       $rsi = $base->dbQuery($sql);
-                      unset($record['kode_brg'], $record['nama_brg'], $record['kode_satuan']);
+                      unset($record['kode_brg'], $record['nama_brg'], $record['kode_satuan']); // remove record update
                       $sqli = $base->db->getUpdateSql($rsi, $record);
                   }
 
