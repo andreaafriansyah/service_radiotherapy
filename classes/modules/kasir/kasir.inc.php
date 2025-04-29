@@ -12548,8 +12548,8 @@ for($hr=1;$hr<=$hari;$hr++) {
 						LEFT JOIN regpatient_insurance c ON a.regpid = c.regpid 
 						LEFT JOIN insurance_firm b ON COALESCE(c.ifirm_id, a.ifirm_id) = b.ifirm_id 
 						WHERE a.regpid='".$regpid."'";
-		$fgid_pas = $this->get_patient_fgid($base,$regpid);
-//		$fgid_pas  = $base->dbGetOne($sql_pas);
+		// $fgid_pas = $this->get_patient_fgid($base,$regpid);
+		$fgid_pas  = $base->dbGetOne($sql_pas);
 				
 		$general_s = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'perhitungan_biaya_adm'");
 		
@@ -12567,15 +12567,18 @@ for($hr=1;$hr<=$hari;$hr++) {
                 # end biaya adm ranap hanya ambil ke total header kamar - isal 14 feb 2019 (kebijakan rs wava husada)
 				if($subtotal !=''){
     				$value = $base->dbGetOne("SELECT 
-    							CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN harga_min
-    								WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
-    								ELSE persentasi*{$subtotal}/100 END
-    							FROM adm_firm_group_inap 
-    							WHERE fgid={$fgid_pas} AND 
-    									periode_start <= '".$periode_date."' AND is_active ='t' AND 
-    									persentasi > 0 
-    							ORDER BY periode_start DESC 
-    							LIMIT 1");			
+                  CASE WHEN is_min='t' AND persentasi*{$subtotal}/100 < harga_min THEN harga_min
+                    WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
+                    ELSE persentasi*{$subtotal}/100 END
+                  FROM regpatient b
+                  LEFT JOIN regpatient_insurance ba ON b.regpid = ba.regpid
+                  LEFT JOIN insurance_firm c ON COALESCE(ba.ifirm_id, b.ifirm_id) = c.ifirm_id
+                  INNER JOIN adm_firm_group_inap a ON a.fgid = c.fgid AND (COALESCE(a.ifirm_id, 0) = 0 OR COALESCE(a.ifirm_id, 0) = COALESCE(c.ifirm_id, 0))
+                  WHERE b.regpid = {$regpid} AND
+                      periode_start <= '".$periode_date."' AND is_active ='t' AND 
+                      persentasi > 0 
+                  ORDER BY periode_start DESC, (CASE WHEN a.ifirm_id IS NOT NULL THEN 1 ELSE 2 END)
+                  LIMIT 1");			
                 }
 				break;
 			case 'Perkelas' :
