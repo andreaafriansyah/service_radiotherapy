@@ -6843,6 +6843,8 @@ function sub_patient_inside_lab($base)/*{{{*/
 		$keyw = strtoupper($this->get_var('keyw',''));
 		$did=$this->get_var('did');
 		$lname=$this->get_var('lname');
+
+		$periode_id = $base->dbGetOne("SELECT periode_id FROM periode_tarif WHERE is_active IS TRUE ORDER BY periode_start DESC LIMIT 1");
 		
 		$sql = "SELECT 
                     a.lpname,c.tarif,a.lpid , 
@@ -6855,6 +6857,7 @@ function sub_patient_inside_lab($base)/*{{{*/
                     laboratory_tarif c 
                 WHERE 
                     c.hcid= '0' AND c.fgid=1
+										AND c.periode_id = {$periode_id}
                     and  a.lpid = c.lpid   
                     and a.lpname ILIKE '%%{$keyw}%%' 
                 order by a.lpname";
