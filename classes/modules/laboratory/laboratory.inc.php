@@ -6856,7 +6856,7 @@ function sub_patient_inside_lab($base)/*{{{*/
                 WHERE 
                     c.hcid= '0' AND c.fgid=1
                     and  a.lpid = c.lpid   
-                    and a.lpname  LIKE '%%{$keyw}%%' 
+                    and a.lpname ILIKE '%%{$keyw}%%' 
                 order by a.lpname";
 		$p = new TeraNavbar($base);
 		
