@@ -136,7 +136,7 @@ class Report_rl_63 extends Modules
                             join hotel_room f on f.hrid = e.hrid
                             WHERE DATE_PART('year', a.create_time) = '".$ynow."'
                               $addSql
-                              AND d.kode NOT IN ('O80', 'O82') 
+                              AND (d.kode NOT LIKE 'O80%' OR d.kode NOT LIKE 'O82%')
                               AND d.kode NOT LIKE 'R%' 
                               AND d.kode NOT LIKE 'V%' 
                               AND d.kode NOT LIKE 'W%' 
