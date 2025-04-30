@@ -83,10 +83,10 @@ class farmasi_kfa_updol extends Farmasi {
 
                   $record = array();
                   $record['kode_brg'] = $myrow[1];
-                  $record['nama_brg'] = $myrow[2];
+                  // $record['nama_brg'] = $myrow[2]; 
                   $record['komposisi'] = $myrow[3];
                   $record['komposisi_d'] = json_encode($arr);
-                  $record['kode_satuan'] = $myrow[5];
+                  // $record['kode_satuan'] = $myrow[5];
                   $record['kfa_bza'] = $myrow[6];
                   $record['kfa_pov'] = $myrow[7];
                   $record['kfa_poa'] = $myrow[8];
@@ -96,24 +96,29 @@ class farmasi_kfa_updol extends Farmasi {
                   $record['route'] = $myrow[12];
 
                   // Validasi mandatory
-                  if ($myrow[1] == "") {
+                  if($myrow[1] == "") {
                     $error_msg.= "Kolom Kode Barang masih kosong (CELL: A" . $myidx . ") <br>";
-                  } elseif ($myrow[2] == "") {
-                    $error_msg.= "Kolom Nama Barang masih kosong (CELL: B" . $myidx . ") <br>";
-                  } elseif ($myrow[5] == "") {
-                    $error_msg.= "Kolom Satuan masih kosong (CELL: E" . $myidx . ") <br>";
-                  }
+                  } 
+                  // elseif ($myrow[2] == "") {
+                  //   $error_msg.= "Kolom Nama Barang masih kosong (CELL: B" . $myidx . ") <br>";
+                  // } elseif ($myrow[5] == "") {
+                  //   $error_msg.= "Kolom Satuan masih kosong (CELL: E" . $myidx . ") <br>";
+                  // }
 
-                  if ($record['kode_brg'] == '') { // insert
-                      $sql = "SELECT * FROM mst_barang WHERE 1=2";
-                      $rsi = $base->dbQuery($sql);
-                      $sqli = $base->db->getInsertSql($rsi, $record);
-                  } else { // update
-                      $sql = "SELECT * FROM mst_barang WHERE kode_brg = " . strtoupper("'".$record['kode_brg']."'");
-                      $rsi = $base->dbQuery($sql);
-                      unset($record['kode_brg'], $record['nama_brg'], $record['kode_satuan']); // remove record update
-                      $sqli = $base->db->getUpdateSql($rsi, $record);
-                  }
+                  // if ($record['kode_brg'] == '') { // insert
+                  //     $sql = "SELECT * FROM mst_barang WHERE 1=2";
+                  //     $rsi = $base->dbQuery($sql);
+                  //     $sqli = $base->db->getInsertSql($rsi, $record);
+                  // } else { // update
+                  //     $sql = "SELECT * FROM mst_barang WHERE kode_brg = " . strtoupper("'".$record['kode_brg']."'");
+                  //     $rsi = $base->dbQuery($sql);
+                  //     $sqli = $base->db->getUpdateSql($rsi, $record);
+                  // }
+
+                  // karena case tertentu jadinya hanya untuk update saja
+                  $sql = "SELECT * FROM mst_barang WHERE kode_brg = " . strtoupper("'".$record['kode_brg']."'");
+                  $rsi = $base->dbQuery($sql);
+                  $sqli = $base->db->getUpdateSql($rsi, $record);
 
                   if ($ok && $error_msg == '' && $sqli != '') // jika ok dan tidak ada pesan error
                   {
