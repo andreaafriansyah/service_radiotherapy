@@ -102,6 +102,7 @@ Class report_rawat_inap extends report
 					END)) AS administrasi
 					FROM adm_firm_group_inap ia
 					WHERE ia.fgid = COALESCE(a.fgid, 1)
+						AND COALESCE(ia.ifirm_id, 0) = COALESCE(a.ifirm_id, 0)
 						AND ia.periode_start <= now()
 						AND ia.is_active ='t'
 						AND ia.persentasi > 0 
@@ -433,7 +434,7 @@ Class report_rawat_inap extends report
     $maxnum = $base->kcfg['maxnum'];
     $p->show_page_num = false; // ngga ada paging
 
-    if ($excel == 't' || $prn == 't') $rs = $base->dbQuery($sql);
+    if ($is_excel == 't' || $prn == 't') $rs = $base->dbQuery($sql);
     else $rs = $p->Execute($sql, $maxnum, $maxnum);
 
     $l = "";
