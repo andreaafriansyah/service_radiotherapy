@@ -58,7 +58,8 @@ class farmasi_setup extends modules
 		'COA_ID_UNBILL'		=> $base->getLang('COA ID UNBILL'),
 		'COA_ID_COGS'		=> $base->getLang('COA ID COGS'),
 		'COA_ID_COGS_INPATIENT'		=> $base->getLang('COA ID COGS INPATIENT'),
-		'COA_ID_ADJUSTMENT'	=> $base->getLang('COA ID ADJUSTMENT'),
+		'COA_ID_ADJUSTMENT'	=> $base->getLang('COA ID ADJUSTMENT MEDIS'),
+		'COA_ID_ADJUSTMENT_NON_MEDIS'	=> $base->getLang('COA ID ADJUSTMENT NON MEDIS'),
 		'IS_COST_CENTER'	=> $base->getLang('IS COST CENTER'),
         'IS_COSIGNE'	    => $base->getLang('IS CONSIGNEE'),
 		'IS_FIXED_ASSET'	    => $base->getLang('IS FIXED ASSET'),
@@ -102,11 +103,13 @@ class farmasi_setup extends modules
 				d.coacode as cogs_inpatient, d.coaname as ncogs_inpatient,
 				e.coacode as cogs, e.coaname as ncogs,
 				f.coacode as adjustment, f.coaname as nadjustment,
+				l.coacode as adjustment_non_medis, l.coaname as nadjustment_non_medis,
                 g.coacode as coa_ap_konsinyasi, g.coaname as ncoa_ap_konsinyasi,
                 h.coacode as coa_cogs_inpatient, h.coaname as ncoa_cogs_inpatient_konsinyasi,
                 i.coacode as coa_cogs_outpatient, i.coaname as ncoa_cogs_inpatient_konsinyasi,
                 is_consignee,is_fixed_asset
 				, j.coacode AS ciu, j.coaname AS nciu
+				, k.coacode AS ciu_non_medis, k.coaname AS nciu_non_medis
 			FROM mst_kel_brg
 			LEFT JOIN gl_coa a								
 				ON mst_kel_brg.coa_inv = a.coaid 
@@ -129,6 +132,10 @@ class farmasi_setup extends modules
 				ON mst_kel_brg.coa_cogs_outpatient_konsinyasi = i.coaid
 						LEFT JOIN gl_coa j
 				ON mst_kel_brg.coa_ciu = j.coaid
+						LEFT JOIN gl_coa k
+				ON mst_kel_brg.coa_ciu_non_medis = k.coaid
+						LEFT JOIN gl_coa l
+				ON mst_kel_brg.coa_adjustment_non_medis = l.coaid
 			WHERE 1=1
 			".$kondisi."
 			".$addlog."
@@ -191,6 +198,7 @@ class farmasi_setup extends modules
 			'CIDCOGS'		=> $rs->fields['cogs'] ? $rs->fields['cogs']." :: ".$rs->fields['ncogs'] : "",
 			'CIDCOGS_INPATIENT'		=> $rs->fields['cogs_inpatient'] ? $rs->fields['cogs_inpatient']." :: ".$rs->fields['ncogs_inpatient'] : "",
 			'CIDADJUSTMENT'	=> $rs->fields['adjustment'] ? $rs->fields['adjustment']." :: ".$rs->fields['nadjustment'] : "",
+			'CIDADJUSTMENT_NON_MEDIS'	=> $rs->fields['adjustment_non_medis'] ? $rs->fields['adjustment_non_medis']." :: ".$rs->fields['nadjustment_non_medis'] : "",
 			'ISCENTER'		=> $rs->fields['is_cost_center'],
             'COA_AP_KONSINYASI' => ($rs->fields['coa_ap_konsinyasi']!='')?$rs->fields['coa_ap_konsinyasi'].' :: '.$rs->fields['ncoa_ap_konsinyasi']:'',
             'COA_COGS_INPATIENT_KONSINYASI' => ($rs->fields['coa_cogs_inpatient']!='')?$rs->fields['coa_cogs_inpatient'].' :: '.$rs->fields['ncoa_cogs_inpatient_konsinyasi']:'',
@@ -201,6 +209,7 @@ class farmasi_setup extends modules
 			'VFUNGSI'		=> $fungsi,
 			'VBG'			=> ($rs->fields['is_log'] != 't') ? '#BBDEFB' : '#F8BBD0',
 			'CIDCIU'	=> $rs->fields['ciu'] ? $rs->fields['ciu']." :: ".$rs->fields['nciu'] : "",
+			'CIDCIU_NON_MEDIS'	=> $rs->fields['ciu_non_medis'] ? $rs->fields['ciu_non_medis']." :: ".$rs->fields['nciu_non_medis'] : "",
 		));
 		$tpl->parseConcatDynamic('row');
 		$rs->movenext();
@@ -211,7 +220,7 @@ class farmasi_setup extends modules
   
   function sub_setup_coa_edit ($base)/*{{{*/
   {
-  		//$base->db->debug=true;
+  		// if ($this->S['userdata']->pid == 1) $base->db->debug=true;
     	$tpl = $base->_get_tpl('farmasi_setup_coa_edit.html');
 		$mod=$this->get_var('mod');
 		//$tpl->defineDynamicBlock('row');
@@ -229,10 +238,11 @@ class farmasi_setup extends modules
     					d.coacode as unbill, d.coaname as nunbill, d.coaid as idcogsinpatient,
     					e.coacode as cogs, e.coaname as ncogs, e.coaid as idcogs,
     					f.coacode as adjustment, f.coaname as nadjustment,  f.coaid as idadjustment,
+    					l.coacode as adjustment_non_medis, l.coaname as nadjustment_non_medis,  l.coaid as idadjustment_non_medis,
                         g.coacode as coa_ap_konsinyasi, g.coaname as ncoa_ap_konsinyasi, g.coaid as id_ap_konsinyasi,
                         h.coacode as coa_cogs_inpatient, h.coaname as ncoa_cogs_inpatient_konsinyasi, h.coaid as idcogs_inpatient_konsinyasi,
                         i.coacode as coa_cogs_outpatient, i.coaname as ncoa_cogs_inpatient_konsinyasi, i.coaid as idcogs_outpatient_konsinyasi,
-						is_freeze,is_fixed_asset, is_log,  j.coaid as iciu
+						is_freeze,is_fixed_asset, is_log,  j.coaid as iciu, k.coaid as iciu_non_medis
     				FROM mst_kel_brg
     				LEFT JOIN gl_coa a								
     					ON mst_kel_brg.coa_inv = a.coaid 
@@ -254,6 +264,10 @@ class farmasi_setup extends modules
         				ON mst_kel_brg.coa_cogs_outpatient_konsinyasi = i.coaid
         			LEFT JOIN gl_coa j
         				ON mst_kel_brg.coa_ciu = j.coaid
+        			LEFT JOIN gl_coa k
+        				ON mst_kel_brg.coa_ciu_non_medis = k.coaid
+							LEFT JOIN gl_coa l
+								ON mst_kel_brg.coa_adjustment_non_medis = l.coaid
     				WHERE mst_kel_brg.kel_brg='".$this->get_var('nkategori')."'
     				ORDER BY kel_brg			
     		";
@@ -268,17 +282,20 @@ class farmasi_setup extends modules
         $cek_coa[4] = "c.coa_cogs_inpatient";   $pesan[4] = "CEK_COGS_INPATIENT";
         $cek_coa[5] = "c.coa_cogs";             $pesan[5] = "CEK_COGS";
         $cek_coa[6] = "c.coa_adjustment";       $pesan[6] = "CEK_ADJ";
-        $cek_coa[7] = "c.coa_ciu";       		$pesan[7] = "CEK_CIU";
+        $cek_coa[7] = "c.coa_ciu";       		$pesan[7] = "CEK_CIU_MEDIS";
+        $cek_coa[10] = "c.coa_ciu_non_medis";       		$pesan[10] = "CEK_CIU_NON_MEDIS";
+        $cek_coa[11] = "c.coa_adjustment_non_medis"; $pesan[11] = "CEK_ADJ_NON_MEDIS";
         
-        for ($i=1; $i<=7; $i++)  
+        for ($i=1; $i<=11; $i++)  
         {
+						if (!$cek_coa[$i]) continue;
             if($i==2 OR $i==3)
             {
                 $sql_cek = "SELECT a.kode_brg AS gltdid FROM transaksi_d a
                             INNER JOIN mst_barang b ON(a.kode_brg=b.kode_brg AND b.kel_brg='".$this->get_var('nkategori')."')
                             LIMIT 1";
             }
-            else
+            else if ($cek_coa[$i] != '')
             {
                 $sql_cek = "SELECT a.gltdid 
                             FROM gl_transdetail a, mst_barang b, mst_kel_brg c
@@ -417,6 +434,7 @@ class farmasi_setup extends modules
 								WHERE coacode >= '50000' AND allow_post=TRUE AND is_del = 'f'
 								ORDER BY coacode ";
 		$comb_adjustment = $base->dbQuery($sql_comb_adjustment); 
+				$comb_adjustment_non_medis = $comb_adjustment;
         if ($disabled[6])
         { 
 		  $comb_adjustment = $comb_adjustment->getMenu2('null',$rs->fields['idadjustment'],true,0,true,'class="textbox" id="coaid_adjustment"'.$disabled[6]);
@@ -426,6 +444,17 @@ class farmasi_setup extends modules
         {
           $comb_adjustment = $comb_adjustment->getMenu2('adjustment',$rs->fields['idadjustment'],true,0,true,'class="textbox" id="coaid_adjustment"'.$disabled[6]);
         } 						
+
+				$comb_adjustment_non_medis->moveFirst();
+				if ($disabled[11])
+				{ 
+					$comb_adjustment_non_medis = $comb_adjustment_non_medis->getMenu2('null',$rs->fields['idadjustment_non_medis'],true,0,true,'class="textbox" id="coaid_adjustment_non_medis"'.$disabled[11]);
+					$comb_adjustment_non_medis .= "<input type='hidden' name='adjustment_non_medis' value='{$rs->fields['idadjustment_non_medis']}' id='coaid_adjustment_non_medis' />";
+				}
+				else
+				{
+					$comb_adjustment_non_medis = $comb_adjustment_non_medis->getMenu2('adjustment_non_medis',$rs->fields['idadjustment_non_medis'],true,0,true,'class="textbox" id="coaid_adjustment_non_medis"'.$disabled[11]);
+				} 						
 	    
         $sql_ap_konsinyasi = "SELECT coalesce(coacode || ' :: ' || coaname),coaid
 								FROM gl_coa
@@ -471,22 +500,33 @@ class farmasi_setup extends modules
         {
           $comb_cogs_op_konsinyasi = $comb_cogs_op_konsinyasi->getMenu2('cogs_op_konsinyasi',$rs->fields['idcogs_outpatient_konsinyasi'],true,0,true,'class="textbox" '.$disabled[9]);
         }
-    	
-    	$sql_comb_ciu = "SELECT coalesce(coacode || ' :: ' || coaname),coaid
-								FROM gl_coa
-								WHERE (coacode >= '50000' OR coacode IN('211120','211155')) AND allow_post=TRUE
-								ORDER BY coacode ";
-		$comb_ciu = $base->dbQuery($sql_comb_ciu); 
 
-        if ($disabled[7])
-        { 
-		  $comb_ciu = $comb_ciu->getMenu2('null',$rs->fields['iciu'],true,0,true,'class="textbox" '.$disabled[7]);
-          $comb_ciu.= "<input type='hidden' name='ciu' value='{$rs->fields['iciu']}' />";
-		}
-        else
-        {
-          $comb_ciu = $comb_ciu->getMenu2('ciu',$rs->fields['iciu'],true,0,true,'class="textbox" '.$disabled[7]);
-        } 	
+				$sql_comb_ciu = "SELECT coalesce(coacode || ' :: ' || coaname),coaid
+					FROM gl_coa
+					WHERE (coacode >= '50000' OR coacode IN('211120','211155')) AND allow_post=TRUE
+					ORDER BY coacode ";
+				$rs_ciu = $base->dbQuery($sql_comb_ciu); 
+
+				if ($disabled[7])
+				{ 
+					$comb_ciu_medis = $rs_ciu->getMenu2('null',$rs->fields['iciu'],true,0,true,'class="textbox" '.$disabled[7]);
+					$comb_ciu_medis.= "<input type='hidden' name='ciu' value='{$rs->fields['iciu']}' />";
+				}
+				else
+				{
+					$comb_ciu_medis = $rs_ciu->getMenu2('ciu_medis',$rs->fields['iciu'],true,0,true,'class="textbox" '.$disabled[7]);
+				}
+
+				$rs_ciu->moveFirst();
+				if ($disabled[10])
+				{ 
+					$comb_ciu_non_medis = $rs_ciu->getMenu2('null',$rs->fields['iciu_non_medis'],true,0,true,'class="textbox" '.$disabled[10]);
+					$comb_ciu_non_medis.= "<input type='hidden' name='ciu' value='{$rs->fields['iciu_non_medis']}' />";
+				}
+				else
+				{
+					$comb_ciu_non_medis = $rs_ciu->getMenu2('ciu_non_medis',$rs->fields['iciu_non_medis'],true,0,true,'class="textbox" '.$disabled[10]);
+				}
 
 		$iscost = $this->get_var("is_cost") ? "t" : "f";
 		$iscosigne = $this->get_var("is_cosigne") ? "t" : "f";
@@ -504,79 +544,108 @@ class farmasi_setup extends modules
     {
         $coa_inv = $this->get_var('inventory') ? $this->get_var('inventory') : "Null";;
     }
-    
-    
-	if ($this->get_var('simpan') && ($this->get_var('edit')=="edit") )
-	{	                       
-		$sql = "UPDATE mst_kel_brg SET
+
+		if ($this->get_var('simpan') && ($this->get_var('edit')=="edit") )
+		{	                       
+			$base->db->beginTrans();
+			$sql = "UPDATE mst_kel_brg SET
 					coa_inv=".$coa_inv.", 
-					coa_sales_inpatient=".($this->get_var('inpatient') ? $this->get_var('inpatient') : "Null").",
-					coa_sales_outpatient=".($this->get_var('outpatient') ? $this->get_var('outpatient') : "Null").",
-					coa_cogs_inpatient=".($this->get_var('coa_cogs_inpatient') ? $this->get_var('coa_cogs_inpatient') : "Null").",
-					coa_cogs=".($this->get_var('cogs') ? $this->get_var('cogs') : "Null").",
-					coa_ciu=".($this->get_var('ciu') ? $this->get_var('ciu') : "Null").",
-                    coa_adjustment=".($this->get_var('adjustment') ? $this->get_var('adjustment') : "Null").",
-                    coa_cogs_ap_konsinyasi=".($this->get_var('ap_konsinyasi') ? $this->get_var('ap_konsinyasi') : "Null").",
-                    coa_cogs_inpatient_konsinyasi=".($this->get_var('cogs_ip_konsinyasi') ? $this->get_var('cogs_ip_konsinyasi') : "Null").",
-                    coa_cogs_outpatient_konsinyasi=".($this->get_var('cogs_op_konsinyasi') ? $this->get_var('cogs_op_konsinyasi') : "Null").",
-          			is_cost_center='".$iscost."',
-          			is_consignee='".$iscosigne."',
+					coa_sales_inpatient=".($this->get_var('inpatient', '', 'int') ? $this->get_var('inpatient', '', 'int') : "Null").",
+					coa_sales_outpatient=".($this->get_var('outpatient', '', 'int') ? $this->get_var('outpatient', '', 'int') : "Null").",
+					coa_cogs_inpatient=".($this->get_var('coa_cogs_inpatient', '', 'int') ? $this->get_var('coa_cogs_inpatient', '', 'int') : "Null").",
+					coa_cogs=".($this->get_var('cogs', '', 'int') ? $this->get_var('cogs', '', 'int') : "Null").",
+					coa_ciu=".($this->get_var('ciu', '', 'int') ? $this->get_var('ciu', '', 'int') : "Null").",
+					coa_ciu_non_medis=".($this->get_var('ciu_non_medis', '', 'int') ? $this->get_var('ciu_non_medis', '', 'int') : "Null").",
+					coa_adjustment=".($this->get_var('adjustment', '', 'int') ? $this->get_var('adjustment', '', 'int') : "Null").",
+					coa_adjustment_non_medis=".($this->get_var('adjustment_non_medis', '', 'int') ? $this->get_var('adjustment_non_medis', '', 'int') : "Null").",
+					coa_cogs_ap_konsinyasi=".($this->get_var('ap_konsinyasi', '', 'int') ? $this->get_var('ap_konsinyasi', '', 'int') : "Null").",
+					coa_cogs_inpatient_konsinyasi=".($this->get_var('cogs_ip_konsinyasi', '', 'int') ? $this->get_var('cogs_ip_konsinyasi', '', 'int') : "Null").",
+					coa_cogs_outpatient_konsinyasi=".($this->get_var('cogs_op_konsinyasi', '', 'int') ? $this->get_var('cogs_op_konsinyasi', '', 'int') : "Null").",
+					is_cost_center='".$iscost."',
+					is_consignee='".$iscosigne."',
 					is_freeze='".$isfreeze."',
-          			is_service='".$isservice."' ,
+					is_service='".$isservice."' ,
 					is_fixed_asset='".$is_fixed."',
 					is_log='".$is_log."',
 					karakter_kode_brg = '".$karakter_kode_brg."'
-				WHERE kel_brg='".$this->get_var('kategori')."'"	;
-    //echo $sql;
-		$result = $base->dbQuery($sql);
-		
-		if ($result)
-		{ 
-			 die("<script language='javascript'>
-                          window.alert('Data Berhasil Disimpan...');
-                          location.replace('?mod={$mod}&cmd=setup_coa');                                  
-                  </script>");
-			
+				WHERE kel_brg='".$this->get_var('kategori', '', 'txt')."'"	;
+
+			//echo $sql;
+			$result = $base->dbQuery($sql);
+
+			if ($base->db->debug) {
+				$base->db->rollbackTrans();
+				die('D.E.B.U.G');
+			}
+
+			if ($result)
+			{ 
+				$base->db->commitTrans();
+				die("<script language='javascript'>
+							window.alert('Data Berhasil Disimpan...');
+							location.replace('?mod={$mod}&cmd=setup_coa');                                  
+						</script>");
+
+			}
+			else
+			{
+				$base->db->rollbackTrans();
+				die("<script language='javascript'>
+						window.alert('Data Gagal Disimpan...');
+						location.replace('?mod={$mod}&cmd=setup_coa');                                  
+						</script>");
+			}
 		}
-	}
     else if ($this->get_var('simpan'))
     {
-        $sql =  $sql = "INSERT INTO mst_kel_brg
-                (kel_brg, coa_inv, coa_sales_inpatient, coa_sales_outpatient,
-                coa_cogs_inpatient, coa_cogs, coa_ciu, coa_adjustment, coa_cogs_ap_konsinyasi, coa_cogs_inpatient_konsinyasi, coa_cogs_outpatient_konsinyasi,
-                is_cost_center,
-                is_consignee,is_freeze,is_fixed_asset, is_log,karakter_kode_brg)
-                VALUES(
-                    '".$this->get_var('kategori')."',
-					".$coa_inv.", 
-					".($this->get_var('inpatient') ? $this->get_var('inpatient') : "Null").",
-					".($this->get_var('outpatient') ? $this->get_var('outpatient') : "Null").",
-					".($this->get_var('coa_cogs_inpatient') ? $this->get_var('coa_cogs_inpatient') : "Null").",
-					".($this->get_var('cogs') ? $this->get_var('cogs') : "Null").",
-					".($this->get_var('ciu') ? $this->get_var('ciu') : "Null").",
-					".($this->get_var('adjustment') ? $this->get_var('adjustment') : "Null").",
-                    ".($this->get_var('ap_konsinyasi') ? $this->get_var('ap_konsinyasi') : "Null").",
-                    ".($this->get_var('cogs_ip_konsinyasi') ? $this->get_var('cogs_ip_konsinyasi') : "Null").",
-                    ".($this->get_var('cogs_op_konsinyasi') ? $this->get_var('cogs_op_konsinyasi') : "Null").",
-                    '".$iscost."',
-                    '".$iscosigne."','".$isfreeze."','".$is_fixed."','".$is_log."','".$karakter_kode_brg."'
-				)";
-    	#echo $sql;
-		$result = $base->dbQuery($sql);
-		
-		if ($result)
-		{ 
-			
-			//header("Location:".$_SERVER['PHP_SELF']."?mod=farmasi_setup&cmd=setup_coa");
-			 die("<script language='javascript'>
-                          window.alert('Data Berhasil Disimpan...');
-                          location.replace('?mod={$mod}&cmd=setup_coa');                                  
-                  </script>");
-			
-			
+			$base->db->beginTrans();
+			$sql = "INSERT INTO mst_kel_brg
+				(kel_brg, coa_inv, coa_sales_inpatient, coa_sales_outpatient,
+				 coa_cogs_inpatient, coa_cogs, coa_ciu, coa_ciu_non_medis, coa_adjustment, coa_adjustment_non_medis, coa_cogs_ap_konsinyasi, coa_cogs_inpatient_konsinyasi, coa_cogs_outpatient_konsinyasi,
+				 is_cost_center,
+				 is_consignee,is_freeze,is_fixed_asset, is_log,karakter_kode_brg)
+				VALUES(
+						'".$this->get_var('kategori', '', 'txt')."',
+						".$coa_inv.", 
+						".($this->get_var('inpatient', '', 'txt') ? $this->get_var('inpatient', '', 'txt') : "Null").",
+						".($this->get_var('outpatient', '', 'txt') ? $this->get_var('outpatient', '', 'txt') : "Null").",
+						".($this->get_var('coa_cogs_inpatient', '', 'int') ? $this->get_var('coa_cogs_inpatient', '', 'int') : "Null").",
+						".($this->get_var('cogs', '', 'int') ? $this->get_var('cogs', '', 'int') : "Null").",
+						".($this->get_var('ciu', '', 'int') ? $this->get_var('ciu', '', 'int') : "Null").",
+						".($this->get_var('ciu_non_medis', '', 'int') ? $this->get_var('ciu_non_medis', '', 'int') : "Null").",
+						".($this->get_var('adjustment', '', 'int') ? $this->get_var('adjustment', '', 'int') : "Null").",
+						".($this->get_var('adjustment_non_medis', '', 'int') ? $this->get_var('adjustment_non_medis', '', 'int') : "Null").",
+						".($this->get_var('ap_konsinyasi', '', 'int') ? $this->get_var('ap_konsinyasi', '', 'int') : "Null").",
+						".($this->get_var('cogs_ip_konsinyasi', '', 'int') ? $this->get_var('cogs_ip_konsinyasi', '', 'int') : "Null").",
+						".($this->get_var('cogs_op_konsinyasi', '', 'int') ? $this->get_var('cogs_op_konsinyasi', '', 'int') : "Null").",
+						'".$iscost."',
+						'".$iscosigne."','".$isfreeze."','".$is_fixed."','".$is_log."','".$karakter_kode_brg."'
+					)";
+			$result = $base->dbQuery($sql);
+
+			if ($base->db->debug) {
+				$base->db->rollbackTrans();
+				die('D.E.B.U.G');
+			}
+
+			if ($result)
+			{ 
+				$base->db->commitTrans();
+				die("<script language='javascript'>
+						window.alert('Data Berhasil Disimpan...');
+						location.replace('?mod={$mod}&cmd=setup_coa');                                  
+						</script>");
+			}
+			else
+			{
+				$base->db->rollbackTrans();
+				die("<script language='javascript'>
+						window.alert('Data Gagal Disimpan...');
+						location.replace('?mod={$mod}&cmd=setup_coa');                                  
+						</script>");
+			}
+
 		}
-		
-    }
     
     if ($this->get_var('nkategori'))
     {
@@ -600,7 +669,8 @@ class farmasi_setup extends modules
 			'COA_COGS_INPATIENT' => $base->getLang('COA COGS INPATIENT'),
 		    'KATEGORI'			=>$base->getLang('KATEGORI'),
 			'COA_ID_COGS'		=> $base->getLang('COA COGS OUTPATIENT'),
-			'COA_ID_ADJUSTMENT'	=> $base->getLang('COA ADJUSTMENT'),
+			'COA_ID_ADJUSTMENT'	=> $base->getLang('COA ADJUSTMENT MEDIS'),
+			'COA_ID_ADJUSTMENT_NON_MEDIS'	=> $base->getLang('COA ADJUSTMENT NON MEDIS'),
 			'IS_COST_CENTER'	=> $base->getLang('IS COST CENTER'),
 			'SIMPAN'			=> $base->getLang('Simpan'),
 			'BATAL'				=> $base->getLang('Batal'),
@@ -614,6 +684,7 @@ class farmasi_setup extends modules
 			'COMB_COGS_INPATIENT' => $comb_cogs_inpatient,
 			'COMB_COGS'			=> $comb_cogs,
 			'COMB_ADJUSTMENT'	=> $comb_adjustment,
+			'COMB_ADJUSTMENT_NON_MEDIS'	=> $comb_adjustment_non_medis,
 			'VINVENTORY'		=> $rs->fields['inventory'] ? $rs->fields['inventory']." :: ".$rs->fields['ninventory'] : "",
 			'VINPATIENT'		=> $rs->fields['inpatient'] ? $rs->fields['inpatient']." :: ".$rs->fields['ninpatient'] : "",
 			'VOUTPATIENT'		=> $rs->fields['outpatient'] ? $rs->fields['outpatient']." :: ".$rs->fields['noutpatient'] : "",
@@ -633,7 +704,8 @@ class farmasi_setup extends modules
             'COMB_AP_KONSINYASI' => $comb_ap_konsinyasi,
             'COMB_COGS_INPATIENT_KONSINYASI' => $comb_cogs_ip_konsinyasi,
             'COMB_COGS_OUTPATIENT_KONSINYASI' => $comb_cogs_op_konsinyasi,
-            'COMB_CIU' 			=> $comb_ciu,
+            'COMB_CIU_MEDIS' => $comb_ciu_medis,
+            'COMB_CIU_NON_MEDIS' => $comb_ciu_non_medis,
 		));
 	 
 	$this->tpl = $tpl;
