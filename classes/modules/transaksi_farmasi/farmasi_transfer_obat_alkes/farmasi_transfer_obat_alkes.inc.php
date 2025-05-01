@@ -3429,7 +3429,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
     
     function sub_act_insert_cost_center($base) /*{{{*/
     {
-	  //  if($_SESSION['userdata']->pid=='1')  $base->db->debug = true;
+	      // if($_SESSION['userdata']->pid=='1')  $base->db->debug = true;
 
         $trans_date     = $this->get_var('tgl1');
         $kode_gk        = $this->get_var('kode_gk_asal');
@@ -3548,8 +3548,17 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
 								$coaidcost = $this->get_var('coaidcost');
                 if(!$ok) break;
     
-    //cek barang F/A
-                $rs_kategori =$base->dbquery("SELECT b.is_fixed_asset, b.coa_ciu FROM mst_barang a, mst_kel_brg b WHERE a.kel_brg=b.kel_brg AND a.kode_brg='".$kode_brg[$id]."' ");
+								//cek barang F/A
+                $rs_kategori = $base->db->Execute("SELECT b.is_fixed_asset, (CASE WHEN d.tipe = '1' THEN b.coa_ciu ELSE b.coa_ciu_non_medis END) AS coa_ciu
+									FROM mst_barang a, mst_kel_brg b, mst_otoritas_d c, dept_cost_center d WHERE a.kel_brg=b.kel_brg AND c.kode_otoritas_d = ? AND c.dccid = d.dccid AND a.kode_brg = ?", array($reff_kode_gk, $kode_brg[$id]));
+
+                if(!$rs_kategori->fields['coa_ciu'])
+                {
+                    $ok        = false;
+                    $msg_error = 'COAID CIU tujuan belum disetting.';
+                    break;
+                }
+
                 if($rs_kategori->fields['is_fixed_asset'] == 't' && $is_cost=='yes' ){
                     $ok        = false;
                     $msg_error = 'Item ['.$kode_brg[$id].'] adalah kelompok barang Fixed Asset (F/A). Proses tidak dapat dilanjutkan.';
