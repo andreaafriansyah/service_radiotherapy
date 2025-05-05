@@ -2253,7 +2253,7 @@
 
 					$signer_status = '';
 					foreach ((array) $check_status['data']->signers as $signer) {
-						if ($signer->privy_id === $rs->fields['esign_name']) {
+						if ($signer->privy_id === strtolower($rs->fields['esign_name'])) {
 							$signer_status = $signer->status;
 							break;
 						}
