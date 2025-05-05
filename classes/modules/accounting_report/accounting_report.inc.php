@@ -17605,7 +17605,7 @@ GROUP BY a.coaid");
 		$find_laba_until_credit = implode(" + ", $find_laba_until_credit);
 
 		//cari seluruh p/l sampai periode SEBELUM periode report
-              $sql = "SELECT SUM(a.closingbal) AS tot, SUM($find_laba_until_debit) as tot_debit, SUM($find_laba_until_credit) as tot_credit, b.coatid,
+              $sql = "SELECT SUM(a.closingbal) AS tot, SUM(a.amount{$mymonth}_debet) as tot_month_debet, SUM(a.amount{$mymonth}_credit) as tot_month_credit, SUM($find_laba_until_debit) as tot_debit, SUM($find_laba_until_credit) as tot_credit, b.coatid,
 											(CASE WHEN c.gpend > '$gpend_min2' AND c.gpend <= '$mygpend' THEN 'this_year' ELSE 'past_year' END) as tipe
                 FROM gl_summary a,gl_coa b ,gl_period c
                 WHERE a.coaid=b.coaid AND a.gpid=c.gpid AND
@@ -17619,10 +17619,16 @@ GROUP BY a.coaid");
               {
 								if($ru->fields['tipe'] == 'past_year') {
                 	$rets[$ru->fields['coatid']] += $ru->fields['tot'];
+									$rets_this_year_debit_py[$ru->fields['coatid']] += $ru->fields['tot_debit'];
+                  $rets_this_year_kredit_py[$ru->fields['coatid']] += $ru->fields['tot_credit'];
+                  $rets_this_month_debit_py[$ru->fields['coatid']] += $ru->fields['tot_month_debet'];
+                  $rets_this_month_kredit_py[$ru->fields['coatid']] += $ru->fields['tot_month_credit'];
                 } else {
 									$rets_this_year[$ru->fields['coatid']] += $ru->fields['tot'];
 									$rets_this_year_debit[$ru->fields['coatid']] += $ru->fields['tot_debit'];
 									$rets_this_year_kredit[$ru->fields['coatid']] += $ru->fields['tot_credit'];
+									$rets_this_month_debit[$ru->fields['coatid']] += $ru->fields['tot_month_debet'];
+									$rets_this_month_kredit[$ru->fields['coatid']] += $ru->fields['tot_month_credit'];
 								}
 								$ru->moveNext();
               }
@@ -17631,6 +17637,15 @@ GROUP BY a.coaid");
 
 							$mutasi_laba_debit = $rets_this_year_debit[4] + $rets_this_year_debit[5] + $rets_this_year_debit[6];
 							$mutasi_laba_kredit = $rets_this_year_kredit[4] + $rets_this_year_kredit[5] + $rets_this_year_kredit[6];
+
+							$mutasi_month_debit = $rets_this_month_debit[4] + $rets_this_month_debit[5] + $rets_this_month_debit[6];
+$mutasi_laba_kredit = $rets_this_month_kredit[4] + $rets_this_month_kredit[5] + $rets_this_month_kredit[6];
+
+$mutasi_laba_debit_py = $rets_this_year_debit_py[4] + $rets_this_year_debit_py[5] + $rets_this_year_debit_py[6];
+              $mutasi_laba_kredit_py = $rets_this_year_kredit_py[4] + $rets_this_year_kredit_py[5] + $rets_this_year_kredit_py[6];
+
+              $mutasi_month_debit_py = $rets_this_month_debit_py[4] + $rets_this_month_debit_py[5] + $rets_this_month_debit_py[6];
+$mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit_py[5] + $rets_this_month_kredit_py[6];
 
 					$laba_tahun_ini_find = $this->cariLabaTahunIni($base, 3, $gpend_min2, 12);
 					$laba_tahun_ini_closing_find = $this->cariLabaTahunIni($base, 3, $mygpend, $mymonth);
@@ -17641,6 +17656,8 @@ GROUP BY a.coaid");
 
     while (!$rs->EOF)
     {
+
+
       //print subtotal
       $coagroup = substr($rs->fields['coacode'],0,$num_digit_group);
 //			if($coagroup = 802) $coagroup = 802000;
@@ -17657,6 +17674,7 @@ GROUP BY a.coaid");
           $coacode = $old_coagroup.'000000';
           $coaname = '';
         }
+
         /* ebg, bbg sudah di jml sesuai default_debetnya ...*/
 				if($_SESSION['userdata']->pid == 1) {
         $tpl->assignDynamic('row', array(
@@ -17924,7 +17942,19 @@ $sub_cre += $cre;
 if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
           $deb_to_thismonth = $mutasi_laba_debit;
           $kre_to_thismonth = $mutasi_laba_kredit;
+					$deb = $mutasi_laba_debit;
+					$kre = $mutasi_laba_kredit;
       }
+
+
+if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
+          $deb_to_thismonth = $mutasi_laba_debit_py;
+          $kre_to_thismonth = $mutasi_laba_kredit_py;
+          $deb = $mutasi_laba_debit_py;
+          $kre = $mutasi_laba_kredit_py;
+}
+
+
         $tpl->assignDynamic('row', array(
           'VNO'   => $i,
           'VCOA'  => $rs->fields['coacode'],
@@ -17949,7 +17979,7 @@ if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
         ));
 
 				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
-					$deb_to_thismonth = $kre_to_thismonth = 0;
+					$deb_to_thismonth = $kre_to_thismonth = $deb = $kre = 0;
 				}
 				$totot[] = $bb_deb;
 				$tot_bb_deb[$rs->fields['coatid']] += $bb_deb;
@@ -17996,6 +18026,13 @@ if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
 	}*/
 
       /* ebg, bbg sudah di jml sesuai default_debetnya ...*/
+
+			if(trim($coacode) == '901000000') {
+          $deb_to_thismonth = $mutasi_laba_debit;
+          $kre_to_thismonth = $mutasi_laba_kredit;
+          $deb = $mutasi_laba_debit;
+          $kre = $mutasi_laba_kredit;
+      }
       $tpl->assignDynamic('row', array(
           'VNO'   => '',
           'VCOA'  => $coacode,
@@ -18005,16 +18042,16 @@ if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
           // 'EB'    => $this->format_money($base,$ebg,false,2),
           // 'KRE'   => $this->format_money($base,$totcreg,false,2),
           // 'DEB'   => $this->format_money($base,$totdebg,false,2),
-          'BBAL'  => ($is_excel) ? number_format($bbg, 2, ',', '') : $this->format_money($base,$bbg,false,2),
-          'EB'    => ($is_excel) ? number_format($ebg, 2, ',', '') : $this->format_money($base,$ebg,false,2),
-          'KRE'   => ($is_excel) ? number_format($totcreg, 2, ',', '') : $this->format_money($base,$totcreg,false,2),
-          'DEB'   => ($is_excel) ? number_format($totdebg, 2, ',', '') : $this->format_money($base,$totdebg,false,2),
-					'BBAL_DEBIT_FIRST_YEAR' => 0,
-          'BBAL_KREDIT_FIRST_YEAR' => 0,
-          'DEB_TO_THISMONTH' => 0,
-          'KRE_TO_THISMONTH' => 0,
-          'DEB_TO_END' => 0,
-          'KRE_TO_END' => 0,
+					'BBAL'  => ($is_excel) ? number_format($bb, 2, ',', '') : $this->format_money($base,$bb,false,2),
+          'EB'    => ($is_excel) ? number_format($eb, 2, ',', '') : $this->format_money($base,$eb,false,2),
+          'KRE'   => ($is_excel) ? number_format($cre, 2, ',', '') : $this->format_money($base,$cre,false,2),
+          'DEB'   => ($is_excel) ? number_format($deb, 2, ',', '') : $this->format_money($base,$deb,false,2),
+					'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($bb_deb, 2, ',', '') : $this->format_money($base,$bb_deb,false,2),
+          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($bb_kre, 2, ',', '') : $this->format_money($base,$bb_kre,false,2),
+          'DEB_TO_THISMONTH' => ($is_excel) ? number_format($deb_to_thismonth, 2, ',', '') : $this->format_money($base,$deb_to_thismonth,false,2),
+          'KRE_TO_THISMONTH' => ($is_excel) ? number_format($kre_to_thismonth, 2, ',', '') : $this->format_money($base,$kre_to_thismonth,false,2),
+          'DEB_TO_END' => ($is_excel) ? number_format($deb_closing, 2, ',', '') : $this->format_money($base,$deb_closing,false,2),
+          'KRE_TO_END' => ($is_excel) ? number_format($kre_closing, 2, ',', '') : $this->format_money($base,$kre_closing,false,2),
       ));
       $tpl->parseConcatDynamic('row');
 
