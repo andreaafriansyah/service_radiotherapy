@@ -330,6 +330,7 @@ class privy
 				'posX' => $v['data']['coordinateX'] + 30,
 				'posY' => $v['data']['coordinateY'] + 74,
 				'signPage' => $v['data']['page'],
+				'enterpriseToken' => $this->cfg->esign_uploader_token,
 			);
 		}
 		$data['custom_signature_placement'] = $custom_signature_placement;
@@ -375,10 +376,11 @@ class privy
 		$ids = array();
 		foreach ($user_data as $k => $v)
 		{
+			$lower_id = strtolower($v['user_id']);
 			$ids[] = array(
 				'user_id' => $v['user_id'],
 				'file_id' => $ret->data->reference_number.'|'.$ret->data->document_token,
-				'sign_url' => $ret->data->signing_url ?: $ret->data->signing_urls->$v['user_id'],
+				'sign_url' => $ret->data->signing_url ?: $ret->data->signing_urls->$lower_id,
 			);
 		}
 
@@ -388,7 +390,8 @@ class privy
 			'upload_id' => $ret->data->reference_number.'|'.$ret->data->document_token,
 			'user_file_map'=> $ids,
 			//'debug' => $response,
-			'data' => $ret
+			'data' => $ret,
+			'response' => $response,
 		);
 	}
 
