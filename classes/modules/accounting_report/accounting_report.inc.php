@@ -14995,6 +14995,7 @@ $sql    = "SELECT * FROM (
         $rs->movenext();
      }
 
+		 /*
      if($data[0]['nominal']<>0)
      {
 	if ($this->get_var('xls')=='yes')
@@ -15047,6 +15048,7 @@ $sql    = "SELECT * FROM (
 	}
 
         $tpl->parseConcatDynamic('row');
+				*/
 
      $tpl->assign(array(
 	'tgl_print' => date('d-m-Y'),

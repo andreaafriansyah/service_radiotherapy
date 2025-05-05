@@ -12573,7 +12573,7 @@ for($hr=1;$hr<=$hari;$hr++) {
                   FROM regpatient b
                   LEFT JOIN regpatient_insurance ba ON b.regpid = ba.regpid
                   LEFT JOIN insurance_firm c ON COALESCE(ba.ifirm_id, b.ifirm_id) = c.ifirm_id
-                  INNER JOIN adm_firm_group_inap a ON a.fgid = c.fgid AND (COALESCE(a.ifirm_id, 0) = 0 OR COALESCE(a.ifirm_id, 0) = COALESCE(c.ifirm_id, 0))
+                  INNER JOIN adm_firm_group_inap a ON a.fgid = COALESCE(c.fgid, 1) AND (COALESCE(a.ifirm_id, 0) = 0 OR COALESCE(a.ifirm_id, 0) = COALESCE(c.ifirm_id, 0))
                   WHERE b.regpid = {$regpid} AND
                       periode_start <= '".$periode_date."' AND is_active ='t' AND 
                       persentasi > 0 
