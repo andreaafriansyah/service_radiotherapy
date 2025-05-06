@@ -77,8 +77,9 @@ function addItem(no_antrian,create_time,plasma,plasmocur,xwarna,data_loket,check
   newCell3.innerHTML = "<div id='"+no_antrian+"_plasma'>&nbsp;&nbsp;"+plasma+"</div>";
 
 
-  for (var key in data_loket) {
-      if (data_loket.hasOwnProperty(key)) {
+  for (var n in data_loket) {
+      let key = data_loket[n].aktid;
+      if (key) {
         var checked_radio = "";
 
         if(key == id_loket[1])
@@ -92,20 +93,45 @@ function addItem(no_antrian,create_time,plasma,plasmocur,xwarna,data_loket,check
       newCell35.style.border    = "1px solid #333333";
       newCell35.style.background  = warna;
 
+			/*
       if ( atid == data_loket[key] )
       {
         newCell35.innerHTML     = `<div id='${no_antrian}_plasma'>&nbsp;&nbsp;
                                       <input name='a_ktid[${akktid}]' id='idrad_${akktid}_${key}' value='{{Panggil di loket ini}}' data-noantri="${no_antrian}" data-atid="${data_loket[key]}" data-id="${akktid}" data-loket="${key}" type='button' class="btn btn-small btn-primary panggil_antri" />
                                     </div>`;
+			*/
+
+				newCell35.innerHTML     = `<div id="${no_antrian}_plasma">&nbsp;&nbsp;
+						<button name="a_ktid[${akktid}]"
+							id="idrad_${akktid}_${key}"
+							data-noantri="${no_antrian}"
+							data-atid="${data_loket[n].atid}"
+							data-id="${akktid}"
+							data-loket="${key}"
+							type="button"
+							class="btn btn-xs btn-primary panggil_antri">
+							<i class="fas fa-volume-up"></i>
+						</button>
+					</div>`;
 
         if(key == id_loket[1] && is_done == 1)
         {
-          newCell35.innerHTML     += `<div id='${no_antrian}_plasma'>&nbsp;&nbsp;
-                                        <input name='a_ktid[${akktid}]' id='idrad_${akktid}_${key}' value='{{Selesai Antri}}' data-noantri="${no_antrian}" data-atid="${data_loket[key]}" data-id="${akktid}" data-loket="${key}" type='button' class="btn btn-small btn-primary selesai_antri" />
-                                      </div>`;
+          newCell35.innerHTML     += `<div id="${no_antrian}_plasma">&nbsp;&nbsp;
+              <button
+                name="a_ktid[${akktid}]"
+                id="idrad_${akktid}_${key}"
+                data-noantri="${no_antrian}"
+                data-atid="${data_loket[n].atid}"
+                data-id="${akktid}"
+                data-loket="${key}"
+                type="button"
+                class="btn btn-xs btn-success selesai_antri">
+                  <i class="fas fa-check"></i>
+              </button>
+            </div>`;
         }
 
-      }
+      // }
 
         if (is_finish == 't') $('#idrad_' + akktid + '_' + key).attr('disabled', true);
       }

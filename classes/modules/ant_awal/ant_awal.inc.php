@@ -1808,7 +1808,10 @@ class ant_awal extends Modules
     {
       while(!$rs_loket->EOF)
       {
-        $data_loket[$rs_loket->fields['aktid']] = $rs_loket->fields['atid'];
+        $data_loket[] = array(
+          'aktid' => $rs_loket->fields['aktid'],
+          'atid' => $rs_loket->fields['atid'],
+        );
         $header_loket .= "<td style='border-left:1px solid #FFFFFF' width='5%' id='td_loket_".$rs_loket->fields['aktid']."'>".$rs_loket->fields['acname']."</td>";
         $rs_loket->moveNext();
       }
@@ -1926,7 +1929,7 @@ class ant_awal extends Modules
     }
     // $sql_loket = "SELECT * FROM ant_kiostombol WHERE akid IN (SELECT akid FROM ant_kios WHERE is_kasir = '".$boolean_kasir."')";
     #$sql_loket = "SELECT * FROM ant_kiostombol WHERE akid IN (SELECT akid FROM ant_kios WHERE ".$boolean_kasir.") " .$wh. " ORDER BY acname ";
-    $sql_loket = "SELECT aktid, atid FROM ant_kiostombol WHERE atid IN ($atid) $wh ORDER BY acname ";
+    $sql_loket = "SELECT aktid, atid FROM ant_kiostombol WHERE atid IN ($atid) $wh ORDER BY SUBSTRING(acname FROM '([0-9]+)')::BIGINT";
     $rs_loket  = $base->dbquery($sql_loket);
 
 
@@ -1936,7 +1939,11 @@ class ant_awal extends Modules
     {
       while(!$rs_loket->EOF)
       {
-        $data_loket[$rs_loket->fields['aktid']] = $rs_loket->fields['atid'];
+        // $data_loket[$rs_loket->fields['aktid']] = $rs_loket->fields['atid'];
+        $data_loket[] = array(
+          'aktid' => $rs_loket->fields['aktid'],
+          'atid' => $rs_loket->fields['atid'],
+        );
         
         $rs_loket->moveNext();
       }
@@ -1983,7 +1990,8 @@ class ant_awal extends Modules
     {
       $checked = "";
 
-      foreach ($data_loket as $key => $value) {
+      foreach ($data_loket as $loket) {
+        $key = $loket['aktid'];
         if($key == $rs->fields['aktid'])
         {
           $checked = "checked_".$rs->fields['aktid'];
