@@ -4210,6 +4210,28 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 	{
 		$tpl = $base->_get_tpl('rep_aging_piutang_tanggal_terima.html');
 
+		$is_excel = $this->get_var('mode') == 'is_excel';
+
+		if ($is_excel){
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=rep_aging_piutang_tanggal_terima.xls');
+			$tpl = $base->_get_tpl('rep_aging_piutang_tanggal_terima_prn.html');
+
+			$filename   = $base->kcfg['basedir']."/images/style.css";
+			$fd         = fopen ($filename, "r");
+			$css        = fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+			$this->no_format_money = true;
+
+			$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+			$tpl->assign('XLSHIDE', '');
+			$tpl->assign('XLSHIDE_2', '');
+
+			$this->no_format_money = true;
+	}
+
   	$dp 					= New DateParse;
   	$tpl->defineDynamicBlock('row');
 
@@ -4260,7 +4282,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 						WHERE a.sisa <> 0
 						ORDER BY a.group_firm, a.ifirm_name, $orderby_tgl";
 
-		if ($prn == '_prn')
+		if ($prn == '_prn'|| $is_excel)
 		{
 			$rs = $base->dbQuery($sql);
 			$no = 1;
@@ -4268,6 +4290,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 		else
 		{
 			$rss = $base->db->Execute($sql);
+			$count_row = $rss->RecordCount();
 
 			$p = new TeraNavbar($base);
 			$maxnum = $base->kcfg['maxnum'];
@@ -4350,12 +4373,12 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 					$ifirmg_lama = $group_firm;
 			    $ifirmg_id = $rs->fields['ifirmg_id'];
 			    $group_firm = $rs->fields['group_firm'];
-					$group = "<tr style='font-family: Calibri; font-size: 10pt; font-weight: bold; black: white; background: #d1d1d1;'><td colspan='13'><b>$group_firm</b></td></tr>";
+					$group = "<tr style='font-family: Calibri; font-size: 10pt; font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$group_firm</b></td></tr>";
 
 					if ($ng != 1)
           {
               $sbtotal_group = "<tr style='font-family: Calibri; font-size: 10pt;'>
-              										<td style='text-align: right;' colspan='4'><b>Total $ifirmg_lama :</b></td>
+              										<td style='text-align: right;' colspan='5'><b>Total $ifirmg_lama :</b></td>
               										<td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag_group)."</b></td>
 	                                <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar_group)."</b></td>
 	                                <td></td>
@@ -4381,12 +4404,12 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 			    $ifirmnm_lama = $ifirm_name;
 			    $ifirmid = $rs->fields['coid'];
 			    $ifirm_name = $rs->fields['ifirm_name'];
-					$perusahaan = "<tr style='font-family: Calibri; font-size: 10pt; font-weight: bold; black: white; background: #d1d1d1;'><td colspan='13'><b>$ifirm_name</b></td></tr>";
+					$perusahaan = "<tr style='font-family: Calibri; font-size: 10pt; font-weight: bold; black: white; background: #d1d1d1;'><td colspan='14'><b>$ifirm_name</b></td></tr>";
 					
           if ($nx != 1)
           {
             $sbtotal = "<tr style='font-family: Calibri; font-size: 10pt;background-color:".$color.";'>
-            							<td style='text-align: right;' colspan='4'><b>Total $ifirmnm_lama :</b></td>
+            							<td style='text-align: right;' colspan='5'><b>Total $ifirmnm_lama :</b></td>
                           <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_tot_tag)."</b></td>
                           <td style='text-align: right; border-top: 1px solid;'><b>".$this->format_money($base, $vjml_jml_bayar)."</b></td>
                           <td></td>

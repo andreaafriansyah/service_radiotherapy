@@ -1,0 +1,94 @@
+<!-- START rep_aging_piutang_tanggal_terima_prn -->
+<style media="print">
+	#previews {
+		margin-top: 12px;
+	}
+</style>
+
+<!-- BEGIN DYNAMIC BLOCK: XLSHIDE -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Cetak</a></li>
+        <li><a href="#" onClick="window.close();">Tutup</a></li>
+    </ul>
+</div>
+<!-- END DYNAMIC BLOCK: XLSHIDE -->
+
+<div id="previews">
+	<!-- BEGIN DYNAMIC BLOCK: XLSHIDE_2 -->
+	<table width="100%">
+		<thead>
+			<tr>
+				<td align="left">
+					<!-- <span style='float:left;'></span> -->
+					<div style="display: flex; justify-content: left; padding: 8px 0px;" id="lhd">
+						<img src="{RS_LOGO_PRINT_NOTXT}" style="height: 70px;" />
+						<span style="margin-left: 20px;">
+						<h3 style="margin: 0px;">{RS_NAME_LONG}</h3>
+							{RS ADDRESS} {RS CITY}<br>
+							Telp. {RS PHONE} Fax. {RS_FAX}<br>
+							NPWP: {RS_NPWP}<br>
+						</span>
+					</div>
+				</td>
+			</tr>
+		</thead>
+	</table>
+	<!-- END DYNAMIC BLOCK: XLSHIDE_2 -->
+
+	<h2 class="bdr">
+		{TITLE}
+	</h2>
+
+	<table width="100%" class="bdr1 pad">
+		<thead class="multi-header">
+			<tr>
+				<th style="width: 10px;" rowspan="2">No</th>
+				<th style="width: 120px;" rowspan="2">Tgl. Invoice</th>
+				<th style="width: 120px;" rowspan="2">Tgl. Terima</th>
+				<th style="width: 150px;" rowspan="2">No. Faktur</th>
+				<th style="width: 120px;" rowspan="2">Jatuh Tempo</th>
+				<th style="width: 80px;" rowspan="2">Total Tagihan</th>
+				<th style="width: 80px;" rowspan="2">Jumlah Bayar</th>
+				<th style="width: 120px;" rowspan="2">Tgl. Bayar</th>
+				<th style="width: 120px;" colspan="6">Term (Hari)</th>
+			</tr>
+			<tr>
+				<th style="width: 80px;">0 - 30</th>
+				<th style="width: 80px;">30 - 60</th>
+				<th style="width: 80px;">60 - 90</th>
+				<th style="width: 80px;">90 - 120</th>
+				<th style="width: 80px;">> 120</th>
+				<th style="width: 80px;">Total</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+				{VSBTOTAL}
+				{VSBTOTAL_GROUP}
+				{VGROUP}
+				{VPERUSAHAAN}
+				<tr style="background-color:{bcolor};">
+					<td>{VNO}</td>
+					<td>{VTGL_INV}</td>
+					<td>{VTGL_TERIMA}</td>
+					<td>{VNOINV}</td>
+					<td>{VTGL_JT}</td>
+					<td style="text-align: right;">{VTOT_TAG}</td>
+					<td style="text-align: right;">{VJML_BYR}</td>
+					<td>{VTGL_BYR}</td>
+					<td style="text-align: right;">{VJML1}</td>
+					<td style="text-align: right;">{VJML2}</td>
+					<td style="text-align: right;">{VJML3}</td>
+					<td style="text-align: right;">{VJML4}</td>
+					<td style="text-align: right;">{VJML5}</td>
+					<td style="text-align: right;">{VTOT_ROW}</td>
+				</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			{VSBTOTAL_L}
+			{VSBTOTAL_L_GROUP}
+		</tbody>
+	</table>
+
+</div>
+<!-- END rep_aging_piutang_tanggal_terima_prn -->
