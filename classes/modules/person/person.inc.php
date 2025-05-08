@@ -2052,6 +2052,49 @@ class person extends Modules
 
 		    }
 
+			// KONSOLIDASI
+			if($base->db->debug != true){
+				if($record['primary_pid'] == '' || $record['primary_pid'] == '0') {
+	
+					$real_zip_code_ktp = $record['zip_code_ktp'];
+					$id_province_ktp = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['province_ktp']."'");
+					$id_kabupaten_ktp = $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE kabupaten = '".$record['kabupaten_ktp']."' AND prov_id = '".$id_province_ktp."'");
+					$id_kelurahan_ktp = $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE kelurahan = '".$record['kelurahan_ktp']."' AND kab_id = '".$id_kabupaten_ktp."'");
+					$record['zip_code_ktp'] = $id_kelurahan_ktp."-".$real_zip_code_ktp."-".$id_kabupaten_ktp;
+					
+					$real_contact_zip = $record['contact_zip'];
+					if($record['contact_zip'] && $record['contact_province'] && $record['contact_kabupaten'] && $record['contact_kelurahan']) {
+						$id_contact_province = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['contact_province']."'");
+						$id_contact_kabupaten = $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE kabupaten = '".$record['contact_kabupaten']."' AND prov_id = '".$id_contact_province."'");
+						$id_contact_kelurahan = $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE kelurahan = '".$record['contact_kelurahan']."' AND kab_id = '".$id_contact_kabupaten."'");
+	
+						// kebutuhan data konsol di aplikasi v6 bentuk formatnya harus gini
+						$record['contact_zip'] = $id_contact_kelurahan."-".$real_contact_zip."-".$id_contact_kabupaten;
+					}
+	
+	
+					LoadClass('modules.konsolidasi');
+					$console = new konsolidasi($base);
+					$save_console_patient = $console->sub_saveDataPatient($base, $record);
+					$returnConsole = json_decode($save_console_patient, true);
+					
+					if($returnConsole['metadata']['code'] != 200) {
+						$base->db->rollbackTrans();
+						$this->page_msg = $returnConsole['metadata']['message'];
+						echo "<script>alert('".$this->page_msg."')</script>";
+						$this->sub_add_person($base);
+						return;
+					}
+
+					$record['primary_pid'] = $returnConsole['response']['pid'];
+	
+					// balikin lagi ke semula
+					$record['zip_code_ktp'] = $real_zip_code_ktp;
+					$record['contact_zip'] = $real_contact_zip;
+				}
+			}
+			// KONSOLIDASI
+
 			$sql = "SELECT * FROM person WHERE pid = -1";
 			$rs = $base->db->Execute($sql);
 			$newsql = $base->db->GetInsertSQL($rs, $record);
@@ -5593,7 +5636,11 @@ class person extends Modules
     $record["ket_blacklist"] = $this->get_var('ket_blacklist'); 
     $record["bsid"] = $this->get_var('bsid');
     // e: blacklist status
-		
+	
+	// konsolidasi
+    $record["primary_pid"] = $this->get_var('primary_pid','','txt');
+	// konsolidasi
+
     return $record;
   }/*}}}*/
 
