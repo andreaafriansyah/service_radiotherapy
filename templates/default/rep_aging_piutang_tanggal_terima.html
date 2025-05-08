@@ -1,4 +1,4 @@
-<!-- B:rep_aging_piutang_grid -->
+<!-- B:rep_aging_piutang_tanggal_terima -->
 
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
@@ -8,6 +8,18 @@
     $("select[name='ftid']").select2();
     $("select[name='ifirm_id']").select2();
   });
+
+	function submitHandler(type) {
+		$('#mod').val('report_ar_nh');
+		$('#mode').val(type);
+		let form = $('#frm').serialize();
+
+		if (type == 'is_excel') window.open('cetak.php?'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+
+		$('#mode').val('');
+		$('#mod').val('report_ar');
+	}
 </script>
 
 <style type="text/css">
@@ -30,7 +42,7 @@
 </style>
 
 <div class="general-container">
-  <form name="frm" method="GET" class="forms">
+  <form name="frm" id="frm" method="GET" class="forms">
     <header>
       <div class="search-toggle">
         <a class="fas fa-question-circle"></a>
@@ -38,9 +50,10 @@
       {TITLE}
     </header>
 
-    <input type="hidden" name="mod" value="report_ar" />
+    <input type="hidden" id="mod" name="mod" value="report_ar" />
     <input type="hidden" name="cmd" value="aging_ar_tanggal_terima" />
     <input type="hidden" name="is_show" id="is_show" />
+		<input type="hidden" id="mode" name="mode" value="" />
 
     <div class="padding-10 form-bg">
       <fieldset class="fth">
@@ -75,6 +88,7 @@
     </div>
 
     <footer>
+			<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
       <input class="btn btn-primary" type="submit" value="Tampil" onclick="$('#is_show').val('t');" />
     </footer>
   </form>
@@ -192,4 +206,4 @@
     });*/
   });
 </script>
-<!-- E:rep_aging_piutang_grid
+<!-- E:rep_aging_piutang_tanggal_terima
