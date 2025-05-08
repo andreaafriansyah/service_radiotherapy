@@ -5002,13 +5002,56 @@ class radiologi extends modules
 	function sub_cek_radiologi_result($base)/*{{{*/
 	{
   // $base->db->debug=true;
-		$romid=$this->get_var('romid');
+		$romid=$this->get_var('romid', '', 'int');
 		$user_2=$_SESSION['userdata']->pid;
-		$roid=$this->get_var('roid','');
-		$language = $this->get_var('language');
-	  $nofoto = $this->get_var('nofoto');		
-		
-		$print = $this->get_var('print');
+		$roid=$this->get_var('roid','', 'int');
+		$language = $this->get_var('language', '', 'txt');
+	  	$nofoto = $this->get_var('nofoto', '', 'int');		
+		$print = $this->get_var('print', '', 'txt');
+
+		$view_gambar = $this->get_var('view_gambar', '', 'txt');
+		$baseurl_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'base_url_pacs'");
+		$servername_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'server_name_pacs'");
+
+		if ($view_gambar == 'yes') {
+			// Mengeksekusi cURL untuk mendapatkan URL gambar dari PACS
+			$curl = curl_init();
+			curl_setopt_array($curl, [
+				CURLOPT_PORT => "3101",
+				CURLOPT_URL => "http://localhost:3101/get-image-id?id=" . $romid,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_MAXREDIRS => 10,
+				CURLOPT_TIMEOUT => 30,
+				CURLOPT_CUSTOMREQUEST => "GET",
+				CURLOPT_POSTFIELDS => "",
+				CURLOPT_HTTPHEADER => [
+					"Content-Type: application/json"
+				],
+			]);
+	
+			$response = curl_exec($curl);
+			$err = curl_error($curl);
+			curl_close($curl);
+	
+			if ($err) {
+				die("cURL Error #:" . $err);
+			} else {
+				$data = json_decode($response, true); // decode JSON ke array PHP
+				if (!empty($data) && isset($data[0])) {
+					$patientID = $data[0]['patient_id'];
+					$studyUID = $data[0]['study_iuid'];
+					$seriesUID = $data[0]['series_iuid'];
+					$serverName = $servername_pacs;
+
+					$oviyamUrl = "$baseurl_pacs?patientID=$patientID&studyUID=$studyUID&seriesUID=$seriesUID&serverName=$serverName";
+						header("Location: " . $oviyamUrl);
+					exit();
+				} else {
+					die("Data tidak valid atau kosong.");
+				}
+			}
+		}
+
 		if($print=='yes') 
 		{			
 			$user = $this->get_var('user');
