@@ -1833,12 +1833,14 @@ class person extends Modules
 			'VTGLSEP'			=> $this->get_var('tgl_sep'),
 
 			'VCONTACT_EMAIL' => $this->get_var('contact_email', $ps->fields['contact_email']),
-
+			
 			// tampilkan foto lama
 			'PHOTOLAMA'		=> $ps->fields['photo'] == '' ? '' : 'document.getElementById("webcam").innerHTML = "<img src=\"photo/'.$ps->fields['photo'].'\" width=\"320\" height=\"240\" />"',
 			//BEGIN :: Fitur upload foto untuk BPJS FRISTA
 			'list_photo' => $list_photo, 
 			//END :: Fitur upload foto untuk BPJS FRISTA
+
+			'primary_pid' => $this->get_var('primary_pid', $ps->fields['primary_pid']), // konsolidasi
 		));
 		
 		if ($this->page_msg != ""){
@@ -2075,7 +2077,7 @@ class person extends Modules
 	
 					LoadClass('modules.konsolidasi');
 					$console = new konsolidasi($base);
-					$save_console_patient = $console->sub_saveDataPatient($base, $record);
+					$save_console_patient = $console->sub_saveDataPatient($base,'',$record);
 					$returnConsole = json_decode($save_console_patient, true);
 					
 					if($returnConsole['metadata']['code'] != 200) {
@@ -2188,6 +2190,46 @@ class person extends Modules
 		    // e: upload scan ktp/sim
 
       		 //$this->myprint_r($record);
+
+			// KONSOLIDASI
+			if($base->db->debug != true){
+				$real_zip_code_ktp = $record['zip_code_ktp'];
+				$id_province_ktp = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['province_ktp']."'");
+				$id_kabupaten_ktp = $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE kabupaten = '".$record['kabupaten_ktp']."' AND prov_id = '".$id_province_ktp."'");
+				$id_kelurahan_ktp = $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE kelurahan = '".$record['kelurahan_ktp']."' AND kab_id = '".$id_kabupaten_ktp."'");
+				$record['zip_code_ktp'] = $id_kelurahan_ktp."-".$real_zip_code_ktp."-".$id_kabupaten_ktp;
+				
+				$real_contact_zip = $record['contact_zip'];
+				if($record['contact_zip'] && $record['contact_province'] && $record['contact_kabupaten'] && $record['contact_kelurahan']) {
+					$id_contact_province = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['contact_province']."'");
+					$id_contact_kabupaten = $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE kabupaten = '".$record['contact_kabupaten']."' AND prov_id = '".$id_contact_province."'");
+					$id_contact_kelurahan = $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE kelurahan = '".$record['contact_kelurahan']."' AND kab_id = '".$id_contact_kabupaten."'");
+
+					// kebutuhan data konsol di aplikasi v6 bentuk formatnya harus gini
+					$record['contact_zip'] = $id_contact_kelurahan."-".$real_contact_zip."-".$id_contact_kabupaten;
+				}
+
+
+				LoadClass('modules.konsolidasi');
+				$console = new konsolidasi($base);
+				$save_console_patient = $console->sub_saveDataPatient($base,$record['primary_pid'],$record);
+				$returnConsole = json_decode($save_console_patient, true);
+				
+				if($returnConsole['metadata']['code'] != 200) {
+					$base->db->rollbackTrans();
+					$this->page_msg = $returnConsole['metadata']['message'];
+					echo "<script>alert('".$this->page_msg."')</script>";
+					$this->sub_add_person($base);
+					return;
+				}
+
+				$record['primary_pid'] = $returnConsole['response']['pid'];
+
+				// balikin lagi ke semula
+				$record['zip_code_ktp'] = $real_zip_code_ktp;
+				$record['contact_zip'] = $real_contact_zip;
+			}
+			// KONSOLIDASI
 
 			$sql = "SELECT * FROM person WHERE pid = $pid";
 			$rs = $base->db->Execute($sql);

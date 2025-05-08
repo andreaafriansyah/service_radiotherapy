@@ -1422,6 +1422,7 @@ function rmv(x){
                             html += `<tr class="rowid"><input type="hidden" name="dataPatient" id="dataPerson_${dataPatient[i].pid}" value="${encodedData}">`;
                             html += `<td>${dataPatient[i].no_rm}</td>`;
                             html += `<td>${dataPatient[i].name_real}</td>`;
+                            html += `<td style="color:red">${dataPatient[i].site_name}</td>`;
                             html += `<td>${dataPatient[i].date_birth}</td>`;
                             html += `<td align="center">
                                         <button type="button" class="btn btn-success"
@@ -1669,7 +1670,7 @@ function rmv(x){
                         <div class="form-bg padding-10" style="padding-bottom: 10px;">
                             <!-- NEW KONSOL -->
                             <fieldset style="background-color: rgb(255, 254, 204);">
-                                <input type="hidden" name="primary_pid" id="primary_pid" value="">
+                                <input type="hidden" name="primary_pid" id="primary_pid" value="{primary_pid}">
                                 <div class="padding-10" style="padding-bottom: 10px;">
                                     <label class="text-primary" style="font-size: 12px; font-weight: bold; float: left;">*Lookup System berdasarkan NIK</label>
                                     <label class="text-danger" style="font-size: 9px;  float: right;">*Konten Wajib Isi</label>
@@ -1704,10 +1705,11 @@ function rmv(x){
                                     <table id="tblConsole" width="100%" class="typ1 strp" style="margin-top:10px; display: none;">
                                         <thead>
                                             <tr>
-                                                <th width="20%">{{No RM}}</th>
+                                                <th width="10%">{{No RM}}</th>
                                                 <th width="50%">{{Nama Pasien}}</th>
+                                                <th width="15%">{{Site}}</th>
                                                 <th width="10%">{{Tgl. Lahir}}</th>
-                                                <th width="20%">{{Fungsi}}</th>
+                                                <th width="15%">{{Fungsi}}</th>
                                             </tr>
                                         </thead>
                                         <tbody id="resultConsole"></tbody>
