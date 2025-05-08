@@ -5001,8 +5001,8 @@ class radiologi extends modules
 	
 	function sub_cek_radiologi_result($base)/*{{{*/
 	{
-  // $base->db->debug=true;
-		$romid=$this->get_var('romid', '', 'int');
+  //if ($_SESSION['userdata']->pid == 1) $base->db->debug=true;
+		$romid=$this->get_var('romid', '', 'txt');
 		$user_2=$_SESSION['userdata']->pid;
 		$roid=$this->get_var('roid','', 'int');
 		$language = $this->get_var('language', '', 'txt');
