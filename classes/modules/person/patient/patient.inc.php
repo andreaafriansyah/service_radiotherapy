@@ -1743,7 +1743,7 @@ function sub_print_SOAP($base)/*{{{*/
 		'Alamat'=>$base->getlang('Alamat'),
 		'Tempat,Tgl_Lahir'=>$base->getlang('Tempat, Tgl Lahir'),
 		'Penjamin'=>$base->getlang('Penjamin'),
-		'TITLE'	=> $base->getLang('Hasil pencarian pasien'),
+		'TITLE'	=> $base->getLang('Hasil pencarian pasien di SITE ini'),
 		'ACT_BYNAMA'	=> $link."sortby=LOWER(name_real)",
 		'ACT_BYNORM'	=> $link."sortby=pid",
 		'VTIT'  => 'Lihat Data Lengkap',
@@ -1961,6 +1961,7 @@ function sub_print_SOAP($base)/*{{{*/
 				'con_nama' => $row['name_real'],
 				'con_site' => $row['site_name'],
 				'con_tgl_lahir' => $row['date_birth'],
+				'con_tgl_lahir2' => date('d M Y',strtotime($row['date_birth'])),
 				'con_pid' => $row['pid'],
 				'con_alamat' => $row['addr_ktp'],
 				'con_tempat_lahir' => $row['birth_place'],
@@ -41469,6 +41470,7 @@ $tpl->assign(array(
 		$sex  = $this->get_var('sex');
 		$mobile_nr1 = $this->get_var('mobile_nr1');
 		$nopeg = $this->get_var('nopeg');
+		$primary_pid = $this->get_var('primary_pid','','txt');
 		//B: mobile_jknv2_new
 		$nat_idnr = $this->get_var('nat_idnr');
 		$cek_nik = $this->sub_cek_nik($base, $nat_idnr, 't', $pid);
@@ -41485,6 +41487,27 @@ $tpl->assign(array(
 		## e : insert ke table history
 
 		$ok = $base->dbquery("UPDATE person SET name_real = '".$nama."',sex='".$sex."',date_birth='".$tgl1."',mobile_nr1='".$mobile_nr1."',modify_id='".$this->S['userdata']->pid."',modify_time='now()', nat_id_nr = '".$nat_idnr."',nopeg = '".$nopeg."' WHERE pid = ".$pid); // mobile_jknv2_new // tambah NIK
+
+		if($base->db->debug != true){
+			$record['name_real'] = $nama;
+			$record['sex'] = $sex;
+			$record['date_birth'] = $tgl1;
+			$record['mobile_nr1'] = $mobile_nr1;
+			$record['nat_id_nr'] = $nat_idnr;
+			$record['nopeg'] = $nopeg;
+
+			LoadClass('modules.konsolidasi');
+			$console = new konsolidasi($base);
+			$save_console_patient = $console->sub_saveDataPatient($base,$primary_pid,$record);
+			$returnConsole = json_decode($save_console_patient, true);
+			if($returnConsole['metadata']['code'] != 200) {
+				if ( $ok ) {
+					die("<script languange='javascript'>alert('Update Data Pasien Berhasil, Namun gagal update data ke konsol. Silahkan ulangi kembali.');window.opener.location.reload();window.close();</script>");
+				} else {
+					die("<script languange='javascript'>alert('Proses Gagal');window.opener.location.reload();window.close();</script>");
+				}
+			}
+		}
 
 		if ( $ok ) {
 			die("<script languange='javascript'>alert('Proses Berhasil');window.opener.location.reload();window.close();</script>");
@@ -41540,7 +41563,7 @@ $tpl->assign(array(
 		$mrn = $this->get_var('mrn');
 		$tpl = $base->_get_tpl('edit_data_pasien_only.html');
 
-		$sql = "SELECT a.sex,a.nopeg,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
+		$sql = "SELECT a.sex,a.nopeg,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr,primary_pid FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
 		$rs  = $base->dbquery($sql);
 
 
@@ -41553,6 +41576,7 @@ $tpl->assign(array(
 			'VNIK'	=> $rs->fields['nat_id_nr'], // mobile_jknv2_new
 			'VNOHP'      => $rs->fields['mobile_nr1'],
 			'VNOKARTU'  => $rs->fields['nopeg'],
+			'primary_pid'  => $rs->fields['primary_pid'],
 			'VRM' => $this->get_medical_record_id($mrn),
 		));
 

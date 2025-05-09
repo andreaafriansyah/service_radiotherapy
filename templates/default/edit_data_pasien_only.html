@@ -39,6 +39,7 @@
         </script>
 <div class='general-container'>
     <form class='forms' name='frm' id='frm' method='post' action='?mod=patient_noheader&cmd=act_edit_only' onsubmit="return chk_form()">
+            <input type='hidden' name='primary_pid' id='primary_pid' value='{primary_pid}'/>
             <input type='hidden' name='pid' id='pid' value='{vpid}'/>
             <input type='hidden' name='target_app' id='target_app' value='{target_app}'/>
         <header>Edit Data

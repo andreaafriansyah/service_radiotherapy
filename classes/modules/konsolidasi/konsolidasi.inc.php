@@ -82,49 +82,28 @@ class konsolidasi extends Modules
             'Content-Type: application/json',
         );
 
-        $dataPayload = [
-            "title" => $data['title'],
-            "sex" => $data['sex'],
-            "nat_id_nr" => $data['nat_id_nr'],
-            "name_real" => $data['name_real'],
-            "birth_place" => $data['birth_place'],
-            "mobile_nr1" => $data['mobile_nr1'],
-            "email" => $data['email'],
-            "addr_ktp" => $data['addr_ktp'],
-            "zip_code_ktp" => $data['zip_code_ktp'],
-            "kelurahan_ktp" => $data['kelurahan_ktp'],
-            "kecamatan_ktp" => $data['kecamatan_ktp'],
-            "kabupaten_ktp" => $data['kabupaten_ktp'],
-            "province_ktp" => $data['province_ktp'],
-            "blood_group" => $data['blood_group'],
-            "status" => $data['status'],
-            "religion" => $data['religion'],
-            "kd_kerjaan" => $data['kd_kerjaan'],
-            "citizenship" => $data['citizenship'],
-            "kd_last_education" => $data['kd_last_education'],
-            "contact_person" => $data['contact_person'],
-            "contact_relation" => $data['contact_relation'],
-            "contact_mobile_nr" => $data['contact_mobile_nr'],
-            "ayah" => $data['ayah'],
-            "kerja_ayah" => $data['kerja_ayah'],
-            "ibu" => $data['ibu'],
-            "kerja_ibu" => $data['kerja_ibu'],
-            "sutri" => $data['sutri'],
-            "kerja_sutri" => $data['kerja_sutri'],
-            "sutri_nat_id_nr" => $data['sutri_nat_id_nr'],
-            "contact_addr" => $data['contact_addr'],
-            "contact_zip" => $data['contact_zip'],
-            "contact_kelurahan" => $data['contact_kelurahan'],
-            "contact_kecamatan" => $data['contact_kecamatan'],
-            "contact_kabupaten" => $data['contact_kabupaten'],
-            "contact_province" => $data['contact_province'],
-            "date_birth" => $data['date_birth'],
-            "create_id" => "1", // sementara admin
-            "modify_id" => "1", // sementara admin
-            "last_education" => $data['last_education'],
-            "job" => $data['job'],
-            "bid" => 1 // sementara
+        $fields = [
+            "title", "sex", "nat_id_nr", "name_real", "birth_place", "mobile_nr1", "email",
+            "addr_ktp", "zip_code_ktp", "kelurahan_ktp", "kecamatan_ktp", "kabupaten_ktp", "province_ktp",
+            "blood_group", "status", "religion", "kd_kerjaan", "citizenship", "kd_last_education",
+            "contact_person", "contact_relation", "contact_mobile_nr",
+            "ayah", "kerja_ayah", "ibu", "kerja_ibu",
+            "sutri", "kerja_sutri", "sutri_nat_id_nr",
+            "contact_addr", "contact_zip", "contact_kelurahan", "contact_kecamatan",
+            "contact_kabupaten", "contact_province", "date_birth", "last_education", "job"
         ];
+        
+        $dataPayload = [];
+        
+        foreach ($fields as $field) {
+            if (isset($data[$field])) {
+                $dataPayload[$field] = $data[$field];
+            }
+        }
+        
+        $dataPayload["create_id"] = "1"; // sementara admin
+        $dataPayload["modify_id"] = "1"; // sementara admin
+        $dataPayload["bid"] = 1; // sementara bid 1
 
         $payload = [
             "data" => $dataPayload
@@ -133,18 +112,11 @@ class konsolidasi extends Modules
         if($pid){
             $payload['pid'] = $pid;
         }
-
-        if($pid){
-            $options = [
-                CURLOPT_CUSTOMREQUEST  => "PATCH",
-                CURLOPT_POSTFIELDS => json_encode($payload),
-            ];
-        } else {
-            $options = [
-                CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => json_encode($payload),
-            ];
-        }
+        
+        $options = [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($payload),
+        ];
 
 
         $response_data = $this->sendRequest($url, $arrheader, $options);

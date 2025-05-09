@@ -1420,13 +1420,21 @@ function rmv(x){
 
                         for (var i = 0; i < dataPatient.length; i++) {
                             const encodedData = JSON.stringify(dataPatient[i]);
-                            console.log(encodedData)
+
+                            const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+                            let tgl = new Date(dataPatient[i].date_birth);
+                            let formattedDate = `${tgl.getDate()} ${bulan[tgl.getMonth()]} ${tgl.getFullYear()}`;
+
+                            if(dataPatient[i].site_name == 'null' || dataPatient[i].site_name == null){
+                                dataPatient[i].site_name = '-'
+                            }
                             
                             html += `<tr class="rowid"><input type="hidden" name="dataPatient" id="dataPerson_${dataPatient[i].pid}" value="${encodedData}">`;
                             html += `<td>${dataPatient[i].no_rm}</td>`;
                             html += `<td>${dataPatient[i].name_real}</td>`;
                             html += `<td style="color:red">${dataPatient[i].site_name}</td>`;
-                            html += `<td>${dataPatient[i].date_birth}</td>`;
+                            html += `<td>${dataPatient[i].birth_place} , ${formattedDate}</td>`;
                             html += `<td align="center">
                                         <button type="button" class="btn btn-success"
                                             data-pid="${dataPatient[i].pid}"
@@ -1694,7 +1702,7 @@ function rmv(x){
                             <fieldset style="background-color: rgb(255, 254, 204);">
                                 <input type="hidden" name="primary_pid" id="primary_pid" value="{primary_pid}">
                                 <div class="padding-10" style="padding-bottom: 10px;">
-                                    <label class="text-primary" style="font-size: 12px; font-weight: bold; float: left;">*Lookup System berdasarkan NIK</label>
+                                    <label class="text-primary" style="font-size: 12px; font-weight: bold; float: left;">*CARI PASIEN DI DATA PUSAT</label>
                                     <label class="text-danger" style="font-size: 9px;  float: right;">*Konten Wajib Isi</label>
                                     <table width="100%" class="typ1 strp" style="margin-top:10px"> 
                                         <tr>
@@ -1732,9 +1740,9 @@ function rmv(x){
                                         <thead>
                                             <tr>
                                                 <th width="10%">{{No RM}}</th>
-                                                <th width="50%">{{Nama Pasien}}</th>
+                                                <th width="45%">{{Nama Pasien}}</th>
                                                 <th width="15%">{{Site}}</th>
-                                                <th width="10%">{{Tgl. Lahir}}</th>
+                                                <th width="15%">{{Tgl. Lahir}}</th>
                                                 <th width="15%">{{Fungsi}}</th>
                                             </tr>
                                         </thead>
