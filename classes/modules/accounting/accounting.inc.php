@@ -739,7 +739,7 @@ class accounting extends modules
 
     //update
     $record = $this->P;
-    $record['parent_coaid'] = $this->get_var('parent_coaid');
+    $record['parent_coaid'] = $this->get_var('parent_coaid', NULL);
     $record['modify_id']   = $_SESSION['userdata']->login_id;
     $record['modify_time'] = date('Y-m-d H:i:s');
     $record['create_id']   = $record['modify_id'];
