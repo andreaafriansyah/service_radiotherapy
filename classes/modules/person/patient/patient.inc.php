@@ -1704,7 +1704,7 @@ function sub_print_SOAP($base)/*{{{*/
 		if(isset($date_birth_key) && $pid=='')
 		    $sql .= " AND date_birth='{$date_birth_key}'";
 	}
-	
+
 	// Additional filtering
 	if ($ortu != '')
 		$sql .= " AND ((lower(ayah) like '%%".$ortu."%%') or (lower(ibu) like '%%".$ortu."%%'))";
@@ -1937,6 +1937,51 @@ function sub_print_SOAP($base)/*{{{*/
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
     }
+
+
+	// KONSOLIDASI
+	LoadClass('modules.konsolidasi');
+	$console = new konsolidasi($base);
+	$console->Q['from'] = 'topbar';
+	$console->Q['nama'] = $keyw;
+	$console->Q['nik'] = $keyw;
+	$console->Q['tgl_lahir'] = $keyw;
+	$dataPatient = $console->sub_searchDataPatient($base);
+	$returnConsole = json_decode($dataPatient, true);
+	$tpl->assign(array(
+		'disp_konsol' => $returnConsole['metadata']['code'] == '200' ? '' : 'none',
+	));
+	$dataPatient = $returnConsole['response']['data'];
+	if($returnConsole['metadata']['code'] == '200'){
+		$tpl->defineDynamicBlock('row_konsol');
+		foreach($dataPatient as $row){
+			$tpl->assignDynamic('row_konsol', array(
+				'con_rm' => $row['no_rm'],
+				'con_nik' => $row['nat_id_nr'],
+				'con_nama' => $row['name_real'],
+				'con_site' => $row['site_name'],
+				'con_tgl_lahir' => $row['date_birth'],
+				'con_pid' => $row['pid'],
+				'con_alamat' => $row['addr_ktp'],
+				'con_tempat_lahir' => $row['birth_place'],
+				'con_title' => $row['title'],
+				'con_sex' => $row['sex'],
+				'con_email' => $row['email'],
+				'con_mobile_nr1' => $row['mobile_nr1'],
+				'con_status' => $row['status'],
+				'con_zip_code_ktp' => $row['zip_code_ktp'],
+				'con_kelurahan_ktp' => $row['kelurahan_ktp'],
+				'con_kecamatan_ktp' => $row['kecamatan_ktp'],
+				'con_kabupaten_ktp' => $row['kabupaten_ktp'],
+				'con_province_ktp' => $row['province_ktp'],
+			));
+			$tpl->parseConcatDynamic('row_konsol');
+		}
+	}else{
+		$tpl->Assign('row_konsol','<tr align="center" bgcolor="#F5F5F5"><td colspan="4"><font color ="maroon"><em>'.$base->getLang('Data Tidak Ditemukan').'</em></font></td></tr>');
+	}
+	// $this->myprint_r($returnConsole);
+	// KONSOLIDASI
 
     $this->tpl = $tpl;
   }/*}}}*/

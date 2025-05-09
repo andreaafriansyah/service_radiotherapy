@@ -1618,11 +1618,11 @@ class person extends Modules
 			'bg_ab' => $ps->fields['blood_group'] == 'AB' ? 'selected' : '',
 			'bg_o' => $ps->fields['blood_group'] == 'O' ? 'selected' : '',
 
-			'title_tn' => $ps->fields['title'] == 'Tn.' ? 'selected' : '',
-			'title_ny' => $ps->fields['title'] == 'Ny.' ? 'selected' : '',
-			'title_nn' => $ps->fields['title'] == 'Nn.' ? 'selected' : '',
-			'title_an' => $ps->fields['title'] == 'An.' ? 'selected' : '',
-			'title_by' => $ps->fields['title'] == 'By.' ? 'selected' : '',
+			'title_tn' => $this->get_var('title2',$ps->fields['title'],'txt') == 'Tn.' ? 'selected' : '',
+			'title_ny' => $this->get_var('title2',$ps->fields['title'],'txt') == 'Ny.' ? 'selected' : '',
+			'title_nn' => $this->get_var('title2',$ps->fields['title'],'txt') == 'Nn.' ? 'selected' : '',
+			'title_an' => $this->get_var('title2',$ps->fields['title'],'txt') == 'An.' ? 'selected' : '',
+			'title_by' => $this->get_var('title2',$ps->fields['title'],'txt') == 'By.' ? 'selected' : '',
 			
             'SID'=>MYSID,
 			'OL'					=>	$ol,
@@ -9399,6 +9399,34 @@ $sql .= " ORDER BY a.bphid, a.description";
 
 		} /*}}}*/
 		//E: mobile_jknv2_new
+
+		function sub_checkDataPerson($base)
+		{
+			$nik = $this->get_var('nik','','txt');
+			$nama = $this->get_var('nama','','txt');
+
+			if(trim($nik) != '' && trim($nama)!=''){
+				$rs = $base->dbQuery("SELECT pid, name_real 
+										FROM person 
+										WHERE pid > 1 
+										AND trim(LOWER(nat_id_nr)) = '".trim(strtolower($nik))."'
+										AND trim(LOWER(name_real)) like '%".trim(strtolower($nama))."%'
+										ORDER BY pid ASC LIMIT 1");
+				if($rs->EOF){
+					$ret['code'] = 200;
+					$ret['msg'] = '';
+				}else{
+					$ret['code'] = 201;
+					$ret['pid'] = $rs->fields['pid'];
+	                $ret['msg'] = $msg;
+				}
+			}else{
+				$ret['code'] = 201;
+				$ret['msg'] = 'Data tidak sesuai';
+			}
+
+			die(json_encode($ret));
+		}
 }
 
 ?>

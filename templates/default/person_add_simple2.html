@@ -1401,6 +1401,9 @@ function rmv(x){
             tgl_lahir = tgl_d + '-' + tgl_m + '-' + tgl_y;
         }
 
+        $("#resultConsole").html('');
+        $("#loading").show();
+
         $.ajax({
             url : '?mod=konsol_nh&cmd=searchDataPatient',
             data    : {nik:nik,nama:nama,tgl_lahir:tgl_lahir},
@@ -1431,7 +1434,7 @@ function rmv(x){
                                             data-name="${dataPatient[i].name_real}"
                                             data-birth="${dataPatient[i].date_birth}"
                                             data-addr_ktp="${dataPatient[i].addr_ktp}"
-                                            data-birhplace="${dataPatient[i].birth_place}"
+                                            data-birthplace="${dataPatient[i].birth_place}"
                                             data-title="${dataPatient[i].title}"
                                             data-sex="${dataPatient[i].sex}"
                                             data-email="${dataPatient[i].email}"
@@ -1487,15 +1490,17 @@ function rmv(x){
                             html += `</td>`;
                             html += `</tr>`;
                         }
-
+                        $("#loading").hide();
                         $("#resultConsole").html(html);
 
                         setPaging()
                         
                     } else {
+                        $("#loading").hide();
                         $("#resultConsole").html('<p>Tidak ada hasil pencarian.</p>');
                     }
                 } else {
+                    $("#loading").hide();
                     alert('Error : Terjadi kesalahan saat mengambil data dari server.');
                     console.log('Error: ' + results.metadata.message);
                 }
@@ -1520,7 +1525,7 @@ function rmv(x){
         let bmonth = birth[1];
         let byear = birth[0];
         let addr_ktp = $(x).data('addr_ktp');
-        let birth_place = $(x).data('birhplace');
+        let birth_place = $(x).data('birthplace');
         let title = $(x).data('title');
         let sex = $(x).data('sex');
         let email = $(x).data('email');
@@ -1573,6 +1578,23 @@ function rmv(x){
     }
  </script>
 <!-- SCRIPT KONSOL -->
+
+<!-- STYLE KONSOL -->
+ <style>
+    .spinner {
+        margin: auto;
+        width: 40px;
+        height: 40px;
+        border: 4px solid #ccc;
+        border-top: 4px solid #0d6efd;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+ </style>
+<!-- STYLE KONSOL -->
 
 
 <div id="loaderText"></div>
@@ -1702,6 +1724,10 @@ function rmv(x){
                                             </td>
                                         </tr>
                                     </table>
+                                    <div id="loading" style="display:none; text-align:center; margin:10px;">
+                                        <div class="spinner"></div>
+                                        <p>Sedang mencari data pasien...</p>
+                                    </div>
                                     <table id="tblConsole" width="100%" class="typ1 strp" style="margin-top:10px; display: none;">
                                         <thead>
                                             <tr>
@@ -1715,7 +1741,7 @@ function rmv(x){
                                         <tbody id="resultConsole"></tbody>
                                         <tfoot>
                                             <tr>
-                                                <td colspan="4" align="center">
+                                                <td colspan="5" align="center">
                                                     <div id="paginationConsole" style="margin-top:10px; text-align:center;"></div>
                                                 </td>
                                             </tr>

@@ -34,6 +34,7 @@ class konsolidasi extends Modules
     }
 
     function sub_searchDataPatient($base){
+        $from = $this->get_var('from','','txt');
         $nik = $this->get_var('nik','','txt');
         $nama = $this->get_var('nama','','txt');
         $tgl_lahir = $this->get_var('tgl_lahir','','txt');
@@ -60,7 +61,11 @@ class konsolidasi extends Modules
         );
 
         $response_data = $this->sendRequest($url, $arrheader);
-        die(json_encode($response_data));
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
     }
 
     function sub_saveDataPatient($base,$pid='',$data=[]){
