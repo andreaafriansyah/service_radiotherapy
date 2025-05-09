@@ -243,11 +243,23 @@ var MedicalSupport = {
     $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
     //E: ESIGN
 
+
+	//B: View gambar PACS
+	$(document).off('click', 'a#idModalRad3').on('click', 'a#idModalRad3', function(){
+		var pid = $(this).attr('data-pid'),
+	  regpid = $(this).attr('data-regpid'),
+	  regnum = $(this).attr('data-regnum'),
+	  idorder = $(this).attr('data-idorder');
+
+		 NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+  });
+	//E: View gambar PACS
+
 		$(document).off('click', 'a#idModalRad2').on('click', 'a#idModalRad2', function(){
-      var pid = $(this).attr('data-pid'),
-          regpid = $(this).attr('data-regpid'),
-          regnum = $(this).attr('data-regnum'),
-          idorder = $(this).attr('data-idorder');
+      	var pid = $(this).attr('data-pid'),
+        regpid = $(this).attr('data-regpid'),
+        regnum = $(this).attr('data-regnum'),
+        idorder = $(this).attr('data-idorder');
 
            NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
    //       NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
@@ -1996,6 +2008,9 @@ var MedicalSupport = {
             tpl2 = $.parseHTML(tplBtnRadPrint2.innerHTML.trim());
             tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
 
+			tpl3 = $.parseHTML(tplBtnRadPic.innerHTML.trim());
+            tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+
             // if(arr[5]=='t') return tpl[0].outerHTML;
             // else return 'Belum ada hasil';           
             tpl_del = $.parseHTML(tplBtnRadDel.innerHTML.trim());
@@ -2017,7 +2032,7 @@ var MedicalSupport = {
             tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3] });
 
 	      		if (arr[5]=='t') {
-              tplRender = tpl[0].outerHTML+' '+tpl2[0].outerHTML;
+              tplRender = tpl[0].outerHTML+' '+tpl2[0].outerHTML+' '+tpl3[0].outerHTML;
 
               if (esignStatus < 0) {
                 tplRender = tplEsignRequest[0].outerHTML + tplRender;
