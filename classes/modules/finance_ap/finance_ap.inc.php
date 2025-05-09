@@ -13367,7 +13367,7 @@ $pilih		= "";
 
    function sub_aging_ap($base)/*{{{*/
   {
-    //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+  //  if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 
     $xls = ($this->get_var('xls','')=="")? false: true;
     $reload = ($this->get_var('reload','')=="")? false: true;
@@ -13548,7 +13548,7 @@ $pilih		= "";
                       MAX(CASE WHEN a.gttid IN(28,62) THEN curr_rate ELSE 1 END) curr_rate,
                       MAX(CASE WHEN a.gttid IN(28,62) THEN b.isocode ELSE 'IDR' END) isocode,
                       MAX(CASE WHEN a.gttid IN(28,62) THEN b.gcid ELSE 1 END) gcid,
-                      MAX(format_id_date(a.tgl_gl)) AS mydate,
+                      format_id_date(a.tgl_gl) AS mydate,
                       -- SUM(CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) AS myamount,
                       SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) AS myamount,
                       --(DATE('$sd')-DATE(MAX(a.tgl_gl))) AS up
@@ -13594,6 +13594,7 @@ $pilih		= "";
                       (CASE WHEN a.gttid IN (6, 64) THEN COALESCE(a.other_code, '') ELSE COALESCE(a.other_text, '') END),
                   COALESCE(a.coid,0), coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , coalesce(a.limitamount,0)
 								--	, a.duedate
+											, a.tgl_gl
                       HAVING SUM((CASE WHEN c.default_debet='t' THEN a.debet-a.credit ELSE a.credit-a.debet END) + COALESCE(a.pelunasan, 0)) <> 0
                        {$addhaving}
                       ORDER BY coalesce(a.nama_supp,'')||'.'||COALESCE(a.coid,0) , MAX(DATE(a.tgl_gl))
