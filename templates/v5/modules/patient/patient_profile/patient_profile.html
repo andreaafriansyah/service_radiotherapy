@@ -17,29 +17,18 @@
 		vertical-align: baseline !important;
 		border-radius: .25em !important;
 	}
-
-	.btnx {
-		background-color: #328E6E;
-		border: none;
-		color: white;
-		padding-left: 7px;
-		padding-right: 7px;
-		font-size: 11px;
-		font-weight: bold;
-		cursor: pointer;
-		margin-right: 10px;
-		float: right;
-		margin-right: -1px;
-		/* margin-top: -5px; */
-		margin-bottom: 5px;
-		border-top-left-radius: 10px;
-		border-bottom-left-radius: 10px;
-	}
-
-	/* Darker background on mouse-over */
-	.btnx:hover {
-		background-color: #2c7c60;
-		color: white;
+	
+	.label-status-pusat {
+		display: inline !important;
+		padding: .2em .6em .3em !important;
+		font-size: 1.15em !important;
+		font-weight: 700 !important;
+		line-height: 1 !important;
+		color: #fff !important;
+		text-align: center !important;
+		white-space: nowrap !important;
+		vertical-align: baseline !important;
+		border-radius: .25em !important;
 	}
 </style>
 <div class="row padding-10">
@@ -78,11 +67,6 @@
 
 						<span class="widget-icon"> <i class="fa fa-user"></i> </span>
 						<h2>IDENTITAS PASIEN</h2>
-
-						<span class="btnx" style="float: right;">
-							<b>No. Rekam Medis Pusat : </b>
-							<label class="label" style="font-size: 12px;" id="primary_pidnum"><i class="text-danger">N/A</i></label>
-						</span>
 		
 					</header>
 
@@ -229,9 +213,22 @@
 																</section>
 																<section class="col col-4">
 																	<label class="font-xs text-muted">INTEGRASI AKUN TERAMOBILE</label><br>
-																	<div class="">
+																	<div class="" style="margin-top: 5px;">
 																		<label class="label-primary label-status-integrasi" id="status_integrasi">TERHUBUNG</label>
 																		<a href="javascript:void(0)" class="text-muted font-lg" onclick="PatientProfile.openDetailIntegrasiMobile()"><i class="fa fa-edit"></i></a>
+																	</div>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+													<hr style="width:94.5%; margin-left: 20px;">
+													<div style="margin-left:9px; font-size: 7pt !important;" class="row font-xs">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">INTEGRASI REKAM MEDIS PUSAT</label><br>
+																	<div class="" style="margin-top: 5px;">
+																		<label class="label-primary label-status-pusat" id="status_pusat">TERHUBUNG</label>
 																	</div>
 																</section>
 															</section>

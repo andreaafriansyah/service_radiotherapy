@@ -61,6 +61,9 @@ class konsolidasi extends Modules
         );
 
         $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
         if($from){
             return json_encode($response_data);
         }else{
@@ -120,6 +123,9 @@ class konsolidasi extends Modules
 
 
         $response_data = $this->sendRequest($url, $arrheader, $options);
+
+        $this->logData($base,$url,$payload,$response_data);
+
         return json_encode($response_data);
     }
 
@@ -167,5 +173,12 @@ class konsolidasi extends Modules
         curl_close($session);
 
         return json_decode($response, true);
+    }
+
+    private function logData($base,$url, $data = [], $response = []) {
+        $sql_api = "INSERT INTO api_konsol_log (endpoint, data, log_response, status, created_by, created_at) 
+                        VALUES('$url', '".json_encode($data)."', '".json_encode($response)."',1, ".$_SESSION['userdata']->pid.", 'NOW()')";
+        $ok    = $base->dbquery($sql_api);
+        return $ok;
     }
 }

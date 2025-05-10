@@ -2059,9 +2059,9 @@ class person extends Modules
 				if($record['primary_pid'] == '' || $record['primary_pid'] == '0') {
 	
 					$real_zip_code_ktp = $record['zip_code_ktp'];
-					$id_province_ktp = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['province_ktp']."'");
-					$id_kabupaten_ktp = $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE kabupaten = '".$record['kabupaten_ktp']."' AND prov_id = '".$id_province_ktp."'");
-					$id_kelurahan_ktp = $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE kelurahan = '".$record['kelurahan_ktp']."' AND kab_id = '".$id_kabupaten_ktp."'");
+					$id_province_ktp = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE lower(provinsi) = '".strtolower($record['province_ktp'])."'");
+					$id_kabupaten_ktp = $id_province_ktp ? $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE lower(kabupaten) = '".strtolower($record['kabupaten_ktp'])."' AND prov_id = '".$id_province_ktp."'") : 0;
+					$id_kelurahan_ktp = $id_kabupaten_ktp ? $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE lower(kelurahan) = '".strtolower($record['kelurahan_ktp'])."' AND kab_id = '".$id_kabupaten_ktp."'") : 0;
 					$record['zip_code_ktp'] = $id_kelurahan_ktp."-".$real_zip_code_ktp."-".$id_kabupaten_ktp;
 					
 					$real_contact_zip = $record['contact_zip'];
@@ -2194,9 +2194,9 @@ class person extends Modules
 			// KONSOLIDASI
 			if($base->db->debug != true){
 				$real_zip_code_ktp = $record['zip_code_ktp'];
-				$id_province_ktp = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['province_ktp']."'");
-				$id_kabupaten_ktp = $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE kabupaten = '".$record['kabupaten_ktp']."' AND prov_id = '".$id_province_ktp."'");
-				$id_kelurahan_ktp = $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE kelurahan = '".$record['kelurahan_ktp']."' AND kab_id = '".$id_kabupaten_ktp."'");
+				$id_province_ktp = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE lower(provinsi) = '".strtolower($record['province_ktp'])."'");
+				$id_kabupaten_ktp = $id_province_ktp ? $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE lower(kabupaten) = '".strtolower($record['kabupaten_ktp'])."' AND prov_id = '".$id_province_ktp."'") : 0;
+				$id_kelurahan_ktp = $id_kabupaten_ktp ? $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE lower(kelurahan) = '".strtolower($record['kelurahan_ktp'])."' AND kab_id = '".$id_kabupaten_ktp."'") : 0;
 				$record['zip_code_ktp'] = $id_kelurahan_ktp."-".$real_zip_code_ktp."-".$id_kabupaten_ktp;
 				
 				$real_contact_zip = $record['contact_zip'];

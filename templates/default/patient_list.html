@@ -37,11 +37,13 @@
 						let mobile_nr1 = $(x).data('mobile_nr1');
 						let status = $(x).data('status');
 						let zip_code_ktp = $(x).data('zip_code_ktp');
-							zip_code_ktp = zip_code_ktp.split('-');
-						if (zip_code_ktp.length > 1) {
-							zip_code_ktp = zip_code_ktp[1];
-						} else {
-							zip_code_ktp = zip_code_ktp[0];
+						if(zip_code_ktp){
+							zip_code_ktp = String(zip_code_ktp).split('-');
+							if (zip_code_ktp.length > 1) {
+								zip_code_ktp = zip_code_ktp[1];
+							} else {
+								zip_code_ktp = zip_code_ktp[0];
+							}
 						}
 						let kelurahan_ktp = $(x).data('kelurahan_ktp');
 						let kecamatan_ktp = $(x).data('kecamatan_ktp');
@@ -68,7 +70,7 @@
 							url += '&kabupaten_ktp='+kabupaten_ktp
 							url += '&province_ktp='+province_ktp
 
-						alert('Pasien telah memiliki Nomor Rekam Medis di Pusat, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.')
+						alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.')
 						window.location.replace(url)
 					}
 				}
@@ -83,9 +85,8 @@
 			<tr>
 				<th width="10%">{{No RM}}</th>
 				<th width="10%">{{NIK}}</th>
-				<th width="35%">{{Nama Pasien}}</th>
-				<th width="15%">{{Site}}</th>
-				<th width="10%">{{Tgl. Lahir}}</th>
+				<th width="40%">{{Nama Pasien}}</th>
+				<th width="20%">{{Tgl. Lahir}}</th>
 				<th width="20%">{{Fungsi}}</th>
 			</tr>
 		</thead>
@@ -95,7 +96,6 @@
 				<td align="center">{con_rm}</td>
 				<td>{con_nik}</td>
 				<td>{con_nama}</td>
-				<td align="center" style="color: red;">{con_site}</td>
 				<td align="center">{con_tempat_lahir} , {con_tgl_lahir2}</td>
 				<td align="center">
 					<button type="button" class="btn btn-success" 
@@ -119,13 +119,13 @@
 						<i class="fas fa-check"></i>
 						Gunakan Data Ini
 					</button>
-					<button type="button" class="btn btn-warning" onclick="viewDataPatient({con_pid}, this)">
+					<button type="button" class="btn btn-warning" onclick="viewDataPatient({num}, this)">
 						<i class="fas fa-info-circle"></i>
 						Detail
 					</button>
 				</td>
 			 </tr>
-			 <tr id="info-patient-{con_pid}" style="display:none;">
+			 <tr id="info-patient-{num}" style="display:none;">
 				<td colspan="6">
 					<form class="forms">
 						<header>Data Identitas Pasien</header>
@@ -154,6 +154,11 @@
 								<td class="label" style="width: 100px;">Alamat</td>
 								<td class="label" align="center" style="width: 5px;">:</td>
 								<td id="info_addr_ktp">{con_alamat}</td>
+							</tr>
+							<tr>
+								<td class="label" style="width: 100px;">Site</td>
+								<td class="label" align="center" style="width: 5px;">:</td>
+								<td id="info_site">{con_site}</td>
 							</tr>
 						</table>
 					</form>

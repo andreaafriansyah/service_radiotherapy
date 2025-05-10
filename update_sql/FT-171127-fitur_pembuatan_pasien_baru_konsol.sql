@@ -7,3 +7,15 @@ INSERT INTO public.configs_rs (confname, "data", description, data_type, is_edit
 INSERT INTO public.configs_rs (confname, "data", description, data_type, is_editable, cgid, is_show, tipe_config) VALUES('user_konsol', 'test', 'Username API Konsolidasi', 'text', true, 28, true, NULL);
 INSERT INTO public.configs_rs (confname, "data", description, data_type, is_editable, cgid, is_show, tipe_config) VALUES('pass_konsol', 'test123', 'Password API Konsolidasi', 'text', true, 28, true, NULL);
 
+CREATE TABLE public.api_konsol_log (
+	id serial4 NOT NULL,
+	endpoint varchar NOT NULL,
+	"data" jsonb NOT NULL,
+	status bpchar(1) NOT NULL,
+	last_executed timestamp NULL,
+	created_by int4 NOT NULL,
+	created_at timestamp NOT NULL,
+	log_response text NULL,
+	CONSTRAINT api_log_pk_1 PRIMARY KEY (id)
+);
+CREATE INDEX idx_api_log_created_at_1 ON public.api_konsol_log (created_at DESC);

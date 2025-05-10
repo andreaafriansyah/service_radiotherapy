@@ -197,6 +197,18 @@ var PatientProfile = {
                 }
               }
 
+              if (k === 'primary_pidnum') {
+                if (v != '') {
+                  $('#status_pusat').html('TERHUBUNG : '+v);
+                  $('#status_pusat').removeClass('label-danger');
+                  $('#status_pusat').addClass('label-primary');
+                } else {
+                  $('#status_pusat').html('BELUM TERHUBUNG');
+                  $('#status_pusat').removeClass('label-primary');
+                  $('#status_pusat').addClass('label-danger');
+                }
+              }
+
           });
         }
       }

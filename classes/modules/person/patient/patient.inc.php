@@ -1954,15 +1954,40 @@ function sub_print_SOAP($base)/*{{{*/
 	$dataPatient = $returnConsole['response']['data'];
 	if($returnConsole['metadata']['code'] == '200'){
 		$tpl->defineDynamicBlock('row_konsol');
+		$i = 0;
 		foreach($dataPatient as $row){
+			if (is_array($row['source'])) {
+				$sources = array();
+				foreach ($row['source'] as $s) {
+					$sources[] = $s['site'] . ' (' . $s['pid_site'] . ' - ' . $s['nama_di_site'] . ')';
+				}
+				$sources = implode('<br>', $sources);
+			}
+
+			$hasPusat = false;
+			foreach ($row['source'] as $s) {
+				if ($s['site'] === 'PUSAT') {
+					$hasPusat = true;
+					break;
+				}
+			}
+
+			$rm_pusat = '';
+			$rm_pusat_formated = '';
+			if ($hasPusat) {
+				$rm_pusat = $row['pid'];
+				$rm_pusat_formated = $row['no_rm'];
+			}
+
 			$tpl->assignDynamic('row_konsol', array(
-				'con_rm' => $row['no_rm'],
+				'num'	=> $i++,
+				'con_rm' => $rm_pusat_formated,
 				'con_nik' => $row['nat_id_nr'],
 				'con_nama' => $row['name_real'],
-				'con_site' => $row['site_name'],
+				'con_site' => $sources,
 				'con_tgl_lahir' => $row['date_birth'],
 				'con_tgl_lahir2' => date('d M Y',strtotime($row['date_birth'])),
-				'con_pid' => $row['pid'],
+				'con_pid' => $rm_pusat,
 				'con_alamat' => $row['addr_ktp'],
 				'con_tempat_lahir' => $row['birth_place'],
 				'con_title' => $row['title'],

@@ -1426,18 +1426,23 @@ function rmv(x){
                             let tgl = new Date(dataPatient[i].date_birth);
                             let formattedDate = `${tgl.getDate()} ${bulan[tgl.getMonth()]} ${tgl.getFullYear()}`;
 
-                            if(dataPatient[i].site_name == 'null' || dataPatient[i].site_name == null){
-                                dataPatient[i].site_name = '-'
+                            const sources = dataPatient[i].source;
+                            const hasPusat = sources.some(s => s.site === 'PUSAT');
+
+                            let rm_pusat = ''
+                            let rm_pusat_formated = ''
+                            if(hasPusat){
+                                rm_pusat = dataPatient[i].pid
+                                rm_pusat_formated = dataPatient[i].no_rm
                             }
                             
                             html += `<tr class="rowid"><input type="hidden" name="dataPatient" id="dataPerson_${dataPatient[i].pid}" value="${encodedData}">`;
-                            html += `<td>${dataPatient[i].no_rm}</td>`;
+                            html += `<td>${rm_pusat_formated}</td>`;
                             html += `<td>${dataPatient[i].name_real}</td>`;
-                            html += `<td style="color:red">${dataPatient[i].site_name}</td>`;
                             html += `<td>${dataPatient[i].birth_place} , ${formattedDate}</td>`;
                             html += `<td align="center">
                                         <button type="button" class="btn btn-success"
-                                            data-pid="${dataPatient[i].pid}"
+                                            data-pid="${rm_pusat}"
                                             data-nik="${dataPatient[i].nat_id_nr}"
                                             data-name="${dataPatient[i].name_real}"
                                             data-birth="${dataPatient[i].date_birth}"
@@ -1469,11 +1474,6 @@ function rmv(x){
                                         <header>Data Identitas Pasien</header>
                                         <table width="100%" class="typ1 strp" style="">
                                             <tr>
-                                                <td class="label" style="width: 100px;">No RM</td>
-                                                <td class="label" align="center" style="width: 5px;">:</td>
-                                                <td id="info_no_rm">${dataPatient[i].no_rm}</td>
-                                            </tr>
-                                            <tr>
                                                 <td class="label" style="width: 100px;">NIK</td>
                                                 <td class="label" align="center" style="width: 5px;">:</td>
                                                 <td id="info_nik">${dataPatient[i].nat_id_nr}</td>
@@ -1492,6 +1492,13 @@ function rmv(x){
                                                 <td class="label" style="width: 100px;">Alamat</td>
                                                 <td class="label" align="center" style="width: 5px;">:</td>
                                                 <td id="info_addr_ktp">${dataPatient[i].addr_ktp}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="label" style="width: 100px;">Site</td>
+                                                <td class="label" align="center" style="width: 5px;">:</td>
+                                                <td id="info_addr_ktp">
+                                                    ${Array.isArray(dataPatient[i].source) ? dataPatient[i].source.map(s => `${s.site} (${s.pid_site} - ${s.nama_di_site})`).join('<br>') : ''}
+                                                </td>
                                             </tr>
                                         </table>
                                     </form>`
@@ -1540,11 +1547,13 @@ function rmv(x){
         let mobile_nr1 = $(x).data('mobile_nr1');
         let status = $(x).data('status');
         let zip_code_ktp = $(x).data('zip_code_ktp');
-            zip_code_ktp = zip_code_ktp.split('-');
-        if (zip_code_ktp.length > 1) {
-            zip_code_ktp = zip_code_ktp[1];
-        } else {
-            zip_code_ktp = zip_code_ktp[0];
+        if(zip_code_ktp){
+            zip_code_ktp = String(zip_code_ktp).split('-');
+            if (zip_code_ktp.length > 1) {
+                zip_code_ktp = zip_code_ktp[1];
+            } else {
+                zip_code_ktp = zip_code_ktp[0];
+            }
         }
         let kelurahan_ktp = $(x).data('kelurahan_ktp');
         let kecamatan_ktp = $(x).data('kecamatan_ktp');
@@ -1571,7 +1580,7 @@ function rmv(x){
         $("#kabupaten_ktp").val(kabupaten_ktp);
         $("#province_ktp").val(province_ktp);
 
-        cek_nik(nik)
+        cek_nik(String(nik))
     }
 
     function viewDataPatient(pid, btn) {
@@ -1739,10 +1748,9 @@ function rmv(x){
                                     <table id="tblConsole" width="100%" class="typ1 strp" style="margin-top:10px; display: none;">
                                         <thead>
                                             <tr>
-                                                <th width="10%">{{No RM}}</th>
-                                                <th width="45%">{{Nama Pasien}}</th>
-                                                <th width="15%">{{Site}}</th>
-                                                <th width="15%">{{Tgl. Lahir}}</th>
+                                                <th width="10%">{{No RM Pusat}}</th>
+                                                <th width="55%">{{Nama Pasien}}</th>
+                                                <th width="20%">{{Tgl. Lahir}}</th>
                                                 <th width="15%">{{Fungsi}}</th>
                                             </tr>
                                         </thead>
