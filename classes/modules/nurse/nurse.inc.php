@@ -1134,7 +1134,7 @@ class Nurse extends Modules
 		
 		($regpid != '' )? $tpl->assign('VREGPID', $regpid) : $tpl->assign('VREGPID', '');
     
-		$sql_dep = "SELECT name_short, did FROM department WHERE dept_type = '0' AND is_del = FALSE AND is_sub_dept = true OR did=16 ORDER BY name_short";
+		$sql_dep = "SELECT name_short, did FROM department WHERE dept_type IN ('0', '1') AND is_del = FALSE AND is_sub_dept = true OR did=16 ORDER BY name_short";
 		$rs_dep = $base->dbQuery($sql_dep);
 		$cb_dp = $rs_dep->getMenu2('did', $did, true, false, 0, '');
 		
