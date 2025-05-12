@@ -452,7 +452,7 @@ class report_bill_cancel extends report
 	
 	function sub_report_bill_cancel_payment($base)
 	{
-		#$base->db->debug=true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug=true;
         $is_excel = $this->get_var('is_excel');
 		$tpl=$base->_get_tpl('report_bill_cancel_payment.html');
 		if ($is_excel == 1) {
@@ -518,7 +518,11 @@ class report_bill_cancel extends report
 									 WHEN a.pay_type = 8 THEN 'Balikin uang muka dgn kartu kredit'
 									 WHEN a.pay_type = 9 THEN 'Deposit via CC'
 									 ELSE 'Retur' END) as pay_type, a.cc_number, a.amount
-						FROM cancel_payment a, person b, person c, regpatient d, person e, person f
+									 , coalesce(da.ifirm_name, 'UMUM') AS ifirm_name 
+									 , coalesce(db.type_name, 'UMUM') AS ifirm_type
+						FROM cancel_payment a, person b, person c, regpatient d
+						LEFT JOIN insurance_firm da ON d.ifirm_id = da.ifirm_id
+						LEFT JOIN firm_type db ON da.ftid = db.ftid, person e, person f
 						WHERE a.create_id = b.pid AND a.paid_id = c.pid AND 
 									a.regpid = d.regpid AND d.pid = e.pid AND a.paid_id = f.pid AND 
 									date(a.create_time) >= '{$dt['start']}' AND date(a.create_time) <= '{$dt['end']}'
@@ -588,6 +592,8 @@ class report_bill_cancel extends report
 						'VTIPEBAYAR'		=> $rs->fields['pay_type']." ".$rs->fields['cc_number'],
 						'VALASAN'			=> $rs->fields['note'],
 						'VAMOUNT'			=> $rs->fields['amount'],
+						'VFIRM_NAME'	=> $rs->fields['ifirm_name'],
+						'VFIRM_TYPE'	=> $rs->fields['ifirm_type'],
 				));
 				
 				
