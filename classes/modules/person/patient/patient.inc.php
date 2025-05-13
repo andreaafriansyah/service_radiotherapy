@@ -22419,6 +22419,9 @@ WHERE A.did=0";
 			if ($this->get_var('peid', '', 'int')) {
 				$data_perjanjian = $base->dbQuery("SELECT * FROM perjanjian WHERE peid = ".$this->get_var('peid', '', 'int'));
 				$ifirm_id_v = $data_perjanjian->fields['ifirm_id'];
+				 if (empty($ifirm_id_v)) {
+          $ifirm_id_v = $base->dbgetone("SELECT ifirm_id FROM laboratory_order_chem_perj WHERE pid_pasien = $upid ORDER BY order_date DESC LIMIT 1");
+        }
 				if ($ifirm_id_v) {
 					if (in_array($ifirm_id_v, $arr_ifirm_bpjs)) {
 						$pasien_tipe = 'bpjs';

@@ -427,8 +427,8 @@ function logApiRequest($base, $api_url, $http_method, $request_payload, $respons
     $mst_min_harga = array(
       'f' => "3 AS max_level",
       't' => "(CASE 
-          WHEN SUM(b.subtot) > 0 AND SUM(b.subtot) < 5000000 THEN 2
-          WHEN SUM(b.subtot) >= 5000000 THEN 3
+          WHEN a.totalall > 0 AND a.totalall < 5000000 THEN 2
+          WHEN a.totalall >= 5000000 THEN 3
         END) AS max_level",
     );
     $max_level .= $mst_min_harga[$is_log];
