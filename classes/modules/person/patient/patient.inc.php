@@ -1941,7 +1941,7 @@ function sub_print_SOAP($base)/*{{{*/
 
 	// KONSOLIDASI
 	$digit_rm_konsol = strlen($base->dbGetOne("SELECT data FROM configs_rs where confname = 'start_rm_konsol'"));
-	$digit_keyword = strlen($keyw);
+	$digit_keyword = strlen(preg_replace("/\D/","",$keyw));
 	
 	LoadClass('modules.konsolidasi');
 	$console = new konsolidasi($base);
