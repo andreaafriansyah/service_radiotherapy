@@ -86,6 +86,27 @@ var PatientProfile = {
     {
       NewWindow('index.php?mod=patient_noheader&cmd=relasi_keluarga&pid=' + _PID, 'relasi_keluarga', 1200, 650, 'no');
     });
+   
+    $(document).off('click', '#sync_data_konsol').on('click', '#sync_data_konsol', function ()
+    {
+      $.ajax({
+        type: "GET",
+        url: 'index.php?mod=konsol_nh&cmd=updateDataPatient&pid_lokal='+_PID+'&pid='+$("#primary_pid").val(),
+        error   : function(req, stat, err){
+            alert('Something wrong while retrieving data');
+            return false;
+        },
+        success: function( data ) {
+          const res = JSON.parse(data)
+          if(res.status=='ok'){
+            alert('Update Data Pasien Berhasil.')
+            window.location.reload()
+          }else{
+            alert('Update Data Pasien Gagal.')
+          }
+        }
+      });
+    });
 
   },
 

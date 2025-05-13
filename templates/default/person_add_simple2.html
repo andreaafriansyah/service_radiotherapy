@@ -1404,6 +1404,36 @@ function rmv(x){
         $("#resultConsole").html('');
         $("#loading").show();
 
+        if (nik) {
+            if (nama || tgl_lahir) {
+                $("#src_nama").val('')
+                $("#src_d").val('')
+                $("#src_m").val('')
+                $("#src_y").val('')
+                nama = ''
+                tgl_lahir = ''
+            }
+        } else if (nama) {
+            if (!(tgl_d && tgl_m && tgl_y)) {
+                alert("Jika pencarian berdasarkan nama pasien harap isi terlebih dahulu tanggal lahir.");
+                $("#tblConsole").hide();
+                $("#loading").hide();
+                return;
+            }
+        } else if ((tgl_d && tgl_m && tgl_y)) {
+            if (!nama ) {
+                alert("Jika pencarian berdasarkan tanggal lahir harap isi terlebih dahulu nama pasien.");
+                $("#tblConsole").hide();
+                $("#loading").hide();
+                return;
+            }
+        } else {
+            alert("Parameter pencarian tidak lengkap. Lengkapi terlebih dahulu.");
+            $("#tblConsole").hide();
+            $("#loading").hide();
+            return;
+        }
+
         $.ajax({
             url : '?mod=konsol_nh&cmd=searchDataPatient',
             data    : {nik:nik,nama:nama,tgl_lahir:tgl_lahir},

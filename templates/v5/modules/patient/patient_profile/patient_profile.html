@@ -230,6 +230,7 @@
 																	<div class="" style="margin-top: 5px;">
 																		<label class="label-primary label-status-pusat" id="status_pusat">TERHUBUNG</label>
 																	</div>
+																	<input type="hidden" id="primary_pid" value="{primary_pid}">
 																</section>
 															</section>
 														</fieldset>
@@ -462,9 +463,10 @@
 				                  	<button type="button" class="btn btn-default font-xs" id="btn_waconfirm">{{PERSETUJUAN PENGIRIMAN NOTIF VIA WA}}</button>
 				                  	<button type="button" class="btn btn-warning font-xs" id="btn_family">{{RELASI KELUARGA}}</button>
 				                  	<button type="button" class="btn btn-default font-xs" id="edit_data_pasien_only">{{EDIT IDENTITAS}}</button> <!-- mobile_jknv2_new -->
-														<button type="button" class="btn btn-default font-xs {hide_pasien_luar}" id="edit_data_pasien_bl">PASIEN BLACKLIST</button>
-														<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign" onclick="PatientProfile.checkEsign()">{{E-SIGN PASIEN}}</button>
-														<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign_relation" onclick="PatientProfile.checkEsignRelation()">{{E-SIGN KELUARGA}}</button>
+									<button type="button" class="btn btn-default font-xs {hide_pasien_luar}" id="edit_data_pasien_bl">PASIEN BLACKLIST</button>
+									<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign" onclick="PatientProfile.checkEsign()">{{E-SIGN PASIEN}}</button>
+									<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign_relation" onclick="PatientProfile.checkEsignRelation()">{{E-SIGN KELUARGA}}</button>
+									<button type="button" class="btn btn-info font-xs {hide_konsol}" id="sync_data_konsol">UPDATE DATA PASIEN DARI KONSOL</button>
 								</footer>
 
 							</form>

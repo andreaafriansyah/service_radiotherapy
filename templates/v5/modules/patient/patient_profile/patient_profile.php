@@ -43,14 +43,14 @@
           $where = 'b.regpid=?';
           $param = intval($regpid);
         }
-        $sql = "SELECT a.photo,a.pid,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
+        $sql = "SELECT a.photo,a.pid,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
         $rs = $base->db->Execute($sql, array($param));
         $photo = $this->show_person_photo($rs->fields['pid'],$rs->fields['photo'],50,50);
         $pid = $rs->fields['pid'];
       }
       else //gunakan pid sbg base
       {
-        $sql = "SELECT a.photo,a.pid,b.no_reg,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
+        $sql = "SELECT a.photo,a.pid,b.no_reg,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
         $rs = $base->db->Execute($sql, array($pid));
         $regnum = $rs->fields['no_reg'];
         $photo = $this->show_person_photo($pid,$rs->fields['photo'],50,50);
@@ -84,6 +84,8 @@
         'ESIGN_EMAIL' => $rs->fields['email'],
         'ESIGN_PHONE' => $rs->fields['mobile_nr1'],
         'IS_USE_ESIGN_CONFIGS' => $is_use_esign_configs == 't' ? '' : 'hidden',
+        'hide_konsol' => $rs->fields['primary_pid'] ? '' : 'hidden', 
+        'primary_pid' => $rs->fields['primary_pid'], 
         'VDRIVER' => $this->S['userdata']->esign_configs->driver,
         'SID'     => MYSID
 			));

@@ -38,6 +38,7 @@ class konsolidasi extends Modules
         $nik = $this->get_var('nik','','txt');
         $nama = $this->get_var('nama','','txt');
         $tgl_lahir = $this->get_var('tgl_lahir','','txt');
+        $pid_primary = $this->get_var('pid_primary','','txt');
 
         $token = $this->getToken($base);
 
@@ -50,6 +51,10 @@ class konsolidasi extends Modules
         }
         if($tgl_lahir){
             $addurl .= '&tgl_lahir='.$tgl_lahir;
+        }
+        if($from){
+            $addurl .= '&pid_primary='.$pid_primary;
+            $addurl .= '&from='.$from;
         }
         
         $url = $this->base_url.'/api/pasien/get-data'.$addurl;
@@ -127,6 +132,60 @@ class konsolidasi extends Modules
         $this->logData($base,$url,$payload,$response_data);
 
         return json_encode($response_data);
+    }
+
+    function sub_updateDataPatient($base){
+        $pid = $this->get_var('pid','','txt');
+        $pid_lokal = $this->get_var('pid_lokal','','txt');
+
+        $token = $this->getToken($base);
+
+        $addurl = '?pid='.$pid;
+        $url = $this->base_url.'/api/pasien/get-data-single'.$addurl;
+
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        $record = $response_data['response']['data'][0];
+
+        $fields = [
+            "title", "sex", "nat_id_nr", "name_real", "birth_place", "mobile_nr1", "email",
+            "addr_ktp", "zip_code_ktp", "kelurahan_ktp", "kecamatan_ktp", "kabupaten_ktp", "province_ktp",
+            "blood_group", "status", "religion", "kd_kerjaan", "citizenship", "kd_last_education",
+            "contact_person", "contact_relation", "contact_mobile_nr",
+            "ayah", "kerja_ayah", "ibu", "kerja_ibu",
+            "sutri", "kerja_sutri", "sutri_nat_id_nr",
+            "contact_addr", "contact_zip", "contact_kelurahan", "contact_kecamatan",
+            "contact_kabupaten", "contact_province", "date_birth", "last_education", "job"
+        ];
+
+        $record = array_intersect_key($record, array_flip($fields));
+        $sql = "SELECT * FROM person WHERE pid = $pid_lokal";
+        $rs = $base->db->Execute($sql);
+        $updateSql = $base->db->GetUpdateSQL($rs, $record);
+        $ok = $base->dbQuery($updateSql);
+
+        if($ok){
+            $stat = 'ok';
+            $msg = 'success';
+        }else{
+            $stat = 'error';
+            $msg = 'failed';
+        }
+
+        $ret = array(
+            'status' => $stat,
+            'msg'    => $msg,
+        );
+        echo json_encode($ret);
+        exit;
     }
 
     private function getToken($base) {

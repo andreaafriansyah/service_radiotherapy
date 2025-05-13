@@ -19,3 +19,6 @@ CREATE TABLE public.api_konsol_log (
 	CONSTRAINT api_log_pk_1 PRIMARY KEY (id)
 );
 CREATE INDEX idx_api_log_created_at_1 ON public.api_konsol_log (created_at DESC);
+
+
+INSERT INTO public.configs_rs (confname, "data", description, data_type, is_editable, cgid, is_show) VALUES('start_rm_konsol', '10000000', 'Nomor Pertama Rekam Medis Untuk RM Pusat (Kebutuhan Konsol)', 'integer', false, 1, true);

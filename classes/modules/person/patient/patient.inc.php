@@ -1684,7 +1684,7 @@ function sub_print_SOAP($base)/*{{{*/
 			
 			if(strlen($pid)>9)
 			{
-				die("<script>alert('Masukan No RM dengan Benar!!');history.back();</script>");
+				// die("<script>alert('Masukan No RM dengan Benar!!');history.back();</script>");
 			}
 			
 			//$sql .= " AND (pid='$pid' /* OR old_rm LIKE '%".$pid."%' */ )";
@@ -1940,12 +1940,19 @@ function sub_print_SOAP($base)/*{{{*/
 
 
 	// KONSOLIDASI
+	$digit_rm_konsol = strlen($base->dbGetOne("SELECT data FROM configs_rs where confname = 'start_rm_konsol'"));
+	$digit_keyword = strlen($keyw);
+	
 	LoadClass('modules.konsolidasi');
 	$console = new konsolidasi($base);
 	$console->Q['from'] = 'topbar';
-	$console->Q['nama'] = $keyw;
-	$console->Q['nik'] = $keyw;
-	$console->Q['tgl_lahir'] = $keyw;
+	if($digit_keyword >= $digit_rm_konsol){
+		$console->Q['pid_primary'] = $keyw;
+	}else{
+		$console->Q['nik'] = $keyw;
+		$console->Q['nama'] = $keyw;
+		$console->Q['tgl_lahir'] = $keyw;
+	}
 	$dataPatient = $console->sub_searchDataPatient($base);
 	$returnConsole = json_decode($dataPatient, true);
 	$tpl->assign(array(
