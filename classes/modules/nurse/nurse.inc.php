@@ -1658,7 +1658,7 @@ class Nurse extends Modules
     // B: e-Sign
     $esign = json_decode($rs->fields['esign_other'], true);
     $esign_other = isset($esign['data']) ? $esign['data'] : '';
-    $esgin_configs = !empty($this->S['userdata']->esign->configs);
+    $esgin_configs = !empty($this->S['userdata']->esign_configs);
     $esign_display = $esgin_configs == 't' ? '' : 'display:none;';
     $esign_uuid = json_decode($rs->fields['esign_uuid']);
     // E: e-Sign
