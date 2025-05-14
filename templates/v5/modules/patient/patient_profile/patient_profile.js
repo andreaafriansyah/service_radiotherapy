@@ -219,7 +219,7 @@ var PatientProfile = {
               }
 
               if (k === 'primary_pidnum') {
-                if (v != '') {
+                if (v != '' && v != 'null' && v != null) {
                   $('#status_pusat').html('TERHUBUNG : '+v);
                   $('#status_pusat').removeClass('label-danger');
                   $('#status_pusat').addClass('label-primary');
