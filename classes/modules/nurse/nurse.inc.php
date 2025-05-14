@@ -268,6 +268,7 @@ class Nurse extends Modules
     $sql = "SELECT 
               a.name_real,a.name_marga,a.pid,b.short_id,a.ph_code,a.ph_nr,a.mobile_nr, 
               a.sex,b.job_function_title,b.ir_code,b.date_join,b.is_discharged,a.is_nurse, b.empid
+							, a.esign_certified
             FROM person a,emp b 
             WHERE a.pid=b.pid AND (a.is_nurse='t' OR a.is_emp='t') AND a.is_doctor is not true {$addSql}";
 						//AND b.is_discharged='f'
