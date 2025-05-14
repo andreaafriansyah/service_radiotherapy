@@ -137,7 +137,7 @@ function checkRegistrationStatus(ereid) {
         },
         dataType: 'json',
         success: function(response) {
-            if (response.status === 'ok' && response.data.data.status === 'registered') {
+            if (response.status === 'ok' && (response.data.data.status === 'registered' || response.data.data.matched)) {
                 let data = response.data.data;
 
                 let html = `

@@ -122,7 +122,7 @@ function checkEsignCertificate() {
       },
       dataType: 'json',
       success: function(response) {
-        if (response.status === 'ok' && response.data.data.status === 'registered') {
+        if (response.status === 'ok' && (response.data.data.status === 'registered' || response.data.data.matched)) {
           Swal.fire({
             icon: 'success',
             title: 'Berhasil',
