@@ -2578,6 +2578,7 @@ $this->tpl = $tpl;
     $sql = 
     "SELECT DISTINCT(a.pid),a.name_real,a.pid,b.short_id,a.ph_code,a.ph_nr,a.mobile_nr, 
       a.sex,b.job_function_title,b.ir_code,b.date_join,b.is_discharged,b.empid,c.ttname, b.ptiid
+			, a.esign_certified
     FROM person a,emp b,tariff_type c
     WHERE a.pid=b.pid AND a.is_dead='f' AND a.is_doctor='t' AND a.ttid=c.ttid";
 
