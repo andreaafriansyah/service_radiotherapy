@@ -3201,6 +3201,7 @@ $this->tpl = $tpl;
     $esign_name = strtolower($this->get_var('esign_name', '', 'txt'));
     $esign_other = $this->get_var('esign_other', '', 'txt');
     $esign_certified = $this->get_var('esign_certified', 'f', 'txt');
+    $email = $this->get_var('email', 'f', 'txt');
 		
 		if(($pid == ''||$pid==0) && $pid_delete == ''){
 			if ((!$this->P['sex']))
