@@ -63,9 +63,9 @@
     </div>-->
 
     <div class="search-box">
-        <form action="index.php?mod=patient_search&{SID}" method="GET" name="search_pasien" target="content" id="search_pasien">
-            <input type=hidden name=mod value='patient_search'>
-            <input type=hidden name='cmd' value='view_detail'>
+        <form action="index.php?mod=patient_search_admission&{SID}" method="GET" name="search_pasien" target="content" id="search_pasien">
+            <input type=hidden name=mod value='patient_search_admission'>
+            <input type=hidden name='cmd' value='admission'>
             <span style='border-right:1px solid #ccc;padding:5px;'>Old Rm <input type='checkbox' name='oldrm' id='oldrm' value='yes'></span>
             <input name="keyword" id="search" placeholder="Enter patient name or record number" type="text"/>
             <button name="dosearch" value="Search" onClick="if(!checkBlank(MWJ_findObj('keyword')))return false;">

@@ -107,6 +107,33 @@ var PatientProfile = {
         }
       });
     });
+    
+    $(document).off('click', '#btn-info-pusat').on('click', '#btn-info-pusat', function ()
+    {
+      $.ajax({
+        type: "GET",
+        url: 'index.php?mod=konsol_nh&cmd=getListSite&pid_lokal='+_PID+'&pid='+$("#primary_pid").val(),
+        error   : function(req, stat, err){
+            alert('Something wrong while retrieving data');
+            return false;
+        },
+        success: function( data ) {
+          const res = JSON.parse(data)
+          const list = res.data
+          console.log(list)
+          let html = ''
+          $("#info-list-site").empty()
+          list.forEach(row => {
+            html += ` <tr>
+                        <td>${row.site}</td>
+                        <td>${row.no_rm}</td>
+                        <td>${row.nama}</td>
+                      </tr>`
+          });
+          $("#info-list-site").append(html)
+        }
+      });
+    });
 
   },
 

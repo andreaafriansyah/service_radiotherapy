@@ -187,6 +187,40 @@ class konsolidasi extends Modules
         echo json_encode($ret);
         exit;
     }
+    
+    function sub_getListSite($base){
+        $pid = $this->get_var('pid','','txt');
+        $pid_lokal = $this->get_var('pid_lokal','','txt');
+
+        $token = $this->getToken($base);
+
+        $addurl = '?pid='.$pid;
+        $url = $this->base_url.'/api/pasien/get-list-site'.$addurl;
+
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        $data = $response_data['response']['data'];
+        if(count($data) > 0){
+            $stat = 'ok';
+        }else{
+            $stat = 'error';
+        }
+
+        $ret = array(
+            'status' => $stat,
+            'data'   => $data,
+        );
+        echo json_encode($ret);
+        exit;
+    }
 
     private function getToken($base) {
         $user = $base->dbGetone("SELECT data FROM configs_rs where confname = 'user_konsol'");

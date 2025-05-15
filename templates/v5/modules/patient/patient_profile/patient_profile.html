@@ -30,7 +30,46 @@
 		vertical-align: baseline !important;
 		border-radius: .25em !important;
 	}
+
+	.popover-content{
+		display:none;
+		position: absolute;
+		left: 105%;
+		display: none;
+		font-size: 9pt;
+		background-color: rgba(230, 230, 230, 1);
+		padding: 10px 20px;
+		border-radius: 16px;
+		font-family: Tahoma, Verdana, Segoe, sans-serif;
+		font-weight: normal;
+		z-index:111;
+		width:300px;
+	}
+
+	.popover-content:hover{
+		display:none!important;
+	}
+	.card-2:hover .popover-content{
+		display: block;
+	}
 </style>
+<dialog id="info-pusat" popover style="width: calc(50% - 20rem); height: calc(50% - 5rem);">
+	<div class="jarviswidget clear">
+		<header style="background-color: #DCE0E3 !important;">
+			<h2>Informasi Registrasi Site Pasien</h2>
+		</header>
+	</div>
+	<table class="table table-bordered" style="margin-top: -25px;">
+		<thead>
+			<tr>
+				<th>Site</th>
+				<th>No RM</th>
+				<th>Nama</th>
+			</tr>
+		</thead>
+		<tbody id="info-list-site"></tbody>
+	</table>
+</dialog>
 <div class="row padding-10">
 
 	<!-- Sections Start -->
@@ -229,6 +268,7 @@
 																	<label class="font-xs text-muted">INTEGRASI REKAM MEDIS PUSAT</label><br>
 																	<div class="" style="margin-top: 5px;">
 																		<label class="label-primary label-status-pusat" id="status_pusat">TERHUBUNG</label>
+																		<button class="btn btn-success" type="button" id="btn-info-pusat" popovertarget="info-pusat"><i style="margin-left:10px; margin-right:10px;" class="fa fa-info"></i></button>
 																	</div>
 																	<input type="hidden" id="primary_pid" value="{primary_pid}">
 																</section>

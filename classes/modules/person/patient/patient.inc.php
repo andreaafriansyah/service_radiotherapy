@@ -1940,18 +1940,34 @@ function sub_print_SOAP($base)/*{{{*/
 
 
 	// KONSOLIDASI
+
+	
 	$digit_rm_konsol = strlen($base->dbGetOne("SELECT data FROM configs_rs where confname = 'start_rm_konsol'"));
-	$digit_keyword = strlen(preg_replace("/\D/","",$keyw));
+	if($keyw==''){
+		$digit_keyword = strlen(preg_replace("/\D/","",$pid));
+	}else{
+		$digit_keyword = strlen(preg_replace("/\D/","",$keyw));
+	}
 	
 	LoadClass('modules.konsolidasi');
 	$console = new konsolidasi($base);
-	$console->Q['from'] = 'topbar';
-	if($digit_keyword >= $digit_rm_konsol){
-		$console->Q['pid_primary'] = $keyw;
+	if($keyw != ''){
+		$console->Q['from'] = 'topbar';
 	}else{
-		$console->Q['nik'] = $keyw;
-		$console->Q['nama'] = $keyw;
-		$console->Q['tgl_lahir'] = $keyw;
+		$console->Q['from'] = 'old_patient';
+	}
+	if($digit_keyword >= $digit_rm_konsol){
+		$console->Q['pid_primary'] = $keyw == '' ? $pid : $keyw;
+	}else{
+		if($keyw==''){
+			$console->Q['nik'] = $nik;
+			$console->Q['nama'] = $keyword1;
+			$console->Q['tgl_lahir'] = $date_birth;
+		}else{
+			$console->Q['nik'] = $keyw;
+			$console->Q['nama'] = $keyw;
+			$console->Q['tgl_lahir'] = $keyw;
+		}
 	}
 	$dataPatient = $console->sub_searchDataPatient($base);
 	$returnConsole = json_decode($dataPatient, true);
@@ -2296,6 +2312,8 @@ WHERE A.did=0";
   {
     $tpl = $base->_get_tpl('patient_search_admit.html');
 	$dp = new dateparse;
+
+	$keyw = $this->get_var('keyword','','txt'); //ini hasil inputan dari cari top bar
 	
     $tpl->assign(array(
           'AHREF'   => '?' . MYSID,
@@ -2307,7 +2325,7 @@ WHERE A.did=0";
           'TITLE'   => $base->getLang('Cari Pasien Untuk Reservasi Poliklinik'),
 		  
 		  'NO_RM'	=>	$this->get_var('pid'),
-		  'VNAMA'	=>	$this->get_var('keyword1'),
+		  'VNAMA'	=>	$this->get_var('keyword1',$keyw,'txt'),
       'VNIK'  =>  $this->get_var('nik'),
 		  'ORTU'	=>	$this->get_var('ortu'),
 		  'VALM'	=>	$this->get_var('keyword2'),
