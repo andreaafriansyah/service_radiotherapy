@@ -250,10 +250,12 @@ var PatientProfile = {
                   $('#status_pusat').html('TERHUBUNG : '+v);
                   $('#status_pusat').removeClass('label-danger');
                   $('#status_pusat').addClass('label-primary');
+                  $('#btn-info-pusat').show();
                 } else {
                   $('#status_pusat').html('BELUM TERHUBUNG');
                   $('#status_pusat').removeClass('label-primary');
                   $('#status_pusat').addClass('label-danger');
+                  $('#btn-info-pusat').hide();
                 }
               }
 
