@@ -74,6 +74,27 @@ class dashboard_tatlab extends laboratory
 			'51-70' => 'half-bar',
 			'71-100' => 'done-bar',
 		);
+		for ($i = 0; $i < 10; $i++) {
+			$bar_class = null;
+			foreach ($mst_bar as $range => $mst_class) {
+				$range = explode('-', $range);
+				if ($rs->fields['progress'] >= $range[0] && $rs->fields['progress'] <= $range[1]) {
+					$bar_class = $mst_class;
+					break;
+				}
+			}
+
+			$tpl->assignDynamic('row', array(
+				'locid' => null,
+				'single-queue' => 'X000',
+				'start-time' => '00:00',
+				'finish-time' => '00:00',
+				'status' => 'Completed',
+				'class-status' => 'delayed',
+			));
+			$tpl->parseConcatDynamic('row');
+		}
+
 		while (!$rs->EOF) {
 			$bar_class = null;
 			foreach ($mst_bar as $range => $mst_class) {
@@ -86,13 +107,11 @@ class dashboard_tatlab extends laboratory
 
 			$tpl->assignDynamic('row', array(
 				'locid' => $rs->fields['locid'],
-				'single_antrian' => null,
-				'sampel_diterima' => $rs->fields['sampel_diterima'] ?: 'None',
-				'estimasi_selesai' => $rs->fields['estimasi_selesai'] ?: 'None',
-				'bar_class' => $bar_class,
-				'progress' => $rs->fields['progress'] ?: 'None',
-				'realisasi_hasil_selesai' => $rs->fields['realisasi_hasil_selesai'] ?: 'None',
-				'keterangan' => $rs->fields['progress'] == 100 ? 'Done' : 'On Progress',
+				'single-queue' => 'X000',
+				'start-time' => $rs->fields['sampel_diterima'] ?: 'None',
+				'finish-time' => $rs->fields['realisasi_hasil_selesai'] ?: 'None',
+				'status' => 'Completed',
+				'class-status' => 'delayed',
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->moveNext();
