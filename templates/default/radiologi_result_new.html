@@ -27,15 +27,16 @@ br {
 }
 
 .ttd {
-		background-image: url("{TTD_DOKTER}");
-		background-position: center center;
-    background-size: cover;
-    width: 150px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
     height: 80px;
-    margin-left: 70px;
     -webkit-print-color-adjust: exact !important;   /* Chrome, Safari */
     color-adjust: exact !important;                 /*Firefox*/
+		color: white !important;
+		-webkit-print-color-adjust: exact;
 }
+
 .print .kop { overflow: hidden; line-height: 1em; border-bottom: 1.6px solid #000; padding-bottom: 6px; }
 	.print .kop .hif { font-family: Arial; padding: 0; }
 	.print .kop .lbr { float: right; font-family: Arial; font-size: .8em; margin: 5px 0; }
@@ -338,8 +339,7 @@ br {
 				<td width="60%" style="vertical-align: bottom;"><!--{printed_3}--> </td>
 				<td align="center" style="font-size: 12px !important;">
 					<div>{{Dokter Ahli Radiologi}}</div>
-					<div class="ttd" style="display:{DISPNONMOBILE}"></div>
-					<!--div style="display:{DISPMOBILE}"><img src="https://chart.googleapis.com/chart?chs=150x150&amp;cht=qr&amp;chl={KETMOBILE}&amp;choe=UTF-8" alt="QR code"></div-->
+					<div class="ttd">[[TTD:DOKTER-PEMERIKSA]]</div>
 					<div>({DOCTOR_RAD})</div>
 					<div>SIP: {DOCTOR_SIP}</div>
 				</td>

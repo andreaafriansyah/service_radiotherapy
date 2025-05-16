@@ -67,6 +67,7 @@ class privy
 			);
 
 		$ret = json_decode($response);
+
 		if ($ret->resultCode != 0) return
 			array(
 				'status'=>'error',
@@ -166,6 +167,7 @@ class privy
 			);
 
 		$ret = json_decode($response);
+
 		if ($httpCode !== 201) return
 			array(
 				'status'=>'error',
@@ -235,6 +237,7 @@ class privy
 			);
 
 		$ret = json_decode($response);
+
 		if ($httpCode !== 201) return
 			array(
 				'status'=>'error',
@@ -280,6 +283,7 @@ class privy
 			);
 
 		$ret = json_decode($response);
+
 		if ($httpCode !== 200 || !$ret->data->matched) return
 			array(
 				'status'=>'error',
@@ -325,13 +329,22 @@ class privy
 				'signer_type' => 'Signer',
 				'detail' => 1,
 			);
+			$v['data']['coordinateX'] = $v['data']['coordinateX'] ? ($v['data']['coordinateX'] * 90) / 72 : null;
+			if (!$v['data']['coordinateY']) {
+				$v['data']['coordinateY'] = null;
+			} else if ($v['data']['coordinateY'] < 150) {
+				$v['data']['coordinateY'] = intval($v['data']['coordinateY'] * 76 / 72);
+			} else {
+				$v['data']['coordinateY'] = intval($v['data']['coordinateY'] * 90 / 72);
+			}
 			$recipients[$v['user_id']]['data']['sign_positions'][] = array(
 				'drag_n_drop' => false,
-				'posX' => $v['data']['coordinateX'] + 30,
-				'posY' => $v['data']['coordinateY'] + 74,
+				'posX' => $v['data']['coordinateX'],
+				'posY' => $v['data']['coordinateY'],
 				'signPage' => $v['data']['page'],
 				'enterpriseToken' => $this->cfg->esign_uploader_token,
 			);
+			if ($v['qr_position']) $data['document']['qr_position'] = $v['qr_position'];
 		}
 		$data['custom_signature_placement'] = $custom_signature_placement;
 		$data['visibility'] = $custom_signature_placement;
@@ -363,6 +376,7 @@ class privy
 			);
 
 		$ret = json_decode($response);
+
 		if ($httpCode !== 201) return
 			array(
 				'status'=>'error',
@@ -433,6 +447,7 @@ class privy
 			);
 
 		$ret = json_decode($response);
+
 		// ! UNDONE FEATURES
 		// TODO FINISH THIS FEATURES
 		$httpCode = 400;

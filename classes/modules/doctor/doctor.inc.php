@@ -2578,6 +2578,7 @@ $this->tpl = $tpl;
     $sql = 
     "SELECT DISTINCT(a.pid),a.name_real,a.pid,b.short_id,a.ph_code,a.ph_nr,a.mobile_nr, 
       a.sex,b.job_function_title,b.ir_code,b.date_join,b.is_discharged,b.empid,c.ttname, b.ptiid
+			, a.esign_certified
     FROM person a,emp b,tariff_type c
     WHERE a.pid=b.pid AND a.is_dead='f' AND a.is_doctor='t' AND a.ttid=c.ttid";
 
@@ -2670,6 +2671,7 @@ $this->tpl = $tpl;
 			'VHISTORY_EDIT'   =>$user_edit->fields['modify_time'] !='' ? $history_edit : '',
 			'VHISTORY_EDIT_DOKTER'   =>$user_edit_emp->fields['modify_time'] !='' ? $history_edit_emp : '',
 			'BTN_SETUP' => ($rs->fields['ptiid'] == '' || $rs->fields['ptiid'] == '0') ? 'btn-danger' : 'btn-success',
+      'VESIGN' => $rs->fields['esign_certified'] === 't' ? '<label style="color: green;">Certified</label>' : '<label style="color: red;">Not Certified</label>',
 			'SID'     => MYSID,
         ));
         $tpl->parseConcatDynamic('row');
@@ -3186,7 +3188,7 @@ $this->tpl = $tpl;
 	{
  
    		// $base->kcfg['soft_error'] = true;
-    	// $base->db->debug = true; # DEBUG
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true; # DEBUG
 		define('ADODB_FORCE_NULLS',1);
 		//check
 		$pid = @intval($this->P['pid']);
@@ -3196,6 +3198,10 @@ $this->tpl = $tpl;
 
 		$ttid=$this->get_var('id_trf');
 		$ptvid=$this->get_var('ptvid');
+    $esign_name = strtolower($this->get_var('esign_name', '', 'txt'));
+    $esign_other = $this->get_var('esign_other', '', 'txt');
+    $esign_certified = $this->get_var('esign_certified', 'f', 'txt');
+    $email = $this->get_var('email', 'f', 'txt');
 		
 		if(($pid == ''||$pid==0) && $pid_delete == ''){
 			if ((!$this->P['sex']))
