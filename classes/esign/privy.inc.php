@@ -333,14 +333,14 @@ class privy
 			if (!$v['data']['coordinateY']) {
 				$v['data']['coordinateY'] = null;
 			} else if ($v['data']['coordinateY'] < 150) {
-				$v['data']['coordinateY'] = $v['data']['coordinateY'] * 76 / 72;
+				$v['data']['coordinateY'] = intval($v['data']['coordinateY'] * 76 / 72);
 			} else {
-				$v['data']['coordinateY'] = $v['data']['coordinateY'] * 90 / 72;
+				$v['data']['coordinateY'] = intval($v['data']['coordinateY'] * 90 / 72);
 			}
 			$recipients[$v['user_id']]['data']['sign_positions'][] = array(
 				'drag_n_drop' => false,
-				'posX' => intval($v['data']['coordinateX']),
-				'posY' => intval($v['data']['coordinateY']),
+				'posX' => $v['data']['coordinateX'],
+				'posY' => $v['data']['coordinateY'],
 				'signPage' => $v['data']['page'],
 				'enterpriseToken' => $this->cfg->esign_uploader_token,
 			);
