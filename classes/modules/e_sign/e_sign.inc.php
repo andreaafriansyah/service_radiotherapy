@@ -1817,6 +1817,7 @@
 
 		$document = file_get_contents($base->kcfg['basedir'].$pdf_location_final);
 
+		header('Content-Disposition: inline; filename="'.$rs->fields['filename'].'"');
 		header("Content-type:application/pdf");
 		echo $document;
 		die();
@@ -2570,6 +2571,17 @@
 		$user_data = array();
 		loadClass('pdf_utility');
 		$pdf_utility = new pdf_utility;
+
+		$qr_position = null;
+		if ($source == 'laboratorium') {
+			$qr_position = array(
+				'page' => intval($pdf_utility::getPDFPageCount($base->kcfg['basedir'].$dir.$filename)),
+				'offset_x' => 274,
+				'offset_y' => 30,
+				'position' => 'bottom_left',
+			);
+		}
+
 		foreach ($data_signer as $signature) {
 			if (!$ok) break;
 
@@ -2608,6 +2620,7 @@
 				$user_data[] = array(
 					'data' => $coordinate,
 					'user_id' => $signature['signer_name'],
+					'qr_position' => $qr_position,
 				);
 			} else {
 				$ok = false;
@@ -2619,7 +2632,7 @@
 			$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
 			$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
 			if ($upload_result['status'] != 'ok') {
-				die('Gagal Mengirim Dokumen ke Provider!');
+				die('Gagal Mengirim Dokumen ke Provider! ["'.$upload_result['msg'].'"]');
 			}
 		}
 
