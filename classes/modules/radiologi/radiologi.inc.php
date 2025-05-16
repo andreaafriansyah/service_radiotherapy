@@ -7180,7 +7180,8 @@ class radiologi extends modules
 						,CASE WHEN c.pid<>0 THEN 
 						COALESCE(c.name_real, '')||' '||COALESCE(c.name_marga, '') 
 						ELSE b.nama_bebas END as nama,
-						c.pid,d.jenis_periksa
+						c.pid,
+						(CASE WHEN c.pid<>0 THEN c.sex ELSE b.sex_bebas END) as jenis_kelamin, d.jenis_periksa
 						,f.rad_group_name
 						,(CASE 
 							WHEN (select data from configs_rs where confname='ifirm_bpjs') = b.ifirm_id::TEXT THEN
