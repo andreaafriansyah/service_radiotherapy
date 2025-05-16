@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <layout>
 <top><part type="graphical" name="blank" sub="blank" /></top>
-<mid><part type="graphical" name="laboratory" sub="dashboard_tatlab" /></mid>
+<mid><part type="graphical" name="laboratory.dashboard_tatlab" sub="dashboard_tatlab" /></mid>
 <low><part type="graphical" name="blank" sub="blank" /></low>
 </layout>

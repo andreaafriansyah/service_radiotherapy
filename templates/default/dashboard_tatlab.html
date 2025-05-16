@@ -36,104 +36,147 @@ body, html {
 	border: none;
 }
 
-#header-table, #content-table {
-	border-spacing: 24px;
-	border-collapse: inherit;
+#card-progress-container {
+	display: grid;
+	grid-template-columns: auto auto auto auto auto;
+	padding: 24px 16px;
+	gap: 48px;
 }
 
-#header-table thead tr th {
-	text-align: center;
-	color: #fff;
-	background-color: #120f43;
+.card-progress {
+	display: flex;
+	flex-direction: column;
+	background-color: #fff;
 	border-radius: 12px;
 	font-size: 28px;
-	padding: 24px 16px;
-	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5);
-}
-
-#table-container {
-	max-height: 45vh;
-	overflow-y: scroll;
-}
-
-#content-table tbody tr td {
-	text-align: center;
 	color: #120f43;
+	padding: 24px 16px;
+	box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.25);
+	gap: 12px;
+}
+
+.card-progress .single-antrian {
+	text-transform: uppercase;
+	font-size: 1.5em;
+}
+
+.card-progress .status {
+	background-color: #dad9e2;
+	display: inline-block;
+	width: fit-content;
+	padding: 8px 12px;
+	border-radius: 6px;
+}
+
+.card-progress .status.delayed {
+	background-color: #c40000;
+	color: #fff;
+}
+
+.card-progress .card-timing {
+	display: flex;
+	justify-content: space-between;
+	font-weight: normal;
+}
+
+.card-progress .checkin-time, .card-progress .eta-time {
+	font-size: 24px;
+	color: #333;
+}
+
+.card-progress .progress-bar-container {
+	text-align: center;
+	background-color: #e3e3e3;
 	border-radius: 12px;
-	font-size: 32px;
-	padding: 16px;
-	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5);
-}
-
-#content-table tbody tr td:not(.status-bar-container) {
-	background-color: #fff;
-}
-
-.status-bar-container {
-	background-color: #f0f0f0;
-	padding: 0px !important;
 	overflow: hidden;
-	line-height: 2;
 }
 
-.status-bar {
+.card-progress .progress-bar-container .progress-bar {
 	color: #fff;
 	border-radius: 12px;
-	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(93, 93, 93, 0.5);
-}
-.status-bar.early-bar {
-	background-color: #e81f26;
-}
-.status-bar.pending-bar {
-	background-color: #f99b56;
-}
-.status-bar.half-bar {
-	background-color: #ffd967;
-}
-.status-bar.done-bar {
-	background-color: #528235;
-}
-.running-text {
-	color: #fff;
-	padding: 12px 0px;
-	font-size: 32px;
-	background-color: #120f43;
-	position: absolute;
-	bottom: 0;
 }
 
-.footer-separator {
-	margin: 24px;
-	border-bottom: 3px solid #120f43;
+.progress-bar.early-bar {
+	background-color: #e81f26;
+	width:  30%;
+}
+.progress-bar.pending-bar {
+	background-color: #f99b56;
+	width:  50%;
+}
+.progress-bar.half-bar {
+	background-color: #ffd967;
+	width:  70%;
+}
+.progress-bar.done-bar {
+	background-color: #528235;
+	width:  100%;
+}
+
+#content-table-container {
+	color: #120f43;
+	padding: 24px 16px;
+}
+
+#content-table-card {
+	border-radius: 12px;
+	box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.25);
+	font-size: 2.5em;
+}
+
+#content-table-header, #content-table-body {
+	padding: 12px 16px;
+	display: grid;
+	gap: 12px;
+}
+
+#content-table-body {
+	max-height: 22vh;
+	overflow: auto;
+	scrollbar-width: none;
+}
+
+.row-table.header {
+	display: grid;
+	grid-template-columns: 25% 25% 25% 25%;
+	font-weight: bold;
+	font-size: 1.5em;
+}
+
+.row-table {
+	display: grid;
+	grid-template-columns: 25% 25% 25% 25%;
+	font-weight: normal;
+}
+
+.row-table > .delayed {
+	display: flex;
+	justify-content: start;
+	align-items: center;
+}
+
+.row-table > .delayed:after {
+	margin-left: 12px;
+	background-color: #ff0000;
+	display: inline-block;
+	text-align: center;
+	color: #fff;
+	line-height: 1.25em;
+	border-radius: 25px;
+	font-weight: bold;
+	font-size: 0.75em;
+	width: 25px;
+	height: 25px;
+	content: 'i';
+}
+
+.separator {
+	border-bottom: 3px solid #e3e3e3;
+	margin: 0px 16px;
 }
 
 .kiosk-footer {
-	background-color: #fff;
-	border: none;
-}
-
-.footer-container {
-	color: #fff;
-	float: right;
-	display: inline-block;
-	width: 20%;
-	background-color: #ff0000;
-	border-radius: 18px;
-	margin: 12px 24px;
-	padding: 24px;
-	text-align: right;
-	box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.5);
-}
-.footer-date {
-	font-size: 24px;
-	font-weight: bold;
-}
-.footer-time {
-	font-size: 48px;
-}
-
-marquee {
-	z-index: 2;
+	display: none;
 }
 </style>
 
@@ -199,9 +242,9 @@ $(document).ready(function () {
 
 	<div class="kiosk-header">
 
-		<div style="display: flex; font-size: 72px; justify-content: space-between; align-items: center;">
+		<div style="display: flex; font-size: 48px; justify-content: space-between; align-items: center; text-transform: uppercase;">
 			{nama_plasma}
-			<img src="images/logo_cibinong.png" style="height: 100px; width: auto;" />
+			<img src="images/logo_cibinong.png" style="height: 125px; width: auto;" />
 		</div>
 
 	</div>
@@ -209,44 +252,108 @@ $(document).ready(function () {
 	<div class="kiosk-content">
 
 		<div id="content-container">
-			<table id="header-table" width="100%">
-				<thead>
-					<tr>
-						<!-- <th width="15%">Nomor Antrian</th> -->
-						<th width="15%">Sampel Diterima</th>
-						<th width="17%">Estimasi Selesai</th>
-						<th width="32%">Status</th>
-						<th width="18%">Realisasi Hasil Selesai</th>
-						<th width="18%">Keterangan</th>
-					</tr>
-				</thead>
-			</table>
-			<div id="table-container">
-				<table id="content-table" width="100%">
-					<tbody>
+			<div id="card-progress-container">
+				<div class="card-progress">
+					<div class="single-antrian">X000</div>
+					<div class="status">In Progress</div>
+					<div class="card-timing">
+						<div class="checkin-time">00:00</div>
+						<div class="eta-time">00:00</div>
+					</div>
+					<div class="progress-bar-container">
+						<div class="progress-bar early-bar">&nbsp;</div>
+					</div>
+				</div>
+				<div class="card-progress">
+					<div class="single-antrian">X000</div>
+					<div class="status delayed">Delayed</div>
+					<div class="card-timing">
+						<div class="checkin-time">00:00</div>
+						<div class="eta-time">00:00</div>
+					</div>
+					<div class="progress-bar-container">
+						<div class="progress-bar pending-bar">&nbsp;</div>
+					</div>
+				</div>
+				<div class="card-progress">
+					<div class="single-antrian">X000</div>
+					<div class="status">In Progress</div>
+					<div class="card-timing">
+						<div class="checkin-time">00:00</div>
+						<div class="eta-time">00:00</div>
+					</div>
+					<div class="progress-bar-container">
+						<div class="progress-bar half-bar">&nbsp;</div>
+					</div>
+				</div>
+				<div class="card-progress">
+					<div class="single-antrian">X000</div>
+					<div class="status delayed">Delayed</div>
+					<div class="card-timing">
+						<div class="checkin-time">00:00</div>
+						<div class="eta-time">00:00</div>
+					</div>
+					<div class="progress-bar-container">
+						<div class="progress-bar done-bar">&nbsp;</div>
+					</div>
+				</div>
+				<div class="card-progress">
+					<div class="single-antrian">X000</div>
+					<div class="status">In Progress</div>
+					<div class="card-timing">
+						<div class="checkin-time">00:00</div>
+						<div class="eta-time">00:00</div>
+					</div>
+					<div class="progress-bar-container">
+						<div class="progress-bar">&nbsp;</div>
+					</div>
+				</div>
+				<div class="card-progress">
+					<div class="single-antrian">X000</div>
+					<div class="status delayed">Delayed</div>
+					<div class="card-timing">
+						<div class="checkin-time">00:00</div>
+						<div class="eta-time">00:00</div>
+					</div>
+					<div class="progress-bar-container">
+						<div class="progress-bar early-bar">&nbsp;</div>
+					</div>
+				</div>
+				<div class="card-progress">
+					<div class="single-antrian">X000</div>
+					<div class="status">In Progress</div>
+					<div class="card-timing">
+						<div class="checkin-time">00:00</div>
+						<div class="eta-time">00:00</div>
+					</div>
+					<div class="progress-bar-container">
+						<div class="progress-bar pending-bar">&nbsp;</div>
+					</div>
+				</div>
+			</div>
+			<div id="content-table-container">
+				<div id="content-table-card">
+					<div id="content-table-header">
+						<div class="row-table header">
+							<div>Single Queue</div>
+							<div>Start Time</div>
+							<div>Finish Time</div>
+							<div>Status</div>
+						</div>
+					</div>
+					<div class="separator"></div>
+					<div id="content-table-body">
 						<!-- BEGIN DYNAMIC BLOCK: row -->
-						<tr id="row-{locid}">
-							<!-- <td width="15%">{single_antrian}</td> -->
-							<td width="15%" class="sampel_diterima">{sampel_diterima}</td>
-							<td width="17%" class="estimasi_selesai">{estimasi_selesai}</td>
-							<td width="32%" class="status-bar-container">
-								<div class="status-bar {bar_class} progress" data-progress="{progress}">{progress}</div>
-							</td>
-							<td width="18%" class="realisasi_hasil_selesai">{realisasi_hasil_selesai}</td>
-							<td width="18%" class="keterangan">{keterangan}</td>
-						</tr>
+						<div class="row-table">
+							<div>{single-queue}</div>
+							<div>{start-time}</div>
+							<div>{finish-time}</div>
+							<div class="{class-status}">{status}</div>
+						</div>
 						<!-- END DYNAMIC BLOCK: row -->
-					</tbody>
-				</table>
+					</div>
+				</div>
 			</div>
-
-			<div class="footer-separator"></div>
-
-			<div class="footer-container">
-				<div class="footer-date">{VNOW}</div>
-				<div class="footer-time"></div>
-			</div>
-		</div>
 
 	</div>
 
@@ -254,8 +361,6 @@ $(document).ready(function () {
 	</div>
 
 </div>
-
-<marquee class="running-text">{VRTEXT}</marquee>
 
 <template id="template-content">
 	<tr>

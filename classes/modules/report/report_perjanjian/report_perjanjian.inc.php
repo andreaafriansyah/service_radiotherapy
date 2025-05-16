@@ -23,7 +23,23 @@ class report_perjanjian extends report
   function sub_report_cancel_perjanjian($base)
   {
     // $base->db->debug=true;
-    $tpl=$base->_get_tpl('report_cancel_perjanjian.html');
+
+		$xls = $this->get_var('xls', '', 'txt');
+      if ($xls == 'yes') {
+          header('content-type: application/vnd.ms-excel');
+          header('Content-Disposition: attachment; filename=Laporan_Batal_Perjanjian.xls');
+					$tpl = $base->_get_tpl('report_cancel_perjanjian_excel.html');
+					$filename 	= $base->kcfg['basedir']."/images/style.css";
+					$fd 		= fopen ($filename, "r");
+					$css 		= fread ($fd, filesize ($filename));
+					fclose ($fd);
+
+					$tpl->assign('STYLE.CSS'	, $css);
+      } else {
+				 $tpl=$base->_get_tpl('report_cancel_perjanjian.html');
+			}
+
+
     $this->info_rs($base, $tpl);
     $tgl1  = $this->get_var('tgl1',date('d-m-Y'));   
     $tgl2  = $this->get_var('tgl2',date('d-m-Y')); 
@@ -87,7 +103,7 @@ class report_perjanjian extends report
           'TGL_JANJI' =>  date('d-m-Y',strtotime($rs->fields['tgl_janji'])),
           'TGL_BATAL' =>  date('d-m-Y',strtotime($rs->fields['tgl_batal'])),
           'DEPT'      =>  $rs->fields['dept'],
-          'DOCTOR'      =>  $rs->fields['nama'],
+          'DOCTOR'      =>  $rs->fields['dokter'],
           'ALASAN'      =>  $rs->fields['alasan'],
           'USER'      =>  $rs->fields['user'],
         ));

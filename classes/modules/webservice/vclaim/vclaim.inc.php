@@ -4166,8 +4166,10 @@ class vclaim extends webservice
       $doctor_name = $rs->fields['doctor_name'];
     }
     
-    if($rs->fields['diagnosa_name'] != '' && $rs->fields['diagnosa_awal'] != '') {
-      $diagnosa = $rs->fields['diagnosa_awal'].' - '.$rs->fields['diagnosa_name'];
+		$diagnosa = '';
+    if($rs->fields['diagnosa_name'] != '' || $rs->fields['diagnosa_awal'] != '') {
+			if ($rs->fields['diagnosa_awal']) $diagnosa .= $rs->fields['diagnosa_awal'] . ' - ';
+      $diagnosa .= $rs->fields['diagnosa_name'];
     } else {
       $icd_data  =  $this->_cari_diagnosa_bpjs($base,$data_sep['diagnosa']);
       // $this->myprint_r($icd_data);
