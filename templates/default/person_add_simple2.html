@@ -1447,7 +1447,7 @@ function rmv(x){
                         $("#tblConsole").show();
                         $("#resultConsole").html('');
                         let html = ''
-
+                        
                         for (var i = 0; i < dataPatient.length; i++) {
                             const encodedData = JSON.stringify(dataPatient[i]);
 
@@ -1492,13 +1492,13 @@ function rmv(x){
                                             <i class="fas fa-check"></i>
                                             Pilih
                                         </button>
-                                        <button type="button" class="btn btn-warning" onclick="viewDataPatient(${dataPatient[i].pid}, this)">
+                                        <button type="button" class="btn btn-warning" id="btnDetail_${i}" onclick="viewDataPatient(${i}, this)">
                                             <i class="fas fa-info-circle"></i>
                                             Detail
                                         </button>
                                      </td>`;
                             html += `</tr>`;
-                            html += `<tr id="info-patient-${dataPatient[i].pid}" style="display:none;">`;
+                            html += `<tr id="info-patient-${i}" style="display:none;">`;
                             html += `<td colspan="4">`;
                             html += `<form class="forms">
                                         <header>Data Identitas Pasien</header>
@@ -1527,7 +1527,28 @@ function rmv(x){
                                                 <td class="label" style="width: 100px;">Site</td>
                                                 <td class="label" align="center" style="width: 5px;">:</td>
                                                 <td id="info_addr_ktp">
-                                                    ${Array.isArray(dataPatient[i].source) ? dataPatient[i].source.map(s => `${s.site} (${s.pid_site} - ${s.nama_di_site})`).join('<br>') : ''}
+                                                    <table width="100%">
+                                                        <thead>
+                                                            <tr align="center">
+                                                                <th>Nama Site</th>
+                                                                <th>No Rekam Medis</th>
+                                                                <th>Nama</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            ${
+                                                                Array.isArray(dataPatient[i].source)
+                                                                    ? dataPatient[i].source.map(s => `
+                                                                        <tr>
+                                                                            <td>${s.site}</td>
+                                                                            <td>${s.pid_site}</td>
+                                                                            <td>${s.nama_di_site}</td>
+                                                                        </tr>
+                                                                    `).join('')
+                                                                    : ''
+                                                            }
+                                                        </tbody>
+                                                    </table>
                                                 </td>
                                             </tr>
                                         </table>
@@ -1537,6 +1558,10 @@ function rmv(x){
                         }
                         $("#loading").hide();
                         $("#resultConsole").html(html);
+
+                        if(dataPatient.length == 1){
+                            $("#btnDetail_0").trigger('click')
+                        }
 
                         setPaging()
                         

@@ -9404,13 +9404,26 @@ $sql .= " ORDER BY a.bphid, a.description";
 		{
 			$nik = $this->get_var('nik','','txt');
 			$nama = $this->get_var('nama','','txt');
+			$tgl_lahir = $this->get_var('tgl_lahir','','txt');
+			if(trim($nik) != '' || trim($nama)!='' || trim($tgl_lahir)!=''){
 
-			if(trim($nik) != '' && trim($nama)!=''){
+				$addSql = '';
+				if(trim($nik)){
+					$addSql .= " AND trim(LOWER(nat_id_nr)) = '".trim(strtolower($nik))."'";
+				}
+
+				if(trim($nama)){
+					$addSql .= " AND trim(LOWER(name_real)) like '%".trim(strtolower($nama))."%'";
+				}
+
+				if(trim($tgl_lahir)){
+					$addSql .= " AND date(date_birth) = date('".date('Y-m-d',strtotime($tgl_lahir))."')";
+				}
+
 				$rs = $base->dbQuery("SELECT pid, name_real 
 										FROM person 
 										WHERE pid > 1 
-										AND trim(LOWER(nat_id_nr)) = '".trim(strtolower($nik))."'
-										AND trim(LOWER(name_real)) like '%".trim(strtolower($nama))."%'
+										{$addSql}
 										ORDER BY pid ASC LIMIT 1");
 				if($rs->EOF){
 					$ret['code'] = 200;

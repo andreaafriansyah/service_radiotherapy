@@ -44,17 +44,17 @@ class konsolidasi extends Modules
 
         $addurl = '?r=h';
         if($nik){
-            $addurl .= '&nik='.$nik;
+            $addurl .= '&nik='.urlencode($nik);
         }
         if($nama){
-            $addurl .= '&nama='.$nama;
+            $addurl .= '&nama='.urlencode($nama);
         }
         if($tgl_lahir){
-            $addurl .= '&tgl_lahir='.$tgl_lahir;
+            $addurl .= '&tgl_lahir='.urlencode($tgl_lahir);
         }
         if($from){
-            $addurl .= '&pid_primary='.$pid_primary;
-            $addurl .= '&from='.$from;
+            $addurl .= '&pid_primary='.urlencode($pid_primary);
+            $addurl .= '&from='.urlencode($from);
         }
         
         $url = $this->base_url.'/api/pasien/get-data'.$addurl;

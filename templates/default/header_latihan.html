@@ -1,5 +1,64 @@
 <script src="assets/esign/js/esign.js"></script>
+<style>
+    .input-wrapper {
+      position: relative;
+      display: inline-block;
+    }
 
+    input#search {
+      padding-right: 30px; /* ruang untuk spinner */
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #ccc;
+      border-top-color: #333;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+</style>
+<script>
+    var searchBox = document.getElementsByName('keyword')[0];
+    var spinner = document.getElementById('spinner');
+    var iframe = parent.document.getElementById('content'); // pastikan iframe punya id="content"
+
+    function showSpinnerAndWaitForLoad() {
+        spinner.style.display = 'block';
+
+        // Daftarkan event load setiap kali ada pencarian
+        if (iframe) {
+        iframe.addEventListener('load', function onLoad() {
+            spinner.style.display = 'none';
+            iframe.removeEventListener('load', onLoad); // Hapus listener setelah dipanggil
+        });
+        }
+    }
+
+    // Saat tekan Enter di input
+    searchBox.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+        showSpinnerAndWaitForLoad();
+        }
+    });
+
+    // Saat klik tombol pencarian
+    var searchButton = document.getElementsByName('dosearch')[0];
+    if (searchButton) {
+        searchButton.addEventListener('click', function() {
+        showSpinnerAndWaitForLoad();
+        });
+    }
+</script>
 <div class="panel-function">
 
     <div class="logo">
@@ -50,7 +109,10 @@
         <form action="index.php?mod=patient_search_admission&{SID}" method="GET" name="search_pasien" target="content" id="search_pasien">
             <input type=hidden name=mod value='patient_search_admission'>
             <input type=hidden name='cmd' value='admission'>
-            <input name="keyword" id="search" placeholder="Enter patient name or record number" type="text"/>
+            <div class="input-wrapper">
+                <input name="keyword" id="search" placeholder="Enter patient name or record number" type="text" />
+                <div class="spinner" id="spinner"></div>
+            </div>
             <button name="dosearch" value="Search" onClick="if(!checkBlank(MWJ_findObj('keyword')))return false;">
                 <span class="fas fa-search fa-lg"></span>
             </button>
