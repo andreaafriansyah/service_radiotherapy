@@ -943,6 +943,7 @@ class person extends Modules
 	    $tpl->assign(array(
 			'disp_dum' =>  $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_demo'") == 't' ? '' : 'none',
 			'disp_real' =>  $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_demo'") != 't' ? '' : 'none',
+			'disp_konsol' => $this->get_var('api','','txt') == 't' ? 'none' : '',
 		));	
 
 		// data form mobile

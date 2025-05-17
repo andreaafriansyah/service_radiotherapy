@@ -22,3 +22,38 @@ CREATE INDEX idx_api_log_created_at_1 ON public.api_konsol_log (created_at DESC)
 
 
 INSERT INTO public.configs_rs (confname, "data", description, data_type, is_editable, cgid, is_show) VALUES('start_rm_konsol', '10000000', 'Nomor Pertama Rekam Medis Untuk RM Pusat (Kebutuhan Konsol)', 'integer', false, 1, true);
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE OR REPLACE FUNCTION public.pgdecrypt(character varying)
+ RETURNS character varying
+ LANGUAGE plpgsql
+AS $function$BEGIN
+
+	RETURN $1;
+
+END;$function$
+;
+
+CREATE OR REPLACE FUNCTION public.pgdecrypt(character varying, character varying)
+ RETURNS character varying
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$select encode(decrypt(decode($1,'base64')::bytea,$2::bytea,'aes'::text),'escape');$function$
+;
+
+CREATE OR REPLACE FUNCTION public.safepgdecrypt(character varying)
+ RETURNS character varying
+ LANGUAGE plpgsql
+ IMMUTABLE
+AS $function$
+	declare ret varchar;
+	begin
+		select into ret case when (coalesce(current_setting('myapp.enc_key','t'),'')='') then $1 else encode(decrypt(decode((case when trim($1)='' then null else $1 end),'base64')::bytea,(select current_setting('myapp.enc_key','t'))::bytea,'aes'::text),'escape') end;
+		return ret;
+		EXCEPTION
+			WHEN data_exception then
+				return $1;
+	END;
+$function$
+;
