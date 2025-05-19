@@ -3787,7 +3787,7 @@ function _janji_ok($base,&$tpl) {
 		$record['hp_pasien']      = $tlp1;
 		$record['tgl_perjanjian'] 	= $tgl_janji;
 		$record['docrad_id'] 		= $docrad_id;
-		$record['diagnosa'] 		= $diagnose;
+		$record['notes'] 		= $diagnose;
 		$record['noreg_pasien']     = $noreg_pasien;
 		$record['ifirm_id']     = $ifirm_id;
 		if($rs->EOF){
