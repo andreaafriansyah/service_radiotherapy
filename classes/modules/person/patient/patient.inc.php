@@ -1559,387 +1559,305 @@ function sub_print_SOAP($base)/*{{{*/
    *  Author	: dadan
    *
    */
-  function sub_patient_search_result($base)/*{{{*/
-  {
-	$d = new DateParse;
-    $tpl = $base->_get_tpl('patient_list.html');
-    $tpl->defineDynamicBlock('row');
-	
-    //$keyw = strtolower($this->Q['keyword']);
-    $keyw = strtolower($this->get_var('keyword','','txt'));
+   function sub_patient_search_result($base)
+   {
+		// $base->db->debug=true;
+		$d = new DateParse;
+		$tpl = $base->_get_tpl('patient_list_konsol.html');
 
-    #$base->db->debug= true;
-	$key_parse	= substr($keyw,0,4);
-	$keydate=substr($keyw,2,1);
-	$check_oldrm	= $this->get_var('oldrm','','txt');////icep check old rm echo "check_oldrm".$check_oldrm;
+		$keyw = strtolower($this->get_var('keyword','','txt'));
 
+		$key_parse	= substr($keyw,0,4);
+		$keydate=substr($keyw,2,1);
+		$check_oldrm	= $this->get_var('oldrm','','txt');
 
-	//khusus RM
-	$rm_code = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='medical_code_id'");
-	if($rm_code != '0')
-	{
-		if ($key_parse == $rm_code){
-		$keyw	= substr($keyw,4);	
-		}
-	}
-	
-    //PAU: shortcut
-    if (substr($keyw,0,1) == '@')
-    {
-      $sql = "SELECT data FROM configs_rs WHERE confname='$keyw'";
-      $url = $base->dbGetOne($sql);
-      if ($url != '')
-      {
-        echo "Please wait ...<script>location.replace('?{$url}&".MYSID."');</script>";
-        exit;
-      }
-    }
-	if($keyw!='') $this->Q['pid'] = $keyw; //$this->get_var('pid','','txt');
-		
-	//--- dadan : MENGecilKAN SmUa kata KUNCI
-	foreach($this->Q as $k => $v)
-	{
-		$this->Q[$k] = rtrim(strtolower($this->Q[$k]));
-	}
-	
-	$pid 		= $this->get_var('pid','','txt');
-	$keyword1 	= $this->get_var('keyword1','','txt');
-	$keyword2 	= $this->get_var('keyword2','','txt');
-	$keyword3 	= $this->get_var('keyword3','','txt');
-	$ortu 		= $this->get_var('ortu','','txt');
-	$date_birth = $this->get_var('date_birth','','txt');
-    //add icep 050612
-    $phcode 	= $this->get_var('ph_code','','txt'); //key kode nomor tlp rumah
-	$phnr      	= $this->get_var('ph_nr','','txt'); //key nomor tlp rumah
-  $nik = $this->get_var('nik');
-	
-	/*---------------------- START Checking data validity ----------------------*/
-
-	if($keydate=="-" && date('d-m-Y',strtotime($keyw))!="01-01-1970" && floatval(substr($keyw,-4))>1000)
-	{
-	  $date_birth_key=$keyw;
-	  $pid='';
-	  
-	}
-	
-	if($keyw!='' && strlen($keyw) <3 && floatval($keyw) == 0)
-	{
-		$serrmsg = "<br>ERROR: ".$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').".<br>";		  
-		die('<script language="javascript">
-				alert(\''.$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').'\');
-				window.top.location.replace(\'index.php\');
-			  </script>');	
-	}
-	
-	
-	// Pencarian nama minimal 3 huruf ato ngga sama sekali
-	if ($keyword1!='' && strlen($keyword1)<3)
-	{
-		$serrmsg = "<br>ERROR: ".$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').".<br>";		  
-		die('<script language="javascript">
-				alert(\''.$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').'\');
-				window.location.replace(\'?mod=patient_admission&'.MYSID.'\');
-			  </script>');		  
-	}
-	
-	// Format pencarian Tanggal lahir
-	if($date_birth!='')
-	{
-		$base->kcfg['soft_error'] = true;
-		$ok_dbirth = $base->dbGetOne($sq="SELECT 't' FROM person WHERE date_birth='".$date_birth."' LIMIT 1");
-		if($ok_dbirth!='t')
+		$rm_code = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='medical_code_id'");
+		if($rm_code != '0')
 		{
+			if ($key_parse == $rm_code){
+			$keyw	= substr($keyw,4);	
+			}
+		}
+
+		if($keyw!='') $this->Q['pid'] = $keyw;
+
+		foreach($this->Q as $k => $v)
+		{
+			$this->Q[$k] = rtrim(strtolower($this->Q[$k]));
+		}
+
+		$pid 		= $this->get_var('pid','','txt');
+		$keyword1 	= $this->get_var('keyword1','','txt');
+		$keyword2 	= $this->get_var('keyword2','','txt');
+		$keyword3 	= $this->get_var('keyword3','','txt');
+		$ortu 		= $this->get_var('ortu','','txt');
+		$date_birth = $this->get_var('date_birth','','txt');
+		$phcode 	= $this->get_var('ph_code','','txt'); 
+		$phnr      	= $this->get_var('ph_nr','','txt'); 
+		$nik 		= $this->get_var('nik','','txt');
+
+		if($keydate=="-" && date('d-m-Y',strtotime($keyw))!="01-01-1970" && floatval(substr($keyw,-4))>1000)
+		{
+			$date_birth_key=$keyw;
+			$pid='';
+		}
+
+		if($keyw!='' && strlen($keyw) <3 && floatval($keyw) == 0)
+		{
+			$serrmsg = "<br>ERROR: ".$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').".<br>";		  
 			die('<script language="javascript">
-					alert(\''.$base->getLang('Pasien Tidak Ditemukan : '.$date_birth ).'\');
+					alert(\''.$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').'\');
+					window.top.location.replace(\'index.php\');
+				</script>');	
+		}
+
+		if ($keyword1!='' && strlen($keyword1)<3)
+		{
+			$serrmsg = "<br>ERROR: ".$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').".<br>";		  
+			die('<script language="javascript">
+					alert(\''.$base->getLang('Pencarian berdasar nama minimal harus 3 huruf').'\');
 					window.location.replace(\'?mod=patient_admission&'.MYSID.'\');
-				  </script>');
+				</script>');		  
 		}
-	}
-	/*---------------------- END Checking data validity ----------------------*/
-	
-	//--- Write Down main SQL ---//
-	$sql = "SELECT 	AGE(date_birth) AS age,pid,name_real,name_family,name_marga, date_birth,birth_place,sex,addr_str1,ifirm_id , old_rm, title, nat_id_nr, mobile_nr1
-			FROM 	person 
-			WHERE	is_doctor='f' AND is_nurse='f' AND is_emp='f' AND pid<>'0' AND pid > 1";
-			
-	// START filtering
-	if(isset($pid) || isset($keyword1))
-	{	
-		//var_dump($this->get_id_person($pid));
-		//$pid = $this->get_id_person_search($pid);
-		$pid = preg_replace("/\D/","",$pid); //change this to reflect medrec numbering format
 		
-		if($pid !='')
+		if($date_birth!='')
 		{
-			$chars = preg_split('//', $pid, -1, PREG_SPLIT_NO_EMPTY);
-			foreach($chars as $k=>$v)
+			$base->kcfg['soft_error'] = true;
+			$ok_dbirth = $base->dbGetOne($sq="SELECT 't' FROM person WHERE date_birth='".$date_birth."' LIMIT 1");
+			if($ok_dbirth!='t')
 			{
-			  if($v>0)
-			  {
-				$pid=substr($pid,$k);
-				break;
-				
-			  }
+				die('<script language="javascript">
+						alert(\''.$base->getLang('Pasien Tidak Ditemukan : '.$date_birth ).'\');
+						window.location.replace(\'?mod=patient_admission&'.MYSID.'\');
+					</script>');
 			}
-			
-			if(strlen($pid)>9)
-			{
-				die("<script>alert('Masukan No RM dengan Benar!!');history.back();</script>");
+		}
+
+		$tpl->Assign(array(
+			'No.RM'=>$base->getlang('No. RM'),
+			'Nama'=>$base->getlang('Nama'),
+			'Alamat'=>$base->getlang('Alamat'),
+			'Tempat,Tgl_Lahir'=>$base->getlang('Tempat, Tgl Lahir'),
+			'Penjamin'=>$base->getlang('Penjamin'),
+			'TITLE'	=> $base->getLang('Hasil pencarian pasien di SITE ini'),
+			'ACT_BYNAMA'	=> $link."sortby=LOWER(name_real)",
+			'ACT_BYNORM'	=> $link."sortby=pid",
+			'VTIT'  => 'Lihat Data Lengkap',
+		));
+
+		$digit_rm_konsol = strlen($base->dbGetOne("SELECT data FROM configs_rs where confname = 'start_rm_konsol'"));
+		if($keyw==''){
+			$digit_keyword = strlen(preg_replace("/\D/","",$pid));
+		}else{
+			$digit_keyword = strlen(preg_replace("/\D/","",$keyw));
+		}
+
+		LoadClass('modules.konsolidasi');
+		$console = new konsolidasi($base);
+		if($keyw != ''){
+			$console->Q['from'] = 'topbar';
+		}else{
+			$console->Q['from'] = 'old_patient';
+		}
+		if($digit_keyword >= $digit_rm_konsol){
+			$console->Q['pid_primary'] = $keyw == '' ? $pid : $keyw;
+		}else{
+			if($keyw==''){
+				$console->Q['nik'] = $nik;
+				$console->Q['nama'] = $keyword1;
+				$console->Q['tgl_lahir'] = $date_birth;
+			}else{
+				$console->Q['nik'] = $keyw;
+				$console->Q['nama'] = $keyw;
+				$console->Q['tgl_lahir'] = $keyw;
 			}
-			
-			//$sql .= " AND (pid='$pid' /* OR old_rm LIKE '%".$pid."%' */ )";
-			//icep check old rm
-			if($check_oldrm=='yes')
-				$sql .= " AND (old_rm LIKE '%".$pid."%')";
-			else
-				$sql .= " AND (pid='$pid')";
 		}
-		
-		if($keyword1 !='' && strlen($keyword1)>=3 && !isset($date_birth_key))
-			$sql .= " AND ((LOWER(name_real) LIKE '%%{$keyword1}%%') OR (LOWER(name_marga) LIKE '%%{$keyword1}%%'))";
-		
-		if($keyw!='' && strlen($keyw)>=3 && $pid==''&& !isset($date_birth_key))
-			$sql .= " AND ((LOWER(name_real) LIKE '%%{$keyw}%%') OR (LOWER(name_marga) LIKE '%%{$keyw}%%'))";
-
-		if(isset($date_birth_key) && $pid=='')
-		    $sql .= " AND date_birth='{$date_birth_key}'";
-	}
-	
-	// Additional filtering
-	if ($ortu != '')
-		$sql .= " AND ((lower(ayah) like '%%".$ortu."%%') or (lower(ibu) like '%%".$ortu."%%'))";
-	if ($keyword2 != '')
-		$sql.=" AND (LOWER(addr_str1)) LIKE (LOWER('%%".$keyword2."%%'))";
-	if ($keyword3 != '')
-		$sql.=" AND ((mobile_nr LIKE '%%".$keyword3."%%') OR (ph_nr LIKE '%%".$keyword3."%%'))";
-	if ($date_birth !='')
-		$sql .=" AND (date(date_birth)='".$date_birth."')"; 
-	//add icep 050612
-    if ($phcode != '')
-        $sql.=" AND ((ph_code LIKE '%%".$phcode."%%') OR (ph_code2 LIKE '%%".$phcode."%%') OR (ph_code3 LIKE '%%".$phcode."%%') OR (ph_code4 LIKE '%%".$phcode."%%') OR (ph_code5 LIKE '%%".$phcode."%%'))";
-    if ($phnr != '')
-        $sql.=" AND ((ph_nr LIKE '%%".$phnr."%%') OR (ph_nr1 LIKE '%%".$phnr."%%') OR (ph_nr2 LIKE '%%".$phnr."%%') OR (ph_nr3 LIKE '%%".$phnr."%%') OR (ph_nr4 LIKE '%%".$phnr."%%') OR (ph_nr5 LIKE '%%".$phnr."%%'))";
-    //end icep	
-	$sql .= " AND merge_pid is null";
-
-  if($nik){
-
-    $sql .= " AND nat_id_nr  = '".$nik."' ";
-  }
-	
-	// SORTING data
-	$sql .=($sortby=$this->get_var('sortby','','txt')!='')?" ORDER BY ".$this->get_var('sortby','','txt'):" ORDER BY pid";
-	//echo '<pre>'.$sql.'</pre>';
-	// to get incoming url
-	$link = "?";
-    foreach($this->Q as $k => $v)
-	{
-		$link .= $k."=".$v."&";
-	}
-
-    $tpl->Assign(array(
-		'No.RM'=>$base->getlang('No. RM'),
-		'Nama'=>$base->getlang('Nama'),
-		'Alamat'=>$base->getlang('Alamat'),
-		'Tempat,Tgl_Lahir'=>$base->getlang('Tempat, Tgl Lahir'),
-		'Penjamin'=>$base->getlang('Penjamin'),
-		'TITLE'	=> $base->getLang('Hasil pencarian pasien'),
-		'ACT_BYNAMA'	=> $link."sortby=LOWER(name_real)",
-		'ACT_BYNORM'	=> $link."sortby=pid",
-		'VTIT'  => 'Lihat Data Lengkap',
-	));
-
-        // for PREVNEXT
-        $rss= $base->db->Execute($sql);
-        $count_row= $rss->RecordCount();
-
-        $p = new TeraNavbar($base);
-        $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
-        $l= "";
-        $links = $p->getlinks("all","on");
-	if($rs->fields['pid']!='')
-		$curr_inp = $base->dbGetOne("SELECT DISTINCT is_inpatient FROM regpatient WHERE pid=".$rs->fields['pid']." AND is_inpatient='t'");
-
-    if ($rs->recordCount() == 1) // by pass ke data user
-    {
-		/*--------- KALO PERJANJIAN Rawat jalan ----------*/
-		$sd = $ed = date("Y-m-d");
-		$sql = "SELECT 	a.*,date(a.tgl_janji) as hari,b.start_hour,b.end_hour
-				FROM 	perjanjian a,doctor_schedule b
-				WHERE 	a.dsid=b.dsid AND a.hcid is NULL
-						AND date(a.tgl_janji) BETWEEN '".$sd."' AND '".$ed."'
-						AND a.pid=".$rs->fields['pid'];
-		$rsj = $base->dbQuery($sql);
-		#echo $sql."<br><br><br>";die();
-		if(!$rsj->EOF)
-		{			
-			$tgl_janji = explode(" ",$rsj->fields['tgl_janji']);
-			$date_janji = explode("-",$tgl_janji[0]);
-			$wkt_janji = explode(":",$tgl_janji[1]);
-			$hrefx 	= "main.php?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']
-					. "&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."";
-
-      if ( $_SESSION['userdata']->is_doctor == 't' ) {
-        $url = $base->kcfg['url'].'index5.php#m/patient/past_visite?pid='.$rsj->fields['pid'];
-        die("<script language=\"javascript\">window.top.location.replace('$url');</script>");
-      } else {
-      	$url = $base->kcfg['url'].'index5.php#m/patient/patient_profile?pid='.$rsj->fields['pid'];
-        die("<script language=\"javascript\">
-        		if (confirm('Pasien Ada Perjanjian, Lanjutkan Registrasi ? '))
-        			window.top.location.replace('".$hrefx."');
-        		else
-        			window.top.location.replace('".$url."');
-        	</script>");
-      }
+		$dataPatient = $console->sub_searchDataPatient($base);
+		$returnConsole = json_decode($dataPatient, true);
+		$dataPatient = $returnConsole['response']['data'];
+		$errMsg = $returnConsole['response']['error'];
+		if(count($errMsg) > 0){
+			$pesanError = 'Pengambilan data berhasil, namun terdapat kegagalan saat mengambil data dari site berikut : <b>'.implode(', ',$errMsg).'</b>.';
 		}
-		
-		/*---------- KALO PERJANJIAN Rawat Inap----------*/
-		$sql = "SELECT a.*
-				FROM   perjanjian a
-				LEFT JOIN regpatient b ON a.regpid=b.regpid
-				WHERE  a.regpid IS NULL AND a.pid=".$rs->fields['pid']."
-					   AND (b.is_discharged='f' OR b.is_discharged IS NULL)
-					   AND DATE(a.tgl_janji)=DATE(NOW())";
-		$rsj2 = $base->dbQuery($sql);
-		#echo $sql."<br><br><br>";die();
-		if(!$rsj2->EOF)
-		{			
-			$tgl_janji = explode(" ",$rsj2->fields['tgl_janji']);
-			$date_janji = explode("-",$tgl_janji[0]);
-			$wkt_janji = explode(":",$tgl_janji[1]);
-			$hrefx = "main.php?mod=patient_admit&tipe=0&pid=".$rsj2->fields['pid']."&dsid=&did=".$rsj2->fields['did']."&doctor_id=".$rsj2->fields['doctor_id']
-					. "&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj2->fields['peid']."&hcid=".$rsj2->fields['hcid']."&hrid=".$rsj2->fields['hrid']."&hbid=".$rsj2->fields['hbid']."&".MYSID;
-			#echo $hrefx;
 
-      if ( $_SESSION['userdata']->is_doctor == 't' ) {
-        $url = $base->kcfg['url'].'index5.php#m/patient/past_visite?pid='.$rsj2->fields['pid'];
-        die("<script language=\"javascript\">alert('Pasien ini adalah pasien perjanjian');
-              window.top.location.replace('$url');
-              </script>");
-      } else {
-        // die("<script language=\"javascript\">alert('Pasien ini adalah pasien perjanjian');window.top.location.replace('".$hrefx."');</script>");
-      	$url = $base->kcfg['url'].'index5.php#m/patient/patient_profile?pid='.$rsj->fields['pid'];
-        die("<script language=\"javascript\">
-        		alert('Pasien ini adalah pasien perjanjian');
+		$tpl->assign(array(
+			'disp_konsol' => $returnConsole['metadata']['code'] == '200' ? '' : 'none',
+			'pesanError' => $pesanError,
+			'disp_msg' => $pesanError ? '' : 'none;',
+		));
 
-        		if (confirm('Pasien Ada Perjanjian, Lanjutkan Registrasi ? '))
-        			window.top.location.replace('".$hrefx."');
-        		else
-        			window.top.location.replace('".$url."');
-        	</script>");
-      }
-		}
-		/*---------- *********************** ----------*/
-		
-		
-		// CHECKING opened kunjungan
-		$sql = "SELECT regpid, no_reg
-						FROM regpatient 
-						WHERE pid=".$rs->fields['pid']."
-									AND is_inpatient='f' AND is_discharged='f'
-						ORDER BY regpid DESC LIMIT 1";
-		$maxreg = $base->dbquery($sql);
-		$maxregpid = $maxreg->fields['regpid'];
-		$regnum = $maxreg->fields['no_reg'];
-		
-		$is_janji = ($this->get_var('is_janji')!='')?$this->get_var('is_janji'):'f';
-		//if($this->get_var('goto_poli')=='yes' && $curr_inp!='t' && empty($maxregpid)) //tah didieu
-		/*	die("<script language=\"javascript\">window.location.replace('?mod=patient_select_admit&pid={$rs->fields['pid']}&tipe=1&pop_jadwal=yes&is_janji=".$is_janji."&".MYSID."');</script>");*/
-		//else
-		//RIOOO[Thu Jan 21 11:57:19 WIT 2010]: Dirubah link nya, jadi langsung ke tampilan baru 
-			/*die('<script language="javascript">
-					window.location.replace(\'?mod=patient_ops_select_diagnosa&pid='.$rs->fields['pid'].'&page=identity&is_janji='.$is_janji.'&'.MYSID.'\');
-				</script>');			
-			die("<script language=\"javascript\">window.location.replace('?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&is_janji=".$is_janji."&".MYSID."');</script>");*/
+		if($returnConsole['metadata']['code'] == '200'){
 
-			// pindah ke template baru
-			//LAMA
-			// die('<script language="javascript">
-			// 			window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$rs->fields['pid'].'&regnum='.$regnum.'&regpid='.$maxregpid.'\');
-			// 		</script>');
+			$tpl->assign(array(
+				'trigger_detail' => count($dataPatient) == 1 ? 't' : 'f',
+			));
 
+			$tpl->defineDynamicBlock('row_konsol');
+			$i = 0;
+			foreach($dataPatient as $row){
+				$sourceRows = '';
+				if (is_array($row['source'])) {
+					$hasPusat = false;
+					$hasThisSite = false;
+					$site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+					foreach ($row['source'] as $s) {
+						if ($s['site'] === 'PUSAT') {
+							$hasPusat = true;
+							break;
+						}
+					}
+					$rm_site = '';
+					$rm_site_formated = '';
+					foreach ($row['source'] as $s) {
+						if($s['site_initial'] === $site_initial && $s['pid_site'] != 'Belum Terdaftar'){
+							$hasThisSite = true;
+							$rm_site = intval(str_replace('-', '', $s['pid_site']));
+							$rm_site_formated = $s['pid_site'];
+							break;
+						}
+					}
+					$rm_pusat = '';
+					$rm_pusat_formated = '';
+					if ($hasPusat) {
+						$rm_pusat = $row['pid'];
+						$rm_pusat_formated = $row['no_rm'];
+					}
 
-			//LBARU
-			die('<script language="javascript">
-						window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$rs->fields['pid'].'\');
+					$sources = array();
+					foreach ($row['source'] as $s) {
+						$bgColor = '';
+						if($s['site_initial'] === $site_initial){
+							$bgColor = '#9ad0ff94';
+						}
+						$sourceRows .= '<tr style="background-color:'.$bgColor.'">';
+						$sourceRows .= '<td>' . $s['site'] . '</td>';
+						$sourceRows .= '<td>' . $s['pid_site'] . '</td>';
+						$sourceRows .= '<td>' . $s['nik_di_site'] . '</td>';
+						$sourceRows .= '<td>' . $s['nama_di_site'] . '</td>';
+						$sourceRows .= '<td>' . $s['ttl_di_site'] . '</td>';
+						$sourceRows .= '<td>' . $s['alamat_di_site'] . '</td>';
+						$sourceRows .= '<td>' . $s['last_visit'] . '</td>';
+						$sourceRows .= '</tr>';
+					}
+				}
+
+				if(count($dataPatient) == 1 && $hasThisSite)
+				{
+					$sd = $ed = date("Y-m-d");
+					$sql = "SELECT 	a.*,date(a.tgl_janji) as hari,b.start_hour,b.end_hour
+							FROM 	perjanjian a,doctor_schedule b
+							WHERE 	a.dsid=b.dsid AND a.hcid is NULL
+									AND date(a.tgl_janji) BETWEEN '".$sd."' AND '".$ed."'
+									AND a.pid=".$rm_site;
+					$rsj = $base->dbQuery($sql);
+					if(!$rsj->EOF)
+					{			
+						$tgl_janji = explode(" ",$rsj->fields['tgl_janji']);
+						$date_janji = explode("-",$tgl_janji[0]);
+						$wkt_janji = explode(":",$tgl_janji[1]);
+						$hrefx 	= "main.php?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']
+								. "&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."";
+
+						if ( $_SESSION['userdata']->is_doctor == 't' ) {
+							$url = $base->kcfg['url'].'index5.php#m/patient/past_visite?pid='.$rsj->fields['pid'];
+							die("<script language=\"javascript\">window.top.location.replace('$url');</script>");
+						} else {
+							$url = $base->kcfg['url'].'index5.php#m/patient/patient_profile?pid='.$rsj->fields['pid'];
+							die("<script language=\"javascript\">
+									if (confirm('Pasien Ada Perjanjian, Lanjutkan Registrasi ? '))
+										window.top.location.replace('".$hrefx."');
+									else
+										window.top.location.replace('".$url."');
+								</script>");
+						}
+					}
+
+					$sql = "SELECT a.*
+							FROM   perjanjian a
+							LEFT JOIN regpatient b ON a.regpid=b.regpid
+							WHERE  a.regpid IS NULL AND a.pid=".$rm_site."
+								AND (b.is_discharged='f' OR b.is_discharged IS NULL)
+								AND DATE(a.tgl_janji)=DATE(NOW())";
+					$rsj2 = $base->dbQuery($sql);
+
+					if(!$rsj2->EOF)
+					{
+						$tgl_janji = explode(" ",$rsj2->fields['tgl_janji']);
+						$date_janji = explode("-",$tgl_janji[0]);
+						$wkt_janji = explode(":",$tgl_janji[1]);
+						$hrefx = "main.php?mod=patient_admit&tipe=0&pid=".$rsj2->fields['pid']."&dsid=&did=".$rsj2->fields['did']."&doctor_id=".$rsj2->fields['doctor_id']
+								. "&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj2->fields['peid']."&hcid=".$rsj2->fields['hcid']."&hrid=".$rsj2->fields['hrid']."&hbid=".$rsj2->fields['hbid']."&".MYSID;
+
+						if ( $_SESSION['userdata']->is_doctor == 't' ) 
+						{
+							$url = $base->kcfg['url'].'index5.php#m/patient/past_visite?pid='.$rsj2->fields['pid'];
+							die("<script language=\"javascript\">alert('Pasien ini adalah pasien perjanjian');
+								window.top.location.replace('$url');
+								</script>");
+						}else
+						{
+							$url = $base->kcfg['url'].'index5.php#m/patient/patient_profile?pid='.$rsj->fields['pid'];
+							die("<script language=\"javascript\">
+									alert('Pasien ini adalah pasien perjanjian');
+									if (confirm('Pasien Ada Perjanjian, Lanjutkan Registrasi ? '))
+										window.top.location.replace('".$hrefx."');
+									else
+										window.top.location.replace('".$url."');
+								</script>");
+						}
+					}
+
+					$sql = "SELECT regpid, no_reg
+							FROM regpatient 
+							WHERE pid=".$rm_site." AND is_inpatient='f' AND is_discharged='f'
+							ORDER BY regpid DESC LIMIT 1";
+					$maxreg = $base->dbquery($sql);
+					$maxregpid = $maxreg->fields['regpid'];
+					$regnum = $maxreg->fields['no_reg'];
+
+					$is_janji = ($this->get_var('is_janji','','txt')!='')?$this->get_var('is_janji','','txt'):'f';
+
+					die('<script language="javascript">
+						window.top.location.replace(\''.$base->kcfg['url'].'index5.php#m/patient/patient_profile/?pid='.$rm_site.'\');
 					</script>');
       
-      $this->Q['pid'] = $rs->fields['pid'];
-      $this->Q['cmd'] = 'view_detail';
-      return $this->sub_patient_detail($base);
-    }
+					$this->Q['pid'] = $rm_site;
+					$this->Q['cmd'] = 'view_detail';
+					return $this->sub_patient_detail($base);
+				}
 
-         if($count_row > $base->kcfg['maxnum'])
-        {
-            for ($y = 0; $y < count($links); $y++)
-                {
-                    $l .= $links[$y] ."&nbsp;&nbsp;";
-                }
-                $tpl->assign('PREVNEXT',$l);
-            }else{
-            $tpl->assign('PREVNEXT','');
-        }
 
-    if ($rs->EOF) $tpl->Assign('row','<tr align="center" bgcolor="#F5F5F5"><td colspan="4">
-                                        <font color ="maroon"><em>'.$base->getLang('Data Tidak Ditemukan').'</em></font></td></tr>');
-	while (!$rs->EOF)
-    {
-		if($rs->fields['pid']!='')
-			$curr_inp = $base->dbGetOne("SELECT DISTINCT is_inpatient FROM regpatient WHERE pid=".$rs->fields['pid']." AND is_inpatient='t'");
-		$is_janji = ($this->get_var('is_janji')!='')?$this->get_var('is_janji'):'f';
-		if($this->get_var('goto_poli')=='yes' && $curr_inp!='t') //tah didieu
-			//$hrefx = "?mod=patient_select&cmd=view_detail&page=do_admit&pid={$rs->fields['pid']}&tipe=1&pop_jadwal=yes&is_janji=".$is_janji."&".MYSID."";
-            $hrefx = "?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&is_janji=".$is_janji."&".MYSID."";
-		else
-			$hrefx = "?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&is_janji=".$is_janji."&".MYSID."";
-		
-		
-		// KALO PERJANJIAN
-		$sd = $ed = date("Y-m-d");
-		$sql = "SELECT 	a.*,date(a.tgl_janji) as hari,b.start_hour,b.end_hour
-				FROM 	perjanjian a,doctor_schedule b
-				WHERE 	a.dsid=b.dsid AND a.hcid is NULL
-						AND date(a.tgl_janji) BETWEEN '".$sd."' AND '".$ed."'
-						AND a.pid=".$rs->fields['pid'];
-		$rsj = $base->dbQuery($sql);
-		#echo $sql."<br><br><br>";
-		if(!$rsj->EOF)
-		{
-			$tgl_janji = explode(" ",$rsj->fields['tgl_janji']);
-			$date_janji = explode("-",$tgl_janji[0]);
-			$wkt_janji = explode(":",$tgl_janji[1]);
-			$is_janji = ($this->get_var('is_janji')!='')?$this->get_var('is_janji'):'f';
-			$hrefx 	= "?mod=patient_admit&tipe=1&pid=".$rsj->fields['pid']."&dsid=".$rsj->fields['dsid']."&did=".$rsj->fields['did']."&doctor_id=".$rsj->fields['doctor_id']
-					. "&d=".$date_janji[2]."&m=".$date_janji[1]."&y=".$date_janji[0]."&h=".$wkt_janji[0]."&i=".$wkt_janji[1]."&peid=".$rsj->fields['peid']."&is_janji=".$is_janji."";
+				$tpl->assignDynamic('row_konsol', array(
+					'num'	=> $i++,
+					'con_rm' => $rm_pusat_formated,
+					'con_rm_site' => $rm_site_formated,
+					'con_nik' => $row['nat_id_nr'],
+					'con_nama' => $row['name_real'],
+					'con_site' => $sourceRows,
+					'con_tgl_lahir' => $row['date_birth'],
+					'con_tgl_lahir2' => date('d M Y',strtotime($row['date_birth'])),
+					'con_pid' => $rm_pusat,
+					'con_alamat' => $row['addr_ktp'],
+					'con_tempat_lahir' => $row['birth_place'],
+					'con_title' => $row['title'],
+					'con_sex' => $row['sex'],
+					'con_email' => $row['email'],
+					'con_mobile_nr1' => $row['mobile_nr1'],
+					'con_status' => $row['status'],
+					'con_zip_code_ktp' => $row['zip_code_ktp'],
+					'con_kelurahan_ktp' => $row['kelurahan_ktp'],
+					'con_kecamatan_ktp' => $row['kecamatan_ktp'],
+					'con_kabupaten_ktp' => $row['kabupaten_ktp'],
+					'con_province_ktp' => $row['province_ktp'],
+				));
+				$tpl->parseConcatDynamic('row_konsol');
+			}
+		}else{
+			$tpl->Assign('row_konsol','<tr align="center" bgcolor="#F5F5F5"><td colspan="4"><font color ="maroon"><em>'.$base->getLang('Data Tidak Ditemukan').'</em></font></td></tr>');
 		}
 		
-      $tpl->assignDynamic('row', array(
-        'VPID'   => $rs->fields['pid'],
-        'VNORM'   => $this->get_medical_record_id($rs->fields['pid']),
-                //'HREF'    => "?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."",
-		'VOLDRM'    =>$rs->fields['old_rm'],
-				'HREF'    => $hrefx,
-                'VSEX'    => $this->get_sex_image($rs->fields['sex']),
-        'NAMA'     => ucwords($rs->fields['name_real'].' '.$rs->fields['name_family']).', '.$rs->fields['title'],
-        'NAMA2'     => ucwords($rs->fields['name_marga']),
-        'SEX'      => $base->getLang($this->get_sex($rs->fields['sex'])),
-        'M_VSEX'   => $rs->fields['sex']=='m'?'male' : 'female',
-        'V_AGE'    => $rs->fields['age'],
-        'ALAMAT'   => "&nbsp;". $rs->fields['addr_str1'],
-        'BPLACE'   => "&nbsp;". $rs->fields['birth_place'],
-        'BIRTH'    => "&nbsp;". $d->isodate2date($rs->fields['date_birth']),
-		'PENJAMIN' => $this->get_firm_name($base,$rs->fields['ifirm_id']),
-        'PILIH'    => "<a href='?mod=patient_select&pid={$rs->fields['pid']}&cmd=view_detail&".MYSID."'>".$base->getLang('Pilih')."</a>",
-				'NIK' => $rs->fields['nat_id_nr'],
-        'NOTELP' => $rs->fields['mobile_nr1'],
-				));
-
-      $tpl->parseConcatDynamic('row');
-      $rs->moveNext();
-    }
-
-    $this->tpl = $tpl;
-  }/*}}}*/
+		$this->tpl = $tpl;
+   }
 
   // ============================= BEGIN PILIH PAKET TINDAKAN =========================== //
 
@@ -2218,6 +2136,8 @@ WHERE A.did=0";
   {
     $tpl = $base->_get_tpl('patient_search_admit.html');
 	$dp = new dateparse;
+
+	$keyw = $this->get_var('keyword','','txt'); //ini hasil inputan dari cari top bar
 	
     $tpl->assign(array(
           'AHREF'   => '?' . MYSID,
@@ -2229,7 +2149,7 @@ WHERE A.did=0";
           'TITLE'   => $base->getLang('Cari Pasien Untuk Reservasi Poliklinik'),
 		  
 		  'NO_RM'	=>	$this->get_var('pid'),
-		  'VNAMA'	=>	$this->get_var('keyword1'),
+		  'VNAMA'	=>	$this->get_var('keyword1',$keyw,'txt'),
       'VNIK'  =>  $this->get_var('nik'),
 		  'ORTU'	=>	$this->get_var('ortu'),
 		  'VALM'	=>	$this->get_var('keyword2'),
@@ -41427,6 +41347,7 @@ $tpl->assign(array(
 		$sex  = $this->get_var('sex');
 		$mobile_nr1 = $this->get_var('mobile_nr1');
 		$nopeg = $this->get_var('nopeg');
+		$primary_pid = $this->get_var('primary_pid','','txt');
 		//B: mobile_jknv2_new
 		$nat_idnr = $this->get_var('nat_idnr');
 		$cek_nik = $this->sub_cek_nik($base, $nat_idnr, 't', $pid);
@@ -41443,6 +41364,27 @@ $tpl->assign(array(
 		## e : insert ke table history
 
 		$ok = $base->dbquery("UPDATE person SET name_real = '".$nama."',sex='".$sex."',date_birth='".$tgl1."',mobile_nr1='".$mobile_nr1."',modify_id='".$this->S['userdata']->pid."',modify_time='now()', nat_id_nr = '".$nat_idnr."',nopeg = '".$nopeg."' WHERE pid = ".$pid); // mobile_jknv2_new // tambah NIK
+
+		if($base->db->debug != true){
+			$record['name_real'] = $nama;
+			$record['sex'] = $sex;
+			$record['date_birth'] = $tgl1;
+			$record['mobile_nr1'] = $mobile_nr1;
+			$record['nat_id_nr'] = $nat_idnr;
+			$record['nopeg'] = $nopeg;
+
+			LoadClass('modules.konsolidasi');
+			$console = new konsolidasi($base);
+			$save_console_patient = $console->sub_saveDataPatient($base,$primary_pid,$record);
+			$returnConsole = json_decode($save_console_patient, true);
+			if($returnConsole['metadata']['code'] != 200) {
+				if ( $ok ) {
+					die("<script languange='javascript'>alert('Update Data Pasien Berhasil, Namun gagal update data ke konsol. Silahkan ulangi kembali.');window.opener.location.reload();window.close();</script>");
+				} else {
+					die("<script languange='javascript'>alert('Proses Gagal');window.opener.location.reload();window.close();</script>");
+				}
+			}
+		}
 
 		if ( $ok ) {
 			die("<script languange='javascript'>alert('Proses Berhasil');window.opener.location.reload();window.close();</script>");
@@ -41498,7 +41440,7 @@ $tpl->assign(array(
 		$mrn = $this->get_var('mrn');
 		$tpl = $base->_get_tpl('edit_data_pasien_only.html');
 
-		$sql = "SELECT a.sex,a.nopeg,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
+		$sql = "SELECT a.sex,a.nopeg,a.name_real,a.date_birth, a.mobile_nr1, nat_id_nr,primary_pid FROM person a WHERE a.pid = ".$mrn; // mobile_jknv2_new
 		$rs  = $base->dbquery($sql);
 
 
@@ -41511,6 +41453,7 @@ $tpl->assign(array(
 			'VNIK'	=> $rs->fields['nat_id_nr'], // mobile_jknv2_new
 			'VNOHP'      => $rs->fields['mobile_nr1'],
 			'VNOKARTU'  => $rs->fields['nopeg'],
+			'primary_pid'  => $rs->fields['primary_pid'],
 			'VRM' => $this->get_medical_record_id($mrn),
 		));
 

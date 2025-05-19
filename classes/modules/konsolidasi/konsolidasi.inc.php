@@ -1,0 +1,277 @@
+<?php
+/**
+ * @author Renaldi Hadisaputra
+ */
+
+loadClass('dateparse');
+class konsolidasi extends Modules
+{
+    private $base_url;
+
+    function konsolidasi(&$base, $submenu="") {
+        if (!defined("BASE_LOADED")) die("webservice: base class not loaded");
+
+        //run parent's constructor
+        $this->modules();
+
+        $this->base_url = $base->dbGetOne("SELECT data FROM configs_rs where confname = 'url_api_konsol'");
+
+        if (method_exists($this,"sub_$submenu")) {
+            $func = "sub_$submenu";
+            $this->$func($base);
+        } 
+        return $this;
+    }
+
+    function sub_controller($base) {
+        $submenu = $this->get_var('cmd');
+        if(method_exists($this,"sub_$submenu") && $submenu!='controller') {
+            $func = "sub_$submenu";
+            $this->$func($base);
+        } else {
+            return $this->sub_main($base);
+        }
+    }
+
+    function sub_searchDataPatient($base){
+        $from = $this->get_var('from','','txt');
+        $nik = $this->get_var('nik','','txt');
+        $nama = $this->get_var('nama','','txt');
+        $tgl_lahir = $this->get_var('tgl_lahir','','txt');
+        $pid_primary = $this->get_var('pid_primary','','txt');
+
+        $token = $this->getToken($base);
+
+        $addurl = '?r=h';
+        if($nik){
+            $addurl .= '&nik='.urlencode($nik);
+        }
+        if($nama){
+            $addurl .= '&nama='.urlencode($nama);
+        }
+        if($tgl_lahir){
+            $addurl .= '&tgl_lahir='.urlencode($tgl_lahir);
+        }
+        if($from){
+            $addurl .= '&pid_primary='.urlencode($pid_primary);
+            $addurl .= '&from='.urlencode($from);
+        }
+        
+        $url = $this->base_url.'/api/pasien/get-data'.$addurl;
+
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_saveDataPatient($base,$pid='',$data=[]){
+        $token = $this->getToken($base);
+        if($pid){
+            $url = $this->base_url.'/api/pasien/edit-data';
+        } else {
+            $url = $this->base_url.'/api/pasien/save-data';
+        }
+
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+
+        $fields = [
+            "title", "sex", "nat_id_nr", "name_real", "birth_place", "mobile_nr1", "email",
+            "addr_ktp", "zip_code_ktp", "kelurahan_ktp", "kecamatan_ktp", "kabupaten_ktp", "province_ktp",
+            "blood_group", "status", "religion", "kd_kerjaan", "citizenship", "kd_last_education",
+            "contact_person", "contact_relation", "contact_mobile_nr",
+            "ayah", "kerja_ayah", "ibu", "kerja_ibu",
+            "sutri", "kerja_sutri", "sutri_nat_id_nr",
+            "contact_addr", "contact_zip", "contact_kelurahan", "contact_kecamatan",
+            "contact_kabupaten", "contact_province", "date_birth", "last_education", "job"
+        ];
+        
+        $dataPayload = [];
+        
+        foreach ($fields as $field) {
+            if (isset($data[$field])) {
+                $dataPayload[$field] = $data[$field];
+            }
+        }
+        
+        $dataPayload["create_id"] = "1"; // sementara admin
+        $dataPayload["modify_id"] = "1"; // sementara admin
+        $dataPayload["bid"] = 1; // sementara bid 1
+
+        $payload = [
+            "data" => $dataPayload
+        ];
+
+        if($pid){
+            $payload['pid'] = $pid;
+        }
+        
+        $options = [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($payload),
+        ];
+
+
+        $response_data = $this->sendRequest($url, $arrheader, $options);
+
+        $this->logData($base,$url,$payload,$response_data);
+
+        return json_encode($response_data);
+    }
+
+    function sub_updateDataPatient($base){
+        $pid = $this->get_var('pid','','txt');
+        $pid_lokal = $this->get_var('pid_lokal','','txt');
+
+        $token = $this->getToken($base);
+
+        $addurl = '?pid='.$pid;
+        $url = $this->base_url.'/api/pasien/get-data-single'.$addurl;
+
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        $record = $response_data['response']['data'][0];
+
+        $fields = [
+            "title", "sex", "nat_id_nr", "name_real", "birth_place", "mobile_nr1", "email",
+            "addr_ktp", "zip_code_ktp", "kelurahan_ktp", "kecamatan_ktp", "kabupaten_ktp", "province_ktp",
+            "blood_group", "status", "religion", "kd_kerjaan", "citizenship", "kd_last_education",
+            "contact_person", "contact_relation", "contact_mobile_nr",
+            "ayah", "kerja_ayah", "ibu", "kerja_ibu",
+            "sutri", "kerja_sutri", "sutri_nat_id_nr",
+            "contact_addr", "contact_zip", "contact_kelurahan", "contact_kecamatan",
+            "contact_kabupaten", "contact_province", "date_birth", "last_education", "job"
+        ];
+
+        $record = array_intersect_key($record, array_flip($fields));
+        $sql = "SELECT * FROM person WHERE pid = $pid_lokal";
+        $rs = $base->db->Execute($sql);
+        $updateSql = $base->db->GetUpdateSQL($rs, $record);
+        $ok = $base->dbQuery($updateSql);
+
+        if($ok){
+            $stat = 'ok';
+            $msg = 'success';
+        }else{
+            $stat = 'error';
+            $msg = 'failed';
+        }
+
+        $ret = array(
+            'status' => $stat,
+            'msg'    => $msg,
+        );
+        echo json_encode($ret);
+        exit;
+    }
+    
+    function sub_getListSite($base){
+        $pid = $this->get_var('pid','','txt');
+        $pid_lokal = $this->get_var('pid_lokal','','txt');
+
+        $token = $this->getToken($base);
+
+        $addurl = '?pid='.$pid;
+        $url = $this->base_url.'/api/pasien/get-list-site'.$addurl;
+
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        $data = $response_data['response']['data'];
+        if(count($data) > 0){
+            $stat = 'ok';
+        }else{
+            $stat = 'error';
+        }
+
+        $ret = array(
+            'status' => $stat,
+            'data'   => $data,
+        );
+        echo json_encode($ret);
+        exit;
+    }
+
+    private function getToken($base) {
+        $user = $base->dbGetone("SELECT data FROM configs_rs where confname = 'user_konsol'");
+        $pass = $base->dbGetone("SELECT data FROM configs_rs where confname = 'pass_konsol'");
+        $url = $this->base_url.'/api/get-token';
+
+        $arrheader =  array(
+            'x-username: '.$user,
+            'x-password: '.$pass,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+
+        $response_data = $this->sendRequest($url, $arrheader);
+        if (isset($response_data['response']['token'])) {
+            return $response_data['response']['token'];
+        } else {
+            die('Failed to retrieve token');
+        }
+    }
+
+    private function sendRequest($url, $headers = [], $options = []) {
+        $session = curl_init($url);
+
+        curl_setopt($session, CURLOPT_HTTPHEADER, $headers);
+        curl_setopt($session, CURLOPT_RETURNTRANSFER, TRUE);
+        curl_setopt($session, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($session, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($session, CURLOPT_CONNECTTIMEOUT, 15);
+        curl_setopt($session, CURLOPT_TIMEOUT, 15);
+
+        // Apply additional cURL options if provided
+        foreach ($options as $key => $value) {
+            curl_setopt($session, $key, $value);
+        }
+
+        $response = curl_exec($session);
+
+        if (curl_errno($session)) {
+            die('Curl error: ' . curl_error($session));
+        }
+
+        curl_close($session);
+
+        return json_decode($response, true);
+    }
+
+    private function logData($base,$url, $data = [], $response = []) {
+        $sql_api = "INSERT INTO api_konsol_log (endpoint, data, log_response, status, created_by, created_at) 
+                        VALUES('$url', '".json_encode($data)."', '".json_encode($response)."',1, ".$_SESSION['userdata']->pid.", 'NOW()')";
+        $ok    = $base->dbquery($sql_api);
+        return $ok;
+    }
+}

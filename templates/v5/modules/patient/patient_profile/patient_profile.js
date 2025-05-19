@@ -86,6 +86,54 @@ var PatientProfile = {
     {
       NewWindow('index.php?mod=patient_noheader&cmd=relasi_keluarga&pid=' + _PID, 'relasi_keluarga', 1200, 650, 'no');
     });
+   
+    $(document).off('click', '#sync_data_konsol').on('click', '#sync_data_konsol', function ()
+    {
+      $.ajax({
+        type: "GET",
+        url: 'index.php?mod=konsol_nh&cmd=updateDataPatient&pid_lokal='+_PID+'&pid='+$("#primary_pid").val(),
+        error   : function(req, stat, err){
+            alert('Something wrong while retrieving data');
+            return false;
+        },
+        success: function( data ) {
+          const res = JSON.parse(data)
+          if(res.status=='ok'){
+            alert('Update Data Pasien Berhasil.')
+            window.location.reload()
+          }else{
+            alert('Update Data Pasien Gagal.')
+          }
+        }
+      });
+    });
+    
+    $(document).off('click', '#btn-info-pusat').on('click', '#btn-info-pusat', function ()
+    {
+      $.ajax({
+        type: "GET",
+        url: 'index.php?mod=konsol_nh&cmd=getListSite&pid_lokal='+_PID+'&pid='+$("#primary_pid").val(),
+        error   : function(req, stat, err){
+            alert('Something wrong while retrieving data');
+            return false;
+        },
+        success: function( data ) {
+          const res = JSON.parse(data)
+          const list = res.data
+          console.log(list)
+          let html = ''
+          $("#info-list-site").empty()
+          list.forEach(row => {
+            html += ` <tr>
+                        <td>${row.site}</td>
+                        <td>${row.no_rm}</td>
+                        <td>${row.nama}</td>
+                      </tr>`
+          });
+          $("#info-list-site").append(html)
+        }
+      });
+    });
 
   },
 
@@ -194,6 +242,20 @@ var PatientProfile = {
                   $('#status_integrasi').html('BELUM TERHUBUNG');
                   $('#status_integrasi').removeClass('label-primary');
                   $('#status_integrasi').addClass('label-danger');
+                }
+              }
+
+              if (k === 'primary_pidnum') {
+                if (v != '' && v != 'null' && v != null) {
+                  $('#status_pusat').html('TERHUBUNG : '+v);
+                  $('#status_pusat').removeClass('label-danger');
+                  $('#status_pusat').addClass('label-primary');
+                  $('#btn-info-pusat').show();
+                } else {
+                  $('#status_pusat').html('BELUM TERHUBUNG');
+                  $('#status_pusat').removeClass('label-primary');
+                  $('#status_pusat').addClass('label-danger');
+                  $('#btn-info-pusat').hide();
                 }
               }
 
