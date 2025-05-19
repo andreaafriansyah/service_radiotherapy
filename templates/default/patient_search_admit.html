@@ -14,27 +14,45 @@ function chkfrm()
 
 <div class="general-container">
 
-  <h1>{TITLE}</h1>
+  <!-- <h1>{TITLE}</h1> -->
 
   <form class="forms" name="form1" method="GET" action="{AHREF}" onSubmit="return chkfrm(this);">
     <input type="hidden" name="goto_poli" value="yes">
 
-    <header><img src="img/system/icons/analyze.png" alt="Title Icon">Search Filter</header>
+    <header><img src="img/system/icons/analyze.png" alt="Title Icon">Pencarian Data Pasien</header>
 
     <div class="padding-10 form-bg">
-
-      <fieldset class="fot">
-          <div>
-              <label>Nomor RM {HIDDEN}</label>
-              <input name="pid" type="text" value="{NO_RM}">
-          </div>
-      </fieldset>
-      <fieldset class="fot">
-          <div>
-              <label>{NAMA}</label>
-              <input name="keyword1" type="text" value="{VNAMA}">
-          </div>
-      </fieldset>
+        
+        <fieldset class="fot">
+            <div>
+                <label>NIK</label>
+                <input name="nik" type="text" value="{VNIK}">
+            </div>
+        </fieldset>
+        <fieldset class="fot">
+            <div>
+                <label>Nomor RM {HIDDEN}</label>
+                <input name="pid" type="text" value="{NO_RM}">
+            </div>
+        </fieldset>
+        <fieldset class="fot">
+            <div>
+                <label>{NAMA}</label>
+                <input name="keyword1" type="text" value="{VNAMA}">
+            </div>
+        </fieldset>
+        <fieldset class="fot">
+            <div>
+                <label>{Tgl.Lahir}</label>
+                <input name="date_birth" type="text" id="date_birth" value="{LHR}" placeholder="{(Contoh:21-12-1998)}">
+            </div>
+        </fieldset>
+        <fieldset class="fot">
+            <div>
+                <label>{ALAMAT}</label>
+                <input name="keyword2" type="text" value="{VALM}">
+            </div>
+        </fieldset>
       <!--
       <fieldset class="fth">
           <div>
@@ -43,18 +61,6 @@ function chkfrm()
           </div>
       </fieldset>
       -->
-      <fieldset class="fot">
-          <div>
-              <label>NIK</label>
-              <input name="nik" type="text" value="{VNIK}">
-          </div>
-      </fieldset>
-      <fieldset class="fot">
-          <div>
-              <label>{ALAMAT}</label>
-              <input name="keyword2" type="text" value="{VALM}">
-          </div>
-      </fieldset>
       <!--
       <fieldset class="fth">
           <div>
@@ -69,12 +75,6 @@ function chkfrm()
           </div>
       </fieldset>
     -->
-      <fieldset class="fot">
-          <div>
-              <label>{Tgl.Lahir}</label>
-              <input name="date_birth" type="text" id="date_birth" value="{LHR}" placeholder="{(Contoh:21-12-1998)}">
-          </div>
-      </fieldset>
 
       <div class="clear-fix"></div>
 

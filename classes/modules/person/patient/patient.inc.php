@@ -1677,7 +1677,7 @@ function sub_print_SOAP($base)/*{{{*/
 		$dataPatient = $returnConsole['response']['data'];
 		$errMsg = $returnConsole['response']['error'];
 		if(count($errMsg) > 0){
-			$pesanError = 'Pengambilan data berhasil, namun terdapat kegagalan saat mengambil data dari beberapa site : <b>'.implode(', ',$errMsg).'</b>.  Data dari site tersebut tidak ditampilkan.';
+			$pesanError = 'Pengambilan data berhasil, namun terdapat kegagalan saat mengambil data dari site berikut : <b>'.implode(', ',$errMsg).'</b>.';
 		}
 
 		$tpl->assign(array(
@@ -1697,44 +1697,48 @@ function sub_print_SOAP($base)/*{{{*/
 			foreach($dataPatient as $row){
 				$sourceRows = '';
 				if (is_array($row['source'])) {
+					$hasPusat = false;
+					$hasThisSite = false;
+					$site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+					foreach ($row['source'] as $s) {
+						if ($s['site'] === 'PUSAT') {
+							$hasPusat = true;
+							break;
+						}
+					}
+					$rm_site = '';
+					$rm_site_formated = '';
+					foreach ($row['source'] as $s) {
+						if($s['site_initial'] === $site_initial && $s['pid_site'] != 'Belum Terdaftar'){
+							$hasThisSite = true;
+							$rm_site = intval(str_replace('-', '', $s['pid_site']));
+							$rm_site_formated = $s['pid_site'];
+							break;
+						}
+					}
+					$rm_pusat = '';
+					$rm_pusat_formated = '';
+					if ($hasPusat) {
+						$rm_pusat = $row['pid'];
+						$rm_pusat_formated = $row['no_rm'];
+					}
+
 					$sources = array();
 					foreach ($row['source'] as $s) {
 						$bgColor = '';
-						if($s['site'] === 'PUSAT'){
+						if($s['site_initial'] === $site_initial){
 							$bgColor = '#9ad0ff94';
 						}
 						$sourceRows .= '<tr style="background-color:'.$bgColor.'">';
 						$sourceRows .= '<td>' . $s['site'] . '</td>';
 						$sourceRows .= '<td>' . $s['pid_site'] . '</td>';
+						$sourceRows .= '<td>' . $s['nik_di_site'] . '</td>';
 						$sourceRows .= '<td>' . $s['nama_di_site'] . '</td>';
+						$sourceRows .= '<td>' . $s['ttl_di_site'] . '</td>';
+						$sourceRows .= '<td>' . $s['alamat_di_site'] . '</td>';
+						$sourceRows .= '<td>' . $s['last_visit'] . '</td>';
 						$sourceRows .= '</tr>';
 					}
-				}
-
-				$hasPusat = false;
-				$hasThisSite = false;
-				$site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
-				foreach ($row['source'] as $s) {
-					if ($s['site'] === 'PUSAT') {
-						$hasPusat = true;
-						break;
-					}
-				}
-				$rm_site = '';
-				$rm_site_formated = '';
-				foreach ($row['source'] as $s) {
-					if($s['site_initial'] === $site_initial){
-						$hasThisSite = true;
-						$rm_site = intval(str_replace('-', '', $s['pid_site']));
-						$rm_site_formated = $s['pid_site'];
-						break;
-					}
-				}
-				$rm_pusat = '';
-				$rm_pusat_formated = '';
-				if ($hasPusat) {
-					$rm_pusat = $row['pid'];
-					$rm_pusat_formated = $row['no_rm'];
 				}
 
 				if(count($dataPatient) == 1 && $hasThisSite)
