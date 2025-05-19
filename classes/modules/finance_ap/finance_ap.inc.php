@@ -25937,7 +25937,17 @@ Order by s.nama_supp
   function sub_list_ap_spk ($base){
     if($_SESSION['userdata']->pid=='1') $base->db->debug = true;  
 
-    $tpl = $base->_get_tpl('list_finance_ap_spk.html');
+    //$tpl = $base->_get_tpl('list_finance_ap_spk.html');
+
+		$is_excel = $this->get_var('is_excel');
+
+        if ($is_excel == 1) {
+            header('content-type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment; filename="Finance_AP_SPK_' . date('Ymd') . '.xls"');
+            $tpl = $base->_get_tpl('list_finance_ap_spk_excel.html');
+        } else {
+            $tpl = $base->_get_tpl('list_finance_ap_spk.html');
+        }
 
     $tpl->defineDynamicBlock('row');
     $startdate = $this->get_var('startdate', date('d-m-Y'));
@@ -26011,7 +26021,7 @@ Order by s.nama_supp
     $QUERY_STRING = $link;  
     $p = new TeraNavbar($base,'row');
     $p->show_page_num = false;
-    if ($this->get_var('xls') == 'yes'){
+    if ($this->get_var('is_excel') == '1'){
       $rs = $base->dbquery($sql); //ngga ada paging
     }else{
       $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
