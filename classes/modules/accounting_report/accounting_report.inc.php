@@ -13243,7 +13243,7 @@ $sql    = "SELECT * FROM (
 
     	$tpl->defineDynamicBlock(array('row', 'search'));
 
-      $xls = $this->get_var('xls');
+      $xls = $this->get_var('xls', '', 'txt');
       if ($xls == 'yes') {
           header('content-type: application/vnd.ms-excel');
           header('Content-Disposition: attachment; filename=Hutang_dokter.xls');
