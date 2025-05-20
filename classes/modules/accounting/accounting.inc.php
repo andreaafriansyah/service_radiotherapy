@@ -23281,6 +23281,7 @@ function ubah(tipe)
       'CHK_INV_BELUM'   => (trim($inv_sudah)=='belum')? "checked='checked'" : "",
       'DISP_FIRM_NAME'  => ($excel == 't') ? "" : "display:none;",
       'VCOAID'          => $combcoaid,
+      'TGL_TERIMA'        => $base->getLang('Tgl. Terima'),
     ));
     
     //if($ifirm_id!='')
@@ -23369,12 +23370,12 @@ function ubah(tipe)
                         SUM(CASE WHEN aa.gttid = 75 THEN aa.credit - aa.debet ELSE 0 END) as diskon_ar,
                         MAX(CASE WHEN aa.gttid IN (63,65) THEN 1 when aa.gttid=21 and aa.gttid_sub_type='105' then 1 ELSE 0 END) as status_ar_manual,
                         (now()-COALESCE(z.bill_date,aa.tgl_manual)) as up,
-                       (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 61 OR DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
-                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
-                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 181 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
-                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 181 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 361 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
-                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 360 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
-                        ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN aa.ifirm_id = -999 THEN 'Manual Jurnal / Petty Cash / Transaksi Lainnya' WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg, v.no_sep
+                       (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 31 OR DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
+                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 31 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 61 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
+                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 91 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
+                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 91 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
+                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
+                        ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg, v.no_sep
                         FROM (
                         SELECT b.regpid, a.gltid, b.gltdid, b.gttid_sub_type,
                             (CASE WHEN (a.gttid = 21 OR a.gttid = 75) THEN b.reff_id ELSE
@@ -23442,7 +23443,8 @@ function ubah(tipe)
                     (CASE WHEN inv.gaaid IS NOT NULL OR ar.status_ar_manual=1 THEN 'SUDAH' ELSE 'BELUM' END) AS ket_inv ,
                     CASE WHEN ar.status_ar_manual=1 THEN ar.invoice_num ELSE inv.invoice_num END AS no_invoice, 
                     COALESCE(inv.tgl_inv,ar.tgl_manual) AS tgl_inv, 
-                    COALESCE(inv.duedate, ar.manual_duedate) AS duedate
+                    COALESCE(inv.duedate, ar.manual_duedate) AS duedate,
+                    inv.tgl_ar AS tanggal_terima
                 FROM (
                     $sqlUtama
                 ) ar
@@ -23458,6 +23460,7 @@ function ubah(tipe)
                       /* untuk kebutuhan cek invoice */
                       select go.bpid,gr.gaaid,gr.coid,gr.invoice_num
                           ,date(gr.mydate) tgl_inv, date(gr.duedate) duedate
+                          , gr.tgl_ar
                       from gl_ar_ap_jo go
                           left join gl_ap_ar gr on (gr.gaaid=go.gaaid)
                       where gr.mytype=101
@@ -23517,10 +23520,10 @@ function ubah(tipe)
           $up2 = $rs->fields['up2'];
           $up3 = $rs->fields['up3'];
         } else {
-          if($up<=60)$up0 = $sisa;
-          elseif($up>60 && $up<121) $up1 = $sisa;
-          elseif($up>=121 && $up<181) $up2 = $sisa;
-          elseif($up>=181 && $up<361) $up3 = $sisa;
+          if($up <= 30) $up0 = $sisa;
+          elseif($up > 30 && $up <= 60) $up1 = $sisa;
+          elseif($up > 60 && $up <= 90) $up2 = $sisa;
+          elseif($up > 90 && $up <= 120) $up3 = $sisa;
           else $up4 = $sisa;
         }
         
@@ -23608,7 +23611,8 @@ function ubah(tipe)
           'VINV_DATE'         => $tgl_inv,
           'VINV_DUEDATE'      => $duedate,
           'VTIPE_PASIEN'      => ($rs->fields['is_inpatient']=='t') ? 'Rawat Inap' : 'Rawat Jalan',
-					'VNO_SEP'      => ($rs->fields['no_sep']),
+					'VNO_SEP'           => ($rs->fields['no_sep']),
+          'VTGL_TERIMA'           => $rs->fields['tanggal_terima'],
         ));
         
         $last_ifirmid = $rs->fields['myifirm_id'];
