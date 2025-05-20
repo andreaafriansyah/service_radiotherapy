@@ -17038,7 +17038,7 @@ $sql    = "SELECT * FROM (
 				e.kode_reg||'#'||e.no_reg AS registration_no, w.no_reg AS reg_induk, p.no_reg AS reg_child, format_rm(e.pid) AS medical_no,
 				COALESCE(NULLIF(e.nama_bebas, ''), g.name_real) AS patientname, c.description AS description_header,
 				ba.coacode AS chart_of_account_code, ba.coaname AS chart_of_account_name, e.kode_reg AS registration_type, d.hdrname AS type_layanan,
-				y.item_group_name AS grup_su, (CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE 'Asuransi' END) AS guarantor_type,
+				y.item_group_name AS grup_su, (CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE ft.type_name END) AS guarantor_type,
 				h.name_formal AS service_unit_regis, z.title AS title_dokter
 			FROM gl_transdetail b
 			LEFT JOIN bill_patient_row a ON b.bprid = a.bprid
@@ -17049,6 +17049,7 @@ $sql    = "SELECT * FROM (
 			LEFT JOIN insurance_firm f ON e.ifirm_id = f.ifirm_id
 			LEFT JOIN person g ON e.pid = g.pid
 			LEFT JOIN department h ON e.current_dept_nr = h.did
+			LEFT JOIN firm_type ft ON f.ftid = ft.ftid
 			LEFT JOIN LATERAL (
 				SELECT (CASE 
 					WHEN a.bphid = 2 THEN (
