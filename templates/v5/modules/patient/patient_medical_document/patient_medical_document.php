@@ -105,6 +105,8 @@
                           WHEN d.edid IS NOT NULL THEN 0
                           ELSE -1
                         END) AS esign_status
+												,  TO_CHAR(a.tanggal, 'DD Month YYYY') as doc_date
+                   			, TO_CHAR(a.tanggal, 'HH24:MI:SS') as doc_time
                     FROM askep_data_list a
                     INNER JOIN askep_list b ON b.alid = a.alid
                     JOIN regpatient c ON (a.regpid = c.regpid)
@@ -159,8 +161,8 @@
 
                 $data[] = array(
                     $rs->fields['adlid'].'|'.$rs->fields['alid'].'|'.$pid.'|'.$regnum.'|'.$regpid.'|'.$rs->fields['is_scan'].'|'.$rs->fields['is_upload'].'|'.$rs->fields['link'].'|'.$rs->fields['link_print'].'|'.$rs->fields['is_form_builder'].'|'.$file_loc.'|'.$rs->fields['is_old_templates'].'|'.$rs->fields['is_final'],
-                    date('F d, Y', strtotime($rs->fields['tanggal'])),
-                   // date('F d, Y | H:i:s', strtotime(str_replace('.', ':', $rs->fields['tanggal']))),
+                    //date('F d, Y', strtotime($rs->fields['tanggal'])),
+                   	$rs->fields['doc_date'].', '.$rs->fields['doc_time'] ,
                     $rs->fields['listname'],
                     $judul_file,
                     ($rs->fields['iform'] == '' ? '-' : $rs->fields['iform']),
