@@ -162,7 +162,7 @@
                 $data[] = array(
                     $rs->fields['adlid'].'|'.$rs->fields['alid'].'|'.$pid.'|'.$regnum.'|'.$regpid.'|'.$rs->fields['is_scan'].'|'.$rs->fields['is_upload'].'|'.$rs->fields['link'].'|'.$rs->fields['link_print'].'|'.$rs->fields['is_form_builder'].'|'.$file_loc.'|'.$rs->fields['is_old_templates'].'|'.$rs->fields['is_final'],
                     //date('F d, Y', strtotime($rs->fields['tanggal'])),
-                   	$rs->fields['doc_date'].', '.$rs->fields['doc_time'] ,
+                   	date('F d, Y', strtotime($rs->fields['tanggal'])).' | '.$rs->fields['doc_time'] ,
                     $rs->fields['listname'],
                     $judul_file,
                     ($rs->fields['iform'] == '' ? '-' : $rs->fields['iform']),
@@ -749,7 +749,7 @@
         function sub_apiCopyDocument(&$base) /*{{{*/
         {
             $adlid = intval($this->get_var('adlid'));
-            $isCancel = $this->get_var('isCancel') === 'true';
+            $isCancel = $this->get_var('isCancel', '', 'txt') === 'true';
         
             if ($adlid != 0) {
                 $sql = "SELECT * FROM askep_data_list WHERE adlid = " . $adlid;
