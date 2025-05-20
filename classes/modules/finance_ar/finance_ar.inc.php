@@ -3061,7 +3061,7 @@ $ok  = $base->dbQuery($sql);
                     GROUP BY i.invoice_num,aa.gltid,aa.trans_date,aa.glcode,aa.reff_id,f.ifirm_name,i.mydate,aa.si_payment,aa.gcode,j.nama_costumer,aa.bank
                    ORDER BY i.mydate";
 		 }else{
-     	$sql = "SELECT aa.gltid, date(aa.trans_date) as tgl_bayar, sum(aa.amount) - k.debet as amount, aa.glcode, aa.reff_id, f.ifirm_name,i.mydate as create_invoice,i.invoice_num,aa.si_payment,
+     	$sql = "SELECT aa.gltid, date(aa.trans_date) as tgl_bayar, sum(aa.amount) - COALESCE(k.debet, 0) as amount, aa.glcode, aa.reff_id, f.ifirm_name,i.mydate as create_invoice,i.invoice_num,aa.si_payment,
                           get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&RSDH=uonsg4p61j5m5d0hktit1c6gb7') as mystat,sum(g.diskon_amount) as diskon,aa.gcode,aa.bank
             FROM (
                         SELECT (CASE WHEN lower(h.detailnote) LIKE lower('%migrasi%') THEN 1 ELSE 0 END) as is_migrasi,g.gltid, DATE(g.trans_date) as trans_date, SUM(h.credit) as amount, g.glcode,
@@ -3084,7 +3084,7 @@ $ok  = $base->dbQuery($sql);
                     LEFT JOIN gl_ar_ap_jo g on aa.reff_gajid = g.gajid
 										LEFT JOIN gl_ar_detail j ON (aa.reff_gajid = j.gadid)
 										LEFT JOIN gl_ap_ar i on (CASE WHEN aa.is_migrasi = 1 THEN j.gaaid ELSE g.gaaid END) = i.gaaid
-										LEFT JOIN gl_transdetail k ON (aa.gltid = k.gltid AND k.credit = 0 AND k.gttid_type = 2)
+										LEFT JOIN gl_transdetail k ON (aa.gltid = k.gltid AND k.credit = 0 AND k.gttid_type = 2 AND k.dccid IS NULL)
                     WHERE 1=1  AND (CASE WHEN '$from' = 'payment_ar' THEN 1 = 1 WHEN '$from' = 'manual_ar' THEN 1=1 ELSE aa.reff_id = $ifirm_id END)
                     AND aa.gltid = '".$gltid."' 
                     GROUP BY i.invoice_num,aa.gltid,aa.trans_date,aa.glcode,aa.reff_id,f.ifirm_name,i.mydate,aa.si_payment,aa.gcode,aa.bank, k.gltdid
