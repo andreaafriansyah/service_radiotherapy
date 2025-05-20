@@ -23374,7 +23374,7 @@ function ubah(tipe)
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 181 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 181 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 361 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 360 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
-                        ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN aa.ifirm_id = -999 THEN 'Manual Jurnal / Petty Cash / Transaksi Lainnya' WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg
+                        ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN aa.ifirm_id = -999 THEN 'Manual Jurnal / Petty Cash / Transaksi Lainnya' WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg, v.no_sep
                         FROM (
                         SELECT b.regpid, a.gltid, b.gltdid, b.gttid_sub_type,
                             (CASE WHEN (a.gttid = 21 OR a.gttid = 75) THEN b.reff_id ELSE
@@ -23409,7 +23409,7 @@ function ubah(tipe)
                     WHERE (DATE(aa.trans_date) <= '".$mydatesql2."')
                         $add_sq
                     GROUP BY myregpid, mybill_date,myifirm_id, mybill_type, mybill_no,z.bpid
-                    ,v.is_inpatient ,norm, name_real, COALESCE(z.bill_date,aa.tgl_manual), aa.invoice_num, aa.tgl_manual, aa.manual_duedate,v.kode_reg,v.no_reg
+                    ,v.is_inpatient ,norm, name_real, COALESCE(z.bill_date,aa.tgl_manual), aa.invoice_num, aa.tgl_manual, aa.manual_duedate,v.kode_reg,v.no_reg, v.no_sep
                     ORDER BY myifirm_id,mybill_date";
 
       if($tipe_laporan==2) //REKAP
@@ -23608,6 +23608,7 @@ function ubah(tipe)
           'VINV_DATE'         => $tgl_inv,
           'VINV_DUEDATE'      => $duedate,
           'VTIPE_PASIEN'      => ($rs->fields['is_inpatient']=='t') ? 'Rawat Inap' : 'Rawat Jalan',
+					'VNO_SEP'      => ($rs->fields['no_sep']),
         ));
         
         $last_ifirmid = $rs->fields['myifirm_id'];
