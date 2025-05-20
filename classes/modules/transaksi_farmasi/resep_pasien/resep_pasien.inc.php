@@ -15079,9 +15079,17 @@ class resep_pasien extends transaksi_farmasi
       $addsql .= " AND a.no_resep LIKE '%".str_replace("'","''",$no_resep)."%'";
     }
 
-    if($tipe_resep == 'udd' || $jns_resep == -1) $addsql .= " AND a.type_data <> '3' AND a.is_nurse IS NOT TRUE";
-    elseif($tipe_resep == 'udd' || $jns_resep == -2) $addsql .= " AND a.type_data <> '3' AND a.is_nurse IS TRUE";
-    elseif($tipe_resep == 'homed') $addsql .= " AND a.type_data = '3' ";
+   // if($tipe_resep == 'udd' || $jns_resep == -1) $addsql .= " AND a.type_data <> '3' AND a.is_nurse IS NOT TRUE";
+   // elseif($tipe_resep == 'udd' || $jns_resep == -2) $addsql .= " AND a.type_data <> '3' AND a.is_nurse IS TRUE";
+   // elseif($tipe_resep == 'homed') $addsql .= " AND a.type_data = '3' ";
+
+	 	if($jns_resep == -1) {
+			$addsql .= " AND a.type_data <> '3' AND a.is_nurse IS NOT TRUE";
+		} elseif($jns_resep == -2) {
+			$addsql .= " AND a.is_nurse IS TRUE";
+		} elseif($tipe_resep == 'udd' || $tipe_resep == 'homed') {
+			$addsql .= " AND a.type_data <> '3'";
+		}
 
     if (!empty($jns_resep) && $jns_resep > 0) {
       $addsql .= " AND a.jns_resep = '$jns_resep'";

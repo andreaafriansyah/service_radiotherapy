@@ -23606,7 +23606,7 @@ function ubah(tipe)
           'VINV_DATE'         => $tgl_inv,
           'VINV_DUEDATE'      => $duedate,
           'VTIPE_PASIEN'      => ($rs->fields['is_inpatient']=='t') ? 'Rawat Inap' : 'Rawat Jalan',
-          'VNO_SEP'      => ($rs->fields['no_sep']),
+					'VNO_SEP'      => ($rs->fields['no_sep']),
         ));
         
         $last_ifirmid = $rs->fields['myifirm_id'];
