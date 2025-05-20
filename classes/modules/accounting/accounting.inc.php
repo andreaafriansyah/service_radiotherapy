@@ -23369,7 +23369,7 @@ function ubah(tipe)
                         SUM(CASE WHEN aa.gttid IN (21) THEN aa.credit - aa.debet ELSE 0 END) as byr_penjamin,
                         SUM(CASE WHEN aa.gttid = 75 THEN aa.credit - aa.debet ELSE 0 END) as diskon_ar,
                         MAX(CASE WHEN aa.gttid IN (63,65) THEN 1 when aa.gttid=21 and aa.gttid_sub_type='105' then 1 ELSE 0 END) as status_ar_manual,
-                        (now()-COALESCE(z.bill_date,aa.tgl_manual)) as up,
+                        ('$mydate2'::date -COALESCE(z.bill_date,aa.tgl_manual)) as up,
                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 31 OR DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 31 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 61 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
                         (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 91 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
