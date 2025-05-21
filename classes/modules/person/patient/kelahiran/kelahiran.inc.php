@@ -1712,7 +1712,7 @@ class kelahiran extends patient
                           FROM person f,regpatient g 
                           WHERE f.pid=g.pid AND g.is_discharged='f' AND g.parent_regpid IS NULL  AND g.is_inpatient='t' AND g.current_bed_nr IS NOT NULL
                         ) d ON d.current_bed_nr=c.hbid AND c.is_booked='t'
-                        WHERE a.hcid=b.hcid AND b.hrid=c.hrid AND a.is_temp_closed='f' AND b.is_temporary_closed='f' AND c.is_del = 'f'
+                        WHERE a.hcid=b.hcid AND b.hrid=c.hrid AND a.is_temp_closed='f' AND b.is_temporary_closed='f' AND c.is_del = 'f' AND b.is_aktif = 't'
                             $addSql
                         ORDER BY c.hrid,c.bed_nr";
                             
