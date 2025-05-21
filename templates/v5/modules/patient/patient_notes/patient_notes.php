@@ -4780,6 +4780,292 @@
       }
     }
 
+    function sub_apiSaveOrderRdt($base)
+    {
+			// if($this->S['userdata']->pid==1)$base->db->debug = true;
+      # validate_token();
+
+      $pid            = $this->get_var('pid');
+      $regpid_parent  = $this->get_var('regpid');
+			$is_inpatient           = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid_parent);
+      $ifirm_id       = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid_parent");
+      $ref_notes      = $this->get_var('ref_notes');
+      $create_id      = $this->S['userdata']->pid;
+      $hcid           = $this->get_patient_default_hcid($base, $regpid_parent);
+      $tester_id      = $this->get_var('tester_id',null);
+	    $fgid     = $this->get_patient_fgid($base, $regpid_parent);
+      $periode  = $this->_get_tanggal_periode_tarif($base,$regpid_parent,'now()');
+
+      $tgl_o = date('Y-m-d H:i:s');
+
+      $class_arr[0] = $hcid;
+      $class_arr[1] = $base->dbGetOne("SELECT a.class_name FROM hotel_class a WHERE a.hcid = $hcid");
+      
+      $doc_id    = $base->dbGetOne("SELECT doctor_id,current_bed_nr FROM regpatient WHERE regpid = $regpid_parent");
+
+      $rsid_arr = $this->get_var('rsids');
+      $citos    = $this->get_var('citos');
+      $ppids    = $this->get_var('ppids');
+
+      $tgl_sampling    = $this->get_var('tgl_sampling');
+      if($tgl_sampling !=''){
+				$tgl_sampling = $tgl_sampling; 
+			} else{
+				$tgl_sampling = date('Y-m-d H:i:s');
+			}
+
+      $tgl_perj_rad    = $this->get_var('tgl_perj_rad');
+			$dari_janji = 'f';
+			$table_ins = 'radio_therapy_order_mst';
+			$table_ins_d = 'radio_therapy_order';
+			$fields = ", tgl_sampling";
+			$values = ", '{$tgl_sampling}'";
+			if ($tgl_perj_rad != '') {
+				$tgl_o = $tgl_perj_rad;
+				$dari_janji = 't';
+				$table_ins = 'radio_therapy_order_mst_perj';
+				$table_ins_d = 'radio_therapy_order_perj';
+        # set data khusus perjanjian
+        if ( $pid )
+        {
+          $pasien = $base->dbQuery("SELECT name_real as nama, date_birth as tgl_lahir, birth_place as tempat_lahir, addr_str1 as alamat,
+							sex, ph_nr1 as telp, mobile_nr1 as hp
+						FROM person WHERE pid = $pid");
+
+          $fields = ", nama_pasien, tgl_lahir_pasien, tempat_lahir_pasien, alamat_pasien, jk_pasien, telp_pasien, hp_pasien, pid_pasien";
+          $values = ", '{$pasien->fields['nama']}', '{$pasien->fields['tgl_lahir']}', '{$pasien->fields['tempat_lahir']}', '{$pasien->fields['alamat']}', '{$pasien->fields['sex']}', '{$pasien->fields['telp']}', '{$pasien->fields['hp']}', {$pid}";
+        }
+			}
+
+      $klinotes = $this->get_var('klinotes','');
+
+      $qtys = $this->get_var('qtys',''); /* fix bug qty rad */
+
+      if($doc_id == '') $doc_id = 'NULL';
+      
+      if( $rsid_arr == "" )
+      {
+        die(json_encode(array('success'=>false, 'msg'=>'Tidak ada parameter radiologi yg dipilih')));
+      }
+      else
+      {
+        foreach($rsid_arr as $k=>$v)
+        {
+
+				  $ok = true;
+					$base->kcfg['soft_error'] = true;
+					$base->db->beginTrans();
+					$ins_failed = 0;
+
+          if($tgl_perj_rad != '') {
+            $vrom = $base->dbGetOne("SELECT NEXTVAL('radio_therapy_order_mst_perj_rtompid_seq')");
+          } else {
+					    $vrom = $base->dbGetOne("SELECT NEXTVAL('radio_therapy_order_mst_rtomid_seq')");
+          }
+					if( $tester_id == '' ){
+						$sql_inst = "INSERT INTO $table_ins(rtomid,tgl_order,regpid,diag_klinik,perujuk_id,no_photo,notes $fields)
+													VALUES ($vrom,'{$tgl_o}',$regpid_parent,'{$ref_notes}',".$doc_id.",$vrom,'$klinotes' $values)";
+					}
+					else{
+						$sql_inst = "INSERT INTO $table_ins(rtomid,tgl_order,regpid,tester_id,diag_klinik,perujuk_id,no_photo,notes $fields)
+													VALUES ($vrom,'{$tgl_o}',$regpid_parent,".$tester_id.",'{$ref_notes}',".$doc_id.",$vrom,'$klinotes' $values)";
+					}
+
+					if($ok) $ok = $base->db->Execute($sql_inst);
+
+					$ins_failed += (!$ok) ? 1 : 0;
+
+						# Ambil romid yang baru di input
+            if($tgl_perj_rad != '') {
+              $romid = $base->dbGetOne("SELECT CURRVAL('radio_therapy_order_mst_perj_rtompid_seq') as maks_romid");
+            } else {
+						$romid = $base->dbGetOne("SELECT CURRVAL('radio_therapy_order_mst_rtomid_seq') as maks_romid");
+            }
+
+						$class_arr[0] = ($class_arr[0]=='NULL') ? 0 : $class_arr[0];
+						$is_notread = 'f';
+
+						$cito = ($citos[$v] == 'true') ? 't' : 'f';
+						$ppid = $ppids[$v]!='' ? $ppids[$v] : 'NULL';
+						$janis_periksa = $base->dbgetone("select jenis_periksa from radio_therapy_setup where rtsid = $v");
+
+						/* fix bug qty rad */
+						if ( $qtys[$v] > 0 )
+						{
+							for ( $i = 1; $i <= $qtys[$v]; $i++ )
+							{
+								if($tester_id=='')
+								{
+									$sql = "INSERT INTO $table_ins_d(
+																				regpid, tgl_order, rtsid, hcid, modify_id, create_id
+																				,rtomid, is_cito, is_notread, ppid) 
+																	VALUES(
+																				'$regpid_parent', '{$tgl_o}', '$v', ".$class_arr[0].", $create_id, $create_id
+																				,$romid, '{$cito}', '$is_notread', $ppid)";
+								}
+								else
+								{
+									$sql = "INSERT INTO $table_ins_d(
+																				regpid,tgl_order,tester_id,rtsid,hcid,modify_id,create_id
+																				,rtomid,is_cito,is_notread, ppid)
+																			VALUES(
+																				'$regpid_parent', '{$tgl_o}', $tester_id, '$v', ".$class_arr[0].", $create_id, $create_id
+																				,$romid, '{$cito}', '$is_notread', $ppid)";
+								}
+
+								if($ok) $ok = $base->db->Execute($sql);
+								else break;
+								$ins_failed += (!$rs) ? 1 : 0;
+							}
+						}
+						else
+						{
+							if($tester_id=='')
+							{
+								$sql = "INSERT INTO $table_ins_d(
+																			regpid, tgl_order, rtsid, hcid, modify_id, create_id
+																			,rtomid, is_cito, is_notread, ppid) 
+																VALUES(
+																			'$regpid_parent', '{$tgl_o}', '$v', ".$class_arr[0].", $create_id, $create_id
+																			,$romid, '{$cito}', '$is_notread', $ppid)";
+							}
+							else
+							{
+								$sql = "INSERT INTO $table_ins_d(
+																			regpid,tgl_order,tester_id,rtsid,hcid,modify_id,create_id
+																			,rtomid,is_cito,is_notread, ppid)
+																		VALUES(
+																			'$regpid_parent', '{$tgl_o}', $tester_id, '$v', ".$class_arr[0].", $create_id, $create_id
+																			,$romid, '{$cito}', '$is_notread', $ppid)";
+							}
+
+							if($ok) $ok = $base->db->Execute($sql);
+							else break;
+							$ins_failed += (!$rs) ? 1 : 0;
+						}
+
+					/* s : myTask : konfirmasi kedatangan penunjang */
+					$inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid_parent");
+					if ( $ifirm_id )
+					{
+						if ( $inp == 't' )
+						{
+							$cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_ranap_firm'"); # ranap asuransi
+						}
+						else
+						{
+							$cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_rajal_firm'"); # rajal asuransi
+						}
+
+						if ( !in_array(strtolower($cek_konfirm), array('t','f')) )
+						{
+							$cek_konfirm = 'f';
+						}
+					}
+					else
+					{
+						if ( $inp == 't' )
+						{
+							$cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_ranap'"); # ranap umum
+						}
+						else
+						{
+							$cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_confirm'"); # rajal umum
+						}
+
+						if ( !in_array(strtolower($cek_konfirm), array('t','f')) )
+						{
+							$cek_konfirm = 't';
+						}
+					}
+
+				$id_group = $base->dbGetOne("SELECT rtgrid FROM radio_therapy_setup WHERE rtsid = $v ");
+				$tipe_group = $base->dbGetOne("SELECT tipe_group FROM radio_therapy_group WHERE rtgrid = $id_group");
+
+				if ($dari_janji != 't') {
+					$q = "SELECT d.tarif_khusus as tarif
+												FROM radio_therapy_tarif d
+												WHERE d.rtsid = ".$v." AND d.hcid = $hcid AND d.fgid = $fgid AND d.periode_start <= '$periode' AND d.is_active IS TRUE
+												ORDER BY d.periode_start DESC LIMIT 1";
+					$harga = $base->dbGetOne($q);
+					$roidnya = $base->dbGetOne("SELECT CURRVAL('radio_therapy_order_rtoid_seq') as maks_roid");
+
+						if($tipe_group == 'CT SCAN' || $tipe_group == 'MRI'){
+							$cek_konfirm = $cek_konfirm;
+						}else{
+						// Menonaktifkan kondisi auto-confirm untuk pasien BPJS
+							if($is_inpatient != 't' && $ifirm_id != ''){
+					
+									$cek_konfirm = 'f';
+							
+						}
+
+						$didnya = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid_parent");
+						if($didnya == 27){
+							$cek_konfirm = 't';
+						}
+
+						if($ok) $ok = $base->dbQuery("UPDATE radio_therapy_order_mst SET is_valid = '".strtolower($cek_konfirm)."' WHERE rtomid = $romid");
+						$data['is_closed'] = ''.strtolower($cek_konfirm).'';
+						/* e : myTask : konfirmasi kedatangan penunjang */
+
+						if(strtolower($cek_konfirm) == 't' && $ifirm_id == 1000){
+								$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
+								$ok = $base->dbQuery("UPDATE bill_patient_row
+														 SET is_dijamin = 't',
+																 is_fix = 0,
+																 --confirm_pid = ".$this->S['userdata']->pid.",
+																 confirm_pid = ".$user_auto.",
+																 confirm_date = NOW()
+														WHERE bphid = 5 AND bill_id = ".$roidnya);
+						}
+
+						# insert into note_patient
+						$data['pid']          = $pid;
+						$data['create_id']    = $data['modify_id'] = $this->S['userdata']->pid;
+						$data['src']          = 'Radiotherapy';
+						$data['description']  = 'Radiotherapy Test Order';
+						$data['regpid']       = $regpid_parent;
+						$data['romid']        = $romid;
+
+						$sql = 'SELECT * FROM note_patient WHERE 1=2';
+						$rs  = $base->db->Execute($sql);
+						$sql = $base->db->getInsertSql($rs, $data);
+						if($ok) $ok = $base->dbQuery($sql);
+					}
+
+
+        }
+        
+          
+        if( !$ok || $base->db->debug )
+        {
+          $base->db->rollBackTrans();
+          die('DEBUG ERROR');
+        } 
+        else
+        {
+          $base->db->commitTrans();
+        }
+
+        $base->kcfg['soft_error'] = false;
+        
+        # return berhasil
+
+        if ( isset($_SESSION['SOAP'][$regpid][$create_id]['planning']['ROMIDS']) )
+        {
+          $_SESSION['SOAP'][$regpid][$create_id]['planning']['ROMIDS'] .= ', ' . $romid;
+        }
+        else
+        {
+          $_SESSION['SOAP'][$regpid][$create_id]['planning']['ROMIDS'] = $romid;
+        }
+
+        die(json_encode(array('success'=>true, 'msg'=>'Order radiologi berhasil disimpan')));
+      }
+    }
+  }
+    
     // jika ada perubahan di function ini, harus update juga di function _insertOrderHemo($base)
     function sub_apiSaveOrderHemo($base)
     {

@@ -26,6 +26,7 @@ var OTLabor = {
 		else 
 			this.getList(_MDL);
 
+			console.log(_MDL);
 
 		this.showBtnAdd();
 	},
@@ -102,6 +103,8 @@ var OTLabor = {
 					if (tab_active == 'liLabor')
 					{
 						insertLabor(false, false, mode);
+					} else if(tab_active == 'liRdt')	{
+						insertRdt(false, false, mode);	
 					}
 					else
 					{
@@ -644,6 +647,8 @@ var OTLabor = {
 
 	ShowFormOrder: function (mdl, idorder)
 	{
+		console.log(mdl);
+
 		$("#myModal").modal({
 			remote: _PATH + '/modules/patient/?cmd=apiGetTpl&filename=patient_order_ot_labor_form&from=ot_labor&mdl='+mdl+'&idorder='+idorder+'&regpid='+_REGPID
 		});
@@ -655,7 +660,7 @@ var OTLabor = {
 	      if ( _ISINPATIENT !== 't' ) {
 	         $('input[id=is_perjanjian]').prop('checked', false);
 	      };
-				checkJanji();
+				//checkJanji();
 	      /* 01092020 */
 	  }, 2500);
     	$('#myModal .modal-dialog').addClass('modal-xl');
@@ -918,6 +923,7 @@ var OTLabor = {
 
 $(document).ready(function ()
 {
+
 	OTLabor.init();
 });
 

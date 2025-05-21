@@ -36018,7 +36018,7 @@ $tpl->assign(array(
 		$dp = new dateparse;
 
 		//echo "<pre>";print_r($this->P);echo "</pre>";
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tdkdid = $this->get_var('did');
 		$from = $this->get_var('from');
@@ -36139,6 +36139,9 @@ $tpl->assign(array(
 				else if($from=='rad'){
 					$tdkname = $base->dbgetone('SELECT jenis_periksa FROM radiologi_setup WHERE rsid = '.$v);
 				}
+				else if($from== 'rdt'){		
+					$tdkname = $base->dbgetone(	'SELECT jenis_periksa FROM radio_therapy_setup WHERE rtsid = '.$v);
+				}
 				else if($from=='hemo'){
 					$tdkname = $base->dbgetone('SELECT tdkname FROM poly_tdk_list WHERE ptiid = '.$v);
 				}
@@ -36210,8 +36213,10 @@ $tpl->assign(array(
 			// }
 		 //    $sqli[] = $base->db->getInsertSQL($rs,$record);
             // my_print_r($ptiid_new.'<br>');
-
+				
             echo "<script language='javascript'>window.opener.insertTindakan('".$ptiid_new."', '".$tdkname."', '".$from."');window.close();</script>";
+						
+			
 		// die("<script language='javascript'>window.opener.insertTindakan('".$ptiid_new."', '".$tdkname."');window.close();</script>");
         }
 		//end cek tarif ==============
@@ -37594,6 +37599,355 @@ $tpl->assign(array(
 					'DISABLE'	=> $disable,
 					'BGCOLOR'	=> $bgcolor,
 					'RSID' 		=> $rs->fields['rsid'],
+					'VHRG' 		=> $vharga,
+					'VCHECKED'	=> $checked,
+					'ALERT'		=> ($alert) ? 'yes' : '',
+				));
+				$tpl3->parseConcatDynamic($vrow[$vrow_no]);
+				$curr_grp = $rs->fields['grp'];
+				$vno++;
+				$rs->moveNext();
+			}
+		}
+
+		$tpl->assign('MAXELEMENT',$count_data);
+		if(($this->is_orderable($base,$regpid)==false && $this->get_var('from')<>'kasir') || $cek_bill > 0)
+		{
+			$tpl->assignDynamic('row','P',"<h1><center><br><br><font color=red>".$this->error_message($base,1)."</font><br><br></center></h1>");
+			$tpl->assign('VDISPLAY','none');
+		}
+		else
+		{
+			$tpl->assignDynamic('row','P',$tpl3->parsedPage());
+		}
+		$this->tpl = $tpl;
+	}/*}}}*/
+
+	    function sub_list_ceklis_radiotherapy($base)/*{{{*/
+	{
+		//if($this->S['userdata']->pid==1)$base->db->debug=true;
+		//die ();
+
+		$from	    = $this->get_var('from');
+		if($from != 'radbebas'){
+			$tpl = $base->_get_tpl('list_ceklis_radiotherapy.html');
+		}else{
+			$tpl = $base->_get_tpl('patient_radio_therapy_inap_radbebas.html');
+		}
+		$tpl->defineDynamicBlock('row');
+		$pid      = $this->get_var('pid');
+		$regpid   = $this->get_var('regpid');
+		$romid    = $this->get_var('romid');
+		$temp_now = $this->get_var('temp_now',0);
+
+		$diagnosa_s = $this->get_var('diagnosa_s');
+		$diagnosa_o = $this->get_var('diagnosa_o');
+		$diagnosa_a = $this->get_var('diagnosa_a');
+		$diagnosa_p = $this->get_var('diagnosa_p');
+		$weight     = $this->get_var('weight');
+		$height_2   = $this->get_var('height_2');
+		$bmi        = $this->get_var('bmi');
+		$bp         = $this->get_var('bp');
+		$pr         = $this->get_var('pr');
+		$c_vr       = $this->get_var('c_vr',0);
+		$textarea_2 = $this->get_var('textarea_2');
+
+		$cek_bill = $base->dbGetone("SELECT COUNT(a.*) from bill_patient a,regpatient b where a.regpid = b.regpid AND b.ifirm_id IS NOT NULL AND a.regpid=".$regpid);
+		if($c_vr==0)
+		{
+			$tpl->assign('VAR_P3',"window.close();");
+		}
+		else
+		{
+			$tpl->assign('VAR_P3',"window.opener['frm_rad'].location.replace('?mod=radiologi_detail_inap_soap&regpid=$regpid&pid=$pid&SID=".MYSID."');window.close();");
+		}
+
+		if($from != 'radbebas'){
+			$ifirm = $base->dbGetOne("SELECT b.ifirm_id FROM person a,regpatient b WHERE b.regpid=$regpid AND a.pid=b.pid");
+		}
+
+		if($from=='kasir'){
+			$kasir_only = '';
+		}else{
+			$kasir_only = 'none';
+		}
+		$sqlcombo = "select b.nama,b.pid
+					FROM doctor_dept a,list_dokter b
+					WHERE (a.did=16 OR a.did = 189) AND b.empid=a.empid AND b.is_dead='f' AND b.is_discharged='f'
+					ORDER BY nama";
+		$rscombo = $base->dbQuery($sqlcombo);
+		$vdokter_pemeriksa = $rscombo->getMenu2('tester_id','',false,false,$size=0, ' id="tester_id" class="textbox"');
+
+		if($regpid)
+		{
+			$hcid = $this->get_patient_default_hcid($base,$regpid);
+			$sqlclass = "select b.class_name,b.hcid
+						FROM hotel_class b
+						WHERE b.is_delete is not true
+						ORDER BY b.class_name";
+			$periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+		}
+		else
+		{
+			$hcid = "0";
+			$sqlclass = "select b.class_name,b.hcid
+					FROM hotel_class b
+					WHERE b.is_delete is not true
+					AND hcid = 0
+					ORDER BY b.class_name";
+			$periode_date = 'now()';
+		}
+
+		$rsclass = $base->dbQuery($sqlclass);
+		$url = "?mod=radiologi_detail_inap_soap_outpatient&temp_now=1&page=rad&regpid=$regpid&pid=$pid&".MYSID;
+
+		$vclass  = $rsclass->getMenu2('hcid',$hcid,false,false,$size=0, ' id="hcid" class="textbox" ');
+
+		if(!$ifirm) $ifirm = "";
+		$upid = 0;
+
+
+		if ($this->get_var('mod')=='radiologi_detail_inap'){
+			$dissx 	= "";
+			$disss  = "";
+		}else{
+			$dissx 	= 'disabled="disabled"';
+			$disss  = "none";
+		}
+
+		$tpl->assign(array(
+			'MYDATE1'		=> '',
+			'DISX'			=> $dissx,
+			'DISS'			=> $disss,
+			'kasir_only' => $kasir_only,
+			'dokter_pemeriksa'  => $base->getLang('Dokter Pemeriksa'),
+			'vdokter_pemeriksa' => $vdokter_pemeriksa,
+
+			'class'		 => $base->getLang('Kelas'),
+			'vclass' 	 => $vclass,
+
+			'ifirm'      => $ifirm,
+			'diagnosa_s' => $diagnosa_s,
+			'diagnosa_o' => $diagnosa_o,
+			'diagnosa_a' => $diagnosa_a,
+			'diagnosa_p' => $diagnosa_p,
+			'bmi'        => $bmi,
+			'bp'         => $bp,
+			'height_2'   => $height_2,
+			'weight'     => $weight,
+			'pr'         => $pr,
+			'textarea_2' => $textarea_2,
+			'regpid'     => $regpid,
+			'pid'        => $pid,
+			'c_vr'       => $c_vr,
+			'temp_now'   => $temp_now,
+			'asalmod'    => $this->get_var('mod'),
+			'SUBTOTAL'   => $base->getLang('SUBTOTAL'),
+			'NAMA_PASIEN'	=> $base->getLang('Pasien'),
+			'VNAMA_PASIEN'     => $this->get_medical_record_id(intval($upid)),
+			'Tambah baru'=> $base->getLang('Simpan Radiologi Order'),
+			'NOCHECK'    => $base->getLang('Tindakan radiologi belum dipilih'),
+			'NOHARGA_ALERT' => $base->getLang('belum memiliki harga sesuai group dan kelasnya.\nSilahkan setting tarifnya terlebih dahulu'),
+			'NOHARGA'       => $base->getLang('belum memiliki harga sesuai group dan kelasnya.\nApakah transaksi akan diteruskan dengan memakai harga standar?'),
+			'NOSTANDAR'     => $base->getLang('belum memiliki harga standar sesuai kelasnya.\nTambah data gagal'),
+		));
+		// ====== END TAMBAHAN
+
+		if($from != 'radbebas')
+		{
+			// BILA romid ada, brarti edit
+			/* INITIALING data from db -------------------------------- */
+			$arr_rsid = array();
+			if($romid!='')
+			{
+				$action = "?mod=radiotherapy_popup&cmd=act_edit_order&rtomid=".$romid."&from=".$this->get_var('from')."&pid=".$pid."&regpid=".$regpid."";
+				$sql = "SELECT * FROM radio_therapy_order WHERE rtomid=".$romid;
+				$rsd = $base->dbQuery($sql);
+				while(!$rsd->EOF)
+				{
+					$arr_rsid[] = $rsd->fields['rtsid'];
+					$rsd->movenext();
+				}
+			}
+			else
+			{
+				$action = "?mod=act_radiotherapy_inap&from=".$this->get_var('from')."&pid=".$pid."&regpid=".$regpid."";
+			}
+			/* --------------------------------------------------------- */
+		}
+
+		//icep 02012014
+        $tester_id = $this->get_var('doctor_id',-1210);
+		$doc_op = $this->get_var('doc_op');
+        $sql_drad = "SELECT a.name_real AS doctor,a.pid
+					 FROM person a
+						 INNER JOIN emp b ON a.pid=b.pid
+						 INNER JOIN doctor_dept c ON b.empid=c.empid
+					 WHERE a.is_doctor='t' AND b.is_discharged='f'
+						   AND a.is_dead='f'
+						   AND c.did IN (SELECT did FROM department WHERE LOWER(dept_code)='rad' OR LOWER(dept_code)='rdt' )
+					 ORDER BY a.name_real";
+		$rs_drad = $base->dbquery($sql_drad);
+		$rs_op = $base->dbquery($sql_drad);
+		$DOC_OP = $rs_op->getMenu2('doc_op',$doc_op,true,false,0,'class="textbox" id="doc_op" style="width:250px" ');
+		$DOC_LIST = $rs_drad->getMenu2('doctor_id',$tester_id,true,false,0,'class="textbox" id="doctor_id" style="width:250px" ');
+		$dok_pengirim = $this->get_var('dok_pengirim',$default_dok_kirim);
+
+
+		$tpl->Assign(array(
+			'VACTION' => $action,
+			'PID'	  => $this->get_var('pid'),
+			'REGPID'  => $this->get_var('regpid'),
+			'FROM'	  => $this->get_var('from'),
+			'VTOTAL'  => 0,
+
+			'Diagnosis_Klinik'		=> $base->getLang('Diagnosis Klinik'),
+			'Catatan_Order'			=> $base->getLang('Catatan Order'),
+			'Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu'=>$base->getLang('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu'),
+			'RADIOLOGI'				=> $base->getLang('radiologi'),
+			'Permintaan_Test_Cito'	=> $base->getLang('Tipe Permintaan Tes Radiologi'),
+			'CITO'					=> $base->getLang('CITO'),
+			'Test_radiologi'		=> $base->getLang('tes radiologi'),
+			'tidak_dijamin_perusahaan/asuransi'=>$base->getLang('tidak dijamin perusahaan/asuransi'),
+			'Ya'					=>	$base->getLang('Ya'),
+			'Tidak'						=>	$base->getLang('Tidak'),
+			'Tambah'					=>	$base->getLang('Order'),
+			'Tutup'						=>	$base->getLang('Tutup'),
+			'Dokter Pemeriksa' =>	$base->getLang('Dokter Pemeriksa'),//icep
+			'CBDOKTER'	=> $DOC_LIST,//icep
+			'CBDOKTEROP'						=> $DOC_OP,
+			'CBDOKTER_KIRIM'	=> $cb_dok_kirim,//isal
+			'MYDATE1'					=> date('d-m-Y'),
+			'vjs'						=> date('H:i'),
+			'MYDATE_SAMPLING'					=> date('d-m-Y'),
+			'vjs_sampling'						=> date('H:i'),
+		));
+
+		/*
+		// untuk tindakan inhealth hanya muncul pada penjamin dengan grup inhealth
+		if ($fgid == 3) $addsql .= " AND LOWER(a.jenis_periksa) LIKE '%(inhealth)%'";
+		else $addsql .= " AND LOWER(a.jenis_periksa) NOT LIKE '%(inhealth)%'";
+		*/
+
+		$sql = "SELECT b.rtgrid, COALESCE(b.rad_group_name,'') as grp, a.rtsid, COALESCE(a.jenis_periksa, '') as jenis_periksa, a.is_reserve,
+						(SELECT s.tarif_khusus
+						 FROM radio_therapy_tarif s where s.rtsid =  a.rtsid and s.fgid=1 and s.hcid=0 AND
+						 		periode_start <= '".$periode_date."' AND s.tarif_khusus >0
+						 ORDER BY periode_start DESC
+						 LIMIT 1) as vharg
+				FROM radio_therapy_setup a, radio_therapy_group b
+				WHERE a.rtgrid = b.rtgrid AND a.is_active = 't' {$addsql}
+				ORDER BY b.no_urut, b.rad_group_name, a.jenis_periksa";
+		$rs = $base->dbquery($sql);
+		if ($rs->EOF)
+		{
+			$tpl->Assign('row','');
+			$this->tpl = $tpl;
+			return;
+		}
+		if($from != 'radbebas'){
+		$tpl3 = $base->_get_tpl('patient_radiotherapy_group2.html');
+		}else{
+		$tpl3 = $base->_get_tpl('patient_radiotherapy_group.html');
+		}
+	    $tpl3->defineDynamicBlock(array('row_1','row_2'));
+
+		// if($regpid !=''){
+		//     $ordered_rsid = $this->check_same_ordered_item($base, $regpid, $prev_time=2);
+		// }
+	  	$regpid = @intval($this->get_var('regpid'));
+		$pid = @intval($this->get_var('pid'));
+
+		$vno = 1;
+		$vrow_no = 0;
+		$vrow = array('row_1','row_2');
+
+		$count_data = $rs->RecordCount();
+		$max_row    = round((@intval($count_data)) / 2 );
+
+		if($rs->EOF)
+		{
+			$tpl->assign(array(
+			'row_1' =>  '',
+			'row_2' =>  '',
+			'row_3' =>  '',
+			));
+		}
+		else
+		{
+
+			while (!$rs->EOF)
+			{
+				if($max_row < $vno)
+				{
+					$vno = 1;
+					$vrow_no++;
+				}
+				if($curr_grp != $rs->fields['grp']){
+					$grp_hidden = '';
+				}else{
+					$grp_hidden = ' none ';
+				}
+				if($rs->fields['is_reserve']=="t")
+				{
+				//Cek apakah dia group radiologi atau bukan
+					$disable="";
+					//$this->myprint_r($this->S['userdata']->group);
+					foreach($this->S['userdata']->group as $k=>$v)
+					{
+						if($v=='43')
+						{
+							$disable="";
+							break;
+						}
+						else
+						{
+							$disable="disabled";
+						}
+					}
+					$bgcolor="#FE9576";
+				}
+				else
+				{
+					$disable="";
+					$bgcolor="#F5F5F5";
+				}
+				$checked = "";
+				if(!empty($arr_rsid))
+				{
+					if(in_array($rs->fields['rsid'],$arr_rsid))
+					{
+						$checked = "checked";
+					}
+				}
+
+				// Alert for ordered item
+				$note = '';
+				$alert = false;
+				if(!empty($ordered_rsid))
+				{
+					if(in_array($rs->fields['rsid'],$ordered_rsid))
+					{
+						$note = '<strong>[<font color="#FF0000">ORDERED</font>]</strong>';
+						$alert = true;
+					}
+				}
+				if($from != 'radbebas'){
+					$vharga = 0;
+				}else{
+					$vharga = $rs->fields['vharg'];
+				}
+				$tpl3->assign('GROUPS',$base->getLang('Nama Pemeriksaan Radiologi'));
+				$val_vrow[$vrow_no] = 1;
+				$tpl3->assignDynamic($vrow[$vrow_no], array(
+					'EXCEPT'	=> $rs->fields['except']!=""?$rs->fields['jenis_periksa']:"",
+					'RADIO'		=> $rs->fields['jenis_periksa'],
+					'grp'		=> '<header>'.$rs->fields['grp'].'</header>.',
+					'grp_hide'	=> $grp_hidden,
+					'NOTE'		=> $note,
+					'DISABLE'	=> $disable,
+					'BGCOLOR'	=> $bgcolor,
+					'RSID' 		=> $rs->fields['rtsid'],
 					'VHRG' 		=> $vharga,
 					'VCHECKED'	=> $checked,
 					'ALERT'		=> ($alert) ? 'yes' : '',

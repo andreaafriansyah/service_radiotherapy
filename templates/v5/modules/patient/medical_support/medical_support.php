@@ -2546,6 +2546,7 @@ while(!$rs->EOF)
         }
 
     }
+    
     function sub_apiCekOrderRad($base) {      
       $pid = $this->get_var('pid');
       $rsid_arr = $this->get_var('rsids');
@@ -2563,6 +2564,27 @@ while(!$rs->EOF)
         }
 
     }
+
+    function sub_apiCekOrderRdt($base) {      
+      $pid = $this->get_var('pid');
+      $rsid_arr = $this->get_var('rsids');
+
+      foreach( $rsid_arr as $k=>$v )
+        { 
+          $janis_periksa = $base->dbgetone("select jenis_periksa from radiologi_setup where rsid = $v");
+          #cek tindakan sebelumnya
+	        $cek_order = $base->dbgetone("select a.regpid from radiologi_order a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.rsid = $v AND date(a.create_time) = date(now())");
+          if($cek_order != ''){
+                        die(json_encode(array('success'=>false, 'msg'=>'Tindakan : '.$janis_periksa.' Sudah Diorder !!','regpid'=>$cek_order)));
+          }else{
+            die(json_encode(array('success'=>true)));
+          }
+        }
+
+    }
+
+
+
     function sub_apiCekOrderHemo($base) {      
       $pid = $this->get_var('pid');
       $ptiid_arr = $this->get_var('ptiid');

@@ -66,7 +66,7 @@
 
   	function sub_apiGetTpl($base)
   	{
-      // $base->db->debug = true;
+       //$base->db->debug = true;
 
       $filename = $this->get_var('filename');
       $from     = $this->get_var('from','soap');
@@ -235,6 +235,12 @@
         $rstype  = $base->dbQuery($sqltype);
         $cb_type_rad =  $rstype->getMenu2('rgrid',$rgrid,true,false,0, ' class="textbox"');
         $tpl->assign('CB_KATRAD', $cb_type_rad);
+
+        $rgrid = $this->get_var('rgrid');
+        $sqltype = "SELECT rad_group_name,rtgrid FROM radio_therapy_group ORDER BY rad_group_name";
+        $rstype  = $base->dbQuery($sqltype);
+        $cb_type_rdt =  $rstype->getMenu2('rgrid',$rgrid,true,false,0, ' class="textbox"');
+        $tpl->assign('CB_KATRDT', $cb_type_rdt);
 
 
       # myTask : penunjang lainnya
@@ -1160,6 +1166,44 @@
             ORDER BY COALESCE(a.rad_group_name,'Undefined') || ' : ' || b.jenis_periksa";
       // $q = "SELECT x.id, x.value FROM ($q) x WHERE COALESCE(x.tarif, 0) > 0 ORDER BY x.value";
        $q = "SELECT x.id, (CASE WHEN x.tarif > 0  THEN x.value ELSE x.value || ' (BELUM ADA TARIF)' END) AS value FROM ($q) x WHERE 1=1 --COALESCE(x.tarif,0) > 0 
+            ORDER BY x.value";
+      $r = $base->db->Execute($q);
+
+      $data = array();
+
+      while( !$r->EOF )
+      {
+        $data[] = $r->fields;
+        $r->moveNext();
+      }
+
+      die(json_encode($data));
+    }
+
+
+    function sub_apiGetParamRdt($base)
+    {
+	    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      $param    = strtolower($this->get_var('param'));
+      $regpid   = @intval($this->get_var('regpid'));
+      $hcid     = $this->get_patient_default_hcid($base, $regpid);
+      $fgid     = $this->get_patient_fgid($base, $regpid);
+      $periode  = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+	    $rgrid = $this->get_var('rgrid');
+      if($rgrid != "") $c = " AND b.rtgrid = '{$rgrid}' ";
+
+      $q = "SELECT b.rtsid as id, COALESCE(a.rad_group_name,'Undefined') || ' : ' || b.jenis_periksa as value
+                  ,(SELECT d.tarif_khusus 
+                    FROM radio_therapy_tarif d 
+                    WHERE d.rtsid = b.rtsid AND d.hcid = $hcid AND d.fgid = $fgid AND d.periode_start <= '$periode' 
+                    ORDER BY d.periode_start DESC LIMIT 1) as tarif,
+                    b.is_kontras
+            FROM radio_therapy_group a
+              INNER JOIN radio_therapy_setup b ON b.rtgrid = a.rtgrid
+            WHERE b.is_active IS TRUE {$c} AND (LOWER(a.rad_group_name) LIKE '%$param%' OR LOWER(b.jenis_periksa) LIKE '%$param%') {$addsql}
+            ORDER BY COALESCE(a.rad_group_name,'Undefined') || ' : ' || b.jenis_periksa";
+      
+      $q = "SELECT x.id, (CASE WHEN x.tarif > 0  THEN x.value ELSE x.value || ' (BELUM ADA TARIF)' END) AS value FROM ($q) x WHERE 1=1 --COALESCE(x.tarif,0) > 0 
             ORDER BY x.value";
       $r = $base->db->Execute($q);
 
@@ -3080,6 +3124,49 @@
       $q = "SELECT d.tarif_khusus as tarif 
                     FROM radiologi_tarif d 
                     WHERE d.rsid = ".$rsid." AND d.hcid = $hcid AND d.fgid = $fgid AND d.periode_start <= '$periode' AND d.is_active IS TRUE 
+                    ORDER BY d.periode_start DESC LIMIT 1";
+      $r = $base->db->Execute($q);
+
+      $data = array();
+
+      if(!$r->EOF){
+
+        while( !$r->EOF )
+        {
+          $data[] = $r->fields;
+          $r->moveNext();
+        }
+
+
+      }else{
+        $data[0]['0'] = 0;
+        $data[0]['tarif'] = 0;
+      }
+
+      if ($this->get_var('q') == '')
+        die(json_encode($data));
+      else //versi lama
+      {
+        foreach ($data as $k=>$v) 
+        {
+          echo $v['tarif'] . "\n";  
+          
+        }
+        exit;
+      }
+    }
+
+    function sub_cek_tarif_rdt($base)
+    {
+      $rsid = $this->get_var('rsid');
+      $regpid = $this->get_var('regpid');
+      $hcid     = $this->get_patient_default_hcid($base, $regpid); # biar baca kondisi juga kalo ada kelas bayi ikut tarif ibu - isal (8 februari 2020)
+      $fgid     = $this->get_patient_fgid($base, $regpid);
+      $periode  = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+
+      $q = "SELECT d.tarif_khusus as tarif 
+                    FROM radio_therapy_tarif d 
+                    WHERE d.rtsid = ".$rsid." AND d.hcid = $hcid AND d.fgid = $fgid AND d.periode_start <= '$periode' 
                     ORDER BY d.periode_start DESC LIMIT 1";
       $r = $base->db->Execute($q);
 

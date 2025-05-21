@@ -1,0 +1,87 @@
+<script type="text/javascript">
+  function hapus_pemeriksaan(jns,rsid,old,msg){
+    var txt;
+    // var pemeriksaan = '{VJNS}';
+    var r = confirm("Anda akan meng"+msg+" Parameter "+jns+"?");
+    if (r == true) {
+      NewWindow('?mod=radiotherapy_setup&cmd=hapus_pemeriksaan&rsid='+rsid+'&old_active='+old+'','hapus_pemeriksaan',1000,610,'yes');
+    } else {
+      return false; 
+    } 
+  }
+</script>
+<div class="general-container">
+
+    <form name="frm_search" action="" method="get" class="forms">
+        <header>{TITLE}</header>
+        <input name="mod" type="hidden" value="{modul}" />
+        <input name="cmd" type="hidden" value="{command}" />
+        <input name="from" type="hidden" value="{from}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="thd">
+                <div>
+                    <label>{Kategori}</label>
+                    {kat}
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>{Cari_Jenis_Pemeriksaan}</label>
+                    <input name="key" type="text" id="key" value="{key}" onkeyup="if(event.keyCode==13) frm_search.submit();" />
+                </div>
+            </fieldset>
+            <fieldset class="thd">
+                <div>
+                    <label>Status</label>
+                    {CBSTATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+             <input class="btn btn-default" type="button" name="add2"  value="{ADD}" onClick="NewWindow('?mod=radiotherapy_no_header&cmd=setup_parameter&{SID}','Radiotherapy','800','650','no');return false;">
+            <input class="btn btn-primary" type="submit" name="cari" value="search">
+        </footer>
+    </form>
+
+    <table width="100%" class="typ1 strp">
+      <thead align="center">
+      	<tr> 
+        <th width="50" >{NO}</th>
+        <th>{Kategori}</th>
+        <th >{JENIS}</th>
+        <th width="103">{Bahan_Kontras}</th>
+        <th align="center">{{Riwayat Terakhir Ubah Tarif}}</th>
+        <th width="143" style="display:none">{TARIF_STD}(Rp.)</th>
+        <th width="250">{FUNGSI}</th>
+        </tr>
+      </thead>
+      <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row1 -->
+            <tr style="background: {CLASSNONACTIVE}" > 
+              <td width="50" align="center">{VNO}</td>
+              <td width="220">{VGROUP}</td>
+              <td >{VJNS}</td>
+              <td width="103" align="center">{VBHN_KON}</td>
+              <td align="center"><b>{VHISTORY_EDIT}</b></td>
+              <td width="143" align="right"  style="display:none">{VTARIF_STD}</td>
+              <td align="center" nowrap="nowrap">
+                <input type="button" class="btn btn-small btn-primary" value="Tarif" onclick="NewWindow('?mod=radiotherapy_no_header&cmd=tarif_khusus_radiotherapy&rsid={RSID}&fgid={FGID}&{SID}','tarif_radiologi',1000,610,'yes');">
+                <input type="button" class="btn btn-small btn-primary" value="Edit" onclick="NewWindow('?mod=radiotherapy_no_header&cmd=setup_parameter&rsid={RSID}&{SID}','edit_radiologi',1000,610,'yes');">
+                <input type="button" class="btn btn-small btn-primary" value="{HAPUS}" onclick="hapus_pemeriksaan('{VJNS}','{RSID}','{OLDACTIVE}','{HAPUS}');">            
+                </td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row1 -->
+            </tbody>
+      <tfoot> 
+      	<tr>
+            <td colspan="7" class="paging">{PREVNEXT}</td>
+        </tr>
+
+      </tfoot>
+    </table>
+    <br />
+   
+
+</div>
+<!-- end list_pemeriksaan -->
+
