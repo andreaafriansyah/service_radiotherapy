@@ -124,7 +124,7 @@ class merge_rm extends rekam_medis
             //tambahan erik ganti sql 21 okt 10
 			$sql = "SELECT a.pid, name_real, sex, addr_str1, COALESCE(ph_nr_ktp,'') as ph_nr_ktp, COALESCE(mobile_nr1,'') as mobile_nr1 
 								, to_char(a.date_birth, 'dd Month YYYY') as tgl_lahir
-								, a.birth_place, a.nat_id_nr, a.status, a.religion,a.email
+								, a.birth_place, a.nat_id_nr, a.status, a.religion,a.email,a.primary_pid
 							FROM person a WHERE a.pid=$pid";
 			$rs = $base->dbQuery($sql);
 			if(!$rs->EOF) {
@@ -149,6 +149,7 @@ class merge_rm extends rekam_medis
 					'status'		=> $rs->fields['status'],
 					'agama'			=> $rs->fields['religion'],
 					'email'			=> $rs->fields['email'],
+					'primary_pid'			=> $rs->fields['primary_pid'],
 					);			
 			} else 
 				$hasil = array('err' => 1, 'message' => $base->getLang('Tidak ada data'));

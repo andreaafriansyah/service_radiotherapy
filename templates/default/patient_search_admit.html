@@ -9,6 +9,26 @@ function chkfrm()
 		return false;	
 	}
 }
+
+$(document).ready(function(){
+    document.getElementById('date_birth').addEventListener('input', function (e) {
+    let value = e.target.value.replace(/\D/g, ''); 
+    if (value.length > 8) value = value.slice(0, 8);
+
+    let formatted = '';
+    if (value.length > 0) {
+        formatted = value.slice(0, 2);
+    }
+    if (value.length >= 3) {
+        formatted += '-' + value.slice(2, 4);
+    }
+    if (value.length >= 5) {
+        formatted += '-' + value.slice(4, 8);
+    }
+
+    e.target.value = formatted;
+    });
+})
 </script>
 
 

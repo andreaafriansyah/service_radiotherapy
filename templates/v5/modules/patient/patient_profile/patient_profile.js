@@ -89,23 +89,25 @@ var PatientProfile = {
    
     $(document).off('click', '#sync_data_konsol').on('click', '#sync_data_konsol', function ()
     {
-      $.ajax({
-        type: "GET",
-        url: 'index.php?mod=konsol_nh&cmd=updateDataPatient&pid_lokal='+_PID+'&pid='+$("#primary_pid").val(),
-        error   : function(req, stat, err){
-            alert('Something wrong while retrieving data');
-            return false;
-        },
-        success: function( data ) {
-          const res = JSON.parse(data)
-          if(res.status=='ok'){
-            alert('Update Data Pasien Berhasil.')
-            window.location.reload()
-          }else{
-            alert('Update Data Pasien Gagal.')
+      if(confirm('Apakah Anda yakin ingin melanjutkan proses ini? Data identitas pasien akan diperbarui sesuai informasi terbaru dari pusat data.')){
+        $.ajax({
+          type: "GET",
+          url: 'index.php?mod=konsol_nh&cmd=updateDataPatient&pid_lokal='+_PID+'&pid='+$("#primary_pid").val(),
+          error   : function(req, stat, err){
+              alert('Something wrong while retrieving data');
+              return false;
+          },
+          success: function( data ) {
+            const res = JSON.parse(data)
+            if(res.status=='ok'){
+              alert('Update Data Pasien Berhasil.')
+              window.location.reload()
+            }else{
+              alert('Update Data Pasien Gagal.')
+            }
           }
-        }
-      });
+        });
+      }
     });
     
     $(document).off('click', '#btn-info-pusat').on('click', '#btn-info-pusat', function ()
@@ -124,10 +126,18 @@ var PatientProfile = {
           let html = ''
           $("#info-list-site").empty()
           list.forEach(row => {
+            const date = new Date(row.tgl_lahir);
+            const options = { day: '2-digit', month: 'short', year: 'numeric' };
+            date_format = isNaN(date.getTime()) ? row.tgl_lahir : date.toLocaleDateString('id-ID', options);
+
             html += ` <tr>
                         <td>${row.site}</td>
                         <td>${row.no_rm}</td>
+                        <td>${row.nik}</td>
                         <td>${row.nama}</td>
+                        <td>${date_format}</td>
+                        <td>${row.alamat}</td>
+                        <td>${row.last_visit}</td>
                       </tr>`
           });
           $("#info-list-site").append(html)
