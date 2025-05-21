@@ -2292,6 +2292,7 @@ WHERE A.did=0";
 				 	$base->getLang('Pasien Perjanjian Fisioterapi') => '?mod=janji_fisio&'. MYSID,
 				 	$base->getLang('Pasien Perjanjian Laboratorium') => '?mod=janji_lab&'. MYSID, # perj_lab
 				 	$base->getLang('Pasien Perjanjian Radiologi') => '?mod=janji_rad&'. MYSID, # perj_lab
+					$base->getLang('Pasien Perjanjian Radiotherapy') => '?mod=janji_rdt&'. MYSID, # perj_lab
 	          	)),
 				$base->getLang('Group appointments schedule') => '?mod=perjanjian_cmd&cmd=perjanjian_grouping&'. MYSID, //cv 281014
 	        )),
@@ -2322,6 +2323,7 @@ WHERE A.did=0";
 				 	$base->getLang('Pasien Perjanjian Fisioterapi') => '?mod=janji_fisio&'. MYSID,
 				 	$base->getLang('Pasien Perjanjian Laboratorium') => '?mod=janji_lab&'. MYSID, # perj_lab
 				 	$base->getLang('Pasien Perjanjian Radiologi') => '?mod=janji_rad&'. MYSID, # perj_lab
+					$base->getLang('Pasien Perjanjian Radiotherapy') => '?mod=janji_rdt&'. MYSID, # perj_lab
 	          	)),
 				$base->getLang('Group appointments schedule') => '?mod=perjanjian_cmd&cmd=perjanjian_grouping&'. MYSID, //cv 281014
 			  	//$base->getLang('Pasien Perjanjian Operasi') => '?mod=janji_operasi&'. MYSID,

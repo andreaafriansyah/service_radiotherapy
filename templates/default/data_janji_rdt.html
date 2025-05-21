@@ -1,0 +1,164 @@
+<!-- START: data_janji_fisio.html -->
+
+<script type="text/javascript">
+    $(document).ready(function ()
+    {
+        $("#legend-toggle").click(function ()
+        {
+            $("#legend").slideToggle();
+        });
+    });
+
+    function cari_registrasi (pid, poid)
+    {
+        NewWindow('?mod=janji_operasi_nh&cmd=regpatient_ok_list&poid='+poid+'&pid='+pid+'&{SID}', 'cari registrasi pasien janji', 800, 500, 'yes');
+    }
+
+    function cancel_janji(pradid)
+    {
+        if(confirm("Anda yakin akan membatalkan perjanjian ini ?"))
+        {
+            $.post("?mod=janji_rad_nh&cmd=cancel_janji",{pradid:pradid},function(data){
+
+                if(data==1)
+                {
+                    alert('Perjanjian Berhasil Dibatalkan');
+                    window.location.reload();
+                }
+                else
+                {
+                    alert('Proses Error');
+                    window.location.reload();
+                }
+            });
+        }
+        else
+        {
+            alert('tas');
+        }
+    }
+</script>
+<div id="legend">
+    <div class="legend-container">
+        <table width="100%" class="pad sml">
+            <tbody>
+                <tr>
+                    <td colspan="4"><strong>Legenda</strong></td>
+                </tr>
+                <tr>
+                    <td width="33.33%"><img src="images/icon/admit.gif" /> Link Registrasi</td>
+                    <td width="33.33%"><img src="images/edit.gif" /> Edit</td>
+                    <td width="33.33%"><img src="images/mark1.gif" /> Hapus</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="general-container">
+    <form name="formcari" method="POST" action="?mod={mod}&cp={from_ok}&cmd=data_janji_rdt&from={VFROM}&{SID}" class="forms">
+        <input type="hidden" name="mod" id="mod" value="{mod}" />
+        <input type="hidden" name="cmd" id="cmd" value="data_janji_rdt" />
+				<input type="hidden" name="xls" id="xls" value=""/>
+
+        <header>
+            <div class="search-toggle">
+                <img src="img/info-symbol.png" id="legend-toggle">
+            </div>
+
+            <img src="img/icons/analyze.png" alt="">&nbsp;{{Perjanjian Radiotherapy}}
+        </header>
+
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label class="float-fix">{{Tanggal}}</label>
+                    <input type="text" name="tgl1" id="tgl1" maxlength="10" readonly="" value="{tgl1}" class="float" style="width: 30%;" />
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')" ></span>
+                    <span class="float" style="width: 20%;text-align: center;">S/D</span>
+                    <input type="text" name="tgl2" id="tgl2" maxlength="10" readonly="" value="{tgl2}" class="float" style="width: 30%;"/>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')" ></span>                    
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Nomor RM}}</label>
+                    <input type="text" name="norm" value="{NORM}" placeholder="Contoh : 00-00-01-23 atau 00000123" />
+                </div>
+            </fieldset>
+
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Nama Pasien}}</label>
+                    <input type="text" name="nama" id="nama" value="{NAMA}" placeholder="Contoh : Adam Hussein" />
+                </div>
+            </fieldset>
+
+            <fieldset class="fth">
+                <div>
+                    <label>{{Status Registrasi}}</label>
+                    {CMBSTAT}
+                </div>
+            </fieldset>
+
+            <fieldset class="thd">
+                <div>
+                    <label>{{Dokter}}</label>
+                    {DOCTOR}
+                </div>
+            </fieldset>
+        </div>
+
+        <footer>
+            <input type="button" name="btnExcel" value="Excel" onclick="document.getElementById('mod').value = 'janji_rdt_nh';document.getElementById('xls').value = 'yes';formcari.submit()" class="btn btn-default" />
+            <input type="submit" name="btnCari" value="{{Cari}}" onclick="document.getElementById('mod').value = 'janji_rdt';document.getElementById('xls').value = '';" class="btn btn-primary" />
+        </footer>
+    </form> 
+
+    <!-- BEGIN DYNAMIC BLOCK: rowlegend -->
+    <!-- END DYNAMIC BLOCK: rowlegend -->
+    <table width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th width='10px'>No.</th>
+                <!--th>{{No Registrasi}}</th-->
+                <th width="75px">{{Tanggal Perjanjian}}</th>
+                <th width="300px">{{Pasien}}</a></th>
+								<th width="100px">{{No.Reg Asal}}</th>
+                <th width="54px">{{No HP}}</th>
+                <!--<th width="24px">Umur</th>-->
+                <th width="70px">{{Sex}}</th>
+                <th>{{Notes}}</th>
+                <th>Parameter</th>
+                <th>{{USER INPUT}}</th>
+                <th width="54px" {VDISP_KASIR}>{{Fungsi}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr style="background-color: {warna}">
+                <td align="center">{VNO}</td>
+                <!--td align="center">{VNOREG}</td-->
+                <td align="center">{VTGL_JANJI}</td>
+                <td>{VLINK}</td>
+								<td>{VNOREG_PASIEN}</td>
+                <td align="center">{VNOHP}</td>
+                <!--<td align="center">{VUMUR}</td>-->
+                <td align="center">{VSEX}</td>
+                <td>{VDIAGNOSA}</td>
+                <td>{VPARAM}</td>
+                <td align="center">{VUSER}</td>
+                <td align="center" {VDISP_KASIR}>{VFUNGSI}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+        <!--tfoot>
+            <tr><td colspan="17" class="paging">{PREVNEXT}</td></tr>
+        </tfoot-->
+    </table>
+    </div>
+
+</div>
+
+<!-- END: data_janji_fisio.html -->
+

@@ -755,9 +755,9 @@ class paket_rawat extends masterdata
   //menampilkan form detail
   function sub_paket_detail($base) /*{{{*/
   {   
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;
+    if($this->S['userdata']->pid==1) $base->db->debug = true;
 
-  	$no_ttid = array(1,2,4,5,7,7.1,8,14.3,14.4,16,24,43); // yang tidak membutuhkan tipe tarif
+  	$no_ttid = array(1,2,4,5,7,7.1,8,14.3,14.4,16,24,43, 53); // yang tidak membutuhkan tipe tarif
 
     $tpl = $base->_get_tpl("paket_rawat_detail.html");
     $tpl2 =& $tpl->defineDynamicBlock("row");
@@ -877,7 +877,7 @@ class paket_rawat extends masterdata
       $sql = "SELECT aa.bphid 
 	  			FROM (select b.bphid::numeric as bphid, no_urut
 					  from bill_patient_header b
-					  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24)
+					  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24, 53)
 					  -- untuk kamar bayi
 					  UNION 
 					  select 7.1 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid =7) as no_urut 
@@ -989,7 +989,7 @@ class paket_rawat extends masterdata
                a.hcid
           from (  select b.bphid::numeric as bphid, no_urut
 				  from bill_patient_header b
-				  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24)
+				  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24, 53)
 				  -- untuk kamar bayi
 				  UNION 
 				  select 7.1 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid =7) as no_urut 
@@ -1014,7 +1014,7 @@ class paket_rawat extends masterdata
 				  UNION
 				  select 14.4 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid =14) as no_urut
 				 ) b left join paket_rawat_detail a on a.bphid = b.bphid and a.prid = ".$sql_prid." and a.hcid = ".$sql_hcid." and a.fgid = ".$sql_fgid."
-          where b.bphid IN(1,2,3,4,5,7,7.1,8,9,10,10.1,10.2,10.3,10.4,11,11.1,12,14,14.1,14.2,14.3,14.4, 16, 43, 42, 48, 24)
+          where b.bphid IN(1,2,3,4,5,7,7.1,8,9,10,10.1,10.2,10.3,10.4,11,11.1,12,14,14.1,14.2,14.3,14.4, 16, 43, 42, 48, 24, 53)
           order by b.no_urut, b.bphid,a.item_text"; 
       $rs = $base->dbquery($sql);
       
@@ -2292,7 +2292,7 @@ class paket_rawat extends masterdata
 	// form menampilkan detail
 	function sub_paket_add_detail ($base)
 	{
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('paket_select_lab.html');
 
@@ -2434,6 +2434,30 @@ class paket_rawat extends masterdata
 			$sql = "SELECT a.rsid, a.jenis_periksa, b.rad_group_name
 					FROM radiologi_setup a, radiologi_group b
 					WHERE a.rgrid = b.rgrid AND (1 = 1 ".$sqlcari." ".$sql_or.")
+					ORDER BY b.rad_group_name, TRIM(a.jenis_periksa)";
+			$is_group = true;
+		}
+
+		if ($bphid == 53)
+		{
+			$sub_name = $base->getLang('Radiotherapy Group');
+			$disp_sub = '';
+			$rtgrid = $this->get_var('rtgrid');
+
+			$sqlcmbsub = "SELECT DISTINCT b.rad_group_name, b.rtgrid
+						  FROM radio_therapy_setup a, radio_therapy_group b
+						  WHERE a.rtgrid = b.rtgrid
+						  ORDER BY b.rad_group_name";
+			$rs_cb = $base->dbQuery($sqlcmbsub);
+			$cmbsub = $rs_cb->GetMenu2('rtgrid', $rtgrid, true, false, 0, 'class="textbox" id="rtgrid"');
+
+			if ($rtgrid != '') $sqlcari .= " AND b.rtgrid = ".$rtgrid;
+			if ($cari != '') $sqlcari .= " AND LOWER(a.jenis_periksa) LIKE '%".strtolower($cari)."%'";
+			if ($rtgrid != '' || $cari != '') $sql_or = " OR a.rtsid IN (".$selected_id.")";
+
+			$sql = "SELECT a.rtsid, a.jenis_periksa, b.rad_group_name
+					FROM radio_therapy_setup a, radio_therapy_group b
+					WHERE a.rtgrid = b.rtgrid AND (1 = 1 ".$sqlcari." ".$sql_or.")
 					ORDER BY b.rad_group_name, TRIM(a.jenis_periksa)";
 			$is_group = true;
 		}

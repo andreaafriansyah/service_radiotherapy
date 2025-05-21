@@ -345,6 +345,35 @@ class Radiotherapy extends Patient
 		$tpl->assign('additem', $add);
 		// looping data tindakan radiologi
 
+
+		$tpl->defineDynamicBlock('rowpaketkunjungan');
+		$sql = "SELECT a.ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
+				FROM paket_pasien_kunjungan a
+						JOIN paket_rawat b ON a.prid = b.prid
+						LEFT JOIN paket_pasien c ON a.ppkid = c.ppkid
+				WHERE a.status = 0 AND a.pid = ".$pid."
+						".$sql_notin."
+				GROUP BY a.ppkid, a.prid, b.paket_nama
+				ORDER BY a.ppkid";
+		//$this->myprint_r($sql);
+		$rspaket = $base->dbquery($sql);
+
+		if($rspaket->EOF)
+			$tpl->assign('rowpaketkunjungan','');
+
+		while(!$rspaket->EOF)
+		{
+			$kunjunganke = $rspaket->fields['kunjunganke'] + 1;
+			$tpl->assignDynamic('rowpaketkunjungan',array(
+				'VPPKID' 		=> $rspaket->fields['ppkid'],
+				'VPAKET' 		=> $rspaket->fields['paket_nama'],
+				'VKUNJUNGAN'	=> $kunjunganke,
+			));
+			$tpl->parseConcatDynamic('rowpaketkunjungan');
+			$rspaket->movenext();
+		}
+		// END - paket kunjungan
+
 		$this->tpl = $tpl;
 	}/*}}}*/
 

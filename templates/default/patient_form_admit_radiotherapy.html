@@ -1094,10 +1094,14 @@ $(document).ready(function() {
           </fieldset>
 
 	  	<fieldset class="fth">
-					<div>
-						<label>{{RADIOTHERAPY KE}}</label>
-						<input type="text" name="radiotherapy_ke" placeholder="0" style="text-align: center;" value="{last_radiotherapy}">
-					</div>
+					
+                  <!-- BEGIN DYNAMIC BLOCK: rowpaketkunjungan --> 
+            <div>
+                <label><input type="checkbox" name="ppkid[]" id="ppkid[]" value="{VPPKID}">
+                    {VPAKET},
+                    {{Kunjungan ke}} :</label> <strong>{VKUNJUNGAN}</strong>
+                </div>
+            <!-- END DYNAMIC BLOCK: rowpaketkunjungan --> 
 				</fieldset>
 
         </div>

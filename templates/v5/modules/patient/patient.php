@@ -135,7 +135,7 @@
       }
       elseif($filename=='patient_order_ot_labor_form')
       {
-        $tpl->defineDynamicBlock(array('dyn_paket_ok','dyn_paket_vk'));        
+        $tpl->defineDynamicBlock(array('dyn_paket_ok','dyn_paket_vk', 'dyn_paket_rdt'));        
       }
 
       $sql_paket = "SELECT b.paket_nama, a.ppid
@@ -195,6 +195,8 @@
           ));
           $tpl->parseConcatDynamic('dyn_paket_rad');
 
+         
+
           // hemo
           $tpl->assignDynamic('dyn_paket_hemo', array(
             'VNAMAPAKET' => $rs_paket->fields['paket_nama'],
@@ -221,6 +223,13 @@
             'BPHID'      => 14,
           ));
           $tpl->parseConcatDynamic('dyn_paket_vk');         
+
+            $tpl->assignDynamic('dyn_paket_rdt', array(
+            'VNAMAPAKET' => $rs_paket->fields['paket_nama'],
+            'PPID'       => $rs_paket->fields['ppid'],
+            'BPHID'      => 53,
+          ));
+          $tpl->parseConcatDynamic('dyn_paket_rdt');
         }
 
         $rs_paket->moveNext();

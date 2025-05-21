@@ -4782,7 +4782,7 @@
 
     function sub_apiSaveOrderRdt($base)
     {
-			// if($this->S['userdata']->pid==1)$base->db->debug = true;
+		 //if($this->S['userdata']->pid==1)$base->db->debug = true;
       # validate_token();
 
       $pid            = $this->get_var('pid');

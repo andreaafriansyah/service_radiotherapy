@@ -347,14 +347,14 @@
 
 								<div style="{DISPPAKET}">
 									<label class="font-xs txt-color-blueLight"><strong>{{Paket}}</strong></label>
-									<!-- BEGIN DYNAMIC BLOCK: dyn_paket_rad -->
+									<!-- BEGIN DYNAMIC BLOCK: dyn_paket_rdt -->
 									<label class="select">
 										<a href=""
 											onclick="NewWindow('index.php?mod=kasir_paket_detail&cmd=patient_package&from=order&regpid={REGPID}&ppid={PPID}&bphid={BPHID}&{SID}','soap_paket','1024','768','yes');return false;">
 											{VNAMAPAKET}
 										</a>
 									</label>
-									<!-- END DYNAMIC BLOCK: dyn_paket_rad -->
+									<!-- END DYNAMIC BLOCK: dyn_paket_rdt -->
 								</div>
 
 
@@ -377,8 +377,7 @@
 									{CBDOK_RAD} <i></i>
 								</label>
 
-								<label class="font-xs txt-color-blueLight"><strong>{{Clinical
-										Diagnosis}}</strong></label>
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
 								<label class="textarea">
 									<textarea name="rad_diagnosa_klinik" id="rad_diagnosa_klinik"></textarea>
 								</label>
@@ -391,6 +390,12 @@
 								<label class="select">
 									<input type="button" class="btn btn-primary" name="list_tindakan"
 										value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;"
+										onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_radiotherapy&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+								</label>
+
+								<label class="select">
+									<input type="button" class="btn btn-primary" name="list_tindakan"
+										value="Paket Radiotherapy" style="margin-top:10px;padding: 5px;"
 										onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_radiotherapy&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
 								</label>
 							</section>

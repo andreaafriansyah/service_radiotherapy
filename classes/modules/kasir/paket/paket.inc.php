@@ -109,7 +109,7 @@ class paket extends kasir
 		
 	function sub_patient_package($base) /*{{{*/
 	{
-		//if($this->S['userdata']->pid==1)$base->db->debug = true;
+		if($this->S['userdata']->pid==1)$base->db->debug = true;
 		$from = $this->get_var('from','pasien');
 		
 		if($from=='order')
@@ -178,7 +178,7 @@ class paket extends kasir
 						g.kode_brg
 				FROM paket_pasien a
 						JOIN paket_rawat b ON a.prid = b.prid
-						JOIN hotel_class f ON a.hcid = f.hcid
+						left JOIN hotel_class f ON a.hcid = f.hcid
 						LEFT JOIN paket_rawat_detail c ON b.prid = c.prid AND c.hcid = ".$default_hcid." AND c.fgid = ".$default_fgid."
 						LEFT JOIN poly_tdk_sub d ON c.ptsid = d.ptsid 
 						LEFT JOIN bill_patient_header e ON c.bphid = e.bphid
