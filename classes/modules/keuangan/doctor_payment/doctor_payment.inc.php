@@ -888,7 +888,7 @@ var $errormsg = "";
       $newhaving = "HAVING (CASE
 					WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
 					ELSE 0
-				END) = 100";
+				END) >= 100";
     }
     elseif ($paypas == 'belum_lunas')
     {
@@ -921,7 +921,7 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN 
-                     100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) else 0 end) != 100";
+                     100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) else 0 end) < 100";
     }
 
     if ($paystat == 'paid')
