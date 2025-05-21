@@ -37446,7 +37446,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$base->dbQuery("set work_mem to '1GB'"); // set work memory
 			}
 
-			//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 			$this->info_rs($base, $tpl);
 
@@ -37486,7 +37486,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					bb.reg_date, cc.class_name, gg.class_name AS kelas_diminta, hh.nama_kelas_jaminan,
 					get_effective_hcid(cc.hcid, bb.regpid) AS effective_hcid, ee.fgid, bb.doctor_id,
 					EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)) AS lama_rawat,
-					SUM(ff.amount + ff.potongan) AS total_billing, bb.referral_registration, hh.response_bpjs
+					SUM(ff.amount + ff.potongan) AS total_billing, bb.referral_registration, hh.response_bpjs,
+					STRING_AGG(DISTINCT (CASE WHEN ff.bphid IN (42,48,5,4) AND ff.input_date > NOW() - INTERVAL '72 hours' THEN ff.description END), E'\n') AS pemeriksaan_penunjang
 				FROM regpatient bb
 				LEFT JOIN v_pbu_class_hrid aa ON bb.regpid = aa.regpid
 					AND aa.start_date::date < '{$start1}'::date AND DATE(aa.exit_date) >= '{$start1}'::date
@@ -37537,7 +37538,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 						WHEN (mm.tgl_kunjungan IS NOT NULL AND mm.tgl_kunjungan > nn.diag_date) OR nn.diag_date IS NULL
 							THEN mm.assesment
 						ELSE nn.assesment
-					END) AS assesment
+					END) AS assesment,
+					STRING_AGG(DISTINCT xc.nama_barang, E'\n') AS terapi
 				FROM (
 					--- SQL 1
 					{$sql1}
@@ -37551,12 +37553,14 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				LEFT JOIN kunjungan_dokter ma ON ma.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND ma.status IS NULL AND mm.kdid < ma.kdid
 				LEFT JOIN ops_diagnosa nn ON nn.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND nn.is_perawat IS FALSE
 				LEFT JOIN ops_diagnosa na ON na.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND na.is_perawat IS FALSE AND nn.odid < na.odid
+				LEFT JOIN transaksi_daily xa ON bbb.regpid = xa.noreg AND xa.type_data = '1'
+				LEFT JOIN transaksi xb ON xa.kode_trans = xb.kode_trans_daily
+				LEFT JOIN transaksi_d xc ON xb.kode_trans = xc.kode_trans
 				GROUP BY bbb.pid, bbb.regpid, bbb.ifirm_id, bbb.mrn, bbb.room_prefix, bbb.nama_pasien,
 					bbb.ifirm_name, bbb.diagnosa, bbb.nama_dokter, bbb.umur, bbb.reg_date,
 					bbb.class_name, bbb.kelas_diminta, bbb.nama_kelas_jaminan, bbb.effective_hcid,
 					bbb.fgid, bbb.doctor_id, bbb.lama_rawat, bbb.total_billing, bbb.referral_registration,
-					mm.kdid, nn.odid,
-					bbb.response_bpjs
+					mm.kdid, nn.odid, bbb.response_bpjs, bbb.pemeriksaan_penunjang
 				HAVING 1=1
 					AND count(ma.kdid) < 1
 					AND count(na.odid) < 1
