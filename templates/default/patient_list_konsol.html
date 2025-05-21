@@ -55,71 +55,81 @@ function viewDataPatient(pid, btn) {
 	);
 }
 
-function useThisData(x,pid,nik,nama,tgl_lahir){
-	$.ajax({
-			url : '?mod=person_cmd&cmd=checkDataPerson',
-			data    : {nik:nik,nama:nama,tgl_lahir:tgl_lahir},
-			success : function(d){
-				var h = JSON.parse(d);
-				if(h.code != '200'){
-					alert('Pasien sudah memiliki Nomor Rekam Medis di Pusat dan data pasien juga tersedia di Rumah Sakit ini. Anda akan diarahkan langsung ke halaman pendaftaran layanan.')
-					window.location.replace('?mod=patient_select&pid='+h.pid+'&cmd=view_detail&is_janji=f&')
-				}else{
-					let primary_pid = $(x).data('pid');
-					let nik = $(x).data('nik');
-					let name = $(x).data('name');
-					let birth = $(x).data('birth');
-						birth = birth.split('-');
-					let bdate = birth[2];
-					let bmonth = birth[1];
-					let byear = birth[0];
-					let addr_ktp = $(x).data('addr_ktp');
-					let birth_place = $(x).data('birthplace');
-					let title = $(x).data('title');
-					let sex = $(x).data('sex');
-					let email = $(x).data('email');
-					let mobile_nr1 = $(x).data('mobile_nr1');
-					let status = $(x).data('status');
-					let zip_code_ktp = $(x).data('zip_code_ktp');
-					if(zip_code_ktp){
-						zip_code_ktp = String(zip_code_ktp).split('-');
-						if (zip_code_ktp.length > 1) {
-							zip_code_ktp = zip_code_ktp[1];
-						} else {
-							zip_code_ktp = zip_code_ktp[0];
-						}
+function useThisData(x,pid,nik,nama,tgl_lahir,pid_site){
+	if(pid_site){
+		if(pid == ''){
+			alert('Pasien sudah memiliki Nomor Rekam Medis di Rumah Sakit ini. Namun belum terdaftar di Pusat, Harap tunggu sebentar data sedang di proses ke Pusat. Setelahnya anda akan diarahkan langsung ke halaman pendaftaran layanan.')
+			$.ajax({
+				url : '?mod=person_cmd&cmd=saveDataKonsol',
+				data    : {pid:pid_site},
+				success : function(d){
+					var h = JSON.parse(d);
+					if(h.code != '200'){
+						alert(h.msg+' Coba lagi nanti. Tapi anda masih di perbolehkan melanjutkan proses registrasi')
+					}else{
+						alert(h.msg+' .Anda akan di alihkan ke halaman pendaftaran layanan.')
 					}
-					let kelurahan_ktp = $(x).data('kelurahan_ktp');
-					let kecamatan_ktp = $(x).data('kecamatan_ktp');
-					let kabupaten_ktp = $(x).data('kabupaten_ktp');
-					let province_ktp = $(x).data('province_ktp');
-
-					let url = '?mod=person_add';
-						url += '&primary_pid='+primary_pid
-						url += '&name_real='+name
-						url += '&nat_idnr='+nik
-						url += '&bdate='+bdate
-						url += '&bmonth='+bmonth
-						url += '&byear='+byear
-						url += '&birth_place='+birth_place
-						url += '&title2='+title
-						url += '&sex='+sex
-						url += '&email='+email
-						url += '&mobile_nr1='+mobile_nr1
-						url += '&status='+status
-						url += '&addr_ktp='+addr_ktp
-						url += '&zip_code_ktp='+zip_code_ktp
-						url += '&kelurahan_ktp='+kelurahan_ktp
-						url += '&kecamatan_ktp='+kecamatan_ktp
-						url += '&kabupaten_ktp='+kabupaten_ktp
-						url += '&province_ktp='+province_ktp
-						url += '&api=t'
-
-					alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.')
-					window.location.replace(url)
+					window.location.replace('?mod=patient_select&pid='+pid_site+'&cmd=view_detail&is_janji=f&')
 				}
+			});
+		}else{
+			alert('Pasien sudah memiliki Nomor Rekam Medis di Rumah Sakit ini. Anda akan diarahkan langsung ke halaman pendaftaran layanan.')
+			window.location.replace('?mod=patient_select&pid='+pid_site+'&cmd=view_detail&is_janji=f&')
+		}
+	}else{
+		let primary_pid = $(x).data('pid');
+		let nik = $(x).data('nik');
+		let name = $(x).data('name');
+		let birth = $(x).data('birth');
+			birth = birth.split('-');
+		let bdate = birth[2];
+		let bmonth = birth[1];
+		let byear = birth[0];
+		let addr_ktp = $(x).data('addr_ktp');
+		let birth_place = $(x).data('birthplace');
+		let title = $(x).data('title');
+		let sex = $(x).data('sex');
+		let email = $(x).data('email');
+		let mobile_nr1 = $(x).data('mobile_nr1');
+		let status = $(x).data('status');
+		let zip_code_ktp = $(x).data('zip_code_ktp');
+		if(zip_code_ktp){
+			zip_code_ktp = String(zip_code_ktp).split('-');
+			if (zip_code_ktp.length > 1) {
+				zip_code_ktp = zip_code_ktp[1];
+			} else {
+				zip_code_ktp = zip_code_ktp[0];
 			}
-		});
+		}
+		let kelurahan_ktp = $(x).data('kelurahan_ktp');
+		let kecamatan_ktp = $(x).data('kecamatan_ktp');
+		let kabupaten_ktp = $(x).data('kabupaten_ktp');
+		let province_ktp = $(x).data('province_ktp');
+
+		let url = '?mod=person_add';
+			url += '&primary_pid='+primary_pid
+			url += '&name_real='+name
+			url += '&nat_idnr='+nik
+			url += '&bdate='+bdate
+			url += '&bmonth='+bmonth
+			url += '&byear='+byear
+			url += '&birth_place='+birth_place
+			url += '&title2='+title
+			url += '&sex='+sex
+			url += '&email='+email
+			url += '&mobile_nr1='+mobile_nr1
+			url += '&status='+status
+			url += '&addr_ktp='+addr_ktp
+			url += '&zip_code_ktp='+zip_code_ktp
+			url += '&kelurahan_ktp='+kelurahan_ktp
+			url += '&kecamatan_ktp='+kecamatan_ktp
+			url += '&kabupaten_ktp='+kabupaten_ktp
+			url += '&province_ktp='+province_ktp
+			url += '&api=t'
+
+		alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.')
+		window.location.replace(url)
+	}
 }
 
 $(document).ready(function () {
@@ -167,7 +177,7 @@ $(document).ready(function () {
 </style>
 <!-- KONSOLIDASI -->
 <div class="general-container" style="display: {disp_konsol};">
-	<div class="alert alert-warning" style="text-align: justify; display: {disp_msg};">
+	<div class="alert alert-warning" style="text-align: justify; display:none;">
 	  <strong><i class="fa fa-info-circle"></i> Informasi : </strong> <span style="margin-top: 2px;">{pesanError}</span>
 	</div>
 	<div class="header">{{ Hasil Pencarian Pasien }}</div>
@@ -208,7 +218,7 @@ $(document).ready(function () {
 							data-kecamatan_ktp="{con_kecamatan_ktp}"
 							data-kabupaten_ktp="{con_kabupaten_ktp}"
 							data-province_ktp="{con_province_ktp}"
-							onclick="useThisData(this,'{con_pid}','{con_nik}','{con_nama}','{con_tgl_lahir}')">
+							onclick="useThisData(this,'{con_pid}','{con_nik}','{con_nama}','{con_tgl_lahir}','{con_pid_site}')">
 						<i class="fas fa-check"></i>
 						Gunakan Data Ini
 					</button>
@@ -221,7 +231,15 @@ $(document).ready(function () {
 			 <tr id="info-patient-{num}" style="display:none;">
 				<td colspan="6">
 					<form class="forms">
-						<header>Informasi Site Pasien</header>
+						<header>
+							Informasi Site Pasien
+							<span style="float: right; color: black;">
+								<input type="text" style="border: none;background: #9ad0ff94;width: 30px; margin-top: -4px; margin-right: 7px;" readonly="" disabled>
+								: Site anda berada
+								<input type="text" style="border: none;background: #ff9a9a94;width: 30px; margin-top: -4px;  margin-right: 7px;margin-left: 7px;" readonly="" disabled>
+								: Data gagal dimuat di site tersebut
+							</span>
+						</header>
 						<table width="100%" class="typ1 strp" style="">
 							<thead>
 								<tr align="center">

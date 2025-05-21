@@ -1693,7 +1693,7 @@ function sub_print_SOAP($base)/*{{{*/
 			));
 
 			$tpl->defineDynamicBlock('row_konsol');
-			$i = 0;
+			$nom = 0;
 			foreach($dataPatient as $row){
 				$sourceRows = '';
 				if (is_array($row['source'])) {
@@ -1701,13 +1701,13 @@ function sub_print_SOAP($base)/*{{{*/
 					$hasThisSite = false;
 					$site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 					foreach ($row['source'] as $s) {
-						if ($s['site'] === 'PUSAT') {
+						if ($s['site'] === 'PUSAT' && $s['pid_site'] != 'Belum Terdaftar') {
 							$hasPusat = true;
 							break;
 						}
 					}
 					$rm_site = '';
-					$rm_site_formated = '';
+					$rm_site_formated = '-';
 					foreach ($row['source'] as $s) {
 						if($s['site_initial'] === $site_initial && $s['pid_site'] != 'Belum Terdaftar'){
 							$hasThisSite = true;
@@ -1717,24 +1717,60 @@ function sub_print_SOAP($base)/*{{{*/
 						}
 					}
 					$rm_pusat = '';
-					$rm_pusat_formated = '';
+					$rm_pusat_formated = '-';
 					if ($hasPusat) {
 						$rm_pusat = $row['pid'];
 						$rm_pusat_formated = $row['no_rm'];
 					}
 
 					$sources = array();
+					$dataSite = $row['source'];
+					
+					foreach ($dataSite as $i => &$rs1) {
+						$rs1['_original_index'] = $i;
+					}
+					unset($rs1);
+
+					
+					usort($dataSite, function ($a, $b) use ($site_initial) {
+						$priorityA = ($a['site_initial'] === 'PUSAT') ? 0 : (($a['site_initial'] === $site_initial) ? 1 : 2);
+						$priorityB = ($b['site_initial'] === 'PUSAT') ? 0 : (($b['site_initial'] === $site_initial) ? 1 : 2);
+
+						if ($priorityA === $priorityB) {
+							return $a['_original_index'] - $b['_original_index'];
+						}
+
+						return $priorityA - $priorityB;
+					});
+
+					foreach ($dataSite as &$rs2) {
+						unset($rs2['_original_index']);
+					}
+					unset($rs2);
+
+					$row['source'] = $dataSite;
 					foreach ($row['source'] as $s) {
 						$bgColor = '';
 						if($s['site_initial'] === $site_initial){
 							$bgColor = '#9ad0ff94';
 						}
+
+						if($s['pid_site'] == 'Gagal Terhubung'){
+							$bgColor = '#ff9a9a94';
+						}
+
+						if($s['ttl_di_site'] == 'Belum Terdaftar' || $s['ttl_di_site'] == 'Gagal Terhubung'){
+							$date_format = $s['ttl_di_site'];
+						}else{
+							$date_format = date('d M Y',strtotime($s['ttl_di_site']));
+						}
+
 						$sourceRows .= '<tr style="background-color:'.$bgColor.'">';
 						$sourceRows .= '<td>' . $s['site'] . '</td>';
 						$sourceRows .= '<td>' . $s['pid_site'] . '</td>';
 						$sourceRows .= '<td>' . $s['nik_di_site'] . '</td>';
 						$sourceRows .= '<td>' . $s['nama_di_site'] . '</td>';
-						$sourceRows .= '<td>' . $s['ttl_di_site'] . '</td>';
+						$sourceRows .= '<td>' . $date_format . '</td>';
 						$sourceRows .= '<td>' . $s['alamat_di_site'] . '</td>';
 						$sourceRows .= '<td>' . $s['last_visit'] . '</td>';
 						$sourceRows .= '</tr>';
@@ -1828,16 +1864,17 @@ function sub_print_SOAP($base)/*{{{*/
 
 
 				$tpl->assignDynamic('row_konsol', array(
-					'num'	=> $i++,
+					'num'	=> $nom++,
 					'con_rm' => $rm_pusat_formated,
 					'con_rm_site' => $rm_site_formated,
-					'con_nik' => $row['nat_id_nr'],
+					'con_nik' => $row['nat_id_nr'] ? $row['nat_id_nr'] : '-',
 					'con_nama' => $row['name_real'],
 					'con_site' => $sourceRows,
 					'con_tgl_lahir' => $row['date_birth'],
 					'con_tgl_lahir2' => date('d M Y',strtotime($row['date_birth'])),
 					'con_pid' => $rm_pusat,
-					'con_alamat' => $row['addr_ktp'],
+					'con_pid_site' => $rm_site,
+					'con_alamat' => $row['addr_str1'] ? $row['addr_str1'] : $row['addr_ktp'],
 					'con_tempat_lahir' => $row['birth_place'],
 					'con_title' => $row['title'],
 					'con_sex' => $row['sex'],
