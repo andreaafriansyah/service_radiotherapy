@@ -37011,7 +37011,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
             if ($jumhar > 28) $week[5] = ['29', $jumhar];
 
             $addselect = "DATE_PART('DAY', a.reg_date) AS day,";
-            $addwhere = "AND date(a.reg_date) BETWEEN date('$etgl') AND date('$stgl')";
+					  $addwhere = "AND DATE_PART('YEAR', a.reg_date) = $y AND DATE_PART('MONTH', a.reg_date) BETWEEN $smonth_year1 AND $emonth_year2";
             $addgroup = ", day";
 
             $bmonth_year = $monthname[$smonth_year1];
@@ -37028,7 +37028,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
             $week[4] = ['Q4', '12'];
 
             $addselect = "DATE_PART('YEAR', a.reg_date) AS year,";
-            $addwhere = "AND DATE_PART('YEAR', a.reg_date) BETWEEN $bmonth_year AND $emonth_year";
+					  $addwhere = "AND DATE_PART('YEAR', a.reg_date) BETWEEN $bmonth_year AND $emonth_year";
             $addgroup = ", year";
         }
 
