@@ -3723,12 +3723,16 @@ if ($this->S['userdata']->pid == 1) {
 					$sql = "SELECT * FROM cancel_payment WHERE 1 = 2";
 					$rs  = $base->dbQuery($sql);
 					$deposit = 0;
+					$deposit_paket = 0;
 
 					while (!$rs_bill->EOF)
 					{
 						// cek deposit
-						if ($rs_bill->fields['pay_type'] == 5)
+						if ($rs_bill->fields['pay_type'] == 5) {
 							$deposit += $rs_bill->fields['amount'];
+						} else if ($rs_bill->fields['pay_type'] == 12) {
+							$deposit_paket += $rs_bill->fields['amount'];
+						}
 
 						$rec['pay_date']  = $rs_bill->fields['pay_date'];
 						$rec['amount']    = $rs_bill->fields['amount'];
@@ -3750,11 +3754,16 @@ if ($this->S['userdata']->pid == 1) {
 					}
 
 					// kalau ada pembayaran dari deposit harus di balikin dulu ke pasien nya
-					if ($deposit > 0)
+					if ($deposit > 0) {
 						$sqli[] = "UPDATE person SET deposit = deposit + ".$deposit." WHERE pid =".$pid;
+					} elseif ($deposit_paket > 0) {
+						$sqli[] = "UPDATE person SET deposit_paket = deposit_paket + ".$deposit_paket." WHERE pid =".$pid;
+					}
 
 					$sqli[] = 'DELETE FROM bill_patient_payment WHERE bpid ='.$bpid;
 					$sqli[] = "UPDATE bill_patient SET is_closed = 'f' WHERE bpid =".$bpid;
+
+
 
 					if (!empty($sqli))
 					{
@@ -4015,6 +4024,17 @@ if ($this->S['userdata']->pid == 1) {
 			$rs_cc->moveNext();
 		}
 		$rs_cc=$base->dbquery($sql);
+
+	//B::Deposit Paket
+	$deposit_paket = $base->dbGetOne("SELECT deposit_paket FROM person WHERE pid = $pid");
+	$bayar_deposit_paket = $hutang - $deposit;
+
+	$tpl->assign(array(
+		'VSISADEPOSITPAKET' => $this->format_money($base, $deposit_paket),
+		'VBAYARDEPOSITPAKET' => $this->format_money($base, $bayar_deposit_paket),
+	));
+	//E::Deposit Paket
+
 
     // multi penjamin
     $ins_pay_type = $base->dbGetOne("SELECT ins_pay_type FROM regpatient WHERE regpid = ".$regpid); 
@@ -4992,7 +5012,7 @@ if ($this->S['userdata']->pid == 1) {
   /** act bayar tagihan */
   function sub_act_add_payment($base)/*{{{*/
   {
-	//	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
+	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true; 
 
     $tpl  = $base->_get_tpl('bill_pasien_printout.html');
     $tpls = $base->_get_tpl('bill_pasien_kwitansi.html');
@@ -5005,7 +5025,7 @@ if ($this->S['userdata']->pid == 1) {
     $bpid   = $this->get_var('bpid');
     $paid_by = @trim($this->P['paid_by']);
     $notes = $this->get_var('notes');
-		$pembulatan_akhir = $this->get_var('pembulatan_akhir',0);
+	$pembulatan_akhir = $this->get_var('pembulatan_akhir',0);
     $use_pembulatan = $this->get_var('use_pembulatan');
 	
     $nomenu = ($this->get_var('from')=='apotek')?'_nomenu':'';  
@@ -5080,6 +5100,10 @@ if ($this->S['userdata']->pid == 1) {
   	#echo '2 : '.$sisa.'<br>';
   	$sisa	 = $this->_numround($base, intval($rs->fields['total_bill'])) - intval($rs->fields['total_payment']);
   	#echo '3 : '.$rs->fields['total_bill'].' - '.$rs->fields['total_payment'].'<br>';
+
+	//DPAKET
+	$bayar_deposit_paket = $this->get_var('bayar_deposit_paket');
+    if($bayar_deposit_paket=='') $bayar_deposit_paket = 0;
 
     // batal kalau bill sudah di tutup
     if($rs->fields['is_closed']=='t')
@@ -5219,7 +5243,7 @@ if ($this->S['userdata']->pid == 1) {
     {
         /* type_diskon */
         
-					if (($deposit > $sisa || $deposit < $sisa) and (($promo_amount + $bayar + $cheque + $transfer + $transfer_dr + $diskon) == 0)) //kembalikan uang pasien, tidak ada komponen cash 
+					if (($deposit > $sisa || $deposit < $sisa) and (($promo_amount + $bayar + $cheque + $transfer + $transfer_dr + $diskon + $bayar_deposit_paket) == 0)) //kembalikan uang pasien, tidak ada komponen cash 
       // if (($deposit > $sisa) and (($promo_amount + $bayar + $cheque + $transfer + $transfer_dr + $diskon) == 0)) //kembalikan uang pasien, tidak ada komponen cash 
       {
         if($ifirm_id!='' && $asuransi>0) //dijamin sejumlah uang, harus di kurangi jumlah sisanya nya
@@ -5248,7 +5272,7 @@ if ($this->S['userdata']->pid == 1) {
         }
         
       }
-      elseif (($promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet) >= $sisa) //ada komponen cash/cheque/asuransi/transfer /* type_diskon */
+      elseif (($promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet + $bayar_deposit_paket) >= $sisa) //ada komponen cash/cheque/asuransi/transfer /* type_diskon */
       {				
         // echo "test : (".$deposit." > ".$sisa." || ".$deposit." < ".$sisa." ) AND (".$promo_amount." + ".$bayar." + ".$cheque." + ".$transfer." + ".$transfer_dr." + ".$diskon;
         // echo "test : (".$promo_amount." + ".$deposit." + ".$bayar." + ".$cheque." + ".$asuransi." + ".$transfer." + ".$transfer_dr." + ".$diskon.") >= ".$sisa;
@@ -5272,7 +5296,7 @@ if ($this->S['userdata']->pid == 1) {
 				
         $lunas        = true;
         $bill_deposit = $deposit;
-        $bill_cash    = $sisa - $deposit - $cheque - $asuransi - $transfer - $transfer_dr - $diskon  + $pembulatan_akhir; /* type_diskon */
+        $bill_cash    = $sisa - $deposit - $cheque - $asuransi - $transfer - $transfer_dr - $diskon - $bayar_deposit_paket  + $pembulatan_akhir; /* type_diskon */
         $jmlbayar     = $sisa;
       }
       elseif ($deposit == $sisa) //tidak ada komponen cash
@@ -5284,7 +5308,7 @@ if ($this->S['userdata']->pid == 1) {
       else //masih hutang
       {
 			#echo $deposit . ' + ' . $bayar . ' + ' . $cheque . ' + ' . $asuransi . ' + ' . $transfer . ' + ' . $transfer_dr . ') >=' . $sisa;
-			$jmlbayar     	= $promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon; /* type_diskon */
+			$jmlbayar     	= $promo_amount + $deposit + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $bayar_deposit_paket; /* type_diskon */
 			$bill_cash    	= $bayar;
 			$bill_deposit 	= $deposit;
       }
@@ -5294,17 +5318,17 @@ if ($this->S['userdata']->pid == 1) {
 			
 			//echo ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $pembulatan_akhir)." | ".$sisa;
 //			echo ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet)." | ".$sisa;
-      if ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet >= $sisa) //lunas /* type_diskon */
+      if ($promo_amount + $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $nilai_bulet + $bayar_deposit_paket >= $sisa) //lunas /* type_diskon */
       {
         $lunas        = true;
         ///$bill_cash    = $sisa;
-        $bill_cash    = $sisa - $cheque - $asuransi - $transfer - $transfer_dr - $diskon + $pembulatan_akhir; /* type_diskon */
+        $bill_cash    = $sisa - $cheque - $asuransi - $transfer - $transfer_dr - $diskon - $bayar_deposit_paket + $pembulatan_akhir ; /* type_diskon */
         $jmlbayar     = $sisa;
       }
       else //masih hutang
       {
         //$jmlbayar  = $bayar;
-        $jmlbayar  = $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon; /* type_diskon */
+        $jmlbayar  = $bayar + $cheque + $asuransi + $transfer + $transfer_dr + $diskon + $bayar_deposit_paket; /* type_diskon */
         $bill_cash = $bayar;
         //$bill_cash = $jmlbayar;
       }
@@ -5322,6 +5346,35 @@ if ($this->S['userdata']->pid == 1) {
 	$datepay = 'now()';
 		
 	//die($deposit .' > 0 || '.$bill_cash .' > 0 || ('.$cc_bill.') &&( '.$cheque.' > 0) || '.$ifirm_id.' !=\'\' && '. $asuransi. ' > 0');
+	
+	
+			// Insert payment record untuk deposit paket
+		if ($bayar_deposit_paket > 0 ) {
+			$gmtid_deposit_paket = $base->dbGetOne("SELECT gmtid FROM system_gmt WHERE keyname='pp_dari_um_paket'");
+			$record_paket = array(
+				'gmtid'        => $gmtid_deposit_paket,
+				'bpid'         => $bpid,
+				'pay_date'     => $datepay,
+				'amount'       => $bayar_deposit_paket,
+				'src'          => 'kasir',
+				'pay_type'     => 12, //harcode untuk pembayaran uang muka paket
+				'depo_amount'  => $bayar_deposit_paket,
+				'description'  => 'Penggunaan Deposit Paket',
+				'modify_id'    => $myid,
+				'create_id'    => $myid,
+				'paid_by'      => $paid_by,
+				'amount_round' => $this->_numround($base, $bayar_deposit_paket),
+			);
+			$sql_pay = $base->db->getInsertSQL($rs,$record_paket);
+			$sqls[] = $sql_pay;
+		}
+
+		// Update deposit paket
+		if ($bayar_deposit_paket > 0) {
+			$sqls[] = "UPDATE person SET deposit_paket = deposit_paket - $bayar_deposit_paket WHERE pid='$pid'";
+			$sqls[] = "UPDATE bill_patient_deposit SET modify_time=NOW(),modify_id='$myid' WHERE pid='$pid'";
+		}
+		//E: Deposit Paket
 	
 	// cek pembayaran dengan voucher promo
     if ($promo_amount > 0)
