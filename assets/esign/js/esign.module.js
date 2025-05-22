@@ -535,4 +535,71 @@ var EsignModule = {
 		return { success, message };
 	},
 	// medical support
+
+	DeleteEsignDocument: async function () {
+		let data = $(this).data();
+
+		let is_confirm = await Swal.fire({
+			title: 'Peringatan',
+			text: 'Apakah anda yakin akan menghapus dokumen E-Sign ini?',
+			showConfirmButton: true,
+			confirmButtonText: 'Ya',
+			showCancelButton: true,
+			cancelButtonText: 'Tidak',
+		});
+		if (!is_confirm.isConfirmed) {
+			return false;
+		}
+
+		let { success, message } = await EsignModule.DeleteEsignDocumentAct(data.esignSource, data.esignReffId);
+		debugger;
+
+		Swal.close();
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message || '',
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 2000,
+		}).then(function () {
+			if (success) window.location.reload();
+		});
+
+		console.log('END : RequestEsignSubmit');
+		return;
+	},
+
+	DeleteEsignDocumentAct: async function (source, reff_id) {
+		console.log('START : DeleteEsignDocumentAct');
+		Swal.fire ({
+			title: 'Deleting E-Sign',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+		let success, message;
+		try {
+			await $.ajax({
+				method: 'post',
+				url: 'index.php?mod=e_sign_nh&cmd=apiDeleteEsignDocument',
+				data: { source, reff_id },
+				dataType: 'json',
+				success: function (data) {
+					success = true;
+					message = 'Delete E-Sign berhasil dilakukan!';
+				},
+				error: function (xhr) {
+					message = xhr.responseText;
+				},
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data';
+		}
+
+		console.log('END : DeleteEsignDocumentAct');
+		return { success, message };
+	},
 };
