@@ -21,6 +21,9 @@ var EsignModule = {
 			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
 			{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
 		],
+		'patient_bill_kasir': [
+			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
+		],
 	},
 	SwalModule: [ 'laboratorium', 'radiologi', 'kasir' ],
 
@@ -36,7 +39,7 @@ var EsignModule = {
 		let signer_id = $(this).siblings('#signer_id').val();
 		let signer_name_real = $(this).siblings('#signer_name_real').val();
 		let sign_url = $(this).siblings('#sign_url').val();
-		if ($('[name="user_id"]').val() != signer_id) {
+		if (($('[name="user_id"]').val() || parseInt($('.user-id-esign').text())) != signer_id) {
 			const { value: otp } = await Swal.fire({
 				icon: "info",
 				title: 'Anda tidak memiliki Akses untuk '+signer_name_real+'\nSilahkan Input OTP yang Bersangkutan Hari ini',
@@ -341,7 +344,10 @@ var EsignModule = {
 			opt.attr('data-person-type', value.person_type);
 			signerOption.append(opt);
 		});
-		EsignModule.mstEsign[(source.includes('patient_bill') ? 'patient_bill' : source)].forEach(function (src, i) {
+		let sourceMst = source;
+		if (source.includes('patient_bill_kasir')) sourceMst = 'patient_bill_kasir';
+		else if (source.includes('patient_bill')) sourceMst = 'patient_bill';
+		EsignModule.mstEsign[sourceMst].forEach(function (src, i) {
 			let row = $(tplRow);
 			let option = signerOption.clone();
 

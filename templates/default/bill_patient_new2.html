@@ -878,16 +878,18 @@ a.badge:hover {
         <table width="100%" class="pad">
             <tbody>
                 <tr>
-                    <td width="50%" align="center">{{Penerima}}</td>
+                    <td width="50%" align="center"><div {HIDE_PRIVY_EXCLUDE_PASIEN_BILLING}>{{Penerima}}</div></td>
                     <td width="50%" align="center">{RS_NAME_LONG}</td>
                 </tr>
                 <tr>
                     <td align="center">
-                        <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
-                          <div class="teraesign-placeholder-2">[[TTD:{VREFF_ID}:PENERIMA]]</div>
-                        </div>
-                        <label {DISP_PRINT}><span class="esign-signer" style="white-space: nowrap!important">{VSIGNATURE_1_NAME_REAL}</span></label>
-                        <label {DISP_NO_PRINT}>(<span class="ttd"></span>)</label>
+												<div {HIDE_PRIVY_EXCLUDE_PASIEN_BILLING}>
+													<div style="display: flex; height: 100px; justify-content: center; align-items: center;">
+														<div class="teraesign-placeholder-2">[[TTD:{VREFF_ID}:PENERIMA]]</div>
+													</div>
+													<label {DISP_PRINT}><span class="esign-signer" style="white-space: nowrap!important">{VSIGNATURE_1_NAME_REAL}</span></label>
+													<label {DISP_NO_PRINT}>(<span class="ttd"></span>)</label>
+												</div>
                     </td>
                     <td align="center">
                         <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
@@ -975,6 +977,7 @@ a.badge:hover {
 </style>-->
 
     <div hidden class="data-esign">{VDATA_ESIGN}</div>
+    <div hidden class="user-id-esign">{VUSERID_ESIGN}</div>
 
     <template id="tplEsignActions">
       <div>

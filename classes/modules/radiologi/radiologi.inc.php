@@ -6878,6 +6878,10 @@ class radiologi extends modules
         $no++;
       }
 
+			$tpl->assign(array(
+				'VUSERID_ESIGN' => $this->S['userdata']->pid,
+			));
+
       $this->tpl = $tpl;
 		}/*}}}*/
 
