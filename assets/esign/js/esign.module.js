@@ -17,6 +17,9 @@ var EsignModule = {
 			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
 			{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
 		],
+		'kwitansi_kasir': [
+			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
+		],
 		'patient_bill': [
 			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
 			{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
