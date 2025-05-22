@@ -430,7 +430,7 @@ a.badge:hover {
           <span {DISP_NO_PRINT} style="white-space: nowrap!important">({VLOGIN})</span> <br>
           <span style="white-space: nowrap!important">{{Tanggal Cetak}} : {VNOW}</span>
         </div>
-        <div style="text-align: center; margin: 0 80px; margin-bottom: 10px; font-size: .7em; float:right; width:200px;">
+        <div style="text-align: center; margin: 0 80px; margin-bottom: 10px; font-size: .7em; float:right; width:200px;" {HIDE_PRIVY_EXCLUDE_PASIEN_KWITANSI}>
           <span style="white-space: nowrap!important"><br><br>Penerima</span>
           <div style="display: flex; height: 100px; justify-content: center; align-items: center;">
             <div class="teraesign-placeholder-2">[[TTD:{VREFF_ID}:PENERIMA]]</div>
@@ -443,6 +443,7 @@ a.badge:hover {
 </div>
 
 <div hidden class="data-esign">{VDATA_ESIGN}</div>
+<div hidden class="user-id-esign">{VUSERID_ESIGN}</div>
 
 <template id="tplEsignActions">
   <div>

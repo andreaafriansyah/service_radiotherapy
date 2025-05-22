@@ -9763,6 +9763,11 @@ if ($this->S['userdata']->pid == 1) {
 		$regpid = @intval($this->get_var('regpid'));		
 		$pay_date = $this->get_var('pay_date');
 
+    // B: E-Sign
+		$privy_exclude_pasien_kwitansi = ($is_inpatient == 't') ? 'privy_exclude_pasien_kwitansi_op' : 'privy_exclude_pasien_kwitansi_ip';
+		$privy_exclude_pasien_kwitansi = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$privy_exclude_pasien_kwitansi}'") == 't' ? '_kasir' : '';
+		$source_esign = "kwitansi{$privy_exclude_pasien_kwitansi}";
+    // E: E-Sign
     $addJOIN = $addSELECT = $addGROUP = "";
     if ($all == 't'){
       $addx = " b.regpid='$regpid'";
@@ -9776,7 +9781,7 @@ if ($this->S['userdata']->pid == 1) {
             WHEN ax.edid IS NOT NULL THEN 0
             ELSE -1
           END) AS esign_status";
-      $addJOIN .= "LEFT JOIN esign_document ax ON b.bpid = ax.reff_id AND ax.source = 'kwitansi'
+      $addJOIN .= "LEFT JOIN esign_document ax ON b.bpid = ax.reff_id AND ax.source = '{$source_esign}'
         LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
         LEFT JOIN person az ON ay.pid = az.pid";
       $addGROUP .= ", b.bpid, a.regpid, c.pid, f.did, ax.edid";
@@ -9823,6 +9828,7 @@ if ($this->S['userdata']->pid == 1) {
     loadClass('modules.e_sign');
     $e_s = new e_sign($base, '_dummy');
     $tpl->assign(array(
+      'VUSERID_ESIGN' => $this->S['userdata']->pid,
       'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
       'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
       'VREFF_ID' => $rs->fields['bpid'],
@@ -9830,6 +9836,7 @@ if ($this->S['userdata']->pid == 1) {
       'RANDOM_ID' => uniqid('',true),
       'DISP_PRINT' => $esign_print == 't' ? '' : 'hidden',
       'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
+      'HIDE_PRIVY_EXCLUDE_PASIEN_KWITANSI' => $privy_exclude_pasien_kwitansi == '_kasir' ? 'hidden' : '',
     ));
 
     $signature = $this->get_var('signature', array(), 'txt');
