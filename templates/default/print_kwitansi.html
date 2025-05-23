@@ -237,9 +237,9 @@ a.badge:hover {
         if (esignStatus < 0) {
           show = ['btnEsignRequest'];
         } else if (esignStatus < 2) {
-          show = ['btnEsignSign', 'btnEsignCheckStatus'];
+          show = ['btnEsignSign', 'btnEsignCheckStatus', 'btnEsignDel'];
         } else {
-          show = ['btnEsignDoc'];
+          show = ['btnEsignDoc', 'btnEsignDel'];
         }
 
         $(`.esign-action`).each(function () {
@@ -260,6 +260,7 @@ a.badge:hover {
         $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
         $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
         $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+				$(document).off('click', '#btnEsignDel').on('click', '#btnEsignDel', EsignModule.DeleteEsignDocument);
       },
     })
 
@@ -452,6 +453,7 @@ a.badge:hover {
       <button class="esign-action btn btn-primary" id="btnEsignSign" title="E-Sign This Document">E-Sign This Document</button>
       <button class="esign-action btn btn-primary" id="btnEsignCheckStatus" title="E-Sign Check Status">E-Sign Check Status</button>
       <button class="esign-action btn btn-primary" id="btnEsignDoc" title="Dokumen E-Sign">Dokumen E-Sign</button>
+			<button class="esign-action btn btn-primary" id="btnEsignDel" title="Delete E-Sign">Delete E-Sign</button>
     </div>
   </div>
 </template>
