@@ -174,7 +174,7 @@
         , COALESCE(a.office_ph_code,'') || ' - ' || COALESCE(a.office_ph_nr,'') as ph_kantor2
         , a.name_real || ' ,' || a.title as nama_pasien
         ,  a.* , bs.bsname, bs.bscolor ,a.office_ph_nr as office_ph_nr2,a.photo as photo2,b.name_real as orang_rs
-        ,format_rm(a.primary_pid) as primary_pidnum
+        ,format_rm_konsol(a.primary_pid) as primary_pidnum
         FROM person a 
         LEFT JOIN blacklist_status bs ON bs.bsid = a.bsid
         LEFT JOIN person b ON b.pid::text = a.karyawan_rumah_sakit

@@ -1565,8 +1565,7 @@ function sub_print_SOAP($base)/*{{{*/
 		$d = new DateParse;
 		$tpl = $base->_get_tpl('patient_list_konsol.html');
 
-		$keyw = strtolower($this->get_var('keyword','','txt'));
-
+		$keyw = str_replace('-', '',strtolower($this->get_var('keyword','','txt')));
 		$key_parse	= substr($keyw,0,4);
 		$keydate=substr($keyw,2,1);
 		$check_oldrm	= $this->get_var('oldrm','','txt');
@@ -1585,16 +1584,26 @@ function sub_print_SOAP($base)/*{{{*/
 		{
 			$this->Q[$k] = rtrim(strtolower($this->Q[$k]));
 		}
+		
+		if(is_numeric(str_replace('-','',$keyw))){
+			$def_pid = (int)str_replace('-','',$keyw);
+			if(strlen((int)str_replace('-','',$keyw)) > 14){
+				$def_pid = '';
+				$def_nik = (int)str_replace('-','',$keyw);
+			}
+		}else{
+			$def_nama = $keyw;
+		}
 
-		$pid 		= $this->get_var('pid','','txt');
-		$keyword1 	= $this->get_var('keyword1','','txt');
+		$pid 		= $this->get_var('pid',$def_pid,'txt');
+		$keyword1 	= $this->get_var('keyword1',$def_nama,'txt');
 		$keyword2 	= $this->get_var('keyword2','','txt');
 		$keyword3 	= $this->get_var('keyword3','','txt');
 		$ortu 		= $this->get_var('ortu','','txt');
 		$date_birth = $this->get_var('date_birth','','txt');
 		$phcode 	= $this->get_var('ph_code','','txt'); 
 		$phnr      	= $this->get_var('ph_nr','','txt'); 
-		$nik 		= $this->get_var('nik','','txt');
+		$nik 		= $this->get_var('nik',$def_nik,'txt');
 
 		if($keydate=="-" && date('d-m-Y',strtotime($keyw))!="01-01-1970" && floatval(substr($keyw,-4))>1000)
 		{
@@ -1646,11 +1655,28 @@ function sub_print_SOAP($base)/*{{{*/
 		));
 
 		$digit_rm_konsol = strlen($base->dbGetOne("SELECT data FROM configs_rs where confname = 'start_rm_konsol'"));
+		
 		if($keyw==''){
 			$digit_keyword = strlen(preg_replace("/\D/","",$pid));
 		}else{
 			$digit_keyword = strlen(preg_replace("/\D/","",$keyw));
 		}
+
+		// lanjut besok pencarian harus pintar bisa degfinisikan ini rm atau nik atau nama
+		// if(is_numeric($keyw)){
+		// 	$this->Q['pid'] = (int)$keyw;
+		// 	if(strlen((int)$keyw) > 14){
+		// 		$this->Q['pid'] = '';
+		// 		$this->Q['nik'] = (int)$keyw;
+		// 	}
+		// }else{
+		// 	$this->Q['keyword1'] = $keyw;
+		// }
+
+		// foreach($this->Q as $k => $v)
+		// {
+		// 	$this->Q[$k] = rtrim(strtolower($this->Q[$k]));
+		// }
 
 		LoadClass('modules.konsolidasi');
 		$console = new konsolidasi($base);
@@ -1659,19 +1685,16 @@ function sub_print_SOAP($base)/*{{{*/
 		}else{
 			$console->Q['from'] = 'old_patient';
 		}
+
 		if($digit_keyword >= $digit_rm_konsol){
 			$console->Q['pid_primary'] = $keyw == '' ? $pid : $keyw;
 		}else{
-			if($keyw==''){
-				$console->Q['nik'] = $nik;
-				$console->Q['nama'] = $keyword1;
-				$console->Q['tgl_lahir'] = $date_birth;
-			}else{
-				$console->Q['nik'] = $keyw;
-				$console->Q['nama'] = $keyw;
-				$console->Q['tgl_lahir'] = $keyw;
-			}
+			$console->Q['pid_site'] = (int)$keyw;
 		}
+		$console->Q['nik'] = $nik;
+		$console->Q['nama'] = $keyword1;
+		$console->Q['tgl_lahir'] = $date_birth;
+
 		$dataPatient = $console->sub_searchDataPatient($base);
 		$returnConsole = json_decode($dataPatient, true);
 		$dataPatient = $returnConsole['response']['data'];
@@ -1694,12 +1717,12 @@ function sub_print_SOAP($base)/*{{{*/
 
 			$tpl->defineDynamicBlock('row_konsol');
 			$nom = 0;
+			$site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 			foreach($dataPatient as $row){
 				$sourceRows = '';
 				if (is_array($row['source'])) {
 					$hasPusat = false;
 					$hasThisSite = false;
-					$site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 					foreach ($row['source'] as $s) {
 						if ($s['site'] === 'PUSAT' && $s['pid_site'] != 'Belum Terdaftar') {
 							$hasPusat = true;
@@ -2175,6 +2198,16 @@ WHERE A.did=0";
 	$dp = new dateparse;
 
 	$keyw = $this->get_var('keyword','','txt'); //ini hasil inputan dari cari top bar
+	if(is_numeric(str_replace('-','',$keyw))){
+		$def_pid = (int)str_replace('-','',$keyw);
+		if(strlen((int)str_replace('-','',$keyw)) > 14){
+			$def_pid = '';
+			$def_nik = (int)str_replace('-','',$keyw);
+		}
+	}else{
+		$def_nama = $keyw;
+	}
+
 	
     $tpl->assign(array(
           'AHREF'   => '?' . MYSID,
@@ -2185,9 +2218,9 @@ WHERE A.did=0";
           'HIDDEN'  => "<input type=hidden name=mod value='patient_search_admission'><input type='hidden' name='cmd' value='admission'>",
           'TITLE'   => $base->getLang('Cari Pasien Untuk Reservasi Poliklinik'),
 		  
-		  'NO_RM'	=>	$this->get_var('pid'),
-		  'VNAMA'	=>	$this->get_var('keyword1',$keyw,'txt'),
-      'VNIK'  =>  $this->get_var('nik'),
+		  'NO_RM'	=>	$this->get_var('pid',$def_pid,'txt'),
+		  'VNAMA'	=>	$this->get_var('keyword1',$def_nama,'txt'),
+      	  'VNIK'  =>  $this->get_var('nik',$def_nik,'txt'),
 		  'ORTU'	=>	$this->get_var('ortu'),
 		  'VALM'	=>	$this->get_var('keyword2'),
 		  'NOHP'	=>	$this->get_var('keyword3'),

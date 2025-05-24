@@ -39,6 +39,7 @@ class konsolidasi extends Modules
         $nama = $this->get_var('nama','','txt');
         $tgl_lahir = $this->get_var('tgl_lahir','','txt');
         $pid_primary = $this->get_var('pid_primary','','txt');
+        $pid_site = $this->get_var('pid_site','','txt');
 
         $token = $this->getToken($base);
 
@@ -54,6 +55,7 @@ class konsolidasi extends Modules
         }
         if($from){
             $addurl .= '&pid_primary='.urlencode($pid_primary);
+            $addurl .= '&pid_site='.urlencode($pid_site);
             $addurl .= '&from='.urlencode($from);
         }
         
@@ -158,6 +160,7 @@ class konsolidasi extends Modules
         $fields = [
             "title", "sex", "nat_id_nr", "name_real", "birth_place", "mobile_nr1", "email",
             "addr_ktp", "zip_code_ktp", "kelurahan_ktp", "kecamatan_ktp", "kabupaten_ktp", "province_ktp",
+            "addr_str1", "zip_code", "kelurahan", "kecamatan", "kabupaten", "addr_province",
             "blood_group", "status", "religion", "kd_kerjaan", "citizenship", "kd_last_education",
             "contact_person", "contact_relation", "contact_mobile_nr",
             "ayah", "kerja_ayah", "ibu", "kerja_ibu",
