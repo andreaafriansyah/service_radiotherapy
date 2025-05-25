@@ -22058,7 +22058,13 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             $title = $base->getLang('SURAT PENGANTAR RADIOLOGI');
             $subtitle = $base->getLang('Rincian Biaya Radiologi');
             $no_order = ' / '.$this->get_admit_key($romid);
-        } else {
+        } elseif ($from == 'rdt') {
+            $addSQL = 'a.bphid = 53 AND c.rtomid = '.$romid;
+            $addJOIN = 'INNER JOIN radio_therapy_order c ON (c.rtoid = a.bill_id)';
+            $title = $base->getLang('SURAT PENGANTAR RADIOTHERAPY');
+            $subtitle = $base->getLang('Rincian Biaya Radiotherapy');
+            $no_order = ' / '.$this->get_admit_key($romid);
+        }  else {
             $addSQL = 'a.bphid IN (1, 2, 3, 16, 29, 30, 40)';
             $title = $base->getLang('SURAT PENGANTAR');
             $subtitle = $base->getLang('Rincian Biaya Tindakan, BHP DAN Obat');

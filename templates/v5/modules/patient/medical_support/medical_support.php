@@ -2571,6 +2571,42 @@ while(!$rs->EOF)
 
       foreach( $rsid_arr as $k=>$v )
         { 
+          $janis_periksa = $base->dbgetone("select jenis_periksa from radio_therapy_setup where rtsid = $v");
+          #cek tindakan sebelumnya
+	        $cek_order = $base->dbgetone("select a.regpid from radio_therapy_order a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.rtsid = $v AND date(a.create_time) = date(now())");
+          if($cek_order != ''){
+                        die(json_encode(array('success'=>false, 'msg'=>'Tindakan : '.$janis_periksa.' Sudah Diorder !!','regpid'=>$cek_order)));
+          }else{
+            die(json_encode(array('success'=>true)));
+          }
+        }
+
+    }
+
+    function sub_apiCekOrderPaket($base) {      
+      $pid = $this->get_var('pid');
+      $add_prid = $this->get_var('add_prid');
+
+      if( $add_prid != '' )
+        { 
+          $janis_paket = $base->dbgetone("select paket_nama from paket_rawat where prid = $add_prid");
+          #cek tindakan sebelumnya
+	        $cek_order = $base->dbgetone("select a.regpid from paket_pasien  a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $add_prid");
+          if($cek_order != ''){
+                        die(json_encode(array('success'=>false, 'msg'=>'Tindakan : '.$janis_paket.' Sudah Diorder !!','regpid'=>$cek_order)));
+          }else{
+            die(json_encode(array('success'=>true)));
+          }
+        }
+
+    }
+
+    function sub_apiCekOrderRadiologi($base) {      
+      $pid = $this->get_var('pid');
+      $rsid_arr = $this->get_var('rsids');
+
+      foreach( $rsid_arr as $k=>$v )
+        { 
           $janis_periksa = $base->dbgetone("select jenis_periksa from radiologi_setup where rsid = $v");
           #cek tindakan sebelumnya
 	        $cek_order = $base->dbgetone("select a.regpid from radiologi_order a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.rsid = $v AND date(a.create_time) = date(now())");
@@ -2582,7 +2618,6 @@ while(!$rs->EOF)
         }
 
     }
-
 
 
     function sub_apiCekOrderHemo($base) {      

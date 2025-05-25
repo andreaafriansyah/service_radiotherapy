@@ -8,6 +8,8 @@ var OTLabor = {
 
 	dtAll: undefined,
 
+	dtRdt: undefined,
+
 	configs: {
 		count_data: 10,
 	},
@@ -37,7 +39,8 @@ var OTLabor = {
 		var tplModalImages, tplModalLoading;
 
 		// icons
-		var tplView, tplEdit, tplDel;
+		
+		var tplView, tplEdit, tplDel , tplBtnRadDel, tplBtnRadPrint, tplBtnRadPrint2, tplEsignDoc, tplEsignRequest, tplEsignSign, tplEsignCheckStatus;
 	},
 
 	initEvent: function ()
@@ -214,6 +217,11 @@ var OTLabor = {
 								{
 									if ( ! $.fn.DataTable.isDataTable( '#tblAll' ) )
 										OTLabor.setDatatableAll(data, type, '#tblAll');
+								}
+								if (type == 'rdt')
+								{
+									if ( ! $.fn.DataTable.isDataTable( '#tblRdt' ) )
+										OTLabor.setDatatableRdt(data, type, '#tblRdt');
 								}
 								else /* myTask : penunjang lainnya */
 								{
@@ -561,6 +569,151 @@ var OTLabor = {
 		    	// set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 	      		{ className: "text-center", "targets": [1, 4] }
 		    ],
+		});
+	},
+
+	setDatatableRdt: function(data, typetab, idname){
+		//console.log(data);
+		var datatableHelper 			= undefined;
+		var datatableFixedColumn 	= undefined;
+		var datatableColReorder 	= undefined;
+		var datatableTabletools 	= undefined;
+
+		var breakpointDefinition = {
+			tablet : 1024,
+			phone : 480
+		};
+
+		OTLabor.dtRdt = $(idname).dataTable({
+
+			// custom tampilan datatable toolbar dengan menggunan class bootstrap
+			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+							"t"+
+							"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+			// set autowidth
+			"autoWidth" : true,
+
+			// custom label search dengan glyphicon
+			"oLanguage": {
+			    "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+			},
+
+			// load datatable helper
+			"preDrawCallback" : function() {
+				// Initialize the responsive datatables helper once.
+				if (!datatableHelper) {
+					datatableHelper = new ResponsiveDatatablesHelper($(idname), breakpointDefinition);
+				}
+			},
+			"rowCallback" : function(nRow) {
+				datatableHelper.createExpandIcon(nRow);
+			},
+			"drawCallback" : function(oSettings) {
+				datatableHelper.respond();
+			},
+
+			// set data
+			"data": data,
+
+			// set default value
+			"columns": [				
+				{defaultContent:''},
+				{
+					className: 'details-control',
+					orderable: false,
+					defaultContent:''
+				},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},				
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
+        {defaultContent:''}, // E-Sign
+				{defaultContent:''},
+			],
+
+			"columnDefs": [
+        {
+          "targets": [ 11, 12 ],
+          "className": 'text-center',
+        },
+				{
+	      	"targets": [ 0 ],
+          "visible": false
+	      },
+	      {
+	      	"targets": [ 1 ],
+          "createdCell":  function (td, cellData, rowData, row, col) {
+          	$(td).attr('data-idtab', 'Rdt'); 
+        	}
+	      },
+				{
+	      	"render": function( data, type, row, meta ) {	      		
+	      		//return tplDel.innerHTML.trim();
+	      		var arrAttr = row[0];
+	      		var arr = arrAttr.split('|');
+
+            let tplRender = '';
+
+				tpl = $.parseHTML(tplBtnRadPrint.innerHTML.trim());
+				tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+            //tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+
+            tpl2 = $.parseHTML(tplBtnRadPrint2.innerHTML.trim());
+            tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+
+			tpl3 = $.parseHTML(tplBtnRadPic.innerHTML.trim());
+            tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+
+            // if(arr[5]=='t') return tpl[0].outerHTML;
+            // else return 'Belum ada hasil';           
+            tpl_del = $.parseHTML(tplBtnRadDel.innerHTML.trim());
+            tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
+
+            let esign_data = row[13].split('|');
+            let esignStatus = parseInt(esign_data[0]);
+            let dataSigner = esign_data[esign_data.length - 1];
+            tplEsignRequest = $.parseHTML(tplBtnEsignRequest.innerHTML.trim());
+            tplEsignRequest = $(tplEsignRequest).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign': row[13], 'data-esign-source': 'radiologi' });
+
+            tplEsignSign = $.parseHTML(tplBtnEsignSign.innerHTML.trim());
+            tplEsignSign = $(tplEsignSign).attr({ 'data-regpid': arr[3], 'data-idorder': arr[0], 'data-idsource': 'radiologi', 'data-signer': dataSigner });
+
+            tplEsignCheckStatus = $.parseHTML(tplBtnEsignCheckStatus.innerHTML.trim());
+            tplEsignCheckStatus = $(tplEsignCheckStatus).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi' });
+
+            tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
+            tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3] });
+
+	      		if (arr[5]=='t') {
+              tplRender = tpl[0].outerHTML+' '+tpl2[0].outerHTML+' '+tpl3[0].outerHTML;
+
+              if (esignStatus < 0) {
+                tplRender = tplEsignRequest[0].outerHTML + tplRender;
+              } else if (esignStatus < 2) {
+                tplRender = tplEsignSign[0].outerHTML + tplRender;
+                tplRender = tplEsignCheckStatus[0].outerHTML + tplRender;
+              } else {
+                tplRender = tplEsignDoc[0].outerHTML + tplRender;
+              }
+            }else{
+              if(arr[5] == 't'){
+                tplRender = 'Belum Ada Hasil';
+              }else{
+                tplRender = 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
+              }
+            }
+
+            return '<div class="flex-center">'+tplRender+'</div>';
+	      	}, 
+	      	"targets": [12] 
+	      }
+	    ],
+
 		});
 	},
 

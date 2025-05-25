@@ -157,6 +157,27 @@
           'dyn_paket_ok'        => '',
           'dyn_paket_vk'        => '',
         ));
+
+          $sql = "SELECT 	a.paket_nama,a.prid
+				          FROM paket_rawat a 
+                  inner join paket_rawat_detail prd on a.prid = prd.prid and prd.bphid = 53
+				          WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+				          ORDER BY a.prid";
+		      $rs_pkt = $base->dbQuery($sql);
+		      $dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');
+		
+             $sql = "SELECT a.class_name,a.hcid
+				  FROM hotel_class a
+				  WHERE a.hcid = 0
+				  ORDER BY a.urutan";
+		      $rs_cls = $base->dbQuery($sql);
+		      $dropd_cls = $rs_cls->GetMenu2('add_hcid',$def_hcid,false,false,0, 'class="texbox hidden" id=add_hcid');
+		    
+		      $tpl->assign(array(			      
+			      'DROPD_PAKET'		=> $dropd_pkt,			
+            'HIDE_ADA_PAKET'	=> 'display:none;',
+             'DROPD_KELAS'		=> $dropd_cls,
+          ));
       }
 
       while(!$rs_paket->EOF) {
@@ -230,8 +251,28 @@
             'BPHID'      => 53,
           ));
           $tpl->parseConcatDynamic('dyn_paket_rdt');
-        }
 
+          $sql = "SELECT 	a.paket_nama,a.prid
+				          FROM paket_rawat a 
+				          WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+				          ORDER BY a.prid";
+		      $rs_pkt = $base->dbQuery($sql);
+		      $dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');
+		
+          $sql = "SELECT a.class_name,a.hcid
+				  FROM hotel_class a
+				  WHERE a.hcid = 0
+				  ORDER BY a.urutan";
+		      $rs_cls = $base->dbQuery($sql);
+		      $dropd_cls = $rs_cls->GetMenu2('add_hcid',$def_hcid,false,false,0, 'class="texbox" id=add_hcid');
+			
+		      $tpl->assign(array(			      
+			      'DROPD_PAKET'		=> $dropd_pkt,			
+            'HIDE_ADA_PAKET'	=> 'display:none;',
+            'DROPD_KELAS'		=> $dropd_cls,
+          ));
+        }
+        
         $rs_paket->moveNext();
       } 
       // END - paket pasien

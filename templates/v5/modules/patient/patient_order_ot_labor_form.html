@@ -392,26 +392,30 @@
 										value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;"
 										onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_radiotherapy&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
 								</label>
-
-								<label class="select">
-									<input type="button" class="btn btn-primary" name="list_tindakan"
-										value="Paket Radiotherapy" style="margin-top:10px;padding: 5px;"
-										onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_radiotherapy&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
-								</label>
+							
 							</section>
 
 							<!-- perj_lab -->
 							<section class="col">
 								<label class="col-xs-12" style="display:{DISPBPJS}">
 									<input type="checkbox" id="cek_perj_rad" class="checkbox style-3">
-									<span>{{Klik / centang jika akan melakukan order perjanjian rad}}</span>
+									<span>{{Klik / centang jika akan melakukan order paket perjanjian rad}}</span>
 								</label>
 								<label class="input col-xs-4 hidden label_tgl_perj_rad">
 									<i class="icon-append fa fa-calendar"></i>
 									<input type="text" name="tgl_perj_rad" id="tgl_perj_rad"
 										placeholder="{{Tanggal Perjanjian}}">
 								</label>
+								<br><br><br><br>
+								<label class="select col-xs-6 hidden label_paket_radiotherapy">
+            					{DROPD_PAKET}
+								<br><br><br>
+								{DROPD_KELAS}
+                				</label>
 							</section>
+
+							
+							
 						</div>
 						<div class="row padding-10h">
 							<section class="col col-lg-12 col-xs-12">
@@ -1041,7 +1045,7 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 		{
 			var checksum = $('#checksum').val();
 			data.checksum = checksum;
-		}
+		} 
 
 		$.ajax({
 			url 		: _PATH + '/modules/patient/ot_labor_record',
@@ -1108,6 +1112,96 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 	function insertRdt(is_draft = false, is_perjanjian = false, mode = 'add') {
 		var listRad = $('#radSelectedProcedures tbody tr');
 		var ext_romid = $('#ext_romid').val();
+		var tgl_perj_rad = $('#tgl_perj_rad').val();
+		var add_prid = $('#add_prid').val();
+		var add_hcid = $('#add_hcid').val();
+
+		
+		/* loop row rad */
+		if(tgl_perj_rad != ''){
+				
+			var data = {
+				cmd: 'apiSaveOrderPaket',
+				regpid: REGPID,				
+				pid: {PID},
+				add_prid: add_prid,
+				add_hcid: add_hcid,
+				tgl_perj_rad: tgl_perj_rad,
+			};
+
+			var data1 = {
+				cmd: 'apiCekOrderPaket',
+				pid: {PID},
+				add_prid: add_prid,
+				add_hcid: add_hcid,
+			};
+
+			$.ajax({
+				url: _PATH + '/modules/patient/medical_support',
+				data: data1,
+				type: 'get',
+				dataType: 'JSON',
+				async: false,
+				success: function (dt) {
+					if (dt.success == false && dt.regpid != REGPID) {
+						popConfirm(dt.msg + ', Lanjutkan?', function (confirm) {
+							if (confirm == 'Yes') {
+								$.ajax({
+									url: _PATH + '/modules/patient/patient_notes',
+									data: data,
+									type: 'get',
+									dataType: 'JSON',
+									async: false,
+									success: function (dt) {
+										if (dt.success == false) {
+											//alert(dt.msg);
+											$.bigBox({
+												title: "Error",
+												content: dt.msg,
+												color: "#C46A69",
+												icon: "fa fa-warning shake animated",
+												timeout: 8000
+											});
+										} else OTLabor.updateDatatable('Rdt', '');
+									},
+									error: function () {
+										alert('Failed!');
+									}
+								});
+							} else return false;
+						});
+					} else {
+						$.ajax({
+							url: _PATH + '/modules/patient/patient_notes',
+							data: data,
+							type: 'get',
+							dataType: 'JSON',
+							async: false,
+							success: function (dt) {
+								if (dt.success == false) {
+									//alert(dt.msg);
+									$.bigBox({
+										title: "Error",
+										content: dt.msg,
+										color: "#C46A69",
+										icon: "fa fa-warning shake animated",
+										timeout: 8000
+									});
+								} else OTLabor.updateDatatable('Rdt', '');
+							},
+							error: function () {
+								alert('Failed!');
+							}
+						});
+					}
+				},
+				error: function () {
+					alert('Failed!');
+				}
+
+			});
+		}
+
 
 		/* loop row rad */
 		if (listRad.length > 0) {
@@ -1224,7 +1318,7 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 												icon: "fa fa-warning shake animated",
 												timeout: 8000
 											});
-										} else MedicalSupport.updateDatatable('Rad', 'reload');
+										} else OTLabor.updateDatatable('Rdt', 'reload');
 									},
 									error: function () {
 										alert('Failed!');
@@ -1249,7 +1343,7 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 										icon: "fa fa-warning shake animated",
 										timeout: 8000
 									});
-								} else MedicalSupport.updateDatatable('Rad', 'reload');
+								} else OTLabor.updateDatatable('Rdt', 'reload');
 							},
 							error: function () {
 								alert('Failed!');
@@ -1264,6 +1358,8 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 			});
 
 		}	// end if (length)
+
+
 	}
 
 
@@ -1442,8 +1538,10 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 	$(document).off('click', '#cek_perj_rad').on('click', '#cek_perj_rad', function () {
 		if (this.checked) {
 			$('.label_tgl_perj_rad').removeClass('hidden');
+			$('.label_paket_radiotherapy').removeClass('hidden');
 		} else {
 			$('.label_tgl_perj_rad').addClass('hidden');
+			$('.label_paket_radiotherapy').addClass('hidden');
 			$('#tgl_perj_rad').val('');
 		}
 	});
@@ -1458,6 +1556,15 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 				alert('Tanggal harus lebih besar dari sekarang');
 				$(this).val('');
 			}
+		} 
+	});
+		
+	$(document).off('click', '#cek_paket_rdt').on('click', '#cek_paket_rdt', function () {
+		if (this.checked) {
+			$('.label_paket_radiotherapy').removeClass('hidden');
+		} else {
+			$('.label_paket_radiotherapy').addClass('hidden');
+			$('#tgl_perj_rad').val('');
 		}
 	});
 
