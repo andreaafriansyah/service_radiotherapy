@@ -23370,11 +23370,11 @@ function ubah(tipe)
                         SUM(CASE WHEN aa.gttid = 75 THEN aa.credit - aa.debet ELSE 0 END) as diskon_ar,
                         MAX(CASE WHEN aa.gttid IN (63,65) THEN 1 when aa.gttid=21 and aa.gttid_sub_type='105' then 1 ELSE 0 END) as status_ar_manual,
                         ('$mydate2'::date -COALESCE(z.bill_date,aa.tgl_manual)) as up,
-                       (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 31 OR DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
-                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 31 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 61 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
-                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 91 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
-                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 91 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
-                        (CASE WHEN DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
+                       (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 31 OR DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
+                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 31 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 61 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
+                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 91 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
+                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 91 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
+                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
                         ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg, v.no_sep
                         FROM (
                         SELECT b.regpid, a.gltid, b.gltdid, b.gttid_sub_type,
@@ -23420,6 +23420,7 @@ function ubah(tipe)
                     , SUM(ar.up1) as up1
                     , SUM(ar.up2) as up2
                     , SUM(ar.up3) as up3
+										, SUM(ar.up4) as up4
                     , firm.ifirm_code, COALESCE(firm.ifirm_name, ar.name_real) as ifirm_name
                 FROM (
                     $sqlUtama
@@ -23444,7 +23445,7 @@ function ubah(tipe)
                     CASE WHEN ar.status_ar_manual=1 THEN ar.invoice_num ELSE inv.invoice_num END AS no_invoice, 
                     COALESCE(inv.tgl_inv,ar.tgl_manual) AS tgl_inv, 
                     COALESCE(inv.duedate, ar.manual_duedate) AS duedate,
-                    inv.tgl_ar AS tanggal_terima
+                   	DATE(inv.tgl_ar) AS tanggal_terima
                 FROM (
                     $sqlUtama
                 ) ar
@@ -23519,6 +23520,7 @@ function ubah(tipe)
           $up1 = $rs->fields['up1'];
           $up2 = $rs->fields['up2'];
           $up3 = $rs->fields['up3'];
+					$up4 = $rs->fields['up4'];
         } else {
           if($up <= 30) $up0 = $sisa;
           elseif($up > 30 && $up <= 60) $up1 = $sisa;
@@ -23612,7 +23614,7 @@ function ubah(tipe)
           'VINV_DUEDATE'      => $duedate,
           'VTIPE_PASIEN'      => ($rs->fields['is_inpatient']=='t') ? 'Rawat Inap' : 'Rawat Jalan',
 					'VNO_SEP'           => ($rs->fields['no_sep']),
-          'VTGL_TERIMA'           => $rs->fields['tanggal_terima'],
+          'VTGL_TERIMA'       => ($rs->fields['tanggal_terima'] != '') ? $dp->iddate2isodate($rs->fields['tanggal_terima']) : '',
         ));
         
         $last_ifirmid = $rs->fields['myifirm_id'];
