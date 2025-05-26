@@ -48,7 +48,7 @@
 
         $data_pasien = $base->dbQuery("SELECT *, to_char(date_birth, 'DD Mon YYYY') AS date_birth, AGE(date_birth) AS umur FROM person WHERE pid = {$pid}");
 
-        $tpl->assign(array(
+        $tpl->assign(array( 
           'start_date' => $start_date,
           'end_date' => $end_date,
           'regpid' => $regpid,
@@ -225,6 +225,28 @@
             'BPHID'      => 42,
           ));
           $tpl->parseConcatDynamic('dyn_paket_hemo');
+
+                    $sql = "SELECT 	a.paket_nama,a.prid
+				          FROM paket_rawat a 
+                  inner join paket_rawat_detail prd on a.prid = prd.prid and prd.bphid = 53
+				          WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+				          ORDER BY a.prid";
+		      $rs_pkt = $base->dbQuery($sql);
+		      $dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');
+		
+             $sql = "SELECT a.class_name,a.hcid
+				  FROM hotel_class a
+				  WHERE a.hcid = 0
+				  ORDER BY a.urutan";
+		      $rs_cls = $base->dbQuery($sql);
+		      $dropd_cls = $rs_cls->GetMenu2('add_hcid',$def_hcid,false,false,0, 'class="texbox hidden" id=add_hcid');
+		    
+		      $tpl->assign(array(			      
+			      'DROPD_PAKET'		=> $dropd_pkt,			
+            'HIDE_ADA_PAKET'	=> 'display:none;',
+             'DROPD_KELAS'		=> $dropd_cls,
+          ));
+
         }
         elseif($filename=='patient_order_ot_labor_form')
         {
@@ -589,6 +611,10 @@
           if (in_array(16, $arr_doctor_did))
             $arr_data_doctor_rad[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
 
+            
+          if (in_array(189, $arr_doctor_did))
+            $arr_data_doctor_rdt[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
+
           if (in_array('rehab', $arr_doctor_dept_code) || in_array(10, $arr_doctor_did) ){
             $arr_data_doctor_rehab[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
             $arr_data_doctor_rehab_id[$rs_doc->fields['pid']] = $rs_doc->fields['pid'];
@@ -666,6 +692,31 @@
       }
 
       $CBDOK_RAD .= '</select>';
+
+      $def_rad = $dataConfig['pid_doc_rdt'];
+      $CBDOK_RDT = '<select name="rdt_tester_id" id="rdt_tester_id" class="input-sm"><option value=""></option>';
+
+      if ($def_rdt != '')
+      {
+        if (array_key_exists($def_rdt, $arr_data_doctor_rdt))
+        {
+          $CBDOK_rdt .= "<option value='$def_rdt' selected>".$arr_data_doctor_rdt[$def_rdt]."</option>";
+        }
+      }
+      else
+      {
+        if (!empty($arr_data_doctor_rdt))
+        {
+          foreach ($arr_data_doctor_rdt as $id_doc => $doc_name)
+          {
+            $sel_rdt = $id_doc == $def_rdt ? 'selected' : '';
+
+            $CBDOK_RDT .= "<option value='$id_doc' $sel_rdt>$doc_name</option>";
+          }
+        }
+      }
+
+      $CBDOK_RDT .= '</select>';
       
       if ($def_tdk == '') $def_tdk = $userlogin;
 
@@ -1062,6 +1113,7 @@
         'DISPKELUHANUTAMA'                => ($from=='nurse_worklist') ? '' : 'display:none;', 
         'CBDOK_LAB'                       => $CBDOK_LAB,
         'CBDOK_RAD'                       => $CBDOK_RAD,
+        'CBDOK_RDT'                       => $CBDOK_RDT,
         'CBDOK_TDK'                       => $CBDOK_TDK,
         'CBDOK_TDK_HEMO'                  => $CBDOK_TDK_HEMO,
         'CBDOK_TDK_REHAB'                 => $CBDOK_TDK_REHAB,
@@ -1233,7 +1285,7 @@
 
     function sub_apiGetParamRdt($base)
     {
-	    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
       $param    = strtolower($this->get_var('param'));
       $regpid   = @intval($this->get_var('regpid'));
       $hcid     = $this->get_patient_default_hcid($base, $regpid);

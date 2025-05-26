@@ -1431,7 +1431,7 @@
 
     function sub_apiSaveSOAP($base)
     {
-      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       $regpid = @intval($this->get_var('regpid'));
       $pid    = @intval($this->get_var('pid')); # cegah_salah
@@ -1649,6 +1649,20 @@
         if ( !$ok ){
           $base->db->rollBackTrans();
           die(json_encode(array('success'=>false, 'msg'=>'gagal insert rad')));
+        }
+
+        # insert radiotherapy
+        $ok = $this->_insertOrderRdt($base, $regpid, $ifirm_id);
+        if ( !$ok ){
+          $base->db->rollBackTrans();
+          die(json_encode(array('success'=>false, 'msg'=>'gagal insert radiotherapy')));
+        }
+
+        # insert paket radiotherapy
+        $ok = $this->_insertOrderPaketRdt($base, $regpid, $ifirm_id);
+        if ( !$ok ){
+          $base->db->rollBackTrans();
+          die(json_encode(array('success'=>false, 'msg'=>'gagal insert paket radiotherapy')));
         }
         
         # insert tindakan
@@ -2698,6 +2712,391 @@
         die(json_encode(array('success'=>false, 'msg'=>'DEBUG ERROR : ' . _clearErrorMsg($base->db->errormsg()) )));
       } 
 
+      # $base->db->commitTrans();
+
+      # $base->kcfg['soft_error'] = false;
+      
+      return true;
+    }
+
+    function _insertOrderRdt($base, $regpid, $ifirm_id)
+    {
+      //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+
+      $user         = $this->S['userdata']->pid;
+      $regpid       = @intval($regpid);
+
+			$is_inpatient = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
+      $ifirm_id     = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+
+      if ( !$regpid ) die('regpid kosong (radiotherapy) '.$regpid);
+
+      $q = "SELECT * FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'rdt' AND user_id = $user";
+      $r = $base->dbQuery($q);
+
+      if ( $r->EOF )
+        return true;
+
+      $hcid   = $this->get_patient_default_hcid($base, $regpid);
+      $fgid   = $this->get_patient_fgid($base, $regpid);
+		  
+      if ( !$fgid ) die('fgid kosong');
+      
+      $periode_date  = $this->_get_tanggal_periode_tarif($base, $regpid, 'now()');
+
+      $ok = true;
+      $base->kcfg['soft_error'] = true;
+      # $base->db->beginTrans();
+      $ins_failed = 0;      
+
+     // $romid = $base->dbGetOne("SELECT NEXTVAL('radiologi_order_mst_romid_seq')");
+
+      $doc_id = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = $regpid");
+
+      # perj_lab, cek jika order adalah perjanjian
+      $table_ins = 'radio_therapy_order_mst';
+      $table_ins_d = 'radio_therapy_order';
+      $perj_lab = $base->dbQuery("SELECT data_text FROM temp_soap_data WHERE tipe = 'rdt' AND regpid = $regpid AND user_id = $user");
+      $sampling_date = 'NOW()';
+      $pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid");
+      $fields = '';
+      $values = '';
+			$dari_janji = '';
+      
+    
+
+      while ( !$r->EOF )
+      {
+			$rtomid = $base->dbGetOne("SELECT NEXTVAL('radio_therapy_order_mst_rtomid_seq')");
+
+				if( $r->fields['doc_id'] == '' )
+      {
+        $sql_inst = "INSERT INTO $table_ins(rtomid, tgl_order, regpid, diag_klinik, perujuk_id, notes $fields)
+                                             VALUES ($rtomid, '{$periode_date}', $regpid, '".$r->fields['other_notes']."', ".$doc_id.", '".$r->fields['notes']."' $values)";
+      }
+      else
+      {
+        $sql_inst = "INSERT INTO $table_ins(rtomid, tgl_order, regpid, tester_id, diag_klinik, perujuk_id, notes $fields)
+                                             VALUES ($rtomid, '{$periode_date}', $regpid, ".$r->fields['doc_id'].", '".$r->fields['other_notes']."', ".$doc_id.", '".$r->fields['notes']."' $values)";
+      }
+
+      if($ok) $ok = $base->db->Execute($sql_inst);
+
+      $ins_failed += (!$ok) ? 1 : 0;
+
+        $is_notread = 'f';
+
+        $cito = $r->fields['cito'];
+          
+        $qty = $r->fields['qty'];
+
+        $ppid = $r->fields['ppid'];
+        if($ppid=='') $ppid = 0;
+        
+        for ( $i = 1; $i <= $qty; $i++ )
+        {
+          if($r->fields['doc_id'] == '')
+          {
+            $sql = "INSERT INTO $table_ins_d(
+                                  regpid, tgl_order, rtsid, hcid, modify_id, create_id
+                                  ,rtomid, is_cito, is_notread, ppid) 
+                            VALUES(
+                                  '$regpid', '{$periode_date}', ".$r->fields['data_id'].", ".$hcid.", $user, $user
+                                  ,$rtomid, '$cito', '$is_notread', '$ppid')";
+          }
+          else
+          {
+            $sql = "INSERT INTO $table_ins_d(
+                                  regpid,tgl_order,tester_id,rsid,hcid,modify_id,create_id
+                                  ,rtomid,is_cito,is_notread, ppid)
+                                VALUES(
+                                  '$regpid', '{$periode_date}', ".$r->fields['doc_id'].", ".$r->fields['data_id'].", ".$hcid.", $user, $user
+                                  ,$rtomid, '$cito', '$is_notread', '$ppid')";
+          }
+
+          $ok = $base->dbQuery($sql);
+          if (!$ok )
+          {
+            $base->db->rollBackTrans();
+            die( json_encode(array('success'=>false, 'msg'=>'Kesalahan insert radiotherapy ' . _clearErrorMsg($base->db->errormsg())))  );
+          }
+
+        }
+
+			$data = array();
+
+      /* s : myTask : konfirmasi kedatangan penunjang */
+      $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid");
+      if ( $ifirm_id )
+      {
+        if ( $inp == 't' )
+        {
+          $cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_ranap_firm'"); # ranap asuransi
+        }
+        else
+        {
+          $cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_rajal_firm'"); # rajal asuransi
+        }
+
+        if ( !in_array(strtolower($cek_konfirm), array('t','f')) )
+        {
+          $cek_konfirm = 'f';
+        }
+      }
+      else
+      {
+        if ( $inp == 't' )
+        {
+          $cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'rad_confirm_ranap'"); # ranap umum
+        }
+        else
+        {
+          $cek_konfirm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_confirm'"); # rajal umum
+        }
+
+        if ( !in_array(strtolower($cek_konfirm), array('t','f')) )
+        {
+          $cek_konfirm = 't';
+        }
+      }
+
+			$id_group = $base->dbGetOne("SELECT rtgrid FROM radio_therapy_setup WHERE rtsid = ".$r->fields['data_id']);
+      $tipe_group = $base->dbGetOne("SELECT tipe_group FROM radio_therapy_group WHERE rtgrid = $id_group");
+
+			if($dari_janji != 't'){	
+      $q = "SELECT d.tarif_khusus as tarif
+                    FROM radio_therapy_tarif d
+                    WHERE d.rtsid = ".$r->fields['data_id']." AND d.hcid = $hcid AND d.fgid = $fgid AND d.periode_start <= '$periode_date' 
+                    ORDER BY d.periode_start DESC LIMIT 1";
+      $harga = $base->dbGetOne($q);
+      $roidnya = $base->dbGetOne("SELECT CURRVAL('radio_therapy_order_rtoid_seq') as maks_roid");
+
+      if($tipe_group == 'CT SCAN' || $tipe_group == 'MRI'){
+          $cek_konfirm = $cek_konfirm;
+        }else{
+
+          if($is_inpatient != 't' && $ifirm_id != ''){
+              $cek_konfirm = 'f';
+          }
+        }
+			
+      $ok = $base->dbQuery("UPDATE radio_therapy_order_mst SET is_valid = '".$cek_konfirm."' WHERE rtomid = $rtomid");
+      $data['is_closed'] = ''.strtolower($cek_konfirm).'';
+      
+			if(strtolower($cek_konfirm) == 't' && $ifirm_id == 1000){
+						$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
+            $ok = $base->dbQuery("UPDATE bill_patient_row
+                         SET is_dijamin = 't',
+                             is_fix = 0,
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+														 confirm_pid = ".$user_auto.",
+                             confirm_date = NOW()
+                        WHERE bphid = 53 AND bill_id = ".$roidnya);
+        }
+		
+      # insert into note_patient
+      $data['pid']          = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid");
+      $data['create_id']    = $data['modify_id'] = $this->S['userdata']->pid;
+      $data['src']          = 'Radiotherapy';
+      $data['description']  = 'Radiotherapy Test Order';
+      $data['regpid']       = $regpid;
+      $data['romid']        = $romid;
+
+      $sql = 'SELECT * FROM note_patient WHERE 1=2';
+      $rs  = $base->db->Execute($sql);
+      $sql = $base->db->getInsertSql($rs, $data);
+		
+			if($ok) $ok = $base->dbQuery($sql);
+	}
+
+ 							
+
+        $r->moveNext();
+      }
+
+     
+      if( !$ok || $base->db->debug )
+      {
+        $base->db->rollBackTrans();
+        die(json_encode(array('success'=>false, 'msg'=>'DEBUG ERROR : ' . _clearErrorMsg($base->db->errormsg()) )));
+      } 
+
+      # $base->db->commitTrans();
+
+      # $base->kcfg['soft_error'] = false;
+      
+      return true;
+    }
+
+    function _insertOrderPaketRdt($base, $regpid, $ifirm_id)
+    {
+      //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+
+      $user         = $this->S['userdata']->pid;
+      $regpid       = @intval($regpid);
+
+      $rs_reg = $base->dbquery("SELECT * 
+									FROM regpatient a 
+									WHERE a.regpid = ".$this->get_var('regpid'));
+
+			$is_inpatient = $rs_reg->fields['is_inpatient']; 
+      $ifirm_id     = $rs_reg->fields['ifirm_id']; 
+
+      if ( !$regpid ) die('regpid kosong (paket radiotherapy) '.$regpid);
+
+      $q = "SELECT * FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'RDT_PERJ' AND user_id = $user";
+      $r = $base->dbQuery($q);
+
+      if ( $r->EOF )
+        return true;
+
+      $hcid   = $this->get_patient_default_hcid($base, $regpid);
+      $fgid   = $this->get_patient_fgid($base, $regpid);
+		  
+      if ( !$fgid ) die('fgid kosong');
+      
+      $periode_date  = $this->_get_tanggal_periode_tarif($base, $regpid, 'now()');
+
+      $ok = true;
+      $base->kcfg['soft_error'] = true;
+ 
+      $doc_id = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = $regpid");
+
+      $perj_rdt = $base->dbQuery("SELECT * FROM temp_soap_data WHERE tipe = 'RDT_PERJ' AND regpid = $regpid AND user_id = $user");
+      $sampling_date = 'NOW()';
+      $pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = $regpid");
+      $fields = '';
+      $values = '';
+			$dari_janji = '';
+      
+      if ( !$perj_rdt->EOF )
+      {
+	      				
+        if ( $pid )
+        {
+          $pasien = $base->dbQuery("SELECT name_real as nama, date_birth as tgl_lahir, birth_place as tempat_lahir, addr_str1 as alamat,
+							sex, ph_nr1 as telp, mobile_nr1 as hp
+						FROM person WHERE pid = $pid");
+
+          $fields = ", nama_pasien, tgl_lahir_pasien, tempat_lahir_pasien, alamat_pasien, jk_pasien, telp_pasien, hp_pasien, pid_pasien";
+          $values = ", '{$pasien->fields['nama']}', '{$pasien->fields['tgl_lahir']}', '{$pasien->fields['tempat_lahir']}', '{$pasien->fields['alamat']}', '{$pasien->fields['sex']}', '{$pasien->fields['telp']}', '{$pasien->fields['hp']}', {$pid}";
+      
+        }
+
+        $add_prid = $perj_rdt->fields['data_id'];
+		    $add_hcid = 0;
+						
+		    $pid			= $rs_reg->fields['pid'];		  
+		
+		    $rs_paket = $base->dbquery('SELECT *, COALESCE(paket_nama_bill,paket_nama) as nama_paket
+									FROM paket_rawat 
+									WHERE                   
+                  prid = '.$add_prid);	
+		    $text_for_bill		= $rs_paket->fields['nama_paket'];	
+		    $coaid_in			= $rs_paket->fields['coaid'];
+		    $coaid_out			= $rs_paket->fields['coaid_out'];
+		    $is_paket_kunjungan = $rs_paket->fields['is_paket_kunjungan'];
+		    $jumlah_kunjungan 	= $rs_paket->fields['jumlah_paket_kunjungan'];
+
+		    $sql = "SELECT tarif
+				FROM paket_tarif 
+				WHERE prid=".$add_prid." AND hcid=".$add_hcid." AND fgid= ".$fgid;
+		    $rs_tarif = $base->dbQuery($sql);
+		    $tarif = $rs_tarif->fields['tarif'];
+				
+		    if($tarif == '' || $tarif == 0)
+		    {
+			    die("<script language='javascript'>
+					  alert('Gagal menyimpan. Belum ada tarif untuk paket ini.');
+					  window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
+				    </script>");
+		    }
+		
+		    if($is_paket_kunjungan=='t')
+		    {
+			    // jika paket kunjungan masukkan ke paket_pasien_kunjungan
+			    $ppkid = $base->dbgetone("SELECT nextval('paket_pasien_kunjungan_ppkid_seq')");
+			    // var_dump($ppkid);die();
+			    $rec_kunj = array();
+			    $rec_kunj['ppkid'] 		= $ppkid;
+			    $rec_kunj['prid'] 		= $add_prid;
+			    $rec_kunj['pid'] 		= $pid;
+			    $rec_kunj['status'] 	= 0;
+			    $rec_kunj['regpid'] 	= $regpid;
+			    $rec_kunj['tgl_register_paket'] = $perj_rdt->fields['data_text'];
+			    $rec_kunj['create_id'] 	= $this->S['userdata']->pid;
+			    $rec_kunj['modify_id'] 	= $this->S['userdata']->pid;
+			    $rec_kunj['hcid'] 		= $add_hcid;
+			    $rec_kunj['ifirm_id'] 	= $ifirm_id;
+			    $rec_kunj['tarif'] 		= $tarif;
+			    $rec_kunj['jumlah_kunjungan'] = $jumlah_kunjungan;
+
+			    $rs_kunj   = $base->dbquery("SELECT * FROM paket_pasien_kunjungan WHERE 1=2");
+
+			    $sqli = $base->db->getInsertSql($rs_kunj, $rec_kunj);
+
+			    $ok = $base->dbquery($sqli);
+		    }
+		    else
+		    {
+			    $ppkid = 'null';
+		    }
+
+		    // insert ke paket pasien
+		    $new_ppid = $base->dbgetone("SELECT nextval('paket_pasien_ppid_seq')");
+		
+		    $rec = array();
+		    $rec['ppid']			= $new_ppid;
+		    $rec['regpid']			= $regpid;
+		    $rec['prid']			= $add_prid;
+		    $rec['text_for_bill']	= $text_for_bill;
+		    $rec['create_id']		= $_SESSION['userdata']->pid;
+		    $rec['modify_id']		= $_SESSION['userdata']->pid;
+		    $rec['hcid']			= $add_hcid;
+		    $rec['amount']			= $tarif;
+		    $rec['ppkid']			= $ppkid;
+		
+		    $sql = "SELECT * FROM paket_pasien WHERE 1=2";
+		    $rs = $base->dbquery($sql);
+		    $sqli = $base->db->getInsertSQL($rs,$rec); 
+		
+		    $ok = $base->dbquery($sqli);
+		
+		    // insert ke bill_patient_row		
+		    $rec_p = array();
+		    $rec_p['regpid'] 		= $regpid;
+		    $rec_p['bphid'] 		= 31;
+		    $rec_p['bill_id'] 		= $new_ppid;
+		    $rec_p['coaid'] 		= ($is_inpatient=='t') ? $coaid_in : $coaid_out;
+		    $rec_p['amount'] 		= $tarif;
+		    $rec_p['potongan']		= 0;
+		    $rec_p['real_amount'] 	= $tarif;
+		    $rec_p['sales_rs'] 		= $tarif;
+		    $rec_p['sales_rs_orig'] = $tarif;
+		    $rec_p['numcount'] 		= 1;
+		    $rec_p['title'] 		= 'Paket Rawat';
+		    $rec_p['description'] 	= $text_for_bill;
+		    $rec_p['modify_id'] 	= $_SESSION['userdata']->pid;
+		    $rec_p['create_id'] 	= $_SESSION['userdata']->pid;		
+		    $rec_p['ifirm_id'] 		= $ifirm_id;
+		    $rec_p['fgid'] 			= $fgid;
+		    $rec_p['paket_id'] 		= $add_prid;
+		    $rec_p['base_id'] 		= $add_prid;
+
+		    $sql = "SELECT * FROM bill_patient_row WHERE 1=2";
+		    $rs  = $base->dbQuery($sql);
+		    $sql_i = $base->db->getInsertSql($rs, $rec_p);
+		    $ok  = $base->dbQuery($sql_i);
+        				
+        $r->moveNext();
+      }
+
+     
+      if( !$ok || $base->db->debug )
+      {
+        $base->db->rollBackTrans();
+        die(json_encode(array('success'=>false, 'msg'=>'DEBUG ERROR : ' . _clearErrorMsg($base->db->errormsg()) )));
+      }  
       # $base->db->commitTrans();
 
       # $base->kcfg['soft_error'] = false;
@@ -5008,143 +5407,7 @@
 			$table_ins_d = 'radio_therapy_order';
 			$fields = ", tgl_sampling";
 			$values = ", '{$tgl_sampling}'";
-			if ($tgl_perj_rad != '') {
-				$tgl_o = $tgl_perj_rad;
-				$dari_janji = 't';
-				$table_ins = 'radio_therapy_order_mst_perj';
-				$table_ins_d = 'radio_therapy_order_perj';
-        # set data khusus perjanjian
-        if ( $pid )
-        {
-          $pasien = $base->dbQuery("SELECT name_real as nama, date_birth as tgl_lahir, birth_place as tempat_lahir, addr_str1 as alamat,
-							sex, ph_nr1 as telp, mobile_nr1 as hp
-						FROM person WHERE pid = $pid");
 
-          $fields = ", nama_pasien, tgl_lahir_pasien, tempat_lahir_pasien, alamat_pasien, jk_pasien, telp_pasien, hp_pasien, pid_pasien";
-          $values = ", '{$pasien->fields['nama']}', '{$pasien->fields['tgl_lahir']}', '{$pasien->fields['tempat_lahir']}', '{$pasien->fields['alamat']}', '{$pasien->fields['sex']}', '{$pasien->fields['telp']}', '{$pasien->fields['hp']}', {$pid}";
-      
-        }
-
-        $add_prid = $this->get_var('add_prid');
-		    $add_hcid = $this->get_var('add_hcid');
-						
-		    $pid			= $rs_reg->fields['pid'];		  
-		
-		    $rs_paket = $base->dbquery('SELECT *, COALESCE(paket_nama_bill,paket_nama) as nama_paket
-									FROM paket_rawat 
-									WHERE prid = '.$add_prid);	
-		    $text_for_bill		= $rs_paket->fields['nama_paket'];	
-		    $coaid_in			= $rs_paket->fields['coaid'];
-		    $coaid_out			= $rs_paket->fields['coaid_out'];
-		    $is_paket_kunjungan = $rs_paket->fields['is_paket_kunjungan'];
-		    $jumlah_kunjungan 	= $rs_paket->fields['jumlah_paket_kunjungan'];
-		
-		    if($is_inpatient=='t' && $coaid_in =='')
-		    {
-			    die("<script language='javascript'>
-					  alert('Gagal menyimpan. Set COA rawat inap untuk paket ini.');
-					  window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
-				    </script>");
-		    }
-		    if($is_inpatient=='f' && $coaid_out =='')
-		    {
-			    die("<script language='javascript'>
-					  alert('Gagal menyimpan. Set COA rawat jalan untuk paket ini.');
-					  window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
-				    </script>");
-		    }
-		
-		    $sql = "SELECT tarif
-				FROM paket_tarif 
-				WHERE prid=".$add_prid." AND hcid=".$add_hcid." AND fgid= ".$fgid;
-		    $rs_tarif = $base->dbQuery($sql);
-		    $tarif = $rs_tarif->fields['tarif'];
-				
-		    if($tarif == '' || $tarif == 0)
-		    {
-			    die("<script language='javascript'>
-					  alert('Gagal menyimpan. Belum ada tarif untuk paket ini.');
-					  window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
-				    </script>");
-		    }
-		
-		    if($is_paket_kunjungan=='t')
-		    {
-			    // jika paket kunjungan masukkan ke paket_pasien_kunjungan
-			    $ppkid = $base->dbgetone("SELECT nextval('paket_pasien_kunjungan_ppkid_seq')");
-			    // var_dump($ppkid);die();
-			    $rec_kunj = array();
-			    $rec_kunj['ppkid'] 		= $ppkid;
-			    $rec_kunj['prid'] 		= $add_prid;
-			    $rec_kunj['pid'] 		= $pid;
-			    $rec_kunj['status'] 	= 0;
-			    $rec_kunj['regpid'] 	= $regpid;
-			    $rec_kunj['tgl_register_paket'] = 'now()';
-			    $rec_kunj['create_id'] 	= $this->S['userdata']->pid;
-			    $rec_kunj['modify_id'] 	= $this->S['userdata']->pid;
-			    $rec_kunj['hcid'] 		= $add_hcid;
-			    $rec_kunj['ifirm_id'] 	= $ifirm_id;
-			    $rec_kunj['tarif'] 		= $tarif;
-			    $rec_kunj['jumlah_kunjungan'] = $jumlah_kunjungan;
-
-			    $rs_kunj   = $base->dbquery("SELECT * FROM paket_pasien_kunjungan WHERE 1=2");
-
-			    $sqli = $base->db->getInsertSql($rs_kunj, $rec_kunj);
-
-			    $ok = $base->dbquery($sqli);
-		    }
-		    else
-		    {
-			    $ppkid = 'null';
-		    }
-
-		    // insert ke paket pasien
-		    $new_ppid = $base->dbgetone("SELECT nextval('paket_pasien_ppid_seq')");
-		
-		    $rec = array();
-		    $rec['ppid']			= $new_ppid;
-		    $rec['regpid']			= $regpid;
-		    $rec['prid']			= $add_prid;
-		    $rec['text_for_bill']	= $text_for_bill;
-		    $rec['create_id']		= $_SESSION['userdata']->pid;
-		    $rec['modify_id']		= $_SESSION['userdata']->pid;
-		    $rec['hcid']			= $add_hcid;
-		    $rec['amount']			= $tarif;
-		    $rec['ppkid']			= $ppkid;
-		
-		    $sql = "SELECT * FROM paket_pasien WHERE 1=2";
-		    $rs = $base->dbquery($sql);
-		    $sqli = $base->db->getInsertSQL($rs,$rec); 
-		
-		    $ok = $base->dbquery($sqli);
-		
-		    // insert ke bill_patient_row		
-		    $rec_p = array();
-		    $rec_p['regpid'] 		= $regpid;
-		    $rec_p['bphid'] 		= 31;
-		    $rec_p['bill_id'] 		= $new_ppid;
-		    $rec_p['coaid'] 		= ($is_inpatient=='t') ? $coaid_in : $coaid_out;
-		    $rec_p['amount'] 		= $tarif;
-		    $rec_p['potongan']		= 0;
-		    $rec_p['real_amount'] 	= $tarif;
-		    $rec_p['sales_rs'] 		= $tarif;
-		    $rec_p['sales_rs_orig'] = $tarif;
-		    $rec_p['numcount'] 		= 1;
-		    $rec_p['title'] 		= 'Paket Rawat';
-		    $rec_p['description'] 	= $text_for_bill;
-		    $rec_p['modify_id'] 	= $_SESSION['userdata']->pid;
-		    $rec_p['create_id'] 	= $_SESSION['userdata']->pid;		
-		    $rec_p['ifirm_id'] 		= $ifirm_id;
-		    $rec_p['fgid'] 			= $fgid;
-		    $rec_p['paket_id'] 		= $add_prid;
-		    $rec_p['base_id'] 		= $add_prid;
-
-		    $sql = "SELECT * FROM bill_patient_row WHERE 1=2";
-		    $rs  = $base->dbQuery($sql);
-		    $sql_i = $base->db->getInsertSql($rs, $rec_p);
-		    $ok  = $base->dbQuery($sql_i);
-        
-			}
 
       $klinotes = $this->get_var('klinotes','');
 
@@ -5349,7 +5612,7 @@
         if( !$ok || $base->db->debug )
         {
           $base->db->rollBackTrans();
-          die('DEBUG ERROR');
+          //die('DEBUG ERROR');
         } 
         else
         {
@@ -6788,6 +7051,8 @@ if($cek_konfirm == 't'){
             $data['lab_pa']['perj'] = $r->fields['data_text'];
           } else if ( $r->fields['tipe'] == 'RAD_PERJ' ) {
             $data['rad']['perj'] = $r->fields['data_text'];
+          } else if ( $r->fields['tipe'] == 'RDT_PERJ' ) {
+            $data['rdt']['perj'] = $r->fields['data_text'];
           } else {
             $data[$r->fields['tipe']][] = $r->fields;
           }
@@ -6834,6 +7099,12 @@ if($cek_konfirm == 't'){
       if ( $tipe == 'rad' )
       {
         $perj = $base->dbGetOne("SELECT data_text FROM temp_soap_data WHERE user_id = $user AND regpid = $regpid AND tipe = 'RAD_PERJ'");
+        if ( !$perj ) $perj = false;
+      }
+
+      if ( $tipe == 'rdt' )
+      {
+        $perj = $base->dbGetOne("SELECT data_text FROM temp_soap_data WHERE user_id = $user AND regpid = $regpid AND tipe = 'RDT_PERJ'");
         if ( !$perj ) $perj = false;
       }
   }
@@ -9535,12 +9806,14 @@ if($cek_konfirm == 't'){
 
     function sub_apiSaveTempData($base)
     {
-     // $base->db->debug=true;
+      //$base->db->debug=true;
       $regpid = intval($this->get_var('regpid'));
       $data = $this->get_var('data');
       $tipe = $this->get_var('tipe');
       $grup = $this->get_var('grup');
       $user = $_SESSION['userdata']->pid;
+
+      $prid = $this->get_var('prid');
 
       $data = html_entity_decode($data); # htmlentiti
 
@@ -9555,6 +9828,13 @@ if($cek_konfirm == 't'){
       $rec['grup']      = $grup;
       $rec['regpid']    = $regpid;
       $rec['user_id']   = $user;
+
+      if($prid > 0)
+      {
+        $rec['data_id'] = $prid;
+        $fields_prid = 'data_id';
+        $values_prid = $prid;
+      }
 
       $base->db->beginTrans();
 
@@ -9593,8 +9873,19 @@ if($cek_konfirm == 't'){
       }
       else
       {
-        $q_i = "INSERT INTO temp_soap_data(regpid, tipe, data_text, other_notes, user_id, entry_time) 
-                                    VALUES($regpid, 'checksum', '$checksum', '$tipe', $user, 'NOW()')";
+
+        if($prid > 0)
+        {
+          $q_i = "INSERT INTO temp_soap_data(data_id, regpid, tipe, data_text, other_notes, user_id, entry_time) 
+                                    VALUES($values_prid, $regpid, 'checksum', '$checksum', '$tipe', $user, 'NOW()')";
+        }
+        else
+        {
+          $q_i = "INSERT INTO temp_soap_data(regpid, tipe, data_text, other_notes, user_id, entry_time) 
+                                    VALUES($regpid, 'checksum', '$checksum', '$tipe', $user, 'NOW()')";  
+        }
+
+
         $ok = $base->dbQuery($q_i);
         if ( !$ok )
         {
@@ -10143,7 +10434,7 @@ if($cek_konfirm == 't'){
     function sub_checkVisitRate($base) {
       // $base->db->debug = true;
       /* Variable List Start */
-      $doc_pid = $this->get_var('doc_pid');
+      $doc_pid = $this->get_var('doc_pid', 0 , 'int');
       $patient_regpid = $this->get_var('regpid');
       /* Variable List End */
 

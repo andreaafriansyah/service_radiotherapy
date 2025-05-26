@@ -2331,11 +2331,14 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
       var listLab       = $('#labSelectedProcedures tbody tr');
       var listRad       = $('#radSelectedProcedures tbody tr');
+      var listRdt       = $('#rdtSelectedProcedures tbody tr');
       var listProcedure = $('#procedureSelectedProcedures tbody tr');
       var listEquipment = $('#equipmentSelectedProcedures tbody tr');
       var listHemodialisa = $('#hemoSelectedProcedures tbody tr');
       var listRehab       = $('#rehabSelectedProcedures tbody tr');
       var listGizi      = $('#giziSelectedProcedures tbody tr');
+
+      var tgl_perj_rdt = $('#tgl_perj_rdt').val();
 
       /* cek dokter jangan kosong */
       if ( !$('#lab_tester_id').val() && $(listLab).length > 0 ) { 
@@ -2382,7 +2385,30 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
         return false;
       }
 
+      
+      if ( !$('#rdt_diagnosa_klinik').val() && $(listRdt).length > 0 ) { 
+        $.bigBox({
+          title : "Diagnosa Klinik Kosong",
+          content : "Silahkan isi diagnosa klinik sebelum melanjutkan proses",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+
+        return false;
+      }
+
       if ( !$('#rad_catatan_klinik').val() && $(listRad).length > 0 ) { 
+        $.bigBox({
+          title : "Catatan Klinik Kosong",
+          content : "Silahkan isi catatan klinik sebelum melanjutkan proses",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+
+        return false;
+      }
+
+      if ( !$('#rdt_catatan_klinik').val() && $(listRdt).length > 0 ) { 
         $.bigBox({
           title : "Catatan Klinik Kosong",
           content : "Silahkan isi catatan klinik sebelum melanjutkan proses",
@@ -2473,6 +2499,17 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       if ( !$('#rad_tester_id').val() && $(listRad).length > 0 ) { 
         $.bigBox({
           title : "Dokter Radiologi Belum dipilih",
+          content : "Silahkan pilih dokter pemeriksa sebelum melanjutkan proses",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+
+        return false;
+      }
+
+      if ( !$('#rdt_tester_id').val() && $(listRdt).length > 0 ) { 
+        $.bigBox({
+          title : "Dokter Radiotherapy Belum dipilih",
           content : "Silahkan pilih dokter pemeriksa sebelum melanjutkan proses",
           color : "#E43C3A",
           icon : "fa fa-warning shake animated"
@@ -2647,7 +2684,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             var nk_rad = $('#rad_catatan_klinik').val();
             var rad_tester = $('#rad_tester_id').val();
 
-            var rad_ids     = [];
+            var rad_ids     = [];            
             var rad_qtys    = {};
             var rad_namas   = {};
             var rad_citos   = {};
@@ -2756,6 +2793,127 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
               // console.log(data.msg);
             }, 'json');
           }
+
+/* LOOP RADIO THERAPY ============================= */ 
+            var cek_perj_rdt = $('#cek_perj_rdt').is(':checked');
+            var tgl_perj_rdt = $('#tgl_perj_rdt').val();
+            var add_prid      = $('#add_prid').val();
+            var add_hcid      = $('#add_hcid').val();
+
+            if ( cek_perj_rdt ) {
+              if ( tgl_perj_rdt == '' ) {
+                $.bigBox({
+                  title : "Tanggal Order Perjanjian Radiotherapy Belum diisi",
+                  content : "Silakan mengisi tanggal perjanjian order rad",
+                  color : "#E43C3A",
+                  icon : "fa fa-warning shake animated"
+                });
+
+                return false;
+              } else {
+                PatientNotes.saveTempdataPaket('planning', 'RDT_PERJ', tgl_perj_rdt, add_prid);
+                console.log('here');
+              }
+            } else {
+              var data = {
+                cmd: 'deleteTempDataSoap', 
+                regpid: REGPID, 
+                pid: PID, //cegah_salah
+                tipe: 'RDT_PERJ',
+                JWT: _JWT,
+                checksum: checksum,
+                add_prid: add_prid,
+                add_hcid: add_hcid,
+              };
+
+              $.ajax({
+                url       : _PATH + '/modules/patient/patient_notes/',
+                data      : data,
+                dataType  : 'JSON',
+                success   : function (d)
+                {
+                  if ( d.success )
+                  {
+                    if ( d.success ) {
+                      $('#checksum').text(d.checksum);
+                    }
+                  }
+                }
+              });
+            }
+
+             if ( listRdt.length > 0 ) {
+               var rdtTxt = '# Radiotherapy : \n';
+            var dk_rdt = $('#rdt_diagnosa_klinik').val();
+            var nk_rdt = $('#rdt_catatan_klinik').val();
+            var rdt_tester = $('#rdt_tester_id').val();
+
+                var rdt_ids     = [];            
+            var rdt_qtys    = {};
+            var rdt_namas   = {};
+            var rdt_citos   = {};
+            var rdt_tsdids  = {};
+            var rdt_ppids  = {};
+              $(listRdt).each(function(){
+              var name  = $(this).find('td:first').html().trim();
+              var id    = $(this).find('input[id=dataId]').val();
+              var qty   = $(this).find('input[id=qty]').val();
+              var cito  = $(this).find('input[id=cito]').is(':checked');
+              var tsdid = $(this).find('input[id=tsdid]').val();
+              var ppid    = $(this).find('input[id=ppid]').val();
+              var xname = name.split(' : ');
+              rdtTxt += xname + '\n';
+
+              rdt_ids.push(id);
+              rdt_qtys[id]    = qty;
+              rdt_namas[id]   = name;
+              rdt_citos[id]   = cito;
+              rdt_tsdids[id]  = tsdid;
+              rdt_ppids[id]  = ppid;
+            });
+
+            /* save ke temp table */
+            var checksum = $('#checksum').val();
+            var data = {
+              cmd: 'saveTempDataSoapArray', 
+              regpid: REGPID, 
+              tipe: 'rdt', 
+              id: rdt_ids,
+              qty: rdt_qtys,
+              text: rdt_namas,
+              cito: rdt_citos,
+              tsdid: rdt_tsdids,
+              ppid: rdt_ppids,
+              diag: dk_rdt,
+              notes: nk_rdt,
+              doc_id: rdt_tester,
+              checksum: checksum,
+              add_prid: add_prid,
+              add_hcid: add_hcid,
+            };
+            $.get(_PATH + '/modules/patient/patient_notes', data, function(d){
+              if ( d.success ) {
+                $('#checksum').text(d.checksum);
+              }
+            }, 'json');
+
+            dataTxt += rdtTxt;
+          } else { /* jika tidak ada data, hapus data di temp_soap_data untuk tipe ini */
+            var data = {
+              cmd: 'deleteTempDataSoap', 
+              regpid: REGPID, 
+              tipe: 'dtd',
+              checksum: checksum,
+              JWT: _JWT
+            };
+            $.get(_PATH + '/modules/patient/patient_notes', data, function(d){ 
+              if ( d.success ) {
+                $('#checksum').text(d.checksum);
+              }
+              // console.log(data.msg);
+            }, 'json');
+          }
+/* LOOP RADIO THERAPY END ============================= */
 
 /* LOOP TINDAKAN =============================================== */
           if ( listProcedure.length > 0 ) {
@@ -4273,6 +4431,43 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     })
   },
 
+    saveTempdataPaket: async function(grup, tipe, data, id) {
+    return new Promise((resolve, reject) => {
+      var checksum = $('#checksum').val();
+      $.ajax({
+        url: _PATH + '/modules/patient/patient_notes/',
+        data: {cmd: 'apiSaveTempData', JWT:_JWT, grup:grup, tipe:tipe, data:data, regpid:REGPID, checksum: checksum, prid:id},
+        dataType: 'JSON',
+        cache: false,
+        success: function(data) {
+          if ( data.success ) {
+            $('#checksum').text(data.checksum);
+            console.log('Data Temp Saved');
+          }
+          else
+          {
+            var ret_msg = data.msg.split(':::');
+
+            if ( ret_msg[0] == 'checksum' ) {
+              openModal('tplDeletedTempData');
+            } else {
+              $.bigBox({
+                title : "Peringatan",
+                content : ret_msg[0],
+                color : "#E43C3A",
+                icon : "fa fa-warning shake animated"
+              });
+            }
+
+            console.log('Temp Data SOAP failed to save');
+          }
+
+          resolve(true)
+        }
+      });
+    })
+  },
+
   clearSessionSOAP: function() {
     $.ajax({
       url: _PATH + '/modules/patient',
@@ -5446,6 +5641,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             {
               $.each(v, function(x, y) {
                 
+                console.log('setSoapValue', x, y, v);
                 if ( x.startsWith('ORDERLIST') )
                 {
                   var p_tipe = '';
@@ -5494,7 +5690,20 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                         }
 
                         txt_order += z;
+
+                          console.log('txt_order', txt_order);
+                      console.log('txt_konsul',   x );  
+                      console.log('w', z);  
+
+                      if( txt_order == 'RDT_PERJ'){
+                        console.log('RDT_PERJ', y);
+                        $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+y);
                       }
+                      
+                      }
+                      
+                    
+                      
                     }
 
                     p_tipe = w;
@@ -5504,6 +5713,11 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                     $('#ADDORDER').editable('setValue',txt_order);
                     $('textarea[name=ORDER]').text(txt_order);
                     $('#dis_order').html('');
+
+                    if( txt_order == 'RDT_PERJ'){
+                        console.log('RDT_PERJ', y);
+                        $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+y);
+                      }
                   }
 
                   if ( txt_konsul.length > 0 ) {
@@ -5526,6 +5740,11 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                     $('textarea[data-group='+k+'][name='+x+']').text(y);
                     autosize();   
                   } else {
+
+                      if(x == 'RDT_PERJ'){
+                        console.log('RDT_PERJ', y);
+                        $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+y);
+                      }
                     console.log(x);
                     // $('#'+x).editable('setValue', y);
                     $('textarea[name='+x+']').text(y);
