@@ -39,8 +39,16 @@ class konsolidasi extends Modules
         $nama = $this->get_var('nama','','txt');
         $tgl_lahir = $this->get_var('tgl_lahir','','txt');
         $pid_primary = $this->get_var('pid_primary','','txt');
+        $pid_site = $this->get_var('pid_site','','txt');
 
         $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
 
         $addurl = '?r=h';
         if($nik){
@@ -54,6 +62,7 @@ class konsolidasi extends Modules
         }
         if($from){
             $addurl .= '&pid_primary='.urlencode($pid_primary);
+            $addurl .= '&pid_site='.urlencode($pid_site);
             $addurl .= '&from='.urlencode($from);
         }
         
@@ -64,7 +73,7 @@ class konsolidasi extends Modules
             'Accept: application/json',
             'Content-Type: application/json',
         );
-
+        
         $response_data = $this->sendRequest($url, $arrheader);
 
         $this->logData($base,$url,[],$response_data);
@@ -158,6 +167,7 @@ class konsolidasi extends Modules
         $fields = [
             "title", "sex", "nat_id_nr", "name_real", "birth_place", "mobile_nr1", "email",
             "addr_ktp", "zip_code_ktp", "kelurahan_ktp", "kecamatan_ktp", "kabupaten_ktp", "province_ktp",
+            "addr_str1", "zip_code", "kelurahan", "kecamatan", "kabupaten", "addr_province",
             "blood_group", "status", "religion", "kd_kerjaan", "citizenship", "kd_last_education",
             "contact_person", "contact_relation", "contact_mobile_nr",
             "ayah", "kerja_ayah", "ibu", "kerja_ibu",
@@ -169,7 +179,7 @@ class konsolidasi extends Modules
         $record = array_intersect_key($record, array_flip($fields));
         $sql = "SELECT * FROM person WHERE pid = $pid_lokal";
         $rs = $base->db->Execute($sql);
-        $updateSql = $base->db->GetUpdateSQL($rs, $record);
+        $updateSql = $base->db->GetUpdateSQL($rs, $record,true);
         $ok = $base->dbQuery($updateSql);
 
         if($ok){
@@ -238,7 +248,10 @@ class konsolidasi extends Modules
         if (isset($response_data['response']['token'])) {
             return $response_data['response']['token'];
         } else {
-            die('Failed to retrieve token');
+            $err['success'] = false;
+            $err['error'] = true;
+            $err['message'] = 'Gagagl terhubung ke Konsol';
+            return $err;
         }
     }
 
@@ -258,12 +271,20 @@ class konsolidasi extends Modules
         }
 
         $response = curl_exec($session);
-
-        if (curl_errno($session)) {
-            die('Curl error: ' . curl_error($session));
-        }
+        $httpCode = curl_getinfo($session, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($session);
+        $curlErrno = curl_errno($session);
 
         curl_close($session);
+
+        if ($curlErrno) {
+            return array(
+                'success' => false,
+                'error' => true,
+                'message' => $curlError,
+                'code' => $curlErrno
+            );
+        }
 
         return json_decode($response, true);
     }

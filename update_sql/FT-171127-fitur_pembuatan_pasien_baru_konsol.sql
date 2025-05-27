@@ -21,7 +21,7 @@ CREATE TABLE public.api_konsol_log (
 CREATE INDEX idx_api_log_created_at_1 ON public.api_konsol_log (created_at DESC);
 
 
-INSERT INTO public.configs_rs (confname, "data", description, data_type, is_editable, cgid, is_show) VALUES('start_rm_konsol', '10000000', 'Nomor Pertama Rekam Medis Untuk RM Pusat (Kebutuhan Konsol)', 'integer', false, 1, true);
+INSERT INTO public.configs_rs (confname, "data", description, data_type, is_editable, cgid, is_show) VALUES('start_rm_konsol', '1000000000', 'Nomor Pertama Rekam Medis Untuk RM Pusat (Kebutuhan Konsol)', 'integer', false, 1, true);
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -55,5 +55,19 @@ AS $function$
 			WHEN data_exception then
 				return $1;
 	END;
+$function$
+;
+
+
+CREATE OR REPLACE FUNCTION public.format_rm_konsol(integer)
+ RETURNS text
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  --myprefix VARCHAR := '9000-';
+  myprefix VARCHAR := '';
+BEGIN
+  return myprefix || ltrim(to_char($1,'00-00-00-00-00'));
+END;
 $function$
 ;

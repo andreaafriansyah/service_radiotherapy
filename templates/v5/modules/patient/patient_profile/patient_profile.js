@@ -100,10 +100,24 @@ var PatientProfile = {
           success: function( data ) {
             const res = JSON.parse(data)
             if(res.status=='ok'){
-              alert('Update Data Pasien Berhasil.')
-              window.location.reload()
+              $.bigBox({
+                title : 'Proses berhasil',
+                content : `Data Pasien Berhasil Update.`,
+                color : "#65B065",
+                icon : "fa fa-check",
+                timeout: 2000
+              });
+              setTimeout(function () {
+                window.location.reload();
+              }, 2200);
             }else{
-              alert('Update Data Pasien Gagal.')
+              $.bigBox({
+                title : 'Proses Gagal',
+                content : `Data Pasien Gagal Update.`,
+                color : "#C46A69",
+                icon : "fa fa-warning shake animated",
+                timeout: 2000
+              });
             }
           }
         });

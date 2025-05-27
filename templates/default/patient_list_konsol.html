@@ -106,29 +106,51 @@ function useThisData(x,pid,nik,nama,tgl_lahir,pid_site){
 		let kabupaten_ktp = $(x).data('kabupaten_ktp');
 		let province_ktp = $(x).data('province_ktp');
 
-		let url = '?mod=person_add';
-			url += '&primary_pid='+primary_pid
-			url += '&name_real='+name
-			url += '&nat_idnr='+nik
-			url += '&bdate='+bdate
-			url += '&bmonth='+bmonth
-			url += '&byear='+byear
-			url += '&birth_place='+birth_place
-			url += '&title2='+title
-			url += '&sex='+sex
-			url += '&email='+email
-			url += '&mobile_nr1='+mobile_nr1
-			url += '&status='+status
-			url += '&addr_ktp='+addr_ktp
-			url += '&zip_code_ktp='+zip_code_ktp
-			url += '&kelurahan_ktp='+kelurahan_ktp
-			url += '&kecamatan_ktp='+kecamatan_ktp
-			url += '&kabupaten_ktp='+kabupaten_ktp
-			url += '&province_ktp='+province_ktp
-			url += '&api=t'
+		// alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.');
 
-		alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.')
-		window.location.replace(url)
+		let form = document.createElement("form");
+		form.method = "POST";
+		form.action = "?mod=person_register";
+
+		let params = {
+			primary_pid: primary_pid,
+			name_real: name,
+			nat_idnr: nik,
+			bdate: bdate,
+			bmonth: bmonth,
+			byear: byear,
+			birth_place: birth_place,
+			title2: title,
+			sex: sex,
+			email: email,
+			mobile_nr1: mobile_nr1,
+			status: status,
+			addr_ktp: addr_ktp,
+			addr_str1: addr_ktp,
+			zip_code_ktp: zip_code_ktp,
+			addr_zip: zip_code_ktp,
+			kelurahan_ktp: kelurahan_ktp,
+			kelurahan: kelurahan_ktp,
+			kecamatan_ktp: kecamatan_ktp,
+			kecamatan: kecamatan_ktp,
+			kabupaten_ktp: kabupaten_ktp,
+			kabupaten: kabupaten_ktp,
+			province_ktp: province_ktp,
+			addr_province: province_ktp,
+			is_blacklist: 'f',
+			api: 't'
+		};
+
+		for (let key in params) {
+			let input = document.createElement("input");
+			input.type = "hidden";
+			input.name = key;
+			input.value = params[key];
+			form.appendChild(input);
+		}
+
+		document.body.appendChild(form);
+		form.submit();
 	}
 }
 
@@ -232,13 +254,14 @@ $(document).ready(function () {
 				<td colspan="6">
 					<form class="forms">
 						<header>
-							Informasi Site Pasien
-							<span style="float: right; color: black;">
+							<span style="float: left; color: black;">
 								<input type="text" style="border: none;background: #9ad0ff94;width: 30px; margin-top: -4px; margin-right: 7px;" readonly="" disabled>
 								: Site anda berada
 								<input type="text" style="border: none;background: #ff9a9a94;width: 30px; margin-top: -4px;  margin-right: 7px;margin-left: 7px;" readonly="" disabled>
 								: Data gagal dimuat di site tersebut
 							</span>
+							<br>
+							<h3 style="float: right; margin-top: -20px;">Informasi Detail Pasien</h3>
 						</header>
 						<table width="100%" class="typ1 strp" style="">
 							<thead>
