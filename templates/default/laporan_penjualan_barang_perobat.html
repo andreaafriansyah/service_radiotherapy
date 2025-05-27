@@ -49,7 +49,7 @@ function show_detail(noreg, no_resep)
         <th rowspan="2" {VIEWPASIENKONSI}>{Satuan}</th>
         <th rowspan="2" {VIEWPASIENKONSI} >{JML}</th>
         <th rowspan="2" {VIEWPASIENKONSI}>{Subtotal}</th>
-        <th colspan="4">{Pasien}</th>
+        <th colspan="5">{Pasien}</th>
         <!--<th colspan="2">{Dokter}</th>-->
         <th colspan="2">{Dokter}</th>
         <th rowspan="2" {VIEWPABRIK}>Pabrik</th>
@@ -57,6 +57,7 @@ function show_detail(noreg, no_resep)
     <tr>
 		<th>{NOREG}</th>
         <th>Penjamin</th>
+				<th>Penjamin Tambahan</th>
         <th>{No.RM}</th>
         <th>{Nama}</th>
         <th>{Nama}</th>
@@ -79,6 +80,7 @@ function show_detail(noreg, no_resep)
         <td {VIEWPASIENKONSI2} align="right">{VSUBTOTAL}</td>
         <td align="center">{VNOREG}</td>
         <td align="center">{VPENJAMIN}</td>
+				 <td align="center">{VPENJAMIN_TAMBAHAN}</td>
         <td align="center">{VNORM}</td>
         <td>{VNAMA_PASIEN}</td>
         <td>{VNAMA_DOK}</td>

@@ -35,7 +35,7 @@ class janji_rad extends patient
 
 	function sub_data_janji_rad ($base)
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('data_janji_rad.html');
 		$xls = $this->get_var('xls');
@@ -123,7 +123,7 @@ class janji_rad extends patient
 
 			 	if($rs->fields['pid']){
 
-					$link = '<a href="main.php?mod=patient_admit_radiologi&cmd=admit_radiologi&is_perj=true&pid='.$rs->fields['pid'].'&peid='.$rs->fields['peid'].'&romid='.$rs->fields['romid'].'&docrad_id='.$rs->fields['docrad_id'].'&diagnosa='.$rs->fields['diagnosa'].'&'.MYSID.'" onclick="window.top.location.replace(this.href);return false;">
+					$link = '<a href="main.php?mod=patient_admit_radiologi&cmd=admit_radiologi&is_perj=true&pid='.$rs->fields['pid'].'&peid='.$rs->fields['romid'].'&romid='.$rs->fields['romid'].'&docrad_id='.$rs->fields['docrad_id'].'&diagnosa='.$rs->fields['diagnosa'].'&'.MYSID.'" onclick="window.top.location.replace(this.href);return false;">
 	                        <img src="img/icons/'.$this->get_sex_image($rs->fields['sex']).'" alt="'.$this->get_sex($rs->fields['sex']).'" border="0" align="absmiddle">'.$nama_pasien.'
 	                    	</a>';
 			 	}

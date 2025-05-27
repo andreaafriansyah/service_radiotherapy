@@ -5295,6 +5295,9 @@ echo '</pre>';
 
     // B: E-Sign
     $addSQL = (!empty($bpid)) ? " AND a.bpid = {$bpid}" : " AND 1=2";
+		$privy_exclude_pasien_billing = ($is_inpatient == 't') ? 'privy_exclude_pasien_billing_op' : 'privy_exclude_pasien_billing_ip';
+		$privy_exclude_pasien_billing = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$privy_exclude_pasien_billing}'") == 't' ? '_kasir' : '';
+		$source_esign = "patient_bill{$privy_exclude_pasien_billing}_{$vg_tipe}_{$ifirm_id_tambahan}";
     $sql = "SELECT a.bpid, b.regpid
         , json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
         , (CASE
@@ -5305,7 +5308,7 @@ echo '</pre>';
         END) AS esign_status
       FROM bill_patient a
       LEFT JOIN regpatient b ON a.regpid = b.regpid
-      LEFT JOIN esign_document ax ON a.bpid = ax.reff_id AND ax.source = 'patient_bill_{$vg_tipe}_{$ifirm_id_tambahan}'
+      LEFT JOIN esign_document ax ON a.bpid = ax.reff_id AND ax.source = '{$source_esign}'
       LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
       LEFT JOIN person az ON ay.pid = az.pid
       WHERE 1=1 {$addSQL}
@@ -5315,13 +5318,15 @@ echo '</pre>';
     $e_s = new e_sign($base, '_dummy');
     $esign_print = $this->get_var('esign_print', 'f', 'txt');
     $tpl->assign(array(
+      'VUSERID_ESIGN' => $this->S['userdata']->pid,
       'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
       'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
       'VREFF_ID' => $rs->fields['bpid'],
-      'VSOURCE_ESIGN' => "patient_bill_{$vg_tipe}_{$ifirm_id_tambahan}",
+      'VSOURCE_ESIGN' => $source_esign,
       'RANDOM_ID' => uniqid('',true),
       'DISP_PRINT' => $esign_print == 't' ? '' : 'hidden',
       'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
+      'HIDE_PRIVY_EXCLUDE_PASIEN_BILLING' => $privy_exclude_pasien_billing == '_kasir' ? 'hidden' : '',
     ));
 
     $signature = $this->get_var('signature', array(), 'txt');

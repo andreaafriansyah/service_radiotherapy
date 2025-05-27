@@ -5443,6 +5443,7 @@ class radiologi extends modules
 			'JENIS_KELAMIN'		=> $this->getlang('Jenis Kelamin', $language),
 			'TIPE'				=> $this->getlang('Tipe', $language),
 			'VROMID' 			=> $romid,
+			'ROMID' 			=> $rs->fields['romid'],
 			'VROID'  			=> $roid,
 			'printed_3'			=> $ket,
 			'VPID'      		=> $rs->fields['pid'],
@@ -5528,6 +5529,8 @@ class radiologi extends modules
 
 			'DISP_CHILD'     =>$rs->fields['tipe_echo']==1?'':none,
             'DISP_OLD'     =>$rs->fields['tipe_echo']==2?'':none,
+			'DISP_LOGO' => ($this->get_var('mod', '', 'txt') == 'radiologi_result_noauth') ? '' : 'none',
+			'HIDE_LOGO' => ($this->get_var('mod', '', 'txt') == 'radiologi_result_noauth') ? 'none' : '',
       	));
 
 		$this->tpl = $tpl;
@@ -6520,7 +6523,7 @@ class radiologi extends modules
 	{
 		#if($this->S['userdata']->pid=='1')$base ->db->debug = true;
 
-		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y'));
+		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y', strtotime('-1 month')));
 		$etgl_order = $this->get_var('etanggal_order', date('d-m-Y'));
 		$rgrid = $this->get_var('rgrid');
 		$status_bill = $this->get_var('status_bill', 'x');
@@ -6553,6 +6556,10 @@ class radiologi extends modules
 		$cbfirm_gruop = $rsfg->getMenu2('fgid', $fgid, true, false, 0, 'class="textbox" id="fgid"');
 
 		$doc_id = $this->get_var('doc_id');
+		if($doc_id == '' && $this->S['userdata']->pid != 1){
+			$doc_id = $this->S['userdata']->pid;
+		}
+
 		$sql_doc = "SELECT nama, pid FROM list_dokter WHERE (is_dead OR is_discharged) IS FALSE ORDER BY nama";
 		$rs_doc = $base->dbQuery($sql_doc);
 		$cb_doc = $rs_doc->getMenu2('doc_id', $doc_id, true, false, 0, 'class="textbox" id="doc_id"');
@@ -6877,6 +6884,10 @@ class radiologi extends modules
         $rs->moveNext();
         $no++;
       }
+
+			$tpl->assign(array(
+				'VUSERID_ESIGN' => $this->S['userdata']->pid,
+			));
 
       $this->tpl = $tpl;
 		}/*}}}*/

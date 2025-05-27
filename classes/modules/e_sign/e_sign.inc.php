@@ -3043,6 +3043,44 @@
 			));
 			die();
 		} /*}}}*/
+
+		function sub_apiDeleteEsignDocument ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$reff_id = $this->get_var('reff_id', '', 'int');
+			$source = $this->get_var('source', '', 'txt');
+			$base->db->beginTrans();
+
+			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+			$rs = $base->db->Execute("SELECT * FROM esign_document WHERE reff_id = ? AND source = ?", array($reff_id, $source));
+			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+			$ok = $base->db->Execute("INSERT INTO esign_document_signer_backup SELECT nextval('esign_document_signer_edsid_seq'), * FROM esign_document_signer WHERE edid = ?", array($rs->fields['edid']));
+
+			if ($ok) $ok = $base->db->Execute("INSERT INTO esign_document_backup SELECT nextval('esign_document_backup_edbid_seq'), {$this->S['userdata']->pid}, now(), * FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
+
+			@unlink($base->kcfg['basedir'].$rs->fields['pdf_location_original']);
+			@unlink($base->kcfg['basedir'].$rs->fields['pdf_location_final']);
+
+			if ($ok) $ok = $base->db->Execute("DELETE FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
+
+			if ($base->db->debug) {
+				$base->db->rollbackTrans();
+				die('DEBUG');
+			} else if (!$ok) {
+				$base->db->rollbackTrans();
+				$message = 'Dokumen E-Sign Gagal Dihapus!';
+			} else {
+				$base->db->commitTrans();
+				$message = 'Dokumen E-Sign Berhasil Dihapus!';
+			}
+
+			echo json_encode(array(
+				'success' => (bool) $ok,
+				'message' => $message
+			));
+			die();
+		} /*}}}*/
 }
 
 ?>

@@ -43,85 +43,77 @@ class dashboard_tatlab extends laboratory
 		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$tpl = $base->_get_tpl('dashboard_tatlab.html');
 		$d = new dateparse;
-		$tpl->defineDynamicBlock(array('row'));
 
-		$sql = "SELECT a.locid, TO_CHAR(TO_TIMESTAMP(MIN(NULLIF(c.specimen_dt, '')), 'YYYYMMDDHH24MISS'), 'HH24:MI') AS sampel_diterima,
-					TO_CHAR(TO_TIMESTAMP(MIN(NULLIF(c.specimen_dt, '')), 'YYYYMMDDHH24MISS') + (MAX(c.estimasi)||' minutes')::interval, 'HH24:MI') AS estimasi_selesai,
-				(CASE WHEN MAX(NULLIF(c.authorize_dt, '')) IS NOT NULL THEN TO_CHAR(TO_TIMESTAMP(MAX(c.authorize_dt), 'YYYYMMDDHH24MISS'), 'HH24:MI') ELSE NULL END) AS realisasi_hasil_selesai, 
-				COALESCE(
+		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+		$sql = "SELECT a.locid
+				, NULL AS single_antrian
+				, TO_CHAR(TO_TIMESTAMP(MIN(NULLIF(c.specimen_dt, '')), 'YYYYMMDDHH24MISS'), 'HH24:MI') AS sampel_diterima
+				, EXTRACT(EPOCH FROM TO_TIMESTAMP(MIN(NULLIF(c.specimen_dt, '')), 'YYYYMMDDHH24MISS')) AS sampel_diterima_raw
+				, TO_CHAR(TO_TIMESTAMP(MIN(NULLIF(c.specimen_dt, '')), 'YYYYMMDDHH24MISS') + (MAX(c.estimasi)||' minutes')::interval, 'HH24:MI') AS estimasi_selesai
+				, EXTRACT(EPOCH FROM (TO_TIMESTAMP(MIN(NULLIF(c.specimen_dt, '')), 'YYYYMMDDHH24MISS') + (MAX(c.estimasi)||' minutes')::interval)) AS estimasi_selesai_raw
+				, (CASE WHEN MAX(NULLIF(c.authorize_dt, '')) IS NOT NULL THEN TO_CHAR(TO_TIMESTAMP(MAX(c.authorize_dt), 'YYYYMMDDHH24MISS'), 'HH24:MI') ELSE NULL END) AS realisasi_hasil_selesai
+				, EXTRACT(EPOCH FROM (CASE WHEN MAX(NULLIF(c.authorize_dt, '')) IS NOT NULL THEN TO_TIMESTAMP(MAX(c.authorize_dt), 'YYYYMMDDHH24MISS') ELSE NULL END)) AS realisasi_hasil_selesai_raw
+				, COALESCE(
 					(SUM((CASE
-						WHEN c.authorize_dt IS NOT NULL THEN 3
-						WHEN c.validate_on IS NOT NULL THEN 2
-						WHEN c.specimen_dt IS NOT NULL THEN 1
-					END) / 3.00 * 100.00) / COUNT(c.id))::numeric(14,0), 0) AS progress, b.id
+						WHEN NULLIF(c.authorize_dt, '') IS NOT NULL THEN 3
+						WHEN NULLIF(c.validate_on, '') IS NOT NULL THEN 2
+						WHEN NULLIF(c.specimen_dt, '') IS NOT NULL THEN 1
+					END) / 3.00 * 100.00) / COUNT(c.id))::numeric(14,0), 0) AS progress
+				, b.id, c.sample_type
 			FROM laboratory_order_chem a
 			LEFT JOIN laboratory_bridging_order_chem b ON a.locid::text = b.ono
 			LEFT JOIN laboratory_bridging_order_chem_detail c ON b.ono = c.ono
 			WHERE 1=1
 				AND date(a.order_date) = date(now())
-				AND estimasi  ~ '^[[:digit:]]+(\\\\.[[:digit:]]+)?$'
-			GROUP BY a.locid, b.id
+				AND estimasi ~ '^[[:digit:]]+(\\\\.[[:digit:]]+)?$'
+        AND estimasi::numeric > 0
+			GROUP BY a.locid, b.id, c.sample_type
 			HAVING 1=1
 				AND MIN(c.specimen_dt) IS NOT NULL
-				AND (CASE WHEN MAX(c.authorize_dt) IS NOT NULL THEN TO_TIMESTAMP(MAX(c.authorize_dt), 'YYYYMMDDHH24MISS') < NOW() + INTERVAL '10 minutes' ELSE TRUE END)
-			ORDER BY progress DESC, a.locid DESC";
+				{|addHaving|}
+			ORDER BY TO_TIMESTAMP(MAX(c.authorize_dt), 'YYYYMMDDHH24MISS') DESC, a.locid DESC";
 
-		$rs = $base->db->Execute($sql);
+		$addHaving = "AND COALESCE(
+          (SUM((CASE
+						WHEN NULLIF(c.authorize_dt, '') IS NOT NULL THEN 3
+						WHEN NULLIF(c.validate_on, '') IS NOT NULL THEN 2
+						WHEN NULLIF(c.specimen_dt, '') IS NOT NULL THEN 1
+          END) / 3.00 * 100.00) / COUNT(c.id))::numeric(14,0), 0) <> 100";
+		$rs = $base->db->Execute(str_replace('{|addHaving|}', $addHaving, $sql));
 
-		$mst_bar = array(
-			'0-30' => 'early-bar',
-			'31-50' => 'pending-bar',
-			'51-70' => 'half-bar',
-			'71-100' => 'done-bar',
-		);
-		for ($i = 0; $i < 10; $i++) {
-			$bar_class = null;
-			foreach ($mst_bar as $range => $mst_class) {
-				$range = explode('-', $range);
-				if ($rs->fields['progress'] >= $range[0] && $rs->fields['progress'] <= $range[1]) {
-					$bar_class = $mst_class;
-					break;
-				}
-			}
-
-			$tpl->assignDynamic('row', array(
-				'locid' => null,
-				'single-queue' => 'X000',
-				'start-time' => '00:00',
-				'finish-time' => '00:00',
-				'status' => 'Completed',
-				'class-status' => 'delayed',
-			));
-			$tpl->parseConcatDynamic('row');
-		}
-
+		$row_card = array();
 		while (!$rs->EOF) {
-			$bar_class = null;
-			foreach ($mst_bar as $range => $mst_class) {
-				$range = explode('-', $range);
-				if ($rs->fields['progress'] >= $range[0] && $rs->fields['progress'] <= $range[1]) {
-					$bar_class = $mst_class;
-					break;
-				}
-			}
-
-			$tpl->assignDynamic('row', array(
-				'locid' => $rs->fields['locid'],
-				'single-queue' => 'X000',
-				'start-time' => $rs->fields['sampel_diterima'] ?: 'None',
-				'finish-time' => $rs->fields['realisasi_hasil_selesai'] ?: 'None',
-				'status' => 'Completed',
-				'class-status' => 'delayed',
-			));
-			$tpl->parseConcatDynamic('row');
+			$row_card[] = $rs->fields;
 			$rs->moveNext();
 		}
 
+		$addHaving = "AND COALESCE(
+          (SUM((CASE
+						WHEN NULLIF(c.authorize_dt, '') IS NOT NULL THEN 3
+						WHEN NULLIF(c.validate_on, '') IS NOT NULL THEN 2
+						WHEN NULLIF(c.specimen_dt, '') IS NOT NULL THEN 1
+          END) / 3.00 * 100.00) / COUNT(c.id))::numeric(14,0), 0) = 100
+        AND MAX(NULLIF(c.authorize_dt, '')) IS NOT NULL
+        AND TO_TIMESTAMP(MAX(NULLIF(c.authorize_dt, '')), 'YYYYMMDDHH24MISS') + INTERVAL '15 minutes' >= NOW()";
+		$rs = $base->db->Execute(str_replace('{|addHaving|}', $addHaving, $sql));
+
+		$row = array();
+		while (!$rs->EOF) {
+			$row[] = $rs->fields;
+			$rs->moveNext();
+		}
+
+		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+		$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
+		if ($_REQUEST['SERVER_NAME'] == $base->kcfg['ip_tunneling']) $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'tunneling_ip_nodejs'");
 		$tpl->assign(array(
 			'nama_plasma' => 'Laboratorium Patologi Klinik',
-			'ipnodejs' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'"),
+			'ipnodejs' => $ipnodejs,
 			'VRTEXT' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Aliquid eos saepe voluptatibus. Repudiandae laboriosam quod veritatis, alias tempore rerum ipsum hic, ut corrupti asperiores fugiat ipsam. Laboriosam ab blanditiis debitis.',
 			'VNOW' => $d->dayname[date('w')].', '.date('d').' '.$d->monthnamelong[date('n')].' '.date('Y'),
+			'ROW_CARD' => json_encode($row_card),
+			'ROW' => json_encode($row),
 		));
 
 		$this->tpl = $tpl;

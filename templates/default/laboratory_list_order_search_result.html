@@ -172,9 +172,9 @@ $(document).ready(function ()
       if (esignStatus < 0) {
         show = ['btnEsignRequest'];
       } else if (esignStatus < 2) {
-        show = ['btnEsignSign', 'btnEsignCheckStatus'];
+        show = ['btnEsignSign', 'btnEsignCheckStatus', 'btnEsignDel'];
       } else {
-        show = ['btnEsignDoc'];
+        show = ['btnEsignDoc', 'btnEsignDel'];
       }
       thisDiv.siblings('.dropdown').find(`.esign-action`).each(function () {
         if (show.includes($(this).attr('id'))) {
@@ -193,6 +193,7 @@ $(document).ready(function ()
     $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
     $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
     $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+		$(document).off('click', '#btnEsignDel').on('click', '#btnEsignDel', EsignModule.DeleteEsignDocument);
     //E: ESIGN
 });
 
@@ -472,6 +473,9 @@ $(document).ready(function ()
                       <li>
                         <label class="esign-action" id="btnEsignDoc" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" title="Dokumen E-Sign">Dokumen E-Sign</label>
                       </li>
+											<li>
+												<label class="esign-action" id="btnEsignDel" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" title="Delete E-Sign">Delete E-Sign</label>
+											</li>
                     </ul>
                   </label>
                 </td>
@@ -507,6 +511,7 @@ $(document).ready(function ()
     </table>
 </div>
 
+<div hidden class="user-id-esign">{VUSERID_ESIGN}</div>
 <template id="tplSelectSigner">
   <div class="modal-body">
     <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form" id="form-select-signer">
