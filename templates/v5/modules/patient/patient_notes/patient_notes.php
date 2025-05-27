@@ -2930,7 +2930,7 @@
 
     function _insertOrderPaketRdt($base, $regpid, $ifirm_id)
     {
-      //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+     // if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
       $user         = $this->S['userdata']->pid;
       $regpid       = @intval($regpid);
@@ -2971,6 +2971,12 @@
       
       if ( !$perj_rdt->EOF )
       {
+                $add_prid = $perj_rdt->fields['data_id'];
+        
+        $cek_lanjutan_sudah_ada = $base->dbgetone("SELECT count(ppkid)  from paket_pasien_kunjungan WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
+        if ( $cek_lanjutan_sudah_ada  > 0){
+          $update_lanjutan_paketnya = $base->dbquery("UPDATE paket_pasien_kunjungan SET tgl_register_paket = '".$perj_rdt->fields['data_text']."' WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
+        } else {
 	      				
         if ( $pid )
         {
@@ -2983,7 +2989,7 @@
       
         }
 
-        $add_prid = $perj_rdt->fields['data_id'];
+
 		    $add_hcid = 0;
 						
 		    $pid			= $rs_reg->fields['pid'];		  
@@ -3090,6 +3096,7 @@
         				
         $r->moveNext();
       }
+    }
 
      
       if( !$ok || $base->db->debug )

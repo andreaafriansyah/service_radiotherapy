@@ -45,6 +45,7 @@ class radiotherapy extends modules
 			$base->getLang('Pesan Baru')	=> array('pesan_baru.png', '?is_inp=f&is_bebas=f&is_lab=t&mod=radiotherapy_order&' . MYSID),
 			$base->getLang('Isi Hasil')   	=> array('isi_hasil.png', '?mod=radiotherapy_list_order&' .MYSID),
 			$base->getLang('Cari Hasil')   	=> array('cari_hasil.png', '?mod=radiotherapy_search_order&cmd=radiotherapy_search_order&' .MYSID),
+			$base->getLang('Monitoring Paket Radiotherapy')   	=> array('cari_hasil.png', '?mod=radiotherapy_setup&cmd=paket_radiotherapy&' .MYSID),
 			// $base->getLang('Laporan ')   	=> array('laporan.png', array(
 			// 	$base->getLang('Laporan Harian')					=> '?mod=radiotherapy_report&cmd=daily_report&' .MYSID,
 			// 	$base->getLang('Pemeriksaan Per Item')				=> '?mod=radiotherapy_report&cmd=item_report&'.MYSID,
@@ -9876,7 +9877,7 @@ class radiotherapy extends modules
 	function sub_add_edit_kategori($base) /*{{{*/
 	{
 		$tpl = $base->_get_tpl("form_add_edit_kategori_radiotherapy.html");
-		$base->db->debug = true;
+		//$base->db->debug = true;
 		$act = $this->get_var('act');
 		$rgrid = $this->get_var('rgrid');
 		
@@ -11469,7 +11470,7 @@ class radiotherapy extends modules
 	
 	function sub_paket_radiotherapy($base)/*{{{*/
 	{
-		#$base->db->debug = true;
+		//$base->db->debug = true;
 		$tpl = $base->_get_tpl('radiotherapy_list_paket.html');
 		$tpl ->defineDynamicBlock('row');
 		$romid=$this->get_var('romid');
@@ -11494,13 +11495,13 @@ class radiotherapy extends modules
         $pid2  = preg_replace("/\D/","",$mypid); // hilangkan semua karakter, yg di ambil cuma 0-9
         
 		if($regpid!='')
-			$addsql.= " AND b.no_reg LIKE '%$regpid%'";
+			$addsql.= " AND r.no_reg LIKE '%$regpid%'";
 		
 		if($pid!='')
-			$addsql.= " AND b.pid='$pid2'";
+			$addsql.= " AND r.pid='$pid2'";
 			
 		if($nama!='')
-			$addsql.= " AND lower(c.name_real) LIKE '%%".strtolower($nama)."%%'";
+			$addsql.= " AND lower(p.name_real) LIKE '%%".strtolower($nama)."%%'";
            
 		$tpl->assign('JAVA','');
 			$tpl->assign(array(
@@ -11524,7 +11525,7 @@ class radiotherapy extends modules
 				'CHKALL'			=> ($stator=='all') ? 'checked' : '',
 				'DISPPERIOD'		=> ($stator=='buka') ? 'style="display:none"' : '',
 				
-				'TITLE_LIST_ORDER'	=>$base->getLang('Daftar Pasien Paket Hemodialisa'),
+				'TITLE_LIST_ORDER'	=>$base->getLang('Daftar Pasien Paket Radiotherapy'),
 				'NO'				=>$base->getLang('No'),
 				'No.RM'				=>$base->getLang('No.RM'),
                 'FIND'				=>$base->getLang('Cari'),
@@ -11546,15 +11547,15 @@ class radiotherapy extends modules
 			//modif by icep			
 			if($stator == "buka")
 			{
-				$addsqlfilter = " AND (a.is_paket_closed IS NOT TRUE AND a.jml_tdk_paket > coalesce(x.jml,0)) ";
+				$addsqlfilter = " AND (ppk.status <> 2) ";
 			}
 			if($stator == "tutup")
 			{
-				$addsqlfilter = " AND (a.is_paket_closed IS TRUE OR a.jml_tdk_paket <= coalesce(x.jml,0)) AND DATE(a.tgl_tindakan) BETWEEN '".$startdate."' AND '".$enddate."' ";
+				$addsqlfilter = " AND ppk.status = 2 ";
 			}
 			if($stator == "all")
 			{
-				$addsqlfilter = " AND DATE(a.tgl_tindakan) BETWEEN '".$startdate."' AND '".$enddate."'  ";
+				$addsqlfilter = " AND DATE(ppk.create_time) BETWEEN '".$startdate."' AND '".$enddate."'  ";
 			}
 			
             // add icep 
@@ -11586,6 +11587,25 @@ class radiotherapy extends modules
                             ".$addsql."
 							".$addsqlfilter."
                     ORDER BY tgl_tindakan DESC";
+			$sql = "SELECT 
+						ppk.create_time as tgl_order ,
+						ppkid as no_order,
+						r.no_reg , r.regpid,
+						format_rm(r.pid) as no_rm,
+						p.name_real as nama_pasien,	p.sex ,
+						pr.paket_nama ,
+						(select count(pp.regpid) from paket_pasien pp where pp.ppkid = ppk.ppkid) as sudah_dilakukan ,
+						ppk.status , ppk.ppkid
+					FROM 
+						paket_pasien_kunjungan ppk
+						join regpatient r on r.regpid = ppk.regpid
+						join person p on p.pid = r.pid
+						join paket_rawat pr on pr.prid = ppk.prid and pr.is_paket_radiotherapy = 't'
+					where 1=1
+						".$addsql."
+						".$addsqlfilter."
+					ORDER BY ppk.create_time DESC, ppk.ppkid DESC";
+					
 			//echo '<pre>';
 			//echo $sql;
 			//echo '</pre>';
@@ -11639,28 +11659,32 @@ class radiotherapy extends modules
                  $yangsudah = $base->dbgetone("SELECT count(ptid) FROM hemodialisa_tindakan_list 
 				 								WHERE paket_parent_ptid <> ptid AND paket_parent_ptid = ".$rs->fields['ptid']);
 				*/ 
-				if($rs->fields['status']=='Tutup')
+				if($rs->fields['status']=='2')
 				 	$fungstat = "Buka";
 				else
 				 	$fungstat = "Tutup";
 								 
-				$fungsi = '<input type="button" name="btnstat" value="'.$fungstat.'" onclick="NewWindow(\'?mod=hemodialisa_nomenu&cmd=paket_ganti_status&regpid='.$rs->fields['regpid'].'&parent='.$rs->fields['ptid'].'\',\'morbiditas\',\'400\',\'300\',\'yes\');">';
+				if($rs->fields['status'] != '1'){
+					$fungsi = '<input type="button" name="btnstat" value="'.$fungstat.'" onclick="NewWindow(\'?mod=radiotherapy_no_header&cmd=paket_ganti_status&regpid='.$rs->fields['regpid'].'&ppkid='.$rs->fields['ppkid'].'\',\'morbiditas\',\'400\',\'300\',\'yes\');">';
+				} else {
+					$fungsi = '';
+				}
 				 
 				$tpl->assignDynamic('row',array(
 							'VNO' => $no+$num,
-							'VNO_RM' =>$this->get_medical_record_id($rs->fields['pid']),
-							'VNOREG' =>$this->get_admit_id($rs->fields['regpid']),
-							'VNM_PASIEN' =>	$rs->fields['name_real'],
-							'VTGL_ORDER' =>	$d->dbtstamp2stringlong($rs->fields['tgl_tindakan']),
-							'VNO_ORDER' =>	str_pad($rs->fields('jmid'),6,"0", STR_PAD_LEFT),
+							'VNO_RM' => $rs->fields['no_rm'], 
+							'VNOREG' => $rs->fields['no_reg'], 
+							'VNM_PASIEN' =>	$rs->fields['nama_pasien'],
+							'VTGL_ORDER' =>	$d->dbtstamp2stringlong($rs->fields['tgl_order']),
+							'VNO_ORDER' =>	str_pad($rs->fields('no_order'),6,"0", STR_PAD_LEFT),
 							'VSEX' =>	"<img src=\"images/".$this->get_sex_image($rs->fields['sex'])."\" border=\"0\">",
 							'VREGPID' =>	$rs->fields['regpid'],
 							'BGCOLOR'			=>$bgcolor,
 							'PRT'			=>$print,
 							'vtindak' => $tdk_diag2,
-							'VTREAT'  => $rs->fields['tdkname'],	
-							'VSUDAH'  => $rs->fields['jml_sudah'],
-							'VSTATUS' => ($rs->fields['status']=='Tutup') ? '<font color="red">'.$base->getLang('Tutup').'</font>' : $base->getLang('Buka'),
+							'VTREAT'  => $rs->fields['paket_nama'],	
+							'VSUDAH'  => $rs->fields['sudah_dilakukan'],
+							'VSTATUS' => ($rs->fields['status']=='1') ? '<font color="red">'.$base->getLang('Selesai').'</font>' : (($rs->fields['status'] == '2') ? $base->getLAng('Tutup') : $base->getLang('Buka')),
 							'VFUNGSI'	=>$fungsi,
 						));
 				$tpl->parseConcatDynamic('row');
@@ -11672,6 +11696,64 @@ class radiotherapy extends modules
 		
 	}/*}}}*/
 
+	function sub_paket_ganti_status($base)/*{{{*/
+	{
+		$tpl = $base->_get_tpl('paket_radiotherapy_close.html');
+		
+		$act = $this->get_var('act');
+		$regpid = $this->get_var('regpid');
+		$ppkid = $this->get_var('ppkid');
+		
+		if($act=='simpan')
+		{
+			$pass = $this->get_var('vpass');
+			$cek = $base->dbgetone("SELECT pid FROM web_users WHERE pid = ".$_SESSION['userdata']->pid." AND login_pass ='".md5($pass)."'");
+			
+			if($cek=='')
+			{
+				die("<script>alert('Password Salah.');window.close();</script>");
+			}
+			else
+			{
+				$status = $base->dbgetone("SELECT status FROM paket_pasien_kunjungan WHERE ppkid = ".$ppkid);
+								
+				$ok = $base->dbquery("UPDATE paket_pasien_kunjungan
+									  SET status = '".(($status=='0')? '2' : '0')."'
+									  WHERE ppkid = ".$ppkid);
+				if($ok)
+					die("<script>alert('Status diubah.');window.opener.location.reload();window.close();</script>");
+			}
+		}
+		else
+		{	
+			$status = $base->dbgetone("SELECT status FROM paket_pasien_kunjungan WHERE ppkid = ".$ppkid);
+			$rs = $base->dbquery("SELECT * FROM regpatient a, person b WHERE a.pid = b.pid AND a.regpid =".$regpid);		
+			
+			if($status=='2')
+				$msg = 'BUKA PAKET';
+			else
+				$msg = 'TUTUP PAKET';
+			
+			$tpl->assign(array(
+				'KET'	=> $base->getLang($msg),
+				'TITLE' => $base->getLang('GANTI STATUS PAKET'),
+				'PARENT'		=> $ppkid,
+				'REGPID'		=> $regpid,
+				'RM'				=>$base->getLang('No.RM'),
+				'NOREG'				=>$base->getLang('No.Reg'),
+				'PASIEN'			=>$base->getLang('Nama Pasien'),
+				'OTORITAS'			=>$base->getLang('User Akses'),
+				'USER'			=>$base->getLang('User'),
+				'PASS'			=>$base->getLang('Password'),
+				'VRM'				=> $this->get_medical_record_id($rs->fields['pid']),
+				'VNOREG'				=> $rs->fields['no_reg'],
+				'VPASIEN'			=> $rs->fields['name_real'],
+				'VUSER'				=> $_SESSION['userdata']->real_name,
+			));
+			
+			$this->tpl = $tpl;
+		}
+	}/*}}}*/
 
 }
 ?>

@@ -374,6 +374,8 @@ class Radiotherapy extends Patient
 				'VKUNJUNGAN'	=> $kunjunganke,
 			));
 			$tpl->parseConcatDynamic('rowpaketkunjungan');
+
+			
 			$rspaket->movenext();
 		}
 		// END - paket kunjungan
@@ -674,7 +676,8 @@ class Radiotherapy extends Patient
 		$doctor_id = $this->get_var('doctor_id');//icep
 		$doc_op = $this->get_var('doctor_op', 'NULL');
 
-
+		$jumlah_radiotherapy = $this->get_var('jumlah_radiotherapy', 0, 'int');
+		$iterasi_radiotherapy = $this->get_var('iterasi_radiotherapy', 0, 'int');
 		//nambahin dikdik
 
 		if ($rsid_arr != "") {
@@ -707,6 +710,8 @@ class Radiotherapy extends Patient
 		//ambil regpid yg baru diinput
 		$sql = "SELECT nextval('regpatient_regpid_seq')";
 		$regpid = $base->dbGetOne($sql);
+
+
 
 		// cek tanggal dan jam
 		$dreg = date('Y-m-d', $tstamp);
@@ -828,12 +833,6 @@ class Radiotherapy extends Patient
 		$record['fgid'] = $this->get_var('fgid', 1); //add isal - 11 november 2020
 		$record['is_prioritas'] = $this->get_var('is_prioritas', 'f');
 
-		//var_dump($this->get_var('mobile_nr_bebas').' '.$this->get_var('ph_code_bebas').' '.$this->get_var('ph_nr_bebas'));
-		//die('stop dulu');
-		// Sets adodb to converting all PHP nulls to SQL nulls.
-		# !!SQL error.
-		//defined('ADODB_FORCE_NULLS') or define('ADODB_FORCE_NULLS', 1);
-
 		// set by kel
 		$is_admission = 0;
 		foreach ($_SESSION['userdata']->group as $k => $v) {
@@ -879,7 +878,7 @@ class Radiotherapy extends Patient
 		if (!empty($rsid_arr)) {
 			if ($ok) {
 				
-				$sql_inst = "INSERT INTO radio_therapy_order_mst(regpid,tgl_order,diag_klinik,tester_id) VALUES ($regpid,'{$reg_date}','{$ref_notes}','{$doctor_id}')";
+				$sql_inst = "INSERT INTO radio_therapy_order_mst(regpid,tgl_order,diag_klinik,tester_id, jumlah_radiotherapy, iterasi_radiotherapy ) VALUES ($regpid,'{$reg_date}','{$ref_notes}','{$doctor_id}', $jumlah_radiotherapy, $iterasi_radiotherapy)";
 				$ok = $base->dbquery($sql_inst);
 
 				// Ambil romid yang baru di input
@@ -958,13 +957,127 @@ class Radiotherapy extends Patient
 		}
 
 
-		if ($base->db->debug) {
-			$base->db->rollBackTrans();
-			die('END OF DEBUG');
+		if (!$base->db->debug) {
+		//	$base->db->rollBackTrans();
+			//die('END OF DEBUG');
 		}
 
 		if ($ok) {
 			$base->db->commitTrans();
+
+				$ppkid = $this->get_var('ppkid');
+				
+		$rs_reg = $base->dbquery("SELECT * 
+									FROM regpatient a 
+									WHERE a.regpid = ".$regpid);
+		
+		$pid			= $rs_reg->fields['pid'];
+		$is_inpatient	= $rs_reg->fields['is_inpatient'];
+
+		$ok  = true;	
+		$base->db->beginTrans();
+
+		if(!empty($ppkid) && is_array($ppkid))
+		{
+			$sql_pkt = "SELECT * FROM paket_pasien WHERE 1=2";
+			$rs_pkt  = $base->dbQuery($sql_pkt);
+
+			$sql_bpr = "SELECT * FROM bill_patient_row WHERE 1=2";
+			$rs_bpr  = $base->dbQuery($sql_bpr);
+
+			foreach($ppkid as $row => $ppkidval)
+			{
+				$rskunj = $base->dbquery("SELECT * FROM paket_pasien_kunjungan WHERE ppkid = ".$ppkidval);
+				$prid 			= $rskunj->fields['prid'];
+				$hcid			= $rskunj->fields['hcid'];
+				$ifirm_id		= $rskunj->fields['ifirm_id'];
+				$fgid 			= $this->get_patient_fgid($base,$regpid);
+
+				$rs_paket = $base->dbquery('SELECT *, COALESCE(paket_nama_bill,paket_nama) as nama_paket
+											FROM paket_rawat 
+											WHERE prid = '.$prid);	
+				$text_for_bill		= $rs_paket->fields['nama_paket'];	
+				$coaid_in			= $rs_paket->fields['coaid'];
+				$coaid_out			= $rs_paket->fields['coaid_out'];
+				$is_paket_kunjungan = $rs_paket->fields['is_paket_kunjungan'];
+				$jumlah_kunjungan 	= $rs_paket->fields['jumlah_paket_kunjungan'];
+				
+				if($is_inpatient=='t' && $coaid_in =='')
+				{
+					die("<script language='javascript'>
+							alert('Gagal menyimpan. Set COA rawat inap untuk paket ini.');
+							window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
+						</script>");
+				}
+				if($is_inpatient=='f' && $coaid_out =='')
+				{
+					die("<script language='javascript'>
+							alert('Gagal menyimpan. Set COA rawat jalan untuk paket ini.');
+							window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
+						</script>");
+				}
+				
+				// cek jumlah reg (update status selesai kalau sudah memenuhi jumlah kunjungan)
+				$jml_reg = $base->dbgetone("SELECT COUNT(regpid) FROM paket_pasien WHERE ppkid = ".$ppkidval) + 1;
+				if($jumlah_kunjungan == $jml_reg)
+					$sqli_pkt[] = "UPDATE paket_pasien_kunjungan SET status = 1 WHERE ppkid = ".$ppkidval;
+
+				// tarif lanjutan = 0
+				$tarif = 0;
+								
+				// insert ke paket pasien
+				$new_ppid = $base->dbgetone("SELECT nextval('paket_pasien_ppid_seq')");
+				
+				$rec = array();
+				$rec['ppid']			= $new_ppid;
+				$rec['regpid']			= $regpid;
+				$rec['prid']			= $prid;
+				$rec['text_for_bill']	= $text_for_bill;
+				$rec['create_id']		= $_SESSION['userdata']->pid;
+				$rec['modify_id']		= $_SESSION['userdata']->pid;
+				$rec['hcid']			= $add_hcid;
+				$rec['amount']			= $tarif;
+				$rec['ppkid']			= $ppkidval;
+						
+				$sql = "SELECT * FROM paket_pasien WHERE 1=2";
+				$rs = $base->dbquery($sql);
+				$sqli = $base->db->getInsertSQL($rs,$rec); 
+				
+				$ok = $base->dbquery($sqli);
+				
+				// insert ke bill_patient_row		
+				$rec_p = array();
+				$rec_p['regpid'] 		= $regpid;
+				$rec_p['bphid'] 		= 31;
+				$rec_p['bill_id'] 		= $new_ppid;
+				$rec_p['coaid'] 		= ($is_inpatient=='t') ? $coaid_in : $coaid_out;
+				$rec_p['amount'] 		= $tarif;
+				$rec_p['potongan']		= 0;
+				$rec_p['real_amount'] 	= $tarif;
+				$rec_p['sales_rs'] 		= $tarif;
+				$rec_p['sales_rs_orig'] = $tarif;
+				$rec_p['numcount'] 		= 1;
+				$rec_p['title'] 		= 'Paket Rawat';
+				$rec_p['description'] 	= $text_for_bill;
+				$rec_p['modify_id'] 	= $_SESSION['userdata']->pid;
+				$rec_p['create_id'] 	= $_SESSION['userdata']->pid;		
+				$rec_p['ifirm_id'] 		= $ifirm_id;
+				$rec_p['fgid'] 			= $fgid;
+				$rec_p['paket_id'] 		= $prid;
+				$rec_p['base_id'] 		= $prid;
+
+				$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
+				$rs  = $base->dbQuery($sql);
+				$sql_i = $base->db->getInsertSql($rs, $rec_p);
+				$ok  = $base->dbQuery($sql_i);
+			}
+		}
+		if ($base->db->debug) {
+			$base->db->rollBackTrans();
+			die('END OF DEBUG');
+		} else {
+			$base->db->commitTrans();
+		}
 		} else {
 			$e = $base->db->errormsg();
 			$this->page_msg = "<script language=javascript>alert('Error: $e');</script>";

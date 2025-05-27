@@ -109,7 +109,7 @@ class paket extends kasir
 		
 	function sub_patient_package($base) /*{{{*/
 	{
-		if($this->S['userdata']->pid==1)$base->db->debug = true;
+		//if($this->S['userdata']->pid==1)$base->db->debug = true;
 		$from = $this->get_var('from','pasien');
 		
 		if($from=='order')
@@ -530,6 +530,40 @@ class paket extends kasir
 				$rs->movenext();
 			}
 			
+				// rad
+			// ambil order yang belum di confirm, supaya ngga di order ulang
+			$sql = "SELECT a.* , b.*, c.name_real as drname, d.jenis_periksa, to_char(a.tgl_order,'dd-mm-YYYY HH24:mi:ss') as tgl_order
+					FROM radio_therapy_order_mst a
+						 JOIN radio_therapy_order b ON a.rtomid = b.rtomid
+						 LEFT JOIN person c ON a.tester_id = c.pid
+						 JOIN radio_therapy_setup d ON b.rtsid = d.rtsid
+					WHERE 1=1 --a.regpid = ".$regpid."
+							AND a.is_valid = false".$filter_reg;
+			$rs = $base->dbquery($sql);
+			
+			while(!$rs->EOF)
+			{	
+				$bphid = 53;
+				
+				$mytemp = array();
+				
+				$mytemp['bphid']	= $bphid;
+				$mytemp['ptsid']	= '';
+				$mytemp['item_id']	= $rs->fields['rtsid'];
+				$mytemp['tgl']		= $rs->fields['tgl_order'];
+				$mytemp['dr']		= $rs->fields['drname'];			
+				$mytemp['nama']		= $rs->fields['jenis_periksa'];
+				$mytemp['pakai']	= 1;
+				$mytemp['is_fix']	= 'f';
+				$mytemp['ppid']		= '';
+				$mytemp['bprid']	= '';
+				$mytemp['is_paket']	= 'f';
+			
+				$data_bill[''][$bphid][]	= $mytemp;
+				
+				$rs->movenext();
+			}
+
 			// hemodialisa
 			// ambil order yang belum di confirm, supaya ngga di order ulang
 			$sql = "SELECT a.* , c.name_real as drname, d.tdkname, to_char(a.tgl_tindakan,'dd-mm-YYYY HH24:mi:ss') as tgl_tindakan
@@ -1452,7 +1486,7 @@ class paket extends kasir
 		if($from=='order')
 			die('UNKNOW PROCESS');
 		
-		//$this->myprint_r($chk);
+		$this->myprint_r($_POST);
 		
 		// data reg
 		$sql = "SELECT a.*, COALESCE(b.fgid,1) as fgid, c.dept_code, (d.name_real||' '||coalesce(d.name_marga,'')) as nama_pasien
@@ -1975,6 +2009,69 @@ class paket extends kasir
 						}		
 					}
 					// end - radiologi
+
+					// radio_therapy
+					if($bphid[$row]==53)
+					{
+						$newromid = $base->dbGetOne("select nextval('radio_therapy_order_mst_rtomid_seq')");
+						
+						// kepala				
+						//insert into radio_therapy order mst
+						$rec['rtomid']			= $newromid;
+						$rec['regpid']			= $regpid;
+						$rec['tgl_order']		= $tgl_order[$row];
+						$rec['tester_id']		= $doctor_id[$row];   
+						$rec['perujuk_id']		= $patient_doc; 
+						$rec['diag_klinik']		= $diagnosa;
+						$rec['no_photo']		= $newromid;
+						  
+						$sql = "select * from radio_therapy_order_mst where 1=2";
+						$rs  = $base->dbquery($sql);
+						$sql = $base->db->getInsertSql($rs,$rec);
+						$ok = $base->dbquery($sql);
+						
+						for( $qty = 1; $qty <= $jml_order[$row]; $qty++ )
+						{
+							// detail
+							//insert into radio_therapy order
+							$rec_det = array();
+							$rec_det['rtomid']			= $newromid;
+							$rec_det['regpid']			= $regpid;
+							$rec_det['tgl_order']		= $tgl_order[$row];					     
+							$rec_det['hcid']			= $hcid;				     
+							$rec_det['rtsid']			= $item_id[$row];
+							$rec_det['modify_id']		= $this->S['userdata']->pid;
+							$rec_det['create_id']		= $this->S['userdata']->pid;
+							$rec_det['tester_id']		= $doctor_id[$row];
+							$rec_det['tarif']			= 0; 
+							$rec_det['is_billed']		= 'f';
+							$rec_det['ppid']			= $ppid[$row];
+							  
+							$sql = "select * from radio_therapy_order where 1=2";
+							$rs  = $base->dbquery($sql);
+							$sql = $base->db->getInsertSql($rs,$rec_det);
+							$ok = $base->dbquery($sql);
+						}
+						
+						// update bill_patient_row menjadi paket
+						// umum auto confirm , jaminan manual konfirm
+						if($ifirm_id=='')
+						{
+							$sql_confirm = "UPDATE radio_therapy_order_mst 
+											SET is_valid = 't',
+												confirmation_time = now()
+											WHERE rtomid = ".$newromid;
+							$ok = $base->dbquery($sql_confirm);	
+
+							$bill_id = $newromid;
+							$update_bpr_paket = true;
+						}
+						else
+						{
+							$update_bpr_paket = false;
+						}		
+					}
+					// end - radio_therapy
 					
 					// kamar
 					if($bphid[$row]==7 || $bphid[$row]==7.1)
@@ -3195,6 +3292,23 @@ class paket extends kasir
 			$qty += $qty_bpr;
 		}
 
+				// check order rad (yang belum confirm)
+		if($bphid==53)
+		{
+			$sql = "SELECT count(b.rtoid)
+					FROM radio_therapy_order_mst a
+						 JOIN radio_therapy_order b ON a.rtomid = b.rtomid
+						 LEFT JOIN person c ON a.tester_id = c.pid
+						 JOIN radio_therapy_setup d ON b.rtsid = d.rtsid
+					WHERE a.regpid = ".$regpid."
+							AND a.is_valid = false
+							AND DATE(a.tgl_order) = '".$tgl_order."'
+							AND b.rtsid = ".$item_id." ";
+			$qty_bpr = $base->dbGetOne($sql);
+
+			$qty += $qty_bpr;
+		}
+
 		// check hemodialisa (yang belum confirm)
 		if($bphid==42)
 		{
@@ -3271,7 +3385,7 @@ class paket extends kasir
 	
 	function sub_daftar_paket_pasien($base) /*{{{*/
 	{	
-		//$base->db->debug = true;
+		$base->db->debug = true;
 
 		$regpid = $this->get_var('regpid');
 		
@@ -3297,6 +3411,11 @@ class paket extends kasir
 				WHERE a.prid=b.prid AND c.pid=a.create_id AND a.regpid=".$regpid."
 				ORDER BY a.ppid";
 		$rs  = $base->dbQuery($sql);
+
+		$start	= $this->get_var('tgl1',date('d-m-Y'));		
+		$tpl->assign(array(
+        	'tgl1' => $start,        
+    	));	
 		
 		if($rs->EOF)		
 			$tpl->assign('row' , '<tr align="center"><td colspan="5">No Data</td></tr>');
@@ -3419,6 +3538,10 @@ class paket extends kasir
 		$coaid_out			= $rs_paket->fields['coaid_out'];
 		$is_paket_kunjungan = $rs_paket->fields['is_paket_kunjungan'];
 		$jumlah_kunjungan 	= $rs_paket->fields['jumlah_paket_kunjungan'];
+
+		$tgl1	= $this->get_var('tgl1',date('d-m-Y'));
+
+		
 		
 		if($is_inpatient=='t' && $coaid_in =='')
 		{
@@ -3453,6 +3576,14 @@ class paket extends kasir
 		$base->db->beginTrans();
 		
 
+		 $cek_order = $base->dbgetone("select a.regpid from paket_pasien a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $add_prid");
+          if($cek_order != ''){
+                        die('<script language="javascript">
+					alert("Paket yang sama sudah ada untuk registrasi ini.");
+					window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');
+				
+          }
+
 		if($is_paket_kunjungan=='t')
 		{
 			// jika paket kunjungan masukkan ke paket_pasien_kunjungan
@@ -3464,7 +3595,7 @@ class paket extends kasir
 			$rec_kunj['pid'] 		= $pid;
 			$rec_kunj['status'] 	= 0;
 			$rec_kunj['regpid'] 	= $regpid;
-			$rec_kunj['tgl_register_paket'] = 'now()';
+			$rec_kunj['tgl_register_paket'] = $tgl1;
 			$rec_kunj['create_id'] 	= $this->S['userdata']->pid;
 			$rec_kunj['modify_id'] 	= $this->S['userdata']->pid;
 			$rec_kunj['hcid'] 		= $add_hcid;
@@ -3552,6 +3683,7 @@ class paket extends kasir
 	function sub_daftar_paket_pasien_lanjutkan_act($base) /*{{{*/
 	{	
 		//$base->db->debug = true;
+
 		
 		$regpid = $this->get_var('regpid');
 		$ppkid = $this->get_var('ppkid');
@@ -3563,7 +3695,7 @@ class paket extends kasir
 		$pid			= $rs_reg->fields['pid'];
 		$is_inpatient	= $rs_reg->fields['is_inpatient'];
 
-		$ok  = true;
+		$ok  = true;	
 		$base->db->beginTrans();
 
 		if(!empty($ppkid) && is_array($ppkid))
@@ -3626,7 +3758,7 @@ class paket extends kasir
 				$rec['modify_id']		= $_SESSION['userdata']->pid;
 				$rec['hcid']			= $add_hcid;
 				$rec['amount']			= $tarif;
-				$rec['ppkid']			= $ppkid;
+				$rec['ppkid']			= $ppkidval;
 						
 				$sql = "SELECT * FROM paket_pasien WHERE 1=2";
 				$rs = $base->dbquery($sql);

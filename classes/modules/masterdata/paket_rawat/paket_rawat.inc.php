@@ -196,6 +196,8 @@ class paket_rawat extends masterdata
 			$is_sub_paket_f = ($rs->fields['is_sub_paket']=='f')?'Checked':'';
 			$is_paket_kunjungan_t = ($rs->fields['is_paket_kunjungan']=='t')?'Checked':'';
 			$is_paket_kunjungan_f = ($rs->fields['is_paket_kunjungan']=='f' || $rs->fields['is_paket_kunjungan']=='')?'Checked':'';
+			$is_paket_radiotherapy_t = ($rs->fields['is_paket_radiotherapy']=='t')?'Checked':'';
+			$is_paket_radiotherapy_f = ($rs->fields['is_paket_radiotherapy']=='f' || $rs->fields['is_paket_radiotherapy']=='')?'Checked':'';
 			
 			$coaid = $rs->fields['coaid'];
 			$coaid_out = $rs->fields['coaid_out'];
@@ -228,6 +230,8 @@ class paket_rawat extends masterdata
 				'IS_PAKET_KUNJUNGAN_F'	=> $is_paket_kunjungan_f,
 				'DISPJMLKUNJUNGAN'		=> ($rs->fields['is_paket_kunjungan']=='t') ? '' : 'style="display:none;"',
 				'JUMLAHPAKETKUNJUNGAN'	=> $rs->fields['jumlah_paket_kunjungan'],
+				'IS_PAKET_RADIOTHERAPY_T'	=> $is_paket_radiotherapy_t,
+				'IS_PAKET_RADIOTHERAPY_F'	=> $is_paket_radiotherapy_f,				
 				'CMBPERIODE'			=> $cmb_periode,
 				));
 		}
@@ -255,7 +259,9 @@ class paket_rawat extends masterdata
 				'IS_PAKET_KUNJUNGAN_T'	=> '',
 				'IS_PAKET_KUNJUNGAN_F'	=> 'checked',
 				'JUMLAHPAKETKUNJUNGAN'	=> '',
-				'DISPJMLKUNJUNGAN'		=> 'style="display:none;"',
+				'DISPJMLKUNJUNGAN'		=> '',
+				'IS_PAKET_RADIOTHERAPY_T'	=> '',
+				'IS_PAKET_RADIOTHERAPY_F'	=> '',				
 				'CMBPERIODE'			=> $cmb_periode,
 			));
 		}
@@ -328,6 +334,8 @@ class paket_rawat extends masterdata
 		$is_paket_kunjungan			= $this->get_var('is_paket_kunjungan');
 		$jumlah_paket_kunjungan		= $this->get_var('jumlah_paket_kunjungan');
 
+		$is_paket_radiotherapy			= $this->get_var('is_paket_radiotherapy');
+
 		if($is_paket_kunjungan=='f') $jumlah_paket_kunjungan = 'NULL';
 
 		if($act=='add')  // aksi untuk menambah
@@ -337,12 +345,14 @@ class paket_rawat extends masterdata
 												is_sub_paket,is_umum,is_askes,create_id,create_time,
 												modify_id,modify_time,note,
 												coaid,coaid_out, period_from, period_to,lama_rawat,
-												is_paket_kunjungan, jumlah_paket_kunjungan, periode_id,coaid_doctor,coaid_doctor_out) 
+												is_paket_kunjungan, jumlah_paket_kunjungan, periode_id,coaid_doctor,coaid_doctor_out
+												, is_paket_radiotherapy) 
 										values(".$prid.",'".$paket_name."','".$paket_name_bill."','".$is_show_detail."',
 												'".$is_sub_paket."','".$umum."','".(($umum=='t') ? 'f' : 't' )."',".$_SESSION['userdata']->pid.",now(),
 												".$_SESSION['userdata']->pid.",now(),'".$note."',
 												".$coaid.",".$coaid_out.", '".$period_from."', '".$period_to."',".$lama_rawat.",
-												'".$is_paket_kunjungan."',".$jumlah_paket_kunjungan.", ".$periode_id.",".$coaid_doctor.",".$coaid_doctor_out.")";
+												'".$is_paket_kunjungan."',".$jumlah_paket_kunjungan.", ".$periode_id.",".$coaid_doctor.",".$coaid_doctor_out."
+												, '".$is_paket_radiotherapy."')";
 		}
 		elseif($act=='edit') // aksi untuk mengubah
 		{
@@ -366,7 +376,8 @@ class paket_rawat extends masterdata
 							jumlah_paket_kunjungan	= ".$jumlah_paket_kunjungan.",
 							periode_id = ".$periode_id.",
 							coaid_doctor = ".$coaid_doctor.",
-							coaid_doctor_out = ".$coaid_doctor_out."
+							coaid_doctor_out = ".$coaid_doctor_out.",
+							is_paket_radiotherapy = '".$is_paket_radiotherapy."'
 						WHERE prid = ".$prid;
 		}			
 		elseif($act=='delete') // aksi untuk menghapus

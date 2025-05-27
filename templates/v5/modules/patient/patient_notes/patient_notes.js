@@ -5695,9 +5695,9 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
                       console.log('txt_konsul',   x );  
                       console.log('w', z);  
 
-                      if( txt_order == 'RDT_PERJ'){
+                      if( w == 'RDT_PERJ'){
                         console.log('RDT_PERJ', y);
-                        $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+y);
+                        $('#ADVICE').val('Dilakukan perjanjian radioterapi tanggal : '+z[0]);
                       }
                       
                       }

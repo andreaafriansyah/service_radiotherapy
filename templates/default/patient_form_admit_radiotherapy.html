@@ -1084,6 +1084,18 @@ $(document).ready(function() {
               <span class="float fas fa-search append" onClick="select_rad();return false;"></span>
             </div>
           </fieldset>
+              	<fieldset class="hlf">
+              <div>
+					      <label class="float-fix">{{Jumlah Radiasi}}</label>
+                <input type="text" id="jumlah_radiotherapy" name="jumlah_radiotherapy" class="ac_input float" style="width: 20%" />
+                </div>
+                </fieldset>
+                <fieldset class="hlf">
+                <div>
+                  <label class="float-fix">{{Radiotherapy ke}}</label>
+                <input type="text" id="iterasi_radiotherapy" name="iterasi_radiotherapy" class="ac_input float" style="width: 20%" />
+              </div>  
+				</fieldset>
         </div>
         <div style="float: left; width: 50%">
           <fieldset>
@@ -1092,6 +1104,7 @@ $(document).ready(function() {
               <textarea name="catatan" rows="1" >{VNOTE}</textarea>
             </div>
           </fieldset>
+      
 
 	  	<fieldset class="hlf">
                     <div>
@@ -1100,11 +1113,8 @@ $(document).ready(function() {
 
                 <label><input type="checkbox" name="ppkid[]" id="ppkid[]" value="{VPPKID}">
                     {VPAKET},
-                    {{Kunjungan ke}} : {VKUNJUNGAN}
-                </label>
-                <strong>
-                  Detail tindakan radiotherapy : {DET_PAKET}
-                </strong>
+                    {{  Kunjungan ke}} : {VKUNJUNGAN}
+                </label>                
             <!-- END DYNAMIC BLOCK: rowpaketkunjungan --> 
              </div>
 				</fieldset>

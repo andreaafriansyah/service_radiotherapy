@@ -126,9 +126,36 @@ class janji_rdt extends patient
 				left join person p2 on p2.pid = pp.create_id 
 				where
 					date(ppj.tgl_register_paket) between date('$tgl1') and date('$tgl2') {$cond}
+					and ppj.status = 0
 				group by ppj.pid , p.name_real ,
 					ppj.ppkid , pr.prid, r.no_reg , p.mobile_nr1 , p.sex, p2.name_real,
 					pp.ppid, pr.paket_nama, ppj.tgl_register_paket";
+
+			$sql = "	SELECT 
+					ppj.pid ,
+					p.name_real as nama_pasien ,
+					ppj.ppkid ,
+					--pp.ppid ,
+					ppj.tgl_register_paket as tgl_order,
+					pr.prid ,
+				--	r.no_reg as noreg_pasien,
+					p.mobile_nr1 as hp_pasien,p.sex,
+					pr.paket_nama as diagnosa
+				--	p2.name_real as user
+				from paket_pasien_kunjungan ppj 
+				join paket_rawat pr on pr.prid = ppj.prid
+				join paket_rawat_detail prd on prd.prid = prd.prid and prd.bphid = 53				
+				join person p on p.pid = ppj.pid
+				--join paket_pasien pp on pp.ppkid = ppj.ppkid
+				--left join regpatient r on r.regpid = pp.regpid
+			--	left join person p2 on p2.pid = pp.create_id 
+				where
+					date(ppj.tgl_register_paket) between date('$tgl1') and date('$tgl2') 
+					and ppj.status = 0
+				group by ppj.pid , p.name_real ,
+					ppj.ppkid , pr.prid --r.no_reg , 
+					,p.mobile_nr1 , p.sex--, p2.name_real
+--					pp.ppid, pr.paket_nama, ppj.tgl_register_paket   ";
 		$rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)

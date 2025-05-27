@@ -19,6 +19,7 @@ function check_form()
 	}		
 }
 
+
 </script>
 
 <div class="general-container">
@@ -30,7 +31,7 @@ function check_form()
                 <th>{{Paket}}</th>
                 <th>{{User}}</th>
                 <th width="80">{{Fungsi}}</th>
-            </tr>
+            </tr>            
         </thead>
         <!-- BEGIN DYNAMIC BLOCK: row -->
         <tr>
@@ -40,6 +41,7 @@ function check_form()
             <td align="center">{VFUNGSI}</td>
         </tr>
         <!-- END DYNAMIC BLOCK: row -->
+        
     </table>
 </div>
 
@@ -54,7 +56,16 @@ function check_form()
             <tr>
                 <td class="label">{{Kelas}}</td>
                 <td>{DROPD_KELAS}</td>
-            </tr>  
+            </tr>
+             <tr>
+                <td> </td>
+            <td>
+                <input type="checkbox" id="cek_perj_radiotherapy" class="checkbox style-3" onclick="if(this.checked) { document.getElementById('tgl1').style.display='';  } else { document.getElementById('tgl1').style.display='none'; }" />                
+                {{Klik / centang jika akan melakukan order paket perjanjian radiotherapy dan pilih tanggalnya}}                
+                <br>
+            <input type="text" style="display:none; width:100px;" name="tgl1" id="tgl1" width="16" readonly="readonly" value="{tgl1}" onclick="return showCalendar('tgl1', 'dd-mm-y')"/>            
+            </td>
+         </tr>  
         </table>
         <footer>
             <input type="submit" name="simpan" value="{{Simpan}}" class="btn btn-primary" >

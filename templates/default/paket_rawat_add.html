@@ -10,6 +10,8 @@ function show_kunjungan(is_show)
         document.getElementById('detail_kunjungan').style.display = 'none';
 }
 
+
+
 function check_form()
 {
     if (!checkBlank(MWJ_findObj('paket_name'))) return false;
@@ -116,7 +118,7 @@ function check_form()
                         <label>{{Jumlah Kunjungan}}</label>
                         <input type="text" name="jumlah_paket_kunjungan" id="jumlah_paket_kunjungan" value="{JUMLAHPAKETKUNJUNGAN}" size="5" />
                     </div>
-                </fieldset>
+                </fieldset>                                
                 <div class="clear-fix clear"></div>
                 <fieldset class="hlf">
                     <div>
@@ -124,6 +126,15 @@ function check_form()
                         {CMBPERIODE}
                     </div>
                 </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>{{Paket Radiotherapy}}</label>
+                        <span>
+                        <input type="radio" name="is_paket_radiotherapy" id="is_paket_radiotherapy1" value="t" {IS_PAKET_RADIOTHERAPY_T} "/> Ya
+                        <input type="radio" name="is_paket_radiotherapy" id="is_paket_radiotherapy2" value="f" {IS_PAKET_RADIOTHERAPY_F} "/> Tidak
+                        </span>
+                    </div>
+                </fieldset>              
             </div>
             <footer>
                 <div class="left">
