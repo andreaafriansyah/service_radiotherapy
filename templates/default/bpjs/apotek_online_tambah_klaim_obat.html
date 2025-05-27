@@ -1,0 +1,376 @@
+<!-- START : bpjs/apotek_online_klaim_obat.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style type="text/css">
+        .select2-container--default .select2-selection--single {
+                padding-left: 5px !important;
+        }
+
+        .select2-results {
+                font-size: 80%;
+        }
+
+        i {
+                margin-right: 0px !important;
+        }
+
+        .select2-container {
+                width: 100% !important;
+        }
+
+        form fieldset div span {
+                padding: 0px 0;
+                margin: 0px 0;
+        }
+
+        .select2-container--default .select2-selection--single {
+                padding-left: 5px !important;
+        }
+
+        .select2-results {
+                font-size: 80%;
+        }
+
+        .dropdown {
+                display: inline-block;
+                position: relative;
+        }
+
+        .dd-button {
+                display: inline-block;
+                border: 1px solid gray;
+                border-radius: 4px;
+                padding: 4px;
+                background-color: #2F70A8;
+                color: white;
+                cursor: pointer;
+                white-space: nowrap;
+        }
+
+        .listing table td span {
+                font-weight: bold;
+                display: block;
+                padding: 2px;
+        }
+
+        .dd-button:after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                right: 15px;
+                transform: translateY(-50%);
+                width: 0;
+                height: 0;
+                border-left: 5px solid transparent;
+                border-right: 5px solid transparent;
+                border-top: 5px solid white;
+        }
+        .dd-button:hover {
+                background-color: #3276B1;
+        }
+
+
+        .dd-input {
+                display: none;
+        }
+
+        .dd-menu {
+                position: inherit;
+                top: 100%;
+                /*border: 1px solid #ccc;*/
+                border-radius: 4px;
+                padding: 0;
+                margin: 2px 0 0 0;
+                box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.1);
+                background-color: #ffffff;
+                list-style-type: none;
+        }
+
+        .dd-input+.dd-menu {
+                display: none;
+        }
+
+        .dd-input:checked+.dd-menu {
+                display: block;
+        }
+
+        .dd-menu li {
+                padding: 10px 7px;
+                cursor: pointer;
+                white-space: nowrap;
+                text-align: left;
+        }
+
+        .dd-menu li:hover {
+                background-color: #f6f6f6;
+        }
+
+        .dd-menu li span {
+                display: block;
+                margin: -10px -20px;
+                padding: 10px 20px;
+        }
+
+        .dd-menu li.divider {
+                padding: 0;
+                border-bottom: 1px solid #cccccc;
+        }
+
+        .w-badge {
+                border-radius: 10%;
+        }
+
+
+        .w-badge-primary {
+                background-color: #1a75ff;
+                color: #fff;
+                display: inline-block;
+                padding: 2px;
+                padding-right: 10px;
+                padding-left: 10px;
+                text-align: center;
+        }
+
+        .w-badge-success {
+                background-color: #00cc66;
+                color: #fff;
+                display: inline-block;
+                padding: 2px;
+                padding-right: 10px;
+                padding-left: 10px;
+                text-align: center;
+        }
+
+        .w-badge-warning {
+                background-color: #ffcc00;
+                color: #fff;
+                display: inline-block;
+                padding: 2px;
+                padding-right: 10px;
+                padding-left: 10px;
+                text-align: center;
+        }
+
+        .w-badge-danger {
+                background-color: #ff4d4d;
+                color: #fff;
+                display: inline-block;
+                padding: 2px;
+                padding-right: 10px;
+                padding-left: 10px;
+                text-align: center;
+        }
+
+        .w-badge-info {
+                background-color: #cc0099;
+                color: #fff;
+                display: inline-block;
+                padding: 2px;
+                padding-right: 10px;
+                padding-left: 10px;
+                text-align: center;
+        }
+
+        .w-badge-pink {
+                background-color: #ff0080;
+                color: #fff;
+                display: inline-block;
+                padding: 2px;
+                padding-right: 10px;
+                padding-left: 10px;
+                text-align: center;
+        }
+</style>
+<div class="general-container">
+        <form class="forms" method="GET" action="?" style="margin:auto;width:70%;">
+                <input type="hidden" name="mod" id="mod" value="{MOD}" />
+                <input type="hidden" name="cmd" id="cmd" value="{CMD}" />
+                <header>{{Klaim Obat}}</header>
+                <div class="padding-10 form-bg">
+                        <fieldset class="hlf">
+                                <div>
+                                        <label>{{Periode Tgl. Resep}}</label>
+                                        <input type="text" class="float" style="width: 25%" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{TGL1}">
+                                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                                        <span class="float text append"> S/D </span>
+                                        <input type="text" class="float" style="width: 25%" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{TGL2}">
+                                        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                                </div>
+                        </fieldset>
+                        <fieldset class="fth">
+                                <div>
+                                        <label>{{No. Registrasi}}</label>
+                                        <input type="text" name="no_reg" id="no_reg" value="{NO_REG}" />
+                                </div>
+                        </fieldset>
+                        <fieldset class="fth">
+                                <div>
+                                        <label>{{Tipe Registrasi}}</label>
+                                        {CB_TIPE_REG}
+                                </div>
+                        </fieldset>
+                        <div class="clear-fix"></div>
+                        <fieldset class="fth">
+                                <div>
+                                        <label>{{No. RM}}</label>
+                                        <input type="text" name="no_rm" id="no_rm" value="{NO_RM}" />
+                                </div>
+                        </fieldset>
+                        <fieldset class="fth">
+                                <div>
+                                        <label>{{No. RM Lama}}</label>
+                                        <input type="text" name="no_rm_lama" id="no_rm_lama" value="{NO_RM_LAMA}" />
+                                </div>
+                        </fieldset>
+                        <fieldset class="fth">
+                                <div>
+                                        <label>{{No. SEP}}</label>
+                                        <input type="text" name="no_sep" id="no_sep" value="{NO_SEP}" />
+                                </div>
+                        </fieldset>
+                        <fieldset class="fth">
+                                <div>
+                                        <label>{{Departemen}}</label>
+                                        {CB_DEPT}
+                                </div>
+                        </fieldset>
+                </div>
+                <footer>
+                        <input type="submit" name="doSubmit" id="doSubmit" value="{{Tampil}}" class="btn btn-primary">
+                </footer>
+        </form>
+        <br>
+        <div class="listing">
+                <table id="tbl-data" width="100%" class="typ1 strp">
+                        <thead>
+                                <tr>
+                                        <th>{{No}}</th>
+                                        <th>{{Identitas Pasien}}</th>
+                                        <th>{{No SEP / No Kartu}}</th>
+                                        <th>{{Tipe Regis / Tgl Masuk}}</th>
+                                        <th>{{Departemen}}</th>
+                                        <th>{{No. Resep / No. Resep BPJS}}</th>
+                                        <th>{{No. SJP}}</th>
+                                        <th style="width:13% !important;">{{Jenis Obat}}</th>
+                                        <th style="width:7% !important;">{{Iterasi}}</th>
+                                        <th >{{Status Pengiriman Resep}}</th>
+                                        <th>{{Fungsi}}</th>
+                                </tr>
+
+                        </thead>
+                        <tbody>
+                                <!-- BEGIN DYNAMIC BLOCK: row -->
+                                <tr>
+                                        <td style="text-align: center;">{VNO}</td>
+                                        <td>{VIDENTITAS_PASIEN}</td>
+                                        <td>{VSEP} / {VNO_KARTU}</td>
+                                        <td>{VTIPE_REGIS} / {VTGL_MASUK}</td>
+                                        <td>{VDEPT}</td>
+                                        <td>{VNO_RESEP} / {VNO_RESEP_BPJS}
+                                                <input type="hidden" name="no_resep[{VKD_TRANS}]"
+                                                        id="no_resep_{VKD_TRANS}" value="{VNO_RESEP}" />
+                                        </td>
+                                        <td>{VNO_APOTIK}</td>
+                                        <td style="text-align: center;">{VJENIS_OBAT}</td>
+                                        <td style="text-align: center;">{VITERASI}</td>
+                                        <td style="text-align: center;">{VSTAT}</td>
+                                        <td style="text-align: center;">
+                                             <ul class="dd-button">
+                                                  {VKIRIM_RESEP}
+                                                  {VHAPUS_RESEP}
+                                              </ul>
+                                        </td>
+                                </tr>
+                                <!-- END DYNAMIC BLOCK: row -->
+                        </tbody>
+                        <tfoot>
+                                <tr>
+                                        <td colspan="12" class="paging" style="text-align: center;">{PREVNEXT}</td>
+                                </tr>
+                        </tfoot>
+                </table>
+        </div>
+</div>
+<script type="text/javascript">
+        $(document).ready(function () {
+                $("select[name=did]").select2();
+                $("select[name=tipe_reg]").select2();
+        });
+        function kirim_resep(kode_trans) {
+                //alert('Kirim Resep Under Development');
+                //return false;
+
+                //alert(kode_trans);
+                var jenis_obat = $("#jenis_obat_" + kode_trans).val();
+                var iterasi = $("#iterasi_" + kode_trans).val();
+                var no_resep = $("#no_resep_" + kode_trans).val();
+                if (jenis_obat == '') {
+                        alert('Jenis Obat Pada Resep ' + no_resep + ' Tidak Boleh Kosong !');
+                        return false;
+                }
+
+                if (iterasi == '') {
+                        alert('Iterasi Pada Resep ' + no_resep + ' Tidak Boleh Kosong !');
+                        return false;
+                }
+
+                var txt_jenis_obat = txt_iterasi = '';
+                if (jenis_obat == '1') txt_jenis_obat = 'OBAT PRB';
+                else if (jenis_obat == '2') txt_jenis_obat = 'OBAT KRONIS BLM STABIL';
+                else if (jenis_obat == '3') txt_jenis_obat = 'OBAT KEMOTERAPI';
+
+                if (iterasi == '0') txt_iterasi = 'NON ITERASI';
+                else if (iterasi == '1') txt_iterasi = 'ITERASI';
+
+                var conf = 'Jenis Obat = ' + txt_jenis_obat + '\nIterasi = ' + txt_iterasi + ' ';
+                if (confirm('Apakah anda yakin akan mengirimkan data resep ' + no_resep + ' dengan detail sbg berikut :\n' + conf)) {
+                        $.ajax({
+                                url: '?mod=farmasi_apotek_online_nh&cmd=kirim_resep',
+                                data: { kode_trans: kode_trans, jenis_obat: jenis_obat, iterasi: iterasi },
+                                success: function (d) {
+                                        var h = JSON.parse(d);
+                                        alert('[' + h.code + '] ' + h.msg);
+                                        if (h.code == '200') {
+                                                location.reload();
+                                        }
+                                        return false;
+                                }
+                        });
+                } else {
+                        return false;
+                }
+        }
+
+        function hapus_resep(kode_trans) {
+                var no_resep = $("#no_resep_" + kode_trans).val();
+
+                if (confirm('Apakah anda yakin akan menghapus pengiriman data resep ' + no_resep + ' ?')) {
+                        $.ajax({
+                                url: '?mod=farmasi_apotek_online_nh&cmd=hapus_resep',
+                                data: { kode_trans: kode_trans },
+                                success: function (d) {
+                                        var h = JSON.parse(d);
+                                        alert('[' + h.code + '] ' + h.msg);
+                                        if (h.code == '200') {
+                                                location.reload();
+                                        }
+                                        return false;
+                                }
+                        });
+                } else {
+                        return false;
+                }
+        }
+
+        function input_obat(kode_trans) {
+                NewWindow('index.php?mod=farmasi_apotek_online_nh&cmd=input_obat&kode_trans=' + kode_trans, 'pop', '1200', '900', 'yes');
+                return false;
+        }
+
+        function log_pengiriman(kode_trans) {
+                NewWindow('index.php?mod=farmasi_apotek_online_nh&cmd=log_pengiriman_resep&kode_trans=' + kode_trans, 'pop', '1200', '900', 'yes');
+                return false;
+        }
+
+</script>
+<!-- END : bpjs/apotek_online_klaim_obat.html -->

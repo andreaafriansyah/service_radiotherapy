@@ -1,0 +1,30 @@
+<!-- START : bpjs/log_perubahan_item.html -->
+<div class="general-container">
+    <form class="forms">
+        <header>Log Perubahan Data [{VKODE_BRG} - {VNAMA_BRG}]</header>
+        <table class="typ1 strp" width="100%">
+            <thead>
+                <tr>
+                    <th>Tanggal Perubahan</th>
+                    <th>User</th>
+                    <th>Kode Obat BPJS</th>
+                    <th>Nama Obat BPJS</th>
+                    <th>Harga</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td>{VTGL}</td>
+                    <td>{VPETUGAS}</td>
+                    <td>{VKODE}</td>
+                    <td>{VNAMA}</td>
+                    <td align="right">{VHARGA}</td>
+                </tr>
+
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </form>
+</div>
+<!-- END : bpjs/log_perubahan_item.html -->
