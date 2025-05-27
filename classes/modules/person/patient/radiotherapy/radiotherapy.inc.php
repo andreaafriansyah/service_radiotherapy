@@ -40,7 +40,7 @@ class Radiotherapy extends Patient
 
 	function sub_admit_radiotherapy($base)/*{{{*/
 	{
-		//$base->db->debug = true;
+		$base->db->debug = true;
 
 		//die();
 		$pid = $this->get_var('pid');
@@ -349,7 +349,10 @@ class Radiotherapy extends Patient
 		$tpl->defineDynamicBlock('rowpaketkunjungan');
 		$sql = "SELECT a.ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
 				FROM paket_pasien_kunjungan a
-						JOIN paket_rawat b ON a.prid = b.prid
+						JOIN ( SELECT
+								pr.prid, pr.paket_nama
+								FROM paket_rawat pr 
+								join paket_rawat_detail prd on prd.bphid = 53 and prd.prid = pr.prid ) b ON a.prid = b.prid									
 						LEFT JOIN paket_pasien c ON a.ppkid = c.ppkid
 				WHERE a.status = 0 AND a.pid = ".$pid."
 						".$sql_notin."
@@ -363,6 +366,7 @@ class Radiotherapy extends Patient
 
 		while(!$rspaket->EOF)
 		{
+		
 			$kunjunganke = $rspaket->fields['kunjunganke'] + 1;
 			$tpl->assignDynamic('rowpaketkunjungan',array(
 				'VPPKID' 		=> $rspaket->fields['ppkid'],

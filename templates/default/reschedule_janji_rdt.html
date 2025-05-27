@@ -1,0 +1,22 @@
+<div class="general-container">
+<form action="?mod=reschedule_janji_rdt&is_aksi=t&ppkid={ppkid}" method="post" class="form">
+<input type="hidden" name="lay" id="lay" value="{lay}"/>
+        <div class="header">{{Reschedule Janji}}</div>
+        <div class="padding-10 form-bg">
+						<fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{{Nama Paket}}</label>
+										<span>{nama_pasien}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">{{Tanggal Janji}}</label>
+                    <input type="text" name="tgl_janji" id="tgl_janji" maxlength="10" readonly="" value="{tgl_janji}" class="float" style="width: 30%;" />
+                    <a href="#" class="float" style="width: 5%;" onclick="return showCalendar('tgl_janji', 'dd-mm-y')" ><i class="fas fa-calendar append"></i></a>
+                </div>
+            </fieldset>
+        </div>
+        <input type="submit" class="btn btn-primary" value="SIMPAN"/>
+</form>
+</div>

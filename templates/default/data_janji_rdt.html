@@ -18,11 +18,11 @@
     {
         if(confirm("Anda yakin akan membatalkan perjanjian ini ?"))
         {
-            $.post("?mod=janji_rad_nh&cmd=cancel_janji",{pradid:pradid},function(data){
+            $.post("?mod=janji_rdt_nh&cmd=cancel_janji",{ppkid:pradid},function(data){
 
                 if(data==1)
                 {
-                    alert('Perjanjian Berhasil Dibatalkan');
+                    alert('Perjanjian dan Paket Radioterapy Berhasil Dibatalkan');
                     window.location.reload();
                 }
                 else
@@ -128,7 +128,7 @@
                 <th width="54px">{{No HP}}</th>
                 <!--<th width="24px">Umur</th>-->
                 <th width="70px">{{Sex}}</th>
-                <th>{{Notes}}</th>
+                <th>{{Nama Paket}}</th>
                 <th>Parameter</th>
                 <th>{{USER INPUT}}</th>
                 <th width="54px" {VDISP_KASIR}>{{Fungsi}}</th>
