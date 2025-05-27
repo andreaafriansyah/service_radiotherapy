@@ -2109,7 +2109,22 @@ class doctor_ap extends modules
       }
       
   		$rs_min->moveNext();
-  	}
+	}
+
+	$exclude_coa = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='exclude_al'");
+        $sql_coa = '';
+        if (empty(array_filter($coaid_al_ap))) {
+                $sql_coa = " AND coaid NOT IN (".$exclude_coa.")";
+        }
+
+         // COA
+        $sql = "SELECT  coacode||' '||coaname AS coaname,coaid
+                        FROM    gl_coa
+                        WHERE   (substr(coacode,1,1) IN ('1','2','4','5','6','7'))
+                                        AND allow_post='t'
+                                        $sql_coa
+                        ORDER BY coacode";
+        $rs_coa_al = $base->dbQuery($sql);
     
     $cb_coa_al_1 = $rs_coa_al->getMenu2('coaid_al[-1]', $coaid_al[-1], true, false, 0, 'class="combobox" id="coaid_al[-1]"'); $rs_coa_al->moveFirst();
   	$cb_coa_al_2 = $rs_coa_al->getMenu2('coaid_al[-2]', $coaid_al[-2], true, false, 0, 'class="combobox" id="coaid_al[-2]"'); $rs_coa_al->moveFirst();

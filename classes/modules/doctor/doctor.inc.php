@@ -3383,12 +3383,22 @@ $this->tpl = $tpl;
 			$record['tmid'] = $this->get_var('id_tenaga');
 			//unset($record['pid']);
 
+			$record['email'] = $email;
       // B: e-Sign
       $record['esign_name'] = $esign_name;
       $record['esign_other'] = json_encode(array('data' => $esign_other));
       $record['esign_certified'] = $esign_certified;
+
+			// Cek dlu apakah perlu update uuid_data
+			$email_changed = ($rs->fields['email'] != $record['email']); // Cek apakah email berubah
+			$mobile_changed = ($rs->fields['mobile_nr'] != $record['phone']); // Cek apakah nomor telepon berubah
+
+			// Update esign_uuid hanya jika:
+			// Email atau nomor telepon berubah
+			if ($email_changed || $mobile_changed) {
+				$record['esign_uuid'] = null;
+			}
       // E: e-Sign
-			$record['email'] = $email;
   		//insert
 
 			$sql = "SELECT * FROM person WHERE pid= -1";
@@ -3447,12 +3457,22 @@ $this->tpl = $tpl;
 			$record2['modify_time'] = time();
 			$record['tmid'] = $this->get_var('id_tenaga');
 
+      $record['email'] = $email;
       // B: e-Sign
       $record['esign_name'] = $esign_name;
       $record['esign_other'] = json_encode(array('data' => $esign_other));
       $record['esign_certified'] = $esign_certified;
+
+			// Cek dlu apakah perlu update uuid_data
+			$email_changed = ($rs->fields['email'] != $record['email']); // Cek apakah email berubah
+			$mobile_changed = ($rs->fields['mobile_nr'] != $record['phone']); // Cek apakah nomor telepon berubah
+
+			// Update esign_uuid hanya jika:
+			// Email atau nomor telepon berubah
+			if ($email_changed || $mobile_changed) {
+				$record['esign_uuid'] = null;
+			}
       // E: e-Sign
-      $record['email'] = $email;
 
 			$sql = "SELECT * FROM person WHERE pid = '$pid' ";
 			$rs = $base->db->Execute($sql);

@@ -45,7 +45,7 @@ var MedicalSupport = {
 		var tplModalImages, tplModalLoading;
 
 		// icons
-		var tplDel, tplBtnLabPrint, tplBtnRadPrint, tplBtnRadPrint2, tplStatusDarah, tplSamplingDarah, tplBtnEsignRequest, tplBtnEsignDoc;
+		var tplDel, tplBtnLabPrint, tplBtnRadPrint, tplBtnRadPrint2, tplStatusDarah, tplSamplingDarah, tplBtnEsignRequest, tplBtnEsignDoc, tplBtnEsignDel;
 	},
 
 	initEvent: function() {
@@ -241,6 +241,7 @@ var MedicalSupport = {
     $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
     $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
     $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+		$(document).off('click', '#btnEsignDel').on('click', '#btnEsignDel', EsignModule.DeleteEsignDocument);
     //E: ESIGN
 
 
@@ -1859,6 +1860,9 @@ var MedicalSupport = {
             tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
             tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'laboratorium', 'data-esign-regpid': arr[3] });
 
+            tplEsignDel = $.parseHTML(tplBtnEsignDel.innerHTML.trim());
+            tplEsignDel = $(tplEsignDel).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'laboratorium', 'data-esign-regpid': arr[3] });
+
             // alert(arr[6]);
             if (arr[6]=='t') {
               tplRender = tpl[0].outerHTML;
@@ -1867,8 +1871,10 @@ var MedicalSupport = {
                 tplRender = tplEsignRequest[0].outerHTML + tplRender;
               } else if (esignStatus < 2) {
                 tplRender = tplEsignSign[0].outerHTML + tplRender;
+                tplRender = tplEsignDel[0].outerHTML + tplRender;
                 tplRender = tplEsignCheckStatus[0].outerHTML + tplRender;
               } else {
+                tplRender = tplEsignDel[0].outerHTML + tplRender;
                 tplRender = tplEsignDoc[0].outerHTML + tplRender;
               }
 
@@ -2031,6 +2037,9 @@ var MedicalSupport = {
             tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
             tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3] });
 
+            tplEsignDel = $.parseHTML(tplBtnEsignDel.innerHTML.trim());
+            tplEsignDel = $(tplEsignDel).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3] });
+
 	      		if (arr[5]=='t') {
               tplRender = tpl[0].outerHTML+' '+tpl2[0].outerHTML+' '+tpl3[0].outerHTML;
 
@@ -2038,8 +2047,10 @@ var MedicalSupport = {
                 tplRender = tplEsignRequest[0].outerHTML + tplRender;
               } else if (esignStatus < 2) {
                 tplRender = tplEsignSign[0].outerHTML + tplRender;
+                tplRender = tplEsignDel[0].outerHTML + tplRender;
                 tplRender = tplEsignCheckStatus[0].outerHTML + tplRender;
               } else {
+                tplRender = tplEsignDel[0].outerHTML + tplRender;
                 tplRender = tplEsignDoc[0].outerHTML + tplRender;
               }
             }else{

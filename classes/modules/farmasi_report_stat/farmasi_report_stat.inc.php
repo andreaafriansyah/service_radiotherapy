@@ -4157,9 +4157,9 @@ UNION SELECT 'Direktur RS', '4'";
             e.name_real as nama_dokter, 
             (CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen, 
             (CASE WHEN LOWER(a.title) = 'retur' THEN 'APOTIK' ELSE h.otoritas_d END) as gudang
-            --,(CASE WHEN f.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
-            ,(CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
-            , c.fgid_jp 
+            ,(CASE WHEN f.ifirm_id IS NOT NULL THEN l.ifirm_name ELSE 'UMUM' END) ifirm_name
+           -- ,(CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
+            , c.fgid_jp, a.regpid,extra_penjamin.penjamin_tambahan 
         FROM bill_patient_row a 
            LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d 
                      -- start join racikan : untuk menampilkan detail obat racikan
@@ -4181,8 +4181,8 @@ UNION SELECT 'Direktur RS', '4'";
            LEFT JOIN person d ON a.create_id = d.pid
            LEFT JOIN person e ON a.doctor_id = e.pid
            LEFT JOIN regpatient f ON a.regpid = f.regpid
-           --LEFT JOIN insurance_firm l ON (f.ifirm_id=l.ifirm_id)
-           LEFT JOIN insurance_firm l ON (a.ifirm_id=l.ifirm_id)
+           LEFT JOIN insurance_firm l ON (f.ifirm_id=l.ifirm_id)
+          -- LEFT JOIN insurance_firm l ON (a.ifirm_id=l.ifirm_id)
            LEFT JOIN person j ON j.pid = f.pid
            LEFT JOIN vhotel_allbed k ON f.current_bed_nr = k.hbid
            LEFT JOIN department g ON f.current_dept_nr = g.did
@@ -4199,7 +4199,16 @@ UNION SELECT 'Direktur RS', '4'";
                 ) i ON a.retur_bprid = i.other_id
                     -- biar ga duplikat di filter BILL_ID nya
                                  AND i.gltid = a.bill_id
-        WHERE a.bphid IN (16,29,30,40,43)
+        LEFT JOIN (
+  						SELECT 
+    					b.regpid,
+    					string_agg(DISTINCT f.ifirm_name, ',') AS penjamin_tambahan
+  						FROM regpatient b
+  						LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
+  						LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
+  						GROUP BY b.regpid
+						) extra_penjamin ON a.regpid = extra_penjamin.regpid
+				WHERE a.bphid IN (16,29,30,40,43)
             --AND (DATE(a.input_date) BETWEEN '$mydate1' AND '$mydate2')
             --AND TO_CHAR(a.input_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'
             ".$sqlwhere." ";
@@ -4228,7 +4237,7 @@ UNION SELECT 'Direktur RS', '4'";
               COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
               --COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp
               ".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")." 
-              ,a.fgid_jp
+              ,a.fgid_jp, a.penjamin_tambahan
           FROM (".$sql.") a,
              mst_barang b
              ".(($kodeSupp!='') ? "LEFT JOIN obatsupplier c ON b.kode_brg = c.kode_brg" : "")."
@@ -4413,6 +4422,7 @@ UNION SELECT 'Direktur RS', '4'";
         'VSUBTOTAL'     => $this->format_money($base,$rs->fields['amount'] + $rs->fields['potongan']),
         'VNOREG'      => $rs->fields['no_reg'],
         'VPENJAMIN'     => $rs->fields['ifirm_name'],
+				'VPENJAMIN_TAMBAHAN'     => $rs->fields['penjamin_tambahan'],
         'VNORM'       => ($rs->fields['pid'] == '')? '-' : $this->get_medical_record_id($rs->fields['pid']),
         'VNAMA_PASIEN'    => ($jenis_laporan == 'pasien_konsi' ) ? "<font onclick='show_detail(\"{$rs->fields['no_reg']}\", \"{$rs->fields['no_resep']}\");' style='cursor:pointer;font-weight:bold'>".$rs->fields['nama_pasien']."</font>":$rs->fields['nama_pasien'],
         'VNAMA_DOK'     => $rs->fields['nama_dokter'],
