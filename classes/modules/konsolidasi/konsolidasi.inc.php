@@ -42,6 +42,13 @@ class konsolidasi extends Modules
         $pid_site = $this->get_var('pid_site','','txt');
 
         $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
 
         $addurl = '?r=h';
         if($nik){
@@ -66,7 +73,7 @@ class konsolidasi extends Modules
             'Accept: application/json',
             'Content-Type: application/json',
         );
-
+        
         $response_data = $this->sendRequest($url, $arrheader);
 
         $this->logData($base,$url,[],$response_data);
@@ -172,7 +179,7 @@ class konsolidasi extends Modules
         $record = array_intersect_key($record, array_flip($fields));
         $sql = "SELECT * FROM person WHERE pid = $pid_lokal";
         $rs = $base->db->Execute($sql);
-        $updateSql = $base->db->GetUpdateSQL($rs, $record);
+        $updateSql = $base->db->GetUpdateSQL($rs, $record,true);
         $ok = $base->dbQuery($updateSql);
 
         if($ok){
@@ -241,7 +248,10 @@ class konsolidasi extends Modules
         if (isset($response_data['response']['token'])) {
             return $response_data['response']['token'];
         } else {
-            die('Failed to retrieve token');
+            $err['success'] = false;
+            $err['error'] = true;
+            $err['message'] = 'Gagagl terhubung ke Konsol';
+            return $err;
         }
     }
 
@@ -261,12 +271,20 @@ class konsolidasi extends Modules
         }
 
         $response = curl_exec($session);
-
-        if (curl_errno($session)) {
-            die('Curl error: ' . curl_error($session));
-        }
+        $httpCode = curl_getinfo($session, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($session);
+        $curlErrno = curl_errno($session);
 
         curl_close($session);
+
+        if ($curlErrno) {
+            return array(
+                'success' => false,
+                'error' => true,
+                'message' => $curlError,
+                'code' => $curlErrno
+            );
+        }
 
         return json_decode($response, true);
     }
