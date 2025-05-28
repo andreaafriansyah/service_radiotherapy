@@ -17115,12 +17115,35 @@ $sql    = "SELECT * FROM (
 					END)
 			) u ON TRUE
 			LEFT JOIN firm_group v ON f.fgid = v.fgid
-			LEFT JOIN LATERAL (
-				SELECT wa.kode_reg||'#'||wa.no_reg AS no_reg FROM regpatient wa WHERE wa.regpid = a.from_regpid
+		 	LEFT JOIN LATERAL (
+				SELECT
+					wa.kode_reg || '#' || wa.no_reg AS no_reg
+				FROM
+					regpatient wa
+				WHERE
+					wa.regpid = a.regpid
 			) w ON TRUE
 			LEFT JOIN LATERAL (
-				SELECT ARRAY_TO_STRING(ARRAY_AGG(pa.kode_reg||'#'||pa.no_reg), ', ') AS no_reg FROM regpatient pa, mom_child pb WHERE pa.regpid = pb.child_regpid AND pb.regpid = a.regpid
-			) p ON TRUE
+				SELECT
+                    ARRAY_TO_STRING(
+                        ARRAY_AGG(pa.kode_reg || '#' || pa.no_reg),
+                        ', '
+                    ) AS no_reg
+                FROM
+                    regpatient pa
+                WHERE
+                    pa.regpid IN (
+                        SELECT mc.child_regpid
+                        FROM mom_child mc
+                        WHERE mc.regpid = a.regpid
+
+                        UNION
+
+                        SELECT bpr.from_regpid
+                        FROM bill_patient_row bpr
+                        WHERE bpr.regpid = a.regpid
+                    )
+			) p ON TRUE	
 			WHERE b.is_posted IS TRUE AND c.gttid NOT IN (1,5,51,62,63) AND c.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date $addSQL
 			UNION ALL
  SELECT a.gltid, a.gcode AS document_number, to_char(a.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, '' AS item_id,
