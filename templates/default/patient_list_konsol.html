@@ -106,51 +106,78 @@ function useThisData(x,pid,nik,nama,tgl_lahir,pid_site){
 		let kabupaten_ktp = $(x).data('kabupaten_ktp');
 		let province_ktp = $(x).data('province_ktp');
 
-		// alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.');
-
-		let form = document.createElement("form");
-		form.method = "POST";
-		form.action = "?mod=person_register";
-
-		let params = {
-			primary_pid: primary_pid,
-			name_real: name,
-			nat_idnr: nik,
-			bdate: bdate,
-			bmonth: bmonth,
-			byear: byear,
-			birth_place: birth_place,
-			title2: title,
-			sex: sex,
-			email: email,
-			mobile_nr1: mobile_nr1,
-			status: status,
-			addr_ktp: addr_ktp,
-			addr_str1: addr_ktp,
-			zip_code_ktp: zip_code_ktp,
-			addr_zip: zip_code_ktp,
-			kelurahan_ktp: kelurahan_ktp,
-			kelurahan: kelurahan_ktp,
-			kecamatan_ktp: kecamatan_ktp,
-			kecamatan: kecamatan_ktp,
-			kabupaten_ktp: kabupaten_ktp,
-			kabupaten: kabupaten_ktp,
-			province_ktp: province_ktp,
-			addr_province: province_ktp,
-			is_blacklist: 'f',
-			api: 't'
-		};
-
-		for (let key in params) {
-			let input = document.createElement("input");
-			input.type = "hidden";
-			input.name = key;
-			input.value = params[key];
-			form.appendChild(input);
+		if(nik == '' || nik == '0' || nik == 'null' || nik == '-'){
+			// alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.');
+			let url = '?mod=person_add';
+				url += '&primary_pid='+primary_pid
+				url += '&name_real='+name
+				url += '&nat_idnr='+nik
+				url += '&bdate='+bdate
+				url += '&bmonth='+bmonth
+				url += '&byear='+byear
+				url += '&birth_place='+birth_place
+				url += '&title2='+title
+				url += '&sex='+sex
+				url += '&email='+email
+				url += '&mobile_nr1='+mobile_nr1
+				url += '&status='+status
+				url += '&addr_ktp='+addr_ktp
+				url += '&zip_code_ktp='+zip_code_ktp
+				url += '&kelurahan_ktp='+kelurahan_ktp
+				url += '&kecamatan_ktp='+kecamatan_ktp
+				url += '&kabupaten_ktp='+kabupaten_ktp
+				url += '&province_ktp='+province_ktp
+				url += '&api=t'
+				
+			alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini dan data NIK pasien masih kosong. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.')
+			window.location.replace(url)
+		}else{
+			let form = document.createElement("form");
+			form.method = "POST";
+			form.action = "?mod=person_register";
+	
+			let params = {
+				primary_pid: primary_pid,
+				name_real: name,
+				nat_idnr: nik,
+				bdate: bdate,
+				bmonth: bmonth,
+				byear: byear,
+				birth_place: birth_place,
+				title2: title,
+				sex: sex,
+				email: email,
+				mobile_nr1: mobile_nr1,
+				status: status,
+				addr_ktp: addr_ktp,
+				addr_str1: addr_ktp,
+				zip_code_ktp: zip_code_ktp,
+				addr_zip: zip_code_ktp,
+				kelurahan_ktp: kelurahan_ktp,
+				kelurahan: kelurahan_ktp,
+				kecamatan_ktp: kecamatan_ktp,
+				kecamatan: kecamatan_ktp,
+				kabupaten_ktp: kabupaten_ktp,
+				kabupaten: kabupaten_ktp,
+				province_ktp: province_ktp,
+				addr_province: province_ktp,
+				is_blacklist: 'f',
+				api: 't'
+			};
+	
+			for (let key in params) {
+				let input = document.createElement("input");
+				input.type = "hidden";
+				input.name = key;
+				input.value = params[key];
+				form.appendChild(input);
+			}
+	
+			document.body.appendChild(form);
+			form.submit();
 		}
 
-		document.body.appendChild(form);
-		form.submit();
+
 	}
 }
 
