@@ -1657,7 +1657,9 @@ function sub_print_SOAP($base)/*{{{*/
 			$console->Q['from'] = 'old_patient';
 		}
 
-		if($digit_keyword >= $digit_rm_konsol){
+		if($digit_keyword == 16){
+			$nik = $keyw;
+		}elseif($digit_keyword >= $digit_rm_konsol){
 			$console->Q['pid_primary'] = $keyw == '' ? $pid : $keyw;
 		}else{
 			$console->Q['pid_site'] = (int)$keyw == '' ? $pid : (int)$keyw;

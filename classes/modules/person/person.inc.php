@@ -9453,7 +9453,7 @@ $sql .= " ORDER BY a.bphid, a.description";
 			$fields = [
 				"title", "sex", "nat_id_nr", "name_real", "birth_place", "mobile_nr1", "email",
 				"addr_ktp", "zip_code_ktp", "kelurahan_ktp", "kecamatan_ktp", "kabupaten_ktp", "province_ktp",
-				"addr_str1", "zip_code", "kelurahan", "kecamatan", "kabupaten", "addr_province",
+				"addr_str1", "addr_zip", "kelurahan", "kecamatan", "kabupaten", "addr_province",
 				"blood_group", "status", "religion", "kd_kerjaan", "citizenship", "kd_last_education",
 				"contact_person", "contact_relation", "contact_mobile_nr",
 				"ayah", "kerja_ayah", "ibu", "kerja_ibu",
@@ -9465,7 +9465,7 @@ $sql .= " ORDER BY a.bphid, a.description";
 			$payload = [];
 			$ktp_fields = [
 				'addr_ktp' => 'addr_str1',
-				'zip_code_ktp' => 'zip_code',
+				'zip_code_ktp' => 'addr_zip',
 				'kelurahan_ktp' => 'kelurahan',
 				'kecamatan_ktp' => 'kecamatan',
 				'kabupaten_ktp' => 'kabupaten',
