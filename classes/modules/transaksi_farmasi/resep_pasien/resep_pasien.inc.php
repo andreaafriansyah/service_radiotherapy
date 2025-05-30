@@ -18295,7 +18295,8 @@ class resep_pasien extends transaksi_farmasi
           $pdf->SetFont('Arial', '', 9);
           $pdf->Cell(83.5, -10, $val['VRESEP'][$i]);
 					$pdf->SetX(0);
-          $pdf->Cell(76, -10, $val['VTGL'][$i], 0, 0, 'R');
+          //$pdf->Cell(76, -10, $tgl_exp, 0, 0, 'R');
+					$pdf->Cell(76, -10, $val['VTGL'][$i], 0, 0, 'R');
         }
 
       }
