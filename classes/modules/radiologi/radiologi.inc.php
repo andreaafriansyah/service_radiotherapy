@@ -2119,7 +2119,9 @@ class radiologi extends modules
 				LEFT JOIN insurance_firm ins ON ins.ifirm_id = c.ifirm_id
 				LEFT JOIN firm_group fg ON ins.fgid = fg.fgid
 				LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid
-			WHERE a.regpid = c.regpid AND b.pid = c.pid AND c.is_perjanjian = 'f' AND a.status = 'f'";
+			WHERE a.regpid = c.regpid AND b.pid = c.pid 
+			--AND c.is_perjanjian = 'f' 
+			AND a.status = 'f'";
 	
 	if($stgl_order == "") $stgl_order = "01-01-1970";
 

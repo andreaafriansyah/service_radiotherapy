@@ -2046,15 +2046,16 @@ class doctor_ap extends modules
       
   	));
 	
-  	/*-------------------- START ADD/LESS --------------------*/
-  	// COA
+  	/*-------------------- START ADD/LESS --------------------*/	
+
+		// COA
   	$sql = "SELECT 	coacode||' '||coaname AS coaname,coaid
   			FROM 	gl_coa
   			WHERE  	(substr(coacode,1,1) IN ('1','2','4','5','6','7'))
-  					AND allow_post='t'
-						AND coaid NOT IN (6360, 4804)
+				AND allow_post='t'
+				AND coaid NOT IN (6360, 4804)
   			ORDER BY coacode";
-  	$rs_coa_al = $base->dbQuery($sql); 
+  	$rs_coa_al = $base->dbQuery($sql);
   	
 	/*Default Jasa Doctor payment dari lab dan radiologi*/
 	
