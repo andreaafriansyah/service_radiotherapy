@@ -1,1 +1,1 @@
-/var/www/teramedikv5/sql_safe.php
+/data/teramedikv5/sql_safe.php

@@ -1,1 +1,1 @@
-/var/www/teramedikv5/qrcode.php
+/data/teramedikv5/qrcode.php

@@ -2532,8 +2532,20 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Cell(25, 1, '');
 			$pdf->Cell(25, 1, date('d M Y H:i', strtotime($rs->fields['reg_date'])));
 
-			$pdf->Output();
-			ob_end_flush();
+      $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+      $filename = 'tmp/tracer_pdf/'.$file;
+
+			$target_ip = $this->get_var('ip_apm');
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $target_printer = $base->kcfg[$target_ip]['label'];
+        $print_settings = 'landscape,8x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+        @unlink($filename);
+        die();
+      } else {
+        $ok = $pdf->Output($file, 'I');
+        exit;
+      }
     }
 
     function sub_label_rm_pdf_3($base)
@@ -2816,30 +2828,22 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Cell(0, 1, ": {$rs->fields['ifirm_name']}");
 
 			$pdf->ln($space);
-			$pdf->SetFont($font_family, 'B', $font_size);
-			$pdf->Cell(0, 1, "Last Visite");
-			$pdf->SetFont($font_family, '', $font_size);
+      $pdf->Code128($pdf->GetX() + 8, $pdf->GetY(), $rs->fields['norm'], 48, 12);
 
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Outpatient,Inpatient");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_dept']}");
+      $file = 'tracer_'.$rs->fields['pid'].date('_YmdHis').'.pdf';
+      $filename = 'tmp/tracer_pdf/'.$file;
 
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Doctor");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_doc']}");
-
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Date & Time");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_visite']}");
-
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Register Number");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_reg']}");
-
-			$file = $rs->fields['pid'].date('_YmdHis').'.pdf';
-			$filename = 'tmp/tracer_pdf/'.$file;
-
-			$ok = $pdf->Output($file, 'I');
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $target_ip = $base->kcfg['tracer']['send-to'];
+        $target_printer = $base->kcfg['tracer']['print-to'];
+        $print_settings = 'noscale,1x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+        @unlink($filename);
+      } else {
+        $ok = $pdf->Output($file, 'I');
+        exit;
+      }
 
 		} /*}}}*/
 
@@ -2947,7 +2951,7 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 
       exit;
     } /*}}}*/
-
+ 
     function _send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings = '') /*{{{*/
     {
       if ($pdf) $ok = $pdf->Output($filename, 'F');
@@ -2989,7 +2993,7 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       $success = ($httpCode != 200 || $ret['error'] == true);
       return $success;
     } /*}}}*/
- 
+
 }
 
 

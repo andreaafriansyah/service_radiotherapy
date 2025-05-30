@@ -1511,7 +1511,7 @@ class kelahiran extends patient
         $thnbayi = date('Y', strtotime($record['date_birth']));
         $newsklseq = @intval($base->dbGetone("SELECT COUNT(*) FROM mom_child WHERE DATE_PART('MONTH', child_reg_date) = $blnbayi AND DATE_PART('YEAR', child_reg_date) = ".$thnbayi)) + 1;
         $bln_romawi = $this->format_romawi($blnbayi);
-        $record3['nomor_skl'] = str_pad($newsklseq, 3, "0", STR_PAD_LEFT).'/SKL-RSIAHP/KB/'.$bln_romawi.'/'.$thnbayi;
+        $record3['nomor_skl'] = str_pad($newsklseq, 3, "0", STR_PAD_LEFT).'/SKL-SMHG-GMP/'.$bln_romawi.'/'.$thnbayi;
         // E: Generate Nomor SKL
     
         $sql    = "SELECT * FROM mom_child WHERE mcid=-1";
@@ -1712,7 +1712,7 @@ class kelahiran extends patient
                           FROM person f,regpatient g 
                           WHERE f.pid=g.pid AND g.is_discharged='f' AND g.parent_regpid IS NULL  AND g.is_inpatient='t' AND g.current_bed_nr IS NOT NULL
                         ) d ON d.current_bed_nr=c.hbid AND c.is_booked='t'
-                        WHERE a.hcid=b.hcid AND b.hrid=c.hrid AND a.is_temp_closed='f' AND b.is_temporary_closed='f' AND c.is_del = 'f'
+                        WHERE a.hcid=b.hcid AND b.hrid=c.hrid AND a.is_temp_closed='f' AND b.is_temporary_closed='f' AND c.is_del = 'f' AND b.is_aktif = 't'
                             $addSql
                         ORDER BY c.hrid,c.bed_nr";
                             
@@ -2743,7 +2743,8 @@ class kelahiran extends patient
 
                     'VJABATAN'   	=> ($rs->fields['doctor_jabatan'] == '')? $rs->fields['profesi'] : $rs->fields['doctor_jabatan'],
                     'VSIP'   			=> ($rs->fields['doctor_sip'] == '')? $rs->fields['sip'] : $rs->fields['doctor_sip'],
-                    'VPIHAK_RS'   => $rs->fields['pihak_rs'] ?: 'dr.P.Lanjar Sugiyanto,MARS',
+                    // 'VPIHAK_RS'   => $rs->fields['pihak_rs'] ?: 'dr.P.Lanjar Sugiyanto,MARS',
+										'VPIHAK_RS'   => $rs->fields['pihak_rs'] ?: $base->dbGetOne("SELECT data FROM configs WHERE confname = 'nama_direktur'"),
                     'VSPONTAN_LABOR_TXT' => $rs->fields['spontan_labor'] == 'Kelahiran Normal' ? '' : $rs->fields['spontan_labor_txt'],
                     'VTGL_NOW'   => date('d F Y'),
                     ));

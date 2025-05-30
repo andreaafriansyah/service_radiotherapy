@@ -3706,6 +3706,7 @@ class farmasi_purchasing extends modules
     }
 
     if ($is_lab != 'f' && $is_log != 't') $title .= ' ' . $base->getLang(($is_inpatient == 't' ? 'Rawat Inap' : 'Rawat Jalan'));
+    if ($is_log == 'f') $add_filter = " WHERE is_medis IS TRUE";
 
     $isBridgingPPGOS = false;
     $baseURLBridgingPPGOS = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ppgos_base_url'");

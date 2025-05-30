@@ -4211,7 +4211,7 @@ WHERE A.did=0";
 						$rec_kunj['tgl_register_paket'] = 'now()';
 						$rec_kunj['create_id'] 	= $this->S['userdata']->pid;
 						$rec_kunj['modify_id'] 	= $this->S['userdata']->pid;
-						$rec_kunj['hcid'] 		= $this->get_var('hcid');
+						$rec_kunj['hcid'] 		= $this->get_var('req_hcid', $this->get_var('hcid'));
 						$rec_kunj['ifirm_id'] 	= $record['ifirm_id'];
 						$rec_kunj['tarif'] 		= $tarif;
 						$rec_kunj['jumlah_kunjungan'] = $jumlah_kunjungan;
@@ -5571,9 +5571,9 @@ WHERE A.did=0";
 				$checktracer = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'print_tracer_pemakaian'");
 				if ($checktracer == 't') {
 					$_REQUEST['pid'] = $pid;
-					$_REQUEST['regpid'] = $this->Q['regpid'];
+					$_REQUEST['regpid'] = $newregpid;
 					$_REQUEST['send_tracer'] = 't';
-					$tpr->sub_print_label_rm($base);
+					$tpr->sub_print_tracer_v2($base);
 				}
 			// }
 		}

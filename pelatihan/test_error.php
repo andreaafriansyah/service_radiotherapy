@@ -1,1 +1,1 @@
-/var/www/teramedikv5/test_error.php
+/data/teramedikv5/test_error.php

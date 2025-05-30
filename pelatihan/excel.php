@@ -1,1 +1,1 @@
-/var/www/teramedikv5/excel.php
+/data/teramedikv5/excel.php

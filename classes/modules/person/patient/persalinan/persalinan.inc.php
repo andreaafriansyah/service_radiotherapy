@@ -436,7 +436,7 @@ class persalinan extends Patient
     
      $sql="SELECT  a.*,date(tgl_bersalin) as tgl_salin,b.pjid,b.is_doctor,b.hcid,d.class_name,
                       (e.room_name||','||e.room_location)as room,
-                      c.nama as jenis_salin
+                      // c.nama as jenis_salin
               FROM  ob_order a
                     LEFT JOIN vpersalinan_tarif b ON b.prstid=a.prstid
                     LEFT JOIN vpersalinan_jenis c ON c.pjid=b.pjid
@@ -1843,7 +1843,7 @@ function sub_persalinan_view_old($base)/*{{{*/
   $rs_treatment_anak = $base->dbQuery($sql_treatment_anak);
   $treatment_anak = $rs_treatment_anak->getMenu2('treatment_anak',$selected_anak,true,false,0,'class="textbox" id="treatment_anak"');
   
-  $sql_resusitasi = "SELECT a.nama,a.pid FROM list_dokter a,doctor_dept b WHERE a.empid=b.empid AND b.did=10 AND is_dead='f' AND is_discharged='f'";
+  $sql_resusitasi = "SELECT a.nama,a.pid FROM list_dokter a,doctor_dept b WHERE a.empid=b.empid AND b.did IN (10,3,36) AND is_dead='f' AND is_discharged='f'";
   $sql_resusitasi2 ="SELECT nama,pid FROM list_dokter_perawat WHERE is_dead='f' AND is_discharged='f'";
   $rs_resusitasi = $base->dbQuery($sql_resusitasi);
   $rs_resusitasi2 = $base->dbQuery($sql_resusitasi2);

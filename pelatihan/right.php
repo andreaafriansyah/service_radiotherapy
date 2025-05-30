@@ -1,1 +1,1 @@
-/var/www/teramedikv5/right.php
+/data/teramedikv5/right.php

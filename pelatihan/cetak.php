@@ -1,1 +1,1 @@
-/var/www/teramedikv5/cetak.php
+/data/teramedikv5/cetak.php

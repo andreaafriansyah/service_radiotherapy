@@ -1,1 +1,1 @@
-/var/www/teramedikv5/barcode.php
+/data/teramedikv5/barcode.php

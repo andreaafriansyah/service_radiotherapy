@@ -1,1 +1,1 @@
-/var/www/teramedikv5/dash.php
+/data/teramedikv5/dash.php
