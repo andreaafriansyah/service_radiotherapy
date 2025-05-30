@@ -1836,7 +1836,7 @@ class view_bill extends kasir
 			'BILL_PATIENT_TMP'     => $bill_patient_tmp,//add cv 020915
 			'VNOM_PLAFON'		   => ($base->dbGetone("SELECT COALESCE(tarif_cbg,0) FROM history_cbg WHERE regpid = ".$regpid) >0) ? $this->format_money($base,$base->dbGetone("SELECT COALESCE(tarif_cbg,0) FROM history_cbg WHERE regpid = ".$regpid)):0,	
 			'VNOM_TAG'		       => $this->format_money($base,$get_tag),
-			'BTN_REG_MERGE' => $base->dbGetone("SELECT 'btn-danger' FROM regpatient a INNER JOIN bill_patient_row b ON a.regpid = b.regpid WHERE a.regpid NOT IN ({$regpid}) AND (pid, date(a.reg_date)) = (SELECT pid, date(x.reg_date) FROM regpatient x WHERE x.regpid = {$regpid} LIMIT 1) HAVING COUNT (DISTINCT a.regpid) > 0") ?: 'btn-hidden',
+			'BTN_REG_MERGE' => $base->dbGetone("SELECT 'btn-danger' FROM regpatient a INNER JOIN bill_patient_row b ON a.regpid = b.regpid WHERE a.regpid NOT IN ({$regpid}) AND (pid, date(a.reg_date)) = (SELECT pid, date(x.reg_date) FROM regpatient x WHERE x.regpid = {$regpid} LIMIT 1) HAVING COUNT (DISTINCT a.regpid) > 0") ?: 'btn-default',
 		));
 
 		$this->tpl = $tpl;

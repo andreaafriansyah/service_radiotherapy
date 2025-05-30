@@ -7249,7 +7249,7 @@ ORDER BY b.coatid,b.level,b.coacode";
 //edit by dikdik			  
 //			  'STHN'=> ($is_excel==1) ? round($closingbal) : $a1.$this->format_money($base,$closingbal).$a2,
 			  'SBLN'=> ($is_excel==1) ? $a1.round($openingbal) : $a1.$this->format_money($base,$openingbal).$a2,
-			  'STHN'=> ($is_excel==1) ? $a1.round($closingbal) : $a1.$this->format_money($base,$closingbal, false, 2),
+			  'STHN'=> ($is_excel==1) ? $a1.round($closingbal) : $a1.$this->format_money($base,round($closingbal)),
 //end edit dikdik
 						  ));
 						  $tpl->parseConcatDynamic($rowname);

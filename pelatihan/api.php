@@ -1,1 +1,1 @@
-/data/teramedikv5/api.php
+/var/www/teramedikv5/api.php

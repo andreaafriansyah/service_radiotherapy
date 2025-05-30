@@ -396,7 +396,7 @@ class mcu_firm extends mcu
 	
 	function sub_mcu_firm_update_regpatient($base)
 	{
-		// if($this->S['userdata']->pid==1) $base->db->debug = true; # DEBUG   	
+	//	 if($this->S['userdata']->pid==1) $base->db->debug = true; # DEBUG   	
 
 		$mcfid = $this->get_var('mcfid');
 		$ifirm_id = $this->get_var('ifirm_id');
@@ -520,12 +520,12 @@ class mcu_firm extends mcu
 											$newlocid = $base->dbGetOne($sql);
 										}
 										
-										// insert into lab_order_chem_detail
+										// {{{ insert into lab_order_chem_detail
 										// Build insert SQL command for table lab_order_chem_detail.
 										$sql = 'SELECT * FROM laboratory_order_chem_detail WHERE 1 = 2';
 										$res =& $base->dbQuery($sql);
 										
-										$sqd = "select a.mplid, a.lpid, a.tarif, a.kso, a.cost_jp from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
+										$sqd = "select a.lpid, a.tarif from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
 										$rd = $base->dbquery($sqd);
 										
 										$j=0;
@@ -603,13 +603,7 @@ class mcu_firm extends mcu
 													$rs_child->moveNext();
 												}
 											}
-
-			                $salesrs = $rd->fields['tarif'] - $rd->fields['kso'];
-											$sqli = "INSERT INTO mcu_pasien_list (mpaid, mplid, persentase_pengurang_tarif, is_cancel,sales_rs, cost_jp) 
-											VALUES (".$newmpaid.", ".$rd->fields['mplid'].", 0, '".((is_array($is_cancel) && $is_cancel[$rs->fields['mmid']][$rd->fields['lpid']]=='t') ? 't' : 'f')."','".$salesrs."', '".$rd->fields['cost_jp']."')";
-											if($ok) $ok = $base->dbquery($sqli);
-											else break;
-
+											
 											$j++;
 											$rd->moveNext();
 											$no_urut_lab++;//add icep 19-08-2014
@@ -677,7 +671,7 @@ class mcu_firm extends mcu
 										$sql = 'SELECT * FROM radiologi_order WHERE 1=2';
 										$res =& $base->dbQuery($sql);
 										
-										$sqd = "select a.mplid, a.rsid, a.tarif, a.kso, a.cost_jp from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
+										$sqd = "select a.rsid, a.tarif from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
 										$rd = $base->dbquery($sqd);
 
 										//B:konsep_nomor_rad
@@ -727,12 +721,6 @@ class mcu_firm extends mcu
 											$sqli = $base->db->getInsertSQL($res,$rec_rad_order_d[$j]);
 											if($ok) $ok = $base->dbquery($sqli);
 											else break;
-
-											$salesrs = $rd->fields['tarif'] - $rd->fields['kso'];
-											$sqli = "INSERT INTO mcu_pasien_list (mpaid, mplid, persentase_pengurang_tarif, is_cancel,sales_rs, cost_jp) 
-											VALUES (".$newmpaid.", ".$rd->fields['mplid'].", 0, '".((is_array($is_cancel) && $is_cancel[$rs->fields['mmid']][$rd->fields['rsid']]=='t') ? 't' : 'f')."','".$salesrs."', '".$rd->fields['cost_jp']."')";
-											if($ok) $ok = $base->dbquery($sqli);
-											else break;
 											
 											$j++;
 											$rd->moveNext();
@@ -778,14 +766,14 @@ class mcu_firm extends mcu
 										$rec_mcu_dok[$i]['regpid']=$regpidcurr;
 										$rec_mcu_dok[$i]['mpaid']=$newmpaid;
 										
-										// insert into mcu_dokter
+										//{{{ insert into mcu_dokter
 										$sql="SELECT * FROM mcu_dokter WHERE 1=2";   
 										$rsdet=$base->dbquery($sql);
 										
 										$sql = $base->db->getInsertSQL($rsdet, $rec_mcu_dok[$i]);
 										if($ok) $ok = $base->dbquery($sql);
 									}
-
+								
 									$rpd->moveNext();	
 							}
 
@@ -968,7 +956,7 @@ class mcu_firm extends mcu
 					$sql = 'SELECT * FROM laboratory_order_chem_detail WHERE 1 = 2';
 					$res =& $base->dbQuery($sql);
 					
-					$sqd = "select a.mplid, a.lpid, a.tarif, a.kso, a.cost_jp from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
+					$sqd = "select a.lpid, a.tarif from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
 					$rd = $base->dbquery($sqd);
 					
 					$j=0;
@@ -1046,12 +1034,6 @@ class mcu_firm extends mcu
 								$rs_child->moveNext();
 							}
 						}
-
-						$salesrs = $rd->fields['tarif'] - $rd->fields['kso'];
-						$sqli = "INSERT INTO mcu_pasien_list (mpaid, mplid, persentase_pengurang_tarif, is_cancel,sales_rs, cost_jp) 
-						VALUES (".$newmpaid.", ".$rd->fields['mplid'].", 0, '".((is_array($is_cancel) && $is_cancel[$rs->fields['mmid']][$rd->fields['lpid']]=='t') ? 't' : 'f')."','".$salesrs."', '".$rd->fields['cost_jp']."')";
-						if($ok) $ok = $base->dbquery($sqli);
-						else break;
 						
 						$j++;
 						$rd->moveNext();
@@ -1120,7 +1102,7 @@ class mcu_firm extends mcu
 					$sql = 'SELECT * FROM radiologi_order WHERE 1=2';
 					$res =& $base->dbQuery($sql);
 					
-					$sqd = "select a.mplid, a.rsid, a.tarif, a.kso, a.cost_jp from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
+					$sqd = "select a.rsid, a.tarif from mcu_paket_list a where a.mpdid=".$rpd->fields['mpdid'];
 					$rd = $base->dbquery($sqd);
 
 					//B:konsep_nomor_rad
@@ -1168,12 +1150,6 @@ class mcu_firm extends mcu
 						}
 						
 						$sqli = $base->db->getInsertSQL($res,$rec_rad_order_d[$j]);
-						if($ok) $ok = $base->dbquery($sqli);
-						else break;
-
-						$salesrs = $rd->fields['tarif'] - $rd->fields['kso'];
-						$sqli = "INSERT INTO mcu_pasien_list (mpaid, mplid, persentase_pengurang_tarif, is_cancel,sales_rs, cost_jp) 
-						VALUES (".$newmpaid.", ".$rd->fields['mplid'].", 0, '".((is_array($is_cancel) && $is_cancel[$rs->fields['mmid']][$rd->fields['rsid']]=='t') ? 't' : 'f')."','".$salesrs."', '".$rd->fields['cost_jp']."')";
 						if($ok) $ok = $base->dbquery($sqli);
 						else break;
 						

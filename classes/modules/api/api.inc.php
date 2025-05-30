@@ -6261,7 +6261,7 @@ WHERE is_doctor is TRUE {$w_id}";
         (CASE WHEN a.pid = 0 THEN a.nopeg ELSE c.nat_id_nr END) as no_identitas, format_rm(a.pid) AS no_rm,a.kode_reg||'-'||a.no_reg as no_reg,
         (CASE WHEN a.pid = 0 THEN a.mobile_nr_bebas ELSE COALESCE(c.mobile_nr,c.mobile_nr1) END) as no_ponsel, (CASE WHEN a.pid = 0 THEN '' ELSE c.email END) as email, COALESCE(d.ifirm_name,'Pribadi') as pekerjaan, 
         COALESCE(c.office_ph_code,'')||' '||COALESCE(c.office_ph_nr,'') as divisi, (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE COALESCE(c.addr_str,c.addr_str1) END) as alamat, 
-        DATE(a.reg_date) as tanggal_registrasi,i.locid as id_order, 6 as id_cabang,'f'::boolean as is_perjanjian, f.paket_name as nama_paket
+        DATE(a.reg_date) as tanggal_registrasi,i.locid as id_order, 4 as id_cabang,'f'::boolean as is_perjanjian, f.paket_name as nama_paket
         ,STRING_AGG(' - '||h.module_name,',') as detail_paket
         FROM regpatient a
         INNER JOIN department b ON a.current_dept_nr = b.did
@@ -6287,7 +6287,7 @@ WHERE is_doctor is TRUE {$w_id}";
         a.nik as no_identitas, format_rm(a.pid) as no_rm,'MCU-'||a.mpapid::text as no_reg,
         a.mobile_nr as no_ponsel, ''::varchar as email, COALESCE(c.ifirm_name,'Pribadi') as pekerjaan,
         COALESCE(a.ph_code,'')||' '||COALESCE(a.ph_nr,'') as divisi, a.addr_str1 as alamat,
-        '01-01-1970'::DATE as tanggal_registrasi,0 as id_order, 6 as id_cabang,'t'::boolean as is_perjanjian,
+        '01-01-1970'::DATE as tanggal_registrasi,0 as id_order, 4 as id_cabang,'t'::boolean as is_perjanjian,
         f.paket_name as nama_paket
         ,STRING_AGG(' - '||h.module_name,',') as detail_paket
         FROM mcu_pasien_perusahaan a
@@ -6774,7 +6774,7 @@ WHERE is_doctor is TRUE {$w_id}";
 				}
 				$datas['no_registrasi'] = $no_regs;
 				$datas['id_orde_lab'] = $newlocid;
-				$datas['id_cabang'] = 6;
+				$datas['id_cabang'] = 4;
 				die(json_encode($datas));
         $this->send_response($datas);
 

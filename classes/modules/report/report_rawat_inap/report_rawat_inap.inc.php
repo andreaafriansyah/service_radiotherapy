@@ -40,7 +40,7 @@ Class report_rawat_inap extends report
 
 	function sub_laporan_tagihan_pasien_dirawat($base) /*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('mode') == 'is_excel';
 		$is_print = $this->get_var('mode') == 'is_print';
 		if ($is_excel)
@@ -102,7 +102,6 @@ Class report_rawat_inap extends report
 					END)) AS administrasi
 					FROM adm_firm_group_inap ia
 					WHERE ia.fgid = COALESCE(a.fgid, 1)
-						AND COALESCE(ia.ifirm_id, 0) = COALESCE(a.ifirm_id, 0)
 						AND ia.periode_start <= now()
 						AND ia.is_active ='t'
 						AND ia.persentasi > 0 
@@ -434,7 +433,7 @@ Class report_rawat_inap extends report
     $maxnum = $base->kcfg['maxnum'];
     $p->show_page_num = false; // ngga ada paging
 
-    if ($is_excel == 't' || $prn == 't') $rs = $base->dbQuery($sql);
+    if ($excel == 't' || $prn == 't') $rs = $base->dbQuery($sql);
     else $rs = $p->Execute($sql, $maxnum, $maxnum);
 
     $l = "";

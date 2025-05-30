@@ -1,1 +1,1 @@
-/data/teramedikv5/index5.php
+/var/www/teramedikv5/index5.php

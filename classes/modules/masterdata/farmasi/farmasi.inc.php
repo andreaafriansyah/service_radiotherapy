@@ -3097,7 +3097,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			      	 hargaratarata,jenis_barang, kode_gk,persenip,persenop,marginop,marginip,
 			      	 sellingop,sellingip,harga_beli,moving, mbid,discount,kode_supp, is_aktif,kode_lokasi, is_askes,modify_id_kodesatuan, modify_time_kodesatuan,is_logistik
 			      	 , 'OLD',nextval('mst_barang_history_mbhid_seq'),".$_SESSION['userdata']->pid.",'now()', satuan_dosis, dosis, is_pembulatan, is_oot
-			      	 , route, instruksi_tambahan, jenis_penjamin,is_obat_luar, ijin_edar, is_high_alert, kode_produk,skid, p_umum, p_bpjs, kode_brg_lama, is_depleting_stok, id_konsol FROM mst_barang WHERE kode_brg='$id'";
+			      	 , route, instruksi_tambahan, jenis_penjamin,is_obat_luar, ijin_edar, is_high_alert, kode_produk,skid, p_umum, p_bpjs, is_depleting_stok, id_konsol, kode_brg_lama FROM mst_barang WHERE kode_brg='$id'";
 					 $ok=$base->dbQuery($sqlin);
 			 }
 			

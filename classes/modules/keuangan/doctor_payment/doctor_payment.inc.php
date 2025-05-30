@@ -1166,24 +1166,11 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         //$sql = "SELECT SUM(dp_reversed) FROM gl_ar_ap_jo WHERE bpid = ".$rs->fields['bpid'];
         //$payment = $payment + $base->dbGetOne($sql);
 
-        $sql = "
-          SELECT SUM(COALESCE(x.paid,0)) as paid, MAX(x.trans_date) as trans_date FROM(
-          SELECT SUM(b.credit-b.debet) as paid, MAX(c.trans_date::date) as trans_date
-        FROM gl_ar_ap_jo a
-          JOIN gl_transdetail b ON a.gajid = b.reff_id AND b.gttid_sub_type IS NULL --AND a.gaaid = b.subid
-          JOIN gl_trans c ON b.gltid = c.gltid AND c.gttid = 21
-        WHERE a.bpid = ".$rs->fields['bpid']."
-
-          UNION ALL
-
-        SELECT SUM(a.credit-a.debet )as paid , MAX(b.trans_date::date) as trans_date
-        FROM gl_transdetail a
-        JOIN gl_trans b ON (a.gltid = b.gltid AND b.gttid = 61)
-        JOIN bill_patient_payment c ON (a.reff_id = c.bpayid)
-        WHERE b.gttid = 61 AND a.reff_id IS NOT NULL AND c.pay_type = 10
-        AND c.bpid = ".$rs->fields['bpid']."
-        )x
-        ";
+        $sql = "SELECT SUM(b.credit-b.debet) as paid, MAX(c.trans_date::date) as trans_date
+				FROM gl_ar_ap_jo a
+					JOIN gl_transdetail b ON a.gajid = b.reff_id AND b.gttid_sub_type IS NULL --AND a.gaaid = b.subid
+					JOIN gl_trans c ON b.gltid = c.gltid AND c.gttid = 21
+				WHERE a.bpid = ".$rs->fields['bpid'];
     		$rs_ar = $base->dbquery($sql);
     		$payment_ar = $rs_ar->fields['paid'];
     		$payment_date = $rs_ar->fields['trans_date'] == '' ? '' : $dp->iddate2isodate($rs_ar->fields['trans_date']);
@@ -3036,7 +3023,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
             LEFT JOIN ap_medical_service ams ON h.bpid = ams.bpid
             ,bill_patient_header e
 					WHERE a.bpid IS NOT NULL
-						AND (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
+					  AND a.cost_dr <> 0
 					  AND a.regpid=c.regpid
 					  AND c.pid=d.pid 
 					  AND a.bphid=e.bphid
@@ -3302,531 +3289,6 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         
 		$this->tpl = $tpl;
 	}/*}}}*/
-	
-	        function sub_doctor_payment_print_new($base)/*{{{*/
-  {
-//    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-
-    //print_r($this->Q);
-    //print_r($this->P);
-    $tpl = $base->_get_tpl('doctor_payment_list_print_new.html');
-    $checkBpid = $this->get_var('checkBpid');
-    $is_excel = $this->get_var('is_excel');
-    if ($is_excel == 1) {
-      $this->no_format_money = true;
-                header('content-type: application/vnd.ms-excel');
-                header('Content-Disposition: attachment; filename=rekap_pembayaran_dokter_new.xls');
-      //$tpl = $base->_get_tpl('doctor_payment_list_print_excel.html');
-          }
-    $tpl->defineDynamicBlock('row');
-    $tpl->defineDynamicBlock('riw');
-    $dp = new dateparse;
-
-    $i = 0;
-    $link = "print.php";
-    foreach($this->Q as $k => $v){
-      if($k == "TMV2") continue;
-      $tanda = ($i<=0) ? "?" : "&";
-      $link .= $tanda.$k."=".$v;
-      $i++;
-    }
-    $tpl->assign('LINK' , $link);
-
-    $addSqlRegpid = "";
-    if($checkBpid) $addSqlRegpid = " AND a.bpid IN ($checkBpid)";
-
-    //$nrs = $this->_get_nurse($base);
-    $nrs = array('sql'=>'list_dokter','nurse'=>'no','group'=>$group);
-    $tgls      = $this->_get_date_param($base);
-    if($this->get_var('is_lab')=="yes"){
-                  $sql="SELECT
-                    a.regpid,myconcats(d.name_real,d.name_marga) as nama,
-                    d.pid,
-                    date(a.reg_date) as msk,
-                    date(a.discharge_date) as krl,
-        e.hdrname,
-                    trim(a.description) as description,
-                    sum(a.numcount) as numcount,
-                    sum(a.discount) as discount,
-                    sum(a.amount) as amount,
-                    ((a.amount+a.potongan)/a.numcount) as amountperunit,
-                    sum(a.potongan)as potongan,
-                    a.bill_type,
-                    a.bphid,
-                    c.ifirm_id,
-                    c.is_inpatient
-                  FROM
-                    v_lab_unbilled a,regpatient c,person d,bill_patient_header e
-                  WHERE
-                    a.regpid=c.regpid
-                    AND c.pid=d.pid
-                    AND a.bphid=e.bphid
-                    AND date(a.input_date) >= '{$tgls['start']}'
-                    AND date(a.input_date) <= '{$tgls['end']}'
-                    $addSqlRegpid
-        GROUP BY a.regpid,d.name_real,d.name_marga,d.pid,date(a.reg_date),date(a.discharge_date),e.hdrname,trim(a.description),a.numcount,a.discount,a.amount,a.potongan,a.bill_type,c.ifirm_id,c.is_inpatient,a.bphid
-                  ORDER BY a.regpid
-      ";
-    }
-    else{
-      $doctor_id = @intval($this->get_var('doctor_id'));
-      $st=$this->get_var('st');
-      if($st==0){
-            $addsql="";
-            $table="";
-            $tpl->assign(array(
-          'DISPLAY1' => "",
-          'DISPLAY2' => "",
-        ));
-        }
-        elseif($st==1){
-            $addsql="AND a.bpid NOT IN (SELECT f.bpid FROM ap_medical_service f)";
-            $table=",ap_medical_service f";
-            $tpl->assign(array(
-          'DISPLAY1' => "none",
-          'DISPLAY2' => "",
-        ));
-        }
-        else{
-          $addsql="AND a.bpid=f.bpid";
-            $table=",ap_medical_service f";
-            $tpl->assign(array(
-          'DISPLAY1' => "",
-          'DISPLAY2' => "none",
-        ));
-        }
-
-      $add_sqltgl = "$addSqlRegpid AND DATE(h.bill_date) <= '{$tgls['end']}' AND date(h.bill_date) >= '{$tgls['start']}'";
-      $ifirm_jaspel_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_jaspel_bpjs'");
-      $sql = "
-        SELECT COALESCE(k.fgname,'UMUM') as fgname,
-              a.regpid, a.bpid, a.bill_type, a.bphid, a.ifirm_id, a.bprid, h.bill_no,
-                g.bpayid, (CASE WHEN g.is_payble IS TRUE AND ams.amsid IS NOT NULL THEN TRUE ELSE FALSE END) as is_payble,--g.is_payble,--g.cc_status,
-              DATE(h.bill_date) as bill_date,
-              DATE(a.input_date) as input_date,
-              (a.numcount) AS numcount,
-              (a.potongan) AS potongan,
-              (a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) AS cost_dr,
-              --(a.amount) AS subtot,
-        (CASE WHEN a.is_gross_net = 't' THEN
-          cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)
-            WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN
-              (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
-            ELSE
-          --(cost_dr+cost_jp+cost_other+sales_rs)
-          COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
-        END) AS subtot,
-              a.discount,
-              a.bill_type,
-              myconcats(d.name_real,d.name_marga) as nama,
-              d.pid,
-              date(c.reg_date) as msk,
-              date(c.discharge_date) as krl,
-              e.hdrname,trim(a.description) as description,
-              COALESCE(a.doctor_id,c.doctor_id) AS doctor_id_bpr
-        ,get_doctor_name(c.doctor_id) as doc_name
-        ,c.ifirm_id
-        ,c.is_inpatient,h.is_closed, c.no_reg, ams.amsid,
-        (CASE WHEN c.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi
-            FROM bill_patient_row a
-            JOIN regpatient c ON a.regpid=c.regpid
-            JOIN person d ON c.pid=d.pid
-            LEFT JOIN poly_tdk_list m ON (a.base_id = m.ptiid AND a.bphid = 3)
-              LEFT JOIN person n ON (a.doctor_id = n.pid)
-              LEFT JOIN emp o ON (n.pid = o.pid)
-              LEFT JOIN doctor_dept p ON (o.empid = p.empid AND p.did = 20)
-              LEFT JOIN insurance_firm j ON (c.ifirm_id = j.ifirm_id)
-              LEFT JOIN firm_group k ON (j.fgid = k.fgid)
-            , bill_patient h LEFT JOIN (SELECT DISTINCT MAX(bpayid) as bpayid, bpid, is_payble FROM bill_patient_payment GROUP BY is_payble, bpid) g ON (h.bpid=g.bpid)
-                        LEFT JOIN ap_medical_service ams ON h.bpid = ams.bpid AND ams.pid = '{$doctor_id}'
-            ,bill_patient_header e
-          WHERE a.bpid IS NOT NULL
-            AND (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
-            AND a.bphid=e.bphid
-            AND COALESCE(a.doctor_id, c.doctor_id) = $doctor_id
-            --AND ((CASE WHEN (a.bphid = 5) THEN
-                                       --(
-                                       --SELECT dd.tester_id
-                                        --FROM radiologi_order cc, radiologi_order_mst dd
-                                        --WHERE (cc.romid = dd.romid) AND (cc.roid = a.bill_id)
-                                      -- )
-                                  --ELSE
-                                    --  (CASE WHEN (a.doctor_id IS NULL) THEN a.bill_id ELSE a.doctor_id END)
-                                  --END ='{$doctor_id}' AND a.bphid<>6 AND a.bphid<>14) OR (a.bphid=6 AND bill_id='{$doctor_id}')
-                                    --           OR (a.bphid=14 AND a.doctor_id='{$doctor_id}'))
-
-            {SQL_TGL}
-
-            -- AND a.bpid=v.bpid
-            AND a.bpid=h.bpid
-              ORDER BY COALESCE(k.fgid,1),c.is_inpatient,a.regpid
-
-      ";
-    }
-
-    $tmpp = explode('-',$tgls['start']);
-    $sqlt = str_replace("{SQL_TGL}"," AND DATE(h.bill_date) < '{$tgls['start']}' ",$sql);
-    $sqlt = "SELECT
-      SUM(CASE WHEN COALESCE(aa.is_payble,'f')='t' THEN aa.subtot ELSE 0 END) AS amount_pay,
-      SUM(CASE WHEN COALESCE(aa.is_payble,'f')='t' THEN 0 ELSE aa.subtot END) AS amount_notpay
-      FROM ($sqlt) aa";
-    $sql = str_replace('{SQL_TGL}',$add_sqltgl,$sql);
-
-    $rs = $base->dbquery($sql);
-    $no_j=1;
-    $no_i=0;
-    $tot=0;
-    $vregpid='';
-    $sql_p = "SELECT setup_value FROM global_setup WHERE setup_group ='accounting' AND setup_name = 'pph_doc'";
-    $pph = $base->dbGetone($sql_p);
-    $show = true;
-    $nx = 1;
-    $total_gross = $total_gross2 = 0;
-    $is_asuransi = $subtot = $is_rawat = $is_verif = $title_kunjungan= $title_kunjungan_lama = "";
-    while (!$rs->EOF){
-      $ctk=false;
-      //$wht = $rs->fields['amount']*$pph;
-      //$tot = $rs->fields['amount']-$wht;
-
-      if($rs->fields['regpid']!=$vregpid){
-        $ctk=true;
-        $show = true;
-        $no_i++;
-        if($rs->fields['is_inpatient'] == 't') {
-          #$bg_i=($no_i%2!='0')?'#F0F0F0':'FFFFFF';
-          $bg_i='FFFFFF';
-          $a = "Inpatient";
-        }
-        else{
-          #$bg_j=($no_j%2!='0')?'#F0F0F0':'FFFFFF';
-          $bg_j='FFFFFF';
-          $a = "Outpatient";
-        }
-      }
-      //$nama=($rs->fields['pid']=='0')?$this->_get_patient_bebas_name($base,$rs->fields['regpid']):
-      //$this->_get_patient_name($base,$rs->fields['pid']);
-      $nama=($rs->fields['pid']=='0')?$this->_get_patient_bebas_name($base,$rs->fields['regpid']): $rs->fields['nama'];
-      $vregpid=$rs->fields['regpid'];
-
-        if ($rs->fields['discount'] != 0) $disctype = ' ['.strtoupper($rs->fields['bill_type']).']';
-        else $disctype = '';
-
-       //cek CC
-       if($vbill_no != $rs->fields['bill_no'])
-       {
-         $is_cc = $base->dbgetone("SELECT bpayid FROM bill_patient_payment
-                      WHERE pay_type = 2 AND cc_status_done = '1' AND bpid = ".$rs->fields['bpid']."
-                      LIMIT 1");
-       }
-
-       $vbill_no = $rs->fields['bill_no'];
-
-        $tot_pot_cc += ($is_cc > 0) ? ($rs->fields['cost_dr'] * 0.02) : 0;
-
-
-      $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-        $ifirm_jaspel_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_jaspel_bpjs'");
-        $arr_ifirm_jaspel_bpjs = explode(',', $ifirm_jaspel_bpjs);
-      #if(($rs->fields['is_payble'] == 't') || ($rs->fields['is_closed']=='t')){ // payble
-      if($is_rawat != $rs->fields['is_inpatient'] || $fgid != $rs->fields['fgname']){
-        $typerawat = '<tr><td colspan="9" class="label td_border">'.($rs->fields['is_inpatient'] == 't' ? $base->getLang('RAWAT INAP') : $base->getLang('RAWAT JALAN')).'</td></tr>';
-      }else{
-        $typerawat = '';
-      }
-      if($is_asuransitipe != $rs->fields['is_inpatient'].$rs->fields['fgname']){
-      $no_i = 1;
-      $is_asuransitipe = $rs->fields['is_inpatient'].$rs->fields['fgname'];
-      $title_kunjungan_lama = $title_kunjungan;
-      switch($rs->fields['is_inpatient'])
-          {
-            case 't': $title_kunjungan = $base->getLang('Total Pasien') .' '. $rs->fields['fgname'] .' '. $base->getLang('Rawat Inap');break;
-            case 'f': $title_kunjungan = $base->getLang('Total Pasien') .' '. $rs->fields['fgname'] .' '. $base->getLang('Rawat Jalan');break;
-            default: $title_kunjungan = '';break;
-          }
-        $ada_row = 'f';
-        if($nx!=1)
-          {
-            $ada_row = 't';
-            $subtot ='<tr style="font-weight:bold"><td colspan="7" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.$this->format_money($base, $total_gross2).'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td></tr><tr><td colspan="9">&nbsp;</td></tr>';
-            if($title_kunjungan_lama == 'Total Pasien UMUM Rawat Jalan'){
-              $nett_umum_rajal = $total2;
-              $gross_umum_rajal = $total_gross2;
-            }else if ($title_kunjungan_lama == 'Total Pasien UMUM Rawat Inap'){
-              $nett_umum_ranap = $total2;
-              $gross_umum_ranap = $total_gross2;
-            }else if ($title_kunjungan_lama == 'Total Pasien BPJS Rawat Jalan'){
-              $nett_bpjs_rajal = $total2;
-              $gross_bpjs_rajal = $total_gross2;
-            }else if ($title_kunjungan_lama == 'Total Pasien BPJS Rawat Inap'){
-              $nett_bpjs_ranap = $total2;
-              $gross_bpjs_ranap = $total_gross2;
-            }else if ($title_kunjungan_lama == 'Total Pasien JAMINAN Rawat Jalan'){
-              $nett_jaminan_rajal = $total2;
-              $gross_jaminan_rajal = $total_gross2;
-            }else if ($title_kunjungan_lama == 'Total Pasien JAMINAN Rawat Inap'){
-              $nett_jaminan_ranap = $total2;
-              $gross_jaminan_ranap = $total_gross2;
-            }else if ($title_kunjungan_lama == 'Total Pasien INHEALTH Rawat Jalan'){
-              $nett_inhealth_rajal = $total2;
-              $gross_inhealth_rajal = $total_gross2;
-            }else if ($title_kunjungan_lama == 'Total Pasien INHEALTH Rawat Inap'){
-              $nett_inhealth_ranap = $total2;
-              $gross_inhealth_ranap = $total_gross2;
-            }else if ($title_kunjungan_lama == 'Total Pasien BPJSTK Rawat Jalan'){
-              $nett_bpjstk_rajal = $total2;
-              $gross_bpjstk_rajal = $total_gross2;
-            }else if ($title_kunjungan_lama == 'Total Pasien BPJSTK Rawat Inap'){
-              $nett_bpjstk_ranap = $total2;
-              $gross_bpjstk_ranap = $total_gross2;
-            }
-          }
-          $nx++;
-          $total2=$total_gross2=0;
-          $vno = 1;
-      }else{
-       $subtot ='';
-      }
-      if($fgid != $rs->fields['fgname']){
-        $fgname = '<tr><td colspan="9" class="label td_border">'.$rs->fields['fgname'].'</td></tr>';
-      }else
-        $fgname = '';
-
-      if ($rs->fields['amsid'] != '') { // payble
-
-        $pybl="1";
-
-        if($rs->fields['ifirm_id'] != '' && in_array($rs->fields['ifirm_id'], $arr_ifirm_jaspel_bpjs))
-              {
-                  if($show == false)
-          {
-          $vreal_fee_dokter = 0;
-          }
-          else
-          {
-           $vreal_fee_dokter = $base->dbGetone("SELECT amount FROM ap_medical_service where bpid = '".$rs->fields['bpid']."' and pid = '".$doctor_id."'");
-                }
-          $get_jml_cost = $base->dbgetone("SELECT count(*) from
-          bill_patient_row where cost_dr <> 0
-          and bpid = '".$rs->fields['bpid']."'
-          and doctor_id ='".$doctor_id."'");
-              }
-               else
-              {
-                $vreal_fee_dokter = '';
-            $get_jml_cost = 0;
-               }
-
-        $tot_payble += $rs->fields['cost_dr'];
-        $atot_payble += $rs->fields['subtot'];
-        $tot_discount +=$rs->fields['discount'];
-        $tpl->assignDynamic('row', array(
-          'VNO'   => ($ctk)?$no_i:'',
-          'vrows'   => $get_jml_cost,
-          'vertical'  => ($get_jml_cost <= 1) ? "" : 'vertical-align:middle',
-             'VINAS'=> ($show == false) ? 'none' : '',
-          'VBG'   => ($rs->fields['krl']!='')?$bg_i:'#FFFFCC',
-          'VREG_TYPE' => $a,
-          'VREAL_FEE_DOKTER'=> $vreal_fee_dokter,
-          'VREAL_FEE_DOKTER2'=> $this->format_money($base,$vreal_fee_dokter),
-          'VRM'   => $this->get_medical_record_id($rs->fields['pid']),
-          'VREG'    => $rs->fields['no_reg'],//($ctk)? /*$this->get_admit_id($rs->fields['regpid'])*/ $rs->fields['no_reg'] :'',
-          'VNM'   => $nama,
-          'VMSK'    => ($ctk)?$dp->isodate2string($rs->fields['msk']):'',
-          'VKRL'    => ($ctk)?$dp->isodate2string($rs->fields['krl']):'',
-          'VKOM'    => $rs->fields['hdrname'].': '.$rs->fields['description'] . $disctype,
-          'VBILL_NO'  => $rs->fields['bill_no'],
-          'VBILL_DATE'  => $rs->fields['bill_date'],
-              'VHAR'    => $this->format_money($base,round(($rs->fields['amount']+$rs->fields['potongan'])/$rs->fields['numcount'],2)),
-          'VUNI'    => round($rs->fields['numcount'],0),
-          'VPOT'      => $this->format_money($base,$rs->fields['discount']),
-          'VAMOUNT' => $this->format_money($base,$rs->fields['cost_dr']),
-          'VWHT'    => $this->format_money($base,$rs->fields['subtot']),
-          'VTOT'      => '',//$this->format_money($base,$tot),
-                'VTR_DATE' => $rs->fields['input_date'],
-          'VPOTCC'  => ($is_cc > 0) ? $this->format_money($base,$rs->fields['cost_dr'] * 0.02) : 0,
-          'VFIRM'       => ($rs->fields['ifirm_id'] == '') ? '' : $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']),
-          'SUBTOT'          => $subtot,
-          'TYPERAWAT'       => $typerawat,
-          'FGNAME'          => $fgname,
-        ));
-        $tpl->parseConcatDynamic('row');
-        $show = false;
-        $total_fee_dokter += $vreal_fee_dokter;
-        $inap = true;
-        $is_asuransi = $rs->fields['is_asuransi'];
-        //$is_rawat = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'];
-        $is_rawat = $rs->fields['is_inpatient'];
-        $fgid = $rs->fields['fgname'];
-        $total2 += $rs->fields['cost_dr'];
-        }
-      else // not payble
-      {
-        $npybl="1";
-        if($rs->fields['ifirm_id'] != '' && in_array($rs->fields['ifirm_id'], $arr_ifirm_jaspel_bpjs))
-              {
-                 $vreal_fee_dokter3 = 0;
-              }
-                else
-            {
-                   $vreal_fee_dokter3 = 0;
-               }
-        $tot_not_payble+=$rs->fields['cost_dr'];
-        $atot_not_payble+= $rs->fields['subtot'];
-        $tot_discount +=$rs->fields['discount'];
-        $tpl->assignDynamic('riw', array(
-          'VNO'   => ($ctk)?$no_i:'',
-          'VREAL_FEE_DOKTER'=> $vreal_fee_dokter3,
-          'VREAL_FEE_DOKTER3'=> $this->format_money($base,$vreal_fee_dokter3),
-          'VBG'   => ($rs->fields['krl']!='')?$bg_i:'#FFFFCC',
-          'VREG_TYPE' => $a,
-          'VRM'   => $this->get_medical_record_id($rs->fields['pid']),
-          'VREG'    => $rs->fields['no_reg'],//($ctk)? /*$this->get_admit_id($rs->fields['regpid'])*/ $rs->fields['no_reg'] : '',
-          'VNM'   => $nama,
-          'VMSK'    => ($ctk)?$dp->isodate2string($rs->fields['msk']):'',
-          'VKRL'    => ($ctk)?$dp->isodate2string($rs->fields['krl']):'',
-          'VKOM'    => $rs->fields['hdrname'].': '.$rs->fields['description'] . $disctype,
-          'VBILL_NO'  => $rs->fields['bill_no'],
-          'VBILL_DATE'  => $rs->fields['bill_date'],
-          //'VHAR'  => $this->format_money($base,round($rs->fields['amount']/$rs->fields['numcount'],2)),
-                'VHAR'    => $this->format_money($base,round(($rs->fields['amount']+$rs->fields['potongan'])/$rs->fields['numcount'],2)),
-          'VUNI'    => round($rs->fields['numcount'],0),
-          'VPOT'      => $this->format_money($base,$rs->fields['discount']),
-          //'VPOT'    => ($rs->fields['ifirm_id']=='')?$rs->fields['potongan']:'0.00',
-          'VAMOUNT' => $this->format_money($base,$rs->fields['cost_dr']),
-          'VWHT'    => $this->format_money($base,$rs->fields['subtot']),
-          'VTOT'      => '', //$this->format_money($base,$tot),
-                'VTR_DATE' => $rs->fields['input_date'],
-          'VPOTCC'  => ($is_cc > 0) ? $this->format_money($base,$rs->fields['cost_dr'] * 0.02) : 0,
-          'VFIRM'       => ($rs->fields['ifirm_id'] == '') ? '' : $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']),
-          'SUBTOT'          => $subtot,
-          'TYPERAWAT'       => $typerawat,
-          'FGNAME'          => $fgname,
-        ));
-        $tpl->parseConcatDynamic('riw');
-        $is_asuransi = $rs->fields['is_asuransi'];
-      //$is_rawat = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'];
-      $is_rawat = $rs->fields['is_inpatient'];
-      $fgid = $rs->fields['fgname'];
-      $total_gross2 += $rs->fields['subtot'];
-      $total2 += $rs->fields['cost_dr'];
-
-        $total_fee_dokter3 += $vreal_fee_dokter3;
-        $show = false;
-        $jalan = true;
-      }
-        $rs->moveNext();
-
-      $no_j++;
-    }
-    if($pybl=="")
-      $tpl->assign('row','');
-    if($npybl=="")
-      $tpl->assign('riw','');
-          //$tpl->assign('row','<tr><td align="center" colspan="12" class="bgborder">'.$base->getLang('Data Tidak ditemukan').' !!!</td></tr>');
-
-          $tpl->assign(array(
-        'SUBTOT_LAST' => '<tr style="font-weight:bold"><td colspan="7" class="sum td_border" align="right" >'.$title_kunjungan.'</td><td class="sum" align="right">'. $this->format_money($base, $total_gross2).'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td></tr>',
-    ));
-    //if($ada_row == 'f'){
-            if($title_kunjungan == 'Total Pasien UMUM Rawat Jalan'){
-              $nett_umum_rajal = $total2;
-              $gross_umum_rajal = $total_gross2;
-            }else if ($title_kunjungan == 'Total Pasien UMUM Rawat Inap'){
-              $nett_umum_ranap = $total2;
-              $gross_umum_ranap = $total_gross2;
-            }else if ($title_kunjungan == 'Total Pasien BPJS Rawat Jalan'){
-              $nett_bpjs_rajal = $total2;
-              $gross_bpjs_rajal = $total_gross2;
-            }else if ($title_kunjungan == 'Total Pasien BPJS Rawat Inap'){
-              $nett_bpjs_ranap = $total2;
-              $gross_bpjs_ranap = $total_gross2;
-            }else if ($title_kunjungan == 'Total Pasien JAMINAN Rawat Jalan'){
-              $nett_jaminan_rajal = $total2;
-              $gross_jaminan_rajal = $total_gross2;
-            }else if ($title_kunjungan == 'Total Pasien JAMINAN Rawat Inap'){
-              $nett_jaminan_ranap = $total2;
-              $gross_jaminan_ranap = $total_gross2;
-            }else if ($title_kunjungan == 'Total Pasien INHEALTH Rawat Jalan'){
-              $nett_inhealth_rajal = $total2;
-              $gross_inhealth_rajal = $total_gross2;
-            }else if ($title_kunjungan == 'Total Pasien INHEALTH Rawat Inap'){
-              $nett_inhealth_ranap = $total2;
-              $gross_inhealth_ranap = $total_gross2;
-            }else if ($title_kunjungan == 'Total Pasien BPJSTK Rawat Jalan'){
-              $nett_bpjstk_rajal = $total2;
-              $gross_bpjstk_rajal = $total_gross2;
-            }else if ($title_kunjungan == 'Total Pasien BPJSTK Rawat Inap'){
-              $nett_bpjstk_ranap = $total2;
-              $gross_bpjstk_ranap = $total_gross2;
-            }
-
-            $total2 = 0;
-            $total_gross2 = 0;
-
-//   echo $gross_inhealth_rajal;die();
-     $tpl->assign(array(
-        'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_inhealth_rajal + $gross_bpjstk_rajal),
-        'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_inhealth_rajal + $nett_bpjstk_rajal),
-        'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_inhealth_ranap + $gross_bpjstk_ranap),
-        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $nett_inhealth_ranap + $nett_bpjstk_ranap),
-        'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal),
-        'nett_umum_rajal'=> $this->format_money($base, $nett_umum_rajal),
-        'gross_umum_ranap'=> $this->format_money($base, $gross_umum_ranap),
-        'nett_umum_ranap'=> $this->format_money($base, $nett_umum_ranap),
-        'gross_bpjs_rajal'=> $this->format_money($base, $gross_bpjs_rajal),
-        'nett_bpjs_rajal'=> $this->format_money($base, $nett_bpjs_rajal),
-        'gross_bpjs_ranap'=> $this->format_money($base, $gross_bpjs_ranap),
-        'nett_bpjs_ranap'=> $this->format_money($base, $nett_bpjs_ranap),
-        'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_rajal  + $gross_jaminan_ranap + $gross_inhealth_rajal + $gross_inhealth_ranap),
-        'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_rajal + $nett_jaminan_ranap + $nett_inhealth_rajal + $nett_inhealth_ranap ),
-      ));
-
-
-        $this->info_rs($base, $tpl);
-        $tpl->assign(array(
-      'Payble'  => $base->getLang('Payable'),
-      'Not Payble'  => $base->getLang('Not Payable'),
-      'Reg_Type'  => $base->getLang('Tipe Reg'),
-            'TGL1'    => $dp->isodate2string($tgls['start']),
-            'TGL2'    => $dp->isodate2string($tgls['end']),
-            'VDOKTER'   => $this->_get_doctor_name($base,$doctor_id),
-      'VTOT_PAYBLE' =>$this->format_money($base,$tot_payble),
-      'VTOTAL_FEE_DOKTER'=> $this->format_money($base,$total_fee_dokter),
-      'VTOTAL_FEE_DOKTER3'=> $this->format_money($base,$total_fee_dokter3),
-      'VTOT_NOT_PAYBLE' =>$this->format_money($base,$tot_not_payble),
-      'VATOT_PAYBLE'  =>$this->format_money($base,$atot_payble),
-      'VATOT_NOT_PAYBLE'  =>$this->format_money($base,$atot_not_payble),
-      'VEMP'    =>($nrs['nurse']!='yes')?"".$base->getLang('DOKTER')."":"P".$base->getLang('PERAWAT')."",
-      'VEMP1'   =>($nrs['nurse']!='yes')?"".$base->getLang('Dokter')."":"".$base->getLang('Perawat')."",
-      'NOW'     =>$dp->dbtstamp2stringlong(date("Y-m-d H:i:s")),
-      'VPRINT'  =>$_SESSION['userdata']->real_name,
-      'Nama'=>$base->getLang('Nama')." of ",
-      'Rawat_Inap'=>$base->getLang('rawat inap'),
-      'No.RM'=>$base->getLang('no.rm'),
-      'No.Reg'=>$base->getLang('no.reg'),
-      'Nama_Pasien'=>$base->getLang('nama pasien'),
-      'Tgl_Masuk'=>$base->getLang('tanggal masuk'),
-      'Tgl_Keluar'=>$base->getLang('tanggal keluar'),
-      'Komponen'=>$base->getLang('komponen'),
-      'Harga'=>$base->getLang('harga'),
-      'Tutup'=>$base->getLang('tutup'),
-      'Pasien_belum_keluar'=>$base->getLang('pasien belum keluar'),
-      'Rawat_Jalan'=>$base->getLang('rawat jalan'),
-      'Diskon'=>$base->getLang('diskon'),
-      'Ket'=>$base->getLang('keterangan'),
-      'Jumlah'=>$base->getLang('jumlah'),
-      //'RS_Ibu_dan_Anak_Brawijaya_Jakarta' =>$base->getLang('RS Ibu dan Anak Brawijaya Jakarta'),
-      //'DATA_BIAYA_DOKTER'         =>$base->getLang('data biaya dokter'),
-      'DATA_BIAYA'=>$base->getLang('data biaya')." of ",
-      'VTOTDISKON' => $this->format_money($base,$tot_discount),
-      'TOT_DRRS' => $this->format_money($base,$tot_pay_before),
-      'TOT_NODRRS' => $this->format_money($base,$tot_notpay_before),
-    'VTOTPOTCC' => $this->format_money($base,$tot_pot_cc),
-      'VNONE'     => ($is_excel==1)?'':'none;'
-    ));
-
-    $this->tpl = $tpl;
-  }/*}}}*/
 
 ####### SUB MENU PENDAPATAN ###############
   function sub_menu_pendapatan($base)/*{{{*/
@@ -6111,47 +5573,47 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 		return $tpl;
 } /*}}}*/
 
-		function sub_popup_edit_doctor($base)/*{{{*/
-			{
+	function sub_popup_edit_doctor($base)/*{{{*/
+    {
 
-					if($this->S['userdata']->pid==1)$base->db->debug=true;
-					$from = $this->get_var('from');
-					if($from == 'verif'){
-						$tpl = $base->_get_tpl('popup_edit_doctor_verif.html');
-					}else{
-						$tpl = $base->_get_tpl('popup_edit_doctor.html');
-					}
-					
-					$tpl->defineDynamicBlock('row');
-					
-					$bpid = $this->get_var('bpid');
-					
-					$regpid = $this->get_var('regpid');
-					
-					$doctor_id = $this->get_var('doctor_id');
-					
-					$pid = $this->get_var('pid');
+			  if($this->S['userdata']->pid==1)$base->db->debug=true;
+				$from = $this->get_var('from');
+				if($from == 'verif'){
+        	$tpl = $base->_get_tpl('popup_edit_doctor_verif.html');
+				}else{
+					$tpl = $base->_get_tpl('popup_edit_doctor.html');
+				}
+        
+        $tpl->defineDynamicBlock('row');
+        
+        $bpid = $this->get_var('bpid');
+        
+        $regpid = $this->get_var('regpid');
+        
+        $doctor_id = $this->get_var('doctor_id');
+        
+        $pid = $this->get_var('pid');
 
-					$bprid = $this->get_var('bprid');
-					
-					$nama=($pid=='0')?$this->_get_patient_bebas_name($base,$regpid):$this->_get_patient_name($base,$pid);
-					
-					$norm = $this->get_medical_record_id($pid);
-					
-					$noreg = $this->get_admit_id($regpid);
-				 
-					$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
-					$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'"); 
-					$tpl->assign(array(
-								'VDOC_ID' => $doctor_id,
-								'VBPID'   => $bpid,
-								'VPID'    => $pid,
-								'VREGPID' => $regpid
-					));
-					
-					#$base->db->debug =true;
-					
-					$billid=$this->get_var('billid');
+        $bprid = $this->get_var('bprid');
+        
+        $nama=($pid=='0')?$this->_get_patient_bebas_name($base,$regpid):$this->_get_patient_name($base,$pid);
+        
+        $norm = $this->get_medical_record_id($pid);
+        
+        $noreg = $this->get_admit_id($regpid);
+       
+				$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+				$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'"); 
+        $tpl->assign(array(
+              'VDOC_ID' => $doctor_id,
+              'VBPID'   => $bpid,
+              'VPID'    => $pid,
+              'VREGPID' => $regpid
+        ));
+        
+        #$base->db->debug =true;
+        
+        $billid=$this->get_var('billid');
 
 				if  (!empty($bprid)) $addSQL = " AND a.bprid = {$bprid}";
     	
@@ -6161,9 +5623,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 								LEFT JOIN monitoring_biaya c ON (a.regpid = c.regpid)
 								JOIN bill_patient_row d ON (a.bprid = d.bprid)
 								LEFT JOIN or_order_dokter e ON (d.bill_id = e.oodid AND d.bphid = 10)
-                WHERE 1=1
-									-- AND a.amount <> 0
-									AND a.bpid = $bpid
+                WHERE 1=1 AND a.amount <> 0 AND a.bpid = $bpid
                   AND a.doctor_id = $doctor_id AND a.regpid = $regpid
 									{$addSQL}
                 ORDER BY a.bprid, a.bpid, DATE(a.input_date)";

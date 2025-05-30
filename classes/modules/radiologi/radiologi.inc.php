@@ -11185,7 +11185,6 @@ class radiologi extends modules
                         INNER JOIN regpatient c ON (b.regpid = c.regpid)
                         INNER JOIN radiologi_setup d ON (a.rsid = d.rsid)
                         WHERE DATE_PART('year',a.tgl_order) = {$ryear}
-													AND d.rgrid NOT IN (99,100,101,102,103)
                         {$addSQL}
                         GROUP BY DATE_PART('day',a.tgl_order)
                         , DATE_PART('month',a.tgl_order)

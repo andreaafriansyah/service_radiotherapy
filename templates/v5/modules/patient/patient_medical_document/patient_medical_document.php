@@ -202,7 +202,7 @@
                 }else{
                     $user_dept = '';
                 }
-              $sql = "SELECT DISTINCT a.apgid, a.apgname 
+              $sql = "SELECT a.apgid, a.apgname 
                         FROM askep_provider_group a 
                         CROSS JOIN LATERAL jsonb_array_elements(a.did_detail) as did_element
                         WHERE a.is_active IS true

@@ -1,1 +1,1 @@
-/data/teramedikv5/jump.php
+/var/www/teramedikv5/jump.php

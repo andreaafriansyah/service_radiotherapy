@@ -1,1 +1,1 @@
-/data/teramedikv5/xml_page.php
+/var/www/teramedikv5/xml_page.php

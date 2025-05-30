@@ -2482,7 +2482,7 @@ function _janji_ok($base,&$tpl) {
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$d = new DateParse();	
 		$date_birth = $this->get_var('byear')."-".$this->get_var('bmonth')."-".$this->get_var('bdate');

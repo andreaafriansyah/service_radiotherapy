@@ -23159,7 +23159,7 @@ function ubah(tipe)
 	  //New with aging, adopsi dari uob (5995)
   function sub_laporan_piutang_perusahaan($base) /*{{{*/  
   {
-   // if($this->S['userdata']->pid==1) $base->db->debug = true;
+    if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23404,7 +23404,9 @@ function ubah(tipe)
                                                              WHEN (aa.gttid = 21 OR aa.gttid=75) THEN y.bpid END)
                         LEFT JOIN regpatient v ON (v.regpid = aa.regpid)
                         LEFT JOIN gl_ar_detail ard ON (case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=ard.gadid)
-												LEFT JOIN mst_costumer mc ON (case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=mc.coid)                                            WHERE (DATE(aa.trans_date) <= '".$mydatesql2."')
+												LEFT JOIN mst_costumer mc ON (case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=mc.coid)
+                        
+                    WHERE (DATE(aa.trans_date) <= '".$mydatesql2."')
                         $add_sq
                     GROUP BY myregpid, mybill_date,myifirm_id, mybill_type, mybill_no,z.bpid
                     ,v.is_inpatient ,norm, name_real, COALESCE(z.bill_date,aa.tgl_manual), aa.invoice_num, aa.tgl_manual, aa.manual_duedate,v.kode_reg,v.no_reg, v.no_sep

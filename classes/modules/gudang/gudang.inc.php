@@ -139,7 +139,6 @@ class gudang extends Modules
 		// <<< paging
 		$rss= $base->db->Execute($sql);
 		$count_row= $rss->RecordCount();
-		$base->kcfg['maxnum']=200;
 
 		$p = new TeraNavbar($base);
 		$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);

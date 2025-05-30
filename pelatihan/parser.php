@@ -1,1 +1,1 @@
-/data/teramedikv5/parser.php
+/var/www/teramedikv5/parser.php

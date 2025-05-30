@@ -1,1 +1,1 @@
-/data/teramedikv5/plasma.php
+/var/www/teramedikv5/plasma.php

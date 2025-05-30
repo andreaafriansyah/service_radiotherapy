@@ -1,1 +1,1 @@
-/data/teramedikv5/code128.php
+/var/www/teramedikv5/code128.php

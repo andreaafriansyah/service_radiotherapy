@@ -1420,7 +1420,7 @@ class paket extends kasir
 
 	function sub_patient_package_act($base) /*{{{*/
 	{	
-		// if($this->S['userdata']->pid==1) $base->db->debug = true;
+		//if($this->S['userdata']->pid==1) $base->db->debug = true;
 		
 		$from		= $this->get_var('from');
 		$regpid		= $this->get_var('regpid');
@@ -2736,46 +2736,39 @@ class paket extends kasir
 						$ok = $base->dbquery($sqli);
 					}
 					
-					$bprid_materai = $base->dbGetOne("SELECT bprid FROM bill_patient_row WHERE bphid = 24 AND bill_id = -1
-						AND base_id = 2 AND ppid = {$ppid[$row]} AND regpid = $regpid");
-					if ($bprid_materai == '') {
-						if($item_id[$row]==2) // materai
-						{						
-							$rec['regpid']			= $regpid;
-							$rec['bphid']			= 24;
-							$rec['bill_id']			= -1;
-							$rec['input_date']		= ($from=='pasien') ? $tgl_order[$row] : date('d-m-Y H:i:s');
-							$rec['coaid']			= $coaid_biaya_adm_ranap;
-							$rec['title']			= '(Tambahan dari Kasir)';
-							$rec['description'] 	= 'Materai';    
-							$rec['numcount']		= ($from=='pasien') ? $jml_order[$row] : 1;
-							$rec['amount']			= 0;
-							$rec['real_amount'] 	= 0;
-							$rec['sales_rs']		= 0;
-							$rec['sales_rs_orig']	= 0;
-							$rec['skb_amount'] 		= 0;								  
-							$rec['bill_type']		= 'n';
-							$rec['modify_id']		= $this->S['userdata']->pid;
-							$rec['create_id']		= $this->S['userdata']->pid;
-							$rec['base_id']			= $item_id[$row];
-							$rec['ppid']			= $ppid[$row];
-							$rec['is_paket']		= 't';
-							$rec['periode_id']		= $rs_tarif->fields['periode_id'];
-							$rec['ifirm_id']		= $ifirm_id;
-							
-							$sqli = $base->db->getInsertSQL($rs_bpr,$rec); 
-							
-							$ok = $base->dbquery($sqli);
-						}
-						// update bill_patient_row menjadi paket
-						$bill_id = $rec['bill_id'];
-						$update_bpr_paket = true;
-						$bprid[$row] = $base->dbgetone("SELECT currval('bill_patient_row_bprid_seq')");
-					} else {
-						$bill_id = -1;
-						$update_bpr_paket = true;
-						$bprid[$row] = $bprid_materai;
+					if($item_id[$row]==2) // materai
+					{						
+						$rec['regpid']			= $regpid;
+						$rec['bphid']			= 24;
+						$rec['bill_id']			= -1;
+						$rec['input_date']		= ($from=='pasien') ? $tgl_order[$row] : date('d-m-Y H:i:s');
+						$rec['coaid']			= $coaid_biaya_adm_ranap;
+						$rec['title']			= '(Tambahan dari Kasir)';
+						$rec['description'] 	= 'Materai';    
+						$rec['numcount']		= ($from=='pasien') ? $jml_order[$row] : 1;
+						$rec['amount']			= 0;
+						$rec['real_amount'] 	= 0;
+						$rec['sales_rs']		= 0;
+						$rec['sales_rs_orig']	= 0;
+						$rec['skb_amount'] 		= 0;								  
+						$rec['bill_type']		= 'n';
+						$rec['modify_id']		= $this->S['userdata']->pid;
+						$rec['create_id']		= $this->S['userdata']->pid;
+						$rec['base_id']			= $item_id[$row];
+						$rec['ppid']			= $ppid[$row];
+						$rec['is_paket']		= 't';
+						$rec['periode_id']		= $rs_tarif->fields['periode_id'];
+						$rec['ifirm_id']		= $ifirm_id;
+						
+						$sqli = $base->db->getInsertSQL($rs_bpr,$rec); 
+						
+						$ok = $base->dbquery($sqli);
 					}
+					
+					// update bill_patient_row menjadi paket
+					$bill_id = $rec['bill_id'];
+					$update_bpr_paket = true;
+					$bprid[$row] = $base->dbgetone("SELECT currval('bill_patient_row_bprid_seq')");
 				}
 				// end - administrasi rawat inap
 			

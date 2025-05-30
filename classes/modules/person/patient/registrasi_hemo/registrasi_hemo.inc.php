@@ -868,7 +868,7 @@ class registrasi_hemo extends Patient
 					$_REQUEST['pid'] = $pid;
 					$_REQUEST['regpid'] = $this->Q['regpid'];
 					$_REQUEST['send_tracer'] = 't';
-					$tpr->sub_print_tracer_v2($base);
+					$tpr->sub_print_label_rm($base);
 				}
 			}	
 			else	
@@ -1188,7 +1188,7 @@ class registrasi_hemo extends Patient
 				$_REQUEST['pid'] = $pid;
 				$_REQUEST['regpid'] = $this->Q['regpid'];
 				$_REQUEST['send_tracer'] = 't';
-				$tpr->sub_print_tracer_v2($base);
+				$tpr->sub_print_label_rm($base);
 			}	
 			else	
 			{
