@@ -232,6 +232,56 @@ class konsolidasi extends Modules
         exit;
     }
 
+    function sub_searchPastVisit($base){
+        $from = $this->get_var('from','api','txt');
+        $pid_primary = $this->get_var('pid_primary','','txt');
+        $pid = $this->get_var('pid','','txt');
+        $periode_dari = $this->get_var('periode_dari','','txt');
+        $periode_sampai = $this->get_var('periode_sampai','','txt');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $addurl = '?from='.$from;
+        if($pid){
+            $addurl .= '&pid='.urlencode($pid);
+        }
+        if($pid_primary){
+            $addurl .= '&pid_primary='.urlencode($pid_primary);
+        }
+        if($periode_dari){
+            $addurl .= '&periode_dari='.urlencode($periode_dari);
+        }
+        if($periode_sampai){
+            $addurl .= '&periode_sampai='.urlencode($periode_sampai);
+        }
+        
+        
+        $url = $this->base_url.'/api/registrasi/history-visit'.$addurl;
+
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
     private function getToken($base) {
         $user = $base->dbGetone("SELECT data FROM configs_rs where confname = 'user_konsol'");
         $pass = $base->dbGetone("SELECT data FROM configs_rs where confname = 'pass_konsol'");
