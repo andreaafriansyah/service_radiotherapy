@@ -31,9 +31,16 @@
 						<span class="widget-icon"><img src="{RELPATH}/img/icons/history.png" alt="Visit History"></span>
 						<h2 class="color-red">Past Visit</h2>
 
-						<div class='smart-form pull-right'>
+						<div style="margin-right: 15px; margin-top:5px;" class='smart-form pull-right'>
 							<div class='row'>
-								<section class='col col-2'>&nbsp;</section>
+								<section class='col col-3'>
+									<label class="input">
+										<select name="branch" style="margin-right:10px; padding-left: 7px;" class="form-control input-sm" id="branch">
+											<option value="1" selected>Site Ini Saja</option>
+											<option value="2">Semua Site</option>
+										</select>
+									</label>
+								</section>
 
 								<section class='col col-4'>
 									<label class="input">
@@ -64,6 +71,7 @@
 									<tr>
 										<th>pid</th>
 										<th>Patient Name</th>
+										<th>Site</th>
 										<th>Reg#</th>
 										<th>Unit</th>
 										<th>Doctor</th>

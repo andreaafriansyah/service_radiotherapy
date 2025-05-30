@@ -60,7 +60,7 @@ var pastVisite = {
 	{
 		$.ajax({
 			url			: _PATH+'/modules/patient/past_visite',
-			data		: { cmd: 'apiGetHistoryPatient', JWT:_JWT, param: param, pid: _PID, sdate: $('#sdate').val(), edate: $('#edate').val() },
+			data		: { cmd: 'apiGetHistoryPatient', JWT:_JWT, param: param, pid: _PID, sdate: $('#sdate').val(), edate: $('#edate').val(), branch: $('#branch').val() },
 			dataType	: 'JSON',
 			type 		: 'GET',
 
@@ -85,7 +85,7 @@ var pastVisite = {
 	getData: function() {
 		$.ajax({
 			url			: _PATH+'/modules/patient/past_visite',
-			data		: { cmd: 'apiGetHistoryPatient', JWT:_JWT, pid: _PID, sdate: $('#sdate').val(), edate: $('#edate').val() },
+			data		: { cmd: 'apiGetHistoryPatient', JWT:_JWT, pid: _PID, sdate: $('#sdate').val(), edate: $('#edate').val(), branch: $('#branch').val() },
 			type 		: 'GET', // typena bisana GET uy ga bisa POST
 			dataType: 'JSON',
 			error		: function(req, stat, err){
@@ -121,6 +121,9 @@ var pastVisite = {
 
 			// set autowidth
 			"autoWidth" : true,
+
+			// sorting
+			"order": [[4, "desc"]],
 
 			// custom label search dengan glyphicon
 			"oLanguage": {
@@ -159,7 +162,7 @@ var pastVisite = {
 	      		return arr[1];
 	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
 	      	}, 
-	      	"targets": [2] 
+	      	"targets": [3] 
 	      },
 	      {
 	      	"render": function( data, type, row, meta ) {	      		
@@ -168,7 +171,7 @@ var pastVisite = {
 	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
 	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
 	      	}, 
-	      	"targets": [6] 
+	      	"targets": [7] 
 	      },
 	      {
 	      	"render": function( data, type, row, meta ) {	      		
@@ -177,13 +180,13 @@ var pastVisite = {
 	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
 	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
 	      	}, 
-	      	"targets": [8] 
+	      	"targets": [9] 
 	      },
 	      {
 	      	"render": function( data, type, row, meta ) {
 
-	      		var arr = row[2].split('|');
-	      		var pulang = row[8].split('|');
+	      		var arr = row[3].split('|');
+	      		var pulang = row[9].split('|');
 	      		var regpid = arr[0];
 	      		var regnum = arr[1];
 	      		var is_inp = arr[2];
@@ -194,10 +197,16 @@ var pastVisite = {
 	      		tpl = $.parseHTML(tplBtnDtlPatient.innerHTML.trim());
 	      		tpl = $(tpl).attr({'data-regnum':regnum, 'data-pid':row[0]});
 
-	      		if (row[0])
-	      			tpl = $(tpl).attr({'href':'index5.php#m/patient/registration_detail/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
-	      		else
-	      			tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+				if(row[11] == site_initial){
+					if (row[0]){
+						tpl = $(tpl).attr({'href':'index5.php#m/patient/registration_detail/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+				  }else{
+					  tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+				  }
+				}else{
+					tpl = $(tpl).attr('onclick', 'blockDetailRegis(event)');
+				}
+
 
 	      		tpl2 = $.parseHTML(tplBtnBtlPatient.innerHTML.trim());
 	      		tpl2 = $(tpl2).attr({'data-regnum':regnum, 'data-pid':row[0]});
@@ -205,13 +214,14 @@ var pastVisite = {
 	      		tpl2 = $(tpl2).attr({'onclick':'NewWindow(this.href);return false;'});
 	      		tpl2 = $(tpl2).attr({'title':'Batal Keluar'});
 
-	      		if (pulang[0] != '')
-	      			return tpl[0].outerHTML + tpl2[0].outerHTML;
-	      		else
-	      			return tpl[0].outerHTML;
+				if (pulang[0] != ''){
+					return tpl[0].outerHTML + tpl2[0].outerHTML;
+				}else{
+					return tpl[0].outerHTML;
+				}
 	      	},
 
-			"targets": [9]
+			"targets": [10]
 		},
 
 	    // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
@@ -329,6 +339,18 @@ var pastVisite = {
 		});
 	}
 };
+
+function blockDetailRegis(event) {
+	if (event) event.preventDefault();
+	$.bigBox({
+		title : "Perhatian !",
+		content : 'Lihat Detail Pasien Hanya berlaku untuk Site yang sedang di kunjungi saja.',
+		color : "#C46A69",
+		icon : "fa fa-warning shake animated",
+		timeout : 5000
+	});
+	return false;
+}
 
 $(document).ready(function(){
 	pastVisite.init();
