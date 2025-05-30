@@ -99,61 +99,30 @@ class janji_rdt extends patient
 
 
 		//		$sql = "SELECT * FROM perjanjian_rdt WHERE DATE(tgl_perjanjian) BETWEEN '".$tgl1."' AND '".$tgl2."' {$filter} ORDER BY create_time DESC";
-		$sql = "SELECT a.* , a.pid_pasien AS pid, a.jk_pasien AS sex, c.name_real, d.name_real as user
-                , a.rtomid as romid 
-				FROM radio_therapy_order_mst_perj a
-				LEFT JOIN person c ON c.pid = a.tester_id
-				LEFT JOIN person d ON (a.tester_id = d.pid)
-				WHERE DATE(a.tgl_order) BETWEEN DATE('$tgl1') AND DATE('$tgl2') {$cond}
-				ORDER BY a.tgl_order DESC";
-		$sql = "SELECT 
-					ppj.pid ,
-					p.name_real as nama_pasien ,
-					ppj.ppkid ,
-					pp.ppid ,
-					ppj.tgl_register_paket as tgl_order,
-					pr.prid ,
-					r.no_reg as noreg_pasien,
-					p.mobile_nr1 as hp_pasien,p.sex,
-					pr.paket_nama as diagnosa,
-					p2.name_real as user
-				from paket_pasien_kunjungan ppj 
-				join paket_rawat pr on pr.prid = ppj.prid
-				join paket_rawat_detail prd on prd.prid = prd.prid and prd.bphid = 53				
-				join person p on p.pid = ppj.pid
-				join paket_pasien pp on pp.ppkid = ppj.ppkid
-				left join regpatient r on r.regpid = pp.regpid
-				left join person p2 on p2.pid = pp.create_id 
-				where
-					date(ppj.tgl_register_paket) between date('$tgl1') and date('$tgl2') {$cond}
-					and ppj.status = 0
-				group by ppj.pid , p.name_real ,
-					ppj.ppkid , pr.prid, r.no_reg , p.mobile_nr1 , p.sex, p2.name_real,
-					pp.ppid, pr.paket_nama, ppj.tgl_register_paket";
 
 			$sql = "	SELECT 
 					ppj.pid ,
 					p.name_real as nama_pasien ,
-					ppj.ppkid ,
+					ppj.pppid ,
 					--pp.ppid ,
 					ppj.tgl_register_paket as tgl_order,
 					pr.prid ,
-				--	r.no_reg as noreg_pasien,
+					r.no_reg as noreg_pasien,
 					p.mobile_nr1 as hp_pasien,p.sex,
 					pr.paket_nama as diagnosa
 				--	p2.name_real as user
-				from paket_pasien_kunjungan ppj 
-				join paket_rawat pr on pr.prid = ppj.prid
+				from paket_pasien_perjanjian ppj 
+				join paket_rawat pr on pr.prid = ppj.prid and pr.is_paket_radiotherapy = 't'
 				join paket_rawat_detail prd on prd.prid = prd.prid and prd.bphid = 53				
 				join person p on p.pid = ppj.pid
 				--join paket_pasien pp on pp.ppkid = ppj.ppkid
-				--left join regpatient r on r.regpid = pp.regpid
+				left join regpatient r on r.regpid = ppj.regpid
 			--	left join person p2 on p2.pid = pp.create_id 
 				where
 					date(ppj.tgl_register_paket) between date('$tgl1') and date('$tgl2') 
 					and ppj.status = 0
 				group by ppj.pid , p.name_real ,
-					ppj.ppkid , pr.prid --r.no_reg , 
+					ppj.pppid , pr.prid , r.no_reg 
 					,p.mobile_nr1 , p.sex--, p2.name_real
 --					pp.ppid, pr.paket_nama, ppj.tgl_register_paket   ";
 		$rs = $base->dbQuery($sql);
@@ -193,19 +162,19 @@ class janji_rdt extends patient
 				}
 
 
-				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['ppkid'] . ");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";				
-				$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji_rdt&ppkid=' . $rs->fields['ppkid'] . '&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
+				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['pppid'] . ");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";				
+				$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji_rdt&ppkid=' . $rs->fields['pppid'] . '&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
 
 			} elseif ($now > $tgl_janji) {
 				$link = $nama_pasien;
-				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['ppkid'] . ");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
-				$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji_rdt&ppkid=' . $rs->fields['ppkid'] . '&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
+				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['pppid'] . ");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";
+				$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji_rdt&ppkid=' . $rs->fields['pppid'] . '&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
 
 			} else {
 
 				$link = $nama_pasien;
-				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['ppkid'] . ");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";				
-				$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji_rdt&ppkid=' . $rs->fields['ppkid'] . '&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
+				$vfungsi = "<a href='#' onclick='cancel_janji(" . $rs->fields['pppid'] . ");return false;'><img src='images/icon/cancel_admission.gif' title='Cancel Perjanjian'/></a>";				
+				$vfungsi .= '<a href="#" onclick="NewWindow(\'index.php?mod=reschedule_janji_rdt&ppkid=' . $rs->fields['pppid'] . '&lay=7&\',\'reschedule_perjanjian\', 800, 600, \'yes\');"><img src="images/icns/edit.gif" title="Reschedule Perjanjian"/></a>';
 
 
 			}
@@ -289,10 +258,10 @@ class janji_rdt extends patient
 
 	function sub_cancel_janji($base)/*{{{*/
 	{
-		$ppkid = $this->get_var('ppkid');
+		$ppkid = $this->get_var('pppid');
 
 
-		$sql = "DELETE FROM paket_pasien_kunjungan WHERE ppkid = " . $ppkid;
+		$sql = "DELETE FROM paket_pasien_perjanjian WHERE pppid = " . $ppkid;
 		$ok = $base->dbquery($sql);
 		
 		if ($ok) {
@@ -312,7 +281,7 @@ class janji_rdt extends patient
             if($is_aksi == 't'){
               $tgl_janji = $this->get_var('tgl_janji');
               if($ppkid){
-					$ok = $base->dbQuery("UPDATE paket_pasien_kunjungan SET tgl_register_paket = '".$tgl_janji."' WHERE ppkid = $ppkid ");								
+					$ok = $base->dbQuery("UPDATE paket_pasien_perjanjian SET tgl_register_paket = '".$tgl_janji."' WHERE pppid = $ppkid ");								
               }
 							if($ok){
               	die("<script>alert('Edit Tanggal Janji Berhasil');window.opener.location.reload();window.close();</script>");
@@ -324,9 +293,9 @@ class janji_rdt extends patient
               if($ppkid){
 								
 				$rs_janji = $base->dbQuery("SELECT DATE(ppk.tgl_register_paket) as tgl_janji , pr.paket_nama as nama_pasien 
-				FROM paket_pasien_kunjungan ppk 
+				FROM paket_pasien_perjanjian ppk 
 				left join paket_rawat pr on pr.prid = ppk.prid								
-								WHERE ppk.ppkid = $ppkid");
+								WHERE ppk.pppid = $ppkid");
 								
               }
 

@@ -275,7 +275,8 @@
           $tpl->parseConcatDynamic('dyn_paket_rdt');
 
           $sql = "SELECT 	a.paket_nama,a.prid
-				          FROM paket_rawat a 
+					  FROM paket_rawat a 
+			                  inner join paket_rawat_detail prd on a.prid = prd.prid and prd.bphid = 53
 				          WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
 				          ORDER BY a.prid";
 		      $rs_pkt = $base->dbQuery($sql);

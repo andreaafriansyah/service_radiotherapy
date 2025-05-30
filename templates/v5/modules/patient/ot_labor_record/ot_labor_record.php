@@ -113,7 +113,7 @@
                     $this->_AllData($base);
                     break;
 
-                case 'rdt':
+                case 'Rdt':
                     $this->_RadiotherapyData($base);
                     break;
 

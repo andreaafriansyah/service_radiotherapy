@@ -28,7 +28,7 @@
 				</li>
 				<!-- END DYNAMIC BLOCK: dyn_tab_medical_support -->
 				 <li id="liRdt">
-					<a href="#Addrdt" data-toggle="tab" data-id='Addrdt'> {{Radiotherapy}} </a>
+					<a href="#AddRdt" data-toggle="tab" data-id='AddRdt'> {{Radiotherapy}} </a>
 				</li>
 			</ul>
 
@@ -339,7 +339,7 @@
 				<!-- Labor -->
 
 				<!-- Radiology -->
-				<div class="tab-pane fade in row" id="Addrdt">
+				<div class="tab-pane fade in row" id="AddRdt">
 					<div class="col col-xs-12 smart-form">
 						<div class="row padding-10" id="radForm">
 							<input type="hidden" id="ext_romid">
@@ -1079,7 +1079,7 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 
 				    			closeModal();
 				    			OTLabor.updateDatatable('Operation', 'reload');
-                  $('#myModal .modal-dialog').removeClass('modal-xl');
+					                  $('#myModal .modal-dialog').removeClass('modal-xl');
 				    		}
 				    		else
 				    		{
@@ -1136,41 +1136,6 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 				add_hcid: add_hcid,
 			};
 
-			$.ajax({
-				url: _PATH + '/modules/patient/medical_support',
-				data: data1,
-				type: 'get',
-				dataType: 'JSON',
-				async: false,
-				success: function (dt) {
-					if (dt.success == false && dt.regpid != REGPID) {
-						popConfirm(dt.msg + ', Lanjutkan?', function (confirm) {
-							if (confirm == 'Yes') {
-								$.ajax({
-									url: _PATH + '/modules/patient/patient_notes',
-									data: data,
-									type: 'get',
-									dataType: 'JSON',
-									async: false,
-									success: function (dt) {
-										if (dt.success == false) {
-											//alert(dt.msg);
-											$.bigBox({
-												title: "Error",
-												content: dt.msg,
-												color: "#C46A69",
-												icon: "fa fa-warning shake animated",
-												timeout: 8000
-											});
-										} else OTLabor.updateDatatable('Rdt', '');
-									},
-									error: function () {
-										alert('Failed!');
-									}
-								});
-							} else return false;
-						});
-					} else {
 						$.ajax({
 							url: _PATH + '/modules/patient/patient_notes',
 							data: data,
@@ -1187,19 +1152,17 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 										icon: "fa fa-warning shake animated",
 										timeout: 8000
 									});
-								} else OTLabor.updateDatatable('Rdt', '');
+									} else {
+								    			closeModal();
+											OTLabor.updateDatatable('Rdt', '');
+										}
 							},
 							error: function () {
 								alert('Failed!');
 							}
 						});
-					}
-				},
-				error: function () {
-					alert('Failed!');
-				}
 
-			});
+	
 		}
 
 
@@ -1310,16 +1273,42 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 									async: false,
 									success: function (dt) {
 										if (dt.success == false) {
-											//alert(dt.msg);
+
 											$.bigBox({
-												title: "Error",
-												content: dt.msg,
-												color: "#C46A69",
-												icon: "fa fa-warning shake animated",
-												timeout: 8000
-											});
-										} else OTLabor.updateDatatable('Rdt', 'reload');
-									},
+				    							title : dt.title,
+				    							content : dt.msg,
+				    							color : "#739E73",
+				    							icon : "fa fa-check",
+				    							timeout : 5000
+				    						});
+
+				    						if ( typeof OTLabor != "undefined" ) {
+				    							OTLabor.updateDatatable('Rdt', 'reload');
+				    						} else if ( typeof PatientNotes != "undefined" ) {
+				    							$('#order_idTemp').val(dt.idTemp);
+				    							$('#order_typeTemp').val('operation');
+				    							$('#checksum').text(dt.checksum);
+				    							PatientNotes.initEvent();
+							    			} else {
+							    				console.log('lamun aya ieu berarti aya nu salah variable _FROM na, cek deui codingna nya');
+				    						}
+
+				    						closeModal();
+				    						OTLabor.updateDatatable('Operation', 'reload');
+					                  			$('#myModal .modal-dialog').removeClass('modal-xl');
+									}
+				    					else
+				    					{
+				    						$.bigBox({
+				    							title : dt.title,
+				    							content : dt.msg,
+				    							color : "#E43C3A",
+				    							icon : "fa fa-warning shake animated"
+				    						});
+                  								return false;
+				    					}
+								},
+
 									error: function () {
 										alert('Failed!');
 									}
@@ -1343,7 +1332,12 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 										icon: "fa fa-warning shake animated",
 										timeout: 8000
 									});
-								} else OTLabor.updateDatatable('Rdt', 'reload');
+									} else {
+								    			closeModal();
+
+											OTLabor.updateDatatable('Rdt', 'reload');
+											     $('#myModal .modal-dialog').removeClass('modal-xl');
+										}
 							},
 							error: function () {
 								alert('Failed!');
@@ -1522,7 +1516,7 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 
 
 	function checkJanji(){
-        $('input[id=is_perjanjian_bpjs]').prop('checked', false);
+        //$('input[id=is_perjanjian_bpjs]').prop('checked', false);
         var tab_type = module.replace('Add', '');
         if ( tab_type == 'Operation' ) tab_type = 'operation';
         var is_perjanjian = ($('#'+tab_type+'Form #is_perjanjian').is(':checked')) ? 't' : ((is_perjanjian) ? 't' : 'f');

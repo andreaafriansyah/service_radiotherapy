@@ -225,7 +225,7 @@ $(document).ready(function()
 */
         if ( confirm("Pasien telah datang untuk melakukan pemeriksaan ?") ) {
             $.ajax({
-                url: "?mod=radiologi_list_order_edit",
+                url: "?mod=radiotherapy_list_order_edit",
                 data: {action: 'konfirm_datang', romid: '{V_ROMID}', regpid: '{REGPIDD}'},
                 dataType: 'JSON',
                 success: function(ret) {
@@ -361,7 +361,7 @@ function submitPacsPost() {
 
 <div class="general-container">
 
-    <form class="forms" id="addform" name="addform" action="?mod=xradiologi&cmd=radiologi_list_order_act_v2" method="post">
+    <form class="forms" id="addform" name="addform" action="?mod=radiotherapy_no_header&cmd=radiotherapy_list_order_act_v2" method="post">
         
         <header>
             <div class="search-toggle">

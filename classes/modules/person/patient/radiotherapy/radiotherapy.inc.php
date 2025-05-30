@@ -347,17 +347,16 @@ class Radiotherapy extends Patient
 
 
 		$tpl->defineDynamicBlock('rowpaketkunjungan');
-		$sql = "SELECT a.ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
-				FROM paket_pasien_kunjungan a
-						JOIN ( SELECT
-								pr.prid, pr.paket_nama
-								FROM paket_rawat pr 
-								join paket_rawat_detail prd on prd.bphid = 53 and prd.prid = pr.prid ) b ON a.prid = b.prid									
-						LEFT JOIN paket_pasien c ON a.ppkid = c.ppkid
+		$sql = "SELECT (case when ppk.ppkid is null then a.pppid else ppk.ppkid end) as ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
+				FROM 
+					paket_pasien_perjanjian a
+					JOIN paket_rawat b on a.prid = b.prid and a.prid = b.prid and b.is_paket_radiotherapy = 't'
+					LEFT JOIN paket_pasien_kunjungan ppk on ppk.pppid = a.pppid
+					LEFT JOIN paket_pasien c ON c.ppkid = ppk.ppkid
 				WHERE a.status = 0 AND a.pid = ".$pid."
 						".$sql_notin."
-				GROUP BY a.ppkid, a.prid, b.paket_nama
-				ORDER BY a.ppkid";
+				GROUP BY a.pppid, a.prid, b.paket_nama, ppk.ppkid
+				ORDER BY ppk.ppkid";
 		//$this->myprint_r($sql);
 		$rspaket = $base->dbquery($sql);
 
@@ -718,7 +717,7 @@ class Radiotherapy extends Patient
 		if (date('Y-m-d', $tstamp) <= $date_now) {
 			if ($dreg < $date_now) {
 				$this->page_msg = "<script language=javascript>alert(\"" . $base->getLang('Tidak boleh memilih waktu sebelum Hari sekarang') . " ! $dreg : $date_now\");</script>";
-				return $this->sub_admit_radiologi($base);
+				return $this->sub_admit_radiotherapy($base);
 			}
 		}
 		$rujukan = $this->get_var('rujukan');
@@ -756,7 +755,7 @@ class Radiotherapy extends Patient
 		$no_urut = $this->get_var('nomer_urut');//die("nourut:".$no_urut);// di form gak ada nomer_urut
 		$create_id = $_SESSION['userdata']->pid;
 		//ambil did dari tabel departement
-		$sql = "SELECT did FROM department WHERE dept_code='rdt'";
+		$sql = "SELECT did FROM department WHERE dept_code='RADIOTERAPI'";
 		$rs = $base->dbquery($sql);
 		$curr_dept = $rs->fields['did'];
 
@@ -956,10 +955,12 @@ class Radiotherapy extends Patient
 
 		}
 
+	
 
-		if (!$base->db->debug) {
-		//	$base->db->rollBackTrans();
-			//die('END OF DEBUG');
+
+		if ($base->db->debug) {
+			$base->db->rollBackTrans();
+			die('END OF DEBUG');
 		}
 
 		if ($ok) {
@@ -977,8 +978,12 @@ class Radiotherapy extends Patient
 		$ok  = true;	
 		$base->db->beginTrans();
 
+		
 		if(!empty($ppkid) && is_array($ppkid))
 		{
+		
+			
+
 			$sql_pkt = "SELECT * FROM paket_pasien WHERE 1=2";
 			$rs_pkt  = $base->dbQuery($sql_pkt);
 
@@ -987,6 +992,44 @@ class Radiotherapy extends Patient
 
 			foreach($ppkid as $row => $ppkidval)
 			{
+			
+				$id_kunjungan = $base->dbgetone('select ppkid from paket_pasien_kunjungan where ppkid = '.$ppkidval);
+
+				// tarif lanjutan = 0
+				$tarif = 0;
+	
+				if($id_kunjungan == ''){
+
+					$data_perjanjian = $base->dbquery('select * from paket_pasien_perjanjian where pppid = '.$ppkidval);
+				
+				       	$ppkid_new = $base->dbgetone("SELECT nextval('paket_pasien_kunjungan_ppkid_seq')");     
+
+					$rec_kunj = array();
+					$rec_kunj['ppkid']	    = $ppkid_new;
+        	                    	$rec_kunj['pppid']          = $data_perjanjian->fields['pppid'];
+                	            	$rec_kunj['prid']           = $data_perjanjian->fields['prid'];
+                        	    	$rec_kunj['pid']            = $data_perjanjian->fields['pid'];
+	                            	$rec_kunj['status']         = $data_perjanjian->fields['status'];
+        	                    	$rec_kunj['regpid']         = $data_perjanjian->fields['regpid'];
+                	            	$rec_kunj['tgl_register_paket'] = $data_perjanjian->fields['tgl_register_paket'];
+	                            	$rec_kunj['create_id']      = $this->S['userdata']->pid;
+        	                    	$rec_kunj['modify_id']      = $this->S['userdata']->pid;
+                	            	$rec_kunj['hcid']           = $data_perjanjian->fields['hcid'];
+	                            	$rec_kunj['ifirm_id']       = $data_perjanjian->fields['ifirm_id'];
+	                            	$rec_kunj['tarif']          = $data_perjanjian->fields['tarif'];
+        	                    	$rec_kunj['jumlah_kunjungan'] = $data_perjanjian->fields['jumlah_kunjungan'];
+
+	                            	$rs_kunj   = $base->dbquery("SELECT * FROM paket_pasien_kunjungan WHERE 1=2");
+
+        	                    	$sqli = $base->db->getInsertSql($rs_kunj, $rec_kunj);
+
+					$ok = $base->dbquery($sqli);	
+
+					$ppkidval	= $ppkid_new;
+					$tarif		= $data_perjanjian->fields['tarif'];
+				}
+					
+
 				$rskunj = $base->dbquery("SELECT * FROM paket_pasien_kunjungan WHERE ppkid = ".$ppkidval);
 				$prid 			= $rskunj->fields['prid'];
 				$hcid			= $rskunj->fields['hcid'];
@@ -1006,25 +1049,22 @@ class Radiotherapy extends Patient
 				{
 					die("<script language='javascript'>
 							alert('Gagal menyimpan. Set COA rawat inap untuk paket ini.');
-							window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
 						</script>");
 				}
 				if($is_inpatient=='f' && $coaid_out =='')
 				{
 					die("<script language='javascript'>
 							alert('Gagal menyimpan. Set COA rawat jalan untuk paket ini.');
-							window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
 						</script>");
 				}
 				
 				// cek jumlah reg (update status selesai kalau sudah memenuhi jumlah kunjungan)
 				$jml_reg = $base->dbgetone("SELECT COUNT(regpid) FROM paket_pasien WHERE ppkid = ".$ppkidval) + 1;
-				if($jumlah_kunjungan == $jml_reg)
-					$sqli_pkt[] = "UPDATE paket_pasien_kunjungan SET status = 1 WHERE ppkid = ".$ppkidval;
-
-				// tarif lanjutan = 0
-				$tarif = 0;
-								
+				if($jumlah_kunjungan == $jml_reg){
+					$upd_selesai_kunjungan = $base->dbquery("UPDATE paket_pasien_kunjungan SET status = 1 WHERE ppkid = ".$ppkidval);
+					$upd_selesai_perjanjian = $base->dbquery("UPDATE paket_pasien_perjanjian SET status = 1 WHERE pppid = ".$rskunj->fields['pppid']) ;
+				}
+							
 				// insert ke paket pasien
 				$new_ppid = $base->dbgetone("SELECT nextval('paket_pasien_ppid_seq')");
 				
@@ -1066,6 +1106,7 @@ class Radiotherapy extends Patient
 				$rec_p['paket_id'] 		= $prid;
 				$rec_p['base_id'] 		= $prid;
 
+
 				$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
 				$rs  = $base->dbQuery($sql);
 				$sql_i = $base->db->getInsertSql($rs, $rec_p);
@@ -1083,7 +1124,7 @@ class Radiotherapy extends Patient
 			$this->page_msg = "<script language=javascript>alert('Error: $e');</script>";
 			$base->db->rollbackTrans();
 			$base->kcfg['soft_error'] = false;
-			return $this->sub_admit_radiologi($base);
+			return $this->sub_admit_radiotherapy($base);
 		}
 
 		if ($ok) {
@@ -1188,7 +1229,7 @@ class Radiotherapy extends Patient
 		$no_urut = $this->get_var('nomer_urut');//die("nourut:".$no_urut);// di form gak ada nomer_urut
 		$create_id = $_SESSION['userdata']->pid;
 		//ambil did dari tabel departement
-		$sql = "SELECT did FROM department WHERE dept_code='rad'";
+		$sql = "SELECT did FROM department WHERE dept_code='RADIOTERAPI'";
 		$rs = $base->dbquery($sql);
 		$curr_dept = $rs->fields['did'];
 

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="radiotherapy" sub="view_module_name" />
+<part type="graphical" name="radiotherapy" sub="menu_radiotherapy" />
+</top>
+<mid>
+<part type="graphical" name="radiotherapy" sub="radiotherapy_search_order" />
+<part type="graphical" name="radiotherapy" sub="act_radiotherapy_search_order" />
+</mid>
+<low>
+<part type="graphical" name="blank" sub="blank" />
+</low>
+</layout>

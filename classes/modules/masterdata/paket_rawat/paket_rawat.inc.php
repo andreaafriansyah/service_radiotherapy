@@ -1307,7 +1307,7 @@ class paket_rawat extends masterdata
 
 	// tarif real detail paket
 	function _tarif_real_detail($base, $bphid, $base_id, $fgid, $hcid, $ttid, $periode_id) /*{{{*/
-	{	
+	{
         // cek tarif normal			
         if($bphid==1)
 			$sql_cek = "SELECT 0 as cost_dr, tarif as sales_rs
@@ -1347,7 +1347,16 @@ class paket_rawat extends masterdata
 								periode_id <= '".$periode_id."' AND is_active ='t' AND tarif_khusus > 0 
 						ORDER BY periode_start DESC 
 						LIMIT 1";
-          //$sql_cek = "SELECT cost_dr, sales_rs FROM radiologi_tarif WHERE rsid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid;
+		
+	        if($bphid==53)
+			$sql_cek = "SELECT cost_dr ,sales_rs, cost_jp
+						FROM radio_therapy_tarif 
+						WHERE rtsid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid." AND 
+								periode_id <= '".$periode_id."' AND tarif_khusus > 0 
+						ORDER BY periode_start DESC 
+						LIMIT 1";
+		
+		//$sql_cek = "SELECT cost_dr, sales_rs FROM radiologi_tarif WHERE rsid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid;
         if($bphid==7)
 			$sql_cek = "SELECT 0 AS cost_dr, tarif AS sales_rs
 						FROM hotel_tarif 
@@ -1813,6 +1822,13 @@ class paket_rawat extends masterdata
 												periode_start <= now() AND is_active ='t' AND tarif_khusus > 0 
 										ORDER BY periode_start DESC 
 										LIMIT 1";
+						  if($k==53)
+                                                        $sql_cek = "SELECT cost_dr
+                                                                                FROM radio_therapy_tarif
+                                                                                WHERE rsid = ".$zz['item_id']." AND hcid = ".$hcid." AND fgid = ".$fgid." AND
+                                                                                                periode_start <= now() AND tarif_khusus > 0
+                                                                                ORDER BY periode_start DESC
+                                                                                LIMIT 1";
 						if($k==8)
 							$sql_cek = "SELECT tarif_khusus 
 										FROM doctor_tarif_visite 

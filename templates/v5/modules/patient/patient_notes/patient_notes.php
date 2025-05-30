@@ -2973,9 +2973,9 @@
       {
                 $add_prid = $perj_rdt->fields['data_id'];
         
-        $cek_lanjutan_sudah_ada = $base->dbgetone("SELECT count(ppkid)  from paket_pasien_kunjungan WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
+        $cek_lanjutan_sudah_ada = $base->dbgetone("SELECT count(pppid)  from paket_pasien_perjanjian WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
         if ( $cek_lanjutan_sudah_ada  > 0){
-          $update_lanjutan_paketnya = $base->dbquery("UPDATE paket_pasien_kunjungan SET tgl_register_paket = '".$perj_rdt->fields['data_text']."' WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
+          $update_lanjutan_paketnya = $base->dbquery("UPDATE paket_pasien_perjanjian SET tgl_register_paket = '".$perj_rdt->fields['data_text']."' WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
         } else {
 	      				
         if ( $pid )
@@ -3020,11 +3020,11 @@
 		
 		    if($is_paket_kunjungan=='t')
 		    {
-			    // jika paket kunjungan masukkan ke paket_pasien_kunjungan
-			    $ppkid = $base->dbgetone("SELECT nextval('paket_pasien_kunjungan_ppkid_seq')");
+			    // jika paket kunjungan masukkan ke paket_pasien perjanjian
+			    $ppkid = $base->dbgetone("SELECT nextval('paket_pasien_perjanjian_pppid_seq')");
 			    // var_dump($ppkid);die();
 			    $rec_kunj = array();
-			    $rec_kunj['ppkid'] 		= $ppkid;
+			    $rec_kunj['pppid'] 		= $ppkid;
 			    $rec_kunj['prid'] 		= $add_prid;
 			    $rec_kunj['pid'] 		= $pid;
 			    $rec_kunj['status'] 	= 0;
@@ -3037,7 +3037,7 @@
 			    $rec_kunj['tarif'] 		= $tarif;
 			    $rec_kunj['jumlah_kunjungan'] = $jumlah_kunjungan;
 
-			    $rs_kunj   = $base->dbquery("SELECT * FROM paket_pasien_kunjungan WHERE 1=2");
+			    $rs_kunj   = $base->dbquery("SELECT * FROM paket_pasien_perjanjian WHERE 1=2");
 
 			    $sqli = $base->db->getInsertSql($rs_kunj, $rec_kunj);
 
@@ -3049,7 +3049,7 @@
 		    }
 
 		    // insert ke paket pasien
-		    $new_ppid = $base->dbgetone("SELECT nextval('paket_pasien_ppid_seq')");
+		    /*$new_ppid = $base->dbgetone("SELECT nextval('paket_pasien_ppid_seq')");
 		
 		    $rec = array();
 		    $rec['ppid']			= $new_ppid;
@@ -3093,6 +3093,7 @@
 		    $rs  = $base->dbQuery($sql);
 		    $sql_i = $base->db->getInsertSql($rs, $rec_p);
 		    $ok  = $base->dbQuery($sql_i);
+		     */
         				
         $r->moveNext();
       }
@@ -5228,11 +5229,19 @@
           $values = ", '{$pasien->fields['nama']}', '{$pasien->fields['tgl_lahir']}', '{$pasien->fields['tempat_lahir']}', '{$pasien->fields['alamat']}', '{$pasien->fields['sex']}', '{$pasien->fields['telp']}', '{$pasien->fields['hp']}', {$pid}";
       
         }
-
+	
         $add_prid = $this->get_var('add_prid');
-		    $add_hcid = $this->get_var('add_hcid', 0);
+	$add_hcid = $this->get_var('add_hcid', 0);	
 						
-		    $pid			= $rs_reg->fields['pid'];		  
+	$pid			= $rs_reg->fields['pid'];		 
+
+			$cek_lanjutan_sudah_ada = $base->dbgetone("SELECT count(ppkid)  from paket_pasien_kunjungan WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
+        			if ( $cek_lanjutan_sudah_ada  > 0){
+					$ok = $base->dbquery("UPDATE paket_pasien_kunjungan SET tgl_register_paket = '".$tgl_perj_rad."' WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
+					$ok_perjanjian = $base->dbquery("UPDATE paket_pasien_perjanjian SET tgl_register_paket = '".$tgl_perj_rad."' WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
+
+        			} else {
+	 
 		
 		    $rs_paket = $base->dbquery('SELECT *, COALESCE(paket_nama_bill,paket_nama) as nama_paket
 									FROM paket_rawat 
@@ -5247,14 +5256,12 @@
 		    {
 			    die("<script language='javascript'>
 					  alert('Gagal menyimpan. Set COA rawat inap untuk paket ini.');
-					  window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
 				    </script>");
 		    }
 		    if($is_inpatient=='f' && $coaid_out =='')
 		    {
 			    die("<script language='javascript'>
 					  alert('Gagal menyimpan. Set COA rawat jalan untuk paket ini.');
-					  window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
 				    </script>");
 		    }
 		
@@ -5268,22 +5275,21 @@
 		    {
 			    die("<script language='javascript'>
 					  alert('Gagal menyimpan. Belum ada tarif untuk paket ini.');
-					  window.location.replace('?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid=".$regpid."&".MYSID."');
 				    </script>");
 		    }
 		
 		    if($is_paket_kunjungan=='t')
 		    {
 			    // jika paket kunjungan masukkan ke paket_pasien_kunjungan
-			    $ppkid = $base->dbgetone("SELECT nextval('paket_pasien_kunjungan_ppkid_seq')");
+			    $ppkid = $base->dbgetone("SELECT nextval('paket_pasien_perjanjian_pppid_seq')");
 			    // var_dump($ppkid);die();
 			    $rec_kunj = array();
-			    $rec_kunj['ppkid'] 		= $ppkid;
+			    $rec_kunj['pppid'] 		= $ppkid;
 			    $rec_kunj['prid'] 		= $add_prid;
 			    $rec_kunj['pid'] 		= $pid;
 			    $rec_kunj['status'] 	= 0;
 			    $rec_kunj['regpid'] 	= $regpid;
-			    $rec_kunj['tgl_register_paket'] = 'now()';
+			    $rec_kunj['tgl_register_paket'] = $tgl_perj_rad;
 			    $rec_kunj['create_id'] 	= $this->S['userdata']->pid;
 			    $rec_kunj['modify_id'] 	= $this->S['userdata']->pid;
 			    $rec_kunj['hcid'] 		= $add_hcid;
@@ -5291,7 +5297,7 @@
 			    $rec_kunj['tarif'] 		= $tarif;
 			    $rec_kunj['jumlah_kunjungan'] = $jumlah_kunjungan;
 
-			    $rs_kunj   = $base->dbquery("SELECT * FROM paket_pasien_kunjungan WHERE 1=2");
+			    $rs_kunj   = $base->dbquery("SELECT * FROM paket_pasien_perjanjian WHERE 1=2");
 
 			    $sqli = $base->db->getInsertSql($rs_kunj, $rec_kunj);
 
@@ -5302,6 +5308,7 @@
 			    $ppkid = 'null';
 		    }
 
+		    /*
 		    // insert ke paket pasien
 		    $new_ppid = $base->dbgetone("SELECT nextval('paket_pasien_ppid_seq')");
 		
@@ -5347,8 +5354,9 @@
 		    $rs  = $base->dbQuery($sql);
 		    $sql_i = $base->db->getInsertSql($rs, $rec_p);
 		    $ok  = $base->dbQuery($sql_i);
-        
-			}
+        		*/
+				}
+		  }
 
          if( !$ok || $base->db->debug )
         {
@@ -5364,7 +5372,7 @@
         
         # return berhasil
 
-        die(json_encode(array('success'=>true, 'msg'=>'Order radiologi berhasil disimpan')));
+        die(json_encode(array('success'=>true, 'msg'=>'Order radioterapi berhasil disimpan')));
 
 
     }
@@ -5627,19 +5635,8 @@
         }
 
         $base->kcfg['soft_error'] = false;
-        
-        # return berhasil
 
-        if ( isset($_SESSION['SOAP'][$regpid][$create_id]['planning']['ROMIDS']) )
-        {
-          $_SESSION['SOAP'][$regpid][$create_id]['planning']['ROMIDS'] .= ', ' . $romid;
-        }
-        else
-        {
-          $_SESSION['SOAP'][$regpid][$create_id]['planning']['ROMIDS'] = $romid;
-        }
-
-        die(json_encode(array('success'=>true, 'msg'=>'Order radiologi berhasil disimpan')));
+	die(json_encode(array('success'=>true, 'msg'=>'Order paket radioterapi berhasil disimpan')));
       }
     }
   }
