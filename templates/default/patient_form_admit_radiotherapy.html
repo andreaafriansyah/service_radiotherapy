@@ -655,6 +655,23 @@ $(document).ready(function() {
       width: 350,
       mustMatch: true
     });
+
+
+	var arr_ifirmbpjs = [{IFIRMBPJS}];
+	var ifirmId = frm.ifirm_id.value;
+	
+	if((arr_ifirmbpjs.indexOf(parseInt(ifirmId))) >= 0){
+		//alert(1);
+		document.getElementById('jamin10').style.display = '';
+		document.getElementById('jamin11').style.display = '';
+		document.getElementById('bpjs').style.display='';
+		document.getElementById('bpjs_susulan').style.display='';
+	}else{
+		//alert(2);
+		document.getElementById('jamin10').style.display = 'none';
+		document.getElementById('jamin11').style.display = 'none';
+	}
+
 });
 
 $(document).ready(function() {
@@ -785,6 +802,140 @@ $(document).ready(function() {
     $('#province').val(province);
   }
 
+
+function bpjs_susulan_new() {
+        var ifirm = document.getElementById('combobox').value;
+//    var ifirm = $('#ifirm_id').val();
+        var hasil = new Array();
+
+        if(ifirm=={IFIRMBPJS}){
+                var sep = prompt("Masukan SEP : ","");
+
+                if (sep != null)
+                $.post('?mod=vclaim_nm&cmd=get_data_from_sep',{sepnya:sep,regpid:0,pid:{PID}},
+                        function(data) {
+                                hasil = data.split("|");
+//                              alert(hasil);
+                                if (hasil[0]=='404') {
+                                        alert(hasil[1]);
+                                        exit;
+                                } else {
+                                        document.getElementById('verifikasi_bpjs').value = 'sep_susulan';
+                                        document.getElementById('no_sjp').value = sep;
+                                        document.getElementById('namapeserta').value = hasil[2];
+                                        document.getElementById('nama_pegawai2').value = hasil[2];
+                                        document.getElementById('nopeg').value = hasil[3];
+                                        document.getElementById('nokartu').value = hasil[3];
+                                        document.getElementById('no_rujukan').value = hasil[6];
+                                        document.getElementById('tglLahir').value = hasil[11];
+                                        document.getElementById('poli_tujuan').value = hasil[13];
+                                        document.getElementById('tgl_sep').value = hasil[12].replace('00:00:00','');
+                                        document.getElementById('jenis_pelayanan').value = hasil[5];
+                                        document.getElementById('is_manual').value = 't';
+                                        document.getElementById('catatan').value = 'SEP SUSULAN (PENDAFTARAN)';
+                                        document.getElementById('verifikasi_bpjs').value = 'ok';
+                                        document.getElementById('verifikasi_bpjs_show').innerHTML='Verifikasi SEP Susulan<br>(Gunakan sinkronisasi untuk menyamakan data)';
+
+					 document.getElementById('nmjnspeserta').value = hasil[2];
+					document.getElementById('diagnosa_awal').value= hasil[15];
+                                        document.getElementById('nmkelas').value = hasil[8];
+                                        document.getElementById('nik').value = hasil[4];
+                                        document.getElementById('kdProvider').value = hasil[9];
+                                        document.getElementById('nmProvider').value = hasil[10];
+                                        document.getElementById('tgl_rujukan').value = hasil[1];
+					document.getElementById("rujukan4").checked = true;
+					document.getElementById("kode_provider").value= hasil[9];
+					document.getElementById("nama_provider").value= hasil[10];
+							disable1();
+                                        //cari data kepesertaan
+                                        //data_peserta_bpjs(hasil[3]);
+                                }
+                        }
+                );
+
+        }else{
+                alert('SIlahkan Pilih Penjamin BPJS / JKN');
+                return false;
+        }
+}
+
+function bpjs_susulan_new_ori() {
+	var ifirm = document.getElementById('combobox').value;
+//    var ifirm = $('#ifirm_id').val();
+	var hasil = new Array();
+
+	if(ifirm=={IFIRMBPJS}){
+		var sep = prompt("Masukan SEP : ","");
+		
+		if (sep != null)
+		$.post('?mod=vclaim_nm&cmd=get_data_from_sep2',{sepnya:sep,regpid:0,pid:{PID}},
+			function(data) {
+				var res = eval(data);
+				var parentlocation = window.document.URL;
+				
+				//karena ga ada data no_rujukan yg dikirim dari bpjs'a jadi kosongin aja 
+				//res.no_rujukan = '';
+				res.cmanual = 't';
+				res.tgl_sep = res.tgl_sep.replace('00:00:00','');
+				alamat_provider = '';
+				
+				var fullink = parentlocation +'&verifikasi_bpjs=sep_susulan&namapeserta='+res.namapeserta+'&nmjnspeserta='+res.nmjnspeserta+'&nokartu='+res.nokartu+'&nmkelas='+res.nmkelas+'&nik='+res.nik+'&is_manual=t&kdProvider='+res.kdProvider+'&nmProvider='+res.nmProvider+'&tgl_lahirbpjs='+res.tlahir+'&no_rujukan='+res.no_rujukan+'&tgl_rujukan='+res.tgl_rujukan+'&jenis_pelayanan='+res.jp+'&diagnosa_awal='+res.diagnosa+'&catatan_bpjs='+res.catatan+'&poli_tujuan='+res.poly+'&bypass='+res.cmanual+'&status_kepesertaan=Kepesertaan Telah di Verifikasi&no_sjp='+sep+'&dari_bpjs=t&rujukan=4&alamat_provider='+alamat_provider+'&tgl_sep='+res.tgl_sep;
+				
+				<!-- alert(fullink); -->
+				window.location.replace(fullink);
+			}, "json"	
+		); 
+
+	}else{
+		alert('SIlahkan Pilih Penjamin BPJS / JKN');
+		return false;
+	}
+}
+
+function bpjs_popup(){
+	var verifikasi_bpjs		= document.getElementById('verifikasi_bpjs').value;
+	
+	if (verifikasi_bpjs=='ok'){
+		alert('Data Sudah Diverifikasi!!!');
+		return false;
+		}
+	var ifirm = document.getElementById('combobox').value;
+    if(ifirm=={IFIRMBPJS}){
+    	// kebutuhan verifikasi frista
+      	let parentMod = '&parent_mod=patient_admit_hemo';
+        let didParam = '&did=81';
+      	// popFullScreen2(`?mod=vclaim_nm&cmd=vclaim_index&pid={PID}&tipe=jalan&{SID}`);
+      	//popFullScreen2(`?mod=vclaim_nm&cmd=vclaim_index&pid={PID}&tipe=2${parentMod}&{SID}`);
+				//B: new_ui_vclaim
+        if ('{IS_USE_NEW_BPJS_UI}' == 't') {
+          popFullScreen2(`?mod=vclaim_nm&cmd=vclaim_index&pid={PID}&tipe=jalan${didParam}&{SID}`); // jknvalidate || tambah addurl
+        } else {
+          popFullScreen2(`?mod=vclaim_nm&cmd=cari_pasien&pid={PID}&tipe=2${didParam}&{SID}`); // jknvalidate || tambah addurl
+        }
+
+      	// kebutuhan verifikasi frista
+        // popFullScreen2('?mod=vclaim_nm&cmd=cari_pasien&pid={PID}&tipe=2&{SID}');
+        return false;
+        //NewWindow('?mod=vclaim_nm&cmd=cari_pasien&pid={PID}&tipe=2&{SID}','reg_info',850,580,'yes');
+	}else{
+		alert('SIlahkan Pilih Penjamin BPJS / JKN');
+		return false;
+		}
+}
+  function bpjs_sep_manual(is_checked) {	
+	if(is_checked) {
+		$('#no_sjp').prop( "readonly", false );
+		$('#no_sjp').focus();
+		$('#no_sjp').val('{SEP_MANUAL}');
+		$('#tgl_sep').val('{DATE_NOW}');
+	} else {
+		$('#no_sjp').prop( "readonly", true );
+		$('#no_sjp').val('');
+		$('#tgl_sep').val('');
+	}
+}
+
+
 </script>
 <div class="general-container">
 
@@ -900,6 +1051,8 @@ $(document).ready(function() {
                         {Umum} 
                         <input type="radio" name="pasien_tipe" id="pasien_tipe" value="perusahaan" onClick="set_pasien_tipe(this.value);" {VCHECK_PT_PERUSAHAAN} />
                         {Perusahaan}
+			<input type="radio" name="pasien_tipe" id="pasien_tipe" value="bpjs" onClick="set_pasien_tipe(this.value);" {VCHECK_BPJS}>
+              		BPJS
                     </span>
                 </div>
             </fieldset>
@@ -954,7 +1107,46 @@ $(document).ready(function() {
         </fieldset>
       </div>
     </div>
+	<div class="padding-10 form-bg">
+				<input type="hidden" name="verifikasi_bpjs" id="verifikasi_bpjs"  readonly="readonly" value="{VERIFBPJS}"/>
+				<input type="hidden" name="namapeserta" id="namapeserta"  readonly="readonly" value="{NP}"/>
+				<input type="hidden" name="nmjnspeserta" id="nmjnspeserta"  readonly="readonly" value="{JNSPESERTA}"/>
+				<input type="hidden" name="nokartu" id="nokartu"  readonly="readonly" value="{NOKARTU}"/>
+				<input type="hidden" name="nmkelas" id="nmkelas"  readonly="readonly" value="{NMKELAS}"/>
+				<input type="hidden" name="nik" id="nik"  readonly="readonly" value="{NIK}"/>
+				<input type="hidden" name="is_manual" id="is_manual"  readonly="readonly" value="{IS_MANUAL}"/>
+				<input type="hidden" name="kdProvider" id="kdProvider"  readonly="readonly" value="{KODEPROVIDER}"/>
+				<input type="hidden" name="nmProvider" id="nmProvider"  readonly="readonly" value="{NMPROVIDER}"/>
+				<input type="hidden" name="alProvider" id="alProvider"  readonly="readonly" value="{NMPROVIDER}"/>
+				<input type="hidden" name="tgl_lahirbpjs" id="tglLahir"  readonly="readonly" value="{TGLLHRBPJS}"/>
+				<input type="hidden" name="no_rujukan" id="no_rujukan"  readonly="readonly" value="{NORUJUKAN}"/>
+				<input type="hidden" name="tgl_rujukan" id="tgl_rujukan"  readonly="readonly" value="{TGLRUJUKAN}"/>
+				<input type="hidden" name="jenis_pelayanan" id="jenis_pelayanan"  readonly="readonly" value="{JNSPELAYANAN}"/>
+				<input type="hidden" name="diagnosa_awal" id="diagnosa_awal"  readonly="readonly" value="{DAWAL}"/>
+				<textarea id="catatan" name="catatan_bpjs" style="display:none">{CATATATANBPJS}</textarea>
+				<input type="hidden" name="poli_tujuan" id="poli_tujuan"  readonly="readonly" value="{POLYTUJUAN}"/>
+				<input type="hidden" name="bypass" id="bypass" value="{BYPASS}" />
+				<div id="verifikasi_bpjs_show">{VERIF}</div>
 
+
+	    <fieldset class="hlf" id="jamin10">
+					<div>
+						<label class="float-fix">NO SEP
+						<input type="checkbox" style="cursor:pointer;margin-left:15px;" onclick="bpjs_sep_manual(this.checked);" {DIS_SEP_MANUAL}> manual
+						</label>
+						<input class="float" style="width: 70%;" name="no_sjp" type="text" id="no_sjp" value="{VNO_SJP}" readonly="readonly"  />
+						<input class="float append" type="button" name="bpjs_susulan" id="bpjs_susulan" value="SEP Susulan" onclick="bpjs_susulan_new();" style="display:none; font-size: 11px; padding: 6px 8px; padding-bottom: 5px; background: #F5F7FA" />
+					</div>
+				</fieldset>
+				<fieldset class="hlf" id="jamin11">
+					<div>
+						<label class="float-fix">Tanggal SEP</label>
+						<input class="float" style="width: 52%;" type="text" name="tgl_sep" id="tgl_sep" size="20" maxlength="10" readonly="readonly" value="{VTGLSEP}" />
+						<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_sep', 'dd-mm-y')"></span>
+						<input class="float append" type="button" id="bpjs" name="bpjs" value="Verifikasi BPJS" onclick="bpjs_popup();" style="display:; font-size: 11px; padding: 6px 8px; padding-bottom: 5px; background: #F5F7FA" />
+					</div>
+				</fieldset>
+	</div>
     <div class="padding-10 form-bg">
             <fieldset>
                 <fieldset class="thd">

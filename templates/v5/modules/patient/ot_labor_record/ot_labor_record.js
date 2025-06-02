@@ -76,6 +76,36 @@ var OTLabor = {
 			else alert('First select the checkbox');
     	});
 
+		    // modal radiotherapy
+    $(document).off('click', '#idModalRad').on('click', '#idModalRad', function(){
+      var pid = $(this).attr('data-pid'),
+          regpid = $(this).attr('data-regpid'),
+          regnum = $(this).attr('data-regnum'),
+          idorder = $(this).attr('data-idorder');
+
+          $("#myModal").modal({
+            remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rdt&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
+            backdrop: 'static', keyboard: false
+          });
+
+    });
+
+	   $(document).off('click', 'a#idModalRad2').on('click', 'a#idModalRad2', function(){
+      var pid = $(this).attr('data-pid'),
+          regpid = $(this).attr('data-regpid'),
+          regnum = $(this).attr('data-regnum'),
+          idorder = $(this).attr('data-idorder');
+
+           NewWindow('print.php?mod=radiotherapy_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+    });
+
+   //B: ESIGN
+    $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+    $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
+    $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
+    $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
+    //E: ESIGN
+
     	/* ORDER MODAL */
 		$(document).off('click', '#ORDER_OR_LABOR').on('click', '#ORDER_OR_LABOR', function ()
 		{
@@ -218,7 +248,7 @@ var OTLabor = {
 									if ( ! $.fn.DataTable.isDataTable( '#tblAll' ) )
 										OTLabor.setDatatableAll(data, type, '#tblAll');
 								}
-								if (type == 'rdt')
+								if (type == 'Rdt')
 								{
 									if ( ! $.fn.DataTable.isDataTable( '#tblRdt' ) )
 										OTLabor.setDatatableRdt(data, type, '#tblRdt');
@@ -690,15 +720,15 @@ var OTLabor = {
             tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'radiologi', 'data-esign-regpid': arr[3] });
 
 	      		if (arr[5]=='t') {
-              tplRender = tpl[0].outerHTML+' '+tpl2[0].outerHTML+' '+tpl3[0].outerHTML;
+              tplRender = tpl[0].outerHTML+' '+tpl2[0].outerHTML;
 
               if (esignStatus < 0) {
-                tplRender = tplEsignRequest[0].outerHTML + tplRender;
+                tplRender =  tplRender;
               } else if (esignStatus < 2) {
                 tplRender = tplEsignSign[0].outerHTML + tplRender;
                 tplRender = tplEsignCheckStatus[0].outerHTML + tplRender;
               } else {
-                tplRender = tplEsignDoc[0].outerHTML + tplRender;
+                tplRender =  tplRender;
               }
             }else{
               if(arr[5] == 't'){

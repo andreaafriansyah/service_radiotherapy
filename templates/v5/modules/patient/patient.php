@@ -93,7 +93,7 @@
       $is_gabung = $this->get_var('is_gabung');
 
       $is_query_doctor = true;
-      $arr_data_doctor = $arr_data_doctor_lab = $arr_data_doctor_rad = $arr_data_doctor_rehab = $arr_data_doctor_rehab_id = $arr_data_doctor_anas = array();
+      $arr_data_doctor = $arr_data_doctor_lab = $arr_data_doctor_rad = $arr_data_doctor_rehab = $arr_data_doctor_rehab_id = $arr_data_doctor_anas = $arr_data_doctor_rdt = array();
       $use_data_configs = true;
       $use_data_nurse = true;
 
@@ -131,7 +131,7 @@
       // paket pasien
       if($filename=='patient_order_form')
       {
-        $tpl->defineDynamicBlock(array('dyn_paket_procedure','dyn_paket_alat','dyn_paket_lab','dyn_paket_rad','dyn_paket_hemo'));
+        $tpl->defineDynamicBlock(array('dyn_paket_procedure','dyn_paket_alat','dyn_paket_lab','dyn_paket_rad','dyn_paket_hemo', 'dyn_paket_rdt' ));
       }
       elseif($filename=='patient_order_ot_labor_form')
       {
@@ -140,7 +140,7 @@
 
       $sql_paket = "SELECT b.paket_nama, a.ppid
                     FROM paket_pasien a
-                          JOIN paket_rawat b ON a.prid = b.prid
+                          JOIN paket_rawat b ON a.prid = b.prid AND b.is_paket_radiotherapy != 't'
                     WHERE a.regpid = ".$regpid."
                     ORDER BY a.ppid";
       $rs_paket = $base->dbquery($sql_paket);
@@ -216,7 +216,14 @@
           ));
           $tpl->parseConcatDynamic('dyn_paket_rad');
 
-         
+                     $tpl->assignDynamic('dyn_paket_rdt', array(
+            'VNAMAPAKET' => $rs_paket->fields['paket_nama'],
+            'PPID'       => $rs_paket->fields['ppid'],
+            'BPHID'      => 53,
+          ));
+          $tpl->parseConcatDynamic('dyn_paket_rdt');
+
+
 
           // hemo
           $tpl->assignDynamic('dyn_paket_hemo', array(
@@ -276,8 +283,8 @@
 
           $sql = "SELECT 	a.paket_nama,a.prid
 					  FROM paket_rawat a 
-			                  inner join paket_rawat_detail prd on a.prid = prd.prid and prd.bphid = 53
-				          WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+					  WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+					  AND a.is_paket_radiotherapy = 't'
 				          ORDER BY a.prid";
 		      $rs_pkt = $base->dbQuery($sql);
 		      $dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');
@@ -371,7 +378,14 @@
         $type = $this->get_var('type');
 
         $tpl->defineDynamicBlock('row_order');
-				$rs = $this->_getListOrder($base, $type, array($regpid, $rujukan_regpid));
+
+				$src = $this->get_var('src', '', 'txt');
+				if(method_exists($this, "_getData$src") && $src != '') {
+					$func = "_getData$src";
+					$rs = $this->$func($base, array($regpid, $rujukan_regpid), $this->Q);
+				} else {
+					$rs = $this->_getListOrder($base, $type, array($regpid, $rujukan_regpid));
+				}
 
         $tipe = "";
         if($rs->EOF)
@@ -577,7 +591,8 @@
       {
         $sConfigs = "SELECT confname, data 
                     FROM configs_rs c
-                    WHERE confname IN ('pid_doc_lab', 'pid_doc_lab_pa', 'pid_doc_rad', 'pid_doc_hem', 'pid_doc_fis', 'diskon_pada_input_tindakan', 'id_procedures_ranap', 'id_procedures_igd', 'reg_praktek_dr_before', 'reg_praktek_dr_after')";
+		    WHERE confname IN ('pid_doc_lab', 'pid_doc_lab_pa', 'pid_doc_rad', 'pid_doc_hem', 'pid_doc_fis', 'diskon_pada_input_tindakan', 'id_procedures_ranap', 'id_procedures_igd', 'reg_praktek_dr_before', 'reg_praktek_dr_after' 
+			, 'pid_doc_rdt')";
         $configSet = $base->db->Execute($sConfigs);
 
         while ( !$configSet->EOF )
@@ -613,7 +628,7 @@
             $arr_data_doctor_rad[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
 
             
-          if (in_array(189, $arr_doctor_did))
+          if (in_array(205, $arr_doctor_did))
             $arr_data_doctor_rdt[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
 
           if (in_array('rehab', $arr_doctor_dept_code) || in_array(10, $arr_doctor_did) ){
@@ -694,14 +709,14 @@
 
       $CBDOK_RAD .= '</select>';
 
-      $def_rad = $dataConfig['pid_doc_rdt'];
+      $def_rdt = $dataConfig['pid_doc_rdt'];
       $CBDOK_RDT = '<select name="rdt_tester_id" id="rdt_tester_id" class="input-sm"><option value=""></option>';
 
       if ($def_rdt != '')
       {
         if (array_key_exists($def_rdt, $arr_data_doctor_rdt))
         {
-          $CBDOK_rdt .= "<option value='$def_rdt' selected>".$arr_data_doctor_rdt[$def_rdt]."</option>";
+          $CBDOK_RDT .= "<option value='$def_rdt' selected>".$arr_data_doctor_rdt[$def_rdt]."</option>";
         }
       }
       else
@@ -1993,8 +2008,10 @@
       $pain_level = $this->get_var('pain_level','','txt');
       $entry_time = $this->get_var('entry_time','','txt');
       $entry_by = $this->S['userdata']->pid;
+			//$map_interpretation = $this->get_var('map_interpretation');
+      
 
-      if ($entry_time !== '') {
+			if ($entry_time !== '') {
         $entry_time = "'$entry_time'";
       } else {
         $entry_time = "current_timestamp";
@@ -3648,6 +3665,31 @@
 				default:
 					return $rs;
 			}
+		} /*}}}*/
+
+		function _getDataRealisasiProgramOK ($base, $regpids = array(0), $req, $return_type = null) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$in_regpid = implode(',', $regpids);
+
+			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+			$sql = "SELECT 0 AS id, MIN(b.ootid) AS id_order, a.realisasi_program_ok AS nama, FALSE AS utama, NULL AS dept
+				FROM or_order a
+				JOIN or_order_tdk b ON a.ooid = b.ooid
+				WHERE a.regpid IN ($in_regpid)
+				GROUP BY a.ooid
+				ORDER BY a.ooid";
+			$rs = $base->dbQuery($sql);
+			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+			switch ($return_type) {
+				case 'array':
+					return $rs->GetArray();
+					break;
+				default:
+					return $rs;
+			}
+			var_dump($rs);
 		} /*}}}*/
 
 	}

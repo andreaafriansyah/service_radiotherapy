@@ -14,7 +14,7 @@ function set_val(id, desc){
 	
 //	NewWindow('?mod=cancel_payment&regpid='+regpid+'&pid='+pid+'&bpid='+bpid+'&".MYSID."','kwitansi',700,220,'yes');
 
-window.location="?mod=radiotherapy_no_header&cmd=radiologi_cancel&romid="+id+"&desc="+desc+"&act_ref=cancel&regpid={REGPID}";
+window.location="?mod=radiotherapy_no_header&cmd=radiotherapy_order_cancel&romid="+id+"&desc="+desc+"&act_ref=cancel&regpid={REGPID}";
 	alert('kadieu jang'+id);
 
 }
@@ -32,7 +32,7 @@ window.location="?mod=radiotherapy_no_header&cmd=radiologi_cancel&romid="+id+"&d
   <table    >
     <tr> 
       <td colspan="2" align="center"  >{PERHATIAN},<br>
-        {AKSI INI AKAN MENGHAPUS DATA PESANAN RADIOLOGI DARI DATABASE}<br>
+        {AKSI INI AKAN MENGHAPUS DATA PESANAN RADIOTHERAPY DARI DATABASE}<br>
         <br>
         </td>
     </tr>

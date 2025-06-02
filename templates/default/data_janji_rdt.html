@@ -20,7 +20,7 @@
         {
             $.post("?mod=janji_rdt_nh&cmd=cancel_janji",{ppkid:pradid},function(data){
 
-                if(data==1)
+                if(data.trim() == '1')
                 {
                     alert('Perjanjian dan Paket Radioterapy Berhasil Dibatalkan');
                     window.location.reload();

@@ -1622,8 +1622,8 @@ class radiotherapy extends modules
                 $sqlorder = "INSERT INTO radiotherapy_order_for_backup SELECT *,{$pid},'now()', '{$desc}' FROM radio_therapy_order where rtomid=".$romid;
                 $ok_backuporder  = $base->dbQuery($sqlorder);
                 //end icep
-                $sql_delete_mst="DELETE FROM radio_therapy_order_mst WHERE romid='$romid'";
-				$sql_delete="DELETE FROM radio_therapy_order WHERE romid='$romid'";
+                $sql_delete_mst="DELETE FROM radio_therapy_order_mst WHERE rtomid='$romid'";
+				$sql_delete="DELETE FROM radio_therapy_order WHERE rtomid='$romid'";
        			$sql_delete_note="DELETE FROM note_patient WHERE romid='$romid'";
 				
   	  			$rss = $base->dbquery($sql_delete);
@@ -2102,7 +2102,7 @@ class radiotherapy extends modules
 			else
 			{
 				// untuk melihat tipe kunjungan pasien
-				$dept_nr = $rs->fields['current_dept_nr'];
+				$dept_nr = $rs->fields['current_dept_nr'] == '' ? '205' : $rs->fields['current_dept_nr'];
 				$tipe = $base->dbGetOne("SELECT dept_code FROM department WHERE did = '$dept_nr'");
 
 				if ($tipe == "ugd")
@@ -6448,7 +6448,7 @@ class radiotherapy extends modules
 
 		function sub_act_radiotherapy_search_order($base)/*{{{*/
 		{
-			if($this->S['userdata']->pid == 1) $base->db->debug = true;
+			//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$tpl = $base->_get_tpl('radiotherapy_list_order_search_result.html');
 
 			$is_excel = $this->get_var('is_excel');
@@ -6530,7 +6530,7 @@ class radiotherapy extends modules
       if ($regpid != '')
       {$addSQL .= " AND a.regpid = '{$regpid}'";}
       if ($romid != '')
-      {$addSQL .= " AND a.romid = {$romid}";}
+      {$addSQL .= " AND a.rtomid = {$romid}";}
       if ($name_real != '')
       {$addSQL .= " AND (LOWER(c.name_real) LIKE '%%{$name_real}%%' OR LOWER(b.nama_bebas) LIKE '%%{$name_real}%%')";}
     if (($stgl_order != '') and ($etgl_order != ''))

@@ -34,8 +34,7 @@ class janji_rdt extends patient
 
 	function sub_data_janji_rdt($base)
 	{
-		if ($this->S['userdata']->pid == 1)
-			$base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('data_janji_rdt.html');
 		$xls = $this->get_var('xls');
@@ -258,8 +257,7 @@ class janji_rdt extends patient
 
 	function sub_cancel_janji($base)/*{{{*/
 	{
-		$ppkid = $this->get_var('pppid');
-
+		$ppkid = $this->get_var('ppkid');
 
 		$sql = "DELETE FROM paket_pasien_perjanjian WHERE pppid = " . $ppkid;
 		$ok = $base->dbquery($sql);

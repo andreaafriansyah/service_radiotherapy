@@ -743,7 +743,15 @@ class Radiotherapy extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = "";
-		}
+		} elseif($rujukan == '4'){   //keinginan sendiri
+            		$ref_dr = "Faskes BPJS";
+            		$ref_name = "";
+            		$ref_ind_per = "";
+            		$ref_addr = "";
+            		$rdid = NULL;
+            		$ref_int_dr = "";
+        	}
+
 		//die("TESTTT".$test."<br>".$ref_dr."<br>RUJUKAN".$rujukan);
 		//print '<font color=red>Rujukan      : ' . $rujukan . '</font><br>';
 		//print '<font color=blue>Dokter Name : ' . $ref_name . '</font><br>';
@@ -831,6 +839,13 @@ class Radiotherapy extends Patient
 		$record['addr_zip_bebas'] = $this->get_var('addr_zip'); //add isal - 11 november 2020
 		$record['fgid'] = $this->get_var('fgid', 1); //add isal - 11 november 2020
 		$record['is_prioritas'] = $this->get_var('is_prioritas', 'f');
+		$record['dsid'] = NULL;
+		$record['peid'] = NULL;
+
+		$record['no_sep']= $this->get_var('no_sjp');
+		$record['tgl_sep']= ($this->get_var('no_sjp') != '' ) ? $this->get_var('tgl_sep').' '.date('H:i:s') : '' ;
+		$record['surat_rujukan'] = $this->get_var('surat_rujuk','f');
+
 
 		// set by kel
 		$is_admission = 0;
@@ -955,7 +970,17 @@ class Radiotherapy extends Patient
 
 		}
 
-	
+			$ifirm_bpjs     = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+		$arr_ifirm_bpjs     = explode(",",$ifirm_bpjs);
+		if (in_array($this->P['ifirm_id'],$arr_ifirm_bpjs)) {
+			//UPDATE VCLAIM 2.0 (03.12.2021)
+			// $this-> _add_for_bpjs($base,$this->P['pid'],$newregpid,$this->P['ifirm_id']);
+			loadclass('modules.webservice.vclaim');
+			$ws_bpjs = new vclaim($base,'_dummy');
+			$ws_bpjs->_add_for_bpjs($base,$this->P['pid'], $newregpid, $this->P['ifirm_id']);
+		}
+
+
 
 
 		if ($base->db->debug) {
@@ -1113,6 +1138,7 @@ class Radiotherapy extends Patient
 				$ok  = $base->dbQuery($sql_i);
 			}
 		}
+
 		if ($base->db->debug) {
 			$base->db->rollBackTrans();
 			die('END OF DEBUG');
