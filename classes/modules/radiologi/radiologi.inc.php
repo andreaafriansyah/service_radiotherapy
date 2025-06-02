@@ -5271,7 +5271,7 @@ class radiologi extends modules
 								COALESCE(e.class_name, '') || ' - ' || COALESCE(e.room_prefix, '') || ' ' || COALESCE(e.room_nr, '') || ' - ' || COALESCE(e.bed_prefix, '')
 							ELSE
 								get_department_name(c.current_dept_nr)
-							END) AS poliklinik,a.hasil,a.tipe_echo,a.no_foto
+							END) AS poliklinik,a.hasil,a.tipe_echo,a.no_foto, a.tgl_konfirm
 						FROM radiologi_order_mst a, regpatient c
 
 						LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid, person d,emp
@@ -5464,7 +5464,7 @@ class radiologi extends modules
 			'VTGL_IN'			=> substr($d->dbtstamp2stringlong($rs->fields['tgl_order']), 0, -3),
 			'VTGL_OUT'			=> substr($d->dbtstamp2stringlong($rs->fields['tgl_selesai']), 0, -3),
 			// 'VTGL_PERIKSA'		=> $language == 'en' ? $d->dbtstamp2string_short($rs->fields['tgl_order']) : $d->dbtstamp2stringlong($rs->fields['tgl_order']),
-			'VTGL_PERIKSA'			=> date('d-m-Y', strtotime($rs->fields['tgl_order'])),
+			'VTGL_PERIKSA'			=> date('d-m-Y', strtotime($rs->fields['tgl_konfirm'])),
 			'VPOLY'				=> $rs->fields['poliklinik'],
 			// 'VPOLY'				=> $nm_poli,
 			// 'VWARD'				=> $nm_hotel,
