@@ -7206,7 +7206,11 @@ class radiologi extends modules
 							  'Keinginan Sendiri'
 						 END 
 						 ) AS dokter_pengirim,d.jml_film as rsjml_film,e.jml_film as rojml_film,e.jenis_film as jenis_film
-						 ,(select i.ifirm_name from insurance_firm i where i.ifirm_id=b.ifirm_id) as penjamin
+						-- ,(select i.ifirm_name from insurance_firm i where i.ifirm_id=b.ifirm_id) as penjamin
+						 , (CASE 
+						 			WHEN b.ifirm_id IS NULL THEN 'UMUM' 
+									 ELSE	(select i.ifirm_name from insurance_firm i where i.ifirm_id=b.ifirm_id)
+						 		END) as penjamin
 						--,(select i.ifirm_name from insurance_firm i where i.ifirm_id=g.ifirm_id) as penjamin
 						, (g.amount+g.potongan) AS tagihan, a.status
 						 ,b.is_inpatient, get_room_name(b.current_bed_nr) room_ranap
