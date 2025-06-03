@@ -99,13 +99,6 @@ var OTLabor = {
            NewWindow('print.php?mod=radiotherapy_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
     });
 
-   //B: ESIGN
-    $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
-    $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
-    $(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
-    $(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
-    //E: ESIGN
-
     	/* ORDER MODAL */
 		$(document).off('click', '#ORDER_OR_LABOR').on('click', '#ORDER_OR_LABOR', function ()
 		{

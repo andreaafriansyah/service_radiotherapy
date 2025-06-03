@@ -42,6 +42,7 @@ class paket_rawat extends masterdata
 
 	function sub_daftar_paket_rawat($base)/*{{{*/
 	{
+		if($_SESSION['userdata']->pid==1) $base->db->debug=true;
 		$dp = new dateparse;
 		$row = $this->get_var('row');
 		$sub_paket = $this->get_var('sub_paket','f');
@@ -766,7 +767,7 @@ class paket_rawat extends masterdata
   //menampilkan form detail
   function sub_paket_detail($base) /*{{{*/
   {   
-    if($this->S['userdata']->pid==1) $base->db->debug = true;
+    //if($this->S['userdata']->pid==1) $base->db->debug = true;
 
   	$no_ttid = array(1,2,4,5,7,7.1,8,14.3,14.4,16,24,43, 53); // yang tidak membutuhkan tipe tarif
 
@@ -3059,7 +3060,8 @@ class paket_rawat extends masterdata
 		$sales_rs = $this->get_var('sales_rs');		
 		
 		$cost_drTot = $this->get_var('cost_drTot');		
-		$sales_rsTot = $this->get_var('sales_rsTot');	
+		$sales_rsTot = $this->get_var('sales_rsTot');
+		$cost_jpTot = $this->get_var('cost_jpTot');
 								
 		//transaction
 		$base->db->beginTrans();
@@ -3135,7 +3137,7 @@ class paket_rawat extends masterdata
 		}
 		
 		// update tarif paket				
-		$tarif = $cost_drTot + $sales_rsTot;
+		$tarif = $cost_drTot + $sales_rsTot + $cost_jpTot;
 		
 		$ptaid = $base->dbgetone("SELECT ptaid FROM paket_tarif WHERE fgid = ".$fgid." AND hcid = ".$hcid." AND prid = ".$prid);
 		

@@ -1,0 +1,426 @@
+<!-- start patient_hemodialisa_tindakan_dokter.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script language="JavaScript">
+
+$(document).ready(function()
+{
+    $("input#confirmed").click(function()
+    {
+
+    if(parseInt('{ADA_KONFIRM}') < 1){
+            alert('order belum di verifikasi UPJ atau Kasir, harap hubungin unit UPJ atau Kasir');
+            return false;
+        }
+	
+			if ( confirm("Apakah inputan dokter sudah lengkap ?") ) {
+				$(this).attr("disabled","disabled");				
+				$(this).val('Please Wait.');
+				
+        var location = $(this).parent().find("input#location").val();
+        window.location.replace(location);
+			}else{
+				return false;
+			}
+    }); 
+});
+
+$(document).ready(function()
+{
+
+		//B: init select2
+		$('[name="ptiid"], [name="doc_id"], [name="doc_id"], [name="doc_id_hemo2"], [name="doc_id_hemo3"], [name="doc_id2"]').select2({
+			dropdownPosition: 'below',
+		});
+		//E: init select2
+
+   /* $("input#del").click(function(event)
+    {   
+        var is_confirm = $(this).parent().find("input#is_confirmed").val();
+        if ((is_confirm == "yes") && ($(this).attr("checked") == true))
+        {
+            $(this).attr("checked", false);
+            var id = $(this).val();        
+            NewWindow("?mod=penata_rekening_frame&cmd=ganti_status&id=del_" + id, "ganti_status", 300, 200, "no");
+            event.preventDefault();
+        }
+    });
+     */
+
+    /* S : myTask : konfirmasi kedatangan penunjang */
+		$('#konfirm_datang').off('click').on('click', function(){
+			if(parseInt('{ADA_KONFIRM}') < 1){
+		        alert('order belum di verifikasi UPJ, harap hubungin unit UPJ');
+		        return false;
+		    }
+		    if ( confirm("Pasien telah datang untuk melakukan pemeriksaan ?") ) {
+		        $.ajax({
+		            url: "?mod=tindakan_radiotherapy",
+		            data: {action: 'konfirm_datang', rtomid: '{rtomid}', regpid: '{REGPID}'},
+		            dataType: 'JSON',
+		            success: function(ret) {
+		                if ( ret == 1 ) {
+		                    alert('Status kedatangan berhasil diupdate !');
+		                } else {
+		                    alert('Proses update status GAGAL !');
+		                }
+		                window.location.reload();
+		            }
+		        });
+		    }
+		});
+		/* E : myTask : konfirmasi kedatangan penunjang */
+});
+
+function set_val(val)
+{
+    $("input." + val).attr("checked", true);
+}
+
+
+function chkform_addform(frm)
+{
+	if ((!checkBlank(frm.did)||(!checkBlank(frm.ptiid))) || (!checkBlank(frm.pttid))) return false;
+	if (frm.ptiid.value == -1)
+	{
+		alert ('Anda Belum Memilih Nama Tindakan Medis ');
+		frm.ptiid.focus();
+		return false;
+	}
+	/*else if ((!frm.is_subspecialist[0].checked) && (!frm.is_subspecialist[1].checked) )
+  	{
+    	msgFilterErr('Harap memilih jenis tindakan.',frm.is_subspecialist[0]);
+    	return false;
+  	}*/
+	/*
+	else if (frm.doc_id.value == "")
+	{
+		frm.doc_id.focus();
+		frm.doc_id.style.backgroundColor = "wheat";
+		alert ('Pilih Terlebih Dahulu Nama Dokter atau Perawat yang melakukan Tindakan ');	
+		return false;		
+	}
+	*/
+	return true;
+	
+}
+
+function disable_form(frm)
+{		
+		alert('{Anda_Tidak_Bisa_Input_Data_Untuk_Registrasi_Pasien_yang_Lalu} !');
+		frm.Submit.disabled=true;
+		frm.Hapus.disabled=true;
+}
+function disable_form_confirm(frm)
+{		
+		alert('{ANDA_TIDAK_BISA_MENAMBAHKAN_TINDAKAN_MEDIS},\n {TAGIHAN_SUDAH_DIKONFIRMASI_OLEH_BAGIAN_KEUANGAN} \n {SILAHKAN_HUBUNGI_BAGIAN_KEUANGAN} !');
+		frm.Submit.disabled=true;
+		frm.Hapus.disabled=true;
+}
+
+function istub(f,r,p)
+{
+	f.vis_tub.value = 't';
+	alert('[FOC] & NON [FOC] ?');
+	f.submit();
+}
+
+/* S : myTask : konfirmasi kedatangan penunjang */
+function disable_input_before_confirm(frm)
+{		
+	frm.Submit.disabled=true;
+	frm.Hapus.disabled=true;
+	$('input[name^=metode], input[name^=result], input[name^=nnormal], input[type=checkbox]').prop('disabled',true);
+	$('input[type=submit]').hide();
+	alert('Belum mengkonfirmasi kedatangan pasien, silakan konfirmasi kedatangan pasien untuk melanjutkan proses.');
+}
+/* E : myTask : konfirmasi kedatangan penunjang */
+
+</script>
+
+<body {DISABLE}>
+{ERRMSG}
+
+<div class="popwrap">
+
+	<div class="popheader clear">
+		<form action="" class="forms clear">
+			<!-- s : myTask : konfirmasi kedatangan penunjang -->
+			<header>
+				Patient Info
+				<div style="float: right;">Konfirmasi Kedatangan : {konfirm_datang}</div>
+			</header>
+			<!-- e : myTask : konfirmasi kedatangan penunjang -->
+
+			<div class="padding-10 form-bg">
+				<fieldset class="fth">
+					<div>
+						<label>{{Patient}}</label>
+						<span>{NAME_REAL}</span>		
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{{DEPT}}</label>
+						<span>{NAME_UNIT}</span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{{M.R.}}</label>
+						<span>{NRM}</span>
+					</div>
+				</fieldset>
+				<fieldset class="fth">
+					<div>
+						<label>{{REG}}</label>
+						<span>{NOREG}</span>
+					</div>
+				</fieldset>
+			</div>
+		</form>
+	</div>
+
+	<form name="frm" id="frm" method="POST" action="?mod=tindakan_hemodialisa&cmd=del_tindakan&drtomid={drtomid}&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data" onSubmit="if(confirm('{Apakah_Anda_Yakin}'))return true;return false;" class="forms clear">
+		<input type="hidden" name="from" value="hemodialisa" />
+		<input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+		<input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+		<input type="hidden" value="{diagnosa_a}" name="diagnosa_a" />
+		<input type="hidden" value="{diagnosa_p}" name="diagnosa_p" />
+		<input type="hidden" value="{height_2}" name="height_2" />
+		<input type="hidden" value="{weight}" name="weight" />
+		<input type="hidden" value="{bmi}" name="bmi" />
+		<input type="hidden" value="{bp}" name="bp" />
+		<input type="hidden" value="{pr}" name="pr" />
+		<input type="hidden" value="{c_vr}" name="c_vr" />
+		<input type="hidden" value="{textarea_2}" name="textarea_2" />
+		<input type="hidden" name="vis_tub" />
+
+		<header>
+	        <div class="search-toggle">
+	            <a href="#" class="far fa-question-circle"></a>
+	        </div>
+	        {TITLE}
+	    </header>
+
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th rowspan="2" align="center">{TANGGAL}</th>
+					<th rowspan="2" align="center">{WAKTU}</th>
+					<th rowspan="2" align="center">{{SHIFT}}</th>
+					<th rowspan="2" align="center">{TINDAKAN}</th>
+					<th rowspan="2" align="center" width="50">{{RADIOTHERAPY KE}}</th>
+					<th rowspan="2" align="center" style="display: none;">{Tarif}</th>
+					<th colspan="2" align="center" style="display: none;">{Jasa_Medik}</th>
+					<th rowspan="2" align="center">DPJP</th>
+					<th rowspan="2" align="center" width="80">RTT</th>
+					<th rowspan="2" align="center">{NURSE}</th>
+					<th rowspan="2" align="center">{CLASS}</th>
+					<th rowspan="2" align="center">{CATATAN}</th>
+				    <!--	th rowspan="2" align="center">{MESIN}</th-->
+				  <!--  <th rowspan="2" align="center">{CATPER}</th>-->
+				    <th rowspan="2" align="center">{{INPUT BY}}</th>
+				    <th rowspan="2" align="center">{STATUS}</th>
+				    <th rowspan="2" align="center">{{Edit}}</th>
+					<th rowspan="2" align="center"></th>
+				</tr>
+				<tr>
+					<th width="58" align="center" style="display: none;">{Dokter}</th>
+					<th width="58" align="center" style="display: none;">{Rumah_Sakit}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{DATE}</td>
+					<td align="center">{TIME}</td>
+					<td align="center">{SHIFT}</td>
+					<td align="center">{ACT}</td>
+					<td align="center">{HEMO KE}</td>
+					<td align="center" style="display: none;">{VT}</td>
+					<td align="center" style="display: none;">{JDK}</td>
+					<td align="center" style="display: none;">{JRS}</td>
+					<td align="center">{VDOKTER}</td>
+					<td align="center">{VDOKTER_HEMO2}</td>
+					<td align="center">{DOK_K}</td>
+					<td align="center">{VKELAS}</td>
+					<td width="150">{NOTE}{TUB}</td>
+			        <!--td align="center">{IMG_MESIN}</td-->
+			      <!--  <td align="center">
+			        	<a href="#" onclick="window.open('{HREFCATPERNEW}', 'test', 'fullscreen=yes, scrollbars=yes');">
+			        		<img src="images/data_medis.gif" title="Catatan Perawatan" width="16" height="16" border="0" align="absmiddle" />
+			        	</a>
+			        </td>-->
+			        <td align="center">{VUSER}</td>
+			        <td align="center">{CONFM}</td>
+					<td align="center">{IMG_EDIT}</td>
+					<td align="center">
+						<input id="del" name="del[]" type="checkbox" value="{VDEL}" class="del_{VDEL}" {Disabled_t} {VDISPLAY1} />
+			            <input type="hidden" value="{ISCONFM}" name="is_confirmed" id="is_confirmed" />
+			        </td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+
+				<tr {VDISPLAY1}>
+					<td colspan="16" align="right">{HAPUS}</td>
+				</tr>
+			    <tr>
+			        <td colspan="16" class="label">
+				        <font color="red">
+				            Untuk Paket : <br>
+				            *) PAKET bukan TINDAKAN, karena memungkinkan pembelian paket tetapi tindakan dilakukan pada kunjungan berikutnya <br>
+				            *) lanjutkan tindakan ke 1 dan seterusnya, jika memang dilakukan tindakan
+				        </font>
+			        </td>
+				</tr>
+			</tbody>
+		</table>
+	</form>
+
+<form action="?mod=tindakan_hemodialisa&cmd=hemodialisa_act_lanjut_paket&drtomid={drtomid}&regpid={REGPID}&pid={PID}&{SID}" method="post" name="frmlanjut" {DISPLANJUTPAKET} class="forms">
+<table width="100%">
+    <tr>
+      <td colspan="4" class="pink"><strong>{DAFTARPAKET}</strong></td>
+    </tr>
+    <tr>
+      <th width="200">{TANGGAL}</th>
+      <th>{NAMAPAKET}</td>
+      <th>{LANJUTAN}</td>
+    <th>{AKSI}</td>    </tr>
+     <!-- BEGIN DYNAMIC BLOCK: rowlanjut -->
+    <tr>
+      <td align="center"><input type="text" id="mydate" name="mydate" value="{tgllanjut}" maxlength="10" size="10"><img width="16"  onclick="return showCalendar('mydate', 'dd-mm-y')" src="images/date_picker.gif"/> <input name="lljam" type="text" value="{VHH}" size="2" maxlength="2">:<input name="llmenit" type="text" value="{VMM}" size="2" maxlength="2"></td>
+        <td>{VPAKETHEMO}</td>
+        <td><label><input name="lanjutpaket" type="checkbox" value="{PTID}" checked /> {LANJUT} : {VJML}</label></td>
+        <td align="center">{VFUNGSILANJUT}</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: rowlanjut -->
+</table>   
+</form>
+
+<form method="post" class="forms clear" name="frm" action="?mod=tindakan_radiotherapy&cmd=add_tindakan&rtomid={rtomid}&regpid={REGPID}&pid={PID}" enctype="multipart/form-data" onSubmit="return chkform_addform(this);" {VDISPLAY1}>
+
+	<input type="hidden" name="doctor_id" value="{DOCTOR_ID}">
+	<input type="hidden" name="from" value="{FROM}">
+	<input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
+	<input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
+	<input type="hidden" value="{diagnosa_a}" name="diagnosa_a" />
+	<input type="hidden" value="{diagnosa_p}" name="diagnosa_p" />
+	<input type="hidden" value="{height_2}" name="height_2" />
+	<input type="hidden" value="{weight}" name="weight" />
+	<input type="hidden" value="{bmi}" name="bmi" />
+	<input type="hidden" value="{bp}" name="bp" />
+	<input type="hidden" value="{pr}" name="pr" />
+	<input type="hidden" value="{c_vr}" name="c_vr" />
+	<input type="hidden" value="{textarea_2}" name="textarea_2" />
+	<header>{TAMBAHTINDAKANBARU}</header>
+	<div class="padding-10 form-bg">
+		<fieldset class="fth">
+			<div id="#datesel">
+				<label class="float-fix">{TANGGAL}</label>
+				<select name="tgl" class="float" style="width: 20%;">{DATENOW}</select>
+				<select name="bln" class="float" style="width: 20%;">{MONTHNOW}</select>
+				<select name="thn" class="float" style="width: 20%;">{YEARNOW}</select>
+				<span class="float fas fa-clock prepend"></span>
+				<input name="waktu" value="{TIMENOW}" type="text" size="10" class="float" style="width: 20%;">	
+			</div>
+			<div style="display: flex;">
+				<div style="width: 80%; margin-left: 0px;">
+					<label>{DEPT}</label>
+					{VDEPT}
+				</div>
+				<div style="width: 20%;">
+					<label>{{Shift}}</label>
+					<select name="shift" id="shift">
+						<option value=""></option>
+						<option value="pagi" {VSELECTED_PAGI}>{{Pagi}}</option>
+						<option value="sore" {VSELECTED_SORE}>{{Sore}}</option>
+            <option value="malam" {VSELECTED_MALAM}>{{Malam}}</option>
+
+					</select>
+				</div>
+			</div>
+		</fieldset>
+		<fieldset class="fth">
+			<div>
+				<label>{TINDAKAN}</label>
+				{VTINDAK}
+					  
+			</div>
+			<style>
+				#classel select { width: 40%; float: left; }
+			</style>
+			<div id="classel">
+				<label class="float-fix">{TINDAK}</label>
+				<span class="float prepend text" style="width: 25%;">Tindakan Ke</span>
+				<input type="text" name="hemo_ke" class="float" style="width: 10%; margin-right: 2px;" value="{last_radiotherapy}">
+				<span class="float prepend text" style="width: 10%;">{CLASS}</span>
+				{VCLASS}
+			</div>
+		</fieldset>
+		<fieldset class="fth">
+			<div>
+				<label>DPJP</label>
+				{PIL_DOK}
+				<label>RTT</label>
+				{PIL_DOK3}
+			</div>
+		</fieldset>
+		<!-- <fieldset class="fth">
+			<div>
+				<label>Dokter HD 2</label>
+				{PIL_DOK4}
+				<label>Perawat</label>
+				{PIL_DOK2}
+			</div>
+		</fieldset> -->
+		<fieldset>
+			<div>
+				<label>{CATATAN}</label>
+				<textarea name="diagnosa" cols="35" rows="6"></textarea>
+			</div>
+		</fieldset>
+	</div>
+
+					<div style="display:none">
+						{IS_SUB} {SPLC}					</div>
+					<div style="display:none">
+						{TUB} {VTUB}					</div>
+  <footer>
+  	<div class="left">
+  		<!-- {OBAT} -->
+  		<input type="button" name="submit2" value="{TUTUP}" onClick="{VAR_G}" class="btn btn-default">
+  	</div>
+  	  <input type="submit" name="Submit" value="{SAVE}" class="btn btn-primary"> 
+  </footer>
+ 
+</form>
+
+<div class="listing" {VDISPLAY2}>
+<table width="100%">
+	<tr>
+		<td>{VMSG}</td>
+	</tr>
+</table>
+</div>
+
+</div>
+<!-- end patient_hemodialisa_tindakan_dokter.html -->

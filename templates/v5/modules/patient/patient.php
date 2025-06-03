@@ -160,8 +160,8 @@
 
           $sql = "SELECT 	a.paket_nama,a.prid
 				          FROM paket_rawat a 
-                  inner join paket_rawat_detail prd on a.prid = prd.prid and prd.bphid = 53
-				          WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+					  WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+						AND a.is_paket_radiotherapy = 't'
 				          ORDER BY a.prid";
 		      $rs_pkt = $base->dbQuery($sql);
 		      $dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');
@@ -235,8 +235,8 @@
 
                     $sql = "SELECT 	a.paket_nama,a.prid
 				          FROM paket_rawat a 
-                  inner join paket_rawat_detail prd on a.prid = prd.prid and prd.bphid = 53
-				          WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+					  WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+						and a.is_paket_radiotherapy = 't'
 				          ORDER BY a.prid";
 		      $rs_pkt = $base->dbQuery($sql);
 		      $dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');

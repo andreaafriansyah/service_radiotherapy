@@ -2721,13 +2721,16 @@
 
     function _insertOrderRdt($base, $regpid, $ifirm_id)
     {
-      //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+      if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
       $user         = $this->S['userdata']->pid;
       $regpid       = @intval($regpid);
 
-			$is_inpatient = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
-      $ifirm_id     = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+      $get_reg_data = $base->dbQuery("SELECT * FROM regpatient WHERE regpid = $regpid");
+
+			$is_inpatient = $get_reg_data->fields['is_inpatient'];
+      $ifirm_id     = $get_reg_data->fields['ifirm_id'];
+      $pid        = $get_reg_data->fields['pid'];      
 
       if ( !$regpid ) die('regpid kosong (radiotherapy) '.$regpid);
 
@@ -2795,23 +2798,27 @@
         
         for ( $i = 1; $i <= $qty; $i++ )
         {
+
+          $radiotherapy_ke = $this->get_radiotherapy_ke($base,$pid,$r->fields['data_id']);
+
           if($r->fields['doc_id'] == '')
           {
+          
             $sql = "INSERT INTO $table_ins_d(
                                   regpid, tgl_order, rtsid, hcid, modify_id, create_id
-                                  ,rtomid, is_cito, is_notread, ppid) 
+                                  ,rtomid, is_cito, is_notread, ppid, radiotherapy_ke) 
                             VALUES(
                                   '$regpid', '{$periode_date}', ".$r->fields['data_id'].", ".$hcid.", $user, $user
-                                  ,$rtomid, '$cito', '$is_notread', '$ppid')";
+                                  ,$rtomid, '$cito', '$is_notread', '$ppid', $radiotherapy_ke)";
           }
           else
           {
             $sql = "INSERT INTO $table_ins_d(
                                   regpid,tgl_order,tester_id,rsid,hcid,modify_id,create_id
-                                  ,rtomid,is_cito,is_notread, ppid)
+                                  ,rtomid,is_cito,is_notread, ppid, radiotherapy_ke )
                                 VALUES(
                                   '$regpid', '{$periode_date}', ".$r->fields['doc_id'].", ".$r->fields['data_id'].", ".$hcid.", $user, $user
-                                  ,$rtomid, '$cito', '$is_notread', '$ppid')";
+                                  ,$rtomid, '$cito', '$is_notread', '$ppid', $radiotherapy_ke)";
           }
 
           $ok = $base->dbQuery($sql);
@@ -2927,6 +2934,34 @@
       
       return true;
     }
+
+
+    function get_radiotherapy_ke($base, $pid, $rtsid) {
+    $sql = "WITH patient_orders AS (
+            SELECT rto.radiotherapy_ke, rto.is_closed
+            FROM radio_therapy_order rto
+            JOIN regpatient rp ON rto.regpid = rp.regpid
+            WHERE rp.pid = $pid
+              AND rto.rtsid = $rtsid
+        ),
+        last_order AS (
+            SELECT *
+            FROM patient_orders
+            ORDER BY radiotherapy_ke DESC
+            LIMIT 1
+        )
+        SELECT
+            CASE
+                WHEN last_order.is_closed = TRUE THEN 1
+                ELSE last_order.radiotherapy_ke + 1
+            END AS next_radiotherapy_ke
+        FROM last_order
+    ";
+
+    $result = $base->dbquery($sql);    
+    // Jika tidak ada order sebelumnya, maka mulai dari 1
+    return isset($result->fields['next_radiotherapy_ke']) ? (int)$result->fields['next_radiotherapy_ke'] : 1;
+}
 
     function _insertOrderPaketRdt($base, $regpid, $ifirm_id)
     {
@@ -5189,7 +5224,7 @@
 
     function sub_apiSaveOrderPaket($base){
 
-      //if($this->S['userdata']->pid==1)$base->db->debug = true;
+    //  if($this->S['userdata']->pid==1)$base->db->debug = true;
     	$base->db->beginTrans(); 
       $add_prid      = $this->get_var('add_prid');
       $tgl_perj_rad  = $this->get_var('tgl_perj_rad');
@@ -5270,7 +5305,7 @@
 				WHERE prid=".$add_prid." AND hcid=".$add_hcid." AND fgid= ".$fgid;
 		    $rs_tarif = $base->dbQuery($sql);
 		    $tarif = $rs_tarif->fields['tarif'];
-				
+
 		    if($tarif == '' || $tarif == 0)
 		    {
 			    die("<script language='javascript'>
@@ -5481,23 +5516,26 @@
 						{
 							for ( $i = 1; $i <= $qtys[$v]; $i++ )
 							{
+
+                $radiotherapy_ke = $this->get_radiotherapy_ke($base,$pid,$v);
+
 								if($tester_id=='')
 								{
 									$sql = "INSERT INTO $table_ins_d(
 																				regpid, tgl_order, rtsid, hcid, modify_id, create_id
-																				,rtomid, is_cito, is_notread, ppid) 
+																				,rtomid, is_cito, is_notread, ppid, radiotherapy_ke) 
 																	VALUES(
 																				'$regpid_parent', '{$tgl_o}', '$v', ".$class_arr[0].", $create_id, $create_id
-																				,$romid, '{$cito}', '$is_notread', $ppid)";
+																				,$romid, '{$cito}', '$is_notread', $ppid, $radiotherapy_ke)";
 								}
 								else
 								{
 									$sql = "INSERT INTO $table_ins_d(
 																				regpid,tgl_order,tester_id,rtsid,hcid,modify_id,create_id
-																				,rtomid,is_cito,is_notread, ppid)
+																				,rtomid,is_cito,is_notread, ppid, radiotherapy_ke)
 																			VALUES(
 																				'$regpid_parent', '{$tgl_o}', $tester_id, '$v', ".$class_arr[0].", $create_id, $create_id
-																				,$romid, '{$cito}', '$is_notread', $ppid)";
+																				,$romid, '{$cito}', '$is_notread', $ppid, $radiotherapy_ke)";
 								}
 
 								if($ok) $ok = $base->db->Execute($sql);

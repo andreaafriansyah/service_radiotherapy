@@ -6,7 +6,7 @@
 <part type="graphical" name="radiotherapy" sub="menu_radiotherapy" />
 </top>
 <mid>
-<part type="graphical" name="radiotherapy" sub="radiotherapy_list_order" />
+<part type="graphical" name="radiotherapy" sub="list_order_radiotherapy" />
 </mid>
 <low>
 <part type="graphical" name="blank" sub="blank" />

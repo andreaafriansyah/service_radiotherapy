@@ -184,7 +184,7 @@ class janji_rdt extends patient
 
 
 
-			$sql_detail = "SELECT pr.prid, item_text FROM paket_rawat_detail pr  WHERE prid = " . $rs->fields['prid'];
+			$sql_detail = "SELECT distinct(pr.prid) as prid  , item_text FROM paket_rawat_detail pr  WHERE prid = " . $rs->fields['prid'];
 			$rd = $base->dbquery($sql_detail);
 
 			$param_rdt = "";

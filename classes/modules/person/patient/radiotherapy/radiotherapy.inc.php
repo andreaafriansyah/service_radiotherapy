@@ -977,7 +977,7 @@ class Radiotherapy extends Patient
 			// $this-> _add_for_bpjs($base,$this->P['pid'],$newregpid,$this->P['ifirm_id']);
 			loadclass('modules.webservice.vclaim');
 			$ws_bpjs = new vclaim($base,'_dummy');
-			$ws_bpjs->_add_for_bpjs($base,$this->P['pid'], $newregpid, $this->P['ifirm_id']);
+			$ws_bpjs->_add_for_bpjs($base,$this->P['pid'], $regpid, $this->P['ifirm_id']);
 		}
 
 
