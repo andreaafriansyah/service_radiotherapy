@@ -37540,6 +37540,9 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 						ELSE nn.assesment
 					END) AS assesment,
 					STRING_AGG(DISTINCT xc.nama_barang, E'\n') AS terapi
+					, STRING_AGG(DISTINCT CASE WHEN xa.type_data = '1' THEN xc.nama_barang ELSE NULL END, E'\n') AS terapi_udd
+					, STRING_AGG(DISTINCT CASE WHEN xa.jns_resep = '1' THEN xc.nama_barang ELSE NULL END, E'\n') AS terapi_baru
+
 				FROM (
 					--- SQL 1
 					{$sql1}
@@ -37553,8 +37556,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				LEFT JOIN kunjungan_dokter ma ON ma.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND ma.status IS NULL AND mm.kdid < ma.kdid
 				LEFT JOIN ops_diagnosa nn ON nn.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND nn.is_perawat IS FALSE
 				LEFT JOIN ops_diagnosa na ON na.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND na.is_perawat IS FALSE AND nn.odid < na.odid
-				LEFT JOIN transaksi_daily xa ON bbb.regpid = xa.noreg 
-				--AND xa.type_data = '1'
+				LEFT JOIN transaksi_daily xa ON bbb.regpid = xa.noreg AND xa.type_data IN ('1', '3')
 				LEFT JOIN transaksi xb ON xa.kode_trans = xb.kode_trans_daily
 				LEFT JOIN transaksi_d xc ON xb.kode_trans = xc.kode_trans
 				GROUP BY bbb.pid, bbb.regpid, bbb.ifirm_id, bbb.mrn, bbb.room_prefix, bbb.nama_pasien,
@@ -37696,6 +37698,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					'VTOTAL_BILLING'=> $this->format_money($base, $rs->fields['total_billing'], false, 0),
 					'VSISA_PLAFON' 	=> ($sisa_plafon) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
 					'VPLAFON' => $this->format_money($base, $inacbg, false, 0),
+					'VUDD'       => nl2br($rs->fields['terapi_udd']),
+					'VTERAPI_BARU'       => nl2br($rs->fields['terapi_baru']),
 				));
 
 				$tpl->parseConcatDynamic('row');
