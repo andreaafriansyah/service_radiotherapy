@@ -7245,7 +7245,7 @@ print_r($response);
     //  e : edit icd
     function sub_detail_eclaim_popup($base)
     {
-      //  if($this->S['userdata']->pid == 1) $base->db->debug =true;
+        //if($this->S['userdata']->pid == 1) $base->db->debug =true;
 
         //kalo session login'a habis
         //login ulang dulu, biar ga error nyari NIK'a
@@ -7396,7 +7396,8 @@ print_r($response);
                             if($value != ''){
                               $ada_and = 1;
                               if(($bphid == 16 || $bphid == 29 || $bphid == 30 || $bphid == 40) && strlen($value) > 1){
-                                //B: Hardcode rubah id karena id na text :D
+				//B: Hardcode rubah id karena id na text :D	
+
                                 $value = substr($value, 0, -1);
                                 $value = str_replace("QAZ", "(", $value);
                                 $value = str_replace("WSX", ")", $value);
@@ -7411,6 +7412,7 @@ print_r($response);
                                 //E: Hardcode rubah id karena id na text :D
                               }
 
+
                               if($value == 't'){
                                 $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." IS TRUE ";
                               }elseif($value == 'f'){
@@ -7419,8 +7421,8 @@ print_r($response);
                                 $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." = ".$bphid;
                               }elseif($value == 'not_self'){
                                 $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." <> ".$bphid;
-                              }else{
-                                $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." IN (".substr($value, 0, -1).") ";
+                              }else{	
+				$addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." IN (".substr($value, 0, -1).") ";
                               }
                             }
                           }
@@ -15183,8 +15185,8 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
           $addsql .= " AND LOWER(a.tdkname) LIKE LOWER('%".$key."%')";
         }
 
-        $addsel .= " ,b.ptlsid as id";
-        $addgroup .= " ,b.ptlsid";
+        $addsel .= " ,a.ptiid as id";
+        $addgroup .= " ,a.ptiid";
 
         if($did != -1){
           $addsql .= " AND c.did = ".$did;
@@ -15607,13 +15609,13 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
       //Tindakan
       if($val == 3){
         if($val_id){
-          $addsql = " AND b.ptlsid IN ($val_id) ";
+          $addsql = " AND a.ptiid IN ($val_id) ";
         }else{
           $addsql = " AND 1=2 ";
         }
 
-        $addsel .= " ,b.ptlsid as id";
-        $addgroup .= " ,b.ptlsid";
+        $addsel .= " ,a.ptiid as id";
+        $addgroup .= " ,a.ptiid";
 
         $txt_no = 'TDK CODE';
 
@@ -15844,7 +15846,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
     function sub_detail_billing($base)
     {
-      // $base->db->debug = true;
+      //$base->db->debug = true;
       $tpl = $base->_get_tpl('eklaim/detail_billing_bpjs.html'); // eklaim_separation
       $tpl->defineDynamicBlock('row');
 
