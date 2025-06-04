@@ -1178,7 +1178,7 @@
 
         'for'                       			=> $this->get_var('for'),
         'idx'                       			=> $this->get_var('idx'),
-
+        'hide_rdt_pnj'                => $from == 'medical_support' ? 'style="display:none;"' : '', 
 				'CBPER_TDK'			  => $CBPER_TDK,
 
         // 'gcs'                             => $gcs, // new layout tidak perlu
