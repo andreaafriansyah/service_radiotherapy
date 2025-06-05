@@ -37537,7 +37537,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 						WHEN (mm.tgl_kunjungan IS NOT NULL AND mm.tgl_kunjungan > nn.diag_date) OR nn.diag_date IS NULL
 							THEN mm.assesment
 						ELSE nn.assesment
-					END) AS assesment,
+					END) AS assesment
 				FROM (
 					--- SQL 1
 					{$sql1}
