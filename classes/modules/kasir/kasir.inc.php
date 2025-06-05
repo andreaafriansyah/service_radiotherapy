@@ -3130,36 +3130,45 @@ if ($this->S['userdata']->pid == 1) {
          if ($check=='t') die("Tanggal Payment tidak boleh lebih kecil dari tanggal registrasi");
          //check bill dan payment
          // if (($ubahbill == 'yes')  && ($tgl_bill != ''))
-         if ($tgl_bill != '')
+	if ($tgl_bill != '')
          {
            $tgcheck = $tgl_bill;
            #$sql = "SELECT DATE('$tgl_pay') <= DATE('$tgl_bill')";
            $sql = "SELECT '$tgl_pay' <= '$tgl_bill'";
            $check = $base->dbGetOne($sql);
            if ($check=='t') die("Tanggal Payment tidak boleh lebih kecil dari tanggal bill");
- 
+
            $sql_ar   = "SELECT '$tgl_pay'>=(SELECT min(to_char(c.create_time,'YYYY-MM-DD hh24:mi:ss'))
                    FROM regpatient a,bill_patient_row b,gl_ar_ap_jo c
                    where a.regpid = b.regpid AND b.bpid= c.bpid AND a.regpid = $regpid)";
            $check_ar = $base->dbGetone($sql_ar);
            if ($check_ar=='t') die("Tanggal Payment tidak boleh lebih besar dari tanggal pengakuan AR");
          }
- 
+
          # $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid)";
          # $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id IN (SELECT d.bpayid FROM bill_patient_payment d WHERE d.bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid) )";
          # $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id IN (SELECT f.bpayid FROM bill_patient_payment f WHERE f.bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid))) ";
-         $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid = $bpayid";
-         $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id = $bpayid";
-         $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id = $bpayid) ";
- 
+
+         $bpayid_new = $base->dbGetOne("SELECT STRING_AGG(bpayid::text, ', ') AS bpayid FROM  bill_patient_payment WHERE bpid = $bpid");
+
+         $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpayid_new)";
+         $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id IN ($bpayid_new)";
+         $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id IN ($bpayid_new)) ";
+
          //if($this->S['userdata']->pid==1){
-                 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid = $bpayid");
-                 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpayid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',2)");
-         //}
- 
+         $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpayid)");
+
+         $bpayids = explode(",", $bpayid_new); // Ubah string ke array
+
+         foreach ($bpayids as $bpyid) {
+                $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',2)");
+        }
+        //}
+
          //
        }
- 
+
+
        if ($rs->fields['tipe']=='RAWAT INAP')
        {
          //update hotelbed, patient_bed_usage
