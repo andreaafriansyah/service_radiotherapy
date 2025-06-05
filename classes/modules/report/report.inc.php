@@ -37531,7 +37531,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 							LIMIT 1)
 						ELSE 0
 					END) AS total_billing
-				  , ARRAY_TO_STRING(ARRAY_AGG(DISTINCT '- ' || ii.kode || ' ' || ii.nama), E'\n') AS icd10
+					, ARRAY_TO_STRING(ARRAY_AGG('- '||ii.kode||' '||ii.nama), E'\n') AS icd10
 					, ARRAY_TO_STRING(ARRAY_AGG('- '||jj.kode||' '||jj.nama), E'\n') AS icd10_casemix
 					, (CASE
 						WHEN (mm.tgl_kunjungan IS NOT NULL AND mm.tgl_kunjungan > nn.diag_date) OR nn.diag_date IS NULL
@@ -37594,8 +37594,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$curr_room = $rs->fields['room_prefix'];
 				$response_bpjs = json_decode($rs->fields['response_bpjs'], true);
 				$hak_kelas = strtoupper($response_bpjs['sep_vclaim_2.0']['peserta']['hakKelas']);
-				$el_subtotal = ($last_room != '') ? '<tr><td colspan="21" class="label" align="right"><b>Total '.$last_room.': '.$no.' Pasien</b></td></tr>': '';
-				$vroom = ($curr_room !== $last_room) ? '<tr><td class="label" colspan="21"><b>Unit: '.$curr_room.'</b></td></tr>' : '';
+				$el_subtotal = ($last_room != '') ? '<tr><td colspan="17" class="label" align="right"><b>Total '.$last_room.': '.$no.' Pasien</b></td></tr>': '';
+				$vroom = ($curr_room !== $last_room) ? '<tr><td class="label" colspan="17"><b>Unit: '.$curr_room.'</b></td></tr>' : '';
 				$tpl->assignDynamic('row', array(
 					'VROOM' => ($curr_room !== $last_room) ? $el_subtotal.$vroom : '',
 				));
@@ -37690,9 +37690,6 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					'VCOVER_CLASS' 	=> $rs->fields['nama_kelas_jaminan'],
 					'VTOTAL_BILLING'=> $this->format_money($base, $rs->fields['total_billing'], false, 0),
 					'VSISA_PLAFON' 	=> ($sisa_plafon) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
-					'VPLAFON' => $this->format_money($base, $inacbg, false, 0),
-					'VUDD'       => nl2br($rs->fields['terapi_udd']),
-					'VTERAPI_BARU'       => nl2br($rs->fields['terapi_baru']),
 				));
 
 				$tpl->parseConcatDynamic('row');
@@ -37701,7 +37698,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			}
 
 			$tpl->assign(array(
-				'ROW_END' => $el_subtotal.'<tr><td colspan="21" class="label" align="right"><b>Total Seluruh Ruangan: '.$rs->RecordCount().' Pasien</b></td></tr>',
+				'ROW_END' => $el_subtotal.'<tr><td colspan="17" class="label" align="right"><b>Total Seluruh Ruangan: '.$rs->RecordCount().' Pasien</b></td></tr>',
 			));
 
 			$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
