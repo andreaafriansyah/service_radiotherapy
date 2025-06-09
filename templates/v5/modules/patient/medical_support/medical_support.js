@@ -383,6 +383,11 @@ var MedicalSupport = {
     	
     });	
 
+    $(document).off('change', '.checkbox-dataSiteLab').on('change', '.checkbox-dataSiteLab', function(){
+	$('.arsip').attr('data-arsip','regpid');
+	$('#myTab1 #tabLab a').trigger('click');
+    });
+
     $(document).off('click', '.arsip_rad').on('click', '.arsip_rad', function(){    	
     	// var tb = MedicalSupport.dtRad.DataTable();
     	var arsip = $(this).attr('data-arsip');
@@ -1343,7 +1348,7 @@ var MedicalSupport = {
 	getList: function(type, param='') {		
 		$.ajax({
 			url			: _PATH+'/modules/patient/medical_support',
-			data 		: {cmd:'apiGetResultPatient', type:type, pid:_PID, regpid: _REGPID, regnum:_REGNUM, param:param, JWT:_JWT},
+			data 		: {cmd:'apiGetResultPatient', type:type, pid:_PID, regpid: _REGPID, regnum:_REGNUM, param:param, site: $('#'+type+' input[name="checkbox-dataSite"]:checked').val(), JWT:_JWT},
 			type 		: 'GET', // typena bisana GET uy ga bisa POST
 			dataType: 'JSON',
 			beforeSend: function() {
@@ -1461,7 +1466,7 @@ var MedicalSupport = {
 		console.log('test : ' + type);
 		$.ajax({
 			url			: _PATH+'/modules/patient/medical_support',
-			data 		: {cmd:'apiGetResultPatient', type:type, pid:_PID, regpid: _REGPID, regnum:_REGNUM, param:param, JWT:_JWT},
+			data 		: {cmd:'apiGetResultPatient', type:type, pid:_PID, regpid: _REGPID, regnum:_REGNUM, param:param, site: $('#'+type+' input[name="checkbox-dataSite"]:checked').val(), JWT:_JWT},
 			dataType	: 'JSON',
 			type 			: 'GET',
 			beforeSend: function() {
@@ -1824,8 +1829,24 @@ var MedicalSupport = {
 	      	"targets": [ 1 ],
           "createdCell":  function (td, cellData, rowData, row, col) {
           	$(td).attr('data-idtab', 'Lab'); 
-        	}
+        	},
+			"render": {
+                                display: function (data, type, row) {
+                                        return '';
+                                },
+                                sort: function (data, type, row) {
+                                        return row[1];
+                                }
+                        }
 	      },
+		{
+                        "targets": [2],
+                        "render": function( data, type, row, meta ){
+				var arrAttr = row[12];
+				var arr = arrAttr.split('|');
+				return data+'<br><b>'+arr[0]+'</b>';
+			}
+                },
 				{
 	      	"render": function( data, type, row, meta ) {	      		
 	      		//return tplDel.innerHTML.trim();
@@ -1881,7 +1902,13 @@ var MedicalSupport = {
               }
             }
 
-            return '<div class="flex-center">'+tplRender+'</div>';
+			var arrSite = row[12];
+                        var arrS = arrSite.split('|');
+			if(arrS[1] == '1'){ // Jika site lain
+				return '';
+			}else{
+		            	return '<div class="flex-center">'+tplRender+'</div>';
+			}
 	      	}, 
 	      	"targets": [12] 
 	      },
@@ -1899,7 +1926,13 @@ var MedicalSupport = {
                                         if(arr[5] == 't'){
                                                 return row[8]
                                         }else{
-                                                return 'Belum Dikonfirmasi';
+						var arrSite = row[12];
+						var arrS = arrSite.split('|');
+						if(arrS[1] == '1'){ // Jika site lain
+							return row[8]
+						}else{
+                                                	return 'Belum Dikonfirmasi';
+						}
                                         }
                                 }
 
@@ -1910,7 +1943,7 @@ var MedicalSupport = {
 
 
 	    ],
-
+		order: [[1, 'desc']],
 		});
 	},
 
