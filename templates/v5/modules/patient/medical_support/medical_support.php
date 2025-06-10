@@ -818,6 +818,21 @@
       $regnum = $this->get_var('regnum');
       $param = $this->get_var('param','regpid');
 
+      $site = $this->get_var('site','','txt');
+      $rs_name = $base->dbGetOne("select data from configs where confname='company_name_sort'");
+      if($site == 'allSite'){
+	    $pid_primary = $base->dbGetOne("SELECT coalesce(primary_pid,0) as primary_pid FROM person WHERE pid = ".$pid);
+	    $site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+
+	    LoadClass('modules.konsolidasi');
+	    $console = new konsolidasi($base);
+	    $console->Q['pid'] = $pid_primary;
+	    $console->Q['site_initial'] = $site_initial;
+
+	    $dataLabPatient = $console->sub_searchDataLab($base);
+	    $returnConsole = json_decode($dataLabPatient, true);
+      }
+
       if($param=='regpid' || $param=='reload') $addsql = " AND b.regpid=?";
       elseif($param=='all') $addsql = " AND b.pid=?";
 
@@ -937,7 +952,7 @@
           // $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid,
           // '',
           $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish,
-          '',
+          strtotime($rs->fields['order_date']),
           date('d F Y H:i',strtotime($rs->fields['order_date'])),
           ($rs->fields['sampling_date'])?date('d F Y H:i',strtotime($rs->fields['sampling_date'])):'',
           $rs->fields['regnum'],
@@ -949,11 +964,57 @@
 	  			$rs->fields['nama_confirm'],
 					($rs->fields['confirm_by']) ?  date('d F Y H:i',strtotime($rs->fields['confirm_date']))."<br><b> By : ".$rs->fields['confirm_by']."</b>" : '',
           $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
-          '',
+          $rs_name.'|0',
           $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
         );
 
         $rs->moveNext();
+      }
+
+      if((!isset($returnConsole['error']) || $returnConsole['error'] == '') && $site == 'allSite'){
+        //$this->myprint_r($returnConsole);
+      	$dataLab = $returnConsole['response']['data'];
+	foreach($dataLab as $k => $v){
+	        if ($v['is_finished']) {
+	          $finish = 't';
+	        }else{
+	          $finish = 'f';
+	        }
+
+	        if ($v['is_valid']) {
+	          $status_valid = 't';
+	        }else{
+	          $status_valid = 'f';
+		}
+		$list_test = '';
+		if($v['lpname'] != ''){
+			$list_lpname = json_decode($v['lpname'],true);
+			if(@intval(count($list_lpname)) > 0){
+				$list_test .= "<ul style='list-style-type: square;'>";
+				foreach($list_lpname as $kk => $vv){
+					$list_test .= "<li>".$vv['lpname']."</li>";
+				}
+				$list_test .= "</ul>";
+			}
+		}
+		$no_order = $v['type_rawat'].'-LAB#' . $this->get_admit_key($v['locid']);
+		$data[] = array(
+			$v['locid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Lab|'.$status_valid.'|'.$finish,
+			strtotime($v['order_date']),
+          		date('d F Y H:i',strtotime($v['order_date'])),
+			($v['sampling_date'])?date('d F Y H:i',strtotime($v['sampling_date'])):'',
+			$v['regnum'],
+			$no_order,
+			$v['nama_dokter'],
+			$v['usercreate'],
+			$list_test,
+			$v['nama_confirm'],
+			($v['confirm_by']) ? date('d F Y H:i',strtotime($v['confirm_date']))."<br><b> By : ".$v['confirm_by']."</b>" : '',
+			$e_s->status_req_disp[$v['esign_status']] ?: '-',
+			$v['source'].'|1',
+			$v['esign_status'].'|'.$v['tester_id'].'|'.$v['data_signer'],
+		);
+	}
       }
 
       header('Content-Type: application/json');
