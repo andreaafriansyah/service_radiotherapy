@@ -1583,15 +1583,31 @@ function sub_print_SOAP($base)/*{{{*/
 		{
 			$this->Q[$k] = rtrim(strtolower($this->Q[$k]));
 		}
+
+		$is_pid = $this->get_var('is_pid','','txt');
+		$is_pid_pusat = $this->get_var('is_pid_pusat','','txt');
+		$is_old_pid = $this->get_var('is_old_pid','','txt');
+		$is_nik = $this->get_var('is_nik','','txt');
+		$is_nama = $this->get_var('is_nama','','txt');
 		
-		if(is_numeric(str_replace('-','',$keyw))){
-			$def_pid = (int)str_replace('-','',$keyw);
-			if(strlen((int)str_replace('-','',$keyw)) > 14){
-				$def_pid = '';
-				$def_nik = (int)str_replace('-','',$keyw);
+		if($is_pid == 't' && $is_nama == 't'){
+			if(is_numeric(str_replace('-','',$keyw))){
+				$def_pid = (int)str_replace('-','',$keyw);
+			}else{
+				$def_nama = $keyw;
 			}
 		}else{
-			$def_nama = $keyw;
+			if (in_array('t', [$is_pid, $is_pid_pusat])) {
+				$def_pid = $keyw;
+			}
+		
+			if ($is_nama == 't') {
+				$def_nama = $keyw;
+			}
+		
+			if ($is_nik == 't') {
+				$def_nik = $keyw;
+			}
 		}
 
 		$pid 		= $this->get_var('pid',$def_pid,'txt');
@@ -1657,12 +1673,13 @@ function sub_print_SOAP($base)/*{{{*/
 			$console->Q['from'] = 'old_patient';
 		}
 
-		if($digit_keyword == 16){
+		if($is_nik == 't'){
 			$nik = $keyw;
-		}elseif($digit_keyword >= $digit_rm_konsol){
+		}elseif($is_pid_pusat == 't'){
 			$console->Q['pid_primary'] = $keyw == '' ? $pid : $keyw;
 		}else{
-			$console->Q['pid_site'] = (int)$keyw == '' ? $pid : (int)$keyw;
+			$console->Q['pid_site'] = $def_pid == '0' || $def_pid == 0 ? '' : $def_pid;
+			// $console->Q['pid_site'] = (int)$keyw == '' ? $pid : (int)$keyw;
 		}
 		$console->Q['nik'] = $nik;
 		$console->Q['nama'] = $keyword1;
@@ -2429,16 +2446,32 @@ WHERE A.did=0";
 	$dp = new dateparse;
 
 	$keyw = $this->get_var('keyword','','txt'); //ini hasil inputan dari cari top bar
-	if(is_numeric(str_replace('-','',$keyw))){
-		$def_pid = (int)str_replace('-','',$keyw);
-		if(strlen((int)str_replace('-','',$keyw)) > 14){
-			$def_pid = '';
-			$def_nik = (int)str_replace('-','',$keyw);
+
+	$is_pid = $this->get_var('is_pid','','txt');
+	$is_pid_pusat = $this->get_var('is_pid_pusat','','txt');
+	$is_old_pid = $this->get_var('is_old_pid','','txt');
+	$is_nik = $this->get_var('is_nik','','txt');
+	$is_nama = $this->get_var('is_nama','','txt');
+
+	if($is_pid == 't' && $is_nama == 't'){
+		if(is_numeric(str_replace('-','',$keyw))){
+			$def_pid = (int)str_replace('-','',$keyw);
+		}else{
+			$def_nama = $keyw;
 		}
 	}else{
-		$def_nama = $keyw;
+		if (in_array('t', [$is_pid, $is_pid_pusat])) {
+			$def_pid = $keyw;
+		}
+	
+		if ($is_nama == 't') {
+			$def_nama = $keyw;
+		}
+	
+		if ($is_nik == 't') {
+			$def_nik = $keyw;
+		}
 	}
-
 	
     $tpl->assign(array(
           'AHREF'   => '?' . MYSID,

@@ -1443,194 +1443,201 @@ function rmv(x){
                 let dataPatient = results.response.data
 
                 if(code == 200) {
-                    if (dataPatient.length > 0) {
+                    if ( results && Array.isArray(results.response.data) && results.response.data.length > 0 && results.response.data[0].hasOwnProperty('message')) {
+                        $("#loading").hide();
                         $("#tblConsole").show();
                         $("#resultConsole").html('');
-                        let html = ''
-                        
-                        for (var i = 0; i < dataPatient.length; i++) {
-                            const encodedData = JSON.stringify(dataPatient[i]);
-
-                            const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-
-                            let tgl = new Date(dataPatient[i].date_birth);
-                            let formattedDate = `${tgl.getDate()} ${bulan[tgl.getMonth()]} ${tgl.getFullYear()}`;
-
-                            const sources = dataPatient[i].source;
-                            const site_initial = '{site_initial}';
-
-                            let hasPusat = false;
-                            let hasThisSite = false;
-
-                            let rm_site = '';
-                            let rm_site_formated = '-';
-
-                            for (const s of sources) {
-                                if (s.site === 'PUSAT') {
-                                    hasPusat = true;
-                                    break;
-                                }
-                            }
-                            
-                            for (const s of sources) {
-                                if (s.site_initial === site_initial && s.pid_site !== 'Belum Terdaftar') {
-                                    hasThisSite = true;
-                                    rm_site = parseInt(s.pid_site.replace(/-/g, ''));
-                                    rm_site_formated = s.pid_site;
-                                    break;
-                                }
-                            }
-
-                            let rm_pusat = '';
-                            let rm_pusat_formated = '-';
-                            if (hasPusat) {
-                                rm_pusat = dataPatient[i].pid;
-                                rm_pusat_formated = dataPatient[i].no_rm;
-                            }
-
-                            let alamatPatient = dataPatient[i].addr_str1
-                            if(!alamatPatient || alamatPatient == ''){
-                                alamatPatient = dataPatient[i].addr_ktp
-                            }
-
-                            let noktp = dataPatient[i].nat_id_nr
-                            if(!noktp || noktp == ''){
-                                noktp = '-'
-                            }
-
-                            const currentSiteInitial = site_initial; 
-                            let rowsHtml = '';
-                            if (Array.isArray(dataPatient[i].source)) {
-                                dataPatient[i].source = dataPatient[i].source.map((item, index) => ({ ...item, _originalIndex: index }));
-
-                                dataPatient[i].source.sort((a, b) => {
-                                    const getPriority = (item) => {
-                                        if (item.site_initial === 'PUSAT') return 0;
-                                        if (item.site_initial === currentSiteInitial) return 1;
-                                        return 2;
-                                    };
-
-                                    const priorityA = getPriority(a);
-                                    const priorityB = getPriority(b);
-
-                                    if (priorityA === priorityB) {
-                                        return a._originalIndex - b._originalIndex; 
-                                    }
-
-                                    return priorityA - priorityB;
-                                });
-
-                                rowsHtml = dataPatient[i].source.map(s => {
-                                        let bgColor = '';
-                                        if (s.site_initial === currentSiteInitial) {
-                                            bgColor = '#9ad0ff94';
-                                        }
-                                        if (s.pid_site === 'Gagal Terhubung') {
-                                            bgColor = '#ff9a9a94';
-                                        }
-
-                                        let date_format = '';
-                                        if (s.ttl_di_site === 'Belum Terdaftar' || s.ttl_di_site === 'Gagal Terhubung') {
-                                            date_format = s.ttl_di_site;
-                                        } else {
-                                            const date = new Date(s.ttl_di_site);
-                                            const options = { day: '2-digit', month: 'short', year: 'numeric' };
-                                            date_format = isNaN(date.getTime()) ? s.ttl_di_site : date.toLocaleDateString('id-ID', options);
-                                        }
-
-                                        return `
-                                            <tr style="background-color: ${bgColor}">
-                                                <td>${s.site}</td>
-                                                <td>${s.pid_site}</td>
-                                                <td>${s.nik_di_site}</td>
-                                                <td>${s.nama_di_site}</td>
-                                                <td>${date_format}</td>
-                                                <td>${s.alamat_di_site}</td>
-                                                <td>${s.last_visit}</td>
-                                            </tr>
-                                        `;
-                                    }).join('');
-                                }
-                            
-                                html += `<tr class="rowid"><input type="hidden" name="dataPatient" id="dataPerson_${dataPatient[i].pid}" value="${encodedData}">`;
-                                html += `<td>${rm_site_formated}</td>`;
-                                html += `<td>${noktp}</td>`;
-                                html += `<td>${dataPatient[i].name_real}</td>`;
-                                html += `<td>${dataPatient[i].birth_place} , ${formattedDate}</td>`;
-                                html += `<td>${alamatPatient}</td>`;
-                                html += `<td align="center">
-                                            <button type="button" class="btn btn-success"
-                                                data-pid="${rm_pusat}"
-                                                data-nik="${dataPatient[i].nat_id_nr}"
-                                                data-name="${dataPatient[i].name_real}"
-                                                data-birth="${dataPatient[i].date_birth}"
-                                                data-addr_ktp="${dataPatient[i].addr_ktp}"
-                                                data-birthplace="${dataPatient[i].birth_place}"
-                                                data-title="${dataPatient[i].title}"
-                                                data-sex="${dataPatient[i].sex}"
-                                                data-email="${dataPatient[i].email}"
-                                                data-mobile_nr1="${dataPatient[i].mobile_nr1}"
-                                                data-status="${dataPatient[i].status}"
-                                                data-zip_code_ktp="${dataPatient[i].zip_code_ktp}"
-                                                data-kelurahan_ktp="${dataPatient[i].kelurahan_ktp}"
-                                                data-kecamatan_ktp="${dataPatient[i].kecamatan_ktp}"
-                                                data-kabupaten_ktp="${dataPatient[i].kabupaten_ktp}"
-                                                data-province_ktp="${dataPatient[i].province_ktp}"
-                                            onclick="selectDataPatient(${dataPatient[i].pid},this)">
-                                                <i class="fas fa-check"></i>
-                                                Gunakan Data Ini
-                                            </button>
-                                            <button type="button" class="btn btn-warning" id="btnDetail_${i}" onclick="viewDataPatient(${i}, this)">
-                                                <i class="fas fa-info-circle"></i>
-                                                Detail
-                                            </button>
-                                        </td>`;
-                                html += `</tr>`;
-                                html += `<tr id="info-patient-${i}" style="display:none;">`;
-                                html += `<td colspan="6">`;
-                                html += `<form class="forms">
-                                            <header>
-                                                <h3 style="float:right; margin-top:-3px">Informasi Detail Pasien</h3>
-                                                <br>
-                                            </header>
-                                            <span style="float: left; color: black; width:100%; margin-top : -38px; margin-left:10px;">
-                                                <input type="text" style="border: none;background: #9ad0ff94;width: 30px; margin-top: -4px; margin-right: 7px; float:left" readonly="" disabled>
-                                                <span style="float:left; margin-top:-6px; margin-right:10px;">: Site anda berada</span>
-                                                <input type="text" style="border: none;background: #ff9a9a94;width: 30px; margin-top: -4px;  margin-right: 7px; float:left;" readonly="" disabled>
-                                                <span style="float:left; margin-top:-6px; margin-right:10px;">: Data gagal dimuat di site tersebut</span>
-                                            </span>
-                                            <table width="100%" class="typ1 strp" style="">
-                                                <thead>
-                                                    <tr align="center">
-                                                        <th>Nama Site</th>
-                                                        <th>No Rekam Medis</th>
-                                                        <th>NIK</th>
-                                                        <th>Nama</th>
-                                                        <th>Tgl. Lahir</th>
-                                                        <th>Alamat</th>
-                                                        <th>Kunjungan Terakhir</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    ${rowsHtml}
-                                                </tbody>
-                                            </table>
-                                        </form>`
-                                html += `</td>`;
-                                html += `</tr>`;
-                        }
-                        $("#loading").hide();
-                        $("#resultConsole").html(html);
-
-                        if(dataPatient.length == 1){
-                            $("#btnDetail_0").trigger('click')
-                        }
-
-                        setPaging()
-                        
-                    } else {
-                        $("#loading").hide();
                         $("#resultConsole").html('<p>Tidak ada hasil pencarian.</p>');
+                    }else{
+                        if (dataPatient.length > 0) {
+                            $("#tblConsole").show();
+                            $("#resultConsole").html('');
+                            let html = ''
+                            
+                            for (var i = 0; i < dataPatient.length; i++) {
+                                const encodedData = JSON.stringify(dataPatient[i]);
+    
+                                const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    
+                                let tgl = new Date(dataPatient[i].date_birth);
+                                let formattedDate = `${tgl.getDate()} ${bulan[tgl.getMonth()]} ${tgl.getFullYear()}`;
+    
+                                const sources = dataPatient[i].source;
+                                const site_initial = '{site_initial}';
+    
+                                let hasPusat = false;
+                                let hasThisSite = false;
+    
+                                let rm_site = '';
+                                let rm_site_formated = '-';
+    
+                                for (const s of sources) {
+                                    if (s.site === 'PUSAT') {
+                                        hasPusat = true;
+                                        break;
+                                    }
+                                }
+                                
+                                for (const s of sources) {
+                                    if (s.site_initial === site_initial && s.pid_site !== 'Belum Terdaftar') {
+                                        hasThisSite = true;
+                                        rm_site = parseInt(s.pid_site.replace(/-/g, ''));
+                                        rm_site_formated = s.pid_site;
+                                        break;
+                                    }
+                                }
+    
+                                let rm_pusat = '';
+                                let rm_pusat_formated = '-';
+                                if (hasPusat) {
+                                    rm_pusat = dataPatient[i].pid;
+                                    rm_pusat_formated = dataPatient[i].no_rm;
+                                }
+    
+                                let alamatPatient = dataPatient[i].addr_str1
+                                if(!alamatPatient || alamatPatient == ''){
+                                    alamatPatient = dataPatient[i].addr_ktp
+                                }
+    
+                                let noktp = dataPatient[i].nat_id_nr
+                                if(!noktp || noktp == ''){
+                                    noktp = '-'
+                                }
+    
+                                const currentSiteInitial = site_initial; 
+                                let rowsHtml = '';
+                                if (Array.isArray(dataPatient[i].source)) {
+                                    dataPatient[i].source = dataPatient[i].source.map((item, index) => ({ ...item, _originalIndex: index }));
+    
+                                    dataPatient[i].source.sort((a, b) => {
+                                        const getPriority = (item) => {
+                                            if (item.site_initial === 'PUSAT') return 0;
+                                            if (item.site_initial === currentSiteInitial) return 1;
+                                            return 2;
+                                        };
+    
+                                        const priorityA = getPriority(a);
+                                        const priorityB = getPriority(b);
+    
+                                        if (priorityA === priorityB) {
+                                            return a._originalIndex - b._originalIndex; 
+                                        }
+    
+                                        return priorityA - priorityB;
+                                    });
+    
+                                    rowsHtml = dataPatient[i].source.map(s => {
+                                            let bgColor = '';
+                                            if (s.site_initial === currentSiteInitial) {
+                                                bgColor = '#9ad0ff94';
+                                            }
+                                            if (s.pid_site === 'Gagal Terhubung') {
+                                                bgColor = '#ff9a9a94';
+                                            }
+    
+                                            let date_format = '';
+                                            if (s.ttl_di_site === 'Belum Terdaftar' || s.ttl_di_site === 'Gagal Terhubung') {
+                                                date_format = s.ttl_di_site;
+                                            } else {
+                                                const date = new Date(s.ttl_di_site);
+                                                const options = { day: '2-digit', month: 'short', year: 'numeric' };
+                                                date_format = isNaN(date.getTime()) ? s.ttl_di_site : date.toLocaleDateString('id-ID', options);
+                                            }
+    
+                                            return `
+                                                <tr style="background-color: ${bgColor}">
+                                                    <td>${s.site}</td>
+                                                    <td>${s.pid_site}</td>
+                                                    <td>${s.nik_di_site}</td>
+                                                    <td>${s.nama_di_site}</td>
+                                                    <td>${date_format}</td>
+                                                    <td>${s.alamat_di_site}</td>
+                                                    <td>${s.last_visit}</td>
+                                                </tr>
+                                            `;
+                                        }).join('');
+                                    }
+                                
+                                    html += `<tr class="rowid"><input type="hidden" name="dataPatient" id="dataPerson_${dataPatient[i].pid}" value="${encodedData}">`;
+                                    html += `<td>${rm_site_formated}</td>`;
+                                    html += `<td>${noktp}</td>`;
+                                    html += `<td>${dataPatient[i].name_real}</td>`;
+                                    html += `<td>${dataPatient[i].birth_place} , ${formattedDate}</td>`;
+                                    html += `<td>${alamatPatient}</td>`;
+                                    html += `<td align="center">
+                                                <button type="button" class="btn btn-success"
+                                                    data-pid="${rm_pusat}"
+                                                    data-nik="${dataPatient[i].nat_id_nr}"
+                                                    data-name="${dataPatient[i].name_real}"
+                                                    data-birth="${dataPatient[i].date_birth}"
+                                                    data-addr_ktp="${dataPatient[i].addr_ktp}"
+                                                    data-birthplace="${dataPatient[i].birth_place}"
+                                                    data-title="${dataPatient[i].title}"
+                                                    data-sex="${dataPatient[i].sex}"
+                                                    data-email="${dataPatient[i].email}"
+                                                    data-mobile_nr1="${dataPatient[i].mobile_nr1}"
+                                                    data-status="${dataPatient[i].status}"
+                                                    data-zip_code_ktp="${dataPatient[i].zip_code_ktp}"
+                                                    data-kelurahan_ktp="${dataPatient[i].kelurahan_ktp}"
+                                                    data-kecamatan_ktp="${dataPatient[i].kecamatan_ktp}"
+                                                    data-kabupaten_ktp="${dataPatient[i].kabupaten_ktp}"
+                                                    data-province_ktp="${dataPatient[i].province_ktp}"
+                                                onclick="selectDataPatient(${dataPatient[i].pid},this)">
+                                                    <i class="fas fa-check"></i>
+                                                    Gunakan Data Ini
+                                                </button>
+                                                <button type="button" class="btn btn-warning" id="btnDetail_${i}" onclick="viewDataPatient(${i}, this)">
+                                                    <i class="fas fa-info-circle"></i>
+                                                    Detail
+                                                </button>
+                                            </td>`;
+                                    html += `</tr>`;
+                                    html += `<tr id="info-patient-${i}" style="display:none;">`;
+                                    html += `<td colspan="6">`;
+                                    html += `<form class="forms">
+                                                <header>
+                                                    <h3 style="float:right; margin-top:-3px">Informasi Detail Pasien</h3>
+                                                    <br>
+                                                </header>
+                                                <span style="float: left; color: black; width:100%; margin-top : -38px; margin-left:10px;">
+                                                    <input type="text" style="border: none;background: #9ad0ff94;width: 30px; margin-top: -4px; margin-right: 7px; float:left" readonly="" disabled>
+                                                    <span style="float:left; margin-top:-6px; margin-right:10px;">: Site anda berada</span>
+                                                    <input type="text" style="border: none;background: #ff9a9a94;width: 30px; margin-top: -4px;  margin-right: 7px; float:left;" readonly="" disabled>
+                                                    <span style="float:left; margin-top:-6px; margin-right:10px;">: Data gagal dimuat di site tersebut</span>
+                                                </span>
+                                                <table width="100%" class="typ1 strp" style="">
+                                                    <thead>
+                                                        <tr align="center">
+                                                            <th>Nama Site</th>
+                                                            <th>No Rekam Medis</th>
+                                                            <th>NIK</th>
+                                                            <th>Nama</th>
+                                                            <th>Tgl. Lahir</th>
+                                                            <th>Alamat</th>
+                                                            <th>Kunjungan Terakhir</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        ${rowsHtml}
+                                                    </tbody>
+                                                </table>
+                                            </form>`
+                                    html += `</td>`;
+                                    html += `</tr>`;
+                            }
+                            $("#loading").hide();
+                            $("#resultConsole").html(html);
+    
+                            if(dataPatient.length == 1){
+                                $("#btnDetail_0").trigger('click')
+                            }
+    
+                            setPaging()
+                            
+                        } else {
+                            $("#loading").hide();
+                            $("#resultConsole").html('<p>Tidak ada hasil pencarian.</p>');
+                        }
                     }
                 } else {
                     $("#loading").hide();
