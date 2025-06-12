@@ -1010,7 +1010,7 @@ class hemodialisa extends modules
 
 		
         $sql = "
-				SELECT e.ptid,a.regpid,e.hemodialisa_ke,b.pid,c.name_real,d.tdkname,f.name_formal,
+				SELECT e.tgl_tindakan, e.ptid,a.regpid,e.hemodialisa_ke,b.pid,c.name_real,d.tdkname,f.name_formal,
 					   (select nama from list_dokter_perawat xx where xx.pid=e.doctor_id) as nama_dokter,
 					   (select nama from list_dokter_perawat yy where yy.pid=e.doctor_id_k) as nama_dokter_k,
 						CASE WHEN (b.ifirm_id IS NULL)  THEN d.tdkprice ELSE d.tdkprice_p END AS tarif,
@@ -1117,6 +1117,14 @@ class hemodialisa extends modules
 			}else{
 				$penjamin = 'Umum';
 			}
+
+			$tglTindakan = $rs->fields['tgl_tindakan'];
+			if ($tglTindakan != '') {
+				$tgl_tindakan =  $dp->dbtstamp2stringlong($tglTindakan);
+			}else {
+				$tgl_tindakan = '';
+			}
+
 		   $tpl->assignDynamic('row',array(
 			   'VNO'=>$no++,
 			   'VREGPID'=>$this->get_admit_id($rs->fields('regpid')),
@@ -1134,6 +1142,7 @@ class hemodialisa extends modules
 			   'VKELAS'=>$rs->fields['hotel_class'],
 			   'VROOM'=>$rs->fields['ruangan'],
 			   'VPENJAMIN'=>$penjamin,
+			   'VTGLTINDAKAN' => $tglTindakan,
 		   		'VMESIN'=>$mesin,
 		   		'VTGL'=>$tgl_mesin,
 		   		'VJAM'=>$jam,
