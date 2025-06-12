@@ -109,6 +109,19 @@
 		return false;
 	}
 
+	function popLinkCetakDetailNew ()
+  {
+    var checkBpid = document.getElementById("bpidChecklist");
+
+    if (checkBpid.value == '')
+      alert('Pilih pasien terlebih dahulu');
+    else
+      popFullScreen('cetak.php?mod=keuangan_doctor_payment_print_new&st={ST}&doctor_id={DOC_ID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&st={ST}&checkBpid='+checkBpid.value+'&{SID}');
+
+    return false;
+  }
+
+
 	/* dokumen ready */
 	$(document).ready(function() {
 		// event combo click on jenis jaspel
@@ -596,6 +609,7 @@
 		<div class="left">
 			<input class="btn btn-default" type="button" value="{CANCEL_AP}" name="btn_cancel_ap" onclick="myform.action='?mod=cancel_ap_doctor_fee&doc_id={DOC_ID}&doctor_id={DOC_ID}&pid={PID}&regpid={REGPID}&d={D}&m={M}&y={Y}&d2={D2}&m2={M2}&y2={Y2}&{SID}'; myform.submit();" />
 			<input class="btn btn-default" name="button" type="button" onClick="popLinkCetakDetail();" value="{Cetak_Detail}" />
+			<input class="btn btn-default" name="button" type="button" onClick="popLinkCetakDetailNew();" value="Cetak Detail New" />
 		</div>
 			<input class="btn btn-primary" type="submit" value="{CREATE_AP}" name="btn_create_ap" id="btn_create_ap" />
 	</footer>
