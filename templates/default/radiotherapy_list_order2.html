@@ -90,6 +90,13 @@ function do_printxls (type) {
                     {CBTYPE_REG}
                 </div>
             </fieldset>
+	 <fieldset class="thd">
+                <div>
+                    <label>Penjamin</label>
+                    {CBTYPE_IFIRM}
+                </div>
+            </fieldset>
+
         </div>
         <footer>
             <!--
@@ -111,9 +118,10 @@ function do_printxls (type) {
                 <th width="75">{NO_RM}</th>
                 <th>{NM_PASIEN}</th>
                 <th width="100">{JNS_PASIEN}&nbsp;</th>
+		<th>Penjamin</th>
                 <th width="134">{Diagnosa}</th>
                 <th width="134">Catatan Klinis</th>
-                <th width="134">Hemodialisa ke</th>
+                <th width="134">Radiasi ke</th>
                 <th width="150">{TINDAKAN PESANAN}</th>
                 <th>{{Status Tagihan}}</th>
                 <th>{STATUS}</th>
@@ -131,6 +139,7 @@ function do_printxls (type) {
                 <td align="center">&nbsp;{VNO_RM}</td>
                 <td > {VSEX} {VNM_PASIEN}</td>
                 <td align="left">&nbsp;{VJNS_PASIEN}</td>    
+		<td>{vpenjamin}</td>
                 <td align="left" >{vtindak}&nbsp;</td>
                 <td align="left" >{CAT_KLINIS}&nbsp;</td>
                 <td align="left" >{V HEMO}&nbsp;</td>

@@ -42,8 +42,8 @@ class radiotherapy extends modules
 
 		$tpl->defineDynamicBlock('lst');
 		$menus = array(
-			$base->getLang('Pesan Baru')	=> array('pesan_baru.png', '?is_inp=f&is_bebas=f&is_lab=t&mod=radiotherapy_order&' . MYSID),
-			$base->getLang('Isi Hasil')   	=> array('isi_hasil.png', '?mod=radiotherapy_list_order&' .MYSID),
+			//$base->getLang('Pesan Baru')	=> array('pesan_baru.png', '?is_inp=f&is_bebas=f&is_lab=t&mod=radiotherapy_order&' . MYSID),
+			$base->getLang('Daftar pesanan')   	=> array('isi_hasil.png', '?mod=radiotherapy_list_order&' .MYSID),
 			// $base->getLang('Cari Hasil')   	=> array('cari_hasil.png', '?mod=radiotherapy_search_order&cmd=radiotherapy_search_order&' .MYSID),
 			$base->getLang('Monitoring Non Paket Radiotherapy')   	=> array('cari_hasil.png', '?mod=radiotherapy_setup&cmd=non_paket_radiotherapy&' .MYSID),
 			$base->getLang('Monitoring Paket Radiotherapy')   	=> array('cari_hasil.png', '?mod=radiotherapy_setup&cmd=paket_radiotherapy&' .MYSID),
@@ -11392,6 +11392,79 @@ class radiotherapy extends modules
 
   }/*}}}*/
 
+	function sub_searchPaketRdt($base) /*{{{*/
+    {
+	    $q   = $this->get_var('q');
+	   $sql = "SELECT 
+				pr.prid, 
+				pr.paket_nama ,
+				(SELECT 
+					pt.tarif
+				FROM 
+					paket_tarif pt
+				WHERE 
+					pt.prid =  pr.prid and pt.fgid= 1  and pt.hcid=0 AND 
+						 		pt.tarif > 0
+						 LIMIT 1) as vharg
+				FROM 
+					paket_rawat pr
+				WHERE
+					pr.is_paket_radiotherapy = 't'
+					AND lower(pr.paket_nama) LIKE lower('%$q%')";
+
+            $rs  = $base->dbQuery($sql);
+    		while(!$rs->EOF)
+    		{
+				echo ($rs->fields['paket_nama'].'|'.$rs->fields['prid']."\n");
+    			$rs->moveNext();
+    		}
+
+            die();
+
+  }/*}}}*/
+
+	 function sub_getPaket($base)/*{{{*/
+	{
+		
+		$prid = $this->get_var('prid');
+		$fgid = $this->get_var('fgid',1);
+		
+		$sql ="SELECT 
+				pr.prid,
+				pr.paket_nama ,
+					(SELECT 
+					pt.tarif
+				FROM 
+					paket_tarif pt
+				WHERE 
+					pt.prid =  pr.prid and pt.fgid= 1  and pt.hcid=0 AND 
+						 		pt.tarif > 0
+						 LIMIT 1) as tarif
+				FROM 
+					paket_rawat pr
+				WHERE
+					pr.is_paket_radiotherapy = 't'
+					and prid = $prid ";
+		$rs  = $base->dbQuery($sql);
+		
+		$dtJSON = array();
+		if($rs->EOF)
+		{
+			$dtJSON[] = array('status'=>'0');
+		}
+		else
+		{   
+			$dtJSON[] = array('status'=>'1');
+			while(!$rs->EOF)
+			{
+				$dtJSON[] = $rs->fields;
+				$rs->movenext();
+			}
+		}
+			
+		die(json_encode($dtJSON));
+	}/*}}}*/
+	
 	function sub_pinjaman($base)/*{{{*/
 	{
 		//$base->db->debug = true;
@@ -11734,11 +11807,11 @@ class radiotherapy extends modules
 
 function sub_list_order_radiotherapy($base)/*{{{*/
 	{
-		$base->db->debug = true;
-    $is_print = $this->get_var('is_print');
+		//if($this->S['userdata']->pid == 1)$base->db->debug = true;
+    		$is_print = $this->get_var('is_print');
 		$tpl = $base->_get_tpl('radiotherapy_list_order2.html');
-    if($is_print=='yes') {
-      $tpl = $base->_get_tpl('radiotherapy_list_order_prn.html');
+    		if($is_print=='yes') {
+      			$tpl = $base->_get_tpl('radiotherapy_list_order_prn.html');
 
       $vlogo = $base->dbgetone("SELECT data FROM configs WHERE confname = 'logo_print' ");
       $vcompanyname = $base->dbgetone("SELECT data FROM configs WHERE confname = 'company_name' ");
@@ -11780,13 +11853,33 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 				$rm_pas = $this->get_var('pid');
 			}
 		}
-        $pid = preg_replace("/\D/","",$rm_pas);
-		$nama=$this->get_var('nama');
-		$stator=$this->get_var('stator','buka');
-        
-		$start = $this->get_var('startdate', date('d-m-Y'));
-		$end = $this->get_var('enddate', date('d-m-Y'));
-		$is_inp = $this->get_var('is_inp');
+		else
+		{
+			$rm_pas = $this->get_var('pid');
+		}
+	}
+$pid = preg_replace("/\D/","",$rm_pas);
+	$nama=$this->get_var('nama');
+	$stator=$this->get_var('stator','buka');
+
+	$start = $this->get_var('startdate', date('d-m-Y'));
+	$end = $this->get_var('enddate', date('d-m-Y'));
+	$is_inp = $this->get_var('is_inp');
+	$ifirm_id = $this->get_var('ifirm_id');
+
+	$tgl = explode('-',$start);
+	$tgl2 = explode('-',$end);
+	
+	$startdate = $tgl[2].''.$tgl[1].''.$tgl[0];
+	$enddate = $tgl2[2].''.$tgl2[1].''.$tgl2[0];
+
+	$status_bill = $this->get_var('status_bill', 'x');
+	
+	if($regpid!='')
+		$addsql.= " AND b.no_reg='$regpid'";
+	
+	if($pid!='')
+		$addsql.= " AND b.pid='$pid'";
 		
 		$tgl = explode('-',$start);
 		$tgl2 = explode('-',$end);
@@ -11794,52 +11887,57 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 		$startdate = $tgl[2].''.$tgl[1].''.$tgl[0];
 		$enddate = $tgl2[2].''.$tgl2[1].''.$tgl2[0];
 
-		$status_bill = $this->get_var('status_bill', 'x');
-		
-		if($regpid!='')
-			$addsql.= " AND b.no_reg='$regpid'";
-		
-		if($pid!='')
-			$addsql.= " AND b.pid='$pid'";
+	if($ifirm_id!=''){
+		if($ifirm_id == -1 ) {
+			$addsql .= " AND b.ifirm_id is null";
+		} else {
+			$addsql .= " AND b.ifirm_id = ".$ifirm_id;
+		}
+	}
+
+	$sqlsb = "SELECT 'Semua' AS name, 'x' AS id UNION
+			SELECT 'Lunas' AS name, 't' AS id UNION
+			SELECT 'Belum Lunas'  AS name, 'f' AS id
+			ORDER BY id DESC";
+	$rssb = $base->dbQuery($sqlsb);
+	$cbstatbill = $rssb->getMenu2('status_bill', $status_bill, false, false, 0, 'class="textbox" id="status_bill"');
+
+	$sqltp = "SELECT 'Rawat Inap' AS name, 't' AS id UNION
+			SELECT 'Rawat Jalan'  AS name, 'f' AS id UNION
+			SELECT 'IGD'  AS name, 'z' AS id
+			ORDER BY id";
+	$rstp = $base->dbQuery($sqltp);
+	$cbtypereg = $rstp->getMenu2('is_inp', $is_inp, true, false, 0, 'class="textbox" id="is_inp"');
+
+	$sqlf = "SELECT '' AS ifirm_name , null as ifirm_id UNION
+		SELECT 'UMUM' AS ifirm_name, -1 AS ifirm_id UNION
+				SELECT ifirm_name, ifirm_id FROM insurance_firm WHERE status_aktif = 't'
+				ORDER BY ifirm_name";
+	$rsf = $base->dbquery($sqlf);
+	$cbtype_penjamin = $rsf->getMenu2('ifirm_id', $ifirm_id, true, false, 0, 'class="textbox" id="ifirm_id"');
+
+
+	$tpl->assign('JAVA','');
+		$tpl->assign(array(
+	'pid' => $this->get_var('pid'),
+	'nama' => $nama,
+	'regpid' => $regpid,
 			
-		if($nama!='')
-			$addsql.= " AND lower(c.name_real) LIKE '%%".strtolower($nama)."%%'";
-
-		$sqlsb = "SELECT 'Semua' AS name, 'x' AS id UNION
-				SELECT 'Lunas' AS name, 't' AS id UNION
-				SELECT 'Belum Lunas'  AS name, 'f' AS id
-				ORDER BY id DESC";
-		$rssb = $base->dbQuery($sqlsb);
-		$cbstatbill = $rssb->getMenu2('status_bill', $status_bill, false, false, 0, 'class="textbox" id="status_bill"');
-
-		$sqltp = "SELECT 'Rawat Inap' AS name, 't' AS id UNION
-				SELECT 'Rawat Jalan'  AS name, 'f' AS id UNION
-				SELECT 'IGD'  AS name, 'z' AS id
-				ORDER BY id";
-		$rstp = $base->dbQuery($sqltp);
-		$cbtypereg = $rstp->getMenu2('is_inp', $is_inp, true, false, 0, 'class="textbox" id="is_inp"');
-           
-		$tpl->assign('JAVA','');
-			$tpl->assign(array(
-                'pid' => $this->get_var('pid'),
-                'nama' => $nama,
-                'regpid' => $regpid,
-				
-				'VSTART'	=> $start,
-				'VEND'		=> $end,
-                
-				'PERIODE'			=>$base->getLang('Periode'),
-				'SAMPAI'			=>$base->getLang('Sampai'),
-				'STATUS'			=>$base->getLang('Status'),
-				'STATUSORDER'		=>$base->getLang('Status Order'),
-				'all'				=>$base->getLang('Semua'),
-				'buka'				=>$base->getLang('Buka'),
-				'tutup'				=>$base->getLang('Tutup'),
-				
-				'CHKBUKA'			=> ($stator=='buka') ? 'checked' : '',
-				'CHKTUTUP'			=> ($stator=='tutup') ? 'checked' : '',
-				'CHKALL'			=> ($stator=='all') ? 'checked' : '',
-				'DISPPERIOD'		=> ($stator=='buka') ? 'style="display:none"' : '',
+			'VSTART'	=> $start,
+			'VEND'		=> $end,
+	
+			'PERIODE'			=>$base->getLang('Periode'),
+			'SAMPAI'			=>$base->getLang('Sampai'),
+			'STATUS'			=>$base->getLang('Status'),
+			'STATUSORDER'		=>$base->getLang('Status Order'),
+			'all'				=>$base->getLang('Semua'),
+			'buka'				=>$base->getLang('Buka'),
+			'tutup'				=>$base->getLang('Tutup'),
+			
+			'CHKBUKA'			=> ($stator=='buka') ? 'checked' : '',
+			'CHKTUTUP'			=> ($stator=='tutup') ? 'checked' : '',
+			'CHKALL'			=> ($stator=='all') ? 'checked' : '',
+			'DISPPERIOD'		=> ($stator=='buka') ? 'style="display:none"' : '',
 				'TITLE_LIST_ORDER'	=>$base->getLang('Daftar Pasien Unit radiotherapy'),
 				'NO'				=>$base->getLang('No'),
 				'No.RM'				=>$base->getLang('No.RM'),
@@ -11860,6 +11958,7 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 				'CBSTATBILL'		=> $cbstatbill,
 				'TYPE_REG'			=> $base->getLang('Jenis Registrasi'),
 				'CBTYPE_REG'		=> $cbtypereg,
+			'CBTYPE_IFIRM'	=> $cbtype_penjamin,
 			));
 						
 			if($stator == "buka")
@@ -11905,7 +12004,7 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 				}
 			}
 				
-            $sql = "SELECT 
+            $sql = "SELECT * FROM (SELECT 
 						a.regpid,
 						a.tgl_order AS tgl_order,
 						a.diag_klinik AS diagnosa,
@@ -11919,11 +12018,18 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 						c.sex AS sex,
 						c.name_marga AS name_marga,
 						(SELECT d.name_short FROM department d WHERE TRUE $addsql  AND d.did = b.current_dept_nr) AS deptname,
-						--a.is_finished, 
+						a.is_finished, 
 						d.status_bill, d.is_closed, b.no_reg as regnum,
-						a.notes
+						a.notes ,
+						rts.jenis_periksa,
+						rto.radiotherapy_ke ,
+						iff.ifirm_name
 					FROM 
-						radio_therapy_order_mst a
+						--radio_therapy_order rto 
+						--inner join 
+						radio_therapy_order_mst a --on a.rtomid = a.rtomid
+						join radio_therapy_order rto on a.rtomid = rto.rtomid
+						inner join radio_therapy_setup rts on rts.rtsid = rto.rtsid 
 						INNER JOIN regpatient b on (a.regpid=b.regpid AND b.is_perjanjian='f')
 						INNER JOIN person c on (b.pid=c.pid AND c.is_dead='f')
 						LEFT JOIN (SELECT a.rtomid as  jmid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill
@@ -11931,9 +12037,43 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 										LEFT JOIN bill_patient_row b ON a.rtoid = b.bill_id AND b.bphid = 53
 										LEFT JOIN bill_patient c ON b.bpid = c.bpid
 										GROUP BY a.rtomid , c.is_closed, status_bill) d ON a.rtomid = d.jmid
+						left join insurance_firm iff on iff.ifirm_id = b.ifirm_id
 									WHERE TRUE $addsql
 												$addsqlfilter AND 
-												a.status='f'";
+												a.status='f' AND
+							a.is_finished = 'f'
+				union all
+	SELECT 
+		b.regpid,
+        b.reg_date AS tgl_order,
+        '' AS diagnosa,0 AS jmid,b.pid AS pid,
+		b.regpid AS regpid,b.is_inpatient AS is_inpatient,
+        b.nama_bebas AS nama_bebas,b.ifirm_id AS ifirm_id,
+        c.name_real AS name_real,
+        c.sex AS sex,c.name_marga AS name_marga,d.name_short AS deptname,
+        'f' as is_finished, 
+        'Belum Lunas' AS status_bill, 'f' AS is_closed, b.no_reg as regnum
+	,'' as notes,
+	'' as jenis_periksa,
+		null as radiotherapy_ke ,
+		iff.ifirm_name 
+	FROM 
+		regpatient b 
+		INNER JOIN person c ON b.pid=c.pid 
+		INNER JOIN department d ON b.current_dept_nr=d.did
+		left join insurance_firm iff on iff.ifirm_id = b.ifirm_id
+	WHERE 
+		TRUE
+			$addsql
+			$addsqlfilter2
+			and b.is_discharged = 'f'
+			and b.regpid not in (select regpid from radio_therapy_order_mst a where  
+					true 
+					$addsqlfilter
+					AND
+												status='f')
+			AND b.current_dept_nr='205' ) XY                                                                                                                   ORDER BY XY.tgl_order DESC
+";
 		    
             $p = new TeraNavbar($base,'row');
             $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
@@ -11991,16 +12131,16 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 
 				//$img = '<a href="" onClick="NewWindow(\'?mod=radiotherapy_nomenu&cmd=radiotherapy_finish&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&jmid='.$rs->fields['jmid'].'\',\'kamar\',500,300,\'yes\');return false;"><img src="images/icon/discharge.gif" title="'.$base->getLang('Pasien Selesai radiotherapy').'" width="16" height="16" border="0" align="absmiddle"></a>';
 				if($rs->fields['is_finished'] == 't'){
-					$img = '<a href="" onClick="NewWindow(\'?mod=radiotherapy_nomenu&cmd=radiotherapy_finish&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&jmid='.$rs->fields['jmid'].'&unfinish=t\',\'kamar\',500,300,\'yes\');return false;"><img src="images/icon/tindakan.gif" title="'.$base->getLang('Batal Selesai Pasien  radiotherapy').'" width="16" height="16" border="0" align="absmiddle"></a>';
+					$img = '<a href="" onClick="NewWindow(\'?mod=radiotherapy_no_header&cmd=radiotherapy_finish&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&rtomid='.$rs->fields['jmid'].'&unfinish=t\',\'kamar\',500,300,\'yes\');return false;"><img src="images/icon/tindakan.gif" title="'.$base->getLang('Batal Selesai Pasien  radiotherapy').'" width="16" height="16" border="0" align="absmiddle"></a>';
 				}else{
-					$img = '<a href="" onClick="NewWindow(\'?mod=radiotherapy_nomenu&cmd=radiotherapy_finish&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&jmid='.$rs->fields['jmid'].'\',\'kamar\',500,300,\'yes\');return false;"><img src="images/icon/discharge.gif" title="'.$base->getLang('Pasien Selesai radiotherapy').'" width="16" height="16" border="0" align="absmiddle"></a>';
+					$img = '<a href="" onClick="NewWindow(\'?mod=radiotherapy_no_header&cmd=radiotherapy_finish&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&rtomid='.$rs->fields['jmid'].'\',\'kamar\',500,300,\'yes\');return false;"><img src="images/icon/discharge.gif" title="'.$base->getLang('Pasien Selesai radiotherapy').'" width="16" height="16" border="0" align="absmiddle"></a>';
 				}
 
 
 
 				$img_edit = '<a href="" onClick="NewWindow(\'?mod=radiotherapy_nomenu&cmd=radiotherapy_edit&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&jmid='.$rs->fields['jmid'].'\',\'kamar\',500,300,\'yes\');return false;"><img src="images/edit.gif" title="'.$base->getLang('Edit').'" width="16" height="16" border="0" align="absmiddle"></a>';
 				//add icep 9-4-12
-                $hapus = '<a href="" onClick="NewWindow(\'?mod=radiotherapy_nomenu&cmd=radiotherapy_delete&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&jmid='.$rs->fields['jmid'].'\',\'kamar\',500,200,\'yes\');return false;"><img src="images/icon/rejected.gif" title="'.$base->getLang('Hapus Order').'" width="16" height="16" border="0" align="absmiddle"></a>';
+                $hapus = '<a href="" onClick="NewWindow(\'?mod=radiotherapy_no_header&cmd=radiotherapy_delete&pid='.$rs->fields['pid'].'&regpid='.$rs->fields['regpid'].'&rtomid='.$rs->fields['jmid'].'\',\'kamar\',500,200,\'yes\');return false;"><img src="images/icon/rejected.gif" title="'.$base->getLang('Hapus Order').'" width="16" height="16" border="0" align="absmiddle"></a>';
 				$img_x = '<img src="images/icon/closed.gif" title="Detail Order" alt="'.$base->getLang('detail').'" width="18" height="18" border="0" align="absmiddle">';
 				if($rs->fields['jmid']==0)
 					$ket_href="<a href=?mod=tindakan_radiotherapy&pid=".$rs->fields['pid']."&regpid=".$rs->fields['regpid']."&".MYSID." onclick=\"popFullScreen(this.href);return false;\">".$img_x."</a>";
@@ -12015,71 +12155,10 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 				$vnama_pasien = "<a href=\"{$url}\" onclick=\"window.top.location.replace(this.href);return false;\">{$vnama_pasien}</a>";
 
 				$jmid = $rs->fields['jmid'];
-				
-				$sql_1 ="SELECT a.rtoid, a.radiotherapy_ke, a.tgl_order as tgl_tindakan , a.diagnosa, b.jenis_periksa as tdkname, a.jml_tdk_paket
-						FROM radio_therapy_order a, radio_therapy_setup b
-						WHERE a.rtsid =b.rtsid AND a.regpid=".$rs->fields['regpid']." AND a.rtomid = ".$jmid." 
-						order by radiotherapy_ke asc";
-				
-				$rs_diag = $base->dbQuery($sql_1);			
-				$c2 = count($rs_diag->fields);				
-				
-				$tdk_diag2 = '';
-				$order_treat ='';
-				$tdk_diag ='';
-				$order_treat ='';
-				$hemoke = '';
-				if($c2>1){
-					while(!$rs_diag->EOF)
-					{								
-						// // cek kalo paket, order nya itu tindakan yang keberapa
-						// if($rs_diag->fields['paket_parent_ptid']!='')
-						// { 
-						// 	$counter_paket = $base->dbgetone("SELECT COUNT(rtoid) 
-						// 									  FROM radio_therapy_order a 
-						// 									  WHERE paket_parent_ptid = ".$rs_diag->fields['paket_parent_ptid']."
-						// 									  		AND paket_parent_ptid <> ptid 
-						// 											AND tgl_tindakan <= '".$rs_diag->fields['tgl_tindakan']."'");					
-						// }
-						// else
-						// { 
-						// 	$counter_paket = '';
-						// }
-						// $tdk_diag .= $rs_diag->fields['tdkname'];
-						// $tdk_diag .= ($rs_diag->fields['jml_tdk_paket'] > 0) ? '<strong> [Paket='.$rs_diag->fields['jml_tdk_paket'].']</strong>' : '';
-						// $tdk_diag .= (($counter_paket < 1)? '' : ' ('.$base->getLang('Tindakan ke ').$counter_paket.')').",<br> ";
-						
-						// if($rs_diag->fields['paket_parent_ptid']!='' && $rs_diag->fields['paket_parent_ptid'] == $rs_diag->fields['ptid'])
-						// {
-						// 	$counter_per_reg = $base->dbgetone("SELECT COUNT(rtoid) 
-						// 									  FROM radio_therapy_order a 
-						// 									  WHERE paket_parent_ptid = ".$rs_diag->fields['paket_parent_ptid']."
-						// 											AND paket_parent_ptid <> ptid 
-						// 											AND regpid = ".$rs->fields['regpid']."
-						// 											AND tgl_tindakan > '".$rs_diag->fields['tgl_tindakan']."'");		
-						// }
-						
-						// if($rs_diag->fields['paket_parent_ptid'] == $rs_diag->fields['ptid'] && $rs_diag->fields['paket_parent_ptid'] !='' && $counter_per_reg < 1)
-						// 	$tdk_diag .= "<strong><font color='red'>".$base->getLang("BELUM ADA TINDAKAN")."</font></strong><br>";
-						
-						// $diag = $rs_diag->fields['diagnosa'];
-						// $hemoke .= $rs_diag->fields['radiotherapy_ke'].", ";
-						$rs_diag->moveNext();
-					}				
-
-					//dipisah antara title tindakan dan detailnya
-					//$tdk_diag2 .= $diag ."/ ". $tdk_diag;
-
-					$tdk_diag2 .= $diag  . '<br />';
-					$order_treat .=$tdk_diag;
-					
-				}
-				else
-				{
 					$tdk_diag = $rs_diag->fields['diagnosa']."/ ". $rs_diag->fields['tdkname'];
-					$tdk_diag = $rs_diag->fields['tdkname'];
+				$tdk_diag = $rs_diag->fields['tdkname'];
+				$order_treat = $rs->fields['jenis_periksa'];
 					//$hemoke = $rs_diag->fields['radiotherapy_ke'];
-				}                
 					//echo $rs_diag->fields['radiotherapy_ke'];			
 
 				$status_bill = $base->dbGetOne("SELECT (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Sudah Bayar' ELSE 'Belum Bayar' END) AS status_bill
@@ -12097,7 +12176,7 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 							'VNO_ORDER' =>	str_pad($rs->fields('jmid'),6,"0", STR_PAD_LEFT),
 							'VSEX' =>	"<img src=\"images/".$this->get_sex_image($rs->fields['sex'])."\" border=\"0\">",
 							'V_ROMID' =>	$rs->fields['jmid'],
-							'V HEMO' =>	$hemoke,
+							'V HEMO' =>	$rs->fields['radiotherapy_ke'],
 							'VREGPID' =>	$rs->fields['regpid'],
 							'VJNS_PASIEN'=>($rs->fields['is_inpatient']=='t')?$base->getlang('Rawat Inap'):$base->getlang('Rawat Jalan'),
 							'BGCOLOR'			=>$bgcolor,
@@ -12111,7 +12190,8 @@ function sub_list_order_radiotherapy($base)/*{{{*/
                             'IMG_EDIT'	=>$img_edit,
                             // 'VSTATUS_BILL'	=>$status_bill,
                             'VSTATUS_BILL'		=> $rs->fields['status_bill'],
-                            'CAT_KLINIS'		=> $rs->fields['notes'],
+			    'CAT_KLINIS'		=> $rs->fields['notes'],
+			    				'vpenjamin'	=> $rs->fields['ifirm_name'],
 						));
 				$tpl->parseConcatDynamic('row');
 				$rs->moveNext();
@@ -12392,6 +12472,191 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 			$this->tpl = $tpl;
 		}
   }/*}}}*/
+
+	function sub_radiotherapy_finish($base) /*{{{*/
+	{
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+		$tpl = $base->_get_tpl('patient_radiotherapy_finish_auth.html');
+		$pid = $this->get_var('pid');
+		$regpid = $this->get_var('regpid');
+		$rtomid = $this->get_var('rtomid');
+		$msg = $this->get_var('msg');
+		$unfinish = $this->get_var('unfinish');
+
+		$combo_reason = '';
+		$disp_reason = 'none';
+		
+		$tpl->assign(array(
+			'ALERTMSG'	=> $msg,
+			'ERRMSG'		=> '',
+			'SHOWMSG'		=> $dispMsg,
+			'TITLE'			=> $base->getLang('Autorisasi'),
+			'ENTER'			=> $base->getLang('Password'),
+			'REASON'		=> $base->getLang('Alasan Keluar'),
+			'VREASON'		=> $combo_reason,
+			'LOGIN'			=> $base->getLang('&nbsp;OK&nbsp;'),
+			'CLOSE'			=> $base->getLang('Batal'),
+			'VACT_REF'	=> 'rehab_medik',
+			'RTOMID'			=> $rtomid,
+			'PID'				=> $pid,
+			'REGPID'		=> $regpid,
+			'DISP_REA'	=> $disp_reason,
+			'UNFINISH'	=> $this->get_var('unfinish'),
+			'VDISUNIFINISH'	=> $this->get_var('unfinish') == 't' ? 'none' : '',
+		));
+		$this->tpl = $tpl;
+	} /*}}}*/
+
+	function sub_act_finish($base) /*{{{*/
+	{
+		//$base->db->debug = true;
+		$pid = $this->get_var('pid');
+		$regpid = $this->get_var('regpid');
+		$rtomid = $this->get_var('rtomid');
+		$pass = $this->get_var('pass');
+		
+		$sql = "SELECT login_pass FROM web_users WHERE pid='".$_SESSION['userdata']->pid."'";
+		$db_pass = $base->dbGetOne($sql);
+		if(md5($pass) != $db_pass)
+		{
+			die("<script language='javascript'>window.location.replace('?mod=hemodialisa_nomenu&cmd=hemodialisa_finish&pid=".$pid."&regpid=".$regpid."&jmid=".$jmid."&unfinish=".$this->get_var('unfinish')."&msg=Please Enter The Correct Password');</script>");
+		}
+		
+		if($rtomid == 0) // keluarkan pasien poly rehab medik
+		{
+			$sqlu = "UPDATE regpatient
+                                 SET
+                                        is_discharged='t',
+                                        discharge_date=NOW(),
+                                        modify_id = '{$_SESSION['userdata']->pid}',
+                                        discharge_by = '{$_SESSION['userdata']->pid}',
+                                        is_in_dept = 'f',
+                                        reg_status = '{$this->P['reg_status']}'
+                                 WHERE
+                                        regpid='".$regpid."'";
+		}
+		else // order tindakan selain dari poly rehab medik
+		{
+			if($this->get_var('unfinish') == 't'){
+				$cek = $base->dbGetOne("SELECT is_finished FROM radio_therapy_order_mst WHERE rtomid = '".$rtomid."' ");
+
+				if($cek != 't') die("<script language='javascript'>alert(\"Order Sudah Dlakukan batal Selesai\");window.opener.location.reload();window.close();</script>");
+
+				$sqlu = "UPDATE radio_therapy_order_mst SET is_finished='f' WHERE rtomid='".$rtomid."'";
+			}else
+				$sqlu = "UPDATE radio_therapy_order_mst SET is_finished='t' WHERE rtomid='".$rtomid."'";
+		}
+		$base->db->beginTrans();
+		
+		$ok = $base->dbQuery($sqlu);
+		
+		if($base->db->debug)
+		{
+			$base->db->rollBackTrans();
+			die('END OF DEBUG');
+		}
+		
+		if($ok)
+			$base->db->commitTrans();
+		else
+			$base->db->rollBackTrans();
+		
+		die("<script language='javascript'>window.opener.location.reload();window.close();</script>");
+	} /*}}}*/
+
+
+    function sub_radiotherapy_delete($base) /*{{{*/
+	{
+		$tpl = $base->_get_tpl('patient_radiotherapy_delete_auth.html');
+		$pid = $this->get_var('pid');
+		$regpid = $this->get_var('regpid');
+		$rtomid = $this->get_var('rtomid');
+		$msg = $this->get_var('msg');
+		
+	
+		$combo_reason = '';
+			$disp_reason = 'none';
+		
+		$tpl->assign(array(
+			'ALERTMSG'	=> $msg,
+			'ERRMSG'		=> '',
+			'TITLE'			=> $base->getLang('Autorisasi'),
+			'ENTER'			=> $base->getLang('Password'),
+			'REASON'		=> $base->getLang('Alasan Keluar'),
+			'VREASON'		=> $combo_reason,
+			'LOGIN'			=> $base->getLang('&nbsp;OK&nbsp;'),
+			'CLOSE'			=> $base->getLang('Batal'),
+			'VACT_REF'	=> 'rehab_medik',
+			'RTOMID'			=> $rtomid,
+			'PID'				=> $pid,
+			'REGPID'		=> $regpid,
+			'DISP_REA'	=> $disp_reason,
+		));
+		$this->tpl = $tpl;
+	} /*}}}*/
+    
+    /*
+     * add by icep 090412
+     * fungsi untuk otorisasi penghapusan order hemodialisa
+    **/
+    function sub_radiotherapy_act_delete($base) /*{{{*/
+	{
+	
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$pid = $this->get_var('pid');
+		$regpid = $this->get_var('regpid');
+		$rtomid = $this->get_var('rtomid');
+		$pass = $this->get_var('pass');
+		
+		$sql = "SELECT login_pass FROM web_users WHERE pid='".$_SESSION['userdata']->pid."'";
+		$db_pass = $base->dbGetOne($sql);
+
+
+		$base->db->beginTrans();
+
+		if(md5($pass) != $db_pass)
+		{
+			die("<script language='javascript'>window.location.replace('?mod=radiotherapy_no_header&cmd=radiotherapy_delete&pid=".$pid."&regpid=".$regpid."&rtomid=".$rtomid."&msg=Please Enter The Correct Password');</script>");
+		}
+		
+		if($rtomid == 0) // keluarkan pasien poly rehab medik
+		{
+			$sqlu2 = "UPDATE regpatient
+                                 SET
+                                        is_discharged='t',
+                                        discharge_date=NOW(),
+                                        modify_id = '{$_SESSION['userdata']->pid}',
+                                        discharge_by = '{$_SESSION['userdata']->pid}',
+                                        is_in_dept = 'f',
+                                        reg_status = '{$this->P['reg_status']}'
+                                 WHERE
+					regpid='".$regpid."'";
+
+			$ok = $base->dbQuery($sqlu2);
+
+		}
+		else
+		{
+			$sql_delete		= $base->dbquery("DELETE FROM radio_therapy_order WHERE rtomid=".$rtomid);
+		        $sql_delete_mst		= $base->dbquery("DELETE FROM radio_therapy_order_mst WHERE rtomid=".$rtomid);
+			$sql_delete_note	= $base->dbquery("DELETE FROM note_patient WHERE romid=".$rtomid." AND regpid = ".$regpid);
+
+		}
+			
+		
+		if($base->db->debug)
+		{
+			$base->db->rollBackTrans();
+			die('END OF DEBUG');
+		} else {
+		
+			$base->db->commitTrans();
+		}	
+
+		die("<script language='javascript'>window.opener.location.reload();window.close();</script>");
+	} /*}}}*/
+
 
 }
 ?>

@@ -2046,7 +2046,9 @@ class paket extends kasir
 							$rec_det['tarif']			= 0; 
 							$rec_det['is_billed']		= 'f';
 							$rec_det['ppid']			= $ppid[$row];
-							  
+							$rec_det['radiotherapy_ke']	= $this->get_radiotherapy_ke($base, $pid, $item_id[$row]); 
+
+
 							$sql = "select * from radio_therapy_order where 1=2";
 							$rs  = $base->dbquery($sql);
 							$sql = $base->db->getInsertSql($rs,$rec_det);
@@ -3452,10 +3454,14 @@ class paket extends kasir
 			$rs->moveNext();
 			$no++;
 		}
-		
+
+		$cek_rdt = $base->dbgetone('select current_dept_nr from regpatient where regpid = '.$regpid);
+		$addsql = $cek_rdt == 205 ? "and a.is_paket_radiotherapy = 't' " : '';
+
 		$sql = "SELECT 	a.paket_nama,a.prid
-				FROM paket_rawat a 
+				FROM paket_rawat a 				
 				WHERE DATE('".$reg_date."') BETWEEN period_from AND period_to
+				$addsql
 				ORDER BY a.prid";
 		$rs_pkt = $base->dbQuery($sql);
 		$dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');
@@ -6543,6 +6549,36 @@ class paket extends kasir
 		die("<script>alert('".$error_msg."');window.close();window.opener.location.reload();</script>");
 		
 	}/*}}}*/
+
+
+  function get_radiotherapy_ke($base, $pid, $rtsid) {
+    $sql = "WITH patient_orders AS (
+            SELECT rto.radiotherapy_ke, rto.is_closed
+            FROM radio_therapy_order rto
+            JOIN regpatient rp ON rto.regpid = rp.regpid
+            WHERE rp.pid = $pid
+              AND rto.rtsid = $rtsid
+        ),
+        last_order AS (
+            SELECT *
+            FROM patient_orders
+            ORDER BY radiotherapy_ke DESC
+            LIMIT 1
+        )
+        SELECT
+            CASE
+                WHEN last_order.is_closed = TRUE THEN 1
+                ELSE last_order.radiotherapy_ke + 1
+            END AS next_radiotherapy_ke
+        FROM last_order
+    ";
+
+    $result = $base->dbquery($sql);    
+    // Jika tidak ada order sebelumnya, maka mulai dari 1
+    return isset($result->fields['next_radiotherapy_ke']) ? (int)$result->fields['next_radiotherapy_ke'] : 1;
+}
+
+
 
 }
 ?>

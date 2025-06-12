@@ -2721,7 +2721,7 @@
 
     function _insertOrderRdt($base, $regpid, $ifirm_id)
     {
-      if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+      //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
       $user         = $this->S['userdata']->pid;
       $regpid       = @intval($regpid);
@@ -2814,7 +2814,7 @@
           else
           {
             $sql = "INSERT INTO $table_ins_d(
-                                  regpid,tgl_order,tester_id,rsid,hcid,modify_id,create_id
+                                  regpid,tgl_order,tester_id,rtsid,hcid,modify_id,create_id
                                   ,rtomid,is_cito,is_notread, ppid, radiotherapy_ke )
                                 VALUES(
                                   '$regpid', '{$periode_date}', ".$r->fields['doc_id'].", ".$r->fields['data_id'].", ".$hcid.", $user, $user
@@ -3006,7 +3006,17 @@
       
       if ( !$perj_rdt->EOF )
       {
-                $add_prid = $perj_rdt->fields['data_id'];
+	      $add_prid = $perj_rdt->fields['data_id'];
+
+	$cek_rdt_berjalan = $base->dbgetone("SELECT count(ppkid) FROM paket_pasien_kunjungan ppk 
+						JOIN paket_rawat pr ON pr.prid = ppk.prid AND pr.is_paket_radiotherapy = 't' 
+						WHERE 
+							pid = ".$pid." 
+							AND prid <> ".$add_prid." AND status = 0");
+	if($cek_rdt_berjalan > 0){
+		     die(json_encode(array('success'=>false, 'msg'=>'Paket radioterapi tidak bisa disimpan, ada paket radioterapi lain yang sedang berjalan')));
+	} 
+
         
         $cek_lanjutan_sudah_ada = $base->dbgetone("SELECT count(pppid)  from paket_pasien_perjanjian WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
         if ( $cek_lanjutan_sudah_ada  > 0){
@@ -5269,6 +5279,16 @@
 	$add_hcid = $this->get_var('add_hcid', 0);	
 						
 	$pid			= $rs_reg->fields['pid'];		 
+
+	$cek_rdt_berjalan = $base->dbgetone("SELECT count(ppkid) FROM paket_pasien_kunjungan ppk 
+						JOIN paket_rawat pr ON pr.prid = ppk.prid AND pr.is_paket_radiotherapy = 't' 
+						WHERE 
+							pid = ".$pid." 
+							AND prid <> ".$add_prid." AND status = 0");
+	if($cek_rdt_berjalan > 0){
+		     die(json_encode(array('success'=>false, 'msg'=>'Paket radioterapi tidak bisa disimpan, ada paket radioterapi lain yang sedang berjalan')));
+	} 
+
 
 			$cek_lanjutan_sudah_ada = $base->dbgetone("SELECT count(ppkid)  from paket_pasien_kunjungan WHERE pid = ".$pid." AND prid = ".$add_prid." AND status = 0");
         			if ( $cek_lanjutan_sudah_ada  > 0){

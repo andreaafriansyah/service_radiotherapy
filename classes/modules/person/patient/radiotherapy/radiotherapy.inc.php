@@ -40,7 +40,7 @@ class Radiotherapy extends Patient
 
 	function sub_admit_radiotherapy($base)/*{{{*/
 	{
-		$base->db->debug = true;
+		//$base->db->debug = true;
 
 		//die();
 		$pid = $this->get_var('pid');
@@ -56,7 +56,7 @@ class Radiotherapy extends Patient
 		if ($this->_is_blackist($base, $pid) == 't')
 			die('<script language="javascript">alert(\'Status pasien dalam daftar hitam! (blacklist) \'); window.top.location.replace(\'' . $base->kcfg['url'] . 'index5.php#m/patient/patient_profile/?pid=' . $pid . '\');</script>');
 
-		$did = $base->dbGetOne("SELECT did FROM department WHERE dept_code='rad'");
+		$did = $base->dbGetOne("SELECT did FROM department WHERE dept_code='RADIOTERAPI'");
 
 		$tpl = $base->_get_tpl('patient_form_admit_radiotherapy.html');
 		$tpl->defineDynamicBlock('radio');
@@ -227,8 +227,8 @@ class Radiotherapy extends Patient
 		//icep 02012014
 		$tester_id = $this->get_var('doctor_id');
 		// Jika Dokter Belum Dipilih
-		if (intval($tester_id) == 0)
-			$tester_id = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_doc_rad'");
+		/*if (intval($tester_id) == 0)
+			$tester_id = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_doc_rad'");*/
 
 		$doctor_op = $this->get_var('doctor_op');
 		$sql_drad = "SELECT a.name_real AS doctor,a.pid
@@ -237,7 +237,7 @@ class Radiotherapy extends Patient
 					 INNER JOIN doctor_dept c ON b.empid=c.empid
 					 WHERE a.is_doctor='t' AND b.is_discharged='f'
 					   AND a.is_dead='f'
-					   AND c.did IN(SELECT did FROM department WHERE LOWER(dept_code)='rad'
+					   AND c.did IN(SELECT did FROM department WHERE LOWER(dept_code)='radioterapi'
 					   ) ORDER BY a.name_real";
 		$rs_drad = $base->dbquery($sql_drad);
 		$rs_dradop = $base->dbquery($sql_drad);
@@ -649,6 +649,206 @@ class Radiotherapy extends Patient
 		$this->tpl = $tpl;
 	}/*}}}*/
 
+	function sub_list_paket_radiotherapy($base){
+			
+		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$from	    = $this->get_var('from');
+		$tpl = $base->_get_tpl('patient_radiotherapy_paket.html');
+		
+		$tpl->defineDynamicBlock('row');
+		$pid      = $this->get_var('pid');
+		$regpid   = $this->get_var('regpid');
+		$rtomid    = $this->get_var('rtomid');
+		$temp_now = $this->get_var('temp_now',0); 
+		$fgid = $this->get_var('fgid',1);
+			
+		$diagnosa_s = $this->get_var('diagnosa_s');
+		$diagnosa_o = $this->get_var('diagnosa_o');
+		$diagnosa_a = $this->get_var('diagnosa_a');
+		$diagnosa_p = $this->get_var('diagnosa_p');
+		$weight     = $this->get_var('weight');
+		$height_2   = $this->get_var('height_2');
+		$bmi        = $this->get_var('bmi');
+		$bp         = $this->get_var('bp');
+		$pr         = $this->get_var('pr');
+		$c_vr       = $this->get_var('c_vr',0);
+		$textarea_2 = $this->get_var('textarea_2');
+		if($c_vr==0)
+		{
+			$tpl->assign('VAR_P3',"window.close();");
+		}
+		else
+		{
+			$tpl->assign('VAR_P3',"window.opener['frm_rad'].location.replace('?mod=radiologi_detail_inap_soap&regpid=$regpid&pid=$pid&SID=".MYSID."');window.close();");
+		}
+		
+	
+		if($from=='kasir'){
+			$kasir_only = '';
+		}else{
+			$kasir_only = 'none';
+		}
+		$sqlcombo = "select b.nama,b.pid	
+					FROM doctor_dept a,list_dokter b	
+					WHERE a.did=205 AND b.empid=a.empid AND b.is_dead='f' AND b.is_discharged='f'
+					ORDER BY nama";
+		$rscombo = $base->dbQuery($sqlcombo);
+		$vdokter_pemeriksa = $rscombo->getMenu2('tester_id','',false,false,$size=0, ' id="tester_id" class="textbox"');
+		
+		if($regpid)
+		{		
+			$hcid = $this->get_patient_default_hcid($base,$regpid);			
+			$sqlclass = "select b.class_name,b.hcid	
+						FROM hotel_class b	
+						WHERE b.is_delete is not true
+						ORDER BY b.class_name";						
+			$periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+		}
+		else
+		{
+			$hcid = "0";
+			$sqlclass = "select b.class_name,b.hcid	
+					FROM hotel_class b	
+					WHERE b.is_delete is not true
+					AND hcid = 0
+					ORDER BY b.class_name";		
+			$periode_date = 'now()';
+		}
+		
+		$rsclass = $base->dbQuery($sqlclass);
+		
+		$vclass  = $rsclass->getMenu2('hcid',$hcid,false,false,$size=0, ' id="hcid" class="textbox" ');
+		
+		if(!$ifirm) $ifirm = ""; 
+		$upid = 0;
+
+
+		$dissx 	= 'disabled="disabled"';
+			$disss  = "none";
+
+		$tpl->assign(array(
+			'MYDATE1'		=> '',
+			'DISX'			=> $dissx,
+			'DISS'			=> $disss,
+			'kasir_only' => $kasir_only,
+			'dokter_pemeriksa'  => $base->getLang('Dokter Pemeriksa'),
+			'vdokter_pemeriksa' => $vdokter_pemeriksa,
+			
+			'class'		 => $base->getLang('Kelas'),
+			'vclass' 	 => $vclass,
+			
+			'ifirm'      => $ifirm,
+			'diagnosa_s' => $diagnosa_s,
+			'diagnosa_o' => $diagnosa_o,
+			'diagnosa_a' => $diagnosa_a,
+			'diagnosa_p' => $diagnosa_p,
+			'bmi'        => $bmi,  
+			'bp'         => $bp,  
+			'height_2'   => $height_2,  
+			'weight'     => $weight,  
+			'pr'         => $pr,  
+			'textarea_2' => $textarea_2, 
+			'regpid'     => $regpid,
+			'pid'        => $pid,
+			'c_vr'       => $c_vr, 
+			'temp_now'   => $temp_now,
+			'asalmod'    => $this->get_var('mod'),
+			'SUBTOTAL'   => $base->getLang('SUBTOTAL'),
+			'NAMA_PASIEN'	=> $base->getLang('Pasien'),
+			'VNAMA_PASIEN'     => $this->get_medical_record_id(intval($upid)),
+			'Tambah baru'=> $base->getLang('Simpan Radiotherapt Order'),
+			'NOCHECK'    => $base->getLang('Tindakan radiotherapy belum dipilih'),
+			'NOHARGA_ALERT' => $base->getLang('belum memiliki harga sesuai group dan kelasnya.\nSilahkan setting tarifnya terlebih dahulu'),
+			'NOHARGA'       => $base->getLang('belum memiliki harga sesuai group dan kelasnya.\nApakah transaksi akan diteruskan dengan memakai harga standar?'),
+			'NOSTANDAR'     => $base->getLang('belum memiliki harga standar sesuai kelasnya.\nTambah data gagal'),
+		));
+		// ====== END TAMBAHAN
+		
+	
+		//icep 02012014
+       		 $tester_id = $this->get_var('doctor_id');
+		$doc_op = $this->get_var('doc_op');
+        	$sql_drad = "SELECT a.name_real AS doctor,a.pid
+					 FROM person a 
+						 INNER JOIN emp b ON a.pid=b.pid 
+						 INNER JOIN doctor_dept c ON b.empid=c.empid
+					 WHERE a.is_doctor='t' AND b.is_discharged='f' 
+						   AND a.is_dead='f'
+						   AND c.did IN (SELECT did FROM department WHERE LOWER(dept_code)='radioterapi') 
+					 ORDER BY a.name_real";
+		$rs_drad = $base->dbquery($sql_drad);
+		$rs_op = $base->dbquery($sql_drad);
+		$DOC_OP = $rs_op->getMenu2('doc_op',$doc_op,true,false,0,'class="textbox" id="doc_op" style="width:250px" ');
+		$DOC_LIST = $rs_drad->getMenu2('doctor_id',$tester_id,true,false,0,'class="textbox" id="doctor_id" style="width:250px" ');
+
+		$tpl->Assign(array(
+			'VACTION' => $action,
+			'PID'	  => $this->get_var('pid'),
+			'REGPID'  => $this->get_var('regpid'),
+			'FROM'	  => $this->get_var('from'),			
+			'VTOTAL'  => 0,
+			
+			'Diagnosis_Klinik'		=> $base->getLang('Diagnosis Klinik'),
+			'Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu'=>$base->getLang('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu'),
+			'RADIOLOGI'				=> $base->getLang('radiotherapy'),
+			'Permintaan_Test_Cito'	=> $base->getLang('Tipe Permintaan Tes Radioterapi'),
+			'CITO'					=> $base->getLang('CITO'),
+			'Test_radiologi'		=> $base->getLang('tes radioterapi'),
+			'tidak_dijamin_perusahaan/asuransi'=>$base->getLang('tidak dijamin perusahaan/asuransi'),
+			'Ya'					=>	$base->getLang('Ya'),
+			'Tidak'						=>	$base->getLang('Tidak'),
+			'Tambah'					=>	$base->getLang('Order'),
+			'Tutup'						=>	$base->getLang('Tutup'),
+			'Dokter Pemeriksa' =>	$base->getLang('Dokter Pemeriksa'),//icep
+			'CBDOKTER'	=> $DOC_LIST,//icep
+			'CBDOKTEROP'						=> $DOC_OP,
+			'MYDATE1'					=> date('d-m-Y'),
+			'vjs'						=> date('H:i:s'),
+		));
+
+		$sql = "SELECT 
+				pr.prid, 
+				pr.paket_nama ,
+				(SELECT 
+					pt.tarif
+				FROM 
+					paket_tarif pt
+				WHERE 
+					pt.prid =  pr.prid and pt.fgid={$fgid} and pt.hcid=0 AND 
+						 		pt.tarif > 0
+						 LIMIT 1) as vharg
+				FROM 
+					paket_rawat pr
+				WHERE
+					pr.is_paket_radiotherapy = 't'";
+		$rs = $base->dbquery($sql);
+		if ($rs->EOF)
+		{	  	
+			$tpl->Assign('row','');
+			$this->tpl = $tpl;
+			return;
+		}	
+		else
+		{
+
+			
+			while (!$rs->EOF)
+			{
+				$tpl->assignDynamic('row', array(
+					'PRID'		=> $rs->fields['prid'],
+					'PNAME'		=> $rs->fields['paket_nama'],
+					'PTARIF' 	=> $rs->fields['vharg']
+				));
+				$tpl->parseConcatDynamic('row');
+
+				$rs->moveNext();
+			}
+		}
+		
+		$this->tpl = $tpl;
+
+	}
+
 	function sub_act_set_radiologi($base)/*{{{*/
 	{
 		$tipe = $this->get_var('tipe');
@@ -664,7 +864,7 @@ class Radiotherapy extends Patient
 
 	function sub_act_admit_radiologi($base)/*{{{*/
 	{
-		//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+	//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 		$pid = $this->get_var('pid');
 		$rsid_arr = $this->get_var('rsid');
 		$tstamp = mktime(date('H'), date('i'), date('s'), $this->get_var('mm'), $this->get_var('dd'), $this->get_var('yy'));
@@ -845,6 +1045,8 @@ class Radiotherapy extends Patient
 		$record['no_sep']= $this->get_var('no_sjp');
 		$record['tgl_sep']= ($this->get_var('no_sjp') != '' ) ? $this->get_var('tgl_sep').' '.date('H:i:s') : '' ;
 		$record['surat_rujukan'] = $this->get_var('surat_rujuk','f');
+		
+		$fgid = $this->get_var('fgid', 1); //add isal - 11 november 2020
 
 
 		// set by kel
@@ -892,7 +1094,7 @@ class Radiotherapy extends Patient
 		if (!empty($rsid_arr)) {
 			if ($ok) {
 				
-				$sql_inst = "INSERT INTO radio_therapy_order_mst(regpid,tgl_order,diag_klinik,tester_id, jumlah_radiotherapy, iterasi_radiotherapy ) VALUES ($regpid,'{$reg_date}','{$ref_notes}','{$doctor_id}', $jumlah_radiotherapy, $iterasi_radiotherapy)";
+				$sql_inst = "INSERT INTO radio_therapy_order_mst(regpid,tgl_order,diag_klinik,tester_id) VALUES ($regpid,'{$reg_date}','{$ref_notes}','{$doctor_id}')";
 				$ok = $base->dbquery($sql_inst);
 
 				// Ambil romid yang baru di input
@@ -984,8 +1186,8 @@ class Radiotherapy extends Patient
 
 
 		if ($base->db->debug) {
-			$base->db->rollBackTrans();
-			die('END OF DEBUG');
+			//$base->db->rollBackTrans();
+			//die('END OF DEBUG');
 		}
 
 		if ($ok) {
@@ -1001,12 +1203,121 @@ class Radiotherapy extends Patient
 		$is_inpatient	= $rs_reg->fields['is_inpatient'];
 
 		$ok  = true;	
-		$base->db->beginTrans();
+		$base->db->beginTrans();		
 
+
+		$prid = $this->get_var('prid');
+		if(!empty($prid))
+		{
+			foreach ($prid as $key => $value) {
+
+				$rs_paket = $base->dbquery('SELECT *, COALESCE(paket_nama_bill,paket_nama) as nama_paket
+									FROM paket_rawat 
+									WHERE prid = '.$value);	
+				$text_for_bill		= $rs_paket->fields['nama_paket'];	
+				$coaid_in			= $rs_paket->fields['coaid'];
+				$coaid_out			= $rs_paket->fields['coaid_out'];
+				$is_paket_kunjungan = $rs_paket->fields['is_paket_kunjungan'];
+				$jumlah_kunjungan 	= $rs_paket->fields['jumlah_paket_kunjungan'];
+
+				$tgl1	= $this->get_var('tgl1',date('d-m-Y'));	
+			
+				// cek tarif
+				$sql = "SELECT tarif
+					FROM paket_tarif 
+					WHERE prid=".$value." AND hcid = get_effective_hcid(0, $regpid) AND fgid= ".$fgid;
+				$rs_tarif = $base->dbQuery($sql);
+				$tarif = $rs_tarif->fields['tarif'];
+												
+		 		$cek_order = $base->dbgetone("select a.regpid from paket_pasien a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $value");
+          			if($cek_order != ''){
+                        		die('<script language="javascript">
+						alert("Paket yang sama sudah ada untuk registrasi ini.");
+						window.location.replace("?mod=kasir_paket_detail&cmd=daftar_paket_pasien&regpid='.$regpid.'&'.MYSID.'");</script>');
+				
+          			}
+
+				if($is_paket_kunjungan=='t')
+				{
+					// jika paket kunjungan masukkan ke paket_pasien_kunjungan
+					$ppkid_n = $base->dbgetone("SELECT nextval('paket_pasien_kunjungan_ppkid_seq')");
+					// var_dump($ppkid);die();
+					$rec_kunj = array();
+					$rec_kunj['ppkid'] 		= $ppkid_n;
+					$rec_kunj['prid'] 		= $value;
+					$rec_kunj['pid'] 		= $pid;
+					$rec_kunj['status'] 	= 0;
+					$rec_kunj['regpid'] 	= $regpid;
+					$rec_kunj['tgl_register_paket'] = $tgl1;
+					$rec_kunj['create_id'] 	= $this->S['userdata']->pid;
+					$rec_kunj['modify_id'] 	= $this->S['userdata']->pid;
+					$rec_kunj['hcid'] 		= 0;
+					$rec_kunj['ifirm_id'] 	= $ifirm_id;
+					$rec_kunj['tarif'] 		= $tarif;
+					$rec_kunj['jumlah_kunjungan'] = $jumlah_kunjungan;
+
+					$rs_kunj = $base->dbquery("SELECT * FROM paket_pasien_kunjungan WHERE 1=2");
+
+					$sqli = $base->db->getInsertSql($rs_kunj, $rec_kunj);
+
+					$ok = $base->dbquery($sqli);
+				}
+				else
+				{
+					$ppkid_n = 'null';
+				}
+
+				// insert ke paket pasien
+				$new_ppid = $base->dbgetone("SELECT nextval('paket_pasien_ppid_seq')");
+		
+				$rec = array();
+				$rec['ppid']		= $new_ppid;
+				$rec['regpid']		= $regpid;
+				$rec['prid']			= $value;
+				$rec['text_for_bill']	= $text_for_bill;
+				$rec['create_id']		= $_SESSION['userdata']->pid;
+				$rec['modify_id']		= $_SESSION['userdata']->pid;
+				$rec['hcid']			= 0;
+				$rec['amount']			= $tarif;
+				$rec['ppkid']			= $ppkid_n;
+		
+				$sql = "SELECT * FROM paket_pasien WHERE 1=2";
+				$rs = $base->dbquery($sql);
+				$sqli = $base->db->getInsertSQL($rs,$rec); 
+		
+				$ok = $base->dbquery($sqli);
+		
+				// insert ke bill_patient_row		
+				$rec_p = array();
+				$rec_p['regpid'] 		= $regpid;
+				$rec_p['bphid'] 		= 31;
+				$rec_p['bill_id'] 		= $new_ppid;
+				$rec_p['coaid'] 		= ($is_inpatient=='t') ? $coaid_in : $coaid_out;
+				$rec_p['amount'] 		= $tarif;
+				$rec_p['potongan']		= 0;
+				$rec_p['real_amount'] 	= $tarif;
+				$rec_p['sales_rs'] 		= $tarif;
+				$rec_p['sales_rs_orig'] = $tarif;
+				$rec_p['numcount'] 		= 1;
+				$rec_p['title'] 		= 'Paket Rawat';
+				$rec_p['description'] 	= $text_for_bill;
+				$rec_p['modify_id'] 	= $_SESSION['userdata']->pid;
+				$rec_p['create_id'] 	= $_SESSION['userdata']->pid;		
+				$rec_p['ifirm_id'] 		= $ifirm_id;
+				$rec_p['fgid'] 			= $fgid;
+				$rec_p['paket_id'] 		= $value;
+				$rec_p['base_id'] 		= $value;
+
+				$sql = "SELECT * FROM bill_patient_row WHERE 1=2";
+				$rs  = $base->dbQuery($sql);
+				$sql_i = $base->db->getInsertSql($rs, $rec_p);
+				$ok  = $base->dbQuery($sql_i);
+			}
+		}
 		
 		if(!empty($ppkid) && is_array($ppkid))
 		{
-		
+	
 			
 
 			$sql_pkt = "SELECT * FROM paket_pasien WHERE 1=2";
@@ -1022,7 +1333,7 @@ class Radiotherapy extends Patient
 
 				// tarif lanjutan = 0
 				$tarif = 0;
-	
+
 				if($id_kunjungan == ''){
 
 					$data_perjanjian = $base->dbquery('select * from paket_pasien_perjanjian where pppid = '.$ppkidval);
@@ -1050,8 +1361,15 @@ class Radiotherapy extends Patient
 
 					$ok = $base->dbquery($sqli);	
 
+					if($ok){
+						$hapus_perjanjian = $base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = ".$ppkidval);
+					}
+
+
 					$ppkidval	= $ppkid_new;
 					$tarif		= $data_perjanjian->fields['tarif'];
+
+
 				}
 					
 
@@ -1059,6 +1377,7 @@ class Radiotherapy extends Patient
 				$prid 			= $rskunj->fields['prid'];
 				$hcid			= $rskunj->fields['hcid'];
 				$ifirm_id		= $rskunj->fields['ifirm_id'];
+				$pppid			= $rskunj->fields['pppid'];
 				$fgid 			= $this->get_patient_fgid($base,$regpid);
 
 				$rs_paket = $base->dbquery('SELECT *, COALESCE(paket_nama_bill,paket_nama) as nama_paket
@@ -1109,7 +1428,11 @@ class Radiotherapy extends Patient
 				$sqli = $base->db->getInsertSQL($rs,$rec); 
 				
 				$ok = $base->dbquery($sqli);
-				
+									if($ok){
+						$hapus_perjanjian = $base->dbquery("DELETE FROM paket_pasien_perjanjian WHERE pppid = ".$pppid);
+					}
+
+
 				// insert ke bill_patient_row		
 				$rec_p = array();
 				$rec_p['regpid'] 		= $regpid;
@@ -1355,7 +1678,7 @@ class Radiotherapy extends Patient
 				// insert into tabel radiologi_order_mst
 				// $sql_inst="INSERT INTO radiologi_order_mst(regpid,tgl_order,diag_klinik) VALUES ($regpid,'{$reg_date}','{$ref_notes}')";
 				//update icep 020114
-				$sql_inst = "INSERT INTO radiologi_order_mst(regpid,tgl_order,diag_klinik,tester_id) VALUES ($regpid,'{$reg_date}','{$ref_notes}','{$doctor_id}')";
+				$sql_inst = "INSERT INTO radio_therapy_order_mst(regpid,tgl_order,diag_klinik,tester_id) VALUES ($regpid,'{$reg_date}','{$ref_notes}','{$doctor_id}')";
 				$ok = $base->dbquery($sql_inst);
 
 				// Ambil romid yang baru di input

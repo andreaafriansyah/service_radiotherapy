@@ -49,7 +49,8 @@ class tindakan_radiotherapy extends Patient
     $regpid = @intval($this->get_var('regpid'));
     $rtomid = @intval($this->get_var('rtomid'));
 	$rtsid = @intval($this->get_var('rtsid'));
-	
+	$periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,date('d-m-Y'));
+
 		$tpl = $base->_get_tpl('patient_radiotherapy_tindakan_dokter.html');
     //}
 		
@@ -104,7 +105,7 @@ class tindakan_radiotherapy extends Patient
 		$action = $this->get_var("action");
 		if ( $action == 'konfirm_datang' )
 		{
-			$q = "UPDATE radio_therapy_order_mst SET tgl_konfirm = NOW(), konfirm_id = ".$_SESSION['userdata']->pid." WHERE rtomid = $rtomid";
+			$q = "UPDATE radio_therapy_order_mst SET tgl_konfirm = NOW(), konfirm_id = ".$_SESSION['userdata']->pid." , is_valid = true WHERE rtomid = $rtomid";
 			$ok = $base->dbQuery($q);
 			if ( $ok ) die('1');
 			else { $base->db->debug = true; die('DEBUG ERROR UPDATE STATUS KEDATANGAN'); }
@@ -130,15 +131,14 @@ class tindakan_radiotherapy extends Patient
 		if($ifirm_idnya){
 			$ada_konfirm = $base->dbGetOne("SELECT COALESCE(COUNT(c.confirm_pid),0) as ada_konfirm 
 			FROM radio_therapy_order a 
-			JOIN bill_patient_row c ON (a.ptid = c.bill_id)
+			JOIN bill_patient_row c ON (a.rtoid = c.bill_id)
 			WHERE a.rtomid = $rtomid AND confirm_pid IS NOT NULL");
-			$ada_konfirm = $base->dbGetOne("SELECT is_verif_upj FROM radio_therapy_order WHERE rtomid = $rtomid");
+			//$ada_konfirm = $base->dbGetOne("SELECT is_v FROM radio_therapy_order WHERE rtomid = $rtomid");
 			if($ada_konfirm == 'f' && $is_inpatientnya == 't'){
 				$ada_konfirm = 2;
 			}else{
 				$ada_konfirm = 1;
 			}	
-		echo $ada_konfirm;
 		}else{
 			$ada_konfirm = 1;
 		}
@@ -334,7 +334,7 @@ class tindakan_radiotherapy extends Patient
 		$doc_id = $default_hemo_dr ?: $rs->fields['doctor_id'];
 		$doc_id2 = $rs->fields['doctor_id_k'] ?: $this->S['userdata']->pid;
 
-		$nurse_id = $base->dbGetOne("SELECT did FROM department WHERE dept_code='RADIOTHERAPY'");
+		$nurse_id = $base->dbGetOne("SELECT did FROM department WHERE dept_code='RADIOTERAPI'");
 		if($did!=$nurse_id) {
 			$dok = $base->dbquery("select nama,pid from list_dokter_perawat where is_discharged='f' and is_dead='f'");		
 			$list_doc = $dok->getMenu2('doc_id',$doc_id,false,false,0,'class=textbox');
@@ -348,7 +348,7 @@ class tindakan_radiotherapy extends Patient
 													AND empid IN (
 														  SELECT a.empid
 														  FROM doctor_dept a
-															   JOIN department b ON b.did=a.did AND b.dept_code='RADIOTHERAPY'
+															   JOIN department b ON b.did=a.did AND b.dept_code='RADIOTERAPI'
 														   )
 									ORDER BY nama 
 									");	
@@ -481,31 +481,36 @@ class tindakan_radiotherapy extends Patient
 
     $sql_new = "SELECT a.rtsid, a.radiotherapy_ke, a.rtsid, a.tgl_order, b.jenis_periksa, c.tarif_khusus as tarif
 					   , c.cost_dr, d.class_name, a.diagnosa
-                     -- , a.is_confirmed
+                      , a.is_confirmed
 					   , w.name_real as doctor_hemo2_name
 					   , x.name_real as doctor_hemo3_name
 					  -- , y.name_real as doctor_name
 					  -- , a.paket_parent_rtsid
-					   , a.jml_tdk_paket--,a.doctor_id_k as dokter_id_k
+					   --, a.jml_tdk_paket--,a.doctor_id_k as dokter_id_k
             -- , z.name_real as cuser 
              --, a.shift
-			 	, c.rttid
+				, c.rttid, a.rtoid
 				FROM radio_therapy_order a                    
 				JOIN regpatient r on a.regpid = r.regpid 
 					 JOIN radio_therapy_setup b ON b.rtsid=a.rtsid
-					 JOIN radio_therapy_tarif c ON c.rtsid=b.rtsid and c.tarif_khusus <> 0 and r.fgid = c.fgid
+					 JOIN radio_therapy_tarif c ON c.rtsid=b.rtsid and c.tarif_khusus <> 0 and r.fgid = c.fgid AND periode_start <= '".$periode_date."' AND c.hcid = 0 and c.is_active = 't'
 					 JOIN hotel_class d ON d.hcid=c.hcid
 					 LEFT JOIN person w ON a.tester_id = w.pid
 					 LEFT JOIN person x ON a.create_id = x.pid
 					-- LEFT JOIN person y ON a.tester_id = y.pid
                    --  LEFT JOIN person z ON a.create_id = z.pid
 				WHERE a.regpid=$regpid AND a.rtomid = ".$rtomid."
+			GROUP BY  a.rtsid, a.radiotherapy_ke, a.rtsid, a.tgl_order, b.jenis_periksa, c.tarif_khusus 					   , c.cost_dr, d.class_name, a.diagnosa
+                      , a.is_confirmed
+					   , w.name_real 
+					   , x.name_real 
+				, c.rttid, a.rtoid
 				ORDER BY a.rtsid ASC";    
-    /* if($_SESSION['userdata']->pid==1){
+     if($_SESSION['userdata']->pid==1){
     echo '<pre>';
     echo $sql_new;   
     echo '</pre>';
-    }*/
+    }
     $rs = $base->dbquery($sql_new);
     $this->_fill_static_tindakan($base,$tpl);
 	
@@ -602,7 +607,7 @@ class tindakan_radiotherapy extends Patient
                 $location .= "&rtomid=".$rtomid;
                 $location .= "&pid=".$pid;
                 $location .= "&regpid=".$regpid;
-                $location .= "&billid=".$rs->fields['ptid'];
+                $location .= "&billid=".$rs->fields['rtoid'];
                 $location .= "&tarif=".$rs->fields['tarif'];
                 
                 $confm = "<input type=\"buttons\" style=\"color:white;background:#a90329;border:none;cursor:pointer;padding:4px 10px;border-radius:2px;text-transform:uppercase;font-size:.7em;letter-spacing:2px;\" value=\"Confirm\" id=\"confirmed\" />";
@@ -722,6 +727,7 @@ class tindakan_radiotherapy extends Patient
 				   WHERE a.regpid = c.regpid
 						 AND a.rtsid = b.rtsid 
 						 AND ppk.pid =  ".$pid."
+					AND 1 =2 
 						 -- AND a.ptid = d.paket_parent_ptid
 						 -- AND a.is_paket_closed IS NOT TRUE
 				   GROUP BY b.rtsid, b.jenis_periksa --, a.paket_parent_ptid,a.is_confirmed
@@ -1033,7 +1039,7 @@ class tindakan_radiotherapy extends Patient
 
   function sub_add_tindakan($base)/*{{{*/         // ini hanya untuk rehab medik
   {	
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$base->kcfg['soft_error'] = true;
 
@@ -1059,8 +1065,8 @@ class tindakan_radiotherapy extends Patient
 		$periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,$tm);
 
 		// insert order dulu kalo belum ada
-		if ($rtomid == 0)
-		{
+		//if ($rtomid == 0)
+		//{
 	    $sql = "SELECT * FROM radio_therapy_order_mst WHERE rtomid = -1";
 	    $rs = $base->dbQuery($sql);
 
@@ -1083,7 +1089,7 @@ class tindakan_radiotherapy extends Patient
 	    $rs = $base->dbQuery($sqli);
 
 	    $rtomid = $rec['rtomid'];
-		}
+		//}
 
     $sql = "SELECT * FROM radio_therapy_order WHERE 1=2";
     $rs = $base->dbquery($sql);
@@ -1273,23 +1279,23 @@ class tindakan_radiotherapy extends Patient
 				#$base->db->debug = true;
 				foreach($del as $k=>$v)
 				{
-					$bill=$base->dbGetOne("SELECT bpid FROM bill_patient_row WHERE regpid='{$regpid}' AND bphid='42' AND bill_id='{$del[$k]}'");			
+					$bill=$base->dbGetOne("SELECT bpid FROM bill_patient_row WHERE regpid='{$regpid}' AND bphid='53' AND rtoid='{$del[$k]}'");			
 					if($bill=='')
 					{
-						$create_id = $base->dbGetOne("SELECT create_id FROM patient_tindakan WHERE ptid=".$del[$k]);												
-						if($radio_therapy_order=='t') $sql="delete from radio_therapy_order where ptid='".$del[$k]."'";
-						else $sql="delete from radio_therapy_order where ptid='".$del[$k]."'";
+						$create_id = $base->dbGetOne("SELECT create_id FROM patient_tindakan WHERE rtoid=".$del[$k]);												
+						if($radio_therapy_order=='t') $sql="delete from radio_therapy_order where rtoid='".$del[$k]."'";
+						else $sql="delete from radio_therapy_order where rtoid='".$del[$k]."'";
 						$rs = $base->dbquery($sql);
 					}
 					else
 					{
-						$tin .='- '.$base->dbGetOne("SELECT b.jenis_periksa FROM radio_therapy_order a,radio_therapy_setup b WHERE a.rtsid=b.rtsid AND a.ptid='".$del[$k]."'")."\\n";
+						$tin .='- '.$base->dbGetOne("SELECT b.jenis_periksa FROM radio_therapy_order a,radio_therapy_setup b WHERE a.rtsid=b.rtsid AND a.rtoid='".$del[$k]."'")."\\n";
 					}
 				}
 				
 				if($radio_therapy_order==NULL) 
 				{
-					$sqj = "select ptid from radio_therapy_order where regpid=".$regpid;
+					$sqj = "select rtoid from radio_therapy_order where regpid=".$regpid;
 					$rj = $base->dbQuery($sqj);
 					if($rj->EOF) 
 					{
@@ -1301,7 +1307,7 @@ class tindakan_radiotherapy extends Patient
 			} else { // perlakuan untuk tindakan yang pakai tub
 				foreach($del as $k=>$v)
 				{
-					$sqc = "select is_tub from radio_therapy_order where ptid=".$del[$k];
+					$sqc = "select is_tub from radio_therapy_order where rtoid=".$del[$k];
 					$rc = $base->dbGetOne($sqc);
 					$is_tub = ($rc=='t')?'f':'t';
 					$sql = "update radio_therapy_order set is_tub = '".$is_tub."' where ptid=".$del[$k];
@@ -1923,18 +1929,7 @@ class tindakan_radiotherapy extends Patient
   	function sub_medical_treatment_confirm($base)
   	{
 
-  	//	if($this->S['userdata']->pid == 1) $base->db->debug=true;
-	  	// ------------ ATURAN PEKET KUNJUNGAN ---------------
-		
-		// kepala paket itu bukan tindakan, karena pasien bisa saja ambil paket tapi belum di tindak, bayar duluan
-		// kepala paket itu bukan tindakan, jadi harus lakukan proses "lakukan tindakan ke 1" lagi
-		// jadi jangan hitung jasa dokter di kepala paket
-		// komponen tarif JASA DR dihitung per detail paket  (beban diakui hanya jika dilakukan tindakan)
-		// kso dihitung tari paket (bisa di detail, gmn aturan rumah sakit aja) 
-		// kalau ada yang mau modifikasi konsep harap hubungi JO_AMB'
-		
-  		//$base->db->debug = true;
-        //die(print_r($this->Q));
+  		//if($this->S['userdata']->pid == 1) $base->db->debug=true;
 		$from = $this->get_var("from");
 		
 		$ptid = $this->get_var("billid");
@@ -1950,7 +1945,7 @@ class tindakan_radiotherapy extends Patient
 			die("<script>alert('".$base->getLang("Tidah dapat di konfirmasi karena pasien sudah dikeluarkan atau dikonfirmasi oleh bagian keuangan.")."');window.location.replace('?mod=tindakan_radiotherapy&rtomid=".$rtomid."&pid=".$pid."&regpid=".$regpid."&".MYSID."');</script>");
 		}
 
-		$cek_konfirmasi = $base->dbGetOne("SELECT count(ptid) from radio_therapy_order where is_confirmed='t' AND ptid=".$ptid);
+		$cek_konfirmasi = $base->dbGetOne("SELECT count(rtoid) from radio_therapy_order where is_confirmed='t' AND rtoid=".$ptid);
 
 		if($cek_konfirmasi > 0){
 			die("<script>alert('".$base->getLang("Tindakan Sudah Konfirmasi !.")."');window.location.replace('?mod=tindakan_radiotherapy&rtomid=".$rtomid."&pid=".$pid."&regpid=".$regpid."&".MYSID."');</script>");
@@ -1958,7 +1953,7 @@ class tindakan_radiotherapy extends Patient
 				
 		$base->db->beginTrans();
 		// cek dulu apakah masuk ke dalam paket atau tidak lihat paket_parent_ptid
-		$sql = "SELECT paket_parent_ptid,rttid,doctor_id,tester_id,create_id, ppid FROM radio_therapy_order WHERE ptid = ".$ptid;
+		$sql = "SELECT rtsid,tester_id,create_id, ppid FROM radio_therapy_order WHERE rtoid = ".$ptid;
 		$rs_hemo = $base->dbquery($sql);
 		
 		$paket_parent = $rs_hemo->fields['paket_parent_ptid'];
@@ -2356,7 +2351,7 @@ class tindakan_radiotherapy extends Patient
 
 		if ($rs == '') //ok
 	    {
-	      $ok = $base->dbquery("UPDATE radio_therapy_order SET is_confirmed = true WHERE ptid = ".$ptid);
+	      $ok = $base->dbquery("UPDATE radio_therapy_order SET is_confirmed = true WHERE rtoid = ".$ptid);
 	      $base->db->commitTrans();
 		  $alert = $base->getLang('TINDAKAN SUDAH DIKONFIRMASI');
 	    }

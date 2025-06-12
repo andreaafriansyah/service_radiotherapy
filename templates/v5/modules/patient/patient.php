@@ -628,7 +628,7 @@
             $arr_data_doctor_rad[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
 
             
-          if (in_array(205, $arr_doctor_did))
+          if (in_array(205, $arr_doctor_did) || in_array(201, $arr_doctor_did))
             $arr_data_doctor_rdt[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
 
           if (in_array('rehab', $arr_doctor_dept_code) || in_array(10, $arr_doctor_did) ){
@@ -709,7 +709,7 @@
 
       $CBDOK_RAD .= '</select>';
 
-      $def_rdt = $dataConfig['pid_doc_rdt'];
+      $def_rdt = ''; // $dataConfig['pid_doc_rdt'];
       $CBDOK_RDT = '<select name="rdt_tester_id" id="rdt_tester_id" class="input-sm"><option value=""></option>';
 
       if ($def_rdt != '')
@@ -721,11 +721,15 @@
       }
       else
       {
+
+
         if (!empty($arr_data_doctor_rdt))
-        {
+	{
+
+	$def_rdt = ($from == 'soap' || $from == 'ot_labor') ? $dpjp : '';
           foreach ($arr_data_doctor_rdt as $id_doc => $doc_name)
           {
-            $sel_rdt = $id_doc == $def_rdt ? 'selected' : '';
+		  $sel_rdt = $id_doc == $def_rdt ? 'selected' : '';		  
 
             $CBDOK_RDT .= "<option value='$id_doc' $sel_rdt>$doc_name</option>";
           }
@@ -1178,7 +1182,7 @@
 
         'for'                       			=> $this->get_var('for'),
         'idx'                       			=> $this->get_var('idx'),
-        'hide_rdt_pnj'                => $from == 'medical_support' ? 'style="display:none;"' : '', 
+	 'hide_rdt_perj'                => $from != 'soap' ? 'style="display:none;"' : '',
 				'CBPER_TDK'			  => $CBPER_TDK,
 
         // 'gcs'                             => $gcs, // new layout tidak perlu

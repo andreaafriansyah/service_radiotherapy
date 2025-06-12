@@ -146,7 +146,7 @@ function istub(f,r,p)
 function disable_input_before_confirm(frm)
 {		
 	frm.Submit.disabled=true;
-	frm.Hapus.disabled=true;
+	//frm.Hapus.disabled=true;
 	$('input[name^=metode], input[name^=result], input[name^=nnormal], input[type=checkbox]').prop('disabled',true);
 	$('input[type=submit]').hide();
 	alert('Belum mengkonfirmasi kedatangan pasien, silakan konfirmasi kedatangan pasien untuk melanjutkan proses.');
@@ -217,7 +217,7 @@ function disable_input_before_confirm(frm)
 	        <div class="search-toggle">
 	            <a href="#" class="far fa-question-circle"></a>
 	        </div>
-	        {TITLE}
+	        List Tindakan Radiotherapy Pasien
 	    </header>
 
 		<table width="100%" class="typ1 strp">

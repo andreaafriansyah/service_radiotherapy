@@ -34,7 +34,7 @@ class janji_rdt extends patient
 
 	function sub_data_janji_rdt($base)
 	{
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('data_janji_rdt.html');
 		$xls = $this->get_var('xls');
@@ -73,11 +73,11 @@ class janji_rdt extends patient
 
 		$filter = "";
 
-		$filter .= $norm_filter > 0 ? " AND pid=" . $norm_filter : "";
+		$filter .= $norm_filter > 0 ? " AND p.pid=" . $norm_filter : "";
 
-		$filter .= $nama_filter != '' ? " AND nama ILIKE '%" . $nama_filter . "%'" : "";
+		$filter .= $nama_filter != '' ? " AND p.name_real ILIKE '%" . $nama_filter . "%'" : "";
 
-		$filter .= $pid != '' ? " AND docrad_id=" . $doctor_id : "";
+		$filter .= $pid != '' ? " AND doctor_id=" . $doctor_id : "";
 
 		$cond = '';
 
@@ -120,6 +120,7 @@ class janji_rdt extends patient
 				where
 					date(ppj.tgl_register_paket) between date('$tgl1') and date('$tgl2') 
 					and ppj.status = 0
+					$filter					
 				group by ppj.pid , p.name_real ,
 					ppj.pppid , pr.prid , r.no_reg 
 					,p.mobile_nr1 , p.sex--, p2.name_real

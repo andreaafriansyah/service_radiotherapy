@@ -1,0 +1,158 @@
+<!-- start patient_radioterapi_paket -->
+
+<body {DISABLE}>
+<div class="general-container">
+<form action="{VACTION}" method="post" name='frm' id='frm' class="forms">
+	<header>SET PARAMETER ORDER</header>
+    <table width="100%"  align="center" style="display:{VDISPLAY}" class="typ2">
+    <tr>
+    	<td class="label">{NAMA_PASIEN}</td><td>{VNAMA_PASIEN}</td>
+    </tr>
+    </table>
+    
+    <table width="100%" class="typ2">  
+	    <!-- BEGIN DYNAMIC BLOCK: row -->
+	    <tr><td class="label">
+    	<div class="label" style="float: left;width: 80%;" height="15" align="left" bgcolor="{BGCOLOR}" id="k{PRID}"> 
+        &nbsp; 
+        <input type="checkbox" name="p[{PRID}]" id="{PRID}" value="{PRID}" {DISABLE} class="small_checkbox"  onClick="update_item(this,'{PNAME}','{PRID}',k{PRID},{PTARIF});" >
+        <input type="hidden" name="harga_cek" id="harga_cek" value="0" />
+        <input type="hidden" name="nama_tindakan" id="nama_tindakan" value="{PNAME}" />
+        &nbsp; {PNAME}</div>
+    </td></tr>
+
+	    <!-- END DYNAMIC BLOCK: row -->
+  	</table>
+  	<input type="hidden" class="textbox2" name="total" value="0,00" size="10" style="text-align:right;">
+  	<input type="button" class="btn btn-default" name="submitBtn2" value="{Tutup} "  onClick="window.close();"> 
+</form>
+</div>
+</body>
+
+<script type="text/javascript">
+	
+function tambah(nm,vl)
+{
+	var newE = window.opener.document.createElement("OPTION");
+	newE.text = nm;
+	newE.value = vl;
+	newE.selected = true;
+	window.opener.document.frm.prid.options.add(newE);
+	return true;
+}
+function kurang(vl)
+{
+	var f = window.opener.document.frm;
+	var maxnum = window.opener.document.querySelectorAll('.myrsid').length;
+	for(i=0;i<maxnum;i++)
+	{
+		if (window.opener.document.getElementById('prid['+i+']').value==vl)
+		{
+	 		window.opener.removeRow(i);
+		}
+	}
+	return true;
+}
+/*function update_item(obj,nm,vl,k,hrg,except)
+{
+	var f = window.opener.document.frm;
+	if (obj.checked)
+	{
+		document.frm.total.value=(parseInt(document.frm.total.value)+parseInt(hrg))+',00';
+		f.total.value=(parseInt(f.total.value)+parseInt(hrg))+',00';
+		k.bgColor="#BEBEBE";
+		//tambah(nm,vl);
+		if(parseInt(hrg) == 0)
+		{
+			window.alert('Test radiologi "'+nm+'" Masih belum memiliki harga standard!!');
+			obj.checked = false;
+			return false
+		}
+		window.opener.add_param(nm,vl);
+		if(except!="")
+		{
+			window.alert('Test radiologi "'+except+'" tidak dijamin perusahaan/asuransi');
+		}
+
+	}
+	else
+	{
+		document.frm.total.value=(parseInt(document.frm.total.value)-parseInt(hrg))+',00';
+		f.total.value=(parseInt(f.total.value)-parseInt(hrg))+',00';
+		k.bgColor="";
+		kurang(vl);		
+	}
+}*/
+
+function update_item(obj,nm,vl,k,hrg)
+{
+		console.log(vl);
+
+	var f = window.opener.document.frm;
+	var dari = '{FROM}';
+	if (obj.checked)
+	{
+		/*document.frm.total.value=(parseInt(document.frm.total.value)+parseInt(hrg))+',00';
+		f.total.value=(parseInt(f.total.value)+parseInt(hrg))+',00';*/
+		k.bgColor="#BEBEBE";
+		//tambah(nm,vl);
+		if((parseInt(hrg) == 0) || isNaN((parseInt(hrg))))
+		{
+			window.alert('Test radiologi "'+nm+'" Masih belum memiliki harga standard!!');
+			obj.checked = false;
+			return false
+		}
+		
+			if(dari == 'rdtregis') {
+				window.opener.addPaket(vl, nm, 8);
+			} else {
+					window.opener.addItem(vl,nm,8);
+				}
+
+	}
+	else
+	{
+		/*document.frm.total.value=(parseInt(document.frm.total.value)-parseInt(hrg))+',00';
+		f.total.value=(parseInt(f.total.value)-parseInt(hrg))+',00';*/
+		k.bgColor="";
+		kurang(vl);		
+	}
+}
+
+
+function cek_toogle()
+{
+	var obj;
+	var k = "k";
+	var f = window.opener.document.frm;
+	var maxnum = f.rsid.options.length;
+	document.frm.total.value=f.total.value;
+	for(i=0;i<maxnum;i++)
+	{
+		for (j=0;j<={MAXELEMENT};j++)
+		{
+			if (f.rsid.options[i].value==document.frm.elements[j].value)
+			{
+				document.frm.elements[j].checked = true;
+				rsid = f.rsid.options[i].value;
+				obj = document.all('k'+rsid);
+				obj.bgColor="#BEBEBE";
+			}
+		}
+	}
+}
+
+$(document).ready(function(){
+
+	var maxnum = window.opener.document.querySelectorAll('.myrsid').length;
+	var id = -1;
+	for(i=0;i<maxnum;i++)
+	{
+		id = window.opener.document.getElementById('rsid['+i+']').value;
+		document.getElementById(id).checked = true;
+	}
+});
+
+</script>
+
+<!-- end patient_radiologi_inap -->

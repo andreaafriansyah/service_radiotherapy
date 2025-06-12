@@ -374,7 +374,7 @@
 
 								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
 								<label class="select">
-									{CBDOK_RAD} <i></i>
+									{CBDOK_RDT} <i></i>
 								</label>
 
 								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
@@ -1172,7 +1172,7 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 			var dk_rad = $('#rad_diagnosa_klinik').val();
 			var nk_rad = $('#rad_catatan_klinik').val();
 			var tgl_sampling = $('#tgl_perj_rad').val();
-			var rad_tester = $('#rad_tester_id').val();
+			var rad_tester = $('#rdt_tester_id').val();
 			var tgl_perj_rad = $('#tgl_perj_rad').val();
 
 			if (rad_tester == '') {

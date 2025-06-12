@@ -4941,6 +4941,7 @@ if ($this->S['userdata']->pid == 1) {
     $pid    = $this->get_var('pid');
     $regpid = $this->get_var('regpid');
     $use_dp   = $this->get_var('use_dp');
+		$use_dp_paket   = $this->get_var('use_dp_paket');
     $bpid   = $this->get_var('bpid');
     $paid_by = @trim($this->P['paid_by']);
     $notes = $this->get_var('notes');
@@ -17505,6 +17506,20 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             $rs_penjamin_tambahan->movenext();
         }
 
+<<<<<<< HEAD
+=======
+        if(in_array($ifirm_id, $arr_ifirm_bpjs)) {
+                $isBpjs += 1; //Check Penjamin Utama BPJS
+        }
+
+        if($isBpjs > 0 && $rs->fields['is_discharged'] == 't') { //Kalo BPJS, Harus Konfirmasi Dulu Dari UPJ (Sentra Medika) Ref Task: 164298
+            if(!$rs->fields['konfirmasi_peljam']) {
+                $rinap = "alert('".$base->getLang('Untuk Pasien Jaminan BPJS, Setelah Proses Konfirmasi Keluar Dari Farmasi Diperlukan Juga Konfirmasi Keluar Dari UPJ. Coba Untuk Muat Ulang Halaman Ini Jika Pasien Sudah Dilakukan Konfirmasi Oleh UPJ.')."');return false;";   
+                $alink_out = '<input class="btn btn-small btn-default" data-block-save="true" type="button" id="buttonsRed" onClick="'.$rinap.'" value="'.$base->getLang('Pasien Keluar').'">';
+            }            
+        }
+
+>>>>>>> 2cf729909f (kum updatean devel radiotherapy)
         $addper2 .= '<font style="float:right;cursor:pointer;" class="fas fa-plus-circle text-danger name="btnaskes" onclick="NewWindow(\'?mod=penjamin_tambahan&cmd=list_penjamin_tambahan&regpid='.$regpid.'&pid='.$pid.'&'.MYSID.'\',\'paket_detail\',\'1000\',\'600\',\'yes\');"/></font>';
     }
 		
@@ -23594,7 +23609,12 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
                     SELECT 'Radiologi' AS name_short, 16 AS did
                     
+		    UNION ALL
+
+		 SELECT 'Radiotherapy' AS name_short, 205 AS did
+                    
                     UNION ALL
+
 
                     SELECT 'Rehab Medik' AS name_short, 23 AS did
                     
@@ -23702,7 +23722,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                         LEFT JOIN radiologi_order b ON a.romid = b.romid
                         WHERE DATE(a.tgl_order) BETWEEN '$tgl1' and '$tgl2'
 
+			UNION ALL
+
+			SELECT a.regpid, 205 AS did, a.tgl_order AS tgl_tindakan, b.rtoid AS bill_id
+                        FROM radio_therapy_order_mst a
+                        LEFT JOIN radio_therapy_order b ON a.rtomid = b.rtomid
+                        WHERE DATE(a.tgl_order) BETWEEN '$tgl1' and '$tgl2'
+
                         UNION ALL
+
 
                         SELECT a.regpid, 23 AS did, a.tgl_tindakan AS tgl_tindakan, a.ptid AS bill_id
                         FROM rehab_medik_tindakan_list a
@@ -23732,7 +23760,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     LEFT JOIN bill_patient_row gg ON aa.bill_id = gg.bill_id AND gg.bphid = (CASE WHEN aa.did = 15 THEN 4
                                                                                                 WHEN aa.did = 16 THEN 5
                                                                                                 WHEN aa.did = 23 THEN 48
-                                                                                                WHEN aa.did = 81 THEN 42
+												WHEN aa.did = 81 THEN 42
+												WHEN aa.did = 205 THEN 53
                                                                                                 ELSE 3
                                                                                             END)
                     JOIN regpatient bb ON bb.regpid = aa.regpid
@@ -23837,7 +23866,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
     function sub_konfirmasi_penunjang_medis_form($base)/*{{{*/
     {
-//         if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+         if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $regpid = $this->get_var('regpid');
         $did    = $this->get_var('did');
@@ -23900,6 +23929,17 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                                     LEFT JOIN radiologi_setup c ON b.rsid = c.rsid
                             WHERE date(a.tgl_order) between '$tgl1' and '$tgl2'
                                     AND a.regpid = ".$regpid."
+
+			    UNION ALL
+
+                            SELECT a.rtomid as order_id, a.regpid, 205 as did, a.tgl_order as tgl_tindakan, b.rtsid as base_id, b.rtoid as bill_id, 
+                                    c.jenis_periksa as bill_name, b.hcid, 0 as tarif_id,a.notes as notes
+                            FROM radio_therapy_order_mst a
+                                    INNER JOIN radio_therapy_order b ON a.rtomid = b.rtomid 
+                                    LEFT JOIN radio_therapy_setup c ON b.rtsid = c.rtsid
+                            WHERE date(a.tgl_order) between '$tgl1' and '$tgl2'
+                                    AND a.regpid = ".$regpid."
+
 
                             UNION ALL
 
@@ -23992,6 +24032,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                                             AND (coalesce(b.cost_dr,0)+coalesce(b.sales_rs,0)) > 0 
                                     ORDER BY periode_start DESC 
                                     LIMIT 1";
+
                 }
                 elseif($did==16)
                 {
@@ -24020,7 +24061,19 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 								
 								elseif($did == 46){
 										$sql_harga = "SELECT 0 as harga";
-								}
+								} elseif($did==205)
+                {
+                    $sql_harga = "SELECT (coalesce(b.cost_dr,0)+coalesce(b.sales_rs,0)) AS tarif
+                                    FROM radio_therapy_tarif b
+                                    WHERE b.rtsid= ".$base_id." 
+                                            AND b.hcid=0 AND b.fgid = ".$fgid." 
+                                            AND periode_start <= '".$periode_date."' AND b.is_active ='t' 
+                                            AND (coalesce(b.cost_dr,0)+coalesce(b.sales_rs,0)) > 0 
+                                    ORDER BY periode_start DESC 
+                                    LIMIT 1";
+
+                }
+
 
                 $harga      = $base->dbgetone($sql_harga);
                 $dijamin    = $harga;
@@ -24094,7 +24147,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 							}else{
 								$cek_verif_upj = $base->dbGetOne("SELECT is_verif_upj FROM hemodialisa_tindakan_list WHERE jmid = ".$rs->fields['order_id']);
 								if($cek_verif_upj == 't'){
-						    	$classrow = "bg-color-greenLight";
+						    			$classrow = "bg-color-greenLight";
 									$disp2 = 'none';
 								}else{
 									$classrow = "";
@@ -24136,7 +24189,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
     function sub_konfirmasi_penunjang_medis_act($base)/*{{{*/
     {
-        // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $regpid = $this->get_var('regpid');
 
@@ -24153,7 +24206,9 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         $bphid_arr[15] = 4;
         $bphid_arr[16] = 5;
         $bphid_arr[23] = 48;
-        $bphid_arr[81] = 42;
+	$bphid_arr[81] = 42;
+	$bphid_arr[205] = 53;
+
 
         $pid = $base->dbgetone("SELECT pid FROM regpatient WHERE regpid = ".$regpid);
 
@@ -24393,6 +24448,34 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                         $rs_note = $base->dbQuery($sql);
                         $sqli = $base->db->getUpdateSql($rs_note,$note);
                         $ok = $base->dbquery($sqli);
+                    }
+		}
+                elseif($did[$key]==205) // RAD
+                {                    
+                    // cek confirm
+                    $confirmed = $base->dbgetone("SELECT is_confirmed FROM radio_therapy_order WHERE rtoid = ".$order_id[$key]);
+	
+  		    $ok = $base->dbQuery("UPDATE radio_therapy_order SET is_verif_upj = 't' WHERE rtoid = ".$order_id[$key]."  ");
+
+                    // kalau belum di confirm dulu
+                    if($confirmed!='t')
+                    {
+                        // confirm lab
+                        $recConfirm = array();
+                        $recConfirm['is_valid'] = 't';
+                        $recConfirm['confirmation_time'] = 'NOW()';
+                        $sql = "select * from radio_therapy_order_mst where rtomid = ".$order_id[$key];
+                        $rs = $base->dbquery($sql);
+                        $sqli = $base->db->getUpdateSql($rs,$recConfirm);
+                        $ok = $base->dbquery($sqli);
+
+                        // update note
+                        $note = array();
+                        $note['is_closed']      = 't';
+                        $sql = "select * from note_patient where romid = ".$order_id[$key]." and is_closed = 'f'";
+                        $rs_note = $base->dbQuery($sql);
+                        $sqli = $base->db->getUpdateSql($rs_note,$note);
+			$ok = $base->dbquery($sqli);
                     }
                 }
                 elseif($did[$key]==23) // REHAB
