@@ -449,7 +449,7 @@ function _janji_ok($base,&$tpl) {
 	}
    function sub_janji_baru($base)/*{{{*/
 	{
-		$base->db->debug = true; # DEBUG
+		//$base->db->debug = true; # DEBUG
 //die('tes');
 		$tpl = $base->_get_tpl('perjanjian_form.html');
 		$tpl->defineDynamicBlock('rawat');

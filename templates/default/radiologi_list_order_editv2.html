@@ -225,7 +225,7 @@ $(document).ready(function()
 */
         if ( confirm("Pasien telah datang untuk melakukan pemeriksaan ?") ) {
             $.ajax({
-                url: "?mod=radiologi_list_order_edit,
+                url: "?mod=radiologi_list_order_edit",
                 data: {action: 'konfirm_datang', romid: '{V_ROMID}', regpid: '{REGPIDD}'},
                 dataType: 'JSON',
                 success: function(ret) {

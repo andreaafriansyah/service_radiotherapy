@@ -2505,7 +2505,7 @@
 
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
-				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
+				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);	
 
 				$ok = $res['response']['status'] == 'success';
 			}
@@ -3015,6 +3015,7 @@
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$pid = $this->get_var('pid', '', 'int');
 			$esign_name = $this->get_var('esign_name', '', 'txt');
+			$base->db->beginTrans();
 
 			$rs = $base->db->Execute("SELECT esign_name, esign_certified FROM person WHERE pid = ?", array($pid));
 
