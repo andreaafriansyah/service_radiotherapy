@@ -16,20 +16,39 @@
     }
 </style>
 <div class="general-container">
-	<form id="form" class="forms" action="?mod=apotek_online&cmd=save_mapping_obat" method="POST" style="width:100%;">
+	<form id="form" class="forms" action="?mod=apotek_online&cmd=add_mapping_obat" method="POST" style="width:100%;">
   		<header>Form Mapping Obat BPJS</header>
   		<div class="form-bg padding-10">
             <table width="100%" class="typ1 strp">
                 <tr>
-                    <td class="label" width="20%">Nama Obat</td>
-                    <td>{CBOBAT}</td>
+                    <td class="label" style="width:20%">Nama Obat [SIMRS]</td>
+                    <td>
+                        <div style="display:{VDISTXT};">
+                            {DATA_OBAT}
+                        </div>
+                        <div style="display:{VDISCB};">
+                            {CBOBAT}
+                        </div>
+
+                        <input type="hidden" name="edit_data" id="edit_data" value="{VEDIT_DATA}" />
+                    </td>
                 </tr>
                 <tr>
-                    <td class="label" width="20%">Nama Obat BPJS</td>
+                    <td class="label">Pencarian Obat BPJS</td>
                     <td>
-                        <input type="text" style="width:200;" name="kode_brg_bpjs" id="kode_brg_bpjs" value="" readonly="readonly" placeholder="kode item bpjs">
-                        <input type="text" style="width:610;"name="nama_brg_bpjs" id="nama_brg_bpjs" value="" readonly="readonly" placeholder="nama item bpjs">
-                        <input type="button" class="btn btn-primary btn-sm" name="obat_bpjs" value="..." onclick="src_obat_bpjs();">
+                        <div style="display:{VDISTXT2};" id="data_obat_bpjs">
+                            {DATA_OBAT_BPJS}
+                            &nbsp;&nbsp;
+                            <input class="btn btn-primary btn-sm" name="ganti_obat_btn" value="Ganti Obat BPJS"
+                                type="button" onClick="ganti_obat();" />
+                        </div>
+                        <div style="display:{VDISCB2};" id="filter_obat">
+                            {CB_JENIS_OBAT}
+                            <input type="text" style="width:40%;" name="keyword" id="keyword"
+                                placeholder="Nama / Kode Obat BPJS" value="{vkeyword}" />
+                            <input class="btn btn-primary btn-sm" name="obat_bpjs" value="Cari Obat BPJS"
+                                type="submit" />
+                        </div>
                     </td>
                 </tr>
             </table>
@@ -38,15 +57,106 @@
             <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Simpan"/>
         </footer>
   	</form>
+    <div style="display:{VDISDATA}; padding: 5px;" class="listing">
+        <div class="tableLegend">Data Dari Respon BPJS</div>
+        <br>
+        <table class="typ1 strp" width="100%">
+            <thead>
+                <tr>
+                    <th style="width:3%;" class="label">No</th>
+                    <th>Kode</th>
+                    <th>Nama</th>
+                    <th>Harga</th>
+                    <th>Sediaan</th>
+                    <th style="width:15%;">Fungsi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="text-align: center; padding: 5px">
+                    <td align="center">{VNO}</td>
+                    <td>{VKODE}</td>
+                    <td>{VNAMA}</td>
+                    <td>{VHARGAFORMAT}</td>
+                    <td>{VSEDIAAN}</td>
+                    <td align="center">
+                        <input type="button" class="btn btn-primary btn-pilih-obat" value="pilih"
+                            onClick="pilih_obat('{VKODE}','{VNAMA}','{VHARGA}','{VSEDIAAN}');" />
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
 </div>
 <script type="text/javascript">
     $(document).ready(function(){
-        $('#kode_brg').select2()
+        if($("#edit_data").val() != 1)
+                $('#kode_brg').select2()
     });
 
-    function src_obat_bpjs()
-    {
-        alert('comming soon')
+    function cek_form(){
+        if($("#jenis_obat").val() == 0){
+                alert('Harap Pilih Jenis Obat');
+                return false;
+        }
+
+        if(($("#keyword").val()).trim() == ''){
+                alert('Harap Isi Keyword');
+                return false;
+        }
+
+        return true;
+    }
+
+    function pilih_obat(kode, nama, harga, sediaan){
+        var kode_brg = $("#kode_brg").val();
+        if(kode_brg == ''){
+                alert('Nama Obat [SIMRS] Tidak Boleh Kosong !');
+                return false;
+        }
+
+        if(confirm('Lanjutkan proses mapping kode '+kode_brg+' dengan data Obat BPJS :\nKode : '+kode+'\nNama : '+nama)){
+                $(".btn-pilih-obat").attr('disabled','disabled');
+                $(".btn-pilih-obat").css('cursor','not-allowed');
+                $(".btn-pilih-obat").attr('title','Sedang Proses Mapping Data');
+
+                $.ajax({
+                        url     : 'index.php?mod=apotek_online_nh&cmd=save_mapping_obat',
+                        data    : {kode_brg:kode_brg,kode:kode,nama:nama,harga:harga,sediaan:sediaan,edit_data:$("#edit_data").val()},
+                        type    : 'POST',
+                        success : function(d){
+                                var h = JSON.parse(d);
+                                alert(h.msg);
+                                if(h.code == '200'){
+                                        window.close();
+                                }else{
+                                        $(".btn-pilih-obat").removeAttr('disabled');
+                                        $(".btn-pilih-obat").css('cursor','pointer');
+                                        $(".btn-pilih-obat").attr('title','');
+                                }
+
+                                return false;
+                        }
+                });
+        }else{
+                return false;
+        }
+    }
+
+    function ganti_obat(){
+        var kode_brg = $("#kode_brg").val();
+        if(kode_brg == ''){
+                alert('Nama Obat [SIMRS] Tidak Boleh Kosong !');
+                return false;
+        }
+
+        if(confirm('Apakah anda yakin akan melakukan perubahan mapping untuk kode '+kode_brg+' ?')){
+                $("#data_obat_bpjs").css("display","none");
+                $("#filter_obat").css("display","");
+        }else{
+                return false;
+        }
     }
 </script>
 <!-- end:apotek_online_mapping_add.html -->

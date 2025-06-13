@@ -1,0 +1,187 @@
+<!-- START : bpjs/apotek_online_monitoring_obat.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+<style>
+    .select2-container {
+        width: 100% !important;
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+
+<style type="text/css">
+    table.dataTable thead th,
+    table.dataTable tfoot th {
+        font-weight: normal;
+    }
+
+    #tbl-data_wrapper .dt-buttons {
+        float: right;
+    }
+
+    #tbl-data_wrapper .dataTables_filter {
+        color: #15428B;
+        float: left;
+        font: .9em Arial, Helvetica, sans-serif;
+        text-align: left;
+        text-shadow: 1px 1px 0 #ccc;
+        margin-right: 10px;
+        padding-right: 15px;
+        border-right: 1px solid #aaa;
+    }
+
+    #tbl-data_wrapper .dataTables_filter input {
+        padding: 4px;
+        width: 300px;
+    }
+
+    #tbl-data_wrapper .dt-buttons button.dt-button {
+        font-weight: bold;
+        padding: .2em 2em;
+    }
+
+    #tbl-data_wrapper .dataTables_length {
+        color: #15428B;
+        font: .9em Arial, Helvetica, sans-serif;
+        text-shadow: 1px 1px 0 #ccc;
+    }
+
+    #tbl-data_wrapper .dataTables_length select {
+        font: .8em Arial, Helvetica, sans-serif;
+    }
+</style>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("select[name=bulan]").select2();
+        $("select[name=tahun]").select2();
+        $("select[name=jenis_obat]").select2();
+        $("select[name=status]").select2();
+
+        /* dom option :
+        l - length changing input control
+        f - filtering input
+        t - The table!
+        i - Table information summary
+        p - pagination control
+        r - processing display element
+        B - Buttons
+        R - ColReorder
+        S - Scroller
+        P - SearchPanes
+        Q - SearchBuilder
+        */
+
+        $('#tbl-data').DataTable({
+            dom: 'Bflrtip',
+            buttons: [
+                'searchBuilder',
+                {
+                    extend: 'excel',
+                    title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+                    exportOptions: {
+                        columns: ':not(.td_fungsi)'
+                    }
+                },
+                {
+                    extend: 'print',
+                    title: 'List Referensi Poli BPJS [Data From WS Vclaim 2.0]',
+                    exportOptions: {
+                        columns: ':not(.td_fungsi)'
+                    }
+                }
+            ]
+        });
+
+    });
+
+</script>
+<div class="general-container">
+    <form name="frm" method="post" action="?mod={MOD}&cmd=monitoring_obat" style="margin:auto;width:800px;"
+        class="centered forms">
+        <header>{{Monitoring Obat}}</header>
+        <div class="padding-10 form-bg">
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Bulan}}</label>
+                    {CB_BULAN}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Tahun}}</label>
+                    {CB_TAHUN}
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Jenis Obat}}</label>
+                    {CB_JENIS_OBAT}
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{Status}}</label>
+                    {CB_STATUS}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input name="doSearch" class="btn btn-primary" type="submit" value="Tampil">
+        </footer>
+    </form>
+    <br>
+    <div style="padding:8px; border : 1px solid #CCC;">
+        <table id="tbl-data" width="100%" class="typ1 strp">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>No. SEP Apotek</th>
+                    <th>No. SEP Asal</th>
+                    <th>No. Kartu</th>
+                    <th>Nama Peserta</th>
+                    <th>No. Resep</th>
+                    <th>Jenis Obat</th>
+                    <th>Tgl. Pelayanan</th>
+                    <th>Biaya Pengajuan</th>
+                    <th>Biaya Setuju</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr>
+                    <td align="center">{vno}</td>
+                    <td>{vnosepapotek}</td>
+                    <td>{vnosepaasal}</td>
+                    <td>{vnokapst}</td>
+                    <td>{vnmpst}</td>
+                    <td>{vnoresep}</td>
+                    <td>{vnmjnsobat}</td>
+                    <td>{vtglpelayanan}</td>
+                    <td>{vbiayapengajuan}</td>
+                    <td>{vbiayasetujui}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+    });
+</script>
+<!-- END : bpjs/apotek_online_monitoring_obat.html -->

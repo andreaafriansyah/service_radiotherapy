@@ -197,9 +197,11 @@ class webservice extends Modules
             $base->getLang('BPJS Frista') => array('setup.png','?mod=verifikasi_bpjs_new&cmd=view_logs_frista&' . MYSID),
 
             $base->getLang('Bridging Apotek Online')    => array('akses_aplikasi.png', array(  //On Development asalnya
-                  $base->getLang('List Data') => '?mod=apotek_online&cmd=list&' . MYSID,
-                  $base->getLang('Mapping Data') => '?mod=apotek_online&cmd=mapping&' . MYSID,
-                  $base->getLang('Konfigurasi Bridging') => '?mod=apotek_online&cmd=konfig&' . MYSID,
+                $base->getLang('Klaim Obat') => '?mod=apotek_online&cmd=klaim_obat&'.MYSID,
+                $base->getLang('Monitoring') => '?mod=apotek_online&cmd=monitoring_obat&'.MYSID,
+                $base->getLang('Laporan Log Internal') => '?mod=apotek_online&cmd=log_pengiriman&'.MYSID,
+                $base->getLang('Mapping Data') => '?mod=apotek_online&cmd=mapping&' . MYSID,
+                // $base->getLang('Konfigurasi Bridging') => '?mod=apotek_online&cmd=konfig&' . MYSID,
             )),
 
                 
