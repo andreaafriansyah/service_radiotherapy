@@ -16,7 +16,7 @@
 					<a href="#rad" data-toggle="tab" data-id='rad'> {{Radiology}} </a>
 				</li>
 				<li id="lirdt" {hide_rdt_perj} >
-					<a href="#rdt" data-toggle="tab" data-id='rad'> {{Radiotherapy}} </a>
+					<a href="#rdt" data-toggle="tab" data-id='rdt'> {{Radiotherapy}} </a>
 				</li>
 				<li id="lihemo">
 					<a href="#hemo" data-toggle="tab" data-id='hemo'>{{Hemodialisa}}</a>
@@ -880,6 +880,7 @@
 		$('#lilab').css("display", "");
 		$('#lirad').css("display", "");
 		$('#lihemo').css("display", "");
+		$('#lirdt').css("display", "none");
 		//$('#lirehab').css("display", "");
 		if('{VISDOKREHAB}' == 1){
 	            $('#lirehab').css("display", "");

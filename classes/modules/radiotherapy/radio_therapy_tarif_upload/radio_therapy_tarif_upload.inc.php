@@ -21,7 +21,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 	function sub_rad_tarif_upload($base,$romid="")/*{{{*/
 	{
 
-        $base->db->debug = false;
+       // $base->db->debug = true;
 		loadclass('Bs_CsvUtil');
 		$tpl = $base->_get_tpl('setup_tarif_radiotherapy.html');
 		$mode = $this->get_var('mode');
@@ -29,7 +29,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 		//$ttid = $this->get_var('ttid',0);
 		$fgid = $this->get_var('fgid',0);
 		//$fgname = ereg_replace('[[:space:]]','_',$base->dbGetOne("SELECT fgname FROM firm_group WHERE fgid=$fgid"));
-		$did = 16;
+		$did = 205;
 		
 		/*-- download : to file csv --*/
 		if ($mode=='download')

@@ -198,7 +198,7 @@ function disable_input_before_confirm(frm)
 		</form>
 	</div>
 
-	<form name="frm" id="frm" method="POST" action="?mod=tindakan_hemodialisa&cmd=del_tindakan&drtomid={drtomid}&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data" onSubmit="if(confirm('{Apakah_Anda_Yakin}'))return true;return false;" class="forms clear">
+	<form name="frm" id="frm" method="POST" action="?mod=tindakan_radiotherapy&cmd=del_tindakan&rtomid={rtomid}&regpid={REGPID}&pid={PID}&{SID}" enctype="multipart/form-data" onSubmit="if(confirm('{Apakah_Anda_Yakin}'))return true;return false;" class="forms clear">
 		<input type="hidden" name="from" value="hemodialisa" />
 		<input type="hidden" value="{diagnosa_s}" name="diagnosa_s" />
 		<input type="hidden" value="{diagnosa_o}" name="diagnosa_o" />
@@ -231,8 +231,7 @@ function disable_input_before_confirm(frm)
 					<th rowspan="2" align="center" style="display: none;">{Tarif}</th>
 					<th colspan="2" align="center" style="display: none;">{Jasa_Medik}</th>
 					<th rowspan="2" align="center">DPJP</th>
-					<th rowspan="2" align="center" width="80">RTT</th>
-					<th rowspan="2" align="center">{NURSE}</th>
+					<th rowspan="2" align="center" width="80">RTT</th>					
 					<th rowspan="2" align="center">{CLASS}</th>
 					<th rowspan="2" align="center">{CATATAN}</th>
 				    <!--	th rowspan="2" align="center">{MESIN}</th-->
@@ -259,8 +258,7 @@ function disable_input_before_confirm(frm)
 					<td align="center" style="display: none;">{JDK}</td>
 					<td align="center" style="display: none;">{JRS}</td>
 					<td align="center">{VDOKTER}</td>
-					<td align="center">{VDOKTER_HEMO2}</td>
-					<td align="center">{DOK_K}</td>
+					<td align="center">{VDOKTER_HEMO2}</td>					
 					<td align="center">{VKELAS}</td>
 					<td width="150">{NOTE}{TUB}</td>
 			        <!--td align="center">{IMG_MESIN}</td-->
@@ -295,7 +293,7 @@ function disable_input_before_confirm(frm)
 		</table>
 	</form>
 
-<form action="?mod=tindakan_hemodialisa&cmd=hemodialisa_act_lanjut_paket&drtomid={drtomid}&regpid={REGPID}&pid={PID}&{SID}" method="post" name="frmlanjut" {DISPLANJUTPAKET} class="forms">
+<form action="?mod=tindakan_radiotherapy&cmd=hemodialisa_act_lanjut_paket&drtomid={drtomid}&regpid={REGPID}&pid={PID}&{SID}" method="post" name="frmlanjut" {DISPLANJUTPAKET} class="forms">
 <table width="100%">
     <tr>
       <td colspan="4" class="pink"><strong>{DAFTARPAKET}</strong></td>

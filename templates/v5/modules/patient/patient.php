@@ -214,6 +214,7 @@
             'PPID'       => $rs_paket->fields['ppid'],
             'BPHID'      => 5,
           ));
+          
           $tpl->parseConcatDynamic('dyn_paket_rad');
 
                      $tpl->assignDynamic('dyn_paket_rdt', array(

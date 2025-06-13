@@ -123,6 +123,7 @@ function do_printxls (type) {
                 <th width="134">Catatan Klinis</th>
                 <th width="134">Radiasi ke</th>
                 <th width="150">{TINDAKAN PESANAN}</th>
+                <th>{{Status Briding}}</th>
                 <th>{{Status Tagihan}}</th>
                 <th>{STATUS}</th>
                 <th>{FUNGSI}</th>
@@ -144,12 +145,15 @@ function do_printxls (type) {
                 <td align="left" >{CAT_KLINIS}&nbsp;</td>
                 <td align="left" >{V HEMO}&nbsp;</td>
                 <td align="left" >{VTREAT}&nbsp;</td>
+                <td>Belum</td>
                 <td align="center" >{VSTATUS_BILL}</td>
                 <td align="center" >{VSTATUS}</td>
                 <td align="center" ><!--{IMGNOTIFY}-->
                 <!--{IMG2}&nbsp;-->
                 {IMG} 
-                {IMG_CONS} {IMG_DEL}</td>
+                {IMG_CONS} {IMG_DEL}
+                    {IMG_RESEND}
+            </td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
         </tbody>

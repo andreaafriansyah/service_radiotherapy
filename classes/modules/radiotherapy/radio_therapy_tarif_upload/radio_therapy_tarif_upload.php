@@ -7,41 +7,6 @@ loadClass('navbar.teranavbar');
 loadClass('dateparse');
 class radio_therapy_tarif_upload extends radiotherapy
 {
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-{
 	function sub_controller($base)/*{{{*/
 	{
 		$submenu = $this->get_var('cmd');
@@ -52,18 +17,20 @@ class radio_therapy_tarif_upload extends radiotherapy
 		}
 			else return $this->sub_rad_tarif_upload($base);
 	}/*}}}*/
-		
+
 	function sub_rad_tarif_upload($base,$romid="")/*{{{*/
 	{
+
+        $base->db->debug = false;
 		loadclass('Bs_CsvUtil');
-		$tpl = $base->_get_tpl('setup_tarif_rad.html');
+		$tpl = $base->_get_tpl('setup_tarif_radiotherapy.html');
 		$mode = $this->get_var('mode');
 		$tpl->defineDynamicBlock('row');
 		//$ttid = $this->get_var('ttid',0);
 		$fgid = $this->get_var('fgid',0);
 		//$fgname = ereg_replace('[[:space:]]','_',$base->dbGetOne("SELECT fgname FROM firm_group WHERE fgid=$fgid"));
 		$did = 16;
-		
+
 		/*-- download : to file csv --*/
 		if ($mode=='download')
 		{
@@ -72,17 +39,17 @@ class radio_therapy_tarif_upload extends radiotherapy
 			$deptname = $base->dbGetOne("SELECT name_short FROM department WHERE did=".intval($did));
 			$fgname = $base->dbGetOne("SELECT fgname FROM firm_group WHERE fgid=".intval($fgid));
 			//$ttname = $base->dbGetOne("SELECT ttname,ttid FROM tariff_type WHERE ttid=".intval($ttid));
-			
+
 			header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename="Tariff '.$fgname.' '.$deptname.'.csv"');
-			
+
 			$separator = "\t";
 			//line1=header
 			$hdr = array("FGID","FIRM GROUP","DID","RUANGAN");
 			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
 			$hdr = array($fgid,$fgname,$did,$deptname);
 			echo $csv->arrayToCsvString($hdr,$separator)."\r\n\r\n";
-		
+
 			//kelas
 			$hdr = $hdr2 = array();
 			$hdr[] = "ID#";
@@ -102,7 +69,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 				$hdr[] = '';
 				$hdr[] = '';
 				$hdr[] = '';
-				
+
 				$hdr2[] = 'DR';
 				$hdr2[] = 'RS';
 				$hdr2[] = 'JP';
@@ -114,132 +81,27 @@ class radio_therapy_tarif_upload extends radiotherapy
 			}
 			echo $csv->arrayToCsvString($hdr,$separator)."\r\n";
 			echo $csv->arrayToCsvString($hdr2,$separator)."\r\n";
-			
-			$sql = "SELECT a.rsid, b.rad_group_name, a.jenis_periksa,a.id_konsol
-					FROM radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_setup a 
-							LEFT JOIN radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_group b ON a.rgrid = b.rgrid 
+
+			$sql = "SELECT a.rtsid, b.rad_group_name, a.jenis_periksa,a.id_konsol
+					FROM radio_therapy_setup a 
+							LEFT JOIN radio_therapy_group b ON a.rtgrid = b.rtgrid 
 					ORDER BY b.no_urut, b.rad_group_name, a.jenis_periksa";
 			$rs = $base->dbQuery($sql);
 			$arr = array();
 			while (!$rs->EOF)
 			{
-				$arr = array($rs->fields['rsid'],$rs->fields['id_konsol'],str_replace(",","",$rs->fields['rad_group_name']),str_replace(",","",$rs->fields['jenis_periksa']));
+				$arr = array($rs->fields['rtsid'],$rs->fields['id_konsol'],str_replace(",","",$rs->fields['rad_group_name']),str_replace(",","",$rs->fields['jenis_periksa']));
 				//cari detail harga yg sdh ada per kalas
 				$sql = "SELECT b.tarif_khusus,b.cost_dr,b.cost_jp,b.sales_bahp,b.cost_other,b.sales_rs,(b.cost_dr + b.sales_rs) as tarif, b.kso
 						FROM hotel_class a
-							 LEFT JOIN radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_tarif b ON (b.hcid=a.hcid
-							 AND b.rsid={$rs->fields['rsid']} AND b.fgid={$fgid} AND b.periode_id={$periode_id}) 
+							 LEFT JOIN radio_therapy_tarif b ON (b.hcid=a.hcid
+							 AND b.rtsid={$rs->fields['rtsid']} AND b.fgid={$fgid} AND b.periode_id={$periode_id}) 
 						ORDER BY a.urutan, a.class_name";
 				$rs2 = $base->dbquery($sql);
 				while (!$rs2->EOF)
 				{
 					$sales_rs = $rs2->fields['sales_rs'] - $rs2->fields['cost_jp'] - $rs2->fields['sales_bahp'] - $rs2->fields['cost_other'];
-					
+
 					$arr[] = floatval($rs2->fields['cost_dr']);
 					$arr[] = floatval($sales_rs);
 					$arr[] = floatval($rs2->fields['cost_jp']);
@@ -247,7 +109,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 					$arr[] = floatval($rs2->fields['cost_other']);
 					$arr[] = floatval($rs2->fields['tarif']);
 					$arr[] = floatval($rs2->fields['kso']);
-					
+
 					$rs2->moveNext();
 				}
 				echo $csv->arrayToCsvString($arr,$separator)."\r\n";
@@ -260,11 +122,11 @@ class radio_therapy_tarif_upload extends radiotherapy
 		elseif ($mode == 'upload')
 		{
 			//$base->db->debug = true;
-			
+
 			$periode_id = $this->get_var('periode_id_upload');
 			$periode_start = $base->dbgetone("SELECT periode_start FROM periode_tarif WHERE periode_id = ".$periode_id);
 			$is_active = $base->dbgetone("SELECT is_active FROM periode_tarif WHERE periode_id = ".$periode_id);
-			
+
 			$bs = new Bs_CsvUtil;
 			$files = $base->get_uploaded_files('file',array('csv','xls'),false,true);
 			$fp = @fopen($files[0]['tmp_name'],'r');
@@ -278,12 +140,12 @@ class radio_therapy_tarif_upload extends radiotherapy
 			$kelas = array();
 			$ok = true;
 			$loggingerror = "";
-			
+
 			while (!feof($fp))
 			{
 				$str = rtrim(fgets($fp,16384));				
 				$csv = $bs->csvArrayToArray(array($str),$sep);
-				
+
 				if ($i == 0) //check for separator first and other rewuirement
 				{
 					if (count($csv[0]) < 6)//separatornya salah
@@ -308,11 +170,11 @@ class radio_therapy_tarif_upload extends radiotherapy
 					//if (strtoupper(rtrim($csv[0][0]))!='TTID') return $this->sub_error_page($base,$base->getLang("1st colimn must 'TTID'"));
 					if (strtoupper(rtrim($csv[0][0]))!='FGID') return $this->sub_error_page($base,$base->getLang("1st colimn must 'FGID'"));
 					$i++;continue;//skip header
-	
+
 				}
 				elseif ($i==1) //header content
 				{
-					
+
 					$cekfgid  = $base->dbGetOne("SELECT count(fgid) FROM firm_group WHERE fgid = ".@intval($csv[0][0]));
 					if($cekfgid == 0 ){
 						$sqfgid = "INSERT INTO firm_group (fgname,create_id) VALUES ('".$csv[0][1]."','".$_SESSION['userdata']->pid."')";
@@ -321,7 +183,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 					}else{
 						$fgid = $csv[0][0];
 					}
-					
+
 					$did = $csv[0][2];
 					$i++;continue;//skip header
 				}
@@ -337,7 +199,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 						if ($csv[0][$n]=='') break;
 						$_kelas = explode(':',$csv[0][$n]);
 						$kelas[$n] = $_kelas[1];
-											
+
 					}
 					$i++;continue;//skip header
 				}
@@ -345,246 +207,36 @@ class radio_therapy_tarif_upload extends radiotherapy
 				{
 					$i++;continue;//skip header
 				}
-				
+
 				//cek ID di csv
 				if(($csv[0][0]=='')&&($csv[0][3]!=''))
 				{
 					//get grupna heula kmh tina $csv[0][1] 
 					if($csv[0][2])
-						$rgrid = $base->dbGetOne("SELECT rgrid FROM radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_group WHERE trim(lower(rad_group_name)) = '".trim(strtolower($csv[0][2]))."' LIMIT 1");
+						$rgrid = $base->dbGetOne("SELECT rtgrid FROM radio_therapy_group WHERE trim(lower(rad_group_name)) = '".trim(strtolower($csv[0][2]))."' LIMIT 1");
 					else
 						return $this->rollback_and_error_page($base,"GRUP RAD invalid");
 					//insert polytdklist jika ptsidnya ga ada insert dulu sama kaya polinya
 					if(!$rgrid)
 					{	
-						$sqlsub = "INSERT INTO radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_group (rad_group_name) VALUES ('".$csv[0][2]."')";
+						$sqlsub = "INSERT INTO radio_therapy_group (rad_group_name) VALUES ('".$csv[0][2]."')";
 						$ok = $base->dbquery($sqlsub);
 						if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqlsub");
-						$rgrid = $base->dbGetOne("SELECT CURRVAL('radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_group_rgrid_seq')");
+						$rgrid = $base->dbGetOne("SELECT CURRVAL('radio_therapy_group_rtgrid_seq')");
 					}
-					
-	   
-					$sqltdk = "INSERT INTO radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_setup (rgrid,jenis_periksa,id_konsol) VALUES ($rgrid,'".$csv[0][3]."','".$csv[0][1]."')";
+
+
+					$sqltdk = "INSERT INTO radio_therapy_setup (rtgrid,jenis_periksa,id_konsol) VALUES ($rgrid,'".$csv[0][3]."','".$csv[0][1]."')";
 					$ok = $base->dbquery($sqltdk);
 					if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqltdk");
-					$csv[0][0] = $base->dbGetOne("SELECT CURRVAL('radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_setup_rsid_seq')");
-					
+					$csv[0][0] = $base->dbGetOne("SELECT CURRVAL('radio_therapy_setup_rtsid_seq')");
+
 				}
 				elseif($csv[0][0]!='')
 				{
 					// non aktif
 					if(trim(strtolower($csv[0][2]))=='hapus'){ 
-						$sqltdk = "UPDATE radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_setup SET is_active ='f' WHERE rsid = ".$csv[0][0];
+						$sqltdk = "UPDATE radio_therapy_setup SET is_active ='f' WHERE rtsid = ".$csv[0][0];
 						$ok = $base->dbquery($sqltdk);
 						if(!$ok) return $this->rollback_and_error_page($base,"HAPUS ERROR $sqltdk");
 						$i++;continue;
@@ -594,44 +246,9 @@ class radio_therapy_tarif_upload extends radiotherapy
 				{
 					$i++;continue;
 				}
-				
+
 				//cek id ptiid na aya teu
-				$cek_rsid = $base->dbGetOne("SELECT count(rsid) FROM radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_setup WHERE rsid = ".@intval($csv[0][0]));
+				$cek_rsid = $base->dbGetOne("SELECT count(rtsid) FROM radio_therapy_setup WHERE rtsid = ".@intval($csv[0][0]));
 				if($cek_rsid==0){
 					$loggingerror[] = "Data > ".$csv[0][0]. " : ".$csv[0][2]." : ".$csv[0][3]." > tidak ada ditabase";
 					$i++;continue;
@@ -646,94 +263,24 @@ class radio_therapy_tarif_upload extends radiotherapy
 						$cost_jp 	= floatval($csv[0][$n+2]);
 						$sales_bahp = floatval($csv[0][$n+3]);
 						$cost_other = floatval($csv[0][$n+4]);
-						
+
 						$kso 		= floatval($csv[0][$n+6]);
-						
+
 						$sales_rs	= $sales_rs + $cost_jp + $sales_bahp + $cost_other;
 						$total		= $cost_dr + $sales_rs;
-												
-						$cek_rtid = $base->dbGetOne("SELECT count(rtid) 
-													  FROM radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_tarif a 
+
+						$cek_rtid = $base->dbGetOne("SELECT count(rttid) 
+													  FROM radio_therapy_tarif a 
 													  WHERE a.fgid=$fgid AND 
-													  		a.rsid = ".$csv[0][0]." AND 
+													  		a.rtsid = ".$csv[0][0]." AND 
 															hcid=".$hcid." AND 
 															periode_id = ".$periode_id);
-						
+
 						//cek id pttid na aya teu
 						if($cek_rtid==0)
 						{
-							$sql = "INSERT INTO radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_tarif 
-									(rsid, hcid, fgid, 
+							$sql = "INSERT INTO radio_therapy_tarif 
+									(rtsid, hcid, fgid, 
 									 create_id, modify_id, tarif_khusus,
 									 cost_dr, cost_jp, sales_bahp, cost_other, sales_rs, kso,
 									 periode_id, periode_start, is_active) 
@@ -745,42 +292,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 						}
 						elseif($cek_rtid==1)
 						{							
-							$sql = "UPDATE radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_tarif
+							$sql = "UPDATE radio_therapy_tarif
 									SET modify_id		= ".$_SESSION['userdata']->pid.", 
 										modify_time		= NOW(), 
 										tarif_khusus	= ".$total.", 
@@ -790,7 +302,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 										cost_other		= ".$cost_other.",
 										sales_rs		= ".$sales_rs.",
 										kso				= ".$kso." 
-									WHERE fgid=$fgid AND rsid = ".$csv[0][0]." AND hcid=".$hcid." AND periode_id = ".$periode_id;
+									WHERE fgid=$fgid AND rtsid = ".$csv[0][0]." AND hcid=".$hcid." AND periode_id = ".$periode_id;
 						}elseif($cek_rtid>1){
 							$loggingerror[] = "Data sub > ".$csv[0][0]. " : ".$csv[0][1]." : ".$csv[0][2].
 											  " : fgid(".$fgid.") hcid(".$hcid.") > duplicate count tarif";
@@ -805,8 +317,8 @@ class radio_therapy_tarif_upload extends radiotherapy
 					}//end looping kelas
 				}
 			}//end while
-			
-	
+
+
 			if(!empty($loggingerror)){ 
 				$alertnya = 'alert("Tapi terdapat beberapa invalid data';
 				foreach($loggingerror as $kl=>$kv){
@@ -814,14 +326,14 @@ class radio_therapy_tarif_upload extends radiotherapy
 				}
 				$alertnya .= '");';
 			}
-			
+
 			if($base->db->debug==true){
 				$base->db->rollBackTrans();
 				die('DEBUG');
 			}
-			
+
 			if($ok){
-				$urlbalik = "?mod=upload_tarif_rad&".MYSID;
+				$urlbalik = "?mod=upload_tarif_radiotherapy&".MYSID;
 				$base->db->commitTrans();
 				die("<script>alert('Upload berhasil');$loggingerror
 					 window.location.replace('$urlbalik');</script>");
@@ -830,10 +342,10 @@ class radio_therapy_tarif_upload extends radiotherapy
 			{
 				return $this->rollback_and_error_page($base,"UPDATE ERROR");
 			}
-			
+
 		}
 		/*-- upload : to database --*/
-	
+
 		//periode tarif 
 		$curr_periode_id = $base->dbgetone("select MAX(periode_id) FROM periode_tarif WHERE periode_start <= now()"); 
 		$periode_id = $this->get_var('periode_id',$curr_periode_id);  
@@ -842,7 +354,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 		$cmb_periode =  $rs4->getMenu2('periode_id',$periode_id,false,false,0, 'id="periode_id" class="textbox"');
 		$rs4  = $base->dbQuery($sql4);
 		$cmb_periode2 =  $rs4->getMenu2('periode_id_upload',$periode_id,false,false,0, 'id="periode_id" class="textbox"');
-		
+
 		//company
 		$sql = "SELECT fgname,fgid FROM firm_group ORDER BY fgid";
 		$rs = $base->dbQuery($sql);
@@ -856,42 +368,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 		));
 		//list lab group
 		//$tpl->defineDynamicBlock('row');
-		$sql_list = "SELECT rgrid,rad_group_name FROM radio_therapy
-{
-    var $tpl;
-    var $title = 'Upload Tarif Radiologi';
-    var $menu = array(
-        'mainmenu' => 'Upload Tarif Radiologi',
-        'submenu'  => array(
-            'upload_tarif_rad' => 'Upload Tarif Radiologi',
-        ),
-    );
-    
-    function __construct($base)/*{{{*/
-    {
-        parent::__construct($base);
-    }/*}}}*/
-    
-    function controller($base)/*{{{*/
-    {
-        if ($this->get_var('cmd') == '') $this->set_var('cmd','upload_tarif_rad');
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_menu($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_main($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/
-    
-    function sub_controller_sub($base)/*{{{*/
-    {
-        return $this->sub_controller($base);
-    }/*}}}*/_group ORDER BY rgrid";
+		$sql_list = "SELECT rtgrid,rad_group_name FROM radio_therapy_group ORDER BY rtgrid";
 		$rs_list = $base->dbQuery($sql_list);
 		if($rs_list->EOF) {
 			$tpl->assign('row' , '<tr align="center"><td colspan="3">tidak ada data</td></tr>');
@@ -901,7 +378,7 @@ class radio_therapy_tarif_upload extends radiotherapy
 		while (!$rs_list->EOF){
 			$tpl->assignDynamic('row',array(
 				'no'    => $no++,
-				'rgrid' => $rs_list->fields['rgrid'],
+				'rgrid' => $rs_list->fields['rtgrid'],
 				'rad_group_name'=> $rs_list->fields['rad_group_name'],
 			));
 			$tpl->parseConcatDynamic('row');

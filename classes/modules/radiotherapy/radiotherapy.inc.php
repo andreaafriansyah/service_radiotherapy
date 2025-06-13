@@ -1117,7 +1117,7 @@ class radiotherapy extends modules
     
     function sub_tarif_khusus_radiotherapy_act($base)/*{{{*/
     {
-      $base->db->debug = true;
+      //$base->db->debug = true;
       $rtid       = $this->get_var("rtid");
       $cost_dr    = $this->get_var("cost_dr");
       $cost_jp    = $this->get_var("cost_jp");
@@ -1156,7 +1156,10 @@ class radiotherapy extends modules
         {
             $rec["modify_time"] = $date;
             $rec["modify_id"] = $loginid;
-            
+            $rec["is_active"]		= $is_active;
+
+			//$this->myprint_r($rec);
+
             $sql = "SELECT * FROM radio_therapy_tarif WHERE rttid=".$rtid[$i];
             $rs = $base->dbquery($sql);
 			$sql_add = $base->db->getUpdateSQL($rs, $rec);	   
@@ -1181,6 +1184,13 @@ class radiotherapy extends modules
         }
         $rec = "";unset($rec);
       }
+
+
+	  if($base->db->debug)
+	  {
+		$base->db->rollBackTrans();
+		die('DEBUG SYSTEM');
+	  }
 
       if($ok)
       {
@@ -11857,7 +11867,7 @@ function sub_list_order_radiotherapy($base)/*{{{*/
 		{
 			$rm_pas = $this->get_var('pid');
 		}
-	}
+	
 $pid = preg_replace("/\D/","",$rm_pas);
 	$nama=$this->get_var('nama');
 	$stator=$this->get_var('stator','buka');
@@ -12166,6 +12176,8 @@ $pid = preg_replace("/\D/","",$rm_pas);
 												LEFT JOIN bill_patient_row b ON a.rtoid = b.bill_id AND b.bphid = 53
 												LEFT JOIN bill_patient c ON b.bpid = c.bpid
 												WHERE a.rtomid = ".@intval($jmid));
+
+				$img_resend = '<img src="images/icon/paper-plane2.png" alt="Resend Bridging Elekta" width="16" align="absmiddle">';												
 				// list roid
 				$tpl->assignDynamic('row',array(
 							'VNO' => $no+$num,
@@ -12188,6 +12200,7 @@ $pid = preg_replace("/\D/","",$rm_pas);
 							'IMG_CONS'	=>$ket_href,
                             'IMG_DEL'	=>$hapus,
                             'IMG_EDIT'	=>$img_edit,
+							'IMG_RESEND'	=>$img_resend,
                             // 'VSTATUS_BILL'	=>$status_bill,
                             'VSTATUS_BILL'		=> $rs->fields['status_bill'],
 			    'CAT_KLINIS'		=> $rs->fields['notes'],

@@ -17506,8 +17506,6 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             $rs_penjamin_tambahan->movenext();
         }
 
-<<<<<<< HEAD
-=======
         if(in_array($ifirm_id, $arr_ifirm_bpjs)) {
                 $isBpjs += 1; //Check Penjamin Utama BPJS
         }
@@ -17519,7 +17517,6 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             }            
         }
 
->>>>>>> 2cf729909f (kum updatean devel radiotherapy)
         $addper2 .= '<font style="float:right;cursor:pointer;" class="fas fa-plus-circle text-danger name="btnaskes" onclick="NewWindow(\'?mod=penjamin_tambahan&cmd=list_penjamin_tambahan&regpid='.$regpid.'&pid='.$pid.'&'.MYSID.'\',\'paket_detail\',\'1000\',\'600\',\'yes\');"/></font>';
     }
 		
@@ -23581,7 +23578,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
     function sub_konfirmasi_penunjang_medis ($base) /*{{{*/
     {
-//        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				if ($this->get_var('mod') == 'pelayanan_jaminan_kasir'){
 	        $tpl = $base->_get_tpl('konfirmasi_penunjang_medis_bpjs.html');
 				}else{
@@ -23677,7 +23674,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             'SID'           => MYSID
         ));
 
-        if ($did != '')
+        if	 ($did != '')
             $addsql .= " AND aa.did = ".$did;
 
 				
@@ -23724,7 +23721,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 			UNION ALL
 
-			SELECT a.regpid, 205 AS did, a.tgl_order AS tgl_tindakan, b.rtoid AS bill_id
+			SELECT a.regpid, 205 AS did, a.tgl_order AS tgl_tindakan, (CASE WHEN b.is_verif_upj  IS TRUE THEN a.rtomid ELSE 0 END) as bill_id
                         FROM radio_therapy_order_mst a
                         LEFT JOIN radio_therapy_order b ON a.rtomid = b.rtomid
                         WHERE DATE(a.tgl_order) BETWEEN '$tgl1' and '$tgl2'
@@ -23866,7 +23863,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
     function sub_konfirmasi_penunjang_medis_form($base)/*{{{*/
     {
-         if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+         //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $regpid = $this->get_var('regpid');
         $did    = $this->get_var('did');

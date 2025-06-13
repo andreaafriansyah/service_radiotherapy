@@ -352,9 +352,14 @@ class tindakan_radiotherapy extends Patient
 														   )
 									ORDER BY nama 
 									");	
+
+									$nurse = $base->dbquery("select nama,pid from list_perawat 
+									where is_discharged<>'t' and is_dead<>'t'													
+									ORDER BY nama 
+									");	
 			$list_doc = $dok->getMenu2('doc_id',$doc_id,false,false,0,'class=textbox');
 			$dok->moveFirst();
-			$list_doc_hemo2 = $dok->getMenu2('doc_id_hemo2',$rs->fields['doc_id_hemo2'],true,false,0,'class=textbox');
+			$list_doc_hemo2 = $nurse->getMenu2('doc_id_hemo2',$rs->fields['doc_id_hemo2'],true,false,0,'class=textbox');
 			$dok->moveFirst();
 			$list_doc_hemo3 = $dok->getMenu2('doc_id_hemo3',$rs->fields['doc_id_hemo3'],true,false,0,'class=textbox');
 			
@@ -484,7 +489,7 @@ class tindakan_radiotherapy extends Patient
                       , a.is_confirmed
 					   , w.name_real as doctor_hemo2_name
 					   , x.name_real as doctor_hemo3_name
-					  -- , y.name_real as doctor_name
+					  , y.name_real as doctor_name
 					  -- , a.paket_parent_rtsid
 					   --, a.jml_tdk_paket--,a.doctor_id_k as dokter_id_k
             -- , z.name_real as cuser 
@@ -495,16 +500,16 @@ class tindakan_radiotherapy extends Patient
 					 JOIN radio_therapy_setup b ON b.rtsid=a.rtsid
 					 JOIN radio_therapy_tarif c ON c.rtsid=b.rtsid and c.tarif_khusus <> 0 and r.fgid = c.fgid AND periode_start <= '".$periode_date."' AND c.hcid = 0 and c.is_active = 't'
 					 JOIN hotel_class d ON d.hcid=c.hcid
-					 LEFT JOIN person w ON a.tester_id = w.pid
+					 LEFT JOIN person w ON a.rtt_id = w.pid
 					 LEFT JOIN person x ON a.create_id = x.pid
-					-- LEFT JOIN person y ON a.tester_id = y.pid
+					 LEFT JOIN person y ON a.tester_id = y.pid
                    --  LEFT JOIN person z ON a.create_id = z.pid
 				WHERE a.regpid=$regpid AND a.rtomid = ".$rtomid."
 			GROUP BY  a.rtsid, a.radiotherapy_ke, a.rtsid, a.tgl_order, b.jenis_periksa, c.tarif_khusus 					   , c.cost_dr, d.class_name, a.diagnosa
                       , a.is_confirmed
 					   , w.name_real 
 					   , x.name_real 
-				, c.rttid, a.rtoid
+				, c.rttid, a.rtoid , y.name_real
 				ORDER BY a.rtsid ASC";    
      if($_SESSION['userdata']->pid==1){
     echo '<pre>';
@@ -688,7 +693,7 @@ class tindakan_radiotherapy extends Patient
 					'NOTE'		=> '&nbsp;' . $rs->fields['diagnosa'],
 					'VKELAS'	=> $rs->fields['class_name'],//$nama_kelas,
 					'TIME'   	=> $rs->userTimeStamp($rs->fields['tgl_order'],'H:i'),
-					'VDEL'		=> $rs->fields['ptid'],
+					'VDEL'		=> $rs->fields['rtoid'],
 					'VT'		=> $this->format_money($base,$rs->fields['tarif']),//$this->format_money($base,$rs->fields['tarif']),
 					'JDK'		=> $this->format_money($base,$rs->fields['cost_dr']),//$this->format_money($base,$jdk),
 					'JRS'		=> $this->format_money($base,$rs->fields['sales_rs']),//$this->format_money($base,$jrs),
@@ -1104,13 +1109,12 @@ class tindakan_radiotherapy extends Patient
 		$record['regpid'] = $this->get_var('regpid');
 		$record['tester_id'] = ($this->get_var('doc_id') == '')?-1:$this->get_var('doc_id');
 		if($this->get_var('doc_id_hemo2')){
-			$record['tester_id'] = $this->get_var('doc_id_hemo2');
+			$record['rtt_id'] = $this->get_var('doc_id_hemo2');
 		}
 
 		if($this->get_var('doc_id_hemo3')){
 			$record['create_id'] = $this->get_var('doc_id_hemo3');
-		}
-		$record['tester_id'] = $this->get_var('doc_id2');
+		}		
 		$record['diagnosa'] = $this->get_var('diagnosa');
 		//$record['is_subspecialist']=$this->get_var('is_subspecialist','f');
 		$record['create_id'] = $_SESSION['userdata']->pid;
@@ -1279,10 +1283,10 @@ class tindakan_radiotherapy extends Patient
 				#$base->db->debug = true;
 				foreach($del as $k=>$v)
 				{
-					$bill=$base->dbGetOne("SELECT bpid FROM bill_patient_row WHERE regpid='{$regpid}' AND bphid='53' AND rtoid='{$del[$k]}'");			
+					$bill=$base->dbGetOne("SELECT bpid FROM bill_patient_row WHERE regpid='{$regpid}' AND bphid='53' AND bill_id='{$del[$k]}'");			
 					if($bill=='')
 					{
-						$create_id = $base->dbGetOne("SELECT create_id FROM patient_tindakan WHERE rtoid=".$del[$k]);												
+						$create_id = $base->dbGetOne("SELECT create_id FROM radio_therapy_order WHERE rtoid=".$del[$k]);												
 						if($radio_therapy_order=='t') $sql="delete from radio_therapy_order where rtoid='".$del[$k]."'";
 						else $sql="delete from radio_therapy_order where rtoid='".$del[$k]."'";
 						$rs = $base->dbquery($sql);
