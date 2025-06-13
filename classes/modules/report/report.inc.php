@@ -10035,7 +10035,7 @@ echo $sql;
   
 	function sub_lap_rekap_bulan($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid=='1')$base->db->debug = true;    
+		 if($_SESSION['userdata']->pid=='1')$base->db->debug = true;    
 		
 		$tipe_lap = $this->get_var('tipe_lap','1');
 		if($tipe_lap=='2') {
@@ -19566,8 +19566,16 @@ $count_bpid = $base->dbGetOne("SELECT count(bpid) FROM bill_patient_row WHERE re
 				if($general_s=='Perkelas') // kalo adm nya pake tarif flat perkelas
 				{
 					$hcid_pas = $this->get_patient_hcid($base,$regpid);
-					$fgid_pas = $this->get_patient_fgid($base,$regpid);
-					$b_administrasi = $base->dbgetone('SELECT tarif_adm FROM adm_inap_tarif WHERE fgid = '.$fgid_pas.' AND hcid = '.$hcid_pas.'');
+					/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+					// $fgid_pas = $this->get_patient_fgid($base,$regpid);
+					$sql_admin = "SELECT COALESCE(b.fgid,1)
+						FROM regpatient a
+						LEFT JOIN regpatient_insurance c ON a.regpid = c.regpid
+						LEFT JOIN insurance_firm b ON COALESCE(c.ifirm_id, a.ifirm_id) = b.ifirm_id
+						WHERE a.regpid='".$regpid."'";
+					$fgid_admin  = $base->dbGetOne($sql_admin);
+					/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+					$b_administrasi = $base->dbgetone('SELECT tarif_adm FROM adm_inap_tarif WHERE fgid = '.$fgid_admin.' AND hcid = '.$hcid_pas.'');
 					if($b_administrasi < 1)
 						$b_administrasi = $base->dbgetone('SELECT tarif_adm FROM adm_inap_tarif WHERE fgid = 1 AND hcid = '.$hcid_pas.'');		
 				}
@@ -37409,6 +37417,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 		function sub_laporan_morning_report($base) /*{{{*/
 		{
+			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
 			if ($is_excel)
@@ -37461,8 +37470,6 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			$room = $this->get_var('room');
 
 			$addsql = $addsql1 = $addsql2 = $addsql3 = '';
-
-			$perhitungan_biaya_adm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'perhitungan_biaya_adm'");
 
 			if ($nama)
 				$addsql .= " AND (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE dd.name_real END) ILIKE '%$nama%'";

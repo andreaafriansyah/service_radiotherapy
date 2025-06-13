@@ -1544,7 +1544,7 @@ class janji_operasi extends patient
 	}
 	
 	function sub_update_regis_ok_act($base) { /*{{{*/
-		# $base->db->debug = true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$base->kcfg['soft_error'] = true;
 		$base->db->beginTrans();
 		
@@ -1577,8 +1577,10 @@ class janji_operasi extends patient
     $record['doctor_id'] 				= $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid=$regpid");
     $record['tgl_operasi'] 			= $record['tgl_operasi_tmp'] = $record['wkt_mulai'] = $tgl_mulai;
     $record['log_operasi'] 			= $rsp->fields['diagnosa'];
-    $record['create_id'] 				= $_SESSION['userdata']->pid;  
+    $record['create_id'] 				= $rsp->fields['create_id'];
+    $record['create_time'] 			= $rsp->fields['create_time'];
     $record['modify_id'] 				= $_SESSION['userdata']->pid;    
+    $record['modify_time'] 			= 'now()';
     $record['orrid'] 						= $rsp->fields['orrid'];
     $record['otdkid'] 					= null;
     $record['or_type'] 					= null;
@@ -1594,7 +1596,9 @@ class janji_operasi extends patient
     $record['status_approve'] 	= 1;
     $record['wkt_selesai'] 			= $rsp->fields['wkt_selesai'];
     $record['estimasi_waktu'] 	= $rsp->fields['estimasi_waktu'];
-    $record['approve_by'] 			= $_SESSION['userdata']->pid;
+    $record['approve_date'] 		= $rsp->fields['approve_date'];
+    $record['approve_by'] 			= $rsp->fields['approve_by'];
+    $record['approval_note'] 		= $rsp->fields['approval_note'];
     $record['type_ok'] = $rs_janji->fields['type_ok']; // buat_mobile_jkn
     
     if($tmpooid != '')

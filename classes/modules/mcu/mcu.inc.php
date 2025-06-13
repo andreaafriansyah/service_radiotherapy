@@ -89,7 +89,7 @@ class mcu extends modules
 
   function sub_list_pasien_mcu ($base) /*{{{*/
   {
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $xls = $this->get_var('xls');
     if ($xls=='t'){
         $tpl      = $base->_get_tpl('mcu_pasien_list_xls.html');

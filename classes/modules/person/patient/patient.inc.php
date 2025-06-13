@@ -4807,7 +4807,7 @@ WHERE A.did=0";
 					$record['insurance_class_nr'] = $this->P['asuransi'];
 					$record['ifirm_id'] = (!empty($this->P['ifirm_id']))?(int) $this->P['ifirm_id'] : 'null';
 			$record['rpid'] = $this->get_var('rpid');
-			
+		
 			if($this->P['ifirm_id'] == $ifirm_bpjs){
 				$record['ins_pay_type'] = 1;
 			}
@@ -4911,7 +4911,7 @@ WHERE A.did=0";
                 $next_time = 0;
                 $no = 0;
 
-                while($next_time < $finish_time)
+                /*while($next_time < $finish_time)
                 {
                         $pasien = array();
                         $add_minute += $per_duration;
@@ -4925,7 +4925,7 @@ WHERE A.did=0";
                         $data_slot[] = $no."_".$jamToPrint;
 
                         $no++;
-                }
+                }*/
         }
 
         $temp_urutan = $no_urut_sequence+1;
@@ -5501,6 +5501,8 @@ WHERE A.did=0";
 
 
 
+					// ! KOMEN BIKIN LOADING 
+					/*
 	      	//TRIGGER WORKLIST
 	      	$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
 	      	$url = $ipnodejs.'/pendaftaran/pasien-baru';
@@ -5518,6 +5520,7 @@ WHERE A.did=0";
 	        curl_setopt($session, CURLOPT_POSTFIELDS, $payload);
 	        $response = curl_exec($session);
 	      	//TRIGGER WORKLIST
+					*/
 
 		}
 		
@@ -6662,12 +6665,12 @@ WHERE A.did=0";
 		}	
 		
 		// CEK KALO ADA PAKET -> BATAL
-		$cek_paket = $base->dbgetone("SELECT MAX(ppid) FROM bill_patient_row WHERE regpid = ".$regpid);		
+		$cek_paket = $base->dbgetone("SELECT MAX(ppid) FROM bill_patient_row WHERE regpid = ".$regpid." AND coaid_mcu_sales IS NULL");		
 		// kalo ga ada cek lagi di paket pasien
 		if($cek_paket=='')
 			$cek_paket = $base->dbgetone("SELECT MAX(ppid) FROM paket_pasien WHERE regpid = ".$regpid);
 			
-		if($cek_paket != '') // kalo ada paket
+		if($cek_paket != '' && $cek_paket != 0) // kalo ada paket
 		{
 				 echo"<script language='javascript'>alert(' PROSES TIDAK BISA DILANJUTKAN \\n SUDAH ADA PAKET DIBUAT. \\n HAPUS PAKET TERLEBIH DAHULU.');</script>";
 				 echo"<script language='javascript'>window.close();</script>";	
@@ -7461,7 +7464,7 @@ WHERE A.did=0";
 	
 	function _updatePerubahanTarifApotek ($base, $rs_info, $regpid, $ok, $merge_ifirm_id = "") /*{{{*/
 	{
-		#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$vfirmID = $this->get_var('ifirm_id', $merge_ifirm_id);
 		$old_fgid = $rs_info->fields['fgid'];
@@ -7606,7 +7609,7 @@ WHERE A.did=0";
 			$sql = "SELECT b.kode_trans_d, b.kode_brg, b.banyak, b.kode_satuan, b.jumlah, b.tuslah, b.embalase, b.is_dijamin,a.tanggal
 					FROM transaksi a, transaksi_d b
 					LEFT JOIN bill_patient_row x ON b.kode_trans_d = x.bill_id AND x.regpid = {$regpid} AND x.bphid IN (16, 40, 29, 30)
-					WHERE b.kode_trans = a.kode_trans AND noreg = '{$regpid}' AND b.is_dijamin = 'f' AND x.bpid IS NULL
+					WHERE b.kode_trans = a.kode_trans AND noreg = '{$regpid}' /*AND b.is_dijamin = 'f'*/ AND x.bpid IS NULL
 						AND a.not_billed IS NOT TRUE AND (DATE(a.tanggal) >= '".$tglMulai."' AND DATE(a.tanggal) <= '".$tglAkhir."')";
 			$rs = $base->dbQuery($sql);
 
@@ -7631,7 +7634,7 @@ WHERE A.did=0";
 
 					 $hrgPer = $this->hargaObatPerusahaan($base, $fgid, $rs->fields['kode_brg'], $regpid, $rs->fields['tanggal']) * $pIsi;
 
-					if ($hrgPer == 0) // jika masih nol cek harga standard
+					if ($hrgPer == 0  && $rs->fields['kode_brg'] != "OBT00000" && !empty($rs->fields['kode_brg'])) // jika masih nol cek harga standard
 					{
 						//NEW TASK :: Handling error ketika edit penjamin bila ada komponen belum memiliki tarif
 					$nama_brg = $base->dbGetone("SELECT nama_brg FROM mst_barang WHERE kode_brg = '".$rs->fields['kode_brg']."' ");
@@ -8667,7 +8670,7 @@ WHERE A.did=0";
 										  x.ptiid=y.ptiid AND 
 										  y.ptiid=z.ptiid AND 
 										  z.hcid=$hcid AND 
-										  z.ttid=coalesce((SELECT coalesce(a.ttid,1) FROM person a WHERE a.pid=x.doctor_id),0) AND 
+										  z.ttid=coalesce((SELECT coalesce(a.ttid,1) FROM person a WHERE a.pid=x.doctor_id),1) AND 
 										  z.fgid=".$fgid." AND
 										  z.periode_start <= '".$periode_date."' AND 
 										  z.tarif_tdk > 0 AND 
@@ -29202,6 +29205,8 @@ function sub_person_edit_name($base)/*{{{*/
 			$is_vip = $rs_sesi->fields['is_vip'];
 		}
 
+		$didnya = $base->dbgetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
+
     	$tpl->assign(array(
     		'IS_AUTO_PRINT'	=> $is_auto_print,
     		'VIP_PRINTER'	=> $ip_printer,
@@ -29222,7 +29227,8 @@ function sub_person_edit_name($base)/*{{{*/
 			'SESI'		=> $sesi_count > 1 ? '(SESI '.$sesi_no.')' : '',
 			'JADWAL'	=> $jadwal,
 			'DISP_ADMIN'	=> ($this->S['userdata']->pid == 1) ? '' : 'none',
-			'USE_NOMOR_ANTRIAN' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'") == 't' ? '' : 'none',
+			'USE_NOMOR_ANTRIAN' => ($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'") == 't')  ? '' : 'none',
+			'DISP_IGD' => ($didnya == 18 || $didnya == 27) ? 'none' : '',
     	));
 
     	$this->tpl =& $tpl;
@@ -31002,11 +31008,11 @@ function sub_person_edit_name($base)/*{{{*/
 			// Group Tarif
 			$myfgid = $rs->fields['fgid'] == '' ? 1 : $rs->fields['fgid'];
 
-			$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = $regpid ORDER BY riid DESC LIMIT 1");
+/*			$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = $regpid ORDER BY riid DESC LIMIT 1");
 			if($ifirm_cob){
 				$myfgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".$ifirm_cob);
 			}
-
+*/
 			// Start Booked
 			$start_booked = $rs->fields['start_booked'];
 			$reg_date = $rs->fields['reg_date'];
@@ -41785,6 +41791,7 @@ $tpl->assign(array(
 		$nopeg = $this->get_var('nopeg');
 		//B: mobile_jknv2_new
 		$nat_idnr = $this->get_var('nat_idnr');
+		$email = $this->get_var('email', '', 'txt');
 		$cek_nik = $this->sub_cek_nik($base, $nat_idnr, 't', $pid);
 		if($cek_nik['code'] != 200){
 			$cek_nik["msg"] = str_replace('<br>','\n',$cek_nik["msg"]);
@@ -41798,7 +41805,7 @@ $tpl->assign(array(
 		$rsp    = $base->dbQuery($sql_up);
 		## e : insert ke table history
 
-		$ok = $base->dbquery("UPDATE person SET name_real = '".$nama."',sex='".$sex."',date_birth='".$tgl1."',mobile_nr1='".$mobile_nr1."',modify_id='".$this->S['userdata']->pid."',modify_time='now()', nat_id_nr = '".$nat_idnr."',nopeg = '".$nopeg."' WHERE pid = ".$pid); // mobile_jknv2_new // tambah NIK
+		$ok = $base->dbquery("UPDATE person SET name_real = '".$nama."',sex='".$sex."',date_birth='".$tgl1."',mobile_nr1='".$mobile_nr1."',email='".$email."',modify_id='".$this->S['userdata']->pid."',modify_time='now()', nat_id_nr = '".$nat_idnr."',nopeg = '".$nopeg."' WHERE pid = ".$pid); // mobile_jknv2_new // tambah NIK
 
 		if ( $ok ) {
 			die("<script languange='javascript'>alert('Proses Berhasil');window.opener.location.reload();window.close();</script>");
@@ -41867,6 +41874,7 @@ $tpl->assign(array(
 			'VNIK'	=> $rs->fields['nat_id_nr'], // mobile_jknv2_new
 			'VNOHP'      => $rs->fields['mobile_nr1'],
 			'VNOKARTU'  => $rs->fields['nopeg'],
+			'VEMAIL'  => $rs->fields['email'],
 			'VRM' => $this->get_medical_record_id($mrn),
 		));
 
@@ -42148,23 +42156,25 @@ $tpl->assign(array(
             //$base->db->debug=true;
 
             $pid = $this->get_var('pid');
+						$regpid = $this->get_var('regpid');
             $is_aksi = $this->get_var('is_aksi');
             if($is_aksi == 't'){
               $vip_position = $this->get_var('vip_position');
               if($pid){
-                $ok = $base->dbQuery("UPDATE person SET vip_position = '".$vip_position."' WHERE pid = $pid ");
+								$ok = $base->dbQuery("UPDATE regpatient SET vip_position_reg = '".$vip_position."' WHERE regpid = $regpid ");
               }
-              die("<script>window.location.replace('?mod=patient_noheader&cmd=catatan_penting&pid=$pid');window.opener.location.reload();</script>");
+							die("<script>window.location.replace('?mod=patient_noheader&cmd=catatan_penting&regpid=$regpid&pid=$pid');window.opener.location.reload();</script>");
 
             }else{
               if($pid){
-                $cat = $base->dbGetOne("SELECT vip_position FROM person WHERE pid = $pid");
+								$cat = $base->dbGetOne("SELECT vip_position_reg FROM regpatient WHERE regpid = $regpid");
               }
 
               $tpl = $base->_get_tpl('catatan_penting.html');
               $tpl->assign(array(
                 'VIP_POSITION' => $cat,
                 'pid'=>$pid,
+								'regpid'=>$regpid,
               ));
 
               $this->tpl = $tpl;

@@ -216,7 +216,7 @@
           success:function(val){
             $("#list_patient").empty();
             var arr = JSON.parse(val)
-            // console.log(arr)
+            console.log(arr);
             var div = '';
             $.each(arr, function( i, v ) {
               const regpid = v.regpid;

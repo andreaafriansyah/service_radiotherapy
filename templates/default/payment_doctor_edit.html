@@ -349,6 +349,24 @@ function do_submit_form(frm)
 			alert('Total Payment tidak boleh minus atau 0, harap sesuaikan nilai Add/Less A/P');
 			return false;
 		}
+
+		$('.paydb_add_row').each((x, y) => {
+			$(y).val(restoreMoneyValueFloat(y));
+		});
+
+		$('.paycr_add_row').each((x, y) => {
+			$(y).val(restoreMoneyValueFloat(y));
+		});
+
+		$('.paydb_add_row_ap').each((x, y) => {
+			$(y).val(restoreMoneyValueFloat(y));
+		});
+
+		$('.paycr_add_row_ap').each((x, y) => {
+			$(y).val(restoreMoneyValueFloat(y));
+		});
+
+
 		frm.submit();
 	}
 }
@@ -589,13 +607,27 @@ function calculate_db_cr(obj)
 	pdb_4 = document.getElementById('paydb[-4]');		pdb_4.value = restoreMoneyValueFloat(pdb_4);
 	pdb_5 = document.getElementById('paydb[-5]');		pdb_5.value = restoreMoneyValueFloat(pdb_5);
 	totdb = parseFloat(pdb_1.value) + parseFloat(pdb_2.value) + parseFloat(pdb_3.value) + parseFloat(pdb_4.value) + parseFloat(pdb_5.value);
-	
+	if($('.paydb_add_row').length != 0){
+ 	 let total_add_row = 0;
+		$('.paydb_add_row').each((x,y) => {
+			total_add_row += parseFloat(restoreMoneyValueFloat(y))
+		})
+		totdb += total_add_row;
+	}	
+
 	pcr_1 = document.getElementById('paycr[-1]');		pcr_1.value = restoreMoneyValueFloat(pcr_1);
 	pcr_2 = document.getElementById('paycr[-2]');		pcr_2.value = restoreMoneyValueFloat(pcr_2);
 	pcr_3 = document.getElementById('paycr[-3]');		pcr_3.value = restoreMoneyValueFloat(pcr_3);
 	pcr_4 = document.getElementById('paycr[-4]');		pcr_4.value = restoreMoneyValueFloat(pcr_4);
 	pcr_5 = document.getElementById('paycr[-5]');		pcr_5.value = restoreMoneyValueFloat(pcr_5);
 	totcr = parseFloat(pcr_1.value) + parseFloat(pcr_2.value) + parseFloat(pcr_3.value) + parseFloat(pcr_4.value) + parseFloat(pcr_5.value);
+	if($('.paycr_add_row').length != 0){
+ 	 let total_add_row_cr = 0;
+		$('.paycr_add_row').each((x,y) => {
+			total_add_row_cr += parseFloat(restoreMoneyValueFloat(y))
+		})
+		totcr += total_add_row_cr;
+	}	
 	
   
 	//totrajal = document.getElementById('totrajal').value;
@@ -659,6 +691,13 @@ function calculate_db_cr_ap(obj)
 	// pdb_9 = document.getElementById('paydb_ap[-9]');  pdb_9.value = restoreMoneyValueFloat(pdb_9);
 	// pdb_10 = document.getElementById('paydb_ap[-10]');  pdb_10.value = restoreMoneyValueFloat(pdb_10);
 	totdb =  parseFloat(pdb_1.value) + parseFloat(pdb_2.value) + parseFloat(pdb_3.value) + parseFloat(pdb_4.value) + parseFloat(pdb_5.value);
+	if($('.paydb_add_row_ap').length != 0){
+ 	 let total_add_row_db = 0;
+		$('.paydb_add_row_ap').each((x,y) => {
+			total_add_row_db += parseFloat(restoreMoneyValueFloat(y))
+		})
+		totdb += total_add_row_db;
+	}	
 	
 	pcr_1 = document.getElementById('paycr_ap[-1]');  pcr_1.value = restoreMoneyValueFloat(pcr_1);
 	pcr_2 = document.getElementById('paycr_ap[-2]');  pcr_2.value = restoreMoneyValueFloat(pcr_2);
@@ -671,6 +710,13 @@ function calculate_db_cr_ap(obj)
 	// pcr_9 = document.getElementById('paycr_ap[-9]');  pcr_9.value = restoreMoneyValueFloat(pcr_9);
 	// pcr_10 = document.getElementById('paycr_ap[-10]');  pcr_10.value = restoreMoneyValueFloat(pcr_10);
 	totcr =  parseFloat(pcr_1.value) + parseFloat(pcr_2.value) + parseFloat(pcr_3.value) + parseFloat(pcr_4.value) + parseFloat(pcr_5.value);
+	if($('.paycr_add_row_ap').length != 0){
+ 	 let total_add_row_cr = 0;
+		$('.paycr_add_row_ap').each((x,y) => {
+			total_add_row_cr += parseFloat(restoreMoneyValueFloat(y))
+		})
+		totcr += total_add_row_cr;
+	}	
 
 	for (var i=1;i<=5;i++){
 		//alert(document.getElementById('paydb_ap[-'+i+']').value);
@@ -1404,6 +1450,11 @@ function pop_edit_doc()
 		maxlength="15" {reado} /></td>
 		<td align="center"><input name="adles_ket_ap[-5]" type="text" id="adles_ket_ap[-5]" value="{ket_ap-5}" size="50" {reado}/></td>
 		</tr>
+		<tr id="add_row_ap">
+			<td colspan="4">
+				<input class="btn btn-primary" type="button" value="Add Row" onclick="addRow_ap()" style="display:;">
+			</td>
+		</tr>
 		<!-- <tr>
 		<td align="center">{COA_AP-6}</td>
 		<td align="center"><input name="paydb_ap[-6]" type="text" id="paydb_ap[-6]" style="text-align:right" onkeyup="entryFormatMoneyFloat(this);" value="{paydb_ap-6}" size="15" onblur="calculate_db_cr_ap(this)" maxlength="15" {reado} />
@@ -1718,7 +1769,7 @@ function pop_edit_doc()
 		<header>Add / Less</header>
 		<input type='hidden' id='pot' name='pot' class=formfield value="{pot}" size="20" onkeyup="entryFormatMoneyFloat(this)" {reado}>
 
-		<table width="100%" class="typ1">
+		<table width="100%" class="typ1" id="myTable">
 			<thead>
 			<tr>
 			<th width="45%" align="center">COA</th>
@@ -1727,6 +1778,7 @@ function pop_edit_doc()
 			<th align="center">Keterangan</th>
 			</tr>
 			</thead>
+			<tbody>
 	        <tr>
 	          <td align="center">{COA-1}</td>
 	          <td align="center"><input name="paydb[-1]" type="text" id="paydb[-1]" style="text-align:right" 
@@ -1796,12 +1848,18 @@ function pop_edit_doc()
 		  maxlength="15" {reado} /></td>
 	          <td align="center"><input name="adles_ket[-5]" type="text" id="adles_ket[-5]" value="{ket-5}" size="50" {reado}/></td>
 	        </tr>
+		<tr id="add_row">
+			<td colspan="4">
+				<input class="btn btn-primary" type="button" value="Add Row" onclick="addRow()" style="display:;">
+			</td>
+		</tr>
 	        <tr>
 	          <td align="right">Total : </td>
 	          <td align="center"><input name="totpaydb" type="text" id="totpaydb" style="text-align:right;" value="{totpaydb}" size="15" /></td>
 	          <td align="center"><input name="totpaycr" type="text" id="totpaycr" style="text-align:right;" value="{totpaycr}" size="15" /></td>
 	          <td align="center">&nbsp;</td>
 	        </tr>
+		</tbody>
 	      </table>
 
 		<header>Total All</header>
@@ -1970,7 +2028,124 @@ function pop_edit_doc()
   	}
   	NewWindow('?mod=doctor_ap_popup&cmd=popup_diskon_dokter&pid_dokter=' + pid_dokter,'diskon_dokter', 800, 600,'yes');
   }
-	
+
+
+	$(document).ready(() => {
+
+				if(cbiid.value != 0 || cbiid.value != ''){
+					$.ajax({
+						url:'index.php?mod=doctor_ap&cmd=input_payment_detail&',
+						type:'POST',
+						data:{
+							'cbiid' : cbiid.value,
+							'cbid_type' : 1
+						},
+						success:(response) => {
+							let data = JSON.parse(response);
+							if(data.status == 1){
+								for(let i = 1;i <= Object.keys(data.response).length;i++){
+									addRow();
+								}
+								Object.entries(data.response).forEach(([key, item]) => {
+								    $('select[name="coaid_al['+key+']"]').val(item.coaid);
+								    $('select[name="coaid_al['+key+']"]').trigger('change');
+								    $('input[name="paydb['+key+']"]').val(item.debet);
+								    $('input[name="paydb['+key+']"]').trigger('blur');
+								    $('input[name="paycr['+key+']"]').val(item.credit);
+								    $('input[name="paycr['+key+']"]').trigger('blur');
+								    $('input[name="adles_ket['+key+']"]').val(item.cbdnote);
+								});
+							}
+						}
+					});
+
+					$.ajax({
+						url:'index.php?mod=doctor_ap&cmd=input_payment_detail&',
+						type:'POST',
+						data:{
+							'cbiid' : cbiid.value,
+							'cbid_type' : 2
+						},
+						success:(response) => {
+							let data = JSON.parse(response);
+							if(data.status == 1){
+								for(let i = 1;i <= Object.keys(data.response).length;i++){
+									addRow_ap();
+								}
+								Object.entries(data.response).forEach(([key, item]) => {
+								    $('select[name="coaid_al_ap['+key+']"]').val(item.coaid);
+								    $('select[name="coaid_al_ap['+key+']"]').trigger('change');
+								    $('input[name="paydb_ap['+key+']"]').val(item.debet);
+								    $('input[name="paydb_ap['+key+']"]').trigger('blur');
+								    $('input[name="paycr_ap['+key+']"]').val(item.credit);
+								    $('input[name="paycr_ap['+key+']"]').trigger('blur');
+								    $('input[name="adles_ket_ap['+key+']"]').val(item.cbdnote);
+								});
+								}
+							}
+					});
+				}
+	})
+
+function addRow() {
+  let row_ke = $('#add_row').index()+1;
+	let option = '{option_coa}';
+  let newRow = $(`
+    <tr>
+      <td>
+	<select id="coaid_al[-${row_ke}]" name="coaid_al[-${row_ke}]" class="combobox" style="">
+		  ${option}
+        </select>
+      </td>
+      <td>
+	<input name="paydb[-${row_ke}]" type="text" id="paydb[-${row_ke}]" style="text-align:right" onkeyup="entryFormatMoneyFloat(this)" onblur="calculate_db_cr(this)" value="0" size="15" maxlength="15" class="paydb_add_row">
+      </td>
+      <td>
+	<input name="paycr[-${row_ke}]" type="text" id="paycr[-${row_ke}]" style="text-align:right" onkeyup="entryFormatMoneyFloat(this)" onblur="calculate_db_cr(this)" value="0" size="15" maxlength="15" class="paycr_add_row">
+      </td>
+      <td>
+	<input name="adles_ket[-${row_ke}]" type="text" id="adles_ket[-${row_ke}]" value="" size="50">
+      </td>
+    </tr>
+  `);
+
+  // Sisipkan sebelum #add_row
+  $('#add_row').before(newRow);
+
+  // Aktifkan select2 pada <select> baru
+  newRow.find('select').select2();
+  $('#select2-coaid_al-'+row_ke+'-container').css('text-align','center')
+}
+function addRow_ap() {
+  let row_ke = $('#add_row_ap').index()+1;
+	let option = '{option_coa}';
+  let newRow = $(`
+    <tr>
+      <td>
+	<select id="coaid_al_ap[-${row_ke}]" name="coaid_al_ap[-${row_ke}]" class="combobox" style="">
+		  ${option}
+        </select>
+      </td>
+      <td>
+	<input name="paydb_ap[-${row_ke}]" type="text" id="paydb_ap[-${row_ke}]" style="text-align:right" onkeyup="entryFormatMoneyFloat(this)" onblur="calculate_db_cr_ap(this)" value="0" size="15" maxlength="15" class="paydb_add_row_ap">
+      </td>
+      <td>
+	<input name="paycr_ap[-${row_ke}]" type="text" id="paycr_ap[-${row_ke}]" style="text-align:right" onkeyup="entryFormatMoneyFloat(this)" onblur="calculate_db_cr_ap(this)" value="0" size="15" maxlength="15" class="paycr_add_row_ap">
+      </td>
+      <td>
+	<input name="adles_ket_ap[-${row_ke}]" type="text" id="adles_ket_ap[-${row_ke}]" value="" size="50">
+      </td>
+    </tr>
+  `);
+
+  // Sisipkan sebelum #add_row
+  $('#add_row_ap').before(newRow);
+
+  // Aktifkan select2 pada <select> baru
+  newRow.find('select').select2();
+  $('#select2-coaid_al_ap-'+row_ke+'-container').css('text-align','center')
+}
+
 </script>
 
 <!-- end payment_doctor_edit.html -->

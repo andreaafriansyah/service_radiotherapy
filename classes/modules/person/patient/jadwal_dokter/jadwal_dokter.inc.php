@@ -343,7 +343,12 @@ class jadwal_dokter extends patient
 				$eminu = $rs->fields['end_minute'];
 				$start_time = mktime($shour,$sminu,0,$month,$day,$year);
 				$finish_time = mktime($ehour,$eminu,0,$month,$day,$year);
-				$end_day = mktime(23,50,0,$month,$day,$year); // kalau di 24:00 atau 00:00 nanti loopingnya sampai hari esok, makanya manual dibatas ampe 23:50
+				if($ehour < 23){
+					$ehours = $ehour+2;
+				}else{
+					$ehours = $ehour;
+				}
+				$end_day = mktime($ehours,$eminu,0,$month,$day,$year); // kalau di 24:00 atau 00:00 nanti loopingnya sampai hari esok, makanya manual dibatas ampe 23:50
 				
 				if($per_duration == '' || $per_duration < 1) $per_duration = 10;
 				
@@ -2327,12 +2332,12 @@ class jadwal_dokter extends patient
     $sql = "SELECT * FROM (
           SELECT a.regpid, a.pid, a.doctor_id, b.reg_date as waktu_periksa
           --       , myconcats(d.name_real,myconcats(' (', myconcats(d.name_nick,')'))) as nama
-          , CASE WHEN d.pid=0 THEN a.nama_bebas ELSE d.name_real END as nama
+          , (CASE WHEN d.pid=0 THEN a.nama_bebas ELSE d.name_real END)||' '||(CASE WHEN a.is_discharged='t' THEN '<font>[PASIEN PULANG]</font>' ELSE ' ' END) as nama
                , 'f' as is_janji, b.urutan, b.dsid
           FROM regpatient a
              LEFT JOIN regpatient_sequence b ON b.regpid=a.regpid
                              AND b.is_perjanjian='f'
-                             AND a.is_discharged='f'
+                             --AND a.is_discharged='f'
                              AND a.is_inpatient='f'
              INNER JOIN doctor_schedule c ON c.dsid=b.dsid
              LEFT JOIN person d ON d.pid=a.pid
@@ -2364,7 +2369,8 @@ class jadwal_dokter extends patient
 		$rs  = $base->dbQuery($sql);
 		
 		//$base->db->debug = false;
-		
+	
+		$rs->fields['nama'] = str_replace('<font>','<font color="red" style="font-weight:bold;margin-left:20px">',$rs->fields['nama']);
 		$pasien['pid'] = $rs->fields['pid'];
 		$pasien['nama_janji'] = $rs->fields['nama'];
 		$pasien['peid'] = $rs->fields['peid'];

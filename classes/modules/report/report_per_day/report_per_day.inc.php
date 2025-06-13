@@ -4336,6 +4336,13 @@ class report_per_day extends modules
 									LEFT JOIN department f ON (b.current_dept_nr=f.did)
 									LEFT JOIN person g ON (b.doctor_id = g.pid)
 									LEFT JOIN insurance_firm h ON (b.ifirm_id=h.ifirm_id)
+									LEFT JOIN (
+										SELECT i.inacbg,j.regpid 
+										FROM monitoring_biaya i 
+										JOIN regpatient j ON (i.regpid = j.regpid)
+										WHERE j.no_reg='".$noreg."' 
+										ORDER BY mbid DESC LIMIT 1
+									) k ON (b.regpid=k.regpid)
 							WHERE
 									
 									$addsql

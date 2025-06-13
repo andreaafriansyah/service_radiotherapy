@@ -2993,7 +2993,7 @@ function _update_soap_file($base, $regpid, $odid)/*{{{*/
                   CASE WHEN (CASE WHEN b.pid=0 THEN b.sex_bebas ELSE c.sex END) = 'm' THEN 1 ELSE 2 END AS sex,
                   a.locid as ono, '' as Lno, --to_char(a.order_date, 'yyyymmddHH24MISS') as request_dt,
                   to_char(a.valid_date, 'yyyymmddHH24MISS') as request_dt,
-                  CASE WHEN b.is_inpatient='f' THEN d.did||'^'||d.name_short ELSE '9'||g.hrid||'^'||g.room_prefix END AS source, 
+                  CASE WHEN b.is_inpatient='f' AND d.did IN (27) THEN 'MCU'||j.ifirm_code||'^'||(CASE WHEN b.pid = 0 THEN b.subgroup ELSE COALESCE(j.ifirm_name,'Pribadi') END) WHEN b.is_inpatient='f' AND d.did NOT IN (27) THEN d.did||'^'||d.name_short ELSE '9'||g.hrid||'^'||g.room_prefix END AS source, 
   		--CASE WHEN b.pid<>0 THEN a.doctor_id||'^'||e.name_real 
           	--WHEN b.referrer_internal_dr<>0 THEN b.referrer_internal_dr||'^'||i.name_real
 	      --ELSE 'DL^'||b.referrer_name END as clinician, 
@@ -3009,12 +3009,12 @@ function _update_soap_file($base, $regpid, $odid)/*{{{*/
 FROM laboratory_order_chem_detail w 
 LEFT JOIN laboratory_param s ON w.lpid=s.lpid where w.locid=a.locid 
 and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
-                  '' as comment, b.no_reg as visitno, 
+                  regexp_replace(a.diag_klinik, E'[\\n\\r]+', ' ', 'g' ) as comment, b.no_reg as visitno, 
                   ARRAY_TO_STRING(ARRAY(SELECT x.lpid FROM laboratory_order_chem_detail x LEFT JOIN laboratory_param y ON x.lpid=y.lpid where x.locid=a.locid and x.lpid_parent IS NULL  and COALESCE(persentase_pengurang_tarif,-1) < 0),'~') as order_testid_tera,
 							ARRAY_TO_STRING(ARRAY(SELECT y.kode_lis FROM laboratory_order_chem_detail x LEFT JOIN laboratory_param y ON x.lpid=y.lpid where x.locid=a.locid and x.lpid_parent IS NULL  and COALESCE(persentase_pengurang_tarif,-1) < 0),'~') as order_testid
 		,c.title as title
                   ,(CASE WHEN b.pid=0 THEN b.mobile_nr_bebas ELSE c.mobile_nr END) as mobile_nr
-                  ,(CASE WHEN b.pid=0 THEN b.kabupaten_bebas ELSE c.kabupaten END) as kota,regexp_replace(a.diag_klinik, E'[\\n\\r]+', ' ', 'g' ) as diagnosa,(CASE WHEN b.ifirm_id = 0 OR b.ifirm_id is NULL THEN 'Umum' ELSE j.ifirm_name END) as penjamin
+                  ,(CASE WHEN b.pid=0 THEN b.kabupaten_bebas ELSE c.kabupaten END) as kota,'' as diagnosa,(CASE WHEN b.ifirm_id = 0 OR b.ifirm_id is NULL THEN 'Umum' ELSE j.ifirm_name END) as penjamin
         FROM laboratory_order_chem a
               LEFT JOIN person e ON (a.doctor_id=e.pid),
               regpatient b
@@ -3027,7 +3027,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
               LEFT JOIN insurance_firm j ON j.ifirm_id = b.ifirm_id
               WHERE a.regpid=b.regpid AND a.locid=".$locid."";
   	$rs = $base->dbQuery($sql);
-    
+   	 
     $data_str = "";
     foreach($rs->fields as $k => $v)
     {

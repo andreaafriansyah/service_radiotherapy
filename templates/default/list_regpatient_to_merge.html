@@ -4,18 +4,87 @@
 		$('#merge-button').on('click', function () {
 			let arr_no_reg = $('.select-reg:checked').map((i, el) => $(el).data('no_reg')).toArray();
 
-			if(arr_no_reg.length < 2) {
-				alert('Terlebih dahulu pilih registrasi yang mau digabungkan (minimal 2).');
+			if(arr_no_reg.length < 1) {
+				alert('Terlebih dahulu pilih registrasi yang mau digabungkan (minimal 1).');
 				return false;
 			}
 
-			NewWindow('index.php?mod=merge_bill&cmd=mergeDepartmentBillConfirm&idMerge='+arr_no_reg.join(',')+'&from=view_bill&{SID}', 'merge-bill', 600, 400, 'yes');
+			NewWindow('index.php?mod=merge_bill&cmd=mergeDepartmentBillConfirm&idMerge={no_reg},'+arr_no_reg.join(',')+'&from=view_bill&{SID}', 'merge-bill', 600, 400, 'yes');
 		});
 	});
 </script>
 
+<style>
+	fieldset > div > div {
+		line-height: 1.25em;
+	}
+	fieldset > div {
+		margin-bottom: 0.75em !important;
+	}
+	[hidden] {
+		display: none;
+	}
+	.bg-color-redLight {
+		background: #FF4E4E !important;
+	}
+	[class^="bg-color-"] {
+		color: black !important;
+	}
+	[class^="bg-color-"]:hover {
+		filter: brightness(90%);
+	}
+</style>
+
 <div class="general-container">
 	<form name="frm" id="frm" method="GET" class="forms" onsubmit="return false;">
+		<header>
+			{{Registrasi Saat Ini}}
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>No. RM</label>
+					<div>{norm}</div>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>No. Registrasi</label>
+					<div>{no_reg}</div>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>Tanggal Registrasi</label>
+					<div>{reg_date}</div>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Departemen</label>
+					<div>{dept}</div>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Penjamin</label>
+					<div>{ifirm_name}</div>
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>SEP</label>
+					<div>{no_sep}</div>
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Nama Dokter</label>
+					<div>{nama_dokter}</div>
+				</div>
+			</fieldset>
+		</div>
+
 		<header>
 			{TITLE}
 		</header>
@@ -26,27 +95,34 @@
 					<th>Tanggal Registrasi</th>
 					<th>No Registrasi</th>
 					<th>Departemen</th>
+					<th>Penjamin</th>
+					<th>SEP</th>
 					<th>Nama Dokter</th>
 					<th></th>
 				</tr>
 			</thead>
 			<tbody>
 				<!-- BEGIN DYNAMIC BLOCK: row -->
-				<tr>
+				<tr class="{BG_ROW}">
 					<td align="center">{no}</td>
 					<td align="center">{reg_date}</td>
 					<td align="center">{no_reg}</td>
 					<td>{dept}</td>
+					<td>{ifirm_name}</td>
+					<td align="center">{no_sep}</td>
 					<td>{nama_dokter}</td>
 					<td align="center">
-						<input type="checkbox" class="select-reg" data-no_reg="{no_reg}" />
+						<input {DISP_MERGE} type="checkbox" class="select-reg" data-no_reg="{no_reg}" />
 					</td>
 				</tr>
 				<!-- END DYNAMIC BLOCK: row -->
 			</tbody>
 			<tfoot>
 				<tr>
-					<td colspan="6" align="right">
+					<td colspan="8" align="right" class="paging">{PREVNEXT}</td>
+				</tr>
+				<tr>
+					<td colspan="8" align="right">
 						<input type="button" id="merge-button" class="btn btn-primary" value="Save Merge" />
 					</td>
 				</tr>

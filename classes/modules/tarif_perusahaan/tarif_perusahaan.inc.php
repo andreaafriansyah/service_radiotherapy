@@ -3125,7 +3125,9 @@ class tarif_perusahaan extends modules
 	}
 
 	function sub_list_margin_jual($base)
-    {
+	{
+		if($this->S['userdata']->pid == 1)
+			$base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		if ($is_excel == 1) {
 			header('Content-Type: application/vnd.ms-excel');

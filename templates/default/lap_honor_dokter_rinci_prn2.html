@@ -143,35 +143,17 @@ function setting(){
     <th>{Tgl}</th>
     <th>{No Registrasi}</th>
     <th>{Nama Pasien}</th>
+		<th>Penjamin</th>
+    <th>Kelas</th>
     <th>{Pelayanan/Tindakan}</th>
-    <th>{Jasa Dokter}</th>
-    <th>{Jasa Kena Pajak}</th>
-    <th>{No. Bayar}</th>
+    <th>Tarif</th>
+    <th>Fee Dibayar</th>
+		<!--th>{No. Bayar}</th-->
   </tr>
   </thead>
 <tbody>
 <tr>
-    <td colspan="8" class="bdr"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
- </tr>
-<!-- BEGIN DYNAMIC BLOCK: row -->
-{SUBTOTAL_UNIT}
-{SUBTOTAL_INSTANSI}
-{INSTANSI}
-  <tr>
-    <td>{vno}</td>
-    <td align="center">{vtgl}</td>
-    <td align="center">{vnoreg}</td>
-    <td>{vnama}</td>
-    <td>{vtindakan}</td>
-    <td align="right">{vdr}</td>
-    <td align="right">{vjkp}</td>
-    <td>{vnobayar}</td>
-    </tr>
-<!-- END DYNAMIC BLOCK: row -->
-{SUBTOTAL_UNIT_LAST}
-{SUBTOTAL_INSTANSI_LAST}
-<tr>
-    <td colspan="8" class="bdr"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
+    <td colspan="9" class="bdr"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
  </tr>
 <!-- BEGIN DYNAMIC BLOCK: row2 -->
 {SUBTOTAL_UNIT2}
@@ -182,27 +164,52 @@ function setting(){
     <td align="center">{vtgl2}</td>
     <td align="center">{vnoreg2}</td>
     <td>{vnama2}</td>
+		<td>{vpenjamin2}</td>
+    <td>{vkelas2}</td>
     <td>{vtindakan2}</td>
-    <td align="right">{vdr2}</td>
     <td align="right">{vjkp2}</td>
-    <td>{vnobayar2}</td>
+    <td align="right">{vdr2}</td>
+    <!--td>{vnobayar2}</td-->
     </tr>
 <!-- END DYNAMIC BLOCK: row2 -->
 {SUBTOTAL_UNIT_LAST2}
 {SUBTOTAL_INSTANSI_LAST2}
+<tr>
+    <td colspan="9" class="bdr"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
+ </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{SUBTOTAL_UNIT}
+{SUBTOTAL_INSTANSI}
+{INSTANSI}
+  <tr>
+    <td>{vno}</td>
+    <td align="center">{vtgl}</td>
+    <td align="center">{vnoreg}</td>
+    <td>{vnama}</td>
+    <td>{vpenjamin}</td>
+    <td>{vkelas}</td>
+    <td>{vtindakan}</td>
+    <td align="right">{vjkp}</td>
+    <td align="right">{vdr}</td>
+    <!--td>{vnobayar}</td-->
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+{SUBTOTAL_UNIT_LAST}
+{SUBTOTAL_INSTANSI_LAST}
+
 <!-- BEGIN DYNAMIC BLOCK: row3 -->
-<tr style="display:{none3};">
+<!--tr style="display:{none3};">
     <td>{vno3}</td>
     <td align="center">{vtgl3}</td>
     <td align="center">{vnoreg3}</td>
     <td>{vnama3}</td>
     <td>{vtindakan3}</td>
-    <td align="right">{vdr3}</td>
     <td align="right">{vjkp3}</td>
-    <td>{vnobayar3}</td>
-</tr>
+    <td align="right">{vdr3}</td-->
+    <!--td>{vnobayar3}</td-->
+<!--/tr-->
 <!-- END DYNAMIC BLOCK: row3 -->
-<tr  class='row_detail_cc'>
+<!--tr  class='row_detail_cc'>
 <td colspan="8" class="sum">Detail Credit Card</td>
 </tr>
 <tr class='row_detail_cc'>
@@ -213,9 +220,9 @@ function setting(){
     <td class="sum" colspan="2">Nama Pasien</td>
     <td class="sum" align="right">Jasa Dokter</td>
     <td class="sum">Potongan</td>
-</tr>
+</tr-->
 <!-- BEGIN DYNAMIC BLOCK: row5 -->
-<tr class='row_detail_cc'>
+<!--tr class='row_detail_cc'>
     <td>{VTGL_PAY}</td>
     <td>{VCC_NUM}</td>
     <td>{VRM}</td>
@@ -223,9 +230,9 @@ function setting(){
     <td colspan="2">{VNAMA_PASIEN}</td>
     <td align="right">{VJASA_DOK}</td>
     <td align="right">{VPOTONGAN}</td>
-</tr>
+</tr-->
 <!-- END DYNAMIC BLOCK: row5 -->
-<tr class='row_detail_cc'><td colspan="7" align="right"><b>Total Potongan CC :</b></td><td align="right"><strong>{VTOTAL_CC}</strong></td></tr>
+<!--tr class='row_detail_cc'><td colspan="8" align="right"><b>Total Potongan CC :</b></td><td align="right"><strong>{VTOTAL_CC}</strong></td></tr-->
 </tbody>
 </table>
 </div>

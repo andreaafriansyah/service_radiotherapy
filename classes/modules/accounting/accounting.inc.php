@@ -687,7 +687,7 @@ class accounting extends modules
 
   function sub_act_add_coa($base)/*{{{*/
   {
-    //$base->db->debug = true;
+   // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dccids = $this->get_var('dccids',array());
     if (!is_array($dccids)) $dccids = array();
@@ -20692,7 +20692,7 @@ function ubah(tipe)
 
   function sub_list_journal_detail($base)/*{{{*/
   {
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
     loadclass('dateparse');

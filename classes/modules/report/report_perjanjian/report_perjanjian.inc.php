@@ -60,7 +60,7 @@ class report_perjanjian extends report
         'asal_booking3' => $asal_booking == 'kiosk' ? 'selected' : '',
     )); 
 
-    $tpl->defineDynamicBlock('row');
+		$tpl->defineDynamicBlock(array('row', 'search'));
     $dp = new dateparse;
 
     $addsql = '';

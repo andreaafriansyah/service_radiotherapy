@@ -658,7 +658,7 @@ class Registrasi_Radiologi extends Patient
 	
 	function sub_act_admit_radiologi($base)/*{{{*/
 	{		
-		// if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+	// if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
         $pid = $this->get_var('pid');
 		$rsid_arr = $this->get_var('rsid');
 		$tstamp = mktime(date('H'),date('i'),date('s'),$this->get_var('mm'),$this->get_var('dd'),$this->get_var('yy'));
@@ -846,7 +846,7 @@ if ($rsid_arr !=""){
 
         if ($dreg == $date_now)
         {
-            $record['is_perjanjian'] = ($is_perj!='')?$is_perj:'f';
+            $record['is_perjanjian'] = 'f';
         }
 	
 		if (!is_int($doc_id))
@@ -955,9 +955,16 @@ if(!empty($rsid_arr))
 
 	  if ( intval($record['ifirm_id']) > 0 )
 	  {
+				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+        if($this->P['ifirm_id'] == $ifirm_bpjs_penunjang){
+          $sqli = "UPDATE radiologi_order_mst SET is_valid = 't', confirmation_time = 'NOW()' WHERE romid = ".$romid;
+	        $note['is_closed']      = 't';
+					$cek_konfirm = 't';
+        }else{
 		// $recConfirm['is_valid'] = 'f';
-		$sqli = "UPDATE radiologi_order_mst SET is_valid = 'f' WHERE romid = ".$romid;
-        $note['is_closed']      = 'f';
+					$sqli = "UPDATE radiologi_order_mst SET is_valid = 'f' WHERE romid = ".$romid;
+        	$note['is_closed']      = 'f';
+				}
 	  }
       else
       {
@@ -989,6 +996,22 @@ if(!empty($rsid_arr))
     }
 
 }
+
+			if(strtolower($cek_konfirm) == 't' ){
+            $user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
+						$rs_rad = $base->dbQuery("SELECT * FROM radiologi_order WHERE romid = $romid");
+              while(!$rs_rad->EOF){	
+            $ok = $base->dbQuery("UPDATE bill_patient_row
+                         SET is_dijamin = 't',
+                             is_fix = 0,
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+                             confirm_pid = ".$user_auto.",
+                             confirm_date = NOW()
+                        WHERE bphid = 5 AND bill_id = ".$rs_rad->fields['roid']);
+								$rs_rad->moveNext();
+							}
+        }
+
 
 
 	if($base->db->debug)

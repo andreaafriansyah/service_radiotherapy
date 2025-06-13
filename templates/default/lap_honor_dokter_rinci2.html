@@ -120,14 +120,14 @@ function print_and_close(mode)
 				<th>Penjamin</th>
 				<th>Kelas</th>
         <th>{Pelayanan/Tindakan}</th>
-        <th>{Jasa Dokter}</th>
-        <th>{Jasa Kena Pajak}</th>
-        <th>{No. Bayar}</th>
+        <th>Tarif</th>
+        <th>Fee Dibayar</th>
+        <!--th>{No. Bayar}</th-->
       </tr>
       </thead>
     <tbody>
 		<tr>
-        <td colspan="10" class="bg-color-green">{HONOR DOKTER - PELUNASAN}</td>
+        <td colspan="9" class="bg-color-green">{HONOR DOKTER - PELUNASAN}</td>
      </tr>
     <!-- BEGIN DYNAMIC BLOCK: row2 -->
     {SUBTOTAL_UNIT2}
@@ -141,15 +141,15 @@ function print_and_close(mode)
 				<td>{vpenjamin2}</td>
 				<td>{vkelas2}</td>
         <td>{vtindakan2}</td>
+				<td align="right">{vjkp2}</td>
         <td align="right">{vdr2}</td>
-        <td align="right">{vjkp2}</td>
-        <td>{vnobayar2}</td>
+        <!--td>{vnobayar2}</td-->
         </tr>
     <!-- END DYNAMIC BLOCK: row2 -->
     {SUBTOTAL_UNIT_LAST2}
     {SUBTOTAL_INSTANSI_LAST2}
     <tr>
-        <td colspan="10" class="bg-color-red">{HONOR DOKTER - BELUM DIBAYAR}</td>
+        <td colspan="9" class="bg-color-red">{HONOR DOKTER - BELUM DIBAYAR}</td>
      </tr>
     <!-- BEGIN DYNAMIC BLOCK: row -->
     {SUBTOTAL_UNIT}
@@ -163,9 +163,9 @@ function print_and_close(mode)
 				<td>{vpenjamin}</td>
         <td>{vkelas}</td>
         <td>{vtindakan}</td>
+				<td align="right">{vjkp}</td>
         <td align="right">{vdr}</td>
-        <td align="right">{vjkp}</td>
-        <td>{vnobayar}</td>
+        <!--td>{vnobayar}</td-->
         </tr>
     <!-- END DYNAMIC BLOCK: row -->
     {SUBTOTAL_UNIT_LAST}
@@ -177,13 +177,13 @@ function print_and_close(mode)
         <td align="center">{vnoreg3}</td>
         <td>{vnama3}</td>
         <td>{vtindakan3}</td>
+				<td align="right">{vjkp3}</td>
         <td align="right">{vdr3}</td>
-        <td align="right">{vjkp3}</td>
-        <td>{vnobayar3}</td>
+        <!--td>{vnobayar3}</td-->
     </tr>
     <!-- END DYNAMIC BLOCK: row3 -->
     <tr>
-    <td colspan="10" class="sum">Detail Credit Card</td>
+    <td colspan="9" class="sum">Detail Credit Card</td>
     </tr>
     <tr>
         <td class="sum">Tanggal</td>
@@ -205,7 +205,7 @@ function print_and_close(mode)
         <td align="right">{VPOTONGAN}</td>
     </tr>
     <!-- END DYNAMIC BLOCK: row5 -->
-    <tr><td colspan="9" align="right"><b>Total Potongan CC :</b></td><td align="right"><strong>{VTOTAL_CC}</strong></td></tr>
+    <tr><td colspan="8" align="right"><b>Total Potongan CC :</b></td><td align="right"><strong>{VTOTAL_CC}</strong></td></tr>
     </tbody>
     </table>
 

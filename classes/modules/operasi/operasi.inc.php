@@ -7111,6 +7111,8 @@ $sql_cb = "select ttname,ttid from tariff_type";
           </script>");
       }
 
+    } else {
+      $tgl_operasi_orig = $base->dbGetOne("SELECT (tgl_operasi||' '||jam_operasi||':00')::timestamp FROM perjanjian_operasi WHERE poid = ".$ooid);
     }
 
     $wkt_end = $base->dbGetone("SELECT TO_TIMESTAMP('$tgl_ok', 'DD-MM-YYYY hh24:mi:ss') + interval '$lama_ok minutes'");

@@ -112,6 +112,12 @@ $( document ).ready(function() {
                     <span><input type="checkbox" name="is_unuse_operasi" id="is_unuse_operasi" value="t" {CHKUNUSE} /></span>
                 </div>
             </fieldset>
+						<fieldset class="fot">
+            <div>
+                <label>Status Pembayaran AR</label>
+                {CB_AR}
+            </div>
+        </fieldset>
         </div>
         <footer>
             <div class="left">
@@ -130,6 +136,7 @@ $( document ).ready(function() {
     <th width="8%">No Registrasi</th>
     <th width="10%">Penjamin</th>
     <th width="10%">Dokter Pemeriksa</th>
+		<th width="10%">Dokter Visit</th>
     <th width="10%">Kelas</th>
     <th width="5%">Tarif RS</th>
     <th width="5%">Claim Inacbgs</th>
@@ -148,6 +155,7 @@ $( document ).ready(function() {
     <td align="center">{VNOREG}</td>
     <td>{VPENJAMIN}</td>
     <td>{VDOKTER_PEMERIKSA}</td>
+		<td>{VDOKTER_VISIT}</td>
     <td align="center">{VCLASS}</td>
     <td align="right">{VTARIFRS}</td>
     <td align="right">{VCLAIM}</td>

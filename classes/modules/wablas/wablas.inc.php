@@ -539,6 +539,8 @@ class wablas extends Modules
       if ($ok == '1')
       {
         $return = $this->sub_send_wa_from_unit($base, $no_order, $tipe, $no_wa);
+				var_dump($return);
+				die('DEBUG');
 
         if ($return['message'] == 'successfully sent text' || $return['message'] == 'successfully sent document message')
         {

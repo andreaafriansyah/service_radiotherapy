@@ -2384,60 +2384,20 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$file = $rs->fields['pid'].date('_YmdHis').'.pdf';
 			$filename = 'tmp/tracer_pdf/'.$file;
 
-			if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
-				$ok = $pdf->Output($filename, 'F');
-				$tracer_ip_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_ip_medrec'");
-				$tracer_printer_name_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_printer_name_medrec'");
-				$url = "http://$tracer_ip_medrec/TeraPDFPrint/pdfPrint.php";
-				$ch = curl_init();
-				$options = array(
-					// CURLOPT_URL => 'https://jsonplaceholder.typicode.com/todos/1',
-					CURLOPT_URL => $url,
-					CURLOPT_POST => true,
-					CURLOPT_POSTFIELDS => array(
-						'printer_location' => $tracer_printer_name_medrec,
-						'pdf' => curl_file_create($filename, mime_content_type($filename), basename($filename)),
-					),
-					CURLOPT_FOLLOWLOCATION => 1,
-					CURLOPT_HEADER => 0,
-					CURLOPT_RETURNTRANSFER => 1,
-					CURLOPT_CONNECTTIMEOUT => 5, //Limit
-					CURLOPT_TIMEOUT => 5, //Limit
-				);
-				curl_setopt_array($ch, $options);
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $tracer_ip_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_ip_medrec'");
+        $tracer_printer_name_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_printer_name_medrec'");
+        $print_settings = 'paper=A5,1x';
+        if ($tracer_ip_medrec) $success = $this->_send_to_autoprint($base, $pdf, $filename, $tracer_ip_medrec, $tracer_printer_name_medrec, $print_settings);
+        @unlink($filename);
+        if ($this->get_var('close') == 't') {
+          die('<script> window.close(); </script>');
+        }
 
-				$ret = curl_exec($ch);
-				$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-				$err = curl_error($ch);
-				curl_close($ch);
-
-				$ret = json_decode($ret,true);
-				if ($this->S['userdata']->pid == 1 || $this->get_var('debug') == 't') {
-					var_dump($url);
-					var_dump($ret);
-					var_dump($httpCode);
-					var_dump($err);
-				}
-				if ($httpCode != 200 || $ret['error'] == true) {
-					$alert = 'Tracer gagal di Print!';
-					$success = true;
-				} else {
-					$alert = 'Tracer berhasil di Print!';
-					$success = false;
-				}
-
-				@unlink($filename);
-				if ($this->get_var('close') == 't') {
-					die('<script> window.close(); </script>');
-				} else {
-					echo('<script>
-						alert(\''.$alert.'\');
-					</script>');
-				}
-				return $success;
-			} else {
-				$ok = $pdf->Output($file, 'I');
-			}
+        return $success;
+      } else {
+        $ok = $pdf->Output($file, 'I');
+      }
 
 		}
 
@@ -2613,8 +2573,21 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Cell(25, 1, '');
 			$pdf->Cell(25, 1, date('d M Y H:i', strtotime($rs->fields['reg_date'])));
 
-			$pdf->Output();
-			ob_end_flush();
+      $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+      $filename = 'tmp/tracer_pdf/'.$file;
+
+      $target_ip = $this->get_var('ip_apm');
+//      $target_ip = '10.5.9.251';
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $target_printer = $base->kcfg[$target_ip]['label'];
+        $print_settings = 'landscape,8x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+        @unlink($filename);
+        die();
+      } else {
+        $ok = $pdf->Output($file, 'I');
+        exit;
+      }
     }
 
     function sub_label_rm_pdf_3($base)
@@ -2896,31 +2869,27 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Cell($label_width, 1, "Cara Bayar");
 			$pdf->Cell(0, 1, ": {$rs->fields['ifirm_name']}");
 
-			$pdf->ln($space);
-			$pdf->SetFont($font_family, 'B', $font_size);
-			$pdf->Cell(0, 1, "Last Visite");
-			$pdf->SetFont($font_family, '', $font_size);
+      $pdf->ln($space);
+      $pdf->Code128($pdf->GetX() + 8, $pdf->GetY(), $rs->fields['norm'], 48, 12);
 
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Outpatient,Inpatient");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_dept']}");
+      $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+      $filename = 'tmp/tracer_pdf/'.$file;
 
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Doctor");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_doc']}");
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $tracer_ip_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_ip_medrec'");
+        $tracer_printer_name_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_printer_name_medrec_v2'");
+        $print_settings = '1x,noscale';
+        if ($tracer_ip_medrec) $success = $this->_send_to_autoprint($base, $pdf, $filename, $tracer_ip_medrec, $tracer_printer_name_medrec, $print_settings);
+        if ($tracer_ip_medrec) $success = $this->_send_to_autoprint($base, $pdf, $filename, $tracer_ip_medrec, $tracer_printer_name_medrec, $print_settings);
+        @unlink($filename);
+        if ($this->get_var('close') == 't') {
+          die('<script> window.close(); </script>');
+        }
 
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Date & Time");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_visite']}");
-
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Register Number");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_reg']}");
-
-			$file = $rs->fields['pid'].date('_YmdHis').'.pdf';
-			$filename = 'tmp/tracer_pdf/'.$file;
-
-			$ok = $pdf->Output($file, 'I');
+        return $success;
+      } else {
+        $ok = $pdf->Output($file, 'I');
+      }
 
 		} /*}}}*/
 
@@ -3064,11 +3033,55 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
         var_dump($ret);
         var_dump($httpCode);
         var_dump($err);
-        // if ($this->S['userdata']->pid == 1) die('DEBUG');
+        if ($this->S['userdata']->pid == 1) die('DEBUG');
       }
 
       $success = ($httpCode != 200 || $ret['error'] == true);
       return $success;
+    } /*}}}*/
+
+    function sub_convert_antrian_topdf($base) /*{{{*/
+    {
+      $dir = $base->kcfg['basedir'];
+      $regpid = $this->get_var('regpid');
+      $pid = $this->get_var('pid');
+      $curls = curl_init();
+      $file = $pid.date('_YmdHis').str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT).'.pdf';
+      $filename = "tmp/autoprint/".$file;
+      $data_pdf = array(
+          'files'     => array(
+            'xsep' => array(
+              'type' => 'html',
+              'url' => "http://localhost/cetak.php?mod=patient_no_auth&cmd=print_antrian&regpid=$regpid&ext=t&from=kiosk",
+            ),
+          ),
+          'filename'  => $dir.$filename,
+      );
+
+      $old_data_pdf = $data_pdf;
+      $data_pdf = stripcslashes(json_encode($data_pdf));
+
+      curl_setopt($curls,CURLOPT_CUSTOMREQUEST,"POST");
+      curl_setopt($curls,CURLOPT_RETURNTRANSFER,true);
+      curl_setopt($curls,CURLOPT_POSTFIELDS,$data_pdf);
+      curl_setopt($curls,CURLOPT_HTTPHEADER,array('Content-Type:application/json'));
+      curl_setopt($curls,CURLOPT_URL,"http://localhost:8302");
+      $result = curl_exec($curls);
+      curl_close($curls);
+
+      $target_ip = $this->get_var('ip_apm');
+      // $target_ip = '10.5.9.251';
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $target_printer = $base->kcfg[$target_ip]['sep'];
+        $print_settings = 'potrait,1x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, NULL, $filename, $target_ip, $target_printer, $print_settings);
+        die();
+      } else if ($this->get_var('debug') == 't') {
+        die(var_dump($dir, $filename, $dir.$filename));
+      }
+      @unlink($filename);
+
+      exit;
     } /*}}}*/
  
 }

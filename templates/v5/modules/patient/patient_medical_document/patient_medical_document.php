@@ -1036,7 +1036,8 @@ $rsp = $base->dbquery($sqlp);
                 'PID'               => $pid,
                 'REGPID'            => $regpid,
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
-                'VTGL_MASUK'        => '',
+		'DOC_ID'	    => $regData->fields['doctor_id'],
+		'VTGL_MASUK'        => '',
                 'VTGL_PULANG'       => '',    
                 // 'PROFILE_HEADER'    => $this->get_var('only_form_askep', false) ? '' : _getProfilePasientHeader($base, $pid, $regnum, $jwt, $regpid),
                 'PROFILE_HEADER'    => ($this->get_var('only_form_askep', false) && $this->get_var('allow_profile') != 't') 

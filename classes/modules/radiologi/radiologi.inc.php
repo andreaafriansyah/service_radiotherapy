@@ -7072,7 +7072,7 @@ class radiologi extends modules
 	//mod radiologi_report, cmd=daily_report
 	function sub_daily_report($base)/*{{{*/
 	{	
-	   	#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	   //	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$is_excel = $this->get_var('is_excel');
 		$is_print = $this->get_var('is_print');

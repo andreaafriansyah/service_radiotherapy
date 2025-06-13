@@ -47,11 +47,18 @@ function show_setting()
 }
 
 //add cv
-function select_kuitansi(bpayid){
+/*function select_kuitansi(bpayid){
 		let bpayid_val = $('#bpayid').val().filter((val) => val.length > 0).join(',');
     console.log('bpayid='+bpayid_val);
     location.replace("?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&print=no&language={VLANG}&bpayid="+bpayid_val+"&{SID}");
+}*/
+
+function select_kuitansi(bpayid){
+    let bpayid_val = $('#bpayid').val().filter((val) => val.length > 0).join(',');
+    console.log('bpayid='+bpayid_val);
+    location.replace("?mod=kasir_preview_kwitansi&regpid={vregpid}&pid={vpid}&bpid={vbpid}&print=no&language={VLANG}&bpayid="+bpayid_val+"&{SID}");
 }
+
 
 </script>
 
@@ -429,7 +436,7 @@ a.badge:hover {
           </div>
           <span {DISP_PRINT} class="esign-signer" style="white-space: nowrap!important">{VSIGNATURE_0_NAME_REAL}</span>
           <span {DISP_NO_PRINT} style="white-space: nowrap!important">({VLOGIN})</span> <br>
-          <span style="white-space: nowrap!important">{{Tanggal Cetak}} : {VNOW}</span>
+          <span style="white-space: nowrap!important" class="hide-print">{{Tanggal Cetak}} : {VNOW}</span>
         </div>
         <div style="text-align: center; margin: 0 80px; margin-bottom: 10px; font-size: .7em; float:right; width:200px;" {HIDE_PRIVY_EXCLUDE_PASIEN_KWITANSI}>
           <span style="white-space: nowrap!important"><br><br>Penerima</span>

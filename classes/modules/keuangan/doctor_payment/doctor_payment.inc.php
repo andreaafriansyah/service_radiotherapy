@@ -1033,12 +1033,17 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
 (CASE WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) ELSE 0 END) AS inacbg
 , string_agg(DISTINCT o.ifirm_name, '<br>') AS penjamin_tambahan
 FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a.potongan) AS potongan, SUM(a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) AS cost_dr,
-              SUM(CASE WHEN a.is_gross_net = 't' THEN
+              SUM(CASE WHEN a.is_gross_net = 't' OR a.bphid IN (5) THEN
 									(COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
                 WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN	
                   (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
 							  ELSE
-                  COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
+									-- COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
+								  (CASE WHEN a.is_paket IS TRUE AND a.coaid_paket_sales IS NOT NULL THEN
+									  COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_paket, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
+									ELSE
+	                  COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
+									END)
                 END) AS subtot,
               myconcats(d.name_real, d.name_marga) AS nama,
               d.pid,
@@ -1159,18 +1164,40 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
 
       if ($rs->fields['bpid'] != "") {
         // nirwan okt 08 ubah hanya pembayaran diluar asuransi = 3 dan perusahaan = 4
-        $sql = "SELECT SUM(CASE WHEN COALESCE(a.pembulatan_akhir,0) > 0 THEN a.amount - COALESCE(a.pembulatan_akhir,0) WHEN COALESCE(a.pembulatan_akhir,0) < 0 THEN a.amount + (COALESCE(a.pembulatan_akhir,0) * -1) ELSE a.amount END) FROM bill_patient_payment a WHERE a.pay_type <> 3 AND a.bpid = ".$rs->fields['bpid'];
+        $sql = "SELECT SUM(CASE WHEN COALESCE(a.pembulatan_akhir,0) > 0 THEN a.amount - COALESCE(a.pembulatan_akhir,0) WHEN COALESCE(a.pembulatan_akhir,0) < 0 THEN a.amount + (COALESCE(a.pembulatan_akhir,0) * -1) ELSE a.amount END) FROM bill_patient_payment a WHERE a.pay_type NOT IN(3,10) AND a.bpid = ".$rs->fields['bpid'];
         $payment = $base->dbGetOne($sql);
 
         // nirwan okt 2008 ditambah dengan pembayaran dari AR
         //$sql = "SELECT SUM(dp_reversed) FROM gl_ar_ap_jo WHERE bpid = ".$rs->fields['bpid'];
         //$payment = $payment + $base->dbGetOne($sql);
 
-        $sql = "SELECT SUM(b.credit-b.debet) as paid, MAX(c.trans_date::date) as trans_date
+        $sql = "
+					SELECT SUM(COALESCE(x.paid,0)) as paid, MAX(x.trans_date) as trans_date FROM(
+					SELECT SUM(b.credit-b.debet) as paid, MAX(c.trans_date::date) as trans_date
 				FROM gl_ar_ap_jo a
 					JOIN gl_transdetail b ON a.gajid = b.reff_id AND b.gttid_sub_type IS NULL --AND a.gaaid = b.subid
 					JOIN gl_trans c ON b.gltid = c.gltid AND c.gttid = 21
-				WHERE a.bpid = ".$rs->fields['bpid'];
+				WHERE a.bpid = ".$rs->fields['bpid']."
+					
+					UNION ALL
+
+				SELECT SUM(a.credit-a.debet )as paid , MAX(b.trans_date::date) as trans_date
+				FROM gl_transdetail a
+				JOIN gl_trans b ON (a.gltid = b.gltid AND b.gttid = 61)
+				JOIN bill_patient_payment c ON (a.reff_id = c.bpayid)
+				WHERE b.gttid = 61 AND a.reff_id IS NOT NULL AND c.pay_type = 10
+				AND c.bpid = ".$rs->fields['bpid']."
+	
+					UNION ALL
+
+				SELECT a.settled_amount,DATE(a.date_settled) as tran_date
+				FROM laporan_piutang_dokter a 
+				JOIN bill_patient_payment b ON (a.bpayid = b.bpayid)
+				JOIN bill_patient c ON (b.bpid = c.bpid)
+				WHERE c.bpid = ".$rs->fields['bpid']." AND a.is_cancel IS NOT TRUE
+
+				)x
+				";
     		$rs_ar = $base->dbquery($sql);
     		$payment_ar = $rs_ar->fields['paid'];
     		$payment_date = $rs_ar->fields['trans_date'] == '' ? '' : $dp->iddate2isodate($rs_ar->fields['trans_date']);
@@ -3023,7 +3050,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
             LEFT JOIN ap_medical_service ams ON h.bpid = ams.bpid
             ,bill_patient_header e
 					WHERE a.bpid IS NOT NULL
-					  AND a.cost_dr <> 0
+					  AND (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
 					  AND a.regpid=c.regpid
 					  AND c.pid=d.pid 
 					  AND a.bphid=e.bphid
@@ -3290,7 +3317,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
 		$this->tpl = $tpl;
 	}/*}}}*/
 
-	    function sub_doctor_payment_print_new($base)/*{{{*/
+	      function sub_doctor_payment_print_new($base)/*{{{*/
   {
 //    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
@@ -3395,15 +3422,19 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
               (a.potongan) AS potongan,
               (a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) AS cost_dr,
               --(a.amount) AS subtot,
-        (CASE WHEN a.is_gross_net = 't' THEN
+
+        (CASE WHEN a.is_gross_net = 't' OR a.bphid IN (5) THEN
           cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)
-            WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs,2564,2639) OR (a.ifirm_id = 2596 AND c.is_inpatient IS TRUE) THEN
+            WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN
               (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
-            WHEN a.bphid IN (5,48) OR (c.current_dept_nr = 136 AND m.is_konsul IS TRUE) OR (n.ttid = 1 AND COALESCE(p.did,0) != 20) OR a.base_id IN (5765,5766) OR (a.ppid IS NOT NULL) THEN
-             (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
-        ELSE
+		        ELSE
           --(cost_dr+cost_jp+cost_other+sales_rs)
-          COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
+          --COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
+					(CASE WHEN a.is_paket IS TRUE AND a.coaid_paket_sales IS NOT NULL THEN
+                    COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_paket, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
+                  ELSE
+                    COALESCE(cost_dr, 0) + COALESCE(cost_jp, 0) + COALESCE(cost_other, 0) + COALESCE(sales_rs, 0) - COALESCE(sales_bahp, 0) - COALESCE(cost_jp, 0) - COALESCE(cost_other, 0)
+                  END)
         END) AS subtot,
               a.discount,
               a.bill_type,
@@ -3416,7 +3447,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         ,get_doctor_name(c.doctor_id) as doc_name
         ,c.ifirm_id
         ,c.is_inpatient,h.is_closed, c.no_reg, ams.amsid,
-				(CASE WHEN c.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi
+        (CASE WHEN c.ifirm_id > 0 THEN 't' ELSE 'f' END) as is_asuransi
             FROM bill_patient_row a
             JOIN regpatient c ON a.regpid=c.regpid
             JOIN person d ON c.pid=d.pid
@@ -3424,10 +3455,10 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
               LEFT JOIN person n ON (a.doctor_id = n.pid)
               LEFT JOIN emp o ON (n.pid = o.pid)
               LEFT JOIN doctor_dept p ON (o.empid = p.empid AND p.did = 20)
-							LEFT JOIN insurance_firm j ON (c.ifirm_id = j.ifirm_id)
-							LEFT JOIN firm_group k ON ((CASE WHEN j.ifirm_id = 2521 THEN 2 ELSE j.fgid END) = k.fgid)
+              LEFT JOIN insurance_firm j ON (c.ifirm_id = j.ifirm_id)
+              LEFT JOIN firm_group k ON (j.fgid = k.fgid)
             , bill_patient h LEFT JOIN (SELECT DISTINCT MAX(bpayid) as bpayid, bpid, is_payble FROM bill_patient_payment GROUP BY is_payble, bpid) g ON (h.bpid=g.bpid)
-            LEFT JOIN ap_medical_service ams ON h.bpid = ams.bpid AND ams.pid = '{$doctor_id}'
+						            LEFT JOIN ap_medical_service ams ON h.bpid = ams.bpid AND ams.pid = '{$doctor_id}'
             ,bill_patient_header e
           WHERE a.bpid IS NOT NULL
             AND (COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
@@ -3469,9 +3500,9 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
     $sql_p = "SELECT setup_value FROM global_setup WHERE setup_group ='accounting' AND setup_name = 'pph_doc'";
     $pph = $base->dbGetone($sql_p);
     $show = true;
-		$nx = 1;
-		$total_gross = $total_gross2 = 0;
-		$is_asuransi = $subtot = $is_rawat = $is_verif = $title_kunjungan= $title_kunjungan_lama = "";
+    $nx = 1;
+    $total_gross = $total_gross2 = 0;
+    $is_asuransi = $subtot = $is_rawat = $is_verif = $title_kunjungan= $title_kunjungan_lama = "";
     while (!$rs->EOF){
       $ctk=false;
       //$wht = $rs->fields['amount']*$pph;
@@ -3517,13 +3548,13 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         $ifirm_jaspel_bpjs = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'ifirm_jaspel_bpjs'");
         $arr_ifirm_jaspel_bpjs = explode(',', $ifirm_jaspel_bpjs);
       #if(($rs->fields['is_payble'] == 't') || ($rs->fields['is_closed']=='t')){ // payble
-			if($is_rawat != $rs->fields['is_inpatient'] || $fgid != $rs->fields['fgname']){
+      if($is_rawat != $rs->fields['is_inpatient'] || $fgid != $rs->fields['fgname']){
         $typerawat = '<tr><td colspan="9" class="label td_border">'.($rs->fields['is_inpatient'] == 't' ? $base->getLang('RAWAT INAP') : $base->getLang('RAWAT JALAN')).'</td></tr>';
       }else{
         $typerawat = '';
       }
       if($is_asuransitipe != $rs->fields['is_inpatient'].$rs->fields['fgname']){
-			$no_i = 1;
+      $no_i = 1;
       $is_asuransitipe = $rs->fields['is_inpatient'].$rs->fields['fgname'];
       $title_kunjungan_lama = $title_kunjungan;
       switch($rs->fields['is_inpatient'])
@@ -3610,8 +3641,8 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
                 $vreal_fee_dokter = '';
             $get_jml_cost = 0;
                }
-        
-				$tot_payble += $rs->fields['cost_dr'];
+
+        $tot_payble += $rs->fields['cost_dr'];
         $atot_payble += $rs->fields['subtot'];
         $tot_discount +=$rs->fields['discount'];
         $tpl->assignDynamic('row', array(
@@ -3640,19 +3671,19 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
                 'VTR_DATE' => $rs->fields['input_date'],
           'VPOTCC'  => ($is_cc > 0) ? $this->format_money($base,$rs->fields['cost_dr'] * 0.02) : 0,
           'VFIRM'       => ($rs->fields['ifirm_id'] == '') ? '' : $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']),
-					'SUBTOT'          => $subtot,
-					'TYPERAWAT'       => $typerawat,
-	        'FGNAME'          => $fgname,
+          'SUBTOT'          => $subtot,
+          'TYPERAWAT'       => $typerawat,
+          'FGNAME'          => $fgname,
         ));
         $tpl->parseConcatDynamic('row');
         $show = false;
         $total_fee_dokter += $vreal_fee_dokter;
         $inap = true;
-				$is_asuransi = $rs->fields['is_asuransi'];
-	      //$is_rawat = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'];
-  		  $is_rawat = $rs->fields['is_inpatient'];
-      	$fgid = $rs->fields['fgname'];
-				$total2 += $rs->fields['cost_dr'];
+        $is_asuransi = $rs->fields['is_asuransi'];
+        //$is_rawat = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'];
+        $is_rawat = $rs->fields['is_inpatient'];
+        $fgid = $rs->fields['fgname'];
+        $total2 += $rs->fields['cost_dr'];
         }
       else // not payble
       {
@@ -3693,17 +3724,17 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
                 'VTR_DATE' => $rs->fields['input_date'],
           'VPOTCC'  => ($is_cc > 0) ? $this->format_money($base,$rs->fields['cost_dr'] * 0.02) : 0,
           'VFIRM'       => ($rs->fields['ifirm_id'] == '') ? '' : $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']),
-					'SUBTOT'          => $subtot,
+          'SUBTOT'          => $subtot,
           'TYPERAWAT'       => $typerawat,
           'FGNAME'          => $fgname,
         ));
         $tpl->parseConcatDynamic('riw');
-				$is_asuransi = $rs->fields['is_asuransi'];
+        $is_asuransi = $rs->fields['is_asuransi'];
       //$is_rawat = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'];
       $is_rawat = $rs->fields['is_inpatient'];
       $fgid = $rs->fields['fgname'];
-			$total_gross2 += $rs->fields['subtot'];
-			$total2 += $rs->fields['cost_dr'];
+      $total_gross2 += $rs->fields['subtot'];
+      $total2 += $rs->fields['cost_dr'];
 
         $total_fee_dokter3 += $vreal_fee_dokter3;
         $show = false;
@@ -3720,7 +3751,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
       $tpl->assign('riw','');
           //$tpl->assign('row','<tr><td align="center" colspan="12" class="bgborder">'.$base->getLang('Data Tidak ditemukan').' !!!</td></tr>');
 
-			    $tpl->assign(array(
+          $tpl->assign(array(
         'SUBTOT_LAST' => '<tr style="font-weight:bold"><td colspan="7" class="sum td_border" align="right" >'.$title_kunjungan.'</td><td class="sum" align="right">'. $this->format_money($base, $total_gross2).'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td></tr>',
     ));
     //if($ada_row == 'f'){
@@ -3766,12 +3797,12 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
             $total2 = 0;
             $total_gross2 = 0;
 
-//   echo $gross_inhealth_rajal;die(); 
-		 $tpl->assign(array(
-        'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_inhealth_rajal + $gross_bpjstk_rajal + $gross_jaminan2024_rajal),
-        'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_inhealth_rajal + $nett_bpjstk_rajal + $nett_jaminan2024_rajal),
-        'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_inhealth_ranap + $gross_bpjstk_ranap +  $gross_jaminan2024_ranap),
-        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $nett_inhealth_ranap + $nett_bpjstk_ranap + $nett_jaminan2024_ranap),
+//   echo $gross_inhealth_rajal;die();
+     $tpl->assign(array(
+        'gross_jaminan_rajal'=> $this->format_money($base, $gross_jaminan_rajal + $gross_inhealth_rajal + $gross_bpjstk_rajal),
+        'nett_jaminan_rajal'=> $this->format_money($base, $nett_jaminan_rajal + $nett_inhealth_rajal + $nett_bpjstk_rajal),
+        'gross_jaminan_ranap'=> $this->format_money($base, $gross_jaminan_ranap + $gross_inhealth_ranap + $gross_bpjstk_ranap),
+        'nett_jaminan_ranap'=> $this->format_money($base, $nett_jaminan_ranap + $nett_inhealth_ranap + $nett_bpjstk_ranap),
         'gross_umum_rajal'=> $this->format_money($base, $gross_umum_rajal),
         'nett_umum_rajal'=> $this->format_money($base, $nett_umum_rajal),
         'gross_umum_ranap'=> $this->format_money($base, $gross_umum_ranap),
@@ -3780,8 +3811,8 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         'nett_bpjs_rajal'=> $this->format_money($base, $nett_bpjs_rajal),
         'gross_bpjs_ranap'=> $this->format_money($base, $gross_bpjs_ranap),
         'nett_bpjs_ranap'=> $this->format_money($base, $nett_bpjs_ranap),
-        'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_rajal  + $gross_jaminan_ranap + $gross_inhealth_rajal + $gross_inhealth_ranap + $gross_jaminan2024_rajal + $gross_jaminan2024_ranap),
-        'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_rajal + $nett_jaminan_ranap + $nett_inhealth_rajal + $nett_inhealth_ranap + $nett_jaminan2024_rajal + $nett_jaminan2024_ranap),
+        'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_rajal  + $gross_jaminan_ranap + $gross_inhealth_rajal + $gross_inhealth_ranap),
+        'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_rajal + $nett_jaminan_ranap + $nett_inhealth_rajal + $nett_inhealth_ranap ),
       ));
 
 
@@ -6380,6 +6411,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 			$mycoaid_charges = $base->dbGetOne("SELECT coaid_cost FROM bill_patient_row WHERE bprid = $bprid");
 			$did = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
 			$nama_pasien = $base->dbGetOne("SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) FROM regpatient a JOIN person b ON (a.pid = b.pid) WHERE a.regpid = $regpid ");
+			$nama_pasien = str_replace("'","`",$nama_pasien);
     	$cek_ap = $base->dbGetOne("SELECT bpid, amount, amount_paid FROM ap_medical_service WHERE bpid = $bpid AND pid = ".$doctor_id_val);
 			$paket = $this->get_var('paket');
 			$catatan_ar = $this->get_var('catatan_ar');

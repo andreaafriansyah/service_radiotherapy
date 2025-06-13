@@ -2937,7 +2937,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     /** list pesanan barang ruangan */
   function sub_list($base)/*{{{*/
   {		
-  	// if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+  	 if($_SESSION['userdata']->pid==1)$base->db->debug = true;
 
     $tpl = $base->_get_tpl('pharmacy_depot_list.html');
 		$mod = $this->get_var('mod');
@@ -6477,7 +6477,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
  
   function sub_stock_detail($base)/*{{{*/
   {
-  	// if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
+  	 if($this->S['userdata']->pid == '1' AND $this->get_var('xls') != 'yes') $base->db->debug = true;
     $tpl = $base->_get_tpl('medical_depot_stock_detil.html');
 
     $mode = $this->get_var('mode');

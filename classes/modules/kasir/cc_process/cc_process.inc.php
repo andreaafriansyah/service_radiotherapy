@@ -3362,6 +3362,7 @@ a.amount
     $tpl = $base->_get_tpl('one_var.html');
     $urladd = "?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid=";
     $key = strtolower($this->get_var('key'));*/
+		// if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$is_print = $this->get_var('is_print') == 't';
 		$is_excel = $this->get_var('is_excel') == 't';
 
@@ -3709,6 +3710,7 @@ a.amount
 		
 	function sub_bukti_pembayaran_pegawai($base) /*{{{*/
 	{
+//		if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$dp = new dateparse;
 		$tpl = $base->_get_tpl("bukti_pembayaran_pegawai.html");
 		$tpl->defineDynamicBlock('row');
@@ -3716,10 +3718,12 @@ a.amount
 		$gltid = $this->get_var('gltid');
 		
 		$sql = "select date(a.trans_date) tgl_trx, a.glcode,(b.credit-b.debet) bayar,
-								c.bpid, c.description,date(c.pay_date) tgl_piutang
+								c.bpid, c.description,date(c.pay_date) tgl_piutang,e.coaname as bank
 						from v_gl_trans a
 								join gl_transdetail b on (a.gltid=b.gltid)
 								join bill_patient_payment c on (b.reff_id=c.bpayid)
+								join gl_transdetail d ON (b.gltid = d.gltid AND d.debet > 0)
+								join gl_coa e ON (d.coaid = e.coaid)
 						where a.gttid=61 and a.gltid=$gltid";
 		$rs = $base->dbQuery($sql);
 		
@@ -3739,6 +3743,7 @@ a.amount
 			while(!$rs->EOF)
 			{
 				$pegawai = $rs->fields['description'];
+				$bank = $rs->fields['bank'];
 				 // Penjamin.-377 Wanda Sule Linda, AMK
 				$pegawai = str_replace("Penjamin.","",$pegawai);
 				$arr_pegawai = explode(" ",$pegawai);
@@ -3771,6 +3776,7 @@ a.amount
 		$total_invoice_txt = $total_invoice;
 		
 		$tpl->assign(array(
+			'VBANK'=> $bank,
 			'VINSTANSI'=> $pegawai2,
 			'VTRANS_DATE'=> $dp->dbtstamp2string($tanggal_transaksi),
 			'VJAM'=> date('H:i'),

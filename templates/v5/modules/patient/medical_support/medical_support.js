@@ -252,7 +252,7 @@ var MedicalSupport = {
 	  regnum = $(this).attr('data-regnum'),
 	  idorder = $(this).attr('data-idorder');
 
-		 NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+		 NewWindow('?mod=cek_radiologi_result_nh&romid=0'+idorder+'&view_gambar=yes', 'p_prn_lab', 1024, 768, 'yes'); return false;
   });
 	//E: View gambar PACS
 
@@ -262,7 +262,7 @@ var MedicalSupport = {
         regnum = $(this).attr('data-regnum'),
         idorder = $(this).attr('data-idorder');
 
-           NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+           NewWindow('print.php?mod=radiologi_result_nh&romid=0'+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
    //       NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
 /*
           $("#myModal").modal({
@@ -1916,7 +1916,7 @@ var MedicalSupport = {
 
 
 	    ],
-
+			"order": [[1, 'asc']],
 		});
 	},
 

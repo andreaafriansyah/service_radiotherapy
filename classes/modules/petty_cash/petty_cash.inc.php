@@ -981,7 +981,7 @@ class petty_cash extends modules
   }/*}}}*/
 
   function sub_setup_type($base){
-//   $base->db->debug=true; 
+   if ($_SESSION['userdata']->pid==1) $base->db->debug=true; 
     $tpl = $base->_get_tpl('petty_list_setup.html');
     $tpl->defineDynamicBlock(array('row'));
 	$coa		= strtoupper ($this->get_var('coa'));

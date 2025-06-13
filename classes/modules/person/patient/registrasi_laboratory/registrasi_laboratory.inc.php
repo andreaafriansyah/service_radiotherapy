@@ -759,6 +759,10 @@ class Registrasi_Laboratory extends Patient
           }
         }
 
+				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+				if($this->P['ifirm_id'] == $ifirm_bpjs_penunjang){
+					$cek_konfirm = 't';
+				}
         $recConfirm['is_valid'] = ''.$cek_konfirm.'';
         $note['is_closed']      = ''.$cek_konfirm.'';
 
@@ -792,6 +796,24 @@ class Registrasi_Laboratory extends Patient
 			}
 		}
 		}
+		
+		if($ok){
+            $user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
+            if($cek_konfirm=='t'){
+              $rs_lab = $base->dbQuery("SELECT * FROM laboratory_order_chem_detail WHERE locid = $newlocid");
+              while(!$rs_lab->EOF){
+              $sql = "UPDATE bill_patient_row
+                         SET is_dijamin = 't',
+                             is_fix = 0,
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+                             confirm_pid = ".$user_auto.",
+                             confirm_date = NOW()
+                        WHERE bphid = 4 AND bill_id = ".$rs_lab->fields['lodid'];
+                        $sqli = $base->dbquery($sql);
+                        $rs_lab->moveNext();
+              }
+           }
+        }
 		//die ('stop');
 		if($base->db->debug==true)
 		{

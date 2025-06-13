@@ -158,7 +158,7 @@ class patient_cancel extends modules
   {
   
 //    if($this->S['userdata']->pid == 1)$base->kcfg['soft_error'] = true;
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     loadClass('modules.kasir');
     $regpid = $this->get_var('regpid',-1);
@@ -416,12 +416,19 @@ class patient_cancel extends modules
 /* // done in kasir.inc.php
     //update deposit is_taken
     $sqlx[4] = "UPDATE bill_patient_deposit SET is_taken='t',modify_id='{$_SESSION['userdata']->pid}',modify_time=NOW() WHERE pid='$pid'";
-*/    
+ */     
 
     foreach ($sqlx as $k=>$v)
     {
       if(!$ok){
-        if(($k-1) == -1 || ($k-1) == 6){
+	  if(($k-1) == -1 || ($k-1) == 6){
+	  if($base->db->debug == true)
+    {
+      $base->db->RollbackTrans();
+        $this->myprint_r($k.$v);
+      die('DEBUG'.$this->get_var('act'));
+    }
+
           die("<script language=\"javascript\">alert('Tidak Bisa Cancel Registrasi, Karena sudah ada Billing');window.close();</script>");
         }elseif(($k-1) == 1 || ($k-1) == 2){
           die("<script language=\"javascript\">alert('Tidak Bisa Cancel Registrasi, Karena sudah ada orderan Radiologi');window.close();</script>");
@@ -429,7 +436,14 @@ class patient_cancel extends modules
           die("<script language=\"javascript\">alert('Tidak Bisa Cancel Registrasi, Karena sudah ada orderan Laboratorium');window.close();</script>");
         }elseif(($k-1) == 5){
           die("<script language=\"javascript\">alert('Tidak Bisa Cancel Registrasi, Karena sudah ada orderan MCU');window.close();</script>");
-        }else{
+	}else{
+		if($base->db->debug == true)
+    {
+      $base->db->RollbackTrans();
+        $this->myprint_r($k.$v);
+      die('DEBUG'.$this->get_var('act'));
+    }
+
           die("<script language=\"javascript\">alert('Tidak Bisa Cancel Registrasi, Karena sudah ada Billing');window.close();</script>");
         }
       }

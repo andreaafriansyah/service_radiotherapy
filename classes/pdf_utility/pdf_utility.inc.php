@@ -127,5 +127,12 @@ class pdf_utility
 		myprint_r(json_encode($arr, JSON_PRETTY_PRINT));
 		return;
 	}
+
+	static function getPDFPageCount($pdfPath) {
+		$command = "strings " . escapeshellarg($pdfPath) . " | sed -n 's|.*Count -\{0,1\}\([0-9]\{1,\}\).*|\\1|p' | sort -rn | head -n 1";
+		$output = shell_exec($command);
+
+		return @intval(trim($output));
+	}
 }
 

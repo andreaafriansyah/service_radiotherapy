@@ -2197,6 +2197,16 @@ class doctor_ap extends modules
   		'COA_AP-5'		=> $cb_coa_al_ap_5,
 		*/
   	));
+	$rs_coa_al->moveFirst();
+	$option_coa = '<option></option>';
+	if(!$rs_coa_al->EOF){
+		foreach($rs_coa_al as $key => $rca){
+			$option_coa .= '<option value="'.$rca['coaid'].'">'.$rca['coaname'].'</option>';
+		}
+	}
+	$tpl->assign(array(
+		'option_coa' => $option_coa,
+	));
   	/*-------------------- END ADD/LESS --------------------*/
   		
   	// APPROVAL history / sejarah approval	
@@ -6169,9 +6179,9 @@ AND a.doctor_id = $doc_id
       $is_verif = $rs->fields['is_asuransi'].$rs->fields['is_inpatient'].$rs->fields['is_verif'];
       $total_cc += ($rs->fields['cc'] > 0) ? $cost_dr : 0;
       $total_gross += $jkp;
-			$total_gross2 += $jkp;
+      $total_gross2 += $jkp;
       $total += $cost_dr;
-			$total2 += $cost_dr;
+      $total2 += $cost_dr;
       $vno ++;
 
       $tpl->parseConcatDynamic('row');
@@ -7371,7 +7381,49 @@ SELECT a.*, b.bill_type||'-'|| b.bill_no AS billno, c.no_reg, d.pid, d.name_real
           'VTOTAL_SISA' =>number_format($total_sisa,0,',','.'),
           ));
         $this->tpl = $tpl;
-    }
+  }
+
+	function sub_input_payment_detail($base){
+		try{
+			$cbiid = $this->get_var('cbiid');
+			if($cbiid == 0 || $cbiid == ''){
+				throw new Exception('Data Tidak Ditemukan');
+			}
+
+			$cbid_type = $this->get_var('cbid_type',1);
+			
+			$rs = $base->dbQuery("
+				SELECT cbidid,ref_id,debet,credit,cbdnote,coaid,cbid_type FROM cashbank_inoutdetail WHERE cbiid=".$cbiid." AND ref_id<0 AND cbid_type IN ($cbid_type) and ref_id not in (-1,-2,-3,-4,-5) 
+			");
+
+			if($rs->EOF){
+				throw new Exception('Data Tidak Ditemukan');
+			}
+			$response = array();
+			foreach($rs as $key => $r){
+				$response[$r['ref_id']] = array(
+					'debet' => $r['debet'],
+					'credit' => $r['credit'],
+					'cbdnote' => $r['cbdnote'],
+					'coaid' => $r['coaid'],
+					'cbid_type' => $r['cbid_type'],
+				);
+			}
+			$data = array(
+				'status' => 1,
+				'message' => 'berhasil',
+				'response' => $response,
+			);
+		}catch(Exception $e){
+			$data = array(
+				'status' => 0,
+				'message' => $e->getMessage(),
+			);
+		}
+
+		echo json_encode($data);
+		die();
+	}
 }
 // vim: sw=2 ts=2 foldmethod=marker cindent 
 ?>

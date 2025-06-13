@@ -306,9 +306,6 @@ function renderTemplate(rs) {
 		if (!sameParent && html.length > 0) htmlOri.remove();
 		if (!rs['realisasi_hasil_selesai_raw'] || new Date((rs['realisasi_hasil_selesai_raw'] * 1000) + (15 * 60 * 1000)) >= new Date()) {
 			$('#'+container).append(xhtml);
-			$('#'+container).append(xhtml);
-			$('#'+container).append(xhtml);
-			$('#'+container).append(xhtml);
 		}
 	} else {
 		html.replaceWith(xhtml);

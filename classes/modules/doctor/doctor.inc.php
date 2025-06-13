@@ -7849,6 +7849,8 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 
 		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+		$pid = $this->get_var('pid', '', 'int');
+		$did = $this->get_var('did', '', 'int');
 
 		$rs_did = $base->dbQuery("SELECT name_formal, did FROM department ORDER BY name_formal");
 		$cb_did = $rs_did->GetMenu2('did', $did, true, false, 0, 'id="did"');
@@ -7868,7 +7870,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 		if ($did != '') $addSQL .= " AND b.did = {$did}";
 		if ($pid != '') $addSQL .= " AND b.pid = {$pid}";
 
-		$sql = "SELECT a.*, c.name_formal, d.name_real AS doctor,
+		$sql = "SELECT a.*, c.name_formal, d.name_real AS doctor,  e.name_real AS user_input,
 				LPAD(b.start_hour::TEXT, 2, '0')||':'||LPAD(b.start_minute::TEXT, 2, '0')
 				||' - '||
 				LPAD(b.end_hour::TEXT, 2, '0')||':'||LPAD(b.end_minute::TEXT, 2, '0')||' '||
@@ -7877,6 +7879,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 			LEFT JOIN doctor_schedule b ON a.dsid = b.dsid
 			LEFT JOIN department c ON b.did = c.did 
 			LEFT JOIN person d ON b.pid = d.pid
+			LEFT JOIN person e ON a.create_id = e.pid
 			WHERE 1=1 {$addSQL}
 			ORDER BY a.tanggal DESC";
 		$rs = $base->dbQuery($sql);
@@ -7898,6 +7901,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 				'VSCHEDULE' => $rs->fields['schedule'],
 				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
 				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
+				'VUSER_INPUT' => $rs->fields['user_input'],
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->moveNext();

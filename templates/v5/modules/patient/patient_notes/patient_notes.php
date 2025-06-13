@@ -1843,6 +1843,10 @@
       # ubah status resep elektronik
       if ( !$r->EOF )
       {
+			 $is_orderable = $this->is_orderable($base,$regpid);
+        if( $is_orderable != 1 ){
+          die(json_encode(array('success'=>false, 'msg'=>'Proses dibatalkan (RESEP). PASIEN SUDAH DIKONFIRMASI ATAU BILL SUDAH DISIMPAN. Hubungi bagian keuangan.')));
+        }
         $ok = true;
         while ( !$r->EOF )
         {
@@ -1911,6 +1915,11 @@
       # jika ada order OK / VK
       if ( !$r->EOF )
       {
+				# setup is_order
+        $is_orderable = $this->is_orderable($base,$regpid);
+        if( $is_orderable != 1 ){
+          die(json_encode(array('success'=>false, 'msg'=>'Proses dibatalkan (OK/VK). PASIEN SUDAH DIKONFIRMASI ATAU BILL SUDAH DISIMPAN. Hubungi bagian keuangan.')));
+        }
         require_once('../ot_labor_record/ot_labor_record.php');
         $ot = new ot_labor_record($base, '_dummy');
 
@@ -2072,6 +2081,12 @@
       {
           $data['sampling_date']= $r->fields['tgl_konsul']; # perj_lab
           $data['order_date']   = 'now()'; # perj_lab
+      }
+
+			# setup is_order
+      $is_orderable = $this->is_orderable($base,$regpid);
+      if( $is_orderable != 1 ){
+        die(json_encode(array('success'=>false, 'msg'=>'Proses dibatalkan. PASIEN SUDAH DIKONFIRMASI ATAU BILL SUDAH DISIMPAN. Hubungi bagian keuangan.')));
       }
 
       # insert into lab_order_chem
@@ -2382,7 +2397,10 @@
           if($didnya == 27){
             $cek_konfirm = 't';
           }
-
+				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+        if($ifirm_id == $ifirm_bpjs_penunjang){
+					$cek_konfirm = 't';
+				}
 				$recConfirm['is_valid'] = ''.$cek_konfirm.'';
         $note['is_closed']      = ''.$cek_konfirm.'';
 
@@ -2428,7 +2446,7 @@
 	
       if($ok){
 				$user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
-				if($ifirm_id == 1000 && $cek_konfirm=='t'){
+				if($cek_konfirm=='t'){
                     $rs = $base->dbQuery("SELECT * FROM laboratory_order_chem_detail WHERE locid = $locid_bapak");
                     while(!$rs->EOF){
                         $sql = "UPDATE bill_patient_row
@@ -2508,6 +2526,13 @@
 			$dari_janji = '';
 //		if($_SESSION{'userdata']->pid==1) myprint_r($perj_lab->fields[]);
 			//if($_SESSION['userdata']->pid==1) myprint_r($perj_lab->fields);
+
+			 # setup is_order
+      $is_orderable = $this->is_orderable($base,$regpid);
+      if( $is_orderable != 1 ){
+        die(json_encode(array('success'=>false, 'msg'=>'Proses dibatalkan. PASIEN SUDAH DIKONFIRMASI ATAU BILL SUDAH DISIMPAN. Hubungi bagian keuangan.')));
+      }
+
       if ( !$perj_lab->EOF )
       {
         $table_ins = 'radiologi_order_mst_perj';
@@ -2670,6 +2695,11 @@
           if($didnya == 27){
             $cek_konfirm = 't';
           }
+
+			$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+      if($ifirm_id == $ifirm_bpjs_penunjang){
+      	$cek_konfirm = 't';
+      }
 
       $ok = $base->dbQuery("UPDATE radiologi_order_mst SET is_valid = '".$cek_konfirm."' WHERE romid = $romid");
       $data['is_closed'] = ''.strtolower($cek_konfirm).'';
@@ -3321,6 +3351,21 @@
 
         $r->moveNext();
       }
+				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+        if($ifirm_id == $ifirm_bpjs_penunjang){
+          $cek_konfirm = 't';
+        }	
+
+        # if ( $ifirm_id == 0 || $ifirm_id == '' )
+        if ( $cek_konfirm == 't' )
+        /* e : myTask : konfirmasi kedatangan penunjang */
+        {
+          $curr_ptid = $record['ptid'];
+	}
+          // tindakan_hemodialisa, sub_medical_treatment_confirm
+          //LoadClass('modules.person.patient.tindakan_hemodialisa');
+          // $cf = new medical_treatment_confirm($base,$curr_ptid,$newregpid,$pid,$newjmid);
+          //$konfirm = new tindakan_hemodialisa($base,'_dummy');
 
 			//B: tambah ke Catatan Perawat
       $is_perawat = $this->_is_perawat($base, $this->S['userdata']->pid) == 't' ? 1 : 0;
@@ -3707,6 +3752,12 @@
         # if ( $ifirm_id == 0 || $ifirm_id == '' )
         if ( $cek_konfirm == 't' )
         /* e : myTask : konfirmasi kedatangan penunjang */
+				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+      	if($ifirm_id == $ifirm_bpjs_penunjang){
+        	$cek_konfirm = 't';
+      	}
+
+        if ($cek_konfirm == 't')
         {
           $curr_ptid = $record['ptid'];
 
@@ -4760,6 +4811,11 @@
 						$cek_konfirm = 't';
 					}
 
+					$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+        	if($ifirm_id == $ifirm_bpjs_penunjang){
+          	$cek_konfirm = 't';
+        	}
+
           $recConfirm['is_valid'] = ''.strtolower($cek_konfirm).'';
           $note['is_closed']      = ''.strtolower($cek_konfirm).'';
           /* e : myTask : konfirmasi kedatangan penunjang */
@@ -5651,6 +5707,12 @@
 						}
 
 						if($ok) $ok = $base->dbQuery("UPDATE radio_therapy_order_mst SET is_valid = '".strtolower($cek_konfirm)."' WHERE rtomid = $romid");
+						$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+        		if($ifirm_id == $ifirm_bpjs_penunjang){
+          		$cek_konfirm = 't';
+        		}
+
+						if($ok) $ok = $base->dbQuery("UPDATE radiologi_order_mst SET is_valid = '".strtolower($cek_konfirm)."' WHERE romid = $romid");
 						$data['is_closed'] = ''.strtolower($cek_konfirm).'';
 						/* e : myTask : konfirmasi kedatangan penunjang */
 
@@ -5877,6 +5939,11 @@
             }
           }
 
+					$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+        	if($ifirm_id == $ifirm_bpjs_penunjang){
+          	$cek_konfirm = 't';
+        	}
+
           # if ( $ifirm_id == 0 )
           /* e : myTask : konfirmasi kedatangan penunjang */
           if ( strtolower($cek_konfirm) == 't' )
@@ -6095,17 +6162,22 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
           }
         }
 
-if($cek_konfirm == 't'){
-	foreach($datas as $key => $value){
-		$this->Q['jmid']   = $value['jmid'];
-                $this->Q['pid']    = $pid;
-    	        $this->Q['billid'] = $value['id'];
-                $this->Q['regpid'] = $regpid;
-            	$this->Q['desc']   = $value['desc'];
-		$this->Q['from']   = 'patient';
-		$this->sub_medical_treatment_confirm_rehab($base);
-	}
-}                
+				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+      	if($ifirm_id == $ifirm_bpjs_penunjang){
+        	$cek_konfirm = 't';
+      	}
+
+				if($cek_konfirm == 't'){
+				foreach($datas as $key => $value){
+						$this->Q['jmid']   = $value['jmid'];
+            $this->Q['pid']    = $pid;
+   	        $this->Q['billid'] = $value['id'];
+            $this->Q['regpid'] = $regpid;
+           	$this->Q['desc']   = $value['desc'];
+						$this->Q['from']   = 'patient';
+					  $this->sub_medical_treatment_confirm_rehab($base);
+			 }
+			}                
       if( $base->db->debug == true )
       {
         $this->errmsg = $base->getLang('Debug Database.' . $base->db->errormsg());
@@ -10290,7 +10362,7 @@ if($cek_konfirm == 't'){
     function sub_apiSaveICD10($base)
     {
 
-      // $base->db->debug = true;
+      // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
       $regpid = $this->get_var('regpid');
 
@@ -10309,6 +10381,7 @@ if($cek_konfirm == 't'){
       if ( !is_array($id) && count($id) < 1 ) die(json_encode(array('success'=>false, 'msg'=>'Tidak ada diagnosa yang dipilih'))); 
 
       $id = $this->get_var('id');
+			$id = array_unique((array)$id);
       $is_utama = $this->get_var('cito');
       $user = $this->S['userdata']->pid;
 
@@ -10333,7 +10406,7 @@ if($cek_konfirm == 't'){
       {
         $did = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
       }
-
+			 $id = array_unique((array)$id);
       foreach ( $id as $k => $icdid )
       {
         # myTask : ICD 9 CM di Laporan Operasi

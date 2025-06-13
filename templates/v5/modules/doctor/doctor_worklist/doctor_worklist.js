@@ -592,22 +592,27 @@ var DoctorWorklist = {
 	      		var regpid 	= spl[0];
 	      		var pid 		= spl[1];
 	      		// var no 			= ('000' + row[1]).slice(-3);
-	      		var no 			= row[2];
+	      		var no 			= row[1];
 	      		var check 	= true;
 	      		var status 	= row[11];
-	      		var plid 	= row[13];
+	      		var plid 	= row[14];
 	      		var suara_poli 	= row[15];
 	      		var dsid 	= row[16];
 	      		var is_spesialis 	= row[17];
 	      		var asal_regis 	= row[8];
 	      		var tpl;
-
-	      		if(asal_regis !== 'Perjanjian - On-call'){
+			
+						if(asal_regis !== 'Perjanjian - On-call'){
 		      		if ( status == 'Waiting' || status == 'Hold' || status == 'Hold By Doctor') {
 		      			var call = $.parseHTML(tplBtnCallPatient.innerHTML.trim());
 								var strt = $.parseHTML(tplBtnStartEnc.innerHTML.trim());
 								var hld = $.parseHTML(tplBtnHoldPatient.innerHTML.trim());
 
+								/*if(pid == 363844){
+    		          alert(suara_poli);
+		            }*/
+
+								
 								$(call).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':no, 'data-plid':plid, 'data-suara-poli':suara_poli, 'data-spesialis':is_spesialis, 'data-dsid':dsid}),
 								$(strt).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':no});
 								$(hld).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':no});
@@ -1972,7 +1977,8 @@ $(document).ready(function(){
 	}
 	const socketX = initSocket();
 	var user_id = $("#user_id").val();
-	socketX.on(`worklist.new-patient.`+user_id, function(data) {
+	//Hide sementara
+/*	socketX.on(`worklist.new-patient.`+user_id, function(data) {
 			$.smallBox({
 				title : "Pemberitahuan!",
 				content : "Anda memiliki pasien baru. Silahkan periksa list pasien anda.",
@@ -1981,7 +1987,7 @@ $(document).ready(function(){
 				icon : "fa fa-bell swing animated"
 			});
 			DoctorWorklist.init()
-	});
+	});*/
 
 	socketX.on(`worklist.cancel-patient.`+user_id, function(data) {
 			$.smallBox({

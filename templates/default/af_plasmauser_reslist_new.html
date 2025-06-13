@@ -107,6 +107,7 @@ function update_trans(no_rm,no_antrian,tipe, kode_trans = '')
 				else
 				{
 					alert('Proses Berhasil');
+					if (tipe == 1) $('#tr-'+kode_trans).parent().parent().remove();
 					show_list_resep(1);
 				}
 		});

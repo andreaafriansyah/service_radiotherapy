@@ -2697,7 +2697,7 @@ td:last-child { border-right:0px; border-bottom:0px; }
               $vno++;
             }
 
-            $save_to_excel = '<input type="button" class="btn btn-primary" value = "Simpan ke Excel"  onClick="window.location.replace(\'print.php?mod=report_unbill_noheader&cmd=report_outsanding_bill_uob&stanggal_bill='.$awal.'&etanggal_bill='.$ahir.'&show_now=yes&is_excel=1&penjamin='.$penjamin.'&is_inp='.$is_inp.'&'.MYSID.'\');"  class="buttons">';
+            $save_to_excel = '<input type="button" class="btn btn-primary" value = "Simpan ke Excel"  onClick="window.location.replace(\'print.php?mod=report_unbill_noheader&cmd=report_outsanding_bill&stanggal_bill='.$awal.'&etanggal_bill='.$ahir.'&show_now=yes&is_excel=1&penjamin='.$penjamin.'&is_inp='.$is_inp.'&'.MYSID.'\');"  class="buttons">';
 
             $select_f=($is_inp=='f')?"SELECTED":"";
             $select_t=($is_inp=='t')?"SELECTED":"";

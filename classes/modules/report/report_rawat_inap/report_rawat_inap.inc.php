@@ -433,7 +433,7 @@ Class report_rawat_inap extends report
     $maxnum = $base->kcfg['maxnum'];
     $p->show_page_num = false; // ngga ada paging
 
-    if ($excel == 't' || $prn == 't') $rs = $base->dbQuery($sql);
+    if ($is_excel) $rs = $base->dbQuery($sql);
     else $rs = $p->Execute($sql, $maxnum, $maxnum);
 
     $l = "";
@@ -497,6 +497,7 @@ $no = $offset + 1;
 		$is_print = $mode == 'is_print';
 		$is_excel = $mode == 'is_excel';
 		$is_excel_light = $mode == 'is_excel_light';
+		$is_dokter_umum = $this->get_var('is_dokter_umum', 't', 'txt') == 't';
 
     if ($is_excel)
     {
@@ -524,6 +525,7 @@ $no = $offset + 1;
 			'nama' => $nama,
 			'noreg' => $noreg,
 			'DISP_INC' => ($is_excel_light) ? 'hidden' : '',
+			'is_dokter_umum' => $is_dokter_umum ? 't' : 'f',
 		));
 
 		$addSQL = "";
@@ -544,28 +546,32 @@ $no = $offset + 1;
 			$addSQL .= " AND a.ifirm_id = {$ifirm_id}";
 		}
 
+		$addJOINttid .= " AND c.ttid ".($is_dokter_umum ? '' : 'NOT')." IN (1)";
+
 		$rs_tgl = $base->dbQuery("SELECT date(tgl) AS tgl FROM generate_series(date('$tgl1'), date('$tgl2'), '1 day') tgl");
 
-		$sql = "SELECT format_rm(a.pid) AS norm, a.regpid, a.no_reg, COALESCE(d.ifirm_name, 'Pribadi') AS ifirm_name,
+		$sql = "SELECT format_rm(a.pid) AS norm, a.regpid, a.no_reg, COALESCE(af.ifirm_name, 'Pribadi') AS ifirm_name,
 				to_char(a.reg_date, 'DD-MM-YYYY') AS reg_date, to_char(a.discharge_date, 'DD-MM-YYYY') AS discharge_date,
 				ab.name_real AS nama_pasien, ac.room_prefix, DENSE_RANK() OVER (ORDER BY a.regpid) AS regpid_rank,
-				array_to_json(array_remove(array_agg(ad ORDER BY ad.kdid), NULL)) AS soap
+				array_to_json(array_remove(array_agg(ad ORDER BY ad.kdid), NULL)) AS soap, ae.name_real AS nama_dokter
 			FROM regpatient a
 			LEFT JOIN kunjungan_dokter b ON a.regpid = b.regpid AND date(b.tgl_kunjungan) BETWEEN date('$tgl1') AND date('$tgl2')
-			LEFT JOIN person c ON b.pid = c.pid
-			LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+			LEFT JOIN person c ON b.pid = c.pid {$addJOINttid}
 			INNER JOIN person ab ON a.pid = ab.pid
 			INNER JOIN vhotel_allbed ac ON a.current_bed_nr = ac.hbid
 			INNER JOIN LATERAL (
 				SELECT b.kdid, date(b.tgl_kunjungan) AS tgl_kunjungan_raw, to_char(b.tgl_kunjungan, 'DD-MM-YYYY') AS tgl_kunjungan,
 					to_char(b.tgl_kunjungan, 'HH24:MI') AS jam_kunjungan, c.name_real AS nama_dokter
+				WHERE 1=1 {$addJOINttid}
 			) ad ON TRUE
+			INNER JOIN person ae ON a.doctor_id = ae.pid
+			LEFT JOIN insurance_firm af ON a.ifirm_id = af.ifirm_id
 			WHERE 1=1
 				AND a.is_inpatient IS TRUE
 				AND date(a.reg_date) <= date('$tgl2')
 				AND date(COALESCE(a.discharge_date, now())) >= date('$tgl1')
 				{$addSQL}
-			GROUP BY a.regpid, ab.pid, ac.room_prefix, d.ifirm_id";
+			GROUP BY a.regpid, ab.pid, ac.room_prefix, ae.pid, af.ifirm_id";
 
 		$p = New TeraNavbar($base, 'row');
 		$maxnum = $base->kcfg['maxnum'];
@@ -609,8 +615,8 @@ $no = $offset + 1;
 			foreach($tmp as $tgl) {
 				if ($is_excel_light) {
 					foreach (['Tanggal', 'Jam', 'Dokter'] as $tl) {
-						$tgl = "{$tgl} {$bln} | {$tl}";
-						$tpl->assignDynamic('tgl', array( 'tgl' => $tgl ));
+						$tgl_txt = "{$tgl} {$bln} | {$tl}";
+						$tpl->assignDynamic('tgl', array( 'tgl' => $tgl_txt ));
 						$tpl->parseConcatDynamic('tgl');
 					}
 				} else {
@@ -621,7 +627,7 @@ $no = $offset + 1;
 			}
 		}
 
-		for ($i = 1; $i <= ($c*$times)+8; $i++) {
+		for ($i = 1; $i <= ($c*$times)+9; $i++) {
 			$tpl->assignDynamic('inc', array( 'inc' => $this::romanNumerals($i) ));
 			$tpl->parseConcatDynamic('inc');
 		}
@@ -645,10 +651,6 @@ $no = $offset + 1;
 		}
 
 		while(!$rs->EOF) {
-			$tpl->assignDynamic('row', array(
-				'no' => $no++,
-			));
-
 			$kdid = json_decode($rs->fields['soap'], true);
 			$data = NULL;
 			foreach ($kdid as $soap) {

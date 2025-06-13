@@ -328,6 +328,7 @@ class privy
 				'id_user' => $v['user_id'],
 				'signer_type' => 'Signer',
 				'detail' => 1,
+				// 'enterpriseToken' => $this->cfg->esign_uploader_token,
 			);
 			$v['data']['coordinateX'] = $v['data']['coordinateX'] ? ($v['data']['coordinateX'] * 90) / 72 : null;
 			if (!$v['data']['coordinateY']) {
@@ -342,7 +343,6 @@ class privy
 				'posX' => $v['data']['coordinateX'],
 				'posY' => $v['data']['coordinateY'],
 				'signPage' => $v['data']['page'],
-				'enterpriseToken' => $this->cfg->esign_uploader_token,
 			);
 			if ($v['qr_position']) $data['document']['qr_position'] = $v['qr_position'];
 		}

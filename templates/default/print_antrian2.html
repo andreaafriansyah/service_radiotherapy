@@ -78,7 +78,7 @@ function prosesPrint() {
 		        	<span style="font-size: 0.9em"><strong>REG# {NOREG} - {V_REG}</strong></span>
 		        	<span style="font-size: 0.9em"><strong>Praktek : {JADWAL} {SESI}</strong></span>
 		        </h3>
-		        <h1 class="ctr" style="display: {USE_NOMOR_ANTRIAN};">
+		        <h1 class="ctr" style="display: {USE_NOMOR_ANTRIAN} {DISP_IGD};">
 							<span style="font-size: 0.7em">NOMOR ANTRIAN</span>
 							<strong style="font-size: 4em;">{ANTRIAN}</strong>
 		        </h1>
@@ -94,8 +94,8 @@ function prosesPrint() {
 		        </h3>
         	</div>
         </div>        
-				<div style="display: flex; justify-content: center;margin-top: -90px!important;">
-					<div style="text-align: center !important;" class="barcode" id="barcode"></div>
+				<div style="justify-content: center;margin-top: -90px!important;margin: auto;">
+					<div style="text-align: center !important; margin: auto !important;" class="barcode" id="barcode"></div>
 				</div>
 				<h4 class="ctr" style="font-size: 1.3em;margin-top:-2px">
 				<font style="line-height:20px;font-size: .9em !important">{KODE_REG}#{NOREG}</font><br>	

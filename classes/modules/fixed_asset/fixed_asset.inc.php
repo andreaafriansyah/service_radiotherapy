@@ -3905,7 +3905,8 @@ class fixed_asset extends modules
 
   function sub_fa_settings_lokasi($base) /*{{{*/
   {
-    $tpl = $base->_get_tpl('fa_settings_lokasi.html');
+    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		$tpl = $base->_get_tpl('fa_settings_lokasi.html');
 
     $tpl->defineDynamicBlock('row');
 
@@ -3980,7 +3981,8 @@ class fixed_asset extends modules
 
   function sub_act_lokasi_fixed_asset($base)/*{{{*/
   {
-    $nama_lokasi        = $this->get_var('nama_lokasi');
+   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	 $nama_lokasi        = $this->get_var('nama_lokasi');
     $lfaid              = $this->get_var('lfaid');
     $mode               = $this->get_var('mode');
     $dccid              = $this->get_var('dccid');

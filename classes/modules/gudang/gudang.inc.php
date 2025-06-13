@@ -139,6 +139,7 @@ class gudang extends Modules
 		// <<< paging
 		$rss= $base->db->Execute($sql);
 		$count_row= $rss->RecordCount();
+$base->kcfg['maxnum']=200;
 
 		$p = new TeraNavbar($base);
 		$rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
@@ -195,7 +196,7 @@ class gudang extends Modules
 
 	function sub_gudang_add ($base) /*{{{*/
 	{
-//		 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl("gudang_form.html");
 

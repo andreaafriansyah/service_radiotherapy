@@ -261,6 +261,7 @@ class Bridging_PPGOS extends Modules
             'related_id' => $po_id
           );
           $send = $this->_sendRequestToPPGOS($base, 'POST', '/soho_api/po_ehospital', $dataBody, $additional_info);
+					error_log(json_encode($send));
           if($send['Status'] == "S") {
             $bridging['status'] = "success";
 

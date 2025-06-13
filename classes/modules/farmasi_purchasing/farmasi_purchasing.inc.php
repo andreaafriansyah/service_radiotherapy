@@ -890,7 +890,7 @@ class farmasi_purchasing extends modules
   {
       $tpl = $base->_get_tpl('farmasi_purchasing_new_rev.html');
       $tpl->defineDynamicBlock('row');
-      // if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+       if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
       $is_log     = $this->get_var('is_log');
       $from       = $this->get_var('from');
       $act        = $this->get_var('act');
@@ -3632,7 +3632,7 @@ class farmasi_purchasing extends modules
     $list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_po.html');
-    // if($this->S['userdata']->pid==1)$base->db->debug =true;
+     if($this->S['userdata']->pid==1)$base->db->debug =true;
     if ($this->get_var('xls') == 'yes')
     {
       $tpl->defineDynamicBlock(array('row','search'));
@@ -7023,7 +7023,7 @@ class farmasi_purchasing extends modules
       $gabung     = $this->get_var('gabung', 'f'); 
 	  //if($_SESSION['userdata']->pid=='1')$base->db->debug=true;
       $tpl->assign(array(
-			'DISP_FROM'	=> $this->get_var('from') == 'convert' ? 'display: none' : '',
+			'DISP_FROM'	=> $this->get_var('from') == 'convert' ? 'display: none !important' : '',
 		'VSID'		=> MYSID,
             'Kode PO'           => $base->getLang('Kode PO'),
             'Tanggal PO'        => $base->getLang('Tanggal PO'),

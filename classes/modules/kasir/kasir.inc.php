@@ -4141,7 +4141,7 @@ if ($this->S['userdata']->pid == 1) {
 		//$sq_transfer = "SELECT a.coacode || ' - ' || a.coaname, a.coaid FROM gl_coa a WHERE coaid = 4835";
         
 		//new icep 14012013, coa bank untuk transfer di pindah ke configs_rs (saran dari pak Luki)
-	$def_coaid_transfer = 6179;
+	$def_coaid_transfer = 5591;
 	$coacode_bank = $base->dbgetone("SELECT data FROM configs_rs WHERE confname='bank_coaid_transfer'");
                 if($coacode_bank =='')
                         $sq_transfer = "SELECT '',''";
@@ -4151,7 +4151,7 @@ if ($this->S['userdata']->pid == 1) {
 
         
 		$rb_transfer = $base->dbQuery($sq_transfer);
-    $bank_transfer = $rb_transfer->getMenu2('coaid_transfer', '', false, false, 'class="textbox"');
+    $bank_transfer = $rb_transfer->getMenu2('coaid_transfer', $def_coaid_transfer, false, false, 'class="textbox"');
     
     $coacode_piutang_pegawai = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='coa_piutang_pegawai'");
 	$coacode_piutang_pegawai = str_replace(',',"','",$coacode_piutang_pegawai);
@@ -18736,7 +18736,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 	function sub_cancel_bill_note($base) /*{{{*/
 	{
 	
-		// if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+		 if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 		$tpl = $base->_get_tpl('cancel_bill_note.html');
 		$regpid = $this->get_var('regpid');
 		$bpid = $this->get_var('bpid');
@@ -22581,7 +22581,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_laporan_pendapatan_rawat_inap ($base) /*{{{*/
     {
-  //      if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap.html');
 
@@ -26670,6 +26670,7 @@ $hari_perawatan = round($datediff / (60 * 60 * 24));
     }
 
     function sub_verif_pulang($base){
+//				if($this->S['userdata']->pid==1)$base->db->debug=true;
         $tpl = $base->_get_tpl('verif_pulang.html');
 
         $tpl->defineDynamicBlock('row');
@@ -27050,6 +27051,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
       echo $ret;
     exit();
   }/*}}}*/
+
 	
 }
 ?>

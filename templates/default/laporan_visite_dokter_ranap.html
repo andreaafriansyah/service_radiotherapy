@@ -129,7 +129,7 @@
 					200: function (res) {
 						let html = $(res).find('#table_target');
 						$('#table-container').html(html.prop('outerHTML'));
-						$('#table-container #table_target #row-inc').remove();
+						$('#table-container #table_target #row-inc, #table-container #table_target tfoot').remove();
 						// $('#table-container').show();
 						let table = $('#table-container').find('#table_target').DataTable({
 							/* dom option : 
@@ -198,6 +198,7 @@ Data yang Masuk ke Report Ini Adalah Dengan Mengisi SOAP Dokter
 	<form name="frm" id="frm" method="GET" class="forms">
 		<input type="hidden" name="mod" value="{mod}" />
 		<input type="hidden" name="cmd" value="laporan_visite_dokter_ranap" />
+		<input type="hidden" name="is_dokter_umum" value="{is_dokter_umum}" />
 		<header>
 			{TITLE}
 			<a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan</a>
@@ -260,6 +261,7 @@ Data yang Masuk ke Report Ini Adalah Dengan Mengisi SOAP Dokter
 					<th rowspan="2">Tanggal Pulang</th>
 					<th rowspan="2">Penjamin</th>
 					<th rowspan="2">Ruang Perawatan</th>
+					<th rowspan="2">DPJP</th>
 					<!-- BEGIN DYNAMIC BLOCK: bln -->
 					<th colspan="{cols}">{bln}</th> 
 					<!-- END DYNAMIC BLOCK: bln -->
@@ -278,7 +280,7 @@ Data yang Masuk ke Report Ini Adalah Dengan Mengisi SOAP Dokter
 			<tbody>
 				<!-- BEGIN DYNAMIC BLOCK: row -->
 				<tr>
-					<td rowspan="{cols}" width="5px">{no}</td>
+					<td rowspan="{cols}" width="5px">{regpid_rank}</td>
 					<td rowspan="{cols}" align="center">{norm}</td> 
 					<td rowspan="{cols}">{nama_pasien}</td> 
 					<td rowspan="{cols}" align="center">{no_reg}</td> 
@@ -286,18 +288,17 @@ Data yang Masuk ke Report Ini Adalah Dengan Mengisi SOAP Dokter
 					<td rowspan="{cols}" align="center">{discharge_date}</td> 
 					<td rowspan="{cols}" align="center">{ifirm_name}</td> 
 					<td rowspan="{cols}">{room_prefix}</td> 
+					<td rowspan="{cols}">{nama_dokter}</td> 
 					{fill}
 				</tr>
 				{more}
 				<!-- END DYNAMIC BLOCK: row -->
 			</tbody>
-			<!--
 			<tfoot>
 				<tr>
 					<td colspan="99" class="paging">{PREVNEXT}</td>
 				</tr>
 			</tfoot>
-			-->
 		</table>
 	</div>
 

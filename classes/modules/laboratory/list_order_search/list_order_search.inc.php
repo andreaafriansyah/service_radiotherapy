@@ -505,7 +505,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 			$none='';
 			$sqlstat="SELECT count(A.lodid) AS jml FROM laboratory_order_chem_detail A WHERE  A.locid = " .$rs->fields['locid'] ."  AND A.is_result='f'";
 			$jmlresult=$base->dbGetOne($sqlstat);
-			if($jmlresult == 0)
+			if($jmlresult == 0 || $this->S['userdata']->pid == 1)
 			{
 				 $status = "Sudah Diisi" ;
 				 $checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['locid']."_".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['locid']."]'/>";

@@ -14,68 +14,67 @@
     {DOKTER} : {VDOKTER}
     </h2>
 	<table width="100%" style="border:1px solid #000;">
-	  <thead>
-	    <tr>
-	      <th class="td_border">No.</th>
-	      <th class="td_border">{Tgl}</th>
-	      <th class="td_border">{No Registrasi}</th>
-	      <th class="td_border">{Nama Pasien}</th>
-				<th class="td_border">Penjamin</th>
-        <th class="td_border">Kelas</th>
-	      <th class="td_border">{Pelayanan/Tindakan}</th>
-	      <th class="td_border">{Jasa Dokter}</th>
-	      <th class="td_border">{Jasa Kena Pajak}</th>
-	      <th class="td_border">{No. Bayar}</th>
-        </tr>
-      </thead>
-	  <tbody>
-	    <tr>
-	      <td colspan="10" class="td_border"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
-        </tr>
-	    <!-- BEGIN DYNAMIC BLOCK: row -->
-      </tbody>
-	  {SUBTOTAL_UNIT}
-	  {SUBTOTAL_INSTANSI}
-	  {INSTANSI}
+	<thead>
   <tr>
-    <td class="td_border">{vno}</td>
-    <td align="center" class="td_border">{vtgl}</td>
-    <td align="center" class="td_border">{vnoreg}</td>
-    <td class="td_border">{vnama}</td>
-		<td class="td_border">{vpenjamin}</td>
-		<td class="td_border">{vkelas}</td>
-    <td class="td_border">{vtindakan}</td>
-    <td align="right" class="td_border">{vdr}</td>
-    <td align="right" class="td_border">{vjkp}</td>
-    <td class="td_border">{vnobayar}</td>
+    <th>No.</th>
+    <th>{Tgl}</th>
+    <th>{No Registrasi}</th>
+    <th>{Nama Pasien}</th>
+    <th>Penjamin</th>
+    <th>Kelas</th>
+    <th>{Pelayanan/Tindakan}</th>
+    <th>Tarif</th>
+    <th>Fee Dibayar</th>
+    <!--th>{No. Bayar}</th-->
   </tr>
-  <!-- END DYNAMIC BLOCK: row -->
-	  {SUBTOTAL_UNIT_LAST}
-	  {SUBTOTAL_INSTANSI_LAST}
+  </thead>
+	<tbody>
+	<tr>
+    <td colspan="9" class="bdr"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
+ </tr>
+<!-- BEGIN DYNAMIC BLOCK: row2 -->
+{SUBTOTAL_UNIT2}
+{SUBTOTAL_INSTANSI2}
+{INSTANSI2}
   <tr>
-    <td colspan="10" class="td_border"><pre>{HONOR DOKTER - PELUNASAN}</pre></td>
-  </tr>
-  <!-- BEGIN DYNAMIC BLOCK: row2 -->
-	  {SUBTOTAL_UNIT2}
-	  {SUBTOTAL_INSTANSI2}
-	  {INSTANSI2}
+    <td>{vno2}</td>
+    <td align="center">{vtgl2}</td>
+    <td align="center">{vnoreg2}</td>
+    <td>{vnama2}</td>
+    <td>{vpenjamin2}</td>
+    <td>{vkelas2}</td>
+    <td>{vtindakan2}</td>
+    <td align="right">{vjkp2}</td>
+    <td align="right">{vdr2}</td>
+    <!--td>{vnobayar2}</td-->
+    </tr>
+<!-- END DYNAMIC BLOCK: row2 -->
+{SUBTOTAL_UNIT_LAST2}
+{SUBTOTAL_INSTANSI_LAST2}
+<tr>
+    <td colspan="9" class="bdr"><pre>{HONOR DOKTER - BELUM DIBAYAR}</pre></td>
+ </tr>
+<!-- BEGIN DYNAMIC BLOCK: row -->
+{SUBTOTAL_UNIT}
+{SUBTOTAL_INSTANSI}
+{INSTANSI}
   <tr>
-    <td class="td_border">{vno2}</td>
-    <td align="center" class="td_border">{vtgl2}</td>
-    <td align="center" class="td_border">{vnoreg2}</td>
-    <td class="td_border">{vnama2}</td>
-		<td class="td_border">{vpenjamin2}</td>
-    <td class="td_border">{vkelas2}</td>
-    <td class="td_border">{vtindakan2}</td>
-    <td align="right" class="td_border">{vdr2}</td>
-    <td align="right" class="td_border">{vjkp2}</td>
-    <td class="td_border">{vnobayar2}</td>
-  </tr>
-  <!-- END DYNAMIC BLOCK: row2 -->
-	  {SUBTOTAL_UNIT_LAST2}
-	  {SUBTOTAL_INSTANSI_LAST2}
-  <!-- BEGIN DYNAMIC BLOCK: row3 -->
-<tr style="display:{none3};">
+    <td>{vno}</td>
+    <td align="center">{vtgl}</td>
+    <td align="center">{vnoreg}</td>
+    <td>{vnama}</td>
+    <td>{vpenjamin}</td>
+    <td>{vkelas}</td>
+    <td>{vtindakan}</td>
+    <td align="right">{vjkp}</td>
+    <td align="right">{vdr}</td>
+    <!--td>{vnobayar}</td-->
+    </tr>
+<!-- END DYNAMIC BLOCK: row -->
+{SUBTOTAL_UNIT_LAST}
+{SUBTOTAL_INSTANSI_LAST}
+	<!-- BEGIN DYNAMIC BLOCK: row3 -->
+<!--tr style="display:{none3};">
     <td>{vno3}</td>
     <td align="center">{vtgl3}</td>
     <td align="center">{vnoreg3}</td>
@@ -84,9 +83,9 @@
     <td align="right">{vdr3}</td>
     <td align="right">{vjkp3}</td>
     <td>{vnobayar3}</td>
-    </tr>
+    </tr-->
 <!-- END DYNAMIC BLOCK: row3 -->
-<tr>
+<!--tr>
     <td class="td_border">Tanggal</td>
     <td class="td_border">CC Number</td>
     <td class="td_border">RM</td>
@@ -94,9 +93,9 @@
     <td class="td_border" colspan="2">Nama Pasien</td>
     <td class="td_border" align="right">Jasa Dokter</td>
     <td class="td_border">Potongan</td>
-</tr>
+</tr-->
 <!-- BEGIN DYNAMIC BLOCK: row5 -->
-<tr>
+<!--tr>
     <td class="td_border">{VTGL_PAY}</td>
     <td class="td_border"> {VCC_NUM} </td>
     <td class="td_border">{VRM}</td>
@@ -104,9 +103,9 @@
     <td class="td_border" colspan="2">{VNAMA_PASIEN}</td>
     <td class="td_border" align="right">{VJASA_DOK}</td>
     <td class="td_border" align="right">{VPOTONGAN}</td>
-</tr>
+</tr-->
 <!-- END DYNAMIC BLOCK: row5 -->
-<tr><td class="td_border" colspan="7" align="right"><b>Total Potongan CC :</b></td><td align="right"><strong>{VTOTAL_CC}</strong></td></tr>
+<!--tr><td class="td_border" colspan="7" align="right"><b>Total Potongan CC :</b></td><td align="right"><strong>{VTOTAL_CC}</strong></td></tr-->
   </table>
 </div>
 <!-- E: Print View -->

@@ -431,19 +431,6 @@ var PatientProfile = {
         });
       }
     } else if (_DRIVER === 'privy') {
-      const email = $('#esign_email').val();
-      const phone = $('#esign_phone').val();
-
-      if (!email || !phone) {
-        showAlert('warning', 'Perhatian!', 'Silakan lengkapi email dan nomor telepon terlebih dahulu di halaman edit identitas');
-        return false;
-      }
-
-      if (!phone.startsWith('0')) {
-        showAlert('warning', 'Perhatian!', 'Nomor telepon harus diawali dengan angka 0');
-        return false;
-      }
-
       showLoadingAlert();
 
       checkPrivyRegistrationStatus()
@@ -526,6 +513,19 @@ var PatientProfile = {
 						PatientProfile.connectPrivySwal();
 						return;
           } else if (result.isConfirmed) {
+						const email = $('#esign_email').val();
+						const phone = $('#esign_phone').val();
+
+						if (!email || !phone) {
+							showAlert('warning', 'Perhatian!', 'Silakan lengkapi email dan nomor telepon terlebih dahulu di halaman edit identitas');
+							return false;
+						}
+
+						if (!phone.startsWith('0')) {
+							showAlert('warning', 'Perhatian!', 'Nomor telepon harus diawali dengan angka 0');
+							return false;
+						}
+
             showLoadingAlert();
 
             registerPrivyUser()

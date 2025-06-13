@@ -3635,8 +3635,12 @@ function updating(obj2)
         }
 
         // ambil dulu data is logistik mst_kel_brg
+				$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
         $sql_kel = "SELECT * FROM mst_kel_brg";
         $rs_kel = $base->dbquery($sql_kel);
+				$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+				$msg_kel_brg = $rs_kel->GetAssoc();
+				$rs_kel->moveFirst();
 
         $is_logistik = array();
         while(!$rs_kel->EOF)
@@ -3771,7 +3775,7 @@ function updating(obj2)
           {
             if($myidx >= 5)
             {
-              //this->myprint_r($myrow);
+              // myprint_r($myrow);
 
               $record = array();
 
@@ -3788,7 +3792,9 @@ function updating(obj2)
               {
                 $insert='t';
 
-                $record['kode_brg'] = str_replace(' ','',substr($record['nama_brg'],0,3) . rand(0,9) . rand(0,9) . rand(0,9) . rand(0,9));
+                $record['kode_brg'] = $msg_kel_brg[$record['kel_brg']]['karakter_kode_brg'];
+                $record['kode_brg'] = $record['kode_brg'] . $base->dbGetOne("SELECT COALESCE(MAX(REGEXP_REPLACE(kode_brg, '\D', '', 'g')::int), 0) + 1 FROM mst_barang WHERE kel_brg = '{$record['kel_brg']}'");
+                // $record['kode_brg'] = str_replace(' ','',substr($record['nama_brg'],0,3) . rand(0,9) . rand(0,9) . rand(0,9) . rand(0,9));
               }
               else
               {
@@ -14176,13 +14182,13 @@ function updating(obj2)
       if ($cek_ppn_op == 't'){
         $addSELPPNOP = 'b.persenop';
       }else{
-        $addSELPPNOP = '0 AS persenop';
+        $addSELPPNOP = '0';
       }
 
       if ($cek_ppn_ip == 't'){
         $addSELPPNIP = 'b.persenip';
       }else{
-        $addSELPPNIP = '0 AS persenip';
+        $addSELPPNIP = '0';
       }
 
       if($update_harga == 't'){

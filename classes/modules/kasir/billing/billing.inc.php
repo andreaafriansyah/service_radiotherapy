@@ -1826,11 +1826,19 @@ class billing extends kasir
 				$max_administrasi = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'biaya_admin_rawin_max'");
 				
 				$general_s = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'perhitungan_biaya_adm'");
+				/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+				$sql_admin = "SELECT COALESCE(b.fgid,1)
+					FROM regpatient a
+					LEFT JOIN regpatient_insurance c ON a.regpid = c.regpid
+					LEFT JOIN insurance_firm b ON COALESCE(c.ifirm_id, a.ifirm_id) = b.ifirm_id
+					WHERE a.regpid='".$regpid."'";
+				$fgid_admin  = $base->dbGetOne($sql_admin);
+				/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
 				
 				if($general_s=='Perkelas') // kalo adm nya pake tarif flat perkelas
 				{
 					$hcid_pas = $this->get_patient_hcid($base,$regpid);
-					$b_administrasi = $base->dbgetone('SELECT tarif_adm FROM adm_inap_tarif WHERE fgid = '.$fgid_t.' AND hcid = '.$hcid_pas.'');
+					$b_administrasi = $base->dbgetone('SELECT tarif_adm FROM adm_inap_tarif WHERE fgid = '.$fgid_admin.' AND hcid = '.$hcid_pas.'');
 					if($b_administrasi < 1)
 						$b_administrasi = $base->dbgetone('SELECT tarif_adm FROM adm_inap_tarif WHERE fgid = 1 AND hcid = '.$hcid_pas.'');		
 					

@@ -43,7 +43,13 @@ class farmasi_setup extends modules
   	$is_log = $this->get_var('is_log');
 	$mod=$this->get_var('mod');
 	#$base->db->debug = true;
+	$xls = $this->get_var('xls');
     $tpl = $base->_get_tpl('farmasi_setup_coa.html');
+		if($xls == 'yes'){
+			header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=farmasi_setup_coa.xls');
+      $tpl = $base->_get_tpl('farmasi_setup_coa_xls.html');
+		}
 	$tpl->defineDynamicBlock('row');
 
 	$sql_log = "SELECT 'Logistik' as name , 1 as id UNION ALL SELECT 'Farmasi' as name , 2 as id ORDER BY id ASC";
@@ -72,6 +78,7 @@ class farmasi_setup extends modules
 		'MOD'				=> $mod,
 		'CB_LOG'			=> $cb_log,
 		'vis_log'			=> ($is_log == 't') ? 'checked="checked"' : '',
+		'is_log'			=> $is_log,
 		'FORMACT'			=> $_SERVER['PHP_SELF']."?mod=farmasi_setup&cmd=setup_coa"
 	));
 	
@@ -167,7 +174,11 @@ class farmasi_setup extends modules
 	
 	$p = new TeraNavbar($base,'row');
 	$maxnum = 30;
-	$rs = $p->Execute($sql,$maxnum,$maxnum);
+	if($xls == 'yes'){
+		$rs = $base->dbQuery($sql);
+	}else{
+		$rs = $p->Execute($sql,$maxnum,$maxnum);
+	}
 	
 	$l = "";
 	$links = $p->getlinks("all", "on");
@@ -190,7 +201,7 @@ class farmasi_setup extends modules
 		$tpl->assignDynamic('row',array(
 			'FORMEDIT'		=> $_SERVER['PHP_SELF']."?mod=".$mod."&cmd=setup_coa_edit",
 			'VNO'			=> $no,			
-			'VKATEGORI'		=> "<a href='".$_SERVER['PHP_SELF']."?mod=".$mod."&cmd=setup_coa_edit&nkategori={$rs->fields['kel_brg']}' alt='Edit'>".$rs->fields['kel_brg']."</a> ",
+			'VKATEGORI'		=> ($xls == 'yes') ? $rs->fields['kel_brg'] : "<a href='".$_SERVER['PHP_SELF']."?mod=".$mod."&cmd=setup_coa_edit&nkategori={$rs->fields['kel_brg']}' alt='Edit'>".$rs->fields['kel_brg']."</a> ",
 			'CIDINVENTORY'	=> $rs->fields['inventory'] ? $rs->fields['inventory']." :: ".$rs->fields['ninventory'] : "",
 			'CIDINPATIENT'	=> $rs->fields['inpatient'] ? $rs->fields['inpatient']." :: ".$rs->fields['ninpatient'] : "",
 			'CIDOUTPATIENT'	=> $rs->fields['outpatient'] ? $rs->fields['outpatient']." :: ".$rs->fields['noutpatient'] : "",

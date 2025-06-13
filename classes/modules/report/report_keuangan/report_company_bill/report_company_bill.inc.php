@@ -2274,7 +2274,7 @@ class report_company_bill extends report_keuangan
   	//YANG INI ASLI
 	function sub_ar_company_bill_list(&$base)/*{{{*/
 	{    	    		
-		 //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		   
 		if ($is_excel == 1)
@@ -5522,7 +5522,7 @@ class report_company_bill extends report_keuangan
     	#$base->kcfg['soft_error'] = true; pjs
 
     	//Prepare template.
-    //	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     	$is_excel = $this->get_var('is_excel');
         $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
@@ -14518,7 +14518,7 @@ if($is_inpatient=='a'){
 
 	function sub_receive_company_bill($base)/*{{{*/
     {
-  //   if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG coaid bpjs melebihi
+    if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG coaid bpjs melebihi
 
 		if($this->get_var('is_rekap')=='yes')
 		{
@@ -16399,6 +16399,7 @@ if($is_inpatient=='a'){
 				foreach($arr_move[$noreg]['myamount'] as $k => $myamount)
 				{
 					$ttl_myamount += $myamount;
+					myprint_r(compact(array('ttl_myamount', 'myamount')));
 					$mysaldo += $myamount;
 					$ttl_mysaldo += $myamount;
 					
@@ -16427,6 +16428,7 @@ if($is_inpatient=='a'){
 					$anak_printed = true;
 				}
 			
+				myprint_r(compact(array('ttl_myamount', 'myamount')));
 				$tpl->assignDynamic('row', array(
 					'total_coname'      => 'ENDING BALANCE '.$name,
 					'jml_myamount'=> ($xls)? $ttl_myamount:$this->format_money($base,$ttl_myamount),

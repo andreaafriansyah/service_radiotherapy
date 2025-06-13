@@ -912,7 +912,7 @@ ORDER BY date(c.trans_date) DESC";
 
   function sub_farmasi_add_penerimaan_obat_alkes_old($base) /*{{{*/
     {
-    //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('farmasi_add_penerimaan_obat_alkes_rev.html');
         $tpl->defineDynamicBlock('row');
     $aksi   = $this->get_var('act');

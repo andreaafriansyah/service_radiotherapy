@@ -5008,7 +5008,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_actTransaction ($base) /*{{{*/
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     //if($this->S['userdata']->pid==1 && $_SERVER['REMOTE_ADDR'] == '10.100.4.51')  $base->db->debug = true;
 
     /**
@@ -5500,6 +5500,8 @@ class resep_pasien extends transaksi_farmasi
                    
           $url_back  = $this->get_var('linknya').'&tipe_rawat='.$this->get_var('tipe_rawat').'&dept='.$this->get_var('dept');
  
+					if ($this->S['userdata']->pid == 1) var_dump($stok);
+					if ($this->S['userdata']->pid == 1) die('Stok Item '.$nama_barang.' Tidak Mencukupi.');
           die('Stok Item '.$nama_barang.' Tidak Mencukupi. Please wait ...<script>alert(\'Stok Item '.$nama_barang.' Tidak Mencukupi.\')</script><script>window.location.replace(\''.$url_back.'\');</script>');
           break;
         }     

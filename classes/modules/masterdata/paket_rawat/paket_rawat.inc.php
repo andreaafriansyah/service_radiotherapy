@@ -767,7 +767,7 @@ class paket_rawat extends masterdata
   //menampilkan form detail
   function sub_paket_detail($base) /*{{{*/
   {   
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;
+    if($this->S['userdata']->pid==1) $base->db->debug = true;
 
   	$no_ttid = array(1,2,4,5,7,7.1,8,14.3,14.4,16,24,43, 53); // yang tidak membutuhkan tipe tarif
 

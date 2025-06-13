@@ -12632,7 +12632,7 @@ $pilih		= "";
 
   function sub_popup_select_po_consignee($base) /*{{{*/
     {
-       if($this->S['userdata']->pid=='1')$base->db->debug = true;
+       //if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_select_po_consignee.html');
         $tpl->defineDynamicBlock(array('row'));
 
@@ -21352,11 +21352,12 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
 
       $i = 0;
       $jsmap = "";
+			$config_potongan = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_potongan'");
       while (!$rss->EOF)
       {
         $jsmap .= "tmp[$i] = $i;\r\n";
 
-				$sql = "SELECT a.coacode||' '||a.coaname,a.coaid FROM gl_coa a WHERE  a.coaid IN (4674,4321,5507,5101,6170,6217) ORDER BY a.coacode";
+				$sql = "SELECT a.coacode||' '||a.coaname,a.coaid FROM gl_coa a WHERE  a.coaid IN ($config_potongan) ORDER BY a.coacode";
         $rscoa_pot = $base->dbquery($sql);
         $cb_pot = $rscoa_pot->getMenu2('coaid_pot['.$i.']','coa_pot','true',0,'false');
 
@@ -25506,11 +25507,12 @@ Order by s.nama_supp
      END) as perawat,g.hdrname,h.ifirm_name as tipe_penjamin, (COALESCE(a.cost_dr,0) + COALESCE(a.sales_rs,0)) as gross
               FROM bill_patient_row a
 							join (
-						     select a.bpid,coalesce(a.amount_invoiced,0) as tot_bill,
-					  	   coalesce (ap.ar,0) as ar,ar.mydate
-						     FROM bill_patient a left join
-						     (SELECT SUM(dp_reversed) as ar,bpid,gaaid FROM gl_ar_ap_jo group by bpid,gaaid) ap on (a.bpid=ap.bpid)
-						      LEFT JOIN gl_ap_ar ar ON (ap.gaaid = ar.gaaid)
+						     select a.bpid,COALESCE((a.total_amount + a.total_discount),0) as tot_bill,coalesce(bp.bill,0) as bill,
+					  	   coalesce (ap.ar,0) as ar,ap.mydate
+						     FROM bill_patient a 
+								 left join (SELECT SUM(CASE WHEN COALESCE(pembulatan_akhir,0) > 0 THEN amount - COALESCE(pembulatan_akhir,0) WHEN COALESCE(pembulatan_akhir,0) < 0 THEN amount + (COALESCE(pembulatan_akhir,0) * -1) ELSE amount END ) as bill, bpid 
+FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.bpid=bp.bpid) 
+									left join (SELECT SUM(a.dp_reversed+COALESCE(a.diskon_amount,0)) as ar,MAX(b.mydate) as mydate,a.bpid FROM gl_ar_ap_jo a JOIN gl_ap_ar b ON(a.gaaid = b.gaaid) group by a.bpid) ap on (a.bpid=ap.bpid)
 						  ) mybill on (a.bpid=mybill.bpid)
               INNER JOIN regpatient b ON b.regpid = a.regpid
               LEFT JOIN person c ON b.pid = c.pid
@@ -25537,7 +25539,7 @@ Order by s.nama_supp
 								GROUP BY i.regpid
 							) x ON (b.regpid = x.regpid)
               WHERE a.cost_jp <> 0 AND b.ifirm_id IS NOT NULL AND DATE(x.paydate) BETWEEN DATE('$tgl1') AND DATE('$tgl2') $addSQL
-							AND COALESCE(mybill.ar,0) = COALESCE(mybill.tot_bill,0)
+							AND (COALESCE(mybill.ar,0) + COALESCE(mybill.bill,0)) = COALESCE(mybill.tot_bill,0)
 							AND COALESCE(mybill.ar,0) <> 0
               ORDER BY DATE(d.bill_date) DESC, DATE(a.input_date) DESC, nama_pasien, a.description";
       $rs = $base->dbQuery($sql);
@@ -28679,7 +28681,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_save_ap($base)/*{{{*/
   {
-		// if($this->S['userdata']->pid==1) $base->db->debug = true;
+		//if($this->S['userdata']->pid==1) $base->db->debug = true;
   
     $tgl_ap = $this->get_var('tgl_ap');
     $coid = $this->get_var('coid');
@@ -28862,13 +28864,13 @@ if ($gaaid <> 0 && $mystatus =='4'){
                                    MAX(CASE WHEN gttid_type=20 THEN '' ELSE a.other_code END) AS no_faktur,
                                    format_id_date(MAX(CASE WHEN a.gttid_type=20 THEN '1970-01-01'::DATE ELSE a.trans_date END)) AS tgl,
                                    SUM(debet-credit) AS dc, SUM(debet_curr-credit_curr) AS dc_cur, 
-                                   SUM(CASE WHEN a.gttid_type=20 THEN 0 ELSE a.vol END) vol
+                                   SUM(CASE WHEN a.gttid_type=20 THEN 0 ELSE a.vol END) vol,a.reff_code
                             FROM gl_transdetail a, mst_barang b
                             WHERE reff_date IS NULL
                             AND coaid=$coaid_retur AND coid={$coid}
                             AND a.kode_brg=b.kode_brg AND a.gltdid IN ($id_retur[$key])
                             GROUP BY 
-                                    b.nama_brg,b.kode_satuan,a.kode_brg, retid
+                                    b.nama_brg,b.kode_satuan,a.kode_brg, retid,a.reff_code
                             HAVING SUM(debet-credit) > 0 
                             ORDER BY a.kode_brg,b.nama_brg,b.kode_satuan";
 
@@ -28879,7 +28881,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
                    if(!$ok) break;
 
                    $ok = $base->dbQuery("INSERT INTO gl_transdetail (GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, VOL, KODE_BRG, COID, GTTID, GTTID_TYPE, KODE_SATUAN, OTHER_DATE, OTHER_CODE, REFF_CODE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT , curr_rate, REFF_ID) VALUES 
-                     (currval('gl_trans_gltid_seq'), $coaid_retur, ".$rsr->fields['dc_cur'].", 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." RETUR',$user_id, $user_id, '$tgl_ap', ".$rsr->fields['vol'].", '".$rsr->fields['kode_brg']."', $coid, 6, 20, '".$rsr->fields['kode_satuan']."', '$duedate', '$invoice[$key]', '', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]' ,$curr_rate, ".$rsr->fields['retid'].")");
+                     (currval('gl_trans_gltid_seq'), $coaid_retur, ".$rsr->fields['dc_cur'].", 'A/P Purchasing SUPP.INV#".$invoice[$key]." F.PAJAK#".$faktur_pajak[$key]." RETUR - ".$rsr->fields['reff_code']."',$user_id, $user_id, '$tgl_ap', ".$rsr->fields['vol'].", '".$rsr->fields['kode_brg']."', $coid, 6, 20, '".$rsr->fields['kode_satuan']."', '$duedate', '$invoice[$key]', '', $ppn_rp[$key], $gcid, 'f', '$faktur_pajak[$key]' ,$curr_rate, ".$rsr->fields['retid'].")");
 
                    $total_ori += $rsr->fields['dc'];
 

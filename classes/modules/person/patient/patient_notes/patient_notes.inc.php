@@ -346,7 +346,7 @@ LEFT JOIN person m ON (k.pid = m.pid)
 									get_doctor_name(c.doctor_id) as dokter,e.pid,c.no_reg,a.kode_trans,DATE(a.tanggal) as tglorder,c.current_dept_nr,f.ifirm_name,
 								  b.nama_barang,g.selling as harga,a.kode_trans as order,AGE(DATE(now()), e.date_birth) as umur ,b.kode_brg,b.kode_trans_d
 									FROM transaksi_daily a 
-									JOIN transaksi_daily_d b ON (a.kode_trans = b.kode_trans)
+									LEFT JOIN transaksi_daily_d b ON (a.kode_trans = b.kode_trans)
 									JOIN regpatient c ON (a.noreg = c.regpid)
 									JOIN department d ON (c.current_dept_nr = d.did)
 									JOIN person e ON (c.pid = e.pid)
@@ -705,7 +705,7 @@ LEFT JOIN person m ON (k.pid = m.pid)
   function sub_printAskepForm (&$base) /*{{{*/
   {
     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-    $tpl = $base->_get_tpl('esign/printAskepForm.html');
+    $tpl = $base->_get_tpl('e_sign/printAskepForm.html');
 
     loadClass('dateparse');
     $dp = New DateParse;

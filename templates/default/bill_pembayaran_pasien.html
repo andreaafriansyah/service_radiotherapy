@@ -1,22 +1,38 @@
 <!-- start bill_pembayaran_pasien -->
 <script type="text/javascript">
 function set_val(id){
-
 	var datasplit = id.split("_");
-	var bpid   = datasplit[2];
-	var pid    = datasplit[1];
-	var regpid = datasplit[0];
-
-       //window.open('?mod=cancel_payment&regpid='+regpid+'&pid='+pid+'&bpid='+bpid+'&{sid}','kwitansi','height=220,width=770,scrollbars=yes');
-	NewWindow('?mod=cancel_payment&regpid='+regpid+'&pid='+pid+'&bpid='+bpid+'&{sid}','kwitansi',700,220,'yes');
+	let autgid = datasplit[0];
+	if (autgid == 96) {
+		var pay_date = datasplit[4];
+		var bpid   = datasplit[3];
+		var pid    = datasplit[2];
+		var regpid = datasplit[1];
+		NewWindow('?mod=kasir_edit_cc&regpid='+regpid+'&pid='+pid+'&bpid='+bpid+'&pay_date='+pay_date+'&print=no&{SID}','edit_cc',900,600,'yes');
+	} else  {
+		var bpid   = datasplit[3];
+		var pid    = datasplit[2];
+		var regpid = datasplit[1];
+		//window.open('?mod=cancel_payment&regpid='+regpid+'&pid='+pid+'&bpid='+bpid+'&{sid}','kwitansi','height=220,width=770,scrollbars=yes');
+		NewWindow('?mod=cancel_payment&regpid='+regpid+'&pid='+pid+'&bpid='+bpid+'&{sid}','kwitansi',700,220,'yes');
+	}
 }
 
-function otorisasi(id){
+function otorisasi(id, autgid = 1){
 	var datasplit = id.split("_");
-	var bpid   = datasplit[2];
-	var pid    = datasplit[1];
-	var regpid = datasplit[0];
-	NewWindow("?mod=authentifikasi&mode=admin&autgid=1&id="+id+"&description=cancelpayment_regpid"+regpid+"_pid"+pid+"_bpid"+bpid+"&{sid}", "ganti_status", 600, 500, "no");
+	id = autgid+'_'+id;
+	if (autgid == 96) {
+		var pay_date = datasplit[3];
+		var bpid   = datasplit[2];
+		var pid    = datasplit[1];
+		var regpid = datasplit[0];
+    NewWindow("?mod=authentifikasi&mode=admin&autgid=96&id="+id+"&description=edit_info_cc"+pid+"_regpid"+regpid+"_bpid"+bpid+"_pay_date"+pay_date+"&{SID}", "editcc", 600, 500, "no");
+	} else  {
+		var bpid   = datasplit[2];
+		var pid    = datasplit[1];
+		var regpid = datasplit[0];
+		NewWindow("?mod=authentifikasi&mode=admin&autgid=1&id="+id+"&description=cancelpayment_regpid"+regpid+"_pid"+pid+"_bpid"+bpid+"&{sid}", "ganti_status", 600, 500, "no");
+	}
 	return false;
 }
 </script>
@@ -182,7 +198,7 @@ function otorisasi(id){
 
         <input class="btn btn-small btn-default" style="display: {DISP_IZIN_PULANG}" onClick="NewWindow('?mod=kasir_preview_kwitansi&inap=1&regpid={REGPID}&pid={PID}&bpid={BPID}&pay_date={{PAY_DATE}}&print=no&language=id&{SID}','kwitansi',900,600,'yes');return false;" name="preview_payment" type="button" value="Kwitansi Rawat Inap" {disabled_receipt}>
 
-				<input class="btn btn-small btn-default" onClick="NewWindow('?mod=kasir_edit_cc&regpid={REGPID}&pid={PID}&bpid={BPID}&pay_date={{PAY_DATE}}&print=no&{SID}','edit_cc',900,600,'yes');return false;" name="editcc" id="editcc" type="button"  value="{editcc}">
+				<input class="btn btn-small btn-default" onClick="otorisasi('{REGPID}_{PID}_{BPID}_{{PAY_DATE}}', 96);return false;" name="editcc" id="editcc" type="button"  value="{editcc}">
 				{TUNDA}
 	    	</td>
 	    </tr>  
