@@ -30,8 +30,11 @@
 	    $idorder = $this->get_var('idorder');
       if($mdl=='lab') {
 	  $tpl = $base->_get_tpl('modules/patient/medical_support/print_lab_result.html');
-      }
-      else{
+      } else if( $mdl == 'rdt') {
+      	 $cek_echo = $base->dbGetone("SELECT rtsid FROM radio_therapy_order WHERE rtomid = ".$idorder);
+           $tpl = $base->_get_tpl('modules/patient/medical_support/print_rdt_result.html');
+
+      }else{
 	      $cek_echo = $base->dbGetone("SELECT rsid FROM radiologi_order WHERE romid = ".$idorder);
       	$rsid_echo = $base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'rsid_echo'");
 
@@ -67,7 +70,7 @@
       $vfax=  $base->dbGetOne("select data from configs where confname='company_fax'");
 
       // header
-      if($mdl=='lab')
+      if($mdl=='lab') {
         $sql = "SELECT c.name_real, (CASE WHEN b.pid=0 THEN (CASE WHEN b.sex_bebas='m' THEN 'Laki-laki' ELSE 'Perempuan' END) ELSE (CASE WHEN c.sex='m' THEN 'Laki-laki' ELSE 'Perempuan' END) END) as gender, 
                       b.pid, b.no_reg, d.name_formal, (COALESCE(e.class_name,'') || ' - ' || COALESCE(e.room_prefix,'') || ' - ' || COALESCE(e.bed_prefix::VARCHAR,'')) as class_name,
                       f.ifirm_name, b.is_inpatient, d.dept_code, b.referrer_dr, b.referrer_internal_dr, a.doctor_id,
@@ -83,7 +86,27 @@
                       LEFT JOIN vhotel_allbed e ON e.hbid=b.current_bed_nr
                       LEFT JOIN insurance_firm f ON f.ifirm_id=b.ifirm_id, person c, department d 
                 WHERE a.regpid=b.regpid AND b.pid=c.pid AND b.current_dept_nr=d.did AND a.locid={$idorder}";
-      else
+      } else if($mdl == 'rdt') {
+      	 $sql = "SELECT c.name_real, a.rtomid as no_order,
+                      (CASE WHEN b.pid=0 THEN 
+                        AGE(cast(cast(b.lahir_bebas as text) as timestamp))                        
+                      ELSE 
+                        AGE(cast(cast(c.date_birth as text) as timestamp))
+                      END) as umur, a.tgl_order as tgl_periksa, a.no_scan,
+                      d.name_formal, a.perujuk_id as doctor_id, d.dept_code, 
+                      b.referrer_internal_dr, b.referrer_dr, 
+                      (CASE WHEN b.pid=0 THEN (CASE WHEN b.sex_bebas='m' THEN 'Laki-laki' ELSE 'Perempuan' END) ELSE (CASE WHEN c.sex='m' THEN 'Laki-laki' ELSE 'Perempuan' END) END) as gender, 
+                      b.pid, b.no_reg, d.name_formal, (COALESCE(e.class_name,'') || ' - ' || COALESCE(e.room_prefix,'') || ' - ' || COALESCE(e.bed_prefix::VARCHAR,'')) as class_name,
+                      f.ifirm_name, b.is_inpatient, d.dept_code, b.referrer_dr, b.referrer_internal_dr,                      
+                      b.alamat_bebas, c.addr_str, 
+                      (CASE WHEN b.pid=0 THEN b.kabupaten_bebas ELSE c.kabupaten END) as kota, c.addr_province,
+                      a.tester_id, b.regpid, b.no_reg as regnum,a.hasil,a.tipe_echo
+                FROM radio_therapy_order_mst a, regpatient b 
+                      LEFT JOIN vhotel_allbed e ON e.hbid=b.current_bed_nr
+                      LEFT JOIN insurance_firm f ON f.ifirm_id=b.ifirm_id, person c, department d 
+		WHERE a.regpid=b.regpid AND b.pid=c.pid AND b.current_dept_nr=d.did AND a.rtomid={$idorder}";
+
+      }else {
         $sql = "SELECT c.name_real, a.romid as no_order,
                       (CASE WHEN b.pid=0 THEN 
                         AGE(cast(cast(b.lahir_bebas as text) as timestamp))                        
@@ -101,7 +124,8 @@
                 FROM radiologi_order_mst a, regpatient b 
                       LEFT JOIN vhotel_allbed e ON e.hbid=b.current_bed_nr
                       LEFT JOIN insurance_firm f ON f.ifirm_id=b.ifirm_id, person c, department d 
-                WHERE a.regpid=b.regpid AND b.pid=c.pid AND b.current_dept_nr=d.did AND a.romid={$idorder}";
+		WHERE a.regpid=b.regpid AND b.pid=c.pid AND b.current_dept_nr=d.did AND a.romid={$idorder}";
+	}
       $rs = $base->dbquery($sql);
 
       if($rs->fields['is_inpatient']=='t')
@@ -2546,6 +2570,7 @@ while(!$rs->EOF)
         }
 
     }
+    
     function sub_apiCekOrderRad($base) {      
       $pid = $this->get_var('pid');
       $rsid_arr = $this->get_var('rsids');
@@ -2563,6 +2588,62 @@ while(!$rs->EOF)
         }
 
     }
+
+    function sub_apiCekOrderRdt($base) {      
+      $pid = $this->get_var('pid');
+      $rsid_arr = $this->get_var('rsids');
+
+      foreach( $rsid_arr as $k=>$v )
+        { 
+          $janis_periksa = $base->dbgetone("select jenis_periksa from radio_therapy_setup where rtsid = $v");
+          #cek tindakan sebelumnya
+	        $cek_order = $base->dbgetone("select a.regpid from radio_therapy_order a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.rtsid = $v AND date(a.create_time) = date(now())");
+          if($cek_order != ''){
+                        die(json_encode(array('success'=>false, 'msg'=>'Tindakan : '.$janis_periksa.' Sudah Diorder !!','regpid'=>$cek_order)));
+          }else{
+            die(json_encode(array('success'=>true)));
+          }
+        }
+
+    }
+
+    function sub_apiCekOrderPaket($base) {      
+      $pid = $this->get_var('pid');
+      $add_prid = $this->get_var('add_prid');
+
+      if( $add_prid != '' )
+        { 
+          $janis_paket = $base->dbgetone("select paket_nama from paket_rawat where prid = $add_prid");
+          #cek tindakan sebelumnya
+	        $cek_order = $base->dbgetone("select a.regpid from paket_pasien  a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.prid = $add_prid");
+          if($cek_order != ''){
+                        die(json_encode(array('success'=>false, 'msg'=>'Tindakan : '.$janis_paket.' Sudah Diorder !!','regpid'=>$cek_order)));
+          }else{
+            die(json_encode(array('success'=>true)));
+          }
+        }
+
+    }
+
+    function sub_apiCekOrderRadiologi($base) {      
+      $pid = $this->get_var('pid');
+      $rsid_arr = $this->get_var('rsids');
+
+      foreach( $rsid_arr as $k=>$v )
+        { 
+          $janis_periksa = $base->dbgetone("select jenis_periksa from radiologi_setup where rsid = $v");
+          #cek tindakan sebelumnya
+	        $cek_order = $base->dbgetone("select a.regpid from radiologi_order a, regpatient c  where a.regpid = c.regpid AND c.pid = $pid AND a.rsid = $v AND date(a.create_time) = date(now())");
+          if($cek_order != ''){
+                        die(json_encode(array('success'=>false, 'msg'=>'Tindakan : '.$janis_periksa.' Sudah Diorder !!','regpid'=>$cek_order)));
+          }else{
+            die(json_encode(array('success'=>true)));
+          }
+        }
+
+    }
+
+
     function sub_apiCekOrderHemo($base) {      
       $pid = $this->get_var('pid');
       $ptiid_arr = $this->get_var('ptiid');

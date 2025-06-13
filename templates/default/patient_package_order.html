@@ -50,6 +50,9 @@ function pilih_item()
         var cito        = false;
 
         //item_name = item_name+' [PAKET]';
+        
+        console.log('bphid: ', bphid);
+       // return false
 
         if(parseInt(jml_order) > 0)
         {
@@ -68,6 +71,11 @@ function pilih_item()
                 cito = true;
             }
             else if(bphid=='5') // rad
+            {
+                var listProcedure = window.opener.jQuery('#radSelectedProcedures tbody');
+                cito = true;
+            }
+            else if(bphid=='53') // rdt
             {
                 var listProcedure = window.opener.jQuery('#radSelectedProcedures tbody');
                 cito = true;
@@ -155,10 +163,14 @@ function pilih_item()
                 );*/
             }
 
-            if(med_order.indexOf(bphid) != -1)
-                window.opener.insertProcedure(item_id, item_name, listProcedure, cito, 0, jml_order, false, ppid);
-            else if(bphid == '10')
+           
+            if(med_order.indexOf(bphid) != -1){           
+                    window.opener.insertProcedure(item_id, item_name, listProcedure, cito, 0, jml_order, false, ppid);                
+            }else if(bphid == '10'){
                 window.opener.insertProcedure(item_id, item_name, listProcedure, ppid);
+            }else if(bphid == '53'){           
+                window.opener.insertProcedureRDT(item_id, item_name, listProcedure, ppid);
+            }
         }
 	}
 

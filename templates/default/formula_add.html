@@ -126,12 +126,27 @@
 
     $(document).ready(function()
     {
-        $("#cari_param").autocomplete("?mod=formula_nh&cmd=searchLim",
+
+        var tipe = document.getElementById('tipe').value;
+
+        if(tipe == 'rdt')
         {
-            minChars: 2,
-            width: 350,
-            mustMatch: true
-        });
+            $("#cari_param").autocomplete("?mod=formula_nh&cmd=searchRDT&tipe=rdt",
+            {
+                minChars: 2,
+                width: 350,
+                mustMatch: true
+            });
+        }
+        else
+        {
+            $("#cari_param").autocomplete("?mod=formula_nh&cmd=searchLim",
+            {
+                minChars: 2,
+                width: 350,
+                mustMatch: true
+            });
+        }
     });
 
     $("#cari_param").result(function(event, data, formatted)

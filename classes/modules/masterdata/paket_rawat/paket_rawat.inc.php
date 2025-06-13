@@ -42,6 +42,7 @@ class paket_rawat extends masterdata
 
 	function sub_daftar_paket_rawat($base)/*{{{*/
 	{
+		if($_SESSION['userdata']->pid==1) $base->db->debug=true;
 		$dp = new dateparse;
 		$row = $this->get_var('row');
 		$sub_paket = $this->get_var('sub_paket','f');
@@ -196,6 +197,8 @@ class paket_rawat extends masterdata
 			$is_sub_paket_f = ($rs->fields['is_sub_paket']=='f')?'Checked':'';
 			$is_paket_kunjungan_t = ($rs->fields['is_paket_kunjungan']=='t')?'Checked':'';
 			$is_paket_kunjungan_f = ($rs->fields['is_paket_kunjungan']=='f' || $rs->fields['is_paket_kunjungan']=='')?'Checked':'';
+			$is_paket_radiotherapy_t = ($rs->fields['is_paket_radiotherapy']=='t')?'Checked':'';
+			$is_paket_radiotherapy_f = ($rs->fields['is_paket_radiotherapy']=='f' || $rs->fields['is_paket_radiotherapy']=='')?'Checked':'';
 			
 			$coaid = $rs->fields['coaid'];
 			$coaid_out = $rs->fields['coaid_out'];
@@ -228,6 +231,8 @@ class paket_rawat extends masterdata
 				'IS_PAKET_KUNJUNGAN_F'	=> $is_paket_kunjungan_f,
 				'DISPJMLKUNJUNGAN'		=> ($rs->fields['is_paket_kunjungan']=='t') ? '' : 'style="display:none;"',
 				'JUMLAHPAKETKUNJUNGAN'	=> $rs->fields['jumlah_paket_kunjungan'],
+				'IS_PAKET_RADIOTHERAPY_T'	=> $is_paket_radiotherapy_t,
+				'IS_PAKET_RADIOTHERAPY_F'	=> $is_paket_radiotherapy_f,				
 				'CMBPERIODE'			=> $cmb_periode,
 				));
 		}
@@ -255,7 +260,9 @@ class paket_rawat extends masterdata
 				'IS_PAKET_KUNJUNGAN_T'	=> '',
 				'IS_PAKET_KUNJUNGAN_F'	=> 'checked',
 				'JUMLAHPAKETKUNJUNGAN'	=> '',
-				'DISPJMLKUNJUNGAN'		=> 'style="display:none;"',
+				'DISPJMLKUNJUNGAN'		=> '',
+				'IS_PAKET_RADIOTHERAPY_T'	=> '',
+				'IS_PAKET_RADIOTHERAPY_F'	=> '',				
 				'CMBPERIODE'			=> $cmb_periode,
 			));
 		}
@@ -328,6 +335,8 @@ class paket_rawat extends masterdata
 		$is_paket_kunjungan			= $this->get_var('is_paket_kunjungan');
 		$jumlah_paket_kunjungan		= $this->get_var('jumlah_paket_kunjungan');
 
+		$is_paket_radiotherapy			= $this->get_var('is_paket_radiotherapy');
+
 		if($is_paket_kunjungan=='f') $jumlah_paket_kunjungan = 'NULL';
 
 		if($act=='add')  // aksi untuk menambah
@@ -337,12 +346,14 @@ class paket_rawat extends masterdata
 												is_sub_paket,is_umum,is_askes,create_id,create_time,
 												modify_id,modify_time,note,
 												coaid,coaid_out, period_from, period_to,lama_rawat,
-												is_paket_kunjungan, jumlah_paket_kunjungan, periode_id,coaid_doctor,coaid_doctor_out) 
+												is_paket_kunjungan, jumlah_paket_kunjungan, periode_id,coaid_doctor,coaid_doctor_out
+												, is_paket_radiotherapy) 
 										values(".$prid.",'".$paket_name."','".$paket_name_bill."','".$is_show_detail."',
 												'".$is_sub_paket."','".$umum."','".(($umum=='t') ? 'f' : 't' )."',".$_SESSION['userdata']->pid.",now(),
 												".$_SESSION['userdata']->pid.",now(),'".$note."',
 												".$coaid.",".$coaid_out.", '".$period_from."', '".$period_to."',".$lama_rawat.",
-												'".$is_paket_kunjungan."',".$jumlah_paket_kunjungan.", ".$periode_id.",".$coaid_doctor.",".$coaid_doctor_out.")";
+												'".$is_paket_kunjungan."',".$jumlah_paket_kunjungan.", ".$periode_id.",".$coaid_doctor.",".$coaid_doctor_out."
+												, '".$is_paket_radiotherapy."')";
 		}
 		elseif($act=='edit') // aksi untuk mengubah
 		{
@@ -366,7 +377,8 @@ class paket_rawat extends masterdata
 							jumlah_paket_kunjungan	= ".$jumlah_paket_kunjungan.",
 							periode_id = ".$periode_id.",
 							coaid_doctor = ".$coaid_doctor.",
-							coaid_doctor_out = ".$coaid_doctor_out."
+							coaid_doctor_out = ".$coaid_doctor_out.",
+							is_paket_radiotherapy = '".$is_paket_radiotherapy."'
 						WHERE prid = ".$prid;
 		}			
 		elseif($act=='delete') // aksi untuk menghapus
@@ -757,7 +769,7 @@ class paket_rawat extends masterdata
   {   
     //if($this->S['userdata']->pid==1) $base->db->debug = true;
 
-  	$no_ttid = array(1,2,4,5,7,7.1,8,14.3,14.4,16,24,43); // yang tidak membutuhkan tipe tarif
+  	$no_ttid = array(1,2,4,5,7,7.1,8,14.3,14.4,16,24,43, 53); // yang tidak membutuhkan tipe tarif
 
     $tpl = $base->_get_tpl("paket_rawat_detail.html");
     $tpl2 =& $tpl->defineDynamicBlock("row");
@@ -877,7 +889,7 @@ class paket_rawat extends masterdata
       $sql = "SELECT aa.bphid 
 	  			FROM (select b.bphid::numeric as bphid, no_urut
 					  from bill_patient_header b
-					  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24)
+					  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24, 53)
 					  -- untuk kamar bayi
 					  UNION 
 					  select 7.1 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid =7) as no_urut 
@@ -991,7 +1003,7 @@ class paket_rawat extends masterdata
 			   a.cost_jp
           from (  select b.bphid::numeric as bphid, no_urut
 				  from bill_patient_header b
-				  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24)
+				  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24, 53)
 				  -- untuk kamar bayi
 				  UNION 
 				  select 7.1 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid =7) as no_urut 
@@ -1016,7 +1028,7 @@ class paket_rawat extends masterdata
 				  UNION
 				  select 14.4 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid =14) as no_urut
 				 ) b left join paket_rawat_detail a on a.bphid = b.bphid and a.prid = ".$sql_prid." and a.hcid = ".$sql_hcid." and a.fgid = ".$sql_fgid."
-          where b.bphid IN(1,2,3,4,5,7,7.1,8,9,10,10.1,10.2,10.3,10.4,11,11.1,12,14,14.1,14.2,14.3,14.4, 16, 43, 42, 48, 24)
+          where b.bphid IN(1,2,3,4,5,7,7.1,8,9,10,10.1,10.2,10.3,10.4,11,11.1,12,14,14.1,14.2,14.3,14.4, 16, 43, 42, 48, 24, 53)
           order by b.no_urut, b.bphid,a.item_text"; 
       $rs = $base->dbquery($sql);
       
@@ -1314,7 +1326,7 @@ class paket_rawat extends masterdata
 
 	// tarif real detail paket
 	function _tarif_real_detail($base, $bphid, $base_id, $fgid, $hcid, $ttid, $periode_id) /*{{{*/
-	{	
+	{
         // cek tarif normal			
         if($bphid==1)
 			$sql_cek = "SELECT 0 as cost_dr, tarif as sales_rs, 0 as cost_jp
@@ -1354,7 +1366,16 @@ class paket_rawat extends masterdata
 								periode_id <= '".$periode_id."' AND is_active ='t' AND tarif_khusus > 0 
 						ORDER BY periode_start DESC 
 						LIMIT 1";
-          //$sql_cek = "SELECT cost_dr, sales_rs FROM radiologi_tarif WHERE rsid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid;
+		
+	        if($bphid==53)
+			$sql_cek = "SELECT cost_dr ,sales_rs, cost_jp
+						FROM radio_therapy_tarif 
+						WHERE rtsid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid." AND 
+								periode_id <= '".$periode_id."' AND tarif_khusus > 0 
+						ORDER BY periode_start DESC 
+						LIMIT 1";
+		
+		//$sql_cek = "SELECT cost_dr, sales_rs FROM radiologi_tarif WHERE rsid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid;
         if($bphid==7)
 			$sql_cek = "SELECT 0 AS cost_dr, tarif AS sales_rs, cost_jp
 						FROM hotel_tarif 
@@ -1821,6 +1842,13 @@ class paket_rawat extends masterdata
 												periode_start <= now() AND is_active ='t' AND tarif_khusus > 0 
 										ORDER BY periode_start DESC 
 										LIMIT 1";
+						  if($k==53)
+                                                        $sql_cek = "SELECT cost_dr
+                                                                                FROM radio_therapy_tarif
+                                                                                WHERE rsid = ".$zz['item_id']." AND hcid = ".$hcid." AND fgid = ".$fgid." AND
+                                                                                                periode_start <= now() AND tarif_khusus > 0
+                                                                                ORDER BY periode_start DESC
+                                                                                LIMIT 1";
 						if($k==8)
 							$sql_cek = "SELECT tarif_khusus 
 										FROM doctor_tarif_visite 
@@ -2311,7 +2339,7 @@ class paket_rawat extends masterdata
 	// form menampilkan detail
 	function sub_paket_add_detail ($base)
 	{
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('paket_select_lab.html');
 
@@ -2453,6 +2481,30 @@ class paket_rawat extends masterdata
 			$sql = "SELECT a.rsid, a.jenis_periksa, b.rad_group_name
 					FROM radiologi_setup a, radiologi_group b
 					WHERE a.rgrid = b.rgrid AND (1 = 1 ".$sqlcari." ".$sql_or.")
+					ORDER BY b.rad_group_name, TRIM(a.jenis_periksa)";
+			$is_group = true;
+		}
+
+		if ($bphid == 53)
+		{
+			$sub_name = $base->getLang('Radiotherapy Group');
+			$disp_sub = '';
+			$rtgrid = $this->get_var('rtgrid');
+
+			$sqlcmbsub = "SELECT DISTINCT b.rad_group_name, b.rtgrid
+						  FROM radio_therapy_setup a, radio_therapy_group b
+						  WHERE a.rtgrid = b.rtgrid
+						  ORDER BY b.rad_group_name";
+			$rs_cb = $base->dbQuery($sqlcmbsub);
+			$cmbsub = $rs_cb->GetMenu2('rtgrid', $rtgrid, true, false, 0, 'class="textbox" id="rtgrid"');
+
+			if ($rtgrid != '') $sqlcari .= " AND b.rtgrid = ".$rtgrid;
+			if ($cari != '') $sqlcari .= " AND LOWER(a.jenis_periksa) LIKE '%".strtolower($cari)."%'";
+			if ($rtgrid != '' || $cari != '') $sql_or = " OR a.rtsid IN (".$selected_id.")";
+
+			$sql = "SELECT a.rtsid, a.jenis_periksa, b.rad_group_name
+					FROM radio_therapy_setup a, radio_therapy_group b
+					WHERE a.rtgrid = b.rtgrid AND (1 = 1 ".$sqlcari." ".$sql_or.")
 					ORDER BY b.rad_group_name, TRIM(a.jenis_periksa)";
 			$is_group = true;
 		}
@@ -3027,7 +3079,8 @@ class paket_rawat extends masterdata
 		$sales_rs = $this->get_var('sales_rs');		
 		
 		$cost_drTot = $this->get_var('cost_drTot');		
-		$sales_rsTot = $this->get_var('sales_rsTot');	
+		$sales_rsTot = $this->get_var('sales_rsTot');
+		$cost_jpTot = $this->get_var('cost_jpTot');
 								
 		//transaction
 		$base->db->beginTrans();
@@ -3103,7 +3156,7 @@ class paket_rawat extends masterdata
 		}
 		
 		// update tarif paket				
-		$tarif = $cost_drTot + $sales_rsTot;
+		$tarif = $cost_drTot + $sales_rsTot + $cost_jpTot;
 		
 		$ptaid = $base->dbgetone("SELECT ptaid FROM paket_tarif WHERE fgid = ".$fgid." AND hcid = ".$hcid." AND prid = ".$prid);
 		

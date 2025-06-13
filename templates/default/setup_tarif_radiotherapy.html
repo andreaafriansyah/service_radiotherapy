@@ -1,0 +1,108 @@
+<!-- start setup_tarif_rad.html -->
+<script type="text/javascript">
+function cek_upload(obj){
+	var file = $('#file').val();
+	if(file==''){
+		document.fupload.file.focus();
+		document.fupload.file.style.backgroundColor = "#f5deb3";
+		alert('File belum dipilih!');
+		return false;
+	}else{
+		obj.value = 'Please wait...';
+		obj.disabled = true;
+		fupload.submit();
+	}
+}
+
+</script>
+<div class="general-container">
+    
+    <div style="overflow: hidden;">
+        <div style="float: left; width: 50%;">
+            <form class="forms" method="post" action="?mod=upload_tarif_radiotherapy&mode=download&{SID}" style="margin: 5px;">
+                <header>Download Tarif Radioterapi</header>
+                <div class="padding-10 form-bg">
+                    <fieldset>
+                        <div>
+                            <label>{Periode}</label>
+                            {CMBPERIODE}
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>{Company Type}</label>
+                            {CTIPE}
+                        </div>
+                    </fieldset>
+                </div>
+                <footer>
+                    <input class="btn btn-small btn-primary" type=submit value="Unduh CSV">
+                </footer>
+                <header style="border-top: 1px solid #CCC;">KETERANGAN</header>
+                <table width="100%" class="typ2">
+                    <tr>
+                    <td width="5%">1</td>
+                    <td>Kosongkan kolom <font color="#FF0000"><strong>ID</strong></font>, jika ingin menambah Tindakan Radiotherapy baru</td>
+                    </tr>
+                    <tr>
+                    <td>2</td>
+                    <td>Ganti teks pada kolom <font color="blue"><strong>NAME</strong></font> dengan teks <font color="#FF0000"><strong>HAPUS</strong></font>, untuk me-<font color="blue"><strong>NON-AKTIF</strong></font>-kan data (kolom <font color="#FF0000"><strong>ID</strong></font> jangan dihapus)</td>
+                    </tr>
+                    <tr>
+                    <td>3</td>
+                    <td>Kolom <font color="#FF0000"><strong>TOTAL</strong></font> = DR + RS + JP + BAHP + OTHER</td>
+                    </tr>
+                    <tr>
+                    <td>4</td>
+                    <td>Kolom <font color="blue"><strong>KSO</strong></font> berdiri sendiri tidak menambah <font color="#FF0000"><strong>TOTAL</strong></font></td>
+                    </tr>
+                    <tr>
+                    <td>5</td>
+                    <td>Untuk kolom <font color="#FF0000"><strong>GROUP</strong></font> lihat list <font color="blue"><strong>RAD GROUP</strong></font> di bawah</td>
+                    </tr>
+                    <tr>
+                    <td>6</td>
+                    <td>Jika <font color="#FF0000"><strong>GROUP</strong></font> belum ada di list, isi kolom <font color="#FF0000"><strong>GROUP</strong></font> dengan data baru maka akan otomatis ditambahkan dalam list group Radioterapi</td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+        <div style="float: left; width: 50%;">
+            <form class="forms" method="post" name="fupload" id="fupload" action="?mod=upload_tarif_radiotherapy&mode=upload&{SID}" enctype="multipart/form-data" style="margin: 5px;">
+                <header>Upload Tarif</header>
+                <div class="padding-10 form-bg file-input">
+                    <fieldset>
+                        <div>
+                            <label>{Periode}</label>
+                            {CMBPERIODEUPLOAD}
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <label>CSV</label>
+                            <input type="file" id="file" name="file">
+                        </div>
+                    </fieldset>
+                </div>
+                <footer>
+                    <input class="btn btn-small btn-primary" type=button value="Unggah CSV" onclick="cek_upload(this);">
+                </footer>
+                <header style="border-top: 1px solid #CCC;">RADIOTERAPI GROUP</header>
+                <table width="100%" class="typ2">
+                    <tr>
+                        <th width="15">No</th>
+                        <th>Radioterapi Group</th>
+                    </tr>
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <tr>
+                        <td align="right"  style="font-size:11px">{no}</td>
+                        <td align="left"   style="font-size:11px">{rad_group_name}</td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                </table>
+            </form>
+        </div>
+    </div>
+
+</div>
+<!-- end setup_tarif_rad.html -->

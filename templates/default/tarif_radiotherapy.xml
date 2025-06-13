@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<layout>
+<top>
+<part type="graphical" name="user" sub="auth" />
+<part type="graphical" name="masterdata" sub="view_module_name" />
+<part type="graphical" name="radiotherapy" sub="menu_radio_therapy" />
+</top>
+<mid><part type="graphical" name="radiotherapy.radio_therapy_tarif_upload" sub="controller" /></mid>
+<low><part type="graphical" name="blank" sub="blank" /></low>
+</layout>
