@@ -1567,7 +1567,7 @@
 
 	function sub_esign_request_detail ($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$dp = new dateparse;
 		$tpl = $base->_get_tpl('e_sign/esign_request_detail.html');
 		$erid = $this->get_var('erid', '', 'int');
@@ -1653,7 +1653,7 @@
 
 	function sub_send_otp_to_user ($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$erid = $this->get_var('erid', '', 'int');
 		$order_id_arr = $this->get_var('order_id_arr', array(), 'txt');
 		$esign_name = $this->get_var('esign_name', '', '');

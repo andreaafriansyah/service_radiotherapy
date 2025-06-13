@@ -120,7 +120,7 @@ class downpayment extends kasir
 	  /** list down payment */
   function sub_down_payment($base)/*{{{*/
   {
-    //$base->db->debug = true;
+    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $d = new dateparse;
     $tpl = $base->_get_tpl('bill_dp_pasien.html');
     $tpl->defineDynamicBlock('row');
@@ -273,7 +273,7 @@ class downpayment extends kasir
 		
 		// $sqlTransfer = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE default_account IN ('B_ASSET_ACCT', 'DISCOUNT_PATIENT')";
 		$coaid_transfer = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'coaid_default_transfer_masuk_dp'") ?: 0;
-		$sqlTransfer = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coaid = {$coaid_transfer}";
+		$sqlTransfer = "SELECT coacode || ' - ' || coaname, coaid FROM gl_coa WHERE coaid IN ({$coaid_transfer})";
 		//$sq_coa = "SELECT coacode||' '||coaname, coaid FROM gl_coa WHERE coaid=4911";
 
 		$rsTransfer = $base->dbquery($sqlTransfer);

@@ -1,0 +1,68 @@
+  <table width="100%" class="typ1 strp">
+    <thead>
+  <tr>
+  <th width="2%">No</th>
+  <th>KODE KATEGORI</th>
+  <th>{KATEGORI}</th>
+  <th>{COA_ID_INVENTORY}</th>
+  <th>{COA_ID_INPATIENT}</th>
+  <th>{COA_ID_OUTPATIENT}</th>
+  <!--
+  <th>{COA_ID_UNBILL}</th>
+  -->
+  <th>{COA_ID_COGS}</th>
+  <th>{COA_ID_COGS_INPATIENT}</th>
+  <th>{COA_ID_ADJUSTMENT}</th>
+  <th>COA COGS AP KONSINYASI</th>
+  <th>COA COGS INPATIENT KONSINYASI</th>
+  <th>COA COGS OUTPATIENT KONSINYASI</th>
+  <th>COA COST ITEM USAGE</th>
+  <!--th>{IS_COST_CENTER}</th-->
+  <th>{IS_COSIGNE}</th>
+
+  <th>{IS_FIXED_ASSET}</th>
+  <!-- <th>{FUNGSI}</th> -->
+  <tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <form action="{FORMEDIT}" method="post" name="formedit">
+  <tr style="background-color: {VBG}">
+  <td align="center">{VNO}</td>
+  <td align="center">{VKARAKTER}</td>
+  <td align="">
+  {VKATEGORI}
+  <input name="nkategori" type="hidden" value="{VKATEGORI}" />        </td>
+  <td align="">
+  {CIDINVENTORY}        </td>
+  <td align="">
+  {CIDINPATIENT}        </td>
+  <td align="">
+  {CIDOUTPATIENT}       </td>
+
+  <td align="">
+  {CIDCOGS}       </td>
+  <td align="">
+  {CIDCOGS_INPATIENT}       </td>
+  <td align="">
+  {CIDADJUSTMENT}       </td>
+  <td>
+  {COA_AP_KONSINYASI}       </td>
+  <td>
+  {COA_COGS_INPATIENT_KONSINYASI}       </td>
+  <td>
+  {COA_COGS_OUTPATIENT_KONSINYASI}        </td>
+  <td>{CIDCIU}</td>
+  <!--td align="">
+  {ISCENTER}
+  </td-->
+  <td align="">
+  <div align="center">{ISCOSIGNE}       </div></td>
+  <td align=""><div align="center">{ISFIXED}</div></td>
+  <!-- <td align="">{VFUNGSI}</td> -->
+  </tr>
+  </form>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+ </table>
+

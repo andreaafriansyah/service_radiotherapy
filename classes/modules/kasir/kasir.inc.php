@@ -17510,13 +17510,6 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 $isBpjs += 1; //Check Penjamin Utama BPJS
         }
 
-        if($isBpjs > 0 && $rs->fields['is_discharged'] == 't') { //Kalo BPJS, Harus Konfirmasi Dulu Dari UPJ (Sentra Medika) Ref Task: 164298
-            if(!$rs->fields['konfirmasi_peljam']) {
-                $rinap = "alert('".$base->getLang('Untuk Pasien Jaminan BPJS, Setelah Proses Konfirmasi Keluar Dari Farmasi Diperlukan Juga Konfirmasi Keluar Dari UPJ. Coba Untuk Muat Ulang Halaman Ini Jika Pasien Sudah Dilakukan Konfirmasi Oleh UPJ.')."');return false;";   
-                $alink_out = '<input class="btn btn-small btn-default" data-block-save="true" type="button" id="buttonsRed" onClick="'.$rinap.'" value="'.$base->getLang('Pasien Keluar').'">';
-            }            
-        }
-
         $addper2 .= '<font style="float:right;cursor:pointer;" class="fas fa-plus-circle text-danger name="btnaskes" onclick="NewWindow(\'?mod=penjamin_tambahan&cmd=list_penjamin_tambahan&regpid='.$regpid.'&pid='.$pid.'&'.MYSID.'\',\'paket_detail\',\'1000\',\'600\',\'yes\');"/></font>';
     }
 		
