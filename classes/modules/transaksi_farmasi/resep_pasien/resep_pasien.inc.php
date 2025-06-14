@@ -880,8 +880,8 @@ class resep_pasien extends transaksi_farmasi
                   {
                     $jml_item = ceil($rs_puyer->fields['banyak'] * $qty);
                   }
-                  // $hrg_header += floatval($jml_item*$harga_prsh/$qty);
-                  $hrg_header += floatval($harga_prsh/$qty);
+                  $hrg_header += floatval($jml_item*$harga_prsh/$qty);
+                  //$hrg_header += floatval($harga_prsh/$qty);
                   # E:hitung hrg header racikan
                   
                   $rs_puyer->moveNext();
@@ -4048,6 +4048,37 @@ class resep_pasien extends transaksi_farmasi
     die;
 
   }/*}}}*/  
+
+  function sub_updateSessOnce_racikan($base)/*{{{*/
+  {
+    $cellname = $this->get_var('cellname');
+    $newValue = $this->get_var('newValue');
+    $rowId = $this->get_var('rowId');
+    $alldata = json_decode($this->get_var('alldata'),true);
+    // myprint_r($alldata);
+    // myprint_r($_SESSION['input_brg']);
+    //die();
+    if(isset($_SESSION['input_brg']) && $_SESSION['input_brg']!='')
+    {
+      foreach ($alldata as $kz=>$vz)
+      {
+        foreach ($_SESSION['input_brg'] as $k=>$v)
+        {
+          if($v['racikan'] && is_array($v['racikan']))
+          {
+            foreach($v['racikan'] as $kk=>$vv)
+            {
+              if($vv['srowId']==$kz){
+                $_SESSION['input_brg'][$k]['racikan'][$kk][$cellname] = $vz;
+              }
+            }
+          }
+        }
+      }
+    }
+    die;
+
+  }/*}}}*/ 
 
   function sub_setSessionPatient($base)/*{{{*/
   {

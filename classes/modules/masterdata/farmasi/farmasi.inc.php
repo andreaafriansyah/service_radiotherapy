@@ -3547,7 +3547,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		{
 			if($act == 2)
 			{
-				$btn_simpan = '<input class="btn btn-primary" type="button" name="simpan" value="Simpan" onclick="otorisasi(\''.$_SESSION['userdata']->pid.'_'.$_SESSION['userdata']->pid.'\');"/> ';
+				$btn_simpan = '<input class="btn btn-primary" type="button" name="simpan" value="Simpan" onclick="if(chkform_(this)){otorisasi(\''.$_SESSION['userdata']->pid.'_'.$_SESSION['userdata']->pid.'\');}"/> '; 
 			}
 			else
 			{
