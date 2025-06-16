@@ -10572,12 +10572,14 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $doc_pid = $this->get_var('doc_pid', 0 , 'int');
       $patient_regpid = $this->get_var('regpid');
       /* Variable List End */
+    
+      $is_doc = $base->dbGetOne("SELECT is_doctor FROM person WHERE pid = ". $this->S['userdata']->pid);
 
       $find_patient = $base->dbQuery("SELECT a.fgid, b.hcid FROM regpatient a LEFT JOIN vhotel_allbed b ON (b.hbid = a.current_bed_nr) WHERE regpid = '{$patient_regpid}'");
       $hcid = ($find_patient->fields['hcid'] != "") ? $find_patient->fields['hcid'] : '0';
       $find_rate = $base->dbQuery("SELECT * FROM doctor_tarif_visite WHERE pid='$doc_pid' and fgid='".$find_patient->fields['fgid']."' AND hcid='".$hcid."'");
       $total = $find_rate->fields['tarif_khusus'] + $find_rate->fields['tarif_khusus_p'] + $find_rate->fields['skb']; 
-      if($find_rate->EOF || $total == 0) {
+      if(($find_rate->EOF || $total == 0) && ($is_doc === TRUE || $is_doc == 'true' )) {
         $json['status'] = "error";
         $json['msg'] = "Visit Belum Diset, Proses Tetap Dapat Dilanjutkan..";
       } else {
