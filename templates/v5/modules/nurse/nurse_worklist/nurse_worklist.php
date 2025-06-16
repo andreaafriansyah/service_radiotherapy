@@ -30,7 +30,7 @@
     {
       $tpl = $base->_get_tpl('modules/nurse/nurse_worklist/nurse_worklist.html');
 
-//      if($this->S['userdata']->pid==1)$base->db->debug = true;
+      // if($this->S['userdata']->pid==1)$base->db->debug = true;
 
       $tpl->assign(array(
         'RELPATH'   => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
@@ -47,11 +47,20 @@
 									||' - '||
 									LPAD(a.end_hour::text, 2, '0') ||'.'|| LPAD(a.end_minute::text, 2, '0') as poly_name
                 , c.pid as doc_id, c.name_real as doc_name, a.is_vip
+								, e.plname||' - '||d.prname AS utility
+								, (CASE
+									WHEN f.stop_time IS NOT NULL THEN 3
+									WHEN f.is_paused IS TRUE THEN 2
+									WHEN f.puid IS NOT NULL THEN 1
+								END) AS utility_status
               FROM doctor_schedule a
                 INNER JOIN department b ON b.did = a.did
                 INNER JOIN person c ON c.pid = a.pid AND c.is_del IS NOT TRUE
+								LEFT JOIN poly_ruang d ON a.prid = d.prid
+								LEFT JOIN poly_lantai e ON d.plid = e.plid
+								LEFT JOIN poly_utilisasi f ON date(f.start_time) = date(now()) AND a.dsid = f.dsid
               WHERE a.weekday = $weekday
-              GROUP BY a.dsid, a.did, b.name_formal, c.pid, c.name_real
+              GROUP BY a.dsid, a.did, b.name_formal, c.pid, c.name_real, e.plname||' - '||d.prname, f.puid
               ORDER BY b.name_formal, doc_name";
       $res = $base->db->Execute($sql);
 
@@ -87,6 +96,8 @@
           'doc_id'    => $res->fields['doc_id'],
           'doc_name'  => $res->fields['doc_name'],
           'is_vip'  	=> $res->fields['is_vip'] == 't' ? true : false,
+          'utility'   => $res->fields['utility'],
+          'utility_status' => $res->fields['utility_status'],
         );
 
          /*$data[] = array_merge($header, array('DoctorList'=>$detail));
@@ -849,6 +860,88 @@
         
       die(json_encode($data));
     }
+
+		function sub_actUtilization ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$dsid = $this->get_var('dsid', '', 'int');
+			$act = $this->get_var('act', '', 'int');
+			$user_id = $this->S['userdata']->pid;
+
+			if (!$dsid) {
+				die('Empty dsid!');
+			}
+
+			if (!$act) {
+				die('Empty act!');
+			}
+
+			$mst_act = array(null, 'start', 'pause', 'stop');
+
+			$rs_dsid = $base->db->Execute("SELECT a.prid, a.did, b.plid FROM doctor_schedule a, poly_ruang b WHERE a.prid = b.prid AND a.dsid = ?", array($dsid));
+
+			$base->db->beginTrans();
+
+			$rs = $base->db->Execute("SELECT * FROM poly_utilisasi WHERE date(start_time) = date(now()) AND dsid = ?", array($dsid));
+
+			$record = array();
+			if ($act == 1 && $rs->EOF) {
+				$record['dsid'] = $dsid;
+				$record['did'] = $rs_dsid->fields['did'];
+				$record['prid'] = $rs_dsid->fields['prid'];
+				$record['plid'] = $rs_dsid->fields['plid'];
+				$record['start_time'] = 'now()';
+				$record['create_id'] = $user_id;
+				$record['create_time'] = 'now()';
+
+				$sql = $base->db->GetInsertSQL($rs, $record);
+				$ok = $base->db->Execute($sql);
+			} else if ($act == 1) {
+				$pause_log = json_decode($rs->fields['pause_log'], true);
+				$record['pause_log'] = $pause_log;
+				$record['pause_log'][] = $rs->fields['pause_time'];
+				$record['pause_log'] = json_encode($record['pause_log']);
+				$record['pause_time'] = null;
+				$record['is_paused'] = 'f';
+
+				$sql = $base->db->GetUpdateSQL($rs, $record, true);
+				$ok = $base->db->Execute($sql, array($dsid));
+			} else if ($act == 2) {
+				$record['pause_time'] = 'now()';
+				$record['is_paused'] = 't';
+				$record['modify_id'] = $user_id;
+				$record['modify_time'] = 'now()';
+
+				$sql = $base->db->GetUpdateSQL($rs, $record, true);
+				$ok = $base->db->Execute($sql, array($dsid));
+			} else if ($act == 3) {
+				$record['is_paused'] = 'f';
+				$record['stop_time'] = 'now()';
+				$record['modify_id'] = $user_id;
+				$record['modify_time'] = 'now()';
+
+				$sql = $base->db->GetUpdateSQL($rs, $record, true);
+				$ok = $base->db->Execute($sql, array($dsid));
+			}
+
+			if ($base->db->debug) {
+				myprint_r($record);
+				$base->db->rollbackTrans();
+				die('D.E.B.U.G');
+			}
+
+			if (!$ok) {
+				$base->db->rollbackTrans();
+			} else {
+				$base->db->commitTrans();
+			}
+
+			echo json_encode(array(
+				'success' => (bool) $ok,
+				'message' => $ok ? 'Ok' : 'Error',
+			));
+			die();
+		} /*}}}*/
 
   }
 
