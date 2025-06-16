@@ -4,9 +4,22 @@
 
 <script>
     $( document ).ready(function() {
-                $("select[name='doctor_id']").select2();
-                $("select[name='ifirm_id']").select2();
-});
+        $("select[name='doctor_id']").select2();
+        $("select[name='ifirm_id']").select2();
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var statusSelect = document.getElementById('status');
+        var elStatVerif = document.getElementById('el_stat_verif');
+
+        statusSelect.addEventListener('change', function () {
+            if (this.value === 'NI') {
+                elStatVerif.style.display = 'block';
+            } else {
+                elStatVerif.style.display = 'none';
+            }
+        });
+    });
 </script>
 
 <style>
@@ -31,14 +44,14 @@
     <form name="frm" action="?mod=rekap_ap_dokter&cmd=laporan_jasa_dokter&act=cari" method="post" style="{DISPFORM}" class="forms">
         <header>{TITLE}</header>
         <div class="padding-10 form-bg">
-            <fieldset class="fth">
+            <fieldset class="fot">
                 <div>
                     <label class="float-fix">{{Periode Pembayaran ( Billing )}}</label>
-                    <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+                    <input class="float" style="width: 35%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
                     <span class="float"></span>
                     <span class="float" style="margin: 5px 10px;">{sampai}</span>
-                    <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+                    <input class="float" style="width: 35%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
@@ -54,7 +67,22 @@
                     {CMBSTATUS}
                 </div>
             </fieldset>
-	    <fieldset class="sxt">
+            <fieldset class="nin" id="el_stat_verif" style="display: {DISP_VERIF};">
+                <div>
+                    <label>Status Verifikasi</label>
+                    <select name="status_verif" id="status_verif" class="textbox">
+                        <option value="1" {SELVERIF1}>Belum Diverifikasi</option>
+                        <option value="2" {SELVERIF2}>Sudah Diverifikasi</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>Jaminan Pasien</label>
+                    {CMBPENJAMIN}
+                </div>
+            </fieldset> 
+            <fieldset class="sxt">
                 <div>
                     <label>Rekap</label>
                     <span>
@@ -63,12 +91,6 @@
                     </span>
                 </div>
             </fieldset>
-	    <fieldset class="sxt">
-                <div>
-                    <label>Jaminan Pasien</label>
-                    {CMBPENJAMIN}
-                </div>
-            </fieldset> 
         </div>
         <footer>
             <div class="left"><input class="btn btn-default" name="view" type="button" value="Ekspor Ke Excel" onclick="frm.action = '?mod=rekap_ap_dokter_nomenu&cmd=laporan_jasa_dokter&act=cari&xls=yes'; frm.submit();"></div>
@@ -104,7 +126,7 @@
         <tbody>
         <!-- BEGIN DYNAMIC BLOCK: row -->   
     	<tr>
-        	<td>{Dokter}</td>
+        	<td>{IMG_VERIF} {Dokter}</td>
         	<td>{No Reg}</td>
         	<td>{No RM}</td>
         	<td>{Pasien}</td>
