@@ -23370,10 +23370,10 @@ function ubah(tipe)
                         SUM(CASE WHEN aa.gttid = 75 THEN aa.credit - aa.debet ELSE 0 END) as diskon_ar,
                         MAX(CASE WHEN aa.gttid IN (63,65) THEN 1 when aa.gttid=21 and aa.gttid_sub_type='105' then 1 ELSE 0 END) as status_ar_manual,
                         ('$mydate2'::date -COALESCE(z.bill_date,aa.tgl_manual)) as up,
-                       (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 31 OR DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
-                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 31 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 61 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
-                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 91 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
-                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 91 AND DATE_PART('days',(now()-COALESCE(z.bill_date,aa.tgl_manual))) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
+                       (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 31 OR DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
+                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 31 AND DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 61 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
+                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 61 AND DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 91 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
+                        (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 91 AND DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
                         (CASE WHEN DATE_PART('days',('$mydate2'::date-COALESCE(z.bill_date,aa.tgl_manual))) >= 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
                         ,v.is_inpatient ,CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN ard.pid ELSE v.pid END AS norm, ( CASE WHEN aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') THEN COALESCE(mc.nama_costumer,ard.nama_pasien) WHEN  v.pid = 0 THEN v.nama_bebas ELSE get_name(v.pid) END) AS name_real,v.kode_reg,v.no_reg, v.no_sep
                         FROM (
@@ -23510,8 +23510,10 @@ function ubah(tipe)
         //$sisa = $rs->fields['tot_tagihan'] - $rs->fields['byr_pasien'] - $rs->fields['byr_penjamin'];
         $sisa = $rs->fields['saldo'];
         
-        $saldo_akhir += $sisa;
-        
+       if (strtolower($rs->fields['ket_inv']) != 'belum') {
+			 	$saldo_akhir += $sisa;
+       } 
+
         $up0 = $up1 = $up2 = $up3 = $up4 = '';
         $up  = ($rs->fields['up']=='00:00:00' )? 0 : trim($rs->fields['up'], 'days'); 
 
@@ -23529,7 +23531,7 @@ function ubah(tipe)
           else $up4 = $sisa;
         }
         
-        $jml[0] += $sisa;
+       /* $jml[0] += $sisa;
         $jml[1] += $up1;
         $jml[2] += $up2;
         $jml[3] += $up3;
@@ -23541,7 +23543,25 @@ function ubah(tipe)
         $jml2[2] += $up2;
         $jml2[3] += $up3;
         $jml2[4] += $up4;             
-        $jml2[5] += $up0;
+        $jml2[5] += $up0;*/
+
+				$jml[0] += $sisa;
+				$jml2[0] += $sisa;
+
+				if (strtolower($rs->fields['ket_inv']) != 'belum') {
+					$jml[1] += $up1;
+					$jml[2] += $up2;
+					$jml[3] += $up3;
+					$jml[4] += $up4;
+					$jml[5] += $up0;
+
+					$jml2[1] += $up1;
+					$jml2[2] += $up2;
+					$jml2[3] += $up3;
+					$jml2[4] += $up4;
+					$jml2[5] += $up0;
+				}
+
         
         $total[0] += $jml[0];
         $total[1] += $jml[1];
@@ -23618,7 +23638,9 @@ function ubah(tipe)
         ));
         
         $last_ifirmid = $rs->fields['myifirm_id'];
-        $tot_per_ifirm += $sisa;
+				if (strtolower($rs->fields['ket_inv']) != 'belum') {
+        	$tot_per_ifirm += $sisa;
+				}
 
         $rs->movenext();
 
