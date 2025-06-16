@@ -1,3 +1,5 @@
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+
 	<script type="text/javascript">
 	function open_pop()
 	{
@@ -47,6 +49,9 @@
 .card-reg:active {
   background-color: #f6f6f6;
 }
+[hidden] {
+	display: none;
+}
 </style>
 
 <div class="row">
@@ -81,7 +86,7 @@
 				{|#DataList|}
 					<optgroup label={|poly_name|}>
 						{|#DoctorList|}
-							<option poly-id={|poly_id|} data-doc-id={|doc_id|} value="{|dsid|}">
+							<option poly-id={|poly_id|} data-utility-status="{|utility_status|}" data-utility="{|utility|}" data-doc-id={|doc_id|} value="{|dsid|}">
 								{|doc_name|}
 								{|#is_vip|}
 								<span class="text-danger">[Eksekutif]</span>
@@ -114,6 +119,22 @@
 					</div>
 					<div style="float: right; margin: 0px 10px 3px;">
 						<input type="text" class="form-control" name="text_barcode" id="text_barcode" placeholder="Barcode [F4]" size="15">
+					</div>
+					<div style="float: right; margin: 0px 10px 3px;" id="utility-container" hidden>
+						<div style="display: flex; justify-content: center; align-items: center; min-height: 32px;">
+							<label id="schedule_room" style="margin: 0px; margin-right: 12px; line-height: 2em; font-weight: bold;">Lorem Ipsum</label>
+							<div style="display: inline-flex; gap: 4px;">
+								<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Start Utilization" data-original-title="Start Utilization" id="startUtility">
+									<i class="fa fa-play"></i>
+								</a>
+								<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Pause Utilization" data-original-title="Pause Utilization" id="pauseUtility">
+									<i class="fa fa-pause"></i>
+								</a>
+								<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Stop Utilization" data-original-title="Stop Utilization" id="stopUtility">
+									<i class="fa fa-stop"></i>
+								</a>
+							</div>
+						</div>
 					</div>
 				</header>
 
@@ -349,3 +370,4 @@
 <script src="{RELPATH}/js/plugin/audio/howler.js"></script>
 <script src="assets/antrian/script/terbilang.js"></script>
 <script src="{RELPATH}/modules/nurse/nurse_worklist/nurse_worklist.js?v={randomId}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
