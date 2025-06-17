@@ -66,6 +66,12 @@ var TransfusiDarah = {
 	    {
 	    	TransfusiDarah.goBack();
 	    });
+
+		$(document).off("click", "#CreateTTD").on("click", "#CreateTTD", function () {
+        	var id = $(this).attr("data-id");
+
+        	ttd_paraf(id);
+      	});
 	},
 
 	parsingData: function ()
@@ -137,8 +143,10 @@ var TransfusiDarah = {
 	    });
 	},
 
-	addItem: function (type_table, mtddid, tgl_monitoring, jam_monitoring, no_kantong_darah, td, nadi, suhu, rr, lokasi_insersi, reaksi_alergi, petugas)
+	addItem: function (type_table, mtddid, tgl_monitoring, jam_monitoring, no_kantong_darah, td, nadi, suhu, rr, lokasi_insersi, reaksi_alergi, petugas, tes)
 	{
+
+		
 		var tblList = document.getElementById("tbl_" + type_table);
         var tblBody = tblList.tBodies[0];
         var lastRow = tblBody.rows.length;
@@ -185,7 +193,7 @@ var TransfusiDarah = {
 		$('[data-name="reaksi_alergi' + lastRow + '"][value="' + reaksi_alergi + '"]').prop('checked', true).trigger('change');
 
         var newCell         	= row.insertCell(12);
-        	newCell.innerHTML	= '<label class="select"><select type="select" name="petugas[]" id="petugas[]"><option></option></select><i></i></label>';
+        	newCell.innerHTML	= '<label class="label" id="back_img_nurse_'+lastRow+'" style="width: 100px; height: 100px;">paraf</label> <br><img id="image_paraf_nurse_'+lastRow+'" src="" style="display: none; width: 100px; height: 100px;"><input myid="check_cara" type="hidden" name="paraf_nurse" id="paraf_nurse_'+lastRow+'" data-name="paraf" data-id="nurse"><label class="select"><select type="select" name="petugas[]" id="petugas[]"><option></option></select><i></i></label><div class="no-print" style="text-align:center;"><a id="CreateTTD" class="btn btn-default btn-sm ml-40" data-id="nurse_'+lastRow+'"><i class="fa fa-edit"></i>TTD PENTABLET</a></div>';
 
 		$('[name="petugas[]"]').eq(lastRow).append(_OPT_NURSE);
 		$('[name="petugas[]"]').eq(lastRow).attr("selected", "selected").val(petugas);
@@ -386,6 +394,89 @@ function insertICDtoDoc (idx, nama, id, is_utama)
         return false;
     }
 }
+
+  function ttd_paraf(id) {
+    var pid = "{PID}";
+    var regpid = "{REGPID}";
+
+    PopupCenter(
+      "index.php?mod=ttd_pentablet_2&cmd=ttd_pentablet_2&jenis=" +
+        id +
+        "&pid=" +
+        pid +
+        "&regpid=" +
+        regpid,
+      "pop",
+      800,
+      400
+    );
+  }
+
+  function tampil_ttd_2(x, y) {
+    $("#back_img_" + x).text("");
+    $("#back_img_" + x).css("display", y ? "none" : "");
+    $("#paraf_" + x).val(y);
+    $("#image_paraf_" + x).css("display", y ? "" : "none");
+    $("#image_paraf_" + x).attr("src", "" + y + "");
+  }
+
+  function SetTTD() {
+    $('input[data-name="paraf"]').each(function () {
+      var id = $(this).attr("data-id");
+      var ttd = $(this).val();
+      var def = "paraf";
+      if (ttd == "") {
+        $("#back_img_" + id).text(def);
+        $("#back_img_" + id).css({
+          display: "",
+          "font-style": "italic",
+          width: 200,
+          height: 100,
+          "text-align": "center",
+        });
+        $("#image_paraf_" + id).css("display", "none");
+      } else {
+        $("#back_img_" + id).text("");
+        $("#back_img_" + id).css("display", "none");
+        $("#image_paraf_" + id).css("display", "");
+        $("#image_paraf_" + id).attr("src", "" + ttd + "");
+      }
+    });
+  }
+
+    function PopupCenter(url, title, w, h) {
+    var dualScreenLeft =
+      window.screenLeft != undefined ? window.screenLeft : screen.left;
+    var dualScreenTop =
+      window.screenTop != undefined ? window.screenTop : screen.top;
+    var width = window.innerWidth
+      ? window.innerWidth
+      : document.documentElement.clientWidth
+      ? document.documentElement.clientWidth
+      : screen.width;
+    var height = window.innerHeight
+      ? window.innerHeight
+      : document.documentElement.clientHeight
+      ? document.documentElement.clientHeight
+      : screen.height;
+    var left = width / 2 - w / 2 + dualScreenLeft + 100;
+    var top = height / 2 - h / 2 + dualScreenTop + 100;
+
+    var newWindow = window.open(
+      url,
+      title,
+      "scrollbars=yes, width=" +
+        w +
+        ", height=" +
+        h +
+        ", top=" +
+        top +
+        ", left=" +
+        left
+    );
+
+    if (window.focus) newWindow.focus();
+  }
 
 function setTTV (idx, bp, pr, rr, temperature, bmi, weight, height)
 {
