@@ -3247,7 +3247,8 @@ class kasir_laporan extends kasir
 							MAX(TO_CHAR(lp.create_time, 'DD-MM-YYYY')) as tgl_backdate,
 							MAX(bill.bill_no),
                             MAX(TO_CHAR(bill.bill_date, 'DD-MM-YYYY')) as tgl_bill,
-                            MAX(TO_CHAR(bill_p.pay_date, 'DD-MM-YYYY')) as tgl_payment
+                            MAX(TO_CHAR(bill_p.pay_date, 'DD-MM-YYYY')) as tgl_payment,
+							MAX(lp.notes)
 							FROM laporan_backdate_billing lp 
 							JOIN person usr ON usr.pid = lp.create_id
 							JOIN regpatient reg ON lp.regpid = reg.regpid
@@ -3294,7 +3295,8 @@ class kasir_laporan extends kasir
           'VNOREG'      =>  $rs->fields['no_reg'],
           'VNOBILL'      => $this->get_bill_number($base,$rs->fields['bpid']),
 		  'VUSER'      =>  $rs->fields['user'],
-          'VTGL_INPUT'      =>  date('d-m-Y',strtotime($rs->fields['tgl_backdate'])),
+          'VTGL_INPUT'      =>  $rs->fields['tgl_backdate'],
+		  'VALASAN'      => $rs->fields['notes'],
 		  // Sebelum Backdate
 		 'VB_KELUAR' =>  ($rs->fields['before_tgl_keluar'] != '')? $rs->fields['before_tgl_keluar'] : $rs->fields['tgl_pulang'],
          'VB_PAYMENT' =>  ($rs->fields['before_tgl_payment'] != '') ? $rs->fields['before_tgl_payment'] : $rs->fields['tgl_payment'],
