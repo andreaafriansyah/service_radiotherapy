@@ -2722,6 +2722,7 @@ if ($this->S['userdata']->pid == 1) {
 			$is_family = $this->get_var('is_family');
 			$act = $this->get_var('act');
 			$autgid = $this->get_var("autgid");
+			$notes = $this->get_var('merge_note');
 			$tpl = $base->_get_tpl('edit_tanggal_otorisasi.html');
 			$sql = "select  login_name , pid from web_users where pid = 1";
 			$rs  = $base->dbQuery($sql);
@@ -2740,7 +2741,7 @@ if ($this->S['userdata']->pid == 1) {
 			} 
 			if($act=='backdate_registrasi'){
 				die("<script language='javascript'>
-				   window.location.replace('?mod=backdate_registrasi&cmd=backdate_registrasi&real=edit&regpid=".$regpid."&bpid=".$bpid."&bpayid=".$bpayid."&".MYSID."');
+				   window.location.replace('?mod=backdate_registrasi&cmd=backdate_registrasi&real=edit&regpid=".$regpid."&bpid=".$bpid."&bpayid=".$bpayid."&merge_note=".$notes."&".MYSID."');
 				</script>");
 		  }
 		}else{
@@ -2764,13 +2765,15 @@ if ($this->S['userdata']->pid == 1) {
 
 	function sub_backdate_registrasi ($base)/*{{{*/
    {
-	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
      $tpl = $base->_get_tpl('one_var.html');
      $noreg = $this->get_var('noreg');
      $tgl1 = $this->get_var('tgl1');
      $bphid = $this->get_var('bphid');
      $bpayid = $this->get_var('bpayid');
      $bpid = $this->get_var('bpid');
+	 $notes = $this->get_var('merge_note');
+
  
      if (($this->get_var('real') != 'edit') && ($this->get_var('real') != 'act_edit'))
      {
@@ -2942,9 +2945,16 @@ if ($this->S['userdata']->pid == 1) {
        <td class="label" width="30%">Status Bill</td>
        <td>'.$status.' </td>
      </tr>
- 
+	<tr>
+       <td class="label" width="30%" name="merge_note" id="merge_note">Alasan Backdate</td>
+       <td><input type="text" name="merge_note" id="merge_note" size="40" value="'.$notes.'"></td>
+     </tr>
      <tr>
        <td class="label" width="30%">Tanggal Registrasi</td>
+       <td>'.$rs->fields['tanggal'].' </td>
+     </tr>
+	      <tr>
+       <td class="label" width="30%">Alasan Backdate</td>
        <td>'.$rs->fields['tanggal'].' </td>
      </tr>
      <tr style="display:none">
@@ -3016,6 +3026,7 @@ if ($this->S['userdata']->pid == 1) {
        $ubahpulang = $this->get_var('ubahpulang');
        $ubahbill = $this->get_var('ubahbill');
        $ubahpay = $this->get_var('ubahpay');
+	   	$notes = $this->get_var('merge_note');
  
        $sql = "SELECT to_char(b.reg_date,'DD-MM-YYYY') AS tanggal,b.no_reg,b.reg_date, b.discharge_date
            ,(CASE WHEN (SELECT MAX(coalesce(f.bpid,0)) FROM bill_patient_row f WHERE f.regpid=b.regpid) <> 0 THEN 'Sudah' ELSE 'Belum' END) AS sudah_bill
@@ -3074,7 +3085,7 @@ if ($this->S['userdata']->pid == 1) {
          }
 		 //Insert log untuk perubahan discharge_date (tipe 5)
         if ($ubahpulang == 'yes') {
-			$sqlu[] = "INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpayid,'".$old_discharge_date."','".$tgl_pulang."','now()','".$this->S['userdata']->pid."',5)";
+			$sqlu[] = "INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe,notes) VALUES ($regpid,$bpid,$bpayid,'".$old_discharge_date."','".$tgl_pulang."','now()','".$this->S['userdata']->pid."',5,'".$notes."')";
 		}
        }
        //
@@ -3122,7 +3133,7 @@ if ($this->S['userdata']->pid == 1) {
                          $tipe_backdate = 2;
                  }
  
-                 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpayid,'".$rsu->fields['bill_date']."','".$tgl_bill."','now()','".$this->S['userdata']->pid."',$tipe_backdate)");
+                 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe,notes) VALUES ($regpid,$bpid,$bpayid,'".$rsu->fields['bill_date']."','".$tgl_bill."','now()','".$this->S['userdata']->pid."',$tipe_backdate,'".$notes."')");
          //}
        }
        //
@@ -3170,7 +3181,7 @@ if ($this->S['userdata']->pid == 1) {
 
          foreach ($bpayids as $bpyid) {
 		 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpyid)");
-		 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',3)");
+		 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe,notes) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',3,'".$notes."')");
         }
         //}
 
