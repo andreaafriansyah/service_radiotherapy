@@ -3166,5 +3166,150 @@ class kasir_laporan extends kasir
 
 		$this->tpl = $tpl;
 	}/*}}}*/
+
+	function sub_lap_backdate($base)
+  {
+     //$base->db->debug=true;
+
+		$xls = $this->get_var('xls', '', 'txt');
+      if ($xls == 'yes') {
+          header('content-type: application/vnd.ms-excel');
+          header('Content-Disposition: attachment; filename=Laporan_Backdate.xls');
+					$tpl = $base->_get_tpl('lap_backdate_excel.html');
+					$filename 	= $base->kcfg['basedir']."/images/style.css";
+					$fd 		= fopen ($filename, "r");
+					$css 		= fread ($fd, filesize ($filename));
+					fclose ($fd);
+
+					$tpl->assign('STYLE.CSS'	, $css);
+      } else {
+			$tpl=$base->_get_tpl('lap_backdate.html');
+		}
+
+
+    $this->info_rs($base, $tpl);
+    $tgl1  = $this->get_var('tgl1',date('d-m-Y'));   
+    $tgl2  = $this->get_var('tgl2',date('d-m-Y')); 
+    $cancel_from  = $this->get_var('cancel_from');  
+    $asal_booking = $this->get_var('asal_booking'); 
+    $did  = $this->get_var('did');  
+	$no_rm = trim($this->get_var('norm'));
+	$pid = intval(preg_replace('/\D/', '', $no_rm));
+	$nama = trim($this->get_var('nama'));
+	$no_reg = trim($this->get_var('noreg'));
+	$no_bill = trim($this->get_var('bill'));
+
+    $tpl->assign(array(
+        'tgl1' => $tgl1,
+        'tgl2' => $tgl2,
+		'nama'	=> $nama,
+		'no_rm'	=> $no_rm,
+		'no_reg'	=> $no_reg,
+		'no_bill'	=> $no_bill,
+    )); 
+
+	$tpl->defineDynamicBlock(array('row', 'search'));
+    $dp = new dateparse;
+
+    $addsql = '';
+    if ($nama != '') {
+	  $addsql .= " AND LOWER(pat.name_real) LIKE '%" . strtolower($nama) . "%'";
+    }
+
+	if ($nama != '') {
+	  $addsql .= " AND LOWER(pat.name_real) LIKE '%" . strtolower($nama) . "%'";
+    }
+
+	if($pid != '') {
+		$addsql .= "AND pat.pid = $pid";
+	}
+
+	if($no_reg != '') {
+		$addsql .= "AND reg.no_reg = '$no_reg'";
+	}
+
+	if($no_bill != '') {
+		$addsql .= "AND bill.bill_no = '$no_bill'";
+	}
+
+    $sql = "SELECT pat.name_real as pasien, 
+							pat.pid as no_rm, 
+							reg.no_reg, 
+							lp.bpid,
+							TO_CHAR(reg.discharge_date, 'DD-MM-YYYY') as tgl_pulang,
+							MAX(CASE WHEN lp.tipe = 5 THEN TO_CHAR(lp.date_before, 'DD-MM-YYYY') END) as before_tgl_keluar,
+							MAX(CASE WHEN lp.tipe = 5 THEN TO_CHAR(lp.date_after, 'DD-MM-YYYY') END) as after_tgl_keluar,
+							MAX(CASE WHEN lp.tipe = 3 THEN TO_CHAR(lp.date_before, 'DD-MM-YYYY') END) as before_tgl_payment,
+							MAX(CASE WHEN lp.tipe = 3 THEN TO_CHAR(lp.date_after, 'DD-MM-YYYY') END) as after_tgl_payment,
+							MAX(CASE WHEN lp.tipe = 2 THEN TO_CHAR(lp.date_before, 'DD-MM-YYYY') END) as before_tgl_billing,
+							MAX(CASE WHEN lp.tipe = 2 THEN TO_CHAR(lp.date_after, 'DD-MM-YYYY') END) as after_tgl_billing,
+							MAX(usr.name_real) as user,
+							MAX(TO_CHAR(lp.create_time, 'DD-MM-YYYY')) as tgl_backdate,
+							MAX(bill.bill_no)
+							FROM laporan_backdate_billing lp 
+							JOIN person usr ON usr.pid = lp.create_id
+							JOIN regpatient reg ON lp.regpid = reg.regpid
+							JOIN person pat ON (reg.pid = pat.pid)
+							JOIN bill_patient bill ON (lp.bpid = bill.bpid)
+                          	WHERE DATE(lp.create_time)  BETWEEN TO_DATE('".$tgl1."', 'DD-MM-YYYY') AND TO_DATE('".$tgl2."', 'DD-MM-YYYY') $addsql
+						  	GROUP BY pat.name_real, pat.pid, reg.no_reg, lp.bpid, reg.discharge_date
+							ORDER BY reg.no_reg ";
+
+	 $base->kcfg['maxnum'] = 50;
+    // add---------------
+    $p = new TeraNavbar($base,'row');
+    // $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+    if ($xls) {
+      $rs = $base->dbquery($sql); //ngga ada paging
+    } else {
+      $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+    }
+
+    $l= "";
+    $links = $p->getlinks("all","on");
+    if(count($links) > 0) {
+      for ($y = 0; $y < count($links); $y++) {
+        $l .= $links[$y] ."&nbsp;&nbsp;"; 
+      }
+      $tpl->assign('PREVNEXT',$l);
+    } else {
+      $tpl->assign('PREVNEXT','');
+    }
+
+    if($rs->EOF) $tpl->assign('row',$base->getLang('<tr><td colspan=13>Data Tidak Ada</td></tr>'));
+    else {
+      $i = 1;
+      while(!$rs->EOF) 
+      {
+        $mrn = $this->get_medical_record_id($rs->fields['no_rm']);
+        $tpl->assignDynamic('row', array(
+          'VNO'      =>  $i++,
+          'NORM'     =>  $mrn,
+          'NAMA'      =>  $rs->fields['nama'],
+          'VPASIEN'      =>  $rs->fields['pasien'],
+          'VPID'      =>  $rs->fields['no_rm'],
+          'VNOREG'      =>  $rs->fields['no_reg'],
+          'VNOBILL'      => $this->get_bill_number($base,$rs->fields['bpid']),
+		  'VUSER'      =>  $rs->fields['user'],
+          'VTGL_INPUT'      =>  date('d-m-Y',strtotime($rs->fields['tgl_backdate'])),
+		  // Sebelum Backdate
+		 'VB_KELUAR' =>  ($rs->fields['before_tgl_keluar'] != '')? $rs->fields['before_tgl_keluar'] : $rs->fields['tgl_pulang'],
+         'VB_PAYMENT' =>  ($rs->fields['before_tgl_payment'] != '') ? $rs->fields['before_tgl_payment'] : '',
+		 'VB_BILLING' =>  ($rs->fields['before_tgl_billing'] != '') ? $rs->fields['before_tgl_billing'] : '',
+		
+			//Setelah Backdate
+		 'VA_KELUAR' =>  ($rs->fields['after_tgl_keluar'] != '') ? $rs->fields['after_tgl_keluar'] : '',
+         'VA_PAYMENT' =>  ($rs->fields['after_tgl_payment'] != '') ? $rs->fields['after_tgl_payment'] : '',
+		 'VA_BILLING' =>  ($rs->fields['after_tgl_billing'] != '') ? $rs->fields['after_tgl_billing'] : '',
+		  
+        ));
+        
+        $tpl->parseConcatDynamic('row');
+        $rs->movenext();
+      }
+    }
+
+    $this->tpl=$tpl;
+  }
 }
 ?>

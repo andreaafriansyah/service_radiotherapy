@@ -333,6 +333,7 @@ class kasir extends modules
 												$base->getLang('Laporan Penerimaan Kas') => '?mod=kasir_laporan&cmd=laporan_penerimaan_kas&' . MYSID,
 												$base->getLang('Laporan Tagihan Pasien Masih Dirawat') => '?mod=report_rawat_inap_kasir&cmd=laporan_tagihan_pasien_dirawat&' . MYSID,
 												$base->getLang('Rekap Pendapatan Harian Kasir') => '?mod=kasir_laporan&cmd=rekap_pendapatan_kasir&' . MYSID,
+												$base->getLang('Laporan Backdate') => '?mod=kasir_laporan&cmd=lap_backdate&' . MYSID,
                     )), 
                     $base->getLang('Laporan Hasil Cetak') => array('ap.png', array(
                         $base->getLang('Laporan Cetak Kwitansi')=>'?mod=kasir_controller&cmd=laporan_print_kwitansi&' . MYSID,
@@ -2763,7 +2764,7 @@ if ($this->S['userdata']->pid == 1) {
 
 	function sub_backdate_registrasi ($base)/*{{{*/
    {
-	 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
      $tpl = $base->_get_tpl('one_var.html');
      $noreg = $this->get_var('noreg');
      $tgl1 = $this->get_var('tgl1');
@@ -3027,6 +3028,9 @@ if ($this->S['userdata']->pid == 1) {
            WHERE b.regpid=$regpid";
  
        $rs = $base->dbquery($sql);
+
+		$old_discharge_date = $rs->fields['discharge_date'];
+
        if ($rs->EOF) die("DATA ERROR: Data billing tidak ditemukan");
        $sqlu = array();
  
@@ -3068,6 +3072,10 @@ if ($this->S['userdata']->pid == 1) {
              $sqlu[] = "UPDATE gl_trans SET trans_date = '$tgl_pulang' WHERE gttid = 3 AND reff_id IN ({$rs_bpr->fields['bprid_discharge_date']})";
              $sqlu[] = "UPDATE gl_transdetail SET trans_date = '$tgl_pulang' WHERE gttid = 3 AND reff_id IN ({$rs_bpr->fields['bprid_discharge_date']})";
          }
+		 //Insert log untuk perubahan discharge_date (tipe 5)
+        if ($ubahpulang == 'yes') {
+			$sqlu[] = "INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpayid,'".$old_discharge_date."','".$tgl_pulang."','now()','".$this->S['userdata']->pid."',5)";
+		}
        }
        //
        //disini karena bill_patient_ro di atas otomatis jurnal balik
@@ -3162,7 +3170,7 @@ if ($this->S['userdata']->pid == 1) {
 
          foreach ($bpayids as $bpyid) {
 		 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpyid)");
-		 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',2)");
+		 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',3)");
         }
         //}
 
