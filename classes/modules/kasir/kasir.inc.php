@@ -2407,12 +2407,12 @@ class kasir extends modules
                          $no  = 1;
                          $tglp = "";
              while (!$rs_pay->EOF) {
-				     if ($this->S['userdata']->pid == 1) {
+				     //if ($this->S['userdata']->pid == 1) {
 						$tglp = '<a href="index.php?mod=kasir_controller_popup&cmd=edit_tanggal_authentifikasi&act=akses_edit&autgid=89&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&bpayid='.$rs_pay->fields['bpayid'].'&' . MYSID .'"
 						onClick="popFullScreen(this.href); return false;">'.$d->dbtstamp2string($rs_pay->fields['pay_date'])." ".date('H:i:s',strtotime($rs_pay->fields['pay_date'])).' <br>[ Tgl Payment ]<br>';
-					 }else{
+					 /*}else{
 						$tglp = $d->dbtstamp2string($rs_pay->fields['pay_date']) . ' '.date('H:i:s',strtotime($rs_pay->fields['pay_date']));
-					 }
+						}*/
                      $rs_pay->moveNext();
              }
  
@@ -2646,7 +2646,7 @@ class kasir extends modules
 			}
 if ($this->S['userdata']->pid == 1) {
     $href = "<td align='center'>{VNKWI}<br>
-        <a href='#' onClick=\"NewWindow('?mod=kasir_controller_popup&cmd=edit_tanggal_authentifikasi&act=akses_edit&autgid=28&regpid={REGPID}&pid={PID}&bpid={BPID}&{SID}','popup_auth_laboratory',700,500,'yes');return false;\">{VTGLK}</a><br>{VTGLP}</td>";
+        {VTGLK}<br>{VTGLP}</td>";
 } else {
 	$href = "<td align='center'>" . $rs->fields['bpid'] . "<br>" . $tgl . "<br>" .$tglp. "</td>";
 }
@@ -2710,7 +2710,7 @@ if ($this->S['userdata']->pid == 1) {
 
 	function sub_edit_tanggal_authentifikasi($base)
 	{
-		    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		        //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$regpid = $this->get_var('regpid');
 			$doAuth = $this->get_var('doAuth');
 			$bpid=@intval($this->get_var('bpid'));
@@ -2723,7 +2723,8 @@ if ($this->S['userdata']->pid == 1) {
 			$act = $this->get_var('act');
 			$autgid = $this->get_var("autgid");
 			$tpl = $base->_get_tpl('edit_tanggal_otorisasi.html');
-			$sql = "select  login_name , pid from web_users where pid = 1";
+			$pid_user = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname ='user_backdate'");
+			$sql = "select  login_name , pid from web_users where pid IN ($pid_user)";
 			$rs  = $base->dbQuery($sql);
 			$autid = $this->get_var("autid",0);
 			$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
