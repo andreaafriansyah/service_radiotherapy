@@ -3245,12 +3245,15 @@ class kasir_laporan extends kasir
 							MAX(CASE WHEN lp.tipe = 2 THEN TO_CHAR(lp.date_after, 'DD-MM-YYYY') END) as after_tgl_billing,
 							MAX(usr.name_real) as user,
 							MAX(TO_CHAR(lp.create_time, 'DD-MM-YYYY')) as tgl_backdate,
-							MAX(bill.bill_no)
+							MAX(bill.bill_no),
+                            MAX(TO_CHAR(bill.bill_date, 'DD-MM-YYYY')) as tgl_bill,
+                            MAX(TO_CHAR(bill_p.pay_date, 'DD-MM-YYYY')) as tgl_payment
 							FROM laporan_backdate_billing lp 
 							JOIN person usr ON usr.pid = lp.create_id
 							JOIN regpatient reg ON lp.regpid = reg.regpid
 							JOIN person pat ON (reg.pid = pat.pid)
 							JOIN bill_patient bill ON (lp.bpid = bill.bpid)
+							JOIN bill_patient_payment bill_p ON (lp.bpid = bill_p.bpid)
                           	WHERE DATE(lp.create_time)  BETWEEN TO_DATE('".$tgl1."', 'DD-MM-YYYY') AND TO_DATE('".$tgl2."', 'DD-MM-YYYY') $addsql
 						  	GROUP BY pat.name_real, pat.pid, reg.no_reg, lp.bpid, reg.discharge_date
 							ORDER BY reg.no_reg ";
@@ -3294,13 +3297,18 @@ class kasir_laporan extends kasir
           'VTGL_INPUT'      =>  date('d-m-Y',strtotime($rs->fields['tgl_backdate'])),
 		  // Sebelum Backdate
 		 'VB_KELUAR' =>  ($rs->fields['before_tgl_keluar'] != '')? $rs->fields['before_tgl_keluar'] : $rs->fields['tgl_pulang'],
-         'VB_PAYMENT' =>  ($rs->fields['before_tgl_payment'] != '') ? $rs->fields['before_tgl_payment'] : '',
-		 'VB_BILLING' =>  ($rs->fields['before_tgl_billing'] != '') ? $rs->fields['before_tgl_billing'] : '',
+         'VB_PAYMENT' =>  ($rs->fields['before_tgl_payment'] != '') ? $rs->fields['before_tgl_payment'] : $rs->fields['tgl_payment'],
+		 'VB_BILLING' =>  ($rs->fields['before_tgl_billing'] != '') ? $rs->fields['before_tgl_billing'] : $rs->fields['tgl_bill'],
 		
-			//Setelah Backdate
-		 'VA_KELUAR' =>  ($rs->fields['after_tgl_keluar'] != '') ? $rs->fields['after_tgl_keluar'] : '',
-         'VA_PAYMENT' =>  ($rs->fields['after_tgl_payment'] != '') ? $rs->fields['after_tgl_payment'] : '',
-		 'VA_BILLING' =>  ($rs->fields['after_tgl_billing'] != '') ? $rs->fields['after_tgl_billing'] : '',
+		//Setelah Backdate
+		 'VA_KELUAR' =>  ($rs->fields['after_tgl_keluar'] != '') ? $rs->fields['after_tgl_keluar'] : $rs->fields['tgl_pulang'],
+         'VA_PAYMENT' =>  ($rs->fields['after_tgl_payment'] != '') ? $rs->fields['after_tgl_payment'] : $rs->fields['tgl_payment'],
+		 'VA_BILLING' =>  ($rs->fields['after_tgl_billing'] != '') ? $rs->fields['after_tgl_billing'] : $rs->fields['tgl_bill'],
+
+		 //Penanda untuk kolom yang diubah tanggalnya
+		'STYLE_VA_KELUAR'  => ($rs->fields['after_tgl_keluar'] != '') ? ' style="background-color: #ffff99;"' : '',
+		'STYLE_VA_PAYMENT' => ($rs->fields['after_tgl_payment'] != '') ? ' style="background-color: #ffff99;"' : '',
+		'STYLE_VA_BILLING' => ($rs->fields['after_tgl_billing'] != '') ? ' style="background-color: #ffff99;"' : '',
 		  
         ));
         
