@@ -384,9 +384,14 @@ var MedicalSupport = {
     });	
 
     $(document).off('change', '.checkbox-dataSiteLab').on('change', '.checkbox-dataSiteLab', function(){
-	$('.arsip').attr('data-arsip','regpid');
+	$('.arsip_rad').attr('data-arsip','regpid');
 	$('#myTab1 #tabLab a').trigger('click');
     });
+
+	$(document).off('change', '.checkbox-dataSiteRad').on('change', '.checkbox-dataSiteRad', function(){
+		$('.arsip').attr('data-arsip','regpid');
+		$('#myTab1 #tabRad a').trigger('click');
+	});
 
     $(document).off('click', '.arsip_rad').on('click', '.arsip_rad', function(){    	
     	// var tb = MedicalSupport.dtRad.DataTable();
@@ -2024,8 +2029,24 @@ var MedicalSupport = {
 	      	"targets": [ 1 ],
           "createdCell":  function (td, cellData, rowData, row, col) {
           	$(td).attr('data-idtab', 'Rad'); 
-        	}
+        	},
+			"render": {
+				display: function (data, type, row) {
+					return '';
+				},
+				sort: function (data, type, row) {
+					return row[1];
+				}
+			}
 	      },
+		  {
+			"targets": [2],
+			"render": function( data, type, row, meta ){
+				var arrAttr = row[12];
+				var arr = arrAttr.split('|');
+				return data+'<br><b>'+arr[0]+'</b>';
+			}
+		},
 				{
 	      	"render": function( data, type, row, meta ) {	      		
 	      		//return tplDel.innerHTML.trim();
@@ -2088,7 +2109,7 @@ var MedicalSupport = {
 	      	"targets": [12] 
 	      }
 	    ],
-
+		order: [[1, 'desc']],
 		});
 	},
 
