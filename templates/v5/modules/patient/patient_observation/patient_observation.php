@@ -1039,6 +1039,7 @@
             'lokasi_insersi'    => $detail_transfusi->lokasi_insersi,
             'reaksi_alergi'     => $detail_transfusi->reaksi_alergi,
             'petugas'           => $detail_transfusi->petugas,
+    
           ));
 
           $tpl->parseConcatDynamic('row');
@@ -1092,6 +1093,8 @@
               var _REGPID = '".$regpid."';
               var _REGNUM = '".$regnum."';
               var _MTDID = '".$mtdid."';
+              
+              var _OPT_NURSE = ".json_encode($opt_nurse).";
                 </script>";
 
       $tpl->echoParsedPage();
