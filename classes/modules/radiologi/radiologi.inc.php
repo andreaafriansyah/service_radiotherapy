@@ -1971,7 +1971,7 @@ class radiologi extends modules
 		$regpid = $this->get_reg_id($base, $regpid); // ketemu deh regpidnya
 		$romid = preg_replace("/\D/", "", $this->get_var('romid'));
 		$name_real = strtolower($this->get_var('name_real'));
-		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y'));
+		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y', strtotime('-2 month')));
 		$etgl_order = $this->get_var('etanggal_order', date('d-m-Y'));
 		$rgrid = $this->get_var('rgrid');
 		$did_ugd = $this->get_var('did_ugd');
@@ -2311,7 +2311,7 @@ class radiologi extends modules
 			$tpl->assignDynamic('row', array(
 				'VPEN'  			=> $rs->fields['penjamin'] == '' ? '<font><b>UMUM</b></font>' : '<font><b>'.$rs->fields['fgname'].'</b></font><br>'.$this->get_firm_name_by_reg($base, $rs->fields['regpid']),
 				'VNO' 				=> $no + $num,
-				'VNO_RM' 			=> $rs->fields['pid'] == 0 ? "<em>Px Bebas</em>" : $this->get_medical_record_id($rs->fields['pid']),
+				'VNO_RM' 			=> $rs->fields['pid'] == 0 ? "<em>Px Bebas</em>" : str_replace('-', '',$this->get_medical_record_id($rs->fields['pid'])),
 				'VNO_REGISTRASI' 	=> $this->get_admit_id($rs->fields['regpid']),
 				'VNM_PASIEN' 		=> $name_pasien,
 				'VTGL_ORDER' 		=> $d->dbtstamp2string($rs->fields['tgl_order'])." ".$rs->fields['waktu'],
