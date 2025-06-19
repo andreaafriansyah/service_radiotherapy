@@ -3198,6 +3198,11 @@ class kasir_laporan extends kasir
 	$nama = trim($this->get_var('nama'));
 	$no_reg = trim($this->get_var('noreg'));
 	$no_bill = trim($this->get_var('bill'));
+	$penjamin = $this->get_var('penjamin', '', 'txt');
+
+
+	$sql_p = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
+    $cbpenjamin = $base->dbQuery($sql_p);
 
     $tpl->assign(array(
         'tgl1' => $tgl1,
@@ -3206,6 +3211,7 @@ class kasir_laporan extends kasir
 		'no_rm'	=> $no_rm,
 		'no_reg'	=> $no_reg,
 		'no_bill'	=> $no_bill,
+		'CPENJAMIN'         => $cbpenjamin->getMenu2('penjamin', $penjamin, true, false, 0, 'class="textbox" id="cek_jamin"'),
     )); 
 
 	$tpl->defineDynamicBlock(array('row', 'search'));
@@ -3232,10 +3238,15 @@ class kasir_laporan extends kasir
 		$addsql .= "AND bill.bill_no = '$no_bill'";
 	}
 
+	 if ($penjamin != '') {
+		$addsql .= " AND reg.ifirm_id = ".$penjamin;
+	 }
+
     $sql = "SELECT pat.name_real as pasien, 
 							pat.pid as no_rm, 
 							reg.no_reg, 
 							lp.bpid,
+							MAX(CASE WHEN reg.ifirm_id IS NULL THEN 'Umum' ELSE firm.ifirm_name END) as penjamin,
 							TO_CHAR(reg.discharge_date, 'DD-MM-YYYY') as tgl_pulang,
 							MAX(CASE WHEN lp.tipe = '5' THEN TO_CHAR(lp.date_before, 'DD-MM-YYYY') END) as before_tgl_keluar,
 							MAX(CASE WHEN lp.tipe = '5' THEN TO_CHAR(lp.date_after, 'DD-MM-YYYY') END) as after_tgl_keluar,
@@ -3244,17 +3255,18 @@ class kasir_laporan extends kasir
 							MAX(CASE WHEN lp.tipe = '2' THEN TO_CHAR(lp.date_before, 'DD-MM-YYYY') END) as before_tgl_billing,
 							MAX(CASE WHEN lp.tipe = '2' THEN TO_CHAR(lp.date_after, 'DD-MM-YYYY') END) as after_tgl_billing,
 							MAX(usr.name_real) as user,
-							MAX(TO_CHAR(lp.create_time, 'DD-MM-YYYY')) as tgl_backdate,
+							MAX(TO_CHAR(lp.create_time, 'DD-MM-YYYY HH24:MI:SS')) AS tgl_backdate,
 							MAX(bill.bill_no),
                             MAX(TO_CHAR(bill.bill_date, 'DD-MM-YYYY')) as tgl_bill,
                             MAX(TO_CHAR(bill_p.pay_date, 'DD-MM-YYYY')) as tgl_payment,
-							MAX(lp.notes)
+							MAX(lp.notes) as notes
 							FROM laporan_backdate_billing lp 
 							JOIN person usr ON usr.pid = lp.create_id
 							JOIN regpatient reg ON lp.regpid = reg.regpid
 							JOIN person pat ON (reg.pid = pat.pid)
 							JOIN bill_patient bill ON (lp.bpid = bill.bpid)
 							JOIN bill_patient_payment bill_p ON (lp.bpid = bill_p.bpid)
+							LEFT JOIN insurance_firm firm ON (reg.ifirm_id = firm.ifirm_id)
                           	WHERE DATE(lp.create_time)  BETWEEN TO_DATE('".$tgl1."', 'DD-MM-YYYY') AND TO_DATE('".$tgl2."', 'DD-MM-YYYY') $addsql
 						  	GROUP BY pat.name_real, pat.pid, reg.no_reg, lp.bpid, reg.discharge_date
 							ORDER BY reg.no_reg ";
@@ -3297,6 +3309,7 @@ class kasir_laporan extends kasir
 		  'VUSER'      =>  $rs->fields['user'],
           'VTGL_INPUT'      =>  $rs->fields['tgl_backdate'],
 		  'VALASAN'      => $rs->fields['notes'],
+		  'VPENJAMIN'      => $rs->fields['penjamin'],
 		  // Sebelum Backdate
 		 'VB_KELUAR' =>  ($rs->fields['before_tgl_keluar'] != '')? $rs->fields['before_tgl_keluar'] : $rs->fields['tgl_pulang'],
          'VB_PAYMENT' =>  ($rs->fields['before_tgl_payment'] != '') ? $rs->fields['before_tgl_payment'] : $rs->fields['tgl_payment'],
