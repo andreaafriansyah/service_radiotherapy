@@ -1,5 +1,12 @@
 <!-- start lap_backdate -->
+ <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <script type="text/javascript">
+
+    $( document ).ready(function() {
+		$("select[name='penjamin']").select2();
+	});
+
    function show_data(myxls) {
         if (myxls == 'yes') {
             document.getElementById('xls').value = 'yes';
@@ -12,6 +19,24 @@
     }
 
 </script>
+
+<style>
+	.select2-container{
+		width: 100% !important;
+	}
+	form fieldset div span{
+		padding: 0px 0 ;
+		margin:0px 0 ;
+	}
+
+	.select2-container--default .select2-selection--single{
+		padding-left: 5px !important;
+	}
+	.select2-results{
+		font-size: 80%;
+	}
+</style>
+
 	<div class="general-container">
 		<form id="myform" name="frm" method="POST" action="?mod=kasir_laporan&cmd=lap_backdate&{SID}" class="forms">
 		<input type="hidden" id="xls" name="xls" value="" />
@@ -27,7 +52,7 @@
 					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
 				</div>
 			</fieldset>
-                <fieldset class="fth">
+                <fieldset class="sxt">
                     <div>
                         <label>{{Nama Pasien}}</label>
                         <input type="text" name="nama" placeholder="John Doe" value="{nama}" />
@@ -45,12 +70,18 @@
                         <input type="text" name="noreg" placeholder="2503070001" value="{no_reg}" />
                     </div>
                 </fieldset> 
+                <fieldset class="sxt">
+                    <div>
+                        <label>Penjamin</label>
+                        {CPENJAMIN}
+                    </div>
+                </fieldset>  
                 <fieldset class="egt">
                     <div>
                         <label>{{No Billing}}</label>
                         <input type="text" name="bill" placeholder="262585" value="{no_bill}" />
                     </div>
-                </fieldset>              
+                </fieldset>            
 			</div>
 			<footer>
 				<input class="btn btn-default" type="button" value="{{XLS}}" onclick="show_data('yes');" />
@@ -64,6 +95,7 @@
                         <th rowspan="2">Nama</th>
                         <th rowspan="2">RM</th>
                         <th rowspan="2">No Registrasi</th>
+                        <th rowspan="2">Penjamin</th>
                         <th rowspan="2">No Bill</th>
                         <th colspan="3">Sebelum backdate</th>
                         <th colspan="3">Sesudah Backdate</th>
@@ -87,13 +119,14 @@
                         <td>{VPASIEN}</td>
                         <td>{NORM}</td>
                         <td>{VNOREG}</td>
+                        <td>{VPENJAMIN}</td>
                         <td>{VNOBILL}</td>
                         <td>{VB_KELUAR}</td>
-                        <td>{VB_PAYMENT}</td>
                         <td>{VB_BILLING}</td>
+                        <td>{VB_PAYMENT}</td>
                         <td{STYLE_VA_KELUAR}>{VA_KELUAR}</td>
-                        <td{STYLE_VA_PAYMENT}>{VA_PAYMENT}</td>
                         <td{STYLE_VA_BILLING}>{VA_BILLING}</td>
+                        <td{STYLE_VA_PAYMENT}>{VA_PAYMENT}</td>
                         <td>{VUSER}</td>
                         <td>{VTGL_INPUT}</td>
                         <td>{VALASAN}</td>
