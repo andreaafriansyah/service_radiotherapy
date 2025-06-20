@@ -482,6 +482,21 @@ function _janji_ok($base,&$tpl) {
         $doc_id_ri = $this->get_var('doc_id_ri');
         $rs_dr_ri 	= $base->dbquery("SELECT nama,pid FROM list_dokter WHERE is_discharged='f' ORDER BY nama");
         $cb_dr_ri  = $rs_dr_ri->getmenu2('doc_id_ri',$doc_id_ri,true,false,0,'id="doc_id_ri" class="textbox" ');
+
+		LoadClass('modules.konsolidasi');
+		$console = new konsolidasi($base);
+		
+		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+		$site_initial = $this->get_var('site_initial', $initial_site, 'txt');
+		$site_sid = $this->get_var('site_sid', null, 'int');
+
+		$is_get_from_console = true;
+		if($site_initial == null || $site_initial == '' || $initial_site == $site_initial){
+			$is_get_from_console = false;
+		}
+
+		$console->Q['sid'] = $site_sid;
+		
         
         $tpl->assign(array(
         'STATRI'  => $hasilri,
@@ -802,14 +817,21 @@ function _janji_ok($base,&$tpl) {
 
 		//end elfan	
 		$rs_kelas=$base->dbquery("SELECT class_name,hcid from hotel_class order by hcid ");
-		 $res_firm = $base->dbQuery("SELECT a.ifirm_name, a.ifirm_id
-            FROM insurance_firm a,firm_type b
-            WHERE a.is_valid = 't' AND b.is_cc='f' AND a.is_penjamin='t'  AND a.ftid=b.ftid AND a.status_aktif = 't' $addsql
-            AND a.end_date >= now()
-                        ORDER BY LOWER(a.ifirm_name)
-                        ");
-        $cbo_firm = $res_firm->getMenu2('ifirm_id', $this->get_var('ifirm_id'),
-                                        true, false, 0, 'onChange="'.$on_ch.'"  id="ifirm_id"');
+		if($is_get_from_console == true){
+			$getPenjamin = $console->sub_masterdataListPenjamin($base);
+			$getPenjamin = json_decode($getPenjamin, true);
+			$dataPenjamin = $getPenjamin['response']['data'];
+			$cbo_firm = $this->_getMenuFromArray('ifirm_id',$dataPenjamin,['ifirm_id','ifirm_name'],$this->get_var('ifirm_id'),true,'','onChange="'.$on_ch.'"  id="ifirm_id"');
+		} else {
+			$res_firm = $base->dbQuery("SELECT a.ifirm_name, a.ifirm_id
+				FROM insurance_firm a,firm_type b
+				WHERE a.is_valid = 't' AND b.is_cc='f' AND a.is_penjamin='t'  AND a.ftid=b.ftid AND a.status_aktif = 't' $addsql
+				AND a.end_date >= now()
+							ORDER BY LOWER(a.ifirm_name)
+							");
+			$cbo_firm = $res_firm->getMenu2('ifirm_id', $this->get_var('ifirm_id'),
+											true, false, 0, 'onChange="'.$on_ch.'"  id="ifirm_id"');
+		}
 		$tpl->assign(array(
 			'Harap tidak mengosongkan nama, tempat tanggal lahir dan alamat' => 
 			$base->getLang('Harap tidak mengosongkan nama, tempat tanggal lahir dan alamat'),
@@ -946,9 +968,6 @@ function _janji_ok($base,&$tpl) {
 		$tglsurg .= "<select name=\"y_surg\" class=\"textbox\">\r\n" .
 				  dateparse::get_combo_option_year($y,date('Y'),date('Y')+1) .
 				"</select>\r\n";
-		//utk dept
-		$sql = "SELECT name_formal,did FROM department WHERE is_sub_dept='t'";
-		$rs2 = $base->dbquery($sql);
    
 		$defdid = '';
 		$did=$this->get_var('did');
@@ -958,6 +977,18 @@ function _janji_ok($base,&$tpl) {
 		//erik
 		if(($peid!='')&&(empty($pilih))){  
 			$did = $did_janji;
+		}
+
+		//utk dept
+		if($is_get_from_console == true){
+			$getConsoleDept = $console->sub_masterdataListDepartment($base);
+			$getConsoleDept = json_decode($getConsoleDept,true);
+			$consoleDept = $getConsoleDept['response']['data'];
+			$comboDoc = $this->_getMenuFromArray('did',$consoleDept,['did','name_short'],$did,true,'','class="textbox" style="pointer-events:none;"');
+		} else {
+			$sql = "SELECT name_formal,did FROM department WHERE is_sub_dept='t'";
+			$rs2 = $base->dbquery($sql);
+			$comboDoc = $rs2->getMenu2('did',$did,true,false,0,"class=\"textbox\" style=\"pointer-events:none\"");
 		}
 		
 		//Utk link lihat dokter
@@ -1000,7 +1031,7 @@ function _janji_ok($base,&$tpl) {
 			  'VSURG_DATE'		=>$tglsurg,
 			  'VSURG_ROOM_OK' => $rs_orr->getMenu2('orrid',$orrid,false,false,0,"class=\"textbox\""),
 			  'VSURG_ROOM_VK' => $rs_obr->getMenu2('obrid',$obrid,false,false,0,"class=\"textbox\""),
-			  'SELECT'       => $rs2->getMenu2('did',$did,true,false,0,"class=\"textbox\" style=\"pointer-events:none\"")
+			  'SELECT'       => $comboDoc,
 			
 			));	
 	
@@ -1020,35 +1051,51 @@ function _janji_ok($base,&$tpl) {
 		if(($peid!='')&&(empty($pilih))){  
 			$dsid = $dsid_janji;
 		}
-		foreach ($sesi as $k=>$v)
-		{
-		  if ($dsid != '')
-		  {
-			$v['selected'] = '';
-			if ($dsid == $v['dsid'])
-			{          
-						$v['selected'] = 'selected';
+
+		$jadwalConsole = array();
+		if($is_get_from_console == true){
+			$console->Q['did'] = $did;
+			$getJadwalConsole = $console->sub_masterdataListDoctorSchedule($base);
+			$getJadwalConsole = json_decode($getJadwalConsole,true);
+			$jadwalConsole = $getJadwalConsole['response']['data'];
+			// cari selected dsdi
+			$selectedDoc = $this->_filterArray($jadwalConsole,function($val, $key) use ($dsid){
+				return $val['dsid'] === $dsid;
+			})[0];
+			$doctor_id = $selectedDoc['doc_id'];
+			$comboSesi = $this->_getMenuFromArray('dsid',$jadwalConsole,['dsid','jam_praktek'],$dsid,true,'','class="textbox" style="pointer-events:none;"');
+		} else {
+			foreach ($sesi as $k=>$v)
+			{
+			  if ($dsid != '')
+			  {
+				$v['selected'] = '';
+				if ($dsid == $v['dsid'])
+				{          
+							$v['selected'] = 'selected';
+				}
+			  }
+			  $jstr .= "antri[{$v['dsid']}] = '<strong>{$v['jml']}</strong>';\r\n";
+			  $jstr .= "astatus[{$v['dsid']}] = '<font color=red>{$v['status']}</font>';\r\n";
+			  $strs .= "<option value='{$v['dsid']}' {$v['selected']}>{$v['jadwal']}</option>\r\n";
+			  if ($v['selected'] != '')
+			  {
+				$dsid = $v['dsid'];
+				$jml_antri = $v['jml'] . ' <font color=red>'. $v['status'].'</font>';
+				$doctor_id = $v['doctor_id'];
+			  }
+			  if ($i == 0)
+			  {
+				$default_antrian = $v['jml'];
+				$default_doctor_id = $v['doctor_id'];
+			  }
+			  $i++;
 			}
-		  }
-		  $jstr .= "antri[{$v['dsid']}] = '<strong>{$v['jml']}</strong>';\r\n";
-		  $jstr .= "astatus[{$v['dsid']}] = '<font color=red>{$v['status']}</font>';\r\n";
-		  $strs .= "<option value='{$v['dsid']}' {$v['selected']}>{$v['jadwal']}</option>\r\n";
-		  if ($v['selected'] != '')
-		  {
-			$dsid = $v['dsid'];
-			$jml_antri = $v['jml'] . ' <font color=red>'. $v['status'].'</font>';
-			$doctor_id = $v['doctor_id'];
-		  }
-		  if ($i == 0)
-		  {
-			$default_antrian = $v['jml'];
-			$default_doctor_id = $v['doctor_id'];
-		  }
-		  $i++;
+			$strs  .= "</select>\r\n";
+			
+			$jstr .= "</script>\r\n";
+			$comboSesi = $jstr . $strs;
 		}
-		$strs  .= "</select>\r\n";
-		
-		$jstr .= "</script>\r\n";
 	
 	
 		$nourut = 1;		
@@ -1070,17 +1117,6 @@ function _janji_ok($base,&$tpl) {
 	
 		if ($doctor_id == '') $doctor_id = $default_doctor_id;
 		
-		$sql_doc = "SELECT b.pid,b.name_real,c.ir_code,c.short_id
-				FROM
-				  person b,emp c,doctor_dept d
-				WHERE
-				  b.is_doctor='t' AND b.pid=c.pid AND
-				  c.is_discharged='f' AND b.is_dead='f' AND c.empid=d.empid AND
-				  d.did='$did'";
-		$rs = $base->dbquery($sql_doc); 
-		$str  = '<select name="doctor_id" class="textbox" style="pointer-events:none">';
-		$str .= '<option></option>';
-			
 		$y = @intval($this->get_var('y'));
 		$m = @intval($this->get_var('m'));
 		$d = @intval($this->get_var('d'));
@@ -1091,42 +1127,86 @@ function _janji_ok($base,&$tpl) {
 		if(($peid!='')&&(empty($pilih))){  
 			$doctor_id = $doc_janji;
 		}
-		
-		while (!$rs->EOF)
-		{
-		  $sel = '';
-		  if ($rs->fields['pid'] == $doctor_id) $sel = 'selected';
-		  $str .= "<option value=\"{$rs->fields['pid']}\" $sel>".$rs->fields['short_id'] .' '. $rs->fields['name_real'] . ' ' . $rs->fields['ir_code'] . "</option>\r\n";
-		  $rs->moveNext();
+
+		if($is_get_from_console == true){
+			$console->Q['did'] = $did;
+			$getDoctors = $console->sub_masterdataListDoctor($base);
+			$getDoctors = json_decode($getDoctors,true);
+			$dataDoctors = $getDoctors['response']['data'];
+			$str = $this->_getMenuFromArray('doctor_id',$dataDoctors,['pid','name_real'],$doctor_id,true,'','class="textbox" style="pointer-events:none;"');
+
+			// check cuti
+			$console->Q['dsid'] = $dsid;
+			$console->Q['doctor_id'] = $doc_id;
+			$console->Q['tanggal'] = "$y-$m-$d";
+			$getCutis = $console->sub_masterdataListDoctorUnschedule($base);
+			$getCutis = json_decode($getCutis,true);
+			$dataCutis = $getCutis['response']['data'];
+			$dataCuti = $dataCutis[0];
+
+			
+			if($dataCuti != null && $doc_id !=''){ // kalau dokter berhalangan
+				$tpl->assign('IS_DOK_HALANG','t');
+				$str_doc = "Dokter sedang berhalangan";
+				$doc_cad = $dataCuti['pid_change'];
+
+				$dataDocBackup = $this->_filterArray($dataDoctors, function($val, $key) use ($doc_id){
+					return $val['pid'] != $doc_id;
+				});
+				
+				$str_doc_backup = $this->_getMenuFromArray('doc_cad',$dataDocBackup,['pid','name_real'],$doc_cad,true,'','class="textbox" ');
+				$dok_backup = ($str_doc !='' ) ? "<tr valign=\"top\"><td align=\"left\" bgcolor=\"EAF6EC\">Dokter Pengganti</td><td colspan=\"3\" align=\"left\" bgcolor=\"#F5F5F5\">".$str_doc_backup."</td></tr>" : "";
+			}
+			else{
+				$tpl->assign('IS_DOK_HALANG','f');
+				$str_doc = "";
+			}
+		} else {
+			$sql_doc = "SELECT b.pid,b.name_real,c.ir_code,c.short_id
+				FROM
+				  person b,emp c,doctor_dept d
+				WHERE
+				  b.is_doctor='t' AND b.pid=c.pid AND
+				  c.is_discharged='f' AND b.is_dead='f' AND c.empid=d.empid AND
+				  d.did='$did'";
+			$rs = $base->dbquery($sql_doc); 
+			$str  = '<select name="doctor_id" class="textbox" style="pointer-events:none">';
+			$str .= '<option></option>';
+
+			while (!$rs->EOF)
+			{
+			$sel = '';
+			if ($rs->fields['pid'] == $doctor_id) $sel = 'selected';
+			$str .= "<option value=\"{$rs->fields['pid']}\" $sel>".$rs->fields['short_id'] .' '. $rs->fields['name_real'] . ' ' . $rs->fields['ir_code'] . "</option>\r\n";
+			$rs->moveNext();
+			}
+			$str  .= "</select>\r\n";
+			
+			//cek jadwal sebelumnya berdasarkan tanggal dan jam
+			$sql = "select a.* from doctor_unschedule a,all_doctor_schedule b 
+								where a.pid='$doc_id' and b.dsid='$dsid' and (select EXTRACT(month from mulai))='$m' 
+													and '$d' BETWEEN (select EXTRACT(day from mulai)) and (select EXTRACT(day from akhir)) 
+													and (select EXTRACT(year from mulai))='$y'  
+													and (b.start_hour BETWEEN (select EXTRACT(hour from mulai)) and (select EXTRACT(hour from akhir)) or b.end_hour BETWEEN (select EXTRACT(hour from mulai)) and (select EXTRACT(hour from akhir)))";
+
+			$rs_cek = $base->dbquery($sql);
+			$id_dok = $rs_cek->fields['pid'];
+			$str_doc =($rs_cek->fields['pid'] == $doc_id && $doc_id !='')? "Dokter sedang berhalangan": '';
+			if($rs_cek->fields['pid'] == $doc_id && $doc_id !='')  // kalu dokter berhalangan
+				$tpl->assign('IS_DOK_HALANG','t');
+			else
+				$tpl->assign('IS_DOK_HALANG','f');
+
+			if($rs_cek->fields['pid'] == $doc_id && $doc_id !='' && $rs_cek->fields['pid_change']!='') $doc_cad = $rs_cek->fields['pid_change'];
+
+			// menampilkan dokter cadangan
+			$sql_doc_cad = "select a.nama,a.pid from list_dokter a,doctor_dept b where a.empid=b.empid 
+																	and a.is_discharged='f' AND a.is_dead='f' and b.did='$did' and a.pid !='$doc_id'";
+			$rs= $base->dbquery($sql_doc_cad);
+			$str_doc_backup = $rs->getmenu2('doc_cad',$doc_cad,true,false,0,'class="textbox"');
+
+			$dok_backup = ($str_doc !='' )? 	"<tr valign=\"top\"><td align=\"left\" bgcolor=\"EAF6EC\">Dokter Pengganti</td><td colspan=\"3\" align=\"left\" bgcolor=\"#F5F5F5\">".$str_doc_backup."</td></tr>": "";
 		}
-		$str  .= "</select>\r\n";
-		
-		
-		
-		//cek jadwal sebelumnya berdasarkan tanggal dan jam
-		$sql = "select a.* from doctor_unschedule a,all_doctor_schedule b 
-							 where a.pid='$doc_id' and b.dsid='$dsid' and (select EXTRACT(month from mulai))='$m' 
-												 and '$d' BETWEEN (select EXTRACT(day from mulai)) and (select EXTRACT(day from akhir)) 
-												 and (select EXTRACT(year from mulai))='$y'  
-												 and (b.start_hour BETWEEN (select EXTRACT(hour from mulai)) and (select EXTRACT(hour from akhir)) or b.end_hour BETWEEN (select EXTRACT(hour from mulai)) and (select EXTRACT(hour from akhir)))";
-
-		$rs_cek = $base->dbquery($sql);
-		$id_dok = $rs_cek->fields['pid'];
-		$str_doc =($rs_cek->fields['pid'] == $doc_id && $doc_id !='')? "Dokter sedang berhalangan": '';
-		if($rs_cek->fields['pid'] == $doc_id && $doc_id !='')  // kalu dokter berhalangan
-			$tpl->assign('IS_DOK_HALANG','t');
-		else
-			$tpl->assign('IS_DOK_HALANG','f');
-
-		if($rs_cek->fields['pid'] == $doc_id && $doc_id !='' && $rs_cek->fields['pid_change']!='') $doc_cad = $rs_cek->fields['pid_change'];
-
-		// menampilkan dokter cadangan
-		$sql_doc_cad = "select a.nama,a.pid from list_dokter a,doctor_dept b where a.empid=b.empid 
-																and a.is_discharged='f' AND a.is_dead='f' and b.did='$did' and a.pid !='$doc_id'";
-		$rs= $base->dbquery($sql_doc_cad);
-		$str_doc_backup = $rs->getmenu2('doc_cad',$doc_cad,true,false,0,'class="textbox"');
-
-		$dok_backup = ($str_doc !='' )? 	"<tr valign=\"top\"><td align=\"left\" bgcolor=\"EAF6EC\">Dokter Pengganti</td><td colspan=\"3\" align=\"left\" bgcolor=\"#F5F5F5\">".$str_doc_backup."</td></tr>": "";
 
         $queued = false;
 		if($dsid!=''){
@@ -1274,7 +1354,7 @@ function _janji_ok($base,&$tpl) {
 					'DDOCTOR_ID'=>($this->get_var('doctor_id') =='' && $default_doctor_id !='')? $default_doctor_id : $this->get_var('doctor_id'),
 					 'DDSID'=>($this->get_var('dsid') =='' && $dsid !='')?$dsid:$this->get_var('dsid'),
 					//'DDSID'=> ($peid) ? $rs_oldd->fields['dsid'] : (($this->get_var('dsid') =='' && $dsid !='')?$dsid:$this->get_var('dsid')),
-          'SESI'    	=> $jstr . $strs,
+          'SESI'    	=> $comboSesi,
           //'NOURUT'    => $nourut,
 		  'NOURUT'		=> ($peid) ? ($nourutnya) ? $nourutnya : $rs_oldd->fields['no_urut'] : $nourutnya, //$this->curr_slot_time($base,$dsid,$jam_masuk),
 		  'VANTRI'  	=> $jml_antri,
@@ -1342,8 +1422,32 @@ function _janji_ok($base,&$tpl) {
                 ORDER BY a.name_real";
 	$rs_cbr = $base->dbquery($sql_cbr);				
 	$cmbdokter_rad = $rs_cbr->getmenu2('docrad_id',$docrad_id,true,false,0,'class="textbox"');
-    
+
+	# console: get list site #FT-173185-Perjanjian_Antar_Site
+	$get_sites = $console->sub_masterdataGetListSite($base);
+	$data_sites = json_decode($get_sites,true);
+	
+	$cbsites = '<select class="textbox" name="site" onchange="onDropdownSiteChange(this)">';
+	$branches = [];
+	if(count($data_sites['response']['data']) > 0){
+		foreach($data_sites['response']['data'] as $data){
+			$use_branch = ($data['use_branch']) ? 'true' : 'false';
+			$sel = ($data['site_initial'] == $site_initial) ? 'selected' : '';
+			$cbsites .= '<option value="'.$data['site_initial'].'" data-usebranch="'.$use_branch.'" data-sitesid="'.$data['sid'].'" '.$sel.'>'.$data['site_name'].'</option>';
+			if($use_branch == 'true'){
+				if(!isset($branches[$data['sid']])) $branches[$data['sid']] = array();
+				foreach($data['branchs'] as $branch){
+					array_push($branches[$data['sid']],$branch);
+				}
+			}
+		}
+	}
+	$cbsites .= "</select>";
+	$branches = json_encode($branches,JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+
     $tpl->assign(array(
+		'BRANCHES' => $branches,
+	    'CBSITES' => $cbsites,
           'AHREF'   => '?mod=perjanjian_baru&cmd=act_janji&'.MYSID,
           'CMBDOKTER_LAB'			=> $cmbdokter_lab, # perj_lab
           'CMBDOKTER_RAD'			=> $cmbdokter_rad, # perj_lab
@@ -1381,6 +1485,7 @@ function _janji_ok($base,&$tpl) {
 			'alasan_perjanjian' => $this->get_var('alasan'),
 			'regpidnya' => $this->get_var('regpid'),
 			'arr_bill_id' => $this->get_var('arr_bill_id'),
+			'SITE_SID' => $site_sid,
 		));
 
 		if($this->get_var('darimana') == 'perjanjian_upj'){
@@ -2480,10 +2585,58 @@ function _janji_ok($base,&$tpl) {
     return $record;
   }/*}}}*/
 
+  function sub_act_janji_console($base, $data){
+	$site_sid = $this->get_var('site_sid', null, 'txt');
+	$pid = $data['pid'];
+	
+	LoadClass('modules.konsolidasi');
+	$console = new konsolidasi($base);
+	$console->Q['sid'] = $site_sid;
+
+	$person = $base->dbQuery("SELECT * FROM person WHERE pid = $pid");
+	// kalo belum konsol, konsol dulu
+	if($person->fields['primary_pid'] == null){
+		$consolePerson = $console->sub_saveDataPatient($base,null,$person->fields);
+		$consolePerson = json_decode($consolePerson, true);
+		if($consolePerson['metadata']['code'] != 200){
+			if($consolePerson['metadata']['code'] == 500){
+				die("<script type='text/javascript'>alert('Gagal melakukan konsolidasi pasien: Server Internal Error');history.back(-1);</script>");
+			}
+			die("<script type='text/javascript'>alert('{$insert['metadata']['message']}');history.back(-1);</script>");
+		}
+		$primary_pid = $consolePerson['response']['pid'];
+	} else {
+		$primary_pid = $person->fields['primary_pid'];
+	}
+
+	foreach($data as $key => $data){
+		$console->Q[$key] = $data;
+	}
+	$console->Q['primary_pid'] = $primary_pid;
+
+	$insert = $console->sub_registrasiPerjanjian($base);
+	$insert = json_decode($insert,true);
+	if($insert['metadata']['code'] != 200){
+		die('wkwkw');
+		die("<script type='text/javascript'>alert('{$insert['metadata']['message']}');history.back(-1);</script>");
+	}
+
+	die("<script language=javascript>window.alert('".$base->getLang('Proses Sukses')."');window.location.replace('?mod=patient_perjanjian&did=&doctor_id=&is_inpatient=f&".MYSID."');</script>");
+  }
+
   	function sub_act_janji ($base) /*{{{*/
 	{
-		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
+		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+		$site_initial = $this->get_var('site', $initial_site, 'txt');
+		$site_sid = $this->get_var('site_sid', null, 'txt');
+
+		$is_get_from_console = true;
+		if($site_initial == null || $site_initial == '' || $initial_site == $site_initial){
+			$is_get_from_console = false;
+		}
+		
 		$d = new DateParse();	
 		$date_birth = $this->get_var('byear')."-".$this->get_var('bmonth')."-".$this->get_var('bdate');
     	$lay = $this->get_var('lay');
@@ -2497,14 +2650,14 @@ function _janji_ok($base,&$tpl) {
 		$ifirm_id = $this->get_var('ifirm_id');
 		// $this->myprint_r($this->P);
 		#die($this->get_var('lay'));
-		if ($peid == '')
+		if ($peid == '' && $is_get_from_console == false)
 		{
 			$data['peid'] = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
 			$this->P['peid'] = $data['peid'];
 		}
 
 		//cek janjinya
-		if ($pid != '') {
+		if ($pid != '' && $is_get_from_console == false) {
 			if ($peid == ''){
 				$cek_janji = $this->_cek_janji($base,$lay,$pid,$tgl_janji,$did) ;
 				$cek_janji = explode('#',$cek_janji);
@@ -2561,18 +2714,20 @@ function _janji_ok($base,&$tpl) {
 		//E: buat_mobile_jkn
 
 		//B: cek kuota JKN / Non JKN
-		$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
-		if ($is_use_kuota_jkn == 't' && intval($data['dsid']) != 0) {
-			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
-			$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
-			$time = date('Y-m-d', strtotime($tgl_janji));
-			if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter({$data['dsid']}, '{$is_bpjs}', '$time'::date)");
-			else $sisa_kuota = 1; // khusus non JKN untuk saat ini unlimited
-			if (@intval($sisa_kuota) < 1) {
-				$d = new dateparse;
-				$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
-				$message = 'Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($time).' sudah habis!';
-				die("<script type='text/javascript'>alert('{$message}');history.back(-1);</script>");
+		if($is_get_from_console == false){
+			$is_use_kuota_jkn = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_kuota_jkn'");
+			if ($is_use_kuota_jkn == 't' && intval($data['dsid']) != 0) {
+				$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
+				$is_bpjs = $ifirm_id == $ifirm_bpjs ? 't' : 'f';
+				$time = date('Y-m-d', strtotime($tgl_janji));
+				if ($is_bpjs == 't') $sisa_kuota = $base->dbGetOne("SELECT get_sisa_kuota_jadwal_dokter({$data['dsid']}, '{$is_bpjs}', '$time'::date)");
+				else $sisa_kuota = 1; // khusus non JKN untuk saat ini unlimited
+				if (@intval($sisa_kuota) < 1) {
+					$d = new dateparse;
+					$jkn_text = $is_bpjs == 't' ? 'JKN' : 'Non JKN';
+					$message = 'Kuota pasien '.$jkn_text.' untuk jadwal dokter ini di tanggal '.$d->isodate2stringina($time).' sudah habis!';
+					die("<script type='text/javascript'>alert('{$message}');history.back(-1);</script>");
+				}
 			}
 		}
 		//E: cek kuota JKN / Non JKN
@@ -2654,9 +2809,10 @@ function _janji_ok($base,&$tpl) {
       /*die("<script language=javascript>window.alert('".$base->getLang('Proses gagal, jam perjanjian sudah digunakan pasien lain. \n Silahkan pilih jam perjanjian lain.')."');window.history.back();</script>");*/
     }
 	
-		
-    
 		if($peid==''){
+			if($is_get_from_console == true){
+				return $this->sub_act_janji_console($base, $data);
+			}
 			$sql = "SELECT * FROM perjanjian WHERE 1=2";
 			$rs  = $base->dbquery($sql);
 			$sqli[] = $base->db->getInsertSQL($rs,$data);
@@ -4287,4 +4443,47 @@ function _list_tanggal_merah($tahun, &$tpl) {
                 //die($this->P['simpan']);
                 die('<script>window.opener.location.reload();window.close()</script>');
         }
+
+	/*
+	 * PARAM:
+	 * $name = name dari element select nya
+	 * $arrayData = array data option
+	 * $keyVal = index ke 0: value option | index ke 1: label option nya
+	 * 	   = bisa custom kalo key nya string: ['id', 'name'] / ['namena', 'labelna']
+	 * $selectedVal = selected value
+	 * $addEmpty = add empty option
+	 * $defaultText = text untuk opsi kosong
+	 * $attrs = atribut tambahan pada element
+	 *
+	 * kurang lebih sama kaya getmenu2
+	 *
+	 * */
+	function _getMenuFromArray($name, $arrayData, $keyVal, $selectedVal = '', $addEmpty = false, $defaultText = '', $attrs = '') {
+                $html = "<select name=\"$name\" $attrs>\n";
+
+                // Tambahkan opsi kosong jika diminta
+                if ($addEmpty) {
+                    $label = $defaultText ?: '-- Pilih --';
+                    $html .= "<option value=\"\">$label</option>\n";
+                }
+
+                // Loop isi array
+                foreach ($arrayData as $key => $data) {
+                    $selected = ($data[$keyVal[0]] == $selectedVal) ? 'selected' : '';
+                    $html .= "<option value=\"".$data[$keyVal[0]]."\" $selected>".$data[$keyVal[1]]."</option>\n";
+                }
+
+                $html .= "</select>\n";
+                return $html;
+        }
+
+	function _filterArray(array $array, callable $callback){
+		$res = array();
+		foreach ($array as $key => $value) {
+			if ($callback($value, $key)) {
+				array_push($res, $value);
+			}
+		}
+		return $res;
+	}
 }

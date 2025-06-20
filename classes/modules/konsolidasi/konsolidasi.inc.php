@@ -326,6 +326,413 @@ class konsolidasi extends Modules
         }
     }
 
+    function sub_masterdataGetListSite($base){
+        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+	$from = $this->get_var('from','api','txt');
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+	}
+
+        $url = $this->base_url.'/api/masterdata/list-site';
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_masterdataListDoctorSchedule($base){
+        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+	// PARAM
+	$did = $this->get_var('did',null,'int');
+	$doctor_id = $this->get_var('doctor_id',null,'int');
+	$weekday = $this->get_var('weekday',null,'int');
+    	$from = $this->get_var('from','api','txt');
+	$sid = $this->get_var('sid',null,'int');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+	$addurl = '?sid='.$sid;
+	if($did){
+            	$addurl .= '&did='.urlencode($did);
+        }
+	if($doctor_id){
+		$addurl .= '&doctor_id='.urlencode($doctor_id);
+	}
+	if($weekday){
+		$addurl .= '&weekday='.urlencode($weekday);
+	}
+
+        $url = $this->base_url.'/api/masterdata/list-schedule-doctor'.$addurl;
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_masterdataListDepartment($base){
+        // PARAM
+        $sid = $this->get_var('sid',null,'int');
+	    $from = $this->get_var('from','api','txt');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $addurl = '?sid='.$sid;
+
+        //$this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+        $url = $this->base_url.'/api/masterdata/list-department'.$addurl;
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_getConfigsRs($base){
+        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+
+        // PARAM
+        $sid = $this->get_var('sid',null,'int');
+	    $from = $this->get_var('from','api','txt');
+        $bid = $this->get_var('bid',null,'txt');
+        $confname = $this->get_var('confname','api','txt');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $addurl = '?sid='.$sid.'&bid='.$bid.'&confname='.$confname;
+
+        $url = $this->base_url.'/api/masterdata/get-configs-rs'.$addurl;
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_getRegSlotTime($base){
+        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+
+        // PARAM
+        $sid = $this->get_var('sid',null,'int');
+	    $from = $this->get_var('from','api','txt');
+        $dsid = $this->get_var('dsid',null,'int');
+        $tanggal = $this->get_var('tanggal',null,'txt');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $addurl = '?sid='.$sid.'&dsid='.$dsid.'&tanggal='.$tanggal;
+
+        $url = $this->base_url.'/api/registrasi/get-slot-time'.$addurl;
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_cekSlot($base){
+        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+
+        // PARAM
+        $sid = $this->get_var('sid',null,'int');
+	    $from = $this->get_var('from','api','txt');
+        $dsid = $this->get_var('dsid',null,'int');
+        $doc_id = $this->get_var('doc_id',null,'int');
+		$no_urut = $this->get_var('no_urut',null,'int');
+		$reg_date = $this->get_var('reg_date',null,'txt');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $addurl = '?sid='.$sid.'&dsid='.$dsid.'&doc_id='.$doc_id.'&no_urut='.$no_urut.'&reg_date='.$reg_date;
+
+        $url = $this->base_url.'/api/registrasi/check-slot'.$addurl;
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_masterdataListDoctor($base){
+        // PARAM
+        $sid = $this->get_var('sid',null,'int');
+        $did = $this->get_var('did',null,'int');
+	    $from = $this->get_var('from','api','txt');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $addurl = '?sid='.$sid;
+
+        if($did){
+            $addurl .= '&did='.urlencode($did);
+        }
+
+        //$this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+        $url = $this->base_url.'/api/masterdata/list-doctor'.$addurl;
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_masterdataListDoctorUnschedule($base){
+        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+        
+        // PARAM
+        $sid = $this->get_var('sid',null,'int');
+        $doctor_id = $this->get_var('doctor_id',null,'int');
+        $dsid = $this->get_var('dsid',null,'int');
+        $tanggal = $this->get_var('tanggal',null,'txt');
+	    $from = $this->get_var('from','api','txt');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $addurl = '?sid='.$sid."&doctor_id=".$doctor_id."&dsid=".$dsid."&tanggal=".$tanggal;
+
+        $url = $this->base_url.'/api/masterdata/list-unschedule-doctor'.$addurl;
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_masterdataListPenjamin($base){
+        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+        
+        // PARAM
+        $sid = $this->get_var('sid',null,'int');
+	    $from = $this->get_var('from','api','txt');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $addurl = '?sid='.$sid;
+
+        $url = $this->base_url.'/api/masterdata/list-penjamin'.$addurl;
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
+    function sub_registrasiPerjanjian($base){
+        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
+        
+        // PARAM
+        $sid = $this->get_var('sid',null,'int');
+        $bid = $this->get_var('bid',null,'int');
+	    $from = $this->get_var('from','api','txt');
+
+        $dataPayload = array(
+            "pid" => $this->get_var('pid', null, 'int'),
+            "primary_pid" => $this->get_var('primary_pid', null, 'int'),
+            "nama" => $this->get_var('nama', null, 'txt'),
+            "alamat" => $this->get_var('alamat', null, 'txt'),
+            "telp_kantor" => $this->get_var('telp_kantor', null, 'txt'),
+            "birth_place" => $this->get_var('birth_place', null, 'txt'),
+            "date_birth" => $this->get_var('date_birth', null, 'txt'),
+            "nama_kantor" => $this->get_var('nama_kantor', null, 'txt'),
+            "did" => $this->get_var('did', null, 'int'),
+            "doctor_id" => $this->get_var('doctor_id', null, 'int'),
+            "telp" => $this->get_var('telp', null, 'txt'),
+            "create_id" => $this->get_var('create_id', null, 'int'),
+            "dsid" => $this->get_var('dsid', null, 'int'),
+            "ifirm_id" => $this->get_var('ifirm_id', null, 'int'),
+            "sex" => $this->get_var('sex', null, 'txt'),
+            "notes" => $this->get_var('notes', null, 'txt'),
+            "asal_booking" => $this->get_var('asal_booking', null, 'txt'),
+            "kode_booking" => $this->get_var('kode_booking', null, 'txt'),
+            "no_urut" => $this->get_var('no_urut', null, 'int'),
+            "urutan" => $this->get_var('urutan', null, 'int'),
+            "doc_change" => $this->get_var('doc_change', null, 'int'),
+            "tipe_janji" => $this->get_var('tipe_janji', 0, 'int'),
+            "tgl_janji" => $this->get_var('tgl_janji', null, 'txt'),
+        );
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $url = $this->base_url.'/api/pasien/save-appointment';
+
+        $payload = [
+            "sid" => $sid,
+            "bid" => $bid,
+            "data" => $dataPayload
+        ];
+
+        $options = [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($payload),
+        ];
+
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+
+        $response_data = $this->sendRequest($url, $arrheader, $options);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
     private function getToken($base) {
         $user = $base->dbGetone("SELECT data FROM configs_rs where confname = 'user_konsol'");
         $pass = $base->dbGetone("SELECT data FROM configs_rs where confname = 'pass_konsol'");
