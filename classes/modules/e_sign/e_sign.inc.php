@@ -1862,7 +1862,8 @@
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$rs = $base->db->Execute("SELECT pid, name_real AS nama, esign_name, {$case_person_type} AS person_type FROM person WHERE esign_certified IS TRUE {$addSQL}
 			UNION ALL
-			SELECT pid, name_real AS nama, esign_name, 'patient' AS person_type FROM esign_relations WHERE esign_certified IS TRUE {$addSQLRelations}", $paramSQL);
+			SELECT pid, name_real || ' [Keluarga Pasien]' AS nama, esign_name, 'patient' AS person_type FROM esign_relations WHERE esign_certified IS TRUE {$addSQLRelations}", $paramSQL);
+
 		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
 		if (!$rs) {
