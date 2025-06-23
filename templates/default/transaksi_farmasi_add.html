@@ -4709,7 +4709,7 @@ function domo()
   });
   
   // tambah row
-  jQuery(document).unbind().bind('keydown', keyStroke+'+1',function (evt) {
+  jQuery(document).unbind('keydown').bind('keydown', keyStroke+'+1',function (evt) {
     var selectedId=mygrid.getSelectedRowId();
     var rowId=mygrid.getSelectedRowId();
     var rowIndex=mygrid.getRowIndex(rowId);
@@ -4744,7 +4744,7 @@ function domo()
   });
 
   // delete row
-  jQuery(document).unbind('keydown').bind('keyup', keyStroke+'+2',function (evt) { /* ALT + 2 */
+  jQuery(document).unbind('keyup').bind('keyup', keyStroke+'+2',function (evt) { /* ALT + 2 */
     var selectedId = mygrid.getSelectedRowId();
     var rowIndex = mygrid.getRowIndex(selectedId);
     var rowId = mygrid.getSelectedRowId();
@@ -4959,7 +4959,7 @@ function domo()
   });
 
   // ALT+O
-  jQuery(document).unbind.bind('keyup', keyStroke+'+5',function (evt){ //Alt+o   
+  jQuery(document).unbind('keyup').bind('keyup', keyStroke+'+5',function (evt){ //Alt+o   
     var selectedId=mygrid.getSelectedRowId();
     if(document.getElementById('tipe_rawat').value == 'otc' && (document.getElementById('nama_pasien').value == ''))
     {
@@ -5090,7 +5090,7 @@ function domo()
     }
   });
 
-   jQuery("#no_telp").unbind().bind('keyup', 'tab',function (evt){ 
+   jQuery("#no_telp").unbind('keyup').bind('keyup', 'tab',function (evt){ 
     var selectedId=mygrid.getSelectedRowId();
     mygrid.selectCell(mygrid.getRowsNum()-1,3,true,true);
     mygrid.editCell();
@@ -5246,14 +5246,14 @@ function domo()
 function domo2()
 { 
   
-  jQuery('.7').bind('click', function (evt){ // ALT+K
+  jQuery('.7').unbind('click').bind('click', function (evt){ // ALT+K
     if ($(evt.target).is('span') ) 
     {
       chooseDoctor();
     }
   });
   
-  jQuery('#autoRefreshResepOP').bind('click', function (evt){ // ALT+X
+  jQuery('#autoRefreshResepOP').unbind('click').bind('click', function (evt){ // ALT+X
     if ($(evt.target).is('img') ) 
     {
       if(document.getElementById('tipe_rawat').value == 'op') {
@@ -5265,7 +5265,7 @@ function domo2()
     }
   });
   
-  jQuery('#autoRefreshResepIP').bind('click', function (evt){ //ALt+z
+  jQuery('#autoRefreshResepIP').unbind('click').bind('click', function (evt){ //ALt+z
     if ($(evt.target).is('img') ) 
     {
       if(document.getElementById('tipe_rawat').value == 'ip') {
@@ -5285,7 +5285,7 @@ function domo2()
     }
   });*/
 
-  jQuery('.3').bind('click', function (evt){ // ALT+X
+  jQuery('.3').unbind('click').bind('click', function (evt){ // ALT+X
     if ($(evt.target).is('span') ) 
     {
       if(document.getElementById('tipe_rawat').value == 'op') {
@@ -5297,7 +5297,7 @@ function domo2()
     }
   });
     
-  jQuery('.8').bind('click', function (evt){ //ALt+z
+  jQuery('.8').unbind('click').bind('click', function (evt){ //ALt+z
     if ($(evt.target).is('span') ) 
     {
       if(document.getElementById('tipe_rawat').value == 'ip') {
@@ -5309,14 +5309,14 @@ function domo2()
     }
   });
     
-  jQuery('.9').bind('click', function (evt){ //Template Resep
+  jQuery('.9').unbind('click').bind('click', function (evt){ //Template Resep
     if ($(evt.target).is('span') ) 
     {
       chooseTemplateResep();
     }
   });
     
-  jQuery('.4').bind('click', function (evt){ //f4
+  jQuery('.4').unbind('click').bind('click', function (evt){ //f4
     if ($(evt.target).is('span') ) 
     {
        var nama = mygrid.cells2(0,3).getValue();
@@ -5335,7 +5335,7 @@ function domo2()
   });
   
   // tambah row
-  jQuery('.1').bind('click', function (evt) { //F12
+  jQuery('.1').unbind('click').bind('click', function (evt) { //F12
     if ($(evt.target).is('span') ) 
     {
       var selectedId=mygrid.getSelectedRowId();
@@ -5373,7 +5373,7 @@ function domo2()
   });
 
   // delete row
-  jQuery('.2').bind('click' ,function (evt) { //Alt+r
+  jQuery('.2').unbind('click').bind('click' ,function (evt) { //Alt+r
   
     if ($(evt.target).is('span') ) 
     { 
@@ -5556,7 +5556,7 @@ function domo2()
   });
 
   // ALT+O
-  jQuery('.5').bind('click', function (evt) { //Alt+o
+  jQuery('.5').unbind('click').bind('click', function (evt) { //Alt+o
     if ( $(evt.target).is('span') ) 
     {
       var selectedId=mygrid.getSelectedRowId();
@@ -5666,7 +5666,7 @@ function domo2()
     }
   }); 
       
-  jQuery('.6').bind('click', function (evt){ //Alt+n  
+  jQuery('.6').unbind('click').bind('click', function (evt){ //Alt+n  
     if ($(evt.target).is('span') ) 
     {
       var args = getArgs();
@@ -5785,7 +5785,7 @@ function domo2()
     domo();
     domo2();
 
-    $("#href_otc").bind("click", function(){
+    $("#href_otc").unbind('click').bind("click", function(){
       mygrid.clearSelection();
       document.getElementById('nama_pasien').focus();
     });
