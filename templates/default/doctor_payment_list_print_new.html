@@ -54,7 +54,8 @@
                 <!--td align="right" style='display:{VINAS};{vertical};'>{VREAL_FEE_DOKTER2}</td-->
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
-            <tr>
+ 		{SUBTOT_LAST}
+	    <tr>
                 <td colspan="7" align="right">TOTAL :</td>
                 <td align="right">{VTOT_PAYBLE}</td>
                 <!--td align='right' style='display:{VINAS};{vertical};'>{VTOTAL_FEE_DOKTER}</td-->
@@ -86,13 +87,15 @@
             <th width="5%">Bill Date<br />(Transaction Date)</th>
             <th>{Komponen}</th>
             <th width="5%">Tarif</th>
-            <th width="5%">Dibayar</th>
+            <th width="5%">Fee Dibayar</th>
             <!--th width='5%'>Jasa Dokter BPJS</th-->
         </tr>
         </thead>
         <tbody>
-        <!-- BEGIN DYNAMIC BLOCK: riw -->
-				{SUBTOT}
+
+	<!-- BEGIN DYNAMIC BLOCK: riw -->
+	
+	{SUBTOT}
       {FGNAME}
       {TYPERAWAT}
 
@@ -111,7 +114,7 @@
             <!--td align='right'>{VREAL_FEE_DOKTER3}</td-->
         </tr>
         <!-- END DYNAMIC BLOCK: riw -->
-				{SUBTOT_LAST}
+				
         <tr>
             <td colspan="7" align="right">TOTAL :</td>
             <td align="right">{VATOT_NOT_PAYBLE}</td>
