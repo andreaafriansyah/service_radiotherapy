@@ -5615,6 +5615,29 @@ class resep_pasien extends transaksi_farmasi
       # header racikan
       if($v[13] == '')
       {
+        $v[6] = 0;
+        foreach ($this->get_var('lists') as $kz => $vz) {
+          if (isset($vz[1]) && strpos($vz[1], $v[0].'.')===0) {
+            $data_dosis = str_replace("\\", "", $vz[21]);
+            $data_dosis = json_decode($data_dosis);
+            $konversi = $data_dosis->$vz[5];
+            if($vz[5] != $vz[22] && $konversi[0]>0 && $konversi[0]!='')
+            {
+              $v[6] += ceil($qty_racikan * $vz[4] / $konversi[0])*$vz[6];
+            }
+            else
+            {
+              $v[6] += ceil($qty_racikan * $vz[4])*$vz[6];
+            }
+          }
+        }
+        $v[6] = $v[6]/$qty_racikan;
+        if(!isset($v[6]) || $v[6] === '' || strtolower($v[6]) === 'nan' || strtolower($v[6]) === 'undefined')
+        {
+          $ok = false;
+          die('<script>alert(\'Nilai Header Racikan 0\')</script><script>window.location.replace(\'index.php?mod=resep_pasien&&cmd='.$cmd.'&'.MYSID.'\');</script>');
+          break;
+        }
         $kode_trans_d_p                 = $base->dbGetOne("SELECT nextval('transapotik_d_seq') as kode");
         $periode_id                     = $base->dbgetone("SELECT MAX(periode_id) FROM periode_tarif WHERE periode_start <= now() ");
         
@@ -8786,7 +8809,7 @@ class resep_pasien extends transaksi_farmasi
             INNER JOIN regpatient c ON (a.noreg_new=c.no_reg)
       LEFT JOIN transaksi_daily_d b ON (a.kode_trans=b.kode_trans)
       LEFT JOIN mst_barang d ON (b.kode_brg=d.kode_brg) 
-      WHERE a.is_done='f' AND c.is_discharged='f' AND a.is_draft='f' AND a.is_acknowledge='f' AND a.type_data='2' AND date(tanggal)=date(now())";
+      WHERE a.is_done='f' AND c.is_discharged='f' AND a.is_draft='f' AND a.is_acknowledge='f' AND a.type_data='2' AND date(tanggal)<=date(now())";
   //echo "<pre>$sql</pre>";
   $dosis = $base->dbGetOne($sql);
   if($dosis>0)

@@ -1397,16 +1397,139 @@
     }
   }
 
-  function chkFrom(f)
-  {   
+    function hitunganakbeda(){
+    var parTot = 0,
+    parTotal = 0,
+    tuslah = 0,
+    pqty = 0,
+    qty_anak_racikan = 0,
+    total = 0,
+    parentId,
+    isi_dosis = 0,
+    dt_satuan_dosis,
+    satuan, satuan_input, satuan_default;
+    var indexArray = {};
 
+    for(var i=0;i<mygrid.getRowsNum();i++)
+    {
+      // set harga satuan untuk racikan
+      if(mygrid.cells2(i,3).getValue()!='')
+      {
+        if(mygrid.cells2(i,13).getValue()=='')
+        {
+          var rID=mygrid.getRowId(i);
+          var idAttr = mygrid.getRowAttribute(rID,"id");
+          parentId = mygrid.getRowAttribute(rID,"title");         
+          pqty = parseFloat(mygrid.cells2(i,4).getValue());
+          tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+        }
+
+        var compareId;
+        var rid            = mygrid.getRowId(i);
+        var childId        = mygrid.getRowId(i).split('-');
+
+        if(childId[1].length==2)
+        {
+          compareId = rid.substring(0,7);
+        }
+        else if(childId[1].length==3) // jaga2 kalau2 sampai 100
+        {
+          compareId = rid.substring(0,8);
+        }
+        else
+        {
+          compareId = rid.substring(0,6);
+        }
+
+        if(childId.length==3 && parentId==compareId)
+        {
+          dt_satuan_dosis = mygrid.cellById(rid,21).getValue();
+          satuan_default = mygrid.cellById(rid,22).getValue();
+          satuan_input   = mygrid.cellById(rid,5).getValue();
+
+          if(dt_satuan_dosis!='')
+          {
+            dt_satuan_dosis = eval("(" + dt_satuan_dosis + ")");
+            isi_dosis = parseFloat(dt_satuan_dosis[mygrid.cellById(rid,5).getValue()][0]);
+          }
+          else
+          {
+            isi_dosis = 1;
+          }
+
+          //jika satuan yg dipilih sama dengan satuan default maka, harga header racikan langsung dari penjumlahan subtotal2 anak2 racikan 
+          //yg nantinya dibagi dengan qty header racikannya
+          if(satuan_input == satuan_default)
+          {
+            // parTot += parseFloat(mygrid.cells2(i,8).getValue());
+            qty_anak_racikan = Math.ceil(mygrid.cells2(i,4).getValue() * pqty);
+            mygrid.cells2(i,8).setValue(qty_anak_racikan * mygrid.cells2(i,6).getValue());
+            parTot += parseFloat(qty_anak_racikan * mygrid.cells2(i,6).getValue());
+          }
+          else
+          {
+            //total didapat dari quantity_anakracikan / isi_dosis * quantity_racikannya kemudian dikali harga anak racikan  
+            qty_anak_racikan = Math.ceil( mygrid.cells2(i,4).getValue() / isi_dosis * pqty );
+            mygrid.cells2(i,8).setValue(qty_anak_racikan * mygrid.cells2(i,6).getValue());
+            parTot += parseFloat( qty_anak_racikan * mygrid.cells2(i,6).getValue() );    
+          }
+        }
+        else
+        {
+          parTot = 0;       
+        }
+
+        if(parentId == compareId)
+        {
+          parTotal = (parTot + tuslah);
+          mygrid.cellById(parentId,8).setValue(parTotal);
+
+          if(!isNaN(pqty))
+          {                       
+            pharga = (parTotal-tuslah)/pqty;
+            if(isNaN(pharga))pharga=0;                  
+            mygrid.cellById(parentId,6).setValue(pharga);
+          }     
+        }
+      }
+    }
+  }
+
+  function checkhargaZero()
+  {
+    var result = new Array();
+    var i = 0;
+    mygrid.forEachRow(function(id)
+    {
+      var rID=mygrid.getRowId(i);
+      console.log(mygrid.cells2(i,6).getValue());
+      if (mygrid.cells2(i,6).getValue() == 0 || mygrid.cells2(i,6).getValue() == '' || mygrid.cells2(i,6).getValue() == null || mygrid.cells2(i,6).getValue() == undefined || parseFloat(mygrid.cells2(i,6).getValue()) == 0
+      || isNaN(mygrid.cells2(i,6).getValue())) 
+      {
+          alert("Harga Satuan tidak boleh kosong atau nol.");
+          result[i] = false;
+      }
+      else
+      {
+        result[i] = true;
+      }
+
+      i++;
+    }); 
+
+    return result;  
+  }
+
+  async function chkFrom(f)
+  {   
+    await hitunganakbeda();
      var stageIdn = $("#stageId").val();
     if(stageIdn ==1)
     {
-        alert("Proses simpan tidak bisa dilakukan, silahkan klik pada sembarang tempat");
-	      document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
-        document.getElementById('bSave').disabled = false;
-        return false;
+      alert("Proses simpan tidak bisa dilakukan, silahkan klik pada sembarang tempat");
+      document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
+      document.getElementById('bSave').disabled = false;
+      return false;
     }
 
     if ( document.getElementById('tipe_rawat').value == 'otc' ) {
@@ -1429,6 +1552,7 @@
     var signaa = checkSigna();
     var dosiss = checkDosis();
     
+    var zeroharga = checkhargaZero();
     mygrid.selectCell(mygrid.getRowsNum()-1,8);
 
     if(document.getElementById('norm').value == '' && (document.getElementById('tipe_rawat').value == 'ip' || document.getElementById('tipe_rawat').value == 'op'))
@@ -1443,8 +1567,16 @@
       document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
       document.getElementById('bSave').disabled = false;
       return true;
-    }
-    else if(!check())
+    }else if(zeroharga.exists(false)){
+      window.setTimeout(function(){
+        mygrid.clearSelection();
+        mygrid.selectCell(mygrid.getRowsNum()-1,4,true,true);
+        mygrid.editCell();
+      });
+      document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
+      document.getElementById('bSave').disabled = false;
+      return true;
+    }else if(!check())
     {
       alert("List item masih kosong !");
       window.setTimeout(function(){
@@ -5246,14 +5378,14 @@ function domo()
 function domo2()
 { 
   
-  jQuery('.7').unbind('click').bind('click', function (evt){ // ALT+K
+  jQuery('.7').bind('click', function (evt){ // ALT+K
     if ($(evt.target).is('span') ) 
     {
       chooseDoctor();
     }
   });
   
-  jQuery('#autoRefreshResepOP').unbind('click').bind('click', function (evt){ // ALT+X
+  jQuery('#autoRefreshResepOP').bind('click', function (evt){ // ALT+X
     if ($(evt.target).is('img') ) 
     {
       if(document.getElementById('tipe_rawat').value == 'op') {
@@ -5265,7 +5397,7 @@ function domo2()
     }
   });
   
-  jQuery('#autoRefreshResepIP').unbind('click').bind('click', function (evt){ //ALt+z
+  jQuery('#autoRefreshResepIP').bind('click', function (evt){ //ALt+z
     if ($(evt.target).is('img') ) 
     {
       if(document.getElementById('tipe_rawat').value == 'ip') {
@@ -5285,7 +5417,7 @@ function domo2()
     }
   });*/
 
-  jQuery('.3').unbind('click').bind('click', function (evt){ // ALT+X
+  jQuery('.3').bind('click', function (evt){ // ALT+X
     if ($(evt.target).is('span') ) 
     {
       if(document.getElementById('tipe_rawat').value == 'op') {
@@ -5297,7 +5429,7 @@ function domo2()
     }
   });
     
-  jQuery('.8').unbind('click').bind('click', function (evt){ //ALt+z
+  jQuery('.8').bind('click', function (evt){ //ALt+z
     if ($(evt.target).is('span') ) 
     {
       if(document.getElementById('tipe_rawat').value == 'ip') {
@@ -5309,14 +5441,14 @@ function domo2()
     }
   });
     
-  jQuery('.9').unbind('click').bind('click', function (evt){ //Template Resep
+  jQuery('.9').bind('click', function (evt){ //Template Resep
     if ($(evt.target).is('span') ) 
     {
       chooseTemplateResep();
     }
   });
     
-  jQuery('.4').unbind('click').bind('click', function (evt){ //f4
+  jQuery('.4').bind('click', function (evt){ //f4
     if ($(evt.target).is('span') ) 
     {
        var nama = mygrid.cells2(0,3).getValue();
@@ -5335,7 +5467,7 @@ function domo2()
   });
   
   // tambah row
-  jQuery('.1').unbind('click').bind('click', function (evt) { //F12
+  jQuery('.1').bind('click', function (evt) { //F12
     if ($(evt.target).is('span') ) 
     {
       var selectedId=mygrid.getSelectedRowId();
@@ -5373,7 +5505,7 @@ function domo2()
   });
 
   // delete row
-  jQuery('.2').unbind('click').bind('click' ,function (evt) { //Alt+r
+  jQuery('.2').bind('click' ,function (evt) { //Alt+r
   
     if ($(evt.target).is('span') ) 
     { 
@@ -5556,7 +5688,7 @@ function domo2()
   });
 
   // ALT+O
-  jQuery('.5').unbind('click').bind('click', function (evt) { //Alt+o
+  jQuery('.5').bind('click', function (evt) { //Alt+o
     if ( $(evt.target).is('span') ) 
     {
       var selectedId=mygrid.getSelectedRowId();
@@ -5666,7 +5798,7 @@ function domo2()
     }
   }); 
       
-  jQuery('.6').unbind('click').bind('click', function (evt){ //Alt+n  
+  jQuery('.6').bind('click', function (evt){ //Alt+n  
     if ($(evt.target).is('span') ) 
     {
       var args = getArgs();
@@ -5785,7 +5917,7 @@ function domo2()
     domo();
     domo2();
 
-    $("#href_otc").unbind('click').bind("click", function(){
+    $("#href_otc").bind("click", function(){
       mygrid.clearSelection();
       document.getElementById('nama_pasien').focus();
     });
