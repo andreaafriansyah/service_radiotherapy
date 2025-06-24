@@ -38234,7 +38234,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 	function sub_lap_utilitas_ventilator($base)
   {
-    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+   // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $kelas = $this->get_var('kelas');
     $kamar = $this->get_var('kamar');
 	$is_excel = $this->get_var('is_excel');
@@ -38271,6 +38271,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
     $cb_kamar = $rs_kamar->getMenu2('kamar', $kamar, true, false);
 
 	$ventilator =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='id_ventilator'");
+	$jumlah_ventilator =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='junlah_ventilator'");
 
     
     $addsql = '';
@@ -38279,7 +38280,16 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 		$addsql .=" AND k.class_name = '{$kelas}' ";
 	}
 		
-		$sql = "SELECT b.name_real AS nama_pasien, a.regpid, a.pid, 
+		$sql = "
+				WITH total_pakai AS (
+ 									 SELECT COUNT(pa.tgl_pakai) AS total_pemakaian
+  								FROM patient_alat pa
+  				WHERE pa.tgl_pakai IS NOT NULL
+    			AND pa.eqid IN (287, 280)
+    			AND DATE(pa.tgl_pakai) BETWEEN DATE '$start' AND DATE '$end'
+		)
+				
+				SELECT b.name_real AS nama_pasien, a.regpid, a.pid, 
 				(CASE WHEN lower(b.sex) = 'f' THEN 'Perempuan' ELSE 'Laki-laki' END) AS gender, 
 				b.date_birth AS date_birth,
 				EXTRACT(YEAR FROM AGE(CAST(d.date_birth AS TIMESTAMP))) || ' Tahun' AS usia,
@@ -38290,7 +38300,9 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				--DATE_PART('day', pa.tgl_stop - pa.tgl_start) + 1 AS waktu_pemakaian,
 				(CASE WHEN a.is_discharged IS FALSE THEN 'Open' ELSE 'Closed' END) AS status_rawat,
 				k.class_name AS kelas, j.room_location AS kamar,
-				eq.longname AS tindakan
+				eq.longname AS tindakan,
+				 tp.total_pemakaian as total_pakai,
+			TO_DATE('$end', 'DD-MM-YYYY') - TO_DATE('$start', 'DD-MM-YYYY') + 1 AS periode
 			FROM regpatient a 
 			LEFT JOIN person b ON a.pid = b.pid
 			LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
@@ -38302,6 +38314,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			LEFT JOIN hotel_room j ON i.hrid = j.hrid
 			LEFT JOIN hotel_class k ON j.hcid = k.hcid
 			LEFT JOIN equipment eq ON pa.eqid = eq.eqid
+			CROSS JOIN total_pakai tp
 			WHERE pa.tgl_pakai IS NOT NULL
 			AND pa.eqid IN ($ventilator)
 			AND a.is_inpatient IS TRUE
@@ -38335,6 +38348,12 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$tpl->assign('PREVNEXT','');
 			}
 		}
+
+		$total_pemakaian =  $rs->fields['total_pakai']/ ($jumlah_ventilator * $rs->fields['periode']);
+		$total_pakai = $rs->fields['total_pakai'];
+		$periode = $rs->fields['periode'];
+
+
 		
 		$i = ($this->get_var('row') * $base->kcfg['maxnum']);
 		if($rs->EOF) $tpl->assign('row', '<tr><td colspan=7 align=center>Tidak ada data</td></tr>');   
@@ -38394,6 +38413,11 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
       'Excel'   => $base->getLang('Excel'),
       'CB_FT' => $cb_ft,
       'CB_DID' => $cb_did,
+			'VJUMLAH' => $jumlah_ventilator,
+			'TOTAL_PAKAI'=> $total_pemakaian,
+			'PERSENTASE'=> $total_pemakaian * 100,
+			'VTOTAL_PAKAI'=> $total_pakai,
+			'VPERIODE'=> $periode,
     ));
     
     $this->tpl = $tpl;
