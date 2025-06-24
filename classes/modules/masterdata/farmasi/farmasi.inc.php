@@ -1949,14 +1949,26 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 		$rs_pering=$base->dbQuery($sql_pering);
     		$comb_pering=$rs_pering->getMenu2('peringatan',$peringatan,true,0,true,'class="textbox" id="peringatan"');
         */
+		/* B : Cek apakah item sudah dibuatkan resep : kondisi untuk satuan dosis */
+		$ItemsUsed = $base->dbGetOne("SELECT SUM(x.kode_brg) AS itemUsed FROM
+		(
+			SELECT count(b.kode_brg) AS kode_brg FROM transaksi_puyer_d b
+			WHERE b.kode_brg ='{$kd_brg}' AND b.kode_satuan ='{$satuan_dosis}'
+			UNION ALL
+			SELECT count(d.kode_brg) AS kode_brg FROM transaksi_daily_puyer_d d
+			WHERE d.kode_brg ='{$kd_brg}' AND d.kode_satuan ='{$satuan_dosis}'
+		) x");
+		/* E : Cek apakah item sudah dibuatkan resep : kondisi untuk satuan dosis */
+
         //--4.Expire
 		$sql_expire = "select sdesc,scode from signa where type=3 ORDER BY sdesc";
 		$rs_expire=$base->dbQuery($sql_expire);
 		$comb_expire=$rs_expire->getMenu2('expire',$expire,true,0,true,'class="textbox" id="expire"');
 
         //Combo satuan dosis (untuk racikan)
+		$readSatuanDosis = ($ItemsUsed > 0 ) ? 'pointer-events:none' : '';
         $rs_satuan_dosis = $base->dbQuery("SELECT satuan, kode_satuan FROM mst_satuan ORDER BY satuan");
-        $comb_satuan_dosis = $rs_satuan_dosis->getMenu2('satuan_dosis',$satuan_dosis,true,false,1,'id="satuan_dosis"');
+        $comb_satuan_dosis = $rs_satuan_dosis->getMenu2('satuan_dosis',$satuan_dosis,true,false,1,'id="satuan_dosis" style="'.$readSatuanDosis.'"');
 
     		//--6.Table Lokasi Barang di RS kedoya diisi dengan Commodity
 		$sql_lokasi= "select keterangan,kode_lokasi from mst_lokasi ORDER BY keterangan";
@@ -2038,6 +2050,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
             'COMB_SATUAN_DOSIS'     => $comb_satuan_dosis,
             'VSATUAN_DOSIS_TXT'     => '',
 			'LOG'  	                => $is_log,
+			'READDOSIS'             => ($ItemsUsed > 0 ) ? 'readonly' : '',
 			'COMB_LOKASI_BRG'  	    => $comb_lokasi, //di RS kedoya field ini diisi dengan Commodity
 			'COMB_MATERIAL_GROUP'   => $comb_material_group,
             'ACT'  	                => $act,
