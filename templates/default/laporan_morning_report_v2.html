@@ -1,0 +1,208 @@
+<!-- START: laporan_morning_report_v2.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#ifirm_id, #room').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+<script type="text/javascript">
+  $(document).ready(function () {
+		$("#legend-toggle").click(function () {
+			$("#legend").slideToggle();
+		});  
+  });
+</script>
+<script type="text/javascript">
+	function submitHandler(type) {
+		$('#mode').val(type);
+		let form = $('#frm').serialize();
+
+		if (type == 'is_excel') window.open('cetak.php?'+form);
+		else if (type == 'is_print') popFullScreen('cetak.php?'+form);
+	}
+</script>
+
+<div id="legend">
+	<div class="legend-container">
+		<table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+			<tbody>
+				<tr>
+					<td>
+						<div class="messages info">
+							<pre style="white-space: preserve-breaks;">
+									(BPJS) Kondisi Perhitungan Sisa Plafon V2 (Current Version)
+									1. Naik dari kelas 3 ke kelas 2
+									&emsp;Sisa Plafon = hasil Grouper Kelas 2 - Total Billing
+									2. Naik dari kelas 2 ke kelas 1
+									&emsp;Sisa Plafon = hasil Grouper Kelas 1 - Total Billing
+									3. Naik dari kelas 1 ke VIP
+									&emsp;Sisa Plafon = hasil Grouper Kelas 1 x 175% - Total Billing
+									4. Naik dari kelas 2 ke VIP
+									&emsp;Sisa Plafon = hasil Grouper Kelas 1 x 175% - Total Billing
+									5. kondisi lainnya
+									&emsp;Sisa Plafon = hasil Grouper Kelas Saat Ini - Total Billing
+							</pre>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+<div class="general-container">
+	<form name="frm" id="frm" method="GET" class="forms">
+		<input type="hidden" name="mod" value="laporan_morning_report" />
+		<input type="hidden" id="mode" name="mode" value="" />
+		<header>
+			{TITLE}
+			<a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan</a>
+		</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">{{Tanggal Hari Aktif}}</label>
+					<input class="float" style="width: 70%;" type="text" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="" value="{tgl1}" />
+					<span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>{{RM}}</label>
+					<input type="text" name="norm" placeholder="00-00-00-00" value="{norm}" />
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{{Nama Pasien}}</label>
+					<input type="text" name="nama" placeholder="John Doe" value="{nama}" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>{{Ruangan}}</label>
+					{CBROOM}
+				</div>
+			</fieldset>
+			<fieldset class="fot">
+				<div>
+					<label>{{Penjamin}}</label>
+					{CBFIRM}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-default" type="button" name="xls" id="xls" value="Export ke Excel" onclick="submitHandler('is_excel');" >
+				<input class="btn btn-default" type="button" name="print" id="print" value="Cetak" onclick="submitHandler('is_print');" />
+			</div>
+			<input class="btn btn-report" type="submit" name="tampil_button" value="{{Tampil}}" onclick="$('#mode').val('');" />
+		</footer>
+	</form>
+
+	<table width="100%" id="list_data" class="typ1 strp">
+		<thead>
+			<tr align="center">
+				<th width="5px">No.</th>
+				<th width="50px">{{RM}}</th> 
+				<th>{{Nama Pasien}}</th>
+				<th>{{Penjamin}}</th>
+				<th>{{Diagnosa Free Text}}</th>
+				<th>{{Diagnosa ICD}}</th>
+				<th>{{Coding Diagnosa UPJ}}</th>
+				<th>{{Pemeriksaan Penunjang (H-3)}}</th>
+				<th>{{Terapi Baru}}</th>
+				<th>{{Resep UDD}}</th>
+				<th>{{DPJP}}</th>
+				<th>{{Umur}}</th>
+				<th>{{Tanggal Masuk}}</th>
+				<th>{{Lama}}</th>
+				<th>{{Kelas}}</th> <!-- Hak Kelas -->
+				<th>{{Charger Class}}</th> <!-- kelas titipan -->
+				<th>{{Cover Class}}</th> <!-- kelas ditempati -->
+				<th>{{Ket}}</th>
+				<th>{{Coding INA-CBG}}</th>
+				<th>{{Nominal INA-CBG}}</th>
+				<th>{{Total Billing}}</th>
+				<th>{{Sisa Plafon}}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			{VROOM}
+			<tr>
+				<td align="center">{VNO}</td>
+				<td align="center">{VMRN}</td> 
+				<td>{VNAMA_PASIEN}</td>
+				<td>{VPENJAMIN}</td>
+				<td>{VDIAGNOSA}</td>
+				<td>{VICD10}</td>
+				<td>{VICD10_UPJ}</td>
+				<td>{VPEMERIKSAAN_PENUNJANG}</td>
+				<td>{VTERAPI_BARU}</td>
+				<td>{VUDD}</td>
+				<td>{VNAMA_DOKTER}</td>
+				<td align="center">{VUMUR}</td>
+				<td align="center">{VTGL}</td>
+				<td>{VDAYS}</td>
+				<td>{VKELAS}</td>
+				<td>{VCHARGER_CLASS}</td>
+				<td>{VCOVER_CLASS}</td>
+				<td></td>
+				<td>{VCODING}</td>
+				 <td>{VPLAFON}</td>
+				<td>{VTOTAL_BILLING}</td>
+				<td>{VSISA_PLAFON}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			{ROW_END}
+		</tbody>
+	</table>
+
+</div>
+<!-- END: laporan_morning_report_v2.html -->

@@ -37736,7 +37736,346 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			//E: use_db_mirror
 
 			$this->tpl = $tpl;
-		} /*}}}*/
+	} /*}}}*/
+
+
+	function sub_laporan_morning_report_v2($base) /*{{{*/
+	{
+		$is_excel = $this->get_var('mode') == 'is_excel';
+		$is_print = $this->get_var('mode') == 'is_print';
+		if ($is_excel)
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=laporan_morning_report.xls');
+			$tpl = $base->_get_tpl('laporan_morning_report_v2_prn.html');
+
+			$filename   = $base->kcfg['basedir']."/images/style.css";
+			$fd         = fopen ($filename, "r");
+			$css        = fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+			$this->no_format_money = true;
+
+			$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+			$tpl->assign('XLSHIDE', '');
+			$tpl->assign('XLSHIDE_2', '');
+
+			$this->no_format_money = true;
+		} elseif ($is_print) {
+			$tpl = $base->_get_tpl('laporan_morning_report_v2_prn.html');
+		} else {
+			$tpl = $base->_get_tpl('laporan_morning_report_v2.html');
+		}
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if ($this->use_db_mirror == 't') {
+			$db = $base->db; // simpan state $base->db ke variabel sementara
+			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+			$base->dbQuery("set statement_timeout=0"); // no timeout
+			$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$this->info_rs($base, $tpl);
+
+		$dp = new DateParse;
+		$tpl->defineDynamicBlock('row');
+		$start = $this->get_var('tgl1', date('d-m-Y'));
+		$start1 = date('Y-m-d', strtotime($start.' +1 day'));
+		$norm = trim($this->get_var('norm'));
+		$pid = intval(preg_replace('/\D/', '', $norm));
+		$nama = trim($this->get_var('nama'));
+		$ifirm_id = $this->get_var('ifirm_id');
+		$room = $this->get_var('room');
+
+		$addsql = $addsql1 = $addsql2 = $addsql3 = '';
+
+		$perhitungan_biaya_adm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'perhitungan_biaya_adm'");
+
+		if ($nama)
+			$addsql .= " AND (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE dd.name_real END) ILIKE '%$nama%'";
+
+		if ($pid)
+			$addsql .= " AND bb.pid = $pid";
+
+		if ($room)
+			$addsql .= " AND cc.room_prefix = '$room'";
+
+		if ($ifirm_id)
+			$addsql .= " AND ee.ifirm_id = $ifirm_id";
+
+		if ($this->get_var('init') == 't')
+			$addsql .= " AND 1=2";
+
+		$sql1 = "SELECT bb.pid, bb.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
+			(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END) AS nama_pasien,
+			ee.ifirm_name, bb.referrer_notes AS diagnosa,
+			get_name(bb.doctor_id) AS nama_dokter, get_age_tera(dd.date_birth) AS umur,
+			bb.reg_date, cc.class_name, gg.class_name AS kelas_diminta, hh.nama_kelas_jaminan,
+			get_effective_hcid(cc.hcid, bb.regpid) AS effective_hcid, ee.fgid, bb.doctor_id,
+			EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)) AS lama_rawat,
+			SUM(ff.amount + ff.potongan) AS total_billing, bb.referral_registration, hh.response_bpjs,
+			STRING_AGG(DISTINCT (CASE WHEN ff.bphid IN (42,48,5,4) AND ff.input_date > NOW() - INTERVAL '72 hours' THEN ff.description END), E'\n') AS pemeriksaan_penunjang
+			FROM regpatient bb
+			LEFT JOIN v_pbu_class_hrid aa ON bb.regpid = aa.regpid
+			AND aa.start_date::date < '{$start1}'::date AND DATE(aa.exit_date) >= '{$start1}'::date
+			INNER JOIN vhotel_allbed cc ON bb.current_bed_nr = cc.hbid
+			INNER JOIN person dd ON bb.pid = dd.pid
+			LEFT JOIN insurance_firm ee ON bb.ifirm_id = ee.ifirm_id
+			LEFT JOIN bill_patient_row ff ON bb.regpid = ff.regpid
+			LEFT JOIN hotel_class gg ON bb.req_hcid = gg.hcid
+			LEFT JOIN verifikasi_bpjs hh ON bb.regpid = hh.regpid
+			WHERE 1 = 1
+			AND bb.current_dept_nr = 5
+			AND (CASE
+			WHEN aa.pbuid IS NOT NULL THEN TRUE
+			ELSE cc.start_booked::date < '{$start1}'::date AND bb.is_in_dept = 't' AND bb.is_discharged = 'f'
+			END)
+			$addsql
+			GROUP BY bb.pid, bb.regpid, bb.ifirm_id, format_rm(bb.pid), cc.room_prefix,
+			(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END),
+			ee.ifirm_name, bb.referrer_notes, bb.doctor_id, dd.date_birth,
+			bb.reg_date, cc.class_name, gg.class_name, hh.nama_kelas_jaminan,
+			cc.hcid, ee.fgid, bb.doctor_id, bb.referral_registration, hh.response_bpjs,
+			EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date))
+			ORDER BY cc.room_prefix, bb.regpid";
+
+		$sql2 = "SELECT bbb.*
+			, bbb.total_billing + (CASE
+			WHEN 'Persentasi' = 'Persentasi' THEN (SELECT
+			(CASE WHEN is_min='t' AND persentasi*bbb.total_billing/100 < harga_min THEN harga_min
+			WHEN is_max='t' AND persentasi*bbb.total_billing/100 > harga_max THEN harga_max
+			ELSE persentasi*bbb.total_billing/100 END)
+			FROM adm_firm_group_inap
+			WHERE fgid = COALESCE(bbb.fgid, 1) AND
+			periode_start <= now() AND is_active ='t' AND
+			persentasi > 0
+			ORDER BY periode_start DESC
+			LIMIT 1)
+			WHEN 'Persentasi' = 'Perkelas' THEN (SELECT tarif_adm
+			FROM adm_inap_tarif
+			WHERE fgid = COALESCE(bbb.fgid, 1) AND hcid = bbb.effective_hcid AND
+			periode_start <= now() AND is_active ='t' AND tarif_adm > 0
+			ORDER BY periode_start DESC
+			LIMIT 1)
+			ELSE 0
+			END) AS total_billing
+			, ARRAY_TO_STRING(ARRAY_AGG(DISTINCT '- ' || ii.kode || ' ' || ii.nama), E'\n') AS icd10
+			, ARRAY_TO_STRING(ARRAY_AGG('- '||jj.kode||' '||jj.nama), E'\n') AS icd10_casemix
+			, (CASE
+			WHEN (mm.tgl_kunjungan IS NOT NULL AND mm.tgl_kunjungan > nn.diag_date) OR nn.diag_date IS NULL
+			THEN mm.assesment
+			ELSE nn.assesment
+			END) AS assesment,
+			STRING_AGG(DISTINCT xc.nama_barang, E'\n') AS terapi
+			, STRING_AGG(DISTINCT CASE WHEN xa.type_data = '1' THEN xc.nama_barang ELSE NULL END, E'\n') AS terapi_udd
+			, STRING_AGG(DISTINCT CASE WHEN xa.jns_resep = '1' THEN xc.nama_barang ELSE NULL END, E'\n') AS terapi_baru
+
+			FROM (
+				--- SQL 1
+			{$sql1}
+			--- SQL 1
+	) bbb
+	LEFT JOIN patient_icd ia ON ia.regpid = bbb.regpid
+	LEFT JOIN icd10 ii ON ia.icdid = ii.icdid
+	LEFT JOIN patient_icd_eklaim ja ON ja.regpid = bbb.regpid
+	LEFT JOIN icd10 jj ON ja.icdid = jj.icdid
+	LEFT JOIN kunjungan_dokter mm ON mm.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND mm.status IS NULL
+	LEFT JOIN kunjungan_dokter ma ON ma.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND ma.status IS NULL AND mm.kdid < ma.kdid
+	LEFT JOIN ops_diagnosa nn ON nn.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND nn.is_perawat IS FALSE
+	LEFT JOIN ops_diagnosa na ON na.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND na.is_perawat IS FALSE AND nn.odid < na.odid
+	LEFT JOIN transaksi_daily xa ON bbb.regpid = xa.noreg AND xa.type_data IN ('1', '3')
+	LEFT JOIN transaksi xb ON xa.kode_trans = xb.kode_trans_daily
+	LEFT JOIN transaksi_d xc ON xb.kode_trans = xc.kode_trans
+	GROUP BY bbb.pid, bbb.regpid, bbb.ifirm_id, bbb.mrn, bbb.room_prefix, bbb.nama_pasien,
+	bbb.ifirm_name, bbb.diagnosa, bbb.nama_dokter, bbb.umur, bbb.reg_date,
+	bbb.class_name, bbb.kelas_diminta, bbb.nama_kelas_jaminan, bbb.effective_hcid,
+	bbb.fgid, bbb.doctor_id, bbb.lama_rawat, bbb.total_billing, bbb.referral_registration,
+	mm.kdid, nn.odid, bbb.response_bpjs, bbb.pemeriksaan_penunjang
+	HAVING 1=1
+	AND count(ma.kdid) < 1
+	AND count(na.odid) < 1
+	ORDER BY bbb.room_prefix, bbb.regpid";
+
+		$rs = $base->dbQuery($sql2);
+
+		loadclass('modules.report');
+		$rp = new report($base,'_dummy');
+
+		if ($rs->EOF)
+			$tpl->assign('row', '<tr><td colspan="19">Data Tidak Ditemukan</td></tr>');
+
+		if ($rs->EOF && $this->get_var('init') == 't')
+			$tpl->assign('row', '<tr><td colspan="19">Silahkan Lakukan Pencarian!</td></tr>');
+
+		$mst_id_hak_kelas = array(
+			'KELAS 1' => 9,
+			'KELAS I' => 9,
+			'KELAS 2' => 10,
+			'KELAS II' => 10,
+			'KELAS 3' => 11,
+			'KELAS III' => 11,
+		);
+		$vip = 'AND hcid < 6';
+		$sql_hcid = "SELECT array_to_string(array_agg(hcid), ',') AS data FROM hotel_class WHERE 1=1 ";
+		$hcid_vip = explode(',', $base->dbGetOne($sql_hcid . $vip));
+		$hcid_kelas_1 = array(9);
+		$hcid_kelas_2 = array(10);
+		$hcid_kelas_3 = array(11);
+
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		while(!$rs->EOF)
+		{
+			$curr_room = $rs->fields['room_prefix'];
+			$response_bpjs = json_decode($rs->fields['response_bpjs'], true);
+			$hak_kelas = strtoupper($response_bpjs['sep_vclaim_2.0']['peserta']['hakKelas']);
+			$el_subtotal = ($last_room != '') ? '<tr><td colspan="21" class="label" align="right"><b>Total '.$last_room.': '.$no.' Pasien</b></td></tr>': '';
+			$vroom = ($curr_room !== $last_room) ? '<tr><td class="label" colspan="21"><b>Unit: '.$curr_room.'</b></td></tr>' : '';
+			$tpl->assignDynamic('row', array(
+				'VROOM' => ($curr_room !== $last_room) ? $el_subtotal.$vroom : '',
+			));
+
+			if ($curr_room !== $last_room) $no = 0;
+			$no++;
+
+			$id_hak_kelas = $mst_id_hak_kelas[$hak_kelas];
+
+			$cond_0 = $cond_1 = $cond_2 = $cond_3 = false;
+			$cond_0 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 3'] && in_array($rs->fields['effective_hcid'], $hcid_kelas_2);
+			$cond_1 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 2'] && in_array($rs->fields['effective_hcid'], $hcid_kelas_1);
+			$cond_2 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 1'] && in_array($rs->fields['effective_hcid'], $hcid_vip);
+			$cond_3 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 2'] && in_array($rs->fields['effective_hcid'], $hcid_vip);
+
+			$sql_inacbg = "SELECT kode_grouping, inacbg, notes FROM monitoring_biaya WHERE regpid = {$rs->fields['regpid']} %s ORDER BY mbid DESC LIMIT 1";
+			$sql_inacbg_2 = sprintf($sql_inacbg, " AND hcid = {$mst_id_hak_kelas['KELAS 2']}");
+			$sql_inacbg_1 = sprintf($sql_inacbg, " AND hcid = {$mst_id_hak_kelas['KELAS 1']}");
+
+			$sisa_plafon = null;
+			$notes = null;
+
+			/**
+			 * @desc (BPJS) Kondisi Perhitungan Sisa Plafon V1
+			 * @note inacbg_[0-9] adalah nilai amount hasil kodingan pada monitoring biaya
+			 * 1. Naik dari kelas 2 ke kelas 1
+			 *   $sisa_plafon = $rs->fields['total_billing'] - ($inacbg_2 + ($inacbg_1 - $inacbg_2));
+			 * 2. Naik dari kelas 1 ke VIP
+			 *   $sisa_plafon = $rs->fields['total_billing'] - ($inacbg_1 * (175/100));
+			 * 3. Naik dari kelas 2 ke VIP
+			 *   $sisa_plafon = $rs->fields['total_billing'] - ($inacbg_2 + ($inacbg_1 - $inacbg_2) + ($inacbg_1 * (75/100)));
+			 * 4. kondisi lainnya
+			 *   $sisa_plafon = $rs->fields['total_billing'] - $inacbg;
+			 **/
+	/**
+	 * @desc (BPJS) Kondisi Perhitungan Sisa Plafon V2 (Current Version)
+	 * @note inacbg_[0-9] adalah nilai amount hasil kodingan pada monitoring biaya
+	 * 1. Naik dari kelas 3 ke kelas 2
+	 *   $sisa_plafon = $inacbg_2 - $rs->fields['total_billing'];
+	 * 2. Naik dari kelas 2 ke kelas 1
+	 *   $sisa_plafon = $inacbg_1 - $rs->fields['total_billing'];
+	 * 3. Naik dari kelas 1 ke VIP
+	 *   $sisa_plafon = ($inacbg_1 * (175/100)) - $rs->fields['total_billing'];
+	 * 4. Naik dari kelas 2 ke VIP
+	 *   $sisa_plafon = ($inacbg_1 * (175/100)) - $rs->fields['total_billing'];
+	 * 5. kondisi lainnya
+	 *   $sisa_plafon = $inacbg - $rs->fields['total_billing'];
+	 **/
+	if ($rs->fields['ifirm_id'] == $ifirm_bpjs && $id_hak_kelas != '') {
+		$sql = '';
+		$multiplier = 1;
+
+		if ($cond_0) {
+			$sql = $sql_inacbg_2;
+		} elseif ($cond_1) {
+			$sql = $sql_inacbg_1;
+		} elseif ($cond_2 || $cond_3) {
+			$sql = $sql_inacbg_1;
+			$multiplier = 175/100;
+		} else {
+			$sql = sprintf($sql_inacbg, " AND hcid = {$id_hak_kelas}");
+		}
+
+		$rs_inacbg = $base->dbQuery($sql);
+		$kode_grouping = $rs_inacbg->fields['kode_grouping'];
+		$inacbg = $rs_inacbg->fields['inacbg'];
+		$notes = $rs_inacbg->fields['notes'];
+
+		if (!empty($inacbg)) {
+			$sisa_plafon = ($inacbg * $multiplier) - $rs->fields['total_billing'];
+		}
+	}
+
+	$problem    = mygetContents($rs->fields['assesment'],'[DIAGNOSIS_FREETEXT]','[/DIAGNOSIS_FREETEXT]');
+	$tpl->assignDynamic('row', array(
+		'VNO'           => $no,
+		'VMRN'          => $rs->fields['mrn'],
+		'VNAMA_PASIEN'  => $rs->fields['nama_pasien'],
+		'VPENJAMIN'     => $rs->fields['ifirm_name'],
+		// 'VDIAGNOSA'     => $rs->fields['diagnosa'],
+		'VDIAGNOSA'     => nl2br($problem[0]),
+		'VICD10'        => nl2br($rs->fields['icd10']),
+		'VICD10_UPJ'    => $notes,
+		'VCODING'       => $kode_grouping,
+		'VPEMERIKSAAN_PENUNJANG' => nl2br($rs->fields['pemeriksaan_penunjang']),
+		'VTERAPI'       => nl2br($rs->fields['terapi']),
+		'VCOVER_CLASS'  => $rs->fields['nama_kelas_jaminan'],
+		'VREAL_ICD10'   => nl2br($rs->fields['icd10_casemix']),
+		'VNAMA_DOKTER'  => $rs->fields['nama_dokter'],
+		'VUMUR'         => $rs->fields['umur'],
+		'VTGL'          => $dp->dbtstamp2string($rs->fields['reg_date']),
+		// 'VDAYS'        => $hari_perawatan,
+		'VDAYS'         => $rs->fields['lama_rawat'],
+		'VKELAS'        => $rs->fields['class_name'],
+		'VCHARGER_CLASS'=> $rs->fields['kelas_diminta'],
+		'VCOVER_CLASS'  => $rs->fields['nama_kelas_jaminan'],
+		'VTOTAL_BILLING'=> $this->format_money($base, $rs->fields['total_billing'], false, 0),
+		'VSISA_PLAFON'  => ($sisa_plafon) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
+		'VPLAFON' => $this->format_money($base, $inacbg, false, 0),
+		'VUDD'       => nl2br($rs->fields['terapi_udd']),
+		'VTERAPI_BARU'       => nl2br($rs->fields['terapi_baru']),
+	));
+
+	$tpl->parseConcatDynamic('row');
+	$last_room = $rs->fields['room_prefix'];
+	$rs->MoveNext();
+		}
+
+		$tpl->assign(array(
+			'ROW_END' => $el_subtotal.'<tr><td colspan="21" class="label" align="right"><b>Total Seluruh Ruangan: '.$rs->RecordCount().' Pasien</b></td></tr>',
+		));
+
+		$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
+		$rspenjamin = $base->dbQuery($sql);
+		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
+
+		$sql = "SELECT DISTINCT room_prefix FROM hotel_room ORDER BY room_prefix";
+		$rsroom = $base->dbQuery($sql);
+		$cbroom = $rsroom->getMenu2('room', $room, true, 0, true, 'id="room" class="textbox"');
+
+		$this->_infors($base, $tpl);
+		$tpl->assign(array(
+			'TITLE' => $base->getlang('Morning Report New Version'),
+			'tgl1'  => $start,
+			'norm'  => $norm,
+			'nama'  => $nama,
+			'CBFIRM' => $cbpenjamin,
+			'CBROOM' => $cbroom,
+			'DISP_ADMIN' => ($this->S['userdata']->pid == 1) ? '' : 'hidden',
+			'is_use_main_db' => $this->get_var('use_main_db') == 't' ? 'checked' : '',
+		));
+
+		//B: use_db_mirror
+		if ($this->use_db_mirror == 't') {
+			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+			$base->db = $db; // kembalikan variabel $base->db ke state awal
+		}
+		//E: use_db_mirror
+
+		$this->tpl = $tpl;
+	} /*}}}*/
 
 			function sub_get_icd($base){
 				$q = $this->get_var('q');
