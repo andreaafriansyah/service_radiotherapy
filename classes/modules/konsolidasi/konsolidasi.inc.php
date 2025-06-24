@@ -689,7 +689,7 @@ class konsolidasi extends Modules
             }
         }
 
-        $url = $this->base_url.'/api/pasien/save-appointment';
+        $url = $this->base_url.'/api/registrasi/save-appointment';
 
         $payload = [
             "sid" => $sid,
