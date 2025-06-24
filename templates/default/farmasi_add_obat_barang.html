@@ -491,7 +491,7 @@ function otorisasi(id){
 		return false;
 	}
 
-	if(dosis.value != '' && satuanDosis.value == ''){
+	if(dosis.value != '' && dosis.value != '0' && satuanDosis.value == ''){
 		alert('Pilihan Satuan Dosis Tidak Boleh Kosong!');
 		return false;
 	}

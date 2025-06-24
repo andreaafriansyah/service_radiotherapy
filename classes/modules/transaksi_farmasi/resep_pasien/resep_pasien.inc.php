@@ -8809,7 +8809,7 @@ class resep_pasien extends transaksi_farmasi
             INNER JOIN regpatient c ON (a.noreg_new=c.no_reg)
       LEFT JOIN transaksi_daily_d b ON (a.kode_trans=b.kode_trans)
       LEFT JOIN mst_barang d ON (b.kode_brg=d.kode_brg) 
-      WHERE a.is_done='f' AND c.is_discharged='f' AND a.is_draft='f' AND a.is_acknowledge='f' AND a.type_data='2' AND date(tanggal)<=date(now())";
+      WHERE a.is_done='f' AND c.is_discharged='f' AND a.is_draft='f' AND a.is_acknowledge='f' AND a.type_data='2' AND date(tanggal)=date(now())";
   //echo "<pre>$sql</pre>";
   $dosis = $base->dbGetOne($sql);
   if($dosis>0)
