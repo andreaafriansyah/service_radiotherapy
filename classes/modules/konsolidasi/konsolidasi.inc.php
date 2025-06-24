@@ -327,7 +327,6 @@ class konsolidasi extends Modules
     }
 
     function sub_masterdataGetListSite($base){
-        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
 	$from = $this->get_var('from','api','txt');
         $token = $this->getToken($base);
         if(isset($token['error']) && $token['error']) {
@@ -356,7 +355,6 @@ class konsolidasi extends Modules
     }
 
     function sub_masterdataListDoctorSchedule($base){
-        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
 	// PARAM
 	$did = $this->get_var('did',null,'int');
 	$doctor_id = $this->get_var('doctor_id',null,'int');
@@ -436,8 +434,6 @@ class konsolidasi extends Modules
     }
 
     function sub_getConfigsRs($base){
-        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
-
         // PARAM
         $sid = $this->get_var('sid',null,'int');
 	    $from = $this->get_var('from','api','txt');
@@ -473,8 +469,6 @@ class konsolidasi extends Modules
     }
 
     function sub_getRegSlotTime($base){
-        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
-
         // PARAM
         $sid = $this->get_var('sid',null,'int');
 	    $from = $this->get_var('from','api','txt');
@@ -510,8 +504,6 @@ class konsolidasi extends Modules
     }
 
     function sub_cekSlot($base){
-        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
-
         // PARAM
         $sid = $this->get_var('sid',null,'int');
 	    $from = $this->get_var('from','api','txt');
@@ -588,8 +580,6 @@ class konsolidasi extends Modules
     }
 
     function sub_masterdataListDoctorUnschedule($base){
-        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
-        
         // PARAM
         $sid = $this->get_var('sid',null,'int');
         $doctor_id = $this->get_var('doctor_id',null,'int');
@@ -626,8 +616,6 @@ class konsolidasi extends Modules
     }
 
     function sub_masterdataListPenjamin($base){
-        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
-        
         // PARAM
         $sid = $this->get_var('sid',null,'int');
 	    $from = $this->get_var('from','api','txt');
@@ -661,8 +649,6 @@ class konsolidasi extends Modules
     }
 
     function sub_registrasiPerjanjian($base){
-        $this->base_url = 'http://192.168.0.12:7466/workshop/dev_muiz';
-        
         // PARAM
         $sid = $this->get_var('sid',null,'int');
         $bid = $this->get_var('bid',null,'int');
