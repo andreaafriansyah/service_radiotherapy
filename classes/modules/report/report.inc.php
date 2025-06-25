@@ -38611,7 +38611,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
  									 SELECT COUNT(pa.tgl_pakai) AS total_pemakaian
   								FROM patient_alat pa
   				WHERE pa.tgl_pakai IS NOT NULL
-    			AND pa.eqid IN (287, 280)
+    			AND pa.eqid IN ($ventilator)
     			AND DATE(pa.tgl_pakai) BETWEEN DATE '$start' AND DATE '$end'
 		)
 				
