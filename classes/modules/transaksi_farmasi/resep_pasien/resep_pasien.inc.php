@@ -880,8 +880,8 @@ class resep_pasien extends transaksi_farmasi
                   {
                     $jml_item = ceil($rs_puyer->fields['banyak'] * $qty);
                   }
-                  // $hrg_header += floatval($jml_item*$harga_prsh/$qty);
-                  $hrg_header += floatval($harga_prsh/$qty);
+                  $hrg_header += floatval($jml_item*$harga_prsh/$qty);
+                  //$hrg_header += floatval($harga_prsh/$qty);
                   # E:hitung hrg header racikan
                   
                   $rs_puyer->moveNext();
@@ -4049,6 +4049,37 @@ class resep_pasien extends transaksi_farmasi
 
   }/*}}}*/  
 
+  function sub_updateSessOnce_racikan($base)/*{{{*/
+  {
+    $cellname = $this->get_var('cellname');
+    $newValue = $this->get_var('newValue');
+    $rowId = $this->get_var('rowId');
+    $alldata = json_decode($this->get_var('alldata'),true);
+    // myprint_r($alldata);
+    // myprint_r($_SESSION['input_brg']);
+    //die();
+    if(isset($_SESSION['input_brg']) && $_SESSION['input_brg']!='')
+    {
+      foreach ($alldata as $kz=>$vz)
+      {
+        foreach ($_SESSION['input_brg'] as $k=>$v)
+        {
+          if($v['racikan'] && is_array($v['racikan']))
+          {
+            foreach($v['racikan'] as $kk=>$vv)
+            {
+              if($vv['srowId']==$kz){
+                $_SESSION['input_brg'][$k]['racikan'][$kk][$cellname] = $vz;
+              }
+            }
+          }
+        }
+      }
+    }
+    die;
+
+  }/*}}}*/ 
+
   function sub_setSessionPatient($base)/*{{{*/
   {
     $formId = $this->get_var('formId');
@@ -5584,6 +5615,29 @@ class resep_pasien extends transaksi_farmasi
       # header racikan
       if($v[13] == '')
       {
+        $v[6] = 0;
+        foreach ($this->get_var('lists') as $kz => $vz) {
+          if (isset($vz[1]) && strpos($vz[1], $v[0].'.')===0) {
+            $data_dosis = str_replace("\\", "", $vz[21]);
+            $data_dosis = json_decode($data_dosis);
+            $konversi = $data_dosis->$vz[5];
+            if($vz[5] != $vz[22] && $konversi[0]>0 && $konversi[0]!='')
+            {
+              $v[6] += ceil($qty_racikan * $vz[4] / $konversi[0])*$vz[6];
+            }
+            else
+            {
+              $v[6] += ceil($qty_racikan * $vz[4])*$vz[6];
+            }
+          }
+        }
+        $v[6] = $v[6]/$qty_racikan;
+        if(!isset($v[6]) || $v[6] === '' || strtolower($v[6]) === 'nan' || strtolower($v[6]) === 'undefined')
+        {
+          $ok = false;
+          die('<script>alert(\'Nilai Header Racikan 0\')</script><script>window.location.replace(\'index.php?mod=resep_pasien&&cmd='.$cmd.'&'.MYSID.'\');</script>');
+          break;
+        }
         $kode_trans_d_p                 = $base->dbGetOne("SELECT nextval('transapotik_d_seq') as kode");
         $periode_id                     = $base->dbgetone("SELECT MAX(periode_id) FROM periode_tarif WHERE periode_start <= now() ");
         
