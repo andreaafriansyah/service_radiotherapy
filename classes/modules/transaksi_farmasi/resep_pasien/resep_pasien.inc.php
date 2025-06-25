@@ -9670,6 +9670,8 @@ class resep_pasien extends transaksi_farmasi
   $deptnya = $this->get_var('deptnya');
 	$gudangnya = $this->get_var('gudangnya');
  	$ifirmnya = $this->get_var('ifirmnya'); 
+  $norm 			 = $this->get_var('norm');
+	$pid_search  = intval(preg_replace('/\D/', '', $norm));
     $tpl->assign(array(
           'VTYPE_DATA'=> $type_data
     ));
@@ -9680,6 +9682,11 @@ class resep_pasien extends transaksi_farmasi
     if($start_date!='' && $end_date!='')
     {
       $addsql .= " AND DATE(a.tanggal) BETWEEN date('$start_date') AND date('$end_date')";
+    }
+
+    if(!empty($pid_search))
+    {
+      $addsql .= " AND c.pid = '{$pid_search}'";
     }
     
     if($norek!='')
@@ -9987,6 +9994,7 @@ class resep_pasien extends transaksi_farmasi
       'vnama_dokter' => $nama_dr,
       'vnama_pasien' => $nama_pasien,
       'vno_resep' => $no_resep,
+			'vnorm' => $norm,
     ));
   
     $this->tpl = $tpl;
@@ -15003,7 +15011,7 @@ class resep_pasien extends transaksi_farmasi
     
     function sub_chooseDailyDose_ri($base)
   {
-   // if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+    if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
   $tpl = $base->_get_tpl('transaksi_farmasi_daily_dose_list_ri.html');
   $tpl->defineDynamicBlock('row');
   //$no_reg = $this->get_var('no_reg');
@@ -15680,7 +15688,7 @@ class resep_pasien extends transaksi_farmasi
 
   function sub_print_penjualan_resep ($base) /*{{{*/
   {
-    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $from = $this->get_var('from');
     if ($from == 'telaah'){
@@ -15954,7 +15962,7 @@ class resep_pasien extends transaksi_farmasi
 				$rs_icd->moveNext();
 			}
 		}
-
+		$cek_obat_kronis = $base->dbGetOne("SELECT COUNT(kode_trans) FROM transaksi_d WHERE status_obat = 1 AND kode_trans = ".$this->get_var('kode_trans'));
     $tpl->assign(array(
 			'VICD'								 => $vicd,
       'VNORM'                => $this->get_medical_record_id($rs->fields['pid']),
@@ -15977,7 +15985,7 @@ class resep_pasien extends transaksi_farmasi
       'POLYNAME'             => $asl=='ip' ? ($rs->fields['kode_trans_daily']=='' ? $rs->fields['lokasi'] : $rs->fields['lokasi']) : $rs->fields['current_dept_nr'],
 			'VDATE_NOW'						 => date('d/m/Y'),
       'VNO_TELP'             => $rs->fields['notlp'],
-      'VPENJAMIN'            => ($rs->fields['ifirm_name'] == '') ? 'PRIBADI' : $rs->fields['ifirm_name'],
+      'VPENJAMIN'            => ($rs->fields['ifirm_name'] == '') ? 'PRIBADI' : (($cek_obat_kronis) ? 'BPJS Obat [OBAT 23 Hari]' : $rs->fields['ifirm_name']),
       // 'RUANG'                => $asl=='ip' ? $rs->fields['kelas'] : $rs->fields['lokasi'],
       'RUANG'                => $rs->fields['current_dept_nr'] . ($asl=='ip' ? ' ('.$rs->fields['kelas'].')' : ''),
       'VUSERIN'              => $base->dbGetOne('SELECT b.name_real FROM transaksi a, person b WHERE a.create_id = b.pid AND a.kode_trans = '.$kode_trans),
@@ -18188,7 +18196,7 @@ class resep_pasien extends transaksi_farmasi
           $pdf->SetAutoPageBreak(false);
           $pdf->SetLeftMargin(3);
 
-          $pdf->Ln(5);
+          /*$pdf->Ln(5);
           $pdf->SetFont('Arial', 'B', 9);
           $pdf->Cell(55, -10, $val['VJK'][$i] . ' / ' . $val['VNAMAPASIEN'][$i]);
           $pdf->SetFont('Arial', 'B', 9);
@@ -18203,16 +18211,76 @@ class resep_pasien extends transaksi_farmasi
           $pdf->Ln(5);
           $pdf->SetFont('Arial', 'B', 9);
           $pdf->Cell(108, -10, $val['VNMOBAT'][$i], 0, 0, 'C');
+					*/
+					$header['rsname'] = str_replace('Rumah Sakit', 'RS', $header['rsname']);
 
-          foreach ($val['VDETAIL_RACIKAN'][$i] as $k => $v)
+          $pdf->Ln(3);
+          $pdf->SetFont('Arial', 'B', 10);
+          $pdf->Cell(72, -16, $header['rsname'], 0, 0, 'C');
+
+          $pdf->Ln(3);
+          $pdf->SetFont('Arial', 'B', 9);
+          // $pdf->Cell(55, -10, $val['VJK'][$i] . ' / ' . $val['VNAMAPASIEN'][$i]);
+          $pdf->Cell(72, -10, $val['VNAMAPASIEN'][$i]);
+
+          $pdf->Ln(4);
+          $pdf->SetFont('Arial', '', 9);
+          // $pdf->Cell(72.5, -10, 'DOB : '. $val['TGL_LAHIR'][$i] .' '. $val['VNORM'][$i]);
+          $pdf->Cell(72.5, -10, 'DOB : '. $val['TGL_LAHIR'][$i]);
+          // $pdf->SetFont('Arial', 'B', 6);
+          // $pdf->Cell(3, -10, $val['VRESEP'][$i] .' - '. $val['VTGL'][$i], 0, 0, 'R');
+          $pdf->SetX(0);
+          $pdf->Cell(76, -10, 'No. RM : ' . $val['VNORM'][$i], 0, 0, 'R');
+
+          $pdf->SetY(12);
+          $pdf->Ln(5);
+          $pdf->SetFont('Arial', 'B', 9);
+          // $pdf->Cell(83.5, -10, $val['VNMOBAT'][$i]);
+          // $pdf->MultiCell(72, 4, $val['VNMOBAT'][$i] . ' [ Qty : ' . $val['VQTY'][$i] . ']');
+          $pdf->MultiCell(72, 4, $val['VNMOBAT'][$i] . ' [Qty : ' . $val['VQTY'][$i] . ']');
+          // $pdf->SetFont('Arial', '', 7);
+					$is = 1;
+					//myprint_r($val['VDETAIL_RACIKAN']);die();
+					foreach ($val['VDETAIL_RACIKAN'][$i] as $k => $v)
           {
-            $pdf->Ln(5);
+						if($is < 2){
             $pdf->SetFont('Arial', '', 9);
-            $pdf->Cell(60.5, -10, $v[0]); # nama obat
-            $pdf->Cell(15, -10, $v[1], 0, 0, 'R'); # jml anak racikan
-            $pdf->Cell(15, -10, $v[2], 0, 0, 'R'); # satuan jual
-            $pdf->Cell(15, -10, $v[3], 0, 0, 'R'); # jml total obat
+            $pdf->Cell(60.5, 4, $v[0]); # nama obat
+            $pdf->Cell(15, 4, $v[1], 0, 0, 'R'); # jml anak racikan
+            $pdf->Cell(15, 4, $v[2], 0, 0, 'R'); # satuan jual
+            $pdf->Cell(15, 4, $v[3], 0, 0, 'R'); # jml total obat
+						}
+						$is++;
           }
+					$pdf->SetFont('Arial', 'B', 9);
+          $pdf->Ln(12);
+          $pdf->Cell(83.5, -10, strtoupper($val['VSIGNA'][$i]));
+          // $pdf->SetFont('Arial', '', 6);
+          // $pdf->Cell(5, -10, 'ED :', 0, 0, 'R');
+          $pdf->SetX(0);
+          $pdf->Cell(76, -10, $acdc_text, 0, 0, 'R');
+
+          $pdf->Ln(4);
+          $pdf->Cell(83.5, -10, str_replace(',', ', ', strtoupper($val['VMINUM'][$i])));
+
+          $pdf->Ln(4);
+          $pdf->Cell(83.5, -10, str_replace(',', ', ', strtoupper($val['VWARNING'][$i])));
+
+          $pdf->SetY(46);
+          $pdf->Cell(80, -10, 'Exp. Date : ');
+
+          if($val['EXP_DATE_ETIKET']){
+            $tgl_exp = $val['EXP_DATE_ETIKET'][$i];
+          }else{
+            $tgl_exp = $val['VTGL'][$i];
+          }
+
+          $pdf->Ln(4);
+          $pdf->SetFont('Arial', '', 9);
+          $pdf->Cell(83.5, -10, $val['VRESEP'][$i]);
+          $pdf->SetX(0);
+          $pdf->Cell(76, -10, $tgl_exp, 0, 0, 'R');
+
         }
         else
         {
@@ -18291,6 +18359,12 @@ class resep_pasien extends transaksi_farmasi
 					$pdf->SetY(46);
           $pdf->Cell(80, -10, 'Exp. Date : ');
 
+          if($val['EXP_DATE_ETIKET']){
+            $tgl_exp = $val['EXP_DATE_ETIKET'][$i];
+          }else{
+            $tgl_exp = $val['VTGL'][$i];
+          }
+
           $pdf->Ln(4);
           $pdf->SetFont('Arial', '', 9);
           $pdf->Cell(83.5, -10, $val['VRESEP'][$i]);
@@ -18302,7 +18376,23 @@ class resep_pasien extends transaksi_farmasi
       }
     }
 
-    $pdf->output();
+    $file = 'etiket_'.$val['VNORM'][$i].date('_YmdHis').'.pdf';
+    $filename = 'tmp/tracer_pdf/'.$file;
+
+    $target_ip = $_SERVER['REMOTE_ADDR'];
+    // if ($this->S['userdata']->pid == 1) $target_ip = '10.5.9.16';
+    if ($base->kcfg['etiket']['ip'][$target_ip]) $target_ip = $base->kcfg['etiket']['ip'][$target_ip];
+    $target_printer = $base->kcfg['etiket'][$target_ip][$this->get_var('tipe_print_biruputih')];
+    if ($target_printer) {
+      LoadClass('modules.person.patient.printpopup');
+      $tpr = new PrintPopUp($base,'do_nothing');
+      $print_settings = 'landscape';
+      $ok = $tpr->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+      @unlink($filename);
+    }
+
+    ob_end_clean();
+    $pdf->output($file, 'I');
   }
 
 
