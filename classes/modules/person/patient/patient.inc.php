@@ -1569,6 +1569,8 @@ function sub_print_SOAP($base)/*{{{*/
 		$keydate=substr($keyw,2,1);
 		$check_oldrm	= $this->get_var('oldrm','','txt');
 
+		$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+
 		$rm_code = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='medical_code_id'");
 		if($rm_code != '0')
 		{
@@ -1657,38 +1659,40 @@ function sub_print_SOAP($base)/*{{{*/
 			}
 		}
 
-		$digit_rm_konsol = strlen($base->dbGetOne("SELECT data FROM configs_rs where confname = 'start_rm_konsol'"));
-		
-		if($keyw==''){
-			$digit_keyword = strlen(preg_replace("/\D/","",$pid));
-		}else{
-			$digit_keyword = strlen(preg_replace("/\D/","",$keyw));
+		if($use_konsol == 't'){
+			$digit_rm_konsol = strlen($base->dbGetOne("SELECT data FROM configs_rs where confname = 'start_rm_konsol'"));
+			
+			if($keyw==''){
+				$digit_keyword = strlen(preg_replace("/\D/","",$pid));
+			}else{
+				$digit_keyword = strlen(preg_replace("/\D/","",$keyw));
+			}
+	
+			LoadClass('modules.konsolidasi');
+			$console = new konsolidasi($base);
+			if($keyw != ''){
+				$console->Q['from'] = 'topbar';
+			}else{
+				$console->Q['from'] = 'old_patient';
+			}
+	
+			if($is_nik == 't'){
+				$nik = $keyw;
+			}elseif($is_pid_pusat == 't'){
+				$console->Q['pid_primary'] = $keyw == '' ? $pid : $keyw;
+			}else{
+				$console->Q['pid_site'] = $def_pid == '0' || $def_pid == 0 ? '' : $def_pid;
+				// $console->Q['pid_site'] = (int)$keyw == '' ? $pid : (int)$keyw;
+			}
+			$console->Q['nik'] = $nik;
+			$console->Q['nama'] = $keyword1;
+			$console->Q['tgl_lahir'] = $date_birth;
+	
+			$dataPatient = $console->sub_searchDataPatient($base);
+			$returnConsole = json_decode($dataPatient, true);
 		}
 
-		LoadClass('modules.konsolidasi');
-		$console = new konsolidasi($base);
-		if($keyw != ''){
-			$console->Q['from'] = 'topbar';
-		}else{
-			$console->Q['from'] = 'old_patient';
-		}
-
-		if($is_nik == 't'){
-			$nik = $keyw;
-		}elseif($is_pid_pusat == 't'){
-			$console->Q['pid_primary'] = $keyw == '' ? $pid : $keyw;
-		}else{
-			$console->Q['pid_site'] = $def_pid == '0' || $def_pid == 0 ? '' : $def_pid;
-			// $console->Q['pid_site'] = (int)$keyw == '' ? $pid : (int)$keyw;
-		}
-		$console->Q['nik'] = $nik;
-		$console->Q['nama'] = $keyword1;
-		$console->Q['tgl_lahir'] = $date_birth;
-
-		$dataPatient = $console->sub_searchDataPatient($base);
-		$returnConsole = json_decode($dataPatient, true);
-
-		if(isset($returnConsole['error']) && $returnConsole['error']){
+		if((isset($returnConsole['error']) && $returnConsole['error']) || $use_konsol != 't'){
 			$tpl = $base->_get_tpl('patient_list.html');
 			$tpl->defineDynamicBlock('row');
 		}else{
@@ -1709,7 +1713,7 @@ function sub_print_SOAP($base)/*{{{*/
 		));
 
 		// ketika gagal terhubung karena salah url / tidak konek karena timeout dsb running query local saja... else nya konsol
-		if(isset($returnConsole['error']) && $returnConsole['error']){
+		if((isset($returnConsole['error']) && $returnConsole['error']) || $use_konsol != 't'){
 			$sql = "SELECT AGE(date_birth) AS age,pid,name_real,name_family,name_marga, date_birth,birth_place,sex,addr_str1,ifirm_id , old_rm, title, nat_id_nr, mobile_nr1
 					FROM person 
 					WHERE is_doctor='f' AND is_nurse='f' AND is_emp='f' AND pid<>'0' AND pid > 1";
