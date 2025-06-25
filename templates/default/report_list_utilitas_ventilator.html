@@ -26,13 +26,35 @@
 		$('#kelas').select2({
 			dropdownPosition: 'below',
 		});
+
+		 $('#legend-toggle').on('click', function () {
+      $('#legend').toggle();
+    });
 	});
-</script>
+
+	</script>
 <div class="general-container">
 
+<div id="legend" style="display: none; margin-bottom: 10px;">
+  <div class="legend-container">
+    <table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+      <tbody>
+        <tr>
+          <td width="33.3%"><i class="fa fa-bookmark" style="color: #d54848;"></i>
+					<label> Rumus Total Pemakaian : Total pemakaian ventilator / (Jumlah Ventilator * Periode pilihan (berapa hari))
+					</label></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 <form method="get" action="" name="frm2" class="forms">
-  <header>{JUDUL}</header>
-  <input type="hidden" name="mod" value="report_pop" />
+	  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <header style="margin: 0;">{JUDUL}</header>
+    <a class="btnx" id="legend-toggle" style="cursor: pointer;  padding-right: 10px; "><i class="fas fa-info-circle"></i> Keterangan</a>
+  </div>
+	<input type="hidden" name="mod" value="report_pop" />
   <input type="hidden" name="cmd" value="lap_utilitas_ventilator" />
   <div class="padding-10 form-bg">
     <fieldset class="fth">
@@ -52,6 +74,9 @@
         {CB_KELAS}
       </div>
     </fieldset>
+	<div style=" text-align: right; margin-top: 30px;">
+    Jumlah Ventilator : {VJUMLAH}
+  </div>
   </div>
   <footer>
     <div class="left">
@@ -102,6 +127,24 @@
     </tr>
   </tfoot>
 </table>
+
+<div class="rekap" style="margin-top: 10px;">
+  <table width="100%" class="typ1">
+    <tr>
+      <td><strong>Total Pemakaian Ventilator:</strong> {TOTAL_PAKAI}</td>
+      <td><strong>Persentase Penggunaan:</strong> {PERSENTASE}%</td>
+    </tr>
+		<tr>
+      <td colspan="2">Pemakaian Ventilator dipilih: {VTOTAL_PAKAI}</td>
+    </tr>
+    <tr>
+      <td colspan="2">Jumlah Alat: {VJUMLAH}</td>
+    </tr>
+    <tr>
+      <td colspan="2">Jumlah hari dipilih: {VPERIODE}</td>
+    </tr>
+  </table>
+</div>
 
 </div>
 <!-- E: report_list_utilitas_ventilator -->
