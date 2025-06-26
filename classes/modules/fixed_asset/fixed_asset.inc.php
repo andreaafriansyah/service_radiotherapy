@@ -1964,7 +1964,10 @@ class fixed_asset extends modules
             'VEFEKTIF'            => $dp->iddate2isodate($rs->fields['startdate']),
             'VDESK'               => $rs->fields['gfadesc'],
             'VSTAT'               => $rs->fields['stat'],
-            'VLOK'              => $rs->fields['location'],
+      	    'VLOKASI'             => $rs->fields['nama_lokasi'],
+            'VGEDUNG'             => $rs->fields['nama_gedung'],
+            'VLANTAI'             => $rs->fields['nama_lantai'],
+ 
             'VREVALUATE'              => ($rs->fields['has_revaluate'] == 't' ) ? 'Sudah' : 'Belum',
             'VKODE_SPBGB'       => $rs->fields['kode_spbgb'],
 
