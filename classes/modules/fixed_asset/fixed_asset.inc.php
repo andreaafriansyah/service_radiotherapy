@@ -1967,6 +1967,10 @@ class fixed_asset extends modules
             'VREVALUATE'              => ($rs->fields['has_revaluate'] == 't' ) ? 'Sudah' : 'Belum',
             'VKODE_SPBGB'       => $rs->fields['kode_spbgb'],
 
+            'VLOKASI'             => $rs->fields['nama_lokasi'],
+            'VGEDUNG'             => $rs->fields['nama_gedung'],
+            'VLANTAI'             => $rs->fields['nama_lantai'],
+
 						'VNAMA_GEDUNG' => $rs->fields['nama_gedung'],
 						'VNAMA_LANTAI' => $rs->fields['nama_lantai'],
 						'VNAMA_LOKASI' => $rs->fields['nama_lokasi'],
