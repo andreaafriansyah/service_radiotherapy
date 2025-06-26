@@ -2219,11 +2219,11 @@
         exit;
     } /*}}}*/
 
-		function sub_apiCheckStatusDocument ($base) /*{{{*/
+		function sub_apiCheckStatusDocument ($base, $source = '', $reff_id = '', $from = '') /*{{{*/
 		{
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-			$source = $this->get_var('source', '', 'txt');
-			$reff_id = $this->get_var('reff_id', '', 'int');
+			$source = ($source != '' ) ? $source : $this->get_var('source');
+			$reff_id = ($reff_id != '') ? $reff_id : $this->get_var('reff_id');
 			$base->db->beginTrans();
 
 			if (empty($reff_id)) {
@@ -2296,14 +2296,16 @@
 				$base->db->commitTrans();
 			}
 
-			echo json_encode(array(
-				'success' => (bool) $ok,
-				'message' => $ok ? 'Ok' : 'Error',
-				'data' => array(
-					'signer_status_done' => $signer_status_done,
-				),
-			));
-			die();
+            if($from == ''){
+                echo json_encode(array(
+                    'success' => (bool) $ok,
+                    'message' => $ok ? 'Ok' : 'Error',
+                    'data' => array(
+                        'signer_status_done' => $signer_status_done,
+                    ),
+                ));
+                die();
+            }
 
 		} /*}}}*/
 

@@ -454,9 +454,9 @@ var EsignModule = {
 		}
 		debugger;
 
-		if (confirm('Buat Permintaan E-Sign?')) {
+		// if (confirm('Buat Permintaan E-Sign?')) {
 			EsignModule.RequestEsignSubmit(formData);
-		}
+		// }
 	},
 
 	RequestEsignSubmit: async function (formData) {

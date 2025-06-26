@@ -6042,7 +6042,7 @@ class radiologi extends modules
 			'hasil34'  => $hasil_echo['hasil34'],
 			'hasil35'  => $hasil_echo['hasil35'],
 			'hasil36'  => $hasil_echo['hasil36'],
-
+			'VDATA_ESIGN' => $rsh->fields['esign_status'].'|'.$rsh->fields['tester_id'].'|'.$rsh->fields['data_signer'],
 			'DISP_CHILD'     =>$rs->fields['tipe_echo']==1?'':none,
             'DISP_OLD'     =>$rs->fields['tipe_echo']==2?'':none,
 			'DISP_LOGO' => ($this->get_var('mod', '', 'txt') == 'radiologi_result_noauth') ? '' : 'none',
@@ -7039,18 +7039,25 @@ class radiologi extends modules
 	{
 		#if($this->S['userdata']->pid=='1')$base ->db->debug = true;
 
-		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y', strtotime('-1 month')));
+		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y', strtotime('-2 month')));
 		$etgl_order = $this->get_var('etanggal_order', date('d-m-Y'));
 		$rgrid = $this->get_var('rgrid');
 		$status_bill = $this->get_var('status_bill', 'x');
 		$is_inp = $this->get_var('is_inp');
 		$fgid = $this->get_var('fgid');
+		$stgl = $this->get_var('periode_tanggal', 't');
 
 		$tpl = $base->_get_tpl('radiologi_list_order_search.html');
 
 		$sql_kat = "SELECT rad_group_name, rgrid FROM radiologi_group ORDER BY rad_group_name";
 		$rs_kat = $base->dbQuery($sql_kat);
 		$cbkat = $rs_kat->getMenu2('rgrid', $rgrid, true, false, 0, 'class="textbox" id="rgrid"');
+
+		$sqltgl = "SELECT 'Tanggal Order' AS name, 'x' AS id UNION
+					SELECT 'Tanggal Periksa' AS name, 't' AS id
+					ORDER BY id DESC";
+		$rstgl = $base->dbQuery($sqltgl);
+		$cbtgl = $rstgl->getMenu2('periode_tanggal', $stgl, false, false, 0, 'class="textbox" id="periode_tanggal"');
 
 		$sqlsb = "SELECT 'Semua' AS name, 'x' AS id UNION
 				SELECT 'Lunas' AS name, 't' AS id UNION
@@ -7090,6 +7097,7 @@ class radiologi extends modules
               'VCARI_ROMID' =>$this->get_var('romid'),
               'CARI_NAMA' =>$base->getLang('Nama Pasien'),
               'VCARI_NAMA' =>$this->get_var('name_real'),
+			  'CB_TANGGAL' => $cbtgl,	
               'HIDDEN' => "<input type=hidden name=\"mod\" value=\"radiologi_search_order\"><input type=\"hidden\" name=\"cmd\" value=\"act_radiologi_search_order\">",
               'FIND' =>$base->getLang('Cari'),'SCARI_TANGGAL'		=> $base->getLang('Perioda Tgl Order'),
 				'ECARI_TANGGAL'		=> $base->getLang('s/d'),
@@ -7118,6 +7126,7 @@ class radiologi extends modules
 			$is_inp = $this->get_var('is_inp');
 			$fgid = $this->get_var('fgid');
 			$doc_id = $this->get_var('doc_id');
+			$stanggal = $this->get_var('periode_tanggal', 't');
 
 			if ($is_excel == 1) 
 			{
@@ -7178,7 +7187,7 @@ class radiologi extends modules
 	  $pid = preg_replace("/\D/","",$this->get_var('pid'));
 	  $regpid = preg_replace("/\D/","",$this->get_var('nm_rm'));
 	  $regpid = $this->get_reg_id($base,$regpid);
-	  $stgl_order = $this->get_var('stanggal_order',date('d-m-Y'));
+	  $stgl_order = $this->get_var('stanggal_order',date('d-m-Y', strtotime('-2 month')));
 	  $etgl_order = $this->get_var('etanggal_order',date('d-m-Y'));
       $romid =@intval($this->get_var('romid'));
       $name_real =strtolower($this->get_var('name_real'));
@@ -7213,6 +7222,15 @@ class radiologi extends modules
 
       if ($doc_id != '') $addSQL .= " AND a.tester_id = {$doc_id}";
 
+		if($stanggal == 'x'){
+			$ptgl = 'a.tgl_order';	
+		}else{
+			$ptgl = 'a.tgl_selesai';
+		}
+		if (($stgl_order != '') and ($etgl_order != '')) { 
+			$addSQL .= " AND DATE(".$ptgl.") BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";
+	  	}
+
 		$sql = "SELECT a.romid, a.regpid, a.tgl_order, a.tgl_selesai AS status, a.status AS statuss, c.pid, b.nama_bebas, 
 					DATE_PART('hour',a.tgl_order) || ':' || DATE_PART('minute',a.tgl_order) AS waktu, a.is_cito, d.name_real AS confirm_by,
 					bb.status_bill, bb.is_closed, c.notif_wa,a.is_send_wa,fg.fgname,b.ifirm_id,a.is_sent_to_patient,TO_CHAR(a.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(a.sent_to_patient_user) as user_kirim_pasien, a.receiver_type, a.receiver_name,rs.jenis_periksa,per.name_real as pemeriksa,COALESCE(ins.ifirm_name,'UMUM') as penjamin
@@ -7232,7 +7250,7 @@ class radiologi extends modules
 					JOIN radiologi_order_mst d ON (a.romid = d.romid)
 					LEFT JOIN bill_patient c ON b.bpid = c.bpid
 					WHERE  d.is_valid='t' AND d.tgl_selesai IS NOT NULL
-					AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
+					--AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
 					GROUP BY a.romid,a.rsid, c.is_closed, status_bill) bb ON a.romid = bb.romid
 				LEFT JOIN radiologi_setup rs ON (bb.rsid = rs.rsid)
 				LEFT JOIN person d ON a.confirmed_id = d.pid
@@ -8301,7 +8319,7 @@ class radiologi extends modules
 	$tpl->defineDynamicBlock(array('row','rpetugas'));
 	$regpid	= $this->get_var('regpid'); if(!$regpid) die('Parsing value incomplete, contact Administrator');
 	$romid	= $this->get_var('romid'); if(!$regpid) die('Parsing value incomplete, contact Administrator');
-
+	$fvmod = $this->get_var('fvmod', 'radiologi_list_order');
 	// pacs
 	$is_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'radiologi_pacs'");
 	if($is_pacs == 't'){
@@ -8355,7 +8373,7 @@ class radiologi extends modules
 	'Umur'			=> $base->getLang('Umur'),
 	'Ruangan'		=> $base->getLang('Ruangan'),
 	'Diagnosa Klinik'=> $base->getLang('Diagnosa Klinik'),
-	
+	'RANDOM_ID' => uniqid('',true),	
 	'NAMA_P'		=> $base->getLang('Penjamin'),
 	'STAT'			=> $base->getLang('radiologi'),
 	'PERUSAHAAN'	=> $base->getLang('Perusahaan'),
@@ -8384,6 +8402,7 @@ class radiologi extends modules
     'Upload Image'  => $base->getLang('Upload Image'),
     'vregpid'       => $regpid,
     'vromid'        => $romid,
+	'FVMOD'			=> $fvmod,
 
     // disabled akses radiographer
     'disabled_radiographer' => (in_array('180',$this->S['userdata']->group)) ? 'disabled_radiographer' : '',
@@ -8395,34 +8414,136 @@ class radiologi extends modules
 	$regpid	= $this->get_var('regpid'); if(!$regpid) die('Parsing value incomplete, contact Administrator');
 	$romid	= $this->get_var('romid'); if(!$regpid) die('Parsing value incomplete, contact Administrator');
 	$action	= $this->get_var('action','edit'); 
-	$sqlh = "SELECT r.pid, r.no_reg, date(r.reg_date) as reg_date, r.ifirm_id, r.firm_member, r.bagian, r.subgroup, r.nopeg,r.regpid, 
-					r.rdid, r.is_discharged, r.nama_pegawai, r.hub_pegawai, r.referrer_internal_dr, r.referrer_name, rom.tester_id, 
-					ifr.ifirm_name, if.ifirm_name as iffirm_member, r.is_inpatient, rom.petugas_pid, rom.petugas_nama,
-					rom.diag_klinik, rom.perujuk_id, rom.jaga_id, rom.is_cito, rom.tgl_selesai, rom.no_scan, rom.is_valid,
-					(CASE WHEN r.pid=0 THEN AGE(cast(cast(r.lahir_bebas as text) as timestamp)) 
-						  ELSE AGE(cast(cast(p.date_birth as text) as timestamp)) END) as umur,
-					(CASE WHEN r.pid=0 THEN r.lahir_bebas
-						  ELSE p.date_birth END) as tanggal_lahir,
-					(CASE WHEN r.pid=0 THEN r.nama_bebas 
-						  ELSE p.name_real END) as nama,
-					(CASE WHEN r.pid=0 THEN r.sex_bebas 
-						  ELSE p.sex END) as sex,
-					(CASE WHEN r.is_inpatient is TRUE THEN 
-							(SELECT d.room_location||' '||d.room_prefix FROM hotel_room d,hotel_bed e WHERE d.hrid=e.hrid AND e.hbid=r.current_bed_nr)
-						  -- dikedoya ada kondisi ini WHEN d.dept_code = 'rad' OR d.dept_code = 'lab' OR d.dept_code = 'odc' OR d.dept_code = 'mcu' THEN '' 
-						  ELSE d.name_formal END) as ruang,
-				    (CASE WHEN r.is_inpatient is TRUE THEN 
-							(SELECT hr.hcid FROM hotel_room hr INNER JOIN hotel_bed hb ON (hb.hrid=hr.hrid) WHERE hb.hbid=r.current_bed_nr)
-						  ELSE 0 END) as hcid 
-					, konfirm_id -- myTask : konfirmasi kedatangan penunjang
-					,rom.status,rom.hasil,rom.tipe_echo,rom.tgl_waktu_ambil 
-			 FROM radiologi_order_mst rom 
-			 INNER JOIN regpatient r ON rom.regpid=r.regpid 
-			 LEFT JOIN (SELECT pid, date_birth, name_real, sex FROM person) p ON p.pid=r.pid 
-			 LEFT JOIN (SELECT did, name_formal, dept_code FROM department) d ON d.did=r.current_dept_nr 
-			 LEFT JOIN (SELECT ifirm_id, ifirm_name FROM insurance_firm) if ON if.ifirm_id=r.firm_member 
-			 LEFT JOIN (SELECT ifirm_id, ifirm_name FROM insurance_firm) ifr ON ifr.ifirm_id=r.ifirm_id 
-			 WHERE rom.romid='$romid'";
+	$sqlh = "SELECT
+				r.pid, 
+				r.no_reg, 
+				DATE(r.reg_date) AS reg_date, 
+				r.ifirm_id, 
+				r.firm_member, 
+				r.bagian, 
+				r.subgroup, 
+				r.nopeg, 
+				r.regpid, 
+				r.rdid, 
+				r.is_discharged, 
+				r.nama_pegawai, 
+				r.hub_pegawai, 
+				r.referrer_internal_dr, 
+				r.referrer_name, 
+				rom.tester_id, 
+				ifr.ifirm_name, 
+				if.ifirm_name AS iffirm_member, 
+				r.is_inpatient, 
+				rom.petugas_pid, 
+				rom.petugas_nama,
+				rom.diag_klinik, 
+				rom.perujuk_id, 
+				rom.jaga_id, 
+				rom.is_cito, 
+				rom.tgl_selesai, 
+				rom.no_scan, 
+				rom.is_valid,
+				
+				-- Umur
+				CASE 
+					WHEN r.pid = 0 THEN AGE(CAST(CAST(r.lahir_bebas AS TEXT) AS TIMESTAMP)) 
+					ELSE AGE(CAST(CAST(p.date_birth AS TEXT) AS TIMESTAMP)) 
+				END AS umur,
+
+				-- Tanggal Lahir
+				CASE 
+					WHEN r.pid = 0 THEN r.lahir_bebas
+					ELSE p.date_birth 
+				END AS tanggal_lahir,
+
+				-- Nama
+				CASE 
+					WHEN r.pid = 0 THEN r.nama_bebas 
+					ELSE p.name_real 
+				END AS nama,
+
+				-- Jenis Kelamin
+				CASE 
+					WHEN r.pid = 0 THEN r.sex_bebas 
+					ELSE p.sex 
+				END AS sex,
+
+				-- Nama Ruangan
+				CASE 
+					WHEN r.is_inpatient IS TRUE THEN 
+						(SELECT d2.room_location || ' ' || d2.room_prefix 
+						FROM hotel_room d2 
+						JOIN hotel_bed e2 ON d2.hrid = e2.hrid 
+						WHERE e2.hbid = r.current_bed_nr)
+					ELSE 
+						d.name_formal 
+				END AS ruang,
+
+				-- HCID
+				CASE 
+					WHEN r.is_inpatient IS TRUE THEN 
+						(SELECT hr.hcid 
+						FROM hotel_room hr 
+						JOIN hotel_bed hb ON hb.hrid = hr.hrid 
+						WHERE hb.hbid = r.current_bed_nr)
+					ELSE 
+						0 
+				END AS hcid,
+
+				-- Konfirmasi Penunjang
+				konfirm_id,
+
+				-- Status Radiologi
+				rom.status,
+				rom.hasil,
+				rom.tipe_echo,
+				rom.tgl_waktu_ambil,
+
+				-- Data Signer (JSON Aggregated)
+				JSON_AGG(
+					JSON_BUILD_OBJECT(
+						'signer_id', ay.pid,
+						'signer_name_real', az.name_real,
+						'sign_url', ay.sign_url
+					)
+				) AS data_signer,
+
+				-- Status eSign
+				CASE
+					WHEN BOOL_AND(ay.signer_status = 1) THEN 2
+					WHEN BOOL_OR(ay.signer_status = 1) THEN 1
+					WHEN ax.edid IS NOT NULL THEN 0
+					ELSE -1
+				END AS esign_status
+
+			FROM 
+				radiologi_order_mst rom 
+			INNER JOIN 
+				regpatient r ON rom.regpid = r.regpid 
+			LEFT JOIN 
+				person p ON p.pid = r.pid 
+			LEFT JOIN 
+				department d ON d.did = r.current_dept_nr 
+			LEFT JOIN 
+				insurance_firm if ON if.ifirm_id = r.firm_member 
+			LEFT JOIN 
+				insurance_firm ifr ON ifr.ifirm_id = r.ifirm_id 
+			LEFT JOIN 
+				esign_document ax ON rom.romid = ax.reff_id AND ax.source = 'radiologi'
+			LEFT JOIN 
+				esign_document_signer ay ON ax.edid = ay.edid
+			LEFT JOIN 
+				person az ON ay.pid = az.pid 
+						WHERE rom.romid='$romid'
+			GROUP BY 
+				r.pid, r.no_reg, r.reg_date, r.ifirm_id, r.firm_member, r.bagian, r.subgroup, 
+				r.nopeg, r.regpid, r.rdid, r.is_discharged, r.nama_pegawai, r.hub_pegawai, 
+				r.referrer_internal_dr, r.referrer_name, rom.tester_id, ifr.ifirm_name, 
+				if.ifirm_name, r.is_inpatient, rom.petugas_pid, rom.petugas_nama, 
+				rom.diag_klinik, rom.perujuk_id, rom.jaga_id, rom.is_cito, rom.tgl_selesai, 
+				rom.no_scan, rom.is_valid, r.lahir_bebas, p.date_birth, r.nama_bebas, 
+				p.name_real, r.sex_bebas, p.sex, r.current_bed_nr, d.name_formal, 
+				konfirm_id, rom.status, rom.hasil, rom.tipe_echo, rom.tgl_waktu_ambil, ax.edid";
 	//echo "<pre>$sqlh</pre>";
 	$rsh = $base->dbquery($sqlh);
 //echo $this->_statusDrRad($base,$rsh->fields['regpid'],$romid,$rsh->fields['tester_id']);
@@ -8518,6 +8639,7 @@ class radiologi extends modules
 	$tpl->Assign('VTGLSAMPLING',$tglsampling);
 	$tpl->Assign('vjs', $samp_date_jam_arr[0] . ':' . $samp_date_jam_arr[1]);
 				
+	$btnEsign = '<input class="btn btn-small btn-default esign-action" type="button" id="btnEsignRequest" data-esign-reff-id="'.$romid.'" data-esign-regpid="'.$regpid.'" data-esign-pid="'.$rsh->fields['pid'].'" title="E-Sign" value="E-Sign" >';
 
 	$tpl->assign(array(
 		'chk_f'	=> $rsh->fields['status'] == 'f' ? 'checked' : '',
@@ -8569,6 +8691,7 @@ class radiologi extends modules
 	'tipeconf'			=> $this->_tipeConf($base,$rsh->fields['is_valid'],$rsh->fields['tgl_selesai'],$rsh->fields['perujuk_id'],
 											$rsh->fields['referrer_internal_dr'],$rsh->fields['rdid']),
 	 'HIDEB4CONF'		=> $this->_hidebe4Conf($base,$rsh->fields['is_valid'],$rsh->fields['tgl_selesai']), # myTask : konfirmasi kedatangan penunjang
+	'BTNESIGN'		=> ($rsh->fields['tgl_selesai'] != '') ? $btnEsign : '' ,
 	#'HIDEB4CONF'		=> (intval($konfirm_id) == 0 && $rsh->fields['tgl_selesai'] == '') ? ' style="display:none" ' : '', # myTask : konfirmasi kedatangan penunjang
 	'HIDECONF'      	=> (($rsh->fields['is_valid']=='f' || $rsh->fields['is_valid']=='') && $rsh->fields['tgl_selesai']=='')? '' : ' style="display:none" ',
 	'tipe_echo1' => $rsh->fields['tipe_echo']==1?'checked':'',
@@ -10000,12 +10123,20 @@ class radiologi extends modules
 		if ($rs)
 		{
 			$base->db->CommitTrans();
-			die("<script language='javascript'>
-	                //if(window.confirm('Print Hasil ?'))
-	                	window.open('print.php?mod=radiologi_result&romid=".$romid."','Window1','menubar=no,,,toolbar=no');
-
-	                location.replace('?mod=radiologi_search_order&cmd=radiologi_search_order&romid=".$romid."&".MYSID."');
-	          </script>");
+			if($is_finished == 't'){
+	
+				//$this->sub_radiologi_search_order_edit($base);	
+				echo "<script>
+				        //alert('Hasil Pemeriksaan Berhasil Disimpan!');
+        				location.replace('?mod=radiologi_list_order_edit&regpid=".$regpid."&romid=".$romid."&action=edit&".MYSID."');
+    				</script>";	
+			}else{
+				die("<script language='javascript'>
+                        //if(window.confirm('Print Hasil ?'))
+							window.open('print.php?mod=radiologi_result&romid=".$romid."','Window1','menubar=no,,,toolbar=no');
+							location.replace('?mod=radiologi_search_order&cmd=radiologi_search_order&romid=".$romid."&".MYSID."');
+                  </script>");
+			}
 		}
 		else
 		{
@@ -12141,6 +12272,54 @@ class radiologi extends modules
       }
       $base->db->commitTrans();
       die(json_encode(array('success'=>true, 'msg'=>'Proses Perubahan Status Kirim Ke Pasien Berhasil')));
+    }
+
+	function sub_update_status_esign($base){
+	//$base->db->debug = true;
+	$stgl_order      = $this->get_var('stanggal_order');	
+	$etgl_order      = $this->get_var('etanggal_order');
+	$stanggal = $this->get_var('periode', 't');
+
+	if($stanggal == 'x'){
+                $ptgl = 'a.tgl_order';
+        }else{
+                $ptgl = 'a.tgl_selesai';
+	}
+
+	$sql = "SELECT a.romid
+			FROM radiologi_order_mst a
+			LEFT JOIN esign_document ax ON a.romid = ax.reff_id AND ax.source = 'radiologi'
+                        LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+                        WHERE a.is_valid='t' AND a.tgl_selesai IS NOT NULL AND a.status = 't'
+			AND DATE(".$ptgl.") BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')
+			AND ax.edid IS NOT NULL AND ay.signer_status = 0
+			GROUP BY a.romid, ax.edid";
+
+	loadClass('modules.e_sign');
+        $e_s = new e_sign($base, '_dummy');
+    
+    	$rs = $base->dbQuery($sql);
+	if($rs->EOF){
+		die(json_encode([
+        		'status' => '0',
+        		'msg' => 'Gagal update status E-Sign'
+    		]));
+	}
+	
+	while(!$rs->EOF){
+                $source = 'radiologi';
+                $reff_id = $rs->fields['romid'];
+                $from = 'rad_module';
+		$es_status = $e_s->sub_apiCheckStatusDocument($base, $source, $reff_id, $from);
+
+		$rs->moveNext();	
+	}
+
+	die(json_encode([
+              'status' => '1',
+              'msg' => 'Berhasil update status E-Sign'
+        ]));
+
     }
 
 }

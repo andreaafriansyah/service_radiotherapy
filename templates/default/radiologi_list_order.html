@@ -146,9 +146,141 @@ function get_neworder()
 
 </script>
 
+<style type="text/css">
+    .ttl_span {
+        color: #1C3F80;
+        background: #E2EAF7;
+        padding: 10px 0;
+        display: block;
+        font-weight: bold;
+        font-size: 9pt;
+        text-transform: uppercase;
+        border-bottom: 1px solid #E6E6E6;
+    }
+    .num_span{
+        display: block; 
+        padding: 20px 0; 
+        background-color: #fffeee; 
+        color:#216295fa; 
+        font-weight: bold;
+        font-size: 28px; 
+        font-family: Circular Std Black;
+    }
+    .det_span{
+        color: #1C3F80; 
+        background: #F6F8FD; 
+        padding: 10px 0; 
+        display: block; 
+        font-weight: normal; 
+        font-size: 10px; 
+        text-transform: uppercase; 
+        border-top: 1px solid #E6E6E6;
+    }
+    .btnx {
+      background-color: #d54848;
+      border: none;
+      color: white;
+      padding: 8px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-right: 10px;
+      float: right;
+      margin-right: -10px;
+      margin-top: -6px;
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+      background-color: #8e3535;
+      color: white;
+    }
+
+    .dropdown {
+      display: inline-block;
+      position: relative;
+    }
+
+    .dd-button {
+      display: inline-block;
+      border: 1px solid gray;
+      border-radius: 4px;
+      padding: 5px 50px 5px 10px;
+      background-color: #2F70A8;
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dd-button:after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      width: 0; 
+      height: 0; 
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid white;
+    }
+
+    .dd-button:hover {
+      background-color: #3276B1;
+    }
+
+
+    .dd-input {
+      display: none;
+    }
+
+    .dd-menu {
+      position: inherit;
+      top: 100%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 0;
+      margin: 2px 0 0 0;
+      box-shadow: 0 0 6px 0 rgba(0,0,0,0.1);
+      background-color: #ffffff;
+      list-style-type: none;
+    }
+
+    .dd-input + .dd-menu {
+      display: none;
+    } 
+
+    .dd-input:checked + .dd-menu {
+      display: block;
+    } 
+
+    .dd-menu li {
+      padding: 10px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .dd-menu li:hover {
+      background-color: #f6f6f6;
+    }
+
+    .dd-menu li a {
+      display: block;
+      margin: -10px -20px;
+      padding: 10px 20px;
+    }
+
+    .dd-menu li.divider{
+      padding: 0;
+      border-bottom: 1px solid #cccccc;
+    }
+</style>
+
 {JAVA}
 <div class="general-container">
-
 
     <form name="frm" id="frm" method="GET" action="?mod=radiologi_list_order&{SID}" class="forms">
         <input type="hidden" name="mod" value="radiologi_list_order" />
@@ -196,12 +328,12 @@ function get_neworder()
                     {CBSTATBILL}
                 </div>
             </fieldset>
-	    <fieldset class="sxt">
-		<div>
-		    <label>{{Hasil PACS}}<label>
-		    {CBSTAT_PACS}
-		</div>
-	    </fieldset>
+            <fieldset class="sxt">
+                <div>
+                    <label>{{Hasil PACS}}<label>
+                    {CBSTAT_PACS}
+                </div>
+            </fieldset> 
             <fieldset class="thd">
                 <div>
                     <label class="float-fix">Periode</label>
@@ -220,7 +352,7 @@ function get_neworder()
             </fieldset>
             <fieldset class="sxt">
                 <div>
-                    <label>{{Status Konfirmasi Kedatangan}}</label>
+                    <label>{{Status Konfirmasi}}</label>
                     {CBCONF}
                 </div>
             </fieldset>
@@ -271,9 +403,9 @@ function get_neworder()
                 <th width="10%" align="center">{NO_REGISTRASI}</th>
                 <th width="10%" align="center">Petugas</th>
                 <th width="10%" align="center">Catatan Klinis</th>
-		        		<th align="center" width="10%">Status Konfirmasi</th>
-                <th width="10%" align="center">{Penjamin}</th>
-                <th width="10%" align="center"></th>
+		<th align="center" width="12%">Status Konfirmasi</th>
+                <th width="12.5%" align="center">{Penjamin}</th>
+                <th width="6.5%" align="center"></th>
             </tr>
         </thead>
         <tbody>
@@ -312,21 +444,13 @@ function get_neworder()
                     {VPEN}
                     <span>Status Tagihan : {VSTAT_BILL}</span>
                 </td>
-                <td align="center" valign="middle">
-                    <label class="dropdown">
-                      <div class="dd-button">
-                        Fungsi
-                      </div>
-                      <input type="checkbox" class="dd-input" id="test">
-                      <ul class="dd-menu">
-                        <li><a title="Detail Order" href="?mod=radiologi_list_order_edit&regpid={VREGPID}&romid={V_ROMID}&action=edit&{SID}" {ONCLICK}>Detail Order</a></li>
-                        <li><a title="Cetak Label" href="" onclick="NewWindow('cetak.php?mod=print_label_rad&cmd=print_label_rad&regpid={REGPID}&romid={V_ROMID}&roid={V_ROID}&{SID}','yes');return false;">Cetak Label</a></li>
-                        <li><a title="Cetak Gelang" href="" onclick="NewWindow('cetak.php?mod=wirstband2&pid={VPID}&regpid={VREGPID}&{SID','', 600, 400,'yes');return false;">Cetak Gelang</a></li>
-												<li><a href='#' onclick="peminjam('{V_ROMID}', '{VREGPID}');" title="Print Pengantar">Pinjaman Hasil</a></li>
-                        {IMG}
-                        {IMG2}
-                      </ul>
-                    </label>
+                <td align="center"> 
+                    <a title="Detail Order" href="?mod=radiologi_list_order_edit&regpid={VREGPID}&romid={V_ROMID}&action=edit&fvmod=radiologi_list_order&{SID}" {ONCLICK}><img src="images/icon/note.gif" title="Detail Order" alt="Detail Order" border="0" align="absmiddle"></a>
+                    <a title="Cetak Label" href="" onclick="NewWindow('cetak.php?mod=print_label_rad&cmd=print_label_rad&regpid={VREGPID}&romid={V_ROMID}&roid={V_ROID}&{SID}','yes');return false;"><img src='images/print.gif'/></a>	
+                    <a title="Cetak Gelang" href="" onclick="NewWindow('cetak.php?mod=wirstband2&pid={VPID}&regpid={VREGPID}&{SID','', 600, 400,'yes');return false;"><img src="images/icon/tb_print.png"></a>
+                    &nbsp;<a href='#' onclick="peminjam('{V_ROMID}', '{VREGPID}');" title="Print Pengantar"><img src="images/icon/document-open.png" alt="{Tambah/Lihat Hasil Radiologi}" width="16" align="absmiddle" title="Pinjaman Hasil"></a>
+                    {IMG}
+                    {IMG2}  
                 </td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
