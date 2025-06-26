@@ -6,6 +6,8 @@
 
 $( document ).ready(function() {
                 $("select[name='kategori']").select2();
+		$("select[name='lokasi']").select2();
+
 });
 
   function doKodeFA (gfaid) {
@@ -100,13 +102,25 @@ $( document ).ready(function() {
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
-            <fieldset class="thd">
+	    <fieldset class="sxt">
+                <div>
+			<label>{{Gedung}}</label>
+                    	{vcombo_ged}
+                </div>
+            </fieldset>
+	    <fieldset class="sxt">
+                <div>
+			<label>{{Lantai}}</label>
+                    	{vcombo_lt}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
                 <div>
                     <label>{Lokasi}</label>
                     {vcombo_lok}
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="sxt">
                 <div>
                     <label>{status}</label>
                     {DR_STATUS}
@@ -159,7 +173,7 @@ $( document ).ready(function() {
                 <td>{VREVALUATE}</td>
                 <td>{VDESK}</td>
                 <td>
-									{VLOK} <br />
+								
 									Cost Center: {VDCCNAME} <br />
 									Lokasi: {VNAMA_LOKASI} <br />
 									Gedung: {VNAMA_GEDUNG} <br />
