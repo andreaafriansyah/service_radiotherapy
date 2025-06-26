@@ -2617,7 +2617,11 @@ function _janji_ok($base,&$tpl) {
 	$insert = $console->sub_registrasiPerjanjian($base);
 	$insert = json_decode($insert,true);
 	if($insert['metadata']['code'] != 200){
-		die('wkwkw');
+		if($insert['metadata']['message'] == null || $insert['metadata']['message'] == ''){
+			$errMessage = 'Konsolidasi error: gagal bikin perjanjian.';
+		} else {
+			$errMessage = $insert['metadata']['message'];
+		}
 		die("<script type='text/javascript'>alert('{$insert['metadata']['message']}');history.back(-1);</script>");
 	}
 
@@ -2626,7 +2630,7 @@ function _janji_ok($base,&$tpl) {
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		#if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 		$site_initial = $this->get_var('site', $initial_site, 'txt');
