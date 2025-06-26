@@ -63,7 +63,7 @@ class ant_awal extends Modules
         WHERE kt.akid = $akid
         ORDER BY t.atid";*/
 
-    $sql = "SELECT a.akid, b.atid, b.sub_atname, b.atname, MIN(c.aktid) as aktid
+    $sql = "SELECT a.akid, b.atid, b.sub_atname, b.atname, MIN(c.aktid) as aktid, b.kode
             FROM ant_kios a
             LEFT JOIN ant_tombol b on b.akid = a.akid
             LEFT JOIN ant_kiostombol c on c.atid = b.atid
@@ -92,8 +92,8 @@ class ant_awal extends Modules
         
         $tpl->assignDynamic('row', array(
         'no'        => $no,
-        'aktid'       => $rs->fields['aktid'],
-        'atname'    => $rs->fields['atname'],
+        'atid'       => $rs->fields['atid'],
+        'atname'    => $rs->fields['atname'] . ' - ' . $rs->fields['kode'],
         // 'sub_antrian'  => $rs->fields['sub_atname'],
         'sub_antrian' => $sub_atname,
         ));
@@ -824,17 +824,23 @@ class ant_awal extends Modules
 
   function sub_print_antrian($base)/*{{{*/
   {
-    $tpl = $base->_get_tpl('print_antrian.html');
+	 //$base->db->debug = true; 
+	 $tpl = $base->_get_tpl('print_antrian.html');
     $tanggal = date('d-M-Y H:i:s');
     $hasil = $this->get_var('hasil');
     $hasil = explode(':',$hasil);
+    $nama_antrian = trim($hasil[0]);
     
     $sql = "SELECT kode FROM ant_tombol WHERE UPPER(atname)=UPPER('".trim($hasil[0])."')";
-        $kode = $base->dbGetOne($sql);
+      //  $kode = $base->dbGetOne($sql);
+
+    $sqls = "SELECT kode FROM ant_tombol WHERE UPPER(atname) LIKE UPPER('%" . $nama_antrian . "%')";
+    $kode = $base->dbGetOne($sqls);
     //die($sql);
     $tpl->assign(array(
-    'ANTRIAN' => $kode.''.$hasil[1],
-    'PRS' => $hasil[0],
+    'ANTRIAN' => $hasil[2].''.$hasil[1],
+   // 'PRS' => $hasil[0],
+		'PRS' => $nama_antrian . ' [' . $hasil[2] . ']',
     'JAM' => $tanggal,
     ));
     $this->tpl = $tpl;
