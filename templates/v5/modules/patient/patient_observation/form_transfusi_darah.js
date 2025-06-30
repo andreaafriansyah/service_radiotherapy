@@ -143,7 +143,7 @@ var TransfusiDarah = {
 	    });
 	},
 
-	addItem: function (type_table, mtddid, tgl_monitoring, jam_monitoring, no_kantong_darah, td, nadi, suhu, rr, lokasi_insersi, reaksi_alergi, petugas, tes)
+	addItem: function (type_table, mtddid, tgl_monitoring, jam_monitoring, no_kantong_darah, td, nadi, suhu, rr, lokasi_insersi, reaksi_alergi, petugas)
 	{
 
 		
