@@ -1169,7 +1169,6 @@
 
         $dataRadPatient = $console->sub_searchDataRad($base);
         $returnConsole = json_decode($dataRadPatient, true);
-        $this->myprint_r($returnConsole);
       }
 
       if($param=='regpid' || $param=='reload') $addsql = " AND b.regpid=?";
@@ -1273,12 +1272,6 @@
         // $this->myprint_r($returnConsole);
       	$dataRad = $returnConsole['response']['data'];
         foreach($dataRad as $k => $v){
-            if ($v['is_finished']) {
-                $finish = 't';
-            } else {
-                $finish = 'f';
-            }
-
             if ($v['is_valid']) {
                 $status_valid = 't';
             } else {

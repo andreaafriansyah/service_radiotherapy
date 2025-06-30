@@ -941,12 +941,14 @@ class person extends Modules
 	    $pid = $this->get_var('pid');
 
 		$site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+		$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
 
 	    $tpl->assign(array(
 			'disp_dum' =>  $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_demo'") == 't' ? '' : 'none',
 			'disp_real' =>  $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_demo'") != 't' ? '' : 'none',
 			'disp_konsol' => $this->get_var('api','','txt') == 't' ? 'none' : '',
 			'site_initial' => $site_initial,
+			'use_konsol' => $use_konsol == 't' ? '' : 'none',
 		));	
 
 		// data form mobile
