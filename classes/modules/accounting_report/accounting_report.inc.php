@@ -14988,9 +14988,9 @@ $sql    = "SELECT * FROM (
 		if ($this->get_var('xls')=='yes')
    		{
 
-	    		$prevmonth_amount = ($rs->fields['tipe_data']=='2')?'<b><u>'.number_format($prev_value,2,',','').'</b></u>':number_format($prev_value,2,',','');
-	    		$currmonth_amount = ($rs->fields['tipe_data']=='2')?'<b><u>'.number_format($curr_value,2,',','').'</b></u>':number_format($curr_value,2,',','');
-	    		$untilmonth_amount = ($rs->fields['tipe_data']=='2')?'<b><u>'.number_format($until_value,2,',','').'</b></u>':number_format($until_value,2,',','');
+	    		$prevmonth_amount = $prev_value;
+	    		$currmonth_amount = $curr_value;
+	    		$untilmonth_amount = $until_value;
 
 		}else {
 	    		$prevmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($prev_value, 2, '.', ',') . '</b></u>' : number_format($prev_value, 2, '.', ',');
