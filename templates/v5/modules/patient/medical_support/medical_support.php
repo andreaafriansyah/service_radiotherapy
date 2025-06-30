@@ -1292,7 +1292,7 @@
 
             $no_order = $v['type_rawat'].'-RAD#' . $this->get_admit_key($v['romid']);
             $data[] = array(
-                $v['romid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Rad|'.$status_valid,
+                (($v['tipe_rad'] == 'db' || $v['tipe_rad'] == 'file') ? $v['romid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Rad|'.$status_valid.'|'.$v['dir_rad'] : $v['romid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Rad|'.$status_valid),
                 $v['tgl_order'],
                 $no_order,
                 (!empty($v['tgl_order'])) ? $d->dbtstamp2stringlong($v['tgl_order']) : '-',
