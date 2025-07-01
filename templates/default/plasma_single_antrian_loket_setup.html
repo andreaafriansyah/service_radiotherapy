@@ -1,0 +1,78 @@
+<!-- START plasma_single_antrian_loket_setup.html -->
+<script>
+	function addHandler() {
+		let html = $('#row-template')[0].innerHTML.trim();
+		html = html.replaceAll('{no}', parseInt($('#table-data > tbody > tr:last td:first').html()) + 1 || 1);
+		$('#table-data .no-data').remove();
+		$('#table-data > tbody').append(html);
+		$('.combobox').select2({
+			dropdownPosition: 'below',
+		});
+	}
+
+	function deleteHandler(e) {
+		$(e).parent().parent().remove();
+		let i = 1;
+		$('#table-data > tbody > tr').each(function () {
+			$(this).find('td:first').html(i);
+			i++;
+		});
+	}
+</script>
+
+<div class="general-container">
+	<form method="post" action="?mod=plasma_socket_nh&cmd=act_plasma_single_antrian_loket_setup&psaid={PSAID}" class="forms">
+		<header>{TITLE}</header>
+		<table width="100%" class="typ1" id="table-data">
+			<thead>
+				<tr>
+					<th width="10%">{{No}}</th>
+					<th width="50%">{{Nama Loket}}</th>
+					<th width="20%">{{Kode Loket}}</th>
+					<th width="20%">{{Aktif?}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td align="center">{no}</td>
+					<td>
+						<input type="hidden" id="psalid" name="psalid[]" value="{psalid}" />
+						<input type="text" class="textbox" id="name" name="name[]" value="{name}" />
+					</td>
+					<td>
+						<input type="text" class="textbox" id="code" name="code[]" value="{code}" maxlength="1" />
+					</td>
+					<td align="center">
+						<input type="hidden" id="is_active" name="is_active[]" value="{is_active}" />
+						<input type="checkbox" class="is-active-check" {is_active_check} onclick="$(this).siblings().val(this.checked ? 't' : 'f')" />
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+
+		<footer>
+			<input class="btn btn-default" type="button" name="btna"  value="{{Tambah}}" onClick="addHandler();" />
+			<input class="btn btn-primary" type="submit" id="btns" name="btns" value="{{Simpan}}" />
+		</footer>
+	</form>
+</div>
+
+<template id="row-template">
+	<tr>
+		<td align="center">{no}</td>
+		<td>
+			<input type="hidden" id="psalid" name="psalid[]" value="" />
+			<input type="text" class="textbox" id="name" name="name[]" />
+			<input type="hidden" id="is_active" name="is_active[]" value="t" />
+		</td>
+		<td>
+			<input type="text" class="textbox" id="code" name="code[]" maxlength="1" />
+		</td>
+		<td align="center">
+			<input class="btn btn-default" type="button" id="btnh" name="btnh" value="{{Hapus}}" onClick="deleteHandler(this);" />
+		</td>
+	</tr>
+</template>
+<!-- END plasma_single_antrian_loket_setup.html -->

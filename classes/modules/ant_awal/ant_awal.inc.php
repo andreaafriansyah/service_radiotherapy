@@ -829,19 +829,19 @@ class ant_awal extends Modules
     $tanggal = date('d-M-Y H:i:s');
     $hasil = $this->get_var('hasil');
     $hasil = explode(':',$hasil);
-    $nama_antrian = trim($hasil[0]);
-    
-    $sql = "SELECT kode FROM ant_tombol WHERE UPPER(atname)=UPPER('".trim($hasil[0])."')";
-      //  $kode = $base->dbGetOne($sql);
 
-    $sqls = "SELECT kode FROM ant_tombol WHERE UPPER(atname) LIKE UPPER('%" . $nama_antrian . "%')";
-    $kode = $base->dbGetOne($sqls);
+		$hasil[1] = str_pad(trim($hasil[1]), 3, '0', STR_PAD_LEFT);
+
+    $sql = "SELECT kode FROM ant_tombol WHERE UPPER(atname)=UPPER('".trim($hasil[0])."')";
+		$kode = $base->dbGetOne($sql);
+
     //die($sql);
     $tpl->assign(array(
     'ANTRIAN' => $hasil[2].''.$hasil[1],
    // 'PRS' => $hasil[0],
 		'PRS' => $nama_antrian . ' [' . $hasil[2] . ']',
     'JAM' => $tanggal,
+		'URL_QRCODE' => $base->kcfg['url'].'/qrcode.php?data='.$kode.''.$hasil[1],
     ));
     $this->tpl = $tpl;
   }/*}}}*/
@@ -1008,10 +1008,23 @@ class ant_awal extends Modules
   function sub_ant_plasma($base)/*{{{*/
   {
     // $tpl = $base->_get_tpl('ant_setting_plasma_socket.html');
-    $tpl = $base->_get_tpl('ant_setting_plasma_socket_new.html');
-    $tpl->defineDynamicBlock(array('row', 'row2'));
+
     $from = $this->get_var("from");
     $atid = $this->get_var("atid");
+
+    if (!is_array($atid)) {
+    	$atidArr = explode(',', (string)$atid);
+    } 
+
+    $allowed = [69, 68, 67, 66];
+
+    if (array_intersect($atidArr, $allowed)) {
+      $tpl = $base->_get_tpl('ant_setting_plasma_poli_potrait.html');
+    } else {
+      $tpl = $base->_get_tpl('ant_setting_plasma_socket_new.html');
+    }
+
+    $tpl->defineDynamicBlock(array('row', 'row2')); 
 
     if($from=='kasir')
     {

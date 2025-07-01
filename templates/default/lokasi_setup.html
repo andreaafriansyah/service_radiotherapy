@@ -7,7 +7,7 @@
     });
 
     function add_lokasi(){
-        window.open("?mod=plasma_socket_nh&cmd=add_lokasi_setup&{SID}", "_blank", "scrollbars=yes,resizable=yes,top=150,left=250,width=900,height=320")
+        window.open("?mod=plasma_socket_nh&cmd=add_lokasi_setup&{SID}", "_blank", "scrollbars=yes,resizable=yes,top=150,left=250,width=900,height=380")
     }
 
     function show_plasma(plid)
@@ -17,7 +17,7 @@
 
     function edit_lokasi(plid)
     {
-        window.open("?mod=plasma_socket_nh&cmd=add_lokasi_setup&plid="+plid+"&{SID}", "_blank", "scrollbars=yes,resizable=yes,top=150,left=250,width=900,height=320")
+        window.open("?mod=plasma_socket_nh&cmd=add_lokasi_setup&plid="+plid+"&{SID}", "_blank", "scrollbars=yes,resizable=yes,top=150,left=250,width=900,height=380")
     }
 
     function hapus_lokasi(plid)
@@ -73,7 +73,9 @@
     </div>
 </div>
 <div class="general-container">
-    <form action="?mod=plasma_socket&cmd=lokasi_setup" method="POST" id="frm1" name="frm1" class="forms">
+    <form method="GET" id="frm1" name="frm1" class="forms">
+				<input type="hidden" name="mod" value="plasma_socket" />
+				<input type="hidden" name="cmd" value="lokasi_setup" />
         <header>
             <a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan Icon</a>
             Plasma Antrian
@@ -110,6 +112,7 @@
                 <th>Lokasi</th>
                 <th>Departmen</th>
                 <th>Keterangan</th>
+                <th>Menggunakan Video</th>
                 <th width="15%">Fungsi</th>
             </tr>
         </thead>
@@ -120,6 +123,7 @@
                 <td>{vname}</td>
                 <td>{vdept}</td>
                 <td>{vket}</td>
+                <td align="center">{vis_use_video}</td>
                 <td align="center">
                     <i style="font-size: 18px;margin-right: 10px; color: #3276B1;" class='fa fa-play' title="Tampilkan Plasma" onclick="show_plasma('{vplid}')"></i>
                     <i style="font-size: 18px;margin-right: 10px; color: #3276B1;" class="fa fa-edit" title="Edit" onclick="edit_lokasi('{vplid}')"></i>

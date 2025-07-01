@@ -66,7 +66,6 @@
       $cbstat = $rs_status->getMenu2('stat',$this->get_var('stat',-1),false,false,0,'style="margin-right:10px;" class="form-control input-sm" id="stat"');
 
       $cfg_call_patient = $base->dbGetOne("SELECT  data FROM configs_rs WHERE confname = 'call_plasma_from'"); //1=NURSE 2=DOCTOR
-      $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
 
       $weekday = date('w');
 			if (strpos($_SERVER['REQUEST_URI'], 'migrasi') !== false) $weekday .= " AND 1=2";
@@ -104,6 +103,9 @@
       $tab .= '</ul>';
       $tab .= '</div>';
 
+			$local_addr = explode(' ', exec('hostname -I'))[0];
+			$ipnodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
+			$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ipnodejs}'");
       $tpl->assign(array(
         'RELPATH'   => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
         'randomId'  => uniqid('', true),
@@ -410,7 +412,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 ) x 	
 	";
 	}else{
-      $sql = "SELECT x.*, y.urutan, y.urutan_orig FROM ( ";
+      $sql = "SELECT x.*, y.urutan, y.urutan_orig, y.single_antrian FROM ( ";
 
       $sql .= "SELECT 'f' AS is_appointment, a.regpid as sid, 'f' as is_appoinment, TO_CHAR(a.waktu_periksa, 'HH24:MI') as jam
                     , format_rm(a.pid) as no_rm, get_name(a.pid) as nama
@@ -498,6 +500,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
         $data[] = array(
           $rs->fields['num'],
           $rs->fields['urutan'],
+          $rs->fields['single_antrian'],
           $no++,
           date('d-m-Y H:i', strtotime($rs->fields['reg_date'])),
           $rs->fields['no_rm'],

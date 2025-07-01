@@ -1,0 +1,363 @@
+<!-- START plasma_eksternal_single_antrian.html -->
+<style>
+@font-face {
+	font-family: 'Tw Cen MT';
+	src: url('assets/fonts/TwCenMT.ttf') format('truetype');
+	font-weight: normal;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Tw Cen MT';
+	src: url('assets/fonts/TwCenMTBold.ttf') format('truetype');
+	font-weight: bold;
+	font-style: normal;
+}
+@font-face {
+	font-family: 'Tw Cen MT';
+	src: url('assets/fonts/TwCenMTItalic.ttf') format('truetype');
+	font-weight: normal;
+	font-style: italic;
+}
+body, html {
+	font-family: 'Tw Cen MT' !important;
+	font-size: 1.5em;
+}
+marquee {
+	font-family: 'Tw Cen MT' !important;
+	padding: 4px;
+	position: absolute;
+	bottom: 0px;
+	background-color: #5B9AD4;
+}
+label {
+	display: block;
+	font-weight: bold;
+}
+</style>
+
+<style type="text/css">
+	#kiosk-container{
+		background:linear-gradient(135deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px),
+					linear-gradient(225deg, #ffffff 21px, #f0f1f2 22px, #f0f1f2 24px, transparent 24px, transparent 67px, #f0f1f2 67px, #f0f1f2 69px, transparent 69px)0 64px;
+		background-color:#ffffff;
+		background-size: 64px 128px;
+	}
+	.grid-containerx {
+		width: 96.5%;
+	  display: grid;
+	  grid-template-columns: 50% 50%;
+	  padding: 10px;
+	  background-color: #F9F9F9; 
+	  margin:20px; 
+	  padding: 5px;
+	}
+	.card {
+	  background: #fff;
+	  border-radius: 2px;
+	  display: inline-block;
+	  /*margin: 1rem;*/
+	  padding: 10px;
+	  position: relative;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+
+	[hidden] { display: none; }
+
+	#plasma-antrian-container {
+		display: flex;
+		flex-direction: column;
+	}
+
+	#plasma-current-container {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		height: 250px;
+		/* background-color: #036CA3; */
+		margin: 5px;
+	}
+	#plasma-current-antrian {
+		font-size: 3.5em;
+	}
+	#plasma-current-loket {
+		font-size: 1.5em;
+	}
+
+	#plasma-table-antrian {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		overflow: hidden;
+		max-height: 325px;
+	}
+	.done-list {
+		display: flex;
+		text-align: center;
+		gap: 4px;
+		border: 1px solid #036CA3;
+	}
+	.done-list > div {
+		padding: 4px;
+		box-sizing: border-box;
+	}
+	.done-antrian {
+		flex-grow: 2;
+		background-color: #036CA3;
+		color: #FFF;
+	}
+	.done-loket {
+		flex-grow: 1;
+	}
+</style>
+
+<script type="text/javascript">
+	window.onload = function() { jam(); }
+
+	function jam() {
+		var e = document.getElementById('jam'),
+		d = new Date(), h, m, s;
+		day = d.getDay();
+		h = d.getHours();
+		m = set(d.getMinutes());
+		s = set(d.getSeconds());
+		daysInWeek = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+		var today = new Date();
+		var dd = String(today.getDate()).padStart(2, '0');
+		var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
+		var yyyy = today.getFullYear();
+
+		e.innerHTML = daysInWeek[day] + ', '+dd+'-'+mm+'-'+yyyy+'<br>' + h +':'+ m +':'+ s;
+
+		setTimeout('jam()', 1000);
+	}
+
+	function set(e) {
+		e = e < 10 ? '0'+ e : e;
+		return e;
+	}
+</script>
+
+<script>
+const queue = []
+let running = false
+
+function initSocket() {
+	const queue = []
+        let running = false
+
+	const NODE_URL = "{IPNODEJS}";
+	const initSocket = () => {
+	const socket = io(NODE_URL)
+		socket.on('connect_error', err => {
+			alert('Gagal menghubungkan ke socket.')
+		})
+		socket.on('connect', err => {
+			console.log('Connected.')
+		})
+		return socket
+	}
+
+	const socket = initSocket();
+
+	socket.on('socket.{SOCKET_GROUP}', function(data){
+		$('#row-psacid-'+data.psacid).remove();
+
+		$('#plasma-current-antrian').html(data.single_antrian);
+		$('#plasma-current-loket').html(data.loket);
+
+		$('#row-psacid-'+data.psacid).remove();
+
+					const currentQueue = [
+                            "audio/bell.wav",
+                            "audio/no_antrian.mp3",
+                	    ]
+                        var urutan = data.single_antrian;
+                        
+                        var antrian = urutan.toString();
+   
+			if(data.act == 1){
+
+                        // const no_urut = parseInt(urutan)
+                        const cek_match = urutan.match(/(^\D+)(\d{3})/);
+                        const no_urut_code = cek_match[1];
+                        const no_urut = parseInt(cek_match[2]);
+				      const nPisah = no_urut.toString().split('')
+				      const panjang = nPisah.length
+				      const nAkhir = nPisah[panjang - 1]
+
+				      let panggilAkhir = false
+
+                        currentQueue.push('audio/alfabet/'+no_urut_code+'.mp3');
+
+					      // Set no urut.
+					      if (no_urut <= 20) {
+					        currentQueue.push('audio/'+no_urut+'.mp3');
+					      } else {
+					        // AWAL: Puluh / Ratus
+					        currentQueue.push('audio/'+nPisah[0]+''+"0".repeat(panjang - 1)+'.mp3');
+
+					        // TENGAH (Ratus)
+					        if (panjang === 3 && nPisah[1] != 0) {
+					          const tengah = parseInt(nPisah[1] + nPisah[2])
+
+					          if (nAkhir != 0 && tengah >= 20) {
+					            // Puluh
+					            currentQueue.push('audio/'+nPisah[1]+'0.mp3');
+					            panggilAkhir = true
+					          } else if (tengah <= 20 || tengah % 10 == 0) {
+					            currentQueue.push('audio/'+tengah+'.mp3');
+					          }
+
+					          if (tengah % 10 != 0 && tengah >= 20) {
+					            panggilAkhir = true
+					          }
+					        } else {
+					          panggilAkhir = true
+					        }
+
+					        // AKHIR
+					        if (nAkhir != 0 && panggilAkhir) {
+					                currentQueue.push('audio/'+nAkhir+'.mp3');
+					        }
+					      }
+
+					       // currentQueue.push('audio/'+antrian+'.mp3');
+                        /*currentQueue.push('audio/menuju_poliklinik.mp3');
+                        if (is_spesialis==='t') {
+                                currentQueue.push('audio/plasma-default/Spesialis.mp3');
+                        }
+                        currentQueue.push('audio/plasma-default/'+poli);*/
+
+                        // var no_ant = ('000' + antrian).slice(-3);
+                        var no_ant = urutan;
+                        
+
+                        if (!running) {
+                        	callQueue(currentQueue);
+      			}else{
+        			queue.push(currentQueue);
+		      	}
+
+				}
+
+		let html = $($('#done-list-template').html());
+		html.attr('id', 'row-psacid-'+data.psacid);
+		html.find('.done-antrian').html(data.single_antrian);
+		html.find('.done-loket').html(data.loket);
+		$('#plasma-table-antrian').prepend(html[0].outerHTML);
+
+		$('#plasma-table-antrian').children().each(function(index) {
+			if (index >= 7) {
+				$(this).remove();
+			}
+		});
+	});
+}
+
+function callQueue(daftarSuara){
+                running = true
+                 playAudio(daftarSuara.shift())
+        .then(() => {
+          if (daftarSuara.length) {
+            callQueue(daftarSuara)
+          } else if (queue.length) {
+            callQueue(queue.shift())
+          } else {
+            running = false
+          }
+        })
+        }
+
+  function playAudio(url) {
+      return new Promise((resolve, reject) => {
+        const audio = new Audio()
+        audio.preload = "auto"
+        audio.autoplay = true
+        audio.onerror = reject
+        audio.onended = resolve
+
+        audio.src = url
+      })
+    }
+
+$(document).ready(function () {
+	initSocket();
+});
+</script>
+
+<div id="kiosk-container" class="kiosk-container">
+	<div style="margin-top: -20px;" class="kiosk-header">
+		<div style="float: left;" class="appdeveloper">
+            <font style="font-size: 28px;" color="#036ca3">tera</font><span style="font-size: 28px;">Medik</span>
+            <span style="color: black;font-size: 8px;" class="appdesc">HOSPITAL INFORMATION SYSTEM</span>
+        </div>
+        <center>
+        	<div style="text-align: center;" class="">
+            <div style="font-style: normal;color: black;font-size: 24px;margin-top: 10px; margin-bottom: -50px;margin-left: 45%;" align="left">
+                <span>SITE : </span>
+                <br>
+                <b>{RSNAME}</b>
+            </div>
+        </div>
+        </center>
+        <div style="float: right;" class="appslogan">
+            <div style="font-style: normal;color: #036ca3;font-size: 18px; text-shadow: 0 0 1px rgba(0, 0, 0, 0.8);" align="right">
+                <p id="jam"></p>
+            </div>
+        </div>
+	</div>
+	<div style="border:none;" class="kiosk-content">
+		<div style="">
+			<div class="grid-containerx">
+				<div class="card">
+						<div style="background-color:#036ca3;padding: 10px;margin: 5px;border-radius: 2px;" align="center">
+							<label style="color: white;font-size: 18px; font-weight: bold; text-transform: uppercase;">{TITLE}</label>
+						</div>
+						<div id="plasma-antrian-container">
+							<div id="plasma-current-container">
+								<label id="plasma-current-antrian">{single_antrian}</label>
+								<label id="plasma-current-loket">{loket}</label>
+							</div>
+							<div id="plasma-table-antrian">
+								<!-- BEGIN DYNAMIC BLOCK: row -->
+								<div class="done-list" id="row-psacid-{psacid}">
+									<div class="done-antrian">{single_antrian}</div>
+									<div class="done-loket">{loket}</div>
+								</div>
+								<!-- END DYNAMIC BLOCK: row -->
+							</div>
+						</div>
+				</div>
+				<div class="card">
+						<div style="background-color:#036ca3;padding: 13Px;margin: 5px; width:95.7%" align="center">
+							<label style="color: white;font-size: 16px;">INFO PROMO AREA</label>
+						</div>
+						<div style="background-color:#036ca3;padding: 5px;margin: 5px;border-radius: 2px; width: 97.6%; height: 387px;" align="center">
+							<video width="100%" height="100%" autoplay="true" loop="loop" controls muted>
+								<!-- <source src="images/upload_videos/Earth_Zoom_In_new1.mp4" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'/> -->
+								<source src="images/upload_videos/{VIDEO}" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'/>
+								Video not supported.
+							</video>
+						</div>
+						<div style="background-color:#036ca3;padding: 13Px;margin: 5px; width:95.7%" align="center">
+							<label style="color: white;font-size: 16px;">SALAM HANGAT <br>TERIMAKASIH TELAH BERKUNJUNG, SILAHKAN MENUNGGU</label>
+						</div>
+						<div style="background-color:#036ca3;padding: 5Px;margin: 5px; width: 97.6%;height: 95px;" align="center">
+							<img src="images/{IMAGE}" style="width:100%;height: 100%">
+						</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<template id="done-list-template">
+	<div class="done-list">
+		<div class="done-antrian">X000</div>
+		<div class="done-loket">Loket X</div>
+	</div>
+</template>
+<!-- END plasma_eksternal_single_antrian.html -->

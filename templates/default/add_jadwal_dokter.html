@@ -20,6 +20,8 @@
 }
 </style>
 <script type="text/javascript">
+	var dsid_max_count = parseInt('{dsid_max_count}');
+
 	function validation_check(){
 		var day = [1,2,3,4,5,6,0];
 		var hari = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
@@ -32,8 +34,9 @@
 		         	jml += parseInt(1);
 		        }
 		    });
-			if(jml > 4){
-				alert('Jadwal pada hari '+hari[i]+' melebihi batas maksimal tampilan plasma (4 jadwal)');
+			console.log(jml);
+			if(jml > dsid_max_count){
+				alert('Jadwal pada hari '+hari[i]+' melebihi batas maksimal tampilan plasma ('+dsid_max_count+' jadwal)');
 				return false;
 			}
 			// console.log(day[i]+':'+jml);
@@ -51,7 +54,7 @@
 	    	<fieldset class="">
 	    		<div>
 	    			<div class="alert alert-warning">
-					  <strong><i class="fa fa-info-circle"></i>&nbsp;&nbsp;Perhatian  : </strong> 1 Plasma maksimal hanya dapat menampilkan 4 jadwal praktik
+					  <strong><i class="fa fa-info-circle"></i>&nbsp;&nbsp;Perhatian  : </strong> 1 Plasma maksimal hanya dapat menampilkan {dsid_max_count} jadwal praktik
 					</div>
                    <table width="100%" class="typ2 strp">
                    		<thead>
