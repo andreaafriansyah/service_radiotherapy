@@ -3040,6 +3040,7 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       return $success;
     } /*}}}*/
 
+
     function sub_convert_antrian_topdf($base) /*{{{*/
     {
       $dir = $base->kcfg['basedir'];
@@ -3083,6 +3084,92 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 
       exit;
     } /*}}}*/
+
+		function sub_print_single_antrian ($base) /*{{{*/
+		{
+			$regpid = $this->get_var('regpid', $_REQUEST['regpid']);
+
+			$sql = "SELECT a.single_antrian, a.pid, format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
+					COALESCE(b.title, a.title_bebas) AS title_pasien,
+					COALESCE(b.name_real, a.nama_bebas) AS nama_pasien, c.name_formal,
+					get_name(a.doctor_id) AS nama_dokter, get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'YYYY-MM-DD') AS reg_date,
+					COALESCE(' '||LPAD(e.start_hour::varchar, 2, '0')||':'||LPAD(e.start_minute::varchar, 2, '0'), '') AS time_txt,
+					(CASE WHEN d.peid IS NOT NULL THEN 'PERJANJIAN' ELSE 'WALK-IN' END) AS asal_booking
+				FROM regpatient a
+				LEFT JOIN person b ON a.pid = b.pid AND b.pid <> 0
+				INNER JOIN department c ON a.current_dept_nr = c.did
+				LEFT JOIN perjanjian_for_backup d ON a.regpid = d.regpid
+				LEFT JOIN doctor_schedule e ON a.dsid = e.dsid
+				WHERE a.regpid = ?";
+			$rs = $base->db->Execute($sql, array($regpid));
+
+			ob_start();
+			require('code128.php');
+			$pdf=new PDF_Code128('P', 'mm', array(148, 210));
+			$pdf->AddPage();
+			$pdf->SetLeftMargin(0);
+			$pdf->SetTopMargin(0);
+			$pdf->SetAutoPageBreak(false);
+
+			$pdf->AddFont('TwCenMT','','TwCenMT.php');
+			$pdf->AddFont('TwCenMT','B','TwCenMTBold.php');
+			$pdf->AddFont('TwCenMT','I','TwCenMTItalic.php');
+
+			$space = 8;
+			$print_width = 148;
+			$print_height = 210;
+			$font_family = 'TwCenMT';
+			$font_size = 18;
+			$pdf->SetFont($font_family, '', $font_size);
+			$pdf->SetXY(0, $space + 4);
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['asal_booking'], '', 1, 'C');
+
+			$pdf->ln($space + 14);
+			$pdf->SetFont($font_family, '', $font_size + 48);
+			$pdf->Cell($print_width, 0, $rs->fields['single_antrian'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$qr_size = 75;
+			$pdf->Image(
+				"{$base->kcfg['url']}/qrcode.php?data={$rs->fields['single_antrian']}",
+				$pdf->GetX() + (($print_width - $qr_size) / 2),
+				$pdf->GetY() + 2,
+				$qr_size,
+				$qr_size,
+				"png"
+			);
+
+			$pdf->ln($space + $qr_size);
+			$pdf->SetFont($font_family, '', $font_size);
+			$pdf->Cell($print_width, 0, $rs->fields['norm'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['nama_pasien'].', '.$rs->fields['title_pasien'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['no_reg'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['name_formal'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['nama_dokter'], '', 1, 'C');
+
+			$tz = date_default_timezone_get() == 'Asia/Jakarta' ? 'WIB' : 'WITA';
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, date('d F Y H:i ', strtotime($rs->fields['reg_date'].' '.$rs->fields['time_txt'])).$tz, '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, 'Silahkan Menunggu Panggilan', '', 1, 'C');
+
+			$file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+			$filename = 'tmp/tracer_pdf/'.$file;
+
+			$ok = $pdf->Output($file, 'I');
+		} /*}}}*/
+
  
 }
 

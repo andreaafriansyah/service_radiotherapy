@@ -5701,7 +5701,7 @@ WHERE A.did=0";
 
 		$regnum = $base->dbgetone("SELECT no_reg FROM regpatient WHERE regpid={$vregpid}");
   	die('<script language="javascript">
-  			window.open(\'cetak.php?mod=print_antrian&cmd=print_antrian&regpid='.$vregpid.'\',\'antrian\', \'toolbar=no,  width=600, height=400, top=100, left=100\');
+  			window.open(\'cetak.php?mod=patient_printpopup&cmd=print_single_antrian&regpid='.$vregpid.'\',\'antrian\', \'toolbar=no,  width=600, height=400, top=100, left=100\');	
   			// window.open(\'cetak.php?mod=print_tracer&pid='.$pid.'&dari_detail=yes&regpid='.$vregpid.'\',\'print_tracer\', \'toolbar=no,  width=600, height=400, top=100, left=100\');
 				window.top.location.replace(\'index5.php#m/patient/registration_detail/?pid='.$pid.'&regpid='.$vregpid.'&regnum='.$regnum.'&'.MYSID.'\');
 			</script>');
@@ -40929,7 +40929,6 @@ $tpl->assign(array(
 			"current_queue"    	=> $no_antrian,
 		);
 		$modRequest	= $this->mobileRequest($url, $json_data, false);
-		$this->myprint_r($modRequest);
 		if ($modRequest) {
 			return true;
 		}else{

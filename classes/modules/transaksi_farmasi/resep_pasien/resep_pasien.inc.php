@@ -5274,15 +5274,17 @@ class resep_pasien extends transaksi_farmasi
 // salah name     $id_no_mr_otc = $this->get_var('id_no_mr_otc');
 			 $id_no_mr_otc = $this->get_var('no_mr_otc');
       $id_edit_penjamin = $this->get_var('id_edit_penjamin') ? $this->get_var('id_edit_penjamin') : 'NULL';
+      $no_antrian_pendaftaran = $this->get_var('no_antrian_pendaftaran', '', 'txt');
+
       if($id_no_mr_otc !='')
       {
-        $sql = "INSERT INTO regpatient (ifirm_id,regpid,pid,is_perjanjian,current_dept_nr,nama_bebas,doctor_id,is_discharged,create_id,modify_id) VALUES
-                                           (".$id_edit_penjamin.", $regpid,".$id_no_mr_otc.",'f',57,'".$this->get_var('nama_pasien')."',".$this->get_var('dr_id','null').",'t',".$this->S['userdata']->pid.",".$this->S['userdata']->pid.")";
+        $sql = "INSERT INTO regpatient (ifirm_id,regpid,pid,is_perjanjian,current_dept_nr,nama_bebas,doctor_id,is_discharged,no_antrian_pendaftaran,,create_id,modify_id) VALUES
+                                           (".$id_edit_penjamin.", $regpid,".$id_no_mr_otc.",'f',57,'".$this->get_var('nama_pasien')."',".$this->get_var('dr_id','null').",'t','$no_antrian_pendaftaran',".$this->S['userdata']->pid.",".$this->S['userdata']->pid.")";
       }
       else
       { 
-      $sql = "INSERT INTO regpatient (ifirm_id,regpid,pid,is_perjanjian,current_dept_nr,nama_bebas,doctor_id,is_discharged,discharge_date,create_id,modify_id,lahir_bebas,sex_bebas) 
-                              VALUES (".$id_edit_penjamin.", $regpid,$rm,'f',57,'".$this->get_var('nama_pasien')."',".$dr_id.",'t','NOW()',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'".$this->get_var('tgl_lahir_otc')."','".$this->get_var('jk_o')."')";    
+      $sql = "INSERT INTO regpatient (ifirm_id,regpid,pid,is_perjanjian,current_dept_nr,nama_bebas,doctor_id,is_discharged,discharge_date,create_id,modify_id,lahir_bebas,sex_bebas, no_antrian_pendaftaran) 
+                              VALUES (".$id_edit_penjamin.", $regpid,$rm,'f',57,'".$this->get_var('nama_pasien')."',".$dr_id.",'t','NOW()',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'".$this->get_var('tgl_lahir_otc')."','".$this->get_var('jk_o')."','$no_antrian_pendaftaran')";    
         // $sql = "INSERT INTO regpatient (regpid,pid,is_perjanjian,current_dept_nr,nama_bebas,doctor_id,is_discharged,discharge_date,create_id,modify_id,lahir_bebas,sex_bebas) 
         //                       VALUES ($regpid,$rm,'f',57,'".$this->get_var('nama_pasien')."',".$dr_id.",'t','NOW()',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'".$this->get_var('tgl_lahir_otc')."','".$this->get_var('jk_o')."')";
         $id_no_mr_otc = $rm;
@@ -8571,7 +8573,7 @@ class resep_pasien extends transaksi_farmasi
         'vchecked_jk1'=>$checked_jk1,
         'vchecked_jk2'=>$checked_jk2,
         'is_bpjs' => $is_bpjs, # setup723
-
+	'vno_antrian_pendaftaran' => $this->get_var('no_antrian_pendaftaran'),
         'vno_mr_otc'  => $this->get_var("no_mr_otc"),
         'vid_no_mr_otc' => $this->get_var("id_no_mr_otc"),
         'vedit_penjamin'  => $this->get_var("edit_penjamin"),

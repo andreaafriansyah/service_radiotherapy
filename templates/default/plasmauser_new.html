@@ -23,7 +23,7 @@
         $('.forms').layout({ 
                 applyDefaultStyles:     false
             ,   center__paneSelector:   ".frame2" 
-            ,   center__size:             "{size_umum}"
+            ,   center__size:           "{size_umum}"
             ,   center__onresize:       "middleLayout.resizeAll" 
 
             ,   south__paneSelector:    "footer" 
@@ -62,13 +62,13 @@
 	<form name="fgudang" id="fgudang" method="post" action="" class="forms">
 
 		<!-- BEGIN DYNAMIC BLOCK: row -->
-		<iframe class="frame1" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian=A&kode_gk={kode_gk}&plasmoid={lokplas}&{SID}"></iframe>	
+		<iframe class="frame1" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian={flag_antrian}&{SID}"></iframe>	
 		<!-- END DYNAMIC BLOCK: row -->
 		<!-- BEGIN DYNAMIC BLOCK: row2 -->
-		<iframe class="frame2" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian=B&kode_gk={kode_gk}&plasmoid={lokplas}&{SID}"></iframe>	
+		<iframe class="frame2" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian={flag_antrian}&{SID}"></iframe>	
 		<!-- END DYNAMIC BLOCK: row2 -->
 		<!-- BEGIN DYNAMIC BLOCK: row3 -->
-		<iframe class="frame3" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian=C&kode_gk={kode_gk}&plasmoid={lokplas}&{SID}"></iframe>	
+		<iframe class="frame3" id="reseplist" name="reseplist" src="index.php?mod=ant_farmasi_user_noauth&cmd=plasmauser_reslist&flag_antrian={flag_antrian}&{SID}"></iframe>	
 		<!-- END DYNAMIC BLOCK: row3 -->
 
 		<footer>
@@ -76,6 +76,7 @@
 				<input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (BPJS)" onclick="show_daplasma(2);" style="display:{DISPBPJS}" />
 			</div>
 			<input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (UMUM & ASURANSI)" onclick="show_daplasma(1);" style="display:{DISPUMUM}"/>
+			<input class="btn btn-default" type="button" name="btnplasma" id="btnplasma" value="LIHAT PLASMA (NON RACIKAN & RACIKAN)" onclick="show_daplasma(3);" style="display:{DISPSINGLE}"/>
 		</footer>
 
 	</form>

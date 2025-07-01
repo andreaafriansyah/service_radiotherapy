@@ -217,7 +217,7 @@
 		//	}
 //}
 
-      $sql = "SELECT x.*, x.col8 || '|' || y.regseq as col9, y.urutan, y.urutan_orig FROM ( ";
+      $sql = "SELECT x.*, x.col8 || '|' || y.regseq as col9, y.urutan, y.urutan_orig, y.single_antrian FROM ( ";
 
       $sql .= "SELECT a.regpid as sid, 'f' as is_appoinment, a.no_urut as num,TO_CHAR(a.reg_date, 'HH24:MI') as jam
                     , format_rm(a.pid) as no_rm, get_name(a.pid) as nama
@@ -302,6 +302,7 @@
         $data[] = array(
           $rs->fields['urutan'],
           $rs->fields['num'],
+          $rs->fields['single_antrian'],
 					$no++,
           date('Y-m-d H:i', strtotime($rs->fields['reg_date'])),
           $rs->fields['no_rm'],
