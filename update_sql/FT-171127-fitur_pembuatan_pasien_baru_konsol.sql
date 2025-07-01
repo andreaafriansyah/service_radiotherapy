@@ -71,3 +71,6 @@ BEGIN
 END;
 $function$
 ;
+
+
+INSERT INTO public.configs_rs (confname, "data", description, data_type, is_editable, cgid, is_show, tipe_config) VALUES('use_konsol', 't', 'Aktifkan integrasi dengan aplikasi Konsol (t/f)', 'boolean (t/f)', true, 28, true, NULL);

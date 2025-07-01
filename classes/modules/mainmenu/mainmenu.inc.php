@@ -432,6 +432,9 @@ $this->tpl->assign(array(
     $tpl->assign('URL',$url_help);
     // menu elarning
 
+    $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+    $tpl->assign('use_konsol',$use_konsol == 't' ? '' : 'none');
+
     $url_nodejs = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'ip_nodejs'");
 
 		$is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
