@@ -951,7 +951,7 @@
         $data[] = array(
           // $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid,
           // '',
-          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish,
+          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|null|null',
           strtotime($rs->fields['order_date']),
           date('d F Y H:i',strtotime($rs->fields['order_date'])),
           ($rs->fields['sampling_date'])?date('d F Y H:i',strtotime($rs->fields['sampling_date'])):'',
@@ -999,7 +999,7 @@
 		}
 		$no_order = $v['type_rawat'].'-LAB#' . $this->get_admit_key($v['locid']);
 		$data[] = array(
-			$v['locid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Lab|'.$status_valid.'|'.$finish,
+			$v['locid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|'.$v['tipe_lab'].'|'.$v['dir_lab'],
 			strtotime($v['order_date']),
           		date('d F Y H:i',strtotime($v['order_date'])),
 			($v['sampling_date'])?date('d F Y H:i',strtotime($v['sampling_date'])):'',
