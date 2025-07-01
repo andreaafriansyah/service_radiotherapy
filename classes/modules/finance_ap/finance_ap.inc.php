@@ -24371,7 +24371,7 @@ Order by s.nama_supp
 										  MAX(CASE WHEN c.gttid in(28) AND c.gltid=$gltid THEN a.other_value ELSE 0 END) AS pot,
                       MAX(CASE WHEN c.gttid in(28) AND c.gltid=$gltid THEN a.other_code ELSE '' END) AS desc_pot,
 										  max(a.description) as desc, max(a.other_text) no_bayar
-											,MAX(c.detailnote) as detail,
+											,c.detailnote as detail,
                                           MAX(get_payment_type(a.other_id)) as cara_bayar
                                           ,max(d.no_invoice) as no_tagihan
 																					,MAX(CASE WHEN c.gttid IN (28) THEN c.other_code ELSE '' END) as no_app
@@ -24380,7 +24380,7 @@ Order by s.nama_supp
                                   ,gl_transdetail c
                                   where a.gltid=c.gltid  AND c.gttid IN (6,28)
                                           AND (CASE WHEN c.gttid=6 THEN c.gttid_type=6 ELSE c.gttid_type IN (1,30) END)
-                                  group by (CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END),c.coid
+                                  group by (CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END),c.coidi, c.detailnote
                                ) aa
                              LEFT JOIN mst_supplier bb ON(aa.coid=bb.coid)
                              WHERE c.reff_id=aa.gaaid AND aa.debet <> 0");
