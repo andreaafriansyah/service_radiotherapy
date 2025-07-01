@@ -24380,7 +24380,7 @@ Order by s.nama_supp
                                   ,gl_transdetail c
                                   where a.gltid=c.gltid  AND c.gttid IN (6,28)
                                           AND (CASE WHEN c.gttid=6 THEN c.gttid_type=6 ELSE c.gttid_type IN (1,30) END)
-                                  group by (CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END),c.coidi, c.detailnote
+                                  group by (CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END),c.coid, c.detailnote
                                ) aa
                              LEFT JOIN mst_supplier bb ON(aa.coid=bb.coid)
                              WHERE c.reff_id=aa.gaaid AND aa.debet <> 0");
