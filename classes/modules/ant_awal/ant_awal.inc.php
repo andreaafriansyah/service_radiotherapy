@@ -1008,10 +1008,23 @@ class ant_awal extends Modules
   function sub_ant_plasma($base)/*{{{*/
   {
     // $tpl = $base->_get_tpl('ant_setting_plasma_socket.html');
-    $tpl = $base->_get_tpl('ant_setting_plasma_socket_new.html');
-    $tpl->defineDynamicBlock(array('row', 'row2'));
+
     $from = $this->get_var("from");
     $atid = $this->get_var("atid");
+
+    if (!is_array($atid)) {
+    	$atidArr = explode(',', (string)$atid);
+    } 
+
+    $allowed = [69, 68, 67, 66];
+
+    if (array_intersect($atidArr, $allowed)) {
+      $tpl = $base->_get_tpl('ant_setting_plasma_poli_potrait.html');
+    } else {
+      $tpl = $base->_get_tpl('ant_setting_plasma_socket_new.html');
+    }
+
+    $tpl->defineDynamicBlock(array('row', 'row2')); 
 
     if($from=='kasir')
     {
