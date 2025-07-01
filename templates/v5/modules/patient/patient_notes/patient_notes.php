@@ -251,376 +251,384 @@
               WHERE 1 = 1 $condition";
       }
 
-      $q = "SELECT * FROM ($q) x ORDER BY x.diagnosa_date DESC";
-      $r = $base->dbQuery($q);
+      // KONSOLIDASI
+      $pid_primary = $base->dbGetOne("SELECT coalesce(primary_pid,0) as primary_pid FROM person WHERE pid = ".$pid);
+      $initialSite = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'inisial_site'");
+      $use_konsol = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+      // KONSOLIDASI
 
-      $inc = 1;
-      $data = array();
+      $cekConfigPmk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'limitasi_revisi_soap'");
+      $cekAuthUserRev = $base->dbGetOne("SELECT autid FROM auth WHERE pid = $user AND autgid = 30");
 
-      while( !$r->EOF )
-      {
+      if($use_konsol == 'f'){ 
+        // get data default teramedik
+        $q = "SELECT * FROM ($q) x ORDER BY x.diagnosa_date DESC";
+        $r = $base->dbQuery($q);
 
-        $sub = $obj = $ass = $pla = $int = array();
-
-        ### PARSING SUBJECTIVE
-        # GET CONTENT BETWEEN CERTAIN TAGS
-
-        # myTask : soap perawat dept
-        if ( $r->fields['source'] != 'Dokter' )
+        $inc = 1;
+        $data = array();
+  
+        while( !$r->EOF )
         {
-          $r->fields['subjective'] = htmlentities($r->fields['subjective']);
-          $r->fields['objective'] = htmlentities($r->fields['objective']);
-          $r->fields['assesment'] = htmlentities($r->fields['assesment']);
-          $r->fields['planning'] = htmlentities($r->fields['planning']);
-          $r->fields['intruksi'] = htmlentities($r->fields['intruksi']);
-        }
 
-        $cchpi  = getContents($r->fields['subjective'],'[CCHPI]','[/CCHPI]');
-        $pmh    = getContents($r->fields['subjective'],'[PMH]','[/PMH]');
-        $psh    = getContents($r->fields['subjective'],'[PSH]','[/PSH]');
-        $alergi = getContents($r->fields['subjective'],'[ALERGI]','[/ALERGI]');
-        $s_other= getContents($r->fields['subjective'],'[OTHER]','[/OTHER]');
-        $exist  = false;
-        
-        # ADD TO ARRAY IF DATA EXIST
-        if ( isset($cchpi[0]) )
-        {
-          $exist = true;
-          $sub['cc_hpi'] = array('data_cc_hpi' => trim($cchpi[0]));
-        }
-
-        if ( isset($pmh[0]) )
-        {
-          $exist = true;
-          $sub['pmh'] = array('data_pmh' => trim($pmh[0]));
-        }
-        
-        if ( isset($psh[0]) )
-        {
-          $exist = true;
-          $sub['psh'] = array('data_psh' => trim($psh[0]));
-        }
-
-        if ( isset($alergi[0]) )
-        {
-          $exist = true;
-          $sub['alergi'] = array('data_alergi' => trim($alergi[0]));
-        }
-
-        # fix_other
-        if ( isset($s_other[0]) )
-        {
-          $exist = true;
-          $sub['other'] = array('data_other' => trim($s_other[0]));
-        }
-
-        if ( !$exist ){
-          $sub['data_subjective'] = trim($r->fields['subjective']);
-         }
-
-         if($r->fields['source'] == 'Gizi'){
-            $sub['sub_text'] = 'ASSESMENT';
-        }else{
-            $sub['sub_text'] = 'SUBJECTIVE';
-        }
-        ### END SUBJECTIVE
-
-        ### PARSING OBJECTIVE
-        # GET CONTENT BETWEEN CERTAIN TAGS
-        $vital  = getContents($r->fields['objective'],'[VITAL]','[/VITAL]');
-        $pexam  = getContents($r->fields['objective'],'[PEXAM]','[/PEXAM]');
-        $sexam  = getContents($r->fields['objective'],'[SEXAM]','[/SEXAM]');
-        $obser  = getContents($r->fields['objective'],'[OBSER]','[/OBSER]');
-        $o_other= getContents($r->fields['objective'],'[OTHER]','[/OTHER]');
-				$refraksi = getContents($r->fields['objective'],'[REFRAKSI]','[/REFRAKSI]');
-      	$o_lainnya= getContents($r->fields['objective'],'[O_LAINNYA]','[/O_LAINNYA]');
-      	$imgs   = $r->fields['gambar'];
-
-
-
-        $exist  = false;
-        
-	# ADD TO ARRAY IF DATA EXIST
-
-	/* [TID: 56618]> JPR: NEW ASSESMENT */
-        if ( isset($o_lainnya[0]) )
-        {
-          $exist = true;
-          $obj['O_LAINNYA'] = array('o_lainnya' => trim($o_lainnya[0]));
-        }
-	/* [TID: 56618]< JPR: NEW ASSESMENT */
-	
-        if ( isset($vital[0]) )
-        {
-          $exist = true;
-          $obj['vital'] = array('data_vital' => trim($vital[0]));
-        }
-
-        if ( isset($pexam[0]) )
-        {
-          $exist = true;
-          /*if($imgs)
+          $sub = $obj = $ass = $pla = $int = array();
+  
+          ### PARSING SUBJECTIVE
+          # GET CONTENT BETWEEN CERTAIN TAGS
+  
+          # myTask : soap perawat dept
+          if ( $r->fields['source'] != 'Dokter' )
+          {
+            $r->fields['subjective'] = htmlentities($r->fields['subjective']);
+            $r->fields['objective'] = htmlentities($r->fields['objective']);
+            $r->fields['assesment'] = htmlentities($r->fields['assesment']);
+            $r->fields['planning'] = htmlentities($r->fields['planning']);
+            $r->fields['intruksi'] = htmlentities($r->fields['intruksi']);
+          }
+  
+          $cchpi  = getContents($r->fields['subjective'],'[CCHPI]','[/CCHPI]');
+          $pmh    = getContents($r->fields['subjective'],'[PMH]','[/PMH]');
+          $psh    = getContents($r->fields['subjective'],'[PSH]','[/PSH]');
+          $alergi = getContents($r->fields['subjective'],'[ALERGI]','[/ALERGI]');
+          $s_other= getContents($r->fields['subjective'],'[OTHER]','[/OTHER]');
+          $exist  = false;
+          
+          # ADD TO ARRAY IF DATA EXIST
+          if ( isset($cchpi[0]) )
+          {
+            $exist = true;
+            $sub['cc_hpi'] = array('data_cc_hpi' => trim($cchpi[0]));
+          }
+  
+          if ( isset($pmh[0]) )
+          {
+            $exist = true;
+            $sub['pmh'] = array('data_pmh' => trim($pmh[0]));
+          }
+          
+          if ( isset($psh[0]) )
+          {
+            $exist = true;
+            $sub['psh'] = array('data_psh' => trim($psh[0]));
+          }
+  
+          if ( isset($alergi[0]) )
+          {
+            $exist = true;
+            $sub['alergi'] = array('data_alergi' => trim($alergi[0]));
+          }
+  
+          # fix_other
+          if ( isset($s_other[0]) )
+          {
+            $exist = true;
+            $sub['other'] = array('data_other' => trim($s_other[0]));
+          }
+  
+          if ( !$exist ){
+            $sub['data_subjective'] = trim($r->fields['subjective']);
+           }
+  
+           if($r->fields['source'] == 'Gizi'){
+              $sub['sub_text'] = 'ASSESMENT';
+          }else{
+              $sub['sub_text'] = 'SUBJECTIVE';
+          }
+          ### END SUBJECTIVE
+  
+          ### PARSING OBJECTIVE
+          # GET CONTENT BETWEEN CERTAIN TAGS
+          $vital  = getContents($r->fields['objective'],'[VITAL]','[/VITAL]');
+          $pexam  = getContents($r->fields['objective'],'[PEXAM]','[/PEXAM]');
+          $sexam  = getContents($r->fields['objective'],'[SEXAM]','[/SEXAM]');
+          $obser  = getContents($r->fields['objective'],'[OBSER]','[/OBSER]');
+          $o_other= getContents($r->fields['objective'],'[OTHER]','[/OTHER]');
+          $refraksi = getContents($r->fields['objective'],'[REFRAKSI]','[/REFRAKSI]');
+          $o_lainnya= getContents($r->fields['objective'],'[O_LAINNYA]','[/O_LAINNYA]');
+          $imgs   = $r->fields['gambar'];
+  
+  
+  
+          $exist  = false;
+          
+          # ADD TO ARRAY IF DATA EXIST
+  
+          /* [TID: 56618]> JPR: NEW ASSESMENT */
+          if ( isset($o_lainnya[0]) )
+          {
+            $exist = true;
+            $obj['O_LAINNYA'] = array('o_lainnya' => trim($o_lainnya[0]));
+          }
+          /* [TID: 56618]< JPR: NEW ASSESMENT */
+    
+          if ( isset($vital[0]) )
+          {
+            $exist = true;
+            $obj['vital'] = array('data_vital' => trim($vital[0]));
+          }
+  
+          if ( isset($pexam[0]) )
+          {
+            $exist = true;
+            /*if($imgs)
+            {
+              $data_img = $base->dbGetOne("SELECT image FROM ops_diagnosa WHERE odid = " . $imgs);
+              if ( $data_img != 'null' || strlen($data_img) > 4 )
+                $obj['pexam'] = array('data_pexam' => trim($pexam[0]),'img'=>"Lihat Gambar","odids"=>$r->fields['gambar']);
+              else
+                $obj['pexam'] = array('data_pexam' => trim($pexam[0]),'img'=>"","odids"=>0);
+  
+            }
+            else
+            {*/
+               $obj['pexam'] = array('data_pexam' => trim($pexam[0]),'img'=>"","odids"=>0);
+            #}
+          }
+  
+          if ( $imgs )
           {
             $data_img = $base->dbGetOne("SELECT image FROM ops_diagnosa WHERE odid = " . $imgs);
             if ( $data_img != 'null' || strlen($data_img) > 4 )
-              $obj['pexam'] = array('data_pexam' => trim($pexam[0]),'img'=>"Lihat Gambar","odids"=>$r->fields['gambar']);
-            else
-              $obj['pexam'] = array('data_pexam' => trim($pexam[0]),'img'=>"","odids"=>0);
-
+            {
+              $obj['data_gambar'] = array('img' => 'Lihat Gambar', 'odids' => $r->fields['gambar']);
+            }
           }
-          else
-          {*/
-             $obj['pexam'] = array('data_pexam' => trim($pexam[0]),'img'=>"","odids"=>0);
-          #}
-        }
-
-        if ( $imgs )
-        {
-          $data_img = $base->dbGetOne("SELECT image FROM ops_diagnosa WHERE odid = " . $imgs);
-          if ( $data_img != 'null' || strlen($data_img) > 4 )
+          
+          if ( isset($sexam[0]) )
           {
-            $obj['data_gambar'] = array('img' => 'Lihat Gambar', 'odids' => $r->fields['gambar']);
+            $exist = true;
+            $obj['sexam'] = array('data_sexam' => trim($sexam[0]));
           }
-        }
-        
-        if ( isset($sexam[0]) )
-        {
-          $exist = true;
-          $obj['sexam'] = array('data_sexam' => trim($sexam[0]));
-        }
-
-        if ( isset($obser[0]) )
-        {
-          $exist = true;
-          $obj['obser'] = array('data_obser' => trim($obser[0]));
-        }
-
-        # fix_other
-        if ( isset($o_other[0]) )
-        {
-          $exist = true;
-          $obj['other'] = array('data_other' => trim($o_other[0]));
-        }
-
-				if ( isset($refraksi[0]) )
-        {
-          $exist = true;
-          $obj['refraksi'] = array('data_refraksi' => trim($refraksi[0]));
-        }
-
-        if ( !$exist ){
-      	   $obj['data_objective'] = trim($r->fields['objective']);
-        }
-
-    	   if($r->fields['source'] == 'Gizi'){
-              $obj['obj_text'] = 'DIAGNOSIS';
-          }else{
-              $obj['obj_text'] = 'OBJECTIVE';
+  
+          if ( isset($obser[0]) )
+          {
+            $exist = true;
+            $obj['obser'] = array('data_obser' => trim($obser[0]));
           }
-        ### END OBJECTIVE
-
-        ### PARSING ASSESMENT
-        # GET CONTENT BETWEEN CERTAIN TAGS
-        $diagnosis  = getContents($r->fields['assesment'],'[DIAGNOSIS]','[/DIAGNOSIS]');
-        $problem    = getContents($r->fields['assesment'],'[DIAGNOSIS_FREETEXT]','[/DIAGNOSIS_FREETEXT]');
-        $pnote      = getContents($r->fields['assesment'],'[PNOTE]','[/PNOTE]');
-        $a_other    = getContents($r->fields['assesment'],'[OTHER]','[/OTHER]');
-	$diagnosis_freetext  = getContents($r->fields['assesment'],'[DIAGNOSIS_FREETEXT]','[/DIAGNOSIS_FREETEXT]'); //[TID: 56518]
-        $a_lainnya = getContents($r->fields['assesment'],'[A_LAINNYA]','[/A_LAINNYA]');
-	$exist  = false;
-        
-        # ADD TO ARRAY IF DATA EXIST
-	/* [TID: 56518]> JPR: NEW DIAGNOSIS FREE TEXT */
-        if ( isset($diagnosis_freetext[0]) )
-        {
-          $exist = true;
-          $ass['diagnosis_freetext'] = array('diagnosis_freetext' => trim($diagnosis_freetext[0]));
-        }
-        /* [TID: 56518]< JPR: NEW DIAGNOSIS FREE TEXT */
-
-        /* [TID: 56618]> JPR: NEW ASSESMENT */
-        if ( isset($a_lainnya[0]) )
-        {
-          $exist = true;
-          $ass['A_LAINNYA'] = array('a_lainnya' => trim($a_lainnya[0]));
-        }
-        /* [TID: 56618]< JPR: NEW ASSESMENT */
-	
-	if ( isset($diagnosis[0]) )
-        {
-          $exist = true;
-          $ass['diagnosis'] = array('data_diagnosis' => trim($diagnosis[0]));
-        }
-
-        if ( isset($problem[0]) )
-        {
-          $exist = true;
-          $ass['problem'] = array('data_problem' => trim($problem[0]));
-        }
-        
-        if ( isset($pnote[0]) )
-        {
-          $exist = true;
-          $ass['pnote'] = array('data_pnote' => trim($pnote[0]));
-        }
-
-        # fix_other
-        if ( isset($a_other[0]) )
-        {
-          $exist = true;
-          $ass['other'] = array('data_other' => trim($a_other[0]));
-        }
-
-        if ( !$exist ){
-          $ass['data_assesment'] = trim($r->fields['assesment']);
-        }
-
-         if($r->fields['source'] == 'Gizi'){
+  
+          # fix_other
+          if ( isset($o_other[0]) )
+          {
+            $exist = true;
+            $obj['other'] = array('data_other' => trim($o_other[0]));
+          }
+  
+          if ( isset($refraksi[0]) )
+          {
+            $exist = true;
+            $obj['refraksi'] = array('data_refraksi' => trim($refraksi[0]));
+          }
+  
+          if ( !$exist ){
+             $obj['data_objective'] = trim($r->fields['objective']);
+          }
+  
+           if($r->fields['source'] == 'Gizi'){
+                $obj['obj_text'] = 'DIAGNOSIS';
+            }else{
+                $obj['obj_text'] = 'OBJECTIVE';
+            }
+          ### END OBJECTIVE
+  
+          ### PARSING ASSESMENT
+          # GET CONTENT BETWEEN CERTAIN TAGS
+          $diagnosis  = getContents($r->fields['assesment'],'[DIAGNOSIS]','[/DIAGNOSIS]');
+          $problem    = getContents($r->fields['assesment'],'[DIAGNOSIS_FREETEXT]','[/DIAGNOSIS_FREETEXT]');
+          $pnote      = getContents($r->fields['assesment'],'[PNOTE]','[/PNOTE]');
+          $a_other    = getContents($r->fields['assesment'],'[OTHER]','[/OTHER]');
+          $diagnosis_freetext  = getContents($r->fields['assesment'],'[DIAGNOSIS_FREETEXT]','[/DIAGNOSIS_FREETEXT]'); //[TID: 56518]
+          $a_lainnya = getContents($r->fields['assesment'],'[A_LAINNYA]','[/A_LAINNYA]');
+          $exist  = false;
+          
+          # ADD TO ARRAY IF DATA EXIST
+          /* [TID: 56518]> JPR: NEW DIAGNOSIS FREE TEXT */
+          if ( isset($diagnosis_freetext[0]) )
+          {
+            $exist = true;
+            $ass['diagnosis_freetext'] = array('diagnosis_freetext' => trim($diagnosis_freetext[0]));
+          }
+          /* [TID: 56518]< JPR: NEW DIAGNOSIS FREE TEXT */
+  
+          /* [TID: 56618]> JPR: NEW ASSESMENT */
+          if ( isset($a_lainnya[0]) )
+          {
+            $exist = true;
+            $ass['A_LAINNYA'] = array('a_lainnya' => trim($a_lainnya[0]));
+          }
+          /* [TID: 56618]< JPR: NEW ASSESMENT */
+    
+          if ( isset($diagnosis[0]) )
+          {
+            $exist = true;
+            $ass['diagnosis'] = array('data_diagnosis' => trim($diagnosis[0]));
+          }
+  
+          if ( isset($problem[0]) )
+          {
+            $exist = true;
+            $ass['problem'] = array('data_problem' => trim($problem[0]));
+          }
+          
+          if ( isset($pnote[0]) )
+          {
+            $exist = true;
+            $ass['pnote'] = array('data_pnote' => trim($pnote[0]));
+          }
+  
+          # fix_other
+          if ( isset($a_other[0]) )
+          {
+            $exist = true;
+            $ass['other'] = array('data_other' => trim($a_other[0]));
+          }
+  
+          if ( !$exist ){
+            $ass['data_assesment'] = trim($r->fields['assesment']);
+          }
+  
+          if($r->fields['source'] == 'Gizi'){
               $ass['ass_text'] = 'INTERVENSI';
           }else{
               $ass['ass_text'] = 'ASSESMENT';
           }
-        ### END ASSESMENT
-
-        ### PARSING PLANNING
-        # GET CONTENT BETWEEN CERTAIN TAGS
-        $order      = getContents($r->fields['planning'],'[ORDER]','[/ORDER]');
-        $advice     = getContents($r->fields['planning'],'[ADVICE]','[/ADVICE]');
-        $konsul     = getContents($r->fields['planning'],'[KONSUL]','[/KONSUL]');
-        $orderokvk  = getContents($r->fields['planning'],'[ORDEROKVK]','[/ORDEROKVK]');
-        $prescrip   = getContents($r->fields['planning'],'[PRESCRIP]','[/PRESCRIP]');
-        $p_other    = getContents($r->fields['planning'],'[OTHER]','[/OTHER]');
-        $exist      = false;
-        
-        # ADD TO ARRAY IF DATA EXIST
-        if ( isset($order[0]) )
-        {
-          $exist = true;
-          $pla['order'] = array('data_order' => trim($order[0]));
-        }
-
-        if ( isset($advice[0]) )
-        {
-          $exist = true;
-          $pla['advice'] = array('data_advice' => trim($advice[0]));
-        }
-        
-        if ( isset($konsul[0]) )
-        {
-          $exist = true;
-          $pla['konsul'] = array('data_konsul' => trim($konsul[0]));
-        }
-
-        if ( isset($orderokvk[0]) )
-        {
-          $exist = true;
-          $pla['orderokvk'] = array('data_orderokvk' => trim($orderokvk[0]));
-        }
-
-        if ( isset($prescrip[0]) )
-        {
-          $exist = true;
-          $pla['prescrip'] = array('data_prescrip' => trim($prescrip[0]));
-        }
-
-        # fix_other
-        if ( isset($p_other[0]) )
-        {
-          $exist = true;
-          $pla['other'] = array('data_other' => trim($p_other[0]));
-        }
-
-        if ( !$exist ){
-          $pla['data_planning'] = trim($r->fields['planning']);
-        }
-
-        if($r->fields['source'] == 'Gizi'){
-            $pla['pla_text'] = 'EVALUASI';
-        }else{
-            $pla['pla_text'] = 'INSTRUKSI';
-        }
-        ### END ASSESMENT
-
-        if($r->fields['source'] == 'Gizi'){
-            $int['int_text'] = 'MONITORING';
-        }else{
-            $int['int_text'] = 'PLANNING (TARGET TERUKUR)';
-        }
-
-
-        $i_target    = getContents($r->fields['intruksi'],'[TARGET]','[/TARGET]');
-        $exist      = false;
-        //myprint_r($r->fields['intruksi']);
-        # ADD TO ARRAY IF DATA EXIST
-        if ( isset($i_target[0]) )
-        {
-          $exist = true;
-          $int['target'] = array('data_target' => trim($i_target[0]));
-        }
-
-        if ( !$exist ){
-          $int['data_intruksi'] = trim($r->fields['intruksi']);
-        }
-
-
-        
-
-
-        
-        $exist = false;
-
-	$block_verif = '';
-
-
-        /* s: limitasi revisi SOAP, max 2 x 24 jam sesuai peraturan PMK. 24 2022 */
-        $is_granted   = ($r->fields['doctor_id'] == $_SESSION['userdata']->pid || $_SESSION['userdata']->is_admin == 't') ? TRUE : FALSE;
-				$none_revisi = '';
-        $diagDate     = date('Y-m-d H:i:s', strtotime($r->fields['diagnosa_date']));
-			  if($is_bill == 't'){
-        	$maxDate      = date('Y-m-d H:i:s', strtotime('+ 1 hours', strtotime($diagDate)));
-					$maxx = '1';
-				}else{
-					$maxDate      = date('Y-m-d H:i:s', strtotime('+ 2 hours', strtotime($diagDate)));
-				  $maxx = '2';
-				}
-        $authUserRev  = false;
-        $isExp        = false;
-        $cekConfigPmk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'limitasi_revisi_soap'");
-		  
-        if ( $cekConfigPmk == 't' )
-        {
-          if ( date('Y-m-d H:i:s') > $maxDate ) {
-            $is_granted = FALSE;
-            $isExp = true;
-
-            $cekAuthUserRev = $base->dbGetOne("SELECT autid FROM auth WHERE pid = $user AND autgid = 30");
-            if ( $cekAuthUserRev ) $authUserRev = true;
-
-					  $authUserRev = false;
-          }
-        }
-        /* e: limitasi revisi SOAP, max 2 x 24 jam sesuai peraturan PMK. 24 2022 */
-
-        // if ($data_intruksi != '')
-        // {
+          ### END ASSESMENT
+  
+          ### PARSING PLANNING
+          # GET CONTENT BETWEEN CERTAIN TAGS
+          $order      = getContents($r->fields['planning'],'[ORDER]','[/ORDER]');
+          $advice     = getContents($r->fields['planning'],'[ADVICE]','[/ADVICE]');
+          $konsul     = getContents($r->fields['planning'],'[KONSUL]','[/KONSUL]');
+          $orderokvk  = getContents($r->fields['planning'],'[ORDEROKVK]','[/ORDEROKVK]');
+          $prescrip   = getContents($r->fields['planning'],'[PRESCRIP]','[/PRESCRIP]');
+          $p_other    = getContents($r->fields['planning'],'[OTHER]','[/OTHER]');
+          $exist      = false;
           
-            
-
-
-          if ( $r->fields['is_verif'] == 't' )
+          # ADD TO ARRAY IF DATA EXIST
+          if ( isset($order[0]) )
           {
-            $ctn_verif = array('ctn_verif_true' => true);
+            $exist = true;
+            $pla['order'] = array('data_order' => trim($order[0]));
           }
-          else
+  
+          if ( isset($advice[0]) )
           {
-            # readback , muncul tombol verif hanaya untuk dokter dpjp saja
-            if ( $user == $r->fields['verif_id'] || $is_admin)
-              $ctn_verif = array('ctn_verif_false' => true);
-            else
-              $ctn_verif = array('ctn_verif_false' => false);
-	  }
+            $exist = true;
+            $pla['advice'] = array('data_advice' => trim($advice[0]));
+          }
+          
+          if ( isset($konsul[0]) )
+          {
+            $exist = true;
+            $pla['konsul'] = array('data_konsul' => trim($konsul[0]));
+          }
+  
+          if ( isset($orderokvk[0]) )
+          {
+            $exist = true;
+            $pla['orderokvk'] = array('data_orderokvk' => trim($orderokvk[0]));
+          }
+  
+          if ( isset($prescrip[0]) )
+          {
+            $exist = true;
+            $pla['prescrip'] = array('data_prescrip' => trim($prescrip[0]));
+          }
+  
+          # fix_other
+          if ( isset($p_other[0]) )
+          {
+            $exist = true;
+            $pla['other'] = array('data_other' => trim($p_other[0]));
+          }
+  
+          if ( !$exist ){
+            $pla['data_planning'] = trim($r->fields['planning']);
+          }
+  
+          if($r->fields['source'] == 'Gizi'){
+              $pla['pla_text'] = 'EVALUASI';
+          }else{
+              $pla['pla_text'] = 'INSTRUKSI';
+          }
+          ### END ASSESMENT
+  
+          if($r->fields['source'] == 'Gizi'){
+              $int['int_text'] = 'MONITORING';
+          }else{
+              $int['int_text'] = 'PLANNING (TARGET TERUKUR)';
+          }
+  
+  
+          $i_target    = getContents($r->fields['intruksi'],'[TARGET]','[/TARGET]');
+          $exist      = false;
+          //myprint_r($r->fields['intruksi']);
+          # ADD TO ARRAY IF DATA EXIST
+          if ( isset($i_target[0]) )
+          {
+            $exist = true;
+            $int['target'] = array('data_target' => trim($i_target[0]));
+          }
+  
+          if ( !$exist ){
+            $int['data_intruksi'] = trim($r->fields['intruksi']);
+          }
 
-	  if($r->fields['revision_by'] != NULL) {
+
+        
+
+
+  
+          $exist = false;
+
+          $block_verif = '';
+
+  
+          /* s: limitasi revisi SOAP, max 2 x 24 jam sesuai peraturan PMK. 24 2022 */
+          $is_granted   = ($r->fields['doctor_id'] == $_SESSION['userdata']->pid || $_SESSION['userdata']->is_admin == 't') ? TRUE : FALSE;
+          $none_revisi = '';
+          $diagDate     = date('Y-m-d H:i:s', strtotime($r->fields['diagnosa_date']));
+          if($is_bill == 't'){
+            $maxDate      = date('Y-m-d H:i:s', strtotime('+ 1 hours', strtotime($diagDate)));
+            $maxx = '1';
+          }else{
+            $maxDate      = date('Y-m-d H:i:s', strtotime('+ 2 hours', strtotime($diagDate)));
+            $maxx = '2';
+          }
+          $authUserRev  = false;
+          $isExp        = false;
+          if ( $cekConfigPmk == 't' )
+          {
+            if ( date('Y-m-d H:i:s') > $maxDate ) {
+              $is_granted = FALSE;
+              $isExp = true;
+  
+              if ( $cekAuthUserRev ) $authUserRev = true;
+  
+              $authUserRev = false;
+            }
+          }
+          /* e: limitasi revisi SOAP, max 2 x 24 jam sesuai peraturan PMK. 24 2022 */
+  
+          // if ($data_intruksi != '')
+          // {
+            
+              
+  
+  
+            if ( $r->fields['is_verif'] == 't' )
+            {
+              $ctn_verif = array('ctn_verif_true' => true);
+            }
+            else
+            {
+              # readback , muncul tombol verif hanaya untuk dokter dpjp saja
+              if ( $user == $r->fields['verif_id'] || $is_admin)
+                $ctn_verif = array('ctn_verif_false' => true);
+              else
+                $ctn_verif = array('ctn_verif_false' => false);
+            }
+  
+            if($r->fields['revision_by'] != NULL) {
               $revision = array(
                 'rev_date'=> $r->fields['rev_date'],
                 'rev_time'=> $r->fields['rev_time'],
@@ -629,108 +637,72 @@
             } else {
               $revision = FALSE;
             }
-
-//	echo $r->fields['source'];
-
-/*	  if($r->fields['source'] == 'Gizi'){
-	  	$sub_text = 'ASSESMEN';
-		$obj_text = 'DIAGNOSIS';
-		$ass_text = 'INTERVENSI';
-		$plan_text = 'MONITORING DAN EVALUASI';
-	  }else{
-		$sub_text = 'SUBJECTIVE';
-		$obj_text = 'OBJECTIVE';
-	        $ass_text = 'ASSESMENT';
-		$plan_text = 'PLANNING';	
-	  }
- */
-          ## ADD TO DATA
+  
+            //	echo $r->fields['source'];
+  
+            /*	  if($r->fields['source'] == 'Gizi'){
+                  $sub_text = 'ASSESMEN';
+                $obj_text = 'DIAGNOSIS';
+                $ass_text = 'INTERVENSI';
+                $plan_text = 'MONITORING DAN EVALUASI';
+                }else{
+                $sub_text = 'SUBJECTIVE';
+                $obj_text = 'OBJECTIVE';
+                      $ass_text = 'ASSESMENT';
+                $plan_text = 'PLANNING';	
+                }
+            */
+            ## ADD TO DATA
 //					echo $r->fields['diag_date'];
-          $data['DataSOAP'][] = array_merge(
-                                  array(
-                                    'id'          => $r->fields['id'],
-                                    'regpid_from' => $r->fields['regpid_from'], // hapus_soap_dokter
-                                    'inc'         => $inc++,
-                                    'source'      => $r->fields['source'],
-                                    'diag_date'   => $r->fields['diag_date'],
-                                    'diag_time'   => $r->fields['diag_time'],
-                                    'doctor'      => $r->fields['doctor'],
-																		'doctor_id'		=> $r->fields['doctor_id'],
-                                    'is_verif'    => $r->fields['is_verif'],
-                                    'verif_date'  => $r->fields['verif_date'],
-                                    'verif_time'  => $r->fields['verif_time'],
-                        				    'verif_by'    => $r->fields['verif_by'],
-                        				    'is_inp'      => $is_inp,
-                        				    'disp_hapus'  => $is_admin && strtolower($r->fields['source']) == 'perawat' ? true : false,
-                                    'disp_hapus_dok' => $user == 1 && strtolower($r->fields['source']) == 'dokter' ? true : false,
-                        				    'Data_Rev'    => $revision,
-                                    'is_granted'  => $is_granted,
-                                    'authUserRev' => $authUserRev,
-                                    'isExp'       => $isExp,
-																	  'maxx'			  => $maxx,
-                                    'showLogRev'  => $r->fields['rev'] > 0 ? TRUE : FALSE,
-                                    'rev'         => $r->fields['rev'],
-                                    'diag_date_ori'         => $r->fields['diag_date_ori'],
-                                    'diag_time_ori'         => $r->fields['diag_time_ori'],
-                                    'modified_by'         => $r->fields['modified_by'],
-//				    'sub_text'	  => $sub_text,
-//				    'obj_text'	  => $obj_text,
-//				    'ass_text'	  => $ass_text,
-//				    'plan_text'	  => $plan_text,
-                                    #'nomor_class' => '2'
-                                    'nomor_class' => '12'
-                                  ),
-
-                                  array('BlockVerifPerawat'  => $ctn_verif),
-                                  array('DataSubjective'     => $sub),
-                                  array('DataObjective'      => $obj),
-                                  array('DataAssesment'      => $ass),
-                                  array('DataPlanning'       => $pla),
-                                  array('DataIntruksi'       => $int)
-                                );
-//         }
-//         else
-//         {
-//           ## ADD TO DATA
-//           $data['DataSOAP'][] = array_merge(
-//                                   array(
-//                                     'id'          => $r->fields['id'],
-//                                     'regpid_from' => $r->fields['regpid_from'], // hapus_soap_dokter
-//                                     'inc'         => $inc++,
-//                                     'source'      => $r->fields['source'],
-//                                     'diag_date'   => $r->fields['diag_date'],
-//                                     'diag_time'   => $r->fields['diag_time'],
-//                         				    'doctor'      => $r->fields['doctor'],
-//                         				    'is_inp'      => $is_inp,
-//                         				    'disp_hapus'  => $is_admin && strtolower($r->fields['source']) == true ? '' : false,
-//                                     'disp_hapus_dok' => $user == 1 && strtolower($r->fields['source']) == 'dokter' ? true : false,
-//                         				    'Data_Rev'    => $revision,
-//                                     'is_granted'  => $is_granted,
-//                                     'authUserRev' => $authUserRev,
-//                                     'isExp'       => $isExp,
-//                                     'showLogRev'  => $r->fields['rev'] > 0 ? TRUE : FALSE,
-//                                     'rev'         => $r->fields['rev'],
-//                                     'diag_date_ori'         => $r->fields['diag_date_ori'],
-//                                     'diag_time_ori'         => $r->fields['diag_time_ori'],
-//                                     'modified_by'         => $r->fields['modified_by'],
-
-// //				    'sub_text'    => $sub_text,
-// //                                  'obj_text'    => $obj_text,
-// //                                  'ass_text'    => $ass_text,
-// //                                  'plan_text'   => $plan_text,
-//                                     'nomor_class' => '2'
-//                                   ),
-
-//                                   array('DataSubjective' => $sub),
-//                                   array('DataObjective'  => $obj),
-//                                   array('DataAssesment'  => $ass),
-//                                   array('DataPlanning'   => $pla),
-//                                   array('DataIntruksi'   => $int)
-//                                 );
-//         }
-
-        $r->moveNext();
+            $data['DataSOAP'][] = array_merge(
+                                    array(
+                                      'id'          => $r->fields['id'],
+                                      'regpid_from' => $r->fields['regpid_from'], // hapus_soap_dokter
+                                      'inc'         => $inc++,
+                                      'source'      => $r->fields['source'],
+                                      'diag_date'   => $r->fields['diag_date'],
+                                      'diag_time'   => $r->fields['diag_time'],
+                                      'doctor'      => $r->fields['doctor'],
+                                      'doctor_id'		=> $r->fields['doctor_id'],
+                                      'is_verif'    => $r->fields['is_verif'],
+                                      'verif_date'  => $r->fields['verif_date'],
+                                      'verif_time'  => $r->fields['verif_time'],
+                                      'verif_by'    => $r->fields['verif_by'],
+                                      'is_inp'      => $is_inp,
+                                      'disp_hapus'  => $is_admin && strtolower($r->fields['source']) == 'perawat' ? true : false,
+                                      'disp_hapus_dok' => $user == 1 && strtolower($r->fields['source']) == 'dokter' ? true : false,
+                                      'Data_Rev'    => $revision,
+                                      'is_granted'  => $is_granted,
+                                      'authUserRev' => $authUserRev,
+                                      'isExp'       => $isExp,
+                                      'maxx'			  => $maxx,
+                                      'showLogRev'  => $r->fields['rev'] > 0 ? TRUE : FALSE,
+                                      'rev'         => $r->fields['rev'],
+                                      'diag_date_ori'         => $r->fields['diag_date_ori'],
+                                      'diag_time_ori'         => $r->fields['diag_time_ori'],
+                                      'modified_by'         => $r->fields['modified_by'],
+                                      //'sub_text'	  => $sub_text,
+                                      //'obj_text'	  => $obj_text,
+                                      //'ass_text'	  => $ass_text,
+                                      //'plan_text'	  => $plan_text,
+                                      #'nomor_class' => '2'
+                                      'nomor_class' => '12',
+                                      'konsol' => false,
+                                    ),
+  
+                                    array('BlockVerifPerawat'  => $ctn_verif),
+                                    array('DataSubjective'     => $sub),
+                                    array('DataObjective'      => $obj),
+                                    array('DataAssesment'      => $ass),
+                                    array('DataPlanning'       => $pla),
+                                    array('DataIntruksi'       => $int)
+                                  );
+          $r->moveNext();
+        }
+      }else{
+        $data['DataSOAP'] = array(); //get datanya dari API REQUEST BY KLIK TAB CPPT
       }
+
 
       $tpl = $base->_get_tpl('modules/patient/patient_notes/patient_notes_new.html');
 
@@ -848,6 +820,7 @@
       $cbMedis = $rMed->getMenu2('petugas_medis', $this->S['userdata']->pid, true, false, 0, 'class="select" id="petugas_medis" type="select"');
 
       $is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
+
       $tpl->assign(array(
 				'CBMEDIS' => $cbMedis,
 				'def_provider' => $def_provider,
@@ -887,6 +860,8 @@
 				'PATH_ASSETS'               => '',
 				'disp_status_refraksi'  => $disp_status_refraksi,
         'IS_USE_ESIGN_CONFIGS' => $is_use_esign_configs,
+        'use_konsol' => $use_konsol,
+        'disp_all_soap' => $use_konsol == 't' ? 'hidden' : '',
       ));
 
       # readback
@@ -937,6 +912,9 @@
               var CHECKED_NEED_VERIF = ".$checked_need_verif.";
               var MPPID = ".$this->get_var('mppid', -1).";
 							var _AGES = ".$ages.";
+							var USE_KONSOL = '".$use_konsol."';
+							var INITIAL_SITE = '".$initialSite."';
+							var RM_PUSAT = '".$pid_primary."';
             </script>";
 
       $tpl->echoParsedPage();
