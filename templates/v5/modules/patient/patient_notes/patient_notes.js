@@ -6486,6 +6486,13 @@ function getDataCppt(all='f',currentPage=1,limit=5)
       if(res.metadata.code == '200' && res.metadata.message == 'Ok' ){
         var dataSoap = res.response.data 
         if (!dataSoap || dataSoap.length === 0) {
+          if(currentPage === 1){
+            $(`#outputPatientNotes-Dokter, #outputPatientNotes-Perawat`).html('');
+          }
+          if(all == 't' && (dataSoap == null || !dataSoap)){
+              $("#divLoadMore").empty()
+              $("#divLoadMore").append(`<input type="button" name="" id="" value="Semua Data Sudah Tampil" style="width:100%" class="btn btn-success margin-top-10" disabled>`)
+          }
           return true;
         }else{
           if(all == 't' && (dataSoap == null || !dataSoap)){
@@ -6543,10 +6550,11 @@ $(document).off("click", "#loadMore").on("click", "#loadMore", function() {
   getDataCppt(tipeFilter,currentPage, limit);
 });
 
-$('#just_this_site, #all_site').on('click', function(e) {
+
+$(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', function(e) {
   e.stopImmediatePropagation(); 
-  $("#tipeFilter").val($(this).data('filter'))
-  var tipeFilter = $("#tipeFilter").val()
+  $("#tipeFilter").val($(this).data('filter'));
+  var tipeFilter = $("#tipeFilter").val();
   currentPage = 1;
-  getDataCppt(tipeFilter,currentPage,limit);
+  getDataCppt(tipeFilter, currentPage, limit);
 });

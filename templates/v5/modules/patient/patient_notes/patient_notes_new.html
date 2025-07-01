@@ -485,9 +485,14 @@ function autosize(){
                     </div>
 
                     <div class="tab-pane" id="tabCater">
-
-                      <input type="button" name="just_this_site" id="just_this_site" data-filter="f" value="{{Hanya Site Ini}}" class="btn btn-default margin-top-10">
-                      <input type="button" name="all_site" id="all_site" data-filter="t" value="{{Semua Site}}" class="btn btn-danger margin-top-10">
+                      <div class="btn-group margin-top-5" style="margin-left: 7px" data-toggle="buttons">
+                        <label for="just_this_site" class="btn btn-default btn-sm active">
+                          <input type="radio" id="just_this_site" class="checkbox-reg" name="checkbox-reg" data-filter="f" value="f" checked=""> <strong>Hanya Site Ini</strong>
+                        </label>
+                        <label for="all_site" class="btn btn-default btn-sm">
+                          <input type="radio" id="all_site" class="checkbox-reg" data-filter="t" name="checkbox-reg" value="t"> <strong>Semua Site</strong>
+                        </label>
+                      </div>
                       <input type="hidden" id="tipeFilter" value="f">
 
                       <input type="button" name="all_soap" id="all_soap" value="{{Tampilkan semua data SOAP}}" class="btn btn-primary margin-top-10 pull-right {disp_all_soap}">
