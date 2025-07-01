@@ -222,6 +222,21 @@ function autosize(){
     background: #ffebeb;
     padding: 2px 2px;
   }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #ccc;
+    border-top: 4px solid #3498db; /* warna untuk bagian atas */
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 50px auto; /* agar berada di tengah jika ingin */
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
 </style>
 
 <div class="row padding-10">
@@ -471,17 +486,23 @@ function autosize(){
 
                     <div class="tab-pane" id="tabCater">
 
-                      <input type="button" name="all_soap" id="all_soap" value="{{Tampilkan semua data SOAP}}" class="btn btn-primary margin-top-10 pull-right">
+                      <input type="button" name="just_this_site" id="just_this_site" data-filter="f" value="{{Hanya Site Ini}}" class="btn btn-default margin-top-10">
+                      <input type="button" name="all_site" id="all_site" data-filter="t" value="{{Semua Site}}" class="btn btn-danger margin-top-10">
+                      <input type="hidden" id="tipeFilter" value="f">
+
+                      <input type="button" name="all_soap" id="all_soap" value="{{Tampilkan semua data SOAP}}" class="btn btn-primary margin-top-10 pull-right {disp_all_soap}">
 
 											<!-- B: icare_jkn -->
                       <input type="button" name="icare_jkn" id="icare_jkn" value="{{Tampilkan data icare JKN}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_ICARE};" data-kode_dokter="{VKODE_DOKTER}">
                       <!-- E: icare_jkn -->
 
+                      <div class="spinner hidden"></div>
                       <div class="col-xs-12 col-sm-12 col-lg-12 no-padding" style="display: flex;">
-                        <ul class="neutral-list font-xs" id="outputPatientNotes" style="display: hidden;"></ul>
+                        <ul class="neutral-list font-xs" id="outputPatientNotes" style="display: hidden;min-height: 500px"></ul>
                         <ul class="neutral-list font-xs" id="outputPatientNotes-Dokter" style="width: 50%; padding-right: 8px;"></ul>
                         <ul class="neutral-list font-xs" id="outputPatientNotes-Perawat" style="width: 50%; padding-left: 8px;"></ul>
                       </div>
+                      <div id="divLoadMore" style="width: 100%;display: ;margin-top: 10px;"></div>
                     </div>
                     <div class="tab-pane" id="tabCatper">
                       <div class="margin-10v">
@@ -722,6 +743,10 @@ function autosize(){
       <!--button class="btn btn-sm btn-default" id="revisi-note-{|id|}" data-id={|id|} data-source={|source|} rel="tooltip" title="{{Revisi SOAP}}" data-placement="left">
         <i class="fa fa-edit"></i>
       </button-->
+      {|#konsol|}
+      <label class="label-danger" style="display: inline !important;padding: .6em .6em .6em !important;font-size: 1.15em !important;font-weight: 700 !important;line-height: 1 !important;
+		color: #fff !important;text-align: center !important;white-space: nowrap !important;vertical-align: baseline !important;border-radius: .25em !important;">{|sitename|}</label>
+      {|/konsol|}
 
       <div class="btn-group dropleft button-actions-soap">
         <button type="button" class="btn btn-sm btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -878,6 +903,11 @@ function autosize(){
               <strong class="font-sm text-primary">{{Pemeriksaan Fisik}} :</strong>
               <div class="more">{|data_obser|}</div>
             {|/obser|}
+
+            {|#other_add|}
+              <strong class="font-sm text-primary">{{Detail Pemeriksaan Fisik}} :</strong>
+              <div class="more"> {|data_other_add|} </div>
+            {|/other_add|}
 
             {|#other|}
               <strong class="font-sm text-primary">{{Status Lokalis}} :</strong>
