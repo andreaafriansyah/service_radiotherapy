@@ -627,7 +627,7 @@ var DoctorWorklist = {
 		      			tpl = $(tpl).attr({'data-regpid':regpid, 'data-pid':pid});
 
 		      			var call = $.parseHTML(tplBtnCallPatient.innerHTML.trim());
-		      			$(call).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':no, 'data-plid':plid, 'data-suara-poli':suara_poli, 'data-spesialis':is_spesialis, 'data-dsid':dsid}),
+		      			$(call).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':single_antrian, 'data-plid':plid, 'data-suara-poli':suara_poli, 'data-spesialis':is_spesialis, 'data-dsid':dsid}),
 
 		      			tpl = call[0].outerHTML + ' &nbsp; ' + tpl[0].outerHTML;
 		      		} else if ( status == 'Completed' ) {

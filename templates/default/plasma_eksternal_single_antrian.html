@@ -141,7 +141,13 @@ label {
 </script>
 
 <script>
+const queue = []
+let running = false
+
 function initSocket() {
+	const queue = []
+        let running = false
+
 	const NODE_URL = "{IPNODEJS}";
 	const initSocket = () => {
 	const socket = io(NODE_URL)
@@ -164,6 +170,79 @@ function initSocket() {
 
 		$('#row-psacid-'+data.psacid).remove();
 
+					const currentQueue = [
+                            "audio/bell.wav",
+                            "audio/no_antrian.mp3",
+                	    ]
+                        var urutan = data.single_antrian;
+                        
+                        var antrian = urutan.toString();
+   
+			if(data.act == 1){
+
+                        // const no_urut = parseInt(urutan)
+                        const cek_match = urutan.match(/(^\D+)(\d{3})/);
+                        const no_urut_code = cek_match[1];
+                        const no_urut = parseInt(cek_match[2]);
+				      const nPisah = no_urut.toString().split('')
+				      const panjang = nPisah.length
+				      const nAkhir = nPisah[panjang - 1]
+
+				      let panggilAkhir = false
+
+                        currentQueue.push('audio/alfabet/'+no_urut_code+'.mp3');
+
+					      // Set no urut.
+					      if (no_urut <= 20) {
+					        currentQueue.push('audio/'+no_urut+'.mp3');
+					      } else {
+					        // AWAL: Puluh / Ratus
+					        currentQueue.push('audio/'+nPisah[0]+''+"0".repeat(panjang - 1)+'.mp3');
+
+					        // TENGAH (Ratus)
+					        if (panjang === 3 && nPisah[1] != 0) {
+					          const tengah = parseInt(nPisah[1] + nPisah[2])
+
+					          if (nAkhir != 0 && tengah >= 20) {
+					            // Puluh
+					            currentQueue.push('audio/'+nPisah[1]+'0.mp3');
+					            panggilAkhir = true
+					          } else if (tengah <= 20 || tengah % 10 == 0) {
+					            currentQueue.push('audio/'+tengah+'.mp3');
+					          }
+
+					          if (tengah % 10 != 0 && tengah >= 20) {
+					            panggilAkhir = true
+					          }
+					        } else {
+					          panggilAkhir = true
+					        }
+
+					        // AKHIR
+					        if (nAkhir != 0 && panggilAkhir) {
+					                currentQueue.push('audio/'+nAkhir+'.mp3');
+					        }
+					      }
+
+					       // currentQueue.push('audio/'+antrian+'.mp3');
+                        /*currentQueue.push('audio/menuju_poliklinik.mp3');
+                        if (is_spesialis==='t') {
+                                currentQueue.push('audio/plasma-default/Spesialis.mp3');
+                        }
+                        currentQueue.push('audio/plasma-default/'+poli);*/
+
+                        // var no_ant = ('000' + antrian).slice(-3);
+                        var no_ant = urutan;
+                        
+
+                        if (!running) {
+                        	callQueue(currentQueue);
+      			}else{
+        			queue.push(currentQueue);
+		      	}
+
+				}
+
 		let html = $($('#done-list-template').html());
 		html.attr('id', 'row-psacid-'+data.psacid);
 		html.find('.done-antrian').html(data.single_antrian);
@@ -177,6 +256,32 @@ function initSocket() {
 		});
 	});
 }
+
+function callQueue(daftarSuara){
+                running = true
+                 playAudio(daftarSuara.shift())
+        .then(() => {
+          if (daftarSuara.length) {
+            callQueue(daftarSuara)
+          } else if (queue.length) {
+            callQueue(queue.shift())
+          } else {
+            running = false
+          }
+        })
+        }
+
+  function playAudio(url) {
+      return new Promise((resolve, reject) => {
+        const audio = new Audio()
+        audio.preload = "auto"
+        audio.autoplay = true
+        audio.onerror = reject
+        audio.onended = resolve
+
+        audio.src = url
+      })
+    }
 
 $(document).ready(function () {
 	initSocket();
