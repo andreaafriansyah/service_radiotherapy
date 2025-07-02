@@ -237,6 +237,20 @@ function autosize(){
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
   }
+
+  .btn-kecil {
+    font-size: 12px;
+    padding: 3px 6px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .btn-kecil:hover {
+    background-color: #2980b9;
+  }
 </style>
 
 <div class="row padding-10">
@@ -485,17 +499,41 @@ function autosize(){
                     </div>
 
                     <div class="tab-pane" id="tabCater">
-
-                      <input type="button" name="just_this_site" id="just_this_site" data-filter="f" value="{{Hanya Site Ini}}" class="btn btn-default margin-top-10">
-                      <input type="button" name="all_site" id="all_site" data-filter="t" value="{{Semua Site}}" class="btn btn-danger margin-top-10">
+                      <div class="btn-group margin-top-10" style="margin-left: 7px" data-toggle="buttons">
+                        <label for="just_this_site" class="btn btn-default btn-sm active">
+                          <input type="radio" id="just_this_site" class="checkbox-reg" name="checkbox-reg" data-filter="f" value="f" checked=""> <strong>Hanya Site Ini</strong>
+                        </label>
+                        <label for="all_site" class="btn btn-default btn-sm">
+                          <input type="radio" id="all_site" class="checkbox-reg" data-filter="t" name="checkbox-reg" value="t"> <strong>Semua Site</strong>
+                        </label>
+                      </div>
                       <input type="hidden" id="tipeFilter" value="f">
 
                       <input type="button" name="all_soap" id="all_soap" value="{{Tampilkan semua data SOAP}}" class="btn btn-primary margin-top-10 pull-right {disp_all_soap}">
-
 											<!-- B: icare_jkn -->
                       <input type="button" name="icare_jkn" id="icare_jkn" value="{{Tampilkan data icare JKN}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_ICARE};" data-kode_dokter="{VKODE_DOKTER}">
                       <!-- E: icare_jkn -->
-
+                      <div class="margin-top-10" style="margin-left: 7px">
+                        <select class="input-sm" name="tipe_user" id="tipe_user" style="background-color: white;font-size: 13px;">
+                          <option value="0">SEMUA TIPE USER</option>
+                          <option value="1">DOKTER</option>
+                          <option value="2">PERAWAT</option>
+                          <option value="3">FARMASI KLINIS</option>
+                          <option value="4">FISIOTERAPI</option>
+                          <option value="5">SPEECH TERAPIST</option>
+                          <option value="6">OCCUPATION TERAPIST</option>
+                          <option value="7">GIZI</option>
+                        </select>
+                        <label class="input" style="margin-left: 20px;">
+                          <i class="icon-append fa fa-calendar"></i>
+                          <input name="sdate" id="sdate" class="datepicker input-sm" data-dateformat="dd-mm-yy" placeholder="Tanggal Mulai" type="text">
+                        </label>
+                        <label class="input">
+                          <i class="icon-append fa fa-calendar"></i>
+                          <input name="edate" id="edate" class="datepicker input-sm" data-dateformat="dd-mm-yy" placeholder="Tanggal Akhir" type="text">
+                        </label>
+                        <button class="btn btn-primary" id="btnCari" style="margin-left: 20px;">CARI</button>
+                      </div>
                       <div class="spinner hidden"></div>
                       <div class="col-xs-12 col-sm-12 col-lg-12 no-padding" style="display: flex;">
                         <ul class="neutral-list font-xs" id="outputPatientNotes" style="display: hidden;min-height: 500px"></ul>

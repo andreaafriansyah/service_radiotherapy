@@ -334,15 +334,75 @@ class konsolidasi extends Modules
         $page = $this->get_var('page','1','txt');
         $limit = $this->get_var('limit','5','txt');
         $all = $this->get_var('all','f','txt');
+        $sdate = $this->get_var('sdate','','txt');
+        $edate = $this->get_var('edate','','txt');
+        $tipe_user = $this->get_var('tipe_user','','txt');
+        // 0 = Semua tipe user
+        // 1 = Dokter
+        // 2 = Perawat
+        // 3 = Farmasi Klinis
+        // 4 = Fisioterapi
+        // 5 = Speech Terapist
+        // 6 = Occupation Terapist
+        // 7 = Gizi
 
         if($all == 'f'){ //INI KODINGAN BAWAAN SENTRA MEDIKA NYA TIDAK SAYA RUBAH
             $condition = '';
+            $condition2 = '';
+            $wh = '1=1';
+            $wh2 = '1=1';
             if ( $regpid ){
                 $condition .= " AND regpid = $regpid ";
             }
             $is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid");
             if ( $is_inp == 't' )
             {
+                if($sdate && $edate){
+                    $condition .= " AND date(tgl_kunjungan) BETWEEN date('".$sdate."') AND date('".$edate."')";
+                    $condition2 .= " AND date(create_time) BETWEEN date('".$sdate."') AND date('".$edate."')";
+                }
+                if($tipe_user){
+                    switch ($tipe_user) {
+                        case '1':
+                            $wh = '1=1';
+                            $wh2 = '1=2';
+                            break;
+                        case '2':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_farmasi = 'f' AND is_fisioterapi = 'f' AND is_gizi = 'f' AND is_speech = 'f' AND is_occupation = 'f'";
+                            break;
+                        case '3':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_farmasi = 't'";
+                            break;
+                        case '4':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_fisioterapi = 't'";
+                            break;
+                        case '5':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_speech = 't'";
+                            break;
+                        case '6':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_occupation = 't'";
+                            break;
+                        case '7':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_gizi = 't'";
+                            break;
+                        default:
+                            $wh = '1=1';
+                            $wh2 = '1=1';
+                            break;
+                    }
+                }
                 $q = "SELECT pid as doctor_id, subjective, objective, assesment, planning, intruksi, is_verif -- readback
                             , NULL AS verif_date
                             , NULL AS verif_time
@@ -360,7 +420,7 @@ class konsolidasi extends Modules
                             , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                             , regpid AS regpid_from -- hapus_soap_dokter
                     FROM kunjungan_dokter
-                    WHERE 1 = 1 AND status IS NULL $condition
+                    WHERE $wh AND status IS NULL $condition
                     UNION ALL
                     SELECT create_id as doctor_id, subjective, objective, assesment, planning, intruksi, is_verif
                             , TO_CHAR(verif_time, 'DD Month YYYY') as verif_date
@@ -384,10 +444,55 @@ class konsolidasi extends Modules
                             , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                             , regpid AS regpid_from -- hapus_soap_dokter
                     FROM ops_catper
-                    WHERE 1 = 1 $condition";
+                    WHERE $wh2 $condition $condition2";
             }
             else
             {
+                if($sdate && $edate){
+                    $condition .= " AND date(diag_date) BETWEEN date('".$sdate."') AND date('".$edate."')";
+                }
+                if($tipe_user){
+                    switch ($tipe_user) {
+                        case '1':
+                            $wh = '1=1';
+                            $wh2 = '1=2';
+                            break;
+                        case '2':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_farmasi = 'f' AND is_fisio = 'f' AND is_gizi = 'f' AND is_speech = 'f' AND is_occupation = 'f'";
+                            break;
+                        case '3':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_farmasi = 't'";
+                            break;
+                        case '4':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_fisio = 't'";
+                            break;
+                        case '5':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_speech = 't'";
+                            break;
+                        case '6':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_occupation = 't'";
+                            break;
+                        case '7':
+                            $wh = '1=2';
+                            $wh2 = '1=1';
+                            $condition2 .= " AND is_gizi = 't'";
+                            break;
+                        default:
+                            $wh = '1=1';
+                            $wh2 = '1=1';
+                            break;
+                    }
+                }
                 $q = "SELECT doctor_id, subjective, objective, assesment, planning, intruksi, is_verif -- readback
                         , TO_CHAR(verif_time, 'DD Month YYYY') as verif_date
                         , TO_CHAR(verif_time, 'HH24:MI') as verif_time
@@ -405,9 +510,8 @@ class konsolidasi extends Modules
                         , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                         , regpid AS regpid_from -- hapus_soap_dokter
                     FROM ops_diagnosa
-                    WHERE 1 = 1 $condition
+                    WHERE $wh $condition
                     AND is_perawat is false
-
                     UNION ALL
                     SELECT create_id as doctor_id, subjective, objective, assesment, planning, intruksi, is_verif
                             , TO_CHAR(verif_time, 'DD Month YYYY') as verif_date
@@ -417,7 +521,6 @@ class konsolidasi extends Modules
                             , TO_CHAR(diag_date, 'DD Month YYYY') as diag_date
                             , TO_CHAR(diag_date, 'HH24:MI:SS') as diag_time
                             , odpid as id, get_name(create_id) as doctor
-
                             -- myTask : soap perawat dept
                             , (CASE WHEN is_farmasi = 't' THEN 'Farmasi Klinis' 
                             WHEN is_fisio = 't' THEN 'Fisioterapi' 
@@ -425,7 +528,6 @@ class konsolidasi extends Modules
                             WHEN is_speech = 't' THEN 'Speech Therapist'
                             WHEN is_occupation = 't' THEN 'Occupation Therapist'
                             ELSE 'Perawat' END) as source
-
                             , null as gambar
                             , verif_by as verif_id -- readback
                             , rev
@@ -434,7 +536,7 @@ class konsolidasi extends Modules
                             , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
                             , regpid AS regpid_from -- hapus_soap_dokter
                     FROM ops_diagnosa_perawat
-                    WHERE 1 = 1 $condition";
+                    WHERE $wh2 $condition $condition2";
             }
             $user = $_SESSION['userdata']->pid;
             $cekConfigPmk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'limitasi_revisi_soap'");
@@ -891,6 +993,15 @@ class konsolidasi extends Modules
             if($limit){
                 $addurl .= '&limit='.urlencode($limit);
             }
+            if($sdate){
+                $addurl .= '&sdate='.urlencode($sdate);
+            }
+            if($edate){
+                $addurl .= '&edate='.urlencode($edate);
+            }
+            if($tipe_user){
+                $addurl .= '&tipe_user='.urlencode($tipe_user);
+            }
             
             
             $url = $this->base_url.'/api/emr/get-data-cppt'.$addurl;
@@ -1150,6 +1261,14 @@ class konsolidasi extends Modules
                     'rev_by'   => $val['revision_by']
                     ] : false;
         
+                    if (!empty($pla['order']['data_order'])) {
+                        $button = '::btn_lihat_jangmed::';
+                        $pla['order']['data_order'] = preg_replace(
+                            '/(# Laboratorium\s*:)/i', 
+                            '$1 ' . $button, 
+                            $pla['order']['data_order']
+                        );
+                    }
                     
                     ## ADD TO DATA
                     $data['DataSOAP'][] = array_merge(
@@ -1183,7 +1302,6 @@ class konsolidasi extends Modules
                         'sitename'		=> $val['site'],
                         'konsol' => true,
                     ),
-        
                     array('BlockVerifPerawat'  => $ctn_verif),
                     array('DataSubjective'     => $sub),
                     array('DataObjective'      => $obj),
@@ -1198,6 +1316,7 @@ class konsolidasi extends Modules
         }
 
         $response_data['response']['data'] = $data;
+
         // HANDLING UNTUK CPPT V5
 
         die(json_encode($response_data));
