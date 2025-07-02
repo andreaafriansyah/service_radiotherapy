@@ -6466,9 +6466,12 @@ function getDataCppt(all='f',currentPage=1,limit=5)
 {
   $(".spinner").removeClass('hidden')
   var page = currentPage;
+  var sdate = $("#sdate").val()
+  var edate = $("#edate").val()
+  var tipe_user = $("#tipe_user").val()
   $.ajax({
     type: "GET",
-    url: 'index.php?mod=konsol_nh&cmd=getCPPT&regpid='+REGPID+'&pid='+RM_PUSAT+'&pid_primary='+RM_PUSAT+'&page='+page+'&limit='+limit+'&all='+all,
+    url: 'index.php?mod=konsol_nh&cmd=getCPPT&regpid='+REGPID+'&pid='+RM_PUSAT+'&pid_primary='+RM_PUSAT+'&page='+page+'&limit='+limit+'&all='+all+'&sdate='+sdate+'&edate='+edate+'&tipe_user='+tipe_user,
     error   : function(req, stat, err){
         $(".spinner").addClass('hidden')
         $.bigBox({
@@ -6519,7 +6522,13 @@ function getDataCppt(all='f',currentPage=1,limit=5)
           $('#outputPatientNotes').children().each(function () {
             if ($(this).prop('tagName').toLowerCase() === 'div') return;
             let source = $(this).attr('soap-source') === 'Dokter' ? 'Dokter' : 'Perawat';
-            $(`#outputPatientNotes-${source}`).append($(this).clone());
+            const $cloned = $(this).clone();
+            $(`#outputPatientNotes-${source}`).append($cloned);
+            $cloned.find('.more').each(function () {
+              let html = $(this).html();
+              html = html.replace(/::btn_lihat_jangmed::/g, `<button class="btn-kecil" onclick="LihatJangmed()"><i class="fa fa-search"></i></button>`);
+              $(this).html(html);
+            });
           });
           if(currentPage === 1){
             $("#divLoadMore").empty()
@@ -6550,6 +6559,12 @@ $(document).off("click", "#loadMore").on("click", "#loadMore", function() {
   getDataCppt(tipeFilter,currentPage, limit);
 });
 
+$(document).off("click", "#btnCari").on("click", "#btnCari", function() {
+  currentPage = 1;
+  var tipeFilter = $("#tipeFilter").val()
+  getDataCppt(tipeFilter,currentPage, limit);
+});
+
 
 $(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', function(e) {
   e.stopImmediatePropagation(); 
@@ -6558,3 +6573,8 @@ $(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', functio
   currentPage = 1;
   getDataCppt(tipeFilter, currentPage, limit);
 });
+
+function LihatJangmed()
+{
+  window.open('index5.php#m/patient/medical_support/?pid='+PID+'&regnum='+REGNUM+'&regpid='+REGPID+'&', '_blank');
+}
