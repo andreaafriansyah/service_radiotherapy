@@ -4,86 +4,110 @@
 
     $(document).ready(function () {
 
-        $("body").layout({applyDefaultStyles:!1,center__paneSelector:".popwrap",center__onresize:"middleLayout.resizeAll"}),$(".popwrap").layout({applyDefaultStyles:!1,center__paneSelector:".popcontent",center__onresize:"middleLayout.resizeAll",north__paneSelector:".popheader",north__size:38,north__resizable:!1,north__closable:!1,north__spacing_open:0,south__paneSelector:".popfooter",south__size:45,south__resizable:!1,south__closable:!1,south__spacing_open:0}),$(".popcontent").layout({center__paneSelector:".content_split2",center__onresize:"middleLayout.resizeAll",west__paneSelector:".content_split1",west__size:"50%",west__resizable:!1,west__closable:!1,west__spacing_open:0}),$(".content_split1").layout({center__paneSelector:".doclist",center__onresize:"middleLayout.resizeAll",north__paneSelector:".datensearch",north__size:230,north__resizable:!1,north__closable:!1,north__spacing_open:0}),$(".content_split2").layout({center__paneSelector:".content-right",center__onresize:"middleLayout.resizeAll",north__paneSelector:".top-right",north__size:131,north__resizable:!1,north__closable:!1,north__spacing_open:0}),$(".datensearch").layout({center__paneSelector:".list",center__onresize:"middleLayout.resizeAll",west__paneSelector:".cal",west__size:"50%",west__resizable:!1,west__closable:!1,west__spacing_open:0});
+        $("body").layout({ applyDefaultStyles: !1, center__paneSelector: ".popwrap", center__onresize: "middleLayout.resizeAll" }), $(".popwrap").layout({ applyDefaultStyles: !1, center__paneSelector: ".popcontent", center__onresize: "middleLayout.resizeAll", north__paneSelector: ".popheader", north__size: 38, north__resizable: !1, north__closable: !1, north__spacing_open: 0, south__paneSelector: ".popfooter", south__size: 45, south__resizable: !1, south__closable: !1, south__spacing_open: 0 }), $(".popcontent").layout({ center__paneSelector: ".content_split2", center__onresize: "middleLayout.resizeAll", west__paneSelector: ".content_split1", west__size: "50%", west__resizable: !1, west__closable: !1, west__spacing_open: 0 }), $(".content_split1").layout({ center__paneSelector: ".doclist", center__onresize: "middleLayout.resizeAll", north__paneSelector: ".datensearch", north__size: 230, north__resizable: !1, north__closable: !1, north__spacing_open: 0 }), $(".content_split2").layout({ center__paneSelector: ".content-right", center__onresize: "middleLayout.resizeAll", north__paneSelector: ".top-right", north__size: 131, north__resizable: !1, north__closable: !1, north__spacing_open: 0 }), $(".datensearch").layout({ center__paneSelector: ".list", center__onresize: "middleLayout.resizeAll", west__paneSelector: ".cal", west__size: "50%", west__resizable: !1, west__closable: !1, west__spacing_open: 0 });
 
     });
 
-    function pilih_jadwal(o,i,n){var e=window.opener.document.frm;return selectCombo(e.did,o),selectCombo(e.dsid,i),selectCombo(e.doctor_id,n),window.close(),!1}function show_schedule(o,i,n,e){frm.action+="doc_id="+o,frm.action+="&did="+i,frm.action+="&dsid="+n,frm.action+="&is_perj="+e,frm.submit()}function check_the_blank(){return!0}function on_pilih(o,i,n,e,t,c,d,r,m,f,l){return alert(o),!1}
+    function pilih_jadwal(o, i, n) { var e = window.opener.document.frm; return selectCombo(e.did, o), selectCombo(e.dsid, i), selectCombo(e.doctor_id, n), window.close(), !1 } function show_schedule(o, i, n, e) { frm.action += "doc_id=" + o, frm.action += "&did=" + i, frm.action += "&dsid=" + n, frm.action += "&is_perj=" + e, frm.action += "&site_sid={VSITE_SID}&site_initial={VSITE_INITIAL}&site_bid={VSITE_BID}", frm.submit() } function check_the_blank() { return !0 } function on_pilih(o, i, n, e, t, c, d, r, m, f, l) { return alert(o), !1 }
 
-    function cek_slot(url)
-    {        
-        $.ajax( {
-          type: "POST",
-          url: '?mod=ajax_jadwal_dokter&cmd=cek_slot&{sid}',
-          data: {myurl:url},
-          dataType: "json",
-          success: function( data ) {
+    function cek_slot(url) {
+        $.ajax({
+            type: "POST",
+            url: '?mod=ajax_jadwal_dokter&cmd=cek_slot&site_sid={VSITE_SID}&site_initial={VSITE_INITIAL}&{sid}',
+            data: { myurl: url },
+            dataType: "json",
+            success: function (data) {
 
-            if(data.taken == 't')
-            {
-                alert(data.msg);
-                window.location.reload();
-            }
-            else
-            {
-                if ('{MODE}' === 'pascaranap') {
-                    window.opener.setJadwal(data.url);
-                    window.close();
-                    return false;
+                if (data.taken == 't') {
+                    alert(data.msg);
+                    window.location.reload();
                 }
-                window.opener.location.replace(data.url); window.close();
-            }
-            
-            return false;
-          },
-          async : false,
+                else {
+                    if ('{MODE}' === 'pascaranap') {
+                        window.opener.setJadwal(data.url);
+                        window.close();
+                        return false;
+                    }
+                    window.opener.location.replace(data.url); window.close();
+                }
+
+                return false;
+            },
+            async: false,
         })
     }
 </script>
 <style>
-    table.typ2 tr td 
-    {
-        padding:0px;
+    table.typ2 tr td {
+        padding: 0px;
     }
-    .content_split1 { border-right: 1px solid #ccc; }
-    .content-right, .doclist { overflow: auto; }
-    .cal table { width: 100%; border-collapse: collapse; }
-    .cal table td { border: 1px solid #ccc; padding: 1px; }
-    .cal table td select { display: inline-block; width: 50%; }
-    .cal table table td { border: 1px solid #ccc; padding: 2px; }
-    .cal input[type=button] { float: left; width: 100%; height: 100%; padding: 7px;
-    background: #FFF;
-    border: none;
-    box-shadow: 0 -3px 1px #F2F2F2 inset, 0 0 2px rgba(0,0,0,.08);
-    box-sizing: border-box;
-    border: 1px solid #CCCCCC;
-    border-radius: 3px;
-    color: #333333;
-    cursor: pointer;
-    display: inline-block;
-    font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
-    font-weight: 300;
-    font-size: 10px;
-    letter-spacing: 1px;
-    min-width: 75px;
-    margin-left: 1px;
-    margin-bottom: 1px;
-    text-align: center;
-    text-shadow: none;
-    text-transform: uppercase;
-    text-decoration: none;
-    transition:all .2s ease;
+
+    .content_split1 {
+        border-right: 1px solid #ccc;
     }
-</style> 
+
+    .content-right,
+    .doclist {
+        overflow: auto;
+    }
+
+    .cal table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .cal table td {
+        border: 1px solid #ccc;
+        padding: 1px;
+    }
+
+    .cal table td select {
+        display: inline-block;
+        width: 50%;
+    }
+
+    .cal table table td {
+        border: 1px solid #ccc;
+        padding: 2px;
+    }
+
+    .cal input[type=button] {
+        float: left;
+        width: 100%;
+        height: 100%;
+        padding: 7px;
+        background: #FFF;
+        border: none;
+        box-shadow: 0 -3px 1px #F2F2F2 inset, 0 0 2px rgba(0, 0, 0, .08);
+        box-sizing: border-box;
+        border: 1px solid #CCCCCC;
+        border-radius: 3px;
+        color: #333333;
+        cursor: pointer;
+        display: inline-block;
+        font-family: "Circular Std Book", Arial, Helvetica, Monospace, Sans Serif;
+        font-weight: 300;
+        font-size: 10px;
+        letter-spacing: 1px;
+        min-width: 75px;
+        margin-left: 1px;
+        margin-bottom: 1px;
+        text-align: center;
+        text-shadow: none;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+</style>
 <div class="popwrap">
 
     <div class="popheader clear">
         <div class="header">{Jadwal_Dokter_Harian}</div>
     </div>
-    
+
     <div class="popcontent">
 
-        
+
         <div class="content_split1">
 
             <div class="datensearch">
@@ -92,10 +116,11 @@
                     <div class="header">{Pilih_Tanggal}</div>
                     {KALENDER}
                 </div>
-                
+
                 <div class="list">
-                    <form name="frm" id="frm" method="POST" enctype="multipart/form-data" 
-                    action="?mod={VMOD}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&pid={PID}&is_perj={IS_PERJ}&from={VFROM}&mode={MODE}&peid={PEID}&{VJAMIN}" onSubmit="return check_the_blank();" class="forms clear">
+                    <form name="frm" id="frm" method="POST" enctype="multipart/form-data"
+                        action="?mod={VMOD}&numday={VNUMDAY}&currYear={YEAR}&currMonth={MONTH}&currDay={DAY}&pid={PID}&is_perj={IS_PERJ}&from={VFROM}&mode={MODE}&peid={PEID}&site_initial={VSITE_INITIAL}&site_sid={VSITE_SID}&site_bid={VSITE_BID}&{VJAMIN}"
+                        onSubmit="return check_the_blank();" class="forms clear">
                         <input type="hidden" name="is_perj" value="{IS_PERJ}" />
                         <header>Cari Dokter</header>
                         <div class="padding-10 form-bg">
@@ -108,22 +133,25 @@
                             <fieldset>
                                 <div>
                                     <label>Dokter</label>
-                                    <input name="keyword" type="text"  id="keyword3" value="{VKEYWORD}" />
+                                    <input name="keyword" type="text" id="keyword3" value="{VKEYWORD}" />
                                 </div>
                             </fieldset>
                         </div>
                         <footer>
-                            <input class="btn btn-small btn-primary" name="do_submit2" type="submit" id="do_submit3" value="{Cari}" />
+                            <input class="btn btn-small btn-primary" name="do_submit2" type="submit" id="do_submit3"
+                                value="{Cari}" />
                         </footer>
                     </form>
                 </div>
 
             </div>
-            
+
             <div class="doclist">
                 <table width="100%" class="typ1 strp">
-                    <div class="header"><div class="search-toggle" style="float: right;">{VTGL}</div>{Daftar_Dokter}</div>
-                    <thead> 
+                    <div class="header">
+                        <div class="search-toggle" style="float: right;">{VTGL}</div>{Daftar_Dokter}
+                    </div>
+                    <thead>
                         <tr>
                             <th>Nama Dokter</th>
                             <th>Departemen</th>
@@ -133,7 +161,9 @@
                     <tbody>
                         <!-- BEGIN DYNAMIC BLOCK: row_dok -->
                         <tr>
-                            <td><a href="#" onClick="show_schedule({VDOC_ID},{VDID},{VDSID},'{IS_PERJ}');return false;">{VRES_DOK}</a></td>
+                            <td><a href="#"
+                                    onClick="show_schedule({VDOC_ID},{VDID},{VDSID},'{IS_PERJ}');return false;">{VRES_DOK}</a>
+                            </td>
                             <td>{VDEPTNAME}</td>
                             <td>{VWHOUR} </td>
                         </tr>
@@ -178,7 +208,7 @@
 
             </div>
             <div class="content-right">
-                <table width="100%" style="display : {VDISP_DET_DOK}" class="typ1 strp">          
+                <table width="100%" style="display : {VDISP_DET_DOK}" class="typ1 strp">
                     <thead>
                         <tr>
                             <th width="10%">{No.Urut}</th>
@@ -214,5 +244,5 @@
     </div>
 
 </div>
-<script type="text/javascript">if(typeof tableScroll == 'function'){tableScroll('mainTable');}</script>
+<script type="text/javascript">if (typeof tableScroll == 'function') { tableScroll('mainTable'); }</script>
 <!-- start jadwal dokter -->

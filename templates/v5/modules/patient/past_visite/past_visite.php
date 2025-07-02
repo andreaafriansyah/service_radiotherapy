@@ -35,6 +35,7 @@
             $regpid = $this->get_var('regpid');
 
             $site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+            $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
 
             $tpl->assign(array(
                 'RELPATH'           => $relpath,
@@ -44,6 +45,8 @@
                 'sdate'             => date('d-m-Y', strtotime('-1 month')),
                 'edate'             => date('d-m-Y'),
                 'randomId'          => uniqid('',true),
+                'use_konsol'        => $use_konsol == 't' ? '' : 'hidden',
+                'col_konsol'        => $use_konsol == 't' ? 'col-4' : 'col-5',
             ));
 
             # set javascript variable
@@ -71,16 +74,19 @@
             $branch = $this->get_var('branch'); // 1 = SITE INI SAJA , 2 = SEMUA SITE
             
             $pid_primary = $base->dbGetOne("SELECT coalesce(primary_pid,0) as primary_pid FROM person WHERE pid = ".$pid);
+            $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
 
-            LoadClass('modules.konsolidasi');
-            $console = new konsolidasi($base);
-            $console->Q['pid'] = $pid_primary;
-            $console->Q['periode_dari'] = date('Y-m-d',strtotime($sdate));
-            $console->Q['periode_sampai'] = date('Y-m-d',strtotime($edate));
-            $dataKunjunganPatient = $console->sub_searchPastVisit($base);
-            $returnConsole = json_decode($dataKunjunganPatient, true);
+            if($use_konsol == 't'){
+                LoadClass('modules.konsolidasi');
+                $console = new konsolidasi($base);
+                $console->Q['pid'] = $pid_primary;
+                $console->Q['periode_dari'] = date('Y-m-d',strtotime($sdate));
+                $console->Q['periode_sampai'] = date('Y-m-d',strtotime($edate));
+                $dataKunjunganPatient = $console->sub_searchPastVisit($base);
+                $returnConsole = json_decode($dataKunjunganPatient, true);
+            }
 
-            if(isset($returnConsole['error']) && $returnConsole['error'] || $branch == 1){
+            if(isset($returnConsole['error']) && $returnConsole['error'] || $branch == 1 || $use_konsol == 'f'){
                 $sql = "SELECT a.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE a.name_real END) AS nama_pasien, b.regpid, b.no_reg,
                             (CASE WHEN b.is_inpatient = 't' THEN COALESCE(d.class_name, '') || COALESCE(d.room_prefix, '') ELSE c.name_formal END) AS unit,
                             dr.name_real AS dokter, TO_CHAR(b.reg_date, 'Month DD, YYYY') AS tgl_reg, TO_CHAR(b.reg_date, 'HH24:MI') AS jam_reg,
