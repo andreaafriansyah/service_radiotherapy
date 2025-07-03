@@ -21876,7 +21876,7 @@ WHERE A.did=0";
 	  
 		$mod_st = $this->get_var('mod','');
 		$pid_user = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname ='batal_keluar_regis'");
-		$sql = "select  login_name , pid from web_users where pid IN ($pid_user)";
+		$sql = "select p.name_real, wu.login_name, wu.pid from web_users wu join person p on wu.pid = p.pid where wu.pid IN ($pid_user)";
 		$rs  = $base->dbQuery($sql);
 		$autid = $this->get_var("autid",0);
 		$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
