@@ -34448,7 +34448,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 
     function sub_laporan_pasien_ranap_aktif ($base) /*{{{*/
     {
-        #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+       // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $is_excel = $this->get_var('is_excel');
         $is_print = $this->get_var('is_print');
@@ -34519,6 +34519,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                     WHEN bb.referrer_dr = 'Faskes BPJS' THEN
                         bb.nama_provider
                     END) AS ket_rujuk,COALESCE(gg.type_name,'PRIBADI') as tipe_penjamin
+										, bb.no_sep AS sep
                 FROM (SELECT b.hbid, b.regpid
                     FROM v_pbu_class_hrid b
                     WHERE DATE(b.start_date) < DATE('$start1') AND DATE(b.exit_date) >= DATE('$start1')
@@ -34629,6 +34630,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                 'VICD9BOX'=> $icd9view,
                 'Vdays'   => $hari_perawatan,
                 'Vinacbg'=> $tarif_cbg,
+								'VSEP' => $rs->fields['sep'],
 
             ));
 
