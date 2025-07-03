@@ -65,6 +65,9 @@ class konsolidasi extends Modules
             $addurl .= '&pid_site='.urlencode($pid_site);
             $addurl .= '&from='.urlencode($from);
         }
+
+        $site_initial = $base->dbGetOne("SELECT data from configs_rs where confname = 'inisial_site'");
+        $addurl .= '&initial_site='.urlencode($site_initial);
         
         $url = $this->base_url.'/api/pasien/get-data'.$addurl;
 
