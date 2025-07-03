@@ -21921,7 +21921,7 @@ WHERE A.did=0";
 		
 		$rawat_jalan = $this->get_var('rawat_jalan');
 
-		if($mod_st == 'patient_bill_status'){
+		if($mod_st == 'patient_bill_status' && $act == 'btlKeluarKhusus'){
 			if(isset($pass) && !empty($pass)){
 				$merge_note = $this->get_var('merge_note', '');
 
