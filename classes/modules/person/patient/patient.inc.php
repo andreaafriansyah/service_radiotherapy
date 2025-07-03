@@ -21874,6 +21874,12 @@ WHERE A.did=0";
 	  $act=$this->get_var('act','');
     $d = new dateparse;
 	  
+		$mod_st = $this->get_var('mod','');
+		$pid_user = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname ='batal_keluar_regis'");
+		$sql = "select  login_name , pid from web_users where pid IN ($pid_user)";
+		$rs  = $base->dbQuery($sql);
+		$autid = $this->get_var("autid",0);
+		$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
 	  // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 	  
     # cek jika masih ada note pasien yg ngegantung di blok dulu cuy
@@ -22211,6 +22217,8 @@ WHERE A.did=0";
 				'PASSWD'    => $base->getLang('Password'),
 				'LOGIN'     => (!empty($hotelbed)) ? $base->getLang('Pilih kamar lain') : $base->getLang('OK'),
 				'CLOSE'     => $base->getLang('Tutup'),
+				'USER_KHUSUS' => ($mod_st == 'patient_bill_status') ? $base->getLang('Nama User') : '',
+				'KHUSUS_OTO'=> ($mod_st == 'patient_bill_status') ? $vuser : '',
 				'SID'				=> MYSID,
 		));
 	}
