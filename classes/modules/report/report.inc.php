@@ -34600,7 +34600,9 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                 $hari_perawatan = $hpld['hp'];
 
 
-                $tarif_cbg = $base->dbGetone("SELECT tarif_cbg FROM history_cbg WHERE regpid = '".$rs->fields['regpid']."'");
+               // $tarif_cbg = $base->dbGetone("SELECT tarif_cbg FROM history_cbg WHERE regpid = '".$rs->fields['regpid']."'");
+								$tarif_cbg = $base->dbGetone("SELECT inacbg FROM monitoring_biaya WHERE regpid = '".$rs->fields['regpid']."' ORDER BY mbid DESC LIMIT 1");
+
 
                 $tarif_cbg = ($tarif_cbg >0) ? $tarif_cbg : 0;
 
@@ -34629,7 +34631,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                 'VRUJUK'        => $rs->fields['referrer_dr'].' ('.$rs->fields['ket_rujuk'].')',
                 'VICD9BOX'=> $icd9view,
                 'Vdays'   => $hari_perawatan,
-                'Vinacbg'=> $tarif_cbg,
+                'Vinacbg'=> $this->format_money($base, $tarif_cbg, false, 0),
 								'VSEP' => $rs->fields['sep'],
 
             ));
