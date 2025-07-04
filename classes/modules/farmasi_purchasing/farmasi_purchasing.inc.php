@@ -4133,7 +4133,7 @@ class farmasi_purchasing extends modules
   
   function sub_pesanPO($base)/*{{{*/
   {
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	//	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $tpl = $base->_get_tpl('farmasi_purchasing_po_add_new.html');
 	$tpl->defineDynamicBlock('row');
     //$base->db->debug = true;
@@ -6288,7 +6288,7 @@ class farmasi_purchasing extends modules
   # OUTSTANDING PO START
   function sub_list_outstanding_po($base)/*{{{*/
   {
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_outstanding_po.html');
     
     //XLS ATAU HTML ?
@@ -9305,7 +9305,7 @@ class farmasi_purchasing extends modules
 		}
 		//E: use_db_mirror
 
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dp = New DateParse;
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
@@ -9759,14 +9759,14 @@ class farmasi_purchasing extends modules
 					$tpl->assignDynamic('row', 'row_grn', $tpl2, 'template');
 
 					$tpl2 = null;
-					if ($last_pr !== $kode_pr || $kode_pr == '') {
+					
 						$tpl2 = $base->_get_tpl('lead_time_grid_more.html');
 						if ($kode_pr == '') $tpl2->assign($arr_p);
 						else {
 							$tpl2->assign($pr['data_pr']);
-							$tpl2->assign('rowspan_pr', $pr['grn_count']);
+							
 						}
-					}
+					
 					$tpl->assignDynamic('row', 'row_more', $tpl2, 'template');
 
 					$tpl->parseConcatDynamic('row');
