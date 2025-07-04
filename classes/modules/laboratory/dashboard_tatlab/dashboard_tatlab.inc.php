@@ -40,13 +40,13 @@ class dashboard_tatlab extends laboratory
 
 	function sub_dashboard_tatlab ($base) /*{{{*/
 	{
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$tpl = $base->_get_tpl('dashboard_tatlab.html');
 		$d = new dateparse;
 
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$sql = "SELECT a.locid
-				, NULL AS single_antrian
+				, d.single_antrian AS single_antrian
 				, TO_CHAR(TO_TIMESTAMP(MIN(NULLIF(c.specimen_dt, '')), 'YYYYMMDDHH24MISS'), 'HH24:MI') AS sampel_diterima
 				, EXTRACT(EPOCH FROM TO_TIMESTAMP(MIN(NULLIF(c.specimen_dt, '')), 'YYYYMMDDHH24MISS')) AS sampel_diterima_raw
 				, TO_CHAR(TO_TIMESTAMP(MIN(NULLIF(c.specimen_dt, '')), 'YYYYMMDDHH24MISS') + (MAX(c.estimasi)||' minutes')::interval, 'HH24:MI') AS estimasi_selesai
@@ -63,11 +63,12 @@ class dashboard_tatlab extends laboratory
 			FROM laboratory_order_chem a
 			LEFT JOIN laboratory_bridging_order_chem b ON a.locid::text = b.ono
 			LEFT JOIN laboratory_bridging_order_chem_detail c ON b.ono = c.ono
+			LEFT JOIN regpatient d ON a.regpid = d.regpid
 			WHERE 1=1
 				AND date(a.order_date) = date(now())
 				AND estimasi ~ '^[[:digit:]]+(\\\\.[[:digit:]]+)?$'
         AND estimasi::numeric > 0
-			GROUP BY a.locid, b.id, c.sample_type
+			GROUP BY d.single_antrian, a.locid, b.id, c.sample_type
 			HAVING 1=1
 				AND MIN(c.specimen_dt) IS NOT NULL
 				{|addHaving|}
@@ -106,7 +107,9 @@ class dashboard_tatlab extends laboratory
 		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
 		$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
-		if ($_REQUEST['SERVER_NAME'] == $base->kcfg['ip_tunneling']) $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'tunneling_ip_nodejs'");
+		
+		if ($_SERVER['SERVER_ADDR'] == $base->kcfg['ip_tunneling']) $ipnodejs = '192.168.115.6:3000'; 
+		
 		$tpl->assign(array(
 			'nama_plasma' => 'Laboratorium Patologi Klinik',
 			'ipnodejs' => $ipnodejs,
