@@ -37898,7 +37898,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 
 
-                    $sql = "SELECT b.reg_date, b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real, b.no_reg, d.name_formal, a.modify_date, get_name(a.modify_by) as petugas,get_name(a.discharged_by) as petugas_pulang,a.discharged_date FROM history_batal_pasien_keluar a
+                    $sql = "SELECT b.reg_date, b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real, b.no_reg, d.name_formal, a.modify_date, get_name(a.modify_by) as petugas,get_name(a.discharged_by) as petugas_pulang,a.discharged_date, a.note FROM history_batal_pasien_keluar a
                             INNER JOIN regpatient b ON b.regpid = a.regpid
                             INNER JOIN person c ON c.pid = b.pid
                             INNER JOIN department d ON d.did = b. current_dept_nr
@@ -37950,6 +37950,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
                                 'VCANCELON'=> date('d-m-Y H:i:s', strtotime($rs->fields['modify_date'])),
 																'VDISCHARGEDBY' => $rs->fields['petugas_pulang'],
                                 'VDISCHARGEDON'=> ($rs->fields['discharged_date']) ? date('d-m-Y H:i:s', strtotime($rs->fields['discharged_date'])) : '',
+								'VNOTE' => $rs->fields['note']
                             ));
 
                             $i++;
