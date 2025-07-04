@@ -24362,8 +24362,17 @@ Order by s.nama_supp
                                           SUM(CASE WHEN c.gttid=28 AND c.gltid=$gltid THEN (debet-credit) ELSE 0 END) AS debet
                                           ,SUM(CASE WHEN c.gttid=28 AND c.gltid=$gltid THEN (
                                           (CASE WHEN debet_curr=0 THEN debet ELSE debet_curr END)-(CASE WHEN credit_curr=0 THEN credit ELSE credit_curr END)) ELSE 0 END) AS debet_curr
-                                          ,MAX(CASE WHEN c.gttid=6 THEN c.other_code END) AS ref_text
-                                          ,(CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END) AS gaaid, c.coid,
+                                         -- ,MAX(CASE WHEN c.gttid=6 THEN c.other_code END) AS ref_text
+																					,CASE 
+																					WHEN SUM(CASE WHEN c.gttid = 28 THEN (debet - credit) ELSE 0 END) < 0 
+																					THEN NULL
+																					ELSE FIRST_VALUE(c.other_code) OVER (
+																						PARTITION BY CASE WHEN c.gttid = 6 THEN c.gltid ELSE c.reff_id END, c.coid 
+																						ORDER BY CASE WHEN c.gttid = 6 THEN 1 ELSE 2 END
+																						)
+																					END AS ref_text
+
+																					,(CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END) AS gaaid, c.coid,
                                           max(CASE WHEN c.gttid=6 THEN a.trans_date ELSE '2000-01-01 00:00:00'::timestamp END) AS tgl_inv,
                                           max(CASE WHEN c.gttid=28 THEN a.trans_date ELSE '2000-01-01 00:00:00'::timestamp END) AS tgl_bayar,
                                           MAX(CASE WHEN c.gttid=28 THEN a.recurring_note ELSE '' END) AS keterangan,
@@ -24380,7 +24389,7 @@ Order by s.nama_supp
                                   ,gl_transdetail c
                                   where a.gltid=c.gltid  AND c.gttid IN (6,28)
                                           AND (CASE WHEN c.gttid=6 THEN c.gttid_type=6 ELSE c.gttid_type IN (1,30) END)
-                                  group by (CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END),c.coid, c.detailnote
+                                  group by (CASE WHEN c.gttid=6 THEN c.gltid ELSE c.reff_id END),c.coid, c.detailnote, c.other_code, c.gttid
                                ) aa
                              LEFT JOIN mst_supplier bb ON(aa.coid=bb.coid)
                              WHERE c.reff_id=aa.gaaid AND aa.debet <> 0");
