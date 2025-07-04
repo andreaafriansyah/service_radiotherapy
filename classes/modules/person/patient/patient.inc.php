@@ -4647,7 +4647,7 @@ WHERE A.did=0";
 			}elseif($rujukan == '4'){   //bpjs
 				$ref_dr = "Faskes BPJS";
 				$ref_name = "";
-				$ref_ind_per = "";
+				$ref_ind_per = $this->get_var('dokter_perujuk_bpjs', '', 'txt');
 				$ref_addr = "";
 				$rdid = NULL;
 				$ref_int_dr = "";
@@ -5573,7 +5573,7 @@ WHERE A.did=0";
 					$_REQUEST['pid'] = $pid;
 					$_REQUEST['regpid'] = $this->Q['regpid'];
 					$_REQUEST['send_tracer'] = 't';
-					$tpr->sub_print_label_rm($base);
+					$tpr->sub_print_tracer_v2($base);
 				}
 			// }
 		}
@@ -23050,7 +23050,7 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 	}
    
 	$kode_booking_jkn = $this->get_var('kode_booking_jkn', '', 'txt'); #JKN Mobile 2.0 
-	
+
 	$rs_perujuk_dr = $base->dbQuery("SELECT nama FROM perujuk_luar WHERE tipe_perujuk = 5 ORDER BY nama");
 	$cb_perujuk_dr = $rs_perujuk_dr->getMenu2("individu_perujuk", null, true, false, 0, 'id="individu_perujuk"');
 	$rs_perujuk_dr->moveFirst();
@@ -23183,7 +23183,8 @@ $sep                    = ($session_bpjs['no_sjp']=='')?$this->get_var('no_sjp',
 		  'VNOKTP'		=> $no_ktp,
 		  'IS_USE_NEW_BPJS_UI' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_new_bpjs_ui'"), // new_ui_vclaim
 		  'VREADBPJS'	=> $pasien_tipe =='bpjs' ? 'readonly' : '',
-		  'VINDIVIDU_PERUJUK_BPJS' => $cb_perujuk_dr_bpjs,
+			'VINDIVIDU_PERUJUK' => $cb_perujuk_dr,
+			'VINDIVIDU_PERUJUK_BPJS' => $cb_perujuk_dr_bpjs,
         ));
     }/*}}}*/ 
 
@@ -31001,10 +31002,10 @@ function sub_person_edit_name($base)/*{{{*/
 			// Group Tarif
 			$myfgid = $rs->fields['fgid'] == '' ? 1 : $rs->fields['fgid'];
 
-			$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = $regpid ORDER BY riid DESC LIMIT 1");
+			/*$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = $regpid ORDER BY riid DESC LIMIT 1");
 			if($ifirm_cob){
 				$myfgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".$ifirm_cob);
-			}
+			}*/
 
 			// Start Booked
 			$start_booked = $rs->fields['start_booked'];
