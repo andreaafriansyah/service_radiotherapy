@@ -79,7 +79,8 @@
             if($use_konsol == 't'){
                 LoadClass('modules.konsolidasi');
                 $console = new konsolidasi($base);
-                $console->Q['pid'] = $pid_primary;
+                $console->Q['pid'] = $pid;
+                $console->Q['pid_primary'] = $pid_primary;
                 $console->Q['periode_dari'] = date('Y-m-d',strtotime($sdate));
                 $console->Q['periode_sampai'] = date('Y-m-d',strtotime($edate));
                 $dataKunjunganPatient = $console->sub_searchPastVisit($base);
