@@ -58,27 +58,35 @@ var pastVisite = {
 
 	updateDatatable: function (param = '')
 	{
+		$("#loading-spinner").show();
 		$.ajax({
-			url			: _PATH+'/modules/patient/past_visite',
-			data		: { cmd: 'apiGetHistoryPatient', JWT:_JWT, param: param, pid: _PID, sdate: $('#sdate').val(), edate: $('#edate').val(), branch: $('#branch').val() },
-			dataType	: 'JSON',
-			type 		: 'GET',
-
-			success 	: function (data)
-						{
-							$('#tblpast_visite').DataTable().clear().draw();
-            				$('#tblpast_visite').DataTable().rows.add(data);
-            				$('#tblpast_visite').DataTable().draw();
-						},
-
-			error 		: function (xhr, ajaxOptions, thrownError)
-						{
-							alert('Something wrong while updating data!');
-							return false;
-						},
-
-			async		: false,
-			cache		: false
+			url: _PATH + '/modules/patient/past_visite',
+			data: {
+				cmd: 'apiGetHistoryPatient',
+				JWT: _JWT,
+				param: param,
+				pid: _PID,
+				pid_primary: _PRIMARY_PID,
+				sdate: $('#sdate').val(),
+				edate: $('#edate').val(),
+				branch: $('#branch').val()
+			},
+			dataType: 'JSON',
+			type: 'GET',
+			cache: false
+		})
+		.done(function (data) {
+			const table = $('#tblpast_visite').DataTable();
+			table.clear().draw();
+			table.rows.add(data);
+			table.draw();
+		})
+		.fail(function (xhr, ajaxOptions, thrownError) {
+			alert('Something went wrong while updating data!');
+			console.error('AJAX Error:', thrownError);
+		})
+		.always(function () {
+			$("#loading-spinner").hide();
 		});
 	},
 
