@@ -1960,7 +1960,7 @@ class fixed_asset extends modules
             'VKODMANUAL'        => $rs->fields['gfacode'],
             'VNFA'              => $rs->fields['gfaname'],
             'VTAKSIR'             => $rs->fields['myage'],
-            'VNILAIAWAL'          => ($is_excel == 't') ? $rs->fields['orig_value'] :  $this->format_money($base,$rs->fields['orig_value']),
+            'VNILAIAWAL'          => ($is_excel == 't') ? round($rs->fields['orig_value']) :  $this->format_money($base,$rs->fields['orig_value']),
             'VEFEKTIF'            => $dp->iddate2isodate($rs->fields['startdate']),
             'VDESK'               => $rs->fields['gfadesc'],
             'VSTAT'               => $rs->fields['stat'],
