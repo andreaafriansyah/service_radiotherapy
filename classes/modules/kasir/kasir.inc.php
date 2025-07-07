@@ -3130,36 +3130,46 @@ if ($this->S['userdata']->pid == 1) {
          if ($check=='t') die("Tanggal Payment tidak boleh lebih kecil dari tanggal registrasi");
          //check bill dan payment
          // if (($ubahbill == 'yes')  && ($tgl_bill != ''))
-         if ($tgl_bill != '')
+	if ($tgl_bill != '')
          {
            $tgcheck = $tgl_bill;
            #$sql = "SELECT DATE('$tgl_pay') <= DATE('$tgl_bill')";
            $sql = "SELECT '$tgl_pay' <= '$tgl_bill'";
            $check = $base->dbGetOne($sql);
            if ($check=='t') die("Tanggal Payment tidak boleh lebih kecil dari tanggal bill");
- 
+
            $sql_ar   = "SELECT '$tgl_pay'>=(SELECT min(to_char(c.create_time,'YYYY-MM-DD hh24:mi:ss'))
                    FROM regpatient a,bill_patient_row b,gl_ar_ap_jo c
                    where a.regpid = b.regpid AND b.bpid= c.bpid AND a.regpid = $regpid)";
            $check_ar = $base->dbGetone($sql_ar);
            if ($check_ar=='t') die("Tanggal Payment tidak boleh lebih besar dari tanggal pengakuan AR");
          }
- 
+
          # $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid)";
          # $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id IN (SELECT d.bpayid FROM bill_patient_payment d WHERE d.bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid) )";
          # $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id IN (SELECT f.bpayid FROM bill_patient_payment f WHERE f.bpid IN (SELECT e.bpid FROM bill_patient e WHERE e.regpid=$regpid))) ";
-         $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid = $bpayid";
-         $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id = $bpayid";
-         $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id = $bpayid) ";
- 
+
+         $bpayid_new = $base->dbGetOne("SELECT STRING_AGG(bpayid::text, ', ') AS bpayid FROM  bill_patient_payment WHERE bpid = $bpid");
+
+         $sqlu[] = "UPDATE bill_patient_payment SET pay_date='$tgl_pay' WHERE pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpayid_new)";
+         $sqlu[] = "UPDATE gl_trans SET trans_date='$tgl_pay' WHERE gttid=15 AND regpid=$regpid AND reff_id IN ($bpayid_new)";
+         $sqlu[] = "UPDATE gl_transdetail SET trans_date='$tgl_pay' WHERE regpid=$regpid AND gltid IN (SELECT d.gltid FROM gl_trans d WHERE d.gttid=15 AND d.regpid=$regpid AND d.reff_id IN ($bpayid_new)) ";
+
          //if($this->S['userdata']->pid==1){
-                 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid = $bpayid");
-                 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpayid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',2)");
-         //}
- 
+         //$rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpayid)");
+
+         $bpayids = explode(",", $bpayid_new); // Ubah string ke array
+
+         foreach ($bpayids as $bpyid) {
+		 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpyid)");
+		 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',2)");
+        }
+        //}
+
          //
        }
- 
+
+
        if ($rs->fields['tipe']=='RAWAT INAP')
        {
          //update hotelbed, patient_bed_usage
@@ -9763,6 +9773,11 @@ if ($this->S['userdata']->pid == 1) {
 		$regpid = @intval($this->get_var('regpid'));		
 		$pay_date = $this->get_var('pay_date');
 
+    // B: E-Sign
+		$privy_exclude_pasien_kwitansi = ($is_inpatient == 't') ? 'privy_exclude_pasien_kwitansi_op' : 'privy_exclude_pasien_kwitansi_ip';
+		$privy_exclude_pasien_kwitansi = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$privy_exclude_pasien_kwitansi}'") == 't' ? '_kasir' : '';
+		$source_esign = "kwitansi{$privy_exclude_pasien_kwitansi}";
+    // E: E-Sign
     $addJOIN = $addSELECT = $addGROUP = "";
     if ($all == 't'){
       $addx = " b.regpid='$regpid'";
@@ -9776,7 +9791,7 @@ if ($this->S['userdata']->pid == 1) {
             WHEN ax.edid IS NOT NULL THEN 0
             ELSE -1
           END) AS esign_status";
-      $addJOIN .= "LEFT JOIN esign_document ax ON b.bpid = ax.reff_id AND ax.source = 'kwitansi'
+      $addJOIN .= "LEFT JOIN esign_document ax ON b.bpid = ax.reff_id AND ax.source = '{$source_esign}'
         LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
         LEFT JOIN person az ON ay.pid = az.pid";
       $addGROUP .= ", b.bpid, a.regpid, c.pid, f.did, ax.edid";
@@ -9823,6 +9838,7 @@ if ($this->S['userdata']->pid == 1) {
     loadClass('modules.e_sign');
     $e_s = new e_sign($base, '_dummy');
     $tpl->assign(array(
+      'VUSERID_ESIGN' => $this->S['userdata']->pid,
       'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
       'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
       'VREFF_ID' => $rs->fields['bpid'],
@@ -9830,6 +9846,7 @@ if ($this->S['userdata']->pid == 1) {
       'RANDOM_ID' => uniqid('',true),
       'DISP_PRINT' => $esign_print == 't' ? '' : 'hidden',
       'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
+      'HIDE_PRIVY_EXCLUDE_PASIEN_KWITANSI' => $privy_exclude_pasien_kwitansi == '_kasir' ? 'hidden' : '',
     ));
 
     $signature = $this->get_var('signature', array(), 'txt');
@@ -22553,7 +22570,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_laporan_pendapatan_rawat_inap ($base) /*{{{*/
     {
-  //      if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap.html');
 
@@ -22616,14 +22633,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
                   FROM (
                   SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2284 THEN COALESCE(bb.amount,0) END)as credit_bca
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2285 THEN COALESCE(bb.amount,0) END)as credit_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as credit_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2285, 3331) THEN COALESCE(bb.amount,0) END)as credit_bri
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as credit_cimb
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2287 THEN COALESCE(bb.amount,0) END)as credit_mandiri
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2284 THEN COALESCE(bb.amount,0) END)as debet_bca
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2285 THEN COALESCE(bb.amount,0) END)as debet_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2287,3330) THEN COALESCE(bb.amount,0) END)as credit_mandiri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as debet_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2285,3331) THEN COALESCE(bb.amount,0) END)as debet_bri
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as debet_cimb
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2287 THEN COALESCE(bb.amount,0) END)as debet_mandiri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2287,3330) THEN COALESCE(bb.amount,0) END)as debet_mandiri
 									,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '3' THEN COALESCE(bb.amount,0) END)as multipayment
                   ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id = x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id = x.ifirm_id  THEN aa.total_discount END)as piutang
                   ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) END)as piutang_tambahan
@@ -22648,7 +22665,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     ,SUM(CASE WHEN a.bphid IN(27,32) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as mcu
                     ,SUM(CASE WHEN a.bphid = 31 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as paket
                     ,SUM(CASE WHEN a.bphid = 33 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as darah
-                    ,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as ambulance
+		    ,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0)
+			WHEN a.bphid = 3 AND lower(a.description) LIKE '%ambulance%' THEN COALESCE(a.amount, 0) + COALESCE(a.potongan, 0) + COALESCE(a.discount, 0)  ELSE 0 END) as ambulance
                     ,SUM(CASE WHEN a.bphid = 42 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as hemo
                     ,SUM(CASE WHEN a.bphid = 48 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rehab
                     ,SUM(CASE WHEN (a.bphid = 17 AND a.title != 'Rounding') AND a.bphid NOT IN (1,2,3,4,5,7,6,8,9,10,11,12,13,14,16,40,24,26,27,32,31,33,41,42,48) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as biaya_lain

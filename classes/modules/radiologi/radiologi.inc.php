@@ -2119,7 +2119,9 @@ class radiologi extends modules
 				LEFT JOIN insurance_firm ins ON ins.ifirm_id = c.ifirm_id
 				LEFT JOIN firm_group fg ON ins.fgid = fg.fgid
 				LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid
-			WHERE a.regpid = c.regpid AND b.pid = c.pid AND c.is_perjanjian = 'f' AND a.status = 'f'";
+			WHERE a.regpid = c.regpid AND b.pid = c.pid 
+			--AND c.is_perjanjian = 'f' 
+			AND a.status = 'f'";
 	
 	if($stgl_order == "") $stgl_order = "01-01-1970";
 
@@ -2127,7 +2129,7 @@ class radiologi extends modules
 		if ($pid != '') $sql .= " AND b.pid = ".$pid;
 		if ($regpid != '') $sql .= " AND c.regpid = ".$regpid;
 		if ($romid != '') $sql .= " AND a.romid = ".$romid;
-		if ($name_real != '') $sql .= " AND LOWER(b.name_real||c.nama_bebas) LIKE LOWER('%$name_real%')";
+		if ($name_real != '') $sql .= " AND LOWER(coalesce(b.name_real,'')||coalesce(c.nama_bebas,'')) LIKE LOWER('%$name_real%')";
 		if ($stgl_order != '' && $etgl_order != '') $sql .= " AND DATE(a.tgl_order) BETWEEN DATE('$stgl_order') AND DATE('$etgl_order')";
 		if ($did_ugd) $sql .= " AND c.current_dept_nr = ".$did_ugd;
 		// if ($is_inp) $sql .= " AND c.is_inpatient = '$is_inp'";
@@ -5269,7 +5271,7 @@ class radiologi extends modules
 								COALESCE(e.class_name, '') || ' - ' || COALESCE(e.room_prefix, '') || ' ' || COALESCE(e.room_nr, '') || ' - ' || COALESCE(e.bed_prefix, '')
 							ELSE
 								get_department_name(c.current_dept_nr)
-							END) AS poliklinik,a.hasil,a.tipe_echo,a.no_foto
+							END) AS poliklinik,a.hasil,a.tipe_echo,a.no_foto, a.tgl_konfirm
 						FROM radiologi_order_mst a, regpatient c
 
 						LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid, person d,emp
@@ -5443,6 +5445,7 @@ class radiologi extends modules
 			'JENIS_KELAMIN'		=> $this->getlang('Jenis Kelamin', $language),
 			'TIPE'				=> $this->getlang('Tipe', $language),
 			'VROMID' 			=> $romid,
+			'ROMID' 			=> $rs->fields['romid'],
 			'VROID'  			=> $roid,
 			'printed_3'			=> $ket,
 			'VPID'      		=> $rs->fields['pid'],
@@ -5461,7 +5464,7 @@ class radiologi extends modules
 			'VTGL_IN'			=> substr($d->dbtstamp2stringlong($rs->fields['tgl_order']), 0, -3),
 			'VTGL_OUT'			=> substr($d->dbtstamp2stringlong($rs->fields['tgl_selesai']), 0, -3),
 			// 'VTGL_PERIKSA'		=> $language == 'en' ? $d->dbtstamp2string_short($rs->fields['tgl_order']) : $d->dbtstamp2stringlong($rs->fields['tgl_order']),
-			'VTGL_PERIKSA'			=> date('d-m-Y', strtotime($rs->fields['tgl_order'])),
+			'VTGL_PERIKSA'			=> date('d-m-Y', strtotime($rs->fields['tgl_konfirm'])),
 			'VPOLY'				=> $rs->fields['poliklinik'],
 			// 'VPOLY'				=> $nm_poli,
 			// 'VWARD'				=> $nm_hotel,
@@ -5528,6 +5531,8 @@ class radiologi extends modules
 
 			'DISP_CHILD'     =>$rs->fields['tipe_echo']==1?'':none,
             'DISP_OLD'     =>$rs->fields['tipe_echo']==2?'':none,
+			'DISP_LOGO' => ($this->get_var('mod', '', 'txt') == 'radiologi_result_noauth') ? '' : 'none',
+			'HIDE_LOGO' => ($this->get_var('mod', '', 'txt') == 'radiologi_result_noauth') ? 'none' : '',
       	));
 
 		$this->tpl = $tpl;
@@ -6520,7 +6525,7 @@ class radiologi extends modules
 	{
 		#if($this->S['userdata']->pid=='1')$base ->db->debug = true;
 
-		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y'));
+		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y', strtotime('-1 month')));
 		$etgl_order = $this->get_var('etanggal_order', date('d-m-Y'));
 		$rgrid = $this->get_var('rgrid');
 		$status_bill = $this->get_var('status_bill', 'x');
@@ -6553,6 +6558,10 @@ class radiologi extends modules
 		$cbfirm_gruop = $rsfg->getMenu2('fgid', $fgid, true, false, 0, 'class="textbox" id="fgid"');
 
 		$doc_id = $this->get_var('doc_id');
+		if($doc_id == '' && $this->S['userdata']->pid != 1){
+			$doc_id = $this->S['userdata']->pid;
+		}
+
 		$sql_doc = "SELECT nama, pid FROM list_dokter WHERE (is_dead OR is_discharged) IS FALSE ORDER BY nama";
 		$rs_doc = $base->dbQuery($sql_doc);
 		$cb_doc = $rs_doc->getMenu2('doc_id', $doc_id, true, false, 0, 'class="textbox" id="doc_id"');
@@ -6878,6 +6887,10 @@ class radiologi extends modules
         $no++;
       }
 
+			$tpl->assign(array(
+				'VUSERID_ESIGN' => $this->S['userdata']->pid,
+			));
+
       $this->tpl = $tpl;
 		}/*}}}*/
 
@@ -7180,7 +7193,8 @@ class radiologi extends modules
 						,CASE WHEN c.pid<>0 THEN 
 						COALESCE(c.name_real, '')||' '||COALESCE(c.name_marga, '') 
 						ELSE b.nama_bebas END as nama,
-						c.pid,d.jenis_periksa
+						c.pid,
+						(CASE WHEN c.pid<>0 THEN c.sex ELSE b.sex_bebas END) as jenis_kelamin, d.jenis_periksa
 						,f.rad_group_name
 						,(CASE 
 							WHEN (select data from configs_rs where confname='ifirm_bpjs') = b.ifirm_id::TEXT THEN
@@ -7193,8 +7207,13 @@ class radiologi extends modules
 							  'Keinginan Sendiri'
 						 END 
 						 ) AS dokter_pengirim,d.jml_film as rsjml_film,e.jml_film as rojml_film,e.jenis_film as jenis_film
-						 --,(select i.ifirm_name from insurance_firm i where i.ifirm_id=b.ifirm_id) as penjamini,
-						,(select i.ifirm_name from insurance_firm i where i.ifirm_id=g.ifirm_id) as penjamin, (g.amount+g.potongan) AS tagihan, a.status
+						-- ,(select i.ifirm_name from insurance_firm i where i.ifirm_id=b.ifirm_id) as penjamin
+						 , (CASE 
+						 			WHEN b.ifirm_id IS NULL THEN 'UMUM' 
+									 ELSE	(select i.ifirm_name from insurance_firm i where i.ifirm_id=b.ifirm_id)
+						 		END) as penjamin
+						--,(select i.ifirm_name from insurance_firm i where i.ifirm_id=g.ifirm_id) as penjamin
+						, (g.amount+g.potongan) AS tagihan, a.status
 						 ,b.is_inpatient, get_room_name(b.current_bed_nr) room_ranap
 				FROM 	radiologi_order_mst a, regpatient b
 				LEFT JOIN vhotel_allbed h ON (b.current_bed_nr = h.hbid), person c,radiologi_setup d,radiologi_order e

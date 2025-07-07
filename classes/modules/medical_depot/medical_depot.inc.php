@@ -15932,8 +15932,13 @@ function  sub_print_po($base)
 		</script>');
 
 		$rs = $base->dbQuery("SELECT * FROM spb_gudang_kecil WHERE 1=2");
-		$kode_spbgk = $base->dbGetOne("select get_next_kode_pr('PR PHARMACY')");
+		$is_inpatient = $base->dbGetOne("SELECT is_inpatient FROM mst_otoritas_d
+			WHERE kode_otoritas_d = (SELECT kode_gk FROM transaksi WHERE kode_trans = $kode_trans)") == 't' ? 't' : 'f';
+		$kode_spbgk = $base->dbGetOne("select get_next_kode_pr('PR PHARMACY', '$is_inpatient')");
 		$kode_po = $base->dbGetOne("select nextval('spb_gudang_kecil_kode_po_seq') as kode");
+		$kode_gk_pr = $base->dbGetOne("SELECT kode_otoritas_d FROM mst_otoritas_d a
+			WHERE ((kode_otoritas = 1 AND is_farmasi IS TRUE AND is_inpatient = '$is_inpatient') AND is_req_gudang IS TRUE)
+			ORDER BY otoritas_d LIMIT 1");
 		$record = array(
 			'kode_spbgk' => $kode_spbgk,
 			'kode_po' => $kode_po,
@@ -15941,14 +15946,14 @@ function  sub_print_po($base)
 			'keterangan' => 'Auto PR konsinyasi',
 			'status' => '1',
 			'total' => 0,
-			'kode_gk' => 1,
+			'kode_gk' => $kode_gk_pr,
 			'petugas_peminta' => trim(sprintf("%99s",$_SESSION['userdata']->real_name)),
 			'create_id' => $this->S['userdata']->pid,
 			'modify_id' => $this->S['userdata']->pid,
 			'is_purchase' => 't',
 			'is_obat' => 't',
 			'kode_trans' => $kode_trans,
-			'is_inpatient' => 't',
+			'is_inpatient' => $is_inpatient,
 		);
 		$sql = $base->db->getInsertSQL($rs, $record);
 		$ok = $base->dbQuery($sql);

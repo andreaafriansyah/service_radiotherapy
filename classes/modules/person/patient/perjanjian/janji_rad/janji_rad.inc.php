@@ -35,7 +35,7 @@ class janji_rad extends patient
 
 	function sub_data_janji_rad ($base)
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('data_janji_rad.html');
 		$xls = $this->get_var('xls');
@@ -101,9 +101,9 @@ class janji_rad extends patient
 		$sql = "SELECT a.* , a.pid_pasien AS pid, a.jk_pasien AS sex, c.name_real, d.name_real as user
 				FROM radiologi_order_mst_perj a
 				LEFT JOIN person c ON c.pid = a.tester_id
-				LEFT JOIN person d ON (a.tester_id = d.pid)
+				LEFT JOIN person d ON (a.create_id = d.pid)
 				WHERE DATE(a.tgl_order) BETWEEN DATE('$tgl1') AND DATE('$tgl2') {$cond}
-				ORDER BY a.tgl_order DESC";
+				ORDER BY a.create_time DESC";
 		$rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)
@@ -123,7 +123,7 @@ class janji_rad extends patient
 
 			 	if($rs->fields['pid']){
 
-					$link = '<a href="main.php?mod=patient_admit_radiologi&cmd=admit_radiologi&is_perj=true&pid='.$rs->fields['pid'].'&peid='.$rs->fields['peid'].'&romid='.$rs->fields['romid'].'&docrad_id='.$rs->fields['docrad_id'].'&diagnosa='.$rs->fields['diagnosa'].'&'.MYSID.'" onclick="window.top.location.replace(this.href);return false;">
+					$link = '<a href="main.php?mod=patient_admit_radiologi&cmd=admit_radiologi&is_perj=true&pid='.$rs->fields['pid'].'&peid='.$rs->fields['romid'].'&romid='.$rs->fields['romid'].'&docrad_id='.$rs->fields['docrad_id'].'&diagnosa='.$rs->fields['diagnosa'].'&'.MYSID.'" onclick="window.top.location.replace(this.href);return false;">
 	                        <img src="img/icons/'.$this->get_sex_image($rs->fields['sex']).'" alt="'.$this->get_sex($rs->fields['sex']).'" border="0" align="absmiddle">'.$nama_pasien.'
 	                    	</a>';
 			 	}

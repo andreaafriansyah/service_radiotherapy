@@ -17,9 +17,15 @@ var EsignModule = {
 			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
 			{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
 		],
+		'kwitansi_kasir': [
+			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
+		],
 		'patient_bill': [
 			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
 			{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
+		],
+		'patient_bill_kasir': [
+			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
 		],
 	},
 	SwalModule: [ 'laboratorium', 'radiologi', 'kasir' ],
@@ -36,7 +42,7 @@ var EsignModule = {
 		let signer_id = $(this).siblings('#signer_id').val();
 		let signer_name_real = $(this).siblings('#signer_name_real').val();
 		let sign_url = $(this).siblings('#sign_url').val();
-		if ($('[name="user_id"]').val() != signer_id) {
+		if (($('[name="user_id"]').val() || parseInt($('.user-id-esign').text())) != signer_id) {
 			const { value: otp } = await Swal.fire({
 				icon: "info",
 				title: 'Anda tidak memiliki Akses untuk '+signer_name_real+'\nSilahkan Input OTP yang Bersangkutan Hari ini',
@@ -341,7 +347,10 @@ var EsignModule = {
 			opt.attr('data-person-type', value.person_type);
 			signerOption.append(opt);
 		});
-		EsignModule.mstEsign[(source.includes('patient_bill') ? 'patient_bill' : source)].forEach(function (src, i) {
+		let sourceMst = source;
+		if (source.includes('patient_bill_kasir')) sourceMst = 'patient_bill_kasir';
+		else if (source.includes('patient_bill')) sourceMst = 'patient_bill';
+		EsignModule.mstEsign[sourceMst].forEach(function (src, i) {
 			let row = $(tplRow);
 			let option = signerOption.clone();
 
@@ -526,4 +535,71 @@ var EsignModule = {
 		return { success, message };
 	},
 	// medical support
+
+	DeleteEsignDocument: async function () {
+		let data = $(this).data();
+
+		let is_confirm = await Swal.fire({
+			title: 'Peringatan',
+			text: 'Apakah anda yakin akan menghapus dokumen E-Sign ini?',
+			showConfirmButton: true,
+			confirmButtonText: 'Ya',
+			showCancelButton: true,
+			cancelButtonText: 'Tidak',
+		});
+		if (!is_confirm.isConfirmed) {
+			return false;
+		}
+
+		let { success, message } = await EsignModule.DeleteEsignDocumentAct(data.esignSource, data.esignReffId);
+		debugger;
+
+		Swal.close();
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message || '',
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 2000,
+		}).then(function () {
+			if (success) window.location.reload();
+		});
+
+		console.log('END : RequestEsignSubmit');
+		return;
+	},
+
+	DeleteEsignDocumentAct: async function (source, reff_id) {
+		console.log('START : DeleteEsignDocumentAct');
+		Swal.fire ({
+			title: 'Deleting E-Sign',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+		let success, message;
+		try {
+			await $.ajax({
+				method: 'post',
+				url: 'index.php?mod=e_sign_nh&cmd=apiDeleteEsignDocument',
+				data: { source, reff_id },
+				dataType: 'json',
+				success: function (data) {
+					success = true;
+					message = 'Delete E-Sign berhasil dilakukan!';
+				},
+				error: function (xhr) {
+					message = xhr.responseText;
+				},
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data';
+		}
+
+		console.log('END : DeleteEsignDocumentAct');
+		return { success, message };
+	},
 };

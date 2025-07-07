@@ -3914,6 +3914,10 @@ function _janji_ok($base,&$tpl) {
 		$diagnose 		 	= $this->get_var('diagnose');
 		$docrad_id          = $this->get_var('docrad_id');
 		$darimana = $this->get_var('darimana');
+		if($darimana == 'perjanjian_upj')
+		{
+			$tgl_janji = $this->get_var('date_rad');
+		}
     $regpidnya = $this->get_var('regpidnya');
     if($regpidnya){
       $noreg_pasien = $base->dbGetOne("SELECT kode_reg||'-'||no_reg FROM regpatient WHERE regpid = $regpidnya");
@@ -3946,8 +3950,9 @@ function _janji_ok($base,&$tpl) {
 		$record['telp_pasien'] 			= $tlp;
 		$record['hp_pasien']      = $tlp1;
 		$record['tgl_perjanjian'] 	= $tgl_janji;
+		$record['tgl_order']       = $tgl_janji;
 		$record['docrad_id'] 		= $docrad_id;
-		$record['diagnosa'] 		= $diagnose;
+		$record['notes'] 		= $diagnose;
 		$record['noreg_pasien']     = $noreg_pasien;
 		$record['ifirm_id']     = $ifirm_id;
 		if($rs->EOF){

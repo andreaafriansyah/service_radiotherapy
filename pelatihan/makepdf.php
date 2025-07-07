@@ -1,1 +1,1 @@
-/var/www/teramedikv5/makepdf.php
+../makepdf.php

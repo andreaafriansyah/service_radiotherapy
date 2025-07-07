@@ -28,6 +28,10 @@
 </style>
 
 <script>
+	function handlePaste(event) {
+		event.preventDefault();
+	}
+
 	var blockSatuanTerkecil = '{BLOCK_EDIT_SATUAN_TERKECIL}'; // 1 or 0
 $(document).ready(function() {
 	tampilGambar();
@@ -95,12 +99,18 @@ Number.prototype.formatMoney = function(c, d, t){
 	return s + (j ? i.substr(0, j) + t : "") + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + t) + (c ? d + Math.abs(n - i).toFixed(c).slice(2) : "");
 };
     function cek_angka (e)
-  {
-    var ank = e.charCode ? e.charCode : e.keyCode;
+  	{
+		var ank = e.charCode ? e.charCode : e.keyCode;
+		var char = e.which || e.keyCode;
+		if (char === 8 || char === 9 || char === 46 || (char >= 37 && char <= 40)) {
+			return true;
+		}
 
-      if (ank != 8 && ank != 9 && ank != 44 && ank != 46 && (!ank >= 37 || !ank <= 40))
-        if (ank < 48 || ank > 57) return false;
-  }
+      	if ((char >= 48 && char <= 57) || char === 46) {
+			return true;
+		}
+		return false;
+  	}
 
 		function removeItem(id) {
 
@@ -398,6 +408,18 @@ function chkform_(frm)
 	
     restoreMoney();	
 	
+     // Cek input dosis tidak boleh kosong atau 0
+	var satuanDosis = document.getElementById("satuan_dosis");
+	if (satuanDosis && satuanDosis.value !== "") {
+			var dosisInput = document.getElementById("dosis");
+			if (!dosisInput || dosisInput.value.trim() === "" || parseFloat(dosisInput.value) === 0) {
+					alert('Dosis tidak boleh kosong atau 0!');
+					dosisInput.focus();
+					return false;
+					setMoney();
+			}
+	}
+
     if(confirm('Pastikan data-data telah diisi dengan benar. Lanjutkan proses ?'))
 	    return true;
     else
@@ -461,6 +483,18 @@ function otorisasi(id){
 					   }	
 		 }
  	}
+
+	var satuanDosis = document.getElementById("satuan_dosis");
+	var dosis       = document.getElementById("dosis");
+	if(satuanDosis.value != '' && dosis.value == ''){
+		alert('Inputan Jumlah Dosis Tidak Boleh Kosong!');
+		return false;
+	}
+
+	if(dosis.value != '' && dosis.value != '0' && satuanDosis.value == ''){
+		alert('Pilihan Satuan Dosis Tidak Boleh Kosong!');
+		return false;
+	}
 	
     var description = document.getElementById('kd_brg').value+ '::'+document.getElementById('nm_brg').value;
     
@@ -579,7 +613,7 @@ function setMoney ()
 {
     document.getElementById('hrg_bli').value = float2FormatMoney(document.getElementById('hrg_bli').value);
     document.getElementById('hrg_stndr2').value = float2FormatMoney(document.getElementById('hrg_stndr2').value);
-    document.getElementById('dosis').value = float2FormatMoney(document.getElementById('dosis').value);
+    // document.getElementById('dosis').value = float2FormatMoney(document.getElementById('dosis').value);
 }
 
 function restoreMoney ()
@@ -623,7 +657,7 @@ function setKarakter(id){
     });
 		if(id== 'OBAT'){
 			document.getElementById('skid').value = 1;
-		}else if (id == 'KONSINYASI'){
+		}else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS'){
 			document.getElementById('skid').value = 3;
 		}else{
 			document.getElementById('skid').value = 2;
@@ -849,7 +883,7 @@ $('#preview').html('');
 						<input size="70"   type="text" id="nm_brg_alias" name="nm_brg_alias" value="{VNM_BRG_ALIAS}" onblur="cek_alias(2);" />
 					</div>
 				</fieldset>
-				<fieldset {DISP_LOG} {HIDE_IS_EDIT_HNA}>
+				<fieldset {HIDE_IS_EDIT_HNA}>
 					<div>
 						<label class="required">{golongan barang} * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a></label>
 						{COMB_GOL_BRG}
@@ -928,7 +962,7 @@ $('#preview').html('');
 					<div id="dosage">
 						<label>Satuan Dosis + Dosis <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(10);"></a></label>
 						{COMB_SATUAN_DOSIS}
-						<input type="text" class="float" name="dosis" id="dosis" value="{VDOSIS}" onkeypress="return cek_angka(event);" style="text-align: right; width: 25%;" />
+						<input type="text" class="float" name="dosis" id="dosis" value="{VDOSIS}" {READDOSIS} onpaste="handlePaste(event);" onkeypress="return cek_angka(event);" style="text-align: right; width: 25%;" />
 					</div>
 				</fieldset>
 				<fieldset class="hlf" {DISP_LOG} {HIDE_IS_EDIT_HNA}>

@@ -1,1 +1,1 @@
-/var/www/teramedikv5/rotation.php
+../rotation.php

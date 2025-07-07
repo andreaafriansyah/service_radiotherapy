@@ -203,6 +203,7 @@ class migrasi_import extends modules
                 $base->getLang('List') => '?mod=migrasi_panel&cmd=list_migrasi_ar&' . MYSID,
                 $base->getLang('Reset') => '?mod=migrasi_panel&cmd=reset_arpenjamin&' . MYSID,
                 $base->getLang('Import') => '?mod=migrasi_panel&cmd=import_arpenjamin&' . MYSID,
+								$base->getLang('Import (AR Manual)') => '?mod=migrasi_panel&cmd=import_arpenjamin_manual&' . MYSID,
                 $base->getLang('Download Template') => '?mod=migrasi_panel&cmd=dl&xls=std_arpenjamin&' . MYSID,
         )),
         $base->getLang('A/P Supplier') => array('custom_report.png',array(
@@ -420,6 +421,7 @@ class migrasi_import extends modules
                 $base->getLang('List') => '?mod=migrasi_panel&cmd=list&submod=accounting_report&varname=getrep&varvalue=subledger&subcmd=mainpage&' . MYSID,
                 $base->getLang('Reset') => '?mod=migrasi_panel&cmd=reset_arpenjamin&' . MYSID,
                 $base->getLang('Import') => '?mod=migrasi_panel&cmd=import_arpenjamin&' . MYSID,
+								$base->getLang('Import (AR Manual)') => '?mod=migrasi_panel&cmd=import_arpenjamin_manual&' . MYSID,
                 $base->getLang('Download Template') => '?mod=migrasi_panel&cmd=dl&xls=std_arpenjamin&' . MYSID,
         )),
         $base->getLang('A/P Supplier (Manual Jurnal A/P)') => array('custom_report.png',array(
@@ -2177,6 +2179,214 @@ function updating(obj2)
     else
     {
       $tpl = $base->getMessagePage("<script>if (confirm('Semua data Journal A/R Perusahaan Penjamin akan hilang, lanjutkan?')) {location.replace('?mod=migrasi_panel&cmd=reset_arpenjamin&real=yes&".MYSID."');}</script>");
+      $this->tpl = $tpl;
+    }
+  }/*}}}*/
+
+	  function sub_import_arpenjamin_manual ($base)/*{{{*/
+  {
+    if ($this->get_var('real') == 'yes')
+    {
+      loadClass('Spreadsheet_Excel_Reader');
+      $xls = new Spreadsheet_Excel_Reader;
+      //$xls->setOutputEncoding('CP1251'); //menentukan encoding
+      $xls->read($_FILES['file']['tmp_name']);
+      $data = $xls->sheets[0]['cells'];
+      $remove_header = true;
+      $auto_exit = false;
+      $coaid = $this->get_var('coaid');
+      $coaid_ar = $this->get_var('coaid_ar');
+//      $base->db->debug==true;
+      $proses=false;
+      $msgerror='';
+      $recbrg='';
+      $start_parse = false;
+      $rs1 = $base->dbquery("SELECT * FROM gl_trans WHERE 1=2");
+      $rs2 = $base->dbquery("SELECT * FROM gl_transdetail WHERE 1=2");
+      $fields = array();
+      $sqli = array();
+      $total = 0;
+
+      foreach($data as $key=>$row)
+      {
+        echo print_r($row);
+        if (($start_parse === true) && (rtrim($row[1]) != ''))
+        {
+
+
+          $rec = array();
+          foreach($fields as $k=>$v)
+          {
+            if (($v != '') && ($row[$k] != ''))
+            {
+              $rec[$v] = $row[$k];
+              //print_r($rec);
+            }
+          }
+          //
+          if (count($rec)>1)
+    {
+
+       $coid = $base->dbGetOne("SELECT coid FROM mst_costumer WHERE kode_costumer='".$row[1]."'");
+
+			            if($coid=='')
+            {
+                die("<script>alert('master perusahaan ".$row[2]." tidak ditemukan !');window.location.replace('?mod=migrasi_panel&cmd=import_arpenjamin&".MYSID."');</script>");
+
+            }
+
+            $rec['modify_id'] = 1;
+            $rec['create_id'] = 1;
+            $rec['gttid'] = 63;
+            $rec['other_text'] = 'AR_PENJAMIN';
+            $prevdate = $this->get_var('tgl',date('Y-m-d'));
+            //$prevdate = $this->get_var('tgl',date('Y-m'))."-01";
+            //$prevdate = $base->dbGetOne("select DATE(DATE('$prevdate') + '1 month'::interval - '1 day'::interval)");
+            $rec['trans_date'] = $prevdate;
+            $rec['other_date'] = $row[5];
+            $rec['reff_date'] = $row[5];
+            $rec['description'] = "Migrasi A/R Perusahaan Penjamin {$row[1]} {$row[2]}";
+            $rec['coaid'] = $coaid_ar;
+						$rec['coid'] = $coid;
+      $sqli[] = $base->db->getInsertSQL($rs1,$rec);
+
+      $gaaid=$base->dbGetOne("SELECT nextval('gl_ap_ar_gaaid_seq')");
+            $sqli[] = "INSERT INTO gl_ap_ar (gaaid, mydate, duedate, coid, coaid, ref_id, mytype, myamount,myamount_curr,  payment_date, create_time, create_id, modify_time, modify_id, mystatus, ref_text, mynote, ardate,gcid ) VALUES ($gaaid, '".$prevdate."', '".$row[5]."', ".$coid.", $coaid_ar, (SELECT COALESCE(MAX(ref_id)+1,1) FROM gl_ap_ar a left join gl_trans b on a.gaaid=b.reff_id
+where b.gttid=63),1, ".floatval($row[4]).",".floatval($row[4])." ,'".$row[5]."', now(), 1, now(),1, 4, '".$row[6]."', '".$row[3]."', '".$prevdate."',1)";
+
+            //detail
+            $rec['trans_date'] = $row[5];
+            $rec['debet'] = floatval($row[4]);
+            $rec['credit'] = 0;
+            $rec['detailnote'] = $row[1].'_'.str_replace(':','_',$row[2]).'::'.$row[3].'::'.str_replace(':','_',$row[6]);
+            $rec['gltid'] = "currval('gl_trans_gltid_seq')";
+            $sqli[] = str_replace('OTHER_TEXT ) VALUES ( 0,',"OTHER_TEXT ) VALUES ( {$rec['gltid']},",$base->db->getInsertSQL($rs2,$rec));
+            //lawannya
+            $rec['coaid'] = $coaid;
+            $tmp = $rec['debet'];
+            $rec['debet'] = $rec['credit'];
+            $rec['credit'] = $tmp;
+						$rec['other_id'] = $coid;
+            //$total += ($rec['debet'] - $rec['credit']);
+            $sqli[] = str_replace('OTHER_TEXT ) VALUES ( 0,',"OTHER_TEXT ) VALUES ( {$rec['gltid']},",$base->db->getInsertSQL($rs2,$rec));
+          }
+    //echo $sqli . "<br>\n";
+    $sqli[] = "UPDATE gl_trans SET is_posted='t', reff_id=$gaaid WHERE gttid=63 AND is_posted='f'";
+        }
+        elseif ((rtrim($row[1] == "kode")) && ($start_parse === false))
+        {
+          $fields = $row;
+        }
+        elseif ((rtrim($row[2]) == "NAMA PERUSAHAAN (*)") && (rtrim($row[3]) == "NO. INVOICE (*)"))
+        {
+          $start_parse = true;
+        }
+        else
+        {
+          //echo "ini: $row[1]::".(rtrim($row[1]) == 'KODE COA (*)')."::$row[2]<br>";
+        }
+      }
+      //
+      if ($total <> 0)
+      {
+        die('Tidak balance sejumlah: '.$total);
+      }
+      //
+      if (count($sqli) > 0)
+      {
+        //post
+        //$sqli[] = "UPDATE gl_trans SET is_posted='t' WHERE gttid=24 AND is_posted='f'";
+        $base->db->debug = true;
+        $base->array_trans_execute($sqli);
+        $this->tpl = $base->_get_tpl('one_var.html');
+        $this->tpl->Assign('ONE', 'DONE? please see error messages (if any) !'.str_repeat('&nbsp;<br>',20));
+      }
+      else
+      {
+        print_r($fields);
+        die('no data?');
+      }
+    }
+    else
+    {
+      $sql = "SELECT coacode||' '||coaname,coaid FROM gl_coa WHERE (coacode >= '500000' OR coacode = '39000000' OR coacode = '199999999') AND allow_post='t' ORDER BY coacode DESC";
+      $rs = $base->dbquery($sql);
+      $coa = $rs->getMenu2('coaid', 'false', 0);
+
+      $sql = "SELECT coacode||' '||coaname,coaid FROM gl_coa WHERE coacode < '200000' AND allow_post='t' ORDER BY coacode";
+      $rs = $base->dbquery($sql);
+      $coa_ar = $rs->getMenu2('coaid_ar', 'false', 0);
+
+
+      $tpl = $base->_get_tpl('one_var.html');
+      $tpl->Assign('ONE','
+<script language="JavaScript">
+var count = 0;
+function plwait()
+{
+  if (document.getElementById(\'file\').value == "")
+  {
+    alert("Please fill file to upload");
+    return false;
+  }
+  obj1 = document.getElementById(\'frm\');
+  obj2 = document.getElementById(\'msg\');
+
+  obj1.style.visibility = "hidden";
+  obj1.style.display = "none";
+  obj2.style.visibility = "";
+  obj2.style.display = "";
+
+  updating(obj2); // disini terjadi sebuah looping
+  obj1.submit();
+}
+function updating(obj2)
+{
+  count++;
+  obj2.innerHTML = obj2.innerHTML + ".";
+  if(count < 60)
+  {
+    setTimeout("updating(obj2);", 200);
+  }
+}
+</script>
+<h1>Upload File untuk A/R Perusahaan Penjamin</h1>
+<form name="frm" id="frm" method="post" action="?mod=migrasi_panel&cmd=import_arpenjamin_manual&real=yes&'.MYSID.'" enctype="multipart/form-data" style="width: 500px;" class="centered">
+  <table width="100%">
+    <tr>
+      <td class="label" width="30%">Tahun-bulan Migrasi
+      </td>
+      <td>
+        <input id="tgl" name="tgl" type="text" size="15" value="'.date('Y-m-d').'"> (yyyy-mm-dd)
+        </td>
+    </tr>
+    <tr>
+      <td class="label" width="30%">COA Migrasi
+      </td>
+      <td>
+       '.$coa.'
+        </td>
+    </tr>
+    <tr>
+      <td class="label" width="30%">COA A/R Perusahaan Penjamin
+      </td>
+      <td>
+       '.$coa_ar.'
+        </td>
+    </tr>
+
+    <tr>
+      <td class="label" width="30%">File
+      </td>
+      <td>
+        <input id="file" name="file" type="file" size="40" >
+        (*.XLS)</td>
+    </tr>
+  </table>
+  <input type="button" name="Button" value="simpan"  onClick="plwait();">
+</form>
+<div id="msg" style="display:none; visibility:hidden;">Please Wait</div>
+      ');
       $this->tpl = $tpl;
     }
   }/*}}}*/

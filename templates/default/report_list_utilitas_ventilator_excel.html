@@ -1,0 +1,69 @@
+<!-- B: report_list_utilitas_ventilator_excel -->
+<h1>{JUDUL}</h1>
+  <table width="100%">
+    <tr>
+      <td class="label" width="20%">{PERIODA}</td>
+      <td>
+        {tgl1}" 
+        &nbsp; - &nbsp; 
+        {tgl2}
+      </td>
+    </tr>
+  </table>
+
+<div class="listing">
+<div class="listwrap">
+<table width="100%">
+  <tr>
+    <th>NO</th>
+    <th>{{Tanggal Input}}</th>
+    <th>{NAMA}</th>
+    <th>{NO_RM}</th>
+    <th>{JENIS_KELAMIN}</th>
+    <th>{TGL_LAHIR} <br> {{Usia}}</th>
+    <th>{{DPJP}}</th>
+    <th>{{Ruangan / Kamar}}</th>
+    <th>{{Diagnosis}}</th>
+    <th>{{Penjamin}}</th>
+    <th>{{Nama Tindakan}}</th>
+  </tr>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VTGL_PAKAI}</td>
+    <td>{VNAMA}</td>
+    <td>{VNO_RM}</td>
+    <td>{VJENIS_KELAMIN}</td>
+    <td>{VTGL_LAHIR} <br> [{VUSIA}]</td>
+    <td>{VDOKTER}</td>
+    <td>{VKELAS} / {VKAMAR}</td>
+    <td>{VKODE} {VDIAG}</td>
+    <td>{VPENJAMIN}</td>
+    <td>{VTINDAKAN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+</table>
+</div>
+
+<div class="rekap" style="margin-top: 10px;">
+  <table width="100%" class="typ1">
+    <tr>
+      <td><strong>Total Pemakaian Ventilator:</strong> {TOTAL_PAKAI}</td>
+      <td><strong>Persentase Penggunaan:</strong> {PERSENTASE}%</td>
+    </tr>
+		<tr>
+      <td colspan="2">Pemakaian Ventilator dipilih: {VTOTAL_PAKAI}</td>
+    </tr>
+    <tr>
+      <td colspan="2">Jumlah Alat: {TOTAL_PAKAI}</td>
+    </tr>
+    <tr>
+      <td colspan="2">Jumlah hari dipilih: {VPERIODE}</td>
+    </tr>
+	</table>
+</div>
+
+
+</div>
+<!-- E: report_list_utilitas_ventilator_excel -->
+

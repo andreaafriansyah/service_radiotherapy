@@ -6740,7 +6740,8 @@ print_r($response);
                     $kelas_kartu      = 3;
                 } else {
                     $kelas_kartu      = '';
-        }
+		}
+
 
         //B: new_discharge_covid
         $pengurang_klaim = ($rs->fields['cara_keluar'] == '2' || $rs->fields['cara_keluar'] == '3') ? $rs->fields['covid_top_up_rawat'] : 0;
@@ -6799,7 +6800,7 @@ print_r($response);
             'RMEXCEL'           => $rs->fields['pid'],
             // 'RM'     => ($rs->fields['old_rm'] != '') ? $rs->fields['old_rm'] : str_replace('-', '', $this->get_medical_record_id_eclaim($rs->fields['pid'])),
 						'RM'    => ($rs->fields['old_rm'] != '') ? $rs->fields['old_rm'] : $rs->fields['pid'],
-            'RM_SEND'=> ($rs->fields['old_rm'] != '') ? $rs->fields['old_rm'] : ($rs->fields['local_pid'] != '' ? $rs->fields['local_pid'] : str_replace('-', '', $this->get_medical_record_id_eclaim($rs->fields['pid']))),
+            'RM_SEND'=> ($rs->fields['old_rm']!='')?$rs->fields['old_rm']:str_replace('-','',$this->get_medical_record_id($rs->fields['pid'])), 
             'VCBG'  => $rs->fields['cbg_code'],
                     //          'RM'                        => $this->get_medical_record_id($rs->fields['pid']),
                     'NAMA'                      => $rs->fields['nama_pasien'],
@@ -7244,7 +7245,7 @@ print_r($response);
     //  e : edit icd
     function sub_detail_eclaim_popup($base)
     {
-      //  if($this->S['userdata']->pid == 1) $base->db->debug =true;
+        //if($this->S['userdata']->pid == 1) $base->db->debug =true;
 
         //kalo session login'a habis
         //login ulang dulu, biar ga error nyari NIK'a
@@ -7262,6 +7263,7 @@ print_r($response);
         $coder_nik    = $base->dbGetOne("select eclaim_nik from eclaim_coder where status='t' and pid=" . $this->S['userdata']->pid);
 
         $use_config_eklaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_config_eklaim' ");
+				$tpl->defineDynamicBlock(array('row_kelahiran'));
 
         if($use_config_eklaim != 't')
         {
@@ -7394,7 +7396,8 @@ print_r($response);
                             if($value != ''){
                               $ada_and = 1;
                               if(($bphid == 16 || $bphid == 29 || $bphid == 30 || $bphid == 40) && strlen($value) > 1){
-                                //B: Hardcode rubah id karena id na text :D
+				//B: Hardcode rubah id karena id na text :D	
+
                                 $value = substr($value, 0, -1);
                                 $value = str_replace("QAZ", "(", $value);
                                 $value = str_replace("WSX", ")", $value);
@@ -7409,6 +7412,7 @@ print_r($response);
                                 //E: Hardcode rubah id karena id na text :D
                               }
 
+
                               if($value == 't'){
                                 $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." IS TRUE ";
                               }elseif($value == 'f'){
@@ -7417,8 +7421,8 @@ print_r($response);
                                 $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." = ".$bphid;
                               }elseif($value == 'not_self'){
                                 $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." <> ".$bphid;
-                              }else{
-                                $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." IN (".substr($value, 0, -1).") ";
+                              }else{	
+				$addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." IN (".substr($value, 0, -1).") ";
                               }
                             }
                           }
@@ -7726,7 +7730,14 @@ print_r($response);
             $diastole = ($rs_vital->fields['bp_diastolik'] == '') ? '0' : $rs_vital->fields['bp_diastolik'];
         }
         //E: update_5.8.0b#1
-        
+       
+			  $dpjp = "SELECT nama, TRIM(nama) FROM list_dokter";
+
+       $rsdpjp = $base->dbquery($dpjp);
+       $cb_dpjp = $rsdpjp->getMenu2('nama_dokter',  $rs->fields['nama_dokter'], false, false, 0, ' class="textbox" id="nama_dokter" ');
+      // var_dump($rs->fields['nama_dokter']);
+
+
         //B: update_5.8.3b#1 persalinan
         $datenow = date('Y-m-d');
             $timenow = date('H:i:s');
@@ -8279,7 +8290,8 @@ print_r($response);
             'SEP'                       => $rs->fields['sep'],
             'RM'                        => $this->get_medical_record_id($rs->fields['pid']),
             'NAMA'                      => $rs->fields['nama_pasien'],
-            'DOKTER'                    => $rs->fields['nama_dokter'],
+            //'DOKTER'                    => $rs->fields['nama_dokter'],
+						 'DOKTER'                    => $cb_dpjp,
             'GENDER'                    => $rs->fields['gender'],
             'TGLLAHIR'                  => $rs->fields['tanggal_lahir'],
             'REGDATE'                   => $rs->fields['tanggal_masuk'],
@@ -10235,14 +10247,16 @@ print_r($response);
 
         $json_request         = json_encode($request);
         $encrypted            = $this->_mc_encrypt($base, $json_request);
-    $ok                   = $this->_eclaim_send_services($url, $encrypted);
-    if($ok == '404') {
-        $arr = array(
-            "response_code"            => 404,
-            "response_msg"             => "Koneksi ke Aplikasi E-Klaim Gagal !!",
-            );
-        die(json_encode($arr));
-    }
+    	$ok                   = $this->_eclaim_send_services($url, $encrypted);	
+
+	if($ok == '404') {
+        	$arr = array(
+            		"response_code"            => 404,
+            		"response_msg"             => "Koneksi ke Aplikasi E-Klaim Gagal !!",
+		);
+
+        	die(json_encode($arr));
+    	}
         $response             = $this->_mc_decrypt($base, $ok);
 
         $response_log         = json_decode($response, true);
@@ -14715,6 +14729,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
     /* dyn_grouping : start mapping komponen eklaim */
     function sub_setup_komponen_grouping($base) {
+      //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
       unset($_SESSION['data_sess_detail_eklaim']);
       $tpl = $base->_get_tpl('eklaim/setup_komponen_grouping.html'); // eklaim_separation
       $tpl->defineDynamicBlock('row');
@@ -15170,8 +15185,8 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
           $addsql .= " AND LOWER(a.tdkname) LIKE LOWER('%".$key."%')";
         }
 
-        $addsel .= " ,b.ptlsid as id";
-        $addgroup .= " ,b.ptlsid";
+        $addsel .= " ,a.ptiid as id";
+        $addgroup .= " ,a.ptiid";
 
         if($did != -1){
           $addsql .= " AND c.did = ".$did;
@@ -15594,13 +15609,13 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
       //Tindakan
       if($val == 3){
         if($val_id){
-          $addsql = " AND b.ptlsid IN ($val_id) ";
+          $addsql = " AND a.ptiid IN ($val_id) ";
         }else{
           $addsql = " AND 1=2 ";
         }
 
-        $addsel .= " ,b.ptlsid as id";
-        $addgroup .= " ,b.ptlsid";
+        $addsel .= " ,a.ptiid as id";
+        $addgroup .= " ,a.ptiid";
 
         $txt_no = 'TDK CODE';
 
@@ -15831,7 +15846,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
     function sub_detail_billing($base)
     {
-      // $base->db->debug = true;
+      //$base->db->debug = true;
       $tpl = $base->_get_tpl('eklaim/detail_billing_bpjs.html'); // eklaim_separation
       $tpl->defineDynamicBlock('row');
 

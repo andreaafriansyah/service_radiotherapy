@@ -128,6 +128,7 @@ class patmig extends MasterData
 			$loggingerror = "";
 			
 			
+			$base->db->debug = $this->get_var('debug', 'f', 'txt') == 't';
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$base->db->BeginTrans();
 			foreach($data as $key=>$row)

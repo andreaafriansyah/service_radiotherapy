@@ -1,6 +1,21 @@
+<script type="text/javascript">
+   function show_data(myxls) {
+        if (myxls == 'yes') {
+            document.getElementById('xls').value = 'yes';
+            $('#myform').attr('action', '?mod=report_perjanjian&cmd=report_cancel_perjanjian&{SID}');
+        } else {
+            document.getElementById('xls').value = '';
+            $('#myform').attr('action', '?mod=report_perjanjian&cmd=report_cancel_perjanjian&{SID}');
+        }
+        $('#myform').submit();
+    }
+
+</script>
+
 <div class="popwrap">
 	<div class="general-container">
-		<form name="frm" method="POST" action="?mod=report_perjanjian&cmd=report_cancel_perjanjian&{SID}" class="forms">
+		<form id="myform" name="frm" method="POST" action="?mod=report_perjanjian&cmd=report_cancel_perjanjian&{SID}" class="forms">
+		<input type="hidden" id="xls" name="xls" value="" />
 			<header>Laporan Batal Perjanjian</header>
 			<div class="padding-10 form-bg">
 				<fieldset class="fth">
@@ -42,6 +57,7 @@
                 </fieldset>
 			</div>
 			<footer>
+								<input class="btn btn-default" type="button" value="{{XLS}}" onclick="show_data('yes');" />
                 <input type="button" class="btn btn-default" value = "Tutup" onClick="JavaScript:window.close();"  >
                 <input name="btn_cari" class="btn btn-primary" type="submit" value="Cari"/>
 			</footer>

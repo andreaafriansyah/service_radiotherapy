@@ -836,7 +836,7 @@ class rekap_jasa_medis extends keuangan
 		'CARI'	=> $base->getLang('Cari'),
 		'HONOR DOKTER - BELUM DIBAYAR' => $base->getLang('HONOR DOKTER - BELUM DIBAYAR'),
 		'HONOR DOKTER - PELUNASAN'	=> $base->getLang('HONOR DOKTER - PELUNASAN'),
-		'Tgl' => $base->getLang('Tanggal'),
+		'Tgl' => $base->getLang('Tanggal Billing'),
 		'No Registrasi'	=> $base->getLang('No Registrasi'),
 		'Nama Pasien'	=> $base->getLang('Nama Pasien'),
 		'Pelayanan/Tindakan'	=> $base->getLang('Pelayanan/Tindakan'),

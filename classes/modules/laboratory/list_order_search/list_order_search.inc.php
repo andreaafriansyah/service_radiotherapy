@@ -612,6 +612,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	'REGPID' => $regpid,
 	'DISPPIL'	=> $disppil,
   'RANDOM_ID' => uniqid('',true),
+	'VUSERID_ESIGN' => $this->S['userdata']->pid,
 	));
 
 	$this->tpl = $tpl;

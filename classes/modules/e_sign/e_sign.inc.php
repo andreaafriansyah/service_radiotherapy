@@ -1817,6 +1817,7 @@
 
 		$document = file_get_contents($base->kcfg['basedir'].$pdf_location_final);
 
+		header('Content-Disposition: inline; filename="'.$rs->fields['filename'].'"');
 		header("Content-type:application/pdf");
 		echo $document;
 		die();
@@ -2570,6 +2571,17 @@
 		$user_data = array();
 		loadClass('pdf_utility');
 		$pdf_utility = new pdf_utility;
+
+		$qr_position = null;
+		if ($source == 'laboratorium') {
+			$qr_position = array(
+				'page' => intval($pdf_utility::getPDFPageCount($base->kcfg['basedir'].$dir.$filename)),
+				'offset_x' => 274,
+				'offset_y' => 30,
+				'position' => 'bottom_left',
+			);
+		}
+
 		foreach ($data_signer as $signature) {
 			if (!$ok) break;
 
@@ -2608,6 +2620,7 @@
 				$user_data[] = array(
 					'data' => $coordinate,
 					'user_id' => $signature['signer_name'],
+					'qr_position' => $qr_position,
 				);
 			} else {
 				$ok = false;
@@ -2619,7 +2632,7 @@
 			$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
 			$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
 			if ($upload_result['status'] != 'ok') {
-				die('Gagal Mengirim Dokumen ke Provider!');
+				die('Gagal Mengirim Dokumen ke Provider! ["'.$upload_result['msg'].'"]');
 			}
 		}
 
@@ -3022,6 +3035,44 @@
 			} else {
 				$base->db->commitTrans();
 				$message = 'Konektifitas Berhasil Disimpan!';
+			}
+
+			echo json_encode(array(
+				'success' => (bool) $ok,
+				'message' => $message
+			));
+			die();
+		} /*}}}*/
+
+		function sub_apiDeleteEsignDocument ($base) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$reff_id = $this->get_var('reff_id', '', 'int');
+			$source = $this->get_var('source', '', 'txt');
+			$base->db->beginTrans();
+
+			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+			$rs = $base->db->Execute("SELECT * FROM esign_document WHERE reff_id = ? AND source = ?", array($reff_id, $source));
+			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+			$ok = $base->db->Execute("INSERT INTO esign_document_signer_backup SELECT nextval('esign_document_signer_edsid_seq'), * FROM esign_document_signer WHERE edid = ?", array($rs->fields['edid']));
+
+			if ($ok) $ok = $base->db->Execute("INSERT INTO esign_document_backup SELECT nextval('esign_document_backup_edbid_seq'), {$this->S['userdata']->pid}, now(), * FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
+
+			@unlink($base->kcfg['basedir'].$rs->fields['pdf_location_original']);
+			@unlink($base->kcfg['basedir'].$rs->fields['pdf_location_final']);
+
+			if ($ok) $ok = $base->db->Execute("DELETE FROM esign_document WHERE edid = ?", array($rs->fields['edid']));
+
+			if ($base->db->debug) {
+				$base->db->rollbackTrans();
+				die('DEBUG');
+			} else if (!$ok) {
+				$base->db->rollbackTrans();
+				$message = 'Dokumen E-Sign Gagal Dihapus!';
+			} else {
+				$base->db->commitTrans();
+				$message = 'Dokumen E-Sign Berhasil Dihapus!';
 			}
 
 			echo json_encode(array(

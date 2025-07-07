@@ -888,7 +888,7 @@ var $errormsg = "";
       $newhaving = "HAVING (CASE
 					WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
 					ELSE 0
-				END) = 100";
+				END) >= 100";
     }
     elseif ($paypas == 'belum_lunas')
     {
@@ -921,7 +921,7 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN 
-                     100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) else 0 end) != 100";
+                     100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) else 0 end) < 100";
     }
 
     if ($paystat == 'paid')
@@ -5658,6 +5658,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
             $i++;
           	$tot += $rs->fields['amount'];
 
+						$hitung_persen = false;
 					  if(in_array($ifirm_id,$arr_ifirm_bpjs)){
 							if($rs->fields['base_id'] == $base_id_sc){
 								if($rs->fields['bphid'] == 10){
@@ -5682,6 +5683,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
                   $persen = 100;
                 }
 							}
+							$hitung_persen = empty($rs->fields['selisih_dr']) && empty($rs->fields['selisih_dr_plus']) && $persen != 100;
 						}else{
 							$persen = 100;
 						}
@@ -5694,7 +5696,7 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
               if (!empty($rs->fields['selisih_dr']) || !empty($rs->fields['selisih_dr_plus'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr'] + $rs->fields['selisih_dr_plus']) / $rs->fields['inacbg'] * 100, 2);
             }else{
               if (!empty($rs->fields['selisih_dr']) || !empty($rs->fields['selisih_dr_plus'])) $persen = number_format(($rs->fields['amount'] - $rs->fields['selisih_dr'] + $rs->fields['selisih_dr_plus']) / $rs->fields['amount'] * 100, 2);
-							echo $rs->fields['amount']." - ".$rs->fields['selisih_dr']." + ".$rs->fields['selisih_dr_plus'];
+							//echo $rs->fields['amount']." - ".$rs->fields['selisih_dr']." + ".$rs->fields['selisih_dr_plus'];
             }
 
           	$tpl->assignDynamic('row', array(
@@ -5723,7 +5725,8 @@ function _doctor_fee_d($base,$doc_id) /*{{{*/
 							'VIFIRM_ID' => $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$rs->fields['regpid']),
                 'VPROSES'       => '<input type="button" class="btn btn-primary" id="btn_'.$rs->fields['bprid'].'" value="Save" onclick="update_doctor(\'doctor_id'.$rs->fields['bprid'].'\','.$rs->fields['bprid'].');">',
 								'VCATATAN_AR' => $rs->fields['catatan_ar'],
-                'VAMOUNT' => $rs->fields['myamount']*1
+                'VAMOUNT' => $rs->fields['myamount']*1,
+								'VIS_HITUNG_PERSEN' => $hitung_persen ? 't' : 'f',
           	));
           	$tpl->parseConcatDynamic('row');
           	$rs->moveNext();
