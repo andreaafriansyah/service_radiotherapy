@@ -1725,7 +1725,7 @@ class accounting extends modules
 
   function sub_list_manual_journal($base)/*{{{*/
   {
-    // if($this->S['userdata']->pid==1)$base->db->debug = true;
+     // if($this->S['userdata']->pid==1)$base->db->debug = true;
     set_time_limit(0);
     loadclass('dateparse');
     $dp = new dateparse;
@@ -23159,7 +23159,7 @@ function ubah(tipe)
 	  //New with aging, adopsi dari uob (5995)
   function sub_laporan_piutang_perusahaan($base) /*{{{*/  
   {
-    if($this->S['userdata']->pid==1) $base->db->debug = true;
+  //  if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23510,7 +23510,7 @@ function ubah(tipe)
         //$sisa = $rs->fields['tot_tagihan'] - $rs->fields['byr_pasien'] - $rs->fields['byr_penjamin'];
         $sisa = $rs->fields['saldo'];
         
-       if (strtolower($rs->fields['ket_inv']) != 'belum') {
+       if (trim(strtolower($inv_sudah)) == 'all' || strtolower($rs->fields['ket_inv']) != 'belum') {
 			 	$saldo_akhir += $sisa;
        } 
 
