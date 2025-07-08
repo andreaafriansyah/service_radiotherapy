@@ -643,6 +643,11 @@
           $this->_LabData($base);
           break;
 
+        case 'LabPa':
+          $this->_LabDataPa($base);
+          break;
+
+
         case 'Rad':
           $this->_RadData($base);
           break;
@@ -983,6 +988,122 @@
       header('Content-Type: application/json');
       die(json_encode($data));
     }
+
+    function _LabDataPa($base)
+    {
+      //validate_token();
+      // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+      $pid = $this->get_var('pid');
+      $regpid = $this->get_var('regpid');
+      $regnum = $this->get_var('regnum');
+      $param = $this->get_var('param','regpid');
+
+      if($param=='regpid' || $param=='reload') $addsql = " AND b.regpid=?";
+      elseif($param=='all') $addsql = " AND b.pid=?";
+
+      $sql = "SELECT a.locid, a.order_date, a.sampling_date, (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat,
+                    get_doctor_name(a.tester_id) as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
+                    b.pid, b.regpid, b.no_reg as regnum, a.is_valid  ,a.is_finished
+              FROM laboratory_order_chem a
+                  INNER JOIN regpatient b ON b.regpid=a.regpid
+                  LEFT JOIN person c ON c.pid=a.create_id
+                  LEFT JOIN person d ON d.pid=a.valid_by
+              WHERE 1=1 AND a.is_pa is true{$addsql}
+              ORDER BY a.order_date DESC";
+
+      //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+      if($param=='regpid' || $param == 'reload') $rs = $base->db->Execute($sql,array($regpid));
+      else $rs = $base->db->Execute($sql,array($pid));
+
+      $data = array();
+      $no = 1;
+      while( !$rs->EOF )
+      {
+        $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+        if($sysmex_mode == 't')
+        {
+          $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
+        }
+        
+                $print_lis =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='print_hasil_lis'");
+        if ($rs->fields['is_finished']=='t' && $print_lis =='t') {
+          $finish = 't';
+        }else{
+          $finish = 'f';
+        }
+
+         if ($rs->fields['is_valid']=='t') {
+          $status_valid = 't';
+        }else{
+          $status_valid = 'f';
+        }
+
+        $no_order = $rs->fields['type_rawat'].'-LAB#' . $this->get_admit_key($rs->fields['locid']);
+
+        $sql = "SELECT b.lpname, b.lpid, e.order_date, e.hcid, SUM(x.amount + x.potongan) as tarif
+          FROM laboratory_order_chem_detail a
+              LEFT JOIN bill_patient_row x ON a.lodid = x.bill_id AND x.bphid = 4
+              ,laboratory_param b, laboratory_order_chem e
+          WHERE (a.lpid=b.lpid and a.locid = e.locid AND a.locid={$rs->fields['locid']} AND a.lpid_parent IS NULL)
+          group by a.lpid,b.lpname, b.lpid, e.order_date, e.hcid
+          ORDER BY a.lpid ";
+
+
+        $rs2 = $base->dbquery($sql);
+        $group_id = $rs2->fields['lpgid'];
+        $list_test = '';
+
+        $list_test .= "<ul style='list-style-type: square;'>"; #edit cv pake ul li biar rapih
+
+        $tr =""; #add cv 040118
+
+        while (!$rs2->EOF)
+        {
+          // untuk yang sudah di konfirmasi
+          //$list_test .= '&nbsp; - '.$rs2->fields['lpname'].'<br>';
+          $list_test .= "<li>".$rs2->fields['lpname'].'</li>'; #edit cv pake ul li biar rapih
+
+          /*** B : cv 040118 format print  pemeriksaan lab***/
+          $tr  .= "<tr>";
+                if($nocek==$a){
+                    $tr .= "<td style='text-align: center;'></td>";
+                }else{
+                    $tr .="<td style='text-align: center;'>".$a."</td>";
+                }
+                $tr .="<td style='text-align: center;'>-</td>";
+                $tr .= "<td style='text-align: left;'>".$rs2->fields['lpname']."</td>";
+                $tr .= "</tr>";
+                $nocek =$a;
+          /*** B : cv 040118 format print  pemeriksaan lab***/
+
+          $rs2->moveNext();
+        }
+
+        $list_test .= "</ul>"; #edit cv pake ul li biar rapih
+
+        $data[] = array(
+          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish,
+          '',
+          date('F d, Y',strtotime($rs->fields['order_date'])),
+          date('F d, Y',strtotime($rs->fields['sampling_date'])),
+          $rs->fields['regnum'],
+          $no_order,
+          $rs->fields['nama_dokter'],
+          $rs->fields['usercreate'],
+          $list_test,
+          $rs->fields['nama_confirm'],
+          ''
+        );
+
+        $rs->moveNext();
+      }
+
+      header('Content-Type: application/json');
+      die(json_encode($data));
+    }
+
+
 
     function _LabData_11juni2020($base)
     {

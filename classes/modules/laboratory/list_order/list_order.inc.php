@@ -11,9 +11,11 @@ class list_order extends laboratory
 
 	function sub_laboratorium_list_order($base,$locid="")/*{{{*/
 	{			
-			 if($_SESSION['userdata']->pid==1)$base->db->debug = true;			
+			//if($_SESSION['userdata']->pid==1)$base->db->debug = true;			
 			$tpl = $base->_get_tpl('laboratory_list_order.html');
 			$exc = $this->get_var('exc');
+			$jpid = $this->get_var('jpid', '0', 'txt');
+
 			if($exc=='t')
 			{
 				header('content-type: application/vnd.ms-excel');
@@ -147,6 +149,7 @@ class list_order extends laboratory
 				'TOT_DATANG' => $tot_datang,
 				'TOT_BLM_SELESAI' => $tot_blm_selesai,
 				'TOT_NOW' => $tot_now,
+				'VJPID'         => $jpid,
 				'NOW'	=> date('d-m-Y'),
 				//'ONLOAD'			=> ($locid!="")?"if(window.confirm('Print hasil test laboratorium ?')){test(".$locid.");}":"",
 				'TITLE_LIST_ORDER' =>$base->getLang('List Order Test Laboratorium'),
@@ -214,35 +217,7 @@ class list_order extends laboratory
 			if($stgl_order == "") {
 				$stgl_order = "01-01-1970";
 			}
-				
-			$sql_OLD = "SELECT a.locid, a.doctor_id, a.regpid, a.order_date, a.status, b.pid, c.referrer_dr, a.finish_date, a.is_finished,
-						DATE_PART('HOUR', a.order_date) || ':' || DATE_PART('MINUTE', a.order_date) AS waktu, a.is_valid, a.konfirm_id, c.nama_bebas,
-						c.is_inpatient, c.referrer_internal_dr, c.referrer_name, c.current_dept_nr, c.ifirm_id,
-						(COALESCE(d.room_prefix, '') || ' ' || COALESCE(d.room_nr, '')) as nama_ruangan,
-						d.class_name AS nama_kelas, a.create_id AS user_order,
-						a.sampling_date, b.title, e.status_bill, e.is_closed,
-						e.cito,a.order_note, x.is_closed as acknowledge_kasir
-					FROM laboratory_order_chem a
-					LEFT JOIN note_patient x ON a.locid = x.locid AND a.regpid = x.regpid
-					INNER JOIN regpatient c ON (c.regpid = a.regpid AND a.is_finished='f')
-					INNER JOIN person b ON b.pid = c.pid
-					LEFT JOIN vhotel_allbed d ON c.current_bed_nr = d.hbid
-					LEFT JOIN (SELECT a.locid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill,c.modify_time, sum(CASE WHEN a.is_cito='t' THEN 1 ELSE 0 END) AS cito
-									FROM laboratory_order_chem_detail a
-									LEFT JOIN bill_patient_row b ON a.lodid = b.bill_id AND b.bphid = 4
-									LEFT JOIN bill_patient c ON b.bpid = c.bpid
-									GROUP BY a.locid, c.is_closed, status_bill,c.modify_time) e ON a.locid = e.locid
-					WHERE 1 = 1";
 			
-			// if($konfirmasi=='all')
-			// 	$sql .= "";
-			// elseif ($konfirmasi=='belum_konfirmasi') {
-			// 	$sql .= "AND a.is_valid='f'";
-			// }
-			// elseif ($konfirmasi=='konfirmasi') {
-			// 	$sql .= "AND a.is_valid='t'";
-			// }
-
 			if($konfirmasi=='0'){
 				$filter_sql .= "";
 			}elseif ($konfirmasi=='1') {
@@ -316,7 +291,11 @@ class list_order extends laboratory
 			$order_by .= ($sortby=='date' || $sortby=='')?" ,cito DESC, a.order_date ":'';
 			$order_by .= ($sortby=='nama')?" ,b.name_real":'';
 			$order_by .= ($sortby=='norm')?" ,b.pid":'';
-			
+
+			if($jpid == 1){
+				$filter_sql .= " AND a.is_pa = 't'";
+			}
+
 			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor, 
                      f.ifirm_name, a.is_finished, b.no_reg,
                      (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient , STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param,a.konfirm_id,a.regpid,h.confirm_pid,pp.name_real as user_konfirm_order,h.confirm_date,a.tgl_konfirm
@@ -552,7 +531,7 @@ class list_order extends laboratory
         			$rs->fields['status_bill'] = '<font color=red><b>Acknowledge Kasir</b></font>';
 
 
-        if (($rs->fields['is_valid']=='t')) {
+        if (($rs->fields['is_valid']=='t') && $jpid != 1) {
         	$fungsi2 .= '<li><a title="Resend LIS" href="" onclick="NewWindow(\'?row='.$this->get_var('row').'&mod=resend_sysmex&locid='.$rs->fields['locid'].'&action=edit&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Resend LIS</a></li>';
         }
 

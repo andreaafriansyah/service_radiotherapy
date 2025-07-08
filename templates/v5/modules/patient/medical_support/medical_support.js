@@ -39,13 +39,13 @@ var MedicalSupport = {
 
 	tplListMedicalSupport: function() {
 		// MODAL TEMPLATE
-		var tplLabResult, tplRadResult, tplDetailMed;
+		var tplLabResult, tplLabPaResult, tplRadResult, tplDetailMed;
 
 		// MODAL TEMPLATE
 		var tplModalImages, tplModalLoading;
 
 		// icons
-		var tplDel, tplBtnLabPrint, tplBtnRadPrint, tplBtnRadPrint2, tplStatusDarah, tplSamplingDarah, tplBtnEsignRequest, tplBtnEsignDoc, tplBtnEsignDel;
+		var tplDel, tplBtnLabPrint, tplBtnRadPrint, tplBtnRadPrint2,tplBtnLabPaPrint, tplStatusDarah, tplSamplingDarah, tplBtnEsignRequest, tplBtnEsignDoc, tplBtnEsignDel;
 	},
 
 	initEvent: function() {
@@ -54,6 +54,13 @@ var MedicalSupport = {
 			$('#med-lab-'+data_id).slideToggle('fast');
 			return false;
 		});
+
+		$(document).off('click', '#idLabPa button[id^=toggle-note]').on('click', '#idLabPa button[id^=toggle-note]', function(){
+			var data_id = $(this).attr('data-id');
+			$('#med-lab_pa-'+data_id).slideToggle('fast');
+			return false;
+		});
+
 
 		$(document).off('click', '#idRad button[id^=toggle-note]').on('click', '#idRad button[id^=toggle-note]', function(){
 			var data_id = $(this).attr('data-id');			
@@ -236,6 +243,24 @@ var MedicalSupport = {
 */
     });
 
+	    // modal lab pa
+    $(document).off('click', 'a#idModalLabPa').on('click', 'a#idModalLabPa', function(){
+      var pid = $(this).attr('data-pid'),
+          regpid = $(this).attr('data-regpid'),
+          regnum = $(this).attr('data-regnum'),
+          idorder = $(this).attr('data-idorder');
+
+          NewWindow('cetak.php?mod=anatomical_pathology_result&locid='+idorder+'&regpid='+regpid+'&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+          // NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
+/*
+          $("#myModal").modal({
+            remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=lab&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
+            backdrop: 'static', keyboard: false
+          });
+*/
+    });
+
+
     //B: ESIGN
     $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
     $(document).off('click', '#btnEsignSign').on('click', '#btnEsignSign', EsignModule.SignThisDocument);
@@ -365,6 +390,20 @@ var MedicalSupport = {
       NewWindow('index.php?mod=laboratory_compare_result&result=yes&vpilih=&temp_now=1&all=&page=lab&regpid='+_REGPID+'&pid='+_PID+'&cmd=compare_result');
     });
 
+	$(document).off('click', '.arsip_pa').on('click', '.arsip_pa', function(){
+        var arsip = $(this).attr('data-arsip');
+        if(arsip=='all') {
+			$(this).attr('data-arsip', 'regpid');
+			$(this).html('Lihat Semua Arsip');
+			MedicalSupport.updateDatatable('LabPa', 'regpid');
+        } else {
+			$(this).attr('data-arsip', 'all');
+			$(this).html('Hanya registrasi ini');
+			MedicalSupport.updateDatatable('LabPa', 'all');
+        }
+    });
+
+
     // lihat semua arsip
     $(document).off('click', '.arsip').on('click', '.arsip', function(){    	
     	// var tb = MedicalSupport.dtLab.DataTable();
@@ -490,6 +529,8 @@ var MedicalSupport = {
 					
 					var listLab 			= $('#labSelectedProcedures tbody tr');
 					var ext_locid 		= $('#ext_locid').val();
+
+					var listLabPa     = $('#lab_paSelectedProcedures tbody tr');
 
 					var listRad 			= $('#radSelectedProcedures tbody tr');
 					var ext_romid 		= $('#ext_romid').val();
@@ -666,17 +707,6 @@ var MedicalSupport = {
 													timeout : 8000
 												});
 											} else {
-												/*
-												if ( dt.msg_double_order != '' ) {
-													$.bigBox({
-														title : "Warning",
-														content : dt.msg_double_order+"<br>Tetapi Order Lab masih bisa dilanjutkan",
-														color : "#C46A69",
-														icon : "fa fa-warning shake animated",
-														timeout : 8000
-													});
-												}
-												*/
 												MedicalSupport.updateDatatable('Lab', 'reload');
 											}
 										},
@@ -693,6 +723,113 @@ var MedicalSupport = {
 						});
 	
 					}	// end if (length)
+
+					if ( listLabPa.length > 0 ) {
+						if ( listRad.length > 0 ) {
+							var rad_tester = $('#rad_tester_id').val();
+
+							if(rad_tester=='') {
+								$.bigBox({
+									title : "Dokter Radiologi Belum dipilih",
+									content : "Silahkan pilih dokter pemeriksa sebelum melanjutkan proses",
+									color : "#C46A69",
+									icon : "fa fa-warning shake animated",
+									timeout : 8000
+								});
+
+								return false;
+							}
+						}
+
+						var labTxt = '# Lab Pa : \n';
+						var dk_lab = $('#lab_pa_diagnosa_klinik').val();
+						var nk_lab = $('#lab_pa_catatan_klinik').val();
+						var tgl_sampling = $('#tgl_perj_lab_pa').val();
+						var lab_tester = $('#lab_pa_tester_id').val();
+
+						var lab_ids             = [];
+						var lab_citos   = {};
+						var lab_qtys            = {};
+						var lab_lgdids  = {};
+
+						if(lab_tester=='') {
+                            
+							$.bigBox({
+                  				title : "Dokter Laboratorium Belum dipilih",
+								content : "Silahkan pilih dokter pemeriksa sebelum melanjutkan proses",
+								color : "#C46A69",
+								icon : "fa fa-warning shake animated",
+								timeout : 8000
+              				});
+
+             			 	return false;
+						}
+
+						if ( dk_lab )
+							labTxt += 'Diagnosa Klinis : ' + dk_lab + '\n';
+
+						$(listLabPa).each(function(){
+							var name  = $(this).find('td:first').html().trim();
+							var qty   = $(this).find('input[id=qty]').val();
+							var cito  = $(this).find('input[id=cito]').is(':checked');
+							var id    = $(this).find('input[id=dataId]').val();
+							var lgdid = $(this).find('input[id=lgdid]').val();
+							var xname = name.split(' : ');
+							labTxt += xname + '\n';
+
+							/* save ke temp table */
+							var data = {cmd: 'saveTempDataSoap', regpid: REGPID, tipe: 'lab', id: id, cito: cito, text: name, qty: qty, diag: dk_lab};
+							//$.get(_PATH + '/modules/patient/patient_notes', data, function(d){}, 'json');
+
+							lab_ids.push(id);
+							lab_qtys[id]            = qty;
+							lab_lgdids[id]  = lgdid;
+							lab_citos[id]   = cito;
+						});
+
+						var data = {
+							cmd: 'apiSaveOrderLab',
+							regpid: REGPID,
+							tester_id: lab_tester,
+							diag_klinik: dk_lab,
+							pid: PID,
+							lpids: lab_ids,
+							qtys: lab_qtys,
+							lgdids: lab_lgdids,
+							cito: '',
+							citos: lab_citos,
+							tgl_sampling: tgl_sampling,
+							ext_locid: ext_locid,
+							klinotes: nk_lab,
+							is_pa: 't',
+						};
+
+                        $.ajax({
+							url : _PATH + '/modules/patient/patient_notes',
+							data : data,
+							type : 'get',
+							dataType: 'JSON',
+							async: false,
+							success : function(dt) {
+								if(dt.success==false) {
+									$.bigBox({
+										title : "Error",
+										content : dt.msg,
+										color : "#C46A69",
+										icon : "fa fa-warning shake animated",
+										timeout : 8000
+									});									
+ 								} else {
+ 									MedicalSupport.updateDatatable('Lab', 'reload');
+								}        
+							},
+							error: function() {
+								alert('Failed!');
+							}
+						});
+					}  // end if (length)
+
+
 
 					/* loop row rad */
 					if ( listRad.length > 0 ) {
@@ -1418,6 +1555,12 @@ var MedicalSupport = {
 											} else {
 											  MedicalSupport.updateDatatable('Lab', 'reload');
 											}
+										} else if(type=='LabPa') {
+											if ( ! $.fn.DataTable.isDataTable( '#tblLabPa' ) ) {
+													MedicalSupport.setDatatableLabPa(data, type, '#tblLabPa');
+											} else {
+												MedicalSupport.updateDatatable('LabPa', 'reload');
+											}
 										} else if(type=='Rad') {
 											if ( ! $.fn.DataTable.isDataTable( '#tblRad' ) ) {
 												MedicalSupport.setDatatableRad(data, type, '#tblRad');
@@ -1917,6 +2060,148 @@ var MedicalSupport = {
 
 	    ],
 			"order": [[1, 'asc']],
+		});
+	},
+
+	setDatatableLabPa: function(data, typetab, idname){
+		var datatableHelper                     = undefined;
+		var datatableFixedColumn        = undefined;
+		var datatableColReorder         = undefined;
+		var datatableTabletools         = undefined;
+
+		var breakpointDefinition = {
+				tablet : 1024,
+				phone : 480
+		};
+
+		MedicalSupport.dtLab = $(idname).dataTable({
+			"aaSorting": [],
+                        // custom tampilan datatable toolbar dengan menggunan class bootstrap
+			"sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f><'col-sm-6 col-xs-12 hidden-xs'l>r>"+
+					"t"+
+					"<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6'p>>",
+
+			// set autowidth
+			"autoWidth" : true,
+
+			// custom label search dengan glyphicon
+			"oLanguage": {
+				"sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+			},
+
+			// load datatable helper
+			"preDrawCallback" : function() {
+					// Initialize the responsive datatables helper once.
+					if (!datatableHelper) {
+							datatableHelper = new ResponsiveDatatablesHelper($(idname), breakpointDefinition);
+					}
+			},
+			"rowCallback" : function(nRow) {
+					datatableHelper.createExpandIcon(nRow);
+			},
+			"drawCallback" : function(oSettings) {
+					datatableHelper.respond();
+			},
+
+			// set data
+			"data": data,
+
+			// set default value
+			"columns": [
+					{defaultContent:''},
+					{
+							className: 'details-control',
+							orderable: false,
+							defaultContent:''
+					},
+					{defaultContent:''},
+					{defaultContent:''},
+					{defaultContent:''},
+					{defaultContent:''},
+					{defaultContent:''},
+					{defaultContent:''},
+					{defaultContent:''},
+					{defaultContent:''}
+			],
+
+			"columnDefs": [
+				{
+					"targets": [ 0 ],
+					"visible": false
+				},
+
+				//24092020
+				{
+					"targets": [3],
+					"render": function(data, type, row, meta) {
+						return "";
+					}
+				},
+				//24092020
+				{
+					"targets": [ 1 ],
+					"createdCell":  function (td, cellData, rowData, row, col) {
+						$(td).attr('data-idtab', 'LabPa');
+					}
+				},
+
+				{
+					"render": function( data, type, row, meta ) {
+						//return tplDel.innerHTML.trim();
+						var arrAttr = row[0];
+						var arr = arrAttr.split('|');
+
+						tpl = $.parseHTML(tplBtnLabPaPrint.innerHTML.trim());
+						tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+
+						tpl2 = $.parseHTML(tplBtnLabPaPrintSmear.innerHTML.trim());
+						tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+
+						tpl3 = $.parseHTML(tplBtnLabPrint.innerHTML.trim());
+						tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+
+						tpl_lis = $.parseHTML(tplBtnLabLISPrint.innerHTML.trim());
+						tpl_lis = $(tpl_lis).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+						// tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
+
+						// if(arr[5]=='t') return tpl[0].outerHTML;
+						// else return 'Belum ada hasil';
+
+						tpl_del = $.parseHTML(tplBtnLabDel.innerHTML.trim());
+								tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
+
+
+						// alert(arr[6]);
+						if (arr[6]=='t') {
+							return tpl[0].outerHTML + ' ' + tpl2[0].outerHTML + ' ' + tpl3[0].outerHTML + ' ' + tpl_lis[0].outerHTML;
+						}else{
+							if(arr[5] == 't'){
+								return 'Belum Ada Hasil';
+							}else{
+								return tpl_del[0].outerHTML + ' ' + tpl2[0].outerHTML + ' ' + tpl3[0].outerHTML + ' ' + tpl_lis[0].outerHTML;
+							}
+						}
+					},
+					"targets": [10]
+					},
+				{
+					"targets": [8],
+					"render": function(data, type, row, meta) {
+						var arrAttr = row[0];
+						var arr = arrAttr.split('|');
+
+						if (arr[6]=='t') {
+								return row[8]
+						}else{
+								if(arr[5] == 't'){
+										return row[8]
+								}else{
+										return 'Belum Dikonfirmasi';
+								}
+						}
+					}
+				},
+			],
 		});
 	},
 

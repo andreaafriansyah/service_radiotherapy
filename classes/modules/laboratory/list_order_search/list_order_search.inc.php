@@ -63,7 +63,8 @@ class list_order_search extends laboratory
 			'CBSTATBILL'		=> $cbstatbill,
 			'TYPE_REG'			=> $base->getLang('Jenis Registrasi'),
 			'CBTYPE_REG'		=> $cbtypereg,
-			'FIND' 				=> $base->getLang('Cari')
+			'FIND' 				=> $base->getLang('Cari'),
+			'VJPID'                         => $this->get_var('jpid', '', 'txt')
 		));
 
 		$this->tpl = $tpl;
@@ -320,6 +321,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$status_bill = $this->get_var('status_bill', 't');
 	$is_inp = $this->get_var('is_inp');
 	$ifirm_id = $this->get_var('ifirm_id');
+	$jpid = $this->get_var('jpid', '0', 'txt');
 
 	/*$sql	= "SELECT a.regpid,a.locid,a.order_date,
 				date_part('hour',a.order_date)||':'||date_part('minute',a.order_date) as waktu,
@@ -399,6 +401,10 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$sortby = $this->get_var('sortby');
 	$addORDER .= ($sortby=='date' || $sortby=='')?" ORDER BY b.order_date desc":' ';
 	$addORDER .= ($sortby=='nama')?" ORDER BY LOWER(c.name_real)":" ";
+
+	if($jpid == 1){
+		$addSQL .= " AND b.is_pa = 't'";
+	}
 
 	$sql = "SELECT b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
 				b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
