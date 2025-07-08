@@ -1068,7 +1068,7 @@ class konsolidasi extends Modules
             $user = $_SESSION['userdata']->pid;
             $cekConfigPmk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'limitasi_revisi_soap'");
             $cekAuthUserRev = $base->dbGetOne("SELECT autid FROM auth WHERE pid = $user AND autgid = 30");
-            $initialSite = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'inisial_site'");
+            $site_initial = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'inisial_site'");
             if($meta_code == 200 && $meta_msg == 'Ok'){
                 $inc = 1;
                 $is_perawat = $this->_is_perawat($base, $this->S['userdata']->pid) == 't' ? 1 : 0;
@@ -1311,8 +1311,8 @@ class konsolidasi extends Modules
                     if (!empty($pla['order']['data_order'])) {
                         $button = '::btn_lihat_jangmed::';
                         $pla['order']['data_order'] = preg_replace(
-                            '/(# Laboratorium\s*:)/i', 
-                            '$1 ' . $button, 
+                            '/(#\s*(Laboratorium|Lab)\s*:\s*)/i',
+                            '$1' . $button,
                             $pla['order']['data_order']
                         );
                     }
