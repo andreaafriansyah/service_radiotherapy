@@ -36,6 +36,7 @@
 
             $site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
             $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+            $pid_primary = $base->dbGetOne("SELECT coalesce(primary_pid,0) as primary_pid FROM person WHERE pid = ".$pid);
 
             $tpl->assign(array(
                 'RELPATH'           => $relpath,
@@ -57,6 +58,7 @@
                     var _REGPID = '".$regpid."';
                     var _REGNUM = '".$regnum."';
                     var site_initial = '".$site_initial."';
+                    var _PRIMARY_PID = '".$pid_primary."';
                 </script>";
 
             $tpl->echoParsedPage();
