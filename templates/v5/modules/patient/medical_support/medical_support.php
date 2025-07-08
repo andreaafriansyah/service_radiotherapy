@@ -1156,6 +1156,21 @@
       $regnum = $this->get_var('regnum');
       $param = $this->get_var('param','regpid');
 
+      $site = $this->get_var('site','','txt');
+      $rs_name = $base->dbGetOne("select data from configs where confname='company_name_sort'");
+      if($site == 'allSite'){
+        $pid_primary = $base->dbGetOne("SELECT coalesce(primary_pid,0) as primary_pid FROM person WHERE pid = ".$pid);
+        $site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+
+        LoadClass('modules.konsolidasi');
+        $console = new konsolidasi($base);
+        $console->Q['pid'] = $pid_primary;
+        $console->Q['site_initial'] = $site_initial;
+
+        $dataRadPatient = $console->sub_searchDataRad($base);
+        $returnConsole = json_decode($dataRadPatient, true);
+      }
+
       if($param=='regpid' || $param=='reload') $addsql = " AND b.regpid=?";
       elseif($param=='all') $addsql = " AND b.pid=?";
 
@@ -1231,7 +1246,7 @@
 
         $data[] = array(
           $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid,
-          '',
+          $rs->fields['tgl_order'],
           $no_order,
           // date('F d, Y',strtotime($rs->fields['tgl_order'])),
           (!empty($rs->fields['tgl_order'])) ? $d->dbtstamp2stringlong($rs->fields['tgl_order']) : '-',
@@ -1246,12 +1261,54 @@
           (!empty($rs->fields['konfirm_id'])) ? $d->dbtstamp2stringlong($rs->fields['tgl_konfirm']) : '',
 					($rs->fields['confirm_by']) ?  date('d F Y H:i',strtotime($rs->fields['confirm_date']))."<br><b> By : ".$rs->fields['confirm_by']."</b>" : '',
           $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
-          '',
+          $rs_name.'|0',
           $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
         );
 
         $rs->moveNext();
       }
+
+      if((!isset($returnConsole['error']) || $returnConsole['error'] == '') && $site == 'allSite'){
+        // $this->myprint_r($returnConsole);
+      	$dataRad = $returnConsole['response']['data'];
+        foreach($dataRad as $k => $v){
+            if ($v['is_valid']) {
+                $status_valid = 't';
+            } else {
+                $status_valid = 'f';
+            }
+
+            $list_test = '';
+            if($v['jenis_periksa'] != ''){
+                $list_jenis_periksa = json_decode($v['jenis_periksa'],true);
+                if(@intval(count($list_jenis_periksa)) > 0){
+                    $list_test .= "<ul style='list-style-type: square;'>";
+                    foreach($list_jenis_periksa as $kk => $vv){
+                        $list_test .= "<li>".$vv['jenis_periksa']."</li>";
+                    }
+                    $list_test .= "</ul>";
+                }
+            }
+
+            $no_order = $v['type_rawat'].'-RAD#' . $this->get_admit_key($v['romid']);
+            $data[] = array(
+                (($v['tipe_rad'] == 'db' || $v['tipe_rad'] == 'file') ? $v['romid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Rad|'.$status_valid.'|'.$v['dir_rad'] : $v['romid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Rad|'.$status_valid),
+                $v['tgl_order'],
+                $no_order,
+                (!empty($v['tgl_order'])) ? $d->dbtstamp2stringlong($v['tgl_order']) : '-',
+                (!empty($v['tgl_sampling'])) ? $d->dbtstamp2stringina($v['tgl_sampling']) : '-',
+                $v['nama_dokter'],
+                $list_test,
+                $v['usercreate'],
+                $v['nama_confirm'],
+                (!empty($v['konfirm_id'])) ? $d->dbtstamp2stringlong($v['tgl_konfirm']) : '',
+                ($v['confirm_by']) ? date('d F Y H:i',strtotime($v['confirm_date']))."<br><b> By : ".$v['confirm_by']."</b>" : '',
+                $e_s->status_req_disp[$v['esign_status']] ?: '-',
+                $v['source'].'|1',
+                $v['esign_status'].'|'.$v['tester_id'].'|'.$v['data_signer'],
+            );
+        }
+    }
         
       header('Content-Type: application/json');
       die(json_encode($data));

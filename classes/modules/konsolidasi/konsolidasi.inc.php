@@ -329,6 +329,50 @@ class konsolidasi extends Modules
         }
     }
 
+    function sub_searchDataRad($base){
+        $from = $this->get_var('from','api','txt');
+        $pid_primary = $this->get_var('pid_primary','','txt');
+        $pid = $this->get_var('pid','','txt');
+        $site_initial = $this->get_var('site_initial','','txt');
+
+        $token = $this->getToken($base);
+        if(isset($token['error']) && $token['error']) {
+            if($from){
+                return json_encode($token);
+            }else{
+                die(json_encode($token));
+            }
+        }
+
+        $addurl = '?from='.$from;
+        if($pid){
+            $addurl .= '&pid='.urlencode($pid);
+        }
+        if($pid_primary){
+            $addurl .= '&pid_primary='.urlencode($pid_primary);
+        }
+        if($site_initial){
+            $addurl .= '&site_initial='.urlencode($site_initial);
+        }
+
+        // $this->base_url = 'http://192.168.0.11:74/~fazril/v6/public';
+        $url = $this->base_url.'/api/rad/order-rad'.$addurl;
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+        $response_data = $this->sendRequest($url, $arrheader);
+
+        $this->logData($base,$url,[],$response_data);
+
+        if($from){
+            return json_encode($response_data);
+        }else{
+            die(json_encode($response_data));
+        }
+    }
+
     function sub_getCPPT($base){
         $from = $this->get_var('from','api','txt');
         $pid_primary = $this->get_var('pid_primary','','txt');
@@ -1743,6 +1787,7 @@ class konsolidasi extends Modules
         $user = $base->dbGetone("SELECT data FROM configs_rs where confname = 'user_konsol'");
         $pass = $base->dbGetone("SELECT data FROM configs_rs where confname = 'pass_konsol'");
         $url = $this->base_url.'/api/get-token';
+
 
         $arrheader =  array(
             'x-username: '.$user,
