@@ -1,185 +1,196 @@
 <!-- start laboratory_paramgroup_add.html -->
 <script language="JavaScript">
 
-function chkform_addform(frm)
-{
-	if (!checkBlank(frm.lpgrname)) return false;
-  if (!checkBlank(frm.no_urut)) return false;
-	return true;
-}
+  function chkform_addform(frm) {
+    if (!checkBlank(frm.lpgrname)) return false;
+    if (!checkBlank(frm.no_urut)) return false;
+    return true;
+  }
 
 </script>
 <div class="general-container">
-    <form class="forms" id="myform" name="addform" action="?mod=laboratory_paramgroup_act" method="post" onSubmit="return chkform_addform(this)">
-        <header>{{FORM TAMBAH KATEGORI}}</header>
-        <div class="padding-10 form-bg">
-            <fieldset class="fth">
-                <fieldset>
-                    <div>
-                        <label>{{NAMA KATEGORI}}</label>
-                        <input type="text" name="lpgrname" id="lpgrname" size="40" value="{VNAMA_GROUP}">
-                    </div>
-                    <div>
-                        <label>{NO}</label>
-                        <input type="text" name="no_urut" id="no_urut" size="5" value="{VNO}">
-                    </div>
-                </fieldset>
-            </fieldset>
-            <fieldset class="trd">
-                <fieldset>
-                    <div>
-                        <label>{KETERANGAN}</label>
-                        <textarea name="keterangan" cols="60" rows="3" wrap="VIRTUAL">{VKETERANGAN}</textarea>
-                    </div>
-                </fieldset>
-            </fieldset>
-       
-    <fieldset class="hlf">
-				<div>
-      <label>Custom COA <input type="checkbox" name="show_coa" id="show_coa" onClick="show_hide_coa();" value="yes" /></label>
-      <label> </label>
-				</div>
-    </fieldset>
-    <fieldset class="mycoa hlf" >
-				<div>
-      <label> &nbsp;</label>
-      <label> &nbsp;</label>
-				</div>
-    </fieldset>
+  <form class="forms" id="myform" name="addform" action="?mod=laboratory_paramgroup_act" method="post"
+    onSubmit="return chkform_addform(this)">
+    <header>{{FORM TAMBAH KATEGORI}}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="fth">
+        <fieldset>
+          <div>
+            <label>{{NAMA KATEGORI}}</label>
+            <input type="text" name="lpgrname" id="lpgrname" size="40" value="{VNAMA_GROUP}">
+          </div>
+          <div>
+            <label>{NO}</label>
+            <input type="text" name="no_urut" id="no_urut" size="5" value="{VNO}">
+          </div>
+        </fieldset>
+      </fieldset>
+      <fieldset class="trd">
+        <fieldset>
+          <div>
+            <label>{KETERANGAN}</label>
+            <textarea name="keterangan" cols="60" rows="3" wrap="VIRTUAL">{VKETERANGAN}</textarea>
+          </div>
+        </fieldset>
+      </fieldset>
 
-    <fieldset class="mycoa" style="display:none">
-				<div>
-      <label>{COAIDIN}</label>
-      {VCOAIDIN}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COAIDOUT}</label>
-      {VCOAIDOUT}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COACOSTINP}</label>
-      {VCOACOSTINP}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COACOSTOUT}</label>
-      {VCOACOST}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COAPROV}</label>
-      {VCOAPROV}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COAJPIN}</label>
-      {VCOAJPIN}
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COAJPOUT}</label>
-      {VCOAJPOUT}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COABAHPIN}</label>
-      {VCOABAHPIN}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COABAHPOUT}</label>
-      {VCOABAHPOUT}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COAOTHERIN}</label>
-      {VCOAOTHERIN}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
-				<div>
-      <label>{COAOTHEROUT}</label>
-      {VCOAOTHEROUT}
-				</div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
+      <fieldset class="fth">
         <div>
-      <label>{COADOCTOROUT}</label>
-      {VCOADOCTOROUT}
+          <label>Custom COA <input type="checkbox" name="show_coa" id="show_coa" onClick="show_hide_coa();"
+              value="yes" /></label>
+          <label> </label>
         </div>
-    </fieldset>
-    <fieldset class="mycoa " style="display:none">
+      </fieldset>
+      <fieldset class="trd">
         <div>
-      <label>{COADOCTORIN}</label>
-      {VCOADOCTORIN}
+          <label>Group Parameter PA </label>
+          <label><input type="checkbox" name="is_pa" id="is_pa" value="t" {CHK_PA} />
+            <p1 style="color:red;font-size:7pt;">* Checklist jika group paramater PA, jika tidak dicheklist maka
+              termasuk group parameter PK</p1>
+          </label>
         </div>
-    </fieldset>
-    
-    <fieldset >
-        <div>
-      <label>POS Rugi Laba Tindakan Medik</label>
-      {cb_tindakan_medik}
-        </div>
-    </fieldset>
+      </fieldset>
 
-    <fieldset >
+      <fieldset class="mycoa hlf">
         <div>
-      <label>POS Rugi Laba Tindakan Keperawatan</label>
-      {cb_tindakan_perawat}
+          <label> &nbsp;</label>
+          <label> &nbsp;</label>
         </div>
-    </fieldset>
+      </fieldset>
 
-    <fieldset >
+      <fieldset class="mycoa" style="display:none">
         <div>
-      <label>POS Rugi Laba BHP</label>
-      {cb_bhp}
+          <label>{COAIDIN}</label>
+          {VCOAIDIN}
         </div>
-    </fieldset>
-     
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COAIDOUT}</label>
+          {VCOAIDOUT}
         </div>
-        <footer>
-            <input type="hidden" name="action" value="{VACTION}">
-            <input type="hidden" name="lpgid" value="{VLPGID}">
-            <input class="btn btn-default" type="button" name="batal" id="batal2"  value="{BATAL}" onClick="window.location.replace('?mod=laboratory_paramgroup&{SID}')">
-            <input class="btn btn-primary" type="submit"  name="tambah" value="{TAMBAH}">
-        </footer>
-    </form>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COACOSTINP}</label>
+          {VCOACOSTINP}
+        </div>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COACOSTOUT}</label>
+          {VCOACOST}
+        </div>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COAPROV}</label>
+          {VCOAPROV}
+        </div>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COAJPIN}</label>
+          {VCOAJPIN}
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COAJPOUT}</label>
+          {VCOAJPOUT}
+        </div>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COABAHPIN}</label>
+          {VCOABAHPIN}
+        </div>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COABAHPOUT}</label>
+          {VCOABAHPOUT}
+        </div>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COAOTHERIN}</label>
+          {VCOAOTHERIN}
+        </div>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COAOTHEROUT}</label>
+          {VCOAOTHEROUT}
+        </div>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COADOCTOROUT}</label>
+          {VCOADOCTOROUT}
+        </div>
+      </fieldset>
+      <fieldset class="mycoa " style="display:none">
+        <div>
+          <label>{COADOCTORIN}</label>
+          {VCOADOCTORIN}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <div>
+          <label>POS Rugi Laba Tindakan Medik</label>
+          {cb_tindakan_medik}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <div>
+          <label>POS Rugi Laba Tindakan Keperawatan</label>
+          {cb_tindakan_perawat}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <div>
+          <label>POS Rugi Laba BHP</label>
+          {cb_bhp}
+        </div>
+      </fieldset>
+
+    </div>
+    <footer>
+      <input type="hidden" name="action" value="{VACTION}">
+      <input type="hidden" name="lpgid" value="{VLPGID}">
+      <input class="btn btn-default" type="button" name="batal" id="batal2" value="{BATAL}"
+        onClick="window.location.replace('?mod=laboratory_paramgroup&{SID}')">
+      <input class="btn btn-primary" type="submit" name="tambah" value="{TAMBAH}">
+    </footer>
+  </form>
 </div>
 
 <script>
-var show_coa="{SHOW_COA}";
+  var show_coa = "{SHOW_COA}";
 
-function show_hide_coa() {
-  if ($('#show_coa').attr('checked')=='checked') { 
-    $('.mycoa').css('display','');
+  function show_hide_coa() {
+    if ($('#show_coa').attr('checked') == 'checked') {
+      $('.mycoa').css('display', '');
+    }
+    else {
+      $('.mycoa').css('display', 'none');
+    }
   }
-  else {
-    $('.mycoa').css('display','none');
-  }
-}
 
 
-function post_form()
-{
-  //custom coa hrs ke isi semua!
-  var cek = 0;
-  var nocek = 0;
-  var myok = true;
+  function post_form() {
+    //custom coa hrs ke isi semua!
+    var cek = 0;
+    var nocek = 0;
+    var myok = true;
 
-  if (!checkBlank(frm.lpgrname)) myok = false;
-  if (!checkBlank(frm.no_urut)) myok = false;
-  
-  $('.mycoa select').each(function(item) {
+    if (!checkBlank(frm.lpgrname)) myok = false;
+    if (!checkBlank(frm.no_urut)) myok = false;
+
+    $('.mycoa select').each(function (item) {
       //console.log($(this).attr('name'));
       if (($(this).val() == '') && (cek > 0)) {
         alert('Please select/unselect all coa settings!');
@@ -189,35 +200,34 @@ function post_form()
       }
       if ($(this).val() != '') cek = cek + 1;
       else nocek = nocek + 1;
-  });
-  if ((nocek > 0) && (cek > 0))
-  {
-    alert('Please select/unselect all coa settings!');
-    myok = false;
-  }
-
-  if (myok) {
-    if (confirm('{TAMBAH} ?')) {
-      return true;
+    });
+    if ((nocek > 0) && (cek > 0)) {
+      alert('Please select/unselect all coa settings!');
+      myok = false;
     }
+
+    if (myok) {
+      if (confirm('{TAMBAH} ?')) {
+        return true;
+      }
+    }
+
+    return false;
+
   }
 
-  return false;
-
-}
-
-$(document).ready(function() {
+  $(document).ready(function () {
     if (show_coa == 'yes') {
-      $('.mycoa').css('display','');
-      $('#show_coa').attr('checked','checked');
+      $('.mycoa').css('display', '');
+      $('#show_coa').attr('checked', 'checked');
     }
 
     $('#myform').submit(function (event) {
-      if (post_form()==false) {
+      if (post_form() == false) {
         event.preventDefault();
       }
     });
-});
+  });
 
 
 </script>
