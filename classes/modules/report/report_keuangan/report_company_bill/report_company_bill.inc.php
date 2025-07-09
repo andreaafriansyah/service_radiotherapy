@@ -17554,7 +17554,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 			$tpl=&$base->_get_tpl('print_invoice_kwitansi_xls.html');
 							$disp       = 'none';
 				}else{
-			$tpl=&$base->_get_tpl('print_invoice_kwitansi_maunal_ar.html');
+		//	$tpl=&$base->_get_tpl('print_invoice_kwitansi_maunal_ar.html');
 							$exp        = '<input type="submit" name="Excel" id="Excel" value="Export Excel"  style="border-width: 3px; border-style: double;" />';
 			}
 
