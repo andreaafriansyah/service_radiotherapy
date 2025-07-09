@@ -224,20 +224,25 @@ var MedicalSupport = {
       var pid = $(this).attr('data-pid'),
           regpid = $(this).attr('data-regpid'),
           regnum = $(this).attr('data-regnum'),
-          idorder = $(this).attr('data-idorder');
-		  tipe_lab = $(this).attr('data-tipelab');
-		  dir_lab = $(this).attr('data-dirlab');
-		  site = $(this).attr('data-site');
+          idorder = $(this).attr('data-idorder'),
+		  tipe_lab = $(this).attr('data-tipelab'),
+		  dir_lab = $(this).attr('data-dirlab'),
+		  site = $(this).attr('data-site'),
+		  ip_address = $(this).attr('data-ipaddress');
 
 		if(site == '1'){ // Jika site lain
+			if(tipe_lab == 'local'){
+				NewWindow('http://'+ip_address+'/'+'print.php?mod=laboratory_list_order_search_detail&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			} else {
+				NewWindow('http://'+ip_address+'/'+dir_lab+'/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			}
+		} else {
+			// Ini default untuk this site
 			if(tipe_lab == 'local'){
 				NewWindow('print.php?mod=laboratory_list_order_search_detail&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
 			} else {
 				NewWindow(dir_lab+'/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
 			}
-		} else {
-			// Ini default untuk this site sentramedika
-			NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
 		}
 /*
           $("#myModal").modal({
@@ -1875,7 +1880,7 @@ var MedicalSupport = {
             let tplRender = '';
 
             tpl = $.parseHTML(tplBtnLabPrint.innerHTML.trim());
-			tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tipelab':arr[7], 'data-dirlab':arr[8], 'data-site':arrS[1]});
+			tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tipelab':arr[7], 'data-dirlab':arr[8], 'data-site':arrS[1], 'data-ipaddress':arr[9]});
             // tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
 
             // if(arr[5]=='t') return tpl[0].outerHTML;
@@ -1926,10 +1931,12 @@ var MedicalSupport = {
               }
             }
 
-			var arrSite = row[12];
-                        var arrS = arrSite.split('|');
 			if(arrS[1] == '1'){ // Jika site lain
-				return '';
+				if (arr[6]=='t') {
+					return '<div class="flex-center">'+tplRender+'</div>';
+				} else {
+					return '';
+				}
 			}else{
 		            	return '<div class="flex-center">'+tplRender+'</div>';
 			}
