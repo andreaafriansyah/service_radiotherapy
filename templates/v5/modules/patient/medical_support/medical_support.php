@@ -1244,8 +1244,12 @@
         $rs4->moveNext();
       }
 
+      // local -> jika tidak bridging rad [Example : $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid.'|local|no_data']
+      // db -> jika bridging dan sharing db [Example : $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid.'|db|no_data']
+      // file -> jika bridging dan sharing folder [Example : $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid.'|file|no_data']
+
         $data[] = array(
-          $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid,
+          $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid.'|no_data|no_data',
           $rs->fields['tgl_order'],
           $no_order,
           // date('F d, Y',strtotime($rs->fields['tgl_order'])),
@@ -1292,16 +1296,16 @@
 
             $no_order = $v['type_rawat'].'-RAD#' . $this->get_admit_key($v['romid']);
             $data[] = array(
-                (($v['tipe_rad'] == 'db' || $v['tipe_rad'] == 'file') ? $v['romid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Rad|'.$status_valid.'|'.$v['dir_rad'] : $v['romid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Rad|'.$status_valid),
+                $v['romid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Rad|'.$status_valid.'|'.$v['tipe_rad'].'|'.$v['dir_rad'],
                 $v['tgl_order'],
                 $no_order,
-                (!empty($v['tgl_order'])) ? $d->dbtstamp2stringlong($v['tgl_order']) : '-',
-                (!empty($v['tgl_sampling'])) ? $d->dbtstamp2stringina($v['tgl_sampling']) : '-',
+                ($v['tgl_order'])?date('d F Y H:i',strtotime($v['tgl_order'])):'',
+                ($v['tgl_sampling'])?date('d F Y H:i',strtotime($v['tgl_sampling'])):'',
                 $v['nama_dokter'],
                 $list_test,
                 $v['usercreate'],
                 $v['nama_confirm'],
-                (!empty($v['konfirm_id'])) ? $d->dbtstamp2stringlong($v['tgl_konfirm']) : '',
+                ($v['tgl_konfirm'])?date('d F Y H:i',strtotime($v['tgl_konfirm'])):'',
                 ($v['confirm_by']) ? date('d F Y H:i',strtotime($v['confirm_date']))."<br><b> By : ".$v['confirm_by']."</b>" : '',
                 $e_s->status_req_disp[$v['esign_status']] ?: '-',
                 $v['source'].'|1',

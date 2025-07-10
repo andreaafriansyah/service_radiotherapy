@@ -265,7 +265,10 @@ var MedicalSupport = {
 		var pid = $(this).attr('data-pid'),
 	  regpid = $(this).attr('data-regpid'),
 	  regnum = $(this).attr('data-regnum'),
-	  idorder = $(this).attr('data-idorder');
+	  idorder = $(this).attr('data-idorder'),
+	  tipe_lab = $(this).attr('data-tipelab'),
+		dir_lab = $(this).attr('data-dirlab'),
+		site = $(this).attr('data-site');
 
 		 NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
   });
@@ -275,7 +278,10 @@ var MedicalSupport = {
       	var pid = $(this).attr('data-pid'),
         regpid = $(this).attr('data-regpid'),
         regnum = $(this).attr('data-regnum'),
-        idorder = $(this).attr('data-idorder');
+        idorder = $(this).attr('data-idorder'),
+		tipe_lab = $(this).attr('data-tipelab'),
+		  dir_lab = $(this).attr('data-dirlab'),
+		  site = $(this).attr('data-site');
 
            NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
    //       NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
@@ -293,7 +299,10 @@ var MedicalSupport = {
       var pid = $(this).attr('data-pid'),
           regpid = $(this).attr('data-regpid'),
           regnum = $(this).attr('data-regnum'),
-          idorder = $(this).attr('data-idorder');
+          idorder = $(this).attr('data-idorder'),
+		  tipe_lab = $(this).attr('data-tipelab'),
+		  dir_lab = $(this).attr('data-dirlab'),
+		  site = $(this).attr('data-site');
 
           $("#myModal").modal({
             remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rad&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
@@ -2080,17 +2089,20 @@ var MedicalSupport = {
 	      		var arrAttr = row[0];
 	      		var arr = arrAttr.split('|');
 
+				var arrSite = row[12];
+				var arrS = arrSite.split('|');
+
             let tplRender = '';
 
             tpl = $.parseHTML(tplBtnRadPrint.innerHTML.trim());
-            tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+            tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
             //tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
 
             tpl2 = $.parseHTML(tplBtnRadPrint2.innerHTML.trim());
-            tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+            tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
 
 			tpl3 = $.parseHTML(tplBtnRadPic.innerHTML.trim());
-            tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+            tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
 
             // if(arr[5]=='t') return tpl[0].outerHTML;
             // else return 'Belum ada hasil';           
