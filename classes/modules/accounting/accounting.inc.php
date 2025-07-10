@@ -25584,7 +25584,17 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $tpl = $base->_get_tpl('posting_jurnal_perday.html');
     $tpl->defineDynamicBlock('row');
 
-    $sql = "SELECT DATE(trans_date) as tgl_jurnal, COUNT(gltid) as jml FROM gl_trans WHERE gttid NOT IN (1,5,6,28,34,52,51,53,54,55,56,67) AND is_posted IS NOT TRUE GROUP BY DATE(trans_date) ORDER BY DATE(trans_date) ASC";
+    $sql = "SELECT TO_CHAR(DATE_TRUNC('month', a.trans_date), 'YYYY-MM') AS tgl_jurnal, 
+			COUNT(a.gltid) AS jml
+			FROM 
+			gl_trans a 
+			JOIN gl_transdetail b ON a.gltid = b.gltid
+			WHERE 
+			a.gttid NOT IN (52,55,56,5) AND a.is_posted IS NOT TRUE
+			GROUP BY 
+			TO_CHAR(DATE_TRUNC('month', a.trans_date), 'YYYY-MM')
+			ORDER BY 
+			TO_CHAR(DATE_TRUNC('month', a.trans_date), 'YYYY-MM') ASC";
     $rs = $base->dbQuery($sql);
 
     while(!$rs->EOF){
