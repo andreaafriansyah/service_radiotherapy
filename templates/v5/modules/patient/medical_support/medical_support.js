@@ -266,8 +266,8 @@ var MedicalSupport = {
 	  regpid = $(this).attr('data-regpid'),
 	  regnum = $(this).attr('data-regnum'),
 	  idorder = $(this).attr('data-idorder'),
-	  tipe_lab = $(this).attr('data-tipelab'),
-		dir_lab = $(this).attr('data-dirlab'),
+	  tipe_rad = $(this).attr('data-tiperad'),
+		dir_rad = $(this).attr('data-dirrad'),
 		site = $(this).attr('data-site');
 
 		 NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
@@ -279,8 +279,8 @@ var MedicalSupport = {
         regpid = $(this).attr('data-regpid'),
         regnum = $(this).attr('data-regnum'),
         idorder = $(this).attr('data-idorder'),
-		tipe_lab = $(this).attr('data-tipelab'),
-		  dir_lab = $(this).attr('data-dirlab'),
+		tipe_rad = $(this).attr('data-tiperad'),
+		  dir_rad = $(this).attr('data-dirrad'),
 		  site = $(this).attr('data-site');
 
            NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
@@ -300,8 +300,8 @@ var MedicalSupport = {
           regpid = $(this).attr('data-regpid'),
           regnum = $(this).attr('data-regnum'),
           idorder = $(this).attr('data-idorder'),
-		  tipe_lab = $(this).attr('data-tipelab'),
-		  dir_lab = $(this).attr('data-dirlab'),
+		  tipe_rad = $(this).attr('data-tiperad'),
+		  dir_rad = $(this).attr('data-dirrad'),
 		  site = $(this).attr('data-site');
 
           $("#myModal").modal({
