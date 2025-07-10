@@ -547,14 +547,14 @@ class list_order extends laboratory
                 if(($rs->fields['is_valid']=='f' || $rs->fields['is_valid']=='') && $rs->fields['finish_date']==''){
                 	if($is_mcu == 't')
         					{
-        						$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';
+        						$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&jpid='.$jpid.'&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';
         					}
         					else
         					{
-        						$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';        	
+        						$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&jpid='.$jpid.'&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';        	
         					}
                 }elseif ($rs->fields['finish_date']=='' || 1==1) {
-                	$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';        	
+                	$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&jpid='.$jpid.'&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';        	
                 }else{
                 	
                 }

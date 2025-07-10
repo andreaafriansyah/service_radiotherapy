@@ -611,7 +611,7 @@
                                 <div class="col-lg-1">{{Unit}}</div>
                                 <div class="col-lg-4">{{Catatan}}</div>
                         </li>
- 						{|#Arr|}
+ 												{|#Arr|}
                         <li class="row">
                           <div class="col-lg-5 parent txt-color-green">{|lpname|}</div>
                           <div class="col-lg-1"><span class="{|flag|}">{|result|}</span></div>
@@ -762,9 +762,19 @@
 		<i class="fa fa-print"></i>
 	</a>
 </template>
+<template id="tplBtnLabLISPrint">
+        <a id="idModalLabLIS" class="btn btn-default btn-sm" style="background:;" >Hasil Sysmex
+        </a>
+</template>
 
 <template id="tplBtnLabPaPrint">
         <a id="idModalLabPa" class="btn btn-default btn-sm">Hasil Lab PA
+                <!-- <i class="fa fa-print"></i> -->
+        </a>
+</template>
+
+<template id="tplBtnLabPaPrintSmear">
+        <a id="idModalLabPaSmear" class="btn btn-default btn-sm">Hasil Lab PapSmear
                 <!-- <i class="fa fa-print"></i> -->
         </a>
 </template>

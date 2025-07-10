@@ -647,7 +647,6 @@
           $this->_LabDataPa($base);
           break;
 
-
         case 'Rad':
           $this->_RadData($base);
           break;
@@ -876,8 +875,8 @@
              	 		LEFT JOIN person f ON (e.confirm_pid = f.pid)
                   LEFT JOIN esign_document x ON a.locid = x.reff_id AND source = 'laboratorium'
                   LEFT JOIN esign_document_signer y ON x.edid = y.edid
-                  LEFT JOIN person z ON y.pid = z.pid
-              WHERE 1=1 {$addsql}
+									LEFT JOIN person z ON y.pid = z.pid
+              WHERE 1=1 AND a.is_pa IS NOT TRUE {$addsql}
               GROUP BY a.locid, b.regpid, c.pid, d.pid, e.confirm_pid, e.confirm_date, f.pid, x.edid
               ORDER BY a.order_date DESC";
 
@@ -1008,7 +1007,7 @@
                   INNER JOIN regpatient b ON b.regpid=a.regpid
                   LEFT JOIN person c ON c.pid=a.create_id
                   LEFT JOIN person d ON d.pid=a.valid_by
-              WHERE 1=1 AND a.is_pa is true{$addsql}
+              WHERE 1=1 AND a.is_pa is true {$addsql}
               ORDER BY a.order_date DESC";
 
       //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')

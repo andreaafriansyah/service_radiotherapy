@@ -402,7 +402,9 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$addORDER .= ($sortby=='date' || $sortby=='')?" ORDER BY b.order_date desc":' ';
 	$addORDER .= ($sortby=='nama')?" ORDER BY LOWER(c.name_real)":" ";
 
+	$disp_printpa = 'none';
 	if($jpid == 1){
+		$disp_printpa = '';
 		$addSQL .= " AND b.is_pa = 't'";
 	}
 
@@ -611,10 +613,11 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 		$no++;
 		$rs->moveNext();
 	}
-	
+
 	$tpl->assign(array(
 	'VJML'  => $noo,
 	'PID' => $pid,
+	'DISP_PRINTPA' => $disp_printpa,
 	'REGPID' => $regpid,
 	'DISPPIL'	=> $disppil,
   'RANDOM_ID' => uniqid('',true),
