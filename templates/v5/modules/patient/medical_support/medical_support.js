@@ -224,20 +224,24 @@ var MedicalSupport = {
       var pid = $(this).attr('data-pid'),
           regpid = $(this).attr('data-regpid'),
           regnum = $(this).attr('data-regnum'),
-          idorder = $(this).attr('data-idorder');
-		  tipe_lab = $(this).attr('data-tipelab');
-		  dir_lab = $(this).attr('data-dirlab');
+          idorder = $(this).attr('data-idorder'),
+		  tipe_lab = $(this).attr('data-tipelab'),
+		  dir_lab = $(this).attr('data-dirlab'),
 		  site = $(this).attr('data-site');
 
 		if(site == '1'){ // Jika site lain
-			if(tipe_lab == 'local'){
+			if(tipe_lab == 'local' || tipe_lab == 'db'){
 				NewWindow('print.php?mod=laboratory_list_order_search_detail&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
 			} else {
 				NewWindow(dir_lab+'/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
 			}
 		} else {
-			// Ini default untuk this site sentramedika
-			NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			// Ini default untuk this site
+			if(tipe_lab == 'local' || tipe_lab == 'db'){
+				NewWindow('print.php?mod=laboratory_list_order_search_detail&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			} else {
+				NewWindow(dir_lab+'/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			}
 		}
 /*
           $("#myModal").modal({
@@ -1926,12 +1930,16 @@ var MedicalSupport = {
               }
             }
 
-			var arrSite = row[12];
-                        var arrS = arrSite.split('|');
-			if(arrS[1] == '1'){ // Jika site lain
-				return '';
-			}else{
-		            	return '<div class="flex-center">'+tplRender+'</div>';
+			if(arrS[1] == '1') { // Jika site lain
+				if(arr[6] == 't') {
+					return '<div class="flex-center">'+tplRender+'</div>';
+				} else if(arr[5] == 't') {
+					return 'Belum Ada Hasil';
+				} else {
+					return '';
+				}
+			} else {
+				return '<div class="flex-center">'+tplRender+'</div>';
 			}
 	      	}, 
 	      	"targets": [12] 

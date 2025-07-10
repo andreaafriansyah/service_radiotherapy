@@ -951,7 +951,7 @@
         $data[] = array(
           // $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid,
           // '',
-          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|null|null',
+          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|no_data|no_data',
           strtotime($rs->fields['order_date']),
           date('d F Y H:i',strtotime($rs->fields['order_date'])),
           ($rs->fields['sampling_date'])?date('d F Y H:i',strtotime($rs->fields['sampling_date'])):'',
