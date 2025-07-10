@@ -398,10 +398,14 @@ class konsolidasi extends Modules
             $condition2 = '';
             $wh = '1=1';
             $wh2 = '1=1';
-            if ( $regpid ){
-                $condition .= " AND regpid = $regpid ";
+
+            $regis = $base->dbQuery("SELECT is_inpatient,pid FROM regpatient WHERE regpid = $regpid");
+            $is_inp = $regis->fields['is_inpatient'];
+            $rm = $regis->fields['pid'];
+
+            if ( $rm ){
+                $condition .= " AND b.pid = $rm ";
             }
-            $is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpid");
             if ( $is_inp == 't' )
             {
                 if($sdate && $edate){
@@ -450,48 +454,40 @@ class konsolidasi extends Modules
                             break;
                     }
                 }
-                $q = "SELECT pid as doctor_id, subjective, objective, assesment, planning, intruksi, is_verif -- readback
-                            , NULL AS verif_date
-                            , NULL AS verif_time
-                            , get_name(verif_by) AS verif_by -- readback
-                            , tgl_kunjungan as diagnosa_date
-                            , TO_CHAR(tgl_kunjungan, 'DD Month YYYY') as diag_date
-                            , TO_CHAR(tgl_kunjungan, 'HH24:MI:SS') as diag_time
-                            , kdid as id, get_name(pid) as doctor
-                            , 'Dokter' as source
-                            , null as gambar
-                            , verif_by as verif_id -- readback
-                            , rev
-                            , TO_CHAR(modify_time, 'DD Month YYYY') as diag_date_ori
-                            , TO_CHAR(modify_time, 'HH24:MI:SS') as diag_time_ori
-                            , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
-                            , regpid AS regpid_from -- hapus_soap_dokter
-                    FROM kunjungan_dokter
-                    WHERE $wh AND status IS NULL $condition
-                    UNION ALL
-                    SELECT create_id as doctor_id, subjective, objective, assesment, planning, intruksi, is_verif
-                            , TO_CHAR(verif_time, 'DD Month YYYY') as verif_date
-                            , TO_CHAR(verif_time, 'HH24:MI') as verif_time
-                            , get_name(verif_by) as verif_by
-                            , create_time as diagnosa_date
-                            , TO_CHAR(create_time, 'DD Month YYYY') as diag_date
-                            , TO_CHAR(create_time, 'HH24:MI:SS') as diag_time
-                            , catperid as id, get_name(create_id::integer) as doctor
-                            , (CASE WHEN is_farmasi = 't' THEN 'Farmasi Klinis' 
-                            WHEN is_fisioterapi = 't' THEN 'Fisioterapi' 
-                            WHEN is_gizi = 't' THEN 'Gizi' 
-                            WHEN is_speech = 't' THEN 'Speech Therapist' -- task_soap_perawat
-                            WHEN is_occupation = 't' THEN 'Occupation Therapist' -- task_soap_perawat
-                            ELSE 'Perawat' END) as source
-                            , null as gambar
-                            , verif_by as verif_id -- readback
-                            , rev
-                            , TO_CHAR(modify_time, 'DD Month YYYY') as diag_date_ori
-                            , TO_CHAR(modify_time, 'HH24:MI:SS') as diag_time_ori
-                            , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
-                            , regpid AS regpid_from -- hapus_soap_dokter
-                    FROM ops_catper
-                    WHERE $wh2 $condition $condition2";
+                $q = "SELECT 
+                            a.apid AS doctor_id,a.subjective,a.objective,a.assesment,a.planning,a.intruksi,
+                            a.is_verif, -- readback
+                            NULL AS verif_date,NULL AS verif_time,get_name(a.verif_by) AS verif_by, -- readback
+                            a.tgl_kunjungan AS diagnosa_date,TO_CHAR(a.tgl_kunjungan, 'DD Month YYYY') AS diag_date,TO_CHAR(a.tgl_kunjungan, 'HH24:MI:SS') AS diag_time,
+                            a.kdid AS id,get_name(a.pid) AS doctor,'Dokter' AS source,NULL AS gambar,
+                            a.verif_by AS verif_id, -- readback
+                            a.rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
+                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
+                        FROM kunjungan_dokter a
+                        INNER JOIN regpatient b ON b.regpid = a.regpid
+                        WHERE $wh AND a.status IS NULL $condition
+                        UNION ALL
+                        SELECT 
+                            a.create_id AS doctor_id,a.subjective,a.objective,a.assesment,a.planning,a.intruksi,a.is_verif,
+                            TO_CHAR(a.verif_time, 'DD Month YYYY') AS verif_date,TO_CHAR(a.verif_time, 'HH24:MI') AS verif_time,
+                            get_name(a.verif_by) AS verif_by,a.create_time AS diagnosa_date,TO_CHAR(a.create_time, 'DD Month YYYY') AS diag_date,
+                            TO_CHAR(a.create_time, 'HH24:MI:SS') AS diag_time,a.catperid AS id,
+                            get_name(a.create_id::integer) AS doctor,
+                            (CASE 
+                                WHEN a.is_farmasi = 't' THEN 'Farmasi Klinis' 
+                                WHEN a.is_fisioterapi = 't' THEN 'Fisioterapi' 
+                                WHEN a.is_gizi = 't' THEN 'Gizi' 
+                                WHEN a.is_speech = 't' THEN 'Speech Therapist' -- task_soap_perawat
+                                WHEN a.is_occupation = 't' THEN 'Occupation Therapist' -- task_soap_perawat
+                                ELSE 'Perawat' 
+                            END) AS source,
+                            NULL AS gambar,a.verif_by AS verif_id, -- readback
+                            a.rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
+                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
+                        FROM ops_catper a
+                        INNER JOIN regpatient b ON b.regpid = a.regpid
+                        WHERE $wh2 $condition $condition2
+                    ";
             }
             else
             {
@@ -540,50 +536,44 @@ class konsolidasi extends Modules
                             break;
                     }
                 }
-                $q = "SELECT doctor_id, subjective, objective, assesment, planning, intruksi, is_verif -- readback
-                        , TO_CHAR(verif_time, 'DD Month YYYY') as verif_date
-                        , TO_CHAR(verif_time, 'HH24:MI') as verif_time
-                        , get_name(verif_by) as verif_by
-                        , diag_date as diagnosa_date
-                        , TO_CHAR(diag_date, 'DD Month YYYY') as diag_date
-                        , TO_CHAR(diag_date, 'HH24:MI:SS') as diag_time
-                        , odid as id, get_name(doctor_id) as doctor
-                        , 'Dokter' as source
-                        , odid as gambar
-                        , verif_by as verif_id -- readback
-                        , rev
-                        , TO_CHAR(modify_time, 'DD Month YYYY') as diag_date_ori
-                        , TO_CHAR(modify_time, 'HH24:MI:SS') as diag_time_ori
-                        , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
-                        , regpid AS regpid_from -- hapus_soap_dokter
-                    FROM ops_diagnosa
-                    WHERE $wh $condition
-                    AND is_perawat is false
-                    UNION ALL
-                    SELECT create_id as doctor_id, subjective, objective, assesment, planning, intruksi, is_verif
-                            , TO_CHAR(verif_time, 'DD Month YYYY') as verif_date
-                            , TO_CHAR(verif_time, 'HH24:MI') as verif_time
-                            , get_name(verif_by) as verif_by
-                            , diag_date as diagnosa_date
-                            , TO_CHAR(diag_date, 'DD Month YYYY') as diag_date
-                            , TO_CHAR(diag_date, 'HH24:MI:SS') as diag_time
-                            , odpid as id, get_name(create_id) as doctor
+                $q = "SELECT 
+                            a.doctor_id,a.subjective,a.objective,a.assesment,a.planning,
+                            a.intruksi,a.is_verif, -- readback
+                            TO_CHAR(a.verif_time, 'DD Month YYYY') AS verif_date,TO_CHAR(a.verif_time, 'HH24:MI') AS verif_time,
+                            get_name(a.verif_by) AS verif_by,a.diag_date AS diagnosa_date,
+                            TO_CHAR(a.diag_date, 'DD Month YYYY') AS diag_date,TO_CHAR(a.diag_date, 'HH24:MI:SS') AS diag_time,
+                            a.odid AS id,get_name(a.doctor_id) AS doctor,'Dokter' AS source,a.odid AS gambar,
+                            a.verif_by AS verif_id, -- readback
+                            a.rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,
+                            TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
+                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
+                        FROM ops_diagnosa a
+                        INNER JOIN regpatient b ON b.regpid = a.regpid
+                        WHERE $wh $condition
+                        AND a.is_perawat IS FALSE
+                        UNION ALL
+                        SELECT 
+                            a.create_id AS doctor_id,a.subjective,a.objective,a.assesment,a.planning,a.intruksi,a.is_verif,
+                            TO_CHAR(a.verif_time, 'DD Month YYYY') AS verif_date,
+                            TO_CHAR(a.verif_time, 'HH24:MI') AS verif_time,
+                            get_name(a.verif_by) AS verif_by,a.diag_date AS diagnosa_date,
+                            TO_CHAR(a.diag_date, 'DD Month YYYY') AS diag_date,
+                            TO_CHAR(a.diag_date, 'HH24:MI:SS') AS diag_time,a.odpid AS id,get_name(a.create_id) AS doctor,
                             -- myTask : soap perawat dept
-                            , (CASE WHEN is_farmasi = 't' THEN 'Farmasi Klinis' 
-                            WHEN is_fisio = 't' THEN 'Fisioterapi' 
-                            WHEN is_gizi = 't' THEN 'Gizi' 
-                            WHEN is_speech = 't' THEN 'Speech Therapist'
-                            WHEN is_occupation = 't' THEN 'Occupation Therapist'
-                            ELSE 'Perawat' END) as source
-                            , null as gambar
-                            , verif_by as verif_id -- readback
-                            , rev
-                            , TO_CHAR(modify_time, 'DD Month YYYY') as diag_date_ori
-                            , TO_CHAR(modify_time, 'HH24:MI:SS') as diag_time_ori
-                            , (CASE WHEN modify_id <> 0 THEN get_name(modify_id) ELSE '' END) as modified_by
-                            , regpid AS regpid_from -- hapus_soap_dokter
-                    FROM ops_diagnosa_perawat
-                    WHERE $wh2 $condition $condition2";
+                            (CASE 
+                                WHEN a.is_farmasi = 't' THEN 'Farmasi Klinis' 
+                                WHEN a.is_fisio = 't' THEN 'Fisioterapi' 
+                                WHEN a.is_gizi = 't' THEN 'Gizi' 
+                                WHEN a.is_speech = 't' THEN 'Speech Therapist'
+                                WHEN a.is_occupation = 't' THEN 'Occupation Therapist'
+                                ELSE 'Perawat' 
+                            END) AS source,NULL AS gambar,a.verif_by AS verif_id, -- readback
+                            a.rev,TO_CHAR(a.modify_time, 'DD Month YYYY') AS diag_date_ori,TO_CHAR(a.modify_time, 'HH24:MI:SS') AS diag_time_ori,
+                            (CASE WHEN a.modify_id <> 0 THEN get_name(a.modify_id) ELSE '' END) AS modified_by,a.regpid AS regpid_from -- hapus_soap_dokter
+                        FROM ops_diagnosa_perawat a
+                        INNER JOIN regpatient b ON b.regpid = a.regpid
+                        WHERE $wh2 $condition $condition2
+                    ";
             }
             $user = $_SESSION['userdata']->pid;
             $cekConfigPmk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'limitasi_revisi_soap'");
