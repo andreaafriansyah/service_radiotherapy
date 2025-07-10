@@ -3014,7 +3014,7 @@ $ok  = $base->dbQuery($sql);
 
   function sub_bukti_pembayaran_instansi($base)
   {
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tpl = $base->_get_tpl('bukti_pembayaran_instansi.html');
     $tpl->defineDynamicBlock('row');
      $this->info_rs($base,$tpl);
@@ -3061,7 +3061,7 @@ $ok  = $base->dbQuery($sql);
                     GROUP BY i.invoice_num,aa.gltid,aa.trans_date,aa.glcode,aa.reff_id,f.ifirm_name,i.mydate,aa.si_payment,aa.gcode,j.nama_costumer,aa.bank
                    ORDER BY i.mydate";
 		 }else{
-     	$sql = "SELECT aa.gltid, date(aa.trans_date) as tgl_bayar, sum(aa.amount) - COALESCE(k.debet, 0) as amount, aa.glcode, aa.reff_id, f.ifirm_name,i.mydate as create_invoice,i.invoice_num,aa.si_payment,
+     	$sql = "SELECT aa.gltid, date(aa.trans_date) as tgl_bayar, sum(aa.amount) as amount, aa.glcode, aa.reff_id, f.ifirm_name,i.mydate as create_invoice,i.invoice_num,aa.si_payment,
                           get_list_status('list_ar',4,'?mod=accounting&cmd=detail_jurnal&__submenu=1&gltid='||aa.gltid||'&RSDH=uonsg4p61j5m5d0hktit1c6gb7') as mystat,sum(g.diskon_amount) as diskon,aa.gcode,aa.bank
             FROM (
                         SELECT (CASE WHEN lower(h.detailnote) LIKE lower('%migrasi%') THEN 1 ELSE 0 END) as is_migrasi,g.gltid, DATE(g.trans_date) as trans_date, SUM(h.credit) as amount, g.glcode,
@@ -3151,8 +3151,8 @@ $ok  = $base->dbQuery($sql);
           'VTRANS_DATE'=> date('d-F-Y',strtotime($tanggal_transaksi)),
           'VJAM'=> date('H:i'),
           'VTOTAMOUNTINVOICE'=> $this->format_money($base,$total_invoice-$total_discount - $total_artax),
-					'VTOTDISCOUNT'=> $this->format_money($base,$total_discount),
-					'VTOTARTAX'=> $this->format_money($base,$total_artax),
+	  'VTOTDISCOUNT'=> $this->format_money($base,$total_discount),
+	  'VTOTARTAX'=> $this->format_money($base,$total_artax),
           'VTOTALINVOICETEXT'=> strtoupper($base->money2string($text, $_SESSION['language']) . ' RUPIAH'),
           'VUSER'=> ($si_payment != '') ? $base->dbGetOne("SELECT name_real from person where pid = '".$si_payment."'") : '',
           'VCODE'=> $gcode,//$base->dbGetOne("SELECT gcode from gl_trans where gltid = '".$gltid."'"),
