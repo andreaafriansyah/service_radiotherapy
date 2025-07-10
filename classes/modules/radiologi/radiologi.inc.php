@@ -1958,7 +1958,7 @@ class radiologi extends modules
 	
         function sub_radiologi_list_order($base) /*{{{*/
         {
-            if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+            //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('radiologi_list_order.html');
 
