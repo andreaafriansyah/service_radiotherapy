@@ -1,6 +1,48 @@
 <!-- start pharmacy_depot_pesan_rev -->
 <script type="text/javascript">
 
+  window.onload = function () {
+    // Sembunyikan value 2 saat pertama kali halaman dimuat
+    const select = document.getElementById('kode_gk_tujuan');
+    const optionToHide = select.querySelector('option[value="2"]');
+    if (optionToHide) optionToHide.hidden = true;
+  };
+
+function setKategori(radio) {
+    const select = document.getElementById('kode_gk_tujuan');
+    const optionToHide = select.querySelector('option[value="2"]');
+    const isCostRadioTrue = document.querySelector('input[name="is_cost"][value="t"]');
+    const isCostRadioFalse = document.querySelector('input[name="is_cost"][value="f"]');
+
+    if (!select || !optionToHide || !isCostRadioTrue || !isCostRadioFalse) return;
+
+    if (radio.value === 'amprah_log') {
+        optionToHide.style.display = 'block'; // tampilkan
+        select.value = '2';
+        select.disabled = true;
+
+        // Auto-check 't' dan disable 'f' pada radio button 'is_cost'
+        isCostRadioTrue.checked = true;
+        isCostRadioFalse.disabled = true;
+    } else {
+        optionToHide.style.display = 'none'; // sembunyikan
+        select.value = '';
+        select.disabled = false;
+
+        // Reset radio button 'is_cost'
+        isCostRadioTrue.checked = false;
+        isCostRadioFalse.disabled = false;
+    }
+}
+
+
+  // Inisialisasi awal: sembunyikan value="2"
+  const initSelect = document.getElementById('kode_gk_tujuan');
+  if (initSelect) {
+    const opt2 = initSelect.querySelector('option[value="2"]');
+    if (opt2) opt2.style.display = 'none';
+  }
+
 function getCheckedValue(radioObj) {
 	if(!radioObj)
 		return "";
@@ -216,8 +258,8 @@ function prosesPesan() {
                 <div>
                     <label>{TIPEORDER}</label>
                     <span>
-                        <input name="ord_type" id="ord_type" type="radio" value="amprah_obt" checked="checked"/>Obat & Alkes
-                        <input name="ord_type" id="ord_type" type="radio" value="amprah_log" />Logistik</td>
+                        <input name="ord_type" onchange="setKategori(this)"  id="ord_type" type="radio" value="amprah_obt" checked="checked"/>Obat & Alkes
+                        <input name="ord_type" onchange="setKategori(this)"  id="ord_type" type="radio" value="amprah_log" />Logistik</td>
                     </span>
                 </div>
             </fieldset>
