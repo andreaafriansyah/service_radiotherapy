@@ -1818,13 +1818,13 @@ class fixed_asset extends modules
    // if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
 
     $kode     = trim($this->get_var('kode'));
-    $nfa      = $this->get_var('nfa', '');
-    $kategori   = $this->get_var('kategori', '');
-    $deskripsi    = $this->get_var('deskripsi', '');
-    $lokasi     = $this->get_var('lokasi', '');
-    $status     = $this->get_var('status', '');
-    $gedung = $this->get_var('gedung', '');
-    $lantai = $this->get_var('lantai', '');
+    $nfa      = $this->get_var('nfa', '', 'txt');
+    $kategori   = $this->get_var('kategori', '', 'int');
+    $deskripsi    = $this->get_var('deskripsi', '', 'txt');
+    $lokasi     = $this->get_var('lokasi', '', 'txt');
+    $status     = $this->get_var('status', '', 'int');
+    $gedung = $this->get_var('gedung', '', 'txt');
+    $lantai = $this->get_var('lantai', '', 'txt');
 
     $sid      = MYSID;
 
