@@ -17,17 +17,27 @@ function setKategori(radio) {
     if (!select || !optionToHide || !isCostRadioTrue || !isCostRadioFalse) return;
 
     if (radio.value === 'amprah_log') {
-        optionToHide.style.display = 'block'; // tampilkan
+        optionToHide.style.display = 'block';
+        optionToHide.selected = true;
+        optionToHide.hidden = false;
         select.value = '2';
-        select.disabled = true;
+
+        // Disable interaksi select
+        select.style.pointerEvents = 'none';
+        select.style.userSelect = 'none';
+        select.style.backgroundColor = '#e9ecef';
 
         // Auto-check 't' dan disable 'f' pada radio button 'is_cost'
         isCostRadioTrue.checked = true;
         isCostRadioFalse.disabled = true;
     } else {
-        optionToHide.style.display = 'none'; // sembunyikan
+        optionToHide.style.display = 'none';
         select.value = '';
-        select.disabled = false;
+
+        // Enable interaksi select
+        select.style.pointerEvents = 'auto';
+        select.style.userSelect = 'auto';
+        select.style.backgroundColor = '';
 
         // Reset radio button 'is_cost'
         isCostRadioTrue.checked = false;
