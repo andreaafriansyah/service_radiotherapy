@@ -2602,7 +2602,7 @@ function _janji_ok($base,&$tpl) {
 			if($consolePerson['metadata']['code'] == 500){
 				die("<script type='text/javascript'>alert('Gagal melakukan konsolidasi pasien: Server Internal Error');history.back(-1);</script>");
 			}
-			die("<script type='text/javascript'>alert('{$insert['metadata']['message']}');history.back(-1);</script>");
+			die("<script type='text/javascript'>alert('{$consolePerson['metadata']['message']}');history.back(-1);</script>");
 		}
 		$primary_pid = $consolePerson['response']['pid'];
 	} else {
