@@ -3340,14 +3340,28 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_gigi_mulut($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_gigi_mulut.html');
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Pelayanan_Gigi_dan_Mulut.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_gigi_mulut_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_gigi_mulut.html');
+    }
     $yearNow = date('Y');
     $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
+    $tpl->defineDynamicBlock('row');
+
     for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      $sel = '';
+      if($i == $ynow){
+        $sel = 'selected';
+      }
+      $ryear .= '<option value="'.$i.'" '.$sel.'> '.$i.' </option>';
     }
 
     $ryear .= "</select>";
@@ -3356,13 +3370,51 @@ class Report_rl_63 extends Modules
         $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
     }
     $rmonth .= "</select>";
-
-
     $tpl->assign(array(
       'VMONTH' => $rmonth,
       'VTAHUN' => $ynow,
       'VCB_YEAR' => $ryear,
     ));
+
+    
+    $tgl1 = $ynow."-01-01";
+    $tgl2 = ($ynow+1)."-01-01";
+
+    $rs = $base->dbQuery("SELECT 
+                                d.data_name as param, 
+                                SUM(CASE 
+                                        WHEN a.tgl_tindakan >= '".$tgl1."' AND a.tgl_tindakan < '".$tgl2."' 
+                                        THEN a.jumlah 
+                                        ELSE 0 
+                                    END) as jml
+                            FROM rl_data_mapping d
+                            LEFT JOIN rl_mapping_assign c ON d.rdmid = c.rdmid AND c.rtmid = 4 
+                            LEFT JOIN poly_tdk_list_sub b ON c.base_id = b.ptlsid 
+                            LEFT JOIN patient_tindakan a ON b.ptiid = a.ptiid
+                            WHERE d.rtmid = 4
+                            GROUP BY d.data_name,d.data_order
+                            ORDER BY d.data_order");
+
+    if ($rs->EOF){
+      $tpl->assign('row',"<tr><td colspan='3'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
+    }
+
+    $no = 1;
+    $total = 0;
+    while(!$rs->EOF)
+    {
+      $tpl->assignDynamic('row',array(
+            'vno' => $no++,
+            'vparam' => $rs->fields['param'],
+            'vjml' => $rs->fields['jml'],
+      ));
+      $tpl->parseConcatDynamic('row');
+      $total += $rs->fields['jml'];
+      $rs->movenext();
+    }
+
+    $tpl->assign('vtotal',$total); 
+
     $this->tpl = $tpl;
   }
 
