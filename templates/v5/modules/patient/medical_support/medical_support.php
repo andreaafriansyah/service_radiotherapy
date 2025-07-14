@@ -1001,13 +1001,21 @@
       elseif($param=='all') $addsql = " AND b.pid=?";
 
       $sql = "SELECT a.locid, a.order_date, a.sampling_date, (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat,
-                    get_doctor_name(a.tester_id) as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
-                    b.pid, b.regpid, b.no_reg as regnum, a.is_valid  ,a.is_finished
+                    e.name_real as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
+                    b.pid, b.regpid, b.no_reg as regnum, a.is_valid  ,a.is_finished, STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param
               FROM laboratory_order_chem a
                   INNER JOIN regpatient b ON b.regpid=a.regpid
                   LEFT JOIN person c ON c.pid=a.create_id
                   LEFT JOIN person d ON d.pid=a.valid_by
+                  LEFT JOIN person e ON a.tester_id = e.pid
+                  LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid
+                  LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid 
+                  LEFT JOIN bill_patient_row h ON g.lodid = h.bill_id AND h.bphid = 4 AND a.regpid = h.regpid
+                  LEFT JOIN bill_patient i ON h.bpid = i.bpid
               WHERE 1=1 AND a.is_pa is true {$addsql}
+               GROUP BY  a.locid, a.order_date, a.sampling_date, b.is_inpatient,
+                    e.name_real, c.name_real, d.name_real,
+                    b.pid, b.regpid, b.no_reg, a.is_valid  ,a.is_finished, gg.lpname, gg.lpid
               ORDER BY a.order_date DESC";
 
       //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
@@ -1017,16 +1025,16 @@
 
       $data = array();
       $no = 1;
+      $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+
       while( !$rs->EOF )
       {
-        $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
         if($sysmex_mode == 't')
         {
           $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
         }
         
-                $print_lis =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='print_hasil_lis'");
-        if ($rs->fields['is_finished']=='t' && $print_lis =='t') {
+        if ($rs->fields['is_finished']=='t') {
           $finish = 't';
         }else{
           $finish = 'f';
@@ -1040,47 +1048,6 @@
 
         $no_order = $rs->fields['type_rawat'].'-LAB#' . $this->get_admit_key($rs->fields['locid']);
 
-        $sql = "SELECT b.lpname, b.lpid, e.order_date, e.hcid, SUM(x.amount + x.potongan) as tarif
-          FROM laboratory_order_chem_detail a
-              LEFT JOIN bill_patient_row x ON a.lodid = x.bill_id AND x.bphid = 4
-              ,laboratory_param b, laboratory_order_chem e
-          WHERE (a.lpid=b.lpid and a.locid = e.locid AND a.locid={$rs->fields['locid']} AND a.lpid_parent IS NULL)
-          group by a.lpid,b.lpname, b.lpid, e.order_date, e.hcid
-          ORDER BY a.lpid ";
-
-
-        $rs2 = $base->dbquery($sql);
-        $group_id = $rs2->fields['lpgid'];
-        $list_test = '';
-
-        $list_test .= "<ul style='list-style-type: square;'>"; #edit cv pake ul li biar rapih
-
-        $tr =""; #add cv 040118
-
-        while (!$rs2->EOF)
-        {
-          // untuk yang sudah di konfirmasi
-          //$list_test .= '&nbsp; - '.$rs2->fields['lpname'].'<br>';
-          $list_test .= "<li>".$rs2->fields['lpname'].'</li>'; #edit cv pake ul li biar rapih
-
-          /*** B : cv 040118 format print  pemeriksaan lab***/
-          $tr  .= "<tr>";
-                if($nocek==$a){
-                    $tr .= "<td style='text-align: center;'></td>";
-                }else{
-                    $tr .="<td style='text-align: center;'>".$a."</td>";
-                }
-                $tr .="<td style='text-align: center;'>-</td>";
-                $tr .= "<td style='text-align: left;'>".$rs2->fields['lpname']."</td>";
-                $tr .= "</tr>";
-                $nocek =$a;
-          /*** B : cv 040118 format print  pemeriksaan lab***/
-
-          $rs2->moveNext();
-        }
-
-        $list_test .= "</ul>"; #edit cv pake ul li biar rapih
-
         $data[] = array(
           $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish,
           '',
@@ -1090,7 +1057,7 @@
           $no_order,
           $rs->fields['nama_dokter'],
           $rs->fields['usercreate'],
-          $list_test,
+          $rs->fields['param'],
           $rs->fields['nama_confirm'],
           ''
         );
