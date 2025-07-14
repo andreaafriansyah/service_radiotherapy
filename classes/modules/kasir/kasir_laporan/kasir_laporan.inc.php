@@ -3242,7 +3242,7 @@ class kasir_laporan extends kasir
 		$addsql .= " AND reg.ifirm_id = ".$penjamin;
 	 }
 
-    $sql = "SELECT pat.name_real as pasien, 
+    $sql = "SELECT (CASE WHEN pat.pid = 0 THEN reg.nama_bebas ELSE pat.name_real END) AS pasien, 
 							pat.pid as no_rm, 
 							reg.no_reg, 
 							lp.bpid,
@@ -3268,29 +3268,42 @@ class kasir_laporan extends kasir
 							JOIN bill_patient_payment bill_p ON (lp.bpid = bill_p.bpid)
 							LEFT JOIN insurance_firm firm ON (reg.ifirm_id = firm.ifirm_id)
                           	WHERE DATE(lp.create_time)  BETWEEN TO_DATE('".$tgl1."', 'DD-MM-YYYY') AND TO_DATE('".$tgl2."', 'DD-MM-YYYY') $addsql
-						  	GROUP BY pat.name_real, pat.pid, reg.no_reg, lp.bpid, reg.discharge_date
+						  	GROUP BY pat.name_real, pat.pid, reg.no_reg, lp.bpid, reg.discharge_date, reg.nama_bebas
 							ORDER BY reg.no_reg ";
 
 	 $base->kcfg['maxnum'] = 50;
-    // add---------------
-    $p = new TeraNavbar($base,'row');
-    // $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
-    if ($xls) {
-      $rs = $base->dbquery($sql); //ngga ada paging
-    } else {
-      $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+   
+		$p = new TeraNavbar($base,'row');
+        $p->show_page_num = false; //ngga ada nomor halaman biar querynya cepat ...
+        if ($xls)
+        {
+          $rs = $base->dbquery($sql); //ngga ada paging
+        }
+        else
+        {
+          $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
+        }
+        foreach($this->P as $k => $v)
+    {
+      if($k!='row') $add_link .= "&".$k."=".$v."&cmd=lap_backdate";
     }
-
-    $l= "";
-    $links = $p->getlinks("all","on");
-    if(count($links) > 0) {
-      for ($y = 0; $y < count($links); $y++) {
-        $l .= $links[$y] ."&nbsp;&nbsp;"; 
-      }
-      $tpl->assign('PREVNEXT',$l);
-    } else {
-      $tpl->assign('PREVNEXT','');
-    }
+    $link = $add_link;
+    global $QUERY_STRING;
+    $QUERY_STRING = $link;
+        $l= "";
+        $links = $p->getlinks("all","on");
+        if(count($links) > 0)
+        {
+          for ($y = 0; $y < count($links); $y++)
+          {
+            $l .= $links[$y] ."&nbsp;&nbsp;";
+          }
+          $tpl->assign('PREVNEXT',$l);
+        }
+        else
+        {
+          $tpl->assign('PREVNEXT','');
+        }
 
     if($rs->EOF) $tpl->assign('row',$base->getLang('<tr><td colspan=13>Data Tidak Ada</td></tr>'));
     else {

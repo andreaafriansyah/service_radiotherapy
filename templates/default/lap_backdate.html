@@ -10,13 +10,28 @@
    function show_data(myxls) {
         if (myxls == 'yes') {
             document.getElementById('xls').value = 'yes';
-            $('#myform').attr('action', '?mod=kasir_laporan_nh&cmd=lap_backdate&{SID}');
-        } else {
+        		$('#myform').attr('action',
+								'?mod=kasir_laporan_nh&cmd=lap_backdate' +
+								'&tgl1=' + encodeURIComponent($('#tgl1').val()) +
+								'&tgl2=' + encodeURIComponent($('#tgl2').val()) +
+								'&nama=' + encodeURIComponent($('input[name="nama"]').val()) +
+								'&norm=' + encodeURIComponent($('input[name="norm"]').val()) +
+								'&noreg=' + encodeURIComponent($('input[name="noreg"]').val()) +
+								'&bill=' + encodeURIComponent($('input[name="bill"]').val()) +
+								'&penjamin=' + encodeURIComponent($('select[name="penjamin"]').val()) +
+								'&{SID}'
+								);
+				} else {
             document.getElementById('xls').value = '';
             $('#myform').attr('action', '?mod=kasir_laporan&cmd=lap_backdate&{SID}');
         }
         $('#myform').submit();
     }
+
+		function reset_xls() {
+    document.getElementById('xls').value = '';
+}
+
 
 </script>
 
@@ -85,7 +100,7 @@
 			</div>
 			<footer>
 				<input class="btn btn-default" type="button" value="{{XLS}}" onclick="show_data('yes');" />
-                <input name="btn_cari" class="btn btn-primary" type="submit" value="Cari"/>
+                <input name="btn_cari" class="btn btn-primary" type="submit" value="Cari"  onclick="reset_xls();" />
 			</footer>
 
 			<table width="100%" class="typ1 strp">
@@ -133,6 +148,9 @@
                     </tr>
 	                <!-- END DYNAMIC BLOCK: row -->
 	            </tbody>
+							<tfoot>
+								<tr><td colspan="15" class="paging">{PREVNEXT}</td></tr>
+							</tfoot>
 			</table>
 		</form>
 	</div>
