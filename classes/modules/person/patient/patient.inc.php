@@ -36136,6 +36136,11 @@ $tpl->assign(array(
 
 		$tdkdid = $this->get_var('did');
 		$from = $this->get_var('from');
+		$is_pa = $this->get_var('is_pa', 'f', 'txt');
+
+		if($is_pa == 't'){
+			$from = 'lab_pa';
+		}
 
 		$regpid = $this->get_var('regpid');
 		if(($regpid==null)||($regpid=="")){ die("Parameter regpid null, tambah gagal"); }
@@ -36171,44 +36176,7 @@ $tpl->assign(array(
 		$reg_date = $regres->fields['regdet'];
 		$tgl_reg_db =  $regres->fields['reg_date'];
 		$oncall   = $regres->fields['is_phone_call'];
-
-		// $dok_jaga_igd = $base->dbGetone("SELECT data from configs_rs where confname='koor_dok_jaga_igd'");
-
-		// if($doc_id == $dok_jaga_igd){
-		// 	 die('<script language="javascript">     alert(\'Proses dibatalkan. Dokter DPJP belum diganti\');
-	 //                window.location.replace(\'?mod=tindakan_pasien_inap_noheader&cmd=medical_treatment&page=treatment&pid='.$pid.'&regpid='.$regpid.'&hide=1&'.MYSID.'#lowest\');
-	 //                </script>');
-		// }
-
-		// if ($regpid != ''){
-		// 		//die ('brhenti');
-		// 	$sql_cekk = $base->dbgetone("SELECT doctor_id FROM regpatient WHERE regpid = ".$regpid."");
-		// 	if ($sql_cekk == ''){
-		// 		$sqll_update = $base->dbQuery("UPDATE regpatient SET doctor_id = ".$doc_id." WHERE regpid = ".$regpid."");
-		// 	}
-		// }
-
-		//nyari fgid
-		// if(!$ifirm_id){
-		// 	$fgid = "1";
-		// }else{
-		// 	$fgid = $base->dbGetone("select b.fgid FROM regpatient a, insurance_firm b
-		// 	WHERE a.ifirm_id = b.ifirm_id AND a.regpid='$regpid'");
-		// }
-	 //    if(($fgid==null)||($fgid=="")){ die("Parameter fgid null, tambah gagal"); }
-
-		//nyari ttid
-		// $ttid = $base->dbGetone("select ttid from person where pid = $doc_id");
-		// if($ttid=='' || $doc_id ==0) $ttid=1;
-
-		// //nyari is order
-		// $is_orderable = $this->is_orderable($base,$regpid);
-		// if($is_orderable!=1){
-		// 	die('<script language="javascript">	alert(\'Proses dibatalkan. PASIEN SUDAH DIKONFIRMASI ATAU BILL SUDAH DISIMPAN. Hubungi bagian keuangan.\');
-		// 	window.location.replace(\'?mod=tindakan_pasien_inap_noheader&cmd=medical_treatment&page=treatment&pid='.$pid.'&regpid='.$regpid.'&hide=1&'.MYSID.'#lowest\');
-		// 	</script>');
-		// }
-
+	
 		//nyari tm
 		$tm     = $this->get_var('tgl1').' '.$this->get_var('waktu');
 		$sql   = "SELECT * FROM patient_tindakan WHERE 1=2";
@@ -36233,10 +36201,7 @@ $tpl->assign(array(
 		$format_waktu_reg= date('Y-m-d H:i:s', $waktu_reg);
 		$format_waktu_reg = $dp->dbtstamp2stringlong($format_waktu_reg);
 
-		// if($waktu_input<$waktu_reg)
-		// 	die('<script language="javascript">	alert(\'Proses dibatalkan. WAKTU DAN TANGGAL TINDAKAN ('.$format_waktu_input.') HARUS DI ATAS WAKTU DAN TANGGAL REGISTRASI ('.$format_waktu_reg.').\');window.location.replace(\'?mod=tindakan_pasien_inap_noheader&cmd=medical_treatment&page=treatment&pid='.$pid.'&regpid='.$regpid.'&hide=1&'.MYSID.'#lowest\');</script>');
-
-    //cek tarif ==============
+    		//cek tarif ==============
 		if(!empty($ptiid)){
 			$sqli = array();
 			foreach($ptiid as $k => $v)
@@ -36247,7 +36212,7 @@ $tpl->assign(array(
 				if($from=='alat'){
 					$tdkname = $base->dbgetone('SELECT longname FROM equipment WHERE eqid = '.$v);
 				}
-				else if($from=='lab'){
+				else if($from=='lab' || $from=='lab_pa'){
 					$tdkname = $base->dbgetone('SELECT lpname FROM laboratory_param WHERE lpid = '.$v);
 				}
 				else if($from=='rad'){
@@ -36956,16 +36921,19 @@ $tpl->assign(array(
 
     function sub_list_ceklis_lab($base) /*{{{*/
   {
+	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 	$tpl = $base->_get_tpl('list_ceklis_lab.html');
 	$tpl->defineDynamicBlock(array('row_1g','row_2g','row_3g','row_4g','row_5g','row_6g'));
 	$tpl->defineDynamicBlock(array('row_1','row_2','row_3','row_4','row_5','row_6'));
 
 	$regpid   = $this->get_var('regpid');
 	$page   = $this->get_var('page');
+	$is_pa = $this->get_var('is_pa', 'f', 'txt');
     $ifirm_id = $base->dbGetone("select a.ifirm_id from regpatient a where a.regpid = $regpid");
     $tpl->assign(array(
 	'REGPID' => $regpid,
-    'IFIRM'  => $ifirm_id,
+	'IFIRM'  => $ifirm_id,
+	'VIS_PA' => $is_pa,
     ));
 
 	$vno = 1;
@@ -37079,10 +37047,12 @@ $tpl->assign(array(
 	else $addsql = " AND LOWER(c.lpname) NOT LIKE '%inhealth%'";
 	*/
 
+	
+
 	$sql = "SELECT a.lpgid,a.lpgrname, c.lpname, c.lpid
 		FROM lab_paramgroup a
 		JOIN laboratory_param c ON c.lpgid=a.lpgid AND c.is_test = true AND c.is_active = 't' AND a.lpgid NOT IN (923)
-		WHERE 1=1 {$addsql}
+		WHERE 1=1 AND a.is_pa = '$is_pa' {$addsql} 
 		ORDER BY a.lpgrname, a.no_urut, c.urutan, c.lpname";
 	$rs = $base->db->Execute($sql);
 	$count_data = $rs->RecordCount();

@@ -45,7 +45,7 @@ var MedicalSupport = {
 		var tplModalImages, tplModalLoading;
 
 		// icons
-		var tplDel, tplBtnLabPrint, tplBtnRadPrint, tplBtnRadPrint2, tplStatusDarah, tplSamplingDarah, tplBtnEsignRequest, tplBtnEsignDoc, tplBtnLabPaPrint, tplBtnLabPaPrintSmear;
+		var tplDel, tplBtnLabPrint, tplBtnRadPrint, tplBtnRadPrint2, tplStatusDarah, tplSamplingDarah, tplBtnEsignRequest, tplBtnEsignDoc;
 	},
 
 	initEvent: function() {
@@ -231,10 +231,14 @@ var MedicalSupport = {
           regpid = $(this).attr('data-regpid'),
           regnum = $(this).attr('data-regnum'),
           idorder = $(this).attr('data-idorder');
+	  type = $(this).attr('data-typetab');
 
-          // NewWindow('print.php?mod=laboratory_list_order_search_detail&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
-          NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
-/*
+	  if(type == 'LabPa'){
+         	 NewWindow('print.php?mod=laboratory_list_order_search_detail&cmbtmp=tmptext&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+	  }else{
+		  NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
+	  }
+		  /*
           $("#myModal").modal({
             remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=lab&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
             backdrop: 'static', keyboard: false
@@ -257,6 +261,17 @@ var MedicalSupport = {
 		$(document).off('click', '#btnEsignCheckStatus').on('click', '#btnEsignCheckStatus', EsignModule.checkStatusDocument);
 		$(document).off('click', '#btnEsignDoc').on('click', '#btnEsignDoc', EsignModule.OpenEsignDocument);
 		//E: ESIGN
+
+		//B: View gambar PACS
+	$(document).off('click', 'a#idModalRad3').on('click', 'a#idModalRad3', function(){
+		var pid = $(this).attr('data-pid'),
+	  regpid = $(this).attr('data-regpid'),
+	  regnum = $(this).attr('data-regnum'),
+	  idorder = $(this).attr('data-idorder');
+
+		 NewWindow('?mod=cek_radiologi_result&romid=0'+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+  });
+	//E: View gambar PACS
 
 		$(document).off('click', 'a#idModalRad2').on('click', 'a#idModalRad2', function(){
       	var pid = $(this).attr('data-pid'),
@@ -1673,34 +1688,24 @@ var MedicalSupport = {
 						var arrAttr = row[0];
 						var arr = arrAttr.split('|');
 
-						tpl = $.parseHTML(tplBtnLabPaPrint.innerHTML.trim());
+						tpl = $.parseHTML(tplBtnLabPrint.innerHTML.trim());
 						tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
-
-						tpl2 = $.parseHTML(tplBtnLabPaPrintSmear.innerHTML.trim());
-						tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
-
-						tpl3 = $.parseHTML(tplBtnLabPrint.innerHTML.trim());
-						tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
-
-						tpl_lis = $.parseHTML(tplBtnLabLISPrint.innerHTML.trim());
-						tpl_lis = $(tpl_lis).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
-						// tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
 
 						// if(arr[5]=='t') return tpl[0].outerHTML;
 						// else return 'Belum ada hasil';
 
 						tpl_del = $.parseHTML(tplBtnLabDel.innerHTML.trim());
-								tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
+						tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
 
 
 						// alert(arr[6]);
 						if (arr[6]=='t') {
-							return tpl[0].outerHTML + ' ' + tpl2[0].outerHTML + ' ' + tpl3[0].outerHTML + ' ' + tpl_lis[0].outerHTML;
+							return tpl[0].outerHTML;
 						}else{
 							if(arr[5] == 't'){
 								return 'Belum Ada Hasil';
 							}else{
-								return tpl_del[0].outerHTML + ' ' + tpl2[0].outerHTML + ' ' + tpl3[0].outerHTML + ' ' + tpl_lis[0].outerHTML;
+								return tpl_del[0].outerHTML;
 							}
 						}
 					},

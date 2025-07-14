@@ -294,6 +294,8 @@ class list_order extends laboratory
 
 			if($jpid == 1){
 				$filter_sql .= " AND a.is_pa = 't'";
+			}else{
+				$filter_sql .= " AND a.is_pa != 't'";
 			}
 
 			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor, 
@@ -1682,7 +1684,7 @@ class list_order extends laboratory
 									--, (x.amount) as harga_bill  
 									, a.use_equip, a.jenis_parasit
 									, a.mapid
-                  , lh.no_kunjungan, lh.unit, lh.normal, lh.hasil, lh.metode as lis_metode
+                  , lh.no_kunjungan, lh.unit, lh.normal, lh.hasil, lh.metode as lis_metode, b.is_pa
 							FROM laboratory_order_chem_detail a
                                     LEFT JOIN bill_patient_row x
                                         ON (x.bill_id=a.lodid AND x.bphid=4 AND x.title != 'cn')
@@ -1801,8 +1803,13 @@ class list_order extends laboratory
 				}
 				else // condisi udah confirm
 				{	
-					//					$disable_isi = false;
-					$disable_isi = true;
+					//		
+					if($rs->fields['is_pa'] == 't'){
+						$disable_isi = false;
+					}else{
+						$disable_isi = false;
+					}
+					//$disable_isi = true;
 					if($rs->fields['lab_prov']!='')
 					{
 						$test_price = $rs->fields['harga_rujukan']*$x_cito;			
@@ -2079,6 +2086,7 @@ class list_order extends laboratory
 
 					$tpl->assignDynamic('row',array(
 						'GROUP_PARAM' => $name_gr,
+						'VIS_PA'      => $rs->fields['is_pa'],
                         'VNJ_LAB' => $hasil_nj,
                         'ISCONFM' => $is_confirm,
                         'LOCATION' => "?mod=laboratory_act_edit_para&act=del&locid=".$this->get_var("locid")."&lpid=".$rs->fields['lpid']."&lodid=".$rs->fields['lodid']."&no_urut=".$rs->fields['nil_urut']."&".MYSID,
@@ -2755,7 +2763,8 @@ class list_order extends laboratory
 		$is_printable 	= $this->get_var('is_printable');
 		$hasil_pus		= array();
 		$ab				= $this->get_var("sel_pus");
-				 
+		$is_pa		= $this->get_var('is_pa', 'f', 'txt');
+
 		$base->kcfg['soft_error'] = false;//true;
 		$base->db->beginTrans();
 		$ok = true;
@@ -3243,15 +3252,23 @@ class list_order extends laboratory
 			}			
 		}
 		$base->kcfg['soft_error'] = false;
-		
+
+		if($is_pa == 't'){
+			$jpid = 1; 
+			$cmbtxt = '&cmbtmp=tmptext';
+		}else{
+			$jpid = 2;
+			$cmbtxt = '';
+		}
+
 		if($this->P['is_finished']=='t')
 		{
 			#die("<script language>window.location.replace('?mod=laboratory_list_order_search_result&Submit=Cari&".MYSID."');</script>");
 			die("<script language='javascript'>
                     if (window.confirm('Print Hasil ?'))
-                        window.open('print.php?mod=laboratory_list_order_search_detail&locid=".$locid."&".MYSID."', 'Window1', 'menubar=no,,,toolbar=no, scrollbars=yes');
+                        window.open('print.php?mod=laboratory_list_order_search_detail".$cmbtxt."&locid=".$locid."&".MYSID."', 'Window1', 'menubar=no,,,toolbar=no, scrollbars=yes'); 
 
-                    window.location.replace('?mod=laboratory_list_order_search_result&Submit=Cari&".MYSID."');      
+                    	window.location.replace('?mod=laboratory_list_order_search_result&jpid=".$jpid."&Submit=Cari&".MYSID."'); 
                 </script>");
 		}
 		else

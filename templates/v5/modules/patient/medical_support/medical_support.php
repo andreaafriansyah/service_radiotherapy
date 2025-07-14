@@ -1001,13 +1001,14 @@
       elseif($param=='all') $addsql = " AND b.pid=?";
 
       $sql = "SELECT a.locid, a.order_date, a.sampling_date, (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat,
-                    get_doctor_name(a.tester_id) as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
+                    e.name_real as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
                     b.pid, b.regpid, b.no_reg as regnum, a.is_valid  ,a.is_finished
               FROM laboratory_order_chem a
                   INNER JOIN regpatient b ON b.regpid=a.regpid
                   LEFT JOIN person c ON c.pid=a.create_id
                   LEFT JOIN person d ON d.pid=a.valid_by
-              WHERE 1=1 AND a.is_pa is true {$addsql}
+	      	  LEFT JOIN person e ON a.tester_id = e.pid
+	      WHERE 1=1 AND a.is_pa is true {$addsql}
               ORDER BY a.order_date DESC";
 
       //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')

@@ -1832,7 +1832,10 @@
 			var listProcedure = $('#labSelectedProcedures tbody');	
 			insertProcedure(ptiid, nama_tdk, listProcedure, true,false);
 		}
-		else if(from=='rad'){
+		else if(from=='lab_pa'){
+			var listProcedure = $('#lab_paSelectedProcedures tbody');
+                        insertProcedure(ptiid, nama_tdk, listProcedure, true,false);
+		}else if(from=='rad'){
 			var listProcedure = $('#radSelectedProcedures tbody');	
 			insertProcedure(ptiid, nama_tdk, listProcedure, true,false);
 		}

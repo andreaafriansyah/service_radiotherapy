@@ -401,7 +401,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$sortby = $this->get_var('sortby');
 	$addORDER .= ($sortby=='date' || $sortby=='')?" ORDER BY b.order_date desc":' ';
 	$addORDER .= ($sortby=='nama')?" ORDER BY LOWER(c.name_real)":" ";
-
+	
 	$disp_printpa = 'none';
 	if($jpid == 1){
 		$disp_printpa = '';
@@ -1124,6 +1124,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
 			'Printed'				=> $view_only == 1 ? $this->getLang('Dokumen ini bukan untuk di print.', $language) : $printed,
 			'by'					=> $view_only == 1 ? $this->getLang('Ditampilkan oleh ', $language) : $this->getLang('Print oleh ', $language),
 
+			'VNO_LAB_PA'                    => $rs->fields['no_lab'],
+                        'VIDIAG_KLINIK'                 => $rs->fields['diag_klinik'],
 			'KETMOBILE' => 'Approved on '.$d->dbtstamp2string($rs->fields['finish_date']).' at '.date('H:i:s',strtotime($rs->fields['finish_date'])).' by doctor '.$this->_get_patient_name($base,$rs->fields['tester_id']),
 			'DISPMOBILE' => $this->get_var('from', '') == 'mobile' ? '' : 'none',
 			'DISPNONMOBILE' => $this->get_var('from', '') == 'mobile' ? 'none' : '',
@@ -2568,6 +2570,23 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
 				$last_lpgrname = $rs->fields['lpgrname'];
 
 				$tpl->parseConcatDynamic('row_setting');
+
+				if($cmbtmp == 'tmptext'){
+                                        $subrow .= "<tr class='hideme'>
+                                                      <td style='width:14%'>".$rs->fields['lpname']."</td>
+                                                      <td style='width:2%' align='left'>:</td>
+                                                      <td style='width:14%'>".$rs->fields['result']."</td>
+                                                      <td style='display:;'>(".$rs->fields['nnormal'].")</td>
+                                                     </tr>";
+
+                                                $tpl->assignDynamic('row_detail', array(
+
+                                                  'VSUB_PARAM'          => $subrow
+                                                ));
+                                        $tpl->parseConcatDynamic('row_detail');
+                                }
+
+
 				$rs->MoveNext();
 			}
 
@@ -2839,7 +2858,7 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
 			$cmbtmp    = $this->get_var('cmbtmp');
 			$view_only = $this->get_var('vo');
             $draft     = $this->get_var('draft');
-			echo "eee";
+			
 			//jika reload filter lagi tampilannya
 			if($reload==1)
 			{

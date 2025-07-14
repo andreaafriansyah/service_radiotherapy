@@ -394,6 +394,24 @@ function show2(){
   document.getElementById('div1').style.display = 'block';
   document.getElementById('div2').style.display = 'none';
 }
+
+function submitPacsPost() {
+    const popup = window.open('', 'pacsPopup', 'width=1000,height=700,scrollbars=yes,resizable=yes');
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '?mod=cek_radiologi_result_nh&romid=0{VROMID}&{SID}';
+    form.target = 'pacsPopup';
+
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'view_gambar';
+    input.value = 'yes';
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+    form.submit();
+}
 </script>
 <style type="text/css">
     .hide {
@@ -642,7 +660,9 @@ function show2(){
                                 
                                 <a href="?mod=pacs_popup&cmd=change_status_popup&roid={VROID}&{SID}" title="PACS : Edit Status" onClick="NewWindow(this.href,'pacs_change_status','500','300','yes');return false;"><img src="images/edit.gif"></a> 
                                 
-                                <a href="{PACSSTUDYLINK}" title="PACS : View Image" target="_blank"><img src="images/mark5.gif"></a>
+																<a href="#" onclick="submitPacsPost(); return false;" title="PACS : View Image">
+                                    <img src="images/mark5.gif" alt="View Gambar" />
+                                </a>
                                 
                                 <a href="?mod=pacs_popup&cmd=popup_remove_worklist_by_roid&roid={VROID}&{SID}" title="PACS : Remove Worklist" onClick="if(confirm('Apakah anda yakin hapus worklist PACS?')) { NewWindow(this.href,'pacs_change_status','500','300','yes'); } return false;"><img src="images/mark1.gif"></a>                    
                             </td>
