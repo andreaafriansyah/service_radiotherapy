@@ -134,7 +134,7 @@ class Report_rl_63 extends Modules
                             JOIN icd10 d ON d.icdid = a.icdid 
                             join hotel_bed e on e.hbid = b.current_bed_nr
                             join hotel_room f on f.hrid = e.hrid
-                            WHERE DATE_PART('year', a.create_time) = '".$ynow."'
+                            WHERE DATE_PART('year', a.create_time) = '".$ynow."' AND a.is_utama = 't'
                               $addSql
                               AND d.kode NOT LIKE 'O80%' 
                               AND d.kode NOT LIKE 'O82%' 
