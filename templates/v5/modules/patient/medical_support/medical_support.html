@@ -55,6 +55,10 @@
 								<li id="tabLab" class="active">
 									<a href="#Lab" data-toggle="tab" data-id='Lab'>{{Laboratorium}}</a>
 								</li>
+								<li id="tabLabPa">
+									<a href="#LabPa" data-toggle="tab" data-id='LabPa'>{{Laboratorium PA}}</a>
+								</li>
+
 								<li id="tabRad">
 									<a href="#Rad" data-toggle="tab" data-id='Rad'>{{Radiologi}}</a>
 								</li>	
@@ -182,6 +186,42 @@
 
 								</div>
 								<!-- lab -->
+
+								<!-- lab pa -->
+								<div class="tab-pane fade" id="LabPa">
+
+										<div class="reslist" id="idLabPa">
+												<table id="tblLabPa" class="table table-striped table-hover font-xs" width="100%">
+														<thead>
+																<tr>
+																		<th>&nbsp;</th>
+																		<th>&nbsp;</th>
+																		<th>{{Tgl. Order}}</th>
+																		<th>{{Tgl. Sampling}}</th>
+																		<th>{{No Reg}}</th>
+																		<th>{{No Order}}</th>
+																		<th>{{Dokter Pemeriksa}}</th>
+																		<th>{{User Input}}</th>
+																		<!--                                                            <th>{{Konfirmasi Oleh}}</th> -->
+																		<th>{{Parameter}}</th>
+																		<th>{{Konfirmasi Oleh}}</th>
+																		<th>&nbsp;</th>
+																</tr>
+														</thead>
+														<tfoot>
+																<tr>
+																		<td colspan="8">
+																				<!--<a class="btn btn-default font-xs bandingkan">Bandingkan Hasil</a>-->
+																				<a class="btn btn-default font-xs arsip_pa" data-arsip="regpid">Lihat Semua Arsip</a>
+																		</td>
+																</tr>
+														</tfoot>
+												</table>
+										</div>
+
+								</div>
+								<!-- lab pa -->
+
 
 								<!-- Rad -->
 								<div class="tab-pane fade" id="Rad">
@@ -548,6 +588,72 @@
 	{|/LabResult|}										
 </template>
 
+<template id="tplLabPaResult">
+        {|#LabPa|}
+        <li class="well well-clr">
+                <h6 class="txt-color-red">
+                        <span class="pull-right">
+                                <a id="idModalLabPa" data-pid="{|pid|}" data-regnum="{|regnum|}" data-regpid="{|regpid|}" data-idorder="{|id_order|}" class="btn btn-default btn-sm"><i class="fa fa-print"></i></a>
+                                <button class="btn btn-sm btn-default" id="toggle-note-{|id|}" data-id={|id|} rel="tooltip" title="Show / Hide Detail"><i class="fa fa-angle-double-down"></i></button>
+                        </span>
+                        <!--OP-LAB#01012018-123-->
+                        {|no_order|}
+                        <br>
+                        <small>{{Tanggal Pemesanan}}
+                                <span class="text-primary">{|order_date|}</span> {{oleh}} <span class="text-primary">{|usercreate|}</span>
+                        </small>
+                </h6>
+                <ul class="class_toggle font-xs collapse" id="med-lab_pa-{|id|}">
+                        <li class="row header text-primary">
+                                <div class="col-lg-5">{{Parameter}}</div>
+                                <div class="col-lg-1">{{Hasil}}</div>
+                                <div class="col-lg-1">{{Normal}}</div>
+                                <div class="col-lg-1">{{Unit}}</div>
+                                <div class="col-lg-4">{{Catatan}}</div>
+                        </li>
+ 												{|#Arr|}
+                        <li class="row">
+                          <div class="col-lg-5 parent txt-color-green">{|lpname|}</div>
+                          <div class="col-lg-1"><span class="{|flag|}">{|result|}</span></div>
+                                {|#DropArr|}
+                                <div class="col-lg-1"><span>{|nnormal|}</span></div>
+                                <div class="col-lg-1"><span>{|lpsatuan|}</span></div>
+                                <div class="col-lg-4"><span>{|result_note|}</span></div>
+                                {|/DropArr|}
+                          <ul>
+                                {|#subArr|}
+                            <li class="row">
+                              <div class="col-lg-1 parent txt-color-green">{|sublpname|}</div>
+                              {|#DropSubArr|}
+                              <div class="col-lg-1"><span class="{|subflag2|}">{|subresult|}</span></div>
+                                                <div class="col-lg-1"><span>{|subnnormal|}</span></div>
+                                                <div class="col-lg-1"><span>{|sublpsatuan|}</span></div>
+                                                <div class="col-lg-4"><span>{|subresult_note|}</span></div>
+                                                {|/DropSubArr|}
+                                          <ul>
+                                                {|#subsubArr|}
+                                            <li class="row">
+                                              <div class="col-lg-5 child">{|subsublpname|}</div>
+                                              <div class="col-lg-1"><span class="{|subsubflag|}">{|subsubresult|}</span></div>
+                                              <div class="col-lg-1">{|subsubnnormal|}</div>
+                                              <div class="col-lg-1">{|subsublpsatuan|}</div>
+                                              <div class="col-lg-4">{|subsubresult_note|}</div>
+                                            </li>
+                                            {|/subsubArr|}
+                                          </ul>
+                            </li>
+                            {|/subArr|}
+                          </ul>
+                        </li>
+                        {|/Arr|}
+
+                </ul>
+        </li>
+        {|/LabPaResult|}
+</template>
+
+
+
 <template id="tplRadResult">
 	{|#RadResult|}
 	<li class="well well-clr">
@@ -656,6 +762,23 @@
 		<i class="fa fa-print"></i>
 	</a>
 </template>
+<template id="tplBtnLabLISPrint">
+        <a id="idModalLabLIS" class="btn btn-default btn-sm" style="background:;" >Hasil Sysmex
+        </a>
+</template>
+
+<template id="tplBtnLabPaPrint">
+        <a id="idModalLabPa" class="btn btn-default btn-sm">Hasil Lab PA
+                <!-- <i class="fa fa-print"></i> -->
+        </a>
+</template>
+
+<template id="tplBtnLabPaPrintSmear">
+        <a id="idModalLabPaSmear" class="btn btn-default btn-sm">Hasil Lab PapSmear
+                <!-- <i class="fa fa-print"></i> -->
+        </a>
+</template>
+
 
 <template id="tplBtnLabDel">
 	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callDelNew" title="Hapus Order">

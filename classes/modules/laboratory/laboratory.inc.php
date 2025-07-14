@@ -46,12 +46,18 @@ class laboratory extends Modules
     $tpl->defineDynamicBlock('lst');
 
     $menus = array(
-	$base->getLang('Pesan Baru') => array('pesan_baru.png','?mod=laboratory_order&is_lab=t&is_inp=f&is_bebas=f&' . MYSID),
-	$base->getLang('Isi Hasil') => array('isi_hasil.png','?mod=laboratory_list_order&' . MYSID),
-	$base->getLang('Cari Hasil') => array('cari_hasil.png','?mod=laboratory_list_order_search&' . MYSID),
-		$base->getLang('Dashboard TATLAB') => array('setup.png', array(
-			$base->getLang('Dashboard TATLAB').":onclick=popFullScreen2('plasma.php?mod=dashboard_tatlab&drf=p');" => '#', // dashboard_koneksi
-		)),
+	$base->getLang('Pesan Baru') => array('pesan_baru.png','?mod=laboratory_order&is_lab=t&is_inp=f&is_bebas=f&' . MYSID),	
+	$base->getLang('Isi Hasil') => array('isi_hasil.png', array(
+                        $base->getlang('Patalogi Anatomi') => '?mod=laboratory_list_order&jpid=1&'.MYSID,
+			$base->getlang('Laboratorium') => '?mod=laboratory_list_order&jpid=2&'.MYSID,
+	)),
+	$base->getLang('Cari Hasil') => array('isi_hasil.png', array(
+                        $base->getlang('Patalogi Anatomi') => '?mod=laboratory_list_order_search&jpid=1&'.MYSID,
+			$base->getlang('Laboratorium') => '?mod=laboratory_list_order_search&jpid=2&'.MYSID,
+	)),	
+	$base->getLang('Dashboard TATLAB') => array('setup.png', array(
+		$base->getLang('Dashboard TATLAB').":onclick=popFullScreen2('plasma.php?mod=dashboard_tatlab&drf=p');" => '#', // dashboard_koneksi
+	)),
 	//$base->getlang('Template Hasil') => array('reference.png','?mod=reff_laboratory&cmd=formula_list&tipe=lab&' . MYSID),
 	$base->getlang('Laporan') => array('laporan.png',array( //'?mod=lap_n&' . MYSID),
 		$base->getLang('Pemeriksaan') => array('setup.png', array(
@@ -2936,6 +2942,8 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
      $show_coa = 'yes';
    }
 
+   $is_pa = $this->get_var('is_pa',$rs->fields['is_pa']);
+
    $tpl->assign(array(
           'SHOW_COA'  => $show_coa,
           'COAIDIN' =>  $base->getLang('COA INCOME INPATIENT'),
@@ -2967,6 +2975,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
           'VCOAOTHEROUT'  =>  $coaotherout,
           'VCOADOCTORIN' =>  $coadoctorin,
           'VCOADOCTOROUT'=>  $coadoctorout,
+		  'CHK_PA'      => $is_pa =='t' ? 'checked="checked"' : '',
   ));
 
    		$pplid_medik = $this->_cb_pos_pl($base,'pplid_medik',$rs->fields['pplid_medik']);
@@ -3013,15 +3022,16 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 		($this->P['lpgid'] != '') ? $lpgid	= $this->P['lpgid'] : $lpgid = $this->Q['lpgid'];
 	
 		$record = array(
-							'lpgrname'		=> $this->P['lpgrname'],
-							'keterangan'	=> $this->P['keterangan'],
-							//'lgid'			=> $this->get_var('lgid'),
-							'no_urut'		=> $this->get_var('no_urut'),
-							'modify_id'   => $_SESSION['userdata']->pid,
-							'pplid_medik' => $this->P['pplid_medik'],
-							'pplid_keperawatan' => $this->P['pplid_keperawatan'],
-							'pplid_bhp' => $this->P['pplid_bhp'],
-						);
+			'lpgrname'		=> $this->P['lpgrname'],
+			'is_pa'                 => $this->P['is_pa'],
+			'keterangan'	=> $this->P['keterangan'],
+			//'lgid'			=> $this->get_var('lgid'),
+			'no_urut'		=> $this->get_var('no_urut'),
+			'modify_id'   => $_SESSION['userdata']->pid,
+			'pplid_medik' => $this->P['pplid_medik'],
+			'pplid_keperawatan' => $this->P['pplid_keperawatan'],
+			'pplid_bhp' => $this->P['pplid_bhp'],
+		);
 
     if ($this->get_var('show_coa')!='yes')
     {
