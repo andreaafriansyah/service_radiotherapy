@@ -103,7 +103,7 @@ function chkform_addform(myform)
 		<!-- END DYNAMIC BLOCK: row -->    	
 		<tr>
 		<td class="label">
-		<a href="?mod=mcu1&cmd=mcu_lab_param_page&mpid={vmpid}&{SID}"  onclick="NewWindow(this.href,'paket_detail_mcu','800','600','yes');return false;" style="display:;"><img src="images/icon/show-calendar.gif" border="0" width="16" heigth="16" /></a>
+		<a href="?mod=mcu1&cmd=mcu_lab_param_page&is_pa=f&mpid={vmpid}&{SID}"  onclick="NewWindow(this.href,'paket_detail_mcu','800','600','yes');return false;" style="display:;"><img src="images/icon/show-calendar.gif" border="0" width="16" heigth="16" /></a>
 		</td>
 		<td colspan="8" class="label">Laboratorium <input type="hidden" name="lab_lpid" id="lab_lpid" value="{MYLAB_LPID}" /></td>
 		</tr>
@@ -116,14 +116,40 @@ function chkform_addform(myform)
 		</td>
 		</tr>
 		<tr>
+                <td>&nbsp;</td>
+                <td align="right">Total Lab :</td>
+                <td align="right"><input name="subtot_lab" type="text" id="subtot_lab" value="{SUBTOTLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+                <td align="right"><input name="total_lab" type="text" id="total_lab" value="{TOTALLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+                <td align="right"><input name="total_dr_lab" type="text" id="total_dr_lab" value="{TOTDRLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+                <td align="right"><input name="total_rs_lab" type="text" id="total_rs_lab" value="{TOTRSLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+                <td align="right"><input name="total_jp_lab" type="text" id="total_jp_lab" value="{TOTJPLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+                <td align="right"><input name="total_kso_lab" type="text" id="total_kso_lab" value="{TOTKSOLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+                <td></td>
+                </tr>
+
+		<tr>
+                <td class="label">
+                <a href="?mod=mcu1&cmd=mcu_lab_param_page&is_pa=t&mpid={vmpid}&{SID}"  onclick="NewWindow(this.href,'paket_detail_mcu','800','600','yes');return false;" style="display:;"><img src="images/icon/show-calendar.gif" border="0" width="16" heigth="16" /></a>
+                </td>
+                <td colspan="8" class="label">Patalogi Anatomi <input type="hidden" name="lab_pa_lpid" id="lab_pa_lpid" value="{MYLAB_PA_LPID}" /></td>
+                </tr>
+                <tr>
+                <td></td>
+                <td colspan="8" style="padding:0;">
+                <table id ="list_lab_pa" width="100%">
+
+                </table>
+                </td>
+                </tr>
+		<tr>
 		<td>&nbsp;</td>
-		<td align="right">Total Lab :</td>
-		<td align="right"><input name="subtot_lab" type="text" id="subtot_lab" value="{SUBTOTLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
-		<td align="right"><input name="total_lab" type="text" id="total_lab" value="{TOTALLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
-		<td align="right"><input name="total_dr_lab" type="text" id="total_dr_lab" value="{TOTDRLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
-		<td align="right"><input name="total_rs_lab" type="text" id="total_rs_lab" value="{TOTRSLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
-		<td align="right"><input name="total_jp_lab" type="text" id="total_jp_lab" value="{TOTJPLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
-		<td align="right"><input name="total_kso_lab" type="text" id="total_kso_lab" value="{TOTKSOLAB}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+		<td align="right">Total Patalogi Anatomi :</td>
+		<td align="right"><input name="subtot_pa" type="text" id="subtot_pa" value="{SUBTOTLAB_PA}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+		<td align="right"><input name="total_pa" type="text" id="total_pa" value="{TOTALLAB_PA}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+		<td align="right"><input name="total_dr_pa" type="text" id="total_dr_pa" value="{TOTDRLAB_PA}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+		<td align="right"><input name="total_rs_pa" type="text" id="total_rs_pa" value="{TOTRSLAB_PA}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+		<td align="right"><input name="total_jp_pa" type="text" id="total_jp_pa" value="{TOTJPLAB_PA}" readonly="readonly" style="width:100%; text-align:right;" /></td>
+		<td align="right"><input name="total_kso_pa" type="text" id="total_kso_pa" value="{TOTKSOLAB_PA}" readonly="readonly" style="width:100%; text-align:right;" /></td>
 		<td></td>
 		</tr>
 		<tr>
@@ -196,69 +222,126 @@ function chkform_addform(myform)
 </div>
 <script language="javascript">
 var rowCountLab = 0; 
-		
-function add_item_lab(mylpid,myname,myharga,mycost_dr,mysales_rs, mycost_jp,mykso,myket)
+
+function add_item_lab(mylpid,myname,myharga,mycost_dr,mysales_rs, mycost_jp,mykso,myket, is_pa)
 {	
 	rowCountLab++; 
-	var tbl = document.getElementById("list_lab");
+	if(is_pa == 't'){
+		var tbl = document.getElementById("list_lab_pa");
+	}else{
+		var tbl = document.getElementById("list_lab");
+	}
 	var lastRow = tbl.rows.length;
 	var row = tbl.insertRow(lastRow);
 	var myharga2 = mycost_dr + mysales_rs + mycost_jp;
 	
-	row.setAttribute("id", "itemLab" + mylpid);
-	row.setAttribute("class", "odd");
-				
-	var newCell = row.insertCell(0);
-	newCell.innerHTML = "<input type='hidden' name='lpid["+mylpid+"]' id='lpid"+mylpid+"' value='"+mylpid+"' > <input type='hidden' name='myindex[]' id='myindex[]' value='"+mylpid+"' >"+myname;
-	newCell.setAttribute("style", "width:200px");
-	
-	var newCell = row.insertCell(1);
-	newCell.innerHTML = "<input type='text' name='tarif_dasar_lab["+mylpid+"]' id='tarif_dasar_lab"+mylpid+"' value='"+myharga+"' style='width:100%; text-align:right;' readonly >";
-	newCell.setAttribute("style", "width:100px");
-	
-	var newCell = row.insertCell(2);
-	newCell.innerHTML = "<input type='text' name='tarif_lab["+mylpid+"]' id='tarif_lab"+mylpid+"' value='"+myharga2+"' style='width:100%; text-align:right;' readonly >";
-	newCell.setAttribute("style", "width:100px");
-	
-	var newCell = row.insertCell(3);
-	newCell.innerHTML = "<input type='text' name='cost_dr_lab["+mylpid+"]' id='cost_dr_lab"+mylpid+"' value='"+mycost_dr+"' style='width:100%; text-align:right;' onchange='set_sub_total_lab("+mylpid+")' >";
-	newCell.setAttribute("style", "width:100px");
-	
-	var newCell = row.insertCell(4);
-	newCell.innerHTML = "<input type='text' name='sales_rs_lab["+mylpid+"]' id='sales_rs_lab"+mylpid+"' value='"+mysales_rs+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
-	newCell.setAttribute("style", "width:100px");
-	
-	var newCell = row.insertCell(5);
-	newCell.innerHTML = "<input type='text' name='cost_jp_lab["+mylpid+"]' id='cost_jp_lab"+mylpid+"' value='"+mycost_jp+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
-	newCell.setAttribute("style", "width:100px");
-	
-	var newCell = row.insertCell(6);
-    newCell.innerHTML = "<input type='text' name='kso_lab["+mylpid+"]' id='kso_lab"+mylpid+"' value='"+mykso+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
-	newCell.setAttribute("style", "width:100px");
-    
-    var newCell = row.insertCell(7);
-	newCell.innerHTML = "<input type='text' name='ket_lab["+mylpid+"]' id='ket_lab"+mylpid+"' value='"+myket+"' style='width:100%;' >";
+	if(is_pa == 't'){
+		row.setAttribute("id", "itemLab_PA" + mylpid);
+	}else{
+		row.setAttribute("id", "itemLab" + mylpid);
+	}
+	row.setAttribute("class", "odd");	
 
+	        if(is_pa == 't'){
+                var newCell = row.insertCell(0);
+                newCell.innerHTML = "<input type='hidden' name='lpid_pa["+mylpid+"]' id='lpid"+mylpid+"' value='"+mylpid+"' > <input type='hidden' name='myindex[]' id='myindex[]' value='"+mylpid+"' >"+myname;
+                newCell.setAttribute("style", "width:200px");
+
+                var newCell = row.insertCell(1);
+                newCell.innerHTML = "<input type='text' name='tarif_dasar_lab_pa["+mylpid+"]' id='tarif_dasar_lab"+mylpid+"' value='"+myharga+"' style='width:100%; text-align:right;' readonly >";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(2);
+                newCell.innerHTML = "<input type='text' name='tarif_lab_pa["+mylpid+"]' id='tarif_lab"+mylpid+"' value='"+myharga2+"' style='width:100%; text-align:right;' readonly >";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(3);
+                newCell.innerHTML = "<input type='text' name='cost_dr_lab_pa["+mylpid+"]' id='cost_dr_lab"+mylpid+"' value='"+mycost_dr+"' style='width:100%; text-align:right;' onchange='set_sub_total_lab("+mylpid+")' >";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(4);
+                newCell.innerHTML = "<input type='text' name='sales_rs_lab_pa["+mylpid+"]' id='sales_rs_lab"+mylpid+"' value='"+mysales_rs+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(5);
+                newCell.innerHTML = "<input type='text' name='cost_jp_lab_pa["+mylpid+"]' id='cost_jp_lab"+mylpid+"' value='"+mycost_jp+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(6);
+                newCell.innerHTML = "<input type='text' name='kso_lab_pa["+mylpid+"]' id='kso_lab"+mylpid+"' value='"+mykso+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(7);
+                newCell.innerHTML = "<input type='text' name='ket_lab_pa["+mylpid+"]' id='ket_lab"+mylpid+"' value='"+myket+"' style='width:100%;' >";
+
+        }else{
+                var newCell = row.insertCell(0);
+                newCell.innerHTML = "<input type='hidden' name='lpid["+mylpid+"]' id='lpid"+mylpid+"' value='"+mylpid+"' > <input type='hidden' name='myindex[]' id='myindex[]' value='"+mylpid+"' >"+myname;
+                newCell.setAttribute("style", "width:200px");
+
+                var newCell = row.insertCell(1);
+                newCell.innerHTML = "<input type='text' name='tarif_dasar_lab["+mylpid+"]' id='tarif_dasar_lab"+mylpid+"' value='"+myharga+"' style='width:100%; text-align:right;' readonly >";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(2);
+                newCell.innerHTML = "<input type='text' name='tarif_lab["+mylpid+"]' id='tarif_lab"+mylpid+"' value='"+myharga2+"' style='width:100%; text-align:right;' readonly >";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(3);
+                newCell.innerHTML = "<input type='text' name='cost_dr_lab["+mylpid+"]' id='cost_dr_lab"+mylpid+"' value='"+mycost_dr+"' style='width:100%; text-align:right;' onchange='set_sub_total_lab("+mylpid+")' >";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(4);
+                newCell.innerHTML = "<input type='text' name='sales_rs_lab["+mylpid+"]' id='sales_rs_lab"+mylpid+"' value='"+mysales_rs+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(5);
+                newCell.innerHTML = "<input type='text' name='cost_jp_lab["+mylpid+"]' id='cost_jp_lab"+mylpid+"' value='"+mycost_jp+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(6);
+                newCell.innerHTML = "<input type='text' name='kso_lab["+mylpid+"]' id='kso_lab"+mylpid+"' value='"+mykso+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
+                newCell.setAttribute("style", "width:100px");
+
+                var newCell = row.insertCell(7);
+                newCell.innerHTML = "<input type='text' name='ket_lab["+mylpid+"]' id='ket_lab"+mylpid+"' value='"+myket+"' style='width:100%;' >";
+        }
 	
-	document.getElementById('lab_lpid').value += ','+mylpid;
-	
-	hitung_total_lab();
+	if(is_pa == 't'){
+		document.getElementById('lab_pa_lpid').value += ','+mylpid;
+	}else{
+		document.getElementById('lab_lpid').value += ','+mylpid;
+	}
+
+	hitung_total_lab(is_pa);
 	hitung_total();
 }
 
-function removeItemLab(mylpid) {
+function removeItemLab(mylpid, is_pa) {
 	
-	document.getElementById('lab_lpid').value = document.getElementById('lab_lpid').value.replace(','+mylpid,'');
+	if(is_pa == 't'){
+	 	document.getElementById('lab_pa_lpid').value = document.getElementById('lab_pa_lpid').value.replace(','+mylpid,'');
+
+                var tbl = document.getElementById("list_lab_pa");
+                if (tbl.rows.length > 0) {
+                        var row = document.getElementById('itemLab_PA'+mylpid);
+                        var par = row.parentNode;
+                        par.removeChild(row);
+                        rowCountLab--;
+                }
+	}else{
+		document.getElementById('lab_lpid').value = document.getElementById('lab_lpid').value.replace(','+mylpid,'');
 	
-	var tbl = document.getElementById("list_lab");
-	if (tbl.rows.length > 0) {
-		var row = document.getElementById('itemLab'+mylpid);
-		var par = row.parentNode;
-		par.removeChild(row);
-		rowCountLab--;
+		var tbl = document.getElementById("list_lab");
+		if (tbl.rows.length > 0) {
+			var row = document.getElementById('itemLab'+mylpid);
+			var par = row.parentNode;
+			par.removeChild(row);
+			rowCountLab--;
+		}
 	}
 	
-	hitung_total_lab();
+	hitung_total_lab(is_pa);
 	hitung_total();
 }
 
@@ -416,9 +499,15 @@ function set_sub_total_rad(myno)
 	hitung_total();
 }
 
-function hitung_total_lab()
+
+
+function hitung_total_lab(is_pa)
 {	
-	var checked_lpid = document.getElementById("lab_lpid").value;
+	if(is_pa == 't'){
+		var checked_lpid = document.getElementById("lab_pa_lpid").value;
+	}else{
+		var checked_lpid = document.getElementById("lab_lpid").value;
+	}
 	var arr_lpid = checked_lpid.split(',');
 	var countlpid = arr_lpid.length;
 	
@@ -427,7 +516,7 @@ function hitung_total_lab()
 	tot_dr		= 0;
 	tot_rs		= 0;
 	tot_jp		= 0;
-    tot_kso		= 0;//icep
+    	tot_kso		= 0;//icep
 	 
 	for(i=1;i<=countlpid;i++)
 	{
@@ -438,15 +527,25 @@ function hitung_total_lab()
 			tot_dr = parseInt(document.getElementById('cost_dr_lab'+arr_lpid[i]).value) + tot_dr;
 			tot_rs = parseInt(document.getElementById('sales_rs_lab'+arr_lpid[i]).value) + tot_rs;
 			tot_jp = parseInt(document.getElementById('cost_jp_lab'+arr_lpid[i]).value) + tot_jp;
-            tot_kso = parseInt(document.getElementById('kso_lab'+arr_lpid[i]).value) + tot_kso;//icep
+       			tot_kso = parseInt(document.getElementById('kso_lab'+arr_lpid[i]).value) + tot_kso;//icep
 		}
 	}
-	document.getElementById('subtot_lab').value = tot_dasar;
-	document.getElementById('total_lab').value = tot_tarif;
-	document.getElementById('total_dr_lab').value = tot_dr;
-	document.getElementById('total_rs_lab').value = tot_rs;
-	document.getElementById('total_jp_lab').value = tot_jp;
-    document.getElementById('total_kso_lab').value = tot_kso;//icep
+
+	if(is_pa == 't'){
+		document.getElementById('subtot_pa').value = tot_dasar;
+                document.getElementById('total_pa').value = tot_tarif;
+                document.getElementById('total_dr_pa').value = tot_dr;
+                document.getElementById('total_rs_pa').value = tot_rs;
+                document.getElementById('total_jp_pa').value = tot_jp;
+                document.getElementById('total_kso_pa').value = tot_kso;//icep
+	}else{
+		document.getElementById('subtot_lab').value = tot_dasar;
+		document.getElementById('total_lab').value = tot_tarif;
+		document.getElementById('total_dr_lab').value = tot_dr;
+		document.getElementById('total_rs_lab').value = tot_rs;
+		document.getElementById('total_jp_lab').value = tot_jp;
+        	document.getElementById('total_kso_lab').value = tot_kso;//icep
+	}
 }
 
 function hitung_total_rad()
@@ -503,12 +602,12 @@ function hitung_total()
 		}
 	 }
 	 
-	 document.getElementById('subtot').value = tot_dasar + parseInt(document.getElementById('subtot_lab').value) + parseInt(document.getElementById('subtot_rad').value);
-	 document.getElementById('total').value = tot_tarif + parseInt(document.getElementById('total_lab').value) + parseInt(document.getElementById('total_rad').value);
-	 document.getElementById('total_dr').value = tot_dr + parseInt(document.getElementById('total_dr_lab').value) + parseInt(document.getElementById('total_dr_rad').value);
-	 document.getElementById('total_rs').value = tot_rs + parseInt(document.getElementById('total_rs_lab').value) + parseInt(document.getElementById('total_rs_rad').value);
-	 document.getElementById('total_jp').value = tot_jp + parseInt(document.getElementById('total_jp_lab').value) + parseInt(document.getElementById('total_jp_rad').value);
-     document.getElementById('total_kso').value = parseInt(document.getElementById('total_kso_lab').value);//icep
+	 document.getElementById('subtot').value = tot_dasar + parseInt(document.getElementById('subtot_lab').value) + parseInt(document.getElementById('subtot_pa').value) + parseInt(document.getElementById('subtot_rad').value);
+	 document.getElementById('total').value = tot_tarif + parseInt(document.getElementById('total_lab').value) + parseInt(document.getElementById('total_pa').value) + parseInt(document.getElementById('total_rad').value);
+	 document.getElementById('total_dr').value = tot_dr + parseInt(document.getElementById('total_dr_lab').value) + parseInt(document.getElementById('total_dr_pa').value) + parseInt(document.getElementById('total_dr_rad').value);
+	 document.getElementById('total_rs').value = tot_rs + parseInt(document.getElementById('total_rs_lab').value) + parseInt(document.getElementById('total_rs_pa').value) + parseInt(document.getElementById('total_rs_rad').value);
+	 document.getElementById('total_jp').value = tot_jp + parseInt(document.getElementById('total_jp_lab').value) + parseInt(document.getElementById('total_jp_pa').value) + parseInt(document.getElementById('total_jp_rad').value);
+     document.getElementById('total_kso').value = parseInt(document.getElementById('total_kso_lab').value) + parseInt(document.getElementById('total_kso_pa').value);//icep
 }
 
 function ChangePeriod ()

@@ -230,7 +230,7 @@ class mcu extends patient
     {
 			$tpl =& $base->_get_tpl('patient_form_admit_mcu.html');
 			$tpl->defineDynamicBlock('mcu_row_mod');
-			//$base->db->debug = true;
+			//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 			#print_r($this->P);
 			// Attempt to get HTTP GET/POST variables.		
 			$upid = $this->get_var('pid', 0);	
@@ -532,6 +532,11 @@ class mcu extends patient
 													FROM mcu_paket_list a, radiologi_setup b 
 													WHERE a.rsid = b.rsid AND a.mpdid = " . $rs->fields['mpdid'];
 											break;
+								case -3 : #Patologi Anatomi
+											$sqd = "SELECT b.lpid as idd, b.lpname as namina
+                                                                                                        FROM mcu_paket_list a, laboratory_param b
+                                                                                                        WHERE a.lpid = b.lpid AND a.mpdid = " . $rs->fields['mpdid'];
+                                                                                        break;
 								default : # kosong
 											$sqd = "";
 											break;
@@ -1132,7 +1137,7 @@ class mcu extends patient
      */
     function sub_do_admit(&$base)
     {
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$is_perj = $this->get_var('is_perj');
 		$pid = (int) $this->get_var('pid');
@@ -1310,7 +1315,7 @@ class mcu extends patient
 		$i=0;
 		while (!$rs->EOF)
 		{
-			if($rs->fields['mmid']==-1) { # Laboratorium	
+			if($rs->fields['mmid']==-1 || $rs->fields['mmid']==-3) { # Laboratorium	
 				$rec_lab_order['create_id']=$rec_lab_order['modify_id']=$create;
 				$rec_lab_order['doctor_id']=$this->P['koor_dok'];
 				$rec_lab_order['tester_id']=$dokter[$rs->fields['mmid']];
@@ -1319,6 +1324,12 @@ class mcu extends patient
 				$rec_lab_order['mpaid'] = $newmpaid; 		
 				$rec_lab_order['is_valid'] = 'f';
 				$rec_lab_order['confirmation_time'] = 'NOW()';
+
+				if($rs->fields['mmid'] == -3){
+					$rec_lab_order['is_pa'] = 't';	
+				}else{
+					$rec_lab_order['is_pa'] = 'f';
+				}
 
 				$sql = "SELECT * FROM laboratory_order_chem WHERE 1=2";
 				$res =& $base->dbQuery($sql);

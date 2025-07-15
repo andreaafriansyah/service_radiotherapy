@@ -2,28 +2,36 @@
 
 <script type="text/javascript">
     // edit icep 150814, ada tambahan untuk KSO lab
-	function add_item (mycheck, mylpid, myname, myharga, mycost_dr, mysales_rs, mycost_jp, mykso)
+	function add_item (mycheck, mylpid, myname, myharga, mycost_dr, mysales_rs, mycost_jp, mykso, is_pa)
 	{
 		if (mycheck == true)
-			window.opener.add_item_lab(mylpid, myname, myharga, mycost_dr, mysales_rs, mycost_jp, mykso, '');
+			window.opener.add_item_lab(mylpid, myname, myharga, mycost_dr, mysales_rs, mycost_jp, mykso, '', is_pa);
 		else
-			window.opener.removeItemLab(mylpid);
+			window.opener.removeItemLab(mylpid, is_pa);
 	}
 
 	function check_yg_sudah_pilih ()
 	{
-		var checked_lpid = window.opener.document.getElementById("lab_lpid").value;
+		var is_pa = '{IS_PA}'
+
+		if(is_pa == 't'){
+			var checked_lpid = window.opener.document.getElementById("lab_pa_lpid").value;
+		}else{
+			var checked_lpid = window.opener.document.getElementById("lab_lpid").value;
+		}
 		var arr_lpid = checked_lpid.split(',');
 		var countlpid = arr_lpid.length;
+	
+	
 
 		for (i = 1; i <= countlpid; i++)
 		{
-			if (arr_lpid[i] > 0)
+			if (arr_lpid[i] > 0)	
 				document.getElementById('p'+arr_lpid[i]).checked = true;
 		}
 	}
 
-	check_yg_sudah_pilih();
+	document.addEventListener('DOMContentLoaded', check_yg_sudah_pilih);	
 </script>
 
 <body>
