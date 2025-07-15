@@ -3349,7 +3349,7 @@ class resep_elektronik extends penggunaan_obat
         if($is_nurse == 't'){
           $addWhere = "WHERE kel_brg IN('ALAT KESEHATAN','KONSINYASI') ";
         }else{
-          $addWhere = "WHERE kel_brg IN('OBAT', 'ALAT KESEHATAN', 'KONSINYASI', 'BAHAN MEDIS HABIS PAKAI', 'BAHAN OBAT', 'GAS MEDIS', 'LAIN-LAIN') ";
+          $addWhere = "WHERE kel_brg IN('OBAT', 'ALAT KESEHATAN', 'KONSINYASI', 'KEMOTERAPI', 'BAHAN MEDIS HABIS PAKAI', 'BAHAN OBAT', 'GAS MEDIS', 'LAIN-LAIN') ";
         }
 
         $sql = "SELECT kode_brg,CASE WHEN komposisi <> '' THEN nama_brg || ' [ <font color=red>' || replace(komposisi, ';', ',') || '</font>] ' ELSE nama_brg END as nama_brg 
