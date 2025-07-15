@@ -2138,7 +2138,7 @@ class Report_rl_63 extends Modules
                             WHERE DATE_PART('year', a.create_time) = '".$ynow."' AND a.is_utama = 't'
                             $addSql
                               AND NOT (
-                                          (d.kode LIKE 'R%' AND d.kode ~ '^[R][0-9]{2}$')  -- R00 sampai R99
+                                        (d.kode LIKE 'R%' AND d.kode ~ '^R[0-9]{2}(\\..*)?$')  -- R00 sampai R99
                                           OR (d.kode LIKE 'Z2%' AND d.kode ~ '^Z2[3-7](\\..*)?$')  -- Z23 sampai Z27
                                       )
                             GROUP BY a.icdid, d.kode, d.nama
