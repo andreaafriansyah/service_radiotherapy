@@ -7079,11 +7079,16 @@ class radiologi extends modules
 		$cbfirm_gruop = $rsfg->getMenu2('fgid', $fgid, true, false, 0, 'class="textbox" id="fgid"');
 
 		$doc_id = $this->get_var('doc_id');
-		if($doc_id == '' && $this->S['userdata']->pid != 1){
-			$doc_id = $this->S['userdata']->pid;
-		}
+		// disable
+		//if($doc_id == '' && $this->S['userdata']->pid != 1){
+			//$doc_id = $this->S['userdata']->pid;
+		//}
 
-		$sql_doc = "SELECT nama, pid FROM list_dokter WHERE (is_dead OR is_discharged) IS FALSE ORDER BY nama";
+	// Hanya memunculkan doc radiologi
+		$sql_doc = "SELECT doc.nama, doc.pid FROM list_dokter doc 
+							LEFT JOIN doctor_dept dep ON doc.empid = dep.empid
+							WHERE (doc.is_dead OR doc.is_discharged) IS FALSE AND dep.did = 16
+							ORDER BY doc.nama";
 		$rs_doc = $base->dbQuery($sql_doc);
 		$cb_doc = $rs_doc->getMenu2('doc_id', $doc_id, true, false, 0, 'class="textbox" id="doc_id"');
 
