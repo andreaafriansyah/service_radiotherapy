@@ -5762,7 +5762,7 @@ $pilih		= "";
   
   function sub_input_ap_consignee($base) /*{{{*/
     {
-        if($this->S['userdata']->pid=='1')$base->db->debug = true;
+        // if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_input_ap_consignee.html');
         $tpl->defineDynamicBlock(array('row', 'approval_form', 'log'));
 
@@ -12631,7 +12631,7 @@ $pilih		= "";
 
   function sub_popup_select_po_consignee($base) /*{{{*/
     {
-       //if($this->S['userdata']->pid=='1')$base->db->debug = true;
+       // if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_select_po_consignee.html');
         $tpl->defineDynamicBlock(array('row'));
 
