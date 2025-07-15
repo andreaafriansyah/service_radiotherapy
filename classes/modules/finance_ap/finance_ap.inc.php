@@ -806,8 +806,7 @@ class finance_ap extends modules
             $tpl->assignDynamic('row', array('VNO' => ++$no, 'VAP_DATE' => date('d-m-Y',
                 strtotime($rs->fields['tgl_ap'])), 'VDUE_DATE' => date('d-m-Y', strtotime($rs->
                 fields['tgl_due'])), 'VKODE_AP' => $rs->fields['kode_ap'], 'VKODE_PO' => $rs->
-                fields['kode_po'], 'VSUPPLIER' => $rs->fields['nama_supp'], 'VJUMLAH' =>
-                number_format($rs->fields['jumlah'], 0, ',', '.'), 'VNOTE' => $rs->fields['ket'],'VGLTID' => $rs->fields['gltid'],'hiid'      => $rs->fields['other_data2'],
+                fields['kode_po'], 'VSUPPLIER' => $rs->fields['nama_supp'], 'VJUMLAH' => ($this->get_var('xls') == 'yes') ? round($rs->fields['jumlah']) : number_format($rs->fields['jumlah'], 0, ',', '.'), 'VNOTE' => $rs->fields['ket'],'VGLTID' => $rs->fields['gltid'],'hiid'      => $rs->fields['other_data2'],
                 'VSTATUS' => ($this->get_var('xls') == 'yes') ? $mystatus : $status, 'VFAKPAJAK' => $rs->fields['other_text'],'VCHK_AP'       => $chk_ap,));
 
             $tpl->parseConcatDynamic('row');
@@ -5763,7 +5762,7 @@ $pilih		= "";
   
   function sub_input_ap_consignee($base) /*{{{*/
     {
-        #if($this->S['userdata']->pid=='1')$base->db->debug = true;
+        if($this->S['userdata']->pid=='1')$base->db->debug = true;
         $tpl = $base->_get_tpl('finance_input_ap_consignee.html');
         $tpl->defineDynamicBlock(array('row', 'approval_form', 'log'));
 
@@ -18870,7 +18869,7 @@ function sub_aging_ap_old($base)/*{{{*/
 		if ($is_excel) {
 			header('content-type: application/vnd.ms-excel');
 			header('Content-Disposition: attachment; filename=list_payment.xls');
-			$this->no_format_money = true;
+			$this->no_format_money = false;
 			$tpl = $base->_get_tpl('list_finance_ap_payment_xls.html');
 		} else {
 			$tpl = $base->_get_tpl('list_finance_ap_payment.html');
@@ -18985,7 +18984,7 @@ function sub_aging_ap_old($base)/*{{{*/
         'VAM'     	 => $rs->fields['amount'],
         'VSTAT'    	 => $rs->fields['get_list_status'],
         'VGLTID'     => $rs->fields['gltid'],
-        'VAM_RAW'    => $rs->fields['amount_raw'],
+        'VAM_RAW'    => ($mode == 'xls') ? round($rs->fields['amount_raw']) : $rs->fields['amount_raw'],
       ));
 			$tpl->parseConcatDynamic('row');
 			$rs->movenext();
@@ -21211,6 +21210,14 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
         if ($is_paid!='1') {
           $rs->fields['action'] .= '<img src="images/icon/print.gif" style="cursor: pointer;" onclick="NewWindow(\'cetak.php?mod=finance_ap_noheader&cmd=print_reg_invoice_manual&gltid='.$rs->fields['gltid'].'\', \'print voucher pengajuan ap\', 800, 500, \'yes\');" title="print tanda terima faktur">';
         }
+
+				if($this->get_var('xls') == 'yes'){
+					 $VAMOUNT = round((float) str_replace(',', '.', str_replace('.', '', $rs->fields['original'])), -3);
+					 $VOUTSTANDING =  round((float) str_replace(',', '.', str_replace('.', '', ($is_paid=='1')?$rs->fields['payed']:$rs->fields['myamount'])), -3);
+				}else{
+				   $VAMOUNT = $rs->fields['original'];
+					 $VOUTSTANDING = ($is_paid=='1')?$rs->fields['payed']:$rs->fields['myamount'];
+				}
 						
         $tpl->assignDynamic('row',array(
 			  'VDOC_ID'		=> ($rs->fields['is_posted'] =='t' ) ? $doc_id : '',
@@ -21219,8 +21226,8 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
 			  'VAP_CODE'      => $rs->fields['apcode'],
               'VINVOICE'      => $rs->fields['ref_text'],
               'VSUPPLIER'     => $rs->fields['coname'],
-              'VAMOUNT'       => $rs->fields['original'],
-              'VOUTSTANDING'  => ($is_paid=='1')?$rs->fields['payed']:$rs->fields['myamount'],
+              'VAMOUNT'       => $VAMOUNT,
+              'VOUTSTANDING'  => $VOUTSTANDING,
               'VACTION'       => $rs->fields['action'],
 			  'VGLTID'       => $rs->fields['gltid'],
 			  'VCHK_AP'                             => $chk_ap,
