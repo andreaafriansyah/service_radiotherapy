@@ -270,7 +270,16 @@ var MedicalSupport = {
 		dir_rad = $(this).attr('data-dirrad'),
 		site = $(this).attr('data-site');
 
-		 NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+		if(site == '1'){ // Jika site lain
+			if(tipe_rad == 'local' || tipe_rad == 'db'){
+				NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			} else {
+				NewWindow(dir_rad+'/index5.php?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			}
+		} else {
+			// Ini default untuk this site
+			NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+		}
   });
 	//E: View gambar PACS
 
@@ -283,7 +292,16 @@ var MedicalSupport = {
 		  dir_rad = $(this).attr('data-dirrad'),
 		  site = $(this).attr('data-site');
 
-           NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+		  if(site == '1'){ // Jika site lain
+			if(tipe_rad == 'local' || tipe_rad == 'db'){
+				NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			} else {
+				NewWindow(dir_rad+'/print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			}
+		} else {
+			// Ini default untuk this site
+			NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+		}
    //       NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
 /*
           $("#myModal").modal({
@@ -304,10 +322,26 @@ var MedicalSupport = {
 		  dir_rad = $(this).attr('data-dirrad'),
 		  site = $(this).attr('data-site');
 
-          $("#myModal").modal({
-            remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rad&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
-            backdrop: 'static', keyboard: false
-          });
+		if(site == '1'){ // Jika site lain
+			if(tipe_rad == 'local' || tipe_rad == 'db'){
+				$("#myModal").modal({
+					remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rad&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
+					backdrop: 'static', keyboard: false
+				});
+			} else {
+				$("#myModal").modal({
+					remote: dir_rad+"/templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rad&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
+					backdrop: 'static', keyboard: false
+				});
+			}
+		} else {
+			// Ini default untuk this site
+			$("#myModal").modal({
+				remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rad&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
+				backdrop: 'static', keyboard: false
+			});
+		}
+          
 
     });
 
@@ -2141,11 +2175,19 @@ var MedicalSupport = {
                 tplRender = tplEsignDoc[0].outerHTML + tplRender;
               }
             }else{
-              if(arr[5] == 't'){
-                tplRender = 'Belum Ada Hasil';
-              }else{
-                tplRender = 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
-              }
+				if(arrS[1] == '1') { // Jika site lain
+					if(arr[5] == 't'){
+						tplRender = 'Belum Ada Hasil';
+					}else{
+						tplRender = 'Belum Dikonfirmasi';
+					}
+				} else {
+					if(arr[5] == 't'){
+						tplRender = 'Belum Ada Hasil';
+					}else{
+						tplRender = 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
+					}
+				}
             }
 
             return '<div class="flex-center">'+tplRender+'</div>';
