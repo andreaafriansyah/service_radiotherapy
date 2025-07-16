@@ -7079,10 +7079,15 @@ class radiologi extends modules
 		$cbfirm_gruop = $rsfg->getMenu2('fgid', $fgid, true, false, 0, 'class="textbox" id="fgid"');
 
 		$doc_id = $this->get_var('doc_id');
-		// disable
-		//if($doc_id == '' && $this->S['userdata']->pid != 1){
-			//$doc_id = $this->S['userdata']->pid;
-		//}
+		
+		if($doc_id == ''){
+			$selected = $this->S['userdata']->pid;
+		}else if($doc_id == 'all'){
+			$selected = 'all';
+		}else{
+			$selected = $doc_id;
+		}
+
 
 	// Hanya memunculkan doc radiologi
 		$sql_doc = "SELECT doc.nama, doc.pid FROM list_dokter doc 
@@ -7227,14 +7232,13 @@ class radiologi extends modules
     elseif ($fgid != '' && $fgid != 0)
       $addSQL .= " AND ins.fgid = ".$fgid;
 
-		if ($doc_id != '') {
-		    $addSQL .= " AND a.tester_id = {$doc_id}";
-				}elseif($doc_id == ''){
-				}else {
-				    $piduser = $this->S['userdata']->pid;
-						    $addSQL .= " AND a.tester_id = {$piduser}";
-								}
-
+				if ($doc_id == '') {
+						$addSQL .= " AND a.tester_id = {$this->S['userdata']->pid}";	
+				} elseif($doc_id == 'all') {	
+						$addSQL .= "";
+				} else {
+						$addSQL .= " AND a.tester_id = {$doc_id}";
+				}
 
      // if ($doc_id != '') $addSQL .= " AND a.tester_id = {$doc_id}";
 
