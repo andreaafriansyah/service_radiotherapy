@@ -7229,7 +7229,8 @@ class radiologi extends modules
 
 		if ($doc_id != '') {
 		    $addSQL .= " AND a.tester_id = {$doc_id}";
-				} else {
+				}elseif($doc_id == ''){
+				}else {
 				    $piduser = $this->S['userdata']->pid;
 						    $addSQL .= " AND a.tester_id = {$piduser}";
 								}
