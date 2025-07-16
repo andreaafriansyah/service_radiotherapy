@@ -7227,9 +7227,9 @@ class radiologi extends modules
     elseif ($fgid != '' && $fgid != 0)
       $addSQL .= " AND ins.fgid = ".$fgid;
 
-		if ($doc_id === '') {
+		if ($doc_id == '') {
  
- 		} elseif (!empty($doc_id)) {
+ 		} elseif ($doc_id != '') {
     	 $addSQL .= " AND a.tester_id = {$doc_id}";
 		} else {
 		   $piduser = $this->S['userdata']->pid;
