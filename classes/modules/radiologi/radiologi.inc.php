@@ -7133,11 +7133,8 @@ class radiologi extends modules
 			$doc_id = $this->get_var('doc_id');
 			$stanggal = $this->get_var('periode_tanggal', 't');
 
-			// if($doc_id == ''){
-        	// $doc_id = $this->S['userdata']->pid;
-	  	//}
-
-
+			$doc_id = $this->get_var('doc_id');
+		
 			if ($is_excel == 1) 
 			{
 				header('content-type: application/vnd.ms-excel');
@@ -7230,7 +7227,16 @@ class radiologi extends modules
     elseif ($fgid != '' && $fgid != 0)
       $addSQL .= " AND ins.fgid = ".$fgid;
 
-      if ($doc_id != '') $addSQL .= " AND a.tester_id = {$doc_id}";
+		if ($doc_id === '') {
+ 
+ 		} elseif (!empty($doc_id)) {
+    	 $addSQL .= " AND a.tester_id = {$doc_id}";
+		} else {
+		   $piduser = $this->S['userdata']->pid;
+			 $addSQL .= " AND a.tester_id = {$piduser}";
+		}
+
+     // if ($doc_id != '') $addSQL .= " AND a.tester_id = {$doc_id}";
 
 		if($stanggal == 'x'){
 			$ptgl = 'a.tgl_order';	
