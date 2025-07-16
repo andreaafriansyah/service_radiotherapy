@@ -7133,9 +7133,9 @@ class radiologi extends modules
 			$doc_id = $this->get_var('doc_id');
 			$stanggal = $this->get_var('periode_tanggal', 't');
 
-			if($doc_id == ''){
-        	 $doc_id = $this->S['userdata']->pid;
-	     }
+			// if($doc_id == ''){
+        	// $doc_id = $this->S['userdata']->pid;
+	  	//}
 
 
 			if ($is_excel == 1) 
