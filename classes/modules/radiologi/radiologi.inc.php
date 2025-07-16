@@ -7095,7 +7095,7 @@ class radiologi extends modules
 							WHERE (doc.is_dead OR doc.is_discharged) IS FALSE AND dep.did = 16
 							ORDER BY doc.nama";
 		$rs_doc = $base->dbQuery($sql_doc);
-		$cb_doc = $rs_doc->getMenu2('doc_id', $doc_id, true, false, 0, 'class="textbox" id="doc_id"');
+		$cb_doc = $rs_doc->getMenu2('doc_id', $selected, true, false, 0, 'class="textbox" id="doc_id"');
 
 		$tpl->assign(array(
               'TITLE' =>$base->getLang('Pencarian Data Radiologi'),
