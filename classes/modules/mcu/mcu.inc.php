@@ -732,7 +732,7 @@ class mcu extends modules
 					add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').");";*/
                     //new icep, ada kso
                     $add_lab .= " 
-					add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').",".@number_format($rspaket->fields['cost_jp_labrad'], 0, '.','').",".@number_format($rspaket->fields['kso_labrad'], 0, '.','').",'".$rspaket->fields['keterangan_labrad']."');";
+					add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').",".@number_format($rspaket->fields['cost_jp_labrad'], 0, '.','').",".@number_format($rspaket->fields['kso_labrad'], 0, '.','').",'".$rspaket->fields['keterangan_labrad']."', 'f');";
 				}
 				if($rspaket->fields['mmid']==-2)
 				{					
@@ -742,7 +742,14 @@ class mcu extends modules
                     
 				}
 				
-
+				if($rspaket->fields['mmid']==-3)
+                                {
+                                        /*$add_lab .= "
+                                        add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').");";*/
+                    //new icep, ada kso
+                    $add_lab .= "
+                                        add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').",".@number_format($rspaket->fields['cost_jp_labrad'], 0, '.','').",".@number_format($rspaket->fields['kso_labrad'], 0, '.','').",'".$rspaket->fields['keterangan_labrad']."', 't');";
+                                }
 				
 
 				$rspaket->movenext();
@@ -2632,36 +2639,6 @@ class mcu extends modules
       }
 
 		$tpl->assign('VSTATUS_RIWAYAT',$status_riwayat);
-
-    //B: hotfix_edit_tindakan
-		$sql_old="SELECT a.*,b.module_name,b.tarif, c.mcudid, c.is_cancel, c.persentase_pengurang_tarif, 
-				   (CASE WHEN a.mmid = -1 THEN
-						d.tester_id
-					WHEN a.mmid = -2 THEN
-						e.tester_id
-					ELSE
-            CASE WHEN h.jmid NOTNULL THEN
-              h.doctor_id
-            ELSE
-						  c.doctor_id
-            END
-					END) as doctor_id,
-					d.locid,
-					e.romid,
-					b.mstid,
-					g.is_old, 
-					c.mpdid
-			  FROM mcu_paket_d a
-					LEFT JOIN mcu_pasien f ON a.mpid = f.mpid AND f.regpid = $regpid 
-				   	LEFT JOIN mcu_dokter c ON c.mpdid = a.mpdid AND c.regpid = $regpid 
-					LEFT JOIN laboratory_order_chem d ON f.mpaid = d.mpaid  AND a.mmid = -1
-					LEFT JOIN radiologi_order_mst e ON f.mpaid = e.mpaid AND a.mmid = -2
-					INNER JOIN mcu_module b ON a.mmid=b.mmid
-          LEFT JOIN rehab_medik_tindakan_list h ON f.mpaid = h.mpaid AND h.regpid = $regpid AND h.ptiid = b.id_master
-					LEFT JOIN mcu_setup_template g ON b.mstid=g.mstid
-			  WHERE a.mmid=b.mmid AND a.mpid=$mpid
-			  ORDER BY b.urutan,e.romid";
-
     $sql = "SELECT
         d.*,
         e.module_name,
@@ -2671,7 +2648,9 @@ class mcu extends modules
         b.persentase_pengurang_tarif,
         (CASE
           WHEN d.mmid = -1 THEN
-            aa.tester_id
+	    aa.tester_id
+	  WHEN d.mmid = -3 THEN
+	    xx.tester_id
           WHEN d.mmid = -2 THEN
             ab.tester_id
           ELSE
@@ -2691,7 +2670,9 @@ class mcu extends modules
         aa.is_finished AS is_done_lab,
         (CASE
           WHEN d.mmid = -1 THEN
-            aa.is_finished
+	    aa.is_finished
+	  WHEN d.mmid = -3 THEN
+	    xx.is_finished
           WHEN d.mmid = -2 THEN
             (ab.tgl_selesai IS NOT NULL)
           ELSE
@@ -2718,7 +2699,10 @@ class mcu extends modules
         d.mmid = e.mmid
       LEFT JOIN laboratory_order_chem aa ON
         a.mpaid = aa.mpaid
-        AND d.mmid = -1
+	AND d.mmid = -1
+      LEFT JOIN laboratory_order_chem xx ON
+	a.mpaid = xx.mpaid
+	AND d.mmid = -3
       LEFT JOIN radiologi_order_mst ab ON
         a.mpaid = ab.mpaid
         AND d.mmid = -2
@@ -2752,7 +2736,8 @@ class mcu extends modules
         b.is_cancel,
         b.persentase_pengurang_tarif, 
         aa.tester_id,
-        ab.tester_id,
+	ab.tester_id,
+	xx.tester_id,
         h.jmid,
         h.doctor_id,
         ad.doctor_id,
@@ -2763,7 +2748,8 @@ class mcu extends modules
         g.alid,
         ad.is_done,
         aa.is_finished,
-        ab.tgl_selesai,
+	ab.tgl_selesai,
+	xx.is_finished,
 	b.note_cancel
       ORDER BY d.mpdid";
     //E: hotfix_edit_tindakan
@@ -2799,7 +2785,19 @@ class mcu extends modules
               $href = "print.php?mod=radiologi_result&romid={$romid}&".MYSID."";
         			$vonp="NewWindow('{$href}', 'mcu_form_print{$i}', 900,630, 'yes');";
             }
-        		break;
+	    break;
+		case -3: //Patologi Anatomi
+			$locid = $base->dbgetone("SELECT locid FROM laboratory_order_chem WHERE mpaid = ".$mpaid);
+                        $von="";
+
+                        if($locid=='')
+                                $vonp="alert('".$base->getLang('Order tidak ditemukan')."');";
+                        else {
+              			$href = "print.php?mod=laboratory_list_order_search_detail&cmbtmp=tmptext&locid=".$locid."&".MYSID."";
+				
+				$vonp="NewWindow('{$href}', 'mcu_lab_print', 900,630, 'yes');";
+			}
+			break;
         	default: // EQ & TDK
 						if ($is_old_template != 't' ) {
 							if ($rs->fields['alid'] != '') {

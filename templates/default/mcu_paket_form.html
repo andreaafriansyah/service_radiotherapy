@@ -256,19 +256,19 @@ function add_item_lab(mylpid,myname,myharga,mycost_dr,mysales_rs, mycost_jp,myks
                 newCell.setAttribute("style", "width:100px");
 
                 var newCell = row.insertCell(3);
-                newCell.innerHTML = "<input type='text' name='cost_dr_lab_pa["+mylpid+"]' id='cost_dr_lab"+mylpid+"' value='"+mycost_dr+"' style='width:100%; text-align:right;' onchange='set_sub_total_lab("+mylpid+")' >";
+                newCell.innerHTML = "<input type='text' name='cost_dr_lab_pa["+mylpid+"]' id='cost_dr_lab"+mylpid+"' value='"+mycost_dr+"' style='width:100%; text-align:right;' onchange='set_sub_total_lab_pa("+mylpid+")' >";
                 newCell.setAttribute("style", "width:100px");
 
                 var newCell = row.insertCell(4);
-                newCell.innerHTML = "<input type='text' name='sales_rs_lab_pa["+mylpid+"]' id='sales_rs_lab"+mylpid+"' value='"+mysales_rs+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
+                newCell.innerHTML = "<input type='text' name='sales_rs_lab_pa["+mylpid+"]' id='sales_rs_lab"+mylpid+"' value='"+mysales_rs+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab_pa("+mylpid+")'>";
                 newCell.setAttribute("style", "width:100px");
 
                 var newCell = row.insertCell(5);
-                newCell.innerHTML = "<input type='text' name='cost_jp_lab_pa["+mylpid+"]' id='cost_jp_lab"+mylpid+"' value='"+mycost_jp+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
+                newCell.innerHTML = "<input type='text' name='cost_jp_lab_pa["+mylpid+"]' id='cost_jp_lab"+mylpid+"' value='"+mycost_jp+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab_pa("+mylpid+")'>";
                 newCell.setAttribute("style", "width:100px");
 
                 var newCell = row.insertCell(6);
-                newCell.innerHTML = "<input type='text' name='kso_lab_pa["+mylpid+"]' id='kso_lab"+mylpid+"' value='"+mykso+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab("+mylpid+")'>";
+                newCell.innerHTML = "<input type='text' name='kso_lab_pa["+mylpid+"]' id='kso_lab"+mylpid+"' value='"+mykso+"' style='width:100%; text-align:right;'  onchange='set_sub_total_lab_pa("+mylpid+")'>";
                 newCell.setAttribute("style", "width:100px");
 
                 var newCell = row.insertCell(7);
@@ -481,13 +481,21 @@ function set_sub_total(myno)
 	hitung_total();
 }
 
+function set_sub_total_lab_pa(myno)
+{
+ 	document.getElementById('tarif_lab'+myno).value = parseInt(document.getElementById('cost_dr_lab'+myno).value) + parseInt(document.getElementById('sales_rs_lab'+myno).value) + parseInt(document.getElementById('cost_jp_lab'+myno).value);
+    
+        hitung_total_lab('t');
+        hitung_total();
+}
+
 function set_sub_total_lab(myno)
 {
 	// document.getElementById('tarif_lab'+myno).value = parseInt(document.getElementById('cost_dr_lab'+myno).value) + parseInt(document.getElementById('sales_rs_lab'+myno).value);
 	document.getElementById('tarif_lab'+myno).value = parseInt(document.getElementById('cost_dr_lab'+myno).value) + parseInt(document.getElementById('sales_rs_lab'+myno).value) + parseInt(document.getElementById('cost_jp_lab'+myno).value);
     //icep, tarif kso gak ngaruh ke tarif_lab, balikin lagi pake yg atas ya 
     //document.getElementById('tarif_lab'+myno).value = parseInt(document.getElementById('cost_dr_lab'+myno).value) + parseInt(document.getElementById('sales_rs_lab'+myno).value) + parseInt(document.getElementById('kso_lab'+myno).value);	
-	hitung_total_lab();
+	hitung_total_lab('f');
 	hitung_total();
 }
 
