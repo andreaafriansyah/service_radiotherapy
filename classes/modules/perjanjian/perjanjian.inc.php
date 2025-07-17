@@ -549,7 +549,12 @@ function _janji_ok($base,&$tpl) {
 		}
 		else
 		
-		*/ if($lay=='2')
+   */ 
+		if($pid != 'NULL'){
+			$dataPerson = $base->dbQuery("SELECT name_real, pid, nat_id_nr, mobile_nr1 FROM person WHERE pid = $pid");
+		} else $dataPerson = $base->dbQuery("SELECT * FROM person WHERE 1=2");
+
+		if($lay=='2')
 		{	
 			$pid=@intval($this->get_var('pid'))=='0'?'':$pid;
       if($this->get_var('que') == 'w' && $this->get_var('pid') != '')
@@ -571,11 +576,13 @@ function _janji_ok($base,&$tpl) {
 			$rs1[7]	=$this->get_var('byear', $this->date_part_year($rw->fields['birth_place']));
 			$rs1[8]	=$d->get_combo_option_date($this->get_var('bdate', $this->date_part_day($rw->fields['date_birth'])));
 			$rs1[9]	=$d->get_combo_option_month($this->get_var('bmonth', $this->date_part_month($rw->fields['date_birth'])));
+			$rs1[10] = $this->get_var('nik', $dataPasien->fields['nat_id_nr']);
 			//
 			$tpl->assign(array(
 			'VPID'	=> $this->get_medical_record_id($pid),
 			'VNAMA'	=> $rs1[0],
 			'VALT'	=> $rs1[1],
+			'VNIK'  => $rs1[10],
 			'VKTR'	=> $rs1[2],
 			'VTLP'	=> $rs1[3],
 			'VTLP1'	=> $rs1[4],
@@ -614,6 +621,7 @@ function _janji_ok($base,&$tpl) {
 			'VPID'	=> $this->get_medical_record_id($pid),
 			'VNAMA'	=> $rs->fields['nama'],
 			'VALT'	=> $rs->fields['addr_str1'],
+			'VNIK'  => $rs->fields['nat_id_nr'],
 			'VKTR'	=> $rs->fields['workplace'],
 			'VTLP'	=> $rs->fields['ph_nr'],
 			'VTLP1'	=> $rs->fields['mobile_nr1'],
@@ -645,6 +653,7 @@ function _janji_ok($base,&$tpl) {
 			'VPID'		=> $this->get_medical_record_id($pid),
 			'VNAMA'		=> $rss->fields['nama'],
 			'VALT'		=> $rss->fields['alamat'],
+			'VNIK'		=> ($rss->fields['nik']) ? $rss->fields['nik'] : $dataPasien->fields['nat_id_nr'],
 			'VKTR'		=> $rss->fields['nama_kantor'],
 			'VTLP'		=> $rss->fields['telp_kantor'],
 			'VTLP1'		=> $rss->fields['telp'],
@@ -709,6 +718,7 @@ function _janji_ok($base,&$tpl) {
 				'VPID'		=> $this->get_medical_record_id($pid),
 				'VNAMA'		=> $rss->fields['nama_pasien'],
 				'VALT'		=> $rss->fields['alamat_pasien'],
+				'VNIK'		=> ($rss->fields['nik']) ? $rss->fields['nik'] : $dataPasien->fields['nat_id_nr'],
 				'VKTR'		=> $rss->fields['kantor_pasien'],
 				'VTLP'		=> $rss->fields['telp_pasien'],
 				'VTLP1'		=> $rss->fields['hp_pasien'],
@@ -778,6 +788,7 @@ function _janji_ok($base,&$tpl) {
 				'VPID'		=> $this->get_medical_record_id($pid),
 				'VNAMA'		=> $rss->fields['nama'],
 				'VALT'		=> $rss->fields['alamat'],
+				'VNIK'		=> ($rss->fields['nik']) ? $rss->fields['nik'] : $dataPasien->fields['nat_id_nr'],
 				'VKTR'		=> $rss->fields['nama_kantor'],
 				'VTLP'		=> $rss->fields['telp_kantor'],
 				'VTLP1'		=> $rss->fields['telp'],
@@ -2647,6 +2658,7 @@ function _janji_ok($base,&$tpl) {
 		$peid = $this->get_var('peid','');
         $mode = $this->get_var('mode','');
 		$pid = $this->get_var('pid');
+		$nik = $this->get_var('nik',null,'txt');
 		$regpid = $this->get_var('regpid');
         $tgl_janji = $this->get_var('tgl_janji');
         $did = $this->get_var('ddid');
@@ -2658,6 +2670,25 @@ function _janji_ok($base,&$tpl) {
 		{
 			$data['peid'] = $base->dbGetOne("SELECT NEXTVAL('perjanjian_peid_seq')");
 			$this->P['peid'] = $data['peid'];
+		}
+
+		# check nik
+		if($pid && $nik){
+			$checkNik = $base->dbQuery("SELECT name_real FROM person WHERE pid <> $pid AND nat_id_nr = '$nik'");
+			if(!$checkNik->EOF){
+				die("<script type='text/javascript'>alert('NIK \'$nik\' sudah digunakan!');history.back(-1);</script>");
+			}
+			$base->db->beginTrans();
+			$ok = $base->dbQuery("UPDATE person SET nat_id_nr = '$nik' WHERE pid = $pid");
+			if($base->db->debug == 1){
+				$base->db->rollBackTrans();
+			} else {
+				if($ok) $base->db->commitTrans();
+				else {
+					$base->db->rollBackTrans();
+					die("<script type='text/javascript'>alert('Gagal update NIK');history.back(-1);</script>");
+				}
+			}
 		}
 
 		//cek janjinya
@@ -2707,6 +2738,7 @@ function _janji_ok($base,&$tpl) {
 		$data['sex']		  =$this->get_var('sex');
 		$data['notes']		  =$this->get_var('notes');
 		$data['asal_booking']		  =$this->get_var('asal_booking') == 't' ? 'on-call' : 'on-site';
+		$data['nik']	= $this->get_var('nik');
 
 		//B: buat_mobile_jkn
 		$depan = substr(str_shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 1);
