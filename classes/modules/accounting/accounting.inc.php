@@ -23510,9 +23510,9 @@ function ubah(tipe)
         //$sisa = $rs->fields['tot_tagihan'] - $rs->fields['byr_pasien'] - $rs->fields['byr_penjamin'];
         $sisa = $rs->fields['saldo'];
         
-       if (trim(strtolower($inv_sudah)) == 'all' || strtolower($rs->fields['ket_inv']) != 'belum') {
+      // if (trim(strtolower($inv_sudah)) == 'all' || strtolower($rs->fields['ket_inv']) != 'belum') {
 			 	$saldo_akhir += $sisa;
-       } 
+      // } 
 
         $up0 = $up1 = $up2 = $up3 = $up4 = '';
         $up  = ($rs->fields['up']=='00:00:00' )? 0 : trim($rs->fields['up'], 'days'); 
