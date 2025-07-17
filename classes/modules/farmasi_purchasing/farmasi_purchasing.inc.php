@@ -8587,7 +8587,7 @@ class farmasi_purchasing extends modules
 				'VNAMASUPP'   => $nama_supp,
         'VITEM'   => $rs->fields['nama_item'],
         'VQTY'    => $rs->fields['qty'],
-        'VTOTAL'  => $this->format_money($base, $rs->fields['total_curr']),
+        'VTOTAL'  => ($is_excel == 'yes') ? round($rs->fields['total_curr']) : $this->format_money($base, $rs->fields['total_curr']),
         'VDESC'   => $desc,
         'VUSER'   => $user,
         'VFUNGSI' => $act,
