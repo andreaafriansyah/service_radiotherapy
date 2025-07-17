@@ -1707,7 +1707,7 @@ class konsolidasi extends Modules
         $sid = $this->get_var('sid',null,'int');
         $bid = $this->get_var('bid',null,'int');
 	$from = $this->get_var('from','api','txt');
-	$from_site = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
+	$from_site = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'inisial_site'");
 	$name_user_site = trim($this->S['userdata']->real_name);
 
         $dataPayload = array(
