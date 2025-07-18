@@ -1,0 +1,78 @@
+<!-- start rl rekap kegiatan pelayanan kesehatan jiwa -->
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 10px;
+		font-weight: bold;
+    }
+
+	.txt-center{
+		text-align: center !important;
+	}
+
+</style>
+<div class="general-container">
+	<form name="search" method="POST" action="#" class="forms" id="frm">
+		<input type="hidden" id="xls" name="xls">
+		<header>Formulir RL 3.15 Rekapitulasi Kegiatan Pelayanan Kesehatan Jiwa</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div>
+					<label>TAHUN</label>
+					{VCB_YEAR}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
+			</div>
+		  	<input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp table table-border" id="table-rl-rekap-kegiatan-pelayanan-kesehatan-jiwa">
+		<thead>
+			<tr>
+				<th class="bg-color-bluelight txt-center" width="2%">No</th>
+				<th class="txt-center">Jenis Kegiatan</th>
+                <th class="txt-center">Laki-laki</th>
+                <th class="txt-center">Perempuan</th>
+                <th class="txt-center">Jumlah</th>
+			</tr>
+		</thead>
+	    <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{vno}</td>
+				<td>{vparam}</td>
+				<td align="center">{vjml_l}</td>
+				<td align="center">{vjml_p}</td>
+				<td align="center">{vjml}</td>
+		  	</tr>  
+		  	<!-- END DYNAMIC BLOCK: row -->  
+	    </tbody>
+		<tfoot>
+			<tr>
+				<td class="bg-color-bluelight" align="center">99</td>
+				<td class="bg-color-bluelight">TOTAL</td>
+				<td class="bg-color-bluelight" align="center">{vtotal_l}</td>
+				<td class="bg-color-bluelight" align="center">{vtotal_p}</td>
+				<td class="bg-color-bluelight" align="center">{vtotal}</td>
+		  	</tr>
+		</tfoot>
+	</table>
+</div>
+<script>
+	function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+</script>
+
+<!-- end rl  rekap kegiatan pelayanan farmsai RS - Resep  -->
