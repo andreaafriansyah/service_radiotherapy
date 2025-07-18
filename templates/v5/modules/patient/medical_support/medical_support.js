@@ -234,7 +234,7 @@ var MedicalSupport = {
 	  type = $(this).attr('data-typetab');
 
 	  if(type == 'LabPa'){
-         	 NewWindow('print.php?mod=laboratory_list_order_search_detail&cmbtmp=tmptext&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+         	 NewWindow('print.php?mod=laboratory_list_order_search_detail&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
 	  }else{
 		  NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
 	  }

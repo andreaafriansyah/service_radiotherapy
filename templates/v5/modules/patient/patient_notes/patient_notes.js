@@ -2364,6 +2364,28 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
         return false;
       }
 
+       if ( !$('#lab_pa_diagnosa_klinik').val() && $(listLabPa).length > 0 ) {
+        $.bigBox({
+          title : "Diagnosa Klinik Kosong",
+          content : "Silahkan isi diagnosa klinik sebelum melanjutkan proses",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+
+        return false;
+      }
+
+      if ( !$('#lab_pa_catatan_klinik').val() && $(listLabPa).length > 0 ) {
+        $.bigBox({
+          title : "Catatan Klinik Kosong",
+          content : "Silahkan isi catatan klinik sebelum melanjutkan proses",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+
+        return false;
+      }
+
       if ( !$('#lab_diagnosa_klinik').val() && $(listLab).length > 0 ) { 
         $.bigBox({
           title : "Diagnosa Klinik Kosong",
@@ -2795,7 +2817,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
             var data = {
               cmd: 'deleteTempDataSoap',
               regpid: REGPID,
-              tipe: 'lab',
+              tipe: 'lab_pa',
               JWT: _JWT,
               checksum: checksum
             };

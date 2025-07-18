@@ -3254,11 +3254,9 @@ class list_order extends laboratory
 		$base->kcfg['soft_error'] = false;
 
 		if($is_pa == 't'){
-			$jpid = 1; 
-			$cmbtxt = '&cmbtmp=tmptext';
+			$jpid = 1; 	
 		}else{
 			$jpid = 2;
-			$cmbtxt = '';
 		}
 
 		if($this->P['is_finished']=='t')
@@ -3266,7 +3264,7 @@ class list_order extends laboratory
 			#die("<script language>window.location.replace('?mod=laboratory_list_order_search_result&Submit=Cari&".MYSID."');</script>");
 			die("<script language='javascript'>
                     if (window.confirm('Print Hasil ?'))
-                        window.open('print.php?mod=laboratory_list_order_search_detail".$cmbtxt."&locid=".$locid."&".MYSID."', 'Window1', 'menubar=no,,,toolbar=no, scrollbars=yes'); 
+                        window.open('print.php?mod=laboratory_list_order_search_detail&locid=".$locid."&".MYSID."', 'Window1', 'menubar=no,,,toolbar=no, scrollbars=yes'); 
 
                     	window.location.replace('?mod=laboratory_list_order_search_result&jpid=".$jpid."&Submit=Cari&".MYSID."'); 
                 </script>");
