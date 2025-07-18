@@ -3391,6 +3391,8 @@ class Report_rl_63 extends Modules
                             LEFT JOIN rl_mapping_assign c ON d.rdmid = c.rdmid AND c.rtmid = 4 
                             LEFT JOIN poly_tdk_list_sub b ON c.base_id = b.ptlsid 
                             LEFT JOIN patient_tindakan a ON b.ptiid = a.ptiid
+			    left join poly_tdk_sub g on g.ptsid = b.ptsid
+                            left join regpatient e on e.regpid = a.regpid and g.did = e.current_dept_nr
                             WHERE d.rtmid = 4
                             GROUP BY d.data_name,d.data_order
                             ORDER BY d.data_order");
