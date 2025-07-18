@@ -300,6 +300,7 @@
     s += '&bmonth=' + document.frm.bmonth.value;
     s += '&byear=' + document.frm.byear.value;
     s += '&ifirm_id=' + document.frm.ifirm_id.value;
+    s += '&nik=' + document.frm.nik.value;
     s += '&sex=';
     if (document.frm.sex[0].checked == true) s += 'm';
     if (document.frm.sex[1].checked == true) s += 'f';
@@ -434,6 +435,8 @@
     var tgl_janji = '';
     var lay = $("input[name=lay]:checked").val();
 
+    var nik = frm.nik.value;
+
     if (n == "") {
       alert("Harap tidak mengosongkan nama");
       return false;
@@ -462,6 +465,11 @@
 
     if (v == "") {
       alert("Harap tidak mengosongkan No Handphone");
+      return false;
+    }
+
+    if(nik == ""){
+      alert("Harap tidak mengosongkan NIK");
       return false;
     }
 
@@ -765,7 +773,15 @@ if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (
           </div>
         </fieldset>
 
-        <fieldset class="thd">
+	<fieldset class="sxt">
+          <div>
+	    <label class="required">{{NIK}} *</label>
+            <input type="text" name="nik" value="{VNIK}" />
+	    <label>Note: Akan update ke data pasien</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="sxt">
           <div>
             <label class="required">{Jenis_Kelamin} *</label>
             <span>

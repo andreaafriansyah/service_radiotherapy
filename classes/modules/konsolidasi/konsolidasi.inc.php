@@ -1706,7 +1706,9 @@ class konsolidasi extends Modules
         // PARAM
         $sid = $this->get_var('sid',null,'int');
         $bid = $this->get_var('bid',null,'int');
-	    $from = $this->get_var('from','api','txt');
+	$from = $this->get_var('from','api','txt');
+	$from_site = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'inisial_site'");
+	$name_user_site = trim($this->S['userdata']->real_name);
 
         $dataPayload = array(
             "pid" => $this->get_var('pid', null, 'int'),
@@ -1732,6 +1734,8 @@ class konsolidasi extends Modules
             "doc_change" => $this->get_var('doc_change', null, 'int'),
             "tipe_janji" => $this->get_var('tipe_janji', 0, 'int'),
             "tgl_janji" => $this->get_var('tgl_janji', null, 'txt'),
+	    "from_site" => $from_site,
+	    "name_user_site" => $name_user_site,
         );
 
         $token = $this->getToken($base);

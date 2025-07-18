@@ -803,6 +803,9 @@ class perjanjian extends Patient
 			}
 			//E: mobile_jknv2_new
 
+			$addUserSite = ($rs->fields['name_user_site']) ? "[ <b>".$rs->fields['name_user_site']."</b> ]" : "";
+			$vsite_info = "<div>".$rs->fields['from_site']." $addUserSite</div>";
+
 			$tpl->assignDynamic('row', array(
 			//edit perjanjian
 			'asal_booking'  => $asal_booking,
@@ -870,6 +873,7 @@ class perjanjian extends Patient
 			'ON_CANCEL'		=> $on_cancel,
 			'CREATE'   		=> $rs->fields['create_time'],
 			'VUSER'			=> $base->dbGetOne("SELECT name_real FROM person WHERE pid=".$rs->fields['create_id']),
+			'VSITE_INFO'		=> $vsite_info,
 			//B: mobile_jknv2_new
 			'VNOREFF_MOBILE'		=> $rs->fields['noreff_mobile'],
 			'VNOKARTU_JKN'          => $rs->fields['no_kartu_jkn'],

@@ -108,7 +108,7 @@ class jadwal_dokter extends patient
 
 	function sub_lihat_jadwal_dokter_new($base)/*{{{*/
 	{	
-		if($this->S['userdata']->pid==1) $base->db->debug = true;	
+		#if($this->S['userdata']->pid==1) $base->db->debug = true;	
 		$d = new dateparse;
 		$kal = new calendar_jl;
 		//$kal->deactivateFutureDay();
@@ -277,7 +277,7 @@ class jadwal_dokter extends patient
 			$from = $this->Q['from'];
 			if(($from=='janji') || $is_perj=='t')
 			{							
-				$tam="&nama=".$this->get_var('nama')."&is_perj=".$this->get_var('is_perj')."&alt=".$this->get_var('alt')."&ktr=".$this->get_var('ktr')."&tlp=".$this->get_var('tlp')."&tlp1=".$this->get_var('tlp1')."&sex=".$this->get_var('sex')."&birth_place=".$this->get_var('birth_place')."&byear=".$this->get_var('byear')."&bdate=".$this->get_var('bdate')."&bmonth=".$this->get_var('bmonth')."&ifirm_id=".$this->get_var('ifirm_id');
+				$tam="&nama=".$this->get_var('nama')."&is_perj=".$this->get_var('is_perj')."&alt=".$this->get_var('alt')."&ktr=".$this->get_var('ktr')."&tlp=".$this->get_var('tlp')."&tlp1=".$this->get_var('tlp1')."&sex=".$this->get_var('sex')."&birth_place=".$this->get_var('birth_place')."&byear=".$this->get_var('byear')."&bdate=".$this->get_var('bdate')."&bmonth=".$this->get_var('bmonth')."&ifirm_id=".$this->get_var('ifirm_id')."&nik=".$this->get_var('nik');
 				$from.=$tam;				
 			}
 			//untk tanggal
@@ -617,7 +617,7 @@ class jadwal_dokter extends patient
 		$from = $this->Q['from'];
 		if(($from=='janji') || ($is_perj=='t'))
     	{			
-			$tam="&nama=".$this->get_var('nama')."&alt=".$this->get_var('alt')."&ktr=".$this->get_var('ktr')."&tlp=".$this->get_var('tlp')."&tlp1=".$this->get_var('tlp1')."&sex=".$this->get_var('sex')."&birth_place=".$this->get_var('birth_place')."&byear=".$this->get_var('byear')."&bdate=".$this->get_var('bdate')."&bmonth=".$this->get_var('bmonth')."&ifirm_id=".$this->get_var('ifirm_id');
+			$tam="&nama=".$this->get_var('nama')."&alt=".$this->get_var('alt')."&ktr=".$this->get_var('ktr')."&tlp=".$this->get_var('tlp')."&tlp1=".$this->get_var('tlp1')."&sex=".$this->get_var('sex')."&birth_place=".$this->get_var('birth_place')."&byear=".$this->get_var('byear')."&bdate=".$this->get_var('bdate')."&bmonth=".$this->get_var('bmonth')."&ifirm_id=".$this->get_var('ifirm_id')."&nik=".$this->get_var('nik');
 			$from.=$tam;
 		}
 		//untk tanggal
