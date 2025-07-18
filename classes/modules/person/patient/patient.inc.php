@@ -2666,7 +2666,7 @@ WHERE A.did=0";
 		function sub_patient_admit_jalan($base)/*{{{*/
 		{  	
 			//$base->db->debug = true;	
-			 // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				
 		$_SESSION['from']='';
 		$d = new DateParse();
@@ -2695,10 +2695,22 @@ WHERE A.did=0";
 			$after_cek = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'reg_praktek_dr_after' ");
 			list($hour_start,$minute_start) = split(":",$before_cek);
 			list($hour_end,$minute_end) = split(":",$after_cek);
-			$schedule = $base->dbQuery("SELECT start_hour, start_minute, end_hour, end_minute FROM doctor_schedule WHERE dsid = {$dsid} LIMIT 1");
+			//$schedule = $base->dbQuery("SELECT start_hour, start_minute, end_hour, end_minute FROM doctor_schedule WHERE dsid = {$dsid} LIMIT 1");
+
+			// Ambil jam janji pasien dari perjanjian atau form input
+			$jam_janji_pasien = $base->dbGetOne("SELECT tgl_janji FROM perjanjian WHERE peid = {$peid} AND pid = {$upid} LIMIT 1");
 			loadClass('modules.person.patient.jadwal_dokter');
 			$jadwal_dokter = new jadwal_dokter($base, '_dummy');
-			$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $schedule, $hour_start, $minute_start,$hour_end,$minute_end);
+			//$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $schedule, $hour_start, $minute_start,$hour_end,$minute_end);
+			$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $jam_janji_pasien);
+			
+			if ($check_schedule != '') {
+				die("<script>
+					alert('Tidak dapat melanjutkan pendaftaran! {$check_schedule}');
+					location.replace('?mod=patient_select&cmd=view_detail&pid=".$upid."&".MYSID."');
+				</script>");
+			}
+			
 			/*
 			if ($check_schedule != '') {
 				die("<script>

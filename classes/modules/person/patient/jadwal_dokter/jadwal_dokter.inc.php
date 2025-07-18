@@ -2714,7 +2714,27 @@ class jadwal_dokter extends patient
 	}
 
 
-    function check_schedule_registration_poly_lkp($base, $rs, $hour_start, $minute_start,$hour_end,$minute_end)
+	//Penyesuaian Blocking 1 jam sebelum estimasi pelayanan
+	function check_schedule_registration_poly_lkp($base, $jam_janji)
+	{
+		$now = time();
+
+		if (strlen($jam_janji) <= 5) {
+			$jam_janji = date('Y-m-d') . ' ' . $jam_janji;
+		}
+
+		$timestamp_janji = strtotime($jam_janji);
+		$allowed_checkin_start = strtotime("-1 hour", $timestamp_janji);
+
+		if ($now < $allowed_checkin_start) {
+			return 'Belum bisa check-in. Check-in dibuka mulai pukul ' . date('H:i', $allowed_checkin_start);
+		}
+
+		return '';
+	}
+
+
+    function check_schedule_registration_poly_lkp_old($base, $rs, $hour_start, $minute_start,$hour_end,$minute_end)
 	{
 		#echo $sql."<br><br>";
 /*		$schedule_start = date('H:i', mktime($rs->fields['start_hour']-$hour,$rs->fields['start_minute']-$minute,0,date('m'),date('d'),date('Y')));
