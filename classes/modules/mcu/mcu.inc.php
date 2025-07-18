@@ -2700,9 +2700,11 @@ class mcu extends modules
       LEFT JOIN laboratory_order_chem aa ON
         a.mpaid = aa.mpaid
 	AND d.mmid = -1
+	AND aa.is_pa != 't'
       LEFT JOIN laboratory_order_chem xx ON
 	a.mpaid = xx.mpaid
 	AND d.mmid = -3
+	AND xx.is_pa = 't'
       LEFT JOIN radiologi_order_mst ab ON
         a.mpaid = ab.mpaid
         AND d.mmid = -2
@@ -2793,7 +2795,7 @@ class mcu extends modules
                         if($locid=='')
                                 $vonp="alert('".$base->getLang('Order tidak ditemukan')."');";
                         else {
-              			$href = "print.php?mod=laboratory_list_order_search_detail&cmbtmp=tmptext&locid=".$locid."&".MYSID."";
+              			$href = "print.php?mod=laboratory_list_order_search_detail&locid=".$locid."&".MYSID."";
 				
 				$vonp="NewWindow('{$href}', 'mcu_lab_print', 900,630, 'yes');";
 			}
@@ -4744,9 +4746,10 @@ class mcu extends modules
 		$sql = "SELECT a.mmid, b.module_name, a.mpdid, b.did, c.mcudid, c.is_cancel, b.is_need_doctor, c.note_cancel,
 					   (CASE WHEN a.mmid = -1 THEN
 							d.tester_id
+						WHEN a.mmid = -3 THEN
+							x.tester_id
 						WHEN a.mmid = -2 THEN
-              -- e.tester_id -- hotfix_edit_tindakan
-              NULL
+             						NULL 
 						ELSE
               CASE WHEN f.jmid NOTNULL THEN
                 f.doctor_id
@@ -4760,8 +4763,9 @@ class mcu extends modules
 				FROM mcu_paket_d a 
 					LEFT JOIN mcu_module b ON a.mmid = b.mmid 
 					LEFT JOIN mcu_dokter c ON c.mpdid = a.mpdid AND c.regpid = $regpid AND c.mpaid = $mpaid
-					LEFT JOIN laboratory_order_chem d ON d.mpaid = $mpaid AND d.regpid = $regpid AND a.mmid = -1
-          -- LEFT JOIN radiologi_order_mst e ON e.mpaid = $mpaid AND e.regpid = $regpid AND a.mmid = -2 -- hotfix_edit_tindakan
+					LEFT JOIN laboratory_order_chem d ON d.mpaid = $mpaid AND d.regpid = $regpid AND a.mmid = -1 AND d.is_pa != 't'
+	  				LEFT JOIN laboratory_order_chem x ON x.mpaid = $mpaid AND x.regpid = $regpid AND a.mmid = -3 AND x.is_pa = 't'
+		-- LEFT JOIN radiologi_order_mst e ON e.mpaid = $mpaid AND e.regpid = $regpid AND a.mmid = -2 -- hotfix_edit_tindakan
           LEFT JOIN rehab_medik_tindakan_list f ON f.mpaid = $mpaid AND f.regpid = $regpid AND f.ptiid = b.id_master
           LEFT JOIN rehab_jangmed_order g ON g.jmid = f.jmid
 				WHERE a.mpid = ".$rs->fields['mpid']."
@@ -4773,7 +4777,7 @@ class mcu extends modules
 			$tdcekcancelnone = $checked = '';
 			$none = 'none';
       //$doc_disabled = '';
-			if($rs->fields['mmid'] == 0 || $rs->fields['mmid'] == -1 || $rs->fields['mmid'] == -2) $tdcekcancelnone = 'none';
+			if($rs->fields['mmid'] == 0 || $rs->fields['mmid'] == -1 || $rs->fields['mmid'] == -2 || $rs->fields['mmid'] == -3) $tdcekcancelnone = 'none';
 			else {
 				if($rs->fields['is_cancel']=='t') {
 					$checked = 'checked';
@@ -4887,7 +4891,50 @@ class mcu extends modules
 						$tpl->parseConcatDynamic('row');
 						$rd->moveNext();
 					}
-			} elseif($rs->fields['mmid'] == -2) { # RAD
+			}else if($rs->fields['mmid'] == -3) { # LAB
+                                        $sqd = "SELECT b.lpid, b.lpname,
+                                                                   c.is_cancel,
+                                                                   c.persentase_pengurang_tarif
+                                                                   , c.note_cancel
+                                                        FROM mcu_paket_list a
+                                                                 LEFT JOIN mcu_pasien_list c ON a.mplid = c.mplid AND c.mpaid = ".$mpaid.",
+                                                                 laboratory_param b
+                                                        WHERE a.lpid = b.lpid AND a.mpdid = " . $rs->fields['mpdid'];                                                                                                                        
+                                        $rd = $base->dbQuery($sqd);
+                                        if(!$rd->EOF) while (!$rd->EOF) {
+                                                $checked = '';
+                                                $none = 'none';
+                                                if($rd->fields['is_cancel']=='t')
+                                                {
+                                                        $checked = 'checked';
+                                                        $none = '';
+                                                }
+
+                                                $tpl->assignDynamic('row', array(
+                                                        'VNO'                           =>      '',
+                                                        'VMOD'                          =>      '&nbsp;&nbsp;<span style="color:#000;font-style:italic; font-size:10px;">'.$rd->fields['lpname'].'</span>',
+                                                        'MCU_MODULE_DOC'        => '',
+                                                        'Tidak dilakukan'       => $base->getLang('Tidak dilakukan'),
+                                                        'mmid'                          => $rs->fields['mmid'],
+                                                        'checked'                       => $checked,
+                                                        'none'                          => $none,
+                                                        'vpengurang'            => $rd->fields['persentase_pengurang_tarif'],
+                                                        'tdcekcancelnone'       => '',
+                                                        'arrid'                         => ($rd->fields['lpid']) ? '['.$rd->fields['lpid'].']' : 'null',
+                                                        'id'                            => ($rd->fields['lpid']) ? $rd->fields['lpid'] : 'null',
+                                                        'CMBDOC'                        => '',
+
+                                                        'vdis_note_cancel'      => $rd->fields['is_cancel'] == 't' ? '' : 'none',
+                                                        'vread_note'            => $rd->fields['is_cancel'] == 't' ? 'readonly' : '',
+                                                        'vnote_cancel'          => $rd->fields['note_cancel'],
+                                                ));
+
+                                                $tpl->parseConcatDynamic('row');
+                                                $rd->moveNext();
+                                        }
+                        }  
+			
+			elseif($rs->fields['mmid'] == -2) { # RAD
           //B: hotfix_edit_tindakan
           /*$sqd = "SELECT b.rsid, b.jenis_periksa,
                    c.is_cancel,
@@ -5129,7 +5176,7 @@ class mcu extends modules
 
 	function sub_mcu_act_edit_tindakan($base)
 	{
-     //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$mpaid = $this->get_var('mpaid'); 
 		$regpid = $this->get_var('regpid');
@@ -5174,7 +5221,7 @@ class mcu extends modules
 			$rec_def['modify_id'] = $rec_lab['modify_id'] = $rec_rad['modify_id'] = $_SESSION['userdata']->pid;
 			$rec_def['modify_time'] = $rec_lab['modify_time'] = $rec_rad['modify_time'] = $modify_time;
 			
-			if($rs->fields['mmid'] == -1) 
+			if($rs->fields['mmid'] == -1 || $rs->fields['mmid'] == -3) 
 			{ # LAB
 
 				// cek ordernya
@@ -5602,7 +5649,7 @@ class mcu extends modules
             if($rd->fields['need_doctor']=='f') // jika tidak dibutuhkan dokter maka dokternya adalah penanggung jawabnya
             {
               $doctor_id[$rs->fields['mmid']]= $koor_dok;
-            }
+	    }
             
             $sql_jo = "SELECT c.jmid, d.id_master, a.doc_id
                       FROM mcu_pasien a 
