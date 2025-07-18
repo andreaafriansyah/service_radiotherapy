@@ -1209,6 +1209,10 @@ class accounting extends modules
 	$yes ='no';
 	}
 
+    $note_ar = '';
+    if($rs->fields['gttid'] == 63)
+	$note_ar = $base->dbGetOne("SELECT mynote FROM gl_ap_ar WHERE gaaid = ". $rs->fields['reff_id']);
+
     $duedate = explode('-',$this->get_var('duedate'));
     $duedate = $duedate[2].'-'.$duedate[1].'-'.$duedate[0];
     loadclass('dateparse');
@@ -1225,7 +1229,7 @@ class accounting extends modules
       'DDATE'      => $dp->dbtstamp2string($rs->fields['trans_date']),
       'CRATE'      => $rs->fields['curr_rate'],
       'EDATE'      => $dp->dbtstamp2stringlong($rs->fields['create_time']),
-      'DESC'       => $rs->fields['description'],
+      'DESC'       => $rs->fields['description'] . '#' . $note_ar . ' ',
       'DTYPE'      => $rs->fields['typename'],
       'AJO'        => $rs->fields['jocode'],
       'ACC'        => $rs->fields['dcccode'].' '.$rs->fields['dccname'],
@@ -9077,6 +9081,10 @@ where xa.pengid  = xb.pengid
 	      $ifirm_names .= "<b>".$get_name.' - '.$base->dbgetone("SELECT other_text FROM gl_transdetail where gltdid='".$rst->fields['gltdid']."'")."</b>";    
           }
 
+	  $note_ar = '';
+    	  if($rst->fields['gttid'] == 63)
+          	$note_ar = ' #' . $base->dbGetOne("SELECT invoice_num FROM gl_ap_ar WHERE gaaid = ". $rst->fields['reff_id']);
+ 
 
           if ($is_excel != 1)
           {
@@ -9097,7 +9105,7 @@ where xa.pengid  = xb.pengid
             'DVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['debet']),false,0),
             'CVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['credit']),false,0),
             'VAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $a.$this->format_money($base,$sdval,false,0).$b,          
-            'DESC' 		=> $rst->fields['detailnote'].$adddesc,
+            'DESC' 		=> $rst->fields['detailnote'].$note_ar.$adddesc,
             'DOCTOR'  	=> $doctor,
             'INFO'  	=> $infos,
             'BY' 		=> $by,
@@ -9137,7 +9145,7 @@ where xa.pengid  = xb.pengid
             'DVAL'     => $this->get_var('is_detail') == 't' ? 0 : number_format($rst->fields['debet'], 0, ',', ''),
             'CVAL'     => $this->get_var('is_detail') == 't' ? 0 : number_format($rst->fields['credit'], 0, ',', ''),
             'VAL'     => $this->get_var('is_detail') == 't' ? 0 : $a.number_format($sdval, 0, ',', '').$b,          
-            'DESC' 		=> ($is_csv != 1) ? $rst->fields['detailnote'].$adddesc : str_replace('"',"'",$rst->fields['detailnote'].$adddesc),
+            'DESC' 		=> ($is_csv != 1) ? $rst->fields['detailnote'].$note_ar.$adddesc : str_replace('"',"'",$rst->fields['detailnote'].$note_ar.$adddesc),
             'DOCTOR'  	=> $doctor,
             'INFO'  	=> ($is_csv != 1) ? $infos : str_replace('"',"'",$infos),
             'BY' 		=> $by,
