@@ -3057,6 +3057,11 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
     }
 
 	
+			if($this->P['is_pa'] == 't' && $this->get_var('show_coa') == 'yes'){
+                                $record['coaid_provision'] = 6360;
+                        }
+
+
 		if($action == 'add')  // add data 
 		{
 			$sqc = "select lpgid from lab_paramgroup where no_urut = ".$this->P['no_urut'];
@@ -3067,6 +3072,7 @@ function sub_laboratorium_menu_setup ($base)//*{{{*/
 						window.location.replace(\'?mod=laboratory_paramgroup_add&'.MYSID.'\');
 					</script>');
 			}
+	
 			
 			$record['create_id'] = $_SESSION['userdata']->pid;
 			$sql = "SELECT * FROM lab_paramgroup";
