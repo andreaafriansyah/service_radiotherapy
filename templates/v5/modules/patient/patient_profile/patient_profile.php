@@ -68,6 +68,7 @@
       $esign_uuid = json_decode($rs->fields['esign_uuid']);
 
       $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+      $use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
     
       $jwt = create_token(null,600);
 			$tpl->assign(array(
@@ -90,6 +91,7 @@
         'primary_pid' => $rs->fields['primary_pid'], 
         'VDRIVER' => $this->S['userdata']->esign_configs->driver,
         'use_konsol' => $use_konsol == 't' ? '' : 'hidden',
+        'hide_button_send_konsol' => ($rs->fields['primary_pid'] && $use_single_rm == 't') ? 'hidden' : '', 
         'SID'     => MYSID
 			));
 
