@@ -17371,9 +17371,9 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		FROM gl_ap_ar a
 		LEFT JOIN gl_ar_ap_jo b ON a.gaaid = b.gaaid
 		LEFT JOIN insurance_firm c ON a.coid = c.ifirm_id
+		LEFT JOIN bill_patient f ON b.bpid = f.bpid
 		LEFT JOIN regpatient d ON f.regpid = d.regpid
 		LEFT JOIN person e ON d.pid = e.pid
-		LEFT JOIN bill_patient f ON b.bpid = f.bpid
 		LEFT JOIN bank ON a.bank_id = bank.bankid
 		WHERE 
 		a.coid=$coid
