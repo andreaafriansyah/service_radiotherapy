@@ -19631,7 +19631,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               END AS disc_type");
     
     $addsql = "";
-    $addsql .= ($disc_type != '') ? " AND a.bill_type = '".$disc_type."'" : "";
+    
+	if($disc_type == 'd'){
+		$addsql .= " AND a.bill_type = '" . $disc_type . "' AND bb.type_name IS NOT NULL";
+    }else if($disc_type == 'x'){
+		$addsql .= " AND a.bill_type = 'd' AND bb.type_name IS NULL";
+    }else if($disc_type == 'f' || $disc_type == 's'){
+		$addsql .=  " AND a.bill_type = '" . $disc_type . "'";
+    }
+
     $addsql .= ($doctor_id != '') ? " AND a.doctor_id = ".$doctor_id."" : "";
 	$addsql .= ($pid != '') ? " AND b.pid = ".$pid."" : "";
 	$addsql .= ($noreg != '') ? " AND b.no_reg = '".$noreg."'" : "";
@@ -19649,14 +19657,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               CASE WHEN a.bill_type='d' THEN 'Discount'
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
-              END AS disc_type
-							, bb.type_name
+              END AS disc_type, bb.type_name, d.disc_notes, a.bill_type, f.name_real as create_name
             FROM bill_patient_row a
-									LEFT JOIN person e ON a.doctor_id=e.pid 
-								, regpatient b
-									LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
-									LEFT JOIN firm_type bb ON ba.ftid = bb.ftid
-								, person c, bill_patient d
+			LEFT JOIN person e ON a.doctor_id=e.pid
+			LEFT JOIN person f ON a.create_id = f.pid 
+			, regpatient b
+			LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
+			LEFT JOIN firm_type bb ON ba.ftid = bb.ftid
+			,person c, bill_patient d
             WHERE a.regpid=b.regpid AND b.pid=c.pid AND a.bpid=d.bpid AND a.bill_type <> 'n'  AND a.discount > 0
               AND DATE(d.bill_date) BETWEEN '".$dates['start']."' AND '".$dates['end']."' ".$addsql."
             ORDER BY bpid, regpid";
@@ -19671,9 +19679,19 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     $totbayar = 0; 
     while(!$rs->EOF)
     {
-			$totharga += $rs->fields['real_amount'];
-			$totdisc += $rs->fields['discount'];
-			$totbayar += $rs->fields['amount'];
+		$totharga += $rs->fields['real_amount'];
+		$totdisc += $rs->fields['discount'];
+		$totbayar += $rs->fields['amount'];
+
+		$kasir_nm = '';
+		if($rs->fields['bill_type'] == 'd' && $rs->fields['type_name'] != ''){
+			$kasir_nm = $rs->fields['type_name'];
+		}else if($rs->fields['bill_type'] == 'f'){
+			$kasir_nm = $rs->fields['nama_dr'];
+		}else{
+			$kasir_nm = $rs->fields['create_name'];
+		}	
+
       $tpl->assignDynamic('row', array(
         'VNO'     => ++$i,
         'VNO_RM'  => $rs->fields['rm'],
@@ -19683,7 +19701,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         'VDISCHARGE_DATE' => $d->dbtstamp2string($rs->fields['discharge_date']),
         'VDESC'  => $rs->fields['description'],
         'VTYPE_DISC'  => $rs->fields['disc_type'],
-				'VKASIR'  => $base->dbGetOne("SELECT name_real from person where pid=".$rs->fields['create_id']),
+		'VKET_DISC'     => $rs->fields['disc_notes'],
+		'VKASIR'  => $kasir_nm,
         'VHARGA'    => ($this->get_var('is_excel') == 1) ? $rs->fields['real_amount'] : $this->format_money($this, $rs->fields['real_amount']),
         'VDISC'     => ($this->get_var('is_excel') == 1) ? $rs->fields['discount'] : $this->format_money($base, $rs->fields['discount']),
         'VDIBAYAR'  => ($this->get_var('is_excel') == 1) ? $rs->fields['amount'] : $this->format_money($base, $rs->fields['amount']),
@@ -19694,7 +19713,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
     }
-    $rs_disc_type = $base->dbQuery("SELECT 'Discount', 'd'");
+
+	$rs_disc_type = $base->dbQuery("SELECT 'Discount' as name, 'x' as disc_id
+					UNION ALL
+				   SELECT 'Discount PKS' as name, 'd' as disc_id
+					UNION ALL
+				   SELECT 'Discount RS' as name, 's' as disc_id
+					UNION ALL
+				   SELECT 'Discount Dr.' as name, 'f' as disc_id");
     $cb_disc_type = $rs_disc_type->getMenu2('disc_type', $disc_type, true, false);
     	
  	  $rs_doc = $base->dbquery("SELECT  a.nama,a.pid,lower(a.nama) FROM  list_dokter a order by a.nama");

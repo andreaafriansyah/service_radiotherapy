@@ -1787,6 +1787,25 @@ class view_bill extends kasir
 				onclick="if (confirm(\'Edit Status Prioritas?\')) popFullScreen2(\'index.php?mod=act_auth_edit_kelas&act=edit_prioritas&myhcid='.$myhcid.'&regpid='.$regpid.'&'.MYSID.'\', \'edit_prioritas\');" />';
 		}
 
+		$disc_type = $base->dbGetOne("SELECT DISTINCT(d.discount_type)
+				FROM regpatient a
+				LEFT JOIN promo_rules d ON a.plid = d.plid
+				WHERE a.regpid = $regpid
+				ORDER BY d.discount_type ASC");
+
+	
+		$cek_foc = $base->dbGetOne("SELECT count(bprid) FROM bill_patient_row WHERE regpid = $regpid AND bill_type = 'f'");
+
+		$dnotes = '';
+		$disc_rd = '';
+		if($disc_type == 'd'){
+			$disc_rd = 'readonly';
+			$dnotes = "DISCOUNT PKS";	
+		}else if($cek_foc > 0){
+			$disc_rd = 'readonly';
+			$dnotes = 'FOC DOKTER';
+		}
+
 		$tpl->assign(array(
             'CB_OBAT23'     => $cb_obat23, # setup723
 			'mod'   			         => $this->get_var('mod'),
@@ -1844,6 +1863,8 @@ class view_bill extends kasir
 			'VNOM_TAG'		       => $this->format_money($base,$get_tag),
 			'BTN_REG_MERGE' => $base->dbGetone("SELECT 'btn-danger' FROM regpatient a INNER JOIN bill_patient_row b ON a.regpid = b.regpid WHERE a.regpid NOT IN ({$regpid}) AND pid = $pid HAVING COUNT (DISTINCT a.regpid) > 0") ?: 'btn-default',
 			'DISP_REG_MERGE' => ($this->S['userdata']->pid == 1) ? '' : 'hidden',
+			'DISC_NOTES'           => ($dnotes != '') ? $dnotes : $this->get_var('disc_notes'),
+			'DISC_RD'	=> $disc_rd,
 		));
 
 		$this->tpl = $tpl;
@@ -2534,6 +2555,7 @@ class view_bill extends kasir
                 'modify_id' => $kasir,
                 'bill_type' => $bill_type,
                 'coaid_ar'  => $coaid_ar,
+				'disc_notes'    => $this->get_var('disc_notes')
             );
 
             $rs = $base->dbQuery("SELECT * FROM bill_patient WHERE 1 = 2");
