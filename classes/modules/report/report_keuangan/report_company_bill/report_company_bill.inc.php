@@ -17367,16 +17367,17 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 				a.mynote, a.coid, 
 				c.ifirm_name, c.addr, c.city_main,
 				c.zip_main, c.contact_person, c.division 
-        ,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member
-		FROM gl_ap_ar a, gl_ar_ap_jo b, insurance_firm c, regpatient d, person e, bill_patient f
+        ,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member, bank.bank_nama, bank.bank_norek, bank.bank_an, bank.bank_cabang, COALESCE(NULLIF(bank.bank_norek, ''), bank.bank_norek2) AS bank_label
+		FROM gl_ap_ar a
+		LEFT JOIN gl_ar_ap_jo b ON a.gaaid = b.gaaid
+		LEFT JOIN insurance_firm c ON a.coid = c.ifirm_id
+		LEFT JOIN regpatient d ON f.regpid = d.regpid
+		LEFT JOIN person e ON d.pid = e.pid
+		LEFT JOIN bill_patient f ON b.bpid = f.bpid
+		LEFT JOIN bank ON a.bank_id = bank.bankid
 		WHERE 
-		a.coid=c.ifirm_id		
-		AND a.coid=$coid
+		a.coid=$coid
 		AND a.invoice_num='$inv_num'
-        AND f.regpid=d.regpid
-        AND b.bpid=f.bpid
-        AND d.pid=e.pid
-        AND a.gaaid=b.gaaid
 		";
         
 
