@@ -17621,7 +17621,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
                 a.gaaid,a.invoice_num,date(a.mydate) AS mydate,
         a.duedate,a.mytype,a.myamount,
         a.mynote, a.coid,
-				bk.nama_bank,
+				bk.bank_nama,
 				bk.bank_norek,
 				bk.bank_an,
 				bk.bank_cabang,
@@ -18120,7 +18120,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		$rs_pph = $base->dbQuery($sql_pph);
 
 		$sql = "
-				SELECT e.coaname,c.credit,c.debet,c.coaid,d.nama_costumer as pelanggan,REPLACE(REPLACE(c.detailnote,CHR(58),''),'Manual Jurnal Ar  ', '') as detailnote, a.mynote, bank.bank_nama, bank.bank_norek, bank.bank_an, bank.bank_cabang, COALESCE(NULLIF(bank.bank_norek, ''), bank.bank_norek2) AS bank_label
+				SELECT e.coaname,c.credit,c.debet,c.coaid,d.nama_costumer as pelanggan,REPLACE(REPLACE(c.detailnote,CHR(58),''),'Manual Jurnal Ar  ', '') as detailnote, a.mynote, bank.bank_nama, bank.bank_norek, bank.bank_an, bank.bank_cabang, COALESCE(NULLIF(bank.bank_norek, ''), bank.bank_norek2) AS bank_label, a.bank_id
 				FROM gl_ap_ar a
 				INNER JOIN gl_trans b ON a.gaaid = b.reff_id AND b.gttid = 63
 				INNER JOIN gl_transdetail c ON b.gltid = c.gltid --AND c.dccid NOTNULL
