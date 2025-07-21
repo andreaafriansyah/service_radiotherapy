@@ -9307,29 +9307,31 @@ if($is_inpatient=='a'){
 
 		$this->info_rs($base,$tpl);
 		$sql = "SELECT a.gaaid,a.invoice_num,date(a.mydate) AS mydate, f.bill_type||'-'||f.bill_no AS kodebill,
-				a.duedate,a.mytype,a.myamount, 
-				a.mynote, a.coid, b.bpid,b.invoice_value,
-				c.ifirm_name, coalesce(c.addr_billing,c.addr) as addr, coalesce(c.city_aux,c.city_main) as city_main,
-				coalesce(c.zip_aux,c.zip_main) as zip_main, d.is_inpatient, to_char(d.reg_date,'DD-MM-YYYY') as reg_date,
-				CASE WHEN e.name_real = 'Px Bebas' THEN d.nama_bebas ELSE e.name_real END as name_real,
-				f.total_discount,
-				d.pid, c.contact_person, c.division
-				,d.no_reg, d.current_dept_nr, d.current_bed_nr
-				,c.bank_account, c.nomor_rekening_a_r, c.bank_account_atas_nama, c.cabang ,c.tpa_non_tpa,c.alamat_kirim,c.nama_penjamin_kirim
-        ,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member, DATE(a.duedate) as duedate
-				--add icep
-		FROM gl_ap_ar a, gl_ar_ap_jo b, insurance_firm c, regpatient d, person e, bill_patient f
-		WHERE 
-		a.gaaid=b.gaaid 
-		AND a.coid=c.ifirm_id		
-		AND f.regpid=d.regpid
-		AND b.bpid=f.bpid
-		AND d.pid=e.pid		
-		AND a.coid=$coid
-		AND a.invoice_num='$inv_num'
-		--AND d.is_inpatient='$is_inpatient'
-		--$addsql
-		";
+		        a.duedate,a.mytype,a.myamount,
+						a.mynote, a.coid, b.bpid,b.invoice_value,
+						c.ifirm_name, coalesce(c.addr_billing,c.addr) as addr, coalesce(c.city_aux,c.city_main) as city_main,
+						coalesce(c.zip_aux,c.zip_main) as zip_main, d.is_inpatient, to_char(d.reg_date,'DD-MM-YYYY') as reg_date,
+						CASE WHEN e.name_real = 'Px Bebas' THEN d.nama_bebas ELSE e.name_real END as name_real,
+						f.total_discount, d.pid, c.contact_person, c.division,d.no_reg, d.current_dept_nr, d.current_bed_nr,
+						c.bank_account, c.nomor_rekening_a_r, c.bank_account_atas_nama, c.cabang ,c.tpa_non_tpa,c.alamat_kirim,c.nama_penjamin_kirim,
+						(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member, DATE(a.duedate) as duedate,
+						bank.bank_nama,
+						bank.bank_norek,
+						bank.bank_an,
+						bank.bank_cabang,
+						bank.bank_an,
+						COALESCE(NULLIF(bank.bank_norek, ''), bank.bank_norek2) AS bank_label
+						FROM gl_ap_ar a 
+						LEFT JOIN gl_ar_ap_jo b ON a.gaaid = b.gaaid
+						LEFT JOIN insurance_firm c ON a.coid = c.ifirm_id
+						LEFT JOIN bill_patient f ON b.bpid = f.bpid
+						LEFT JOIN regpatient d ON f.regpid = d.regpid
+						LEFT JOIN person e ON d.pid = e.pid
+						LEFT JOIN bank ON a.bank_id = bank.bankid
+						WHERE 	
+						a.coid = $coid AND a.invoice_num = '$inv_num'";
+
+		
         //echo "<pre>$sql</pre>";
 		$sql_rs="select data from configs where confname='company_name'";
 	    $rs_name=$base->dbGetOne($sql_rs);
@@ -17465,6 +17467,10 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 				'VDESC' 	=> $masuk.''.$keluar,//$rs->fields['invoice_num'],
 				'VKWITANSI' => $nokwitansi,
 				'VTERBILANG' 	=> $terbilang." Rupiah",
+				'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+				'VBANKAN' 		=> $rs->fields['bank_an'],
+				'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+				'VBANKNOREK'	=> $rs->fields['bank_label']
 			));	
 					
 		
@@ -17538,6 +17544,19 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$this->tpl =& $tpl;
 	}/*}}}*/  	
 	//---------------------------------------------------------------------------ss
+	
+		function sub_ajax_update_bank($base) {
+				$base->db->debug =true;
+				$glid   = $this->get_var("glid", "", "int");
+				$bankid = $this->get_var("bankid", "", "int");
+
+				if ($glid && $bankid) {
+						$sql = "UPDATE gl_ap_ar SET bank_id = $bankid WHERE gaaid = $glid";
+						$base->dbQuery($sql);
+				} else {
+				}
+				exit;
+		}
 
 function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		{
@@ -17800,11 +17819,15 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				date(a.duedate)as duedate,a.mytype,a.myamount, 
 				a.mynote, a.coid, 
 				c.ifirm_name, c.addr, c.city_main,
-				c.zip_main, c.contact_person, c.division 
-                ,c.bank_account, c.nomor_rekening_a_r, c.bank_account_atas_nama, c.cabang
-		FROM gl_ap_ar a,  insurance_firm c
-		WHERE 
-		a.coid=c.ifirm_id		
+				c.zip_main, c.contact_person, c.division,
+				c.bank_account, c.nomor_rekening_a_r, c.bank_account_atas_nama, c.cabang,
+				d.bank_nama, d.bank_norek, d.bank_an, d.bank_cabang, d.bank_an,
+				COALESCE(NULLIF(d.bank_norek, ''), d.bank_norek2) AS bank_label,
+				a.bank_id
+		FROM gl_ap_ar a
+		LEFT JOIN insurance_firm c ON a.coid = c.ifirm_id
+		LEFT JOIN bank d ON a.bank_id = d.bankid
+		WHERE 		
 		AND a.coid=$coid
 		AND a.invoice_num='$inv_num'
 		";
@@ -17897,6 +17920,10 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				'VDIVISION'	=> $rs->fields['division'],
                 'SELISIHDATE'   => $diff,
                 'SELISIHKATA'   => strtolower($selisihkata),
+				'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+				'VBANKAN' 		=> $rs->fields['bank_an'],
+				'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+				'VBANKNOREK'	=> $rs->fields['bank_label']
 			));	
 			
 //begin icep
@@ -17947,7 +17974,11 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		$sql21 = "SELECT data from configs_rs where confname='ar_nama_piutang_keuangan'";
 		$vprint2 = $base->dbGetOne($sql21);
         //end icep
+		$sqlbank = "SELECT bank_nama || ' - ' || bank_an || ' - ' || COALESCE(NULLIF(bank_norek, ''), bank_norek2) AS bank_label, b.bankid FROM bank b";
+		$rs_bank = $base->dbquery($sqlbank);
+		$banklist = $rs_bank->getMenu2('bankid', $rs->fields['bank_id'], true, false, 0, 'id="bankid" style="margin-bottom:5px;" class="textbox" onchange=updateBank(this.value)', 'bankid', 'bank_nama');
 		
+
 		$tpl->assign(array(
 			'STAF' => $staf,
 			'VBank_Account' => $bank_account,
@@ -17955,7 +17986,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 			'VAccount_Number' => $account_num,
 			'COMPANY' => $comp,
 			'SCOMPANY' => $scomp,
-			
+			'VBANKLIST' => $banklist,
 			'COMPANY_REK' => $scomp_rek,
 			'COMPANY_PHONE' => $iniphone,
 			'COMPANY_FAX' => $inifax,

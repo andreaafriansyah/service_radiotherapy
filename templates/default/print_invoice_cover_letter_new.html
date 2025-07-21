@@ -123,16 +123,19 @@
 		</div>
 	</div>
 	<div id="ftr" class="tp1">
+		{VBANKLIST}
+		<input type="hidden" id="glid" value="{VGAAID}">
 		<div class="wpr">
 			<div class="npm" style="text-align:center">
 				<left>
 				<strong>
 				{VBank_Account}
+				{VBANKNAMA} {VBANKAN}
 				<br>
-				{VBranch}
+				{VBANKCABANG}
 				
 				<br>
-				A/C : {VAccount_Number}
+				A/C : {VBANKNOREK}
 				</strong>
 				</left>
 			</div>
@@ -171,4 +174,20 @@
 	<input type="button" name="" OnCLick="window.location.replace('?mod=print_invoice_company_bill&cmd=print_invoice_cover_letter&is_excel=1&gaaid={VGAAID}&inv_num={VINV_NUM}&firm_id={VFIRM_ID}&is_inpatient={IS_INPATIENT}');window.print;" value="Print Cover Letter"  style="border-width: 3px; border-style: double;">
 	<!-- input type="button" name="" OnCLick="window.print();" value="Print Invoice"  style="border-width: 3px; border-style: double;"  !-->
 </div>
+<script>
+function updateBank(bankid) {
+  const glid = document.getElementById("glid").value;
+
+	  fetch("index.php?mod=report_company_bill_noheader&cmd=ajax_update_bank", {
+		   method: "POST",
+			 headers: { "Content-Type": "application/x-www-form-urlencoded" },
+			 body: "bankid=" + bankid + "&glid=" + glid
+		}).then(response => response.text())
+	  .then(data => {
+			location.reload(); // ini untuk auto-reload halaman
+		}).catch(error => {
+		  alert('Ups terjadi kesalahan');
+	  });
+}
+</script>
 <!-- END print_invoice_cover_letter.html -->
