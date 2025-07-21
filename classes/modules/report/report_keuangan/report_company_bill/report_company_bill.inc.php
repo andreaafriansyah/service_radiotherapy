@@ -17828,7 +17828,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		LEFT JOIN insurance_firm c ON a.coid = c.ifirm_id
 		LEFT JOIN bank d ON a.bank_id = d.bankid
 		WHERE 		
-		AND a.coid=$coid
+		a.coid=$coid
 		AND a.invoice_num='$inv_num'
 		";
 		
