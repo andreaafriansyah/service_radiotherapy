@@ -17561,7 +17561,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 
 function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		{
-			$base->db->debug =true;
+			//$base->db->debug =true;
 			//die ();
 			$dp = new dateparse;
 
@@ -17627,13 +17627,13 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				bk.bank_cabang,
 				bk.bank_an,
 				COALESCE(NULLIF(bk.bank_norek, ''), bk.bank_norek2) AS bank_label,
-				a.bank_id
+				a.bankid
         --c.ifirm_name, c.addr, c.city_main,
         --c.zip_main, c.contact_person, c.division
         --,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member
     FROM gl_ap_ar a
 		LEFT JOIN gl_ar_ap_jo b ON a.gaaid=b.gaaid--, insurance_firm c, regpatient d, person e, bill_patient f
-    LEFT JOIN bank bk ON a.bank_id = bk.bankid
+    LEFT JOIN bank bk ON a.bankid = bk.bankid
 		WHERE 1=1
     --a.coid=c.ifirm_id
 		AND a.gaaid = $gaaid
