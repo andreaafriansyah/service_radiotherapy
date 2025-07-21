@@ -17561,7 +17561,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 
 function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		{
-			//$base->db->debug =true;
+			$base->db->debug =true;
 			//die ();
 			$dp = new dateparse;
 
