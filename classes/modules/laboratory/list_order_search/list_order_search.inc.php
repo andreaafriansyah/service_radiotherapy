@@ -2680,19 +2680,15 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
             $col_leitis = $rs_child->fields['nilai_leitis'] == 't' ? 'background-color: #DA70D6; color: white;' : '';
 
             if ( $view_only == 1) {
-              $sub_row .= "<tr class='hideme'>
-                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$new_lpname2."</td>
-                    <td style='text-align: center; display:none;".$col_leitis."'>".$result2.' '.$flag_rev2."</td>
-                    
-                    <td style='display: none;'>".($rs_child->fields['metode'])."</td>
+              $sub_row .= "<tr class='hideme' style='border: 1px solid #ccc;'>
+                    <td>".$new_lpname2."</td>
+                    <td style='text-align: left; display:none;".$col_leitis."'>".$result2.' '.$flag_rev2."</td> 
                   </tr>";
             }
 else{
-            $sub_row .= "<tr class='hideme'>
-                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$new_lpname2."</td>
-                    <td style='text-align: center; ".$col_leitis."'>".$result2.' '.$flag_rev2."</td>
-                    
-                    <td style='display: none;'>".($rs_child->fields['metode'])."</td>
+            $sub_row .= "<tr class='hideme' style='border: 1px solid #ccc;'>
+                    <td>".$new_lpname2."</td>
+                    <td style='text-align: left; ".$col_leitis."'>".$result2.' '.$flag_rev2."</td> 
                   </tr>";
                 }
 
@@ -2737,18 +2733,14 @@ else{
               $col_leitis = $rs_child3->fields['nilai_leitis'] == 't' ? 'background-color: #DA70D6; color: white;' : '';
 
                if ($view_only == 1) {
-                    $sub_row .= "<tr class='hideme'>
-                      <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$lpname_3."</td>
-                      <td style='text-align: center;display:none; ".$col_leitis."'>".$result3.' '.$flag_rev3."</td>
-                      
-                      <td style='display: none;'>".($rs_child3->fields['metode'])."</td>
+                    $sub_row .= "<tr class='hideme' style='border: 1px solid #ccc;'>
+                      <td>".$lpname_3."</td>
+                      <td style='text-align: left;display:none; ".$col_leitis."'>".$result3.' '.$flag_rev3."</td>
                     </tr>";
                }else{
-               $sub_row .= "<tr class='hideme'>
-                      <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$lpname_3."</td>
-                      <td style='text-align: center; ".$col_leitis."'>".$result3.' '.$flag_rev3."</td>
-                      
-                      <td style='display: none;'>".($rs_child3->fields['metode'])."</td>
+               $sub_row .= "<tr class='hideme' style='border: 1px solid #ccc;'>
+                      <td>".$lpname_3."</td>
+                      <td style='text-align: left; ".$col_leitis."'>".$result3.' '.$flag_rev3."</td> 
                     </tr>";
                }
 
@@ -2789,11 +2781,9 @@ else{
 
                 $col_leitis = $rs_child4->fields['nilai_leitis'] == 't' ? 'background-color: #DA70D6; color: white;' : '';
 
-                $sub_row .= "<tr class='hideme'>
-                        <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$lpname4."</td>
-                        <td style='text-align: center; ".$col_leitis."'>".$result4.' '.$flag_rev4."</td>
-                        
-                        <td style='display: none;'>".($rs_child4->fields['metode'])."</td>
+                $sub_row .= "<tr class='hideme' style='border: 1px solid #ccc;'> 
+                        <td>".$lpname4."</td>
+                        <td style='text-align: left; ".$col_leitis."'>".$result4.' '.$flag_rev4."</td> 
                       </tr>";
 
                 $sub_no4++;
