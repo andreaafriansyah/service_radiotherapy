@@ -3271,7 +3271,12 @@ class list_order extends laboratory
 		}
 		else
 		{
-			die("<script language>window.location.replace('?mod=laboratory_list_order_edit_1&locid={$locid}&action=edit&".MYSID."');</script>");
+			die("<script language>
+				if (window.confirm('Print Hasil ?'))
+		                        window.open('print.php?mod=laboratory_list_order_search_detail&locid=".$locid."&".MYSID."', 'Window1', 'menubar=no,,,toolbar=no, scrollbars=yes');
+
+				window.location.replace('?mod=laboratory_list_order_edit_1&locid={$locid}&action=edit&".MYSID."');
+			</script>");
 		}
 		$locid2 = ($this->P['is_finished']=='t')?$locid:"";		
 			
