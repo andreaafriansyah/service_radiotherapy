@@ -3370,7 +3370,8 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
           $user_data[] = array(
             'data' => $coordinate,
             'user_id' => $signer['signer_name'],
-          );
+	    'autosign' => 0,
+	  );
         } else {
           $ok = false;
         }

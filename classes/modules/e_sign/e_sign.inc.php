@@ -2219,11 +2219,11 @@
         exit;
     } /*}}}*/
 
-		function sub_apiCheckStatusDocument ($base, $source = '', $reff_id = '', $from = '') /*{{{*/
+		function sub_apiCheckStatusDocument ($base, $source ='', $reff_id = '', $from ='' ) /*{{{*/
 		{
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-			$source = ($source != '' ) ? $source : $this->get_var('source');
-			$reff_id = ($reff_id != '') ? $reff_id : $this->get_var('reff_id');
+			$source = ($source) ? $source : $this->get_var('source', '', 'txt');
+			$reff_id = ($reff_id) ? $reff_id : $this->get_var('reff_id', '', 'int');
 			$base->db->beginTrans();
 
 			if (empty($reff_id)) {
@@ -2296,16 +2296,16 @@
 				$base->db->commitTrans();
 			}
 
-            if($from == ''){
-                echo json_encode(array(
-                    'success' => (bool) $ok,
-                    'message' => $ok ? 'Ok' : 'Error',
-                    'data' => array(
-                        'signer_status_done' => $signer_status_done,
-                    ),
-                ));
-                die();
-            }
+			if($from == ''){
+				echo json_encode(array(
+					'success' => (bool) $ok,
+					'message' => $ok ? 'Ok' : 'Error',
+					'data' => array(
+						'signer_status_done' => $signer_status_done,
+					),
+				));
+				die();
+			}
 
 		} /*}}}*/
 
@@ -2528,7 +2528,7 @@
 		$regpid = $this->get_var('regpid', '', 'int');
 		$pid = $this->get_var('pid', '', 'int');
 		$ok = true;
-
+		
 		if (empty($reff_id)) {
 			die('Error: empty reff_id!');
 		}
@@ -2560,6 +2560,13 @@
 			'create_id' => $this->S['userdata']->pid,
 			'create_time' => 'now()',
 		);
+
+		if($source == 'radiologi'){
+			$autosign = 1;
+		}else{
+			$autosign = 0;
+		}
+
 
 		$rs = $base->dbQuery("SELECT * FROM esign_document WHERE source = '{$source}' AND reff_id = {$reff_id}");
 
@@ -2624,22 +2631,23 @@
 					'data' => $coordinate,
 					'user_id' => $signature['signer_name'],
 					'qr_position' => $qr_position,
+					'autosign' => $autosign
 				);
 			} else {
 				$ok = false;
 			}
-		}
-
-		if ($ok) {
-			loadClass('esign');
-			$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
-			$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
-			if ($upload_result['status'] != 'ok') {
-				die('Gagal Mengirim Dokumen ke Provider! ["'.$upload_result['msg'].'"]');
+					
+			if ($ok) {
+				loadClass('esign');
+				
+				$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
+				$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
+				if ($upload_result['status'] != 'ok') {	
+					die('Gagal Mengirim Dokumen ke Provider!');
+				}	
 			}
-		}
 
-		$rs = $base->dbQuery("SELECT * FROM esign_document_signer WHERE 1=2");
+			$rs = $base->dbQuery("SELECT * FROM esign_document_signer WHERE 1=2");
 		$i = 0;
 		foreach ($data_signer as $signature) {
 			if (!$ok) break;
@@ -2678,6 +2686,8 @@
 			'message' => $ok ? 'Ok' : 'Error',
 		));
 		die();
+		}
+		
 	} /*}}}*/
 
     function sub_redirect_register_user_relation($base)
