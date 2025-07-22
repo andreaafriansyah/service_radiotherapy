@@ -9569,7 +9569,7 @@ if($is_inpatient=='a'){
 			'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
 			'VBANKAN' 		=> $rs->fields['bank_an'],
 			'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
-			'VBANKNOREK'	=> $rs->fields['bank_label']
+			'VBANKNOREK'	=> $rs->fields['bank_label'],
 
       'VFIRM_MEMBER' => count($firm_members) ? ' ('.implode(', ', $firm_members).')' : '',
 
