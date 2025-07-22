@@ -24355,7 +24355,7 @@ Order by s.nama_supp
     function sub_print_voucher_payment_ap($base)/*{{{*/
     {
 			 $tpl = $base->_get_tpl('print_voucher_payment_ap.html');
-			 if($_SESSION['userdata']->pid==1) $base->db->debug =true;
+	//		 if($_SESSION['userdata']->pid==1) $base->db->debug =true;
         
         $tpl->defineDynamicBlock('row');
 		
