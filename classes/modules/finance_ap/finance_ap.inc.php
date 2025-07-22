@@ -24354,14 +24354,14 @@ Order by s.nama_supp
     
     function sub_print_voucher_payment_ap($base)/*{{{*/
     {
-        $tpl = $base->_get_tpl('print_voucher_payment_ap.html');
+			 $tpl = $base->_get_tpl('print_voucher_payment_ap.html');
+			 if($_SESSION['userdata']->pid==1) $base->db->debug =true;
         
         $tpl->defineDynamicBlock('row');
 		
 	$this->info_rs($base,$tpl);
         
         $gltid = $this->get_var('gltid');
-      // /  $base->db->debug =true;
         $rs =$base->dbQuery("SELECT aa.*, bb.nama_supp, bb.no_rekening
                              FROM (SELECT DISTINCT c.reff_id FROM gl_transdetail c where c.gttid=28 and c.gltid=$gltid and c.gttid_type IN (1,30)) c ,
                                   (       
@@ -24485,31 +24485,49 @@ Order by s.nama_supp
                             WHERE a.gltid=$gltid");*/
 			// $mygttid = $base->dbGetOne("SELECT gttid FROM gl_trans WHERE gltid=$gltid");
 			$mygttid = $base->dbGetOne("SELECT gttid FROM gl_trans WHERE gltid IN ($gltid) LIMIT 1");
-			if($mygttid==62)
+			if($mygttid==62){
+				$sql1 = "CREATE TEMP TABLE temp_gl_summary AS
+                                        SELECT b.gltid, sum(b.credit) as amount, b.other_code, b.reff_code, DATE(b.trans_date) as trans_date, max(b.coid) as coid
+                                                                                        from gl_transdetail b WHERE b.gttid=62
+                                                                                        group by b.other_code, b.reff_code, DATE(b.trans_date),b.gltid";
+
+                                // Jalankan $sql1 dulu
+                                $base->dbQuery($sql1);	
+				
 				$sql = "SELECT a.description,c.nama_supp, a.recurring_note,format_apcode(x.ref_id, mydate, x.gaaid) AS apcode,
 												b.amount, b.other_code, b.reff_code, b.trans_date, a.other_text as nma_detail_supplier
 										FROM gl_trans a
-										INNER JOIN (SELECT b.gltid, sum(b.credit) as amount, b.other_code, b.reff_code, DATE(b.trans_date) as trans_date, max(b.coid) as coid
-											from gl_transdetail b WHERE b.gttid=62
-											group by b.other_code, b.reff_code, DATE(b.trans_date),b.gltid 
-											) b ON(a.gltid=b.gltid )
+										INNER JOIN temp_gl_summary b ON(a.gltid=b.gltid )
 										INNER JOIN mst_supplier c ON(b.coid=c.coid)
 										INNER JOIN gl_ap_ar x ON(x.gaaid=a.reff_id)
 										WHERE a.gltid IN ($gltid)";
 							
-			else
-				 $sql = "SELECT a.description,c.nama_supp, a.recurring_note,
+			}else{
+				$sql1 = "CREATE TEMP TABLE temp_gl_summary AS
+         				SELECT
+             					b.gltid,
+             					SUM(b.credit) AS amount,
+             					b.other_code,
+             					b.reff_code,
+             					DATE(b.trans_date) AS trans_date,
+             					MAX(b.coid) AS coid
+         				FROM gl_transdetail b
+         				WHERE b.gttid = 64
+         				GROUP BY b.gltid, b.other_code, b.reff_code, DATE(b.trans_date)
+         				HAVING SUM(b.credit) > 0;";
+
+				// Jalankan $sql1 dulu
+				$base->dbQuery($sql1);	
+			
+				$sql = "SELECT a.description,c.nama_supp, a.recurring_note,
 									format_apcode(x.ref_id, mydate, x.gaaid) AS apcode,
 									b.amount, b.other_code, b.reff_code, b.trans_date
 							FROM gl_trans a
-									INNER JOIN (SELECT b.gltid, sum(b.credit) as amount, b.other_code, b.reff_code, DATE(b.trans_date) as trans_date, max(b.coid) as coid
-										from gl_transdetail b WHERE b.gttid=64
-										group by b.other_code, b.reff_code, DATE(b.trans_date),b.gltid
-										having sum(b.credit) > 0
-										) b ON(a.gltid=b.gltid )
+									INNER JOIN temp_gl_summary  b ON(a.gltid=b.gltid )
 									INNER JOIN mst_supplier c ON(b.coid=c.coid)
 									INNER JOIN gl_ap_ar x ON(x.gaaid=a.reff_id)
 							WHERE a.gltid IN ($gltid)";
+			}
 			// $format_apcode = $base->dbGetOne("SELECT format_apcode(a.ref_id, mydate, a.gaaid) AS apcode FROM gl_ap_ar WHERE gaaid".$rs->fields['reff_id']."'");
 
 			$rs =$base->dbQuery($sql);
