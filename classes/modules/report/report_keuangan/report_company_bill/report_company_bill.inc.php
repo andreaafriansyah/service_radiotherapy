@@ -18251,7 +18251,11 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				'VDIVISION'	=> $rs->fields['division'],
                 'SELISIHDATE'   => $diff,
                 'SELISIHKATA'   => strtolower($selisihkata),
-				
+								'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+												'VBANKAN' 		=> $rs->fields['bank_an'],
+																'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+																				'VBANKNOREK'	=> $rs->fields['bank_label']
+			
 			));	
 			
 //begin icep
