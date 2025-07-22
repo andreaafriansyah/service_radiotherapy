@@ -27220,7 +27220,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_popup_select_po_spk($base)/*{{{*/
   {
-    //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 
     $tpl = $base->_get_tpl('finance_select_po_spk.html');
 
@@ -27250,7 +27250,24 @@ if ($gaaid <> 0 && $mystatus =='4'){
                  JOIN spgb_jasa_spk po ON co.kode_supp=po.kode_supp 
                  JOIN spgb_jasa_spk_d pod ON po.sjsid = pod.sjsid
                  LEFT JOIN gl_transdetail gltd ON gltd.reff_id = pod.sjsdid AND gltd.gttid = 6 AND gltd.other_reff_code = po.kode_po
-            WHERE 1=1 $addSQL
+            WHERE 1=1 
+            AND (
+                  po.date_po <= '2025-07-22' -- Penyesuaian hanya untuk spk yang dibuat setelah fitur approval spk nya dibuat
+                  OR (
+                      po.date_po > '2025-07-22' -- Penyesuaian hanya untuk spk yang dibuat setelah fitur approval spk nya dibuat
+                      AND COALESCE(po.is_approve, 0) = CASE 
+                          WHEN po.grand_total_curr > 0 AND po.grand_total_curr <= 4999999 THEN 1
+                          WHEN po.grand_total_curr >= 5000000 AND po.grand_total_curr <= 15000000 THEN 2
+                          WHEN po.grand_total_curr > 15000000 THEN 3
+                      END
+                      AND COALESCE(po.reject_at, 0) <> CASE 
+                          WHEN po.grand_total_curr > 0 AND po.grand_total_curr <= 4999999 THEN 1
+                          WHEN po.grand_total_curr >= 5000000 AND po.grand_total_curr <= 15000000 THEN 2
+                          WHEN po.grand_total_curr > 15000000 THEN 3
+                      END
+                  )
+              )
+            $addSQL
             GROUP BY po.kode_po , po.kode_po , TO_CHAR(po.date_po, 'yyyy-mm-dd') , TO_CHAR(po.date_po, 'yyyy-mm-dd') , po.grand_total_curr ,
               co.nama_supp , po.keterangan , pod.total
             HAVING pod.total > COALESCE(SUM(gltd.debet - gltd.credit),0)";
