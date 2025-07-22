@@ -3501,8 +3501,10 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
     $pph = $base->dbGetone($sql_p);
     $show = true;
     $nx = 1;
+    $npyb = 1;
+    $npybx = 1;
     $total_gross = $total_gross2 = 0;
-    $is_asuransi = $subtot = $is_rawat = $is_verif = $title_kunjungan= $title_kunjungan_lama = "";
+    $is_asuransi = $subtot_pyb = $subtot_pybx = $is_rawat = $is_verif = $title_kunjungan= $title_kunjungan_lama = "";
     while (!$rs->EOF){
       $ctk=false;
       //$wht = $rs->fields['amount']*$pph;
@@ -3567,8 +3569,15 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         if($nx!=1)
           {
             $ada_row = 't';
-            $subtot ='<tr style="font-weight:bold"><td colspan="7" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.$this->format_money($base, $total_gross2).'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td></tr><tr><td colspan="9">&nbsp;</td></tr>';
-            if($title_kunjungan_lama == 'Total Pasien UMUM Rawat Jalan'){
+	    if($npyb > 1){
+		$subtot_pyb = '<tr style="font-weight:bold"><td colspan="7" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td></tr><tr><td colspan="9">&nbsp;</td></tr>';
+	    }
+
+	    if($npybx > 1){	     
+		   $subtot_pybx ='<tr style="font-weight:bold"><td colspan="7" align="right">'.$title_kunjungan_lama.'</td><td class="sum" align="right">'.$this->format_money($base, $total_gross2).'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td></tr><tr><td colspan="9">&nbsp;</td></tr>';
+	    }
+
+	    if($title_kunjungan_lama == 'Total Pasien UMUM Rawat Jalan'){
               $nett_umum_rajal = $total2;
               $gross_umum_rajal = $total_gross2;
             }else if ($title_kunjungan_lama == 'Total Pasien UMUM Rawat Inap'){
@@ -3610,7 +3619,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
           $total2=$total_gross2=0;
           $vno = 1;
       }else{
-       $subtot ='';
+       $subtot_pyb = $subtot_pybx ='';
       }
       if($fgid != $rs->fields['fgname']){
         $fgname = '<tr><td colspan="9" class="label td_border">'.$rs->fields['fgname'].'</td></tr>';
@@ -3620,6 +3629,9 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
       if ($rs->fields['amsid'] != '') { // payble
 
         $pybl="1";
+
+	if($npyb == 1)
+		$subtot_pyb ='';
 
         if($rs->fields['ifirm_id'] != '' && in_array($rs->fields['ifirm_id'], $arr_ifirm_jaspel_bpjs))
               {
@@ -3671,10 +3683,11 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
                 'VTR_DATE' => $rs->fields['input_date'],
           'VPOTCC'  => ($is_cc > 0) ? $this->format_money($base,$rs->fields['cost_dr'] * 0.02) : 0,
           'VFIRM'       => ($rs->fields['ifirm_id'] == '') ? '' : $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']),
-          'SUBTOT'          => $subtot,
+          'SUBTOT'          => $subtot_pyb,
           'TYPERAWAT'       => $typerawat,
           'FGNAME'          => $fgname,
-        ));
+	));
+	$npyb++;
         $tpl->parseConcatDynamic('row');
         $show = false;
         $total_fee_dokter += $vreal_fee_dokter;
@@ -3684,9 +3697,17 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
         $is_rawat = $rs->fields['is_inpatient'];
         $fgid = $rs->fields['fgname'];
         $total2 += $rs->fields['cost_dr'];
-        }
+
+	$tpl->assign(array(
+        'SUBTOT_LAST_PYB' => '<tr style="font-weight:bold"><td colspan="7" class="sum td_border" align="right" >'.$title_kunjungan.'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td></tr>',
+	    ));
+
+      }
       else // not payble
-      {
+      {	
+	 if($npybx == 1){
+		 $subtot_pybx = '';
+	}
         $npybl="1";
         if($rs->fields['ifirm_id'] != '' && in_array($rs->fields['ifirm_id'], $arr_ifirm_jaspel_bpjs))
               {
@@ -3724,7 +3745,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
                 'VTR_DATE' => $rs->fields['input_date'],
           'VPOTCC'  => ($is_cc > 0) ? $this->format_money($base,$rs->fields['cost_dr'] * 0.02) : 0,
           'VFIRM'       => ($rs->fields['ifirm_id'] == '') ? '' : $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = ".$rs->fields['ifirm_id']),
-          'SUBTOT'          => $subtot,
+          'SUBTOT'          => $subtot_pybx,
           'TYPERAWAT'       => $typerawat,
           'FGNAME'          => $fgname,
         ));
@@ -3735,11 +3756,15 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
       $fgid = $rs->fields['fgname'];
       $total_gross2 += $rs->fields['subtot'];
       $total2 += $rs->fields['cost_dr'];
-
+	$npybx++;
         $total_fee_dokter3 += $vreal_fee_dokter3;
         $show = false;
         $jalan = true;
       }
+
+      	$tpl->assign(array(
+        	'SUBTOT_LAST' => '<tr style="font-weight:bold"><td colspan="7" class="sum td_border" align="right" >'.$title_kunjungan.'</td><td class="sum" align="right">'. $this->format_money($base, $total_gross2).'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td></tr>',
+	));
 
         $rs->moveNext();
 
@@ -3749,13 +3774,9 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
       $tpl->assign('row','');
     if($npybl=="")
       $tpl->assign('riw','');
-          //$tpl->assign('row','<tr><td align="center" colspan="12" class="bgborder">'.$base->getLang('Data Tidak ditemukan').' !!!</td></tr>');
+          //$tpl->assign('row','<tr><td align="center" colspan="12" class="bgborder">'.$base->getLang('Data Tidak ditemukan').' !!!</td></tr>');    
 
-          $tpl->assign(array(
-        'SUBTOT_LAST' => '<tr style="font-weight:bold"><td colspan="7" class="sum td_border" align="right" >'.$title_kunjungan.'</td><td class="sum" align="right">'. $this->format_money($base, $total_gross2).'</td><td class="sum" align="right">'.$this->format_money($base, $total2).'</td></tr>',
-    ));
-    //if($ada_row == 'f'){
-            if($title_kunjungan == 'Total Pasien UMUM Rawat Jalan'){
+	 if($title_kunjungan == 'Total Pasien UMUM Rawat Jalan'){
               $nett_umum_rajal = $total2;
               $gross_umum_rajal = $total_gross2;
             }else if ($title_kunjungan == 'Total Pasien UMUM Rawat Inap'){
@@ -3769,7 +3790,7 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
               $gross_bpjs_ranap = $total_gross2;
             }else if ($title_kunjungan == 'Total Pasien JAMINAN Rawat Jalan'){
               $nett_jaminan_rajal = $total2;
-              $gross_jaminan_rajal = $total_gross2;
+             $gross_jaminan_rajal = $total_gross2;
             }else if ($title_kunjungan == 'Total Pasien JAMINAN Rawat Inap'){
               $nett_jaminan_ranap = $total2;
               $gross_jaminan_ranap = $total_gross2;
@@ -3778,12 +3799,12 @@ FROM (SELECT  a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a
               $gross_inhealth_rajal = $total_gross2;
             }else if ($title_kunjungan == 'Total Pasien INHEALTH Rawat Inap'){
               $nett_inhealth_ranap = $total2;
-              $gross_inhealth_ranap = $total_gross2;
+             $gross_inhealth_ranap = $total_gross2;
             }else if ($title_kunjungan == 'Total Pasien BPJSTK Rawat Jalan'){
               $nett_bpjstk_rajal = $total2;
               $gross_bpjstk_rajal = $total_gross2;
             }else if ($title_kunjungan == 'Total Pasien BPJSTK Rawat Inap'){
-              $nett_bpjstk_ranap = $total2;
+             $nett_bpjstk_ranap = $total2;
               $gross_bpjstk_ranap = $total_gross2;
             }else if ($title_kunjungan == 'Total Pasien JAMINAN 2024 Rawat Jalan'){
               $nett_jaminan2024_rajal = $total2;
