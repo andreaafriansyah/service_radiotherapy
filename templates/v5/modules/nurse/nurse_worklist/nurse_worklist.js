@@ -1450,7 +1450,9 @@ $(document).ready(function(){
 	}
 	const socketX = initSocket();
 	// var user_id = $('#dsid_val').val();
-	socketX.on(`worklist.new-patient-nurse`, function(data) {
+
+// Hide atas permintaan user
+/*	socketX.on(`worklist.new-patient-nurse`, function(data) {
 		if(data.dsid.toString() === $('#dsid_val').val()){
 			$.smallBox({
 				title : "Pemberitahuan!",
@@ -1460,7 +1462,7 @@ $(document).ready(function(){
 				icon : "fa fa-bell swing animated"
 			});
 		}
-	});
+	});*/
 
 	socketX.on(`worklist.cancel-patient-nurse`, function(data) {
 		if(data.dsid.toString() === $('#dsid_val').val()){
