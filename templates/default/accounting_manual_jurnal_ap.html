@@ -238,11 +238,28 @@ function showNama(no_reference,vgaaid)
 	
 }
 
+function handleApTaxSelection() {
+    var coaCode = $('#coaid_aptax').val();
+    if ($('#cbx_pph').attr('checked') && coaCode == '5223') {
+        var percentageOptions = '<select name="persenpph" id="persenpph" onchange="hitung_pph(this)" style="width: 10%;">' +
+                                '<option value="1.75">1.75%</option>' +
+                                '<option value="2.65">2.65%</option>' +
+                                '<option value="4">4%</option>' +
+                                '</select>';
+        
+        $('span.apd').before(percentageOptions);
+        $('input[name="persenpph"]').remove();
+        
+        hitung_pph(document.getElementById('persenpph'));
+    }
+}
+
 //automatisasi ppn pph ========
 function ceklist_ppn(){
     if($('#cbx_ppn').attr('checked')) {
         hitung_ppn();
         $(".trppn").show();
+        handleApTaxSelection();
     }else{
         frm.ppnnominal.value = '0';
         $(".trppn").hide();
@@ -336,6 +353,11 @@ function pilih_apunbill(){
 				});
 			});
 			*/
+      $('#coaid_aptax').change(function() {
+        if ($('#cbx_pph').attr('checked')) {
+            handleApTaxSelection();
+        }
+    });
 		
 		});
 	</script>
