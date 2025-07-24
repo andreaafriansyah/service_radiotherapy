@@ -8438,7 +8438,7 @@ class farmasi_purchasing extends modules
 
 	function sub_po_jasa_spk($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+    //if($_SESSION['userdata']->pid==1)$base->db->debug = true;
 
     $tpl = $base->_get_tpl('list_po_jasa_spk.html');
 
@@ -8498,7 +8498,7 @@ class farmasi_purchasing extends modules
     if ($is_log == 'f') $addSQL .= " AND b.is_inpatient = '$is_inpatient'";
 		
     $sql = "SELECT b.sjsid, b.kode_po, b.date_po, a.nama_item, a.qty, 
-								a.total_curr, b.keterangan, b.user_request, b.is_closed, c.nama_supp
+								a.total_curr - coalesce(a.tax_rp_curr, 0) as total_curr, b.keterangan, b.user_request, b.is_closed, c.nama_supp
             FROM spgb_jasa_spk_d a, spgb_jasa_spk b, mst_supplier c
             WHERE b.kode_supp=c.kode_supp AND b.sjsid=a.sjsid 
 								AND DATE(b.date_po) BETWEEN DATE('$tgl1') AND DATE('$tgl2') $addSQL

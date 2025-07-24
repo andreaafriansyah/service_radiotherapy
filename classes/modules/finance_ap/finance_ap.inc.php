@@ -26117,7 +26117,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 
   function sub_input_ap_spk ($base)/*{{{*/
   {
-    //if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+   // if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('finance_input_ap_spk.html');
 
@@ -26960,8 +26960,27 @@ if ($gaaid <> 0 && $mystatus =='4'){
           $rec['credit_curr'] = 0;
 
         $credit += $rec['credit'];
+
+        if (is_array($sjsdid)) {
+            $sjsdid_str = implode(',', array_map('intval', $sjsdid));
+            $pajak = $base->dbgetone("SELECT tax_type FROM spgb_jasa_spk_d WHERE sjsdid IN ($sjsdid_str) LIMIT 1");
+        } else {
+            $pajak = $base->dbgetone("SELECT tax_type FROM spgb_jasa_spk_d WHERE sjsdid = ".intval($sjsdid));
+        }
+
+
+        if ($pajak == 4397){
+          $note =  ' PPH23 NPWP:';
+        }elseif ($pajak == 4427){
+          $note =  ' PPH21 NPWP:';
+        } elseif ($pajak == 5223){
+          $note =  ' Pajak Pasal 4 NPWP:';
+        } else {
+          $note =  ' PPH NPWP:';
+        }
+
         $orig_detailnote = $rec['detailnote'].'';
-        $rec['detailnote'] .= ' PPH23 NPWP: '.$npwp;
+        $rec['detailnote'] .= $note.$npwp;
 
         $sqli[] = "INSERT INTO gl_transdetail (other_reff_code, GLTID, COAID, CREDIT, DETAILNOTE, MODIFY_ID, CREATE_ID, TRANS_DATE, OTHER_ID, CREDIT_CURR, COID, GTTID, GTTID_TYPE, 
                     GTTID_SUB_TYPE, OTHER_DATE, OTHER_CODE, REFF_CODE, REFF_DATE, OTHER_VALUE, GCID, IS_POSTED, OTHER_TEXT, curr_rate, reff_id, subid, dccid) 
