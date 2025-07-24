@@ -1773,6 +1773,7 @@
 	function sub_open_signed_document ($base) /*{{{*/
 	{
 		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		 
 		$source = $this->get_var('source', '', 'txt');
 		$reff_id = $this->get_var('reff_id', '', 'int');
 		$regpid = $this->get_var('regpid', '', 'int');
@@ -1788,6 +1789,7 @@
 		$pdf_location_final = $rs->fields['pdf_location_final'];
 
 		$also_check_file_exists = $this->cfg->driver == 'privy' && $rs->fields['signer_status'] == 3 && ($pdf_location_final == '' || !file_exists($base->kcfg['basedir'].$pdf_location_final));
+		
 		if ($this->cfg->driver == 'privy' && $rs->fields['signer_status'] != 3) {
 			$pdf_location_final = $rs->fields['pdf_location_original'];
 		} else if (!$is_latest && $also_check_file_exists) {
@@ -1817,10 +1819,12 @@
 
 		$document = file_get_contents($base->kcfg['basedir'].$pdf_location_final);
 
-		header('Content-Disposition: inline; filename="'.$rs->fields['filename'].'"');
-		header("Content-type:application/pdf");
-		echo $document;
-		die();
+	
+			header('Content-Disposition: inline; filename="'.$rs->fields['filename'].'"');
+			header("Content-type:application/pdf");
+			echo $document;
+			die();
+		
 	} /*}}}*/
 
 	function _handleResponseThenClose ($alert) /*{{{*/
@@ -2487,12 +2491,31 @@
 
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
-				$path = 'sysmex/pdf/'.$reff_id.'.pdf';
-				if (!file_exists($dir.$path)) {
-					$ok = false;
-				} else {
-					copy($dir.$path, $dir.$filename);
-					$ok = file_exists($dir.$filename);
+				$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid =" .$reff_id);
+
+				if($is_pa == 't'){
+					$complete_url = $base->kcfg['url']."print.php?mod=laboratory_list_order_search_detail_nh&locid=".$reff_id;
+
+					$data_pdf = array(
+                	                        'filename'  => $dir.$filename,
+        	                                'url'  => $complete_url,
+	                                );	
+
+                        	        loadClass('pdf_utility');
+                                	$pdf_utility = new pdf_utility;
+                                	$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
+
+                                	$ok = $res['response']['status'] == 'success';
+				}else{
+					$path = 'sysmex/pdf/'.$reff_id.'.pdf';
+					if (!file_exists($dir.$path)) {
+					
+					
+						$ok = false;
+					} else {
+						copy($dir.$path, $dir.$filename);
+						$ok = file_exists($dir.$filename);
+					}
 				}
 			} else {
 				if ($source == 'radiologi') {
@@ -2561,7 +2584,7 @@
 			'create_time' => 'now()',
 		);
 
-		if($source == 'radiologi'){
+		if($source == 'radiologi' || $source == 'laboratorium'){
 			$autosign = 1;
 		}else{
 			$autosign = 0;
