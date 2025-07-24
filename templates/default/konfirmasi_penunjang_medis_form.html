@@ -95,12 +95,19 @@
 	var first = 1;
 	let arr_base_id = [];
 	let arr_bill_id = [];
+	let arr_tgl_order = [];
+	let arr_notes = [];
+	let arr_notes_diag = [];
+	let tglOrderAdded = false;
 	var lay = 0;
 		$('.perj').each(function () {
             if($(this).is(":checked")){
 							const currentValue = $('input[name="penunjang['+this.value+']"]').val();
 							const base_id = $('input[name="base_id['+this.value+']"]').val();
 							const bill_id = $('input[name="bill_id['+this.value+']"]').val();
+			    				const tgl_order = $('input[name="tgl_order['+this.value+']"]').val();
+			    				const notes_awal = $('input[name="notes_awal['+this.value+']"]').val();
+			     				const notes_diag = $('input[name="notes_diag['+this.value+']"]').val();
 							if (firstValue === null) {
             		firstValue = currentValue;
         			}
@@ -117,12 +124,18 @@
 			  			first = first+1;
 							arr_base_id.push(base_id);
 							arr_bill_id.push(bill_id);
+			    				if (!tglOrderAdded) {
+							   arr_tgl_order.push(tgl_order);
+							   arr_notes.push(notes_awal);
+							   arr_notes_diag.push(notes_diag);
+							   tglOrderAdded = true;
+							}
             }
         });
 
 				if (allSame) {
 				var alasan = '';
-						NewWindow('?mod=perjanjian_baru_nh&pid={PID}&cmd=janji_baru&ifirm_id={IFIM_PENUNJANG}&regpid={REGPID}&darimana=perjanjian_upj&alasan='+alasan+'&lay='+lay+'&arr_bill_id='+arr_bill_id+'&arr_base_id='+arr_base_id,'perjanjian_upj', 900, 700, 'yes');
+						NewWindow('?mod=perjanjian_baru_nh&pid={PID}&cmd=janji_baru&ifirm_id={IFIM_PENUNJANG}&regpid={REGPID}&darimana=perjanjian_upj&alasan='+alasan+'&lay='+lay+'&arr_bill_id='+arr_bill_id+'&arr_base_id='+arr_base_id+'&arr_tgl_order='+arr_tgl_order+'&notes_awal='+arr_notes+'&notes_diag='+arr_notes_diag,'perjanjian_upj', 900, 700, 'yes');
 						return false;
     			} else {
 	        	alert("Perjanjian hanya bisa dibuat per penunjang dan tidak bisa di gabung dengan penunjang lain");
@@ -207,6 +220,9 @@
 										<input type="hidden" name="bill_id[{VNO}]" id="bill_id[{VNO}]" value="{VBILLID}" >
 										<input type="hidden" name="bprid[{VNO}]" id="bprid[{VNO}]" value="{VBPRID}" >
 										<input type="hidden" name="order_id[{VNO}]" id="order_id[{VNO}]" value="{VORDERID}" >
+										<input type="hidden" name="tgl_order[{VNO}]" value="{VTGLORDER}" />
+								 		<input type="hidden" name="notes_awal[{VNO}]" value="{VNOTES}" />
+										<input type="hidden" name="notes_diag[{VNO}]" value="{VDIAGNOSAS}" />
 					</td>
 					<td align='center'><input type="checkbox" name="chkdijamin[{VNO}]" id="chkdijamin[{VNO}]" value="t" {CHKDIJAMIN} {DISCHKDIJAMIN} onclick="ckeck_item(this.checked, {VNO})" ></td>
 					<td align="left"><input type="hidden" name="penunjang[{VNO}]" value="{VPENUNJANG}" />{VPENUNJANG}</td>

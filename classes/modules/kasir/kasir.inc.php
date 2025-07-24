@@ -23950,7 +23950,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                         FROM
                             (
                             SELECT a.locid as order_id, a.regpid, 15 as did, a.order_date as tgl_tindakan, b.lpid as base_id , b.lodid as bill_id, 
-                                    c.lpname as bill_name, a.hcid, 0 as tarif_id,a.order_note as notes
+                                    c.lpname as bill_name, a.hcid, 0 as tarif_id,a.order_note as notes, a.diag_klinik as notes_diag
                             FROM laboratory_order_chem a
                                     LEFT JOIN laboratory_order_chem_detail b ON a.locid = b.locid AND b.id_parent = 1 AND b.is_bill IS TRUE
                                     LEFT JOIN laboratory_param c ON b.lpid = c.lpid
@@ -23960,7 +23960,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                             UNION ALL
 
                             SELECT a.romid as order_id, a.regpid, 16 as did, a.tgl_order as tgl_tindakan, b.rsid as base_id, b.roid as bill_id, 
-                                    c.jenis_periksa as bill_name, b.hcid, 0 as tarif_id,a.notes as notes
+                                    c.jenis_periksa as bill_name, b.hcid, 0 as tarif_id,a.notes as notes, a.diag_klinik as notes_diag
                             FROM radiologi_order_mst a
                                     INNER JOIN radiologi_order b ON a.romid = b.romid 
                                     LEFT JOIN radiologi_setup c ON b.rsid = c.rsid
@@ -23970,7 +23970,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			    UNION ALL
 
                             SELECT a.rtomid as order_id, a.regpid, 205 as did, a.tgl_order as tgl_tindakan, b.rtsid as base_id, b.rtoid as bill_id, 
-                                    c.jenis_periksa as bill_name, b.hcid, 0 as tarif_id,a.notes as notes
+                                    c.jenis_periksa as bill_name, b.hcid, 0 as tarif_id,a.notes as notes, a.diag_klinik as notes_diag
                             FROM radio_therapy_order_mst a
                                     INNER JOIN radio_therapy_order b ON a.rtomid = b.rtomid 
                                     LEFT JOIN radio_therapy_setup c ON b.rtsid = c.rtsid
@@ -23981,7 +23981,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                             UNION ALL
 
                             SELECT a.jmid as order_id, a.regpid, 23 as did, a.tgl_tindakan as tgl_tindakan, b.ptiid as base_id, a.ptid as bill_id, 
-                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id,d.notes as notes
+                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id,d.notes as notes, a.diagnosa as notes_diag
                             FROM rehab_medik_tindakan_list a
                                     LEFT JOIN poly_tdk_list b ON a.ptiid = b.ptiid 
                                     LEFT JOIN poly_tdk_tarif c ON a.pttid = c.pttid
@@ -23992,7 +23992,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                             UNION ALL
 
                             SELECT a.jmid as order_id, a.regpid, 81 as did, a.tgl_tindakan as tgl_tindakan, b.ptiid as base_id, a.ptid as bill_id, 
-                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id,d.notes as notes
+                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id,d.notes as notes, a.diagnosa as notes_diag
                             FROM hemodialisa_tindakan_list a
                                     LEFT JOIN poly_tdk_list b ON a.ptiid = b.ptiid 
                                     LEFT JOIN poly_tdk_tarif c ON a.pttid = c.pttid
@@ -24003,7 +24003,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                             UNION ALL
 
                             SELECT NULL as order_id, a.regpid, a.did, a.tgl_tindakan as tgl_tindakan, b.ptiid as base_id, a.ptid as bill_id, 
-                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id, null as notes
+                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id, null as notes, a.diagnosa as notes_diag
                             FROM patient_tindakan a
                                     LEFT JOIN poly_tdk_list b ON a.ptiid = b.ptiid
                                     LEFT JOIN poly_tdk_tarif c ON a.pttid = c.pttid
@@ -24015,7 +24015,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 												
 														UNION ALL
 	
-														SELECT a.bdid as order_id, a.regpid, 46 as did , a.tgl_order , null as base_id , null as bill_id,a.jenis_darah as bill_name , null as hcid , null as tarif_id,COALESCE(a.keterangan,'')||' <br> Transfusi ke : '||COALESCE(a.transfusi_ke,'') as notes
+														SELECT a.bdid as order_id, a.regpid, 46 as did , a.tgl_order , null as base_id , null as bill_id,a.jenis_darah as bill_name , null as hcid , null as tarif_id,COALESCE(a.keterangan,'')||' <br> Transfusi ke : '||COALESCE(a.transfusi_ke,'') as notes, null as notes_diag
 														FROM bank_darah_order a 
 													  WHERE DATE(a.tgl_order) BETWEEN '$tgl1' AND '$tgl2' AND a.regpid = $regpid
 	
@@ -24203,7 +24203,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 'VBILLID'       => $rs->fields['bill_id'],
                 'VBPRID'        => $rs->fields['bprid'],
                 'VORDERID'      => $rs->fields['order_id'],
-								'VNOTES'        => $rs->fields['notes'],
+		'VNOTES'        => $rs->fields['notes'],
+		'VDIAGNOSAS'    => $rs->fields['notes_diag'],
 								'VDISP'				  => $disp,
 								'VDISP2'        => $disp2,
 								'VDISP3'				=> $disp3,
