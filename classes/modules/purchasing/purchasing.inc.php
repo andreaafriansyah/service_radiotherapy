@@ -85,9 +85,10 @@ class purchasing extends Modules
             $base->getLang('Purchasing Corporate') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=t&level=3&' . MYSID,
           )), 
           $base->getLang('Approval SPK') => array('approval.png', array(
-            $base->getLang('Kadiv Keuangan') => '?mod=approval_purchasing&cmd=list_approval_spk&level=1&' . MYSID,
-            $base->getLang('Purchasing Corporate Asmen') => '?mod=approval_purchasing&cmd=list_approval_spk&level=2&' . MYSID,
-            $base->getLang('Purchasing Corporate Manager') => '?mod=approval_purchasing&cmd=list_approval_spk&level=3&' . MYSID,
+            $base->getLang('Purchasing Unit') => '?mod=approval_purchasing&cmd=list_approval_spk&level=1&' . MYSID,
+            $base->getLang('Kadiv Keuangan') => '?mod=approval_purchasing&cmd=list_approval_spk&level=2&' . MYSID,
+            $base->getLang('Purchasing Corporate Asmen') => '?mod=approval_purchasing&cmd=list_approval_spk&level=3&' . MYSID,
+            $base->getLang('Purchasing Corporate Manager') => '?mod=approval_purchasing&cmd=list_approval_spk&level=4&' . MYSID,
           )),
         )),
         /* $base->getLang('Approval Farmasi') => array('approval.png', array(
@@ -4290,20 +4291,22 @@ function sub_popup_item_approval_info($base)/*{{{*/
     $stat_id = $this->get_var('stat_id', 0);
     $level = $this->get_var('level', 0);
     $level_min = $level - 1;
-		if ($is_log == 'f' && $level == 3) $level_min = 1;
+		if ($level == 4) $level_min = 1;
 		$mst_lvl_field = array(
 			1 => '',
 			2 => '_t2',
 			3 => '_t3',
+      4 => '_t4',
 		);
 		$lvl_field = $mst_lvl_field[$level];
     $jum_poid = 0;
     $kode_po_ft = $this->get_var('kode_po_ft');
     $appuser_ft = $this->get_var('appuser_ft');
 		$mst_label_approval = array(
-      1 => 'Kadiv Keuangan',
-      2 => 'Purchasing Corporate Ast. Manager',
-      3 => 'Purchasing Corporate Manager',
+      1 => 'Purchasing Unit',
+      2 => 'Kadiv Keuangan',
+      3 => 'Purchasing Corporate Ast. Manager',
+      4 => 'Purchasing Corporate Manager',
     );
 
     $sql_appuser = "SELECT a.name_real, a.name_real FROM person a,emp b WHERE a.pid = b.pid AND b.is_discharged IS NOT TRUE ORDER by a.name_real";
@@ -4334,22 +4337,32 @@ function sub_popup_item_approval_info($base)/*{{{*/
           $pbf = $row['pbf'];
           $desc = $row['keterangan'];
           $user = $row['user'];
-          $approval = (empty($row['approve_name'])) ? '' : $row['approve_name'].'<br>'.date('d-m-Y H:i', strtotime($row['approve_time']));
-          $rejected = (empty($row['reject_name'])) ? '' : $row['reject_name'].'<br>'.date('d-m-Y H:i', strtotime($row['reject_time']));
-          $is_reject = $row['is_reject'];
-          $reject_at = $row['reject_at'];
+
+          if($row['app_'. $level]){
+            $approval = ($row['app_'. $level] == 2) ? '' : $row['app_'. $level.'_by'];
+            $rejected = ($row['app_'. $level] == 1) ? '' : $row['app_'. $level.'_by'];
+          }
+          
+          $is_reject = 'f';
+          $reject_at = 0;
+          if($row['app_'. $level] == 2) {
+            $is_reject = 't';
+            $reject_at = $row['level'];
+          } 
+
           $class = '';
 
 					$edit_desc = '<a href="#" type="button" class="btn btn-default btn-xs btn-edit-desc" data-id="'.$row['po_id'].'" data-desc="'.$desc.'" title="Edit Keterangan"><i class="fas fa-edit"></i></a>';
 
-          if($row['is_approve'] >= $level_min && $is_reject != 't') {
+          if($is_reject != 't') {
 						$btnapp = '';
-						if ($row['is_approve'] < $level+1 && $row['is_terima'] != 't') {
+						if ($row['level'] < $level+1 && $row['is_terima'] != 't') {
 							$btnapp = '<input type="checkbox" name="poid['.$row['po_id'].']" id="poid['.$no.']" value="'.$row['po_id'].'" />';
 						}
-						if ($row['is_approve'] >= $level) $class = 'approved';
+						if ($row['app_'. $level] == 1) $class = 'approved';
           }
-          if ($is_reject == 't' && $level == $reject_at) {
+          
+          if ($is_reject == 't') {
 						$btnapp = '';
             $class = 'rejected';
           }
@@ -4798,7 +4811,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
 
   function _get_list_spk($base){
     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+    $tgl1 = $this->get_var('tgl1', date('d-m-Y', strtotime('-1 week')));
     $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
     $is_log = $this->get_var('is_log');
     $stat_id = $this->get_var('stat_id');
@@ -4812,26 +4825,27 @@ function sub_popup_item_approval_info($base)/*{{{*/
     if ($user == $myuser && $pass == $mypass) {
 			$addSQL = "";
 			$mst_min_harga = array(
-					1 => " AND a.grand_total >= 0", // minimal 0
-					2 => " AND a.grand_total >= 5000000 AND a.grand_total <= 15000000", // minimal 5jt dan maksimal 15jt
-					3 => " AND a.grand_total >= 15000001", // minimal 5jt
+          1 => " AND a.grand_total_curr >= 0", // minimal 0
+					2 => " AND a.grand_total_curr >= 0", // minimal 0
+					3 => " AND a.grand_total_curr >= 5000000", // minimal 5jt dan maksimal 15jt
+					4 => " AND a.grand_total_curr >= 15000001", // minimal 5jt
       );
 			
 			$addSQL .= $mst_min_harga[$level]; // setup filter limit harga
 
 			$level_min_sql = $level_min;
-			if ($level == 3) {
+			if ($level == 4) {
 				$level_min_sql = "(CASE WHEN 1=1 {$mst_min_harga[2]} THEN 2 ELSE 1 END)";
 			}
 
       if ($stat_id == 1) { // APPROVED
-        $addSQL .= " AND a.is_approve >= {$level} AND is_reject IS FALSE";
+        $addSQL .= " AND f.app_".$level." = '1'";
       } else if ($stat_id == 0) { // TO BE APPROVED
-        $addSQL .= " AND COALESCE(a.is_approve, 0) = {$level_min_sql} AND is_reject IS FALSE";
+        $addSQL .= " AND COALESCE(f.app_".$level.", '0') = '0'";
       } else if ($stat_id == -2) { // REJECT
-        $addSQL .= " AND COALESCE(a.is_approve, 0) = {$level_min_sql} AND is_reject IS TRUE AND reject_at = {$level}";
+        $addSQL .= " AND f.app_".$level." = '2'";
       } else { // ALL
-        $addSQL .= " AND COALESCE(reject_at, 0) IN (0, {$level}) AND COALESCE(a.is_approve, 0) >= {$level_min_sql}";
+        $addSQL .= " AND COALESCE(f.app_".$level.", '0') IN ('0', '1', '2')";
       }
 
       if($is_inpatient == 'l') {
@@ -4842,19 +4856,59 @@ function sub_popup_item_approval_info($base)/*{{{*/
         $addSQL .= " AND a.is_inpatient = 't'";
       }
 
-			$mst_lvl_field = array(
-				1 => '',
-				2 => '_t2',
-				3 => '_t3',
-			);
+      if($appuser_ft){
+          $addSQL .= " AND e.name_real = '".$appuser_ft."' ";
+      }
+
+      if($kode_po_ft)
+        $addSQL .= " AND a.kode_po like '%".$kode_po_ft."%'";
 
       $sql = "SELECT a.kode_po as kode, a.sjsid as po_id, b.nama_item as item, TO_CHAR(a.date_po, 'dd-mm-YYYY') AS tgl,
-	            b.qty ||' '|| b.kode_satuan AS qty, a.ppn, b.tax, b.total, b.harga_satuan_curr, d.nama_supp as pbf, a.keterangan, a.user_request as user,
-              a.is_reject, a.reject_at, a.reject_name, a.reject_time, b.tax_rp_curr,
-              COALESCE(a.is_approve, 0) AS is_approve, a.approve_name{$mst_lvl_field[$level]} AS approve_name, a.approve_time{$mst_lvl_field[$level]} AS approve_time
+	            b.qty ||' '|| b.kode_satuan AS qty, a.ppn, b.tax, b.total, a.grand_total_curr, b.harga_satuan_curr, d.nama_supp as pbf, a.keterangan, a.user_request as user,
+              a.is_reject, a.reject_at, a.reject_name, a.reject_time, b.tax_rp_curr, 
+              f.*
         FROM spgb_jasa_spk a 
         INNER JOIN spgb_jasa_spk_d b ON b.sjsid = a.sjsid
         LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+        LEFT JOIN (
+            SELECT sjsid,
+              MAX(CASE
+                WHEN aa.level = 1 AND aa.status = 1 THEN '1'
+                WHEN aa.level = 1 AND aa.status = 2 THEN '2'
+              END) AS app_1,
+              MAX(CASE
+                WHEN aa.level = 1 THEN COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI')
+                ELSE ''
+              END) AS app_1_by,
+              MAX(CASE 
+                WHEN aa.level = 2 AND aa.status = 1 THEN '1'
+                WHEN aa.level = 2 AND aa.status = 2 THEN '2'
+              END) AS app_2,
+              MAX(CASE
+                WHEN aa.level = 2 THEN COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI')
+                ELSE ''
+              END) AS app_2_by,
+              MAX(CASE 
+                WHEN aa.level = 3 AND aa.status = 1 THEN '1'
+                WHEN aa.level = 3 AND aa.status = 2 THEN '2'
+              END) AS app_3,
+              MAX(CASE
+                WHEN aa.level = 3 THEN COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI')
+                ELSE ''
+              END) AS app_3_by,
+              MAX(CASE 
+                WHEN aa.level = 4 AND aa.status = 1 THEN '1'
+                WHEN aa.level = 4 AND aa.status = 2 THEN '2'
+              END) AS app_4,
+              MAX(CASE
+                WHEN aa.level = 4 THEN COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI')
+                ELSE ''
+              END) AS app_4_by
+            FROM approval_spk aa
+            LEFT JOIN person bb ON aa.status_changed_by = bb.pid
+            GROUP BY sjsid
+        ) f ON f.sjsid = a.sjsid
+        
         WHERE a.is_closed = 'f' AND DATE(a.date_po) BETWEEN '$tgl1' AND '$tgl2' $addSQL
         ORDER BY DATE(a.date_po) DESC, a.kode_po DESC, b.nama_item
       ";
@@ -5042,12 +5096,33 @@ function sub_popup_item_approval_info($base)/*{{{*/
     $base->db->BeginTrans();
 
     if ($is_reject == 't') {
-      $sql = "UPDATE spgb_jasa_spk SET reject_at = $level, is_reject = '$is_reject', reject_by = $userid, reject_name = '$username', reject_time = 'NOW()' WHERE po_id IN ($po_id)";
-    }else if(!empty($level)){
-      $sql = "UPDATE spgb_jasa_spk SET is_approve = $level, approve_by{$lvl_field} = $userid, 
-          approve_name{$lvl_field} = '$username', approve_time{$lvl_field} = 'NOW()', 
-          is_reject = 'f', reject_by = NULL, reject_name = NULL, reject_time = NULL 
-        WHERE sjsid IN ($sjsid)";
+      $status = 2;
+    }else{
+      $status = 1;
+    }
+
+    if(!empty($level)){
+      $rs = $base->dbQuery("SELECT * FROM approval_spk WHERE sjsid = $sjsid AND level = $level");
+
+      $record = array(
+        'status' => $status,
+        'level' => $level
+      );
+
+      if ($rs->EOF) {
+        $record['sjsid'] = $sjsid;
+        $record['status_changed_by'] = $userid;
+        $record['status_changed_on'] = 'now()';
+        $sql = "select * from approval_spk where 1=2";
+			  $rs = $base->dbQuery($sql);
+        $sql = $base->db->GetInsertSQL($rs, $record);
+      } else {
+        $record['status_changed_by'] = $userid;
+        $record['status_changed_on'] = 'now()';
+        $sql = $base->db->GetUpdateSQL($rs, $record);
+      } 
+
+      $ok = $base->dbQuery($sql);
     }else {
       $base->db->RollbackTrans();
 
@@ -5056,8 +5131,6 @@ function sub_popup_item_approval_info($base)/*{{{*/
 
       return $result;
     }
-
-    $ok = $base->dbQuery($sql);
 
     if ($base->db->debug) {
       $base->db->RollbackTrans();
