@@ -2095,6 +2095,12 @@ class person extends Modules
 					}
 
 					$record['primary_pid'] = $returnConsole['response']['pid'];
+
+					$use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
+					if($use_single_rm == 't' && @intval($record['primary_pid']) > 0){
+						$record['pid'] = $record['primary_pid'];
+						$record['local_pid'] = $seqpid;
+					}
 	
 					// balikin lagi ke semula
 					$record['zip_code_ktp'] = $real_zip_code_ktp;
@@ -2230,6 +2236,11 @@ class person extends Modules
 				}
 
 				$record['primary_pid'] = $returnConsole['response']['pid'];
+				$use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
+				if($use_single_rm == 't'  && @intval($record['primary_pid']) > 0){
+					$record['pid'] = $record['primary_pid'];
+					$record['local_pid'] = $pid;
+				}
 
 				// balikin lagi ke semula
 				$record['zip_code_ktp'] = $real_zip_code_ktp;
@@ -9515,12 +9526,19 @@ $sql .= " ORDER BY a.bphid, a.description";
 			}
 
 			$primary_pid = $returnConsole['response']['pid'];
-
 			$update = $base->dbQuery("UPDATE person SET primary_pid = $primary_pid WHERE pid = ".$pid);
+
+			$use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
+			if($use_single_rm == 't' && @intval($primary_pid) > 0){
+				$update = $base->dbQuery("UPDATE person SET pid = $primary_pid,local_pid = $pid WHERE pid = ".$pid);
+			}
+			
 			if($update){
+				$ret['pid'] = $primary_pid;
 				$ret['code'] = 200;
 				$ret['msg'] = 'Data berhasil terdaftar ke pusat';
 			}else{
+				$ret['pid'] = '';
 				$ret['code'] = 201;
 				$ret['msg'] = 'Data gagal terdaftar ke pusat';
 			}

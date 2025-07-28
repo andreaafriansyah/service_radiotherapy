@@ -77,7 +77,11 @@ function useThisData(x,pid,nik,nama,tgl_lahir,pid_site){
 						}else{
 							alert(h.msg+' .Anda akan di alihkan ke halaman pendaftaran layanan.')
 						}
-						window.location.replace('?mod=patient_select&pid='+pid_site+'&cmd=view_detail&is_janji=f&')
+						if(h.pid){
+							window.location.replace('?mod=patient_select&pid='+h.pid+'&cmd=view_detail&is_janji=f&')
+						}else{
+							window.location.replace('?mod=patient_select&pid='+pid_site+'&cmd=view_detail&is_janji=f&')
+						}
 					}
 				});
 			}

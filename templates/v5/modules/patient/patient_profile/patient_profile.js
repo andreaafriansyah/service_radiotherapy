@@ -159,6 +159,46 @@ var PatientProfile = {
       });
     });
 
+    $(document).off('click', '#send_data_to_konsol').on('click', '#send_data_to_konsol', function ()
+    {
+      if(confirm('Apakah Anda yakin ingin melanjutkan proses ini? Seluruh data pasien ini akan terupdate dengan Nomor Rekam Medis dari Pusat.')){
+        $.ajax({
+          type: "GET",
+          url: 'index.php?mod=konsol_nh&cmd=updateDataRekamMedisPusat&pid='+_PID,
+          error   : function(req, stat, err){
+              alert('Something wrong while retrieving data');
+              return false;
+          },
+          success: function( data ) {
+            const res = JSON.parse(data)
+            if(res.status=='ok'){
+              $.bigBox({
+                title : 'Proses berhasil',
+                content : `Data Pasien Berhasil Update.`,
+                color : "#65B065",
+                icon : "fa fa-check",
+                timeout: 2000
+              });
+              setTimeout(function () {
+                let url = window.location.href;
+                let newPid = res.pid;
+                let updatedUrl = url.replace(/([?&]pid=)(\d+)/, `$1${newPid}`);
+                window.location.replace(updatedUrl);
+              }, 2200);
+            }else{
+              $.bigBox({
+                title : 'Proses Gagal',
+                content : `Data Pasien Gagal Update.`,
+                color : "#C46A69",
+                icon : "fa fa-warning shake animated",
+                timeout: 2000
+              });
+            }
+          }
+        });
+      }
+    });
+
   },
 
   getToken: function(XJWT,func_name,myparam='') {

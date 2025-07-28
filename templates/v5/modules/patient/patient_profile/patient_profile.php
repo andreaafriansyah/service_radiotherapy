@@ -68,6 +68,7 @@
       $esign_uuid = json_decode($rs->fields['esign_uuid']);
 
       $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+      $use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
     
       $jwt = create_token(null,600);
 			$tpl->assign(array(
@@ -90,6 +91,7 @@
         'primary_pid' => $rs->fields['primary_pid'], 
         'VDRIVER' => $this->S['userdata']->esign_configs->driver,
         'use_konsol' => $use_konsol == 't' ? '' : 'hidden',
+        'hide_button_send_konsol' => ($rs->fields['primary_pid'] && $use_single_rm == 't') ? 'hidden' : '', 
         'SID'     => MYSID
 			));
 
@@ -167,7 +169,14 @@
       }
       
       $pid= $this->get_var('pid');
-      $sql = "SELECT replace(replace(replace(replace(age(a.date_birth)::VARCHAR,'years','Tahun'),'days','Hari'),'mons','Bulan'),'mon','Bulan') AS myage,format_rm(a.pid) AS pidnum,to_char(a.date_birth,'DD Mon YYYY') AS birth_date
+
+      $field_custom = "format_rm(a.pid)";
+      $use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
+      if($use_single_rm == 't'){
+        $field_custom = "format_rm_konsol(a.pid)";
+      }
+
+      $sql = "SELECT replace(replace(replace(replace(age(a.date_birth)::VARCHAR,'years','Tahun'),'days','Hari'),'mons','Bulan'),'mon','Bulan') AS myage,$field_custom AS pidnum,to_char(a.date_birth,'DD Mon YYYY') AS birth_date
         , (CASE WHEN a.sex='f' THEN 'Perempuan' ELSE 'Laki-laki' END) AS mysex
         , a.birth_place||' , ' ||to_char(a.date_birth,'DD Mon YYYY') AS place_birth
         ,to_char(a.date_birth,'DD-MM-YYYY') AS tgl_lahir, COALESCE(a.ph_code,'') || ' - ' || COALESCE(a.ph_nr,'') as notelp
