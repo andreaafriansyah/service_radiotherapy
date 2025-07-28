@@ -1297,6 +1297,8 @@ class konsolidasi extends Modules
                     'rev_time' => $val['rev_time'],
                     'rev_by'   => $val['revision_by']
                     ] : false;
+
+                    // $this->myprint_r($pla['prescrip']['data_prescrip']);
         
                     if (!empty($pla['order']['data_order'])) {
                         $button = '::btn_lihat_jangmed::';
@@ -1304,6 +1306,15 @@ class konsolidasi extends Modules
                             '/(#\s*(Laboratorium|Lab)\s*:\s*)/i',
                             '$1' . $button,
                             $pla['order']['data_order']
+                        );
+                    }
+                    
+                    if (!empty($pla['prescrip']['data_prescrip'])) {
+                        $buttonResep = '::btn_lihat_resep::';
+                        $pla['prescrip']['data_prescrip'] = preg_replace(
+                            '/(Input Elektronik\s*:?\s*)/i',
+                            '$1' . $buttonResep . "\n",
+                            $pla['prescrip']['data_prescrip']
                         );
                     }
                     

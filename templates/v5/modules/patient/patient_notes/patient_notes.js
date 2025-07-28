@@ -6527,6 +6527,7 @@ function getDataCppt(all='f',currentPage=1,limit=5)
             $cloned.find('.more').each(function () {
               let html = $(this).html();
               html = html.replace(/::btn_lihat_jangmed::/g, `<button class="btn-kecil" onclick="LihatJangmed()"><i class="fa fa-search"></i></button>`);
+              html = html.replace(/::btn_lihat_resep::/g, `<button class="btn-kecil" onclick="LihatResep()"><i class="fa fa-file"></i></button>`);
               $(this).html(html);
             });
           });
@@ -6577,4 +6578,9 @@ $(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', functio
 function LihatJangmed()
 {
   window.open('index5.php#m/patient/medical_support/?pid='+PID+'&regnum='+REGNUM+'&regpid='+REGPID+'&', '_blank');
+}
+
+function LihatResep()
+{
+  window.location.replace('index5.php#m/patient/patient_medication/?pid='+PID+'&regnum='+REGNUM+'&regpid='+REGPID+'&from=cppt&', '_blank');
 }
