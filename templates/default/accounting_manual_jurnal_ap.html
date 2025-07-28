@@ -240,19 +240,39 @@ function showNama(no_reference,vgaaid)
 
 function handleApTaxSelection() {
     var coaCode = $('#coaid_aptax').val();
-    if ($('#cbx_pph').attr('checked') && coaCode == '5223') {
+    var options = '';
+
+    if ($('#cbx_pph').prop('checked')) {
+        if (coaCode == '4427') {
+            options += '<option value="5">5%</option>';
+            options += '<option value="15">15%</option>';
+            options += '<option value="25">25%</option>';
+            options += '<option value="30">30%</option>';
+            options += '<option value="35">35%</option>';
+        } else if (coaCode == '4397') {
+            options += '<option value="2">2%</option>';
+            options += '<option value="4">4%</option>';
+        } else if (coaCode == '5223') {
+            options += '<option value="1.75">1.75%</option>';
+            options += '<option value="2.65">2.65%</option>';
+            options += '<option value="4">4%</option>';
+        } else {
+            options += '<option value="0">0%</option>';
+        }
+
+        $('#persenpph').remove();
+
         var percentageOptions = '<select name="persenpph" id="persenpph" onchange="hitung_pph(this)" style="width: 10%;">' +
-                                '<option value="1.75">1.75%</option>' +
-                                '<option value="2.65">2.65%</option>' +
-                                '<option value="4">4%</option>' +
+                                options +
                                 '</select>';
-        
+
         $('span.apd').before(percentageOptions);
-        $('input[name="persenpph"]').remove();
-        
+
         hitung_pph(document.getElementById('persenpph'));
     }
 }
+
+
 
 //automatisasi ppn pph ========
 function ceklist_ppn(){
@@ -540,14 +560,20 @@ function hitung_pph(myelement, from = ''){
         else
         frm.persenpph.value= myelement.value/total*100;
     }
-    else{
-        
+    else {
         if(myelement.value=='')
             frm.pphnominal.value='0';
-        else
-            frm.pphnominal.value=total*myelement.value/100;
-        
+        else {
+            let coaCode = $('#coaid_aptax').val();
+            let persen = parseFloat(myelement.value);
+            if (coaCode == '4427') { // PPh21
+                frm.pphnominal.value = total * 0.5 * persen / 100;
+            } else {
+                frm.pphnominal.value = total * persen / 100;
+            }
+        }
     }
+
  
     if (from == '') set_moneyval();   
 }
