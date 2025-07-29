@@ -4337,6 +4337,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           $pbf = $row['pbf'];
           $desc = $row['keterangan'];
           $user = $row['user'];
+          $tax_type = $row['tax_type'];
 
           if($row['app_'. $level]){
             $approval = ($row['app_'. $level] == 2) ? '' : $row['app_'. $level.'_by'];
@@ -4384,6 +4385,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
               'VSATUAN'   => '',
               'VTAX'      => '',
               'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya),
+              'VTAX_TYPE' => '',
               'VPBF'      => '',
               'VDESC'     => '',
               'VPAY_TYPE' => '',
@@ -4420,6 +4422,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VTAX'      => $this->format_money($base, $row['tax_rp_curr']),
           'VSATUAN'   => $this->format_money($base, $row['harga_satuan_curr']),
           'VTOTAL'    => $this->format_money($base, $row['total'] - $row['tax_rp_curr']),
+          'VTAX_TYPE' => $tax_type,
           'VPBF'      => $pbf,
           'VDESC'     => nl2br($desc),
           'VPAY_TYPE' => $pay_type,
@@ -4453,6 +4456,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VSATUAN'   => '',
           'VTAX'      => $this->format_money($base, $tax_rp),
           'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya),
+          'VTAX_TYPE' => '',
           'VPBF'      => '',
           'VDESC'     => '',
           'VPAY_TYPE' => '',
@@ -4827,7 +4831,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
 			$mst_min_harga = array(
           1 => " AND a.grand_total_curr >= 0", // minimal 0
 					2 => " AND a.grand_total_curr >= 0", // minimal 0
-					3 => " AND a.grand_total_curr >= 5000000", // minimal 5jt dan maksimal 15jt
+					3 => " AND a.grand_total_curr >= 5000000 AND a.grand_total_curr <= 15000000", // minimal 5jt dan maksimal 15jt
 					4 => " AND a.grand_total_curr >= 15000001", // minimal 5jt
       );
 			
@@ -4865,8 +4869,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
 
       $sql = "SELECT a.kode_po as kode, a.sjsid as po_id, b.nama_item as item, TO_CHAR(a.date_po, 'dd-mm-YYYY') AS tgl,
 	            b.qty ||' '|| b.kode_satuan AS qty, a.ppn, b.tax, b.total, a.grand_total_curr, b.harga_satuan_curr, d.nama_supp as pbf, a.keterangan, a.user_request as user,
-              a.is_reject, a.reject_at, a.reject_name, a.reject_time, b.tax_rp_curr, 
-              f.*
+              b.tax_rp_curr, f.*, e.name as tax_type
         FROM spgb_jasa_spk a 
         INNER JOIN spgb_jasa_spk_d b ON b.sjsid = a.sjsid
         LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
@@ -4908,7 +4911,14 @@ function sub_popup_item_approval_info($base)/*{{{*/
             LEFT JOIN person bb ON aa.status_changed_by = bb.pid
             GROUP BY sjsid
         ) f ON f.sjsid = a.sjsid
-        
+        LEFT JOIN (
+          SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21'
+            WHEN a.setup_name='coa_pph23' THEN 'PPh 23'
+            WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4' END) AS name, a.setup_value
+          FROM global_setup a
+          WHERE a.setup_group='accounting'
+          AND a.setup_name IN ('coa_pph21', 'coa_pph23', 'coa_pasal4')
+        ) e ON (b.tax_type=e.setup_value::INTEGER) 
         WHERE a.is_closed = 'f' AND DATE(a.date_po) BETWEEN '$tgl1' AND '$tgl2' $addSQL
         ORDER BY DATE(a.date_po) DESC, a.kode_po DESC, b.nama_item
       ";
@@ -5102,27 +5112,30 @@ function sub_popup_item_approval_info($base)/*{{{*/
     }
 
     if(!empty($level)){
-      $rs = $base->dbQuery("SELECT * FROM approval_spk WHERE sjsid = $sjsid AND level = $level");
+      $sjsid_arr = explode(",", $sjsid);
+      foreach($sjsid_arr as $sjsid){
+        $rs = $base->dbQuery("SELECT * FROM approval_spk WHERE sjsid = $sjsid AND level = $level");
 
-      $record = array(
-        'status' => $status,
-        'level' => $level
-      );
+        $record = array(
+          'status' => $status,
+          'level' => $level
+        );
 
-      if ($rs->EOF) {
-        $record['sjsid'] = $sjsid;
-        $record['status_changed_by'] = $userid;
-        $record['status_changed_on'] = 'now()';
-        $sql = "select * from approval_spk where 1=2";
-			  $rs = $base->dbQuery($sql);
-        $sql = $base->db->GetInsertSQL($rs, $record);
-      } else {
-        $record['status_changed_by'] = $userid;
-        $record['status_changed_on'] = 'now()';
-        $sql = $base->db->GetUpdateSQL($rs, $record);
-      } 
+        if ($rs->EOF) {
+          $record['sjsid'] = $sjsid;
+          $record['status_changed_by'] = $userid;
+          $record['status_changed_on'] = 'now()';
+          $sql = "select * from approval_spk where 1=2";
+          $rs = $base->dbQuery($sql);
+          $sql = $base->db->GetInsertSQL($rs, $record);
+        } else {
+          $record['status_changed_by'] = $userid;
+          $record['status_changed_on'] = 'now()';
+          $sql = $base->db->GetUpdateSQL($rs, $record);
+        } 
 
-      $ok = $base->dbQuery($sql);
+        $ok = $base->dbQuery($sql);
+      }
     }else {
       $base->db->RollbackTrans();
 

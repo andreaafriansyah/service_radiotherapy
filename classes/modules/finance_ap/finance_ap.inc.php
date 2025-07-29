@@ -27252,10 +27252,10 @@ if ($gaaid <> 0 && $mystatus =='4'){
                  JOIN spgb_jasa_spk po ON co.kode_supp=po.kode_supp 
                  JOIN spgb_jasa_spk_d pod ON po.sjsid = pod.sjsid
                  LEFT JOIN (
-                  SELECT sjsid, level, status
+                  SELECT DISTINCT ON (sjsid)
+                  sjsid, level, status
                   FROM approval_spk
-                  ORDER BY level DESC
-                  LIMIT 1
+                  ORDER BY sjsid, level DESC 
                  ) f ON po.sjsid = f.sjsid
                  LEFT JOIN gl_transdetail gltd ON gltd.reff_id = pod.sjsdid AND gltd.gttid = 6 AND gltd.other_reff_code = po.kode_po
             WHERE 1=1 
