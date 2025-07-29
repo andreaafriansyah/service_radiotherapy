@@ -574,13 +574,13 @@ function chTax(id, seq=1) {
             
             <fieldset class="sxt">
                 <div>
-                    <label class="float-fix">{TGLPO}</label>
+                    <label class="float-fix">{TGLSPK}</label>
                     <input class="float" style="width: 80%;" type="text" value="{VTGL1}" maxlength="10" id="tgl1" name="tgl1" readonly="" />
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
             <fieldset class="sxt">
-                <div>
+                <div style="display: none;">
                     <label class="float-fix">{TGLSPK}</label>
                     <input class="float" style="width: 80%;" type="text" value="{VTGL2}" maxlength="10" id="tgl2" name="tgl2" readonly="" />
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
