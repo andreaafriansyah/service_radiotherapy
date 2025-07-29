@@ -8438,8 +8438,6 @@ class farmasi_purchasing extends modules
 
 	function sub_po_jasa_spk($base)/*{{{*/
   {
-    //if($_SESSION['userdata']->pid==1)$base->db->debug = true;
-
     $tpl = $base->_get_tpl('list_po_jasa_spk.html');
 
     $is_excel = $this->get_var('is_excel');
@@ -8497,11 +8495,35 @@ class farmasi_purchasing extends modules
     $addSQL .= " AND b.is_log = '$is_log'";
     if ($is_log == 'f') $addSQL .= " AND b.is_inpatient = '$is_inpatient'";
 		
-    $sql = "SELECT b.sjsid, b.kode_po, b.date_po, a.nama_item, a.qty, 
-								a.total_curr - coalesce(a.tax_rp_curr, 0) as total_curr, b.keterangan, b.user_request, b.is_closed, c.nama_supp
-            FROM spgb_jasa_spk_d a, spgb_jasa_spk b, mst_supplier c
-            WHERE b.kode_supp=c.kode_supp AND b.sjsid=a.sjsid 
-								AND DATE(b.date_po) BETWEEN DATE('$tgl1') AND DATE('$tgl2') $addSQL
+    $sql = "SELECT 
+                b.sjsid, 
+                b.kode_po, 
+                b.date_po, 
+                a.nama_item, 
+                a.qty, 
+                a.total_curr, 
+                b.keterangan, 
+                b.user_request, 
+                b.is_closed, 
+                c.nama_supp,
+                f.status,
+                COALESCE(f.level,0) as level,
+                f.status_changed_by,
+                b.grand_total_curr
+            FROM spgb_jasa_spk_d a
+            JOIN spgb_jasa_spk b ON b.sjsid = a.sjsid
+            JOIN mst_supplier c ON b.kode_supp = c.kode_supp
+            LEFT JOIN (
+                SELECT DISTINCT ON (sjsid)
+                    aa.sjsid,
+                    aa.status, 
+                    aa.level, 
+                    COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI') AS status_changed_by
+                FROM approval_spk aa
+                LEFT JOIN person bb ON aa.status_changed_by = bb.pid
+                ORDER BY aa.sjsid, aa.level DESC
+            ) f ON b.sjsid = f.sjsid
+            WHERE DATE(b.date_po) BETWEEN DATE('$tgl1') AND DATE('$tgl2') $addSQL
             ORDER BY DATE(b.date_po) DESC, b.kode_po DESC, a.nama_item";
 						
 		// $this->myprint_r($sql);
@@ -8529,12 +8551,29 @@ class farmasi_purchasing extends modules
 
     if ($rs->EOF) $tpl->assign('row', '<tr><td colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
 
+    $mst_label_approval = array(
+      1 => 'Purchasing Unit',
+      2 => 'Kadiv Keuangan',
+      3 => 'Purchasing Corporate Ast. Manager',
+      4 => 'Purchasing Corporate Manager',
+    );
+
     $nopo = "";
     $no = $this->get_var('no', 0);
     $det = 0;
     $real_no = $no;
     while (!$rs->EOF) {
       $fungsi = "";
+      
+      $approve_label = $mst_label_approval[$rs->fields['level']];
+      $approval_txt = (!empty($rs->fields['status']))
+              ? '<div class="approved">[Approve '.$approve_label.']</div>'.$rs->fields['status_changed_by']
+              : 'unapproved';
+
+      if ($rs->fields['status'] == 2) {
+        $approval_txt = '<div class="rejected">[Reject '.$approve_label.']</div>'.$rs->fields['reject_name'].'<br>'.date('d-m-Y H:i', strtotime($rs->fields['reject_time']));
+      }
+
       //cek pengakuan SPK
       $cek_ap = $base->dbGetOne("SELECT gltid FROM gl_trans WHERE reff_name = '".$rs->fields['kode_po']."'");
       if ($cek_ap) {
@@ -8550,13 +8589,28 @@ class farmasi_purchasing extends modules
       }
       //cek pengakuan SPK
 
+      if($rs->fields['status'] != ''){
+        $edit_spk = '';
+      }
+
       if ($rs->fields['is_closed']=='f'){
         $fungsi = $edit_spk;
         $fungsi .= $hapus_spk;
       }
 
-      $fungsi .= '<a onclick="popFullScreen(this.href); return false;" href="cetak.php?mod=farmasi_purchasing_nh&cmd=print_po_jasa_spk&sjsid='.$rs->fields['sjsid'].'&is_inpatient='.$is_inpatient.'&is_log='.$is_log.'&'.MYSID.'">
-                  <img width="18" border="0" height="18" align="absmiddle" alt="detail" src="images/icon/tb_print.png" title="Print Detail" /></a>';
+      $is_final = false;
+      if(($rs->fields['grand_total_curr'] > 0 && $rs->fields['grand_total_curr'] <= 4999999) && $rs->fields['level'] == 2 && $rs->fields['status'] == 1){
+        $is_final = true;
+      }else if(($rs->fields['grand_total_curr'] > 5000000 && $rs->fields['grand_total_curr'] <= 14999999) && $rs->fields['level'] == 3 && $rs->fields['status'] == 1){
+        $is_final = true;
+      }else if(($rs->fields['grand_total_curr'] >= 15000000) && $rs->fields['level'] == 4 && $rs->fields['status'] == 1){
+        $is_final = true;
+      }
+
+      if($is_final == true){
+        $fungsi .= '<a onclick="popFullScreen(this.href); return false;" href="cetak.php?mod=farmasi_purchasing_nh&cmd=print_po_jasa_spk&sjsid='.$rs->fields['sjsid'].'&is_inpatient='.$is_inpatient.'&is_log='.$is_log.'&'.MYSID.'">
+        <img width="18" border="0" height="18" align="absmiddle" alt="detail" src="images/icon/tb_print.png" title="Print Detail" /></a>';
+      }
 
       if ($nopo != $rs->fields['kode_po']) {
         $no++;
@@ -8590,6 +8644,7 @@ class farmasi_purchasing extends modules
         'VTOTAL'  => ($is_excel == 'yes') ? round($rs->fields['total_curr']) : $this->format_money($base, $rs->fields['total_curr']),
         'VDESC'   => $desc,
         'VUSER'   => $user,
+        'VAPP_TXT' => $approval_txt,
         'VFUNGSI' => $act,
       ));
 

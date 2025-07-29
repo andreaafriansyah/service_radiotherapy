@@ -27250,7 +27250,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
   function sub_popup_select_po_spk($base)/*{{{*/
   {
-    //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+    // if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 
     $tpl = $base->_get_tpl('finance_select_po_spk.html');
 
@@ -27272,6 +27272,8 @@ if ($gaaid <> 0 && $mystatus =='4'){
             WHERE co.kode_supp=po.kode_supp $addSQL
             ORDER BY po.date_po";*/
 
+    $date_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='approval_spk_date'");
+
     // munculkan yg outstanding saja
     // query detail
     $sql = "SELECT po.kode_po AS po_id, po.kode_po AS pocode, TO_CHAR(po.date_po, 'yyyy-mm-dd') AS tdate, TO_CHAR(po.date_po, 'yyyy-mm-dd') AS duedate, po.grand_total_curr AS total,
@@ -27279,11 +27281,30 @@ if ($gaaid <> 0 && $mystatus =='4'){
             FROM mst_supplier co
                  JOIN spgb_jasa_spk po ON co.kode_supp=po.kode_supp 
                  JOIN spgb_jasa_spk_d pod ON po.sjsid = pod.sjsid
+                 LEFT JOIN (
+                  SELECT DISTINCT ON (sjsid)
+                  sjsid, level, status
+                  FROM approval_spk
+                  ORDER BY sjsid, level DESC 
+                 ) f ON po.sjsid = f.sjsid
                  LEFT JOIN gl_transdetail gltd ON gltd.reff_id = pod.sjsdid AND gltd.gttid = 6 AND gltd.other_reff_code = po.kode_po
-            WHERE 1=1 $addSQL
+            WHERE 1=1 
+            AND (
+                  po.date_po <= '$date_spk' -- Penyesuaian hanya untuk spk yang dibuat setelah fitur approval spk nya dibuat
+                  OR (
+                      po.date_po > '$date_spk' -- Penyesuaian hanya untuk spk yang dibuat setelah fitur approval spk nya dibuat
+                      AND f.status = 1
+                      AND (
+                      (po.grand_total_curr > 0 AND po.grand_total_curr <= 4999999 AND f.level = 2) OR
+                      (po.grand_total_curr >= 5000000 AND po.grand_total_curr <= 15000000 AND f.level = 3) OR
+                      (po.grand_total_curr > 15000000 AND f.level = 4))
+                  )
+              )
+            $addSQL
             GROUP BY po.kode_po , po.kode_po , TO_CHAR(po.date_po, 'yyyy-mm-dd') , TO_CHAR(po.date_po, 'yyyy-mm-dd') , po.grand_total_curr ,
               co.nama_supp , po.keterangan , pod.total
             HAVING pod.total > COALESCE(SUM(gltd.debet - gltd.credit),0)";
+
     // query group
     $sql = "SELECT t.po_id, t.pocode, t.tdate, t.duedate, t.total, t.coname, t.ket
             FROM (".$sql.") t
