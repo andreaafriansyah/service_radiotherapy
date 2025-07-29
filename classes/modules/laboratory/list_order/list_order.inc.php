@@ -5003,13 +5003,15 @@ class list_order extends laboratory
           $this->tpl = $tpl;
         }/**/
 
-    function sub_act_upload_manual($base)/*{{{*/
-      {
+ 
+     function sub_act_upload_manual($base)/*{{{*/
+    {
        global $_FILES;
             $pid = intval($this->get_var('pid'));
             $regpid = intval($this->get_var('regpid'));
-            $from = intval($this->get_var('from'));
-            if($regpid){
+            $from = $this->get_var('from');
+	    
+	    if($regpid){
             	$pid = $base->dbGetone("SELECT pid FROM regpatient WHERE regpid = $regpid");
             }
             if($from=='mcu'){
@@ -5028,7 +5030,7 @@ class list_order extends laboratory
             echo "<br />DATA FILE ";
             $this->myprint_r($_FILES);
             **/
-
+	    //$base->db->debug = true;
             $pid_folder0 = $this->resize_string_width($pid,$dstDigit=10,$replace="0");
             //KEBUTUHAN DEMO_2021 KARENA DEMO_2021 HASIL CLONING TIDAK BISA DIRUBAH CODE ANTARA DEMO DENGAN MASTER HARUS SAMA
             $url = $_SERVER[REQUEST_URI];
@@ -5039,63 +5041,81 @@ class list_order extends laboratory
             }
             //KEBUTUHAN DEMO_2021 KARENA DEMO_2021 HASIL CLONING TIDAK BISA DIRUBAH CODE ANTARA DEMO DENGAN MASTER HARUS SAMA
             // $pid_folder = KCFG_BASEDIR . $this->upload_dir . $pid_folder0;
+	
+	       echo "PID Folder Target: $pid_folder<br>";
+    	   if (!is_dir($pid_folder)) {
+				if (!mkdir($pid_folder, 0777, true)) {
+				$err = error_get_last();
+				die("Gagal membuat folder: $pid_folder<br>🛠️ Error: " . $err['message']);
+				}
+			}
 
-    if(!is_dir($pid_folder)) //Cek apakah direktorinya sudah ada, kalau belum ada buat direktori baru
-    {
-        echo $pid_folder;
-      mkdir($pid_folder,0777);
-    }
 
-    //die();
-    //Start Upload
-    $ok = false;
-    $files = $base->get_uploaded_files('userfile',array("jpg","png","bmp","tif","jpeg","pdf"),false);
-    //myprint_r($files);
-    //die($files);
-    if (count($files) > 0)
-    {
-      $sql = "SELECT * FROM askep_data_list WHERE 1=2";
-      $rs = $base->dbquery($sql);
-      $rec = array();
-      $rec['pid'] = $pid;
-      $rec['regpid'] = $regpid;
-      $rec['alid'] = $alid;
+		if (!is_writable($pid_folder)) {
+			die("❌ Folder tidak writable: $pid_folder<br>🛠️ Jalankan: <pre>chmod -R 777 $pid_folder</pre>");
+		}
 
-      $base->db->beginTrans();
-      $ok = true;
+		//die();
+		//Start Upload
+		$ok = false;
+		$files = $base->get_uploaded_files('userfile',array("jpg","png","bmp","tif","jpeg","pdf"),false);
+		//myprint_r($files);
+		//die($files);
+		if (count($files) > 0){
+		$sql = "SELECT * FROM askep_data_list WHERE 1=2";
+		$rs = $base->dbquery($sql);
+		$rec = array();
+		$rec['pid'] = $pid;
+		$rec['regpid'] = $regpid;
+		$rec['alid'] = $alid;
 
-      foreach ($files as $k=>$v)
-      {
-        $rec['data_askep'] = $v['name'];
-        $sql = $base->db->getInsertSQL($rs, $rec);
-        if ($ok) $ok = $base->dbquery($sql);
-        $adlid = $base->dbGetOne("SELECT currval('askep_data_list_adlid_seq')");
-        $names = explode('.', $v['name']);
-        $ext = $names[count($names)-1];
-        $namafile = $v['name'].$pid.'_'.$regpid.'_'.$alid.'_'.$adlid.'.'.$ext;
-        $fp = fopen($pid_folder.'/'.$namafile,'w');
-        $ret = fwrite($fp,$v['content']);
-        if ($ret == FALSE) $ok = false;
-        $sql = "SELECT * FROM askep_data_list WHERE adlid=$adlid";
-        $rs = $base->dbquery($sql);
-        $rec = array();
-        $rec['data_askep'] = $this->upload_dir .$pid_folder0.'/'.$namafile;
-        $sql = $base->db->getUpdateSQL($rs, $rec);
-        if ($ok) $ok = $base->dbquery($sql);
-        fclose($fp);
-      }
+		$base->db->beginTrans();
+		$ok = true;
 
-      if ($ok)
-      {
-        $base->db->commitTrans();
-      }
-      else
-      {
-        $base->db->rollbackTrans();
-      }
-    }
-          die("<script language='javascript'>window.location.reload();window.close();;</script>");
-      }/*}}}*/
+			foreach ($files as $v) {
+			$ext = strtolower(pathinfo($v['name'], PATHINFO_EXTENSION));
+			$basename = substr(pathinfo($v['name'], PATHINFO_FILENAME), 0, 100);
+			$rec['data_askep'] = $v['name'];
+			$sql = $base->db->getInsertSQL($rs, $rec);
+			if ($ok) $ok = $base->dbquery($sql);
+			if (!$ok) echo "❌ Gagal insert ke DB: " . $base->db->ErrorMsg();
+				$adlid = $base->dbGetOne("SELECT currval('askep_data_list_adlid_seq')");
+				$namafile = $basename . "_{$pid}_{$regpid}_{$alid}_{$adlid}." . $ext;
+				$fullpath = $pid_folder . '/' . $namafile;
+			$fp = fopen($fullpath, 'w');
+			if (!$fp) {
+			echo "❌ Gagal membuka file: $fullpath";
+			$ok = false;
+			break;
+			}
+
+			$ret = fwrite($fp, $v['content']);
+			fclose($fp);
+			if ($ret === false){
+				echo "❌ Gagal menulis ke file: $fullpath";
+			$ok = false;
+			break;
+			}
+				$sql = "SELECT * FROM askep_data_list WHERE adlid=$adlid";
+				$rs = $base->dbquery($sql);
+				$rec = array();
+				$rec['data_askep'] = $this->upload_dir . $pid_folder0 . '/' . $namafile;
+				$sql = $base->db->getUpdateSQL($rs, $rec);
+				if ($ok) $ok = $base->dbquery($sql);
+				if (!$ok) echo "❌ Gagal update file path ke DB: " . $base->db->ErrorMsg();
+			}
+
+		if ($ok){
+			$base->db->commitTrans();
+		}else{
+			$base->db->rollbackTrans();
+		}
+		}
+        die("<script language='javascript'>window.location.reload();window.close();;</script>");
+    }/*}}}*/
+
+
+    
 
 		function sub_print_massal_lab($base) /*{{{*/
 		{
