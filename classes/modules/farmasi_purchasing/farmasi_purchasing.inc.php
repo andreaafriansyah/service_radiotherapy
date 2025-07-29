@@ -8438,7 +8438,7 @@ class farmasi_purchasing extends modules
 
 	function sub_po_jasa_spk($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+    //if($_SESSION['userdata']->pid==1)$base->db->debug = true;
 
     $tpl = $base->_get_tpl('list_po_jasa_spk.html');
 
@@ -8498,7 +8498,7 @@ class farmasi_purchasing extends modules
     if ($is_log == 'f') $addSQL .= " AND b.is_inpatient = '$is_inpatient'";
 		
     $sql = "SELECT b.sjsid, b.kode_po, b.date_po, a.nama_item, a.qty, 
-								a.total_curr, b.keterangan, b.user_request, b.is_closed, c.nama_supp
+								a.total_curr - coalesce(a.tax_rp_curr, 0) as total_curr, b.keterangan, b.user_request, b.is_closed, c.nama_supp
             FROM spgb_jasa_spk_d a, spgb_jasa_spk b, mst_supplier c
             WHERE b.kode_supp=c.kode_supp AND b.sjsid=a.sjsid 
 								AND DATE(b.date_po) BETWEEN DATE('$tgl1') AND DATE('$tgl2') $addSQL
@@ -8606,7 +8606,7 @@ class farmasi_purchasing extends modules
       'SAMPAI'  => $base->getLang('Sampai'),
       'VTGL2'   => $tgl2,
       'NAMASUPP'  => $base->getLang('Nama Suplier'),
-      'KODEPO'  => $base->getLang('Kode PO'),
+      'KODEPO'  => $base->getLang('Kode SPK'),
       'VKODEPO' => $kodepo,
       'VKET' => $keterangan,
       'VURAIAN' => $uraian,
@@ -8614,7 +8614,7 @@ class farmasi_purchasing extends modules
       'CARI'    => $base->getLang('Cari'),
       'XLS'     => $base->getLang('Ekspor Ke Excel'),
       'NEW'     => $base->getLang('Baru'),
-      'DATEPO'  => $base->getLang('Tanggal PO'),
+      'DATEPO'  => $base->getLang('Tanggal SPK'),
       'ITEM'    => $base->getLang('Uraian Pekerjaan'),
       'QTY'     => $base->getLang('QTY'),
       'TOTAL'   => $base->getLang('Total'),
@@ -8664,7 +8664,7 @@ class farmasi_purchasing extends modules
 
   function sub_add_po_jasa_spk($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+   // if($_SESSION['userdata']->pid==1)$base->db->debug = true;
 
     $tpl = $base->_get_tpl('add_po_jasa_spk.html');
 
@@ -9175,7 +9175,7 @@ class farmasi_purchasing extends modules
           'VDISC_RP'    => $this->format_money($base, $rs->fields['disc_rp'], false, 2),
           'VSUB_TOTAL'  => $this->format_money($base, $rs->fields['total_item'], false, 2),
           'VTAX_TYPE'   => $rs->fields['tax_type'],
-          'VTAX_RP'     => $this->format_money($base, $rs->fields['tax_rp_curr'], false, 2),
+          'VTAX_RP'     => $this->format_money($base, round($rs->fields['tax_rp_curr'], 0), false, 2), 
         ));
 
         $tpl->parseConcatDynamic('row');
@@ -9262,7 +9262,7 @@ class farmasi_purchasing extends modules
 
     $tax_type = $this->get_var('tax_type');
 
-    $sql = "SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' WHEN a.setup_name='coa_pph23' THEN 'PPh 23' WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4' END) AS name, a.setup_value
+    $sql = "SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' WHEN a.setup_name='coa_pph23' THEN 'PPh 23' WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4 (2)' END) AS name, a.setup_value
             FROM global_setup a 
             WHERE a.setup_group='accounting' AND a.setup_name IN ('coa_pph21', 'coa_pph23', 'coa_pasal4')";
     $rs = $base->dbQuery($sql);

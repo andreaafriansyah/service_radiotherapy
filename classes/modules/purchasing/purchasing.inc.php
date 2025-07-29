@@ -89,7 +89,7 @@ class purchasing extends Modules
             $base->getLang('Jasa/Perintah kerja Rawat Inap') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=f&is_inpatient=t',
             $base->getLang('Jasa/Perintah kerja Rawat Jalan') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=f&is_inpatient=f',
           )),
-					$base->getLang('Jasa/Perintah kerja Logistik Umum') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=t',
+					$base->getLang('Surat Perintah Kerja Purchasing Umum') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=t',
           )),
         $base->getLang('Approval PR') => array('approval.png', array(
           $base->getLang('Approval Farmasi') => array('approval.png', array(
