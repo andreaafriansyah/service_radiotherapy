@@ -8664,7 +8664,7 @@ class farmasi_purchasing extends modules
 
   function sub_add_po_jasa_spk($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+   // if($_SESSION['userdata']->pid==1)$base->db->debug = true;
 
     $tpl = $base->_get_tpl('add_po_jasa_spk.html');
 
@@ -9262,7 +9262,7 @@ class farmasi_purchasing extends modules
 
     $tax_type = $this->get_var('tax_type');
 
-    $sql = "SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' WHEN a.setup_name='coa_pph23' THEN 'PPh 23' WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4' END) AS name, a.setup_value
+    $sql = "SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' WHEN a.setup_name='coa_pph23' THEN 'PPh 23' WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4 (2)' END) AS name, a.setup_value
             FROM global_setup a 
             WHERE a.setup_group='accounting' AND a.setup_name IN ('coa_pph21', 'coa_pph23', 'coa_pasal4')";
     $rs = $base->dbQuery($sql);

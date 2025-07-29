@@ -21261,7 +21261,7 @@ function sub_manual_jurnal_ap ($base)/*{{{*/
     $rspp = $base->dbQuery($sql_supp);
 
 		$list_bank_ap = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'list_bank_payment_ap'");
-    $sql_bank = "SELECT coname, coid FROM company0 a, gl_coa b WHERE a.reffid = b.coaid AND a.is_bank = 't' AND coid IN ($list_bank_ap) ORDER BY coname";
+    $sql_bank = "SELECT coname, coid FROM company0 a, gl_coa b WHERE a.reffid = b.coaid AND a.is_bank = 't' AND coid IN (75,88,104,105,108,116) ORDER BY coname";
     $rb = $base->dbQuery($sql_bank);
 
     $sql_bayar = "SELECT 'Cash / Transfer', 3 AS payment_type UNION
@@ -26117,7 +26117,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
 
   function sub_input_ap_spk ($base)/*{{{*/
   {
-   // if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
+   if ($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('finance_input_ap_spk.html');
 
@@ -26215,6 +26215,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       $sql_po = "SELECT a.nama_item AS item, c.coaid, c.dccid, c.debet AS total_curr, c.vol AS qty, c.other_reff_code AS pocode, TO_CHAR(b.date_po, 'DD-MM-YYYY') AS tdate,
                 (SELECT SUM(debet+credit) FROM gl_transdetail WHERE gltid=$gaaid AND gttid_type=6) AS totalall,
                 (SELECT nama_supp FROM mst_supplier WHERE coid={$rs->fields['coid']}) AS supplier, a.sjsdid, cc.pph, cc.coaid AS coaid_pph, a.total_curr AS total_curr_ori, a.kode_satuan, a.persen_tax23
+                ,a.tax, a.tax_rp, a.tax_type
                 FROM spgb_jasa_spk_d a
                 LEFT JOIN gl_transdetail c ON (a.sjsdid=COALESCE(c.reff_id,0))
                 LEFT JOIN (SELECT credit AS pph, reff_id, coaid
@@ -26401,7 +26402,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     while (!$rspo->EOF) {
       $sjsdid = $rspo->fields['sjsdid'];
 
-      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::integer > 500000000 OR (coacode::integer > 102020101 AND coacode::integer < 102020117) ) AND allow_post=TRUE ORDER BY coacode";
+      $sql_coa = "SELECT coacode || ' :: ' || coaname AS name, coaid FROM gl_coa WHERE (coacode::bigint > 500000000 OR (coacode::bigint > 102020101 AND coacode::bigint < 102020117) ) AND allow_post=TRUE ORDER BY coacode";
       $rs_coa = $base->dbQuery($sql_coa);
       #$cbcoa_item = $rs_coa->getMenu2('coaid_item['.$sjsdid.']', $coaid_item[$sjsdid], true, false, 0, 'class="textbox" id="coaid_item['.++$n2.']"');
 			if($gaaid <> 0)
@@ -26420,7 +26421,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       }
     $cbdccid = $rscc->getMenu2('dccid['.$sjsdid.']', $current_dccid, true, 0, true, 'class="textbox" id="dccid_'.++$n4.'"');
 
-      $sql_tax = "SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' WHEN a.setup_name='coa_pph23' THEN 'PPh 23' WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4' END) AS name, 
+      $sql_tax = "SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' WHEN a.setup_name='coa_pph23' THEN 'PPh 23' WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4 (2)' END) AS name, 
                     a.setup_value
                   FROM global_setup a 
                   WHERE a.setup_group='accounting' AND a.setup_name IN ('coa_pph21', 'coa_pph23', 'coa_pasal4')";
@@ -26429,7 +26430,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       switch($rspo->fields['coaid_pph']){
         case $coaid_pph21 : $tax_type = 'PPh 21'; break;
         case $coaid_pph23 : $tax_type = 'PPh 23'; break;
-        case $coaid_pasal4 : $tax_type = 'Pajak Pasal 4'; break;
+        case $coaid_pasal4 : $tax_type = 'Pajak Pasal 4 (2)'; break;
         default: $tax_type = '';
       }
 
@@ -26437,11 +26438,20 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
       $pph23_per_new[$sjsdid] = ($pph23_persen[$sjsdid]=='') ? $rspo->fields['tax'] : $pph23_persen[$sjsdid];
       $pph_23_total_new[$sjsdid] = ($pph_23_total[$sjsdid]=='') ? $rspo->fields['pph'] : $pph_23_total[$sjsdid];
       $pph_persen = ($rspo->fields['pph']==0) ? 0 : ($rspo->fields['pph']/$price_new[$sjsdid])*100;
-      $pph_persen_ap = ($rspo->fields['pph']==0) ? 0 : ($rspo->fields['pph']/$rspo->fields['total_curr'])*100;
+      //$pph_persen_ap = ($rspo->fields['pph']==0) ? 0 : ($rspo->fields['pph']/$rspo->fields['total_curr'])*100;
+
+      if ($rspo->fields['tax_type'] == $coaid_pph21) {
+          $pph_rp = $rspo->fields['pph'];
+          $pph_persen_ap = ($rspo->fields['total_curr'] == 0) ? 0 : ($pph_rp / ($rspo->fields['total_curr'] * 0.5)) * 100;
+      } else {
+          $pph_rp = $rspo->fields['pph'];
+          $pph_persen_ap = ($rspo->fields['total_curr'] == 0) ? 0 : ($pph_rp / $rspo->fields['total_curr']) * 100;
+      }
+
       $pph_rp = ($rspo->fields['pph']==0) ? 0 : $rspo->fields['pph'];
       $coaid_pph[$sjsdid] = ($coaid_pph[$sjsdid]=='') ? $rspo->fields['tax_type'] : $coaid_pph[$sjsdid];
-      $chk[2] = $chk[4] = '';	
-      if($rspo->fields['persen_tax23'] > 0 && $rspo->fields['tax_type'] == $coaid_pph23){
+       $chk[2] = $chk[4] = '';	
+      if (in_array($rspo->fields['tax_type'], [$coaid_pph23, $coaid_pph21, $coaid_pasal4])){
         $disp_p23 = '';
         $disptxt = 'none';
         $reado = 'readonly';
@@ -26461,7 +26471,8 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
         'amountpo'          => $this->format_money($base, $rspo->fields['total_curr_ori']),
         'vsat'              => $rspo->fields['kode_satuan'].'<input type="hidden" name="kode_satuan['.$sjsdid.']" value="'.$rspo->fields['kode_satuan'].'" />',
         'tax_type'          => ($gaaid<>0 && $is_posted == 't') ? $tax_type : $rs_tax->getMenu2('coaid_pph['.$sjsdid.']', $coaid_pph[$sjsdid], false, false, 0, 'class="textbox" id="coaid_pph" onChange="chTax('.$sjsdid.');"'),
-        'pph23_persen'      => ($gaaid<>0 && $is_posted == 't') ? floatval($pph_persen_ap) : '<select name="persen_tax['.$sjsdid.']" id="persen_tax['.$sjsdid.']" onchange="chPPh23($(this).val(), '.$sjsdid.');" style="display:'.$disp_p23.';"><option value="2" '.$chk[2].'>2%</option><option value="4" '.$chk[4].'>4%</option></select><input type="text" name="pph23_persen['.$sjsdid.']" id="pph23_id_'.$sjsdid.'" value="'.floatval($pph23_per_new[$sjsdid]).'" onkeyup="entryFormatMoneyFloat(this)" onblur="onchange_pph23_persen($(this).val(), '.$sjsdid.')" style="text-align:center; width:65px;display:'.$disptxt.';" />',
+        //'pph23_persen'      => ($gaaid<>0 && $is_posted == 't') ? floatval($pph_persen_ap) : '<select name="persen_tax['.$sjsdid.']" id="persen_tax['.$sjsdid.']" onchange="chPPh23($(this).val(), '.$sjsdid.');" style="display:'.$disp_p23.';"><option value="2" '.$chk[2].'>2%</option><option value="4" '.$chk[4].'>4%</option></select><input type="text" name="pph23_persen['.$sjsdid.']" id="pph23_id_'.$sjsdid.'" value="'.floatval($pph23_per_new[$sjsdid]).'" onkeyup="entryFormatMoneyFloat(this)" onblur="onchange_pph23_persen($(this).val(), '.$sjsdid.')" style="text-align:center; width:65px;display:'.$disptxt.';" />',
+        'pph23_persen' => ($gaaid<>0 && $is_posted == 't') ? floatval($pph_persen_ap) : $rspo->fields['tax'],
         'pph_23_total'      => $this->format_money($base, $pph_23_total_new[$sjsdid]),
         #'pph_23_total_val'  => floatval($pph_23_total_new[$sjsdid]),
         'sale_price'        => ($gaaid<>0 && $is_posted == 't') ? $this->format_money($base, $price_new[$sjsdid]) :
