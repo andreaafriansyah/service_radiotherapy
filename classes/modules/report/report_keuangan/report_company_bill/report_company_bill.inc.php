@@ -9566,6 +9566,10 @@ if($is_inpatient=='a'){
 
 
 		$tpl->assign(array(
+			'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+			'VBANKAN' 		=> $rs->fields['bank_an'],
+			'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+			'VBANKNOREK'	=> $rs->fields['bank_label'],
 
       'VFIRM_MEMBER' => count($firm_members) ? ' ('.implode(', ', $firm_members).')' : '',
 
@@ -17627,13 +17631,13 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				bk.bank_cabang,
 				bk.bank_an,
 				COALESCE(NULLIF(bk.bank_norek, ''), bk.bank_norek2) AS bank_label,
-				a.bankid
+				a.bank_id
         --c.ifirm_name, c.addr, c.city_main,
         --c.zip_main, c.contact_person, c.division
         --,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member
     FROM gl_ap_ar a
 		LEFT JOIN gl_ar_ap_jo b ON a.gaaid=b.gaaid--, insurance_firm c, regpatient d, person e, bill_patient f
-    LEFT JOIN bank bk ON a.bankid = bk.bankid
+    LEFT JOIN bank bk ON a.bank_id = bk.bankid
 		WHERE 1=1
     --a.coid=c.ifirm_id
 		AND a.gaaid = $gaaid
@@ -17933,11 +17937,11 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				'VDIVISION'	=> $rs->fields['division'],
                 'SELISIHDATE'   => $diff,
                 'SELISIHKATA'   => strtolower($selisihkata),
-				'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
-				'VBANKAN' 		=> $rs->fields['bank_an'],
-				'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
-				'VBANKNOREK'	=> $rs->fields['bank_label']
-			));	
+								'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+												'VBANKAN' 		=> $rs->fields['bank_an'],
+																'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+																				'VBANKNOREK'	=> $rs->fields['bank_label']
+		));	
 			
 //begin icep
         $rs_bank_account			=$rs->fields['bank_account'];
@@ -18247,10 +18251,11 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				'VDIVISION'	=> $rs->fields['division'],
                 'SELISIHDATE'   => $diff,
                 'SELISIHKATA'   => strtolower($selisihkata),
-				'VBANKNAMA' => $rs->fields['bank_nama'],
-				'VBANKAN' => $rs->fields['VBANKAN'],
-				'VBANKCABANG' => $rs->fields['bank_cabang'],
-				'VBANKNOREG' => $rs->fields['bank_label']
+								'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+												'VBANKAN' 		=> $rs->fields['bank_an'],
+																'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+																				'VBANKNOREK'	=> $rs->fields['bank_label']
+			
 			));	
 			
 //begin icep

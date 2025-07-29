@@ -5561,7 +5561,7 @@ WHERE A.did=0";
 		#$base->db->rollBackTrans();
 
 		//if($did <> 15 && $did <> 16)
-		if ($did <> 15)
+		if (!in_array($did, [15,198,147,6,129,160,185,133,134,158,205,116]))
 		{
 			// die('test tracer');
 			$chk_old_rm = $base->dbGetOne("SELECT old_rm FROM person WHERE pid = ".$this->get_var('pid'));

@@ -160,13 +160,30 @@
 
             }, 'json'
         );
-
-        var chk2 = chk4 = '';
-        if(ptax == '4') chk4 = 'selected';
-        else chk2 = 'selected';
+    
+        var chk5 = chk15 = chk25 = chk30 = chk35 = chk175 = chk265 = chk2 = chk4 = '';
+        if(ptax == '5') chk5 = 'selected';
+        else if(ptax == '15') chk15 = 'selected';
+        else if(ptax == '25') chk25 = 'selected';
+        else if(ptax == '30') chk30 = 'selected';
+        else if(ptax == '35') chk35 = 'selected';
+        else if(ptax == '1.75') chk175 = 'selected';
+        else if(ptax == '2.65') chk265 = 'selected';
+        else if(ptax == '4') chk4 = 'selected';
+        else chk2 = 'selected'
 
         var newCell = row.insertCell(9);
-        newCell.innerHTML = "<select name='persen_tax[]' id='persen_tax[]' onchange='hitung_total("+lastRow+");' style='display:none;'><option value='2' "+chk2+">2%</option><option value='4' "+chk4+">4%</option></select>";
+        newCell.innerHTML = "<select name='persen_tax[]' id='persen_tax[]' onchange='hitung_total("+lastRow+");' style='display:none;'>" +
+                        "<option value='5' "+chk5+">5%</option>" +
+                        "<option value='15' "+chk15+">15%</option>" +
+                        "<option value='25' "+chk25+">25%</option>" +
+                        "<option value='30' "+chk30+">30%</option>" +
+                        "<option value='35' "+chk35+">35%</option>" +
+                        "<option value='2' "+chk2+">2%</option>" +
+                        "<option value='1.75' "+chk175+">1.75%</option>" +
+                        "<option value='2.65' "+chk265+">2.65%</option>" +
+                        "<option value='4' "+chk4+">4%</option>" +
+                        "</select>"; 
         newCell.innerHTML += "<input readonly='' type='hidden' name='tax[]' id='tax[]' value='"+tax+"' /><input readonly='' type='hidden' name='tax_rp[]' id='tax_rp[]' value='"+tax_rp+"' /><input type='text' name='tax_rp_curr[]' id='tax_rp_curr[]' value='"+tax_rp_curr+"' onkeypress='return cek_angka(event);' onkeyup='entryFormatMoneyFloat(this);' onchange='hitung_tax("+lastRow+");' style='text-align:right;' />";
 
         var newCell = row.insertCell(10);
@@ -176,24 +193,44 @@
         //hitung_subtotal();
     }
 
-    function chTax(id, seq=1) {
-        var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
-        var persen_tax = document.getElementsByName('persen_tax[]');
-        var tax_type = document.getElementsByName('tax_type[]');
-        var total_curr = document.getElementsByName('total_curr[]');
-        if(tax_type[id].value == '4397') // khusus PPh23
-        {
-            tax_rp_curr[id].setAttribute("readonly", "readonly");
-            persen_tax[id].style.display = "";
+function chTax(id, seq=1) {
+    var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
+    var persen_tax = document.getElementsByName('persen_tax[]');
+    var tax_type = document.getElementsByName('tax_type[]');
 
-        }else{
-            tax_rp_curr[id].removeAttribute("readonly");
-            persen_tax[id].style.display = "none";
-        }
+    persen_tax[id].value = ""; 
 
-        if(seq == 1)
-            hitung_total(id);
+    if(tax_type[id].value == '4427') { // PPN
+        tax_rp_curr[id].setAttribute("readonly", "readonly");
+        persen_tax[id].style.display = "";
+        $(persen_tax[id]).find('option').hide();
+        $(persen_tax[id]).find('option[value="5"], option[value="15"], option[value="25"], option[value="30"], option[value="35"]').show();
+        persen_tax[id].value = '5'; // Default value PPN
+
+    } else if(tax_type[id].value == '4397') { // PPh23
+        tax_rp_curr[id].setAttribute("readonly", "readonly");
+        persen_tax[id].style.display = "";
+        $(persen_tax[id]).find('option').hide();
+        $(persen_tax[id]).find('option[value="2"], option[value="4"]').show();
+        persen_tax[id].value = '2'; // Default value PPh23
+
+    } else if(tax_type[id].value == '5223') { // Pasal 4
+        tax_rp_curr[id].setAttribute("readonly", "readonly");
+        persen_tax[id].style.display = "";
+        $(persen_tax[id]).find('option').hide();
+        $(persen_tax[id]).find('option[value="1.75"], option[value="2.65"], option[value="4"]').show();
+        persen_tax[id].value = '1.75'; // Default value Pasal 4
+
+    } else {
+        tax_rp_curr[id].removeAttribute("readonly");
+        persen_tax[id].style.display = "none";
     }
+
+    document.getElementById('ppn').value = 11;
+
+    if(seq == 1)
+        hitung_total(id);
+}
 
     function removeRow(id) {
         var tblList    = document.getElementById("list_barang");
@@ -227,10 +264,29 @@
             tblBody.rows[i].cells[8].id = 'taxt_type_'+i;
             $('#taxt_type_'+i+' select').attr('onchange','chTax('+i+');');
             
-            var chk2 = chk4 = '';
-            if(persen_tax[i].value == '4') chk4 = 'selected';
+             var chk5 = chk15 = chk25 = chk30 = chk35 = chk175 = chk265 = chk2 = chk4 = '';
+            if(persen_tax[i].value == '5') chk5 = 'selected';
+            else if(persen_tax[i].value == '15') chk15 = 'selected';
+            else if(persen_tax[i].value == '25') chk25 = 'selected';
+            else if(persen_tax[i].value == '30') chk30 = 'selected';
+            else if(persen_tax[i].value == '35') chk35 = 'selected';
+            else if(persen_tax[i].value == '1.75') chk175 = 'selected';
+            else if(persen_tax[i].value == '2.65') chk265 = 'selected';
+            else if(persen_tax[i].value == '4') chk4 = 'selected';
             else chk2 = 'selected';
-            tblBody.rows[i].cells[9].innerHTML = "<select name='persen_tax[]' id='persen_tax[]' onchange='hitung_total("+i+");' style='display:none;'><option value='2' "+chk2+">2%</option><option value='4' "+chk4+">4%</option></select><input readonly='' type='hidden' name='tax[]' id='tax[]' value='"+tax[i].value+"' /><input readonly='' type='hidden' name='tax_rp[]' id='tax_rp[]' value='"+tax_rp[i].value+"' /><input type='text' name='tax_rp_curr[]' id='tax_rp_curr[]' value='"+tax_rp_curr[i].value+"' onkeypress='return cek_angka(event);' onkeyup='entryFormatMoneyFloat(this);' onchange='hitung_tax("+i+");' style='text-align:right;' />";
+
+            tblBody.rows[i].cells[9].innerHTML = "<select name='persen_tax[]' id='persen_tax[]' onchange='hitung_total("+i+");' style='display:none;'>" +
+                                            "<option value='5' "+chk5+">5%</option>" +
+                                            "<option value='15' "+chk15+">15%</option>" +
+                                            "<option value='25' "+chk25+">25%</option>" +
+                                            "<option value='30' "+chk30+">30%</option>" +
+                                            "<option value='35' "+chk35+">35%</option>" +
+                                            "<option value='2' "+chk2+">2%</option>" +
+                                            "<option value='1.75' "+chk175+">1.75%</option>" +
+                                            "<option value='2.65' "+chk265+">2.65%</option>" +
+                                            "<option value='4' "+chk4+">4%</option>" +
+                                            "</select>" +
+                                            "<input readonly='' type='hidden' name='tax[]' id='tax[]' value='"+tax[i].value+"' /><input readonly='' type='hidden' name='tax_rp[]' id='tax_rp[]' value='"+tax_rp[i].value+"' /><input type='text' name='tax_rp_curr[]' id='tax_rp_curr[]' value='"+tax_rp_curr[i].value+"' onkeypress='return cek_angka(event);' onkeyup='entryFormatMoneyFloat(this);' onchange='hitung_tax("+i+");' style='text-align:right;' />";
 
             chTax(i,0);
 
@@ -285,7 +341,20 @@
         total[id].value = parseFloat(vtotal.formatMoney(2,'.',''));
         total_curr[id].value = parseFloat(vtotal_curr.formatMoney(2,'.',''));
 
-        if(tax_type[id].value == '4397') // khusus PPh23
+         if (tax_type[id].value == '4427') { // PPh21
+            var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
+            var tax = document.getElementsByName('tax[]');
+            var tax_rp = document.getElementsByName('tax_rp[]');
+
+            // Perhitungan PPh21 = ((harga_curr_new * qty) * 50%) * persen pajak
+            var basePph21 = (harga_curr_new * qty) * 0.5;
+            var tot_tax = basePph21 * parseFloat(persen_tax[id].value) / 100;
+
+            tax[id].value = parseFloat(persen_tax[id].value);
+            tax_rp[id].value = tot_tax;
+            tax_rp_curr[id].value = tot_tax;
+        }
+        else if(tax_type[id].value == '4397') // khusus PPh23
         {
             var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
             var tax = document.getElementsByName('tax[]');
@@ -294,7 +363,17 @@
             tax[id].value = parseInt(persen_tax[id].value);
             tax_rp[id].value = tot_tax;
             tax_rp_curr[id].value = tot_tax;
+        } else if (tax_type[id].value == '5223') // khusus Pasal 4
+        {
+            var tax_rp_curr = document.getElementsByName('tax_rp_curr[]');
+            var tax = document.getElementsByName('tax[]');
+            var tax_rp = document.getElementsByName('tax_rp[]');
+            var tot_tax = vtotal_curr * parseFloat(persen_tax[id].value) / 100;
+            tax[id].value = parseFloat(persen_tax[id].value);
+            tax_rp[id].value = tot_tax;
+            tax_rp_curr[id].value = tot_tax;
         }
+
 
         hitung_subtotal('', 1);
         //set_moneyval();
@@ -495,13 +574,13 @@
             
             <fieldset class="sxt">
                 <div>
-                    <label class="float-fix">{TGLPO}</label>
+                    <label class="float-fix">{TGLSPK}</label>
                     <input class="float" style="width: 80%;" type="text" value="{VTGL1}" maxlength="10" id="tgl1" name="tgl1" readonly="" />
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
             <fieldset class="sxt">
-                <div>
+                <div style="display: none;">
                     <label class="float-fix">{TGLSPK}</label>
                     <input class="float" style="width: 80%;" type="text" value="{VTGL2}" maxlength="10" id="tgl2" name="tgl2" readonly="" />
                     <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>

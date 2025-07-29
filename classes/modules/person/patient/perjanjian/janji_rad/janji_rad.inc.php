@@ -98,10 +98,15 @@ class janji_rad extends patient
 
 
 //		$sql = "SELECT * FROM perjanjian_rad WHERE DATE(tgl_perjanjian) BETWEEN '".$tgl1."' AND '".$tgl2."' {$filter} ORDER BY create_time DESC";
-		$sql = "SELECT a.* , a.pid_pasien AS pid, a.jk_pasien AS sex, c.name_real, d.name_real as user
+	$sql = "SELECT a.* , a.pid_pasien AS pid, a.jk_pasien AS sex, c.name_real, d.name_real as user,
+		p.nat_id_nr as nik_pasien, f.ifirm_name AS nama_penjamin, dok.name_real AS nama_dokter_registrasi
 				FROM radiologi_order_mst_perj a
 				LEFT JOIN person c ON c.pid = a.tester_id
+				LEFT JOIN person p ON a.pid_pasien = p.pid
 				LEFT JOIN person d ON (a.create_id = d.pid)
+				LEFT JOIN insurance_firm f ON a.ifirm_id = f.ifirm_id
+				LEFT JOIN regpatient r ON a.regpid = r.regpid
+				LEFT JOIN person dok ON r.doctor_id = dok.pid
 				WHERE DATE(a.tgl_order) BETWEEN DATE('$tgl1') AND DATE('$tgl2') {$cond}
 				ORDER BY a.create_time DESC";
 		$rs = $base->dbQuery($sql);
@@ -216,6 +221,14 @@ class janji_rad extends patient
 				'VCATATAN'		=> $rs->fields['catatan'],
 				'VUSER'			=> $rs->fields['user'],
 				'VNOREG_PASIEN' => $rs->fields['noreg_pasien'],
+				'VDOKTER_NAMA' => $rs->fields['nama_dokter_registrasi'],
+				'VNIK' => $rs->fields['nik_pasien'],
+				'VPENJAMIN' => $rs->fields['nama_penjamin'],
+				'VTGLORDERAWAL' => !empty($rs->fields['tgl_order_awal'])
+				    ? date('d M Y H:i:s', strtotime(preg_replace('/\.\d+$/', '', $rs->fields['tgl_order_awal'])))
+				        : '',
+				'VNOTESAWAL'    => $rs->fields['notes_awal'],
+				'VNOTESDIAGAWAL' => $rs->fields['notes_diagnosis_awal'],
 				'VFUNGSI'		=> $vfungsi,
 			));
 

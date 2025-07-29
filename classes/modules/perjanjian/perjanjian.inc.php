@@ -1436,6 +1436,9 @@ function _janji_ok($base,&$tpl) {
 			'alasan_perjanjian' => $this->get_var('alasan'),
 			'regpidnya' => $this->get_var('regpid'),
 			'arr_bill_id' => $this->get_var('arr_bill_id'),
+			'tgl_order' => $this->get_var('arr_tgl_order'),
+			'notes_awal' => $this->get_var('notes_awal'),
+			'notes_diag' => $this->get_var('notes_diag')
 		));
 
 		if($this->get_var('darimana') == 'perjanjian_upj'){
@@ -2537,7 +2540,7 @@ function _janji_ok($base,&$tpl) {
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	#if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$d = new DateParse();	
 		$date_birth = $this->get_var('byear')."-".$this->get_var('bmonth')."-".$this->get_var('bdate');
@@ -2550,7 +2553,9 @@ function _janji_ok($base,&$tpl) {
         $did = $this->get_var('ddid');
 		$from_poli=$this->get_var('from_poli');	
 		$ifirm_id = $this->get_var('ifirm_id');
-		 $this->myprint_r($this->P);
+		$tgl_order = $this->get_var('tgl_order');
+		$notes_awal = $this->get_var('notes_awal');
+		$this->myprint_r($this->P);
 		#die($this->get_var('lay'));
 		if ($peid == '')
 		{
@@ -3619,7 +3624,10 @@ function _janji_ok($base,&$tpl) {
 		$diagnose 		 	= $this->get_var('diagnose');
 		$doclab_id          = $this->get_var('doclab_id');
 		$darimana = $this->get_var('darimana');
-    $regpidnya = $this->get_var('regpidnya');
+		$regpidnya = $this->get_var('regpidnya');
+		$tgl_order = $this->get_var('tgl_order_awal');
+		$notes_awal = $this->get_var('notes_awal');
+		$notes_diagnosa_awal = $this->get_var('notes_diagnosis_awal');
     if($regpidnya){
       $noreg_pasien = $base->dbGetOne("SELECT kode_reg||'-'||no_reg FROM regpatient WHERE regpid = $regpidnya");
     }
@@ -3654,6 +3662,10 @@ function _janji_ok($base,&$tpl) {
 		$record['order_note'] 			= $diagnose;
 		$record['noreg_pasien']			= $noreg_pasien;
 		$record['ifirm_id']     = $ifirm_id;
+		$record['tgl_order_awal'] = $tgl_order;
+		$record['notes_awal'] = $notes_awal;
+		$record['notes_diagnosis_awal'] = $notes_diagnosa_awal;
+		$record['regpid'] = $regpid;
 		if($rs->EOF)
 		{
 			$record['create_id'] 	= $_SESSION['userdata']->pid;
@@ -3928,6 +3940,9 @@ function _janji_ok($base,&$tpl) {
 		$diagnose 		 	= $this->get_var('diagnose');
 		$docrad_id          = $this->get_var('docrad_id');
 		$darimana = $this->get_var('darimana');
+		$tgl_order = $this->get_var('tgl_order_awal');
+		$notes_awal = $this->get_var('notes_awal');
+		$notes_diagnosa_awal = $this->get_var('notes_diagnosis_awal');
 		if($darimana == 'perjanjian_upj')
 		{
 			$tgl_janji = $this->get_var('date_rad');
@@ -3969,6 +3984,9 @@ function _janji_ok($base,&$tpl) {
 		$record['notes'] 		= $diagnose;
 		$record['noreg_pasien']     = $noreg_pasien;
 		$record['ifirm_id']     = $ifirm_id;
+		$record['tgl_order_awal'] = $tgl_order;
+		$record['notes_awal'] = $notes_awal;
+		$record['notes_diagnosis_awal'] = $notes_diagnosa_awal;
 		if($rs->EOF){
 
 			$record['create_id'] 	= $_SESSION['userdata']->pid;
