@@ -9175,7 +9175,7 @@ class farmasi_purchasing extends modules
           'VDISC_RP'    => $this->format_money($base, $rs->fields['disc_rp'], false, 2),
           'VSUB_TOTAL'  => $this->format_money($base, $rs->fields['total_item'], false, 2),
           'VTAX_TYPE'   => $rs->fields['tax_type'],
-          'VTAX_RP'     => $this->format_money($base, $rs->fields['tax_rp_curr'], false, 2),
+          'VTAX_RP'     => $this->format_money($base, round($rs->fields['tax_rp_curr'], 0), false, 2), 
         ));
 
         $tpl->parseConcatDynamic('row');
