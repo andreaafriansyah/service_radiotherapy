@@ -1946,9 +1946,16 @@ class person extends Modules
     }
     //E: mobile_jknv2_new
 
+		$use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
+
 		if ($pid == '')
 		{
-			$seqpid = @intval($base->dbgetone('SELECT MAX(pid) FROM person')) + 1;
+
+			if($use_single_rm == 't'){
+				$seqpid = @intval($base->dbgetone('SELECT MAX(local_pid) FROM person')) + 1;
+			}else{
+				$seqpid = @intval($base->dbgetone('SELECT MAX(pid) FROM person')) + 1;
+			}
 			$photo_pid = $seqpid;
 						
 			//insert
@@ -2096,7 +2103,7 @@ class person extends Modules
 
 					$record['primary_pid'] = $returnConsole['response']['pid'];
 
-					$use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
+					
 					if($use_single_rm == 't' && @intval($record['primary_pid']) > 0){
 						$record['pid'] = $record['primary_pid'];
 						$record['local_pid'] = $seqpid;
