@@ -34,7 +34,8 @@
   	}
 
     function sub_apiGetTplPrint($base) {
-      $filename = $this->get_var('filename');
+      
+	    $filename = $this->get_var('filename');
 
       $tpl      = $base->_get_tpl('/modules/patient/print/'.$filename.'.html');
 
@@ -1369,7 +1370,7 @@
                     ORDER BY d.periode_start DESC LIMIT 1) as tarif
             FROM lab_paramgroup a
               INNER JOIN laboratory_param b ON b.lpgid = a.lpgid
-            WHERE b.is_active IS TRUE AND b.is_test IS TRUE AND (LOWER(a.lpgrname) LIKE '$param' OR LOWER(b.lpname) LIKE '$param') $addsql
+            WHERE b.is_active IS TRUE AND a.is_pa IS NOT TRUE AND b.is_test IS TRUE AND (LOWER(a.lpgrname) LIKE '$param' OR LOWER(b.lpname) LIKE '$param') $addsql
             ORDER BY COALESCE(a.lpgrname,'Undefined') || ' : ' || b.lpname";
       // $q = "SELECT x.id, x.value FROM ($q) x WHERE COALESCE(x.tarif,0) > 0 ORDER BY x.value";
        $q = "SELECT x.id, (CASE WHEN x.tarif > 0  THEN x.value ELSE x.value || ' (BELUM ADA TARIF)' END) AS value FROM ($q) x WHERE 1=1 --COALESCE(x.tarif,0) > 0 
