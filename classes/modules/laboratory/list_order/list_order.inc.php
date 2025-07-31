@@ -5042,17 +5042,24 @@ class list_order extends laboratory
             //KEBUTUHAN DEMO_2021 KARENA DEMO_2021 HASIL CLONING TIDAK BISA DIRUBAH CODE ANTARA DEMO DENGAN MASTER HARUS SAMA
             // $pid_folder = KCFG_BASEDIR . $this->upload_dir . $pid_folder0;
 	
-	       echo "PID Folder Target: $pid_folder<br>";
+	      
     	   if (!is_dir($pid_folder)) {
 				if (!mkdir($pid_folder, 0777, true)) {
 				$err = error_get_last();
-				die("Gagal membuat folder: $pid_folder<br>🛠️ Error: " . $err['message']);
+				die("<script language='javascript'>
+	                        	alert('Gagal membuat folder');
+	                        	window.close();i
+	                    	</script>");
+				
 				}
 			}
 
 
-		if (!is_writable($pid_folder)) {
-			die("❌ Folder tidak writable: $pid_folder<br>🛠️ Jalankan: <pre>chmod -R 777 $pid_folder</pre>");
+	    if (!is_writable($pid_folder)) {
+		    	die("<script language='javascript'>
+	                        alert('Folder tidak writable!');
+	                        window.close();
+	                    </script>");
 		}
 
 		//die();
@@ -5078,23 +5085,23 @@ class list_order extends laboratory
 			$rec['data_askep'] = $v['name'];
 			$sql = $base->db->getInsertSQL($rs, $rec);
 			if ($ok) $ok = $base->dbquery($sql);
-			if (!$ok) echo "❌ Gagal insert ke DB: " . $base->db->ErrorMsg();
+			if (!$ok) die("<script language='javascript'>alert('Proses Gagal !');window.close();</script>");
 				$adlid = $base->dbGetOne("SELECT currval('askep_data_list_adlid_seq')");
 				$namafile = $basename . "_{$pid}_{$regpid}_{$alid}_{$adlid}." . $ext;
 				$fullpath = $pid_folder . '/' . $namafile;
 			$fp = fopen($fullpath, 'w');
 			if (!$fp) {
-			echo "❌ Gagal membuka file: $fullpath";
-			$ok = false;
-			break;
+			    die("<script language='javascript'>alert('Gagal membuka file!');window.close();</script>");
+			    $ok = false;
+			    break;
 			}
 
 			$ret = fwrite($fp, $v['content']);
 			fclose($fp);
 			if ($ret === false){
-				echo "❌ Gagal menulis ke file: $fullpath";
-			$ok = false;
-			break;
+			   die("<script language='javascript'>alert('Gagal menulis ke file !');window.close();</script>");	
+			   $ok = false;
+			   break;
 			}
 				$sql = "SELECT * FROM askep_data_list WHERE adlid=$adlid";
 				$rs = $base->dbquery($sql);
@@ -5102,7 +5109,7 @@ class list_order extends laboratory
 				$rec['data_askep'] = $this->upload_dir . $pid_folder0 . '/' . $namafile;
 				$sql = $base->db->getUpdateSQL($rs, $rec);
 				if ($ok) $ok = $base->dbquery($sql);
-				if (!$ok) echo "❌ Gagal update file path ke DB: " . $base->db->ErrorMsg();
+				if (!$ok) die("<script language='javascript'>alert('Proses Gagal !');window.close();</script>");
 			}
 
 		if ($ok){
