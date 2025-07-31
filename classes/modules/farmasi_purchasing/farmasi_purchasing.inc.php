@@ -8558,8 +8558,11 @@ class farmasi_purchasing extends modules
       4 => 'Purchasing Corporate Manager',
     );
 
+     $date_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='approval_spk_date'");
+
     $nopo = "";
     $no = $this->get_var('no', 0);
+    $is_final = false;
     $det = 0;
     $real_no = $no;
     while (!$rs->EOF) {
@@ -8598,13 +8601,19 @@ class farmasi_purchasing extends modules
         $fungsi .= $hapus_spk;
       }
 
-      $is_final = false;
-      if(($rs->fields['grand_total_curr'] > 0 && $rs->fields['grand_total_curr'] <= 4999999) && $rs->fields['level'] == 2 && $rs->fields['status'] == 1){
-        $is_final = true;
-      }else if(($rs->fields['grand_total_curr'] > 5000000 && $rs->fields['grand_total_curr'] <= 14999999) && $rs->fields['level'] == 3 && $rs->fields['status'] == 1){
-        $is_final = true;
-      }else if(($rs->fields['grand_total_curr'] >= 15000000) && $rs->fields['level'] == 4 && $rs->fields['status'] == 1){
-        $is_final = true;
+      	$date_po = strtotime($rs->fields['date_po']);         // format: '2025-07-23 00:00:00'
+  	$date_spk = strtotime(str_replace('/', '-', $date_spk)); // pastikan pakai '-' bukan '/'
+
+      if($date_po >= $date_spk){  
+      	if(($rs->fields['grand_total_curr'] > 0 && $rs->fields['grand_total_curr'] <= 4999999) && $rs->fields['level'] == 2 && $rs->fields['status'] == 1){
+        	$is_final = true;
+      	}else if(($rs->fields['grand_total_curr'] > 5000000 && $rs->fields['grand_total_curr'] <= 14999999) && $rs->fields['level'] == 3 && $rs->fields['status'] == 1){
+        	$is_final = true;
+      	}else if(($rs->fields['grand_total_curr'] >= 15000000) && $rs->fields['level'] == 4 && $rs->fields['status'] == 1){
+       		$is_final = true;
+      	}
+      }else{
+	 $is_final = true;
       }
 
       if($is_final == true){

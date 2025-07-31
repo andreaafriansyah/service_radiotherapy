@@ -4867,6 +4867,8 @@ function sub_popup_item_approval_info($base)/*{{{*/
       if($kode_po_ft)
         $addSQL .= " AND a.kode_po like '%".$kode_po_ft."%'";
 
+	$date_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='approval_spk_date'");
+
       $sql = "SELECT a.kode_po as kode, a.sjsid as po_id, b.nama_item as item, TO_CHAR(a.date_po, 'dd-mm-YYYY') AS tgl,
 	            b.qty ||' '|| b.kode_satuan AS qty, a.ppn, b.tax, b.total, a.grand_total_curr, b.harga_satuan_curr, d.nama_supp as pbf, a.keterangan, a.user_request as user,
               b.tax_rp_curr, f.*, e.name as tax_type
@@ -4919,7 +4921,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           WHERE a.setup_group='accounting'
           AND a.setup_name IN ('coa_pph21', 'coa_pph23', 'coa_pasal4')
         ) e ON (b.tax_type=e.setup_value::INTEGER) 
-        WHERE a.is_closed = 'f' AND DATE(a.date_po) BETWEEN '$tgl1' AND '$tgl2' $addSQL
+        WHERE a.is_closed = 'f' AND DATE(a.date_po) >= '$date_spk' AND DATE(a.date_po) BETWEEN '$tgl1' AND '$tgl2' $addSQL
         ORDER BY DATE(a.date_po) DESC, a.kode_po DESC, b.nama_item
       ";
       $rs = $base->dbQuery($sql);
