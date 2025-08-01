@@ -2540,7 +2540,7 @@ function _janji_ok($base,&$tpl) {
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-	#if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$d = new DateParse();	
 		$date_birth = $this->get_var('byear')."-".$this->get_var('bmonth')."-".$this->get_var('bdate');
@@ -2554,6 +2554,7 @@ function _janji_ok($base,&$tpl) {
 		$from_poli=$this->get_var('from_poli');	
 		$ifirm_id = $this->get_var('ifirm_id');
 		$tgl_order = $this->get_var('tgl_order');
+
 		$notes_awal = $this->get_var('notes_awal');
 		$this->myprint_r($this->P);
 		#die($this->get_var('lay'));
@@ -3594,10 +3595,43 @@ function _janji_ok($base,&$tpl) {
     $this->tpl = $tpl;
   }/*}}}*/
 
+function convert_to_timestamptz($tgl)
+{
+    $bulan = [
+        'Januari' => 'January',
+        'Februari' => 'February',
+        'Maret' => 'March',
+        'April' => 'April',
+        'Mei' => 'May',
+        'Juni' => 'June',
+        'Juli' => 'July',
+        'Agustus' => 'August',
+        'Agust' => 'August',
+        'September' => 'September',
+        'Oktober' => 'October',
+        'November' => 'November',
+        'Desember' => 'December',
+    ];
+
+    foreach ($bulan as $indo => $en) {
+        if (stripos($tgl, $indo) !== false) {
+            $tgl = str_ireplace($indo, $en, $tgl);
+            break;
+        }
+    }
+
+    $timestamp = strtotime($tgl);
+    if ($timestamp === false) return null;
+
+    // Format ke ISO 8601 dengan timezone (misal WIB +07:00)
+    return date('Y-m-d H:i:sP', $timestamp);
+}
+
+
   function _act_tambah_janji_lab($base,$pid)/*{{{*/
 	{
 
-		# if($this->S['userdata']->pid == 1)  $base->db->debug = true;
+		//if($this->S['userdata']->pid == 1)  $base->db->debug = true;
 		$base->kcfg['soft_error'] = true;
 		$base->db->beginTrans();
 
@@ -3625,7 +3659,8 @@ function _janji_ok($base,&$tpl) {
 		$doclab_id          = $this->get_var('doclab_id');
 		$darimana = $this->get_var('darimana');
 		$regpidnya = $this->get_var('regpidnya');
-		$tgl_order = $this->get_var('tgl_order_awal');
+		$tgl_order_awal = $this->get_var('tgl_order_awal');
+		$tgl_order = $this->convert_to_timestamptz($tgl_order_awal);	
 		$notes_awal = $this->get_var('notes_awal');
 		$notes_diagnosa_awal = $this->get_var('notes_diagnosis_awal');
     if($regpidnya){
