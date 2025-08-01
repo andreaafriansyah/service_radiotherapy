@@ -620,7 +620,7 @@ function _RadiotherapyData($base)
 
         function _OperationAdd ($base) /*{{{*/
         {
-        //     if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
+            // if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
 
             $base->kcfg['soft_error'] = true;
             $base->db->BeginTrans();
@@ -658,7 +658,7 @@ function _RadiotherapyData($base)
             $fgid = $rsinfo->fields['fgid'];
 
             if($use_type == 2){
-                $use_type = $base->dbGetOne("SELECT COALESCE(utid, 2) FROM use_type WHERE utname = '%CITO%' AND fgid =". $fgid);
+                $use_type = $base->dbGetOne("SELECT COALESCE((SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = ".$fgid." LIMIT 1), 2) AS result");
             }
 
             if ($rsinfo->fields['dept_code'] == 'odc')
@@ -1073,7 +1073,7 @@ function _RadiotherapyData($base)
 
         function _OperationDel ($base) /*{{{*/
         {
-            // if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
+            if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
 
             $regpid = $this->get_var('regpid');
             $ooid = @intval($this->get_var('idorder'));
@@ -1339,11 +1339,17 @@ function _RadiotherapyData($base)
             $is_perjanjian = $this->get_var('is_perjanjian', 'f');
             $userid = $_SESSION['userdata']->pid;
 
-            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code
+            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code, a.fgid
                     FROM regpatient a, department b
                     WHERE b.did = a.current_dept_nr AND a.regpid = ?";
             $base->dbSetMode(ADODB_FETCH_ASSOC);
             $rsinfo = $base->db->Execute($sql, array($regpid));
+
+            $fgid = $rsinfo->fields['fgid'];
+
+            if($use_type == 2){
+                $use_type = $base->dbGetOne("SELECT COALESCE((SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = ".$fgid." LIMIT 1), 2) AS result");
+            }
 
             if ($rsinfo->fields['dept_code'] == 'odc')
             {

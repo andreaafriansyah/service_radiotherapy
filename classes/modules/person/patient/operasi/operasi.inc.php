@@ -711,7 +711,7 @@ class operasi extends patient
     $is_timeout     = $this->get_var('is_timeout','f');
 
     if($use_type == 2){
-      $use_type = $base->dbGetOne("SELECT COALESCE(utid, 2) FROM use_type WHERE utname = '%CITO%' AND fgid =". $fgid);
+      $use_type = $base->dbGetOne("SELECT COALESCE((SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = ".$fgid." LIMIT 1), 2) AS result");
     }
     
     $disc_dr_op_type  = $this->get_var('disc_dr_op_type');
