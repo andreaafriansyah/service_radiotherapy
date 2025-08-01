@@ -266,39 +266,7 @@
                         ) aa
                     WHERE aa.regpid = ?
                     ORDER BY aa.ooid DESC";
-            //or_room nya di left join
-            $sql_old = "SELECT aa.*
-                    FROM
-                        (
-                            SELECT a.ooid, a.regpid, a.doctor_id, a.tgl_operasi, a.tgl_selesai, a.hcid, a.orrid, a.tgl_bl,
-                                b.room_name, 'f' AS is_perjanjian, get_name(a.create_id) AS user, a.log_operasi AS diagnosa_awal,
-                                a.use_type AS tipe, d.sex AS gender, a.status_approve, get_name(a.approve_by) AS user_appv, a.approve_date
-                            FROM or_order a
-                            INNER JOIN regpatient c ON (c.regpid = a.regpid)
-                            INNER JOIN person d ON (d.pid = c.pid)
-                            LEFT JOIN or_room b ON (b.orrid = a.orrid)
-                            UNION ALL
-
-                            SELECT x.povid AS ooid, z.regpid, x.doctor_id, x.tgl_operasi AS tgl_operasi, NULL AS tgl_selesai, NULL AS hcid,
-                                x.orrid, NULL AS tgl_bl, y.room_name, 't' AS is_perjanjian, get_name(x.create_id) AS user, x.log_operasi AS diagnosa_awal,
-                                NULL AS tipe, 'm' AS gender, NULL AS status_approve, NULL AS user_appv, NULL AS approve_date
-                            FROM perjanjian_ok_vk x
-                            INNER JOIN perjanjian z ON (z.peid = x.peid)
-                            LEFT JOIN or_room y ON (y.orrid = x.orrid)
-                            WHERE x.is_valid = FALSE
-
-                            UNION ALL
-
-                            SELECT x.poid AS ooid, x.regpid, x.dr_operator, x.tgl_operasi AS tgl_operasi, NULL AS tgl_selesai,
-                                NULL AS hcid, x.orrid, NULL AS tgl_bl, y.room_name, 't' AS is_perjanjian, get_name(x.create_id) AS user,
-                                x.diagnosa AS diagnosa_awal, NULL AS tipe, x.sex AS gender, NULL AS status_approve, NULL AS user_appv, NULL AS approve_date
-                            FROM perjanjian_operasi x
-                            LEFT JOIN or_room y ON (y.orrid = x.orrid)
-                            WHERE  x.regpid IS NOT NULL AND (SELECT MAX(z.regpid) FROM or_order z WHERE z.regpid = x.regpid) IS NULL
-                        ) aa
-                    WHERE aa.regpid = ?
-                    ORDER BY aa.ooid DESC";
-
+    
             // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
             $base->dbsetMode(ADODB_FETCH_ASSOC);
 
@@ -674,15 +642,24 @@ function _RadiotherapyData($base)
             $list_rancana_tdk_op = $this->get_var('list_rancana_tdk_op');
             $list_rancana_tdk_op_ppid = $this->get_var('list_rancana_tdk_op_ppid');
 
+
+            
+
             # myTask : penunjang lainnya
             $type = $this->get_var('type', '');
 
             // cek kalo-kalo odc
-            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code
+            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code, a.fgid
                     FROM regpatient a, department b
                     WHERE b.did = a.current_dept_nr AND a.regpid = ?";
             $base->dbSetMode(ADODB_FETCH_ASSOC);
             $rsinfo = $base->db->Execute($sql, array($regpid));
+
+            $fgid = $rsinfo->fields['fgid'];
+
+            if($use_type == 2){
+                $use_type = $base->dbGetOne("SELECT COALESCE(utid, 2) FROM use_type WHERE utname = '%CITO%' AND fgid =". $fgid);
+            }
 
             if ($rsinfo->fields['dept_code'] == 'odc')
             {

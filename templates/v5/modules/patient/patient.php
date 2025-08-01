@@ -951,7 +951,11 @@
         $rsr = $base->dbQuery($sqlr);
         $cb_room_ok = $rsr->GetMenu2('orrid', $orrid, true, false, 0, 'class="input-sm selectpicker" data-size="5" id="orrid"');
 
-        $sqlut = "SELECT UPPER(utname), utid FROM use_type ORDER BY utname ASC";
+        if($use_type > 3){
+          $use_type = 2;
+        }
+
+        $sqlut = "SELECT UPPER(utname), utid FROM use_type WHERE fgid IS NULL ORDER BY utname ASC";
         $rsut = $base->dbQuery($sqlut);
         $cb_usetype = $rsut->GetMenu2('use_type', $use_type, true, false, 0, 'class="input-sm selectpicker" data-size="5" id="use_type"');
 

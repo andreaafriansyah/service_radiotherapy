@@ -653,7 +653,9 @@ class operasi extends Modules
       'TAMBAH'=>$base->getLang('Tambah'),
     ));
     
-    $sql = "SELECT * FROM use_type ORDER BY utid";
+    $sql = "SELECT a.*, b.fgname FROM use_type a
+    LEFT JOIN firm_group b ON a.fgid = b.fgid 
+    ORDER BY utid";
     
     $rs = $base->dbquery($sql);
     $i=1;
@@ -664,6 +666,7 @@ class operasi extends Modules
         'VNO'     =>$i++,
         'UTID'    =>  $rs->fields['utid'],
         'VTIPEOR' =>  $rs->fields['utname'],
+        'VFGNAME' =>  $rs->fields['fgname'],
         'VTARIF'  =>  round($rs->fields['persentase_tarif'],0).' %',
         'VOP'   => ($rs->fields['use_operator']=='t')? '<img src="images/icon/approved.gif">' : '',
         'VANAS'   => ($rs->fields['use_anastesi']=='t')? '<img src="images/icon/approved.gif">' : '',
@@ -715,6 +718,9 @@ class operasi extends Modules
     
     if($act=='tambah')
     {
+
+      $fgid = '';
+
       $tpl->assign(array(
         'UTID'      => '',
         'UTNAME'    => '',
@@ -727,20 +733,22 @@ class operasi extends Modules
         'CHKTAMBAHAN' => 'checked="checked"',
         'VACT'      => 'tambah',
         'VDISPHAPUS'  => 'none',
-                'vpersen_operator'  => 0,
-                'vpersen_anastesi'  => 0,
-                'vpersen_ruangan' => 0,
-                'vpersen_alat'  => 0,
-                'vpersen_resusitator' => 0,
-                'vpersen_tambahan'  => 0,
+        'vpersen_operator'  => 0,
+        'vpersen_anastesi'  => 0,
+        'vpersen_ruangan' => 0,
+        'vpersen_alat'  => 0,
+        'vpersen_resusitator' => 0,
+        'vpersen_tambahan'  => 0,
       ));   
     }
     else
     {     
       $sql = "SELECT * FROM use_type WHERE utid = ".$utid;
-      
+
       $rs = $base->dbquery($sql);   
       
+      $fgid = $rs->fields['fgid'];
+
       $tpl->assign(array(
         'UTID'    =>$rs->fields['utid'],
         'UTNAME'  =>$rs->fields['utname'],
@@ -751,17 +759,25 @@ class operasi extends Modules
         'CHKRUANG'  => ($rs->fields['use_ruangan']=='t') ? 'checked="checked"' : '',
         'CHKRES'  => ($rs->fields['use_resusitator']=='t') ? 'checked="checked"' : '',
         'CHKTAMBAHAN'=> ($rs->fields['use_tambahan']=='t') ? 'checked="checked"' : '',
-                'vpersen_operator'  => round($rs->fields['persentase_operator'],0),
-                'vpersen_anastesi'  => round($rs->fields['persentase_anastesi'],0),
-                'vpersen_ruangan' => round($rs->fields['persentase_ruangan'],0),
-                'vpersen_alat'  => round($rs->fields['persentase_alat'],0),
-                'vpersen_resusitator' => round($rs->fields['persentase_resusitator'],0),
-                'vpersen_tambahan'  => round($rs->fields['persentase_tambahan'],0),
+        'vpersen_operator'  => round($rs->fields['persentase_operator'],0),
+        'vpersen_anastesi'  => round($rs->fields['persentase_anastesi'],0),
+        'vpersen_ruangan' => round($rs->fields['persentase_ruangan'],0),
+        'vpersen_alat'  => round($rs->fields['persentase_alat'],0),
+        'vpersen_resusitator' => round($rs->fields['persentase_resusitator'],0),
+        'vpersen_tambahan'  => round($rs->fields['persentase_tambahan'],0),
         'VACT'    => 'edit',
         'VDISPHAPUS'=> '',
       ));   
     } 
-      
+
+    $sql2 = "SELECT fgname,fgid FROM firm_group ORDER BY fgname";
+    $rs2  = $base->dbQuery($sql2);
+    $cbfirm =  $rs2->getMenu2('fgid',$fgid,true,false,0, ' onchange="this.form.submit();" class="textbox"');
+    
+    $tpl->assign(array(
+      'VFIRM' => $cbfirm,
+    ));   
+
     $this->tpl =& $tpl ;
   }/*}}}*/
   
@@ -772,6 +788,7 @@ class operasi extends Modules
     $act = $this->get_var('act');     
     $utid = $this->get_var('utid');   
     $utname = $this->get_var('utname');   
+    $fgid = $this->get_var('fgid', NULL);
     $persentase_tarif = $this->get_var('persentase',0);   
         $persentase_operator = $this->get_var('persentase_operator',0);
         $persentase_anastesi = $this->get_var('persentase_anastesi',0);
@@ -798,6 +815,7 @@ class operasi extends Modules
     {
       $sql = "UPDATE use_type
           SET utname = '".$utname."',
+            fgid = '".$fgid."',
             persentase_tarif = ".$persentase_tarif.",
             use_operator = '".$use_operator."',
             use_anastesi = '".$use_anastesi."',
@@ -815,8 +833,8 @@ class operasi extends Modules
     }
     elseif($act=='tambah')
     {
-      $sql = "INSERT INTO use_type (utname, persentase_tarif, use_operator, use_anastesi , use_resusitator, use_tambahan, use_alat, use_ruangan, persentase_operator, persentase_anastesi, persentase_resusitator, persentase_tambahan, persentase_alat, persentase_ruangan) 
-                VALUES ('".$utname."',".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
+      $sql = "INSERT INTO use_type (utname, fgid, persentase_tarif, use_operator, use_anastesi , use_resusitator, use_tambahan, use_alat, use_ruangan, persentase_operator, persentase_anastesi, persentase_resusitator, persentase_tambahan, persentase_alat, persentase_ruangan) 
+                VALUES ('".$utname."', '".$fgid."',".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
     }
     
     $ok = $base->dbquery($sql);

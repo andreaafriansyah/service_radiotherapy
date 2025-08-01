@@ -1,0 +1,2 @@
+ALTER TABLE use_type
+    ADD COLUMN fgid INTEGER;
