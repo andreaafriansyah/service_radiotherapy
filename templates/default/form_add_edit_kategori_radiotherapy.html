@@ -137,14 +137,14 @@ function post_form()
   var myok = true;
 
  var coaBolehKosong = [
-    'VCOAJPIN',
-    'VCOAJPOUT',
-    'VCOABAHPIN',
-    'VCOABAHPOUT'
+    'coaid_cost_jp_in',
+    'coaid_cost_jp_out',
+    'coaid_sales_bahp_in',
+    'coaid_sales_bahp_out'
   ];
 
   $('.mycoa select').each(function(item) {
-      //console.log($(this).attr('name'));
+      console.log($(this).attr('name'));
 
 	 var nama = $(this).attr('name');
       if (coaBolehKosong.includes(nama)) {
