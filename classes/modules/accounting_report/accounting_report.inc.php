@@ -16949,7 +16949,7 @@ $sql    = "SELECT * FROM (
 
 	function sub_report_pendapatan_new($base) /*{{{*/
 	{
-	//	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('mode') == 'is_excel';
 		$is_print = $this->get_var('mode') == 'is_print';
 		$dp = new DateParse;
@@ -16960,6 +16960,7 @@ $sql    = "SELECT * FROM (
 		$nama = trim($this->get_var('nama'));
 		$noreg = trim($this->get_var('noreg'));
 		$ifirm_id = $this->get_var('ifirm_id');
+		$act = $this->get_var('act');
 
 		if ($is_excel)
 		{
@@ -17020,6 +17021,8 @@ $sql    = "SELECT * FROM (
 				$addSQL .= " AND e.ifirm_id = $ifirm_id";
 			}
 		}
+
+		if($act!='cari') $addSQL = " AND 1=2 ";
 
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$sql = "SELECT x.* FROM (SELECT c.gltid AS journal_id, c.gcode AS document_number, to_char(c.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, x.item_id AS item_id,
@@ -17178,10 +17181,11 @@ $sql    = "SELECT * FROM (
 
 		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
+		$tpl->defineDynamicBlock('row');
+
 		if ($rs->EOF)
 			$tpl->assign('row', '<tr><td colspan="32">Data Tidak Ditemukan</td></tr>');
 
-		$tpl->defineDynamicBlock('row');
 		$no = 1;
 		$subtot_debet = $subtot_credit = 0;
 		while(!$rs->EOF)
