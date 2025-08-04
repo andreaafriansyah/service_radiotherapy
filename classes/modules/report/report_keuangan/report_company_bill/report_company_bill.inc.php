@@ -2802,7 +2802,7 @@ class report_company_bill extends report_keuangan
 
 				$sqlpph = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coacode IN('101070103')
+              WHERE coacode IN('101070103', '101070102')
               ORDER BY coacode";
 
 
