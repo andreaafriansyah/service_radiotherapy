@@ -3,7 +3,7 @@
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 
 <script>
-    $(document).ready(function () {
+    $( document ).ready(function() {
         $("select[name='doctor_id']").select2();
         $("select[name='ifirm_id']").select2();
     });
@@ -47,19 +47,15 @@
         class="forms">
         <header>{TITLE}</header>
         <div class="padding-10 form-bg">
-            <fieldset class="fth">
+            <fieldset class="fot">
                 <div>
                     <label class="float-fix">{{Periode Pembayaran ( Billing )}}</label>
-                    <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}"
-                        maxlength="10" size="10">
-                    <span class="float fas fa-calendar-alt append"
-                        onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 35%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
                     <span class="float"></span>
                     <span class="float" style="margin: 5px 10px;">{sampai}</span>
-                    <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}"
-                        maxlength="10" size="10">
-                    <span class="float fas fa-calendar-alt append"
-                        onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+                    <input class="float" style="width: 35%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
                 </div>
             </fieldset>
             <fieldset class="sxt">
@@ -74,8 +70,8 @@
                     {CMBSTATUS}
                 </div>
             </fieldset>
-            <fieldset class="sxt">
-                <div>   
+            <fieldset class="nin" id="el_stat_verif" style="display: {DISP_VERIF};">
+                <div>
                     <label>Status Verifikasi</label>
                     <select name="status_verif" id="status_verif" class="textbox">
                         <option value="1" {SELVERIF1}>Belum Diverifikasi</option>
@@ -88,12 +84,12 @@
                     <label>Jaminan Pasien</label>
                     {CMBPENJAMIN}
                 </div>
-            </fieldset>
-            <fieldset class="nin">
+            </fieldset> 
+            <fieldset class="sxt">
                 <div>
                     <label>Rekap</label>
                     <span>
-                        <input name="is_rekap" type="radio" value="t" {CHKREKAP1} /> ya
+                        <input name="is_rekap" type="radio" value="t" {CHKREKAP1} /> ya 
                         <input name="is_rekap" type="radio" value="f" {CHKREKAP2} /> Tidak
                     </span>
                 </div>
@@ -134,25 +130,25 @@
             </tr>
         </thead>
         <tbody>
-            <!-- BEGIN DYNAMIC BLOCK: row -->
-            <tr>
-                <td>{Dokter}</td>
-                <td>{No Reg}</td>
-                <td>{No RM}</td>
-                <td>{Pasien}</td>
-                <td>{vpenjamin}</td>
-                <td width="80" align="center">{Tgl Bill}</td>
-                <td>{nobill}</td>
-                <td align="right">{Biaya}</td>
-                <td align="right">{gross}</td>
-                <td align="right">{Jasa DR}</td>
-                <td align="right" width="80">{invoice}</td>
-                <td align="right" width="80">{notinvoice}</td>
-                <td align="right" width="80">{paid}</td>
-                <td align="right" width="80">{notpaid}</td>
-            </tr>
-            {TOTPERDOKTER}
-            <!-- END DYNAMIC BLOCK: row -->
+        <!-- BEGIN DYNAMIC BLOCK: row -->   
+    	<tr>
+        	<td>{IMG_VERIF} {Dokter}</td>
+        	<td>{No Reg}</td>
+        	<td>{No RM}</td>
+        	<td>{Pasien}</td>
+		<td>{vpenjamin}</td>
+        	<td width="80" align="center">{Tgl Bill}</td>
+        	<td>{nobill}</td>
+        	<td align="right">{Biaya}</td>
+        	<td align="right">{gross}</td>
+        	<td align="right">{Jasa DR}</td>
+        	<td align="right" width="80">{invoice}</td>
+        	<td align="right" width="80">{notinvoice}</td>
+        	<td align="right" width="80">{paid}</td>
+        	<td align="right" width="80">{notpaid}</td>
+       	</tr>
+        {TOTPERDOKTER}
+        <!-- END DYNAMIC BLOCK: row --> 
         </tbody>
         <tfoot>
             <tr class="green">
