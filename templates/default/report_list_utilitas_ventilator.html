@@ -1,0 +1,150 @@
+<!-- B: report_list_utilitas_ventilator -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#kelas').select2({
+			dropdownPosition: 'below',
+		});
+
+		 $('#legend-toggle').on('click', function () {
+      $('#legend').toggle();
+    });
+	});
+
+	</script>
+<div class="general-container">
+
+<div id="legend" style="display: none; margin-bottom: 10px;">
+  <div class="legend-container">
+    <table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+      <tbody>
+        <tr>
+          <td width="33.3%"><i class="fa fa-bookmark" style="color: #d54848;"></i>
+					<label> Rumus Total Pemakaian : Total pemakaian ventilator / (Jumlah Ventilator * Periode pilihan (berapa hari))
+					</label></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<form method="get" action="" name="frm2" class="forms">
+	  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <header style="margin: 0;">{JUDUL}</header>
+    <a class="btnx" id="legend-toggle" style="cursor: pointer;  padding-right: 10px; "><i class="fas fa-info-circle"></i> Keterangan</a>
+  </div>
+	<input type="hidden" name="mod" value="report_pop" />
+  <input type="hidden" name="cmd" value="lap_utilitas_ventilator" />
+  <div class="padding-10 form-bg">
+    <fieldset class="fth">
+      <div>
+        <label class="float-fix">{PERIODA}</label>
+        <input type="text" class="float" style="width: 25%;" name="tgl1" id="tgl1" size="20" maxlength="10" readonly="readonly" value="{tgl1}" /> 
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+        <span class="float text append" style="border-right: none;">sampai</span> 
+        <input type="text" class="float" style="width: 25%;" name="tgl2" id="tgl2" size="20" maxlength="10" readonly="readonly" value="{tgl2}" /> 
+        <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+
+      </div>
+    </fieldset>
+    <fieldset class="sxt">
+      <div>
+        <label>Kelas</label>
+        {CB_KELAS}
+      </div>
+    </fieldset>
+	<div style=" text-align: right; margin-top: 30px;">
+    Jumlah Ventilator : {VJUMLAH}
+  </div>
+  </div>
+  <footer>
+    <div class="left">
+        <input type="button" class="btn btn-default" value="{Tutup}" onclick="JavaScript:window.close();" />
+        <input type="button" class="btn btn-default" value="{Excel}" onclick="$('#is_excel').val('t'); frm2.submit();" />
+    </div>
+    <input name="login_button" class="btn btn-primary" type="button" value=" {Tampil} " onclick="$('#is_excel').val('f'); frm2.submit();" />
+    <input type="hidden" name="is_excel" id="is_excel" />
+  </footer>
+</form>
+
+<table width="100%" class="typ1 strp">
+  <thead>
+  <tr>
+    <th>NO</th>
+    <th>{{Tanggal Input}}</th>
+    <th>{NAMA}</th>
+    <th>{NO_RM}</th>
+    <th>{JENIS_KELAMIN}</th>
+    <th>{TGL_LAHIR} <br> {{Usia}}</th>
+    <th>{{DPJP}}</th>
+    <th>{{Ruangan / Kamar}}</th>
+    <th>{{Diagnosis}}</th>
+    <th>{{Penjamin}}</th>
+    <th>{{Nama Tindakan}}</th>
+  </tr>
+  </thead>
+  <tbody>
+  <!-- BEGIN DYNAMIC BLOCK: row -->
+  <tr>
+    <td>{VNO}</td>
+    <td>{VTGL_PAKAI}</td>
+    <td>{VNAMA}</td>
+    <td>{VNO_RM}</td>
+    <td>{VJENIS_KELAMIN}</td>
+    <td>{VTGL_LAHIR} <br> [{VUSIA}]</td>
+    <td>{VDOKTER}</td>
+    <td>{VKELAS} / {VKAMAR}</td>
+    <td>{VKODE} {VDIAG}</td>
+    <td>{VPENJAMIN}</td>
+    <td>{VTINDAKAN}</td>
+  </tr>
+  <!-- END DYNAMIC BLOCK: row -->
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="14" class="paging">{PREVNEXT}</td>
+    </tr>
+  </tfoot>
+</table>
+
+<div class="rekap" style="margin-top: 10px;">
+  <table width="100%" class="typ1">
+    <tr>
+      <td><strong>Total Pemakaian Ventilator:</strong> {TOTAL_PAKAI}</td>
+      <td><strong>Persentase Penggunaan:</strong> {PERSENTASE}%</td>
+    </tr>
+		<tr>
+      <td colspan="2">Pemakaian Ventilator dipilih: {VTOTAL_PAKAI}</td>
+    </tr>
+    <tr>
+      <td colspan="2">Jumlah Alat: {VJUMLAH}</td>
+    </tr>
+    <tr>
+      <td colspan="2">Jumlah hari dipilih: {VPERIODE}</td>
+    </tr>
+  </table>
+</div>
+
+</div>
+<!-- E: report_list_utilitas_ventilator -->

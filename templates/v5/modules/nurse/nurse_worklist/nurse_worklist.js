@@ -652,6 +652,8 @@ var NurseWorklist = {
 				{defaultContent:''},
 				{defaultContent:''},
 				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
 			],
 
 			// set data
@@ -672,20 +674,24 @@ var NurseWorklist = {
 				{
 					targets: [2],
 					className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
-					visible: (USE_NOMOR_ANTRIAN != 't'),
 				},
 				{
 					targets: [3],
+					className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+					visible: (USE_NOMOR_ANTRIAN != 't'),
+				},
+				{
+					targets: [4],
 	      	className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 				},
 				{
-					targets: [8],
+					targets: [9],
 					visible: false,
 				},
 				{
-					targets: [5],
+					targets: [6],
 					render: function( data, type, row, meta ) {
-						var spl 		= row[13].split('|');
+						var spl 		= row[14].split('|');
 	      		var regnum 	= spl[0];
 	      		var regpid 	= spl[1];
 	      		var pid 		= spl[2];
@@ -695,11 +701,11 @@ var NurseWorklist = {
 					} /*end render*/
 				},
 	      {
-	      	targets: [10],
+	      	targets: [11],
 	      	render: function( data, type, row, meta ) {
 	      		var cls = 'default';
 	      		if ( data == 'Waiting' ){
-	      			if(row[6] == 'Perjanjian - On-call'){
+	      			if(row[7] == 'Perjanjian - On-call'){
 	      				data = 'Perjanjian';
 		      			cls = 'danger';
 	      			}else{
@@ -726,7 +732,7 @@ var NurseWorklist = {
 	      	} // end render
 	      },
 	      {
-	      	targets: [13],
+	      	targets: [14],
 	      	className: "text-left", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 	      	render: function( data, type, row, meta ) {
 	      		var spl 		= data.split('|');
@@ -749,9 +755,9 @@ var NurseWorklist = {
 	      	} // end render
 	      },
 	      {
-	      	targets: [14],
+	      	targets: [15],
 	      	render: function( data, type, row, meta ) {
-	      		var spl 		= row[13].split('|');
+	      		var spl 		= row[14].split('|');
 	      		var regnum 	= spl[0];
 	      		var regpid 	= spl[1];
 	      		var pid 		= spl[2];
@@ -759,11 +765,11 @@ var NurseWorklist = {
 	      		// var no 			= ('000' + row[1]).slice(-3);
 	      		var no 			= row[1];
 	      		var check 	= true;
-	      		var status 	= row[10];
-	      		var plid 	= row[15];
-	      		var suara_poli 	= row[16];
-	      		var is_spesialis 	= row[17];
-	      		var asal_regis 	= row[8];
+	      		var status 	= row[11];
+	      		var plid 	= row[16];
+	      		var suara_poli 	= row[17];
+	      		var is_spesialis 	= row[18];
+	      		var asal_regis 	= row[9];
 	      		var tpl = '';
 
 						// console.log(meta.row, asal_regis);
@@ -1444,7 +1450,9 @@ $(document).ready(function(){
 	}
 	const socketX = initSocket();
 	// var user_id = $('#dsid_val').val();
-	socketX.on(`worklist.new-patient-nurse`, function(data) {
+
+// Hide atas permintaan user
+/*	socketX.on(`worklist.new-patient-nurse`, function(data) {
 		if(data.dsid.toString() === $('#dsid_val').val()){
 			$.smallBox({
 				title : "Pemberitahuan!",
@@ -1454,7 +1462,7 @@ $(document).ready(function(){
 				icon : "fa fa-bell swing animated"
 			});
 		}
-	});
+	});*/
 
 	socketX.on(`worklist.cancel-patient-nurse`, function(data) {
 		if(data.dsid.toString() === $('#dsid_val').val()){

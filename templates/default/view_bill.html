@@ -840,6 +840,31 @@ function disableEnterKey(e)
 
 function saveBill(is_draft,a,vrounding)
 {
+    jum_data = mygrid.getRowsNum();
+
+    for (i = 0; i < jum_data; i++)
+    {
+        type_diskon = mygrid._get_cell_value(mygrid.rowsBuffer[i], 6);
+
+        if ((type_diskon == 's' || type_diskon == 'd' || type_diskon == 'f'))
+        {
+            var discNotes = $('#disc_notes').val().trim();
+
+            if (discNotes == '')
+            {
+                    alert('Discount notes belum diisi!');
+                    $('#disc_notes').focus();
+                    return false;
+            }
+
+            if (discNotes.length < 5)
+            {
+            	alert('Discount notes minimal 5 huruf!');
+            	$('#disc_notes').focus();
+            	return false;
+       	    }
+        }
+    }
     /* setup723, blok jika filter obat 23 == munculkan */
     var sel_filter_obat23 = $('#cb_obat23').val();
     if ( sel_filter_obat23 == '1' ) {
@@ -1282,6 +1307,13 @@ $(document).ready(function(){
                 </div>
             </fieldset>
            
+            <div class="clear-fix"></div>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{DISCOUNT NOTES}}</label>
+                    <input type="text" name="disc_notes" id="disc_notes" maxlength="60" {DISC_RD} value="{DISC_NOTES}" />
+                </div>
+            </fieldset>
         </div>
 
     	<!-- BEGIN DYNAMIC BLOCK: block_keuangannote -->

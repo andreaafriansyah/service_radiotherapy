@@ -643,6 +643,10 @@
           $this->_LabData($base);
           break;
 
+        case 'LabPa':
+          $this->_LabDataPa($base);
+          break;
+
         case 'Rad':
           $this->_RadData($base);
           break;
@@ -871,8 +875,8 @@
              	 		LEFT JOIN person f ON (e.confirm_pid = f.pid)
                   LEFT JOIN esign_document x ON a.locid = x.reff_id AND source = 'laboratorium'
                   LEFT JOIN esign_document_signer y ON x.edid = y.edid
-                  LEFT JOIN person z ON y.pid = z.pid
-              WHERE 1=1 {$addsql}
+									LEFT JOIN person z ON y.pid = z.pid
+              WHERE 1=1 AND a.is_pa IS NOT TRUE {$addsql}
               GROUP BY a.locid, b.regpid, c.pid, d.pid, e.confirm_pid, e.confirm_date, f.pid, x.edid
               ORDER BY a.order_date DESC";
 
@@ -983,6 +987,92 @@
       header('Content-Type: application/json');
       die(json_encode($data));
     }
+
+    
+    function _LabDataPa($base)
+    {
+      //validate_token();
+      // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+      $pid = $this->get_var('pid');
+      $regpid = $this->get_var('regpid');
+      $regnum = $this->get_var('regnum');
+      $param = $this->get_var('param','regpid');
+
+      if($param=='regpid' || $param=='reload') $addsql = " AND b.regpid=?";
+      elseif($param=='all') $addsql = " AND b.pid=?";
+
+      $sql = "SELECT a.locid, a.order_date, a.sampling_date, (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat,
+                    e.name_real as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
+
+                    b.pid, b.regpid, b.no_reg as regnum, a.is_valid  ,a.is_finished, STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param
+
+              FROM laboratory_order_chem a
+                  INNER JOIN regpatient b ON b.regpid=a.regpid
+                  LEFT JOIN person c ON c.pid=a.create_id
+                  LEFT JOIN person d ON d.pid=a.valid_by
+                  LEFT JOIN person e ON a.tester_id = e.pid
+                  LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid
+                  LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid 
+                  LEFT JOIN bill_patient_row h ON g.lodid = h.bill_id AND h.bphid = 4 AND a.regpid = h.regpid
+                  LEFT JOIN bill_patient i ON h.bpid = i.bpid
+              WHERE 1=1 AND a.is_pa is true {$addsql}
+               GROUP BY  a.locid, a.order_date, a.sampling_date, b.is_inpatient,
+                    e.name_real, c.name_real, d.name_real,
+                    b.pid, b.regpid, b.no_reg, a.is_valid  ,a.is_finished, gg.lpname, gg.lpid
+              ORDER BY a.order_date DESC";
+
+      //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+      if($param=='regpid' || $param == 'reload') $rs = $base->db->Execute($sql,array($regpid));
+      else $rs = $base->db->Execute($sql,array($pid));
+
+      $data = array();
+      $no = 1;
+      $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+
+      while( !$rs->EOF )
+      {
+        if($sysmex_mode == 't')
+        {
+          $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
+        }
+        
+        if ($rs->fields['is_finished']=='t') {
+          $finish = 't';
+        }else{
+          $finish = 'f';
+        }
+
+         if ($rs->fields['is_valid']=='t') {
+          $status_valid = 't';
+        }else{
+          $status_valid = 'f';
+        }
+
+        $no_order = $rs->fields['type_rawat'].'-LAB#' . $this->get_admit_key($rs->fields['locid']);
+
+        $data[] = array(
+          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish,
+          '',
+          date('F d, Y',strtotime($rs->fields['order_date'])),
+          date('F d, Y',strtotime($rs->fields['sampling_date'])),
+          $rs->fields['regnum'],
+          $no_order,
+          $rs->fields['nama_dokter'],
+          $rs->fields['usercreate'],
+          $rs->fields['param'],
+          $rs->fields['nama_confirm'],
+          ''
+        );
+
+        $rs->moveNext();
+      }
+
+      header('Content-Type: application/json');
+      die(json_encode($data));
+    }
+
+
 
     function _LabData_11juni2020($base)
     {

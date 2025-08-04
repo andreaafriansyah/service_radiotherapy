@@ -429,28 +429,30 @@ Class report_rawat_inap extends report
 				AND count(ga.romid) < 1
 				AND count(ja.kode_trans) < 1";
 
-    $p = New TeraNavbar($base, 'row');
-    $maxnum = $base->kcfg['maxnum'];
-    $p->show_page_num = false; // ngga ada paging
+		if ($is_excel) {
+			$rs = $base->dbQuery($sql);
+			$no = 1; // nomor urut tetap dimulai dari 1 saat Excel
+		} else {
+			$p = New TeraNavbar($base, 'row');
+			$maxnum = $base->kcfg['maxnum'];
+			$p->show_page_num = false;
+			$rs = $p->Execute($sql, $maxnum, $maxnum);
 
-    if ($is_excel) $rs = $base->dbQuery($sql);
-    else $rs = $p->Execute($sql, $maxnum, $maxnum);
+			$page = $this->get_var('row', 0, 'int'); 
+			$offset = $page  * $maxnum; 
+			$no = $offset + 1;
 
-    $l = "";
-    $links = $p->getlinks("all","on");
-    if (count($links) > 0)
-    {
-      for ($y = 0; $y < count($links); $y++) $l .= $links[$y] ."&nbsp;&nbsp;";
-
-      $tpl->assign('PREVNEXT', $l);
-    }
-    else $tpl->assign('PREVNEXT','');
-
+			$l = "";
+			$links = $p->getlinks("all","on");
+			if (count($links) > 0) {
+				for ($y = 0; $y < count($links); $y++) $l .= $links[$y] ."&nbsp;&nbsp;";
+				$tpl->assign('PREVNEXT', $l);
+			} else $tpl->assign('PREVNEXT','');
+		}
+		
 		$tpl->defineDynamicBlock(array('row'));
 
-$page = $this->get_var('row', 0, 'int'); 
-$offset = $page  * $maxnum; 
-$no = $offset + 1;
+
 		while (!$rs->EOF) {
 			if ($rs->fields['ifirm_id'] == '') {
 				$rs->fields['lab_acc_upj_date'] = '';

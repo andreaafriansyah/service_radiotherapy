@@ -168,6 +168,8 @@ class paket extends kasir
 		$sql = "SELECT a.*, b.*, c.*, f.class_name, e.hdrname, d.did ,
 						(CASE WHEN c.bphid IN (10.1,10.2,10.3,10.4) THEN 
 							(SELECT no_urut FROM bill_patient_header WHERE bphid =10)
+						WHEN c.bphid IN (4.1) THEN
+                        				(SELECT no_urut FROM bill_patient_header WHERE bphid =4)
 						WHEN c.bphid IN (14.1,14.2,14.3,14.4) THEN 
 							(SELECT no_urut FROM bill_patient_header WHERE bphid =14)
 						WHEN c.bphid IN (7.1) THEN 
@@ -318,10 +320,12 @@ class paket extends kasir
 						
 						  WHEN a.bphid = 40 THEN
 							  16
-
+		
 						  WHEN a.bphid = 7 AND a.old_regpid IS NOT NULL AND {$cek_kamar_bayi} IN (2,3) THEN -- kamar bayi
 							  7.1
-					   ELSE
+						  WHEN a.bphid = 4 AND x.is_pa IS TRUE THEN
+                          	   			4.1
+						  ELSE
 						  a.bphid
 					   END) AS mybphid,
 					   h.name_real as drname,
@@ -338,6 +342,11 @@ class paket extends kasir
 						LEFT JOIN paket_rawat g ON f.prid = g.prid
 						JOIN bill_patient_header b ON a.bphid = b.bphid
 						LEFT JOIN person h ON a.doctor_id = h.pid
+						LEFT JOIN (
+                        				SELECT a.is_pa, b.lodid FROM 
+                            					laboratory_order_chem a, laboratory_order_chem_detail b
+                            				WHERE a.locid = b.locid
+                        			) x ON x.lodid = a.bill_id AND a.bphid = 4
 						LEFT JOIN or_order e ON a.bill_id = e.ooid AND a.bphid IN (9)
 						LEFT JOIN or_order_dokter c ON a.bill_id = c.oodid AND a.bphid IN (10,11) -- bukan untuk kamat dan alat ok
 						LEFT JOIN ob_order_detail d ON a.bill_id = d.obodid AND a.bphid = 14
@@ -1774,7 +1783,7 @@ class paket extends kasir
 					// end - tindakan
 					
 					// laboratory
-					if($bphid[$row]==4)
+					if($bphid[$row]==4 || $bphid[$row]==4.1)
 					{
 						$newlocid = $base->dbGetOne("select nextval('laboratory_order_chem_locid_seq')");
 					  
@@ -1788,7 +1797,13 @@ class paket extends kasir
 						$rec['order_date']	= $tgl_order[$row];   
 						$rec['tester_id']	= $doctor_id[$row];   
 						$rec['doctor_id']	= $patient_doc; 
-						  
+
+						if($bphid[$row] == 4.1){
+							$rec['is_pa'] = 't';
+						}else{
+							$rec['is_pa'] = 'f';
+						}
+
 						$sql = "select * from laboratory_order_chem where 1=2";
 						$rs  = $base->dbquery($sql);
 						$sql = $base->db->getInsertSql($rs,$rec);

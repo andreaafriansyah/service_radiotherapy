@@ -1,0 +1,8 @@
+ALTER TABLE laboratory_order_chem
+ADD COLUMN is_pa BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE laboratory_order_chem_for_backup
+ADD COLUMN is_pa BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TALBE lab_param_group
+ADD COLUMN is_pa BOOLEAN NOT NULL DEFAULT FALSE;

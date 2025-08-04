@@ -491,7 +491,7 @@ $(document).ready(function ()
                     <a href="" onClick="NewWindow('?mod=print_label_lab&cmd=print_label_lab&regpid={VREGPID}&locid={LOCID}&{SID}','print',800,450,'yes');return false;"><span>Label</span></a>
                         -->
                     <a href="" onClick="NewWindow('sysmex/pdf/{LOCID}.pdf','print',1024,800,'yes');return false;" title="Print Hasil LIS"><img src="images/icon/print[1].gif"></a>
-                    <a style="display:none" href="print.php?mod=laboratory_list_order_search_detail&locid={VNO_REGISTRASI}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;" title="Print Hasil Teramedik"><img src="images/print.gif"></a>
+                    <a style="display:{DISP_PRINTPA}" href="print.php?mod=laboratory_list_order_search_detail&locid={LOCID}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;" title="Print Hasil Teramedik"><img src="images/print.gif"></a> 
                     <a href="?mod=laboratory_list_order_edit_1&locid={VNO_REGISTRASI}&action=edit&{SID}" {ONCLICK} title="Detail Order"><img src="images/icon/note.gif"></a>
                     <a href="" onClick="NewWindow('?mod=print_label_lab&cmd=print_label_lab&regpid={VREGPID}&locid={LOCID}&{SID}','print',800,450,'yes');return false;" title="Print Label"><img src="images/data_medis.gif"></a>
 

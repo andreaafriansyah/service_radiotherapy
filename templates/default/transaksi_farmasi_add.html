@@ -1397,8 +1397,140 @@
     }
   }
 
-  function chkFrom(f)
+    function hitunganakbeda(){
+    var parTot = 0,
+    parTotal = 0,
+    tuslah = 0,
+    pqty = 0,
+    qty_anak_racikan = 0,
+    total = 0,
+    parentId,
+    isi_dosis = 0,
+    dt_satuan_dosis,
+    satuan, satuan_input, satuan_default;
+    var indexArray = {};
+
+    for(var i=0;i<mygrid.getRowsNum();i++)
+    {
+      // set harga satuan untuk racikan
+      if(mygrid.cells2(i,3).getValue()!='')
+      {
+        if(mygrid.cells2(i,13).getValue()=='')
+        {
+          var rID=mygrid.getRowId(i);
+          var idAttr = mygrid.getRowAttribute(rID,"id");
+          parentId = mygrid.getRowAttribute(rID,"title");         
+          pqty = parseFloat(mygrid.cells2(i,4).getValue());
+          tuslah = parseFloat(mygrid.cellById(parentId,7).getValue());
+        }
+
+        var compareId;
+        var rid            = mygrid.getRowId(i);
+        var childId        = mygrid.getRowId(i).split('-');
+
+        if(childId[1].length==2)
+        {
+          compareId = rid.substring(0,7);
+        }
+        else if(childId[1].length==3) // jaga2 kalau2 sampai 100
+        {
+          compareId = rid.substring(0,8);
+        }
+        else
+        {
+          compareId = rid.substring(0,6);
+        }
+
+        if(childId.length==3 && parentId==compareId)
+        {
+          dt_satuan_dosis = mygrid.cellById(rid,21).getValue();
+          satuan_default = mygrid.cellById(rid,22).getValue();
+          satuan_input   = mygrid.cellById(rid,5).getValue();
+
+          if(dt_satuan_dosis!='')
+          {
+            dt_satuan_dosis = eval("(" + dt_satuan_dosis + ")");
+            isi_dosis = parseFloat(dt_satuan_dosis[mygrid.cellById(rid,5).getValue()][0]);
+          }
+          else
+          {
+            isi_dosis = 1;
+          }
+
+          //jika satuan yg dipilih sama dengan satuan default maka, harga header racikan langsung dari penjumlahan subtotal2 anak2 racikan 
+          //yg nantinya dibagi dengan qty header racikannya
+          if(satuan_input == satuan_default)
+          {
+            // parTot += parseFloat(mygrid.cells2(i,8).getValue());
+            qty_anak_racikan = Math.ceil(mygrid.cells2(i,4).getValue() * pqty);
+            mygrid.cells2(i,8).setValue(qty_anak_racikan * mygrid.cells2(i,6).getValue());
+            parTot += parseFloat(qty_anak_racikan * mygrid.cells2(i,6).getValue());
+          }
+          else
+          {
+            //total didapat dari quantity_anakracikan / isi_dosis * quantity_racikannya kemudian dikali harga anak racikan  
+            qty_anak_racikan = Math.ceil( mygrid.cells2(i,4).getValue() / isi_dosis * pqty );
+            mygrid.cells2(i,8).setValue(qty_anak_racikan * mygrid.cells2(i,6).getValue());
+            parTot += parseFloat( qty_anak_racikan * mygrid.cells2(i,6).getValue() );    
+          }
+        }
+        else
+        {
+          parTot = 0;       
+        }
+
+        if(parentId == compareId)
+        {
+          parTotal = (parTot + tuslah);
+          mygrid.cellById(parentId,8).setValue(parTotal);
+
+          if(!isNaN(pqty))
+          {                       
+            pharga = (parTotal-tuslah)/pqty;
+            if(isNaN(pharga))pharga=0;                  
+            mygrid.cellById(parentId,6).setValue(pharga);
+          }     
+        }
+      }
+    }
+  }
+
+  function checkhargaZero()
+  {
+    var result = new Array();
+    var i = 0;
+    mygrid.forEachRow(function(id)
+    {
+      var rID=mygrid.getRowId(i);
+      console.log(mygrid.cells2(i,6).getValue());
+      if (mygrid.cells2(i,6).getValue() == 0 || mygrid.cells2(i,6).getValue() == '' || mygrid.cells2(i,6).getValue() == null || mygrid.cells2(i,6).getValue() == undefined || parseFloat(mygrid.cells2(i,6).getValue()) == 0
+      || isNaN(mygrid.cells2(i,6).getValue())) 
+      {
+          alert("Harga Satuan tidak boleh kosong atau nol.");
+          result[i] = false;
+      }
+      else
+      {
+        result[i] = true;
+      }
+
+      i++;
+    }); 
+
+    return result;  
+  }
+
+  async function chkFrom(f)
   {   
+    await hitunganakbeda();
+     var stageIdn = $("#stageId").val();
+    if(stageIdn ==1)
+    {
+      alert("Proses simpan tidak bisa dilakukan, silahkan klik pada sembarang tempat");
+      document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
+      document.getElementById('bSave').disabled = false;
+      return false;
+    }
 
     if ( document.getElementById('tipe_rawat').value == 'otc' ) {
       var tgl_lahir = document.getElementById('tgl_lahir_otc').value;
@@ -1420,6 +1552,7 @@
     var signaa = checkSigna();
     var dosiss = checkDosis();
     
+    var zeroharga = checkhargaZero();
     mygrid.selectCell(mygrid.getRowsNum()-1,8);
 
     if(document.getElementById('norm').value == '' && (document.getElementById('tipe_rawat').value == 'ip' || document.getElementById('tipe_rawat').value == 'op'))
@@ -1434,8 +1567,16 @@
       document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
       document.getElementById('bSave').disabled = false;
       return true;
-    }
-    else if(!check())
+    }else if(zeroharga.exists(false)){
+      window.setTimeout(function(){
+        mygrid.clearSelection();
+        mygrid.selectCell(mygrid.getRowsNum()-1,4,true,true);
+        mygrid.editCell();
+      });
+      document.getElementById('bSave').value = 'SIMPAN [CTRL+Y]';
+      document.getElementById('bSave').disabled = false;
+      return true;
+    }else if(!check())
     {
       alert("List item masih kosong !");
       window.setTimeout(function(){
@@ -1737,7 +1878,9 @@
           else
           {
             alert('{{Resep telah dihapus}}.');
-            window.location.replace(hasil[2]);
+	    $(document).one('ajaxStop', function () {
+            	window.location.replace(hasil[2]);
+            });
             return true;
           }
         }
@@ -2538,6 +2681,7 @@
       <input type="hidden" name="linknya" id="linknya">
       <input type="hidden" name="patient_otc_bpjs" id="patient_otc_bpjs" value="f"/>
       <input type="hidden" name="formId" id="formId" value="{formId}"/>
+      <input type="hidden" id="stageId" name="stageId" />
 
       <div id="patient-info">
 
@@ -2608,7 +2752,13 @@
               <font id='diagnosa' style="font-size:.8em !important;">{VDIAGNOSA}</font>
             </div>
           </fieldset>               
+	 <fieldset class="egt" style="display:{noneKaryawan}">
+            <div>
+              <label class="float-fix">{{No. Antrian}}</label>
+              <input type="text" name="no_antrian_pendaftaran" id="no_antrian_pendaftaran" value="{vno_antrian_pendaftaran}" />
 
+            </div>
+          </fieldset>
           <fieldset class="hlf">
             <div>
               <label>{Penjamin}</label>
@@ -3160,8 +3310,10 @@ function saveDelEdit() {
         /* update transaksi daily */
         $.post("?mod=resep_pasien&cmd=update_trans_daily_notes&{SID}", { kode:_kode_trans_daily, notes:keterangan_proses, old_kode_brg: _old_kode_brg }, function(x){
           if (x) {
-            window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&{SID}'+addurl);
-          } else {
+         	$(document).one('ajaxStop', function () {
+			window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&{SID}'+addurl);
+        	}); 
+	} else {
             alert('Gagal saat update resep elektronik');
             return false;
           }
@@ -3264,8 +3416,10 @@ function saveDelEdit() {
         $.post("?mod=resep_pasien&cmd=update_trans_daily_notes&{SID}", { kode:_kode_trans_daily, notes:keterangan_proses, kode_brg: _kode_brg, old_kode_brg: _old_kode_brg }, function(x){
           if (x) {
             //window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&{SID}'+addurl);
-            getItemInsertToKeranjang(_kode_brg,_rid,_racik,_parentId,_nama_brg,_vstok,_sat,_harga,_reff_date,_tuslah,_dept,_signa,_signaplus,_dosis,_warning,_mode,_qty,kode,_gltid,_firm_id,_jamin,_kode_trans_daily,_vstok,_harga,_kode_satuan,_harga_prsh,_realid,_gudang,_lama_penggunaan,_satuan_pakai,'change_item');
-          } else {
+             $(document).one('ajaxStop', function () {
+			getItemInsertToKeranjang(_kode_brg,_rid,_racik,_parentId,_nama_brg,_vstok,_sat,_harga,_reff_date,_tuslah,_dept,_signa,_signaplus,_dosis,_warning,_mode,_qty,kode,_gltid,_firm_id,_jamin,_kode_trans_daily,_vstok,_harga,_kode_satuan,_harga_prsh,_realid,_gudang,_lama_penggunaan,_satuan_pakai,'change_item');
+             });
+	  } else {
             alert('Gagal saat update resep elektronik');
             return false;
           }
@@ -3303,7 +3457,9 @@ function hitung_tuslah(rowId)
   var jumlah = mygrid.cells(rowId,4).getValue();
   var satuan = mygrid.cells(rowId,5).getValue();
   var nama = mygrid.cells(rowId,3).getValue();
-  
+  if(nama.indexOf('</i>')!=-1)
+    nama = nama.split('</i>')[1].trim();
+
   var tipe = 1;
   
   if(kode_brg=='') // racikan
@@ -3339,7 +3495,8 @@ function validasi(stage,rowId,cellId,newValue,oldValue)
   var regexp = /[a-zA-z]/;
   var newregex = new RegExp('^[0-9.]+$');
   var ind = cellId;
-  
+  $("#stageId").val(stage);
+
   if(ind == 6) return false;
   
   if(stage == 2) // onChange
@@ -3842,6 +3999,7 @@ function sumRacikanPrice()
     dt_satuan_dosis,
     satuan, satuan_input, satuan_default;
     let hargaRacikan = {};
+    var indexArray = {};
 
   for(var i=0;i<mygrid.getRowsNum();i++)
   {
@@ -3934,9 +4092,11 @@ function sumRacikanPrice()
     }
   }
 
-  for (const idxParent in hargaRacikan) {
+  /*for (const idxParent in hargaRacikan) {
     dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce&{SID}", "rowId="+parentId+"&cellname=harga&newValue="+pharga+'&formId='+document.getElementById('formId').value);
-  }
+  }*/
+  var alldata = JSON.stringify(hargaRacikan);
+  var load = dhtmlxAjax.postSync("?mod=resep_pasien&cmd=updateSessOnce_racikan&{SID}", "cellname=harga&formId="+document.getElementById('formId').value+"&alldata="+encodeURIComponent(alldata));
 }
 
 function abc()
@@ -4223,7 +4383,7 @@ function setup723(cur_qty) {
   $.blockUI({
     message: $('#form_723'),
     onBlock: function() {
-      $(document).bind('keydown', 'esc', function(e){
+      $(document).unbind('keydown').bind('keydown', 'esc', function(e){
         $.unblockUI();
         $('#obat_7_hari').val('');
         $('#obat_23_hari').val('');
@@ -4387,7 +4547,7 @@ function showWaktuMinum(v) {
   $.blockUI({
     message: $('#edit_waktu_minum'),
     onBlock: function() {
-      $(document).bind('keydown', 'esc', function(e){
+      $(document).unbind('keydown').bind('keydown', 'esc', function(e){
         $.unblockUI();
         $('.sp_waktu_minum').removeClass('active');
         $('.lama_penggunaan').val('');
@@ -4557,23 +4717,23 @@ function domo()
 {
   var keyStroke = whatOSthisMachine();
   
-  jQuery(document).bind('keydown', keyStroke+'+7',function (evt){ // ALT+K
+  jQuery(document).unbind('keydown').bind('keydown', keyStroke+'+7',function (evt){ // ALT+K
     chooseDoctor();
   });
   
-  jQuery(document).bind('keyup', keyStroke+'+3',function (evt){ // ALT+X
+  jQuery(document).unbind('keydown').bind('keyup', keyStroke+'+3',function (evt){ // ALT+X
     if(document.getElementById('tipe_rawat').value == 'op') chooseDosis('2');
     else alert('Klik tab OP atau tekan F9 untuk memulai resep rawat jalan');
   });
   
   // jQuery(document).bind('keyup', 'Ctrl+y',function (evt){ //ctrl+y
-  $(window).bind('keyup', 'Ctrl+y',function (evt){ //ctrl+y
+  $(window).unbind('keydown').bind('keyup', 'Ctrl+y',function (evt){ //ctrl+y
     document.getElementById('bSave').value = 'Please wait...';
     document.getElementById('bSave').disabled = true; 
     chkFrom(MWJ_findObj('frm_main'));
   });
   
-  jQuery(document).bind('keydown', keyStroke+'+8',function (evt){ //ALt+z
+  jQuery(document).unbind('keydown').bind('keydown', keyStroke+'+8',function (evt){ //ALt+z
     if(document.getElementById('tipe_rawat').value == 'ip') 
         {
             is_sounded = false;  
@@ -4583,7 +4743,7 @@ function domo()
     else alert('Klik tab IP atau tekan F9 untuk memulai resep rawat inap');
   });
   
-  jQuery(document).bind('keydown', 'f12',function (evt){
+  jQuery(document).unbind('keydown').bind('keydown', 'f12',function (evt){
     if(document.getElementById('tipe_rawat').value == 'ip') chooseTemplate();
     else alert('Tekan F8 untuk pilihan IP');
   });
@@ -4593,7 +4753,7 @@ function domo()
     //else chooseObat(frm_input.kode_brg.value);
   //});
   
-  jQuery(document).bind('keydown', keyStroke+'+4',function (evt){ //f4
+  jQuery(document).unbind('keydown').bind('keydown', keyStroke+'+4',function (evt){ //f4
        var nama = mygrid.cells2(0,3).getValue();
        if(nama!='' && document.getElementById('tipe_rawat').value == 'ip')
        {
@@ -4617,7 +4777,7 @@ function domo()
     {alert('Tekan F8 untuk pilihan IP/OP');}
   });
   
-  jQuery(document).bind('keydown', 'f8',function (evt){   
+  jQuery(document).unbind('keydown').bind('keydown', 'f8',function (evt){   
     if(document.getElementById('tipe_rawat').value=='otc' || document.getElementById('tipe_rawat').value=='op')
     { 
       refreshFormId();
@@ -4629,7 +4789,7 @@ function domo()
     }
   });
   
-  jQuery(document).bind('keydown', 'f9',function (evt){
+  jQuery(document).unbind('keydown').bind('keydown', 'f9',function (evt){
     if(document.getElementById('tipe_rawat').value=='otc' || document.getElementById('tipe_rawat').value=='ip')
     {
       refreshFormId();
@@ -4641,7 +4801,7 @@ function domo()
     }
   });
   
-  jQuery(document).bind('keydown', 'f10',function (evt){    
+  jQuery(document).unbind('keydown').bind('keydown', 'f10',function (evt){    
     if(document.getElementById('tipe_rawat').value=='ip' || document.getElementById('tipe_rawat').value=='op')
     {
       refreshFormId();
@@ -4653,7 +4813,7 @@ function domo()
     }
   }); 
   
-  jQuery(document).bind('keydown', 'f4',function (evt){
+  jQuery(document).unbind('keydown').bind('keydown', 'f4',function (evt){
     if(document.getElementById('tipe_rawat').value=='otc')
     {
       document.getElementById('nama_pasien').focus();
@@ -4669,17 +4829,17 @@ function domo()
   //});
 
   //akim alt
-  jQuery(document).bind('keydown',keyStroke+'+9',function (evt){
+  jQuery(document).unbind('keydown').bind('keydown',keyStroke+'+9',function (evt){
     chooseTemplateResep();
   }); 
     
-  jQuery(document).bind('keydown',keyStroke+'+0',function (evt){
+  jQuery(document).unbind('keydown').bind('keydown',keyStroke+'+0',function (evt){
     if(document.getElementById('tipe_rawat').value == 'otc') chooseKaryawan();
         
     else alert('Tekan F10 untuk pilihan OTC');
   }); 
     
-  jQuery(document).bind('keydown',keyStroke+'+0',function (evt){
+  jQuery(document).unbind('keydown').bind('keydown',keyStroke+'+0',function (evt){
     if(document.getElementById('tipe_rawat').value == 'otc') chooseKaryawan();
     // else if(document.getElementById('tipe_rawat').value == 'ip') return false;
     // else if(document.getElementById('tipe_rawat').value == 'op') return false;
@@ -4687,7 +4847,7 @@ function domo()
   });
   
   // tambah row
-  jQuery(document).unbind().bind('keydown', keyStroke+'+1',function (evt) {
+  jQuery(document).unbind('keydown').bind('keydown', keyStroke+'+1',function (evt) {
     var selectedId=mygrid.getSelectedRowId();
     var rowId=mygrid.getSelectedRowId();
     var rowIndex=mygrid.getRowIndex(rowId);
@@ -4722,7 +4882,7 @@ function domo()
   });
 
   // delete row
-  jQuery(document).bind('keyup', keyStroke+'+2',function (evt) { /* ALT + 2 */
+  jQuery(document).unbind('keyup').bind('keyup', keyStroke+'+2',function (evt) { /* ALT + 2 */
     var selectedId = mygrid.getSelectedRowId();
     var rowIndex = mygrid.getRowIndex(selectedId);
     var rowId = mygrid.getSelectedRowId();
@@ -4833,8 +4993,10 @@ function domo()
             addurl += "&firm_id="+firm_id;
           }
           
-          window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&formId={formId}&{SID}'+addurl);
-        }); 
+	  $(document).one('ajaxStop', function () {
+          	window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&formId={formId}&{SID}'+addurl);
+          });
+	}); 
       }
       else
       {
@@ -4924,8 +5086,10 @@ function domo()
         }
 
         addurl += "&kode_trans_daily="+document.getElementById('kode_trans_daily').value;       
-                
-        window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&formId={formId}&{SID}'+addurl);
+        
+	$(document).one('ajaxStop', function () {	
+        	window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&formId={formId}&{SID}'+addurl);
+      	});
       });
       
     }
@@ -4933,7 +5097,7 @@ function domo()
   });
 
   // ALT+O
-  jQuery(document).bind('keyup', keyStroke+'+5',function (evt){ //Alt+o   
+  jQuery(document).unbind('keyup').bind('keyup', keyStroke+'+5',function (evt){ //Alt+o   
     var selectedId=mygrid.getSelectedRowId();
     if(document.getElementById('tipe_rawat').value == 'otc' && (document.getElementById('nama_pasien').value == ''))
     {
@@ -5036,12 +5200,12 @@ function domo()
     return true;
   });
   
-  jQuery(document).bind('keyup', keyStroke+'+0',function (evt){ //Alt+c
+  jQuery(document).off('keyup', keyStroke + '+0').on('keyup', keyStroke + '+0', function(evt){  
     cancelResep();
     return true;
   });
       
-  jQuery(document).bind('keyup', keyStroke+'+6',function (evt){ //Alt+n
+  jQuery(document).off('keyup', keyStroke + '+6').on('keyup', keyStroke + '+6', function(evt){ //Alt+n
     var args = getArgs();
     mode = (args.mode)?args.mode:args.md;
     tipe = document.getElementById('tipe_rawat').value;
@@ -5064,7 +5228,7 @@ function domo()
     }
   });
 
-  jQuery("#no_telp").bind('keydown', 'tab',function (evt){
+   jQuery("#no_telp").unbind('keyup').bind('keyup', 'tab',function (evt){ 
     var selectedId=mygrid.getSelectedRowId();
     mygrid.selectCell(mygrid.getRowsNum()-1,3,true,true);
     mygrid.editCell();
@@ -5436,8 +5600,10 @@ function domo2()
             }
             
             updateRows();
-            window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&formId={formId}&{SID}'+addurl);
-          }); 
+            $(document).one('ajaxStop', function () {
+		window.location.replace('index.php?mod=resep_pasien&cmd=transaksi_apotek&actInp=deleteSuccess&formId={formId}&{SID}'+addurl);
+            });
+	  }); 
         }
         else
         {
@@ -5762,7 +5928,7 @@ function domo2()
       document.getElementById('nama_pasien').focus();
     });
      
-    jQuery(document).bind('keyup', 'F9',function (evt){
+    jQuery(document).unbind('keyup').bind('keyup', 'F9',function (evt){
       mygrid.clearSelection();
       document.getElementById('nama_pasien').focus();
     });

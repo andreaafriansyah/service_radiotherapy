@@ -1635,6 +1635,9 @@
           die(json_encode(array('success'=>false, 'msg'=>'deleted_temp_data', 'source'=>'ALL')));
         }
 
+				$q_cek_pa = "SELECT COUNT(tsdid) FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab_pa'";
+        $cek_temp_soap_pa = $base->dbGetOne($q_cek_pa);
+
         $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 
         # insert laboratorium
@@ -1643,6 +1646,14 @@
           $base->db->rollBackTrans();
           die(json_encode(array('success'=>false, 'msg'=>'gagal insert lab')));
         }
+
+				if($cek_temp_soap_pa > 0){
+					$ok = $this->_insertOrderLab($base, $regpid, $ifirm_id, 't');
+        	if ( !$ok ){
+          	$base->db->rollBackTrans();
+          	die(json_encode(array('success'=>false, 'msg'=>'gagal insert lab')));
+        	}
+				}
 
         # insert radiologi
         $ok = $this->_insertOrderRad($base, $regpid, $ifirm_id);
@@ -2007,7 +2018,7 @@
     }
 
     // jika ada perubahan di function ini, harus update juga di function sub_apiSaveOrderLab($base)
-    function _insertOrderLab($base, $regpid, $ifirm_id)
+    function _insertOrderLab($base, $regpid, $ifirm_id, $is_pa = 'f')
     {
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
@@ -2021,8 +2032,12 @@
 
       if ( !$regpid ) die('regpid kosong (lab) '.$regpid);
 
-      $q = "SELECT * FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab' AND user_id = $user";
-      $r = $base->dbQuery($q);
+			if($is_pa == 't'){
+				$q = "SELECT * FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab_pa' AND user_id = $user";
+			}else{
+      	$q = "SELECT * FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab' AND user_id = $user";
+      }
+			$r = $base->dbQuery($q);
 
       $cek_jml = $base->dbGetOne("SELECT COUNT(tsdid) FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab' AND user_id = $user");
       //echo $cek_jml;
@@ -2100,6 +2115,9 @@
       $data['status']       = $cito;
       $data['diag_klinik']  = $r->fields['other_notes'];
       $data['order_note']   = $r->fields['notes'];
+      $data['type_conclusion'] = $type_con;
+      $data['finish_note'] = $finish_note;
+			$data['is_pa']        = $is_pa;
       $sql = "SELECT * FROM $table_ins WHERE 1=2"; # perj_lab
       $rs  = $base->db->Execute($sql);
       $sqli[] = $base->db->getInsertSql($rs,$data);
@@ -4425,6 +4443,9 @@
       $citos                  = $this->get_var('citos');
       $diag_klinik            = $this->get_var('diag_klinik');
       $ext_locid              = @intval($this->get_var('ext_locid', ''));
+      $type_con               = $this->get_var('type_con','','txt');
+      $finish_note            = $this->get_var('finish_note','','txt');
+			$is_pa            = $this->get_var('is_pa','f');
 
       if( $lpid_arr == "" )
       {
@@ -4462,6 +4483,9 @@
         $data['hcid']         = $hcid;
         $data['status']       = $cito;
         $data['diag_klinik']  = $diag_klinik;
+        $data['type_conclusion'] = $type_con;
+        $data['finish_note'] = $finish_note;
+				$data['is_pa']			= $is_pa;
 
         if ( !$ext_locid )
           $sqli[] = $base->db->getInsertSql($rs,$data);

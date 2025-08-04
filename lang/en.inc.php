@@ -2793,5 +2793,6 @@ $lang['Pemeriksaan'] = 'Examination';
 $lang['Kelas'] = 'Class';
 $lang['Biaya'] = 'Fee';
 $lang['Rincian Transaksi']='Details treatment Charges';
+$lang['Tagihan Biaya Pasien'] = 'Patient Billing';
 
 ?>

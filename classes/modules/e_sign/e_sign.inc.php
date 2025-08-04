@@ -1773,6 +1773,7 @@
 	function sub_open_signed_document ($base) /*{{{*/
 	{
 		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		 
 		$source = $this->get_var('source', '', 'txt');
 		$reff_id = $this->get_var('reff_id', '', 'int');
 		$regpid = $this->get_var('regpid', '', 'int');
@@ -1788,6 +1789,7 @@
 		$pdf_location_final = $rs->fields['pdf_location_final'];
 
 		$also_check_file_exists = $this->cfg->driver == 'privy' && $rs->fields['signer_status'] == 3 && ($pdf_location_final == '' || !file_exists($base->kcfg['basedir'].$pdf_location_final));
+		
 		if ($this->cfg->driver == 'privy' && $rs->fields['signer_status'] != 3) {
 			$pdf_location_final = $rs->fields['pdf_location_original'];
 		} else if (!$is_latest && $also_check_file_exists) {
@@ -1817,10 +1819,12 @@
 
 		$document = file_get_contents($base->kcfg['basedir'].$pdf_location_final);
 
-		header('Content-Disposition: inline; filename="'.$rs->fields['filename'].'"');
-		header("Content-type:application/pdf");
-		echo $document;
-		die();
+	
+			header('Content-Disposition: inline; filename="'.$rs->fields['filename'].'"');
+			header("Content-type:application/pdf");
+			echo $document;
+			die();
+		
 	} /*}}}*/
 
 	function _handleResponseThenClose ($alert) /*{{{*/
@@ -1862,7 +1866,8 @@
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$rs = $base->db->Execute("SELECT pid, name_real AS nama, esign_name, {$case_person_type} AS person_type FROM person WHERE esign_certified IS TRUE {$addSQL}
 			UNION ALL
-			SELECT pid, name_real AS nama, esign_name, 'patient' AS person_type FROM esign_relations WHERE esign_certified IS TRUE {$addSQLRelations}", $paramSQL);
+			SELECT pid, name_real || ' [Keluarga Pasien]' AS nama, esign_name, 'patient' AS person_type FROM esign_relations WHERE esign_certified IS TRUE {$addSQLRelations}", $paramSQL);
+
 		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
 		if (!$rs) {
@@ -2218,11 +2223,11 @@
         exit;
     } /*}}}*/
 
-		function sub_apiCheckStatusDocument ($base) /*{{{*/
+		function sub_apiCheckStatusDocument ($base, $source ='', $reff_id = '', $from ='' ) /*{{{*/
 		{
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-			$source = $this->get_var('source', '', 'txt');
-			$reff_id = $this->get_var('reff_id', '', 'int');
+			$source = ($source) ? $source : $this->get_var('source', '', 'txt');
+			$reff_id = ($reff_id) ? $reff_id : $this->get_var('reff_id', '', 'int');
 			$base->db->beginTrans();
 
 			if (empty($reff_id)) {
@@ -2295,14 +2300,16 @@
 				$base->db->commitTrans();
 			}
 
-			echo json_encode(array(
-				'success' => (bool) $ok,
-				'message' => $ok ? 'Ok' : 'Error',
-				'data' => array(
-					'signer_status_done' => $signer_status_done,
-				),
-			));
-			die();
+			if($from == ''){
+				echo json_encode(array(
+					'success' => (bool) $ok,
+					'message' => $ok ? 'Ok' : 'Error',
+					'data' => array(
+						'signer_status_done' => $signer_status_done,
+					),
+				));
+				die();
+			}
 
 		} /*}}}*/
 
@@ -2484,12 +2491,31 @@
 
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
-				$path = 'sysmex/pdf/'.$reff_id.'.pdf';
-				if (!file_exists($dir.$path)) {
-					$ok = false;
-				} else {
-					copy($dir.$path, $dir.$filename);
-					$ok = file_exists($dir.$filename);
+				$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid =" .$reff_id);
+
+				if($is_pa == 't'){
+					$complete_url = $base->kcfg['url']."print.php?mod=laboratory_list_order_search_detail_nh&locid=".$reff_id;
+
+					$data_pdf = array(
+                	                        'filename'  => $dir.$filename,
+        	                                'url'  => $complete_url,
+	                                );	
+
+                        	        loadClass('pdf_utility');
+                                	$pdf_utility = new pdf_utility;
+                                	$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
+
+                                	$ok = $res['response']['status'] == 'success';
+				}else{
+					$path = 'sysmex/pdf/'.$reff_id.'.pdf';
+					if (!file_exists($dir.$path)) {
+					
+					
+						$ok = false;
+					} else {
+						copy($dir.$path, $dir.$filename);
+						$ok = file_exists($dir.$filename);
+					}
 				}
 			} else {
 				if ($source == 'radiologi') {
@@ -2525,7 +2551,7 @@
 		$regpid = $this->get_var('regpid', '', 'int');
 		$pid = $this->get_var('pid', '', 'int');
 		$ok = true;
-
+		
 		if (empty($reff_id)) {
 			die('Error: empty reff_id!');
 		}
@@ -2557,6 +2583,13 @@
 			'create_id' => $this->S['userdata']->pid,
 			'create_time' => 'now()',
 		);
+
+		if($source == 'radiologi' || $source == 'laboratorium'){
+			$autosign = 1;
+		}else{
+			$autosign = 0;
+		}
+
 
 		$rs = $base->dbQuery("SELECT * FROM esign_document WHERE source = '{$source}' AND reff_id = {$reff_id}");
 
@@ -2621,22 +2654,23 @@
 					'data' => $coordinate,
 					'user_id' => $signature['signer_name'],
 					'qr_position' => $qr_position,
+					'autosign' => $autosign
 				);
 			} else {
 				$ok = false;
 			}
-		}
-
-		if ($ok) {
-			loadClass('esign');
-			$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
-			$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
-			if ($upload_result['status'] != 'ok') {
-				die('Gagal Mengirim Dokumen ke Provider! ["'.$upload_result['msg'].'"]');
+					
+			if ($ok) {
+				loadClass('esign');
+				
+				$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
+				$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
+				if ($upload_result['status'] != 'ok') {	
+					die('Gagal Mengirim Dokumen ke Provider!');
+				}	
 			}
-		}
 
-		$rs = $base->dbQuery("SELECT * FROM esign_document_signer WHERE 1=2");
+			$rs = $base->dbQuery("SELECT * FROM esign_document_signer WHERE 1=2");
 		$i = 0;
 		foreach ($data_signer as $signature) {
 			if (!$ok) break;
@@ -2675,6 +2709,8 @@
 			'message' => $ok ? 'Ok' : 'Error',
 		));
 		die();
+		}
+		
 	} /*}}}*/
 
     function sub_redirect_register_user_relation($base)

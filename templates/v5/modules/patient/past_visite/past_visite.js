@@ -201,7 +201,7 @@ var pastVisite = {
 
 	      		tpl2 = $.parseHTML(tplBtnBtlPatient.innerHTML.trim());
 	      		tpl2 = $(tpl2).attr({'data-regnum':regnum, 'data-pid':row[0]});
-	      		tpl2 = $(tpl2).attr({'href':'index.php?mod=patient_bill_status&kembali=yes&cmd=update&rawat_jalan='+rajal+'&regpid='+regpid+'&pid='+row[0]+'&regnum='+regnum});
+	      		tpl2 = $(tpl2).attr({'href':'index.php?mod=patient_bill_status&kembali=yes&cmd=update&rawat_jalan='+rajal+'&regpid='+regpid+'&pid='+row[0]+'&regnum='+regnum+'&act=btlKeluarKhusus'});
 	      		tpl2 = $(tpl2).attr({'onclick':'NewWindow(this.href);return false;'});
 	      		tpl2 = $(tpl2).attr({'title':'Batal Keluar'});
 

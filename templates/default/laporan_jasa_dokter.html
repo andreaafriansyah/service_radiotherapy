@@ -23,25 +23,28 @@
 </script>
 
 <style>
-    .select2-container{
+    .select2-container {
         width: 100% !important;
     }
-    form fieldset div span{
-        padding: 0px 0 ;
-        margin:0px 0 ;
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
     }
-    
-    .select2-container--default .select2-selection--single{
+
+    .select2-container--default .select2-selection--single {
         padding-left: 5px !important;
     }
-    .select2-results{
+
+    .select2-results {
         font-size: 80%;
     }
 </style>
 
 <div class="general-container">
-      
-    <form name="frm" action="?mod=rekap_ap_dokter&cmd=laporan_jasa_dokter&act=cari" method="post" style="{DISPFORM}" class="forms">
+
+    <form name="frm" action="?mod=rekap_ap_dokter&cmd=laporan_jasa_dokter&act=cari" method="post" style="{DISPFORM}"
+        class="forms">
         <header>{TITLE}</header>
         <div class="padding-10 form-bg">
             <fieldset class="fot">
@@ -61,7 +64,7 @@
                     {CMBDOKTER}
                 </div>
             </fieldset>
-            <fieldset class="sxt">
+            <fieldset class="nin">
                 <div>
                     <label>Status AP</label>
                     {CMBSTATUS}
@@ -93,8 +96,11 @@
             </fieldset>
         </div>
         <footer>
-            <div class="left"><input class="btn btn-default" name="view" type="button" value="Ekspor Ke Excel" onclick="frm.action = '?mod=rekap_ap_dokter_nomenu&cmd=laporan_jasa_dokter&act=cari&xls=yes'; frm.submit();"></div>
-            <input class="btn btn-primary" name="view" type="submit" value="Cari" onclick="frm.action = '?mod=rekap_ap_dokter&cmd=laporan_jasa_dokter&act=cari';">
+            <div class="left"><input class="btn btn-default" name="view" type="button" value="Ekspor Ke Excel"
+                    onclick="frm.action = '?mod=rekap_ap_dokter_nomenu&cmd=laporan_jasa_dokter&act=cari&xls=yes'; frm.submit();">
+            </div>
+            <input class="btn btn-primary" name="view" type="submit" value="Cari"
+                onclick="frm.action = '?mod=rekap_ap_dokter&cmd=laporan_jasa_dokter&act=cari';">
         </footer>
     </form>
 
@@ -102,26 +108,26 @@
     <table width="100%" class="typ1 strp">
         <div class="header">{TITLE} {periode}</div>
         <thead class="multi-header">
-    	<tr>
-        	<th rowspan="2">Dokter</th>
-        	<th rowspan="2">No Reg</th>
-        	<th rowspan="2">No RM</th>
-        	<th rowspan="2">Pasien</th>
-		<th rowspan="2">Jaminan Pasien</th>
-        	<th rowspan="2">Tgl Bill</th>
-        	<th rowspan="2">No Bill</th>
-        	<th rowspan="2">Total Bill</th>
-        	<th rowspan="2">Gross</th>
-        	<th rowspan="2">Jasa DR</th>
-        	<th colspan="2">AP Dokter</th>
-        	<th colspan="2">AP Dokter Payment</th>
-       	</tr>
-    	<tr>
-    	  <th>Invoiced</th>
-    	  <th>Not Invoiced</th>
-    	  <th>Paid</th>
-    	  <th>Not Paid</th>
-        </tr>
+            <tr>
+                <th rowspan="2">Dokter</th>
+                <th rowspan="2">No Reg</th>
+                <th rowspan="2">No RM</th>
+                <th rowspan="2">Pasien</th>
+                <th rowspan="2">Jaminan Pasien</th>
+                <th rowspan="2">Tgl Bill</th>
+                <th rowspan="2">No Bill</th>
+                <th rowspan="2">Total Bill</th>
+                <th rowspan="2">Gross</th>
+                <th rowspan="2">Jasa DR</th>
+                <th colspan="2">AP Dokter</th>
+                <th colspan="2">AP Dokter Payment</th>
+            </tr>
+            <tr>
+                <th>Invoiced</th>
+                <th>Not Invoiced</th>
+                <th>Paid</th>
+                <th>Not Paid</th>
+            </tr>
         </thead>
         <tbody>
         <!-- BEGIN DYNAMIC BLOCK: row -->   
@@ -144,17 +150,17 @@
         {TOTPERDOKTER}
         <!-- END DYNAMIC BLOCK: row --> 
         </tbody>
-        <tfoot>    
-    	<tr class="green">
-    	  <td colspan="7" align="right"><strong>TOTAL</strong></td>
-    	  <td align="right"><strong>{TBiaya}</strong></td>
-    	  <td align="right"><strong>{Tgross}</strong></td>
-    	  <td align="right"><strong>{Tjasa}</strong></td>
-    	  <td align="right"><strong>{Tinvoice}</strong></td>
-          <td align="right"><strong>{Tnotinvoice}</strong></td>
-    	  <td align="right"><strong>{Tpaid}</strong></td>
-          <td align="right"><strong>{Tnotpaid}</strong></td>
-        </tr>
+        <tfoot>
+            <tr class="green">
+                <td colspan="7" align="right"><strong>TOTAL</strong></td>
+                <td align="right"><strong>{TBiaya}</strong></td>
+                <td align="right"><strong>{Tgross}</strong></td>
+                <td align="right"><strong>{Tjasa}</strong></td>
+                <td align="right"><strong>{Tinvoice}</strong></td>
+                <td align="right"><strong>{Tnotinvoice}</strong></td>
+                <td align="right"><strong>{Tpaid}</strong></td>
+                <td align="right"><strong>{Tnotpaid}</strong></td>
+            </tr>
         </tfoot>
     </table>
 

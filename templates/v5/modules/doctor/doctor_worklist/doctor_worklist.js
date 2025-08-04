@@ -426,6 +426,7 @@ var DoctorWorklist = {
 			"columns": [
 				{defaultContent:''}, // ID Plasma
 				{defaultContent:''}, // No Antrian
+				{defaultContent:''}, // Single Queue
 				{defaultContent:''}, // No Urut
 				{defaultContent:''}, // Record #
 				{defaultContent:''}, // Name
@@ -474,14 +475,18 @@ var DoctorWorklist = {
 	      {
 	      	targets: [2],
 	      	className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+				},
+	      {
+	      	targets: [3],
+	      	className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 					visible: (USE_NOMOR_ANTRIAN != 't'),
 				},
 				{
-					targets: [9],
+					targets: [10],
 					visible: false,
 				},
 				{
-					targets: [10],
+					targets: [11],
 					visible: false,
 	      	className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 					render: function (data, type, row, meta) {
@@ -494,9 +499,9 @@ var DoctorWorklist = {
 					},
 				},
 				{
-					targets: [5],
+					targets: [6],
 					render: function( data, type, row, meta ) {
-						var spl 		= row[12].split('|');
+						var spl 		= row[13].split('|');
 	      		var regpid 	= spl[0];
 	      		var pid 		= spl[1];
 	      		var regnum 	= spl[2];
@@ -504,7 +509,7 @@ var DoctorWorklist = {
 						if (is_prioritas == 't') data = `<font color="red">[Prioritas]</font><br>${data}`;
 	      		if(regpid=='NULL' || regpid=='') return data;
 	      		else {
-							var patient_status = row[11];
+							var patient_status = row[12];
 							if (['Engaged', 'Completed'].includes(patient_status) || USE_KONSEP_BLOCKING_ENCOUNTER != 't') {
 								return '<a href="index5.php#m/patient/patient_notes/?pid='+pid+'&regpid='+regpid+'&regnum='+regnum+'&tab=tabSOAP" title="View Soap" rel="tooltip">' +data+ '</a>';
 							} else {
@@ -514,7 +519,7 @@ var DoctorWorklist = {
 					} /*end render*/
 				},
 	      {
-	      	targets: [10],
+	      	targets: [11],
 	      	className: "text-left", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 	      	render: function( data, type, row, meta ) {
 	      		var spl = data.split('|');
@@ -535,11 +540,11 @@ var DoctorWorklist = {
 	      	} // end render
 	      },
 	      {
-	      	targets: [11],
+	      	targets: [12],
 	      	render: function( data, type, row, meta ) {
 	      		var cls = 'default';
 	      		if ( data == 'Waiting' ){
-	      			if(row[7] == 'Perjanjian - On-call'){
+	      			if(row[8] == 'Perjanjian - On-call'){
 	      				data = 'Perjanjian';
 		      			cls = 'danger';
 	      			}else{
@@ -566,7 +571,7 @@ var DoctorWorklist = {
 	      	} // end render
 	      },
 	      {
-	      	targets: [12],
+	      	targets: [13],
 	      	className: "text-left", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 	      	render: function( data, type, row, meta ) {
 	      		var spl = data.split('|');
@@ -586,20 +591,23 @@ var DoctorWorklist = {
 	      	} // end render
 	      },
 	      {
-	      	targets: [13],
+	      	targets: [14],
 	      	render: function( data, type, row, meta ) {
-	      		var spl 		= row[12].split('|');
+	      		var spl 		= row[13].split('|');
 	      		var regpid 	= spl[0];
 	      		var pid 		= spl[1];
 	      		// var no 			= ('000' + row[1]).slice(-3);
-	      		var no 			= row[1];
+
+	      		var no 			= row[3];
+	      		var single_antrian = row[2];
 	      		var check 	= true;
-	      		var status 	= row[11];
-	      		var plid 	= row[14];
-	      		var suara_poli 	= row[15];
-	      		var dsid 	= row[16];
-	      		var is_spesialis 	= row[17];
-	      		var asal_regis 	= row[8];
+	      		var status 	= row[12];
+	      		var plid 	= row[15];
+	      		var suara_poli 	= row[16];
+	      		var dsid 	= row[17];
+	      		var is_spesialis 	= row[18];
+	      		var asal_regis 	= row[9];
+
 	      		var tpl;
 			
 						if(asal_regis !== 'Perjanjian - On-call'){
@@ -608,12 +616,8 @@ var DoctorWorklist = {
 								var strt = $.parseHTML(tplBtnStartEnc.innerHTML.trim());
 								var hld = $.parseHTML(tplBtnHoldPatient.innerHTML.trim());
 
-								/*if(pid == 363844){
-    		          alert(suara_poli);
-		            }*/
 
-								
-								$(call).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':no, 'data-plid':plid, 'data-suara-poli':suara_poli, 'data-spesialis':is_spesialis, 'data-dsid':dsid}),
+								$(call).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':single_antrian, 'data-plid':plid, 'data-suara-poli':suara_poli, 'data-spesialis':is_spesialis, 'data-dsid':dsid}),
 								$(strt).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':no});
 								$(hld).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':no});
 
@@ -623,7 +627,7 @@ var DoctorWorklist = {
 		      			tpl = $(tpl).attr({'data-regpid':regpid, 'data-pid':pid});
 
 		      			var call = $.parseHTML(tplBtnCallPatient.innerHTML.trim());
-		      			$(call).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':no, 'data-plid':plid, 'data-suara-poli':suara_poli, 'data-spesialis':is_spesialis, 'data-dsid':dsid}),
+		      			$(call).attr({'data-regpid':regpid, 'data-pid':pid, 'data-num':single_antrian, 'data-plid':plid, 'data-suara-poli':suara_poli, 'data-spesialis':is_spesialis, 'data-dsid':dsid}),
 
 		      			tpl = call[0].outerHTML + ' &nbsp; ' + tpl[0].outerHTML;
 		      		} else if ( status == 'Completed' ) {
@@ -1800,7 +1804,7 @@ function createPlasmaOrder(regpid, plid) {
   })
 
   plasmaOrders[regpid] = setTimeout(() => {
-    alert('Proses pemanggilan gagal, tidak ditemukan TV plasma antrian yang aktif saat ini, Atau Jadwal Dokter belum di set.');
+    console.error('Proses pemanggilan gagal, tidak ditemukan TV plasma antrian yang aktif saat ini, Atau Jadwal Dokter belum di set.');
 
     setOffEvent()
   }, 3000)

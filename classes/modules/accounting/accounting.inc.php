@@ -1209,6 +1209,10 @@ class accounting extends modules
 	$yes ='no';
 	}
 
+    $note_ar = '';
+    if($rs->fields['gttid'] == 63)
+	$note_ar = $base->dbGetOne("SELECT mynote FROM gl_ap_ar WHERE gaaid = ". $rs->fields['reff_id']);
+
     $duedate = explode('-',$this->get_var('duedate'));
     $duedate = $duedate[2].'-'.$duedate[1].'-'.$duedate[0];
     loadclass('dateparse');
@@ -1225,7 +1229,7 @@ class accounting extends modules
       'DDATE'      => $dp->dbtstamp2string($rs->fields['trans_date']),
       'CRATE'      => $rs->fields['curr_rate'],
       'EDATE'      => $dp->dbtstamp2stringlong($rs->fields['create_time']),
-      'DESC'       => $rs->fields['description'],
+      'DESC'       => $rs->fields['description'] . '#' . $note_ar . ' ',
       'DTYPE'      => $rs->fields['typename'],
       'AJO'        => $rs->fields['jocode'],
       'ACC'        => $rs->fields['dcccode'].' '.$rs->fields['dccname'],
@@ -1725,7 +1729,7 @@ class accounting extends modules
 
   function sub_list_manual_journal($base)/*{{{*/
   {
-    // if($this->S['userdata']->pid==1)$base->db->debug = true;
+     // if($this->S['userdata']->pid==1)$base->db->debug = true;
     set_time_limit(0);
     loadclass('dateparse');
     $dp = new dateparse;
@@ -9077,6 +9081,10 @@ where xa.pengid  = xb.pengid
 	      $ifirm_names .= "<b>".$get_name.' - '.$base->dbgetone("SELECT other_text FROM gl_transdetail where gltdid='".$rst->fields['gltdid']."'")."</b>";    
           }
 
+	  $note_ar = '';
+    	  if($rst->fields['gttid'] == 63)
+          	$note_ar = ' #' . $base->dbGetOne("SELECT invoice_num FROM gl_ap_ar WHERE gaaid = ". $rst->fields['reff_id']);
+ 
 
           if ($is_excel != 1)
           {
@@ -9097,7 +9105,7 @@ where xa.pengid  = xb.pengid
             'DVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['debet']),false,0),
             'CVAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $this->format_money($base,($rst->fields['credit']),false,0),
             'VAL' 		=> $this->get_var('is_detail') == 't' ? 0 : $a.$this->format_money($base,$sdval,false,0).$b,          
-            'DESC' 		=> $rst->fields['detailnote'].$adddesc,
+            'DESC' 		=> $rst->fields['detailnote'].$note_ar.$adddesc,
             'DOCTOR'  	=> $doctor,
             'INFO'  	=> $infos,
             'BY' 		=> $by,
@@ -9137,7 +9145,7 @@ where xa.pengid  = xb.pengid
             'DVAL'     => $this->get_var('is_detail') == 't' ? 0 : number_format($rst->fields['debet'], 0, ',', ''),
             'CVAL'     => $this->get_var('is_detail') == 't' ? 0 : number_format($rst->fields['credit'], 0, ',', ''),
             'VAL'     => $this->get_var('is_detail') == 't' ? 0 : $a.number_format($sdval, 0, ',', '').$b,          
-            'DESC' 		=> ($is_csv != 1) ? $rst->fields['detailnote'].$adddesc : str_replace('"',"'",$rst->fields['detailnote'].$adddesc),
+            'DESC' 		=> ($is_csv != 1) ? $rst->fields['detailnote'].$note_ar.$adddesc : str_replace('"',"'",$rst->fields['detailnote'].$note_ar.$adddesc),
             'DOCTOR'  	=> $doctor,
             'INFO'  	=> ($is_csv != 1) ? $infos : str_replace('"',"'",$infos),
             'BY' 		=> $by,
@@ -23159,7 +23167,7 @@ function ubah(tipe)
 	  //New with aging, adopsi dari uob (5995)
   function sub_laporan_piutang_perusahaan($base) /*{{{*/  
   {
-    if($this->S['userdata']->pid==1) $base->db->debug = true;
+  //  if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23510,9 +23518,9 @@ function ubah(tipe)
         //$sisa = $rs->fields['tot_tagihan'] - $rs->fields['byr_pasien'] - $rs->fields['byr_penjamin'];
         $sisa = $rs->fields['saldo'];
         
-       if (strtolower($rs->fields['ket_inv']) != 'belum') {
+      // if (trim(strtolower($inv_sudah)) == 'all' || strtolower($rs->fields['ket_inv']) != 'belum') {
 			 	$saldo_akhir += $sisa;
-       } 
+      // } 
 
         $up0 = $up1 = $up2 = $up3 = $up4 = '';
         $up  = ($rs->fields['up']=='00:00:00' )? 0 : trim($rs->fields['up'], 'days'); 
@@ -25584,7 +25592,17 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $tpl = $base->_get_tpl('posting_jurnal_perday.html');
     $tpl->defineDynamicBlock('row');
 
-    $sql = "SELECT DATE(trans_date) as tgl_jurnal, COUNT(gltid) as jml FROM gl_trans WHERE gttid NOT IN (1,5,6,28,34,52,51,53,54,55,56,67) AND is_posted IS NOT TRUE GROUP BY DATE(trans_date) ORDER BY DATE(trans_date) ASC";
+    $sql = "SELECT TO_CHAR(DATE_TRUNC('month', a.trans_date), 'YYYY-MM') AS tgl_jurnal, 
+			COUNT(a.gltid) AS jml
+			FROM 
+			gl_trans a 
+			JOIN gl_transdetail b ON a.gltid = b.gltid
+			WHERE 
+			a.gttid NOT IN (52,55,56,5) AND a.is_posted IS NOT TRUE
+			GROUP BY 
+			TO_CHAR(DATE_TRUNC('month', a.trans_date), 'YYYY-MM')
+			ORDER BY 
+			TO_CHAR(DATE_TRUNC('month', a.trans_date), 'YYYY-MM') ASC";
     $rs = $base->dbQuery($sql);
 
     while(!$rs->EOF){

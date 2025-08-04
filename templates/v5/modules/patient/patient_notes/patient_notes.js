@@ -2330,6 +2330,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     $(document).off('click', '#inputOrder').on('click', '#inputOrder', function(){
 
       var listLab       = $('#labSelectedProcedures tbody tr');
+      var listLabPa     = $('#lab_paSelectedProcedures tbody tr');
       var listRad       = $('#radSelectedProcedures tbody tr');
       var listRdt       = $('#rdtSelectedProcedures tbody tr');
       var listProcedure = $('#procedureSelectedProcedures tbody tr');
@@ -2345,6 +2346,39 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
         $.bigBox({
           title : "Dokter Laboratorium Belum dipilih",
           content : "Silahkan pilih dokter pemeriksa sebelum melanjutkan proses",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+
+        return false;
+      }
+
+      if ( !$('#lab_pa_tester_id').val() && $(listLabPa).length > 0 ) {
+        $.bigBox({
+          title : "Dokter Laboratorium Belum dipilih",
+          content : "Silahkan pilih dokter pemeriksa sebelum melanjutkan proses",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+
+        return false;
+      }
+
+       if ( !$('#lab_pa_diagnosa_klinik').val() && $(listLabPa).length > 0 ) {
+        $.bigBox({
+          title : "Diagnosa Klinik Kosong",
+          content : "Silahkan isi diagnosa klinik sebelum melanjutkan proses",
+          color : "#E43C3A",
+          icon : "fa fa-warning shake animated"
+        });
+
+        return false;
+      }
+
+      if ( !$('#lab_pa_catatan_klinik').val() && $(listLabPa).length > 0 ) {
+        $.bigBox({
+          title : "Catatan Klinik Kosong",
+          content : "Silahkan isi catatan klinik sebelum melanjutkan proses",
           color : "#E43C3A",
           icon : "fa fa-warning shake animated"
         });
@@ -2676,6 +2710,125 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
               console.log(d.msg); 
             }, 'json');
           }
+
+	  /* LOOP LABORATORI PA =============================  */
+          if ( listLabPa.length > 0 ) {
+            var labTxt      = '# Lab Pa: \n';
+            var dk_lab      = $('#lab_pa_diagnosa_klinik').val();
+            var nk_lab      = $('#lab_pa_catatan_klinik').val();
+            var lab_tester  = $('#lab_pa_tester_id').val();
+
+            var lab_ids     = [];
+            var lab_citos   = {};
+            var lab_qtys    = {};
+            var lab_namas   = {};
+            var lab_tsdids  = {};
+            var lab_ppids  = {};
+
+            /*if ( dk_lab )
+              labTxt += 'Diagnosa Klinis : ' + dk_lab + '\n';*/
+
+            /* perj_lab */
+            var cek_perj_lab = $('#cek_perj_lab_pa').is(':checked');
+            var tgl_perj_lab = $('#tgl_perj_lab_pa').val();
+            if ( cek_perj_lab ) {
+              if ( tgl_perj_lab == '' ) {
+                $.bigBox({
+                  title : "Tanggal Order Perjanjian Lab Belum diisi",
+                  content : "Silakan mengisi tanggal perjanjian order lab",
+                  color : "#E43C3A",
+                  icon : "fa fa-warning shake animated"
+                });
+
+                return false;
+              } else {
+                PatientNotes.saveTempdata('planning', 'LAB_PERJ', tgl_perj_lab);
+              }
+            } else {
+              var data = {
+                cmd: 'deleteTempDataSoap',
+                regpid: REGPID,
+                pid: PID, //cegah_salah
+                tipe: 'LAB_PERJ',
+                JWT: _JWT,
+                checksum: checksum
+              };
+
+              $.ajax({
+                url       : _PATH + '/modules/patient/patient_notes/',
+                data      : data,
+                dataType  : 'JSON',
+                success   : function (d)
+                {
+                  if ( d.success )
+                  {
+                    if ( d.success ) {
+                      $('#checksum').text(d.checksum);
+                    }
+                  }
+                }
+              });
+            }
+	
+	    $(listLabPa).each(function(){
+              var name  = $(this).find('td:first').html().trim();
+              var qty   = $(this).find('input[id=qty]').val();
+              var cito  = $(this).find('input[id=cito]').is(':checked');
+              var id    = $(this).find('input[id=dataId]').val();
+              var tsdid    = $(this).find('input[id=tsdid]').val();
+              var ppid    = $(this).find('input[id=ppid]').val();
+              var xname = name.split(' : ');
+              labTxt += xname + '\n';
+
+              lab_ids.push(id);
+              lab_qtys[id]    = qty;
+              lab_namas[id]   = name;
+              lab_citos[id]   = cito;
+              lab_tsdids[id]  = tsdid;
+              lab_ppids[id]  = ppid;
+            });
+
+            /* save ke temp table */
+            var checksum = $('#checksum').val();
+            var data = {
+              cmd: 'saveTempDataSoapArray',
+              regpid: REGPID,
+              tipe: 'lab_pa',
+              id: lab_ids,
+              qty: lab_qtys,
+              text: lab_namas,
+              cito: lab_citos,
+              tsdid: lab_tsdids,
+              ppid: lab_ppids,
+              diag: dk_lab,
+              notes: nk_lab,
+              doc_id: lab_tester,
+              checksum: checksum,
+              is_pa: 't'
+            };
+            $.get(_PATH + '/modules/patient/patient_notes', data, function(d){
+              if ( d.success ) {
+                $('#checksum').text(d.checksum);
+              }
+            }, 'json');
+
+            dataTxt += labTxt;
+          } else { /* jika tidak ada data, hapus data di temp_soap_data untuk tipe ini */
+            var data = {
+              cmd: 'deleteTempDataSoap',
+              regpid: REGPID,
+              tipe: 'lab_pa',
+              JWT: _JWT,
+              checksum: checksum
+            };
+            $.get(_PATH + '/modules/patient/patient_notes', data, function(d){
+              if ( d.success ) {
+                $('#checksum').text(d.checksum);
+              }
+              console.log(d.msg);
+            }, 'json');
+          }
+
 
 /* LOOP RADIOLOGI ============================= */
           if ( listRad.length > 0 ) {
@@ -3203,7 +3356,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
 
 /* LOOP penunjang_lainnya =============================================== */
           $('table[id$=SelectedProcedures]').each(function(){
-            if($(this)[0].id!='labSelectedProcedures' && $(this)[0].id!='radSelectedProcedures' && $(this)[0].id!='hemoSelectedProcedures' && $(this)[0].id!='rehabSelectedProcedures' && $(this)[0].id!='giziSelectedProcedures' && $(this)[0].id!='procedureSelectedProcedures' && $(this)[0].id!='equipmentSelectedProcedures' && $(this)[0].id!=null)
+            if($(this)[0].id!='labSelectedProcedures' && $(this)[0].id!='lab_paSelectedProcedures' && $(this)[0].id!='radSelectedProcedures' && $(this)[0].id!='hemoSelectedProcedures' && $(this)[0].id!='rehabSelectedProcedures' && $(this)[0].id!='giziSelectedProcedures' && $(this)[0].id!='procedureSelectedProcedures' && $(this)[0].id!='equipmentSelectedProcedures' && $(this)[0].id!=null)
             {
               var str = $(this)[0].id;
               var res = str.replace("SelectedProcedures", "");

@@ -239,6 +239,164 @@
 
         function sub_apiGetDocs (&$base) /*{{{*/
         {
+            $pid    = @intval($this->get_var('pid'));
+            $regpid = @intval($this->get_var('regpid'));
+            $regnum = $this->get_var('regnum');
+            $provider = @intval($this->get_var('provider',0));
+
+             // B : add cv 05102020
+            $addCond='';
+            if($this->S['userdata']->pid!=1){
+                // $user_dept = implode(',', $this->S['userdata']->dept);
+                $user_dept = implode(',', array_map(function($dept) {
+                                    return "'" . $dept . "'";
+                                }, $this->S['userdata']->dept));;
+								$asmid_askep = $base->dbGetOne("SELECT string_agg(asmid::TEXT, ',') FROM appsubmodule a WHERE amid = 34");
+								$asmid_perm = $this->S['userdata']->permission[34] ?: [];
+								$asmid_group = [];
+								foreach((array) $this->S['userdata']->group_permission as $key => $val) {
+									foreach((array) $val as $vval) {
+										if (in_array($vval, explode(',', $asmid_askep))) $asmid_group[] = $vval;
+									}
+								}
+								$asmid = array_merge($asmid_perm, $asmid_group);
+								$asmidlist = implode(',', $asmid);
+                if(!$asmidlist) $asmidlist = 0;
+								$addCond .= " AND b.asmid IN ($asmidlist) ";
+                if($user_dept) {
+                    $user_dept = $user_dept;
+                }else{
+                    $user_dept = '';
+                }
+                $sql = "SELECT x.apgid,x.apgname,x.apg_detail
+                        from (
+                            SELECT a.apgid, a.apgname, a.apg_detail, did_element->>'did' as did
+                            FROM askep_provider_group a 
+                            CROSS JOIN LATERAL jsonb_array_elements(a.did_detail) as did_element
+                            WHERE a.is_active IS TRUE 
+                            AND did_element->>'did' IN (".$user_dept.")
+                            ORDER BY a.apgname
+                        ) x
+                        group by x.apgid,x.apgname,x.apg_detail";
+            }else{
+                $sql = "SELECT x.apgid,x.apgname,x.apg_detail
+                        from (
+                            SELECT a.apgid, a.apgname, a.apg_detail, did_element->>'did' as did
+                            FROM askep_provider_group a 
+                            CROSS JOIN LATERAL jsonb_array_elements(a.did_detail) as did_element
+                            WHERE a.is_active IS TRUE 
+                            ORDER BY a.apgname
+                        ) x
+                        group by x.apgid,x.apgname,x.apg_detail";
+            }
+            // E : add cv 05102020
+            //$this->myprint_r($this->S['userdata']);
+            //$this->myprint_r($this->S['userdata']->group_permission);
+
+            //new qry by cv 280421
+            // $sql = "SELECT a.apgid, a.apgname, a.apg_detail FROM askep_provider_group a WHERE a.is_active IS TRUE ORDER BY a.apgname";
+
+            // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
+            $base->dbsetMode(ADODB_FETCH_ASSOC);
+
+            $rs = $base->db->Execute($sql);
+            // $this->myprint_r($rs);
+            // die();
+            $no = 1;
+						$listcode_arr = [];
+            while (!$rs->EOF)
+            {
+                $apg_detail = unserialize($rs->fields['apg_detail']);
+
+                if (is_array($apg_detail)) {
+                    foreach($apg_detail as $k => $v){
+                        $v = explode('^^^', $v); // asmid = $v[0], listcode = $v[1]
+                        $listcode_arr[$v[1]] = array_unique(array_merge((array) $listcode_arr[$v[1]], array($rs->fields['apgname'])));
+                    }
+                }
+
+                $rs->MoveNext();
+            }
+
+            $listcode_list = implode("','", array_keys($listcode_arr));
+
+            // SQL yang digabung hasil per alid
+            $sql = "
+            SELECT 
+                a.alid,
+                STRING_AGG(a.asmid::text, '|') AS asmid_list,
+                STRING_AGG(b.description, ' | ') AS nama_provider_list,
+                MAX(c.listcode) AS listcode,
+                MAX(c.listname) AS listname,
+                MAX(d.nama_kategori) AS nama_kategori,
+                MAX(c.urutan) AS urutan,
+                MAX(
+                    CASE 
+                        WHEN c.is_upload = 't' THEN c.link_upload
+                        WHEN c.is_scan = 't' THEN c.link_scan
+                        ELSE c.link_askep 
+                    END
+                ) AS link,
+                MAX(c.is_scan::int)::boolean AS is_scan,
+                MAX(c.is_old_templates::int)::boolean AS is_old_templates,
+                MAX(
+                    CASE 
+                        WHEN c.is_scan = 't' THEN 'Upload / Scan' 
+                        WHEN c.is_form_builder = 't' THEN 'Form' 
+                        ELSE 'System' 
+                    END
+                ) AS jenis_askep,
+                MAX(e.total) AS use_count
+            FROM askep_provider_module a
+            INNER JOIN appsubmodule b 
+                ON a.asmid = b.asmid {$addCond}
+            INNER JOIN askep_list c 
+                ON a.alid = c.alid
+            INNER JOIN askep_kategori d 
+                ON d.akid = c.akid
+            LEFT JOIN (
+                SELECT alid, regpid, COUNT(1) as total 
+                FROM askep_data_list
+                WHERE regpid = '$regpid'
+                GROUP BY alid, regpid
+            ) e 
+                ON e.alid = c.alid
+            WHERE 
+                c.is_active = 't' 
+                AND b.amid = 34  
+                AND c.listcode NOT IN ('TAB-PAKR','TAB-PAMR') 
+                AND a.listcode IN ('$listcode_list')
+            GROUP BY a.alid
+            ";
+
+            $apm = $base->dbQuery($sql);
+            $data = [];
+
+            while (!$apm->EOF) {
+                $listcode = $apm->fields['listcode'];
+                $data[] = array(
+                    $apm->fields['alid'].'|'.$pid.'|'.$regnum.'|'.$regpid.'|'.$apm->fields['is_scan'].'|'.$apm->fields['is_old_templates'].'|'.$apm->fields['link'],
+                    $listcode,
+                    $apm->fields['listname'],
+                    '',
+                    $apm->fields['nama_kategori'],
+                    $apm->fields['jenis_askep'],
+                    $apm->fields['nama_provider_list'],
+                    implode('<br>', $listcode_arr[$listcode]),
+                    '',
+                    implode(' | ', $listcode_arr[$listcode]),
+                    $apm->fields['urutan'],
+                    $apm->fields['use_count'],
+                );
+                $apm->moveNext();
+            }
+
+            header('Content-Type: application/json');
+            die(json_encode($data));
+        } /*}}}*/
+
+        function sub_apiGetDocs_hide_sementara (&$base) /*{{{*/
+        {
             // if($this->S['userdata']->pid==1) $base->db->debug=true;
             $pid    = @intval($this->get_var('pid'));
             $regpid = @intval($this->get_var('regpid'));
@@ -3212,7 +3370,8 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
           $user_data[] = array(
             'data' => $coordinate,
             'user_id' => $signer['signer_name'],
-          );
+	    'autosign' => 0,
+	  );
         } else {
           $ok = false;
         }

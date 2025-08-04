@@ -34,7 +34,8 @@
   	}
 
     function sub_apiGetTplPrint($base) {
-      $filename = $this->get_var('filename');
+      
+	    $filename = $this->get_var('filename');
 
       $tpl      = $base->_get_tpl('/modules/patient/print/'.$filename.'.html');
 
@@ -1106,6 +1107,7 @@
         'PID'                             => $pid,
         'DISPKELUHANUTAMA'                => ($from=='nurse_worklist') ? '' : 'display:none;', 
         'CBDOK_LAB'                       => $CBDOK_LAB,
+        'CBDOK_LAB_PA'                    => $CBDOK_LAB_PA,
         'CBDOK_RAD'                       => $CBDOK_RAD,
         'CBDOK_RDT'                       => $CBDOK_RDT,
         'CBDOK_TDK'                       => $CBDOK_TDK,
@@ -1368,7 +1370,7 @@
                     ORDER BY d.periode_start DESC LIMIT 1) as tarif
             FROM lab_paramgroup a
               INNER JOIN laboratory_param b ON b.lpgid = a.lpgid
-            WHERE b.is_active IS TRUE AND b.is_test IS TRUE AND (LOWER(a.lpgrname) LIKE '$param' OR LOWER(b.lpname) LIKE '$param') $addsql
+            WHERE b.is_active IS TRUE AND a.is_pa IS NOT TRUE AND b.is_test IS TRUE AND (LOWER(a.lpgrname) LIKE '$param' OR LOWER(b.lpname) LIKE '$param') $addsql
             ORDER BY COALESCE(a.lpgrname,'Undefined') || ' : ' || b.lpname";
       // $q = "SELECT x.id, x.value FROM ($q) x WHERE COALESCE(x.tarif,0) > 0 ORDER BY x.value";
        $q = "SELECT x.id, (CASE WHEN x.tarif > 0  THEN x.value ELSE x.value || ' (BELUM ADA TARIF)' END) AS value FROM ($q) x WHERE 1=1 --COALESCE(x.tarif,0) > 0 
@@ -1388,6 +1390,54 @@
       else //versi lama
       {
         foreach ($data as $k=>$v) 
+        {
+          echo $v['value'] . '|' . $v['id'] . "\n";
+        }
+        exit;
+      }
+
+    }
+
+    function sub_apiGetParamLabPa($base)
+    {
+      # $base->db->debug = true;
+      # validate_token();
+      $param = '%' . strtolower($this->get_var('param')) . '%';
+      if ($param == '%%') $param = '%' . $this->get_var('q') . '%';
+
+      $regpid   = @intval($this->get_var('regpid'));
+      //  $hcid     = $this->get_patient_hcid($base, $regpid);
+      $hcid     = $this->get_patient_default_hcid($base, $regpid);
+      $fgid     = $this->get_patient_fgid($base, $regpid);
+      $periode  = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+
+      $q = "SELECT b.lpid as id, COALESCE(a.lpgrname,'Undefined') || ' : ' || b.lpname as value
+                  ,(SELECT d.tarif
+                    FROM laboratory_tarif d
+                    WHERE d.lpid = b.lpid AND d.periode_start <= '$periode' AND d.is_active IS TRUE AND d.hcid = $hcid AND d.fgid = $fgid
+                    ORDER BY d.periode_start DESC LIMIT 1) as tarif
+            FROM lab_paramgroup a
+              INNER JOIN laboratory_param b ON b.lpgid = a.lpgid
+            WHERE b.is_active IS TRUE AND b.is_test IS TRUE AND (LOWER(a.lpgrname) LIKE '$param' OR LOWER(b.lpname) LIKE '$param') AND a.is_pa is true
+            ORDER BY COALESCE(a.lpgrname,'Undefined') || ' : ' || b.lpname";
+      // $q = "SELECT x.id, x.value FROM ($q) x WHERE COALESCE(x.tarif,0) > 0 ORDER BY x.value";
+       $q = "SELECT x.id, (CASE WHEN x.tarif > 0  THEN x.value ELSE x.value || ' (BELUM ADA TARIF)' END) AS value FROM ($q) x WHERE 1=1 --COALESCE(x.tarif,0) > 0
+            ORDER BY x.value";
+      $r = $base->db->Execute($q);
+
+      $data = array();
+
+      while( !$r->EOF )
+      {
+        $data[] = $r->fields;
+        $r->moveNext();
+      }
+
+      if ($this->get_var('q') == '')
+        die(json_encode($data));
+      else //versi lama
+      {
+        foreach ($data as $k=>$v)
         {
           echo $v['value'] . '|' . $v['id'] . "\n";
         }

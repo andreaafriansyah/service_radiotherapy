@@ -121,11 +121,12 @@ class Keuangan extends Modules
 							$base->getLang('Neraca Saldo')		=> '?mod=accounting_report&getrep=trial_balance&cmd=mainpage&' . MYSID,
 	            $base->getLang('Laba / Rugi')	=> array('ap.png', array(
 								$base->getLang('Laporan Laba Rugi')     => '?mod=accounting_report&getrep=income_statement&cmd=mainpage&' . MYSID,
-				    		$base->getLang('Laporan Laba Rugi (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_rekap_baru&cmd=mainpage&' . MYSID,
-				    		$base->getLang('Laporan Laba Rugi Detail (Format Sentra Medika)')     => '?mod=accounting_report&getrep=rugi_laba_baru&cmd=mainpage&' . MYSID,
-	              $base->getLang('Laporan Laba Rugi Daily (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_daily&cmd=mainpage&' . MYSID,
+				    		//$base->getLang('Laporan Laba Rugi (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_rekap_baru&cmd=mainpage&' . MYSID,
+				    		$base->getLang('Laporan Laba Rugi Detail (Sentra)')     => '?mod=accounting_report&getrep=rugi_laba_baru&cmd=mainpage&' . MYSID,
+	              /*$base->getLang('Laporan Laba Rugi Daily (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_daily&cmd=mainpage&' . MYSID,
 	              $base->getLang('Laporan Laba Rugi Daily Detail (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_daily_detail&cmd=mainpage&' . MYSID,
-	            )),
+		      */
+		    )),
 							$base->getLang('Neraca')	=> array('ap.png', array(
 								$base->getLang('Laporan Neraca Standard')		=> '?mod=accounting_report&getrep=balance_sheet_m&cmd=mainpage&' . MYSID,
 							 	$base->getLang('Laporan Neraca Summary')     => '?mod=accounting_report&getrep=bs_baru&cmd=mainpage&' . MYSID,

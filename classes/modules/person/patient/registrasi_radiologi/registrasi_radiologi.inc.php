@@ -827,6 +827,7 @@ if ($rsid_arr !=""){
 		$record['addr_zip_bebas'] 	= $this->get_var('addr_zip'); //add isal - 11 november 2020
     $record['fgid']   = $this->get_var('fgid',1); //add isal - 11 november 2020
     $record['is_prioritas']   	= $this->get_var('is_prioritas', 'f');
+		$record['no_antrian_pendaftaran'] = $this->get_var('no_antrian_pendaftaran', '', 'txt');
 		
         //var_dump($this->get_var('mobile_nr_bebas').' '.$this->get_var('ph_code_bebas').' '.$this->get_var('ph_nr_bebas'));
         //die('stop dulu');

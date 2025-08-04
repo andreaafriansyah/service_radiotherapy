@@ -63,7 +63,7 @@ class ant_awal extends Modules
         WHERE kt.akid = $akid
         ORDER BY t.atid";*/
 
-    $sql = "SELECT a.akid, b.atid, b.sub_atname, b.atname, MIN(c.aktid) as aktid
+    $sql = "SELECT a.akid, b.atid, b.sub_atname, b.atname, MIN(c.aktid) as aktid, b.kode
             FROM ant_kios a
             LEFT JOIN ant_tombol b on b.akid = a.akid
             LEFT JOIN ant_kiostombol c on c.atid = b.atid
@@ -92,8 +92,8 @@ class ant_awal extends Modules
         
         $tpl->assignDynamic('row', array(
         'no'        => $no,
-        'aktid'       => $rs->fields['aktid'],
-        'atname'    => $rs->fields['atname'],
+        'atid'       => $rs->fields['atid'],
+        'atname'    => $rs->fields['atname'] . ' - ' . $rs->fields['kode'],
         // 'sub_antrian'  => $rs->fields['sub_atname'],
         'sub_antrian' => $sub_atname,
         ));
@@ -115,9 +115,9 @@ class ant_awal extends Modules
   function sub_act_klik($base)/*{{{*/
   {
     //$base->db->debug = true;
-    $aktid  = $this->get_var('aktid');
+    $atid  = $this->get_var('atid');
     $dtJSON = array();
-    if($aktid==""){
+    if($atid==""){
       $dtJSON[] = array('status'=>0);
       die(json_encode($dtJSON));
     }
@@ -125,7 +125,7 @@ class ant_awal extends Modules
     $base->db->beginTrans();
     $time = date("Y-m-d H:i:s");
     
-    $kode = $base->dbGetOne("SELECT kode FROM ant_klik_kiostombol WHERE aktid=$aktid LIMIT 1");
+    //$kode = $base->dbGetOne("SELECT kode FROM ant_klik_kiostombol WHERE aktid=$aktid LIMIT 1");
     
     $sqllok = "SELECT * FROM global_setup x 
            WHERE x.setup_name = 'antrian_awal_related' 
@@ -136,7 +136,7 @@ class ant_awal extends Modules
           FROM ant_kiostombol kt 
             INNER JOIN ant_kios k ON (kt.akid=k.akid) 
             INNER JOIN ant_tombol t ON (kt.atid=t.atid) 
-          where kt.aktid = ".$aktid;
+          where kt.atid = ".$atid;
     $rsc = $base->dbQuery($sqlc);
     
     $jumlah = $base->dbGetOne("SELECT MAX(x.count) 
@@ -157,10 +157,10 @@ class ant_awal extends Modules
     $record['kode_booking_jkn']   = $kode_booking; //inpo mang opan, walk in dibuat juga tetep ngisi kode_booking
     //E: buat_mobile_jkn
 
-    $record['aktid']      = $aktid;
+    $record['aktid']      = $rsc->fields['aktid'];
     $record['akid']       = $rsc->fields['akid'];
     $record['akname']     = $rsc->fields['akname'];
-    $record['atid']       = $rsc->fields['atid'];
+    $record['atid']       = $atid;
     $record['atname']     = $rsc->fields['atname'];
     $record['create_time']= $time;
     $record['count']      = $jumlahnya;
@@ -824,18 +824,24 @@ class ant_awal extends Modules
 
   function sub_print_antrian($base)/*{{{*/
   {
-    $tpl = $base->_get_tpl('print_antrian.html');
+	 //$base->db->debug = true; 
+	 $tpl = $base->_get_tpl('print_antrian.html');
     $tanggal = date('d-M-Y H:i:s');
     $hasil = $this->get_var('hasil');
     $hasil = explode(':',$hasil);
-    
+
+		$hasil[1] = str_pad(trim($hasil[1]), 3, '0', STR_PAD_LEFT);
+
     $sql = "SELECT kode FROM ant_tombol WHERE UPPER(atname)=UPPER('".trim($hasil[0])."')";
-        $kode = $base->dbGetOne($sql);
+		$kode = $base->dbGetOne($sql);
+
     //die($sql);
     $tpl->assign(array(
-    'ANTRIAN' => $kode.''.$hasil[1],
-    'PRS' => $hasil[0],
+    'ANTRIAN' => $hasil[2].''.$hasil[1],
+   // 'PRS' => $hasil[0],
+		'PRS' => $nama_antrian . ' [' . $hasil[2] . ']',
     'JAM' => $tanggal,
+		'URL_QRCODE' => $base->kcfg['url'].'/qrcode.php?data='.$kode.''.$hasil[1],
     ));
     $this->tpl = $tpl;
   }/*}}}*/
@@ -1002,10 +1008,23 @@ class ant_awal extends Modules
   function sub_ant_plasma($base)/*{{{*/
   {
     // $tpl = $base->_get_tpl('ant_setting_plasma_socket.html');
-    $tpl = $base->_get_tpl('ant_setting_plasma_socket_new.html');
-    $tpl->defineDynamicBlock(array('row', 'row2'));
+
     $from = $this->get_var("from");
     $atid = $this->get_var("atid");
+
+    if (!is_array($atid)) {
+    	$atidArr = explode(',', (string)$atid);
+    } 
+
+    $allowed = [69, 68, 67, 66];
+
+    if (array_intersect($atidArr, $allowed)) {
+      $tpl = $base->_get_tpl('ant_setting_plasma_poli_potrait.html');
+    } else {
+      $tpl = $base->_get_tpl('ant_setting_plasma_socket_new.html');
+    }
+
+    $tpl->defineDynamicBlock(array('row', 'row2')); 
 
     if($from=='kasir')
     {
@@ -1023,6 +1042,8 @@ class ant_awal extends Modules
     $pvideo   = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'plasma_video' ");
     $vidlink  = $base->dbGetOne("SELECT data FROM show_antrian_plasma WHERE tipe = 4 AND show is true");
     $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
+    if($this->S['userdata']->pid == 1)
+	    $ipnodejs = 'http://192.168.115.6:3000';
 
     $tpl->assign(array(
       'RSNAME'    => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'"),
@@ -1605,63 +1626,14 @@ class ant_awal extends Modules
     $atid = implode(',', $atid);
     $from = $this->get_var('from');
 
-    /*$addsql = "";
-    if($atid!=-1) $addsql .= " AND atid IN ($atid) ";
-    $addsql .= ($from=='kasir') ? " AND is_kasir = 't'" : (($from=='farmasi') ? " AND is_farmasi = 't'" : " AND is_kasir = 'f' AND is_farmasi = 'f'");
-
-    $sql = "SELECT * FROM ant_tombol WHERE 1=1 $addsql ORDER BY atid";
-    $rs = $base->dbQuery($sql);
-    if($rs->EOF)
-    {
-      $tpl->assign('row','');
-      $tpl->assign('rowx','');
-    }
-    else
-    {
-      $no = 1;
-      while(!$rs->EOF)
-      {
-          $sqlx = $this->_query_current_daftar($base, $rs->fields['atid'],$plasmoid);
-        $curr = $base->dbQuery($sqlx);
-        if($curr->EOF){ 
-          $vcr = "0";
-          $vdis_snr = 'none';
-          $vcurrcount = 0;
-        }else{ 
-          $vcr = $curr->fields['kode'].$curr->fields['count'];
-          $vdis_snr = '';
-          $vcurrcount = $curr->fields['count'];
-        }
-        $tpl->assignDynamic('row', array(
-        'VNO'   => $no,
-        'NM_TOMBOL' => 'Pasien '.$rs->fields['atname'],
-        'VKODE'   => $rs->fields['kode'],
-        'atid'    => $rs->fields['atid'],
-        'akktid' => $curr->fields['akktid'],
-        'SID'   => MYSID,
-        'VCNR'    => $vcr, 
-        'vdis_snr'  => $vdis_snr,
-        'warna'   => $rs->fields['warna'],
-        'VCOUNT'  => $vcurrcount,
-        ));
-        $tpl->parseConcatDynamic('row');
-        
-        $tpl->assignDynamic('rowx', array(
-        'atid'    => $rs->fields['atid'],
-        ));
-        $tpl->parseConcatDynamic('rowx');
-        
-        $no++;
-        $rs->moveNext();
-      }
-    }*/
     switch ($plasmoid) {
-    case 1: $tplasmo = "satu"; break;
-    case 2: $tplasmo = "dua"; break;
-    case 3: $tplasmo = "tiga"; break;
-    case 4: $tplasmo = "empat"; break;
-    case 5: $tplasmo = "lima"; break;
+	case 1: $tplasmo = "satu"; break;
+   	case 2: $tplasmo = "dua"; break;
+    	case 3: $tplasmo = "tiga"; break;
+    	case 4: $tplasmo = "empat"; break;
+    	case 5: $tplasmo = "lima"; break;
     }
+
     $tpl->assign(array(
     'atid' => $atid,
     'SID'  => MYSID,
@@ -1825,7 +1797,7 @@ class ant_awal extends Modules
     'SID'   => MYSID,
     'rnr_limit' => $vcr,
     'VFROM'=> $from,
-    'ipnodejs' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'")
+    'ipnodejs' => ($this->S['userdata']->pid == 1) ? 'http://192.168.115.6:3000'  : $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'")
     ));
     
     if($atid!=-1) $addsql .= " AND a.atid IN ($atid) ";

@@ -473,14 +473,37 @@ function _reload(){
 		}
 
  var pasienTipe = $("#pasien_tipe:checked").val();
-    if(pasienTipe == 'perusahaan') {
-    if($('#firm_txt').val().trim() == '') {
-      alert('Nama Perusahaan harus diisi!');
-      $('#firm_txt').focus().css({'background-color': 'wheat'});
-      return false;
+    var rujukan = $("#rujukan").val();
+
+    if (pasienTipe == 'perusahaan') {
+      if ($('#firm_txt').val().trim() == '') {
+        alert('Nama Perusahaan harus diisi!');
+        $('#firm_txt').focus().css({'background-color': 'wheat'});
+        return false;
+      }
     }
-  }
-	
+
+    if (rujukan == '2') {
+      if ($('#id_perujuk_luar').val() == null || $('#id_perujuk_luar').val().trim() == '') {
+        alert('Referensi detail harus diisi untuk rujukan luar RS!');
+        $('#id_perujuk_luar').focus().next('.select2-container').find('.select2-selection').css({'background-color': 'wheat'});
+        return false;
+      }
+
+      if ($("#alm_luar").is(":visible")) {
+        if ($('#nama_luar').val().trim() == '') {
+          alert('Nama Institusi harus diisi untuk rujukan luar RS!');
+          $('#nama_luar').focus().css({'background-color': 'wheat'});
+          return false;
+        }
+
+        if ($('#individu_perujuk').val() == null || $('#individu_perujuk').val().trim() == '') {
+          alert('Nama Dokter harus diisi untuk rujukan luar RS!');
+          $('#individu_perujuk').next('.select2-container').find('.select2-selection').css({'background-color': 'wheat'}).focus();
+          return false;
+        }
+      }
+    }	
 
 
 		//B: mobile_jknv2_new	

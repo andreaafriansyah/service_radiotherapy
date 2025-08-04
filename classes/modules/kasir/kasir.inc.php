@@ -333,6 +333,7 @@ class kasir extends modules
 												$base->getLang('Laporan Penerimaan Kas') => '?mod=kasir_laporan&cmd=laporan_penerimaan_kas&' . MYSID,
 												$base->getLang('Laporan Tagihan Pasien Masih Dirawat') => '?mod=report_rawat_inap_kasir&cmd=laporan_tagihan_pasien_dirawat&' . MYSID,
 												$base->getLang('Rekap Pendapatan Harian Kasir') => '?mod=kasir_laporan&cmd=rekap_pendapatan_kasir&' . MYSID,
+												$base->getLang('Laporan Backdate') => '?mod=kasir_laporan&cmd=lap_backdate&' . MYSID,
                     )), 
                     $base->getLang('Laporan Hasil Cetak') => array('ap.png', array(
                         $base->getLang('Laporan Cetak Kwitansi')=>'?mod=kasir_controller&cmd=laporan_print_kwitansi&' . MYSID,
@@ -2406,12 +2407,12 @@ class kasir extends modules
                          $no  = 1;
                          $tglp = "";
              while (!$rs_pay->EOF) {
-				     if ($this->S['userdata']->pid == 1) {
+				     //if ($this->S['userdata']->pid == 1) {
 						$tglp = '<a href="index.php?mod=kasir_controller_popup&cmd=edit_tanggal_authentifikasi&act=akses_edit&autgid=89&regpid='.$regpid.'&pid='.$pid.'&bpid='.$rs->fields['bpid'].'&bpayid='.$rs_pay->fields['bpayid'].'&' . MYSID .'"
 						onClick="popFullScreen(this.href); return false;">'.$d->dbtstamp2string($rs_pay->fields['pay_date'])." ".date('H:i:s',strtotime($rs_pay->fields['pay_date'])).' <br>[ Tgl Payment ]<br>';
-					 }else{
+					 /*}else{
 						$tglp = $d->dbtstamp2string($rs_pay->fields['pay_date']) . ' '.date('H:i:s',strtotime($rs_pay->fields['pay_date']));
-					 }
+						}*/
                      $rs_pay->moveNext();
              }
  
@@ -2645,7 +2646,7 @@ class kasir extends modules
 			}
 if ($this->S['userdata']->pid == 1) {
     $href = "<td align='center'>{VNKWI}<br>
-        <a href='#' onClick=\"NewWindow('?mod=kasir_controller_popup&cmd=edit_tanggal_authentifikasi&act=akses_edit&autgid=28&regpid={REGPID}&pid={PID}&bpid={BPID}&{SID}','popup_auth_laboratory',700,500,'yes');return false;\">{VTGLK}</a><br>{VTGLP}</td>";
+        {VTGLK}<br>{VTGLP}</td>";
 } else {
 	$href = "<td align='center'>" . $rs->fields['bpid'] . "<br>" . $tgl . "<br>" .$tglp. "</td>";
 }
@@ -2709,7 +2710,7 @@ if ($this->S['userdata']->pid == 1) {
 
 	function sub_edit_tanggal_authentifikasi($base)
 	{
-		    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		        //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$regpid = $this->get_var('regpid');
 			$doAuth = $this->get_var('doAuth');
 			$bpid=@intval($this->get_var('bpid'));
@@ -2721,8 +2722,10 @@ if ($this->S['userdata']->pid == 1) {
 			$is_family = $this->get_var('is_family');
 			$act = $this->get_var('act');
 			$autgid = $this->get_var("autgid");
+			$notes = $this->get_var('merge_note');
 			$tpl = $base->_get_tpl('edit_tanggal_otorisasi.html');
-			$sql = "select  login_name , pid from web_users where pid = 1";
+			$pid_user = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname ='user_backdate'");
+			$sql = "select  login_name , pid from web_users where pid IN ($pid_user)";
 			$rs  = $base->dbQuery($sql);
 			$autid = $this->get_var("autid",0);
 			$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
@@ -2739,7 +2742,7 @@ if ($this->S['userdata']->pid == 1) {
 			} 
 			if($act=='backdate_registrasi'){
 				die("<script language='javascript'>
-				   window.location.replace('?mod=backdate_registrasi&cmd=backdate_registrasi&real=edit&regpid=".$regpid."&bpid=".$bpid."&bpayid=".$bpayid."&".MYSID."');
+				   window.location.replace('?mod=backdate_registrasi&cmd=backdate_registrasi&real=edit&regpid=".$regpid."&bpid=".$bpid."&bpayid=".$bpayid."&merge_note=".$notes."&".MYSID."');
 				</script>");
 		  }
 		}else{
@@ -2763,13 +2766,15 @@ if ($this->S['userdata']->pid == 1) {
 
 	function sub_backdate_registrasi ($base)/*{{{*/
    {
-	 //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
      $tpl = $base->_get_tpl('one_var.html');
      $noreg = $this->get_var('noreg');
      $tgl1 = $this->get_var('tgl1');
      $bphid = $this->get_var('bphid');
      $bpayid = $this->get_var('bpayid');
      $bpid = $this->get_var('bpid');
+	 $notes = $this->get_var('merge_note');
+
  
      if (($this->get_var('real') != 'edit') && ($this->get_var('real') != 'act_edit'))
      {
@@ -2941,9 +2946,16 @@ if ($this->S['userdata']->pid == 1) {
        <td class="label" width="30%">Status Bill</td>
        <td>'.$status.' </td>
      </tr>
- 
+	<tr>
+       <td class="label" width="30%" name="merge_note" id="merge_note">Alasan Backdate</td>
+       <td><input type="text" name="merge_note" id="merge_note" size="40" value="'.$notes.'"></td>
+     </tr>
      <tr>
        <td class="label" width="30%">Tanggal Registrasi</td>
+       <td>'.$rs->fields['tanggal'].' </td>
+     </tr>
+	      <tr>
+       <td class="label" width="30%">Alasan Backdate</td>
        <td>'.$rs->fields['tanggal'].' </td>
      </tr>
      <tr style="display:none">
@@ -3015,6 +3027,7 @@ if ($this->S['userdata']->pid == 1) {
        $ubahpulang = $this->get_var('ubahpulang');
        $ubahbill = $this->get_var('ubahbill');
        $ubahpay = $this->get_var('ubahpay');
+	   	$notes = $this->get_var('merge_note');
  
        $sql = "SELECT to_char(b.reg_date,'DD-MM-YYYY') AS tanggal,b.no_reg,b.reg_date, b.discharge_date
            ,(CASE WHEN (SELECT MAX(coalesce(f.bpid,0)) FROM bill_patient_row f WHERE f.regpid=b.regpid) <> 0 THEN 'Sudah' ELSE 'Belum' END) AS sudah_bill
@@ -3027,6 +3040,9 @@ if ($this->S['userdata']->pid == 1) {
            WHERE b.regpid=$regpid";
  
        $rs = $base->dbquery($sql);
+
+		$old_discharge_date = $rs->fields['discharge_date'];
+
        if ($rs->EOF) die("DATA ERROR: Data billing tidak ditemukan");
        $sqlu = array();
  
@@ -3068,6 +3084,10 @@ if ($this->S['userdata']->pid == 1) {
              $sqlu[] = "UPDATE gl_trans SET trans_date = '$tgl_pulang' WHERE gttid = 3 AND reff_id IN ({$rs_bpr->fields['bprid_discharge_date']})";
              $sqlu[] = "UPDATE gl_transdetail SET trans_date = '$tgl_pulang' WHERE gttid = 3 AND reff_id IN ({$rs_bpr->fields['bprid_discharge_date']})";
          }
+		 //Insert log untuk perubahan discharge_date (tipe 5)
+        if ($ubahpulang == 'yes') {
+			$sqlu[] = "INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe,notes) VALUES ($regpid,$bpid,$bpayid,'".$old_discharge_date."','".$tgl_pulang."','now()','".$this->S['userdata']->pid."',5,'".$notes."')";
+		}
        }
        //
        //disini karena bill_patient_ro di atas otomatis jurnal balik
@@ -3114,7 +3134,7 @@ if ($this->S['userdata']->pid == 1) {
                          $tipe_backdate = 2;
                  }
  
-                 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpayid,'".$rsu->fields['bill_date']."','".$tgl_bill."','now()','".$this->S['userdata']->pid."',$tipe_backdate)");
+                 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe,notes) VALUES ($regpid,$bpid,$bpayid,'".$rsu->fields['bill_date']."','".$tgl_bill."','now()','".$this->S['userdata']->pid."',$tipe_backdate,'".$notes."')");
          //}
        }
        //
@@ -3162,7 +3182,7 @@ if ($this->S['userdata']->pid == 1) {
 
          foreach ($bpayids as $bpyid) {
 		 $rsu = $base->dbQuery("SELECT pay_date FROM bill_patient_payment where pay_type NOT IN (5,9,8) AND bpid =$bpid AND bpayid IN ($bpyid)");
-		 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',2)");
+		 $ok = $base->dbQuery("INSERT INTO laporan_backdate_billing (regpid,bpid,bpayid,date_before,date_after,create_time,create_id,tipe,notes) VALUES ($regpid,$bpid,$bpyid,'".$rsu->fields['pay_date']."','".$tgl_pay."','now()','".$this->S['userdata']->pid."',3,'".$notes."')");
         }
         //}
 
@@ -19611,7 +19631,15 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               END AS disc_type");
     
     $addsql = "";
-    $addsql .= ($disc_type != '') ? " AND a.bill_type = '".$disc_type."'" : "";
+    
+	if($disc_type == 'd'){
+		$addsql .= " AND a.bill_type = '" . $disc_type . "' AND bb.type_name IS NOT NULL";
+    }else if($disc_type == 'x'){
+		$addsql .= " AND a.bill_type = 'd' AND bb.type_name IS NULL";
+    }else if($disc_type == 'f' || $disc_type == 's'){
+		$addsql .=  " AND a.bill_type = '" . $disc_type . "'";
+    }
+
     $addsql .= ($doctor_id != '') ? " AND a.doctor_id = ".$doctor_id."" : "";
 	$addsql .= ($pid != '') ? " AND b.pid = ".$pid."" : "";
 	$addsql .= ($noreg != '') ? " AND b.no_reg = '".$noreg."'" : "";
@@ -19629,14 +19657,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               CASE WHEN a.bill_type='d' THEN 'Discount'
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
-              END AS disc_type
-							, bb.type_name
+              END AS disc_type, bb.type_name, d.disc_notes, a.bill_type, f.name_real as create_name
             FROM bill_patient_row a
-									LEFT JOIN person e ON a.doctor_id=e.pid 
-								, regpatient b
-									LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
-									LEFT JOIN firm_type bb ON ba.ftid = bb.ftid
-								, person c, bill_patient d
+			LEFT JOIN person e ON a.doctor_id=e.pid
+			LEFT JOIN person f ON a.create_id = f.pid 
+			, regpatient b
+			LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
+			LEFT JOIN firm_type bb ON ba.ftid = bb.ftid
+			,person c, bill_patient d
             WHERE a.regpid=b.regpid AND b.pid=c.pid AND a.bpid=d.bpid AND a.bill_type <> 'n'  AND a.discount > 0
               AND DATE(d.bill_date) BETWEEN '".$dates['start']."' AND '".$dates['end']."' ".$addsql."
             ORDER BY bpid, regpid";
@@ -19651,9 +19679,19 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     $totbayar = 0; 
     while(!$rs->EOF)
     {
-			$totharga += $rs->fields['real_amount'];
-			$totdisc += $rs->fields['discount'];
-			$totbayar += $rs->fields['amount'];
+		$totharga += $rs->fields['real_amount'];
+		$totdisc += $rs->fields['discount'];
+		$totbayar += $rs->fields['amount'];
+
+		$kasir_nm = '';
+		if($rs->fields['bill_type'] == 'd' && $rs->fields['type_name'] != ''){
+			$kasir_nm = $rs->fields['type_name'];
+		}else if($rs->fields['bill_type'] == 'f'){
+			$kasir_nm = $rs->fields['nama_dr'];
+		}else{
+			$kasir_nm = $rs->fields['create_name'];
+		}	
+
       $tpl->assignDynamic('row', array(
         'VNO'     => ++$i,
         'VNO_RM'  => $rs->fields['rm'],
@@ -19663,7 +19701,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         'VDISCHARGE_DATE' => $d->dbtstamp2string($rs->fields['discharge_date']),
         'VDESC'  => $rs->fields['description'],
         'VTYPE_DISC'  => $rs->fields['disc_type'],
-				'VKASIR'  => $base->dbGetOne("SELECT name_real from person where pid=".$rs->fields['create_id']),
+		'VKET_DISC'     => $rs->fields['disc_notes'],
+		'VKASIR'  => $kasir_nm,
         'VHARGA'    => ($this->get_var('is_excel') == 1) ? $rs->fields['real_amount'] : $this->format_money($this, $rs->fields['real_amount']),
         'VDISC'     => ($this->get_var('is_excel') == 1) ? $rs->fields['discount'] : $this->format_money($base, $rs->fields['discount']),
         'VDIBAYAR'  => ($this->get_var('is_excel') == 1) ? $rs->fields['amount'] : $this->format_money($base, $rs->fields['amount']),
@@ -19674,7 +19713,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
     }
-    $rs_disc_type = $base->dbQuery("SELECT 'Discount', 'd'");
+
+	$rs_disc_type = $base->dbQuery("SELECT 'Discount' as name, 'x' as disc_id
+					UNION ALL
+				   SELECT 'Discount PKS' as name, 'd' as disc_id
+					UNION ALL
+				   SELECT 'Discount RS' as name, 's' as disc_id
+					UNION ALL
+				   SELECT 'Discount Dr.' as name, 'f' as disc_id");
     $cb_disc_type = $rs_disc_type->getMenu2('disc_type', $disc_type, true, false);
     	
  	  $rs_doc = $base->dbquery("SELECT  a.nama,a.pid,lower(a.nama) FROM  list_dokter a order by a.nama");
@@ -23904,7 +23950,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                         FROM
                             (
                             SELECT a.locid as order_id, a.regpid, 15 as did, a.order_date as tgl_tindakan, b.lpid as base_id , b.lodid as bill_id, 
-                                    c.lpname as bill_name, a.hcid, 0 as tarif_id,a.order_note as notes
+                                    c.lpname as bill_name, a.hcid, 0 as tarif_id,a.order_note as notes, a.diag_klinik as notes_diag
                             FROM laboratory_order_chem a
                                     LEFT JOIN laboratory_order_chem_detail b ON a.locid = b.locid AND b.id_parent = 1 AND b.is_bill IS TRUE
                                     LEFT JOIN laboratory_param c ON b.lpid = c.lpid
@@ -23914,7 +23960,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                             UNION ALL
 
                             SELECT a.romid as order_id, a.regpid, 16 as did, a.tgl_order as tgl_tindakan, b.rsid as base_id, b.roid as bill_id, 
-                                    c.jenis_periksa as bill_name, b.hcid, 0 as tarif_id,a.notes as notes
+                                    c.jenis_periksa as bill_name, b.hcid, 0 as tarif_id,a.notes as notes, a.diag_klinik as notes_diag
                             FROM radiologi_order_mst a
                                     INNER JOIN radiologi_order b ON a.romid = b.romid 
                                     LEFT JOIN radiologi_setup c ON b.rsid = c.rsid
@@ -23924,7 +23970,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 			    UNION ALL
 
                             SELECT a.rtomid as order_id, a.regpid, 205 as did, a.tgl_order as tgl_tindakan, b.rtsid as base_id, b.rtoid as bill_id, 
-                                    c.jenis_periksa as bill_name, b.hcid, 0 as tarif_id,a.notes as notes
+                                    c.jenis_periksa as bill_name, b.hcid, 0 as tarif_id,a.notes as notes, a.diag_klinik as notes_diag
                             FROM radio_therapy_order_mst a
                                     INNER JOIN radio_therapy_order b ON a.rtomid = b.rtomid 
                                     LEFT JOIN radio_therapy_setup c ON b.rtsid = c.rtsid
@@ -23935,7 +23981,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                             UNION ALL
 
                             SELECT a.jmid as order_id, a.regpid, 23 as did, a.tgl_tindakan as tgl_tindakan, b.ptiid as base_id, a.ptid as bill_id, 
-                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id,d.notes as notes
+                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id,d.notes as notes, a.diagnosa as notes_diag
                             FROM rehab_medik_tindakan_list a
                                     LEFT JOIN poly_tdk_list b ON a.ptiid = b.ptiid 
                                     LEFT JOIN poly_tdk_tarif c ON a.pttid = c.pttid
@@ -23946,7 +23992,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                             UNION ALL
 
                             SELECT a.jmid as order_id, a.regpid, 81 as did, a.tgl_tindakan as tgl_tindakan, b.ptiid as base_id, a.ptid as bill_id, 
-                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id,d.notes as notes
+                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id,d.notes as notes, a.diagnosa as notes_diag
                             FROM hemodialisa_tindakan_list a
                                     LEFT JOIN poly_tdk_list b ON a.ptiid = b.ptiid 
                                     LEFT JOIN poly_tdk_tarif c ON a.pttid = c.pttid
@@ -23957,7 +24003,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                             UNION ALL
 
                             SELECT NULL as order_id, a.regpid, a.did, a.tgl_tindakan as tgl_tindakan, b.ptiid as base_id, a.ptid as bill_id, 
-                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id, null as notes
+                                    b.tdkname as bill_name, c.hcid, c.pttid as tarif_id, null as notes, a.diagnosa as notes_diag
                             FROM patient_tindakan a
                                     LEFT JOIN poly_tdk_list b ON a.ptiid = b.ptiid
                                     LEFT JOIN poly_tdk_tarif c ON a.pttid = c.pttid
@@ -23969,7 +24015,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 												
 														UNION ALL
 	
-														SELECT a.bdid as order_id, a.regpid, 46 as did , a.tgl_order , null as base_id , null as bill_id,a.jenis_darah as bill_name , null as hcid , null as tarif_id,COALESCE(a.keterangan,'')||' <br> Transfusi ke : '||COALESCE(a.transfusi_ke,'') as notes
+														SELECT a.bdid as order_id, a.regpid, 46 as did , a.tgl_order , null as base_id , null as bill_id,a.jenis_darah as bill_name , null as hcid , null as tarif_id,COALESCE(a.keterangan,'')||' <br> Transfusi ke : '||COALESCE(a.transfusi_ke,'') as notes, null as notes_diag
 														FROM bank_darah_order a 
 													  WHERE DATE(a.tgl_order) BETWEEN '$tgl1' AND '$tgl2' AND a.regpid = $regpid
 	
@@ -24157,7 +24203,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 'VBILLID'       => $rs->fields['bill_id'],
                 'VBPRID'        => $rs->fields['bprid'],
                 'VORDERID'      => $rs->fields['order_id'],
-								'VNOTES'        => $rs->fields['notes'],
+		'VNOTES'        => $rs->fields['notes'],
+		'VDIAGNOSAS'    => $rs->fields['notes_diag'],
 								'VDISP'				  => $disp,
 								'VDISP2'        => $disp2,
 								'VDISP3'				=> $disp3,

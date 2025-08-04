@@ -311,7 +311,6 @@ class rekap_ap_dokter extends keuangan
 
   function sub_laporan_jasa_dokter($base)/*{{{*/
   {	
-	// if($this->S['userdata']->pid == 1)$base->db->debug = true;
 	$dp = new dateparse;
 	
 	$act = $this->get_var('act');
@@ -320,8 +319,8 @@ class rekap_ap_dokter extends keuangan
 	$is_rekap =$this->get_var('is_rekap','f');
 	$status =$this->get_var('status');
 	$ifirm_id =$this->get_var('ifirm_id');
-	$status_verif = $this->get_var('status_verif', '');	
-
+	$status_verif = $this->get_var('status_verif', '', 'txt');
+	
 	if ($xls == 'yes') 
 	{
 		header('content-type: application/vnd.ms-excel');
@@ -501,6 +500,7 @@ class rekap_ap_dokter extends keuangan
 
 		if($rs->fields['is_verif']=='t'){
 			$img_verif = "<img src='images/verif.png' alt='".$base->getLang('Sudah Diverifikasi')."' title='".$base->getLang('Sudah Diverifikasi')."'/>";
+
 		}
 		
 		$tpl->assignDynamic('row',array(

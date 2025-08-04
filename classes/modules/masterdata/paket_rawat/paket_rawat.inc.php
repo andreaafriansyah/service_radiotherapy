@@ -769,7 +769,7 @@ class paket_rawat extends masterdata
   {   
     if($this->S['userdata']->pid==1) $base->db->debug = true;
 
-  	$no_ttid = array(1,2,4,5,7,7.1,8,14.3,14.4,16,24,43, 53); // yang tidak membutuhkan tipe tarif
+  	$no_ttid = array(1,2,4,4.1,5,7,7.1,8,14.3,14.4,16,24,43, 53); // yang tidak membutuhkan tipe tarif
 
     $tpl = $base->_get_tpl("paket_rawat_detail.html");
     $tpl2 =& $tpl->defineDynamicBlock("row");
@@ -892,6 +892,9 @@ class paket_rawat extends masterdata
 					  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24, 53)
 					  -- untuk kamar bayi
 					  UNION 
+					  select 4.1 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid = 4) as no_urut 
+					  -- untuk lab 
+					  UNION 
 					  select 7.1 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid =7) as no_urut 
 					  -- untuk pemecah operasi
 					  UNION 
@@ -1004,6 +1007,9 @@ class paket_rawat extends masterdata
           from (  select b.bphid::numeric as bphid, no_urut
 				  from bill_patient_header b
 				  where b.bphid IN (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 14, 16, 43, 42, 48, 24, 53)
+				  -- untuk pa
+				  UNION 
+				  select 4.1 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid = 4) as no_urut
 				  -- untuk kamar bayi
 				  UNION 
 				  select 7.1 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid =7) as no_urut 
@@ -1028,7 +1034,7 @@ class paket_rawat extends masterdata
 				  UNION
 				  select 14.4 as bphid, (SELECT no_urut FROM bill_patient_header WHERE bphid =14) as no_urut
 				 ) b left join paket_rawat_detail a on a.bphid = b.bphid and a.prid = ".$sql_prid." and a.hcid = ".$sql_hcid." and a.fgid = ".$sql_fgid."
-          where b.bphid IN(1,2,3,4,5,7,7.1,8,9,10,10.1,10.2,10.3,10.4,11,11.1,12,14,14.1,14.2,14.3,14.4, 16, 43, 42, 48, 24, 53)
+          where b.bphid IN(1,2,3,4,4.1,5,7,7.1,8,9,10,10.1,10.2,10.3,10.4,11,11.1,12,14,14.1,14.2,14.3,14.4, 16, 43, 42, 48, 24, 53)
           order by b.no_urut, b.bphid,a.item_text"; 
       $rs = $base->dbquery($sql);
       
@@ -1075,8 +1081,9 @@ class paket_rawat extends masterdata
     $IdArray = 0;
     foreach($data as $k=>$l)
     {   
-          
-      if($k == 9)
+      if($k == 4.1)
+	$group = 'Patologi Anatomi';
+      else if($k == 9)
         $group = 'Operasi (KAMAR)';
       elseif($k == 10)
         $group = 'Operasi (Operator)';
@@ -1351,7 +1358,7 @@ class paket_rawat extends masterdata
 						ORDER BY periode_start DESC 
 						LIMIT 1";
           //$sql_cek = "SELECT cost_dr, sales_rs FROM poly_tdk_tarif WHERE ptiid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid;
-        if($bphid==4)
+        if($bphid==4 || $bphid == 4.1)
 			$sql_cek = "SELECT cost_dr , sales_rs, cost_jp
 						FROM laboratory_tarif 
 						WHERE lpid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid." AND 
@@ -2436,15 +2443,21 @@ class paket_rawat extends masterdata
 			$is_group 	= true;			
 		}
 
-		if ($bphid == 4)
+		if ($bphid == 4 OR $bphid == 4.1)
 		{
 			$sub_name = $base->getLang('Lab Group');
 			$disp_sub = '';
 			$lpgid = $this->get_var('lpgid');
 
+			if($bphid == 4){
+				$is_pa = 'f';
+			}else{
+				$is_pa = 't';
+			}
+
 			$sqlcmbsub = "SELECT DISTINCT c.lpgrname, c.lpgid
 						FROM laboratory_param a, lab_paramgroup c
-						WHERE a.lpgid = c.lpgid AND a.is_test = true
+						WHERE a.lpgid = c.lpgid AND a.is_test = true AND is_pa = '$is_pa'
 						ORDER BY c.lpgid";
 			$rs_cb = $base->dbQuery($sqlcmbsub);
 			$cmbsub = $rs_cb->GetMenu2('lpgid', $lpgid, true, false, 0, 'class="textbox" id="lpgid"');
@@ -2457,6 +2470,7 @@ class paket_rawat extends masterdata
 					FROM laboratory_param a, lab_paramgroup c
 					WHERE a.lpgid = c.lpgid AND a.is_test = true
 						AND (1 = 1 ".$sqlcari." ".$sql_or.")
+						AND c.is_pa = '$is_pa'
 					ORDER BY c.lpgid, a.urutan";
 			$is_group = true;
 		}

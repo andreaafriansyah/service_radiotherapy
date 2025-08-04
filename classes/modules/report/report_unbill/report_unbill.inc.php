@@ -884,7 +884,7 @@ class report_unbill extends report
 				'ADM DATE'		=> $rs->fields['reg_date'],
 				'CORP CODE'		=> $rs->fields['ifirm_name'],
 				'WARD'			=> $rs->fields['location'],
-				'TOTAL'			=> ($is_excel=='1')?$rs->fields['amount']:$this->format_money($base, $rs->fields['amount']),
+				'TOTAL'			=> ($is_excel=='1')? round($rs->fields['amount']):$this->format_money($base, $rs->fields['amount']),
 				'VUSER'			=> ($rs->fields['regpid']) ? $rs->fields['user_input'] : $rs->fields['trans_type'],
 
 				'VPID'			=> ($rs->fields['regpid'])?($this->get_medical_record_id($rs->fields['pid'])):'',
@@ -940,7 +940,7 @@ class report_unbill extends report
 			'WARD'					=>	$base->getLang('Info Ruang Inap'),
 			'TOTAL'					=>	$base->getLang('Sub Total'),
 			'User Input'			=>	$base->getLang('User Input'),
-			'VTOTAL'				=>	$this->format_money($base, $vtotal),
+			'VTOTAL'				=> ($is_excel == 1) ? $vtotal : $this->format_money($base, $vtotal),
 			'Tutup'					=>	$base->getLang('Tutup'),
 			'SAVE_TO_EXCEL'	=>	$save_to_excel,
 			'TIPE'					=>	$tipe,

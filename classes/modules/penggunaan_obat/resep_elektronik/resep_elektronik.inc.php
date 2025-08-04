@@ -433,7 +433,8 @@ class resep_elektronik extends penggunaan_obat
   } /*}}}*/
 
  function sub_resep_daily($base)/*{{{*/
-  {
+ {
+	//if($this->S['userdata']->pid == 1) $base->db->debug= true;
     # $tpl = $base->_get_tpl('ddose_list.html.editedadam');
     $format_signa = $base->dbGetone("SELECT data from configs_rs where confname='format_signa_manual'");
 
@@ -942,18 +943,28 @@ class resep_elektronik extends penggunaan_obat
 				if (($from == 'newsoap' || $from == 'medication') && $dept_id != 18) { // TODO KHUSUS RAJAL DARI SOAP DAN MEDICATION CUMAN FARMASI RAJAL
 					$list_gudang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_op'");
 				}
-      }else
+      }else{
 				$list_gudang = $base->dbgetone("SELECT setup_value FROM global_setup WHERE setup_name = 'gudang_ip'");
+      } 
 
-      //B: diganti gudang nya jadi per penjamin :D
-      // if($ifirm_id)
-      //   $list_gudang = $base->dbGetOne("SELECT kode_gk FROM insurance_firm WHERE ifirm_id = ".$ifirm_id);
-      // else
-      //   $list_gudang = $base->dbGetOne("SELECT setup_value FROM global_setup WHERE setup_name='gudang_op'");
-      //E: diganti gudang nya jadi per penjamin :D
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs'");
 
 			if($list_gudang=='') $list_gudang = 0;
 			$list_gudang = str_replace(";",",",$list_gudang);
+
+			$dept_swicc = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='dept_swicc'");
+
+                        $allowed_did_swicc = array_map('intval', array_map('trim', explode(',', $dept_swicc)));
+
+                        // Langkah 3: cek keberadaan
+                        if (in_array((int)$dept_id, $allowed_did_swicc, true)) {
+				if($ifirm == $ifirm_bpjs){
+					$list_gudang = 215;
+				}else{
+					$list_gudang = 214;	
+				}
+                        }
+
 
 			$addGudang = " AND kode_otoritas_d IN (".$list_gudang.")";
 
@@ -3338,7 +3349,7 @@ class resep_elektronik extends penggunaan_obat
         if($is_nurse == 't'){
           $addWhere = "WHERE kel_brg IN('ALAT KESEHATAN','KONSINYASI') ";
         }else{
-          $addWhere = "WHERE kel_brg IN('OBAT', 'ALAT KESEHATAN', 'KONSINYASI', 'BAHAN MEDIS HABIS PAKAI', 'BAHAN OBAT', 'GAS MEDIS', 'LAIN-LAIN') ";
+          $addWhere = "WHERE kel_brg IN('OBAT', 'ALAT KESEHATAN', 'KONSINYASI', 'KEMOTERAPI', 'BAHAN MEDIS HABIS PAKAI', 'BAHAN OBAT', 'GAS MEDIS', 'LAIN-LAIN') ";
         }
 
         $sql = "SELECT kode_brg,CASE WHEN komposisi <> '' THEN nama_brg || ' [ <font color=red>' || replace(komposisi, ';', ',') || '</font>] ' ELSE nama_brg END as nama_brg 

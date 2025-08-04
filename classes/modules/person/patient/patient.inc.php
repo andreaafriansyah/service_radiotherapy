@@ -5561,7 +5561,7 @@ WHERE A.did=0";
 		#$base->db->rollBackTrans();
 
 		//if($did <> 15 && $did <> 16)
-		if ($did <> 15)
+		if (!in_array($did, [15,198,147,6,129,160,185,133,134,158,205,116]))
 		{
 			// die('test tracer');
 			$chk_old_rm = $base->dbGetOne("SELECT old_rm FROM person WHERE pid = ".$this->get_var('pid'));
@@ -5701,7 +5701,7 @@ WHERE A.did=0";
 
 		$regnum = $base->dbgetone("SELECT no_reg FROM regpatient WHERE regpid={$vregpid}");
   	die('<script language="javascript">
-  			window.open(\'cetak.php?mod=print_antrian&cmd=print_antrian&regpid='.$vregpid.'\',\'antrian\', \'toolbar=no,  width=600, height=400, top=100, left=100\');
+  			window.open(\'cetak.php?mod=patient_printpopup&cmd=print_single_antrian&regpid='.$vregpid.'\',\'antrian\', \'toolbar=no,  width=600, height=400, top=100, left=100\');	
   			// window.open(\'cetak.php?mod=print_tracer&pid='.$pid.'&dari_detail=yes&regpid='.$vregpid.'\',\'print_tracer\', \'toolbar=no,  width=600, height=400, top=100, left=100\');
 				window.top.location.replace(\'index5.php#m/patient/registration_detail/?pid='.$pid.'&regpid='.$vregpid.'&regnum='.$regnum.'&'.MYSID.'\');
 			</script>');
@@ -21874,6 +21874,12 @@ WHERE A.did=0";
 	  $act=$this->get_var('act','');
     $d = new dateparse;
 	  
+		$mod_st = $this->get_var('mod','');
+		$pid_user = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname ='batal_keluar_regis'");
+		$sql = "select p.name_real, wu.pid, wu.login_name from web_users wu join person p on wu.pid = p.pid where wu.pid IN ($pid_user)";
+		$rs  = $base->dbQuery($sql);
+		$autid = $this->get_var("autid",0);
+		$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
 	  // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 	  
     # cek jika masih ada note pasien yg ngegantung di blok dulu cuy
@@ -21914,81 +21920,179 @@ WHERE A.did=0";
 		//if (isset($this->P['doAuth'])) {
 		
 		$rawat_jalan = $this->get_var('rawat_jalan');
-	
-		if ($this->get_var('pass', '') == $_SESSION['userdata']->P['password']) 
-		{
-			if($rawat_jalan == 'yes')
-			{
-		  $patient_info = $base->dbQuery("SELECT pid,discharge_date,discharge_by FROM regpatient WHERE regpid = '$regpid'");
-      $base->dbQuery("INSERT INTO history_batal_pasien_keluar(pid, regpid, modify_date, modify_by, note,discharged_by,discharged_date) VALUES('{$patient_info->fields['pid']}', '$regpid', NOW(), '{$_SESSION['userdata']->pid}', '{$this->get_var('merge_note')}','{$patient_info->fields['discharge_by']}','{$patient_info->fields['discharge_date']}')");
-     
 
-				$base->dbQuery("UPDATE regpatient 
-								SET is_discharged = 'f' ,
-									discharge_date = null
-								WHERE regpid = ". $regpid);
-			}
-			else
-			{
-				if (!empty($regpid)) 
-				{
-					$base->db->BeginTrans();
-					if($out=='yes')return $this->_batal_keluar($base);
-					#$new_bill_stat[0] = 1;
-					#$new_bill_stat[1] = 0;
-					#$new_bill_stat[2] = 1;
-					
-					$new_bill_stat[0] = 2;
-					$new_bill_stat[1] = 0;
-					$new_bill_stat[2] = 0;					
-					$base->dbQuery('UPDATE regpatient SET bill_status = '.$new_bill_stat[$prev_bill_stat].' ,validator_id='.$_SESSION['userdata']->pid.',validator_date=NOW() WHERE regpid = ' . $regpid);
+		$pass = $this->get_var('pass');
 
-					$dsid = $this->get_var('dsid');
-					if (!empty($dsid)) $this->_insert_perjanjian_pascaranap($base);
-									 
-					# myTask : Konfirmasi Pasien Pulang di Farmasi
-					/*if ( $new_bill_stat[$prev_bill_stat] == 2 )
-					{
-						$q_ins = "INSERT INTO konfirmasi_pulang(regpid, tipe, create_time, create_id) VALUES($regpid,1,NOW(),".$_SESSION['userdata']->pid.")";
-						$ok = $base->db->Execute($q_ins);
-						if ( !$ok )
-						{
-							die('GAGAL INSERT konfirmasi_pulang');
-						}
-					}*/
+		if($mod_st == 'patient_bill_status' && $act == 'btlKeluarKhusus'){
+			if(isset($pass) && !empty($pass)){
+				$merge_note = $this->get_var('merge_note', '');
+
+				if ($merge_note === null || $merge_note === '') {
+					die('<script language="javascript">
+							alert(\'Alasan Wajib diisi.\');
+							window.close();
+						</script>');
 
 				}
+
+				$is_auth = $base->dbgetone("select count(pid) from web_users where pid = ".$autid." and login_pass = '".md5($pass)."'");
+
+				if($is_auth == 0){
+					die('<script language="javascript">
+							alert(\'Autorisasi gagal.\');
+							window.close();
+						</script>');
+				}
+
+				if($rawat_jalan == 'yes')
+						{
+					$patient_info = $base->dbQuery("SELECT pid,discharge_date,discharge_by FROM regpatient WHERE regpid = '$regpid'");
+				$base->dbQuery("INSERT INTO history_batal_pasien_keluar(pid, regpid, modify_date, modify_by, note,discharged_by,discharged_date) VALUES('{$patient_info->fields['pid']}', '$regpid', NOW(), '{$_SESSION['userdata']->pid}', '{$this->get_var('merge_note')}','{$patient_info->fields['discharge_by']}','{$patient_info->fields['discharge_date']}')");
+				
+
+							$base->dbQuery("UPDATE regpatient 
+											SET is_discharged = 'f' ,
+												discharge_date = null
+											WHERE regpid = ". $regpid);
+						}
+						else
+						{
+							if (!empty($regpid)) 
+							{
+								$base->db->BeginTrans();
+								if($out=='yes')return $this->_batal_keluar($base);
+								#$new_bill_stat[0] = 1;
+								#$new_bill_stat[1] = 0;
+								#$new_bill_stat[2] = 1;
+								
+								$new_bill_stat[0] = 2;
+								$new_bill_stat[1] = 0;
+								$new_bill_stat[2] = 0;					
+								$base->dbQuery('UPDATE regpatient SET bill_status = '.$new_bill_stat[$prev_bill_stat].' ,validator_id='.$_SESSION['userdata']->pid.',validator_date=NOW() WHERE regpid = ' . $regpid);
+
+								$dsid = $this->get_var('dsid');
+								if (!empty($dsid)) $this->_insert_perjanjian_pascaranap($base);
+												
+								# myTask : Konfirmasi Pasien Pulang di Farmasi
+								/*if ( $new_bill_stat[$prev_bill_stat] == 2 )
+								{
+									$q_ins = "INSERT INTO konfirmasi_pulang(regpid, tipe, create_time, create_id) VALUES($regpid,1,NOW(),".$_SESSION['userdata']->pid.")";
+									$ok = $base->db->Execute($q_ins);
+									if ( !$ok )
+									{
+										die('GAGAL INSERT konfirmasi_pulang');
+									}
+								}*/
+
+							}
+						}
+						
+						$hcid = $this->get_var('hcid');
+						$hnsid = $this->get_var('hnsid');
+
+						$pid = $base->dbgetone("SELECT pid FROM regpatient WHERE regpid = ".$regpid);
+						$regnum = $base->dbgetone("SELECT no_reg FROM regpatient WHERE regpid = ".$regpid);
+
+						if ($base->db->debug) {
+							$base->db->RollBackTrans();
+							die('DEBUG');
+						}
+						$base->db->CommitTrans();
+						if ($this->get_var('from')=='hotel') {
+							die('<script language="javascript">
+
+							window.opener.location.replace(\'?mod=act_hotelservice_search_patient\');window.close();
+
+							</script>');	
+						}else{
+							die('<script language="javascript">
+
+									// window.opener.location.replace(\'index5.php#m/patient/registration_detail/?pid='.$pid.'&regpid='.$regpid.'&regnum='.$regnum.'&'.MYSID.'\');
+									window.opener.location.reload();
+									window.close();
+
+							</script>');
+						}	
 			}
-			
-			$hcid = $this->get_var('hcid');
-			$hnsid = $this->get_var('hnsid');
 
-			$pid = $base->dbgetone("SELECT pid FROM regpatient WHERE regpid = ".$regpid);
-			$regnum = $base->dbgetone("SELECT no_reg FROM regpatient WHERE regpid = ".$regpid);
-
-			if ($base->db->debug) {
-				$base->db->RollBackTrans();
-				die('DEBUG');
+		}else{
+			if ($this->get_var('pass', '') == $_SESSION['userdata']->P['password']) 
+			{
+				if($rawat_jalan == 'yes')
+				{
+			$patient_info = $base->dbQuery("SELECT pid,discharge_date,discharge_by FROM regpatient WHERE regpid = '$regpid'");
+		$base->dbQuery("INSERT INTO history_batal_pasien_keluar(pid, regpid, modify_date, modify_by, note,discharged_by,discharged_date) VALUES('{$patient_info->fields['pid']}', '$regpid', NOW(), '{$_SESSION['userdata']->pid}', '{$this->get_var('merge_note')}','{$patient_info->fields['discharge_by']}','{$patient_info->fields['discharge_date']}')");
+		
+	
+					$base->dbQuery("UPDATE regpatient 
+									SET is_discharged = 'f' ,
+										discharge_date = null
+									WHERE regpid = ". $regpid);
+				}
+				else
+				{
+					if (!empty($regpid)) 
+					{
+						$base->db->BeginTrans();
+						if($out=='yes')return $this->_batal_keluar($base);
+						#$new_bill_stat[0] = 1;
+						#$new_bill_stat[1] = 0;
+						#$new_bill_stat[2] = 1;
+						
+						$new_bill_stat[0] = 2;
+						$new_bill_stat[1] = 0;
+						$new_bill_stat[2] = 0;					
+						$base->dbQuery('UPDATE regpatient SET bill_status = '.$new_bill_stat[$prev_bill_stat].' ,validator_id='.$_SESSION['userdata']->pid.',validator_date=NOW() WHERE regpid = ' . $regpid);
+	
+						$dsid = $this->get_var('dsid');
+						if (!empty($dsid)) $this->_insert_perjanjian_pascaranap($base);
+										
+						# myTask : Konfirmasi Pasien Pulang di Farmasi
+						/*if ( $new_bill_stat[$prev_bill_stat] == 2 )
+						{
+							$q_ins = "INSERT INTO konfirmasi_pulang(regpid, tipe, create_time, create_id) VALUES($regpid,1,NOW(),".$_SESSION['userdata']->pid.")";
+							$ok = $base->db->Execute($q_ins);
+							if ( !$ok )
+							{
+								die('GAGAL INSERT konfirmasi_pulang');
+							}
+						}*/
+	
+					}
+				}
+				
+				$hcid = $this->get_var('hcid');
+				$hnsid = $this->get_var('hnsid');
+	
+				$pid = $base->dbgetone("SELECT pid FROM regpatient WHERE regpid = ".$regpid);
+				$regnum = $base->dbgetone("SELECT no_reg FROM regpatient WHERE regpid = ".$regpid);
+	
+				if ($base->db->debug) {
+					$base->db->RollBackTrans();
+					die('DEBUG');
+				}
+				$base->db->CommitTrans();
+				if ($this->get_var('from')=='hotel') {
+					die('<script language="javascript">
+	
+					window.opener.location.replace(\'?mod=act_hotelservice_search_patient\');window.close();
+	
+					</script>');	
+				}else{
+					die('<script language="javascript">
+	
+							// window.opener.location.replace(\'index5.php#m/patient/registration_detail/?pid='.$pid.'&regpid='.$regpid.'&regnum='.$regnum.'&'.MYSID.'\');
+							window.opener.location.reload();
+							window.close();
+	
+					</script>');
+				}	
+			} else {
+				$errmsg = 'Password salah';
 			}
-			$base->db->CommitTrans();
-			if ($this->get_var('from')=='hotel') {
-				die('<script language="javascript">
 
-				window.opener.location.replace(\'?mod=act_hotelservice_search_patient\');window.close();
-
-				</script>');	
-			}else{
-				die('<script language="javascript">
-
-						// window.opener.location.replace(\'index5.php#m/patient/registration_detail/?pid='.$pid.'&regpid='.$regpid.'&regnum='.$regnum.'&'.MYSID.'\');
-						window.opener.location.reload();
-						window.close();
-
-				</script>');
-			}	
-		} else {
-			$errmsg = 'Password salah';
 		}
+	
 		//}
 		
 		switch($prev_bill_stat)
@@ -22107,7 +22211,7 @@ WHERE A.did=0";
 				'REGPID' => $regpid,
 				'PID' => $pid,
 				'BILL_STAT' => $this->get_var('bill_stat'),
-				'NOTE'  => $base->getLang('Catatan'),
+				'NOTE'  =>  ($mod_st == 'patient_bill_status') ? $base->getLang('Alasan') : $base->getLang('Catatan'),
 				'ERRMSG'    => $errmsg,
 				'ACTION'    => '?' . $_SERVER['QUERY_STRING'].'&from='.$this->get_var('from'),  
 				'ALERTMSG'  => $alertmsg,
@@ -22115,6 +22219,8 @@ WHERE A.did=0";
 				'PASSWD'    => $base->getLang('Password'),
 				'LOGIN'     => (!empty($hotelbed)) ? $base->getLang('Pilih kamar lain') : $base->getLang('OK'),
 				'CLOSE'     => $base->getLang('Tutup'),
+				'USER_KHUSUS' => ($mod_st == 'patient_bill_status') ? $base->getLang('Nama User') : '',
+				'KHUSUS_OTO'=> ($mod_st == 'patient_bill_status') ? $vuser : '',
 				'SID'				=> MYSID,
 		));
 	}
@@ -36030,6 +36136,11 @@ $tpl->assign(array(
 
 		$tdkdid = $this->get_var('did');
 		$from = $this->get_var('from');
+		$is_pa = $this->get_var('is_pa', 'f', 'txt');
+
+		if($is_pa == 't'){
+			$from = 'lab_pa';
+		}
 
 		$regpid = $this->get_var('regpid');
 		if(($regpid==null)||($regpid=="")){ die("Parameter regpid null, tambah gagal"); }
@@ -36065,44 +36176,7 @@ $tpl->assign(array(
 		$reg_date = $regres->fields['regdet'];
 		$tgl_reg_db =  $regres->fields['reg_date'];
 		$oncall   = $regres->fields['is_phone_call'];
-
-		// $dok_jaga_igd = $base->dbGetone("SELECT data from configs_rs where confname='koor_dok_jaga_igd'");
-
-		// if($doc_id == $dok_jaga_igd){
-		// 	 die('<script language="javascript">     alert(\'Proses dibatalkan. Dokter DPJP belum diganti\');
-	 //                window.location.replace(\'?mod=tindakan_pasien_inap_noheader&cmd=medical_treatment&page=treatment&pid='.$pid.'&regpid='.$regpid.'&hide=1&'.MYSID.'#lowest\');
-	 //                </script>');
-		// }
-
-		// if ($regpid != ''){
-		// 		//die ('brhenti');
-		// 	$sql_cekk = $base->dbgetone("SELECT doctor_id FROM regpatient WHERE regpid = ".$regpid."");
-		// 	if ($sql_cekk == ''){
-		// 		$sqll_update = $base->dbQuery("UPDATE regpatient SET doctor_id = ".$doc_id." WHERE regpid = ".$regpid."");
-		// 	}
-		// }
-
-		//nyari fgid
-		// if(!$ifirm_id){
-		// 	$fgid = "1";
-		// }else{
-		// 	$fgid = $base->dbGetone("select b.fgid FROM regpatient a, insurance_firm b
-		// 	WHERE a.ifirm_id = b.ifirm_id AND a.regpid='$regpid'");
-		// }
-	 //    if(($fgid==null)||($fgid=="")){ die("Parameter fgid null, tambah gagal"); }
-
-		//nyari ttid
-		// $ttid = $base->dbGetone("select ttid from person where pid = $doc_id");
-		// if($ttid=='' || $doc_id ==0) $ttid=1;
-
-		// //nyari is order
-		// $is_orderable = $this->is_orderable($base,$regpid);
-		// if($is_orderable!=1){
-		// 	die('<script language="javascript">	alert(\'Proses dibatalkan. PASIEN SUDAH DIKONFIRMASI ATAU BILL SUDAH DISIMPAN. Hubungi bagian keuangan.\');
-		// 	window.location.replace(\'?mod=tindakan_pasien_inap_noheader&cmd=medical_treatment&page=treatment&pid='.$pid.'&regpid='.$regpid.'&hide=1&'.MYSID.'#lowest\');
-		// 	</script>');
-		// }
-
+	
 		//nyari tm
 		$tm     = $this->get_var('tgl1').' '.$this->get_var('waktu');
 		$sql   = "SELECT * FROM patient_tindakan WHERE 1=2";
@@ -36127,10 +36201,7 @@ $tpl->assign(array(
 		$format_waktu_reg= date('Y-m-d H:i:s', $waktu_reg);
 		$format_waktu_reg = $dp->dbtstamp2stringlong($format_waktu_reg);
 
-		// if($waktu_input<$waktu_reg)
-		// 	die('<script language="javascript">	alert(\'Proses dibatalkan. WAKTU DAN TANGGAL TINDAKAN ('.$format_waktu_input.') HARUS DI ATAS WAKTU DAN TANGGAL REGISTRASI ('.$format_waktu_reg.').\');window.location.replace(\'?mod=tindakan_pasien_inap_noheader&cmd=medical_treatment&page=treatment&pid='.$pid.'&regpid='.$regpid.'&hide=1&'.MYSID.'#lowest\');</script>');
-
-    //cek tarif ==============
+    		//cek tarif ==============
 		if(!empty($ptiid)){
 			$sqli = array();
 			foreach($ptiid as $k => $v)
@@ -36141,7 +36212,7 @@ $tpl->assign(array(
 				if($from=='alat'){
 					$tdkname = $base->dbgetone('SELECT longname FROM equipment WHERE eqid = '.$v);
 				}
-				else if($from=='lab'){
+				else if($from=='lab' || $from=='lab_pa'){
 					$tdkname = $base->dbgetone('SELECT lpname FROM laboratory_param WHERE lpid = '.$v);
 				}
 				else if($from=='rad'){
@@ -36850,16 +36921,19 @@ $tpl->assign(array(
 
     function sub_list_ceklis_lab($base) /*{{{*/
   {
+	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 	$tpl = $base->_get_tpl('list_ceklis_lab.html');
 	$tpl->defineDynamicBlock(array('row_1g','row_2g','row_3g','row_4g','row_5g','row_6g'));
 	$tpl->defineDynamicBlock(array('row_1','row_2','row_3','row_4','row_5','row_6'));
 
 	$regpid   = $this->get_var('regpid');
 	$page   = $this->get_var('page');
+	$is_pa = $this->get_var('is_pa', 'f', 'txt');
     $ifirm_id = $base->dbGetone("select a.ifirm_id from regpatient a where a.regpid = $regpid");
     $tpl->assign(array(
 	'REGPID' => $regpid,
-    'IFIRM'  => $ifirm_id,
+	'IFIRM'  => $ifirm_id,
+	'VIS_PA' => $is_pa,
     ));
 
 	$vno = 1;
@@ -36973,10 +37047,12 @@ $tpl->assign(array(
 	else $addsql = " AND LOWER(c.lpname) NOT LIKE '%inhealth%'";
 	*/
 
+	
+
 	$sql = "SELECT a.lpgid,a.lpgrname, c.lpname, c.lpid
 		FROM lab_paramgroup a
 		JOIN laboratory_param c ON c.lpgid=a.lpgid AND c.is_test = true AND c.is_active = 't' AND a.lpgid NOT IN (923)
-		WHERE 1=1 {$addsql}
+		WHERE 1=1 AND a.is_pa = '$is_pa' {$addsql} 
 		ORDER BY a.lpgrname, a.no_urut, c.urutan, c.lpname";
 	$rs = $base->db->Execute($sql);
 	$count_data = $rs->RecordCount();
@@ -40929,7 +41005,6 @@ $tpl->assign(array(
 			"current_queue"    	=> $no_antrian,
 		);
 		$modRequest	= $this->mobileRequest($url, $json_data, false);
-		$this->myprint_r($modRequest);
 		if ($modRequest) {
 			return true;
 		}else{

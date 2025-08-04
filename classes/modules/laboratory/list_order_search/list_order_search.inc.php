@@ -63,7 +63,8 @@ class list_order_search extends laboratory
 			'CBSTATBILL'		=> $cbstatbill,
 			'TYPE_REG'			=> $base->getLang('Jenis Registrasi'),
 			'CBTYPE_REG'		=> $cbtypereg,
-			'FIND' 				=> $base->getLang('Cari')
+			'FIND' 				=> $base->getLang('Cari'),
+			'VJPID'                         => $this->get_var('jpid', '', 'txt')
 		));
 
 		$this->tpl = $tpl;
@@ -320,6 +321,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$status_bill = $this->get_var('status_bill', 't');
 	$is_inp = $this->get_var('is_inp');
 	$ifirm_id = $this->get_var('ifirm_id');
+	$jpid = $this->get_var('jpid', '0', 'txt');
 
 	/*$sql	= "SELECT a.regpid,a.locid,a.order_date,
 				date_part('hour',a.order_date)||':'||date_part('minute',a.order_date) as waktu,
@@ -399,6 +401,12 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	$sortby = $this->get_var('sortby');
 	$addORDER .= ($sortby=='date' || $sortby=='')?" ORDER BY b.order_date desc":' ';
 	$addORDER .= ($sortby=='nama')?" ORDER BY LOWER(c.name_real)":" ";
+	
+	$disp_printpa = 'none';
+	if($jpid == 1){
+		$disp_printpa = '';
+		$addSQL .= " AND b.is_pa = 't'";
+	}
 
 	$sql = "SELECT b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
 				b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
@@ -605,10 +613,11 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 		$no++;
 		$rs->moveNext();
 	}
-	
+
 	$tpl->assign(array(
 	'VJML'  => $noo,
 	'PID' => $pid,
+	'DISP_PRINTPA' => $disp_printpa,
 	'REGPID' => $regpid,
 	'DISPPIL'	=> $disppil,
   'RANDOM_ID' => uniqid('',true),
@@ -1115,6 +1124,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
 			'Printed'				=> $view_only == 1 ? $this->getLang('Dokumen ini bukan untuk di print.', $language) : $printed,
 			'by'					=> $view_only == 1 ? $this->getLang('Ditampilkan oleh ', $language) : $this->getLang('Print oleh ', $language),
 
+			'VNO_LAB_PA'                    => $rs->fields['no_lab'],
+                        'VIDIAG_KLINIK'                 => $rs->fields['diag_klinik'],
 			'KETMOBILE' => 'Approved on '.$d->dbtstamp2string($rs->fields['finish_date']).' at '.date('H:i:s',strtotime($rs->fields['finish_date'])).' by doctor '.$this->_get_patient_name($base,$rs->fields['tester_id']),
 			'DISPMOBILE' => $this->get_var('from', '') == 'mobile' ? '' : 'none',
 			'DISPNONMOBILE' => $this->get_var('from', '') == 'mobile' ? 'none' : '',
@@ -2412,165 +2423,160 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
         $this->tpl = $tpl;
     }
 
-		function sub_laboratorium_list_order_search_detail ($base) /*{{{*/
-		{
-			#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	    function sub_laboratorium_list_order_search_detail ($base) /*{{{*/
+    {
+      //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
-			$lang_sess = $_SESSION['language'];
-			$language = $this->get_var('language', $lang_sess);
-			$locid = intval($this->get_var('locid'));
-			$reload = $this->get_var('reload');
-			$cmbtmp = $this->get_var('cmbtmp');
-			$view_only = $this->get_var('vo');
+      $lang_sess = $_SESSION['language'];
+      $language = $this->get_var('language', $lang_sess);
+      $locid = intval($this->get_var('locid'));
+      $reload = $this->get_var('reload');
+      $cmbtmp = $this->get_var('cmbtmp');
+      $view_only = $this->get_var('vo');
       $draft = $this->get_var('draft');
-      $from = $this->get_var('from');
+      $is_merge = $this->get_var('is_merge');
 
       if($ret['result'] === FALSE) {
-      	die($ret['ch']);
+        die($ret['ch']);
+      }
+
+      // jika reload filter lagi tampilannya
+      if ($reload == 1)
+      {
+        $print = $this->get_var('toprint');
+        $to_print = '0';
+
+        if ($print != '')
+        {
+          foreach ($print as $p => $i)
+            $to_print .= ', '.$p;
+
+          $sql_to_print = " AND aa.lpid IN ($to_print)";
+        }
       }
 	
-			// jika reload filter lagi tampilannya
-			if ($reload == 1)
-			{
-				$print = $this->get_var('toprint');
-				$to_print = '0';
+      if ($cmbtmp == 'tmptext')
+        $tpl = $this->_get_tpl('print_laboratory_text.html', $language);
+      else
+        $tpl = $this->_get_tpl('print_laboratory.html', $language);
 
-				if ($print != '')
-				{
-					foreach ($print as $p => $i)
-						$to_print .= ', '.$p;
+      $tpl->defineDynamicBlock('row_detail');
+      $tpl->defineDynamicBlock('row_setting');
 
-					$sql_to_print = " AND aa.lpid IN ($to_print)";
-				}
-			}
-		
-			if ($cmbtmp == 'tmptext')
-				$tpl = $this->_get_tpl('print_laboratory_text.html', $language);
-			else
-				$tpl = $this->_get_tpl('print_laboratory.html', $language);
+      $this->info_rs($base, $tpl);
+      $this->_infors($base, $tpl);
 
-			$tpl->defineDynamicBlock('row_detail');
-			$tpl->defineDynamicBlock('row_setting');
-		$this->info_rs($base,$tpl);
-				$this->_header_lab_list_detail($base, $locid, $tpl);
+      $this->_header_lab_list_detail($base, $locid, $tpl);
 
-			$tpl->assign(array(
-				'reload' 				=> $this->getLang('Reload', $language),
-				'selecttmpnormal'		=> $cmbtmp == 'tmpnormal' ? 'selected="selected"': '',
-				'selecttmptext'			=> $cmbtmp == 'tmptext' ? 'selected="selected"' : '',
-				'VIEW_ONLY'				=> $view_only == 1 ? '' : '',
-                'METODE_PEMERIKSAAN'	=> $this->getLang('Metode Pemeriksaan', $language),
-                'COMBO_LANG'			=> $this->_get_combo_language($base, $language),
-				'VLOCID' 				=> $locid
-			));
+      $tpl->assign(array(
+        'reload'        => $this->getLang('Reload', $language),
+        'selecttmpnormal'   => $cmbtmp == 'tmpnormal' ? 'selected="selected"': '',
+        'selecttmptext'     => $cmbtmp == 'tmptext' ? 'selected="selected"' : '',
+        'VIEW_ONLY'       => $view_only == 1 ? 'none' : '',
+        'VIEW_EDIT'       => $view_only == 1 ? '' : 'none',
+        'TBLSIZE'         => $view_only == 1 ? '70%' : '100%',
+                'METODE_PEMERIKSAAN'  => $this->getLang('Metode Pemeriksaan', $language),
+                'COMBO_LANG'      => $this->_get_combo_language($base, $language),
+                'DISP_MERGE'      => $is_merge=='t' ? 'none' : '',
+        'VLOCID'        => $locid
+      ));
 
-			//check bill status alert
-			$bill_status = $this->check_bill_status_lab($base, $locid);
-			if (strtolower($bill_status) == 'belum bayar')
-				$bill_status_alert = "if(!confirm('Status tagihan pasien belum lunas\\nTeruskan Print Hasil?')) return false;";
-			else
-				$bill_status_alert = "";
+      //check bill status alert
+      $bill_status = $this->check_bill_status_lab($base, $locid);
+      if (strtolower($bill_status) == 'belum bayar')
+        $bill_status_alert = "if(!confirm('Status tagihan pasien belum lunas\\nTeruskan Print Hasil?')) return false;";
+      else
+        $bill_status_alert = "";
 
-			$tpl->assign(array(
-				'BILL_STATUS_ALERT'	=> $bill_status_alert,
-			));
+      $tpl->assign(array(
+        'BILL_STATUS_ALERT' => $bill_status_alert,
+      ));
 
-			$sqls = "SELECT blood_no, urine_no, stool_no, bodyfluid_no, get_name(verify_id) AS vername, verify_time, is_finished FROM laboratory_order_chem WHERE locid = ".$locid;
-			$rs = $base->dbQuery($sqls);
+      $sqls = "SELECT blood_no, urine_no, stool_no, bodyfluid_no, get_name(verify_id) AS vername, verify_time FROM laboratory_order_chem WHERE locid = ".$locid;
+      $rs = $base->dbQuery($sqls);
+	
 
-			if ($rs->EOF)
-			{
-				$tpl->assign(array(
-					'VBLOODNO'		=> '-',
-					'VURINENO'		=> '-',
-					'VSTOOLNO'		=> '-',
-					'VBODYFLUIDNO'	=> '-',
-					'VVERIFY' 		=> '-',
-					'VVERIFYDATE' 	=> '-',
-				));
-			}
+      if ($rs->EOF)
+      {
+        $tpl->assign(array(
+          'VBLOODNO'    => '-',
+          'VURINENO'    => '-',
+          'VSTOOLNO'    => '-',
+          'VBODYFLUIDNO'  => '-',
+          'VVERIFY'     => '-',
+          'VVERIFYDATE'   => '-',
+        ));
+      }
 
-			$lisConfig = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-			$printHasilLis = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='print_hasil_lis'");
+      while (!$rs->EOF)
+      {
+        $datever = split(' ', $rs->fields['verify_time']);
 
-			if ($from == 'mobile' && $rs->fields['is_finished'] != 't' && $lisConfig != 't')
-			{
-				$ret = array(
-					'status' => 0,
-					'message' => 'Pemeriksaan belum selesai',
-				);
-				die(json_encode($ret));
-			}
+        $tpl->assign(array(
+          'VBLOODNO'    => $rs->fields['blood_no'],
+          'VURINENO'    => $rs->fields['urine_no'],
+          'VSTOOLNO'    => $rs->fields['stool_no'],
+          'VBODYFLUIDNO'  => $rs->fields['bodyfluid_no'],
+          'VVERIFY'     => $rs->fields['vername'],
+          'VVERIFYDATE'   => $datever[0],
+        ));
 
-			while (!$rs->EOF)
-			{
-				$datever = split(' ', $rs->fields['verify_time']);
+        $rs->MoveNext();
+      }
 
-				$tpl->assign(array(
-					'VBLOODNO'		=> $rs->fields['blood_no'],
-					'VURINENO'		=> $rs->fields['urine_no'],
-					'VSTOOLNO'		=> $rs->fields['stool_no'],
-					'VBODYFLUIDNO'	=> $rs->fields['bodyfluid_no'],
-					'VVERIFY' 		=> $rs->fields['vername'],
-					'VVERIFYDATE' 	=> $datever[0],
-				));
+      // untuk setting print
+      $sql = " SELECT a.lodid, a.locid, b.finish_date, b.finish_note, c.lpid, a.lpid_parent,
+              e.lpgrname, c.lpname, a.result, c.lpsatuan, c.data, a.subdata, a.is_printable,
+              a.nnormal_sub, a.nnormal, c.urutan, e.lpgid
+          FROM laboratory_order_chem_detail a, laboratory_order_chem b, laboratory_param c, lab_paramgroup e
+          WHERE a.locid = b.locid AND a.lpid = c.lpid AND c.lpgid = e.lpgid AND a.locid = $locid
+            AND a.lpid_parent IS NULL AND a.id_parent = 1
+          ORDER BY a.no_urut, c.lpgid";
+      $rs = $base->dbQuery($sql);
 
-				$rs->MoveNext();
-			}
+      while (!$rs->EOF)
+      {
+        if ($last_lpgrname != $rs->fields['lpgrname'])
+        {
+          $groupsetting = '<tr class="hideme">
+                    <td class="label" colspan = "2"> '.$rs->fields['lpgrname'].'</td>
+                  <tr>';
+        }
+        else
+          $groupsetting = '';
+        //echo "<br>".$rs->fields['lpgrname']." ".$rs->fields['lpgrname'];
+        if ($reload == 1)
+        {
+          if ($print[$rs->fields['lpid']] == 't') $checked = ' checked="checked" ';
+          else $checked = ' ';
+        }
+        else
+          $checked = ' checked="checked" ';
 
-			// untuk setting print
-			$sql = " SELECT a.lodid, a.locid, b.finish_date, b.finish_note, c.lpid, a.lpid_parent,
-							e.lpgrname, c.lpname, a.result, c.lpsatuan, c.data, a.subdata, a.is_printable,
-							a.nnormal_sub, a.nnormal, c.urutan, e.lpgid
-					FROM laboratory_order_chem_detail a, laboratory_order_chem b, laboratory_param c, lab_paramgroup e
-					WHERE a.locid = b.locid AND a.lpid = c.lpid AND c.lpgid = e.lpgid AND a.locid = $locid
-						AND a.lpid_parent IS NULL AND a.id_parent = 1
-					ORDER BY a.no_urut, c.lpgid";
-			$rs = $base->dbQuery($sql);
+        $tpl->assignDynamic('row_setting', array(
+          'checked'     => $checked,
+          'GROUPSETTING'    => $groupsetting,
+          'VARTOCHECK'    => $strlodid,
+          'LODID'       => $rs->fields['lodid'],
+          'LPID'        => $rs->fields['lpid'],
+          'VSETPEMERIKSAAN' => $rs->fields['lpname'],
+        ));
 
-			while (!$rs->EOF)
-			{
-				if ($last_lpgrname != $rs->fields['lpgrname'])
-				{
-					$groupsetting = '<tr class="hideme">
-										<td class="label" colspan = "2"> '.$rs->fields['lpgrname'].'</td>
-									<tr>';
-				}
-				else
-					$groupsetting = '';
+        $last_lpgrname = $rs->fields['lpgrname'];
 
-				if ($reload == 1)
-				{
-					if ($print[$rs->fields['lpid']] == 't') $checked = ' checked="checked" ';
-					else $checked = ' ';
-				}
-				else
-					$checked = ' checked="checked" ';
+        $tpl->parseConcatDynamic('row_setting');
+        $rs->MoveNext();
+      }
 
-				$tpl->assignDynamic('row_setting', array(
-					'checked'			=> $checked,
-					'GROUPSETTING'		=> $groupsetting,
-					'VARTOCHECK' 		=> $strlodid,
-					'LODID'				=> $rs->fields['lodid'],
-					'LPID'				=> $rs->fields['lpid'],
-					'VSETPEMERIKSAAN'	=> $rs->fields['lpname'],
-				));
-
-				$last_lpgrname = $rs->fields['lpgrname'];
-
-				$tpl->parseConcatDynamic('row_setting');
-				$rs->MoveNext();
-			}
-
-          $sql_lis = "SELECT a.no_urut, a.nama_pemeriksaan, a.hasil, a.normal, 
-                    	a.unit, a.type, a.metode, a.flag
-                  	FROM lab_hasil a
-                  	WHERE a.no_kunjungan = ?
-                  	ORDER BY a.no_urut";
+          $sql_lis = "SELECT a.no_urut, a.nama_pemeriksaan, a.hasil, a.normal,
+                      a.unit, a.type, a.metode, a.flag
+                    FROM lab_hasil a
+                    WHERE a.no_kunjungan = ?
+                    ORDER BY a.no_urut";
           $base->dbsetMode(ADODB_FETCH_ASSOC);
           $rs_lis = $base->db->Execute($sql_lis,array($locid));
 
-          if($rs_lis->EOF && $printHasilLis != 't')
+          if($rs_lis->EOF)
           {
             $sql_param = "SELECT *
               FROM (SELECT a.lodid, a.locid, b.finish_date, b.finish_note, c.lpid, b.regpid AS reg_pas,
@@ -2585,7 +2591,7 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                     (SELECT y.lpgrname FROM laboratory_param x, lab_paramgroup y WHERE x.lpgid = y.lpgid AND x.lpid = a.lpid_parent)
                   END) AS lpgrname, c.lpname, a.result, a.result_note, c.lpsatuan, c.data, c.nreff,
                     a.subdata, a.is_printable, a.id_parent, a.no_urut, a.nnormal_sub, a.nnormal, c.urutan,
-                    e.lpgid, c.tipe_hasil, a.is_deplo
+                    e.lpgid, c.tipe_hasil, a.is_deplo, c.kode_lis, b.order_note, b.diag_klinik, b.order_date, b.valid_date
                 FROM laboratory_order_chem_detail a, laboratory_order_chem b, laboratory_param c
                 LEFT JOIN lab_paramgroup e ON c.lpgid = e.lpgid
                 WHERE a.locid = b.locid AND a.lpid = c.lpid AND a.locid = $locid AND a.id_parent = 1) AS aa
@@ -2596,14 +2602,20 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
         $last_lpgrname = '';
               $no = 1;
               $tpl->assign('VNOTE', $rs->fields['finish_note']);
+              $tpl->assign('VNOTECLINIC', $rs->fields['order_note']);
+              $tpl->assign('VDIAG', $rs->fields['diag_klinik']);
+
         while (!$rs->EOF)
         {
+          // Tembak Result Dari LIS
+          
+
           if ($last_lpgrname != $rs->fields['lpgrname'] && $rs->fields['id_parent'] == 1)
           {
                       $nmgrup = explode("[", $rs->fields['lpgrname']);
                       $nemgrup = TRIM($nmgrup[0]);
             $group = '<tr class="hideme">
-                  <td colspan="5" class="label"> <i>'.$rs->fields['lpgrname'].'</i></td>
+                  <td colspan="3" class="label"> <i>'.$rs->fields['lpgrname'].'</i></td>
                 <tr>';
           }
           else
@@ -2613,21 +2625,21 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                   $is_header = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs->fields['lpid']);
                   $nilai_normal = $is_header == 't' ? '' : $nilai_normal;
 
-          $result = $this->_get_nilai_hasil($rs->fields['tipe_hasil'], $rs->fields['result']);
-          if ($result == 'Negatif') $result = "Negative";
-                  if ($result == 'Positif') $result = "Positive";//.$rs->fields['result_note'];
-                  if ($result == 'Reactive') $result .= ($rs->fields['result_note']=='')? "" :" (".$rs->fields['result_note'].")";
+          $result = $this->_get_nilai_hasil($rs->fields['tipe_hasil'], $rs->fields['result']); //$this->myprint_r($result);
+      if ($result == 'Negatif') $result = "Negative";
+      if ($result == 'Positif') $result = "Positif".$rs->fields['result_note'];
+                  if ($result == 'Reactive') $result .= " (".$rs->fields['result_note'].")";
 
-          $flag_rev = $this->_get_flagging($base, $rs->fields['lpid'], $rs->fields['tipe_hasil'], $rs->fields['nnormal'], $result); 
+          $flag_rev = $this->_get_flagging($base, $rs->fields['lpid'], $rs->fields['tipe_hasil'], $rs->fields['nnormal'], $result);
           if ($flag_rev == '*')
           {
             $flag_rev = '<font color="#FF0000">'.$flag_rev.'</font>';
             $result = '<font color="#FF0000">'.$result.'</font>';
           }
 
-          $sql_child = "SELECT *
-                FROM laboratory_order_chem_detail a, laboratory_param_detail b
-                WHERE a.locid = $locid AND a.lpid_parent = b.lpid_parent AND a.lpid = b.lpid
+          $sql_child = "SELECT a.*, b.*, c.kode_lis
+                FROM laboratory_order_chem_detail a, laboratory_param_detail b, laboratory_param c
+                WHERE a.locid = $locid AND a.lpid_parent = b.lpid_parent AND a.lpid = b.lpid AND c.lpid = a.lpid
                   AND b.lpid_parent = ".$rs->fields['lpid']." AND a.lpid_parent = ".$rs->fields['lpid']."
                   AND a.id_parent = 2
                 ORDER BY b.lpid_urut";
@@ -2635,8 +2647,10 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
  //echo "CHILD: ".$sql_child."<br>";
           $sub_no = 1;
           $sub_row = "";
-          while (!$rs_child->EOF && $is_header == 't')
+         while (!$rs_child->EOF && $is_header == 't')
           {
+            // Tembak Result Dari LIS 
+
             $tipe_hasil2 = $base->dbGetOne("SELECT tipe_hasil FROM laboratory_param WHERE lpid = ".$rs_child->fields['lpid']);
             $lpname2 = $base->dbGetOne("SELECT lpname FROM laboratory_param WHERE lpid = ".$rs_child->fields['lpid']);
             $new_lpname2 = $lpname2;
@@ -2644,9 +2658,9 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                       $lpname2  = TRIM($lp_name2[0]);
 
 
-			//echo print_r($lp_name2);	
+      //echo print_r($lp_name2);
 
-                      $nilai_normal2 = $rs_child->fields['nnormal'];
+                      $nilai_normal2 =  $view_only == 1 ? '' : $rs_child->fields['nnormal'];
             $is_header2 = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs_child->fields['lpid']);
                       $nilai_normal2 = $is_header2 == 't' ? '' : $nilai_normal2;
 
@@ -2661,32 +2675,43 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
             {
               $flag_rev2 = '<font color="#FF0000">'.$flag_rev2.'</font>';
               $result2 = '<font color="#FF0000">'.$result2.'</font>';
-            }
+            } 
 
-            $sub_row .= "<tr class='hideme'>
-                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$new_lpname2."</td>
-                    <td style='text-align: center;'>".$result2.' '.$flag_rev2."</td>
-                    <td style='text-align: center;'>".$nilai_normal2."</td>
-                    <td style='text-align: center;'>".$sat2."</td>
-                    <td style='display:;'>".($rs_child->fields['metode'])."</td>
+            $col_leitis = $rs_child->fields['nilai_leitis'] == 't' ? 'background-color: #DA70D6; color: white;' : '';
+
+            if ( $view_only == 1) {
+              $sub_row .= "<tr class='hideme'>
+                    <td>".$new_lpname2."</td>
+                    <td style='text-align: left; display:none;".$col_leitis."'>".$result2.' '.$flag_rev2."</td> 
                   </tr>";
+            }
+else{
+            $sub_row .= "<tr class='hideme'>
+                    <td>".$new_lpname2."</td>
+                    <td style='text-align: left; ".$col_leitis."'>".$result2.' '.$flag_rev2."</td> 
+                  </tr>";
+                }
 
-            $sql_child3 = "SELECT *
-                  FROM laboratory_order_chem_detail a, laboratory_param_detail b
-                  WHERE a.locid = $locid AND a.lpid_parent = b.lpid_parent AND a.lpid = b.lpid AND b.lpid_parent = ".$rs_child->fields['lpid']."
-                    AND a.lpid_parent = ".$rs_child->fields['lpid']." AND a.id_parent = 3
+            $sql_child3 = "SELECT a.*, b.*, c.kode_lis
+                  FROM laboratory_order_chem_detail a, laboratory_param_detail b, laboratory_param c
+                  WHERE a.locid = $locid AND a.lpid_parent = b.lpid_parent AND a.lpid = b.lpid AND c.lpid = a.lpid
+                    AND b.lpid_parent = ".$rs_child->fields['lpid']." AND a.lpid_parent = ".$rs_child->fields['lpid']."
+                    AND a.id_parent = 3
                   ORDER BY b.lpid_urut";
             $rs_child3 = $base->dbquery($sql_child3);
 
 
 
             $sub_no3 = 1;
-            while (!$rs_child3->EOF && $is_header2 == 't')
+           while (!$rs_child3->EOF && $is_header2 == 't')
             {
+              // Tembak Result Dari LIS
+              
+
               $tipe_hasil3 = $base->dbGetOne("SELECT tipe_hasil FROM laboratory_param WHERE lpid = ".$rs_child3->fields['lpid']);
               $lpname3 = $base->dbGetOne("SELECT lpname FROM laboratory_param WHERE lpid = ".$rs_child3->fields['lpid']);
-	      $lpname_3 = $lpname3;
-	      $lp_name3 = explode("[", $lpname3);
+        $lpname_3 = $lpname3;
+        $lp_name3 = explode("[", $lpname3);
                           $lpname3  = TRIM($lp_name3[0]);
                           $nilai_normal3 = $rs_child3->fields['nnormal'];
               $is_header3 = $base->dbGetOne("SELECT is_header FROM laboratory_param WHERE lpid = ".$rs_child3->fields['lpid']);
@@ -2703,26 +2728,35 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
               {
                 $flag_rev3 = '<font color="#FF0000">'.$flag_rev3.'</font>';
                 $result3 = '<font color="#FF0000">'.$result3.'</font>';
-              }
+              } 
 
-                          $sub_row .= "<tr class='hideme'>
-                      <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$lpname_3."</td>
-                      <td style='text-align: center;' ini>".$result3.' '.$flag_rev3."</td>
-                      <td style='text-align: center;'>".$nilai_normal3."</td>
-                      <td style='text-align: center;'>".$sat3."</td>
-                      <td style='display:;'>".($rs_child3->fields['metode'])."</td>
+              $col_leitis = $rs_child3->fields['nilai_leitis'] == 't' ? 'background-color: #DA70D6; color: white;' : '';
+
+               if ($view_only == 1) {
+                    $sub_row .= "<tr class='hideme'>
+                      <td>".$lpname_3."</td>
+                      <td style='text-align: left;display:none; ".$col_leitis."'>".$result3.' '.$flag_rev3."</td>
                     </tr>";
+               }else{
+               $sub_row .= "<tr class='hideme'>
+                      <td>".$lpname_3."</td>
+                      <td style='text-align: left; ".$col_leitis."'>".$result3.' '.$flag_rev3."</td> 
+                    </tr>";
+               }
 
-              $sql_child4 = "SELECT *
-                    FROM laboratory_order_chem_detail a, laboratory_param_detail b
-                    WHERE a.locid = $locid AND a.lpid_parent = b.lpid_parent AND a.lpid = b.lpid AND b.lpid_parent=".$rs_child3->fields['lpid']."
-                      AND a.lpid_parent = ".$rs_child3->fields['lpid']." AND a.id_parent = 4
+             $sql_child4 = "SELECT a.*, b.*, c.kode_lis
+                    FROM laboratory_order_chem_detail a, laboratory_param_detail b, laboratory_param c
+                    WHERE a.locid = $locid AND a.lpid_parent = b.lpid_parent AND a.lpid = b.lpid AND c.lpid = a.lpid
+                      AND b.lpid_parent=".$rs_child3->fields['lpid']." AND a.lpid_parent = ".$rs_child3->fields['lpid']." AND a.id_parent = 4
                     ORDER BY b.lpid_urut";
               $rs_child4 = $base->dbquery($sql_child4);
 
               $sub_no4 = 1;
               while (!$rs_child4->EOF && $is_header3 == 't')
               {
+                // Tembak Result Dari LIS
+               
+
                 $tipe_hasil4 = $base->dbGetOne("SELECT tipe_hasil FROM laboratory_param WHERE lpid = ".$rs_child4->fields['lpid']);
                 $lpname4 = $base->dbGetOne("SELECT lpname FROM laboratory_param WHERE lpid = ".$rs_child4->fields['lpid']);
                               $lp_name4 = explode("[", $lpname4);
@@ -2744,19 +2778,18 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                   $result4 = '<font color="#FF0000">'.$result4.'</font>';
                 }
 
-                $sub_row .= "<tr class='hideme'>
-                        <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".$lpname4."</td>
-                        <td style='text-align: center;'>".$result4.' '.$flag_rev4."</td>
-                        <td style='text-align: center;'>".$nilai_normal4."</td>
-                        <td style='text-align: center;'>".$sat4."</td>
-                        <td style='display:;'>".($rs_child4->fields['metode'])."</td>
+
+                $col_leitis = $rs_child4->fields['nilai_leitis'] == 't' ? 'background-color: #DA70D6; color: white;' : '';
+
+                $sub_row .= "<tr class='hideme'> 
+                        <td>".$lpname4."</td>
+                        <td style='text-align: left; ".$col_leitis."'>".$result4.' '.$flag_rev4."</td> 
                       </tr>";
 
                 $sub_no4++;
                 $rs_child4->MoveNext();
               }
-
-              $sub_no3++;
+             $sub_no3++;
               $rs_child3->MoveNext();
             }
 
@@ -2767,16 +2800,21 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                   $lpnem = explode("[", $rs->fields['lpname']);
                   $xlpnem = TRIM($lpnem[0]);
 
+
+
+
           $tpl->assignDynamic('row_detail', array(
             'VGROUP'        => $group,
             'VNAMA_PARAM'     => '<b>'.$xlpnem.'</b>',
             'VFLAG'         => $flag,
-            'VRESULT'       => $result.' '.$flag_rev,
+            'VRESULT'       =>  $result.' '.$flag_rev,
             'VSATUAN'       => $is_header == 't' ? '' : $rs->fields['lpsatuan'],
             'VNORMAL'       => nl2br($nilai_normal),
             'VKET'          => $rs->fields['is_deplo'] == 't' ? 'Duplo' : '',
-                      'VMETODE_PEMERIKSAAN' => $rs->fields['metode'],
-                      'VSUB_PARAM'          => $sub_row
+            'VMETODE_PEMERIKSAAN' => $rs->fields['metode'],
+            'VSUB_PARAM'          => $sub_row,
+            'COL_LEITIS'      => $rs->fields['nilai_leitis'] == 't' ? 'background-color: #DA70D6; color: white;' : '',
+
           ));
 
           $no++;
@@ -2785,7 +2823,6 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
           $tpl->parseConcatDynamic('row_detail');
           $rs->MoveNext();
         }
-
         } else { // ada data dari LIS
 
           while(!$rs_lis->EOF)
@@ -2819,8 +2856,8 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
 
         }
 
-			$this->tpl = $tpl;
-		} /*}}}*/
+      $this->tpl = $tpl;
+    } /*}}}*/
 
 		function sub_laboratorium_list_order_search_detail_OLD($base)/*{{{*/
 		{
@@ -2830,7 +2867,7 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
 			$cmbtmp    = $this->get_var('cmbtmp');
 			$view_only = $this->get_var('vo');
             $draft     = $this->get_var('draft');
-			echo "eee";
+			
 			//jika reload filter lagi tampilannya
 			if($reload==1)
 			{

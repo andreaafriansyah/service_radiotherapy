@@ -12670,6 +12670,71 @@ $pid = preg_replace("/\D/","",$rm_pas);
 		die("<script language='javascript'>window.opener.location.reload();window.close();</script>");
 	} /*}}}*/
 
+	function sub_test_hl7($base){
+		// Timestamp sekarang (untuk MSH dan nama file)
+		$timestamp = date("YmdHis");
+
+		$folderPath = "radiotherapy_hl7";
+
+	// Pastikan folder ada
+	  if (!file_exists($folderPath)) {
+   	 	mkdir($folderPath, 0777, true); // Buat folder jika belum ada (recursive)
+		}
+
+		// Nama file dengan path lengkap
+		$filename = $folderPath . "/adt_" . $patientId . ".hl7";
+
+		// Isi HL7 message
+	 	$hl7_message ="MSH|^~\\&|webPAS^HL7CISINV10.14.11^L|1234NBH|Receiver||20190826101555||ADT^A08|5016795111111|D|2.3.1|||||AUS||en^^ISO 639-1\r\n" .
+			"EVN||20190826101547||DNA\r\n" .
+			"PID||334455|||AND2222^RON2233^^^^^||19520128|M||9^Not Stated^NHDD-01|\"\"^\"\"^TS^500016^India||||1504^Swedish^NHDD-132^N|M^Married^HL70002|N5|111|||||AUSTRALIA|||1||Resident||\r\n" .
+			"PV1||O|RO^^^^^^^^Preadmission Telephone Clinic||1257211|||H000038027^Sherlock^Matthew^^^Dr^^webPAS|~||||||||||1257211|PUB||||||||||||||||||||||||20201029091639|20201203124909||||\r\n" .
+			"DG1|1||5454666|||F|||||||||\r\n" .
+			"DG1|2||677888^|||F|||||||||"; 
+
+		$this->_sendHL7viaMLLP("10.4.32.98", 9900, $hl7_message);
+
+		// Simpan ke file
+		file_put_contents($filename, $hl7_message);
+
+		// Output info
+		echo "File HL7 berhasil dibuat di folder <strong>$folderPath</strong>:<br />";
+		echo "<strong>" . htmlspecialchars($filename) . "</strong><br />";
+		echo nl2br(htmlspecialchars($hl7_message));	
+
+	}
+
+	function _sendHL7viaMLLP($host, $port, $hl7Message) {
+    $startBlock = chr(0x0B);
+    $endBlock   = chr(0x1C);
+    $carriageReturn = chr(0x0D);
+
+    // Bungkus HL7 dengan protokol MLLP
+    $mllpMessage = $startBlock . $hl7Message . $endBlock . $carriageReturn;
+
+    // Buat koneksi TCP
+    $socket = fsockopen($host, $port, $errno, $errstr, 10);
+    if (!$socket) {
+        echo "Gagal koneksi ke $host:$port. Error: $errstr ($errno)<br />";
+        return fialse;
+    }
+
+    // Kirim data HL7
+    fwrite($socket, $mllpMessage);
+
+    // Baca response dari server (opsional)
+    $response = '';
+    while (!feof($socket)) {
+        $response .= fgets($socket, 128);
+    }
+
+    fclose($socket);
+
+    echo "HL7 berhasil dikirim ke $host:$port.<br />";
+    echo "Response:<br /><pre>" . htmlspecialchars($response) . "</pre>";
+
+    return true;
+	}
 
 }
 ?>

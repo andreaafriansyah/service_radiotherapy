@@ -117,10 +117,11 @@ class kalkulator_lab extends laboratory
 
 		//ini loh
 
-		$add_sql = $param == '' ? '' : "WHERE lower(c.lpname) LIKE '%".$param."%'";
+		$add_sql = $param == '' ? '' : " AND lower(c.lpname) LIKE '%".$param."%'";
 
 		$sql = "SELECT a.lpgid,a.lpgrname, c.lpname, c.lpid FROM lab_paramgroup a
 				JOIN laboratory_param c ON c.lpgid=a.lpgid AND c.is_test = true 
+				WHERE c.is_active = 't'
 				".$add_sql."
 				ORDER BY a.no_urut, c.urutan";
 		$rs = $base->db->Execute($sql);
