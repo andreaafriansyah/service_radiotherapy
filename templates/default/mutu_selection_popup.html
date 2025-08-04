@@ -1,0 +1,58 @@
+<!-- START: mutu_selection_popup.html -->
+<script type="text/javascript">
+
+    window.onload = function() {
+        const checkboxes = document.querySelectorAll('input[type="checkbox"][name="selected_items[]"]');
+        checkboxes.forEach(cb => cb.checked = true);
+    };
+
+    function selectItems() {
+        var selected = [];
+        var checkboxes = document.getElementsByName('selected_items[]');
+        
+        for (var i = 0; i < checkboxes.length; i++) {
+            if (checkboxes[i].checked) {
+                selected.push(checkboxes[i].value);
+            }
+        }
+        
+        if (selected.length > 0) {
+            window.opener.updateSelectedData('{VTYPE}', '{VREGPID}', selected.join(', '));
+            window.close();
+        } else {
+            alert('Pilih setidaknya satu item');
+        }
+    }
+</script>
+
+<div class="general-container">
+    <header>Pilih {VTITLE}</header>
+    
+    <table width="100%" class="typ1 strp">
+        <tr>
+            <td>
+                <div class="tableTitle" style="margin: 0;">{VTITLE}</div>
+                <table width="100%" id="tbl_selection">
+                    <thead>
+                        <tr>
+                            <th>Pilih</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <tr>
+                            <td align="center"><input type="checkbox" name="selected_items[]" value="{VDATA}" {VCHECKED} /></td>
+                            <td>{VDATA}</td>
+                        </tr>
+                        <!-- END DYNAMIC BLOCK: row -->
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <input class="btn btn-secondary" type="button" value="Pilih" onclick="selectItems();" />&nbsp;
+    <input class="btn btn-secondary" type="button" value="Tutup" onclick="window.close();" />
+</div>
+<!-- END: mutu_selection_popup.html -->

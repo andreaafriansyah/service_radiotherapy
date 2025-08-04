@@ -63,7 +63,8 @@
                     	$base->getLang('SURVELANS HAIs RAWAT INAP')                => '?mod=mutu&cmd=mutu_list_ppi_sh&'.MYSID,
                     	$base->getLang('SENSUS HARIAN RUANGAN RAWAT INAP')              => '?mod=mutu&cmd=mutu_list_ppi_sh_inap&'.MYSID,
                     	$base->getLang('SENSUS HARIAN RUANGAN RAWAT INAP (SETUP)')      => '?mod=mutu&cmd=mutu_list_ppi_sh_inap_setup&'.MYSID,
-                    	$base->getLang('SURVELAN HAIs OK')     => '?mod=mutu&cmd=mutu_list_ppi_form_sh_ido&'.MYSID,    
+                    	$base->getLang('SURVELAN HAIs OK')     => '?mod=mutu&cmd=mutu_list_ppi_form_sh_ido&'.MYSID,
+                        $base->getLang('GRAFIK SURVELANS HAIs RAWAT INAP')                => '?mod=mutu&cmd=mutu_list_ppi_sh&'.MYSID,    
 		    )),
 		    $base->getlang('Laporan')   => array('report.png', array(
 			$base->getLang('LAPORAN HASIL SURVELANS')                      => '?mod=mutu&cmd=mutu_laporan_hasil_surveilans&'.MYSID,
@@ -1966,21 +1967,21 @@
             $bulan = ($m < 10) ? "0".@intval($m) : $m;
 
             // Query Header
-            $sql = "SELECT b.mmpid, b.nama_ppi, COUNT(a.mmpid) AS col, 0 AS row, b.is_header FROM mutu_mst_ppi a, mutu_mst_ppi b WHERE b.mmpid = a.parent_mmpid GROUP BY b.mmpid, b.nama_ppi, b.is_header
+            $sql = "SELECT b.mmpid, b.nama_ppi, COUNT(a.mmpid) AS col, 0 AS row, b.is_header FROM mutu_mst_ppi a, mutu_mst_ppi b WHERE b.mmpid = a.parent_mmpid and a.is_aktif IS TRUE GROUP BY b.mmpid, b.nama_ppi, b.is_header
                     UNION
                     SELECT mmpid, nama_ppi, 0 AS col, 2 AS row, is_header FROM mutu_mst_ppi WHERE mmpid = 3
                     UNION
-                    SELECT mmpid, nama_ppi, 0 AS col, 0 AS row, is_header FROM mutu_mst_ppi WHERE is_header IS FALSE ORDER BY mmpid";
+                    SELECT mmpid, nama_ppi, 0 AS col, 0 AS row, is_header FROM mutu_mst_ppi WHERE is_header IS FALSE and is_aktif is TRUE ORDER BY mmpid";
             $rs = $base->dbQuery($sql);
 
             while (!$rs->EOF) {
                 if ($rs->fields['is_header'] == 't') {
                     if ($rs->fields['row'] <> 0)
-                        $header .= '<th colspan="2">'.$base->getLang('Keterangan').'</th>
+                        $header .= '<th rowspan="2">'.$base->getLang('Keterangan').'</th>
                                     <th rowspan="'.$rs->fields['row'].'">'.$base->getLang('Diagnosa').'</th>
                                     <th rowspan="'.$rs->fields['row'].'">'.$rs->fields['nama_ppi'].'</th>';
                     else
-                        $header .= '<th colspan="'.$rs->fields['col'].'">'.$rs->fields['nama_ppi'].'</th>';
+                         $header .= '<th colspan="'.$rs->fields['col'].'">'.$rs->fields['nama_ppi'].'</th>';
                 } else {
                     $header2 .= '<th>'.$rs->fields['nama_ppi'].'</th>';
                     $subheader[$rs->fields['mmpid']] = strtolower($rs->fields['nama_ppi']);
@@ -2032,6 +2033,8 @@
                 $hap = ($rs->fields['hap'] == '12') ? '<img src="images/ceklist.gif" />' : '';
                 $dekub = ($rs->fields['dekub'] == '13') ? '<img src="images/ceklist.gif" />' : '';
                 $iber = ($rs->fields['iber'] == '3') ? '<img src="images/ceklist.gif" />' : '';
+                $op = ($rs->fields['op'] == '14') ? '<img src="images/ceklist.gif" />' : '';
+                $ido = ($rs->fields['ido'] == '15') ? '<img src="images/ceklist.gif" />' : '';
 
                 $total_pasien += 1;
                 if ($rs->fields['ivl'] == '4')
@@ -2067,24 +2070,33 @@
                 if ($rs->fields['iber'] == '3')
                     $record2[$rs->fields['iber']] += 1;
 
+                if ($rs->fields['op'] == '14')
+                    $record2[$rs->fields['op']] += 1;
+
+                if ($rs->fields['ido'] == '15')
+                    $record2[$rs->fields['ido']] += 1;
+
                 $record[$rs->fields['tgl']] .= '<tr>
                                         <td align="center">&nbsp;</td>
                                         <td align="center">'.$this->get_medical_record_id($data['pid']).'</td>
                                         <td>'.$data['nama_pasien'].'</td>
-                                        <td align="center">'.$ivl.'</td>
-                                        <td align="center">'.$cvl.'</td>
-                                        <td align="center">'.$uc.'</td>
-                                        <td align="center">'.$vent.'</td>
-                                        <td align="center">'.$iadp.'</td>
-                                        <td align="center">'.$isk.'</td>
-                                        <td align="center">'.$vap.'</td>
-                                        <td align="center">'.$pleb.'</td>
-                                        <td align="center">'.$hap.'</td>
-                                        <td align="center">'.$dekub.'</td>
-                                        <td>'.$data['Keterangan_ab'].'</td>
-                                        <td>'.$data['hasil_kultur'].'</td>
-                                        <td>'.$data['diagnosa'].'</td>
-                                        <td align="center">'.$iber.'</td>
+                                        <td align="center">'.$ivl.'</td>                                         <!-- IVL -->
+                                        <td align="center">'.$pleb.'</td>                                        <!-- Pleb -->
+                                        <td align="center">'.$cvl.'</td>                                         <!-- CVL -->
+                                        <td align="center">'.$iadp.'</td>                                        <!-- IAD -->
+                                        <td align="center">'.$uc.'</td>                                          <!-- UC -->
+                                        <td align="center">'.$isk.'</td>                                         <!-- ISK -->
+                                        <td align="center">'.$vent.'</td>                                        <!-- Vent -->
+                                        <td align="center">'.$vap.'</td>                                         <!-- VAP -->
+                                        <td align="center">'.$op.'</td>                                          <!-- OP -->
+                                        <td align="center">'.$ido.'</td>                                         <!-- IDO -->
+                                        <td align="center">'.$iber.'</td>                                        <!-- Tirah Baring -->
+                                        <td align="center">'.$hap.'</td>                                         <!-- HAP -->
+                                        <td align="center">'.$dekub.'</td>                                       <!-- Dekub -->
+                                        <td>'.$data['Keterangan_ab'].'</td>                                      <!-- AB -->
+                                        <td>'.$data['hasil_kultur'].'</td>                                       <!-- Hasil Kultur -->
+                                        <td>'.$data['diagnosa'].'</td>                                           <!-- ICD10 -->
+                                        <td>'.$data['diagnosa_freetext'].'</td>                                  <!-- ICD10 Freetext -->
                                     </tr>';
 
                 $rs->MoveNext();
@@ -2096,7 +2108,7 @@
                 $tgl = $y.'-'.$m.'-'.$d;
                 $tgl = ($is_excel=='yes' || $is_print=='yes') ? $dp->dbtstamp2stringina($tgl) : '<a href="#" onclick="viewData(\''.$room_id.'\', \''.$tgl.'\')" title="Lihat Data">'.$dp->dbtstamp2stringina($tgl).'</a>';
 
-                $tr_tgl = '<tr><td colspan="17"><b style="margin-left: 30px;">'.$tgl.'</b></td></tr>';
+                $tr_tgl = '<tr><td colspan="22"><b style="margin-left: 30px;">'.$tgl.'</b></td></tr>';
                 if ($record[$i])
                     $tr_tgl .= $record[$i];
 
@@ -2107,19 +2119,70 @@
                 $tpl->parseConcatDynamic('row');
             }
 
+            // $tr_sub = '<tr><td align="right" colspan="3"><b style="margin-left: 30px;">'.$base->getLang('SUBTOTAL').'</b></td>';
+            // foreach ($subheader as $k => $v) {
+            //     $totalsub = ($record2[$k]) ? $record2[$k] : 0;
+            //     $tr_sub .= '<td align="center">'.$totalsub.'</td>';
+            // }
             $tr_sub = '<tr><td align="right" colspan="3"><b style="margin-left: 30px;">'.$base->getLang('SUBTOTAL').'</b></td>';
-            foreach ($subheader as $k => $v) {
-                $totalsub = ($record2[$k]) ? $record2[$k] : 0;
-                $tr_sub .= '<td align="center">'.$totalsub.'</td>';
-            }
 
-            $totaltb = ($record2['3']) ? $record2['3'] : 0;
+            // Hitung manual untuk setiap kolom yang ingin ditampilkan
+            $ivl_total = isset($record2[4]) ? $record2[4] : 0;
+            $pleb_total = isset($record2[11]) ? $record2[11] : 0;
+            $cvl_total = isset($record2[5]) ? $record2[5] : 0;
+            $iadp_total = isset($record2[8]) ? $record2[8] : 0;
+            $uc_total = isset($record2[6]) ? $record2[6] : 0;
+            $isk_total = isset($record2[9]) ? $record2[9] : 0;
+            $vent_total = isset($record2[7]) ? $record2[7] : 0;
+            $vap_total = isset($record2[10]) ? $record2[10] : 0;
+            $op_total = isset($record2[7]) ? $record2[7] : 0;
+            $ido_total = isset($record2[14]) ? $record2[14] : 0;
+            $tibar_total = isset($record2[3]) ? $record2[3] : 0;
+            $hap_total = isset($record2[15]) ? $record2[15] : 0;
+            $dekub_total = isset($record2[13]) ? $record2[13] : 0;
+
+            $tr_sub .= '
+                <td align="center">'.$ivl_total.'</td>      <!-- IVL -->
+                <td align="center">'.$pleb_total.'</td>     <!-- Pleb -->
+                <td align="center">'.$cvl_total.'</td>      <!-- CVL -->
+                <td align="center">'.$iadp_total.'</td>     <!-- IAD -->
+                <td align="center">'.$uc_total.'</td>       <!-- UC -->
+                <td align="center">'.$isk_total.'</td>      <!-- ISK -->
+                <td align="center">'.$vent_total.'</td>     <!-- Vent -->
+                <td align="center">'.$vap_total.'</td>      <!-- VAP -->
+                <td align="center">'.$ido_total.'</td>     <!-- IDO -->
+                <td align="center">'.$op_total.'</td>      <!-- OP -->
+                <td align="center">'.$tibar_total.'</td>      <!-- TIBAR -->
+                <td align="center">'.$hap_total.'</td>      <!-- HAP -->
+                <td align="center">'.$dekub_total.'</td>    <!-- Dekub -->
+            ';
+
             $tr_sub .= '<td align="center" colspan="3">&nbsp;</td>
                         <td align="center">'.$totaltb.'</td>
                         </tr>';
+            
+
+            $pleb_ivl = ($ivl_total > 0) ? round(($pleb_total/$ivl_total)*1000, 2) : 0;
+            $iad_cvl = ($cvl_total > 0) ? round(($iadp_total/$cvl_total)*1000, 2) : 0;
+            $isk_uc = ($uc_total > 0) ? round(($isk_total/$uc_total)*1000, 2) : 0;
+            $vap_vent = ($vent_total > 0) ? round(($vap_total/$vent_total)*1000, 2) : 0;
+            $ido_op = ($op_total > 0) ? round(($ido_total/$op_total)*1000, 2) : 0;
+            $hap_tibar = ($tibar_total > 0) ? round(($hap_total/$tibar_total)*1000, 2) : 0;
+            $dekub_tibar = ($tibar_total > 0) ? round(($dekub_total/$tibar_total)*1000, 2) : 0;
+
+            $tr_calculation = '<tr><td align="right" colspan="3"><b style="margin-left: 30px;">HASIL PERHITUNGAN</b></td>
+                <td align="center" colspan="2">Pleb/IVL: '.number_format($pleb_ivl, 2).'‰</td>  <!-- (pleb/ivl)*1000 -->
+                <td align="center" colspan="2">IAD/CVL: '.number_format($iad_cvl, 2).'‰</td>    <!-- (iad/cvl)*1000 -->
+                <td align="center" colspan="2">ISK/UC: '.number_format($isk_uc, 2).'‰</td>     <!-- (isk/uc)*1000 -->
+                <td align="center" colspan="2">VAP/VENT: '.number_format($vap_vent, 2).'‰</td>   <!-- (vap/vent)*1000 -->
+                <td align="center" colspan="2">IDO/OP: '.number_format($ido_op, 2).'‰</td>     <!-- (ido/op)*1000 -->
+                <td align="center" colspan="2">HAP/TIBAR: '.number_format($hap_tibar, 2).'‰</td>              <!-- (hap/tibar)*1000 -->
+                <td align="center" colspan="2">DEKUB/TIBAR: '.number_format($dekub_tibar, 2).'‰</td>            <!-- (dekub/tibar)*1000 -->
+                <td align="center" colspan="5">&nbsp;</td>
+            </tr>';
 
             $this->_infors($base, $tpl);
-            $tr_total = '<tr><td colspan="17"><b style="margin-left: 30px;">TOTAL PASIEN : '.$total_pasien.'</b></td></tr>';
+            $tr_total = '<tr><td colspan="22"><b style="margin-left: 30px;">TOTAL PASIEN : '.$total_pasien.'</b></td></tr>';
             $tpl->assign(array(
                 'TITLE'     => $base->getLang('Survelans Rawat Inap'),
                 'PERIODE'   => $base->getLang('Periode'),
@@ -2138,11 +2201,51 @@
                 'HEAD2'     => $header2,
                 'TR_TOT'    => $tr_total,
                 'TR_SUB'    => $tr_sub,
+                'TR_CALC'   => $tr_calculation,
                 'SID'       => MYSID,
             ));
 
             $this->tpl = $tpl;
         } /*}}}*/
+
+        function _get_patient_autofill_data($base, $regpid) {
+
+            
+
+            $data = array(
+                'ab' => array(),
+                'diagnosa' => array(),
+                'diagnosa_freetext' => array()
+            );
+
+            // Query untuk AB
+            $sql = "SELECT select d.nama_barang from transaksi t join transaksi_d d on (t.kode_trans = d.kode_trans ) WHERE noreg = '$regpid'";
+            $rs = $this->base->dbQuery($sql);
+            while (!$rs->EOF) {
+                $data['nama_barang'][] = $rs->fields; // Sesuaikan dengan field yang diperlukan
+                $rs->MoveNext();
+            }
+
+            // Query untuk diagnosa
+            $sql = "SELECT i.kode || ' - ' || i.nama as icd10 FROM patient_icd p 
+                    LEFT JOIN icd10 i ON (p.icdid = i.icdid) 
+                    WHERE p.regpid = $regpid";
+            $rs = $this->base->dbQuery($sql);
+            while (!$rs->EOF) {
+                $data['diagnosa'][] = $rs->fields['icd10'];
+                $rs->MoveNext();
+            }
+
+            // Query untuk diagnosa_freetext
+            $sql = "SELECT assesment FROM kunjungan_dokter WHERE regpid = $regpid";
+            $rs = $this->base->dbQuery($sql);
+            while (!$rs->EOF) {
+                $data['diagnosa_freetext'][] = $rs->fields['assesment'];
+                $rs->MoveNext();
+            }
+
+            return $data;
+        }
 
         function sub_mutu_list_ppi_sh_add ($base) /*{{{*/
         {
@@ -2175,6 +2278,13 @@
             $userid = $this->S['userdata']->pid;
             $act = $this->get_var('act');
             $status = $this->get_var('status');
+            $diagnosa_freetext = $this->get_var('diagnosa_freetext',array());
+            $regpid = $this->get_var('regpid'); 
+
+            // Start - Penambahan R_2166
+           $jak_op = $this->get_var('jak_op',array());
+           $ki_ido = $this->get_var('ki_ido',array());
+            // END 
 
             if ($act) {
                 $base->db->BeginTrans();
@@ -2193,6 +2303,8 @@
                             'Keterangan_ab' => $ket_ab[$k],
                             'hasil_kultur'  => $hasil_kultur[$k],
                             'diagnosa'      => $diagnosa[$k],
+                            'diagnosa_freetext'      => $diagnosa_freetext[$k],
+                            'regpid' => $regpid[$k]
                         );
 
                         $data_rec['ppi_sh'] = $colom;
@@ -2249,6 +2361,15 @@
                         if ($tibar[$v][0] == 3)
                             $sqli[] = "INSERT INTO mutu_list_ppi_d (mlpid, mmpid, jumlah)
                                         VALUES (CURRVAL('mutu_list_ppi_mlpid_seq'), ".$tibar[$v][0].", 1)";
+
+                        if ($jak_op[$v][0] == 14)
+                            $sqli[] = "INSERT INTO mutu_list_ppi_d (mlpid, mmpid, jumlah)
+                                        VALUES (CURRVAL('mutu_list_ppi_mlpid_seq'), ".$jak_op[$v][0].", 1)";
+
+                        if ($ki_ido[$v][0] == 15)
+                            $sqli[] = "INSERT INTO mutu_list_ppi_d (mlpid, mmpid, jumlah)
+                                        VALUES (CURRVAL('mutu_list_ppi_mlpid_seq'), ".$ki_ido[$v][0].", 1)";
+
                     }
           }
                 }
@@ -2270,17 +2391,17 @@
             }
 
             // Query Header
-            $sql = "SELECT b.mmpid, b.nama_ppi, COUNT(a.mmpid) AS col, 0 AS row, b.is_header FROM mutu_mst_ppi a, mutu_mst_ppi b WHERE b.mmpid = a.parent_mmpid GROUP BY b.mmpid, b.nama_ppi, b.is_header
+            $sql = "SELECT b.mmpid, b.nama_ppi, COUNT(a.mmpid) AS col, 0 AS row, b.is_header FROM mutu_mst_ppi a, mutu_mst_ppi b WHERE b.mmpid = a.parent_mmpid  AND a.is_aktif IS TRUE GROUP BY b.mmpid, b.nama_ppi, b.is_header
                     UNION
                     SELECT mmpid, nama_ppi, 0 AS col, 2 AS row, is_header FROM mutu_mst_ppi WHERE mmpid = 3
                     UNION
-                    SELECT mmpid, nama_ppi, 0 AS col, 0 AS row, is_header FROM mutu_mst_ppi WHERE is_header IS FALSE ORDER BY mmpid";
+                    SELECT mmpid, nama_ppi, 0 AS col, 0 AS row, is_header FROM mutu_mst_ppi WHERE is_header IS FALSE and is_aktif is true ORDER BY mmpid";
             $rs = $base->dbQuery($sql);
 
             while (!$rs->EOF) {
                 if ($rs->fields['is_header'] == 't') {
                     if ($rs->fields['row'] <> 0)
-                        $header .= '<th colspan="2">'.$base->getLang('Keterangan').'</th>
+                        $header .= '<th rowspan="2">'.$base->getLang('Keterangan').'</th>
                                     <th rowspan="'.$rs->fields['row'].'">'.$base->getLang('Diagnosa').'</th>
                                     <th rowspan="'.$rs->fields['row'].'">'.$rs->fields['nama_ppi'].'</th>';
                     else
@@ -2298,13 +2419,15 @@
             }
 
             $sql = "SELECT aa.mlpid, aa.room_id, aa.tgl, aa.data, SUM(aa.ivl) AS ivl, SUM(aa.cvl) AS cvl, SUM(aa.uc) AS uc, SUM(aa.vent) AS vent, SUM(aa.iadp) AS iadp, 
-                        SUM(aa.isk) AS isk, SUM(aa.vap) AS vap, SUM(aa.pleb) AS pleb, SUM(aa.hap) AS hap, SUM(aa.dekub) AS dekub, SUM(aa.iber) AS iber
+                        SUM(aa.isk) AS isk, SUM(aa.vap) AS vap, SUM(aa.pleb) AS pleb, SUM(aa.hap) AS hap, SUM(aa.dekub) AS dekub, SUM(aa.iber) AS iber,
+                        SUM(aa.op) AS op, SUM(aa.ido) AS ido
                     FROM (SELECT a.mlpid, a.room_id, DATE_PART('day', a.tanggal) AS tgl, a.data, (CASE WHEN b.mmpid = 4 THEN b.mmpid ELSE 0 END) AS ivl,
                             (CASE WHEN b.mmpid = 5 THEN b.mmpid ELSE 0 END) AS cvl, (CASE WHEN b.mmpid = 6 THEN b.mmpid ELSE 0 END) AS uc,
                             (CASE WHEN b.mmpid = 7 THEN b.mmpid ELSE 0 END) AS vent, (CASE WHEN b.mmpid = 8 THEN b.mmpid ELSE 0 END) AS iadp,
                             (CASE WHEN b.mmpid = 9 THEN b.mmpid ELSE 0 END) AS isk, (CASE WHEN b.mmpid = 10 THEN b.mmpid ELSE 0 END) AS vap,
                             (CASE WHEN b.mmpid = 11 THEN b.mmpid ELSE 0 END) AS pleb, (CASE WHEN b.mmpid = 12 THEN b.mmpid ELSE 0 END) AS hap,
-                            (CASE WHEN b.mmpid = 13 THEN b.mmpid ELSE 0 END) AS dekub, (CASE WHEN b.mmpid = 3 THEN b.mmpid ELSE 0 END) AS iber
+                            (CASE WHEN b.mmpid = 13 THEN b.mmpid ELSE 0 END) AS dekub, (CASE WHEN b.mmpid = 3 THEN b.mmpid ELSE 0 END) AS iber,
+                            (CASE WHEN b.mmpid = 14 THEN b.mmpid ELSE 0 END) AS op, (CASE WHEN b.mmpid = 15 THEN b.mmpid ELSE 0 END) AS ido
                         FROM mutu_list_ppi a
                         LEFT JOIN mutu_list_ppi_d b ON (a.mlpid = b.mlpid)
                         WHERE a.type = 3 AND a.is_show IS TRUE AND DATE(a.tanggal) = '$tanggal' AND a.room_id = '$room_id') aa
@@ -2322,6 +2445,7 @@
                 $mlpid = $rs->fields['mlpid'];
                 $disp_del = "";
 
+
                 $tpl->assignDynamic('row', array(
                     'VMLPID'        => $rs->fields['mlpid'],
                     'VPID'          => $data['pid'],
@@ -2337,10 +2461,14 @@
                     'VKID_PLEB'     => $rs->fields['pleb'] ,
                     'VKID_HAP'      => $rs->fields['hap'] ,
                     'VKID_DEKUB'    => $rs->fields['dekub'] ,
-                    'VKET_AB'       => $data['Keterangan_ab'],
+                    'VKET_AB'       => implode('<br>', array_map('trim', explode(',', $data['keterangan_ab']))),
                     'VHAS_KULTUR'   => $data['hasil_kultur'],
-                    'VDIAG'         => $data['diagnosa'],
+                    'VDIAG'         => implode('<br>', array_map('trim', explode(',', $data['diagnosa']))),
                     'VTIBAR'        => $rs->fields['iber'],
+                    'VJAK_OP'        => $rs->fields['op'],
+                    'VKID_IDO'        => $rs->fields['ido'],
+                    'VDIAG_FREE'         => implode('<br>', array_map('trim', explode(',', $data['diagnosa_freetext']))),
+                    'VREGPID'          => $data['regpid'],
                 ));
 
                 $tpl->parseConcatDynamic('row');
@@ -4396,7 +4524,7 @@
 
     function sub_searchPasien ($base) /*{{{*/
         {
-            // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+            if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_searchPasien.html');
 
@@ -4474,7 +4602,7 @@
             if ($room == 'ICU' || $room == 'NICU' || $room == 'PICU')
                 $sql = "SELECT a.pid, c.name_real, a.no_reg, a.reg_date, a.discharge_date, (CASE WHEN a.is_inpatient IS TRUE THEN 'IP' ELSE 'OP' END) AS type_kunjungan,
                             get_department_name(a.current_dept_nr) AS unit, (CASE WHEN a.is_inpatient IS TRUE THEN d.room_prefix ELSE 'RAWAT JALAN' END) AS hrid,
-                            a.doctor_id, NULL AS tgl_operasi, NULL AS diagnosa, NULL AS jenis_op, NULL AS orrid, NULL AS room_op
+                            a.doctor_id, NULL AS tgl_operasi, NULL AS diagnosa, NULL AS jenis_op, NULL AS orrid, NULL AS room_op, a.regpid
                         FROM regpatient a
                         INNER JOIN vhotel_allbed d ON d.hbid = a.current_bed_nr
                         INNER JOIN person c ON c.pid = a.pid
@@ -4611,6 +4739,7 @@
                     'VJEN_OP'   => $rs->fields['jenis_op'],
                     'VORRID'    => $rs->fields['orrid'],
                     'VROOM_OP'  => $rs->fields['room_op'],
+                    'VREGPID'  => $rs->fields['regpid'],
                 ));
 
                 $tpl->parseConcatDynamic('row');
@@ -14554,6 +14683,96 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 			));
 			die();
 		} /*}}}*/
+
+        function sub_showSelectionData($base) {
+            //$base->db->debug=true;
+            $tpl = $base->_get_tpl('mutu_selection_popup.html');
+            $tpl->defineDynamicBlock('row');
+            
+            $type = $this->get_var('type');
+            $regpid = $this->get_var('regpid');
+            $current = $this->get_var('current');
+            $currentItems = explode(', ', $current);
+            
+            // Ambil data dari database berdasarkan type
+            $data = array();
+            $title = '';
+            
+            switch ($type) {
+                case 'diagnosa':
+                    $title = 'Diagnosa';
+                    $sql = "SELECT i.kode || ' - ' || i.nama as icd10 
+                            FROM patient_icd p 
+                            LEFT JOIN icd10 i ON (p.icdid = i.icdid) 
+                            WHERE p.regpid = $regpid";
+                    $rs = $base->dbQuery($sql);
+                    while (!$rs->EOF) {
+                        $data[] = $rs->fields['icd10'];
+                        $rs->MoveNext();
+                    }
+                    break;
+                    
+                case 'diagnosa_freetext':
+                    $title = 'Diagnosa Freetext';
+                    $sql = "SELECT assesment FROM kunjungan_dokter WHERE regpid = $regpid";
+                    $rs = $base->dbQuery($sql);
+                    while (!$rs->EOF) {
+                        $data[] = $rs->fields['assesment'];
+                        $rs->MoveNext();
+                    }
+                    break;
+                    
+                case 'ket_ab':
+                    $title = 'AB';
+                    $sql = "SELECT d.nama_barang 
+                    FROM transaksi t 
+                    JOIN transaksi_d d ON (t.kode_trans = d.kode_trans ) 
+                    JOIN mst_barang m ON (d.kode_brg = m.kode_brg )
+                    WHERE m.kode_benbrg ='M002' AND t.noreg = '$regpid'";
+                    $rs = $base->dbQuery($sql);
+                    while (!$rs->EOF) {
+                        $data[] = $rs->fields['nama_barang'];
+                        $rs->MoveNext();
+                    }
+                    break;
+
+                case 'hasil_kultur':
+                    $title = 'Hasil Kultur';
+                    $sql = "SELECT b.listcode || ' - ' || b.listname as listname, a.adlid
+                            FROM askep_data_list a
+                            JOIN askep_list b ON (a.alid = b.alid)
+                            WHERE b.listcode = 'UPHK001' AND a.regpid = $regpid";
+                    $rs = $base->dbQuery($sql);
+                    while (!$rs->EOF) {
+                        $data[] = $rs->fields['listname'];
+                        $rs->MoveNext();
+                    }
+                    break;
+            }
+            
+            // Tampilkan data
+            if (empty($data)) {
+                $tpl->assign('VDATA', 'Data Tidak Ada');
+                $tpl->parse('row');
+            } else {
+                foreach ($data as $item) {
+                    $checked = in_array($item, $currentItems) ? 'checked="checked"' : '';
+                    $tpl->assignDynamic('row', array(
+                        'VDATA' => htmlspecialchars($item),
+                        'VCHECKED' => $checked
+                    ));
+                    $tpl->parseConcatDynamic('row');
+                }
+            }
+            
+            $tpl->assign(array(
+                'VTITLE' => $title,
+                'VTYPE' => $type,
+                'VREGPID' => $regpid
+            ));
+            
+            $this->tpl = $tpl;
+        }
 
 }
 ?>

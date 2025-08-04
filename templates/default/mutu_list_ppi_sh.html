@@ -1,15 +1,15 @@
 <!-- START: mutu_list_ppi_sh.html -->
 
 <script type="text/javascript">
-	function viewData (room_id, tgl) {
-		popFullScreen("?mod=mutu_nh&cmd=mutu_list_ppi_sh_add&room_id="+room_id+"&tgl="+tgl+"&{SID}");
+	function viewData(room_id, tgl) {
+		popFullScreen("?mod=mutu_nh&cmd=mutu_list_ppi_sh_add&room_id=" + room_id + "&tgl=" + tgl + "&{SID}");
 	}
 
-	function do_printxls (type) {
+	function do_printxls(type) {
 		$link = "printnew.php?mod=mutu_nh&cmd=mutu_list_ppi_sh";
-		$link += "&m="+frm.m.value;
-		$link += "&y="+frm.y.value;
-		$link += "&room_id="+frm.room_id.value;
+		$link += "&m=" + frm.m.value;
+		$link += "&y=" + frm.y.value;
+		$link += "&room_id=" + frm.room_id.value;
 
 		if (type == 1) {
 			$link += "&is_excel=yes";
@@ -27,43 +27,62 @@
 </style> -->
 
 <div class="general-container">
-<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_list_ppi_sh&{SID}" class="forms">
-	<header>{TITLE}</header>
-	<div class="padding-10 form-bg">
-		<fieldset class="sxt">
-            <div>
-                <label>{PERIODE}</label>
-               	{CBBLN}&nbsp;{CBTHN}
-            </div>
-        </fieldset>
-         <fieldset class="sxt">
-            <div>
-                <label>{ROOM}</label>
-               	{CBROOM}
-            </div>
-        </fieldset>
-	</div>
-	<footer>
-		<div style="float: left; vertical-align: middle;">
-			<input type="submit" name="view" id="view" class="btn btn-primary" value="{{Lihat}}" />&nbsp;
-			<input type="button" name="xls" id="xls" class="btn btn-default" value="{{Ekspor Ke Excel}}" onclick="do_printxls(1);" />&nbsp;
-			<input type="button" name="print" id="print" class="btn default" value="{{Cetak}}" onclick="do_printxls();" />
+	<form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_list_ppi_sh&{SID}" class="forms">
+		<header>{TITLE}</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="sxt">
+				<div>
+					<label>{PERIODE}</label>
+					{CBBLN}&nbsp;{CBTHN}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>{ROOM}</label>
+					{CBROOM}
+				</div>
+			</fieldset>
 		</div>
-	</footer>
-	
-</form>
+		<footer>
+			<div style="float: left; vertical-align: middle;">
+				<input type="submit" name="view" id="view" class="btn btn-primary" value="{{Lihat}}" />&nbsp;
+				<input type="button" name="xls" id="xls" class="btn btn-default" value="{{Ekspor Ke Excel}}"
+					onclick="do_printxls(1);" />&nbsp;
+				<input type="button" name="print" id="print" class="btn default" value="{{Cetak}}"
+					onclick="do_printxls();" />
+			</div>
+		</footer>
 
-<!-- <div class="listing" style=""> -->
+	</form>
+
+	<!-- <div class="listing" style=""> -->
 	<table width="100%" class="typ1 strp">
 		<thead>
 			<tr>
 				<th rowspan="2" width="5%">{TGL}</th>
 				<th rowspan="2">{RM}</th>
 				<th rowspan="2">{NAMA}</th>
-				{HEAD}
+				<th colspan="13" style="text-align: center;">JENIS ALAT KESEHATAN & KEJADIAN INFEKSI</th>
+				<th colspan="4" style="text-align: center;">Keterangan</th>
 			</tr>
 			<tr>
-				{HEAD2}
+				<th>IVL</th>
+				<th>Pleb</th>
+				<th>CVL</th>
+				<th>IAD</th>
+				<th>UC</th>
+				<th>ISK</th>
+				<th>Vent</th>
+				<th>VAP</th>
+				<th>OP</th>
+				<th>IDO</th>
+				<th>Tirah Baring</th>
+				<th>HAP</th>
+				<th>Dekub</th>
+				<th>AB</th>
+				<th>Hasil Kultur</th>
+				<th>ICD10</th>
+				<th>ICD10 Freetext</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -74,8 +93,9 @@
 		<tfoot>
 			{TR_TOT}
 			{TR_SUB}
+			{TR_CALC}
 		</tfoot>
 	</table>
-<!-- </div> -->
+	<!-- </div> -->
 </div>
 <!-- END: mutu_list_ppi_sh.html -->
