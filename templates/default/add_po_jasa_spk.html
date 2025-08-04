@@ -347,7 +347,7 @@ function chTax(id, seq=1) {
             var tax_rp = document.getElementsByName('tax_rp[]');
 
             // Perhitungan PPh21 = ((harga_curr_new * qty) * 50%) * persen pajak
-            var basePph21 = (harga_curr_new * qty) * 0.5;
+            var basePph21 = vtotal_curr * 0.5;
             var tot_tax = basePph21 * parseFloat(persen_tax[id].value) / 100;
 
             tax[id].value = parseFloat(persen_tax[id].value);
