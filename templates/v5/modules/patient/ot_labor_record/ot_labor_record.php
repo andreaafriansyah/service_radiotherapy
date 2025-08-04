@@ -649,16 +649,20 @@ function _RadiotherapyData($base)
             $type = $this->get_var('type', '');
 
             // cek kalo-kalo odc
-            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code, a.fgid
+            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code, a.fgid, a.ifirm_id
                     FROM regpatient a, department b
                     WHERE b.did = a.current_dept_nr AND a.regpid = ?";
             $base->dbSetMode(ADODB_FETCH_ASSOC);
             $rsinfo = $base->db->Execute($sql, array($regpid));
 
             $fgid = $rsinfo->fields['fgid'];
+            $ifirm_id = $rsinfo->fields['ifirm_id'];
 
             if($use_type == 2){
-                $use_type = $base->dbGetOne("SELECT COALESCE((SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = ".$fgid." LIMIT 1), 2) AS result");
+                $use_type = $base->dbGetOne("SELECT COALESCE(
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id = $ifirm_id LIMIT 1),
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id != $ifirm_id LIMIT 1),
+                2) AS utid");
             }
 
             if ($rsinfo->fields['dept_code'] == 'odc')

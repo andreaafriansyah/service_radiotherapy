@@ -27,7 +27,7 @@ class operasi extends patient
   
   function sub_add_new_ok($base)/*{{{*/
   {
-//    if($this->S['userdata']->pid == 1) $base->db->debug=true;
+    // if($this->S['userdata']->pid == 1) $base->db->debug=true;
     
     $tpl = $base->_get_tpl('add_new_ok.html');
     
@@ -711,7 +711,10 @@ class operasi extends patient
     $is_timeout     = $this->get_var('is_timeout','f');
 
     if($use_type == 2){
-      $use_type = $base->dbGetOne("SELECT COALESCE((SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = ".$fgid." LIMIT 1), 2) AS result");
+      $use_type = $base->dbGetOne("SELECT COALESCE(
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id = $ifirm_id LIMIT 1),
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id != $ifirm_id LIMIT 1),
+                2) AS utid");
     }
     
     $disc_dr_op_type  = $this->get_var('disc_dr_op_type');

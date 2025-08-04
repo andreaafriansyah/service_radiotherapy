@@ -720,6 +720,7 @@ class operasi extends Modules
     {
 
       $fgid = '';
+      $ifirm_id = '';
 
       $tpl->assign(array(
         'UTID'      => '',
@@ -748,6 +749,7 @@ class operasi extends Modules
       $rs = $base->dbquery($sql);   
       
       $fgid = $rs->fields['fgid'];
+      $ifirm_id = $rs->fields['ifirm_id'];
 
       $tpl->assign(array(
         'UTID'    =>$rs->fields['utid'],
@@ -773,9 +775,22 @@ class operasi extends Modules
     $sql2 = "SELECT fgname,fgid FROM firm_group ORDER BY fgname";
     $rs2  = $base->dbQuery($sql2);
     $cbfirm =  $rs2->getMenu2('fgid',$fgid,true,false,0, ' onchange="this.form.submit();" class="textbox"');
+
+    $addSQL = '';
+    if($fgid){
+      $addSQL .= " AND a.fgid = ".$fgid."";
+    }
+
+    $res_firm1 = $base->dbQuery("SELECT a.ifirm_name, a.ifirm_id 
+										FROM insurance_firm a,firm_type b 
+										WHERE a.is_valid = 't' AND b.is_cc='f' AND a.is_penjamin='t'  AND a.ftid=b.ftid AND a.status_aktif = 't'
+												AND a.end_date >= now()  $addSQL
+										ORDER BY LOWER(a.ifirm_name)");
+		$cmbpenjamin = $res_firm1->getMenu2('ifirm_id', $ifirm_id, true, false, 0, 'id="ifirm_id"');
     
     $tpl->assign(array(
       'VFIRM' => $cbfirm,
+      'VPENJAMIN' => $cmbpenjamin
     ));   
 
     $this->tpl =& $tpl ;
@@ -783,12 +798,13 @@ class operasi extends Modules
   
   function sub_operasi_type_penggunaan_act($base)/*{{{*/
   { 
-    $base->db->debug = false;
+    // $base->db->debug = true;
     
     $act = $this->get_var('act');     
     $utid = $this->get_var('utid');   
     $utname = $this->get_var('utname');   
     $fgid = $this->get_var('fgid', NULL);
+    $ifirm_id = $this->get_var('ifirm_id', NULL);
     $persentase_tarif = $this->get_var('persentase',0);   
         $persentase_operator = $this->get_var('persentase_operator',0);
         $persentase_anastesi = $this->get_var('persentase_anastesi',0);
@@ -816,6 +832,7 @@ class operasi extends Modules
       $sql = "UPDATE use_type
           SET utname = '".$utname."',
             fgid = '".$fgid."',
+            ifirm_id = '".$ifirm_id."',
             persentase_tarif = ".$persentase_tarif.",
             use_operator = '".$use_operator."',
             use_anastesi = '".$use_anastesi."',
@@ -833,8 +850,8 @@ class operasi extends Modules
     }
     elseif($act=='tambah')
     {
-      $sql = "INSERT INTO use_type (utname, fgid, persentase_tarif, use_operator, use_anastesi , use_resusitator, use_tambahan, use_alat, use_ruangan, persentase_operator, persentase_anastesi, persentase_resusitator, persentase_tambahan, persentase_alat, persentase_ruangan) 
-                VALUES ('".$utname."', '".$fgid."',".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
+      $sql = "INSERT INTO use_type (utname, fgid, ifirm_id, persentase_tarif, use_operator, use_anastesi , use_resusitator, use_tambahan, use_alat, use_ruangan, persentase_operator, persentase_anastesi, persentase_resusitator, persentase_tambahan, persentase_alat, persentase_ruangan) 
+                VALUES ('".$utname."', '".$fgid."', '".$ifirm_id."',".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
     }
     
     $ok = $base->dbquery($sql);
@@ -1691,6 +1708,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
 
   function sub_operasi_tarif($base)/*{{{*/
   {
+    // $base->db->debug = true;
     $tpl = $base->_get_tpl('operasi_tarif.html');
     $mod = $this->get_var('mod');
     $from = $this->get_var('from','');
