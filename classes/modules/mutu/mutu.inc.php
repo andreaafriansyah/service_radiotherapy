@@ -64,7 +64,7 @@
                     	$base->getLang('SENSUS HARIAN RUANGAN RAWAT INAP')              => '?mod=mutu&cmd=mutu_list_ppi_sh_inap&'.MYSID,
                     	$base->getLang('SENSUS HARIAN RUANGAN RAWAT INAP (SETUP)')      => '?mod=mutu&cmd=mutu_list_ppi_sh_inap_setup&'.MYSID,
                     	$base->getLang('SURVELAN HAIs OK')     => '?mod=mutu&cmd=mutu_list_ppi_form_sh_ido&'.MYSID,
-                        $base->getLang('GRAFIK SURVELANS HAIs RAWAT INAP')                => '?mod=mutu&cmd=mutu_list_ppi_sh&'.MYSID,    
+                        $base->getLang('GRAFIK SURVELANS HAIs RAWAT INAP')                => '?mod=mutu&cmd=mutu_chart_ppi_sh&'.MYSID,    
 		    )),
 		    $base->getlang('Laporan')   => array('report.png', array(
 			$base->getLang('LAPORAN HASIL SURVELANS')                      => '?mod=mutu&cmd=mutu_laporan_hasil_surveilans&'.MYSID,
@@ -2094,7 +2094,7 @@
                                         <td align="center">'.$hap.'</td>                                         <!-- HAP -->
                                         <td align="center">'.$dekub.'</td>                                       <!-- Dekub -->
                                         <td>'.$data['Keterangan_ab'].'</td>                                      <!-- AB -->
-                                        <td>'.$data['hasil_kultur'].'</td>                                       <!-- Hasil Kultur -->
+                                        <td><a href="#" onclick="showDokumenPopup('.$data['pid'].', '.$data['regpid'].'); return false;">Terlampir</a></td>                                       <!-- Hasil Kultur -->
                                         <td>'.$data['diagnosa'].'</td>                                           <!-- ICD10 -->
                                         <td>'.$data['diagnosa_freetext'].'</td>                                  <!-- ICD10 Freetext -->
                                     </tr>';
@@ -4524,7 +4524,7 @@
 
     function sub_searchPasien ($base) /*{{{*/
         {
-            if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+           // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_searchPasien.html');
 
@@ -14724,7 +14724,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
                     
                 case 'ket_ab':
                     $title = 'AB';
-                    $sql = "SELECT d.nama_barang 
+                    $sql = "SELECT d.nama_barang  || ' - ' || d.signa as nama_barang
                     FROM transaksi t 
                     JOIN transaksi_d d ON (t.kode_trans = d.kode_trans ) 
                     JOIN mst_barang m ON (d.kode_brg = m.kode_brg )
@@ -14773,6 +14773,343 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
             
             $this->tpl = $tpl;
         }
+
+
+        function sub_mutu_chart_ppi_sh($base) {
+            $tpl = $base->_get_tpl('mutu_chart_ppi_sh.html');
+            
+            $year = $this->get_var('y', date('Y'));
+            $event_type = $this->get_var('event_type', 'ivl');
+            
+            $sql = "SELECT 
+                        TO_CHAR(a.tanggal, 'MM') as bulan,
+                        COUNT(CASE WHEN b.mmpid = 4 THEN 1 END) as ivl,
+                        COUNT(CASE WHEN b.mmpid = 11 THEN 1 END) as pleb,
+                        COUNT(CASE WHEN b.mmpid = 3 THEN 1 END) as tibar,
+                        COUNT(CASE WHEN b.mmpid = 5 THEN 1 END) as cvl,
+                        COUNT(CASE WHEN b.mmpid = 8 THEN 1 END) as iadp,
+                        COUNT(CASE WHEN b.mmpid = 6 THEN 1 END) as uc,
+                        COUNT(CASE WHEN b.mmpid = 9 THEN 1 END) as isk,
+                        COUNT(CASE WHEN b.mmpid = 7 THEN 1 END) as vent,
+                        COUNT(CASE WHEN b.mmpid = 10 THEN 1 END) as vap,
+                        COUNT(CASE WHEN b.mmpid = 12 THEN 1 END) as hap,
+                        COUNT(CASE WHEN b.mmpid = 13 THEN 1 END) as dekub
+                    FROM mutu_list_ppi a
+                    LEFT JOIN mutu_list_ppi_d b ON (a.mlpid = b.mlpid)
+                    WHERE a.type = 3 AND a.is_show IS TRUE AND TO_CHAR(a.tanggal, 'YYYY') = '$year'
+                    GROUP BY TO_CHAR(a.tanggal, 'MM')
+                    ORDER BY bulan";
+            
+            $rs = $base->dbQuery($sql);
+            
+            // Untuk data chart
+            $months = array('01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12');
+            $month_names = array('Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember');
+            
+            $chart_data = array_fill_keys($months, 0);
+            
+            // Config untuk acuan data permenkes
+            $sql_config = "SELECT data FROM configs_rs WHERE confname = 'acuan_permenkes_survelans'";
+            $rs_config = $base->dbQuery($sql_config);
+            
+            $permenkes_standards = array_fill_keys($months, 1);
+            
+            if (!$rs_config->EOF) {
+                $config_data = $rs_config->fields['data'];
+                $standards = explode(',', $config_data);
+                
+                if (count($standards) >= 12) {
+                    foreach ($months as $index => $month) {
+                        $permenkes_standards[$month] = floatval($standards[$index]);
+                    }
+                }
+            }
+            
+            while (!$rs->EOF) {
+                $bulan = $rs->fields['bulan'];
+                $chart_data[$bulan] = (int)$rs->fields[$event_type];
+                $rs->MoveNext();
+            }
+            
+            $labels = json_encode($month_names);
+            $event_data = json_encode(array_values($chart_data));
+            $permenkes_js = json_encode(array_values($permenkes_standards));
+            
+            $event_options = array(
+                'ivl' => 'IVL',
+                'pleb' => 'PLEB',
+                'tibar' => 'Tirah Baring',
+                'cvl' => 'CVL',
+                'iadp' => 'IADP',
+                'uc' => 'UC',
+                'isk' => 'ISK',
+                'vent' => 'Ventilator',
+                'vap' => 'VAP',
+                'hap' => 'HAP',
+                'dekub' => 'Dekubitus'
+            );
+            
+            $event_select = '<select name="event_type" id="event_type" class="form-control">';
+            foreach ($event_options as $value => $label) {
+                $selected = ($value == $event_type) ? 'selected' : '';
+                $event_select .= "<option value='$value' $selected>$label</option>";
+            }
+            $event_select .= '</select>';
+            
+            // Year select
+            $dp = New Dateparse;
+            $year_select = '<select name="y" id="y" class="form-control">' . $dp->get_combo_option_year($year, 2016, date('Y')) . '</select>';
+            
+            $tpl->assign(array(
+                'TITLE' => 'Grafik Line Surveilans Infeksi',
+                'YEAR_SELECT' => $year_select,
+                'EVENT_SELECT' => $event_select,
+                'CHART_LABELS' => $labels,
+                'EVENT_DATA' => $event_data,
+                'PERMENKES_DATA' => $permenkes_js,
+                'EVENT_LABEL' => $event_options[$event_type],
+                'YEAR' => $year,
+                'SID' => MYSID,
+                'PERMENKES_STANDARDS' => implode(', ', $permenkes_standards) // For debugging
+            ));
+            
+            $this->tpl = $tpl;
+        }
+
+        function sub_popup_dokumen_kultur($base) {
+            $tpl = $base->_get_tpl("popup_dokumen_kultur.html");
+            $tpl->defineDynamicBlock('row');
+
+            $regpid = $this->get_var('regpid', '', 'int');
+
+            $sql = "SELECT ad.adlid, TO_CHAR(ad.create_time, 'DD Mon YYYY, HH12:MI AM') as create_time ,a.listname, p.name_real, r.pid, r.no_reg
+                    FROM askep_data_list ad 
+                    JOIN askep_list a ON (ad.alid = a.alid)
+                    JOIN person p ON (p.pid = ad.create_id )
+                    JOIN regpatient r ON (ad.regpid = r.regpid)
+                    WHERE ad.regpid = {$regpid} AND a.listcode = 'UPHK001'
+                    ORDER BY ad.create_time DESC";
+
+            $rs = $base->dbQuery($sql);
+            
+            while (!$rs->EOF) {
+                $tpl->assignDynamic('row', [
+                    'TGL_DOKUMEN' => $rs->fields['create_time'],
+                    'NAMA_FORM'   => $rs->fields['listname'],
+                    'DOKTER'      => $rs->fields['name_real'],
+                    'LINK_LIHAT' => "<a href=\"#\" class=\"btn btn-default\"  onclick=\"openFormPopup('?mod=mutu_nh&cmd=printAskepForm&pid=".$rs->fields['pid']."&regnum=".$rs->fields['no_reg']."&regpid={$regpid}&adlid=".$rs->fields['adlid']."'); return false;\">Lihat</a>",
+
+                ]);
+                $tpl->parseConcatDynamic('row');
+                $rs->MoveNext();
+            }
+
+             if ($rs->EOF) {
+                $tpl->assignDynamic('row', [
+                    'TGL_DOKUMEN' => '-',
+                    'NAMA_FORM'   => '<i>Tidak ada dokumen hasil kultur.</i>',
+                    'DOKTER'      => '-',
+                    'LINK_LIHAT'  => '',
+                ]);
+                $tpl->parseConcatDynamic('row');
+            }
+
+
+            $tpl->assign([
+                'TITLE' => 'List Dokumen Hasil Kultur',
+            ]);
+
+            $this->tpl = $tpl;
+        }
+
+        function sub_printAskepForm ($base) /*{{{*/
+      {
+        $tpl = $base->_get_tpl('bpjs/printAskepForm.html');
+        loadClass('dateparse');
+        $dp = New DateParse;
+        $adlid = intval($this->get_var('adlid'));
+        $sql = "SELECT *, d.name_real AS nama_lengkap
+                FROM askep_data_list a, askep_list b, regpatient c, person d
+                WHERE b.alid = a.alid AND c.regpid = a.regpid AND d.pid = c.pid AND a.adlid = $adlid";
+        $rs = $base->dbQuery($sql);
+        $data = json_decode($rs->fields['data_json']);
+        $t = $rs->fields['form_data'];
+        $judul = $rs->fields['listname'];
+
+        
+            $udah = array();
+            foreach ($data as $k => $v)
+            {
+                $udah[$k] = 1;
+
+                if (is_array($v))
+                {
+                    $s = '';
+                    foreach ($v as $kk => $vv)
+                    {
+                        if ($s != '') $s .= ", ";
+
+                        if(strpos($vv, 'askep_image/') !== FALSE){
+                            $vv = '{PATH_ASSETS}'.$vv;
+                        }
+
+                        $s .= $vv;
+                    }
+
+                    $t = str_replace('{'.strtolower($k).'}', $s, $t);
+                    $t = str_replace('{'.strtoupper($k).'}', $s, $t);
+
+                }
+                else
+                {
+                    if(strpos($v, 'askep_image/') !== FALSE){
+                        $v = '{PATH_ASSETS}'.$v;
+                    }
+                    $data_txt = nl2br($v);
+
+                    $t = str_replace('{'.strtolower($k).'}', $data_txt, $t);
+                    $t = str_replace('{'.strtoupper($k).'}', $data_txt, $t);
+                }
+            }
+        // myprint_r($data);
+        // die();
+
+        //std values
+        $sql = "SELECT (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS name_real,
+                    (CASE WHEN a.pid = 0 THEN a.sex_bebas ELSE b.sex END) AS sex, a.no_reg, a.reg_date,
+                    AGE(DATE(a.reg_date), DATE(CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END)) AS age,
+                    (CASE WHEN a.is_inpatient = 'f' THEN 'OP' ELSE 'IP' END) as code_inpatient, c.name_formal,
+                    (COALESCE(d.class_name, '') || ' - ' || COALESCE(d.room_prefix, '')) AS class_name,
+                    e.name_real AS doctor, f.weight, f.height, f.bmi, b.blood_group, b.photo, format_rm(b.pid) AS norm,
+                    b.pid, a.regpid, (CASE WHEN a.pid = 0 THEN a.lahir_bebas ELSE b.date_birth END) AS date_of_birth,
+                    a.referrer_dr, a.referrer_internal_dr, a.referrer_name, a.referrer_individu_perujuk, a.referrer_address,
+                    a.kode_provider, a.nama_provider, a.alamat_provider, b.birth_place,g.ifirm_name as penjamin
+                FROM person b
+                LEFT JOIN regpatient a ON b.pid = a.pid
+                LEFT JOIN department c ON a.current_dept_nr = c.did
+                LEFT JOIN vhotel_allbed d ON a.current_bed_nr = d.hbid
+                LEFT JOIN person e ON a.doctor_id = e.pid
+                LEFT JOIN general f ON a.regpid = f.regpid
+                LEFT JOIN insurance_firm g ON a.ifirm_id = g.ifirm_id
+                WHERE a.regpid = ".$rs->fields['regpid'];
+        $rs_header = $base->dbQuery($sql);
+
+        $form_data = json_decode($rs->fields['data_json']);
+
+        $data_form = array();
+        foreach ($form_data as $k => $v)
+        {
+            $data_form[$k] = str_replace(array("'", '"'), '', $v);
+            $data_form[$k] = str_replace('\\', '/', $data_form[$k]);
+        }
+
+        $data_json = json_encode($data_form);
+
+        $tpl->assign('DATA_BODY', $t);
+
+        $sqld = "SELECT a.nama,a.pid FROM list_dokter a";
+        $rsd = $base->dbquery($sqld);
+        $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
+        $rsp = $base->dbquery($sqlp);
+        $sql_rs="select data from configs where confname='company_name_sort'";
+        $rs_name=$base->dbGetOne($sql_rs);
+        $sql_rs="select data from configs where confname='company_address'";
+        $rs_address=$base->dbGetOne($sql_rs);
+        $sql_rs="select data from configs where confname='company_phone'";
+        $rs_phone=$base->dbGetOne($sql_rs);
+        $sql_rs="select data from configs where confname='city'";
+        $rs_city=$base->dbGetOne($sql_rs);
+        $sql_rs="select data from configs where confname='provinsi'";
+        $rs_provinsi=$base->dbGetOne($sql_rs);
+
+        $dataHeaderPatient = array(
+            'PID'               => $pid,
+            'IS_FINAL'          => $rs->fields['is_final'],
+            'REGPID'            => $regpid,
+            'MYJSON'            => $data_json,
+            'RELPATH'           => $base->kcfg['relpath'] . 'templates/v5',
+            'RND'               => rand(999,999999),
+
+            'PATH_ASSETS'               => '',
+            'no_rm'                     => $rs_header->fields['norm'],
+            'nama_lengkap'               => $rs_header->fields['name_real'],
+            'GENDER'                    => $rs_header->fields['sex'] == 'f' ? 'Female' : 'Male',
+            'gender'                       => $rs_header->fields['sex'] == 'f' ? 'Perempuan' : 'Laki - Laki',
+            'UMUR'                      => str_replace('years', 'Th.', str_replace('mon', 'bln.', str_replace('mons', 'bln.', str_replace('days', 'hr.', $rs_header->fields['age'])))),
+            'NOREG'                     => $rs_header->fields['code_inpatient'].'#'.$rs->fields['no_reg'],
+            'reg_date'                  => date('d F, Y', strtotime($rs_header->fields['reg_date'])),
+            'kelas'               => $rs_header->fields['name_formal'] .' / '. ($rs_header->fields['code_inpatient'] == 'IP' ? ', ' . $rs_header->fields['class_name'] : ''),
+            'dokter_pemeriksa'                    => $rs_header->fields['doctor'],
+            'weight'                    => $rs_header->fields['weight'] ? $rs_header->fields['weight'] : '-',
+            'height'                    => $rs->fields['height'] ? $rs->fields['height'] : '-',
+            'bmi'                       => $rs->fields['bmi'] ? $rs->fields['bmi'] : '-',
+            'blood_group'               => $rs->fields['blood_group'] ? $rs->fields['blood_group'] : '-',
+            // 'photo'                     => _show_person_photo($pid, $regpid, $rs->fields['sex'], $rs->fields['photo']),
+            'PLACE_LAHIR'               => $rs_header->fields['birth_place'],
+            'tgl_lahir'                 => $dp->dbtstamp2stringina($rs_header->fields['date_of_birth']),
+            'referrer_dr'               => $rs->fields['referrer_dr'],
+            'referrer_internal_dr'      => $rs->fields['referrer_internal_dr'] < 0 ? $this->_get_doctor_name($base, $rs->fields['referrer_internal_dr']) : '',
+            'referrer_name'             => $rs->fields['kode_provider'] ? $rs->fields['kode_provider'] : $rs->fields['referrer_name'],
+            'referrer_individu_perujuk' => $rs->fields['kode_provider'] ? $rs->fields['nama_provider'] : $rs->fields['referrer_individu_perujuk'],
+            'referrer_address'          => $rs->fields['kode_provider'] ? $rs->fields['alamat_provider'] : $rs->fields['referrer_address'],
+            'VNOW'                      => date('d-m-Y'),
+            'perusahaan_penjamin'       => $rs_header->fields['penjamin'],
+            'judul'                     => $judul,
+            'RS_NAME'                 =>    $rs_name,
+            'RS_ADDRESS'            =>  $rs_address,
+            'RS_CITY'                 =>    $rs_city,
+            'RS_PROVINSI'           =>  $rs_provinsi,
+            'RS_PHONE'              =>  $rs_phone,
+            'RS_FAX'            => $base->dbGetOne("select data from configs where confname='company_fax'"),
+            'RS_EMAIL'          => $base->dbGetOne("select data from configs where confname='company_email'"),
+            'KODE_ASKEP'    => $rs->fields['listcode'],
+            'JUDUL_ASKEP'   => $rs->fields['listname']
+        );
+
+        $tpl->assign(array(
+            'PID'               => $pid,
+            'IS_FINAL'          => $rs->fields['is_final'],
+            'REGPID'            => $regpid,
+            'MYJSON'            => $data_json,
+            'RELPATH'           => $base->kcfg['relpath'] . 'templates/v5',
+            'RND'               => rand(999,999999),
+
+            'PATH_ASSETS'               => '',
+            'no_rm'                     => $rs_header->fields['norm'],
+            'nama_lengkap'               => $rs_header->fields['name_real'],
+            'GENDER'                    => $rs_header->fields['sex'] == 'f' ? 'Female' : 'Male',
+            'gender'                       => $rs_header->fields['sex'] == 'f' ? 'Perempuan' : 'Laki - Laki',
+            'UMUR'                      => str_replace('years', 'Th.', str_replace('mon', 'bln.', str_replace('mons', 'bln.', str_replace('days', 'hr.', $rs_header->fields['age'])))),
+            'NOREG'                     => $rs_header->fields['code_inpatient'].'#'.$rs->fields['no_reg'],
+            'reg_date'                  => date('d F, Y', strtotime($rs_header->fields['reg_date'])),
+            'kelas'               => $rs_header->fields['name_formal'] .' / '. ($rs_header->fields['code_inpatient'] == 'IP' ? ', ' . $rs_header->fields['class_name'] : ''),
+            'dokter_pemeriksa'                    => $rs_header->fields['doctor'],
+            'weight'                    => $rs_header->fields['weight'] ? $rs_header->fields['weight'] : '-',
+            'height'                    => $rs->fields['height'] ? $rs->fields['height'] : '-',
+            'bmi'                       => $rs->fields['bmi'] ? $rs->fields['bmi'] : '-',
+            'blood_group'               => $rs->fields['blood_group'] ? $rs->fields['blood_group'] : '-',
+            // 'photo'                     => _show_person_photo($pid, $regpid, $rs->fields['sex'], $rs->fields['photo']),
+            'PLACE_LAHIR'               => $rs_header->fields['birth_place'],
+            'tgl_lahir'                 => $dp->dbtstamp2stringina($rs_header->fields['date_of_birth']),
+            'referrer_dr'               => $rs->fields['referrer_dr'],
+            'referrer_internal_dr'      => $rs->fields['referrer_internal_dr'] < 0 ? $this->_get_doctor_name($base, $rs->fields['referrer_internal_dr']) : '',
+            'referrer_name'             => $rs->fields['kode_provider'] ? $rs->fields['kode_provider'] : $rs->fields['referrer_name'],
+            'referrer_individu_perujuk' => $rs->fields['kode_provider'] ? $rs->fields['nama_provider'] : $rs->fields['referrer_individu_perujuk'],
+            'referrer_address'          => $rs->fields['kode_provider'] ? $rs->fields['alamat_provider'] : $rs->fields['referrer_address'],
+            'VNOW'                      => date('d-m-Y'),
+            'perusahaan_penjamin'       => $rs_header->fields['penjamin'],
+            'judul'                     => $judul,
+            'DOCTOR_LIST' => str_replace(array('<select name="def_doc_id" >', '</select>'), array('',''), $rsd->getMenu2('def_doc_id','',true,false,0,'')),
+            'NURSE_LIST' => str_replace(array('<select name="def_nurse_id" >', '</select>'), array('',''), $rsp->getMenu2('def_nurse_id','',true,false,0,'')),
+            // 'TTD_USER'      => $base->dbGetone("SELECT ttd FROM emp WHERE pid = '{$_SESSION['userdata']->pid}'"),
+            // 'NAME_USER'     => $base->dbGetone("SELECT name_real FROM person WHERE pid = '{$_SESSION['userdata']->pid}'")
+        ));
+
+        $this->_infors($base, $tpl);
+
+        $this->tpl = $tpl;
+      }
+
 
 }
 ?>

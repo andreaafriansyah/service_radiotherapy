@@ -19,6 +19,7 @@ function prosesPasien(id) {
     var orrid = document.getElementsByName('orrid[]')[id].value;
     var room_op = document.getElementsByName('room_op[]')[id].value;
     var regpid = document.getElementsByName('regpid[]')[id].value;
+    var hasil_kultur = 'terlampir';
     
 
     console.log('from: ' + from);
@@ -28,19 +29,18 @@ function prosesPasien(id) {
     else if (from == 'ido')
         window.opener.addRecord(0, pid, norm, nama, umur, sex, alamat, docid, doctor, room, room_id, lama, diagnosa, jenis_op, tgl_op, orrid, room_op);
     else if (from == 'harian'){
-       // window.opener.addItem(0, pid, norm, nama, '', '', '', '', '', '', '', '', '', '', '', '', diagnosa, '', '',regpid);
        window.opener.addItem(
             0,              // mlpid
             pid,            // pid
             norm,           // no_rm
             nama,           // nama_pasien
-            '', '', '', '', '', '', '', '', // jak_ivl, jak_cvl, jak_uc, jak_vent, jak_op, ki_iadp, ki_isk, ki_vap
-            '', '', '',     // ki_pleb, ki_hap, ki_dekub
-            '',             // ki_ido
-            diagnosa,       // ket_ab
-            '',             // hasil_kultur
+            '', '', '', '', '', '', '', '',
+            '', '', '',    
+            '',             
+            '',       
+            '',             
+            hasil_kultur,   // hasil_kultur
             '',             // diagnosa
-            '',             // tibar
             '',             // diagnosa_freetext
             regpid          // regpid
         );

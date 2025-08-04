@@ -1,0 +1,130 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .chart-container {
+        width: 80%;
+        margin: 20px auto;
+    }
+
+    .filter-container {
+        margin: 20px;
+        padding: 15px;
+        background: #f5f5f5;
+        border-radius: 5px;
+    }
+
+    .filter-group {
+        margin: 10px 0;
+    }
+
+    label {
+        display: inline-block;
+        width: 100px;
+    }
+</style>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_chart_ppi_sh&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="sid" value="{SID}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div class="form-row">
+                    <label class="form-label">Periode Tahun:</label>
+                    <div class="form-input">{YEAR_SELECT}</div>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div class="form-row">
+                    <label class="form-label">Jenis Kejadian:</label>
+                    <div class="form-input">{EVENT_SELECT}</div>
+                </div>
+            </fieldset>
+        </div>
+        <footer class="form-footer">
+            <input type="submit" name="view" id="view" class="btn btn-primary" value="{{Lihat}}" />
+        </footer>
+    </form>
+
+    <div class="panel">
+        <div class="panel-body" style="height: 400px; border: 1px solid #ccc; padding: 10px; border-radius: 5px;">
+            <canvas id="infectionChart"></canvas>
+        </div>
+    </div>
+</div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('infectionChart');
+            if (!ctx) {
+                console.error('Canvas element not found');
+                return;
+            }
+
+            try {
+                // Parse data from template variables
+                const labels = JSON.parse(`{CHART_LABELS}`);
+                const eventData = JSON.parse(`{EVENT_DATA}`);
+                const permenkesData = JSON.parse(`{PERMENKES_DATA}`);
+
+                new Chart(ctx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Standar Permenkes',
+                                data: permenkesData,
+                                borderColor: 'rgb(255, 99, 132)',
+                                backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                fill: false
+                            },
+                            {
+                                label: 'Jumlah {EVENT_LABEL} Tahun {YEAR}',
+                                data: eventData,
+                                borderColor: 'rgb(54, 162, 235)',
+                                backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                                borderWidth: 2,
+                                tension: 0.1,
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Grafik Surveilans Infeksi {EVENT_LABEL} vs Standar Permenkes Tahun {YEAR}'
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Jumlah Kejadian'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Bulan'
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error creating chart:', error);
+            }
+        });
+    </script>

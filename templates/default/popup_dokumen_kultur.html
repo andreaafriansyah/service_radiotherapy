@@ -1,0 +1,88 @@
+<style>
+    .general-container {
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .general-container h3 {
+        margin-bottom: 20px;
+        color: #333;
+        font-size: 1.4em;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 5px;
+    }
+
+    table.typ1 {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    table.typ1 th, table.typ1 td {
+        padding: 10px;
+        text-align: left;
+        border: 1px solid #ccc;
+    }
+
+    table.typ1 th {
+        background-color: #e9ecef;
+        color: #333;
+    }
+
+    table.typ1 tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+
+    table.typ1 tr:hover {
+        background-color: #e6f7ff;
+    }
+
+    .btn-lihat {
+        padding: 6px 12px;
+        background-color: #007bff;
+        color: #fff;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .btn-lihat:hover {
+        background-color: #0056b3;
+    }
+</style>
+
+<script>
+    function openFormPopup(url) {
+        window.open(url, 'formAskepPopup', 'width=950,height=700,scrollbars=yes,resizable=yes');
+    }
+</script>
+
+<div class="general-container">
+    <h3>{TITLE}</h3>
+    <table class="typ1">
+        <thead>
+            <tr>
+                <th width="20%">Tanggal</th>
+                <th width="35%">Nama Form</th>
+                <th width="25%">Dibuat Oleh</th>
+                <th width="20%">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{TGL_DOKUMEN}</td>
+                <td>{NAMA_FORM}</td>
+                <td>{DOKTER}</td>
+                <td>{LINK_LIHAT}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>

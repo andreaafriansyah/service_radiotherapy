@@ -19,6 +19,12 @@
 			popFullScreen($link);
 		};
 	}
+
+	function showDokumenPopup(pid, regpid) {
+		const url = `?mod=mutu_nh&cmd=popup_dokumen_kultur&pid=${pid}&regpid=${regpid}`;
+		const popup = window.open(url, "popupDokumen", "width=800,height=600,scrollbars=yes");
+		popup.focus();
+	}
 </script>
 
 <!-- <style type="text/css">
