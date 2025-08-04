@@ -2726,7 +2726,7 @@ class jadwal_dokter extends patient
 		$before_time= $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='blocking_estimation'");
 
 		$timestamp_janji = strtotime($jam_janji);
-		$allowed_checkin_start = strtotime("-" . $before_time, $timestamp_janji);
+		$allowed_checkin_start = strtotime("-" . $before_time . " minutes", $timestamp_janji);
 
 		if ($now < $allowed_checkin_start) {
 			return 'Belum bisa check-in. Check-in dibuka mulai pukul ' . date('H:i', $allowed_checkin_start);
