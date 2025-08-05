@@ -4326,7 +4326,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
     $data = $this->_get_list_spk($base);
 
     if ($data['status'] == 'success') {
-      $noo = 1;
+      $noo = 1; 
       $po_id = '';
       foreach ($data['result'] as $row) {
         if ($po_id != $row['po_id']) {
@@ -4336,8 +4336,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           $tgl_spgb = $row['tgl'];
           $pbf = $row['pbf'];
           $desc = $row['keterangan'];
-          $user = $row['user'];
-          $tax_type = $row['tax_type'];
+          $user = $row['user']; 
 
           if($row['app_'. $level]){
             $approval = ($row['app_'. $level] == 2) ? '' : $row['app_'. $level.'_by'];
@@ -4405,7 +4404,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
 
         } else {
           $no = $kode_spbgb = $tgl_spgb = $tgl_deliv = $room = $pbf = $desc = $pay_type = $user = $approval = $rejected = $btnapp = $edit_desc = '';
-				}
+	}
 
         $tpl->assignDynamic('row', array(
           'VNO'       => $no,
@@ -4422,7 +4421,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VTAX'      => $this->format_money($base, $row['tax_rp_curr']),
           'VSATUAN'   => $this->format_money($base, $row['harga_satuan_curr']),
           'VTOTAL'    => $this->format_money($base, $row['total'] - $row['tax_rp_curr']),
-          'VTAX_TYPE' => $tax_type,
+          'VTAX_TYPE' => $row['tax_type'],
           'VPBF'      => $pbf,
           'VDESC'     => nl2br($desc),
           'VPAY_TYPE' => $pay_type,
