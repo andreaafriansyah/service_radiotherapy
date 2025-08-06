@@ -1,11 +1,6 @@
 <!-- START: mutu_selection_popup.html -->
 <script type="text/javascript">
 
-    window.onload = function() {
-        const checkboxes = document.querySelectorAll('input[type="checkbox"][name="selected_items[]"]');
-        checkboxes.forEach(cb => cb.checked = true);
-    };
-
     function selectItems() {
         var selected = [];
         var checkboxes = document.getElementsByName('selected_items[]');

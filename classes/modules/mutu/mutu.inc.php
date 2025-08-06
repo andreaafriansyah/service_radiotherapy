@@ -1936,7 +1936,7 @@
 
         function sub_mutu_list_ppi_sh ($base) /*{{{*/
         {
-            #if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+           // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_list_ppi_sh.html');
 
@@ -2001,12 +2001,14 @@
 
             $sql = "SELECT aa.room_id, aa.tgl, aa.data, SUM(aa.ivl) AS ivl, SUM(aa.cvl) AS cvl, SUM(aa.uc) AS uc, SUM(aa.vent) AS vent, SUM(aa.iadp) AS iadp, 
                         SUM(aa.isk) AS isk, SUM(aa.vap) AS vap, SUM(aa.pleb) AS pleb, SUM(aa.hap) AS hap, SUM(aa.dekub) AS dekub, SUM(aa.iber) AS iber
+                        , SUM(aa.op) AS op, SUM(aa.ido) AS ido
                     FROM (SELECT a.room_id, DATE_PART('day', a.tanggal) AS tgl, a.data, (CASE WHEN b.mmpid = 4 THEN b.mmpid ELSE 0 END) AS ivl,
                             (CASE WHEN b.mmpid = 5 THEN b.mmpid ELSE 0 END) AS cvl, (CASE WHEN b.mmpid = 6 THEN b.mmpid ELSE 0 END) AS uc,
                             (CASE WHEN b.mmpid = 7 THEN b.mmpid ELSE 0 END) AS vent, (CASE WHEN b.mmpid = 8 THEN b.mmpid ELSE 0 END) AS iadp,
                             (CASE WHEN b.mmpid = 9 THEN b.mmpid ELSE 0 END) AS isk, (CASE WHEN b.mmpid = 10 THEN b.mmpid ELSE 0 END) AS vap,
                             (CASE WHEN b.mmpid = 11 THEN b.mmpid ELSE 0 END) AS pleb, (CASE WHEN b.mmpid = 12 THEN b.mmpid ELSE 0 END) AS hap,
-                            (CASE WHEN b.mmpid = 13 THEN b.mmpid ELSE 0 END) AS dekub, (CASE WHEN b.mmpid = 3 THEN b.mmpid ELSE 0 END) AS iber
+                            (CASE WHEN b.mmpid = 13 THEN b.mmpid ELSE 0 END) AS dekub, (CASE WHEN b.mmpid = 3 THEN b.mmpid ELSE 0 END) AS iber,
+                            (CASE WHEN b.mmpid = 14 THEN b.mmpid ELSE 0 END) AS op, (CASE WHEN b.mmpid = 15 THEN b.mmpid ELSE 0 END) AS ido
                         FROM mutu_list_ppi a
                         LEFT JOIN mutu_list_ppi_d b ON (a.mlpid = b.mlpid)
                         WHERE a.type = 3 AND a.is_show IS TRUE AND TO_CHAR(a.tanggal, 'MM-YYYY') = '$bulan-$y' $addSQL) aa
@@ -2094,7 +2096,7 @@
                                         <td align="center">'.$hap.'</td>                                         <!-- HAP -->
                                         <td align="center">'.$dekub.'</td>                                       <!-- Dekub -->
                                         <td>'.$data['Keterangan_ab'].'</td>                                      <!-- AB -->
-                                        <td><a href="#" onclick="showDokumenPopup('.$data['pid'].', '.$data['regpid'].'); return false;">Terlampir</a></td>                                       <!-- Hasil Kultur -->
+                                        <td>'.$data['hasil_kultur'].'</td>                                       <!-- Hasil Kultur -->
                                         <td>'.$data['diagnosa'].'</td>                                           <!-- ICD10 -->
                                         <td>'.$data['diagnosa_freetext'].'</td>                                  <!-- ICD10 Freetext -->
                                     </tr>';
@@ -2127,7 +2129,7 @@
             $tr_sub = '<tr><td align="right" colspan="3"><b style="margin-left: 30px;">'.$base->getLang('SUBTOTAL').'</b></td>';
 
             // Hitung manual untuk setiap kolom yang ingin ditampilkan
-            $ivl_total = isset($record2[4]) ? $record2[4] : 0;
+             $ivl_total = isset($record2[4]) ? $record2[4] : 0;
             $pleb_total = isset($record2[11]) ? $record2[11] : 0;
             $cvl_total = isset($record2[5]) ? $record2[5] : 0;
             $iadp_total = isset($record2[8]) ? $record2[8] : 0;
@@ -2135,10 +2137,10 @@
             $isk_total = isset($record2[9]) ? $record2[9] : 0;
             $vent_total = isset($record2[7]) ? $record2[7] : 0;
             $vap_total = isset($record2[10]) ? $record2[10] : 0;
-            $op_total = isset($record2[7]) ? $record2[7] : 0;
-            $ido_total = isset($record2[14]) ? $record2[14] : 0;
+            $op_total = isset($record2[14]) ? $record2[7] : 0;
+            $ido_total = isset($record2[15]) ? $record2[14] : 0;
             $tibar_total = isset($record2[3]) ? $record2[3] : 0;
-            $hap_total = isset($record2[15]) ? $record2[15] : 0;
+            $hap_total = isset($record2[12]) ? $record2[15] : 0;
             $dekub_total = isset($record2[13]) ? $record2[13] : 0;
 
             $tr_sub .= '
@@ -2249,7 +2251,7 @@
 
         function sub_mutu_list_ppi_sh_add ($base) /*{{{*/
         {
-            //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+           //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_list_ppi_sh_add.html');
 
@@ -2461,7 +2463,7 @@
                     'VKID_PLEB'     => $rs->fields['pleb'] ,
                     'VKID_HAP'      => $rs->fields['hap'] ,
                     'VKID_DEKUB'    => $rs->fields['dekub'] ,
-                    'VKET_AB'       => implode('<br>', array_map('trim', explode(',', $data['keterangan_ab']))),
+                    'VKET_AB'       => implode('<br>', array_map('trim', explode(',', $data['Keterangan_ab']))),
                     'VHAS_KULTUR'   => $data['hasil_kultur'],
                     'VDIAG'         => implode('<br>', array_map('trim', explode(',', $data['diagnosa']))),
                     'VTIBAR'        => $rs->fields['iber'],
@@ -14714,7 +14716,16 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
                     
                 case 'diagnosa_freetext':
                     $title = 'Diagnosa Freetext';
-                    $sql = "SELECT assesment FROM kunjungan_dokter WHERE regpid = $regpid";
+                    $sql = "SELECT 
+                            REPLACE(
+                                REPLACE(
+                                REPLACE(
+                                    REPLACE(assesment, '[DIAGNOSIS]', ''),
+                                '[/DIAGNOSIS]', ''),
+                                '[DIAGNOSIS_FREETEXT]', ''),
+                            '[/DIAGNOSIS_FREETEXT]', '') AS assesment 
+                            FROM kunjungan_dokter 
+                            WHERE regpid = $regpid";
                     $rs = $base->dbQuery($sql);
                     while (!$rs->EOF) {
                         $data[] = $rs->fields['assesment'];
@@ -14776,11 +14787,12 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
 
         function sub_mutu_chart_ppi_sh($base) {
-            $tpl = $base->_get_tpl('mutu_chart_ppi_sh.html');
             
+            $tpl = $base->_get_tpl('mutu_chart_ppi_sh.html');
+
             $year = $this->get_var('y', date('Y'));
             $event_type = $this->get_var('event_type', 'ivl');
-            
+
             $sql = "SELECT 
                         TO_CHAR(a.tanggal, 'MM') as bulan,
                         COUNT(CASE WHEN b.mmpid = 4 THEN 1 END) as ivl,
@@ -14799,43 +14811,56 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
                     WHERE a.type = 3 AND a.is_show IS TRUE AND TO_CHAR(a.tanggal, 'YYYY') = '$year'
                     GROUP BY TO_CHAR(a.tanggal, 'MM')
                     ORDER BY bulan";
-            
+
             $rs = $base->dbQuery($sql);
-            
-            // Untuk data chart
-            $months = array('01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12');
-            $month_names = array('Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember');
-            
+
+            $months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+            $month_names = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
             $chart_data = array_fill_keys($months, 0);
-            
-            // Config untuk acuan data permenkes
+
+            // Acuan permenkes
             $sql_config = "SELECT data FROM configs_rs WHERE confname = 'acuan_permenkes_survelans'";
             $rs_config = $base->dbQuery($sql_config);
-            
             $permenkes_standards = array_fill_keys($months, 1);
-            
+
             if (!$rs_config->EOF) {
                 $config_data = $rs_config->fields['data'];
                 $standards = explode(',', $config_data);
-                
                 if (count($standards) >= 12) {
-                    foreach ($months as $index => $month) {
-                        $permenkes_standards[$month] = floatval($standards[$index]);
+                    foreach ($months as $i => $month) {
+                        $permenkes_standards[$month] = floatval($standards[$i]);
                     }
                 }
             }
-            
+
             while (!$rs->EOF) {
                 $bulan = $rs->fields['bulan'];
                 $chart_data[$bulan] = (int)$rs->fields[$event_type];
                 $rs->MoveNext();
             }
-            
-            $labels = json_encode($month_names);
+
+            // Generate multi-line x-axis label
+            $label_line1 = [];
+            $label_line2 = [];
+            $label_line3 = [];
+
+            foreach ($months as $i => $month) {
+                $label_line1[] = $month_names[$i];
+                $label_line2[] = 'Std: ' . $permenkes_standards[$month];
+                $label_line3[] = 'Qty: ' . $chart_data[$month];
+            }
+
+            $x_labels_js = json_encode($label_line1);
+            $extra_labels = json_encode([
+                'std' => $label_line2,
+                'qty' => $label_line3
+            ]);
+
             $event_data = json_encode(array_values($chart_data));
             $permenkes_js = json_encode(array_values($permenkes_standards));
-            
-            $event_options = array(
+
+            $event_options = [
                 'ivl' => 'IVL',
                 'pleb' => 'PLEB',
                 'tibar' => 'Tirah Baring',
@@ -14847,34 +14872,34 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
                 'vap' => 'VAP',
                 'hap' => 'HAP',
                 'dekub' => 'Dekubitus'
-            );
-            
+            ];
+
             $event_select = '<select name="event_type" id="event_type" class="form-control">';
             foreach ($event_options as $value => $label) {
                 $selected = ($value == $event_type) ? 'selected' : '';
                 $event_select .= "<option value='$value' $selected>$label</option>";
             }
             $event_select .= '</select>';
-            
-            // Year select
-            $dp = New Dateparse;
+
+            $dp = new Dateparse;
             $year_select = '<select name="y" id="y" class="form-control">' . $dp->get_combo_option_year($year, 2016, date('Y')) . '</select>';
-            
-            $tpl->assign(array(
+
+            $tpl->assign([
                 'TITLE' => 'Grafik Line Surveilans Infeksi',
                 'YEAR_SELECT' => $year_select,
                 'EVENT_SELECT' => $event_select,
-                'CHART_LABELS' => $labels,
+                'CHART_LABELS' => $x_labels_js,
+                'CHART_LABELS_EXTRA' => $extra_labels,
                 'EVENT_DATA' => $event_data,
                 'PERMENKES_DATA' => $permenkes_js,
                 'EVENT_LABEL' => $event_options[$event_type],
                 'YEAR' => $year,
-                'SID' => MYSID,
-                'PERMENKES_STANDARDS' => implode(', ', $permenkes_standards) // For debugging
-            ));
-            
+                'SID' => MYSID
+            ]);
+
             $this->tpl = $tpl;
         }
+
 
         function sub_popup_dokumen_kultur($base) {
             $tpl = $base->_get_tpl("popup_dokumen_kultur.html");

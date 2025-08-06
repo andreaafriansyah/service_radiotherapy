@@ -149,14 +149,14 @@
 		newCell.align  		= "center";
 		newCell.innerHTML  	= '<input type="checkbox" name="ki_vap['+pid+'][]" id="ki_vap[]" value="10" '+chk_vap+' />';
 
-		if (jak_op == 13)
+		if (jak_op == 14)
 			var chk_op = 'checked="checked"';
 		else
 			var chk_op = '';
 
 		var newCell			= row.insertCell(10);
 		newCell.align  		= "center";
-		newCell.innerHTML  	= '<input type="checkbox" name="jak_op['+pid+'][]" id="jak_op[]" value="13" '+chk_op+' />';
+		newCell.innerHTML  	= '<input type="checkbox" name="jak_op['+pid+'][]" id="jak_op[]" value="14" '+chk_op+' />';
 
 		if (ki_ido == 15)
 			var chk_ido = 'checked="checked"';
@@ -196,12 +196,14 @@
 
 
 		var newCell			= row.insertCell(15);
-		newCell.innerHTML  	= '<div style="display:flex;">' +'<input type="text" name="ket_ab[]" id="ket_ab' + regpid + '" value="' + ket_ab + '" style="width: 100%;" />' +
-        '<input type="button" class="btn btn-secondary" value="Pilih" onclick="showSelectionPopup(\'ket_ab\', \'' + regpid + '\', document.getElementById(\'ket_ab' + regpid + '\').value)"></input>' +
+		newCell.innerHTML  	= '<div style="display:flex;">' +'<input type="text" name="ket_ab[]" id="ket_ab_' + regpid + '" value="' + ket_ab + '" style="width: 100%;" />' +
+        '<input type="button" class="btn btn-secondary" value="Pilih" onclick="showSelectionPopup(\'ket_ab\', \'' + regpid + '\', document.getElementById(\'ket_ab_' + regpid + '\').value)"></input>' +
         '</div>';
 
 		var newCell			= row.insertCell(16);
-		newCell.innerHTML  	= '<input type="text" name="hasil_kultur[]" id="hasil_kultur_' + regpid + '" value="'+hasil_kultur+'" style="width: 100%;" />';
+		newCell.innerHTML  	= '<div style="display:flex;">' + '<input type="text" name="hasil_kultur[]" id="hasil_kultur_' + regpid + '" value="'+hasil_kultur+'" style="width: 100%;" />' +
+    '<input type="button" class="btn btn-secondary" value="Pilih" onclick="showDokumenPopup(\'diagnosa\', \'' + regpid + '\', document.getElementById(\'diagnosa_' + regpid + '\').value)"></input>' +
+    '</div>';
 
 		var newCell			= row.insertCell(17);
 		newCell.innerHTML = '<div style="display:flex;">' +
@@ -272,6 +274,12 @@
 				break;
 			}
 		}
+	}
+
+	function showDokumenPopup(pid, regpid) {
+		const url = `?mod=mutu_nh&cmd=popup_dokumen_kultur&pid=${pid}&regpid=${regpid}`;
+		const popup = window.open(url, "popupDokumen", "width=800,height=600,scrollbars=yes");
+		popup.focus();
 	}
 
 </script>
