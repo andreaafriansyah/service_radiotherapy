@@ -4454,7 +4454,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VDISKON'      => '',
           'VSATUAN'   => '',
           'VTAX'      => $this->format_money($base, $tax_rp),
-          'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya),
+          'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya - $row['diskon_final']),
           'VTAX_TYPE' => '',
           'VPBF'      => '',
           'VDESC'     => '',
@@ -4868,7 +4868,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
 
 	$date_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='approval_spk_date'");
 
-      $sql = "SELECT a.kode_po as kode, a.sjsid as po_id, b.nama_item as item, TO_CHAR(a.date_po, 'dd-mm-YYYY') AS tgl,
+      $sql = "SELECT a.kode_po as kode, a.sjsid as po_id, b.nama_item as item, TO_CHAR(a.date_po, 'dd-mm-YYYY') AS tgl, a.diskon_final,
 	            b.qty ||' '|| b.kode_satuan AS qty, a.ppn, b.tax, b.total, a.grand_total_curr, b.harga_satuan_curr, d.nama_supp as pbf, a.keterangan, a.user_request as user,
               b.tax_rp_curr, f.*, e.name as tax_type
         FROM spgb_jasa_spk a 
