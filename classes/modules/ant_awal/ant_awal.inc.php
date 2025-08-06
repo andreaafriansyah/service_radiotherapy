@@ -1016,7 +1016,7 @@ class ant_awal extends Modules
     	$atidArr = explode(',', (string)$atid);
     } 
 
-    $allowed = [69, 68, 67, 66];
+    $allowed = [68, 67, 66, 57,56,54,55,77,78,79];
 
     if (array_intersect($atidArr, $allowed)) {
       $tpl = $base->_get_tpl('ant_setting_plasma_poli_potrait.html');
