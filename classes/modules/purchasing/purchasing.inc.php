@@ -4813,16 +4813,16 @@ function sub_popup_item_approval_info($base)/*{{{*/
   } /*}}}*/
 
   function _get_list_spk($base){
-    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tgl1 = $this->get_var('tgl1', date('d-m-Y', strtotime('-1 week')));
     $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
     $is_log = $this->get_var('is_log');
     $stat_id = $this->get_var('stat_id');
     $kode_po_ft = $this->get_var('kode_po_ft');
     $appuser_ft = $this->get_var('appuser_ft');
-		$is_inpatient = $this->get_var('is_inpatient');
+    $is_inpatient = $this->get_var('is_inpatient');
     $level = $this->get_var('level',0);
-    $level_min = $level - 1;
+    $level_min = ($level > 1) ? $level - 1 : $level; 
 
     $result = array();
     if ($user == $myuser && $pass == $mypass) {
@@ -4834,22 +4834,22 @@ function sub_popup_item_approval_info($base)/*{{{*/
 					4 => " AND a.grand_total_curr >= 15000001", // minimal 5jt
       );
 			
-			$addSQL .= $mst_min_harga[$level]; // setup filter limit harga
+      $addSQL .= $mst_min_harga[$level]; // setup filter limit harga
 
-			$level_min_sql = $level_min;
-			if ($level == 4) {
-				$level_min_sql = "(CASE WHEN 1=1 {$mst_min_harga[2]} THEN 2 ELSE 1 END)";
-			}
+      $level_min_sql = '';
+      if($level > 1){
+        $level_min_sql = " AND COALESCE(f.app_".$level.", '0') = '1'";
+      }
 
       if ($stat_id == 1) { // APPROVED
-        $addSQL .= " AND f.app_".$level." = '1'";
+        $addSQL .= " AND f.app_".$level." = '1' $level_min_sql";
       } else if ($stat_id == 0) { // TO BE APPROVED
-        $addSQL .= " AND COALESCE(f.app_".$level.", '0') = '0'";
+        $addSQL .= " AND COALESCE(f.app_".$level.", '0') = '0' $level_min_sql";
       } else if ($stat_id == -2) { // REJECT
-        $addSQL .= " AND f.app_".$level." = '2'";
+        $addSQL .= " AND f.app_".$level." = '2' $level_min_sql";
       } else { // ALL
-        $addSQL .= " AND COALESCE(f.app_".$level.", '0') IN ('0', '1', '2')";
-      }
+        $addSQL .= " AND COALESCE(f.app_".$level.", '0') IN ('0', '1', '2') $level_min_sql";
+      } 
 
       if($is_inpatient == 'l') {
         $addSQL .= " AND a.is_log = 't'";
