@@ -11238,7 +11238,12 @@ WHERE A.did=0";
 			
 			case 'belum_sembuh':
 				$sel_non_normal = 'selected';
-				break;			
+				break;
+			// melarikan diri
+			case 'melarikan_diri':
+				$sel_melarikan = 'selected';
+				break;
+			// melarikan diri			
 
 			//VCLAIM 2.0
 			case 'persetujuan_dokter' :
@@ -11825,6 +11830,7 @@ WHERE A.did=0";
 				<option value="persetujuan_dokter" '.$sel_persetujuan_dokter.'>'.$base->getlang('Atas Persetujuan Dokter').'</option>
 				<option value="permintaan_sendiri" '.$sel_permintaan_sendiri.'>'.$base->getlang('Atas Permintaan Sendiri').'</option>
 				<option value="tidak_tahu" '.$sel_tidak_tahu.'>'.$base->getlang('Tidak Tahu').'</option>
+				<option value="melarikan_diri" '.$sel_melarikan.'>'.$base->getlang('Melarikan diri').'</option>
 			</select>';
 
 			//VCLAIM 2.0 >> tambah option : Atas Persetujuan Dokter
@@ -11843,6 +11849,7 @@ WHERE A.did=0";
 				<option value="permintaan_sendiri" '.$sel_permintaan_sendiri.'>'.$base->getlang('Atas Permintaan Sendiri').'</option>
 				<option value="tidak_tahu" '.$sel_tidak_tahu.'>'.$base->getlang('Tidak Tahu').'</option>
 				<option value="inpatient" '.$sel_inpatient.'>'.$base->getlang('Rawat Inap').'</option>
+				<option value="melarikan_diri" '.$sel_melarikan.'>'.$base->getlang('Melarikan diri').'</option>
 			</select>';
 
 
