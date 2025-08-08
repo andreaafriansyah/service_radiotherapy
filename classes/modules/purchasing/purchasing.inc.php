@@ -4383,14 +4383,14 @@ function sub_popup_item_approval_info($base)/*{{{*/
               'VPPN'      => '',
               'VSATUAN'   => '',
               'VTAX'      => '',
-              'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya),
+              'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya-$diskon_final),
               'VTAX_TYPE' => '',
               'VPBF'      => '',
               'VDESC'     => '',
               'VPAY_TYPE' => '',
               'VUSER'     => '',
-							'VAPPROVAL' => '',
-							'VREJECTED' => '',
+	      'VAPPROVAL' => '',
+	      'VREJECTED' => '',
               'VBTNAPP'   => '',
               'VEDIT_DESC'=> '',
               'VCLASS'   => $last_class,
@@ -4826,30 +4826,25 @@ function sub_popup_item_approval_info($base)/*{{{*/
 
     $result = array();
     if ($user == $myuser && $pass == $mypass) {
-			$addSQL = "";
-			$mst_min_harga = array(
+        $addSQL = "";
+        $mst_min_harga = array(
           1 => " AND a.grand_total_curr >= 0", // minimal 0
-					2 => " AND a.grand_total_curr >= 0", // minimal 0
-					3 => " AND a.grand_total_curr >= 5000000 AND a.grand_total_curr <= 15000000", // minimal 5jt dan maksimal 15jt
-					4 => " AND a.grand_total_curr >= 15000001", // minimal 5jt
-      );
-			
+          2 => " AND a.grand_total_curr >= 0 AND COALESCE(f.app_1, '0') = '1'", // minimal 0
+          3 => " AND a.grand_total_curr >= 5000000 AND a.grand_total_curr <= 15000000 AND COALESCE(f.app_2, '0') = '1'", // minimal 5jt dan maksimal 15jt
+          4 => " AND a.grand_total_curr >= 15000001 AND COALESCE(f.app_2, '0') = '1'", // minimal 5jt
+        );
+
       $addSQL .= $mst_min_harga[$level]; // setup filter limit harga
 
-      $level_min_sql = '';
-      if($level > 1){
-        $level_min_sql = " AND COALESCE(f.app_".$level.", '0') = '1'";
-      }
-
       if ($stat_id == 1) { // APPROVED
-        $addSQL .= " AND f.app_".$level." = '1' $level_min_sql";
+        $addSQL .= " AND f.app_".$level." = '1'";
       } else if ($stat_id == 0) { // TO BE APPROVED
-        $addSQL .= " AND COALESCE(f.app_".$level.", '0') = '0' $level_min_sql";
+        $addSQL .= " AND COALESCE(f.app_".$level.", '0') = '0'";
       } else if ($stat_id == -2) { // REJECT
-        $addSQL .= " AND f.app_".$level." = '2' $level_min_sql";
+        $addSQL .= " AND f.app_".$level." = '2'";
       } else { // ALL
-        $addSQL .= " AND COALESCE(f.app_".$level.", '0') IN ('0', '1', '2') $level_min_sql";
-      } 
+        $addSQL .= " AND COALESCE(f.app_".$level.", '0') IN ('0', '1', '2')";
+      }
 
       if($is_inpatient == 'l') {
         $addSQL .= " AND a.is_log = 't'";
