@@ -634,11 +634,11 @@ class operasi extends Modules
       return $this->sub_operasi_room($base);
   }/*}}}*/
 
-  function sub_operasi_type_penggunaan($base)/*{{{*/
+    function sub_operasi_type_penggunaan($base)/*{{{*/
   {
     $tpl = $base->_get_tpl('operasi_tipe_penggunaan.html');
     $tpl->defineDynamicBlock('row');
-    
+
     $tpl->assign(array(
       'TITLE'=>$base->getLang('Tipe Penggunaan Operasi'),
       'NO'=>$base->getLang('NO'),
@@ -652,21 +652,23 @@ class operasi extends Modules
       'RUANGAN'=>$base->getLang('Ruangan'),
       'TAMBAH'=>$base->getLang('Tambah'),
     ));
-    
-    $sql = "SELECT a.*, b.fgname FROM use_type a
-    LEFT JOIN firm_group b ON a.fgid = b.fgid 
+
+    $sql = "SELECT a.*, (CASE WHEN a.fgid IS NULL THEN 'ALL' ELSE b.fgname END) as fgname,
+           (CASE WHEN a.ifirm_id IS NULL THEN 'ALL' ELSE c.ifirm_name END) as penjamin
+    FROM use_type a
+    LEFT JOIN firm_group b ON a.fgid = b.fgid
+    LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
     ORDER BY utid";
-    
+
     $rs = $base->dbquery($sql);
     $i=1;
-    
+
     while(!$rs->EOF)
     {
       $tpl->assignDynamic('row',array(
         'VNO'     =>$i++,
         'UTID'    =>  $rs->fields['utid'],
         'VTIPEOR' =>  $rs->fields['utname'],
-        'VFGNAME' =>  $rs->fields['fgname'],
         'VTARIF'  =>  round($rs->fields['persentase_tarif'],0).' %',
         'VOP'   => ($rs->fields['use_operator']=='t')? '<img src="images/icon/approved.gif">' : '',
         'VANAS'   => ($rs->fields['use_anastesi']=='t')? '<img src="images/icon/approved.gif">' : '',
@@ -675,6 +677,8 @@ class operasi extends Modules
         'VALAT'   => ($rs->fields['use_alat']=='t')? '<img src="images/icon/approved.gif">' : '',
         'VRUANG'  => ($rs->fields['use_ruangan']=='t')? '<img src="images/icon/approved.gif">' : '',
         'Edit'    =>  " Edit ",
+        'VFGNAME' =>  $rs->fields['fgname'],
+        'VPENJAMIN' => $rs->fields['penjamin'],
         'vpersen_operator'  => $rs->fields['persentase_operator']*1,
         'vpersen_anastesi'  => $rs->fields['persentase_anastesi']*1,
         'vpersen_resusitator'  => $rs->fields['persentase_resusitator']*1,
@@ -683,14 +687,15 @@ class operasi extends Modules
         'vpersen_ruangan'  => $rs->fields['persentase_ruangan']*1,
         'SID'   =>  MYSID,
       ));
-      
+
       $tpl->parseConcatDynamic('row');
-      
+
       $rs->movenext();
     }
-    
+
     $this->tpl =& $tpl ;
   }/*}}}*/
+
   
   function sub_operasi_type_penggunaan_edit($base)/*{{{*/
   {
