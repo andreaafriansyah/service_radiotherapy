@@ -14786,8 +14786,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
         }
 
 
-        function sub_mutu_chart_ppi_sh($base) {
-
+       function sub_mutu_chart_ppi_sh($base) {
             $tpl = $base->_get_tpl('mutu_chart_ppi_sh.html');
 
             $year = $this->get_var('y', date('Y'));
@@ -14820,20 +14819,21 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
             $chart_data = array_fill_keys($months, 0);
 
-            // === Config acuan_satuan_permenkes (per jenis tindakan) ===
-            $sql_config = "SELECT data FROM configs_rs WHERE confname = 'acuan_satuan_permenkes'";
-            $rs_config = $base->dbQuery($sql_config);
-            $permenkes_standards = array_fill_keys($months, 1);
-            $standards_by_event = [];
-
-            if (!$rs_config->EOF) {
-                $config_data = $rs_config->fields['data']; // isi config: "Pleb:1;IAD:3.5;ISK:4.7;VAP:5.8;IDO:2;HAP:1;Dekub:1;"
-                $pairs = explode(';', trim($config_data, ';'));
-                foreach ($pairs as $pair) {
-                    list($key, $val) = explode(':', $pair);
-                    $standards_by_event[strtolower($key)] = floatval($val);
-                }
-            }
+            // === Definisi acuan_satuan_permenkes ===
+            $standards_by_event = [
+                'pleb'  => 1,
+                'iadp'  => 3.5,
+                'isk'   => 4.7,
+                'vap'   => 5.8,
+                'ido'   => 2,
+                'hap'   => 1,
+                'dekub' => 1
+            ];
+            
+            $permenkes_standards = array_fill_keys(
+            $months, 
+            isset($standards_by_event[$event_type]) ? $standards_by_event[$event_type] : 1
+        );
 
             // === Simpan total untuk perhitungan quantity ===
             $totals = [];
@@ -14881,8 +14881,8 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
                     'dekub' => ($tibar_total > 0) ? round(($dekub_total / $tibar_total) * 1000, 2) : 0
                 ];
 
-                $chart_data[$m] = $quantities[$event_type] ? $quantities[$event_type] :  0;
-                $permenkes_standards[$m] = $standards_by_event[$event_type] ? $standards_by_event[$event_type] :1;
+                $chart_data[$m] = isset($quantities[$event_type]) ? $quantities[$event_type] : 0;
+
             }
 
             // === Label untuk chart ===
