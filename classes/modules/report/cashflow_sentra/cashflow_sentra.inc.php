@@ -348,8 +348,22 @@ class cashflow_sentra extends report
 
 		function sub_cashflow_sentra_report ($base) /*{{{*/
         {
-			$tpl = $base->_get_tpl('cashflow_sentra_report.html');
+			
+			// add export excel
+			$export_excel = $this->get_var('is_excel');
 			$year = $this->get_var('year', '', 'int');
+			if($export_excel == '1'){
+			   header('content-type: application/vnd.ms-excel');
+			   header('Content-Disposition: attachment; filename=cashflow_sentra_report.xls');
+			   // disable format money
+			   $this->no_format_money = true; 
+			   $tpl= $base->_get_tpl('cashflow_sentra_report_xls.html');
+			}else{
+			   $tpl = $base->_get_tpl('cashflow_sentra_report.html');
+			}
+			// end export excel
+
+
 			$d = new dateparse;
 			$tpl->defineDynamicBlock(array('row_bln'));
 
