@@ -994,7 +994,7 @@
         function sub_askep_form (&$base)/*{{{*/
         {
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/askep_form_builder.html');
-
+	    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
             loadClass('dateparse');
             $dp = New DateParse;
 
@@ -1168,7 +1168,16 @@ $rsp = $base->dbquery($sqlp);
                 $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
                 $rs_emp->MoveNext();
-            }
+	    }
+	    $sql_emp2 = "SELECT b.name_real as nama, a.ttd AS ttd_master, a.*
+		    	FROM emp a
+			JOIN person b ON a.pid = b.pid";
+	    $rs_emp2 = $base->dbQuery($sql_emp2);
+	    $opt_emp2 = '';
+	    while (!$rs_emp2->EOF) {
+		    $opt_emp2 .= '<option value="'.$rs_emp2->fields['pid'].'" data-ttd="'.$rs_emp2->fields['ttd_master'].'">'.$rs_emp2->fields['nama'].'</option>';
+		    $rs_emp2->MoveNext();
+	    }
 
             $rs_tipean  = $base->dbquery("SELECT oa_name, oaid FROM or_anastesi ORDER BY oa_name");
             $opt_jenisanes = '';
@@ -1232,7 +1241,7 @@ $rsp = $base->dbquery($sqlp);
                 'opt_emp'       => $opt_emp,
                 'opt_doctor_dpjp'=> $opt_doctor_dpjp,
                 'opt_nurse_login'=> $opt_nurse_login,
-
+		'opt_emp2' => $opt_emp2,
                 'DROBG'            => $dr_obg, #khusus form informasi bayi FMR
                 'DIAG_LAHIR'            => $diagnosa_lahir, #khusus form informasi bayi FMR
                 'HARI_LAHIR'            => $hari_lahir, #khusus form informasi bayi FMR
