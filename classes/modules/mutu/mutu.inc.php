@@ -14787,6 +14787,162 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
 
         function sub_mutu_chart_ppi_sh($base) {
+
+            $tpl = $base->_get_tpl('mutu_chart_ppi_sh.html');
+
+            $year = $this->get_var('y', date('Y'));
+            $event_type = $this->get_var('event_type', 'pleb'); 
+
+            $sql = "SELECT 
+                        TO_CHAR(a.tanggal, 'MM') as bulan,
+                        COUNT(CASE WHEN b.mmpid = 4 THEN 1 END) as ivl,
+                        COUNT(CASE WHEN b.mmpid = 11 THEN 1 END) as pleb,
+                        COUNT(CASE WHEN b.mmpid = 3 THEN 1 END) as tibar,
+                        COUNT(CASE WHEN b.mmpid = 5 THEN 1 END) as cvl,
+                        COUNT(CASE WHEN b.mmpid = 8 THEN 1 END) as iadp,
+                        COUNT(CASE WHEN b.mmpid = 6 THEN 1 END) as uc,
+                        COUNT(CASE WHEN b.mmpid = 9 THEN 1 END) as isk,
+                        COUNT(CASE WHEN b.mmpid = 7 THEN 1 END) as vent,
+                        COUNT(CASE WHEN b.mmpid = 10 THEN 1 END) as vap,
+                        COUNT(CASE WHEN b.mmpid = 12 THEN 1 END) as hap,
+                        COUNT(CASE WHEN b.mmpid = 13 THEN 1 END) as dekub,
+                        COUNT(CASE WHEN b.mmpid = 14 THEN 1 END) as ido
+                    FROM mutu_list_ppi a
+                    LEFT JOIN mutu_list_ppi_d b ON (a.mlpid = b.mlpid)
+                    WHERE a.type = 3 AND a.is_show IS TRUE AND TO_CHAR(a.tanggal, 'YYYY') = '$year'
+                    GROUP BY TO_CHAR(a.tanggal, 'MM')
+                    ORDER BY bulan";
+
+            $rs = $base->dbQuery($sql);
+
+            $months = ['01','02','03','04','05','06','07','08','09','10','11','12'];
+            $month_names = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+            $chart_data = array_fill_keys($months, 0);
+
+            // === Config acuan_satuan_permenkes (per jenis tindakan) ===
+            $sql_config = "SELECT data FROM configs_rs WHERE confname = 'acuan_satuan_permenkes'";
+            $rs_config = $base->dbQuery($sql_config);
+            $permenkes_standards = array_fill_keys($months, 1);
+            $standards_by_event = [];
+
+            if (!$rs_config->EOF) {
+                $config_data = $rs_config->fields['data']; // isi config: "Pleb:1;IAD:3.5;ISK:4.7;VAP:5.8;IDO:2;HAP:1;Dekub:1;"
+                $pairs = explode(';', trim($config_data, ';'));
+                foreach ($pairs as $pair) {
+                    list($key, $val) = explode(':', $pair);
+                    $standards_by_event[strtolower($key)] = floatval($val);
+                }
+            }
+
+            // === Simpan total untuk perhitungan quantity ===
+            $totals = [];
+            foreach ($months as $m) {
+                $totals[$m] = [
+                    'ivl' => 0, 'pleb' => 0,
+                    'tibar' => 0, 'cvl' => 0,
+                    'iadp' => 0, 'uc' => 0,
+                    'isk' => 0, 'vent' => 0,
+                    'vap' => 0, 'hap' => 0,
+                    'dekub' => 0, 'ido' => 0
+                ];
+            }
+
+            while (!$rs->EOF) {
+                $bulan = $rs->fields['bulan'];
+                foreach ($totals[$bulan] as $key => $val) {
+                    $totals[$bulan][$key] = (int)$rs->fields[$key];
+                }
+                $rs->MoveNext();
+            }
+
+            // === Hitung quantity ===
+            foreach ($months as $m) {
+                $ivl_total   = $totals[$m]['ivl'];
+                $pleb_total  = $totals[$m]['pleb'];
+                $cvl_total   = $totals[$m]['cvl'];
+                $iadp_total  = $totals[$m]['iadp'];
+                $uc_total    = $totals[$m]['uc'];
+                $isk_total   = $totals[$m]['isk'];
+                $vent_total  = $totals[$m]['vent'];
+                $vap_total   = $totals[$m]['vap'];
+                $op_total    = $totals[$m]['ido']; 
+                $hap_total   = $totals[$m]['hap'];
+                $dekub_total = $totals[$m]['dekub'];
+                $tibar_total = $totals[$m]['tibar'];
+
+                $quantities = [
+                    'pleb'  => ($ivl_total   > 0) ? round(($pleb_total / $ivl_total) * 1000, 2) : 0,
+                    'iadp'  => ($cvl_total   > 0) ? round(($iadp_total / $cvl_total) * 1000, 2) : 0,
+                    'isk'   => ($uc_total    > 0) ? round(($isk_total / $uc_total) * 1000, 2) : 0,
+                    'vap'   => ($vent_total  > 0) ? round(($vap_total / $vent_total) * 1000, 2) : 0,
+                    'ido'   => ($op_total    > 0) ? round(($op_total / $op_total) * 1000, 2) : 0,
+                    'hap'   => ($tibar_total > 0) ? round(($hap_total / $tibar_total) * 1000, 2) : 0,
+                    'dekub' => ($tibar_total > 0) ? round(($dekub_total / $tibar_total) * 1000, 2) : 0
+                ];
+
+                $chart_data[$m] = $quantities[$event_type] ? $quantities[$event_type] :  0;
+                $permenkes_standards[$m] = $standards_by_event[$event_type] ? $standards_by_event[$event_type] :1;
+            }
+
+            // === Label untuk chart ===
+            $label_line1 = [];
+            $label_line2 = [];
+            $label_line3 = [];
+
+            foreach ($months as $i => $month) {
+                $label_line1[] = $month_names[$i];
+                $label_line2[] = 'Std: ' . $permenkes_standards[$month];
+                $label_line3[] = 'Qty: ' . $chart_data[$month];
+            }
+
+            $x_labels_js = json_encode($label_line1);
+            $extra_labels = json_encode([
+                'std' => $label_line2,
+                'qty' => $label_line3
+            ]);
+
+            $event_data = json_encode(array_values($chart_data));
+            $permenkes_js = json_encode(array_values($permenkes_standards));
+
+            // === Pilihan event ===
+            $event_options = [
+                'pleb'  => 'PLEB',
+                'iadp'  => 'IAD',
+                'isk'   => 'ISK',
+                'vap'   => 'VAP',
+                'ido'   => 'IDO',
+                'hap'   => 'HAP',
+                'dekub' => 'Dekub'
+            ];
+
+            $event_select = '<select name="event_type" id="event_type" class="form-control">';
+            foreach ($event_options as $value => $label) {
+                $selected = ($value == $event_type) ? 'selected' : '';
+                $event_select .= "<option value='$value' $selected>$label</option>";
+            }
+            $event_select .= '</select>';
+
+            $dp = new Dateparse;
+            $year_select = '<select name="y" id="y" class="form-control">' . $dp->get_combo_option_year($year, 2016, date('Y')) . '</select>';
+
+            $tpl->assign([
+                'TITLE' => 'Grafik Line Surveilans Infeksi',
+                'YEAR_SELECT' => $year_select,
+                'EVENT_SELECT' => $event_select,
+                'CHART_LABELS' => $x_labels_js,
+                'CHART_LABELS_EXTRA' => $extra_labels,
+                'EVENT_DATA' => $event_data,
+                'PERMENKES_DATA' => $permenkes_js,
+                'EVENT_LABEL' => $event_options[$event_type],
+                'YEAR' => $year,
+                'SID' => MYSID
+            ]);
+
+            $this->tpl = $tpl;
+        }
+
+        function sub_mutu_chart_ppi_sh_old($base) {
             
             $tpl = $base->_get_tpl('mutu_chart_ppi_sh.html');
 
@@ -14899,6 +15055,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
             $this->tpl = $tpl;
         }
+
 
 
         function sub_popup_dokumen_kultur($base) {
