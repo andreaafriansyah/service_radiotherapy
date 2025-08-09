@@ -1,0 +1,26 @@
+<header>Formulir RL 3.13 Rekapitulasi Kegiatan Pelayanan Rehabilitasi Medik</header>
+<table width="100%" class="typ1 strp table table-border" id="table-rl-rekap-kegiatan-pelayanan-rehabilitasi-medik">
+		<thead>
+			<tr>
+				<th class="bg-color-bluelight txt-center">No</th>
+				<th class="bg-color-bluelight txt-center">Jenis Tindakan</th>
+                <th class="bg-color-bluelight txt-center">Jumlah</th>
+			</tr>
+		</thead>
+	    <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td class="{class_head}" align="center">{vno}</td>
+				<td class="{class_head}">{vparam}</td>
+				<td class="{class_head}" align="center">{vjml}</td>
+		  	</tr>  
+		    <!-- END DYNAMIC BLOCK: row -->  
+	    </tbody>
+		<tfoot>
+			<tr>
+				<td class="bg-color-bluelight fw-bold" align="center">99</td>
+				<td class="bg-color-bluelight fw-bold">TOTAL</td>
+				<td class="bg-color-bluelight fw-bold" align="center">{vtotal}</td>
+		  	</tr>
+		</tfoot>
+	</table>

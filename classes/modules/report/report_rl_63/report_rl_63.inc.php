@@ -3391,7 +3391,7 @@ class Report_rl_63 extends Modules
                             LEFT JOIN rl_mapping_assign c ON d.rdmid = c.rdmid AND c.rtmid = 4 
                             LEFT JOIN poly_tdk_list_sub b ON c.base_id = b.ptlsid 
                             LEFT JOIN patient_tindakan a ON b.ptiid = a.ptiid
-			    left join poly_tdk_sub g on g.ptsid = b.ptsid
+			                      left join poly_tdk_sub g on g.ptsid = b.ptsid
                             left join regpatient e on e.regpid = a.regpid and g.did = e.current_dept_nr
                             WHERE d.rtmid = 4
                             GROUP BY d.data_name,d.data_order
@@ -3739,14 +3739,28 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_rehabilitasi_medik($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rehabilitasi_medik.html');
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Pelayanan_Rehab_Medik.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rehabilitasi_medik_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_rehabilitasi_medik.html');
+    }
     $yearNow = date('Y');
     $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
+    $tpl->defineDynamicBlock('row');
+
     for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      $sel = '';
+      if($i == $ynow){
+        $sel = 'selected';
+      }
+      $ryear .= '<option value="'.$i.'" '.$sel.'> '.$i.' </option>';
     }
 
     $ryear .= "</select>";
@@ -3755,13 +3769,93 @@ class Report_rl_63 extends Modules
         $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
     }
     $rmonth .= "</select>";
-
-
     $tpl->assign(array(
       'VMONTH' => $rmonth,
       'VTAHUN' => $ynow,
       'VCB_YEAR' => $ryear,
     ));
+
+    
+    $tgl1 = $ynow."-01-01";
+    $tgl2 = ($ynow+1)."-01-01";
+
+    $rs = $base->dbQuery("SELECT 
+                                d.data_name as param, 
+                                d.is_header,
+                                SUM(CASE 
+                                        WHEN a.tgl_tindakan >= '".$tgl1."' AND a.tgl_tindakan < '".$tgl2."' 
+                                        THEN a.jumlah 
+                                        ELSE 0 
+                                    END) as jml
+                            FROM rl_data_mapping d
+                            LEFT JOIN rl_mapping_assign c ON d.rdmid = c.rdmid AND c.rtmid = 3
+                            LEFT JOIN poly_tdk_list_sub b ON c.base_id = b.ptlsid 
+                            LEFT JOIN patient_tindakan a ON b.ptiid = a.ptiid
+			                      left join poly_tdk_sub g on g.ptsid = b.ptsid
+                            left join regpatient e on e.regpid = a.regpid and g.did = e.current_dept_nr
+                            WHERE d.rtmid = 3
+                            GROUP BY d.data_name,d.is_header,d.data_order
+                            ORDER BY d.data_order");
+
+    if ($rs->EOF){
+      $tpl->assign('row',"<tr><td colspan='3'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
+    }
+
+    $no = 1;          // nomor header
+    $no2 = 1;         // nomor anak
+    $total = 0;       // grand total
+    $rows = [];       // simpan semua row sementara
+    $subtotal = 0;    // subtotal per header
+    $currentHeaderIndex = null; // index row header di array
+
+    while (!$rs->EOF) {
+        $isHeader = ($rs->fields['is_header'] == 't');
+        $jml = (float)$rs->fields['jml'];
+
+        if ($isHeader) {
+            if ($currentHeaderIndex !== null) {
+                $rows[$currentHeaderIndex]['vjml'] = $subtotal;
+            }
+
+            $currentHeaderIndex = count($rows);
+            $rows[] = [
+                'vno'        => $no++,
+                'class_head' => 'bg-color-bluelight fw-bold',
+                'vparam'     => $rs->fields['param'],
+                'vjml'       => 0 // sementara 0, nanti diupdate
+            ];
+
+            $no2 = 1;
+            $subtotal = 0;
+
+        } else {
+            // Anak
+            $rows[] = [
+                'vno'        => ($no - 1) . "." . $no2++,
+                'class_head' => '',
+                'vparam'     => $rs->fields['param'],
+                'vjml'       => $jml
+            ];
+
+            $subtotal += $jml;
+            $total += $jml;
+        }
+
+        $rs->MoveNext();
+    }
+
+      if ($currentHeaderIndex !== null) {
+          $rows[$currentHeaderIndex]['vjml'] = $subtotal;
+      }
+
+      foreach ($rows as $row) {
+          $tpl->assignDynamic('row', $row);
+          $tpl->parseConcatDynamic('row');
+      }
+
+
+    $tpl->assign('vtotal',$total); 
+
     $this->tpl = $tpl;
   }
 

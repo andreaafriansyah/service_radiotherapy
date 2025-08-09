@@ -1,0 +1,80 @@
+<!-- start rl rekap kegiatan pelayanan rehabilitasi medik -->
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 10px;
+        font-weight: bold;
+    }
+
+    .txt-left{
+        text-align: left !important;
+    }
+
+	.txt-center{
+        text-align: center !important;
+    }
+
+	.fw-bold{
+		font-weight: bolder;
+	}
+
+</style>
+<div class="general-container">
+	<form name="search" method="POST" action="#" class="forms" id="frm">
+		<input type="hidden" id="xls" name="xls">
+		<header>Formulir RL 3.13 Rekapitulasi Kegiatan Pelayanan Rehabilitasi Medik</header>
+		<div class="padding-10 form-bg">
+			<fieldset class="egt">
+				<div>
+					<label>TAHUN</label>
+					{VCB_YEAR}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
+			</div>
+		  	<input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp table table-border" id="table-rl-rekap-kegiatan-pelayanan-rehabilitasi-medik">
+		<thead>
+			<tr>
+				<th class="bg-color-bluelight txt-center">No</th>
+				<th class="bg-color-bluelight txt-center">Jenis Tindakan</th>
+                <th class="bg-color-bluelight txt-center">Jumlah</th>
+			</tr>
+		</thead>
+	    <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td class="{class_head}" align="center">{vno}</td>
+				<td class="{class_head}">{vparam}</td>
+				<td class="{class_head}" align="center">{vjml}</td>
+		  	</tr>  
+		    <!-- END DYNAMIC BLOCK: row -->  
+	    </tbody>
+		<tfoot>
+			<tr>
+				<td class="bg-color-bluelight fw-bold" align="center">99</td>
+				<td class="bg-color-bluelight fw-bold">TOTAL</td>
+				<td class="bg-color-bluelight fw-bold" align="center">{vtotal}</td>
+		  	</tr>
+		</tfoot>
+	</table>
+
+</div>
+<script>
+	function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+</script>
+<!-- end rl rekap kegiatan pelayanan rehabilitasi medik  -->
