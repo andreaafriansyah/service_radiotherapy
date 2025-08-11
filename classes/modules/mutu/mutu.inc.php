@@ -2168,7 +2168,7 @@
             $iad_cvl = ($cvl_total > 0) ? round(($iadp_total/$cvl_total)*1000, 2) : 0;
             $isk_uc = ($uc_total > 0) ? round(($isk_total/$uc_total)*1000, 2) : 0;
             $vap_vent = ($vent_total > 0) ? round(($vap_total/$vent_total)*1000, 2) : 0;
-            $ido_op = ($op_total > 0) ? round(($ido_total/$op_total)*1000, 2) : 0;
+            $ido_op = ($op_total > 0) ? round(($ido_total/$op_total)*100, 2) : 0;
             $hap_tibar = ($tibar_total > 0) ? round(($hap_total/$tibar_total)*1000, 2) : 0;
             $dekub_tibar = ($tibar_total > 0) ? round(($dekub_total/$tibar_total)*1000, 2) : 0;
 
@@ -2177,7 +2177,7 @@
                 <td align="center" colspan="2">IAD/CVL: '.number_format($iad_cvl, 2).'‰</td>    <!-- (iad/cvl)*1000 -->
                 <td align="center" colspan="2">ISK/UC: '.number_format($isk_uc, 2).'‰</td>     <!-- (isk/uc)*1000 -->
                 <td align="center" colspan="2">VAP/VENT: '.number_format($vap_vent, 2).'‰</td>   <!-- (vap/vent)*1000 -->
-                <td align="center" colspan="2">IDO/OP: '.number_format($ido_op, 2).'‰</td>     <!-- (ido/op)*1000 -->
+                <td align="center" colspan="2">IDO/OP: '.number_format($ido_op, 2).'%</td>     <!-- (ido/op)*1000 -->
                 <td align="center" colspan="2">HAP/TIBAR: '.number_format($hap_tibar, 2).'‰</td>              <!-- (hap/tibar)*1000 -->
                 <td align="center" colspan="2">DEKUB/TIBAR: '.number_format($dekub_tibar, 2).'‰</td>            <!-- (dekub/tibar)*1000 -->
                 <td align="center" colspan="5">&nbsp;</td>
@@ -14791,6 +14791,13 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 
             $year = $this->get_var('y', date('Y'));
             $event_type = $this->get_var('event_type', 'pleb'); 
+            $room_id = $this->get_var('room_id', 'ICU');
+
+            $addSQL = '';
+            if ($room_id != '') {
+                $addSQL = " AND a.room_id = '$room_id'";
+            }
+            
 
             $sql = "SELECT 
                         TO_CHAR(a.tanggal, 'MM') as bulan,
@@ -14809,6 +14816,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
                     FROM mutu_list_ppi a
                     LEFT JOIN mutu_list_ppi_d b ON (a.mlpid = b.mlpid)
                     WHERE a.type = 3 AND a.is_show IS TRUE AND TO_CHAR(a.tanggal, 'YYYY') = '$year'
+                    $addSQL
                     GROUP BY TO_CHAR(a.tanggal, 'MM')
                     ORDER BY bulan";
 
@@ -14876,7 +14884,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
                     'iadp'  => ($cvl_total   > 0) ? round(($iadp_total / $cvl_total) * 1000, 2) : 0,
                     'isk'   => ($uc_total    > 0) ? round(($isk_total / $uc_total) * 1000, 2) : 0,
                     'vap'   => ($vent_total  > 0) ? round(($vap_total / $vent_total) * 1000, 2) : 0,
-                    'ido'   => ($op_total    > 0) ? round(($op_total / $op_total) * 1000, 2) : 0,
+                    'ido'   => ($op_total    > 0) ? round(($op_total / $op_total) * 100, 2) : 0,
                     'hap'   => ($tibar_total > 0) ? round(($hap_total / $tibar_total) * 1000, 2) : 0,
                     'dekub' => ($tibar_total > 0) ? round(($dekub_total / $tibar_total) * 1000, 2) : 0
                 ];
@@ -14936,6 +14944,8 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
                 'PERMENKES_DATA' => $permenkes_js,
                 'EVENT_LABEL' => $event_options[$event_type],
                 'YEAR' => $year,
+                'CBROOM' => $this->_get_room_name($base, $room_id, 'combo', 'icu_picu'),
+                'VROOM' => $this->_get_room_name($base, $room_id),
                 'SID' => MYSID
             ]);
 

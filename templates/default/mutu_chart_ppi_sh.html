@@ -76,6 +76,12 @@ function printChart() {
                     <div class="form-input">{EVENT_SELECT}</div>
                 </div>
             </fieldset>
+            <fieldset class="sxt">
+                <div class="form-row">
+                    <label class="form-label">Ruangan:</label>
+                    <div class="form-input">{CBROOM}</div>
+                </div>
+            </fieldset>
         </div>
         <footer class="form-footer">
             <input type="submit" name="view" id="view" class="btn btn-primary" value="{{Lihat}}" />
@@ -139,7 +145,7 @@ function printChart() {
                     plugins: {
                         title: {
                             display: true,
-                            text: 'Grafik Surveilans Infeksi {EVENT_LABEL} vs Standar Permenkes Tahun {YEAR}',
+                            text: 'Grafik Surveilans Infeksi {EVENT_LABEL} di Ruangan {VROOM} Tahun {YEAR}',
                         },
                         tooltip: {
                             mode: 'index',
