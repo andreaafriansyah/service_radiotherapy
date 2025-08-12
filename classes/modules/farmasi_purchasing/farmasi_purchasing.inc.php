@@ -8592,10 +8592,6 @@ class farmasi_purchasing extends modules
       }
       //cek pengakuan SPK
 
-      if($rs->fields['status'] != ''){
-        $edit_spk = '';
-      }
-
       if ($rs->fields['is_closed']=='f'){
         $fungsi = $edit_spk;
         $fungsi .= $hapus_spk;
@@ -8742,6 +8738,7 @@ class farmasi_purchasing extends modules
     $is_log = $this->get_var('is_log');
     $is_inpatient = $this->get_var('is_inpatient');
     $user = $base->dbGetOne("SELECT name_real FROM person WHERE pid=".$_SESSION['userdata']->pid);
+    $is_approve = '';
 
     $subtotal = $subtotal_curr = $disc = $ppn = $ppn_rp = $gran_tot = $gran_tot_curr = 0;
     if ($sjsid != '') {
@@ -8752,6 +8749,8 @@ class farmasi_purchasing extends modules
               FROM spgb_jasa_spk_d a, spgb_jasa_spk b, gl_currency c
               WHERE b.sjsid=a.sjsid AND c.gcid=b.gcid AND b.sjsid=".$sjsid;
       $rs = $base->dbQuery($sql);
+
+      $is_approve = $base->dbGetOne("SELECT status FROM approval_spk WHERE sjsid = $sjsid ORDER BY level DESC");
 
       if ($rs->EOF){
         $tpl->assign('row', "");
@@ -8849,7 +8848,7 @@ class farmasi_purchasing extends modules
       'BACK'              => $base->getLang('Back'),
       'EDIT'              => $base->getLang('Update PO'),
       'VDISP'             => ($sjsid!='') ? "none" : "",
-      'VDISP2'            => ($sjsid!='') ? "" : "none",
+      'VDISP2'            => ($sjsid!='' && $is_approve == '') ? "" : "none",
       'VSJSID'            => $sjsid,
       'SID'               => MYSID,
       'VIS_INPATIENT'     => $is_inpatient,
