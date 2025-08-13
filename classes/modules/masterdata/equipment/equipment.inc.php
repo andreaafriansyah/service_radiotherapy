@@ -1450,7 +1450,8 @@ class Equipment extends MasterData
 				{
 					$csv[0][0]=$base->dbgetone("select nextval('equipment_eqid_seq'::regclass) as kode");
 					#$sqltdk = "INSERT INTO equipment(eqid,shortname,longname) values(".$csv[0][0].",'".$csv[0][1]."','".$csv[0][2]."')";
-					$sqltdk = "INSERT INTO equipment(eqid,id_konsol,shortname,longname,coaid,coaid_inpatient,coaid_cost,coaid_cost_inpatient,coaid_cost_jp_in,coaid_cost_jp_out,coaid_cost_other_in,coaid_cost_other_out,coaid_sales_bahp_in,coaid_sales_bahp_out,coaid_provision) values(".$csv[0][0].",'".$csv[0][1]."','".$csv[0][2]."','".$csv[0][3]."','5572','5263','5023','4894','5257','5295','5564','5261','5563','5260','4441')";
+					#$sqltdk = "INSERT INTO equipment(eqid,id_konsol,shortname,longname,coaid,coaid_inpatient,coaid_cost,coaid_cost_inpatient,coaid_cost_jp_in,coaid_cost_jp_out,coaid_cost_other_in,coaid_cost_other_out,coaid_sales_bahp_in,coaid_sales_bahp_out,coaid_provision) values(".$csv[0][0].",'".$csv[0][1]."','".$csv[0][2]."','".$csv[0][3]."','5572','5263','5023','4894','5257','5295','5564','5261','5563','5260','4441')";
+					$sqltdk = "INSERT INTO equipment (eqid,id_konsol,shortname,longname,coaid,coaid_inpatient,coaid_cost,coaid_cost_inpatient,coaid_cost_jp_in,coaid_cost_jp_out,coaid_cost_other_in,coaid_cost_other_out,coaid_sales_bahp_in,coaid_sales_bahp_out,coaid_provision) VALUES (".$csv[0][0].",'".$csv[0][1]."','".$csv[0][2]."','".$csv[0][3]."','5435','5889','6143','6143','5889','5435','5889','5435','5889','5435','4441')";
 					$ok = $base->dbquery($sqltdk);
 					if(!$ok) return $this->rollback_and_error_page($base,"INSERT ERROR $sqltdk");
 					
