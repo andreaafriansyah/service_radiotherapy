@@ -70,14 +70,28 @@
         }
 
         function sub_apiGetPatientDocs (&$base) /*{{{*/
-        {
+	{
+		//if($this->S['userdata']->pid==1) $base->db->debug=true;
             $pid = intval($this->get_var('pid'));
             $regpid = intval($this->get_var('regpid'));
             $regnum = $this->get_var('regnum');
             $alid = $this->get_var('alid', '');
+	    $tipe = $this->get_var('tipe', 'regpid', 'txt');
 
+	    $did = $base->db->GetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
             $addCond = '';
-            $arrParam = array($pid, $regpid);
+	    $arrParam = [];
+
+	    if ($tipe == 'regpid') {
+	       $addCond .= " AND a.regpid = ? ";
+	       array_push($arrParam, $regpid);
+	    } elseif ($tipe == 'pid') {
+	       $addCond .= " AND a.pid = ? ";
+	       array_push($arrParam, $pid);
+	    } elseif ($tipe == 'dept') {
+	       $addCond .= " AND a.pid = ? AND c.current_dept_nr = ? ";
+	       array_push($arrParam, $pid, $did);
+	    }
 
             if ( $alid ) {
                 $addCond .= " AND b.alid = ? ";
@@ -105,14 +119,15 @@
                           WHEN d.edid IS NOT NULL THEN 0
                           ELSE -1
                         END) AS esign_status
-												,  TO_CHAR(a.tanggal, 'DD Month YYYY') as doc_date
-                   			, TO_CHAR(a.tanggal, 'HH24:MI:SS') as doc_time
+			,TO_CHAR(a.tanggal, 'DD Month YYYY') as doc_date
+                   	,TO_CHAR(a.tanggal, 'HH24:MI:SS') as doc_time
                     FROM askep_data_list a
                     INNER JOIN askep_list b ON b.alid = a.alid
-                    JOIN regpatient c ON (a.regpid = c.regpid)
+		    JOIN regpatient c ON (a.regpid = c.regpid)
+		    JOIN department f ON c.current_dept_nr = f.did
                     LEFT JOIN esign_document d ON a.adlid = d.reff_id AND d.source = 'form_builder'
                     LEFT JOIN esign_document_signer e ON d.edid = e.edid
-                    WHERE a.pid = ? AND a.regpid = ? $addCond
+                    WHERE 1=1 $addCond
                     GROUP BY a.adlid, b.alid, c.regpid, d.edid
                     ORDER BY a.tanggal";
 
@@ -171,7 +186,8 @@
                     $isfinal,
                     $esign_status,
                     $rs->fields['esign_status'],
-                    ''
+                    $rs->fields['dept'],
+		    $rs->fields['no_reg'],
                 );
 				
                 $rs->MoveNext();

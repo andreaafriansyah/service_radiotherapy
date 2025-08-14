@@ -4174,6 +4174,14 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='+regpid+'&source=form_builder&reff_id='+adlid);
     });
 
+    $(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', function(){
+       if (!$.fn.DataTable.isDataTable('#tblAssesment')) {
+	  PatientNotes.setDatatable();
+       }else{
+	  PatientNotes.updateData('reload');
+       }
+    });
+
   }, // End initEvent
 
   setValueSOAP: function(id, kategori, data) {
@@ -4897,6 +4905,26 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     });
   },
 
+  updateData: function(param = ''){
+    $.ajax({
+       url		: _PATH+'/modules/patient/patient_medical_document',
+       data 		: { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID, regnum: REGNUM, param: param, tipe: $('.checkbox-reg:checked').val() },
+       type 		: 'GET', // typena bisana GET uy ga bisa POST
+       dataType	: 'JSON',
+       error		: function (req, stat, err) {
+	  alert('Something wrong while updating data');
+	  return false;
+       },
+       success		: function (data) {
+		$('#tblAssesment').DataTable().clear().draw();
+		$('#tblAssesment').DataTable().rows.add(data);
+		$('#tblAssesment').DataTable().draw();
+       },
+	async   : false,
+	cache   : false	    
+    });
+  },
+
   setDatatable: function (data) {
     var breakpointDefinition = {
       tablet : 1024,
@@ -4931,7 +4959,25 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       },
 
       "drawCallback" : function(oSettings) {
-        datatableHelper.respond();
+	      var filter = $('.checkbox-reg:checked').val() == 'dept' ? 8 : 2;
+	      var api = this.api();
+	      var rows = api.rows({ page: 'current' }).nodes();
+	      var lastGroup = null;
+
+	      // Loop semua baris
+	      api.rows({ page: 'current' }).data().each(function (data, i) {
+		      // Misalnya kita group berdasarkan kombinasi unit + dokter
+		      var groupKey = data[10];
+		      if (lastGroup !== groupKey) {
+			      var groupDisplay = filter == 8 ? `${data[1]} - REG#${data[11]}` :groupKey;
+			      $(rows).eq(i).before(
+				      `<tr class="info"><td colspan="10">${groupDisplay}</td></tr>`
+			      );
+		      }
+		      lastGroup = groupKey;
+	     });
+
+             datatableHelper.respond();
       },
 
       // set data
