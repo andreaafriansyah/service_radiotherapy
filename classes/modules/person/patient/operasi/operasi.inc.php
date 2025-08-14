@@ -27,7 +27,7 @@ class operasi extends patient
   
   function sub_add_new_ok($base)/*{{{*/
   {
-//    if($this->S['userdata']->pid == 1) $base->db->debug=true;
+    // if($this->S['userdata']->pid == 1) $base->db->debug=true;
     
     $tpl = $base->_get_tpl('add_new_ok.html');
     
@@ -127,8 +127,12 @@ class operasi extends patient
     $rs_tipean  = $base->dbquery("SELECT oa_name, oaid FROM or_anastesi ORDER BY oa_name");
     $cmbaoid  = $rs_tipean->getMenu2('aoid',$aoid,true,false,0," id='oaid' class='textbox' ");
     
+    if($use_type > 3){
+      $use_type = 2;
+    }
+
     // cmb tipe penggunaan
-    $rs_use_type  = $base->dbQuery("SELECT UPPER(utname), utid FROM use_type ORDER BY utname ASC");
+    $rs_use_type  = $base->dbQuery("SELECT UPPER(utname), utid FROM use_type WHERE fgid IS NULL ORDER BY utname ASC");
     $cmbusetype     = $rs_use_type->getMenu2('use_type', $use_type, true, false, 0, 'id="use_type" class="textbox"');
     
     // jenis dokter
@@ -705,6 +709,13 @@ class operasi extends patient
     $use_type     = $this->get_var('use_type');
     $is_her       = $this->get_var('is_her','f');
     $is_timeout     = $this->get_var('is_timeout','f');
+
+    if($use_type == 2){
+      $use_type = $base->dbGetOne("SELECT COALESCE(
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id = $ifirm_id LIMIT 1),
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id != $ifirm_id LIMIT 1),
+                2) AS utid");
+    }
     
     $disc_dr_op_type  = $this->get_var('disc_dr_op_type');
     $disc_dr_op_val   = $this->get_var('disc_dr_op_val');

@@ -910,7 +910,6 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 
   	function insertOperation (is_draft = false, is_perjanjian = false, mode = 'add')
   	{
-
   		/* myTask : penunjang lainnya */
 	  	var tab_type = module.replace('Add', '');
 	  	if ( tab_type == 'Operation' ) tab_type = 'operation';
@@ -929,10 +928,10 @@ function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, an
 	  	var rencana_tdk_op = $('#'+tab_type+'Form #rencana_tdk_op').val();
 	  	var spo = $('#'+tab_type+'Form #spo:checked').val();
 	  	var riwayat_penyakit = $('#'+tab_type+'Form #riwayat_penyakit').val();
-			var is_perjanjian = ($('#'+tab_type+'Form #is_perjanjian').is(':checked')) ? 't' : ((is_perjanjian) ? 't' : 'f');
-      var is_perjanjian_bpjs = no_kartu_bpjs = did = '';
+		var is_perjanjian = ($('#'+tab_type+'Form #is_perjanjian').is(':checked')) ? 't' : ((is_perjanjian) ? 't' : 'f');
+      	var is_perjanjian_bpjs = no_kartu_bpjs = did = '';
 		
-			if(is_perjanjian == 't'){
+		if(is_perjanjian == 't'){
           is_perjanjian_bpjs = ($('#'+tab_type+'Form #is_perjanjian_bpjs').is(':checked')) ? 't' : 'f';
           if(is_perjanjian_bpjs == 't'){
                 no_kartu_bpjs = $('#'+tab_type+'Form #no_kartu_bpjs').val();

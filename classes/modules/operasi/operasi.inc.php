@@ -634,11 +634,11 @@ class operasi extends Modules
       return $this->sub_operasi_room($base);
   }/*}}}*/
 
-  function sub_operasi_type_penggunaan($base)/*{{{*/
+    function sub_operasi_type_penggunaan($base)/*{{{*/
   {
     $tpl = $base->_get_tpl('operasi_tipe_penggunaan.html');
     $tpl->defineDynamicBlock('row');
-    
+
     $tpl->assign(array(
       'TITLE'=>$base->getLang('Tipe Penggunaan Operasi'),
       'NO'=>$base->getLang('NO'),
@@ -652,12 +652,17 @@ class operasi extends Modules
       'RUANGAN'=>$base->getLang('Ruangan'),
       'TAMBAH'=>$base->getLang('Tambah'),
     ));
-    
-    $sql = "SELECT * FROM use_type ORDER BY utid";
-    
+
+    $sql = "SELECT a.*, (CASE WHEN a.fgid IS NULL THEN 'ALL' ELSE b.fgname END) as fgname,
+           (CASE WHEN a.ifirm_id IS NULL THEN 'ALL' ELSE c.ifirm_name END) as penjamin
+    FROM use_type a
+    LEFT JOIN firm_group b ON a.fgid = b.fgid
+    LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+    ORDER BY utid";
+
     $rs = $base->dbquery($sql);
     $i=1;
-    
+
     while(!$rs->EOF)
     {
       $tpl->assignDynamic('row',array(
@@ -672,6 +677,8 @@ class operasi extends Modules
         'VALAT'   => ($rs->fields['use_alat']=='t')? '<img src="images/icon/approved.gif">' : '',
         'VRUANG'  => ($rs->fields['use_ruangan']=='t')? '<img src="images/icon/approved.gif">' : '',
         'Edit'    =>  " Edit ",
+        'VFGNAME' =>  $rs->fields['fgname'],
+        'VPENJAMIN' => $rs->fields['penjamin'],
         'vpersen_operator'  => $rs->fields['persentase_operator']*1,
         'vpersen_anastesi'  => $rs->fields['persentase_anastesi']*1,
         'vpersen_resusitator'  => $rs->fields['persentase_resusitator']*1,
@@ -680,14 +687,15 @@ class operasi extends Modules
         'vpersen_ruangan'  => $rs->fields['persentase_ruangan']*1,
         'SID'   =>  MYSID,
       ));
-      
+
       $tpl->parseConcatDynamic('row');
-      
+
       $rs->movenext();
     }
-    
+
     $this->tpl =& $tpl ;
   }/*}}}*/
+
   
   function sub_operasi_type_penggunaan_edit($base)/*{{{*/
   {
@@ -715,6 +723,10 @@ class operasi extends Modules
     
     if($act=='tambah')
     {
+
+      $fgid = '';
+      $ifirm_id = '';
+
       $tpl->assign(array(
         'UTID'      => '',
         'UTNAME'    => '',
@@ -727,20 +739,23 @@ class operasi extends Modules
         'CHKTAMBAHAN' => 'checked="checked"',
         'VACT'      => 'tambah',
         'VDISPHAPUS'  => 'none',
-                'vpersen_operator'  => 0,
-                'vpersen_anastesi'  => 0,
-                'vpersen_ruangan' => 0,
-                'vpersen_alat'  => 0,
-                'vpersen_resusitator' => 0,
-                'vpersen_tambahan'  => 0,
+        'vpersen_operator'  => 0,
+        'vpersen_anastesi'  => 0,
+        'vpersen_ruangan' => 0,
+        'vpersen_alat'  => 0,
+        'vpersen_resusitator' => 0,
+        'vpersen_tambahan'  => 0,
       ));   
     }
     else
     {     
       $sql = "SELECT * FROM use_type WHERE utid = ".$utid;
-      
+
       $rs = $base->dbquery($sql);   
       
+      $fgid = $rs->fields['fgid'];
+      $ifirm_id = $rs->fields['ifirm_id'];
+
       $tpl->assign(array(
         'UTID'    =>$rs->fields['utid'],
         'UTNAME'  =>$rs->fields['utname'],
@@ -751,27 +766,50 @@ class operasi extends Modules
         'CHKRUANG'  => ($rs->fields['use_ruangan']=='t') ? 'checked="checked"' : '',
         'CHKRES'  => ($rs->fields['use_resusitator']=='t') ? 'checked="checked"' : '',
         'CHKTAMBAHAN'=> ($rs->fields['use_tambahan']=='t') ? 'checked="checked"' : '',
-                'vpersen_operator'  => round($rs->fields['persentase_operator'],0),
-                'vpersen_anastesi'  => round($rs->fields['persentase_anastesi'],0),
-                'vpersen_ruangan' => round($rs->fields['persentase_ruangan'],0),
-                'vpersen_alat'  => round($rs->fields['persentase_alat'],0),
-                'vpersen_resusitator' => round($rs->fields['persentase_resusitator'],0),
-                'vpersen_tambahan'  => round($rs->fields['persentase_tambahan'],0),
+        'vpersen_operator'  => round($rs->fields['persentase_operator'],0),
+        'vpersen_anastesi'  => round($rs->fields['persentase_anastesi'],0),
+        'vpersen_ruangan' => round($rs->fields['persentase_ruangan'],0),
+        'vpersen_alat'  => round($rs->fields['persentase_alat'],0),
+        'vpersen_resusitator' => round($rs->fields['persentase_resusitator'],0),
+        'vpersen_tambahan'  => round($rs->fields['persentase_tambahan'],0),
         'VACT'    => 'edit',
         'VDISPHAPUS'=> '',
       ));   
     } 
-      
+
+    $sql2 = "SELECT fgname,fgid FROM firm_group ORDER BY fgname";
+    $rs2  = $base->dbQuery($sql2);
+    $cbfirm =  $rs2->getMenu2('fgid',$fgid,true,false,0, ' onchange="this.form.submit();" class="textbox"');
+
+    $addSQL = '';
+    if($fgid){
+      $addSQL .= " AND a.fgid = ".$fgid."";
+    }
+
+    $res_firm1 = $base->dbQuery("SELECT a.ifirm_name, a.ifirm_id 
+										FROM insurance_firm a,firm_type b 
+										WHERE a.is_valid = 't' AND b.is_cc='f' AND a.is_penjamin='t'  AND a.ftid=b.ftid AND a.status_aktif = 't'
+												AND a.end_date >= now()  $addSQL
+										ORDER BY LOWER(a.ifirm_name)");
+		$cmbpenjamin = $res_firm1->getMenu2('ifirm_id', $ifirm_id, true, false, 0, 'id="ifirm_id"');
+    
+    $tpl->assign(array(
+      'VFIRM' => $cbfirm,
+      'VPENJAMIN' => $cmbpenjamin
+    ));   
+
     $this->tpl =& $tpl ;
   }/*}}}*/
   
   function sub_operasi_type_penggunaan_act($base)/*{{{*/
   { 
-    $base->db->debug = false;
+    // $base->db->debug = true;
     
     $act = $this->get_var('act');     
     $utid = $this->get_var('utid');   
     $utname = $this->get_var('utname');   
+    $fgid = $this->get_var('fgid', NULL);
+    $ifirm_id = $this->get_var('ifirm_id', NULL);
     $persentase_tarif = $this->get_var('persentase',0);   
         $persentase_operator = $this->get_var('persentase_operator',0);
         $persentase_anastesi = $this->get_var('persentase_anastesi',0);
@@ -798,6 +836,8 @@ class operasi extends Modules
     {
       $sql = "UPDATE use_type
           SET utname = '".$utname."',
+            fgid = '".$fgid."',
+            ifirm_id = '".$ifirm_id."',
             persentase_tarif = ".$persentase_tarif.",
             use_operator = '".$use_operator."',
             use_anastesi = '".$use_anastesi."',
@@ -815,8 +855,8 @@ class operasi extends Modules
     }
     elseif($act=='tambah')
     {
-      $sql = "INSERT INTO use_type (utname, persentase_tarif, use_operator, use_anastesi , use_resusitator, use_tambahan, use_alat, use_ruangan, persentase_operator, persentase_anastesi, persentase_resusitator, persentase_tambahan, persentase_alat, persentase_ruangan) 
-                VALUES ('".$utname."',".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
+      $sql = "INSERT INTO use_type (utname, fgid, ifirm_id, persentase_tarif, use_operator, use_anastesi , use_resusitator, use_tambahan, use_alat, use_ruangan, persentase_operator, persentase_anastesi, persentase_resusitator, persentase_tambahan, persentase_alat, persentase_ruangan) 
+                VALUES ('".$utname."', '".$fgid."', '".$ifirm_id."',".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
     }
     
     $ok = $base->dbquery($sql);
@@ -1673,6 +1713,7 @@ $sql_cb = "select ttname,ttid from tariff_type";
 
   function sub_operasi_tarif($base)/*{{{*/
   {
+    // $base->db->debug = true;
     $tpl = $base->_get_tpl('operasi_tarif.html');
     $mod = $this->get_var('mod');
     $from = $this->get_var('from','');
