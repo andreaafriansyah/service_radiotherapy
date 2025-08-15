@@ -38958,6 +38958,317 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
     $this->tpl = $tpl;
   }
 
+ function sub_lap_utilitas_ruangan($base)
+{
+    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $lantai = $this->get_var('lantai');
+    $ruang = $this->get_var('ruang');
+    $is_excel = $this->get_var('is_excel', '', 'txt');
+    
+    if ($is_excel == 't') 
+    {
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=report_list_utilitas_ruangan_'.$row.'.xls');
+        $tpl=$base->_get_tpl('report_list_utilitas_klinik_excel.html');
+        
+        $filename   = $base->kcfg['basedir']."/images/style.css";
+        $fd         = fopen ($filename, "r");
+        $css        = fread ($fd, filesize ($filename));
+        fclose ($fd);
+        
+        $tpl->assign('STYLE.CSS'    , $css);
+    }
+    else
+    {
+        $tpl=$base->_get_tpl('report_list_utilitas_ruangan.html');
+    }
+    
+    $tpl->defineDynamicBlock('row');
+    $dp = new dateparse;
+    
+    $start  = $this->get_var('tgl1',date('d-m-Y'));      
+    $end    = $this->get_var('tgl2',date('d-m-Y')); 
+    
+    $sql_lantai = "SELECT a.plname, a.plid as lantai FROM poly_lantai a ORDER BY a.plname"; 
+    $rs_lantai = $base->dbQuery($sql_lantai);
+    $cb_lantai = $rs_lantai->getMenu2('lantai', $lantai, true, false, 0, 'class="textbox" id="lantai" ');
+    
+    if ($lantai == '') {
+        $sql_ruang = "SELECT '' as ruang 
+                      FROM poly_ruang b 
+                      ORDER BY b.prname";
+    } else {
+        $sql_ruang = "SELECT b.prname as ruang
+                      FROM poly_ruang b 
+                      WHERE b.plid = {$lantai}
+                      ORDER BY b.prname";
+    }   
+    $rs_ruang = $base->dbQuery($sql_ruang);
+    $cb_ruang = $rs_ruang->getMenu2('ruang', $ruang, true, false, 0, 'class="textbox" id="ruang" ');
+
+    $addsql = '';
+    
+    if ($lantai != '') {
+        $addsql .=" AND l.plid = {$lantai} ";
+    }
+    if ($ruang != '') {
+        $addsql .=" AND r.prname = '{$ruang}' ";
+    }
+
+    // Modified SQL query to get the required data
+    $sql = "SELECT 
+                l.plname as nama_lantai, 
+                r.prname as nama_ruang,
+                COUNT(DISTINCT d.dsid) as waktu_pemakaian_jadwal,
+                SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time))/3600) as waktu_start_stop,
+                SUM((d.end_hour - d.start_hour)) as waktu_available,
+                CASE 
+                    WHEN SUM((d.end_hour - d.start_hour)) = 0 THEN 0
+                    ELSE (SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time))/3600) / SUM((d.end_hour - d.start_hour)) * 100)
+                END as utilisasi_terjadwal,
+                CASE 
+                    WHEN SUM((d.end_hour - d.start_hour)) = 0 THEN 0
+                    ELSE COUNT(DISTINCT d.dsid) / SUM((d.end_hour - d.start_hour)) * 100
+                END as utilisasi_aktual
+            FROM doctor_schedule d
+            LEFT JOIN poly_utilisasi pu ON pu.dsid = d.dsid
+            LEFT JOIN poly_ruang r ON r.prid = pu.prid
+            LEFT JOIN poly_lantai l ON r.plid = l.plid
+            WHERE r.prname IS NOT NULL
+            AND DATE(pu.start_time) BETWEEN DATE('{$start}') AND DATE('{$end}')
+            {$addsql}
+            GROUP BY l.plname, r.prname
+            ORDER BY l.plname, r.prname";
+
+    if($is_excel == 't')
+    {
+        $rs = $base->dbQuery($sql);
+    }
+    else
+    {
+        $rss= $base->db->Execute($sql);
+        $count_row= $rss->RecordCount();
+        
+        $p = new TeraNavbar($base);
+        $rs = $p->Execute($sql,50,50);
+        $l= "";
+        $links = $p->getlinks("all","on");
+
+        if($count_row > $base->kcfg['maxnum'])
+        {
+            for ($y = 0; $y < count($links); $y++)
+                {
+                    $l .= $links[$y] ."&nbsp;&nbsp;";
+                }
+                $tpl->assign('PREVNEXT',$l);
+        }else{
+            $tpl->assign('PREVNEXT','');
+        }
+    }
+    
+    $i = ($this->get_var('row') * $base->kcfg['maxnum']);
+    if($rs->EOF) $tpl->assign('row', '<tr><td colspan=8 align=center>Tidak ada data</td></tr>');   
+    else while(!$rs->EOF)
+    {
+        $tpl->assignDynamic('row', array(
+            'VNO' => ++$i,
+            'VLANTAI' => $rs->fields['nama_lantai'],
+            'VRUANG' => $rs->fields['nama_ruang'],
+            'VWAKTU_PEMAKAIAN' => $rs->fields['waktu_pemakaian_jadwal'],
+            'VWAKTU_START_STOP' => number_format($rs->fields['waktu_start_stop'], 2),
+            'VWAKTU_AVAILABLE' => number_format($rs->fields['waktu_available'], 2),
+            'VUTILISASI_TERJADWAL' => number_format($rs->fields['utilisasi_terjadwal'], 2),
+            'VUTILISASI_AKTUAL' => number_format($rs->fields['utilisasi_aktual'], 2)
+        ));
+        $tpl->parseConcatDynamic('row');
+        $rs->moveNext();
+    }
+    
+    $tpl->assign(array(
+        'tgl1' => $start,
+        'tgl2' => $end,
+        'JUDUL' => $base->getLang('Laporan Utilitas Ruangan'),
+        'PERIODA'       =>  $base->getLang('Periode'),
+        'Tutup'         =>  $base->getLang('Tutup'),
+        'SAVE_TO_EXCEL' =>  $save_to_excel,
+        'Tampil'  => $base->getLang('Tampil'),
+        'Excel'   => $base->getLang('Excel'),
+        'CB_LANTAI' => $cb_lantai,
+        'CB_RUANG' => $cb_ruang,
+    ));
+    
+    $this->tpl = $tpl;
+}
+
+function sub_lap_utilitas_dokter($base)
+{
+    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $lantai = $this->get_var('lantai');
+    $ruang = $this->get_var('ruang');
+    $is_excel = $this->get_var('is_excel', '', 'txt');
+    if ($is_excel == 't') 
+    {
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=report_list_utilitas_dokter_'.$row.'.xls');
+        $tpl=$base->_get_tpl('report_list_utilitas_klinik_excel.html');
+        
+        $filename   = $base->kcfg['basedir']."/images/style.css";
+        $fd         = fopen ($filename, "r");
+        $css        = fread ($fd, filesize ($filename));
+        fclose ($fd);
+        
+        $tpl->assign('STYLE.CSS'    , $css);
+    }
+    else
+    {
+        $tpl=$base->_get_tpl('report_list_utilitas_dokter.html');
+    }
+    
+    $tpl->defineDynamicBlock('row');
+    $dp = new dateparse;
+    //$dt = $this->fill_date_options($base,$tpl);        
+    $start  = $this->get_var('tgl1',date('d-m-Y'));        
+    $end    = $this->get_var('tgl2',date('d-m-Y'));    
+    
+    $sql_lantai = "SELECT a.plname, a.plid as lantai FROM poly_lantai a ORDER BY a.plname"; 
+    $rs_lantai = $base->dbQuery($sql_lantai);
+    $cb_lantai = $rs_lantai->getMenu2('lantai', $lantai, true, false, 0, 'class="textbox" id="lantai" ');
+    
+    if ($lantai == '') {
+        $sql_ruang = "SELECT '' as ruang 
+                      FROM poly_ruang b 
+                      ORDER BY b.prname";
+    } else {
+        $sql_ruang = "SELECT b.prname as ruang
+                      FROM poly_ruang b 
+                      WHERE b.plid = {$lantai}
+                      ORDER BY b.prname";
+    }    
+    $rs_ruang = $base->dbQuery($sql_ruang);
+    $cb_ruang = $rs_ruang->getMenu2('ruang', $ruang, true, false, 0, 'class="textbox" id="ruang" ');
+
+    $poly_tindakan =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='poly_tindakan'");
+    $poly_non_tindakan =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='poly_non_tindakan'");
+
+    
+    $addsql = '';
+    
+    if ($lantai != '') {
+        $addsql .=" AND l.plid = {$lantai} ";
+    }
+    if ($ruang != '') {
+        $addsql .=" AND r.prname = '{$ruang}' ";
+    }
+
+    $sql = "SELECT 
+                d.pid,
+                get_name(d.pid) as nama_dokter,
+                SUM(d.end_hour - d.start_hour) as jumlah_jam_praktek,
+                COALESCE(SUM(p.jumlah_pasien), 0) AS jumlah_pasien,
+                ROUND(
+                    SUM(
+                        CASE 
+                            WHEN d.did IN ($poly_non_tindakan)
+                            THEN ((d.end_hour - d.start_hour) * 60.0) / 6
+                            WHEN d.did IN ($poly_tindakan) 
+                            THEN ((d.end_hour - d.start_hour) * 60.0) / 10
+                            ELSE ((d.end_hour - d.start_hour) * 60.0) / 6
+                        END
+                    ), 0) AS jumlah_maks_pasien
+            --   CASE 
+			-- 	WHEN SUM(COALESCE(p.jumlah_pasien, 0)) = 0 THEN 0
+			-- 	ELSE ROUND(
+			-- 		(SUM(COALESCE(p.jumlah_pasien, 0))::FLOAT / 
+			-- 		NULLIF(
+			-- 			SUM(
+			-- 				CASE
+			-- 					WHEN d.did IN (3,119,162,172,147,120,121,122,66,25,132,32,185,21,135,133,166,163,134,136,34,138,35,36,16)
+			-- 						THEN ((d.end_hour - d.start_hour) * 60.0) / 6
+			-- 					WHEN d.did IN (0,123,112,164,4,6,31,125,7,9,10,126,11,12,154,20,129,24,22,127,8,131,30,13,187,186,38,37)
+			-- 						THEN ((d.end_hour - d.start_hour) * 60.0) / 10
+			-- 					ELSE ((d.end_hour - d.start_hour) * 60.0) / 6
+			-- 				END
+			-- 			), 0
+			-- 		) * 100, 2
+			-- 	)
+			-- END AS optimalisasi_dokter
+            FROM doctor_schedule d
+            LEFT JOIN (
+                SELECT 
+                    rp.doctor_id,
+                    COUNT(*) AS jumlah_pasien
+                FROM regpatient rp
+                JOIN doctor_schedule ds ON rp.doctor_id = ds.pid
+                --WHERE rp.reg_date::date BETWEEN DATE('{$start}') AND DATE('{$end}')
+				WHERE rp.reg_date::date BETWEEN TO_DATE('{$start}', 'DD-MM-YYYY') AND TO_DATE('{$end}', 'DD-MM-YYYY')
+                GROUP BY rp.doctor_id
+            ) p ON p.doctor_id = d.pid
+            LEFT JOIN poly_utilisasi pu ON pu.dsid = d.dsid
+            LEFT JOIN poly_ruang r ON r.prid = pu.prid
+            LEFT JOIN poly_lantai l ON r.plid = l.plid
+            WHERE r.prname IS NOT NULL
+            $addsql
+            GROUP BY d.pid
+            ORDER BY nama_dokter";
+
+    if($is_excel == 't')
+    {
+        $rs = $base->dbQuery($sql);
+    }
+    else
+    {
+        $rss= $base->db->Execute($sql);
+        $count_row= $rss->RecordCount();
+        
+        $p = new TeraNavbar($base);
+        $rs = $p->Execute($sql,50,50);
+        $l= "";
+        $links = $p->getlinks("all","on");
+
+        if($count_row > $base->kcfg['maxnum'])
+        {
+            for ($y = 0; $y < count($links); $y++)
+                {
+                    $l .= $links[$y] ."&nbsp;&nbsp;";
+                }
+                $tpl->assign('PREVNEXT',$l);
+        }else{
+            $tpl->assign('PREVNEXT','');
+        }
+    }
+    
+    $i = ($this->get_var('row') * $base->kcfg['maxnum']);
+    if($rs->EOF) $tpl->assign('row', '<tr><td colspan=7 align=center>Tidak ada data</td></tr>');   
+    else while(!$rs->EOF)
+    {
+        $tpl->assignDynamic('row', array(
+            'VNO' => ++$i,
+            'VDOKTER' => $rs->fields['nama_dokter'],
+            'VJUMLAH_JAM_PRAKTEK' => $rs->fields['jumlah_jam_praktek'],
+            'VJUMLAH_PASIEN' => $rs->fields['jumlah_pasien'],
+            'VJUMLAH_MAKS_PASIEN' => $rs->fields['jumlah_maks_pasien'],
+            'VOPTIMALISASI_DOKTER' => $rs->fields['optimalisasi_dokter']
+        ));
+        $tpl->parseConcatDynamic('row');
+        $rs->moveNext();
+    }
+    
+    $tpl->assign(array(
+        'tgl1' => $start,
+        'tgl2' => $end,
+        'JUDUL' => $base->getLang('Laporan Optimalisasi Dokter'),
+        'PERIODA'        =>    $base->getLang('Periode'),
+        'Tutup'            =>    $base->getLang('Tutup'),
+        'SAVE_TO_EXCEL'    =>    $save_to_excel,
+        'Tampil'  => $base->getLang('Tampil'),
+        'Excel'   => $base->getLang('Excel'),
+        'CB_LANTAI' => $cb_lantai,
+        'CB_RUANG' => $cb_ruang,
+    ));
+    
+    $this->tpl = $tpl;
+}
+
 }
 
 
