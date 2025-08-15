@@ -38960,7 +38960,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
  function sub_lap_utilitas_ruangan($base)
 {
-    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $lantai = $this->get_var('lantai');
     $ruang = $this->get_var('ruang');
     $is_excel = $this->get_var('is_excel', '', 'txt');
@@ -39015,30 +39015,47 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
         $addsql .=" AND r.prname = '{$ruang}' ";
     }
 
-    // Modified SQL query to get the required data
-    $sql = "SELECT 
-                l.plname as nama_lantai, 
-                r.prname as nama_ruang,
-                COUNT(DISTINCT d.dsid) as waktu_pemakaian_jadwal,
-                SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time))/3600) as waktu_start_stop,
-                SUM((d.end_hour - d.start_hour)) as waktu_available,
-                CASE 
-                    WHEN SUM((d.end_hour - d.start_hour)) = 0 THEN 0
-                    ELSE (SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time))/3600) / SUM((d.end_hour - d.start_hour)) * 100)
-                END as utilisasi_terjadwal,
-                CASE 
-                    WHEN SUM((d.end_hour - d.start_hour)) = 0 THEN 0
-                    ELSE COUNT(DISTINCT d.dsid) / SUM((d.end_hour - d.start_hour)) * 100
-                END as utilisasi_aktual
-            FROM doctor_schedule d
-            LEFT JOIN poly_utilisasi pu ON pu.dsid = d.dsid
-            LEFT JOIN poly_ruang r ON r.prid = pu.prid
-            LEFT JOIN poly_lantai l ON r.plid = l.plid
-            WHERE r.prname IS NOT NULL
-            AND DATE(pu.start_time) BETWEEN DATE('{$start}') AND DATE('{$end}')
-            {$addsql}
-            GROUP BY l.plname, r.prname
-            ORDER BY l.plname, r.prname";
+	$start_sql = date('Y-m-d', strtotime(str_replace('/', '-', $start)));
+	$end_sql   = date('Y-m-d', strtotime(str_replace('/', '-', $end)));
+
+
+	$sql = "WITH params AS (
+					SELECT 
+					DATE '{$start_sql}' AS start_date,
+					DATE '{$end_sql}' AS end_date,
+					(DATE '{$end_sql}' - DATE '{$start_sql}' + 1) AS jumlah_hari,
+					(DATE '{$end_sql}' - DATE '{$start_sql}' + 1) * 13 AS waktu_available
+			)
+			SELECT 
+				l.plname AS nama_lantai, 
+				r.prname AS nama_ruang,
+				-- 1. Waktu Pemakaian Jadwal (sum jam praktek dari schedule)
+				ROUND (SUM((d.end_hour * 60 + d.end_minute) - (d.start_hour * 60 + d.start_minute)) / 60.0, 2) AS waktu_pemakaian_jadwal,
+				-- 2. Waktu Start-Stop aktual
+				SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time)) / 3600) AS waktu_start_stop,
+				-- 3. Waktu Available = jumlah hari * 13 jam
+				--(SELECT jumlah_hari * 13 FROM params) AS waktu_available,
+				 MAX(p.waktu_available) AS waktu_available,
+				-- 4. Utilisasi Terjadwal
+				ROUND(
+					(SUM((d.end_hour * 60 + d.end_minute) - (d.start_hour * 60 + d.start_minute)) / 60.0) 
+					/ (SELECT jumlah_hari * 13 FROM params) * 100
+				, 2) AS utilisasi_terjadwal,
+				-- 5. Utilisasi Aktual
+				ROUND(
+					(SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time)) / 3600)) 
+					/ (SELECT jumlah_hari * 13 FROM params) * 100
+				, 2) AS utilisasi_aktual
+			FROM doctor_schedule d
+			JOIN poly_utilisasi pu ON pu.dsid = d.dsid
+			JOIN poly_ruang r ON r.prid = pu.prid
+			JOIN poly_lantai l ON r.plid = l.plid
+			JOIN params p ON TRUE
+			WHERE pu.start_time::date BETWEEN p.start_date AND p.end_date AND pu.stop_time IS NOT NULL
+			{$addsql}
+			GROUP BY l.plname, r.prname
+			ORDER BY l.plname, r.prname
+			";
 
     if($is_excel == 't')
     {
@@ -39102,7 +39119,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 function sub_lap_utilitas_dokter($base)
 {
-    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+   // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $lantai = $this->get_var('lantai');
     $ruang = $this->get_var('ruang');
     $is_excel = $this->get_var('is_excel', '', 'txt');
@@ -39160,56 +39177,53 @@ function sub_lap_utilitas_dokter($base)
         $addsql .=" AND r.prname = '{$ruang}' ";
     }
 
-    $sql = "SELECT 
-                d.pid,
-                get_name(d.pid) as nama_dokter,
-                SUM(d.end_hour - d.start_hour) as jumlah_jam_praktek,
-                COALESCE(SUM(p.jumlah_pasien), 0) AS jumlah_pasien,
-                ROUND(
-                    SUM(
-                        CASE 
-                            WHEN d.did IN ($poly_non_tindakan)
-                            THEN ((d.end_hour - d.start_hour) * 60.0) / 6
-                            WHEN d.did IN ($poly_tindakan) 
-                            THEN ((d.end_hour - d.start_hour) * 60.0) / 10
-                            ELSE ((d.end_hour - d.start_hour) * 60.0) / 6
-                        END
-                    ), 0) AS jumlah_maks_pasien
-            --   CASE 
-			-- 	WHEN SUM(COALESCE(p.jumlah_pasien, 0)) = 0 THEN 0
-			-- 	ELSE ROUND(
-			-- 		(SUM(COALESCE(p.jumlah_pasien, 0))::FLOAT / 
-			-- 		NULLIF(
-			-- 			SUM(
-			-- 				CASE
-			-- 					WHEN d.did IN (3,119,162,172,147,120,121,122,66,25,132,32,185,21,135,133,166,163,134,136,34,138,35,36,16)
-			-- 						THEN ((d.end_hour - d.start_hour) * 60.0) / 6
-			-- 					WHEN d.did IN (0,123,112,164,4,6,31,125,7,9,10,126,11,12,154,20,129,24,22,127,8,131,30,13,187,186,38,37)
-			-- 						THEN ((d.end_hour - d.start_hour) * 60.0) / 10
-			-- 					ELSE ((d.end_hour - d.start_hour) * 60.0) / 6
-			-- 				END
-			-- 			), 0
-			-- 		) * 100, 2
-			-- 	)
-			-- END AS optimalisasi_dokter
-            FROM doctor_schedule d
-            LEFT JOIN (
-                SELECT 
-                    rp.doctor_id,
-                    COUNT(*) AS jumlah_pasien
-                FROM regpatient rp
-                JOIN doctor_schedule ds ON rp.doctor_id = ds.pid
-                --WHERE rp.reg_date::date BETWEEN DATE('{$start}') AND DATE('{$end}')
+	
+	$sql = "SELECT 
+				d.pid,
+				get_name(d.pid) AS nama_dokter,
+				ROUND(
+					SUM(
+						(d.end_hour * 60 + d.end_minute) - (d.start_hour * 60 + d.start_minute)
+					) / 60.0
+				, 2) AS jumlah_jam_praktek,
+				COALESCE(SUM(p.jumlah_pasien), 0) AS jumlah_pasien,
+				ROUND(
+					SUM(
+						CASE 
+							WHEN d.did IN ($poly_non_tindakan)
+								THEN (( (d.end_hour * 60 + d.end_minute) - (d.start_hour * 60 + d.start_minute) ) / 6)
+							WHEN d.did IN ($poly_tindakan) 
+								THEN (( (d.end_hour * 60 + d.end_minute) - (d.start_hour * 60 + d.start_minute) ) / 10)
+							ELSE (( (d.end_hour * 60 + d.end_minute) - (d.start_hour * 60 + d.start_minute) ) / 6)
+						END
+					), 0
+				) AS jumlah_maks_pasien,
+				ROUND(
+					(COALESCE(SUM(p.jumlah_pasien), 0) / 
+					NULLIF(
+						SUM(
+							(d.end_hour * 60 + d.end_minute) - (d.start_hour * 60 + d.start_minute)
+						) / 60.0, 
+					0)
+					) * 100
+				, 2) AS optimalisasi_dokter
+			FROM doctor_schedule d
+			JOIN poly_utilisasi pu 
+				ON pu.dsid = d.dsid
+			LEFT JOIN (
+				SELECT 
+					rp.doctor_id,
+					COUNT(*) AS jumlah_pasien
+				FROM regpatient rp
 				WHERE rp.reg_date::date BETWEEN TO_DATE('{$start}', 'DD-MM-YYYY') AND TO_DATE('{$end}', 'DD-MM-YYYY')
-                GROUP BY rp.doctor_id
-            ) p ON p.doctor_id = d.pid
-            LEFT JOIN poly_utilisasi pu ON pu.dsid = d.dsid
-            LEFT JOIN poly_ruang r ON r.prid = pu.prid
-            LEFT JOIN poly_lantai l ON r.plid = l.plid
-            WHERE r.prname IS NOT NULL
-            $addsql
-            GROUP BY d.pid
-            ORDER BY nama_dokter";
+				GROUP BY rp.doctor_id
+			) p ON p.doctor_id = d.pid
+			LEFT JOIN poly_ruang r ON r.prid = pu.prid
+			LEFT JOIN poly_lantai l ON r.plid = l.plid
+			WHERE r.prname IS NOT NULL
+			$addsql
+			GROUP BY d.pid
+			ORDER BY nama_dokter";
 
     if($is_excel == 't')
     {
