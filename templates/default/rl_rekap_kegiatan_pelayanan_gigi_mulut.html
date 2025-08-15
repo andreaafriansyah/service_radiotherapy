@@ -13,11 +13,58 @@
 	.txt-center{
 		text-align: center !important;
 	}
+
+	.btnx {
+    background-color: #d54848;
+    border: none;
+    color: white;
+    padding: 8px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+    float: right;
+    margin-right: -10px;
+    margin-top: -6px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+    background-color: #8e3535;
+    color: white;
+    }
+
+    .popover-content{
+    display:none;
+    position: absolute;
+    left: 105%;
+    display: none;
+    font-size: 9pt;
+    background-color: rgba(230, 230, 230, 1);
+    padding: 10px 20px;
+    border-radius: 16px;
+    font-family: Tahoma, Verdana, Segoe, sans-serif;
+    font-weight: normal;
+    z-index:111;
+    width:300px;
+    }
+
+    .popover-content:hover{
+    display:none!important;
+    }
+    .card-2:hover .popover-content{
+    display: block;
+    }
 </style>
 <div class="general-container">
 	<form name="search" method="POST" action="#" class="forms" id="frm">
 		<input type="hidden" id="xls" name="xls">
-		<header>Formulir RL 3.11 Rekapitulasi Kegiatan Pelayanan Gigi dan Mulut</header>
+		<header>
+			Formulir RL 3.11 Rekapitulasi Kegiatan Pelayanan Gigi dan Mulut
+			<button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+		</header>
 		<div class="padding-10 form-bg">
 			<fieldset class="egt">
 				<div>
@@ -61,6 +108,24 @@
 	</table>
 
 </div>
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(30% - 5rem);">
+	<div>
+        <table class="typ1 strp table table-border">
+            <tr>
+                <td class="label" colspan="2"><b>Aturan Pengisian formulir RL 3.11 Rekapitulasi Kegiatan Pelayanan Gigi dan Mulut sebagai berikut:</b></td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">1.</td>
+                <td> Data yang ditampilkan harus terlebih dahulu dimapping di Rekam Medis > Setup > Setup Mapping Laporan RL 6.3 > RL 3.11 Rekapitulasi Kegiatan Pelayanan Gigi dan Mulut.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">2.</td>
+                <td> Data yang dilaporkan merupakan jumlah kegiatan pelayanan sesuai dengan jenis kegiatan pelayanan yang diberikan kepada pasien pada saat kunjungan di Poliklinik Gigi dan Mulut di RS.</td>
+            </tr>
+        </table>
+
+    </div>
+</dialog>
 <script>
 	function submitform(xls = '')
 	{
