@@ -7060,7 +7060,7 @@ ORDER BY b.coatid,b.level,b.coacode";
 
   function _fill_bal_sheet($base,&$tpl,$std_type,$gpend,$rowname,$mymonth='')/*{{{*/
   {
-	//if($_SESSION['userdata']->pid == 1) $base->db->debug = 1;
+	if($_SESSION['userdata']->pid == 1) $base->db->debug = 1;
     //cari gpid periode yg dicari
     $sql = "
     SELECT a.gpid
@@ -14826,7 +14826,7 @@ $sql    = "SELECT * FROM (
   }
 
   function sub_report_rugi_laba_baru($base){	
-     // if($this->S['userdata']->pid==1)$base->db->debug=true;
+     //if($this->S['userdata']->pid==1)$base->db->debug=true;
 
      loadclass('modules.accounting');
      $app = new Accounting($base,'_dummy');
@@ -14969,7 +14969,7 @@ $sql    = "SELECT * FROM (
 	    $prevmonth_amount = $untilmonth_amount = $currmonth_amount = '';
 	}
 	else
-	{
+	{	
 		$code = $rs->fields['coacode'];
 	 	$awal_angka = (int)substr($code, 0, 1); // ambil digit pertama
 
@@ -17536,7 +17536,7 @@ GROUP BY a.coaid");
           c.gpend=(
             SELECT MAX(d.gpend) 
             FROM gl_summary e,gl_period d 
-            WHERE e.gpid=d.gpid AND e.coaid=a.coaid AND d.gpend<=DATE('{$rs->fields['gpend']}')) 
+            WHERE e.gpid=d.gpid AND e.coaid=a.coaid AND d.gpend<=DATE('{$rs->fields['gpend']}')) AND b.coacode <> '901010101'
 			
 			UNION ALL
 			SELECT NULL as gsid, a.coaid as coaid, (SELECT MAX(gpid) FROM gl_summary) as gpid, NULL as openingbal, NULL as amount1, NULL as amount2, NULL as amount3, NULL as amount4, NULL as amount5, NULL as amount6, NULL as amount7, NULL as amount8, NULL as amount9, NULL as amount10, NULL as amount11, NULL as amount12, NULL as closingbal, NULL as amount1_debet, NULL as amount1_credit, NULL as amount2_debet, NULL as amount2_credit, NULL as amount3_debet, NULL as amount3_credit, NULL as amount4_debet, NULL as amount4_credit, NULL as amount5_debet, NULL as amount5_credit, NULL as amount6_debet, NULL as amount6_credit, NULL as amount7_debet, NULL as amount7_credit, NULL as amount8_debet, NULL as amount8_credit, NULL as amount9_debet,
@@ -17636,9 +17636,9 @@ GROUP BY a.coaid");
               while (!$ru->EOF)
               {
 								if($ru->fields['tipe'] == 'past_year') {
-                	$rets[$ru->fields['coatid']] += $ru->fields['tot'];
+                							$rets[$ru->fields['coatid']] += $ru->fields['tot'];
 									$rets_this_year_debit_py[$ru->fields['coatid']] += $ru->fields['tot_debit'];
-                  $rets_this_year_kredit_py[$ru->fields['coatid']] += $ru->fields['tot_credit'];
+                  							$rets_this_year_kredit_py[$ru->fields['coatid']] += $ru->fields['tot_credit'];
                 } else {
 									$rets_this_year[$ru->fields['coatid']] += $ru->fields['tot'];
 									$rets_this_year_debit[$ru->fields['coatid']] += $ru->fields['tot_debit'];
@@ -17650,7 +17650,6 @@ GROUP BY a.coaid");
 								}
 								$ru->moveNext();
               }
-							echo print_r($rets);
               $laba_tahun_lalu += $rets[4] - $rets[5] - $rets[6] + $rets[3];//bisi aya nu jurnal laba_ditahan misal akibat migration
 							$this_year_laba_mutation = $rets[4] - $rets[5] - $rets[6];
 
@@ -17879,6 +17878,10 @@ $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit
 					if($rs->fields['default_debet']=='f') {
 							$bb_kre = $laba_tahun_lalu;
 							$kre_closing = $laba_tahun_lalu + $laba_tahun_ini;
+							//echo "Ini Detailnya: \n";
+							//echo print_r($laba_tahun_ini_find);
+						//	echo "NOMINAL: $kre_closing | Tahun Ini: $laba_tahun_ini | Tahun Lalu: $laba_tahun_lalu";
+
 					} else {
 							$deb_closing = $laba_tahun_lalu;
 							$bb_deb = $laba_tahun_lalu + $laba_tahun_ini;
@@ -17949,6 +17952,8 @@ if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNI
 					$deb_closing = 0;
 				}
 
+				if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') $deb_to_thismonth = $kre_to_thismonth = 0;
+				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') $deb_to_thismonth = $kre_to_thismonth = $deb = $cre = 0;
 				$sub_bb_deb += $bb_deb;
 $sub_bb_kre += $bb_kre;
 $sub_deb_to_thismonth += $deb_to_thismonth;
@@ -17968,11 +17973,8 @@ if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
 
 
 if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
-	echo "DEB: $mutasi_laba_debit_py | KRE: $mutasi_laba_kredit_py";
-          //$deb_to_thismonth = $mutasi_month_debit_py; //$mutasi_laba_debit_py;
-          //$kre_to_thismonth = $mutasi_month_debit_py; //$mutasi_laba_kredit_py;
-          //$deb = $mutasi_laba_debit_py;
-          //$kre = $mutasi_laba_kredit_py;
+	$deb_to_thismonth = abs($laba_tahun_ini_find['debit']);
+        $kre_to_thismonth = $laba_tahun_ini_find['credit'];	
 }
 
 
@@ -18079,6 +18081,14 @@ if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
     }
 
     //SUBTOTAL
+    unset($tot_cre[4]);
+    unset($tot_cre[5]);
+    unset($tot_deb_to_thismonth[4]);
+    unset($tot_deb_to_thismonth[5]);
+    unset($tot_kre_to_thismonth[4]);
+    unset($tot_kre_to_thismonth[5]);
+
+    echo print_r($tot_kre_to_thismonth);
 		$tot_cre = array_sum($tot_cre); //$tot_cre[1] - ($tot_cre[2] + $tot_cre[3]);
 		$tot_bb_deb = $tot_bb_deb[1] - ($tot_bb_deb[2] + $tot_bb_deb[3]);
 $tot_bb_kre = $tot_bb_kre[1] - ($tot_bb_kre[2] + $tot_bb_kre[3]);
