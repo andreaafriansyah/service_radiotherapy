@@ -856,7 +856,7 @@ class operasi extends Modules
     elseif($act=='tambah')
     {
       $sql = "INSERT INTO use_type (utname, fgid, ifirm_id, persentase_tarif, use_operator, use_anastesi , use_resusitator, use_tambahan, use_alat, use_ruangan, persentase_operator, persentase_anastesi, persentase_resusitator, persentase_tambahan, persentase_alat, persentase_ruangan) 
-                VALUES ('".$utname."', '".$fgid."', '".$ifirm_id."',".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
+                VALUES ('".$utname."', '".$fgid."', ".$ifirm_id.",".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
     }
     
     $ok = $base->dbquery($sql);
