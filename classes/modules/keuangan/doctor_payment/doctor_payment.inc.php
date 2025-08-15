@@ -854,9 +854,11 @@ var $errormsg = "";
     }
 
     $newjoin = '';
+    $newgroup_by = '';
     $newhaving = '';
     if ($paypas == 'lunas')
     {
+      $newgroup_by = 'mybill.bill,';
       $newjoin = "JOIN (
 					SELECT x.bpid, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
 					FROM (
@@ -886,7 +888,7 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE
-                      WHEN c.current_dept_nr = 205 AND mybill.bill = 0 AND a.is_paket IS TRUE THEN 100
+                      WHEN c.current_dept_nr = 205 AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
                       WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
                            100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                       ELSE 0
@@ -894,6 +896,7 @@ var $errormsg = "";
     }
     elseif ($paypas == 'belum_lunas')
     {
+      $newgroup_by = 'mybill.bill,';
       $newjoin = "JOIN (
 					SELECT x.bpid, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
 					FROM (
@@ -923,7 +926,7 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE 
-                      WHEN c.current_dept_nr = 205 AND mybill.bill = 0 AND a.is_paket IS TRUE THEN 100
+                      WHEN c.current_dept_nr = 205 AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
                       WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN
                            100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
                       ELSE 0 
@@ -969,7 +972,7 @@ var $errormsg = "";
             $sql = "SELECT a.*,
 (CASE WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN COALESCE(fn_bpjs_total_inacbg(a.regpid, a.bpid), 0) ELSE 0 END) AS inacbg
 , string_agg(DISTINCT o.ifirm_name, '<br>') AS penjamin_tambahan
-FROM (SELECT a.is_paket, c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a.potongan) AS potongan, SUM(a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) AS cost_dr,
+FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) AS bill_date, SUM(a.potongan) AS potongan, SUM(a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) AS cost_dr,
               SUM(CASE WHEN a.is_gross_net = 't' OR a.bphid IN (5) THEN
 									(COALESCE(cost_dr, 0) - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0))
                 WHEN a.ifirm_id IN ($ifirm_jaspel_bpjs) THEN	
@@ -1029,7 +1032,7 @@ FROM (SELECT a.is_paket, c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.
               $addsql
             GROUP BY 
 	      a.regpid,
-	      a.is_paket,
+	   
               a.bpid,
               h.bill_no,
               h.bill_date,
@@ -1048,7 +1051,7 @@ FROM (SELECT a.is_paket, c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.
               --inacbg,
 	      z.amsid,
 	      c.current_dept_nr, 
-	      mybill.bill,
+	      $newgroup_by 
               hari_rawat,
               (CASE WHEN c.is_inpatient = 't' THEN l.class_name ELSE '-' END),
               (CASE WHEN c.is_inpatient = 't' AND l.urutan < 6 THEN TRUE ELSE FALSE END)
@@ -1057,7 +1060,7 @@ FROM (SELECT a.is_paket, c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.
             ORDER BY h.bill_date) as a
 						LEFT JOIN regpatient_insurance n ON a.regpid = n.regpid AND a.ifirm_id <> n.ifirm_id
 						LEFT JOIN insurance_firm o ON n.ifirm_id = o.ifirm_id
-						GROUP BY a.is_paket, a.current_dept_nr, a.regpid, a.bpid, a.bill_no, a.bill_date, a.potongan, a.cost_dr, a.subtot, a.nama, a.pid,
+						GROUP BY a.current_dept_nr, a.regpid, a.bpid, a.bill_no, a.bill_date, a.potongan, a.cost_dr, a.subtot, a.nama, a.pid,
 							a.msk, a.krl, a.doctor_id_bpr, a.doc_name, a.ifirm_id, a.ifirm_name, a.is_inpatient,
 							a.amount, a.amount_paid, a.is_bpjs, a.amsid, a.hari_rawat, a.nama_kelas_perawatan, a.top_up,
 							a.nama_kelas_tanggungan, a.cardiologist, a.visite, a.operator, a.anastesi, a.anak, a.cost_dr_rad,
