@@ -3794,8 +3794,12 @@ class Report_rl_63 extends Modules
 			                      left join poly_tdk_sub g on g.ptsid = b.ptsid
                             left join regpatient e on e.regpid = a.regpid and g.did = e.current_dept_nr
                             WHERE d.rtmid = 3
-                            GROUP BY d.data_name,d.is_header,d.data_order
-                            ORDER BY d.data_order");
+                            GROUP BY d.data_name,d.is_header,d.data_order,d.parent_id,d.rdmid
+                            ORDER BY 
+                              COALESCE(d.parent_id, d.rdmid),
+                              CASE WHEN d.is_header THEN d.data_order ELSE 999 END,
+                              d.parent_id,
+                              d.data_order");
 
     if ($rs->EOF){
       $tpl->assign('row',"<tr><td colspan='3'>".$base->getLang('Data tidak ditemukan')."</td></tr>"); 
