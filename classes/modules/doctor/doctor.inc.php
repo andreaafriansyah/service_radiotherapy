@@ -2843,6 +2843,7 @@ $this->tpl = $tpl;
 				'VHCID' => $rs->fields['hcid'],
 				'VDOKTER' => $harga,
 				'VRS' => $harga_p,
+				'VUNIT_COST' => $rs2->fields['unit_cost'],
 				'VTOTAL' => ($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p']==0) ? '' : round($rs2->fields['tarif_khusus'] + $rs2->fields['tarif_khusus_p'],0),
 				'VSKB' => ($rs2->fields['skb']==0) ? '' : round($rs2->fields['skb'],0),
 				'VIURBAYAR' => ($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p'] - $rs2->fields['skb']< 1 || $fgid!='3') ? '' : round($rs2->fields['tarif_khusus']+ $rs2->fields['tarif_khusus_p'] - $rs2->fields['skb'],0),
@@ -2874,6 +2875,7 @@ $this->tpl = $tpl;
 		$dr =$this->get_var('dr');
 		$skb =$this->get_var('skb');
 		$total =$this->get_var('total');
+		$unit_cost =$this->get_var('unit_cost');
 			
 		$base->db->beginTrans();	
 		
@@ -2885,6 +2887,7 @@ $this->tpl = $tpl;
 			$rec1['tarif_khusus']=	($dr[$vv]=='') ? 0 : $dr[$vv];
 			$rec1['tarif_khusus_p']=	($srs[$vv]=='') ? 0 : $srs[$vv];
 			$rec1['skb']=($skb[$vv]=='') ? 0 : $skb[$vv];
+			$rec1['unit_cost']=($unit_cost[$vv]=='') ? 0 : $unit_cost[$vv];
 			//$rec1['tarif_kesepakatan']=($total[$vv]=='') ? 0 : $total[$vv];
 			$rec1['modify_id']= $_SESSION['userdata']->pid;
 			$rec1['modify_time']='now()';

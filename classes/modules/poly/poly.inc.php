@@ -3861,6 +3861,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
                      t.pttid,
                      t.sales_bahp,
                      t.kso,
+					 t.unit_cost,
                      u.name_real as user_tarif,
                      t.modify_time as time_tarif
                      , l.tdkcode_old,l.id_konsol
@@ -3873,7 +3874,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
   				    GROUP BY l.ptiid, s.ptsid, t.pttid, u.pid
                 ORDER BY l.tdkname ";
     }else{
-  		$sql = "SELECT l.tdkcode, l.tdkname, l.ptiid, s.subname, s.ptsid, l.is_del, t.cost_dr,t.cost_dr_hemo2,t.cost_dr_hemo3, t.sales_rs, t.cost_jp, t.cost_other, t.tarif_tdk, t.pttid, t.sales_bahp, t.kso
+  		$sql = "SELECT l.tdkcode, l.tdkname, l.ptiid, s.subname, s.ptsid, l.is_del, t.cost_dr,t.cost_dr_hemo2,t.cost_dr_hemo3, t.sales_rs, t.cost_jp, t.cost_other, t.tarif_tdk, t.pttid, t.sales_bahp, t.kso, t.unit_cost
                       ,u.name_real as user_tarif, t.modify_time as time_tarif
                      , l.tdkcode_old,l.id_konsol
 										 $addSELECT
@@ -3949,6 +3950,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 					'VOTHER' 		=> $this->format_money($base,$rst->fields['cost_other']),													
 					'VTOTAL' 		=> $this->format_money($base,$rst->fields['tarif_tdk']),														
 					'VKSO' 			=> $this->format_money($base,$rst->fields['kso']),	
+					'VUNIT_COST' 			=> $this->format_money($base,$rst->fields['unit_cost']),	
 					'VTTID'     	=> $ttid,
 					'VFGID'     	=> $fgid,
 					'VPTIID'    	=> $rst->fields['ptiid'],
@@ -4153,7 +4155,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 		$tpl = $base->_get_tpl('inpatient_tarif.html');						
     	$tpl->defineDynamicBlock('hot_class');       
 							
-		//$base->db->debug = true;
+		// $base->db->debug = true;
 		$pttid=$this->get_var('pttid');
 		$fgid=$this->get_var('fgid');
 		$ttid = $this->get_var('ttid');
@@ -4255,7 +4257,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 						a.cost_jp,a.sales_bahp, a.cost_other,
 						a.tarif_tdk, a.skb, (a.tarif_tdk - a.skb) as iurbayar, a.kso,
 						a.pttid, b.class_name,
-						b.hcid,a.cost_dr_hemo2,a.cost_dr_hemo3
+						b.hcid,a.cost_dr_hemo2,a.cost_dr_hemo3, a.unit_cost
 			FROM hotel_class b 
 				LEFT JOIN poly_tdk_tarif a 
 						ON (a.hcid=b.hcid AND a.fgid={$fgid} 
@@ -4275,8 +4277,8 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 		 	$salesrs_net =  $rs2->fields['sales_rs'] - $rs2->fields['cost_jp'] - $rs2->fields['sales_bahp'] - $rs2->fields['cost_other'];
 		 
 			$costdr =  $rs2->fields['cost_dr'] ? $this->format_money2($base, $rs2->fields['cost_dr']) : "0";
-      $costdr_hemo2 =  $rs2->fields['cost_dr_hemo2'] ? $this->format_money2($base, $rs2->fields['cost_dr_hemo2']) : "0";
-      $costdr_hemo3 =  $rs2->fields['cost_dr_hemo3'] ? $this->format_money2($base, $rs2->fields['cost_dr_hemo3']) : "0";
+			$costdr_hemo2 =  $rs2->fields['cost_dr_hemo2'] ? $this->format_money2($base, $rs2->fields['cost_dr_hemo2']) : "0";
+			$costdr_hemo3 =  $rs2->fields['cost_dr_hemo3'] ? $this->format_money2($base, $rs2->fields['cost_dr_hemo3']) : "0";
 			$costjp =  $rs2->fields['cost_jp'] ? $this->format_money2($base, $rs2->fields['cost_jp']) : "0";
 			$sales_bahp =  $rs2->fields['sales_bahp'] ? $this->format_money2($base, $rs2->fields['sales_bahp']) : "0";
 			$costoth =  $rs2->fields['cost_other'] ? $this->format_money2($base, $rs2->fields['cost_other']) : "0";
@@ -4286,6 +4288,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 			$skb 		=  $rs2->fields['skb'] ? $this->format_money2($base, $rs2->fields['skb']) : "0";                    
 			$iurbayar 	=  $rs2->fields['iurbayar'] ? $this->format_money2($base, $rs2->fields['iurbayar']) : "0";         
 			$kso 		=  $rs2->fields['kso'] ? $this->format_money2($base, $rs2->fields['kso']) : "0";               
+			$unit_cost  =  $rs2->fields['unit_cost'] ? $this->format_money2($base, $rs2->fields['unit_cost']) : "0";
 			
 			$pttid = $rs2->fields['pttid'];
 			$hcid = $rs2->fields['hcid'];
@@ -4302,8 +4305,8 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				$ptiid_text = "<input type=\"hidden\" name=\"ptiid[]\" value=\"{$ptiid}\" /> ";
 				
 				$costdr =  $rs2->fields['cost_dr'];
-        $costdr_hemo2 =  $rs2->fields['cost_dr_hemo2'];
-        $costdr_hemo3 =  $rs2->fields['cost_dr_hemo3'];
+				$costdr_hemo2 =  $rs2->fields['cost_dr_hemo2'];
+				$costdr_hemo3 =  $rs2->fields['cost_dr_hemo3'];
 				$costjp =  $rs2->fields['cost_jp'];
 				$sales_bahp =  $rs2->fields['sales_bahp'];
 				$costoth =  $rs2->fields['cost_other'];
@@ -4313,10 +4316,11 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				$skb =  $rs2->fields['skb'];                  
 				$iurbayar =  $rs2->fields['iurbayar'];
 				$kso =  $rs2->fields['kso'];          
+				$unit_cost =  $rs2->fields['unit_cost'];          
 			
 				$costdr = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr[]\" id=\"cost_dr".$i."\" value=\"".$costdr."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
-        $costdr_hemo2 = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr_hemo2[]\" id=\"cost_dr_hemo2".$i."\" value=\"".$costdr_hemo2."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
-        $costdr_hemo3 = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr_hemo3[]\" id=\"cost_dr_hemo3".$i."\" value=\"".$costdr_hemo3."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
+				$costdr_hemo2 = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr_hemo2[]\" id=\"cost_dr_hemo2".$i."\" value=\"".$costdr_hemo2."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
+				$costdr_hemo3 = "<input style=\"{$width}\" type=\"text\" name=\"cost_dr_hemo3[]\" id=\"cost_dr_hemo3".$i."\" value=\"".$costdr_hemo3."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 				$costjp = "<input style=\"{$width}\" type=\"text\" name=\"cost_jp[]\" id=\"cost_jp".$i."\" value=\"".$costjp."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 				$sales_bahp = "<input style=\"{$width}\" type=\"text\" name=\"sales_bahp[]\" id=\"sales_bahp".$i."\" value=\"".$sales_bahp."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 				$costoth = "<input style=\"{$width}\" type=\"text\" name=\"cost_other[]\" id=\"cost_other".$i."\" value=\"".$costoth."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
@@ -4326,14 +4330,15 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				$skb = "<input style=\"{$width}\" type=\"text\" name=\"skb[]\" id=\"skb".$i."\" value=\"".$skb."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
 				$iurbayar="<input style=\"{$width}\" type=\"text\" name=\"iurbayar[]\" id=\"iurbayar".$i."\" value=\"".$iurbayar."\" readonly=\"readonly\" /> ";
 				$kso = "<input style=\"{$width}\" type=\"text\" name=\"kso[]\" id=\"kso".$i."\" value=\"".$kso."\" onchange=\"re_cal(".$i.")\" onkeypress=\"return cek_angka(event);\" /> ";
+				$unit_cost = "<input style=\"{$width}\" type=\"text\" name=\"unit_cost[]\" id=\"unit_cost".$i."\" value=\"".$unit_cost."\" onkeypress=\"return cek_angka(event);\" /> ";
 			}
 					 
 			$tpl->assignDynamic('hot_class',array(
 				'VNAMA_CLASS' 	=>$rs2->fields['class_name'],
 				'VLTPID' 	=>$ltpid,
 				'VDOKTER' =>$costdr.$periode_id_text.$hcid_text.$pttid_text.$fgid_text,					
-        'VDOKTER_HEMO2' =>($costdr_hemo2) ? $costdr_hemo2 : 0,         
-        'VDOKTER_HEMO3' =>($costdr_hemo3) ? $costdr_hemo3 : 0,         
+				'VDOKTER_HEMO2' =>($costdr_hemo2) ? $costdr_hemo2 : 0,         
+				'VDOKTER_HEMO3' =>($costdr_hemo3) ? $costdr_hemo3 : 0,         
 				'VJP'			=>$costjp,				
 				'VBAHP'			=>$sales_bahp,
 				'VRS'			=>$salesrs.$ttid_text.$ptiid_text,
@@ -4342,6 +4347,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				'VIURBAYAR'	=>$iurbayar,
 				'VTOTAL'	=> $total,
 				'KSO'		=>$kso,
+				'UNIT_COST' => $unit_cost,
 			));
 			$tpl->ParseConcatDynamic('hot_class');
 			$rs2->moveNext();
@@ -4370,6 +4376,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
       $sales_bahp = $this->get_var("sales_bahp");  
       $skb = $this->get_var("skb");  
       $kso = $this->get_var("kso");  
+	  $unit_cost = $this->get_var("unit_cost");  
 			
       $base->db->beginTrans();
       
@@ -4393,6 +4400,7 @@ function sub_poly_doctor_dutty($base)/*{{{*/
 				
         $rec["skb"] = intval($skb[$i]);
         $rec["kso"] = intval($kso[$i]);
+		$rec["unit_cost"] = intval($unit_cost[$i]);
         
         if ($pttid[$i])
         {

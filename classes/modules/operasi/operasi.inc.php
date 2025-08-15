@@ -1886,6 +1886,8 @@ $sql_cb = "select ttname,ttid from tariff_type";
         'VRSASANAS'   => ($rs->fields['sales_rs_ass_anas']),
         'VTOTASANAS'  => ($rs->fields['cost_dr_ass_anas'] + $rs->fields['sales_rs_ass_anas']),
                 
+        'VUNIT_COST'  => $rs->fields['unit_cost']
+
       ));
       $tpl->parseConcatDynamic('rowdr');
       

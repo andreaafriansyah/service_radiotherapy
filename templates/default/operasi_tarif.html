@@ -83,6 +83,7 @@ function recal(inid,vhcid)
     	  <th colspan="3">{DR ASS OPERATOR}</th>
     	  <th colspan="4">{DR ANASTESI}</th>
     	  <th colspan="3">{DR ASS ANASTESI}</th>
+		  <th rowspan="2">Unit Cost</th>
    	  </tr>
     	<tr>
         	<th>{COSTDR}</th>
@@ -126,6 +127,7 @@ function recal(inid,vhcid)
         	<td><input size="7" name="drasanas[{HCID}]" id="drasanas{HCID}" type="text" value="{VDRASANAS}" onchange="recal('asanas',{HCID})" onkeypress="return cek_angka(event);" /></td>
         	<td><input size="7" name="rsasanas[{HCID}]" id="rsasanas{HCID}" type="text" value="{VRSASANAS}" onchange="recal('asanas',{HCID})" onkeypress="return cek_angka(event);" /></td>
         	<td class="bg-color-greenLight"><input size="7" readonly="readonly" name="totasanas[{HCID}]" id="totasanas{HCID}" type="text" value="{VTOTASANAS}" /></td>
+			<td><input size="7" name="unit_cost[{HCID}]" id="unit_cost{HCID}" type="text" value="{VUNIT_COST}" onkeypress="return cek_angka(event);" /></td>
             
      	</tr>
   <!-- END DYNAMIC BLOCK: rowdr -->
