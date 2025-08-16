@@ -5087,6 +5087,8 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 
 	    if($avg < 1 && $avg > 0.1){
 		$avg = 1;
+	    }else if($avg > 1){
+		$avg = ROUND($avg);
 	    }
 
 	    $amount2  = $avg * $rs->fields['stok'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
