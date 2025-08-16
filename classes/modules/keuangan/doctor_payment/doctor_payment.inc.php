@@ -750,7 +750,7 @@ var $errormsg = "";
 
   function sub_list_unbilled_one ($base) /*{{{*/
   {
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     set_time_limit(0);
 
@@ -858,11 +858,11 @@ var $errormsg = "";
     $newhaving = '';
     if ($paypas == 'lunas')
     {
-      $newgroup_by = 'mybill.bill,';
+      $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
       $newjoin = "JOIN (
-					SELECT x.bpid, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
+					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
 					FROM (
-						SELECT a.bpid, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
 						FROM bill_patient a
 						LEFT JOIN (
 							SELECT SUM(CASE
@@ -879,16 +879,16 @@ var $errormsg = "";
 							group by bpid
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
-						SELECT a.bpid, 0 AS bill, sum(b.settled_amount) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
 						FROM bill_patient a
 						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
-						GROUP BY a.bpid
+						GROUP BY a.bpid, a.is_final, a.is_closed
 					) x
 					INNER JOIN bill_patient xa ON x.bpid = xa.bpid
-					GROUP BY x.bpid, xa.bpid
+					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE
-                      WHEN c.current_dept_nr = 205 AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
+                      WHEN mybill.is_final IS TRUE AND mybill.is_closed IS TRUE AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
                       WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
                            100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                       ELSE 0
@@ -896,11 +896,11 @@ var $errormsg = "";
     }
     elseif ($paypas == 'belum_lunas')
     {
-      $newgroup_by = 'mybill.bill,';
+      $newgroup_by = 'mybill.bill, mybill.is_final, mybill.is_closed,';
       $newjoin = "JOIN (
-					SELECT x.bpid, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
+					SELECT x.bpid, x.is_final, x.is_closed, COALESCE(xa.total_amount + xa.total_discount,0) AS tot_bill, SUM(x.bill) AS bill, SUM(x.ar) AS ar
 					FROM (
-						SELECT a.bpid, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, COALESCE(bp.bill,0) AS bill , COALESCE(ap.ar,0) AS ar
 						FROM bill_patient a
 						LEFT JOIN (
 							SELECT SUM(CASE
@@ -917,16 +917,16 @@ var $errormsg = "";
 							group by bpid
 						) ap on (a.bpid=ap.bpid)
 						UNION ALL
-						SELECT a.bpid, 0 AS bill, sum(b.settled_amount) AS ar
+						SELECT a.bpid, a.is_final, a.is_closed, 0 AS bill, sum(b.settled_amount) AS ar
 						FROM bill_patient a
 						INNER JOIN bill_patient_payment b ON a.bpid = b.bpid AND b.pay_type = 10
-						GROUP BY a.bpid
+						GROUP BY a.bpid, a.is_final, a.is_closed
 					) x
 					INNER JOIN bill_patient xa ON x.bpid = xa.bpid
-					GROUP BY x.bpid, xa.bpid
+					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE 
-                      WHEN c.current_dept_nr = 205 AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
+                      WHEN  mybill.is_final IS TRUE AND mybill.is_closed IS TRUE AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
                       WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN
                            100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
                       ELSE 0 
@@ -1012,7 +1012,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               MAX(CASE WHEN a.doctor_id = {$doctor_id} AND ((a.bphid = 10 AND a.title = 'resusitator') OR (a.bphid = 14 AND i.ob_detail_type = 3)) THEN 1 ELSE 0 END) as anak,
               SUM(CASE WHEN a.bphid = 5 THEN a.cost_dr ELSE 0 END) AS cost_dr_rad,
               (CASE WHEN (SELECT x.amsid FROM ap_medical_service x WHERE x.bpid=a.bpid AND x.pid='$doctor_id' LIMIT 1) IS NOT NULL THEN 'yes' ELSE 'no' END) as is_diakui, z.apdate, z.apdate_due
-              ,h.is_verif,SUM(CASE WHEN a.catatan_ar IS NOT NULL AND a.catatan_ar <> '' THEN 1 ELSE 0 END) as ada_catatan
+	      ,h.is_verif,SUM(CASE WHEN a.catatan_ar IS NOT NULL AND a.catatan_ar <> '' THEN 1 ELSE 0 END) as ada_catatan
+	      ,h.is_final, h.is_closed
             FROM bill_patient_row a
               $newjoin
               LEFT JOIN ap_medical_service z ON z.bpid = a.bpid AND z.pid = $doctor_id
@@ -1032,7 +1033,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               $addsql
             GROUP BY 
 	      a.regpid,
-	   
+	      h.is_final,
+	      h.is_closed,
               a.bpid,
               h.bill_no,
               h.bill_date,
@@ -1061,7 +1063,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 						LEFT JOIN regpatient_insurance n ON a.regpid = n.regpid AND a.ifirm_id <> n.ifirm_id
 						LEFT JOIN insurance_firm o ON n.ifirm_id = o.ifirm_id
 						GROUP BY a.current_dept_nr, a.regpid, a.bpid, a.bill_no, a.bill_date, a.potongan, a.cost_dr, a.subtot, a.nama, a.pid,
-							a.msk, a.krl, a.doctor_id_bpr, a.doc_name, a.ifirm_id, a.ifirm_name, a.is_inpatient,
+							a.msk, a.is_final, a.is_closed, a.krl, a.doctor_id_bpr, a.doc_name, a.ifirm_id, a.ifirm_name, a.is_inpatient,
 							a.amount, a.amount_paid, a.is_bpjs, a.amsid, a.hari_rawat, a.nama_kelas_perawatan, a.top_up,
 							a.nama_kelas_tanggungan, a.cardiologist, a.visite, a.operator, a.anastesi, a.anak, a.cost_dr_rad,
 							a.is_diakui, a.apdate, a.apdate_due, a.is_verif,a.ada_catatan
@@ -1278,7 +1280,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 				// $penjamin_tambahan = "";
 			}
 
-      	if($rs->fields['current_dept_nr'] == 205 && $rs->fields['is_paket'] == 't' && $percent == 0){
+      	if($percent == 0 && $payment == 0 && $rs->fields['is_final'] == 't' && $rs->fields['is_closed'] == 't'){
 		$percent = 100;
 	}
 //			$percent = round((100 * ($payment/$subtot)), 2);
@@ -1450,7 +1452,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
   // Iwenk 25-09-2007
   function sub_create_ap_doctor_fee ($base) /*{{{*/
   {
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $ok = true;
 
