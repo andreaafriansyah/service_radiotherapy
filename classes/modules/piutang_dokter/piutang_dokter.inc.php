@@ -199,7 +199,8 @@ class piutang_dokter extends keuangan
     $keterangan = $this->get_var('keterangan');
     $tanggal = $this->get_var('tanggal');
     $userid = $this->S['userdata']->pid;
-    $coaid_piutang = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MYCOA_PIUTANG_DOKTER'");
+    // $coaid_piutang = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE default_account='MYCOA_PIUTANG_DOKTER'");
+    $coaid_piutang = $base->dbGetOne("SELECT coaid FROM gl_coa WHERE coacode = '101040301'");
     $coaid_kas = $this->get_var('coaid_kas');
     
     if($coaid_piutang ==''){
