@@ -67,7 +67,7 @@
 
   	function sub_apiGetTpl($base)
   	{
-       //$base->db->debug = true;
+       		//if($this->S['userdata']->pid == 1)$base->db->debug = true;
 
       $filename = $this->get_var('filename');
       $from     = $this->get_var('from','soap');
@@ -891,7 +891,7 @@
 
         $q_did = "SELECT c.name_short, c.did
                   FROM poly_tdk_sub b
-                  INNER JOIN department c ON c.did = b.did AND ((c.did = 27 OR c.is_dept_list <> '3' OR c.did = 81) AND c.dept_type = '0')
+                  INNER JOIN department c ON c.did = b.did AND ((c.did = 27 OR c.is_dept_list <> '3' OR c.did IN (81, 205)) AND c.dept_type = '0')
                   WHERE c.is_del <> 't'
                     -- AND c.did IN ($did_pasien)
                     $ini
