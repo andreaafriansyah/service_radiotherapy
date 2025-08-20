@@ -598,6 +598,80 @@ class api extends Modules
 		}
 	}
 
+	function func_get_romid_by_reg($base, $no_reg, $jenis) {
+
+   	     $romid_list = [];
+
+    	     if ($jenis == 'rad') {
+        	$sql = "SELECT rom.romid FROM radiologi_order_mst rom
+                	JOIN regpatient r ON rom.regpid = r.regpid
+                	WHERE r.no_reg = '$no_reg'";
+   	      } else {
+        	$sql = "SELECT loc.locid as romid FROM laboratory_order_chem loc 
+                	JOIN regpatient r ON loc.regpid = r.regpid
+                	WHERE r.no_reg = '$no_reg'";
+   	      }
+
+    	    $rs = $base->dbQuery($sql);
+    	    while (!$rs->EOF) {
+        	$romid_list[] = $rs->fields['romid'];
+        	$rs->MoveNext();
+	    }
+
+    	   if (count($romid_list) > 0) {
+        	$data = array(
+            		'success' => true,
+            		'message' => 'Data ditemukan',
+           		 'data'    => $romid_list
+       		 );
+    	   } else {
+        	$data = array(
+            		'success' => false,
+            		'message' => 'Data tidak ditemukan',
+            		'data'    => []
+       	  	 );
+   	   }
+
+
+	   return $data;
+	}
+
+	function sub_get_romid_by_reg($base, $passing_return = NULL){
+		//$base->db->debug = true; 
+	  	
+	   if($passing_return != '') {
+	      $return_type = $passing_return;
+	   } else {
+	      $return_type = $this->get_var('return_type', 'json');
+	   }
+
+	  // $check_auth = $this->check_authorization($base, $return_type);
+	   $check_auth = false;
+	   if($check_auth == false) {
+	     $no_reg = $this->get_var('no_reg');
+	     $jenis  = strtolower($this->get_var('jenis'));
+	
+	     if(empty($no_reg) or empty($jenis)) {
+	    	die('empty parameter');
+	     }
+	     
+	     $data = $this->func_get_romid_by_reg($base, $no_reg, $jenis);
+
+	     if($return_type == 'xml') {
+	       header('Content-Type: text/xml');
+	       $data = $this->set_data_xml_array($data);
+	     }else{
+	     	header('Content-Type: application/json');
+		$data = json_encode($data);
+	     } 
+	   }
+	   if($passing_return != '') {
+	     return $data;
+	   }else{
+	     die($data);
+	   }
+	}
+
 	function sub_get_soap($base, $passing_return = NULL) {
 		if($passing_return != '') {
 			$return_type = $passing_return;
