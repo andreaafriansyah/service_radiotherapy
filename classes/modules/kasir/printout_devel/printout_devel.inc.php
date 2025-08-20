@@ -4175,22 +4175,22 @@ echo '</pre>';
 		$add_sql_bphid = " AND a.bphid <> 7";
 
 		$union_rekap_kamar = "UNION ALL (
-						SELECT a.bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid
-							, NULL AS bill_id
-							, a.description||(CASE WHEN MIN(a.input_date) <> MAX(a.input_date) 
-								THEN ' '||to_char(MIN(a.input_date), 'FMDD Mon YYYY')||' s/d '||to_char(MAX(a.input_date), 'FMDD Mon YYYY')
+                                                SELECT MAX(a.bprid) as bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid
+                                                        , NULL AS bill_id
+                                                        , a.description||(CASE WHEN MIN(a.input_date) <> MAX(a.input_date)
+                                                                THEN ' '||to_char(MIN(a.input_date), 'FMDD Mon YYYY')||' s/d '||to_char(MAX(a.input_date), 'FMDD Mon YYYY')
                 ELSE ''
-							END)
-							, MIN(a.input_date) as input_date 
-							, SUM(a.amount) as amount
-							, SUM(a.potongan) as potongan
-							, SUM(a.numcount) as numcount
-							, SUM(a.discount ) as discount
-						FROM bill_patient_row a, bill_patient_header b 
-						WHERE a.regpid=$regpid AND a.bphid=b.bphid AND a.bpid IN ($bpid_all)
-							AND a.bphid = 7
-						GROUP BY a.bprid, b.hdrname, (CASE WHEN a.bill_id = -7 THEN a.bprid ELSE a.bill_id END), b.bphid, b.no_urut, a.from_regpid, a.description
-					)";
+                                                        END)
+                                                        , MIN(a.input_date) as input_date
+                                                        , SUM(a.amount) as amount
+                                                        , SUM(a.potongan) as potongan
+                                                        , SUM(a.numcount) as numcount
+                                                        , SUM(a.discount ) as discount
+                                                FROM bill_patient_row a, bill_patient_header b
+                                                WHERE a.regpid=$regpid AND a.bphid=b.bphid AND a.bpid IN ($bpid_all)
+                                                        AND a.bphid = 7
+                                                GROUP BY b.hdrname, (CASE WHEN a.bill_id = -7 THEN a.bprid ELSE a.bill_id END), b.bphid, b.no_urut, a.from_regpid, a.description
+                                        )";	
 		//E: ihsan update rekap billing kamar jadi satu
 			
 		$sql_sum_tagihan = "SELECT  
