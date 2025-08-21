@@ -7697,8 +7697,7 @@ print_r($response);
                     case 'O81': $is_persalinan = true;break;
                     case 'O82': $is_persalinan = true;break;
                     case 'O83': $is_persalinan = true;break;
-                    case 'O84': $is_persalinan = true;break;
-                    case 'Z37': $is_persalinan = true;break;
+                    case 'O84': $is_persalinan = true;break; 
                   }
                   $rsicd10->moveNext();
         }
@@ -10343,11 +10342,11 @@ print_r($response);
       while(!$rsicd10->EOF){
           switch (substr($rsicd10->fields['code'],0,3)) {
             case 'O80': $is_persalinan = true;break;
-        case 'O81': $is_persalinan = true;break;
-        case 'O82': $is_persalinan = true;break;
-        case 'O83': $is_persalinan = true;break;
-        case 'O84': $is_persalinan = true;break;
-        case 'Z37': $is_persalinan = true;break;
+            case 'O81': $is_persalinan = true;break;
+            case 'O82': $is_persalinan = true;break;
+            case 'O83': $is_persalinan = true;break;
+            case 'O84': $is_persalinan = true;break;
+        
           }
               $rsicd10->moveNext();
       }
