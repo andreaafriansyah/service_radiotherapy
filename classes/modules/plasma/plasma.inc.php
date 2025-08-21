@@ -336,9 +336,9 @@ class plasma extends Modules
 
     function sub_add_lokasi_save($base)
     {
-				// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
         $lokasi = $this->get_var('lokasi', '', 'txt');
-        $did = $this->get_var('did', '', 'int');
+        $did = $this->get_var('did', '', 'txt');
         $keterangan = $this->get_var('keterangan', '', 'txt');
         $plid = $this->get_var('plid', '', 'int');
         $del = $this->get_var('del', '', 'txt');
@@ -406,9 +406,14 @@ class plasma extends Modules
             $ok = $base->dbQuery("DELETE FROM plasma_lokasi_socket WHERE plid = ".$plid);
             $ok2 = $base->dbQuery("DELETE FROM plasma_dept WHERE plid = ".$plid);
             $ok3 = $base->dbQuery("DELETE FROM list_dokter_loket WHERE plid = ".$plid);
-            if($ok){
+	    $base->db->commitTrans();
+
+	    if($ok && $ok2 && $ok3){
               die("<script>alert('Data Behasil Dihapus.');window.close();window.opener.location.reload();</script>");
-            }
+	    }else{
+		die("<script>alert('Data Gagal Dihapus.');window.close();window.opener.location.reload();</script>");
+	    }
+
         }
     }
 
