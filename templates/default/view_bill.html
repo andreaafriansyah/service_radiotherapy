@@ -842,31 +842,29 @@ function saveBill(is_draft,a,vrounding)
 {
     jum_data = mygrid.getRowsNum();
 
-    var discNotes = $('#disc_notes').val().trim();
+    for (i = 0; i < jum_data; i++)
+    {
+        type_diskon = mygrid._get_cell_value(mygrid.rowsBuffer[i], 6);
 
-    if (discNotes.length < 5) {
-      alert('Discount notes minimal 5 huruf!');
-      $('#disc_notes').focus();
-      return false;
-    }
+        if ((type_diskon == 's' || type_diskon == 'd' || type_diskon == 'f'))
+        {
+            var discNotes = $('#disc_notes').val().trim();
 
-   var needDiscNote = false;
+            if (discNotes == '')
+            {
+                    alert('Discount notes belum diisi!');
+                    $('#disc_notes').focus();
+                    return false;
+            }
 
-   for (var i = 0; i < mygrid.getRowsNum(); i++) {
-     var rowId = mygrid.getRowId(i);
-     var typeDiskon = mygrid.cells(rowId, 6).getValue();  // gunakan API resmi
-
-     if (typeDiskon === 's' || typeDiskon === 'd' || typeDiskon === 'f') {
-        needDiscNote = true;
-        break;  // keluar dari loop lebih awal
-     }
-   }
-
-   if (needDiscNote && discNotes === '') {
-    	alert('Discount notes belum diisi!');
-    	$('#disc_notes').focus();
-    	return false;
-   } 
+            if (discNotes.length < 5)
+            {
+            	alert('Discount notes minimal 5 huruf!');
+            	$('#disc_notes').focus();
+            	return false;
+       	    }
+        }
+    } 
     /* setup723, blok jika filter obat 23 == munculkan */
     var sel_filter_obat23 = $('#cb_obat23').val();
     if ( sel_filter_obat23 == '1' ) {
