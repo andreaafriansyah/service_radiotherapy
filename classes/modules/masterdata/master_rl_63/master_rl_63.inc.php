@@ -385,11 +385,7 @@ class Master_rl_63 extends Modules
     $did = $this->get_var('did', -1, 'int');
     $type_mapping = $this->get_type_id($base, $type);
 
-    if ($type === 'REHABMEDIK') {
-      $did = 23;
-      $poly = $this->get_data_poly($base, 23);
-    }
-    else $poly = $this->get_data_poly($base);
+    $poly = $this->get_data_poly($base);
     $cb_poly = $poly->getMenu2('did', $did, $poly->recordCount() === 1 ? false : true);
 
     $tindakan = $this->get_data_tindakan($base, $type_mapping, $did);
