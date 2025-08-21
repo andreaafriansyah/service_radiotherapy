@@ -6989,11 +6989,11 @@ WHERE A.did=0";
 			//SET KEBIJAKAN TARIF DI patient_tindakan KLO KE PENJAMIN KE '4'
 			if ($rs_info->fields['is_inpatient']=='f' AND (in_array($rs_info->fields['current_dept_nr'],$dep_rajal))) {
 				// disable trigger biar ngga ngitung lagi, saolnya udah di hitung di bill_patient_row
-				$sqlu_ptdk = "ALTER TABLE patient_tindakan DISABLE TRIGGER ALL;";
+				$sqlu_ptdk = "ALTER TABLE patient_tindakan DISABLE TRIGGER taiu_patient_tindakan;";
 				$base->dbQuery($sqlu_ptdk);
 				$sqlu_ptdk = "UPDATE patient_tindakan SET kebijakan_tarif=4 WHERE regpid=$regpid ";
 				$base->dbQuery($sqlu_ptdk);
-				$sqlu_ptdk = "ALTER TABLE patient_tindakan ENABLE TRIGGER ALL;";
+				$sqlu_ptdk = "ALTER TABLE patient_tindakan ENABLE TRIGGER taiu_patient_tindakan;";
 				$base->dbQuery($sqlu_ptdk);
 			}
 			
