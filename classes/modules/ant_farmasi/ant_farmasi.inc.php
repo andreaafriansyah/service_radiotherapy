@@ -734,7 +734,7 @@ class ant_farmasi extends Modules
 					WHEN LEFT(x.single_antrian, 1) IN ('B') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(x.single_antrian, 1) IN ('B') ORDER BY x.create_time)-1) / 3)
 				END)";
 		}
-    $sql = "SELECT no_resep, estimasi_waktu, telah_diserahkan, b.name_real AS dokter, pid_pemroses,
+    $sql = "SELECT RIGHT(c.no_sep, 4) AS last_sep,  no_resep, estimasi_waktu, telah_diserahkan, b.name_real AS dokter, pid_pemroses,
           pid_selesai_proses, a.nama_pasien, a.kode_trans, a.no_antrian, c.pid, c.regpid,
           TO_CHAR(a.waktu_pemrosesan, 'yyyy-mm-dd hh24:mi:ss') AS waktu_pemrosesan, a.plasmoid,
           a.flag_antrian, a.no_resep, a.is_send_wa, d.notif_wa
@@ -808,7 +808,8 @@ class ant_farmasi extends Modules
         'is_kirim_wa'   => $rs->fields['is_send_wa'],
         'waktu_billing' => $rs->fields['waktu_billing'],
         'classname' 		=> $classname,
-        'single_antrian'=> $rs->fields['single_antrian'],
+	'single_antrian'=> $rs->fields['single_antrian'],
+	'vlast_sep' => $rs->fields['last_sep']
       );
 
       if ($_SESSION['user_farmasi_list_resep'][$no] != $dtJSON[$no]) $beda = true;
