@@ -1086,7 +1086,7 @@ class view_bill extends kasir
   function sub_act_update_kelas (&$base)/*{{{*/
   {
    //$base->db->debug = true;
-
+    #if($_SESSION['userdata']->pid==1) $base->db->debug =true;	
     $regpid = intval($this->get_var('regpid'));
     $my_bprid = $this->get_var('my_bprid', array());
     $act = $this->get_var('act');
@@ -1219,10 +1219,15 @@ class view_bill extends kasir
           $sqlu[] = "UPDATE kunjungan_dokter SET hcid={$my_bprid[$rsu->fields['bprid']]},is_addcomponent ='t' WHERE kdid={$rsu->fields['bill_id']} AND regpid={$rsu->fields['regpid']}";
           break;
         case 4: //lab
-          $sqlu[] = "ALTER TABLE laboratory_order_chem DISABLE TRIGGER ALL";
-          $sqlu[] = "UPDATE laboratory_order_chem SET hcid={$my_bprid[$rsu->fields['bprid']]} WHERE locid=(SELECT locid FROM laboratory_order_chem_detail WHERE lodid={$rsu->fields['bill_id']})";
-          $sqlu[] = "ALTER TABLE laboratory_order_chem ENABLE TRIGGER ALL";
-          $sqlu[] = "INSERT INTO bill_patient_row_backup2 SELECT $updateby, $myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
+          #$sqlu[] = "ALTER TABLE laboratory_order_chem DISABLE TRIGGER ALL";
+	  $sqlu[] = "ALTER TABLE laboratory_order_chem DISABLE TRIGGER laboratory_order_chem_tr";
+	  $sqlu[] = "ALTER TABLE laboratory_order_chem DISABLE TRIGGER laboratory_order_chem_tr2";
+
+	  $sqlu[] = "UPDATE laboratory_order_chem SET hcid={$my_bprid[$rsu->fields['bprid']]} WHERE locid=(SELECT locid FROM laboratory_order_chem_detail WHERE lodid={$rsu->fields['bill_id']})";
+          #$sqlu[] = "ALTER TABLE laboratory_order_chem ENABLE TRIGGER ALL";
+	  $sqlu[] = "ALTER TABLE laboratory_order_chem ENABLE TRIGGER laboratory_order_chem_tr";
+          $sqlu[] = "ALTER TABLE laboratory_order_chem ENABLE TRIGGER laboratory_order_chem_tr2";
+	  $sqlu[] = "INSERT INTO bill_patient_row_backup2 SELECT $updateby, $myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
           //aneh kl diginikan trigger nya salah
           //$sqlu[] = "UPDATE laboratory_order_chem_detail SET modify_time=modify_time+'1 seconds'::interval WHERE lodid={$rsu->fields['bill_id']}";
           $sqlu[] = "UPDATE laboratory_order_chem_detail SET is_billed='f' WHERE lodid={$rsu->fields['bill_id']}";
@@ -5096,7 +5101,8 @@ class view_bill extends kasir
     }/*}}}*/
     
     function sub_get_materai($base)/*{{{*/
-    {   //$base->db->debug = true;
+    {   
+	    //$base->db->debug = true;
         $tpl = $base->_get_tpl('view_bill_xml.html');
         $tpl->defineDynamicBlock(array('row','head'));
         
