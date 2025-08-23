@@ -7305,7 +7305,7 @@ class hotelservice extends modules
           WHERE f.pid = g.pid AND g.is_discharged = 'f' AND g.parent_regpid IS NULL AND g.is_inpatient = 't' AND g.current_bed_nr IS NOT NULL) d ON d.current_bed_nr = c.hbid
         WHERE a.hcid = b.hcid AND b.hrid = c.hrid AND a.is_temp_closed = 'f' AND b.is_temporary_closed = 'f'
           AND b.is_del = 'f' AND c.is_del = 'f' AND b.room_prefix = '{$room_prefix}' AND b.is_aktif = 't' AND c.is_aktif = 't'
-        ORDER BY a.hcid,b.room_location,c.bed_nr";
+        ORDER BY b.room_location,c.bed_nr";
         $rs = $base->dbQuery($sql);
 
         if ($rs->EOF)
