@@ -519,7 +519,414 @@ class wablas extends Modules
     $this->tpl = $tpl;
   } /*}}}*/
 
-  function sub_send_wa_ajax ($base) /*{{{*/
+  function sub_send_wa_ajax($base) {
+    session_start();
+    header('Content-Type: application/json');
+    if (!isset($_SESSION['userdata'])) {
+        die(json_encode(['status' => 'error', 'message' => 'Unauthorized']));
+    }
+
+    $id = filter_input(INPUT_POST, 'id', FILTER_SANITIZE_STRING);
+    $tipe = filter_input(INPUT_POST, 'tipe', FILTER_VALIDATE_INT);
+
+    if (empty($id) || $tipe === false) {
+        die(json_encode(['status' => 'error', 'message' => 'Invalid input']));
+    }
+
+    $regpids = explode(',', $id);
+    $results = [];
+
+    foreach ($regpids as $regpid) {
+        // Get mobile number
+        $no_wa = $base->dbGetOne(
+            "SELECT b.mobile_nr1 FROM regpatient a, person b
+             WHERE b.pid = a.pid AND a.regpid = $regpid"
+        );
+
+        // Get registration info
+        $reg_info = $base->dbQuery(
+            "SELECT no_reg, pid FROM regpatient WHERE regpid = $regpid"
+        );
+
+        $return = $this->sub_send_wa_from_unit($base, null, $tipe, $no_wa, $regpid);
+
+        // Update status untuk semua order terkait registrasi ini
+        if ($return['status'] === 'success') {
+            // update lab
+            $base->db->Execute(
+                "UPDATE laboratory_order_chem 
+                SET is_send_wa = 1
+                WHERE regpid = ?",
+                [$regpid]
+            );
+
+            // update radiologi
+            $base->db->Execute(
+                "UPDATE radiologi_order_mst 
+                SET is_send_wa = 1
+                WHERE regpid = ?",
+                [$regpid]
+            );
+        }
+
+
+        $results[] = $return;
+    }
+
+    die(json_encode(['status' => 'success', 'results' => $results]));
+}
+
+function sub_send_wa_from_unit($base, $no_order, $tipe, $no_wa, $regpid) {
+    if ($_SESSION['userdata']->pid == 1) {
+       //$no_wa = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'no_wablast'");
+       //$no_wa = '6281266908772';
+       $no_wa = '6285156525836';
+    }
+
+    $mes_wa = $base->dbgetone("SELECT isi FROM message_type_wa WHERE status = 't' AND type = " . $tipe);
+
+    $sql_reg = "SELECT a.no_reg, a.pid, b.notif_wa, c.name_formal, d.name_real AS nama_dokter,
+                (CASE WHEN a.pid = 0 THEN a.nama_bebas ELSE b.name_real END) AS nama_pasien,
+                (CASE WHEN a.pid = 0 THEN a.alamat_bebas ELSE b.addr_str1 END) AS addr_pasien,
+                TO_CHAR(b.date_birth::date, 'YYYYMMDD') as tgllahir
+                FROM regpatient a
+                INNER JOIN person b ON b.pid = a.pid
+                INNER JOIN department c ON c.did = a.current_dept_nr
+                LEFT JOIN person d ON d.pid = a.doctor_id
+                WHERE a.regpid = $regpid";
+    $rs_reg = $base->dbQuery($sql_reg);
+    $pasien = $rs_reg->fields['nama_pasien'];
+    
+    // Dapatkan nomor registrasi,MRN,idcabang dan tanggal lahir pasien
+    $noreg = $rs_reg->fields['no_reg'];
+    $mrn = $rs_reg->fields['pid'];
+    $idcabang = '4';
+    $tgllahir = $rs_reg->fields['tgllahir'];
+
+    $rs_name= 'Sentra Medika Hospital Cibinong';
+    $no_rs = '0812-3456-7890';
+    
+    // Dapatkan link dari API Sentra Medika
+    $viewer_link_data = $this->get_viewer_link($mrn, $noreg, $idcabang, $tgllahir);
+
+    if (!$viewer_link_data || $viewer_link_data['status'] !== 'success') {
+        return ['message' => 'error', 'error' => 'Gagal mendapatkan link hasil pemeriksaan'];
+    }
+
+    $viewer_link = $viewer_link_data['url'];
+
+    // Konfigurasi API WhatsApp
+    $token = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'token_wablas'");
+    $url = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'url_wablas'");
+    
+    // Tentukan template berdasarkan tipe
+    $template = "hasil_lab_rad_new";
+
+    $data = [
+        "messaging_product" => "whatsapp",
+        "xid" => uniqid(),
+        "recipient_type" => "individual",
+        "to" => $no_wa,
+        "type" => "template",
+        "template" => [
+            "name" => $template,
+            "language" => ["code" => "id", "policy" => "deterministic"],
+            "components" => [
+                [
+                    "type" => "body",
+                    "parameters" => [
+                        [
+                          "type" => "text",
+                          "text" => $pasien
+                        ],
+                        [
+                            "type" => "text",
+                            "text" => $viewer_link
+                        ],
+                        [
+                          "type" => "text",
+                          "text" => $pasien
+                        ],
+                        [
+                            "type" => "text",
+                            "text" => $viewer_link
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ];
+
+    //die(json_encode($data));
+
+    error_log("=== Sending WA ===");
+    error_log("URL: " . $url);
+    error_log("Token: " . substr($token, 0, 10) . "...");
+    error_log("Template: " . $template);
+    error_log("Phone: " . $no_wa);
+    error_log("Data: " . json_encode($data));
+
+    $result = $this->send_api_request($url, $token, $data);
+    $http_code  = $result['http_code'];
+    $api_resp   = $result['response'];
+
+    // Normalisasi response supaya tidak bentrok
+    if ($http_code == 200) {
+        return [
+            'status'   => 'success',
+            'note'     => 'Pesan terkirim',
+            'provider' => $api_resp  // simpan response asli untuk debugging
+        ];
+    } else {
+        return [
+            'status'   => 'failed',
+            'error'    => 'Gagal kirim WA. HTTP Code: ' . $http_code,
+            'provider' => $api_resp
+        ];
+    }
+
+    return $response;
+}
+
+public function sub_get_viewer_link() {
+    $mrn = $this->get_var('mrn');
+    $noreg = $this->get_var('noreg');
+    $idcabang = $this->get_var('idcabang');
+    $tgllahir = $this->get_var('tgllahir');
+
+    if (!$mrn || !$noreg) {
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Parameter mrn dan noreg wajib diisi'
+        ]);
+        return;
+    }
+
+    $result = $this->get_viewer_link($mrn, $noreg, $idcabang, $tgllahir);
+
+    header('Content-Type: application/json');
+    echo json_encode($result);
+    exit;
+}
+
+private function get_viewer_link($mrn, $noreg, $idcabang, $tgllahir) {
+    
+    //Untuk kebutuhan testing
+    if ($_SESSION['userdata']->pid == 1) {
+      $mrn = "359434";
+      $noreg = "2508161030";
+      $idcabang = "4";
+      $tgllahir = "19600207";
+    }
+
+    // Langkah 1: Dapatkan token
+    $token = $this->get_sentra_medika_token();
+    if (!$token) {
+        error_log("Gagal mendapatkan token akses");
+        return [
+            'status' => 'error',
+            'message' => 'Gagal mendapatkan token akses',
+            'details' => null
+        ];
+    }
+    
+    // Langkah 2: Dapatkan URL viewer
+    $url = "https://viewer.sentramedikahospitals.com/generateurl/get";
+    $data = [
+        "mrn" => $mrn,
+        "noreg" => $noreg,
+        "idcabang" => $idcabang,
+        "tgllahir" => $tgllahir,
+    ];
+    
+    $headers = [
+        "Authorization: Bearer " . $token,
+        "Content-Type: application/json"
+    ];
+    
+    // Log request data
+    error_log("Request to Viewer API:");
+    error_log("URL: " . $url);
+    error_log("Headers: " . print_r($headers, true));
+    error_log("Data: " . print_r($data, true));
+    
+    $curl = curl_init();
+    curl_setopt_array($curl, [
+        CURLOPT_URL => $url,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode($data),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_TIMEOUT => 30
+    ]);
+    
+    $response = curl_exec($curl);
+    $http_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    $curl_error = curl_error($curl);
+    
+    // Log raw response
+    error_log("Raw API Response: " . $response);
+    error_log("HTTP Code: " . $http_code);
+    
+    curl_close($curl);
+    
+    if ($curl_error) {
+        error_log("CURL Error: " . $curl_error);
+        return [
+            'status' => 'error',
+            'message' => 'Koneksi ke server viewer gagal',
+            'details' => $curl_error
+        ];
+    }
+    
+    if ($http_code != 200) {
+        error_log("API returned non-200 status");
+        return [
+            'status' => 'error',
+            'message' => 'Server viewer merespons dengan status tidak valid',
+            'details' => [
+                'http_code' => $http_code,
+                'response' => $response
+            ]
+        ];
+    }
+    
+    $result = json_decode($response, true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        error_log("JSON decode error: " . json_last_error_msg());
+        return [
+            'status' => 'error',
+            'message' => 'Gagal memproses respons dari server',
+            'details' => json_last_error_msg()
+        ];
+    }
+    
+    if (isset($result['urlFrontend'])) {
+        return [
+            'status' => 'success',
+            'url' => $result['urlFrontend'],
+            'details' => $result
+        ];
+    } else {
+        error_log("URL Frontend tidak ditemukan dalam respons");
+        error_log("Full response: " . print_r($result, true));
+        return [
+            'status' => 'error',
+            'message' => 'Gagal mendapatkan link hasil pemeriksaan',
+            'details' => $result
+        ];
+    }
+}
+
+
+private function get_sentra_medika_token() {
+    $url = "https://viewer.sentramedikahospitals.com/auth/login";
+    $data = [
+        "username" => "teramedik",
+        "password" => "mlr0fidf",
+        "validator" => "sentra-api"
+    ];
+
+    $curl = curl_init();
+    curl_setopt_array($curl, [
+        CURLOPT_URL => $url,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode($data),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => [
+            "Content-Type: application/json"
+        ],
+        CURLOPT_SSL_VERIFYPEER => false, // Nonaktifkan SSL verify untuk testing
+        CURLOPT_SSL_VERIFYHOST => false, // Nonaktifkan host verify untuk testing
+        CURLOPT_TIMEOUT => 30
+    ]);
+
+    $response = curl_exec($curl);
+    $http_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    $curl_error = curl_error($curl);
+    curl_close($curl);
+
+    // Logging untuk debug
+    error_log("=== Sentra Medika Login Debug ===");
+    error_log("URL: " . $url);
+    error_log("Request Data: " . json_encode($data));
+    error_log("HTTP Code: " . $http_code);
+    error_log("cURL Error: " . ($curl_error ?: 'Tidak ada'));
+    error_log("Raw Response: " . $response);
+
+    if ($curl_error) {
+        return false; // Gagal koneksi
+    }
+
+    if ($http_code != 200) {
+        return false; // Respon HTTP tidak OK
+    }
+
+    $result = json_decode($response, true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        error_log("JSON Decode Error: " . json_last_error_msg());
+        return false;
+    }
+
+    if (isset($result['data']['access_token'])) {
+        error_log("Token berhasil didapat");
+        return $result['data']['access_token'];
+    } else {
+        error_log("Token tidak ditemukan dalam response");
+        return false;
+    }
+}
+
+private function send_api_request($url, $token, $data) {
+  $curl = curl_init();
+  curl_setopt_array($curl, [
+      CURLOPT_URL => $url . "v1/8dbbc1541fb911eea830eb2138e54e5e/messages",
+      CURLOPT_HTTPHEADER => [
+          "Authorization: Bearer " . $token,
+          "Content-Type: application/json"
+      ],
+      CURLOPT_POST => true,
+      CURLOPT_POSTFIELDS => json_encode($data),
+      CURLOPT_RETURNTRANSFER => true
+  ]);
+
+  // $response = curl_exec($curl);
+	//  return json_decode($response, true);	
+   $response = curl_exec($curl);
+    $http_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    $curl_error = curl_error($curl);
+    curl_close($curl);
+
+    // die(json_encode([
+    //     'url'       => $url . "v1/8dbbc1541fb911eea830eb2138e54e5e/messages",
+    //     'token'     => substr($token, 0, 10) . '...', // supaya aman
+    //     'data_sent' => $data,
+    //     'http_code' => $http_code,
+    //     'curl_err'  => $curl_error,
+    //     'raw_resp'  => $response
+    // ], JSON_PRETTY_PRINT));
+
+    error_log("WA Response HTTP Code: " . $http_code);
+    if ($curl_error) {
+        error_log("CURL ERROR: " . $curl_error);
+    }
+
+    error_log("WA Raw Response: " . $response);
+
+    //$parsed = json_decode($response, true);
+    //if (json_last_error() !== JSON_ERROR_NONE) {
+      //  error_log("JSON Parse Error: " . json_last_error_msg());
+    //}
+
+    //return $parsed;
+    return [
+        'http_code' => $http_code,
+        'response' => json_decode($response, true)
+    ];
+}
+
+  function sub_send_wa_ajax_hide ($base) /*{{{*/
   {
     $id = $this->get_var('id');
     $tipe = $this->get_var('tipe');
@@ -568,7 +975,7 @@ class wablas extends Modules
     die($ok);
   } /*}}}*/
 
-  function sub_send_wa_from_unit ($base, $no_order, $tipe, $no_wa, $mes_wa = '') /*{{{*/
+  function sub_send_wa_from_unit_hide ($base, $no_order, $tipe, $no_wa, $mes_wa = '') /*{{{*/
   {
     // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 

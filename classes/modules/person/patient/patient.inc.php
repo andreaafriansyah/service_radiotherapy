@@ -41115,7 +41115,9 @@ $tpl->assign(array(
         $pid 		= $this->get_var('pid');
         $userid 	= $_SESSION['userdata']->pid;
 
-    	/* cek dulu template message nya, jika belum ada return error */
+    	// Code dihide karena untuk kondisi wa sekarang tidak pakai template dari tera tapi dari vendor
+		/*
+		cek dulu template message nya, jika belum ada return error
         if ( is_array($is_kirim) && count($is_kirim) > 0 )
         {
         	$arrListType = array(
@@ -41177,7 +41179,7 @@ $tpl->assign(array(
         		die("<script languange='javascript'>alert('".$msg."'); window.location.replace('?mod=patient_noheader&cmd=setting_wa&pid=$pid');</script>");
         	}
 
-        }
+        } */
 
         $base->kcfg['soft_error'] = true;
 
