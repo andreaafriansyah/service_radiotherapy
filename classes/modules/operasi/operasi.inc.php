@@ -831,13 +831,15 @@ class operasi extends Modules
         $persentase_tambahan = ($use_tambahan=='t') ? $persentase_tambahan : 0;
         $persentase_alat = ($use_alat=='t') ? $persentase_alat : 0;
         $persentase_ruangan = ($use_ruangan=='t') ? $persentase_ruangan : 0;
-        
+
+	$ifirm_val = $ifirm_id == '' ? "NULL" : $ifirm_id;
+
     if($act=='edit')
     {
       $sql = "UPDATE use_type
           SET utname = '".$utname."',
             fgid = '".$fgid."',
-            ifirm_id = '".$ifirm_id."',
+            ifirm_id = ".$ifirm_val.",
             persentase_tarif = ".$persentase_tarif.",
             use_operator = '".$use_operator."',
             use_anastesi = '".$use_anastesi."',
@@ -856,7 +858,7 @@ class operasi extends Modules
     elseif($act=='tambah')
     {
       $sql = "INSERT INTO use_type (utname, fgid, ifirm_id, persentase_tarif, use_operator, use_anastesi , use_resusitator, use_tambahan, use_alat, use_ruangan, persentase_operator, persentase_anastesi, persentase_resusitator, persentase_tambahan, persentase_alat, persentase_ruangan) 
-                VALUES ('".$utname."', '".$fgid."', ".$ifirm_id.",".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
+                VALUES ('".$utname."', '".$fgid."', ".$ifirm_val.",".$persentase_tarif.",'".$use_operator."','".$use_anastesi."','".$use_resusitator."','".$use_tambahan."','".$use_alat."','".$use_ruangan."', $persentase_operator, $persentase_anastesi, $persentase_resusitator, $persentase_tambahan, $persentase_alat, $persentase_ruangan)";
     }
     
     $ok = $base->dbquery($sql);
