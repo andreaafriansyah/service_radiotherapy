@@ -579,6 +579,9 @@ class vclaim_spri extends vclaim
         $nama_peserta = $res_sep['peserta']['nama'];
         $noka = $res_sep['peserta']['noKartu'];
         $response_sep_saved = json_encode($response_sep);
+     	$kd_poli = explode(" - ", $res_sep['poli']);
+	$kode_poli = $kd_poli[0];
+	$kode_dpjp = $base->dbGetOne("SELECT kd_dpjp_layan FROM verifikasi_bpjs WHERE sep = '".$sep."'");		
       }
 
       $addAttr = 'onchange="get_cb_poli();"';
@@ -599,7 +602,7 @@ class vclaim_spri extends vclaim
 					LIMIT 1"); //mobilejkn_aspel - tambah field a.is_inpatient
         $no_rm = $rs_pasien->fields['no_rm'];
         $nik_pasien = $rs_pasien->fields['nat_id_nr'];
-				$is_inpatient = $rs_pasien->fields['is_inpatient']; //mobilejkn_aspel
+	$is_inpatient = $rs_pasien->fields['is_inpatient']; //mobilejkn_aspel
         //if($this->S['userdata']->is_admin == 't')
         if(1==1)
         {
@@ -645,7 +648,7 @@ class vclaim_spri extends vclaim
       'VNO_SURAT'     => '',
       'VKODE_POLI'    => $kode_poli,
       'VKODE_DPJP'    => $kode_dpjp,
-      'VTGL_KONTROL'  => date('d-m-Y'),
+      'VTGL_KONTROL'  => date('d-m-Y', strtotime('+7 day')),
 
       // B: mobilejkn_rk
       'VNORM'         => $no_rm,

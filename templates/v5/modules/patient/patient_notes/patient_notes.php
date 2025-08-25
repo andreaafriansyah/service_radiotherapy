@@ -895,6 +895,15 @@
         $checked_need_verif = 1;
       }
 
+      $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs' ");
+      $sep = $base->dbGetOne("SELECT sep FROM regpatient a JOIN verifikasi_bpjs b ON a.regpid = b.regpid WHERE a.regpid =".$regpid);
+
+      if($ifirm == $ifirm_bpjs && $this->S['userdata']->pid == 1){
+        $disp_bpjs = '';
+      }else{
+        $disp_bpjs = 'none';
+      }
+
       //B: icare_jkn
       if($this->S['userdata']->pid == 1) // Info dari tim adhoc, katanya untuk admin pid 1 tetep boleh
         $kode_dokter = $base->dbGetOne("SELECT a.kd_dpjp FROM emp a, regpatient b WHERE a.pid = b.doctor_id AND b.regpid = ".$regpid);
@@ -903,6 +912,8 @@
       $tpl->assign(array(
         'VDIS_ICARE'    => trim($kode_dokter) != '' ? '' : 'none',
         'VKODE_DOKTER'  => trim($kode_dokter),
+      	'VDIS_BPJS'     => $disp_bpjs,
+        'SEP'           => $sep
       ));
       //E: icare_jkn
 
@@ -11281,7 +11292,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
 		function sub_patientCreateAppointment($base) /*{{{*/
 		{
-      $tpl = $base->_get_tpl('modules/patient/patient_create_appointment.html');
+      			$tpl = $base->_get_tpl('modules/patient/patient_create_appointment.html');
 			$regpid = $this->get_var('regpid');
 			$pid = $this->get_var('pid');
 			$from = $this->get_var('from');
@@ -11309,6 +11320,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 				'SEP' => $rs_reg->fields['no_sep'],
 				'IS_BPJS' => (in_array($rs_reg->fields['ifirm_id'],$arr_ifirm_bpjs)) ? TRUE : FALSE,
 				'DISP_BPJS' => (in_array($rs_reg->fields['ifirm_id'],$arr_ifirm_bpjs))? '' : 'style="display: none;"',
+				'DISP_BPJS2' => (in_array($rs_reg->fields['ifirm_id'],$arr_ifirm_bpjs))? 'style="display: none;"' : '',
 			));
 
 			// , '{VPEID}','{VTGL}','{VDSID}', '{VDID}', '{VDOCTOR_ID}'

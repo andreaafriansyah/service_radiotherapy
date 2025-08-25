@@ -323,6 +323,19 @@ function autosize(){
                   <div class="tab-content no-padding">
 
                     <div class="tab-pane {act_askep}" id="tabAssesment">
+			<div class="btn-group margin-top-5" style="margin-left: 7px" data-toggle="buttons">
+				<label for="checkbox-reg-regpid" class="btn btn-default btn-sm active">
+				<input type="radio" id="checkbox-reg-regpid" class="checkbox-reg" name="checkbox-reg" value="regpid" checked=""> <strong>Registrasi Ini Saja</strong>
+				</label>
+				<label for="checkbox-reg-pid" class="btn btn-default btn-sm">
+				<input type="radio" id="checkbox-reg-pid" class="checkbox-reg" name="checkbox-reg" value="pid">
+				<strong>Semua Registrasi</strong>
+				</label>
+				<label for="checkbox-reg-dept" class="btn btn-default btn-sm">
+				<input type="radio" id="checkbox-reg-dept" class="checkbox-reg" name="checkbox-reg" value="dept"> 
+				<strong>Registrasi Sebelumnya dari Departemen ini</strong>
+				</label>
+			</div>
                       <div class="margin-10v" id="content-assesment">
                         <table id="tblAssesment" class="table table-striped table-hover font-xs" width="100%">
                           <thead>
@@ -476,6 +489,8 @@ function autosize(){
 											<!-- B: icare_jkn -->
                       <input type="button" name="icare_jkn" id="icare_jkn" value="{{Tampilkan data icare JKN}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_ICARE};" data-kode_dokter="{VKODE_DOKTER}">
                       <!-- E: icare_jkn -->
+
+		      <input type="button" name="rencana_kontrol" id="rencana_kontrol" value="{{Rencana Kontrol}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_BPJS};" data-sep="{SEP}">
 
                       <div class="col-xs-12 col-sm-12 col-lg-12 no-padding" style="display: flex;">
                         <ul class="neutral-list font-xs" id="outputPatientNotes" style="display: hidden;"></ul>

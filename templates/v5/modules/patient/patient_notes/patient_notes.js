@@ -734,6 +734,14 @@ var PatientNotes = {
     });
     // E: icare_jkn
 
+    // B: rencana_kontrol
+    $(document).off('click','#rencana_kontrol').on('click','#rencana_kontrol',function(){
+      	var sep = $(this).attr('data-sep');
+      	NewWindow("index.php?mod=vclaim_spri_nh&cmd=rencana_kontrol_add&jns_kontrol_cari=2&sep_cari="+sep+"&from=rk_pasien&{SID}", "tambah rencana kontrol", 850, 500, 'yes');
+	return false;
+    });
+    // E: rencana_kontrol
+
     /* tampilkan semua data SOAP / all data soap */
     $("#tabCater").off('click', '#all_soap').on('click', '#all_soap', function(){
 
