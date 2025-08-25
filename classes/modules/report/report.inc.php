@@ -34448,7 +34448,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 
     function sub_laporan_pasien_ranap_aktif ($base) /*{{{*/
     {
-       // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+       //: if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $is_excel = $this->get_var('is_excel');
         $is_print = $this->get_var('is_print');
@@ -34519,7 +34519,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                     WHEN bb.referrer_dr = 'Faskes BPJS' THEN
                         bb.nama_provider
                     END) AS ket_rujuk,COALESCE(gg.type_name,'PRIBADI') as tipe_penjamin
-										, bb.no_sep AS sep
+										, bb.no_sep as sep
                 FROM (SELECT b.hbid, b.regpid
                     FROM v_pbu_class_hrid b
                     WHERE DATE(b.start_date) < DATE('$start1') AND DATE(b.exit_date) >= DATE('$start1')
@@ -38217,7 +38217,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 
 
-                    $sql = "SELECT b.reg_date, b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real, b.no_reg, d.name_formal, a.modify_date, get_name(a.modify_by) as petugas,get_name(a.discharged_by) as petugas_pulang,a.discharged_date, a.note FROM history_batal_pasien_keluar a
+                    $sql = "SELECT b.reg_date, b.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as name_real, b.no_reg, d.name_formal, a.modify_date, get_name(a.modify_by) as petugas,get_name(a.discharged_by) as petugas_pulang,a.discharged_date FROM history_batal_pasien_keluar a
                             INNER JOIN regpatient b ON b.regpid = a.regpid
                             INNER JOIN person c ON c.pid = b.pid
                             INNER JOIN department d ON d.did = b. current_dept_nr
@@ -38269,7 +38269,6 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
                                 'VCANCELON'=> date('d-m-Y H:i:s', strtotime($rs->fields['modify_date'])),
 																'VDISCHARGEDBY' => $rs->fields['petugas_pulang'],
                                 'VDISCHARGEDON'=> ($rs->fields['discharged_date']) ? date('d-m-Y H:i:s', strtotime($rs->fields['discharged_date'])) : '',
-								'VNOTE' => $rs->fields['note']
                             ));
 
                             $i++;
@@ -38756,7 +38755,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
   function sub_lap_utilitas_poliklinik($base)
   {
-    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $lantai = $this->get_var('lantai');
     $ruang = $this->get_var('ruang');
 		$is_excel = $this->get_var('is_excel', '', 'txt');
