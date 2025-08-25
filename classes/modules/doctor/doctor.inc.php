@@ -1379,7 +1379,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 
   function sub_pop_doctor_schedule($base)/*{{{*/
   {
-  	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+  	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
   	$tpl = $base->_get_tpl('pop_doctor_schedule.html');
     $d = new dateparse;
     $act = $this->get_var('act', 0);
@@ -1531,6 +1531,20 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
       $num_dsid = $base->dbGetOne($sqc);
       if($num_dsid == 0){
 				$ok = TRUE;
+				
+				// BEGIN HISTORY TRACKING for EDIT - Ambil data LAMA sebelum diupdate
+				$sql_history_select = "SELECT *, NOW() as changed_at, 'EDIT' as action_type, {$this->S['userdata']->pid} as changed_by, modify_time as valid_from, NOW()::date as valid_to FROM doctor_schedule WHERE dsid='$dsid_new'";
+				$rs_history = $base->dbquery($sql_history_select);
+				if (!$rs_history->EOF) {
+					// Insert data lama ke history
+					$sql_history_insert = "INSERT INTO doctor_schedule_history 
+						(dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid)
+						SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid
+						FROM (" . $sql_history_select . ") AS hist_data";
+					$base->dbquery($sql_history_insert);
+				}
+				// END HISTORY TRACKING
+
 
 				$ok = $base->dbQuery("INSERT INTO doctor_schedule_backup
 					SELECT nextval('doctor_schedule_backup_dsbid_seq'), {$this->S['userdata']->pid}, now(), 'edit-jadwal-dokter', *
@@ -1637,6 +1651,20 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
       }else{
 
       	$data_db = $base->dbQuery("SELECT * FROM doctor_schedule WHERE dsid = ".$dsid_new);
+
+		// BEGIN HISTORY TRACKING for DELETE - Ambil data yang akan dihapus
+        $sql_history_select = "SELECT *, NOW() as changed_at, 'DELETE' as action_type, {$this->S['userdata']->pid} as changed_by, modify_time as valid_from, NOW()::date as valid_to FROM doctor_schedule WHERE dsid='$dsid_new'";
+        $rs_history = $base->dbquery($sql_history_select);
+        if (!$rs_history->EOF) {
+                // Insert data yang dihapus ke history
+                $sql_history_insert = "INSERT INTO doctor_schedule_history 
+                    (dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid)
+                    SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid
+                    FROM (" . $sql_history_select . ") AS hist_data";
+                $base->dbquery($sql_history_insert);
+        }
+        // END HISTORY TRACKING
+
 
 				$ok = $base->dbQuery("INSERT INTO doctor_schedule_backup
 					SELECT nextval('doctor_schedule_backup_dsbid_seq'), {$this->S['userdata']->pid}, now(), 'delete-jadwal-dokter', *
@@ -1925,7 +1953,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 			// * -------- action for submit schedule ----------*//
 	  function sub_doctor_add_act_schedule($base)/*{{{*/
 		{
-			#$base->db->debug	= true;
+			//$base->db->debug	= true;
 			$pid				= $this->P['pid'];
 			$did				= $this->P['did'];
 			$bday				= $this->P['bday'];
@@ -1958,6 +1986,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 					//silent ...
 					return $this->sub_doctor_add_schedule($base);
 				}
+
 				$sql = "DELETE FROM doctor_schedule WHERE dsid='$dsid'";
 				$base->dbquery($sql);
 				return $this->sub_doctor_add_schedule($base);
@@ -2010,7 +2039,8 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 			//update
 			$base->kcfg['soft_error'] = true;
 			$rs = $base->dbquery($sql);
-			$base->kcfg['soft_error'] = false;		
+			$base->kcfg['soft_error'] = false;	
+			
 
 			 //if error ...
     	if ($rs == FALSE)
