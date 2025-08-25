@@ -7334,7 +7334,19 @@ class radiologi extends modules
         $tpl->assign('KOSONG','');
 
         $is_send_wa = '';
-        $checkbox = '';
+        $sql_wa = "SELECT COALESCE(MAX(is_send_wa),0) AS is_send_wa
+					FROM (
+						SELECT is_send_wa FROM radiologi_order_mst WHERE regpid = ".$rs->fields['regpid']."
+					) x";
+		$is_send_wa = $base->dbGetOne($sql_wa);
+
+		$checkbox = '';
+
+		$adminPids = [1];
+		// tampilkan checkbox hanya jika belum pernah dikirim, atau jika user tertentu
+		if ($is_send_wa == 0 || in_array($this->S['userdata']->pid, $adminPids)) {
+			$checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['regpid']."]'/>";
+		}
 
         if($rs->fields['statuss'] != 'f'){
           $img = "<img src=\"images/icon/data_medis.gif\" title=\"Lihat Hasil Radiologi\" alt=\"".$base->getLang('Lihat Hasil Radiologi')."\" border=\"0\" align=\"absmiddle\">";
@@ -7398,7 +7410,7 @@ class radiologi extends modules
 		$tpl->assignDynamic('row',array(
 			'VCHECKBOX'     => $checkbox_real,
       'VCOLORREAL'    => $color_real,
-      'SUDAHSENDWA' 	=> $is_send_wa,
+      'SUDAHSENDWA' 	=> ($rs->fields['is_send_wa'] != 1) ? '' : $is_send_wa,
 		'VNO' 			=> 	$no+$num,
 		'VNO_RM'    	=>	$this->get_admit_id($rs->fields['regpid']),
     'PID'       =>  $rs->fields['pid'],
