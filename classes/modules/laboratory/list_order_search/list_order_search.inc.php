@@ -406,6 +406,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	if($jpid == 1){
 		$disp_printpa = '';
 		$addSQL .= " AND b.is_pa = 't'";
+	}else{
+	   $addSQL .= " AND b.is_pa = 'f'";
 	}
 
 	$sql = "SELECT b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
@@ -2575,9 +2577,10 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
                     ORDER BY a.no_urut";
           $base->dbsetMode(ADODB_FETCH_ASSOC);
           $rs_lis = $base->db->Execute($sql_lis,array($locid));
-
+	
           if($rs_lis->EOF)
-          {
+	  {
+	
             $sql_param = "SELECT *
               FROM (SELECT a.lodid, a.locid, b.finish_date, b.finish_note, c.lpid, b.regpid AS reg_pas,
                   (CASE WHEN a.lpid_parent IS NULL THEN
@@ -2604,7 +2607,7 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
               $tpl->assign('VNOTE', $rs->fields['finish_note']);
               $tpl->assign('VNOTECLINIC', $rs->fields['order_note']);
               $tpl->assign('VDIAG', $rs->fields['diag_klinik']);
-
+	
         while (!$rs->EOF)
         {
           // Tembak Result Dari LIS
@@ -2801,8 +2804,8 @@ else{
                   $xlpnem = TRIM($lpnem[0]);
 
 
-
-
+	
+		
           $tpl->assignDynamic('row_detail', array(
             'VGROUP'        => $group,
             'VNAMA_PARAM'     => '<b>'.$xlpnem.'</b>',
@@ -2824,7 +2827,7 @@ else{
           $rs->MoveNext();
         }
         } else { // ada data dari LIS
-
+          
           while(!$rs_lis->EOF)
           {
             $output = mb_convert_encoding($rs_lis->fields['unit'], 'UTF-8', 'WINDOWS-1252');

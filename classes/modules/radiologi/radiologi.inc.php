@@ -2740,7 +2740,7 @@ class radiologi extends modules
 			// end case for tgl_selesai
 
            		//$ro = $rs->fields['romid'];
-           		//$citoz = $base->dbGetOne("SELECT is_cito FROM radiologi_order WHERE romid = ".$romid);
+           		 //$citoz = $base->dbGetOne("SELECT is_cito FROM radiologi_order WHERE romid = ".$romid);
 
 			if ($rs->fields['is_cito_1'] == 't')
 			{
@@ -7039,7 +7039,7 @@ class radiologi extends modules
 	{
 		#if($this->S['userdata']->pid=='1')$base ->db->debug = true;
 
-		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y', strtotime('-2 month')));
+		$stgl_order = $this->get_var('stanggal_order', date('d-m-Y', strtotime('-1 month')));
 		$etgl_order = $this->get_var('etanggal_order', date('d-m-Y'));
 		$rgrid = $this->get_var('rgrid');
 		$status_bill = $this->get_var('status_bill', 'x');
@@ -7127,7 +7127,7 @@ class radiologi extends modules
 
 		function sub_act_radiologi_search_order($base)/*{{{*/
 		{
-			#if($this->S['userdata']->pid == 1) $base->db->debug = true;
+			if($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$tpl = $base->_get_tpl('radiologi_list_order_search_result.html');
 
 			$is_excel = $this->get_var('is_excel');
@@ -7137,7 +7137,7 @@ class radiologi extends modules
 			$fgid = $this->get_var('fgid');
 			$doc_id = $this->get_var('doc_id');
 			$stanggal = $this->get_var('periode_tanggal', 't');
-
+			$cari = $this->get_var('Submit', '');
 			$doc_id = $this->get_var('doc_id');
 		
 			if ($is_excel == 1) 
@@ -7155,7 +7155,7 @@ class radiologi extends modules
 				$tpl->assign('STYLE.CSS', $css);
 
 				$tpl->defineDynamicBlock('XLSHIDE');
-                $tpl->assign('XLSHIDE', '');
+		                $tpl->assign('XLSHIDE', '');
 			} elseif ($is_print == 1)
 				$tpl = $base->_get_tpl('radiologi_list_order_search_result_prn.html');
 
@@ -7199,7 +7199,7 @@ class radiologi extends modules
 	  $pid = preg_replace("/\D/","",$this->get_var('pid'));
 	  $regpid = preg_replace("/\D/","",$this->get_var('nm_rm'));
 	  $regpid = $this->get_reg_id($base,$regpid);
-	  $stgl_order = $this->get_var('stanggal_order',date('d-m-Y', strtotime('-2 month')));
+	  $stgl_order = $this->get_var('stanggal_order',date('d-m-Y', strtotime('-1 month')));
 	  $etgl_order = $this->get_var('etanggal_order',date('d-m-Y'));
       $romid =@intval($this->get_var('romid'));
       $name_real =strtolower($this->get_var('name_real'));
@@ -7232,15 +7232,11 @@ class radiologi extends modules
     elseif ($fgid != '' && $fgid != 0)
       $addSQL .= " AND ins.fgid = ".$fgid;
 
-				if ($doc_id == '') {
-						$addSQL .= " AND a.tester_id = {$this->S['userdata']->pid}";	
-				} elseif($doc_id == 'all') {	
-						$addSQL .= "";
-				} else {
-						$addSQL .= " AND a.tester_id = {$doc_id}";
-				}
-
-     // if ($doc_id != '') $addSQL .= " AND a.tester_id = {$doc_id}";
+	if($doc_id == 'all' || $doc_id == '') {	
+	 	$addSQL .= "";
+	} else {
+		$addSQL .= " AND a.tester_id = {$doc_id}";
+	}
 
 		if($stanggal == 'x'){
 			$ptgl = 'a.tgl_order';	
@@ -7250,6 +7246,10 @@ class radiologi extends modules
 		if (($stgl_order != '') and ($etgl_order != '')) { 
 			$addSQL .= " AND DATE(".$ptgl.") BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";
 	  	}
+
+		if($cari == ''){
+			$addSQL = " AND 1=2";
+		}
 
 		$sql = "SELECT a.romid, a.regpid, a.tgl_order, a.tgl_selesai AS status, a.status AS statuss, c.pid, b.nama_bebas, 
 					DATE_PART('hour',a.tgl_order) || ':' || DATE_PART('minute',a.tgl_order) AS waktu, a.is_cito, d.name_real AS confirm_by,
@@ -7270,7 +7270,7 @@ class radiologi extends modules
 					JOIN radiologi_order_mst d ON (a.romid = d.romid)
 					LEFT JOIN bill_patient c ON b.bpid = c.bpid
 					WHERE  d.is_valid='t' AND d.tgl_selesai IS NOT NULL
-					--AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
+					AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
 					GROUP BY a.romid,a.rsid, c.is_closed, status_bill) bb ON a.romid = bb.romid
 				LEFT JOIN radiologi_setup rs ON (bb.rsid = rs.rsid)
 				LEFT JOIN person d ON a.confirmed_id = d.pid
@@ -7349,13 +7349,13 @@ class radiologi extends modules
 		
 		$romid=$rs->fields['romid'];
 		
-				$rs_user = $base->dbquery("SELECT e.name_real  as order
-											FROM radiologi_order d, person e 
-											WHERE d.create_id = e.pid AND
-												  d.romid = ".$rs->fields['romid']." 
-											LIMIT 1");
+		$rs_user = $base->dbquery("SELECT e.name_real  as order
+						FROM radiologi_order d, person e 
+						WHERE d.create_id = e.pid AND
+						  d.romid = ".$rs->fields['romid']." 
+					   LIMIT 1");
 				
-				$user_order = $rs_user->fields['order'];
+		$user_order = $rs_user->fields['order'];
 				
 		if($rs->fields['is_cito']=='t') $cito = '<font color="red"><b>[ CITO ]</b></font>';
 		else $cito = '';
@@ -8406,7 +8406,7 @@ class radiologi extends modules
 	'HK'			=> $base->getLang('Hubungan Kerja'),
 	
 	'NO_RADIO'		=> $base->getLang('No. Order'),
-	'VROMID'		=> $romid,
+	'VROMID'		=> $this->get_admit_key($romid),
 	'REGPIDD'		=> $regpid,
 	'Dokter Peminta'=> $base->getLang('Dokter Peminta'),
 	'Dokter Radiologi'=> $base->getLang('Dokter Yang Memeriksa'),
@@ -8659,7 +8659,7 @@ class radiologi extends modules
 	$tpl->Assign('VTGLSAMPLING',$tglsampling);
 	$tpl->Assign('vjs', $samp_date_jam_arr[0] . ':' . $samp_date_jam_arr[1]);
 				
-	$btnEsign = '<input class="btn btn-small btn-default esign-action" type="button" id="btnEsignRequest" data-esign-reff-id="'.$romid.'" data-esign-regpid="'.$regpid.'" data-esign-pid="'.$rsh->fields['pid'].'" title="E-Sign" value="E-Sign" >';
+	$btnEsign = '<input class="btn btn-small btn-default esign-action" type="button" id="btnEsignRequest" data-esign-reff-id="'.$romid.'" data-esign-regpid="'.$regpid.'" data-esign-pid="'.$rsh->fields['pid'].'" title="Dengan menekan tombol e-sign ini, Anda telah menyetujui untuk menandatangani dokumen secara autosign melalui privy." value="E-Sign" >';
 
 	$tpl->assign(array(
 		'chk_f'	=> $rsh->fields['status'] == 'f' ? 'checked' : '',
@@ -8752,6 +8752,7 @@ class radiologi extends modules
 	'hasil34'  => $hasil_echo['hasil34'],
 	'hasil35'  => $hasil_echo['hasil35'],
 	'hasil36'  => $hasil_echo['hasil36'],
+	'VDATA_ESIGN' => $rsh->fields['esign_status'].'|'.$rsh->fields['tester_id'].'|'.$rsh->fields['data_signer'],
 	));
 
 	# myTask : konfirmasi kedatangan penunjang
@@ -10148,7 +10149,8 @@ class radiologi extends modules
 				//$this->sub_radiologi_search_order_edit($base);	
 				echo "<script>
 				        //alert('Hasil Pemeriksaan Berhasil Disimpan!');
-        				location.replace('?mod=radiologi_list_order_edit&regpid=".$regpid."&romid=".$romid."&action=edit&".MYSID."');
+					window.open('print.php?mod=radiologi_result&romid=".$romid."','Window1','menubar=no,,,toolbar=no');
+					location.replace('?mod=radiologi_list_order_edit&regpid=".$regpid."&romid=".$romid."&action=edit&".MYSID."');
     				</script>";	
 			}else{
 				die("<script language='javascript'>

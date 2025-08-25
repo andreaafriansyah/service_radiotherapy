@@ -2666,7 +2666,7 @@ WHERE A.did=0";
 		function sub_patient_admit_jalan($base)/*{{{*/
 		{  	
 			//$base->db->debug = true;	
-		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				
 		$_SESSION['from']='';
 		$d = new DateParse();
@@ -2698,7 +2698,9 @@ WHERE A.did=0";
 			//$schedule = $base->dbQuery("SELECT start_hour, start_minute, end_hour, end_minute FROM doctor_schedule WHERE dsid = {$dsid} LIMIT 1");
 
 			//ifirm_bpjs
-			$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM perjanjian WHERE peid = {$peid}");
+			if ($peid !='') {
+				$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM perjanjian WHERE peid = {$peid}");
+			}
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 
 		if ($ifirm_id == $ifirm_bpjs) {
