@@ -119,7 +119,36 @@ function do_all_unfinish ()
     return false;
 }
 
-function send_wa ()
+function send_wa() {
+    let checked = $('.wa_kann:checked').map((i, el) => el.value).get();
+    if (checked.length === 0) {
+        alert('Data Send WA Belum Dipilih!!!');
+        return false;
+    }
+
+    $('.luar').show();
+    $.post('?mod=wablas_nh&cmd=send_wa_ajax', {
+        id: checked.join(','),
+        tipe: 2
+    }, null, 'json')
+    .done(function(data) {
+        if (data.status === 'success') {
+            alert('Pesan WA berhasil dikirim');
+        } else {
+            alert('Pengiriman WA gagal: ' + (data.error || 'Server error'));
+        }
+    })
+    .fail(function(xhr) {
+        alert('Terjadi kesalahan server: ' + xhr.status);
+    })
+    .always(function() {
+        $('.luar').hide();
+        window.location.reload();
+    });
+
+}
+
+function send_wa_old ()
 {
     var datas = '';
     var first = 0;

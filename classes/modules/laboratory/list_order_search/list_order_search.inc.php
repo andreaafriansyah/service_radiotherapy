@@ -508,6 +508,20 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 
 		if($rs->fields['is_finished'] == 't')
 		{
+			$sql_wa = "SELECT COALESCE(MAX(is_send_wa),0) AS is_send_wa
+					FROM (
+						SELECT is_send_wa FROM laboratory_order_chem WHERE regpid = ".$rs->fields['regpid']."
+					) x";
+			$is_send_wa = $base->dbGetOne($sql_wa);
+
+			$checkbox = '';
+
+			$adminPids = [1];
+			// tampilkan checkbox hanya jika belum pernah dikirim, atau jika user tertentu
+			if ($is_send_wa == 0 || in_array($this->S['userdata']->pid, $adminPids)) {
+				$checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['regpid']."]'/>";
+			}
+
 			//$img = "<img src=\"images/icon/note.gif\" alt=\"Lihat Hasil Lab\" width=\"15\" height=\"15\" border=\"0\" align=\"absmiddle\">";
 			$img='<span>PRINT</span>';
 			$none='';
@@ -516,7 +530,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 			if($jmlresult == 0 || $this->S['userdata']->pid == 1)
 			{
 				 $status = "Sudah Diisi" ;
-				 $checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['locid']."_".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['locid']."]'/>";
+				 //$checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['locid']."_".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['locid']."]'/>";
 			}
 			else
 			{
@@ -580,7 +594,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 		'VCLASS' => $vclass,
 		'VCHECKBOX'             => $checkbox_real,
     'VCOLORREAL'    => $color_real,
-    'SUDAHSENDWA' => $is_send_wa,
+    'SUDAHSENDWA' => ($rs->fields['is_send_wa'] != 1) ? '' : $is_send_wa,
 		'VNO' => $no+$num,
 		'VNO_RM'		=>($rs->fields['pid'] == 0)?'Px Bebas':$this->get_medical_record_id($rs->fields['pid']),
 		'VREGPID' =>$rs->fields['regpid'],
