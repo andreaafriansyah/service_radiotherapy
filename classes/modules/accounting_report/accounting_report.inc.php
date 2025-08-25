@@ -17033,7 +17033,7 @@ $sql    = "SELECT * FROM (
 				COALESCE(NULLIF(e.nama_bebas, ''), g.name_real) AS patientname, c.description AS description_header,
 				ba.coacode AS chart_of_account_code, ba.coaname AS chart_of_account_name, e.kode_reg AS registration_type, d.hdrname AS type_layanan,
 				y.item_group_name AS grup_su, (CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE 'Asuransi' END) AS guarantor_type,
-				h.name_formal AS service_unit_regis, z.title AS title_dokter
+				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
 			FROM gl_transdetail b
 			LEFT JOIN bill_patient_row a ON b.bprid = a.bprid
 			INNER JOIN gl_coa ba ON b.coaid = ba.coaid AND ba.coatid = 4 AND ba.coacode < '500000000' 
@@ -17043,6 +17043,8 @@ $sql    = "SELECT * FROM (
 			LEFT JOIN insurance_firm f ON e.ifirm_id = f.ifirm_id
 			LEFT JOIN person g ON e.pid = g.pid
 			LEFT JOIN department h ON e.current_dept_nr = h.did
+			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
+			LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
 			LEFT JOIN LATERAL (
 				SELECT (CASE 
 					WHEN a.bphid = 2 THEN (
@@ -17148,9 +17150,13 @@ $sql    = "SELECT * FROM (
                                 '' AS patientname, '' AS description_header,
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type, '' AS type_layanan,
                                 '' AS grup_su, '' AS guarantor_type,
-                                '' AS service_unit_regis, '' AS title_dokter
-			FROM gl_trans a,gl_transdetail b,gl_coa c
-			WHERE a.gltid=b.gltid AND b.coaid=c.coaid AND c.coatid=4 AND c.coacode < '500000000' AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
+                                '' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
+			FROM gl_trans a
+			INNER JOIN gl_transdetail b ON a.gltid = b.gltid
+			INNER JOIN gl_coa c ON b.coaid = c.coaid
+			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
+                        LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
+			WHERE c.coatid=4 AND c.coacode < '500000000' AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
 			AND a.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date) as x
 			ORDER BY x.journal_id";
 
@@ -17293,7 +17299,7 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 						$amo = 0;
 						$pl = 0;
 
-						$debit_pl = 0;
+					$debit_pl = 0;
 						$$credit_plcredit_pl = 0;
 						while (!$rs->EOF)
 						{
@@ -17324,8 +17330,8 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 						    $openingbal = 0;
 						    for ($n=0; $n < $mymonth; $n++)
 						    {
-						      if ($n==0)
-						      {
+						      if ($n==0){
+						      
 						        $closingbal = $rs->fields['openingbal'];
 						      }
 						      else
