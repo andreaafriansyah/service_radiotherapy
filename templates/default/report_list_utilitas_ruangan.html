@@ -20,6 +20,28 @@
 	.select2-results {
 		font-size: 80%;
 	}
+
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
 </style>
 <script type="text/javascript">
 	$(document).ready(function () {
@@ -31,12 +53,38 @@
 		});
         
 	});
+
+  $(document).ready(function(){
+      $("#legend-toggle").click(function(){
+          $("#legend").slideToggle();
+      });  
+  });
     
 </script>
+
+<div id="legend">
+    <div class="legend-container">
+        <table style="background: #C9E4C5;" width="100%" class="typ2 sml">
+          <tbody>
+            <tr>
+              <td colspan="2"><i class="fa fa-bookmark" style="color: #256597;"></i> <label>Waktu Avalaible: Jumlah hari dipilih * 13</label></td>
+            </tr>
+            <tr>
+              <td><i class="fa fa-bookmark" style="color: #256597;"></i> <label>Utilisasi Terjadwal: Waktu pemakaian/Waktu Avalaible * 100</label></td>
+              <td><i class="fa fa-bookmark" style="color: #256597;"></i> <label>Utilisasi Aktual: Waktu Start And Stop/Waktu Avalaible * 100</label></td>
+            </tr>
+          </tbody>
+        </table>
+    </div>
+</div>
+
 <div class="general-container">
 
 <form method="get" action="" name="frm2" class="forms">
-  <header>{JUDUL}</header>
+  <header>
+    {JUDUL}
+    <a class="btnx" id="legend-toggle"><i class="fas fa-info-circle"></i> Keterangan</a>
+  </header>
   <input type="hidden" name="mod" value="report_pop" />
   <input type="hidden" name="cmd" value="lap_utilitas_ruangan" />
   <div class="padding-10 form-bg">
