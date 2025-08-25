@@ -1379,7 +1379,7 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 
   function sub_pop_doctor_schedule($base)/*{{{*/
   {
-  	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+  	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
   	$tpl = $base->_get_tpl('pop_doctor_schedule.html');
     $d = new dateparse;
     $act = $this->get_var('act', 0);
@@ -1407,8 +1407,6 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
     if(!$is_vip) $is_vip = 'f';
 
     if($act == 0) {  	
-		echo 'act0';
-		//die();
     	$rnd = rand(1,10000);
     	$onclick = " onChange=\"window.location.replace('?mod=pop_schedule_doctor&rnd={$rnd}&did='+ this.options[this.selectedIndex].value +'&vdsid=' + frm1.vdsid.value + '&".MYSID."');message('Please Wait...');\"";
 
@@ -1493,8 +1491,6 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
       ));
 			$this->tpl = $tpl;
     }elseif($act == 1) {
-		echo 'act1';
-		//die();
     	$rec = $this->P;
 
 			$rec['daily_room'] = $this->get_var('room');
@@ -1645,8 +1641,6 @@ $cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" i
 				die('<script language="javascript">alert(\''.$base->getLang('Jadwal Dokter sudah ada').' !\');window.location.replace(\'?mod=pop_schedule_doctor&dsid='.$dsid_new.'\');</script>');
 			}
     }elseif($act == 2) {
-		echo 'act2';
-		//die();
   		//cek apakah pada jadwal tersebut sudah ada pasien perjanjian atau belum. 
       //(munculkan informasi apabila ada pasien yang sudah melakukan perjanjian).
       //request mang akims
