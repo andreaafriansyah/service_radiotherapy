@@ -736,7 +736,13 @@
 
       $_JWT = create_token();
 
-      $ifirm = $base->dbGetone("SELECT ifirm_id FROM regpatient where regpid = '".$regpid."'");
+      $data_regis = $base->dbQuery("SELECT is_inpatient, current_dept_nr, ifirm_id, b.dept_code, c.sep 
+	      			FROM regpatient a 
+				JOIN department b ON a.current_dept_nr = b.did 
+				LEFT JOIN verifikasi_bpjs c ON a.regpid = c.regpid
+				WHERE regpid = $regpid");
+      
+      $ifirm = $data_regis->fields['ifirm_id'];
 
       if($ifirm!='')
       {
@@ -746,12 +752,10 @@
       {
         $penjamin = 0;
       }
-
-      $data_regis = $base->dbQuery("SELECT is_inpatient, current_dept_nr FROM regpatient WHERE regpid = $regpid");
+ 
       $dept = $data_regis->fields['current_dept_nr'];
       $inpatient = $data_regis->fields['is_inpatient'];
-
-			$dept_code = $base->dbGetOne("SELECT dept_code FROM department WHERE did = ".$dept);
+      $dept_code = $data_regis->fields['dept_code'];
       $disp_status_refraksi = $dept_code == 'mata' ? '' : 'none';
 
       # combo box dokter untuk SOAP rawat inap
@@ -768,8 +772,9 @@
 
       if ( $konsul_id > 0 )
       {
-        $dokter_ref = $base->dbGetOne("SELECT get_name(doctor_reg) FROM konsul_dokter WHERE kdid = $konsul_id");
-        $konsul_notes = $base->dbGetOne("SELECT konsul_note FROM konsul_dokter WHERE kdid = $konsul_id");
+	$data_konsul = $base->dbQuery("SELECT b.name_real, konsul_note FROM konsul_dokter a JOIN person b ON a.doctor_reg = b.pid WHERE kdid = $konsul_id");
+        $dokter_ref = $data_konsul->fields['name_real'];
+        $konsul_notes = $data_konsul->fields['konsul_note'];
       }
 
       $doc_dept = 0;
@@ -896,9 +901,9 @@
       }
 
       $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs' ");
-      $sep = $base->dbGetOne("SELECT sep FROM regpatient a JOIN verifikasi_bpjs b ON a.regpid = b.regpid WHERE a.regpid =".$regpid);
+      $sep = $data_regis->fields['sep'];
 
-      if($ifirm == $ifirm_bpjs && $this->S['userdata']->pid == 1){
+      if($ifirm == $ifirm_bpjs){
         $disp_bpjs = '';
       }else{
         $disp_bpjs = 'none';
