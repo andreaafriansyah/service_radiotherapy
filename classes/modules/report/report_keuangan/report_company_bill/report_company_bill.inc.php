@@ -23943,7 +23943,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                 $rs_other = $base->dbQuery($sql_other);
 
                 /* AMBIL COA DISKON DARI CONTROL PANEL BY REZON 19 OKT 2020 */
-                $sql_diskon = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','601020104','499010105','499020105') ORDER BY coacode";
+                $sql_diskon = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','601020104','499010105','499020105','201020202') ORDER BY coacode";
 
                 $sql_admin = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN('802010102','802010301') ORDER BY coacode";
 
