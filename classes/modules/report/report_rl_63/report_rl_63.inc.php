@@ -3397,23 +3397,175 @@ class Report_rl_63 extends Modules
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
 
+    $tpl->defineDynamicBlock('row');
+
     for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      $sel = '';
+      if($i == $ynow){
+        $sel = 'selected';
+      }
+      $ryear .= '<option value="'.$i.'" '.$sel.'> '.$i.' </option>';
     }
 
     $ryear .= "</select>";
     $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
     foreach ($months as $index => $month) {
-        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+      $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
     }
     $rmonth .= "</select>";
 
+    $kategoriMaster = [
+      '1' => 'Membayar Sendiri',
+      '2' => 'Asuransi',
+      '2.1' => 'Asuransi JKN (BPJS Kesehatan)',
+      '2.2' => 'Asuransi Pemerintah Daerah (Jamkesda)',
+      '2.3' => 'Asuransi Pemerintah Lainnya',
+      '2.4' => 'Asuransi Swasta',
+      '3' => 'Keringanan (Cost Sharing)',
+      '4' => 'Gratis',
+      '4.1' => 'Kartu Sehat',
+      '4.2' => 'Keterangan Tidak Mampu',
+      '4.3' => 'Lain-lain'
+    ];
+
+    $dataAsuransi = [];
+    foreach ($kategoriMaster as $kode => $label) {
+      $dataAsuransi[$kode] = [
+        'kode' => $kode,
+        'label' => $label,
+        'hit1' => 0,
+        'hit2' => 0,
+        'hit3' => 0,
+        'hit4' => 0,
+        'hit5' => 0,
+        'hit6' => 0,
+      ];
+    }
+
+    $mapKategori = [
+      'Umum' => '1',
+      'BPJS' => '2.1',
+      'Asuransi' => '2.4'
+    ];
+
+    $resultAging = $base->dbQuery("
+      SELECT 
+          CASE 
+              WHEN aa.ifirm_id IS NULL OR aa.ifirm_id = 0 THEN 'Umum'
+              WHEN dd.ifirm_id = 13810 THEN 'BPJS'
+              ELSE 'Asuransi'
+          END AS kategori_asuransi,
+          sum(CASE WHEN aa.current_dept_nr = 5 THEN 1 ELSE 0 END) as pri_jpk,
+          sum(CASE WHEN aa.current_dept_nr = 5 THEN date(aa.discharge_date) - date(aa.reg_date) ELSE 0 END) as pri_jld,
+          sum(CASE WHEN aa.current_dept_nr NOT IN (5,15,16,57) OR aa.pid != 0 THEN 1 ELSE 0 END) as jprj,
+          sum(CASE WHEN aa.current_dept_nr = 15 THEN 1 ELSE 0 END) as jprjl,
+          sum(CASE WHEN aa.current_dept_nr = 16 THEN 1 ELSE 0 END) as jprjr,
+          sum(0) as jprjll
+      FROM regpatient aa
+          LEFT JOIN person bb ON aa.pid = bb.pid
+          LEFT JOIN bill_patient cc ON cc.regpid = aa.regpid
+          LEFT JOIN insurance_firm dd ON aa.ifirm_id = dd.ifirm_id
+      WHERE cc.is_closed = 't'
+          AND date_part('Y', aa.reg_date) = {$ynow}
+      GROUP BY 
+          CASE 
+              WHEN aa.ifirm_id IS NULL OR aa.ifirm_id = 0 THEN 'Umum'
+              WHEN dd.ifirm_id = 13810 THEN 'BPJS'
+              ELSE 'Asuransi'
+          END
+    ");
+
+    while (!$resultAging->EOF) {
+      $row = $resultAging->fields;
+      $key = isset($mapKategori[$row['kategori_asuransi']]) ? $mapKategori[$row['kategori_asuransi']] : '2.4';
+
+      $dataAsuransi[$key]['hit1'] += (int)$row['pri_jpk'];
+      $dataAsuransi[$key]['hit2'] += (int)$row['pri_jld'];
+      $dataAsuransi[$key]['hit3'] += (int)$row['jprj'];
+      $dataAsuransi[$key]['hit4'] += (int)$row['jprjl'];
+      $dataAsuransi[$key]['hit5'] += (int)$row['jprjr'];
+      $dataAsuransi[$key]['hit6'] += (int)$row['jprjll'];
+
+      $resultAging->MoveNext();
+    }
+
+    $groupings = [
+      '2' => ['2.1', '2.2', '2.3', '2.4'],
+      '4' => ['4.1', '4.2', '4.3']
+    ];
+
+    foreach ($groupings as $parent => $children) {
+      foreach ($children as $child) {
+          for ($i = 1; $i <= 6; $i++) {
+            $dataAsuransi[$parent]["hit{$i}"] += $dataAsuransi[$child]["hit{$i}"];
+          }
+      }
+    }
+
+    $htmlRows = '';
+    foreach ($kategoriMaster as $kode => $label) {
+        $data = $dataAsuransi[$kode];
+        $rowTag = in_array($kode, ['2', '3', '4']) ? 'th' : 'td';
+        $class = in_array($kode, ['2', '4']) ? ' class="bg-color-bluelight"' : '';
+        $htmlRows .= "<tr>";
+        $htmlRows .= "<{$rowTag}{$class}>{$kode}</{$rowTag}>";
+        $htmlRows .= "<{$rowTag}{$class}>{$label}</{$rowTag}>";
+        for ($i = 1; $i <= 6; $i++) {
+            $val = $data["hit{$i}"];
+            $cellClass = in_array($i, [3]) || in_array($kode, ['2', '4']) ? ' class="bg-color-bluelight"' : '';
+            $htmlRows .= "<td{$cellClass}>{$val}</td>";
+        }
+        $htmlRows .= "</tr>";
+    }
+
+    $totalHits = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0, 6 => 0];
+
+    foreach (['1', '2', '3', '4'] as $kode) {
+    for ($i = 1; $i <= 6; $i++) {
+        $totalHits[$i] += $dataAsuransi[$kode]["hit{$i}"];
+      }
+    }
 
     $tpl->assign(array(
+      'VISI' => $htmlRows,
+      'KODE_RS' => $base->getLang('Kode RS'),
+      'NAMA_RS' => $base->getLang('Nama RS'),
+      'TAHUN' => $base->getLang('Tahun'),
+      'NO' => $base->getLang('No'),
+      'CARA_BAYAR' => $base->getLang(' Cara Bayar'),
+      'PASIEN_RAWAT_INAP' => $base->getLang('Pasien Rawat Inap'),
+      'JML_PAS_RAJAL' => $base->getLang('Jumlah Pasien Rawat jalan'),
+      'JML_PAS_KELUAR' => $base->getLang('Jumlah Pasien keluar'),
+      'JML_LAMA_DORAWAT' => $base->getLang('Jumlah Lama Rawat'),
+      'LABORATORIUM' => $base->getLang('Laboratorium'),
+      'RADIOLOGI' => $base->getLang('Radiologi'),
+      'LAIN_LAIN' => $base->getLang('Lain-lain'),
+      'MEMBAYAR' => $base->getLang('Membayar'),
+      'PENUH' => $base->getLang('Penuh'),
+      'KERINGANAN' => $base->getLang('Keringanan'),
+      'ASURANSI' => $base->getLang('Asuransi'),
+      'ASKES' => $base->getLang('Askes'),
+      'ASURANSI_LAIN' => $base->getLang('Asuransi Lain'),
+      'JAMKESMAS' => $base->getLang('Jamkesmas/Jamkesda'),
+      'KONTRAK' => $base->getLang('Kontrak'),
+      'GRATIS' => $base->getLang('Gratis'),
+      'KARTU_SEHAT' => $base->getLang('Kartu Sehat'),
+      'KETERANGAN_TIDAK_MAMPU' => $base->getLang('Keterangan Tidak Mampu'),
+      'LAIN_LAIN' => $base->getLang('Lain-lain'),
+      'TOTAL' => $base->getLang('Total'),
+      'TOTAL_1' => $totalHits[1],
+      'TOTAL_2' => $totalHits[2],
+      'TOTAL_3' => $totalHits[3],
+      'TOTAL_4' => $totalHits[4],
+      'TOTAL_5' => $totalHits[5],
+      'TOTAL_6' => $totalHits[6],
+      'CARI' => $base->getLang('Cari'),
       'VMONTH' => $rmonth,
       'VTAHUN' => $ynow,
       'VCB_YEAR' => $ryear,
+      'SID' => MYSID,
     ));
+    
     $this->tpl = $tpl;
   }
 
