@@ -1,0 +1,55 @@
+<!-- start rl_63_rekapitulasi_kegiatan_pelayanan_laboratorium -->
+<header>
+    Formulir RL 3.8 REKAPITULASI KEGIATAN PELAYANAN LABORATORIUM
+    <br>
+    Periode : {MONTH} {YEAR}
+</header>
+<table width="100%" class="typ1 strp table table-border">
+	<thead>
+		<tr>
+			<th rowspan="2">No.</th>
+			<th rowspan="2">Pemeriksaan</th>
+			<th colspan="2">Jumlah Pemeriksaan</th>
+			<th colspan="2">Nilai Rata-Rata Pemeriksaan</th>
+		</tr>
+		<tr>
+			<th>Laki-laki</th>
+			<th>Perempuan</th>
+			<th>Laki-laki</th>
+			<th>Perempuan</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: studi -->
+		<tr style="font-weight: 600;" class="bg-color-bluelight">
+			<td>{S_NO}</td>
+			<td>{S_NAME}</td>
+			<td>{S_SUM_L}</td>
+			<td>{S_SUM_P}</td>
+			<td class="black-cell"></td>
+			<td class="black-cell"></td>
+		  </tr>
+		<!-- BEGIN DYNAMIC BLOCK: header -->
+		<tr style="font-weight: 600;">
+			<td>{H_NO}</td>
+			<td>{H_NAME}</td>
+			<td class="{H_CLASS_SUM}">{H_SUM_L}</td>
+			<td class="{H_CLASS_SUM}">{H_SUM_P}</td>
+			<td class="{H_CLASS_AVG}">{H_AVG_L}</td>
+			<td class="{H_CLASS_AVG}">{H_AVG_P}</td>
+		  </tr>
+		<!-- BEGIN DYNAMIC BLOCK: child -->
+		<tr>
+			<td>{H_NO}.{C_NO}</td>
+			<td>{C_NAME}</td>
+			<td class="{C_CLASS_SUM}">{C_SUM_L}</td>
+			<td class="{C_CLASS_SUM}">{C_SUM_P}</td>
+			<td class="{C_CLASS_AVG}">{C_AVG_L}</td>
+			<td class="{C_CLASS_AVG}">{C_AVG_P}</td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: child -->  
+		<!-- END DYNAMIC BLOCK: header -->
+		<!-- END DYNAMIC BLOCK: studi -->
+	</tbody>
+</table>
+<!-- end rl_63_rekapitulasi_kegiatan_pelayanan_laboratorium  -->

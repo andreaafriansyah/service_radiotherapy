@@ -3954,6 +3954,7 @@ WHERE A.did=0";
             $rdid = "";
             $ref_ind_per = "";
             $ref_int_dr = $this->get_var('rujuk_id', $this->get_var('rujukan_doctor_id'));
+			$diterima_kembali = null;
         }elseif($rujukan == '2'){  //dr dari luar
             $ref_dr = "Dari Luar";
             $ref_name = $this->P['nama_luar'];
@@ -3961,6 +3962,7 @@ WHERE A.did=0";
             $rdid = $this->P['id_luar'];
             $ref_ind_per = $this->P['individu_perujuk'];
             $ref_int_dr = "";
+			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
         }elseif($rujukan == '3'){   //keinginan sendiri
             $ref_dr = "Keinginan Sendiri";
             $ref_name = "";
@@ -3968,6 +3970,7 @@ WHERE A.did=0";
             $rdid = "";
             $ref_int_dr = "";
             $ref_ind_per = "";
+			$diterima_kembali = null;
         }elseif($rujukan == '4'){   //keinginan sendiri
             $ref_dr = "Faskes BPJS";
             $ref_name = "";
@@ -3975,6 +3978,7 @@ WHERE A.did=0";
             $rdid = "";
             $ref_int_dr = "";
             $ref_ind_per = "";
+			$diterima_kembali = null;
         }
 
         if ($this->P['regpid'] != '') //edit
@@ -4082,6 +4086,7 @@ WHERE A.did=0";
         $record['referrer_name'] = $ref_name;
         $record['referrer_address'] = $ref_addr;
         $record['referrer_internal_dr'] = $ref_int_dr;
+        $record['diterima_kembali'] = $diterima_kembali;
         $record['referrer_individu_perujuk'] = $ref_ind_per;
         $record['reg_procedure'] = $this->P['pros_msk'];
         if($this->P['pros_msk'] == 'Unit darurat' || $this->P['pros_msk'] == 'Unit Rawat Jalan') $record['referral_registration'] = $this->P['rujukan_regpid'];
@@ -4962,6 +4967,41 @@ WHERE A.did=0";
                                 $temp_urutan++;
                         }
                 }
+            //E: mobile_jknv2_new
+	
+        	if($rujukan == '1'){//dr dari dalam        
+            		$ref_dr = "Dalam R.S.";
+            		$ref_name = "";
+            		$ref_ind_per = "";
+            		$ref_addr = "";
+            		$rdid = NULL;
+            		$ref_int_dr = $this->get_var('rujuk_id');
+					$diterima_kembali = null;
+        	}elseif($rujukan == '2'){  //dr dari luar
+            		$ref_dr = "Dari Luar";
+            		$ref_name = $this->get_var('nama_luar');
+            		$ref_ind_per = $this->get_var('individu_perujuk');
+            		$ref_addr = $this->get_var('alm_luar');
+            		$rdid = $this->get_var('id_luar');
+            		$ref_int_dr = "";
+					$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
+        	}elseif($rujukan == '3'){   //keinginan sendiri
+            		$ref_dr = "Keinginan Sendiri";
+            		$ref_name = "";
+            		$ref_ind_per = "";
+            		$ref_addr = "";
+            		$rdid = NULL;
+            		$ref_int_dr = "";
+					$diterima_kembali = null;
+        	}elseif($rujukan == '4'){   //bpjs
+            		$ref_dr = "Faskes BPJS";
+            		$ref_name = "";
+            		$ref_ind_per = "";
+            		$ref_addr = "";
+            		$rdid = NULL;
+            		$ref_int_dr = "";
+					$diterima_kembali = null;
+        	}
 
 	}*/
 
@@ -5003,6 +5043,55 @@ WHERE A.did=0";
 				$record['asal_booking']   = $asal_booking;	
 			} 
 			// end : pasien perjanjian		
+        if ($dsid != '')
+        {
+          $record['dsid'] = $dsid;
+        }
+        $record['referrer_name'] = $ref_name;
+        $record['referrer_individu_perujuk'] = $ref_ind_per;
+        $record['referrer_address'] = $ref_addr;
+        if($ref_int_dr != '') $record['referrer_internal_dr'] = $ref_int_dr;
+        $record['diterima_kembali'] = $diterima_kembali;
+        $record['reg_procedure'] = $this->P['pros_msk'];
+        $record['referrer_dr'] = $ref_dr;
+        $record['rdid'] = $rdid;        
+        $record['current_dept_nr'] = $this->get_var('ddid');
+        $record['modify_id']   = $_SESSION['userdata']->pid;
+        $record['modify_time'] = "'".$base->db->dbtimestamp(time())."'";
+        $record['referrer_diagnosis'] = $this->P['diag'];
+        $record['referrer_recom_therapy'] = $this->P['terapi'];
+        $record['referrer_notes'] = $this->P['catatan'];
+        $record['financial_class_nr'] = $this->P['pay'];
+        $record['insurance_class_nr'] = $this->P['asuransi'];
+        $record['ifirm_id'] = (!empty($this->P['ifirm_id']))?(int) $this->P['ifirm_id'] : 'null';
+		$record['rpid'] = $this->get_var('rpid');
+		
+		// promo
+		$record['plid'] = ($this->get_var('promo_plid') > 0) ? $this->get_var('promo_plid') : NULL;
+		$record['pmid'] = ($this->get_var('pmid') > 0) ? $this->get_var('pmid') : NULL;
+		// END - PROMO
+		
+		/* start : jika bukan On Call Doctor Patient */	
+		if($this->get_var('is_phone_call')!='t') /*{{{*/
+		{
+			$nd = getdate();
+			$now = mktime($nd['hours'],$nd['minutes'],$nd['seconds'],$nd['mon'],$nd['mday'],$nd['year']);
+			$wkt_periksa = explode(':',$this->get_var('waktu_periksa'));
+			// $wkt_periksa = mktime($wkt_periksa[0],$wkt_periksa[1],0,$nd['mon'],$nd['mday'],$nd['year']);						
+		}/*}}}*/ 
+		/* end : jika bukan On Call Doctor Patient */
+
+    /*
+		$lock_sql = "SELECT * FROM regpatient_sequence WHERE doc_id = $mydoctor_id AND dsid = $dsid AND is_perjanjian IN ('f','t') AND DATE(reg_date_orig) = DATE(NOW()) FOR UPDATE";
+        $base->dbQuery($lock_sql);
+    */
+
+    // s: lock
+    $lock_sql = "SELECT * FROM global_setup WHERE setup_name = 'registration_sequence' FOR UPDATE";
+    $base->dbQuery($lock_sql);
+    // e: lock
+
+    $urutan = $base->dbGetOne("SELECT COALESCE(MAX(urutan) , 0)  FROM regpatient_sequence WHERE doc_id = ".$mydoctor_id." AND dsid = ".$dsid." AND did = ".$did." AND DATE(reg_date) = DATE(NOW())");
 
 
 			
@@ -11255,6 +11344,10 @@ WHERE A.did=0";
 			case 'permintaan_sendiri' :
 				$sel_permintaan_sendiri = 'selected';
 				break;
+
+			case 'rujuk_dikembalikan' :
+				$sel_dikembalikan = 'selected';
+				break;
 			
 			default:
 				$sel_kosong = 'selected';
@@ -11528,7 +11621,7 @@ WHERE A.did=0";
 
 
 				// S: RUJUK RASA PENDAFTARAN ADOPSI RS MATA YAP 02-08-2016
-				if($this->P['reg_status']=='rujuk'){
+				if($this->P['reg_status']=='rujuk' || $this->P['reg_status']=='rujuk_dikembalikan'){
 					$cekplid = $this->get_var('plid');
 					$nama_luar = $this->get_var('nama_luar');
 					$telp_luar = $this->get_var('telp_luar');
@@ -11833,6 +11926,7 @@ WHERE A.did=0";
 				<option value="permintaan_sendiri" '.$sel_permintaan_sendiri.'>'.$base->getlang('Atas Permintaan Sendiri').'</option>
 				<option value="tidak_tahu" '.$sel_tidak_tahu.'>'.$base->getlang('Tidak Tahu').'</option>
 				<option value="melarikan_diri" '.$sel_melarikan.'>'.$base->getlang('Melarikan diri').'</option>
+				<option value="rujuk_dikembalikan" '.$sel_dikembalikan.'>'.$base->getlang('Dikembalikan').'</option>
 			</select>';
 
 			//VCLAIM 2.0 >> tambah option : Atas Persetujuan Dokter
@@ -11852,6 +11946,7 @@ WHERE A.did=0";
 				<option value="tidak_tahu" '.$sel_tidak_tahu.'>'.$base->getlang('Tidak Tahu').'</option>
 				<option value="inpatient" '.$sel_inpatient.'>'.$base->getlang('Rawat Inap').'</option>
 				<option value="melarikan_diri" '.$sel_melarikan.'>'.$base->getlang('Melarikan diri').'</option>
+				<option value="rujuk_dikembalikan" '.$sel_dikembalikan.'>'.$base->getlang('Dikembalikan').'</option>
 			</select>';
 
 
@@ -41985,6 +42080,22 @@ $tpl->assign(array(
 
 		$this->tpl = $tpl;
 	}
+
+	function sub_get_rujukan_data($base)
+	{
+		$base->dbsetMode(ADODB_FETCH_ASSOC);
+		$regpid = $this->get_var('regpid', 0, 'int');
+
+		$sql = "SELECT referrer_dr, referrer_internal_dr, referrer_name, rdid, id_perujuk_luar
+				FROM regpatient WHERE regpid = $regpid";
+		$data = $base->db->getAll($sql);
+
+		die(json_encode(array(
+			'success' => true,
+			'data' => $data[0],
+		)));
+	}
+//}
 
 	//S: Erwin - Golive Sentra Medika
 	function sub_edit_data_pasien_only_mergeRm($base){

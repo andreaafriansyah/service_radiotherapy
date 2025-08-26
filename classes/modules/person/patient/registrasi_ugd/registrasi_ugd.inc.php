@@ -385,7 +385,9 @@ class Registrasi_UGD extends Patient
         return;
       }
 
-		$rujukan = $this->get_var('rujukan',3);
+				$rujukan = $this->get_var('rujukan',3);
+				
+		$diterima_kembali = null;
 		if($rujukan == '1')//dr dari dalam
 		{
 			$ref_dr = "Dalam R.S.";
@@ -393,6 +395,7 @@ class Registrasi_UGD extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
+			$diterima_kembali = null;
 		}
 		elseif($rujukan == '2')  //dr dari luar
 		{
@@ -401,6 +404,7 @@ class Registrasi_UGD extends Patient
 			$ref_addr = $this->get_var('alm_luar');
 			$rdid = $this->get_var('id_luar');
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
+			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
 		}
 		elseif($rujukan == '3')	//keinginan sendiri
 		{
@@ -409,6 +413,15 @@ class Registrasi_UGD extends Patient
 			$ref_addr = "";
 			$rdid = NULL;
 			$ref_int_dr = @intval($this->get_var('rujuk_id'));
+			$diterima_kembali = null;
+		}elseif($rujukan == '4'){   //bpjs
+			$ref_dr = "Faskes BPJS";
+			$ref_name = "";
+			$ref_ind_per = "";
+			$ref_addr = "";
+			$rdid = NULL;
+			$ref_int_dr = "";
+			$diterima_kembali = null;
 		}
 		//echo 'RUJUKAN'.$rujukan.'HUHUY'.$ref_int_dr;
 		$ref_notes = $this->get_var('catatan');
@@ -449,6 +462,7 @@ class Registrasi_UGD extends Patient
 		$record_reg['referrer_dr'] = $ref_dr;
 		$record_reg['referrer_name'] = $ref_name;
 		$record_reg['referrer_address'] = $ref_addr;
+		$record_reg['diterima_kembali'] = $diterima_kembali;
 		$record_reg['surat_rujukan'] = $this->get_var('surat_rujuk','f');
 		$record_reg['rdid'] = $rdid;
 		$record_reg['referrer_internal_dr'] = $ref_int_dr;
@@ -904,21 +918,35 @@ class Registrasi_UGD extends Patient
           a.reg_type, a.regpid, a.a_counter, a.v_counter, a.no_reg, COALESCE(c.dead_time, a.dead_time) AS dead_time,
           get_doctor_name(a.doctor_id) AS dokter, COALESCE(c.keadaan_keluar, a.keadaan_keluar) AS keadaan_keluar,
           COALESCE(c.is_discharged, a.is_discharged) AS is_discharged, COALESCE(c.discharge_by, a.discharge_by) AS discharge_by,
-          COALESCE(c.js_kematian, a.js_kematian) AS js_kematian
+          COALESCE(c.js_kematian, a.js_kematian) AS js_kematian,c.patient_luka
         FROM regpatient a
         JOIN person b ON b.pid = a.pid
         LEFT JOIN igd_notes c ON a.regpid = c.regpid
         WHERE a.regpid = ".$regpid;
     $rs = $base->dbQuery($sql);
     
-    $sql = "SELECT * FROM (
-          SELECT '".$base->getLang('Kecelakaan')."'   AS desc, 1 AS reg_reason UNION
-          SELECT '".$base->getLang('Kecelakaan Kerja')."'   AS desc, 2 AS reg_reason UNION
-          SELECT '".$base->getLang('Perkelahian')."' AS desc, 3 AS reg_reason UNION
-          SELECT '".$base->getLang('Keracunan')."' AS desc, 4 AS reg_reason UNION
-          --SELECT '".$base->getLang('Melahirkan')."'    AS desc, 5 AS reg_reason UNION
-          SELECT '".$base->getLang('Sakit')."'    AS desc, 6 AS reg_reason
-        ) x ORDER BY reg_reason";
+    // $sql = "SELECT * FROM (
+    //       SELECT '".$base->getLang('Kecelakaan')."'   AS desc, 1 AS reg_reason UNION
+    //       SELECT '".$base->getLang('Kecelakaan Kerja')."'   AS desc, 2 AS reg_reason UNION
+    //       SELECT '".$base->getLang('Perkelahian')."' AS desc, 3 AS reg_reason UNION
+    //       SELECT '".$base->getLang('Keracunan')."' AS desc, 4 AS reg_reason UNION
+    //       --SELECT '".$base->getLang('Melahirkan')."'    AS desc, 5 AS reg_reason UNION
+    //       SELECT '".$base->getLang('Sakit')."'    AS desc, 6 AS reg_reason
+    //     ) x ORDER BY reg_reason";
+    $sql = "SELECT $base->getLang('Kecelakaan lalu lintas darat')  AS desc, 7 AS reg_reason UNION
+            SELECT $base->getLang('Kecelakaan lalu lintas perairan')  AS desc, 8 AS reg_reason UNION
+            SELECT $base->getLang('Kecelakaan lalu lintas udara')  AS desc, 9 AS reg_reason UNION
+            SELECT $base->getLang('Bedah lainnya (non kecelakaan)')  AS desc, 10 AS reg_reason UNION
+            SELECT $base->getLang('Kekerasan terhadap Perempuan (≥18 tahun)')  AS desc, 11 AS reg_reason UNION
+            SELECT $base->getLang('Kekerasan terhadap Anak (<18 tahun)')  AS desc, 12 AS reg_reason UNION
+            SELECT $base->getLang('Kekerasan lainnya')  AS desc, 13 AS reg_reason UNION
+            SELECT $base->getLang('Non bedah lainnya')  AS desc, 14 AS reg_reason UNION
+            SELECT $base->getLang('Kebidanan')  AS desc, 15 AS reg_reason UNION
+            SELECT $base->getLang('Psikiatrik')  AS desc, 16 AS reg_reason UNION
+            SELECT $base->getLang('Bayi')  AS desc, 17 AS reg_reason UNION
+            SELECT $base->getLang('Anak')  AS desc, 18 AS reg_reason UNION
+            SELECT $base->getLang('Geriatri')  AS desc, 19 AS reg_reason
+            ";
     $rr = $base->dbQuery($sql);
     $reg_reason = $rr->GetMenu2('reg_reason',$rs->fields['reg_reason'],$blank1stItem=true,$multiple=false,$size=0, $selectAttr='class="textbox"');
     
@@ -1117,6 +1145,8 @@ class Registrasi_UGD extends Patient
       'is_discharged'   => $is_discharged,
       'discharge_date'  => $exit_date,
       'discharge_by'    => $discharge_by,
+      'sel_tidak_luka' => $rs->fields['patient_luka'] == 'f' ? 'selected' : '',
+      'sel_luka'     => $rs->fields['patient_luka'] == 't' ? 'selected' : '',
     ));
     
     $this->tpl = $tpl;

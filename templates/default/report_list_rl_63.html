@@ -1,0 +1,437 @@
+<style type="text/css">
+	.grid-containerx {
+	  display: grid;
+	  grid-template-columns: 50% 50%;
+	  padding: 10px;
+	}
+	.card {
+	  background: #fff;
+	  border-radius: 2px;
+	  display: inline-block;
+	  /*margin: 1rem;*/
+	  padding: 10px;
+	  position: relative;
+	  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	/*.card:hover {
+	  box-shadow: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+	}*/
+
+	.card-1 {
+	  background: transparent;
+	  border-radius: 2px;
+	  border-bottom: 2px solid #0A81AB;
+	  display: inline-block;
+	  height: 20px;
+	  margin-top: 10px;
+	  margin-left: 10px;
+	  position: relative;
+	  padding: 3px;
+	  width: 95%;
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  	  color: #0A81AB;
+  	  font-weight: bold;
+	}
+
+	.card-1-2 {
+	  background: transparent;
+	  border-radius: 2px;
+	  border-bottom: 2px solid #EDF6E5;
+	  display: inline-block;
+	  height: 20px;
+	  margin-top: 10px;
+	  margin-left: 17px;
+	  position: relative;
+	  padding: 2px;
+	  width: 94%;
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  	  color: #d54848;
+  	  font-weight: bold;
+  	  font-size: 10pt;
+	}
+
+	.card-1-2-no-border {
+	  background: transparent;
+	  display: inline-block;
+	  margin-top: 5px;
+	  margin-left: 17px;
+	  width: 94%;
+  	  font-weight: bold;
+	}
+	.card-1-2-no-border label{
+	  margin-top: 10px!important;
+  	  color: black;
+  	  font-size: 10pt;
+  	  vertical-align: middle;
+	}
+	.card-1-2-no-border label:hover{
+  	  color: #0A81AB;
+	}
+
+	.card-1-2-no-border  i{
+	  float: left;
+	  margin-right: 8px;
+	}
+	.card-2 {
+	  background: transparent;
+	  display: inline-block;
+	  height: 15px;
+	  margin-top: 7px;
+	  margin-left: 30px;
+	  position: relative;
+	  padding: 7px;
+	  width: 90%;
+  	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+	}
+	.card-2:hover {
+		background-color: #F6F5F5;
+	  /*box-shadow: 0 8px 8px rgba(0,0,0,0.10), 0 8px 8px rgba(0,0,0,0.10);*/
+	}
+	.card-2 label{
+	  font-size: 10pt;
+  	  vertical-align: middle;
+  	  color: black;
+	}
+	.card-2 label a{
+	  font-size: 10pt;
+  	  vertical-align: middle;
+  	  color: black;
+  	  text-decoration: none;
+	}
+	.card-2 img{
+  	  vertical-align: middle;
+  	  float: left;
+	}
+	.card-2 i{
+	  margin-right: 8px;
+	  color: #0A81AB;
+	  font-size: 10.5pt;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function(){
+	    $("#legend-toggle").click(function(){
+	        $("#legend").slideToggle();
+	    });  
+	});
+</script>
+<style>
+.btnx {
+  background-color: #d54848;
+  border: none;
+  color: white;
+  padding: 8px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-right: 10px;
+  float: right;
+  margin-right: -10px;
+  margin-top: -6px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Darker background on mouse-over */
+.btnx:hover {
+  background-color: #8e3535;
+  color: white;
+}
+
+.popover-content{
+  display:none;
+  position: absolute;
+  left: 105%;
+  display: none;
+  font-size: 9pt;
+  background-color: rgba(230, 230, 230, 1);
+  padding: 10px 20px;
+  border-radius: 16px;
+  font-family: Tahoma, Verdana, Segoe, sans-serif;
+  font-weight: normal;
+  z-index:111;
+  width:300px;
+}
+
+.popover-content:hover{
+display:none!important;
+}
+.card-2:hover .popover-content{
+display: block;
+}
+</style>
+<div class="general-container">
+	<form class="forms" action="#">
+		<header>
+			Laporan RL 6.3
+			<button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+		</header>
+		<div class="grid-containerx">
+			<div class="card">
+				<div class="card-1">RL 1 - Data Identitas Rumah Sakit</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="cetak.php?mod=report_rl_list&cmd=rl_data_dasar&{SID}">
+							RL 1.1 Profil Rumah Sakit
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="">
+							RL 1.2 Ketersediaan Pelayanan
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_list&cmd=tempattidur">
+							RL 1.3 Ketersediaan dan Keterpakaian Tempat Tidur
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="">
+							RL 1.4 Sarana Prasarana dan Alat Kesehatan
+						</a>
+					</label>
+				</div>
+				<div class="card-1">RL 2 - Data Ketenagaan Yang Berkerja di Rumah Sakit</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_list&cmd=ketenagaan">
+							RL 2.1 Ketenagaan
+						</a>
+					</label>
+				</div>
+				<div class="card-1">RL 3 - Data Rekapitulasi Kegiatan Pelayanan</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=indikator_pelayanan">
+							3.1 Indikator Pelayanan
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rekap_rawat_inap">
+							3.2 Rekapitulasi Kegiatan Pelayanan Rawat Inap
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rekap_rawat_darurat">
+							3.3 Rekapitulasi Kegiatan Pelayanan Rawat Darurat
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rekapitulasi_pengunjung">
+							3.4 Rekapitulasi Pengunjung
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rekapitulasi_kunjungan">
+							3.5 Rekapitulasi Kunjungan
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rekapitulasi_kegiatan_pelayanan_kebidanan">
+							3.6 Rekapitulasi Kegiatan Pelayanan Kebidanan
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rekapitulasi_kegiatan_pelayanan_neonatal_bayi_balita">
+							3.7 Rekapitulasi Kegiatan Pelayanan Neonatal, Bayi, dan Balita
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rekapitulasi_kegiatan_pelayanan_laboratorium">
+							3.8 Rekapitulasi Kegiatan Pelayanan Laboratorium
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_pelayanan_radiologi">
+							3.9 Rekapitulasi Kegiatan Pelayanan Radiologi
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_pelayanan_rujukan">
+							3.10 Rekapitulasi Kegiatan Pelayanan Rujukan
+						</a>
+					</label>
+				</div>
+			</div>
+			<div class="card">
+				<div class="card-1">RL 3 - Data Rekapitulasi Kegiatan Pelayanan</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_pelayanan_gigi_mulut">
+							RL 3.11 Rekapitulasi Kegiatan Gigi dan Mulut
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_pelayanan_pembedahan">
+							RL 3.12 Rekapitulasi Kegiatan Pelayanan Pembedahan
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_pelayanan_rehabilitasi_medik">
+							RL 3.13 Rekapitulasi Kegiatan Rehabilitasi Medik
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_pelayanan_khusus">
+							RL 3.14 Rekapitulasi Kegiatan Pelayanan Khusus
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_pelayanan_kesehatan_jiwa">
+							RL 3.15 Rekapitulasi Kegiatan Pelayanan Kesehatan Jiwa
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_kb">
+							RL 3.16 Rekapitulasi Kegiatan Pelayanan Keluarga Berencana
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat">
+							RL 3.17 Rekapitulasi Kegiatan Pelayanan Farmasi RS - Pengadaan Obat
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_kegiatan_pelayanan_farmasi_rs_resep">
+							RL 3.18 Rekapitulasi Kegiatan Pelayanan Farmasi RS - Resep
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_rekap_cara_bayar">
+							RL 3.19 Rekapitulasi Cara Bayar
+						</a>
+					</label>
+				</div>
+				<div class="card-1">RL 4 - Data Kompilasi Penyakit/Morbiditas Pasien Rawat Inap</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_kompilasi_penyakit_morbiditas_pasien_ranap">
+							RL 4.1 Kompilasi Penyakit/Morbiditas Pasien Rawat Inap
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_besar_penyakit_ranap">
+							RL 4.2 - 4.3 10 Besar Penyakit dan Kematian Penyakit Rawat Inap
+						</a>
+					</label>
+				</div>
+				<!-- <div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=rl_besar_kematian_penyakit_ranap">
+							RL 4.3 10 Besar Kematian Penyakit Rawat Inap
+						</a>
+					</label>
+				</div> -->
+				<div class="card-1">RL 5 - Data Kompilasi Penyakit/Morbiditas Pasien Rawat Jalan</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=kompilasi_morbiditas_pasien_rawat_jalan">
+							RL 5.1 Kompilasi Morbiditas Pasien Rawat Jalan
+						</a>
+					</label>
+				</div>
+				<div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=10_besar_kasus_baru_penyakit_rawat_jalan">
+							RL 5.2 - 5.3 10 Besar Kasus Baru dan Kunjungan Penyakit Rawat Jalan
+						</a>
+					</label>
+				</div>
+				<!-- <div class="card-2">
+					<i class="fas fa-file"></i>
+					<label>
+						<a href="?mod=report_rl_63_nh&cmd=10_besar_kunjungan_penyakit_rawat_jalan">
+							RL 5.3 10 Besar Kunjungan Penyakit Rawat Jalan
+						</a>
+					</label>
+				</div> -->
+			</div>
+		</div>
+	</form>
+</div>
+
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(100% - 5rem);">
+	<iframe src="assets/pdf/3. JUKNIS SIRS 6.3 (2025)_rev1-2.pdf" frameborder="0" style="width: 100%; height: 100%;"></iframe>
+</dialog>
+
+<script>
+	$('.card-2').on('click', (e) => {
+		e.preventDefault()
+
+		const target = e.currentTarget
+		const url = $(target).find('label a').attr('href')
+		NewWindow2(url, 'report_rl_63', screen.width, screen.height, 'yes')
+	})
+</script>

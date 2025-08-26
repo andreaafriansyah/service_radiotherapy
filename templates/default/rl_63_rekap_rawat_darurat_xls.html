@@ -1,0 +1,290 @@
+<header>
+    Formulir RL 3.3 REKAPITULASI KEGIATAN PELAYANAN RAWAT DARURAT
+    <br>
+    Periode : {bulan} {tahun}
+</header>
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th rowspan="2" width="1">No.</th>
+            <th rowspan="2">Jenis Pelayanan</th>
+            <th colspan="2">Total Pasien</th>
+            <th colspan="3">Tindak Lanjut Pelayanan</th>
+            <th colspan="2">Mati di IGD</th>
+            <th colspan="2">DOA</th>
+            <th colspan="2">Luka-luka</th>
+            <th rowspan="2" style="font-style: italic;">False Emergency</th>
+        </tr>
+        <tr>
+            <th>Rujukan</th>
+            <th>Non Rujukan</th>
+            <th>Dirawat</th>
+            <th>Dirujuk</th>
+            <th>Pulang</th>
+            <th>Laki-laki</th>
+            <th>Perempuan</th>
+            <th>Laki-laki</th>
+            <th>Perempuan</th>
+            <th>Laki-laki</th>
+            <th>Perempuan</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="font-weight: bold;">
+            <td>1</td>
+            <td>Bedah di Instalasi Gawat Darurat</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_rujuk}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_nonrujuk}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_rawat}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_dirujuk}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_pulang}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_mati_laki}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_mati_perempuan}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_doa_laki}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_doa_perempuan}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_luka_laki}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_luka_perempuan}</td>
+            <td class="bg-color-bluelight" align="center">{tot_bedah_false}</td>
+        </tr>
+        <tr>
+            <td>1.1</td>
+            <td>Kecelakaan lalu lintas darat</td>
+            <td align="center">{rujukan_kecelakaan_darat}</td>
+            <td align="center">{non_rujukan_kecelakaan_darat}</td>
+            <td align="center">{ranap_kecelakaan_darat}</td>
+            <td align="center">{dirujuk_kecelakaan_darat}</td>
+            <td align="center">{sembuh_kecelakaan_darat}</td>
+            <td align="center">{mati_kecelakaan_darat_laki}</td>
+            <td align="center">{mati_kecelakaan_darat_perempuan}</td>
+            <td align="center">{doa_kecelakaan_darat_laki}</td>
+            <td align="center">{doa_kecelakaan_darat_perempuan}</td>
+            <td align="center">{luka_kecelakaan_darat_laki}</td>
+            <td align="center">{luka_kecelakaan_darat_perempuan}</td>
+            <td class="black-cell">0</td>
+        </tr>
+        <tr>
+            <td>1.2</td>
+            <td>Kecelakaan lalu lintas perairan</td>
+            <td align="center">{rujukan_kecelakaan_air}</td>
+            <td align="center">{non_rujukan_kecelakaan_air}</td>
+            <td align="center">{ranap_kecelakaan_air}</td>
+            <td align="center">{dirujuk_kecelakaan_air}</td>
+            <td align="center">{sembuh_kecelakaan_air}</td>
+            <td align="center">{mati_kecelakaan_air_laki}</td>
+            <td align="center">{mati_kecelakaan_air_perempuan}</td>
+            <td align="center">{doa_kecelakaan_air_laki}</td>
+            <td align="center">{doa_kecelakaan_air_perempuan}</td>
+            <td align="center">{luka_kecelakaan_air_laki}</td>
+            <td align="center">{luka_kecelakaan_air_perempuan}</td>
+            <td class="black-cell">0</td>
+        </tr>
+        <tr>
+            <td>1.3</td>
+            <td>Kecelakaan lalu lintas udara</td>
+            <td align="center">{rujukan_kecelakaan_udara}</td>
+            <td align="center">{non_rujukan_kecelakaan_udara}</td>
+            <td align="center">{ranap_kecelakaan_udara}</td>
+            <td align="center">{dirujuk_kecelakaan_udara}</td>
+            <td align="center">{sembuh_kecelakaan_udara}</td>
+            <td align="center">{mati_kecelakaan_udara_laki}</td>
+            <td align="center">{mati_kecelakaan_udara_perempuan}</td>
+            <td align="center">{doa_kecelakaan_udara_laki}</td>
+            <td align="center">{doa_kecelakaan_udara_perempuan}</td>
+            <td align="center">{luka_kecelakaan_udara_laki}</td>
+            <td align="center">{luka_kecelakaan_udara_perempuan}</td>
+            <td class="black-cell">0</td>
+        </tr>
+        <tr>
+            <td>1.4</td>
+            <td>Bedah lainnya (non kecelakaan)</td>
+            <td align="center">{rujukan_bedah_lain}</td>
+            <td align="center">{non_rujukan_bedah_lain}</td>
+            <td align="center">{ranap_bedah_lain}</td>
+            <td align="center">{dirujuk_bedah_lain}</td>
+            <td align="center">{sembuh_bedah_lain}</td>
+            <td align="center">{mati_bedah_lain_laki}</td>
+            <td align="center">{mati_bedah_lain_perempuan}</td>
+            <td align="center">{doa_bedah_lain_laki}</td>
+            <td align="center">{doa_bedah_lain_perempuan}</td>
+            <td align="center">{luka_bedah_lain_laki}</td>
+            <td align="center">{luka_bedah_lain_perempuan}</td>
+            <td class="black-cell">0</td>
+        </tr>
+        <tr style="font-weight: bold;">
+            <td>2</td>
+            <td>Non Bedah</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_rujuk}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_nonrujuk}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_rawat}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_dirujuk}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_pulang}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_mati_laki}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_mati_perempuan}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_doa_laki}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_doa_perempuan}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_luka_laki}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_luka_perempuan}</td>
+            <td class="bg-color-bluelight" align="center">{tot_nonbedah_false}</td>
+        </tr>
+        <tr>
+            <td>2.1</td>
+            <td>Kekerasan terhadap Perempuan (&ge;18 tahun)</td>
+            <td align="center">{rujukan_kekerasan_perempuan}</td>
+            <td align="center">{non_rujukan_kekerasan_perempuan}</td>
+            <td align="center">{ranap_kekerasan_perempuan}</td>
+            <td align="center">{dirujuk_kekerasan_perempuan}</td>
+            <td align="center">{sembuh_kekerasan_perempuan}</td>
+            <td class="black-cell">0</td>
+            <td align="center">{mati_kekerasan_perempuan_perempuan}</td>
+            <td class="black-cell">0</td>
+            <td align="center">{doa_kekerasan_perempuan_perempuan}</td>
+            <td class="black-cell">0</td>
+            <td align="center">{luka_kekerasan_perempuan_perempuan}</td>
+            <td align="center">{false_emergency_kekerasan_perempuan}</td>
+        </tr>
+        <tr>
+            <td>2.2</td>
+            <td>Kekerasan terhadap Anak (&lt;18 tahun)</td>
+            <td align="center">{rujukan_kekerasan_anak}</td>
+            <td align="center">{non_rujukan_kekerasan_anak}</td>
+            <td align="center">{ranap_kekerasan_anak}</td>
+            <td align="center">{dirujuk_kekerasan_anak}</td>
+            <td align="center">{sembuh_kekerasan_anak}</td>
+            <td align="center">{mati_kekerasan_anak_laki}</td>
+            <td align="center">{mati_kekerasan_anak_perempuan}</td>
+            <td align="center">{doa_kekerasan_anak_laki}</td>
+            <td align="center">{doa_kekerasan_anak_perempuan}</td>
+            <td align="center">{luka_kekerasan_anak_laki}</td>
+            <td align="center">{luka_kekerasan_anak_perempuan}</td>
+            <td align="center">{false_emergency_kekerasan_anak}</td>
+        </tr>
+        <tr>
+            <td>2.3</td>
+            <td>Kekerasan lainnya</td>
+            <td align="center">{rujukan_kekerasan_lain}</td>
+            <td align="center">{non_rujukan_kekerasan_lain}</td>
+            <td align="center">{ranap_kekerasan_lain}</td>
+            <td align="center">{dirujuk_kekerasan_lain}</td>
+            <td align="center">{sembuh_kekerasan_lain}</td>
+            <td align="center">{mati_kekerasan_lain_laki}</td>
+            <td align="center">{mati_kekerasan_lain_perempuan}</td>
+            <td align="center">{doa_kekerasan_lain_laki}</td>
+            <td align="center">{doa_kekerasan_lain_perempuan}</td>
+            <td align="center">{luka_kekerasan_lain_laki}</td>
+            <td align="center">{luka_kekerasan_lain_perempuan}</td>
+            <td align="center">{false_emergency_kekerasan_lain}</td>
+        </tr>
+        <tr>
+            <td>2.4</td>
+            <td>Non bedah lainnya</td>
+            <td align="center">{rujukan_nonbedah_lain}</td>
+            <td align="center">{non_rujukan_nonbedah_lain}</td>
+            <td align="center">{ranap_nonbedah_lain}</td>
+            <td align="center">{dirujuk_nonbedah_lain}</td>
+            <td align="center">{sembuh_nonbedah_lain}</td>
+            <td align="center">{mati_nonbedah_lain_laki}</td>
+            <td align="center">{mati_nonbedah_lain_perempuan}</td>
+            <td align="center">{doa_nonbedah_lain_laki}</td>
+            <td align="center">{doa_nonbedah_lain_perempuan}</td>
+            <td align="center">{luka_nonbedah_lain_laki}</td>
+            <td align="center">{luka_nonbedah_lain_perempuan}</td>
+            <td align="center">{false_emergency_nonbedah_lain}</td>
+        </tr>
+        <tr>
+            <td><b>3</b></td>
+            <td><b>Kebidanan</b></td>
+            <td align="center">{rujukan_bidan}</td>
+            <td align="center">{non_rujukan_bidan}</td>
+            <td align="center">{ranap_bidan}</td>
+            <td align="center">{dirujuk_bidan}</td>
+            <td align="center">{sembuh_bidan}</td>
+            <td class="black-cell">0</td>
+            <td align="center">{mati_bidan_perempuan}</td>
+            <td class="black-cell">0</td>
+            <td align="center">{doa_bidan_perempuan}</td>
+            <td class="black-cell">0</td>
+            <td align="center">{luka_bidan_perempuan}</td>
+            <td align="center">{false_emergency_bidan}</td>
+        </tr>
+        <tr>
+            <td><b>4</b></td>
+            <td><b>Psikiatrik</b></td>
+            <td align="center">{rujukan_psikiatri}</td>
+            <td align="center">{non_rujukan_psikiatri}</td>
+            <td align="center">{ranap_psikiatri}</td>
+            <td align="center">{dirujuk_psikiatri}</td>
+            <td align="center">{sembuh_psikiatri}</td>
+            <td align="center">{mati_psikiatri_laki}</td>
+            <td align="center">{mati_psikiatri_perempuan}</td>
+            <td align="center">{doa_psikiatri_laki}</td>
+            <td align="center">{doa_psikiatri_perempuan}</td>
+            <td align="center">{luka_psikiatri_laki}</td>
+            <td align="center">{luka_psikiatri_perempuan}</td>
+            <td align="center">{false_emergency_psikiatri}</td>
+        </tr>
+        <tr>
+            <td><b>5</b></td>
+            <td><b>Bayi</b></td>
+            <td align="center">{rujukan_bayi}</td>
+            <td align="center">{non_rujukan_bayi}</td>
+            <td align="center">{ranap_bayi}</td>
+            <td align="center">{dirujuk_bayi}</td>
+            <td align="center">{sembuh_bayi}</td>
+            <td align="center">{mati_bayi_laki}</td>
+            <td align="center">{mati_bayi_perempuan}</td>
+            <td align="center">{doa_bayi_laki}</td>
+            <td align="center">{doa_bayi_perempuan}</td>
+            <td align="center">{luka_bayi_laki}</td>
+            <td align="center">{luka_bayi_perempuan}</td>
+            <td align="center">{false_emergency_bayi}</td>
+        </tr>
+        <tr>
+            <td><b>6</b></td>
+            <td><b>Anak</b></td>
+            <td align="center">{rujukan_anak}</td>
+            <td align="center">{non_rujukan_anak}</td>
+            <td align="center">{ranap_anak}</td>
+            <td align="center">{dirujuk_anak}</td>
+            <td align="center">{sembuh_anak}</td>
+            <td align="center">{mati_anak_laki}</td>
+            <td align="center">{mati_anak_perempuan}</td>
+            <td align="center">{doa_anak_laki}</td>
+            <td align="center">{doa_anak_perempuan}</td>
+            <td align="center">{luka_anak_laki}</td>
+            <td align="center">{luka_anak_perempuan}</td>
+            <td align="center">{false_emergency_anak}</td>
+        </tr>
+        <tr>
+            <td><b>7</b></td>
+            <td><b>Geriatri</b></td>
+            <td align="center">{rujukan_geriatri}</td>
+            <td align="center">{non_rujukan_geriatri}</td>
+            <td align="center">{ranap_geriatri}</td>
+            <td align="center">{dirujuk_geriatri}</td>
+            <td align="center">{sembuh_geriatri}</td>
+            <td align="center">{mati_geriatri_laki}</td>
+            <td align="center">{mati_geriatri_perempuan}</td>
+            <td align="center">{doa_geriatri_laki}</td>
+            <td align="center">{doa_geriatri_perempuan}</td>
+            <td align="center">{luka_geriatri_laki}</td>
+            <td align="center">{luka_geriatri_perempuan}</td>
+            <td align="center">{false_emergency_geriatri}</td>
+        </tr>
+        <tr class="bg-color-bluelight" style="font-weight: bold;">
+            <td>99</td>
+            <td>TOTAL</td>
+            <td align="center">{total_rujukan}</td>
+            <td align="center">{total_non_rujukan}</td>
+            <td align="center">{total_dirujuk}</td>
+            <td align="center">{total_ranap}</td>
+            <td align="center">{total_sembuh}</td>
+            <td align="center">{total_mati_laki}</td>
+            <td align="center">{total_mati_perempuan}</td>
+            <td align="center">{total_doa_laki}</td>
+            <td align="center">{total_doa_perempuan}</td>
+            <td align="center">{total_luka_laki}</td>
+            <td align="center">{total_luka_perempuan}</td>
+            <td align="center">{total_false_emergency}</td>
+        </tr>
+    </tbody>
+</table>

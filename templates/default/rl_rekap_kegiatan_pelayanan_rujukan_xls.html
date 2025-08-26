@@ -1,0 +1,73 @@
+<!-- start rl_rekap_kegiatan_pelayanan_rujukan -->
+<header>
+    Formulir Formulir RL 3.10 Rekapitulasi Kegiatan Pelayanan Rujukan
+    <br>
+    Periode : {MONTH} {YEAR}
+</header>
+<table width="100%" class="typ1 strp table table-border" id="table-rl-rekap-kegiatan-pelayanan-rujukan">
+	<thead>
+		<tr>
+			<th rowspan="3" align="center" class="bg-color-bluelight txt-center">No</th>
+			<th rowspan="3" class="bg-color-bluelight txt-center">Jenis Spesialisasi</th>
+			<th colspan="8" class="bg-color-bluelight txt-center">Rujukan Masuk</th>
+			<th colspan="4" rowspan="2" class="bg-color-bluelight txt-center">Dirujuk Keluar</th>
+		</tr>
+		<tr>
+			<th colspan="4" class="bg-color-bluelight">Diterima Dari</th>
+			<th colspan="4" class="bg-color-bluelight">Dikembalikan Ke</th>
+		</tr>
+		<tr>
+			<th class="bg-color-bluelight">Puskesmas</th>
+			<th class="bg-color-bluelight">RS Lain</th>
+			<th class="bg-color-bluelight">Faskes Lain</th>
+			<th class="bg-color-bluelight">Total Rujukan Masuk</th>
+
+			<th class="bg-color-bluelight">Puskesmas</th>
+			<th class="bg-color-bluelight">RS Asal</th>
+			<th class="bg-color-bluelight">Faskes Lain</th>
+			<th class="bg-color-bluelight">Total Rujukan Masuk Dikembalikan</th>
+
+			<th class="bg-color-bluelight">Pasien Rujukan</th>
+			<th class="bg-color-bluelight">Pasien Datang Sendiri</th>
+			<th class="bg-color-bluelight">Total Dirujuk Keluar</th>
+			<th class="bg-color-bluelight">Diterima Kembali</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VDATA_1}</td>
+			<td>{VDATA_2}</td>
+			<td>{VDATA_3}</td>
+			<td class="bg-color-bluelight">{VDATA_4}</td>
+			<td>{VDATA_5}</td>
+			<td>{VDATA_6}</td>
+			<td>{VDATA_7}</td>
+			<td class="bg-color-bluelight">{VDATA_8}</td>
+			<td>{VDATA_9}</td>
+			<td>{VDATA_10}</td>
+			<td class="bg-color-bluelight">{VDATA_11}</td>
+			<td>{VDATA_12}</td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<tr>
+			<th class="bg-color-bluelight">99</th>
+			<th class="bg-color-bluelight">TOTAL</th>
+			<th class="bg-color-bluelight">{VTOTAL_1}</th>
+			<th class="bg-color-bluelight">{VTOTAL_2}</th>
+			<th class="bg-color-bluelight">{VTOTAL_3}</th>
+			<th class="bg-color-bluelight">{VTOTAL_4}</th>
+			<th class="bg-color-bluelight">{VTOTAL_5}</th>
+			<th class="bg-color-bluelight">{VTOTAL_6}</th>
+			<th class="bg-color-bluelight">{VTOTAL_7}</th>
+			<th class="bg-color-bluelight">{VTOTAL_8}</th>
+			<th class="bg-color-bluelight">{VTOTAL_9}</th>
+			<th class="bg-color-bluelight">{VTOTAL_10}</th>
+			<th class="bg-color-bluelight">{VTOTAL_11}</th>
+			<th class="bg-color-bluelight">{VTOTAL_12}</th>
+		  </tr>
+	</tbody>
+</table>
+<!-- end rl_rekap_kegiatan_pelayanan_rujukan  -->

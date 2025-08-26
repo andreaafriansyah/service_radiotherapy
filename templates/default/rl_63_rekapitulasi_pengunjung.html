@@ -1,0 +1,153 @@
+<!-- start rl_63_rekapitulasi_pengunjung.html -->
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 10px;
+		font-weight: bold;
+    }
+
+    .txt-center {
+        text-align: center !important;
+    }
+
+	.btnx {
+    background-color: #d54848;
+    border: none;
+    color: white;
+    padding: 8px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+    float: right;
+    margin-right: -10px;
+    margin-top: -6px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+    background-color: #8e3535;
+    color: white;
+    }
+
+    .popover-content{
+    display:none;
+    position: absolute;
+    left: 105%;
+    display: none;
+    font-size: 9pt;
+    background-color: rgba(230, 230, 230, 1);
+    padding: 10px 20px;
+    border-radius: 16px;
+    font-family: Tahoma, Verdana, Segoe, sans-serif;
+    font-weight: normal;
+    z-index:111;
+    width:300px;
+    }
+
+    .popover-content:hover{
+    display:none!important;
+    }
+    .card-2:hover .popover-content{
+    display: block;
+    }
+</style>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="#" class="forms">
+        <input type="hidden" id="xls" name="xls">
+        <header>
+            RL 3.4 REKAPITULASI PENGUNJUNG
+            <button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="egt">
+                <div>
+                    <label>Bulan</label>
+                    <select name="month" id="">
+                        <option value=""></option>
+                        {CB_MONTH}
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="egt">
+                <div>
+                    <label>Tahun</label>
+                    <select name="year" id="">
+                        {CB_YEAR}
+                    </select>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
+            </div>
+              <input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
+        </footer>
+     </form>
+ 
+     <table width="100%" class="typ1 strp">
+        <thead>
+            <tr align="center">
+                <th class="label" width="5%">NO</th>
+                <th class="label">JENIS PENGUNJUNG</th>
+                <th class="label" width="10%">JUMLAH</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td  align="center">1</td>
+                <td>Pengunjung Baru</td>
+                <td  align="center">{pbaru}</td>
+            </tr>
+            <tr>
+                <td  align="center">2</td>
+                <td>Pengunjung Lama</td>
+                <td  align="center">{plama}</td>
+            </tr>
+            <tr class="bg-color-bluelight" style="font-weight: bold;">
+                <td  align="center">99</td>
+                <td>TOTAL</td>
+                <td  align="center">{ptotal}</td>
+            </tr>
+        </tbody>
+     </table>
+ </div>
+
+ <dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(50% - 5rem);">
+	<div>
+        <table class="typ1 strp table table-border">
+            <tr>
+                <td class="label" colspan="2"><b>Aturan Pengisian formulir RL 3.4 REKAPITULASI PENGUNJUNG sebagai berikut:</b></td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">1.</td>
+                <td> Pengunjung Baru adalah pengunjung yang baru pertama kali datang ke Rumah Sakit dan mendapatkan nomor rekam medis baru. Nomor rekam medis diberikan hanya sekali seumur hidup. Pengunjung baru dapat melakukan kunjungan di beberapa Poliklinik atau IGD sebagai kunjungan baru dengan kasus baru.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">2.</td>
+                <td> Pengunjung Lama adalah pengunjung yang datang untuk kedua kali dan seterusnya, yang datang ke poliklinik yang sama atau berbeda sebagai kunjungan lama atau kunjungan baru dengan kasus lama atau kasus baru. Pengunjung lama tidak mendapat Nomor Rekam Medis lagi.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">3.</td>
+                <td> Jika 1 pasien datang beberapa kali dalam 1 bulan, maka hanya dihitung sebagai 1 pengunjung lama.</td>
+            </tr>
+        </table>
+
+    </div>
+</dialog>
+
+ <script>
+    function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+ </script>
+<!-- end rl_63_rekapitulasi_pengunjung.html -->

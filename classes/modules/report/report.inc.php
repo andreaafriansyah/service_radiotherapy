@@ -163,13 +163,13 @@ function _patient_sebelumd2($base,$tgl)/*{{{*/
     }
             return $pa_se;
     }/*}}}*/
-	  function sub_menu_report($base)/*{{{*/
-	  {
-			$tpl = $base->_get_tpl("top_menu.html");
-			$tpl->defineDynamicBlock('lst');
-			$menus = array(
-				$base->getLang('Daftar Laporan')   => array('laporan.png','?mod=report&' .MYSID),
-                $base->getLang('Laporan RL')   => array('laporan.png','?mod=report&cmd=rl&' .MYSID),
+    function sub_menu_report($base)/*{{{*/
+       {
+           $tpl = $base->_get_tpl("top_menu.html");
+           $tpl->defineDynamicBlock('lst');
+           $menus = array(
+            $base->getLang('Daftar Laporan')   => array('laporan.png','?mod=report&' .MYSID),
+            $base->getLang('Laporan RL 6.3')   => array('laporan.png','?mod=report_rl_63&' .MYSID),
 				/*$base->getLang('Report Keuangan')   => array('custom_report.png',
 				array( 
 					#$base->getLang('Summary Pembayaran pasien') => '?mod=report_keuangan2&' . MYSID,

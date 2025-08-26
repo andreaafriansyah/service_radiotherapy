@@ -1,0 +1,220 @@
+<!-- start rl besar penyakit ranap -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 10px;
+		font-weight: bold;
+    }
+
+    .txt-center {
+        text-align: center !important;
+    }
+
+	.btnx {
+    background-color: #d54848;
+    border: none;
+    color: white;
+    padding: 8px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+    float: right;
+    margin-right: -10px;
+    margin-top: -6px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+    background-color: #8e3535;
+    color: white;
+    }
+
+    .popover-content{
+    display:none;
+    position: absolute;
+    left: 105%;
+    display: none;
+    font-size: 9pt;
+    background-color: rgba(230, 230, 230, 1);
+    padding: 10px 20px;
+    border-radius: 16px;
+    font-family: Tahoma, Verdana, Segoe, sans-serif;
+    font-weight: normal;
+    z-index:111;
+    width:300px;
+    }
+
+    .popover-content:hover{
+    display:none!important;
+    }
+    .card-2:hover .popover-content{
+    display: block;
+    }
+
+	.select2-container{
+		width: 295px !important;
+	}
+	form fieldset div span{
+		padding: 0px 0 ;
+		margin:0px 0 ;
+	}
+
+	.select2-container--default .select2-selection--single{
+		padding-left: 5px !important;
+	}
+	.select2-results{
+		font-size: 80%;
+	}
+</style>
+<div class="general-container">
+	<form name="frm" id="frm" method="POST" action="#" class="forms">
+		<input type="hidden" id="xls" name="xls">
+		<input type="hidden" id="nama_penjamin" name="nama_penjamin" value="{nama_penjamin}">
+		<input type="hidden" id="nama_dokter" name="nama_dokter" value="{nama_dokter}">
+		<header>
+			Formulir RL 4.2 - 4.3 10 Besar Penyakit dan Kematian Penyakit Rawat Inap
+			<button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+		</header>
+		<div class="padding-10 form-bg">
+            <fieldset class="sxt">
+				<div>
+					<label>Bulan</label>
+					{VMONTH}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>TAHUN</label>
+					{VCB_YEAR}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>RUANGAN</label>
+					{CBROOM}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>PENJAMIN</label>
+					{CBFIRM}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>DOKTER</label>
+					{CB_DOKTER}
+				</div>
+			</fieldset>
+			<fieldset class="sxt">
+				<div>
+					<label>LIMIT DATA</label>
+					<select name="limitasi" id="limitasi">
+						<option value="10" {sel10}>10 Data</option>
+						<option value="20" {sel20}>20 Data</option>
+						<option value="30" {sel30}>30 Data</option>
+					</select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
+			</div>
+		  	<input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp table table-border" id="table-rl-kegiatan-kb">
+		<thead>
+			<tr>
+				<th rowspan="2" class="bg-color-bluelight txt-center">No</th>
+				<th rowspan="2" class="bg-color-bluelight txt-center">Kelompok ICD-10</th>
+                <th rowspan="2" class="bg-color-bluelight txt-center">Kelompok Diagnosis Penyakit</th>
+				<th colspan="3" class="bg-color-bluelight txt-center"> Jumlah Pasien Hidup dan Mati Menurut Jenis Kelamin</th>
+				<th colspan="3" class="bg-color-bluelight txt-center"> Jumlah Pasien Keluar Mati</th>
+			</tr>
+			<tr>
+				<th class="bg-color-bluelight txt-center"> L </th>
+				<th class="bg-color-bluelight txt-center"> P </th>
+				<th class="bg-color-bluelight txt-center"> Total </th>
+                <th class="bg-color-bluelight txt-center"> L </th>
+				<th class="bg-color-bluelight txt-center"> P </th>
+				<th class="bg-color-bluelight txt-center"> Total </th>
+			</tr>
+		</thead>
+	    <tbody>
+			 <!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{vno}</td>
+				<td>{vkode}</td>
+				<td>{vnama}</td>
+				<td align="center">{vjml_l}</td>
+				<td align="center">{vjml_p}</td>
+				<td align="center" class="bg-color-bluelight">{vjml_total}</td>
+				<td align="center">{vjml_l_mati}</td>
+				<td align="center">{vjml_p_mati}</td>
+				<td align="center" class="bg-color-bluelight">{vjml_total_mati}</td>
+		  	</tr>
+		  <!-- END DYNAMIC BLOCK: row -->  
+	    </tbody>
+	</table>
+
+</div>
+
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(50% - 5rem);">
+	<div>
+        <table class="typ1 strp table table-border">
+            <tr>
+                <td class="label" colspan="2"><b>Aturan Pengisian formulir RL 4.2-4.3 10 Besar Penyakit Rawat Inap sebagai berikut:</b></td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">1.</td>
+                <td> Data 10 Besar Penyakit Rawat Inap merupakan hasil dari Kompilasi Penyakit/Morbiditas Pasien Rawat Inap, yang dikelompokkan berdasarkan Kelompok ICD-10 kemudian diurutkan dari yang terbesar ke kecil berdasarkan angka di kolom Total Pasien Keluar Hidup dan Mati.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">2.</td>
+                <td> Kelompok ICD-10 terdiri dari 1 huruf dan 2 angka, contoh: A00, A01, C34, dan sebagainya.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">3.</td>
+                <td> Kode ICD-10 yang tidak masuk dalam 10 Besar Penyakit Rawat Inap yaitu O80, O82, R, V, W, X, Y, dan Z, hal ini karena kode-kode tersebut tidak termasuk
+					dalam penyakit.</td>
+            </tr>
+        </table>
+
+    </div>
+</dialog>
+<script>
+	function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+
+	$("#room_id").select2();
+	$("#ifirm_id").select2();
+	$("#doc_id").select2();
+
+	$('#doc_id').change(function() {
+        var val = $(this).val(); 
+        var text = $("#doc_id option:selected").text(); 
+        $("#nama_dokter").val(text)
+    });
+
+	$('#ifirm_id').change(function() {
+        var val = $(this).val(); 
+        var text = $("#ifirm_id option:selected").text(); 
+        $("#nama_penjamin").val(text)
+    });
+</script>
+<!-- end rl besar penyakit ranap -->

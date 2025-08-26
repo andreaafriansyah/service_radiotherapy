@@ -1,0 +1,37 @@
+<!-- start rl_kegiatan_rekap_pelayanan_khusus -->
+<header>
+    Formulir RL 3.14 Rekapitulasi Kegiatan Pelayanan Khusus
+    <br>
+    Periode : {MONTH} {YEAR}
+</header>
+<table width="100%" class="typ1 strp table table-border" id="table-rl-kegiatan-pelayanan-khusus">
+	<thead>
+		<tr class="bg-color-bluelight">
+			<th>No</th>
+			<th>Jenis Kegiatan</th>
+			<th>Jumlah</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: header -->
+		<tr class="{H_CLASS}">
+			<td>{H_NO}</td>
+			<td>{H_NAME}</td>
+			<td>{H_SUM}</td>
+		  </tr>
+		<!-- BEGIN DYNAMIC BLOCK: child -->
+		<tr>
+			<td>{H_NO}.{C_NO}</td>
+			<td>{C_NAME}</td>
+			<td>{C_SUM}</td>
+		  </tr>
+		<!-- END DYNAMIC BLOCK: child -->  
+		<!-- END DYNAMIC BLOCK: header -->
+		<tr class="bg-color-bluelight">
+			<th>99</th>
+			<th>Total </th>
+			<th>{VTOTAL}</th>
+		</tr>
+	</tbody>
+</table>
+<!-- end rl_kegiatan_rekap_pelayanan_khusus  -->

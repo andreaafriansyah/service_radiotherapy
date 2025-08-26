@@ -87,6 +87,7 @@ class Rekam_medis extends Modules
           						$base->getLang('Diagnosa Departemen') => '?mod=icd_assign_dept&' . MYSID,
                     					#$base->getLang('Setup ICOPIM') => '?mod=rekam_medis&cmd=setup_icopim&' . MYSID,
 				                    	$base->getLang('Setup Mapping Laporan RL') => '?mod=master_rl&cmd=setting_rl_list&' . MYSID,
+				                    	$base->getLang('Setup Mapping Laporan RL 6.3') => '?mod=master_rl_63_rekam_medis&' . MYSID,
 							)),
               // $base->getLang('Status Hunian Kamar')   => array('hunian.png','#" onclick="popFullScreen(\'?mod=hotelservice_ruang_info_struktur_all&blankfirst=t&\');'),
               $base->getLang('Status Hunian Kamar')   => array('hunian.png','?mod=rekam_medis_hunian&' .MYSID),
