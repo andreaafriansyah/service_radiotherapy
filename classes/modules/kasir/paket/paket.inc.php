@@ -231,7 +231,7 @@ class paket extends kasir
 			$mytemp['cost_jp']		= $rs->fields['cost_jp'];
 			$mytemp['cost_other']	= $rs->fields['cost_other'];
 			$mytemp['sales_bahp']	= $rs->fields['sales_bahp'];
-			
+			$mytemp['ppkid']	= $rs->fields['ppkid'];
 			$data_master[$ppid][$bphid][] = $mytemp;
 
 			if($ppkid!='')
@@ -260,16 +260,6 @@ class paket extends kasir
 			
 			$rs->movenext();
 		}		
-		//echo 'MASTER'; $this->myprint_r($data_master);
-		
-		// untuk yang lanjutan ngga ada detailnya 
-		/*if(!empty($ppid_lanjutan))
-		{
-			foreach ($ppid_lanjutan as $key => $valppid) 
-			{
-				$data_master[$valppid] = array(); 
-			}
-		}*/
 
 		// kalau paket kunjungan, cek tindakan yang sudah diambil di kunjungan sebelumnya
 		if(!empty($ppid_lanjutan) && $from != 'kasir')
@@ -327,7 +317,7 @@ class paket extends kasir
                           	   			4.1
 						  ELSE
 						  a.bphid
-					   END) AS mybphid,
+					   END) AS mybphid, f.ppkid,
 					   h.name_real as drname,
 					   COALESCE(o.status, '2') as status_resep,
 					   (CASE WHEN a.bphid = 8 THEN dr.ptvid ELSE a.base_id END ) as base_id -- untuk visit lihat dari ptvid
@@ -383,7 +373,8 @@ class paket extends kasir
 			$mytemp['ppid']			= $rs->fields['ppid'];
 			$mytemp['bprid']		= $rs->fields['bprid'];
 			$mytemp['is_paket']		= $rs->fields['is_paket'];
-			
+			$mytemp['ppkid']		= $rs->fields['ppkid'];	
+
 			$mytemp['sales_rs']		= $rs->fields['sales_rs'];
 			$mytemp['cost_dr']		= $rs->fields['cost_dr'];
 			$mytemp['cost_jp']		= $rs->fields['cost_jp'];
@@ -401,7 +392,7 @@ class paket extends kasir
 			
 			$rs->movenext();
 		}
-		
+
 		// untuk biaya administrasi rawat inap, karena di bill_patient_row belum ada, maka dibuatkan row bayangan
 		// - untuk rawat inap yang sudah dipulangkan
 		// - belum ada di bill_patient_row
@@ -784,10 +775,13 @@ class paket extends kasir
 					// cek apakah bill termasuk paket atau tidak
 					if(!empty($data_master)) // ada data
 					{
+						
 						foreach($data_master as $myppid => $mypaket)
 						{
+							
 							foreach($mypaket as $mybphid => $myheader)
 							{
+								
 								foreach($myheader as $myrow => $mydetail)
 								{
 									//if($mybphid==16) $this->myprint_r($mydetail);
@@ -796,8 +790,10 @@ class paket extends kasir
 									if($bill_detail['bphid'] == $mydetail['bphid'] && $bill_detail['ptsid'] == $mydetail['ptsid'] && $bill_detail['item_id'] == $mydetail['item_id'] && $mydetail['bprid']=='')
 									{
 										// cek pemakaian
+									
+										if($mydetail['ppkid'] == $bill_detail['ppkid']){
 										if($mydetail['satuan_quota']=='r') // perperawatan
-										{																																		
+										{			
 											if($mydetail['sisa'] >= $bill_detail['pakai'])
 											{
 												$mydetail['bill'] += $bill_detail['pakai'];	
@@ -865,6 +861,7 @@ class paket extends kasir
 											$bill_detail['cost_other']		= $bill_detail['pakai'] * $mydetail['cost_other'];
 											$bill_detail['sales_bahp']		= $bill_detail['pakai'] * $mydetail['sales_bahp'];
 										}
+									    }
 									}
 								}						
 							}
@@ -897,7 +894,8 @@ class paket extends kasir
 		//$mydata = $data_master;
 		//$mydata += $data_autopick;
 		//$mydata += $data_bill;
-		
+		//if($this->S['userdata']->pid == 1 ) $this->myprint_r($data_master);
+
 		if($from=='pasien' || $from == 'order')
 		{
 			// khusus untuk operasi yang munculkan hanya operator saja, lainnya dihapus
@@ -973,7 +971,7 @@ class paket extends kasir
 		$resapt = $base->dbquery($sqlapt);
 		
 		// tampilkan data
-		$no = 0;
+		$no = 0;	
 		
 		if(!empty($mydata)) // ada data
 		{
@@ -1574,6 +1572,7 @@ class paket extends kasir
 		
 		$ok = true;	
 		$bill_id = '';
+		$no_urut_lab = 1;
 
 		$spt = "SELECT * FROM bill_patient_row WHERE 1=2";
 		$rs_bpr = $base->dbquery($spt);	
@@ -1826,6 +1825,7 @@ class paket extends kasir
 							$rec_det['is_cito']			= 'f';
 							$rec_det['is_bill']			= 't';
 							$rec_det['id_parent']		= 1;
+							$rec_det['no_urut']		= $no_urut_lab;
 							$rec_det['ppid']			= $ppid[$row];
 							
 							$sql = "select * from laboratory_order_chem_detail where 1=2";
@@ -1855,7 +1855,7 @@ class paket extends kasir
 								$rec_det['nnormal']			= $nilai_normal;
 								$rec_det['note_nnormal']	= $sub_note_nnormal;
 								$rec_det['nnormal_sub']		= '';
-								$rec_det['no_urut']			= 1;
+								$rec_det['no_urut']			= $no_urut_lab;
 								$rec_det['lgdid']			= NULL;
 								$rec_det['id_parent']		= 2;
 								$rec_det['ppid']			= $ppid[$row];
@@ -1887,7 +1887,7 @@ class paket extends kasir
 									$rec_det['nnormal']			= $nilai_normal;
 									$rec_det['note_nnormal']	= $sub_note_nnormal;
 									$rec_det['nnormal_sub']		= '';
-									$rec_det['no_urut']			= 1;
+									$rec_det['no_urut']			= $no_urut_lab;
 									$rec_det['lgdid']			= NULL;
 									$rec_det['id_parent']		= 3;
 									$rec_det['ppid']			= $ppid[$row];
@@ -1919,7 +1919,7 @@ class paket extends kasir
 										$rec_det['nnormal']			= $nilai_normal;
 										$rec_det['note_nnormal']	= $sub_note_nnormal;
 										$rec_det['nnormal_sub']		= '';
-										$rec_det['no_urut']			= 1;
+										$rec_det['no_urut']			= $no_urut_lab;
 										$rec_det['lgdid']			= NULL;
 										$rec_det['id_parent']		= 4;
 										$rec_det['ppid']			= $ppid[$row];
@@ -1941,7 +1941,8 @@ class paket extends kasir
 							}
 							// cek anaknya (1) end
 						}
-						
+
+						$no_urut_lab++;
 						// update bill_patient_row menjadi paket
 						// umum auto confirm , jaminan manual konfirm
 						if($ifirm_id=='')
