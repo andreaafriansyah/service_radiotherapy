@@ -322,7 +322,36 @@ function copyIcd ()
                     <input id="los_naikkelas" name="los_naikkelas" type="text" value="{LOASNAIKKELAS}" style="width:40px" />
                 </div>
             </fieldset>
-            <fieldset class="hlf" style="display:{ROWINTENSIF}">
+            <div style="clear:both"> </div>
+            <!--  E : tambahan_Ventilator -->
+             <fieldset class="sxt row_rawat_intensif" style="display:{ROWINTENSIF}">
+                    <div>
+                        <label class="float-fix">
+                            Ada Pemakaian Ventilator ?
+                        </label>
+                        <input id="is_ventilator" name="is_ventilator" type="checkbox" value="t" onclick="tampil_ventilator()"  {CHECKEDVENTILATOR}/> <strong>Ya</strong>
+                    </div>
+                </fieldset>
+                <div style="clear:both"> </div>
+                <fieldset class="fth row_ventilator" style="display:{ROWVENTILATOR}">
+                    <div>
+                        <label class="float-fix">Intubasi</label>
+                        <input type="text" name="tgl_intubasi" id="tgl_intubasi" value="{VTGL_PULANG}" class="float" style="width:50% !important;" readonly onchange="menghitung_waktu()">
+                        <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl_intubasi', 'y-mm-dd')"></span>
+                        <input type="text" name="jam_intubasi" id="jam_intubasi" value="00:00:00" class="float" style="width:80px !important;" onkeyup="hitung_durasi_jam()">
+                    </div>
+                </fieldset>
+                <fieldset class="fth row_ventilator" style="display:{ROWVENTILATOR}">
+                    <div>
+                        <label class="float-fix">Ekstubasi</label>
+                        <input type="text" name="tgl_ekstubasi" id="tgl_ekstubasi" value="{VTGL_PULANG}" class="float" style="width:50% !important;" readonly onchange="menghitung_waktu()">
+                        <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl_ekstubasi', 'y-mm-dd')"></span>
+                        <input type="text" name="jam_ekstubasi" id="jam_ekstubasi" value="00:00:00" class="float" style="width:80px !important;" onkeyup="hitung_durasi_jam()">
+                    </div>
+                </fieldset>
+                <div style="clear:both"> </div>
+            <!--  E : tambahan_Ventilator -->
+            <fieldset class="fth row_ventilator" style="display:{ROWINTENSIF}">
                 <div>
                     <label class="float-fix">
                         Rawat Intensif (hari)
@@ -331,12 +360,13 @@ function copyIcd ()
                     <input id="rawat_intensif" name="rawat_intensif" type="text" value="{RAWATINTENSIF}" style="width:40px" />
                 </div>
             </fieldset>
-            <fieldset class="hlf" style="display:{ROWINTENSIF}">
+            <fieldset class="fth row_ventilator" style="display:{ROWINTENSIF}">
                 <div>
                     <label class="float-fix">Ventilator (jam)</label>
                     <input id="ventilator" name="ventilator" type="text" value="{VENTILATOR}" style="width:40px" />
                 </div>
             </fieldset>
+	        <div style="clear:both"> </div>
             <fieldset class="hlf">
                 <div>
                     <label class="float-fix">LOS (Hari)</label>
@@ -385,6 +415,19 @@ function copyIcd ()
                     <label class="float-fix">Tarif Poly Eksekutif</label>
                     <input type="text" id="tarif_poly_eks" name="tarif_poly_eks" value="{TARIF_POLY_EKS}"/>
                     <span class="txt-danger"> * (Masukan nilai tagihan untuk poly eksekutif <br><b style="font-weight:bold; font-style:italic">yang dibayarkan oleh pasien.</b> Mohon isi dengan benar)</span>
+                </div>
+            </fieldset>
+             <fieldset class="hlf" style="display:;">
+                <div>
+                    <label class="float-fix">Pasien TB
+                    </label>
+                    <strong class="fl" style="padding-top: 10px;margin-right: 15px;"><input type="checkbox" name="is_pasien_tb" id="is_pasien_tb_ya" value="t" onClick="return pasienTB();" {VCHKIS_PASIEN_TB} /> Ya </strong>
+                    <input type="text" name="nomor_register_sitb" id="nomor_register_sitb" value="{VSITB}" style="width:200px;margin-right: 15px;" class="fl sitb" />
+                    <input type="button" name="btn_sitb_validasi" id="btn_sitb_validasi" value="Validasi"  onClick="sitb_validasi();" class="btn btn-primary sitb" />
+                    <input type="button" name="btn_sitb_ubah" id="btn_sitb_ubah" value="Ubah"  onClick="sitb_ubah();" class="btn sitb" />
+                    <b id="txt_status_sitb">{VTXT_STATUS_SITB}</b>
+                    <input type="hidden" name="is_valid_sitb" id="is_valid_sitb" value="{VIS_VALID_SITB}" />
+                    <input type="hidden" name="is_ubah_sitb" id="is_ubah_sitb" value="0" />
                 </div>
             </fieldset>
         </div>
@@ -975,15 +1018,16 @@ function copyIcd ()
                 <td colspan="3" align="center">
                                         <div>Kelahiran:</div>
                                         <div style="width:80%;">
-                        <fieldset>
+                                        <fieldset>
                                                 <table width="100%" border="1" id="tbl-kelahiran">
                                                 <tr>
-                                                        <th>Urutan</th>
-                                                        <th>Waktu Kelahiran</th>
-                            <th>Cara Kelahiran</th>
-                                                        <th>Letak/Presentasi</th>
-                                                        <th>Kondisi</th>
-                            <th></th>
+                                                    <th>Urutan</th>
+                                                    <th>Waktu Kelahiran</th>
+                                                    <th>Cara Kelahiran</th>
+                                                    <th>Letak/Presentasi</th>
+                                                    <th>Kondisi</th>
+                                                    <th>Spesimen SHK</th>
+                                                    <th></th>
                                                 </tr>
                         <tr id="kelahiran-clone" style="display:none;">
                             <td><input type="text" class="urutan_kelahiran" name="urutan_kelahiran_clone" readonly /></td>
@@ -1009,7 +1053,27 @@ function copyIcd ()
                                                                 <input name="kondisi" class="kondisi" type="radio" value="livebirth" {CHKDIAL0} /><lbl>Hidup</lbl><br>
                                                                 <input name="kondisi" class="kondisi" type="radio" value="stillbirth" {CHKDIAL0} /><lbl>Meninggal</lbl>
                                                         </td>
-                            <td align="center"><button type="button" class="btn btn-sm btn-delete" data-trid="kelahiran-clone" onclick="deleteKelahiranItem(this.dataset.trid);"> <i class="fas fa-trash fa-lg text-danger"></i></button></td>
+                                                         <!-- S: update: 27122023: spesimen shk -->
+                                                        <td>
+                                                                <input name="spesimen_ambil" class="spesimen" type="radio" value="ya" data-urutan="1" onclick="changeSpesimen(this,this.dataset.urutan)" {VCHKSPE1} /><lbl>Diambil</lbl><br>
+                                                                <input name="spesimen_ambil" class="spesimen" type="radio" value="tidak" data-urutan="1" onclick="changeSpesimen(this,this.dataset.urutan)" checked /><lbl>Tidak Diambil</lbl>
+                                                                <div id="spesimen_wrap_tidak" class="spesimen_wrap_tidak">
+                                                                <b>Alasan tidak diambil:<b><br>
+                                                                <input name="shk_alasan" class="shk_alasan" type="radio" value="tidak-dapat" {VCHKALSPE1} /><lbl>Tidak dapat dilakukan</lbl><br>
+                                                                <input name="shk_alasan" class="shk_alasan" type="radio" value="akses-sulit" checked /><lbl>Akses sulit</lbl>
+                                                                </div>
+                                                                <div id="spesimen_wrap_ya" class="spesimen_wrap_ya" style="display:none;">
+                                                                <b>Lokasi pengambilan:</b><br>
+                                                                <input name="shk_lokasi" class="shk_lokasi" type="radio" value="tumit" {VCHKLOKSPE1} /> <lbl>Tumit</lbl><br>
+                                                                <input name="shk_lokasi" class="shk_lokasi" type="radio" value="vena" {VCHKLOKSPE2} /><lbl>Vena</lbl>
+                                                                <br><b>Waktu Pengambilan:</b><br>
+                                                                <input type="text" name="shk_spesimen_dttm" id="shk_spesimen_dttm" class="float shk_spesimen_dttm" style="width:120px !important;" />
+                                                                <span class="float append fas fa-calendar-alt shk_spesimen_dttp_cal" data-idinput="shk_spesimen_dttm" onclick="return showCalendar(this.dataset.idinput, 'y-mm-dd')"></span>
+                                                                <input type="text" name="shk_spesimen_dttm_jam" id="shk_spesimen_dttm_jam" class="float shk_spesimen_dttm_jam" style="width:80px !important;" />
+                                                                </div>
+                                                        </td>
+                                                        <!-- E: update: 27122023: spesimen shk -->
+                                                        <td align="center"><button type="button" class="btn btn-sm btn-delete" data-trid="kelahiran-clone" onclick="deleteKelahiranItem(this.dataset.trid);"> <i class="fas fa-trash fa-lg text-danger"></i></button></td>
                                                 </tr>
                         <!-- BEGIN DYNAMIC BLOCK: row_kelahiran -->
                         <tr id="kelahiran{VURUTAN}" class="ini-kelahiran">
@@ -1037,6 +1101,26 @@ function copyIcd ()
                                                                 <input name="kondisi_{VURUTAN}" class="kondisi" type="radio" value="livebirth" {VCHKKD1} /><lbl>Hidup</lbl><br>
                                                                 <input name="kondisi_{VURUTAN}" class="kondisi" type="radio" value="stillbirth" {VCHKKD2} /><lbl>Meninggal</lbl>
                                                         </td>
+                                                        <!-- S: update: 27122023: spesimen shk -->
+                                                        <td>
+                                                                <input name="spesimen_ambil_{VURUTAN}" class="spesimen" type="radio" value="ya" onclick="changeSpesimen(this,'{VURUTAN}')" {VCHKSPE1} /><lbl>Diambil</lbl><br>
+                                                                <input name="spesimen_ambil_{VURUTAN}" class="spesimen" type="radio" value="tidak" onclick="changeSpesimen(this,'{VURUTAN}')" {VCHKSPE2} /><lbl>Tidak Diambil</lbl>
+                                                                <div id="spesimen_wrap_tidak_{VURUTAN}" style="display:{VDISP_SPE_TIDAK}">
+                                                                <b>Alasan tidak diambil:<b><br>
+                                                                <input name="shk_alasan_{VURUTAN}" class="spesimen" type="radio" value="tidak-dapat" {VCHKALSPE1} /><lbl>Tidak dapat dilakukan</lbl><br>
+                                                                <input name="shk_alasan_{VURUTAN}" class="spesimen" type="radio" value="akses-sulit" {VCHKALSPE2} /><lbl>Akses sulit</lbl>
+                                                                </div>
+                                                                <div id="spesimen_wrap_ya_{VURUTAN}" style="display:{VDISP_SPE_YA};">
+                                                                <b>Lokasi pengambilan:</b><br>
+                                                                <input name="shk_lokasi_{VURUTAN}" class="spesimen" type="radio" value="tumit" {VCHKLOKSPE1}> <lbl>Tumit</lbl><br>
+                                                                <input name="shk_lokasi_{VURUTAN}" class="spesimen" type="radio" value="vena" {VCHKLOKSPE2} /><lbl>Vena</lbl>
+                                                                <br><b>Waktu Pengambilan:</b><br>
+                                                                <input type="text" name="shk_spesimen_dttm_{VURUTAN}" id="shk_spesimen_dttm_{VURUTAN}" class="float" value="{VSPEDTTM}" style="width:120px !important;" />
+                                                                <span class="float append fas fa-calendar-alt" onclick="return showCalendar('shk_spesimen_dttm_{VURUTAN}', 'y-mm-dd')"></span>
+                                                                <input type="text" name="shk_spesimen_dttm_jam_{VURUTAN}" id="shk_spesimen_dttm_jam_{VURUTAN}" value="{VSPEDTTM_JAM}" class="float" style="width:80px !important;" />
+                                                                </div>
+                                                        </td>
+                                                        <!-- E: update: 27122023: spesimen shk -->
                                                         <td align="center"><button type="button" class="btn btn-sm btn-delete" data-trid="kelahiran{VURUTAN}" onclick="deleteKelahiranItem(this.dataset.trid);"> <i class="fas fa-trash fa-lg text-danger"></i></button></td>
                                                 </tr>
                         <!-- END DYNAMIC BLOCK: row_kelahiran -->
@@ -1704,6 +1788,86 @@ function copyIcd ()
         }
     }
 
+    function sitb_validasi(){
+        var nomor_register_sitb = ($("#nomor_register_sitb").val()).trim();
+
+        if(nomor_register_sitb == ''){
+            alert("Nomor Register SITB Tidak boleh kosong");
+            return false;
+        }else{
+            $.ajax({
+                url : '?mod=eklaim_nh&cmd=verifikasi_sitb&regpid={REGPID}&no_sep={SEP}&no_sitb='+nomor_register_sitb,
+                type: 'GET',
+                crossDomain: true,
+                dataType: 'json',
+                success:function(data) {
+                    if(data.response_code == '200'){
+                        alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg+'  \nResponse Status :: '+data.response_status+'  \nResponse Detail :: '+data.response_detail);
+
+                        $("#txt_status_sitb").html(data.response_detail);
+                        if(data.response_status == 'VALID'){
+                                $("#is_valid_sitb").val('t');
+                                $("#is_ubah_sitb").val('0');
+                        }else{
+                                $("#is_valid_sitb").val('f');
+                        }
+
+                        }else if (data.response_code == '400'){
+                            alert(data.response_msg);
+                        }
+
+                        pasienTB();
+                    },
+                    error: function() {alert('gagal'); }
+            });
+        }
+    }
+
+    
+    function pasienTB(){
+        if('{VIS_FINALISASI}' == 't'){ // Jika sudah final
+            $("#btn_sitb_validasi").css("display","none");
+            $("#btn_sitb_ubah").css("display","none");
+            $("#nomor_register_sitb").attr("readonly","readonly");
+
+            return false;
+        }else{
+            if($("#is_pasien_tb_ya").is(":checked")){
+
+                $("#nomor_register_sitb").css("display","");
+                var is_valid_sitb = $("#is_valid_sitb").val();
+                if(is_valid_sitb == 't'){
+                    $("#btn_sitb_validasi").css("display","none");
+                    $("#btn_sitb_ubah").css("display","");
+                    $("#nomor_register_sitb").attr("readonly","readonly");
+                }else{
+                    $("#btn_sitb_validasi").css("display","");
+                    $("#btn_sitb_ubah").css("display","none");
+                    $("#nomor_register_sitb").removeAttr("readonly");
+                }
+            }else{
+                if($("#is_ubah_sitb").val() == '0' &&  $("#nomor_register_sitb").val() != '') return false; // Kudu klik ubah dulu
+
+                $("#btn_sitb_validasi").css("display","none");
+                $("#btn_sitb_ubah").css("display","none");
+                $("#nomor_register_sitb").css("display","none");
+                $("#nomor_register_sitb").removeAttr("readonly");
+            }
+
+            return true;
+        }
+    }
+
+    function sitb_ubah(){
+        $("#is_ubah_sitb").val('1');
+        $("#btn_sitb_validasi").css("display","");
+        $("#btn_sitb_ubah").css("display","none");
+        $("#nomor_register_sitb").removeAttr("readonly");
+        $("#txt_status_sitb").html('');
+    }
+    pasienTB();
+
+
     function duit_format(nStr) {
         nStr += '';
         x = nStr.split('.');
@@ -1802,9 +1966,20 @@ function copyIcd ()
     function open_intensif() {
         var intensif = document.getElementById('ari').checked;
         if (intensif == true) {
-            document.getElementById('row_rawat_intensif').style.display = '';
+            $(".row_rawat_intensif").css("display", "");
         } else {
-            document.getElementById('row_rawat_intensif').style.display = 'none';
+            $(".row_rawat_intensif").css("display", "none");
+        }
+    }
+
+    function tampil_ventilator(){
+        var intensif = document.getElementById('is_ventilator').checked;
+        if (intensif == true) {
+            // document.getElementById('row_rawat_intensif').style.display = '';
+        $(".row_ventilator").css("display", "");
+        } else {
+            // document.getElementById('row_rawat_intensif').style.display = 'none';
+        $(".row_ventilator").css("display", "none");
         }
     }
 
@@ -1862,6 +2037,19 @@ function copyIcd ()
 
         var icu_los = document.getElementById('rawat_intensif').value;
         var ventilator = document.getElementById('ventilator').value;
+
+        var is_ventilator = document.getElementById('is_ventilator').checked;
+        if(is_ventilator == true){
+            var tgl_intubasi = document.getElementById('tgl_intubasi').value;
+            var jam_intubasi = document.getElementById('jam_intubasi').value;
+            var tgl_ekstubasi = document.getElementById('tgl_ekstubasi').value;
+            var jam_ekstubasi = document.getElementById('jam_ekstubasi').value;
+        }else{
+            var tgl_intubasi = '';
+            var jam_intubasi = '';
+            var tgl_ekstubasi = '';
+            var jam_ekstubasi = '';
+        }
 
         // NAIK KELAS
         var naik_kelas = document.getElementById('naik').checked;
@@ -1964,6 +2152,7 @@ function copyIcd ()
         var url = 'sep=' + sep + '&regdate=' + regdate + '&disdate=' + disdate + '&jnsrawat=' + jnsrawat + '&klsrawat=' + klsrawat + '&berat=' + berat + '&disstatus=' + disstatus;
         var url = url + '&icd10=' + icd10 + '&icd9=' + icd9 + '&subacute=' + subacute + '&cronic=' + cronic + '&tarif_rs=' + tarif_rs + '&tarif_poly_eks=' + tarif_poly_eks;
         var url = url + '&dpjp=' + dpjp + '&icu_indikator=' + icu_indikator + '&icu_los=' + icu_los + '&ventilator=' + ventilator + '&kodetarif=' + kodetarif;
+        var url = url + '&is_ventilator=' + is_ventilator + '&tgl_intubasi=' + tgl_intubasi + '&jam_intubasi=' + jam_intubasi + '&tgl_ekstubasi=' + tgl_ekstubasi + '&jam_ekstubasi=' + jam_ekstubasi;
         var url = url + '&payor_cd=' + payor_cd + '&coder_nik=' + coder_nik + '&naik_kelas=' + naik + '&naik_ke_kelas=' + naik_ke_kelas + '&los_naikkelas=' + los_naikkelas;
         var url = url + '&cob_cd=' + cob_cd + '&pct=' + pct;
     var url = url + '&diagina=' + diagina + '&proina=' + proina; // update_ina_grouper
@@ -1996,11 +2185,63 @@ function copyIcd ()
         url_tarif += '&tarif_rs_bmhp=' + document.getElementById('tarif_rs_bmhp').value;
         url_tarif += '&tarif_rs_sewa_alat=' + document.getElementById('tarif_rs_sewa_alat').value;
 
+        if($(".ini-kelahiran").length){
+            var idx = 1;
+            var deliveries = [];
+            $(".ini-kelahiran").each(function(){
+                var trid = this.id;
+
+                var urutan_kelahiran = $('#'+trid+' .urutan_kelahiran').val();
+                var tgl_kelahiran = $('#'+trid+' .tgl_kelahiran').val();
+                var jam_kelahiran = $('#'+trid+' .jam_kelahiran').val();
+                var delivery_dttm = tgl_kelahiran+" "+jam_kelahiran;
+                var delivery_method = $('#'+trid+' input[name="delivery_method_'+idx+'"]:checked').val() ? $('#'+trid+' input[name="delivery_method_'+idx+'"]:checked').val() : '';
+
+                var use_manual = ($('#'+trid+' .use_manual').is(":checked")) ? "1" : "0";
+                var use_forcep = ($('#'+trid+' .use_forcep').is(":checked")) ? "1" : "0";
+                var use_vacuum = ($('#'+trid+' .use_vacuum').is(":checked")) ? "1" : "0";
+
+                var letak_janin = $('#'+trid+' input[name="letak_janin_'+idx+'"]:checked').val() ? $('#'+trid+' input[name="letak_janin_'+idx+'"]:checked').val() : '';
+                var kondisi = $('#'+trid+' input[name="kondisi_'+idx+'"]:checked').val() ? $('#'+trid+' input[name="kondisi_'+idx+'"]:checked').val() : '';
+
+                // S: update: 27122023: spesimen shk
+                var spesimen_ambil = $('#'+trid+' input[name="spesimen_ambil_'+idx+'"]:checked').val() ? $('#'+trid+' input[name="spesimen_ambil_'+idx+'"]:checked').val() : '';
+                var spesimen_alasan = $('#'+trid+' input[name="shk_alasan_'+idx+'"]:checked').val() ? $('#'+trid+' input[name="shk_alasan_'+idx+'"]:checked').val() : '';
+                var shk_lokasi = $('#'+trid+' input[name="shk_lokasi_'+idx+'"]:checked').val() ? $('#'+trid+' input[name="shk_lokasi_'+idx+'"]:checked').val() : '';
+                var shk_spesimen_dttm_tgl = $('#'+trid+' input[name="shk_spesimen_dttm_'+idx+'"]').val();
+                var shk_spesimen_dttm_jam = $('#'+trid+' input[name="shk_spesimen_dttm_jam_'+idx+'"]').val();
+                var shk_spesimen_dttm = shk_spesimen_dttm_tgl+" "+shk_spesimen_dttm_jam;
+                // E: update: 27122023: spesimen shk
+
+                var delivery = {
+                    "delivery_sequence":urutan_kelahiran,
+                    "delivery_method":delivery_method,
+                    "delivery_dttm":delivery_dttm,
+                    "letak_janin":letak_janin,
+                    "kondisi":kondisi,
+                    "use_manual":use_manual,
+                    "use_forcep":use_forcep,
+                    "use_vacuum":use_vacuum,
+                    "shk_spesimen_ambil": (spesimen_ambil != null) ? spesimen_ambil : 'tidak', // update: 27122023: spesimen shk
+                    "shk_alasan": (spesimen_alasan != null) ? spesimen_alasan : 'tidak-dapat', // update: 27122023: spesimen shk
+                    "shk_lokasi": shk_lokasi, // update: 27122023: spesimen shk
+                    "shk_spesimen_dttm": shk_spesimen_dttm, // update: 27122023: spesimen shk
+                };
+                deliveries.push(delivery);
+
+                //console.log($('#'+trid+' .use_manual').is(":checked"));
+
+                idx++;
+            });
+            console.log(deliveries);
+        }
+
         $.ajax({
             url: '?mod=eklaim_nh&cmd=eclaim_fill_update&regpid={REGPID}&' + url + url_tarif,
             type: 'GET',
             crossDomain: true,
             dataType: 'json',
+            data: {deliveries: deliveries},
             success: function (data) {
                 if (data.response_code != 200) {
                     // alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
@@ -2013,6 +2254,79 @@ function copyIcd ()
             },
             error: function () { alert('gagal'); }
         });
+    }
+
+    function changeSpesimen(el, idx){
+      console.log('spesimen_wrap_tidak_'+idx);
+      if(el.value == 'tidak'){
+        document.getElementById('spesimen_wrap_tidak_'+idx).style.display = 'block';
+        document.getElementById('spesimen_wrap_ya_'+idx).style.display = 'none';
+      } else {
+        document.getElementById('spesimen_wrap_tidak_'+idx).style.display = 'none';
+        document.getElementById('spesimen_wrap_ya_'+idx).style.display = 'block';
+      }
+    }
+
+    function menghitung_waktu(){
+        const startDate = document.getElementById('tgl_intubasi').value;
+        const endDate = document.getElementById('tgl_ekstubasi').value;
+
+        if (!startDate || !endDate) {
+            alert('Harap pilih kedua tanggal.');
+            return false;
+        }
+        // Konversi ke objek Date
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+
+        // Hitung selisih waktu dalam milidetik
+        const diffTime = end - start;
+
+        // Konversi milidetik ke hari
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+        if (diffDays < 0) {
+            alert('Tanggal akhir harus lebih besar atau sama dengan tanggal mulai.');
+            return false;
+        } else {
+            document.getElementById('rawat_intensif').value = diffDays;
+
+            const jam = diffDays * 24;
+            document.getElementById('ventilator').value = jam;
+            hitung_durasi_jam();
+        }
+    }
+
+    function hitung_durasi_jam() {
+        const startDate = document.getElementById('tgl_intubasi').value;
+        const endDate = document.getElementById('tgl_ekstubasi').value;
+        const startTime = document.getElementById('jam_intubasi').value;
+        const endTime = document.getElementById('jam_ekstubasi').value;
+
+        // Validasi input
+        if (!startDate || !endDate || !startTime || !endTime) {
+            alert("Harap lengkapi semua input.");
+            return false;
+        }
+
+        // Gabungkan tanggal dan waktu
+        const startDateTime = new Date(`${startDate}T${startTime}`);
+        const endDateTime = new Date(`${endDate}T${endTime}`);
+
+
+
+        // Periksa apakah waktu selesai lebih besar dari waktu mulai
+        if (endDateTime < startDateTime) {
+            alert("Waktu selesai harus setelah waktu mulai.");
+            return false;
+        }
+
+        // Hitung selisih dalam milidetik dan konversi ke jam
+        const diffMilliseconds = endDateTime - startDateTime;
+        const diffHours = diffMilliseconds / (1000 * 60 * 60);
+
+        // Tampilkan hasil
+        document.getElementById('ventilator').value = diffHours; 
     }
 
     function grouping_pertama(){
