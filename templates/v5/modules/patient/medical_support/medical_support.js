@@ -1728,6 +1728,12 @@ var MedicalSupport = {
 						}
 					}
 				},
+				{
+                                        "targets": [9],
+                                        "render" : function(data, type, row, meta){
+                                                return row[10]
+                                        }
+                                },
 			],
 		});
 	},

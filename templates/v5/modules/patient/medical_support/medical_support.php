@@ -1002,23 +1002,22 @@
       elseif($param=='all') $addsql = " AND b.pid=?";
 
       $sql = "SELECT a.locid, a.order_date, a.sampling_date, (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat,
-                    e.name_real as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
-
-                    b.pid, b.regpid, b.no_reg as regnum, a.is_valid  ,a.is_finished, STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param
-
+                    get_doctor_name(a.tester_id) as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
+                    b.pid, b.regpid, b.no_reg as regnum, a.is_valid  ,a.is_finished, f.name_real as confirm_by,e.confirm_date
               FROM laboratory_order_chem a
                   INNER JOIN regpatient b ON b.regpid=a.regpid
                   LEFT JOIN person c ON c.pid=a.create_id
                   LEFT JOIN person d ON d.pid=a.valid_by
-                  LEFT JOIN person e ON a.tester_id = e.pid
-                  LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid
-                  LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid 
-                  LEFT JOIN bill_patient_row h ON g.lodid = h.bill_id AND h.bphid = 4 AND a.regpid = h.regpid
-                  LEFT JOIN bill_patient i ON h.bpid = i.bpid
-              WHERE 1=1 AND a.is_pa is true {$addsql}
-               GROUP BY  a.locid, a.order_date, a.sampling_date, b.is_inpatient,
-                    e.name_real, c.name_real, d.name_real,
-                    b.pid, b.regpid, b.no_reg, a.is_valid  ,a.is_finished, gg.lpname, gg.lpid
+                  LEFT JOIN (
+                        SELECT a.locid,c.confirm_pid,c.confirm_date
+                        FROM laboratory_order_chem a
+                        JOIN laboratory_order_chem_detail b ON (a.locid = b.locid)
+                        LEFT JOIN bill_patient_row c ON (c.bill_id = b.lodid AND c.bphid = 4)
+                        WHERE a.regpid = '$regpid'
+                        GROUP BY a.locid,c.confirm_pid,c.confirm_date
+                  ) e ON (a.locid = e.locid)
+                  LEFT JOIN person f ON (e.confirm_pid = f.pid)
+	      WHERE 1=1 AND a.is_pa is true {$addsql}
               ORDER BY a.order_date DESC";
 
       //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
@@ -1060,8 +1059,9 @@
           $no_order,
           $rs->fields['nama_dokter'],
           $rs->fields['usercreate'],
-          $rs->fields['param'],
-          $rs->fields['nama_confirm'],
+          $list_test,
+	  $rs->fields['nama_confirm'],
+	  ($rs->fields['confirm_by']) ?  date('d F Y H:i',strtotime($rs->fields['confirm_date']))."<br><b> By : ".$rs->fields['confirm_by']."</b>" : '',
           ''
         );
 
