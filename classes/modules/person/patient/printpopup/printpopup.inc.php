@@ -1239,16 +1239,6 @@ class printpopup extends patient
 
 
 	}
-
-
-
-
-
-
-
-
-
-
 	else
 	{
 		$cek_pasien="SELECT is_inpatient FROM regpatient WHERE regpid='$regpid_5'";
@@ -2584,11 +2574,8 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
 	    
 	$target_printer = $base->kcfg[$target_ip]['label'];
-        $print_settings = 'landscape,8x';
-	
-	if($target_ip == '10.4.15.100' OR $target_ip == '10.4.15.98'){
-		$print_settings = 'landscape,5x';	
-	}
+	$print_settings = 'landscape,5x';
+
 	if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
         @unlink($filename);
         die();
@@ -2968,14 +2955,10 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       $regpid = $this->get_var('regpid');
       $pid = $this->get_var('pid');
       $target_ip = $this->get_var('ip_apm');
-      //if($target_ip == '10.4.15.168')
-	//      $target_ip = '10.4.15.100';
-
-
-	if($target_ip == '10.4.15.100' OR $target_ip == '10.4.15.98'){
-		//echo 'here';
-		 $this->sub_print_gabung($base); 
-         }	
+	
+      if($target_ip)
+      	$this->sub_print_gabung($base); 
+	
       $curls = curl_init();
       $file = $pid.date('_YmdHis').str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT).'.pdf';
       $filename = "tmp/autoprint/".$file;
@@ -3003,11 +2986,9 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       
       // if ($this->S['userdata']->pid == 1) $target_ip = '10.2.15.12';
       if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
-        $target_printer = $base->kcfg[$target_ip]['sep'];
-        $print_settings = 'potrait,3x';
-	if($target_ip == '10.4.15.100' OR $target_ip == '10.4.15.98'){
-                $print_settings = 'potrait,1x';
-         }
+        $target_printer = $base->kcfg[$target_ip]['sep']; 
+        $print_settings = 'potrait,1x';
+        
 	if ($target_printer) $ok = $this->_send_to_autoprint($base, NULL, $filename, $target_ip, $target_printer, $print_settings);
         die();
       } else if ($this->get_var('debug') == 't') {
@@ -3336,16 +3317,17 @@ body { font-family: Arial, Helvetica, sans-serif; margin:0; padding:0; }
 .wrap { display:flex; flex-direction:column; min-height:100vh; }
 .row { width:100%; box-sizing:border-box; }
 
-/* Bagian atas */
-.sep { 
-  margin-top:0;           /* hilangkan hanya margin atas */
-  padding:4mm 2mm 2mm; 
-  border-bottom:1px dashed #000; 
+/* Bagian atas (SEP 60%) */
+.sep {
+  flex: 0 0 60%;           /* tinggi tetap 60% */
+  padding:4mm 2mm 2mm;
+  border-bottom:1px dashed #000;
+  overflow:hidden;         /* biar konten lebih dari 60% tidak meluber */
 }
 
-/* Bagian tracer di tengah */
+/* Bagian tracer di bawah (40%) */
 .tracer-wrap {
-  flex:1;
+  flex: 0 0 40%;           /* tinggi tetap 40% */
   display:flex;
   justify-content:center;  /* center horizontal */
   align-items:center;      /* center vertical */
