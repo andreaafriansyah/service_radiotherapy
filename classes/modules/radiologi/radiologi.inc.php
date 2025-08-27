@@ -5945,6 +5945,16 @@ class radiologi extends modules
 				if (!empty($roid)) $class_name = $base->dbGetOne("SELECT b.class_name 
 					FROM bill_patient_row a, hotel_class b 
 					WHERE a.hcid = b.hcid AND a.bphid = 5 AND a.bill_id = {$roid}");
+
+
+		//Untuk get waktu selesai PACS
+		$mrn = $rs->fields['pid'];
+		$no_order = $rs->fields['romid'];
+		$id_cabang = 4;
+
+		$waktu_selesai_api = $this->getWaktuSelesai($mrn, $no_order, $id_cabang);
+
+
       	$tpl->assign(array(
 					'VTEST'	=> $rs_rad->fields['jenis_periksa'],
 
@@ -6019,6 +6029,9 @@ class radiologi extends modules
 		'VWAKTU_TRANSAKSI' => $rs->fields['tgl_transaksi'],
 		'VWAKTU_PEMERIKSA' => $rs->fields['tgl_kedatangan'],
 		'VWAKTU_ESIGN' => $rs->fields['tgl_esign'],
+		'VWAKTU_SELESAI_PACS' => $waktu_selesai_api,
+
+			// hasil echo
 
 		'hasil1'  => $hasil_echo['hasil1'],
 			'hasil2'  => $hasil_echo['hasil2'],
@@ -11772,6 +11785,21 @@ class radiologi extends modules
 			}else $selisih_kedatangan = " - ";
 			*/
 
+			// ambil pid pasien
+			$pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$rs->fields['regpid']." ");
+
+			// ambil waktu selesai PACS langsung dari fungsi API
+			$waktu_selesai_pacs = $this->getWaktuSelesai($pid, $rs->fields['romid'], "4");
+
+			// hitung selisih dengan kedatangan pasien (tgl_konfirm)
+			$selisih_pacs_kedatangan = "-";
+			if (!empty($waktu_selesai_pacs) && !empty($rs->fields['tgl_konfirm'])) {
+				$dt_start = new DateTime($rs->fields['tgl_konfirm']); // kedatangan
+				$dt_end   = new DateTime($waktu_selesai_pacs);        // selesai PACS
+				$interval = $dt_start->diff($dt_end);
+				$selisih_pacs_kedatangan = $interval->format('%h jam %i menit %s detik');
+			}
+
 			$tpl->assignDynamic('row',array(
 				'VNO'		=> $no,
 				'VNORM'		=> $this->get_medical_record_id($base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$rs->fields('regpid')." ")),
@@ -11793,6 +11821,8 @@ class radiologi extends modules
 				'VESIGN_TIME' => $rs->fields['esign_time'] ? date('d-m-Y H:i:s', strtotime($rs->fields['esign_time'])) : ' - ',
 				'VSELISIH_ESIGN_KEDATANGAN' => $rs->fields['selisih_esign_kedatangan'] ?: '-',
 				'VSELISIH_ESIGN_ORDER' => $rs->fields['selisih_esign_order'] ?: '-',
+				'VWAKTU_SELESAI_PACS' => $waktu_selesai_pacs ? date('d-m-Y H:i:s', strtotime($waktu_selesai_pacs)) : ' - ',
+				'VSELISIH_PACS_KEDATANGAN' => $selisih_pacs_kedatangan,
 			));
 			$tpl->parseConcatDynamic('row');
 			$no++;
@@ -12368,6 +12398,76 @@ class radiologi extends modules
         ]));
 
     }
+
+	//Untuk mendapatkan token dari sentra untuk akses API
+	function getSentraToken() {
+		$url = "https://viewer.sentramedikahospitals.com/auth/login";
+		$payload = json_encode([
+			"username" => "teramedik",
+			"password" => "mlr0fidf",
+			"validator" => "sentra-api"
+		]);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_POST, true);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+			"Content-Type: application/json"
+		]);
+		$result = curl_exec($ch);
+		curl_close($ch);
+
+		$data = json_decode($result, true);
+		if (isset($data['data']['token'])) {
+			return $data['data']['token'];
+		} else {
+			return null;
+		}
+	}
+
+	function getWaktuSelesai($mrn, $no_order, $id_cabang = "4") {
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			return null;
+		}
+
+		$url = "https://viewer.sentramedikahospitals.com/generateurl/get-date-dicom";
+		$payload = json_encode(array(
+			"mrn" => $mrn,
+			"id_cabang" => $id_cabang,
+			"no_order" => $no_order
+		));
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_POST, true);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+			"Content-Type: application/json",
+			"Authorization: Bearer " . $token
+		));
+		$result = curl_exec($ch);
+		curl_close($ch);
+
+		$data = json_decode($result, true);
+		if (!empty($data['data'])) {
+			$times = array();
+			foreach ($data['data'] as $row) {
+				if (isset($row['created_time'])) {
+					$times[] = $row['created_time'];
+				}
+			}
+			if (!empty($times)) {
+				rsort($times);
+				return $times[0]; // ambil yang terbaru
+			}
+		}
+
+		return null;
+	}
+
+
 
 }
 ?>
