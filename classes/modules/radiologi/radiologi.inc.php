@@ -10147,17 +10147,17 @@ class radiologi extends modules
 			$base->db->CommitTrans();
 			if($is_finished == 't'){
 	
-				//$this->sub_radiologi_search_order_edit($base);	
-				echo "<script>
-				        //alert('Hasil Pemeriksaan Berhasil Disimpan!');
-					window.open('print.php?mod=radiologi_result&romid=".$romid."','Window1','menubar=no,,,toolbar=no');
-					location.replace('?mod=radiologi_list_order_edit&regpid=".$regpid."&romid=".$romid."&action=edit&".MYSID."');
-    				</script>";	
+				//$this->sub_radiologi_search_order_edit($base);
+				die("<script language='javascript'>
+                                        window.open('print.php?mod=radiologi_result&romid=".$romid."','Window1','menubar=no,,,toolbar=no');
+                                        location.replace('?mod=radiologi_search_order&cmd=radiologi_search_order&Submit=Cari&romid=".$romid."&".MYSID."');
+                                </script>");	
 			}else{
-				die("<script language='javascript'>        
-					window.open('print.php?mod=radiologi_result&romid=".$romid."','Window1','menubar=no,,,toolbar=no');
-					location.replace('?mod=radiologi_search_order&cmd=radiologi_search_order&Submit=Cari&romid=".$romid."&".MYSID."');
-                  		</script>");
+				die("<script>
+                                        //alert('Hasil Pemeriksaan Berhasil Disimpan!');
+                                        window.open('print.php?mod=radiologi_result&romid=".$romid."','Window1','menubar=no,,,toolbar=no');
+                                        location.replace('?mod=radiologi_list_order_edit&Submit=Cari&regpid=".$regpid."&romid=".$romid."&action=edit&".MYSID."');
+                                </script>");
 			}
 		}
 		else
