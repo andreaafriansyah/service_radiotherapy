@@ -1,30 +1,24 @@
 <!-- START: radiologi_result_new.html -->
 <style>
-br {
-    display: block;
-    margin-top: 0px;
-    line-height: 2px !important;
-}
-	*, body, html {
-    font-family: "Helvetica Lt", Arial, monospace, sans-serif;
-}
-</script>
-<style type="text/css">
-br {
-    display: block;
-    /*margin-top: 8px;*/
-    line-height: 2px !important;
-}
+	br {
+		display: block;
+		margin-top: 0px;
+		line-height: 2px !important;
+	}
 
-@media print {
+	*,
+	body,
+	html {
+		font-family: "Helvetica Lt", Arial, monospace, sans-serif;
+	}
 
-br {
-    display: block;
-    /*margin-top: 8px;*/
-    line-height: 2px !important;
-}
+	</script><style type="text/css">br {
+		display: block;
+		/*margin-top: 8px;*/
+		line-height: 2px !important;
+	}
 
-}
+	@media print {
 
 .ttd {
 		display: flex;
@@ -47,52 +41,72 @@ br {
 	.print .kop span.addr { font-size: .6em; line-height: 1.3em; }
 	.print .kop .hif2 { float: right; border: 1px solid #ccc; width: 180px; padding: 3px; margin-top: 20px; }
 	.print .kop .hif2 table.cleared td { padding: 0; }
-
-	.print table table td { padding: 1.9px 8px; font-size: 12px; }
-	.print table.cleared td { font-size: 12px; }
-	.print table table td.label .no_foto { margin-right: 20px; font-size: 12px; float: right; display: inline; }
+	.print .kop {
+		overflow: hidden;
+		line-height: 1em;
+		border-bottom: 1.6px solid #000;
+		padding-bottom: 6px;
+	}
 
   .print table td span { font-size: 15px !important; font-style:normal; font-family:;}
   br { display:block; /*margin-top:8px;*/ line-height:18px; }
 </style>
 
 <style type="text/css" media="print">
-	@page { margin-top: /*3.5cm*/ 0.5cm; }
+	@page {
+		margin-top:
+			/*3.5cm*/
+			0.5cm;
+	}
 
-	body { margin: 0; padding: 0; height: 60%; }
+	body {
+		margin: 0;
+		padding: 0;
+		height: 60%;
+	}
 
-    body .print { margin: 0 0 0 1cm; padding: 0; }
+	body .print {
+		margin: 0 0 0 1cm;
+		padding: 0;
+	}
 
 	/*.printfooter { width: 100%; position: absolute; bottom: 70px; }*/
-	.printfooter { width: 100%; bottom: 70px; }
-	.print_function { display: none; }
-/*	br { display:block; margin-top:8px; line-height:18px; } */
+	.printfooter {
+		width: 100%;
+		bottom: 70px;
+	}
+
+	.print_function {
+		display: none;
+	}
+
+	/*	br { display:block; margin-top:8px; line-height:18px; } */
 
 	@media print {
-		.no-print { display: none; }
+		.no-print {
+			display: none;
+		}
 	}
-	td.no-print { display: none; }
+
+	td.no-print {
+		display: none;
+	}
 </style>
 
 <script language="JavaScript">
-	function printPage ()
-	{
+	function printPage() {
 		window.print();
 		window.location.replace('?mod=radiologi_result&romid={VROMID}&{MYSID}');
 	}
 
-	function printPageItem (id)
-	{
+	function printPageItem(id) {
 		var i = 1;
 
-		if (document.all)
-		{
+		if (document.all) {
 			document.all.divButtons.style.visibility = 'hidden';
 
-			while (i <= {MAX})
-			{
-				if (i == id)
-				{
+			while (i <= { MAX }) {
+				if (i == id) {
 					GetObjectByName('divPrintItem[' + i + ']').style.display = '';
 					GetObjectByName('divButtonItem[' + i + ']').style.display = 'none';
 				}
@@ -106,25 +120,22 @@ br {
 			window.print();
 			document.all.divButtons.style.visibility = 'visible';
 		}
-		else
-		{
-	        document.all.divButtons.style.visibility = 'hidden';
+		else {
+			document.all.divButtons.style.visibility = 'hidden';
 			jsPrint(window, true);
 			document.all.divButtons.style.visibility = 'visible';
 
-			while (i <= {MAX})
-			{
+			while (i <= { MAX }) {
 				GetObjectByName('divPrintItem[' + i + ']').style.display = '';
 				GetObjectByName('divButtonItem[' + i + ']').style.display = '';
 			}
 		}
 	}
 
-	function printPreview ()
-	{
+	function printPreview() {
 		var language = $('#language').val();
 		var no_foto = $('#nofoto').val();
-		NewWindow('print.php?mod=cek_radiologi_result&roid={VROID}&romid={VROMID}&nofoto='+no_foto+'&language='+language+'&{SID}', 'print_lab', 350, 200, 'yes');
+		NewWindow('print.php?mod=cek_radiologi_result&roid={VROID}&romid={VROMID}&nofoto=' + no_foto + '&language=' + language + '&{SID}', 'print_lab', 350, 200, 'yes');
 		document.getElementById('nofoto_txt').innerHTML = no_foto;
 		document.getElementById('nofoto').style.display = 'none';
 		window.print();
@@ -141,30 +152,31 @@ br {
 		});
 	});
 
-	function set_huruf_div(){
-			
-		var isi = document.getElementById('huruf_hasil').value;
-		document.getElementById('div_isi').style.fontSize = isi+"px";
+	function set_huruf_div() {
 
-	}	
+		var isi = document.getElementById('huruf_hasil').value;
+		document.getElementById('div_isi').style.fontSize = isi + "px";
+
+	}
 
 </script>
 <style>
-.print table td span {
-    font-size: 12px !important;
-    font-style: normal;
-    line-height: 12px;
-}
-			@media print {
-				body .print {
-					margin: 0 !important;
-				}
-			}
+	.print table td span {
+		font-size: 12px !important;
+		font-style: normal;
+		line-height: 12px;
+	}
 
-.print table table td {
-    padding: 2px 8px !important;
-    font-size: 12px;
-}
+	@media print {
+		body .print {
+			margin: 0 !important;
+		}
+	}
+
+	.print table table td {
+		padding: 2px 8px !important;
+		font-size: 12px;
+	}
 </style>
 <!-- print page wrapper start -->
 <div class="print_function" style="display: {DISPNONMOBILE} {DISPMERGE};">
@@ -187,8 +199,8 @@ br {
 		<span style="float: right">{VGROUP} <input type="submit" value="View" /></span>
 		<span style="margin-left:50px !important">
 			Ukuran Huruf
-			<input type="text" id="huruf_hasil" value=""/>
-			<input type="button" id="set_huruf"  value="submit" onClick="set_huruf_div()"/>
+			<input type="text" id="huruf_hasil" value="" />
+			<input type="button" id="set_huruf" value="submit" onClick="set_huruf_div()" />
 			<!--select id="huruf_hasil" name="huruf_hasil" onChange="set_huruf_div()">
 				<option value="8">8 px</option>
 				<option value="9">9 px</option>
@@ -206,7 +218,7 @@ br {
 </form>
 
 <div class="print" style="margin-top: -20px !important;">
-<!--	<div style="padding-top: 10px;padding-bottom: 10px;padding-right: 10px;">
+	<!--	<div style="padding-top: 10px;padding-bottom: 10px;padding-right: 10px;">
 			<img src="{RS_LOGO_PRINT}" class="omni" style="width: 120px;height: 110px;float: left;"><br>
             <div style="font-size: 11px;line-height: 9px;font-size: 'Arial';padding-top: 10px;float: right;">
                 <span  style="font-weight: bold;font-size: 24px !important;padding-bottom: 0px">{NAME_RS}</span><br>
@@ -233,7 +245,7 @@ br {
 			</td>
 		</tr>
 	</table>
-	
+
 	<!-- print content start -->
 	<table width="100%" class="order-info">
 		<tr>
@@ -242,10 +254,12 @@ br {
 					<tbody>
 						<tr>
 							<td style="text-align: center;" colspan="4">
-								<h1 style="text-align: center;margin-top: 1%;font-family: Arial;margin: 0 !important; font-weight: bold; text-transform: uppercase;">
+								<h1
+									style="text-align: center;margin-top: 1%;font-family: Arial;margin: 0 !important; font-weight: bold; text-transform: uppercase;">
 									{{Hasil Radiologi}}
 									<br>
-									<span style="text-transform: none; margin-top: 1%; margin: 0 !important; color: black;">
+									<span
+										style="text-transform: none; margin-top: 1%; margin: 0 !important; color: black;">
 										{{Pemeriksaan}}:
 									</span>
 								</h1>
@@ -256,57 +270,53 @@ br {
 						</tr>
 						<tr>
 							<td class="label">{{Film No.}} / No. Foto</td>
-							<td>: {Photo} / <input type="text" name="nofoto" id="nofoto" value="{VNO_FOTO}"/><font id="nofoto_txt"></font></td>
+							<td>: {Photo} / <input type="text" name="nofoto" id="nofoto" value="{VNO_FOTO}" />
+								<font id="nofoto_txt"></font>
+							</td>
 							<td class="label">{{No. Reg}} / {No_RM}</td>
 							<td>: {VNO_REGPID} / {VNO_PID}</td>
 						</tr>
-            <tr>
-              <td class="label">{Nama}</td>
-              <td>: {NAMA_PASIEN} ({SEX})</td>
-              <td class="label">{{TL / Umur / JK}}</td>
-              <td>: {VTGL_LHR} / {UMUR} / {SEX}</td>
-            </tr>
-            <tr>
-              <td class="label">{Alamat}</td>
-              <td>: {VALAMAT}</td>
-              <td class="label">{{Tgl. Periksa}}</td>
-              <td>: {VTGL_PERIKSA}</td>
-            </tr>
-            <tr>
-              <td class="label">{{Dokter}}</td>
-              <td>: {DOKTER_PEMINTA}</td>
-              <td class="label">{{Poliklinik / Kamar}}</td>
-              <td>: {VPOLY}</td>
-            </tr>
-            <tr>
-              <td class="label">{{Pembayar}}</td>
-              <td>: {VPENJAMIN}</td>
-              <td class="label">{{Ruang Rawat}}</td>
-              <td>: {{Radiologi}}</td>
-            </tr>
-            <tr>
-              <td class="label">{{Pemeriksaan}}</td>
-              <td>: {VTEST}</td>
-              <td class="label">{{Kelas}}</td>
-              <td>: {VCLASS}</td>
-            </tr>
+						<tr>
+							<td class="label">{Nama}</td>
+							<td>: {NAMA_PASIEN} ({SEX})</td>
+							<td class="label">{{Ruang Rawat}}</td>
+							<td>: {{Radiologi}}</td>
+						</tr>
+						<tr>
+							<td class="label">{Alamat}</td>
+							<td>: {VALAMAT}</td>
+							<td class="label">{{Kelas}}</td>
+							<td>: {VCLASS}</td>
+						</tr>
+						<tr>
+							<td class="label">{{Dokter}}</td>
+							<td>: {DOKTER_PEMINTA}</td>
+							<td class="label">{{Pemeriksaan}}</td>
+							<td>: {VTEST}</td>
+						</tr>
+						<tr>
+							<td class="label">{{Pembayar}}</td>
+							<td>: {VPENJAMIN}</td>
+							<td class="label">Tanggal Periksa</td>
+							<td>: {VWAKTU_PEMERIKSA}</td>
+						</tr>
+						<tr>
+							<td class="label">{{TL / Umur / JK}}</td>
+							<td>: {VTGL_LHR} / {UMUR} / {SEX}</td>
+							<td class="label">Tanggal Order</td>
+							<td>: {VWAKTU_TRANSAKSI}</td>
+						</tr>
 
-			<tr>
-				<td class="label">Waktu Transaksi</td>
-				<td>: {VWAKTU_TRANSAKSI}</td>
-				<td class="label">Waktu Pemeriksaan</td>
-				<td>: {VWAKTU_PEMERIKSA}</td>
-			</tr>
-			<tr>
-				<td class="label">Waktu Selesai</td>
-				<td>: {VWAKTU_ESIGN}</td>
-				<td></td>
-				<td></td>
-			</tr>
+						<tr>
+							<td class="label">{{Poliklinik / Kamar}}</td>
+							<td>: {VPOLY}</td>
+							<td class="label">Tanggal Selesai</td>
+							<td>: {VWAKTU_ESIGN}</td>
+						</tr>
 
-            <tr>
-		          <td style="border-bottom: #000 solid 2px;" height="10px" colspan="4"></td>
-		        </tr>
+						<tr>
+							<td style="border-bottom: #000 solid 2px;" height="10px" colspan="4"></td>
+						</tr>
 					</tbody>
 				</table>
 
@@ -327,15 +337,22 @@ br {
 						</td>
 					</tr> -->
 					<tr>
-						<td><div style="margin-left: 1cm !important;margin-right: 0.5cm !important;  font-size: 13px !important;text-align: justify; margin-bottom: 10px !important;" id="div_isi">{VDIAGNOSE}</div></td>
+						<td>
+							<div style="margin-left: 1cm !important;margin-right: 0.5cm !important;  font-size: 13px !important;text-align: justify; margin-bottom: 10px !important;"
+								id="div_isi">{VDIAGNOSE}</div>
+						</td>
 						<td width="5%" class="no-print" style="display: none;">
 							<div id="gambar[]" style="display: {DISIMAGES};">
-								<a onclick="NewWindow(this.href, 'rad_list_order_image', '1000', '600', 'yes');return false;" href="?mod=radiologi_upload_img&roid={vroid}&regpid={vregpid}&romid={vromid}&edit=f&{SID}">
-									<img border="0" align="absmiddle" alt="{{Lihat Hasil Radiologi}}" src="images/icons/soap/uploaded_images.png" />
+								<a onclick="NewWindow(this.href, 'rad_list_order_image', '1000', '600', 'yes');return false;"
+									href="?mod=radiologi_upload_img&roid={vroid}&regpid={vregpid}&romid={vromid}&edit=f&{SID}">
+									<img border="0" align="absmiddle" alt="{{Lihat Hasil Radiologi}}"
+										src="images/icons/soap/uploaded_images.png" />
 								</a>
 								&nbsp;
-								<a onclick="NewWindow(this.href, 'rad_item_order_image', '1000', '600', 'yes');return false;" href="print.php?mod=radiologi_no_header&cmd=print_radiologi_peritem&roid={vroid}&{SID}">
-									<img border="0" align="absmiddle" alt="{{Lihat Hasil Radiologi Per Item}}" src="images/icon/bubble-jet-printer-icon.png" />
+								<a onclick="NewWindow(this.href, 'rad_item_order_image', '1000', '600', 'yes');return false;"
+									href="print.php?mod=radiologi_no_header&cmd=print_radiologi_peritem&roid={vroid}&{SID}">
+									<img border="0" align="absmiddle" alt="{{Lihat Hasil Radiologi Per Item}}"
+										src="images/icon/bubble-jet-printer-icon.png" />
 								</a>
 							</div>
 						</td>
@@ -343,7 +360,7 @@ br {
 					<!-- END DYNAMIC BLOCK: row -->
 				</table>
 			</td>
-        </tr>
+		</tr>
 	</table>
 
 	<div class="printfooter" style="">
@@ -359,13 +376,13 @@ br {
 			</tr>
 		</table>
 	</div>
-<!-- print content end -->
+	<!-- print content end -->
 
 </div>
 <!-- print page wrapper end -->
 
 <script language="javascript">
-	{PRINT}
+	{ PRINT }
 </script>
 
 <!-- END: radiologi_result_new.html -->
