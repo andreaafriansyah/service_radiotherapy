@@ -318,10 +318,9 @@
   <tbody>
   </table>
 </div>
+<script>
 
-
-
-
+</script>
 <script type="text/javascript">
   function get_cb_poli() {
     var jns_kontrol = frm_rk.jns_kontrol.value;
@@ -362,8 +361,8 @@
       data: data,
       success: function (result) {
         var hasil = $.evalJSON(result);
-				var tammes= hasil[1];
-				var hasil = hasil[0];
+	var tammes= hasil[1];
+	var hasil = hasil[0];
         var myoption = "";
         var mylist_poli = "";
         var vkode_poli = "{VKODE_POLI}";
@@ -375,8 +374,8 @@
           var selected_poli = "";
           for (var i = 0, len = hasil.length; i < len; i++) {
             myData = hasil[i];
-            selected_poli = (myData['kodePoli'] == vkode_poli) ? 'selected="selected"' : '' ;
-            
+            selected_poli = (myData['kodePoli'] == vkode_poli) ? 'selected="selected"' : '' ; 
+
             if(myData['kodePoli'] == vkode_poli) {
               selected_poli = 'selected="selected"';              
               $('#poli').val(myData['kodePoli']);
@@ -441,6 +440,8 @@
         var mylist_dpjp = "";
         var kode_dpjp = "{VKODE_DPJP}";
         //console.log(hasil.length);
+
+	var isFirstSelected = false;
         
         myoption += "<option value=''> -- Pilih DPJP Pemberi Surat Kontrol -- </option>";
         
@@ -453,11 +454,14 @@
             var selected_dpjp = '';
             for (var i = 0, len = hasil.length; i < len; i++) {
               myData = hasil[i];
-              
-              if(myData['kodeDokter'] == kode_dpjp){
+           
+		console.log(myData)
+
+              if(myData['kodeDokter'] == kode_dpjp && !isFirstSelected){
                 selected_dpjp = 'selected="selected"';
                 $('#kode_dokter').val(myData['kodeDokter']);
                 $('#nama_dokter').val(myData['namaDokter']);
+		isFirstSelected = true;
               } else {
                 selected_dpjp = '' ;
               }              
@@ -536,6 +540,7 @@
           data: data,
           success: function (result) {
             $("#sel_jadwal").html(result);
+	  	     
           },
           error: function (error) {
             console.log(error);

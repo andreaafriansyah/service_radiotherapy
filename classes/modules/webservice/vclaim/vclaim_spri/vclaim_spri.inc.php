@@ -1402,7 +1402,7 @@ class vclaim_spri extends vclaim
 
    //B: mobilejkn_rk
    function sub_get_jadwal_dokter($base){
-      // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+       //if($this->S['userdata']->pid == 1) $base->db->debug = true;
       $sel_dpjp = $this->get_var('sel_dpjp');
       $sel_poli = $this->get_var('sel_poli');
       $tgl_kontrol = $this->get_var('tgl_kontrol');
@@ -1426,8 +1426,10 @@ class vclaim_spri extends vclaim
                                         JOIN emp d ON (c.pid = d.pid)
                                       WHERE TRIM(LOWER(b.bpjs_dept_code)) = TRIM(LOWER('".$sel_poli."'))
                                             AND d.kd_dpjp = ".$sel_dpjp."
-                                            AND a.weekday = ".$weekday."
-                                      GROUP BY nama_dokter, a.dsid, a.start_hour, a.start_minute, a.end_hour, a.end_minute");
+					    AND a.weekday = ".$weekday."
+					AND a.is_vip IS FALSE
+				      GROUP BY nama_dokter, a.dsid, a.start_hour, a.start_minute, a.end_hour, a.end_minute
+				ORDER BY a.start_hour, a.start_minute ASC");
       $option = '<option value=""> -- Pilih Jadwal Dokter  --</option>';
       if($rs->EOF){
 
