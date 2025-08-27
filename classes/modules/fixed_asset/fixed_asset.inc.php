@@ -2161,7 +2161,8 @@ class fixed_asset extends modules
                 f.coacode||' - '||f.coaname as coa_asset,
                 g.coacode||' - '||g.coaname as coa_accumulated,
                 h.coacode||' - '||h.coaname as coa_depreciation, a.location,
-                a.gfaid,i.fatname as kategori, a.has_revaluate, a.reason_revaluate
+		a.gfaid,i.fatname as kategori, a.has_revaluate, a.reason_revaluate,
+		d.nama_gedung, e.nama_lantai, o.nama_lokasi
             FROM gl_fixed_asset a
                 left join dept_cost_center b on a.dccid=b.dccid
                 left join (
@@ -2186,7 +2187,10 @@ class fixed_asset extends modules
                   left join gl_coa g on g.coaid=a.coaid_accumulated
                   left join gl_coa h on h.coaid=a.coaid_depreciation
                   left join fixed_asset_type i on i.fatid=a.fatid
-                  left join mst_perusahaan_fixed_asset j on (a.kode_supp_asset::varchar = j.mpfaid::varchar)
+		  left join mst_perusahaan_fixed_asset j on (a.kode_supp_asset::varchar = j.mpfaid::varchar)
+		                    LEFT JOIN gedung_fixed_asset d ON (d.id_gedung = split_part(location, '-', 1))
+				  LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
+				  LEFT JOIN lokasi_fixed_asset o ON (o.id_lokasi = split_part(location, '-', 3))
             WHERE
               DATE(a.startdate) <='$awal' AND CASE WHEN a.date_of_wr ISNULL THEN TRUE ELSE DATE(a.date_of_wr) >='$awal' END
               $addsql $addlokasi
@@ -2281,6 +2285,9 @@ class fixed_asset extends modules
       'VGL_ACCUM_SELISIH'=> $rs->fields['ad_jurnal_selisih'],
       'VREVALUATE'              => ($rs->fields['has_revaluate'] == 't' ) ? 'Sudah' : 'Belum',
       'VREASON'=> $rs->fields['reason_revaluate'],
+      'VGEDUNG'=> $rs->fields['nama_gedung'],
+      'VLANTAI'=> $rs->fields['nama_lantai'],
+      'VNAMALOKASI' => $rs->fields['nama_lokasi']
     ));
     $tpl->parseConcatDynamic('row');
     $tot1+=$rs->fields['orig_value'];
