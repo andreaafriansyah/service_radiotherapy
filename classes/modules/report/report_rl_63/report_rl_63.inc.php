@@ -252,8 +252,10 @@ class Report_rl_63 extends Modules
           $end_date = "$year-12-31";
       }
 
-      $jml_hari_periode = (($end_date - $start_date) / 86400) + 1;
-
+      $start_ts = strtotime($start_date);
+      $end_ts   = strtotime($end_date);
+      $diff = ($end_ts - $start_ts) / (60 * 60 * 24);
+      $jml_hari_periode = $diff + 1;
       $dp = new dateparse;
 
       //ini sesuai juknis
@@ -290,12 +292,18 @@ class Report_rl_63 extends Modules
       $totBor = $totLos = $totBto = $totToi = $totNdr = $totGdr = 0;
       $count = count($jenpel);
       foreach ($jenpel as $key => $hrid) {
-          $totalBed = $base->dbGetOne("select count(a.hbid) 
-                                      from hotel_room d,hotel_bed a 
-                                      where d.hrid=a.hrid AND a.hrid IN ($hrid)");
+          // INI QUERY AMBIL DARI QUERY JML BED DI LAPORAN BOR BIAR SAMA
+          $totalBed = $base->dbGetOne("SELECT SUM(COALESCE(fn_total_bed(a.hcid, NUll, 8, 2025), 0)) AS jml_bed
+                                        FROM hotel_class a
+                                        WHERE a.hcid IN (SELECT DISTINCT aa.hcid
+                                            FROM hotel_class aa, hotel_room bb, hotel_bed cc
+                                            WHERE aa.hcid = bb.hcid AND bb.hrid = cc.hrid AND bb.is_aktif = 't' 
+                                            and bb.hrid IN ($hrid)   
+                                            ORDER BY aa.hcid) AND a.hcid <> 61 AND a.is_temp_closed = 'f' AND a.is_aktif is true   ");
 
           $data = $base->dbQuery("SELECT SUM(x.lama_rawat) as lama_rawat
                                     ,SUM(x.hari_rawat) as hari_rawat
+                                    ,SUM(x.jml_pasien_keluar) as jml_pasien_keluar
                                     ,SUM(x.jml_pasien_keluar_hidupmati) as pasien_keluar_hidupmati
                                     ,SUM(x.jml_pasien_mati_lebih48) as pasien_mati_lebih48
                                     ,SUM(x.jml_pasien_mati) as pasien_mati
@@ -303,6 +311,7 @@ class Report_rl_63 extends Modules
                                     select a.regpid,a.start_date,a.exit_date,
                                       date(a.exit_date) - date(a.start_date) as lama_rawat,
                                       (a.exit_date::date - a.start_date::date)+1 as hari_rawat,
+                                      sum(case when b.is_discharged is true then 1 else 0 end) as jml_pasien_keluar,
                                       sum(case when b.is_discharged is true and b.reg_status <> 'dead' then 1 else 0 end) as jml_pasien_keluar_hidupmati,
                                       SUM(CASE WHEN b.reg_status = 'dead' and (DATE_PART('day', AGE(DATE(b.discharge_date), DATE(b.reg_date))) * 24 + DATE_PART('hour', AGE(b.discharge_date, b.reg_date))) > 48 THEN 1 ELSE 0 END) as jml_pasien_mati_lebih48,
                                       sum(case when b.reg_status = 'dead' then 1 else 0 end) as jml_pasien_mati
@@ -310,8 +319,10 @@ class Report_rl_63 extends Modules
                                     inner join regpatient b on b.regpid = a.regpid 
                                     inner join hotel_bed c on c.hbid = b.current_bed_nr 
                                     inner join hotel_room d on d.hrid = c.hrid 
-                                    where date(a.exit_date) between '".$start_date."' and '".$end_date."' AND 
-                                    d.hrid in ($hrid)
+                                    INNER JOIN hotel_class e ON e.hcid = d.hcid
+                                    where date(a.exit_date) between '".$start_date."' and '".$end_date."' 
+                                    AND e.hcid <> 61 AND e.is_temp_closed = 'f' AND e.is_aktif is true
+                                    AND d.hrid in ($hrid)
                                     group by a.regpid,a.start_date,a.exit_date
                                     ) x");
 
@@ -320,13 +331,14 @@ class Report_rl_63 extends Modules
           $pasien_keluar_hidupmati = $data->fields['pasien_keluar_hidupmati'];
           $pasien_mati_lebih48 = $data->fields['pasien_mati_lebih48'];
           $pasien_mati = $data->fields['pasien_mati'];
+          $pasien_keluar = $data->fields['jml_pasien_keluar'];
 
           $BOR = ($totalBed * $jml_hari_periode) > 0 ? ($hari_rawat / ($totalBed * $jml_hari_periode)) * 100 : 0;
-          $LOS = $pasien_keluar_hidupmati > 0 ? ($lama_rawat / $pasien_keluar_hidupmati) : 0;
-          $BTO = $totalBed > 0 ? ($pasien_keluar_hidupmati / $totalBed) : 0;
-          $TOI = $pasien_keluar_hidupmati > 0 ? ((($totalBed * $jml_hari_periode) - $hari_rawat) / $pasien_keluar_hidupmati) : 0;
-          $NDR = $pasien_keluar_hidupmati > 0 ? ($pasien_mati_lebih48 / $pasien_keluar_hidupmati) * 1000 : 0;
-          $GDR = $pasien_keluar_hidupmati > 0 ? ($pasien_mati / $pasien_keluar_hidupmati) * 1000 : 0;
+          $LOS = $pasien_keluar > 0 ? ($lama_rawat / $pasien_keluar) : 0;
+          $BTO = $totalBed > 0 ? ($pasien_keluar / $totalBed) : 0;
+          $TOI = $pasien_keluar > 0 ? ((($totalBed * $jml_hari_periode) - $hari_rawat) / $pasien_keluar) : 0;
+          $NDR = $pasien_keluar > 0 ? ($pasien_mati_lebih48 / $pasien_keluar) * 1000 : 0;
+          $GDR = $pasien_keluar > 0 ? ($pasien_mati / $pasien_keluar) * 1000 : 0;
 
           $BOR = number_format($BOR, 2);
           $LOS = number_format($LOS, 2);
