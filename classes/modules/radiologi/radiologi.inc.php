@@ -5673,7 +5673,7 @@ class radiologi extends modules
 	// function sub_radiologi_ifram
 	function sub_radiologi_result ($base) /*{{{*/
     {
-    	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 	$thisFileName = substr(strtolower(basename($_SERVER['PHP_SELF'])),0,strlen(basename($_SERVER['PHP_SELF']))-4);
 			$current_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
 			if($thisFileName != "print") {
@@ -5785,11 +5785,22 @@ class radiologi extends modules
 								COALESCE(e.class_name, '') || ' - ' || COALESCE(e.room_prefix, '') || ' ' || COALESCE(e.room_nr, '') || ' - ' || COALESCE(e.bed_prefix, '')
 							ELSE
 								get_department_name(c.current_dept_nr)
-							END) AS poliklinik,a.hasil,a.tipe_echo,a.no_foto, a.tgl_konfirm
-						FROM radiologi_order_mst a, regpatient c
-
-						LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid, person d,emp
-						WHERE c.regpid = a.regpid AND d.pid = c.pid AND emp.pid = a.tester_id AND a.romid = ".$romid;
+							END) AS poliklinik,a.hasil,a.tipe_echo,a.no_foto,
+							TO_CHAR(a.tgl_order, 'DD-MM-YYYY HH24:MI:SS') AS tgl_transaksi
+							,TO_CHAR(a.tgl_konfirm, 'DD-MM-YYYY HH24:MI:SS') AS tgl_kedatangan
+							, (CASE WHEN doc.pdf_location_final IS NOT NULL THEN TO_CHAR(doc.latest_upload_time, 'DD-MM-YYYY HH24:MI:SS') ELSE NULL END) AS tgl_esign
+						FROM radiologi_order_mst a
+						--, regpatient c
+						--LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid, person d,emp
+						--LEFT JOIN esign_document doc ON 
+						JOIN regpatient c ON c.regpid = a.regpid
+						JOIN person d ON d.pid = c.pid
+						JOIN emp ON emp.pid = a.tester_id
+						LEFT JOIN vhotel_allbed e ON c.current_bed_nr = e.hbid
+						LEFT JOIN esign_document doc ON a.romid = doc.reff_id AND doc.source = 'radiologi'
+						WHERE 
+						--c.regpid = a.regpid AND d.pid = c.pid AND emp.pid = a.tester_id AND 
+						a.romid = ".$romid;
 		$rs = $base->dbQuery($sql_header);
 
 		$hasil_echo = unserialize($rs->fields['hasil']);
@@ -5934,6 +5945,16 @@ class radiologi extends modules
 				if (!empty($roid)) $class_name = $base->dbGetOne("SELECT b.class_name 
 					FROM bill_patient_row a, hotel_class b 
 					WHERE a.hcid = b.hcid AND a.bphid = 5 AND a.bill_id = {$roid}");
+
+
+		//Untuk get waktu selesai PACS
+		$mrn = $rs->fields['pid'];
+		$no_order = $this->get_admit_key($rs->fields['romid']);
+		$id_cabang = 4;
+
+		$waktu_selesai_api = $this->getWaktuSelesai($mrn, $no_order, $id_cabang);
+
+
       	$tpl->assign(array(
 					'VTEST'	=> $rs_rad->fields['jenis_periksa'],
 
@@ -6005,6 +6026,12 @@ class radiologi extends modules
 		'SID'	 			=> MYSID,
 		'KETMOBILE' => 'Approved on '.$d->dbtstamp2string($rs->fields['tgl_selesai']).' at '.date('H:i:s',strtotime($rs->fields['tgl_selesai'])).' by doctor '.$this->_get_patient_name($base,$rs->fields['tester_id']),
 					'VCLASS' => $class_name,
+		'VWAKTU_TRANSAKSI' => $rs->fields['tgl_transaksi'],
+		'VWAKTU_PEMERIKSA' => $rs->fields['tgl_kedatangan'],
+		'VWAKTU_ESIGN' => $rs->fields['tgl_esign'],
+		'VWAKTU_SELESAI_PACS' => $waktu_selesai_api,
+
+			// hasil echo
 
 		'hasil1'  => $hasil_echo['hasil1'],
 			'hasil2'  => $hasil_echo['hasil2'],
@@ -11613,7 +11640,7 @@ class radiologi extends modules
 
 	function sub_respon_rad_report($base)
 	{
-		
+	//if ($this->S['userdata']->pid == 1) $base->db->debug=true;	
 		if ($this->get_var('excel')=='t') 
 		{
 			$tpl = $base->_get_tpl("respon_rad_report_excel.html");
@@ -11675,17 +11702,25 @@ class radiologi extends modules
     }
 
 
-		$sql = "SELECT b.reg_date,a.regpid,a.romid,(CASE WHEN a.is_valid = 't' THEN a.confirmation_time ELSE NULL END) as confirmation_time,a.tgl_selesai as finish_date , a.tgl_order as create_time, a.tgl_konfirm -- myTask : response time
+		$sql = "SELECT b.reg_date,a.regpid,a.romid,(CASE WHEN a.is_valid = 't' THEN a.confirmation_time ELSE NULL END) as confirmation_time, (CASE WHEN a.status = 't' THEN a.tgl_selesai ELSE NULL END) as finish_date , a.tgl_order as create_time, a.tgl_konfirm -- myTask : response time
 		, (CASE WHEN COALESCE(b.ifirm_id,0) = 1000 THEN 'BPJS' WHEN COALESCE(b.ifirm_id,0) = 0 THEN 'UMUM' ELSE 'PENJAMIN' END) as penjamin
 
     , hitung_durasi_tera((CASE WHEN a.is_valid = 't' THEN a.confirmation_time ELSE NULL END), a.tgl_selesai, 'id') AS selisih
     , hitung_durasi_tera(a.tgl_konfirm, a.tgl_selesai, 'id') AS selisih_kedatangan, c.ifirm_name
+	, (CASE WHEN e.pdf_location_final IS NOT NULL THEN e.latest_upload_time ELSE NULL END) AS esign_time
+	, (CASE WHEN a.status = 't' AND e.pdf_location_final IS NOT NULL
+    	 	THEN hitung_durasi_tera(a.tgl_konfirm, e.latest_upload_time, 'id') 
+        ELSE NULL END) AS selisih_esign_kedatangan
+	, (CASE WHEN a.is_valid = 't' AND e.pdf_location_final IS NOT NULL
+    	 	THEN hitung_durasi_tera(a.confirmation_time, e.latest_upload_time, 'id') 
+        ELSE NULL END) AS selisih_esign_order
 		FROM radiologi_order_mst a
 		LEFT JOIN regpatient b ON (a.regpid = b.regpid)
 		LEFT JOIN insurance_firm c ON (c.ifirm_id = b.ifirm_id)
+		LEFT JOIN esign_document e ON (a.romid = e.reff_id AND e.source = 'radiologi')
 		WHERE 1=1 AND DATE(b.reg_date) BETWEEN date('".$tgl1."') AND date('".$tgl2."') $addsql
 		GROUP BY b.reg_date,a.regpid,a.romid,a.confirmation_time,a.tgl_selesai, a.tgl_konfirm -- myTask : response time
-		, b.ifirm_id, c.ifirm_name
+		, b.ifirm_id, c.ifirm_name, e.pdf_location_final, e.latest_upload_time
 		ORDER BY romid DESC
 		";
 		//echo "<pre>$sql</pre>";
@@ -11750,6 +11785,23 @@ class radiologi extends modules
 			}else $selisih_kedatangan = " - ";
 			*/
 
+			// ambil pid pasien
+			$mrn = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$rs->fields['regpid']." ");
+			$no_order = $this->get_admit_key($rs->fields['romid']);
+			$id_cabang = "4";
+
+			// ambil waktu selesai PACS langsung dari fungsi API
+			$waktu_selesai_pacs = $this->getWaktuSelesai($mrn, $no_order, $id_cabang);
+
+			// hitung selisih dengan kedatangan pasien (tgl_konfirm)
+			$selisih_pacs_kedatangan = "-";
+			if (!empty($waktu_selesai_pacs) && !empty($rs->fields['tgl_konfirm'])) {
+				$dt_start = new DateTime($rs->fields['tgl_konfirm']); // kedatangan
+				$dt_end   = new DateTime($waktu_selesai_pacs);        // selesai PACS
+				$interval = $dt_start->diff($dt_end);
+				$selisih_pacs_kedatangan = $interval->format('%h jam %i menit %s detik');
+			}
+
 			$tpl->assignDynamic('row',array(
 				'VNO'		=> $no,
 				'VNORM'		=> $this->get_medical_record_id($base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$rs->fields('regpid')." ")),
@@ -11768,6 +11820,11 @@ class radiologi extends modules
 				'VSELWAKTU_KEDATANGAN' => $rs->fields['selisih_kedatangan'] ?: '-',
 				'VTIPE_PENJAMIN' => $rs->fields['penjamin'],
 				'VPENJAMIN' => $rs->fields['ifirm_name'],
+				'VESIGN_TIME' => $rs->fields['esign_time'] ? date('d-m-Y H:i:s', strtotime($rs->fields['esign_time'])) : ' - ',
+				'VSELISIH_ESIGN_KEDATANGAN' => $rs->fields['selisih_esign_kedatangan'] ?: '-',
+				'VSELISIH_ESIGN_ORDER' => $rs->fields['selisih_esign_order'] ?: '-',
+				'VWAKTU_SELESAI_PACS' => $waktu_selesai_pacs ? date('d-m-Y H:i:s', strtotime($waktu_selesai_pacs)) : ' - ',
+				'VSELISIH_PACS_KEDATANGAN' => $selisih_pacs_kedatangan,
 			));
 			$tpl->parseConcatDynamic('row');
 			$no++;
@@ -12343,6 +12400,76 @@ class radiologi extends modules
         ]));
 
     }
+
+	//Untuk mendapatkan token dari sentra untuk akses API
+	function getSentraToken() {
+		$url = "https://viewer.sentramedikahospitals.com/auth/login";
+		$payload = json_encode([
+			"username" => "teramedik",
+			"password" => "mlr0fidf",
+			"validator" => "sentra-api"
+		]);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_POST, true);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+			"Content-Type: application/json"
+		]);
+		$result = curl_exec($ch);
+		curl_close($ch);
+
+		$data = json_decode($result, true);
+		if (isset($data['data']['token'])) {
+			return $data['data']['token'];
+		} else {
+			return null;
+		}
+	}
+
+	function getWaktuSelesai($mrn, $no_order, $id_cabang = "4") {
+		$token = $this->getSentraToken();
+		if (empty($token)) {
+			return null;
+		}
+
+		$url = "https://viewer.sentramedikahospitals.com/generateurl/get-date-dicom";
+		$payload = json_encode(array(
+			"mrn" => $mrn,
+			"id_cabang" => $id_cabang,
+			"no_order" => $no_order
+		));
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_POST, true);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+			"Content-Type: application/json",
+			"Authorization: Bearer " . $token
+		));
+		$result = curl_exec($ch);
+		curl_close($ch);
+
+		$data = json_decode($result, true);
+		if (!empty($data['data'])) {
+			$times = array();
+			foreach ($data['data'] as $row) {
+				if (isset($row['created_time'])) {
+					$times[] = $row['created_time'];
+				}
+			}
+			if (!empty($times)) {
+				rsort($times);
+				return $times[0]; // ambil yang terbaru
+			}
+		}
+
+		return null;
+	}
+
+
 
 }
 ?>
