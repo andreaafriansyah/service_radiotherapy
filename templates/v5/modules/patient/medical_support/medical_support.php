@@ -1012,7 +1012,7 @@
                         SELECT a.locid,c.confirm_pid,c.confirm_date
                         FROM laboratory_order_chem a
                         JOIN laboratory_order_chem_detail b ON (a.locid = b.locid)
-                        LEFT JOIN bill_patient_row c ON (c.bill_id = b.lodid AND c.bphid = 4)
+                        JOIN bill_patient_row c ON (c.bill_id = b.lodid AND c.bphid = 4)
                         WHERE a.regpid = '$regpid'
                         GROUP BY a.locid,c.confirm_pid,c.confirm_date
                   ) e ON (a.locid = e.locid)
