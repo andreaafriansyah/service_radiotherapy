@@ -13283,6 +13283,7 @@ $sql    = "SELECT * FROM (
 	    		'vno' 			=> $no++,
 	    		'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
 	    		'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
+          'VPID' => $rs->fields['pid']
 	      	));
 
 	      	$total += $rs->fields['nominal'];
@@ -13305,12 +13306,24 @@ $sql    = "SELECT * FROM (
 
         function sub_utang_dokter_detail ($base)
 	{
-    	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-    	$tpl = $base->_get_tpl('utang_dokter_detail.html');
+    	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      $is_excel = $this->get_var('is_excel');
+      $pid_dokter = $this->get_var('doc_id');
+      if($is_excel == '1'){
+        $nama = $base->dbGetOne("SELECT name_real FROM person a WHERE a.pid = $pid_dokter");
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=Aging AP Dokter - '.$nama.'.xls');
+        $tpl= $base->_get_tpl('utang_dokter_detail.html');
+        $this->no_format_money = false;
+      
+      }else{
+
+        $tpl = $base->_get_tpl('utang_dokter_detail.html');
+      }
 
     	$tpl->defineDynamicBlock('row');
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
-    	$pid_dokter = $this->get_var('doc_id');
+    	
     	$show = $this->get_var('show');
 
 	    	$coaid_dr_ap_ctrl_ac = $base->dbGetOne("SELECT coaid FROM gl_coa a WHERE a.default_account = 'MY_DR_AP_CTRL_ACC'");
@@ -13345,7 +13358,7 @@ $sql    = "SELECT * FROM (
 	    		'nama_dokter'	=> $rs->fields['nama_dokter'],
 	    		'nama_pasien'	=> $rs->fields['nama_pasien'],
 	    		'no_reg'	=> $rs->fields['no_reg'],
-			'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
+			'nominal' 		=> $is_excel == '1' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
 			'vrm'    => $this->get_medical_record_id($rs->fields['pid']),
 	      	));
 

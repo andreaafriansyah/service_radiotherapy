@@ -14,6 +14,18 @@
         $("select[name='pid_dokter']").select2();
 
     });
+
+    function export_excel() {
+        const currentUrl = new URL(window.location.href);
+        const params = new URLSearchParams(currentUrl.search);
+        params.set('is_excel', '1');
+
+        window.open('?' + params.toString(), '_blank');
+    }
+
+
+
+
 </script>
 
 <style>
@@ -33,6 +45,8 @@
     }
 </style>
 
+<button type="button" class="btn btn-success" onclick="export_excel()">Export Excel</button>
+
 <table style="width: 100%;" class="typ1 strp">
     <thead>
     	<tr>
@@ -42,6 +56,7 @@
 	    <td>{{Nama Pasien}}</td>
 	    <td>{{No Reg}}</td>
             <th width="20%">{{Nominal Sisa}}</th>
+
     	</tr>
     </thead>
 	<tbody>
@@ -53,6 +68,7 @@
             <td>{nama_pasien}</td>
             <td>{no_reg}</td>
             <td style="text-align: right;">{nominal}</td>
+
         </tr>
         <!-- END DYNAMIC BLOCK: row -->
     </tbody>
