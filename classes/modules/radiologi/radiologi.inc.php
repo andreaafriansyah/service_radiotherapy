@@ -5949,7 +5949,7 @@ class radiologi extends modules
 
 		//Untuk get waktu selesai PACS
 		$mrn = $rs->fields['pid'];
-		$no_order = $rs->fields['romid'];
+		$no_order = $this->get_admit_key($rs->fields['romid']);
 		$id_cabang = 4;
 
 		$waktu_selesai_api = $this->getWaktuSelesai($mrn, $no_order, $id_cabang);
@@ -11786,10 +11786,12 @@ class radiologi extends modules
 			*/
 
 			// ambil pid pasien
-			$pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$rs->fields['regpid']." ");
+			$mrn = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$rs->fields['regpid']." ");
+			$no_order = $this->get_admit_key($rs->fields['romid']);
+			$id_cabang = "4";
 
 			// ambil waktu selesai PACS langsung dari fungsi API
-			$waktu_selesai_pacs = $this->getWaktuSelesai($pid, $rs->fields['romid'], "4");
+			$waktu_selesai_pacs = $this->getWaktuSelesai($mrn, $no_order, $id_cabang);
 
 			// hitung selisih dengan kedatangan pasien (tgl_konfirm)
 			$selisih_pacs_kedatangan = "-";
