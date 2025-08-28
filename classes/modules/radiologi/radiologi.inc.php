@@ -12407,46 +12407,75 @@ class radiologi extends modules
         ]));
 
     }
+	
+    //Untuk mendapatkan token dari sentra untuk akses API
+    function getSentraToken() {
+	    $url = "https://viewer.sentramedikahospitals.com/auth/login";
+	    $payload = json_encode([
+		    "username" => "teramedik",
+		    "password" => "mlr0fidf",
+		    "validator" => "sentra-api"
+	    ]);
 
-	//Untuk mendapatkan token dari sentra untuk akses API
-	function getSentraToken() {
-		$url = "https://viewer.sentramedikahospitals.com/auth/login";
-		$payload = json_encode([
-			"username" => "teramedik",
-			"password" => "mlr0fidf",
-			"validator" => "sentra-api"
-		]);
+	    $ch = curl_init($url);
+	    curl_setopt($ch, CURLOPT_POST, true);
+	    curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+	    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+	    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+		    "Content-Type: application/json"
+	    ]);
+	    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+	    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
 
-		$ch = curl_init($url);
-		curl_setopt($ch, CURLOPT_POST, true);
-		curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-		curl_setopt($ch, CURLOPT_HTTPHEADER, [
-			"Content-Type: application/json"
-		]);
-		$result = curl_exec($ch);
-		curl_close($ch);
+	    $result = curl_exec($ch);
+	    if ($result === false) {
+		    //       echo "DEBUG: cURL Error (login) -> " . curl_error($ch) . "<br>";
+		    return null;
+	    }
+	    curl_close($ch);
 
-		$data = json_decode($result, true);
-		if (isset($data['data']['token'])) {
-			return $data['data']['token'];
-		} else {
-			return null;
-		}
+	    $data = json_decode($result, true);
+
+	    //    echo "DEBUG: RAW Login Response -> " . htmlspecialchars($result) . "<br>";
+
+	    if (isset($data['data']['access_token'])) {
+		    return $data['data']['access_token'];
+	    } else {
+		    return null;
+	    }
+    }
+
+
+    	function sub_test_getwaktuselesai($base) {
+		$mrn = $this->get_var('mrn', '', 'txt');
+		$no_order = $this->get_var('no_order', '', 'txt');
+		$id_cabang = $this->get_var('id_cabang', '4', 'txt');
+
+		$hasil = $this->getWaktuSelesai($mrn, $no_order, $id_cabang);
+				echo "MRN: " . $mrn . "<br>";
+		echo "No Order: " . $no_order . "<br>";
+		echo "ID Cabang: " . $id_cabang . "<br>";
+		echo "Waktu Selesai DICOM: " . $hasil;
+		exit;
 	}
 
 	function getWaktuSelesai($mrn, $no_order, $id_cabang = "4") {
 		$token = $this->getSentraToken();
 		if (empty($token)) {
+			echo "DEBUG: Token gagal didapat<br>";
 			return null;
 		}
 
 		$url = "https://viewer.sentramedikahospitals.com/generateurl/get-date-dicom";
+
 		$payload = json_encode(array(
-			"mrn" => $mrn,
-			"id_cabang" => $id_cabang,
-			"no_order" => $no_order
+			"mrn"       => strval($mrn),
+			"id_cabang" => strval($id_cabang),
+			"no_order"  => strval($no_order)
 		));
+
+//		echo "DEBUG: Payload -> " . $payload . "<br>";
+//		echo "DEBUG: Token   -> " . $token . "<br>";
 
 		$ch = curl_init($url);
 		curl_setopt($ch, CURLOPT_POST, true);
@@ -12456,10 +12485,19 @@ class radiologi extends modules
 			"Content-Type: application/json",
 			"Authorization: Bearer " . $token
 		));
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
 		$result = curl_exec($ch);
+		if ($result === false) {
+//			echo "DEBUG: cURL Error -> " . curl_error($ch) . "<br>";
+		}
 		curl_close($ch);
 
+//		echo "DEBUG: RAW Response -> " . htmlspecialchars($result) . "<br>";
+
 		$data = json_decode($result, true);
+
 		if (!empty($data['data'])) {
 			$times = array();
 			foreach ($data['data'] as $row) {
@@ -12473,6 +12511,7 @@ class radiologi extends modules
 			}
 		}
 
+//		echo "DEBUG: Data kosong atau tidak ada created_time<br>";
 		return null;
 	}
 
