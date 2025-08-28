@@ -1,46 +1,56 @@
 <!-- START respon_rad_report_excel.html -->
 
 <div class="print">
-<table width="100%">
-	<tr>
-		<th width="5%">{No}</th>
-		<th>{No. RM}</th>
-		<th>{Nama Pasien}</th>
-		<th>{No. Registrasi}</th>
-		<th>{{Penjamin}}</th>
-		<th>{{Tipe Penjamin}}</th>
-		<th>{Departemen}</th>
-		<th>{Pemeriksaan}</th>
-		<th>Waktu Registrasi</th>
-		<th>Waktu Input</th>
-		<th>{Waktu Konfirmasi}</th>
-		<th>{Waktu Kedatangan}</th> <!-- myTask : response time -->
-		<th>{Waktu Selesai}</th>
-		<th>{Selisih Waktu}<br>{(Selesai-Konfirmasi)}</th>
-		<th>{Selisih Waktu}<br>{(Selesai-Kedatangan)}</th> <!-- myTask : response time -->
-	</tr>
-	<!-- BEGIN DYNAMIC BLOCK: row -->
-	<tr>
-		<td align="center">{VNO}</td>
-		<td align="center">{VNORM}</td>
-		<td>{VNAMAPASIEN}</td>
-		<td align="center">{VNOREG}</td>
-		<td align="center">{VPENJAMIN}</td>
-		<td align="center">{VTIPE_PENJAMIN}</td>
-		<td align="center">{VDEPT}</td>
-		<td>{VPEMERIKSAAN}</td>
-		<td align="center">{VREGDATE}</td>
-		<td align="center">{VWAKTU_PESAN}</td>
-		<td align="center">{VWAKTUKONF}</td>
-		<td align="center">{VWAKTUKONF_KEDATANGAN}</td> <!-- myTask : response time -->
-		<td align="center">{VWAKTUEND}</td>
-		<td align="center">{VSELWAKTU}</td>
-		<td align="center">{VSELWAKTU_KEDATANGAN}</td> <!-- myTask : response time -->
-	</tr>
-	<!-- END DYNAMIC BLOCK: row -->
-	<tr>
-		<td colspan="20">{PREVNEXT}</td>
-	</tr>
-</table>
+	<table width="100%">
+		<tr>
+			<th width="5%">{No}</th>
+			<th>{No. RM}</th>
+			<th>{Nama Pasien}</th>
+			<th>{No. Registrasi}</th>
+			<th>{{Penjamin}}</th>
+			<th>{{Tipe Penjamin}}</th>
+			<th>{Departemen}</th>
+			<th>{Pemeriksaan}</th>
+			<th>Waktu Registrasi</th>
+			<th>Waktu Input</th>
+			<th>{Waktu Konfirmasi}</th>
+			<th>{Waktu Kedatangan}</th> <!-- myTask : response time -->
+			<th>Waktu Masuk PACS</th>
+			<th>{Waktu Selesai}</th>
+			<th>Waktu E-Sign</th>
+			<th>{Selisih Waktu}<br>{(Selesai-Konfirmasi)}</th>
+			<th>{Selisih Waktu}<br>{(Selesai-Kedatangan)}</th> <!-- myTask : response time -->
+			<th>{Selisih Waktu}<br>Masuk PACS-Konfirmasi Kedatangan</th>
+			<th>{Selisih Waktu}<br>Selesai Esign - Konfirmasi Kedatangan</th>
+			<th>Selisih Waktu <br> Esign-konfirmasi billing/order</th>
+		</tr>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td align="center">{VNO}</td>
+			<td align="center">{VNORM}</td>
+			<td>{VNAMAPASIEN}</td>
+			<td align="center">{VNOREG}</td>
+			<td align="center">{VPENJAMIN}</td>
+			<td align="center">{VTIPE_PENJAMIN}</td>
+			<td align="center">{VDEPT}</td>
+			<td>{VPEMERIKSAAN}</td>
+			<td align="center">{VREGDATE}</td>
+			<td align="center">{VWAKTU_PESAN}</td>
+			<td align="center">{VWAKTUKONF}</td>
+			<td align="center">{VWAKTUKONF_KEDATANGAN}</td> <!-- myTask : response time -->
+			<td align="center">{VWAKTU_SELESAI_PACS}</td>
+			<td align="center">{VWAKTUEND}</td>
+			<td align="center">{VESIGN_TIME}</td>
+			<td align="center">{VSELWAKTU}</td>
+			<td align="center">{VSELWAKTU_KEDATANGAN}</td> <!-- myTask : response time -->
+			<td align="center">{VSELISIH_PACS_KEDATANGAN}</td>
+			<td align="center">{VSELISIH_ESIGN_KEDATANGAN}</td>
+			<td align="center">{VSELISIH_ESIGN_ORDER}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<tr>
+			<td colspan="20">{PREVNEXT}</td>
+		</tr>
+	</table>
 </div>
 <!-- END respon_rad_report_excel.html -->
