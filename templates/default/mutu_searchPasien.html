@@ -18,17 +18,37 @@ function prosesPasien(id) {
     var jenis_op = document.getElementsByName('jenis_op[]')[id].value;
     var orrid = document.getElementsByName('orrid[]')[id].value;
     var room_op = document.getElementsByName('room_op[]')[id].value;
+    var regpid = document.getElementsByName('regpid[]')[id].value;
+    var hasil_kultur = 'terlampir';
+    
+
+    console.log('from: ' + from);
 
     if (from == 'ido_1')
         window.opener.addItem(0, pid, norm, nama, alamat, room, doctor, tgl_op, '', '', '', '', jenis_op);
     else if (from == 'ido')
         window.opener.addRecord(0, pid, norm, nama, umur, sex, alamat, docid, doctor, room, room_id, lama, diagnosa, jenis_op, tgl_op, orrid, room_op);
-    else if (from == 'harian')
-        window.opener.addItem(0, pid, norm, nama, '', '', '', '', '', '', '', '', '', '', '', '', diagnosa, '');
-    else if (from == 'harian_ido')
+    else if (from == 'harian'){
+       window.opener.addItem(
+            0,              // mlpid
+            pid,            // pid
+            norm,           // no_rm
+            nama,           // nama_pasien
+            '', '', '', '', '', '', '', '',
+            '', '', '',    
+            '',             
+            '',       
+            '',             
+            '',   // hasil_kultur
+            '',             // diagnosa
+            '',             // diagnosa_freetext
+            regpid          // regpid
+        );
+
+    }else if (from == 'harian_ido')
         window.opener.addItem(0, pid, norm, nama, diagnosa, '', '', '', '', '', '', '', '', '', '', '')
 
-    window.close();
+    //window.close();
 }
 </script>
 <!-- <h1>{TITLE}</h1> -->
@@ -104,6 +124,7 @@ function prosesPasien(id) {
                         <input type="hidden" name="jenis_op[]" id="jenis_op[]" value="{VJEN_OP}" />
                         <input type="hidden" name="orrid[]" id="orrid[]" value="{VORRID}" />
                         <input type="hidden" name="room_op[]" id="room_op[]" value="{VROOM_OP}" />
+                        <input type="hidden" name="regpid[]" id="regpid[]" value="{VREGPID}" />
                         <input type="button" name="pilih" id="pilih" value="{PILIH}" class="btn btn-default" onclick="prosesPasien('{VID}');" />
                     </td>
                 </tr>
