@@ -259,7 +259,7 @@ class Report_rl_63 extends Modules
       $dp = new dateparse;
 
       //ini sesuai juknis
-      $nonIntensif = ['Umum','Penyakit Dalam','Kesehatan Anak','Kesehatan','Remaja','Obstetri','Ginekologi','Bedah','Bedah Orthopedi','Bedah Saraf','Luka Bakar','Saraf','Jiwa','Psikologi','Penatalaksana Penyalahgunaan NAPZA','THT','Mata','Kulit dan Kelamin','Kardiologi','Paru','Kanker','Uronefrologi','Geriatri','Radioterapi','Kedokteran Nuklir','Kusta','Rehabilitasi Medik','Isolasi','Gigi dan Mulut','Pelayanan Rawat Darurat','Perinatolog'];
+      $nonIntensif = ['Umum','Penyakit Dalam','Kesehatan Anak','Kesehatan Remaja','Obstetri','Ginekologi','Bedah','Bedah Orthopedi','Bedah Saraf','Luka Bakar','Saraf','Jiwa','Psikologi','Penatalaksana Penyalahgunaan NAPZA','THT','Mata','Kulit dan Kelamin','Kardiologi','Paru','Kanker','Uronefrologi','Geriatri','Radioterapi','Kedokteran Nuklir','Kusta','Rehabilitasi Medik','Isolasi','Gigi dan Mulut','Pelayanan Rawat Darurat','Perinatologi'];
       $icu = ['ICU'];
       $nicu = ['NICU'];
       $picu = ['PICU'];
