@@ -598,6 +598,7 @@ class api extends Modules
 			die($data);
 		}
 	}
+	// add man
 	function func_get_romid_by_reg($base, $no_reg, $jenis) {
 		// $base->db->debug = true;
 		$romid_list = [];
@@ -673,9 +674,9 @@ class api extends Modules
 			}
 		}
 
-// echo "<pre>";
-// print_r($file_list);
-// echo "</pre>";
+		// echo "<pre>";
+		// print_r($file_list);
+		// echo "</pre>";
 
 		if (count($romid_list) > 0) {
 			$data = [
@@ -693,6 +694,8 @@ class api extends Modules
 
 		return $data;
 	}
+
+	// end man
 
 
 	function sub_get_romid_by_reg($base, $passing_return = NULL){
