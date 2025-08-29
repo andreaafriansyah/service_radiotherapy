@@ -498,7 +498,7 @@ class kelahiran extends patient
     
     function sub_kelahiran_act_edit($base)/*{{{*/
     {
-        // if ($this->S['userdata']->pid == 1) $base->db->debug=true;
+        if ($this->S['userdata']->pid == 1) $base->db->debug=true;
         $pid = $this->get_var('pid');
         $regpid = $this->get_var('regpid');
         $mcid = $this->get_var('mcid');
@@ -602,8 +602,8 @@ class kelahiran extends patient
         $record3['pihak_rs'] = $this->get_var('pihak_rs');
 
         $record3['komplikasi_bayi'] = $this->get_var('komplikasi_bayi');
-        $record3['metode_kanguru'] = $this->get_var('metode_kanguru');
-        $record3['imd'] = $this->get_var('imd');
+        $record3['metode_kanguru'] = $this->get_var('metode_kanguru','f','txt');
+        $record3['imd'] = $this->get_var('imd', 'f', 'txt');
 
         $is_dead = $this->get_var('keadaan');
         $dead_time = $this->get_var('dead_time').' '.$this->get_var('h2').':'.$this->get_var('mnt2').':00';
