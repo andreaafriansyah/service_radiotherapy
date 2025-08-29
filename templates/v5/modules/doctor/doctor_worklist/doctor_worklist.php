@@ -360,7 +360,7 @@
     {
 //      if($this->S['userdata']->pid==1)$base->db->debug = true;
       $doctor_id = $this->S['userdata']->pid;
-      if ($this->S['userdata']->pid == 1) $doctor_id = -11;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -54;
       $now_lama = date('d-m-Y');
       $now = ($this->get_var('tanggal') != '')?date('d-m-Y',strtotime($this->get_var('tanggal'))):date('d-m-Y');
       $kondisi = $now_lama < $now;
@@ -412,7 +412,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 ) x 	
 	";
 	}else{
-      $sql = "SELECT x.*, y.urutan, y.urutan_orig, y.single_antrian FROM ( ";
+      $sql = "SELECT x.*, y.urutan, y.urutan_orig FROM ( ";
 
       $sql .= "SELECT 'f' AS is_appointment, a.regpid as sid, 'f' as is_appoinment, TO_CHAR(a.waktu_periksa, 'HH24:MI') as jam
                     , format_rm(a.pid) as no_rm, get_name(a.pid) as nama
@@ -436,6 +436,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 							FROM regpatient_insurance fa, insurance_firm fb WHERE fa.regpid = a.regpid AND fa.ifirm_id = fb.ifirm_id), '')
 					ELSE ''
 				END) AS guarantor
+				, a.single_antrian
               FROM regpatient a
                   INNER JOIN person b ON b.pid = a.pid
                   LEFT JOIN doctor_schedule c ON c.dsid = a.dsid
@@ -463,6 +464,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 				, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, 'f' AS is_prioritas
 				, a.tgl_janji AS reg_date
 				, f.ifirm_name AS guarantor
+				, NULL AS single_antrian
               FROM perjanjian a
 							LEFT JOIN person b ON b.pid = a.pid
 							LEFT JOIN doctor_schedule c on c.dsid = a.dsid

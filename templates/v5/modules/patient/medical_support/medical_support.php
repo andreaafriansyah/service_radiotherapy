@@ -1027,16 +1027,16 @@
 
       $data = array();
       $no = 1;
-      $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-
       while( !$rs->EOF )
       {
+        $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
         if($sysmex_mode == 't')
         {
           $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
         }
         
-        if ($rs->fields['is_finished']=='t') {
+                $print_lis =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='print_hasil_lis'");
+        if ($rs->fields['is_finished']=='t' && $print_lis =='t') {
           $finish = 't';
         }else{
           $finish = 'f';
@@ -1049,6 +1049,47 @@
         }
 
         $no_order = $rs->fields['type_rawat'].'-LAB#' . $this->get_admit_key($rs->fields['locid']);
+
+        $sql = "SELECT b.lpname, b.lpid, e.order_date, e.hcid, SUM(x.amount + x.potongan) as tarif
+          FROM laboratory_order_chem_detail a
+              LEFT JOIN bill_patient_row x ON a.lodid = x.bill_id AND x.bphid = 4
+              ,laboratory_param b, laboratory_order_chem e
+          WHERE (a.lpid=b.lpid and a.locid = e.locid AND a.locid={$rs->fields['locid']} AND a.lpid_parent IS NULL)
+          group by a.lpid,b.lpname, b.lpid, e.order_date, e.hcid
+          ORDER BY a.lpid ";
+
+
+        $rs2 = $base->dbquery($sql);
+        $group_id = $rs2->fields['lpgid'];
+        $list_test = '';
+
+        $list_test .= "<ul style='list-style-type: square;'>"; #edit cv pake ul li biar rapih
+
+        $tr =""; #add cv 040118
+
+        while (!$rs2->EOF)
+        {
+          // untuk yang sudah di konfirmasi
+          //$list_test .= '&nbsp; - '.$rs2->fields['lpname'].'<br>';
+          $list_test .= "<li>".$rs2->fields['lpname'].'</li>'; #edit cv pake ul li biar rapih
+
+          /*** B : cv 040118 format print  pemeriksaan lab***/
+          $tr  .= "<tr>";
+                if($nocek==$a){
+                    $tr .= "<td style='text-align: center;'></td>";
+                }else{
+                    $tr .="<td style='text-align: center;'>".$a."</td>";
+                }
+                $tr .="<td style='text-align: center;'>-</td>";
+                $tr .= "<td style='text-align: left;'>".$rs2->fields['lpname']."</td>";
+                $tr .= "</tr>";
+                $nocek =$a;
+          /*** B : cv 040118 format print  pemeriksaan lab***/
+
+          $rs2->moveNext();
+        }
+
+        $list_test .= "</ul>"; #edit cv pake ul li biar rapih
 
         $data[] = array(
           $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish,
@@ -1071,7 +1112,6 @@
       header('Content-Type: application/json');
       die(json_encode($data));
     }
-
 
 
     function _LabData_11juni2020($base)

@@ -740,7 +740,7 @@
 	      			FROM regpatient a 
 				JOIN department b ON a.current_dept_nr = b.did 
 				LEFT JOIN verifikasi_bpjs c ON a.regpid = c.regpid
-				WHERE regpid = $regpid");
+				WHERE a.regpid = $regpid");
       
       $ifirm = $data_regis->fields['ifirm_id'];
 
@@ -1651,25 +1651,29 @@
           die(json_encode(array('success'=>false, 'msg'=>'deleted_temp_data', 'source'=>'ALL')));
         }
 
-				$q_cek_pa = "SELECT COUNT(tsdid) FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab_pa'";
-        $cek_temp_soap_pa = $base->dbGetOne($q_cek_pa);
+	$locid  = $base->dbGetone("SELECT NEXTVAL('laboratory_order_chem_locid_seq') AS maks");
+       	$order_lab    = $base->dbGetOne("SELECT count(*) FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab' AND user_id = $user");
+
+      	$locid_pa  = $base->dbGetone("SELECT NEXTVAL('laboratory_order_chem_locid_seq') AS maks");
+      	$order_lab_pa    = $base->dbGetOne("SELECT count(*) FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab_pa' AND user_id = $user");
+	
 
         $ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 
         # insert laboratorium
-        $ok = $this->_insertOrderLab($base, $regpid, $ifirm_id);
+        $ok = $this->_insertOrderLab($base, $regpid, $ifirm_id, 'f', $locid);
         if ( !$ok ){
           $base->db->rollBackTrans();
           die(json_encode(array('success'=>false, 'msg'=>'gagal insert lab')));
         }
 
-				if($cek_temp_soap_pa > 0){
-					$ok = $this->_insertOrderLab($base, $regpid, $ifirm_id, 't');
-        	if ( !$ok ){
+	
+	$ok = $this->_insertOrderLab($base, $regpid, $ifirm_id, 't', $locid_pa);
+        if ( !$ok ){
           	$base->db->rollBackTrans();
           	die(json_encode(array('success'=>false, 'msg'=>'gagal insert lab')));
-        	}
-				}
+        }	
+
 
         # insert radiologi
         $ok = $this->_insertOrderRad($base, $regpid, $ifirm_id);
@@ -2034,25 +2038,23 @@
     }
 
     // jika ada perubahan di function ini, harus update juga di function sub_apiSaveOrderLab($base)
-    function _insertOrderLab($base, $regpid, $ifirm_id, $is_pa = 'f')
+    function _insertOrderLab($base, $regpid, $ifirm_id, $is_pa = 'f', $locid)
     {
-			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-
-     // echo "tes";
+	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
       $user   = $this->S['userdata']->pid;
-			$create_id = $this->S['userdata']->pid;
+      $create_id = $this->S['userdata']->pid;
       $regpid = @intval($regpid);
 
-			$is_inpatient           = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
+      $is_inpatient           = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
       $ifirm_id               = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 
       if ( !$regpid ) die('regpid kosong (lab) '.$regpid);
 
-			if($is_pa == 't'){
-				$q = "SELECT * FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab_pa' AND user_id = $user";
-			}else{
-      	$q = "SELECT * FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab' AND user_id = $user";
-      }
+	if($is_pa == 't'){
+		$q = "SELECT * FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab_pa' AND user_id = $user";
+	}else{
+      		$q = "SELECT * FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab' AND user_id = $user";
+      	}
 			$r = $base->dbQuery($q);
 
       $cek_jml = $base->dbGetOne("SELECT COUNT(tsdid) FROM temp_soap_data WHERE regpid = $regpid AND tipe = 'lab' AND user_id = $user");
@@ -2066,8 +2068,7 @@
       if ( !$fgid ) die('fgid kosong');
       
       $periode_date  = $this->_get_tanggal_periode_tarif($base, $regpid, 'now()');
-      
-      $locid  = $base->dbGetone("SELECT NEXTVAL('laboratory_order_chem_locid_seq') AS maks");
+       
       $locid_bapak = $locid;
       $doc_id = $base->dbGetOne("SELECT doctor_id FROM regpatient WHERE regpid = $regpid");
       $cito   = $r->fields['cito'] == 't' ? 'on' : '';
@@ -2140,9 +2141,9 @@
 
       $no_urut = 1;
       $first = 1;
-			$sudah_update = false;
+      $sudah_update = false;
 	
-			$sum_tarif = 0;
+      $sum_tarif = 0;
       while(!$r->EOF){
         $lpids = $r->fields['data_id'];
         $check_tarif = "SELECT d.tarif
@@ -6923,7 +6924,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
     function sub_saveTempDataSoapArray($base)
     {
-    // $base->db->debug = true;
+    	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
       # validate_token();
 
       $regpid = @intval($this->get_var('regpid', ''));
@@ -10861,7 +10862,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
 
     /* JAPAR: ACT REVISI SOAP */
     function sub_ActSoapRevision($base) {
-      //$base->db->debug = 1;
+      //if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       $soapid = $this->get_var('soapid');
       $is_inpatient = $this->get_var('is_inpatient');

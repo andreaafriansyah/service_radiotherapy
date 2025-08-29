@@ -658,7 +658,7 @@ function _RadiotherapyData($base)
             $fgid = $rsinfo->fields['fgid'];
             $ifirm_id = $rsinfo->fields['ifirm_id'];
 
-            if($use_type == 2){
+            if($use_type == 2 && $ifirm_id != ''){
                 $use_type = $base->dbGetOne("SELECT COALESCE(
                   (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id = $ifirm_id LIMIT 1),
                   (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id != $ifirm_id LIMIT 1),
@@ -1351,9 +1351,12 @@ function _RadiotherapyData($base)
 
             $fgid = $rsinfo->fields['fgid'];
 
-            if($use_type == 2){
-                $use_type = $base->dbGetOne("SELECT COALESCE((SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = ".$fgid." LIMIT 1), 2) AS result");
-            }
+            if($use_type == 2 && $ifirm_id != ''){
+                $use_type = $base->dbGetOne("SELECT COALESCE(
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id = $ifirm_id LIMIT 1),
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id != $ifirm_id LIMIT 1),
+                2) AS utid");
+            } 
 
             if ($rsinfo->fields['dept_code'] == 'odc')
             {

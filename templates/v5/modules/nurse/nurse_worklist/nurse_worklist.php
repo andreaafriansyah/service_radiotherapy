@@ -217,7 +217,7 @@
 		//	}
 //}
 
-      $sql = "SELECT x.*, x.col8 || '|' || y.regseq as col9, y.urutan, y.urutan_orig, y.single_antrian FROM ( ";
+      $sql = "SELECT x.*, x.col8 || '|' || y.regseq as col9, y.urutan, y.urutan_orig FROM ( ";
 
       $sql .= "SELECT a.regpid as sid, 'f' as is_appoinment, a.no_urut as num,TO_CHAR(a.reg_date, 'HH24:MI') as jam
                     , format_rm(a.pid) as no_rm, get_name(a.pid) as nama
@@ -240,6 +240,7 @@
 				END) AS guarantor
 				, g.name_real as doc_ref, i.name_formal as dept_ref,a.dsid
 				, a.reg_date
+				, a.single_antrian
               FROM regpatient a
               INNER JOIN person b ON b.pid = a.pid
               LEFT JOIN doctor_schedule c ON c.dsid = a.dsid
@@ -269,6 +270,7 @@
 		    , '' as doc_ref
 		    , '' as dept_ref	,a.dsid
 				, a.tgl_janji AS reg_date
+				, NULL AS single_antrian
               FROM perjanjian a
                   LEFT JOIN person b ON b.pid = a.pid
                   left join doctor_schedule c on c.dsid = a.dsid

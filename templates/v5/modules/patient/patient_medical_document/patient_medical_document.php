@@ -112,7 +112,7 @@
                         END) AS data_json, 
                         b.is_form_builder
                         , a.is_final
-                        , b.is_old_templates, b.iform,a.butuh_verif,a.is_verif,c.doctor_id,c.no_reg
+                        , b.is_old_templates, b.iform,a.butuh_verif,a.is_verif,c.doctor_id,c.no_reg,f.name_short AS dept
                         , (CASE
                           WHEN bool_and(e.signer_status = 1) THEN 2
                           WHEN bool_or(e.signer_status = 1) THEN 1
@@ -128,7 +128,7 @@
                     LEFT JOIN esign_document d ON a.adlid = d.reff_id AND d.source = 'form_builder'
                     LEFT JOIN esign_document_signer e ON d.edid = e.edid
                     WHERE 1=1 $addCond
-                    GROUP BY a.adlid, b.alid, c.regpid, d.edid
+                    GROUP BY f.name_short, a.adlid, b.alid, c.regpid, d.edid
                     ORDER BY a.tanggal";
 
             // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
