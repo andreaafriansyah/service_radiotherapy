@@ -3,6 +3,7 @@
 <!-- START : ICEP 121012 -->
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <script language="javascript">
  $( document ).ready(function() {
   var arr_ifirmbpjs = [{IFIRMBPJS}];
@@ -31,9 +32,6 @@
  });
 </script>
 <style>
-.select2-container{
-    width: 340px !important;
-}
 form fieldset div span{
     padding: 0px 0 ;
     margin:0px 0 ;
@@ -382,9 +380,16 @@ function _reload(){
     $('#alm_luar').hide();
     $('#tblbpjs').hide();
   
+		if ($('#rujuk_id').hasClass('select2-hidden-accessible')) {
+			$('#rujuk_id').select2('destroy');
+		}
     if(rujukan=='1')
     {
       $('#rujuk_id').show();
+			$('#rujuk_id').select2({
+				dropdownPosition: 'below',
+				width: '100%',
+			});
     }
     else if(rujukan=='2')
     {
@@ -624,232 +629,6 @@ function bpjs_sep_manual(is_checked) {
           <div>
             <label class="float-fix">{{No. RM}}</label>
             <span>{NOREKMED}</span>
-           <label class="float-fix">
-            <b style="color: red">NO SEP *</b>
-            <input type="checkbox" style="cursor:pointer;margin-left:15px;" onclick="bpjs_sep_manual(this.checked);" {DIS_SEP_MANUAL}> manual
-          </label>
-          <input class="float" name="no_sjp" type="text" id="no_sjp" value="{VNO_SJP}" readonly="readonly" style="width: 37%;" />
-          <input class="float append" type="button" id="bpjs" name="bpjs" value="Verifikasi BPJS" onclick="bpjs_popup();" style="display:none; font-size: 12px; padding: 5px 10px; width: 30%; color: #FFFFFF; background: #21629D; margin-left:6px;" />
-          <input class="float append" type="button" name="bpjs_susulan" id="bpjs_susulan" value="SEP Susulan" onclick="bpjs_susulan_new();" style="display:none; font-size: 12px; padding: 5px 10px; width: 30%; color: #FFFFFF; background: #21629D; margin-left:6px;" />
-        </div>
-      </fieldset>
-      <fieldset class="thd" id="jamin11">
-        <div>
-         <label class="float-fix"><b style="color: red">Tanggal SEP *</b></label>
-         <input class="float" style="width: 30%; text-align: center;" type="text" name="tgl_sep" id="tgl_sep" size="20" maxlength="10" readonly="readonly" value="{VTGLSEP}" /> 
-         <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl_sep', 'dd-mm-y')"></span>
-       </div>
-     </fieldset>
-     <div id="verifikasi_bpjs_show">{VERIF}</div>
-     <div class="padding-10 form-bg">
-      <fieldset class="thd" id="jamin"> 
-        <div>
-          <label>{PENJAMIN_A}</label>
-          {VPENJAMIN_A}
-        </div>
-      </fieldset>
-      <fieldset class="thd" id="jamin19">
-        <div>
-          <label style="color: red">No. SJP *</label>
-          <input name="no_sjplkm" type="text"  id="no_sjplkm" value="{VNO_SJPLKM}">
-        </div>
-      </fieldset>
-      <fieldset class="thd" id="jamin3">
-        <div>
-          <label id="nokar"><b style="color: red">{NOPEG} *</b></label>
-          <input name="nopeg" type="text"  id="nopeg" value="{VNOPEG}">
-        </div>
-      </fieldset>
-      <fieldset class="thd" id="jamin4"> 
-        <div>
-          <label>{NAMAPEG}</label>
-          <input name="nama_pegawai" type="text"  id="nama_pegawai" value="{VNAMAPEG}">
-        </div>
-      </fieldset>
-      <fieldset class="thd" id="jamin1"> 
-        <div>
-          <label>{{Departemen}}</label>
-          <input name="bagian" type="text"  id="bagian" value="{VBAGIAN}">
-        </div>
-      </fieldset>
-      <fieldset class="thd" id="jamin2"> 
-        <div>
-          <label>{{Divisi}}</label>
-          <input name="subgroup" type="text"  id="subgroup" value="{VGROUP}">
-        </div>
-      </fieldset>
-      <fieldset class="thd" id="jamin5"> 
-        <div>
-          <label>{HUBPEG}</label>
-          {VHUBPEG}
-        </div>
-      </fieldset>
-    </div>
-  </fieldset>
-
-
-  <fieldset class="fth">
-    <div>
-      <label>{TIPE_UGD}</label>
-      {CMB_UGD}
-    </div>
-  </fieldset>
-  <fieldset class="fth">
-    <div>
-      <label>{TYPE_EMERGENCY}</label>
-      {VTYPE_EMERGENCY}
-    </div>
-  </fieldset>
-  <fieldset class="fth">
-    <div>
-      <label>{JENIS_PELAYANAN}</label>
-      {VJENIS_PELAYANAN}
-    </div>
-  </fieldset>
-  <fieldset class="fot">
-    <div>
-      <label><b style="color: red">{Nama_Dokter} *</b></label>
-      {LSTDOKTER} {CEK_DOK}
-      {DOC_CADANGAN}
-    </div>
-  </fieldset> 
-
-  <fieldset>
-    <fieldset class="thd">
-      <div>
-        <label>{{PILIH PROMO}}</label>
-        {SELECT_PROMO}
-      </div>
-    </fieldset>
-    <fieldset class="thd">
-      <div>
-        <label>{{CARD/VOUCHER}}</label>
-        <input type="hidden" name="pmid" id="pmid" value="" style="width:50px" />
-        <input type="text" name="cari_card" id="cari_card" value="" />
-      </div>
-    </fieldset>
-    <fieldset class="thd">
-      <div>
-        <label>&nbsp;</label>
-        <input class="btn btn-small btn-default" name="btn_cari_promo" id="btn_cari_promo" type="button"  value="{{Cari}}" onClick="popup_promo();" style="display:none">
-      </div>
-    </fieldset>
-  </fieldset>
-
-  <fieldset style="display:none">
-    <fieldset class="hlf">
-      <div>
-        <label>{{Kartu Pasien}}</label>
-        <span><input type="checkbox" name="kartu_pasien" id="kartu_pasien" value="t"/> Ya</span>
-      </div>
-    </fieldset>
-  </fieldset>
-</div>
-<table width="100%">
-
-  <div style="display: {VIS_PRB}">
-    <div class="padding-10 form-bg">
-      <fieldset style="text-align: center;">
-        <div>
-          <label class="text-danger" style="font-size: 16px">***PASIEN PRB ({VTGL_PRB})***</label>
-        </div>
-      </fieldset>
-    </div>
-
-  </div>
-  <style>
-  #pilih-rujuk select { float: left; width: 80%; }
-  #perujuk_luar select { float: none; width: 50% !important; }
-  #refout select{float:left;width:80%;}
-  #perujuk_faskes select { float: none; width: 50% !important; }
-</style>
-<header>Pilih Rujukan</header>
-<div class="padding-10 form-bg">
-
-  <fieldset class="fth">
-    <div id="fx">
-      <label>{Dalam_Brawijaya}</label>
-      <span class="float prepend" style="padding: 5px; padding-top: 12px; padding-bottom: 11px;">
-        <input type="radio" name="rujukan" id="rujukan1" value="1" {VRUJUK_DALAM} onClick="return disable1();"> 
-      </span>
-      {DLIST}
-    </div>
-  </fieldset>
-  <fieldset class="fth">
-    <div id="fx">
-      <label>{Luar_Brawijaya}</label>
-      <span class="float prepend" style="padding: 5px; padding-top: 12px; padding-bottom: 11px;">
-        <input type="radio" name="rujukan" id="rujukan2" value="2" {VRUJUK_LUAR} onClick="return disable1();">
-      </span>
-      {VRJK_LUAR}
-      <div id="perujuk_luar">{CBPERUJUKLUAR}</div>
-    </div>
-  </fieldset>
-  <fieldset class="fth">
-    <div>
-      <label>{Keinginan Sendiri}</label>
-      <span class="float prepend" style="padding: 5px; padding-top: 12px; padding-bottom: 11px;">
-        <input type="radio" name="rujukan" id="rujukan3" value="3" {VRUJUK_SENDIRI} onClick="return disable1();">
-      </span>
-      <span class="float-text">Pilih</span>
-    </div>
-  </fieldset>
-  <fieldset class="fth">
-    <div id="refout">
-      <label>Faskes BPJS</label>
-      <span class="float prepend" style="padding: 5px; padding-top: 12px; padding-bottom: 11px;">
-        <input type="radio" name="rujukan" id="rujukan4" value="4" {VRUJUK_BPJS} onClick="return disable1();">
-      </span>
-      <span class="append">Faskes BPJS</span>
-    </div>
-  </fieldset>
-
-</div>
-
-<div id="alm_luar" name="alm_luar">
-  <header>Informasi Perujuk Luar</header>
-  <div class="padding-10 form-bg">
-    <input type="hidden" name="plid" id="plid" value="{VPLID}">
-    <fieldset class="fth">
-      <div>
-        <label>{Nama}</label>
-        <input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
-      </div>
-      <div id="dokter_luar_rujuk">
-        <label>Nama Dokter</label>
-        <input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}">
-      </div>
-      <div>
-        <label>{Telp}</label>
-        <input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}" size="40">
-      </div>
-    </fieldset>
-    <fieldset class="trd">
-      <div>
-        <label>{Alamat}</label>
-        <textarea name="alm_luar" id="textarea" style="height: 135px;">{VALM_LUAR}</textarea>
-      </div>
-    </fieldset>
-    <fieldset>
-      <div>
-        <label>&nbsp;</label>
-        <label>
-          <input type="checkbox" name="diterima_kembali" id="diterima_kembali" value="t">
-          Diterima Kembali
-        </label>
-      </div>
-    </fieldset>
-  </div>
-</div>
-
-<div style="display:none; margin: 0;" id="tblbpjs">
-  <header>Detail Faskes BPJS</header>
-
-  <div class="padding-10 form-bg">
-        <fieldset class="hlf">
-          <div>
-            <label>Kode Perujuk</label>
-            <input type="text" name="kode_provider" value="{KODEPROVIDER}" id="kode_provider" />
           </div>
         </fieldset>  
         <fieldset class="thd">
@@ -1064,7 +843,8 @@ function bpjs_sep_manual(is_checked) {
           <fieldset class="hlf">
             <div id="dokter_luar_rujuk">
               <label>Nama Dokter</label>
-              <input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}">
+              <!-- <input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}"> -->
+							{VINDIVIDU_PERUJUK}
             </div>
           </fieldset>
           <fieldset class="hlf">
@@ -1207,6 +987,10 @@ function show_legend(myType)
 
 (function(){
   $('select[name="ifirm_id"]').select2();  // name combonya
+	$('#individu_perujuk, #listdok').select2({
+		dropdownPosition: 'below',
+		width: '100%',
+	});
 }());
 
 {SCRIPTLOAD}

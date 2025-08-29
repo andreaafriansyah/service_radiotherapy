@@ -598,80 +598,101 @@ class api extends Modules
 			die($data);
 		}
 	}
-function func_get_romid_by_reg($base, $no_reg, $jenis) {
-    //$base->db->debug = true;
-    $romid_list = [];
+	function func_get_romid_by_reg($base, $no_reg, $jenis) {
+		// $base->db->debug = true;
+		$romid_list = [];
+		$file_list = [];
 
-    if ($jenis == 'rad') {
-        $sql = "SELECT rom.romid, rs.jenis_periksa, rom.tgl_konfirm AS tgl_pemeriksaan
-                FROM radiologi_order_mst rom
-                JOIN regpatient r ON rom.regpid = r.regpid
-                JOIN radiologi_order ro ON ro.romid = rom.romid
-                INNER JOIN radiologi_setup rs ON ro.rsid = rs.rsid
-                WHERE r.no_reg = '$no_reg'";
-    } else {
-	$sql = "SELECT loc.locid as romid, 
-       		       substr(b.specimen_dt, 1, 4) || '-' || 
-       substr(b.specimen_dt, 5, 2) || '-' || 
-       substr(b.specimen_dt, 7, 2) || ' ' || 
-       substr(b.specimen_dt, 9, 2) || ':' || 
-       substr(b.specimen_dt, 11, 2) || ':' || 
-       substr(b.specimen_dt, 13, 2) AS tgl_pemeriksaan
-		FROM laboratory_order_chem loc
-		JOIN laboratory_bridging_order_chem a 
-  ON a.ono ~ '^[0-9]+$' AND loc.locid = a.ono::int
-JOIN laboratory_bridging_order_chem_detail b 
-  ON a.ono = b.ono
-JOIN regpatient r 
-  ON loc.regpid = r.regpid
-WHERE r.no_reg = '$no_reg' AND loc.is_pa != 't'
-GROUP BY loc.locid, b.specimen_dt;";
-       // $sql = "SELECT loc.locid as romid 
-                //FROM laboratory_order_chem loc
-                //JOIN regpatient r ON loc.regpid = r.regpid
-                //WHERE r.no_reg = '$no_reg'";
-    }
+		if ($jenis == 'rad') {
+			$sql = "SELECT rom.romid, rs.jenis_periksa, rom.tgl_konfirm AS tgl_pemeriksaan
+					FROM radiologi_order_mst rom
+					JOIN regpatient r ON rom.regpid = r.regpid
+					JOIN radiologi_order ro ON ro.romid = rom.romid
+					INNER JOIN radiologi_setup rs ON ro.rsid = rs.rsid
+					WHERE r.no_reg = '$no_reg'";
+		} else {
+			$sql = "SELECT loc.locid as romid, 
+						substr(b.specimen_dt, 1, 4) || '-' || 
+						substr(b.specimen_dt, 5, 2) || '-' || 
+						substr(b.specimen_dt, 7, 2) || ' ' || 
+						substr(b.specimen_dt, 9, 2) || ':' || 
+						substr(b.specimen_dt, 11, 2) || ':' || 
+						substr(b.specimen_dt, 13, 2) AS tgl_pemeriksaan
+					FROM laboratory_order_chem loc
+					JOIN laboratory_bridging_order_chem a 
+						ON a.ono ~ '^[0-9]+$' AND loc.locid = a.ono::int
+					JOIN laboratory_bridging_order_chem_detail b 
+						ON a.ono = b.ono
+					JOIN regpatient r 
+						ON loc.regpid = r.regpid
+					WHERE r.no_reg = '$no_reg' AND loc.is_pa != 't'
+					GROUP BY loc.locid, b.specimen_dt";
 
-    $dp = new dateparse;
-    $rs = $base->dbQuery($sql);
+		}
 
-    if ($jenis == 'rad') {
-        while (!$rs->EOF) {
-            $romid_list[] = [
-                'romid' => $rs->fields['romid'],
-                'nama_pemeriksaan' => $rs->fields['jenis_periksa'],
-                'tgl_pemeriksaan' => $rs->fields['tgl_pemeriksaan']
-                    ? date('Y-m-d', strtotime($rs->fields['tgl_pemeriksaan']))
-                    : ' '
-            ];
-            $rs->MoveNext();
-        }
-    } else {
-        while (!$rs->EOF) {
-            $romid_list[] = [
-                'romid' => $rs->fields['romid'],
-                'tgl_pemeriksaan' => $rs->fields['tgl_pemeriksaan']
-            ];
-            $rs->MoveNext(); // <-- perbaikan penting di sini
-        }
-    }
+		$dp = new dateparse;
+		$rs = $base->dbQuery($sql);
 
-    if (count($romid_list) > 0) {
-        $data = [
-            'success' => true,
-            'message' => 'Data ditemukan',
-            'data' => $romid_list
-        ];
-    } else {
-        $data = [
-            'success' => false,
-            'message' => 'Data tidak ditemukan',
-            'data' => []
-        ];
-    }
+		if ($jenis == 'rad') {
+			while (!$rs->EOF) {
+				$romid = $rs->fields['romid'];
 
-    return $data;
-}
+				$path = $base->kcfg['basedir'].'hasil_penunjang/';
+				$filename = $path . "RAD_" . $no_reg . "_" . $romid . ".pdf";
+				$file_list[] = $filename;
+
+				if (file_exists($filename)) {
+					
+					$romid_list[] = [
+						'romid' => $rs->fields['romid'],
+						'nama_pemeriksaan' => $rs->fields['jenis_periksa'],
+						'tgl_pemeriksaan' => $rs->fields['tgl_pemeriksaan']
+												? date('Y-m-d', strtotime($rs->fields['tgl_pemeriksaan']))
+												: ' '
+						];
+
+				}
+				$rs->MoveNext();
+			}
+		} else {
+			while (!$rs->EOF) {
+				$romid = $rs->fields['romid'];
+				$path = $base->kcfg['basedir'].'hasil_penunjang/';
+				$filename = $path . "LAB_" . $no_reg . "_" . $romid . ".pdf";
+
+				$file_list[] = $filename;
+
+				
+				if (file_exists($filename)) {
+					$romid_list[] = [
+						'romid' => $romid,
+						'tgl_pemeriksaan' => $rs->fields['tgl_pemeriksaan']
+					];
+				}
+				$rs->MoveNext();
+			}
+		}
+
+// echo "<pre>";
+// print_r($file_list);
+// echo "</pre>";
+
+		if (count($romid_list) > 0) {
+			$data = [
+				'success' => true,
+				'message' => 'Data ditemukan',
+				'data' => $romid_list
+			];
+		} else {
+			$data = [
+				'success' => false,
+				'message' => 'Data tidak ditemukan',
+				'data' => []
+			];
+		}
+
+		return $data;
+	}
 
 
 	function sub_get_romid_by_reg($base, $passing_return = NULL){
