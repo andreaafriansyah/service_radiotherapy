@@ -801,12 +801,20 @@ class finance_ap extends modules
                 $status = "<img src='images/mark4.gif' border='0' title='detail' style=\"cursor: pointer;\" onclick=\"window.location.replace('?mod=finance_ap&cmd=input_ap_consignee&act=2&status=4&id={$gltid}&kode_po=" .
                     $rs->fields['kode_po'] . "');\"/>";
                 $mystatus = "Approved";
-            }
+	    }
+
+	    if($this->get_var('xls') == 'yes'){
+	    	$VJUMLAHEXCEL = round($rs->fields['jumlah']);
+	    }else{
+	    	$VJUMLAHEXCEL =  number_format($rs->fields['jumlah'], 0, ',', '.');
+	    }
+
+
 						$chk_ap = "<input type='checkbox' name='chk_ap' id='chk_ap[]' value='".$rs->fields['gltid']."' onClick='check_ap(2);' />" ;
             $tpl->assignDynamic('row', array('VNO' => ++$no, 'VAP_DATE' => date('d-m-Y',
                 strtotime($rs->fields['tgl_ap'])), 'VDUE_DATE' => date('d-m-Y', strtotime($rs->
                 fields['tgl_due'])), 'VKODE_AP' => $rs->fields['kode_ap'], 'VKODE_PO' => $rs->
-                fields['kode_po'], 'VSUPPLIER' => $rs->fields['nama_supp'], 'VJUMLAH' => ($this->get_var('xls') == 'yes') ? round($rs->fields['jumlah']) : number_format($rs->fields['jumlah'], 0, ',', '.'), 'VNOTE' => $rs->fields['ket'],'VGLTID' => $rs->fields['gltid'],'hiid'      => $rs->fields['other_data2'],
+                fields['kode_po'], 'VSUPPLIER' => $rs->fields['nama_supp'], 'VJUMLAH' => $VJUMLAHEXCEL, 'VNOTE' => $rs->fields['ket'],'VGLTID' => $rs->fields['gltid'],'hiid'      => $rs->fields['other_data2'],
                 'VSTATUS' => ($this->get_var('xls') == 'yes') ? $mystatus : $status, 'VFAKPAJAK' => $rs->fields['other_text'],'VCHK_AP'       => $chk_ap,));
 
             $tpl->parseConcatDynamic('row');

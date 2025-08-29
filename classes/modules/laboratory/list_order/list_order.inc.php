@@ -298,25 +298,26 @@ class list_order extends laboratory
 				$filter_sql .= " AND a.is_pa != 't'";
 			}
 
-			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor, 
-                     f.ifirm_name, a.is_finished, b.no_reg,
-                     (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient , STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param,a.konfirm_id,a.regpid,h.confirm_pid,pp.name_real as user_konfirm_order,h.confirm_date,a.tgl_konfirm
-                FROM laboratory_order_chem a
-                     LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid
-                     LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid 
-                     LEFT JOIN bill_patient_row h ON g.lodid = h.bill_id AND h.bphid = 4 AND a.regpid = h.regpid
-                     LEFT JOIN bill_patient i ON h.bpid = i.bpid
-                     JOIN regpatient b ON a.regpid = b.regpid
-                     JOIN person c ON b.pid = c.pid
-                     JOIN department d ON b.current_dept_nr = d.did 
-                     LEFT JOIN person e ON b.doctor_id = e.pid
-                     LEFT JOIN insurance_firm f ON b.ifirm_id = f.ifirm_id
-                     LEFT JOIN vhotel_allbed vh ON b.current_bed_nr = vh.hbid
-                     LEFT JOIN person pp ON (h.confirm_pid = pp.pid)
-                WHERE DATE(a.order_date) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') AND a.is_finished IS NOT TRUE
-                       {$filter_sql}
-                GROUP BY no_rm, name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, name_doctor, f.ifirm_name, a.is_finished, b.no_reg, vh.class_name, (COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')), a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,h.confirm_pid,pp.name_real,h.confirm_date
-                {$order_by}";
+			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor,
+                 f.ifirm_name, a.is_finished, b.no_reg,
+                 (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,b.regpid,a.konfirm_id, a.tgl_konfirm
+                 , STRING_AGG('&bull; ' || gg.lpname, '<br />') AS param
+     , (CASE WHEN b.pid = 0 THEN b.lahir_bebas ELSE c.date_birth END) AS tgl_lahir, vh.bed_prefix AS no_bed
+            FROM laboratory_order_chem a
+                 LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid AND g.lpid_parent IS NULL
+                 LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid
+                 LEFT JOIN bill_patient_row h ON g.lodid = h.bill_id AND h.bphid = 4 AND a.regpid = h.regpid
+                 LEFT JOIN bill_patient i ON h.bpid = i.bpid
+                 JOIN regpatient b ON a.regpid = b.regpid
+                 JOIN person c ON b.pid = c.pid
+                 JOIN department d ON b.current_dept_nr = d.did
+                 LEFT JOIN person e ON b.doctor_id = e.pid
+                 LEFT JOIN insurance_firm f ON b.ifirm_id = f.ifirm_id
+                 LEFT JOIN vhotel_allbed vh ON b.current_bed_nr = vh.hbid
+            WHERE COALESCE(DATE(a.sampling_date),DATE(a.order_date)) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')
+                 AND a.is_finished = 'f' {$filter_sql}
+            GROUP BY no_rm, name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, name_doctor, f.ifirm_name, a.is_finished, b.no_reg, vh.class_name, (COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')), a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,b.regpid,a.konfirm_id, tgl_lahir, no_bed
+            {$order_by}";	
 
 			//echo $sql;
 			$link = "?mod=".$this->get_var('mod')."&sortby=";
@@ -1099,7 +1100,7 @@ class list_order extends laboratory
 		function sub_laboratorium_list_order_edit($base)/*{{{*/
 		{					
 			
-			// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	
+		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	
 			
 			if($this->get_var('cmd') == 'detail'){
 			$tpl = $base->_get_tpl('laboratory_list_order_act_detail.html');
@@ -2263,7 +2264,7 @@ class list_order extends laboratory
 	//===proses sub parameter
     function _process_sub_param($base,$locid,$lodid,$lpid,$vno,&$id,$no_urut)/*{{{*/
     {	
-		  #$base->db->debug=true;
+		  //if($this->S['userdata']->pid == 1) $base->db->debug=true;
 		  $action = $this->get_var('action');
 							
 		  $tpl =& $base->_get_tpl('row_laboratory_result_edit.html');
@@ -4581,7 +4582,8 @@ class list_order extends laboratory
 
 	  function sub_print_del_lab_order($base) /*{{{*/
 	  {
-	  	$d = new dateparse;
+		//  if($_SESSION['userdata']->pid ==1) $base->db->debug=true;
+		  $d = new dateparse;
 		$tpl = $base->_get_tpl('print_del_lab_order.html');
 		
 		$tpl->defineDynamicBlock('row');

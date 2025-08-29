@@ -888,7 +888,7 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE
-                      WHEN mybill.is_final IS TRUE AND mybill.is_closed IS TRUE AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
+                      WHEN c.current_dept_nr NOT IN (27) AND mybill.is_final IS TRUE AND mybill.is_closed IS TRUE AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
                       WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
                            100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                       ELSE 0
@@ -926,7 +926,7 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE 
-                      WHEN  mybill.is_final IS TRUE AND mybill.is_closed IS TRUE AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
+                      WHEN c.current_dept_nr NOT IN (27) AND mybill.is_final IS TRUE AND mybill.is_closed IS TRUE AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100
                       WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN
                            100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
                       ELSE 0 
@@ -1280,7 +1280,7 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
 				// $penjamin_tambahan = "";
 			}
 
-      	if($percent == 0 && $payment == 0 && $rs->fields['is_final'] == 't' && $rs->fields['is_closed'] == 't'){
+      	if($rs->fields['current_dept_nr'] != 27 && $percent == 0 && $payment == 0 && $rs->fields['is_final'] == 't' && $rs->fields['is_closed'] == 't'){
 		$percent = 100;
 	}
 //			$percent = round((100 * ($payment/$subtot)), 2);

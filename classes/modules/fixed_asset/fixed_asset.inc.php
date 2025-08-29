@@ -1790,7 +1790,7 @@ class fixed_asset extends modules
   function sub_list_fa ($base)/*{{{*/
   {
 	  //start dikdik edit by zuly
-	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+//	if($this->S['userdata']->pid == 1) $base->db->debug = true;
 	  $dp = new dateparse;
       $is_excel		 = $this->get_var('is_excel','f');
       if ($is_excel == 't') 
@@ -2252,8 +2252,11 @@ class fixed_asset extends modules
       'VCOA_DEPRE' =>'',
       'VLOCATION'=> '',
       'VGL_ACCUM'=> '',
-                        'VGL_ACCUM_SELISIH'=> '',
+      'VGL_ACCUM_SELISIH'=> '',
       'VTipe_Fixed_Asset'=> '',
+       'VGEDUNG'=> '',
+      'VLANTAI'=> '',
+      'VNAMALOKASI' => ''
     ));
     $tpl->parseConcatDynamic('row');
   }

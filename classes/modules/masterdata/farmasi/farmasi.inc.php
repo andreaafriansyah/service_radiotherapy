@@ -3603,6 +3603,7 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
 			'c_inhealth' => $jenis_penjamin == 'inhealth' ? 'checked' : '',
 
             'DISP_LOG'              => ($is_log=='t')?'style="display:none"':'',//RIOOO
+						'DISP_DROP'    => ($skid=='1' || $skid =='2' || $skid =='3')?'style="pointer-events:none"':'', 
 			'Data Obat/Alkes'		=> $dt_jg,
 			'COMBO_STATUS'			=> $combo_status,
 			'COMB_PRODUCT_TYPE'		=> $comb_product_type,

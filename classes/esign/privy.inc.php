@@ -324,7 +324,7 @@ class privy
 			if (!$recipients[$v['user_id']]['data']) $recipients[$v['user_id']]['data'] = array(
 				'detail' => true,
 				'user_type' => 0,
-				'autosign' => 1,
+				'autosign' => $v['autosign'],
 				'id_user' => $v['user_id'],
 				'signer_type' => 'Signer',
 				'detail' => 1,

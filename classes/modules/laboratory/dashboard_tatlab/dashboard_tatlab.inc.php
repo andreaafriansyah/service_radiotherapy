@@ -66,6 +66,7 @@ class dashboard_tatlab extends laboratory
 			LEFT JOIN regpatient d ON a.regpid = d.regpid
 			WHERE 1=1
 				AND date(a.order_date) = date(now())
+				AND d.is_inpatient IS NOT TRUE
 				AND estimasi ~ '^[[:digit:]]+(\\\\.[[:digit:]]+)?$'
         AND estimasi::numeric > 0
 			GROUP BY d.single_antrian, a.locid, b.id, c.sample_type

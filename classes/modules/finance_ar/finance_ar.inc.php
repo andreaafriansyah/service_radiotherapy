@@ -3014,7 +3014,7 @@ $ok  = $base->dbQuery($sql);
 
   function sub_bukti_pembayaran_instansi($base)
   {
-	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+//	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $tpl = $base->_get_tpl('bukti_pembayaran_instansi.html');
     $tpl->defineDynamicBlock('row');
      $this->info_rs($base,$tpl);
@@ -3116,9 +3116,9 @@ $ok  = $base->dbQuery($sql);
 						}
 
 					  if ($from == 'manual_ar') {
-					 $ar_tax = $base->dbGetOne("SELECT SUM(debet-credit) from gl_transdetail where gltid = '".$rs->fields['gltid']."' and dccid is null and reff_id is not null AND debet > 0");
+					 	$ar_tax = $base->dbGetOne("SELECT SUM(debet-credit) from gl_transdetail where gltid = '".$rs->fields['gltid']."' and dccid is null and reff_id is not null AND debet > 0");
 					 } else {
-					 	 $ar_tax = $base->dbGetOne("SELECT debet from gl_transdetail where gltid = '".$rs->fields['gltid']."' and coaid  = 4348 and debet > 0");	
+					 	 $ar_tax = $base->dbGetOne("SELECT SUM(debet) from gl_transdetail where gltid = '".$rs->fields['gltid']."' and coaid  = 4348 and debet > 0");	
 					 }
 
 				if($from == 'manual_ar') $ins = $rs->fields['nama_costumer']; else $ins = $rs->fields['ifirm_name'];

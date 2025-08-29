@@ -10,7 +10,7 @@
  ***************************************************************************
  * function (api/webservice) untuk kebutuhan proses online registration
  */
-
+loadClass('dateparse');
 class api extends Modules
 {
 	

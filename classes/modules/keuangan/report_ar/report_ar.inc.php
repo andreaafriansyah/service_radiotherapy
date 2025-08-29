@@ -3188,19 +3188,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
                         $vtotrow    = "";
                         $coname_lama = $coname;
     				}
-                    /*
-                    if($rs->fields['receive_payment']!=""){
-                        $tglbyr = $base->dbGetOne("SELECT max(a.trans_date) 
-                                                    FROM gl_trans a 
-                                                    INNER JOIN gl_transdetail b ON a.gltid=b.gltid
-                                                                           AND a.gttid=21  
-                                                                           AND b.reff_id IN 
-                                                                           (SELECT gajid FROM gl_ar_ap_jo 
-                                                                           WHERE gaaid = ".$rs->fields['gaaid'].") ");
-                    }else{
-                        $tglbyr = "";
-                    }*/
-                    //echo $perusahaan."<br/>";
+                    
                     $tpl->assignDynamic('row',array(
         				'VNO'				=> $no+$num,
                         'VTGL_INV'		    => $dp->isodate2string($rs->fields['tgl_inv']),
@@ -3284,7 +3272,7 @@ function _rep_rekap_history_grid($base, $prn='_grid')/*{{{*/
 
     function sub_rep_aging_piutang($base)/*{{{*/
 	{
-		#$base->db->debug = true;
+	//	if($this->S['userdata']->pid == 1) $base->db->debug = true;
 	    $tpl = $base->_get_tpl('rep_aging_piutang_new.html');
         $tgl1 = $this->get_var('tgl1',date('d-m-Y'));		
 		$tgl2 = $this->get_var('tgl2',date('d-m-Y'));		

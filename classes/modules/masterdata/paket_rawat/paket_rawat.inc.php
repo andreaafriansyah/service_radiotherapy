@@ -1351,7 +1351,7 @@ class paket_rawat extends masterdata
 						LIMIT 1";
           //$sql_cek = "SELECT cost_dr, sales_rs FROM equipment_tarif WHERE eqid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid;
         if($bphid==3)
-			$sql_cek = "SELECT cost_dr , sales_rs, cost_jp
+			$sql_cek = "SELECT cost_dr , (sales_rs - cost_jp - sales_bahp - cost_other) as sales_rs , cost_jp
 						FROM poly_tdk_tarif 
 						WHERE ptiid = ".$base_id." AND hcid = ".$hcid." AND fgid = ".$fgid." AND ttid = ".$ttid." AND 
 								periode_id <= '".$periode_id."' AND is_active ='t' AND tarif_tdk > 0 

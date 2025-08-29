@@ -1713,7 +1713,7 @@ class medical_depot extends Modules
       $tpl = $base->_get_tpl('pharmacy_depot_pesan_rev.html');
       $tpl->defineDynamicBlock('row');
       
-      #$base->db->debug = true;
+      if($_SESSION['userdata']->pid ==1)$base->db->debug = true;
       $from = $this->get_var('from');
 	if(in_array($from, array('depo', 'apotek'))) {
       	$find_gudang = $base->dbQuery("SELECT gudang FROM web_users WHERE pid = ".$_SESSION['userdata']->pid);
@@ -4436,7 +4436,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
-    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+  //   if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
@@ -4487,9 +4487,11 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
       $tpl = $base->_get_tpl('pharmacy_depot_stok_item_depo_excel.html');
     }
   }else if($is_excel == 1 && $mod=='accounting_report_pharmacy_nh'){
-    header('content-type: application/vnd.ms-excel');
-    header('Content-Disposition: attachment; filename=stok_status_report.xls');
-    $tpl = $base->_get_tpl('pharmacy_depot_stok_item_accounting_excel.html');
+   // if($this->S['userdata']->pid != 1){	  
+    	header('content-type: application/vnd.ms-excel');
+    	header('Content-Disposition: attachment; filename=stok_status_report.xls');
+    	$tpl = $base->_get_tpl('pharmacy_depot_stok_item_accounting_excel.html');
+   // }  
   }
 	//saveexcel
 	$add_link = '';
@@ -4917,11 +4919,11 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
               { 
                $tgltemp=explode("-",$this->get_var('tgl_trans'));
                $tgljam=$tgltemp[2]."-".$tgltemp[1]."-".$tgltemp[0]." ".$jm.":".$mt.":".$det;
-               $addSQL .= " AND (aa.trans_date) <= '$tgljam' "; 
+               $addSQL .= " AND (a.trans_date) <= '$tgljam' "; 
               }
             else
               {
-               $addSQL .= " AND date(aa.trans_date) <= date('$tgl_trans')";
+               $addSQL .= " AND date(a.trans_date) <= date('$tgl_trans')";
               }
 
         if($id_barcode !=''){
@@ -4955,6 +4957,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                     $add_fields 
                 FROM 
 				    gl_transdetail aa
+					JOIN gl_trans a ON aa.gltid = a.gltid
 					INNER JOIN barang_satuan bb ON (aa.kode_brg=bb.kode_brg AND aa.kode_satuan=bb.kode_satuan)
 					INNER JOIN mst_barang cc ON (aa.kode_brg=cc.kode_brg)
 					INNER JOIN mst_kel_brg ee ON (ee.kel_brg=cc.kel_brg AND ee.is_fixed_asset IS NOT TRUE AND ee.is_consignee IS NOT TRUE AND ee.coa_inv=aa.coaid {$coaadd2} $addkat)
@@ -4965,7 +4968,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
                     {$addSQL} $add_generik
 					{$coaadd1}
 					---AND aa.coaid IN ($coainv)
-					AND date(aa.trans_date) <= date('$tgl_trans')
+					AND date(a.trans_date) <= date('$tgl_trans')
                     AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL  -- AND aa.vol != 0
                     AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
                     AND aa.gttid IS NOT NULL
@@ -5028,29 +5031,15 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
           $tpl->assign('PREVNEXT','');
         }
 		
-		if ($rs->recordCount()<1)
+	if ($rs->recordCount()<1)
         {
-			$tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data tidak ditemukan ').'</td></tr>');
-		}
-    elseif ($tot_show == 't')
-    {
-			//hitung total tanpa limit query
-			$sh_tall = "";
-			$tavg = $tamount = $tstok = $texpired = $tsisa = 0;
-      /**
-			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit
-					 FROM (".$sql.") x ";
-      **/
-			$sqlc = "SELECT SUM(x.debminkredit) as debminkredit--SUM(x.wacc * x.stok) as debminkredit
-					 FROM (".$sqlnew.") x ";
+		$tpl->assign('row','<tr><td colspan="8">'.$base->getLang('Data tidak ditemukan ').'</td></tr>');
+	}
 
-			$rsx = $base->dbquery($sqlc);
-			$tamount  = $rsx->fields['debminkredit'];
-			$tpl->assign(array(
-			'T_VAMOUNT'     => ($is_excel == 1) ? round($tamount,0) : number_format($tamount,2,',','.'),
-			));
-		}
-    	
+	//hitung total tanpa limit query
+	
+	$tavg = $tamount = $tstok = $texpired = $tsisa = 0; 
+		
         while (!$rs->EOF)
         {
     		$del_ref  = "<a href=\"#\" onclick=\"NewWindow('?mod=pharmacy_depot_detail_stok&cmd=detail_stok_rev&kel_brg=".$kel_brg."&kode_gk=".$kode_gk."&kode_brg=".$rs->fields['kode_brg']."&coaid=".$coaid."&tgl_trans=".$tgl_trans."&kode_golbrg=".$kode_golbrg."&mat_group=".$mat_group."&kode_gk=".$kode_gk."&gol=".$gol."&tgljam=".$tgljam."&nama_brg=".$nama_brg."&".MYSID."','detail_stok','600','500','yes');\">[Detail]</a>" ;
@@ -5067,29 +5056,18 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             else
                 $alert_kurang = "";		
 
-			//echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
-			if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
-				if($is_breakdown){
-						$avg = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
-				}else{
-            $avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
-				}
-			//if($avg<0) $avg = $avg * -1;
-
-			/*
-			CATATAN WAJIB DIBACA
-            amount tetap make debminkredit, kl dipaksakan qty*wac maka akan ada potensi berbeda dengan neraca, 
-            karena ada beberapa item yg kondisinya secara stok 0, tetepi secara debet credit ada nilainya
-			khusus tuk wac per gudang tidak bisa dipaksakan tampil, jika dipaksakan nominalnya akan aneh ada yg minus positif kegedean dll
-			makanya sebaiknya tuk nominal sebaiknya disarankan ke user menggunakan all gudang, filter COA
-            */
-            //$amount2  = $rs->fields['debminkredit'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
-
-	    if($avg < 1 && $avg > 0.1){
-		$avg = 1;
-	    }else if($avg > 1){
-		$avg = ROUND($avg);
-	    }
+	    //echo $rs->fields['debminkredit']." ".$rs->fields['stok']."<br>";
+	    if($rs->fields['stok']==0) $stoknya = 1; else  $stoknya = $rs->fields['stok'];
+	    if($is_breakdown){
+		//$avg = $base->dbGetOne("SELECT get_avg_value_new('".$rs->fields['kode_brg']."','".$rs->fields['kode_satuan']."')");
+	    	$avg = $rs->fields['wacc'];
+	    }else{
+            	$avg      = $rs->fields['wacc'];//$rs->fields['debminkredit']/$stoknya;
+	    }	
+	    
+	  
+	$avg = ROUND($avg,4);
+	    
 
 	    $amount2  = $avg * $rs->fields['stok'];//$rs->fields['stok']*round($avg,2);//$rs->fields['debminkredit'];
 
@@ -5100,7 +5078,7 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             }
             else
             {
-              $VAVG = ($is_excel == 1) ? round($avg,0) : number_format($avg,0,',','.');
+              $VAVG = ($is_excel == 1) ? $avg : number_format($avg,0,',','.');
               $VAMOUNT = ($is_excel == 1) ? round($amount2,0) : number_format($amount2,0,',','.');
             }
             if($rs->fields['pna']=='t'){
@@ -5114,33 +5092,35 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             
             if($rs->fields['is_aktif']!='t')
                 $color = "color: red;";
-            $tpl->assignDynamic('row', array(
-            'COLORPNA'   => $color,
-			'CODES'       => $rs->fields['kode_brg'],
-			'NAME'        => $rs->fields['nama_brg'],
-			'VSTOK'       => $rs->fields['stok'] * 1,
-      'VSTOK_1'       => $rs->fields['stok_1'] * 1,
-      'VSTOK_77'       => round($rs->fields['stok_77'] * 1),
-      'VSTOK_73'       => round($rs->fields['stok_73'] * 1),
-      'VSTOK_78'       => round($rs->fields['stok_78'] * 1),
-      'VSTOK_29'       => round($rs->fields['stok_29'] * 1),
+	  
+	    $tpl->assignDynamic('row', array(
+           	'COLORPNA'   => $color,
+		'CODES'       => $rs->fields['kode_brg'],
+		'NAME'        => $rs->fields['nama_brg'],
+		'VSTOK'       => $rs->fields['stok'] * 1,
+      		'VSTOK_1'       => $rs->fields['stok_1'] * 1,
+      		'VSTOK_77'       => round($rs->fields['stok_77'] * 1),
+      		'VSTOK_73'       => round($rs->fields['stok_73'] * 1),
+      		'VSTOK_78'       => round($rs->fields['stok_78'] * 1),
+      		'VSTOK_29'       => round($rs->fields['stok_29'] * 1),
+		'VSTOK_OTHER'       => $rs->fields['stok_other'] * 1,
+		'VEXPIRED'    => $rs->fields['volume_expired'] * 1,
+		'VSISA'       => $rs->fields['volume_sisa'] * 1,
+		'VAVG'        => $VAVG,
+		'VAMOUNT'     => $VAMOUNT,
+		'MIN_UNIT'    => ($kode_gk=='0')?"-":$stok_min,
+		'UNIT'        => $rs->fields['kode_satuan'],
+		'VGOL'        => $rs->fields['kode_golbrg'].' | '.$rs->fields['golongan'],
+		'VMATERIAL'   => $rs->fields['material'],
+		'VKOMODITI'   => $rs->fields['komoditi'],
+		'DETAIL'      => $del_ref,
+		'ALERT'       => $alert_kurang,
+		'VAKTIF'      => ($rs->fields['is_aktif']=='t')?"yes":"no",
+		'VGUDANG' 		=> ($is_breakdown) ? '<td>'.$rs->fields['otoritas_d'].'</td>' : '',
+		'VNAMA_RAK' 	=> ($is_breakdown) ? '<td>'.$rs->fields['nama_rak'].'</td>' : '',
+	    ));
 
-      'VSTOK_OTHER'       => $rs->fields['stok_other'] * 1,
-			'VEXPIRED'    => $rs->fields['volume_expired'] * 1,
-			'VSISA'       => $rs->fields['volume_sisa'] * 1,
-			'VAVG'        => $VAVG,
-			'VAMOUNT'     => $VAMOUNT,
-			'MIN_UNIT'    => ($kode_gk=='0')?"-":$stok_min,
-			'UNIT'        => $rs->fields['kode_satuan'],
-			'VGOL'        => $rs->fields['kode_golbrg'].' | '.$rs->fields['golongan'],
-			'VMATERIAL'   => $rs->fields['material'],
-			'VKOMODITI'   => $rs->fields['komoditi'],
-			'DETAIL'      => $del_ref,
-			'ALERT'       => $alert_kurang,
-			'VAKTIF'      => ($rs->fields['is_aktif']=='t')?"yes":"no",
-			'VGUDANG' 		=> ($is_breakdown) ? '<td>'.$rs->fields['otoritas_d'].'</td>' : '',
-			'VNAMA_RAK' 	=> ($is_breakdown) ? '<td>'.$rs->fields['nama_rak'].'</td>' : '',
-            ));
+	    $tamount += $amount2;
             $tpl->parseConcatDynamic('row');
             $rs->moveNext();
         }
@@ -5150,13 +5130,46 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
         $tpl->assign(array('row'=>'','PREVNEXT'=>''));    
     }
 
+
+    if ($tot_show == 't'){
+	   $sh_tall = "";
+	   if($is_breakdown != 't'){  
+		$sqlc = "SELECT SUM(CASE 
+        			WHEN x.wacc < 1 AND x.wacc > 0.1 THEN 1
+        			WHEN x.wacc >= 1 THEN ROUND(x.wacc)
+        			ELSE x.wacc
+    			END * x.stok) as debminkredit
+                                         FROM (".$sqlnew.") x ";
+
+                $rsx = $base->dbquery($sqlc);
+		$tamount  = $rsx->fields['debminkredit'];
+		$tamount  = round($tamount);
+	   }else if($is_breakdown == 't' && $is_excel != 1){
+		$sqlc = "SELECT SUM(get_avg_value_new(x.kode_brg, x.kode_satuan) * x.stok) as debminkredit
+                                         FROM (".$sqlnew.") x ";
+
+                $rsx = $base->dbquery($sqlc);
+                $tamount  = $rsx->fields['debminkredit'];
+                $tamount  = round($tamount);	
+	   }
+	   //hitung total tanpa limit query 
+          $tpl->assign(array(
+                        'T_VAMOUNT'     => ($is_excel == 1) ? round($tamount,0) : number_format($tamount,2,',','.'),
+          ));
+    }else{
+	$tpl->assign(array(
+                        'T_VAMOUNT'     => '',
+          ));
+    }
+
+
         $base->db->rollbackTrans();
         $base->dbquery("set work_mem to DEFAULT");
         $akhir = $this->myutime();
         //if ($this->S['userdata']->pid == 1)  echo "<br>DEBUG: time needed: ".($akhir - $awal) . 'detik<br>';
 
 	$tpl->assign(array(
-	'SH_TALL' => $sh_tall,
+		'SH_TALL' => $sh_tall,
 	));	
     $this->tpl = $tpl;
   }/*}}}*/
@@ -13685,7 +13698,7 @@ function  sub_print_po($base)
 
 	function sub_laporan_resep_farmasi_new($base)/*{{{*/
 	{
-//		 if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('laporan_resep_farmasi_new.html');
 
@@ -15780,6 +15793,7 @@ function  sub_print_po($base)
 
 	function sub_proses_approval_amprah_new (&$base)/*{{{*/
 	{
+	//	if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$tpl = $base->_get_tpl('proses_approval_amprah_new.html');
 		$kode_po = $this->get_var('kode_po');
 		$d = new dateparse;

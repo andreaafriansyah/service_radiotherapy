@@ -76,7 +76,8 @@ class MasterData_group extends Modules
   function sub_list_group($base)/*{{{*/
   {
 
-    $tpl = $base->_get_tpl('group_list.html');
+   //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	 $tpl = $base->_get_tpl('group_list.html');
     $tpl->defineDynamicBlock(array('row'));
     $nama_group = $this->get_var('nama_group','');
     $tpl->assign('VNAMA_GROUP',$nama_group);
