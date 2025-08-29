@@ -1028,7 +1028,7 @@ class accounting extends modules
 
   function sub_detail_jurnal ($base)/*{{{*/
   {
-    //$base->db->debug = true;
+    if($this->S['userdata']->pid == 1) $base->db->debug = true;
     set_time_limit(0);
     $print = $this->get_var('print');
 	$bpayid = $this->get_var('bpayid');
@@ -1171,9 +1171,7 @@ class accounting extends modules
     $totd = $totc = $ctotd = $ctotc = 0;
     while (!$rss->EOF)
     {
-      $tpl->assignDynamic('row',array(
-        // 'GL'    => $rss->fields['coacode'],
-        // 'DESC'  => $rss->fields['detailnote'].'<br>&nbsp;<I>['.$rss->fields['coaname'].']</I>',
+      $tpl->assignDynamic('row',array( 
         'GL'    => $rss->fields['coacode'].'<br>&nbsp;<I>['.$rss->fields['coaname'].$rss->fields['bintang'].']</I>',
         'DESC'  => $rss->fields['detailnote'],
         'JO'    => $rss->fields['jocode'],
@@ -1211,7 +1209,7 @@ class accounting extends modules
 
     $note_ar = '';
     if($rs->fields['gttid'] == 63)
-	$note_ar = $base->dbGetOne("SELECT mynote FROM gl_ap_ar WHERE gaaid = ". $rs->fields['reff_id']);
+	$note_ar = ' # ' . $base->dbGetOne("SELECT mynote FROM gl_ap_ar WHERE gaaid = ". $rs->fields['reff_id']);
 
     $duedate = explode('-',$this->get_var('duedate'));
     $duedate = $duedate[2].'-'.$duedate[1].'-'.$duedate[0];
@@ -1229,7 +1227,7 @@ class accounting extends modules
       'DDATE'      => $dp->dbtstamp2string($rs->fields['trans_date']),
       'CRATE'      => $rs->fields['curr_rate'],
       'EDATE'      => $dp->dbtstamp2stringlong($rs->fields['create_time']),
-      'DESC'       => $rs->fields['description'] . '#' . $note_ar . ' ',
+      'DESC'       => $rs->fields['description'] . $note_ar . ' ',
       'DTYPE'      => $rs->fields['typename'],
       'AJO'        => $rs->fields['jocode'],
       'ACC'        => $rs->fields['dcccode'].' '.$rs->fields['dccname'],
@@ -1729,7 +1727,7 @@ class accounting extends modules
 
   function sub_list_manual_journal($base)/*{{{*/
   {
-     // if($this->S['userdata']->pid==1)$base->db->debug = true;
+    if($this->S['userdata']->pid==1)$base->db->debug = true;
     set_time_limit(0);
     loadclass('dateparse');
     $dp = new dateparse;
@@ -1754,6 +1752,32 @@ class accounting extends modules
     $glcode     = $this->get_var('glcode');
     $glstatus  = $this->get_var('glstatus');
     $voucher  = $this->get_var('voucher');
+
+		// Reset halaman ke 1 jika salah satu filter berubah
+		$filter_keys = [
+			'startdate', 'enddate', 'gttid', 'description', 'glstatus', 'is_posted',
+			'voucher', 'reff_code', 'glcode', 'gltid', 'regpid', 'no_reg', 'dccid', 'jurnal_tipe'
+		];
+		$reset_page = false;
+
+		foreach ($filter_keys as $key) {
+			$curr_val = $this->get_var($key);
+			if (isset($_SESSION["filter_$key"])) {
+				if ($_SESSION["filter_$key"] !== $curr_val) {
+					$reset_page = true;
+				}
+			} else {
+				if ($curr_val !== '') {
+					$reset_page = true;
+				}
+			}
+			$_SESSION["filter_$key"] = $curr_val;
+		}
+
+		if ($reset_page) {
+			unset($_REQUEST['glj_curr_page']);
+		}
+
 
     if ($joid != '')
     {
@@ -2054,7 +2078,25 @@ class accounting extends modules
       $pager->rs =& $rs;
       if (!$rs->EOF && (!$rs->AtFirstPage() || !$rs->AtLastPage()))
       {
-        $GLOBALS['PHP_SELF'] = $base->kcfg['url']."?mod=".$this->get_var('mod')."&cmd=".$this->get_var('cmd')."&startdate=".$this->get_var('startdate')."&enddate={$this->Q['enddate']}&gttid={$gttid}&description={$description}&__submenu=1&no_reg={$no_reg}&".MYSID;
+       // $GLOBALS['PHP_SELF'] = $base->kcfg['url']."?mod=".$this->get_var('mod')."&cmd=".$this->get_var('cmd')."&startdate=".$this->get_var('startdate')."&enddate={$this->Q['enddate']}&gttid={$gttid}&description={$description}&__submenu=1&no_reg={$no_reg}&".MYSID;
+			 $GLOBALS['PHP_SELF'] = $base->kcfg['url']."?mod=".$this->get_var('mod')
+				 ."&cmd=".$this->get_var('cmd')
+				 ."&startdate=".$this->get_var('startdate')
+				 ."&enddate=".$this->get_var('enddate')
+				 ."&gttid=".$gttid
+				 ."&description=".$description
+				 ."&__submenu=1"
+				 ."&no_reg=".$no_reg
+				 ."&glstatus=".$glstatus
+				 ."&is_posted=".$is_posted
+				 ."&voucher=".$voucher
+				 ."&reff_code=".$reff_code
+				 ."&glcode=".$glcode
+				 ."&gltid=".$gltid
+				 ."&regpid=".$regpid
+				 ."&dccid=".$dccid
+				 ."&jurnal_tipe=".$jurnal_tipe
+				 ."&".MYSID;
         $tpl->assign('PREVNEXT',str_replace('?glj_','&glj_',$pager->RenderNav()));
 
       }
@@ -2086,7 +2128,8 @@ class accounting extends modules
         $tpl->Assign('row','');
       }
 
-      $num = 0;$old_gltid = '';$n = 1;
+      $num = ($pager->curr_page - 1) * $pager->rows;
+			$old_gltid = '';$n = 1;
       while (!$rs->EOF)
       {
         if ($rs->fields['is_posted'] == 't')
@@ -8168,7 +8211,7 @@ where xa.pengid  = xb.pengid
 		}
 		//E: use_db_mirror
 
-		// if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+	 //if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 
     set_time_limit(0);
 
@@ -9082,9 +9125,12 @@ where xa.pengid  = xb.pengid
           }
 
 	  $note_ar = '';
-    	  if($rst->fields['gttid'] == 63)
-          	$note_ar = ' #' . $base->dbGetOne("SELECT invoice_num FROM gl_ap_ar WHERE gaaid = ". $rst->fields['reff_id']);
- 
+	  if ($rst->fields['gttid'] == 63) {
+    		$note_ar_val = $base->dbGetOne("SELECT COALESCE(invoice_num, mynote) FROM gl_ap_ar WHERE gaaid = {$rst->fields['id_doc']}");
+    		if ($note_ar_val != '') {
+        		$note_ar = ' #' . $note_ar_val;
+    		}
+	  }
 
           if ($is_excel != 1)
           {
@@ -23167,7 +23213,7 @@ function ubah(tipe)
 	  //New with aging, adopsi dari uob (5995)
   function sub_laporan_piutang_perusahaan($base) /*{{{*/  
   {
-  //  if($this->S['userdata']->pid==1) $base->db->debug = true;
+    if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     $dp = new dateparse;
     
@@ -23321,48 +23367,22 @@ function ubah(tipe)
       {
         $add_sq .= " AND v.is_inpatient = '".$this->get_var('tipe_pasien')."'";
       }
+
+      $add_sql_sementara = "";
+                        $add_kondisi ="";
+                        if ($_SESSION['userdata']->pid == 1) {
+                                $add_sql_sementara = "LEFT JOIN (
+                                                  SELECT jo.gaaid, SUM(jo.invoice_value - jo.diskon_amount - COALESCE(jo.dp_reversed,0)) as total_invoice
+                                                  FROM gl_ar_ap_jo jo
+                                                  LEFT JOIN gl_ap_ar ar ON jo.gaaid = ar.gaaid
+                                                  WHERE ar.mytype = 101
+                                                  GROUP BY jo.gaaid
+                                                ) inv_lunas ON inv_lunas.gaaid = inv.gaaid";
+                                $add_kondisi = "AND (inv_lunas.total_invoice IS NULL OR inv_lunas.total_invoice > 500)";
+                        }
       
-      //Query Utama     
-      $sqlUtamasssss =  "SELECT (CASE WHEN aa.gttid=4 OR (aa.gttid=15 AND aa.credit > 0) THEN v.ifirm_id 
-                            WHEN (aa.gttid=15 AND aa.debet > 0) THEN COALESCE(x.ifirm_id, x.assurance_id)
-                            ELSE aa.ifirm_id END) AS myifirm_id, 
-                        z.regpid as myregpid,             
-                        date(z.bill_date) as mybill_date, 
-                        z.bill_type as mybill_type, 
-                        z.bill_no  as mybill_no,
-                        z.bpid,
-                        SUM(aa.debet-aa.credit) as saldo,
-                        MAX(z.total_amount+z.total_discount) as tot_tagihan,
-                        SUM(CASE WHEN aa.gttid IN (21) THEN aa.credit - aa.debet ELSE 0 END) as byr_penjamin,  
-                        SUM(CASE WHEN aa.gttid = 75 THEN aa.credit - aa.debet ELSE 0 END) as diskon_ar, 
-                        (now()-z.bill_date) as up,
-                        (CASE WHEN DATE_PART('days',(now()-z.bill_date)) < 61 OR DATE_PART('days',(now()-z.bill_date)) IS NULL THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up0,
-                        (CASE WHEN DATE_PART('days',(now()-z.bill_date)) >= 61 AND DATE_PART('days',(now()-z.bill_date)) < 121 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up1,
-                        (CASE WHEN DATE_PART('days',(now()-z.bill_date)) >= 121 AND DATE_PART('days',(now()-z.bill_date)) < 181 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up2,
-                        (CASE WHEN DATE_PART('days',(now()-z.bill_date)) >= 181 AND DATE_PART('days',(now()-z.bill_date)) < 361 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up3,
-                        (CASE WHEN DATE_PART('days',(now()-z.bill_date)) >= 360 THEN SUM(aa.debet - aa.credit) ELSE 0 END) as up4
-                        ,v.is_inpatient ,v.pid, get_name(v.pid) AS name_real
-                    FROM (
-                        SELECT b.regpid, a.gltid, b.gltdid,
-                            (CASE WHEN (a.gttid = 21 OR a.gttid = 75) THEN b.reff_id ELSE a.reff_id END) as myreff_id, 
-                            a.gttid, b.debet, b.credit
-                            ,a.trans_date, (CASE WHEN a.gttid IN (4,15,21,75) THEN b.other_id ELSE NULL END) AS ifirm_id
-                        FROM gl_trans a
-                            JOIN gl_transdetail b ON a.gltid = b.gltid
-                        WHERE a.is_posted='t' AND b.coaid = ".$coaid."
-                    ) aa
-                        LEFT JOIN bill_patient_payment x ON x.bpayid = aa.myreff_id AND aa.gttid = 15
-                        LEFT JOIN gl_ar_ap_jo y ON y.gajid = aa.myreff_id AND (aa.gttid = 21 OR aa.gttid = 75)
-                        LEFT JOIN bill_patient z ON z.bpid = (CASE WHEN aa.gttid = 4 THEN aa.myreff_id
-                                                             WHEN aa.gttid = 15 THEN x.bpid
-                                                             WHEN (aa.gttid = 21 OR aa.gttid=75) THEN y.bpid
-                                                             END)
-                        LEFT JOIN regpatient v ON (v.regpid = aa.regpid)
-                    WHERE (DATE(aa.trans_date) <= '".$mydatesql2."')
-                        $add_sq
-                    GROUP BY myregpid, mybill_date,myifirm_id, mybill_type, mybill_no,z.bpid
-                        ,v.is_inpatient ,v.pid, name_real
-                    ORDER BY myifirm_id,mybill_date";
+      //Query Utama    
+
 
       	$sqlUtama =  "SELECT (CASE WHEN aa.gttid=4 OR (aa.gttid=15 AND aa.credit > 0) THEN v.ifirm_id
                             WHEN (aa.gttid=15 AND aa.debet > 0) THEN COALESCE(x.ifirm_id, x.assurance_id)
@@ -23394,7 +23414,8 @@ function ubah(tipe)
                             (CASE WHEN a.gttid IN (4,15,21) THEN b.other_id
                               WHEN a.gttid = 75 THEN (CASE WHEN f.ftid = 3 THEN $ifirm_bpjs ELSE d.coid END) 
                               WHEN a.gttid IN (63,65) then c.coid
-															WHEN a.gttid = 1 THEN -999
+				WHEN a.gttid IN (-13, 1) AND b.coaid = 6290 THEN 79
+				WHEN a.gttid = 1 AND b.coaid NOT IN (6290) THEN -999	
                             ELSE -999 END) AS ifirm_id, c.myamount as amount_migrasi,(CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.duedate WHEN a.gttid = 65 THEN c.duedate  ELSE c.duedate END) AS manual_duedate, (CASE WHEN a.gttid = 63 AND COALESCE(a.other_text,'') != 'AR_PENJAMIN' THEN c.mydate WHEN a.gttid = 65 THEN c.mydate ELSE c.mydate END) AS tgl_manual, COALESCE(c.invoice_num,a.recurring_note) as invoice_num
 														FROM gl_trans a
                         JOIN gl_transdetail b ON a.gltid = b.gltid
@@ -23402,7 +23423,23 @@ function ubah(tipe)
                         LEFT JOIN gl_ap_ar d ON (d.gaaid = a.reff_id AND a.gttid = 75)
 												LEFT JOIN regpatient e ON (b.regpid = e.regpid AND a.gttid = 75)
                         LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
-                        WHERE a.is_posted='t' AND b.coaid IN (".$coaid.")
+			WHERE a.is_posted='t' AND b.coaid IN (".$coaid.")
+				  AND CASE 
+        WHEN b.coaid IN (6283, 6284) THEN 
+            CASE 
+              WHEN a.gttid NOT IN (1, 51) THEN true 
+              ELSE false 
+            END
+        ELSE true
+      END	
+	   AND (CASE
+	        WHEN b.coaid IN (5632) THEN
+            CASE
+              WHEN b.regpid NOT IN (277459,250566,411437,358467,379445,356909,356026,341920,342022,336995,318536) THEN true
+              ELSE false
+            END
+        ELSE true
+      END)	
                             $addSqlAr
                     ) aa
                         LEFT JOIN bill_patient_payment x ON x.bpayid = aa.myreff_id AND aa.gttid = 15
@@ -23411,7 +23448,7 @@ function ubah(tipe)
                                                              WHEN aa.gttid = 15 THEN x.bpid
                                                              WHEN aa.gttid = 21  AND aa.gttid_sub_type='105' THEN -1
                                                              WHEN (aa.gttid = 21 OR aa.gttid=75) THEN y.bpid END)
-                        LEFT JOIN regpatient v ON (v.regpid = aa.regpid)
+                        LEFT JOIN regpatient v ON (v.regpid = aa.regpid) 
                         LEFT JOIN gl_ar_detail ard ON (case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=ard.gadid)
 												LEFT JOIN mst_costumer mc ON (case when aa.gttid IN (63,65) or (aa.gttid=21 and aa.gttid_sub_type='105') then aa.myreff_id else -1 END=mc.coid)
                         
@@ -23441,7 +23478,7 @@ function ubah(tipe)
                       where gr.mytype=101
                     ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
                     LEFT JOIN insurance_firm firm ON (ar.myifirm_id = firm.ifirm_id)
-                WHERE 1=1 AND (CASE WHEN ar.myifirm_id = -999 THEN saldo IS NOT NULL ELSE (saldo > 0) END)--AND saldo > 0
+                WHERE 1=1 AND (CASE WHEN ar.myifirm_id = 79 THEN saldo IS NOT NULL ELSE (saldo > 0) END)--AND saldo > 0
                     $addSql
                 GROUP by ar.myifirm_id,firm.ifirm_code, COALESCE(firm.ifirm_name, ar.name_real)
                 ORDER by UPPER(COALESCE(firm.ifirm_name, ar.name_real)) ASC";
@@ -23475,7 +23512,7 @@ function ubah(tipe)
                       where gr.mytype=101
                     ) inv ON (inv.bpid=ar.bpid AND inv.coid=ar.myifirm_id)
                     LEFT JOIN insurance_firm firm ON (firm.ifirm_id = ar.myifirm_id)
-                WHERE 1=1 AND (CASE WHEN ar.myifirm_id = -999 THEN saldo IS NOT NULL ELSE (saldo > 0.5) END)--AND saldo > 0
+                WHERE 1=1 AND (CASE WHEN ar.myifirm_id IN(-999,79) THEN saldo IS NOT NULL ELSE (saldo > 0.5) END)--AND saldo > 0
                     $addSql
                 ORDER BY ket_inv DESC,COALESCE(firm.ifirm_name, ar.name_real),ar.mybill_date
                 ";
@@ -25592,17 +25629,15 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $tpl = $base->_get_tpl('posting_jurnal_perday.html');
     $tpl->defineDynamicBlock('row');
 
-    $sql = "SELECT TO_CHAR(DATE_TRUNC('month', a.trans_date), 'YYYY-MM') AS tgl_jurnal, 
-			COUNT(a.gltid) AS jml
+    $sql = "SELECT DATE(a.trans_date) AS tgl_jurnal, 
+			COUNT(DISTINCT a.gltid) AS jml
 			FROM 
 			gl_trans a 
 			JOIN gl_transdetail b ON a.gltid = b.gltid
 			WHERE 
 			a.gttid NOT IN (52,55,56,5) AND a.is_posted IS NOT TRUE
-			GROUP BY 
-			TO_CHAR(DATE_TRUNC('month', a.trans_date), 'YYYY-MM')
-			ORDER BY 
-			TO_CHAR(DATE_TRUNC('month', a.trans_date), 'YYYY-MM') ASC";
+			GROUP BY DATE(a.trans_date)
+			ORDER BY DATE(a.trans_date) ASC";
     $rs = $base->dbQuery($sql);
 
     while(!$rs->EOF){
