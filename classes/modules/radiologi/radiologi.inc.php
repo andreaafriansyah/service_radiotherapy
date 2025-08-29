@@ -7152,116 +7152,115 @@ class radiologi extends modules
 		$this->tpl = $tpl;
 	} /*}}}*/
 
-       function sub_act_radiologi_search_order($base)/*{{{*/
-		{
-			#if($this->S['userdata']->pid == 1) $base->db->debug = true;
-			$tpl = $base->_get_tpl('radiologi_list_order_search_result.html');
-
-			$is_excel = $this->get_var('is_excel');
-			$is_print = $this->get_var('is_print');
-			$status_bill = $this->get_var('status_bill', 'x');
-			$is_inp = $this->get_var('is_inp');
-			$fgid = $this->get_var('fgid');
-			$doc_id = $this->get_var('doc_id');
-			$stanggal = $this->get_var('periode_tanggal', 't');
-
-			$doc_id = $this->get_var('doc_id');
-		
-			if ($is_excel == 1) 
+	       function sub_act_radiologi_search_order($base)/*{{{*/
 			{
-				header('content-type: application/vnd.ms-excel');
-				header('Content-Disposition: attachment; filename=radiologi_list_order_search_result.xls');
-				$tpl = $base->_get_tpl('radiologi_list_order_search_result_prn.html');
+				if($this->S['userdata']->pid == 1) $base->db->debug = true;
+				$tpl = $base->_get_tpl('radiologi_list_order_search_result.html');
 
-				$filename 	= $base->kcfg['basedir']."/images/style.css";
-				$fd 		= fopen ($filename, "r");
-				$css 		= fread ($fd, filesize ($filename));
-				fclose ($fd);
+				$is_excel = $this->get_var('is_excel');
+				$is_print = $this->get_var('is_print');
+				$status_bill = $this->get_var('status_bill', 'x');
+				$is_inp = $this->get_var('is_inp');
+				$fgid = $this->get_var('fgid');
+				$doc_id = $this->get_var('doc_id');
+				$stanggal = $this->get_var('periode_tanggal', 't');
 
-				$tpl->assign('PARAM','');
-				$tpl->assign('STYLE.CSS', $css);
-
-				$tpl->defineDynamicBlock('XLSHIDE');
-                $tpl->assign('XLSHIDE', '');
-			} elseif ($is_print == 1)
-				$tpl = $base->_get_tpl('radiologi_list_order_search_result_prn.html');
-
-			$d = new DateParse ;
-			$tpl->defineDynamicBlock('row');
-			//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
-
-			$rs_perawat = $base->dbQuery("SELECT nama FROM list_perawat lp WHERE (is_dead OR is_discharged) IS NOT TRUE");
-			$cb_perawat = $rs_perawat->GetMenu2('perawat_name', null, true, false, 0, 'class="textbox" id="perawat_name"');
-			//static
-			$tpl->assign(array(
-			'TITLE_RESULT'  => $base->getLang('Hasil Pencarian Data Radiologi'),
-			'NO'            => $base->getLang('No'),
-			'NO_RM'         => $base->getLang('No.Registrasi'),
-			'RM'            => $base->getLang('No.RM'),
-			'NO_REGISTRASI' => $base->getLang('No. Order / No. Foto'),
-			'NAMA_PASIEN'   => $base->getLang('Nama Pasien'),
-			'TGL_ORDER'     => $base->getLang('Tgl.Order'),
-			'ORDER'        => $base->getLang('Order Oleh'),
-			'CONF'        => $base->getLang('Konfirmasi Oleh'),
-			'STATUS'        => $base->getLang('Status'),
-			'KATEGORI'        => $base->getLang('Kategori'),
+				$doc_id = $this->get_var('doc_id');
 			
-			'IMG1'			=> "<img src=\"images/icon/data_medis.gif\" alt=\"".$base->getLang('Lihat Hasil Radiologi')."\" border=\"0\" align=\"absmiddle\">",
-			'ALT1'			=> $base->getLang('Lihat Hasil Radiologi'),
-			'IMG2'			=> "<img src=\"images/icon/note.gif\" alt=\"".$base->getLang('Lihat Hasil Radiologi')."\" border=\"0\" align=\"absmiddle\">",
-			'ALT2'			=> $base->getLang('Edit Hasil Radiologi'),
-			'IMG3'			=> "<img src=\"images/print.gif\" alt=\"".$base->getLang('Print Rincian Biaya Radiologi')."\" border=\"0\" align=\"absmiddle\">",
-			'ALT3'			=> $base->getLang('Print Rincian Biaya Radiologi'),
-			'IMG4'			=> "<img src=\"images/icon/bubble-jet-printer-icon.png\" alt=\"".$base->getLang('Print Hasil Pemeriksaan Ultrasonografi')."\" border=\"0\" align=\"absmiddle\">",
-			'ALT4'			=> $base->getLang('Print Hasil Pemeriksaan Ultrasonografi'),
-			'STATUS_BILL'	=> $base->getLang('Status Tagihan'),
+				if ($is_excel == 1) 
+				{
+					header('content-type: application/vnd.ms-excel');
+					header('Content-Disposition: attachment; filename=radiologi_list_order_search_result.xls');
+					$tpl = $base->_get_tpl('radiologi_list_order_search_result_prn.html');
 
-			'CB_PERAWAT' => $cb_perawat,
+					$filename 	= $base->kcfg['basedir']."/images/style.css";
+					$fd 		= fopen ($filename, "r");
+					$css 		= fread ($fd, filesize ($filename));
+					fclose ($fd);
 
-      'RANDOM_ID' => uniqid('',true),
+					$tpl->assign('PARAM','');
+					$tpl->assign('STYLE.CSS', $css);
 
-			'SID'           => MYSID
-			  ));
+					$tpl->defineDynamicBlock('XLSHIDE');
+			$tpl->assign('XLSHIDE', '');
+				} elseif ($is_print == 1)
+					$tpl = $base->_get_tpl('radiologi_list_order_search_result_prn.html');
 
-	  $pid = preg_replace("/\D/","",$this->get_var('pid'));
-	  $regpid = preg_replace("/\D/","",$this->get_var('nm_rm'));
-	  $regpid = $this->get_reg_id($base,$regpid);
-	  $stgl_order = $this->get_var('stanggal_order',date('d-m-Y', strtotime('-2 month')));
-	  $etgl_order = $this->get_var('etanggal_order',date('d-m-Y'));
-      $romid =@intval($this->get_var('romid'));
-      $name_real =strtolower($this->get_var('name_real'));
-	$rgrid = $this->get_var('rgrid');
+				$d = new DateParse ;
+				$tpl->defineDynamicBlock('row');
+				//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 
-      $addSQL = "";
+				$rs_perawat = $base->dbQuery("SELECT nama FROM list_perawat lp WHERE (is_dead OR is_discharged) IS NOT TRUE");
+				$cb_perawat = $rs_perawat->GetMenu2('perawat_name', null, true, false, 0, 'class="textbox" id="perawat_name"');
+				//static
+				$tpl->assign(array(
+				'TITLE_RESULT'  => $base->getLang('Hasil Pencarian Data Radiologi'),
+				'NO'            => $base->getLang('No'),
+				'NO_RM'         => $base->getLang('No.Registrasi'),
+				'RM'            => $base->getLang('No.RM'),
+				'NO_REGISTRASI' => $base->getLang('No. Order / No. Foto'),
+				'NAMA_PASIEN'   => $base->getLang('Nama Pasien'),
+				'TGL_ORDER'     => $base->getLang('Tgl.Order'),
+				'ORDER'        => $base->getLang('Order Oleh'),
+				'CONF'        => $base->getLang('Konfirmasi Oleh'),
+				'STATUS'        => $base->getLang('Status'),
+				'KATEGORI'        => $base->getLang('Kategori'),
+				
+				'IMG1'			=> "<img src=\"images/icon/data_medis.gif\" alt=\"".$base->getLang('Lihat Hasil Radiologi')."\" border=\"0\" align=\"absmiddle\">",
+				'ALT1'			=> $base->getLang('Lihat Hasil Radiologi'),
+				'IMG2'			=> "<img src=\"images/icon/note.gif\" alt=\"".$base->getLang('Lihat Hasil Radiologi')."\" border=\"0\" align=\"absmiddle\">",
+				'ALT2'			=> $base->getLang('Edit Hasil Radiologi'),
+				'IMG3'			=> "<img src=\"images/print.gif\" alt=\"".$base->getLang('Print Rincian Biaya Radiologi')."\" border=\"0\" align=\"absmiddle\">",
+				'ALT3'			=> $base->getLang('Print Rincian Biaya Radiologi'),
+				'IMG4'			=> "<img src=\"images/icon/bubble-jet-printer-icon.png\" alt=\"".$base->getLang('Print Hasil Pemeriksaan Ultrasonografi')."\" border=\"0\" align=\"absmiddle\">",
+				'ALT4'			=> $base->getLang('Print Hasil Pemeriksaan Ultrasonografi'),
+				'STATUS_BILL'	=> $base->getLang('Status Tagihan'),
 
-      if ($pid != '')
-      {$addSQL .= " AND c.pid = {$pid}";}
-      if ($regpid != '')
-      {$addSQL .= " AND a.regpid = '{$regpid}'";}
-      if ($romid != '')
-      {$addSQL .= " AND a.romid = {$romid}";}
-      if ($name_real != '')
-      {$addSQL .= " AND (LOWER(c.name_real) LIKE '%%{$name_real}%%' OR LOWER(b.nama_bebas) LIKE '%%{$name_real}%%')";}
-    if (($stgl_order != '') and ($etgl_order != ''))
-    { $addSQL .= " AND DATE(a.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";}
-    if ($status_bill != 'x') $addSQL .= " AND COALESCE(bb.is_closed, 'f') = '$status_bill'";
-    if ($is_inp !='')
-    {
-      if ($is_inp == 'z')
-        $addSQL .= " AND b.current_dept_nr = 18";
-      elseif ($is_inp == 't')
-        $addSQL .= " AND b.is_inpatient = 't'";
-      elseif ($is_inp == 'f')
-        $addSQL .= " AND b.is_inpatient = 'f' AND b.current_dept_nr != 18";
-    }
-    if ($fgid == 0 && $fgid != '')
-      $addSQL .= " AND (b.ifirm_id IS NULL OR b.ifirm_id = 0)";
-    elseif ($fgid != '' && $fgid != 0)
-      $addSQL .= " AND ins.fgid = ".$fgid;
+				'CB_PERAWAT' => $cb_perawat,
 
-				if ($doc_id == '') {
-						$addSQL .= " AND a.tester_id = {$this->S['userdata']->pid}";	
-				} elseif($doc_id == 'all') {	
+	      'RANDOM_ID' => uniqid('',true),
+
+				'SID'           => MYSID
+				  ));
+
+		  $pid = preg_replace("/\D/","",$this->get_var('pid'));
+		  $regpid = preg_replace("/\D/","",$this->get_var('nm_rm'));
+		  $regpid = $this->get_reg_id($base,$regpid);
+		  $stgl_order = $this->get_var('stanggal_order',date('d-m-Y', strtotime('-2 month')));
+		  $etgl_order = $this->get_var('etanggal_order',date('d-m-Y'));
+	      $romid =@intval($this->get_var('romid'));
+	      $name_real =strtolower($this->get_var('name_real'));
+		$rgrid = $this->get_var('rgrid');
+
+	      $addSQL = "";
+
+	      if ($pid != '')
+	      {$addSQL .= " AND c.pid = {$pid}";}
+	      if ($regpid != '')
+	      {$addSQL .= " AND a.regpid = '{$regpid}'";}
+	      if ($romid != '')
+	      {$addSQL .= " AND a.romid = {$romid}";}
+	      if ($name_real != '')
+	      {$addSQL .= " AND (LOWER(c.name_real) LIKE '%%{$name_real}%%' OR LOWER(b.nama_bebas) LIKE '%%{$name_real}%%')";}
+	    
+	    if ($status_bill != 'x') $addSQL .= " AND COALESCE(bb.is_closed, 'f') = '$status_bill'";
+	    if ($is_inp !='')
+	    {
+	      if ($is_inp == 'z')
+		$addSQL .= " AND b.current_dept_nr = 18";
+	      elseif ($is_inp == 't')
+		$addSQL .= " AND b.is_inpatient = 't'";
+	      elseif ($is_inp == 'f')
+		$addSQL .= " AND b.is_inpatient = 'f' AND b.current_dept_nr != 18";
+	    }
+	    if ($fgid == 0 && $fgid != '')
+	      $addSQL .= " AND (b.ifirm_id IS NULL OR b.ifirm_id = 0)";
+	    elseif ($fgid != '' && $fgid != 0)
+	      $addSQL .= " AND ins.fgid = ".$fgid;
+
+					if ($doc_id == '') {
+							$addSQL .= " AND a.tester_id = {$this->S['userdata']->pid}";	
+					} elseif($doc_id == 'all') {	
 						$addSQL .= "";
 				} else {
 						$addSQL .= " AND a.tester_id = {$doc_id}";
@@ -7278,7 +7277,7 @@ class radiologi extends modules
 			$addSQL .= " AND DATE(".$ptgl.") BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";
 	  	}
 
-		$sql = "SELECT a.romid, a.regpid, a.tgl_order, a.tgl_selesai AS status, a.status AS statuss, c.pid, b.nama_bebas, 
+		$sql = "SELECT a.romid, a.regpid, a.tgl_order, a.tgl_selesai AS status, a.status AS statuss, c.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as nama_px, 
 					DATE_PART('hour',a.tgl_order) || ':' || DATE_PART('minute',a.tgl_order) AS waktu, a.is_cito, d.name_real AS confirm_by,
 					bb.status_bill, bb.is_closed, c.notif_wa,a.is_send_wa,fg.fgname,b.ifirm_id,a.is_sent_to_patient,TO_CHAR(a.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(a.sent_to_patient_user) as user_kirim_pasien, a.receiver_type, a.receiver_name,rs.jenis_periksa,per.name_real as pemeriksa,COALESCE(ins.ifirm_name,'UMUM') as penjamin
           , a.tester_id
@@ -7297,7 +7296,7 @@ class radiologi extends modules
 					JOIN radiologi_order_mst d ON (a.romid = d.romid)
 					LEFT JOIN bill_patient c ON b.bpid = c.bpid
 					WHERE  d.is_valid='t' AND d.tgl_selesai IS NOT NULL
-					--AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
+					AND DATE(d.tgl_order) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') 
 					GROUP BY a.romid,a.rsid, c.is_closed, status_bill) bb ON a.romid = bb.romid
 				LEFT JOIN radiologi_setup rs ON (bb.rsid = rs.rsid)
 				LEFT JOIN person d ON a.confirmed_id = d.pid
@@ -7373,12 +7372,12 @@ class radiologi extends modules
         if($rs->fields['statuss'] != 'f'){
           $img = "<img src=\"images/icon/data_medis.gif\" title=\"Lihat Hasil Radiologi\" alt=\"".$base->getLang('Lihat Hasil Radiologi')."\" border=\"0\" align=\"absmiddle\">";
           $status = "".$base->getLang('Selesai')."" ;
-          $checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['romid']."_".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['romid']."]'/>";
+          $checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['regpid']."]'/>";
         }else{
           $img = "<img src=\"images/icon/data_medis.gif\" title=\"Lihat Hasil Radiologi\" alt=\"".$base->getLang('Lihat Hasil Radiologi')."\" border=\"0\" align=\"absmiddle\">";
           $status = "".$base->getLang('Belum Selesai')."" ;
         }
-        $vnama = (@intval($rs->fields['pid'])==0) ? $rs->fields['nama_bebas'] : $this->_get_patient_name($base,@intval($rs->fields['pid']));
+        $vnama = $rs->fields['nama_px'];
 		
 		
 		$romid=$rs->fields['romid'];
@@ -8360,7 +8359,7 @@ class radiologi extends modules
  
   function sub_radiologi_list_order_edit_v2($base)/*{{{*/
   {	
-	if ($this->S['userdata']->pid == 1) $base->db->debug =true;		
+	//if ($this->S['userdata']->pid == 1) $base->db->debug =true;		
   /*
 	if($this->S['userdata']->pid==-207) {
     echo "<pre>";
