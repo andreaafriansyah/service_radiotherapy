@@ -1,0 +1,375 @@
+<!--start ant_setting_plasma_socket.html -->
+<style>
+    
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #0C043F url('assets/background/bg.jpg') no-repeat center center fixed;
+        background-size: cover;
+        font-size: 16px;
+  font-family: 'Tw Cen MT';
+    }
+    
+    @font-face {
+        font-family: 'Tw Cen MT';
+        src: url('assets/fonts/bebasneue-webfont.woff') format('woff');
+    }
+  
+    .kiosk-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100vw;
+  background: white !important;
+    }
+    
+   .kiosk-header {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center; /* Vertical centering */
+    align-items: center;     /* Horizontal centering */
+    background-image: linear-gradient(rgb(5, 10, 48), rgb(195, 224, 229));
+    color: #C3E0E5;
+    padding: 2vh 2vw;
+    text-align: center;
+    z-index: 10;
+    gap: 3vh;
+    height: 100vh; /* Optional: fills the full viewport height */
+}
+
+.apptitle {
+    color: #C3E0E5 !important;
+}
+
+.appslogan .logo {
+    width: 35vw;
+    max-width: 600px;
+    height: auto;
+}
+
+.appdeveloper {
+    font-size: 2.2vh;
+    padding: 1vh 0;
+}
+
+.appdesc {
+    display: block;
+    color: white;
+    font-size: 1.8vh;
+}
+
+/* Tambahan untuk layar besar seperti 2160x3840 (zoom 80%) */
+@media screen and (min-width: 1800px) {
+    .apptitle {
+        font-size: 3vh;
+    }
+
+    .appslogan .logo {
+        width: 25vw;
+    }
+
+    .appdeveloper {
+        font-size: 2.5vh;
+    }
+
+    .appdesc {
+        font-size: 2vh;
+    }
+}
+
+
+    .kiosk-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        padding: 2vh 2vw;
+        overflow-y: auto;
+        gap: 2vh;
+    }
+
+    .booth-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 1vh;
+    }
+
+    .booth {
+  background-color: #050A30;
+  border-radius: 15px;
+  padding: 2.5vh;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.booth-label {
+  color: #fff;
+  font-size: 3.5vh;
+  font-weight: bold;
+  font-family: "Tw Cen MT";
+}
+
+.booth-queue {
+  color: #05445E;
+  background-color: #C3E0E5;
+  font-weight: bold;
+  font-size: 70%;
+  /*padding: 1vh 2vh;*/
+  border-radius: 1vh;
+  text-shadow: 0 0 4px rgba(0, 0, 0, .04);
+} 
+
+    .display-video {
+        flex: 1;
+        position: relative;
+  margin-bottom: 20px;
+        height: 30vh;
+        border-radius: 2vh;
+        overflow: hidden;
+    }
+
+    .display-video video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .kiosk-footer {
+        background: linear-gradient(to top, #050A30, #05445E);
+        color: #C3E0E5;
+        padding: 1vh 0;
+        text-align: center;
+    font-family: "Tw Cen MT";
+    }
+
+    marquee {
+        font-style: italic;
+        font-size: 2.2vh;
+
+</style>
+
+<script type="text/javascript" src="assets/scripts/jquery.sound.js"></script>
+<script type="text/javascript" src="assets/antrian/script/soundmanager2-nodebug-jsmin.js"></script>
+<script type="text/javascript" src="assets/antrian/script/terbilang.js"></script>
+
+<div class="kiosk-container">
+    <!-- Hidden Inputs -->
+    <input type="hidden" id="akid" value="{akid}" />
+    <input type="hidden" id="atid" value="{atid}" />
+    <input type="button" value="Panggil" id="call_pasien" style="display:none;" />
+    <input type="hidden" id="kode_antrian" />
+    <input type="hidden" id="nilai_antrian" />
+    <input type="hidden" id="loket" />
+    <input type="hidden" id="akktid" />
+    <input type="hidden" id="clicked" />
+    <!-- Header -->
+    <div class="kiosk-header">
+         <div class="apptitle" style="color: #C3E0E5 !important;">
+          {nama_plasma}
+          <p id="jam"></p>
+      </div>
+
+    </div>
+
+    <!-- Content -->
+    <div class="kiosk-content">
+       <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; padding: 2vh 1vw; text-align: center; width: 100%;">
+    <div class="appslogan" style="border-left: none !important;">
+        <img src="images/logo_cibinong.png" alt="Logo" class="logo">
+    </div>
+
+    <div class="appdeveloper" style="display: {showtera}; float: right;
+  color: #fff;
+  font-family: 'Helvetica Neue Lt';
+  font-size: 2rem;
+  padding: 0 2vw;
+  text-shadow: 0 0 2px rgba(0,0,0,.8);">
+        <font color="#036ca3">tera</font><span style="color: #EF483B; font-weight: bold;">Medik</span>
+        <span class="appdesc"></span>
+    </div>
+</div>
+
+<!-- Booth List -->
+  <div class="display-video">
+            <video autoplay muted loop controls>
+                <source src="images/upload_videos/{VIDEO}" type="video/mp4">
+                Video tidak didukung oleh browser Anda.
+            </video>
+        </div>
+
+        <div class="booth-wrapper">
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <input type="hidden" id="suara_{aktid}" value="{suara}">
+            <div class="booth">
+               <div class="booth-label">{acname}</div>
+           <div class="booth-queue" id="no_{aktid}">{vno_antrian}</div>
+            </div>
+            <!-- END DYNAMIC BLOCK: row -->
+        </div>
+
+        <!-- Video -->
+    </div>
+
+    <!-- Footer -->
+    <div class="kiosk-footer">
+        <marquee>{VRTEXT}</marquee>
+    </div>
+</div>
+
+<script type="text/javascript">
+    let queue = []
+    let running = false
+
+    window.onload = function() { jam(); }
+
+    function jam() {
+
+         var e = document.getElementById('jam'),
+        d = new Date(), h, m, s;
+        h = d.getHours();
+        m = set(d.getMinutes());
+        s = set(d.getSeconds());
+
+        e.innerHTML = h +':'+ m +':'+ s;
+
+        setTimeout('jam()', 1000);
+    }
+
+    function set(e) {
+        e = e < 10 ? '0'+ e : e;
+        return e;
+    }
+
+    $(document).ready(function () {
+        const NODE_URL = "{ipnodejs}";
+        const initSocket = () => {
+            const socket = io(NODE_URL)
+            socket.on('connect_error', err => {
+                alert('Gagal menghubungkan ke socket.')
+            })
+            return socket
+        }
+
+        const socket = initSocket();
+        <!-- BEGIN DYNAMIC BLOCK: row2 -->
+        socket.on('kios.incoming_queue.{aktid}', function(data){
+            const aktid   = data.aktid
+            const kode    = data.kode
+            const nilai   = data.nilai
+            const noantri = data.noantri
+
+            $('#no_'+aktid).html(noantri)
+            playthemusic(kode, nilai, aktid)
+        });
+        <!-- END DYNAMIC BLOCK: row2 -->
+    });
+
+    function playthemusic(kode, nilai, aktid) {
+        let listAudio = [
+            "audio/bell.wav",
+            "audio/no_antrian.mp3",
+        ]
+
+        listAudio.push('audio/alfabet/'+kode.toUpperCase()+'.mp3')
+        
+        const no_urut = parseInt(nilai)
+        const nPisah = no_urut.toString().split('')
+        const panjang = nPisah.length
+        const nAkhir = nPisah[panjang - 1]
+        const suara_loket = $('#suara_'+aktid).val()
+        let panggilAkhir = false
+
+        if (no_urut <= 20) {
+            listAudio.push('audio/'+no_urut+'.mp3');
+        } else {
+            listAudio.push('audio/'+nPisah[0]+''+"0".repeat(panjang - 1)+'.mp3');
+
+            if (panjang === 3 && nPisah[1] != 0) {
+                const tengah = parseInt(nPisah[1] + nPisah[2])
+
+                if (nAkhir != 0 && tengah >= 20) {
+                    listAudio.push('audio/'+nPisah[1]+'0.mp3');
+                    panggilAkhir = true
+                } else if (tengah <= 20 || tengah % 10 == 0) {
+                    listAudio.push('audio/'+tengah+'.mp3');
+                }
+                if (tengah % 10 != 0 && tengah >= 20) {
+                    panggilAkhir = true
+                }
+            } else {
+                panggilAkhir = true
+            }
+
+            if (nAkhir != 0 && panggilAkhir) {
+                listAudio.push('audio/'+nAkhir+'.mp3');
+            }
+        }
+
+        listAudio.push('audio/sambungan/diloket.mp3');
+        listAudio.push('audio/'+suara_loket);
+
+        if (!running) {
+            callQueue(listAudio);
+        } else {
+            queue.push(listAudio);
+        }
+    }
+
+    function callQueue(daftarSuara) {
+        running = true
+        playAudio(daftarSuara.shift())
+        .then(() => {
+            if (daftarSuara.length) {
+                callQueue(daftarSuara)
+            } else if (queue.length) {
+                callQueue(queue.shift())
+            } else {
+                running = false
+            }
+        })
+    }
+    function playAudio(url) {
+        return new Promise((resolve, reject) => {
+            const audio = new Audio()
+            audio.preload = "auto"
+            audio.autoplay = true
+            audio.onerror = reject
+            audio.onended = resolve
+            audio.src = url
+        })
+    }
+
+    $(document).ready(function () {
+        $('body').layout({
+            center__paneSelector: ".kiosk-container" 
+        });
+        
+        $('.kiosk-container').layout({
+            center__paneSelector: ".kiosk-content" 
+            , north__paneSelector: ".kiosk-header" 
+            , north__size: 110
+            , north__spacing_open: 0
+            , south__paneSelector: ".kiosk-footer" 
+            , south__size: 50
+            , south__spacing_open: 0
+        });
+        
+        $('.kiosk-content').layout({
+            center__paneSelector: ".display-left" 
+            , east__paneSelector: ".display-right"
+            , east__size: 500
+            , east__spacing_open: 0
+        });
+
+        $('.display-left').layout({
+            center__paneSelector: ".vid" 
+            , south__size: 110
+            , south__spacing_open: 0
+        });
+                             
+        });
+</script>
+<!-- end ant_setting_plasma_socket.html -->

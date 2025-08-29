@@ -1,0 +1,35 @@
+ <h2 class="bdr">
+   {TITLE}
+ </h2>
+
+ <table width="100%" class="bdr1 pad"> 
+   <thead>
+     <tr align="center">
+	 <th></th>
+	 <!-- BEGIN DYNAMIC BLOCK: row_bln -->
+	 <th>{bln}</th>
+	 <!-- END DYNAMIC BLOCK: row_bln -->
+     </tr>
+   </thead>
+   <tbody>
+	   <!-- BEGIN DYNAMIC BLOCK: row_start -->
+	   <tr {tr_style}>
+		   <td>{nama}</td>
+		   <!-- BEGIN DYNAMIC BLOCK: row_start_data_bln -->
+		   <td align="right">{data}</td>
+		   <!-- END DYNAMIC BLOCK: row_start_data_bln -->
+	   </tr>
+	   <!-- END DYNAMIC BLOCK: row_start -->
+
+	   <!-- BEGIN DYNAMIC BLOCK: row -->
+	   {VSHEAD}
+	   {VHEAD}
+	   <tr {tr_style}>
+		<td>{nama}</td>
+		<!-- BEGIN DYNAMIC BLOCK: row_data_bln -->
+		<td align="right">{data}</td>
+		<!-- END DYNAMIC BLOCK: row_data_bln -->
+	   </tr>
+	   <!-- END DYNAMIC BLOCK: row -->
+   </tbody>
+ </table>
