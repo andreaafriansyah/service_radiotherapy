@@ -129,19 +129,21 @@
         });
     }
 
-    function printantrian(aktid){
+    function printantrian(atid){
     	//insert ke tabel histori kliknya terus print tombol di klik dan counternya
-    	$.ajax({
+    
+	$.ajax({
             url: "index.php?mod=ant_awal&cmd=act_klik",
             type: "POST",
-            data: { aktid: aktid },
+            data: { atid: atid },
             success: function(data){
                 var hasil = $.evalJSON(data);
-    			if(hasil[0].status==1){
-    				
+   		console.log(hasil)
+    			    if(hasil[0].status==1){
+   				
     				NewWindow('cetak.php?mod=ant_awal&cmd=print_antrian&hasil='+hasil[1].antrian+'&{SID}','noantrian',1,1,'yes');
                     //printzpl(hasil[1].antrian)
-    			
+    		
     			}else{
     				alert('gagal');	
     			}
@@ -208,7 +210,7 @@ background-size: 64px 128px;" class="kiosk-header">-->
 			<ul class="quekiosk">
 				<!-- BEGIN DYNAMIC BLOCK: row -->
 				<li>
-				    <a style="background-color: #B1D4E0;border-radius:50px;" class="button" onclick="printantrian('{aktid}');">
+				    <a style="background-color: #B1D4E0;border-radius:50px;" class="button" onclick="printantrian('{atid}');">
 				        <div style="background-color: #B1D4E0 !important;padding:5px;" class="lefty one{no}"><img class="pri" src="images/print.png" style="border-radius:50px;"/></div>
 				        <div class="righty">
 				            <span style="color: #0C2D48" class="title">{atname}</span>

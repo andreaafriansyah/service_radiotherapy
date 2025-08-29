@@ -1949,7 +1949,7 @@ class vclaim_spri extends vclaim
         $data_ant['kuotajkn'] = @intval($kuotajkn);
         $data_ant['sisakuotanonjkn'] = @intval($sisakuotanonjkn);
         $data_ant['kuotanonjkn'] = @intval($kuotanonjkn);
-        $data_ant['keterangan'] = "Peserta harap 60 menit lebih awal guna pencatatan administrasi.";
+        $data_ant['keterangan'] = "Peserta harap 30 menit lebih awal guna pencatatan administrasi.";
 
         $kode_update = -1; // Tambah Antrean
         $save_data = $jkn->sub_save_log_jkn_new($base, $kode_booking, $kode_update, $data_ant, $petugas_id, '', $data_ant['norm']); // save data lokal

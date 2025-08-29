@@ -17357,7 +17357,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 				c.zip_main, c.contact_person, c.division 
 		FROM gl_ap_ar a,  insurance_firm c
 		WHERE 
-		a.coid=c.ifirm_id		
+		a.coidc.ifirm_id		
 		AND a.coid=$coid
 		AND a.invoice_num='$inv_num'
 		";
@@ -20682,10 +20682,10 @@ function sub_ar_company_report($base)/*{{{*/
 		$saldo_pp_all += $saldo_pp;
 		$disc_all += $diskon;
 		$tpl->assignDynamic('row', array(
-		'VTOTALH'   => $this->format_money($base, $total_pp),
-		'VPAYMNETH' => $this->format_money($base, $paymneth_pp),
-		'VSALDOH'   => $this->format_money($base, $saldo_pp),
-		 'VDISKONH'   => $this->format_money($base, $diskon),
+		'VTOTALH'   => ($is_excel == 1) ? $total_pp : $this->format_money($base, $total_pp),
+		'VPAYMNETH' => ($is_excel == 1) ? $paymneth_pp :$this->format_money($base, $paymneth_pp),
+		'VSALDOH'   => ($is_excel == 1) ? $saldo_pp : $this->format_money($base, $saldo_pp),
+		 'VDISKONH'   => ($is_excel == 1) ? $diskon : $this->format_money($base, $diskon),
 
 		)); 
         $tpl->parseConcatDynamic('row');
@@ -20733,11 +20733,11 @@ function sub_ar_company_report($base)/*{{{*/
       'VKIRIM'  => $rs->fields['mydate'],
       'VTERIMA' => $rs->fields[''],
       'VJATUH_TEMPO'  => $rs->fields['duedate'],
-      'VTOTAL'  => $this->format_money($base, $tot_s),
+      'VTOTAL'  => ($is_excel == 1) ? $tot_s : $this->format_money($base, $tot_s),
       #'VPAYMNET'  => $mypayment,
-      'VPAYMNET'  => $this->format_money($base, $pay_s),
-      'VSALDO'  => $this->format_money($base, $sal_s),
-      'VDISKON' => $this->format_money($base,$rs->fields['diskon']),
+      'VPAYMNET'  => ($is_excel == 1) ? $pay_s : $this->format_money($base, $pay_s),
+      'VSALDO'  => ($is_excel == 1) ? $sal_s : $this->format_money($base, $sal_s),
+      'VDISKON' => ($is_excel == 1) ? $rs->fields['diskon'] : $this->format_money($base,$rs->fields['diskon']),
       
     ));
     $tpl1->parseConcatDynamic('row_d');
@@ -20754,10 +20754,10 @@ function sub_ar_company_report($base)/*{{{*/
 		$paymneth_pp_all += $paymneth_pp;
 		$saldo_pp_all += $saldo_pp;
 		$tpl->assignDynamic('row', array(
-		'VTOTALH'   => $this->format_money($base, $total_pp),
-		'VPAYMNETH' => $this->format_money($base, $paymneth_pp),
-		'VSALDOH'   => $this->format_money($base, $saldo_pp),
-		'VDISKONH' => $this->format_money($base,$diskon),
+		'VTOTALH'   => ($is_excel == 1) ? $total_pp : $this->format_money($base, $total_pp),
+		'VPAYMNETH' => ($is_excel == 1) ? $paymneth_pp : $this->format_money($base, $paymneth_pp),
+		'VSALDOH'   => ($is_excel == 1) ? $saldo_pp : $this->format_money($base, $saldo_pp),
+		'VDISKONH' => ($is_excel == 1) ? $diskon : $this->format_money($base,$diskon),
 		)); 
 		$tpl->parseConcatDynamic('row');
  	}
@@ -20795,10 +20795,10 @@ function sub_ar_company_report($base)/*{{{*/
   	'Lihat'    => $base->getLang('Lihat'),
     'IFIRM_ID' => $ifirm_id,
 	'TOTAL_ALL'    => $base->getLang('Total Keseluruhan'),
-	'VTOTALALL'   => $this->format_money($base, $total_pp_all),
-  	'VPAYMNETALL' => $this->format_money($base, $paymneth_pp_all),
-  	'VSALDOALL'   => $this->format_money($base, $saldo_pp_all),
-  	 'VDISKONALL'   => $this->format_money($base, $disc_all),
+	'VTOTALALL'   => ($is_excel == 1) ? $total_pp_all : $this->format_money($base, $total_pp_all),
+  	'VPAYMNETALL' => ($is_excel == 1) ? $paymneth_pp_all : $this->format_money($base, $paymneth_pp_all),
+  	'VSALDOALL'   => ($is_excel == 1) ? $saldo_pp_all : $this->format_money($base, $saldo_pp_all),
+  	 'VDISKONALL'   => ($is_excel == 1) ? $disc_all : $this->format_money($base, $disc_all),
 
   ));
           
@@ -21124,7 +21124,7 @@ function sub_ar_company_report_lama($base)/*{{{*/
 
 function sub_ar_pegawai_report($base)/*{{{*/
 {
-	//die('yahya');
+	
 	$formatMoney = true;
 	$is_excel = $this->get_var('is_excel');
 	if ($is_excel == 1) 
@@ -21141,7 +21141,9 @@ function sub_ar_pegawai_report($base)/*{{{*/
   
 	$tpl->defineDynamicBlock('row');
   
-  
+
+	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+
   $dates = $this->getDateRange();
         
   $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
@@ -27819,7 +27821,7 @@ if($val['gcid']<>0)
 				# optimalisasi kueri - ihsan (8 maret 2025)
 				function sub_save_upload_create_ar ($base) /*{{{*/
         {
-					// if($this->S['userdata']->pid == '1') $base->db->debug = true;
+					//if($this->S['userdata']->pid == '1') $base->db->debug = true;
 					set_time_limit(0);
 
 					loadClass('Spreadsheet_Excel_Reader');
@@ -28069,12 +28071,21 @@ if($val['gcid']<>0)
 
 							$filename = 'UPLOAD_CREATE_AR_'.date('d-m-Y').$filename;
 
-							$objWriter->save('create_ar_bpjs_file/'.$filename);
 
-							die("<script>
-								window.open('create_ar_bpjs_file/".$filename."');
-							window.close();
-							</script>");
+							try {
+    								$objWriter->save('create_ar_bpjs_file/'.$filename);
+							} catch (Exception $e) {
+    								echo 'Error saat menyimpan file: ' . $e->getMessage();
+										die();
+						   }
+
+                                                        //$objWriter->save('create_ar_bpjs_file/'.$filename);
+
+           die("<script>
+                                                                window.open('create_ar_bpjs_file/".$filename."');
+                                                        window.close();
+                                                        </script>");
+	
 
 						}
 
@@ -28899,6 +28910,7 @@ if($val['gcid']<>0)
 	}
 
 	function sub_payment_form($base){
+		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$gaaid 	= $this->get_var('gaaid');
 		$tpl = $base->_get_tpl('payment_form.html');
 		$tpl->defineDynamicBlock('row');
@@ -28993,7 +29005,7 @@ if($val['gcid']<>0)
 		$gaaid 		=$this->get_var('gaaid');
 		$sqld = array();
 		$pid		= $this->S['userdata']->pid;
-		$rs 		= $base->dbQuery("select bpid from gl_ar_ap_jo where gaaid=".$gaaid);
+		$rs 		= $base->dbQuery("select bpid from gl_ar_ap_jo where gaaid=".$gaaid);	
 
 		$bpid = array();
 		$bpid_s = "";
@@ -29020,9 +29032,8 @@ if($val['gcid']<>0)
 		if($gltid!='')
 			$sqld[] = "SELECT reverse_journal_by_gltid($gltid)";
 
-		$ret = $base->array_trans_execute($sqld);
-		$ret = $base->array_trans_execute($sqld,false);
-		// die("debug ");
+		//$ret = $base->array_trans_execute($sqld);
+		$ret = $base->array_trans_execute($sqld, $base->db->debug);
 
 		$url = "index.php?mod=report_company_bill&cmd=ar_company_bill_list_bpjs";
 		if($ret != "")

@@ -1,4 +1,87 @@
 <!-- begin:apotek_online_mapping_list.html -->
+<style>
+    .dropdown {
+        display: inline-block;
+        position: relative;
+    }
+
+    .dd-button {
+        display: inline-block;
+        border: 1px solid gray;
+        border-radius: 4px;
+        padding: 5px 50px 5px 10px;
+        background-color: #2F70A8;
+        color: white;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .dd-button:after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 15px;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 5px solid white;
+    }
+
+
+    .dd-button:hover {
+        background-color: #3276B1;
+    }
+
+
+    .dd-input {
+        display: none;
+    }
+
+    .dd-menu {
+        position: inherit;
+        top: 100%;
+        /*border: 1px solid #ccc;*/
+        border-radius: 4px;
+        padding: 0;
+        margin: 2px 0 0 0;
+        box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.1);
+        background-color: #ffffff;
+        list-style-type: none;
+    }
+
+    .dd-input+.dd-menu {
+        display: none;
+    }
+
+    .dd-input:checked+.dd-menu {
+        display: block;
+    }
+
+    .dd-menu li {
+        padding: 10px 7px;
+        cursor: pointer;
+        white-space: nowrap;
+        text-align: left;
+    }
+
+    .dd-menu li:hover {
+        background-color: #f6f6f6;
+    }
+
+    .dd-menu li span {
+        display: block;
+        margin: -10px -20px;
+        padding: 10px 20px;
+    }
+
+    .dd-menu li.divider {
+        padding: 0;
+        border-bottom: 1px solid #cccccc;
+    }
+
+</style>
 <div class="general-container">
 	<form id="form" class="forms" action="?mod=apotek_online&cmd=mapping" method="POST" style="width:100%;">
 		<header>List Mapping Obat Apotek Online</header>
@@ -24,6 +107,8 @@
 				<th>Nama Obat</th>
 				<th width="10%">Kode Obat BPJS</th>
 				<th>Nama Obat BPJS</th>
+				<th>Harga</th>
+				<th>Sediaan</th>
 				<th width="7%">Fungsi</th>
 			</tr>
 		</thead>
@@ -38,25 +123,33 @@
 				<td align="right">{VHARGA}</td>
 				<td>{VSEDIAAN}</td>
 				<td align="center">
-					<div class="dropdown">
-						<button class="dropdown-button">Fungsi</button>
-						<div class="dropdown-content">
-							<span onclick="edit_obat('{VKODE_OBAT}');">
-								<i class="fa fa-edit" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
-								<b>Edit Obat</b>
-							</span>
+					<label class="dropdown">
+			                    <div class="dd-button">
+                        	           	Fungsi
+                            		    </div>
+                           		    <input type="checkbox" class="dd-input" id="test">
+                            		    <ul class="dd-menu">
+						    <li>
+						    	<span onclick="edit_obat('{VKODE_OBAT}');">
+                                                                <i class="fa fa-edit" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                                                <b>Edit Obat</b>
+                                                        </span>
+                                                    </li>
+						    <li>
 							<span onclick="refresh_harga('{VKODE_OBAT}');">
-								<i class="fa fa-arrow-alt-circle-down"
-									style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
-								<b>Refresh Harga Obat</b>
-							</span>
+                                                                <i class="fa fa-arrow-alt-circle-down"
+                                                                        style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                                                <b>Refresh Harga Obat</b>
+                                                        </span>
+                                                    </li>
+						    <li>
 							<span onclick="log_perubahan('{VKODE_OBAT}');">
-								<i class="fa fa-clock" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
-								<b>Log Perubahan Data</b>
-							</span>
-						</div>
-					</div>
-
+                                                                <i class="fa fa-clock" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                                                <b>Log Perubahan Data</b>
+                                                        </span>	
+						     </li>
+                		            </ul>
+		                        </label>
 				</td>
 			</tr>
 			<!-- END DYNAMIC BLOCK: row -->

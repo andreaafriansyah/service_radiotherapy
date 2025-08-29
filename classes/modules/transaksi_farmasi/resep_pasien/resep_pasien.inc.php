@@ -5276,9 +5276,17 @@ class resep_pasien extends transaksi_farmasi
       $id_edit_penjamin = $this->get_var('id_edit_penjamin') ? $this->get_var('id_edit_penjamin') : 'NULL';
       $no_antrian_pendaftaran = $this->get_var('no_antrian_pendaftaran', '', 'txt');
 
+      $add_col ='';
+      $add_val = '';
+      if($no_antrian_pendaftaran != '')
+	{
+		$add_col .= 'no_antrian_pendaftaran,';
+		$add_val .= "$no_antrian_pendaftaran";
+	}
+
       if($id_no_mr_otc !='')
       {
-        $sql = "INSERT INTO regpatient (ifirm_id,regpid,pid,is_perjanjian,current_dept_nr,nama_bebas,doctor_id,is_discharged,no_antrian_pendaftaran,,create_id,modify_id) VALUES
+        $sql = "INSERT INTO regpatient (ifirm_id,regpid,pid,is_perjanjian,current_dept_nr,nama_bebas,doctor_id,is_discharged,no_antrian_pendaftaran,create_id,modify_id) VALUES
                                            (".$id_edit_penjamin.", $regpid,".$id_no_mr_otc.",'f',57,'".$this->get_var('nama_pasien')."',".$this->get_var('dr_id','null').",'t','$no_antrian_pendaftaran',".$this->S['userdata']->pid.",".$this->S['userdata']->pid.")";
       }
       else

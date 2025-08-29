@@ -6106,7 +6106,7 @@ ORDER BY date(c.trans_date) DESC";
     
     function sub_farmasi_list_obat_supplier_rev($base) /*{{{*/
     {
-//        if($_SESSION['userdata']->pid=='1') $base->db->debug=true;
+       // if($_SESSION['userdata']->pid=='1') $base->db->debug=true;
 
         $tpl = $base->_get_tpl('farmasi_penerimaan_supplier_rev.html');
         $tpl->defineDynamicBlock('row');
@@ -6265,29 +6265,7 @@ ORDER BY date(c.trans_date) DESC";
 							$sqladd .= " AND COALESCE(spb.is_approve, 0) = 3 AND COALESCE(spb.reject_at,0) <> 3";
 						}
 						//E: setting kondisi approval PO
-//	echo $addsql;
- 
-            $sqlold =" SELECT spb.kode_spbgb,spb.tgl_spbgb,b.nama_supp,b.kode_supp, b.coid,
-                           spb.keterangan, spbd.gcid, spbd.curr_rate, curr.fmtcode,spb.po_id, spb.modify_time
-                    FROM spb_gudang_besar_d spbd 
-                    INNER JOIN spb_gudang_besar spb ON (spb.po_id = spbd.po_id)
-                    LEFT JOIN mst_supplier b ON (spb.kode_supp=b.kode_supp)
-                    INNER JOIN mst_barang d ON (d.kode_brg=spbd.kode_brg)
-                    INNER JOIN mst_golongan gol ON (gol.kode_golongan=d.kode_golbrg {$addJOIN2}) 
-                    {$addJOIN}
-                    LEFT JOIN gl_currency curr ON curr.gcid=spbd.gcid
-                    LEFT JOIN (SELECT other_reff_code, kode_brg, kode_satuan, SUM(vol) as jumlah_terima
-                               FROM gl_transdetail 
-                               WHERE gttid=5 AND kode_brg NOTNULL AND kode_gk NOTNULL AND vol NOTNULL AND 
-                                     kode_satuan NOTNULL AND reff_date NOTNULL AND vol>0 AND gttid_sub_type<>'bonus'
-                               GROUP BY other_reff_code,kode_brg, kode_satuan) gl ON 
-                    (gl.other_reff_code = spb.kode_spbgb AND spbd.kode_brg = gl.kode_brg)
-                    WHERE 1=1 AND spb.is_closed <> 't' {$sqladd}
-                    GROUP BY spb.kode_spbgb,spb.tgl_spbgb,b.nama_supp,b.kode_supp, b.coid,
-                           spb.keterangan, spbd.gcid, spbd.curr_rate, curr.fmtcode, spb.modify_time
-                    HAVING MAX((spbd.banyak * get_isikecil(spbd.kode_brg,spbd.kode_satuan))
-                                        -(COALESCE(gl.jumlah_terima * get_isikecil(gl.kode_brg,gl.kode_satuan),0)))>0
-                    ORDER BY spb.tgl_spbgb DESC";  
+  
 
         $sql = "SELECT DISTINCT ON (aa.kode_spbgb,aa.tgl_spbgb,aa.nama_supp,aa.kode_supp, 
                 aa.coid, aa.keterangan, aa.gcid, aa.curr_rate, aa.fmtcode)

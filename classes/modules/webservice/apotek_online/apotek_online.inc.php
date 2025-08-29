@@ -218,7 +218,7 @@ class apotek_online extends webservice
     {
         //if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $tampil = $this->get_var('tampil','','txt');
-        $keysearch = trim($this->get_var('keysearch','','txt'));
+        $keysearch = trim($this->get_var('keyserach','','txt'));
         $tpl = $base->_get_tpl('bpjs/apotek_online_mapping_list.html');
         $tpl->defineDynamicBlock('row');
         $addSql = "";
@@ -793,7 +793,7 @@ class apotek_online extends webservice
 
     function sub_klaim_obat($base)
     {
-        //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+       // if($this->S['userdata']->pid == 1) $base->db->debug = true;
         $tpl = $base->_get_tpl('bpjs/apotek_online_klaim_obat.html');
         $tpl->defineDynamicBlock('row');
 
@@ -944,12 +944,13 @@ class apotek_online extends webservice
                                 elseif ($val['KDJNSOBAT'] == '3') $txt_jenis_obat1 = 'Obat Kemoterapi';
 
 				if($rs->EOF && ($no_rm != '' || $no_sep != '' || $no_reg != '' || $did != '' || $tipe_reg != '' )){
+					
 					continue;
 				}
 
                                 if ($rs->EOF) {
                                 	   
-				                    $tpl->assignDynamic('row', array(
+				    $tpl->assignDynamic('row', array(
                                         'VNO'                           => $no,
                                         'VIDENTITAS_PASIEN'     => $val['NAMA'],
                                         'VSEP'                          => $val['NOSEP_KUNJUNGAN'],
