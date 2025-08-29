@@ -1807,6 +1807,27 @@
 			$ok = $base->db->Execute("UPDATE esign_document
 				SET latest_download_time = now(), pdf_location_final = '{$pdf_location_final}'
 				WHERE edid = {$rs->fields['edid']}");
+			// B: Tambahan simpan ke folder hasil_penunjang
+			if ($ok) {
+				$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+				$penunjang_filename = '';
+
+				if ($source == 'radiologi') {
+					$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
+				} elseif ($source == 'laboratorium') {
+					$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
+				}
+
+				if ($penunjang_filename) {
+					$dir = $base->kcfg['basedir'];
+					$folder_penunjang = dirname($dir . $penunjang_filename);
+					if (!is_dir($folder_penunjang)) {
+						mkdir($folder_penunjang, 0777, true);
+					}
+					copy($dir.$pdf_location_final, $dir.$penunjang_filename);
+				}
+			}
+			// E: Tambahan simpan ke folder hasil_penunjang
 			if ($base->db->debug) {
 				$base->db->rollbackTrans();
 				die('DEBUG');
@@ -1814,6 +1835,32 @@
 				$base->db->rollbackTrans();
 			} else {
 				$base->db->commitTrans();
+			}
+		}
+
+		if ($pdf_location_final) {
+			$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+			$penunjang_filename = '';
+
+			if ($source == 'radiologi') {
+				$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
+			} elseif ($source == 'laboratorium') {
+				$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
+			}
+
+			if ($penunjang_filename) {
+				$dir = $base->kcfg['basedir'];
+				$folder_penunjang = dirname($dir . $penunjang_filename);
+				if (!is_dir($folder_penunjang)) {
+					mkdir($folder_penunjang, 0777, true);
+				}
+
+				// cek file dulu biar aman
+				if (file_exists($dir.$pdf_location_final)) {
+					copy($dir.$pdf_location_final, $dir.$penunjang_filename);
+				} else {
+					error_log("GAGAL COPY: File tidak ditemukan di ".$dir.$pdf_location_final);
+				}
 			}
 		}
 
@@ -2486,8 +2533,27 @@
 			die('Error: empty source!');
 		}
 
+		$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+
 		$dir = $base->kcfg['basedir'];
 		$filename = "esign/unsigned/".$source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
+
+		$penunjang_filename = "";
+
+		// Menyimpan ke hasil_penunjang untuk kebutuhan bridging WA Blast
+		if ($source == 'radiologi') {
+			$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
+		} elseif ($source == 'laboratorium') {
+			$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
+		}
+
+		// Memastikan folder hasil_penunjang ada
+		if ($penunjang_filename) {
+			$folder_penunjang = dirname($dir . $penunjang_filename);
+			if (!is_dir($folder_penunjang)) {
+				mkdir($folder_penunjang, 0777, true);
+			}
+		}
 
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
@@ -2514,6 +2580,9 @@
 						$ok = false;
 					} else {
 						copy($dir.$path, $dir.$filename);
+						if ($penunjang_filename && !file_exists($dir.$penunjang_filename)) {
+							copy($dir.$path, $dir.$penunjang_filename); // tambahan untuk hasil_penunjang
+						}
 						$ok = file_exists($dir.$filename);
 					}
 				}
@@ -2531,7 +2600,11 @@
 
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
-				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);	
+				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
+
+				if ($penunjang_filename && $res['response']['status'] == 'success' && !file_exists($dir.$penunjang_filename)) {
+					copy($dir.$filename, $dir.$penunjang_filename);
+				}	
 
 				$ok = $res['response']['status'] == 'success';
 			}
