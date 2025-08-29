@@ -202,7 +202,7 @@ class patient_notes extends Patient
 	
 	function sub_detail_notes($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		//die ();
 		$tpl = $base->_get_tpl('patient_notes_detail.html');
 		$tpl->defineDynamicBlock('row');
@@ -274,7 +274,8 @@ class patient_notes extends Patient
 													regpatient c LEFT JOIN insurance_firm e ON e.ifirm_id = c.ifirm_id, 
 													person d, radio_therapy_setup g, radio_therapy_tarif h 
 										WHERE a.rtomid = b.rtomid AND a.regpid = c.regpid AND c.pid = d.pid AND 
-													b.rtsid = g.rtsid AND g.rtsid = h.rtsid AND h.fgid = c.fgid AND h.hcid = (CASE WHEN c.is_inpatient = 'f' THEN 0 ELSE (SELECT x.hcid FROM vhotel_allbed x WHERE x.hbid = c.current_bed_nr) END) AND a.rtomid = $id";
+													b.rtsid = g.rtsid AND g.rtsid = h.rtsid AND h.fgid = c.fgid 
+										AND h.hcid = (CASE WHEN c.is_inpatient = 'f' THEN 0 ELSE b.hcid END) AND a.rtomid = $id";
 						$title = $base->getLang('Radiotherapy');
 					} else {
 

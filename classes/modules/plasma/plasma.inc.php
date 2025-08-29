@@ -62,7 +62,8 @@ class plasma extends Modules
             $base->getLang('Antrian Pendaftaran') => array('plasma.png', array(
                 $base->getLang('Kios') => '?mod=plasma_socket&cmd=kios_antrian&from=pendaftaran&' . MYSID,
                 $base->getLang('Plasma') => '?mod=antrian_plasma_socket&cmd=setting_plasma&from=pendaftaran&'.MYSID
-            )),
+	    )),
+	    /*
             $base->getLang('Antrian Kasir') => array('plasma.png', array(
                 $base->getLang('Kios') => '?mod=plasma_socket&cmd=kios_antrian&from=kasir&' . MYSID,
                 $base->getLang('Plasma') => '?mod=antrian_plasma_socket&cmd=setting_plasma&from=kasir&'.MYSID
@@ -70,7 +71,7 @@ class plasma extends Modules
             $base->getLang('Antrian Farmasi') => array('plasma.png', array(
                 $base->getLang('Kios') => '?mod=plasma_socket&cmd=kios_antrian&from=farmasi&' . MYSID,
                 $base->getLang('Plasma') => '?mod=antrian_plasma_socket&cmd=setting_plasma&from=farmasi&'.MYSID
-            )),
+	    )),*/
             $base->getLang('Single Antrian') => array('plasma.png', array(
                 $base->getLang('Setup') => '?mod=plasma_socket&cmd=plasma_single_antrian_setup&' . MYSID,
                 $base->getLang('Plasma') => '?mod=plasma_socket&cmd=plasma_single_antrian&'.MYSID
@@ -1429,7 +1430,8 @@ class plasma extends Modules
 		} /*}}}*/
 
 		function sub_plasma_single_antrian ($base) /*{{{*/
-		{
+		{	
+			//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$tpl = $base->_get_tpl('plasma_single_antrian.html');
 			$psaid = $this->get_var('psaid', '', 'int');
 
@@ -1442,7 +1444,7 @@ class plasma extends Modules
 				'PSAID' => $psaid,
 			));
 
-			if (!empty($psaid)) {
+			if (!empty($psaid) && $this->S['userdata']->pid != '') {
 				$tpl->assign('PLASMA_INTERNAL', $this->_render_plasma_internal($base, $psaid), 'template');
 			} else {
 				$tpl->assign('PLASMA_INTERNAL', '');
@@ -1516,14 +1518,14 @@ class plasma extends Modules
 				LEFT JOIN regpatient b ON a.regpid = b.regpid
 				LEFT JOIN person c ON b.pid = c.pid AND c.pid <> 0
 				WHERE 1=1
-					-- AND date(a.create_time) = date(now())
-					AND date(a.create_time) = date('2025-01-30')
+					AND date(a.create_time) = date(now())
+					--AND date(a.create_time) = date('')
 					AND a.psaid = {$psaid}
 					{$addSQL}
 				ORDER BY (CASE 
-					WHEN LEFT(a.single_antrian, 1) IN ('X') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('X') ORDER BY a.create_time) - 1.2 -- ganti antara 1.2 dan 0.2 untuk ubah rasio duluan
-					WHEN LEFT(a.single_antrian, 1) IN ('A','C') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('A','C') ORDER BY a.create_time) - 1.1 -- ganti antara 1.1 dan 0.1 untuk ubah rasio duluan
-					WHEN LEFT(a.single_antrian, 1) IN ('B') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('B') ORDER BY a.create_time)-1) / 3) -- ubah 3 untuk ganti rasio perbandingan
+					WHEN LEFT(a.single_antrian, 1) IN ('X') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('X') ORDER BY a.create_time DESC) - 1.2 -- ganti antara 1.2 dan 0.2 untuk ubah rasio duluan
+					WHEN LEFT(a.single_antrian, 1) IN ('A','C') THEN ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('A','C') ORDER BY a.create_time DESC) - 1.1 -- ganti antara 1.1 dan 0.1 untuk ubah rasio duluan
+					WHEN LEFT(a.single_antrian, 1) IN ('B') THEN ((ROW_NUMBER() OVER (PARTITION BY LEFT(a.single_antrian, 1) IN ('B') ORDER BY a.create_time DESC)-1) / 3) -- ubah 3 untuk ganti rasio perbandingan
 				END)";
 			$rs = $base->dbQuery($sql);
 
@@ -1778,8 +1780,12 @@ class plasma extends Modules
 			$rs = $base->dbQuery($sql);
 
 			$local_addr = explode(' ', exec('hostname -I'))[0];
-			$ip_nodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
-			$ip_nodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ip_nodejs}'");
+			
+			$ip_nodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
+			if($local_addr != $_SERVER['SERVER_ADDR']){
+				$ip_nodejs = '192.168.115.6:3000';
+
+			}
 			$tpl->assign(array(
 				'TITLE' => $base->getLang('Antrian '.$rs->fields['name']),
 				'RSNAME' => $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'"),

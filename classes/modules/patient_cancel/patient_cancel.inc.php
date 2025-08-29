@@ -157,8 +157,8 @@ class patient_cancel extends modules
   function sub_act_cancel_registration($base)/*{{{*/
   {
   
-//    if($this->S['userdata']->pid == 1)$base->kcfg['soft_error'] = true;
-if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     //    if($this->S['userdata']->pid == 1)$base->kcfg['soft_error'] = true;
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     loadClass('modules.kasir');
     $regpid = $this->get_var('regpid',-1);
@@ -399,9 +399,13 @@ if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $sqlx[5] = "DELETE FROM laboratory_order_chem WHERE regpid='$regpid'";
 
     $sqlx[6] = "DELETE FROM mcu_firm_d WHERE regpid='$regpid'";
-    
+
+    $sqlx[7] = "DELETE FROM esign_document WHERE regpid = '$regpid'";
+
+    $sqlx[8] = "DELETE FROM plasma_single_antrian_checkin WHERE regpid = '$regpid'";
+
     //delete regpatient
-    $sqlx[7] = "DELETE FROM regpatient WHERE regpid='$regpid'";
+    $sqlx[9] = "DELETE FROM regpatient WHERE regpid='$regpid'";
     //set deposit to 0 ==== do not do this ... [Tue May 11 10:10:16 WIT 2004]
     ////$sqlx[2] = "UPDATE person SET deposit=0 WHERE pid='$pid'";
     //insert to regcancel
@@ -412,7 +416,7 @@ if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
       $record['repaid_by']   =  $_SESSION['userdata']->pid;
       $record['repaid_date'] = $record['cancel_date'];
     }
-    $sqlx[8] = $base->db->getInsertSQL($rs,$record);
+    $sqlx[10] = $base->db->getInsertSQL($rs,$record);
 /* // done in kasir.inc.php
     //update deposit is_taken
     $sqlx[4] = "UPDATE bill_patient_deposit SET is_taken='t',modify_id='{$_SESSION['userdata']->pid}',modify_time=NOW() WHERE pid='$pid'";

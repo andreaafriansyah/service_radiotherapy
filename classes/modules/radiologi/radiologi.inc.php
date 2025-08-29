@@ -11646,7 +11646,7 @@ class radiologi extends modules
 
 	function sub_respon_rad_report($base)
 	{
-	//if ($this->S['userdata']->pid == 1) $base->db->debug=true;	
+//	if ($this->S['userdata']->pid == 1) $base->db->debug=true;	
 		if ($this->get_var('excel')=='t') 
 		{
 			$tpl = $base->_get_tpl("respon_rad_report_excel.html");
@@ -11713,7 +11713,7 @@ class radiologi extends modules
 
     , hitung_durasi_tera((CASE WHEN a.is_valid = 't' THEN a.confirmation_time ELSE NULL END), a.tgl_selesai, 'id') AS selisih
     , hitung_durasi_tera(a.tgl_konfirm, a.tgl_selesai, 'id') AS selisih_kedatangan, c.ifirm_name
-	, (CASE WHEN e.pdf_location_final IS NOT NULL THEN e.latest_upload_time ELSE NULL END) AS esign_time
+	, (CASE WHEN e.pdf_location_final IS NOT NULL OR e.pdf_location_original IS NOT NULL THEN e.latest_upload_time ELSE NULL END) AS esign_time
 	, (CASE WHEN a.status = 't' AND e.pdf_location_final IS NOT NULL
     	 	THEN hitung_durasi_tera(a.tgl_konfirm, e.latest_upload_time, 'id') 
         ELSE NULL END) AS selisih_esign_kedatangan
@@ -11726,7 +11726,7 @@ class radiologi extends modules
 		LEFT JOIN esign_document e ON (a.romid = e.reff_id AND e.source = 'radiologi')
 		WHERE 1=1 AND DATE(b.reg_date) BETWEEN date('".$tgl1."') AND date('".$tgl2."') $addsql
 		GROUP BY b.reg_date,a.regpid,a.romid,a.confirmation_time,a.tgl_selesai, a.tgl_konfirm -- myTask : response time
-		, b.ifirm_id, c.ifirm_name, e.pdf_location_final, e.latest_upload_time
+		, b.ifirm_id, c.ifirm_name, e.pdf_location_final, e.latest_upload_time, e.pdf_location_original
 		ORDER BY romid DESC
 		";
 		//echo "<pre>$sql</pre>";

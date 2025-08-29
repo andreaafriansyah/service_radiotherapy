@@ -4337,6 +4337,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
           $pbf = $row['pbf'];
           $desc = $row['keterangan'];
           $user = $row['user']; 
+	  $diskon_final = $row['diskon_final'];
 
           if($row['app_'. $level]){
             $approval = ($row['app_'. $level] == 2) ? '' : $row['app_'. $level.'_by'];
@@ -4352,25 +4353,26 @@ function sub_popup_item_approval_info($base)/*{{{*/
 
           $class = '';
 
-					$edit_desc = '<a href="#" type="button" class="btn btn-default btn-xs btn-edit-desc" data-id="'.$row['po_id'].'" data-desc="'.$desc.'" title="Edit Keterangan"><i class="fas fa-edit"></i></a>';
+	  $edit_desc = '<a href="#" type="button" class="btn btn-default btn-xs btn-edit-desc" data-id="'.$row['po_id'].'" data-desc="'.$desc.'" title="Edit Keterangan"><i class="fas fa-edit"></i></a>';
 
           if($is_reject != 't') {
-						$btnapp = '';
-						if ($row['level'] < $level+1 && $row['is_terima'] != 't') {
-							$btnapp = '<input type="checkbox" name="poid['.$row['po_id'].']" id="poid['.$no.']" value="'.$row['po_id'].'" />';
-						}
-						if ($row['app_'. $level] == 1) $class = 'approved';
+		$btnapp = '';
+	        if ($row['level'] < $level+1 && $row['is_terima'] != 't') {
+			$btnapp = '<input type="checkbox" name="poid['.$row['po_id'].']" id="poid['.$no.']" value="'.$row['po_id'].'" />';
+		}
+		if ($row['app_'. $level] == 1) $class = 'approved';
           }
           
           if ($is_reject == 't') {
-						$btnapp = '';
+	    $btnapp = '';
             $class = 'rejected';
           }
 
           $noo++;
 
           if($po_id != ''){
-            $tpl->assignDynamic('row', array(
+	   
+	   $tpl->assignDynamic('row', array(
               'VNO'       => '',
               'VKODEPO'   => '',
               'VTGLPO'    => '',
@@ -4416,8 +4418,8 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VALASAN_PR'=> $row['alasan_pembelian'],
           'VITEM'     => $row['item'],
           'VQTY'      => $row['qty'],
-          'VDISKON'   => $row['discount'],
-          'VPPN' 			=> $this->format_money($base, $row['ppn']),
+          'VDISKON'   => $row['discount_persen'],
+          'VPPN'      => $this->format_money($base, $row['ppn']),
           'VTAX'      => $this->format_money($base, $row['tax_rp_curr']),
           'VSATUAN'   => $this->format_money($base, $row['harga_satuan_curr']),
           'VTOTAL'    => $this->format_money($base, $row['total'] - $row['tax_rp_curr']),
@@ -4460,12 +4462,12 @@ function sub_popup_item_approval_info($base)/*{{{*/
           'VDESC'     => '',
           'VPAY_TYPE' => '',
           'VUSER'     => '',
-					'VAPPROVAL' => '',
-					'VREJECTED' => '',
+	  'VAPPROVAL' => '',
+	  'VREJECTED' => '',
           'VAPP_BY'   => '',
           'VAPP_TIME' => '',
           'VBTNAPP'   => '',
-					'VEDIT_DESC'=> '',
+	  'VEDIT_DESC'=> '',
           'VCLASS'=> $class,
         ));
 
@@ -4865,7 +4867,7 @@ function sub_popup_item_approval_info($base)/*{{{*/
 
       $sql = "SELECT a.kode_po as kode, a.sjsid as po_id, b.nama_item as item, TO_CHAR(a.date_po, 'dd-mm-YYYY') AS tgl, a.diskon_final,
 	            b.qty ||' '|| b.kode_satuan AS qty, a.ppn, b.tax, b.total, a.grand_total_curr, b.harga_satuan_curr, d.nama_supp as pbf, a.keterangan, a.user_request as user,
-              b.tax_rp_curr, f.*, e.name as tax_type
+              b.tax_rp_curr, f.*, e.name as tax_type, b.discount_persen
         FROM spgb_jasa_spk a 
         INNER JOIN spgb_jasa_spk_d b ON b.sjsid = a.sjsid
         LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp

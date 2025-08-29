@@ -40,7 +40,7 @@ class Radiotherapy extends Patient
 
 	function sub_admit_radiotherapy($base)/*{{{*/
 	{
-		//$base->db->debug = true;
+	//	if($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		//die();
 		$pid = $this->get_var('pid');
@@ -864,7 +864,7 @@ class Radiotherapy extends Patient
 
 	function sub_act_admit_radiologi($base)/*{{{*/
 	{
-	//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+		//if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 		$pid = $this->get_var('pid');
 		$rsid_arr = $this->get_var('rsid');
 		$tstamp = mktime(date('H'), date('i'), date('s'), $this->get_var('mm'), $this->get_var('dd'), $this->get_var('yy'));
@@ -1193,11 +1193,11 @@ class Radiotherapy extends Patient
 		if ($ok) {
 			$base->db->commitTrans();
 
-				$ppkid = $this->get_var('ppkid');
+		$ppkid = $this->get_var('ppkid');
 				
 		$rs_reg = $base->dbquery("SELECT * 
-									FROM regpatient a 
-									WHERE a.regpid = ".$regpid);
+					FROM regpatient a 
+					WHERE a.regpid = ".$regpid);
 		
 		$pid			= $rs_reg->fields['pid'];
 		$is_inpatient	= $rs_reg->fields['is_inpatient'];
@@ -1329,7 +1329,7 @@ class Radiotherapy extends Patient
 			foreach($ppkid as $row => $ppkidval)
 			{
 			
-				$id_kunjungan = $base->dbgetone('select ppkid from paket_pasien_kunjungan where ppkid = '.$ppkidval);
+				$id_kunjungan = $base->dbgetone('select ppkid from paket_pasien_kunjungan where pid = '.$pid.' AND  ppkid = '.$ppkidval);
 
 				// tarif lanjutan = 0
 				$tarif = 0;

@@ -231,15 +231,23 @@ class cashflow_sentra extends report
 		$rs = $base->dbQuery($sql);
 		$cb_coaid = $rs->getMenu2('coaid', '', false, 0, false, 'id="coaid"');
 
-		$sql = "SELECT a.typename, a.gttid FROM gl_transtype a ORDER BY a.typename";
+		$sql = "SELECT a.typename, a.gttid FROM gl_transtype a WHERE a.gttid <> 51
+                        UNION ALL
+                        SELECT 'Petty Cash - '||a.description AS typename, a.pccid FROM petty_cash_charge a WHERE a.pccid > 0
+                        ORDER BY typename";
 		$rs = $base->dbQuery($sql);
 		$cb_gttid = $rs->getMenu2('gttid', '', false, 0, false, 'id="gttid"');
 
-		$sql = "SELECT b.csmid, b.csmname, c.cshname, d.coacode, d.coaname, e.gttid, e.typename, a.csaid
-			FROM cashflow_sentra_assign a, cashflow_sentra_mapping b, cashflow_sentra_header c, gl_coa d, gl_transtype e
-			WHERE a.csmid = b.csmid AND b.cshid = c.cshid AND a.coaid = d.coaid AND a.gttid = e.gttid
-			ORDER BY a.csaid";
-		$rs = $base->dbQuery($sql);
+		$sql = "SELECT b.csmid, b.csmname, c.cshname, d.coacode, d.coaname, e.gttid, COALESCE(e.typename, 'Petty Cash - '||f.description) AS typename, a.csaid
+                        FROM cashflow_sentra_assign a
+                        INNER JOIN cashflow_sentra_mapping b ON a.csmid = b.csmid
+                        INNER JOIN cashflow_sentra_header c ON b.cshid = c.cshid
+                        INNER JOIN gl_coa d ON a.coaid = d.coaid
+                        LEFT JOIN gl_transtype e ON a.gttid = e.gttid AND a.gttid < 1000000000
+                        LEFT JOIN petty_cash_charge f ON a.gttid = f.pccid AND a.gttid > 1000000000
+                        WHERE 1=1
+                        ORDER BY a.csaid";
+                $rs = $base->dbQuery($sql);	
 
 		$no = 1;
 		if ($rs->EOF) {
@@ -400,17 +408,25 @@ class cashflow_sentra extends report
 			$sql = "SELECT setup_value FROM global_setup WHERE setup_group = 'accounting' AND setup_name = 'cashflow_cash_coacode'";
 			$filter_cash_coa = $base->dbGetOne($sql);
 
-			$sql = "SELECT SUM(COALESCE(b.credit, 0)-COALESCE(b.debet, 0)) AS start_balance
+			if($year <= 2024){
+				$sql = "SELECT SUM(COALESCE(b.debet, 0)) AS start_balance 
+					FROM gl_trans a JOIN gl_transdetail b ON a.gltid = b.gltid
+					WHERE b.coaid IN (6179, 4295, 5188, 5574, 6381, 5186, 5187, 5653, 5628, 5591, 5630, 5629, 5673) AND b.gttid = 24";
+			}else{
+				$sql = "SELECT SUM(COALESCE(b.credit, 0)-COALESCE(b.debet, 0)) AS start_balance
 					FROM gl_trans a
 					JOIN gl_transdetail b ON a.gltid = b.gltid
 					JOIN cashflow_sentra_assign csa ON b.coaid = csa.coaid AND b.gttid = csa.gttid
 					WHERE DATE(a.trans_date) < '{$year}-01-01'";
+			}
+
+
 			$begining_balance = $base->dbGetOne($sql);
 
 			$begBalance = array();
 			$begBalance = array_fill(1, 12, 0);
 
-			$begBalance[1] = ($begining_balance > 0) ? $begining_balance : 0;
+			$begBalance[1] = ($begining_balance) ? $begining_balance : 0;
 
 			$sql = "SELECT a.cshid, a.cshname, b.csmid, b.csmname
 							, COALESCE(SUM(ABS(CASE WHEN d.default_debet IS TRUE THEN f.debet - f.credit ELSE f.credit - f.debet END)), 0) AS amount

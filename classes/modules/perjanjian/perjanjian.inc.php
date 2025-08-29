@@ -2540,7 +2540,7 @@ function _janji_ok($base,&$tpl) {
 
   	function sub_act_janji ($base) /*{{{*/
 	{
-	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	 //	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$d = new DateParse();	
 		$date_birth = $this->get_var('byear')."-".$this->get_var('bmonth')."-".$this->get_var('bdate');
@@ -4044,8 +4044,8 @@ function convert_to_timestamptz($tgl)
 		}
 
 		if ( $ok ) {
-      $ok = $base->dbQuery("DELETE FROM laboratory_order_chem_detail_perj WHERE locid = $plabid_first");
-    }
+      			$ok = $base->dbQuery("DELETE FROM radiologi_order_perj WHERE romid = $plabid_first");
+    		}
 
 		if($ok)
 		{

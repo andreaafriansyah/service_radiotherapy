@@ -536,8 +536,9 @@ class penjamin extends Modules
 			$no = 1;
 			while (!$rss->EOF)
 			{
-				$pdf_href = $this->_get_mou_file($rss->fields['filename']);
-
+				//$pdf_href = $this->_get_mou_file($rss->fields['filename']);
+				$pdf_href = 'pdf/' . $rss->fields['filename'];
+			
 				$tpl->assignDynamic('row', array(
 					'VNO'			=> $no++,
 					'VIFFID'		=> $rss->fields['iffid'],
