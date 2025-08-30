@@ -31506,19 +31506,11 @@ function sub_person_edit_name($base)/*{{{*/
 			// Group Tarif
 			$myfgid = $rs->fields['fgid'] == '' ? 1 : $rs->fields['fgid'];
 
-<<<<<<< HEAD
 			/*$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = $regpid ORDER BY riid DESC LIMIT 1");
 			if($ifirm_cob){
 				$myfgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".$ifirm_cob);
 			}*/
 
-=======
-/*			$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = $regpid ORDER BY riid DESC LIMIT 1");
-			if($ifirm_cob){
-				$myfgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".$ifirm_cob);
-			}
-*/
->>>>>>> sentra_cibinong/master
 			// Start Booked
 			$start_booked = $rs->fields['start_booked'];
 			$reg_date = $rs->fields['reg_date'];
@@ -42373,11 +42365,8 @@ $tpl->assign(array(
 			'VNIK'	=> $rs->fields['nat_id_nr'], // mobile_jknv2_new
 			'VNOHP'      => $rs->fields['mobile_nr1'],
 			'VNOKARTU'  => $rs->fields['nopeg'],
-<<<<<<< HEAD
 			'primary_pid'  => $rs->fields['primary_pid'],
-=======
 			'VEMAIL'  => $rs->fields['email'],
->>>>>>> sentra_cibinong/master
 			'VRM' => $this->get_medical_record_id($mrn),
 		));
 
