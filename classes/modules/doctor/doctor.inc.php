@@ -794,6 +794,7 @@ class Doctor extends Modules
     	$menus = array(
 				$base->getLang('Jadwal Dokter')	=> array('jadwal_dokter.png', array(
 					$base->getLang('Jadwal Dokter Hari Ini')	=> '?mod=doctor_schedule_list_today_kel&' . MYSID,
+					$base->getLang('Setup Ruang') 				=> '?mod=poly_setup_ruang&' . MYSID,
 					$base->getLang('Setup Jadwal') 				=> '?mod=doctor_add_schedule2&' . MYSID,
 					$base->getLang('Cuti Dokter') 				=> '?mod=doctor_unschedule&' . MYSID,
 					$base->getLang('Libur Nasional') 				=> '?mod=add_tanggal_merah&' . MYSID,
@@ -813,6 +814,7 @@ class Doctor extends Modules
     	$menus = array(
 				$base->getLang('Jadwal Dokter')	=> array('jadwal_dokter.png', array(
 					$base->getLang('Jadwal Dokter Hari Ini')	=> '?mod=doctor_schedule_list_today_kel&' . MYSID,
+					$base->getLang('Setup Ruang') 				=> '?mod=poly_setup_ruang&' . MYSID,
 					$base->getLang('Setup Jadwal') 				=> '?mod=doctor_add_schedule2&' . MYSID,
 					$base->getLang('Cuti Dokter') 				=> '?mod=doctor_unschedule&' . MYSID,
 					$base->getLang('Libur Nasional') 				=> '?mod=add_tanggal_merah&' . MYSID,
@@ -1286,6 +1288,7 @@ class Doctor extends Modules
 		$onclick = " onChange=\"window.location.replace('?mod=doctor_add_schedule2_add_nh&rnd={$rnd}&did='+ this.options[this.selectedIndex].value +'&".MYSID."');message('Please Wait...');\"";
 		$rd = $this->_get_data_department($base, 'f', '0', 't');
     $dept = $rd->getMenu2('did',$did,true,0,0," id=\"did\" class=\"textbox\" $onclick");
+	$prid = $this->get_var('prid', null, 'int');
 
     if($did == -1 ){
         $add_did = "";
@@ -1307,6 +1310,14 @@ class Doctor extends Modules
     for($i=0;$i<=24;$i++){
         $jam_sel .= "<option value=\"$i\">$i</option>";
     }
+
+	$sql_ruang = "SELECT CONCAT(a.plname, ' - ', b.prname) as nama, b.prid
+						FROM poly_lantai a
+						INNER JOIN poly_ruang b ON a.plid = b.plid
+						ORDER BY a.plname, b.prname";
+$rs_ruang = $base->dbquery($sql_ruang);
+$cb_ruang = $rs_ruang->getMenu2('prid', $prid, true, 0, true, 'class="textbox" id="prid"');
+
 
 	  $tpl->assign([
 				'TITLE' => $base->getLang('Tambah Jadwal Dokter'),
@@ -1360,6 +1371,7 @@ class Doctor extends Modules
     		'disp_cek_kuota' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pendaftaran_cek_kuota'") == 't' ? '' : 'none',
 				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
 				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
+				'CBRUANG' => $cb_ruang,
     ]);
 
 	  $this->tpl = $tpl;
@@ -1367,8 +1379,7 @@ class Doctor extends Modules
 
   function sub_pop_doctor_schedule($base)/*{{{*/
   {
-
-  	// if ($this->S['userdata']->pid == 1) $base->db->debug=true;
+  	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
   	$tpl = $base->_get_tpl('pop_doctor_schedule.html');
     $d = new dateparse;
     $act = $this->get_var('act', 0);
@@ -1391,6 +1402,7 @@ class Doctor extends Modules
     $persen_today = $max_slot == 0 ? 0 : round(($maks_pasien_kunjungan / $max_slot) * 100,2);
     $persen_janji = $max_slot == 0 ? 0 : round(($maks_pasien_perjanjian / $max_slot) * 100,2);
     $is_vip = $this->get_var('is_vip', $rs->fields['is_vip']);
+	$prid = $this->get_var('prid', null, 'int');
 
     if(!$is_vip) $is_vip = 'f';
 
@@ -1416,6 +1428,9 @@ class Doctor extends Modules
     	}
 
 			$rs_doc = $base->dbQuery("SELECT a.nama, b.kd_dpjp FROM list_dokter a, emp b WHERE a.empid = b.empid AND a.pid = {$rs->fields['pid']} ");
+
+			$rs_prid = $base->dbQuery("SELECT a.plname||' - '||b.prname, b.prid FROM poly_lantai a, poly_ruang b WHERE a.plid = b.plid ORDER BY a.plname||' - '||b.prname");
+			$cb_prid = $rs_prid->getMenu2('prid', $rs->fields['prid'], true, 0, false, 'id="prid"');
     	$tpl->assign(array(
     		'VDSID'			=> $dsid_new,
     		'disp_cek_kuota' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pendaftaran_cek_kuota'") == 't' ? '' : 'none',
@@ -1471,6 +1486,8 @@ class Doctor extends Modules
 				'VKD_DPJP' => $rs_doc->fields['kd_dpjp'],
 				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
 				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
+
+				'CB_PRID' => $cb_prid,
       ));
 			$this->tpl = $tpl;
     }elseif($act == 1) {
@@ -1497,6 +1514,7 @@ class Doctor extends Modules
 			$rec['is_vip']  = $is_vip = $this->get_var('is_vip', 'f');
 			$rec['kuota_jkn']  = $kuota_jkn = $this->get_var('kuota_jkn');
 			$rec['kuota_non_jkn']  = $kuota_non_jkn = $this->get_var('kuota_non_jkn');
+			$rec['prid']  = $prid = $this->get_var('prid', null, 'int');
 
 			$sqc = "
 				SELECT COUNT(dsid) as num_dsid
@@ -1513,6 +1531,20 @@ class Doctor extends Modules
       $num_dsid = $base->dbGetOne($sqc);
       if($num_dsid == 0){
 				$ok = TRUE;
+				
+				// BEGIN HISTORY TRACKING for EDIT - Ambil data LAMA sebelum diupdate
+				$sql_history_select = "SELECT *, NOW() as changed_at, 'EDIT' as action_type, {$this->S['userdata']->pid} as changed_by, modify_time as valid_from, NOW()::date as valid_to FROM doctor_schedule WHERE dsid='$dsid_new'";
+				$rs_history = $base->dbquery($sql_history_select);
+				if (!$rs_history->EOF) {
+					// Insert data lama ke history
+					$sql_history_insert = "INSERT INTO doctor_schedule_history 
+						(dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid)
+						SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid
+						FROM (" . $sql_history_select . ") AS hist_data";
+					$base->dbquery($sql_history_insert);
+				}
+				// END HISTORY TRACKING
+
 
 				$ok = $base->dbQuery("INSERT INTO doctor_schedule_backup
 					SELECT nextval('doctor_schedule_backup_dsbid_seq'), {$this->S['userdata']->pid}, now(), 'edit-jadwal-dokter', *
@@ -1619,6 +1651,20 @@ class Doctor extends Modules
       }else{
 
       	$data_db = $base->dbQuery("SELECT * FROM doctor_schedule WHERE dsid = ".$dsid_new);
+
+		// BEGIN HISTORY TRACKING for DELETE - Ambil data yang akan dihapus
+        $sql_history_select = "SELECT *, NOW() as changed_at, 'DELETE' as action_type, {$this->S['userdata']->pid} as changed_by, modify_time as valid_from, NOW()::date as valid_to FROM doctor_schedule WHERE dsid='$dsid_new'";
+        $rs_history = $base->dbquery($sql_history_select);
+        if (!$rs_history->EOF) {
+                // Insert data yang dihapus ke history
+                $sql_history_insert = "INSERT INTO doctor_schedule_history 
+                    (dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid)
+                    SELECT dsid, pid, did, weekday, start_hour, start_minute, end_hour, end_minute, spare_time, is_vip, valid_from, valid_to, action_type, changed_by, changed_at, kuota_jkn, kuota_non_jkn, prid
+                    FROM (" . $sql_history_select . ") AS hist_data";
+                $base->dbquery($sql_history_insert);
+        }
+        // END HISTORY TRACKING
+
 
 				$ok = $base->dbQuery("INSERT INTO doctor_schedule_backup
 					SELECT nextval('doctor_schedule_backup_dsbid_seq'), {$this->S['userdata']->pid}, now(), 'delete-jadwal-dokter', *
@@ -1907,7 +1953,7 @@ class Doctor extends Modules
 			// * -------- action for submit schedule ----------*//
 	  function sub_doctor_add_act_schedule($base)/*{{{*/
 		{
-			#$base->db->debug	= true;
+			//$base->db->debug	= true;
 			$pid				= $this->P['pid'];
 			$did				= $this->P['did'];
 			$bday				= $this->P['bday'];
@@ -1940,6 +1986,7 @@ class Doctor extends Modules
 					//silent ...
 					return $this->sub_doctor_add_schedule($base);
 				}
+
 				$sql = "DELETE FROM doctor_schedule WHERE dsid='$dsid'";
 				$base->dbquery($sql);
 				return $this->sub_doctor_add_schedule($base);
@@ -1992,7 +2039,8 @@ class Doctor extends Modules
 			//update
 			$base->kcfg['soft_error'] = true;
 			$rs = $base->dbquery($sql);
-			$base->kcfg['soft_error'] = false;		
+			$base->kcfg['soft_error'] = false;	
+			
 
 			 //if error ...
     	if ($rs == FALSE)
@@ -7849,6 +7897,8 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 
 		$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
 		$tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+		$pid = $this->get_var('pid', '', 'int');
+		$did = $this->get_var('did', '', 'int');
 
 		$rs_did = $base->dbQuery("SELECT name_formal, did FROM department ORDER BY name_formal");
 		$cb_did = $rs_did->GetMenu2('did', $did, true, false, 0, 'id="did"');
@@ -7868,7 +7918,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 		if ($did != '') $addSQL .= " AND b.did = {$did}";
 		if ($pid != '') $addSQL .= " AND b.pid = {$pid}";
 
-		$sql = "SELECT a.*, c.name_formal, d.name_real AS doctor,
+		$sql = "SELECT a.*, c.name_formal, d.name_real AS doctor,  e.name_real AS user_input,
 				LPAD(b.start_hour::TEXT, 2, '0')||':'||LPAD(b.start_minute::TEXT, 2, '0')
 				||' - '||
 				LPAD(b.end_hour::TEXT, 2, '0')||':'||LPAD(b.end_minute::TEXT, 2, '0')||' '||
@@ -7877,6 +7927,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 			LEFT JOIN doctor_schedule b ON a.dsid = b.dsid
 			LEFT JOIN department c ON b.did = c.did 
 			LEFT JOIN person d ON b.pid = d.pid
+			LEFT JOIN person e ON a.create_id = e.pid
 			WHERE 1=1 {$addSQL}
 			ORDER BY a.tanggal DESC";
 		$rs = $base->dbQuery($sql);
@@ -7898,6 +7949,7 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 				'VSCHEDULE' => $rs->fields['schedule'],
 				'VKUOTA_JKN' => $rs->fields['kuota_jkn'],
 				'VKUOTA_NON_JKN' => $rs->fields['kuota_non_jkn'],
+				'VUSER_INPUT' => $rs->fields['user_input'],
 			));
 			$tpl->parseConcatDynamic('row');
 			$rs->moveNext();

@@ -707,6 +707,87 @@ class printpopup extends patient
 		$this->tpl = $tpl;
 	}
 
+	function sub_print_label_rdt ($base)
+	{
+		#if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$tpl = $base->_get_tpl('print_label_rad_new.html');
+
+		$dp = new dateparse;
+		$tpl->defineDynamicBlock('row');
+		$regpid = $this->get_var('regpid', 0);
+		$romid = $this->get_var('romid', 0);
+
+		$sql = "SELECT (CASE WHEN d.pid = 0 THEN d.nama_bebas ELSE e.name_real END) AS nama_pasien, e.title,
+					(CASE WHEN d.pid = 0 THEN d.sex_bebas ELSE e.sex END) AS jk,
+					(CASE WHEN d.pid = 0 THEN d.lahir_bebas ELSE e.date_birth END) AS tgl_lahir, d.pid,
+					c.jenis_periksa, a.no_scan, b.tgl_order, f.room_prefix, f.room_nr, d.current_dept_nr,
+					(CASE WHEN d.pid = 0 THEN d.alamat_bebas ELSE e.addr_str1 END) AS alamat, b.perujuk_id,
+					a.tgl_order,(CASE WHEN d.pid =0  THEN DATE_PART('year',AGE(d.lahir_bebas)) ELSE DATE_PART('year',AGE(e.date_birth)) END) as umur
+					,d.ifirm_id,b.rtomid
+          ,a.rtoid,d.kode_reg,d.no_reg
+				FROM radio_therapy_order a
+				INNER JOIN radio_therapy_order_mst b ON b.rtomid = a.rtomid
+				INNER JOIN radio_therapy_setup c ON c.rtsid = a.rtsid
+				INNER JOIN regpatient d ON d.regpid = b.regpid
+				INNER JOIN person e ON e.pid = d.pid
+				LEFT JOIN vhotel_allbed f ON d.current_bed_nr = f.hbid
+				WHERE b.rtomid = ".$romid."
+				ORDER BY b.tgl_order DESC";
+		$rs = $base->dbQuery($sql);
+
+		if ($rs->EOF)
+			$tpl->assign('row', '');
+
+		while (!$rs->EOF) {
+			if ($rs->fields['pid'] == 0)
+				//$nama_pasien = $this->ellipsisText($rs->fields['nama_pasien'], 12).", ".$rs->fields['title'];
+				$nama_pasien = $rs->fields['nama_pasien'].", ".$rs->fields['title'];
+			else
+				//$nama_pasien = $this->ellipsisText($rs->fields['nama_pasien'], 12);
+				$nama_pasien = $rs->fields['nama_pasien'];
+
+			if ($rs->fields['room_prefix'] != '')
+				$nama_ruangan = $rs->fields['room_prefix'].' '.$rs->fields['room_nr'];
+			elseif ($rs->fields['current_dept_nr'] == 18)
+				$nama_ruangan = 'IGD';
+			else
+				$nama_ruangan = 'Poliklinik';
+
+			if ($rs->fields['perujuk_id'] != '')
+				$perujuk = $this->_get_doctor_name($base, $rs->fields['perujuk_id']);
+			else
+				$perujuk = '';
+
+			$tpl->assignDynamic('row', array(
+				'NAMA' 				=> $nama_pasien,
+				'SEX' 				=> strtoupper($rs->fields['jk']),
+				'VTGL_LAHIR' 		=> date('d-m-Y',strtotime($rs->fields['tgl_lahir'])),//,$dp->dbtstamp2string($rs->fields['tgl_lahir']),
+				'VNO_RM' 			=> $this->get_medical_record_id($rs->fields['pid']),
+				'VNO_ORDER'			=> $this->get_admit_key($romid),
+				'VPEMERIKSAAN' 		=> $rs->fields['jenis_periksa'],
+				'VNO_PHOTO' 		=> $rs->fields['no_scan'],
+				'VTGL_REG' 			=> $dp->dbtstamp2string($rs->fields['tgl_order']),
+				'VREGDI' 			=> $nama_ruangan,
+				'VCITY' 			=> $rs->fields['alamat'],
+				'VUMUR'				=> $rs->fields['umur'],
+				'VNOREG'			=> $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
+				'VDOKTER_PENGIRIM'	=> $perujuk,
+				'VTGL_ORDER'		=> date('d-m-Y',strtotime($rs->fields['tgl_order'])),
+				'VIFIRM'			=> ($rs->fields['ifirm_id']!='') ? $base->dbgetone("SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = '".$rs->fields['ifirm_id']."'") : 'Umum',
+#'VNO_FOTO'             => $this->get_admit_key($rs->fields['romid']),
+         'VNO_FOTO' => $rs->fields['rtoid']
+			));
+
+			$tpl->parseConcatDynamic('row');
+			$rs->MoveNext();
+		}
+
+		$this->tpl = $tpl;
+	}
+
+
+
 	function sub_print_label_rad_old($base)
 	{
 		//$base->db->debug=true;
@@ -1162,16 +1243,6 @@ class printpopup extends patient
 
 
 	}
-
-
-
-
-
-
-
-
-
-
 	else
 	{
 		$cek_pasien="SELECT is_inpatient FROM regpatient WHERE regpid='$regpid_5'";
@@ -2307,60 +2378,20 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$file = $rs->fields['pid'].date('_YmdHis').'.pdf';
 			$filename = 'tmp/tracer_pdf/'.$file;
 
-			if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
-				$ok = $pdf->Output($filename, 'F');
-				$tracer_ip_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_ip_medrec'");
-				$tracer_printer_name_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_printer_name_medrec'");
-				$url = "http://$tracer_ip_medrec/TeraPDFPrint/pdfPrint.php";
-				$ch = curl_init();
-				$options = array(
-					// CURLOPT_URL => 'https://jsonplaceholder.typicode.com/todos/1',
-					CURLOPT_URL => $url,
-					CURLOPT_POST => true,
-					CURLOPT_POSTFIELDS => array(
-						'printer_location' => $tracer_printer_name_medrec,
-						'pdf' => curl_file_create($filename, mime_content_type($filename), basename($filename)),
-					),
-					CURLOPT_FOLLOWLOCATION => 1,
-					CURLOPT_HEADER => 0,
-					CURLOPT_RETURNTRANSFER => 1,
-					CURLOPT_CONNECTTIMEOUT => 5, //Limit
-					CURLOPT_TIMEOUT => 5, //Limit
-				);
-				curl_setopt_array($ch, $options);
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $tracer_ip_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_ip_medrec'");
+        $tracer_printer_name_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_printer_name_medrec'");
+        $print_settings = 'paper=A5,1x';
+        if ($tracer_ip_medrec) $success = $this->_send_to_autoprint($base, $pdf, $filename, $tracer_ip_medrec, $tracer_printer_name_medrec, $print_settings);
+        @unlink($filename);
+        if ($this->get_var('close') == 't') {
+          die('<script> window.close(); </script>');
+        }
 
-				$ret = curl_exec($ch);
-				$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-				$err = curl_error($ch);
-				curl_close($ch);
-
-				$ret = json_decode($ret,true);
-				if ($this->S['userdata']->pid == 1 || $this->get_var('debug') == 't') {
-					var_dump($url);
-					var_dump($ret);
-					var_dump($httpCode);
-					var_dump($err);
-				}
-				if ($httpCode != 200 || $ret['error'] == true) {
-					$alert = 'Tracer gagal di Print!';
-					$success = true;
-				} else {
-					$alert = 'Tracer berhasil di Print!';
-					$success = false;
-				}
-
-				@unlink($filename);
-				if ($this->get_var('close') == 't') {
-					die('<script> window.close(); </script>');
-				} else {
-					echo('<script>
-						alert(\''.$alert.'\');
-					</script>');
-				}
-				return $success;
-			} else {
-				$ok = $pdf->Output($file, 'I');
-			}
+        return $success;
+      } else {
+        $ok = $pdf->Output($file, 'I');
+      }
 
 		}
 
@@ -2482,7 +2513,8 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
     }
 
     function sub_label_rm_pdf_2($base)
-		{
+    {
+	    	
 			$pid = $this->get_var('pid');
 			$regpid = $this->get_var('regpid');
 			$rs = $base->dbQuery("SELECT a.pid, a.no_reg, a.kode_reg, a.reg_date, b.name_real, b.title, b.date_birth,
@@ -2536,8 +2568,25 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Cell(25, 1, '');
 			$pdf->Cell(25, 1, date('d M Y H:i', strtotime($rs->fields['reg_date'])));
 
-			$pdf->Output();
-			ob_end_flush();
+      $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+      $filename = 'tmp/tracer_pdf/'.$file;
+	
+      $target_ip = $this->get_var('ip_apm');
+       //if($target_ip == '10.4.15.168')
+         //     $target_ip = '10.4.15.100';
+
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+	    
+	$target_printer = $base->kcfg[$target_ip]['label'];
+	$print_settings = 'landscape,5x';
+
+	if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+        @unlink($filename);
+        die();
+      } else {
+        $ok = $pdf->Output($file, 'I');
+        exit;
+      }
     }
 
     function sub_label_rm_pdf_3($base)
@@ -2819,31 +2868,27 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 			$pdf->Cell($label_width, 1, "Cara Bayar");
 			$pdf->Cell(0, 1, ": {$rs->fields['ifirm_name']}");
 
-			$pdf->ln($space);
-			$pdf->SetFont($font_family, 'B', $font_size);
-			$pdf->Cell(0, 1, "Last Visite");
-			$pdf->SetFont($font_family, '', $font_size);
+      $pdf->ln($space);
+      $pdf->Code128($pdf->GetX() + 8, $pdf->GetY(), $rs->fields['norm'], 48, 12);
 
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Outpatient,Inpatient");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_dept']}");
+      $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+      $filename = 'tmp/tracer_pdf/'.$file;
 
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Doctor");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_doc']}");
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $tracer_ip_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_ip_medrec'");
+        $tracer_printer_name_medrec = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'tracer_printer_name_medrec_v2'");
+        $print_settings = '1x,noscale';
+        if ($tracer_ip_medrec) $success = $this->_send_to_autoprint($base, $pdf, $filename, $tracer_ip_medrec, $tracer_printer_name_medrec, $print_settings);
+        if ($tracer_ip_medrec) $success = $this->_send_to_autoprint($base, $pdf, $filename, $tracer_ip_medrec, $tracer_printer_name_medrec, $print_settings);
+        @unlink($filename);
+        if ($this->get_var('close') == 't') {
+          die('<script> window.close(); </script>');
+        }
 
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Date & Time");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_visite']}");
-
-			$pdf->ln($space);
-			$pdf->Cell($label_width, 1, "Register Number");
-			$pdf->Cell(0, 1, ": {$rs->fields['last_reg']}");
-
-			$file = $rs->fields['pid'].date('_YmdHis').'.pdf';
-			$filename = 'tmp/tracer_pdf/'.$file;
-
-			$ok = $pdf->Output($file, 'I');
+        return $success;
+      } else {
+        $ok = $pdf->Output($file, 'I');
+      }
 
 		} /*}}}*/
 
@@ -2913,6 +2958,11 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       $dir = $base->kcfg['basedir'];
       $regpid = $this->get_var('regpid');
       $pid = $this->get_var('pid');
+      $target_ip = $this->get_var('ip_apm');
+	
+      if($target_ip)
+      	$this->sub_print_gabung($base); 
+	
       $curls = curl_init();
       $file = $pid.date('_YmdHis').str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT).'.pdf';
       $filename = "tmp/autoprint/".$file;
@@ -2937,12 +2987,13 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
       $result = curl_exec($curls);
       curl_close($curls);
 
-      $target_ip = $this->get_var('ip_apm');
+      
       // if ($this->S['userdata']->pid == 1) $target_ip = '10.2.15.12';
       if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
-        $target_printer = $base->kcfg[$target_ip]['sep'];
-        $print_settings = 'potrait,3x';
-        if ($target_printer) $ok = $this->_send_to_autoprint($base, NULL, $filename, $target_ip, $target_printer, $print_settings);
+        $target_printer = $base->kcfg[$target_ip]['sep']; 
+        $print_settings = 'potrait,1x';
+        
+	if ($target_printer) $ok = $this->_send_to_autoprint($base, NULL, $filename, $target_ip, $target_printer, $print_settings);
         die();
       } else if ($this->get_var('debug') == 't') {
         die(var_dump($dir, $filename, $dir.$filename));
@@ -2951,6 +3002,54 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 
       exit;
     } /*}}}*/
+
+    function sub_convert_single_antrian_topdf($base) /*{{{*/
+    { 
+      $dir = $base->kcfg['basedir'];
+      $regpid = $this->get_var('regpid');
+      $pid = $this->get_var('pid');
+      $curls = curl_init();
+      $file = $pid.date('_YmdHis').str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT).'.pdf';
+      $filename = "tmp/autoprint/".$file;
+      $host = $_SERVER['SERVER_ADDR'];
+      $data_pdf = array(
+          'files'     => array(
+            'xsep' => array(
+              'type' => 'html',
+              'url' => "http://".$host."/cetak.php?mod=patient_printpopup_noauth&cmd=print_single_antrian&regpid=$regpid&print=yes&from=kiosk&is_merge=t",
+            ),
+          ),
+          'filename'  => $dir.$filename,
+      );
+
+      $old_data_pdf = $data_pdf;
+      $data_pdf = stripcslashes(json_encode($data_pdf));
+
+      curl_setopt($curls,CURLOPT_CUSTOMREQUEST,"POST");
+      curl_setopt($curls,CURLOPT_RETURNTRANSFER,true);
+      curl_setopt($curls,CURLOPT_POSTFIELDS,$data_pdf);
+      curl_setopt($curls,CURLOPT_HTTPHEADER,array('Content-Type:application/json'));
+      curl_setopt($curls,CURLOPT_URL,"http://localhost:8302");
+      $result = curl_exec($curls);
+      curl_close($curls);
+
+      $target_ip = $this->get_var('ip_apm');
+      // $target_ip = '10.5.9.251';
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $target_printer = $base->kcfg[$target_ip]['sep'];
+	
+	$print_settings = 'potrait,1x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, NULL, $filename, $target_ip, $target_printer, $print_settings);
+
+	die();
+      } else if ($this->get_var('debug') == 't') {
+        die(var_dump($dir, $filename, $dir.$filename));
+      }
+      @unlink($filename);
+
+      exit; 
+    } /*}}}*/
+
 
     function _send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings = '') /*{{{*/
     {
@@ -2981,19 +3080,410 @@ function post_string_resep_ri($base,$html,$pid=0)/*{{{*/
 
       $ret = json_decode($ret,true);
       if ($this->S['userdata']->pid == 1 || $this->get_var('debug') == 't') {
-        var_dump($ch);
-        myprint_r($options);
-        var_dump($url);
+        
         var_dump($ret);
         var_dump($httpCode);
         var_dump($err);
-        // if ($this->S['userdata']->pid == 1) die('DEBUG');
+        //if ($this->S['userdata']->pid == 1) die('DEBUG');
       }
 
       $success = ($httpCode != 200 || $ret['error'] == true);
       return $success;
     } /*}}}*/
- 
+
+     function sub_convert_single_antrian($base){
+	    $regpid = $this->get_var('regpid', $_REQUEST['regpid']);
+
+	    $sql = "SELECT a.single_antrian, a.pid, format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
+	                    COALESCE(b.title, a.title_bebas) AS title_pasien,
+	                    COALESCE(b.name_real, a.nama_bebas) AS nama_pasien, c.name_formal,
+	                    get_name(a.doctor_id) AS nama_dokter, get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'YYYY-MM-DD') AS reg_date,
+	                    COALESCE(' '||LPAD(e.start_hour::varchar, 2, '0')||':'||LPAD(e.start_minute::varchar, 2, '0'), '') AS time_txt,
+	                    (CASE WHEN d.peid IS NOT NULL THEN 'PERJANJIAN' ELSE 'WALK-IN' END) AS asal_booking
+	            FROM regpatient a
+	            LEFT JOIN person b ON a.pid = b.pid AND b.pid <> 0
+	            INNER JOIN department c ON a.current_dept_nr = c.did
+	            LEFT JOIN perjanjian_for_backup d ON a.regpid = d.regpid
+	            LEFT JOIN doctor_schedule e ON a.dsid = e.dsid
+	            WHERE a.regpid = ?";
+	    $rs = $base->db->Execute($sql, array($regpid));
+
+	    ob_start();
+	    require('code128.php');
+	    $pdf=new PDF_Code128('P', 'mm', array(148, 210));
+	    $pdf->AddPage();
+	    $pdf->SetLeftMargin(0);
+	    $pdf->SetTopMargin(0);
+	    $pdf->SetAutoPageBreak(false);
+
+	    $pdf->AddFont('TwCenMT','','TwCenMT.php');
+	    $pdf->AddFont('TwCenMT','B','TwCenMTBold.php');
+	    $pdf->AddFont('TwCenMT','I','TwCenMTItalic.php');
+
+	    $space = 8;
+	    $print_width = 148;
+	    $print_height = 210;
+	    $font_family = 'TwCenMT';
+	    $font_size = 18;
+	    $pdf->SetFont($font_family, '', $font_size);
+	    $pdf->SetXY(0, $space + 4);
+
+	    $pdf->ln($space);
+	    $pdf->Cell($print_width, 0, $rs->fields['asal_booking'], '', 1, 'C');
+
+	    $pdf->ln($space + 14);
+	    $pdf->SetFont($font_family, '', $font_size + 48);
+	    $pdf->Cell($print_width, 0, $rs->fields['single_antrian'], '', 1, 'C');
+
+	    $pdf->ln($space);
+	    $qr_size = 75;
+	    $pdf->Image(
+	        "{$base->kcfg['url']}/qrcode.php?data={$rs->fields['single_antrian']}",
+	        $pdf->GetX() + (($print_width - $qr_size) / 2),
+	        $pdf->GetY() + 2,
+	        $qr_size,
+	        $qr_size,
+	        "png"
+	    );
+
+	    $pdf->ln($space + $qr_size);
+	    $pdf->SetFont($font_family, '', $font_size);
+	    $pdf->Cell($print_width, 0, $rs->fields['norm'], '', 1, 'C');
+
+	    $pdf->ln($space);
+	    $pdf->Cell($print_width, 0, $rs->fields['nama_pasien'].', '.$rs->fields['title_pasien'], '', 1, 'C');
+
+	    $pdf->ln($space);
+	    $pdf->Cell($print_width, 0, $rs->fields['no_reg'], '', 1, 'C');
+
+	    $pdf->ln($space);
+	    $pdf->Cell($print_width, 0, $rs->fields['name_formal'], '', 1, 'C');
+
+	    $pdf->ln($space);
+	    $pdf->Cell($print_width, 0, $rs->fields['nama_dokter'], '', 1, 'C');
+
+	    $tz = date_default_timezone_get() == 'Asia/Jakarta' ? 'WIB' : 'WITA';
+	    $pdf->ln($space);
+	    $pdf->Cell($print_width, 0, date('d F Y H:i ', strtotime($rs->fields['reg_date'].' '.$rs->fields['time_txt'])).$tz, '', 1, 'C');
+
+	    $pdf->ln($space);
+	    $pdf->Cell($print_width, 0, 'Silahkan Menunggu Panggilan', '', 1, 'C');
+
+	    $file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+      	    $filename = 'tmp/tracer_pdf/'.$file;
+
+      $target_ip = $this->get_var('ip_apm');
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $target_printer = $base->kcfg[$target_ip]['sep'];
+        $print_settings = 'landscape,1x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, $pdf, $filename, $target_ip, $target_printer, $print_settings);
+        @unlink($filename);
+        die();
+      } else {
+        $ok = $pdf->Output($file, 'I');
+        exit;
+      }
+	}
+
+    function sub_convert_antrian_topdf($base) /*{{{*/
+    {
+      $dir = $base->kcfg['basedir'];
+      $regpid = $this->get_var('regpid');
+      $pid = $this->get_var('pid');
+      $curls = curl_init();
+      $file = $pid.date('_YmdHis').str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT).'.pdf';
+      $filename = "tmp/autoprint/".$file;
+      $data_pdf = array(
+          'files'     => array(
+            'xsep' => array(
+              'type' => 'html',
+              'url' => "http://localhost/cetak.php?mod=patient_no_auth&cmd=print_antrian&regpid=$regpid&ext=t&from=kiosk",
+            ),
+          ),
+          'filename'  => $dir.$filename,
+      );
+
+      $old_data_pdf = $data_pdf;
+      $data_pdf = stripcslashes(json_encode($data_pdf));
+
+      curl_setopt($curls,CURLOPT_CUSTOMREQUEST,"POST");
+      curl_setopt($curls,CURLOPT_RETURNTRANSFER,true);
+      curl_setopt($curls,CURLOPT_POSTFIELDS,$data_pdf);
+      curl_setopt($curls,CURLOPT_HTTPHEADER,array('Content-Type:application/json'));
+      curl_setopt($curls,CURLOPT_URL,"http://localhost:8302");
+      $result = curl_exec($curls);
+      curl_close($curls);
+
+      $target_ip = $this->get_var('ip_apm');
+      // $target_ip = '10.5.9.251';
+      if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+        $target_printer = $base->kcfg[$target_ip]['sep'];
+        $print_settings = 'potrait,1x';
+        if ($target_printer) $ok = $this->_send_to_autoprint($base, NULL, $filename, $target_ip, $target_printer, $print_settings);
+        die();
+      } else if ($this->get_var('debug') == 't') {
+        die(var_dump($dir, $filename, $dir.$filename));
+      }
+      @unlink($filename);
+
+      exit;
+    } /*}}}*/
+
+    	function sub_print_gabung($base)
+        {
+            $dir = $base->kcfg['basedir'];
+            $regpid = $this->get_var('regpid');
+            $pid = $this->get_var('pid');
+            $target_ip = $this->get_var('ip_apm');
+	     
+	   // Nama file output (PDF tunggal)
+            $file = $pid . date('_YmdHis') . str_pad(rand(1, 999), 3, '0', STR_PAD_LEFT) . '.pdf';
+            $filename = 'tmp/autoprint/' . $file;
+	
+	    $combo_url = "http://localhost/cetak.php?mod=patient_printpopup_noauth&cmd=print_combo&regpid={$regpid}&pid={$pid}&from=kiosk"; 
+
+            // Payload ke service Python (mencoba gabung langsung tanpa mengubah HTML/PDF existing)
+            $payload = [
+                'files' => [
+                	// SEP diasumsikan masih HTML (pakai endpoint lama), atau bisa langsung PDF jika sudah ada
+			'combo' => [ 'type' => 'html', 'url' => $combo_url ]
+		],
+                'filename' => $dir . $filename,
+	    ];
+
+            $json = stripcslashes(json_encode($payload)); 
+
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $json);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type:application/json']);
+            curl_setopt($ch, CURLOPT_URL, 'http://localhost:8302');
+            $result = curl_exec($ch);
+	    
+	    curl_close($ch); 
+
+                // Kirim ke printer atau tampilkan ke browser sesuai flag
+            if ($this->get_var('send_tracer', $_REQUEST['send_tracer']) == 't') {
+                $target_printer = $base->kcfg[$target_ip]['sep']; // pakai mapping yang sama
+                $print_settings = 'landscape,1x'; // sesuaikan default
+		 if ($target_printer) {
+	                $ok = $this->_send_to_autoprint($base, /*$pdf*/ NULL, $filename, $target_ip, $target_printer, $print_settings);
+                }
+		
+		@unlink($dir . $filename);
+		$this->sub_label_rm_pdf_2($base);
+		//die();	
+            } else if ($this->get_var('debug') == 't') {
+                die(var_dump($dir, $filename, $dir . $filename, $result));
+            } else {
+                // Arahkan browser untuk mengunduh/menampilkan PDF yang sudah dibuat service Python
+                // Jika web server menyajikan folder tmp/, Anda bisa redirect:
+                header('Location: /' . $filename);
+                exit;
+            }
+        }
+	
+    	function sub_print_combo($base)
+	{
+$regpid = $this->get_var('regpid');
+$pid = $this->get_var('pid');
+
+
+// === Ambil HTML SEP dari endpoint lama (sudah ada di proyek)
+// Ganti URL di bawah sesuai yang dipakai sebelumnya (lihat cetak_label.php lama, kunci 'xsep').
+$sep_url = "http://localhost/cetak.php?mod=vclaim_no_auth&cmd=print_bpjs&regpid={$regpid}&print=yes&from=kiosk&is_merge=t";
+$sep_html = @file_get_contents($sep_url);
+
+
+// === Ambil HTML TRACER/LABEL
+// Jika sebelumnya label/tracer hanya TCPDF, sediakan endpoint HTML minimal.
+// Misal sudah ada: mod=mr_tracer, cmd=print_label_html (silakan sesuaikan)
+$trc_url = "http://localhost/cetak.php?mod=patient_printpopup_noauth&cmd=print_single_antrian_html&regpid={$regpid}&pid={$pid}&from=kiosk&is_merge=t";
+$trc_html = @file_get_contents($trc_url);
+
+
+// Fallback jika $trc_html kosong — tampilkan placeholder tipis agar tidak blank
+if (!$trc_html) {
+$trc_html = '<div class="placeholder">TRACER/LABEL belum tersedia sebagai HTML — silakan buat endpoint HTML untuk hasil optimal.</div>';
+}
+
+
+// === Compose satu halaman HTML dengan CSS agar pas 1 kertas (mis. A5 landscape)
+// Catatan: service Python biasanya ignore CSS non-standar, gunakan CSS dasar & ukuran mm/px.
+$html = "<!DOCTYPE html>
+<html>
+<head>
+<meta charset='utf-8'>
+<style>
+@page { size: A5 landscape; margin: 8mm; }
+body { font-family: Arial, Helvetica, sans-serif; margin:0; padding:0; }
+.wrap { display:flex; flex-direction:column; min-height:100vh; }
+.row { width:100%; box-sizing:border-box; }
+
+/* Bagian atas (SEP 60%) */
+.sep {
+  flex: 0 0 60%;           /* tinggi tetap 60% */
+  padding:4mm 2mm 2mm;
+  border-bottom:1px dashed #000;
+  overflow:hidden;         /* biar konten lebih dari 60% tidak meluber */
+}
+
+/* Bagian tracer di bawah (40%) */
+.tracer-wrap {
+  flex: 0 0 40%;           /* tinggi tetap 40% */
+  display:flex;
+  justify-content:center;  /* center horizontal */
+  align-items:center;      /* center vertical */
+}
+.tracer {
+  text-align:center;
+  padding:4mm 2mm;
+}
+</style>
+</head>
+<body>
+<div class='wrap'>
+  <div class='row sep'>" . $sep_html . "</div>
+  <div class='tracer-wrap'>
+    <div class='row tracer'>" . $trc_html . "</div>
+  </div>
+</div>
+</body>
+</html>";	
+
+
+// Keluarkan HTML langsung (biar bisa diakses via URL print_combo)
+header('Content-Type: text/html; charset=utf-8');
+echo $html;
+exit;
+}
+
+
+		function sub_print_single_antrian ($base) /*{{{*/
+		{
+			$regpid = $this->get_var('regpid', $_REQUEST['regpid']);
+
+			$sql = "SELECT a.single_antrian, a.pid, format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
+					COALESCE(b.title, a.title_bebas) AS title_pasien,
+					COALESCE(b.name_real, a.nama_bebas) AS nama_pasien, c.name_formal,
+					get_name(a.doctor_id) AS nama_dokter, get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'YYYY-MM-DD') AS reg_date,
+					COALESCE(' '||LPAD(e.start_hour::varchar, 2, '0')||':'||LPAD(e.start_minute::varchar, 2, '0'), '') AS time_txt,
+					(CASE WHEN d.peid IS NOT NULL THEN 'PERJANJIAN' ELSE 'WALK-IN' END) AS asal_booking
+				FROM regpatient a
+				LEFT JOIN person b ON a.pid = b.pid AND b.pid <> 0
+				INNER JOIN department c ON a.current_dept_nr = c.did
+				LEFT JOIN perjanjian_for_backup d ON a.regpid = d.regpid
+				LEFT JOIN doctor_schedule e ON a.dsid = e.dsid
+				WHERE a.regpid = ?";
+			$rs = $base->db->Execute($sql, array($regpid));
+
+			ob_start();
+			require('code128.php');
+		//	$pdf=new PDF_Code128('P', 'mm', array(148, 210));
+			$pdf = new PDF_Code128('L', 'mm', 'A5');
+			$pdf->AddPage();
+			$pdf->SetLeftMargin(0);
+			$pdf->SetTopMargin(0);
+		//	$pdf->SetMargins(10, 10); 
+			$pdf->SetAutoPageBreak(false);
+
+			$pdf->AddFont('TwCenMT','','TwCenMT.php');
+			$pdf->AddFont('TwCenMT','B','TwCenMTBold.php');
+			$pdf->AddFont('TwCenMT','I','TwCenMTItalic.php');
+
+			$space = 5;
+			$print_width = 210;
+			$print_height = 148;
+			$font_family = 'TwCenMT';
+			$font_size = 15;
+			$pdf->SetFont($font_family, '', $font_size);
+			$pdf->SetXY(0, $space + 4);
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['asal_booking'], '', 1, 'C');
+
+			$pdf->ln($space + 10);
+			$pdf->SetFont($font_family, '', $font_size + 40);
+			$pdf->Cell($print_width, 0, $rs->fields['single_antrian'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$qr_size = 70;
+			$pdf->Image(
+				"{$base->kcfg['url']}/qrcode.php?data={$rs->fields['single_antrian']}",
+				$pdf->GetX() + (($print_width - $qr_size) / 2),
+				$pdf->GetY() + 2,
+				$qr_size,
+				$qr_size,
+				"png"
+			);
+
+			$pdf->ln($space + $qr_size);
+			$pdf->SetFont($font_family, '', $font_size);
+			$pdf->Cell($print_width, 0, $rs->fields['norm'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['nama_pasien'].', '.$rs->fields['title_pasien'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['no_reg'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['name_formal'], '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, $rs->fields['nama_dokter'], '', 1, 'C');
+
+			$tz = date_default_timezone_get() == 'Asia/Jakarta' ? 'WIB' : 'WITA';
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, date('d F Y H:i ', strtotime($rs->fields['reg_date'].' '.$rs->fields['time_txt'])).$tz, '', 1, 'C');
+
+			$pdf->ln($space);
+			$pdf->Cell($print_width, 0, 'Silahkan Menunggu Panggilan', '', 1, 'C');
+
+			$file = $rs->fields['pid'].date('_YmdHis').'.pdf';
+			$filename = 'tmp/tracer_pdf/'.$file;
+	
+			$ok = $pdf->Output($file, 'I');
+		} /*}}}*/
+
+
+		function sub_print_single_antrian_html($base) {
+    			$regpid = $this->get_var('regpid', $_REQUEST['regpid']);
+		
+			 $tpl = $base->_get_tpl('single_antrian.html');
+
+    $sql = "SELECT a.single_antrian, a.pid, format_rm(b.pid) AS norm, a.kode_reg||'#'||a.no_reg AS no_reg,
+                   COALESCE(b.title, a.title_bebas) AS title_pasien,
+                   COALESCE(b.name_real, a.nama_bebas) AS nama_pasien, c.name_formal,
+                   get_name(a.doctor_id) AS nama_dokter, to_char(a.reg_date, 'YYYY-MM-DD') AS reg_date,
+                   COALESCE(' '||LPAD(e.start_hour::varchar, 2, '0')||':'||LPAD(e.start_minute::varchar, 2, '0'), '') AS time_txt,
+                   (CASE WHEN d.peid IS NOT NULL THEN 'PERJANJIAN' ELSE 'WALK-IN' END) AS asal_booking
+            FROM regpatient a
+            LEFT JOIN person b ON a.pid = b.pid AND b.pid <> 0
+            INNER JOIN department c ON a.current_dept_nr = c.did
+            LEFT JOIN perjanjian_for_backup d ON a.regpid = d.regpid
+            LEFT JOIN doctor_schedule e ON a.dsid = e.dsid
+            WHERE a.regpid = ?";
+    $rs = $base->db->Execute($sql, array($regpid));
+
+	$qr_src = "{$base->kcfg['url']}/qrcode.php?data=" . $rs->fields['single_antrian'];
+
+	$tpl->assign(array(
+		'VNAMA_PASIEN'          => $rs->fields['nama_pasien'],
+		'NO_ANTRIAN'   		=> $rs->fields['single_antrian'],
+                'VNO_RM'                => $rs->fields['norm'],
+                'VNO_REGIS'             => $rs->fields['no_reg'],
+                'VPOLI'                 => $rs->fields['name_formal'],
+		'VDPJP'			=> $rs->fields['nama_dokter'],
+		'VTGL'			=> $rs->fields['reg_date'] . $rs->fields['time_txt'],
+		'QR'			=> $qr_src
+        ));
+
+
+			$this->tpl = $tpl;
+}
+
 }
 
 

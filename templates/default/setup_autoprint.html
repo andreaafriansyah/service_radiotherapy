@@ -1,0 +1,129 @@
+<!-- START setup_autoprint.html -->
+<script>
+	function addHeaderHandler() {
+		let id = $('#list-setup > tbody > tr').length;
+		let html = $('#header-template').html();
+		html = html.replaceAll('{id}', id);
+		$('#list-setup > tbody').append(html);
+		$('.add-data').off('click').on('click', addDataHandler);
+	}
+
+	function addDataHandler() {
+		let id = $(this).data('id');
+		let index = $('#data-'+id+' > tbody > tr').length;
+		let html = $('#data-template').html();
+		html = html.replaceAll('{id}', id);
+		html = html.replaceAll('{index}', index);
+		$('#data-'+id+' > tbody').append(html);
+	}
+
+	$(document).ready(function () {
+		$('#add-header').on('click', addHeaderHandler);
+
+		let setup = JSON.parse('{setup}');
+		console.log({ setup });
+		Object.keys(setup).forEach(function (idx, i) {
+			$('#add-header').click();
+			$('#config-'+i+'-id').val(idx);
+			Object.keys(setup[idx]).forEach(function (key, j) {
+				$('#add-data-'+i).click();
+				console.log({ idx, key });
+				$('#key-'+i+'-'+j).val(key);
+				$('#value-'+i+'-'+j).val(setup[idx][key]);
+			});
+		});
+	});
+</script>
+
+<style>
+	table.typ1 tbody tr th {
+		font-size: 10px;
+	}
+	input[type="text"] {
+		color: #000 !important;
+	}
+</style>
+
+<div class="general-container">
+	<form method="post" id="frm" name="frm" action="?mod=masterdata_config_setup&cmd=act_setup_autoprint" class="forms">
+		<header>{{Setup TeraPythonPrint}}</header>
+
+		<table width="100%" id="list-setup" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="20%">Header</th>
+					<th width="70%">
+						Data
+					</th>
+					<th width="10%" style="text-align: center;">
+						<button type="button" class="btn btn-small btn-default" id="add-header" title="Buat Header Baru">
+							<i class="fas fa-plus"></i>
+						</button>
+					</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+		<div class="padding-10 form-bg">
+			<div id="config-1" class="config-header">
+				<div id="config-1-1" class="config-values">
+				</div>
+			</div>
+		</div>
+		<footer>
+			<input class="btn btn-primary" type="submit" name="Submit" value="Simpan"  />
+		</footer>
+	</form>
+</div>
+
+<template id="header-template">
+	<tr>
+		<td>
+			<fieldset>
+				<div>
+					<input type="text" name="config[{id}][id]" id="config-{id}-id" value="" required>
+				</div>
+			</fieldset>
+		</td>
+		<td colspan="2">
+			<div class="listing">
+				<table width="100%" id="data-{id}" class="typ1 strp">
+					<thead>
+						<tr>
+							<th width="50%">Key</th>
+							<th width="40%">Values</th>
+							<th width="10%" style="text-align: center;">
+								<button type="button" class="btn btn-small btn-default add-data" id="add-data-{id}" data-id="{id}">
+									<i class="fas fa-plus"></i>
+								</button>
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+					</tbody>
+				</table>
+			</div>
+		</td>
+	</tr>
+</template>
+
+<template id="data-template">
+	<tr>
+		<td>
+			<fieldset>
+				<div>
+					<input type="text" name="config[{id}][data][{index}][key]" id="key-{id}-{index}" value="" required>
+				</div>
+			</fieldset>
+		</td>
+		<td colspan="2">
+			<fieldset>
+				<div>
+					<input type="text" name="config[{id}][data][{index}][value]" id="value-{id}-{index}" value="" required>
+				</div>
+			</fieldset>
+		</td>
+	</tr>
+</template>
+<!-- END setup_autoprint.html -->

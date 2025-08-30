@@ -45,6 +45,7 @@ form fieldset div span{
     </table>
     <input type="button" class="btn btn-primary" value="Views" onclick="show_data();">
     <input type="button" class="btn btn-primary" value="XLS" onclick="show_data('yes');">
+    <input type="button" class="btn btn-primary" value="XLS Detail" onclick="show_data('detail');">
   </div>
   </form>
   <!-- END DYNAMIC BLOCK: search -->
@@ -75,6 +76,18 @@ function show_data(myxls){
         document.getElementById('xls').value = 'yes';
         $('#myform').attr('action','?mod=accounting_report_noheader&cmd=utang_dokter_belum_proses');
    }
+	 else if(myxls == 'detail'){
+	 			let url = 'index.php?mod=accounting_report_noheader&cmd=utang_dokter_belum_diproses_detail&is_excel=t&tgl1=' 
+              + tgl1.value + '&doc_id=' + pid_dokter.value;
+
+		    let width = 800;
+    		let height = 600;
+
+    		let left = (screen.width - width) / 2;
+		    let top = (screen.height - height) / 2;
+
+    		window.open(url, '_blank', `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`);
+	 }
    else
    {
         document.getElementById('xls').value = '';

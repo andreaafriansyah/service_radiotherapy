@@ -251,6 +251,7 @@ body {
       right:5mm;
       display:block;
     }
+		.no-print { display: none; }
     }
 
 </style>
@@ -833,7 +834,7 @@ a.badge:hover {
                 <!-- BEGIN DYNAMIC BLOCK: row_bayar -->
                 <!-- <tr style="display: {DISP2}"> -->
                 <tr>
-                    <td width="15%" class="label">{VTGL_BAYAR}</td>
+                    <td width="15%" class="label"> <span class="no-print">{VTGL_BAYAR}</span> </td>
                     <td width="70%" colspan="{COLSPAN_KWT}" align="right">{VCARA_BAYAR}</td>
                     <td align="right">{VNILAI_BAYAR}</td>
                 </tr>
@@ -901,7 +902,7 @@ a.badge:hover {
 												<br>
                         KASIR
 												<br>
-												{{Tanggal}} : {VNOW}
+												<label class="no-print">{{Tanggal}} : {VNOW}</label>
                     </td>
                 </tr>
             </tbody>

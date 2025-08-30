@@ -34,7 +34,8 @@
   	}
 
     function sub_apiGetTplPrint($base) {
-      $filename = $this->get_var('filename');
+      
+	    $filename = $this->get_var('filename');
 
       $tpl      = $base->_get_tpl('/modules/patient/print/'.$filename.'.html');
 
@@ -48,7 +49,7 @@
 
         $data_pasien = $base->dbQuery("SELECT *, to_char(date_birth, 'DD Mon YYYY') AS date_birth, AGE(date_birth) AS umur FROM person WHERE pid = {$pid}");
 
-        $tpl->assign(array(
+        $tpl->assign(array( 
           'start_date' => $start_date,
           'end_date' => $end_date,
           'regpid' => $regpid,
@@ -66,7 +67,7 @@
 
   	function sub_apiGetTpl($base)
   	{
-      // $base->db->debug = true;
+       		//if($this->S['userdata']->pid == 1)$base->db->debug = true;
 
       $filename = $this->get_var('filename');
       $from     = $this->get_var('from','soap');
@@ -93,7 +94,7 @@
       $is_gabung = $this->get_var('is_gabung');
 
       $is_query_doctor = true;
-      $arr_data_doctor = $arr_data_doctor_lab = $arr_data_doctor_rad = $arr_data_doctor_rehab = $arr_data_doctor_rehab_id = $arr_data_doctor_anas = array();
+      $arr_data_doctor = $arr_data_doctor_lab = $arr_data_doctor_rad = $arr_data_doctor_rehab = $arr_data_doctor_rehab_id = $arr_data_doctor_anas = $arr_data_doctor_rdt = array();
       $use_data_configs = true;
       $use_data_nurse = true;
 
@@ -131,16 +132,16 @@
       // paket pasien
       if($filename=='patient_order_form')
       {
-        $tpl->defineDynamicBlock(array('dyn_paket_procedure','dyn_paket_alat','dyn_paket_lab','dyn_paket_rad','dyn_paket_hemo'));
+        $tpl->defineDynamicBlock(array('dyn_paket_procedure','dyn_paket_alat','dyn_paket_lab','dyn_paket_rad','dyn_paket_hemo', 'dyn_paket_rdt' ));
       }
       elseif($filename=='patient_order_ot_labor_form')
       {
-        $tpl->defineDynamicBlock(array('dyn_paket_ok','dyn_paket_vk'));        
+        $tpl->defineDynamicBlock(array('dyn_paket_ok','dyn_paket_vk', 'dyn_paket_rdt'));        
       }
 
       $sql_paket = "SELECT b.paket_nama, a.ppid
                     FROM paket_pasien a
-                          JOIN paket_rawat b ON a.prid = b.prid
+                          JOIN paket_rawat b ON a.prid = b.prid AND b.is_paket_radiotherapy != 't'
                     WHERE a.regpid = ".$regpid."
                     ORDER BY a.ppid";
       $rs_paket = $base->dbquery($sql_paket);
@@ -157,6 +158,27 @@
           'dyn_paket_ok'        => '',
           'dyn_paket_vk'        => '',
         ));
+
+          $sql = "SELECT 	a.paket_nama,a.prid
+				          FROM paket_rawat a 
+					  WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+						AND a.is_paket_radiotherapy = 't'
+				          ORDER BY a.prid";
+		      $rs_pkt = $base->dbQuery($sql);
+		      $dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');
+		
+             $sql = "SELECT a.class_name,a.hcid
+				  FROM hotel_class a
+				  WHERE a.hcid = 0
+				  ORDER BY a.urutan";
+		      $rs_cls = $base->dbQuery($sql);
+		      $dropd_cls = $rs_cls->GetMenu2('add_hcid',$def_hcid,false,false,0, 'class="texbox hidden" id=add_hcid');
+		    
+		      $tpl->assign(array(			      
+			      'DROPD_PAKET'		=> $dropd_pkt,			
+            'HIDE_ADA_PAKET'	=> 'display:none;',
+             'DROPD_KELAS'		=> $dropd_cls,
+          ));
       }
 
       while(!$rs_paket->EOF) {
@@ -193,7 +215,17 @@
             'PPID'       => $rs_paket->fields['ppid'],
             'BPHID'      => 5,
           ));
+          
           $tpl->parseConcatDynamic('dyn_paket_rad');
+
+                     $tpl->assignDynamic('dyn_paket_rdt', array(
+            'VNAMAPAKET' => $rs_paket->fields['paket_nama'],
+            'PPID'       => $rs_paket->fields['ppid'],
+            'BPHID'      => 53,
+          ));
+          $tpl->parseConcatDynamic('dyn_paket_rdt');
+
+
 
           // hemo
           $tpl->assignDynamic('dyn_paket_hemo', array(
@@ -202,6 +234,28 @@
             'BPHID'      => 42,
           ));
           $tpl->parseConcatDynamic('dyn_paket_hemo');
+
+                    $sql = "SELECT 	a.paket_nama,a.prid
+				          FROM paket_rawat a 
+					  WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+						and a.is_paket_radiotherapy = 't'
+				          ORDER BY a.prid";
+		      $rs_pkt = $base->dbQuery($sql);
+		      $dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');
+		
+             $sql = "SELECT a.class_name,a.hcid
+				  FROM hotel_class a
+				  WHERE a.hcid = 0
+				  ORDER BY a.urutan";
+		      $rs_cls = $base->dbQuery($sql);
+		      $dropd_cls = $rs_cls->GetMenu2('add_hcid',$def_hcid,false,false,0, 'class="texbox hidden" id=add_hcid');
+		    
+		      $tpl->assign(array(			      
+			      'DROPD_PAKET'		=> $dropd_pkt,			
+            'HIDE_ADA_PAKET'	=> 'display:none;',
+             'DROPD_KELAS'		=> $dropd_cls,
+          ));
+
         }
         elseif($filename=='patient_order_ot_labor_form')
         {
@@ -221,8 +275,36 @@
             'BPHID'      => 14,
           ));
           $tpl->parseConcatDynamic('dyn_paket_vk');         
-        }
 
+            $tpl->assignDynamic('dyn_paket_rdt', array(
+            'VNAMAPAKET' => $rs_paket->fields['paket_nama'],
+            'PPID'       => $rs_paket->fields['ppid'],
+            'BPHID'      => 53,
+          ));
+          $tpl->parseConcatDynamic('dyn_paket_rdt');
+
+          $sql = "SELECT 	a.paket_nama,a.prid
+					  FROM paket_rawat a 
+					  WHERE DATE('".$tgl."') BETWEEN period_from AND period_to
+					  AND a.is_paket_radiotherapy = 't'
+				          ORDER BY a.prid";
+		      $rs_pkt = $base->dbQuery($sql);
+		      $dropd_pkt = $rs_pkt->GetMenu2('add_prid',$add_prid,true,false,0, 'class="texbox" id="add_prid"');
+		
+          $sql = "SELECT a.class_name,a.hcid
+				  FROM hotel_class a
+				  WHERE a.hcid = 0
+				  ORDER BY a.urutan";
+		      $rs_cls = $base->dbQuery($sql);
+		      $dropd_cls = $rs_cls->GetMenu2('add_hcid',$def_hcid,false,false,0, 'class="texbox" id=add_hcid');
+			
+		      $tpl->assign(array(			      
+			      'DROPD_PAKET'		=> $dropd_pkt,			
+            'HIDE_ADA_PAKET'	=> 'display:none;',
+            'DROPD_KELAS'		=> $dropd_cls,
+          ));
+        }
+        
         $rs_paket->moveNext();
       } 
       // END - paket pasien
@@ -235,6 +317,12 @@
         $rstype  = $base->dbQuery($sqltype);
         $cb_type_rad =  $rstype->getMenu2('rgrid',$rgrid,true,false,0, ' class="textbox"');
         $tpl->assign('CB_KATRAD', $cb_type_rad);
+
+        $rgrid = $this->get_var('rgrid');
+        $sqltype = "SELECT rad_group_name,rtgrid FROM radio_therapy_group ORDER BY rad_group_name";
+        $rstype  = $base->dbQuery($sqltype);
+        $cb_type_rdt =  $rstype->getMenu2('rgrid',$rgrid,true,false,0, ' class="textbox"');
+        $tpl->assign('CB_KATRDT', $cb_type_rdt);
 
 
       # myTask : penunjang lainnya
@@ -292,7 +380,14 @@
         $type = $this->get_var('type');
 
         $tpl->defineDynamicBlock('row_order');
-				$rs = $this->_getListOrder($base, $type, array($regpid, $rujukan_regpid));
+
+				$src = $this->get_var('src', '', 'txt');
+				if(method_exists($this, "_getData$src") && $src != '') {
+					$func = "_getData$src";
+					$rs = $this->$func($base, array($regpid, $rujukan_regpid), $this->Q);
+				} else {
+					$rs = $this->_getListOrder($base, $type, array($regpid, $rujukan_regpid));
+				}
 
         $tipe = "";
         if($rs->EOF)
@@ -498,7 +593,8 @@
       {
         $sConfigs = "SELECT confname, data 
                     FROM configs_rs c
-                    WHERE confname IN ('pid_doc_lab', 'pid_doc_lab_pa', 'pid_doc_rad', 'pid_doc_hem', 'pid_doc_fis', 'diskon_pada_input_tindakan', 'id_procedures_ranap', 'id_procedures_igd', 'reg_praktek_dr_before', 'reg_praktek_dr_after')";
+		    WHERE confname IN ('pid_doc_lab', 'pid_doc_lab_pa', 'pid_doc_rad', 'pid_doc_hem', 'pid_doc_fis', 'diskon_pada_input_tindakan', 'id_procedures_ranap', 'id_procedures_igd', 'reg_praktek_dr_before', 'reg_praktek_dr_after' 
+			, 'pid_doc_rdt')";
         $configSet = $base->db->Execute($sConfigs);
 
         while ( !$configSet->EOF )
@@ -532,6 +628,10 @@
 
           if (in_array(16, $arr_doctor_did))
             $arr_data_doctor_rad[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
+
+            
+          if (in_array(205, $arr_doctor_did) || in_array(201, $arr_doctor_did))
+            $arr_data_doctor_rdt[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
 
           if (in_array('rehab', $arr_doctor_dept_code) || in_array(10, $arr_doctor_did) ){
             $arr_data_doctor_rehab[$rs_doc->fields['pid']] = $rs_doc->fields['nama'];
@@ -610,6 +710,35 @@
       }
 
       $CBDOK_RAD .= '</select>';
+
+      $def_rdt = ''; // $dataConfig['pid_doc_rdt'];
+      $CBDOK_RDT = '<select name="rdt_tester_id" id="rdt_tester_id" class="input-sm"><option value=""></option>';
+
+      if ($def_rdt != '')
+      {
+        if (array_key_exists($def_rdt, $arr_data_doctor_rdt))
+        {
+          $CBDOK_RDT .= "<option value='$def_rdt' selected>".$arr_data_doctor_rdt[$def_rdt]."</option>";
+        }
+      }
+      else
+      {
+
+
+        if (!empty($arr_data_doctor_rdt))
+	{
+
+	$def_rdt = ($from == 'soap' || $from == 'ot_labor') ? $dpjp : '';
+          foreach ($arr_data_doctor_rdt as $id_doc => $doc_name)
+          {
+		  $sel_rdt = $id_doc == $def_rdt ? 'selected' : '';		  
+
+            $CBDOK_RDT .= "<option value='$id_doc' $sel_rdt>$doc_name</option>";
+          }
+        }
+      }
+
+      $CBDOK_RDT .= '</select>';
       
       if ($def_tdk == '') $def_tdk = $userlogin;
 
@@ -762,7 +891,7 @@
 
         $q_did = "SELECT c.name_short, c.did
                   FROM poly_tdk_sub b
-                  INNER JOIN department c ON c.did = b.did AND ((c.did = 27 OR c.is_dept_list <> '3' OR c.did = 81) AND c.dept_type = '0')
+                  INNER JOIN department c ON c.did = b.did AND ((c.did = 27 OR c.is_dept_list <> '3' OR c.did IN (81, 205)) AND c.dept_type = '0')
                   WHERE c.is_del <> 't'
                     -- AND c.did IN ($did_pasien)
                     $ini
@@ -822,7 +951,11 @@
         $rsr = $base->dbQuery($sqlr);
         $cb_room_ok = $rsr->GetMenu2('orrid', $orrid, true, false, 0, 'class="input-sm selectpicker" data-size="5" id="orrid"');
 
-        $sqlut = "SELECT UPPER(utname), utid FROM use_type ORDER BY utname ASC";
+        if($use_type > 3){
+          $use_type = 2;
+        }
+
+        $sqlut = "SELECT UPPER(utname), utid FROM use_type WHERE fgid IS NULL ORDER BY utname ASC";
         $rsut = $base->dbQuery($sqlut);
         $cb_usetype = $rsut->GetMenu2('use_type', $use_type, true, false, 0, 'class="input-sm selectpicker" data-size="5" id="use_type"');
 
@@ -954,34 +1087,7 @@
 			$weight = ($is_inpatient == 't') ? $rsv->fields['weight'] : '';
 			$height = ($is_inpatient == 't') ? $rsv->fields['height'] : '';
 
-      //Perubahan untuk kebutuhan satusehat, di hide dulu
-			/*
-			$rs_react = $base->dbQuery("SELECT reaction as val,reaction FROM mst_reaction_alergi");
-      $cbreact =  $rs_react->getMenu2('reaction','-1',true,false,0, 'id="reaction" class="textbox reaction" style="display:; width:100%" onchange="show_other(this)"');
-
-      $rs_clinical = $base->dbQuery("SELECT display as val,code FROM mst_clinical_status_alergi");
-      $cbclinical =  $rs_clinical->getMenu2('clinical','-1',true,false,0, 'id="clinical" class="textbox"');
-
-      $rs_verif = $base->dbQuery("SELECT display as val,code FROM mst_verif_status_alergi");
-      $cbverif =  $rs_verif->getMenu2('verif_stat','-1',true,false,0, 'id="verif_stat" class="textbox"');
-
-      $rs_type_con_lab = $base->dbquery("SELECT * FROM (VALUES ('text', 'text'), ('snomed-ct', 'snomed-ct'), ('loinc', 'loinc'), ('hl7', 'hl7')) AS type_con_lab (display, id)");
-			$cb_type_con_lab = $rs_type_con_lab->getMenu2('type_con_lab',(false),false,false,0, ' id="type_con_lab" class="textbox" style="width: 100%;" ');
-
-      $rs_conclusion_lab = $base->dbquery("SELECT display, code FROM snomedct_conclusion");
-			$cb_snomedct_conclusion_lab = $rs_conclusion_lab->getMenu2('finish_note_lab[snomed-ct]',(false),true,false,0, ' id="finish_note_lab_snomed-ct" class="textbox" style="width: 100%;" ');
-
-			$rs_loinc_answer_lab = $base->dbquery("SELECT DISTINCT displaytext, answerstringid FROM loinc_answer WHERE answerstringid IS NOT NULL ORDER BY displaytext");
-			$cb_loinc_answer_lab = $rs_loinc_answer_lab->getMenu2('finish_note_lab[loinc]',(false),true,false,0, ' id="finish_note_lab_loinc" class="textbox" style="width: 100%;" ');
-
-			$rs_hl7_lab = $base->dbquery("SELECT * FROM (VALUES ('Normal', 'N'), ('Abnormal', 'A')) AS hl7 (display, id)");
-			$cb_hl7_lab = $rs_hl7_lab->getMenu2('finish_note_lab[hl7]',(false),true,false,0, ' id="finish_note_lab_hl7" class="textbox" style="width: 100%;" ');
-      
-
-			$rs_procedure = $base->dbQuery("SELECT prosedur as val,code FROM mst_tdk_medis");
-      $cbprocedure =  $rs_procedure->getMenu2('procedure','',true,false,0, 'id="procedure" class="textbox"');
-			*/
-
+     
 			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
 			$cek_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 			if($cek_ifirm == $ifirm_bpjs){
@@ -1005,7 +1111,9 @@
         'PID'                             => $pid,
         'DISPKELUHANUTAMA'                => ($from=='nurse_worklist') ? '' : 'display:none;', 
         'CBDOK_LAB'                       => $CBDOK_LAB,
+        'CBDOK_LAB_PA'                    => $CBDOK_LAB_PA,
         'CBDOK_RAD'                       => $CBDOK_RAD,
+        'CBDOK_RDT'                       => $CBDOK_RDT,
         'CBDOK_TDK'                       => $CBDOK_TDK,
         'CBDOK_TDK_HEMO'                  => $CBDOK_TDK_HEMO,
         'CBDOK_TDK_REHAB'                 => $CBDOK_TDK_REHAB,
@@ -1054,7 +1162,7 @@
 
         'for'                       			=> $this->get_var('for'),
         'idx'                       			=> $this->get_var('idx'),
-
+	 'hide_rdt_perj'                => $from != 'soap' ? 'style="display:none;"' : '',
 				'CBPER_TDK'			  => $CBPER_TDK,
 
         // 'gcs'                             => $gcs, // new layout tidak perlu
@@ -1063,18 +1171,7 @@
 
         'PVSID'                           => $this->get_var('pvsid', 0, 'int'),
 
-				/*
-        'cbreact' => $cbreact,
-        'cbclinical' => $cbclinical,
-        'cbverif' => $cbverif,
-        
-        'CB_TYPE_CON_LAB' => $cb_type_con_lab,
-        'CB_SNOMEDCT_CON_LAB' => $cb_snomedct_conclusion_lab,
-        'CB_LOINC_ANS_LAB' => $cb_loinc_answer_lab,
-        'CB_HL7_LAB' => $cb_hl7_lab,
-
-				'cbprocedure' 										=> $cbprocedure,
-				*/
+			
 				'DISPBPJS'	=> $disp_bpjs, 
         'SID'                             => MYSID
       ));
@@ -1174,6 +1271,44 @@
       die(json_encode($data));
     }
 
+
+    function sub_apiGetParamRdt($base)
+    {
+	    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      $param    = strtolower($this->get_var('param'));
+      $regpid   = @intval($this->get_var('regpid'));
+      $hcid     = $this->get_patient_default_hcid($base, $regpid);
+      $fgid     = $this->get_patient_fgid($base, $regpid);
+      $periode  = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+	    $rgrid = $this->get_var('rgrid');
+      if($rgrid != "") $c = " AND b.rtgrid = '{$rgrid}' ";
+
+      $q = "SELECT b.rtsid as id, COALESCE(a.rad_group_name,'Undefined') || ' : ' || b.jenis_periksa as value
+                  ,(SELECT d.tarif_khusus 
+                    FROM radio_therapy_tarif d 
+                    WHERE d.rtsid = b.rtsid AND d.hcid = $hcid AND d.fgid = $fgid AND d.periode_start <= '$periode' 
+                    ORDER BY d.periode_start DESC LIMIT 1) as tarif,
+                    b.is_kontras
+            FROM radio_therapy_group a
+              INNER JOIN radio_therapy_setup b ON b.rtgrid = a.rtgrid
+            WHERE b.is_active IS TRUE {$c} AND (LOWER(a.rad_group_name) LIKE '%$param%' OR LOWER(b.jenis_periksa) LIKE '%$param%') {$addsql}
+            ORDER BY COALESCE(a.rad_group_name,'Undefined') || ' : ' || b.jenis_periksa";
+      
+      $q = "SELECT x.id, (CASE WHEN x.tarif > 0  THEN x.value ELSE x.value || ' (BELUM ADA TARIF)' END) AS value FROM ($q) x WHERE 1=1 --COALESCE(x.tarif,0) > 0 
+            ORDER BY x.value";
+      $r = $base->db->Execute($q);
+
+      $data = array();
+
+      while( !$r->EOF )
+      {
+        $data[] = $r->fields;
+        $r->moveNext();
+      }
+
+      die(json_encode($data));
+    }
+
     function sub_apiGetDiet_gagal($base)/*{{{*/
     {
       /*$key = $this->get_var('q');
@@ -1239,7 +1374,7 @@
                     ORDER BY d.periode_start DESC LIMIT 1) as tarif
             FROM lab_paramgroup a
               INNER JOIN laboratory_param b ON b.lpgid = a.lpgid
-            WHERE b.is_active IS TRUE AND b.is_test IS TRUE AND (LOWER(a.lpgrname) LIKE '$param' OR LOWER(b.lpname) LIKE '$param') $addsql
+            WHERE b.is_active IS TRUE AND a.is_pa IS NOT TRUE AND b.is_test IS TRUE AND (LOWER(a.lpgrname) LIKE '$param' OR LOWER(b.lpname) LIKE '$param') $addsql
             ORDER BY COALESCE(a.lpgrname,'Undefined') || ' : ' || b.lpname";
       // $q = "SELECT x.id, x.value FROM ($q) x WHERE COALESCE(x.tarif,0) > 0 ORDER BY x.value";
        $q = "SELECT x.id, (CASE WHEN x.tarif > 0  THEN x.value ELSE x.value || ' (BELUM ADA TARIF)' END) AS value FROM ($q) x WHERE 1=1 --COALESCE(x.tarif,0) > 0 
@@ -1259,6 +1394,54 @@
       else //versi lama
       {
         foreach ($data as $k=>$v) 
+        {
+          echo $v['value'] . '|' . $v['id'] . "\n";
+        }
+        exit;
+      }
+
+    }
+
+    function sub_apiGetParamLabPa($base)
+    {
+      # $base->db->debug = true;
+      # validate_token();
+      $param = '%' . strtolower($this->get_var('param')) . '%';
+      if ($param == '%%') $param = '%' . $this->get_var('q') . '%';
+
+      $regpid   = @intval($this->get_var('regpid'));
+      //  $hcid     = $this->get_patient_hcid($base, $regpid);
+      $hcid     = $this->get_patient_default_hcid($base, $regpid);
+      $fgid     = $this->get_patient_fgid($base, $regpid);
+      $periode  = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+
+      $q = "SELECT b.lpid as id, COALESCE(a.lpgrname,'Undefined') || ' : ' || b.lpname as value
+                  ,(SELECT d.tarif
+                    FROM laboratory_tarif d
+                    WHERE d.lpid = b.lpid AND d.periode_start <= '$periode' AND d.is_active IS TRUE AND d.hcid = $hcid AND d.fgid = $fgid
+                    ORDER BY d.periode_start DESC LIMIT 1) as tarif
+            FROM lab_paramgroup a
+              INNER JOIN laboratory_param b ON b.lpgid = a.lpgid
+            WHERE b.is_active IS TRUE AND b.is_test IS TRUE AND (LOWER(a.lpgrname) LIKE '$param' OR LOWER(b.lpname) LIKE '$param') AND a.is_pa is true
+            ORDER BY COALESCE(a.lpgrname,'Undefined') || ' : ' || b.lpname";
+      // $q = "SELECT x.id, x.value FROM ($q) x WHERE COALESCE(x.tarif,0) > 0 ORDER BY x.value";
+       $q = "SELECT x.id, (CASE WHEN x.tarif > 0  THEN x.value ELSE x.value || ' (BELUM ADA TARIF)' END) AS value FROM ($q) x WHERE 1=1 --COALESCE(x.tarif,0) > 0
+            ORDER BY x.value";
+      $r = $base->db->Execute($q);
+
+      $data = array();
+
+      while( !$r->EOF )
+      {
+        $data[] = $r->fields;
+        $r->moveNext();
+      }
+
+      if ($this->get_var('q') == '')
+        die(json_encode($data));
+      else //versi lama
+      {
+        foreach ($data as $k=>$v)
         {
           echo $v['value'] . '|' . $v['id'] . "\n";
         }
@@ -1846,8 +2029,10 @@
       $pain_level = $this->get_var('pain_level','','txt');
       $entry_time = $this->get_var('entry_time','','txt');
       $entry_by = $this->S['userdata']->pid;
+			//$map_interpretation = $this->get_var('map_interpretation');
+      
 
-      if ($entry_time !== '') {
+			if ($entry_time !== '') {
         $entry_time = "'$entry_time'";
       } else {
         $entry_time = "current_timestamp";
@@ -3112,6 +3297,49 @@
       }
     }
 
+    function sub_cek_tarif_rdt($base)
+    {
+      $rsid = $this->get_var('rsid');
+      $regpid = $this->get_var('regpid');
+      $hcid     = $this->get_patient_default_hcid($base, $regpid); # biar baca kondisi juga kalo ada kelas bayi ikut tarif ibu - isal (8 februari 2020)
+      $fgid     = $this->get_patient_fgid($base, $regpid);
+      $periode  = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+
+      $q = "SELECT d.tarif_khusus as tarif 
+                    FROM radio_therapy_tarif d 
+                    WHERE d.rtsid = ".$rsid." AND d.hcid = $hcid AND d.fgid = $fgid AND d.periode_start <= '$periode' 
+                    ORDER BY d.periode_start DESC LIMIT 1";
+      $r = $base->db->Execute($q);
+
+      $data = array();
+
+      if(!$r->EOF){
+
+        while( !$r->EOF )
+        {
+          $data[] = $r->fields;
+          $r->moveNext();
+        }
+
+
+      }else{
+        $data[0]['0'] = 0;
+        $data[0]['tarif'] = 0;
+      }
+
+      if ($this->get_var('q') == '')
+        die(json_encode($data));
+      else //versi lama
+      {
+        foreach ($data as $k=>$v) 
+        {
+          echo $v['tarif'] . "\n";  
+          
+        }
+        exit;
+      }
+    }
+
     function sub_cek_tarif_tdk($base)
     {
       $ptiid = $this->get_var('ptiid');
@@ -3458,6 +3686,31 @@
 				default:
 					return $rs;
 			}
+		} /*}}}*/
+
+		function _getDataRealisasiProgramOK ($base, $regpids = array(0), $req, $return_type = null) /*{{{*/
+		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			$in_regpid = implode(',', $regpids);
+
+			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
+			$sql = "SELECT 0 AS id, MIN(b.ootid) AS id_order, a.realisasi_program_ok AS nama, FALSE AS utama, NULL AS dept
+				FROM or_order a
+				JOIN or_order_tdk b ON a.ooid = b.ooid
+				WHERE a.regpid IN ($in_regpid)
+				GROUP BY a.ooid
+				ORDER BY a.ooid";
+			$rs = $base->dbQuery($sql);
+			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+
+			switch ($return_type) {
+				case 'array':
+					return $rs->GetArray();
+					break;
+				default:
+					return $rs;
+			}
+			var_dump($rs);
 		} /*}}}*/
 
 	}

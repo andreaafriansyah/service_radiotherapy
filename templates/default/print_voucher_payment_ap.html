@@ -46,8 +46,9 @@
         <tbody>
         <tr>
             <td align="center" width="10%"><strong>Tanggal</strong></td>
-            <td align="center" width="15%"><strong>No. Invoice</strong></td>
-            <td align="center" width="15%"><strong>No. Tagihan</strong></td>
+            <td align="center" width="10%"><strong>No. Invoice</strong></td>
+						<td align="center" width="10%"><strong>No. App</strong></td>
+            <td align="center" width="10%"><strong>No. Tagihan</strong></td>
             <td align="center"><strong>Keterangan</strong></td>
             <td align="center" width="20%"><strong>Jumlah</strong></td>
         </tr>
@@ -55,6 +56,7 @@
         <tr>
             <td>{VTGL_INV}</td>
             <td align="center">{VNO_INV}</td>
+						<td align="center">{VAPP}</td>
             <td align="center">{VNO_TAGIHAN}</td>
             <td>{VKETERANGAN}</td>
             <td align="right">Rp.{VNOMINAL}</td>
@@ -62,11 +64,11 @@
         <!-- END DYNAMIC BLOCK: row -->
         {VPOTONGAN}
         <tr>
-            <td colspan="4" align="right"><strong>JUMLAH</strong></td>
+            <td colspan="5" align="right"><strong>JUMLAH</strong></td>
             <td align="right"><strong>Rp. {VJUMLAH}</strong></td>
         </tr>
         <tr>
-            <td colspan="5" align="center"><strong>{VTERBILANG}</strong></td>
+            <td colspan="6" align="center"><strong>{VTERBILANG}</strong></td>
         </tr>
         </tbody>
     </table>

@@ -1,0 +1,1 @@
+ALTER TABLE public.igd_notes ADD patient_luka boolean NULL DEFAULT false;

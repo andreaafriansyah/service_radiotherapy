@@ -15,7 +15,7 @@ var EsignModule = {
 		],
 		'kwitansi': [
 			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
-			{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
+			//{ signatureName: 'PENERIMA', name: 'Penerima', personType: 'patient' },
 		],
 		'kwitansi_kasir': [
 			{ signatureName: 'PETUGAS-KASIR', name: 'Petugas Kasir', personType: 'user' },
@@ -42,6 +42,9 @@ var EsignModule = {
 		let signer_id = $(this).siblings('#signer_id').val();
 		let signer_name_real = $(this).siblings('#signer_name_real').val();
 		let sign_url = $(this).siblings('#sign_url').val();
+		console.log($('[name="user_id"]').val())
+		console.log($('.user-id-esign').text())
+
 		if (($('[name="user_id"]').val() || parseInt($('.user-id-esign').text())) != signer_id) {
 			const { value: otp } = await Swal.fire({
 				icon: "info",
@@ -454,9 +457,9 @@ var EsignModule = {
 		}
 		debugger;
 
-		if (confirm('Buat Permintaan E-Sign?')) {
+		// if (confirm('Buat Permintaan E-Sign?')) {
 			EsignModule.RequestEsignSubmit(formData);
-		}
+		// }
 	},
 
 	RequestEsignSubmit: async function (formData) {

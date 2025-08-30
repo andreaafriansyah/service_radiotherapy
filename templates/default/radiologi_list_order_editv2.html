@@ -1,5 +1,35 @@
 <!-- start radiologi_list_order_edit.html -->
 <!-- add by zuly -->
+<link rel="stylesheet" href="assets/confirm.css">
+<script src="assets/confirm.js" type="text/javascript"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<style type="text/css">
+    .select2-container {
+        width: 100% !important;
+    }
+    form fieldset div span {
+        padding: 0px 0;
+        margin:0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+    .select2-results {
+        font-size: 80%;
+    }
+
+    /*#confirm_send_document {
+        min-height: 325px;
+    }*/
+</style>
+
+<script src="assets/esign/js/esign.module.js?v={RANDOM_ID}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
 <script type="text/javascript" src="assets/scripts/jquery.timeentry.js"></script>
 <script type="text/javascript" src="assets/tinymce/jscripts/tiny_mce/tiny_mce.js"></script>
 <script type="text/javascript">
@@ -164,6 +194,36 @@ function check_input()
 
 $(document).ready(function()
 {
+    $('.data-esign').each(function () {
+    let thisDiv = $(this);
+    let dataEsign = thisDiv.html().split('|');
+    console.log(dataEsign)
+    let esignStatus = parseInt(dataEsign[0], 10); // pastikan jadi integer
+    console.log(esignStatus)
+    let show = [];
+ 
+    show = ['btnEsignRequest'];
+   
+    console.log(show)
+
+    // cari tombol-tombol yang punya class 'esign-action' di sekitar div
+    thisDiv.siblings('.esign-action, input.esign-action, button.esign-action').each(function () {
+   
+	let $btn = $(this);
+        if (show.includes($btn.attr('id'))) {
+            $btn.data('esign', thisDiv.html());
+            $btn.data('signer', JSON.parse(dataEsign[dataEsign.length - 1]));
+            $btn.data('esign-source', 'radiologi');
+            $btn.data('esign-module', 'radiologi');
+            $btn.show();
+        } else {
+            $btn.hide();
+        }
+    });
+});
+
+    $(document).off('click', '#btnEsignRequest').on('click', '#btnEsignRequest', EsignModule.SelectSigner);
+
     $("input#confirmation").click(function(event)
     {
         if(parseInt('{ADA_KONFIRM}') < 1){
@@ -212,11 +272,11 @@ $(document).ready(function()
     });
 
     /* s : myTask : konfirmasi kedatangan penunjang */
-    $('#konfirm_datang').off('click').on('click', function(){
-			if (('{V_VALID}' == 'f' || '{V_VALID}' == '') && '{V_TANGGAL_SELESEI}' == '') {
-				alert('Order radiologi belum di konfirmasi!');
-				return false;
-			}
+        $('#konfirm_datang').off('click').on('click', function(){
+                        if (('{V_VALID}' == 'f' || '{V_VALID}' == '') && '{V_TANGGAL_SELESEI}' == '') {
+                                alert('Order radiologi belum di konfirmasi!');
+                                return false;
+                        }
 
        /* if(parseInt('{ADA_KONFIRM}') < 1){
             alert('order belum di verifikasi UPJ atau Kasir, harap hubungin unit UPJ atau Kasir');
@@ -239,6 +299,7 @@ $(document).ready(function()
             });
         }
     });
+
     
     if ( '{HIDEB4CONF}' != '' ) {
         $('input[name^=metode], input[name^=result], input[name^=nnormal], input[type=checkbox]').prop('disabled',true);
@@ -339,7 +400,7 @@ function submitPacsPost() {
 
     const form = document.createElement('form');
     form.method = 'POST';
-    form.action = '?mod=cek_radiologi_result&romid={VROMID}&{SID}';
+    form.action = '?mod=cek_radiologi_result_nh&romid={VROMID}&{SID}';
     form.target = 'pacsPopup';
 
     const input = document.createElement('input');
@@ -351,12 +412,54 @@ function submitPacsPost() {
     document.body.appendChild(form);
     form.submit();
 }
-
 </script>
 <style type="text/css">
     .hide {
   display: none;
 }
+
+[hidden] {
+                        display: none;
+                }
+                .modal-swal {
+                        width: 80vw;
+                        margin-top: 4em;
+                }
+                .swal2-container .select2-container {
+                        width: 100% !important;
+                }
+                .swal2-container .select2-container li {
+                        text-align: left;
+                }
+                .select2-results__option:not([id]) {
+                        min-height: 12.8px;
+                }
+                .select.signer-option {
+                        display: block;
+                        width: 100% !important;
+                }
+                .badge {
+                        display: inline-block;
+                        min-width: 10px;
+                        padding: 3px 7px;
+                        font-size: 12px;
+                        font-weight: 700;
+                        color: #fff;
+                        line-height: 1;
+                        vertical-align: middle;
+                        white-space: nowrap;
+                        text-align: center;
+                        background-color: #999;
+                }
+                .signer-name {
+                        vertical-align: middle;
+                        font-size: 14px;
+                }
+                .swal2-input {
+                        text-align: center;
+                        font-size: 2.5em;
+                }
+
 </style>
 
 <div class="general-container">
@@ -557,7 +660,7 @@ function submitPacsPost() {
                                 
                                 <a href="?mod=pacs_popup&cmd=change_status_popup&roid={VROID}&{SID}" title="PACS : Edit Status" onClick="NewWindow(this.href,'pacs_change_status','500','300','yes');return false;"><img src="images/edit.gif"></a> 
                                 
-                                <a href="#" onclick="submitPacsPost(); return false;" title="PACS : View Image">
+																<a href="#" onclick="submitPacsPost(); return false;" title="PACS : View Image">
                                     <img src="images/mark5.gif" alt="View Gambar" />
                                 </a>
                                 
@@ -651,13 +754,102 @@ function submitPacsPost() {
         </div>
         <footer>
             <div class="left">
-                <input class="btn btn-small btn-default" type="button" name="btncancel" id="cancel" value="Batal"  onclick="history.go(-1);"/>
+                <input class="btn btn-small btn-default" type="button" name="btncancel" id="cancel" value="Kembali"  onclick="window.location.href='?mod={FVMOD}';"/>
             </div>
+	    <div hidden class="data-esign">{VDATA_ESIGN}</div>
+	    {BTNESIGN} 
+ 
             <input class="btn btn-small btn-primary" type="button" name="btnsubmit" value="Simpan" onclick="status();" {HIDEB4CONF} />
         </footer>
     </form>
 
 </div>
+
+<div id="confirm-send-document" hidden>
+    <fieldset>
+        <div>
+            <label>{{Penerima}}</label>
+            <input type="radio" name="receiver_type" value="pasien"> Pasien / Keluarga
+            <input type="radio" name="receiver_type" value="perawat"> Perawat
+        </div>
+    </fieldset>
+    <fieldset class="send-document-input pasien-container" hidden>
+        <div>
+            <label>{{Nama Pasien / Keluarga}}</label>
+            <input type="text" name="receiver_name" id="receiver_name">
+        </div>
+    </fieldset>
+    <fieldset class="send-document-input perawat-container" hidden>
+        <div>
+            <label>{{Nama Perawat}}</label>
+            {CB_PERAWAT}
+        </div>
+    </fieldset>
+</div>
+
+<template id="tplSelectSigner">
+        <div class="modal-body">
+                <div class="col-xs-14 col-sm-14 col-lg-14 padding-10 smart-form" id="form-select-signer">
+                        <div class="padding-10">
+                                <table width="100%" id="list-signer" class="typ1 strp">
+                                        <tbody></tbody>
+                                </table>
+                        </div>
+                        <footer>
+                                <input type="hidden" id="act" value="request-esign" />
+                                <input type="hidden" id="source" />
+                                <input type="hidden" id="reff_id" />
+                                <input type="hidden" id="module" />
+                                <input type="hidden" id="regpid" />
+                                <input type="hidden" id="pid" />
+                                <button class="btn btn-primary font-xs" id="buttonSubmit"> Simpan </button>
+                                <button class="btn btn-default font-xs" data-dismiss="modal" id="buttonCancel"> Tutup </button>
+                        </footer>
+                </div>
+        </div>
+</template>
+
+<template id="tplSelectSignerRow">
+        <tr>
+                <td width="33%" align="left" class="signer-name"></td>
+                <td width="1%">:</td>
+                <td width="66%" align="left">
+                        <label class="select signer-option"><i></i></label>
+                </td>
+        </tr>
+</template>
+
+<template id="tplSignDocument">
+        <div class="modal-body">
+                <div class="col-xs-14 col-sm-14 col-lg-14 no-padding smart-form">
+                        <header class="form-header mp3" style="border-bottom: 1px solid #ddd !important;">Silakan Pilih Penanda Tangan Dokumen</header>
+                        <div class="padding-10">
+                                <table width="100%" id="list-signer-urls" class="typ1 strp">
+                                        <tbody></tbody>
+                                </table>
+                        </div>
+                </div>
+        </div>
+</template>
+
+<template id="tplSignDocumentRow">
+        <tr>
+                <td width="40%" align="left" class="signer-name"></td>
+                <td width="1%">:</td>
+                <td width="59%" align="left" class="signer-url">
+                        <input type="hidden" id="signer_name_real" />
+                        <input type="hidden" id="signer_id" />
+                        <input type="hidden" id="sign_url" />
+                        <label class="btn btn-primary badge btn-esign-sign-this-document" title="Tanda Tangani Dokumen Ini">
+                                Tanda Tangani
+                        </label>
+                        <label class="btn btn-primary badge btn-esign-input-otp-today" title="Input OTP Hari Ini">
+                                Input OTP
+                        </label>
+                </td>
+        </tr>
+</template>
+
 <script type="text/javascript">
 <!-- BEGIN DYNAMIC BLOCK: rpetugas -->
 addItem('{nama}','{pid}');

@@ -1454,7 +1454,7 @@
         });
 
         $('[name="tipe_po_ppgos"]').val( ppgos_tipe_po )
-        $('[name="kode_supp"]').trigger('change');
+        if( $('[name="kode_supp"]').val() != '') $('[name="kode_supp"]').trigger('change');
     });
 
     function restore_moneyval()

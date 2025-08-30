@@ -1,0 +1,148 @@
+<!-- START plasma_single_antrian.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#psaid').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () {
+
+  $(document).keyup(function(event) {
+    if(window.event.keyCode == 115)
+    {
+      $('#text_barcode').val('');
+      $('#text_barcode').focus();
+      event.preventDefault();  // this stops the default behavior
+    }
+  });
+
+	$('#text_barcode').focus(function () {
+		$(this).val('');
+	});
+	$('#text_barcode').keyup(setupTextBarcode);
+	$('#text_barcode').focus();
+
+	$('#btn_plasma').off('click').on('click', function () {
+		let psaid = $('#psaid option:selected').val();
+		if (psaid == '') {
+			alert('Plasma Tidak Boleh Kosong!');
+			return false;
+		}
+
+		popFullScreen2('plasma.php?mod=plasma_socket_noauth&cmd=plasma_eksternal_single_antrian&drf=p&psaid={PSAID}');
+	});
+});
+
+function setupTextBarcode(e) {
+  e.preventDefault();
+  let self = $(this);
+  let single_antrian = self.val();
+
+  if (single_antrian.length === 4) {
+    self.blur();
+    checkInHandler(single_antrian);
+  }
+}
+
+/* dari pak maul: 🥴 */
+async function checkInHandler(single_antrian) {
+	Swal.fire ({
+		title: 'Checking In',
+		allowOutsideClick: false,
+		didOpen: () => {
+			Swal.showLoading();
+		},
+	});
+
+  let success, message;
+  try {
+    await $.ajax({
+      url: 'index.php?mod=plasma_socket_noauth&cmd=checkin_single_antrian',
+      data: { single_antrian, psaid: '{PSAID}'},
+      type: 'post',
+      dataType: 'json',
+    }).done(function (res) {
+      success = res.success;
+      message = res.message;
+      if (res.success) {
+        message = `Check-In Berhasil!`;
+      } else {
+        message = `Check-In Gagal!`;
+      }
+    }).fail(function (res) {
+      success = false;
+      message = res.responseText;
+    });
+  } catch (e) {
+    success = false;
+    message = message || 'Something wrong while retrieving the data!';
+  }
+
+  await Swal.fire({
+		icon: success ? 'info' : 'error',
+		title: message,
+		allowEnterKey: true,
+		allowEscapeKey: true,
+	});
+	if (success) {
+		window.location.reload();
+	}
+}
+</script>
+<div class="general-container">
+	<form method="get" action="#" class="forms">
+		<input type="hidden" name="mod" value="plasma_socket_noauth" />
+		<input type="hidden" name="cmd" value="plasma_single_antrian" />
+		<input type="hidden" name="show" value="1" />
+		<header>{{Plasma Single Antrian}}</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>{{Plasma}}</label>
+					{CB_PSAID}
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<fieldset>
+					<div>
+						<input type="text" name="text_barcode" id="text_barcode" placeholder="Barcode [F4]">
+					</div>
+				</fieldset>
+			</div>
+			<input class="btn btn-default" type="button" id="btn_plasma" name="btn_plasma" value="{{Plasma}}"  />
+			<input class="btn btn-primary" type="submit" id="btn_submit" name="btn_submit" value="{{Buka}}"  />
+		</footer>
+	</form>
+</div>
+{PLASMA_INTERNAL}
+<!-- end plasma_single_antrian.html -->

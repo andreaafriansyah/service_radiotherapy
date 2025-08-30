@@ -4107,7 +4107,7 @@ echo '</pre>';
 				$add_sql_bphid="AND a.bphid IN ({$arr_bphid_kecuali_drug})" ;
 				
 				$union_obat="UNION ALL (
-								SELECT b.hdrname,b.bphid, b.no_urut, a.from_regpid
+								SELECT  a.bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid
 									, NULL AS bill_id
 									, b.hdrname as description
 									, MAX(a.input_date)as input_date 
@@ -4118,7 +4118,7 @@ echo '</pre>';
 								FROM bill_patient_row a, bill_patient_header b 
 								WHERE a.regpid=$regpid AND a.bphid=b.bphid AND a.bpid IN ($bpid_all)
 									AND a.bphid IN (".$arr_bphid_drug.")
-								GROUP BY b.hdrname,b.bphid, b.no_urut, a.from_regpid
+								GROUP BY a.bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid
 							)";
 			}
 			elseif($vresep == 'yes')   // MENAMPILKAN RESEP
@@ -4127,7 +4127,7 @@ echo '</pre>';
 				
 				$union_obat="UNION ALL   -- UNTUK RESEP BIASA
 							(
-								SELECT d.hdrname,d.bphid, d.no_urut, a.from_regpid, 		
+								SELECT a.bprid, d.hdrname,d.bphid, d.no_urut, a.from_regpid, 		
 										NULL as bill_id,								
 										'RESEP No. <b>'||c.no_resep||'</b>' as description,
 										c.tanggal as input_date, 
@@ -4143,11 +4143,11 @@ echo '</pre>';
 										a.bphid IN (".$arr_bphid_drug.") AND 
 										a.is_paket='f' AND
 										a.retur_bprid ISNULL
-								GROUP BY d.hdrname,d.bphid, d.no_urut, a.from_regpid,c.no_resep , c.tanggal
+								GROUP BY a.bprid, d.hdrname,d.bphid, d.no_urut, a.from_regpid,c.no_resep , c.tanggal
 							)
 							UNION ALL     -- UNTUK RESEP RETURAN
 							(
-								SELECT  d.hdrname,d.bphid, d.no_urut, a.from_regpid,
+								SELECT a.bprid, d.hdrname,d.bphid, d.no_urut, a.from_regpid,
 										NULL as bill_id,
 										'RETUR No. <b>'||b.reff_code||'</b>' as description,
 										b.trans_date as input_date, 
@@ -4161,7 +4161,7 @@ echo '</pre>';
 										AND a.bpid IN ($bpid_all)
 										AND a.title = 'Retur'
 										AND a.bphid IN (".$arr_bphid_drug.")
-								 GROUP BY d.hdrname,d.bphid, d.no_urut, a.from_regpid, b.reff_code,b.trans_date
+								 GROUP BY a.bprid, d.hdrname,d.bphid, d.no_urut, a.from_regpid, b.reff_code,b.trans_date
 							 )
 							";
 			}
@@ -4175,22 +4175,22 @@ echo '</pre>';
 		$add_sql_bphid = " AND a.bphid <> 7";
 
 		$union_rekap_kamar = "UNION ALL (
-						SELECT b.hdrname,b.bphid, b.no_urut, a.from_regpid
-							, NULL AS bill_id
-							, a.description||(CASE WHEN MIN(a.input_date) <> MAX(a.input_date) 
-								THEN ' '||to_char(MIN(a.input_date), 'FMDD Mon YYYY')||' s/d '||to_char(MAX(a.input_date), 'FMDD Mon YYYY')
+                                                SELECT MAX(a.bprid) as bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid
+                                                        , NULL AS bill_id
+                                                        , a.description||(CASE WHEN MIN(a.input_date) <> MAX(a.input_date)
+                                                                THEN ' '||to_char(MIN(a.input_date), 'FMDD Mon YYYY')||' s/d '||to_char(MAX(a.input_date), 'FMDD Mon YYYY')
                 ELSE ''
-							END)
-							, MIN(a.input_date) as input_date 
-							, SUM(a.amount) as amount
-							, SUM(a.potongan) as potongan
-							, SUM(a.numcount) as numcount
-							, SUM(a.discount ) as discount
-						FROM bill_patient_row a, bill_patient_header b 
-						WHERE a.regpid=$regpid AND a.bphid=b.bphid AND a.bpid IN ($bpid_all)
-							AND a.bphid = 7
-						GROUP BY b.hdrname, (CASE WHEN a.bill_id = -7 THEN a.bprid ELSE a.bill_id END), b.bphid, b.no_urut, a.from_regpid, a.description
-					)";
+                                                        END)
+                                                        , MIN(a.input_date) as input_date
+                                                        , SUM(a.amount) as amount
+                                                        , SUM(a.potongan) as potongan
+                                                        , SUM(a.numcount) as numcount
+                                                        , SUM(a.discount ) as discount
+                                                FROM bill_patient_row a, bill_patient_header b
+                                                WHERE a.regpid=$regpid AND a.bphid=b.bphid AND a.bpid IN ($bpid_all)
+                                                        AND a.bphid = 7
+                                                GROUP BY b.hdrname, (CASE WHEN a.bill_id = -7 THEN a.bprid ELSE a.bill_id END), b.bphid, b.no_urut, a.from_regpid, a.description
+                                        )";	
 		//E: ihsan update rekap billing kamar jadi satu
 			
 		$sql_sum_tagihan = "SELECT  
@@ -4210,7 +4210,7 @@ echo '</pre>';
       		}	
 
 		$sql = "{$sql1}
-				SELECT b.hdrname,b.bphid, b.no_urut, a.from_regpid,
+				SELECT a.bprid, b.hdrname,b.bphid, b.no_urut, a.from_regpid,
 						a.bill_id, a.description, a.input_date, 
 						a.amount, a.potongan, a.numcount, a.discount
 				FROM bill_patient_row a, bill_patient_header b 
@@ -4609,7 +4609,7 @@ echo '</pre>';
               $bill_id_retur = $base->dbGetOne("SELECT b.bill_id
                               FROM bill_patient_row a, bill_patient_row b
                               WHERE b.bprid = a.retur_bprid AND a.bphid IN (16, 40) AND a.title = 'Retur'
-                                /*AND COALESCE(a.from_regpid, a.regpid) = $regpid_resep*/ AND a.bill_id = ".$rs->fields['bill_id']);
+                               AND a.bprid = ".$rs->fields['bprid']."  AND a.bill_id = ".$rs->fields['bill_id']);
 
               if ($bill_id_retur != '')
               {

@@ -1,0 +1,228 @@
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/css/invoice.min.css">
+
+<style>
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printarea, .printarea * {
+    visibility: visible !important;
+  }
+  .printarea {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+}
+</style>
+
+
+<!-- widget grid -->
+<section id="widget-grid" class="">
+
+	<!-- row -->
+	<div class="row">
+
+		<!-- NEW WIDGET START -->
+		<article class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+			<!-- Widget ID (each widget will need unique ID)-->
+			<div class="jarviswidget well jarviswidget-color-darken" id="wid-id-0" data-widget-sortable="false" data-widget-deletebutton="false" data-widget-editbutton="false" data-widget-colorbutton="false">
+				<!-- widget options:
+				usage: <div class="jarviswidget" id="wid-id-0" data-widget-editbutton="false">
+
+				data-widget-colorbutton="false"
+				data-widget-editbutton="false"
+				data-widget-togglebutton="false"
+				data-widget-deletebutton="false"
+				data-widget-fullscreenbutton="false"
+				data-widget-custombutton="false"
+				data-widget-collapsed="true"
+				data-widget-sortable="false"
+
+				-->
+				<header>
+					<span class="widget-icon"> <i class="fa fa-barcode"></i> </span>
+					<h2>Item #44761 </h2>
+
+				</header>
+
+				<!-- widget div-->
+				<div>
+
+					<!-- widget edit box -->
+					<div class="jarviswidget-editbox">
+						<!-- This area used as dropdown edit box -->
+
+					</div>
+					<!-- end widget edit box -->
+
+					<!-- widget content -->
+					<div class="widget-body no-padding">
+
+						<div class="widget-body-toolbar">
+
+							<div class="row">								
+
+								<div class="col-sm-12 text-align-right">
+
+									<!-- BEGIN DYNAMIC BLOCK: rprint -->
+									<div class="btn-group" id="bprint">
+										<a href="javascript:void(0)" class="btn btn-sm btn-primary" data-btn="print"> <i class="fa fa-edit"></i> {{Cetak}} </a>
+									</div>
+									<!-- END DYNAMIC BLOCK: rprint -->
+
+									<div class="btn-group" id="bclose">
+										<a href="javascript:void(0)" class="btn btn-default" data-dismiss="modal"> <i class="fa fa-plus"></i> {{Tutup}} </a>
+									</div>
+
+								</div>
+
+							</div>
+
+						</div>
+
+						<div class="padding-10 printarea">
+							<br>
+							<div class="pull-left">
+								<img src="{vimg}" style="width: 120px;height: 110px;float: left;">
+
+								<address>
+									<br>
+									<strong>{company_name}</strong>
+									<br>
+									{company_address}
+									<br>
+									{city} - {provinsi}
+									<br>
+									<abbr title="Phone">P:</abbr> {company_phone}
+								</address>
+							</div>
+							<div class="pull-right">
+								<h1 class="font-300">Hasil Pemeriksaan Radiotherapy</h1>
+							</div>
+							<div class="clearfix"></div>
+							<br>
+							<div class="row">
+								<div class="col-sm-9">
+
+									<table style="width:100%;" class="hinfo2">
+										<tbody>
+											<tr>
+												<td width="10%" >Nama</td>
+												<!-- <td class="name" colspan="4">&nbsp;SEM KOBAK </td> -->
+												<td width="20%">: {name_real}</td>
+												<td width="15%">No.Order</td>
+												<td width="30%">: {no_order}</td>
+											</tr>
+											<tr>
+												<td>Umur</td>
+												<td >: {umur}</td>
+												<td>Tgl. Pemeriksaan</td>
+												<td>: {tgl_periksa}</td>
+											</tr>
+											<tr>
+												<td>No Photo</td>
+												<td>: {no_photo}</td>
+												<td>Poliklinik</td>
+												<td>: {name_formal}, {class_name}</td>
+											</tr>
+											<tr>
+												<td>Penjamin</td>
+												<td>: {ifirm_name}</td>
+												<td>Dokter Pengirim</td>
+												<td>: {rujukan_dari}</td>
+											</tr>
+											<tr>
+												<td>Jenis Kelamin</td>
+												<td>: {gender}</td>
+												<td>Alamat</td>
+												<td>: {address}</td>
+											</tr>
+										</tbody>
+									</table>									
+									<br>									
+								</div>								
+							</div>
+
+			        <table class="table table-hover">
+								<!-- BEGIN DYNAMIC BLOCK: row -->
+								<tr>
+								  <td colspan="2">{VNO} {VTEST} <span class="no_foto">No. Foto : <b>{VNO_FOTO}</b></span></td>
+							    </tr>
+								<tr>
+								  <td>
+								  	<div style="margin-left:30;">{VDIAGNOSE}</div>
+								  </td>
+                  <td width="5%">
+                    <div class="gambar_rad_result">
+	                    <a class="btn btn-sm" data-norm_resize_string_width="{norm_resize_string_width}" data-file="{file}">
+	                    	<i class="fa fa-eye"></i>
+	                    </a>
+                    </div>
+                  </td>
+							  </tr>
+								<!-- END DYNAMIC BLOCK: row -->
+							</table>
+
+							<div class="invoice-footer">
+								<div class="row">
+
+									<table class="table table-hover">
+										<tbody style="border: ;">
+											<tr>
+											<td width="60%" style="vertical-align:bottom;">&nbsp;</td>
+										  <td align="center">
+												<div style="height: 60px;">Dokter Ahli Radiotherapy</div>
+												<div>({VDOK_TESTER})</div>
+											</td>
+										</tr>
+										</tbody>
+									</table>
+
+							</div>
+						</div>
+
+					</div>
+					<!-- end widget content -->
+
+				</div>
+				<!-- end widget div -->
+
+			</div>
+			<!-- end widget -->
+
+		</article>
+		<!-- WIDGET END -->
+
+	</div>
+
+	<!-- end row -->
+
+</section>
+<!-- end widget grid -->
+
+<!-- MODAL TEMPLATE -->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+	<div class="modal-dialog"></div>
+</div>
+
+<template id="tplModalImages">
+	<div class="modal-content modal-lg">
+		<div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-hidden="true">
+				&times;
+			</button>
+			<h4 class="modal-title">
+				Upload Image Radiology
+			</h4>
+		</div>
+
+		<div class="modal-body no-padding">
+			<div id="imgRad">OKOKOKOK</div>			
+		</div>
+	</div><!-- /.modal-content -->
+</template>
+
+<!-- LOAD JS FILE -->
+<script src="{RELPATH}/modules/patient/medical_support/medical_support.js"></script>

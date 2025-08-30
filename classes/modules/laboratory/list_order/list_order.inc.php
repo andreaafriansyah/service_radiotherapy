@@ -11,9 +11,11 @@ class list_order extends laboratory
 
 	function sub_laboratorium_list_order($base,$locid="")/*{{{*/
 	{			
-			 if($_SESSION['userdata']->pid==1)$base->db->debug = true;			
+			//if($_SESSION['userdata']->pid==1)$base->db->debug = true;			
 			$tpl = $base->_get_tpl('laboratory_list_order.html');
 			$exc = $this->get_var('exc');
+			$jpid = $this->get_var('jpid', '0', 'txt');
+
 			if($exc=='t')
 			{
 				header('content-type: application/vnd.ms-excel');
@@ -147,6 +149,7 @@ class list_order extends laboratory
 				'TOT_DATANG' => $tot_datang,
 				'TOT_BLM_SELESAI' => $tot_blm_selesai,
 				'TOT_NOW' => $tot_now,
+				'VJPID'         => $jpid,
 				'NOW'	=> date('d-m-Y'),
 				//'ONLOAD'			=> ($locid!="")?"if(window.confirm('Print hasil test laboratorium ?')){test(".$locid.");}":"",
 				'TITLE_LIST_ORDER' =>$base->getLang('List Order Test Laboratorium'),
@@ -214,35 +217,7 @@ class list_order extends laboratory
 			if($stgl_order == "") {
 				$stgl_order = "01-01-1970";
 			}
-				
-			$sql_OLD = "SELECT a.locid, a.doctor_id, a.regpid, a.order_date, a.status, b.pid, c.referrer_dr, a.finish_date, a.is_finished,
-						DATE_PART('HOUR', a.order_date) || ':' || DATE_PART('MINUTE', a.order_date) AS waktu, a.is_valid, a.konfirm_id, c.nama_bebas,
-						c.is_inpatient, c.referrer_internal_dr, c.referrer_name, c.current_dept_nr, c.ifirm_id,
-						(COALESCE(d.room_prefix, '') || ' ' || COALESCE(d.room_nr, '')) as nama_ruangan,
-						d.class_name AS nama_kelas, a.create_id AS user_order,
-						a.sampling_date, b.title, e.status_bill, e.is_closed,
-						e.cito,a.order_note, x.is_closed as acknowledge_kasir
-					FROM laboratory_order_chem a
-					LEFT JOIN note_patient x ON a.locid = x.locid AND a.regpid = x.regpid
-					INNER JOIN regpatient c ON (c.regpid = a.regpid AND a.is_finished='f')
-					INNER JOIN person b ON b.pid = c.pid
-					LEFT JOIN vhotel_allbed d ON c.current_bed_nr = d.hbid
-					LEFT JOIN (SELECT a.locid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill,c.modify_time, sum(CASE WHEN a.is_cito='t' THEN 1 ELSE 0 END) AS cito
-									FROM laboratory_order_chem_detail a
-									LEFT JOIN bill_patient_row b ON a.lodid = b.bill_id AND b.bphid = 4
-									LEFT JOIN bill_patient c ON b.bpid = c.bpid
-									GROUP BY a.locid, c.is_closed, status_bill,c.modify_time) e ON a.locid = e.locid
-					WHERE 1 = 1";
 			
-			// if($konfirmasi=='all')
-			// 	$sql .= "";
-			// elseif ($konfirmasi=='belum_konfirmasi') {
-			// 	$sql .= "AND a.is_valid='f'";
-			// }
-			// elseif ($konfirmasi=='konfirmasi') {
-			// 	$sql .= "AND a.is_valid='t'";
-			// }
-
 			if($konfirmasi=='0'){
 				$filter_sql .= "";
 			}elseif ($konfirmasi=='1') {
@@ -316,26 +291,33 @@ class list_order extends laboratory
 			$order_by .= ($sortby=='date' || $sortby=='')?" ,cito DESC, a.order_date ":'';
 			$order_by .= ($sortby=='nama')?" ,b.name_real":'';
 			$order_by .= ($sortby=='norm')?" ,b.pid":'';
-			
-			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor, 
-                     f.ifirm_name, a.is_finished, b.no_reg,
-                     (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient , STRING_AGG('&bull; ' || gg.lpname, '<br />' ORDER BY gg.lpid) AS param,a.konfirm_id,a.regpid,h.confirm_pid,pp.name_real as user_konfirm_order,h.confirm_date,a.tgl_konfirm
-                FROM laboratory_order_chem a
-                     LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid
-                     LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid 
-                     LEFT JOIN bill_patient_row h ON g.lodid = h.bill_id AND h.bphid = 4 AND a.regpid = h.regpid
-                     LEFT JOIN bill_patient i ON h.bpid = i.bpid
-                     JOIN regpatient b ON a.regpid = b.regpid
-                     JOIN person c ON b.pid = c.pid
-                     JOIN department d ON b.current_dept_nr = d.did 
-                     LEFT JOIN person e ON b.doctor_id = e.pid
-                     LEFT JOIN insurance_firm f ON b.ifirm_id = f.ifirm_id
-                     LEFT JOIN vhotel_allbed vh ON b.current_bed_nr = vh.hbid
-                     LEFT JOIN person pp ON (h.confirm_pid = pp.pid)
-                WHERE DATE(a.order_date) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."') AND a.is_finished IS NOT TRUE
-                       {$filter_sql}
-                GROUP BY no_rm, name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, name_doctor, f.ifirm_name, a.is_finished, b.no_reg, vh.class_name, (COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')), a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,h.confirm_pid,pp.name_real,h.confirm_date
-                {$order_by}";
+
+			if($jpid == 1){
+				$filter_sql .= " AND a.is_pa = 't'";
+			}else{
+				$filter_sql .= " AND a.is_pa != 't'";
+			}
+
+			$sql = "SELECT format_rm(c.pid) as no_rm, case when b.pid=0 then b.nama_bebas else c.name_real end AS name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, e.name_real AS name_doctor,
+                 f.ifirm_name, a.is_finished, b.no_reg,
+                 (CASE WHEN COUNT(CASE WHEN COALESCE(i.is_closed, FALSE) IS FALSE THEN 1 ELSE NULL END) > 0 THEN 'Belum Lunas' ELSE 'Lunas' END) as status_bill,(COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')) as nama_ruangan,vh.class_name AS nama_kelas, max(case when g.is_cito='t' then 1 else 0 end) as cito, a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,b.regpid,a.konfirm_id, a.tgl_konfirm
+                 , STRING_AGG('&bull; ' || gg.lpname, '<br />') AS param
+     , (CASE WHEN b.pid = 0 THEN b.lahir_bebas ELSE c.date_birth END) AS tgl_lahir, vh.bed_prefix AS no_bed
+            FROM laboratory_order_chem a
+                 LEFT JOIN laboratory_order_chem_detail g ON a.locid = g.locid AND g.lpid_parent IS NULL
+                 LEFT JOIN laboratory_param gg ON gg.lpid = g.lpid
+                 LEFT JOIN bill_patient_row h ON g.lodid = h.bill_id AND h.bphid = 4 AND a.regpid = h.regpid
+                 LEFT JOIN bill_patient i ON h.bpid = i.bpid
+                 JOIN regpatient b ON a.regpid = b.regpid
+                 JOIN person c ON b.pid = c.pid
+                 JOIN department d ON b.current_dept_nr = d.did
+                 LEFT JOIN person e ON b.doctor_id = e.pid
+                 LEFT JOIN insurance_firm f ON b.ifirm_id = f.ifirm_id
+                 LEFT JOIN vhotel_allbed vh ON b.current_bed_nr = vh.hbid
+            WHERE COALESCE(DATE(a.sampling_date),DATE(a.order_date)) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')
+                 AND a.is_finished = 'f' {$filter_sql}
+            GROUP BY no_rm, name_pasien, a.locid, a.order_date, a.sampling_date, d.name_formal, name_doctor, f.ifirm_name, a.is_finished, b.no_reg, vh.class_name, (COALESCE(vh.room_prefix, '') || ' ' || COALESCE(vh.room_nr, '')), a.is_valid, a.finish_date, d.dept_code, a.order_note, a.create_id,b.referrer_dr, b.referrer_internal_dr, b.referrer_name, b.is_inpatient,b.regpid,a.konfirm_id, tgl_lahir, no_bed
+            {$order_by}";	
 
 			//echo $sql;
 			$link = "?mod=".$this->get_var('mod')."&sortby=";
@@ -552,7 +534,7 @@ class list_order extends laboratory
         			$rs->fields['status_bill'] = '<font color=red><b>Acknowledge Kasir</b></font>';
 
 
-        if (($rs->fields['is_valid']=='t')) {
+        if (($rs->fields['is_valid']=='t') && $jpid != 1) {
         	$fungsi2 .= '<li><a title="Resend LIS" href="" onclick="NewWindow(\'?row='.$this->get_var('row').'&mod=resend_sysmex&locid='.$rs->fields['locid'].'&action=edit&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Resend LIS</a></li>';
         }
 
@@ -568,14 +550,14 @@ class list_order extends laboratory
                 if(($rs->fields['is_valid']=='f' || $rs->fields['is_valid']=='') && $rs->fields['finish_date']==''){
                 	if($is_mcu == 't')
         					{
-        						$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';
+        						$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&jpid='.$jpid.'&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';
         					}
         					else
         					{
-        						$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';        	
+        						$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&jpid='.$jpid.'&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';        	
         					}
                 }elseif ($rs->fields['finish_date']=='' || 1==1) {
-                	$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';        	
+                	$fungsi2 .= '<li><a title="Cancel Order" href="" onclick="NewWindow(\'?mod=laboratory_list_order_delete&jpid='.$jpid.'&c_vr=1&locid='.$rs->fields['locid'].'&\',\'transfer\',\'650\',\'440\',\'yes\');return false;">Cancel Order</a></li>';        	
                 }else{
                 	
                 }
@@ -1118,7 +1100,7 @@ class list_order extends laboratory
 		function sub_laboratorium_list_order_edit($base)/*{{{*/
 		{					
 			
-			// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	
+		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	
 			
 			if($this->get_var('cmd') == 'detail'){
 			$tpl = $base->_get_tpl('laboratory_list_order_act_detail.html');
@@ -1703,7 +1685,7 @@ class list_order extends laboratory
 									--, (x.amount) as harga_bill  
 									, a.use_equip, a.jenis_parasit
 									, a.mapid
-                  , lh.no_kunjungan, lh.unit, lh.normal, lh.hasil, lh.metode as lis_metode
+                  , lh.no_kunjungan, lh.unit, lh.normal, lh.hasil, lh.metode as lis_metode, b.is_pa
 							FROM laboratory_order_chem_detail a
                                     LEFT JOIN bill_patient_row x
                                         ON (x.bill_id=a.lodid AND x.bphid=4 AND x.title != 'cn')
@@ -1822,8 +1804,13 @@ class list_order extends laboratory
 				}
 				else // condisi udah confirm
 				{	
-					//					$disable_isi = false;
-					$disable_isi = true;
+					//		
+					if($rs->fields['is_pa'] == 't'){
+						$disable_isi = false;
+					}else{
+						$disable_isi = false;
+					}
+					//$disable_isi = true;
 					if($rs->fields['lab_prov']!='')
 					{
 						$test_price = $rs->fields['harga_rujukan']*$x_cito;			
@@ -2100,6 +2087,7 @@ class list_order extends laboratory
 
 					$tpl->assignDynamic('row',array(
 						'GROUP_PARAM' => $name_gr,
+						'VIS_PA'      => $rs->fields['is_pa'],
                         'VNJ_LAB' => $hasil_nj,
                         'ISCONFM' => $is_confirm,
                         'LOCATION' => "?mod=laboratory_act_edit_para&act=del&locid=".$this->get_var("locid")."&lpid=".$rs->fields['lpid']."&lodid=".$rs->fields['lodid']."&no_urut=".$rs->fields['nil_urut']."&".MYSID,
@@ -2276,7 +2264,7 @@ class list_order extends laboratory
 	//===proses sub parameter
     function _process_sub_param($base,$locid,$lodid,$lpid,$vno,&$id,$no_urut)/*{{{*/
     {	
-		  #$base->db->debug=true;
+		  //if($this->S['userdata']->pid == 1) $base->db->debug=true;
 		  $action = $this->get_var('action');
 							
 		  $tpl =& $base->_get_tpl('row_laboratory_result_edit.html');
@@ -2776,7 +2764,8 @@ class list_order extends laboratory
 		$is_printable 	= $this->get_var('is_printable');
 		$hasil_pus		= array();
 		$ab				= $this->get_var("sel_pus");
-				 
+		$is_pa		= $this->get_var('is_pa', 'f', 'txt');
+
 		$base->kcfg['soft_error'] = false;//true;
 		$base->db->beginTrans();
 		$ok = true;
@@ -3264,20 +3253,31 @@ class list_order extends laboratory
 			}			
 		}
 		$base->kcfg['soft_error'] = false;
-		
+
+		if($is_pa == 't'){
+			$jpid = 1; 	
+		}else{
+			$jpid = 2;
+		}
+
 		if($this->P['is_finished']=='t')
 		{
 			#die("<script language>window.location.replace('?mod=laboratory_list_order_search_result&Submit=Cari&".MYSID."');</script>");
 			die("<script language='javascript'>
                     if (window.confirm('Print Hasil ?'))
-                        window.open('print.php?mod=laboratory_list_order_search_detail&locid=".$locid."&".MYSID."', 'Window1', 'menubar=no,,,toolbar=no, scrollbars=yes');
+                        window.open('print.php?mod=laboratory_list_order_search_detail&locid=".$locid."&".MYSID."', 'Window1', 'menubar=no,,,toolbar=no, scrollbars=yes'); 
 
-                    window.location.replace('?mod=laboratory_list_order_search_result&Submit=Cari&".MYSID."');      
+                    	window.location.replace('?mod=laboratory_list_order_search_result&jpid=".$jpid."&Submit=Cari&".MYSID."'); 
                 </script>");
 		}
 		else
 		{
-			die("<script language>window.location.replace('?mod=laboratory_list_order_edit_1&locid={$locid}&action=edit&".MYSID."');</script>");
+			die("<script language>
+				if (window.confirm('Print Hasil ?'))
+		                        window.open('print.php?mod=laboratory_list_order_search_detail&locid=".$locid."&".MYSID."', 'Window1', 'menubar=no,,,toolbar=no, scrollbars=yes');
+
+				window.location.replace('?mod=laboratory_list_order_edit_1&locid={$locid}&action=edit&".MYSID."');
+			</script>");
 		}
 		$locid2 = ($this->P['is_finished']=='t')?$locid:"";		
 			
@@ -4582,7 +4582,8 @@ class list_order extends laboratory
 
 	  function sub_print_del_lab_order($base) /*{{{*/
 	  {
-	  	$d = new dateparse;
+		//  if($_SESSION['userdata']->pid ==1) $base->db->debug=true;
+		  $d = new dateparse;
 		$tpl = $base->_get_tpl('print_del_lab_order.html');
 		
 		$tpl->defineDynamicBlock('row');
@@ -5004,13 +5005,15 @@ class list_order extends laboratory
           $this->tpl = $tpl;
         }/**/
 
-    function sub_act_upload_manual($base)/*{{{*/
-      {
+ 
+     function sub_act_upload_manual($base)/*{{{*/
+    {
        global $_FILES;
             $pid = intval($this->get_var('pid'));
             $regpid = intval($this->get_var('regpid'));
-            $from = intval($this->get_var('from'));
-            if($regpid){
+            $from = $this->get_var('from');
+	    
+	    if($regpid){
             	$pid = $base->dbGetone("SELECT pid FROM regpatient WHERE regpid = $regpid");
             }
             if($from=='mcu'){
@@ -5029,7 +5032,7 @@ class list_order extends laboratory
             echo "<br />DATA FILE ";
             $this->myprint_r($_FILES);
             **/
-
+	    //$base->db->debug = true;
             $pid_folder0 = $this->resize_string_width($pid,$dstDigit=10,$replace="0");
             //KEBUTUHAN DEMO_2021 KARENA DEMO_2021 HASIL CLONING TIDAK BISA DIRUBAH CODE ANTARA DEMO DENGAN MASTER HARUS SAMA
             $url = $_SERVER[REQUEST_URI];
@@ -5040,63 +5043,88 @@ class list_order extends laboratory
             }
             //KEBUTUHAN DEMO_2021 KARENA DEMO_2021 HASIL CLONING TIDAK BISA DIRUBAH CODE ANTARA DEMO DENGAN MASTER HARUS SAMA
             // $pid_folder = KCFG_BASEDIR . $this->upload_dir . $pid_folder0;
+	
+	      
+    	   if (!is_dir($pid_folder)) {
+				if (!mkdir($pid_folder, 0777, true)) {
+				$err = error_get_last();
+				die("<script language='javascript'>
+	                        	alert('Gagal membuat folder');
+	                        	window.close();i
+	                    	</script>");
+				
+				}
+			}
 
-    if(!is_dir($pid_folder)) //Cek apakah direktorinya sudah ada, kalau belum ada buat direktori baru
-    {
-        echo $pid_folder;
-      mkdir($pid_folder,0777);
-    }
 
-    //die();
-    //Start Upload
-    $ok = false;
-    $files = $base->get_uploaded_files('userfile',array("jpg","png","bmp","tif","jpeg","pdf"),false);
-    //myprint_r($files);
-    //die($files);
-    if (count($files) > 0)
-    {
-      $sql = "SELECT * FROM askep_data_list WHERE 1=2";
-      $rs = $base->dbquery($sql);
-      $rec = array();
-      $rec['pid'] = $pid;
-      $rec['regpid'] = $regpid;
-      $rec['alid'] = $alid;
+	    if (!is_writable($pid_folder)) {
+		    	die("<script language='javascript'>
+	                        alert('Folder tidak writable!');
+	                        window.close();
+	                    </script>");
+		}
 
-      $base->db->beginTrans();
-      $ok = true;
+		//die();
+		//Start Upload
+		$ok = false;
+		$files = $base->get_uploaded_files('userfile',array("jpg","png","bmp","tif","jpeg","pdf"),false);
+		//myprint_r($files);
+		//die($files);
+		if (count($files) > 0){
+		$sql = "SELECT * FROM askep_data_list WHERE 1=2";
+		$rs = $base->dbquery($sql);
+		$rec = array();
+		$rec['pid'] = $pid;
+		$rec['regpid'] = $regpid;
+		$rec['alid'] = $alid;
 
-      foreach ($files as $k=>$v)
-      {
-        $rec['data_askep'] = $v['name'];
-        $sql = $base->db->getInsertSQL($rs, $rec);
-        if ($ok) $ok = $base->dbquery($sql);
-        $adlid = $base->dbGetOne("SELECT currval('askep_data_list_adlid_seq')");
-        $names = explode('.', $v['name']);
-        $ext = $names[count($names)-1];
-        $namafile = $v['name'].$pid.'_'.$regpid.'_'.$alid.'_'.$adlid.'.'.$ext;
-        $fp = fopen($pid_folder.'/'.$namafile,'w');
-        $ret = fwrite($fp,$v['content']);
-        if ($ret == FALSE) $ok = false;
-        $sql = "SELECT * FROM askep_data_list WHERE adlid=$adlid";
-        $rs = $base->dbquery($sql);
-        $rec = array();
-        $rec['data_askep'] = $this->upload_dir .$pid_folder0.'/'.$namafile;
-        $sql = $base->db->getUpdateSQL($rs, $rec);
-        if ($ok) $ok = $base->dbquery($sql);
-        fclose($fp);
-      }
+		$base->db->beginTrans();
+		$ok = true;
 
-      if ($ok)
-      {
-        $base->db->commitTrans();
-      }
-      else
-      {
-        $base->db->rollbackTrans();
-      }
-    }
-          die("<script language='javascript'>window.location.reload();window.close();;</script>");
-      }/*}}}*/
+			foreach ($files as $v) {
+			$ext = strtolower(pathinfo($v['name'], PATHINFO_EXTENSION));
+			$basename = substr(pathinfo($v['name'], PATHINFO_FILENAME), 0, 100);
+			$rec['data_askep'] = $v['name'];
+			$sql = $base->db->getInsertSQL($rs, $rec);
+			if ($ok) $ok = $base->dbquery($sql);
+			if (!$ok) die("<script language='javascript'>alert('Proses Gagal !');window.close();</script>");
+				$adlid = $base->dbGetOne("SELECT currval('askep_data_list_adlid_seq')");
+				$namafile = $basename . "_{$pid}_{$regpid}_{$alid}_{$adlid}." . $ext;
+				$fullpath = $pid_folder . '/' . $namafile;
+			$fp = fopen($fullpath, 'w');
+			if (!$fp) {
+			    die("<script language='javascript'>alert('Gagal membuka file!');window.close();</script>");
+			    $ok = false;
+			    break;
+			}
+
+			$ret = fwrite($fp, $v['content']);
+			fclose($fp);
+			if ($ret === false){
+			   die("<script language='javascript'>alert('Gagal menulis ke file !');window.close();</script>");	
+			   $ok = false;
+			   break;
+			}
+				$sql = "SELECT * FROM askep_data_list WHERE adlid=$adlid";
+				$rs = $base->dbquery($sql);
+				$rec = array();
+				$rec['data_askep'] = $this->upload_dir . $pid_folder0 . '/' . $namafile;
+				$sql = $base->db->getUpdateSQL($rs, $rec);
+				if ($ok) $ok = $base->dbquery($sql);
+				if (!$ok) die("<script language='javascript'>alert('Proses Gagal !');window.close();</script>");
+			}
+
+		if ($ok){
+			$base->db->commitTrans();
+		}else{
+			$base->db->rollbackTrans();
+		}
+		}
+        die("<script language='javascript'>window.location.reload();window.close();;</script>");
+    }/*}}}*/
+
+
+    
 
 		function sub_print_massal_lab($base) /*{{{*/
 		{

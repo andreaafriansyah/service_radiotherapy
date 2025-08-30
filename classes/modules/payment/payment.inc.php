@@ -900,7 +900,7 @@ class payment extends modules
 
 	function sub_input_payment ($base)/*{{{*/
   {
-    // if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+     if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
     //$this->my_print_r($this->Q);
     //$this->my_print_r($this->P);
 	  //$base->db->debug = true;
@@ -3376,6 +3376,9 @@ class payment extends modules
       {
         $cbiid = $new_gltid;
       }
+
+			$get_reff_code = $base->dbGetOne("SELECT reff_code FROM gl_trans WHERE gltid = $new_gltid");
+			$oks = $base->dbQuery("UPDATE gl_transdetail SET detailnote = detailnote||' '||'".$get_reff_code."' WHERE gltid = $new_gltid ");
       //$this->redirect("?mod=payment&cmd=list_payment&__submenu=6&".MYSID);
 //      $this->redirect("?mod=payment&cmd=input_payment&__submenu=6&cbiid={$cbiid}&__submenu=6&".MYSID);
 			echo "<script language='javascript'>

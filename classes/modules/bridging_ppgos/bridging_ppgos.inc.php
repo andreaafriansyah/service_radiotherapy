@@ -190,7 +190,7 @@ class Bridging_PPGOS extends Modules
         $commaSeparatedPO = implode(",", $listApprovedPO);
         $poInfo = $base->db->Execute("
             SELECT a.po_id, a.kode_spbgb, a.tgl_spbgb, c.kode_spbgk as nomorpr, LPAD(ROW_NUMBER() OVER (ORDER BY a.create_time)::text, 2, '0') AS baris, b.kode_brg, d.nama_brg, b.banyak, b.kode_satuan, 
-            b.harga_satuan, b.discount_rp, b.discount, b.subtot + b.ppnrp as total, b.ppnrp, b.subtot, a.ppgos_bridging_status, a.ppgos_tipe_po
+            b.harga_satuan, b.discount_rp, b.discount, b.subtot + b.ppnrp as total, b.ppnrp, b.subtot, a.ppgos_bridging_status, a.ppgos_tipe_po, d.id_konsol
             FROM
             spb_gudang_besar a 
             INNER JOIN spb_gudang_besar_d b ON b.po_id = a.po_id
@@ -223,7 +223,7 @@ class Bridging_PPGOS extends Modules
             "KodeUnitRS" => $kode_unit,
             "NamaUnitRS" => $nama_unit,
             "NomorBaris" => $poInfo->fields['baris'],
-            "KodeProduk" => $poInfo->fields['kode_brg'],
+					  "KodeProduk" => $poInfo->fields['id_konsol'],
             "DeskripsiProduk" => $poInfo->fields['nama_brg'],
             "JumlahPembelian" => $poInfo->fields['banyak'],
             "SatuanBeli" => $poInfo->fields['kode_satuan'],
@@ -261,6 +261,7 @@ class Bridging_PPGOS extends Modules
             'related_id' => $po_id
           );
           $send = $this->_sendRequestToPPGOS($base, 'POST', '/soho_api/po_ehospital', $dataBody, $additional_info);
+					error_log(json_encode($send));
           if($send['Status'] == "S") {
             $bridging['status'] = "success";
 

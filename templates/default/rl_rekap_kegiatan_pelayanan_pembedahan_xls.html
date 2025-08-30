@@ -1,0 +1,42 @@
+<!-- start rl_rekap_kegiatan_pelayanan_pembedahan -->
+<header>
+    Formulir RL 3.12 Rekapitulasi Kegiatan Pelayanan Pembedahan
+    <br>
+    Periode : {MONTH} {YEAR}
+</header>
+<table width="100%" class="typ1 strp table table-border" id="table-rl-rekap-kegiatan-pelayanan-pembedahan">
+	<thead>
+		<tr class="bg-color-bluelight">
+			<th>No</th>
+			<th>Spesialisasi</th>
+			<th>Khusus</th>
+			<th>Besar</th>
+			<th>Sedang</th>
+			<th>Kecil</th>
+			<th>Total</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{VNO}</td>
+			<td>{VNAME}</td>
+			<td>{VKHUSUS}</td>
+			<td>{VBESAR}</td>
+			<td>{VSEDANG}</td>
+			<td>{VKECIL}</td>
+			<td class="bg-color-bluelight">{VSUB_TOTAL}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+		<tr class="bg-color-bluelight">
+			<th>99</th>
+			<th>TOTAL</th>
+			<th>{VTOTAL_KHUSUS}</th>
+			<th>{VTOTAL_BESAR}</th>
+			<th>{VTOTAL_SEDANG}</th>
+			<th>{VTOTAL_KECIL}</th>
+			<th>{VTOTAL_ALL}</th>
+		  </tr>
+	</tbody>
+</table>
+<!-- end rl_rekap_kegiatan_pelayanan_pembedahan  -->

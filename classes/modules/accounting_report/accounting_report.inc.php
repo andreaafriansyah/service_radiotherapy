@@ -7060,7 +7060,7 @@ ORDER BY b.coatid,b.level,b.coacode";
 
   function _fill_bal_sheet($base,&$tpl,$std_type,$gpend,$rowname,$mymonth='')/*{{{*/
   {
-	//if($_SESSION['userdata']->pid == 1) $base->db->debug = 1;
+	if($_SESSION['userdata']->pid == 1) $base->db->debug = 1;
     //cari gpid periode yg dicari
     $sql = "
     SELECT a.gpid
@@ -13283,6 +13283,7 @@ $sql    = "SELECT * FROM (
 	    		'vno' 			=> $no++,
 	    		'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
 	    		'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
+          'VPID' => $rs->fields['pid']
 	      	));
 
 	      	$total += $rs->fields['nominal'];
@@ -13305,12 +13306,24 @@ $sql    = "SELECT * FROM (
 
         function sub_utang_dokter_detail ($base)
 	{
-    	// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-    	$tpl = $base->_get_tpl('utang_dokter_detail.html');
+    	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+      $is_excel = $this->get_var('is_excel');
+      $pid_dokter = $this->get_var('doc_id');
+      if($is_excel == '1'){
+        $nama = $base->dbGetOne("SELECT name_real FROM person a WHERE a.pid = $pid_dokter");
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=Aging AP Dokter - '.$nama.'.xls');
+        $tpl= $base->_get_tpl('utang_dokter_detail.html');
+        $this->no_format_money = false;
+      
+      }else{
+
+        $tpl = $base->_get_tpl('utang_dokter_detail.html');
+      }
 
     	$tpl->defineDynamicBlock('row');
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
-    	$pid_dokter = $this->get_var('doc_id');
+    	
     	$show = $this->get_var('show');
 
 	    	$coaid_dr_ap_ctrl_ac = $base->dbGetOne("SELECT coaid FROM gl_coa a WHERE a.default_account = 'MY_DR_AP_CTRL_ACC'");
@@ -13345,7 +13358,7 @@ $sql    = "SELECT * FROM (
 	    		'nama_dokter'	=> $rs->fields['nama_dokter'],
 	    		'nama_pasien'	=> $rs->fields['nama_pasien'],
 	    		'no_reg'	=> $rs->fields['no_reg'],
-			'nominal' 		=> $xls == 'yes' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
+			'nominal' 		=> $is_excel == '1' ? $rs->fields['nominal'] * 1 : number_format($rs->fields['nominal'], 2, ',', '.'),
 			'vrm'    => $this->get_medical_record_id($rs->fields['pid']),
 	      	));
 
@@ -14825,30 +14838,30 @@ $sql    = "SELECT * FROM (
   $this->tpl = $tpl;
   }
 
-    function sub_report_rugi_laba_baru($base){
-     // if($this->S['userdata']->pid==1)$base->db->debug=true;
+  function sub_report_rugi_laba_baru($base){	
+     //if($this->S['userdata']->pid==1)$base->db->debug=true;
 
      loadclass('modules.accounting');
      $app = new Accounting($base,'_dummy');
      $app->sub_balance_ledger_tb($base,false,true);
 
      $tpl = $base->_get_tpl('rugi_laba_baru.html');
-
+     
      $tahun = $this->get_var('ryear');
      $bulan = $this->get_var('rmonth');
      $gpid = $this->get_var('gpid');
 
          if ($this->get_var('xls')=='yes')
-         {
-        $tpl = $base->_get_tpl('rugi_laba_baru_excel.html');
+	 {
+	$tpl = $base->_get_tpl('rugi_laba_baru_excel.html');
       header('content-type: application/vnd.ms-excel');
       header('Content-Disposition: attachment; '.
         'filenamerugi_laba_baru_'."{$ryear}-{$rmonth}".'.xls');
       $this->no_format_money = true;
-         }
+	 }
 
-         $tpl->defineDynamicBlock('row');
-         $this->info_rs($base, $tpl);
+	 $tpl->defineDynamicBlock('row');
+	 $this->info_rs($base, $tpl);
 
 
      $bulan_sebelum = $bulan - 1;
@@ -14880,22 +14893,22 @@ $sql    = "SELECT * FROM (
         $bulan_period_sebelum = $bulan_sebelum;
 
      $rs_data = $base->dbQuery("SELECT COALESCE(d.pplid,0) AS pplid, d.coatid,COALESCE(c.is_pendapatan,'t') AS is_pendapatan,
-                                   c.kode_pl, COALESCE(c.nama_pl,'POS RUGI LABA (LAINNYA)') AS nama_pl,
-                                   SUM(CASE WHEN d.coatid=4 THEN b.credit-b.debet ELSE b.debet-b.credit END) AS nominal,
-                                   SUM(CASE WHEN date_part('month',a.trans_date) = $bulan_period AND d.coatid=4 {$sql_filter} THEN b.credit-b.debet
-                                                 WHEN date_part('month',a.trans_date) = $bulan_period AND d.coatid=5 {$sql_filter} THEN b.debet-b.credit
-                                       ELSE 0 END) AS nominal_current,
-                                   SUM(CASE WHEN date_part('month',a.trans_date) = $bulan_period_sebelum AND d.coatid=4 {$sql_filter_sebelum} THEN b.credit-b.debet
-                                            WHEN date_part('month',a.trans_date) = $bulan_period_sebelum AND d.coatid=5 {$sql_filter_sebelum} THEN b.debet-b.credit
-                                       ELSE 0 END) AS nominal_prev, d.coacode, d.coaid
-                                FROM gl_trans a
-                                JOIN gl_transdetail b ON a.gltid=b.gltid
-                                JOIN gl_coa d ON b.coaid=d.coaid
-                                LEFT JOIN pos_pl c ON (d.pplid=c.pplid)
-                                WHERE d.coatid > 3 AND a.is_posted='t'
-                                    AND DATE(a.trans_date) BETWEEN '$awal_tahun' AND '$periode_report'
-                                GROUP BY COALESCE(d.pplid,0), d.coatid, COALESCE(c.is_pendapatan,'t'),
-                                         c.kode_pl, COALESCE(c.nama_pl,'POS RUGI LABA (LAINNYA)'), d.coacode, d.coaid");
+      				   c.kode_pl, COALESCE(c.nama_pl,'POS RUGI LABA (LAINNYA)') AS nama_pl,
+      				   SUM(CASE WHEN d.coatid=4 THEN b.credit-b.debet ELSE b.debet-b.credit END) AS nominal,
+      				   SUM(CASE WHEN date_part('month',a.trans_date) = $bulan_period AND d.coatid=4 {$sql_filter} THEN b.credit-b.debet 
+      						 WHEN date_part('month',a.trans_date) = $bulan_period AND d.coatid=5 {$sql_filter} THEN b.debet-b.credit
+                  		       ELSE 0 END) AS nominal_current,
+       				   SUM(CASE WHEN date_part('month',a.trans_date) = $bulan_period_sebelum AND d.coatid=4 {$sql_filter_sebelum} THEN b.credit-b.debet 
+      					    WHEN date_part('month',a.trans_date) = $bulan_period_sebelum AND d.coatid=5 {$sql_filter_sebelum} THEN b.debet-b.credit
+                  		       ELSE 0 END) AS nominal_prev, d.coacode, d.coaid
+      				FROM gl_trans a
+      				JOIN gl_transdetail b ON a.gltid=b.gltid
+      				JOIN gl_coa d ON b.coaid=d.coaid
+      				LEFT JOIN pos_pl c ON (d.pplid=c.pplid)
+      				WHERE d.coatid > 3 AND a.is_posted='t'
+      				    AND DATE(a.trans_date) BETWEEN '$awal_tahun' AND '$periode_report'
+      				GROUP BY COALESCE(d.pplid,0), d.coatid, COALESCE(c.is_pendapatan,'t'),
+      					 c.kode_pl, COALESCE(c.nama_pl,'POS RUGI LABA (LAINNYA)'), d.coacode, d.coaid");
 
      $data = array();
 
@@ -14933,7 +14946,7 @@ $sql    = "SELECT * FROM (
         }
         $rs_data->movenext();
      }
-        //var_dump($data);
+	//var_dump($data);
      $rs = $base->dbQuery("SELECT a.*, b.coacode, b.coaid FROM pos_pl a LEFT JOIN gl_coa b ON b.pplid = a.pplid WHERE a.pplid>0 ORDER BY urutan");
      $subtotal = array();
      while(!$rs->EOF)
@@ -14943,33 +14956,7 @@ $sql    = "SELECT * FROM (
         $nama = $rs->fields['kode_pl'].' '.$rs->fields['nama_pl'];
         $nama = ($rs->fields['is_header']=='t')?'<strong>'.$nama.'</strong>':"<a href=# onclick= \"NewWindow('print.php?mod=accounting_report_print&cmd=detail_rl&ryear=".$tahun."&rmonth=".$bulan."&gpid=".$gpid."&pplid=".$rs->fields['pplid']."','Changes CashFlow MAP',800,830,'yes');return false;\">".$nama."</a>";
 
-        $subtotal[$rs->fields['pplid_total']]['prev_month'] += $data[$rs->fields['pplid']]['nominal_prev'];
-        $subtotal[$rs->fields['pplid_total']]['current_month'] += $data[$rs->fields['pplid']]['nominal_current'];
-        $subtotal[$rs->fields['pplid_total']]['until_month'] += $data[$rs->fields['pplid']]['nominal'];
-
-        if($rs->fields['tipe_data']=='2')
-        {   //replace data array, dengan subtotal, biar viewnya ga banyak kondisi
-            $data[$rs->fields['pplid']]['nominal_prev'] = $subtotal[$rs->fields['pplid']]['prev_month'];
-            $data[$rs->fields['pplid']]['nominal_current'] = $subtotal[$rs->fields['pplid']]['current_month'];
-            $data[$rs->fields['pplid']]['nominal'] = $subtotal[$rs->fields['pplid']]['until_month'];
-
-            //jika pplid_total dari row pplid subtotal tidak kosong, maka tambahkan ke subtotal parentnya
-            if($rs->fields['pplid_total']!='')
-            {
-                $subtotal[$rs->fields['pplid_total']]['prev_month'] += $subtotal[$rs->fields['pplid']]['prev_month'];
-                $subtotal[$rs->fields['pplid_total']]['current_month'] += $subtotal[$rs->fields['pplid']]['current_month'];
-                $subtotal[$rs->fields['pplid_total']]['until_month'] += $subtotal[$rs->fields['pplid']]['until_month'];
-            }
-	}
-
-	if($rs->fields['is_header']=='t' AND $rs->fields['tipe_data']=='1')
-        {
-
-            $prevmonth_amount = $untilmonth_amount = $currmonth_amount = '';
-        }
-        else
-        {
-                $code = $rs->fields['coacode'];
+		$code = $rs->fields['coacode'];
                 $awal_angka = (int)substr($code, 0, 1); // ambil digit pertama
 
                 $prev_value = $data[$rs->fields['pplid']]['nominal_prev'];
@@ -14979,30 +14966,57 @@ $sql    = "SELECT * FROM (
                 $not_allowed = array('801010101', '801010102', '801010201', '801010202', '801010301', '801010302', '801010303', '801010304', '801010305', '801010306', '801010399', '899010101', '899010102');
 
                 if ($awal_angka >= 5 && !in_array($code, $not_allowed)) {
-                        $prev_value = abs($prev_value);
-                        $curr_value = abs($curr_value);
-                        $until_value = abs($until_value);
-                }
+                        $data[$rs->fields['pplid']]['nominal_prev'] = abs($data[$rs->fields['pplid']]['nominal_prev']);
+                        $data[$rs->fields['pplid']]['nominal_current'] = abs($data[$rs->fields['pplid']]['nominal_current']);
+                        $data[$rs->fields['pplid']]['nominal'] = abs($data[$rs->fields['pplid']]['nominal']);
+          	}
 
-                if ($this->get_var('xls')=='yes')
-                {
 
-                        $prevmonth_amount = $prev_value;
-                        $currmonth_amount = $curr_value;
-                        $untilmonth_amount = $until_value;
+      $subtotal[$rs->fields['pplid_total']]['prev_month'] += $data[$rs->fields['pplid']]['nominal_prev'];
+      $subtotal[$rs->fields['pplid_total']]['current_month'] += $data[$rs->fields['pplid']]['nominal_current'];
+      $subtotal[$rs->fields['pplid_total']]['until_month'] += $data[$rs->fields['pplid']]['nominal'];
 
-                }else {
-                        $prevmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($prev_value, 2, '.', ',') . '</b></u>' : number_format($prev_value, 2, '.', ',');
+	if($rs->fields['tipe_data']=='2')
+	{   //replace data array, dengan subtotal, biar viewnya ga banyak kondisi
+	    $data[$rs->fields['pplid']]['nominal_prev'] = $subtotal[$rs->fields['pplid']]['prev_month'];
+	    $data[$rs->fields['pplid']]['nominal_current'] = $subtotal[$rs->fields['pplid']]['current_month'];
+	    $data[$rs->fields['pplid']]['nominal'] = $subtotal[$rs->fields['pplid']]['until_month'];
+	
+	    //jika pplid_total dari row pplid subtotal tidak kosong, maka tambahkan ke subtotal parentnya
+	    if($rs->fields['pplid_total']!='')
+	    {
+        $subtotal[$rs->fields['pplid_total']]['prev_month'] += $subtotal[$rs->fields['pplid']]['prev_month'];
+        $subtotal[$rs->fields['pplid_total']]['current_month'] += $subtotal[$rs->fields['pplid']]['current_month'];
+        $subtotal[$rs->fields['pplid_total']]['until_month'] += $subtotal[$rs->fields['pplid']]['until_month'];
+      }
+	}
 
-                        $currmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($curr_value, 2, '.', ',') . '</b></u>' : number_format($curr_value, 2, '.', ',');
+	if($rs->fields['is_header']=='t' AND $rs->fields['tipe_data']=='1')
+        {
 
-                        $untilmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($until_value, 2, '.', ',') . '</b></u>' : number_format($until_value, 2, '.', ',');
-                }
-        }
+	    $prevmonth_amount = $untilmonth_amount = $currmonth_amount = '';
+	}
+	else
+	{		
+		if ($this->get_var('xls')=='yes')
+   		{
+
+	    		$prevmonth_amount = $prev_value;
+	    		$currmonth_amount = $curr_value;
+	    		$untilmonth_amount = $data[$rs->fields['pplid']]['nominal'];;
+
+		}else {
+	    		$prevmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($data[$rs->fields['pplid']]['nominal_prev'], 2, '.', ',') . '</b></u>' : number_format($data[$rs->fields['pplid']]['nominal_prev'], 2, '.', ',');
+
+			$currmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($data[$rs->fields['pplid']]['nominal_current'], 2, '.', ',') . '</b></u>' : number_format($data[$rs->fields['pplid']]['nominal_current'], 2, '.', ',');
+
+			$untilmonth_amount = ($rs->fields['tipe_data'] == '2') ? '<b><u>' . number_format($data[$rs->fields['pplid']]['nominal'], 2, '.', ',') . '</b></u>' : number_format($data[$rs->fields['pplid']]['nominal'], 2, '.', ',');	
+		}
+	}
         $tpl->assignDynamic('row',array(
-                'pos_rugi_laba' => $space.$nama,
-            'VKODE' => $rs->fields['kode_pl'],
-            'VNAMA' => $rs->fields['nama_pl'],
+		'pos_rugi_laba' => $space.$nama,
+	    'VKODE' => $rs->fields['kode_pl'],
+	    'VNAMA' => $rs->fields['nama_pl'],
             'pplid' => $rs->fields['pplid'],
             'SBLN_PREV' => $prevmonth_amount,
             'SBLN' => $currmonth_amount,
@@ -15012,7 +15026,6 @@ $sql    = "SELECT * FROM (
         $tpl->parseConcatDynamic('row');
         $rs->movenext();
      }
-
 
      $tpl->assign(array(
         'tgl_print' => date('d-m-Y'),
@@ -15029,7 +15042,7 @@ $sql    = "SELECT * FROM (
 
   function sub_report_rugi_laba_rekap_baru($base){
 
-     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+     if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
      loadclass('modules.accounting');
      $app = new Accounting($base,'_dummy');
@@ -15172,25 +15185,52 @@ $sql    = "SELECT * FROM (
   else
   {
 
-	if ($this->get_var('xls')=='yes')
-    {
+ 	if ($this->get_var('xls') == 'yes') {
 
-      $prevmonth_amount = ($rs->fields['tipe_data']=='2')?'<b><u>'.number_format($data[$rs->fields['pplrid']]['nominal_prev'],2,',','').'</b></u>':number_format($data[$rs->fields['pplrid']]['nominal_prev'],2,',','');
-      $currmonth_amount = ($rs->fields['tipe_data']=='2')?'<b><u>'.number_format($data[$rs->fields['pplrid']]['nominal_current'],2,',','').'</b></u>':number_format($data[$rs->fields['pplrid']]['nominal_current'],2,',','');
-      $untilmonth_amount = ($rs->fields['tipe_data']=='2')?'<b><u>'.number_format($data[$rs->fields['pplrid']]['nominal'],2,',','').'</b></u>':number_format($data[$rs->fields['pplrid']]['nominal'],2,',','');
-	}else {
-		 $prevmonth_amount = ($rs->fields['tipe_data']=='2')?'<b><u>'.number_format($data[$rs->fields['pplrid']]['nominal_prev'],2,'.',',').'</b></u>':number_format($data[$rs->fields['pplrid']]['nominal_prev'],2,'.',',');
-	         $currmonth_amount = ($rs->fields['tipe_data']=='2')?'<b><u>'.number_format($data[$rs->fields['pplrid']]['nominal_current'],2,'.',',').'</b></u>':number_format($data[$rs->fields['pplrid']]['nominal_current'],2,'.',',');
- 	         $untilmonth_amount = ($rs->fields['tipe_data']=='2')?'<b><u>'.number_format($data[$rs->fields['pplrid']]['nominal'],2,'.',',').'</b></u>':number_format($data[$rs->fields['pplrid']]['nominal'],2,'.',',');
-  }
+    $value_prev   = $data[$rs->fields['pplrid']]['nominal_prev'];
+    $value_curr   = $data[$rs->fields['pplrid']]['nominal_current'];
+    $value_total  = $data[$rs->fields['pplrid']]['nominal']; 
 
-	}
+    $prevmonth_amount = ($rs->fields['tipe_data'] == '2')
+        ? '<b><u>' . number_format($value_prev, 2, ',', '') . '</u></b>'
+        : number_format($value_prev, 2, ',', '');
+
+    $currmonth_amount = ($rs->fields['tipe_data'] == '2')
+        ? '<b><u>' . number_format($value_curr, 2, ',', '') . '</u></b>'
+        : number_format($value_curr, 2, ',', '');
+
+    $untilmonth_amount = ($rs->fields['tipe_data'] == '2')
+        ? '<b><u>' . number_format($value_total, 2, ',', '') . '</u></b>'
+        : number_format($value_total, 2, ',', '');
+
+} else {
+
+    $value_prev   = $data[$rs->fields['pplrid']]['nominal_prev'];
+    $value_curr   = $data[$rs->fields['pplrid']]['nominal_current'];
+    $value_total  = $data[$rs->fields['pplrid']]['nominal'];
+
+    $prevmonth_amount = ($rs->fields['tipe_data'] == '2')
+        ? '<b><u>' . number_format($value_prev, 2, '.', ',') . '</u></b>'
+        : number_format($value_prev, 2, '.', ',');
+
+    $currmonth_amount = ($rs->fields['tipe_data'] == '2')
+        ? '<b><u>' . number_format($value_curr, 2, '.', ',') . '</u></b>'
+        : number_format($value_curr, 2, '.', ',');
+
+    $untilmonth_amount = ($rs->fields['tipe_data'] == '2')
+        ? '<b><u>' . number_format($value_total, 2, '.', ',') . '</u></b>'
+        : number_format($value_total, 2, '.', ',');
+}
+	
+
+     }	
+
         $tpl->assignDynamic('row',array(
             'pos_rugi_laba' => $space.$nama,
             'pplid' => $rs->fields['pplrid'],
-      'SBLN_PREV' => $prevmonth_amount,
-      'SBLN' => $currmonth_amount,
-      'STHN' => $untilmonth_amount,
+      	    'SBLN_PREV' => $prevmonth_amount,
+            'SBLN' => $currmonth_amount,
+            'STHN' => $untilmonth_amount,
         ));
 
         $tpl->parseConcatDynamic('row');
@@ -16383,7 +16423,7 @@ $sql    = "SELECT * FROM (
    }
 
   function sub_detail_rl($base){
-//if($this->S['userdata']->pid==1)$base->db->debug=true;
+	if($this->S['userdata']->pid==1)$base->db->debug=true;
      $tpl = $base->_get_tpl('detail_rl.html');
      $tpl->defineDynamicBlock('row');
 	// $base->db->debug = true;
@@ -16933,6 +16973,7 @@ $sql    = "SELECT * FROM (
 		$nama = trim($this->get_var('nama'));
 		$noreg = trim($this->get_var('noreg'));
 		$ifirm_id = $this->get_var('ifirm_id');
+		$act = $this->get_var('act');
 
 		if ($is_excel)
 		{
@@ -16994,6 +17035,8 @@ $sql    = "SELECT * FROM (
 			}
 		}
 
+		if($act!='cari') $addSQL = " AND 1=2 ";
+
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$sql = "SELECT x.* FROM (SELECT c.gltid AS journal_id, c.gcode AS document_number, to_char(c.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, x.item_id AS item_id,
 				a.description AS item_name, a.numcount AS qty, y.item_group_name AS item_group_name, d.hdrname AS item_type, y.item_group_name AS service_unit_name,
@@ -17002,8 +17045,8 @@ $sql    = "SELECT * FROM (
 				e.kode_reg||'#'||e.no_reg AS registration_no, w.no_reg AS reg_induk, p.no_reg AS reg_child, format_rm(e.pid) AS medical_no,
 				COALESCE(NULLIF(e.nama_bebas, ''), g.name_real) AS patientname, c.description AS description_header,
 				ba.coacode AS chart_of_account_code, ba.coaname AS chart_of_account_name, e.kode_reg AS registration_type, d.hdrname AS type_layanan,
-				y.item_group_name AS grup_su, (CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE ft.type_name END) AS guarantor_type,
-				h.name_formal AS service_unit_regis, z.title AS title_dokter
+				y.item_group_name AS grup_su, (CASE WHEN e.ifirm_id IS NULL THEN 'Pribadi' WHEN e.ifirm_id = 1000 THEN f.ifirm_name ELSE 'Asuransi' END) AS guarantor_type,
+				h.name_formal AS service_unit_regis, z.title AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
 			FROM gl_transdetail b
 			LEFT JOIN bill_patient_row a ON b.bprid = a.bprid
 			INNER JOIN gl_coa ba ON b.coaid = ba.coaid AND ba.coatid = 4 AND ba.coacode < '500000000' 
@@ -17013,7 +17056,8 @@ $sql    = "SELECT * FROM (
 			LEFT JOIN insurance_firm f ON e.ifirm_id = f.ifirm_id
 			LEFT JOIN person g ON e.pid = g.pid
 			LEFT JOIN department h ON e.current_dept_nr = h.did
-			LEFT JOIN firm_type ft ON f.ftid = ft.ftid
+			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
+			LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
 			LEFT JOIN LATERAL (
 				SELECT (CASE 
 					WHEN a.bphid = 2 THEN (
@@ -17119,9 +17163,13 @@ $sql    = "SELECT * FROM (
                                 '' AS patientname, '' AS description_header,
                                 c.coacode AS chart_of_account_code, c.coaname AS chart_of_account_name, '' AS registration_type, '' AS type_layanan,
                                 '' AS grup_su, '' AS guarantor_type,
-                                '' AS service_unit_regis, '' AS title_dokter
-			FROM gl_trans a,gl_transdetail b,gl_coa c
-			WHERE a.gltid=b.gltid AND b.coaid=c.coaid AND c.coatid=4 AND c.coacode < '500000000' AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
+                                '' AS service_unit_regis, '' AS title_dokter, dc.dccname as cost_center, dck.kategori_name as cost_center_cat
+			FROM gl_trans a
+			INNER JOIN gl_transdetail b ON a.gltid = b.gltid
+			INNER JOIN gl_coa c ON b.coaid = c.coaid
+			LEFT JOIN dept_cost_center dc ON b.dccid = dc.dccid
+                        LEFT JOIN dept_cost_center_kategori dck ON dc.dcckid = dck.dcckid
+			WHERE c.coatid=4 AND c.coacode < '500000000' AND a.gttid IN (1,5,51,62,63) AND a.is_posted is true
 			AND a.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date) as x
 			ORDER BY x.journal_id";
 
@@ -17152,10 +17200,11 @@ $sql    = "SELECT * FROM (
 
 		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
+		$tpl->defineDynamicBlock('row');
+
 		if ($rs->EOF)
 			$tpl->assign('row', '<tr><td colspan="32">Data Tidak Ditemukan</td></tr>');
 
-		$tpl->defineDynamicBlock('row');
 		$no = 1;
 		$subtot_debet = $subtot_credit = 0;
 		while(!$rs->EOF)
@@ -17263,7 +17312,7 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 						$amo = 0;
 						$pl = 0;
 
-						$debit_pl = 0;
+					$debit_pl = 0;
 						$$credit_plcredit_pl = 0;
 						while (!$rs->EOF)
 						{
@@ -17294,8 +17343,8 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 						    $openingbal = 0;
 						    for ($n=0; $n < $mymonth; $n++)
 						    {
-						      if ($n==0)
-						      {
+						      if ($n==0){
+						      
 						        $closingbal = $rs->fields['openingbal'];
 						      }
 						      else
@@ -17389,7 +17438,7 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 
   function sub_report_trial_balance_new_format($base, $is_excel=false, $from_cf_report = false)/*{{{*/
   {
-  	if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  	//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     //luki: auto balance ajalah
     loadclass('modules.accounting');
@@ -17462,7 +17511,7 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
     $curgpid = $rs->fields['gpid'];
     //real sql
 
-		$detail_opening_balance = $base->dbQuery("SELECT SUM(amount1_credit+amount2_credit+amount3_credit+amount4_credit+amount5_credit+amount6_credit+amount7_credit+amount8_credit+amount9_credit+amount10_credit+amount11_credit+amount12_credit) as credit, SUM(amount1_debet+amount2_debet+amount3_debet+amount4_debet+amount5_debet+amount6_debet+amount7_debet+amount8_debet+amount9_debet+amount10_debet+amount11_debet+amount12_debet) as debet, SUM(amount1_credit+amount2_credit+amount3_credit+amount4_credit+amount5_credit+amount6_credit+amount7_credit+amount8_credit+amount9_credit+amount10_credit+amount11_credit+amount12_credit) as credit_closing, SUM(amount1_debet+amount2_debet+amount3_debet+amount4_debet+amount5_debet+amount6_debet+amount7_debet+amount8_debet+amount9_debet+amount10_debet+amount11_debet+amount12_debet) as debet_closing, a.coaid
+		$detail_opening_balance = $base->dbQuery("SELECT SUM(amount1_credit+amount2_credit+amount3_credit+amount4_credit+amount5_credit+amount6_credit+amount7_credit+amount8_credit+amount9_credit+amount10_credit+amount11_credit+amount12_credit+amount13_credit+amount14_credit+amount15_credit) as credit, SUM(amount1_debet+amount2_debet+amount3_debet+amount4_debet+amount5_debet+amount6_debet+amount7_debet+amount8_debet+amount9_debet+amount10_debet+amount11_debet+amount12_debet+amount13_debet+amount14_debet+amount15_debet) as debet, SUM(amount1_credit+amount2_credit+amount3_credit+amount4_credit+amount5_credit+amount6_credit+amount7_credit+amount8_credit+amount9_credit+amount10_credit+amount11_credit+amount12_credit+amount13_credit+amount14_credit+amount15_credit) as credit_closing, SUM(amount1_debet+amount2_debet+amount3_debet+amount4_debet+amount5_debet+amount6_debet+amount7_debet+amount8_debet+amount9_debet+amount10_debet+amount11_debet+amount12_debet+amount13_debet+amount14_debet+amount15_debet) as debet_closing, a.coaid
 FROM gl_summary a 
 WHERE a.gpid < $curgpid
 GROUP BY a.coaid");
@@ -17506,7 +17555,7 @@ GROUP BY a.coaid");
           c.gpend=(
             SELECT MAX(d.gpend) 
             FROM gl_summary e,gl_period d 
-            WHERE e.gpid=d.gpid AND e.coaid=a.coaid AND d.gpend<=DATE('{$rs->fields['gpend']}')) 
+            WHERE e.gpid=d.gpid AND e.coaid=a.coaid AND d.gpend<=DATE('{$rs->fields['gpend']}')) AND b.coacode <> '901010101'
 			
 			UNION ALL
 			SELECT NULL as gsid, a.coaid as coaid, (SELECT MAX(gpid) FROM gl_summary) as gpid, NULL as openingbal, NULL as amount1, NULL as amount2, NULL as amount3, NULL as amount4, NULL as amount5, NULL as amount6, NULL as amount7, NULL as amount8, NULL as amount9, NULL as amount10, NULL as amount11, NULL as amount12, NULL as closingbal, NULL as amount1_debet, NULL as amount1_credit, NULL as amount2_debet, NULL as amount2_credit, NULL as amount3_debet, NULL as amount3_credit, NULL as amount4_debet, NULL as amount4_credit, NULL as amount5_debet, NULL as amount5_credit, NULL as amount6_debet, NULL as amount6_credit, NULL as amount7_debet, NULL as amount7_credit, NULL as amount8_debet, NULL as amount8_credit, NULL as amount9_debet,
@@ -17593,7 +17642,7 @@ GROUP BY a.coaid");
 		$find_laba_until_credit = implode(" + ", $find_laba_until_credit);
 
 		//cari seluruh p/l sampai periode SEBELUM periode report
-              $sql = "SELECT SUM(a.closingbal) AS tot, SUM(a.amount{$mymonth}_debet) as tot_month_debet, SUM(a.amount{$mymonth}_credit) as tot_month_credit, SUM($find_laba_until_debit) as tot_debit, SUM($find_laba_until_credit) as tot_credit, b.coatid,
+              $sql = "SELECT SUM(a.closingbal) AS tot, SUM(a.amount{$mymonth}_debet) as tot_month_debet, SUM(a.amount{$mymonth}_credit) as tot_month_credit, SUM($find_laba_until_debit) as tot_debit, SUM($find_laba_until_credit) as tot_credit, SUM(a.amount1_debet + a.amount2_debet + a.amount3_debet + a.amount4_debet + a.amount5_debet + a.amount6_debet + a.amount7_debet + a.amount8_debet + a.amount9_debet + a.amount10_debet + a.amount11_debet + a.amount12_debet + a.amount13_debet + a.amount14_debet + a.amount15_debet) as tot_debit_all, SUM(a.amount1_credit + a.amount2_credit + a.amount3_credit + a.amount4_credit + a.amount5_credit + a.amount6_credit + a.amount7_credit + a.amount8_credit + a.amount9_credit + a.amount10_credit + a.amount11_credit + a.amount12_credit + a.amount13_credit + a.amount14_credit + a.amount15_credit) as tot_credit_all, b.coatid,
 											(CASE WHEN c.gpend > '$gpend_min2' AND c.gpend <= '$mygpend' THEN 'this_year' ELSE 'past_year' END) as tipe
                 FROM gl_summary a,gl_coa b ,gl_period c
                 WHERE a.coaid=b.coaid AND a.gpid=c.gpid AND
@@ -17606,28 +17655,33 @@ GROUP BY a.coaid");
               while (!$ru->EOF)
               {
 								if($ru->fields['tipe'] == 'past_year') {
-                	$rets[$ru->fields['coatid']] += $ru->fields['tot'];
+                							$rets[$ru->fields['coatid']] += $ru->fields['tot'];
 									$rets_this_year_debit_py[$ru->fields['coatid']] += $ru->fields['tot_debit'];
-                  $rets_this_year_kredit_py[$ru->fields['coatid']] += $ru->fields['tot_credit'];
-                  $rets_this_month_debit_py[$ru->fields['coatid']] += $ru->fields['tot_month_debet'];
-                  $rets_this_month_kredit_py[$ru->fields['coatid']] += $ru->fields['tot_month_credit'];
+									$rets_this_year_kredit_py[$ru->fields['coatid']] += $ru->fields['tot_credit'];
+									$rets_this_year_debit_all[$ru->fields['coatid']] += $ru->fields['tot_debit_all'];
+									$rets_this_year_kredit_all[$ru->fields['coatid']] += $ru->fields['tot_credit_all'];
                 } else {
 									$rets_this_year[$ru->fields['coatid']] += $ru->fields['tot'];
 									$rets_this_year_debit[$ru->fields['coatid']] += $ru->fields['tot_debit'];
 									$rets_this_year_kredit[$ru->fields['coatid']] += $ru->fields['tot_credit'];
 									$rets_this_month_debit[$ru->fields['coatid']] += $ru->fields['tot_month_debet'];
 									$rets_this_month_kredit[$ru->fields['coatid']] += $ru->fields['tot_month_credit'];
+									$rets_this_month_debit_py[$ru->fields['coatid']] += $ru->fields['tot_debit_all'];
+                  $rets_this_month_kredit_py[$ru->fields['coatid']] += $ru->fields['tot_credit_all'];
 								}
 								$ru->moveNext();
-              }
-              $laba_tahun_lalu += $rets[4] - $rets[5] - $rets[6] + $rets[3];//bisi aya nu jurnal laba_ditahan misal akibat migration
+	      }
+	      $laba_tahun_lalu += $rets[4] - $rets[5] - $rets[6] + $rets[3];//bisi aya nu jurnal laba_ditahan misal akibat migration
+	      $laba_tahun_lalu_debit = 0;
+	      $laba_tahun_lalu_kredit = 0;
 							$this_year_laba_mutation = $rets[4] - $rets[5] - $rets[6];
 
 							$mutasi_laba_debit = $rets_this_year_debit[4] + $rets_this_year_debit[5] + $rets_this_year_debit[6];
 							$mutasi_laba_kredit = $rets_this_year_kredit[4] + $rets_this_year_kredit[5] + $rets_this_year_kredit[6];
 
 							$mutasi_month_debit = $rets_this_month_debit[4] + $rets_this_month_debit[5] + $rets_this_month_debit[6];
-$mutasi_laba_kredit = $rets_this_month_kredit[4] + $rets_this_month_kredit[5] + $rets_this_month_kredit[6];
+$mutasi_month_kredit = $rets_this_month_kredit[4] + $rets_this_month_kredit[5] + $rets_this_month_kredit[6];
+
 
 $mutasi_laba_debit_py = $rets_this_year_debit_py[4] + $rets_this_year_debit_py[5] + $rets_this_year_debit_py[6];
               $mutasi_laba_kredit_py = $rets_this_year_kredit_py[4] + $rets_this_year_kredit_py[5] + $rets_this_year_kredit_py[6];
@@ -17636,7 +17690,7 @@ $mutasi_laba_debit_py = $rets_this_year_debit_py[4] + $rets_this_year_debit_py[5
 $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit_py[5] + $rets_this_month_kredit_py[6];
 
 					$laba_tahun_ini_find = $this->cariLabaTahunIni($base, 3, $gpend_min2, 12);
-					$laba_tahun_ini_closing_find = $this->cariLabaTahunIni($base, 3, $mygpend, $mymonth);
+	      $laba_tahun_ini_closing_find = $this->cariLabaTahunIni($base, 3, $mygpend, $mymonth);
 					$laba_tahun_ini = $laba_tahun_ini_find['pl']; //$this->cariLabaTahunIni($base, 3, $gpend_min2, 12);
 					$laba_tahun_ini_closing = $laba_tahun_ini_closing_find['pl']; //$this->cariLabaTahunIni($base, 3, $mygpend, $mymonth); 
 
@@ -17847,6 +17901,10 @@ $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit
 					if($rs->fields['default_debet']=='f') {
 							$bb_kre = $laba_tahun_lalu;
 							$kre_closing = $laba_tahun_lalu + $laba_tahun_ini;
+							//echo "Ini Detailnya: \n";
+							//echo print_r($laba_tahun_ini_find);
+						//	echo "NOMINAL: $kre_closing | Tahun Ini: $laba_tahun_ini | Tahun Lalu: $laba_tahun_lalu";
+
 					} else {
 							$deb_closing = $laba_tahun_lalu;
 							$bb_deb = $laba_tahun_lalu + $laba_tahun_ini;
@@ -17879,8 +17937,8 @@ if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNI
           $deb_closing += $bb_deb;
           $kre_closing += $bb_kre;
 
-					 if($rs->fields['default_debet']=='f') {
-							$deb_closing = 0;
+					 if($rs->fields['default_debet']=='f' && $rs->fields['coacode'] != '303010103') {
+						$deb_closing = 0;
 					 } else {
 						$kre_closing = 0;
 					 }
@@ -17914,9 +17972,11 @@ if($gpend_min2 == '2023-12-31' && $rs->fields['default_account']=='RETAINEDEARNI
 				if($rs->fields['coacode'] == "303010102") $deb_closing += ($bb_deb + $bb_kre);
 
 				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
-					$deb_closing = 0;
+					//$deb_closing = 0;
 				}
 
+				//if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') $deb_to_thismonth = $kre_to_thismonth = 0;
+				//if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') $deb_to_thismonth = $kre_to_thismonth = $deb = $cre = 0;
 				$sub_bb_deb += $bb_deb;
 $sub_bb_kre += $bb_kre;
 $sub_deb_to_thismonth += $deb_to_thismonth;
@@ -17930,16 +17990,14 @@ $sub_cre += $cre;
 if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
           $deb_to_thismonth = $mutasi_laba_debit;
           $kre_to_thismonth = $mutasi_laba_kredit;
-					$deb = $mutasi_laba_debit;
-					$kre = $mutasi_laba_kredit;
+					$deb = $mutasi_month_debit;
+					$cre = $mutasi_month_kredit;
       }
 
 
 if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
-          $deb_to_thismonth = $mutasi_laba_debit_py;
-          $kre_to_thismonth = $mutasi_laba_kredit_py;
-          $deb = $mutasi_laba_debit_py;
-          $kre = $mutasi_laba_kredit_py;
+	$deb_to_thismonth = abs($laba_tahun_ini_find['debit']); //array_sum($rets_this_month_debit_py); //abs($laba_tahun_ini_closing_find['debit']); // + abs($laba_tahun_ini_find['debit']);
+        $kre_to_thismonth = $laba_tahun_ini_find['credit']; //array_sum($rets_this_month_kredit_py); //$laba_tahun_ini_closing_find['credit']; // + $laba_tahun_ini_find['credit'];	
 }
 
 
@@ -17966,8 +18024,13 @@ if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
 					'KRE_TO_END' => ($is_excel) ? number_format($kre_closing, 2, ',', '') : $this->format_money($base,$kre_closing,false,2),
         ));
 
-				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT') {
-					$deb_to_thismonth = $kre_to_thismonth = $deb = $kre = 0;
+				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT' || $rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
+					//$deb_to_thismonth = $kre_to_thismonth = 
+					$deb = $kre = 0;
+				}
+
+				if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
+					$deb_to_thismonth = $kre_to_thismonth = 0; // = $deb_closing = $kre_closing = 0;
 				}
 				$totot[] = $bb_deb;
 				$tot_bb_deb[$rs->fields['coatid']] += $bb_deb;
@@ -17976,6 +18039,7 @@ if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
 				$tot_kre_to_thismonth[$rs->fields['coatid']] += $kre_to_thismonth;
 				$tot_deb_closing[$rs->fields['coatid']] += $deb_closing;
 				$tot_kre_closing[$rs->fields['coatid']] += $kre_closing;
+				if($rs->fields['coatid'] == 3) $tot_kre_closing_percoa[$rs->fields['coacode']] += $kre_closing;
 				$tot_deb[$rs->fields['coatid']] += $deb;
 				$tot_cre[$rs->fields['coatid']] += $cre;
 
@@ -18046,12 +18110,24 @@ if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
     }
 
     //SUBTOTAL
+    unset($tot_cre[4]);
+    unset($tot_cre[5]);
+    unset($tot_deb_to_thismonth[4]);
+    unset($tot_deb_to_thismonth[5]);
+    unset($tot_kre_to_thismonth[4]);
+    unset($tot_kre_to_thismonth[5]);
+
 		$tot_cre = array_sum($tot_cre); //$tot_cre[1] - ($tot_cre[2] + $tot_cre[3]);
 		$tot_bb_deb = $tot_bb_deb[1] - ($tot_bb_deb[2] + $tot_bb_deb[3]);
-$tot_bb_kre = $tot_bb_kre[1] - ($tot_bb_kre[2] + $tot_bb_kre[3]);
+		$tot_bb_kre = $tot_bb_kre[1] - ($tot_bb_kre[2] + $tot_bb_kre[3]);
 $tot_deb_to_thismonth = array_sum($tot_deb_to_thismonth); //$tot_deb_to_thismonth[1] - ($tot_deb_to_thismonth[2] + $tot_deb_to_thismonth[3]);
 $tot_kre_to_thismonth = array_sum($tot_kre_to_thismonth); //$tot_kre_to_thismonth[1] - ($tot_kre_to_thismonth[2] + $tot_kre_to_thismonth[3]);
 $tot_deb = array_sum($tot_deb); //$tot_deb[1] - ($tot_deb[2] + $tot_deb[3]);
+echo "INI AKHIR: ";
+echo print_r($tot_kre_closing);
+echo "-----";
+echo "PER COA: ";
+echo print_r($tot_kre_closing_percoa);
 $tot_deb_closing = $tot_deb_closing[1] - ($tot_deb_closing[2] + $tot_deb_closing[3]);
 $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing[3]);
     $tpl->assignDynamic('row', array(
@@ -18060,14 +18136,14 @@ $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing
 				'VDESC' => '<b>GRAND TOTAL</b>',
 				'SNORM' => '',
 				'BBAL'  => '',
-				'KRE'   => ($is_excel) ? number_format($tot_cre, 2, ',', '') : $this->format_money($base,$tot_cre,false,2),
-          'DEB'   => ($is_excel) ? number_format($tot_deb, 2, ',', '') : $this->format_money($base,$tot_deb,false,2),
-          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($tot_bb_deb, 2, ',', '') : $this->format_money($base,$tot_bb_deb,false,2),
-          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($tot_bb_kre, 2, ',', '') : $this->format_money($base,$tot_bb_kre,false,2),
-          'DEB_TO_THISMONTH' => ($is_excel) ? number_format($tot_deb_to_thismonth, 2, ',', '') : $this->format_money($base,$tot_deb_to_thismonth,false,2),
-          'KRE_TO_THISMONTH' => ($is_excel) ? number_format($tot_kre_to_thismonth, 2, ',', '') : $this->format_money($base,$tot_kre_to_thismonth,false,2),
-          'DEB_TO_END' => ($is_excel) ? number_format($tot_deb_closing, 2, ',', '') : $this->format_money($base,$tot_deb_closing,false,2),
-          'KRE_TO_END' => ($is_excel) ? number_format($tot_kre_closing, 2, ',', '') : $this->format_money($base,$tot_kre_closing,false,2),
+				'KRE'   => ($is_excel) ? number_format($tot_cre, 2, ',', '') : $this->format_money($base,$tot_cre,false),
+          'DEB'   => ($is_excel) ? number_format($tot_deb, 2, ',', '') : $this->format_money($base,$tot_deb,false),
+          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($tot_bb_deb, 2, ',', '') : $this->format_money($base,intval($tot_bb_deb),false),
+          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($tot_bb_kre, 2, ',', '') : $this->format_money($base,intval($tot_bb_kre),false),
+          'DEB_TO_THISMONTH' => ($is_excel) ? number_format($tot_deb_to_thismonth, 2, ',', '') : $this->format_money($base,$tot_deb_to_thismonth,false),
+          'KRE_TO_THISMONTH' => ($is_excel) ? number_format($tot_kre_to_thismonth, 2, ',', '') : $this->format_money($base,$tot_kre_to_thismonth,false),
+          'DEB_TO_END' => ($is_excel) ? number_format($tot_deb_closing, 2, ',', '') : $this->format_money($base,$tot_deb_closing,false),
+          'KRE_TO_END' => ($is_excel) ? number_format($tot_kre_closing, 2, ',', '') : $this->format_money($base,$tot_kre_closing,false),
     ));
     $tpl->parseConcatDynamic('row');
 

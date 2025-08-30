@@ -305,7 +305,7 @@ class upload_data extends Modules
 
 	function _PushDoctor ($base, $item_id, $item_act) /*{{{*/
 	{
-	//	 $base->db->debug=true;
+		 $base->db->debug=true;
 		$data_db = array();
 
       	$config = $this->set_config_api_upload($base);
@@ -366,25 +366,24 @@ class upload_data extends Modules
 
 			$result_push = $this->sub_PushApi($base, '/push/hospital_save_person', $item_act, $json_data);
 
-			$value = json_decode($result_push, true);
-
-			//die($result_push);
+			//$value = json_decode($result_push, true);
+			$value = $result_push;
 
 			if(count($value)>0){
 				//$up_regpid=$value[0]->pid;
 				for($i=0;$i< count($value);$i++){
-					$rx[$i] = $value[$i];
-					if($rx[$i]['success'] > 0){
-						//$res[$i] = $log->_wservices_log(conf::LOG_PERSON_DR,$rx[$i]['data']['pid']);
-						$this->_update_mobilesync_v2($base, $rx[$i]['data']['pid']);
-						echo $rx[$i]['success']." data : ".$i." => ".$rx[$i]['data']['pid']." : ok<br/>";
-						$up_regpid = ($up_regpid<$rx[$i]['data']['pid'])?$rx[$i]['data']['pid']:$up_regpid;
-						
-					} else {
-						//$res[$i] = $log->_wservices_log(conf::LOG_PERSON_DR,$rx['data']['pid']);
-						echo $rx[$i]['success']." data : ".$i." => ".$rx[$i]['data']['pid']." : nothing<br/>";
-					}
-				}
+                                        $rx[$i] = $value[$i];
+                                        if($rx[$i]->success > 0){
+                                                //$res[$i] = $log->_wservices_log(conf::LOG_PERSON_DR,$rx[$i]['data']['pid']);
+                                                $this->_update_mobilesync_v2($base, $rx[$i]->data->pid);
+                                                echo $rx[$i]->success." data : ".$i." => ".$rx[$i]->data->pid." : ok<br/>";
+                                                $up_regpid = ($up_regpid<$rx[$i]->data->pid)?$rx[$i]->data->pid:$up_regpid;
+
+                                        } else {
+                                                //$res[$i] = $log->_wservices_log(conf::LOG_PERSON_DR,$rx->data->pid);
+                                                echo $rx[$i]->success." data : ".$i." => ".$rx[$i]->data->pid." : nothing<br/>";
+                                        }
+                                }
 				echo "DATA::	".count($arr)." regpid:$up_regpid <br>\n\n";
 			} else {
 				echo "noting ";

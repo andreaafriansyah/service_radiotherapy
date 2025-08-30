@@ -7305,7 +7305,7 @@ class hotelservice extends modules
           WHERE f.pid = g.pid AND g.is_discharged = 'f' AND g.parent_regpid IS NULL AND g.is_inpatient = 't' AND g.current_bed_nr IS NOT NULL) d ON d.current_bed_nr = c.hbid
         WHERE a.hcid = b.hcid AND b.hrid = c.hrid AND a.is_temp_closed = 'f' AND b.is_temporary_closed = 'f'
           AND b.is_del = 'f' AND c.is_del = 'f' AND b.room_prefix = '{$room_prefix}' AND b.is_aktif = 't' AND c.is_aktif = 't'
-        ORDER BY a.hcid,b.room_location,c.bed_nr";
+        ORDER BY b.room_nr, b.room_location,c.bed_nr";
         $rs = $base->dbQuery($sql);
 
         if ($rs->EOF)
@@ -7990,6 +7990,64 @@ $warna = "";
 
         $this->tpl = $tpl;
     }
+
+	function sub_act_save_bed_reservation($base) /*{{{*/
+	{
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		$base->db->beginTrans();
+
+		$pid = $this->get_var('pid');
+		$hbid = $this->get_var('hbid');
+
+		$rec = array();
+		$rec['pid'] = $pid;
+		$rec['hbid'] = $hbid;
+		$rec['create_id'] = $this->S['userdata']->pid;
+		$rec['create_time'] = 'now()';
+
+		$cek_reservasi = $base->dbQuery("SELECT TRUE FROM hotel_reserve WHERE hbid = $hbid AND pid = $pid");
+		if ($cek_reservasi == 't') {
+			die('<script>
+				alert(\'Bed sudah direservasi oleh pasien lain, silahkan coba lagi!\');
+			</script>');
+		}
+
+		$rs = $base->dbQuery("SELECT * FROM hotel_reserve WHERE pid = $pid");
+		if ($rs->EOF) {
+			$sql = $base->db->GetInsertSQL($rs, $rec);
+			$ok = true;
+		} else {
+			$ok = $base->dbQuery("INSERT INTO hotel_reserve_backup
+				SELECT nextval('hotel_reserve_backup_hrbid_seq'),
+					{$this->S['userdata']->pid}, now(), 'update', *
+				FROM hotel_reserve
+				WHERE hrid = {$rs->fields['hrid']}");
+			$sql = $base->db->GetUpdateSQL($rs, $rec);
+		}
+		if ($ok) $ok = $base->dbQuery($sql);
+
+		if ($base->db->debug) {
+			$base->db->rollbackTrans();
+			myprint_r($rec);
+			die('D.E.B.U.G');
+		}
+
+		if (!$ok) {
+			$err = $this->db->errormsg();
+			$base->db->rollbackTrans();
+			$msg = 'Gagal reservasi bed!';
+		} else {
+			$base->db->commitTrans();
+			$msg = 'Berhasil reservasi bed!';
+		}
+
+		die('<script>
+			alert(\''.$msg.'\');
+			window.opener.location.reload();
+			window.close();
+		</script>');
+	}
+
 
 	function sub_laporan_catatan_perawat($base) /*{{{*/
 	{

@@ -1,0 +1,595 @@
+<!-- START : bpjs/apotek_online_input_obat.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<style type="text/css">
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+
+    .label {
+        font-weight: bold;
+    }
+
+    .jenis_obat {
+        pointer-events: none;
+    }
+</style>
+
+<div class="general-container">
+    <form class="forms">
+        <header>{{Input Obat}} - {VPASIEN}</header>
+        <div class="form-bg">
+            <table class="typ1 strp" width="100%">
+                <tr>
+                    <td style="width:50%;">
+
+                        <table class="typ1 strp" id="tbl_obat_input" width="100%">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:center;" colspan="2">{{Form Obat Kronis Pasien}} [No. SJP :
+                                        {VNOAPOTIK}]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="label" style="width:30%;">{{Jenis Obat}}</td>
+                                    <td>
+                                        <input type="radio" class="jenis_obat" name="jenis_obat"
+                                            id="jenis_obat_nonracikan" value="nonracikan" /> Non Racikan
+                                        <input type="radio" class="jenis_obat" name="jenis_obat" id="jenis_obat_racikan"
+                                            value="racikan" /> Racikan
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label">{{Data Obat}} [SIMRS]</td>
+                                    <td>
+                                        <b class="data_obat"></b>
+                                        <input type="hidden" name="kode_brg" id="kode_brg" />
+                                        <input type="hidden" name="nama_brg" id="nama_brg" />
+                                        <input type="hidden" name="kode_trans_d" id="kode_trans_d" />
+                                        <input type="hidden" name="kode_brg_bpjs" id="kode_brg_bpjs" />
+                                        <input type="hidden" name="nama_brg_bpjs" id="nama_brg_bpjs" />
+                                        <input type="hidden" name="harga_satuan" id="harga_satuan" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label">{{Data Obat}} [BPJS]</td>
+                                    <td>
+                                        <b class="data_obat_bpjs"></b>
+                                    </td>
+                                </tr>
+                                <tr class="obt_racikan" style="display: none;">
+                                    <td class="label">{{Jenis Kemasan}}</td>
+                                    <td>
+                                        {CBJENISK}
+                                    </td>
+                                </tr>
+                                <tr class="obt_racikan" style="display: none;">
+                                    <td class="label">{{Permintaan Racikan}}</td>
+                                    <td>
+                                        <input type="text" name="permin_racikan" id="permin_racikan"
+                                            style="width:70px;" />
+                                    </td>
+                                </tr>
+                                <tr class="obt_racikan" style="display: none;">
+                                    <td class="label">{{Sedia}}</td>
+                                    <td>
+                                        <input type="text" name="sedia" id="sedia" readonly style="width:70px;" />
+                                        &nbsp;&nbsp;&nbsp;&nbsp;
+                                        {{Jumlah Racikan}} :
+                                        <input type="text" name="jumlah_raci" id="jumlah_racikan" readonly
+                                            style="width:70px;" />
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label">{{Signa}}</td>
+                                    <td>
+                                        <input type="text" name="s1" id="s1" style="width:70px;"
+                                            onkeyup="hitung_hari(); return checkInput(this);" /> X
+                                        <input type="text" name="s2" id="s2" style="width:70px;"
+                                            onkeyup="hitung_hari(); return checkInput(this);" />
+                                        &nbsp;&nbsp;
+                                        Hari : <input type="text" readonly name="hari" id="hari" style="width:70px;"
+                                            onkeyup="return checkInput(this);" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label">{{Jumlah Obat}}</td>
+                                    <td>
+                                        <input type="text" name="jml_obat" id="jml_obat" style="width:70px;"
+                                            onkeyup="hitung_hari();hitung_harga();  return checkInput(this); " />
+                                        <input type="hidden" name="faktor_pelayanan" id="faktor_pelayanan" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label">{{Biaya Tagihan}}</td>
+                                    <td>
+                                        <input type="text" name="biaya_tagihan" id="biaya_tagihan"
+                                            onkeyup="return checkInput(this);" />
+                                        <i style="color:red;font-size:7pt;line-height:8pt;" id="txt_harga"></i>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="label">{{Catatan Khusus}}</td>
+                                    <td>
+                                        <input type="text" name="catatan_khusus" id="catatan_khusus" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2">
+                                        <input type="button" name="btn_reset" id="btn_reset" value="{{Reset}}"
+                                            class="btn" onClick="reset_data();"
+                                            style="float: right;margin-left:10px;" />
+                                        <input type="button" name="btn_simpan" id="btn_simpan" value="{{Simpan}}"
+                                            class="btn btn-primary" onClick="simpan_data();" style="float: right;" />
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                    </td>
+                    <td>
+
+                        <div style="height:300px;overflow-y:scroll;">
+                            <table class="typ1 strp" id="tbl_obat_pasien" width="100%">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:center;" colspan="5">{{List Obat Kronis Pasien}} [No.
+                                            Resep : {VNORESEP}, No. Resep BPJS : {VNORESEP_BPJS}]</th>
+                                    </tr>
+                                    <tr>
+                                        <th>{{Obat}}</th>
+                                        <th>{{Jenis}}</th>
+                                        <th>{{Signa}}</th>
+                                        <th>{{Qty}}</th>
+                                        <th>{{Fungsi}}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                                    <tr>
+                                        <td>{VOBAT}</td>
+                                        <td>{VJENIS}</td>
+                                        <td>{VSIGNA}</td>
+                                        <td>{VQTY}</td>
+                                        <td style="text-align:center;">{VFUNGSI}</td>
+                                    </tr>
+                                    <!-- END DYNAMIC BLOCK: row -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+
+                        <table class="typ1 strp" id="tbl_obat" width="100%">
+                            <thead>
+                                <tr>
+                                    <th>{{Kode Obat}}</th>
+                                    <th>{{Kode Obat BPJS}}</th>
+                                    <th>{{Nama Obat}}</th>
+                                    <th>{{S1}}</th>
+                                    <th>{{S2}}</th>
+                                    <th>{{Hari}}</th>
+                                    <!--th>{{Permintaan}}</th-->
+                                    <th>{{Jumlah}}</th>
+                                    <th>{{By. Tagihan}}</th>
+                                    <th>{{Fungsi}}</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </form>
+</div>
+<script type="text/javascript">
+$(document).ready(function(){
+	<!-- BEGIN DYNAMIC BLOCK: row_d -->
+	{ADDITEM}
+	<!-- END DYNAMIC BLOCK: row_d -->
+});
+function checkInput(obj){
+	var pola = "^[0-9.]+$";
+	rx = new RegExp(pola);
+	if (!obj.value.match(rx))
+	{
+		if (obj.lastMatched)
+		{
+			//obj.value = obj.lastMatched;
+			obj.value = "";
+		}
+		else
+		{
+			obj.value = "";
+		}
+	}
+	else
+	{
+		obj.lastMatched = obj.value;
+	}
+}
+
+function reset_data(){
+	$('input[name="jenis_obat"]').attr('checked', false);
+	$('#kode_brg').val('');
+	$('#nama_brg').val('');
+	$('#s1').val('');
+	$('#s2').val('');
+	$('#hari').val('');
+	$('#jml_obat').val('');
+	$('#biaya_tagihan').val('');
+	$('#catatan_khusus').val('');
+	$(".data_obat").html('');
+	$("#kode_brg_bpjs").val('');
+	$("#nama_brg_bpjs").val('');
+	$(".data_obat_bpjs").html('');
+        $("#txt_harga").html('');
+}
+
+function hapusn(nosjp,kodeobatbpjs,noresep, kd_trans, tipeobat){
+	if(confirm('Hapus Data Obat ?')){
+		$.ajax({
+                                url     : '?mod=farmasi_apotek_online_nh&cmd=hapus_obat',
+                                data    : {
+                                                no_sjp:nosjp,
+                                                no_resep:noresep,
+                                                kd_obat:kodeobatbpjs,
+						kd_trans:kd_trans,
+						tipe_obat:tipeobat
+					},
+                                success : function(d){
+                                        var h = JSON.parse(d);
+                                        alert('['+h.code+'] '+h.msg);
+					
+                                        location.reload();
+                                        
+				},
+		});
+	}
+}
+
+function validateInputOnKeyUp(input) {
+    const value = parseFloat(input.value); // Mengubah input menjadi float
+
+    if (value < 0 || (!Number.isInteger(value) && !isNaN(value))) {
+                alert("Nilai input tidak boleh desimal atau negatif.");
+                input.value = 0; // Mengosongkan input jika tidak valid
+    }
+}
+
+function simpan_data(){
+	var jenis_obat = $('input[name="jenis_obat"]:checked').val();
+	var s1 = ($('#s1').val()).trim();
+	var s2 = ($('#s2').val()).trim();
+	var hari = ($('#hari').val()).trim();
+	var jml_obat = ($('#jml_obat').val()).trim();
+	var biaya_tagihan = ($('#biaya_tagihan').val()).trim();
+	var catatan_khusus = ($('#catatan_khusus').val()).trim();
+	var kode_brg = ($('#kode_brg').val()).trim();
+	var nama_brg = ($('#nama_brg').val()).trim();
+	var kode_brg_bpjs = ($('#kode_brg_bpjs').val()).trim();
+	var nama_brg_bpjs = ($('#nama_brg_bpjs').val()).trim();
+	var jenis_kemasan = ($('#jenis_kemasan').val()).trim();
+	var permintaan_racikan = ($('#permin_racikan').val()).trim();
+	var kode_trans_d = ($('#kode_trans_d').val()).trim();
+
+	if($('#jenis_obat_nonracikan').is(':checked') === false && $('#jenis_obat_racikan').is(':checked') === false){
+		alert('Harap Pilih Jenis Obat !');
+		return false;
+	}
+
+	if(jenis_obat == 'racikan' && jenis_kemasan == ''){
+		alert('Harap Pilih Jenis Kemasan !');
+                return false;
+	}
+
+	if(s1 == ''){
+		alert('Signa1 Belum Terisi !');
+		return false;
+	}
+
+	if(s2 == ''){
+		alert('Signa2 Belum Terisi !');
+		return false;
+	}
+
+	if(hari == ''){
+		alert('Hari Belum Terisi !');
+		return false;
+	}
+
+	if(jml_obat == ''){
+		alert('Jumlah Belum Terisi !');
+		return false;
+	}
+
+	if(biaya_tagihan == ''){
+		alert('Biaya Tagihan Belum Terisi !');
+		return false;
+	}
+
+	if(catatan_khusus == ''){
+		alert('Catatan Khusus Belum Terisi !');
+		return false;
+	}
+
+	if(kode_brg == ''){
+		alert('Kode Barang Belum Terisi !');
+		return false;
+	}
+
+	if(nama_brg == '' || nama_brg_bpjs == ''){
+		alert('Nama Barang Belum Terisi !');
+		return false;
+	}
+
+	if(jenis_obat == 'racikan') var addID = 'R';
+	else var addID = 'NR';
+	var real_id = addID+kode_brg;
+	if($("#brg_"+real_id).val() == 't'){
+		alert('Item Sudah Ada di List !!');
+		return false;
+	}
+
+	if(confirm('Simpan Data Obat ?')){
+		$("#btn_simpan, #btn_reset, .btn-input-obat").attr('disabled','disabled');
+                $("#btn_simpan, #btn_reset, .btn-input-obat").css('cursor','not-allowed');
+                $("#btn_simpan, #btn_reset, .btn-input-obat").attr('title','Sedang Proses Pengiriman Data');
+		if(kode_brg_bpjs != ''){
+			
+			var no_resep = '{VNORESEP_BPJS}';
+			var no_apotik = '{VNOAPOTIK}';
+			var kode_trans = '{VKODE_TRANS}';
+			var kd_obat = kode_brg_bpjs;
+			var nm_obat = nama_brg_bpjs;
+			var signa1 = s1;
+			var signa2 = s2;
+			var jml = jml_obat;
+			var jho = $("#hari").val();
+			var cat = $("#catatan_khusus").val();
+
+			$.ajax({
+                	        url     : '?mod=farmasi_apotek_online_nh&cmd=insert_obat',
+        	                data    : {
+						no_sjp:no_apotik, 
+						no_resep:no_resep, 
+						kd_obat:kd_obat, 
+						nm_obat:nm_obat, 
+						signa1:signa1, 
+						signa2:signa2, 
+						jml:jml, 
+						jho:jho, 
+						cat:cat, 
+						kode_brg_bpjs:kode_brg_bpjs,
+						no_apotik:no_apotik,
+						jenis_obat:jenis_obat,
+						kode_trans:kode_trans,
+						kode_brg:kode_brg,
+						jenis_obat:jenis_obat,
+						biaya_tagihan:biaya_tagihan,
+						jenis_kemasan:jenis_kemasan,
+						permintaan_racikan:permintaan_racikan,
+						kode_trans_d:kode_trans_d
+					},
+	                        success : function(d){
+                                	var h = JSON.parse(d);
+                        	        alert('['+h.code+'] '+h.msg);
+                	                //location.reload();
+        	                        if(h.code == '200'){
+						//addItem(kode_brg, nm_obat, s1, s2, hari, jml_obat, biaya_tagihan, jenis_obat, kd_obat, kode_trans);
+						$("#btn_input_"+kode_brg).css('display','none');
+						reset_data();
+						location.reload()
+	                                }
+
+					$("#btn_simpan, #btn_reset, .btn-input-obat").removeAttr('disabled');
+                		        $("#btn_simpan, #btn_reset, .btn-input-obat").css('cursor','pointer');
+		                        $("#btn_simpan, #btn_reset, .btn-input-obat").attr('title','');
+					location.reload()
+                                	return false;
+                        	}
+                	});
+		}else{
+			alert('Obat Belum Mapping');
+			$("#btn_simpan, #btn_reset, .btn-input-obat").removeAttr('disabled');
+        	        $("#btn_simpan, #btn_reset, .btn-input-obat").css('cursor','pointer');
+	                $("#btn_simpan, #btn_reset, .btn-input-obat").attr('title','');
+		}
+	}else{
+		return false;
+	}
+}
+
+
+
+function inputData(kode_brg, nama_brg, jenis_obat, signa1, signa2, qty, jumlah, durasi, racikan, harga, kode, nama, tgl_mapping, banyak, kd_trans_d, faktor_pelayanan, sediaan){
+	//var qty = 30; // Info tim UAT, default hardcode 30
+
+	console.log(banyak)
+	
+	if(kode == ''){
+		alert('Item '+kode_brg+':'+nama_brg+' belum di mapping kode Item BPJS  ');
+		return false;
+	}
+	if(racikan == 'f'){
+		var addID = 'NR';
+		$(".obt_racikan").hide()
+	}else{
+		var addID = 'R';
+		$(".obt_racikan").show()
+		$("#permin_racikan").val(sediaan)
+		$("#sedia").val(sediaan)
+		var jml_racikan = parseFloat(signa1) * parseFloat(signa2) * parseFloat(durasi) 
+		$("#jumlah_racikan").val(jml_racikan)	
+	}
+	
+	var real_id = addID+kode_brg;
+	if($("#brg_"+real_id).val() == 't'){
+		alert('Item Sudah Ada di List !');
+		return false;
+	}
+
+	$('input[name="jenis_obat"]').attr('checked', false);
+	if(jenis_obat == '1'){
+		$("#jenis_obat_nonracikan").attr("checked",true);
+	}else{
+		$("#jenis_obat_racikan").attr("checked",true);
+	}
+
+	if(parseInt(harga) > 0){ // Apabila dari mappingan sudah ada harga
+		var harga_obt = (23/30) * harga * ( parseInt(1) + parseFloat(faktor_pelayanan)) * qty;
+		var txt_harga = '* Harga diambil dari hasil mapping BPJS tanggal '+tgl_mapping+'<br>* Harga satuan sebesar '+harga+'';
+	}else{
+		var harga_obt = jumlah;
+		var txt_harga = '* Harga diambil dari tagihan pasien';
+	}
+
+
+	$(".data_obat").html(kode_brg+" - "+nama_brg);
+	$("#kode_brg").val(kode_brg);
+	$("#nama_brg").val(nama_brg);
+	$("#s1").val(signa1);
+	$("#s2").val(signa2);
+	$("#hari").val(durasi);
+	$("#jml_obat").val(qty);
+	$("#faktor_pelayanan").val(faktor_pelayanan);
+	$("#biaya_tagihan").val(harga_obt);
+	$("#kode_brg_bpjs").val(kode);
+	$("#nama_brg_bpjs").val(nama);
+	$(".data_obat_bpjs").html(kode+" - "+nama);
+	$("#txt_harga").html(txt_harga);
+	$("#kode_trans_d").val(kd_trans_d);
+	$("#harga_satuan").val(harga);
+	hitung_hari();
+}
+
+function hitung_jumlah(){
+	var permin_racikan = $("#permin_racikan").val();
+	var sedia = $("#sedia").val();
+	var jml_racikan = $("#jumlah_racikan").val();
+
+	var jumlah_obat = (parseFloat(permin_racikan) / parseFloat(sedia)) * parseFloat(jml_racikan)
+	$("#jml_obat").val(jumlah_obat)
+}
+
+function hitung_hari(){
+	var signa1 = $("#s1").val();
+	var signa2 = $("#s2").val();
+	var jml_obat = $("#jml_obat").val();
+	
+	/*if(signa1 > 3 || signa2 > 1){
+		 signa1 = 3
+		 signa2 = 1
+
+		 $("#s1").val(signa1);
+		 $("#s2").val(signa2)		
+		 alert('Jumlah Signa Tidak Boleh Lebih dari 3x1.');
+	}*/	
+	
+	if( (parseFloat(signa1) * parseFloat(signa2)) > 0 )
+		var hari = parseFloat(jml_obat) / (parseFloat(signa1) * parseFloat(signa2)) ;
+	else 
+		var hari = 0;
+
+	if(hari > 30){
+		$("#hari").val(Math.ceil(30))
+		alert('Jumlah Hari Tidak Boleh Lebih Dari 30 Hari. Harap Ubah Signa atau Jumlah Obat');
+		return false;
+	}
+
+	$("#hari").val(Math.ceil(hari));
+}
+
+function hitung_harga(){
+	var jml_obat = $("#jml_obat").val();
+	var harga_satuan = $("#harga_satuan").val()
+	var faktor_pelayanan = $("#faktor_pelayanan").val()
+
+	var harga_total = (23/30) * harga_satuan * (parseFloat(1) + parseFloat(faktor_pelayanan)) * jml_obat; 
+	$("#biaya_tagihan").val(harga_total);
+}
+
+function addItem(kode_brg, nama_brg, s1, s2, hari, jml_obat, biaya_tagihan, jenis_obat, kode_brg_bpjs, tipe_obat){
+	var tblList     = document.getElementById("tbl_obat");
+	var tblBody     = tblList.tBodies[0];
+	var lastRow     = tblBody.rows.length;
+	var row         = tblBody.insertRow(lastRow);
+
+	//console.log(kode_trans)
+
+	if(jenis_obat == 'racikan') var addID = 'R';
+	else var addID = 'NR';
+
+	var real_id = addID+kode_brg;
+	row.setAttribute("id",real_id);
+
+	var newCell = row.insertCell(0);
+	newCell.innerHTML = kode_brg;
+	newCell.innerHTML += '<input type="hidden" id="brg_'+real_id+'" value="t" />';
+
+	var newCell = row.insertCell(1);
+	newCell.innerHTML = kode_brg_bpjs;
+
+	var newCell = row.insertCell(2);
+	newCell.innerHTML = nama_brg;
+
+	var newCell = row.insertCell(3);
+	newCell.innerHTML = s1;
+
+	var newCell = row.insertCell(4);
+	newCell.innerHTML = s2;
+
+	var newCell = row.insertCell(5);
+	newCell.innerHTML = hari;
+
+	var newCell = row.insertCell(6);
+	newCell.innerHTML = jml_obat;
+
+	var newCell = row.insertCell(7);
+	newCell.innerHTML = biaya_tagihan;
+
+	var newCell = row.insertCell(8);
+        newCell.innerHTML = "<input type='button' onclick=\"hapusn('{VNOAPOTIK}','"+kode_brg_bpjs+"','{VNORESEP_BPJS}','{VKODE_TRANS}','"+tipe_obat+"');\" name='hapus' value='Hapus'>";
+		/*
+	var newCell = row.insertCell(8);
+	newCell.innerHTML = '<input type="button" value="Hapus" class="btn btn-danger" onClick="hapusRow(\''+real_id+'\');" />';
+		*/
+	
+}
+
+function hapusRow(rowid){  
+	var row = document.getElementById(rowid);
+	row.parentNode.removeChild(row);
+}
+</script>
+<!-- END : bpjs/apotek_online_input_obat.html -->

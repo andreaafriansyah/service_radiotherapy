@@ -3218,7 +3218,7 @@ class report_rl extends report
 
 
 
-        if($is_excel=='t' || $this->get_var('is_print') == 't'){
+        if($this->get_var('xls') || $this->get_var('is_print') == 't'){
 			$rs = $base->dbquery($sql);
             $rs2         = $base->dbQuery($sql);
        	}else{
@@ -3241,7 +3241,7 @@ class report_rl extends report
         	$QUERY_STRING = $link; 
         	$p = new TeraNavbar($base);
         	$p->show_page_num=true;
-        	$rs = $p->Execute($sql,'25','25');
+        	$rs = $p->Execute($sql,'50','50');
         	$l = "";
         	$links = $p->getlinks("all", "on");
         	for ($y = 0; $y < count($links); $y++)

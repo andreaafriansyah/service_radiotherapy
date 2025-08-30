@@ -3291,7 +3291,7 @@ class farmasi_report_stat extends modules
     function sub_act_laporan_penjualan_barang($base)/*{{{*/
 	{			
 	
-    #if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+    if($_SESSION['userdata']->pid==1) $base->db->debug = true;
    
     $tgl1     = $this->get_var('tgl1');
     $h        = $this->get_var('h');

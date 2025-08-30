@@ -47,20 +47,6 @@ class purchasing extends Modules
             $base->getLang('Obat/Alkes Rawat Jalan') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=f&is_inpatient=f',
           )),
           $base->getLang('Permintaan Pembelian Logistik Umum') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=t',
-          /*
-          $base->getLang('Permintaan Pembelian Logistik') => array('pesanan.png', array(
-            // $base->getLang('Logistik Rawat Inap') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=t&is_inpatient=t',
-            // $base->getLang('Logistik Rawat Jalan') => '?mod=farmasi_purchasing&cmd=list_pr&is_log=t&is_inpatient=f',
-            $base->getLang('Logistik Umum')   => array('ap.png', array(
-                $base->getLang('Rawat Inap')     => '?mod=farmasi_purchasing&cmd=list_pr&is_log=t&is_inpatient=t&is_aset=f&' . MYSID,
-                $base->getLang('Rawat Jalan')    => '?mod=farmasi_purchasing&cmd=list_pr&is_log=t&is_inpatient=f&is_aset=f&' . MYSID,
-            )),
-            $base->getLang('Logistik Asset')   => array('ap.png', array(
-                $base->getLang('Rawat Inap')     => '?mod=farmasi_purchasing&cmd=list_pr&is_log=t&is_inpatient=t&is_aset=t&' . MYSID,
-                $base->getLang('Rawat Jalan')    => '?mod=farmasi_purchasing&cmd=list_pr&is_log=t&is_inpatient=f&is_aset=t&' . MYSID,
-            )),
-          )),
-          */
           $base->getLang('Validasi Pembelian') => array('pesanan.png', array(
 						$base->getLang('Pembelian Obat/Alkes') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=f&ordertype=approval&aptype=-1&' . MYSID,
             $base->getLang('Pembelian Logistik Umum') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=-1&' . MYSID,
@@ -70,26 +56,11 @@ class purchasing extends Modules
             $base->getLang('Obat/Alkes Rawat Jalan') => '?mod=farmasi_purchasing&cmd=list_po&is_log=f&is_inpatient=f',
           )),
           $base->getLang('Surat Pesanan Logistik Umum') => '?mod=farmasi_purchasing&cmd=list_po&is_log=t',
-          /*
-          $base->getLang('Surat Pesanan Logistik') => array('pesanan.png', array(
-            // $base->getLang('Logistik Rawat Inap') => '?mod=farmasi_purchasing&cmd=list_po&is_log=t&is_inpatient=t',
-            // $base->getLang('Logistik Rawat Jalan') => '?mod=farmasi_purchasing&cmd=list_po&is_log=t&is_inpatient=f',
-            $base->getLang('Logistik Umum')   => array('ap.png', array(
-                $base->getLang('Rawat Inap')     => '?mod=farmasi_purchasing&cmd=list_po&is_log=t&is_inpatient=t&is_aset=f&' . MYSID,
-                $base->getLang('Rawat Jalan')    => '?mod=farmasi_purchasing&cmd=list_po&is_log=t&is_inpatient=f&is_aset=f&' . MYSID,
-            )),
-            $base->getLang('Logistik Asset')   => array('ap.png', array(
-                $base->getLang('Rawat Inap')     => '?mod=farmasi_purchasing&cmd=list_po&is_log=t&is_inpatient=t&is_aset=t&' . MYSID,
-                $base->getLang('Rawat Jalan')    => '?mod=farmasi_purchasing&cmd=list_po&is_log=t&is_inpatient=f&is_aset=t&' . MYSID,
-            )),
-          )),
-          */
-          // $base->getLang('Surat Pesanan Laboratorium') => '?mod=farmasi_purchasing&cmd=list_po&is_log=f&is_lab=t',
           $base->getLang('Surat Pesanan Jasa/Perintah kerja') => array('pesanan.png', array(
             $base->getLang('Jasa/Perintah kerja Rawat Inap') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=f&is_inpatient=t',
             $base->getLang('Jasa/Perintah kerja Rawat Jalan') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=f&is_inpatient=f',
           )),
-					$base->getLang('Jasa/Perintah kerja Logistik Umum') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=t',
+					$base->getLang('Surat Perintah Kerja Purchasing Umum') => '?mod=farmasi_purchasing&cmd=po_jasa_spk&is_log=t',
           )),
         $base->getLang('Approval PR') => array('approval.png', array(
           $base->getLang('Approval Farmasi') => array('approval.png', array(
@@ -100,7 +71,6 @@ class purchasing extends Modules
             $base->getLang('Logistik Umum') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=1&is_log=t&' . MYSID,
             $base->getLang('K.A Dept Umum') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=2&is_log=t&' . MYSID,
             $base->getLang('K.A. DIV Keuangan') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=3&is_log=t&' . MYSID,
-            // $base->getLang('Direktur RS') => '?mod=approval_purchasing&cmd=list_outstandingpr&is_log=t&ordertype=approval&aptype=4&is_log=t&' . MYSID,
           )),
         )),
         $base->getLang('Approval PO') => array('approval.png', array(
@@ -113,6 +83,12 @@ class purchasing extends Modules
             $base->getLang('Purchasing Unit') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=t&level=1&' . MYSID,
             $base->getLang('Kadiv Keuangan') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=t&level=2&' . MYSID,
             $base->getLang('Purchasing Corporate') => '?mod=approval_purchasing&cmd=list_approval_po&is_log=t&level=3&' . MYSID,
+          )), 
+          $base->getLang('Approval SPK') => array('approval.png', array(
+            $base->getLang('Purchasing Unit') => '?mod=approval_purchasing&cmd=list_approval_spk&level=1&' . MYSID,
+            $base->getLang('Kadiv Keuangan') => '?mod=approval_purchasing&cmd=list_approval_spk&level=2&' . MYSID,
+            $base->getLang('Purchasing Corporate Asmen') => '?mod=approval_purchasing&cmd=list_approval_spk&level=3&' . MYSID,
+            $base->getLang('Purchasing Corporate Manager') => '?mod=approval_purchasing&cmd=list_approval_spk&level=4&' . MYSID,
           )),
         )),
         /* $base->getLang('Approval Farmasi') => array('approval.png', array(
@@ -4283,6 +4259,289 @@ function sub_popup_item_approval_info($base)/*{{{*/
   $this->tpl = $tpl;
 }/*}}}*/
 
+  function sub_list_approval_spk ($base){
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $tpl = $base->_get_tpl('list_approval_spk.html');
+
+    $is_excel = $this->get_var('is_excel');
+    $is_print = $this->get_var('is_print');
+    if ($is_excel == 'yes') {
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=list_approval_spk.xls');
+      $tpl = $base->_get_tpl('list_approval_spk_prn.html');
+
+      // CSS. dadan 2006-08-31
+      $filename   = $base->kcfg['basedir']."/images/style.css";
+      $fd         = fopen ($filename, "r");
+      $css        = fread ($fd, filesize ($filename));
+      fclose ($fd);
+      $tpl->assign('STYLE.CSS', $css);
+
+      $tpl->defineDynamicBlock('XLSHIDE');
+      $tpl->assign('XLSHIDE', '');
+    } elseif ($is_print == 'yes')
+      $tpl = $base->_get_tpl('list_approval_spk_prn.html');
+
+    $dp = New DateParse;
+    $tpl->defineDynamicBlock('row');
+    $kbid = $this->get_var('kbid', 1);
+    $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
+    $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+    $is_log = $this->get_var('is_log', 'f');
+    $stat_id = $this->get_var('stat_id', 0);
+    $level = $this->get_var('level', 0);
+    $level_min = $level - 1;
+		if ($level == 4) $level_min = 1;
+		$mst_lvl_field = array(
+			1 => '',
+			2 => '_t2',
+			3 => '_t3',
+      4 => '_t4',
+		);
+		$lvl_field = $mst_lvl_field[$level];
+    $jum_poid = 0;
+    $kode_po_ft = $this->get_var('kode_po_ft');
+    $appuser_ft = $this->get_var('appuser_ft');
+		$mst_label_approval = array(
+      1 => 'Purchasing Unit',
+      2 => 'Kadiv Keuangan',
+      3 => 'Purchasing Corporate Ast. Manager',
+      4 => 'Purchasing Corporate Manager',
+    );
+
+    $sql_appuser = "SELECT a.name_real, a.name_real FROM person a,emp b WHERE a.pid = b.pid AND b.is_discharged IS NOT TRUE ORDER by a.name_real";
+    $rs_appuser = $base->dbQuery($sql_appuser);
+    //echo $appuser_ft;
+    $cb_appuser = $rs_appuser->getMenu2('appuser_ft', $appuser_ft, true, false, 0, 'class="textbox" id="appuser_ft"');
+
+		$is_inpatient = $this->get_var('is_inpatient');
+    $rs_inp = $base->dbQuery("SELECT '', NULL UNION ALL
+			SELECT 'Rawat Jalan', 'f' UNION ALL
+			SELECT 'Rawat Inap', 't' UNION ALL
+      SELECT 'Logistik Umum', 'l' ");
+    $cb_inp = $rs_inp->getMenu2('is_inpatient', $is_inpatient, true, false, 0, 'class="textbox" id="is_inpatient"');
+
+    $empty_data = '<tr><td align="center" colspan="18">Data Tidak Ditemukan</td></tr>';
+
+    $data = $this->_get_list_spk($base);
+
+    if ($data['status'] == 'success') {
+      $noo = 1; 
+      $po_id = '';
+      foreach ($data['result'] as $row) {
+        if ($po_id != $row['po_id']) {
+          $jum_poid = $noo;
+          $no = $noo;
+          $kode_spbgb = $row['kode'];
+          $tgl_spgb = $row['tgl'];
+          $pbf = $row['pbf'];
+          $desc = $row['keterangan'];
+          $user = $row['user']; 
+	  $diskon_final = $row['diskon_final'];
+
+          if($row['app_'. $level]){
+            $approval = ($row['app_'. $level] == 2) ? '' : $row['app_'. $level.'_by'];
+            $rejected = ($row['app_'. $level] == 1) ? '' : $row['app_'. $level.'_by'];
+          }
+          
+          $is_reject = 'f';
+          $reject_at = 0;
+          if($row['app_'. $level] == 2) {
+            $is_reject = 't';
+            $reject_at = $row['level'];
+          } 
+
+          $class = '';
+
+	  $edit_desc = '<a href="#" type="button" class="btn btn-default btn-xs btn-edit-desc" data-id="'.$row['po_id'].'" data-desc="'.$desc.'" title="Edit Keterangan"><i class="fas fa-edit"></i></a>';
+
+          if($is_reject != 't') {
+		$btnapp = '';
+	        if ($row['level'] < $level+1 && $row['is_terima'] != 't') {
+			$btnapp = '<input type="checkbox" name="poid['.$row['po_id'].']" id="poid['.$no.']" value="'.$row['po_id'].'" />';
+		}
+		if ($row['app_'. $level] == 1) $class = 'approved';
+          }
+          
+          if ($is_reject == 't') {
+	    $btnapp = '';
+            $class = 'rejected';
+          }
+
+          $noo++;
+
+          if($po_id != ''){
+	   
+	   $tpl->assignDynamic('row', array(
+              'VNO'       => '',
+              'VKODEPO'   => '',
+              'VTGLPO'    => '',
+              'VDELIVPO'  => '',
+              'VROOM'     => '',
+              'VALASAN_PR'=> '',
+              'VITEM'     => '',
+              'VQTY'      => '',
+              'VDISKON'   => '',
+              'VPPN'      => '',
+              'VSATUAN'   => '',
+              'VTAX'      => '',
+              'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya-$diskon_final),
+              'VTAX_TYPE' => '',
+              'VPBF'      => '',
+              'VDESC'     => '',
+              'VPAY_TYPE' => '',
+              'VUSER'     => '',
+	      'VAPPROVAL' => '',
+	      'VREJECTED' => '',
+              'VBTNAPP'   => '',
+              'VEDIT_DESC'=> '',
+              'VCLASS'   => $last_class,
+            ));
+
+            $tpl->parseConcatDynamic('row');
+
+            $sub_total = 0;
+            $tax_rp = 0;
+          }
+
+        } else {
+          $no = $kode_spbgb = $tgl_spgb = $tgl_deliv = $room = $pbf = $desc = $pay_type = $user = $approval = $rejected = $btnapp = $edit_desc = '';
+	}
+
+        $tpl->assignDynamic('row', array(
+          'VNO'       => $no,
+          'VPO_ID'    => $row['po_id'],
+          'VKODEPO'   => $kode_spbgb,
+          'VTGLPO'    => $tgl_spgb,
+          'VDELIVPO'  => $tgl_deliv,
+          'VROOM'     => $room,
+          'VALASAN_PR'=> $row['alasan_pembelian'],
+          'VITEM'     => $row['item'],
+          'VQTY'      => $row['qty'],
+          'VDISKON'   => $row['discount_persen'],
+          'VPPN'      => $this->format_money($base, $row['ppn']),
+          'VTAX'      => $this->format_money($base, $row['tax_rp_curr']),
+          'VSATUAN'   => $this->format_money($base, $row['harga_satuan_curr']),
+          'VTOTAL'    => $this->format_money($base, $row['total'] - $row['tax_rp_curr']),
+          'VTAX_TYPE' => $row['tax_type'],
+          'VPBF'      => $pbf,
+          'VDESC'     => nl2br($desc),
+          'VPAY_TYPE' => $pay_type,
+          'VUSER'     => $user,
+          'VAPPROVAL' => $approval,
+          'VREJECTED' => $rejected,
+          'VBTNAPP'   => $btnapp,
+          'VEDIT_DESC'=> $edit_desc,
+          'VCLASS'=> $class,
+        ));
+				$ppnnya = $row['ppn'];
+        $po_id = $row['po_id'];
+        $tax_rp += $row['tax_rp_curr'];
+        $sub_total += $row['total'] - $row['tax_rp_curr'];
+        $last_class = $class;
+
+        $tpl->parseConcatDynamic('row');
+      }
+
+      if($po_id != '' && $sub_total != ''){
+        $tpl->assignDynamic('row', array(
+          'VNO'       => '',
+          'VKODEPO'   => '',
+          'VTGLPO'    => '',
+          'VDELIVPO'  => '',
+          'VROOM'     => '',
+          'VALASAN_PR'     => '',
+          'VITEM'     => '',
+          'VQTY'      => '',
+          'VDISKON'      => '',
+          'VSATUAN'   => '',
+          'VTAX'      => $this->format_money($base, $tax_rp),
+          'VTOTAL'    => $this->format_money($base, $sub_total+$ppnnya - $row['diskon_final']),
+          'VTAX_TYPE' => '',
+          'VPBF'      => '',
+          'VDESC'     => '',
+          'VPAY_TYPE' => '',
+          'VUSER'     => '',
+	  'VAPPROVAL' => '',
+	  'VREJECTED' => '',
+          'VAPP_BY'   => '',
+          'VAPP_TIME' => '',
+          'VBTNAPP'   => '',
+	  'VEDIT_DESC'=> '',
+          'VCLASS'=> $class,
+        ));
+
+        $tpl->parseConcatDynamic('row');
+
+        $sub_total = 0;
+        $tax_rp = 0;
+      }
+
+    } else
+      $tpl->assign('row', $empty_data);
+
+    // $sqlb = "SELECT branch_name, kbid FROM konsolidasi_branch WHERE kbid NOT IN (1,2) ORDER BY kbid";
+    // $rsb = $base->dbQuery($sqlb);
+
+    $sqlj = "SELECT 'Farmasi' AS name, 'f' AS id UNION
+      SELECT 'Logistik' AS name, 't' AS id
+      ORDER BY name";
+    $rsj = $base->dbQuery($sqlj);
+
+    $sqls = "SELECT 'ALL' AS name, -1 AS id UNION ALL
+      SELECT 'Approved' AS name, 1 AS id UNION ALL
+      SELECT 'To Be Approve' AS name, 0 AS id UNION ALL
+      SELECT 'Rejected' AS name, -2 AS id";
+    $rss = $base->dbQuery($sqls);
+
+    $tpl->assign(array(
+      'VIS_LOG' => $is_log,
+      'HIDE_LOG' => $is_log == 't' ? 'hidden' : '',
+      'DISP_LOG' => $is_log == 't' ? '' : 'hidden',
+      'CBAPPUSER' => $cb_appuser,
+      'CB_INP' => $cb_inp,
+      'vkode_po_ft' => $kode_po_ft,
+      'JUM_POID'  => $jum_poid,
+      'VLEVEL'  => $level,
+      'TITLE'     => $base->getLang('Approval SPK '.$mst_label_approval[$level]),
+      // 'BRANCH'    => $base->getLang('Branch'),
+      // 'CBBRANCH'  => $rsb->getMenu2('kbid', $kbid, false, false, 0, 'class="textbox" id="kbid"'),
+      // 'VBRANCH'   => $data_branch['branch_name'],
+      'VKBID'     => $kbid,
+      'VDISP'     => $stat_id == 1 ? 'style="display: none;"' : '',
+      'TGL'       => $base->getLang('Periode'),
+      'VTGL1'     => $tgl1,
+      'VTG1'      => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl1))),
+      'VTGL2'     => $tgl2,
+      'VTG2'      => $dp->dbtstamp2stringina(date('Y-m-d', strtotime($tgl2))),
+      'JENIS'     => $base->getLang('Jenis Barang'),
+      'CBJENIS'   => $rsj->getMenu2('is_log', $is_log, false, false, 0, 'class="textbox" id="is_log"'),
+      'VJENIS'    => $is_log == 't' ? $base->getLang('Logistik') : $base->getLang('Farmasi'),
+      'STATUS'    => $base->getLang('Status'),
+      'CBSTATUS'  => $rss->getMenu2('stat_id', $stat_id, false, false, 0, 'class="textbox" id="stat_id"'),
+      'VSTATUS'   => $stat_id == 1 ? $base->getLang('Approve') : $base->getLang('Not Approve'),
+      'LIHAT'     => $base->getLang('Lihat'),
+      'KODEPO'    => $base->getLang('Kode PO'),
+      'TGLPO'     => $base->getLang('Tanggal PO'),
+      'DELIVPO'   => $base->getLang('Delivery Date'),
+      'ROOM'      => $base->getLang('Ruangan'),
+      'ITEM'      => $base->getLang('Item'),
+      'QTY'       => $base->getLang('QTY'),
+      'TOTAL'     => $base->getLang('Total'),
+      'PBF'       => $base->getLang('PBF'),
+      'DESC'      => $base->getLang('Description'),
+      'PAY_TYPE'  => $base->getLang('Payment Type'),
+      'USER'      => $base->getLang('USER'),
+      'APP_BY'    => $base->getLang('Approve By'),
+      'APP_TIME'  => $base->getLang('Approve Time'),
+      'APP'       => $base->getLang('Approve'),
+      'SID'       => MYSID,
+			'DISP_ADMIN'=> $this->S['userdata']->pid == 1 ? '' : 'hidden',
+    ));
+
+    $this->tpl = $tpl;
+  }
+
   function sub_list_approval_po ($base) /*{{{*/
   {
     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
@@ -4555,6 +4814,135 @@ function sub_popup_item_approval_info($base)/*{{{*/
     $this->tpl = $tpl;
   } /*}}}*/
 
+  function _get_list_spk($base){
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $tgl1 = $this->get_var('tgl1', date('d-m-Y', strtotime('-1 week')));
+    $tgl2 = $this->get_var('tgl2', date('d-m-Y'));
+    $is_log = $this->get_var('is_log');
+    $stat_id = $this->get_var('stat_id');
+    $kode_po_ft = $this->get_var('kode_po_ft');
+    $appuser_ft = $this->get_var('appuser_ft');
+    $is_inpatient = $this->get_var('is_inpatient');
+    $level = $this->get_var('level',0);
+    $level_min = ($level > 1) ? $level - 1 : $level; 
+
+    $result = array();
+    if ($user == $myuser && $pass == $mypass) {
+        $addSQL = "";
+        $mst_min_harga = array(
+          1 => " AND a.grand_total_curr >= 0", // minimal 0
+          2 => " AND a.grand_total_curr >= 0 AND COALESCE(f.app_1, '0') = '1'", // minimal 0
+          3 => " AND a.grand_total_curr >= 5000000 AND a.grand_total_curr <= 15000000 AND COALESCE(f.app_2, '0') = '1'", // minimal 5jt dan maksimal 15jt
+          4 => " AND a.grand_total_curr >= 15000001 AND COALESCE(f.app_2, '0') = '1'", // minimal 5jt
+        );
+
+      $addSQL .= $mst_min_harga[$level]; // setup filter limit harga
+
+      if ($stat_id == 1) { // APPROVED
+        $addSQL .= " AND f.app_".$level." = '1'";
+      } else if ($stat_id == 0) { // TO BE APPROVED
+        $addSQL .= " AND COALESCE(f.app_".$level.", '0') = '0'";
+      } else if ($stat_id == -2) { // REJECT
+        $addSQL .= " AND f.app_".$level." = '2'";
+      } else { // ALL
+        $addSQL .= " AND COALESCE(f.app_".$level.", '0') IN ('0', '1', '2')";
+      }
+
+      if($is_inpatient == 'l') {
+        $addSQL .= " AND a.is_log = 't'";
+      } else if($is_inpatient == 'f') {
+        $addSQL .= " AND a.is_inpatient = 'f'";
+      } else if($is_inpatient == 't') {
+        $addSQL .= " AND a.is_inpatient = 't'";
+      }
+
+      if($appuser_ft){
+          $addSQL .= " AND e.name_real = '".$appuser_ft."' ";
+      }
+
+      if($kode_po_ft)
+        $addSQL .= " AND a.kode_po like '%".$kode_po_ft."%'";
+
+	$date_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='approval_spk_date'");
+
+      $sql = "SELECT a.kode_po as kode, a.sjsid as po_id, b.nama_item as item, TO_CHAR(a.date_po, 'dd-mm-YYYY') AS tgl, a.diskon_final,
+	            b.qty ||' '|| b.kode_satuan AS qty, a.ppn, b.tax, b.total, a.grand_total_curr, b.harga_satuan_curr, d.nama_supp as pbf, a.keterangan, a.user_request as user,
+              b.tax_rp_curr, f.*, e.name as tax_type, b.discount_persen
+        FROM spgb_jasa_spk a 
+        INNER JOIN spgb_jasa_spk_d b ON b.sjsid = a.sjsid
+        LEFT JOIN mst_supplier d ON a.kode_supp = d.kode_supp
+        LEFT JOIN (
+            SELECT sjsid,
+              MAX(CASE
+                WHEN aa.level = 1 AND aa.status = 1 THEN '1'
+                WHEN aa.level = 1 AND aa.status = 2 THEN '2'
+              END) AS app_1,
+              MAX(CASE
+                WHEN aa.level = 1 THEN COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI')
+                ELSE ''
+              END) AS app_1_by,
+              MAX(CASE 
+                WHEN aa.level = 2 AND aa.status = 1 THEN '1'
+                WHEN aa.level = 2 AND aa.status = 2 THEN '2'
+              END) AS app_2,
+              MAX(CASE
+                WHEN aa.level = 2 THEN COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI')
+                ELSE ''
+              END) AS app_2_by,
+              MAX(CASE 
+                WHEN aa.level = 3 AND aa.status = 1 THEN '1'
+                WHEN aa.level = 3 AND aa.status = 2 THEN '2'
+              END) AS app_3,
+              MAX(CASE
+                WHEN aa.level = 3 THEN COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI')
+                ELSE ''
+              END) AS app_3_by,
+              MAX(CASE 
+                WHEN aa.level = 4 AND aa.status = 1 THEN '1'
+                WHEN aa.level = 4 AND aa.status = 2 THEN '2'
+              END) AS app_4,
+              MAX(CASE
+                WHEN aa.level = 4 THEN COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI')
+                ELSE ''
+              END) AS app_4_by
+            FROM approval_spk aa
+            LEFT JOIN person bb ON aa.status_changed_by = bb.pid
+            GROUP BY sjsid
+        ) f ON f.sjsid = a.sjsid
+        LEFT JOIN (
+          SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21'
+            WHEN a.setup_name='coa_pph23' THEN 'PPh 23'
+            WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4' END) AS name, a.setup_value
+          FROM global_setup a
+          WHERE a.setup_group='accounting'
+          AND a.setup_name IN ('coa_pph21', 'coa_pph23', 'coa_pasal4')
+        ) e ON (b.tax_type=e.setup_value::INTEGER) 
+        WHERE a.is_closed = 'f' AND DATE(a.date_po) >= '$date_spk' AND DATE(a.date_po) BETWEEN '$tgl1' AND '$tgl2' $addSQL
+        ORDER BY DATE(a.date_po) DESC, a.kode_po DESC, b.nama_item
+      ";
+      $rs = $base->dbQuery($sql);
+      if ($rs->EOF) {
+        $result['status'] = 'error';
+        $result['result'] = 'Data Tidak Ditemukan';
+      } else {
+        $result['status'] = 'success';
+
+        while (!$rs->EOF) {
+          $data[] = $rs->fields;
+
+          $rs->moveNext();
+        }
+
+        $result['result'] = $data;
+      }
+    } else {
+      $result['status'] = 'error';
+      $result['result'] = 'Autentikasi GAGAL';
+    }
+    
+    return $result;
+  }
+
   function _get_list_po($base) /*{{{*/
   {
 		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
@@ -4666,6 +5054,120 @@ function sub_popup_item_approval_info($base)/*{{{*/
     
     return $result;
   } /*}}}*/
+
+  function sub_approval_spk_act ($base){ /*{{{*/
+    $base->db->BeginTrans();
+
+    $sjsid = $this->get_var('sjsid', 0);
+    $kbid = $this->get_var('kbid', 0);
+    $level = $this->get_var('level', 0);
+    $is_reject = $this->get_var('is_reject', 'f');
+    $userid = $this->S['userdata']->pid;
+    $namiuser = trim($this->S['userdata']->real_name);
+    $is_log = $this->get_var('is_log', '', 'txt');
+
+    $record = array(
+      'sjsid' => $sjsid,
+      'userid' => $userid,
+      'username' => $namiuser,
+      'level' => $level,
+      'is_reject' => $is_reject,
+      'is_log' => $is_log
+    );
+    $data = $this->_update_approval_spk($base, $record);
+
+    $dtJSON[] = array(
+      'status'    => $data['status'],
+      'result'    => $data['result']
+    );
+
+    die(json_encode($dtJSON));
+  } /*}}}*/
+
+   function _update_approval_spk ($base, $record) /*{{{*/
+  {
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $sjsid = $record['sjsid'];
+    $userid = $record['userid'];
+    $username = $record['username'];
+    $level = $record['level'];
+		$mst_lvl_field = array(
+			1 => '',
+			2 => '_t2',
+			3 => '_t3',
+		);
+		$lvl_field = $mst_lvl_field[$level];
+    $is_reject = $record['is_reject'];
+
+    $result = array();
+
+    $base->db->BeginTrans();
+
+    if ($is_reject == 't') {
+      $status = 2;
+    }else{
+      $status = 1;
+    }
+
+    if(!empty($level)){
+      $sjsid_arr = explode(",", $sjsid);
+      foreach($sjsid_arr as $sjsid){
+        $rs = $base->dbQuery("SELECT * FROM approval_spk WHERE sjsid = $sjsid AND level = $level");
+
+        $record = array(
+          'status' => $status,
+          'level' => $level
+        );
+
+        if ($rs->EOF) {
+          $record['sjsid'] = $sjsid;
+          $record['status_changed_by'] = $userid;
+          $record['status_changed_on'] = 'now()';
+          $sql = "select * from approval_spk where 1=2";
+          $rs = $base->dbQuery($sql);
+          $sql = $base->db->GetInsertSQL($rs, $record);
+        } else {
+          $record['status_changed_by'] = $userid;
+          $record['status_changed_on'] = 'now()';
+          $sql = $base->db->GetUpdateSQL($rs, $record);
+        } 
+
+        $ok = $base->dbQuery($sql);
+      }
+    }else {
+      $base->db->RollbackTrans();
+
+      $result['status'] = 'gagal';
+      $result['result'] = 'SPK Gagal Diapprove level 0';
+
+      return $result;
+    }
+
+    if ($base->db->debug) {
+      $base->db->RollbackTrans();
+      
+      $result['status'] = 'DEBUG';
+      $result['result'] = 'DEBUG is on, transaction will be discarded';
+
+      return $result;
+    }
+
+    if ($ok) {
+      $base->db->CommitTrans();
+
+      $result['status'] = 'success';
+      $result['result'] = 'SPK Berhasil ' . ($is_reject == 't' ? 'Direject' : 'Diapprove');
+      
+    } else {
+      $base->db->RollbackTrans();
+
+      $result['status'] = 'gagal';
+      $result['result'] = 'SPK Gagal ' . ($is_reject == 't' ? 'Direject' : 'Diapprove');
+    }
+    
+    return $result;
+  } /*}}}*/
+
 
   function sub_approval_po_act ($base) /*{{{*/
   {
@@ -4822,6 +5324,30 @@ function sub_popup_item_approval_info($base)/*{{{*/
 
 		die('D.O.N.E');
   } /*}}}*/
+
+  function sub_update_keterangan_spk($base) /*{{{*/
+	{
+		$keterangan = $this->get_var('desc', '', 'txt');
+		$sjsid = $this->get_var('sjsid', '', 'int');
+		$base->db->beginTrans();
+		$ok = $base->dbQuery("UPDATE spgb_jasa_spk SET keterangan = '{$keterangan}' WHERE sjsid = {$sjsid}");
+
+		if (!$ok) {
+			$base->db->rollbackTrans();
+			$code = 400;
+			$message = 'Gagal update data keterangan';
+		} else {
+			$base->db->commitTrans();
+			$code = 200;
+		}
+
+		header('Content-Type: application/json');
+		http_response_code($code);
+		echo json_encode(array(
+			'message' => $message ?: 'OK',
+		));
+		die();
+	} /*}}}*/
 
 	function sub_update_keterangan($base) /*{{{*/
 	{

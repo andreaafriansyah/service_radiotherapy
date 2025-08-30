@@ -2274,7 +2274,7 @@ class report_company_bill extends report_keuangan
   	//YANG INI ASLI
 	function sub_ar_company_bill_list(&$base)/*{{{*/
 	{    	    		
-		 //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		   
 		if ($is_excel == 1)
@@ -2802,7 +2802,7 @@ class report_company_bill extends report_keuangan
 
 				$sqlpph = "SELECT (coacode || ' - ' || coaname) AS coa, coaid
               FROM gl_coa
-              WHERE coacode IN('101070103')
+              WHERE coacode IN('101070103', '101070102')
               ORDER BY coacode";
 
 
@@ -5522,7 +5522,7 @@ class report_company_bill extends report_keuangan
     	#$base->kcfg['soft_error'] = true; pjs
 
     	//Prepare template.
-    //	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     	$is_excel = $this->get_var('is_excel');
         $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
@@ -9307,29 +9307,31 @@ if($is_inpatient=='a'){
 
 		$this->info_rs($base,$tpl);
 		$sql = "SELECT a.gaaid,a.invoice_num,date(a.mydate) AS mydate, f.bill_type||'-'||f.bill_no AS kodebill,
-				a.duedate,a.mytype,a.myamount, 
-				a.mynote, a.coid, b.bpid,b.invoice_value,
-				c.ifirm_name, coalesce(c.addr_billing,c.addr) as addr, coalesce(c.city_aux,c.city_main) as city_main,
-				coalesce(c.zip_aux,c.zip_main) as zip_main, d.is_inpatient, to_char(d.reg_date,'DD-MM-YYYY') as reg_date,
-				CASE WHEN e.name_real = 'Px Bebas' THEN d.nama_bebas ELSE e.name_real END as name_real,
-				f.total_discount,
-				d.pid, c.contact_person, c.division
-				,d.no_reg, d.current_dept_nr, d.current_bed_nr
-				,c.bank_account, c.nomor_rekening_a_r, c.bank_account_atas_nama, c.cabang ,c.tpa_non_tpa,c.alamat_kirim,c.nama_penjamin_kirim
-        ,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member, DATE(a.duedate) as duedate
-				--add icep
-		FROM gl_ap_ar a, gl_ar_ap_jo b, insurance_firm c, regpatient d, person e, bill_patient f
-		WHERE 
-		a.gaaid=b.gaaid 
-		AND a.coid=c.ifirm_id		
-		AND f.regpid=d.regpid
-		AND b.bpid=f.bpid
-		AND d.pid=e.pid		
-		AND a.coid=$coid
-		AND a.invoice_num='$inv_num'
-		--AND d.is_inpatient='$is_inpatient'
-		--$addsql
-		";
+		        a.duedate,a.mytype,a.myamount,
+						a.mynote, a.coid, b.bpid,b.invoice_value,
+						c.ifirm_name, coalesce(c.addr_billing,c.addr) as addr, coalesce(c.city_aux,c.city_main) as city_main,
+						coalesce(c.zip_aux,c.zip_main) as zip_main, d.is_inpatient, to_char(d.reg_date,'DD-MM-YYYY') as reg_date,
+						CASE WHEN e.name_real = 'Px Bebas' THEN d.nama_bebas ELSE e.name_real END as name_real,
+						f.total_discount, d.pid, c.contact_person, c.division,d.no_reg, d.current_dept_nr, d.current_bed_nr,
+						c.bank_account, c.nomor_rekening_a_r, c.bank_account_atas_nama, c.cabang ,c.tpa_non_tpa,c.alamat_kirim,c.nama_penjamin_kirim,
+						(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member, DATE(a.duedate) as duedate,
+						bank.bank_nama,
+						bank.bank_norek,
+						bank.bank_an,
+						bank.bank_cabang,
+						bank.bank_an,
+						COALESCE(NULLIF(bank.bank_norek, ''), bank.bank_norek2) AS bank_label
+						FROM gl_ap_ar a 
+						LEFT JOIN gl_ar_ap_jo b ON a.gaaid = b.gaaid
+						LEFT JOIN insurance_firm c ON a.coid = c.ifirm_id
+						LEFT JOIN bill_patient f ON b.bpid = f.bpid
+						LEFT JOIN regpatient d ON f.regpid = d.regpid
+						LEFT JOIN person e ON d.pid = e.pid
+						LEFT JOIN bank ON a.bank_id = bank.bankid
+						WHERE 	
+						a.coid = $coid AND a.invoice_num = '$inv_num'";
+
+		
         //echo "<pre>$sql</pre>";
 		$sql_rs="select data from configs where confname='company_name'";
 	    $rs_name=$base->dbGetOne($sql_rs);
@@ -9564,6 +9566,10 @@ if($is_inpatient=='a'){
 
 
 		$tpl->assign(array(
+			'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+			'VBANKAN' 		=> $rs->fields['bank_an'],
+			'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+			'VBANKNOREK'	=> $rs->fields['bank_label'],
 
       'VFIRM_MEMBER' => count($firm_members) ? ' ('.implode(', ', $firm_members).')' : '',
 
@@ -14518,7 +14524,7 @@ if($is_inpatient=='a'){
 
 	function sub_receive_company_bill($base)/*{{{*/
     {
-  //   if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG coaid bpjs melebihi
+    if($_SESSION['userdata']->pid=='1') $base->db->debug = true; # DEBUG coaid bpjs melebihi
 
 		if($this->get_var('is_rekap')=='yes')
 		{
@@ -16399,6 +16405,7 @@ if($is_inpatient=='a'){
 				foreach($arr_move[$noreg]['myamount'] as $k => $myamount)
 				{
 					$ttl_myamount += $myamount;
+					myprint_r(compact(array('ttl_myamount', 'myamount')));
 					$mysaldo += $myamount;
 					$ttl_mysaldo += $myamount;
 					
@@ -16427,6 +16434,7 @@ if($is_inpatient=='a'){
 					$anak_printed = true;
 				}
 			
+				myprint_r(compact(array('ttl_myamount', 'myamount')));
 				$tpl->assignDynamic('row', array(
 					'total_coname'      => 'ENDING BALANCE '.$name,
 					'jml_myamount'=> ($xls)? $ttl_myamount:$this->format_money($base,$ttl_myamount),
@@ -17349,7 +17357,7 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 				c.zip_main, c.contact_person, c.division 
 		FROM gl_ap_ar a,  insurance_firm c
 		WHERE 
-		a.coid=c.ifirm_id		
+		a.coidc.ifirm_id		
 		AND a.coid=$coid
 		AND a.invoice_num='$inv_num'
 		";
@@ -17363,16 +17371,17 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 				a.mynote, a.coid, 
 				c.ifirm_name, c.addr, c.city_main,
 				c.zip_main, c.contact_person, c.division 
-        ,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member
-		FROM gl_ap_ar a, gl_ar_ap_jo b, insurance_firm c, regpatient d, person e, bill_patient f
+        ,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member, bank.bank_nama, bank.bank_norek, bank.bank_an, bank.bank_cabang, COALESCE(NULLIF(bank.bank_norek, ''), bank.bank_norek2) AS bank_label
+		FROM gl_ap_ar a
+		LEFT JOIN gl_ar_ap_jo b ON a.gaaid = b.gaaid
+		LEFT JOIN insurance_firm c ON a.coid = c.ifirm_id
+		LEFT JOIN bill_patient f ON b.bpid = f.bpid
+		LEFT JOIN regpatient d ON f.regpid = d.regpid
+		LEFT JOIN person e ON d.pid = e.pid
+		LEFT JOIN bank ON a.bank_id = bank.bankid
 		WHERE 
-		a.coid=c.ifirm_id		
-		AND a.coid=$coid
+		a.coid=$coid
 		AND a.invoice_num='$inv_num'
-        AND f.regpid=d.regpid
-        AND b.bpid=f.bpid
-        AND d.pid=e.pid
-        AND a.gaaid=b.gaaid
 		";
         
 
@@ -17463,6 +17472,10 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 				'VDESC' 	=> $masuk.''.$keluar,//$rs->fields['invoice_num'],
 				'VKWITANSI' => $nokwitansi,
 				'VTERBILANG' 	=> $terbilang." Rupiah",
+				'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+				'VBANKAN' 		=> $rs->fields['bank_an'],
+				'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+				'VBANKNOREK'	=> $rs->fields['bank_label']
 			));	
 					
 		
@@ -17536,6 +17549,19 @@ function sub_print_invoice_kwitansi($base) //////*{{{*/
 		$this->tpl =& $tpl;
 	}/*}}}*/  	
 	//---------------------------------------------------------------------------ss
+	
+		function sub_ajax_update_bank($base) {
+				$base->db->debug =true;
+				$glid   = $this->get_var("glid", "", "int");
+				$bankid = $this->get_var("bankid", "", "int");
+
+				if ($glid && $bankid) {
+						$sql = "UPDATE gl_ap_ar SET bank_id = $bankid WHERE gaaid = $glid";
+						$base->dbQuery($sql);
+				} else {
+				}
+				exit;
+		}
 
 function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		{
@@ -17552,7 +17578,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 			$tpl=&$base->_get_tpl('print_invoice_kwitansi_xls.html');
 							$disp       = 'none';
 				}else{
-			$tpl=&$base->_get_tpl('print_invoice_kwitansi_maunal_ar.html');
+		//	$tpl=&$base->_get_tpl('print_invoice_kwitansi_maunal_ar.html');
 							$exp        = '<input type="submit" name="Excel" id="Excel" value="Export Excel"  style="border-width: 3px; border-style: double;" />';
 			}
 
@@ -17598,13 +17624,21 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
                 --to_char(d.reg_date,'DD MM YYYY') as reg_date , TO_CHAR(d.discharge_date,'D MM YYYY') as discharge_date,
                 a.gaaid,a.invoice_num,date(a.mydate) AS mydate,
         a.duedate,a.mytype,a.myamount,
-        a.mynote, a.coid
+        a.mynote, a.coid,
+				bk.bank_nama,
+				bk.bank_norek,
+				bk.bank_an,
+				bk.bank_cabang,
+				bk.bank_an,
+				COALESCE(NULLIF(bk.bank_norek, ''), bk.bank_norek2) AS bank_label,
+				a.bank_id
         --c.ifirm_name, c.addr, c.city_main,
         --c.zip_main, c.contact_person, c.division
         --,(CASE WHEN d.firm_member::integer > 0 THEN (SELECT ifirm_name FROM insurance_firm WHERE ifirm_id = d.firm_member) ELSE '' END) as firm_member
     FROM gl_ap_ar a
 		LEFT JOIN gl_ar_ap_jo b ON a.gaaid=b.gaaid--, insurance_firm c, regpatient d, person e, bill_patient f
-    WHERE 1=1
+    LEFT JOIN bank bk ON a.bank_id = bk.bankid
+		WHERE 1=1
     --a.coid=c.ifirm_id
 		AND a.gaaid = $gaaid
   -- AND a.coid=$coid
@@ -17688,6 +17722,10 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				'VDESC' 	=> $masuk.''.$keluar,//$rs->fields['invoice_num'],
 				'VKWITANSI' => $nokwitansi,
 				'VTERBILANG' 	=> $terbilang." Rupiah",
+				'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+				'VBANKAN' 		=> $rs->fields['bank_an'],
+				'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+				'VBANKNOREK'	=> $rs->fields['bank_label']
 			));	
 					
 		
@@ -17798,12 +17836,16 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				date(a.duedate)as duedate,a.mytype,a.myamount, 
 				a.mynote, a.coid, 
 				c.ifirm_name, c.addr, c.city_main,
-				c.zip_main, c.contact_person, c.division 
-                ,c.bank_account, c.nomor_rekening_a_r, c.bank_account_atas_nama, c.cabang
-		FROM gl_ap_ar a,  insurance_firm c
-		WHERE 
-		a.coid=c.ifirm_id		
-		AND a.coid=$coid
+				c.zip_main, c.contact_person, c.division,
+				c.bank_account, c.nomor_rekening_a_r, c.bank_account_atas_nama, c.cabang,
+				d.bank_nama, d.bank_norek, d.bank_an, d.bank_cabang, d.bank_an,
+				COALESCE(NULLIF(d.bank_norek, ''), d.bank_norek2) AS bank_label,
+				a.bank_id
+		FROM gl_ap_ar a
+		LEFT JOIN insurance_firm c ON a.coid = c.ifirm_id
+		LEFT JOIN bank d ON a.bank_id = d.bankid
+		WHERE 		
+		a.coid=$coid
 		AND a.invoice_num='$inv_num'
 		";
 		
@@ -17895,7 +17937,11 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				'VDIVISION'	=> $rs->fields['division'],
                 'SELISIHDATE'   => $diff,
                 'SELISIHKATA'   => strtolower($selisihkata),
-			));	
+								'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+												'VBANKAN' 		=> $rs->fields['bank_an'],
+																'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+																				'VBANKNOREK'	=> $rs->fields['bank_label']
+		));	
 			
 //begin icep
         $rs_bank_account			=$rs->fields['bank_account'];
@@ -17945,7 +17991,11 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		$sql21 = "SELECT data from configs_rs where confname='ar_nama_piutang_keuangan'";
 		$vprint2 = $base->dbGetOne($sql21);
         //end icep
+		$sqlbank = "SELECT bank_nama || ' - ' || bank_an || ' - ' || COALESCE(NULLIF(bank_norek, ''), bank_norek2) AS bank_label, b.bankid FROM bank b";
+		$rs_bank = $base->dbquery($sqlbank);
+		$banklist = $rs_bank->getMenu2('bankid', $rs->fields['bank_id'], true, false, 0, 'id="bankid" style="margin-bottom:5px;" class="textbox" onchange=updateBank(this.value)', 'bankid', 'bank_nama');
 		
+
 		$tpl->assign(array(
 			'STAF' => $staf,
 			'VBank_Account' => $bank_account,
@@ -17953,7 +18003,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 			'VAccount_Number' => $account_num,
 			'COMPANY' => $comp,
 			'SCOMPANY' => $scomp,
-			
+			'VBANKLIST' => $banklist,
 			'COMPANY_REK' => $scomp_rek,
 			'COMPANY_PHONE' => $iniphone,
 			'COMPANY_FAX' => $inifax,
@@ -18074,12 +18124,13 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		$rs_pph = $base->dbQuery($sql_pph);
 
 		$sql = "
-				SELECT e.coaname,c.credit,c.debet,c.coaid,d.nama_costumer as pelanggan,REPLACE(REPLACE(c.detailnote,CHR(58),''),'Manual Jurnal Ar  ', '') as detailnote, a.mynote
+				SELECT e.coaname,c.credit,c.debet,c.coaid,d.nama_costumer as pelanggan,REPLACE(REPLACE(c.detailnote,CHR(58),''),'Manual Jurnal Ar  ', '') as detailnote, a.mynote, bank.bank_nama, bank.bank_norek, bank.bank_an, bank.bank_cabang, COALESCE(NULLIF(bank.bank_norek, ''), bank.bank_norek2) AS bank_label, a.bank_id
 				FROM gl_ap_ar a
 				INNER JOIN gl_trans b ON a.gaaid = b.reff_id AND b.gttid = 63
 				INNER JOIN gl_transdetail c ON b.gltid = c.gltid --AND c.dccid NOTNULL
 				INNER JOIN gl_coa e ON c.coaid = e.coaid
 				LEFT JOIN mst_costumer d ON a.coid = d.coid
+				LEFT JOIN bank ON a.bank_id = bank.bankid
 				WHERE a.gaaid = ".$gaaid."
 				AND c.coaid <> 4398 -- PPN nya di hide , ambil di query lain aja
 				AND c.dccid NOTNULL
@@ -18200,6 +18251,11 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 				'VDIVISION'	=> $rs->fields['division'],
                 'SELISIHDATE'   => $diff,
                 'SELISIHKATA'   => strtolower($selisihkata),
+								'VBANKNAMA'	 	=> $rs->fields['bank_nama'],
+												'VBANKAN' 		=> $rs->fields['bank_an'],
+																'VBANKCABANG' 		=> $rs->fields['bank_cabang'],
+																				'VBANKNOREK'	=> $rs->fields['bank_label']
+			
 			));	
 			
 //begin icep
@@ -18250,7 +18306,10 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		$sql21 = "SELECT data from configs_rs where confname='ar_nama_piutang_keuangan'";
 		$vprint2 = $base->dbGetOne($sql21);
         //end icep
-		
+		$sqlbank = "SELECT bank_nama || ' - ' || bank_an || ' - ' || COALESCE(NULLIF(bank_norek, ''), bank_norek2) AS bank_label, b.bankid FROM bank b";
+		$rs_bank = $base->dbquery($sqlbank);
+		$banklist = $rs_bank->getMenu2('bankid', $rs->fields['bank_id'], true, false, 0, 'id="bankid" style="margin-bottom:5px;" class="textbox" onchange=updateBank(this.value)', 'bankid', 'bank_nama');
+
 		$tpl->assign(array(
 			'STAF' => $staf,
 			'VBank_Account' => $bank_account,
@@ -18258,7 +18317,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 			'VAccount_Number' => $account_num,
 			'COMPANY' => $comp,
 			'SCOMPANY' => $scomp,
-			
+			'VBANKLIST' => $banklist,	
 			'COMPANY_REK' => $scomp_rek,
 			'COMPANY_PHONE' => $iniphone,
 			'COMPANY_FAX' => $inifax,
@@ -20623,10 +20682,10 @@ function sub_ar_company_report($base)/*{{{*/
 		$saldo_pp_all += $saldo_pp;
 		$disc_all += $diskon;
 		$tpl->assignDynamic('row', array(
-		'VTOTALH'   => $this->format_money($base, $total_pp),
-		'VPAYMNETH' => $this->format_money($base, $paymneth_pp),
-		'VSALDOH'   => $this->format_money($base, $saldo_pp),
-		 'VDISKONH'   => $this->format_money($base, $diskon),
+		'VTOTALH'   => ($is_excel == 1) ? $total_pp : $this->format_money($base, $total_pp),
+		'VPAYMNETH' => ($is_excel == 1) ? $paymneth_pp :$this->format_money($base, $paymneth_pp),
+		'VSALDOH'   => ($is_excel == 1) ? $saldo_pp : $this->format_money($base, $saldo_pp),
+		 'VDISKONH'   => ($is_excel == 1) ? $diskon : $this->format_money($base, $diskon),
 
 		)); 
         $tpl->parseConcatDynamic('row');
@@ -20674,11 +20733,11 @@ function sub_ar_company_report($base)/*{{{*/
       'VKIRIM'  => $rs->fields['mydate'],
       'VTERIMA' => $rs->fields[''],
       'VJATUH_TEMPO'  => $rs->fields['duedate'],
-      'VTOTAL'  => $this->format_money($base, $tot_s),
+      'VTOTAL'  => ($is_excel == 1) ? $tot_s : $this->format_money($base, $tot_s),
       #'VPAYMNET'  => $mypayment,
-      'VPAYMNET'  => $this->format_money($base, $pay_s),
-      'VSALDO'  => $this->format_money($base, $sal_s),
-      'VDISKON' => $this->format_money($base,$rs->fields['diskon']),
+      'VPAYMNET'  => ($is_excel == 1) ? $pay_s : $this->format_money($base, $pay_s),
+      'VSALDO'  => ($is_excel == 1) ? $sal_s : $this->format_money($base, $sal_s),
+      'VDISKON' => ($is_excel == 1) ? $rs->fields['diskon'] : $this->format_money($base,$rs->fields['diskon']),
       
     ));
     $tpl1->parseConcatDynamic('row_d');
@@ -20695,10 +20754,10 @@ function sub_ar_company_report($base)/*{{{*/
 		$paymneth_pp_all += $paymneth_pp;
 		$saldo_pp_all += $saldo_pp;
 		$tpl->assignDynamic('row', array(
-		'VTOTALH'   => $this->format_money($base, $total_pp),
-		'VPAYMNETH' => $this->format_money($base, $paymneth_pp),
-		'VSALDOH'   => $this->format_money($base, $saldo_pp),
-		'VDISKONH' => $this->format_money($base,$diskon),
+		'VTOTALH'   => ($is_excel == 1) ? $total_pp : $this->format_money($base, $total_pp),
+		'VPAYMNETH' => ($is_excel == 1) ? $paymneth_pp : $this->format_money($base, $paymneth_pp),
+		'VSALDOH'   => ($is_excel == 1) ? $saldo_pp : $this->format_money($base, $saldo_pp),
+		'VDISKONH' => ($is_excel == 1) ? $diskon : $this->format_money($base,$diskon),
 		)); 
 		$tpl->parseConcatDynamic('row');
  	}
@@ -20736,10 +20795,10 @@ function sub_ar_company_report($base)/*{{{*/
   	'Lihat'    => $base->getLang('Lihat'),
     'IFIRM_ID' => $ifirm_id,
 	'TOTAL_ALL'    => $base->getLang('Total Keseluruhan'),
-	'VTOTALALL'   => $this->format_money($base, $total_pp_all),
-  	'VPAYMNETALL' => $this->format_money($base, $paymneth_pp_all),
-  	'VSALDOALL'   => $this->format_money($base, $saldo_pp_all),
-  	 'VDISKONALL'   => $this->format_money($base, $disc_all),
+	'VTOTALALL'   => ($is_excel == 1) ? $total_pp_all : $this->format_money($base, $total_pp_all),
+  	'VPAYMNETALL' => ($is_excel == 1) ? $paymneth_pp_all : $this->format_money($base, $paymneth_pp_all),
+  	'VSALDOALL'   => ($is_excel == 1) ? $saldo_pp_all : $this->format_money($base, $saldo_pp_all),
+  	 'VDISKONALL'   => ($is_excel == 1) ? $disc_all : $this->format_money($base, $disc_all),
 
   ));
           
@@ -21065,7 +21124,7 @@ function sub_ar_company_report_lama($base)/*{{{*/
 
 function sub_ar_pegawai_report($base)/*{{{*/
 {
-	//die('yahya');
+	
 	$formatMoney = true;
 	$is_excel = $this->get_var('is_excel');
 	if ($is_excel == 1) 
@@ -21082,7 +21141,9 @@ function sub_ar_pegawai_report($base)/*{{{*/
   
 	$tpl->defineDynamicBlock('row');
   
-  
+
+	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+
   $dates = $this->getDateRange();
         
   $sd = (eregi("([0-9]{1,2})-([0-9]{1,2})-([0-9]{4})", $sdate, $regs) ?
@@ -23884,7 +23945,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
                 $rs_other = $base->dbQuery($sql_other);
 
                 /* AMBIL COA DISKON DARI CONTROL PANEL BY REZON 19 OKT 2020 */
-                $sql_diskon = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','601020104','499010105','499020105') ORDER BY coacode";
+                $sql_diskon = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN ('499010101','499010102','499010103','499010104','499020101','499020102','499020103','499020104','601020104','499010105','499020105','201020202') ORDER BY coacode";
 
                 $sql_admin = "SELECT coaname,coaid FROM gl_coa WHERE is_valid='t' AND allow_post='t' AND is_del='f' AND coacode IN('802010102','802010301') ORDER BY coacode";
 
@@ -27760,7 +27821,7 @@ if($val['gcid']<>0)
 				# optimalisasi kueri - ihsan (8 maret 2025)
 				function sub_save_upload_create_ar ($base) /*{{{*/
         {
-					// if($this->S['userdata']->pid == '1') $base->db->debug = true;
+					//if($this->S['userdata']->pid == '1') $base->db->debug = true;
 					set_time_limit(0);
 
 					loadClass('Spreadsheet_Excel_Reader');
@@ -28010,12 +28071,21 @@ if($val['gcid']<>0)
 
 							$filename = 'UPLOAD_CREATE_AR_'.date('d-m-Y').$filename;
 
-							$objWriter->save('create_ar_bpjs_file/'.$filename);
 
-							die("<script>
-								window.open('create_ar_bpjs_file/".$filename."');
-							window.close();
-							</script>");
+							try {
+    								$objWriter->save('create_ar_bpjs_file/'.$filename);
+							} catch (Exception $e) {
+    								echo 'Error saat menyimpan file: ' . $e->getMessage();
+										die();
+						   }
+
+                                                        //$objWriter->save('create_ar_bpjs_file/'.$filename);
+
+           die("<script>
+                                                                window.open('create_ar_bpjs_file/".$filename."');
+                                                        window.close();
+                                                        </script>");
+	
 
 						}
 
@@ -28840,6 +28910,7 @@ if($val['gcid']<>0)
 	}
 
 	function sub_payment_form($base){
+		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$gaaid 	= $this->get_var('gaaid');
 		$tpl = $base->_get_tpl('payment_form.html');
 		$tpl->defineDynamicBlock('row');
@@ -28934,7 +29005,7 @@ if($val['gcid']<>0)
 		$gaaid 		=$this->get_var('gaaid');
 		$sqld = array();
 		$pid		= $this->S['userdata']->pid;
-		$rs 		= $base->dbQuery("select bpid from gl_ar_ap_jo where gaaid=".$gaaid);
+		$rs 		= $base->dbQuery("select bpid from gl_ar_ap_jo where gaaid=".$gaaid);	
 
 		$bpid = array();
 		$bpid_s = "";
@@ -28961,9 +29032,8 @@ if($val['gcid']<>0)
 		if($gltid!='')
 			$sqld[] = "SELECT reverse_journal_by_gltid($gltid)";
 
-		$ret = $base->array_trans_execute($sqld);
-		$ret = $base->array_trans_execute($sqld,false);
-		// die("debug ");
+		//$ret = $base->array_trans_execute($sqld);
+		$ret = $base->array_trans_execute($sqld, $base->db->debug);
 
 		$url = "index.php?mod=report_company_bill&cmd=ar_company_bill_list_bpjs";
 		if($ret != "")

@@ -71,19 +71,24 @@ function MenghitungTotal()
 		
 			var real_cost_dr 	= document.getElementById('real_cost_dr['+i+']').value; 
 			var real_sales_rs	= document.getElementById('real_sales_rs['+i+']').value; 
+			var real_cost_jp 	= document.getElementById('real_cost_jp['+i+']').value;
 			
 			var cost_dr			= document.getElementById('cost_dr['+i+']').value;
             var sales_rs		= document.getElementById('sales_rs['+i+']').value;
+			var cost_jp			= document.getElementById('cost_jp['+i+']').value;
 						
 			if(real_cost_dr=='') real_cost_dr = 0;
 			if(real_sales_rs=='') real_sales_rs = 0;
+			if(real_cost_jp=='') real_cost_jp = 0;
 			if(cost_dr=='') cost_dr = 0;
 			if(sales_rs=='') sales_rs = 0;
+			if(cost_jp=='') cost_jp = 0;
 			
 			real_cost_dr		= parseFloat(real_cost_dr);
 			real_sales_rs		= parseFloat(real_sales_rs);
             sales_rs			= parseFloat(sales_rs);
             sales_rs			= parseFloat(sales_rs);
+			real_cost_jp		= parseFloat(real_cost_jp);
 			
 			var satquota	= document.getElementById('satquota['+i+']').value;
 			var jumlah 		= document.getElementById('jumlah['+i+']').value;
@@ -93,25 +98,31 @@ function MenghitungTotal()
 			{
 				realcost_drTot += real_cost_dr * jumlah;
 				tot_sales_rs_ori += real_sales_rs * jumlah;
+				realcost_jpTot += real_cost_jp * jumlah;
 				
 				cost_drTemp += cost_dr * jumlah;
 				sales_rs_temp += sales_rs * jumlah;
+				cost_jpTemp += cost_jp * jumlah;
 			}
 			else if(satquota=='h')
 			{
 				realcost_drTot += real_cost_dr * jumlah * lama_rawat;
 				tot_sales_rs_ori += real_sales_rs * jumlah * lama_rawat;
+				realcost_jpTot += real_cost_jp * jumlah * lama_rawat;
 				
 				cost_drTemp += cost_dr * jumlah * lama_rawat;
 				sales_rs_temp += sales_rs * jumlah * lama_rawat;
+				cost_jpTemp += cost_jp * jumlah * lama_rawat;
 			}
 		}		
 				
 		document.getElementById('realcost_drTot').value = realcost_drTot;		
         document.getElementById('tot_sales_rs_ori').value = tot_sales_rs_ori;
+		document.getElementById('realcost_jpTot').value = realcost_jpTot;
 		
 		document.getElementById('cost_drTot').value = cost_drTemp;		
-        document.getElementById('sales_rsTot').value = sales_rs_temp;      
+        document.getElementById('sales_rsTot').value = sales_rs_temp; 
+		document.getElementById('cost_jpTot').value = cost_jpTemp;	     
 	}
 }
 function display_form_get(myval)
@@ -256,6 +267,8 @@ function get_tarif(myrow)
             <th style="display:{NONE};">Share DR </th>
             <th width="100"  style="display:{NONE};">Real Share RS </th>
             <th style="display:{NONE};">Share RS </th>
+			<th width="100"  style="display:{NONE};">Real Share JP </th>
+            <th style="display:{NONE};">Share JP </th>
             <th colspan="3">Quota </th>
         </tr>		
         </thead>      
@@ -268,6 +281,8 @@ function get_tarif(myrow)
                 <td width="50" align="right" class="bg-color-greenLight">{VTARIF}</td>
                 <td width="50" align="right" class="bg-color-redLight" style="display:{NONE};">{VREAL_SHARERS}</td>
                 <td width="50" align="right" class="bg-color-greenLight">{VTARIF_RS}</td>
+				<td width="50" align="right" class="bg-color-redLight" style="display:{NONE};">{VREAL_SHAREJP}</td>
+                <td width="50" align="right" class="bg-color-greenLight">{VTARIF_JP}</td>
                 <td width="50" align="right">{VJUMLAH}</td>
                 <td width="30">{VSATUAN}</td>
                 <td width="120" align="center">{VQUOTA}{VSATQUOTA}</td>
@@ -282,6 +297,8 @@ function get_tarif(myrow)
             <td align="right">{VTOTTARIF}</td>
             <td align="right">{VTOT_SALES_RS_ORI}</td>
             <td>{VTOT_SALES_TARIF}</td>
+			<td align="right">{VTOTREALTARIF_JP}</td>
+            <td align="right">{VTOTTARIF_JP}</td>
             <td align="center">&nbsp;</td>
         </tr>
     </table>

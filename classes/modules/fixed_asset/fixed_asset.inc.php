@@ -1789,7 +1789,8 @@ class fixed_asset extends modules
 
   function sub_list_fa ($base)/*{{{*/
   {
-//start dikdik edit by zuly
+	  //start dikdik edit by zuly
+//	if($this->S['userdata']->pid == 1) $base->db->debug = true;
 	  $dp = new dateparse;
       $is_excel		 = $this->get_var('is_excel','f');
       if ($is_excel == 't') 
@@ -1817,24 +1818,25 @@ class fixed_asset extends modules
    // if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
 
     $kode     = trim($this->get_var('kode'));
-    $nfa      = $this->get_var('nfa', '');
-    $kategori   = $this->get_var('kategori', '');
-    $deskripsi    = $this->get_var('deskripsi', '');
-    $lokasi     = $this->get_var('lokasi', '');
-    $status     = $this->get_var('status', '');
-    $gedung = $this->get_var('gedung', '');
-    $lantai = $this->get_var('lantai', '');
-    
+    $nfa      = $this->get_var('nfa', '', 'txt');
+    $kategori   = $this->get_var('kategori', '', 'int');
+    $deskripsi    = $this->get_var('deskripsi', '', 'txt');
+    $lokasi     = $this->get_var('lokasi', '', 'txt');
+    $status     = $this->get_var('status', '', 'int');
+    $gedung = $this->get_var('gedung', '', 'txt');
+    $lantai = $this->get_var('lantai', '', 'txt');
+
     $sid      = MYSID;
-    
+
     $addSql = '';
 
     if ($kode !=""){
-      $addSql   .= "AND LOWER(COALESCE(a.gfacode, '') || COALESCE(a.gfacode_seq, '')) LIKE '%".strtolower($kode)."%'";
+    // $add   = "AND (format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YY')) LIKE '%".$kode."%' OR lower(gfacode) like '%".strtolower($kode)."%')";
+    $addSql   .= "AND LOWER(COALESCE(a.gfacode, '') || COALESCE(a.gfacode_seq, '')) LIKE '%".strtolower($kode)."%'";
     }
     
     if($nfa !=""){
-      $addSql   .= "AND lower(gfaname) LIKE '%".strtolower($nfa)."%'";   
+      $addSql    = "AND lower(gfaname) LIKE '%".strtolower($nfa)."%'";   
     }
     
 
@@ -1860,8 +1862,16 @@ class fixed_asset extends modules
 	    $addSql .= "AND lower(split_part(a.location, '-', 2)) ='".$lantai."'";
     }
 
+    if($gedung != ""){
+	$addSql .=  "AND lower(split_part(a.location, '-', 1)) ='".$gedung."'";
+    }
+
+    if($lantai != ""){
+	$addSql .= "AND lower(split_part(a.location, '-', 2)) ='".$lantai."'";
+    }
+
     if($lokasi !=""){
-      $addSql  .= "AND lower(a.location) ='".strtolower($lokasi)."'";
+      $addSql .= "AND lower(split_part(a.location, '-', 3)) ='".$lokasi."'";
     }
 
     $sql    = "SELECT a.location,b.fatname,--format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YYYY')) as facode
@@ -1884,10 +1894,10 @@ class fixed_asset extends modules
 						LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
 						LEFT JOIN lokasi_fixed_asset f ON (f.id_lokasi = split_part(location, '-', 3))
 						LEFT JOIN dept_cost_center g ON (g.dccid = a.dccid)
-             WHERE
+            WHERE
                  a.fatid=b.fatid
-                $addperioda
-		            $addSql
+              $addperioda 
+              $addSql
              ORDER BY a.gfacode_seq, gfastatus, -- stat,gfaname, 
                   gltid asc";
 
@@ -1959,11 +1969,14 @@ class fixed_asset extends modules
             'VKODMANUAL'        => $rs->fields['gfacode'],
             'VNFA'              => $rs->fields['gfaname'],
             'VTAKSIR'             => $rs->fields['myage'],
-            'VNILAIAWAL'          => ($is_excel == 't') ? $rs->fields['orig_value'] :  $this->format_money($base,$rs->fields['orig_value']),
+            'VNILAIAWAL'          => ($is_excel == 't') ? round($rs->fields['orig_value']) :  $this->format_money($base,$rs->fields['orig_value']),
             'VEFEKTIF'            => $dp->iddate2isodate($rs->fields['startdate']),
             'VDESK'               => $rs->fields['gfadesc'],
             'VSTAT'               => $rs->fields['stat'],
-            'VLOK'              => $rs->fields['location'],
+      	    'VLOKASI'             => $rs->fields['nama_lokasi'],
+            'VGEDUNG'             => $rs->fields['nama_gedung'],
+            'VLANTAI'             => $rs->fields['nama_lantai'],
+ 
             'VREVALUATE'              => ($rs->fields['has_revaluate'] == 't' ) ? 'Sudah' : 'Belum',
             'VKODE_SPBGB'       => $rs->fields['kode_spbgb'],
 
@@ -1982,9 +1995,8 @@ class fixed_asset extends modules
         $rs->movenext();
       }
     
-
     $sql_gd = "SELECT nama_gedung, id_gedung FROM gedung_fixed_asset ORDER BY id_gedung ASC";
-  	$rs_gd = $base->dbQuery($sql_gd);
+    $rs_gd = $base->dbQuery($sql_gd);
     $gd = $rs_gd->getMenu2('gedung',$gedung, true, false, 0,' class="textbox" id="gedung"');
 
     $sql_lt = "SELECT nama_lantai, id_lantai FROM lantai_fixed_asset ORDER BY id_lantai ASC";
@@ -2001,11 +2013,10 @@ class fixed_asset extends modules
         'kode'          => $base->getLang('Kode'),
         'nama fixed asset'  => $base->getLang('Nama Fixed Asset'),
         # add rezon
-        'vcombo_lok'  => $lok, 
+        'vcombo_lok'  => $lok,  
         # end
         'vcombo_ged' => $gd,
-        'vcombo_lt'  => $lt,  
-        # end
+        'vcombo_lt'  => $lt,
         'Tipe_Fixed_Asset'  => $base->getLang('Tipe Fixed Asset'),
         'status'  => $base->getLang('Status'),
         'deskripsi'     => $base->getLang('Deskripsi'),
@@ -2163,7 +2174,8 @@ class fixed_asset extends modules
                 f.coacode||' - '||f.coaname as coa_asset,
                 g.coacode||' - '||g.coaname as coa_accumulated,
                 h.coacode||' - '||h.coaname as coa_depreciation, a.location,
-                a.gfaid,i.fatname as kategori, a.has_revaluate, a.reason_revaluate
+		a.gfaid,i.fatname as kategori, a.has_revaluate, a.reason_revaluate,
+		d.nama_gedung, e.nama_lantai, o.nama_lokasi
             FROM gl_fixed_asset a
                 left join dept_cost_center b on a.dccid=b.dccid
                 left join (
@@ -2188,7 +2200,10 @@ class fixed_asset extends modules
                   left join gl_coa g on g.coaid=a.coaid_accumulated
                   left join gl_coa h on h.coaid=a.coaid_depreciation
                   left join fixed_asset_type i on i.fatid=a.fatid
-                  left join mst_perusahaan_fixed_asset j on (a.kode_supp_asset::varchar = j.mpfaid::varchar)
+		  left join mst_perusahaan_fixed_asset j on (a.kode_supp_asset::varchar = j.mpfaid::varchar)
+		                    LEFT JOIN gedung_fixed_asset d ON (d.id_gedung = split_part(location, '-', 1))
+				  LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
+				  LEFT JOIN lokasi_fixed_asset o ON (o.id_lokasi = split_part(location, '-', 3))
             WHERE
               DATE(a.startdate) <='$awal' AND CASE WHEN a.date_of_wr ISNULL THEN TRUE ELSE DATE(a.date_of_wr) >='$awal' END
               $addsql $addlokasi
@@ -2250,8 +2265,11 @@ class fixed_asset extends modules
       'VCOA_DEPRE' =>'',
       'VLOCATION'=> '',
       'VGL_ACCUM'=> '',
-                        'VGL_ACCUM_SELISIH'=> '',
+      'VGL_ACCUM_SELISIH'=> '',
       'VTipe_Fixed_Asset'=> '',
+       'VGEDUNG'=> '',
+      'VLANTAI'=> '',
+      'VNAMALOKASI' => ''
     ));
     $tpl->parseConcatDynamic('row');
   }
@@ -2269,11 +2287,11 @@ class fixed_asset extends modules
       'VASSET_NAME' => $rs->fields['gfaname'],
       'VAGE' => $rs->fields['age_month'],
       'VDPR_COUNT' => $rs->fields['prevdcc'],
-      'VPUR_VAL' => ($this->get_var('xls') == 'yes') ? $rs->fields['orig_value'] : $this->format_money($base,$rs->fields['orig_value']),
-      'VACC_DEP' => ($this->get_var('xls') == 'yes') ? $rs->fields['ad'] : $this->format_money($base,$rs->fields['ad']),
-      'VDEP_YEAR' => ($this->get_var('xls') == 'yes') ? $rs->fields['yad'] : $this->format_money($base,$rs->fields['yad']),
-      'VDEP_MOUNT' => ($this->get_var('xls') == 'yes') ? $rs->fields['mad'] : $this->format_money($base,$rs->fields['mad']),
-      'VBOOK_VAL' => ($this->get_var('xls') == 'yes') ? $rs->fields['nil_a'] : $this->format_money($base,$rs->fields['nil_a']),
+      'VPUR_VAL' => ($this->get_var('xls') == 'yes') ? round(str_replace('.', '', $rs->fields['orig_value'])) : $this->format_money($base,$rs->fields['orig_value']),
+      'VACC_DEP' => ($this->get_var('xls') == 'yes') ? round(str_replace('.', '', $rs->fields['ad'])) : $this->format_money($base,$rs->fields['ad']),
+      'VDEP_YEAR' => ($this->get_var('xls') == 'yes') ? round(str_replace('.', '', $rs->fields['yad'])) : $this->format_money($base,$rs->fields['yad']),
+      'VDEP_MOUNT' => ($this->get_var('xls') == 'yes') ? round(str_replace('.', '', $rs->fields['mad'])) : $this->format_money($base,$rs->fields['mad']),
+      'VBOOK_VAL' => ($this->get_var('xls') == 'yes') ? round(str_replace('.', '', $rs->fields['nil_a'])) : $this->format_money($base,$rs->fields['nil_a']),
       'VCOA_ASSET' => $rs->fields['coa_asset'],
       'VCOA_ACCU' => $rs->fields['coa_accumulated'],
       'VCOA_DEPRE' => $rs->fields['coa_depreciation'],
@@ -2283,6 +2301,9 @@ class fixed_asset extends modules
       'VGL_ACCUM_SELISIH'=> $rs->fields['ad_jurnal_selisih'],
       'VREVALUATE'              => ($rs->fields['has_revaluate'] == 't' ) ? 'Sudah' : 'Belum',
       'VREASON'=> $rs->fields['reason_revaluate'],
+      'VGEDUNG'=> $rs->fields['nama_gedung'],
+      'VLANTAI'=> $rs->fields['nama_lantai'],
+      'VNAMALOKASI' => $rs->fields['nama_lokasi']
     ));
     $tpl->parseConcatDynamic('row');
     $tot1+=$rs->fields['orig_value'];
@@ -2341,11 +2362,11 @@ class fixed_asset extends modules
     'VTOT4'=>$tot4,
     'VTOT5'=>$tot5,
     'VCOMBO_LOK'=> $lok,
-    'VTOTALL1'  => ($this->get_var('xls') == 'yes')? $rsto->fields['total1'] :$this->format_money($base,$rsto->fields['total1']),
-    'VTOTALL2'      => ($this->get_var('xls') == 'yes')? $rsto->fields['total2'] :$this->format_money($base,$rsto->fields['total2']),
-    'VTOTALL3'      => ($this->get_var('xls') == 'yes')? $rsto->fields['total3'] :$this->format_money($base,$rsto->fields['total3']),
-    'VTOTALL4'      => ($this->get_var('xls') == 'yes')? $rsto->fields['total4'] :$this->format_money($base,$rsto->fields['total4']),
-    'VTOTALL5'      => ($this->get_var('xls') == 'yes')? $rsto->fields['total5'] :$this->format_money($base,$rsto->fields['total5']),
+    'VTOTALL1'  => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total1'])) :$this->format_money($base,$rsto->fields['total1']),
+    'VTOTALL2'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total2'])) :$this->format_money($base,$rsto->fields['total2']),
+    'VTOTALL3'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total3'])) :$this->format_money($base,$rsto->fields['total3']),
+    'VTOTALL4'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total4'])) :$this->format_money($base,$rsto->fields['total4']),
+    'VTOTALL5'      => ($this->get_var('xls') == 'yes')? round(str_replace('.', '', $rs->fields['total5'])) :$this->format_money($base,$rsto->fields['total5']),
     ));
   $this->tpl=$tpl;
   }/*}}}*/
@@ -3930,7 +3951,8 @@ class fixed_asset extends modules
 
   function sub_fa_settings_lokasi($base) /*{{{*/
   {
-    $tpl = $base->_get_tpl('fa_settings_lokasi.html');
+    //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		$tpl = $base->_get_tpl('fa_settings_lokasi.html');
 
     $tpl->defineDynamicBlock('row');
 
@@ -4005,7 +4027,8 @@ class fixed_asset extends modules
 
   function sub_act_lokasi_fixed_asset($base)/*{{{*/
   {
-    $nama_lokasi        = $this->get_var('nama_lokasi');
+   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	 $nama_lokasi        = $this->get_var('nama_lokasi');
     $lfaid              = $this->get_var('lfaid');
     $mode               = $this->get_var('mode');
     $dccid              = $this->get_var('dccid');

@@ -4,11 +4,21 @@
     //window.alert('test...aaaaaa');
     //frm.submit();
   }
+
+  function validateForm() {
+    var note = document.getElementById('merge_note').value.trim();
+    if (note === '') {
+      alert('Note (alasan backdate) wajib diisi!');
+      document.getElementById('merge_note').focus();
+      return false; // menghentikan submit
+    }
+    return true;
+  }
 </script>
 <div class="general-container">
 
   <body onLoad="frm.pass.focus();">
-    <form name="frm" id="frm" action="{ACTION}" method="post" enctype="multipart/form-data">
+    <form name="frm" id="frm" action="{ACTION}" method="post" enctype="multipart/form-data" onsubmit="return validateForm();">
       <table width="100%" bgcolor="#FFCC66">
         <tr>
           <td align="center" bgcolor="#FFFFCC">

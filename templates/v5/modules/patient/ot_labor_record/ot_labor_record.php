@@ -113,6 +113,10 @@
                     $this->_AllData($base);
                     break;
 
+                case 'Rdt':
+                    $this->_RadiotherapyData($base);
+                    break;
+
                 default:
                     $this->_MedicalSupportData($base, $type); /* myTask : penunjang lainnya */
                     break;
@@ -262,39 +266,7 @@
                         ) aa
                     WHERE aa.regpid = ?
                     ORDER BY aa.ooid DESC";
-            //or_room nya di left join
-            $sql_old = "SELECT aa.*
-                    FROM
-                        (
-                            SELECT a.ooid, a.regpid, a.doctor_id, a.tgl_operasi, a.tgl_selesai, a.hcid, a.orrid, a.tgl_bl,
-                                b.room_name, 'f' AS is_perjanjian, get_name(a.create_id) AS user, a.log_operasi AS diagnosa_awal,
-                                a.use_type AS tipe, d.sex AS gender, a.status_approve, get_name(a.approve_by) AS user_appv, a.approve_date
-                            FROM or_order a
-                            INNER JOIN regpatient c ON (c.regpid = a.regpid)
-                            INNER JOIN person d ON (d.pid = c.pid)
-                            LEFT JOIN or_room b ON (b.orrid = a.orrid)
-                            UNION ALL
-
-                            SELECT x.povid AS ooid, z.regpid, x.doctor_id, x.tgl_operasi AS tgl_operasi, NULL AS tgl_selesai, NULL AS hcid,
-                                x.orrid, NULL AS tgl_bl, y.room_name, 't' AS is_perjanjian, get_name(x.create_id) AS user, x.log_operasi AS diagnosa_awal,
-                                NULL AS tipe, 'm' AS gender, NULL AS status_approve, NULL AS user_appv, NULL AS approve_date
-                            FROM perjanjian_ok_vk x
-                            INNER JOIN perjanjian z ON (z.peid = x.peid)
-                            LEFT JOIN or_room y ON (y.orrid = x.orrid)
-                            WHERE x.is_valid = FALSE
-
-                            UNION ALL
-
-                            SELECT x.poid AS ooid, x.regpid, x.dr_operator, x.tgl_operasi AS tgl_operasi, NULL AS tgl_selesai,
-                                NULL AS hcid, x.orrid, NULL AS tgl_bl, y.room_name, 't' AS is_perjanjian, get_name(x.create_id) AS user,
-                                x.diagnosa AS diagnosa_awal, NULL AS tipe, x.sex AS gender, NULL AS status_approve, NULL AS user_appv, NULL AS approve_date
-                            FROM perjanjian_operasi x
-                            LEFT JOIN or_room y ON (y.orrid = x.orrid)
-                            WHERE  x.regpid IS NOT NULL AND (SELECT MAX(z.regpid) FROM or_order z WHERE z.regpid = x.regpid) IS NULL
-                        ) aa
-                    WHERE aa.regpid = ?
-                    ORDER BY aa.ooid DESC";
-
+    
             // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
             $base->dbsetMode(ADODB_FETCH_ASSOC);
 
@@ -379,6 +351,117 @@
             header('Content-Type: application/json');
             die(json_encode($data));
         } /*}}}*/
+
+function _RadiotherapyData($base)
+    {    
+
+      //validate_token();
+      //$base->db->debug = 1; 
+      $pid = $this->get_var('pid');
+      $regpid = $this->get_var('regpid');
+      $regnum = $this->get_var('regnum');
+      $param = $this->get_var('param','regpid');
+
+      if($param=='regpid' || $param=='reload') $addsql = " AND b.regpid=?";
+      elseif($param=='all') $addsql = " AND b.pid=?";
+
+      $sql = "SELECT a.rtomid, a.tgl_order, 
+                    get_doctor_name(a.tester_id) as nama_dokter, 
+                    (SELECT y.name_real FROM radio_therapy_order x, person y WHERE x.create_id=y.pid AND x.rtomid=a.rtomid LIMIT 1) as usercreate, 
+                    get_name(a.confirmed_id::integer) as nama_confirm, 
+                    (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat, b.pid, b.regpid, b.no_reg as regnum, a.is_valid,a.tgl_sampling
+                    , a.tgl_konfirm
+                    , a.konfirm_id,f.name_real as confirm_by,e.confirm_date
+                    , json_agg(json_build_object('signer_id', y.pid, 'signer_name_real', z.name_real, 'sign_url', y.sign_url)) AS data_signer
+                    , (CASE
+                      WHEN bool_and(y.signer_status = 1) THEN 2
+                      WHEN bool_or(y.signer_status = 1) THEN 1
+                      WHEN x.edid IS NOT NULL THEN 0
+                      ELSE -1
+                    END) AS esign_status, a.tester_id
+              FROM radio_therapy_order_mst a
+              INNER JOIN regpatient b ON b.regpid=a.regpid
+							LEFT JOIN 
+              (
+                  SELECT a.rtomid,c.confirm_pid,c.confirm_date 
+                  FROM radio_therapy_order_mst a 
+                  JOIN radio_therapy_order b ON (a.rtomid = b.rtomid)
+                  LEFT JOIN bill_patient_row c ON (b.rtoid = c.bill_id AND c.bphid = 53)
+                  WHERE b.regpid = $regpid
+                  GROUP BY a.rtomid,c.confirm_pid,c.confirm_date 
+              ) e ON (a.rtomid = e.rtomid)
+              LEFT JOIN person f ON (e.confirm_pid = f.pid)
+              LEFT JOIN esign_document x ON a.rtomid = x.reff_id AND source = 'radiotherapy'
+              LEFT JOIN esign_document_signer y ON x.edid = y.edid
+              LEFT JOIN person z ON y.pid = z.pid
+              WHERE 1=1 $addsql
+              GROUP BY a.rtomid, b.regpid, e.confirm_pid, e.confirm_date, f.pid, x.edid
+              ORDER BY a.tgl_order DESC";
+
+      //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
+      $base->dbsetMode(ADODB_FETCH_ASSOC);
+      if($param=='regpid' || $param=='reload') $rs = $base->db->Execute($sql,array($regpid));
+      else $rs = $base->db->Execute($sql,array($pid));
+
+      $data = array();
+      $no = 1;
+      loadClass('modules.e_sign');
+      $e_s = new e_sign($base, '_dummy');
+      while( !$rs->EOF )
+      {
+        $no_order = $rs->fields['type_rawat'].'-RAD#' . $this->get_admit_key($rs->fields['rtomid']);
+
+        $status_valid = "f";
+	if($rs->fields['is_valid']!='f') $status_valid = "t";
+
+	$sql_tes="select c.jenis_periksa, a.rtsid, a.tgl_order, a.hcid, SUM(x.amount + x.potongan) as tarif
+          FROM radio_therapy_order a
+            LEFT JOIN bill_patient_row x ON a.rtoid = x.bill_id AND x.bphid = 53,
+            regpatient b,person d ,radio_therapy_setup c,radio_therapy_order_mst e
+          WHERE   a.regpid=b.regpid AND b.pid=d.pid AND a.rtomid=e.rtomid
+              and e.tester_id = a.tester_id
+              AND a.rtomid='".$rs->fields['rtomid']."' AND c.rtsid=a.rtsid
+          group by c.jenis_periksa, a.rtsid, a.tgl_order, a.hcid ";
+      $rs4 = $base->dbquery($sql_tes);
+      $list_test = '';
+      $a = 0;
+      LoadClass('dateparse');
+      $d = new dateparse;
+      while (!$rs4->EOF)
+      {
+
+        $list_test .= '&nbsp; - '.$rs4->fields['jenis_periksa'].'<br>';
+        $a++;
+        $rs4->moveNext();
+      }
+
+        $data[] = array(
+          $rs->fields['rtomid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Radiotherapy|'.$status_valid,
+          '',
+          $no_order,
+          // date('F d, Y',strtotime($rs->fields['tgl_order'])),
+          (!empty($rs->fields['tgl_order'])) ? $d->dbtstamp2stringlong($rs->fields['tgl_order']) : '-',
+          // $rs->fields['tgl_sampling'] == '' ? '-' : date('F d, Y',strtotime($rs->fields['tgl_sampling'])),
+          (!empty($rs->fields['tgl_sampling'])) ? $d->dbtstamp2stringina($rs->fields['tgl_sampling']) : '-',
+          $rs->fields['nama_dokter'],
+          // $rs->fields['usercreate'],
+          // $rs->fields['nama_confirm'],          
+          $list_test,
+          $rs->fields['usercreate'],
+          $rs->fields['nama_confirm'],
+          (!empty($rs->fields['konfirm_id'])) ? $d->dbtstamp2stringlong($rs->fields['tgl_konfirm']) : '',
+					($rs->fields['confirm_by']) ?  date('d F Y H:i',strtotime($rs->fields['confirm_date']))."<br><b> By : ".$rs->fields['confirm_by']."</b>" : '',
+          $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+          '',
+          $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
+        );
+
+        $rs->moveNext();
+      }
+        
+      header('Content-Type: application/json');
+      die(json_encode($data));
+    }
 
         function _AllData (&$base) /*{{{*/
         {
@@ -537,7 +620,7 @@
 
         function _OperationAdd ($base) /*{{{*/
         {
-        //     if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
+            // if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
 
             $base->kcfg['soft_error'] = true;
             $base->db->BeginTrans();
@@ -559,15 +642,28 @@
             $list_rancana_tdk_op = $this->get_var('list_rancana_tdk_op');
             $list_rancana_tdk_op_ppid = $this->get_var('list_rancana_tdk_op_ppid');
 
+
+            
+
             # myTask : penunjang lainnya
             $type = $this->get_var('type', '');
 
             // cek kalo-kalo odc
-            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code
+            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code, a.fgid, a.ifirm_id
                     FROM regpatient a, department b
                     WHERE b.did = a.current_dept_nr AND a.regpid = ?";
             $base->dbSetMode(ADODB_FETCH_ASSOC);
             $rsinfo = $base->db->Execute($sql, array($regpid));
+
+            $fgid = $rsinfo->fields['fgid'];
+            $ifirm_id = $rsinfo->fields['ifirm_id'];
+
+            if($use_type == 2 && $ifirm_id != ''){
+                $use_type = $base->dbGetOne("SELECT COALESCE(
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id = $ifirm_id LIMIT 1),
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id != $ifirm_id LIMIT 1),
+                2) AS utid");
+            }
 
             if ($rsinfo->fields['dept_code'] == 'odc')
             {
@@ -981,7 +1077,7 @@
 
         function _OperationDel ($base) /*{{{*/
         {
-            // if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
+            if ($_SESSION["userdata"]->pid == 1) $base->db->debug = true;
 
             $regpid = $this->get_var('regpid');
             $ooid = @intval($this->get_var('idorder'));
@@ -1247,11 +1343,20 @@
             $is_perjanjian = $this->get_var('is_perjanjian', 'f');
             $userid = $_SESSION['userdata']->pid;
 
-            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code
+            $sql = "SELECT a.pid, a.current_dept_nr, a.doctor_id, b.dept_code, a.fgid
                     FROM regpatient a, department b
                     WHERE b.did = a.current_dept_nr AND a.regpid = ?";
             $base->dbSetMode(ADODB_FETCH_ASSOC);
             $rsinfo = $base->db->Execute($sql, array($regpid));
+
+            $fgid = $rsinfo->fields['fgid'];
+
+            if($use_type == 2 && $ifirm_id != ''){
+                $use_type = $base->dbGetOne("SELECT COALESCE(
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id = $ifirm_id LIMIT 1),
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id != $ifirm_id LIMIT 1),
+                2) AS utid");
+            } 
 
             if ($rsinfo->fields['dept_code'] == 'odc')
             {

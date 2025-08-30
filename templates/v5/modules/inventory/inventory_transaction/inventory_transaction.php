@@ -668,7 +668,7 @@ class inventory_transaction extends inventory
     $sqlu[] = "DELETE FROM transaksi WHERE kode_trans=".$transid;
     $sqlu[] = "DELETE FROM spb_gudang_kecil_d WHERE kode_po = (select kode_po from spb_gudang_kecil where kode_trans=".$transid.")";
     $sqlu[] = "DELETE FROM spb_gudang_kecil WHERE kode_trans=".$transid;
-
+    $sqlu[] = "DELETE FROM esign_document WHERE regpid = $regpid";
     //delete gl_transaksi
     //$gltid =  $base->dbgetone("select gltid from gl_trans where gttid = 10 and reff_code = '".$kode_resep."'");
     $rs_gltid =  $base->dbquery("select gltid,date(trans_date) AS tgl from gl_trans where gttid = 10 and reff_code = '".$kode_resep."' AND regpid=$regpid");

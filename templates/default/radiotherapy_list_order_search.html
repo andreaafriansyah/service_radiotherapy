@@ -1,0 +1,137 @@
+<!-- start radiologi_list_order_search.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+	form fieldset {
+		min-height: 57px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#doc_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle").click(function(){
+            $("#legend").slideToggle();
+        });  
+    });
+
+  function do_printxls (type) {
+    $link = "cetak.php?mod=radiologi_no_header&cmd=act_radiologi_search_order";
+    $link += "&pid="+search.pid.value;
+    $link += "&nm_rm="+search.nm_rm.value;
+    $link += "&romid="+search.romid.value;
+    $link += "&name_real="+search.name_real.value;
+    $link += "&stanggal_order="+search.stanggal_order.value;
+    $link += "&etanggal_order="+search.etanggal_order.value;
+    $link += "&status_bill="+search.status_bill.value;
+    $link += "&is_inp="+search.is_inp.value;
+
+    if (type == 1) {
+      $link += "&is_excel=1";
+      window.location.replace($link);
+    } else {
+      $link += "&is_print=1";
+      popFullScreen($link);
+    };
+  }
+</script>
+<div class="general-container">
+    <form name="search" method="get" action="?">
+        <header>
+            <div class="search-toggle"><i class="fas fa-question-circle"></i></div>
+            {TITLE}
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_PID}</label>
+                    <input name="pid" type="text" id="pid" value="{VCARI_PID}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_RM}</label>
+                    <input type="text" name="nm_rm" value="{VCARI_RM}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_ROMID}</label>
+                    <input type="text" name="romid" value="{VCARI_ROMID}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_NAMA}</label>
+                    <input type="text" name="name_real" value="{VCARI_NAMA}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Periode Tanggal Order</label>
+                    <input class="float" style="width: 30%;" type="text" size="12" name="stanggal_order"  value="{VSCARI_TANGGAL}" readonly>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('stanggal_order', 'dd-mm-y')"></span> 
+                    <span class="float" style="width: 12%; text-align: center;">{ECARI_TANGGAL}</span>
+                    <input class="float" style="width: 30%;" type="text" size="12" name="etanggal_order"  value="{VECARI_TANGGAL}" readonly>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('etanggal_order', 'dd-mm-y')"></span> 
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Status Tagihan}}</label>
+                    {CBSTATBILL}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{TYPE_REG}</label>
+                    {CBTYPE_REG}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Group Penjamin}}</label>
+                    {CBFG}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Dokter}}</label>
+                    {CB_DOC}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            {HIDDEN}
+            <input class="btn btn-default" type="button" name="print" id="print" value="Tampil" onclick="do_printxls(0);" />&nbsp;
+            <input class="btn btn-default" type="button" name="excel" id="excel" value="Simpan ke Excel" onclick="do_printxls(1);" />
+            <input class="btn btn-primary" type="submit" name="Submit" value="{FIND}">&nbsp;
+        </footer>
+    </form>
+</div>
+
+<!-- radiologi_list_order_search.html -->

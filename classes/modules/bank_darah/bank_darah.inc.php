@@ -4524,6 +4524,7 @@ die();*/
             $add_field ="";
         }else{
             $add_qty ="";
+						$addsql2 = "AND a.vol=1";
             $add_field =",a.no_kantong,a.vol";
             $add_field2 =",a.vol as qty,
 							(SELECT z.tgl_aftap FROM bank_darah_terima_detail z where a.no_kantong=z.no_kantong ORDER BY tgl_aftap DESC LIMIT 1) as tgl_aftap,
@@ -4534,7 +4535,7 @@ die();*/
         $sql = "SELECT b.nama_brg,c.nama_jenis as jenis_darah,b.gol_darah,(CASE WHEN b.rhesus ='t' THEN 'Positif' ELSE 'Negatif' END) as rhesus $add_qty $add_field $add_field2
                 FROM bank_darah_stok a,mst_darah b,mst_jenis_darah c
                 WHERE a.kode_brg=b.kode_brg AND b.kode_jenis=c.kode_jenis
-                AND date(a.trans_date) <= date('".$end."') $addsql
+                AND date(a.trans_date) <= date('".$end."') $addsql $addsql2
                 GROUP BY b.nama_brg,c.nama_jenis,b.gol_darah,b.rhesus $add_field
                 ORDER BY b.nama_brg ASC $add_field";
         $rs  = $base->dbQuery($sql);

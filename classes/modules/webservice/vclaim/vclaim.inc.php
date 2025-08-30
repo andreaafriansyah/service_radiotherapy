@@ -4172,7 +4172,6 @@ class vclaim extends webservice
       $diagnosa .= $rs->fields['diagnosa_name'];
     } else {
       $icd_data  =  $this->_cari_diagnosa_bpjs($base,$data_sep['diagnosa']);
-      // $this->myprint_r($icd_data);
       if (is_array($icd_data)){
         foreach ($icd_data['diagnosa'] as $i => $dataicd ){
           if($data_sep['diagnosa'] == str_replace(($dataicd['kode'].' - '),"",$dataicd['nama'])) {
@@ -4184,7 +4183,8 @@ class vclaim extends webservice
     }
     //E: cari data SEP dari WS VCLAIM 2.0
     
-		
+    $is_use_e_sep = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_e_sep'");
+    $qr_data = $is_use_e_sep == 't' ? $rs->fields['no_kartu'] : '';
     $tpl->assign(array(
 			'VRS'	          => $base->dbGetOne("SELECT data FROM configs WHERE confname='company_name'"),
 			'VNOSEP'	      => $rs->fields['sep'],
@@ -4227,8 +4227,9 @@ class vclaim extends webservice
       'VPID_LOG'      => $pid_login,
 			'SID'	          => MYSID,
 			'DISP_MERGE'    => $this->get_var('is_merge')=='t' ? 'none' : '',
-			'DISP_ESEP'			=> $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_e_sep'") != 't' ? 'none' : '',
-			'HIDE_ESEP'			=> $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_e_sep'") == 't' ? 'none' : '',
+			// 'DISP_ESEP'			=> $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_e_sep'") != 't' ? 'none' : '',
+			// 'HIDE_ESEP'			=> $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_use_e_sep'") == 't' ? 'none' : '',
+      'QR_DATA'       => $qr_data,
      ));
      $this->tpl = $tpl;
   }/*}}}*/

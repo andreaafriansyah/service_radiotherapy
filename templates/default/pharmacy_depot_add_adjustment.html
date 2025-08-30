@@ -56,11 +56,12 @@ function check_add(frm,jml_line)
 					 return false;}
 				}
 			objavg = MWJ_findObj('avg' + '[' + changed + ']');
-					if (objavg.value<=0)
-					{alert('Harga Rata-rata Tidak Boleh Kosong');	
-					document.getElementById('simpanadj').value = 'Simpan';
-					document.getElementById('simpanadj').disabled = false;
-					 return false;}
+					if (objavg.value<=0){
+						alert('Harga Rata-rata Tidak Boleh Kosong');	
+						document.getElementById('simpanadj').value = 'Simpan';
+						document.getElementById('simpanadj').disabled = false;
+					 	return false;
+					}
 					 
 			objHarga = MWJ_findObj('jml2' + '[' + changed + ']');
 			objtgl = MWJ_findObj('tgl' + '[' + changed + ']');

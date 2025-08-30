@@ -119,7 +119,36 @@ function do_all_unfinish ()
     return false;
 }
 
-function send_wa ()
+function send_wa() {
+    let checked = $('.wa_kann:checked').map((i, el) => el.value).get();
+    if (checked.length === 0) {
+        alert('Data Send WA Belum Dipilih!!!');
+        return false;
+    }
+
+    $('.luar').show();
+    $.post('?mod=wablas_nh&cmd=send_wa_ajax', {
+        id: checked.join(','),
+        tipe: 2
+    }, null, 'json')
+    .done(function(data) {
+        if (data.status === 'success') {
+            alert('Pesan WA berhasil dikirim');
+        } else {
+            alert('Pengiriman WA gagal: ' + (data.error || 'Server error'));
+        }
+    })
+    .fail(function(xhr) {
+        alert('Terjadi kesalahan server: ' + xhr.status);
+    })
+    .always(function() {
+        $('.luar').hide();
+        window.location.reload();
+    });
+
+}
+
+function send_wa_old ()
 {
     var datas = '';
     var first = 0;
@@ -491,7 +520,7 @@ $(document).ready(function ()
                     <a href="" onClick="NewWindow('?mod=print_label_lab&cmd=print_label_lab&regpid={VREGPID}&locid={LOCID}&{SID}','print',800,450,'yes');return false;"><span>Label</span></a>
                         -->
                     <a href="" onClick="NewWindow('sysmex/pdf/{LOCID}.pdf','print',1024,800,'yes');return false;" title="Print Hasil LIS"><img src="images/icon/print[1].gif"></a>
-                    <a style="display:none" href="print.php?mod=laboratory_list_order_search_detail&locid={VNO_REGISTRASI}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;" title="Print Hasil Teramedik"><img src="images/print.gif"></a>
+                    <a style="display:{DISP_PRINTPA}" href="print.php?mod=laboratory_list_order_search_detail&locid={LOCID}&{SID}" onClick="popFullScreen(this.href,'lab_list_order_detail','600','700','yes');return false;" title="Print Hasil Teramedik"><img src="images/print.gif"></a> 
                     <a href="?mod=laboratory_list_order_edit_1&locid={VNO_REGISTRASI}&action=edit&{SID}" {ONCLICK} title="Detail Order"><img src="images/icon/note.gif"></a>
                     <a href="" onClick="NewWindow('?mod=print_label_lab&cmd=print_label_lab&regpid={VREGPID}&locid={LOCID}&{SID}','print',800,450,'yes');return false;" title="Print Label"><img src="images/data_medis.gif"></a>
 

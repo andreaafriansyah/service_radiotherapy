@@ -12,8 +12,14 @@
 				<li id="lilab">
 					<a href="#lab" data-toggle="tab" data-id='lab'> {{Laboratory}} </a>
 				</li>
+				<li id="lilab_pa">
+					<a href="#lab_pa" data-toggle="tab" data-id='lab_pa'> {{Laboratory PA}} </a>
+				</li>
 				<li id="lirad">
 					<a href="#rad" data-toggle="tab" data-id='rad'> {{Radiology}} </a>
+				</li>
+				<li id="lirdt" {hide_rdt_perj} >
+					<a href="#rdt" data-toggle="tab" data-id='rdt'> {{Radiotherapy}} </a>
 				</li>
 				<li id="lihemo">
 					<a href="#hemo" data-toggle="tab" data-id='hemo'>{{Hemodialisa}}</a>
@@ -137,6 +143,86 @@
 					</div>
 				</div>
 
+				<!-- Laboratory PA -->
+				<div class="tab-pane fade in row" id="lab_pa">
+						<div class="col col-xs-12 smart-form">
+								<div class="row padding-10" id="labForm_pa">
+										<input type="hidden" id="ext_locid">
+										<section class="col col-lg-12 col-xs-12">
+
+												<div style="{DISPPAKET}">
+														<label class="font-xs txt-color-blueLight"><strong>{{Paket}}</strong></label>
+														<!-- BEGIN DYNAMIC BLOCK: dyn_paket_lab -->
+														<label class="select">
+																<a href="" onclick="NewWindow('index.php?mod=kasir_paket_detail&cmd=patient_package&from=order&regpid={REGPID}&ppid={PPID}&bphid={BPHID}&{SID}','soap_paket','1024','768','yes');return false;">
+																{VNAMAPAKET}
+																</a>
+														</label>
+														<!-- END DYNAMIC BLOCK: dyn_paket_lab -->
+												</div>
+
+												<label class="font-xs txt-color-blueLight"><strong>{{Procedures}}</strong></label>
+												<label class="input">
+														<input type="text" id="paramLabSearch_pa">
+														<b class="tooltip tooltip-top-left">
+																<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Type procedure's name to be searched}}
+														</b>
+												</label>
+
+												<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+												<label class="select">
+														{CBDOK_LAB_PA} <i></i>
+												</label>
+
+												<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
+												<label class="textarea">
+														<textarea name="lab_pa_diagnosa_klinik" id="lab_pa_diagnosa_klinik"></textarea>
+												</label>
+
+												<label class="font-xs txt-color-blueLight"><strong>{{Clinical Notes}}</strong></label>
+												<label class="textarea">
+														<textarea name="lab_pa_catatan_klinik" id="lab_pa_catatan_klinik"></textarea>
+												</label>
+
+												<label class="select" style="display:">
+														<input type="button" class="btn btn-primary" name="list_tindakan" value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;" onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_lab&is_pa=t&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+												</label>
+										</section>
+										
+										<!-- perj_lab -->
+										<section class="col">
+												<label class="col-xs-12" style="display:{DISPBPJS}">
+														<input type="checkbox" id="cek_perj_lab_pa" class="checkbox style-3">
+													<span>{{Klik / centang jika akan melakukan order perjanjian lab}}</span>
+												</label>
+												<label class="input col-xs-4 hidden label_tgl_perj_lab_pa">
+														<i class="icon-append fa fa-calendar"></i>
+														<input type="text" name="tgl_perj_lab_pa" id="tgl_perj_lab_pa" placeholder="{{Tanggal Perjanjian}}">
+												</label>
+										</section>
+								</div>
+								<div class="row padding-10h">
+										<section class="col col-lg-12 col-xs-12">
+												<label class="font-xs txt-color-blueLight"><b>{{List Selected Procedures}}</b></label>
+												<label class="table">
+														<table width="100%" class="table" id="lab_paSelectedProcedures">
+																<thead>
+																		<tr>
+																				<td width="70%" class="padding-5v">{{Procedures}}</td>
+																				<td width="10%">{{Qty}}</td>
+																				<td width="10%">{{CITO}}</td>
+																				<td>{{Action}}</td>
+																		</tr>
+																</thead>
+																<tbody></tbody>
+														</table>
+												</label>
+										</section>
+								</div>
+						</div>
+				</div>
+
+
 				<!-- Radiology -->
 				<div class="tab-pane fade in row" id="rad">
 					<div class="col col-xs-12 smart-form">
@@ -206,6 +292,107 @@
 								<label class="font-xs txt-color-blueLight"><b>{{List Selected Procedures}}</b></label>
 								<label class="table">
 									<table width="100%" class="table" id="radSelectedProcedures">
+										<thead>
+											<tr>
+												<td width="70%" class="padding-5v">{{Procedures}}</td>
+												<td width="10%">{{Qty}}</td>
+												<td width="10%">{{CITO}}</td>
+												<td>{{Action}}</td>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</label>
+							</section>
+						</div>
+					</div>
+				</div>
+
+				<!-- Radiotherapy -->
+				<div class="tab-pane fade in row" id="rdt">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="rdtForm">
+							<input type="hidden" id="ext_romid">
+							<section class="col col-lg-12 col-xs-12">
+
+								<div style="{DISPPAKET}">
+									<label class="font-xs txt-color-blueLight"><strong>{{Paket}}</strong></label>
+									<!-- BEGIN DYNAMIC BLOCK: dyn_paket_rdt -->
+									<label class="select">
+										<a href=""
+											onclick="NewWindow('index.php?mod=kasir_paket_detail&cmd=patient_package&from=order&regpid={REGPID}&ppid={PPID}&bphid={BPHID}&{SID}','soap_paket','1024','768','yes');return false;">
+											{VNAMAPAKET}
+										</a>
+									</label>
+									<!-- END DYNAMIC BLOCK: dyn_paket_rdt -->
+								</div>
+
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Kategori}}</strong></label>
+								<label class="select">
+									{CB_KATRDT} <i></i>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Procedures}}</strong></label>
+								<label class="input">
+									<input type="text" id="paramRdtSearch">
+									<b class="tooltip tooltip-top-left">
+										<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Type procedure's name to
+										be searched}}
+									</b>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="select">
+									{CBDOK_RDT} <i></i>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
+								<label class="textarea">
+									<textarea name="rdt_diagnosa_klinik" id="rdt_diagnosa_klinik"></textarea>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Notes}}</strong></label>
+								<label class="textarea">
+									<textarea name="rdt_catatan_klinik" id="rdt_catatan_klinik"></textarea>
+								</label>
+
+								<label class="select">
+									<input type="button" class="btn btn-primary" name="list_tindakan"
+										value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;"
+										onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_radiotherapy&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+								</label>
+							
+							</section>
+
+							<!-- perj_lab -->
+							<section class="col">
+								<label class="col-xs-12" style="display:{DISPBPJS}">
+									<input type="checkbox" id="cek_perj_rdt" class="checkbox style-3">
+									<span>{{Klik / centang jika akan melakukan order paket perjanjian radiotherapy}}</span>
+								</label>
+								<label class="input col-xs-4 hidden label_tgl_perj_rdt">
+									<i class="icon-append fa fa-calendar"></i>
+									<input type="text" name="tgl_perj_rdt" id="tgl_perj_rdt"
+										placeholder="{{Tanggal Perjanjian Paket Radiotherapy}}">
+								</label>
+								<br><br><br><br>
+								<label class="select col-xs-6 hidden label_paket_radiotherapy">
+									PAKET : 
+            					{DROPD_PAKET}
+								<br><br><br>
+								{DROPD_KELAS}
+                				</label>
+							</section>
+
+							
+							
+						</div>
+						<div class="row padding-10h">
+							<section class="col col-lg-12 col-xs-12">
+								<label class="font-xs txt-color-blueLight"><b>{{List Selected Procedures}}</b></label>
+								<label class="table">
+									<table width="100%" class="table" id="rdtSelectedProcedures">
 										<thead>
 											<tr>
 												<td width="70%" class="padding-5v">{{Procedures}}</td>
@@ -774,8 +961,10 @@
 
 	if(_FROM=='medical_support') {
 		$('#lilab').css("display", "");
+		$('#lilab_pa').css("display", "");
 		$('#lirad').css("display", "");
 		$('#lihemo').css("display", "");
+		$('#lirdt').css("display", "none");
 		//$('#lirehab').css("display", "");
 		if('{VISDOKREHAB}' == 1){
 	            $('#lirehab').css("display", "");
@@ -790,6 +979,7 @@
 		$('#liequ').css("display", "none");
 	} else if(_FROM=='procedure_equ') {
 		$('#lilab').css("display", "none");
+		$('#lilab_pa').css("display", "none");
 		$('#lirad').css("display", "none");
 		$('#lihemo').css("display", "none");
 		$('#lirehab').css("display", "none");
@@ -934,7 +1124,7 @@
 				disable_cito = 'disabled';
 			}
 
-			if ( res == 'lab' || res == 'rad' ) {
+			if ( res == 'lab' || res == 'rad' || res =='rdt' ) {
 				// disable_qty = 'readonly="readonly"';
 				disable_qty = '';
 			}
@@ -1027,6 +1217,55 @@
 			return false;
 		}
 	});
+
+	var listLab_pa = $('#lab_paSelectedProcedures tbody');
+	$('#paramLabSearch_pa').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#labForm_pa label[class=input]',
+		source: function(req, res) {
+				$.ajax({
+						url: _PATH + '/modules/patient',
+						data: {cmd: 'apiGetParamLabPa', param: req.term, regpid:REGPID, JWT: _JWT},
+						dataType: 'JSON',
+						success: function(data) {
+								res(data);
+						}
+				});
+		},
+		select: function(ev, ui) {
+			ev.preventDefault();
+
+			//CEK TARIF RHX
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: {cmd: 'cek_tarif_lab', lpid: ui.item.id, regpid:REGPID},
+				dataType: 'JSON',
+				success: function(data) {
+					if (data[0]['tarif']<=0) {
+						$.bigBox({
+							title : "Tindakan Belum Memiliki Tarif!",
+							content :" Harap Menghubungi Tim Tarif Terlebih Dahulu",
+							color : "#C46A69",
+							icon : "fa fa-warning shake animated"
+						});
+					}else{
+						/* insert to selected procedure */
+						insertProcedure(ui.item.id, ui.item.value, listLab_pa, true);
+					}
+				}
+			});
+			//CEK TARIF RHX
+
+			/* insert to selected procedure */
+			// insertProcedure(ui.item.id, ui.item.value, listLab, true);
+
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
 
 	/* click tab lab for default */
 	//$('#tab_list a[data-id=lab]').trigger('click');
@@ -1127,6 +1366,86 @@
 			return false;
 		}
 	});
+
+	$(document).off('click', '#cek_perj_rdt').on('click', '#cek_perj_rdt', function () {
+		if (this.checked) {
+			$('.label_tgl_perj_rdt').removeClass('hidden');
+			$('.label_paket_radiotherapy').removeClass('hidden');
+		} else {
+			$('.label_tgl_perj_rdt').addClass('hidden');
+			$('.label_paket_radiotherapy').addClass('hidden');
+			$('#tgl_perj_rdt').val('');
+		}
+	});
+
+	/* perj_lab, init datepicker */
+	$('#tgl_perj_rdt').datepicker({
+		dateFormat: 'yy-mm-dd',
+		prevText: '<i class="fa fa-chevron-left"></i>',
+		nextText: '<i class="fa fa-chevron-right"></i>',
+		onSelect: function (selectedDate) {
+			if (Date.parse(selectedDate) <= Date.now()) {
+				alert('Tanggal harus lebih besar dari sekarang');
+				$(this).val('');
+			}
+		} 
+	});
+		
+	$(document).off('click', '#cek_paket_rdt').on('click', '#cek_paket_rdt', function () {
+		if (this.checked) {
+			$('.label_paket_radiotherapy').removeClass('hidden');
+		} else {
+			$('.label_paket_radiotherapy').addClass('hidden');
+			$('#tgl_perj_rdt').val('');
+		}
+	});
+
+	/* setup autocomplete radiotherapy */
+	var listRdt = $('#rdtSelectedProcedures tbody');
+	$('#paramRdtSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#rdtForm label[class=input]',
+		source: function (req, res) {
+			$.ajax({
+				url: _PATH + '/modules/patient/',
+				data: { cmd: 'apiGetParamRdt', param: req.term, regpid: REGPID, JWT: _JWT, rgrid: $('[name="rgrid"]').val() },
+				dataType: 'JSON',
+				success: function (data) {
+					res(data);
+				}
+			});
+		},
+		select: function (ev, ui) {
+			ev.preventDefault();
+
+			//CEK TARIF RHX
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: { cmd: 'cek_tarif_rdt', rsid: ui.item.id, regpid: REGPID },
+				dataType: 'JSON',
+				success: function (data) {
+					if (data[0]['tarif'] <= 0) {
+						$.bigBox({
+							title: "Tindakan Belum Memiliki Tarif!",
+							content: " Harap Menghubungi Tim Tarif Terlebih Dahulu",
+							color: "#C46A69",
+							icon: "fa fa-warning shake animated"
+						});
+					} else {
+						/* insert to selected procedure */
+						insertProcedure(ui.item.id, ui.item.value, listRdt, true);
+					}
+
+				}
+			});
+			
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
+
 
 	/* setup autocomplete hemo */
 	var listHemo = $('#hemoSelectedProcedures tbody');
@@ -1424,6 +1743,13 @@
 
 	$(document).ready(function() {
 
+		if(module == "LabPa") {
+			setTimeout(function() {
+				$('#lilab_pa a[data-id="lab_pa"]').click();
+			}, 100);
+		}
+
+
 		$.ajax({
 			url: _PATH + '/modules/patient',
 			data: {cmd: 'apiIsBill', regpid:REGPID, JWT:_JWT},
@@ -1506,8 +1832,15 @@
 			var listProcedure = $('#labSelectedProcedures tbody');	
 			insertProcedure(ptiid, nama_tdk, listProcedure, true,false);
 		}
-		else if(from=='rad'){
+		else if(from=='lab_pa'){
+			var listProcedure = $('#lab_paSelectedProcedures tbody');
+                        insertProcedure(ptiid, nama_tdk, listProcedure, true,false);
+		}else if(from=='rad'){
 			var listProcedure = $('#radSelectedProcedures tbody');	
+			insertProcedure(ptiid, nama_tdk, listProcedure, true,false);
+		}
+		else if(from=='rdt'){
+			var listProcedure = $('#rdtSelectedProcedures tbody');	
 			insertProcedure(ptiid, nama_tdk, listProcedure, true,false);
 		}
 		else if(from=='hemo'){

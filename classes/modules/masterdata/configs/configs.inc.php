@@ -329,4 +329,74 @@ class configs extends Modules
         'ONE' => ''
        ));
     }/*}}}*/
+
+		function sub_setup_autoprint($base) /*{{{*/
+		{
+			$tpl = $base->_get_tpl('setup_autoprint.html');
+			$setup = $this->_read_printconfig($base->kcfg['basedir']);
+
+			$tpl->assign(array(
+				'setup' => json_encode($setup),
+			));
+
+			$this->tpl = $tpl;
+		} /*}}}*/
+
+		function sub_act_setup_autoprint($base) /*{{{*/
+		{
+			$configs = $this->get_var('config', array());
+			$record = array();
+			foreach ($configs as $config) {
+				if ($config['id'] == '-') continue;
+				foreach ($config['data'] as $data) {
+					if ($data['value'] == '-') continue;
+					$record[$config['id']][$data['key']] = $data['value'];
+				}
+			}
+			$record = json_encode($record);
+
+			$file = $base->kcfg['basedir'].'config/.printconfig_log';
+			$fp = fopen($file, 'r');
+			if( !$fp ){
+				die('<script>alert(\'Gagal membaca file .printconfig_log!\');window.history.back();</script>');
+			}else{
+				$log = fread($fp, filesize($file));
+				fclose($fp);
+			}
+
+			$fp = fopen($file, 'w');
+			if( !$fp ){
+				die('<script>alert(\'Gagal menulis file .printconfig_log!\');window.history.back();</script>');
+			}else{
+				$log = json_decode($log, true);
+				$log[date('YmdHis')] = json_decode($record, true);
+				fwrite($fp, json_encode($log));
+				fclose($fp);
+			}
+
+			$file = $base->kcfg['basedir'].'config/.printconfig';
+			$fp = fopen($file, 'w');
+			if( !$fp ){
+				die('<script>alert(\'Gagal menulis file .printconfig!\');window.history.back();</script>');
+			}else{
+				fwrite($fp, $record);
+				fclose($fp);
+			}
+
+			die('<script>alert(\'Simpan Data Berhasil!\');window.history.back();</script>');
+		} /*}}}*/
+
+		static function _read_printconfig($basedir) /*{{{*/
+		{
+			$file = $basedir.'config/.printconfig';
+			$fp = fopen($file, 'r');
+			if( !$fp ){
+				return false;
+			}else{
+				$data = fread($fp, filesize($file));
+				fclose($fp);
+				return json_decode($data, true);
+			}
+		} /*}}}*/
+
 }

@@ -95,7 +95,7 @@
  <table width="100%">
                 <tr>
                     <td align="right" style="padding-right:20px;font-family:'arial';font-size:.8em">
-													<img src="images/logo_kars.png" style="height: 85px;margin-left:10px;margin-top:10px;float:left" />
+			   <img src="images/logo_kars.png" style="height: 85px;margin-left:10px;margin-top:10px;float:left" />
                            <img src="{RS_LOGO_PRINT}" style="height: 70px;margin-right:-20px;float:right" /><br>
                             <span style="margin-top:50px;margin-right:-230px;float:right">
                               {RS ADDRESS}<br>
@@ -157,7 +157,7 @@
 </div>
 
 <div class="print" style="border: ; font-size: 21px; padding: 0;">
-  <h2 align="center" style="font-size:.9em">LABORATORY REPORT / HASIL LABORATORIUM </h2>
+  <h2 align="center" style="font-size:.9em">HASIL PATOLOGI ANATOMI </h2>
 	<table style="width: 100%;">
 		<thead>
 			<tr>
@@ -178,72 +178,76 @@
 					<table style="width:100%;" class="hinfo2">
 						<tr>
 							<td width="14%" class="label" style="font-weight:bold">No. Lab / {{No. RM}}</td>
-							<td width="45%" style="font-weight:bold">: {VLOCID} / {VNO_PID}</td>
+							<td width="45%" style="font-weight:bold"> {VLOCID} / {VNO_PID}</td>
 							<td width="14%" class="label">{{Tgl. Transaksi}}</td>
-							<td width="39%">: {VTGL_IN}</td>
+							<td width="39%"> {VTGL_IN}</td>
 							<td rowspan="5"><img src='{VPHOTO}' width='90px' style='display:{VNONE_PHOTO}'/></td>
 						</tr>
 						<tr>
 							<td class='label' style="font-weight:bold">{{Nama}}</td>
-							<td style="font-weight:bold">: {VNAMA} / {VSEX}</td>
+							<td style="font-weight:bold"> {VNAMA} / {VSEX}</td>
 							<td class='label'>{{Tgl Bahan Diterima}}</td>
-              <td>: {VTGLPERIKSA}</td>
+              <td> {VTGLPERIKSA}</td>
 						</tr>
 						<tr>
 							<td class='label'>{{Tgl. Lahir / Umur}}</td>
-							<td>: {VTGL_LAHIR} / {VUSIA}</td>
+							<td> {VTGL_LAHIR} / {VUSIA}</td>
 							<td class='label'>{{Tgl Hasil Selesai}}</td>
-							<td>: {VTGLSELESAI}</td>
+							<td> {VTGLSELESAI}</td>
 						</tr>
 						<tr>
 						  <td class='label'>{{Alamat}}</td>
-              <td>: {VALAMAT}</td>
-						  <td class='label'>Dokter</td>
-              <td>: {VDOKTER}</td>
+              <td> {VALAMAT}</td>
+						  <td class='label'>Dokter Perujuk</td>
+              <td> {VDOKTER}</td>
 						</tr>
 						<tr>
 							<td class='label'>{{Ruang}}</td>
-							<td>: {VPOLY}, {VWARD}</td>
+							<td> {VPOLY}, {VWARD}</td>
 						  <td class='label'>{{Penjamin}}</td>
-              <td>: {VPENJAMIN}</td>
+              <td> {VPENJAMIN}</td>
+						</tr>
+						<tr>
+							<td class='label'>{{No. Lab PA}}</td>
+							<td> {VNO_LAB_PA} </td>
 						</tr>
 					  <tr>
               <td class='label'>{{Diagnosa Klinis}}</td>
-              <td>: {VDIAG_KLINIK}</td>
+              <td> {VDIAG_KLINIK}</td>
             </tr>
             <!-- <tr>
               <td class="label">{{Tanggal Sampling}}</td>
-              <td>: {VTGL_SAMPLE}</td>
+              <td> {VTGL_SAMPLE}</td>
             </tr> [21072020]
 						<tr>
 							<td width="14%" class="label">{Nama}</td>
-							<td width="39%" class="isi_left">: {VNAMA} ({VSEX})</td>
+							<td width="39%" class="isi_left"> {VNAMA} ({VSEX})</td>
 							<td width="14%" class="label">{NO_PID}</td>
-							<td width="33%" class="isi">: {VNO_PID}</td>
+							<td width="33%" class="isi"> {VNO_PID}</td>
 						</tr>
 						<tr>
 							<td class="label">{NO_REGPID}</td>
-							<td class="isi_left">: {VNO_REGPID}</td>
+							<td class="isi_left"> {VNO_REGPID}</td>
 							<td class="label">{{Poli/Ruangan}}</td>
-							<td class="isi">: {VPOLY}, {VWARD}</td>
+							<td class="isi"> {VPOLY}, {VWARD}</td>
 						</tr>
 						<tr>
 							<td class="label">{Usia}</td>
-							<td class="isi_left">: {VUSIA}</td>
+							<td class="isi_left"> {VUSIA}</td>
 							<td class="label">{Penjamin}</td>
-							<td class="isi">: {VPENJAMIN}</td>
+							<td class="isi"> {VPENJAMIN}</td>
 						</tr>
 						<tr>
 							<td class="label">{{Dokter Pengirim}}</td>
-							<td class="isi_left">: {VDOKTER}</td> 
+							<td class="isi_left"> {VDOKTER}</td> 
 							<td class="label">{{Tgl. Sampling}}</td>
-							<td class="isi">: {VTGLPERIKSA}</td>
+							<td class="isi"> {VTGLPERIKSA}</td>
 						</tr>
 						<tr>
 							<td class="label">{Alamat}</td>
-							<td class="isi_left">: {VALAMAT}</td>
+							<td class="isi_left"> {VALAMAT}</td>
 							<td class="label">{{Tgl Selesai}}</td>
-							<td class="isi">: {VTGLSELESAI}</td>
+							<td class="isi"> {VTGLSELESAI}</td>
 						</tr>-->
 						
 					</table>
@@ -280,27 +284,15 @@
 
 		    <tr style="border: ;">
 		    	<td style="border: ;">
-					<table width="100%" class="bordered" style="border: ;">
-						<thead style="border: ;">
-						<tr align="center" style="border: ;">
-								<th style="border: ;">{PEMERIKSAAN}</th>
-								<th width="5%" style="display: none; border: ;">{FLAG}</th>
-								<th width="20%" style="border: ;">{HASIL}</th>
-								<th width="20%" style="border: ;">{NILAI_RUJUKAN}</th>
-								<th width="20%" style="border: ;">{SATUAN}</th>
-								<th width="10%" style="display: ; border: ;">{METODE_PEMERIKSAAN}</th>
-							</tr>
-						</thead>
+					<table width="100%" class="bordered" style="border: 1px solid #ccc;">
+						
 						<tbody style="border: 1px solid #ccc;">
 							<!-- BEGIN DYNAMIC BLOCK: row_detail -->
-							{VGROUP}
-							<tr style="border: ;">
-								<td style="white-space: normal;border: ;">&nbsp;&nbsp;{VNAMA_PARAM}</td>
-								<td align="center" style="white-space: normal; display: none; border: ;">{VFLAG}</td>
-								<td align="center" style="border: ;">&nbsp;{VRESULT}</td>
-								<td align="center" style="white-space: normal; border: ;">&nbsp;{VNORMAL}&nbsp;</td>
-								<td align="center" style="white-space: normal; border: ;">&nbsp;{VSATUAN}&nbsp;</td>
-		                        <td style="white-space: normal; display: ; border: ;">{VMETODE_PEMERIKSAAN}</td>
+							
+							<tr style="border-bottom: 1px solid #ccc;">
+								<td style="white-space: normal;border: ;">&nbsp;&nbsp;{VNAMA_PARAM}</td>	
+								<td style="border: ;">&nbsp;{VRESULT}</td>
+		                        			
 							</tr>
 							{VSUB_PARAM}
 							<!-- END DYNAMIC BLOCK: row_detail -->
@@ -309,12 +301,10 @@
 							<!-- On Old One This Supposed To Be A Row -->
 							<!-- END DYNAMIC BLOCK: bawah -->
 					   </tbody>
-					   <tr>
-					   		<td style="border: none;"><b>{{Tanggal Sampling}}</b> : {VTGL_SAMPLE} <!--- [21072020] --></td>
-					   </tr>
-		          </table>
+			          </table>
 		      	</td>
 		    </tr>
+		    
 		</tbody>
 	</table>
 
@@ -323,25 +313,27 @@
 			<tr style="border: ;">
 				<td style="vertical-align: top; padding-bottom: 20px;" colspan="2">
 					<div class="pnote normal" style="padding: 0 10px; width: 70%;">
-						<span><strong>{CATATAN} :</strong></span>
-						<span>{VNOTE2}</span>
+						
 						<!--<span><strong>{{Verify, by}} :</strong> {VVERIFY}</span>
 						<span><strong>{{Verify, at}} :</strong> {VVERIFYDATE}</span>
 						<span><strong>{Printed} {by} :</strong> {VPRINTED}</span>-->
 					</div>
 				</td>
 			</tr>
-			<tr>
+			<tr>	
 				<td width="50%" align="center" style="border: ;">
-					<div style="height: 70px;">{{Dr. Penanggung Jawab}}</div>
-					<div style="display:{DISPMOBILE}"><img src="https://chart.googleapis.com/chart?chs=150x150&amp;cht=qr&amp;chl={KETMOBILE}&amp;choe=UTF-8" alt="QR code"></div>
-					<strong><u>{VDOK_TESTER}</u></strong>
+					<div style='display:none;'>
+						<div style="height: 70px;">{{Analis}}</div>
+				  		<div style="display:{DISPMOBILE}"><img src="https://chart.googleapis.com/chart?chs=150x150&amp;cht=qr&amp;chl={KETMOBILE}&amp;choe=UTF-8" alt="QR code"></div>
+				  		<strong><u>{VANALIS}</u></strong>
+					</div>
 				</td>
 				<td width="50%" align="center" style="border: ;">
-				  	<div style="height: 70px;">{{Analis}}</div>
-				  	<div style="display:{DISPMOBILE}"><img src="https://chart.googleapis.com/chart?chs=150x150&amp;cht=qr&amp;chl={KETMOBILE}&amp;choe=UTF-8" alt="QR code"></div>
-				  	<strong><u>{VANALIS}</u></strong>
-				</td>
+                                        <div style="height: 70px;">{{Dr. Penanggung Jawab}}</div>
+                                        <div style="display:{DISPMOBILE}"><img src="https://chart.googleapis.com/chart?chs=150x150&amp;cht=qr&amp;chl={KETMOBILE}&amp;choe=UTF-8" alt="QR code"></div>
+                                        <strong><u>{VDOK_TESTER}</u></strong>
+                                </td>
+
 			</tr>
 		</tbody>
 	</table>

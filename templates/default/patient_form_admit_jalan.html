@@ -476,14 +476,37 @@ function _reload(){
 		}
 
  var pasienTipe = $("#pasien_tipe:checked").val();
-    if(pasienTipe == 'perusahaan') {
-    if($('#firm_txt').val().trim() == '') {
-      alert('Nama Perusahaan harus diisi!');
-      $('#firm_txt').focus().css({'background-color': 'wheat'});
-      return false;
+    var rujukan = $("#rujukan").val();
+
+    if (pasienTipe == 'perusahaan') {
+      if ($('#firm_txt').val().trim() == '') {
+        alert('Nama Perusahaan harus diisi!');
+        $('#firm_txt').focus().css({'background-color': 'wheat'});
+        return false;
+      }
     }
-  }
-	
+
+    if (rujukan == '2') {
+      if ($('#id_perujuk_luar').val() == null || $('#id_perujuk_luar').val().trim() == '') {
+        alert('Referensi detail harus diisi untuk rujukan luar RS!');
+        $('#id_perujuk_luar').focus().next('.select2-container').find('.select2-selection').css({'background-color': 'wheat'});
+        return false;
+      }
+
+      if ($("#alm_luar").is(":visible")) {
+        if ($('#nama_luar').val().trim() == '') {
+          alert('Nama Institusi harus diisi untuk rujukan luar RS!');
+          $('#nama_luar').focus().css({'background-color': 'wheat'});
+          return false;
+        }
+
+        if ($('#individu_perujuk').val() == null || $('#individu_perujuk').val().trim() == '') {
+          alert('Nama Dokter harus diisi untuk rujukan luar RS!');
+          $('#individu_perujuk').next('.select2-container').find('.select2-selection').css({'background-color': 'wheat'}).focus();
+          return false;
+        }
+      }
+    }	
 
 
 		//B: mobile_jknv2_new	
@@ -1133,7 +1156,7 @@ function bpjs_sep_manual(is_checked) {
 						<label>{{ISI NO. ANTRIAN KIOSK}} <a style="font-size: 10pt;cursor:pointer;" class="fas fa-question-circle" onclick="show_legend('jkn');" title="Klik untuk menampilkan informasi fitur"></a></label>
 						<span>
 							<input type="text" name="no_antrian_pendaftaran" id="no_antrian_pendaftaran" value="" style="width:60px;display:inline;" onChange="chAnt();" />
-							<input type="checkbox" name="is_tanpa_antrian" id="is_tanpa_antrian" value="t" onClick="chAnt();" /> <b>[Uncheck jika pasien baru]</b>
+							<input type="checkbox" name="is_tanpa_antrian" id="is_tanpa_antrian" value="t" onClick="chAnt();" checked /> <b>[Uncheck jika pasien baru]</b>
 						</span>
 					</div>
 				</fieldset>
@@ -1403,6 +1426,48 @@ function bpjs_sep_manual(is_checked) {
 						</div>
 					</fieldset>
 		        	</div>
+
+					<header>Detail Perujuk Luar</header>
+
+					<div class="padding-10 form-bg">
+
+						<input type="hidden" name="plid" id="plid" value="{VPLID}">
+						<fieldset class="hlf">
+							<div>
+								<!--label>{Nama}</label-->
+								<label>Nama Institusi</label>
+								<input name="nama_luar" id="nama_luar" type="text" size="40" value="{VNAMA_LUAR}">
+							</div>
+							<div id="dokter_luar_rujuk">
+								<label>Nama Dokter</label>
+								<input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}">
+							</div>
+							<div>
+								<label>{Telp}</label>
+								<input name="telp_luar" type="text" id="telp_luar" value="{VTELP_LUAR}" size="40">
+							</div>
+						</fieldset>
+						<fieldset class="hlf">
+							<div>
+								<label>{Alamat}</label>
+								<textarea name="alm_luar" id="textarea">{VALM_LUAR}</textarea>
+							</div>
+						</fieldset>
+						<fieldset class="hlf">
+							<div>
+								<label>&nbsp;</label>
+								<label>
+									<input type="checkbox" name="diterima_kembali" id="diterima_kembali" value="t">
+									Diterima Kembali
+								</label>
+							</div>
+						</fieldset>
+
+						<div class="clear-fix"></div>
+
+					</div>
+
+				</div>
 
 				<div id="tblbpjs" style='display:none'>
 					<fieldset class="hlf">

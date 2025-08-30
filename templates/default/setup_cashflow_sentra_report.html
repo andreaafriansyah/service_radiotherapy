@@ -1,0 +1,36 @@
+<!-- START setup_cashflow_sentra_report.html -->
+<script>
+	$(document).ready(function () {
+		$('#btn-submit').off('click').on('click', function () {
+			let url = "cetak.php?mod=cashflow_sentra_nh&cmd=cashflow_sentra_report";
+			url += '&'+$('#frm').serialize();
+
+			popFullScreen2(url);
+		});
+	});
+	function excelHandler() {
+		let url = "cetak.php?mod=cashflow_sentra_nh&cmd=cashflow_sentra_report&is_excel=1";
+		url += '&'+$('#frm').serialize();
+		window.location.href = url;
+	}
+</script>
+
+<div class="general-container">
+	<form id="frm" method="get" action="#" class="forms">
+		<header>{TITLE}</header>
+		<div class="form-bg padding-10">
+			<fieldset>
+				<div>
+					<label>{{Tahun}}</label>
+					<select name="year" id="year">
+						{CB_YEAR}
+					</select>
+				</div>
+			</fieldset>
+			<footer>
+				<input class="btn btn-default" name="btnxls" type="button" value="{{XLS}}" onclick="excelHandler();" />
+				<input type="button" id="btn-submit" class="btn btn-primary" value="Cari" />
+			</footer>
+		</div>
+</div>
+<!-- END setup_cashflow_sentra_report.html -->

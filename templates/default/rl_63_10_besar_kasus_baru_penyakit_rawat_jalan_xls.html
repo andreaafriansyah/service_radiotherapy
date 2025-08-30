@@ -1,0 +1,41 @@
+<header>
+    RL 5.2 - 5.3 10 Besar Kasus Baru dan Kunjungan Penyakit Rawat Jalan
+    <br>
+    Periode : {bulan} {tahun}
+    <br>
+    {desc}
+</header>
+<table width="100%" class="typ1 strp">
+    <thead>
+        <tr>
+            <th style="text-align: center;" rowspan="2" width="1">No.</th>
+            <th style="text-align: center;" rowspan="2">Kelompok ICD-10</th>
+            <th style="text-align: center;" rowspan="2">Kelompok Diagnosis Penyakit</th>
+            <th style="text-align: center;" colspan="3">Jumlah Kasus Baru Menurut Jenis Kelamin</th>
+            <th style="text-align: center;" colspan="3">Jumlah Kunjungan</th>
+        </tr>
+        <tr>
+            <th style="text-align: center;">L</th>
+            <th style="text-align: center;">P</th>
+            <th style="text-align: center;">TOTAL</th>
+            <th style="text-align: center;">L</th>
+            <th style="text-align: center;">P</th>
+            <th style="text-align: center;">TOTAL</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td>{vno}</td>
+            <td>{vkode}</td>
+            <td>{vnama}</td>
+            <td align="center">{vjml_l_baru}</td>
+            <td align="center">{vjml_p_baru}</td>
+            <td align="center" class="bg-color-bluelight">{vjml_total_baru}</td>
+            <td align="center">{vjml_l}</td>
+            <td align="center">{vjml_p}</td>
+            <td align="center" class="bg-color-bluelight">{vjml_total}</td>
+          </tr>
+        <!-- END DYNAMIC BLOCK: row -->  
+    </tbody>
+</table>

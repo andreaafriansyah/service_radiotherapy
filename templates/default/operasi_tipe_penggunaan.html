@@ -1,12 +1,13 @@
-<!-- start operasi_tipe_penggunaan --> 
+<!-- start operasi_tipe_penggunaan -->
 <div class="general-container">
-
 	<table width="100%" class="typ1 strp">
 		<div class="header">{TITLE}</div>
 		<thead>
-			<tr> 
+			<tr>
 				<th width="50">{NO}</th>
 				<th>{TIPEOR}</th>
+				<th>{{Group Tarif}}</th>
+				<th>{{Penjamin}}</th>
 				<!--<th width="200">{PersenTarif}</th> -->
 				<th width="100">{OPERATOR}</th>
 				<th width="100">{ANAS}</th>
@@ -18,10 +19,12 @@
 			</tr>
 		</thead>
 		<tbody>
-		    <!-- BEGIN DYNAMIC BLOCK: row -->
-			<tr> 
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
 				<td align="right">{VNO}</td>
 				<td>{VTIPEOR}</td>
+				<td>{VFGNAME}</td>
+				<td>{VPENJAMIN}</td>
 				<!--<td align="center">{VTARIF}</td>-->
 				<td align="center">{vpersen_operator}% {VOP}</td>
 				<td align="center">{vpersen_anastesi}% {VANAS}</td>
@@ -30,14 +33,16 @@
 				<td align="center">{vpersen_alat}% {VALAT}</td>
 				<td align="center">{vpersen_ruangan}% {VRUANG}</td>
 				<td align="center">
-		        	<input class="btn btn-default" name="edit" type="button" value="{Edit}" onclick="window.location.replace('?mod=operasi_jenis&cmd=operasi_type_penggunaan_edit&utid={UTID}&{SID}');" />
-		        </td>
-			</tr>  
+					<input class="btn btn-default" name="edit" type="button" value="{Edit}"
+						onclick="window.location.replace('?mod=operasi_jenis&cmd=operasi_type_penggunaan_edit&utid={UTID}&{SID}');" />
+				</td>
+			</tr>
 			<!-- END DYNAMIC BLOCK: row -->
-		</tbody>   
+		</tbody>
 	</table>
 	<br>
-	<input class="btn btn-primary" name="tambah" type="button" value="{TAMBAH}" onclick="window.location.replace('?mod=operasi_jenis&cmd=operasi_type_penggunaan_edit&act=tambah&{SID}');" />
+	<input class="btn btn-primary" name="tambah" type="button" value="{TAMBAH}"
+		onclick="window.location.replace('?mod=operasi_jenis&cmd=operasi_type_penggunaan_edit&act=tambah&{SID}');" />
 
 </div>
 <!-- end operasi_tipe_penggunaan -->

@@ -815,7 +815,7 @@ class webservice_jknv2 extends Modules
 			$data_ret['kuotajkn']		      = $kuota->fields['kuota_jkn'];
 			$data_ret['sisakuotanonjkn']	= $kuota->fields['sisa_kuota_non_jkn'];
 			$data_ret['kuota_non_jkn']	  = $kuota->fields['kuota_non_jkn'];
-			$data_ret['keterangan']		    = "Peserta harap 60 menit lebih awal guna pencatatan administrasi";
+			$data_ret['keterangan']		    = "Peserta harap 30 menit lebih awal guna pencatatan administrasi";
     
       $data_meta['message'] = $message;
       $data_meta['code']    = $code;
@@ -1263,7 +1263,7 @@ class webservice_jknv2 extends Modules
 			$data_ret['kuotajkn']		      = @intval($kuota->fields['kuota_jkn']);
 			$data_ret['sisakuotanonjkn']  = @intval($kuota->fields['sisa_kuota_non_jkn']);
 			$data_ret['kuotanonjkn']	  = @intval($kuota->fields['kuota_non_jkn']);
-			$data_ret['keterangan']		    = "Peserta harap 60 menit lebih awal guna pencatatan administrasi";
+			$data_ret['keterangan']		    = "Peserta harap 30 menit lebih awal guna pencatatan administrasi";
 
       $data_meta['message'] = $message;
       $data_meta['code']    = $code;
@@ -3825,7 +3825,7 @@ class webservice_jknv2 extends Modules
 			$data['asal_booking']	  = 'jkn_mobile';
 
 			//B: finger_jkn
-			$ket_jkn = "Peserta harap 60 menit lebih awal guna pencatatan administrasi.";
+			$ket_jkn = "Peserta harap 30 menit lebih awal guna pencatatan administrasi.";
 			if($rs_pasien->fields['tahun_usia'] >= 17 && $rs_pasien->fields['tahun_usia'] != ''){ // Hanya yang usia 17 tahun keatas
 				$is_poli_finger = 'f';
 				$uid 			= $this->jkn_data_conf($base,'user_jkn_bpjs'); //$base->dbgetOne("select data from configs_rs where confname='user_jkn_bpjs'"); // new_config_file
@@ -6763,7 +6763,7 @@ class webservice_jknv2 extends Modules
         $data_ant['kuotajkn'] = @intval($kuotajkn);
         $data_ant['sisakuotanonjkn'] = @intval($sisakuotanonjkn);
         $data_ant['kuotanonjkn'] = @intval($kuotanonjkn);
-        $data_ant['keterangan'] = "Peserta harap 60 menit lebih awal guna pencatatan administrasi.";
+        $data_ant['keterangan'] = "Peserta harap 30 menit lebih awal guna pencatatan administrasi.";
       }
 
       return $data_ant;
@@ -7188,7 +7188,7 @@ class webservice_jknv2 extends Modules
     $data_ant['kuotajkn'] = @intval($kuotajkn);
     $data_ant['sisakuotanonjkn'] = @intval($sisakuotanonjkn);
     $data_ant['kuotanonjkn'] = @intval($kuotanonjkn);
-    $data_ant['keterangan'] = "Peserta harap 60 menit lebih awal guna pencatatan administrasi.";
+    $data_ant['keterangan'] = "Peserta harap 30 menit lebih awal guna pencatatan administrasi.";
 
     $kode_update = -1; // Tambah Antrean
 

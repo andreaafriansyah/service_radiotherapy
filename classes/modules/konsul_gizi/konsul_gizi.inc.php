@@ -5740,7 +5740,7 @@ else
 					$bg = "#ffafb0";
 				}
 
-				$det_makanan = $base->dbQuery("SELECT idmak, diet, status, bentuk_makanan, diagnosa, keterangan FROM makanan WHERE regpid = ".$rs->fields['regpid']." ORDER BY idmak DESC LIMIT 1");
+				$det_makanan = $base->dbQuery("SELECT idmak, diet, status, bentuk_makanan, diagnosa, keterangan, alergi FROM makanan WHERE regpid = ".$rs->fields['regpid']." ORDER BY idmak DESC LIMIT 1");
 				//AMBIL ORDERAN TERAKHIR INPUT
 
 				if ($det_makanan->fields['status']==1) {
@@ -5757,7 +5757,7 @@ else
 				$skor_gizi = $base->dbgetone("SELECT data_json::json->>'total_nilai' AS total_nilai
 FROM askep_data_list
 WHERE regpid = ".$rs->fields['regpid']."
-  AND (alid = 456 OR alid = 475 OR alid = 474)");
+  AND (alid = 642 OR alid = 475 OR alid = 474)");
 
 				//NEW RHX GIZI
 				//$age = $base->dbgetone("SELECT  AGE(DATE('now()'), DATE(date_birth)) as age FROM person WHERE pid =".$rs->fields['pid']);	
@@ -5778,6 +5778,7 @@ WHERE regpid = ".$rs->fields['regpid']."
 					'VDIET' 		=> $det_makanan->fields['diet'],
 					'VBENTUK' 	=> $det_makanan->fields['bentuk_makanan'],
 					'VDIAG'     => $det_makanan->fields['diagnosa'],
+					'VALERGI'		=> $det_makanan->fields['alergi'],
 					'VKET'     => nl2br($det_makanan->fields['keterangan']),
 					'VSTATUS' => $stat,
 					'VSKORGIZI' => $skor_gizi,

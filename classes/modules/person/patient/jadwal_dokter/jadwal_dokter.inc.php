@@ -477,7 +477,12 @@ class jadwal_dokter extends patient
 				
 				$start_time = mktime($shour,$sminu,0,$month,$day,$year);
 				$finish_time = mktime($ehour,$eminu,0,$month,$day,$year);
-				$end_day = mktime(23,50,0,$month,$day,$year); // kalau di 24:00 atau 00:00 nanti loopingnya sampai hari esok, makanya manual dibatas ampe 23:50
+				if($ehour < 23){
+					$ehours = $ehour+2;
+				}else{
+					$ehours = $ehour;
+				}
+				$end_day = mktime($ehours,$eminu,0,$month,$day,$year); // kalau di 24:00 atau 00:00 nanti loopingnya sampai hari esok, makanya manual dibatas ampe 23:50
 				
 				if($per_duration == '' || $per_duration < 1) $per_duration = 10;
 				
@@ -2563,12 +2568,12 @@ class jadwal_dokter extends patient
     $sql = "SELECT * FROM (
           SELECT a.regpid, a.pid, a.doctor_id, b.reg_date as waktu_periksa
           --       , myconcats(d.name_real,myconcats(' (', myconcats(d.name_nick,')'))) as nama
-          , CASE WHEN d.pid=0 THEN a.nama_bebas ELSE d.name_real END as nama
+          , (CASE WHEN d.pid=0 THEN a.nama_bebas ELSE d.name_real END)||' '||(CASE WHEN a.is_discharged='t' THEN '<font>[PASIEN PULANG]</font>' ELSE ' ' END) as nama
                , 'f' as is_janji, b.urutan, b.dsid
           FROM regpatient a
              LEFT JOIN regpatient_sequence b ON b.regpid=a.regpid
                              AND b.is_perjanjian='f'
-                             AND a.is_discharged='f'
+                             --AND a.is_discharged='f'
                              AND a.is_inpatient='f'
              INNER JOIN doctor_schedule c ON c.dsid=b.dsid
              LEFT JOIN person d ON d.pid=a.pid
@@ -2600,7 +2605,8 @@ class jadwal_dokter extends patient
 		$rs  = $base->dbQuery($sql);
 		
 		//$base->db->debug = false;
-		
+	
+		$rs->fields['nama'] = str_replace('<font>','<font color="red" style="font-weight:bold;margin-left:20px">',$rs->fields['nama']);
 		$pasien['pid'] = $rs->fields['pid'];
 		$pasien['nama_janji'] = $rs->fields['nama'];
 		$pasien['peid'] = $rs->fields['peid'];
@@ -2944,7 +2950,29 @@ class jadwal_dokter extends patient
 	}
 
 
-    function check_schedule_registration_poly_lkp($base, $rs, $hour_start, $minute_start,$hour_end,$minute_end)
+	//Penyesuaian Blocking 1 jam sebelum estimasi pelayanan
+	function check_schedule_registration_poly_lkp($base, $jam_janji)
+	{
+		$now = time();
+
+		if (strlen($jam_janji) <= 5) {
+			$jam_janji = date('Y-m-d') . ' ' . $jam_janji;
+		}
+
+		$before_time= $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='blocking_estimation'");
+
+		$timestamp_janji = strtotime($jam_janji);
+		$allowed_checkin_start = strtotime("-" . $before_time . " minutes", $timestamp_janji);
+
+		if ($now < $allowed_checkin_start) {
+			return 'Belum bisa check-in. Check-in dibuka mulai pukul ' . date('H:i', $allowed_checkin_start);
+		}
+
+		return '';
+	}
+
+
+    function check_schedule_registration_poly_lkp_old($base, $rs, $hour_start, $minute_start,$hour_end,$minute_end)
 	{
 		#echo $sql."<br><br>";
 /*		$schedule_start = date('H:i', mktime($rs->fields['start_hour']-$hour,$rs->fields['start_minute']-$minute,0,date('m'),date('d'),date('Y')));

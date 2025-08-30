@@ -124,11 +124,17 @@
             <tr>
                 <th width='10px'>No.</th>
                 <th width="75px">{{Tanggal Perjanjian}}</th>
-                <th width="300px">{{Pasien}}</a></th>
+		<th>Tgl Order</th>
+		<th>NIK</th>
+		<th width="300px">{{Pasien}}</a></th>
                 <th width="70px">{{Sex}}</th>
 								<th width="100px">{{No.Reg Asal}}</th>
-                <th>{{Diagnosa}}</th>
+                <th>Catatan</th>
+		<th>Clinical Notes</th>
+		<th>Clinical Diagnosis</th>
                 <th>Parameter</th>
+		<th>Penjamin</th>
+		<th>Nama Dokter</th>
                 <th>{{USER INPUT}}</th>
                 <th width="54px" {VDISP_KASIR}>{{Fungsi}}</th>
             </tr>
@@ -138,11 +144,17 @@
             <tr style="background-color: {warna}">
                 <td align="center">{VNO}</td>
                 <td align="center">{VTGL_JANJI}</td>
+		<td align="center">{VTGLORDERAWAL}</td>
+		<td>{VNIK_PASIEN}</td>
                 <td>{VLINK}</td>
                 <td align="center">{VSEX}</td>
 								<td>{VNOREG_PASIEN}</td>
                 <td>{VDIAGNOSA}</td>
+		<td>{VNOTESAWAL}</td>
+		<td>{VNOTESDIAGAWAL}</td>
                 <td>{VPARAM}</td>
+		<td>{VPENJAMIN}</td>
+		<td>{VNAMA_DOKTER_ORDER}</td>
                 <td align="center">{VUSER}</td>
                 <td align="center" {VDISP_KASIR}>{VFUNGSI}</td>
             </tr>

@@ -449,7 +449,7 @@ function _janji_ok($base,&$tpl) {
 	}
    function sub_janji_baru($base)/*{{{*/
 	{
-		#$base->db->debug = true; # DEBUG
+		//$base->db->debug = true; # DEBUG
 //die('tes');
 		$tpl = $base->_get_tpl('perjanjian_form.html');
 		$tpl->defineDynamicBlock('rawat');
@@ -514,12 +514,50 @@ function _janji_ok($base,&$tpl) {
                        <input type="radio" name="lay" value="6" onclick="return hilang();" {SE6} />
                        Laboratorium
                        <input type="radio" name="lay" value="7" onclick="return hilang();" {SE7} />
-                       Radiologi'
+		       Radiologi
+		       <input type="radio" name="lay" value="8" onclick="return hilang();" {SE8} />
+                       Radiotherapy
+		       '
                        , # myTask : perj_lab
         'CB_DOKTER' => $cb_dr_ri,//add cv 151116
         ));
 		
-		$this->_janji_ok($base,$tpl);
+	$this->_janji_ok($base,$tpl);
+
+
+		$tpl->defineDynamicBlock('rowpaketkunjungan');
+		$sql = "SELECT (case when a.ppkid is null then ppk.pppid else a.ppkid end) as ppkid, a.prid, b.paket_nama, COUNT(c.ppid) as kunjunganke
+				FROM 
+					paket_pasien_kunjungan a
+					JOIN paket_rawat b on a.prid = b.prid and a.prid = b.prid -- and b.is_paket_radiotherapy = 't'
+					LEFT JOIN paket_pasien_perjanjian ppk on ppk.pppid = a.pppid
+					LEFT JOIN paket_pasien c ON c.ppkid = a.ppkid
+				WHERE a.status = 0 AND a.pid = $pid
+				GROUP BY ppk.pppid, ppk.prid, b.paket_nama, a.ppkid
+				ORDER BY a.ppkid   ";
+		//$this->myprint_r($sql);
+		$rspaket = $base->dbquery($sql);
+
+		if($rspaket->EOF)
+			$tpl->assign('rowpaketkunjungan','');
+
+		while(!$rspaket->EOF)
+		{
+		
+			$kunjunganke = $rspaket->fields['kunjunganke'] + 1;
+			$tpl->assignDynamic('rowpaketkunjungan',array(
+				'VPPKID' 		=> $rspaket->fields['ppkid'],
+				'VPAKET' 		=> $rspaket->fields['paket_nama'],
+				'VKUNJUNGAN'	=> $kunjunganke,
+			));
+			$tpl->parseConcatDynamic('rowpaketkunjungan');
+
+			$ppkid =  $rspaket->fields['ppkid'];
+			
+			$rspaket->movenext();
+		}
+		// END - paket kunjungan
+
 		
   /*      if($lay=='')
 		{
@@ -844,6 +882,7 @@ function _janji_ok($base,&$tpl) {
 											true, false, 0, 'onChange="'.$on_ch.'"  id="ifirm_id"');
 		}
 		$tpl->assign(array(
+			'PPKID'		=> $ppkid,
 			'Harap tidak mengosongkan nama, tempat tanggal lahir dan alamat' => 
 			$base->getLang('Harap tidak mengosongkan nama, tempat tanggal lahir dan alamat'),
 			//'poli'							=> 	'',
@@ -1455,6 +1494,17 @@ function _janji_ok($base,&$tpl) {
 	}
 	$cbsites .= "</select>";
 	$branches = json_encode($branches,JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+	$sql_cbrd = "SELECT a.name_real AS doctor,a.pid
+                FROM person a 
+                  INNER JOIN emp b ON a.pid=b.pid 
+                  INNER JOIN doctor_dept c ON b.empid=c.empid
+                WHERE a.is_doctor='t' AND b.is_discharged='f' 
+                  AND a.is_dead='f'
+                  AND c.did IN (SELECT did FROM department WHERE LOWER(dept_code)='radioterapi') 
+                ORDER BY a.name_real";
+	$rs_cbrd = $base->dbquery($sql_cbrd);				
+	$cmbdokter_radioterapi = $rs_cbrd->getmenu2('docrdt_id',$docrdt_id,true,false,0,'class="textbox"');
+
 
     $tpl->assign(array(
 		'BRANCHES' => $branches,
@@ -1462,7 +1512,9 @@ function _janji_ok($base,&$tpl) {
           'AHREF'   => '?mod=perjanjian_baru&cmd=act_janji&'.MYSID,
           'CMBDOKTER_LAB'			=> $cmbdokter_lab, # perj_lab
           'CMBDOKTER_RAD'			=> $cmbdokter_rad, # perj_lab
-          'CMBDOKTER_HEMO'			=> $cmbdokter_hemo,
+	  'CMBDOKTER_HEMO'			=> $cmbdokter_hemo,
+	 'CMBDOKTER_RDT'			=> $cmbdokter_radioterapi,
+
           'CB_TERAPIS'			=> $list_terapis,
           'CMBADDPAKET'	=> $cmbaddpaket,
 		  'MODE'   => $this->get_var('mode'),
@@ -1492,11 +1544,16 @@ function _janji_ok($base,&$tpl) {
 		  'VLAY'	=> $lay, # perj_lab
 		  'VNOTES_LAB'=> $notes_lab,
 		  'VNOTES_RAD'=> $notes_rad,
+		'VNOTES_RDT'=> $notes_rdt,
+
 			'darimana' => $this->get_var('darimana'),
 			'alasan_perjanjian' => $this->get_var('alasan'),
 			'regpidnya' => $this->get_var('regpid'),
 			'arr_bill_id' => $this->get_var('arr_bill_id'),
 			'SITE_SID' => $site_sid,
+			'tgl_order' => $this->get_var('arr_tgl_order'),
+			'notes_awal' => $this->get_var('notes_awal'),
+			'notes_diag' => $this->get_var('notes_diag')
 		));
 
 		if($this->get_var('darimana') == 'perjanjian_upj'){
@@ -2664,7 +2721,10 @@ function _janji_ok($base,&$tpl) {
         $did = $this->get_var('ddid');
 		$from_poli=$this->get_var('from_poli');	
 		$ifirm_id = $this->get_var('ifirm_id');
-		// $this->myprint_r($this->P);
+		$tgl_order = $this->get_var('tgl_order');
+
+		$notes_awal = $this->get_var('notes_awal');
+		$this->myprint_r($this->P);
 		#die($this->get_var('lay'));
 		if ($peid == '' && $is_get_from_console == false)
 		{
@@ -2693,7 +2753,7 @@ function _janji_ok($base,&$tpl) {
 
 		//cek janjinya
 		if ($pid != '' && $is_get_from_console == false) {
-			if ($peid == ''){
+			if ($peid == '' && $lay <> 8){
 				$cek_janji = $this->_cek_janji($base,$lay,$pid,$tgl_janji,$did) ;
 				$cek_janji = explode('#',$cek_janji);
 				if ($cek_janji[0] == '1') { 
@@ -2718,6 +2778,11 @@ function _janji_ok($base,&$tpl) {
 		if ($this->get_var('lay') == '7') {
 			$this->_act_tambah_janji_rad($base,$this->get_var('pid'));
 		}
+
+		if ($this->get_var('lay') == '8') {
+			$this->_act_tambah_janji_rdt($base,$this->get_var('pid'));
+		}
+
 
 		$data=array();
 		$data['pid']		  =$this->get_var('pid');
@@ -3721,10 +3786,43 @@ function _janji_ok($base,&$tpl) {
     $this->tpl = $tpl;
   }/*}}}*/
 
+function convert_to_timestamptz($tgl)
+{
+    $bulan = [
+        'Januari' => 'January',
+        'Februari' => 'February',
+        'Maret' => 'March',
+        'April' => 'April',
+        'Mei' => 'May',
+        'Juni' => 'June',
+        'Juli' => 'July',
+        'Agustus' => 'August',
+        'Agust' => 'August',
+        'September' => 'September',
+        'Oktober' => 'October',
+        'November' => 'November',
+        'Desember' => 'December',
+    ];
+
+    foreach ($bulan as $indo => $en) {
+        if (stripos($tgl, $indo) !== false) {
+            $tgl = str_ireplace($indo, $en, $tgl);
+            break;
+        }
+    }
+
+    $timestamp = strtotime($tgl);
+    if ($timestamp === false) return null;
+
+    // Format ke ISO 8601 dengan timezone (misal WIB +07:00)
+    return date('Y-m-d H:i:sP', $timestamp);
+}
+
+
   function _act_tambah_janji_lab($base,$pid)/*{{{*/
 	{
 
-		# if($this->S['userdata']->pid == 1)  $base->db->debug = true;
+		//if($this->S['userdata']->pid == 1)  $base->db->debug = true;
 		$base->kcfg['soft_error'] = true;
 		$base->db->beginTrans();
 
@@ -3751,7 +3849,11 @@ function _janji_ok($base,&$tpl) {
 		$diagnose 		 	= $this->get_var('diagnose');
 		$doclab_id          = $this->get_var('doclab_id');
 		$darimana = $this->get_var('darimana');
-    $regpidnya = $this->get_var('regpidnya');
+		$regpidnya = $this->get_var('regpidnya');
+		$tgl_order_awal = $this->get_var('tgl_order_awal');
+		$tgl_order = $this->convert_to_timestamptz($tgl_order_awal);	
+		$notes_awal = $this->get_var('notes_awal');
+		$notes_diagnosa_awal = $this->get_var('notes_diagnosis_awal');
     if($regpidnya){
       $noreg_pasien = $base->dbGetOne("SELECT kode_reg||'-'||no_reg FROM regpatient WHERE regpid = $regpidnya");
     }
@@ -3786,6 +3888,10 @@ function _janji_ok($base,&$tpl) {
 		$record['order_note'] 			= $diagnose;
 		$record['noreg_pasien']			= $noreg_pasien;
 		$record['ifirm_id']     = $ifirm_id;
+		$record['tgl_order_awal'] = $tgl_order;
+		$record['notes_awal'] = $notes_awal;
+		$record['notes_diagnosis_awal'] = $notes_diagnosa_awal;
+		$record['regpid'] = $regpid;
 		if($rs->EOF)
 		{
 			$record['create_id'] 	= $_SESSION['userdata']->pid;
@@ -3914,6 +4020,120 @@ function _janji_ok($base,&$tpl) {
 
 	}
 
+	function _act_tambah_janji_rdt($base,$pid)/*{{{*/
+	{
+
+		//if($this->S['userdata']->pid == 1)  $base->db->debug = true;
+		$base->kcfg['soft_error'] = true;
+		$base->db->beginTrans();
+
+		$id 				= $this->get_var('id','-1');
+		$norm 		 		= $pid;
+		$nama 		 		= $this->get_var('nama');
+		$regpid 		 	= $this->get_var('regpid');
+		$prid       			= $this->get_var('rsid');
+		$mode 		 		= $this->get_var('mode');
+		$peid 		 		= $this->get_var('peid');
+		$statusri 		 	= $this->get_var('statusri');
+		$from_poli 		 	= $this->get_var('from_poli');
+		$tgl_janji 		 	= $this->get_var('date_rdt');
+		$birth_place 		= $this->get_var('birth_place');
+		$bdate 		 		= $this->get_var('bdate');
+		$bmonth 		 	= $this->get_var('bmonth');
+		$byear 		 		= $this->get_var('byear');
+		$alt 		 		= $this->get_var('alt');
+		$sex 		 		= $this->get_var('sex');
+		$ktr 		 		= $this->get_var('ktr');
+		$tlp 		 		= $this->get_var('tlp');
+		$tlp1 		 		= $this->get_var('tlp1');
+		$did 		 		= $this->get_var('ddid');
+		$diagnose 		 	= $this->get_var('diagnose');
+		$docrad_id          = $this->get_var('docrad_id');
+		$darimana = $this->get_var('darimana');
+    		$regpidnya = $this->get_var('regpidnya');
+		$ifirm_id = $this->get_var('ifirm_id');
+		$ppkid = $this->get_var('ppkid');
+		
+		if(!empty($ppkid) && is_array($ppkid))
+		{
+				
+			foreach($ppkid as $row => $ppkidval)
+			{
+				$get_data = $base->dbquery("SELECT * FROM paket_pasien_kunjungan WHERE ppkid = ".$ppkidval);
+				
+				$pppid = $base->dbGetOne("select nextval('paket_pasien_perjanjian_pppid_seq')");
+
+						$record['pppid']		= $pppid;
+
+				$record['pid'] 			= $norm;
+				$record['tgl_register_paket'] 	= $tgl_janji;
+				$record['doctor_id'] 		= $docrad_id;
+				$record['diagnosa'] 		= $diagnose;
+				$record['prid'] 		= $get_data->fields['prid'];
+				$record['status']		= 0;
+				$record['regpid']		= null;
+				$record['create_time']  	= 'now()';
+				$record['create_id']		= $this->S['userdata']->pid;
+				$record['hcid']			= 0;
+				$record['tarif']		= $get_data->fields['tarif'];
+				
+				$ppkid_ = $ppkidval;
+				
+			}
+		}
+			
+		$sql = "SELECT * FROM paket_pasien_perjanjian WHERE 1=2";
+
+		//$record['peid']				= $peid;
+		if(!empty($prid))
+		{
+			foreach ($prid as $key => $value) {
+				//$this->myprint_r($qty);
+				$pppid = $base->dbGetOne("select nextval('paket_pasien_perjanjian_pppid_seq')");
+
+						$record['pppid']		= $pppid;
+						$record['pid'] 			= $norm;
+						$record['tgl_register_paket'] 	= $tgl_janji;
+						$record['doctor_id'] 		= $docrad_id;
+						$record['diagnosa'] 		= $diagnose;
+						$record['prid'] 		= $value;
+						$record['status']		= 0;
+						$record['regpid']		= null;
+						$record['create_time']  	= 'now()';
+						$record['create_id']		= $this->S['userdata']->pid;
+						$record['hcid']			= 0;
+						$record['tarif']		= $base->dbgetone('select tarif from paket_tarif where prid = '.$value.' and fgid = 1 and hcid = 0 limit 1');
+				}
+			}
+
+            $rs   = $base->dbquery($sql);
+            $insert = $base->db->getInsertSQL($rs,$record);
+	    $ok     = $base->dbquery($insert);
+
+	    if($pppid != '' && $ppkid_ != '') {
+			$upd = $base->dbquery("UPDATE paket_pasien_kunjungan SET pppid = ".$pppid." WHERE ppkid = ".$ppkid_);
+ 		}
+	    
+
+	    $urlback = "?mod=janji_rdt&".MYSID;
+
+		if($base->db->debug)
+		{
+			$base->db->rollbackTrans();
+			die("DEBUG");
+		}
+		if($ok)
+		{
+			$base->db->commitTrans();
+				die ("<script language='javascript'>window.alert('Proses ".$ketact." Sukses');window.location.replace('".$urlback."');</script>");
+		}
+		else 
+		{
+			$base->db->rollbackTrans();
+			die ("<script language='javascript'>window.alert('Proses ".$ketact." Gagal');window.location.replace('".$urlback."');</script>");
+		}
+
+	}
 
 
 	function _act_tambah_janji_rad($base,$pid)/*{{{*/
@@ -3946,6 +4166,9 @@ function _janji_ok($base,&$tpl) {
 		$diagnose 		 	= $this->get_var('diagnose');
 		$docrad_id          = $this->get_var('docrad_id');
 		$darimana = $this->get_var('darimana');
+		$tgl_order = $this->get_var('tgl_order_awal');
+		$notes_awal = $this->get_var('notes_awal');
+		$notes_diagnosa_awal = $this->get_var('notes_diagnosis_awal');
 		if($darimana == 'perjanjian_upj')
 		{
 			$tgl_janji = $this->get_var('date_rad');
@@ -3987,6 +4210,9 @@ function _janji_ok($base,&$tpl) {
 		$record['notes'] 		= $diagnose;
 		$record['noreg_pasien']     = $noreg_pasien;
 		$record['ifirm_id']     = $ifirm_id;
+		$record['tgl_order_awal'] = $tgl_order;
+		$record['notes_awal'] = $notes_awal;
+		$record['notes_diagnosis_awal'] = $notes_diagnosa_awal;
 		if($rs->EOF){
 
 			$record['create_id'] 	= $_SESSION['userdata']->pid;
@@ -4009,8 +4235,8 @@ function _janji_ok($base,&$tpl) {
 		}
 
 		if ( $ok ) {
-      $ok = $base->dbQuery("DELETE FROM laboratory_order_chem_detail_perj WHERE locid = $plabid_first");
-    }
+      			$ok = $base->dbQuery("DELETE FROM radiologi_order_perj WHERE romid = $plabid_first");
+    		}
 
 		if($ok)
 		{

@@ -5,6 +5,39 @@
 <script src="assets/autocomplete_cp/js/jquery.ui.button_cp.js"></script>
 <script src="assets/autocomplete_cp/js/jquery.ui.position_cp.js"></script>
 <script src="assets/autocomplete_cp/js/jquery.ui.autocomplete_cp.js"></script>
+<link rel="stylesheet" type="text/css" media="screen, projection" href="{RELPATH}v5/js/plugin/select2/css/select2.min.css">
+<script src="{RELPATH}v5/js/plugin/select2/js/select2.min.js"></script>
+
+<style>
+    .select2-container {
+        margin-top: -10px;
+    }
+
+    .select2-container--default .select2-selection--single {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        height: 30px;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding-left: 0 !important;
+        text-align: center !important;
+        width: 100%;
+        line-height: 30px;
+    }
+
+	.form-bg {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+</style>
+
 <style>
 .ui-combobox {
 	position: relative;
@@ -27,6 +60,11 @@
 </style>
 
 <script>
+
+$(document).ready(function(){
+	$('#combobox').select2();
+});
+
 (function( $ ) {
 	$.widget( "ui.combobox", {
 		_create: function() {
@@ -164,7 +202,7 @@ function go_bukti(ifirm_id,tgl1,tgl2,gltid)
 		<input type="hidden" name="cmd" value="{VCMD}" />
 		<div class="padding-10 form-bg">
 			<fieldset class="fth">
-				<div>
+				<div style="padding-top: 20px;" >
 					<label>{PENJAMIN}</label>
 					{CBPENJ}
 				</div>

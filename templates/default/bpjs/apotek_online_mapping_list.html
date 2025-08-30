@@ -1,37 +1,197 @@
 <!-- begin:apotek_online_mapping_list.html -->
+<style>
+    .dropdown {
+        display: inline-block;
+        position: relative;
+    }
+
+    .dd-button {
+        display: inline-block;
+        border: 1px solid gray;
+        border-radius: 4px;
+        padding: 5px 50px 5px 10px;
+        background-color: #2F70A8;
+        color: white;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .dd-button:after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 15px;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 5px solid white;
+    }
+
+
+    .dd-button:hover {
+        background-color: #3276B1;
+    }
+
+
+    .dd-input {
+        display: none;
+    }
+
+    .dd-menu {
+        position: inherit;
+        top: 100%;
+        /*border: 1px solid #ccc;*/
+        border-radius: 4px;
+        padding: 0;
+        margin: 2px 0 0 0;
+        box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.1);
+        background-color: #ffffff;
+        list-style-type: none;
+    }
+
+    .dd-input+.dd-menu {
+        display: none;
+    }
+
+    .dd-input:checked+.dd-menu {
+        display: block;
+    }
+
+    .dd-menu li {
+        padding: 10px 7px;
+        cursor: pointer;
+        white-space: nowrap;
+        text-align: left;
+    }
+
+    .dd-menu li:hover {
+        background-color: #f6f6f6;
+    }
+
+    .dd-menu li span {
+        display: block;
+        margin: -10px -20px;
+        padding: 10px 20px;
+    }
+
+    .dd-menu li.divider {
+        padding: 0;
+        border-bottom: 1px solid #cccccc;
+    }
+
+</style>
 <div class="general-container">
 	<form id="form" class="forms" action="?mod=apotek_online&cmd=mapping" method="POST" style="width:100%;">
-  		<header>List Mapping Obat Apotek Online</header>
-  		<div class="form-bg padding-10">
-  			<fieldset class="">
-                <div>
-                    <label class="float-fix">Nama Item</label>
-                    <input id="keyserach" name="keyserach" type="text" value="{keyserach}" />
-                </div>
-            </fieldset>
-  		</div>
-  		<footer>
-            <input id="btn-add" name="add" class="btn btn-success btn-small" type="button" value="Tambah Data" onclick="add_item()"/>
-            <input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Cari"/>
-        </footer>
-  	</form>
-  	<table id="tbl-data" width="100%" class="typ1 strp">
-  		<thead>
-    		<tr>
-    			<th width="3%">No</th>
-    			<th width="10%">Kode Obat</th>
-    			<th>Nama Obat</th>
-    			<th width="10%">Kode Obat BPJS</th>
-    			<th>Nama Obat BPJS</th>
-    			<th width="7%">Fungsi</th>
-    		</tr>
-    	</thead>
-  	</table>
+		<header>List Mapping Obat Apotek Online</header>
+		<div class="form-bg padding-10">
+			<fieldset class="">
+				<div>
+					<label class="float-fix">Nama Item</label>
+					<input id="keyserach" name="keyserach" type="text" value="{keysearch}" />
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<input id="btn-add" name="add" class="btn btn-success btn-small" type="button" value="Tambah Data"
+				onclick="add_item()" />
+			<input id="btn-lihat" name="tampil" class="btn btn-primary btn-small" type="submit" value="Cari" />
+		</footer>
+	</form>
+	<table id="tbl-data" width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="3%">No</th>
+				<th width="10%">Kode Obat</th>
+				<th>Nama Obat</th>
+				<th width="10%">Kode Obat BPJS</th>
+				<th>Nama Obat BPJS</th>
+				<th>Harga</th>
+				<th>Sediaan</th>
+				<th width="7%">Fungsi</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td align="center">{VNO}</td>
+				<td>{VKODE_OBAT}</td>
+				<td>{VNAMA_OBAT}</td>
+				<td>{VKODE_OBAT_BPJS}</td>
+				<td>{VNAMA_OBAT_BPJS}</td>
+				<td align="right">{VHARGA}</td>
+				<td>{VSEDIAAN}</td>
+				<td align="center">
+					<label class="dropdown">
+			                    <div class="dd-button">
+                        	           	Fungsi
+                            		    </div>
+                           		    <input type="checkbox" class="dd-input" id="test">
+                            		    <ul class="dd-menu">
+						    <li>
+						    	<span onclick="edit_obat('{VKODE_OBAT}');">
+                                                                <i class="fa fa-edit" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                                                <b>Edit Obat</b>
+                                                        </span>
+                                                    </li>
+						    <li>
+							<span onclick="refresh_harga('{VKODE_OBAT}');">
+                                                                <i class="fa fa-arrow-alt-circle-down"
+                                                                        style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                                                <b>Refresh Harga Obat</b>
+                                                        </span>
+                                                    </li>
+						    <li>
+							<span onclick="log_perubahan('{VKODE_OBAT}');">
+                                                                <i class="fa fa-clock" style="font-size: 14px; color: #1a75ff; margin-right: 5px;"></i>
+                                                                <b>Log Perubahan Data</b>
+                                                        </span>	
+						     </li>
+                		            </ul>
+		                        </label>
+				</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="8" class="paging">{PREVNEXT}</td>
+			</tr>
+		</tfoot>
+	</table>
+
 </div>
 <script type="text/javascript">
-	function add_item()
-	{
-		NewWindow('?mod=apotek_online_nh&cmd=add_mapping_obat','',1200,300,'auto');return false;
-	}
+    function add_item() {
+        NewWindow('?mod=apotek_online_nh&cmd=add_mapping_obat', 'pop', 800, 800, 'auto'); return false;
+    }
+
+    function edit_obat(kode_brg) {
+        NewWindow('?mod=apotek_online_nh&cmd=add_mapping_obat&edit_data=1&kode_brg=' + kode_brg, 'pop', 800, 800, 'auto'); return false;
+    }
+
+    function log_perubahan(kode_brg) {
+        NewWindow('?mod=apotek_online_nh&cmd=log_perubahan_item&kode_brg=' + kode_brg, 'pop', 800, 800, 'auto'); return false;
+    }
+
+    function refresh_harga(kode_brg) {
+        if (confirm('Anda yakin akan melakukan proses refresh harga untuk item ' + kode_brg + ' ?')) {
+            $.ajax({
+                url: 'index.php?mod=apotek_online_nh&cmd=refresh_harga_brg',
+                data: { kode_brg: kode_brg },
+                success: function (d) {
+                    var h = JSON.parse(d);
+                    alert("[" + h.code + "] " + h.msg);
+                    if (h.code == '200') {
+                        location.reload();
+                    }
+                    return false;
+                }
+            });
+        } else {
+            return false;
+        }
+    }
 </script>
 <!-- end:apotek_online_mapping_list.html -->

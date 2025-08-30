@@ -1,0 +1,206 @@
+<!-- START : bpjs/apotek_online_log_pengiriman.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+<style type="text/css">
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+    form fieldset div span {
+        padding: 0px 0;
+        margin: 0px 0;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-left: 5px !important;
+    }
+
+    .select2-results {
+        font-size: 80%;
+    }
+
+    .tableLegend {
+        background: #F3F6FB;
+        border: 1px solid #CCCCCC;
+        padding: 5px;
+        margin: 0 5px;
+        color: #000;
+        font: .7em Arial, Helvetica, sans-serif;
+        font-weight: normal;
+        font-weight: bold;
+        text-shadow: 1px 1px 0 #EDF3FB;
+        text-align: left;
+        text-transform: capitalize;
+    }
+</style>
+<div class="general-container">
+    <form class="forms" method="GET" action="?" style="margin:auto;width:70%;">
+        <header>{{Log Pengiriman Apotek Online}}</header>
+        <input type="hidden" name="mod" id="mod" value="{MOD}" />
+        <input type="hidden" name="cmd" id="cmd" value="{CMD}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{{Periode}}</label>
+                    <input type="text" class="float" style="width: 30%" name="tgl1" id="tgl1" size="20" maxlength="10"
+                        readonly="readonly" value="{TGL1}">
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="float" style="margin: 5px;">S/D</span>
+                    <input type="text" class="float" style="width: 30%" name="tgl1" id="tgl1" size="20" maxlength="10"
+                        readonly="readonly" value="{TGL1}">
+                    <span class="float fas fa-calendar-alt append"
+                        onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{API}}</label>
+                    {CB_API}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Kode Respon API}}</label>
+                    {CB_RESPON_API}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Departemen}}</label>
+                    {CB_DEPT}
+                </div>
+            </fieldset>
+            <div class="clear-fix"></div>
+            <fieldset class="fth">
+                <div>
+                    <label>{{Tipe Registrasi}}</label>
+                    {CB_TIPE_REG}
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{No. Registrasi}}</label>
+                    <input type="text" name="no_reg" id="no_reg" value="{NO_REG}" style="width: 100%;" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{No. RM}}</label>
+                    <input type="text" name="no_rm" id="no_rm" value="{NO_RM}" style="width: 100%;" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{{No. SEP}}</label>
+                    <input type="text" name="no_sep" id="no_sep" value="{NO_SEP}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input type="submit" class="btn btn-primary" value="Tampil" />
+        </footer>
+    </form>
+    <br>
+    <div class="tableLegend">
+        <span class="green"
+            style="border: 1px solid #ccc; margin-left: 10px;background-color:#ffd1d1;">&nbsp;&nbsp;&nbsp;&nbsp;</span>
+        : Belum Melakukan Pengiriman
+    </div>
+    <div class="listing">
+        <table id="tbl-data" class="typ1 strp" width="100%">
+            <thead>
+                <tr>
+                    <th rowspan="2" width="2%">No</th>
+                    <th rowspan="2">No. Resep</th>
+                    <th rowspan="2">API</th>
+                    <th rowspan="2">Petugas</th>
+                    <th rowspan="2">Waktu</th>
+                    <th colspan="4" style="text-align:center;">Detail Pasien</th>
+                    <th colspan="4" style="text-align:center;">Status Pengiriman</th>
+                </tr>
+                <tr>
+                    <th>Nama</th>
+                    <th>No. Reg</th>
+                    <th>Poli</th>
+                    <th>No. SEP</th>
+                    <th>Status Code</th>
+                    <th>Method</th>
+                    <th>Detail</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- BEGIN DYNAMIC BLOCK: row -->
+                <tr style="background-color:{VBG};">
+                    <td>{VNO}</td>
+                    <td>{VNORESEP}</td>
+                    <td>{VAPI}</td>
+                    <td>{VPETUGAS}</td>
+                    <td>{VTGLC}</td>
+                    <td>{VNAMAP}</td>
+                    <td>{VNOREG}</td>
+                    <td>{VNAMEF}</td>
+                    <td>{VNO_SEP}</td>
+                    <td>{VSTATUS_CODE}</td>
+                    <td>{VMETHOD}</td>
+                    <td align="center"><a href="#" onClick="detail_data('{VLAODID}');"
+                            style="color:blue;cursor:pointer;">[Detail]</a></td>
+                </tr>
+                <tr>
+                    <input type="hidden" id="status_show_{VLAODID}" value="f" />
+                    <td colspan="12" id="td_{VLAODID}" style="display:none;">
+                        <table class="typ1 strp" width="100%">
+                            <thead>
+                                <tr>
+                                    <th>Data Header</th>
+                                    <th>Data Request</th>
+                                    <th>Data Response</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{VDATA_HEADER}</td>
+                                    <td><b>URL :</b> {VURL}<br><br><b>Request :</b><br>{VDATA_REQUEST}</td>
+                                    <td>{VDATA_RESPONSE}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+            </tbody>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("select[name=did]").select2();
+        $("select[name=tipe_reg]").select2();
+        $("select[name=kode_respon]").select2();
+        $("select[name=api]").select2();
+        $("select[name=code]").select2();
+    });
+
+    function detail_data(laodid) {
+        if ($("#status_show_" + laodid).val() == 'f') {
+            $("#td_" + laodid).css("display", "");
+            $("#status_show_" + laodid).val('t');
+        } else {
+            $("#td_" + laodid).css("display", "none");
+            $("#status_show_" + laodid).val('f');
+        }
+
+        return false;
+    }
+</script>
+<!-- END : bpjs/apotek_online_log_pengiriman.html -->

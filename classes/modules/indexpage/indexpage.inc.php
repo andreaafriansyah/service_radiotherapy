@@ -72,7 +72,9 @@ class indexpage extends Modules
     else
       $app_pelatihan = '';
 
-    $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
+		$local_addr = explode(' ', exec('hostname -I'))[0];
+		$ipnodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
+		$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ipnodejs}'");
 
     $tpl->assign('APPPELATIHAN',$app_pelatihan);
     $tpl->assign('ipnodejs',$ipnodejs);

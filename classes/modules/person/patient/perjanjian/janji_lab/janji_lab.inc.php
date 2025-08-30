@@ -90,13 +90,17 @@ class janji_lab extends patient
 		$cond .= " AND a.tester_id = $doctor_id ";
 	}
 
-		$sql = "SELECT a.* , a.pid_pasien AS pid, a.jk_pasien AS sex, c.name_real
+		$sql = "SELECT a.* , a.pid_pasien AS pid, a.jk_pasien AS sex, c.name_real, p.nat_id_nr AS nik_pasien, d.name_real AS nama_dokter, 			f.ifirm_name AS nama_penjamin
 				FROM laboratory_order_chem_perj a
 					-- JOIN regpatient b ON b.regpid = a.regpid
 					-- JOIN person c ON c.pid = b.pid
 				LEFT JOIN person c ON c.pid = a.tester_id
+				LEFT JOIN person p ON p.pid = a.pid_pasien
+				LEFT JOIN regpatient rp ON rp.regpid = a.regpid
+				LEFT JOIN person d ON d.pid = rp.doctor_id
+				LEFT JOIN insurance_firm f ON f.ifirm_id = rp.ifirm_id
 				WHERE DATE(a.order_date) BETWEEN DATE('$tgl1') AND DATE('$tgl2') {$cond}
-				ORDER BY create_time DESC";
+				ORDER BY a.create_time DESC";
 		$rs = $base->dbQuery($sql);
 
 		if ($rs->EOF)
@@ -149,6 +153,8 @@ class janji_lab extends patient
 					$rd->moveNext();
 				}
 			}
+			$tgl_order_awal = preg_replace('/\.\d+/', '', $rs->fields['tgl_order_awal']); // Hapus .000
+			$VTGLORDERAWAL = date('d M Y H:i:s', strtotime($tgl_order_awal));
 
 			$tpl->assignDynamic('row', array(
 				'VNO'			=> $no++,
@@ -171,6 +177,15 @@ class janji_lab extends patient
 				'VUSER'			=> $base->dbGetOne("SELECT name_real FROM person WHERE pid = ".$rs->fields['create_id']),
 				'VFUNGSI'		=> $vfungsi,
 				'VNOREG_PASIEN' => $rs->fields['noreg_pasien'],
+				'VNIK_PASIEN'   => $rs->fields['nik_pasien'],
+				'VNAMA_DOKTER_ORDER' => $rs->fields['nama_dokter'],
+				'VPENJAMIN' => $rs->fields['nama_penjamin'],
+				'VTGLORDERAWAL' => !empty($rs->fields['tgl_order_awal'])
+				    ? date('d M Y H:i:s', strtotime(preg_replace('/\.\d+$/', '', $rs->fields['tgl_order_awal'])))
+				        : '',
+
+				'VNOTESAWAL'    => $rs->fields['notes_awal'],
+				'VNOTESDIAGAWAL' => $rs->fields['notes_diagnosis_awal']
 			));
 
 			$tpl->parseConcatDynamic('row');

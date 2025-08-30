@@ -156,7 +156,7 @@ class view_bill extends kasir
 
     function sub_edit_kelas($base)/*{{{*/
     {
-         //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+        //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
         /* NANYAIN password setiap membuka halaman edit penjamin */
         if($_SESSION['auth_ek'] != true)
@@ -857,10 +857,16 @@ class view_bill extends kasir
 			$tpl->defineDynamicBlock('row_rinapAdministrasi');
 			if ($is_inpatient) 
 			{
-        $fgid_pas = $this->get_patient_fgid($base,$regpid);
-        
         $type = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='perhitungan_biaya_adm'");
-            
+				/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+        // $fgid_pas = $this->get_patient_fgid($base,$regpid);
+				$sql_admin = "SELECT COALESCE(b.fgid,1)
+					FROM regpatient a
+					LEFT JOIN regpatient_insurance c ON a.regpid = c.regpid
+					LEFT JOIN insurance_firm b ON COALESCE(c.ifirm_id, a.ifirm_id) = b.ifirm_id
+					WHERE a.regpid='".$regpid."'";
+				/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+				$fgid_admin = $base->dbGetOne($sql_admin);
         switch($type)
         {
           case 'Persentasi' :           
@@ -871,7 +877,7 @@ class view_bill extends kasir
                         if($ifirm_id!='')
                             $cek_ifirm_id = $base->dbgetone("SELECT ifirm_id 
                                                             FROM adm_firm_group_inap 
-                                                            WHERE fgid={$fgid} AND 
+                                                            WHERE fgid={$fgid_admin} AND 
                                                                     ifirm_id = ".$ifirm_id." AND
                                                                     periode_start <= '".$periode_date."' AND is_active ='t' AND 
                                                                     persentasi > 0 
@@ -891,7 +897,7 @@ class view_bill extends kasir
                                 WHEN is_max='t' AND persentasi*{$tothrg}/100 > harga_max THEN harga_max
                                 ELSE persentasi*{$subtotal}/100 END
                               FROM adm_firm_group_inap 
-                              WHERE fgid={$fgid_pas} AND 
+                              WHERE fgid={$fgid_admin} AND 
                                                                                     ".$sql_ifirm."
                                   periode_start <= '".$periode_date."' AND is_active ='t' AND 
                                   persentasi > 0 
@@ -903,7 +909,7 @@ class view_bill extends kasir
                                   WHEN is_max='t' AND persentasi*{$tothrg_br}/100 > harga_max THEN harga_max
                                   ELSE persentasi*{$subtotal_br}/100 END
                                 FROM adm_firm_group_inap 
-                                WHERE fgid={$fgid_pas} AND 
+                                WHERE fgid={$fgid_admin} AND 
                                                                                       ".$sql_ifirm."
                                     periode_start <= '".$periode_date."' AND is_active ='t' AND 
                                     persentasi > 0 
@@ -921,14 +927,14 @@ class view_bill extends kasir
             
             $b_administrasi = $base->dbGetOne("SELECT tarif_adm 
                                 FROM adm_inap_tarif 
-                                WHERE fgid={$fgid_pas} AND hcid={$effective_hcid} AND 
+                                WHERE fgid={$fgid_admin} AND hcid={$effective_hcid} AND 
                                   periode_start <= '".$periode_date."' AND is_active ='t' AND tarif_adm > 0 
                                 ORDER BY periode_start DESC 
                                 LIMIT 1");
             if($myhcid!=''){    
               $b_administrasi_br = $base->dbGetOne("SELECT tarif_adm 
                                   FROM adm_inap_tarif 
-                                  WHERE fgid={$fgid_pas} AND hcid={$myhcid} AND 
+                                  WHERE fgid={$fgid_admin} AND hcid={$myhcid} AND 
                                     periode_start <= '".$periode_date."' AND is_active ='t' AND tarif_adm > 0 
                                   ORDER BY periode_start DESC 
                                 LIMIT 1");
@@ -1080,7 +1086,7 @@ class view_bill extends kasir
   function sub_act_update_kelas (&$base)/*{{{*/
   {
    //$base->db->debug = true;
-
+    #if($_SESSION['userdata']->pid==1) $base->db->debug =true;	
     $regpid = intval($this->get_var('regpid'));
     $my_bprid = $this->get_var('my_bprid', array());
     $act = $this->get_var('act');
@@ -1213,10 +1219,15 @@ class view_bill extends kasir
           $sqlu[] = "UPDATE kunjungan_dokter SET hcid={$my_bprid[$rsu->fields['bprid']]},is_addcomponent ='t' WHERE kdid={$rsu->fields['bill_id']} AND regpid={$rsu->fields['regpid']}";
           break;
         case 4: //lab
-          $sqlu[] = "ALTER TABLE laboratory_order_chem DISABLE TRIGGER ALL";
-          $sqlu[] = "UPDATE laboratory_order_chem SET hcid={$my_bprid[$rsu->fields['bprid']]} WHERE locid=(SELECT locid FROM laboratory_order_chem_detail WHERE lodid={$rsu->fields['bill_id']})";
-          $sqlu[] = "ALTER TABLE laboratory_order_chem ENABLE TRIGGER ALL";
-          $sqlu[] = "INSERT INTO bill_patient_row_backup2 SELECT $updateby, $myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
+          #$sqlu[] = "ALTER TABLE laboratory_order_chem DISABLE TRIGGER ALL";
+	  $sqlu[] = "ALTER TABLE laboratory_order_chem DISABLE TRIGGER laboratory_order_chem_tr";
+	  $sqlu[] = "ALTER TABLE laboratory_order_chem DISABLE TRIGGER laboratory_order_chem_tr2";
+
+	  $sqlu[] = "UPDATE laboratory_order_chem SET hcid={$my_bprid[$rsu->fields['bprid']]} WHERE locid=(SELECT locid FROM laboratory_order_chem_detail WHERE lodid={$rsu->fields['bill_id']})";
+          #$sqlu[] = "ALTER TABLE laboratory_order_chem ENABLE TRIGGER ALL";
+	  $sqlu[] = "ALTER TABLE laboratory_order_chem ENABLE TRIGGER laboratory_order_chem_tr";
+          $sqlu[] = "ALTER TABLE laboratory_order_chem ENABLE TRIGGER laboratory_order_chem_tr2";
+	  $sqlu[] = "INSERT INTO bill_patient_row_backup2 SELECT $updateby, $myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
           //aneh kl diginikan trigger nya salah
           //$sqlu[] = "UPDATE laboratory_order_chem_detail SET modify_time=modify_time+'1 seconds'::interval WHERE lodid={$rsu->fields['bill_id']}";
           $sqlu[] = "UPDATE laboratory_order_chem_detail SET is_billed='f' WHERE lodid={$rsu->fields['bill_id']}";
@@ -1781,6 +1792,25 @@ class view_bill extends kasir
 				onclick="if (confirm(\'Edit Status Prioritas?\')) popFullScreen2(\'index.php?mod=act_auth_edit_kelas&act=edit_prioritas&myhcid='.$myhcid.'&regpid='.$regpid.'&'.MYSID.'\', \'edit_prioritas\');" />';
 		}
 
+		$disc_type = $base->dbGetOne("SELECT DISTINCT(d.discount_type)
+				FROM regpatient a
+				LEFT JOIN promo_rules d ON a.plid = d.plid
+				WHERE a.regpid = $regpid
+				ORDER BY d.discount_type ASC");
+
+	
+		$cek_foc = $base->dbGetOne("SELECT count(bprid) FROM bill_patient_row WHERE regpid = $regpid AND bill_type = 'f'");
+
+		$dnotes = '';
+		$disc_rd = '';
+		if($disc_type == 'd'){
+			$disc_rd = 'readonly';
+			$dnotes = "DISCOUNT PKS";	
+		}else if($cek_foc > 0){
+			$disc_rd = 'readonly';
+			$dnotes = 'FOC DOKTER';
+		}
+
 		$tpl->assign(array(
             'CB_OBAT23'     => $cb_obat23, # setup723
 			'mod'   			         => $this->get_var('mod'),
@@ -1836,7 +1866,10 @@ class view_bill extends kasir
 			'BILL_PATIENT_TMP'     => $bill_patient_tmp,//add cv 020915
 			'VNOM_PLAFON'		   => ($base->dbGetone("SELECT COALESCE(tarif_cbg,0) FROM history_cbg WHERE regpid = ".$regpid) >0) ? $this->format_money($base,$base->dbGetone("SELECT COALESCE(tarif_cbg,0) FROM history_cbg WHERE regpid = ".$regpid)):0,	
 			'VNOM_TAG'		       => $this->format_money($base,$get_tag),
-			'BTN_REG_MERGE' => $base->dbGetone("SELECT 'btn-danger' FROM regpatient a INNER JOIN bill_patient_row b ON a.regpid = b.regpid WHERE a.regpid NOT IN ({$regpid}) AND (pid, date(a.reg_date)) = (SELECT pid, date(x.reg_date) FROM regpatient x WHERE x.regpid = {$regpid} LIMIT 1) HAVING COUNT (DISTINCT a.regpid) > 0") ?: 'btn-default',
+			'BTN_REG_MERGE' => $base->dbGetone("SELECT 'btn-danger' FROM regpatient a INNER JOIN bill_patient_row b ON a.regpid = b.regpid WHERE a.regpid NOT IN ({$regpid}) AND pid = $pid HAVING COUNT (DISTINCT a.regpid) > 0") ?: 'btn-default',
+			'DISP_REG_MERGE' => ($this->S['userdata']->pid == 1) ? '' : 'hidden',
+			'DISC_NOTES'           => ($dnotes != '') ? $dnotes : $this->get_var('disc_notes'),
+			'DISC_RD'	=> $disc_rd,
 		));
 
 		$this->tpl = $tpl;
@@ -2464,7 +2497,7 @@ class view_bill extends kasir
 
     function sub_bill_act ($base) /*{{{*/
     {
-//	    if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
+	  //  if ($_SESSION['userdata']->pid == 1)  $base->db->debug = true;
 
 	
         $bill_data = $this->get_var('billdata', array());
@@ -2527,6 +2560,7 @@ class view_bill extends kasir
                 'modify_id' => $kasir,
                 'bill_type' => $bill_type,
                 'coaid_ar'  => $coaid_ar,
+				'disc_notes'    => $this->get_var('disc_notes')
             );
 
             $rs = $base->dbQuery("SELECT * FROM bill_patient WHERE 1 = 2");
@@ -2559,16 +2593,23 @@ class view_bill extends kasir
                     {
                         #$cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang a, transaksi_d b WHERE b.kode_trans_d=".$cek_bphid->fields['bill_id']." AND a.kode_brg=b.kode_brg LIMIT 1");
                         $cek_ppn = $base->dbQuery("SELECT persenop, persenip FROM mst_barang WHERE mbid = ".$cek_bphid->fields['base_id']." LIMIT 1");
-		    	$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
-	                if($pasien_rawat_inap == 't'){
+		    								//$ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
+	                			if($pasien_rawat_inap == 't'){
                             $ppn = $cek_ppn->fields['persenip'];
-                	}else{
-        	            $ppn = $cek_ppn->fields['persenop'];
-	                }
+                				}else{
+        	            			$ppn = $cek_ppn->fields['persenop'];
+	                			}
+		    					  }
 
-		    
-		    }
+									 if($base->kcfg['basedir'] == '/var/www/teramedikv5/pelatihan/'){
+											if($bprid){
+												$regpids = $base->dbGetOne("SELECT coalesce(from_regpid,regpid) FROM bill_patient_row WHERE bprid = $bprid ");
+												$pasien_rawat_inap = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regpids");
+												$cek_dept =  $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpids");
+											}
+										}
 
+                    $ppn = ($pasien_rawat_inap == 't' || $cek_dept == 18) ? $cek_ppn->fields['persenip'] : $cek_ppn->fields['persenop'];
                     $ppn = ($ppn == '') ? 0 : $ppn;
 
                     $addsqli = ", bpid = ".$bpid."
@@ -3420,7 +3461,7 @@ class view_bill extends kasir
       ));
 
 //			if($this->S['userdata']->pid==1){
-				$adds = " AND a.bphid NOT IN (7)";
+//				$adds = " AND a.bphid NOT IN (7)";
 //			}else{
 //				$adds = "";
 //			}
@@ -3460,7 +3501,7 @@ class view_bill extends kasir
 
     function sub_act_setting_tarif($base){
 
-    //if($this->S['userdata']->pid==1)$base->db->debug=true;
+      // if($this->S['userdata']->pid==1)$base->db->debug=true;
       $base->db->beginTrans();
       $regpid = $this->get_var('regpid');
 			$old_ifirm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
@@ -4885,7 +4926,15 @@ class view_bill extends kasir
         if(($cek1 == 1 or $cek3 == 1) && $cek2 != 1 && $subtotal != 0)
         {
             $type = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='perhitungan_biaya_adm'");
-            
+						/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+						$sql_admin = "SELECT COALESCE(b.fgid,1)
+							FROM regpatient a
+							LEFT JOIN regpatient_insurance c ON a.regpid = c.regpid
+							LEFT JOIN insurance_firm b ON COALESCE(c.ifirm_id, a.ifirm_id) = b.ifirm_id
+							WHERE a.regpid='".$regpid."'";
+						$fgid_admin  = $base->dbGetOne($sql_admin);
+						/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+            //if(!$fgid_admin) $fgid_admin = $fgid;
             switch($type)
             {
                 case 'Persentasi' :
@@ -4900,7 +4949,7 @@ class view_bill extends kasir
                     if($ifirm_id!='')
 	                    $cek_ifirm_id = $base->dbgetone("SELECT ifirm_id 
 					                    				FROM adm_firm_group_inap 
-														WHERE fgid={$fgid} AND 
+														WHERE fgid={$fgid_admin} AND 
 																ifirm_id = ".$ifirm_id." AND
 																periode_start <= '".$periode_date."' AND is_active ='t' AND 
 																persentasi > 0 
@@ -4923,7 +4972,7 @@ class view_bill extends kasir
                                         WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
                                         ELSE persentasi*{$subtotal}/100 END
                                     FROM adm_firm_group_inap 
-									WHERE fgid={$fgid} AND 
+									WHERE fgid={$fgid_admin} AND 
 											".$sql_ifirm."
 											periode_start <= '".$periode_date."' AND is_active ='t' AND 
 											persentasi > 0 
@@ -4934,7 +4983,7 @@ class view_bill extends kasir
                                         WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN {$dijamin_persen}*harga_max
                                         ELSE persentasi*{$dijamin}/100 END
                                     FROM adm_firm_group_inap 
-									WHERE fgid={$fgid} AND 
+									WHERE fgid={$fgid_admin} AND 
 											".$sql_ifirm."
 											periode_start <= '".$periode_date."' AND is_active ='t' AND 
 											persentasi > 0 
@@ -4947,7 +4996,7 @@ class view_bill extends kasir
                 case 'Perkelas' :
                     $value = $base->dbGetOne("SELECT tarif_adm 
 											  FROM adm_inap_tarif 
-											  WHERE fgid={$fgid} AND hcid={$hcid} AND 
+											  WHERE fgid={$fgid_admin} AND hcid={$hcid} AND 
 													periode_start <= '".$periode_date."' AND is_active ='t' AND tarif_adm > 0 
 											  ORDER BY periode_start DESC 
 											  LIMIT 1");
@@ -5052,7 +5101,8 @@ class view_bill extends kasir
     }/*}}}*/
     
     function sub_get_materai($base)/*{{{*/
-    {   //$base->db->debug = true;
+    {   
+	    //$base->db->debug = true;
         $tpl = $base->_get_tpl('view_bill_xml.html');
         $tpl->defineDynamicBlock(array('row','head'));
         
@@ -6252,6 +6302,14 @@ class view_bill extends kasir
         if(($cek1 == 1 or $cek3 == 1) && $cek2 != 1 && $subtotal != 0)
         {
             $type = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='perhitungan_biaya_adm'");
+						/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+						$sql_admin = "SELECT COALESCE(b.fgid,1)
+							FROM regpatient a
+							LEFT JOIN regpatient_insurance c ON a.regpid = c.regpid
+							LEFT JOIN insurance_firm b ON COALESCE(c.ifirm_id, a.ifirm_id) = b.ifirm_id
+							WHERE a.regpid='".$regpid."'";
+						$fgid_admin  = $base->dbGetOne($sql_admin);
+						/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
 
             switch($type)
             {
@@ -6267,7 +6325,7 @@ class view_bill extends kasir
                     if($ifirm_id!='')
                       $cek_ifirm_id = $base->dbgetone("SELECT ifirm_id
                                       FROM adm_jasa_perawat
-                            WHERE fgid={$fgid} AND
+                            WHERE fgid={$fgid_admin} AND
                                 ifirm_id = ".$ifirm_id." AND
                                 periode_start <= '".$periode_date."' AND is_active ='t' AND
                                 persentasi > 0
@@ -6289,7 +6347,7 @@ class view_bill extends kasir
                                         WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
                                         ELSE persentasi*{$subtotal}/100 END
                                     FROM adm_jasa_perawat
-                  WHERE fgid={$fgid} AND
+                  WHERE fgid={$fgid_admin} AND
                       ".$sql_ifirm."
                       periode_start <= '".$periode_date."' AND is_active ='t' AND
                       persentasi > 0
@@ -6300,7 +6358,7 @@ class view_bill extends kasir
                                         WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN {$dijamin_persen}*harga_max
                                         ELSE persentasi*{$dijamin}/100 END
                                     FROM adm_jasa_perawat
-                  WHERE fgid={$fgid} AND
+                  WHERE fgid={$fgid_admin} AND
                       ".$sql_ifirm."
                       periode_start <= '".$periode_date."' AND is_active ='t' AND
                       persentasi > 0
@@ -6313,7 +6371,7 @@ class view_bill extends kasir
                 case 'Perkelas' :
                     $value = $base->dbGetOne("SELECT tarif_adm
                         FROM adm_inap_tarif
-                        WHERE fgid={$fgid} AND hcid={$hcid} AND
+                        WHERE fgid={$fgid_admin} AND hcid={$hcid} AND
                           periode_start <= '".$periode_date."' AND is_active ='t' AND tarif_adm > 0
                         ORDER BY periode_start DESC
                         LIMIT 1");
@@ -6414,6 +6472,7 @@ class view_bill extends kasir
 
 		function sub_list_regpatient_to_merge ($base) /*{{{*/
 		{
+			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$tpl = $base->_get_tpl('list_regpatient_to_merge.html');
 			$regpid = intval($this->get_var('regpid', 0, 'int'));
 			$pid = intval($this->get_var('pid', 0, 'int'));
@@ -6424,18 +6483,46 @@ class view_bill extends kasir
 			));
 
 			$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-			$sql = "SELECT a.regpid, TO_CHAR(a.reg_date, 'YYYY-MM-DD HH24:MI:SS') AS reg_date,
-					a.no_reg, b.name_formal AS dept, c.name_real AS nama_dokter,
-					ROW_NUMBER() OVER (ORDER BY a.reg_date) AS no
+			$sql = "SELECT a.regpid, format_rm(a.pid) AS norm, TO_CHAR(a.reg_date, 'YYYY-MM-DD HH24:MI:SS') AS reg_date, a.no_sep,
+					a.no_reg, b.name_formal AS dept, c.name_real AS nama_dokter, d.ifirm_id, d.ifirm_name
 				FROM regpatient a
 				INNER JOIN department b ON a.current_dept_nr = b.did
 				INNER JOIN person c ON a.doctor_id = c.pid
+				LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
 				WHERE 1=1
 					AND a.pid = {$pid}
-					AND date(a.reg_date) = (SELECT date(x.reg_date) FROM regpatient x WHERE x.regpid = $regpid)
-				ORDER BY a.reg_date";
-			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
+					AND a.regpid = {$regpid}";
 			$rs = $base->dbQuery($sql);
+
+			$tpl->assign($rs->fields);
+
+			$sql = "SELECT a.regpid, format_rm(a.pid) AS norm, TO_CHAR(a.reg_date, 'YYYY-MM-DD HH24:MI:SS') AS reg_date, a.no_sep,
+					a.no_reg, b.name_formal AS dept, c.name_real AS nama_dokter, d.ifirm_id, d.ifirm_name, count(e.bprid) AS count_bprid,
+					count(f.bprid) AS count_merged_bprid,
+					ROW_NUMBER() OVER (ORDER BY (CASE WHEN count(e.bprid) > 1 THEN 0 ELSE 1 END), a.reg_date) AS no
+				FROM regpatient a
+				INNER JOIN department b ON a.current_dept_nr = b.did
+				INNER JOIN person c ON a.doctor_id = c.pid
+				LEFT JOIN insurance_firm d ON a.ifirm_id = d.ifirm_id
+				LEFT JOIN bill_patient_row e ON a.regpid = e.regpid AND e.is_billed IS FALSE
+				LEFT JOIN bill_patient_row f ON a.regpid = f.from_regpid AND f.regpid = {$regpid}
+				WHERE 1=1
+					AND a.pid = {$pid}
+					AND a.regpid <> {$regpid}
+					AND (f.bprid IS NOT NULL OR e.bprid IS NOT NULL)
+				GROUP BY a.regpid, b.did, c.pid, d.ifirm_id
+				ORDER BY (CASE WHEN count(e.bprid) > 1 THEN 0 ELSE 1 END), a.reg_date";
+			$p = New TeraNavbar($base, 'row');
+			$maxnum = $base->kcfg['maxnum'];
+			// $p->show_page_num = false; // ngga ada paging
+
+			$rs = $p->Execute($sql, $maxnum, $maxnum);
+
+			$l = "";
+			$links = $p->getlinks("all","on");
+			for ($y = 0; $y < count($links); $y++) $l .= $links[$y] ."&nbsp;&nbsp;";
+			$tpl->assign('PREVNEXT', $l);
+			$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
 			$tpl->defineDynamicBlock(array('row'));
 			if ($rs->EOF) {
@@ -6444,6 +6531,21 @@ class view_bill extends kasir
 
 			while(!$rs->EOF) {
 				$tpl->assignDynamic('row', $rs->fields);
+				switch (true) {
+					case intval($rs->fields['count_merged_bprid']) > 0:
+						$bg_row = 'bg-color-green';
+						break;
+					case intval($rs->fields['count_bprid']) < 1:
+						$bg_row = 'bg-color-redLight';
+						break;
+					default:
+						$bg_row = '';
+						break;
+				}
+				$tpl->assignDynamic('row', array(
+					'DISP_MERGE' => intval($rs->fields['count_bprid']) < 1 ? 'hidden' : '',
+					'BG_ROW' => $bg_row,
+				));
 				$tpl->parseConcatDynamic('row');
 				$rs->moveNext();
 			}

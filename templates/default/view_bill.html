@@ -840,6 +840,31 @@ function disableEnterKey(e)
 
 function saveBill(is_draft,a,vrounding)
 {
+    jum_data = mygrid.getRowsNum();
+
+    for (i = 0; i < jum_data; i++)
+    {
+        type_diskon = mygrid._get_cell_value(mygrid.rowsBuffer[i], 6);
+
+        if ((type_diskon == 's' || type_diskon == 'd' || type_diskon == 'f'))
+        {
+            var discNotes = $('#disc_notes').val().trim();
+
+            if (discNotes == '')
+            {
+                    alert('Discount notes belum diisi!');
+                    $('#disc_notes').focus();
+                    return false;
+            }
+
+            if (discNotes.length < 5)
+            {
+            	alert('Discount notes minimal 5 huruf!');
+            	$('#disc_notes').focus();
+            	return false;
+       	    }
+        }
+    } 
     /* setup723, blok jika filter obat 23 == munculkan */
     var sel_filter_obat23 = $('#cb_obat23').val();
     if ( sel_filter_obat23 == '1' ) {
@@ -1277,11 +1302,18 @@ $(document).ready(function(){
             <fieldset class="tsx">
                 <div style="padding: 2px; text-align: right;">
 {UBAH_KELAS}{DISCHRG}{BILL_PATIENT_TMP}{BILL_PATIENT}{EDIT_PENJAMIN}{EDIT_PRIORITAS}
-                    <button class="btn btn-small {BTN_REG_MERGE}" onclick="NewWindow('?mod=view_bill_controller_popup&cmd=list_regpatient_to_merge&regpid={REGPID}&pid={PID}&{SID}','list_regpatient_to_merge','980','600','yes');return false;" hidden>Merge Registrasi</button>
+                    <button class="btn btn-small {BTN_REG_MERGE}" onclick="NewWindow('?mod=view_bill_controller_popup&cmd=list_regpatient_to_merge&regpid={REGPID}&pid={PID}&{SID}','list_regpatient_to_merge','980','600','yes');return false;">Merge Registrasi</button>
                     <button class="btn btn-small btn-default" onclick="NewWindow('?mod=patient_list_notes{NOMENU}&from={FROM}&regpid={REGPID}&pid={PID}&{SID}','Notes','800','400','yes');return false;" style="background: {BG_NOTE}">{NOTES}</button>
                 </div>
             </fieldset>
            
+            <div class="clear-fix"></div>
+            <fieldset class="hlf">
+                <div>
+                    <label>{{DISCOUNT NOTES}}</label>
+                    <input type="text" name="disc_notes" id="disc_notes" maxlength="60" {DISC_RD} value="{DISC_NOTES}" />
+                </div>
+            </fieldset>
         </div>
 
     	<!-- BEGIN DYNAMIC BLOCK: block_keuangannote -->

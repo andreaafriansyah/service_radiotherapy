@@ -54,6 +54,17 @@ function toogle_child(obj,id,m)
 	}
 	return true;
 }
+
+<script>
+function resetPageAndSubmit() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('glj_curr_page'); // hapus param page
+  const form = document.getElementById('frm');
+  form.action = url.pathname + '?' + url.searchParams.toString(); // update URL tanpa glj_curr_page
+  form.submit();
+}
+</script>
+
 </script>
 
 <style type="text/css">
@@ -107,7 +118,8 @@ function toogle_child(obj,id,m)
 			<div class="left">	
 				<input class="btn btn-default" type='button' class='buttons' value="Buat Jurnal Manual" onclick="window.location.replace('?mod=accounting&cmd=manual_journal&{SID}&__submenu=1');">
 			</div>
-		    <input class="btn btn-primary" type="submit" value=" cari ">
+		    <input class="btn btn-primary" type="submit" value=" cari " onclick="resetPageAndSubmit();">
 	    </footer>
 	</form>
+
 <!-- end search_by_date -->

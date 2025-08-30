@@ -884,7 +884,7 @@ class report_unbill extends report
 				'ADM DATE'		=> $rs->fields['reg_date'],
 				'CORP CODE'		=> $rs->fields['ifirm_name'],
 				'WARD'			=> $rs->fields['location'],
-				'TOTAL'			=> ($is_excel=='1')?$rs->fields['amount']:$this->format_money($base, $rs->fields['amount']),
+				'TOTAL'			=> ($is_excel=='1')? round($rs->fields['amount']):$this->format_money($base, $rs->fields['amount']),
 				'VUSER'			=> ($rs->fields['regpid']) ? $rs->fields['user_input'] : $rs->fields['trans_type'],
 
 				'VPID'			=> ($rs->fields['regpid'])?($this->get_medical_record_id($rs->fields['pid'])):'',
@@ -940,7 +940,7 @@ class report_unbill extends report
 			'WARD'					=>	$base->getLang('Info Ruang Inap'),
 			'TOTAL'					=>	$base->getLang('Sub Total'),
 			'User Input'			=>	$base->getLang('User Input'),
-			'VTOTAL'				=>	$this->format_money($base, $vtotal),
+			'VTOTAL'				=> ($is_excel == 1) ? $vtotal : $this->format_money($base, $vtotal),
 			'Tutup'					=>	$base->getLang('Tutup'),
 			'SAVE_TO_EXCEL'	=>	$save_to_excel,
 			'TIPE'					=>	$tipe,
@@ -2697,7 +2697,7 @@ td:last-child { border-right:0px; border-bottom:0px; }
               $vno++;
             }
 
-            $save_to_excel = '<input type="button" class="btn btn-primary" value = "Simpan ke Excel"  onClick="window.location.replace(\'print.php?mod=report_unbill_noheader&cmd=report_outsanding_bill_uob&stanggal_bill='.$awal.'&etanggal_bill='.$ahir.'&show_now=yes&is_excel=1&penjamin='.$penjamin.'&is_inp='.$is_inp.'&'.MYSID.'\');"  class="buttons">';
+            $save_to_excel = '<input type="button" class="btn btn-primary" value = "Simpan ke Excel"  onClick="window.location.replace(\'print.php?mod=report_unbill_noheader&cmd=report_outsanding_bill&stanggal_bill='.$awal.'&etanggal_bill='.$ahir.'&show_now=yes&is_excel=1&penjamin='.$penjamin.'&is_inp='.$is_inp.'&'.MYSID.'\');"  class="buttons">';
 
             $select_f=($is_inp=='f')?"SELECTED":"";
             $select_t=($is_inp=='t')?"SELECTED":"";

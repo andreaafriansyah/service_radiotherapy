@@ -142,6 +142,7 @@ $kcfg['listmenu'] = array("Rawat Inap"        =>"main.php?mod=patient_admit&tipe
                           "One Day Care (ODC)"  =>"main.php?mod=patient_admit_odc&tipe=7&cmd=admit_odc&is_perj='+is_perj+'&pid='+pid+'&poid='+poid+'",
                           "Laboratorium"      =>"main.php?mod=patient_admit_laboratory&tipe=3&cmd=admit_lab&is_perj='+is_perj+'&pid='+pid+'&regpid={REGPID}",
                           "Radiologi"         =>"main.php?mod=patient_admit_radiologi&tipe=4&cmd=admit_radiologi&is_perj='+is_perj+'&pid='+pid+'",
+			"Radiotherapy"         =>"main.php?mod=patient_admit_radiotherapy&tipe=9&cmd=admit_radiotherapy&is_perj='+is_perj+'&pid='+pid+'",
                           //"{Rehabilitasi_Medik}"=>"?mod=patient_admit_rehab&tipe=6&cmd=admit_rehab&is_perj={IS_PERJ}&pid='+pid+'",
                           "Fisioterapi"         =>"main.php?mod=patient_admit_rehab&cmd=admit_rehab_dev&is_perj='+is_perj+'&pid='+pid+'",
                           "Medical Checkup"     =>"main.php?mod=patient_admit_mcu&is_perj='+is_perj+'&pid='+pid+'",

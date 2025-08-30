@@ -116,15 +116,17 @@ class Keuangan extends Modules
 							$base->getLang('Jurnal Koreksi Tahunan') => '?mod=accounting&cmd=jurnal_koreksi&' . MYSID,
 						)),
 						$base->getLang('Laporan Keuangan')	=> array('ap.png', array(
+							$base->getLang('Cashflow Report') => '?mod=cashflow_sentra&cmd=setup_cashflow_sentra_report&' . MYSID,
 							$base->getLang('Buku Besar (Overview)')	=> '?mod=accounting&cmd=overview_bs&' . MYSID,
 							$base->getLang('Neraca Saldo')		=> '?mod=accounting_report&getrep=trial_balance&cmd=mainpage&' . MYSID,
-	            $base->getLang('Laba / Rugi')	=> array('ap.png', array(
-					$base->getLang('Laporan Laba Rugi')     => '?mod=accounting_report&getrep=income_statement&cmd=mainpage&' . MYSID,
-				    				$base->getLang('Laporan Laba Rugi Detail (Sentra)')     => '?mod=accounting_report&getrep=rugi_laba_baru&cmd=mainpage&' . MYSID,
-						/*$base->getLang('Laporan Laba Rugi (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_rekap_baru&cmd=mainpage&' . MYSID
-						$base->getLang('Laporan Laba Rugi Daily (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_daily&cmd=mainpage&' . MYSID,
-						$base->getLang('Laporan Laba Rugi Daily Detail (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_daily_detail&cmd=mainpage&' . MYSID,*/	
-	            )),
+							$base->getLang('Laba / Rugi')	=> array('ap.png', array(
+								$base->getLang('Laporan Laba Rugi')     => '?mod=accounting_report&getrep=income_statement&cmd=mainpage&' . MYSID,
+								$base->getLang('Laporan Laba Rugi Detail (Sentra)')     => '?mod=accounting_report&getrep=rugi_laba_baru&cmd=mainpage&' . MYSID,
+								//$base->getLang('Laporan Laba Rugi (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_rekap_baru&cmd=mainpage&' . MYSID,
+					/*$base->getLang('Laporan Laba Rugi Daily (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_daily&cmd=mainpage&' . MYSID,
+					$base->getLang('Laporan Laba Rugi Daily Detail (Format Baru)')     => '?mod=accounting_report&getrep=rugi_laba_daily_detail&cmd=mainpage&' . MYSID,
+				*/
+							)),
 							$base->getLang('Neraca')	=> array('ap.png', array(
 								$base->getLang('Laporan Neraca Standard')		=> '?mod=accounting_report&getrep=balance_sheet_m&cmd=mainpage&' . MYSID,
 							 	$base->getLang('Laporan Neraca Summary')     => '?mod=accounting_report&getrep=bs_baru&cmd=mainpage&' . MYSID,
@@ -292,6 +294,11 @@ class Keuangan extends Modules
 						$base->getLang('Setting Arus Kas') 		=> '?mod=accounting&cmd=setup_cashflow&' . MYSID,
 	        	$base->getLang('Kelompok Arus Kas') 		=> '?mod=accounting&cmd=cashflow_group_list&' . MYSID,
 						$base->getLang('Cashflow - COA Mapping')	=> '?mod=accounting&cmd=cashflow_coa_map&' . MYSID,
+	        )),
+			$base->getLang('Cashflow Sentra')	=> array('setup.png',array(
+				$base->getLang('Cashflow Header') => '?mod=cashflow_sentra&cmd=setup_cashflow_sentra_header&' . MYSID,
+				$base->getLang('Cashflow Mapping') => '?mod=cashflow_sentra&cmd=setup_cashflow_sentra_mapping&' . MYSID,
+				$base->getLang('Cashflow Assign') => '?mod=cashflow_sentra&cmd=setup_cashflow_sentra_assign&' . MYSID,
 	        )),
 	        $base->getLang('Group Beban')	=> array('kartu_kredit.png',array(
 						$base->getLang('Setup Group Beban')			=> '?mod=accounting&cmd=setup_group_beban&' . MYSID,

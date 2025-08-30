@@ -1,3 +1,5 @@
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+
 	<script type="text/javascript">
 	function open_pop()
 	{
@@ -47,6 +49,9 @@
 .card-reg:active {
   background-color: #f6f6f6;
 }
+[hidden] {
+	display: none;
+}
 </style>
 
 <div class="row">
@@ -81,7 +86,7 @@
 				{|#DataList|}
 					<optgroup label={|poly_name|}>
 						{|#DoctorList|}
-							<option poly-id={|poly_id|} data-doc-id={|doc_id|} value="{|dsid|}">
+							<option poly-id={|poly_id|} data-utility-status="{|utility_status|}" data-utility="{|utility|}" data-doc-id={|doc_id|} value="{|dsid|}">
 								{|doc_name|}
 								{|#is_vip|}
 								<span class="text-danger">[Eksekutif]</span>
@@ -115,6 +120,22 @@
 					<div style="float: right; margin: 0px 10px 3px;">
 						<input type="text" class="form-control" name="text_barcode" id="text_barcode" placeholder="Barcode [F4]" size="15">
 					</div>
+					<div style="float: right; margin: 0px 10px 3px;" id="utility-container" hidden>
+						<div style="display: flex; justify-content: center; align-items: center; min-height: 32px;">
+							<label id="schedule_room" style="margin: 0px; margin-right: 12px; line-height: 2em; font-weight: bold;">Lorem Ipsum</label>
+							<div style="display: inline-flex; gap: 4px;">
+								<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Start Utilization" data-original-title="Start Utilization" id="startUtility">
+									<i class="fa fa-play"></i>
+								</a>
+								<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Pause Utilization" data-original-title="Pause Utilization" id="pauseUtility">
+									<i class="fa fa-pause"></i>
+								</a>
+								<a href="#" class="btn btn-default btn-xs" rel="tooltip" data-placement="top" title="Stop Utilization" data-original-title="Stop Utilization" id="stopUtility">
+									<i class="fa fa-stop"></i>
+								</a>
+							</div>
+						</div>
+					</div>
 				</header>
 
 				<div>
@@ -144,11 +165,12 @@
 								<table id="table_out" class="table table-striped table-hover" width="100%">
 									<thead>	
 										<tr>
-											<th colspan="15"><i class="fa fa-pause"></i><font>&nbsp;&nbsp;&nbsp;Pause Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-times"></i><font>&nbsp;&nbsp;&nbsp;Cancel Patient&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-arrow-up"></i><font>&nbsp;&nbsp;&nbsp;Up Queue&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-arrow-down"></i><font>&nbsp;&nbsp;&nbsp;Down Queue&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;Input Vital Sign&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-sign-out"></i><font>&nbsp;&nbsp;&nbsp;Patient Discharge&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></th>
+											<th colspan="16"><i class="fa fa-pause"></i><font>&nbsp;&nbsp;&nbsp;Pause Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-times"></i><font>&nbsp;&nbsp;&nbsp;Cancel Patient&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-arrow-up"></i><font>&nbsp;&nbsp;&nbsp;Up Queue&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-arrow-down"></i><font>&nbsp;&nbsp;&nbsp;Down Queue&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-stop"></i><font>&nbsp;&nbsp;&nbsp;Stop Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-play"></i><font>&nbsp;&nbsp;&nbsp;Start Encounter&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-file-text-o"></i><font>&nbsp;&nbsp;&nbsp;Input Vital Sign&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font><i class="fa fa-sign-out"></i><font>&nbsp;&nbsp;&nbsp;Patient Discharge&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></th>
 										</tr>		                
 										<tr>
 											<th data-hide="phone">{{Queue}}</th>
 											<th data-hide="phone">{{No. Pendaftaran}}</th>
+											<th data-hide="phone">{{Single Queue}}</th>
 											<th data-hide="phone">{{No}}</th>
 											<th data-hide="phone">{{Reg. Date}}</th>
 											<th data-hide="phone">{{Record #}}</th>
@@ -349,3 +371,4 @@
 <script src="{RELPATH}/js/plugin/audio/howler.js"></script>
 <script src="assets/antrian/script/terbilang.js"></script>
 <script src="{RELPATH}/modules/nurse/nurse_worklist/nurse_worklist.js?v={randomId}"></script>
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>

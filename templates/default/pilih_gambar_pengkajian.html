@@ -3,7 +3,7 @@
 <script src="assets/literallycanvas-0.4.11/js/react-with-addons.js"></script>
 <script src="assets/literallycanvas-0.4.11/js/literallycanvas.js"></script>
 <script type="text/javascript">
-	var newImage = undefined, lc = undefined;
+        var newImage = undefined, lc = undefined;
 $(document).ready(function(){
 
  newImage = new Image();
@@ -13,68 +13,68 @@ $(document).ready(function(){
 
  if(data_gam){
 
- 	$("canvas:nth-child(2)").attr("id","canvas");
+        $("canvas:nth-child(2)").attr("id","canvas");
 
- 	newImage.src = data_gam;
+        newImage.src = data_gam;
  }
  else{
- 	newImage.src = '';
+        newImage.src = '';
  }
- 
-	let myshape = LC.createShape('Image', {x: 1, y: 1, image: newImage, scale: 1,});
 
-	lc = LC.init(document.getElementsByClassName('literally images-in-drawing')[0],
-		{
-			imageURLPrefix: 'assets/literallycanvas-0.4.11/img/',
-			tools: LC.defaultTools,
-			width: myshape.image.width,
-			height: myshape.image.height,
-		});
+        let myshape = LC.createShape('Image', {x: 1, y: 1, image: newImage, scale: 1,});
 
-		console.log({
-			width: myshape.image.width,
-			height: myshape.image.height,
-		})
- 
-	lc.saveShape(myshape);
+        lc = LC.init(document.getElementsByClassName('literally images-in-drawing')[0],
+                {
+                        imageURLPrefix: 'assets/literallycanvas-0.4.11/img/',
+                        tools: LC.defaultTools,
+                        width: myshape.image.width,
+                        height: myshape.image.height,
+                });
 
- // onsubmit 
+                console.log({
+                        width: myshape.image.width,
+                        height: myshape.image.height,
+                })
+
+        lc.saveShape(myshape);
+
+ // onsubmit
 
 $('#submit').click(function(){
 
-		//
-		var c   = document.getElementById("canvas");
-	    var ctx = c.getContext("2d");
+                //
+                var c   = document.getElementById("canvas");
+            var ctx = c.getContext("2d");
 
-	    ctx.globalCompositeOperation='destination-over';
-	    ctx.globalCompositeOperation='source-over';
-	    var dataURL = c.toDataURL();
+            ctx.globalCompositeOperation='destination-over';
+            ctx.globalCompositeOperation='source-over';
+            var dataURL = c.toDataURL();
 
-	    document.getElementById("url_canvas").value = dataURL;
+            document.getElementById("url_canvas").value = dataURL;
 
 
 
-	    simpan_data();
+            simpan_data();
 
 });
 
 
-// onsubmit 
+// onsubmit
 
 });
 
 function simpan_data()
 {
-	var regpid = document.getElementById('regpid').value;
-	var pid    = document.getElementById('pid').value;
-	var data   = document.getElementById('url_canvas').value;
-	var img    = document.getElementById('url_canvas').value;
-	var tsdid  = document.getElementById('tsdid').value;
+        var regpid = document.getElementById('regpid').value;
+        var pid    = document.getElementById('pid').value;
+        var data   = document.getElementById('url_canvas').value;
+        var img    = document.getElementById('url_canvas').value;
+        var tsdid  = document.getElementById('tsdid').value;
 
-	//window.location.replace("?mod=rajal_pengkajian_noheader&cmd=act_simpan_img&regpid="+regpid+"&pid="+pid+"&data="+data);
+        //window.location.replace("?mod=rajal_pengkajian_noheader&cmd=act_simpan_img&regpid="+regpid+"&pid="+pid+"&data="+data);
 
-	$.post("?mod=rajal_pengkajian_noheader&cmd=act_simpan_img",{regpid:regpid,pid:pid,data:data,tsdid:tsdid},function(data){
-		$.post("templates/v5/modules/patient/?cmd=getDataImgTemps",{regpid:regpid},function(rs){
+        $.post("?mod=rajal_pengkajian_noheader&cmd=act_simpan_img",{regpid:regpid,pid:pid,data:data,tsdid:tsdid},function(data){
+                $.post("templates/v5/modules/patient/?cmd=getDataImgTemps",{regpid:regpid},function(rs){
 
       if(rs.data==1){
         window.opener.$('#gambar_body_map').html("");
@@ -87,13 +87,13 @@ function simpan_data()
       window.close();
     }, 'JSON');
 
-		//alert('Berhasil');
-		//window.opener.document.getElementById('gambar_body_map').innerHTML = "<img src='"+img+"'>";
-		//window.close();
+                //alert('Berhasil');
+                //window.opener.document.getElementById('gambar_body_map').innerHTML = "<img src='"+img+"'>";
+                //window.close();
 
-		$('#submit').val('Please Wait...').attr('disabled', true);
+                $('#submit').val('Please Wait...').attr('disabled', true);
 
-	});
+        });
 }
 
 function set_gambar(x){
@@ -106,24 +106,24 @@ function set_gambar(x){
         //var newImage = new Image();
 
         newImage.src ='?mod=poly_image_show&cmd=real_show_image&dimgid='+x;
-          
-				let myshape = LC.createShape('Image', {x: 1, y: 1, image: newImage, scale: 1,});
-			 
-				lc.saveShape(myshape);
-      
+
+                                let myshape = LC.createShape('Image', {x: 1, y: 1, image: newImage, scale: 1,});
+
+                                lc.saveShape(myshape);
+
         document.getElementById('url_canvas').value=canvas.toDataURL();
 }
 
 </script>
 <style type="text/css">
-.gambar_all 
+.gambar_all
 {
-	margin-left:10px;
+        margin-left:10px;
 }
 .gambar_all:hover
 {
-	cursor:pointer;
-	opacity: 0.8;
+        cursor:pointer;
+        opacity: 0.8;
 }
 .grid-containerx {
   display: grid;
@@ -138,7 +138,7 @@ function set_gambar(x){
   padding: 10px;
   position: relative;
   box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
-	  transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+          transition: all 0.3s cubic-bezier(.25,.8,.25,1);
 }
 .content {
   position: relative;
@@ -221,40 +221,40 @@ function set_gambar(x){
 }
 </style>
 <div class="general-container">
-	<form class="forms">
-		<header>LIST GAMBAR</header>
-		<input type='hidden' id='regpid' name='regpid' value='{VREGPID}'/>
-		<input type='hidden' id='pid' name='pid' value='{VPID}'/>
-		<input type='hidden' id='tsdid' name='tsdid' value='{VTSDID}'/>
-		<div class="grid-containerx">
-			<!-- BEGIN DYNAMIC BLOCK: row -->
-			<div class="card gambar_all" id='gambar_{VNO}' title='Gambar {VKET}' onclick='set_gambar({VDIMGID});'>
-				<div class="content">
-      				<div class="content-overlay"></div>
-							<img class="content-image" src="?mod=poly_image_show&cmd=real_show_image&dimgid={VDIMGID}" style='width:100%;height: 100px'/>
-					<div class="content-details fadeIn-bottom">
-			        	<p class="content-text">PILIH</p>
-			      	</div>
-			    </div>
-			</div>
-			<!-- END DYNAMIC BLOCK: row -->
-		</div>
-	</form>
-	<table width='100%'>
-		<tr>
-			<td>
-				<div class="literally images-in-drawing"><div></div></div>
-				<input id="url_canvas" type="hidden" name="url_canvas" readonly />
-				<input type="hidden" id="pake_gambar" name="pake_gambar" value="0" readonly />
-				<input id="img_file" type="hidden" name="img_file" readonly />
-			</td>
-		</tr>
-		<tr>
-			<td>
-				<input type='submit' class='btn btn-primary' value='Simpan' id='submit'/>
-			</td>
-		</tr>
-	</table>
+        <form class="forms">
+                <header>LIST GAMBAR</header>
+                <input type='hidden' id='regpid' name='regpid' value='{VREGPID}'/>
+                <input type='hidden' id='pid' name='pid' value='{VPID}'/>
+                <input type='hidden' id='tsdid' name='tsdid' value='{VTSDID}'/>
+                <div class="grid-containerx">
+                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                        <div class="card gambar_all" id='gambar_{VNO}' title='Gambar {VKET}' onclick='set_gambar({VDIMGID});'>
+                                <div class="content">
+                                <div class="content-overlay"></div>
+                                                        <img class="content-image" src="?mod=poly_image_show&cmd=real_show_image&dimgid={VDIMGID}" style='width:100%;height: 100px'/>
+                                        <div class="content-details fadeIn-bottom">
+                                        <p class="content-text">PILIH</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- END DYNAMIC BLOCK: row -->
+                </div>
+        </form>
+        <table width='100%'>
+                <tr>
+                        <td>
+                                <div class="literally images-in-drawing"><div></div></div>
+                                <input id="url_canvas" type="hidden" name="url_canvas" readonly />
+                                <input type="hidden" id="pake_gambar" name="pake_gambar" value="0" readonly />
+                                <input id="img_file" type="hidden" name="img_file" readonly />
+                        </td>
+                </tr>
+                <tr>
+                        <td>
+                                <input type='submit' class='btn btn-primary' value='Simpan' id='submit'/>
+                        </td>
+                </tr>
+        </table>
 </div>
 <style type="text/css">
     .literally > .lc-drawing > canvas{
@@ -271,3 +271,4 @@ canvas:nth-child(2){ width: 760px !important;background: #fff; }
 canvas:nth-child(1){ width: 760px !important;background: #fff; }
 </style>
 <!-- END pilih_gambar_pengkajian.html -->
+

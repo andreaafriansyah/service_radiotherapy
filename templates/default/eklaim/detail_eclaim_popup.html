@@ -1,6 +1,16 @@
 <!-- start detail_eclaim_popup.html -->
 <!-- B: custom_tgl_plg -->
 <script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        $("select[name='nama_dokter']").select2();
+    });
+</script>
+
+
 <script language="javascript">
         jQuery(function($){
                 $("#jam_pulang").mask("99:99:99");
@@ -111,6 +121,22 @@ function copyIcd ()
         color:#306c9f;
         cursor:pointer;
     }
+
+		.select2-container{
+        width: 100% !important;
+    }
+    form fieldset div span{
+        padding: 0px 0 ;
+        margin:0px 0 ;
+    }
+
+    .select2-container--default .select2-selection--single{
+        padding-left: 5px !important;
+    }
+    .select2-results{
+        font-size: 80%;
+    }
+
 
 </style>
 <div class="general-container">
@@ -1727,6 +1753,7 @@ function copyIcd ()
         var tarif_rs_alkes = parseInt($(".tarif_rs_alkes").val());
         var tarif_rs_bmhp = parseInt($(".tarif_rs_bmhp").val());
         var tarif_rs_sewa_alat = parseInt($(".tarif_rs_sewa_alat").val());
+        var tarif_rs_obat_kemoterapi = parseInt($(".tarif_rs_obat_kemoterapi").val());
 
 
         tarif_rs_nya = tarif_rs_non_bedah
@@ -1744,7 +1771,8 @@ function copyIcd ()
             + tarif_rs_obat
             + tarif_rs_alkes
             + tarif_rs_bmhp
-            + tarif_rs_sewa_alat;
+            + tarif_rs_sewa_alat
+            + tarif_rs_obat_kemoterapi;
 
         //alert(tarif_rs_nya);
 
@@ -1821,8 +1849,8 @@ function copyIcd ()
         var cronic = document.getElementById('cronic').value;
         var tarif_rs = '{TARIFRS}';
         var tarif_poly_eks = document.getElementById('tarif_poly_eks').value;
-        var dpjp = '{DOKTER}';
-        var cob_cd = document.getElementById('cob_cd').value;
+        var dpjp =  document.getElementById('nama_dokter').value;
+				var cob_cd = document.getElementById('cob_cd').value;
         var pct = document.getElementById('pct').value;
 
         var intensif = document.getElementById('ari').checked;
@@ -1860,11 +1888,13 @@ function copyIcd ()
 
         //B;update_5.8.3b#1
         var dializerp='';
+				/*
         if (document.getElementById('multiple_use').checked) {
                 dializerp = document.getElementById('multiple_use').value;
         }else if (document.getElementById('single_use').checked){
                 dializerp = document.getElementById('single_use').value;
         }
+				*/
         var onset_kontraksi = $('input[name="onset_kontraksi"]:checked').val() ? $('input[name="onset_kontraksi"]:checked').val() : '';
         //console.log(dializerp+'ada');
         //E:update_5.8.3b#1

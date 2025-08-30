@@ -311,7 +311,6 @@ class rekap_ap_dokter extends keuangan
 
   function sub_laporan_jasa_dokter($base)/*{{{*/
   {	
-	#if($this->S['userdata']->pid == 1)$base->db->debug = true;
 	$dp = new dateparse;
 	
 	$act = $this->get_var('act');
@@ -320,7 +319,8 @@ class rekap_ap_dokter extends keuangan
 	$is_rekap =$this->get_var('is_rekap','f');
 	$status =$this->get_var('status');
 	$ifirm_id =$this->get_var('ifirm_id');
-		
+	$status_verif = $this->get_var('status_verif', '', 'txt');
+	
 	if ($xls == 'yes') 
 	{
 		header('content-type: application/vnd.ms-excel');
@@ -372,7 +372,7 @@ class rekap_ap_dokter extends keuangan
 				UNION ALL
 				SELECT 'Not Paid', 'NP' as status";
 	$rs_cb = $base->dbquery($sql_cb);		
-	$cmbstatus = $rs_cb->getmenu2('status',$status,false,false,0,'class="textbox"');
+	$cmbstatus = $rs_cb->getmenu2('status',$status,false,false,0,'id="status" class="textbox"');
 
 	$sql_firm = "
 		(SELECT 'Pasien Pribadi',0)
@@ -403,6 +403,9 @@ class rekap_ap_dokter extends keuangan
 		'CHKREKAP1'		=> ($is_rekap=='t') ? 'checked' : '',
 		'CHKREKAP2'		=> ($is_rekap=='t') ? '' : 'checked',
 		'CMBPENJAMIN'		=> $cbo_firm,
+		'SELVERIF1' 	=> ($status_verif == 1) ? 'selected' : '',
+		'SELVERIF2' 	=> ($status_verif == 2) ? 'selected' : '',
+		'DISP_VERIF'	=> ($status == 'NI') ? '' : 'none',
 	));
 	
 	if($act!='cari') $sql_where = " AND 1=2 ";
@@ -412,6 +415,12 @@ class rekap_ap_dokter extends keuangan
 		$sql_where .= " AND d.ifirm_id is null";
 	}else if ($ifirm_id != 0 && $ifirm_id != ''){
 		$sql_where .= " AND d.ifirm_id = $ifirm_id";
+	}
+
+	if($status_verif == 1){
+		$sql_where .= " AND a.is_verif is not true";
+	}else if($status_verif == 2){
+		$sql_where .= " AND a.is_verif is true";
 	}
 	
 	$sql1 = "SELECT a.bpid,a.bill_date, 
@@ -425,7 +434,7 @@ class rekap_ap_dokter extends keuangan
                   END) AS gross,
 					c.pid as doctor_id, c.name_real as dokter,
 					d.pid, d.no_reg,
-					e.name_real as pasien,d.ifirm_id
+					e.name_real as pasien,d.ifirm_id, a.is_verif
 			FROM bill_patient a,
 				 bill_patient_row b,
 				 person c,
@@ -442,13 +451,14 @@ class rekap_ap_dokter extends keuangan
 			GROUP BY a.bpid,a.bill_date, 
 					c.pid, c.name_real,
 					d.pid, d.no_reg,
-					e.name_real,d.ifirm_id
+					e.name_real,d.ifirm_id, a.is_verif
 			ORDER BY c.name_real, d.no_reg, a.bill_date, a.bpid";
 	
 	if($status=='I')
 		$sql_where2 = " AND b.amount <> 0 ";
-	if($status=='NI')
+	if($status=='NI'){
 		$sql_where2 = " AND b.amount IS NULL ";		
+	}
 	if($status=='P')
 		$sql_where2 = " AND b.amount_paid = b.amount ";
 	if($status=='NP')
@@ -487,6 +497,11 @@ class rekap_ap_dokter extends keuangan
 		}else{
 			$penjamin = 'Pasien Pribadi';
 		}	
+
+		if($rs->fields['is_verif']=='t'){
+			$img_verif = "<img src='images/verif.png' alt='".$base->getLang('Sudah Diverifikasi')."' title='".$base->getLang('Sudah Diverifikasi')."'/>";
+
+		}
 		
 		$tpl->assignDynamic('row',array(
 			'Dokter' 	=> $rs->fields['dokter'],
@@ -504,6 +519,7 @@ class rekap_ap_dokter extends keuangan
 			'paid'		=> ($xls == 'yes') ? $rs->fields['amount_paid'] : $this->format_money($base,$rs->fields['amount_paid']),
 			'notpaid'	=> ($xls == 'yes') ? $notpaid : $this->format_money($base,$notpaid),
 			'vpenjamin'	=> $penjamin,
+			'IMG_VERIF'	  => $img_verif,
 		));
 		
 		$TsubBiaya			+= $rs->fields['tagihan'];

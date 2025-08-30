@@ -163,13 +163,13 @@ function _patient_sebelumd2($base,$tgl)/*{{{*/
     }
             return $pa_se;
     }/*}}}*/
-	  function sub_menu_report($base)/*{{{*/
-	  {
-			$tpl = $base->_get_tpl("top_menu.html");
-			$tpl->defineDynamicBlock('lst');
-			$menus = array(
-				$base->getLang('Daftar Laporan')   => array('laporan.png','?mod=report&' .MYSID),
-                $base->getLang('Laporan RL')   => array('laporan.png','?mod=report&cmd=rl&' .MYSID),
+    function sub_menu_report($base)/*{{{*/
+       {
+           $tpl = $base->_get_tpl("top_menu.html");
+           $tpl->defineDynamicBlock('lst');
+           $menus = array(
+            $base->getLang('Daftar Laporan')   => array('laporan.png','?mod=report&' .MYSID),
+            $base->getLang('Laporan RL 6.3')   => array('laporan.png','?mod=report_rl_63&' .MYSID),
 				/*$base->getLang('Report Keuangan')   => array('custom_report.png',
 				array( 
 					#$base->getLang('Summary Pembayaran pasien') => '?mod=report_keuangan2&' . MYSID,
@@ -10035,7 +10035,7 @@ echo $sql;
   
 	function sub_lap_rekap_bulan($base)/*{{{*/
 	{
-		// if($_SESSION['userdata']->pid=='1')$base->db->debug = true;    
+		 if($_SESSION['userdata']->pid=='1')$base->db->debug = true;    
 		
 		$tipe_lap = $this->get_var('tipe_lap','1');
 		if($tipe_lap=='2') {
@@ -19592,8 +19592,16 @@ $count_bpid = $base->dbGetOne("SELECT count(bpid) FROM bill_patient_row WHERE re
 				if($general_s=='Perkelas') // kalo adm nya pake tarif flat perkelas
 				{
 					$hcid_pas = $this->get_patient_hcid($base,$regpid);
-					$fgid_pas = $this->get_patient_fgid($base,$regpid);
-					$b_administrasi = $base->dbgetone('SELECT tarif_adm FROM adm_inap_tarif WHERE fgid = '.$fgid_pas.' AND hcid = '.$hcid_pas.'');
+					/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+					// $fgid_pas = $this->get_patient_fgid($base,$regpid);
+					$sql_admin = "SELECT COALESCE(b.fgid,1)
+						FROM regpatient a
+						LEFT JOIN regpatient_insurance c ON a.regpid = c.regpid
+						LEFT JOIN insurance_firm b ON COALESCE(c.ifirm_id, a.ifirm_id) = b.ifirm_id
+						WHERE a.regpid='".$regpid."'";
+					$fgid_admin  = $base->dbGetOne($sql_admin);
+					/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+					$b_administrasi = $base->dbgetone('SELECT tarif_adm FROM adm_inap_tarif WHERE fgid = '.$fgid_admin.' AND hcid = '.$hcid_pas.'');
 					if($b_administrasi < 1)
 						$b_administrasi = $base->dbgetone('SELECT tarif_adm FROM adm_inap_tarif WHERE fgid = 1 AND hcid = '.$hcid_pas.'');		
 				}
@@ -34466,7 +34474,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 
     function sub_laporan_pasien_ranap_aktif ($base) /*{{{*/
     {
-        #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+       //: if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $is_excel = $this->get_var('is_excel');
         $is_print = $this->get_var('is_print');
@@ -34537,7 +34545,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                     WHEN bb.referrer_dr = 'Faskes BPJS' THEN
                         bb.nama_provider
                     END) AS ket_rujuk,COALESCE(gg.type_name,'PRIBADI') as tipe_penjamin
-										,bb.no_sep AS sep
+										, bb.no_sep as sep
                 FROM (SELECT b.hbid, b.regpid
                     FROM v_pbu_class_hrid b
                     WHERE DATE(b.start_date) < DATE('$start1') AND DATE(b.exit_date) >= DATE('$start1')
@@ -34619,7 +34627,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 
 
                // $tarif_cbg = $base->dbGetone("SELECT tarif_cbg FROM history_cbg WHERE regpid = '".$rs->fields['regpid']."'");
-							 $tarif_cbg = $base->dbGetone("SELECT inacbg FROM monitoring_biaya WHERE regpid = '".$rs->fields['regpid']."' ORDER BY mbid DESC LIMIT 1");
+				$tarif_cbg = $base->dbGetone("SELECT inacbg FROM monitoring_biaya WHERE regpid = '".$rs->fields['regpid']."' ORDER BY mbid DESC LIMIT 1");
 
                 $tarif_cbg = ($tarif_cbg >0) ? $tarif_cbg : 0;
 
@@ -34648,8 +34656,8 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                 'VRUJUK'        => $rs->fields['referrer_dr'].' ('.$rs->fields['ket_rujuk'].')',
                 'VICD9BOX'=> $icd9view,
                 'Vdays'   => $hari_perawatan,
-								'Vinacbg'=> $this->format_money($base, $tarif_cbg, false, 0),
-								'VSEP' => $rs->fields['sep'],
+                'Vinacbg'=> $this->format_money($base, $tarif_cbg, false, 0),
+				'VSEP' => $rs->fields['sep'],
 
             ));
 
@@ -37441,6 +37449,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 		function sub_laporan_morning_report($base) /*{{{*/
 		{
+			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
 			if ($is_excel)
@@ -37493,8 +37502,6 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			$room = $this->get_var('room');
 
 			$addsql = $addsql1 = $addsql2 = $addsql3 = '';
-
-			$perhitungan_biaya_adm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'perhitungan_biaya_adm'");
 
 			if ($nama)
 				$addsql .= " AND (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE dd.name_real END) ILIKE '%$nama%'";
@@ -37761,7 +37768,346 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			//E: use_db_mirror
 
 			$this->tpl = $tpl;
-		} /*}}}*/
+	} /*}}}*/
+
+
+	function sub_laporan_morning_report_v2($base) /*{{{*/
+	{
+		$is_excel = $this->get_var('mode') == 'is_excel';
+		$is_print = $this->get_var('mode') == 'is_print';
+		if ($is_excel)
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=laporan_morning_report.xls');
+			$tpl = $base->_get_tpl('laporan_morning_report_v2_prn.html');
+
+			$filename   = $base->kcfg['basedir']."/images/style.css";
+			$fd         = fopen ($filename, "r");
+			$css        = fread ($fd, filesize ($filename));
+			fclose ($fd);
+
+			$tpl->assign('STYLE.CSS', $css);
+			$this->no_format_money = true;
+
+			$tpl->defineDynamicBlock(array('XLSHIDE', 'XLSHIDE_2'));
+			$tpl->assign('XLSHIDE', '');
+			$tpl->assign('XLSHIDE_2', '');
+
+			$this->no_format_money = true;
+		} elseif ($is_print) {
+			$tpl = $base->_get_tpl('laporan_morning_report_v2_prn.html');
+		} else {
+			$tpl = $base->_get_tpl('laporan_morning_report_v2.html');
+		}
+
+		//B: use_db_mirror
+		$this->_check_use_db_mirror($base);
+		if ($this->use_db_mirror == 't') {
+			$db = $base->db; // simpan state $base->db ke variabel sementara
+			$base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+			$base->dbQuery("set statement_timeout=0"); // no timeout
+			$base->dbQuery("set work_mem to '1GB'"); // set work memory
+		}
+
+		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+		$this->info_rs($base, $tpl);
+
+		$dp = new DateParse;
+		$tpl->defineDynamicBlock('row');
+		$start = $this->get_var('tgl1', date('d-m-Y'));
+		$start1 = date('Y-m-d', strtotime($start.' +1 day'));
+		$norm = trim($this->get_var('norm'));
+		$pid = intval(preg_replace('/\D/', '', $norm));
+		$nama = trim($this->get_var('nama'));
+		$ifirm_id = $this->get_var('ifirm_id');
+		$room = $this->get_var('room');
+
+		$addsql = $addsql1 = $addsql2 = $addsql3 = '';
+
+		$perhitungan_biaya_adm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'perhitungan_biaya_adm'");
+
+		if ($nama)
+			$addsql .= " AND (CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE dd.name_real END) ILIKE '%$nama%'";
+
+		if ($pid)
+			$addsql .= " AND bb.pid = $pid";
+
+		if ($room)
+			$addsql .= " AND cc.room_prefix = '$room'";
+
+		if ($ifirm_id)
+			$addsql .= " AND ee.ifirm_id = $ifirm_id";
+
+		if ($this->get_var('init') == 't')
+			$addsql .= " AND 1=2";
+
+		$sql1 = "SELECT bb.pid, bb.regpid, bb.ifirm_id, format_rm(bb.pid) AS mrn, cc.room_prefix,
+			(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END) AS nama_pasien,
+			ee.ifirm_name, bb.referrer_notes AS diagnosa,
+			get_name(bb.doctor_id) AS nama_dokter, get_age_tera(dd.date_birth) AS umur,
+			bb.reg_date, cc.class_name, gg.class_name AS kelas_diminta, hh.nama_kelas_jaminan,
+			get_effective_hcid(cc.hcid, bb.regpid) AS effective_hcid, ee.fgid, bb.doctor_id,
+			EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date)) AS lama_rawat,
+			SUM(ff.amount + ff.potongan) AS total_billing, bb.referral_registration, hh.response_bpjs,
+			STRING_AGG(DISTINCT (CASE WHEN ff.bphid IN (42,48,5,4) AND ff.input_date > NOW() - INTERVAL '72 hours' THEN ff.description END), E'\n') AS pemeriksaan_penunjang
+			FROM regpatient bb
+			LEFT JOIN v_pbu_class_hrid aa ON bb.regpid = aa.regpid
+			AND aa.start_date::date < '{$start1}'::date AND DATE(aa.exit_date) >= '{$start1}'::date
+			INNER JOIN vhotel_allbed cc ON bb.current_bed_nr = cc.hbid
+			INNER JOIN person dd ON bb.pid = dd.pid
+			LEFT JOIN insurance_firm ee ON bb.ifirm_id = ee.ifirm_id
+			LEFT JOIN bill_patient_row ff ON bb.regpid = ff.regpid
+			LEFT JOIN hotel_class gg ON bb.req_hcid = gg.hcid
+			LEFT JOIN verifikasi_bpjs hh ON bb.regpid = hh.regpid
+			WHERE 1 = 1
+			AND bb.current_dept_nr = 5
+			AND (CASE
+			WHEN aa.pbuid IS NOT NULL THEN TRUE
+			ELSE cc.start_booked::date < '{$start1}'::date AND bb.is_in_dept = 't' AND bb.is_discharged = 'f'
+			END)
+			$addsql
+			GROUP BY bb.pid, bb.regpid, bb.ifirm_id, format_rm(bb.pid), cc.room_prefix,
+			(CASE WHEN bb.pid = 0 THEN bb.nama_bebas ELSE get_name(bb.pid) END),
+			ee.ifirm_name, bb.referrer_notes, bb.doctor_id, dd.date_birth,
+			bb.reg_date, cc.class_name, gg.class_name, hh.nama_kelas_jaminan,
+			cc.hcid, ee.fgid, bb.doctor_id, bb.referral_registration, hh.response_bpjs,
+			EXTRACT(DAY FROM (COALESCE(discharge_date, NOW()) - reg_date::date))
+			ORDER BY cc.room_prefix, bb.regpid";
+
+		$sql2 = "SELECT bbb.*
+			, bbb.total_billing + (CASE
+			WHEN 'Persentasi' = 'Persentasi' THEN (SELECT
+			(CASE WHEN is_min='t' AND persentasi*bbb.total_billing/100 < harga_min THEN harga_min
+			WHEN is_max='t' AND persentasi*bbb.total_billing/100 > harga_max THEN harga_max
+			ELSE persentasi*bbb.total_billing/100 END)
+			FROM adm_firm_group_inap
+			WHERE fgid = COALESCE(bbb.fgid, 1) AND
+			periode_start <= now() AND is_active ='t' AND
+			persentasi > 0
+			ORDER BY periode_start DESC
+			LIMIT 1)
+			WHEN 'Persentasi' = 'Perkelas' THEN (SELECT tarif_adm
+			FROM adm_inap_tarif
+			WHERE fgid = COALESCE(bbb.fgid, 1) AND hcid = bbb.effective_hcid AND
+			periode_start <= now() AND is_active ='t' AND tarif_adm > 0
+			ORDER BY periode_start DESC
+			LIMIT 1)
+			ELSE 0
+			END) AS total_billing
+			, ARRAY_TO_STRING(ARRAY_AGG(DISTINCT '- ' || ii.kode || ' ' || ii.nama), E'\n') AS icd10
+			, ARRAY_TO_STRING(ARRAY_AGG('- '||jj.kode||' '||jj.nama), E'\n') AS icd10_casemix
+			, (CASE
+			WHEN (mm.tgl_kunjungan IS NOT NULL AND mm.tgl_kunjungan > nn.diag_date) OR nn.diag_date IS NULL
+			THEN mm.assesment
+			ELSE nn.assesment
+			END) AS assesment,
+			STRING_AGG(DISTINCT xc.nama_barang, E'\n') AS terapi
+			, STRING_AGG(DISTINCT CASE WHEN xa.type_data = '1' THEN xc.nama_barang ELSE NULL END, E'\n') AS terapi_udd
+			, STRING_AGG(DISTINCT CASE WHEN xa.jns_resep = '1' THEN xc.nama_barang ELSE NULL END, E'\n') AS terapi_baru
+
+			FROM (
+				--- SQL 1
+			{$sql1}
+			--- SQL 1
+	) bbb
+	LEFT JOIN patient_icd ia ON ia.regpid = bbb.regpid
+	LEFT JOIN icd10 ii ON ia.icdid = ii.icdid
+	LEFT JOIN patient_icd_eklaim ja ON ja.regpid = bbb.regpid
+	LEFT JOIN icd10 jj ON ja.icdid = jj.icdid
+	LEFT JOIN kunjungan_dokter mm ON mm.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND mm.status IS NULL
+	LEFT JOIN kunjungan_dokter ma ON ma.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND ma.status IS NULL AND mm.kdid < ma.kdid
+	LEFT JOIN ops_diagnosa nn ON nn.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND nn.is_perawat IS FALSE
+	LEFT JOIN ops_diagnosa na ON na.regpid = ANY(ARRAY[bbb.regpid, bbb.referral_registration]) AND na.is_perawat IS FALSE AND nn.odid < na.odid
+	LEFT JOIN transaksi_daily xa ON bbb.regpid = xa.noreg AND xa.type_data IN ('1', '3')
+	LEFT JOIN transaksi xb ON xa.kode_trans = xb.kode_trans_daily
+	LEFT JOIN transaksi_d xc ON xb.kode_trans = xc.kode_trans
+	GROUP BY bbb.pid, bbb.regpid, bbb.ifirm_id, bbb.mrn, bbb.room_prefix, bbb.nama_pasien,
+	bbb.ifirm_name, bbb.diagnosa, bbb.nama_dokter, bbb.umur, bbb.reg_date,
+	bbb.class_name, bbb.kelas_diminta, bbb.nama_kelas_jaminan, bbb.effective_hcid,
+	bbb.fgid, bbb.doctor_id, bbb.lama_rawat, bbb.total_billing, bbb.referral_registration,
+	mm.kdid, nn.odid, bbb.response_bpjs, bbb.pemeriksaan_penunjang
+	HAVING 1=1
+	AND count(ma.kdid) < 1
+	AND count(na.odid) < 1
+	ORDER BY bbb.room_prefix, bbb.regpid";
+
+		$rs = $base->dbQuery($sql2);
+
+		loadclass('modules.report');
+		$rp = new report($base,'_dummy');
+
+		if ($rs->EOF)
+			$tpl->assign('row', '<tr><td colspan="19">Data Tidak Ditemukan</td></tr>');
+
+		if ($rs->EOF && $this->get_var('init') == 't')
+			$tpl->assign('row', '<tr><td colspan="19">Silahkan Lakukan Pencarian!</td></tr>');
+
+		$mst_id_hak_kelas = array(
+			'KELAS 1' => 9,
+			'KELAS I' => 9,
+			'KELAS 2' => 10,
+			'KELAS II' => 10,
+			'KELAS 3' => 11,
+			'KELAS III' => 11,
+		);
+		$vip = 'AND hcid < 6';
+		$sql_hcid = "SELECT array_to_string(array_agg(hcid), ',') AS data FROM hotel_class WHERE 1=1 ";
+		$hcid_vip = explode(',', $base->dbGetOne($sql_hcid . $vip));
+		$hcid_kelas_1 = array(9);
+		$hcid_kelas_2 = array(10);
+		$hcid_kelas_3 = array(11);
+
+		$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+		while(!$rs->EOF)
+		{
+			$curr_room = $rs->fields['room_prefix'];
+			$response_bpjs = json_decode($rs->fields['response_bpjs'], true);
+			$hak_kelas = strtoupper($response_bpjs['sep_vclaim_2.0']['peserta']['hakKelas']);
+			$el_subtotal = ($last_room != '') ? '<tr><td colspan="21" class="label" align="right"><b>Total '.$last_room.': '.$no.' Pasien</b></td></tr>': '';
+			$vroom = ($curr_room !== $last_room) ? '<tr><td class="label" colspan="21"><b>Unit: '.$curr_room.'</b></td></tr>' : '';
+			$tpl->assignDynamic('row', array(
+				'VROOM' => ($curr_room !== $last_room) ? $el_subtotal.$vroom : '',
+			));
+
+			if ($curr_room !== $last_room) $no = 0;
+			$no++;
+
+			$id_hak_kelas = $mst_id_hak_kelas[$hak_kelas];
+
+			$cond_0 = $cond_1 = $cond_2 = $cond_3 = false;
+			$cond_0 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 3'] && in_array($rs->fields['effective_hcid'], $hcid_kelas_2);
+			$cond_1 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 2'] && in_array($rs->fields['effective_hcid'], $hcid_kelas_1);
+			$cond_2 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 1'] && in_array($rs->fields['effective_hcid'], $hcid_vip);
+			$cond_3 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 2'] && in_array($rs->fields['effective_hcid'], $hcid_vip);
+
+			$sql_inacbg = "SELECT kode_grouping, inacbg, notes FROM monitoring_biaya WHERE regpid = {$rs->fields['regpid']} %s ORDER BY mbid DESC LIMIT 1";
+			$sql_inacbg_2 = sprintf($sql_inacbg, " AND hcid = {$mst_id_hak_kelas['KELAS 2']}");
+			$sql_inacbg_1 = sprintf($sql_inacbg, " AND hcid = {$mst_id_hak_kelas['KELAS 1']}");
+
+			$sisa_plafon = null;
+			$notes = null;
+
+			/**
+			 * @desc (BPJS) Kondisi Perhitungan Sisa Plafon V1
+			 * @note inacbg_[0-9] adalah nilai amount hasil kodingan pada monitoring biaya
+			 * 1. Naik dari kelas 2 ke kelas 1
+			 *   $sisa_plafon = $rs->fields['total_billing'] - ($inacbg_2 + ($inacbg_1 - $inacbg_2));
+			 * 2. Naik dari kelas 1 ke VIP
+			 *   $sisa_plafon = $rs->fields['total_billing'] - ($inacbg_1 * (175/100));
+			 * 3. Naik dari kelas 2 ke VIP
+			 *   $sisa_plafon = $rs->fields['total_billing'] - ($inacbg_2 + ($inacbg_1 - $inacbg_2) + ($inacbg_1 * (75/100)));
+			 * 4. kondisi lainnya
+			 *   $sisa_plafon = $rs->fields['total_billing'] - $inacbg;
+			 **/
+	/**
+	 * @desc (BPJS) Kondisi Perhitungan Sisa Plafon V2 (Current Version)
+	 * @note inacbg_[0-9] adalah nilai amount hasil kodingan pada monitoring biaya
+	 * 1. Naik dari kelas 3 ke kelas 2
+	 *   $sisa_plafon = $inacbg_2 - $rs->fields['total_billing'];
+	 * 2. Naik dari kelas 2 ke kelas 1
+	 *   $sisa_plafon = $inacbg_1 - $rs->fields['total_billing'];
+	 * 3. Naik dari kelas 1 ke VIP
+	 *   $sisa_plafon = ($inacbg_1 * (175/100)) - $rs->fields['total_billing'];
+	 * 4. Naik dari kelas 2 ke VIP
+	 *   $sisa_plafon = ($inacbg_1 * (175/100)) - $rs->fields['total_billing'];
+	 * 5. kondisi lainnya
+	 *   $sisa_plafon = $inacbg - $rs->fields['total_billing'];
+	 **/
+	if ($rs->fields['ifirm_id'] == $ifirm_bpjs && $id_hak_kelas != '') {
+		$sql = '';
+		$multiplier = 1;
+
+		if ($cond_0) {
+			$sql = $sql_inacbg_2;
+		} elseif ($cond_1) {
+			$sql = $sql_inacbg_1;
+		} elseif ($cond_2 || $cond_3) {
+			$sql = $sql_inacbg_1;
+			$multiplier = 175/100;
+		} else {
+			$sql = sprintf($sql_inacbg, " AND hcid = {$id_hak_kelas}");
+		}
+
+		$rs_inacbg = $base->dbQuery($sql);
+		$kode_grouping = $rs_inacbg->fields['kode_grouping'];
+		$inacbg = $rs_inacbg->fields['inacbg'];
+		$notes = $rs_inacbg->fields['notes'];
+
+		if (!empty($inacbg)) {
+			$sisa_plafon = ($inacbg * $multiplier) - $rs->fields['total_billing'];
+		}
+	}
+
+	$problem    = mygetContents($rs->fields['assesment'],'[DIAGNOSIS_FREETEXT]','[/DIAGNOSIS_FREETEXT]');
+	$tpl->assignDynamic('row', array(
+		'VNO'           => $no,
+		'VMRN'          => $rs->fields['mrn'],
+		'VNAMA_PASIEN'  => $rs->fields['nama_pasien'],
+		'VPENJAMIN'     => $rs->fields['ifirm_name'],
+		// 'VDIAGNOSA'     => $rs->fields['diagnosa'],
+		'VDIAGNOSA'     => nl2br($problem[0]),
+		'VICD10'        => nl2br($rs->fields['icd10']),
+		'VICD10_UPJ'    => $notes,
+		'VCODING'       => $kode_grouping,
+		'VPEMERIKSAAN_PENUNJANG' => nl2br($rs->fields['pemeriksaan_penunjang']),
+		'VTERAPI'       => nl2br($rs->fields['terapi']),
+		'VCOVER_CLASS'  => $rs->fields['nama_kelas_jaminan'],
+		'VREAL_ICD10'   => nl2br($rs->fields['icd10_casemix']),
+		'VNAMA_DOKTER'  => $rs->fields['nama_dokter'],
+		'VUMUR'         => $rs->fields['umur'],
+		'VTGL'          => $dp->dbtstamp2string($rs->fields['reg_date']),
+		// 'VDAYS'        => $hari_perawatan,
+		'VDAYS'         => $rs->fields['lama_rawat'],
+		'VKELAS'        => $rs->fields['class_name'],
+		'VCHARGER_CLASS'=> $rs->fields['kelas_diminta'],
+		'VCOVER_CLASS'  => $rs->fields['nama_kelas_jaminan'],
+		'VTOTAL_BILLING'=> $this->format_money($base, $rs->fields['total_billing'], false, 0),
+		'VSISA_PLAFON'  => ($sisa_plafon) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
+		'VPLAFON' => $this->format_money($base, $inacbg, false, 0),
+		'VUDD'       => nl2br($rs->fields['terapi_udd']),
+		'VTERAPI_BARU'       => nl2br($rs->fields['terapi_baru']),
+	));
+
+	$tpl->parseConcatDynamic('row');
+	$last_room = $rs->fields['room_prefix'];
+	$rs->MoveNext();
+		}
+
+		$tpl->assign(array(
+			'ROW_END' => $el_subtotal.'<tr><td colspan="21" class="label" align="right"><b>Total Seluruh Ruangan: '.$rs->RecordCount().' Pasien</b></td></tr>',
+		));
+
+		$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
+		$rspenjamin = $base->dbQuery($sql);
+		$cbpenjamin = $rspenjamin->getMenu2('ifirm_id', $ifirm_id, true, 0, true, 'id="ifirm_id" class="textbox"');
+
+		$sql = "SELECT DISTINCT room_prefix FROM hotel_room ORDER BY room_prefix";
+		$rsroom = $base->dbQuery($sql);
+		$cbroom = $rsroom->getMenu2('room', $room, true, 0, true, 'id="room" class="textbox"');
+
+		$this->_infors($base, $tpl);
+		$tpl->assign(array(
+			'TITLE' => $base->getlang('Morning Report New Version'),
+			'tgl1'  => $start,
+			'norm'  => $norm,
+			'nama'  => $nama,
+			'CBFIRM' => $cbpenjamin,
+			'CBROOM' => $cbroom,
+			'DISP_ADMIN' => ($this->S['userdata']->pid == 1) ? '' : 'hidden',
+			'is_use_main_db' => $this->get_var('use_main_db') == 't' ? 'checked' : '',
+		));
+
+		//B: use_db_mirror
+		if ($this->use_db_mirror == 't') {
+			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+			$base->db = $db; // kembalikan variabel $base->db ke state awal
+		}
+		//E: use_db_mirror
+
+		$this->tpl = $tpl;
+	} /*}}}*/
 
 			function sub_get_icd($base){
 				$q = $this->get_var('q');
@@ -38434,6 +38780,564 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
     
     $this->tpl = $tpl;
   }
+
+  function sub_lap_utilitas_poliklinik($base)
+  {
+    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $lantai = $this->get_var('lantai');
+    $ruang = $this->get_var('ruang');
+		$is_excel = $this->get_var('is_excel', '', 'txt');
+		if ($is_excel == 't') 
+		{
+			header('content-type: application/vnd.ms-excel');
+			header('Content-Disposition: attachment; filename=report_list_utilitas_ventilator_'.$row.'.xls');
+			$tpl=$base->_get_tpl('report_list_utilitas_klinik_excel.html');
+			
+			$filename 	= $base->kcfg['basedir']."/images/style.css";
+			$fd 		= fopen ($filename, "r");
+			$css 		= fread ($fd, filesize ($filename));
+			fclose ($fd);
+			
+			$tpl->assign('STYLE.CSS'	, $css);
+		}
+		else
+		{
+			$tpl=$base->_get_tpl('report_list_utilitas_klinik.html');
+		}
+		
+		$tpl->defineDynamicBlock('row');
+		$dp = new dateparse;
+		//$dt = $this->fill_date_options($base,$tpl);		
+    $start	= $this->get_var('tgl1',date('d-m-Y'));		
+    $end	= $this->get_var('tgl2',date('d-m-Y'));	
+    
+  	$sql_lantai = "SELECT a.plname, a.plid as lantai FROM poly_lantai a ORDER BY a.plname"; 
+	$rs_lantai = $base->dbQuery($sql_lantai);
+    $cb_lantai = $rs_lantai->getMenu2('lantai', $lantai, true, false, 0, 'class="textbox" id="lantai" ');
+    
+	if ($lantai == '') {
+		$sql_ruang = "SELECT '' as ruang 
+					  FROM poly_ruang b 
+					  ORDER BY b.prname";
+	} else {
+		$sql_ruang = "SELECT b.prname as ruang
+					  FROM poly_ruang b 
+					  WHERE b.plid = {$lantai}
+					  ORDER BY b.prname";
+	}	
+	$rs_ruang = $base->dbQuery($sql_ruang);
+	$cb_ruang = $rs_ruang->getMenu2('ruang', $ruang, true, false, 0, 'class="textbox" id="ruang" ');
+
+	$poly_tindakan =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='poly_tindakan'");
+	$poly_non_tindakan =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='poly_non_tindakan'");
+
+    
+    $addsql = '';
+    
+	if ($lantai != '') {
+		$addsql .=" AND l.plid = {$lantai} ";
+	}
+	if ($ruang != '') {
+		$addsql .=" AND r.prname = '{$ruang}' ";
+	}
+
+
+		
+	$sql = "SELECT d.dsid,	CASE d.weekday
+		WHEN 1 THEN 'Senin' WHEN 2 THEN 'Selasa' WHEN 3 THEN 'Rabu'
+		WHEN 4 THEN 'Kamis' WHEN 5 THEN 'Jumat' WHEN 6 THEN 'Sabtu'
+		END as hari, 
+				LPAD(d.start_hour::text, 2, '0') || '.00' AS jam_mulai, 
+				LPAD(d.end_hour::text, 2, '0') || '.00' AS jam_akhir, get_name(d.pid) as nama_dokter, 
+				l.plname as nama_lantai, r.prname as nama_ruang,
+				ROUND((COALESCE(u.durasi_detik, 0) / NULLIF((d.end_hour - d.start_hour) * 3600.0, 0)) * 100, 2) AS utilitas_persen,
+				COALESCE(p.jumlah_pasien, 0) AS jumlah_pasien,
+				ROUND(
+						CASE 
+						WHEN d.did IN ($poly_non_tindakan)
+						THEN ((d.end_hour - d.start_hour) * 60.0) / 6
+						WHEN d.did IN 
+						($poly_tindakan) 
+						THEN ((d.end_hour - d.start_hour) * 60.0) / 10
+						ELSE 
+						((d.end_hour - d.start_hour) * 60.0) / 6
+						END,
+						0) AS jumlah_maks_pasien,
+				ROUND(
+						CASE
+						WHEN d.did IN ($poly_non_tindakan) THEN
+						(COALESCE(p.jumlah_pasien, 0)::FLOAT / NULLIF((d.end_hour - d.start_hour) * 6.0, 0)) * 100
+						WHEN d.did IN ($poly_tindakan) THEN
+						(COALESCE(p.jumlah_pasien, 0)::FLOAT / NULLIF((d.end_hour - d.start_hour) * 10.0, 0)) * 100
+						ELSE 
+						(COALESCE(p.jumlah_pasien, 0)::FLOAT / NULLIF((d.end_hour - d.start_hour) * 6.0, 0)) * 100
+						END,
+						2) AS produktivitas_persen_no,
+				ROUND(
+						(COALESCE(p.jumlah_pasien, 0)::FLOAT / NULLIF(
+										CASE
+												WHEN d.did IN ($poly_non_tindakan)
+										THEN ((d.end_hour - d.start_hour) * 60.0) / 6
+												WHEN d.did IN ($poly_tindakan)
+										THEN ((d.end_hour - d.start_hour) * 60.0) / 10
+												ELSE ((d.end_hour - d.start_hour) * 60.0) / 6
+										END, 0)
+						) * 100,2) AS produktivitas_persen
+
+					FROM doctor_schedule d
+					LEFT JOIN (
+							SELECT 
+							pu.dsid,
+							pu.prid,
+							SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time))) AS durasi_detik,
+							MAX((dr.end_hour - dr.start_hour) * 3600) AS durasi_detik_jadwal
+							FROM poly_utilisasi pu
+							JOIN doctor_schedule dr ON dr.dsid = pu.dsid
+							WHERE DATE(pu.start_time) BETWEEN DATE('{$start}') AND DATE('{$end}')
+							GROUP BY pu.dsid, pu.prid
+							) u ON u.dsid = d.dsid
+
+					LEFT JOIN poly_ruang r ON r.prid = u.prid
+					LEFT JOIN poly_lantai l ON r.plid = l.plid
+
+					LEFT JOIN (
+							SELECT 
+							rp.dsid,
+							COUNT(*) AS jumlah_pasien
+							FROM regpatient rp
+							JOIN doctor_schedule ds ON rp.dsid = ds.dsid
+							WHERE rp.reg_date::date BETWEEN  DATE('{$start}') AND DATE('{$end}')
+							GROUP BY rp.dsid
+							ORDER BY rp.dsid
+							) p ON p.dsid = d.dsid 
+
+					WHERE r.prname IS NOT NULL
+					$addsql
+					ORDER BY d.pid, r.prname";
+
+		//echo "<pre>$sql</pre>";						
+    if($is_excel == 't')
+		{
+			$rs = $base->dbQuery($sql);
+		}
+		else
+		{
+			$rss= $base->db->Execute($sql);
+   		$count_row= $rss->RecordCount();
+			
+			$p = new TeraNavbar($base);
+			$rs = $p->Execute($sql,50,50);
+			$l= "";
+			$links = $p->getlinks("all","on");
+	
+			if($count_row > $base->kcfg['maxnum'])
+			{
+				for ($y = 0; $y < count($links); $y++)
+					{
+						$l .= $links[$y] ."&nbsp;&nbsp;";
+					}
+					$tpl->assign('PREVNEXT',$l);
+			}else{
+				$tpl->assign('PREVNEXT','');
+			}
+		}
+		
+		$i = ($this->get_var('row') * $base->kcfg['maxnum']);
+		if($rs->EOF) $tpl->assign('row', '<tr><td colspan=7 align=center>Tidak ada data</td></tr>');   
+   else while(!$rs->EOF)
+   {
+    $date = explode(' ', $rs->fields['date_birth']);				
+		$time_x = explode(':', $date[1]);
+		$time = $time_x[0].':'.$time_x[1];
+		$date_birth = $dp->dbtstamp2string($date[0]);
+
+    $tpl->assignDynamic('row', array(
+		'VNO' => ++$i,
+		'VDOKTER' => $rs->fields['nama_dokter'],
+		'VHARI'  => $rs->fields['hari'],
+		'VJAM_MULAI' => $rs->fields['jam_mulai'],
+		'VJAM_AKHIR' => $rs->fields['jam_akhir'],
+		'VLANTAI' => $rs->fields['nama_lantai'],
+		'VRUANG' => $rs->fields['nama_ruang'],
+		'VJUMLAH_PASIEN' => $rs->fields['jumlah_pasien'],
+		'VJUMLAH_MAKS_PASIEN' => $rs->fields['jumlah_maks_pasien'],
+		'VUTILITAS' => $rs->fields['utilitas_persen'],
+		'VPRODUK_PERSEN' => $rs->fields['produktivitas_persen'],
+
+    ));
+    $tpl->parseConcatDynamic('row');
+    $rs->moveNext();
+   }
+    
+    $tpl->assign(array(
+      'tgl1' => $start,
+      'tgl2' => $end,
+      'JUDUL' => $base->getLang('Laporan Utilitas Poliklinik'),
+      'PERIODA'		=>	$base->getLang('Periode'),
+      'Tutup'			=>	$base->getLang('Tutup'),
+	  'SAVE_TO_EXCEL'	=>	$save_to_excel,
+      'Tampil'  => $base->getLang('Tampil'),
+      'Excel'   => $base->getLang('Excel'),
+      'CB_LANTAI' => $cb_lantai,
+      'CB_RUANG' => $cb_ruang,
+    ));
+    
+    $this->tpl = $tpl;
+  }
+
+ function sub_lap_utilitas_ruangan($base)
+{
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $lantai = $this->get_var('lantai');
+    $ruang = $this->get_var('ruang');
+    $is_excel = $this->get_var('is_excel', '', 'txt');
+    
+    if ($is_excel == 't') 
+    {
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=report_list_utilitas_ruangan_'.$row.'.xls');
+        $tpl=$base->_get_tpl('report_list_utilitas_klinik_excel.html');
+        
+        $filename   = $base->kcfg['basedir']."/images/style.css";
+        $fd         = fopen ($filename, "r");
+        $css        = fread ($fd, filesize ($filename));
+        fclose ($fd);
+        
+        $tpl->assign('STYLE.CSS'    , $css);
+    }
+    else
+    {
+        $tpl=$base->_get_tpl('report_list_utilitas_ruangan.html');
+    }
+    
+    $tpl->defineDynamicBlock('row');
+    $dp = new dateparse;
+    
+    $start  = $this->get_var('tgl1',date('d-m-Y'));      
+    $end    = $this->get_var('tgl2',date('d-m-Y')); 
+    
+    $sql_lantai = "SELECT a.plname, a.plid as lantai FROM poly_lantai a ORDER BY a.plname"; 
+    $rs_lantai = $base->dbQuery($sql_lantai);
+    $cb_lantai = $rs_lantai->getMenu2('lantai', $lantai, true, false, 0, 'class="textbox" id="lantai" ');
+    
+    if ($lantai == '') {
+        $sql_ruang = "SELECT '' as ruang 
+                      FROM poly_ruang b 
+                      ORDER BY b.prname";
+    } else {
+        $sql_ruang = "SELECT b.prname as ruang
+                      FROM poly_ruang b 
+                      WHERE b.plid = {$lantai}
+                      ORDER BY b.prname";
+    }   
+    $rs_ruang = $base->dbQuery($sql_ruang);
+    $cb_ruang = $rs_ruang->getMenu2('ruang', $ruang, true, false, 0, 'class="textbox" id="ruang" ');
+
+    $addsql = '';
+    
+    if ($lantai != '') {
+        $addsql .=" AND l.plid = {$lantai} ";
+    }
+    if ($ruang != '') {
+        $addsql .=" AND r.prname = '{$ruang}' ";
+    }
+
+	$start_sql = date('Y-m-d', strtotime(str_replace('/', '-', $start)));
+	$end_sql   = date('Y-m-d', strtotime(str_replace('/', '-', $end)));
+
+
+	$sql = "WITH params AS (
+				SELECT 
+					DATE '{$start_sql}' AS start_date,
+					DATE '{$end_sql}' AS end_date,
+					(DATE '{$end_sql}' - DATE '{$start_sql}'+ 1) AS jumlah_hari,
+					(DATE '{$end_sql}' - DATE '{$start_sql}' + 1) * 13 AS waktu_available
+			)
+			SELECT 
+				l.plname AS nama_lantai, 
+				r.prname AS nama_ruang,
+
+				-- 1. Waktu Pemakaian Jadwal (jam praktek dari history)
+				ROUND (SUM((dsh.end_hour * 60 + dsh.end_minute) - (dsh.start_hour * 60 + dsh.start_minute)) / 60.0, 2) AS waktu_pemakaian_jadwal,
+
+				-- 2. Waktu Start-Stop aktual
+				SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time)) / 3600) AS waktu_start_stop,
+
+				-- 3. Waktu Available
+				MAX(p.waktu_available) AS waktu_available,
+
+				-- 4. Utilisasi Terjadwal
+				ROUND(
+					(SUM((dsh.end_hour * 60 + dsh.end_minute) - (dsh.start_hour * 60 + dsh.start_minute)) / 60.0) 
+					/ (SELECT jumlah_hari * 13 FROM params) * 100
+				, 2) AS utilisasi_terjadwal,
+
+				-- 5. Utilisasi Aktual
+				ROUND(
+					(SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time)) / 3600)) 
+					/ (SELECT jumlah_hari * 13 FROM params) * 100
+				, 2) AS utilisasi_aktual
+
+			FROM doctor_schedule_history dsh
+			JOIN poly_utilisasi pu 
+				ON pu.dsid = dsh.dsid
+				AND pu.start_time::date BETWEEN (SELECT start_date FROM params) AND (SELECT end_date FROM params)
+				--AND pu.start_time BETWEEN dsh.valid_from AND COALESCE(dsh.valid_to, '9999-12-31')
+			JOIN poly_ruang r ON r.prid = pu.prid
+			JOIN poly_lantai l ON r.plid = l.plid
+			JOIN params p ON TRUE
+			WHERE pu.stop_time IS NOT NULL
+			{$addsql}
+			GROUP BY l.plname, r.prname
+			ORDER BY l.plname, r.prname
+			";
+
+    if($is_excel == 't')
+    {
+        $rs = $base->dbQuery($sql);
+    }
+    else
+    {
+        $rss= $base->db->Execute($sql);
+        $count_row= $rss->RecordCount();
+        
+        $p = new TeraNavbar($base);
+        $rs = $p->Execute($sql,50,50);
+        $l= "";
+        $links = $p->getlinks("all","on");
+
+        if($count_row > $base->kcfg['maxnum'])
+        {
+            for ($y = 0; $y < count($links); $y++)
+                {
+                    $l .= $links[$y] ."&nbsp;&nbsp;";
+                }
+                $tpl->assign('PREVNEXT',$l);
+        }else{
+            $tpl->assign('PREVNEXT','');
+        }
+    }
+    
+    $i = ($this->get_var('row') * $base->kcfg['maxnum']);
+    if($rs->EOF) $tpl->assign('row', '<tr><td colspan=8 align=center>Tidak ada data</td></tr>');   
+    else while(!$rs->EOF)
+    {
+        $tpl->assignDynamic('row', array(
+            'VNO' => ++$i,
+            'VLANTAI' => $rs->fields['nama_lantai'],
+            'VRUANG' => $rs->fields['nama_ruang'],
+            'VWAKTU_PEMAKAIAN' => $rs->fields['waktu_pemakaian_jadwal'],
+            'VWAKTU_START_STOP' => number_format($rs->fields['waktu_start_stop'], 2),
+            'VWAKTU_AVAILABLE' => number_format($rs->fields['waktu_available'], 2),
+            'VUTILISASI_TERJADWAL' => number_format($rs->fields['utilisasi_terjadwal'], 2),
+            'VUTILISASI_AKTUAL' => number_format($rs->fields['utilisasi_aktual'], 2)
+        ));
+        $tpl->parseConcatDynamic('row');
+        $rs->moveNext();
+    }
+    
+    $tpl->assign(array(
+        'tgl1' => $start,
+        'tgl2' => $end,
+        'JUDUL' => $base->getLang('Laporan Utilitas Ruangan'),
+        'PERIODA'       =>  $base->getLang('Periode'),
+        'Tutup'         =>  $base->getLang('Tutup'),
+        'SAVE_TO_EXCEL' =>  $save_to_excel,
+        'Tampil'  => $base->getLang('Tampil'),
+        'Excel'   => $base->getLang('Excel'),
+        'CB_LANTAI' => $cb_lantai,
+        'CB_RUANG' => $cb_ruang,
+    ));
+    
+    $this->tpl = $tpl;
+}
+
+function sub_lap_utilitas_dokter($base)
+{
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $lantai = $this->get_var('lantai');
+    $ruang = $this->get_var('ruang');
+    $is_excel = $this->get_var('is_excel', '', 'txt');
+    if ($is_excel == 't') 
+    {
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=report_list_utilitas_dokter_'.$row.'.xls');
+        $tpl=$base->_get_tpl('report_list_utilitas_klinik_excel.html');
+        
+        $filename   = $base->kcfg['basedir']."/images/style.css";
+        $fd         = fopen ($filename, "r");
+        $css        = fread ($fd, filesize ($filename));
+        fclose ($fd);
+        
+        $tpl->assign('STYLE.CSS'    , $css);
+    }
+    else
+    {
+        $tpl=$base->_get_tpl('report_list_utilitas_dokter.html');
+    }
+    
+    $tpl->defineDynamicBlock('row');
+    $dp = new dateparse;
+    //$dt = $this->fill_date_options($base,$tpl);        
+    $start  = $this->get_var('tgl1',date('d-m-Y'));        
+    $end    = $this->get_var('tgl2',date('d-m-Y'));    
+    
+    $sql_lantai = "SELECT a.plname, a.plid as lantai FROM poly_lantai a ORDER BY a.plname"; 
+    $rs_lantai = $base->dbQuery($sql_lantai);
+    $cb_lantai = $rs_lantai->getMenu2('lantai', $lantai, true, false, 0, 'class="textbox" id="lantai" ');
+    
+    if ($lantai == '') {
+        $sql_ruang = "SELECT '' as ruang 
+                      FROM poly_ruang b 
+                      ORDER BY b.prname";
+    } else {
+        $sql_ruang = "SELECT b.prname as ruang
+                      FROM poly_ruang b 
+                      WHERE b.plid = {$lantai}
+                      ORDER BY b.prname";
+    }    
+    $rs_ruang = $base->dbQuery($sql_ruang);
+    $cb_ruang = $rs_ruang->getMenu2('ruang', $ruang, true, false, 0, 'class="textbox" id="ruang" ');
+
+    $poly_tindakan =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='poly_tindakan'");
+    $poly_non_tindakan =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='poly_non_tindakan'");
+
+    
+    $addsql = '';
+    
+    if ($lantai != '') {
+        $addsql .=" AND l.plid = {$lantai} ";
+    }
+    if ($ruang != '') {
+        $addsql .=" AND r.prname = '{$ruang}' ";
+    }
+
+	
+	$sql = "WITH params AS (
+				SELECT 
+					TO_DATE('{$start}', 'DD-MM-YYYY') AS start_date,
+					TO_DATE('{$end}', 'DD-MM-YYYY') AS end_date
+			)
+			SELECT 
+				dsh.pid,
+				get_name(dsh.pid) AS nama_dokter,
+
+				-- 1. Total waktu aktual (start_stop)
+				SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time)) / 3600) AS waktu_start_stop,
+
+				-- 2. Total jam praktek sesuai jadwal yang berlaku
+				ROUND(
+					SUM(
+						(dsh.end_hour * 60 + dsh.end_minute) - (dsh.start_hour * 60 + dsh.start_minute)
+					) / 60.0
+				, 2) AS jumlah_jam_praktek,
+
+				-- 3. Jumlah pasien
+				COALESCE(SUM(p.jumlah_pasien), 0) AS jumlah_pasien,
+
+				-- 4. Kapasitas maksimum pasien (asumsi 6/10 menit per pasien)
+				ROUND(
+					SUM(
+						CASE 
+							WHEN dsh.did IN ($poly_non_tindakan)
+								THEN (( (dsh.end_hour * 60 + dsh.end_minute) - (dsh.start_hour * 60 + dsh.start_minute) ) / 6)
+							WHEN dsh.did IN ($poly_tindakan) 
+								THEN (( (dsh.end_hour * 60 + dsh.end_minute) - (dsh.start_hour * 60 + dsh.start_minute) ) / 10)
+							ELSE (( (dsh.end_hour * 60 + dsh.end_minute) - (dsh.start_hour * 60 + dsh.start_minute) ) / 6)
+						END
+					), 0
+				) AS jumlah_maks_pasien,
+
+				-- 5. Optimalisasi dokter (% pasien per jam praktek)
+				ROUND(
+					(COALESCE(SUM(p.jumlah_pasien), 0) / 
+					NULLIF(
+						SUM(
+							(dsh.end_hour * 60 + dsh.end_minute) - (dsh.start_hour * 60 + dsh.start_minute)
+						) / 60.0, 
+					0)
+					) * 100
+				, 2) AS optimalisasi_dokter
+
+			FROM doctor_schedule_history dsh
+			JOIN poly_utilisasi pu 
+				ON pu.dsid = dsh.dsid
+				AND pu.start_time::date BETWEEN (SELECT start_date FROM params) AND (SELECT end_date FROM params)
+				--AND pu.start_time BETWEEN dsh.valid_from AND COALESCE(dsh.valid_to, '9999-12-31')
+			LEFT JOIN (
+				SELECT 
+					rp.doctor_id,
+					COUNT(*) AS jumlah_pasien
+				FROM regpatient rp
+				WHERE rp.reg_date::date BETWEEN (SELECT start_date FROM params) AND (SELECT end_date FROM params)
+				GROUP BY rp.doctor_id
+			) p ON p.doctor_id = dsh.pid
+			LEFT JOIN poly_ruang r ON r.prid = pu.prid
+			LEFT JOIN poly_lantai l ON r.plid = l.plid
+			WHERE r.prname IS NOT NULL
+			$addsql
+			GROUP BY dsh.pid
+			ORDER BY nama_dokter";
+
+    if($is_excel == 't')
+    {
+        $rs = $base->dbQuery($sql);
+    }
+    else
+    {
+        $rss= $base->db->Execute($sql);
+        $count_row= $rss->RecordCount();
+        
+        $p = new TeraNavbar($base);
+        $rs = $p->Execute($sql,50,50);
+        $l= "";
+        $links = $p->getlinks("all","on");
+
+        if($count_row > $base->kcfg['maxnum'])
+        {
+            for ($y = 0; $y < count($links); $y++)
+                {
+                    $l .= $links[$y] ."&nbsp;&nbsp;";
+                }
+                $tpl->assign('PREVNEXT',$l);
+        }else{
+            $tpl->assign('PREVNEXT','');
+        }
+    }
+    
+    $i = ($this->get_var('row') * $base->kcfg['maxnum']);
+    if($rs->EOF) $tpl->assign('row', '<tr><td colspan=7 align=center>Tidak ada data</td></tr>');   
+    else while(!$rs->EOF)
+    {
+        $tpl->assignDynamic('row', array(
+            'VNO' => ++$i,
+            'VDOKTER' => $rs->fields['nama_dokter'],
+            'VJUMLAH_JAM_PRAKTEK' => $rs->fields['jumlah_jam_praktek'],
+            'VJUMLAH_PASIEN' => $rs->fields['jumlah_pasien'],
+            'VJUMLAH_MAKS_PASIEN' => $rs->fields['jumlah_maks_pasien'],
+            'VOPTIMALISASI_DOKTER' => $rs->fields['optimalisasi_dokter'],
+			'VSTART_STOP' => $rs->fields['waktu_start_stop'],
+			'VRASIO_DOKTER' => $rs->fields['waktu_start_stop']/$rs->fields['jumlah_jam_praktek'],
+        ));
+        $tpl->parseConcatDynamic('row');
+        $rs->moveNext();
+    }
+    
+    $tpl->assign(array(
+        'tgl1' => $start,
+        'tgl2' => $end,
+        'JUDUL' => $base->getLang('Laporan Optimalisasi Dokter'),
+        'PERIODA'        =>    $base->getLang('Periode'),
+        'Tutup'            =>    $base->getLang('Tutup'),
+        'SAVE_TO_EXCEL'    =>    $save_to_excel,
+        'Tampil'  => $base->getLang('Tampil'),
+        'Excel'   => $base->getLang('Excel'),
+        'CB_LANTAI' => $cb_lantai,
+        'CB_RUANG' => $cb_ruang,
+    ));
+    
+    $this->tpl = $tpl;
+}
 
 }
 

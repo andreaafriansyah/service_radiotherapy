@@ -2,9 +2,91 @@
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <style>
-  form fieldset div span {
-    padding: 0px 0;
-    margin: 0px 0;
+form fieldset div span{
+                padding: 0px 0 ;
+                margin:0px 0 ;
+}
+
+.select2-container--default .select2-selection--single{
+                padding-left: 5px !important;
+}
+.select2-results{
+                font-size: 80%;
+}
+</style>
+<script language="javascript">
+var jalan1;
+var inap1;
+var kamarInap1;
+var operasi1;
+var fisio1;
+var lab1; /* perj_lab */
+var rad1; /* perj_lab */
+var rdt1;
+    function hapusRow (rid)
+    {
+        var tbl = $('#tblTindakan');
+        $(tbl).find('tr[id=row'+rid+']').remove();
+    }
+
+    $(document).ready(function ()
+    {
+	$("select[name='ifirm_id']").select2();
+        auto_tdk_ok();
+
+    });
+
+    function auto_tdk_ok ()
+    {
+      $("#searchTdkOp").autocomplete("?mod=order_or&cmd=autocomplete_get_op_tdk",
+        {
+            minChars: 2,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#searchTdkOp").result(function (event, data, formatted)
+        {
+            if (data)
+            {
+                var tbl = $('#tblTindakan tbody');
+
+                if ($(tbl).find('tr[id=row'+data[1]+']').length > 0)
+                {
+                    $(this).val('');
+                    alert('Tindakan sudah ada di dalam list');
+                    return false;
+                }
+
+                var html = '<tr id="row'+data[1]+'"> \
+                                <input type="hidden" name="tdk_list[]" value="'+data[1]+'"> \
+                                <td>- '+ data[0] +' </td> \
+                                <td><img src="images/icon/cancel_admission.gif" style="cursor: pointer;" onclick="hapusRow('+data[1]+');"></td> \
+                            </tr>>';
+
+                $(tbl).append(html);
+                $(this).val('');
+            }
+        });
+    }
+
+function hilang()
+{
+  
+    var statusri =$("#statusri").val();
+  var lay = $("input[name=lay]:checked").val();
+  var vlay=$("#vlay").val();
+  
+  //alert('valuenya: '+lay);
+  
+  if (lay=='1') {
+    if((statusri>0)&&(document.frm.lay[0].checked == true)){
+      alert('{ALERTRI}');
+      document.frm.lay[0].checked = false;
+    }
+  } else if (lay=='2' && statusri>0) {
+    alert('{ALERTRI}');
+    $('input[name=lay][value=2]').attr('checked', false);
   }
 
   .select2-container--default .select2-selection--single {
@@ -89,81 +171,70 @@
     o = document.frm.lay;
     if (!o) return;
 
-    /*if(document.frm.lay[0].checked == true || document.frm.lay[2].checked == true)*/
-    if (document.frm.lay[0].checked == true) {
-      jalan.innerHTML = "";
-      operasi.innerHTML = "";
-      inap.innerHTML = inap1;
-      fisio.innerHTML = "";
-      lab.innerHTML = "";
-      rad.innerHTML = "";
-      if (document.frm.lay[2].checked) {
-        KI = document.getElementById("kamarInap");
-        KI.style.display = 'none';
-      }
-    } else if (document.frm.lay[1].checked == true) {
+  /*if(document.frm.lay[0].checked == true || document.frm.lay[2].checked == true)*/
+  if(document.frm.lay[0].checked == true)
+  {     
+    jalan.innerHTML="";     
+    operasi.innerHTML="";     
+    inap.innerHTML=inap1;
+    fisio.innerHTML=""; 
+    lab.innerHTML ="";  
+    rad.innerHTML = "";  
+ rdt.innerHTML="";
 
-      inap.innerHTML = "";
-      operasi.innerHTML = "";
-      jalan.innerHTML = jalan1;
-      fisio.innerHTML = "";
-      lab.innerHTML = "";
-      rad.innerHTML = "";
-      document.frm.d.disabled = true;
-      document.frm.m.disabled = true;
-      document.frm.y.disabled = true;
-      document.frm.did.disabled = true;
-      document.frm.dsid.disabled = true;
-      document.frm.doctor_id.disabled = true;
-    } else if (document.frm.lay[2].checked == true && document.frm.lay[2].value == '4') {
-
-      inap.innerHTML = "";
-      jalan.innerHTML = "";
-      operasi.innerHTML = operasi1;
-      fisio.innerHTML = "";
-      lab.innerHTML = "";
-      rad.innerHTML = "";
-
-      auto_tdk_ok();
-    } else if (document.frm.lay[3].checked == true && document.frm.lay[3].value == '5') {
-
-      inap.innerHTML = "";
-      jalan.innerHTML = "";
-      operasi.innerHTML = "";
-      fisio.innerHTML = fisio1;
-      lab.innerHTML = "";
-      rad.innerHTML = "";
-
-      autodate();
-
+    if(document.frm.lay[2].checked)
+    {
+      KI = document.getElementById("kamarInap");
+      KI.style.display = 'none';
     }
-    else if (document.frm.lay[4].checked == true && document.frm.lay[4].value == '6') { /* perj_lab */
-      inap.innerHTML = "";
-      jalan.innerHTML = "";
-      operasi.innerHTML = "";
-      fisio.innerHTML = "";
-      lab.innerHTML = lab1;
-      rad.innerHTML = "";
+  } else if(document.frm.lay[1].checked == true) {  
+       
+    inap.innerHTML="";      
+    operasi.innerHTML="";     
+    jalan.innerHTML=jalan1;
+    fisio.innerHTML=""; 
+    lab.innerHTML ="";  
+    rad.innerHTML = "";  
+ rdt.innerHTML="";
 
-      $("#cari_param").autocomplete("?mod=laboratory_noheader&cmd=searchLabParam", {
-        minChars: 2,
-        width: 350,
-        mustMatch: true
-      });
+    document.frm.d.disabled=true;
+    document.frm.m.disabled=true;
+    document.frm.y.disabled=true;
+    document.frm.did.disabled=true;
+    document.frm.dsid.disabled=true;
+    document.frm.doctor_id.disabled=true;
+  } else if(document.frm.lay[2].checked == true && document.frm.lay[2].value == '4') {
+    
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML=operasi1;
+    fisio.innerHTML=""; 
+    lab.innerHTML ="";  
+    rad.innerHTML = "";  
+ rdt.innerHTML="";
 
-      $("#cari_param").result(function (event, data, formatted) {
-        if (data) {
-          var lpid = data[1];
-          $.post('?mod=laboratory_noheader&cmd=getItem', { lpid: lpid }, function (data) {
-            var hasil = $.evalJSON(data);
-            if (hasil[0].status == '1') {
-              var lpidList = document.getElementsByName('lpid[]');
-              for (var i = 0; i < lpidList.length; i++) {
-                if ((hasil[1].lpid == lpidList[i].value)) {
-                  alert('Pemeriksaan ' + hasil[1].lpname + ' telah berada dilist !');
-                  return false;
-                }
-              }
+    auto_tdk_ok();
+  } else if(document.frm.lay[3].checked == true && document.frm.lay[3].value == '5') {
+    
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML="";
+    fisio.innerHTML=fisio1; 
+    lab.innerHTML ="";  
+    rad.innerHTML = "";  
+ rdt.innerHTML="";
+
+    autodate();
+    
+  }
+  else if(document.frm.lay[4].checked == true && document.frm.lay[4].value == '6'){ /* perj_lab */
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML="";
+    fisio.innerHTML="";
+    lab.innerHTML =lab1;  
+    rad.innerHTML ="";  
+ rdt.innerHTML="";
 
               if ((parseInt(hasil[1].tarif) == null) || (parseInt(hasil[1].tarif) == 0) || isNaN(parseInt(hasil[1].tarif))) {
                 alert('Parameter ' + hasil[1].lpname + ' belum memiliki tarif !');
@@ -178,6 +249,45 @@
             } else {
               alert('Parameter tersebut tidak tersedia di sistem !');
               document.getElementById('cari_param').value = '';
+          }
+        });   
+      } 
+    });
+
+    autofill(6);
+
+  }
+  else if(document.frm.lay[5].checked == true && document.frm.lay[5].value == '7'){ /* perj_rad */
+
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML="";
+    fisio.innerHTML="";
+    lab.innerHTML ="";  
+    rad.innerHTML =rad1;  
+    rdt.innerHTML ="";  
+
+    $("#cari_param").autocomplete("?mod=radiologi_no_header&cmd=searchRadParam", {
+      minChars: 2,
+      width: 350,
+      mustMatch: true
+    });
+
+
+    $("#cari_param").result(function(event, data, formatted) {
+      if (data) {
+        var rsid = data[1];  
+      
+        $.post('?mod=radiologi_no_header&cmd=getItem',{rsid:rsid}, function(data) {
+          var hasil = $.evalJSON(data);
+          if(hasil[0].status=='1')
+          {
+            var rsidList = document.getElementsByName('rsid[]');
+            for(var i=0;i<rsidList.length;i++) {
+                if((hasil[1].rsid==rsidList[i].value)) {
+                    alert('Pemeriksaan '+hasil[1].jenis_periksa+' telah berada dilist !');
+                    return false;
+                }        
             }
           });
         }
@@ -236,6 +346,82 @@
 
       autofill();
 
+  }
+  else if(document.frm.lay[6].checked == true && document.frm.lay[6].value == '8'){ /* perj_rad */
+
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML="";
+    fisio.innerHTML="";
+    lab.innerHTML ="";  
+    rad.innerHTML ="";  
+    rdt.innerHTML =rdt1;  
+
+    $("#cari_paket").autocomplete("?mod=radiotherapy_no_header&cmd=searchPaketRdt", {
+      minChars: 2,
+      width: 350,
+      mustMatch: true
+    });
+
+
+    $("#cari_paket").result(function(event, data, formatted) {
+      if (data) {
+        var prid = data[1];  
+      
+        $.post('?mod=radiotherapy_no_header&cmd=getPaket',{prid:prid}, function(data) {
+          var hasil = $.evalJSON(data);
+          if(hasil[0].status=='1')
+          {
+            var pridList = document.getElementsByName('prid[]');
+            for(var i=0;i<pridList.length;i++) {
+                if((hasil[1].prid==pridList[i].value)) {
+                    alert('Paket '+hasil[1].paket_naman+' telah berada dilist !');
+                    return false;
+                }        
+            }
+              
+            if((parseInt(hasil[1].tarif)==null) || (parseInt(hasil[1].tarif)==0) || isNaN(parseInt(hasil[1].tarif)))
+            {
+              alert('Parameter '+hasil[1].paket_nama+' belum memiliki tarif !');
+              document.getElementById('cari_paket').value = '';
+              return false;
+            }
+            else
+            {
+              addItem(hasil[1].prid,hasil[1].paket_nama,7);
+              document.getElementById('cari_paket').value = '';
+            }
+          } else {
+            alert('Parameter tersebut tidak tersedia di sistem !');
+            document.getElementById('cari_paket').value = '';
+          }
+        });   
+      } 
+    });
+
+    autofill();
+
+  }
+  else {
+    //alert('ddd');
+    inap.innerHTML="";      
+    jalan.innerHTML="";
+    operasi.innerHTML="";
+    fisio.innerHTML=""; 
+    lab.innerHTML=""; /* perj_lab */
+    rad.innerHTML=""; /* perj_lab */
+    rdt.innerHTML="";
+  }
+
+  /*
+    //untuk male female
+    var jenis_k  = document.frm.jenis_k[0].checked;
+    var rad__vk  = $('#rad_vk');
+    //alert(rad__vk);
+    if(jenis_k==true){
+        rad__vk.css("display","none");  
+    }else if(jenis_k==false){
+        rad__vk.css("display","none");  
     }
     else {
       //alert('ddd');
@@ -370,7 +556,18 @@
   function addItem(vl, nm, tipe = 6) {
     var tipe = $("input[name=lay]:checked").val();
 
-    var tblList = (tipe == 6) ? document.getElementById("list_parlab") : document.getElementById("list_parrad");
+   var ppkid = '{PPKID}';
+  
+   if(tipe == 8){
+
+	if(ppkid != '' ) {
+		alert('tidak bisa tambah paket, masih ada paket berjalan');
+		return false;
+	 } 
+	}
+
+
+    var tblList = (tipe == 6) ? document.getElementById("list_parlab") : ((tipe== 8) ? document.getElementById("list_parrdt") :  document.getElementById("list_parrad")) ;
     var tblBody = tblList.tBodies[0];
     var lastRow = tblBody.rows.length;
     var row = tblBody.insertRow(lastRow);
@@ -472,20 +669,11 @@
       alert("Harap tidak mengosongkan NIK");
       return false;
     }
-
-    //validasi nama,alamat,dll
-
-    //if (!checkBlank(frm.nama)||!checkBlank(frm.tlp1)) return false;
-    /*
-if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (!frm.sex[3].checked))
-{
-  msgFilterErr('{Harap memilih jenis kelamin}.',frm.sex[0]);
-  return false;
-}
-*/
-
-    if ((!frm.lay[0].checked) && (!frm.lay[1].checked) && (!frm.lay[2].checked) && (!frm.lay[3].checked) && (!frm.lay[4].checked) && (!frm.lay[5].checked)) /* perj_lab */ {
-      msgFilterErr('{Harap memilih Layanan}.', frm.lay[0]);
+    */
+    
+    if ((!frm.lay[0].checked) && (!frm.lay[1].checked) && (!frm.lay[2].checked) && (!frm.lay[3].checked) && (!frm.lay[4].checked) && (!frm.lay[5].checked) && (!frm.lay[6].checked) ) /* perj_lab */
+    {
+      msgFilterErr('{Harap memilih Layanan}.',frm.lay[0]);
       return false;
     }
 
@@ -562,6 +750,29 @@ if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (
       }
     }
 
+    /* perj_rdt */
+    if(lay == '8')
+    { 
+      //valdasi tgl
+      var tglpesan = document.frm.date_rdt.value;
+      tgl_janji = tglpesan;
+
+      if(tglpesan=='')
+      {
+        window.alert("{{Tanggal Perjanjian harus diisi}}");
+        return false;              
+      }
+
+      var arrtglpesan = tglpesan.split("-");
+      tglpesan = new Date(arrtglpesan[2], arrtglpesan[1]-1, arrtglpesan[0]);
+      var tglskr  = new Date(document.frm.y_n.value, document.frm.m_n.value-1, document.frm.d_n.value);
+      if (tglpesan < tglskr)
+      {
+        window.alert("{Pemesanan harus masa yang akan datang}");
+        return false;                                                                                                                                                     
+      }
+    }
+
     //RAWAT JALAN
     if (document.frm.lay[1].checked == true) {
       // B : cek dokter yang berhalangan
@@ -635,14 +846,39 @@ if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (
     return true;
   }
 
-  function opjamin() {
-    var str;
-    var lay = $("input[name=lay]:checked").val();
+function opjamin()
+{
+  var str;  
+  var lay = $("input[name=lay]:checked").val();   
+   var ppkid = '{PPKID}';
+  
+  if(lay== 6)
+    str='?mod=patient_laboratory_select_param&pid={PID}&tipe=3&{SID}';
+  if(lay== 7)
+    str='?mod=radiologi_setradbebas&regpid=&pid={PID}&from=radbebas&{SID}';
+  if(lay== 8){
 
-    if (lay == 6)
-      str = '?mod=patient_laboratory_select_param&pid={PID}&tipe=3&{SID}';
-    if (lay == 7)
-      str = '?mod=radiologi_setradbebas&regpid=&pid={PID}&from=radbebas&{SID}';
+	if(ppkid != '' ) {
+		alert('tidak bisa tambah paket, masih ada paket berjalan');
+		return false;
+	 } else {
+	    str='?mod=radiotherapy_set_paket&regpid=&pid={PID}&from=rdtbebas&{SID}';
+	 }
+   }
+
+  /*if(document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value!='')
+  {
+    str+='&ifirm_id='+document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value;
+    str+='&firm_member='+document.frm.firm_member.options[document.frm.firm_member.selectedIndex].value;
+    str+='&bagian='+document.frm.bagian.value+'&subgroup='+document.frm.subgroup.value+'&nopeg='+document.frm.nopeg.value;
+    str+='&nama_pegawai='+document.frm.nama_pegawai.value+'&hub_pegawai='+document.frm.hub_pegawai.value;
+    str+='&pasien_tipe='+document.frm.pasien_tipe.value;
+    str+='&ltpid='+document.frm.ltpid.value;
+  }*/
+  NewWindow(str,'Select Test Lab',1000,600,'yes');
+  //f.action = "?mod=patient_admit_laboratory&tipe=3&cmd=admit_lab&pid=" + f.pid.value + "&ifirm_id=" + f.ifirm_id.value + "&pop_win=yes";
+  //f.submit();
+}
 
     /*if(document.frm.ifirm_id.options[document.frm.ifirm_id.selectedIndex].value!='')
     {
@@ -727,12 +963,14 @@ if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (
       <input type="hidden" name="statusri" id="statusri" value="{STATRI}" />
       <input type="hidden" name="from_poli" id="from_poli" value="{FROM_POLI}" />
       <input type="hidden" name="tgl_janji" id="tgl_janji" value="" />
-      <input type="hidden" name="darimana" id="darimana" value="{darimana}" />
-      <input type="hidden" name="regpidnya" id="regpidnya" value="{regpidnya}" />
-      <input type="hidden" name="arr_bill_id" id="arr_bill_id" value="{arr_bill_id}" />
-      <input type="hidden" name="alasan_perjanjian" id="alasan_perjanjian" value="{alasan_perjanjian}" />
       <input type="hidden" name="site_sid" id="site_sid" value="{SITE_SID}" />
-
+			<input type="hidden" name="darimana" id="darimana" value="{darimana}" />
+			<input type="hidden" name="regpidnya" id="regpidnya" value="{regpidnya}" />
+			<input type="hidden" name="arr_bill_id" id="arr_bill_id" value="{arr_bill_id}" />
+			<input type="hidden" name="alasan_perjanjian" id="alasan_perjanjian" value="{alasan_perjanjian}" />
+			<input type="hidden" name="tgl_order_awal" id="tgl_order_awal" value="{tgl_order}" />
+			<input type="hidden" name="notes_awal" id="notes_awal" value="{notes_awal}" />
+			<input type="hidden" name="notes_diagnosis_awal" id="notes_diagnosis_awal" value="{notes_diag}" />
       <div class="padding-10 form-bg">
 
         <div class="messages info">
@@ -1382,13 +1620,90 @@ if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (
       </div>
       <!-- END DYNAMIC BLOCK: rad -->
 
+        
+     <!-- BEGIN DYNAMIC BLOCK: rdt -->
+      <div id="rdt">
 
-      <!-- BEGIN DYNAMIC BLOCK: tom -->
-      <footer>
-        <input type="submit" name="Submit" value="{SUBMIT}" class="btn btn-primary">
-      </footer>
-      <!-- END DYNAMIC BLOCK: tom -->
-    </form>
+      <INPUT TYPE="hidden" name="ddid" value="205">
+      <input TYPE="hidden" name="pradid" value="{VPRADID}"/>
+        <fieldset class="fth">
+          <fieldset>
+            <div>
+              <label style="margin-bottom: 0">Tanggal Perjanjian</label>
+              <input class="float" type="text" id="date_rdt" name="date_rdt" value="" maxlength="10" size="10" style="width:80%" readonly >
+              <span class="float fas fa-calendar-alt append" onclick="return showCalendar('date_rdt', 'dd-mm-y')" style="width:10%; text-align:center;" ></span> 
+              <input type="hidden" name="d_n" value="{DD1}" />
+              <input type="hidden" name="m_n" value="{MM1}" />
+              <input type="hidden" name="y_n" value="{YY1}" />
+            </div>
+          </fieldset>
+          <fieldset class="trd">
+            <div>
+              <label>{{Dokter Perujuk}}</label>
+              {CMBDOKTER_RDT}
+            </div>
+          </fieldset>
+        </fieldset>
+        <fieldset class="trd">
+          <div>
+            <label>Diagnosa Awal (Ringkasan Klinis)</label>
+            <textarea name="diagnose" id="diagnose" placeholder="Petunjuk : Isikan diagnosa pasien disini.">{VNOTES_RDT}</textarea>
+          </div>
+        </fieldset>
+
+	<fieldset >
+        	<div>
+			<label>{{Paket Radiotherapy Aktif}}</label>
+                  	<!-- BEGIN DYNAMIC BLOCK: rowpaketkunjungan --> 
+                	<label>
+				<input type="checkbox" name="ppkid[]" id="ppkid[]" value="{VPPKID}">
+                    		{VPAKET},
+                    		{{  Kunjungan ke}} : {VKUNJUNGAN}
+                	</label>                
+            		<!-- END DYNAMIC BLOCK: rowpaketkunjungan --> 
+             	</div>
+	</fieldset>
+
+        <fieldset>
+
+          <div>
+          <label>List Paket Radiotherapy</label>
+          <table width="100%" id="list_parrdt" class="typ2">
+          <thead>
+            <tr>
+        <th align="center">
+                <input type="button" value="Pilih Paket" onClick="opjamin();return false;" class="btn btn-small btn-primary" />
+              </th>
+       
+              <th class="label" align="center">
+                <input type="text" id="cari_paket" name="cari_paket" class="ac_input" autocomplete="off" style="width: 100%;" />
+              </th>
+              <th colspan="2">
+                &nbsp;
+              </th>
+            </tr>
+            <tr>
+              <th width="2%">NO</th>
+              <th>Paket Radiotherapy</th>
+              <th width="8%">Jumlah</th>
+              <th width="8%">&nbsp;</th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+          </div>
+        </fieldset>
+      </div>
+      <!-- END DYNAMIC BLOCK: rdt -->
+
+
+  <!-- BEGIN DYNAMIC BLOCK: tom -->
+  <footer>
+    <input type="submit" name="Submit"  value="{SUBMIT}" class="btn btn-primary">
+  </footer>
+  <!-- END DYNAMIC BLOCK: tom -->
+</form>
 
   </div>
 </body>
@@ -1407,26 +1722,28 @@ if ((!frm.sex[0].checked) && (!frm.sex[1].checked) && (!frm.sex[2].checked) && (
 </script>
 
 <script language="JavaScript">
-  inap1 = inap.innerHTML;
-  kamarInap1 = kamarInap.innerHTML;
-  jalan1 = jalan.innerHTML;
-  operasi1 = operasi.innerHTML;
-  fisio1 = fisio.innerHTML;
-  lab1 = lab.innerHTML; /* perj_lab */
-  rad1 = rad.innerHTML; /* perj_lab */
+inap1      = inap.innerHTML;
+kamarInap1 = kamarInap.innerHTML;
+jalan1     = jalan.innerHTML;
+operasi1     = operasi.innerHTML;
+fisio1     = fisio.innerHTML;
+lab1     = lab.innerHTML; /* perj_lab */
+rad1     = rad.innerHTML; /* perj_lab */
+rdt1     = rdt.innerHTML; /* perj_lab */
 
-  inap.innerHTML = "";
-  // kamarInap.innerHTML = "";
-  jalan.innerHTML = "";
-  operasi.innerHTML = "";
-  fisio.innerHTML = "";
-  lab.innerHTML = ""; /* perj_lab */
-  rad.innerHTML = ""; /* perj_lab */
-
-  //BEGIN : Janji Operasi
-  function popUp_carijadwal() {
+inap.innerHTML      = "";
+// kamarInap.innerHTML = "";
+jalan.innerHTML     = "";
+operasi.innerHTML     = "";
+fisio.innerHTML     = "";
+lab.innerHTML       = ""; /* perj_lab */
+rad.innerHTML       = ""; /* perj_lab */
+rdt.innerHTML     = "";
+//BEGIN : Janji Operasi
+function popUp_carijadwal(){
     NewWindow('?mod=janji_operasi_nh&cmd=cari_jadwal&id=', 'cari_pasien', 900, 600, 'yes'); return false;
-  }
+}
+
 
   function addjadwal(orrid_pilih, tgl1_pilih, jam, menit, estimasi_waktu, nmor) {
     $('#ruang_ok').val(nmor);

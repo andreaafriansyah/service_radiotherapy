@@ -655,11 +655,62 @@ function setKarakter(id){
 
         }
     });
+	/*	if(id== 'OBAT'){
+			document.getElementById('skid').value = 1;
+		}else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS'){
+			document.getElementById('skid').value = 3;
+		}else if (id == 'KEMOTERAPI'){
+     const skid = document.getElementById('skid');
+		 skid.value = '4';
+		 for (let i = 0; i < skid.options.length; i++) {
+			 const opt = skid.options[i];
+			 if (opt.value === '4' || opt.value === '5') {
+				 opt.hidden = false;
+			 } else {
+				 opt.hidden = true;
+			 }
+		 }
+		}
+		else{
+			document.getElementById('skid').value = 2;
+		}*/
+
+	/*	const skid = document.getElementById('skid');
+
+    // Reset semua opsi terlihat
+    for (let i = 0; i < skid.options.length; i++) {
+        skid.options[i].hidden = false;
+    }
+
+    if (id == 'OBAT') {
+        skid.value = '1';
+        skid.disabled = true;
+    } else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS') {
+        skid.value = '3';
+        skid.disabled = true;
+    } else if (id == 'KEMOTERAPI') {
+        skid.value = '4';
+        skid.disabled = false;
+        // Hanya menampilkan 4 dan 5
+        for (let i = 0; i < skid.options.length; i++) {
+            const opt = skid.options[i];
+            if (opt.value !== '4' && opt.value !== '5') {
+                opt.hidden = true;
+            }
+        }
+    } else {
+        skid.value = '2';
+        skid.disabled = true;
+    }*/
+
 		if(id== 'OBAT'){
 			document.getElementById('skid').value = 1;
 		}else if (id == 'KONSINYASI' || id == 'SEWA ALAT MEDIS'){
 			document.getElementById('skid').value = 3;
-		}else{
+		}else if (id == 'KEMOTERAPI') {
+      document.getElementById('skid').value = 4;
+    }
+		else{
 			document.getElementById('skid').value = 2;
 		}
 }
@@ -1033,10 +1084,12 @@ $('#preview').html('');
 						<label class="required">{kategori barang} * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
 						{COMB_KEL_BRG}
 						<label class="required" {DISP_LOG}>Tipe Tarif * <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(3);"></a></label>
-						<select name="skid" id="skid" {DISP_LOG} style="pointer-events:none">
+						<select name="skid" id="skid" {DISP_LOG}  >
 							<option value="1" {CHKTIPETARIF1}>DRUGS</option>
 							<option value="2" {CHKTIPETARIF2}>CONSUMABLE</option>
 							<option value="3" {CHKTIPETARIF3}>KONSINYASI</option>
+							<option value="4" {CHKTIPETARIF4}>KEMOTERAPI - NON PROGRAM</option>
+							 <option value="5" {CHKTIPETARIF5}>KEMOTERAPI - PROGRAM</option>
 						</select>
 					</div>
 				</fieldset>

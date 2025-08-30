@@ -254,7 +254,7 @@
       if($rs->fields['is_discharged'] != 't') {
 				$res['rec'][] = array(
 					'title_menu' 	=> 'Rencana Kontrol',
-					'link' 				=> 'index.php?mod=patient_cancel&cmd=cancel_registration&regpid='.$regpid.'&pid='.$pid.'&'.MYSID,
+					'link' 				=> '',
 				);
         $res['rec'][] = array(
                         'title_menu' => 'Batal Registrasi',

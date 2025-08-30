@@ -73,7 +73,7 @@ class icd extends patient
 	function sub_patient_icd($base)/*{{{*/
 	{
 		
-		//$base->db->debug=1;
+		if ($_SESSION['userdata']->pid == 1) $base->db->debug=1;
 		$tpl = $base->_get_tpl('icd_new.html');
 		$from = $this->get_var('from');
 		$darimana = $this->get_var('darimana');

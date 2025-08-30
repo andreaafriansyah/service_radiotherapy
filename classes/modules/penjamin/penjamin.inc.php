@@ -470,6 +470,7 @@ class penjamin extends Modules
 	//-- List penjamin add/edit form --//
 	function sub_penjamin_add($base)/*{{{*/
 	{
+		// if($_SESSION['userdata']->pid == 1) $base->db->debug=true;
 		$tpl = $base->_get_tpl('penjamin_add.html');
 		$ifirm_id=@intval($this->get_var('ifirm_id'));
 		$ftid=@intval($this->get_var('ftid'));
@@ -535,8 +536,9 @@ class penjamin extends Modules
 			$no = 1;
 			while (!$rss->EOF)
 			{
-				$pdf_href = $this->_get_mou_file($rss->fields['filename']);
-
+				//$pdf_href = $this->_get_mou_file($rss->fields['filename']);
+				$pdf_href = 'pdf/' . $rss->fields['filename'];
+			
 				$tpl->assignDynamic('row', array(
 					'VNO'			=> $no++,
 					'VIFFID'		=> $rss->fields['iffid'],
@@ -691,12 +693,12 @@ class penjamin extends Modules
 
 	function sub_penjamin_act($base)/*{{{*/
 	{
-//		$base->db->debug = true;
+		//$base->db->debug = true;
+		//if($_SESSION['userdata']->pid == 1) $base->db->debug=true;
 
 		$ifirm_id = @intval($this->get_var('ifirm_id'));
 		$ftid = @intval($this->get_var('ftid'));
 		$act = $this->get_var('act');
-
 		$id_firm=$this->get_var('id_firm');
 		$due_date = $this->get_var('due_date');
 			
@@ -742,7 +744,7 @@ class penjamin extends Modules
 		$record['coaid_ar']				= $this->get_var('coaid_ar');
 		
 		#echo $record['description'] . '<br>';
-		
+	
 		if($record['coaid_bank']==0) $record['coaid_bank'] = 'null';
 	
 		$record['is_penjamin_karyawan_rs']        =$this->get_var('is_penjamin_kar');	
@@ -866,7 +868,7 @@ class penjamin extends Modules
 			$arr_data['data'] = $arr;
 
 			$json_data = json_encode($arr_data);
-			$this->myprint_r($json_data);
+			//$this->myprint_r($json_data);
 			$item_act = 'add';
 
 			$result_push = $this->sub_PushApi($base, '/push/asuransi/', $item_act, $json_data);
@@ -898,10 +900,13 @@ class penjamin extends Modules
 			</script>";
 			exit;
 			return $this->sub_penjamin_list($base);*/
-						die('<script language="javascript">
+						/*die('<script language="javascript">
 					window.opener.location.reload();
 					window.close();
-					</script>');
+					</script>');*/
+			echo "<script>
+    window.location.replace('?mod=penjamin_add&ifirm_id=$ifirm_id&&ction=edit" . SID . "');
+</script>";
 		}/*}}}*/
 	
 	function sub_penjamin_detail($base)/**{{{**/
@@ -2132,7 +2137,7 @@ class penjamin extends Modules
 	
 	function _uploadFileMOU ($base, $ifirm_id = 0, $act = '')
 	{
-		$dir = "pdf/";
+		$dir = "pdf/";	
 		$no = 1;
 
 		$cek = $base->dbGetOne("SELECT COUNT(*) FROM insurance_firm_files WHERE ifirm_id = ".$ifirm_id);

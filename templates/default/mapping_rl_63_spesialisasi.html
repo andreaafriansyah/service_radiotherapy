@@ -1,0 +1,47 @@
+<!-- start mapping_rl_63_kegiatan_spesialisasi.html -->
+<link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
+<script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+
+<div class="general-container">
+
+	<form class="forms" method="POST" action="{URL_ACT}">
+		<header>{HEADER_NAME}</header>
+
+		<table width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th width="1">No.</th>
+					<th width="50%">{TH}</th>
+					<th width="50%">{TH_2}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{VNO}</td>
+					<td>{VNAME}</td>
+					<td>
+						{CB_MAPPING}
+					</td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="3">
+						<input type="submit" class="btn btn-primary" value="Simpan">
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</form>
+
+</div>
+<script>
+	$('select').select2({
+		width: '100%',
+		allowClear: true,
+		placeholder: '',
+	});
+</script>
+<!-- end mapping_rl_63_kegiatan_spesialisasi.html -->

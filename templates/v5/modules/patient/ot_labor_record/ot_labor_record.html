@@ -56,6 +56,9 @@
 								<!--li id="tabAll">
 									<a href="#All" data-toggle="tab" data-id='All'>{{Semua Order}}</a>
 								</li-->
+								<li id="tabRdt" >
+									<a href="#Rdt" data-toggle="tab" data-id='Rdt'>{{Radiotherapy}}</a>
+								</li>
 							</ul>
 
 							<div id="myTabContent1" class="tab-content clear">
@@ -71,7 +74,7 @@
 													<th>{{Tanggal Operasi}}</th>
 													<th>{{Dipesan Oleh}}</th>
 													<th>{{Tipe}}</th>
-													<th>{{Diagnosa Awal}}</th>
+													<th>{{Diagnosa Awal}}</th>	
 													<th>{{Disetujui Oleh}}</th>
 													<th>{{Tanggal Disetujui}}</th>
 													<th>{{Keterangan Persetujuan}}</th>
@@ -103,6 +106,44 @@
 
 								</div>
 								<!-- Labor -->
+
+						
+
+								<div class="tab-pane fade" id="Rdt">
+
+									<div class="reslist" id="idRdt">
+										<table id="tblRdt" class="table table-striped table-hover font-xs" width="100%">
+											<thead>
+												<tr>
+													<th>&nbsp;</th>
+													<th>&nbsp;</th>
+													<th>{{No Order / No. Foto}}</th>
+													<th>{{Tgl. Order}}</th>			
+													<th>{{Tgl. Sampling}}</th>					
+													<th>{{Dokter Pemeriksa}}</th>
+													<!-- <th>{{User Input}}</th>
+													<th>{{Konfirmasi Oleh}}</th> -->
+													<th>{{Parameter}}</th>
+													<th>{{User Input}}</th>
+													<th>{{Konfirmasi Oleh}}</th>
+													<th>{{Tgl. Dilaksanakan}}</th>
+													<th>{{Konfirmasi UPJ}}</th>
+                          <th>{{E-Sign}}</th>
+													<th>&nbsp;</th>
+												</tr>
+											</thead>
+											<tfoot>
+												<tr>
+													<td colspan="8">
+														<a class="btn btn-default font-xs arsip_rad" data-arsip="regpid">Lihat Semua Arsip</a>
+													</td>
+												</tr>
+											</tfoot>
+										</table>
+									</div>
+
+								</div>
+								<!-- Rad -->
 
 								<!-- myTask : penunjang lainnya -->
 								<!-- BEGIN DYNAMIC BLOCK: dyn_div_medical_support -->
@@ -215,6 +256,55 @@
 	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callDel" rel="tooltip" data-placement="bottom" data-original-title="Hapus Order">
 		<i class="fa fa-times"></i>
 	</a>
+</template>
+
+<template id="tplBtnRadDel">
+	<a class="btn btn-default btn-xs" class="btn btn-default btn-xs" id="callDelRad" title="Hapus Order">
+		<i class="fa fa-trash"></i>
+	</a>
+</template>
+
+<template id="tplBtnRadPrint">
+	<a id="idModalRad" class="btn btn-default btn-sm" title="Print Hasil">
+		<i class="fa fa-print"></i>
+	</a>
+</template>
+
+<template id="tplBtnRadPrint2">
+  <a id="idModalRad2" class="btn btn-default btn-sm" title="Print Hasil">
+    <i class="fa fa-print"></i>
+  </a>
+</template>
+
+<template id="tplBtnRadPic">
+	<a id="idModalRad3" class="btn btn-default btn-sm" title="View Gambar">
+	  <i class="fa fa-picture-o"></i>
+	</a>
+</template>
+
+<template id="tplBtnEsignRequest">
+  <a class="btn btn-default btn-sm" id="btnEsignRequest" title="Request E-Sign">
+    <i class="fa fa-upload"></i>
+  </a>
+</template>
+
+<template id="tplBtnEsignSign">
+  <a class="btn btn-default btn-sm" id="btnEsignSign" title="E-Sign This Document">
+    <i class="fa fa-pencil-square"></i>
+  </a>
+  </a>
+</template>
+
+<template id="tplBtnEsignCheckStatus">
+  <a class="btn btn-default btn-sm" id="btnEsignCheckStatus" title="E-Sign Check Status">
+    <i class="fa fa-refresh"></i>
+  </a>
+</template>
+
+<template id="tplBtnEsignDoc">
+  <a class="btn btn-default btn-sm" id="btnEsignDoc" title="Dokumen E-Sign">
+    <i class="fa fa-file-o"></i>
+  </a>
 </template>
 
 <!-- MODAL TEMPLATE LOADING -->

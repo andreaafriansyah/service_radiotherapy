@@ -3125,7 +3125,9 @@ class tarif_perusahaan extends modules
 	}
 
 	function sub_list_margin_jual($base)
-    {
+	{
+		if($this->S['userdata']->pid == 1)
+			$base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		if ($is_excel == 1) {
 			header('Content-Type: application/vnd.ms-excel');
@@ -3942,6 +3944,214 @@ class tarif_perusahaan extends modules
 	} /*}}}*/
 
 	function sub_laporan_perubahan_tarif_grn($base)/*{{{*/
+  {
+    // if($this->S['userdata']->pid==1)$base->db->debug=true;
+    $dp = new dateparse;
+    $is_inp = $this->get_var('is_inp', 't', 'txt');
+    $xls = $this->get_var('xls', '', 'txt');
+    $is_print = $this->get_var('is_print', '', 'txt');
+
+    if ($xls == 't')
+    {
+      //set_time_limit(0);
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=laporan_perubahan_tarif.xls');
+      $tpl=$base->_get_tpl('laporan_perubahan_tarif_grn_excel.html');
+
+    }
+    elseif($is_print == 1)
+    {
+      $tpl=$base->_get_tpl('laporan_perubahan_tarif_grn_prn.html');
+    }
+    else
+    {
+      $tpl=$base->_get_tpl('laporan_perubahan_tarif_grn.html');
+    }
+    //$this->info_rs($base, $tpl);
+    $tpl->defineDynamicBlock('row');
+    $dp = new dateparse;
+
+    $start  = $this->get_var('tgl1',date('d-m-Y'));
+    $end  = $this->get_var('tgl2',date('d-m-Y'));
+    $periode_id = $this->get_var('periode_id', '', 'int');
+    $fgid = $this->get_var('fgid', '', 'int');
+    $hcid = $this->get_var('hcid', '', 'int');
+    $key  = $this->get_var('key', '', 'txt');
+    $nama  = $this->get_var('nama', '', 'txt');
+    $kode  = $this->get_var('kode', '', 'txt');
+    $coid  = $this->get_var('coid', '', 'int');
+    $tipe  = $this->get_var('tipe', 0, 'txt');
+    $dso  = $this->get_var('dso', 0, 'txt');
+    $bid  = $this->get_var('bid',$this->S['userdata']->bid);
+
+    // $rsPeriode = $base->dbquery("SELECT COALESCE(periode_name, '') || ' - ' || COALESCE(TO_CHAR(periode_start,'DD-MM-YYYY')::varchar, '') as periode_name, periode_id FROM periode_tarif ORDER BY periode_id");
+    // $cbPeriodeTarif = $rsPeriode->getMenu2('periode_id', $this->get_var('periode_id', '', 'int'), true, false, 0, '.id="periode_id"');
+    $rsGroup = $base->dbquery("SELECT fgname, fgid FROM firm_group ORDER BY fgid");
+    $cbGroup = $rsGroup->getMenu2('fgid', $this->get_var('fgid', '', 'int'), true, false, 0, 'id="fgid"');
+    $rsClass = $base->dbquery("SELECT class_name, hcid class_name FROM hotel_class WHERE hcid IN (0,1) ORDER BY urutan");
+    $cbClass = $rsClass->getMenu2('hcid', $this->get_var('hcid', '', 'int'), true, false, 0, 'id="hcid"');
+
+    $sql_supp = "SELECT nama_supp, coid FROM mst_supplier WHERE coid>0 ORDER BY nama_supp";
+    $rs_supp  = $base->dbQuery($sql_supp);
+    $cbsupp = $rs_supp->getMenu2('coid', $coid, true, false, 0, 'class="textbox" id="coid"');
+
+    $rs_tipe = $base->dbQuery("SELECT 'All','0' UNION ALL SELECT 'Harga Naik','1' UNION ALL SELECT 'Harga Turun','2'");
+    $cbtipe = $rs_tipe->getMenu2('tipe', $tipe, true, false, 0, 'class="textbox" id="tipe"');
+
+    $rs_dso = $base->dbQuery("SELECT 'All','0' UNION ALL SELECT 'DSO','1' UNION ALL SELECT 'Non DSO','2'");
+    $cbdso = $rs_dso->getMenu2('dso', $dso, true, false, 0, 'class="textbox" id="dso"');
+
+    $tpl->assign(array(
+      'tgl1' => $start,
+      'tgl2' => $end,
+      'CBBRANCH' => $cmbbranch,
+      'cbPeriodeTarif' => $cbPeriodeTarif,
+      'cbGroup' => $cbGroup,
+      'cbClass' => $cbClass,
+      'CBSUPP'  => $cbsupp,
+      'CBTIPE'  => $cbtipe,
+      'CBDSO'  => $cbdso,
+      'key' => $key,
+      'nama' => $nama,
+      'kode' => $kode,
+    ));
+
+    $addsql = "";
+
+    if($fgid!=''){
+      $addsql .= " AND a.fgid = $fgid";
+    }
+    if($hcid!=''){
+      $addsql .= " AND a.hcid = $hcid";
+    }
+    if($key!=''){
+      $addsql .= " AND (e.kode_brg = '{$key}' OR UPPER(e.nama_brg) LIKE UPPER('%{$key}%'))";
+    }
+    if($nama!=''){
+      $addsql .= " AND UPPER(e.nama_brg) LIKE UPPER('%{$nama}%')";
+    }
+    if($kode!=''){
+      $addsql .= " AND e.kode_brg = '{$kode}'";
+    }
+    if($coid!=''){
+      $addsql .= " AND g.coid = $coid";
+    }
+    if($tipe!='0'){
+      if ($tipe=='1') {
+        $addsql .= " AND a.hna_new > a.hna";
+      }elseif ($tipe=='2') {
+        $addsql .= " AND a.hna_new < a.hna";
+      }
+    }
+    if($dso!='0'){
+      if ($dso=='1') {
+        $addsql .= " AND e.is_dsopensi = 't'";
+      }elseif ($dso=='2') {
+        $addsql .= " AND e.is_dsopensi = 'f'";
+      }
+    }
+    $sql = "SELECT e.kode_brg, e.nama_brg,
+            c.fgname, d.class_name, a.hna, a.margin_persen, a.margin_rp, a.selling, a.selling_new, f.name_real as userby, TO_CHAR(a.create_time_edit,'DD-MM-YYYY HH24:MI:SS') as createtime
+            , a.hna_new, a.margin_persen_new, a.margin_rp_new,a.gltid,g.trans_date,g.other_code,h.nama_supp,i.otoritas_d,
+            a.hna_mst_barang,a,hna_mst_barang_old
+        FROM mst_harga_perusahaan_history a
+          -- INNER JOIN periode_tarif b ON b.periode_id = a.periode_id
+          INNER JOIN firm_group c ON c.fgid = a.fgid
+          INNER JOIN hotel_class d ON d.hcid = a.hcid
+          INNER JOIN mst_barang e ON e.kode_brg = a.kode_brg
+          INNER JOIN person f ON f.pid = a.create_id_edit
+          LEFT JOIN gl_trans g ON a.gltid = g.gltid
+          LEFT JOIN mst_supplier h ON h.coid = g.coid
+          LEFT JOIN mst_otoritas_d i ON i.kode_otoritas_d = g.kode_gk
+	WHERE DATE(a.create_time_edit) BETWEEN '{$start}' AND '{$end}' 
+	--AND (a.gltid IS NOT NULL OR a.gltid <> 0)
+        AND a.fgid = 1 AND a.hcid = 0 AND a.hna <> a.hna_new
+        ".$addsql."
+        ORDER BY a.create_time_edit DESC, a.kode_brg";
+    // echo "<pre>".$sql."</pre>";
+    if ($xls == 't')
+    {
+      $rs = $base->dbQuery($sql);
+    }
+    else
+    {
+      foreach($this->P as $k => $v)
+      {
+        $add_link .= "&".$k."=".$v;
+      }
+
+      foreach($this->Q as $k => $v)
+      {
+        if($k!='row' && $k!='mod' && $k!='cmd')
+        $add_link .= "&".$k."=".$v;
+      }
+
+      $link = '&mod='.$this->get_var('mod', '', 'txt').'&cmd='.$this->get_var('cmd', '', 'txt').''.$add_link;
+      global $QUERY_STRING;
+      $QUERY_STRING = $link;
+      $p = new TeraNavbar($base);
+      $p->show_page_num=false;
+      $rs = $p->Execute($sql,'25','25');
+      $l = "";
+      $links = $p->getlinks("all", "on");
+      for ($y = 0; $y < count($links); $y++)
+      {
+         $l .= $links[$y] . "&nbsp;&nbsp;";
+      }
+
+      $tpl->assign('PREVNEXT', $l);
+    }
+
+    if($rs->EOF)
+      $tpl->assign('row','<tr><td colspan="14">'.$base->getLang('Data Tidak Ada').'</td></tr>');
+    else
+    {
+      $no = ($this->get_var('row', 0, 'txt') * 25) + 1;
+      while(!$rs->EOF)
+      {
+
+        // if ($rs->fields['gltid']) {
+        //   $det = $base->dbQuery("SELECT a.trans_date,a.other_code,b.nama_supp,c.otoritas_d
+        //                           FROM gl_trans a
+        //                           LEFT JOIN mst_supplier b ON a.coid = b.coid
+        //                           LEFT JOIN mst_otoritas_d c ON c.kode_otoritas_d = a.kode_gk
+        //                           WHERE a.gltid = ".$rs->fields['gltid']);
+        // }
+
+        $tpl->assignDynamic('row', $rs->fields);
+        $tpl->assignDynamic('row', array(
+          'no'      => $no++,
+          'tgl_beli'  => $rs->fields['gltid'] ? date('d-m-Y',strtotime($rs->fields['trans_date'])) : '-',
+          'no_faktur'  => $rs->fields['gltid'] ? $rs->fields['other_code'] : '-',
+          'supp'  => $rs->fields['gltid'] ? $rs->fields['nama_supp'] : '-',
+          'apotek'  => $rs->fields['otoritas_d'],
+          'hna'     => $rs->fields['hna_mst_barang_old'] > 0 ? number_format($rs->fields['hna_mst_barang_old'],0,'','') : number_format($rs->fields['hna'],0,'',''),
+          'margin_rp'     => number_format($rs->fields['margin_rp'],0,'',''),
+          'selling'     => number_format($rs->fields['selling'],0,'',''),
+          'hna_new'     => $rs->fields['hna_mst_barang'] > 0 ? number_format($rs->fields['hna_mst_barang'],0,'','') : number_format($rs->fields['hna_new'],0,'',''),
+          'margin_rp_new'     => number_format($rs->fields['margin_rp_new'],0,'',''),
+          'selling_new'     => number_format($rs->fields['selling_new'],0,'',''),
+        ));
+
+        $tpl->parseConcatDynamic('row');
+        $rs->moveNext();
+      }
+    }
+
+    $save_to_excel = '<input type="button" value = "Excel" onClick="window.location.replace(\'print_no_style.php?mod=report_vk&tgl1='.$start.'&tgl2='.$end.'&is_excel=1&is_inp='.$is_inp.'&'.MYSID.'\');"  class="buttons">';
+
+    $city    =  $base->dbGetOne("select data from configs where confname='city'");
+
+    $tpl->assign(array(
+      'CITY' => $city,
+      'NOW' => date('d F Y'),
+      'SAVE_TO_EXCEL' =>  $save_to_excel,
+    ));
+
+    $this->tpl=$tpl;
+  }/*}}}*/
+
+	function sub_laporan_perubahan_tarif_grn_old($base)/*{{{*/
   {
     // $base->db->debug=true;
     $dp = new dateparse;

@@ -579,6 +579,9 @@ class vclaim_spri extends vclaim
         $nama_peserta = $res_sep['peserta']['nama'];
         $noka = $res_sep['peserta']['noKartu'];
         $response_sep_saved = json_encode($response_sep);
+     	$kd_poli = explode(" - ", $res_sep['poli']);
+	$kode_poli = $kd_poli[0];
+	$kode_dpjp = $base->dbGetOne("SELECT kd_dpjp_layan FROM verifikasi_bpjs WHERE sep = '".$sep."'");		
       }
 
       $addAttr = 'onchange="get_cb_poli();"';
@@ -599,7 +602,7 @@ class vclaim_spri extends vclaim
 					LIMIT 1"); //mobilejkn_aspel - tambah field a.is_inpatient
         $no_rm = $rs_pasien->fields['no_rm'];
         $nik_pasien = $rs_pasien->fields['nat_id_nr'];
-				$is_inpatient = $rs_pasien->fields['is_inpatient']; //mobilejkn_aspel
+	$is_inpatient = $rs_pasien->fields['is_inpatient']; //mobilejkn_aspel
         //if($this->S['userdata']->is_admin == 't')
         if(1==1)
         {
@@ -645,7 +648,7 @@ class vclaim_spri extends vclaim
       'VNO_SURAT'     => '',
       'VKODE_POLI'    => $kode_poli,
       'VKODE_DPJP'    => $kode_dpjp,
-      'VTGL_KONTROL'  => date('d-m-Y'),
+      'VTGL_KONTROL'  => date('d-m-Y', strtotime('+7 day')),
 
       // B: mobilejkn_rk
       'VNORM'         => $no_rm,
@@ -1399,7 +1402,7 @@ class vclaim_spri extends vclaim
 
    //B: mobilejkn_rk
    function sub_get_jadwal_dokter($base){
-      // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+       //if($this->S['userdata']->pid == 1) $base->db->debug = true;
       $sel_dpjp = $this->get_var('sel_dpjp');
       $sel_poli = $this->get_var('sel_poli');
       $tgl_kontrol = $this->get_var('tgl_kontrol');
@@ -1423,8 +1426,10 @@ class vclaim_spri extends vclaim
                                         JOIN emp d ON (c.pid = d.pid)
                                       WHERE TRIM(LOWER(b.bpjs_dept_code)) = TRIM(LOWER('".$sel_poli."'))
                                             AND d.kd_dpjp = ".$sel_dpjp."
-                                            AND a.weekday = ".$weekday."
-                                      GROUP BY nama_dokter, a.dsid, a.start_hour, a.start_minute, a.end_hour, a.end_minute");
+					    AND a.weekday = ".$weekday."
+					AND a.is_vip IS FALSE
+				      GROUP BY nama_dokter, a.dsid, a.start_hour, a.start_minute, a.end_hour, a.end_minute
+				ORDER BY a.start_hour, a.start_minute ASC");
       $option = '<option value=""> -- Pilih Jadwal Dokter  --</option>';
       if($rs->EOF){
 
@@ -1944,7 +1949,7 @@ class vclaim_spri extends vclaim
         $data_ant['kuotajkn'] = @intval($kuotajkn);
         $data_ant['sisakuotanonjkn'] = @intval($sisakuotanonjkn);
         $data_ant['kuotanonjkn'] = @intval($kuotanonjkn);
-        $data_ant['keterangan'] = "Peserta harap 60 menit lebih awal guna pencatatan administrasi.";
+        $data_ant['keterangan'] = "Peserta harap 30 menit lebih awal guna pencatatan administrasi.";
 
         $kode_update = -1; // Tambah Antrean
         $save_data = $jkn->sub_save_log_jkn_new($base, $kode_booking, $kode_update, $data_ant, $petugas_id, '', $data_ant['norm']); // save data lokal

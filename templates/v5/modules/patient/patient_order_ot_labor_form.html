@@ -27,6 +27,9 @@
 					<a href="#Add{dept_code}" data-toggle="tab" data-id='Add{dept_code}'>{name_formal}</a>
 				</li>
 				<!-- END DYNAMIC BLOCK: dyn_tab_medical_support -->
+				 <li id="liRdt">
+					<a href="#AddRdt" data-toggle="tab" data-id='AddRdt'> {{Radiotherapy}} </a>
+				</li>
 			</ul>
 
 			<div id="tab_content" class="tab-content">
@@ -334,6 +337,106 @@
 					</div>
 				</div>
 				<!-- Labor -->
+
+				<!-- Radiology -->
+				<div class="tab-pane fade in row" id="AddRdt">
+					<div class="col col-xs-12 smart-form">
+						<div class="row padding-10" id="radForm">
+							<input type="hidden" id="ext_romid">
+							<section class="col col-lg-12 col-xs-12">
+
+								<div style="{DISPPAKET}">
+									<label class="font-xs txt-color-blueLight"><strong>{{Paket}}</strong></label>
+									<!-- BEGIN DYNAMIC BLOCK: dyn_paket_rdt -->
+									<label class="select">
+										<a href=""
+											onclick="NewWindow('index.php?mod=kasir_paket_detail&cmd=patient_package&from=order&regpid={REGPID}&ppid={PPID}&bphid={BPHID}&{SID}','soap_paket','1024','768','yes');return false;">
+											{VNAMAPAKET}
+										</a>
+									</label>
+									<!-- END DYNAMIC BLOCK: dyn_paket_rdt -->
+								</div>
+
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Kategori}}</strong></label>
+								<label class="select">
+									{CB_KATRDT} <i></i>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Procedures}}</strong></label>
+								<label class="input">
+									<input type="text" id="paramRadSearch">
+									<b class="tooltip tooltip-top-left">
+										<i class="fa fa-warning txt-color-teal"></i> &nbsp; {{Type procedure's name to
+										be searched}}
+									</b>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Dokter Pemeriksa}}</strong></label>
+								<label class="select">
+									{CBDOK_RDT} <i></i>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Diagnosis}}</strong></label>
+								<label class="textarea">
+									<textarea name="rad_diagnosa_klinik" id="rad_diagnosa_klinik"></textarea>
+								</label>
+
+								<label class="font-xs txt-color-blueLight"><strong>{{Clinical Notes}}</strong></label>
+								<label class="textarea">
+									<textarea name="rad_catatan_klinik" id="rad_catatan_klinik"></textarea>
+								</label>
+
+								<label class="select">
+									<input type="button" class="btn btn-primary" name="list_tindakan"
+										value="Daftar Pemeriksaan" style="margin-top:10px;padding: 5px;"
+										onclick="NewWindow('index.php?mod=list_ceklis_tindakan&cmd=list_ceklis_radiotherapy&regpid={REGPID}&pid={PID}','list_ceklis_detail','1290','960','yes');">
+								</label>
+							
+							</section>
+
+							<!-- perj_lab -->
+							<section class="col">
+								<label class="col-xs-12" style="display:{DISPBPJS}">
+									<input type="checkbox" id="cek_perj_rad" class="checkbox style-3">
+									<span>{{Klik / centang jika akan melakukan order paket perjanjian rad}}</span>
+								</label>
+								<label class="input col-xs-4 hidden label_tgl_perj_rad">
+									<i class="icon-append fa fa-calendar"></i>
+									<input type="text" name="tgl_perj_rad" id="tgl_perj_rad"
+										placeholder="{{Tanggal Perjanjian}}">
+								</label>
+								<br><br><br><br>
+								<label class="select col-xs-6 hidden label_paket_radiotherapy">
+            					{DROPD_PAKET}
+								<br><br><br>
+								{DROPD_KELAS}
+                				</label>
+							</section>
+
+							
+							
+						</div>
+						<div class="row padding-10h">
+							<section class="col col-lg-12 col-xs-12">
+								<label class="font-xs txt-color-blueLight"><b>{{List Selected Procedures}}</b></label>
+								<label class="table">
+									<table width="100%" class="table" id="radSelectedProcedures">
+										<thead>
+											<tr>
+												<td width="70%" class="padding-5v">{{Procedures}}</td>
+												<td width="10%">{{Qty}}</td>
+												<td width="10%">{{CITO}}</td>
+												<td>{{Action}}</td>
+											</tr>
+										</thead>
+										<tbody></tbody>
+									</table>
+								</label>
+							</section>
+						</div>
+					</div>
+				</div>
 
 				<!-- myTask : penunjang lainnya -->
 				<!-- BEGIN DYNAMIC BLOCK: dyn_div_medical_support -->
@@ -663,6 +766,111 @@ checkJanji();
 					}
 	});
 
+	function insertTindakan(ptiid,nama_tdk,from){
+		 if(from=='rdt'){
+			var listProcedure = $('#radSelectedProcedures tbody');	
+			insertProcedureRDT(ptiid, nama_tdk, listProcedure, true,false);
+		}
+		else{
+			debugger;
+			var listProcedure = $('#procedureSelectedProcedures tbody');
+			insertProcedure(ptiid, nama_tdk, listProcedure, false);
+		}
+	}
+
+function insertProcedureRDT(id, name, list, cito = false, tsdid = 0, qty = 1, anas_doc_id = false, ppid = 0) {
+		console.log(list);
+		var str = list.parent().attr('id');
+		var res = str.replace("SelectedProcedures", "");
+
+		/*if(res=='CTSCAN1' || res=='TESTH1') var resid = res.toLowerCase();
+		else var resid = toTitleCase(res);*/
+
+		var checkExist = $(list).find('tr[id=row-' + id + ']').length;
+		if (checkExist > 0) {
+			$.bigBox({
+				title: "Tindakan sudah ada!",
+				content: name + " sudah berada dalam list",
+				color: "#C46A69",
+				icon: "fa fa-warning shake animated"
+			});
+		} else {
+			var item = '';
+
+			/* s: kebutuhan untuk penunjang lainnya, jika ada dr anastesi */
+			var arrname = name.split('||');
+			var is_anastesi = arrname[1];
+			/* e: kebutuhan untuk penunjang lainnya, jika ada dr anastesi */
+
+			item += '<tr id="row-' + id + '">';
+			item += '<td>' + arrname[0] + '</td>';
+
+			if (is_anastesi == 't') {
+
+				$.ajax({
+					url: _PATH + '/modules/patient',
+					data: { cmd: 'apiGetNeedAnastesi', id: id, JWT: _JWT },
+					dataType: 'JSON',
+					async: false,
+					cache: true,
+					success: function (data) {
+
+						if (data.need_anastesi == 't') {
+
+							item += '<td>{cbAnastesi}</td>';
+
+						} else {
+
+							item += '<td>Tidak ada item anastesi</td>';
+
+						}
+
+					}
+				});
+
+			}
+
+			disable_qty = '';
+			disable_cito = '';
+
+			if (ppid != '') {
+				disable_qty = 'readonly="readonly"';
+				disable_cito = 'disabled';
+			}
+
+			if (res == 'lab' || res == 'rad') {
+				// disable_qty = 'readonly="readonly"';
+				disable_qty = '';
+			}
+
+			item += '<td> \
+									<input type="hidden" id="dataId" value="'+ id + '" /> \
+									<input type="hidden" id="tsdid" value='+ tsdid + ' /> \
+									<input type="hidden" id="ppid" value='+ ppid + ' /> \
+									<input type="text" class="text-center" name="qty" id="qty" size="2" value="'+ qty + '" ' + disable_qty + ' /> \
+								</td>';
+
+			if (!cito) {
+				item += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteProcedure" data-lis="' + str + '" row-id="' + id + '"></i> </td>';
+			}
+			else {
+				var checked = cito == 't' ? 'checked' : '';
+				item += '<td align="center"> \
+									<label> \
+									  <input type="checkbox" id="cito" '+ checked + ' class="checkbox style-3" ' + disable_cito + '> \
+									  <span></span> \
+									</label> \
+								</td>';
+				item += '<td> <i class="fa fa-times fa-lg pointer text-danger" id="deleteProcedure" data-lis="' + str + '" row-id="' + id + '"></i> </td>';
+			}
+
+			item += '</tr>';
+
+			$(item).prependTo(list);
+			$('tr[id=row-' + id + '] select[id=dr_anastesi]').val(anas_doc_id);
+		}
+	}
+
 	function insertProcedure(id, name, list, ppid=0, tipe = '', jenis = '') {
 		var str = list.parent().attr('id');
 
@@ -678,6 +886,7 @@ checkJanji();
 			var item  = '';
 
 			item += '<tr id="row-'+id+'">';
+				
 			item += '<td>'+jenis+'</td><!--<td>'+tipe+'</td>--><td><input type="hidden" id="rencana_tdk_op_Id" value="'+id+'" /> \
 						 <input type="hidden" id="ppid" value='+ppid+' /> \
 						 <input type="hidden" id="rencana_tdk_op_name" value="'+name+'" />'+name+' </td>';
@@ -701,7 +910,6 @@ checkJanji();
 
   	function insertOperation (is_draft = false, is_perjanjian = false, mode = 'add')
   	{
-
   		/* myTask : penunjang lainnya */
 	  	var tab_type = module.replace('Add', '');
 	  	if ( tab_type == 'Operation' ) tab_type = 'operation';
@@ -720,10 +928,10 @@ checkJanji();
 	  	var rencana_tdk_op = $('#'+tab_type+'Form #rencana_tdk_op').val();
 	  	var spo = $('#'+tab_type+'Form #spo:checked').val();
 	  	var riwayat_penyakit = $('#'+tab_type+'Form #riwayat_penyakit').val();
-			var is_perjanjian = ($('#'+tab_type+'Form #is_perjanjian').is(':checked')) ? 't' : ((is_perjanjian) ? 't' : 'f');
-      var is_perjanjian_bpjs = no_kartu_bpjs = did = '';
+		var is_perjanjian = ($('#'+tab_type+'Form #is_perjanjian').is(':checked')) ? 't' : ((is_perjanjian) ? 't' : 'f');
+      	var is_perjanjian_bpjs = no_kartu_bpjs = did = '';
 		
-			if(is_perjanjian == 't'){
+		if(is_perjanjian == 't'){
           is_perjanjian_bpjs = ($('#'+tab_type+'Form #is_perjanjian_bpjs').is(':checked')) ? 't' : 'f';
           if(is_perjanjian_bpjs == 't'){
                 no_kartu_bpjs = $('#'+tab_type+'Form #no_kartu_bpjs').val();
@@ -836,7 +1044,7 @@ checkJanji();
 		{
 			var checksum = $('#checksum').val();
 			data.checksum = checksum;
-		}
+		} 
 
 		$.ajax({
 			url 		: _PATH + '/modules/patient/ot_labor_record',
@@ -870,7 +1078,7 @@ checkJanji();
 
 				    			closeModal();
 				    			OTLabor.updateDatatable('Operation', 'reload');
-                  $('#myModal .modal-dialog').removeClass('modal-xl');
+					                  $('#myModal .modal-dialog').removeClass('modal-xl');
 				    		}
 				    		else
 				    		{
@@ -899,6 +1107,254 @@ checkJanji();
 			cache		: false
 		});
   	}
+
+	function insertRdt(is_draft = false, is_perjanjian = false, mode = 'add') {
+		var listRad = $('#radSelectedProcedures tbody tr');
+		var ext_romid = $('#ext_romid').val();
+		var tgl_perj_rad = $('#tgl_perj_rad').val();
+		var add_prid = $('#add_prid').val();
+		var add_hcid = $('#add_hcid').val();
+
+		
+		/* loop row rad */
+		if(tgl_perj_rad != ''){
+				
+			var data = {
+				cmd: 'apiSaveOrderPaket',
+				regpid: REGPID,				
+				pid: {PID},
+				add_prid: add_prid,
+				add_hcid: add_hcid,
+				tgl_perj_rad: tgl_perj_rad,
+			};
+
+			var data1 = {
+				cmd: 'apiCekOrderPaket',
+				pid: {PID},
+				add_prid: add_prid,
+				add_hcid: add_hcid,
+			};
+
+						$.ajax({
+							url: _PATH + '/modules/patient/patient_notes',
+							data: data,
+							type: 'get',
+							dataType: 'JSON',
+							async: false,
+							success: function (dt) {
+								if (dt.success == false) {
+									//alert(dt.msg);
+									$.bigBox({
+										title: "Error",
+										content: dt.msg,
+										color: "#C46A69",
+										icon: "fa fa-warning shake animated",
+										timeout: 8000
+									});
+									} else {
+								    			closeModal();
+											OTLabor.updateDatatable('Rdt', '');
+										}
+							},
+							error: function () {
+								alert('Failed!');
+							}
+						});
+
+	
+		}
+
+
+		/* loop row rad */
+		if (listRad.length > 0) {
+			var radTxt = '# Rad : \n';
+			var dk_rad = $('#rad_diagnosa_klinik').val();
+			var nk_rad = $('#rad_catatan_klinik').val();
+			var tgl_sampling = $('#tgl_perj_rad').val();
+			var rad_tester = $('#rdt_tester_id').val();
+			var tgl_perj_rad = $('#tgl_perj_rad').val();
+
+			if (rad_tester == '') {
+				//alert(dt.msg);
+				$.bigBox({
+					title: "Dokter Radiologi Belum dipilih",
+					content: "Silahkan pilih dokter pemeriksa sebelum melanjutkan proses",
+					color: "#C46A69",
+					icon: "fa fa-warning shake animated",
+					timeout: 8000
+				});
+
+				return false;
+			}
+
+			if (dk_rad == '') {
+				//alert(dt.msg);
+				$.bigBox({
+					title: "Clinical Diagnosis Belum di isi",
+					content: "Silahkan di isi Clinical Diagnosis sebelum melanjutkan proses",
+					color: "#C46A69",
+					icon: "fa fa-warning shake animated",
+					timeout: 8000
+				});
+
+				return false;
+			}
+			if (nk_rad == '') {
+				//alert(dt.msg);
+				$.bigBox({
+					title: "Clinical Notes Belum di isi",
+					content: "Silahkan di isi Clinical Notes sebelum melanjutkan proses",
+					color: "#C46A69",
+					icon: "fa fa-warning shake animated",
+					timeout: 8000
+				});
+
+				return false;
+			}
+
+			var rad_ids = [];
+			var rad_citos = {};
+			var rad_qtys = {}; /* fix bug qty rad */
+
+			$(listRad).each(function () {
+				var name = $(this).find('td:first').html().trim();
+				var id = $(this).find('input[id=dataId]').val();
+				var qty = $(this).find('input[id=qty]').val();
+				var cito = $(this).find('input[id=cito]').is(':checked');
+				var xname = name.split(' : ');
+				radTxt += xname + '\n';
+
+				/* save ke temp table */
+				var data = { cmd: 'saveTempDataSoap', regpid: REGPID, tipe: 'rad', id: id, cito: cito, text: name, qty: qty, diag: dk_rad };
+				//$.get(_PATH + '/modules/patient/patient_notes', data, function(d){}, 'json');
+
+				rad_ids.push(id);
+				rad_citos[id] = cito;
+				rad_qtys[id] = qty; /* fix bug qty rad */
+			});
+
+			var data = {
+				cmd: 'apiSaveOrderRdt',
+				regpid: REGPID,
+				tester_id: rad_tester,
+				ref_notes: dk_rad,
+				pid: {PID},
+				rsids: rad_ids,
+				citos: rad_citos,
+				ext_romid: ext_romid,
+				tgl_sampling: tgl_sampling,
+				tgl_perj_rad: tgl_perj_rad,
+				klinotes: nk_rad,
+				qtys: rad_qtys, /* fix bug qty rad */
+			};
+
+			var data1 = {
+				cmd: 'apiCekOrderRdt',
+				pid: {PID},
+				rsids: rad_ids,
+			};
+
+			$.ajax({
+				url: _PATH + '/modules/patient/medical_support',
+				data: data1,
+				type: 'get',
+				dataType: 'JSON',
+				async: false,
+				success: function (dt) {
+					if (dt.success == false && dt.regpid != REGPID) {
+						popConfirm(dt.msg + ', Lanjutkan?', function (confirm) {
+							if (confirm == 'Yes') {
+								$.ajax({
+									url: _PATH + '/modules/patient/patient_notes',
+									data: data,
+									type: 'get',
+									dataType: 'JSON',
+									async: false,
+									success: function (dt) {
+										if (dt.success == false) {
+
+											$.bigBox({
+				    							title : dt.title,
+				    							content : dt.msg,
+				    							color : "#739E73",
+				    							icon : "fa fa-check",
+				    							timeout : 5000
+				    						});
+
+				    						if ( typeof OTLabor != "undefined" ) {
+				    							OTLabor.updateDatatable('Rdt', 'reload');
+				    						} else if ( typeof PatientNotes != "undefined" ) {
+				    							$('#order_idTemp').val(dt.idTemp);
+				    							$('#order_typeTemp').val('operation');
+				    							$('#checksum').text(dt.checksum);
+				    							PatientNotes.initEvent();
+							    			} else {
+							    				console.log('lamun aya ieu berarti aya nu salah variable _FROM na, cek deui codingna nya');
+				    						}
+
+				    						closeModal();
+				    						OTLabor.updateDatatable('Operation', 'reload');
+					                  			$('#myModal .modal-dialog').removeClass('modal-xl');
+									}
+				    					else
+				    					{
+				    						$.bigBox({
+				    							title : dt.title,
+				    							content : dt.msg,
+				    							color : "#E43C3A",
+				    							icon : "fa fa-warning shake animated"
+				    						});
+                  								return false;
+				    					}
+								},
+
+									error: function () {
+										alert('Failed!');
+									}
+								});
+							} else return false;
+						});
+					} else {
+						$.ajax({
+							url: _PATH + '/modules/patient/patient_notes',
+							data: data,
+							type: 'get',
+							dataType: 'JSON',
+							async: false,
+							success: function (dt) {
+								if (dt.success == false) {
+									//alert(dt.msg);
+									$.bigBox({
+										title: "Error",
+										content: dt.msg,
+										color: "#C46A69",
+										icon: "fa fa-warning shake animated",
+										timeout: 8000
+									});
+									} else {
+								    			closeModal();
+
+											OTLabor.updateDatatable('Rdt', 'reload');
+											     $('#myModal .modal-dialog').removeClass('modal-xl');
+										}
+							},
+							error: function () {
+								alert('Failed!');
+							}
+						});
+					}
+				},
+				error: function () {
+					alert('Failed!');
+				}
+
+			});
+
+		}	// end if (length)
+
+
+	}
+
 
   	function insertLabor (is_draft = false, is_perjanjian = false, mode = 'add')
   	{
@@ -1059,7 +1515,7 @@ checkJanji();
 
 
 	function checkJanji(){
-        $('input[id=is_perjanjian_bpjs]').prop('checked', false);
+        //$('input[id=is_perjanjian_bpjs]').prop('checked', false);
         var tab_type = module.replace('Add', '');
         if ( tab_type == 'Operation' ) tab_type = 'operation';
         var is_perjanjian = ($('#'+tab_type+'Form #is_perjanjian').is(':checked')) ? 't' : ((is_perjanjian) ? 't' : 'f');
@@ -1070,6 +1526,86 @@ checkJanji();
             $(".bpjs_mandatory").html('');
         }
     }
+
+	/* perj_lab */
+	$(document).off('click', '#cek_perj_rad').on('click', '#cek_perj_rad', function () {
+		if (this.checked) {
+			$('.label_tgl_perj_rad').removeClass('hidden');
+			$('.label_paket_radiotherapy').removeClass('hidden');
+		} else {
+			$('.label_tgl_perj_rad').addClass('hidden');
+			$('.label_paket_radiotherapy').addClass('hidden');
+			$('#tgl_perj_rad').val('');
+		}
+	});
+
+	/* perj_lab, init datepicker */
+	$('#tgl_perj_rad').datepicker({
+		dateFormat: 'yy-mm-dd',
+		prevText: '<i class="fa fa-chevron-left"></i>',
+		nextText: '<i class="fa fa-chevron-right"></i>',
+		onSelect: function (selectedDate) {
+			if (Date.parse(selectedDate) <= Date.now()) {
+				alert('Tanggal harus lebih besar dari sekarang');
+				$(this).val('');
+			}
+		} 
+	});
+		
+	$(document).off('click', '#cek_paket_rdt').on('click', '#cek_paket_rdt', function () {
+		if (this.checked) {
+			$('.label_paket_radiotherapy').removeClass('hidden');
+		} else {
+			$('.label_paket_radiotherapy').addClass('hidden');
+			$('#tgl_perj_rad').val('');
+		}
+	});
+
+	/* setup autocomplete rad */
+	var listRad = $('#radSelectedProcedures tbody');
+	$('#paramRadSearch').autocomplete({
+		autoFocus: true,
+		minLength: 2,
+		appendTo: '#radForm label[class=input]',
+		source: function (req, res) {
+			$.ajax({
+				url: _PATH + '/modules/patient/',
+				data: { cmd: 'apiGetParamRdt', param: req.term, regpid: REGPID, JWT: _JWT, rgrid: $('[name="rgrid"]').val() },
+				dataType: 'JSON',
+				success: function (data) {
+					res(data);
+				}
+			});
+		},
+		select: function (ev, ui) {
+			ev.preventDefault();
+
+			//CEK TARIF RHX
+			$.ajax({
+				url: _PATH + '/modules/patient',
+				data: { cmd: 'cek_tarif_rdt', rsid: ui.item.id, regpid: REGPID },
+				dataType: 'JSON',
+				success: function (data) {
+					if (data[0]['tarif'] <= 0) {
+						$.bigBox({
+							title: "Tindakan Belum Memiliki Tarif!",
+							content: " Harap Menghubungi Tim Tarif Terlebih Dahulu",
+							color: "#C46A69",
+							icon: "fa fa-warning shake animated"
+						});
+					} else {
+						/* insert to selected procedure */
+						insertProcedureRDT(ui.item.id, ui.item.value, listRad, true);
+					}
+
+				}
+			});
+			
+			$(this).val('');
+			$(this).removeClass("ui-autocomplete-loading");
+			return false;
+		}
+	});
 
 
 </script>

@@ -1,0 +1,208 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+  <script>
+
+
+function printChart() {
+    const canvas = document.getElementById('infectionChart');
+    const chartImage = canvas.toDataURL('image/png');
+
+    const originalBody = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <div style="text-align: center; padding: 20px;">
+            <h3>Grafik Surveilans Infeksi</h3>
+            <img src="${chartImage}" style="max-width: 100%; height: auto;" />
+        </div>
+    `;
+
+    window.print();
+
+    document.body.innerHTML = originalBody;
+
+    location.reload(); 
+}
+
+
+
+</script>
+
+<style>
+    .chart-container {
+        width: 80%;
+        margin: 20px auto;
+    }
+    .filter-container {
+        margin: 20px;
+        padding: 15px;
+        background: #f5f5f5;
+        border-radius: 5px;
+    }
+    .filter-group {
+        margin: 10px 0;
+    }
+    label {
+        display: inline-block;
+        width: 100px;
+    }
+    .legend-box {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 8px;
+        font-size: 12px;
+        z-index: 1000;
+    }
+</style>
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" action="?mod=mutu&cmd=mutu_chart_ppi_sh&{SID}" class="forms">
+        <header>{TITLE}</header>
+        <input type="hidden" name="sid" value="{SID}" />
+        <div class="padding-10 form-bg">
+            <fieldset class="sxt">
+                <div class="form-row">
+                    <label class="form-label">Periode Tahun:</label>
+                    <div class="form-input">{YEAR_SELECT}</div>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div class="form-row">
+                    <label class="form-label">Jenis Kejadian:</label>
+                    <div class="form-input">{EVENT_SELECT}</div>
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
+                <div class="form-row">
+                    <label class="form-label">Ruangan:</label>
+                    <div class="form-input">{CBROOM}</div>
+                </div>
+            </fieldset>
+        </div>
+        <footer class="form-footer">
+            <input type="submit" name="view" id="view" class="btn btn-primary" value="{{Lihat}}" />
+            <button type="button" class="btn btn-secondary" onclick="printChart()">Print</button>
+
+        </footer>
+    </form>
+    <div class="panel">
+        <div class="panel-body" style="height: 500px; border: 1px solid #ccc; padding: 10px; padding-bottom: 70px; border-radius: 5px; position: relative;">
+            <canvas id="infectionChart"></canvas>
+            <div class="legend-box" style="left: auto; position: absolute;">
+                <strong>Keterangan:</strong><br>
+                Baris 1: Nama Bulan<br>
+                Baris 2: Angka Acuan Permenkes<br>
+                Baris 3: Angka Qty Jenis Tindakan
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('infectionChart');
+        if (!ctx) {
+            console.error('Canvas element not found');
+            return;
+        }
+        try {
+            const labels = JSON.parse(`{CHART_LABELS}`);
+            const extraLabels = JSON.parse(`{CHART_LABELS_EXTRA}`);
+            const eventData = JSON.parse(`{EVENT_DATA}`);
+            const permenkesData = JSON.parse(`{PERMENKES_DATA}`);
+
+            new Chart(ctx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Standar Permenkes',
+                            data: permenkesData,
+                            borderColor: 'rgb(255, 99, 132)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false
+                        },
+                        {
+                            label: 'Jumlah {EVENT_LABEL} Tahun {YEAR}',
+                            data: eventData,
+                            borderColor: 'rgb(54, 162, 235)',
+                            backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.1,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Grafik Surveilans Infeksi {EVENT_LABEL} di Ruangan {VROOM} Tahun {YEAR}',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        layout: {
+                            padding: {
+                                bottom: 30 // menambah ruang di bawah chart
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Bulan'
+                            },
+                            ticks: {
+                                callback: function (value, index) {
+                                    const bulan = this.getLabelForValue(value);
+                                    const std = extraLabels.std[index] || '';
+                                    const qty = extraLabels.qty[index] || '';
+                                    return [
+                                        bulan,
+                                        std,
+                                        qty
+                                    ];
+                                },
+                                color: '#000',
+                                font: {
+                                    size: 10
+                                },
+                                maxRotation: 0,
+                                minRotation: 0
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Jumlah Kejadian'
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            console.error('Error creating chart:', error);
+        }
+        setTimeout(() => {
+            const img = document.createElement('img');
+            img.src = canvas.toDataURL(); // ambil gambar dari canvas
+            img.style.width = "100%";
+            img.style.height = "auto";
+
+            canvas.parentNode.replaceChild(img, canvas); // ganti canvas dengan image
+        }, 1000);
+    });
+
+</script>

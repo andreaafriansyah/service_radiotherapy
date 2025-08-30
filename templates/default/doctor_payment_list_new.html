@@ -1,0 +1,205 @@
+<!-- start doctor_payment_list_print.html -->
+<!-- PORTRAIT VERSION -->
+<style type="text/css" media="all">
+    @page {
+    }
+</style>
+<!-- BEGIN DYNAMIC BLOCK: xls -->
+<div id="functions">
+    <ul>
+        <li><a href="#" onClick="window.print();">Print</a></li>
+        <li><a href="#" onClick="window.location.replace(window.location+'&is_excel=1&');">Export To Excel</a></li>
+        <li><a href="#" onClick="JavaScript:window.close();">Close</a></li>
+    </ul>
+    <input name="id_show" id="id_show" type="hidden" value="n" />
+</div>
+<!-- END DYNAMIC BLOCK: xls -->
+
+<div id="previews">
+
+
+
+    <!-- B: Table 01 -->
+    <h3 style="display:{DISPLAY1};">{Payble}</h3>
+    <table width="100%" class="bdr1 pad" style="display:{DISPLAY1};">
+        <thead>
+            <tr>
+                <th width="1%">No</th>
+                <th width="5%">{No.Reg}</th>
+                <th>{Nama_Pasien}</th>
+                <th width="5%">Penjamin</th>
+                <th style="display: {VNONE};">Reg Type</th>
+                <th>Bill No.</th>
+                <th width="5%">Bill Date<br>(Transaction Date)</th>
+                <th>{Komponen}</th>
+                <th width="5%">Dibayar</th>
+                <!--th style='display:{VINAS};{vertical};' width='5%'>Jasa Dokter BPJS</th-->
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            {SUBTOT}
+      {FGNAME}
+      {TYPERAWAT}
+            <tr bgcolor="{VBG}">
+                <td align="center">{VNO}</td>
+                <td>{VREG}</td>
+                <td style="white-space: nowrap;">{VNM}<span>{VRM} ( {VREG_TYPE} )</span></td>
+                <td align="center">{VFIRM}</td>
+                <td style="display: {VNONE};">{VREG_TYPE}</td>
+                <td>{VBILL_NO}</td>
+                <td align="center">{VBILL_DATE}<br>( {VTR_DATE} )</td>
+                <td>{VKOM}</td>
+                <td align="right">{VAMOUNT}</td>
+                <!--td align="right" style='display:{VINAS};{vertical};'>{VREAL_FEE_DOKTER2}</td-->
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+            <tr>
+                <td colspan="7" align="right">TOTAL :</td>
+                <td align="right">{VTOT_PAYBLE}</td>
+                <!--td align='right' style='display:{VINAS};{vertical};'>{VTOTAL_FEE_DOKTER}</td-->
+            </tr>
+        </tbody>
+    </table>
+    <!-- E: Table 01 -->
+
+    <!-- B: Table 02 -->
+    <table width="100%" class="bdr1 pad" style="display:{DISPLAY2};">
+        <thead>
+        <tr>
+          <td colspan="10" style="border:1px solid white !important">
+            <h3 class="bdr">
+              <span class="rgt"><span class="til">Periode</span><span>{TGL1} - {TGL2}</span></span>
+              Doctor Fees Detail
+              <span>Nama {VEMP1} : {VDOKTER}</span>
+            </h3>
+            <h3>{Not Payble}</h3>
+          </td>
+        </tr>
+        <tr style="border-bottom: 3px double #000;">
+            <th width="1%">No</th>
+            <th width="5%">No.Reg</th>
+            <th>Nama Pasien</th>
+            <th width="5%">Penjamin</th>
+            <th style="display: {VNONE};">Reg Type</th>
+            <th>Bill No.</th>
+            <th width="5%">Bill Date<br />(Transaction Date)</th>
+            <th>Komponen</th>
+            <th width="5%">Tarif</th>
+            <th width="5%">Fee Dibayar</th>
+            <!--th width='5%'>Jasa Dokter BPJS</th-->
+        </tr>
+        </thead>
+        <tbody>
+        <!-- BEGIN DYNAMIC BLOCK: riw -->
+        {SUBTOT}
+      {FGNAME}
+      {TYPERAWAT}
+
+        <tr bgcolor="{VBG}">
+            <td align="center">{VNO}</td>
+            <td>{VREG}</td>
+            <td style="white-space: nowrap;">{VNM}<span>{VRM} ( {VREG_TYPE} )</span></td>
+            <td align="center">{VFIRM}</td>
+            <td style="display: {VNONE};">{VREG_TYPE}</td>
+            <td>{VBILL_NO}</td>
+            <td align="center">{VBILL_DATE}<br />( {VTR_DATE} )</td>
+            <td>{VKOM}</td>
+            <td align="right" align="right" align="right" align="right">{VWHT}</td>
+            <td align="right" align="right" align="right">{VAMOUNT}</td>
+            <!--td align="right">{VPOTCC}</td-->
+            <!--td align='right'>{VREAL_FEE_DOKTER3}</td-->
+        </tr>
+        <!-- END DYNAMIC BLOCK: riw -->
+        {SUBTOT_LAST}
+        <tr>
+            <td colspan="7" align="right">TOTAL :</td>
+            <td align="right">{VATOT_NOT_PAYBLE}</td>
+            <td align="right">{VTOT_NOT_PAYBLE}</td>
+            <!--td align='right'>{VTOTAL_FEE_DOKTER3}</td-->
+        </tr>
+        </tbody>
+    </table>
+<!-- E: Table 02 -->
+      <table width="100%" class="pad">
+    <tr>
+      <td width="100%">
+        <table width="100%">
+          <thead>
+            <tr>
+              <th width="50%">Rekapitulasi Jasmed Dokter</th>
+              <th colspan="2">Tarif</th>
+              <th>Fee Dibayar</th>
+            </tr>
+            <tr>
+              <td>Jumlah Rawat Jalan Umum</td>
+              <td width="1%">:</td>
+              <td width="24%" align="right">{gross_umum_rajal}</td>
+              <td width="25%" align="right">{nett_umum_rajal}</td>
+            </tr>
+            <tr>
+              <td>Jumlah Rawat Jalan Jaminan BPJS</td>
+              <td width="1%">:</td>
+              <td width="24%" align="right">{gross_bpjs_rajal}</td>
+              <td width="25%" align="right">{nett_bpjs_rajal}</td>
+            </tr>
+            <tr>
+              <td>Jumlah Rawat Jalan Jaminan Non BPJS</td>
+              <td width="1%">:</td>
+              <td width="24%" align="right">{gross_jaminan_rajal}</td>
+              <td width="25%" align="right">{nett_jaminan_rajal}</td>
+            </tr>
+            <tr>
+              <td colspan="4"> &nbsp;</td>
+            <td>
+            <tr>
+              <td>Jumlah Rawat Inap Umum</td>
+              <td width="1%">:</td>
+              <td width="24%" align="right">{gross_umum_ranap}</td>
+              <td width="25%" align="right">{nett_umum_ranap}</td>
+            </tr>
+            <tr>
+              <td>Jumlah Rawat Inap Jaminan BPJS</td>
+              <td width="1%">:</td>
+              <td width="24%" align="right">{gross_bpjs_ranap}</td>
+              <td width="25%" align="right">{nett_bpjs_ranap}</td>
+            </tr>
+            <tr>
+              <td>Jumlah Rawat Inap Jaminan Non BPJS</td>
+              <td width="1%">:</td>
+              <td width="24%" align="right">{gross_jaminan_ranap}</td>
+              <td width="25%" align="right">{nett_jaminan_ranap}</td>
+            </tr>
+            <tr>
+              <td colspan="4"> &nbsp;</td>
+            <td>
+            <tr>
+              <td></td>
+              <td colspan="3" style="border-bottom:1px solid black"></td>
+            </tr>
+            <tr style="font-weight:bold">
+              <td>Total Penerimaan Umum, BPJS, dan Non BPJS</td>
+              <td >:</td>
+              <td align="right">{tot_gross}</td>
+              <td align="right">{tot_nett}</td>
+            </tr>
+          </thead>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+    <!-- B: Info -->
+    <table width="100%">
+        <tr>
+            <td width="2%">
+                <div>&nbsp;</div>
+            </td>
+            <td width="14%"> </td>
+            <td width="84%">[<b>D</b>] : Both | [<b>F</b>] : FOC | [<b>S</b>] : Hospital Discount </td>
+        </tr>
+    </table>
+    <!-- E: Info -->
+
+</div>
+<!--  end doctor_payment_list_print.html -->

@@ -1,0 +1,117 @@
+<!-- start rl_rekap_kegiatan_pelayanan_pembedahan -->
+ <style>
+	.btnx {
+		background-color: #d54848;
+		border: none;
+		color: white;
+		padding: 8px 8px;
+		font-size: 11px;
+		font-weight: bold;
+		cursor: pointer;
+		margin-right: 10px;
+		float: right;
+		margin-right: -10px;
+		margin-top: -6px;
+		border-top-left-radius: 10px;
+		border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+		background-color: #8e3535;
+		color: white;
+	}
+</style>
+
+<div class="general-container">
+	<form name="search" method="POST" action="#" class="forms">
+		<header>
+			Formulir RL 3.12 Rekapitulasi Kegiatan Pelayanan Pembedahan
+			<button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+		</header>
+		<div class="padding-10 form-bg">
+            <fieldset class="egt">
+				<div>
+					<label>Bulan</label>
+					<select name="month" id="">
+						<option value=""></option>
+						{CB_MONTH}
+					</select>
+				</div>
+			</fieldset>
+			<fieldset class="egt">
+				<div>
+					<label>TAHUN</label>
+					<select name="year" id="">
+						{CB_YEAR}
+					</select>
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input type="submit" class="btn btn-default" name="xls"  value="Export to Excel">
+			</div>
+		  	<input type="submit" class="btn btn-primary" name="Submit"  value="CARI">
+		</footer>
+	</form>
+
+	<table width="100%" class="typ1 strp table table-border" id="table-rl-rekap-kegiatan-pelayanan-pembedahan">
+		<thead>
+			<tr class="bg-color-bluelight">
+				<th>No</th>
+				<th>Spesialisasi</th>
+                <th>Khusus</th>
+                <th>Besar</th>
+                <th>Sedang</th>
+                <th>Kecil</th>
+                <th>Total</th>
+			</tr>
+		</thead>
+	    <tbody>
+			<!-- BEGIN DYNAMIC BLOCK: row -->
+			<tr>
+				<td>{VNO}</td>
+				<td>{VNAME}</td>
+				<td>{VKHUSUS}</td>
+				<td>{VBESAR}</td>
+				<td>{VSEDANG}</td>
+				<td>{VKECIL}</td>
+				<td class="bg-color-bluelight">{VSUB_TOTAL}</td>
+			</tr>
+			<!-- END DYNAMIC BLOCK: row -->
+			<tr class="bg-color-bluelight">
+				<th>99</th>
+				<th>TOTAL</th>
+				<th>{VTOTAL_KHUSUS}</th>
+                <th>{VTOTAL_BESAR}</th>
+                <th>{VTOTAL_SEDANG}</th>
+                <th>{VTOTAL_KECIL}</th>
+                <th>{VTOTAL_ALL}</th>
+		  	</tr>
+	    </tbody>
+	</table>
+
+</div>
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(50% - 5rem);">
+	<div>
+	<table class="typ1 strp table table-border">
+		<tr>
+			<td class="label" colspan="2"><b>Aturan Pengisian Formulir RL 3.12 Rekapitulasi Kegiatan Pelayanan Pembedahan sebagai berikut:</b></td>
+		</tr>
+		<tr>
+			<td width="2%">1.</td>
+			<td>Data yang ditampilkan (tindakan) harus terlebih dahulu dimapping di Rekam Medis > Setup > Setup Mapping Laporan RL 6.3 > RL 3.12 Rekapitulasi Kegiatan Pelayanan Pembedahan.</td>
+		</tr>
+		<tr>
+			<td>2.</td>
+			<td>Data yang ditampilkan (tipe operasi) harus terlebih dahulu dimapping di Rekam Medis > Setup > Setup Mapping Laporan RL 6.3 > RL 3.12 Rekapitulasi Kegiatan Pelayanan Pembedahan (Tipe Operasi).</td>
+		</tr>
+		<tr>
+			<td>3.</td>
+			<td>Data yang masuk hanya yang sudah di APPROVE tindakan nya.</td>
+		</tr>
+	</table>
+	</div>
+</dialog>
+<!-- end rl_rekap_kegiatan_pelayanan_pembedahan  -->

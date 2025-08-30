@@ -155,8 +155,8 @@
 			    <th style="width: 5%;">{KELAS}</th>
 			    <th style="width: 10%;">{TINDAKAN}</th>
 			    <th style="width: 1%;{DISP_REKAP2}">QTY</th>
-			    <th style="width: 5%;">{TARIFDR}</th>
-			    <th style="width: 5%;">Gross</th>
+					<th style="width: 5%;">Tarif</th>
+			    <th style="width: 5%;">Fee Dibayar</th>
 	  		</tr>
 		</thead>
 		<tbody>
@@ -176,8 +176,8 @@
     			<td align="center">{VKELAS}</td>
     			<td>{VTINDAKAN}</td>
     			<td style="{DISP_REKAP2}">{VQTY}</td>
+					<td align="right">{VGROSS}</td>
     			<td align="right">{VJUMLAH}</td>
-    			<td align="right">{VGROSS}</td>
   			</tr>
   			<!-- END DYNAMIC BLOCK: row2 -->
 			<!-- BEGIN DYNAMIC BLOCK: row -->
@@ -198,15 +198,15 @@
     			<td align="center">{VKELAS}</td>
     			<td>{VTINDAKAN}</td>
     			<td style="{DISP_REKAP2}">{VQTY}</td>
+					<td align="right">{VGROSS}</td>
     			<td align="right">{VJUMLAH}</td>
-    			<td align="right">{VGROSS}</td>
   			</tr>
   			<!-- END DYNAMIC BLOCK: row -->
 				{SUBTOT_LAST}
 			<tr style="border-top: 1px solid #CCC;">
     			<td colspan="7" align="right"><b>{SUBTOTAL}&nbsp;&nbsp;(A) :</b></td>
-    			<td align="right"><b> {VSUB_TOTAL_AP}</b></td>
     			<td align="right"><b> {VSUB_TOTAL_GROSS}</b></td>
+    			<td align="right"><b> {VSUB_TOTAL_AP}</b></td>
   			</tr>
   			<!-- BEGIN DYNAMIC BLOCK: row_addlessap -->
   			<tr>
@@ -240,8 +240,8 @@
           <thead>
             <tr>
               <th width="50%">Rekapitulasi Jasmed Dokter</th>
-              <th colspan="2">Bruto</th>
-							<th>Netto</th>
+              <th colspan="2">Tarif</th>
+							<th>Fee Dibayar</th>
             </tr>
             <tr>
               <td>Jumlah Rawat Jalan Umum</td>
@@ -366,7 +366,7 @@
 				<td width="50%" align="center"><strong>Mengetahui</strong></td>
 			</tr>
 			<tr>
-				<td align="center" style="padding-top: 2cm;"><strong><u>( {USER} )</u></strong></td>
+				<td align="center" style="padding-top: 2cm;"><strong><u>( Eka Susilawati )</u></strong></td>
 				<td align="center" style="padding-top: 2cm;"><strong><u>( {MANAGER} )</u></strong></td>
 			</tr>
 			<tr>

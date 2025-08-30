@@ -1,0 +1,344 @@
+<!-- START render_plasma_internal.html -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+
+<style type="text/css">
+  table.dataTable thead th, table.dataTable tfoot th {
+    font-weight : normal;
+  }
+  
+  #table_target_wrapper .dt-buttons {
+    float:right;
+  }
+  
+  #table_target_wrapper .dataTables_filter {
+    color : #15428B;
+    float : left;
+    font : .9em Arial, Helvetica, sans-serif;
+    text-align : left;
+    text-shadow: 1px 1px 0 #ccc;
+    margin: 0px;
+    padding: 8px;
+  }
+  
+  #table_target_wrapper .dataTables_filter input {
+    padding: 4px;
+    width : 600px;
+  }
+ 
+  #table_target_wrapper .dataTables_length{
+    color : #15428B;
+    font: .9em Arial, Helvetica, sans-serif;
+    text-shadow: 1px 1px 0 #ccc;
+  }
+  #table_target_wrapper .dataTables_length select {
+    font: .8em Arial, Helvetica, sans-serif;
+  }
+	#table_target_info {
+		padding: 8px;
+	}
+</style>
+
+<link rel="stylesheet" type="text/css" href="templates/v5/css/sweetalert2.min.css">
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+<script src="templates/v5/js/lodash.min.js"></script>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    /* dom option : 
+      l - length changing input control
+      f - filtering input
+      t - The table!
+      i - Table information summary
+      p - pagination control
+      r - processing display element
+      B - Buttons
+      R - ColReorder
+      S - Scroller
+      P - SearchPanes
+      Q - SearchBuilder
+    */
+    
+		let loket_count = parseInt('{LOKET_COUNT}');
+		let target_loket = _.range(4, 4 + loket_count);
+    let tableTarget = $('#table_target').DataTable({
+      scrollY : '57vh',
+      dom : 'Brti',
+			paging: false,
+			ordering: false,
+			buttons: {
+				dom: {
+					button: {
+						className: ''
+					}
+				},
+				buttons: [],
+			},
+			rowCallback: function (row, data) {
+				let data_arr = data[0].split('|');
+				let psacid = data_arr[0];
+				let other_data = data_arr[4];
+				try {
+					other_data = JSON.parse(other_data == '' ? null : other_data);
+					if (!other_data) $(row).addClass(`empty row-psacid-${psacid}`);
+				} catch (e){
+					console.error(e);
+				}
+			},
+      columnDefs: [
+				{
+					targets: [0],
+					visible: false,
+				},
+				{
+					targets: target_loket,
+          render: function( data, type, row, meta ) {
+						let psalid = data;
+						let data_arr = row[0].split('|');
+						let psacid = data_arr[0];
+						let upcall_time = data_arr[1];
+						let finish_time = data_arr[2];
+						let upcall_psalid = data_arr[3];
+						let html = $('<div>', { class: 'btn-container' });
+
+						let htmlUpCall = $($('#tplBtnUpCall').html());
+						htmlUpCall.attr('data-psacid', psacid);
+						htmlUpCall.attr('data-psalid', psalid);
+						if (upcall_time != '' && upcall_psalid == psalid) htmlUpCall.removeClass('btn-default').addClass('btn-success');
+						html.append(htmlUpCall);
+
+						let htmlFinish = $($('#tplBtnFinish').html());
+						htmlFinish.attr('data-psacid', psacid);
+						htmlFinish.attr('data-psalid', psalid);
+						if (finish_time != '' && upcall_psalid == psalid) htmlFinish.removeClass('btn-default').addClass('btn-success');
+						html.append(htmlFinish);
+
+						let htmlRefresh = $($('#tplBtnRefresh').html());
+						htmlRefresh.attr('data-psacid', psacid);
+						htmlRefresh.attr('data-psalid', psalid);
+						html.append(htmlRefresh);
+
+						return html[0].outerHTML;
+					},
+				},
+			],
+    });
+
+		initEventUpCall();
+
+		$('#show, #is_noorder').on('change', function () {
+			let url = new URLSearchParams(window.location.href.split('?')[1]);
+			url.set('show', $('#show').val());
+			url.set('is_noorder', $('#is_noorder').val());
+			window.location.assign('index.php?'+url.toString());
+		});
+  } );
+
+	function initEventUpCall() {
+		$('.btnUpCall, .btnFinish').off('click').on('click', loketHandler);
+		$('.btnRefresh').off('click').on('click', refreshHandler);
+	}
+
+	async function loketHandler() {
+		let thisBtn = $(this);
+		let psacid = thisBtn.data('psacid');
+		let psalid = thisBtn.data('psalid');
+		let act = thisBtn.data('act');
+
+		Swal.fire ({
+			title: thisBtn.data('original-title'),
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		let success, message;
+		try {
+			await $.ajax({
+				url: 'index.php?mod=plasma_socket_nh&cmd=act_loket_single_antrian',
+				data: { psacid, psalid, act },
+				type: 'post',
+				dataType: 'json',
+			}).done(function (res) {
+				success = res.success;
+				message = res.message;
+				if (res.success) {
+					message = `Aksi Berhasil!`;
+					let target = (act == 1) ? 'btnUpCall' : 'btnFinish';
+					$(`.${target}[data-psacid="${psacid}"`).removeClass('btn-success btn-default').addClass('btn-default');
+					thisBtn.removeClass('btn-default').addClass('btn-success');
+					let url = new URLSearchParams(window.location.href.split('?')[1]);
+					let show = url.get('show');
+					if (show == 1) $(`.row-psacid-${psacid}`).remove();
+				} else {
+					message = `Aksi Gagal!`;
+				}
+			}).fail(function (res) {
+				success = false;
+				message = res.responseText;
+			});
+		} catch (e) {
+			success = false;
+			message = message || 'Something wrong while retrieving the data!';
+		}
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message,
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 1000,
+		});
+	}
+
+	async function refreshHandler() {
+		let thisBtn = $(this);
+		let psacid = thisBtn.data('psacid');
+
+		Swal.fire ({
+			title: thisBtn.data('original-title'),
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+
+		let success, message;
+		try {
+			await $.ajax({
+				url: 'index.php?mod=plasma_socket_nh&cmd=refresh_loket_single_antrian',
+				data: { psacid },
+				type: 'post',
+				dataType: 'json',
+			}).done(function (res) {
+				success = res.success;
+				message = res.message;
+				if (res.success) {
+					message = `Pembaruan Berhasil!`;
+					$('.row-psacid-'+psacid).removeClass('empty');
+				} else {
+					message = res.message;
+				}
+			}).fail(function (res) {
+				success = false;
+				message = res.responseText;
+			});
+		} catch (e) {
+			debugger;
+			success = false;
+			message = message || 'Something wrong while retrieving the data!';
+		}
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message,
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 1000,
+		});
+		window.location.reload();
+	}
+</script>
+
+<style>
+	.bg-color-greenLight:nth-child(odd) {
+		background: #E0F5E1 !important;
+		color: #333333 !important;
+	}
+	.bg-color-greenLight:nth-child(even) {
+		background: #E0F5EC !important;
+		color: #333333 !important;
+	}
+	.empty.odd {
+		background: #EDEDED !important;
+		color: #000000 !important;
+	}
+	.empty.even {
+		background: #D3D3D3 !important;
+		color: #000000 !important;
+	}
+	.empty.odd:hover {
+		background: #BABABA !important;
+		color: #000000 !important;
+	}
+	.empty.even:hover {
+		background: #ADADAD !important;
+		color: #000000 !important;
+	}
+	.btn-container {
+		display: grid;
+		grid-template-columns: auto auto auto;
+		padding: 0px 20px;
+		gap: 24px;
+	}
+</style>
+
+<div class="general-container">
+	<form method="get" action="#" class="forms">
+		<header>{TITLE}</header>
+		<div class="form-bg padding-10">
+			<fieldset class="hlf">
+				<div>
+					<label>Cari</label>
+					<input type="text" class="textbox" id="search" value="" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Status Order</label>
+					{CB_IS_NOORDER}
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Tampilkan</label>
+					{CB_SHOW}
+				</div>
+			</fieldset>
+		</div>
+		<table id="table_target" width="100%" class="typ1 strp">
+			<thead>
+				<tr>
+					<th>Render Data (Do Not be Shown)</th>
+					<th width="15%">Nomor Pasien</th>
+					<th width="30%">Nama Pasien</th>
+					<th width="15%">Penjamin</th>
+					<!-- BEGIN DYNAMIC BLOCK: row_loket -->
+					<th>{loket}</th>
+					<!-- END DYNAMIC BLOCK: row_loket -->
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr style="text-align: center;">
+					<td>{render_data}</td>
+					<td>{single_antrian}</td>
+					<td>{nama_pasien}</td>
+					<td>{penjamin}</td>
+					{td_function}
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+		</table>
+	</form>
+</div>
+
+<template id="tplBtnUpCall">
+  <a class="btn btn-default btn-xs btnUpCall" rel="tooltip" data-placement="bottom" data-original-title="Memanggil" data-act="1" title="Panggil">
+    <i class="fa fa-bullhorn"></i>
+  </a>
+</template>
+
+<template id="tplBtnFinish">
+  <a class="btn btn-default btn-xs btnFinish" rel="tooltip" data-placement="bottom" data-original-title="Menyelesaikan" data-act="2" title="Selesai">
+    <i class="fa fa-check"></i>
+  </a>
+</template>
+
+<template id="tplBtnRefresh">
+  <a class="btn btn-default btn-xs btnRefresh" rel="tooltip" data-placement="bottom" data-original-title="Memperbarui" data-act="2" title="Perbarui">
+    <i class="fa fa-sync"></i>
+  </a>
+</template>
+<!-- END render_plasma_internal.html -->

@@ -125,13 +125,19 @@
                 <th width='10px'>No.</th>
                 <!--th>{{No Registrasi}}</th-->
                 <th width="75px">{{Tanggal Perjanjian}}</th>
-                <th width="300px">{{Pasien}}</a></th>
+		<th>Tgl Order Awal</th>
+		<th>NIK</th>
+		<th width="300px">{{Pasien}}</a></th>
 								<th width="100px">{{No.Reg Asal}}</th>
                 <th width="54px">{{No HP}}</th>
                 <!--<th width="24px">Umur</th>-->
                 <th width="70px">{{Sex}}</th>
-                <th>{{Notes}}</th>
+                <th>Catatan</th>
+		<th>Clinical Notes</th>
+		<th>Clinical Diagnosis</th>
                 <th>Parameter</th>
+		<th>Penjamin</th>
+		<th>Nama Dokter</th>
                 <th>{{USER INPUT}}</th>
                 <th width="54px" {VDISP_KASIR}>{{Fungsi}}</th>
             </tr>
@@ -142,13 +148,19 @@
                 <td align="center">{VNO}</td>
                 <!--td align="center">{VNOREG}</td-->
                 <td align="center">{VTGL_JANJI}</td>
-                <td>{VLINK}</td>
+		<td align="center">{VTGLORDERAWAL}</td>
+		<td>{VNIK}</td>
+		<td>{VLINK}</td>
 								<td>{VNOREG_PASIEN}</td>
                 <td align="center">{VNOHP}</td>
                 <!--<td align="center">{VUMUR}</td>-->
                 <td align="center">{VSEX}</td>
                 <td>{VDIAGNOSA}</td>
+		<td>{VNOTESAWAL}</td>
+		<td>{VNOTESDIAGAWAL}</td>
                 <td>{VPARAM}</td>
+		<td>{VPENJAMIN}</td>
+		<td>{VDOKTER_NAMA}</td>
                 <td align="center">{VUSER}</td>
                 <td align="center" {VDISP_KASIR}>{VFUNGSI}</td>
             </tr>

@@ -66,7 +66,6 @@
       $cbstat = $rs_status->getMenu2('stat',$this->get_var('stat',-1),false,false,0,'style="margin-right:10px;" class="form-control input-sm" id="stat"');
 
       $cfg_call_patient = $base->dbGetOne("SELECT  data FROM configs_rs WHERE confname = 'call_plasma_from'"); //1=NURSE 2=DOCTOR
-      $ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
 
       $weekday = date('w');
 			if (strpos($_SERVER['REQUEST_URI'], 'migrasi') !== false) $weekday .= " AND 1=2";
@@ -104,6 +103,9 @@
       $tab .= '</ul>';
       $tab .= '</div>';
 
+			$local_addr = explode(' ', exec('hostname -I'))[0];
+			$ipnodejs = $local_addr === $_SERVER['SERVER_ADDR'] ? 'ip_nodejs' : 'tunneling_ip_nodejs';
+			$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = '{$ipnodejs}'");
       $tpl->assign(array(
         'RELPATH'   => $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'],
         'randomId'  => uniqid('', true),
@@ -358,7 +360,7 @@
     {
 //      if($this->S['userdata']->pid==1)$base->db->debug = true;
       $doctor_id = $this->S['userdata']->pid;
-      if ($this->S['userdata']->pid == 1) $doctor_id = -11;
+      if ($this->S['userdata']->pid == 1) $doctor_id = -54;
       $now_lama = date('d-m-Y');
       $now = ($this->get_var('tanggal') != '')?date('d-m-Y',strtotime($this->get_var('tanggal'))):date('d-m-Y');
       $kondisi = $now_lama < $now;
@@ -434,6 +436,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 							FROM regpatient_insurance fa, insurance_firm fb WHERE fa.regpid = a.regpid AND fa.ifirm_id = fb.ifirm_id), '')
 					ELSE ''
 				END) AS guarantor
+				, a.single_antrian
               FROM regpatient a
                   INNER JOIN person b ON b.pid = a.pid
                   LEFT JOIN doctor_schedule c ON c.dsid = a.dsid
@@ -461,6 +464,7 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
 				, c.start_hour, c.start_minute, c.end_hour, c.end_minute, c.is_vip, 'f' AS is_prioritas
 				, a.tgl_janji AS reg_date
 				, f.ifirm_name AS guarantor
+				, NULL AS single_antrian
               FROM perjanjian a
 							LEFT JOIN person b ON b.pid = a.pid
 							LEFT JOIN doctor_schedule c on c.dsid = a.dsid
@@ -498,8 +502,10 @@ SELECT a.peid as sid, 'f' as is_appoinment, TO_CHAR(a.tgl_janji, 'HH24:MI') as j
         $data[] = array(
           $rs->fields['num'],
           $rs->fields['urutan'],
+          $rs->fields['single_antrian'],
           $no++,
-          date('d-m-Y H:i', strtotime($rs->fields['reg_date'])),
+	  // date('d-m-Y H:i', strtotime($rs->fields['reg_date'])),
+	  ($rs->fields['is_appoinment'] == 't' ? '' : date('Y-m-d H:i', strtotime($rs->fields['reg_date']))),
           $rs->fields['no_rm'],
           $rs->fields['nama']. $is_waiting_list,
           $rs->fields['sex'] .', '. $rs->fields['umur'],

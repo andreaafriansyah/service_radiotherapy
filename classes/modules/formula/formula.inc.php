@@ -233,6 +233,7 @@ class formula extends Modules
 		*/
 
 		if($tipe == 'rad') $addSqltipe = ' AND b.did = 16';
+		if($tipe == 'rdt') $addSqltipe = ' AND (b.did = 189 OR b.did = 16)';
 		if($this->S['userdata']->is_admin != 't'){
 			$addSqltipe .= " AND a.pid = ".$this->S['userdata']->pid;
 		}
@@ -256,6 +257,7 @@ class formula extends Modules
 		$judul = $base->getLang('Template Formularium Obat');
 		if ($tipe == 'lab') $judul = $base->getLang('Template Laboratorium');
 		if ($tipe == 'rad') $judul = $base->getLang('Template Radiologi');
+		if($tipe == 'rdt') $judul = $base->getLang('Template Radioterapi');
 		if ($tipe == '') $judul = $base->getLang('Template Resep Manual');
 
 		$tpl->assign(array(
@@ -277,7 +279,7 @@ class formula extends Modules
 			'Simpan'			=> $base->getLang('Simpan'),
 			'Batal'				=> $base->getLang('Batal'),
 			'Dokter'			=> $base->getLang('Dokter'),
-			'VRAD'				=> $tipe == 'rad' ? '' : 'style="display: none;"',
+			'VRAD'				=> $tipe == 'rad' || $tipe == 'rdt' ? '' : 'style="display: none;"',
 			'VMOD'          => ($tipe) == ''?'formula_resep_manual':'formula_obat',
 		));
 
@@ -309,6 +311,11 @@ class formula extends Modules
 			$mod = 'formula_obat';
 			$data['is_rad'] = 't';
 		}
+		if ($tipe == 'rdt')
+		{
+			$mod = 'formula_obat';
+			$data['is_rdt'] = 't';
+		}
 
 		if ($tipe == '')
 		{
@@ -328,6 +335,17 @@ class formula extends Modules
 			foreach ($arr_rsid as $k => $rsid)
 			{
 				$sql = "INSERT INTO formula_obat_d (fobid, rsid, create_id, modify_id)
+						VALUES (CURRVAL('formula_obat_fobid_seq'), $rsid, $userid, $userid)";
+				$ok = $base->dbQuery($sql);
+			}
+		}
+		if($ok && $tipe == 'rdt')
+		{
+			$arr_rsid = $this->get_var('rsid');
+
+			foreach ($arr_rsid as $k => $rsid)
+			{
+				$sql = "INSERT INTO formula_obat_d (fobid, rtsid, create_id, modify_id)
 						VALUES (CURRVAL('formula_obat_fobid_seq'), $rsid, $userid, $userid)";
 				$ok = $base->dbQuery($sql);
 			}
@@ -352,7 +370,7 @@ class formula extends Modules
 
 	function sub_formula_list($base)
 	{
-	//	if($this->S['userdata']->pid==1)$base->db->debug=true;
+		if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$tpl = $base->_get_tpl('formula_list.html');
 		$tipe= $this->get_var('tipe','');
 		$tpl->defineDynamicBlock('row');
@@ -362,8 +380,15 @@ class formula extends Modules
 
 		$tipe=$this->get_var('tipe','');
 
-		$sql_jenis = "SELECT jenis_periksa,rsid from radiologi_setup where is_active = 't'";
-		$rj = $base->dbQuery($sql_jenis);
+		if($tipe == 'rdt')
+		{
+			$sql_jenis = "SELECT jenis_periksa, rtsid as rsid from radio_therapy_setup where is_active = 't'";
+			$rj = $base->dbQuery($sql_jenis);
+		} else {
+			$sql_jenis = "SELECT jenis_periksa, rsid from radiologi_setup where is_active = 't'";
+			$rj = $base->dbQuery($sql_jenis);
+		}
+
 		$combo_jenis = $rj->getMenu2('jenis_rsid',$this->get_var('jenis_rsid'),true,false,0,' class="textboxt"');
 
 		$tpl->assign(array(
@@ -403,9 +428,14 @@ class formula extends Modules
 		$judul = $base->getLang('Template Resep Manual');
 		if($tipe=='lab') $judul = $base->getLang('Template Laboratorium');
 		if($tipe=='rad') $judul = $base->getLang('Template Radiologi');
+		if($tipe=='rdt') $judul = $base->getLang('Template Radioterapi');
 		if($this->get_var('jenis_rsid') != '')
     	{
-			$add_jenis.="AND (SELECT count(b.fobdid) from formula_obat_d b where b.fobid=a.fobid and b.rsid=".$this->get_var('jenis_rsid').") > 0";
+			if($tipe=='rdt')
+				$add_jenis = " AND (SELECT count(b.rtsid) from formula_obat_d b where b.fobid=a.fobid and b.rtsid=".$this->get_var('jenis_rsid').") > 0";
+			else
+				$add_jenis = " AND (SELECT count(b.rsid) from formula_obat_d b where b.fobid=a.fobid and b.rsid=".$this->get_var('jenis_rsid').") > 0";
+			
 		}
 
 		$add_sql="";
@@ -413,6 +443,8 @@ class formula extends Modules
 			$add_sql.=" AND a.is_rad='t'";
 		if($tipe=='lab')
 			$add_sql.= " AND a.is_lab='t'";
+		if($tipe=='rdt')
+			$add_sql.= " AND a.is_rdt='t'";
 		if($tipe==''){
 			$add_sql.= " AND a.is_farmasi='t'";
 			$add_sql.= ($this->S['userdata']->is_admin == 't') ? '' : " AND a.doc_id = ".$this->S['userdata']->pid;
@@ -437,11 +469,23 @@ class formula extends Modules
 		}
 		while(!$rs->EOF)
 		{
-			$sql_periksa = "SELECT b.jenis_periksa
-        			FROM formula_obat_d a
-        			INNER JOIN radiologi_setup b ON b.rsid = a.rsid
-        			WHERE a.fobid = ".$rs->fields['fobid']."
-        			ORDER BY a.fobdid";
+			
+			if($tipe == 'rdt')
+			{
+				$sql_periksa = "SELECT b.jenis_periksa
+					FROM formula_obat_d a
+					INNER JOIN radio_therapy_setup b ON b.rtsid = a.rtsid
+					WHERE a.fobid = ".$rs->fields['fobid']."
+					ORDER BY a.fobdid";
+			}
+			else
+			{
+				$sql_periksa = "SELECT b.jenis_periksa
+					FROM formula_obat_d a
+					INNER JOIN radiologi_setup b ON b.rsid = a.rsid
+					WHERE a.fobid = ".$rs->fields['fobid']."
+					ORDER BY a.fobdid";
+			}
         	$rs_periksa = $base->dbQuery($sql_periksa);
         	$jenis_periksa = '';
         	while (!$rs_periksa->EOF) {
@@ -461,7 +505,7 @@ class formula extends Modules
 				'DOC_ID'	=> $rs->fields['doc_id'],
 				'VDISDOK'	=> ($this->S['userdata']->is_admin == 't') ? '' : ($this->S['userdata']->pid == $rs->fields['doc_id'] ? '' : 'none'),
 				'VJENIS_PERIKSA'	=> $jenis_periksa,
-				'DISP_TIPE' => $tipe=='rad' ? '' : 'none',
+				'DISP_TIPE' => ($tipe=='rad' || $tipe == 'rdt') ? '' : 'none',
 				'SID'		=> MYSID,
 			));
 
@@ -479,7 +523,7 @@ class formula extends Modules
 			'Hapus'=>$base->getlang('Hapus'),
 			'Dokter'=>$base->getlang('Dokter'),
 			'Hapus formula'=> 'Delete Formula',
-			'DISP_TIPE' => $tipe=='rad' ? '' : 'none',
+			'DISP_TIPE' => ($tipe=='rad' || $tipe == 'rdt') ? '' : 'none',
 			'VMOD'          => (empty($tipe))?'formula_resep_manual':'formula_obat',
 		));
 		$this->tpl = $tpl;
@@ -1198,6 +1242,27 @@ class formula extends Modules
 		while (!$rs->EOF)
 		{
 			echo $rs->fields['jenis_periksa'].'|'.$rs->fields['rsid'].'|'.$rs->fields['rad_group_name']."\n";
+
+			$rs->MoveNext();
+		}
+
+		die();
+  	} /*}}}*/
+
+	function sub_searchRDT ($base) /*{{{*/
+	{
+		$q = $this->get_var('q');
+
+		$sql = "SELECT rtsid, jenis_periksa, rad_group_name
+				FROM radio_therapy_setup a
+				INNER JOIN radio_therapy_group b ON b.rtgrid = a.rtgrid
+				WHERE b.is_aktif = 't' AND a.is_active = 't' AND LOWER(jenis_periksa) LIKE LOWER('%$q%')
+				ORDER BY LOWER(rad_group_name), LOWER(jenis_periksa)";
+		$rs = $base->dbQuery($sql);
+
+		while (!$rs->EOF)
+		{
+			echo $rs->fields['jenis_periksa'].'|'.$rs->fields['rtsid'].'|'.$rs->fields['rad_group_name']."\n";
 
 			$rs->MoveNext();
 		}

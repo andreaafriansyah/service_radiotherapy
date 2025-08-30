@@ -890,7 +890,7 @@ class farmasi_purchasing extends modules
   {
       $tpl = $base->_get_tpl('farmasi_purchasing_new_rev.html');
       $tpl->defineDynamicBlock('row');
-      // if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+       if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
       $is_log     = $this->get_var('is_log');
       $from       = $this->get_var('from');
       $act        = $this->get_var('act');
@@ -3632,7 +3632,7 @@ class farmasi_purchasing extends modules
     $list_detail = $this->get_var('list_detail','f');  //tampilan detail / rekap
 	
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_po.html');
-    // if($this->S['userdata']->pid==1)$base->db->debug =true;
+     if($this->S['userdata']->pid==1)$base->db->debug =true;
     if ($this->get_var('xls') == 'yes')
     {
       $tpl->defineDynamicBlock(array('row','search'));
@@ -4133,7 +4133,7 @@ class farmasi_purchasing extends modules
   
   function sub_pesanPO($base)/*{{{*/
   {
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	//	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $tpl = $base->_get_tpl('farmasi_purchasing_po_add_new.html');
 	$tpl->defineDynamicBlock('row');
     //$base->db->debug = true;
@@ -6288,7 +6288,7 @@ class farmasi_purchasing extends modules
   # OUTSTANDING PO START
   function sub_list_outstanding_po($base)/*{{{*/
   {
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
   	$tpl = $base->_get_tpl('farmasi_purchasing_list_outstanding_po.html');
     
     //XLS ATAU HTML ?
@@ -7023,7 +7023,7 @@ class farmasi_purchasing extends modules
       $gabung     = $this->get_var('gabung', 'f'); 
 	  //if($_SESSION['userdata']->pid=='1')$base->db->debug=true;
       $tpl->assign(array(
-			'DISP_FROM'	=> $this->get_var('from') == 'convert' ? 'display: none' : '',
+			'DISP_FROM'	=> $this->get_var('from') == 'convert' ? 'display: none !important' : '',
 		'VSID'		=> MYSID,
             'Kode PO'           => $base->getLang('Kode PO'),
             'Tanggal PO'        => $base->getLang('Tanggal PO'),
@@ -8438,8 +8438,6 @@ class farmasi_purchasing extends modules
 
 	function sub_po_jasa_spk($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid==1)$base->db->debug = true;
-
     $tpl = $base->_get_tpl('list_po_jasa_spk.html');
 
     $is_excel = $this->get_var('is_excel');
@@ -8497,11 +8495,35 @@ class farmasi_purchasing extends modules
     $addSQL .= " AND b.is_log = '$is_log'";
     if ($is_log == 'f') $addSQL .= " AND b.is_inpatient = '$is_inpatient'";
 		
-    $sql = "SELECT b.sjsid, b.kode_po, b.date_po, a.nama_item, a.qty, 
-								a.total_curr, b.keterangan, b.user_request, b.is_closed, c.nama_supp
-            FROM spgb_jasa_spk_d a, spgb_jasa_spk b, mst_supplier c
-            WHERE b.kode_supp=c.kode_supp AND b.sjsid=a.sjsid 
-								AND DATE(b.date_po) BETWEEN DATE('$tgl1') AND DATE('$tgl2') $addSQL
+    $sql = "SELECT 
+                b.sjsid, 
+                b.kode_po, 
+                b.date_po, 
+                a.nama_item, 
+                a.qty, 
+                a.total_curr, 
+                b.keterangan, 
+                b.user_request, 
+                b.is_closed, 
+                c.nama_supp,
+                f.status,
+                COALESCE(f.level,0) as level,
+                f.status_changed_by,
+                b.grand_total_curr
+            FROM spgb_jasa_spk_d a
+            JOIN spgb_jasa_spk b ON b.sjsid = a.sjsid
+            JOIN mst_supplier c ON b.kode_supp = c.kode_supp
+            LEFT JOIN (
+                SELECT DISTINCT ON (sjsid)
+                    aa.sjsid,
+                    aa.status, 
+                    aa.level, 
+                    COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI') AS status_changed_by
+                FROM approval_spk aa
+                LEFT JOIN person bb ON aa.status_changed_by = bb.pid
+                ORDER BY aa.sjsid, aa.level DESC
+            ) f ON b.sjsid = f.sjsid
+            WHERE DATE(b.date_po) BETWEEN DATE('$tgl1') AND DATE('$tgl2') $addSQL
             ORDER BY DATE(b.date_po) DESC, b.kode_po DESC, a.nama_item";
 						
 		// $this->myprint_r($sql);
@@ -8529,12 +8551,32 @@ class farmasi_purchasing extends modules
 
     if ($rs->EOF) $tpl->assign('row', '<tr><td colspan="9" align="center">Data Tidak Ditemukan</td></tr>');
 
+    $mst_label_approval = array(
+      1 => 'Purchasing Unit',
+      2 => 'Kadiv Keuangan',
+      3 => 'Purchasing Corporate Ast. Manager',
+      4 => 'Purchasing Corporate Manager',
+    );
+
+     $date_spk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='approval_spk_date'");
+
     $nopo = "";
     $no = $this->get_var('no', 0);
+    $is_final = false;
     $det = 0;
     $real_no = $no;
     while (!$rs->EOF) {
       $fungsi = "";
+      
+      $approve_label = $mst_label_approval[$rs->fields['level']];
+      $approval_txt = (!empty($rs->fields['status']))
+              ? '<div class="approved">[Approve '.$approve_label.']</div>'.$rs->fields['status_changed_by']
+              : 'unapproved';
+
+      if ($rs->fields['status'] == 2) {
+        $approval_txt = '<div class="rejected">[Reject '.$approve_label.']</div>'.$rs->fields['reject_name'].'<br>'.date('d-m-Y H:i', strtotime($rs->fields['reject_time']));
+      }
+
       //cek pengakuan SPK
       $cek_ap = $base->dbGetOne("SELECT gltid FROM gl_trans WHERE reff_name = '".$rs->fields['kode_po']."'");
       if ($cek_ap) {
@@ -8555,8 +8597,25 @@ class farmasi_purchasing extends modules
         $fungsi .= $hapus_spk;
       }
 
-      $fungsi .= '<a onclick="popFullScreen(this.href); return false;" href="cetak.php?mod=farmasi_purchasing_nh&cmd=print_po_jasa_spk&sjsid='.$rs->fields['sjsid'].'&is_inpatient='.$is_inpatient.'&is_log='.$is_log.'&'.MYSID.'">
-                  <img width="18" border="0" height="18" align="absmiddle" alt="detail" src="images/icon/tb_print.png" title="Print Detail" /></a>';
+      	$date_po = strtotime($rs->fields['date_po']);         // format: '2025-07-23 00:00:00'
+  	$date_spk = strtotime(str_replace('/', '-', $date_spk)); // pastikan pakai '-' bukan '/'
+
+      if($date_po >= $date_spk){  
+      	if(($rs->fields['grand_total_curr'] > 0 && $rs->fields['grand_total_curr'] <= 4999999) && $rs->fields['level'] == 2 && $rs->fields['status'] == 1){
+        	$is_final = true;
+      	}else if(($rs->fields['grand_total_curr'] > 5000000 && $rs->fields['grand_total_curr'] <= 14999999) && $rs->fields['level'] == 3 && $rs->fields['status'] == 1){
+        	$is_final = true;
+      	}else if(($rs->fields['grand_total_curr'] >= 15000000) && $rs->fields['level'] == 4 && $rs->fields['status'] == 1){
+       		$is_final = true;
+      	}
+      }else{
+	 $is_final = true;
+      }
+
+      if($is_final == true){
+        $fungsi .= '<a onclick="popFullScreen(this.href); return false;" href="cetak.php?mod=farmasi_purchasing_nh&cmd=print_po_jasa_spk&sjsid='.$rs->fields['sjsid'].'&is_inpatient='.$is_inpatient.'&is_log='.$is_log.'&'.MYSID.'">
+        <img width="18" border="0" height="18" align="absmiddle" alt="detail" src="images/icon/tb_print.png" title="Print Detail" /></a>';
+      }
 
       if ($nopo != $rs->fields['kode_po']) {
         $no++;
@@ -8587,9 +8646,10 @@ class farmasi_purchasing extends modules
 				'VNAMASUPP'   => $nama_supp,
         'VITEM'   => $rs->fields['nama_item'],
         'VQTY'    => $rs->fields['qty'],
-        'VTOTAL'  => $this->format_money($base, $rs->fields['total_curr']),
+        'VTOTAL'  => ($is_excel == 'yes') ? round($rs->fields['total_curr']) : $this->format_money($base, $rs->fields['total_curr']),
         'VDESC'   => $desc,
         'VUSER'   => $user,
+        'VAPP_TXT' => $approval_txt,
         'VFUNGSI' => $act,
       ));
 
@@ -8606,7 +8666,7 @@ class farmasi_purchasing extends modules
       'SAMPAI'  => $base->getLang('Sampai'),
       'VTGL2'   => $tgl2,
       'NAMASUPP'  => $base->getLang('Nama Suplier'),
-      'KODEPO'  => $base->getLang('Kode PO'),
+      'KODEPO'  => $base->getLang('Kode SPK'),
       'VKODEPO' => $kodepo,
       'VKET' => $keterangan,
       'VURAIAN' => $uraian,
@@ -8614,7 +8674,7 @@ class farmasi_purchasing extends modules
       'CARI'    => $base->getLang('Cari'),
       'XLS'     => $base->getLang('Ekspor Ke Excel'),
       'NEW'     => $base->getLang('Baru'),
-      'DATEPO'  => $base->getLang('Tanggal PO'),
+      'DATEPO'  => $base->getLang('Tanggal SPK'),
       'ITEM'    => $base->getLang('Uraian Pekerjaan'),
       'QTY'     => $base->getLang('QTY'),
       'TOTAL'   => $base->getLang('Total'),
@@ -8664,7 +8724,7 @@ class farmasi_purchasing extends modules
 
   function sub_add_po_jasa_spk($base)/*{{{*/
   {
-    #if($_SESSION['userdata']->pid==1)$base->db->debug = true;
+   // if($_SESSION['userdata']->pid==1)$base->db->debug = true;
 
     $tpl = $base->_get_tpl('add_po_jasa_spk.html');
 
@@ -8678,6 +8738,7 @@ class farmasi_purchasing extends modules
     $is_log = $this->get_var('is_log');
     $is_inpatient = $this->get_var('is_inpatient');
     $user = $base->dbGetOne("SELECT name_real FROM person WHERE pid=".$_SESSION['userdata']->pid);
+    $is_approve = '';
 
     $subtotal = $subtotal_curr = $disc = $ppn = $ppn_rp = $gran_tot = $gran_tot_curr = 0;
     if ($sjsid != '') {
@@ -8688,6 +8749,8 @@ class farmasi_purchasing extends modules
               FROM spgb_jasa_spk_d a, spgb_jasa_spk b, gl_currency c
               WHERE b.sjsid=a.sjsid AND c.gcid=b.gcid AND b.sjsid=".$sjsid;
       $rs = $base->dbQuery($sql);
+
+      $is_approve = $base->dbGetOne("SELECT status FROM approval_spk WHERE sjsid = $sjsid ORDER BY level DESC");
 
       if ($rs->EOF){
         $tpl->assign('row', "");
@@ -8785,7 +8848,7 @@ class farmasi_purchasing extends modules
       'BACK'              => $base->getLang('Back'),
       'EDIT'              => $base->getLang('Update PO'),
       'VDISP'             => ($sjsid!='') ? "none" : "",
-      'VDISP2'            => ($sjsid!='') ? "" : "none",
+      'VDISP2'            => ($sjsid!='' && $is_approve == '') ? "" : "none",
       'VSJSID'            => $sjsid,
       'SID'               => MYSID,
       'VIS_INPATIENT'     => $is_inpatient,
@@ -9175,7 +9238,7 @@ class farmasi_purchasing extends modules
           'VDISC_RP'    => $this->format_money($base, $rs->fields['disc_rp'], false, 2),
           'VSUB_TOTAL'  => $this->format_money($base, $rs->fields['total_item'], false, 2),
           'VTAX_TYPE'   => $rs->fields['tax_type'],
-          'VTAX_RP'     => $this->format_money($base, $rs->fields['tax_rp_curr'], false, 2),
+          'VTAX_RP'     => $this->format_money($base, round($rs->fields['tax_rp_curr'], 0), false, 2), 
         ));
 
         $tpl->parseConcatDynamic('row');
@@ -9262,7 +9325,7 @@ class farmasi_purchasing extends modules
 
     $tax_type = $this->get_var('tax_type');
 
-    $sql = "SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' WHEN a.setup_name='coa_pph23' THEN 'PPh 23' WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4' END) AS name, a.setup_value
+    $sql = "SELECT (CASE WHEN a.setup_name='coa_pph21' THEN 'PPh 21' WHEN a.setup_name='coa_pph23' THEN 'PPh 23' WHEN a.setup_name='coa_pasal4' THEN 'Pajak Pasal 4 (2)' END) AS name, a.setup_value
             FROM global_setup a 
             WHERE a.setup_group='accounting' AND a.setup_name IN ('coa_pph21', 'coa_pph23', 'coa_pasal4')";
     $rs = $base->dbQuery($sql);
@@ -9305,7 +9368,7 @@ class farmasi_purchasing extends modules
 		}
 		//E: use_db_mirror
 
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $dp = New DateParse;
     $tgl1 = $this->get_var('tgl1', date('d-m-Y'));
@@ -9759,12 +9822,14 @@ class farmasi_purchasing extends modules
 					$tpl->assignDynamic('row', 'row_grn', $tpl2, 'template');
 
 					$tpl2 = null;
-					//if ($last_pr !== $kode_pr || $kode_pr == '') {
-						$tpl2 = $base->_get_tpl('lead_time_grid_more.html');
 					
-						$tpl2->assign($pr['data_pr']);
-				
-					//}
+          $tpl2 = $base->_get_tpl('lead_time_grid_more.html');
+          if ($kode_pr == '') $tpl2->assign($arr_p);
+          else {
+            $tpl2->assign($pr['data_pr']);
+            
+          }
+					
 					$tpl->assignDynamic('row', 'row_more', $tpl2, 'template');
 
 					$tpl->parseConcatDynamic('row');

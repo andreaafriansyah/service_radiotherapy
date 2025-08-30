@@ -175,7 +175,7 @@ if(status=='sembuh'){
 	    // document.getElementById('radio4').checked= true;	
 		}
 
-}else if(status=='rujuk'){
+}else if(status=='rujuk' || status=='rujuk_dikembalikan'){
 
 	document.getElementById('meninggal').style.display = 'none';	
   // document.getElementById('radio2').checked= true;
@@ -207,6 +207,16 @@ if(status=='sembuh'){
 		
 		get_perujuk(vid_perujuk_luar);
     // E: RUJUK RASA PENDAFTARAN ADOPSI RS MATA YAP 02-08-2016
+
+	if (status=='rujuk_dikembalikan') {
+		$.get('?mod=patient_noheader&cmd=get_rujukan_data&regpid={REGPID}', (res) => {
+			var data = res.data
+			$('#id_luar').val(data.id_luar).trigger('change');
+			setTimeout(() => {
+				$('#id_perujuk_luar').val(data.id_perujuk_luar).trigger('change');
+			}, 750);
+		}, 'json');
+	}
 }else if(status=='pulang_paksa'){
 
 	document.getElementById('meninggal').style.display = 'none';	

@@ -1022,6 +1022,14 @@ class penata_rekening extends Keuangan
 				//echo $tot_amount;
 				
 				$type = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='perhitungan_biaya_adm'");
+				/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
+				$sql_admin = "SELECT COALESCE(b.fgid,1)
+					FROM regpatient a
+					LEFT JOIN regpatient_insurance c ON a.regpid = c.regpid
+					LEFT JOIN insurance_firm b ON COALESCE(c.ifirm_id, a.ifirm_id) = b.ifirm_id
+					WHERE a.regpid='".$regpid."'";
+				$fgid_admin  = $base->dbGetOne($sql_admin);
+				/* BIAYA ADMIN RANAP MENGACU KE PENJAMIN KE DUA 2024-12-18 */
             
 				switch($type)
 				{
@@ -1032,7 +1040,7 @@ class penata_rekening extends Keuangan
 																WHEN is_max='t' AND persentasi*{$subtotal}/100 > harga_max THEN harga_max
 																ELSE persentasi*{$subtotal}/100 END
 															FROM adm_firm_group_inap 
-															WHERE fgid={$fgid} AND 
+															WHERE fgid={$fgid_admin} AND 
 																	periode_start <= '".$periode_date."' AND is_active ='t' AND 
 																	persentasi > 0 
 															ORDER BY periode_start DESC 
@@ -1041,7 +1049,7 @@ class penata_rekening extends Keuangan
 					case 'Perkelas' :
 						$b_administrasi = $base->dbGetOne("SELECT tarif_adm 
 															  FROM adm_inap_tarif 
-															  WHERE fgid={$fgid} AND hcid={$hcid} AND 
+															  WHERE fgid={$fgid_admin} AND hcid={$hcid} AND 
 																	periode_start <= '".$periode_date."' AND is_active ='t' AND tarif_adm > 0 
 															  ORDER BY periode_start DESC 
 												  LIMIT 1");	

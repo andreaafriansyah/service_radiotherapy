@@ -2550,6 +2550,7 @@ WHERE A.did=0";
 				 	$base->getLang('Pasien Perjanjian Fisioterapi') => '?mod=janji_fisio&'. MYSID,
 				 	$base->getLang('Pasien Perjanjian Laboratorium') => '?mod=janji_lab&'. MYSID, # perj_lab
 				 	$base->getLang('Pasien Perjanjian Radiologi') => '?mod=janji_rad&'. MYSID, # perj_lab
+					$base->getLang('Pasien Perjanjian Radiotherapy') => '?mod=janji_rdt&'. MYSID, # perj_lab
 	          	)),
 				$base->getLang('Group appointments schedule') => '?mod=perjanjian_cmd&cmd=perjanjian_grouping&'. MYSID, //cv 281014
 	        )),
@@ -2580,6 +2581,7 @@ WHERE A.did=0";
 				 	$base->getLang('Pasien Perjanjian Fisioterapi') => '?mod=janji_fisio&'. MYSID,
 				 	$base->getLang('Pasien Perjanjian Laboratorium') => '?mod=janji_lab&'. MYSID, # perj_lab
 				 	$base->getLang('Pasien Perjanjian Radiologi') => '?mod=janji_rad&'. MYSID, # perj_lab
+					$base->getLang('Pasien Perjanjian Radiotherapy') => '?mod=janji_rdt&'. MYSID, # perj_lab
 	          	)),
 				$base->getLang('Group appointments schedule') => '?mod=perjanjian_cmd&cmd=perjanjian_grouping&'. MYSID, //cv 281014
 			  	//$base->getLang('Pasien Perjanjian Operasi') => '?mod=janji_operasi&'. MYSID,
@@ -2922,7 +2924,7 @@ WHERE A.did=0";
 		function sub_patient_admit_jalan($base)/*{{{*/
 		{  	
 			//$base->db->debug = true;	
-			 // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 				
 		$_SESSION['from']='';
 		$d = new DateParse();
@@ -2951,10 +2953,31 @@ WHERE A.did=0";
 			$after_cek = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'reg_praktek_dr_after' ");
 			list($hour_start,$minute_start) = split(":",$before_cek);
 			list($hour_end,$minute_end) = split(":",$after_cek);
-			$schedule = $base->dbQuery("SELECT start_hour, start_minute, end_hour, end_minute FROM doctor_schedule WHERE dsid = {$dsid} LIMIT 1");
+			//$schedule = $base->dbQuery("SELECT start_hour, start_minute, end_hour, end_minute FROM doctor_schedule WHERE dsid = {$dsid} LIMIT 1");
+
+			//ifirm_bpjs
+			if ($peid !='') {
+				$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM perjanjian WHERE peid = {$peid}");
+			}
+			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+
+		if ($ifirm_id == $ifirm_bpjs) {
+			// Ambil jam janji pasien dari perjanjian
+			$jam_janji_pasien = $base->dbGetOne("SELECT tgl_janji FROM perjanjian WHERE peid = {$peid} AND pid = {$upid} LIMIT 1");
 			loadClass('modules.person.patient.jadwal_dokter');
 			$jadwal_dokter = new jadwal_dokter($base, '_dummy');
-			$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $schedule, $hour_start, $minute_start,$hour_end,$minute_end);
+			//$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $schedule, $hour_start, $minute_start,$hour_end,$minute_end);
+			$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $jam_janji_pasien);
+			
+
+			if ($check_schedule != '') {
+				die("<script>
+						alert('Tidak dapat melanjutkan pendaftaran! {$check_schedule}');
+						location.replace('?mod=patient_select&cmd=view_detail&pid=".$upid."&".MYSID."');
+						</script>");
+			}
+		}
+			
 			/*
 			if ($check_schedule != '') {
 				die("<script>
@@ -4189,6 +4212,7 @@ WHERE A.did=0";
             $rdid = "";
             $ref_ind_per = "";
             $ref_int_dr = $this->get_var('rujuk_id', $this->get_var('rujukan_doctor_id'));
+			$diterima_kembali = null;
         }elseif($rujukan == '2'){  //dr dari luar
             $ref_dr = "Dari Luar";
             $ref_name = $this->P['nama_luar'];
@@ -4196,6 +4220,7 @@ WHERE A.did=0";
             $rdid = $this->P['id_luar'];
             $ref_ind_per = $this->P['individu_perujuk'];
             $ref_int_dr = "";
+			$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
         }elseif($rujukan == '3'){   //keinginan sendiri
             $ref_dr = "Keinginan Sendiri";
             $ref_name = "";
@@ -4203,6 +4228,7 @@ WHERE A.did=0";
             $rdid = "";
             $ref_int_dr = "";
             $ref_ind_per = "";
+			$diterima_kembali = null;
         }elseif($rujukan == '4'){   //keinginan sendiri
             $ref_dr = "Faskes BPJS";
             $ref_name = "";
@@ -4210,6 +4236,7 @@ WHERE A.did=0";
             $rdid = "";
             $ref_int_dr = "";
             $ref_ind_per = "";
+			$diterima_kembali = null;
         }
 
         if ($this->P['regpid'] != '') //edit
@@ -4317,6 +4344,7 @@ WHERE A.did=0";
         $record['referrer_name'] = $ref_name;
         $record['referrer_address'] = $ref_addr;
         $record['referrer_internal_dr'] = $ref_int_dr;
+        $record['diterima_kembali'] = $diterima_kembali;
         $record['referrer_individu_perujuk'] = $ref_ind_per;
         $record['reg_procedure'] = $this->P['pros_msk'];
         if($this->P['pros_msk'] == 'Unit darurat' || $this->P['pros_msk'] == 'Unit Rawat Jalan') $record['referral_registration'] = $this->P['rujukan_regpid'];
@@ -5063,7 +5091,7 @@ WHERE A.did=0";
 					$record['insurance_class_nr'] = $this->P['asuransi'];
 					$record['ifirm_id'] = (!empty($this->P['ifirm_id']))?(int) $this->P['ifirm_id'] : 'null';
 			$record['rpid'] = $this->get_var('rpid');
-			
+		
 			if($this->P['ifirm_id'] == $ifirm_bpjs){
 				$record['ins_pay_type'] = 1;
 			}
@@ -5167,7 +5195,7 @@ WHERE A.did=0";
                 $next_time = 0;
                 $no = 0;
 
-                while($next_time < $finish_time)
+                /*while($next_time < $finish_time)
                 {
                         $pasien = array();
                         $add_minute += $per_duration;
@@ -5181,7 +5209,7 @@ WHERE A.did=0";
                         $data_slot[] = $no."_".$jamToPrint;
 
                         $no++;
-                }
+                }*/
         }
 
         $temp_urutan = $no_urut_sequence+1;
@@ -5197,6 +5225,41 @@ WHERE A.did=0";
                                 $temp_urutan++;
                         }
                 }
+            //E: mobile_jknv2_new
+	
+        	if($rujukan == '1'){//dr dari dalam        
+            		$ref_dr = "Dalam R.S.";
+            		$ref_name = "";
+            		$ref_ind_per = "";
+            		$ref_addr = "";
+            		$rdid = NULL;
+            		$ref_int_dr = $this->get_var('rujuk_id');
+					$diterima_kembali = null;
+        	}elseif($rujukan == '2'){  //dr dari luar
+            		$ref_dr = "Dari Luar";
+            		$ref_name = $this->get_var('nama_luar');
+            		$ref_ind_per = $this->get_var('individu_perujuk');
+            		$ref_addr = $this->get_var('alm_luar');
+            		$rdid = $this->get_var('id_luar');
+            		$ref_int_dr = "";
+					$diterima_kembali = $this->get_var('diterima_kembali', 'f', 'txt');
+        	}elseif($rujukan == '3'){   //keinginan sendiri
+            		$ref_dr = "Keinginan Sendiri";
+            		$ref_name = "";
+            		$ref_ind_per = "";
+            		$ref_addr = "";
+            		$rdid = NULL;
+            		$ref_int_dr = "";
+					$diterima_kembali = null;
+        	}elseif($rujukan == '4'){   //bpjs
+            		$ref_dr = "Faskes BPJS";
+            		$ref_name = "";
+            		$ref_ind_per = "";
+            		$ref_addr = "";
+            		$rdid = NULL;
+            		$ref_int_dr = "";
+					$diterima_kembali = null;
+        	}
 
 	}*/
 
@@ -5238,6 +5301,55 @@ WHERE A.did=0";
 				$record['asal_booking']   = $asal_booking;	
 			} 
 			// end : pasien perjanjian		
+        if ($dsid != '')
+        {
+          $record['dsid'] = $dsid;
+        }
+        $record['referrer_name'] = $ref_name;
+        $record['referrer_individu_perujuk'] = $ref_ind_per;
+        $record['referrer_address'] = $ref_addr;
+        if($ref_int_dr != '') $record['referrer_internal_dr'] = $ref_int_dr;
+        $record['diterima_kembali'] = $diterima_kembali;
+        $record['reg_procedure'] = $this->P['pros_msk'];
+        $record['referrer_dr'] = $ref_dr;
+        $record['rdid'] = $rdid;        
+        $record['current_dept_nr'] = $this->get_var('ddid');
+        $record['modify_id']   = $_SESSION['userdata']->pid;
+        $record['modify_time'] = "'".$base->db->dbtimestamp(time())."'";
+        $record['referrer_diagnosis'] = $this->P['diag'];
+        $record['referrer_recom_therapy'] = $this->P['terapi'];
+        $record['referrer_notes'] = $this->P['catatan'];
+        $record['financial_class_nr'] = $this->P['pay'];
+        $record['insurance_class_nr'] = $this->P['asuransi'];
+        $record['ifirm_id'] = (!empty($this->P['ifirm_id']))?(int) $this->P['ifirm_id'] : 'null';
+		$record['rpid'] = $this->get_var('rpid');
+		
+		// promo
+		$record['plid'] = ($this->get_var('promo_plid') > 0) ? $this->get_var('promo_plid') : NULL;
+		$record['pmid'] = ($this->get_var('pmid') > 0) ? $this->get_var('pmid') : NULL;
+		// END - PROMO
+		
+		/* start : jika bukan On Call Doctor Patient */	
+		if($this->get_var('is_phone_call')!='t') /*{{{*/
+		{
+			$nd = getdate();
+			$now = mktime($nd['hours'],$nd['minutes'],$nd['seconds'],$nd['mon'],$nd['mday'],$nd['year']);
+			$wkt_periksa = explode(':',$this->get_var('waktu_periksa'));
+			// $wkt_periksa = mktime($wkt_periksa[0],$wkt_periksa[1],0,$nd['mon'],$nd['mday'],$nd['year']);						
+		}/*}}}*/ 
+		/* end : jika bukan On Call Doctor Patient */
+
+    /*
+		$lock_sql = "SELECT * FROM regpatient_sequence WHERE doc_id = $mydoctor_id AND dsid = $dsid AND is_perjanjian IN ('f','t') AND DATE(reg_date_orig) = DATE(NOW()) FOR UPDATE";
+        $base->dbQuery($lock_sql);
+    */
+
+    // s: lock
+    $lock_sql = "SELECT * FROM global_setup WHERE setup_name = 'registration_sequence' FOR UPDATE";
+    $base->dbQuery($lock_sql);
+    // e: lock
+
+   // $urutan = $base->dbGetOne("SELECT COALESCE(MAX(urutan) , 0)  FROM regpatient_sequence WHERE doc_id = ".$mydoctor_id." AND dsid = ".$dsid." AND did = ".$did." AND DATE(reg_date) = DATE(NOW())");
 
 
 			
@@ -5757,6 +5869,8 @@ WHERE A.did=0";
 
 
 
+					// ! KOMEN BIKIN LOADING 
+					/*
 	      	//TRIGGER WORKLIST
 	      	$ipnodejs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ip_nodejs'");
 	      	$url = $ipnodejs.'/pendaftaran/pasien-baru';
@@ -5774,6 +5888,7 @@ WHERE A.did=0";
 	        curl_setopt($session, CURLOPT_POSTFIELDS, $payload);
 	        $response = curl_exec($session);
 	      	//TRIGGER WORKLIST
+					*/
 
 		}
 		
@@ -5814,7 +5929,7 @@ WHERE A.did=0";
 		#$base->db->rollBackTrans();
 
 		//if($did <> 15 && $did <> 16)
-		if ($did <> 15)
+		if (!in_array($did, [15,198,147,6,129,160,185,133,134,158,205,116]))
 		{
 			// die('test tracer');
 			$chk_old_rm = $base->dbGetOne("SELECT old_rm FROM person WHERE pid = ".$this->get_var('pid'));
@@ -5954,7 +6069,7 @@ WHERE A.did=0";
 
 		$regnum = $base->dbgetone("SELECT no_reg FROM regpatient WHERE regpid={$vregpid}");
   	die('<script language="javascript">
-  			window.open(\'cetak.php?mod=print_antrian&cmd=print_antrian&regpid='.$vregpid.'\',\'antrian\', \'toolbar=no,  width=600, height=400, top=100, left=100\');
+  			window.open(\'cetak.php?mod=patient_printpopup&cmd=print_single_antrian&regpid='.$vregpid.'\',\'antrian\', \'toolbar=no,  width=600, height=400, top=100, left=100\');	
   			// window.open(\'cetak.php?mod=print_tracer&pid='.$pid.'&dari_detail=yes&regpid='.$vregpid.'\',\'print_tracer\', \'toolbar=no,  width=600, height=400, top=100, left=100\');
 				window.top.location.replace(\'index5.php#m/patient/registration_detail/?pid='.$pid.'&regpid='.$vregpid.'&regnum='.$regnum.'&'.MYSID.'\');
 			</script>');
@@ -6918,12 +7033,12 @@ WHERE A.did=0";
 		}	
 		
 		// CEK KALO ADA PAKET -> BATAL
-		$cek_paket = $base->dbgetone("SELECT MAX(ppid) FROM bill_patient_row WHERE regpid = ".$regpid);		
+		$cek_paket = $base->dbgetone("SELECT MAX(ppid) FROM bill_patient_row WHERE regpid = ".$regpid." AND coaid_mcu_sales IS NULL");		
 		// kalo ga ada cek lagi di paket pasien
 		if($cek_paket=='')
 			$cek_paket = $base->dbgetone("SELECT MAX(ppid) FROM paket_pasien WHERE regpid = ".$regpid);
 			
-		if($cek_paket != '') // kalo ada paket
+		if($cek_paket != '' && $cek_paket != 0) // kalo ada paket
 		{
 				 echo"<script language='javascript'>alert(' PROSES TIDAK BISA DILANJUTKAN \\n SUDAH ADA PAKET DIBUAT. \\n HAPUS PAKET TERLEBIH DAHULU.');</script>";
 				 echo"<script language='javascript'>window.close();</script>";	
@@ -7223,11 +7338,11 @@ WHERE A.did=0";
 			//SET KEBIJAKAN TARIF DI patient_tindakan KLO KE PENJAMIN KE '4'
 			if ($rs_info->fields['is_inpatient']=='f' AND (in_array($rs_info->fields['current_dept_nr'],$dep_rajal))) {
 				// disable trigger biar ngga ngitung lagi, saolnya udah di hitung di bill_patient_row
-				$sqlu_ptdk = "ALTER TABLE patient_tindakan DISABLE TRIGGER ALL;";
+				$sqlu_ptdk = "ALTER TABLE patient_tindakan DISABLE TRIGGER taiu_patient_tindakan;";
 				$base->dbQuery($sqlu_ptdk);
 				$sqlu_ptdk = "UPDATE patient_tindakan SET kebijakan_tarif=4 WHERE regpid=$regpid ";
 				$base->dbQuery($sqlu_ptdk);
-				$sqlu_ptdk = "ALTER TABLE patient_tindakan ENABLE TRIGGER ALL;";
+				$sqlu_ptdk = "ALTER TABLE patient_tindakan ENABLE TRIGGER taiu_patient_tindakan;";
 				$base->dbQuery($sqlu_ptdk);
 			}
 			
@@ -7717,7 +7832,7 @@ WHERE A.did=0";
 	
 	function _updatePerubahanTarifApotek ($base, $rs_info, $regpid, $ok, $merge_ifirm_id = "") /*{{{*/
 	{
-		#if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$vfirmID = $this->get_var('ifirm_id', $merge_ifirm_id);
 		$old_fgid = $rs_info->fields['fgid'];
@@ -7862,7 +7977,7 @@ WHERE A.did=0";
 			$sql = "SELECT b.kode_trans_d, b.kode_brg, b.banyak, b.kode_satuan, b.jumlah, b.tuslah, b.embalase, b.is_dijamin,a.tanggal
 					FROM transaksi a, transaksi_d b
 					LEFT JOIN bill_patient_row x ON b.kode_trans_d = x.bill_id AND x.regpid = {$regpid} AND x.bphid IN (16, 40, 29, 30)
-					WHERE b.kode_trans = a.kode_trans AND noreg = '{$regpid}' AND b.is_dijamin = 'f' AND x.bpid IS NULL
+					WHERE b.kode_trans = a.kode_trans AND noreg = '{$regpid}' /*AND b.is_dijamin = 'f'*/ AND x.bpid IS NULL
 						AND a.not_billed IS NOT TRUE AND (DATE(a.tanggal) >= '".$tglMulai."' AND DATE(a.tanggal) <= '".$tglAkhir."')";
 			$rs = $base->dbQuery($sql);
 
@@ -7887,7 +8002,7 @@ WHERE A.did=0";
 
 					 $hrgPer = $this->hargaObatPerusahaan($base, $fgid, $rs->fields['kode_brg'], $regpid, $rs->fields['tanggal']) * $pIsi;
 
-					if ($hrgPer == 0) // jika masih nol cek harga standard
+					if ($hrgPer == 0  && $rs->fields['kode_brg'] != "OBT00000" && !empty($rs->fields['kode_brg'])) // jika masih nol cek harga standard
 					{
 						//NEW TASK :: Handling error ketika edit penjamin bila ada komponen belum memiliki tarif
 					$nama_brg = $base->dbGetone("SELECT nama_brg FROM mst_barang WHERE kode_brg = '".$rs->fields['kode_brg']."' ");
@@ -8923,7 +9038,7 @@ WHERE A.did=0";
 										  x.ptiid=y.ptiid AND 
 										  y.ptiid=z.ptiid AND 
 										  z.hcid=$hcid AND 
-										  z.ttid=coalesce((SELECT coalesce(a.ttid,1) FROM person a WHERE a.pid=x.doctor_id),0) AND 
+										  z.ttid=coalesce((SELECT coalesce(a.ttid,1) FROM person a WHERE a.pid=x.doctor_id),1) AND 
 										  z.fgid=".$fgid." AND
 										  z.periode_start <= '".$periode_date."' AND 
 										  z.tarif_tdk > 0 AND 
@@ -11472,7 +11587,12 @@ WHERE A.did=0";
 			
 			case 'belum_sembuh':
 				$sel_non_normal = 'selected';
-				break;			
+				break;
+			// melarikan diri
+			case 'melarikan_diri':
+				$sel_melarikan = 'selected';
+				break;
+			// melarikan diri			
 
 			//VCLAIM 2.0
 			case 'persetujuan_dokter' :
@@ -11481,6 +11601,10 @@ WHERE A.did=0";
 
 			case 'permintaan_sendiri' :
 				$sel_permintaan_sendiri = 'selected';
+				break;
+
+			case 'rujuk_dikembalikan' :
+				$sel_dikembalikan = 'selected';
 				break;
 			
 			default:
@@ -11755,7 +11879,7 @@ WHERE A.did=0";
 
 
 				// S: RUJUK RASA PENDAFTARAN ADOPSI RS MATA YAP 02-08-2016
-				if($this->P['reg_status']=='rujuk'){
+				if($this->P['reg_status']=='rujuk' || $this->P['reg_status']=='rujuk_dikembalikan'){
 					$cekplid = $this->get_var('plid');
 					$nama_luar = $this->get_var('nama_luar');
 					$telp_luar = $this->get_var('telp_luar');
@@ -12059,6 +12183,8 @@ WHERE A.did=0";
 				<option value="persetujuan_dokter" '.$sel_persetujuan_dokter.'>'.$base->getlang('Atas Persetujuan Dokter').'</option>
 				<option value="permintaan_sendiri" '.$sel_permintaan_sendiri.'>'.$base->getlang('Atas Permintaan Sendiri').'</option>
 				<option value="tidak_tahu" '.$sel_tidak_tahu.'>'.$base->getlang('Tidak Tahu').'</option>
+				<option value="melarikan_diri" '.$sel_melarikan.'>'.$base->getlang('Melarikan diri').'</option>
+				<option value="rujuk_dikembalikan" '.$sel_dikembalikan.'>'.$base->getlang('Dikembalikan').'</option>
 			</select>';
 
 			//VCLAIM 2.0 >> tambah option : Atas Persetujuan Dokter
@@ -12077,6 +12203,8 @@ WHERE A.did=0";
 				<option value="permintaan_sendiri" '.$sel_permintaan_sendiri.'>'.$base->getlang('Atas Permintaan Sendiri').'</option>
 				<option value="tidak_tahu" '.$sel_tidak_tahu.'>'.$base->getlang('Tidak Tahu').'</option>
 				<option value="inpatient" '.$sel_inpatient.'>'.$base->getlang('Rawat Inap').'</option>
+				<option value="melarikan_diri" '.$sel_melarikan.'>'.$base->getlang('Melarikan diri').'</option>
+				<option value="rujuk_dikembalikan" '.$sel_dikembalikan.'>'.$base->getlang('Dikembalikan').'</option>
 			</select>';
 
 
@@ -22134,6 +22262,12 @@ WHERE A.did=0";
 		$autid = $this->get_var("autid",0);
 		$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:100%" ');
 	  
+		$mod_st = $this->get_var('mod','');
+		$pid_user = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname ='batal_keluar_regis'");
+		$sql = "select p.name_real, wu.pid, wu.login_name from web_users wu join person p on wu.pid = p.pid where wu.pid IN ($pid_user)";
+		$rs  = $base->dbQuery($sql);
+		$autid = $this->get_var("autid",0);
+		$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" class="textbox" style="width:148px" ');
 	  // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 	  
     # cek jika masih ada note pasien yg ngegantung di blok dulu cuy
@@ -22177,7 +22311,7 @@ WHERE A.did=0";
 
 		$pass = $this->get_var('pass','');
 
-		if($mod_st == 'patient_bill_status' && $act == 'btlKeluarKhusus'){
+		if($mod_st == 'patient_bill_status'){
 			if(isset($pass) && !empty($pass)){
 				$merge_note = $this->get_var('merge_note', '');
 
@@ -22467,7 +22601,7 @@ WHERE A.did=0";
 				'REGPID' => $regpid,
 				'PID' => $pid,
 				'BILL_STAT' => $this->get_var('bill_stat'),
-				'NOTE'  =>  ($mod_st == 'patient_bill_status' && $act == 'btlKeluarKhusus') ? $base->getLang('Alasan') : $base->getLang('Catatan'),
+				'NOTE'  =>  ($mod_st == 'patient_bill_status') ? $base->getLang('Alasan') : $base->getLang('Catatan'),
 				'ERRMSG'    => $errmsg,
 				'ACTION'    => '?' . $_SERVER['QUERY_STRING'].'&from='.$this->get_var('from'),  
 				'ALERTMSG'  => $alertmsg,
@@ -22475,8 +22609,8 @@ WHERE A.did=0";
 				'PASSWD'    => $base->getLang('Password'),
 				'LOGIN'     => (!empty($hotelbed)) ? $base->getLang('Pilih kamar lain') : $base->getLang('OK'),
 				'CLOSE'     => $base->getLang('Tutup'),
-				'USER_KHUSUS' => ($mod_st == 'patient_bill_status' && $act == 'btlKeluarKhusus') ? $base->getLang('Nama User') : '',
-				'KHUSUS_OTO'=> ($mod_st == 'patient_bill_status' && $act == 'btlKeluarKhusus' ) ? $vuser : '',
+				'USER_KHUSUS' => ($mod_st == 'patient_bill_status') ? $base->getLang('Nama User') : '',
+				'KHUSUS_OTO'=> ($mod_st == 'patient_bill_status') ? $vuser : '',
 				'SID'				=> MYSID,
 		));
 	}
@@ -29569,6 +29703,8 @@ function sub_person_edit_name($base)/*{{{*/
 			$is_vip = $rs_sesi->fields['is_vip'];
 		}
 
+		$didnya = $base->dbgetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
+
     	$tpl->assign(array(
     		'IS_AUTO_PRINT'	=> $is_auto_print,
     		'VIP_PRINTER'	=> $ip_printer,
@@ -29589,7 +29725,8 @@ function sub_person_edit_name($base)/*{{{*/
 			'SESI'		=> $sesi_count > 1 ? '(SESI '.$sesi_no.')' : '',
 			'JADWAL'	=> $jadwal,
 			'DISP_ADMIN'	=> ($this->S['userdata']->pid == 1) ? '' : 'none',
-			'USE_NOMOR_ANTRIAN' => $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'") == 't' ? '' : 'none',
+			'USE_NOMOR_ANTRIAN' => ($base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_nomor_antrian'") == 't')  ? '' : 'none',
+			'DISP_IGD' => ($didnya == 18 || $didnya == 27) ? 'none' : '',
     	));
 
     	$this->tpl =& $tpl;
@@ -31369,11 +31506,19 @@ function sub_person_edit_name($base)/*{{{*/
 			// Group Tarif
 			$myfgid = $rs->fields['fgid'] == '' ? 1 : $rs->fields['fgid'];
 
+<<<<<<< HEAD
 			/*$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = $regpid ORDER BY riid DESC LIMIT 1");
 			if($ifirm_cob){
 				$myfgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".$ifirm_cob);
 			}*/
 
+=======
+/*			$ifirm_cob = $base->dbGetOne("SELECT ifirm_id FROM regpatient_insurance WHERE regpid = $regpid ORDER BY riid DESC LIMIT 1");
+			if($ifirm_cob){
+				$myfgid = $base->dbGetOne("SELECT fgid FROM insurance_firm WHERE ifirm_id = ".$ifirm_cob);
+			}
+*/
+>>>>>>> sentra_cibinong/master
 			// Start Booked
 			$start_booked = $rs->fields['start_booked'];
 			$reg_date = $rs->fields['reg_date'];
@@ -36387,10 +36532,15 @@ $tpl->assign(array(
 		$dp = new dateparse;
 
 		//echo "<pre>";print_r($this->P);echo "</pre>";
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		$tdkdid = $this->get_var('did');
 		$from = $this->get_var('from');
+		$is_pa = $this->get_var('is_pa', 'f', 'txt');
+
+		if($is_pa == 't'){
+			$from = 'lab_pa';
+		}
 
 		$regpid = $this->get_var('regpid');
 		if(($regpid==null)||($regpid=="")){ die("Parameter regpid null, tambah gagal"); }
@@ -36426,44 +36576,7 @@ $tpl->assign(array(
 		$reg_date = $regres->fields['regdet'];
 		$tgl_reg_db =  $regres->fields['reg_date'];
 		$oncall   = $regres->fields['is_phone_call'];
-
-		// $dok_jaga_igd = $base->dbGetone("SELECT data from configs_rs where confname='koor_dok_jaga_igd'");
-
-		// if($doc_id == $dok_jaga_igd){
-		// 	 die('<script language="javascript">     alert(\'Proses dibatalkan. Dokter DPJP belum diganti\');
-	 //                window.location.replace(\'?mod=tindakan_pasien_inap_noheader&cmd=medical_treatment&page=treatment&pid='.$pid.'&regpid='.$regpid.'&hide=1&'.MYSID.'#lowest\');
-	 //                </script>');
-		// }
-
-		// if ($regpid != ''){
-		// 		//die ('brhenti');
-		// 	$sql_cekk = $base->dbgetone("SELECT doctor_id FROM regpatient WHERE regpid = ".$regpid."");
-		// 	if ($sql_cekk == ''){
-		// 		$sqll_update = $base->dbQuery("UPDATE regpatient SET doctor_id = ".$doc_id." WHERE regpid = ".$regpid."");
-		// 	}
-		// }
-
-		//nyari fgid
-		// if(!$ifirm_id){
-		// 	$fgid = "1";
-		// }else{
-		// 	$fgid = $base->dbGetone("select b.fgid FROM regpatient a, insurance_firm b
-		// 	WHERE a.ifirm_id = b.ifirm_id AND a.regpid='$regpid'");
-		// }
-	 //    if(($fgid==null)||($fgid=="")){ die("Parameter fgid null, tambah gagal"); }
-
-		//nyari ttid
-		// $ttid = $base->dbGetone("select ttid from person where pid = $doc_id");
-		// if($ttid=='' || $doc_id ==0) $ttid=1;
-
-		// //nyari is order
-		// $is_orderable = $this->is_orderable($base,$regpid);
-		// if($is_orderable!=1){
-		// 	die('<script language="javascript">	alert(\'Proses dibatalkan. PASIEN SUDAH DIKONFIRMASI ATAU BILL SUDAH DISIMPAN. Hubungi bagian keuangan.\');
-		// 	window.location.replace(\'?mod=tindakan_pasien_inap_noheader&cmd=medical_treatment&page=treatment&pid='.$pid.'&regpid='.$regpid.'&hide=1&'.MYSID.'#lowest\');
-		// 	</script>');
-		// }
-
+	
 		//nyari tm
 		$tm     = $this->get_var('tgl1').' '.$this->get_var('waktu');
 		$sql   = "SELECT * FROM patient_tindakan WHERE 1=2";
@@ -36488,10 +36601,7 @@ $tpl->assign(array(
 		$format_waktu_reg= date('Y-m-d H:i:s', $waktu_reg);
 		$format_waktu_reg = $dp->dbtstamp2stringlong($format_waktu_reg);
 
-		// if($waktu_input<$waktu_reg)
-		// 	die('<script language="javascript">	alert(\'Proses dibatalkan. WAKTU DAN TANGGAL TINDAKAN ('.$format_waktu_input.') HARUS DI ATAS WAKTU DAN TANGGAL REGISTRASI ('.$format_waktu_reg.').\');window.location.replace(\'?mod=tindakan_pasien_inap_noheader&cmd=medical_treatment&page=treatment&pid='.$pid.'&regpid='.$regpid.'&hide=1&'.MYSID.'#lowest\');</script>');
-
-    //cek tarif ==============
+    		//cek tarif ==============
 		if(!empty($ptiid)){
 			$sqli = array();
 			foreach($ptiid as $k => $v)
@@ -36502,11 +36612,14 @@ $tpl->assign(array(
 				if($from=='alat'){
 					$tdkname = $base->dbgetone('SELECT longname FROM equipment WHERE eqid = '.$v);
 				}
-				else if($from=='lab'){
+				else if($from=='lab' || $from=='lab_pa'){
 					$tdkname = $base->dbgetone('SELECT lpname FROM laboratory_param WHERE lpid = '.$v);
 				}
 				else if($from=='rad'){
 					$tdkname = $base->dbgetone('SELECT jenis_periksa FROM radiologi_setup WHERE rsid = '.$v);
+				}
+				else if($from== 'rdt'){		
+					$tdkname = $base->dbgetone(	'SELECT jenis_periksa FROM radio_therapy_setup WHERE rtsid = '.$v);
 				}
 				else if($from=='hemo'){
 					$tdkname = $base->dbgetone('SELECT tdkname FROM poly_tdk_list WHERE ptiid = '.$v);
@@ -36579,8 +36692,10 @@ $tpl->assign(array(
 			// }
 		 //    $sqli[] = $base->db->getInsertSQL($rs,$record);
             // my_print_r($ptiid_new.'<br>');
-
+				
             echo "<script language='javascript'>window.opener.insertTindakan('".$ptiid_new."', '".$tdkname."', '".$from."');window.close();</script>";
+						
+			
 		// die("<script language='javascript'>window.opener.insertTindakan('".$ptiid_new."', '".$tdkname."');window.close();</script>");
         }
 		//end cek tarif ==============
@@ -37206,16 +37321,19 @@ $tpl->assign(array(
 
     function sub_list_ceklis_lab($base) /*{{{*/
   {
+	//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 	$tpl = $base->_get_tpl('list_ceklis_lab.html');
 	$tpl->defineDynamicBlock(array('row_1g','row_2g','row_3g','row_4g','row_5g','row_6g'));
 	$tpl->defineDynamicBlock(array('row_1','row_2','row_3','row_4','row_5','row_6'));
 
 	$regpid   = $this->get_var('regpid');
 	$page   = $this->get_var('page');
+	$is_pa = $this->get_var('is_pa', 'f', 'txt');
     $ifirm_id = $base->dbGetone("select a.ifirm_id from regpatient a where a.regpid = $regpid");
     $tpl->assign(array(
 	'REGPID' => $regpid,
-    'IFIRM'  => $ifirm_id,
+	'IFIRM'  => $ifirm_id,
+	'VIS_PA' => $is_pa,
     ));
 
 	$vno = 1;
@@ -37329,10 +37447,12 @@ $tpl->assign(array(
 	else $addsql = " AND LOWER(c.lpname) NOT LIKE '%inhealth%'";
 	*/
 
+	
+
 	$sql = "SELECT a.lpgid,a.lpgrname, c.lpname, c.lpid
 		FROM lab_paramgroup a
 		JOIN laboratory_param c ON c.lpgid=a.lpgid AND c.is_test = true AND c.is_active = 't' AND a.lpgid NOT IN (923)
-		WHERE 1=1 {$addsql}
+		WHERE 1=1 AND a.is_pa = '$is_pa' {$addsql} 
 		ORDER BY a.lpgrname, a.no_urut, c.urutan, c.lpname";
 	$rs = $base->db->Execute($sql);
 	$count_data = $rs->RecordCount();
@@ -37963,6 +38083,355 @@ $tpl->assign(array(
 					'DISABLE'	=> $disable,
 					'BGCOLOR'	=> $bgcolor,
 					'RSID' 		=> $rs->fields['rsid'],
+					'VHRG' 		=> $vharga,
+					'VCHECKED'	=> $checked,
+					'ALERT'		=> ($alert) ? 'yes' : '',
+				));
+				$tpl3->parseConcatDynamic($vrow[$vrow_no]);
+				$curr_grp = $rs->fields['grp'];
+				$vno++;
+				$rs->moveNext();
+			}
+		}
+
+		$tpl->assign('MAXELEMENT',$count_data);
+		if(($this->is_orderable($base,$regpid)==false && $this->get_var('from')<>'kasir') || $cek_bill > 0)
+		{
+			$tpl->assignDynamic('row','P',"<h1><center><br><br><font color=red>".$this->error_message($base,1)."</font><br><br></center></h1>");
+			$tpl->assign('VDISPLAY','none');
+		}
+		else
+		{
+			$tpl->assignDynamic('row','P',$tpl3->parsedPage());
+		}
+		$this->tpl = $tpl;
+	}/*}}}*/
+
+	    function sub_list_ceklis_radiotherapy($base)/*{{{*/
+	{
+		//if($this->S['userdata']->pid==1)$base->db->debug=true;
+		//die ();
+
+		$from	    = $this->get_var('from');
+		if($from != 'radbebas'){
+			$tpl = $base->_get_tpl('list_ceklis_radiotherapy.html');
+		}else{
+			$tpl = $base->_get_tpl('patient_radio_therapy_inap_radbebas.html');
+		}
+		$tpl->defineDynamicBlock('row');
+		$pid      = $this->get_var('pid');
+		$regpid   = $this->get_var('regpid');
+		$romid    = $this->get_var('romid');
+		$temp_now = $this->get_var('temp_now',0);
+
+		$diagnosa_s = $this->get_var('diagnosa_s');
+		$diagnosa_o = $this->get_var('diagnosa_o');
+		$diagnosa_a = $this->get_var('diagnosa_a');
+		$diagnosa_p = $this->get_var('diagnosa_p');
+		$weight     = $this->get_var('weight');
+		$height_2   = $this->get_var('height_2');
+		$bmi        = $this->get_var('bmi');
+		$bp         = $this->get_var('bp');
+		$pr         = $this->get_var('pr');
+		$c_vr       = $this->get_var('c_vr',0);
+		$textarea_2 = $this->get_var('textarea_2');
+
+		$cek_bill = $base->dbGetone("SELECT COUNT(a.*) from bill_patient a,regpatient b where a.regpid = b.regpid AND b.ifirm_id IS NOT NULL AND a.regpid=".$regpid);
+		if($c_vr==0)
+		{
+			$tpl->assign('VAR_P3',"window.close();");
+		}
+		else
+		{
+			$tpl->assign('VAR_P3',"window.opener['frm_rad'].location.replace('?mod=radiologi_detail_inap_soap&regpid=$regpid&pid=$pid&SID=".MYSID."');window.close();");
+		}
+
+		if($from != 'radbebas'){
+			$ifirm = $base->dbGetOne("SELECT b.ifirm_id FROM person a,regpatient b WHERE b.regpid=$regpid AND a.pid=b.pid");
+		}
+
+		if($from=='kasir'){
+			$kasir_only = '';
+		}else{
+			$kasir_only = 'none';
+		}
+		$sqlcombo = "select b.nama,b.pid
+					FROM doctor_dept a,list_dokter b
+					WHERE (a.did=16 OR a.did = 189) AND b.empid=a.empid AND b.is_dead='f' AND b.is_discharged='f'
+					ORDER BY nama";
+		$rscombo = $base->dbQuery($sqlcombo);
+		$vdokter_pemeriksa = $rscombo->getMenu2('tester_id','',false,false,$size=0, ' id="tester_id" class="textbox"');
+
+		if($regpid)
+		{
+			$hcid = $this->get_patient_default_hcid($base,$regpid);
+			$sqlclass = "select b.class_name,b.hcid
+						FROM hotel_class b
+						WHERE b.is_delete is not true
+						ORDER BY b.class_name";
+			$periode_date = $this->_get_tanggal_periode_tarif($base,$regpid,'now()');
+		}
+		else
+		{
+			$hcid = "0";
+			$sqlclass = "select b.class_name,b.hcid
+					FROM hotel_class b
+					WHERE b.is_delete is not true
+					AND hcid = 0
+					ORDER BY b.class_name";
+			$periode_date = 'now()';
+		}
+
+		$rsclass = $base->dbQuery($sqlclass);
+		$url = "?mod=radiologi_detail_inap_soap_outpatient&temp_now=1&page=rad&regpid=$regpid&pid=$pid&".MYSID;
+
+		$vclass  = $rsclass->getMenu2('hcid',$hcid,false,false,$size=0, ' id="hcid" class="textbox" ');
+
+		if(!$ifirm) $ifirm = "";
+		$upid = 0;
+
+
+		if ($this->get_var('mod')=='radiologi_detail_inap'){
+			$dissx 	= "";
+			$disss  = "";
+		}else{
+			$dissx 	= 'disabled="disabled"';
+			$disss  = "none";
+		}
+
+		$tpl->assign(array(
+			'MYDATE1'		=> '',
+			'DISX'			=> $dissx,
+			'DISS'			=> $disss,
+			'kasir_only' => $kasir_only,
+			'dokter_pemeriksa'  => $base->getLang('Dokter Pemeriksa'),
+			'vdokter_pemeriksa' => $vdokter_pemeriksa,
+
+			'class'		 => $base->getLang('Kelas'),
+			'vclass' 	 => $vclass,
+
+			'ifirm'      => $ifirm,
+			'diagnosa_s' => $diagnosa_s,
+			'diagnosa_o' => $diagnosa_o,
+			'diagnosa_a' => $diagnosa_a,
+			'diagnosa_p' => $diagnosa_p,
+			'bmi'        => $bmi,
+			'bp'         => $bp,
+			'height_2'   => $height_2,
+			'weight'     => $weight,
+			'pr'         => $pr,
+			'textarea_2' => $textarea_2,
+			'regpid'     => $regpid,
+			'pid'        => $pid,
+			'c_vr'       => $c_vr,
+			'temp_now'   => $temp_now,
+			'asalmod'    => $this->get_var('mod'),
+			'SUBTOTAL'   => $base->getLang('SUBTOTAL'),
+			'NAMA_PASIEN'	=> $base->getLang('Pasien'),
+			'VNAMA_PASIEN'     => $this->get_medical_record_id(intval($upid)),
+			'Tambah baru'=> $base->getLang('Simpan Radiologi Order'),
+			'NOCHECK'    => $base->getLang('Tindakan radiologi belum dipilih'),
+			'NOHARGA_ALERT' => $base->getLang('belum memiliki harga sesuai group dan kelasnya.\nSilahkan setting tarifnya terlebih dahulu'),
+			'NOHARGA'       => $base->getLang('belum memiliki harga sesuai group dan kelasnya.\nApakah transaksi akan diteruskan dengan memakai harga standar?'),
+			'NOSTANDAR'     => $base->getLang('belum memiliki harga standar sesuai kelasnya.\nTambah data gagal'),
+		));
+		// ====== END TAMBAHAN
+
+		if($from != 'radbebas')
+		{
+			// BILA romid ada, brarti edit
+			/* INITIALING data from db -------------------------------- */
+			$arr_rsid = array();
+			if($romid!='')
+			{
+				$action = "?mod=radiotherapy_popup&cmd=act_edit_order&rtomid=".$romid."&from=".$this->get_var('from')."&pid=".$pid."&regpid=".$regpid."";
+				$sql = "SELECT * FROM radio_therapy_order WHERE rtomid=".$romid;
+				$rsd = $base->dbQuery($sql);
+				while(!$rsd->EOF)
+				{
+					$arr_rsid[] = $rsd->fields['rtsid'];
+					$rsd->movenext();
+				}
+			}
+			else
+			{
+				$action = "?mod=act_radiotherapy_inap&from=".$this->get_var('from')."&pid=".$pid."&regpid=".$regpid."";
+			}
+			/* --------------------------------------------------------- */
+		}
+
+		//icep 02012014
+        $tester_id = $this->get_var('doctor_id',-1210);
+		$doc_op = $this->get_var('doc_op');
+        $sql_drad = "SELECT a.name_real AS doctor,a.pid
+					 FROM person a
+						 INNER JOIN emp b ON a.pid=b.pid
+						 INNER JOIN doctor_dept c ON b.empid=c.empid
+					 WHERE a.is_doctor='t' AND b.is_discharged='f'
+						   AND a.is_dead='f'
+						   AND c.did IN (SELECT did FROM department WHERE LOWER(dept_code)='rad' OR LOWER(dept_code)='rdt' )
+					 ORDER BY a.name_real";
+		$rs_drad = $base->dbquery($sql_drad);
+		$rs_op = $base->dbquery($sql_drad);
+		$DOC_OP = $rs_op->getMenu2('doc_op',$doc_op,true,false,0,'class="textbox" id="doc_op" style="width:250px" ');
+		$DOC_LIST = $rs_drad->getMenu2('doctor_id',$tester_id,true,false,0,'class="textbox" id="doctor_id" style="width:250px" ');
+		$dok_pengirim = $this->get_var('dok_pengirim',$default_dok_kirim);
+
+
+		$tpl->Assign(array(
+			'VACTION' => $action,
+			'PID'	  => $this->get_var('pid'),
+			'REGPID'  => $this->get_var('regpid'),
+			'FROM'	  => $this->get_var('from'),
+			'VTOTAL'  => 0,
+
+			'Diagnosis_Klinik'		=> $base->getLang('Diagnosis Klinik'),
+			'Catatan_Order'			=> $base->getLang('Catatan Order'),
+			'Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu'=>$base->getLang('Anda Tidak Bisa Input Data Untuk Registrasi Pasien yang Lalu'),
+			'RADIOLOGI'				=> $base->getLang('radiologi'),
+			'Permintaan_Test_Cito'	=> $base->getLang('Tipe Permintaan Tes Radiologi'),
+			'CITO'					=> $base->getLang('CITO'),
+			'Test_radiologi'		=> $base->getLang('tes radiologi'),
+			'tidak_dijamin_perusahaan/asuransi'=>$base->getLang('tidak dijamin perusahaan/asuransi'),
+			'Ya'					=>	$base->getLang('Ya'),
+			'Tidak'						=>	$base->getLang('Tidak'),
+			'Tambah'					=>	$base->getLang('Order'),
+			'Tutup'						=>	$base->getLang('Tutup'),
+			'Dokter Pemeriksa' =>	$base->getLang('Dokter Pemeriksa'),//icep
+			'CBDOKTER'	=> $DOC_LIST,//icep
+			'CBDOKTEROP'						=> $DOC_OP,
+			'CBDOKTER_KIRIM'	=> $cb_dok_kirim,//isal
+			'MYDATE1'					=> date('d-m-Y'),
+			'vjs'						=> date('H:i'),
+			'MYDATE_SAMPLING'					=> date('d-m-Y'),
+			'vjs_sampling'						=> date('H:i'),
+		));
+
+		/*
+		// untuk tindakan inhealth hanya muncul pada penjamin dengan grup inhealth
+		if ($fgid == 3) $addsql .= " AND LOWER(a.jenis_periksa) LIKE '%(inhealth)%'";
+		else $addsql .= " AND LOWER(a.jenis_periksa) NOT LIKE '%(inhealth)%'";
+		*/
+
+		$sql = "SELECT b.rtgrid, COALESCE(b.rad_group_name,'') as grp, a.rtsid, COALESCE(a.jenis_periksa, '') as jenis_periksa, a.is_reserve,
+						(SELECT s.tarif_khusus
+						 FROM radio_therapy_tarif s where s.rtsid =  a.rtsid and s.fgid=1 and s.hcid=0 AND
+						 		periode_start <= '".$periode_date."' AND s.tarif_khusus >0
+						 ORDER BY periode_start DESC
+						 LIMIT 1) as vharg
+				FROM radio_therapy_setup a, radio_therapy_group b
+				WHERE a.rtgrid = b.rtgrid AND a.is_active = 't' {$addsql}
+				ORDER BY b.no_urut, b.rad_group_name, a.jenis_periksa";
+		$rs = $base->dbquery($sql);
+		if ($rs->EOF)
+		{
+			$tpl->Assign('row','');
+			$this->tpl = $tpl;
+			return;
+		}
+		if($from != 'radbebas'){
+		$tpl3 = $base->_get_tpl('patient_radiotherapy_group2.html');
+		}else{
+		$tpl3 = $base->_get_tpl('patient_radiotherapy_group.html');
+		}
+	    $tpl3->defineDynamicBlock(array('row_1','row_2'));
+
+		// if($regpid !=''){
+		//     $ordered_rsid = $this->check_same_ordered_item($base, $regpid, $prev_time=2);
+		// }
+	  	$regpid = @intval($this->get_var('regpid'));
+		$pid = @intval($this->get_var('pid'));
+
+		$vno = 1;
+		$vrow_no = 0;
+		$vrow = array('row_1','row_2');
+
+		$count_data = $rs->RecordCount();
+		$max_row    = round((@intval($count_data)) / 2 );
+
+		if($rs->EOF)
+		{
+			$tpl->assign(array(
+			'row_1' =>  '',
+			'row_2' =>  '',
+			'row_3' =>  '',
+			));
+		}
+		else
+		{
+
+			while (!$rs->EOF)
+			{
+				if($max_row < $vno)
+				{
+					$vno = 1;
+					$vrow_no++;
+				}
+				if($curr_grp != $rs->fields['grp']){
+					$grp_hidden = '';
+				}else{
+					$grp_hidden = ' none ';
+				}
+				if($rs->fields['is_reserve']=="t")
+				{
+				//Cek apakah dia group radiologi atau bukan
+					$disable="";
+					//$this->myprint_r($this->S['userdata']->group);
+					foreach($this->S['userdata']->group as $k=>$v)
+					{
+						if($v=='43')
+						{
+							$disable="";
+							break;
+						}
+						else
+						{
+							$disable="disabled";
+						}
+					}
+					$bgcolor="#FE9576";
+				}
+				else
+				{
+					$disable="";
+					$bgcolor="#F5F5F5";
+				}
+				$checked = "";
+				if(!empty($arr_rsid))
+				{
+					if(in_array($rs->fields['rsid'],$arr_rsid))
+					{
+						$checked = "checked";
+					}
+				}
+
+				// Alert for ordered item
+				$note = '';
+				$alert = false;
+				if(!empty($ordered_rsid))
+				{
+					if(in_array($rs->fields['rsid'],$ordered_rsid))
+					{
+						$note = '<strong>[<font color="#FF0000">ORDERED</font>]</strong>';
+						$alert = true;
+					}
+				}
+				if($from != 'radbebas'){
+					$vharga = 0;
+				}else{
+					$vharga = $rs->fields['vharg'];
+				}
+				$tpl3->assign('GROUPS',$base->getLang('Nama Pemeriksaan Radiologi'));
+				$val_vrow[$vrow_no] = 1;
+				$tpl3->assignDynamic($vrow[$vrow_no], array(
+					'EXCEPT'	=> $rs->fields['except']!=""?$rs->fields['jenis_periksa']:"",
+					'RADIO'		=> $rs->fields['jenis_periksa'],
+					'grp'		=> '<header>'.$rs->fields['grp'].'</header>.',
+					'grp_hide'	=> $grp_hidden,
+					'NOTE'		=> $note,
+					'DISABLE'	=> $disable,
+					'BGCOLOR'	=> $bgcolor,
+					'RSID' 		=> $rs->fields['rtsid'],
 					'VHRG' 		=> $vharga,
 					'VCHECKED'	=> $checked,
 					'ALERT'		=> ($alert) ? 'yes' : '',
@@ -40936,7 +41405,6 @@ $tpl->assign(array(
 			"current_queue"    	=> $no_antrian,
 		);
 		$modRequest	= $this->mobileRequest($url, $json_data, false);
-		$this->myprint_r($modRequest);
 		if ($modRequest) {
 			return true;
 		}else{
@@ -41021,7 +41489,9 @@ $tpl->assign(array(
         $pid 		= $this->get_var('pid');
         $userid 	= $_SESSION['userdata']->pid;
 
-    	/* cek dulu template message nya, jika belum ada return error */
+    	// Code dihide karena untuk kondisi wa sekarang tidak pakai template dari tera tapi dari vendor
+		/*
+		cek dulu template message nya, jika belum ada return error
         if ( is_array($is_kirim) && count($is_kirim) > 0 )
         {
         	$arrListType = array(
@@ -41083,7 +41553,7 @@ $tpl->assign(array(
         		die("<script languange='javascript'>alert('".$msg."'); window.location.replace('?mod=patient_noheader&cmd=setting_wa&pid=$pid');</script>");
         	}
 
-        }
+        } */
 
         $base->kcfg['soft_error'] = true;
 
@@ -41799,6 +42269,7 @@ $tpl->assign(array(
 		$primary_pid = $this->get_var('primary_pid','','txt');
 		//B: mobile_jknv2_new
 		$nat_idnr = $this->get_var('nat_idnr');
+		$email = $this->get_var('email', '', 'txt');
 		$cek_nik = $this->sub_cek_nik($base, $nat_idnr, 't', $pid);
 		if($cek_nik['code'] != 200){
 			$cek_nik["msg"] = str_replace('<br>','\n',$cek_nik["msg"]);
@@ -41812,7 +42283,7 @@ $tpl->assign(array(
 		$rsp    = $base->dbQuery($sql_up);
 		## e : insert ke table history
 
-		$ok = $base->dbquery("UPDATE person SET name_real = '".$nama."',sex='".$sex."',date_birth='".$tgl1."',mobile_nr1='".$mobile_nr1."',modify_id='".$this->S['userdata']->pid."',modify_time='now()', nat_id_nr = '".$nat_idnr."',nopeg = '".$nopeg."' WHERE pid = ".$pid); // mobile_jknv2_new // tambah NIK
+		$ok = $base->dbquery("UPDATE person SET name_real = '".$nama."',sex='".$sex."',date_birth='".$tgl1."',mobile_nr1='".$mobile_nr1."',email='".$email."',modify_id='".$this->S['userdata']->pid."',modify_time='now()', nat_id_nr = '".$nat_idnr."',nopeg = '".$nopeg."' WHERE pid = ".$pid); // mobile_jknv2_new // tambah NIK
 
 		if($base->db->debug != true){
 			$record['name_real'] = $nama;
@@ -41902,12 +42373,32 @@ $tpl->assign(array(
 			'VNIK'	=> $rs->fields['nat_id_nr'], // mobile_jknv2_new
 			'VNOHP'      => $rs->fields['mobile_nr1'],
 			'VNOKARTU'  => $rs->fields['nopeg'],
+<<<<<<< HEAD
 			'primary_pid'  => $rs->fields['primary_pid'],
+=======
+			'VEMAIL'  => $rs->fields['email'],
+>>>>>>> sentra_cibinong/master
 			'VRM' => $this->get_medical_record_id($mrn),
 		));
 
 		$this->tpl = $tpl;
 	}
+
+	function sub_get_rujukan_data($base)
+	{
+		$base->dbsetMode(ADODB_FETCH_ASSOC);
+		$regpid = $this->get_var('regpid', 0, 'int');
+
+		$sql = "SELECT referrer_dr, referrer_internal_dr, referrer_name, rdid, id_perujuk_luar
+				FROM regpatient WHERE regpid = $regpid";
+		$data = $base->db->getAll($sql);
+
+		die(json_encode(array(
+			'success' => true,
+			'data' => $data[0],
+		)));
+	}
+//}
 
 	//S: Erwin - Golive Sentra Medika
 	function sub_edit_data_pasien_only_mergeRm($base){
@@ -42184,23 +42675,25 @@ $tpl->assign(array(
             //$base->db->debug=true;
 
             $pid = $this->get_var('pid');
+						$regpid = $this->get_var('regpid');
             $is_aksi = $this->get_var('is_aksi');
             if($is_aksi == 't'){
               $vip_position = $this->get_var('vip_position');
               if($pid){
-                $ok = $base->dbQuery("UPDATE person SET vip_position = '".$vip_position."' WHERE pid = $pid ");
+								$ok = $base->dbQuery("UPDATE regpatient SET vip_position_reg = '".$vip_position."' WHERE regpid = $regpid ");
               }
-              die("<script>window.location.replace('?mod=patient_noheader&cmd=catatan_penting&pid=$pid');window.opener.location.reload();</script>");
+							die("<script>window.location.replace('?mod=patient_noheader&cmd=catatan_penting&regpid=$regpid&pid=$pid');window.opener.location.reload();</script>");
 
             }else{
               if($pid){
-                $cat = $base->dbGetOne("SELECT vip_position FROM person WHERE pid = $pid");
+								$cat = $base->dbGetOne("SELECT vip_position_reg FROM regpatient WHERE regpid = $regpid");
               }
 
               $tpl = $base->_get_tpl('catatan_penting.html');
               $tpl->assign(array(
                 'VIP_POSITION' => $cat,
                 'pid'=>$pid,
+								'regpid'=>$regpid,
               ));
 
               $this->tpl = $tpl;

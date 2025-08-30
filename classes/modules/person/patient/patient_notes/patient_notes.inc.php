@@ -87,7 +87,7 @@ class patient_notes extends Patient
 	{
         // Debug Purpose don't remove!
         #$base->kcfg['soft_error'] = true;
-        if($this->S['userdata']->pid==1)$base->db->debug = true;
+        //$base->db->debug = true;
 
 		$tpl = $base->_get_tpl('patient_list_notes.html');
 		
@@ -126,6 +126,8 @@ class patient_notes extends Patient
 		while(!$rs1->EOF)
 		{
 			$none = '';
+
+			if($rs1->fields['description'] == 'Order Radiotherapy') $rs1->fields['src'] = 'Radiotherapy';
 			if($rs1->fields['is_closed']=='f')
 			{
 				$disabled = '';
@@ -142,13 +144,17 @@ class patient_notes extends Patient
 				if(!$cek_locid){
 					$detail .= '<br><font color="red">[<a style="color:red:cursor:pointer" href="?mod=hapus_notes_pasien&tipe=locid&regpid='.$regpid.'&id='.$rs1->fields['locid'].'&'.MYSID.'" onClick="NewWindow(this.href,\'detailNotes\',\'1000\',\'500\',\'yes\');return false;">'.$base->getLang('hapus').'</a>]</font>';
 				}
-			} elseif($rs1->fields['romid'] != '') { # RAD
+			} elseif($rs1->fields['romid'] != '' && $rs1->fields['src'] != 'Radiotherapy' ) { # RAD
 				$detail = '[<a href="?mod=notes_pasien_detail&tipe=romid&type=rad&regpid='.$regpid.'&id='.$rs1->fields['romid'].'&'.MYSID.'" onClick="NewWindow(this.href,\'detailNotes\',\'1000\',\'500\',\'yes\');return false;">'.$base->getLang('detail').'</a>]';
-			} elseif($rs1->fields['ptid'] != '') { # TREAT
+			} elseif($rs1->fields['romid'] != '' && $rs1->fields['src'] == 'Radiotherapy' ) { # RAD
+				$detail = '[<a href="?mod=notes_pasien_detail&tipe=romid&type=rdt&regpid='.$regpid.'&id='.$rs1->fields['romid'].'&'.MYSID.'" onClick="NewWindow(this.href,\'detailNotes\',\'1000\',\'500\',\'yes\');return false;">'.$base->getLang('detail').'</a>]';
+			}  elseif($rs1->fields['ptid'] != '') { # TREAT
 				$detail = '[<a href="?mod=notes_pasien_detail&tipe=ptid&regpid='.$regpid.'&id='.$rs1->fields['ptid'].'&'.MYSID.'" onClick="NewWindow(this.href,\'detailNotes\',\'1000\',\'500\',\'yes\');return false;">'.$base->getLang('detail').'</a>]';
 			} elseif($rs1->fields['kode_trans'] != '') { # OBAT
         $detail = '[<a href="?mod=notes_pasien_detail&tipe=kode_trans&regpid='.$regpid.'&id='.$rs1->fields['kode_trans'].'&'.MYSID.'" onClick="NewWindow(this.href,\'detailNotes\',\'1000\',\'500\',\'yes\');return false;">'.$base->getLang('detail').'</a>]';
-			} else {
+			} 
+			
+			else {
 				$detail = '<FONT COLOR="#C0C0C0">['.$base->getLang('detail').']</FONT>';
 			}
 				
@@ -196,7 +202,7 @@ class patient_notes extends Patient
 	
 	function sub_detail_notes($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		//die ();
 		$tpl = $base->_get_tpl('patient_notes_detail.html');
 		$tpl->defineDynamicBlock('row');
@@ -258,6 +264,21 @@ class patient_notes extends Patient
 						$title = $base->getLang('Tindakan Poliklinik Rehab Medik');
 						break;
 			case 'romid'	: # rad
+				
+				if($type == 'rdt'){
+					$sql = "SELECT d.pid, d.name_real, d.sex, AGE(DATE(now()), d.date_birth) as umur, c.regpid, 
+														a.rtomid as order, a.tgl_order as tglorder, e.ifirm_name, c.is_inpatient, 
+														f.name_real as dokter, c.current_dept_nr, c.current_bed_nr, g.jenis_periksa as tindakan, 
+														h.tarif_khusus as tarif,b.is_cito
+										FROM radio_therapy_order_mst a LEFT JOIN person f ON f.pid = a.tester_id, radio_therapy_order b, 
+													regpatient c LEFT JOIN insurance_firm e ON e.ifirm_id = c.ifirm_id, 
+													person d, radio_therapy_setup g, radio_therapy_tarif h 
+										WHERE a.rtomid = b.rtomid AND a.regpid = c.regpid AND c.pid = d.pid AND 
+													b.rtsid = g.rtsid AND g.rtsid = h.rtsid AND h.fgid = c.fgid 
+										AND h.hcid = (CASE WHEN c.is_inpatient = 'f' THEN 0 ELSE b.hcid END) AND a.rtomid = $id";
+						$title = $base->getLang('Radiotherapy');
+					} else {
+
 						$sql = "SELECT d.pid, d.name_real, d.sex, AGE(DATE(now()), d.date_birth) as umur, c.regpid, 
 														a.romid as order, a.tgl_order as tglorder, e.ifirm_name, c.is_inpatient, 
 														f.name_real as dokter, c.current_dept_nr, c.current_bed_nr, g.jenis_periksa as tindakan, 
@@ -268,6 +289,7 @@ class patient_notes extends Patient
 										WHERE a.romid = b.romid AND a.regpid = c.regpid AND c.pid = d.pid AND 
 													b.rsid = g.rsid AND g.rsid = h.rsid AND h.fgid = c.fgid AND h.hcid = (CASE WHEN c.is_inpatient = 'f' THEN 0 ELSE (SELECT x.hcid FROM vhotel_allbed x WHERE x.hbid = c.current_bed_nr) END) AND a.romid = $id";
 						$title = $base->getLang('Radiologi');
+					}
 						
 						break;
 			case 'locid'	: # lab
@@ -325,7 +347,7 @@ LEFT JOIN person m ON (k.pid = m.pid)
 									get_doctor_name(c.doctor_id) as dokter,e.pid,c.no_reg,a.kode_trans,DATE(a.tanggal) as tglorder,c.current_dept_nr,f.ifirm_name,
 								  b.nama_barang,g.selling as harga,a.kode_trans as order,AGE(DATE(now()), e.date_birth) as umur ,b.kode_brg,b.kode_trans_d
 									FROM transaksi_daily a 
-									JOIN transaksi_daily_d b ON (a.kode_trans = b.kode_trans)
+									LEFT JOIN transaksi_daily_d b ON (a.kode_trans = b.kode_trans)
 									JOIN regpatient c ON (a.noreg = c.regpid)
 									JOIN department d ON (c.current_dept_nr = d.did)
 									JOIN person e ON (c.pid = e.pid)
@@ -684,7 +706,7 @@ LEFT JOIN person m ON (k.pid = m.pid)
   function sub_printAskepForm (&$base) /*{{{*/
   {
     // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-    $tpl = $base->_get_tpl('esign/printAskepForm.html');
+    $tpl = $base->_get_tpl('e_sign/printAskepForm.html');
 
     loadClass('dateparse');
     $dp = New DateParse;

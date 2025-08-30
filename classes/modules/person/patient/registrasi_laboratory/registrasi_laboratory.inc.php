@@ -543,6 +543,7 @@ class Registrasi_Laboratory extends Patient
 		$record_reg['surat_rujukan'] = $this->get_var('surat_rujuk','f');
 		$record_reg['firm_txt'] 	= $this->get_var('firm_txt');
 		$record_reg['is_prioritas'] = $is_prioritas;
+		$record_reg['no_antrian_pendaftaran'] = $this->get_var('no_antrian_pendaftaran', '', 'txt');
 		
 		// promo
 		$record_reg['plid'] = ($this->get_var('promo_plid') > 0) ? $this->get_var('promo_plid') : 'NULL';
@@ -571,8 +572,8 @@ class Registrasi_Laboratory extends Patient
 		$rs = $base->dbquery($sql);
 		$no_sqli = 0;
 		//modif icep
-		$ok=$base->dbquery("Insert INTO regpatient(regpid,pid,is_perjanjian,current_dept_nr,reg_date,referrer_notes,referrer_dr,referrer_name,referrer_address,rdid,referrer_internal_dr,modify_id,create_id,create_time,modify_time,ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,nama_bebas,alamat_bebas,sex_bebas,lahir_bebas,mobile_nr_bebas,ph_code_bebas,ph_nr_bebas,doctor_id,id_perujuk_luar,kartu_pasien,kelurahan_bebas,kecamatan_bebas,kabupaten_bebas,provinsi_bebas,addr_zip_bebas,surat_rujukan, plid, pmid, firm_txt, is_prioritas) VALUES 
-							(".$record_reg['regpid'].",".$record_reg['pid'].",'".$record_reg['is_perjanjian']."',".$record_reg['current_dept_nr'].",'".$record_reg['reg_date']."','".$record_reg['referrer_notes']."','".$record_reg['referrer_dr']."','".$record_reg['referrer_name']."','".$record_reg['referrer_address']."',".$record_reg['rdid'].",".$record_reg['referrer_internal_dr'].",".$record_reg['modify_id'] .",".$record_reg['create_id'] .",'now()','now()',".$record_reg['ifirm_id'].",".$record_reg['firm_member'].",'".$record_reg['bagian']."','".$record_reg['subgroup']."','".$record_reg['nopeg']."','".$record_reg['nama_pegawai']."','".$record_reg['hub_pegawai']."','".$record_reg['nama_bebas']."','".$record_reg['alamat_bebas'] ."','".$record_reg['sex_bebas']."',".$record_reg['lahir_bebas'].",'".$record_reg['mobile_nr_bebas']."','".$record_reg['ph_code_bebas']."','".$record_reg['ph_nr_bebas']."','".$record_reg['doctor_id']."', {$this->get_var('plid', ($plid?$plid:'null'))},'".$record_reg['kartu_pasien']."','".$record_reg['kelurahan_bebas']."','".$record_reg['kecamatan_bebas']."','".$record_reg['kabupaten_bebas']."','".$record_reg['provinsi_bebas']."','".$record_reg['addr_zip_bebas']."','".$record_reg['surat_rujukan']."',".$record_reg['plid'].", ".$record_reg['pmid'].", '{$record_reg['firm_txt']}', '{$record_reg['is_prioritas']}')");
+		$ok=$base->dbquery("Insert INTO regpatient(regpid,pid,is_perjanjian,current_dept_nr,reg_date,referrer_notes,referrer_dr,referrer_name,referrer_address,rdid,referrer_internal_dr,modify_id,create_id,create_time,modify_time,ifirm_id,firm_member,bagian,subgroup,nopeg,nama_pegawai,hub_pegawai,nama_bebas,alamat_bebas,sex_bebas,lahir_bebas,mobile_nr_bebas,ph_code_bebas,ph_nr_bebas,doctor_id,id_perujuk_luar,kartu_pasien,kelurahan_bebas,kecamatan_bebas,kabupaten_bebas,provinsi_bebas,addr_zip_bebas,surat_rujukan, plid, pmid, firm_txt, is_prioritas, no_antrian_pendaftaran) VALUES 
+							(".$record_reg['regpid'].",".$record_reg['pid'].",'".$record_reg['is_perjanjian']."',".$record_reg['current_dept_nr'].",'".$record_reg['reg_date']."','".$record_reg['referrer_notes']."','".$record_reg['referrer_dr']."','".$record_reg['referrer_name']."','".$record_reg['referrer_address']."',".$record_reg['rdid'].",".$record_reg['referrer_internal_dr'].",".$record_reg['modify_id'] .",".$record_reg['create_id'] .",'now()','now()',".$record_reg['ifirm_id'].",".$record_reg['firm_member'].",'".$record_reg['bagian']."','".$record_reg['subgroup']."','".$record_reg['nopeg']."','".$record_reg['nama_pegawai']."','".$record_reg['hub_pegawai']."','".$record_reg['nama_bebas']."','".$record_reg['alamat_bebas'] ."','".$record_reg['sex_bebas']."',".$record_reg['lahir_bebas'].",'".$record_reg['mobile_nr_bebas']."','".$record_reg['ph_code_bebas']."','".$record_reg['ph_nr_bebas']."','".$record_reg['doctor_id']."', {$this->get_var('plid', ($plid?$plid:'null'))},'".$record_reg['kartu_pasien']."','".$record_reg['kelurahan_bebas']."','".$record_reg['kecamatan_bebas']."','".$record_reg['kabupaten_bebas']."','".$record_reg['provinsi_bebas']."','".$record_reg['addr_zip_bebas']."','".$record_reg['surat_rujukan']."',".$record_reg['plid'].", ".$record_reg['pmid'].", '{$record_reg['firm_txt']}', '{$record_reg['is_prioritas']}', '{$record_reg['no_antrian_pendaftaran']}')");
 		
 		//$sqli[$no_sqli] = $base->db->getInsertSql($rs,$record_reg);
 		//$no_sqli++;
@@ -759,6 +760,10 @@ class Registrasi_Laboratory extends Patient
           }
         }
 
+				$ifirm_bpjs_penunjang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_penunjang' ");
+				if($this->P['ifirm_id'] == $ifirm_bpjs_penunjang){
+					$cek_konfirm = 't';
+				}
         $recConfirm['is_valid'] = ''.$cek_konfirm.'';
         $note['is_closed']      = ''.$cek_konfirm.'';
 
@@ -792,6 +797,24 @@ class Registrasi_Laboratory extends Patient
 			}
 		}
 		}
+		
+		if($ok){
+            $user_auto = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_autocharge_upj'");
+            if($cek_konfirm=='t'){
+              $rs_lab = $base->dbQuery("SELECT * FROM laboratory_order_chem_detail WHERE locid = $newlocid");
+              while(!$rs_lab->EOF){
+              $sql = "UPDATE bill_patient_row
+                         SET is_dijamin = 't',
+                             is_fix = 0,
+                             --confirm_pid = ".$this->S['userdata']->pid.",
+                             confirm_pid = ".$user_auto.",
+                             confirm_date = NOW()
+                        WHERE bphid = 4 AND bill_id = ".$rs_lab->fields['lodid'];
+                        $sqli = $base->dbquery($sql);
+                        $rs_lab->moveNext();
+              }
+           }
+        }
 		//die ('stop');
 		if($base->db->debug==true)
 		{

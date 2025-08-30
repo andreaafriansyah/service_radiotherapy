@@ -6324,7 +6324,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
 
   function sub_tebusan_resep_elektronik($base) /*{{{*/
   {
-  //  if($this->S['userdata']->pid==1)$base->db->debug=true;
+    if($this->S['userdata']->pid==1)$base->db->debug=true;
     //$base->db->debug = 1;
     $tpl = $base->_get_tpl('apotek.report.tebusan_resep_elektronik.html');
 
@@ -6560,7 +6560,7 @@ function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
           'ditebus' => number_format($item['qty_tebus'],0,'',''),
           'selisih' => $selisih,
           'statuscolor' => $item['sumber'] == 2 ? 'bg-color-red' : '',
-          'status' => $status,
+          'status' => ($status == '') ? 'Ditebus' : $status,
           'obat_diganti' => $status == 'Diganti' ? $item['nama_barang_tebus'] : '',
           'notes' => $item['notes'],
           'vharga' => $vharga,

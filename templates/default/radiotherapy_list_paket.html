@@ -1,0 +1,112 @@
+<!-- start hemodialisa_list_paket.html -->
+<script language="javascript">
+function check_one_field(f)
+{
+	return true;
+}
+function disp_period(disp)
+{
+	if(disp=='t')
+		document.getElementById('showperiode').style.display = "";
+	else
+		document.getElementById('showperiode').style.display = "none";
+}
+</script>
+<div class="general-container">
+
+    {JAVA}
+    <form class="forms" name="form1" method="POST" action="?mod=radiotherapy_setup&cmd=paket_radiotherapy">
+        <header>{TITLE_LIST_ORDER}</header>
+        <input type="hidden" name="show" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Medical Record ID</label>
+                    <input name="pid" type="text" id="regpid" value="{pid}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NO_REGISTRASI}</label>
+                    <input name="regpid" type="text" id="pid" value="{regpid}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{NAMA}</label>
+                    <input type="text" name="nama" id="nama" value="{nama}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{STATUSORDER}</label>
+                    <span>
+                        <input name="stator" type="radio" value="buka" {CHKBUKA} onchange="disp_period('f');" />{buka}
+                        <input name="stator" type="radio" value="tutup" {CHKTUTUP} onchange="disp_period('t');" />{tutup}
+                        <input name="stator" type="radio" value="all" {CHKALL} onchange="disp_period('t');" />{all}
+                    </span>
+                </div>
+            </fieldset>
+            <div class="clear-fix clear"></div>
+            <fieldset class="thd">
+                <div id="showperiode" {DISPPERIOD}>
+                    <label>{PERIODE}</label>
+                    <input type='text' class='float' style="width: 20%;" name="startdate" value="{VSTART}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('startdate', 'dd-mm-y')"></span>
+                    <span class="float text" style="margin: 4px 10px;">{SAMPAI}</span>
+                    <input type='text' class='float' style="width: 20%;" name="enddate" value="{VEND}" size='11' maxlength='10'>
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('enddate', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+        </div>
+         <footer>
+            <input class="btn btn-primary" type="submit" name="Submit" value="{FIND}" onClick="form1.show.value='t';check_one_field(this.form);">
+        </footer>
+    </form>
+
+    <div style="display: {DISP};">
+
+    <table width="100%" class="typ1 strp">
+        <div class="header">Daftar Pasien Paket</div>
+    <thead> 
+    <tr align="center" >
+    <th width="20">NO</th>
+    <th width="75">{TGL_ORDER}</th>
+    <th width="75">NO.ORDER</th>
+    <th width="75">NO.REG.</th>
+    <th width="75">{NO_RM}</th>
+    <th>{NM_PASIEN}</th>
+    <th width="150">{TINDAKAN PESANAN}</th>
+    <th>{SUDAH}</th>
+    <th>Kuota Paket</th>
+    <th>{STATUS}</th>
+    <th>{FUNGSI}</th>
+    </tr>
+    </thead>
+    {KOSONG} 
+    <!-- BEGIN DYNAMIC BLOCK: row -->
+    <tr>
+    <td align="center">{VNO}</td> 
+    <td align="center">&nbsp;{VTGL_ORDER}</td>
+    <td align="center">{VNO_ORDER}</td>
+    <td align="center">{VNOREG}</td>
+    <td align="center">&nbsp;{VNO_RM}</td>
+    <td > {VSEX}&nbsp;{VNM_PASIEN}</td>
+    <td align="left" >{VTREAT}&nbsp;</td>
+    <td align="center" >{VSUDAH}</td>
+    <td>{VKUOTA}</td>
+    <td align="center" >{VSTATUS}</td>
+    <td align="center" ><!--{IMGNOTIFY}-->
+    <!--{IMG2}&nbsp;-->
+    {VFUNGSI}&nbsp;</td>
+    </tr>
+    <!-- END DYNAMIC BLOCK: row -->
+    <tfoot>
+    <td colspan="10" align="right" valign="middle" class="paging">{PREVNEXT}</td>
+    </tfoot>
+    </table>
+
+    </div>
+
+</div>
+<!-- end hemodialisa_list_paket.html -->

@@ -1567,7 +1567,7 @@
 
 	function sub_esign_request_detail ($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$dp = new dateparse;
 		$tpl = $base->_get_tpl('e_sign/esign_request_detail.html');
 		$erid = $this->get_var('erid', '', 'int');
@@ -1653,7 +1653,7 @@
 
 	function sub_send_otp_to_user ($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$erid = $this->get_var('erid', '', 'int');
 		$order_id_arr = $this->get_var('order_id_arr', array(), 'txt');
 		$esign_name = $this->get_var('esign_name', '', '');
@@ -1773,6 +1773,7 @@
 	function sub_open_signed_document ($base) /*{{{*/
 	{
 		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		 
 		$source = $this->get_var('source', '', 'txt');
 		$reff_id = $this->get_var('reff_id', '', 'int');
 		$regpid = $this->get_var('regpid', '', 'int');
@@ -1788,6 +1789,7 @@
 		$pdf_location_final = $rs->fields['pdf_location_final'];
 
 		$also_check_file_exists = $this->cfg->driver == 'privy' && $rs->fields['signer_status'] == 3 && ($pdf_location_final == '' || !file_exists($base->kcfg['basedir'].$pdf_location_final));
+		
 		if ($this->cfg->driver == 'privy' && $rs->fields['signer_status'] != 3) {
 			$pdf_location_final = $rs->fields['pdf_location_original'];
 		} else if (!$is_latest && $also_check_file_exists) {
@@ -1805,6 +1807,27 @@
 			$ok = $base->db->Execute("UPDATE esign_document
 				SET latest_download_time = now(), pdf_location_final = '{$pdf_location_final}'
 				WHERE edid = {$rs->fields['edid']}");
+			// B: Tambahan simpan ke folder hasil_penunjang
+			if ($ok) {
+				$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+				$penunjang_filename = '';
+
+				if ($source == 'radiologi') {
+					$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
+				} elseif ($source == 'laboratorium') {
+					$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
+				}
+
+				if ($penunjang_filename) {
+					$dir = $base->kcfg['basedir'];
+					$folder_penunjang = dirname($dir . $penunjang_filename);
+					if (!is_dir($folder_penunjang)) {
+						mkdir($folder_penunjang, 0777, true);
+					}
+					copy($dir.$pdf_location_final, $dir.$penunjang_filename);
+				}
+			}
+			// E: Tambahan simpan ke folder hasil_penunjang
 			if ($base->db->debug) {
 				$base->db->rollbackTrans();
 				die('DEBUG');
@@ -1815,12 +1838,40 @@
 			}
 		}
 
+		if ($pdf_location_final) {
+			$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+			$penunjang_filename = '';
+
+			if ($source == 'radiologi') {
+				$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
+			} elseif ($source == 'laboratorium') {
+				$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
+			}
+
+			if ($penunjang_filename) {
+				$dir = $base->kcfg['basedir'];
+				$folder_penunjang = dirname($dir . $penunjang_filename);
+				if (!is_dir($folder_penunjang)) {
+					mkdir($folder_penunjang, 0777, true);
+				}
+
+				// cek file dulu biar aman
+				if (file_exists($dir.$pdf_location_final)) {
+					copy($dir.$pdf_location_final, $dir.$penunjang_filename);
+				} else {
+					error_log("GAGAL COPY: File tidak ditemukan di ".$dir.$pdf_location_final);
+				}
+			}
+		}
+
 		$document = file_get_contents($base->kcfg['basedir'].$pdf_location_final);
 
-		header('Content-Disposition: inline; filename="'.$rs->fields['filename'].'"');
-		header("Content-type:application/pdf");
-		echo $document;
-		die();
+	
+			header('Content-Disposition: inline; filename="'.$rs->fields['filename'].'"');
+			header("Content-type:application/pdf");
+			echo $document;
+			die();
+		
 	} /*}}}*/
 
 	function _handleResponseThenClose ($alert) /*{{{*/
@@ -1862,7 +1913,8 @@
 		$base->db->SetFetchMode(ADODB_FETCH_ASSOC);
 		$rs = $base->db->Execute("SELECT pid, name_real AS nama, esign_name, {$case_person_type} AS person_type FROM person WHERE esign_certified IS TRUE {$addSQL}
 			UNION ALL
-			SELECT pid, name_real AS nama, esign_name, 'patient' AS person_type FROM esign_relations WHERE esign_certified IS TRUE {$addSQLRelations}", $paramSQL);
+			SELECT pid, name_real || ' [Keluarga Pasien]' AS nama, esign_name, 'patient' AS person_type FROM esign_relations WHERE esign_certified IS TRUE {$addSQLRelations}", $paramSQL);
+
 		$base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
 
 		if (!$rs) {
@@ -2218,11 +2270,11 @@
         exit;
     } /*}}}*/
 
-		function sub_apiCheckStatusDocument ($base) /*{{{*/
+		function sub_apiCheckStatusDocument ($base, $source ='', $reff_id = '', $from ='' ) /*{{{*/
 		{
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-			$source = $this->get_var('source', '', 'txt');
-			$reff_id = $this->get_var('reff_id', '', 'int');
+			$source = ($source) ? $source : $this->get_var('source', '', 'txt');
+			$reff_id = ($reff_id) ? $reff_id : $this->get_var('reff_id', '', 'int');
 			$base->db->beginTrans();
 
 			if (empty($reff_id)) {
@@ -2295,14 +2347,16 @@
 				$base->db->commitTrans();
 			}
 
-			echo json_encode(array(
-				'success' => (bool) $ok,
-				'message' => $ok ? 'Ok' : 'Error',
-				'data' => array(
-					'signer_status_done' => $signer_status_done,
-				),
-			));
-			die();
+			if($from == ''){
+				echo json_encode(array(
+					'success' => (bool) $ok,
+					'message' => $ok ? 'Ok' : 'Error',
+					'data' => array(
+						'signer_status_done' => $signer_status_done,
+					),
+				));
+				die();
+			}
 
 		} /*}}}*/
 
@@ -2479,17 +2533,58 @@
 			die('Error: empty source!');
 		}
 
+		$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
+
 		$dir = $base->kcfg['basedir'];
 		$filename = "esign/unsigned/".$source."-".$pid.'-'.$regpid.'-'.$reff_id.".pdf";
 
+		$penunjang_filename = "";
+
+		// Menyimpan ke hasil_penunjang untuk kebutuhan bridging WA Blast
+		if ($source == 'radiologi') {
+			$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
+		} elseif ($source == 'laboratorium') {
+			$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
+		}
+
+		// Memastikan folder hasil_penunjang ada
+		if ($penunjang_filename) {
+			$folder_penunjang = dirname($dir . $penunjang_filename);
+			if (!is_dir($folder_penunjang)) {
+				mkdir($folder_penunjang, 0777, true);
+			}
+		}
+
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
-				$path = 'sysmex/pdf/'.$reff_id.'.pdf';
-				if (!file_exists($dir.$path)) {
-					$ok = false;
-				} else {
-					copy($dir.$path, $dir.$filename);
-					$ok = file_exists($dir.$filename);
+				$is_pa = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid =" .$reff_id);
+
+				if($is_pa == 't'){
+					$complete_url = $base->kcfg['url']."print.php?mod=laboratory_list_order_search_detail_nh&locid=".$reff_id;
+
+					$data_pdf = array(
+                	                        'filename'  => $dir.$filename,
+        	                                'url'  => $complete_url,
+	                                );	
+
+                        	        loadClass('pdf_utility');
+                                	$pdf_utility = new pdf_utility;
+                                	$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
+
+                                	$ok = $res['response']['status'] == 'success';
+				}else{
+					$path = 'sysmex/pdf/'.$reff_id.'.pdf';
+					if (!file_exists($dir.$path)) {
+					
+					
+						$ok = false;
+					} else {
+						copy($dir.$path, $dir.$filename);
+						if ($penunjang_filename && !file_exists($dir.$penunjang_filename)) {
+							copy($dir.$path, $dir.$penunjang_filename); // tambahan untuk hasil_penunjang
+						}
+						$ok = file_exists($dir.$filename);
+					}
 				}
 			} else {
 				if ($source == 'radiologi') {
@@ -2506,6 +2601,10 @@
 				loadClass('pdf_utility');
 				$pdf_utility = new pdf_utility;
 				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
+
+				if ($penunjang_filename && $res['response']['status'] == 'success' && !file_exists($dir.$penunjang_filename)) {
+					copy($dir.$filename, $dir.$penunjang_filename);
+				}	
 
 				$ok = $res['response']['status'] == 'success';
 			}
@@ -2525,7 +2624,7 @@
 		$regpid = $this->get_var('regpid', '', 'int');
 		$pid = $this->get_var('pid', '', 'int');
 		$ok = true;
-
+		
 		if (empty($reff_id)) {
 			die('Error: empty reff_id!');
 		}
@@ -2557,6 +2656,13 @@
 			'create_id' => $this->S['userdata']->pid,
 			'create_time' => 'now()',
 		);
+
+		if($source == 'radiologi' || $source == 'laboratorium'){
+			$autosign = 1;
+		}else{
+			$autosign = 0;
+		}
+
 
 		$rs = $base->dbQuery("SELECT * FROM esign_document WHERE source = '{$source}' AND reff_id = {$reff_id}");
 
@@ -2621,22 +2727,23 @@
 					'data' => $coordinate,
 					'user_id' => $signature['signer_name'],
 					'qr_position' => $qr_position,
+					'autosign' => $autosign
 				);
 			} else {
 				$ok = false;
 			}
-		}
-
-		if ($ok) {
-			loadClass('esign');
-			$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
-			$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
-			if ($upload_result['status'] != 'ok') {
-				die('Gagal Mengirim Dokumen ke Provider! ["'.$upload_result['msg'].'"]');
+					
+			if ($ok) {
+				loadClass('esign');
+				
+				$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
+				$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
+				if ($upload_result['status'] != 'ok') {	
+					die('Gagal Mengirim Dokumen ke Provider!');
+				}	
 			}
-		}
 
-		$rs = $base->dbQuery("SELECT * FROM esign_document_signer WHERE 1=2");
+			$rs = $base->dbQuery("SELECT * FROM esign_document_signer WHERE 1=2");
 		$i = 0;
 		foreach ($data_signer as $signature) {
 			if (!$ok) break;
@@ -2675,6 +2782,8 @@
 			'message' => $ok ? 'Ok' : 'Error',
 		));
 		die();
+		}
+		
 	} /*}}}*/
 
     function sub_redirect_register_user_relation($base)
@@ -3015,6 +3124,7 @@
 			// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 			$pid = $this->get_var('pid', '', 'int');
 			$esign_name = $this->get_var('esign_name', '', 'txt');
+			$base->db->beginTrans();
 
 			$rs = $base->db->Execute("SELECT esign_name, esign_certified FROM person WHERE pid = ?", array($pid));
 

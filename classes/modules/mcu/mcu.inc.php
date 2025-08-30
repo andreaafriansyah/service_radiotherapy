@@ -89,7 +89,7 @@ class mcu extends modules
 
   function sub_list_pasien_mcu ($base) /*{{{*/
   {
-    #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
     $xls = $this->get_var('xls');
     if ($xls=='t'){
         $tpl      = $base->_get_tpl('mcu_pasien_list_xls.html');
@@ -672,7 +672,7 @@ class mcu extends modules
 	//edit icep 22 agustus 2014
 		function sub_add_paket_mcu($base)/*{{{*/
 		{
-//			if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
+			//if($_SESSION['userdata']->pid=='1')$base->db->debug =true;
 			$tpl = $base->_get_tpl("mcu_paket_form.html");
 			$tpl->defineDynamicBlock('row');
 			
@@ -732,7 +732,7 @@ class mcu extends modules
 					add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').");";*/
                     //new icep, ada kso
                     $add_lab .= " 
-					add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').",".@number_format($rspaket->fields['cost_jp_labrad'], 0, '.','').",".@number_format($rspaket->fields['kso_labrad'], 0, '.','').",'".$rspaket->fields['keterangan_labrad']."');";
+					add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').",".@number_format($rspaket->fields['cost_jp_labrad'], 0, '.','').",".@number_format($rspaket->fields['kso_labrad'], 0, '.','').",'".$rspaket->fields['keterangan_labrad']."', 'f');";
 				}
 				if($rspaket->fields['mmid']==-2)
 				{					
@@ -742,7 +742,14 @@ class mcu extends modules
                     
 				}
 				
-
+				if($rspaket->fields['mmid']==-3)
+                                {
+                                        /*$add_lab .= "
+                                        add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').");";*/
+                    //new icep, ada kso
+                    $add_lab .= "
+                                        add_item_lab(".$rspaket->fields['lpid'].",'".$rspaket->fields['nama_labrad']."',".@number_format($rspaket->fields['tarif_dasar'], 0, '.','').",".@number_format($rspaket->fields['cost_dr_labrad'], 0, '.','').",".@number_format($rspaket->fields['sales_rs_labrad'], 0, '.','').",".@number_format($rspaket->fields['cost_jp_labrad'], 0, '.','').",".@number_format($rspaket->fields['kso_labrad'], 0, '.','').",'".$rspaket->fields['keterangan_labrad']."', 't');";
+                                }
 				
 
 				$rspaket->movenext();
@@ -931,7 +938,15 @@ class mcu extends modules
 			'TOTRSLAB'	=> 0,
 			'TOTJPLAB'	=> 0,
 			'TOTKSOLAB' => 0,//icep
-						
+
+			'MYLAB_PA_LPID'    => '',
+			'SUBTOTLAB_PA' => 0,
+                        'TOTALLAB_PA'      => 0,
+                        'TOTDRLAB_PA'      => 0,
+                        'TOTRSLAB_PA'      => 0,
+                        'TOTJPLAB_PA'      => 0,
+                        'TOTKSOLAB_PA' => 0,//andre
+
 			'SUBTOTRAD' => 0,
 			'TOTALRAD'	=> 0,
 			'TOTDRRAD'	=> 0,
@@ -1329,7 +1344,7 @@ class mcu extends modules
 
 	function sub_act_paket_mcu($base)/*{{{*/
 	{	
-		// if($_SESSION['userdata']->pid==1) $base->db->debug = true; # DEBUG
+		//if($_SESSION['userdata']->pid==1) $base->db->debug = true; # DEBUG
 		$base->db->beginTrans();
 
 		$mode = $this->get_var('mode');
@@ -1349,13 +1364,20 @@ class mcu extends modules
 		$cost_jp = $this->get_var('cost_jp');
 		$ket = $this->get_var('ket');
 		
-		$lpid = $this->get_var('lpid');
+		$lpid = $this->get_var('lpid');	
 		$cost_dr_lab = $this->get_var('cost_dr_lab');
 		$sales_rs_lab = $this->get_var('sales_rs_lab');
 		$cost_jp_lab = $this->get_var('cost_jp_lab');
 		$kso_lab = $this->get_var('kso_lab');//icep
 		$ket_lab = $this->get_var('ket_lab');
-				
+
+		$lpid_pa = $this->get_var('lpid_pa');
+                $cost_dr_lab_pa = $this->get_var('cost_dr_lab_pa');
+                $sales_rs_lab_pa = $this->get_var('sales_rs_lab_pa');
+                $cost_jp_lab_pa = $this->get_var('cost_jp_lab_pa');
+                $kso_lab_pa = $this->get_var('kso_lab_pa');//icep
+                $ket_lab_pa = $this->get_var('ket_lab_pa');
+
 		$rsid = $this->get_var('rsid');
 		$cost_dr_rad = $this->get_var('cost_dr_rad');
 		$sales_rs_rad = $this->get_var('sales_rs_rad');
@@ -1446,7 +1468,7 @@ class mcu extends modules
 		// DETAIL PAKET		
 		if(is_array($check) && $ok)
 		{
-			$mmid_exsis = '-1,-2';
+			$mmid_exsis = '-1,-2,-3';
 			
 			foreach($check as $idx => $val)
 			{
@@ -1464,9 +1486,8 @@ class mcu extends modules
 				if($cek_ada > 0)  // kalo sudah ada di edit aja
 				{
 					$sql = "UPDATE mcu_paket_d 
-    							SET 
-										-- tarif = ".($cost_dr[$idx]+$sales_rs[$idx]).",
-										tarif = ".($cost_dr[$idx]+$sales_rs[$idx]+$cost_jp[$idx]).",
+    							SET 	
+								tarif = ".($cost_dr[$idx]+$sales_rs[$idx]+$cost_jp[$idx]).",
     								cost_dr = ".($cost_dr[$idx]).",
     								sales_rs = ".($sales_rs[$idx]).",
     								cost_jp = ".($cost_jp[$idx]).",
@@ -1475,7 +1496,7 @@ class mcu extends modules
     								  mmid = ".$mmid[$idx].";";
 				}
 				else              // kalo belum ada di tambah baru
-				{
+				{	
 					$sql = "INSERT INTO mcu_paket_d (mpid, mmid, 
 													 tarif, cost_dr, sales_rs, cost_jp,
 													 keterangan) 
@@ -1541,8 +1562,8 @@ class mcu extends modules
 								cost_jp = ".($cost_jp_lab[$idx]).",
 								kso = ".($kso_lab[$idx]).",
 								keterangan = '".$ket_lab[$idx]."',
-                modify_id = ".$_SESSION['userdata']->pid.",
-                modify_time = 'NOW()'
+                						modify_id = ".$_SESSION['userdata']->pid.",
+                						modify_time = 'NOW()'
 							WHERE mpdid = ".$mpdid." AND
 								  lpid = ".$idx.";";
 				}
@@ -1567,6 +1588,82 @@ class mcu extends modules
 			// DELETE yang ngga ada di list lagi
 			$ok = $base->dbquery("DELETE FROM mcu_paket_list WHERE mpdid = ".$mpdid." AND lpid NOT IN (".$lpid_exsis.")");
 		}
+
+		// DETAIL LAB
+                if(is_array($lpid_pa) && $ok)
+                {
+                        // cek lab di mcu_paket_d udah ada apa belum
+                        $mpdid = $base->dbgetone("SELECT mpdid FROM mcu_paket_d WHERE mpid = ".$mpid." AND mmid = -3 ");
+
+                        if($mpdid > 0)
+                        {
+                                $sql = "UPDATE mcu_paket_d
+                                                SET keterangan = ''
+                                                WHERE mpid = ".$mpid." AND
+                                                          mmid = -3 ";
+                        }
+                        else
+                        {
+                                $mpdid = $base->dbgetone("SELECT nextval('mcu_paket_d_mpdid_seq');");
+                                $sql = "INSERT INTO mcu_paket_d (mpdid, mpid, mmid, tarif, cost_dr, sales_rs, keterangan)
+                                                                             VALUES (".$mpdid.",".$mpid.", -3, 0, 0, 0, '0');";
+                        }
+                        $ok = $base->dbquery($sql);
+
+                        $lpid_exsis = '0';
+
+                        foreach($lpid_pa as $idx => $val)
+                        {
+                                //echo 'lpid : '.$lpid[$val].' || cost_dr_lab : '.$cost_dr_lab[$val].' || sales_rs_lab : '.$sales_rs_lab[$val].' || ket_lab : '.$ket_lab[$val].'<br>';
+
+                                $lpid_exsis .= ','.$idx;
+
+                                // cek dulu udah ada apa belum
+                                $cek_ada = 0;
+                                if($mode=='edit')
+                                {
+                                        $cek_ada = $base->dbgetone("SELECT mplid FROM mcu_paket_list WHERE mpdid = ".$mpdid." AND lpid = ".$idx);
+                                }
+
+				if($cek_ada > 0)  // kalo sudah ada di edit aja
+                                {
+                                        //edit icep, ada kso lab
+                                        $sql = "UPDATE mcu_paket_list
+                                                        SET
+                                                                -- tarif = ".($cost_dr_lab[$idx]+$sales_rs_lab[$idx]).",
+                                                                tarif = ".($cost_dr_lab_pa[$idx]+$sales_rs_lab_pa[$idx]+$cost_jp_lab_pa[$idx]).",
+                                                                cost_dr = ".($cost_dr_lab_pa[$idx]).",
+                                                                sales_rs = ".($sales_rs_lab_pa[$idx]).",
+                                                                cost_jp = ".($cost_jp_lab_pa[$idx]).",
+                                                                kso = ".($kso_lab_pa[$idx]).",
+                                                                keterangan = '".$ket_lab_pa[$idx]."',
+                                                                modify_id = ".$_SESSION['userdata']->pid.",
+                                                                modify_time = 'NOW()'
+                                                        WHERE mpdid = ".$mpdid." AND
+                                                                  lpid = ".$idx.";";
+                                }
+                                else              // kalo belum ada di tambah baru
+                                {
+                                        //edit icep, ada kso lab
+                                        $sql = "INSERT INTO mcu_paket_list (mpdid, lpid,
+                                                                                                        tarif, cost_dr,
+                                                                                                        sales_rs, cost_jp, kso,
+                                                                                                        keterangan, create_id, modify_id)
+                                                                                   VALUES (".$mpdid.",".$idx.",
+                                                                                                -- ".($cost_dr_lab[$idx]+$sales_rs_lab[$idx]).",
+                                                                                                ".($cost_dr_lab_pa[$idx]+$sales_rs_lab_pa[$idx]+$cost_jp_lab_pa[$idx]).",
+                                                                                                        ".($cost_dr_lab_pa[$idx]).",
+                                                                                                        ".($sales_rs_lab_pa[$idx]).", ".($cost_jp_lab_pa[$idx]).", ".($kso_lab_pa[$idx]).",
+                                                                                                        '".$ket_lab_pa[$idx]."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.");";
+                                }
+
+                                $ok = $base->dbquery($sql);
+                        }
+
+                        // DELETE yang ngga ada di list lagi
+                        $ok = $base->dbquery("DELETE FROM mcu_paket_list WHERE mpdid = ".$mpdid." AND lpid NOT IN (".$lpid_exsis.")");
+                }
+
 		
 		// DETAIL RAD
 		if(is_array($rsid) && $ok)
@@ -1681,6 +1778,7 @@ class mcu extends modules
 
   function sub_view_paket_mcu($base)/*{{{*/ //TODO RAPIHIN BOS!!!!
   {
+	  	if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$tpl = $base->_get_tpl("mcu_paket_view.html");
 		$is_excel = $this->get_var('is_excel');
 		if ($is_excel == 'yes') {
@@ -1716,7 +1814,7 @@ class mcu extends modules
 		while(!$rs->EOF)
 		{
 			$har=0;
-			if(($rs->fields['mmid']=='-1')||($rs->fields['mmid']=='-2'))  // UNTUK DETAIL LAB DAN RADIOLOGI
+			if(($rs->fields['mmid']=='-1')||($rs->fields['mmid']=='-2')||($rs->fields['mmid']=='-3'))  // UNTUK DETAIL LAB DAN RADIOLOGI
 			{
 				$tarif=0;
 				$har=0;
@@ -2178,6 +2276,7 @@ class mcu extends modules
     $mpid = $this->get_var('mpid', 0);
     $test = $this->get_var('test', '');
     $lpgid = $this->get_var('lpgid', '');
+    $is_pa = $this->get_var('is_pa', 'f', 'txt');
 
     if($test!='') $sql_filter = " AND LOWER(b.lpname) LIKE '%".strtolower($test)."%' ";
 
@@ -2190,6 +2289,7 @@ class mcu extends modules
       'VTEST' => $test,
       'MPID'  => $mpid,
       'CMBGROUP' => $cmbgroup,
+      'IS_PA' => $is_pa
     ));
 
 		$tpl2->defineDynamicBlock('row');
@@ -2197,6 +2297,12 @@ class mcu extends modules
 
 		// lab test group
     if($lpgid!='') $sql_filter_gr = " AND lpgid = ".$lpgid." ";
+
+	if($is_pa == 'f'){
+		$sql_filter_gr .= " AND is_pa = 'f' ";
+	}else{
+		$sql_filter_gr .= " AND is_pa = 't' ";
+	}
 
 		$sql = "SELECT lpgid, lpgrname FROM lab_paramgroup WHERE 1=1 ".$sql_filter_gr." ORDER BY no_urut";
 		$rs = $base->dbQuery($sql);
@@ -2256,7 +2362,8 @@ class mcu extends modules
   				'VHRG_RS'	  => $rs2->fields['sales_rs'],
   				'VHRG_JP'  => $rs2->fields['cost_jp'],
   				'VHRG_KSO'  => $rs2->fields['kso'], // icep
-  				'DATA2'     => $c,
+				'DATA2'     => $c,
+				'VIS_PA'    => $is_pa,
         ));
 
     		$tpl3->parseConcatDynamic('row');
@@ -2532,36 +2639,6 @@ class mcu extends modules
       }
 
 		$tpl->assign('VSTATUS_RIWAYAT',$status_riwayat);
-
-    //B: hotfix_edit_tindakan
-		$sql_old="SELECT a.*,b.module_name,b.tarif, c.mcudid, c.is_cancel, c.persentase_pengurang_tarif, 
-				   (CASE WHEN a.mmid = -1 THEN
-						d.tester_id
-					WHEN a.mmid = -2 THEN
-						e.tester_id
-					ELSE
-            CASE WHEN h.jmid NOTNULL THEN
-              h.doctor_id
-            ELSE
-						  c.doctor_id
-            END
-					END) as doctor_id,
-					d.locid,
-					e.romid,
-					b.mstid,
-					g.is_old, 
-					c.mpdid
-			  FROM mcu_paket_d a
-					LEFT JOIN mcu_pasien f ON a.mpid = f.mpid AND f.regpid = $regpid 
-				   	LEFT JOIN mcu_dokter c ON c.mpdid = a.mpdid AND c.regpid = $regpid 
-					LEFT JOIN laboratory_order_chem d ON f.mpaid = d.mpaid  AND a.mmid = -1
-					LEFT JOIN radiologi_order_mst e ON f.mpaid = e.mpaid AND a.mmid = -2
-					INNER JOIN mcu_module b ON a.mmid=b.mmid
-          LEFT JOIN rehab_medik_tindakan_list h ON f.mpaid = h.mpaid AND h.regpid = $regpid AND h.ptiid = b.id_master
-					LEFT JOIN mcu_setup_template g ON b.mstid=g.mstid
-			  WHERE a.mmid=b.mmid AND a.mpid=$mpid
-			  ORDER BY b.urutan,e.romid";
-
     $sql = "SELECT
         d.*,
         e.module_name,
@@ -2571,7 +2648,9 @@ class mcu extends modules
         b.persentase_pengurang_tarif,
         (CASE
           WHEN d.mmid = -1 THEN
-            aa.tester_id
+	    aa.tester_id
+	  WHEN d.mmid = -3 THEN
+	    xx.tester_id
           WHEN d.mmid = -2 THEN
             ab.tester_id
           ELSE
@@ -2591,7 +2670,9 @@ class mcu extends modules
         aa.is_finished AS is_done_lab,
         (CASE
           WHEN d.mmid = -1 THEN
-            aa.is_finished
+	    aa.is_finished
+	  WHEN d.mmid = -3 THEN
+	    xx.is_finished
           WHEN d.mmid = -2 THEN
             (ab.tgl_selesai IS NOT NULL)
           ELSE
@@ -2618,7 +2699,12 @@ class mcu extends modules
         d.mmid = e.mmid
       LEFT JOIN laboratory_order_chem aa ON
         a.mpaid = aa.mpaid
-        AND d.mmid = -1
+	AND d.mmid = -1
+	AND aa.is_pa != 't'
+      LEFT JOIN laboratory_order_chem xx ON
+	a.mpaid = xx.mpaid
+	AND d.mmid = -3
+	AND xx.is_pa = 't'
       LEFT JOIN radiologi_order_mst ab ON
         a.mpaid = ab.mpaid
         AND d.mmid = -2
@@ -2652,7 +2738,8 @@ class mcu extends modules
         b.is_cancel,
         b.persentase_pengurang_tarif, 
         aa.tester_id,
-        ab.tester_id,
+	ab.tester_id,
+	xx.tester_id,
         h.jmid,
         h.doctor_id,
         ad.doctor_id,
@@ -2663,7 +2750,8 @@ class mcu extends modules
         g.alid,
         ad.is_done,
         aa.is_finished,
-        ab.tgl_selesai,
+	ab.tgl_selesai,
+	xx.is_finished,
 	b.note_cancel
       ORDER BY d.mpdid";
     //E: hotfix_edit_tindakan
@@ -2699,7 +2787,19 @@ class mcu extends modules
               $href = "print.php?mod=radiologi_result&romid={$romid}&".MYSID."";
         			$vonp="NewWindow('{$href}', 'mcu_form_print{$i}', 900,630, 'yes');";
             }
-        		break;
+	    break;
+		case -3: //Patologi Anatomi
+			$locid = $base->dbgetone("SELECT locid FROM laboratory_order_chem WHERE mpaid = ".$mpaid);
+                        $von="";
+
+                        if($locid=='')
+                                $vonp="alert('".$base->getLang('Order tidak ditemukan')."');";
+                        else {
+              			$href = "print.php?mod=laboratory_list_order_search_detail&locid=".$locid."&".MYSID."";
+				
+				$vonp="NewWindow('{$href}', 'mcu_lab_print', 900,630, 'yes');";
+			}
+			break;
         	default: // EQ & TDK
 						if ($is_old_template != 't' ) {
 							if ($rs->fields['alid'] != '') {
@@ -4646,9 +4746,10 @@ class mcu extends modules
 		$sql = "SELECT a.mmid, b.module_name, a.mpdid, b.did, c.mcudid, c.is_cancel, b.is_need_doctor, c.note_cancel,
 					   (CASE WHEN a.mmid = -1 THEN
 							d.tester_id
+						WHEN a.mmid = -3 THEN
+							x.tester_id
 						WHEN a.mmid = -2 THEN
-              -- e.tester_id -- hotfix_edit_tindakan
-              NULL
+             						NULL 
 						ELSE
               CASE WHEN f.jmid NOTNULL THEN
                 f.doctor_id
@@ -4662,8 +4763,9 @@ class mcu extends modules
 				FROM mcu_paket_d a 
 					LEFT JOIN mcu_module b ON a.mmid = b.mmid 
 					LEFT JOIN mcu_dokter c ON c.mpdid = a.mpdid AND c.regpid = $regpid AND c.mpaid = $mpaid
-					LEFT JOIN laboratory_order_chem d ON d.mpaid = $mpaid AND d.regpid = $regpid AND a.mmid = -1
-          -- LEFT JOIN radiologi_order_mst e ON e.mpaid = $mpaid AND e.regpid = $regpid AND a.mmid = -2 -- hotfix_edit_tindakan
+					LEFT JOIN laboratory_order_chem d ON d.mpaid = $mpaid AND d.regpid = $regpid AND a.mmid = -1 AND d.is_pa != 't'
+	  				LEFT JOIN laboratory_order_chem x ON x.mpaid = $mpaid AND x.regpid = $regpid AND a.mmid = -3 AND x.is_pa = 't'
+		-- LEFT JOIN radiologi_order_mst e ON e.mpaid = $mpaid AND e.regpid = $regpid AND a.mmid = -2 -- hotfix_edit_tindakan
           LEFT JOIN rehab_medik_tindakan_list f ON f.mpaid = $mpaid AND f.regpid = $regpid AND f.ptiid = b.id_master
           LEFT JOIN rehab_jangmed_order g ON g.jmid = f.jmid
 				WHERE a.mpid = ".$rs->fields['mpid']."
@@ -4675,7 +4777,7 @@ class mcu extends modules
 			$tdcekcancelnone = $checked = '';
 			$none = 'none';
       //$doc_disabled = '';
-			if($rs->fields['mmid'] == 0 || $rs->fields['mmid'] == -1 || $rs->fields['mmid'] == -2) $tdcekcancelnone = 'none';
+			if($rs->fields['mmid'] == 0 || $rs->fields['mmid'] == -1 || $rs->fields['mmid'] == -2 || $rs->fields['mmid'] == -3) $tdcekcancelnone = 'none';
 			else {
 				if($rs->fields['is_cancel']=='t') {
 					$checked = 'checked';
@@ -4789,7 +4891,50 @@ class mcu extends modules
 						$tpl->parseConcatDynamic('row');
 						$rd->moveNext();
 					}
-			} elseif($rs->fields['mmid'] == -2) { # RAD
+			}else if($rs->fields['mmid'] == -3) { # LAB
+                                        $sqd = "SELECT b.lpid, b.lpname,
+                                                                   c.is_cancel,
+                                                                   c.persentase_pengurang_tarif
+                                                                   , c.note_cancel
+                                                        FROM mcu_paket_list a
+                                                                 LEFT JOIN mcu_pasien_list c ON a.mplid = c.mplid AND c.mpaid = ".$mpaid.",
+                                                                 laboratory_param b
+                                                        WHERE a.lpid = b.lpid AND a.mpdid = " . $rs->fields['mpdid'];                                                                                                                        
+                                        $rd = $base->dbQuery($sqd);
+                                        if(!$rd->EOF) while (!$rd->EOF) {
+                                                $checked = '';
+                                                $none = 'none';
+                                                if($rd->fields['is_cancel']=='t')
+                                                {
+                                                        $checked = 'checked';
+                                                        $none = '';
+                                                }
+
+                                                $tpl->assignDynamic('row', array(
+                                                        'VNO'                           =>      '',
+                                                        'VMOD'                          =>      '&nbsp;&nbsp;<span style="color:#000;font-style:italic; font-size:10px;">'.$rd->fields['lpname'].'</span>',
+                                                        'MCU_MODULE_DOC'        => '',
+                                                        'Tidak dilakukan'       => $base->getLang('Tidak dilakukan'),
+                                                        'mmid'                          => $rs->fields['mmid'],
+                                                        'checked'                       => $checked,
+                                                        'none'                          => $none,
+                                                        'vpengurang'            => $rd->fields['persentase_pengurang_tarif'],
+                                                        'tdcekcancelnone'       => '',
+                                                        'arrid'                         => ($rd->fields['lpid']) ? '['.$rd->fields['lpid'].']' : 'null',
+                                                        'id'                            => ($rd->fields['lpid']) ? $rd->fields['lpid'] : 'null',
+                                                        'CMBDOC'                        => '',
+
+                                                        'vdis_note_cancel'      => $rd->fields['is_cancel'] == 't' ? '' : 'none',
+                                                        'vread_note'            => $rd->fields['is_cancel'] == 't' ? 'readonly' : '',
+                                                        'vnote_cancel'          => $rd->fields['note_cancel'],
+                                                ));
+
+                                                $tpl->parseConcatDynamic('row');
+                                                $rd->moveNext();
+                                        }
+                        }  
+			
+			elseif($rs->fields['mmid'] == -2) { # RAD
           //B: hotfix_edit_tindakan
           /*$sqd = "SELECT b.rsid, b.jenis_periksa,
                    c.is_cancel,
@@ -5031,7 +5176,7 @@ class mcu extends modules
 
 	function sub_mcu_act_edit_tindakan($base)
 	{
-     //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+     		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$mpaid = $this->get_var('mpaid'); 
 		$regpid = $this->get_var('regpid');
@@ -5076,7 +5221,7 @@ class mcu extends modules
 			$rec_def['modify_id'] = $rec_lab['modify_id'] = $rec_rad['modify_id'] = $_SESSION['userdata']->pid;
 			$rec_def['modify_time'] = $rec_lab['modify_time'] = $rec_rad['modify_time'] = $modify_time;
 			
-			if($rs->fields['mmid'] == -1) 
+			if($rs->fields['mmid'] == -1 || $rs->fields['mmid'] == -3) 
 			{ # LAB
 
 				// cek ordernya
@@ -5504,7 +5649,7 @@ class mcu extends modules
             if($rd->fields['need_doctor']=='f') // jika tidak dibutuhkan dokter maka dokternya adalah penanggung jawabnya
             {
               $doctor_id[$rs->fields['mmid']]= $koor_dok;
-            }
+	    }
             
             $sql_jo = "SELECT c.jmid, d.id_master, a.doc_id
                       FROM mcu_pasien a 

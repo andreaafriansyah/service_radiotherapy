@@ -8,9 +8,9 @@
     document.frm.action = '?mod=mcu_upload&cmd=form_upload&{SID}';
         document.frm.action += '&mcfid='+mcfid;
         document.frm.action += '&mpid='+mpid;
-        document.frm.action += '&nama_penjamin='+nama_penjamin;
-        document.frm.action += '&harga_paket='+harga_paket;
-        document.frm.action += '&nama_paket='+nama_paket;
+        document.frm.action += '&nama_penjamin='+nama_penjamin.value;
+        document.frm.action += '&harga_paket='+harga_paket.value;
+        document.frm.action += '&nama_paket='+nama_paket.value;
         document.frm.action += '&format_error={VFORMAT_ERROR}';
     document.frm.submit();
     return true;
@@ -21,9 +21,9 @@
     document.frm.action = '?mod=mcu_upload&cmd=form_upload&{SID}';
         document.frm.action += '&mcfid='+mcfid;
         document.frm.action += '&mpid='+mpid;
-        document.frm.action += '&nama_penjamin='+nama_penjamin;
-        document.frm.action += '&harga_paket='+harga_paket;
-        document.frm.action += '&nama_paket='+nama_paket;
+        document.frm.action += '&nama_penjamin='+nama_penjamin.value;
+        document.frm.action += '&harga_paket='+harga_paket.value;
+        document.frm.action += '&nama_paket='+nama_paket.value;
         document.frm.action += '&format_error={VFORMAT_ERROR}';
     document.frm.submit();
     return true;

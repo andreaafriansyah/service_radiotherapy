@@ -169,6 +169,10 @@ var RegistrationDetail = {
 			NewWindow('cetak.php?mod=print_antrian&cmd=print_antrian&regpid='+_REGPID+'&'+_SID, '', 'width=600,height=400,menubar=no,resizable=yes,scrollbars=yes');
 		});
 
+		$(document).off('click', 'button#print_single_antrian').on('click', 'button#print_single_antrian', function(){
+			NewWindow('cetak.php?mod=patient_printpopup&cmd=print_single_antrian&regpid='+_REGPID+'&'+_SID, '', 800, 600, 'yes');
+		});
+
 		$(document).off('click', 'button#edit_prioritas').on('click', 'button#edit_prioritas', function() {
 			popFullScreen2('index.php?mod=act_auth_edit_kelas&act=edit_prioritas&myhcid='+_HCID+'&regpid='+_REGPID+'&'+_SID, 'edit_prioritas');
 		});

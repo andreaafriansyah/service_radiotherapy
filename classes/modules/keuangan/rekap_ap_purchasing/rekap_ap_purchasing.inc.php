@@ -173,17 +173,17 @@ class rekap_ap_purchasing extends keuangan
 			$tpl->assignDynamic('row',array(
 				'VNo' 			=> $no++,
 				'VPerusahaan'	=> $rs->fields['nama_supp'],
-				'VPENERIMAAN'	=> ($excel == 'yes') ? $rs->fields['penerimaan'] 	: $this->format_money($base,$rs->fields['penerimaan']),
-				'VBELUMDIAKUI'	=> ($excel == 'yes') ? $belumdiakui				 	: $this->format_money($base,$belumdiakui),
-				'VDIAKUI'		=> ($excel == 'yes') ? $rs->fields['diakui'] 		: $this->format_money($base,$rs->fields['diakui']),
-				'VPPN'			=> ($excel == 'yes') ? $rs->fields['ppn'] 			: $this->format_money($base,$rs->fields['ppn']),
-				'VPPV'			=> ($excel == 'yes') ? $rs->fields['ppv'] 			: $this->format_money($base,$rs->fields['ppv']),
-				'VDISKON'		=> ($excel == 'yes') ? $rs->fields['diskon'] 		: $this->format_money($base,$rs->fields['diskon']),
-				'VRETUR'		=> ($excel == 'yes') ? $rs->fields['retur'] 		: $this->format_money($base,$rs->fields['retur']),
-				'VOTHER'		=> ($excel == 'yes') ? $rs->fields['other_cost'] 	: $this->format_money($base,$rs->fields['other_cost']),
-				'VTOTAL'		=> ($excel == 'yes') ? $rs->fields['total'] 		: $this->format_money($base,$rs->fields['total']),
-				'VPAYMENT'		=> ($excel == 'yes') ? $rs->fields['dibayar'] 		: $this->format_money($base,$rs->fields['dibayar']),
-				'VNOTPAID'		=> ($excel == 'yes') ? $belumdibayar		 		: $this->format_money($base,$belumdibayar),
+				'VPENERIMAAN'	=> ($excel == 'yes') ? round($rs->fields['penerimaan']) 	: $this->format_money($base,$rs->fields['penerimaan']),
+				'VBELUMDIAKUI'	=> ($excel == 'yes') ? round($belumdiakui)				 	: $this->format_money($base,$belumdiakui),
+				'VDIAKUI'		=> ($excel == 'yes') ? round($rs->fields['diakui']) 		: $this->format_money($base,$rs->fields['diakui']),
+				'VPPN'			=> ($excel == 'yes') ? round($rs->fields['ppn']) 			: $this->format_money($base,$rs->fields['ppn']),
+				'VPPV'			=> ($excel == 'yes') ? round($rs->fields['ppv']) 			: $this->format_money($base,$rs->fields['ppv']),
+				'VDISKON'		=> ($excel == 'yes') ? round($rs->fields['diskon']) 		: $this->format_money($base,$rs->fields['diskon']),
+				'VRETUR'		=> ($excel == 'yes') ? round($rs->fields['retur']) 		: $this->format_money($base,$rs->fields['retur']),
+				'VOTHER'		=> ($excel == 'yes') ? round($rs->fields['other_cost']) 	: $this->format_money($base,$rs->fields['other_cost']),
+				'VTOTAL'		=> ($excel == 'yes') ? round($rs->fields['total']) 		: $this->format_money($base,$rs->fields['total']),
+				'VPAYMENT'		=> ($excel == 'yes') ? round($rs->fields['dibayar']) 		: $this->format_money($base,$rs->fields['dibayar']),
+				'VNOTPAID'		=> ($excel == 'yes') ? round($belumdibayar)		 		: $this->format_money($base,$belumdibayar),
 			));
 			$tpl->parseConcatDynamic('row');
 			

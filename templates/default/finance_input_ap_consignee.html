@@ -280,7 +280,7 @@ function popupPO() {
    NewWindow('?mod=popup_ap_po_consignee&cmd=popup_select_po_consignee&belum_ap=yes&{SID}','searchSJ', 700, 600, 'yes');
 }
 
-function hitungTotal(from) {
+/*function hitungTotal(from) {
     var amount = document.getElementsByName('amount[]');
 		var tax_rp = document.getElementsByName('tax_rp_curr[]');
     var jumlah = document.getElementsByName('jumlah[]');
@@ -337,7 +337,44 @@ function hitungTotal(from) {
 			document.getElementById('ppn_persen').value = {PPN_CONFIG};//Math.round((Math.round(ppn_rps) / Math.round(total)) * 100);
 		}
 
+}*/
+
+function hitungTotal(from) {
+    var amount = document.getElementsByName('amount[]');
+    var tax_rp = document.getElementsByName('tax_rp_curr[]');
+    var jumlah = document.getElementsByName('jumlah[]');
+    var diskon = isNaN(parseFloat(document.getElementById('diskon').value)) ? 0 : parseFloat(document.getElementById('diskon').value);
+    var diskon_persen = document.getElementsByName('diskon_persen[]');
+    var diskon_rp = document.getElementsByName('diskon_rp[]');
+
+    var total = 0, mydiskon = 0, mytax = 0;
+    for (var i = 0; i < amount.length; i++) {
+        total += parseFloat(amount[i].value);
+        mytax += parseFloat(tax_rp[i].value) * parseFloat(jumlah[i].value);
+    }
+
+    if (from == '') {
+        diskon = Math.round(mydiskon);
+    }
+
+    total -= diskon;
+
+    var ppn = parseFloat(document.getElementById('ppn_persen').value) || 0;
+    var ppnRp = (ppn / 100) * total;
+
+    var other_cost = parseFloat(document.getElementById('other_cost').value) || 0;
+
+    var grand_total = total + ppnRp + other_cost - mytax;
+
+    // Set nilai ke form
+    if (from == '') document.getElementById('diskon').value = diskon;
+    document.getElementById('ppn_rp').value = ppnRp.toFixed(2);
+    document.getElementById('pph_rp').value = mytax.toFixed(2);
+    document.getElementById('grand_total').value = grand_total.toFixed(2);
 }
+
+
+
 
 function cek_jum_ap(id,el) {
     

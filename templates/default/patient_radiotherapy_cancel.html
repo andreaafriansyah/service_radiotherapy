@@ -1,0 +1,108 @@
+<!-- start patient_discharge_login --> {ERRMSG} 
+
+<!-- 
+<form action="?mod=radiologi_cancel&romid={V_ROMID}&act_ref=cancel&regpid={REGPID}" method="post" enctype="multipart/form-data">
+-->
+
+
+<script type="text/javascript">
+function set_val(id, desc){
+	var datasplit = id.split("_");
+	var bpid   = datasplit[2];
+	var pid    = datasplit[1];
+	var regpid = datasplit[0];
+	
+//	NewWindow('?mod=cancel_payment&regpid='+regpid+'&pid='+pid+'&bpid='+bpid+'&".MYSID."','kwitansi',700,220,'yes');
+
+window.location="?mod=radiotherapy_no_header&cmd=radiotherapy_order_cancel&romid="+id+"&desc="+desc+"&act_ref=cancel&regpid={REGPID}";
+	alert('kadieu jang'+id);
+
+}
+
+</script>
+
+<input type="hidden"  name="act_ref" value="{VACT_REF}"> 
+        &nbsp;&nbsp; <input type="hidden"  name="romid" value="{V_ROMID}"> 
+        <input type="hidden" name="special_id" value="{VSPECIAL_ID}">
+        
+        
+
+
+<form action="?mod=authentifikasi&mode=admin&autgid=4&id={V_ROMID}"  method="post" enctype="multipart/form-data">
+  <table    >
+    <tr> 
+      <td colspan="2" align="center"  >{PERHATIAN},<br>
+        {AKSI INI AKAN MENGHAPUS DATA PESANAN RADIOTHERAPY DARI DATABASE}<br>
+        <br>
+        </td>
+    </tr>
+    <tr >
+      <td colspan="2" align="center">{Berikut_adalah_informasi_pesanan_yang_akan_anda_hapus} :<br>
+        <br>
+        <table width="57%"    >
+          <tr> 
+            <td width="41%" align="right">{No. Order} </td>
+            <td width="59%">: {N_ORDER}</td>
+          </tr>
+          <tr > 
+            <td align="right">{Nama Pasien}</td>
+            <td>: {N_PASIEN}</td>
+          </tr>
+          <tr > 
+            <td align="right">{Peminta}</td>
+            <td>: {PEMINTA}</td>
+          </tr>
+          <tr > 
+            <td align="right">{Ruang}</td>
+            <td>: {RUANG} </td>
+          </tr>
+          <tr >
+            <td align="right">{Jenis Pemeriksaan} </td>
+            <td>{JNS_PERIKSA}</td>
+          </tr>
+        </table>
+        <br>
+      </td>
+    </tr>
+    <tr > 
+      <td height="30" colspan="2" align="center">{Untuk_lebih_memastikan,_harap_konfirmasi_lagi_kepada_pihak_pemesan,_sebelum_Anda_melakukan_aksi_ini}.</td>
+    </tr>
+    <tr style="display:none" > 
+      <td colspan="2" align="center"><br>
+        {TITLE}<br>
+        <br>
+        </td>
+    </tr>
+    <tr style="display:none"> 
+      <td width="316"  align="right">{ENTER} : </td>
+      <td width="514"  ><input type="password"  name="pass" ></td>
+    </tr>
+    <!-- <tr>
+	<td>{REASON}</td>
+	<td>
+		<select  name="reg_status">
+			<option value="normal">Anjuran Dokter</option>
+			<option value="self">Kehendak Pasien</option>
+			<option value="transfer">Transfer ke RS lain</option>
+			<option value="runaway">Melarikan diri</option>
+			<option value="dead">Meninggal</option>
+		</select>
+	</td>
+</tr> -->
+    <tr> 
+      <td colspan="2" align="center" ><br> <input type="hidden"  name="act_ref" value="{VACT_REF}"> 
+        &nbsp;&nbsp; <input type="hidden"  name="romid" value="{V_ROMID}"> 
+        <input type="hidden" name="special_id" value="{VSPECIAL_ID}"> <input type="submit"  name="dologin" value="{LOGIN}" style="display:none">  
+        &nbsp;&nbsp; <input type="button"  name="doclose" value="{CLOSE}" onClick="{VAR_P3}"> 
+&nbsp;
+<input type="button" value="Lanjutkan" name="button" onclick="NewWindow('?mod=authentifikasi&mode=admin&autgid=5&id={V_ROMID}','radiologi cancel order',900,600,'yes');return false;" >
+<!-- 
+<input type="button" value="Lanjutkan" name="button" onclick="NewWindow('?mod=radiologi_cancel&romid={V_ROMID}&act_ref=cancel&regpid={REGPID}','kwitansi',900,600,'yes');return false;" style="width:150px;">
+
+-->   
+        
+		<br> <br> </td>
+    </tr>
+  </table>
+</form>
+<!-- end patient_discharge_login -->

@@ -579,7 +579,7 @@ var AskepForm =
       let row = $(tplRow);
       let option = signerOption.clone();
       let optionVal = $(`[myid="check_cara"][name="${src.reference}"]`).val();
-
+      console.log(optionVal)
       option.attr('data-signature-name', src.signatureName);
 
       if (src.personType && src.personType != 'all') {
@@ -589,6 +589,7 @@ var AskepForm =
       if (optionVal != '') {
         option.find(`option`).attr('selected', false);
         option.find(`option[value="${optionVal}"]`).attr('selected', true);
+      
       }
       if (data_signer && data_signer[src.signatureName]['signer_id']) {
         option.find(`option`).attr('selected', false);

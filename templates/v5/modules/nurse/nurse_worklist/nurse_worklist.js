@@ -194,9 +194,11 @@ var NurseWorklist = {
 				var doc_name 	= $(this).text();
 				var doc_id 		= $(this).attr('data-doc-id');
 				var poly 		 	= $(this).parent('optgroup').attr('label');
+				var utility 	= $(this).attr('data-utility');
+				var utilityStatus = $(this).attr('data-utility-status');
 				var arr_poly = poly.split(' : ');
 				var data_poly = arr_poly[1];
-				var btn 			= ' <input type="button" id="docBtn" class="btn btn-default font-sm" value="'+doc_name+' '+data_poly+'" data-dsid='+dsid+' data-poly="'+poly+'" data-doc-id='+doc_id+' /> ';
+				var btn 			= ' <input type="button" id="docBtn" class="btn btn-default font-sm" value="'+doc_name+' '+data_poly+'" data-dsid='+dsid+' data-poly="'+poly+'" data-doc-id='+doc_id+' data-utility="'+utility+'" data-utility-status="'+utilityStatus+'" /> ';
 				
 				/* add button with doctors name */
 				$(btnDocList).append(btn);
@@ -219,7 +221,9 @@ var NurseWorklist = {
 			$('#header_title').text(poly);
 			/* set dsid */
 			$('#dsid_val').val(dsid);
-			
+			/* set utility */
+			NurseWorklist.initEventUtility(dsid, $(this).attr('data-utility'), $(this).attr('data-utility-status'));
+
 			/* set doc */
 			$('#doc_val').val(doc_id);
 
@@ -648,6 +652,8 @@ var NurseWorklist = {
 				{defaultContent:''},
 				{defaultContent:''},
 				{defaultContent:''},
+				{defaultContent:''},
+				{defaultContent:''},
 			],
 
 			// set data
@@ -668,20 +674,24 @@ var NurseWorklist = {
 				{
 					targets: [2],
 					className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
-					visible: (USE_NOMOR_ANTRIAN != 't'),
 				},
 				{
 					targets: [3],
+					className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+					visible: (USE_NOMOR_ANTRIAN != 't'),
+				},
+				{
+					targets: [4],
 	      	className: "text-center", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 				},
 				{
-					targets: [8],
+					targets: [9],
 					visible: false,
 				},
 				{
-					targets: [5],
+					targets: [6],
 					render: function( data, type, row, meta ) {
-						var spl 		= row[13].split('|');
+						var spl 		= row[14].split('|');
 	      		var regnum 	= spl[0];
 	      		var regpid 	= spl[1];
 	      		var pid 		= spl[2];
@@ -691,11 +701,11 @@ var NurseWorklist = {
 					} /*end render*/
 				},
 	      {
-	      	targets: [10],
+	      	targets: [11],
 	      	render: function( data, type, row, meta ) {
 	      		var cls = 'default';
 	      		if ( data == 'Waiting' ){
-	      			if(row[6] == 'Perjanjian - On-call'){
+	      			if(row[7] == 'Perjanjian - On-call'){
 	      				data = 'Perjanjian';
 		      			cls = 'danger';
 	      			}else{
@@ -722,7 +732,7 @@ var NurseWorklist = {
 	      	} // end render
 	      },
 	      {
-	      	targets: [13],
+	      	targets: [14],
 	      	className: "text-left", // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
 	      	render: function( data, type, row, meta ) {
 	      		var spl 		= data.split('|');
@@ -745,9 +755,9 @@ var NurseWorklist = {
 	      	} // end render
 	      },
 	      {
-	      	targets: [14],
+	      	targets: [15],
 	      	render: function( data, type, row, meta ) {
-	      		var spl 		= row[13].split('|');
+	      		var spl 		= row[14].split('|');
 	      		var regnum 	= spl[0];
 	      		var regpid 	= spl[1];
 	      		var pid 		= spl[2];
@@ -755,11 +765,11 @@ var NurseWorklist = {
 	      		// var no 			= ('000' + row[1]).slice(-3);
 	      		var no 			= row[1];
 	      		var check 	= true;
-	      		var status 	= row[10];
-	      		var plid 	= row[15];
-	      		var suara_poli 	= row[16];
-	      		var is_spesialis 	= row[17];
-	      		var asal_regis 	= row[8];
+	      		var status 	= row[11];
+	      		var plid 	= row[16];
+	      		var suara_poli 	= row[17];
+	      		var is_spesialis 	= row[18];
+	      		var asal_regis 	= row[9];
 	      		var tpl = '';
 
 						// console.log(meta.row, asal_regis);
@@ -1231,7 +1241,99 @@ var NurseWorklist = {
 		let norm = $('#text_barcode').val();
 		let regpid = $(this).data('regpid');
 		return NurseWorklist.updateJourney(norm, regpid);
-	}
+	},
+
+	initEventUtility: function (dsid, utility, utilityStatus) {
+		$('#utility-container').toggle(Boolean(utility));
+		if (utility) {
+			$('#utility-container #schedule_room').html(utility);
+			$('#utility-container #startUtility, #utility-container #pauseUtility, #utility-container #stopUtility').each(function () {
+				$(this).attr('data-dsid', dsid).hide();
+			});
+			if (!utilityStatus || utilityStatus == 2) {
+				$('#utility-container #startUtility')
+					.show()
+					.off('click').on('click', NurseWorklist.startUtilityHandler);
+			} else if (utilityStatus == 1) {
+				$('#utility-container #pauseUtility')
+					.show()
+					.off('click').on('click', NurseWorklist.pauseUtilityHandler);
+			}
+
+			if (utilityStatus && utilityStatus != 3) {
+				$('#utility-container #stopUtility')
+					.show()
+					.off('click').on('click', NurseWorklist.stopUtilityHandler);
+			}
+		}
+	},
+
+	swalShowLoading: function (title) {
+		Swal.fire ({
+			title: title || 'Please Wait...',
+			allowOutsideClick: false,
+			didOpen: () => {
+				Swal.showLoading();
+			},
+		});
+	},
+
+	actUtilityHandler: async function (dsid, act) {
+		let success, message;
+		try {
+			await $.ajax({
+				method: 'get',
+				url: _PATH + '/modules/nurse/nurse_worklist',
+				data: { cmd:'actUtilization', dsid, act },
+				dataType: 'json',
+				success: function (res) {
+					success = res.success;
+					message = 'Success Updating Data Utilization';
+				},
+				error: function (xhr) {
+					success = false;
+					message = xhr.responseText || 'Something wrong while retrieving the data';
+				},
+			});
+
+		} catch (e) {
+			success = false;
+			message = message || e.message;
+		}
+		$('#docBtn[data-dsid="'+dsid+'"]').attr('data-utility-status', act);
+
+		await Swal.fire({
+			icon: success ? 'info' : 'error',
+			title: message || '',
+			allowEnterKey: true,
+			allowEscapeKey: true,
+			timer: 2000,
+		}).then(() => NurseWorklist.initEventUtility(dsid, $('#schedule_room').text(), act));
+	},
+
+	startUtilityHandler: async function (e) {
+		e.preventDefault();
+		NurseWorklist.swalShowLoading();
+
+		let dsid = $(this).data('dsid');
+		NurseWorklist.actUtilityHandler(dsid, 1);
+	},
+
+	pauseUtilityHandler: async function (e) {
+		e.preventDefault();
+		NurseWorklist.swalShowLoading();
+
+		let dsid = $(this).data('dsid');
+		NurseWorklist.actUtilityHandler(dsid, 2);
+	},
+
+	stopUtilityHandler: async function (e) {
+		e.preventDefault();
+		NurseWorklist.swalShowLoading();
+
+		let dsid = $(this).data('dsid');
+		NurseWorklist.actUtilityHandler(dsid, 3);
+	},
 
 };
 
@@ -1348,7 +1450,9 @@ $(document).ready(function(){
 	}
 	const socketX = initSocket();
 	// var user_id = $('#dsid_val').val();
-	socketX.on(`worklist.new-patient-nurse`, function(data) {
+
+// Hide atas permintaan user
+/*	socketX.on(`worklist.new-patient-nurse`, function(data) {
 		if(data.dsid.toString() === $('#dsid_val').val()){
 			$.smallBox({
 				title : "Pemberitahuan!",
@@ -1358,7 +1462,7 @@ $(document).ready(function(){
 				icon : "fa fa-bell swing animated"
 			});
 		}
-	});
+	});*/
 
 	socketX.on(`worklist.cancel-patient-nurse`, function(data) {
 		if(data.dsid.toString() === $('#dsid_val').val()){

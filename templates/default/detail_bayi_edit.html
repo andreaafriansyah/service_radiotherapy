@@ -222,6 +222,7 @@ function changeStatusKeadaan (val) {
             <img src="images/date_picker.gif" onclick="return showCalendar('dead_time', 'dd-mm-y');" width="16" />&nbsp;
             <select name="h2" id="h2">{HOURS2}</select>:<select name="mnt2" id="mnt2">{MINUTE2}</select>, {Deskripsi} Meninggal : &nbsp;
             <input name="reason_die" type="text" id="reason_die" value="{REASON_DIE}" maxlength="32" style="width:100%;" />
+            Lahir Mati {CBLAHIRMATI}
           </span>
         </td>
       </tr>
@@ -364,6 +365,10 @@ cm </td>
         <td colspan="2" class="label">{APGAR_SKOR} 5 Minutes </td>
       <td   width="70%"><textarea name="apgar_skor_5" cols="40" rows="2"  id="apgar_skor_5">{VAPGAR_SKOR_5}</textarea></td>
       </tr>
+    <tr align="left" class="nyumput"> 
+      <td colspan="2" class="label">Komplikasi Pada Bayi</td>
+      <td width="70%">{CBKOMBAYI}</td>
+    </tr>
 	  <tr class="nyumput"> 
         <td colspan="3" align="left" class="group" >Pregnant History</td>
       </tr>
@@ -445,6 +450,20 @@ cm </td>
           <img src="images/date_picker.gif" width="16" onClick="return showCalendar('tgl_akte', 'dd-mm-y')" />&nbsp;
             <!--Jam : {VHH_TP} : {VII_TP}-->
             </td>
+        </tr>
+        <tr> 
+          <td colspan="2" align="left" class="group" >Bayi dilakukan perawatan metode kanguru</td>
+          <td>
+            <label><input type="radio" name="metode_kanguru" id="metode_kanguru_t" value="t" {CHK_METODE_KANGURU_T}/> {{Ya}}</label>&nbsp;&nbsp;
+            <label><input type="radio" name="metode_kanguru" id="metode_kanguru_f" value="f" {CHK_METODE_KANGURU_F}/> {{Tidak}}</label>
+          </td>
+        </tr>
+        <tr> 
+          <td colspan="2" align="left" class="group" >Bayi dilakukan IMD</td>
+          <td>
+            <label><input type="radio" name="imd" id="imd_t" value="t" {CHK_IMD_T}/> {{Ya}}</label>&nbsp;&nbsp;
+            <label><input type="radio" name="imd" id="imd_f" value="f" {CHK_IMD_F}/> {{Tidak}}</label>
+          </td>
         </tr>
     </table>
     <input name="kirim" type="button" id="kirim"  value="Simpan" onclick="chkform_addform(this);" />

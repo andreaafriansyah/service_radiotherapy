@@ -34,7 +34,7 @@
             $mdl = $this->get_var('mdl', 'Bill');
             $back = $this->get_var('back', '');
             $realpath = $base->kcfg['relpath'] . 'templates/' . $_SESSION['template'];
-						// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+						//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
             $is_bill = _getIsBill($base,$regpid);
 
@@ -68,12 +68,12 @@
                         SUM(CASE WHEN f.kode_brg_ganti = tr.kode_brg AND tr.kode_trans_d_daily = 0 THEN tr.banyak ELSE 0 END) AS diberi_ganti,
                         td.kode_gk ,td.is_done
                         from transaksi_daily td
-                        INNER JOIN transaksi_daily_d f ON (td.kode_trans=f.kode_trans)
+                        LEFT JOIN transaksi_daily_d f ON (td.kode_trans=f.kode_trans)
                         LEFT JOIN mst_barang ff ON (f.kode_brg_ganti = ff.kode_brg)
                         LEFT JOIN transaksi x ON (x.kode_trans_daily=td.kode_trans)
                         LEFT JOIN transaksi_d tr ON (x.kode_trans=tr.kode_trans)
                         where td.noreg=$regpid
-                        AND td.kode_trans = f.kode_trans
+                        --AND td.kode_trans = f.kode_trans
                         AND td.type_data='1'
                         AND td.is_draft IS NOT TRUE AND td.is_nurse IS NOT TRUE
                         GROUP BY td.kode_trans, td.tgl_resep, td.no_resep, td.kode_dr, td.nama_user,

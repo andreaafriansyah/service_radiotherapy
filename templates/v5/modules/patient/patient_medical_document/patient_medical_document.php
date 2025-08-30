@@ -70,14 +70,28 @@
         }
 
         function sub_apiGetPatientDocs (&$base) /*{{{*/
-        {
+	{
+		//if($this->S['userdata']->pid==1) $base->db->debug=true;
             $pid = intval($this->get_var('pid'));
             $regpid = intval($this->get_var('regpid'));
             $regnum = $this->get_var('regnum');
             $alid = $this->get_var('alid', '');
+	    $tipe = $this->get_var('tipe', 'regpid', 'txt');
 
+	    $did = $base->db->GetOne("SELECT current_dept_nr FROM regpatient WHERE regpid = $regpid");
             $addCond = '';
-            $arrParam = array($pid, $regpid);
+	    $arrParam = [];
+
+	    if ($tipe == 'regpid') {
+	       $addCond .= " AND a.regpid = ? ";
+	       array_push($arrParam, $regpid);
+	    } elseif ($tipe == 'pid') {
+	       $addCond .= " AND a.pid = ? ";
+	       array_push($arrParam, $pid);
+	    } elseif ($tipe == 'dept') {
+	       $addCond .= " AND a.pid = ? AND c.current_dept_nr = ? ";
+	       array_push($arrParam, $pid, $did);
+	    }
 
             if ( $alid ) {
                 $addCond .= " AND b.alid = ? ";
@@ -98,22 +112,23 @@
                         END) AS data_json, 
                         b.is_form_builder
                         , a.is_final
-                        , b.is_old_templates, b.iform,a.butuh_verif,a.is_verif,c.doctor_id,c.no_reg
+                        , b.is_old_templates, b.iform,a.butuh_verif,a.is_verif,c.doctor_id,c.no_reg,f.name_short AS dept
                         , (CASE
                           WHEN bool_and(e.signer_status = 1) THEN 2
                           WHEN bool_or(e.signer_status = 1) THEN 1
                           WHEN d.edid IS NOT NULL THEN 0
                           ELSE -1
                         END) AS esign_status
-												,  TO_CHAR(a.tanggal, 'DD Month YYYY') as doc_date
-                   			, TO_CHAR(a.tanggal, 'HH24:MI:SS') as doc_time
+			,TO_CHAR(a.tanggal, 'DD Month YYYY') as doc_date
+                   	,TO_CHAR(a.tanggal, 'HH24:MI:SS') as doc_time
                     FROM askep_data_list a
                     INNER JOIN askep_list b ON b.alid = a.alid
-                    JOIN regpatient c ON (a.regpid = c.regpid)
+		    JOIN regpatient c ON (a.regpid = c.regpid)
+		    JOIN department f ON c.current_dept_nr = f.did
                     LEFT JOIN esign_document d ON a.adlid = d.reff_id AND d.source = 'form_builder'
                     LEFT JOIN esign_document_signer e ON d.edid = e.edid
-                    WHERE a.pid = ? AND a.regpid = ? $addCond
-                    GROUP BY a.adlid, b.alid, c.regpid, d.edid
+                    WHERE 1=1 $addCond
+                    GROUP BY f.name_short, a.adlid, b.alid, c.regpid, d.edid
                     ORDER BY a.tanggal";
 
             // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
@@ -171,7 +186,8 @@
                     $isfinal,
                     $esign_status,
                     $rs->fields['esign_status'],
-                    ''
+                    $rs->fields['dept'],
+		    $rs->fields['no_reg'],
                 );
 				
                 $rs->MoveNext();
@@ -394,6 +410,7 @@
             header('Content-Type: application/json');
             die(json_encode($data));
         } /*}}}*/
+        
         function sub_apiGetDocs_hide_dulu (&$base) /*{{{*/
         {
             // if($this->S['userdata']->pid==1) $base->db->debug=true;
@@ -993,7 +1010,7 @@
         function sub_askep_form (&$base)/*{{{*/
         {
             $tpl = $base->_get_tpl('modules/patient/patient_medical_document/askep_form_builder.html');
-
+	    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
             loadClass('dateparse');
             $dp = New DateParse;
 
@@ -1167,7 +1184,16 @@ $rsp = $base->dbquery($sqlp);
                 $opt_emp .= '<option value="'.$rs_emp->fields['pid'].'" data-ttd="'.$rs_emp->fields['ttd_master'].'">'.$rs_emp->fields['nama'].'</option>';
 
                 $rs_emp->MoveNext();
-            }
+	    }
+	    $sql_emp2 = "SELECT b.name_real as nama, a.ttd AS ttd_master, a.*
+		    	FROM emp a
+			JOIN person b ON a.pid = b.pid";
+	    $rs_emp2 = $base->dbQuery($sql_emp2);
+	    $opt_emp2 = '';
+	    while (!$rs_emp2->EOF) {
+		    $opt_emp2 .= '<option value="'.$rs_emp2->fields['pid'].'" data-ttd="'.$rs_emp2->fields['ttd_master'].'">'.$rs_emp2->fields['nama'].'</option>';
+		    $rs_emp2->MoveNext();
+	    }
 
             $rs_tipean  = $base->dbquery("SELECT oa_name, oaid FROM or_anastesi ORDER BY oa_name");
             $opt_jenisanes = '';
@@ -1193,7 +1219,8 @@ $rsp = $base->dbquery($sqlp);
                 'PID'               => $pid,
                 'REGPID'            => $regpid,
                 'DPJP'              => $regData ? $regData->fields['dpjp'] : '',
-                'VTGL_MASUK'        => '',
+		'DOC_ID'	    => $regData->fields['doctor_id'],
+		'VTGL_MASUK'        => '',
                 'VTGL_PULANG'       => '',    
                 // 'PROFILE_HEADER'    => $this->get_var('only_form_askep', false) ? '' : _getProfilePasientHeader($base, $pid, $regnum, $jwt, $regpid),
                 'PROFILE_HEADER'    => ($this->get_var('only_form_askep', false) && $this->get_var('allow_profile') != 't') 
@@ -1230,7 +1257,7 @@ $rsp = $base->dbquery($sqlp);
                 'opt_emp'       => $opt_emp,
                 'opt_doctor_dpjp'=> $opt_doctor_dpjp,
                 'opt_nurse_login'=> $opt_nurse_login,
-
+		'opt_emp2' => $opt_emp2,
                 'DROBG'            => $dr_obg, #khusus form informasi bayi FMR
                 'DIAG_LAHIR'            => $diagnosa_lahir, #khusus form informasi bayi FMR
                 'HARI_LAHIR'            => $hari_lahir, #khusus form informasi bayi FMR
@@ -3368,7 +3395,8 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
           $user_data[] = array(
             'data' => $coordinate,
             'user_id' => $signer['signer_name'],
-          );
+	    'autosign' => 0,
+	  );
         } else {
           $ok = false;
         }
