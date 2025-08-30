@@ -2994,9 +2994,11 @@ function _update_soap_file($base, $regpid, $odid)/*{{{*/
                   a.locid as ono, '' as Lno, --to_char(a.order_date, 'yyyymmddHH24MISS') as request_dt,
                   to_char(a.valid_date, 'yyyymmddHH24MISS') as request_dt,
                   CASE WHEN b.is_inpatient='f' AND d.did IN (27) THEN 'MCU'||j.ifirm_code||'^'||(CASE WHEN b.pid = 0 THEN b.subgroup ELSE COALESCE(j.ifirm_name,'Pribadi') END) 
+				  -- penambahan kondisi penyesuaian kode di LIS
 				  WHEN b.is_inpatient = 'f' AND d.did NOT IN (27) 
   				THEN (CASE WHEN d.did = 205 THEN 45 ELSE d.did END) || '^' || d.name_short
    				ELSE '9' || g.hrid || '^' || g.room_prefix END AS source,
+				-- end penyesuaian
 				  --WHEN b.is_inpatient='f' AND d.did NOT IN (27) THEN d.did||'^'||d.name_short ELSE '9'||g.hrid||'^'||g.room_prefix END AS source, 
   		--CASE WHEN b.pid<>0 THEN a.doctor_id||'^'||e.name_real 
           	--WHEN b.referrer_internal_dr<>0 THEN b.referrer_internal_dr||'^'||i.name_real
