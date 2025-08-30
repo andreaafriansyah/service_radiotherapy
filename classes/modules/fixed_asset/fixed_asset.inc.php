@@ -1838,7 +1838,8 @@ class fixed_asset extends modules
     if($nfa !=""){
       $addSql    = "AND lower(gfaname) LIKE '%".strtolower($nfa)."%'";   
     }
-    $addkat = "";
+    
+
     if($kategori !=""){
       $addSql   .= "AND b.fatid = $kategori";
     }
@@ -1851,7 +1852,15 @@ class fixed_asset extends modules
       $addSql  .= "AND lower(a.gfadesc) like '%".strtolower($deskripsi)."%'";
     }
     
-    $addperioda   = "AND DATE(startdate) BETWEEN DATE('$startdate') AND DATE('$enddate')";
+    $addSql .= "AND DATE(startdate) BETWEEN DATE('$startdate') AND DATE('$enddate')";
+
+    if($gedung != ""){
+	    $addSql .=  "AND lower(split_part(a.location, '-', 1)) ='".$gedung."'";
+    }
+
+    if($lantai != ""){
+	    $addSql .= "AND lower(split_part(a.location, '-', 2)) ='".$lantai."'";
+    }
 
     if($gedung != ""){
 	$addSql .=  "AND lower(split_part(a.location, '-', 1)) ='".$gedung."'";
@@ -1885,10 +1894,10 @@ class fixed_asset extends modules
 						LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
 						LEFT JOIN lokasi_fixed_asset f ON (f.id_lokasi = split_part(location, '-', 3))
 						LEFT JOIN dept_cost_center g ON (g.dccid = a.dccid)
-             WHERE
+            WHERE
                  a.fatid=b.fatid
-		 $addperioda 
-		 $addSql
+              $addperioda 
+              $addSql
              ORDER BY a.gfacode_seq, gfastatus, -- stat,gfaname, 
                   gltid asc";
 
@@ -1971,6 +1980,10 @@ class fixed_asset extends modules
             'VREVALUATE'              => ($rs->fields['has_revaluate'] == 't' ) ? 'Sudah' : 'Belum',
             'VKODE_SPBGB'       => $rs->fields['kode_spbgb'],
 
+            'VLOKASI'             => $rs->fields['nama_lokasi'],
+            'VGEDUNG'             => $rs->fields['nama_gedung'],
+            'VLANTAI'             => $rs->fields['nama_lantai'],
+
 						'VNAMA_GEDUNG' => $rs->fields['nama_gedung'],
 						'VNAMA_LANTAI' => $rs->fields['nama_lantai'],
 						'VNAMA_LOKASI' => $rs->fields['nama_lokasi'],
@@ -1982,13 +1995,13 @@ class fixed_asset extends modules
         $rs->movenext();
       }
     
-       	$sql_gd = "SELECT nama_gedung, id_gedung FROM gedung_fixed_asset ORDER BY id_gedung ASC";
-  	$rs_gd = $base->dbQuery($sql_gd);
-	$gd = $rs_gd->getMenu2('gedung',$gedung, true, false, 0,' class="textbox" id="gedung"');
+    $sql_gd = "SELECT nama_gedung, id_gedung FROM gedung_fixed_asset ORDER BY id_gedung ASC";
+    $rs_gd = $base->dbQuery($sql_gd);
+    $gd = $rs_gd->getMenu2('gedung',$gedung, true, false, 0,' class="textbox" id="gedung"');
 
-	$sql_lt = "SELECT nama_lantai, id_lantai FROM lantai_fixed_asset ORDER BY id_lantai ASC";
-	$rs_lt = $base->dbQuery($sql_lt);
-	$lt = $rs_lt->getMenu2('lantai', $lantai, true, false, 0 ,' class="textbox" id="lantai"');
+    $sql_lt = "SELECT nama_lantai, id_lantai FROM lantai_fixed_asset ORDER BY id_lantai ASC";
+    $rs_lt = $base->dbQuery($sql_lt);
+    $lt = $rs_lt->getMenu2('lantai', $lantai, true, false, 0 ,' class="textbox" id="lantai"');
 
     $sql_lok = "SELECT nama_lokasi, id_lokasi FROM lokasi_fixed_asset order by id_lokasi asc";
     $rs_lok = $base->dbQuery($sql_lok);
@@ -2000,10 +2013,10 @@ class fixed_asset extends modules
         'kode'          => $base->getLang('Kode'),
         'nama fixed asset'  => $base->getLang('Nama Fixed Asset'),
         # add rezon
-	'vcombo_lok'  => $lok,  
-	# end
-	'vcombo_ged' => $gd,
-	'vcombo_lt'  => $lt,
+        'vcombo_lok'  => $lok,  
+        # end
+        'vcombo_ged' => $gd,
+        'vcombo_lt'  => $lt,
         'Tipe_Fixed_Asset'  => $base->getLang('Tipe Fixed Asset'),
         'status'  => $base->getLang('Status'),
         'deskripsi'     => $base->getLang('Deskripsi'),

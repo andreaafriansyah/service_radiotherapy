@@ -101,18 +101,18 @@ function addItem(no_antrian,create_time,plasma,plasmocur,xwarna,data_loket,check
                                     </div>`;
 			*/
 
-        newCell35.innerHTML     = `<div id="${no_antrian}_plasma">&nbsp;&nbsp;
-            <button name="a_ktid[${akktid}]"
-              id="idrad_${akktid}_${key}"
-              data-noantri="${no_antrian}"
-              data-atid="${data_loket[n].atid}"
-              data-id="${akktid}"
-              data-loket="${key}"
-              type="button"
-              class="btn btn-xs btn-primary panggil_antri">
-              <i class="fas fa-volume-up"></i>
-            </button>
-          </div>`;
+				newCell35.innerHTML     = `<div id="${no_antrian}_plasma">&nbsp;&nbsp;
+						<button name="a_ktid[${akktid}]"
+							id="idrad_${akktid}_${key}"
+							data-noantri="${no_antrian}"
+							data-atid="${data_loket[n].atid}"
+							data-id="${akktid}"
+							data-loket="${key}"
+							type="button"
+							class="btn btn-xs btn-primary panggil_antri">
+							<i class="fas fa-volume-up"></i>
+						</button>
+					</div>`;
 
         if(key == id_loket[1] && is_done == 1)
         {

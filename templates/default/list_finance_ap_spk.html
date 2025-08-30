@@ -85,6 +85,8 @@
             </fieldset>
         </div>
         <footer>
+				<input type="button" name="Button" value="Export to Excel" class="btn btn-default"
+       onclick="location.href='?mod=finance_ap_noheader&cmd=list_ap_spk&is_excel=1&startdate='+document.getElementById('startdate').value+'&enddate='+document.getElementById('enddate').value+'&noap='+document.getElementById('textfield').value+'&supinv='+document.getElementById('textfield3').value+'&nopo='+document.getElementById('textfield2').value+'&coid='+document.getElementById('coid').value;" />
             <div class="left"><input class="btn btn-default" type="button" class="buttons" onclick="location.replace('?mod=finance_ap&cmd=input_ap_spk&{SID}')" value="Buat Baru"/></div>
             <input class="btn btn-primary" name="login_button" type="submit"  value=" {Tampil} " onclick="document.login_form.login_button.disabled=true;document.login_form.login_button.bgcolor='#ABB4CC';document.login_form.login_button.value='PLEASE WAIT ....';document.login_form.submit();" />
         </footer>

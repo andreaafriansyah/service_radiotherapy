@@ -34,41 +34,77 @@ class jadwal_dokter extends patient
 		
 	}/*}}}*/
 
-  function sub_cek_slot($base)/*{{{*/
-  {   
-    $myurl = str_replace('?mod=perjanjian_baru&cmd=janji_baru', '', $this->get_var('myurl'));
-    $arrurl = explode('&', $myurl);
+  	function sub_cek_slot($base)/*{{{*/
+  	{
+		$site_sid = $this->get_var('site_sid', null, 'int');
+		$site_initial = $this->get_var('site_initial', null, 'txt');
 
-    foreach($arrurl as $k => $myvar)
-    {
-      $arrvar = explode('=', $myvar);
-      $arr[$arrvar[0]] = $arrvar[1];
-    }
+		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
 
-    $reg_date = $arr['y'].'-'.$arr['m'].'-'.$arr['d'];
+		$is_get_from_console = true;
+		if($site_initial == '' || $initial_site == $site_initial){
+			$is_get_from_console = false;
+		}
 
-    // s: cek que
-        $sql_que = "SELECT a.regseq, d.name_real, d.pid
-              FROM regpatient_sequence a                    
-                LEFT JOIN perjanjian c ON c.peid = a.peid
-                LEFT JOIN person d ON d.pid = c.pid
-              WHERE a.doc_id = {$arr['doctor_id']} AND a.dsid = {$arr['dsid']} 
-                AND a.is_perjanjian IN ('f','t') AND DATE(a.reg_date_orig) = DATE('{$reg_date}') 
-                AND a.urutan = {$arr['nourut']}";
-        $rs_que = $base->dbquery($sql_que);
+		$myurl = str_replace('?mod=perjanjian_baru&cmd=janji_baru', '', $this->get_var('myurl'));
+		$arrurl = explode('&', $myurl);
 
-        $data['taken'] = 'f';
-        if(!$rs_que->EOF)
-        {             
-          $data['msg'] = 'Pasien '.$rs_que->fields['nama'].' ('.$this->get_medical_record_id($rs_que->fields['pid']).') sudah melakukan perjanjian';
-          $data['taken'] = 't';
-        }
-    // e: cek que     
+		foreach($arrurl as $k => $myvar)
+		{
+			$arrvar = explode('=', $myvar);
+			$arr[$arrvar[0]] = $arrvar[1];
+		}
 
-    $data['url'] = $this->get_var('myurl');
-    header("Content-Type: application/json");
-    die(json_encode($data));
-  }/*}}}*/
+		$dsid = $arr['dsid'];
+		$doctor_id = $arr['doctor_id'];
+		$nourut = $arr['nourut'];
+		$reg_date = $arr['y'].'-'.$arr['m'].'-'.$arr['d'];
+
+		$data['taken'] = 'f';
+
+		if($is_get_from_console == true){
+			LoadClass('modules.konsolidasi');
+            $console = new konsolidasi($base);
+            $console->Q['sid'] = $site_sid;
+            $console->Q['dsid'] = $dsid;
+            $console->Q['doc_id'] = $doctor_id;
+            $console->Q['no_urut'] = $nourut;
+            $console->Q['reg_date'] = $reg_date;
+			$getCheckSlot = $console->sub_cekSlot($base);
+
+			$checkSlot = json_decode($getCheckSlot,true);
+			$checkSlot = $checkSlot['response']['data'];
+
+			if($checkSlot['is_exist'] == true){
+				$data['msg'] = 'Pasien '.$checkSlot['name_real'].' ('.$this->get_medical_record_id($checkSlot['pid']).') sudah melakukan perjanjian';
+				$data['taken'] = 't';
+			}
+		} else {
+	
+			// s: cek que
+			$sql_que = "SELECT a.regseq, d.name_real, d.pid
+				FROM regpatient_sequence a                    
+					LEFT JOIN perjanjian c ON c.peid = a.peid
+					LEFT JOIN person d ON d.pid = c.pid
+				WHERE a.doc_id = {$doctor_id} AND a.dsid = {$dsid} 
+					AND a.is_perjanjian IN ('f','t') AND DATE(a.reg_date_orig) = DATE('{$reg_date}') 
+					AND a.urutan = {$nourut}";
+			$rs_que = $base->dbquery($sql_que);
+	
+			if(!$rs_que->EOF)
+			{             
+				$data['msg'] = 'Pasien '.$rs_que->fields['nama'].' ('.$this->get_medical_record_id($rs_que->fields['pid']).') sudah melakukan perjanjian';
+				$data['taken'] = 't';
+			}
+			// e: cek que
+		}
+		
+		$myurl = $this->get_var('myurl');
+		$myurl = $myurl."&site_initial=".$site_initial."&site_sid=".$site_sid;
+		$data['url'] = $myurl;
+		header("Content-Type: application/json");
+		die(json_encode($data));
+	}/*}}}*/
 
 	function sub_lihat_jadwal_dokter_new($base)/*{{{*/
 	{	
@@ -97,6 +133,26 @@ class jadwal_dokter extends patient
 		'PEID' => $this->get_var('peid'),
     'sid' => MYSID,
 		));
+
+		# konsol
+		# kalo pilih site dai sendiri / kosong seperti biasa ngambil ke site
+		$initial_site = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+
+		$site_initial = $this->get_var('site_initial',null,'txt');
+		$site_sid = $this->get_var('site_sid',null,'int');
+		$site_bid = $this->get_var('site_bid',null,'int');
+
+		$is_get_from_console = true;
+		if($site_initial == '' || $initial_site == $site_initial){
+			$is_get_from_console = false;
+		}
+
+		if($is_get_from_console == true){
+			LoadClass('modules.konsolidasi');
+            $console = new konsolidasi($base);
+            $console->Q['sid'] = $site_sid;
+            $console->Q['bid'] = $site_bid;
+		}
 				
 		// INITIAL date n time
 		$dates = getdate($tstamp);
@@ -114,87 +170,98 @@ class jadwal_dokter extends patient
 		
 		if (!$numday) $numday = $dates['wday'];		
 		
-		// DOCTOR Selection ---------
-		$keyword = strtolower($this->get_var('keyword'));
-		/*
-		$sql = "SELECT a.*
-				FROM   person a, emp b,doctor_dept c,department d, emp f
-				WHERE  a.pid=b.pid AND b.empid=c.empid AND c.did=d.did AND a.is_dead='f' AND a.is_doctor='t'
-						AND e.pid=a.pid AND e.did=d.did AND e.weekday=".$numday."
-						AND f.pid=a.pid AND f.is_discharged='f'
-					   ";
-		if($keyword!='')
-			$sql .= " AND LOWER(a.name_real) LIKE '%%".$keyword."%%'";
-		if($did > 0)
-			$sql .= " AND d.did=".$did;
-		if(empty($keyword) && empty($did))
-			$sql .= " AND 1=2";
-		*/
-		$sql = "SELECT 	a.*,c.*, d.name_short
-				FROM 	person a, emp b, doctor_schedule c, department d
-				WHERE	a.pid=b.pid AND a.pid=c.pid AND c.did=d.did AND b.is_discharged='f'
-						AND c.weekday=".$numday."
-						";
-		if($did > 0)
-			$sql .= " AND d.did=".$did;
-		if($keyword!='')
-			$sql .= " AND LOWER(a.name_real) LIKE '%%".$keyword."%%'";
-		$sql .= " ORDER BY LOWER(a.name_real), c.start_hour";
-        //echo "<pre>".$sql."</pre>";
-		/*
-		if($dsid > 0)
-			$sql .= " AND c.dsid=".$dsid;
-		*/
-		/*
-		if($did > 0)
-			$sql .= " AND d.did=".$did;
-		*/
-		/*
-		if(empty($keyword))
-			$sql .= " AND 1=2";
-		*/
-		
-		//echo $sql."\n\n";
-		$rs  = $rss = $base->dbQuery($sql);
-		$jum = $rss->recordCount();
-		if($jum == 1)
-		{
-			$doc_id = $rs->fields['pid'];
-			$did = $rs->fields['did'];
-		}
-		if($rs->EOF)
-		{
-			$tpl1->assign('row_dok' , '<tr align="center"><td colspan="2">'.$base->getLang('Tidak ada jadwal dokter').'</td></tr>');
-		}
-		while(!$rs->EOF)
-		{
-			if($dokname != $rs->fields['pid'])
-			{
-				$warna = ($warna=='#E1F5FF')?'#FFFFFF':'#E1F5FF';
-				$dokname = $rs->fields['pid'];
-			}
-			$shift = ($rs->fields['start_hour']<12) ? 'pagi' : 'sore';
-			$rs->fields['start_hour'] = $this->add_zero($rs->fields['start_hour'],2);
-			$rs->fields['end_hour'] = $this->add_zero($rs->fields['end_hour'],2);
-			$rs->fields['start_minute'] = $this->add_zero($rs->fields['start_minute'],2);
-			$rs->fields['end_minute'] = $this->add_zero($rs->fields['end_minute'],2);
-			if($rs->fields['is_vip']=='t')
-                   $vip = " <font style='color:red!important'>[Poli Eksekutif]</font>";
-            else
-                    $vip = "";
+		# konsol: ambil dari site lain	
+		if($is_get_from_console == true){
 
-			$tpl1->assignDynamic('row_dok',array(
-				'VBGCOLOR'	=> $warna,
-				'VRES_DOK'	=> $rs->fields['name_real'].$vip,
-				'VDEPTNAME'	=> $rs->fields['name_short'],//."(".$shift.")",
-				'VWHOUR'	=> $rs->fields['start_hour'].":".$rs->fields['start_minute']." - ".$rs->fields['end_hour'].":".$rs->fields['end_minute']." ",
-				'VDSID'		=> $rs->fields['dsid'],
-				'VDOC_ID'	=> $rs->fields['pid'],
-				'VDID'		=> $rs->fields['did'],
-				'IS_PERJ'	=> $is_perj,
-			));
-			$tpl1->parseConcatDynamic('row_dok');
-			$rs->movenext();
+			// setup required parameter
+			$console->Q['doctor_id'] = $doc_id;
+			$console->Q['weekday'] = $numday;
+
+			// get jadwal dokter
+			$get_jadwal = $console->sub_masterdataListDoctorSchedule($base);
+			$get_jadwal = json_decode($get_jadwal,true);
+			$jadwals = $get_jadwal['response']['data'];
+
+			// untuk filter nama dokter
+			if($keyword != ''){
+				$jadwals = array_filter($jadwals, function($data) use ($keyword){
+					return stripos($data['doc_name'],$keyword) !== false;
+				});
+			}
+
+			if(count($jadwals) != 0){
+				foreach($jadwals as $jadwal){
+					$tpl1->assignDynamic('row_dok',array(
+						'VRES_DOK' => $jadwal['doc_name'],
+						'VDEPTNAME' => $jadwal['name_formal'],
+						'VWHOUR' => $jadwal['jam_praktek'],
+						'VDSID' => $jadwal['dsid'],
+						'VDOC_ID' => $jadwal['doc_id'],
+						'VDID' => $jadwal['poly_id'],
+						'IS_PERJ' => $is_perj,
+					));
+					$tpl1->parseConcatDynamic('row_dok');
+				}
+			}
+			else{
+				$tpl1->assign('row_dok' , '<tr align="center"><td colspan="2">Tidak ada jadwal dokter</td></tr>');
+			}
+		} else {
+			// DOCTOR Selection ---------
+			$keyword = strtolower($this->get_var('keyword'));
+			$sql = "SELECT 	a.*,c.*, d.name_short
+					FROM 	person a, emp b, doctor_schedule c, department d
+					WHERE	a.pid=b.pid AND a.pid=c.pid AND c.did=d.did AND b.is_discharged='f'
+							AND c.weekday=".$numday."
+							";
+			if($did > 0)
+				$sql .= " AND d.did=".$did;
+			if($keyword!='')
+				$sql .= " AND LOWER(a.name_real) LIKE '%%".$keyword."%%'";
+			$sql .= " ORDER BY LOWER(a.name_real), c.start_hour";
+
+			//echo $sql."\n\n";
+			$rs  = $rss = $base->dbQuery($sql);
+			$jum = $rss->recordCount();
+			if($jum == 1)
+			{
+				$doc_id = $rs->fields['pid'];
+				$did = $rs->fields['did'];
+			}
+			if($rs->EOF)
+			{
+				$tpl1->assign('row_dok' , '<tr align="center"><td colspan="2">'.$base->getLang('Tidak ada jadwal dokter').'</td></tr>');
+			}
+			while(!$rs->EOF)
+			{
+				if($dokname != $rs->fields['pid'])
+				{
+					$warna = ($warna=='#E1F5FF')?'#FFFFFF':'#E1F5FF';
+					$dokname = $rs->fields['pid'];
+				}
+				$shift = ($rs->fields['start_hour']<12) ? 'pagi' : 'sore';
+				$rs->fields['start_hour'] = $this->add_zero($rs->fields['start_hour'],2);
+				$rs->fields['end_hour'] = $this->add_zero($rs->fields['end_hour'],2);
+				$rs->fields['start_minute'] = $this->add_zero($rs->fields['start_minute'],2);
+				$rs->fields['end_minute'] = $this->add_zero($rs->fields['end_minute'],2);
+				if($rs->fields['is_vip']=='t')
+					$vip = " <font style='color:red!important'>[Poli Eksekutif]</font>";
+				else
+						$vip = "";
+
+				$tpl1->assignDynamic('row_dok',array(
+					'VBGCOLOR'	=> $warna,
+					'VRES_DOK'	=> $rs->fields['name_real'].$vip,
+					'VDEPTNAME'	=> $rs->fields['name_short'],//."(".$shift.")",
+					'VWHOUR'	=> $rs->fields['start_hour'].":".$rs->fields['start_minute']." - ".$rs->fields['end_hour'].":".$rs->fields['end_minute']." ",
+					'VDSID'		=> $rs->fields['dsid'],
+					'VDOC_ID'	=> $rs->fields['pid'],
+					'VDID'		=> $rs->fields['did'],
+					'IS_PERJ'	=> $is_perj,
+				));
+				$tpl1->parseConcatDynamic('row_dok');
+				$rs->movenext();
+			}
 		}
 		
 		$tpl1->assign(array(
@@ -210,7 +277,7 @@ class jadwal_dokter extends patient
 			$from = $this->Q['from'];
 			if(($from=='janji') || $is_perj=='t')
 			{							
-				$tam="&nama=".$this->get_var('nama')."&is_perj=".$this->get_var('is_perj')."&alt=".$this->get_var('alt')."&ktr=".$this->get_var('ktr')."&tlp=".$this->get_var('tlp')."&tlp1=".$this->get_var('tlp1')."&sex=".$this->get_var('sex')."&birth_place=".$this->get_var('birth_place')."&byear=".$this->get_var('byear')."&bdate=".$this->get_var('bdate')."&bmonth=".$this->get_var('bmonth')."&ifirm_id=".$this->get_var('ifirm_id');
+				$tam="&nama=".$this->get_var('nama')."&is_perj=".$this->get_var('is_perj')."&alt=".$this->get_var('alt')."&ktr=".$this->get_var('ktr')."&tlp=".$this->get_var('tlp')."&tlp1=".$this->get_var('tlp1')."&sex=".$this->get_var('sex')."&birth_place=".$this->get_var('birth_place')."&byear=".$this->get_var('byear')."&bdate=".$this->get_var('bdate')."&bmonth=".$this->get_var('bmonth')."&ifirm_id=".$this->get_var('ifirm_id')."&nik=".$this->get_var('nik');
 				$from.=$tam;				
 			}
 			//untk tanggal
@@ -225,8 +292,8 @@ class jadwal_dokter extends patient
 			//===============define untuk calendar
 			$link = "doctor_schedule_detail_link";
 			$ref = "lihat_jadwal_dokter";
-			define('URL_REDIRECT_APPEND',"?mod=lihat_jadwal_dokter&did=$did&pid=$pid&from=$from&doc_id=$doc_id&did=$did&mode=$mode&".MYSID);
-			define('URL_APPEND'			,"?mod=lihat_jadwal_dokter&did=$did&pid=$pid&from=$from&doc_id=$doc_id&did=$did&mode=$mode&".MYSID);
+			define('URL_REDIRECT_APPEND',"?mod=lihat_jadwal_dokter&did=$did&pid=$pid&from=$from&doc_id=$doc_id&did=$did&mode=$mode&site_initial=$site_initial&site_sid=$site_sid&site_bid=$site_bid&".MYSID);
+			define('URL_APPEND'			,"?mod=lihat_jadwal_dokter&did=$did&pid=$pid&from=$from&doc_id=$doc_id&did=$did&mode=$mode&site_initial=$site_initial&site_sid=$site_sid&site_bid=$site_bid&".MYSID);
 		
 			$strcal = '';
 			$jamin  = '';
@@ -259,16 +326,22 @@ class jadwal_dokter extends patient
 			}
 			
 // -----------------------------------------------------------------------------------------------------------------------		
-		
+
 			$dp = new dateparse;
-			$sql = "SELECT 	a.name_real,b.* 
-					FROM 	person a, doctor_schedule b 
-					WHERE 	a.pid=b.pid 
-							AND b.pid=".$doc_id." AND b.did=".$did." AND b.weekday=".$numday."
-							AND b.dsid=".$dsid;
-			//echo $sql;
-			$rs  = $base->dbQuery($sql);
-			if($rs->EOF)
+			if($is_get_from_console == true){
+				$jadwal = $this->_filterArray($jadwals,function($val, $key) use ($dsid){
+					return $val['dsid'] === $dsid;
+				})[0];
+			} else {
+				$sql = "SELECT 	a.name_real,b.* 
+						FROM 	person a, doctor_schedule b 
+						WHERE 	a.pid=b.pid 
+								AND b.pid=".$doc_id." AND b.did=".$did." AND b.weekday=".$numday."
+								AND b.dsid=".$dsid;
+				//echo $sql;
+				$rs  = $base->dbQuery($sql);
+			}
+			if(($is_get_from_console == false && $rs->EOF) || ($is_get_from_console == true && count($jadwals) == 0))
 			{
 				$tpl1->assign('row_schedule' , '');
 			}
@@ -276,71 +349,132 @@ class jadwal_dokter extends patient
 			{
 				// s: pola antrian
 				// aturan pola antrian yang didahulukan, apakah yg WALKIN atau APPOINTMENT
-  			$the_first_queue_pattern = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='queuing_first'");
+				if($is_get_from_console == true){
+					$console->Q['confname'] = 'queuing_first';
+					$the_first_queue_pattern = $console->sub_getConfigsRs($base);
+					$the_first_queue_pattern = json_decode($the_first_queue_pattern,true);
+					$the_first_queue_pattern = $the_first_queue_pattern['response']['data']['data'];
+				} else {
+					$the_first_queue_pattern = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='queuing_first'");
+				}
 
   			if($the_first_queue_pattern=='WI') { // WALKIN yang didahulukan
   				// aturan antrian untuk dokter bersangkutan,
       		// setting nya ada di setup dokter
-  				$sql_queue_role = "SELECT (string_to_array(a.queuing_rules,':'))[1]::INTEGER as walkin, 
-                                    (string_to_array(a.queuing_rules,':'))[2]::INTEGER as appointment
-      												FROM person a, doctor_schedule b WHERE a.pid=b.pid AND b.dsid = {$dsid}";
-      		$rs_queue_role = $base->dbquery($sql_queue_role);
+				if($is_get_from_console == true){
+					$queuing_rules = $jadwal['queuing_rules'];
+					$queuing_rules = explode(':',$queuing_rules); // [0] walkin | [1] appointment
 
-      		$sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+					$sum_queuing_rules = $queuing_rules[0] + $queuing_rules[1];
+					$rs_queue_role->fields['walkin'] = $queuing_rules[0];
+					$rs_queue_role->fields['appointment'] = $queuing_rules[1];
+				} else {
+					$sql_queue_role = "SELECT (string_to_array(a.queuing_rules,':'))[1]::INTEGER as walkin, 
+									  (string_to_array(a.queuing_rules,':'))[2]::INTEGER as appointment
+														FROM person a, doctor_schedule b WHERE a.pid=b.pid AND b.dsid = {$dsid}";
+					$rs_queue_role = $base->dbquery($sql_queue_role);
+				}
+				
+				$sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+
 
       		if($sum_queuing_rules == 0) { 
-      			// JIKA DOKTER BELUM DI SETTING AMBIL DEFAULT KE table configs_rs
-      			$sql_queue_role = "SELECT (string_to_array(a.data,':'))[1]::INTEGER as walkin, 
-                                    (string_to_array(a.data,':'))[2]::INTEGER as appointment
-      												FROM configs_rs a WHERE a.confname = 'queuing_rules'";        
-      			$rs_queue_role = $base->dbquery($sql_queue_role);
-        		$sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+				if($is_get_from_console == true){
+					$console->Q['confname'] = 'queuing_rules';
+					$queuing_rules = $console->sub_getConfigsRs($base);
+					$queuing_rules = json_decode($queuing_rules,true);
+					$queuing_rules = $queuing_rules['response']['data']['data'][0]['data'];
+
+					$queuing_rules = explode(':',$queuing_rules); // [0] walkin | [1] appointment
+					$rs_queue_role->fields['walkin'] = $queuing_rules[0];
+					$rs_queue_role->fields['appointment'] = $queuing_rules[1];
+				} else {
+					// JIKA DOKTER BELUM DI SETTING AMBIL DEFAULT KE table configs_rs
+					$sql_queue_role = "SELECT (string_to_array(a.data,':'))[1]::INTEGER as walkin, 
+										(string_to_array(a.data,':'))[2]::INTEGER as appointment
+														FROM configs_rs a WHERE a.confname = 'queuing_rules'";        
+					$rs_queue_role = $base->dbquery($sql_queue_role);
+				}
+
+				$sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+				
         		if($sum_queuing_rules == 0) { 
           		// belum tau tindakan apa, untuk sementara sy kosongin dulu
         		}
       		}
 
-      		// mencari id mod appoinment berdasarkan rumus mod      		
-      		$mymodappointment = $rs_queue_role->fields['walkin'];   
-      		for($idarray=1;$idarray<=$mymodappointment;$idarray++) {
-      			$myidappointment[] = $idarray;
-      		}
+				// mencari id mod appoinment berdasarkan rumus mod      		
+				$mymodappointment = $rs_queue_role->fields['walkin'];   
+				for($idarray=1;$idarray<=$mymodappointment;$idarray++) {
+					$myidappointment[] = $idarray;
+				}
   			} else { // APPOINTMENT yang didahulukan
   				// aturan antrian untuk dokter bersangkutan,
-      		// setting nya ada di setup dokter
-  				$sql_queue_role = "SELECT (string_to_array(a.queuing_rules,':'))[1]::INTEGER as appointment, 
-                                    (string_to_array(a.queuing_rules,':'))[2]::INTEGER as walkin
-      												FROM person a, doctor_schedule b WHERE a.pid=b.pid AND b.dsid = {$dsid}";
-      		$rs_queue_role = $base->dbquery($sql_queue_role);
+				// setting nya ada di setup dokter
+				if($is_get_from_console == true){
+					$queuing_rules = $jadwal['queuing_rules'];
+					$queuing_rules = explode(':',$queuing_rules); // [0] walkin | [1] appointment
 
-      		$sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+					$sum_queuing_rules = $queuing_rules[0] + $queuing_rules[1];
+					$rs_queue_role->fields['walkin'] = $queuing_rules[1];
+					$rs_queue_role->fields['appointment'] = $queuing_rules[0];
+				} else {
+					$sql_queue_role = "SELECT (string_to_array(a.queuing_rules,':'))[1]::INTEGER as appointment, 
+										(string_to_array(a.queuing_rules,':'))[2]::INTEGER as walkin
+														FROM person a, doctor_schedule b WHERE a.pid=b.pid AND b.dsid = {$dsid}";
+					$rs_queue_role = $base->dbquery($sql_queue_role);
+				}
 
-      		if($sum_queuing_rules == 0) { 
-      			// JIKA DOKTER BELUM DI SETTING AMBIL DEFAULT KE table configs_rs
-      			$sql_queue_role = "SELECT (string_to_array(a.data,':'))[1]::INTEGER as appointment, 
-                                    (string_to_array(a.data,':'))[2]::INTEGER as walkin
-      												FROM configs_rs a WHERE a.confname = 'queuing_rules'";        
-      			$rs_queue_role = $base->dbquery($sql_queue_role);
-        		$sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
-        		if($sum_queuing_rules == 0) { 
-          		// belum tau tindakan apa, untuk sementara sy kosongin dulu
-        		}
-      		}
+				$sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
 
-      		// mencari id mod wi berdasarkan rumus mod
-      		$myidwi[] = 0;
-      		$mymodwi = $rs_queue_role->fields['appointment'] + 1;   
-      		for($idarray=$mymodwi;$idarray<$sum_queuing_rules;$idarray++) {
-      			$myidwi[] = $idarray;
-      		}
+				if($sum_queuing_rules == 0) { 
+					// JIKA DOKTER BELUM DI SETTING AMBIL DEFAULT KE table configs_rs
+					if($is_get_from_console == true){
+						$console->Q['confname'] = 'queuing_rules';
+						$queuing_rules = $console->sub_getConfigsRs($base);
+						$queuing_rules = json_decode($queuing_rules,true);
+						$queuing_rules = $queuing_rules['response']['data']['data'][0]['data'];
+
+						$queuing_rules = explode(':',$queuing_rules); // [0] walkin | [1] appointment
+						$rs_queue_role->fields['walkin'] = $queuing_rules[1];
+						$rs_queue_role->fields['appointment'] = $queuing_rules[0];
+					} else {
+						$sql_queue_role = "SELECT (string_to_array(a.data,':'))[1]::INTEGER as appointment, 
+											(string_to_array(a.data,':'))[2]::INTEGER as walkin
+															FROM configs_rs a WHERE a.confname = 'queuing_rules'";        
+						$rs_queue_role = $base->dbquery($sql_queue_role);
+					}
+
+					$sum_queuing_rules = $rs_queue_role->fields['walkin'] + $rs_queue_role->fields['appointment'];
+
+					if($sum_queuing_rules == 0) { 
+					// belum tau tindakan apa, untuk sementara sy kosongin dulu
+					}
+				}
+
+				// mencari id mod wi berdasarkan rumus mod
+				$myidwi[] = 0;
+				$mymodwi = $rs_queue_role->fields['appointment'] + 1;   
+				for($idarray=$mymodwi;$idarray<$sum_queuing_rules;$idarray++) {
+					$myidwi[] = $idarray;
+				}
   			}
-  			// e: pola antrian  			
+  			// e: pola antrian  	
 
-				$per_duration = $rs->fields['spare_time'];
-				$shour = $rs->fields['start_hour'];
-				$ehour = $rs->fields['end_hour'];
-				$sminu = $rs->fields['start_minute'];
-				$eminu = $rs->fields['end_minute'];
+				if($is_get_from_console == true){
+					$per_duration = $jadwal['spare_time'];
+					$shour = $jadwal['start_hour'];
+					$ehour = $jadwal['end_hour'];
+					$sminu = $jadwal['start_minute'];
+					$eminu = $jadwal['end_minute'];
+				} else {
+					$per_duration = $rs->fields['spare_time'];
+					$shour = $rs->fields['start_hour'];
+					$ehour = $rs->fields['end_hour'];
+					$sminu = $rs->fields['start_minute'];
+					$eminu = $rs->fields['end_minute'];
+				}
+				
 				$start_time = mktime($shour,$sminu,0,$month,$day,$year);
 				$finish_time = mktime($ehour,$eminu,0,$month,$day,$year);
 				if($ehour < 23){
@@ -356,6 +490,10 @@ class jadwal_dokter extends patient
 				$add_minute = 0;
 				$next_time = 0;
 				$no = 1;
+				$next_time = mktime($shour,$minute+$add_minute,0,$month,$day,$year);
+				$pasiens = $this->check_slot_time_all($base,$next_time,$dsid,$is_get_from_console,$console);
+				// myprint_r($pasiens);
+				// die('hayu');
 				while($next_time < $end_day)
 				{										
 					$next_time = mktime($shour,$minute+$add_minute,0,$month,$day,$year);
@@ -366,9 +504,23 @@ class jadwal_dokter extends patient
 					$finishToPrint = date('H:i',$finish_time);
 					
 					$add_minute += $per_duration;
-					$pasien = $this->check_slot_time_boo($base,$doc_id,$did,$next_time,$until_time,$rs->fields['dsid'],$no);
+					$pasien = $pasiens[$no];//$this->check_slot_time_boo($base,$doc_id,$did,$next_time,$until_time,$rs->fields['dsid'],$no);
+
+					if(!isset($pasiens[$no])){
+						$nd = getdate();
+						$now = mktime($nd['hours'],$nd['minutes'],$nd['seconds'],$nd['mon'],$nd['mday'],$nd['year']);
+						if($next_time < $now) // waktunya sudah lewat
+						{				
+							$pasien['func'] = '';
+							$pasien['color'] = '#E4E4E4';
+						}
+						else
+						{			
+							$pasien['func'] = '<input type="button" value="'.$base->getLang('Pilih waktu ini').'" class="btn btn-small btn-default" onclick="{CLICK}">';
+						}
+					}
 					
-					$sqc = "select a.duid from doctor_unschedule a,all_doctor_schedule b
+					/*$sqc = "select a.duid from doctor_unschedule a,all_doctor_schedule b
                             where a.pid='".$rs->fields['pid']."' and b.dsid='".$rs->fields['dsid']."' and (select EXTRACT(month from mulai))='$month'
                                   and '$day' BETWEEN (select EXTRACT(day from mulai)) and (select EXTRACT(day from akhir))
                                   and (select EXTRACT(year from mulai))='$year'
@@ -396,7 +548,7 @@ class jadwal_dokter extends patient
 								  and a.dsid=".$rs->fields['dsid']." and a.doctor_id=".$rs->fields['pid']." 
 							group by b.maks_pasien_kunjungan, b.maks_pasien_perjanjian
 							";
-					$max_kunjungan = $base->dbGetOne($sqm);					
+					$max_kunjungan = $base->dbGetOne($sqm);*/
 					/*
 					if(date('Y-m-d',$tstamp) <= date('Y-m-d')) {
 						die('<script language="javascript">alert(\'Jadwal Perjanjian Tidak Boleh Untuk Hari Ini\');window.location.replace(\'?mod=lihat_jadwal_dokter&pid='.$pid.'&numday='.$numday.'&currYear='.$year.'&currMonth='.$month.'&currDay='.$day.'&from=janji\');</script>');
@@ -406,7 +558,7 @@ class jadwal_dokter extends patient
 					//$click = "if('".$vun."' == 't') {alert(\"".$base->getLang('Jadwal Dokter Tutup')."\");return false;}";
 					//$click .= "if('".$max_kunjungan."' == 't') {alert(\"".$base->getLang('Jadwal Dokter Penuh')."\");return false;}";
 					//$click = "window.opener.location.replace('?mod=".	$dari."&pid=".$pid."&d=".$day."&m=".$month."&y=".$year."&doctor_id=".$doc_id."&did=".$did."&dsid=".$rs->fields['dsid']."&".MYSID."&h=".$timeToAssign['hours']."&i=".$timeToAssign['minutes']."&mode=".$mode."&peid=".$this->get_var('peid')."&nourut=".$no."&pilih=yes');window.close();";
-          $click = "cek_slot('?mod=". $dari."&pid=".$pid."&d=".$day."&m=".$month."&y=".$year."&doctor_id=".$doc_id."&did=".$did."&dsid=".$rs->fields['dsid']."&".MYSID."&h=".$timeToAssign['hours']."&i=".$timeToAssign['minutes']."&mode=".$mode."&peid=".$this->get_var('peid')."&jamToPrint=".$jamToPrint."&startToPrint=".$startToPrint."&finishToPrint=".$finishToPrint."&nourut=".$no."&pilih=yes');";
+          $click = "cek_slot('?mod=". $dari."&pid=".$pid."&d=".$day."&m=".$month."&y=".$year."&doctor_id=".$doc_id."&did=".$did."&dsid=".$dsid."&".MYSID."&h=".$timeToAssign['hours']."&i=".$timeToAssign['minutes']."&mode=".$mode."&peid=".$this->get_var('peid')."&jamToPrint=".$jamToPrint."&startToPrint=".$startToPrint."&finishToPrint=".$finishToPrint."&nourut=".$no."&pilih=yes');";
 					//$click = "on_pilih(".$dari.",".$pid.",".$day.",".$month.",".$year.",".$doc_id.",".$did.",".$rs->fields['dsid'].",".MYSID.",".$timeToAssign['hours'].",".$timeToAssign['minutes'].");";
 
 					// s: pola antrian
@@ -470,7 +622,7 @@ class jadwal_dokter extends patient
 		$from = $this->Q['from'];
 		if(($from=='janji') || ($is_perj=='t'))
     	{			
-			$tam="&nama=".$this->get_var('nama')."&alt=".$this->get_var('alt')."&ktr=".$this->get_var('ktr')."&tlp=".$this->get_var('tlp')."&tlp1=".$this->get_var('tlp1')."&sex=".$this->get_var('sex')."&birth_place=".$this->get_var('birth_place')."&byear=".$this->get_var('byear')."&bdate=".$this->get_var('bdate')."&bmonth=".$this->get_var('bmonth')."&ifirm_id=".$this->get_var('ifirm_id');
+			$tam="&nama=".$this->get_var('nama')."&alt=".$this->get_var('alt')."&ktr=".$this->get_var('ktr')."&tlp=".$this->get_var('tlp')."&tlp1=".$this->get_var('tlp1')."&sex=".$this->get_var('sex')."&birth_place=".$this->get_var('birth_place')."&byear=".$this->get_var('byear')."&bdate=".$this->get_var('bdate')."&bmonth=".$this->get_var('bmonth')."&ifirm_id=".$this->get_var('ifirm_id')."&nik=".$this->get_var('nik');
 			$from.=$tam;
 		}
 		//untk tanggal
@@ -485,8 +637,8 @@ class jadwal_dokter extends patient
 		//===============define untuk calendar
 		$link = "doctor_schedule_detail_link";
 		$ref = "lihat_jadwal_dokter";
-			define('URL_REDIRECT_APPEND',"?mod=lihat_jadwal_dokter&did=$did&pid=$pid&from=$from&doc_id=$doc_id&did=$did&mode=$mode&peid=$peid&".MYSID);
-			define('URL_APPEND'			,"?mod=lihat_jadwal_dokter&did=$did&pid=$pid&from=$from&doc_id=$doc_id&did=$did&mode=$mode&peid=$peid&".MYSID);
+			define('URL_REDIRECT_APPEND',"?mod=lihat_jadwal_dokter&did=$did&pid=$pid&from=$from&doc_id=$doc_id&did=$did&mode=$mode&peid=$peid&site_initial=$site_initial&site_sid=$site_sid&site_bid=$site_bid&".MYSID);
+			define('URL_APPEND'			,"?mod=lihat_jadwal_dokter&did=$did&pid=$pid&from=$from&doc_id=$doc_id&did=$did&mode=$mode&peid=$peid&site_initial=$site_initial&site_sid=$site_sid&site_bid=$site_bid&".MYSID);
 	
 		$strcal = '';
     $jamin  = '';
@@ -521,15 +673,23 @@ class jadwal_dokter extends patient
 				$strcal =	$kal->mkcalendar($year,$month,$day);
 		//die($dari);
 		}
-		
-		//info department
-		$sql = "SELECT name_formal,did FROM department where dept_type='0' ORDER BY name_formal desc"; //kecuali adm(17),rawat inap(5),lab(15)
-		$rs = $base->dbquery($sql);
-		//assign department
-		//$tpl->assign(');
+
+		# konsol: ambil dari site lain
+		if($is_get_from_console){
+            $get_dept = $console->sub_masterdataListDepartment($base);
+			$get_dept = json_decode($get_dept,true);
+			$combo_dept = $this->_getMenuFromArray('did',$get_dept['response']['data'],['did','name_short'],$did,true,'','class="textbox"');
+		} else {
+			//info department
+			$sql = "SELECT name_formal,did FROM department where dept_type='0' ORDER BY name_formal desc"; //kecuali adm(17),rawat inap(5),lab(15)
+			$rs = $base->dbquery($sql);
+			$combo_dept = $rs->getmenu2('did',$did,true,false,0,'class="textbox"');
+			//assign department
+			//$tpl->assign(');
+		}
 		
 		$tpl1->assign(array(
-					'VDEPT'			=>$rs->getmenu2('did',$did,true,false,0,'class="textbox"'),
+					'VDEPT'			=> $combo_dept,
 					'TUTUP'			=>	$base->getLang('Tutup'),
 					'PILIH'			=> $base->getLang('Pilih Departemen'),
 					'VHARI_VTGL'	=>	$harini,
@@ -562,7 +722,10 @@ class jadwal_dokter extends patient
 					'Aksi'				=>$base->getLang('Aksi'),
 					'Cari'				=>$base->getLang('Cari'),
 					'Dokter'			=>$abs,
-          'VJAMIN'    => $jamin,
+          			'VJAMIN'    => $jamin,
+	  				'VSITE_INITIAL' => $site_initial,
+	  				'VSITE_SID' => $site_sid,
+					'VSITE_BID' => $site_bid,
 					'SID'				=>	MYSID
 					));
 		
@@ -2258,6 +2421,79 @@ class jadwal_dokter extends patient
 		
 		$this->tpl = $tpl1;
 	}/*}}}*/
+
+	function check_slot_time_all($base,$next_time,$dsid, $is_get_from_console = false, $console = null)
+	{
+		$from = $this->get_var('from');
+		$date_dimaksud = date("Y-m-d",$next_time);
+		
+		//$base->db->debug = false;
+
+		$pasiens = array();
+		if($is_get_from_console == true){
+			$console->Q['dsid'] = $dsid;
+			$console->Q['tanggal'] = $date_dimaksud;
+			$slots = $console->sub_getRegSlotTime($base);
+			$slots = json_decode($slots,true);
+			$slots = $slots['response']['data'];
+			
+			foreach($slots as $slot){
+				$pasien['pid'] = $slot['pid'];
+				$pasien['nama_janji'] = $slot['nama'];
+				$pasien['peid'] = $slot['peid'];
+				$pasien['color'] = '#FFFFFF';
+				$pasien['name'] = $slot['nama'];
+				$pasien['color'] = '#FFDDDD';
+				$pasien['no_urut'] = $slot['no_urut'];
+
+				$pasiens[$slot['urutan']] = $pasien;
+			}
+		} else {
+			$sql = "SELECT * FROM (
+					SELECT a.regpid, a.pid, a.doctor_id, b.reg_date as waktu_periksa
+						, CASE WHEN d.pid=0 THEN a.nama_bebas ELSE d.name_real END as nama
+						, 'f' as is_janji, b.urutan, b.dsid
+					FROM regpatient a
+					LEFT JOIN regpatient_sequence b ON b.regpid=a.regpid
+									AND b.is_perjanjian='f'
+									AND a.is_discharged='f'
+									AND a.is_inpatient='f'
+					INNER JOIN doctor_schedule c ON c.dsid=b.dsid
+					LEFT JOIN person d ON d.pid=a.pid
+					WHERE b.dsid = ".$dsid." AND DATE(b.reg_date) = '".$date_dimaksud."'
+					UNION ALL
+					SELECT NULL as regpid, a.pid, a.doctor_id, a.tgl_janji as waktu_periksa
+						,CASE WHEN d.pid=0 THEN a.nama ELSE d.name_real END as nama
+						, 't' AS is_janji, a.urutan, a.dsid
+					FROM perjanjian a
+					INNER JOIN doctor_schedule c ON c.dsid=a.dsid
+					LEFT JOIN person d ON d.pid=a.pid
+					WHERE a.dsid = ".$dsid." AND DATE(a.tgl_janji) = '".$date_dimaksud."'
+				) x
+				WHERE x.waktu_periksa IS NOT NULL
+					AND x.dsid=".$dsid." AND DATE(x.waktu_periksa) = '".$date_dimaksud."'";
+			$rs  = $base->dbQuery($sql);
+
+			while(!$rs->EOF){
+				$pasien['pid'] = $rs->fields['pid'];
+				$pasien['nama_janji'] = $rs->fields['nama'];
+				$pasien['peid'] = $rs->fields['peid'];
+				$pasien['color'] = '#FFFFFF';
+				
+				if(!$rs->EOF) // ada pasien
+				{
+					$pasien['name'] = $rs->fields['nama'];
+					$pasien['color'] = '#FFDDDD';
+					$pasien['no_urut'] = $rs->fields['no_urut'];
+				}
+				$pasiens[$rs->fields['urutan']] = $pasien;
+				$rs->moveNext();
+			}
+		}
+		
+		#$base->db->debug = true;
+		return $pasiens;
+	}
 	
 	function check_slot_time_boo($base,$doc_id,$did,$next_time,$until_time,$dsid,$no)
 	{
@@ -2801,7 +3037,48 @@ class jadwal_dokter extends patient
 
 	} /*}}}*/
 
-	
+	/*
+         * PARAM:
+         * $name = name dari element select nya
+         * $arrayData = array data option
+         * $keyVal = index ke 0: value option | index ke 1: label option nya
+         *         = bisa custom kalo key nya string: ['id', 'name'] / ['namena', 'labelna']
+         * $selectedVal = selected value
+         * $addEmpty = add empty option
+         * $defaultText = text untuk opsi kosong
+         * $attrs = atribut tambahan pada element
+         *
+         * kurang lebih sama kaya getmenu2
+         *
+         * */
+        function _getMenuFromArray($name, $arrayData, $keyVal, $selectedVal = '', $addEmpty = false, $defaultText = '', $attrs = '') {
+                $html = "<select name=\"$name\" $attrs>\n";
+
+                // Tambahkan opsi kosong jika diminta
+                if ($addEmpty) {
+                    $label = $defaultText ?: '-- Pilih --';
+                    $html .= "<option value=\"\">$label</option>\n";
+                }
+
+                // Loop isi array
+                foreach ($arrayData as $key => $data) {
+                    $selected = ($data[$keyVal[0]] == $selectedVal) ? 'selected' : '';
+                    $html .= "<option value=\"".$data[$keyVal[0]]."\" $selected>".$data[$keyVal[1]]."</option>\n";
+                }
+
+                $html .= "</select>\n";
+                return $html;
+        }
+
+		function _filterArray(array $array, callable $callback){
+			$res = array();
+			foreach ($array as $key => $value) {
+				if ($callback($value, $key)) {
+					array_push($res, $value);
+				}
+			}
+			return $res;
+		}
 	
 }
 ?>

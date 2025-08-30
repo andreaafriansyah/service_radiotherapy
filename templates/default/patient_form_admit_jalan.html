@@ -1,6 +1,7 @@
 <!-- start patient_form_admit_jalan -->
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <script language="javascript">
 
 var legendDisp = '';
@@ -22,6 +23,11 @@ var legendDisp = '';
 
 	$('select[name="dsid"]').click (function (e) {
 	    opjamin();return false;
+	});
+
+	$('#individu_perujuk').select2({
+		dropdownPosition: 'below',
+		width: '100%',
 	});
 
 	{ALERTCEKPENJAMIN}
@@ -80,9 +86,6 @@ var legendDisp = '';
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <style>
-.select2-container{
-		width: 340px !important;
-}
 form fieldset div span{
 		padding: 0px 0 ;
 		margin:0px 0 ;
@@ -592,9 +595,16 @@ function _reload(){
 		$('#alm_luar').hide();
 		$('#tblbpjs').hide();
 	
+			if ($('#rujuk_id').hasClass('select2-hidden-accessible')) {
+				$('#rujuk_id').select2('destroy');
+			}
    		if(rujukan=='1')
    		{
    			$('#rujuk_id').show();
+				$('#rujuk_id').select2({
+					dropdownPosition: 'below',
+					width: '100%',
+				});
    		}
    		else if(rujukan=='2')
    		{
@@ -1399,7 +1409,8 @@ function bpjs_sep_manual(is_checked) {
 					<fieldset class="hlf">
 						<div id="dokter_luar_rujuk">
 							<label>Nama Dokter</label>
-							<input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}">
+							<!-- <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}"> -->
+							{VINDIVIDU_PERUJUK}
 						</div>
 	                		</fieldset>
 					<fieldset class="hlf">

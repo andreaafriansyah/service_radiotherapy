@@ -86,6 +86,118 @@ var PatientProfile = {
     {
       NewWindow('index.php?mod=patient_noheader&cmd=relasi_keluarga&pid=' + _PID, 'relasi_keluarga', 1200, 650, 'no');
     });
+   
+    $(document).off('click', '#sync_data_konsol').on('click', '#sync_data_konsol', function ()
+    {
+      if(confirm('Apakah Anda yakin ingin melanjutkan proses ini? Data identitas pasien akan diperbarui sesuai informasi terbaru dari pusat data.')){
+        $.ajax({
+          type: "GET",
+          url: 'index.php?mod=konsol_nh&cmd=updateDataPatient&pid_lokal='+_PID+'&pid='+$("#primary_pid").val(),
+          error   : function(req, stat, err){
+              alert('Something wrong while retrieving data');
+              return false;
+          },
+          success: function( data ) {
+            const res = JSON.parse(data)
+            if(res.status=='ok'){
+              $.bigBox({
+                title : 'Proses berhasil',
+                content : `Data Pasien Berhasil Update.`,
+                color : "#65B065",
+                icon : "fa fa-check",
+                timeout: 2000
+              });
+              setTimeout(function () {
+                window.location.reload();
+              }, 2200);
+            }else{
+              $.bigBox({
+                title : 'Proses Gagal',
+                content : `Data Pasien Gagal Update.`,
+                color : "#C46A69",
+                icon : "fa fa-warning shake animated",
+                timeout: 2000
+              });
+            }
+          }
+        });
+      }
+    });
+    
+    $(document).off('click', '#btn-info-pusat').on('click', '#btn-info-pusat', function ()
+    {
+      $.ajax({
+        type: "GET",
+        url: 'index.php?mod=konsol_nh&cmd=getListSite&pid_lokal='+_PID+'&pid='+$("#primary_pid").val(),
+        error   : function(req, stat, err){
+            alert('Something wrong while retrieving data');
+            return false;
+        },
+        success: function( data ) {
+          const res = JSON.parse(data)
+          const list = res.data
+          console.log(list)
+          let html = ''
+          $("#info-list-site").empty()
+          list.forEach(row => {
+            const date = new Date(row.tgl_lahir);
+            const options = { day: '2-digit', month: 'short', year: 'numeric' };
+            date_format = isNaN(date.getTime()) ? row.tgl_lahir : date.toLocaleDateString('id-ID', options);
+
+            html += ` <tr>
+                        <td>${row.site}</td>
+                        <td>${row.no_rm}</td>
+                        <td>${row.nik}</td>
+                        <td>${row.nama}</td>
+                        <td>${date_format}</td>
+                        <td>${row.alamat}</td>
+                        <td>${row.last_visit}</td>
+                      </tr>`
+          });
+          $("#info-list-site").append(html)
+        }
+      });
+    });
+
+    $(document).off('click', '#send_data_to_konsol').on('click', '#send_data_to_konsol', function ()
+    {
+      if(confirm('Apakah Anda yakin ingin melanjutkan proses ini? Seluruh data pasien ini akan terupdate dengan Nomor Rekam Medis dari Pusat.')){
+        $.ajax({
+          type: "GET",
+          url: 'index.php?mod=konsol_nh&cmd=updateDataRekamMedisPusat&pid='+_PID,
+          error   : function(req, stat, err){
+              alert('Something wrong while retrieving data');
+              return false;
+          },
+          success: function( data ) {
+            const res = JSON.parse(data)
+            if(res.status=='ok'){
+              $.bigBox({
+                title : 'Proses berhasil',
+                content : `Data Pasien Berhasil Update.`,
+                color : "#65B065",
+                icon : "fa fa-check",
+                timeout: 2000
+              });
+              setTimeout(function () {
+                let url = window.location.href;
+                let newPid = res.pid;
+                let updatedUrl = url.replace(/([?&]pid=)(\d+)/, `$1${newPid}`);
+                window.location.replace(updatedUrl);
+              }, 2200);
+            }else{
+              $.bigBox({
+                title : 'Proses Gagal',
+                content : `Data Pasien Gagal Update.`,
+                color : "#C46A69",
+                icon : "fa fa-warning shake animated",
+                timeout: 2000
+              });
+            }
+          }
+        });
+      }
+    });
 
   },
 
@@ -194,6 +306,20 @@ var PatientProfile = {
                   $('#status_integrasi').html('BELUM TERHUBUNG');
                   $('#status_integrasi').removeClass('label-primary');
                   $('#status_integrasi').addClass('label-danger');
+                }
+              }
+
+              if (k === 'primary_pidnum') {
+                if (v != '' && v != 'null' && v != null) {
+                  $('#status_pusat').html('TERHUBUNG : '+v);
+                  $('#status_pusat').removeClass('label-danger');
+                  $('#status_pusat').addClass('label-primary');
+                  $('#btn-info-pusat').show();
+                } else {
+                  $('#status_pusat').html('BELUM TERHUBUNG');
+                  $('#status_pusat').removeClass('label-primary');
+                  $('#status_pusat').addClass('label-danger');
+                  $('#btn-info-pusat').hide();
                 }
               }
 

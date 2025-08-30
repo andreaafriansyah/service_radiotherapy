@@ -941,7 +941,7 @@ class resep_elektronik extends penggunaan_obat
 				//$list_gudang = str_replace('77','0',$list_gudang);
 
 				if (($from == 'newsoap' || $from == 'medication') && $dept_id != 18) { // TODO KHUSUS RAJAL DARI SOAP DAN MEDICATION CUMAN FARMASI RAJAL
-					$list_gudang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_op'");
+					$list_gudang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_op'");
 				}
       }else{
 				$list_gudang = $base->dbgetone("SELECT setup_value FROM global_setup WHERE setup_name = 'gudang_ip'");
@@ -977,29 +977,25 @@ class resep_elektronik extends penggunaan_obat
 				if($dept_id == 8)
 					$kode_gk = 79;
 
-				$firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-				$firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
-				$gk_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_bpjs'");
-				$gk_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_inhealth'");
 				$firm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
 
-				if ( $firm == $firm_bpjs )
-					$kode_gk = $gk_bpjs;
-				else if ( $firm == $firm_inhealth )
-					$kode_gk = $gk_inhealth;
-
-				if (in_array($from, array('operasi', 'ESWL', 'Endoscopy', 'ED')))
+				if (in_array($from, array('operasi', 'ESWL', 'Endoscopy', 'ED'))) {
 					$kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_ok'");
-				elseif ($from == 'CL')
+				} elseif ($from == 'CL') {
 					$kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_cl'");
-				elseif ($type_data=='2'){
+				} elseif ($type_data=='2'){
 					if($dept_id == 18){
 						$kode_gk = $base->dbgetone("SELECT setup_value FROM global_setup WHERE setup_name = 'gudang_igd'");
 					}else{	
-						$kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_op'");
+						$firm_bpjs = explode(',', $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs_new'"));
+						if ( in_array($firm, $firm_bpjs) )
+							$kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_bpjs'");
+						else
+							$kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_op'");
 					}
-				}else
+				} else {
 					$kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_ip'");
+				}
 			}
     }
     

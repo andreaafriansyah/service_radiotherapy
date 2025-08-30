@@ -19,7 +19,64 @@
 		vertical-align: baseline !important;
 		border-radius: .25em !important;
 	}
+	
+	.label-status-pusat {
+		display: inline !important;
+		padding: .2em .6em .3em !important;
+		font-size: 1.15em !important;
+		font-weight: 700 !important;
+		line-height: 1 !important;
+		color: #fff !important;
+		text-align: center !important;
+		white-space: nowrap !important;
+		vertical-align: baseline !important;
+		border-radius: .25em !important;
+	}
+
+	.popover-content{
+		display:none;
+		position: absolute;
+		left: 105%;
+		display: none;
+		font-size: 9pt;
+		background-color: rgba(230, 230, 230, 1);
+		padding: 10px 20px;
+		border-radius: 16px;
+		font-family: Tahoma, Verdana, Segoe, sans-serif;
+		font-weight: normal;
+		z-index:111;
+		width:300px;
+	}
+
+	.popover-content:hover{
+		display:none!important;
+	}
+	.card-2:hover .popover-content{
+		display: block;
+	}
 </style>
+<dialog id="info-pusat" popover style="width: calc(100% - 20rem); height: calc(50% - 5rem);">
+	<div class="jarviswidget clear">
+		<header style="background-color: #DCE0E3 !important; display: inline;">
+			<h2>Informasi Registrasi Site Pasien</h2>
+			<i style="color: red; float:right; margin-right: 5px;">*Informasi yang tampil hanya informasi Site yang sudah terkonsolidasi dengan PUSAT</i>
+		</header>
+	</div>
+	<table class="table table-bordered" style="margin-top: -25px;">
+		<thead>
+			<tr>
+				<th>Nama Site</th>
+				<th>No Rekam Medis</th>
+				<th>NIK</th>
+				<th>Nama</th>
+				<th>Tgl. Lahir</th>
+				<th>Alamat</th>
+				<th>Kunjungan Terakhir</th>
+			</tr>
+		</thead>
+		<tbody id="info-list-site"></tbody>
+	</table>
+</dialog>
 <div class="row padding-10">
 
 	<!-- Sections Start -->
@@ -202,10 +259,25 @@
 																</section>
 																<section class="col col-4">
 																	<label class="font-xs text-muted">INTEGRASI AKUN TERAMOBILE</label><br>
-																	<div class="">
+																	<div class="" style="margin-top: 5px;">
 																		<label class="label-primary label-status-integrasi" id="status_integrasi">TERHUBUNG</label>
 																		<a href="javascript:void(0)" class="text-muted font-lg" onclick="PatientProfile.openDetailIntegrasiMobile()"><i class="fa fa-edit"></i></a>
 																	</div>
+																</section>
+															</section>
+														</fieldset>
+													</div>
+													<hr style="width:94.5%; margin-left: 20px;">
+													<div style="margin-left:9px; font-size: 7pt !important;" class="row font-xs {use_konsol}">
+														<fieldset class="margin-5">
+															<section class="row">
+																<section class="col col-4">
+																	<label class="font-xs text-muted">INTEGRASI REKAM MEDIS PUSAT</label><br>
+																	<div class="" style="margin-top: 5px;">
+																		<label class="label-primary label-status-pusat" id="status_pusat">TERHUBUNG</label>
+																		<button class="btn btn-success" type="button" id="btn-info-pusat" popovertarget="info-pusat"><i style="margin-left:10px; margin-right:10px;" class="fa fa-info"></i></button>
+																	</div>
+																	<input type="hidden" id="primary_pid" value="{primary_pid}">
 																</section>
 															</section>
 														</fieldset>
@@ -438,9 +510,11 @@
 				                  	<button type="button" class="btn btn-default font-xs" id="btn_waconfirm">{{PERSETUJUAN PENGIRIMAN NOTIF VIA WA}}</button>
 				                  	<button type="button" class="btn btn-warning font-xs" id="btn_family">{{RELASI KELUARGA}}</button>
 				                  	<button type="button" class="btn btn-default font-xs" id="edit_data_pasien_only">{{EDIT IDENTITAS}}</button> <!-- mobile_jknv2_new -->
-														<button type="button" class="btn btn-default font-xs {hide_pasien_luar}" id="edit_data_pasien_bl">PASIEN BLACKLIST</button>
-														<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign" onclick="PatientProfile.checkEsign()">{{E-SIGN PASIEN}}</button>
-														<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign_relation" onclick="PatientProfile.checkEsignRelation()">{{E-SIGN KELUARGA}}</button>
+									<button type="button" class="btn btn-default font-xs {hide_pasien_luar}" id="edit_data_pasien_bl">PASIEN BLACKLIST</button>
+									<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign" onclick="PatientProfile.checkEsign()">{{E-SIGN PASIEN}}</button>
+									<button type="button" class="btn btn-primary font-xs {IS_USE_ESIGN_CONFIGS}" id="e_sign_relation" onclick="PatientProfile.checkEsignRelation()">{{E-SIGN KELUARGA}}</button>
+									<button type="button" class="btn btn-info font-xs {hide_konsol} {use_konsol}" id="sync_data_konsol">UPDATE DATA PASIEN DARI KONSOL</button>
+									<button type="button" class="btn btn-info font-xs {hide_button_send_konsol} {use_konsol}" id="send_data_to_konsol">UPDATE REKAM MEDIS PUSAT</button>
 								</footer>
 
 							</form>

@@ -9823,12 +9823,12 @@ class farmasi_purchasing extends modules
 
 					$tpl2 = null;
 					
-						$tpl2 = $base->_get_tpl('lead_time_grid_more.html');
-						if ($kode_pr == '') $tpl2->assign($arr_p);
-						else {
-							$tpl2->assign($pr['data_pr']);
-							
-						}
+          $tpl2 = $base->_get_tpl('lead_time_grid_more.html');
+          if ($kode_pr == '') $tpl2->assign($arr_p);
+          else {
+            $tpl2->assign($pr['data_pr']);
+            
+          }
 					
 					$tpl->assignDynamic('row', 'row_more', $tpl2, 'template');
 

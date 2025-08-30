@@ -1530,8 +1530,12 @@ var PatientNotes = {
     $('#soap-content #cater-tab').off('click').on('click', function(){
       $('#addDocument').hide();
       $('#addCatper').hide();
-      t.loadData();
       $('[rel=tooltip]').tooltip();
+      if(USE_KONSOL == 't'){
+        getDataCppt('f');
+      }else{
+        t.loadData();
+      }
     });
 
     /* event ketika tab assesment click */
@@ -6879,4 +6883,130 @@ $( document ).ajaxError(function( event, jqxhr, settings, exception ) {
 function set_val (id, msg)
 {
   PatientNotes.UpdateStatusDocument(id, msg);
+}
+
+var currentPage = 1;
+var limit = 5; // Jumlah data per site  sekali load CPPT
+
+function getDataCppt(all='f',currentPage=1,limit=5)
+{
+  $(".spinner").removeClass('hidden')
+  var page = currentPage;
+  var sdate = $("#sdate").val()
+  var edate = $("#edate").val()
+  var tipe_user = $("#tipe_user").val()
+  $.ajax({
+    type: "GET",
+    url: 'index.php?mod=konsol_nh&cmd=getCPPT&regpid='+REGPID+'&pid='+RM_PUSAT+'&pid_primary='+RM_PUSAT+'&page='+page+'&limit='+limit+'&all='+all+'&sdate='+sdate+'&edate='+edate+'&tipe_user='+tipe_user,
+    error   : function(req, stat, err){
+        $(".spinner").addClass('hidden')
+        $.bigBox({
+          title : 'Proses Gagal',
+          content : `Terjadi kesalahan saat pengambilan data. Saat ini anda hanya dapat melihat data pada Site Ini Saja`,
+          color : "#C46A69",
+          icon : "fa fa-warning shake animated",
+          timeout: 2000
+        });
+        return false;
+    },
+    success: function( data ) {
+      $(".spinner").addClass('hidden')
+      const res = JSON.parse(data)
+      if(res.metadata.code == '200' && res.metadata.message == 'Ok' ){
+        var dataSoap = res.response.data 
+        if (!dataSoap || dataSoap.length === 0) {
+          if(currentPage === 1){
+            $(`#outputPatientNotes-Dokter, #outputPatientNotes-Perawat`).html('');
+          }
+          if(all == 't' && (dataSoap == null || !dataSoap)){
+              $("#divLoadMore").empty()
+              $("#divLoadMore").append(`<input type="button" name="" id="" value="Semua Data Sudah Tampil" style="width:100%" class="btn btn-success margin-top-10" disabled>`)
+          }
+          return true;
+        }else{
+          if(all == 't' && (dataSoap == null || !dataSoap)){
+              $("#divLoadMore").empty()
+              $("#divLoadMore").append(`<input type="button" name="" id="" value="Semua Data Sudah Tampil" style="width:100%" class="btn btn-success margin-top-10" disabled>`)
+          }
+          var tpl   = $("#tplPatientNotes").html().trim();
+          var datas = dataSoap
+          var html = Mustache.render(tpl, datas);
+          var nhtml = html.allReplace({'&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+          $('#outputPatientNotes').html(nhtml);
+          $('#outputPatientNotes').find('.more').each(function ()
+          {
+            var v = $(this).html();
+            var x = v.allReplace({"\n":'<br>', "\r":'<br>', '&amp;gt;': '>', '&amp;amp;gt;': '>', '&amp;lt;': '<', '&amp;amp;lt;': '<', '&amp;':'&', '&amp;amp;':'&'});
+  
+            $(this).html(x);
+          });
+          $('#outputPatientNotes #head-soap').addClass('hidden');
+          $('#outputPatientNotes').hide();
+          if(currentPage === 1){
+            $(`#outputPatientNotes-Dokter, #outputPatientNotes-Perawat`).html('');
+          }
+          $('#outputPatientNotes').children().each(function () {
+            if ($(this).prop('tagName').toLowerCase() === 'div') return;
+            let source = $(this).attr('soap-source') === 'Dokter' ? 'Dokter' : 'Perawat';
+            const $cloned = $(this).clone();
+            $(`#outputPatientNotes-${source}`).append($cloned);
+            $cloned.find('.more').each(function () {
+              let html = $(this).html();
+              html = html.replace(/::btn_lihat_jangmed::/g, `<button class="btn-kecil" onclick="LihatJangmed()"><i class="fa fa-search"></i></button>`);
+              html = html.replace(/::btn_lihat_resep::/g, `<button class="btn-kecil" onclick="LihatResep()"><i class="fa fa-file"></i></button>`);
+              $(this).html(html);
+            });
+          });
+          if(currentPage === 1){
+            $("#divLoadMore").empty()
+            if(all == 't'){
+              $("#divLoadMore").append(`<input type="button" name="loadMore" id="loadMore" value="Muat Lebih Banyak" style="width:100%" class="btn btn-success margin-top-10">`)
+            }
+          }
+        }
+      }else{
+        $.bigBox({
+          title : 'Proses Gagal',
+          content : `Terjadi kesalahan saat pengambilan data. Saat ini anda hanya dapat melihat data pada Site Ini Saja`,
+          color : "#C46A69",
+          icon : "fa fa-warning shake animated",
+          timeout: 2000
+        });
+      }
+    }
+  });
+
+  const scrollPos = $(window).scrollTop();
+  $(window).scrollTop(scrollPos);
+}
+
+$(document).off("click", "#loadMore").on("click", "#loadMore", function() {
+  currentPage++; // Tambah halaman setiap klik
+  var tipeFilter = $("#tipeFilter").val()
+  getDataCppt(tipeFilter,currentPage, limit);
+});
+
+$(document).off("click", "#btnCari").on("click", "#btnCari", function() {
+  currentPage = 1;
+  var tipeFilter = $("#tipeFilter").val()
+  getDataCppt(tipeFilter,currentPage, limit);
+});
+
+
+$(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', function(e) {
+  e.stopImmediatePropagation(); 
+  $("#tipeFilter").val($(this).data('filter'));
+  var tipeFilter = $("#tipeFilter").val();
+  currentPage = 1;
+  getDataCppt(tipeFilter, currentPage, limit);
+});
+
+function LihatJangmed()
+{
+  window.open('index5.php#m/patient/medical_support/?pid='+PID+'&regnum='+REGNUM+'&regpid='+REGPID+'&', '_blank');
+}
+
+function LihatResep()
+{
+  window.location.replace('index5.php#m/patient/patient_medication/?pid='+PID+'&regnum='+REGNUM+'&regpid='+REGPID+'&from=cppt&', '_blank');
 }

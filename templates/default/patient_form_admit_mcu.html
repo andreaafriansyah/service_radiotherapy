@@ -4,10 +4,6 @@
 <script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <link rel="stylesheet" href="assets/jquery_select2/select2.css">
 <style type="text/css">
-	.select2-container {
-		width: 100% !important;
-		min-width: 175px; !important;
-	}
 	[name="koor_dok"] + .select2-container {
 		width: 50% !important;
 	}
@@ -588,11 +584,21 @@ function _reload(){
 		document.frm.m.disabled=true;
 		document.frm.y.disabled=true;
 			
+		if ($('#individu_perujuk').hasClass('select2-hidden-accessible')) {
+			$('#individu_perujuk').select2('destroy');
+		}
+		if ($('[name="rujuk_id"]').hasClass('select2-hidden-accessible')) {
+			$('[name="rujuk_id"]').select2('destroy');
+		}
 		if (document.frm.rujukan[0].checked == true) {
 			document.frm.rujuk_id.disabled = false;
 			document.frm.id_luar.disabled =true;
   	  document.getElementById('alm_luar').innerHTML = "";
 			document.getElementById('perujuk_luar').innerHTML = "";
+			$('[name="rujuk_id"]').select2({
+				dropdownPosition: 'below',
+				width: '90%',
+			});
 		}
 		
 		if (document.frm.rujukan[1].checked == true) {
@@ -602,6 +608,12 @@ function _reload(){
 
 			if (document.frm.id_luar.value == 1 || document.frm.id_luar.value == 2) $('#dokter_luar_rujuk').show();
 			else $('#dokter_luar_rujuk').hide();
+
+			$('#id_luar').trigger('change');
+			$('#individu_perujuk').select2({
+				dropdownPosition: 'below',
+				width: '100%',
+			});
 		}
 		
 		if (document.frm.rujukan[2].checked == true) {
@@ -765,7 +777,8 @@ function checkInput(obj){
 					</div>
 					<div id="dokter_luar_rujuk">
 						<label>Nama Dokter</label>
-						<input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}">
+              <!-- <input name="individu_perujuk" id="individu_perujuk" type="text" size="40" value="{VIND_PERJ}"> -->
+							{VINDIVIDU_PERUJUK}
 					</div>
 					<div>
 						<label>{Telp}</label>
@@ -928,6 +941,7 @@ $(document).ready(function() {
 		$.post('?mod=person_cmd&cmd=get_perujuk', {id_luar:document.frm.id_luar.value}, 
 			function(data) {
 				$('#perujuk_luar').html(data[0].combo);
+        $('select[name="id_perujuk_luar"]').select2();
 				
 				$('#plid').val('');
 				$('#nama_luar').val('');

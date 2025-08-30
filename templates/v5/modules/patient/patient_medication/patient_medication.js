@@ -798,6 +798,21 @@ var Medication = {
 $(document).ready(function()
 {
 	Medication.init();
+	function getUrlParameter(name) {
+        name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+        var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+        var results = regex.exec(window.location.href);
+        return results === null ? null : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    }
+
+    var from = getUrlParameter('from');
+
+    if (from === 'cppt') {
+        setTimeout(function () {
+            $('#tabHistoryMed a[data-toggle="tab"]').trigger('click');
+        }, 1000);
+    }
+
 });
 
 function refreshAfterAdd ()

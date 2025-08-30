@@ -1204,15 +1204,18 @@ class printpopup extends patient
 
 			$pdf->SetFont('Arial', 'B', 12);
 			$pdf->Cell(0, 0, $userInfo->fields['name_real'], 0,0, "C");
+			$pdf->SetX(20);
 			$pdf->ln(6);
 
 			$pdf->SetFont('Arial', '', 10);
+			$pdf->SetX(20);
 			$pdf->Cell(25, 0, "TANGGAL LAHIR", 0,0, "L");
 			$pdf->Cell(10, 0, ":", 0,0, "R");
 			$pdf->Cell(25, 0, "{$userInfo->fields['date_birth']} / ({$gender})", 0,0, "L");
 			$pdf->ln(5);
 
 			$pdf->SetFont('Arial', '', 10);
+			$pdf->SetX(20);
 			$pdf->Cell(25, 0, "NO RM", 0,0, "L");
 			$pdf->Cell(10, 0, ":", 0,0, "R");
 			$pdf->Cell(25, 0, "{$code}", 0,0, "L");
@@ -1223,6 +1226,7 @@ class printpopup extends patient
 			$pdf->ln(5);
 
 			$pdf->SetFont('Arial', '', 10);
+			$pdf->SetX(20);
 			$pdf->Cell(25, 0, "Telp / Hp", 0,0, "L");
 			$pdf->Cell(10, 0, ":", 0,0, "R");
 			$pdf->Cell(25, 0, "{$telp_rumah} / {$no_tlp}", 0,0, "L");
