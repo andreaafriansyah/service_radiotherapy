@@ -6867,6 +6867,14 @@ $(document).ready(function(){
   if ($('input[name=def_soap]').val() == 't') {
     $('#soap-tab').click();
   }
+
+  $(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', function(e) {
+    e.stopImmediatePropagation();
+    $("#tipeFilter").val($(this).data('filter'));
+    var tipeFilter = $("#tipeFilter").val();
+    currentPage = 1;
+    getDataCppt(tipeFilter, currentPage, limit);
+  });
 });
 
 /* cegah_salah */
@@ -6990,15 +6998,6 @@ $(document).off("click", "#btnCari").on("click", "#btnCari", function() {
   currentPage = 1;
   var tipeFilter = $("#tipeFilter").val()
   getDataCppt(tipeFilter,currentPage, limit);
-});
-
-
-$(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', function(e) {
-  e.stopImmediatePropagation(); 
-  $("#tipeFilter").val($(this).data('filter'));
-  var tipeFilter = $("#tipeFilter").val();
-  currentPage = 1;
-  getDataCppt(tipeFilter, currentPage, limit);
 });
 
 function LihatJangmed()
