@@ -8,26 +8,25 @@
 
 	if (!defined("KCFG_LOADED")) die("config not loaded");
 
-	/* ----- [database] ----- */
-	$kcfg['dbhost'] = "10.4.1.26";
-	$kcfg['dbtype'] = "postgres7";
-	$kcfg['dbuser'] = "terakorp";
-  	$kcfg['dbpass'] = "RsS@ntr@M3dik@";
+        /* ----- [database] ----- */
+        $kcfg['dbhost'] = "10.3.1.26";
+        $kcfg['dbtype'] = "postgres7";
+        $kcfg['dbuser'] = "terakorp";
+        $kcfg['dbpass'] = "c!k@rangDB#2024";
 
-	//luki: kode_brg jadi varchar
-	$kcfg['dbname'] = "db_sentramedika_migrasi";
-	$kcfg['dbport'] = "5432";
+        //luki: kode_brg jadi varchar
+        $kcfg['dbname'] = "db_sentra_cikarang_migrasi";
+        $kcfg['dbport'] = "5432";
 
 	/*-------[databse mirroring]---------*/
 	$kcfg['is_mirroring'] = "no"; //yes untuk aktivasi, no untuk non aktif
-	$kcfg['dbhost2'] = "localhost";
-	$kcfg['dbhost2'] = "localhost";
-    $kcfg['dbtype2'] = "postgres7";
-    $kcfg['dbuser2'] = "terakorp";
-    $kcfg['dbpass2'] = "keluarga";
-    $kcfg['dbname2'] = "db_edelweis_new";
-    $kcfg['dbport2'] = "5435";
-
+	$kcfg['dbhost2'] = "10.3.1.26";
+                                $kcfg['dbtype2'] = "postgres7";
+                                $kcfg['dbuser2'] = "terakorp";
+                                $kcfg['dbpass2'] = "c!k@rangDataB4$e#2024";
+        $kcfg['dbname2'] = "db_sentra_cikarang_migrasi";
+        $kcfg['dbport2'] = "5432";
+	
 
 	/* ----- [tables] ----- */
 	$kcfg['table']['TABSESSION']  = "sessions";

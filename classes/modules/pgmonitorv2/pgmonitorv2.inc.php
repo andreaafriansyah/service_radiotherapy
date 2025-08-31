@@ -10,7 +10,7 @@ class Pgmonitorv2 extends Modules
 	var $errmsg  = "";
   //luki: ini untuk bisa nge kill, harus dibuat dulu superuser nya!!!
   var $superuser_user = "terakorp";
-  var $superuser_pass = "RsS@ntr@M3dik@";
+  var $superuser_pass = "c!k@rangDB#2024";
 
   //parameter 'base' is a caller class that extends base class
   function pgmonitorv2(&$base,$submenu="")/*{{{*/

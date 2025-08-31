@@ -3,9 +3,6 @@
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 <script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
 <style>
-.select2-container{
-		width: 340px !important;
-}
 form fieldset div span{
 		padding: 0px 0 ;
 		margin:0px 0 ;
@@ -71,6 +68,10 @@ form fieldset div span{
 
  $( document ).ready(function() {
                 $("select[name='ifirm_id']").select2();
+	$('#individu_perujuk, #doctor_id').select2({
+		dropdownPosition: 'below',
+		width: '100%',
+	});
  });
 </script>
 <style type="text/css">
@@ -404,13 +405,20 @@ function disable1()
     $('#tblbpjs').hide();
     $('#titip').hide();
 
+		if ($('#rujuk_id').hasClass('select2-hidden-accessible')) {
+			$('#rujuk_id').select2('destroy');
+		}
 	if ($('#dokter_perujuk_bpjs').hasClass('select2-hidden-accessible')) {
             $('#dokter_perujuk_bpjs').select2('destroy');
     }
 
     if(rujukan=='1')
     {
-	$('#rujuk_id').show();
+			$('#rujuk_id').show();
+			$('#rujuk_id').select2({
+				dropdownPosition: 'below',
+				width: '100%',
+			});
     }
     else if(rujukan=='2')
     {
@@ -1239,7 +1247,8 @@ function bpjs_sep_manual(is_checked) {
 					<fieldset style="text-align: center;">
 						<div>
 							<label>Nama Dokter</label>
-							<input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}">
+							<!-- <input name="individu_perujuk" id="individu_perujuk" type="text" value="{VIND_PERJ}"> -->
+							{VINDIVIDU_PERUJUK}
 						</div>
 					</fieldset>
 					<fieldset class="hlf">

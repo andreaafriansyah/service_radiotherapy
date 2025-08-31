@@ -1,5 +1,89 @@
 <script src="assets/esign/js/esign.js"></script>
+<style>
+    .input-wrapper {
+      position: relative;
+      display: inline-block;
+    }
 
+    input#search {
+      padding-right: 30px; /* ruang untuk spinner */
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #ccc;
+      border-top-color: #333;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+
+    #filterBtn {
+        padding: 6px 12px;
+        border: 1px solid #ccc;
+        background-color: #f0f0f0;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .search-box {
+        overflow: visible !important;
+        position: absolute;
+        right: 130px;
+    }
+
+    #dsetting .set {
+        width: 100%;
+        background-color: #f0f0f0;
+        z-index: 9999;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+    }
+</style>
+<script>
+    var searchBox = document.getElementsByName('keyword')[0];
+    var spinner = document.getElementById('spinner');
+    var iframe = parent.document.getElementById('content'); // pastikan iframe punya id="content"
+
+    function showSpinnerAndWaitForLoad() {
+        spinner.style.display = 'block';
+
+        // Daftarkan event load setiap kali ada pencarian
+        if (iframe) {
+        iframe.addEventListener('load', function onLoad() {
+            spinner.style.display = 'none';
+            if ($('#dsetting').is(':visible')) {
+                $('#dsetting').toggle()
+            } 
+            iframe.removeEventListener('load', onLoad); // Hapus listener setelah dipanggil
+        });
+        }
+    }
+
+    // Saat tekan Enter di input
+    searchBox.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+        showSpinnerAndWaitForLoad();
+        }
+    });
+
+    // Saat klik tombol pencarian
+    var searchButton = document.getElementsByName('dosearch')[0];
+    if (searchButton) {
+        searchButton.addEventListener('click', function() {
+        showSpinnerAndWaitForLoad();
+        });
+    }
+</script>
 <div class="panel-function">
 
     <div class="logo">
@@ -47,19 +131,80 @@
     </div>-->
 
     <div class="search-box">
-        <form action="index.php?mod=patient_search&{SID}" method="GET" name="search_pasien" target="content" id="search_pasien">
-            <input type=hidden name=mod value='patient_search'>
-            <input type=hidden name='cmd' value='view_detail'>
-            <input name="keyword" id="search" placeholder="Enter patient name or record number" type="text"/>
+        <form action="index.php?mod=patient_search_admission&{SID}" method="GET" name="search_pasien" target="content" id="search_pasien">
+            <input type=hidden name=mod value='patient_search_admission'>
+            <input type=hidden name='cmd' value='admission'>
+            <div class="input-wrapper">
+                <button type="button" id="filterBtn" onclick="showSetting()" style="display: {use_konsol};">Tipe Filter</button>
+                <input name="keyword" id="search" placeholder="Enter patient name or record number" type="text" />
+                <div class="spinner" id="spinner"></div>
+            </div>
             <button name="dosearch" value="Search" onClick="if(!checkBlank(MWJ_findObj('keyword')))return false;">
                 <span class="fas fa-search fa-lg"></span>
             </button>
+            <div class="setfloat set" id="dsetting" style="display: none;">
+                <table width="100%" style="background-color: white; margin-top: 10px; padding: 10px;">
+                    <tr>
+                        <td style="padding: 4px;" class="label" width="10%" align="center"><input type="checkbox" value="t" name="is_pid" class="combined" id="is_pid"></td>
+                        <td style="padding: 4px; font-weight: normal; font-size: 12px;">No. RM Site</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 4px;" class="label" width="10%" align="center"><input type="checkbox" value="t" name="is_pid_pusat" class="not-combined" id="is_pid_pusat"></td>
+                        <td style="padding: 4px; font-weight: normal; font-size: 12px;">No. RM Pusat / Konsol</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 4px;" class="label" width="10%" align="center"><input type="checkbox" value="t" name="is_old_pid" class="not-combined" id="is_old_pid"></td>
+                        <td style="padding: 4px; font-weight: normal; font-size: 12px;">No. RM Lama</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 4px;" class="label" width="10%" align="center"><input type="checkbox" value="t" name="is_nik" class="not-combined" id="is_nik"></td>
+                        <td style="padding: 4px; font-weight: normal; font-size: 12px;">NIK</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 4px;" class="label" width="10%" align="center"><input type="checkbox" value="t" name="is_nama" class="combined" id="is_nama"></td>
+                        <td style="padding: 4px; font-weight: normal; font-size: 12px;">Nama Pasien</td>
+                    </tr>
+                </table>
+            </div>
         </form>
-    </div>
-
+    </div>    
 </div>
 
 <script type="text/javascript">
+
+    $("#is_pid").prop('checked', true)
+    $("#is_nama").prop('checked', true)
+
+    $('.combined').on('change', function() {
+        if ($(this).is(':checked')) {
+          $(".not-combined").prop('checked', false)
+        }
+    });
+
+    $('.not-combined').on('change', function() {
+        if ($(this).is(':checked')) {
+          $(".combined").prop('checked', false)
+        }
+    });
+
+    var filterGroup = ['#is_pid_pusat', '#is_nik', '#is_old_pid'];
+    filterGroup.forEach(selector => {
+        $(selector).on('change', function() {
+            if ($(this).is(':checked')) {
+                filterGroup.forEach(otherSelector => {
+                    if (otherSelector !== selector) {
+                        $(otherSelector).prop('checked', false);
+                    }
+                });
+            }
+        });
+    });
+
+    function showSetting()
+    {
+        $('#dsetting').toggle()
+    }
+
     function cekTempData() {
         $.ajax({
             url: 'templates/v5/modules/patient/',

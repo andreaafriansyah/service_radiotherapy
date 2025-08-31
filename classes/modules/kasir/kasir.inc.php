@@ -22627,7 +22627,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 
 	function sub_laporan_pendapatan_rawat_inap ($base) /*{{{*/
     {
-        if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
         $tpl = $base->_get_tpl('laporan_pendapatan_rawat_inap.html');
 
@@ -22690,14 +22690,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 ,SUM(xx.cash) as cash,SUM(xx.credit_bca) as credit_bca,SUM(xx.credit_bri) as credit_bri,SUM(xx.credit_cimb) as credit_cimb,SUM(xx.credit_mandiri) as credit_mandiri,SUM(xx.debet_bca) as debet_bca,SUM(xx.debet_bri) as debet_bri,SUM(xx.debet_cimb) as debet_cimb,SUM(xx.debet_mandiri) as debet_mandiri,SUM(xx.multipayment) as multipayment,SUM(COALESCE(xx.piutang,xx.tot_dis)) as piutang,SUM(xx.piutang_tambahan) as piutang_tambahan,SUM(xx.piutang_karyawan) as piutang_karyawan,SUM(xx.dp) as dp,SUM(xx.diskon) as diskon,SUM(xx.transfer) as transfer
                   FROM (
                   SELECT x.*,SUM(CASE WHEN bb.pay_type = 1 THEN COALESCE(bb.amount,0) END)as cash
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2284 THEN COALESCE(bb.amount,0) END)as credit_bca
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2285 THEN COALESCE(bb.amount,0) END)as credit_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as credit_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2285, 3331) THEN COALESCE(bb.amount,0) END)as credit_bri
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as credit_cimb
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id = 2287 THEN COALESCE(bb.amount,0) END)as credit_mandiri
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2284 THEN COALESCE(bb.amount,0) END)as debet_bca
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2285 THEN COALESCE(bb.amount,0) END)as debet_bri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '1' AND bb.assurance_id IN (2287,3330) THEN COALESCE(bb.amount,0) END)as credit_mandiri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2284, 3329) THEN COALESCE(bb.amount,0) END)as debet_bca
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2285,3331) THEN COALESCE(bb.amount,0) END)as debet_bri
                   ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2286 THEN COALESCE(bb.amount,0) END)as debet_cimb
-                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id = 2287 THEN COALESCE(bb.amount,0) END)as debet_mandiri
+                  ,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '2' AND bb.assurance_id IN (2287,3330) THEN COALESCE(bb.amount,0) END)as debet_mandiri
 									,SUM(CASE WHEN bb.pay_type = 2 AND bb.cc_status_done = '3' THEN COALESCE(bb.amount,0) END)as multipayment
                   ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id = x.ifirm_id THEN COALESCE(bb.amount,0) WHEN aa.total_discount > 0 AND bb.assurance_id = x.ifirm_id  THEN aa.total_discount END)as piutang
                   ,SUM(CASE WHEN bb.pay_type = 3 AND bb.assurance_id != x.ifirm_id THEN COALESCE(bb.amount,0) END)as piutang_tambahan
@@ -22722,8 +22722,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                     ,SUM(CASE WHEN a.bphid IN(27,32) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) ELSE 0 END) as mcu
                     ,SUM(CASE WHEN a.bphid = 31 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as paket
                     ,SUM(CASE WHEN a.bphid = 33 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as darah
-                    ,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0)
-                        WHEN a.bphid = 3 AND a.description LIKE '%Ambulance%' THEN COALESCE(a.amount, 0) + COALESCE(a.potongan, 0) + COALESCE(a.discount, 0)  ELSE 0 END) as ambulance 
+					,SUM(CASE WHEN a.bphid = 41 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0)
+					WHEN a.bphid = 3 AND lower(a.description) LIKE '%ambulance%' THEN COALESCE(a.amount, 0) + COALESCE(a.potongan, 0) + COALESCE(a.discount, 0)  ELSE 0 END) as ambulance
                     ,SUM(CASE WHEN a.bphid = 42 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as hemo
                     ,SUM(CASE WHEN a.bphid = 48 THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as rehab
                     ,SUM(CASE WHEN (a.bphid = 17 AND a.title != 'Rounding') AND a.bphid NOT IN (1,2,3,4,5,7,6,8,9,10,11,12,13,14,16,40,24,26,27,32,31,33,41,42,48) THEN COALESCE(a.amount,0) + COALESCE(a.potongan,0) + COALESCE(a.discount,0) ELSE 0 END) as biaya_lain

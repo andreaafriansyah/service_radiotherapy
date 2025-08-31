@@ -2,7 +2,42 @@
     <!-- #HEADER -->
     <script src="{RELPATH}/js/socket.io.min.js"></script>
 		<script src="./assets/esign/js/esign.js"></script>
+    <style>
+      .input-wrapper {
+        position: relative;
+        display: inline-block;
+      }
 
+      input#search-fld {
+        padding-right: 30px; /* ruang untuk spinner */
+      }
+
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid #ccc;
+        border-top-color: #333;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: none;
+      }
+
+      @keyframes spin {
+        to { transform: translateY(-50%) rotate(360deg); }
+      }
+
+      #dsetting .set {
+          width: 100%;
+          background-color: #f0f0f0;
+          z-index: 9999;
+          overflow-y: auto;
+          border: 1px solid #ccc;
+      }
+    </style>
     <header id="header">
       
       <div class="pull-left">
@@ -167,15 +202,44 @@
         <!-- input: search field -->
         <!--http://192.168.0.13:5600/teramedikv36_final/index.php?mod=patient_search&cmd=view_detail&keyword=dani&dosearch=Search-->
         <form action="main.php" method="get" class="header-search pull-right">
-          <input type="hidden" name="mod" value="patient_search">
-          <span style='position:absolute;top:10px;margin-left:-77.4px;border:1px solid #ccc;padding:4px;'>
+          <input type="hidden" name="mod" value="patient_search_admission">
+          <!-- <span style='position:absolute;top:10px;margin-left:-77.4px;border:1px solid #ccc;padding:4px;'>
                 <div style='float:left;font-weight:bold;'>Old RM</div>
                 <div style='float:right;margin-left:10px;margin-top:-1px;'><input type='checkbox' name='oldrm' id='oldrm' value='yes'></div>
           </span>
-          <input id="search-fld" type="text" name="keyword" placeholder="Enter patient name or record number" style="min-width:270px !important">
-          <button type="submit" name="dosearch" value="Search">
+          <input id="search-fld" type="text" name="keyword" placeholder="Enter patient name or record number" style="min-width:270px !important"> -->
+          <div class="input-wrapper" style="padding: 9px;">
+              <button type="button" class="btn btn-default" id="filterBtn" onclick="showSetting()" style="display: {use_konsol}; margin-right: -4px;margin-top: -1px;">Tipe Filter</button>
+              <input name="keyword" id="search-fld" placeholder="Enter patient name or record number" type="text" style="min-width:270px !important;padding:5px;"/>
+              <div class="spinner" id="spinner"></div>
+          </div>
+          <button type="submit" name="dosearch" value="Search" style="margin-right: 12px;">
             <i class="fa fa-search"></i>
           </button>
+          <div class="setfloat set" id="dsetting" style="display: none;">
+              <table width="95%" style="background-color: white; margin-top: -4px; margin-left: 3%;">
+                  <tr>
+                      <td style="padding-left: 10px;" class="label" align="center"><input type="checkbox" value="t" name="is_pid" class="combined" id="is_pid"></td>
+                      <td style="font-weight: bold; font-size: 14px;">No. RM Site</td>
+                  </tr>
+                  <tr>
+                      <td style="padding-left: 10px;" class="label" align="center"><input type="checkbox" value="t" name="is_pid_pusat" class="not-combined" id="is_pid_pusat"></td>
+                      <td style="font-weight: bold; font-size: 14px;">No. RM Pusat / Konsol</td>
+                  </tr>
+                  <tr>
+                      <td style="padding-left: 10px;" class="label" align="center"><input type="checkbox" value="t" name="is_old_pid" class="not-combined" id="is_old_pid"></td>
+                      <td style="font-weight: bold; font-size: 14px;">No. RM Lama</td>
+                  </tr>
+                  <tr>
+                      <td style="padding-left: 10px;" class="label" align="center"><input type="checkbox" value="t" name="is_nik" class="not-combined" id="is_nik"></td>
+                      <td style="font-weight: bold; font-size: 14px;">NIK</td>
+                  </tr>
+                  <tr>
+                      <td style="padding-left: 10px;" class="label" align="center"><input type="checkbox" value="t" name="is_nama" class="combined" id="is_nama"></td>
+                      <td style="font-weight: bold; font-size: 14px;">Nama Pasien</td>
+                  </tr>
+              </table>
+          </div>
           <a href="javascript:void(0);" id="cancel-search-js" title="Cancel Search"><i class="fa fa-times"></i></a>
         </form>
         <!-- end input: search field -->
@@ -187,6 +251,52 @@
     <!-- END HEADER -->
     
   <script type="text/javascript">
+
+    document.getElementById("is_pid").checked = true;
+    document.getElementById("is_nama").checked = true;
+
+    document.querySelectorAll('.combined').forEach(el => {
+      el.addEventListener('change', function () {
+        if (this.checked) {
+          document.querySelectorAll('.not-combined').forEach(other => {
+            other.checked = false;
+          });
+        }
+      });
+    });
+
+    document.querySelectorAll('.not-combined').forEach(el => {
+      el.addEventListener('change', function () {
+        if (this.checked) {
+          document.querySelectorAll('.combined').forEach(other => {
+            other.checked = false;
+          });
+        }
+      });
+    });
+
+    var filterGroup = ['is_pid_pusat', 'is_nik', 'is_old_pid'];
+    filterGroup.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('change', function () {
+          if (this.checked) {
+            filterGroup.forEach(otherId => {
+              if (otherId !== id) {
+                const otherEl = document.getElementById(otherId);
+                if (otherEl) otherEl.checked = false;
+              }
+            });
+          }
+        });
+      }
+    });
+
+    function showSetting()
+    {
+        $('#dsetting').toggle()
+    }
+
     
     let loggedin_pid = "{LOGGEDIN_PID}";
     const urlNodejs = "{URL_NODEJS}";

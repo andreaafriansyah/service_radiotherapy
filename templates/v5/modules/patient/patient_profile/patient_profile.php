@@ -43,14 +43,14 @@
           $where = 'b.regpid=?';
           $param = intval($regpid);
         }
-        $sql = "SELECT a.photo,a.pid,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
+        $sql = "SELECT a.photo,a.pid,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
         $rs = $base->db->Execute($sql, array($param));
         $photo = $this->show_person_photo($rs->fields['pid'],$rs->fields['photo'],50,50);
         $pid = $rs->fields['pid'];
       }
       else //gunakan pid sbg base
       {
-        $sql = "SELECT a.photo,a.pid,b.no_reg,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
+        $sql = "SELECT a.photo,a.pid,b.no_reg,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
         $rs = $base->db->Execute($sql, array($pid));
         $regnum = $rs->fields['no_reg'];
         $photo = $this->show_person_photo($pid,$rs->fields['photo'],50,50);
@@ -66,6 +66,9 @@
       $email = $rs->fields['email'] ? $rs->fields['email'] : '';
       $mobile_nr = $rs->fields['mobile_nr'] ? $rs->fields['mobile_nr'] : '';
       $esign_uuid = json_decode($rs->fields['esign_uuid']);
+
+      $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+      $use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
     
       $jwt = create_token(null,600);
 			$tpl->assign(array(
@@ -84,7 +87,11 @@
         'ESIGN_EMAIL' => $rs->fields['email'],
         'ESIGN_PHONE' => $rs->fields['mobile_nr1'],
         'IS_USE_ESIGN_CONFIGS' => $is_use_esign_configs == 't' ? '' : 'hidden',
+        'hide_konsol' => $rs->fields['primary_pid'] ? '' : 'hidden', 
+        'primary_pid' => $rs->fields['primary_pid'], 
         'VDRIVER' => $this->S['userdata']->esign_configs->driver,
+        'use_konsol' => $use_konsol == 't' ? '' : 'hidden',
+        'hide_button_send_konsol' => ($rs->fields['primary_pid'] && $use_single_rm == 't') ? 'hidden' : '', 
         'SID'     => MYSID
 			));
 
@@ -162,7 +169,14 @@
       }
       
       $pid= $this->get_var('pid');
-      $sql = "SELECT replace(replace(replace(replace(age(a.date_birth)::VARCHAR,'years','Tahun'),'days','Hari'),'mons','Bulan'),'mon','Bulan') AS myage,format_rm(a.pid) AS pidnum,to_char(a.date_birth,'DD Mon YYYY') AS birth_date
+
+      $field_custom = "format_rm(a.pid)";
+      $use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
+      if($use_single_rm == 't'){
+        $field_custom = "format_rm_konsol(a.pid)";
+      }
+
+      $sql = "SELECT replace(replace(replace(replace(age(a.date_birth)::VARCHAR,'years','Tahun'),'days','Hari'),'mons','Bulan'),'mon','Bulan') AS myage,$field_custom AS pidnum,to_char(a.date_birth,'DD Mon YYYY') AS birth_date
         , (CASE WHEN a.sex='f' THEN 'Perempuan' ELSE 'Laki-laki' END) AS mysex
         , a.birth_place||' , ' ||to_char(a.date_birth,'DD Mon YYYY') AS place_birth
         ,to_char(a.date_birth,'DD-MM-YYYY') AS tgl_lahir, COALESCE(a.ph_code,'') || ' - ' || COALESCE(a.ph_nr,'') as notelp
@@ -172,6 +186,7 @@
         , COALESCE(a.office_ph_code,'') || ' - ' || COALESCE(a.office_ph_nr,'') as ph_kantor2
         , a.name_real || ' ,' || a.title as nama_pasien
         ,  a.* , bs.bsname, bs.bscolor ,a.office_ph_nr as office_ph_nr2,a.photo as photo2,b.name_real as orang_rs
+        ,format_rm_konsol(a.primary_pid) as primary_pidnum
         FROM person a 
         LEFT JOIN blacklist_status bs ON bs.bsid = a.bsid
         LEFT JOIN person b ON b.pid::text = a.karyawan_rumah_sakit

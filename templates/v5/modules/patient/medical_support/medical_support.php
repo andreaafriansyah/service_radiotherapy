@@ -846,6 +846,21 @@
       $regnum = $this->get_var('regnum');
       $param = $this->get_var('param','regpid');
 
+      $site = $this->get_var('site','','txt');
+      $rs_name = $base->dbGetOne("select data from configs where confname='company_name_sort'");
+      if($site == 'allSite'){
+	    $pid_primary = $base->dbGetOne("SELECT coalesce(primary_pid,0) as primary_pid FROM person WHERE pid = ".$pid);
+	    $site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+
+	    LoadClass('modules.konsolidasi');
+	    $console = new konsolidasi($base);
+	    $console->Q['pid'] = $pid_primary;
+	    $console->Q['site_initial'] = $site_initial;
+
+	    $dataLabPatient = $console->sub_searchDataLab($base);
+	    $returnConsole = json_decode($dataLabPatient, true);
+      }
+
       if($param=='regpid' || $param=='reload') $addsql = " AND b.regpid=?";
       elseif($param=='all') $addsql = " AND b.pid=?";
 
@@ -961,11 +976,15 @@
 
       $list_test .= "</ul>"; #edit cv pake ul li biar rapih
 
+      // local -> jika tidak bridging lab [Example : $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|local|no_data']
+      // db -> jika bridging dan sharing db [Example : $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|db|no_data']
+      // file -> jika bridging dan sharing folder [Example : $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|file|sysmex/pdf']
+
         $data[] = array(
           // $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid,
           // '',
-          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish,
-          '',
+          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|file|sysmex/pdf',
+          strtotime($rs->fields['order_date']),
           date('d F Y H:i',strtotime($rs->fields['order_date'])),
           ($rs->fields['sampling_date'])?date('d F Y H:i',strtotime($rs->fields['sampling_date'])):'',
           $rs->fields['regnum'],
@@ -977,11 +996,57 @@
 	  			$rs->fields['nama_confirm'],
 					($rs->fields['confirm_by']) ?  date('d F Y H:i',strtotime($rs->fields['confirm_date']))."<br><b> By : ".$rs->fields['confirm_by']."</b>" : '',
           $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
-          '',
+          $rs_name.'|0',
           $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
         );
 
         $rs->moveNext();
+      }
+
+      if((!isset($returnConsole['error']) || $returnConsole['error'] == '') && $site == 'allSite'){
+        //$this->myprint_r($returnConsole);
+      	$dataLab = $returnConsole['response']['data'];
+	foreach($dataLab as $k => $v){
+	        if ($v['is_finished']) {
+	          $finish = 't';
+	        }else{
+	          $finish = 'f';
+	        }
+
+	        if ($v['is_valid']) {
+	          $status_valid = 't';
+	        }else{
+	          $status_valid = 'f';
+		}
+		$list_test = '';
+		if($v['lpname'] != ''){
+			$list_lpname = json_decode($v['lpname'],true);
+			if(@intval(count($list_lpname)) > 0){
+				$list_test .= "<ul style='list-style-type: square;'>";
+				foreach($list_lpname as $kk => $vv){
+					$list_test .= "<li>".$vv['lpname']."</li>";
+				}
+				$list_test .= "</ul>";
+			}
+		}
+		$no_order = $v['type_rawat'].'-LAB#' . $this->get_admit_key($v['locid']);
+		$data[] = array(
+			$v['locid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|'.$v['tipe_lab'].'|'.$v['dir_lab'],
+			strtotime($v['order_date']),
+          		date('d F Y H:i',strtotime($v['order_date'])),
+			($v['sampling_date'])?date('d F Y H:i',strtotime($v['sampling_date'])):'',
+			$v['regnum'],
+			$no_order,
+			$v['nama_dokter'],
+			$v['usercreate'],
+			$list_test,
+			$v['nama_confirm'],
+			($v['confirm_by']) ? date('d F Y H:i',strtotime($v['confirm_date']))."<br><b> By : ".$v['confirm_by']."</b>" : '',
+			$e_s->status_req_disp[$v['esign_status']] ?: '-',
+			$v['source'].'|1',
+			$v['esign_status'].'|'.$v['tester_id'].'|'.$v['data_signer'],
+		);
+	}
       }
 
       header('Content-Type: application/json');
@@ -1249,6 +1314,21 @@
       $regnum = $this->get_var('regnum');
       $param = $this->get_var('param','regpid');
 
+      $site = $this->get_var('site','','txt');
+      $rs_name = $base->dbGetOne("select data from configs where confname='company_name_sort'");
+      if($site == 'allSite'){
+        $pid_primary = $base->dbGetOne("SELECT coalesce(primary_pid,0) as primary_pid FROM person WHERE pid = ".$pid);
+        $site_initial = $base->dbGetOne("SELECT data from configs_rs WHERE confname = 'inisial_site'");
+
+        LoadClass('modules.konsolidasi');
+        $console = new konsolidasi($base);
+        $console->Q['pid'] = $pid_primary;
+        $console->Q['site_initial'] = $site_initial;
+
+        $dataRadPatient = $console->sub_searchDataRad($base);
+        $returnConsole = json_decode($dataRadPatient, true);
+      }
+
       if($param=='regpid' || $param=='reload') $addsql = " AND b.regpid=?";
       elseif($param=='all') $addsql = " AND b.pid=?";
 
@@ -1322,9 +1402,13 @@
         $rs4->moveNext();
       }
 
+      // local -> jika tidak bridging rad [Example : $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid.'|local|no_data']
+      // db -> jika bridging dan sharing db [Example : $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid.'|db|no_data']
+      // file -> jika bridging dan sharing folder [Example : $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid.'|file|no_data']
+
         $data[] = array(
-          $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid,
-          '',
+          $rs->fields['romid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Rad|'.$status_valid.'|no_data|no_data',
+          $rs->fields['tgl_order'],
           $no_order,
           // date('F d, Y',strtotime($rs->fields['tgl_order'])),
           (!empty($rs->fields['tgl_order'])) ? $d->dbtstamp2stringlong($rs->fields['tgl_order']) : '-',
@@ -1339,12 +1423,54 @@
           (!empty($rs->fields['konfirm_id'])) ? $d->dbtstamp2stringlong($rs->fields['tgl_konfirm']) : '',
 					($rs->fields['confirm_by']) ?  date('d F Y H:i',strtotime($rs->fields['confirm_date']))."<br><b> By : ".$rs->fields['confirm_by']."</b>" : '',
           $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
-          '',
+          $rs_name.'|0',
           $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
         );
 
         $rs->moveNext();
       }
+
+      if((!isset($returnConsole['error']) || $returnConsole['error'] == '') && $site == 'allSite'){
+        // $this->myprint_r($returnConsole);
+      	$dataRad = $returnConsole['response']['data'];
+        foreach($dataRad as $k => $v){
+            if ($v['is_valid']) {
+                $status_valid = 't';
+            } else {
+                $status_valid = 'f';
+            }
+
+            $list_test = '';
+            if($v['jenis_periksa'] != ''){
+                $list_jenis_periksa = json_decode($v['jenis_periksa'],true);
+                if(@intval(count($list_jenis_periksa)) > 0){
+                    $list_test .= "<ul style='list-style-type: square;'>";
+                    foreach($list_jenis_periksa as $kk => $vv){
+                        $list_test .= "<li>".$vv['jenis_periksa']."</li>";
+                    }
+                    $list_test .= "</ul>";
+                }
+            }
+
+            $no_order = $v['type_rawat'].'-RAD#' . $this->get_admit_key($v['romid']);
+            $data[] = array(
+                $v['romid'].'|'.$v['pid'].'|'.$v['regnum'].'|'.$v['regpid'].'|Rad|'.$status_valid.'|'.$v['tipe_rad'].'|'.$v['dir_rad'],
+                $v['tgl_order'],
+                $no_order,
+                ($v['tgl_order'])?date('d F Y H:i',strtotime($v['tgl_order'])):'',
+                ($v['tgl_sampling'])?date('d F Y H:i',strtotime($v['tgl_sampling'])):'',
+                $v['nama_dokter'],
+                $list_test,
+                $v['usercreate'],
+                $v['nama_confirm'],
+                ($v['tgl_konfirm'])?date('d F Y H:i',strtotime($v['tgl_konfirm'])):'',
+                ($v['confirm_by']) ? date('d F Y H:i',strtotime($v['confirm_date']))."<br><b> By : ".$v['confirm_by']."</b>" : '',
+                $e_s->status_req_disp[$v['esign_status']] ?: '-',
+                $v['source'].'|1',
+                $v['esign_status'].'|'.$v['tester_id'].'|'.$v['data_signer'],
+            );
+        }
+    }
         
       header('Content-Type: application/json');
       die(json_encode($data));

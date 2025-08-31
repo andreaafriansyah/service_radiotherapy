@@ -24482,7 +24482,7 @@ Order by s.nama_supp
         
         $gltid = $this->get_var('gltid');
 		$from = $this->get_var('from');
-        // $base->db->debug =true;
+//        $base->db->debug =true;
 		if ($from == 'manual')
 		{
         	/*$rs =$base->dbQuery("SELECT a.description,c.nama_supp, b.credit, b.other_code, b.reff_code, b.trans_date, a.recurring_note,format_apcode(x.ref_id, mydate, x.gaaid) AS apcode
@@ -24529,7 +24529,7 @@ Order by s.nama_supp
 			
 				$sql = "SELECT a.description,c.nama_supp, a.recurring_note,
 									format_apcode(x.ref_id, mydate, x.gaaid) AS apcode,
-									b.amount, b.other_code, b.reff_code, b.trans_date
+									b.amount,b.amount_deb, b.other_code, b.reff_code, b.trans_date
 							FROM gl_trans a
 									INNER JOIN temp_gl_summary  b ON(a.gltid=b.gltid )
 									INNER JOIN mst_supplier c ON(b.coid=c.coid)
@@ -24551,7 +24551,7 @@ Order by s.nama_supp
 				  'VKEPADA'         => ($rs->fields['nma_detail_supplier'] != '') ? $rs->fields['nma_detail_supplier'] : $rs->fields['nama_supp'],
 				  'VTGL_INV'        => date('d-m-Y',strtotime($rs->fields['trans_date'])),
 				  'VNO_INV'         => $rs->fields['recurring_note'],
-				  'VKETERANGAN'     => $rs->fields['description'],
+				  'VKETERANGAN'     => $rs->fields['coaname'].' - '.$rs->fields['detailnote'],
 				  'VNOMINAL'        => $this->format_money($base,$rs->fields['amount']),//number_format($rs->fields['credit'],2,',','.'),
 				  'VTERBILANG'      => "# ".$base->money2string($text*1,$_SESSION['language'])." RUPIAH #"
 			));
@@ -24562,14 +24562,20 @@ Order by s.nama_supp
 					$text = rtrim($text,'.');
 
 					$jml_tagihan = $rs->fields['amount'];
-
-					$total += $jml_tagihan;
+					if($rs->fields['amount'] == 0){
+						$jml_tagihan = $rs->fields['amount_deb'];
+					}
+					if($rs->fields['amount'] == 0){
+						$total += $jml_tagihan;
+					}else{
+						$total -= $jml_tagihan;
+					}
 
 					$tpl->assignDynamic('row',array(
 					  'VTANGGAL'        => date('d-m-Y',strtotime($rs->fields['tgl_bayar'])),
 					  'VTGL_INV'        => date('d-m-Y',strtotime($rs->fields['trans_date'])),
 					  'VNO_INV'         => $rs->fields['recurring_note'],
-					  'VKETERANGAN'     => $rs->fields['description'],
+					  'VKETERANGAN'     => $rs->fields['coacode'].' - '.$rs->fields['coaname'].' - '.$rs->fields['detailnote'],
 					  'VNOMINAL'        => $this->format_money($base,$jml_tagihan),//number_format(round($rs->fields['credit'],0),0,',','.'),
 					  'VTERBILANG'      => "# ".$base->money2string(round($text,0)*1,$_SESSION['language'])." RUPIAH #"
 					));
@@ -25972,7 +25978,17 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
   function sub_list_ap_spk ($base){
     if($_SESSION['userdata']->pid=='1') $base->db->debug = true;  
 
-    $tpl = $base->_get_tpl('list_finance_ap_spk.html');
+    //$tpl = $base->_get_tpl('list_finance_ap_spk.html');
+
+		$is_excel = $this->get_var('is_excel');
+
+        if ($is_excel == 1) {
+            header('content-type: application/vnd.ms-excel');
+            header('Content-Disposition: attachment; filename="Finance_AP_SPK_' . date('Ymd') . '.xls"');
+            $tpl = $base->_get_tpl('list_finance_ap_spk_excel.html');
+        } else {
+            $tpl = $base->_get_tpl('list_finance_ap_spk.html');
+        }
 
     $tpl->defineDynamicBlock('row');
     $startdate = $this->get_var('startdate', date('d-m-Y'));
@@ -26046,7 +26062,7 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     $QUERY_STRING = $link;  
     $p = new TeraNavbar($base,'row');
     $p->show_page_num = false;
-    if ($this->get_var('xls') == 'yes'){
+    if ($this->get_var('is_excel') == '1'){
       $rs = $base->dbquery($sql); //ngga ada paging
     }else{
       $rs = $p->Execute($sql,($base->kcfg['maxnum']),($base->kcfg['maxnum']));
@@ -30982,7 +30998,7 @@ if ($gaaid <> 0 && $mystatus =='4'){
 
 		function sub_pilih_apunbill($base)/*{{{*/
     {
-			 $base->db->debug=true;
+			 //$base->db->debug=true;
        $tpl = $base->_get_tpl('pilih_apunbill.html');
        $tpl->defineDynamicBlock('row');
        $coid = $this->get_var('coid');

@@ -1,1 +1,1 @@
-/var/www/teramedikv5/apus.php
+../apus.php

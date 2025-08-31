@@ -410,8 +410,8 @@
             header('Content-Type: application/json');
             die(json_encode($data));
         } /*}}}*/
-
-        function sub_apiGetDocs_hide_sementara (&$base) /*{{{*/
+        
+        function sub_apiGetDocs_hide_dulu (&$base) /*{{{*/
         {
             // if($this->S['userdata']->pid==1) $base->db->debug=true;
             $pid    = @intval($this->get_var('pid'));

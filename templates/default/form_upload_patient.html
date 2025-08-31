@@ -31,10 +31,16 @@ function plwait(tipe)
 	<form name="frm" id="frm" method="post" action="?mod=upload_patient_nh&cmd=act_updol_pasien&{SID}" enctype="multipart/form-data" class="forms">
 		<header>Upload Download Pasien</header>
 		<div class="padding-10 form-bg">
-			<fieldset class="hlf">
+			<fieldset class="fth">
 				<div>
 					<label>Select File</label>
 					<input name="file" id="file" type="file" size="40" />
+				</div>
+			</fieldset>
+			<fieldset class="fth">
+				<div>
+					<label>Debug</label>
+					<input type="checkbox" id="debug" name="debug" value="t" /> Is Debug
 				</div>
 			</fieldset>
 			<fieldset class="hlf">

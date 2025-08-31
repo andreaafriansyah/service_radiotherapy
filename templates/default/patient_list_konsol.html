@@ -1,0 +1,337 @@
+<!-- start patient_list_konsol -->
+<script>
+let rowsPerPage = 5;
+let currentPage = 1;
+
+function setPaging()
+{
+	let $rows = $("#tblConsole .rowid");
+
+	function showPage(page) {
+		currentPage = page;
+
+		$rows.hide();
+
+		let start = (page - 1) * rowsPerPage * 2;
+		let end = start + (rowsPerPage * 2);
+
+		$rows.slice(start, end).show();
+		updatePagination();
+	}
+
+	function updatePagination() {
+		let totalPages = Math.ceil($rows.length / (rowsPerPage * 2));
+		let html = '';
+
+		if (currentPage > 1) {
+			html += `<button class="btn btn-default" id="prevPage" style="margin-right:5px;"> <i class="ms-2 fas fa-arrow-left"></i> Kembali</button>`;
+		}
+		if (currentPage < totalPages) {
+			html += `<button class="btn btn-default" id="nextPage">Selanjutnya <i class="ms-2 fas fa-arrow-right"></i> </button>`;
+		}
+
+		$("#paginationConsole").html(html);
+	}
+
+	$("#paginationConsole").on("click", "#prevPage", function () {
+		if (currentPage > 1) showPage(currentPage - 1);
+	});
+	$("#paginationConsole").on("click", "#nextPage", function () {
+		let totalPages = Math.ceil($rows.length / (rowsPerPage * 2));
+		if (currentPage < totalPages) showPage(currentPage + 1);
+	});
+
+	showPage(1);
+}
+
+function viewDataPatient(pid, btn) {
+	const target = $("#info-patient-" + pid);
+	target.toggle();
+
+	const isVisible = target.is(":visible");
+	$(btn).html(isVisible 
+		? '<i class="fas fa-eye-slash"></i> Sembunyikan' 
+		: '<i class="fas fa-info-circle"></i> Detail'
+	);
+}
+
+function useThisData(x,pid,nik,nama,tgl_lahir,pid_site){
+	if(pid_site){
+		if(pid == ''){
+			if(nik == '' || nik == '0' || nik == 'null' || nik == '-'){
+				// alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.');
+				let url = '?mod=person_add';
+					url += '&pid='+pid_site
+					
+				alert('Pasien telah memiliki Nomor Rekam Medis di Rumah Sakit ini, Namun data NIK pasien masih kosong. Anda akan diarahkan terlebih dahulu ke formulir edit identitas pasien terlebih dahulu untuk memasukan NIK pasien.')
+				window.location.replace(url)
+			}else{
+				alert('Pasien sudah memiliki Nomor Rekam Medis di Rumah Sakit ini. Namun belum terdaftar di Pusat, Harap tunggu sebentar data sedang di proses ke Pusat. Setelahnya anda akan diarahkan langsung ke halaman pendaftaran layanan.')
+				$.ajax({
+					url : '?mod=person_cmd&cmd=saveDataKonsol',
+					data    : {pid:pid_site},
+					success : function(d){
+						var h = JSON.parse(d);
+						if(h.code != '200'){
+							alert(h.msg+' Coba lagi nanti. Tapi anda masih di perbolehkan melanjutkan proses registrasi')
+						}else{
+							alert(h.msg+' .Anda akan di alihkan ke halaman pendaftaran layanan.')
+						}
+						if(h.pid){
+							window.location.replace('?mod=patient_select&pid='+h.pid+'&cmd=view_detail&is_janji=f&')
+						}else{
+							window.location.replace('?mod=patient_select&pid='+pid_site+'&cmd=view_detail&is_janji=f&')
+						}
+					}
+				});
+			}
+		}else{
+			alert('Pasien sudah memiliki Nomor Rekam Medis di Rumah Sakit ini. Anda akan diarahkan langsung ke halaman pendaftaran layanan.')
+			window.location.replace('?mod=patient_select&pid='+pid_site+'&cmd=view_detail&is_janji=f&')
+		}
+	}else{
+		let primary_pid = $(x).data('pid');
+		let nik = $(x).data('nik');
+		let name = $(x).data('name');
+		let birth = $(x).data('birth');
+			birth = birth.split('-');
+		let bdate = birth[2];
+		let bmonth = birth[1];
+		let byear = birth[0];
+		let addr_ktp = $(x).data('addr_ktp');
+		let birth_place = $(x).data('birthplace');
+		let title = $(x).data('title');
+		let sex = $(x).data('sex');
+		let email = $(x).data('email');
+		let mobile_nr1 = $(x).data('mobile_nr1');
+		let status = $(x).data('status');
+		let zip_code_ktp = $(x).data('zip_code_ktp');
+		if(zip_code_ktp){
+			zip_code_ktp = String(zip_code_ktp).split('-');
+			if (zip_code_ktp.length > 1) {
+				zip_code_ktp = zip_code_ktp[1];
+			} else {
+				zip_code_ktp = zip_code_ktp[0];
+			}
+		}
+		let kelurahan_ktp = $(x).data('kelurahan_ktp');
+		let kecamatan_ktp = $(x).data('kecamatan_ktp');
+		let kabupaten_ktp = $(x).data('kabupaten_ktp');
+		let province_ktp = $(x).data('province_ktp');
+
+		if(nik == '' || nik == '0' || nik == 'null' || nik == '-'){
+			// alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.');
+			let url = '?mod=person_add';
+				url += '&primary_pid='+primary_pid
+				url += '&name_real='+name
+				url += '&nat_idnr='+nik
+				url += '&bdate='+bdate
+				url += '&bmonth='+bmonth
+				url += '&byear='+byear
+				url += '&birth_place='+birth_place
+				url += '&title2='+title
+				url += '&sex='+sex
+				url += '&email='+email
+				url += '&mobile_nr1='+mobile_nr1
+				url += '&status='+status
+				url += '&addr_ktp='+addr_ktp
+				url += '&zip_code_ktp='+zip_code_ktp
+				url += '&kelurahan_ktp='+kelurahan_ktp
+				url += '&kecamatan_ktp='+kecamatan_ktp
+				url += '&kabupaten_ktp='+kabupaten_ktp
+				url += '&province_ktp='+province_ktp
+				url += '&api=t'
+				
+			alert('Pasien telah memiliki Nomor Rekam Medis di Pusat / Rumah Sakit Cabang Lain, namun belum terdaftar di rumah sakit ini dan data NIK pasien masih kosong. Anda akan diarahkan terlebih dahulu ke formulir pendaftaran pasien baru.')
+			window.location.replace(url)
+		}else{
+			let form = document.createElement("form");
+			form.method = "POST";
+			form.action = "?mod=person_register";
+	
+			let params = {
+				primary_pid: primary_pid,
+				name_real: name,
+				nat_idnr: nik,
+				bdate: bdate,
+				bmonth: bmonth,
+				byear: byear,
+				birth_place: birth_place,
+				title2: title,
+				sex: sex,
+				email: email,
+				mobile_nr1: mobile_nr1,
+				status: status,
+				addr_ktp: addr_ktp,
+				addr_str1: addr_ktp,
+				zip_code_ktp: zip_code_ktp,
+				addr_zip: zip_code_ktp,
+				kelurahan_ktp: kelurahan_ktp,
+				kelurahan: kelurahan_ktp,
+				kecamatan_ktp: kecamatan_ktp,
+				kecamatan: kecamatan_ktp,
+				kabupaten_ktp: kabupaten_ktp,
+				kabupaten: kabupaten_ktp,
+				province_ktp: province_ktp,
+				addr_province: province_ktp,
+				is_blacklist: 'f',
+				api: 't'
+			};
+	
+			for (let key in params) {
+				let input = document.createElement("input");
+				input.type = "hidden";
+				input.name = key;
+				input.value = params[key];
+				form.appendChild(input);
+			}
+	
+			document.body.appendChild(form);
+			form.submit();
+		}
+
+
+	}
+}
+
+$(document).ready(function () {
+	if('{trigger_detail}' == 't'){
+		$("#btnDetail_0").trigger('click')
+	}
+
+	setPaging()
+});
+
+</script>
+<style>
+	.alert {
+		border-radius: 6px;
+		padding: 15px 20px;
+		margin-bottom: 20px;
+		border: 1px solid transparent;
+		font-size: 14px;
+		position: relative;
+		display: flex;
+		align-items: flex-start;
+		background-color: #fff8e5; /* Light yellow */
+		border-color: #ffeeba;
+		color: #856404;
+		line-height: 1.6;
+	}
+
+	.alert i.fa-info-circle {
+		margin-right: 10px;
+		font-size: 18px;
+		color: #ffc107;
+		margin-top: 2px;
+	}
+
+	.alert strong {
+		font-weight: 600;
+		margin-right: 5px;
+	}
+
+	.alert.alert-warning {
+		background-color: #fff8e5;
+		border-left: 5px solid #ffc107;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+	}
+</style>
+<!-- KONSOLIDASI -->
+<div class="general-container" style="display: {disp_konsol};">
+	<div class="alert alert-warning" style="text-align: justify; display:none;">
+	  <strong><i class="fa fa-info-circle"></i> Informasi : </strong> <span style="margin-top: 2px;">{pesanError}</span>
+	</div>
+	<div class="header">{{ Hasil Pencarian Pasien }}</div>
+	<table id="tblConsole" width="100%" class="typ1 strp">
+		<thead>
+			<tr>
+				<th width="10%">{{No RM}}</th>
+				<th width="10%">{{NIK}}</th>
+				<th width="30%">{{Nama Pasien}}</th>
+				<th width="10%">{{Tgl. Lahir}}</th>
+				<th width="20%">{{Alamat}}</th>
+				<th width="20%">{{Fungsi}}</th>
+			</tr>
+		</thead>
+		<tbody id="resultConsole">
+			<!-- BEGIN DYNAMIC BLOCK: row_konsol -->
+			<tr class="rowid">
+				<td align="center">{con_rm_site}</td>
+				<td>{con_nik}</td>
+				<td>{con_nama}</td>
+				<td>{con_tempat_lahir} , {con_tgl_lahir2}</td>
+				<td>{con_alamat}</td>
+				<td align="center">
+					<button type="button" class="btn btn-success" 
+							data-pid="{con_pid}"
+							data-nik="{con_nik}"
+							data-name="{con_nama}"
+							data-birth="{con_tgl_lahir}"
+							data-addr_ktp="{con_alamat}"
+							data-birthplace="{con_tempat_lahir}"
+							data-title="{con_title}"
+							data-sex="{con_sex}"
+							data-email="{con_email}"
+							data-mobile_nr1="{con_mobile_nr1}"
+							data-status="{con_status}"
+							data-zip_code_ktp="{con_zip_code_ktp}"
+							data-kelurahan_ktp="{con_kelurahan_ktp}"
+							data-kecamatan_ktp="{con_kecamatan_ktp}"
+							data-kabupaten_ktp="{con_kabupaten_ktp}"
+							data-province_ktp="{con_province_ktp}"
+							onclick="useThisData(this,'{con_pid}','{con_nik}','{con_nama}','{con_tgl_lahir}','{con_pid_site}')">
+						<i class="fas fa-check"></i>
+						Gunakan Data Ini
+					</button>
+					<button type="button" class="btn btn-warning" id="btnDetail_{num}" onclick="viewDataPatient({num}, this)">
+						<i class="fas fa-info-circle"></i>
+						Detail
+					</button>
+				</td>
+			 </tr>
+			 <tr id="info-patient-{num}" style="display:none;">
+				<td colspan="6">
+					<form class="forms">
+						<header>
+							<span style="float: left; color: black;">
+								<input type="text" style="border: none;background: #9ad0ff94;width: 30px; margin-top: -4px; margin-right: 7px;" readonly="" disabled>
+								: Site anda berada
+								<input type="text" style="border: none;background: #ff9a9a94;width: 30px; margin-top: -4px;  margin-right: 7px;margin-left: 7px;" readonly="" disabled>
+								: Data gagal dimuat di site tersebut
+							</span>
+							<br>
+							<h3 style="float: right; margin-top: -20px;">Informasi Detail Pasien</h3>
+						</header>
+						<table width="100%" class="typ1 strp" style="">
+							<thead>
+								<tr align="center">
+									<th>Nama Site</th>
+									<th>No Rekam Medis</th>
+									<th>NIK</th>
+									<th>Nama</th>
+									<th>Tgl. Lahir</th>
+									<th>Alamat</th>
+									<th>Kunjungan Terakhir</th>
+								</tr>
+							</thead>
+							<tbody>
+								{con_site}
+							</tbody>
+						</table>
+					</form>
+				</td>
+			 </tr>
+			<!-- END DYNAMIC BLOCK: row_konsol -->
+		</tbody>
+		<tfoot>
+			<tr>
+				<td colspan="6" align="center">
+					<div id="paginationConsole" style="margin-top:10px; text-align:center;"></div>
+				</td>
+			</tr>
+		</tfoot>
+	</table>    
+</div>
+<!-- KONSOLIDASI -->
+<!-- end patient_list_konsol -->

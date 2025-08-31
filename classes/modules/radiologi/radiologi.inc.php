@@ -2595,7 +2595,7 @@ class radiologi extends modules
 		if ($pid != '') $sql .= " AND b.pid = ".$pid;
 		if ($regpid != '') $sql .= " AND c.regpid = ".$regpid;
 		if ($romid != '') $sql .= " AND a.romid = ".$romid;
-		if ($name_real != '') $sql .= " AND LOWER(b.name_real||c.nama_bebas) LIKE LOWER('%$name_real%')";
+		if ($name_real != '') $sql .= " AND LOWER(coalesce(b.name_real,'')||coalesce(c.nama_bebas,'')) LIKE LOWER('%$name_real%')";
 		if ($stgl_order != '' && $etgl_order != '') $sql .= " AND DATE(a.tgl_order) BETWEEN DATE('$stgl_order') AND DATE('$etgl_order')";
 		if ($did_ugd) $sql .= " AND c.current_dept_nr = ".$did_ugd;
 		// if ($is_inp) $sql .= " AND c.is_inpatient = '$is_inp'";
@@ -7779,7 +7779,8 @@ class radiologi extends modules
 						,CASE WHEN c.pid<>0 THEN 
 						COALESCE(c.name_real, '')||' '||COALESCE(c.name_marga, '') 
 						ELSE b.nama_bebas END as nama,
-						c.pid,d.jenis_periksa
+						c.pid,
+						(CASE WHEN c.pid<>0 THEN c.sex ELSE b.sex_bebas END) as jenis_kelamin, d.jenis_periksa
 						,f.rad_group_name
 						,(CASE 
 							WHEN (select data from configs_rs where confname='ifirm_bpjs') = b.ifirm_id::TEXT THEN

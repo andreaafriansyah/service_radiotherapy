@@ -154,7 +154,7 @@
                     alert('ada kesalahan');
                 }
           });
-*/
+
         var uri_conf = "index.php?mod=farmasi_purchasing&cmd=list_hari_term_of_pay&kode_supp="+kode_supp+"";
         $.ajax({
                 type: "POST",
@@ -182,7 +182,8 @@
                     // console.log(e.responseText);
                     alert('ada kesalahan');
                 }
-          });
+          });*/
+
         });
       });
 
@@ -897,7 +898,7 @@
 
 
     function changeTerm() {
-        
+        console.log('here')
         if(document.getElementById('term').options[document.getElementById('term').selectedIndex].text !='Lain-lain') {
             document.getElementById('term_free').style.display ='none';
         } else {
@@ -1154,7 +1155,7 @@
             </fieldset>
 
             <fieldset class="hlf tipe-po-ppgos" style="display: none">
-                <div id="terms">
+                <div>
                     <label class="float-fix">{{Tipe PO (Bridging PPGOS)}}</label>
                     {VCB_TIPE_PO_PPGOS}
                 </div>

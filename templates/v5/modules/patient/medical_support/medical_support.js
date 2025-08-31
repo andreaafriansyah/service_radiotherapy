@@ -230,20 +230,33 @@ var MedicalSupport = {
       var pid = $(this).attr('data-pid'),
           regpid = $(this).attr('data-regpid'),
           regnum = $(this).attr('data-regnum'),
-          idorder = $(this).attr('data-idorder');
-	  type = $(this).attr('data-typetab');
+          idorder = $(this).attr('data-idorder'),
+		  tipe_lab = $(this).attr('data-tipelab'),
+		  dir_lab = $(this).attr('data-dirlab'),
+		  site = $(this).attr('data-site');
 
-	  if(type == 'LabPa'){
-         	 NewWindow('print.php?mod=laboratory_list_order_search_detail&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
-	  }else{
-		  NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
-	  }
-		  /*
-          $("#myModal").modal({
-            remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=lab&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
-            backdrop: 'static', keyboard: false
-          });
-*/
+		if(site == '1'){ // Jika site lain
+			if(tipe_lab == 'local' || tipe_lab == 'db'){
+				if(type == 'LabPa'){
+         	 		NewWindow('print.php?mod=laboratory_list_order_search_detail&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+				}else{
+					NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
+				}
+			} else {
+				NewWindow(dir_lab+'/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			}
+		} else {
+			// Ini default untuk this site
+			if(tipe_lab == 'local' || tipe_lab == 'db'){
+				if(type == 'LabPa'){
+         	 		NewWindow('print.php?mod=laboratory_list_order_search_detail&locid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+				}else{
+					NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
+				}
+			} else {
+				NewWindow(dir_lab+'/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			}
+		}
     });
 
 		 $(document).off('click', 'a#idModalLabPa').on('click', 'a#idModalLabPa', function(){
@@ -267,9 +280,21 @@ var MedicalSupport = {
 		var pid = $(this).attr('data-pid'),
 	  regpid = $(this).attr('data-regpid'),
 	  regnum = $(this).attr('data-regnum'),
-	  idorder = $(this).attr('data-idorder');
+	  idorder = $(this).attr('data-idorder'),
+	  tipe_rad = $(this).attr('data-tiperad'),
+		dir_rad = $(this).attr('data-dirrad'),
+		site = $(this).attr('data-site');
 
-		 NewWindow('?mod=cek_radiologi_result&romid=0'+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+		if(site == '1'){ // Jika site lain
+			if(tipe_rad == 'local' || tipe_rad == 'db'){
+				NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			} else {
+				NewWindow(dir_rad+'/index5.php?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			}
+		} else {
+			// Ini default untuk this site
+			NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+		}
   });
 	//E: View gambar PACS
 
@@ -277,9 +302,21 @@ var MedicalSupport = {
       	var pid = $(this).attr('data-pid'),
         regpid = $(this).attr('data-regpid'),
         regnum = $(this).attr('data-regnum'),
-        idorder = $(this).attr('data-idorder');
+        idorder = $(this).attr('data-idorder'),
+		tipe_rad = $(this).attr('data-tiperad'),
+		  dir_rad = $(this).attr('data-dirrad'),
+		  site = $(this).attr('data-site');
 
-           NewWindow('print.php?mod=radiologi_result_nh&romid=0'+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+		  if(site == '1'){ // Jika site lain
+			if(tipe_rad == 'local' || tipe_rad == 'db'){
+				NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			} else {
+				NewWindow(dir_rad+'/print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			}
+		} else {
+			// Ini default untuk this site
+			NewWindow('print.php?mod=radiologi_result_nh&romid='+idorder+'&prn=f&{sid}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+		}
    //       NewWindow('sysmex/pdf/'+idorder+'.pdf', 'p_prn_lab', 1024, 768, 'yes'); return false;
 /*
           $("#myModal").modal({
@@ -295,12 +332,31 @@ var MedicalSupport = {
       var pid = $(this).attr('data-pid'),
           regpid = $(this).attr('data-regpid'),
           regnum = $(this).attr('data-regnum'),
-          idorder = $(this).attr('data-idorder');
+          idorder = $(this).attr('data-idorder'),
+		  tipe_rad = $(this).attr('data-tiperad'),
+		  dir_rad = $(this).attr('data-dirrad'),
+		  site = $(this).attr('data-site');
 
-          $("#myModal").modal({
-            remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rad&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
-            backdrop: 'static', keyboard: false
-          });
+		if(site == '1'){ // Jika site lain
+			if(tipe_rad == 'local' || tipe_rad == 'db'){
+				$("#myModal").modal({
+					remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rad&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
+					backdrop: 'static', keyboard: false
+				});
+			} else {
+				$("#myModal").modal({
+					remote: dir_rad+"/templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rad&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
+					backdrop: 'static', keyboard: false
+				});
+			}
+		} else {
+			// Ini default untuk this site
+			$("#myModal").modal({
+				remote: "templates/v5/modules/patient/medical_support?cmd=print_result&mdl=rad&pid="+pid+"&regnum="+regnum+"&idorder="+idorder,
+				backdrop: 'static', keyboard: false
+			});
+		}
+          
 
     });
 
@@ -413,6 +469,16 @@ var MedicalSupport = {
     	}
     	
     });	
+
+    $(document).off('change', '.checkbox-dataSiteLab').on('change', '.checkbox-dataSiteLab', function(){
+	$('.arsip_rad').attr('data-arsip','regpid');
+	$('#myTab1 #tabLab a').trigger('click');
+    });
+
+	$(document).off('change', '.checkbox-dataSiteRad').on('change', '.checkbox-dataSiteRad', function(){
+		$('.arsip').attr('data-arsip','regpid');
+		$('#myTab1 #tabRad a').trigger('click');
+	});
 
     $(document).off('click', '.arsip_rad').on('click', '.arsip_rad', function(){    	
     	// var tb = MedicalSupport.dtRad.DataTable();
@@ -1480,7 +1546,7 @@ var MedicalSupport = {
 	getList: function(type, param='') {		
 		$.ajax({
 			url			: _PATH+'/modules/patient/medical_support',
-			data 		: {cmd:'apiGetResultPatient', type:type, pid:_PID, regpid: _REGPID, regnum:_REGNUM, param:param, JWT:_JWT},
+			data 		: {cmd:'apiGetResultPatient', type:type, pid:_PID, regpid: _REGPID, regnum:_REGNUM, param:param, site: $('#'+type+' input[name="checkbox-dataSite"]:checked').val(), JWT:_JWT},
 			type 		: 'GET', // typena bisana GET uy ga bisa POST
 			dataType: 'JSON',
 			beforeSend: function() {
@@ -1742,7 +1808,7 @@ var MedicalSupport = {
 		console.log('test : ' + type);
 		$.ajax({
 			url			: _PATH+'/modules/patient/medical_support',
-			data 		: {cmd:'apiGetResultPatient', type:type, pid:_PID, regpid: _REGPID, regnum:_REGNUM, param:param, JWT:_JWT},
+			data 		: {cmd:'apiGetResultPatient', type:type, pid:_PID, regpid: _REGPID, regnum:_REGNUM, param:param, site: $('#'+type+' input[name="checkbox-dataSite"]:checked').val(), JWT:_JWT},
 			dataType	: 'JSON',
 			type 			: 'GET',
 			beforeSend: function() {
@@ -2105,18 +2171,36 @@ var MedicalSupport = {
 	      	"targets": [ 1 ],
           "createdCell":  function (td, cellData, rowData, row, col) {
           	$(td).attr('data-idtab', 'Lab'); 
-        	}
+        	},
+			"render": {
+                                display: function (data, type, row) {
+                                        return '';
+                                },
+                                sort: function (data, type, row) {
+                                        return row[1];
+                                }
+                        }
 	      },
+		{
+                        "targets": [2],
+                        "render": function( data, type, row, meta ){
+				var arrAttr = row[12];
+				var arr = arrAttr.split('|');
+				return data+'<br><b>'+arr[0]+'</b>';
+			}
+                },
 				{
 	      	"render": function( data, type, row, meta ) {	      		
 	      		//return tplDel.innerHTML.trim();
 	      		var arrAttr = row[0];
 	      		var arr = arrAttr.split('|');
+				var arrSite = row[12];
+				var arrS = arrSite.split('|');
 
             let tplRender = '';
 
             tpl = $.parseHTML(tplBtnLabPrint.innerHTML.trim());
-            tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+			tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tipelab':arr[7], 'data-dirlab':arr[8], 'data-site':arrS[1]});
             // tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
 
             // if(arr[5]=='t') return tpl[0].outerHTML;
@@ -2167,7 +2251,17 @@ var MedicalSupport = {
               }
             }
 
-            return '<div class="flex-center">'+tplRender+'</div>';
+			if(arrS[1] == '1') { // Jika site lain
+				if(arr[6] == 't') {
+					return '<div class="flex-center">'+tplRender+'</div>';
+				} else if(arr[5] == 't') {
+					return 'Belum Ada Hasil';
+				} else {
+					return '';
+				}
+			} else {
+				return '<div class="flex-center">'+tplRender+'</div>';
+			}
 	      	}, 
 	      	"targets": [12] 
 	      },
@@ -2185,7 +2279,13 @@ var MedicalSupport = {
                                         if(arr[5] == 't'){
                                                 return row[8]
                                         }else{
-                                                return 'Belum Dikonfirmasi';
+						var arrSite = row[12];
+						var arrS = arrSite.split('|');
+						if(arrS[1] == '1'){ // Jika site lain
+							return row[8]
+						}else{
+                                                	return 'Belum Dikonfirmasi';
+						}
                                         }
                                 }
 
@@ -2196,7 +2296,7 @@ var MedicalSupport = {
 
 
 	    ],
-			"order": [[1, 'asc']],
+		order: [[1, 'desc']],
 		});
 	},
 
@@ -2277,25 +2377,44 @@ var MedicalSupport = {
 	      	"targets": [ 1 ],
           "createdCell":  function (td, cellData, rowData, row, col) {
           	$(td).attr('data-idtab', 'Rad'); 
-        	}
+        	},
+			"render": {
+				display: function (data, type, row) {
+					return '';
+				},
+				sort: function (data, type, row) {
+					return row[1];
+				}
+			}
 	      },
+		  {
+			"targets": [2],
+			"render": function( data, type, row, meta ){
+				var arrAttr = row[12];
+				var arr = arrAttr.split('|');
+				return data+'<br><b>'+arr[0]+'</b>';
+			}
+		},
 				{
 	      	"render": function( data, type, row, meta ) {	      		
 	      		//return tplDel.innerHTML.trim();
 	      		var arrAttr = row[0];
 	      		var arr = arrAttr.split('|');
 
+				var arrSite = row[12];
+				var arrS = arrSite.split('|');
+
             let tplRender = '';
 
             tpl = $.parseHTML(tplBtnRadPrint.innerHTML.trim());
-            tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+            tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
             //tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
 
             tpl2 = $.parseHTML(tplBtnRadPrint2.innerHTML.trim());
-            tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+            tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
 
 			tpl3 = $.parseHTML(tplBtnRadPic.innerHTML.trim());
-            tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+            tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
 
             // if(arr[5]=='t') return tpl[0].outerHTML;
             // else return 'Belum ada hasil';           
@@ -2334,11 +2453,19 @@ var MedicalSupport = {
                 tplRender = tplEsignDoc[0].outerHTML + tplRender;
               }
             }else{
-              if(arr[5] == 't'){
-                tplRender = 'Belum Ada Hasil';
-              }else{
-                tplRender = 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
-              }
+				if(arrS[1] == '1') { // Jika site lain
+					if(arr[5] == 't'){
+						tplRender = 'Belum Ada Hasil';
+					}else{
+						tplRender = 'Belum Dikonfirmasi';
+					}
+				} else {
+					if(arr[5] == 't'){
+						tplRender = 'Belum Ada Hasil';
+					}else{
+						tplRender = 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
+					}
+				}
             }
 
             return '<div class="flex-center">'+tplRender+'</div>';
@@ -2346,7 +2473,7 @@ var MedicalSupport = {
 	      	"targets": [12] 
 	      }
 	    ],
-
+		order: [[1, 'desc']],
 		});
 	},
 
