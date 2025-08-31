@@ -1,6 +1,7 @@
 *.gz
 .idea
 .vscode
+askep_images/
 upload_identity_card
 photo
 config/.configfile
