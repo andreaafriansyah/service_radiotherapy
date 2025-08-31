@@ -37,3 +37,5 @@ esign/signed/*
 *.swp
 *.swn
 *.swo
+medical_documents/
+medical_documents/#recycle/
