@@ -2136,7 +2136,7 @@ function sub_print_SOAP($base)/*{{{*/
 						}
 		
 
-					// start penambahan khusus untuk penampilan datanya khusus site by db
+					// start penambahan khusus untuk penampilan datanya khusus site by db.
 						if($hasThisSite){
 							$tpl->assignDynamic('row_konsol', array(
 								'num'	=> $nom++,
@@ -2165,7 +2165,7 @@ function sub_print_SOAP($base)/*{{{*/
 							$tpl->parseConcatDynamic('row_konsol');
 
 						}
-					// end start penambahan khusus untuk penampilan datanya khusus site by db
+					// end start penambahan khusus untuk penampilan datanya khusus site by db.
 					}
 				}else{
 					$tpl->assign('row_konsol','<tr align="center" bgcolor="#F5F5F5"><td colspan="4"><font color ="maroon"><em>'.$base->getLang('Data Tidak Ditemukan').'</em></font></td></tr>');
