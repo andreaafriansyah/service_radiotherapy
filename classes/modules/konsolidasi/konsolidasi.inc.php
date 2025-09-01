@@ -286,7 +286,8 @@ class konsolidasi extends Modules
     }
 
     function sub_searchDataLab($base){
-        $from = $this->get_var('from','api','txt');
+	   //if($this->S['userdata']->pid ==1 ) $base->db->debug = true;
+	    $from = $this->get_var('from','api','txt');
         $pid_primary = $this->get_var('pid_primary','','txt');
         $pid = $this->get_var('pid','','txt');
         $site_initial = $this->get_var('site_initial','','txt');
@@ -455,7 +456,7 @@ class konsolidasi extends Modules
                     }
                 }
                 $q = "SELECT 
-                            a.apid AS doctor_id,a.subjective,a.objective,a.assesment,a.planning,a.intruksi,
+                            a.pid AS doctor_id,a.subjective,a.objective,a.assesment,a.planning,a.intruksi,
                             a.is_verif, -- readback
                             NULL AS verif_date,NULL AS verif_time,get_name(a.verif_by) AS verif_by, -- readback
                             a.tgl_kunjungan AS diagnosa_date,TO_CHAR(a.tgl_kunjungan, 'DD Month YYYY') AS diag_date,TO_CHAR(a.tgl_kunjungan, 'HH24:MI:SS') AS diag_time,

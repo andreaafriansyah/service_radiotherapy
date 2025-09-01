@@ -844,8 +844,8 @@ var PatientNotes = {
 
     $(document).off('click', '#print-soap').on('click', '#print-soap', function(e){
       e.preventDefault();
-      var start_date = $('#myModal #start-date-soap').val();
-      var end_date = $('#myModal #end-date-soap').val();
+      var start_date = $('#sdate').val();
+      var end_date = $('#edate').val();
       var regpid = REGPID;
       var pid = PID;
 
