@@ -17438,7 +17438,7 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 
   function sub_report_trial_balance_new_format($base, $is_excel=false, $from_cf_report = false)/*{{{*/
   {
-  	//if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  	if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     //luki: auto balance ajalah
     loadclass('modules.accounting');
@@ -17643,7 +17643,7 @@ GROUP BY a.coaid");
 
 		//cari seluruh p/l sampai periode SEBELUM periode report
               $sql = "SELECT SUM(a.closingbal) AS tot, SUM(a.amount{$mymonth}_debet) as tot_month_debet, SUM(a.amount{$mymonth}_credit) as tot_month_credit, SUM($find_laba_until_debit) as tot_debit, SUM($find_laba_until_credit) as tot_credit, SUM(a.amount1_debet + a.amount2_debet + a.amount3_debet + a.amount4_debet + a.amount5_debet + a.amount6_debet + a.amount7_debet + a.amount8_debet + a.amount9_debet + a.amount10_debet + a.amount11_debet + a.amount12_debet + a.amount13_debet + a.amount14_debet + a.amount15_debet) as tot_debit_all, SUM(a.amount1_credit + a.amount2_credit + a.amount3_credit + a.amount4_credit + a.amount5_credit + a.amount6_credit + a.amount7_credit + a.amount8_credit + a.amount9_credit + a.amount10_credit + a.amount11_credit + a.amount12_credit + a.amount13_credit + a.amount14_credit + a.amount15_credit) as tot_credit_all, b.coatid,
-											(CASE WHEN c.gpend > '$gpend_min2' AND c.gpend <= '$mygpend' THEN 'this_year' ELSE 'past_year' END) as tipe
+											(CASE WHEN c.gpend > '$gpend_min2' AND c.gpend <= '$mygpend' THEN 'this_year' ELSE 'past_year' END) as tipe, SUM($find_laba_until_debit) as tot_debit_tothismonth, SUM($find_laba_until_credit) as tot_credit_tothismonth
                 FROM gl_summary a,gl_coa b ,gl_period c
                 WHERE a.coaid=b.coaid AND a.gpid=c.gpid AND
                 ((c.gpend < '$gpend_min2') OR (c.gpend > '$gpend_min2' AND c.gpend <= '$mygpend')) AND
@@ -17662,8 +17662,8 @@ GROUP BY a.coaid");
 									$rets_this_year_kredit_all[$ru->fields['coatid']] += $ru->fields['tot_credit_all'];
                 } else {
 									$rets_this_year[$ru->fields['coatid']] += $ru->fields['tot'];
-									$rets_this_year_debit[$ru->fields['coatid']] += $ru->fields['tot_debit'];
-									$rets_this_year_kredit[$ru->fields['coatid']] += $ru->fields['tot_credit'];
+									$rets_this_year_debit[$ru->fields['coatid']] += $ru->fields['tot_debit_tothismonth'];
+									$rets_this_year_kredit[$ru->fields['coatid']] += $ru->fields['tot_credit_tothismonth'];
 									$rets_this_month_debit[$ru->fields['coatid']] += $ru->fields['tot_month_debet'];
 									$rets_this_month_kredit[$ru->fields['coatid']] += $ru->fields['tot_month_credit'];
 									$rets_this_month_debit_py[$ru->fields['coatid']] += $ru->fields['tot_debit_all'];
@@ -17689,7 +17689,7 @@ $mutasi_laba_debit_py = $rets_this_year_debit_py[4] + $rets_this_year_debit_py[5
               $mutasi_month_debit_py = $rets_this_month_debit_py[4] + $rets_this_month_debit_py[5] + $rets_this_month_debit_py[6];
 $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit_py[5] + $rets_this_month_kredit_py[6];
 
-					$laba_tahun_ini_find = $this->cariLabaTahunIni($base, 3, $gpend_min2, 12);
+					$laba_tahun_ini_find = $this->cariLabaTahunIni($base, 3, $gpend_min2, 15);
 	      $laba_tahun_ini_closing_find = $this->cariLabaTahunIni($base, 3, $mygpend, $mymonth);
 					$laba_tahun_ini = $laba_tahun_ini_find['pl']; //$this->cariLabaTahunIni($base, 3, $gpend_min2, 12);
 					$laba_tahun_ini_closing = $laba_tahun_ini_closing_find['pl']; //$this->cariLabaTahunIni($base, 3, $mygpend, $mymonth); 
