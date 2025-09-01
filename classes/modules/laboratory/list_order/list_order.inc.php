@@ -1133,22 +1133,28 @@ class list_order extends laboratory
 			# s : myTask : konfirmasi kedatangan penunjang
 			$konfirm_datang = "<input type=\"button\" id='konfirm_datang' nama='konfirm_datang' value=\"Confirm\" class=\"button\" style=\"color:white;background:#3276B1;border:none;cursor:pointer;padding:4px 10px;border-radius:2px;text-transform:uppercase;font-size:.7em;letter-spacing:2px;\">";
 			$konfirm_id =	$base->dbGetOne("SELECT konfirm_id FROM laboratory_order_chem WHERE locid='$locid'");
+			// start query pengecekkan lab pa atau pk
+			$cek_kategori_order = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid='$locid'");
+			// end query pengecekkan lab pa atau pk
 			$action = $this->get_var('action');
 			if ( $action == 'konfirm_datang' )
 			{
 				$perawat_id = $this->get_var('perawat_id');
 				$nomer_lab = $this->get_var('nomer_lab','null');
-			  $tester_id = $this->get_var('tester_id');
+			  	$tester_id = $this->get_var('tester_id');
 				$q = "UPDATE laboratory_order_chem SET tgl_konfirm = NOW(), tester_id = ".$tester_id." , konfirm_id = ".$_SESSION['userdata']->pid.", perawat_id = ".$perawat_id.", no_lab = ".$nomer_lab."  WHERE locid = $locid";
 				//$q = "UPDATE laboratory_order_chem SET tgl_konfirm = NOW(), konfirm_id = ".$_SESSION['userdata']->pid." WHERE locid = $locid";
 				$ok = $base->dbQuery($q);
 
 				if($ok){
-					$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
-          if($sysmex_mode == 't')
-          {
-            $wsf = $this->_write_sysmax_file($base, $locid, 'NW','');
-          }					
+					// cek dulu apa pk atau pa kalo pa ngga generate si sysmaxnya
+					if($cek_kategori_order != 't'){
+						$sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+						if($sysmex_mode == 't'){
+            				$wsf = $this->_write_sysmax_file($base, $locid, 'NW','');
+          				}
+					}
+					// end pengecekkan apa pk atau pa kalo pa ngga generate si sysmaxnya 					
 				}
 
 				if ( $ok ) die('1');
