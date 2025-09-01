@@ -1561,7 +1561,7 @@ function sub_print_SOAP($base)/*{{{*/
    */
    function sub_patient_search_result($base)
    {
-		// $base->db->debug=true;
+		// if($this->S['userdata']->pid == 1) $base->db->debug=true;
 		$d = new DateParse;
 
 		$keyw = str_replace('-', '',strtolower($this->get_var('keyword','','txt')));
@@ -2135,32 +2135,37 @@ function sub_print_SOAP($base)/*{{{*/
 							return $this->sub_patient_detail($base);
 						}
 		
-		
-						$tpl->assignDynamic('row_konsol', array(
-							'num'	=> $nom++,
-							'con_rm' => $rm_pusat_formated,
-							'con_rm_site' => $rm_site_formated,
-							'con_nik' => $row['nat_id_nr'] ? $row['nat_id_nr'] : '-',
-							'con_nama' => $row['name_real'],
-							'con_site' => $sourceRows,
-							'con_tgl_lahir' => $row['date_birth'],
-							'con_tgl_lahir2' => date('d M Y',strtotime($row['date_birth'])),
-							'con_pid' => $rm_pusat,
-							'con_pid_site' => $rm_site,
-							'con_alamat' => $row['addr_str1'] ? $row['addr_str1'] : $row['addr_ktp'],
-							'con_tempat_lahir' => $row['birth_place'],
-							'con_title' => $row['title'],
-							'con_sex' => $row['sex'],
-							'con_email' => $row['email'],
-							'con_mobile_nr1' => $row['mobile_nr1'],
-							'con_status' => $row['status'],
-							'con_zip_code_ktp' => $row['zip_code_ktp'],
-							'con_kelurahan_ktp' => $row['kelurahan_ktp'],
-							'con_kecamatan_ktp' => $row['kecamatan_ktp'],
-							'con_kabupaten_ktp' => $row['kabupaten_ktp'],
-							'con_province_ktp' => $row['province_ktp'],
-						));
-						$tpl->parseConcatDynamic('row_konsol');
+
+					// start penambahan khusus untuk penampilan datanya khusus site by db
+						if($hasThisSite){
+							$tpl->assignDynamic('row_konsol', array(
+								'num'	=> $nom++,
+								'con_rm' => $rm_pusat_formated,
+								'con_rm_site' => $rm_site_formated,
+								'con_nik' => $row['nat_id_nr'] ? $row['nat_id_nr'] : '-',
+								'con_nama' => $row['name_real'],
+								'con_site' => $sourceRows,
+								'con_tgl_lahir' => $row['date_birth'],
+								'con_tgl_lahir2' => date('d M Y',strtotime($row['date_birth'])),
+								'con_pid' => $rm_pusat,
+								'con_pid_site' => $rm_site,
+								'con_alamat' => $row['addr_str1'] ? $row['addr_str1'] : $row['addr_ktp'],
+								'con_tempat_lahir' => $row['birth_place'],
+								'con_title' => $row['title'],
+								'con_sex' => $row['sex'],
+								'con_email' => $row['email'],
+								'con_mobile_nr1' => $row['mobile_nr1'],
+								'con_status' => $row['status'],
+								'con_zip_code_ktp' => $row['zip_code_ktp'],
+								'con_kelurahan_ktp' => $row['kelurahan_ktp'],
+								'con_kecamatan_ktp' => $row['kecamatan_ktp'],
+								'con_kabupaten_ktp' => $row['kabupaten_ktp'],
+								'con_province_ktp' => $row['province_ktp'],
+							));
+							$tpl->parseConcatDynamic('row_konsol');
+
+						}
+					// end start penambahan khusus untuk penampilan datanya khusus site by db
 					}
 				}else{
 					$tpl->assign('row_konsol','<tr align="center" bgcolor="#F5F5F5"><td colspan="4"><font color ="maroon"><em>'.$base->getLang('Data Tidak Ditemukan').'</em></font></td></tr>');
