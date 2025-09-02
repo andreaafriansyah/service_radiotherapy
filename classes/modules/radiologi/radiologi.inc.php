@@ -5517,7 +5517,7 @@ class radiologi extends modules
 	
 	function sub_cek_radiologi_result($base)/*{{{*/
 	{
-  //if ($_SESSION['userdata']->pid == 1) $base->db->debug=true;
+//  if ($_SESSION['userdata']->pid == 1) $base->db->debug=true;
 		$romid=$this->get_var('romid', '', 'txt');
 		$user_2=$_SESSION['userdata']->pid;
 		$roid=$this->get_var('roid','', 'int');
@@ -5530,6 +5530,35 @@ class radiologi extends modules
 		$servername_pacs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'server_name_pacs'");
 
 		if ($view_gambar == 'yes') {
+
+			 $sql_pasien = "
+				SELECT reg.pid
+				FROM radiologi_order_mst rm
+				JOIN regpatient reg ON (rm.regpid = reg.regpid)
+				WHERE rm.romid = {$romid}
+				LIMIT 1
+			";
+			$mrn = $base->dbGetOne($sql_pasien);
+
+			 if (!empty($mrn)) {
+				$no_order = $romid;
+
+				// Ambil waktu selesai dari PACS Sentra
+				$waktu_selesai_pacs = $this->getWaktuSelesai($mrn, $no_order);
+
+				// Update hanya jika masih NULL
+				if (!empty($waktu_selesai_pacs)) {
+					$sql_update = "
+						UPDATE radiologi_order_mst
+						SET waktu_selesai_pacs = '$waktu_selesai_pacs'
+						WHERE romid = {$romid}
+						AND waktu_selesai_pacs IS NULL
+					";
+					$base->dbQuery($sql_update);
+				}
+			}
+				
+
 			// Mengeksekusi cURL untuk mendapatkan URL gambar dari PACS
 			$curl = curl_init();
 			curl_setopt_array($curl, [
@@ -11724,6 +11753,7 @@ class radiologi extends modules
 	, (CASE WHEN a.is_valid = 't' AND e.pdf_location_final IS NOT NULL
     	 	THEN hitung_durasi_tera(a.confirmation_time, e.latest_upload_time, 'id') 
         ELSE NULL END) AS selisih_esign_order
+	, a.waktu_selesai_pacs AS waktu_selesai_pacs, hitung_durasi_tera(a.tgl_konfirm, a.waktu_selesai_pacs, 'id') as selisih_pacs_selesai
 		FROM radiologi_order_mst a
 		LEFT JOIN regpatient b ON (a.regpid = b.regpid)
 		LEFT JOIN insurance_firm c ON (c.ifirm_id = b.ifirm_id)
@@ -11796,7 +11826,7 @@ class radiologi extends modules
 			*/
 
 			// ambil pid pasien
-			$mrn = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$rs->fields['regpid']." ");
+			/*$mrn = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$rs->fields['regpid']." ");
 			$no_order = $this->get_admit_key($rs->fields['romid']);
 			$id_cabang = "4";
 
@@ -11810,7 +11840,7 @@ class radiologi extends modules
 				$dt_end   = new DateTime($waktu_selesai_pacs);        // selesai PACS
 				$interval = $dt_start->diff($dt_end);
 				$selisih_pacs_kedatangan = $interval->format('%h jam %i menit %s detik');
-			}
+			}*/
 
 			$tpl->assignDynamic('row',array(
 				'VNO'		=> $no,
@@ -11833,8 +11863,8 @@ class radiologi extends modules
 				'VESIGN_TIME' => $rs->fields['esign_time'] ? date('d-m-Y H:i:s', strtotime($rs->fields['esign_time'])) : ' - ',
 				'VSELISIH_ESIGN_KEDATANGAN' => $rs->fields['selisih_esign_kedatangan'] ?: '-',
 				'VSELISIH_ESIGN_ORDER' => $rs->fields['selisih_esign_order'] ?: '-',
-				'VWAKTU_SELESAI_PACS' => $waktu_selesai_pacs ? date('d-m-Y H:i:s', strtotime($waktu_selesai_pacs)) : ' - ',
-				'VSELISIH_PACS_KEDATANGAN' => $selisih_pacs_kedatangan,
+				'VWAKTU_SELESAI_PACS' => $waktu_selesai_pacs ? date('d-m-Y H:i:s', strtotime($rs->fields['waktu_selesai_pacs'])) : ' - ',
+				'VSELISIH_PACS_KEDATANGAN' => $rs->fields['selisih_pacs_kedatangan'] ?: '-',
 			));
 			$tpl->parseConcatDynamic('row');
 			$no++;
