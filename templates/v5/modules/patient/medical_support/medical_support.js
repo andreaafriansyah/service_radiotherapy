@@ -235,6 +235,8 @@ var MedicalSupport = {
 		  dir_lab = $(this).attr('data-dirlab'),
 		  site = $(this).attr('data-site');
 
+	  type = $(this).attr('data-typetab')
+
 		if(site == '1'){ // Jika site lain
 			if(tipe_lab == 'local' || tipe_lab == 'db'){
 				if(type == 'LabPa'){
@@ -1753,9 +1755,9 @@ var MedicalSupport = {
 						//return tplDel.innerHTML.trim();
 						var arrAttr = row[0];
 						var arr = arrAttr.split('|');
-
+	
 						tpl = $.parseHTML(tplBtnLabPrint.innerHTML.trim());
-						tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab});
+						tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-tipelab':arr[7], 'data-idorder':arr[0], 'data-typetab':typetab});
 
 						// if(arr[5]=='t') return tpl[0].outerHTML;
 						// else return 'Belum ada hasil';
@@ -2406,7 +2408,7 @@ var MedicalSupport = {
 
             let tplRender = '';
 
-            tpl = $.parseHTML(tplBtnRadPrint.innerHTML.trim());
+	    tpl = $.parseHTML(tplBtnRadPrint.innerHTML.trim());
             tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
             //tpl = $(tpl).attr({'href':'index5.php#m/patient/patient_dashboard/?pid='+row[0]+'&regnum='+regnum+'&regpid='+regpid});
 
@@ -2414,7 +2416,7 @@ var MedicalSupport = {
             tpl2 = $(tpl2).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
 
 			tpl3 = $.parseHTML(tplBtnRadPic.innerHTML.trim());
-            tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':arr[0], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
+            tpl3 = $(tpl3).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-idorder':row[14], 'data-typetab':typetab, 'data-tiperad':arr[6], 'data-dirrad':arr[7], 'data-site':arrS[1]});
 
             // if(arr[5]=='t') return tpl[0].outerHTML;
             // else return 'Belum ada hasil';           

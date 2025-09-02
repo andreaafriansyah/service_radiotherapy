@@ -1425,7 +1425,8 @@
           $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
           $rs_name.'|0',
           $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
-        );
+	  $this->get_admit_key($rs->fields['romid']) 
+	);
 
         $rs->moveNext();
       }
@@ -1468,7 +1469,8 @@
                 $e_s->status_req_disp[$v['esign_status']] ?: '-',
                 $v['source'].'|1',
                 $v['esign_status'].'|'.$v['tester_id'].'|'.$v['data_signer'],
-            );
+	 	$this->get_admit_key($v['romid'])
+	    );
         }
     }
         

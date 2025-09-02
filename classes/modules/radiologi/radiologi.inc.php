@@ -5547,12 +5547,14 @@ class radiologi extends modules
 	
 			$response = curl_exec($curl);
 			$err = curl_error($curl);
+			
 			curl_close($curl);
 	
 			if ($err) {
 				die("cURL Error #:" . $err);
 			} else {
 				$data = json_decode($response, true); // decode JSON ke array PHP
+		
 				if (!empty($data) && isset($data[0])) {
 					$patientID = $data[0]['patient_id'];
 					$studyUID = $data[0]['study_iuid'];
@@ -6004,7 +6006,8 @@ class radiologi extends modules
 			// 'VPOLY'				=> $nm_poli,
 			// 'VWARD'				=> $nm_hotel,
 			'UMUR' 				=> $umur,
-			'VNO_ROMID'   		=> $rs->fields['romid'],
+			'VNO_ROMID'   		=> $this->get_admit_key($rs->fields['romid']),
+			
 			'VNO_ROID'    		=> $rs->fields['roid'],
 			'NAMA_PASIEN' 		=> $vnama,
 			'REF_NOTES'			=> $rs->fields['diag_klinik'],
