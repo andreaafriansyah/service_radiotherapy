@@ -3535,407 +3535,433 @@ UNION SELECT 'Direktur RS', '4'";
 	 * laporan penjualan barang terbaru, sudah bisa menampilkan detail obat racikan
 	 * modified by cv 26 Juni 2015
 	 */    
-     function sub_act_laporan_penjualan_barang($base)/*{{{*/
-	{			
-	
-   	// if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+ 	function sub_act_laporan_penjualan_barang($base)/*{{{*/
+  {     
+		//B: use_db_mirror
+		 $use_db_mirror = $this->_check_use_db_mirror($base);
+                if($use_db_mirror == 't') {
+                        $db = $base->db; // simpan state $base->db ke variabel sementara
+                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+                        $base->dbQuery("set statement_timeout=0"); // no timeout
+                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+                }	
+		//E: use_db_mirror
+  
+		//if($_SESSION['userdata']->pid==1) $base->db->debug = true;
    
     $tgl1     = $this->get_var('tgl1');
     $h        = $this->get_var('h');
     $i        = $this->get_var('i');
-		$tgl2			= $this->get_var('tgl2');
+    $tgl2     = $this->get_var('tgl2');
     $h2       = $this->get_var('h2');
     $i2       = $this->get_var('i2');
-		$jenis_laporan	= $this->get_var('jenis_laporan');
-		
-		$kodePabrik		= $this->get_var('kodePabrik');
-		$kodeSupp		= $this->get_var('kodeSupp');
-		$kodePenjamin	= $this->get_var('kodePenjamin');
-		$kodeGk			= $this->get_var('kodeGk');
-		$kodePoli		= $this->get_var('kodePoli');
-		$kodeGol		= $this->get_var('kodeGol');
-		#$kodeKat		= $this->get_var('kodeKat');
-		$kodeKat    = str_replace('||', '&', $this->get_var('kodeKat'));
-		$kodedokter		= $this->get_var('kodedokter');
-		$asal_pasien	= $this->get_var('asal_pasien');
-		$item			= $this->get_var('item');
-		$jenis_obat		= $this->get_var('jenis_obat');
-		$generik		= $this->get_var('generik');
-		$no_rm			= $this->get_var('no_rm');
-		$no_rm			= str_replace("/","",$no_rm);
-		$no_rm			= str_replace("-","",$no_rm);
-		$no_rm			= intval($no_rm);
-		$nama_pasien	= $this->get_var('nama_pasien');
-		$no_reg			= $this->get_var('no_reg');
-		$is_rekap		= $this->get_var('is_rekap');
-		$lokasi			= $this->get_var('lokasi');
-		
-		$is_excel		= $this->get_var('is_excel');
-		$kodeUser		= $this->get_var('kodeUser');
+    $jenis_laporan  = $this->get_var('jenis_laporan');
+
+    $tampil_jam = $this->get_var('tampil_jam','false');
+
+    $kodePabrik   = $this->get_var('kodePabrik');
+    $kodeSupp   = $this->get_var('kodeSupp');
+    $kodePenjamin = $this->get_var('kodePenjamin');
+    $kodeGk     = $this->get_var('kodeGk');
+    $kodePoli   = $this->get_var('kodePoli');
+    $kodeGol    = $this->get_var('kodeGol');
+    #$kodeKat   = $this->get_var('kodeKat');
+    $kodeKat    = str_replace('||', '&', $this->get_var('kodeKat'));
+    $kodedokter   = $this->get_var('kodedokter');
+    $asal_pasien  = $this->get_var('asal_pasien');
+    $item     = $this->get_var('item');
+    $jenis_obat   = $this->get_var('jenis_obat');
+    $generik    = $this->get_var('generik');
+    $no_rm      = $this->get_var('no_rm');
+    $no_rm      = str_replace("/","",$no_rm);
+    $no_rm      = str_replace("-","",$no_rm);
+    $no_rm      = intval($no_rm);
+    $nama_pasien  = $this->get_var('nama_pasien');
+    $no_reg     = $this->get_var('no_reg');
+    $is_rekap   = $this->get_var('is_rekap');
+    $lokasi     = $this->get_var('lokasi');
+    
+    $is_excel   = $this->get_var('is_excel');
+    $kodeUser   = $this->get_var('kodeUser');
     $jenis_pasien     = $this->get_var('jenis_pasien');
     $status_payment     = $this->get_var('status_payment');
+    $kode_bentuk = $this->get_var('kode_bentuk');
         
         $is_racikan     = $this->get_var('is_racikan');
         $from     = $this->get_var('from');
 
     
         
-		$viewsupplier = 'style="display:none"';
-		
-		$sqlwhere = '';
-		$sqlgl = '';
-		$sqlwheremain = '';
+    $viewsupplier = 'style="display:none"';
+    
+    $sqlwhere = '';
+    $sqlgl = '';
+    $sqlwheremain = '';
         $sqlorderby_main = ($is_rekap == 1) ? ' a.input_date,a.no_resep, a.kode_trans_d ,a.subid' : '';
-		
+    
         $tpl = $base->_get_tpl('laporan_penjualan_barang_perobat.html');
-		
+    
         $tpl->defineDynamicBlock(array('list','xls'));
-		
-		if ($is_excel == '1') 
-		{
-			$this->no_format_money =true;
-			
-			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename=Laporan_Penjualan_Obat_dan_Alkes.xls');
-			
-			$filename = $base->kcfg['basedir']."/images/style.css";
-			$fd 			= fopen ($filename, "r");
-			$css 			= fread ($fd, filesize ($filename));
-			fclose ($fd);
-			
-			$tpl->assign('STYLE.CSS'	, $css);
-			
-			$tpl->assign(array('xls' => ''));
-		}
-		
-		 
-		// sek kosong pada variable yang tidak dipakai
-		if($jenis_laporan == 'obat') 
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata') : $base->getLang('Laporan Penjualan Obat');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodedokter		= '';
-		}
-		if($jenis_laporan == 'pasien' || $jenis_laporan == 'pasien_konsi')
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Pasien') : ($jenis_laporan == 'pasien_konsi') ? $base->getLang('Laporan Penjualan Obat Konsinyasi Per Pasien'): $base->getLang('Laporan Penjualan Obat Per Pasien');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodePoli		= '';
-			$kodeGol		= '';
-			$kodeKat		= '';
-			$asal_pasien	= '';
-			$jenis_obat		= '';
-			$generik		= '';
-			$kodedokter		= '';
-		}
-		if($jenis_laporan == 'penjamin')
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Penjamin') : $base->getLang('Laporan Penjualan Obat Per Penjamin');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodeGk			= '';
-			$kodePoli		= '';
-			$kodeGol		= '';
-			$kodeKat		= '';
-		
-    	$jenis_obat		= '';
-			$generik		= '';
-			$kodedokter		= '';
-		}
-		if($jenis_laporan == 'dokter') 
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Dokter') : $base->getLang('Laporan Penjualan Obat Per Dokter');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			//$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodeGol		= '';
-			$kodeKat		= '';
-			$jenis_obat		= '';
-			$generik		= '';
-			$sqlorderby_main = " a.nama_dokter, ".$sqlorderby_main;
-		}
-		if($jenis_laporan == 'departemen') 
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Departemen/Poliklinik') : $base->getLang('Laporan Penjualan Obat Per Departemen/Poliklinik');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodeGol		= '';
-			$kodeKat		= '';
-			$kodedokter		= '';
-			$asal_pasien	= '';	
-		}
-		if($jenis_laporan == 'golongan') 
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Golongan Barang') : $base->getLang('Laporan Penjualan Obat Per Golongan Barang');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodePoli		= '';
-			$kodeKat		= '';
-			$kodedokter		= '';
-			$asal_pasien	= '';
-			$jenis_obat		= '';
-			$generik		= '';
-		}
-		if($jenis_laporan == 'comodity') 
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Commodity Barang') : $base->getLang('Laporan Penjualan Obat Per Commodity Barang');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodePoli		= '';
-			$kodeKat		= '';
-			$kodedokter		= '';
-			$asal_pasien	= '';
-			$jenis_obat		= '';
-			$generik		= '';
-		}
-		if($jenis_laporan == 'kategori')
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Kategori Barang') : $base->getLang('Laporan Penjualan Obat Per Kategori Barang');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodePoli		= '';
-			$kodeGol		= '';
-			$kodedokter		= '';
-			$asal_pasien	= '';
-			$jenis_obat		= '';
-			$generik		= '';
-		}
-		if($jenis_laporan == 'psikotropika')
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Psikotropika') : $base->getLang('Laporan Penjualan Obat Psikotropika');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodePoli		= '';
-			$kodeGol		= '';
-			$kodeKat		= '';
-			$kodedokter		= '';
-			$asal_pasien	= '';
-			$jenis_obat		= '';
-			$generik		= '';
-			//$sqlwheremain	= ' AND b.obat_khusus = 1 ';
-			$sqlwheremain	= " AND b.kode_benbrg='1005'";
-		}
-		if($jenis_laporan == 'narkotika')
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Narkotika') : $base->getLang('Laporan Penjualan Obat Narkotika');
-			$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodePoli		= '';
-			$kodeGol		= '';
-			$kodeKat		= '';
-			$kodedokter		= '';
-			$asal_pasien	= '';
-			$jenis_obat		= '';
-			$generik		= '';
-			$sqlwheremain	= ' AND b.obat_khusus = 2 ';
-			$sqlwheremain	= " AND b.kode_benbrg='1002'";
-		}
-		if($jenis_laporan == 'pabrik')
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Pabrik') : $base->getLang('Laporan Penjualan Obat Per Pabrik');
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodePoli		= '';
-			$kodeGol		= '';
-			$kodeKat		= '';
-			$kodedokter		= '';
-			$asal_pasien	= '';
-			$jenis_obat		= '';
-			$generik		= '';
-			$no_rm			= '';
-			$nama_pasien	= '';
-			$no_reg			= '';
-			$sqlorderby_main = " d.nama_pabrik, ".$sqlorderby_main;
-		}
-		if($jenis_laporan == 'suplier')
-		{
-			$title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Suplier/PBF') : $base->getLang('Laporan Penjualan Obat Per Suplier/PBF');
-			$kodePabrik		= '';
-			$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodePoli		= '';
-			$kodeGol		= '';
-			$kodeKat		= '';
-			$kodedokter		= '';
-			$asal_pasien	= '';
-			$jenis_obat		= '';
-			$generik		= '';
-			$no_rm			= '';
-			$nama_pasien	= '';
-			$no_reg			= '';
-			
-			$viewsupplier = "";
-			
-			if($kodeSupp!='')
-				$sqlorderby_main = " e.nama_supp, ".$sqlorderby_main;
-		}
+    
+    if ($is_excel == '1') 
+    {
+      $this->no_format_money =true;
+      
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Laporan_Penjualan_Obat_dan_Alkes.xls');
+      
+      $filename = $base->kcfg['basedir']."/images/style.css";
+      $fd       = fopen ($filename, "r");
+      $css      = fread ($fd, filesize ($filename));
+      fclose ($fd);
+      
+      $tpl->assign('STYLE.CSS'  , $css);
+      
+      $tpl->assign(array('xls' => ''));
+    }
+    
+     
+    // sek kosong pada variable yang tidak dipakai
+    if($jenis_laporan == 'obat') 
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata') : $base->getLang('Laporan Penjualan Obat');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodedokter   = '';
+    }
+    if($jenis_laporan == 'pasien' || $jenis_laporan == 'pasien_konsi')
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Pasien') : ($jenis_laporan == 'pasien_konsi') ? $base->getLang('Laporan Penjualan Obat Konsinyasi Per Pasien'): $base->getLang('Laporan Penjualan Obat Per Pasien');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodeGk     = '';
+      $kodePoli   = '';
+      $kodeGol    = '';
+      $kodeKat    = '';
+      $asal_pasien  = '';
+      $jenis_obat   = '';
+      $generik    = '';
+      $kodedokter   = '';
+    }
+    if($jenis_laporan == 'penjamin')
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Penjamin') : $base->getLang('Laporan Penjualan Obat Per Penjamin');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodeGk     = '';
+      $kodePoli   = '';
+      $kodeGol    = '';
+      $kodeKat    = '';
+    
+      $jenis_obat   = '';
+      $generik    = '';
+      $kodedokter   = '';
+    }
+    if($jenis_laporan == 'dokter') 
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Dokter') : $base->getLang('Laporan Penjualan Obat Per Dokter');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      //$kodePenjamin = '';
+      $kodeGk     = '';
+      $kodeGol    = '';
+      $kodeKat    = '';
+      $jenis_obat   = '';
+      $generik    = '';
+      $sqlorderby_main = " a.nama_dokter, ".$sqlorderby_main;
+    }
+    if($jenis_laporan == 'departemen') 
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Departemen/Poliklinik') : $base->getLang('Laporan Penjualan Obat Per Departemen/Poliklinik');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodeGol    = '';
+      $kodeKat    = '';
+      $kodedokter   = '';
+      $asal_pasien  = ''; 
+    }
+    if($jenis_laporan == 'golongan') 
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Golongan Barang') : $base->getLang('Laporan Penjualan Obat Per Golongan Barang');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodeGk     = '';
+      $kodePoli   = '';
+      $kodeKat    = '';
+      $kodedokter   = '';
+      $asal_pasien  = '';
+      $jenis_obat   = '';
+      $generik    = '';
+    }
+    if($jenis_laporan == 'comodity') 
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Commodity Barang') : $base->getLang('Laporan Penjualan Obat Per Commodity Barang');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodeGk     = '';
+      $kodePoli   = '';
+      $kodeKat    = '';
+      $kodedokter   = '';
+      $asal_pasien  = '';
+      $jenis_obat   = '';
+      $generik    = '';
+    }
+    if($jenis_laporan == 'kategori')
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Kategori Barang') : $base->getLang('Laporan Penjualan Obat Per Kategori Barang');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodeGk     = '';
+      $kodePoli   = '';
+      $kodeGol    = '';
+      $kodedokter   = '';
+      $asal_pasien  = '';
+      $jenis_obat   = '';
+      $generik    = '';
+    }
+    if($jenis_laporan == 'psikotropika')
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Psikotropika') : $base->getLang('Laporan Penjualan Obat Psikotropika');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodeGk     = '';
+      $kodePoli   = '';
+      $kodeGol    = '';
+      $kodeKat    = '';
+      $kodedokter   = '';
+      $asal_pasien  = '';
+      $jenis_obat   = '';
+      $generik    = '';
+      //$sqlwheremain = ' AND b.obat_khusus = 1 ';
+      $sqlwheremain = " AND b.kode_benbrg='M014'";
+    }
+    if($jenis_laporan == 'narkotika')
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Narkotika') : $base->getLang('Laporan Penjualan Obat Narkotika');
+      $kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodeGk     = '';
+      $kodePoli   = '';
+      $kodeGol    = '';
+      $kodeKat    = '';
+      $kodedokter   = '';
+      $asal_pasien  = '';
+      $jenis_obat   = '';
+      $generik    = '';
+      //$sqlwheremain = ' AND b.obat_khusus = 2 ';
+      $sqlwheremain = " AND b.kode_benbrg='M010'";
+    }
+    if($jenis_laporan == 'pabrik')
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Pabrik') : $base->getLang('Laporan Penjualan Obat Per Pabrik');
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodeGk     = '';
+      $kodePoli   = '';
+      $kodeGol    = '';
+      $kodeKat    = '';
+      $kodedokter   = '';
+      $asal_pasien  = '';
+      $jenis_obat   = '';
+      $generik    = '';
+      $no_rm      = '';
+      $nama_pasien  = '';
+      $no_reg     = '';
+      $sqlorderby_main = " d.nama_pabrik, ".$sqlorderby_main;
+    }
+    if($jenis_laporan == 'suplier')
+    {
+      $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Suplier/PBF') : $base->getLang('Laporan Penjualan Obat Per Suplier/PBF');
+      $kodePabrik   = '';
+      $kodePenjamin = '';
+      $kodeGk     = '';
+      $kodePoli   = '';
+      $kodeGol    = '';
+      $kodeKat    = '';
+      $kodedokter   = '';
+      $asal_pasien  = '';
+      $jenis_obat   = '';
+      $generik    = '';
+      $no_rm      = '';
+      $nama_pasien  = '';
+      $no_reg     = '';
+      
+      $viewsupplier = "";
+      
+      if($kodeSupp!='')
+        $sqlorderby_main = " e.nama_supp, ".$sqlorderby_main;
+    }
         if($jenis_laporan == 'dokter_pabrik')
         {
             $title = $from == 'optik' ? $base->getLang('Laporan Penjualan Frame & Aksesoris Kacamata Per Dokter dan Per Pabrik') : $base->getLang('Laporan Penjualan Obat Per Dokter dan Per Pabrik');
-			//$kodePabrik		= '';
-			$kodeSupp		= '';
-			$kodePenjamin	= '';
-			$kodeGk			= '';
-			$kodeGol		= '';
-			$kodeKat		= '';
-			$jenis_obat		= '';
-			$generik		= '';
-			//$sqlorderby_main = " a.nama_dokter, ".$sqlorderby_main;
+      //$kodePabrik   = '';
+      $kodeSupp   = '';
+      $kodePenjamin = '';
+      $kodeGk     = '';
+      $kodeGol    = '';
+      $kodeKat    = '';
+      $jenis_obat   = '';
+      $generik    = '';
+      //$sqlorderby_main = " a.nama_dokter, ".$sqlorderby_main;
             
-			//$kodePoli		= '';
-			//$kodedokter		= '';
-			//$asal_pasien	= '';
-			//$no_rm			= '';
-			//$nama_pasien	= '';
-			//$no_reg			= '';
-			$sqlorderby_main = "a.nama_dokter, d.nama_pabrik, ".$sqlorderby_main;
+      //$kodePoli   = '';
+      //$kodedokter   = '';
+      //$asal_pasien  = '';
+      //$no_rm      = '';
+      //$nama_pasien  = '';
+      //$no_reg     = '';
+      $sqlorderby_main = "a.nama_dokter, d.nama_pabrik, ".$sqlorderby_main;
         }
-				
-		$tpl->assign(array(
-			'TITLE'		=> $title,
-			'Periode Tanggal' => $base->getLang('Periode'),
-			'VTGL1'		=> $tgl1,
-			'VTGL2'		=> $tgl2,
-			'Tanggal' 	=> $base->getLang('Tanggal'),
-			'DEPT' 		=> $base->getLang('Departemen'),
-			'RUANG' 	=> $base->getLang('Gudang'),
-			'USER' 		=> $base->getLang('User'),
-			'Nama Item' => $base->getLang('NamaItem'),
-			'Satuan' 	=> $base->getLang('Satuan'),
-			'JML' 		=> $base->getLang('Jumlah'),
-			'Subtotal' 	=> $base->getLang('Subtotal'),
-			'Pasien' 	=> $base->getLang('Pasien'),
-			'Dokter' 	=> $base->getLang('Dokter'),
-			'NOREG' 	=> $base->getLang('No Reg'),
-			'No.RM' 	=> $base->getLang('No RM'),
-			'Nama' 		=> $base->getLang('Nama'),
-			'No.Resep' 	=> $base->getLang('No.Resep'),
+        
+    $tpl->assign(array(
+      'TITLE'   => $title,
+      'Periode Tanggal' => $base->getLang('Periode'),
+      'VTGL1'   => $tgl1,
+      'VTGL2'   => $tgl2,
+      'Tanggal'   => $base->getLang('Tanggal'),
+      'DEPT'    => $base->getLang('Departemen'),
+      'RUANG'   => $base->getLang('Gudang'),
+      'USER'    => $base->getLang('User'),
+      'Nama Item' => $base->getLang('NamaItem'),
+      'Satuan'  => $base->getLang('Satuan'),
+      'JML'     => $base->getLang('Jumlah'),
+      'Subtotal'  => $base->getLang('Subtotal'),
+      'Pasien'  => $base->getLang('Pasien'),
+      'Dokter'  => $base->getLang('Dokter'),
+      'NOREG'   => $base->getLang('No Reg'),
+      'No.RM'   => $base->getLang('No RM'),
+      'Nama'    => $base->getLang('Nama'),
+      'No.Resep'  => $base->getLang('No.Resep'),
             'TANGGAL_LENGKAP' => date('d F Y'),
             'KOTA'            => $base->dbGetOne("SELECT data FROM configs WHERE confname='city'"),
             'JABATAN'         => $base->dbGetOne("SELECT data FROM configs WHERE confname='jab_01'"),
             'NAME'            => $base->dbGetOne("SELECT data FROM configs WHERE confname='nama_01'"),
-            'NIP'             => $base->dbGetOne("SELECT data FROM configs WHERE confname='nip_01'"),			
-			'VIEWSUPPLIER'	  => $viewsupplier,
+            'NIP'             => $base->dbGetOne("SELECT data FROM configs WHERE confname='nip_01'"),     
+      'VIEWSUPPLIER'    => $viewsupplier,
             'VIEWPABRIK'   => ($jenis_laporan == 'dokter_pabrik' || $jenis_laporan == 'pabrik')? '':'style="display:none"',//icep 04082014
       'kategori_barang' => $kodeKat,
       'VIEWPASIENKONSI'=> $jenis_laporan == 'pasien_konsi' ? 'style="display:none"' : '',
       'SID'=> MYSID,
-		));
-		
-		$tgl1 = explode("-",$tgl1);
-		$tgl2 = explode("-",$tgl2);
-		
-		$mydate1 = $tgl1[2].'-'.$tgl1[1].'-'.$tgl1[0];
-		$mydate2 = $tgl2[2].'-'.$tgl2[1].'-'.$tgl2[0];
-				
-		// FILTERING		
-		if($kodePabrik!='') 
-			$sqlwheremain .= " AND b.kode_pabrik = '".$kodePabrik."' ";
-			
-		if($kodeSupp!='')
-			$sqlwheremain .= " AND c.kode_supp = '".$kodeSupp."' ";
-		
-		/*if($kodePenjamin!='')
-		{
-			if($kodePenjamin=='-1') // UMUM
-				$sqlwhere .= ' AND (CASE WHEN a.bpid IS NULL THEN a.is_dijamin IS NOT TRUE ELSE a.amount <> 0 END) ';
-			if($kodePenjamin=='-2') // ALL DIJAMIN
-				$sqlwhere .= ' AND (CASE WHEN a.bpid IS NULL THEN a.is_dijamin IS TRUE ELSE a.potongan <> 0 END) ';
-			if($kodePenjamin > 0)
-				$sqlwhere .= ' AND f.ifirm_id = '.$kodePenjamin.' AND (CASE WHEN a.bpid IS NULL THEN a.is_dijamin IS TRUE ELSE a.potongan <> 0 END) ';
-		}*/
-		
-		if($this->get_var('kodePenjamin')!='')
-		{
-			if($this->get_var('kodePenjamin')=='-1') // UMUM
+    ));
+    
+    $tgl1 = explode("-",$tgl1);
+    $tgl2 = explode("-",$tgl2);
+    
+    $mydate1 = $tgl1[2].'-'.$tgl1[1].'-'.$tgl1[0];
+    $mydate2 = $tgl2[2].'-'.$tgl2[1].'-'.$tgl2[0];
+        
+    // FILTERING    
+    if($kodePabrik!='') 
+      $sqlwheremain .= " AND b.kode_pabrik = '".$kodePabrik."' ";
+      
+    if($kodeSupp!='')
+      $sqlwheremain .= " AND c.kode_supp = '".$kodeSupp."' ";
+    
+    /*if($kodePenjamin!='')
+    {
+      if($kodePenjamin=='-1') // UMUM
+        $sqlwhere .= ' AND (CASE WHEN a.bpid IS NULL THEN a.is_dijamin IS NOT TRUE ELSE a.amount <> 0 END) ';
+      if($kodePenjamin=='-2') // ALL DIJAMIN
+        $sqlwhere .= ' AND (CASE WHEN a.bpid IS NULL THEN a.is_dijamin IS TRUE ELSE a.potongan <> 0 END) ';
+      if($kodePenjamin > 0)
+        $sqlwhere .= ' AND f.ifirm_id = '.$kodePenjamin.' AND (CASE WHEN a.bpid IS NULL THEN a.is_dijamin IS TRUE ELSE a.potongan <> 0 END) ';
+    }*/
+    
+    if($this->get_var('kodePenjamin')!='')
+    {
+      if($this->get_var('kodePenjamin')=='-1') // UMUM
         #$sqlwhere .= ' AND f.ifirm_id IS NULL ';
-				$sqlwhere .= ' AND a.ifirm_id IS NULL ';
-			if($this->get_var('kodePenjamin')=='-2') // ALL DIJAMIN
+        $sqlwhere .= ' AND a.ifirm_id IS NULL ';
+      if($this->get_var('kodePenjamin')=='-2') // ALL DIJAMIN
         #$sqlwhere .= ' AND f.ifirm_id IS NOT NULL ';
-				$sqlwhere .= ' AND a.ifirm_id IS NOT NULL ';
-			if($this->get_var('kodePenjamin')=='-3') // ALL
-			        $sqlwhere .= '';
-			if($this->get_var('kodePenjamin') > 0)
+        $sqlwhere .= ' AND a.ifirm_id IS NOT NULL ';
+      if($this->get_var('kodePenjamin')=='-3') // ALL
+              $sqlwhere .= '';
+      if($this->get_var('kodePenjamin') > 0)
         #$sqlwhere .= ' AND f.ifirm_id = '.$this->get_var('kodePenjamin').' ';
-				$sqlwhere .= ' AND a.ifirm_id = '.$this->get_var('kodePenjamin').' ';
-		}
-			
-		if($kodeGk!='')
-		{
-			$sqlwhere .= ' AND c.kode_gk = '.$kodeGk.' ';
-			$sqlgl .= ' AND kode_gk = '.$kodeGk.' ';
-		}
-			
-		if($kodePoli!='')
-			$sqlwhere .= ' AND f.current_dept_nr = '.$kodePoli.' ';
-			
-		if($kodeGol!='')
-			$sqlwheremain .= " AND b.kode_golbrg = '".$kodeGol."' ";
-		if($lokasi!='')
-			$sqlwheremain .= " AND b.kode_lokasi = ".$lokasi." ";
-			
-		if($kodeKat!='')
-			$sqlwheremain .= " AND b.kel_brg = '".$kodeKat."' ";
-			
-		if($kodedokter != '')
-		{
-			$sqlwhere .= " AND a.doctor_id = '".$kodedokter."' ";
-		}
-		
-		if($asal_pasien==2) // RJ
-			$sqlwhere .= ' AND f.is_inpatient IS NOT TRUE AND f.pid <> 0 ';
-		if($asal_pasien==3) // RI
-			$sqlwhere .= ' AND f.is_inpatient IS TRUE ';
-		if($asal_pasien==4) // OTC
-			$sqlwhere .= ' AND f.pid = 0 ';
-			
-		if($item!='')
-            $sqlwhere .= " AND LOWER((CASE WHEN LOWER(a.title) = 'retur' THEN a.description ELSE 
-                          	(CASE WHEN gl.kode_brg='OBT00000' THEN b.nama_barang  ELSE br.nama_brg END)
-                        	END)) like '%".strtolower(trim($item))."%' ";
-			
-		if($jenis_obat==2)
-			$sqlwheremain .= " AND b.is_askes IS TRUE ";
-		if($jenis_obat==3)
-			$sqlwheremain .= " AND b.is_askes IS NOT TRUE ";
-			
-		if($generik==3)
-			$sqlwheremain .= " AND b.generik = '1' ";
-		if($generik==2)
-			$sqlwheremain .= " AND b.generik = '0' ";
+        $sqlwhere .= ' AND a.ifirm_id = '.$this->get_var('kodePenjamin').' ';
+    }
+      
+    if($kodeGk!='')
+    {
+      $sqlwhere .= ' AND c.kode_gk = '.$kodeGk.' ';
+      $sqlgl .= ' AND kode_gk = '.$kodeGk.' ';
+    }
+      
+    if($kodePoli!='')
+      $sqlwhere .= ' AND f.current_dept_nr = '.$kodePoli.' ';
+      
+    if($kodeGol!='')
+      $sqlwheremain .= " AND b.kode_golbrg = '".$kodeGol."' ";
+    if($lokasi!='')
+      $sqlwheremain .= " AND b.kode_lokasi = ".$lokasi." ";
+    if($kode_bentuk!='')
+      $sqlwheremain .= " AND b.kode_benbrg = '".$kode_bentuk."' ";
+      
+    if($kodeKat!='')
+      $sqlwheremain .= " AND b.kel_brg = '".$kodeKat."' ";
+      
+    if($kodedokter != '')
+    {
+      $sqlwhere .= " AND a.doctor_id = '".$kodedokter."' ";
+    }
+    
+    if($asal_pasien==2) // RJ
+      $sqlwhere .= ' AND f.is_inpatient IS NOT TRUE AND f.pid <> 0 ';
+    if($asal_pasien==3) // RI
+      $sqlwhere .= ' AND f.is_inpatient IS TRUE ';
+    if($asal_pasien==4) // OTC
+      $sqlwhere .= ' AND f.pid = 0 ';
+      
+    if ($item != '')
+    {
+      /*
+      $sqlwhere .= " AND LOWER((CASE WHEN LOWER(a.title) = 'retur' THEN a.description ELSE
+                        (CASE WHEN gl.kode_brg = 'OBT00000' THEN b.nama_barang ELSE br.nama_brg END)
+                      END)) LIKE '%".strtolower(trim($item))."%'";
+      */
+
+      $sqlwhere .= " AND LOWER(CASE WHEN LOWER(a.title) = 'retur' THEN a.description
+                      ELSE (CASE WHEN gl.kode_brg = 'OBT00000' THEN b.nama_barang ELSE br.nama_brg END)
+                      END) LIKE LOWER(TRIM('%$item%'))";
+    }
+ 
+    if($jenis_obat==2)
+      $sqlwheremain .= " AND b.is_askes IS TRUE ";
+    if($jenis_obat==3)
+      $sqlwheremain .= " AND b.is_askes IS NOT TRUE ";
+     /* 
+    if($generik==3)
+      $sqlwheremain .= " AND b.generik = '1' ";
+    if($generik==2)
+      $sqlwheremain .= " AND b.generik = '0' ";
     if($generik==4)
       $sqlwheremain .= " AND b.generik = '2' ";
-			
-		if($no_rm!='')
-			$sqlwhere .= " AND f.pid = ".$no_rm." ";
-			
-		if($nama_pasien!='')
-			$sqlwhere .= " AND (LOWER(coalesce(f.nama_bebas,'')||coalesce(j.name_real,'')) like '%".strtolower($nama_pasien)."%') ";
-			//$sqlwhere .= " AND (LOWER(f.nama_bebas) like '%".strtolower($nama_pasien)."%' OR LOWER(j.name_real) like '%".strtolower($nama_pasien)."%') ";
-		
+      */
+     if($generik != '') $sqlwheremain .= "AND b.generik = '".$generik."'";
+
+
+    if($no_rm!='')
+      $sqlwhere .= " AND f.pid = ".$no_rm." ";
+      
+    if($nama_pasien!='')
+      $sqlwhere .= " AND (LOWER(coalesce(f.nama_bebas,'')||coalesce(j.name_real,'')) like '%".strtolower($nama_pasien)."%') ";
+      //$sqlwhere .= " AND (LOWER(f.nama_bebas) like '%".strtolower($nama_pasien)."%' OR LOWER(j.name_real) like '%".strtolower($nama_pasien)."%') ";
+    
         if($kodeUser!='')
-			$sqlwhere .= " AND c.create_id = ".strtolower($kodeUser);
-			
-		if($no_reg!='')
-			$sqlwhere .= " AND f.no_reg = '".$no_reg."' ";
+      $sqlwhere .= " AND c.create_id = ".strtolower($kodeUser);
+      
+    if($no_reg!='')
+      $sqlwhere .= " AND f.no_reg = '".$no_reg."' ";
 
     if($jenis_pasien!='')
       $sqlwheremain .= " AND a.fgid_jp = '".$jenis_pasien."' ";
@@ -3945,8 +3971,16 @@ UNION SELECT 'Direktur RS', '4'";
         if($is_racikan==3)
           $sqlwheremain .= " AND a.kode_brg_x!='OBT00000' ";
 
-      $stgl = $mydate1.' '.$h.':'.$i;
-      $etgl = $mydate2.' '.$h2.':'.$i2;
+    if($tampil_jam=='true')
+    {
+      $stgl = $mydate1.' '.$h.':'.$i.':00';
+      $etgl = $mydate2.' '.$h2.':'.$i2.':59';
+    }
+    else
+    {
+      $stgl = $mydate1;
+      $etgl = $mydate2;
+    }
 
     if ($status_payment == 2)
       $sqlwhere .= " AND a.amount > 0";
@@ -3960,10 +3994,23 @@ UNION SELECT 'Direktur RS', '4'";
       if ($kodeKat == '')
         $sqlwheremain .= " AND b.kel_brg IN ('AKSESORIS OPTIK', 'FRAME OPTIK', 'KACAMATA BACA & APHAKIA')";
     } else {
-      $sqlgl .= " AND TO_CHAR(trans_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'";
-      $sqlwhere .= " AND TO_CHAR(a.input_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'";
+	    //$sqlgl .= " AND TO_CHAR(trans_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'";	
+       /*$sqlgl .= " 
+         AND date(trans_date) BETWEEN date('$stgl') AND date('$etgl')
+         AND trans_date BETWEEN '$stgl' AND '$etgl'";*/
+
+        if($tampil_jam=='true')
+        {
+            $sqlgl .= " AND trans_date BETWEEN '$stgl' AND '$etgl'";
+            $sqlwhere .= " AND a.input_date BETWEEN '$stgl' AND '$etgl'";
+        }
+        else
+        {
+            $sqlgl .= " AND DATE(trans_date) BETWEEN '$stgl' AND '$etgl'";
+            $sqlwhere .= " AND DATE(a.input_date) BETWEEN '$stgl' AND '$etgl'";            
+        }
     }
-	
+  
 
   
 
@@ -3979,89 +4026,142 @@ UNION SELECT 'Direktur RS', '4'";
 
 
 
-	if($jenis_laporan=='pasien' || $jenis_laporan == 'pasien_konsi'){
-			$sql = "SELECT {$fields_date} ,'-' as  nama_user, 
-						'-' as title, '-' as is_paket,
-						'-' as kode_brg,
-						'-' as nama_barang,
-						'-' as kode_satuan, 
-						count((CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE b.kode_brg END)) as banyak,
-						sum(a.amount) as amount, sum(a.potongan) as potongan, sum(a.discount) as discount
-						,f.no_reg,f.pid 
-						,(CASE WHEN f.pid = 0 THEN f.nama_bebas ELSE j.name_real END) as nama_pasien , 
-						'-' as no_resep,
-						'-' as nama_dokter, 
-						(CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen  ,
-						'-' as gudang
+  if($jenis_laporan=='pasien'){
+      $sql = "SELECT {$fields_date} ,'-' as  nama_user, 
+            '-' as title, '-' as is_paket,
+            '-' as kode_brg,
+            '-' as nama_barang,
+            '-' as kode_satuan, 
+            count((CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE b.kode_brg END)) as banyak,
+            sum(a.amount) as amount, sum(a.potongan) as potongan, sum(a.discount) as discount
+            ,f.no_reg,f.pid 
+            ,(CASE WHEN f.pid = 0 THEN f.nama_bebas ELSE j.name_real END) as nama_pasien , 
+            '-' as no_resep,
+            '-' as nama_dokter, 
+            (CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen  ,
+            '-' as gudang
             --,(CASE WHEN f.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
-						,(CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
+            ,(CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
 
-					FROM bill_patient_row a	
-						 LEFT JOIN transaksi_d b ON (a.bill_id = b.kode_trans_d )
-						 LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
-						 LEFT JOIN person d ON a.create_id = d.pid
-						 LEFT JOIN person e ON a.doctor_id = e.pid
-						 LEFT JOIN regpatient f ON a.regpid = f.regpid
+          FROM bill_patient_row a 
+             LEFT JOIN transaksi_d b ON (a.bill_id = b.kode_trans_d )
+             LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
+             LEFT JOIN person d ON a.create_id = d.pid
+             LEFT JOIN person e ON a.doctor_id = e.pid
+             LEFT JOIN regpatient f ON a.regpid = f.regpid
              --LEFT JOIN insurance_firm l ON (f.ifirm_id=l.ifirm_id)
-						 LEFT JOIN insurance_firm l ON (a.ifirm_id=l.ifirm_id)
-						 LEFT JOIN person j ON j.pid = f.pid
-						 LEFT JOIN vhotel_allbed k ON f.current_bed_nr = k.hbid
-						 LEFT JOIN department g ON f.current_dept_nr = g.did
-						 LEFT JOIN mst_otoritas_d h ON h.kode_otoritas_d = c.kode_gk
-						 LEFT JOIN (
-									SELECT kode_brg, kode_satuan, SUM(vol) as banyak, other_id, reff_code, gltid
-									FROM gl_transdetail
-									WHERE gttid = 55
-										  --AND (DATE(trans_date) BETWEEN '$mydate1' AND '$mydate2')
+             LEFT JOIN insurance_firm l ON (a.ifirm_id=l.ifirm_id)
+             LEFT JOIN person j ON j.pid = f.pid
+             LEFT JOIN vhotel_allbed k ON f.current_bed_nr = k.hbid
+             LEFT JOIN department g ON f.current_dept_nr = g.did
+             LEFT JOIN mst_otoritas_d h ON h.kode_otoritas_d = c.kode_gk
+             LEFT JOIN (
+                  SELECT kode_brg, kode_satuan, SUM(vol) as banyak, other_id, reff_code, gltid
+                  FROM gl_transdetail
+                  WHERE gttid = 55
+                      --AND (DATE(trans_date) BETWEEN '$mydate1' AND '$mydate2')
                       --AND TO_CHAR(trans_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'
-										  AND gttid_type = 1
-										  ".$sqlgl."
-									GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid
-									) i ON a.retur_bprid = i.other_id
-										-- biar ga duplikat di filter BILL_ID nya
-                        				 AND i.gltid = a.bill_id
-					WHERE a.bphid IN (16,29,30,40,43)
-						  --AND (DATE(a.input_date) BETWEEN '$mydate1' AND '$mydate2')
+                      AND gttid_type = 1
+                      ".$sqlgl."
+                  GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid
+                  ) i ON a.retur_bprid = i.other_id
+                    -- biar ga duplikat di filter BILL_ID nya
+                                 AND i.gltid = a.bill_id
+          WHERE a.bphid IN (16,29,30,40,43)
+              --AND (DATE(a.input_date) BETWEEN '$mydate1' AND '$mydate2')
               --AND TO_CHAR(a.input_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'
-						  ".$sqlwhere."
-					GROUP BY {$group_fields} f.no_reg,f.pid,ifirm_name
-						,f.nama_bebas,j.name_real
-						,f.is_inpatient,k.class_name,k.room_prefix,k.bed_prefix,g.name_formal
+              ".$sqlwhere."
+          GROUP BY {$group_fields} f.no_reg,f.pid,ifirm_name
+            ,f.nama_bebas,j.name_real
+            ,f.is_inpatient,k.class_name,k.room_prefix,k.bed_prefix,g.name_formal
             --,f.no_reg, (CASE WHEN f.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END)
-						,f.no_reg, (CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END)
-					ORDER BY f.no_reg,f.pid";
-		
-	}else{	
-		//*
+            ,f.no_reg, (CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END)
+          ORDER BY f.no_reg,f.pid";
+  }
+  elseif ($jenis_laporan == 'pasien_konsi')
+  {
+    $sql = "SELECT {$fields_date} ,'-' as  nama_user, 
+            '-' as title, '-' as is_paket,
+            '-' as kode_brg,
+            '-' as nama_barang,
+            '-' as kode_satuan, 
+            count((CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE b.kode_brg END)) as banyak,
+            sum(a.amount) as amount, sum(a.potongan) as potongan, sum(a.discount) as discount
+            ,f.no_reg,f.pid 
+            ,(CASE WHEN f.pid = 0 THEN f.nama_bebas ELSE j.name_real END) as nama_pasien , 
+            (CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END) as no_resep, 
+            '-' as nama_dokter, 
+            (CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen  ,
+            '-' as gudang
+            --,(CASE WHEN f.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
+            ,(CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
+
+          FROM bill_patient_row a 
+             LEFT JOIN transaksi_d b ON (a.bill_id = b.kode_trans_d )
+             LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
+             LEFT JOIN person d ON a.create_id = d.pid
+             LEFT JOIN person e ON a.doctor_id = e.pid
+             LEFT JOIN regpatient f ON a.regpid = f.regpid
+             --LEFT JOIN insurance_firm l ON (f.ifirm_id=l.ifirm_id)
+             LEFT JOIN insurance_firm l ON (a.ifirm_id=l.ifirm_id)
+             LEFT JOIN person j ON j.pid = f.pid
+             LEFT JOIN vhotel_allbed k ON f.current_bed_nr = k.hbid
+             LEFT JOIN department g ON f.current_dept_nr = g.did
+             LEFT JOIN mst_otoritas_d h ON h.kode_otoritas_d = c.kode_gk
+             LEFT JOIN (
+                  SELECT kode_brg, kode_satuan, SUM(vol) as banyak, other_id, reff_code, gltid
+                  FROM gl_transdetail
+                  WHERE gttid = 55
+                      --AND (DATE(trans_date) BETWEEN '$mydate1' AND '$mydate2')
+                      --AND TO_CHAR(trans_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'
+                      AND gttid_type = 1
+                      ".$sqlgl."
+                  GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid
+                  ) i ON a.retur_bprid = i.other_id
+                    -- biar ga duplikat di filter BILL_ID nya
+                                 AND i.gltid = a.bill_id
+          WHERE a.bphid IN (16,29,30,40,43)
+              --AND (DATE(a.input_date) BETWEEN '$mydate1' AND '$mydate2')
+              --AND TO_CHAR(a.input_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'
+              ".$sqlwhere."
+          GROUP BY {$group_fields} f.no_reg,f.pid,ifirm_name
+            ,f.nama_bebas,j.name_real
+            ,f.is_inpatient,k.class_name,k.room_prefix,k.bed_prefix,g.name_formal
+            --,f.no_reg, (CASE WHEN f.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END)
+            ,f.no_reg, (CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END)
+            ,(CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END)
+          ORDER BY f.no_reg,f.pid";
+  }else{  
+    //*
         $sql = "SELECT a.input_date,d.name_real as nama_user, 
-						a.title, a.is_paket,b.kode_trans_d,gl.subid,
-						
+            a.title, a.is_paket,b.kode_trans_d,gl.subid,
+            
                         (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE b.kode_brg END) as kode_brg_x, --untuk kode_brg head racikan
                         (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_brg ELSE 
-                          	(CASE WHEN b.kode_brg='OBT00000' THEN gl.kode_brg ELSE b.kode_brg END)
-                        	END) as kode_brg , 
+                            (CASE WHEN b.kode_brg='OBT00000' THEN gl.kode_brg ELSE b.kode_brg END)
+                          END) as kode_brg , 
                         (CASE WHEN LOWER(a.title) = 'retur' THEN a.description ELSE 
-                          	(CASE WHEN gl.kode_brg='OBT00000' THEN b.nama_barang  ELSE br.nama_brg END)
-                        	END) as nama_barang,
+                            (CASE WHEN gl.kode_brg='OBT00000' THEN b.nama_barang  ELSE br.nama_brg END)
+                          END) as nama_barang,
                         (CASE WHEN LOWER(a.title) = 'retur' THEN i.kode_satuan ELSE 
                             (CASE WHEN gl.subid IS NOT NULL THEN gl.kode_satuan ELSE b.kode_satuan END)
-                          	END) as kode_satuan,
+                            END) as kode_satuan,
                         (CASE WHEN gl.subid IS NOT NULL THEN ABS( gl.vol ) ELSE a.numcount END)  as banyak,
-                        (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.amount END)  as amount,
+                        (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE (CASE WHEN a.is_paket is true THEN a.real_amount ELSE a.amount END) END)  as amount,
                         (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.potongan END)  as potongan,
                         (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.discount END)  as discount,
                          
-						f.no_reg,f.pid, 
-						(CASE WHEN f.pid = 0 THEN f.nama_bebas ELSE j.name_real END) as nama_pasien, 
-						(CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END) as no_resep, 
-						e.name_real as nama_dokter, 
-						(CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen, 
-						(CASE WHEN LOWER(a.title) = 'retur' THEN 'APOTIK' ELSE h.otoritas_d END) as gudang
-            --,(CASE WHEN f.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
-						,(CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
-            , c.fgid_jp 
-				FROM bill_patient_row a	
-					 LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d 
+            f.no_reg,f.pid, 
+            (CASE WHEN f.pid = 0 THEN f.nama_bebas ELSE j.name_real END) as nama_pasien, 
+            (CASE WHEN LOWER(a.title) = 'retur' THEN i.reff_code ELSE c.no_resep END) as no_resep, 
+            e.name_real as nama_dokter, 
+            (CASE WHEN f.is_inpatient IS TRUE THEN k.class_name||' :'||k.room_prefix||'['||k.bed_prefix||']' ELSE g.name_formal END) as departemen, 
+            (CASE WHEN LOWER(a.title) = 'retur' THEN 'APOTIK' ELSE h.otoritas_d END) as gudang
+            ,(CASE WHEN f.ifirm_id IS NOT NULL THEN l.ifirm_name ELSE 'UMUM' END) ifirm_name
+           -- ,(CASE WHEN a.ifirm_id IS NOT NULL THEN ifirm_name ELSE 'UMUM' END) ifirm_name
+            , c.fgid_jp, a.regpid,extra_penjamin.penjamin_tambahan 
+        FROM bill_patient_row a 
+           LEFT JOIN transaksi_d b ON a.bill_id = b.kode_trans_d 
                      -- start join racikan : untuk menampilkan detail obat racikan
                      LEFT JOIN (
                         SELECT g.gttid_type,g.subid,g.kode_brg,g.kode_satuan, sum(g.vol) as vol
@@ -4071,87 +4171,97 @@ UNION SELECT 'Direktur RS', '4'";
                            g.kode_gk IS NOT NULL AND 
                            g.vol IS NOT NULL AND 
                            g.reff_date IS NOT NULL AND 
-                           g.kode_satuan IS NOT NULL
+			   g.kode_satuan IS NOT NULL
+			   ".$sqlgl."
                         GROUP BY g.gttid_type,g.subid,g.kode_brg,g.kode_satuan
                        ) gl ON (gl.gttid_type=b.kode_trans_d)
                      LEFT JOIN mst_barang br ON (br.kode_brg=gl.kode_brg)
                      -- end join racikan
-					 LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
-					 LEFT JOIN person d ON a.create_id = d.pid
-					 LEFT JOIN person e ON a.doctor_id = e.pid
-					 LEFT JOIN regpatient f ON a.regpid = f.regpid
-           --LEFT JOIN insurance_firm l ON (f.ifirm_id=l.ifirm_id)
-					 LEFT JOIN insurance_firm l ON (a.ifirm_id=l.ifirm_id)
-					 LEFT JOIN person j ON j.pid = f.pid
-					 LEFT JOIN vhotel_allbed k ON f.current_bed_nr = k.hbid
-					 LEFT JOIN department g ON f.current_dept_nr = g.did
-					 LEFT JOIN mst_otoritas_d h ON h.kode_otoritas_d = c.kode_gk
-					 LEFT JOIN (
-					 			SELECT kode_brg, kode_satuan, SUM(vol) as banyak, other_id, reff_code,gltid
-					 			FROM gl_transdetail
-								WHERE gttid = 55
-									  --AND (DATE(trans_date) BETWEEN '$mydate1' AND '$mydate2')
+           LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
+           LEFT JOIN person d ON a.create_id = d.pid
+           LEFT JOIN person e ON a.doctor_id = e.pid
+           LEFT JOIN regpatient f ON a.regpid = f.regpid
+           LEFT JOIN insurance_firm l ON (f.ifirm_id=l.ifirm_id)
+          -- LEFT JOIN insurance_firm l ON (a.ifirm_id=l.ifirm_id)
+           LEFT JOIN person j ON j.pid = f.pid
+           LEFT JOIN vhotel_allbed k ON f.current_bed_nr = k.hbid
+           LEFT JOIN department g ON f.current_dept_nr = g.did
+           LEFT JOIN mst_otoritas_d h ON h.kode_otoritas_d = c.kode_gk
+           LEFT JOIN (
+                SELECT kode_brg, kode_satuan, SUM(vol) as banyak, other_id, reff_code,gltid
+                FROM gl_transdetail
+                WHERE gttid = 55
+                    --AND (DATE(trans_date) BETWEEN '$mydate1' AND '$mydate2')
                     --AND TO_CHAR(trans_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'
-									  AND gttid_type = 1
-									  ".$sqlgl."
-								GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid
-								) i ON a.retur_bprid = i.other_id
-										-- biar ga duplikat di filter BILL_ID nya
-                        				 AND i.gltid = a.bill_id
+                    AND gttid_type = 1
+                    ".$sqlgl."
+                GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid
+                ) i ON a.retur_bprid = i.other_id
+                    -- biar ga duplikat di filter BILL_ID nya
+                                 AND i.gltid = a.bill_id
+        LEFT JOIN (
+  						SELECT 
+    					b.regpid,
+    					string_agg(DISTINCT f.ifirm_name, ',') AS penjamin_tambahan
+  						FROM regpatient b
+  						LEFT JOIN regpatient_insurance e ON (b.regpid = e.regpid AND e.ifirm_id <> b.ifirm_id)
+  						LEFT JOIN insurance_firm f ON (e.ifirm_id = f.ifirm_id)
+  						GROUP BY b.regpid
+						) extra_penjamin ON a.regpid = extra_penjamin.regpid
 				WHERE a.bphid IN (16,29,30,40,43)
-					  --AND (DATE(a.input_date) BETWEEN '$mydate1' AND '$mydate2')
+            --AND (DATE(a.input_date) BETWEEN '$mydate1' AND '$mydate2')
             --AND TO_CHAR(a.input_date, 'YYYY-MM-DD HH24:MI') BETWEEN '$stgl' AND '$etgl'
-					  ".$sqlwhere." ";
+            ".$sqlwhere." ";
                       //*/
                       
         
-	}	
-		//echo '<pre>'.$sql.'</pre>';
-		
-		if($is_rekap==1) // DETAIL
-		{	
-			if($jenis_laporan=='pasien' || $jenis_laporan == 'pasien_konsi'){
-				$sql = "SELECT a.input_date,a.nama_user, a.title, a.is_paket, a.kode_brg, a.nama_barang,
-							a.kode_satuan, a.banyak, a.amount, a.potongan, a.discount, a.ifirm_name,
-							a.no_reg,a.pid, a.nama_pasien, a.no_resep, a.nama_dokter, a.departemen, a.gudang 
-							--COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
-							--COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp
-							".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")."
-					FROM (".$sql.") a
-						  
-					ORDER BY a.no_reg,a.pid";
-			}else{
-				$sql = "SELECT a.subid,a.input_date,a.nama_user, a.title, a.is_paket, a.kode_brg,a.kode_brg_x, a.nama_barang,
-							a.kode_satuan, a.banyak, a.amount, a.potongan, a.discount, a.ifirm_name,
-							a.no_reg,a.pid, a.nama_pasien, a.no_resep, a.nama_dokter, a.departemen, a.gudang, 
-							COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
-							--COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp
-							".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")." 
-              ,a.fgid_jp
-					FROM (".$sql.") a,
-						 mst_barang b
-						 ".(($kodeSupp!='') ? "LEFT JOIN obatsupplier c ON b.kode_brg = c.kode_brg" : "")."
-						 LEFT JOIN mst_pabrik d ON b.kode_pabrik = d.kode_pabrik
-						 ".(($kodeSupp!='') ? "LEFT JOIN mst_supplier e ON c.kode_supp = e.kode_supp" : "")."
-					WHERE a.kode_brg = b.kode_brg
-						  ".$sqlwheremain." 
-					ORDER BY ".$sqlorderby_main." DESC ";
-			}
-		}
-		elseif($is_rekap==2) // REKAP
-		{
+  } 
+    //echo '<pre>'.$sql.'</pre>';exit;
+    
+    if($is_rekap==1) // DETAIL
+    { 
+      if($jenis_laporan=='pasien' || $jenis_laporan == 'pasien_konsi'){
+        $sql = "SELECT a.input_date,a.nama_user, a.title, a.is_paket, a.kode_brg, a.nama_barang,
+              a.kode_satuan, a.banyak, a.amount, a.potongan, a.discount, a.ifirm_name,
+              a.no_reg,a.pid, a.nama_pasien, a.no_resep, a.nama_dokter, a.departemen, a.gudang 
+              --COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
+              --COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp
+              ".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")."
+          FROM (".$sql.") a
+              
+          ORDER BY a.no_reg,a.pid";
+      }else{
+        $sql = "SELECT a.subid,a.input_date,a.nama_user, a.title, a.is_paket, a.kode_brg,a.kode_brg_x, a.nama_barang,
+              a.kode_satuan, a.banyak, a.amount, a.potongan, a.discount, a.ifirm_name,
+              a.no_reg,a.pid, a.nama_pasien, a.no_resep, a.nama_dokter, a.departemen, a.gudang, 
+              COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
+              --COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp
+              ".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")." 
+              ,a.fgid_jp, a.penjamin_tambahan
+          FROM (".$sql.") a,
+             mst_barang b
+             ".(($kodeSupp!='') ? "LEFT JOIN obatsupplier c ON b.kode_brg = c.kode_brg" : "")."
+             LEFT JOIN mst_pabrik d ON b.kode_pabrik = d.kode_pabrik
+             ".(($kodeSupp!='') ? "LEFT JOIN mst_supplier e ON c.kode_supp = e.kode_supp" : "")."
+          WHERE a.kode_brg = b.kode_brg
+              ".$sqlwheremain." 
+          ORDER BY ".$sqlorderby_main." DESC ";
+      }
+    }
+    elseif($is_rekap==2) // REKAP
+    {
 
-			if($jenis_laporan=='pasien' || $jenis_laporan == 'pasien_konsi'){
-				$sql = "SELECT a.input_date,a.nama_user, a.title, a.is_paket, a.kode_brg, a.nama_barang,
-							a.kode_satuan, a.banyak, a.amount, a.potongan, a.discount,  a.ifirm_name,
-							a.no_reg,a.pid, a.nama_pasien, a.no_resep, a.nama_dokter, a.departemen, a.gudang 
-							--COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
-							--COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp
-							".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")."
-					FROM (".$sql.") a
-						  
-					ORDER BY a.no_reg,a.pid";
-			}else{
+      if($jenis_laporan=='pasien' || $jenis_laporan == 'pasien_konsi'){
+        $sql = "SELECT a.input_date,a.nama_user, a.title, a.is_paket, a.kode_brg, a.nama_barang,
+              a.kode_satuan, a.banyak, a.amount, a.potongan, a.discount,  a.ifirm_name,
+              a.no_reg,a.pid, a.nama_pasien, a.no_resep, a.nama_dokter, a.departemen, a.gudang 
+              --COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
+              --COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp
+              ".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")."
+          FROM (".$sql.") a
+              
+          ORDER BY a.no_reg,a.pid";
+      }else{
             
                 //B : cv munculkan nama dokter
                 $field_dokter = "'-' as nama_dokter, ";
@@ -4163,80 +4273,80 @@ UNION SELECT 'Direktur RS', '4'";
                     $field_dokter = "a.nama_dokter, ";
                 //E : cv munculkan nama dokter
                 
-				$sql = "SELECT  '-' as input_date,'-' as nama_user, '-' as title, '-' as is_paket, a.kode_brg,a.kode_brg_x, a.nama_barang,
-							a.kode_satuan, SUM(a.banyak) as banyak, SUM(a.amount) as amount, SUM(a.potongan) as potongan, SUM(a.discount) as discount, 
-							'-' as no_reg, NULL as pid, '-' as nama_pasien, '-' as no_resep, '-' as ifirm_name,
+        $sql = "SELECT  '-' as input_date,'-' as nama_user, '-' as title, '-' as is_paket, a.kode_brg,a.kode_brg_x, a.nama_barang,
+              a.kode_satuan, SUM(a.banyak) as banyak, SUM(a.amount) as amount, SUM(a.potongan) as potongan, SUM(a.discount) as discount, 
+              '-' as no_reg, NULL as pid, '-' as nama_pasien, '-' as no_resep, '-' as ifirm_name,
                             ".$field_dokter."
                             '-' as departemen, '-' as gudang, 
-							COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
-							".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")." 
+              COALESCE(d.nama_pabrik,'BELUM DISETING') as nama_pabrik
+              ".(($kodeSupp!='') ? ", COALESCE(e.nama_supp,'BELUM DISETING') as nama_supp" : "")." 
               --,a.fgid_jp
-					FROM (".$sql.") a,
-						 mst_barang b
-						 ".(($kodeSupp!='') ? "LEFT JOIN obatsupplier c ON b.kode_brg = c.kode_brg" : "")."
-						 LEFT JOIN mst_pabrik d ON b.kode_pabrik = d.kode_pabrik
-						 ".(($kodeSupp!='') ? "LEFT JOIN mst_supplier e ON c.kode_supp = e.kode_supp" : "")."
-					WHERE a.kode_brg = b.kode_brg
-						  ".$sqlwheremain."
-					GROUP BY a.kode_brg, a.nama_barang, a.kode_satuan,
-							d.nama_pabrik ,a.kode_brg_x --,a.no_resep,a.fgid_jp
-							".(($kodeSupp!='') ? ', e.nama_supp' : '')." 
-							".(($jenis_laporan == 'dokter') ? ', a.nama_dokter' : '')."
+          FROM (".$sql.") a,
+             mst_barang b
+             ".(($kodeSupp!='') ? "LEFT JOIN obatsupplier c ON b.kode_brg = c.kode_brg" : "")."
+             LEFT JOIN mst_pabrik d ON b.kode_pabrik = d.kode_pabrik
+             ".(($kodeSupp!='') ? "LEFT JOIN mst_supplier e ON c.kode_supp = e.kode_supp" : "")."
+          WHERE a.kode_brg = b.kode_brg
+              ".$sqlwheremain."
+          GROUP BY a.kode_brg, a.nama_barang, a.kode_satuan,
+              d.nama_pabrik ,a.kode_brg_x --,a.no_resep,a.fgid_jp
+              ".(($kodeSupp!='') ? ', e.nama_supp' : '')." 
+              ".(($jenis_laporan == 'dokter') ? ', a.nama_dokter' : '')."
                             ".(($jenis_laporan == 'dokter_pabrik') ? ', a.nama_dokter' : '')."
-					ORDER BY ".$sqlorderby_main." a.nama_barang --a.no_resep,a.nama_barang ";
-			}
-		}
-		
-		//if($_SESSION['userdata']->pid==1) echo '<pre>'.$sql.'</pre>'; 
-		
-		$rs = $base->dbquery($sql);
-		
-		if ($rs->EOF) 
-		{
-			$tpl->assign(array(
-                   'list'	=>'',
-                   'VTOTAL'	=> 0,
-                   'VTOTAL_ITEM'	=> 0,
-			));
-  		}
-		
-		$total = 0;
-		$total_item = 0;
-		
-		$last_pabrik = '';
-		$last_supp 	 = '';
-		$resep = "";
+          ORDER BY ".$sqlorderby_main." a.nama_barang --a.no_resep,a.nama_barang ";
+      }
+    }
+    
+    // if($_SESSION['userdata']->pid==1) echo '<pre>'.$sql.'</pre>'; exit;
+    
+    $rs = $base->dbquery($sql);
+    
+    if ($rs->EOF) 
+    {
+      $tpl->assign(array(
+                   'list' =>'',
+                   'VTOTAL' => 0,
+                   'VTOTAL_ITEM'  => 0,
+      ));
+      }
+    
+    $total = 0;
+    $total_item = 0;
+    
+    $last_pabrik = '';
+    $last_supp   = '';
+    $resep = "";
         while(!$rs->EOF)
-		{					
-			
-			if($jenis_laporan == 'pabrik')
-			{
-				if($last_pabrik == '' || $last_pabrik != $rs->fields['nama_pabrik'])
-					$subheader = '<tr><td colspan="16"><strong>'.strtoupper($rs->fields['nama_pabrik']).'</strong></td></tr>';
-				else
-					$subheader = '';
-			}
-			/*elseif($jenis_laporan == 'suplier')
-			{
-				 if($last_supp == '' || $last_supp != $rs->fields['nama_supp'])
-					$subheader = '<tr><td colspan="13"><strong>'.strtoupper($rs->fields['nama_supp']).'</strong></td></tr>';
-				else 
-					$subheader = '';
-				$subheader = '';
-			}*/
-			elseif($jenis_laporan == 'dokter')
-			{
-				if($last_dokter == '' || $last_dokter != $rs->fields['nama_dokter'])
-					$subheader = '<tr><td colspan="16"><strong>'.strtoupper($rs->fields['nama_dokter']).'</strong></td></tr>';
-				else
-					$subheader = '';
-			}
-			else
-				$subheader = '';
-				
-			$nama_barang = $rs->fields['nama_barang'];
-			if($rs->fields['title']=='Retur') $nama_barang .= ' [Retur]';
-			if($rs->fields['is_paket']=='t') $nama_barang .= ' [Paket]';
+    {         
+      
+      if($jenis_laporan == 'pabrik')
+      {
+        if($last_pabrik == '' || $last_pabrik != $rs->fields['nama_pabrik'])
+          $subheader = '<tr><td colspan="16"><strong>'.strtoupper($rs->fields['nama_pabrik']).'</strong></td></tr>';
+        else
+          $subheader = '';
+      }
+      /*elseif($jenis_laporan == 'suplier')
+      {
+         if($last_supp == '' || $last_supp != $rs->fields['nama_supp'])
+          $subheader = '<tr><td colspan="13"><strong>'.strtoupper($rs->fields['nama_supp']).'</strong></td></tr>';
+        else 
+          $subheader = '';
+        $subheader = '';
+      }*/
+      elseif($jenis_laporan == 'dokter')
+      {
+        if($last_dokter == '' || $last_dokter != $rs->fields['nama_dokter'])
+          $subheader = '<tr><td colspan="16"><strong>'.strtoupper($rs->fields['nama_dokter']).'</strong></td></tr>';
+        else
+          $subheader = '';
+      }
+      else
+        $subheader = '';
+        
+      $nama_barang = $rs->fields['nama_barang'];
+      if($rs->fields['title']=='Retur') $nama_barang .= ' [Retur]';
+      if($rs->fields['is_paket']=='t')$nama_barang .= ' [Paket]';	     
             
             //B : untuk racikan
             if ($this->get_var('xls')=='t'){
@@ -4286,68 +4396,78 @@ UNION SELECT 'Direktur RS', '4'";
                 $user  = $rs->fields['nama_user'];            
             }
             //E : untuk racikan
-			
+      
       /**luki: ngga kepake ??
 
-			$supp = $base->dbgetone("SELECT array(SELECT y.nama_supp 
-												 FROM obatsupplier x, mst_supplier y 
-												 WHERE x.kode_supp = y.kode_supp AND x.kode_brg = '".$rs->fields['kode_brg']."')");
-			$supp = str_replace("\"","",$supp);
-			$supp = str_replace("{","- ",$supp);
-			$supp = str_replace("}","",$supp);
-			$supp = str_replace(",","<br> - ",$supp);
+      $supp = $base->dbgetone("SELECT array(SELECT y.nama_supp 
+                         FROM obatsupplier x, mst_supplier y 
+                         WHERE x.kode_supp = y.kode_supp AND x.kode_brg = '".$rs->fields['kode_brg']."')");
+      $supp = str_replace("\"","",$supp);
+      $supp = str_replace("{","- ",$supp);
+      $supp = str_replace("}","",$supp);
+      $supp = str_replace(",","<br> - ",$supp);
       */
-			
-			$tpl->AssignDynamic('list', array(
-				'SUBHEADER'			=> $subheader,
-				'VNO'        => ++$noo,
-				'VTGL'				=> $tgl,//$rs->fields['input_date']=='-')? '-' : date('d-m-Y',strtotime($rs->fields['input_date'])),
-				'VDEPARTEMENT'		=> $dept,//$rs->fields['departemen'],
-				'VRUANG'			=> $ruang,//$rs->fields['gudang'],
-				'VUSER'				=> $user,//$rs->fields['nama_user'],
-				'VNAMA_ITEM'		=> $nama_barang,//$nama_barang,
+      
+      $tpl->AssignDynamic('list', array(
+        'SUBHEADER'     => $subheader,
+        'VNO'        => ++$noo,
+        'VTGL'        => $tgl,//$rs->fields['input_date']=='-')? '-' : date('d-m-Y',strtotime($rs->fields['input_date'])),
+        'VDEPARTEMENT'    => $dept,//$rs->fields['departemen'],
+        'VRUANG'      => $ruang,//$rs->fields['gudang'],
+        'VUSER'       => $user,//$rs->fields['nama_user'],
+        'VNAMA_ITEM'    => $nama_barang,//$nama_barang,
                 'VKODE_ITEM'        => $rs->fields['kode_brg'],
-				'VSATUAN'			=> $rs->fields['kode_satuan'],
-				'VJML'				=> round($rs->fields['banyak'],0),
-				'VSUBTOTAL'			=> ($is_excel == '1') ? number_format($rs->fields['amount'] + $rs->fields['potongan'],2,',','') : $this->format_money($base,$rs->fields['amount'] + $rs->fields['potongan']),
-				'VNOREG'			=> $rs->fields['no_reg'],
-				'VPENJAMIN'			=> $rs->fields['ifirm_name'],
-				'VNORM'				=> ($rs->fields['pid'] == '')? '-' : $this->get_medical_record_id($rs->fields['pid']),
-				'VNAMA_PASIEN'		=> ($jenis_laporan == 'pasien_konsi' ) ? "<font onclick='show_detail(\"{$rs->fields['no_reg']}\");' style='cursor:pointer;font-weight:bold'>".$rs->fields['nama_pasien']."</font>":$rs->fields['nama_pasien'],
-				'VNAMA_DOK'			=> $rs->fields['nama_dokter'],
-				'VNO_RESEP'			=> $rs->fields['no_resep'],
-				'VSUPPLIER'			=> $supp,
+        'VSATUAN'     => $rs->fields['kode_satuan'],
+        'VJML'        => round($rs->fields['banyak'],2),
+        'VSUBTOTAL'     => $this->format_money($base,$rs->fields['amount'] + $rs->fields['potongan']),
+        'VNOREG'      => $rs->fields['no_reg'],
+        'VPENJAMIN'     => $rs->fields['ifirm_name'],
+				'VPENJAMIN_TAMBAHAN'     => $rs->fields['penjamin_tambahan'],
+        'VNORM'       => ($rs->fields['pid'] == '')? '-' : $this->get_medical_record_id($rs->fields['pid']),
+        'VNAMA_PASIEN'    => ($jenis_laporan == 'pasien_konsi' ) ? "<font onclick='show_detail(\"{$rs->fields['no_reg']}\", \"{$rs->fields['no_resep']}\");' style='cursor:pointer;font-weight:bold'>".$rs->fields['nama_pasien']."</font>":$rs->fields['nama_pasien'],
+        'VNAMA_DOK'     => $rs->fields['nama_dokter'],
+        'VNO_RESEP'     => $rs->fields['no_resep'],
+        'VSUPPLIER'     => $supp,
                 'VPABRIK'           => $rs->fields['nama_pabrik'],//icep 04082014
-                'VIEWPASIENKONSI2'=> $jenis_laporan == 'pasien_konsi' ? 'style="display:none"' : '',
-			));
-			$tpl->parseConcatDynamic('list');
+		'VIEWPASIENKONSI2'=> $jenis_laporan == 'pasien_konsi' ? 'style="display:none"' : '',
+		'BG_PAKET'	=> $rs->fields['is_paket']=='t'? '#fdc7c7' :'',
+      ));
+      $tpl->parseConcatDynamic('list');
             if($resep!=$rs->fields['no_resep']) $tores += 1;
             $resep = $rs->fields['no_resep'];
             $totem += 1;
             
-			$total += $rs->fields['amount'] + $rs->fields['potongan'];
-			$total_item += round($rs->fields['banyak'],0);
-			
-			$last_pabrik = $rs->fields['nama_pabrik'];
-			$last_supp 	 = $rs->fields['nama_supp'];
-			$last_dokter = $rs->fields['nama_dokter'];
-			
-			$rs->moveNext();
-		}
-		if($_SESSION['userdata']->pid==1)
+      $total += $rs->fields['amount'] + $rs->fields['potongan'];
+      $total_item += round($rs->fields['banyak'],0);
+      
+      $last_pabrik = $rs->fields['nama_pabrik'];
+      $last_supp   = $rs->fields['nama_supp'];
+      $last_dokter = $rs->fields['nama_dokter'];
+      
+      $rs->moveNext();
+    }
+    if($_SESSION['userdata']->pid==1)
         {
             //var_dump($tores, $totem);
         }
         
-		$tpl->assign(array(
-			'VTOTAL'		=> ($is_excel == '1') ? number_format($total,2,',','') : $this->format_money($base,$total),
-			'VTOTAL_ITEM'		=> ($is_excel == '1') ? number_format($total_item,2,',','') : $this->format_money($base,$total_item),
+    $tpl->assign(array(
+      'VTOTAL'    => $this->format_money($base,$total),
+      'VTOTAL_ITEM'   => $this->format_money($base,$total_item),
             'VTORES'    => $tores,
             'VTOTEM'    => $totem,
-		));
-		
+    ));
+
+		//B: use_db_mirror
+		if($use_db_mirror == 't') {
+      $base->db->Execute("set statement_timeout={$base->kcfg['statement_timeout']}");
+			$base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+			$base->db = $db; // kembalikan variabel $base->db ke state awal
+		}
+		//E: use_db_mirror
+    
         $this->tpl = $tpl;  
-	}/*}}}*/
+  }/*}}}*/
 
 
 function sub_laporan_penjualan_barang_per_rak($base)/*{{{*/
