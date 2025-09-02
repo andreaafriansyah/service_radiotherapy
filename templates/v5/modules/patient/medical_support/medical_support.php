@@ -1157,7 +1157,7 @@
         $list_test .= "</ul>"; #edit cv pake ul li biar rapih
 
         $data[] = array(
-          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish,
+          $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|local|html',
           '',
           date('F d, Y',strtotime($rs->fields['order_date'])),
           date('F d, Y',strtotime($rs->fields['sampling_date'])),
