@@ -1579,7 +1579,7 @@ class radiologi extends modules
 	function sub_radiologi_order_cancel($base)/*{{{*/
 	{
 		
-	// if($_SESSION['userdata']->pid==1) $base->db->debug=true;
+// if($_SESSION['userdata']->pid==1) $base->db->debug=true;
 		
     	$act_ref = $this->get_var('act_ref');
     	$regpid=@intval($this->get_var('regpid'));
@@ -11747,10 +11747,10 @@ class radiologi extends modules
     , hitung_durasi_tera((CASE WHEN a.is_valid = 't' THEN a.confirmation_time ELSE NULL END), a.tgl_selesai, 'id') AS selisih
     , hitung_durasi_tera(a.tgl_konfirm, a.tgl_selesai, 'id') AS selisih_kedatangan, c.ifirm_name
 	, (CASE WHEN e.pdf_location_final IS NOT NULL OR e.pdf_location_original IS NOT NULL THEN e.latest_upload_time ELSE NULL END) AS esign_time
-	, (CASE WHEN a.status = 't' AND e.pdf_location_final IS NOT NULL
+	, (CASE WHEN a.status = 't' 
     	 	THEN hitung_durasi_tera(a.tgl_konfirm, e.latest_upload_time, 'id') 
         ELSE NULL END) AS selisih_esign_kedatangan
-	, (CASE WHEN a.is_valid = 't' AND e.pdf_location_final IS NOT NULL
+	, (CASE WHEN a.is_valid = 't' 
     	 	THEN hitung_durasi_tera(a.confirmation_time, e.latest_upload_time, 'id') 
         ELSE NULL END) AS selisih_esign_order
 	, a.waktu_selesai_pacs AS waktu_selesai_pacs, hitung_durasi_tera(a.tgl_konfirm, a.waktu_selesai_pacs, 'id') as selisih_pacs_selesai
@@ -11861,10 +11861,10 @@ class radiologi extends modules
 				'VTIPE_PENJAMIN' => $rs->fields['penjamin'],
 				'VPENJAMIN' => $rs->fields['ifirm_name'],
 				'VESIGN_TIME' => $rs->fields['esign_time'] ? date('d-m-Y H:i:s', strtotime($rs->fields['esign_time'])) : ' - ',
-				'VSELISIH_ESIGN_KEDATANGAN' => $rs->fields['selisih_esign_kedatangan'] ?: '-',
-				'VSELISIH_ESIGN_ORDER' => $rs->fields['selisih_esign_order'] ?: '-',
-				'VWAKTU_SELESAI_PACS' => $waktu_selesai_pacs ? date('d-m-Y H:i:s', strtotime($rs->fields['waktu_selesai_pacs'])) : ' - ',
-				'VSELISIH_PACS_KEDATANGAN' => $rs->fields['selisih_pacs_kedatangan'] ?: '-',
+				'VSELISIH_ESIGN_KEDATANGAN' => $rs->fields['selisih_esign_kedatangan'] ?$rs->fields['selisih_esign_kedatangan'] : '-',
+				'VSELISIH_ESIGN_ORDER' => $rs->fields['selisih_esign_order'] ?$rs->fields['selisih_esign_order'] : '-',
+				'VWAKTU_SELESAI_PACS' =>  $rs->fields['waktu_selesai_pacs']? date('d-m-Y H:i:s', strtotime($rs->fields['waktu_selesai_pacs'])) : ' - ',
+				'VSELISIH_PACS_KEDATANGAN' => $rs->fields['selisih_pacs_selesai'] ?: '-',
 			));
 			$tpl->parseConcatDynamic('row');
 			$no++;
