@@ -2524,20 +2524,57 @@ class Report_rl_63 extends Modules
 
     $dp = new dateparse;
 
-    $sql_where = '';
-    if ($month) $sql_where .= " AND EXTRACT(MONTH FROM aa.tgl_tindakan) = $month ";
-    if ($year) $sql_where .= " AND EXTRACT(YEAR FROM aa.tgl_tindakan) = $year ";
+    $sql_where_tdk = '';
+    $sql_where_lab = '';
+    $sql_where_rad = '';
+    if ($month) {
+      $sql_where_tdk .= " AND EXTRACT(MONTH FROM aa.tgl_tindakan) = $month ";
+      $sql_where_lab .= " AND EXTRACT(MONTH FROM bb.order_date) = $month ";
+      $sql_where_rad .= " AND EXTRACT(MONTH FROM bb.tgl_order) = $month ";
+    }
+    if ($year) {
+      $sql_where_tdk .= " AND EXTRACT(YEAR FROM aa.tgl_tindakan) = $year ";
+      $sql_where_lab .= " AND EXTRACT(YEAR FROM bb.order_date) = $year ";
+      $sql_where_rad .= " AND EXTRACT(YEAR FROM bb.tgl_order) = $year ";
+    }
     $sql = "SELECT a.rdmid, a.data_name, a.parent_id, a.is_header, a.data_order, COUNT(c.ptlsid) AS count_data
             FROM rl_data_mapping a
             LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
             LEFT JOIN (
-              SELECT cc.ptlsid, dd.tdkname
+              SELECT bb.ptlsid, cc.tdkname
               FROM patient_tindakan aa
-              JOIN regpatient bb ON (bb.regpid = aa.regpid)
-              JOIN poly_tdk_list_sub cc ON (cc.ptiid = aa.ptiid)
-              JOIN poly_tdk_list dd ON (cc.ptiid = dd.ptiid)
+              JOIN poly_tdk_list_sub bb ON (bb.ptiid = aa.ptiid)
+              JOIN poly_tdk_list cc ON (bb.ptiid = cc.ptiid)
               WHERE 1=1
-              {$sql_where}
+              {$sql_where_tdk}
+              UNION ALL
+              SELECT bb.ptlsid, cc.tdkname
+              FROM rehab_medik_tindakan_list aa
+              JOIN poly_tdk_list_sub bb ON (bb.ptiid = aa.ptiid)
+              JOIN poly_tdk_list cc ON (bb.ptiid = cc.ptiid)
+              WHERE 1=1
+              {$sql_where_tdk}
+              UNION ALL
+              SELECT bb.ptlsid, cc.tdkname
+              FROM hemodialisa_tindakan_list aa
+              JOIN poly_tdk_list_sub bb ON (bb.ptiid = aa.ptiid)
+              JOIN poly_tdk_list cc ON (bb.ptiid = cc.ptiid)
+              WHERE 1=1
+              {$sql_where_tdk}
+              UNION ALL
+              SELECT aa.lpid, cc.lpname
+              FROM laboratory_order_chem_detail aa
+              JOIN laboratory_order_chem bb ON (aa.locid = bb.locid)
+              JOIN laboratory_param cc ON (cc.lpid = aa.lpid)
+              WHERE 1=1
+              {$sql_where_lab}
+              UNION ALL
+              SELECT aa.rsid, cc.jenis_periksa
+              FROM radiologi_order aa
+              JOIN radiologi_order_mst bb ON (aa.romid = bb.romid)
+              JOIN radiologi_setup cc ON (cc.rsid = aa.rsid)
+              WHERE 1=1
+              {$sql_where_rad}
             ) AS c ON (b.base_id = c.ptlsid)
             WHERE a.rtmid = 5
             GROUP BY a.rdmid
