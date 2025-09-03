@@ -1455,17 +1455,23 @@ class Report_rl_63 extends Modules
   
           $bgHitam = '';
           $bgHitamRujuk = '';
+          $boldTeks = '';
           if ($kegiatan['data_name'] == 'Pemberian Buku KIA pada Ibu Hamil' || $kegiatan['data_name'] == 'Ibu Nifas mendapat vitamin A') {
               $bgHitam = 'black-cell';
           }
   
           if ($kegiatan['data_name'] == 'Pemberian Buku KIA pada Ibu Hamil') {
               $bgHitamRujuk = 'black-cell';
+              $boldTeks = 'font-weight: bold;';
+          }
+
+          if($kegiatan['data_name'] == 'Pelayanan Antenatal'){
+              $boldTeks = 'font-weight: bold;';
           }
   
           $data .= "<tr>
                       <td align='center'>{$no}</td>
-                      <td>{$kegiatan['data_name']}</td>
+                      <td style='{$boldTeks}'>{$kegiatan['data_name']}</td>
                       <td align='center'>{$jml_rs}</td>
                       <td align='center'>{$jml_bidan}</td>
                       <td align='center'>{$jml_puskesmas}</td>
