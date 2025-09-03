@@ -558,14 +558,14 @@ class api extends Modules
 	}
 
 	function sub_verify_rm($base, $passing_return = NULL) {
-		$base->db->deubg = true;
+		// $base->db->deubg = true;
 		if($passing_return != '') {
 			$return_type = $passing_return;
 		} else {
 			$return_type = $this->get_var('return_type', 'json');
 		}
-		$check_auth = false;
-		//$check_auth = $this->check_authorization($base, $return_type);
+		// $check_auth = false;
+		$check_auth = $this->check_authorization($base, $return_type);
 		if($check_auth == false) {	
 			$norm           = str_replace('-', '', $this->get_var('no_rm'));
 			$birth_date     = $this->get_var('birth_date');
@@ -707,8 +707,8 @@ class api extends Modules
 	      $return_type = $this->get_var('return_type', 'json');
 	   }
 
-	  // $check_auth = $this->check_authorization($base, $return_type);
-	   $check_auth = false;
+	  $check_auth = $this->check_authorization($base, $return_type);
+		//$check_auth = false;
 	   if($check_auth == false) {
 	     $no_reg = $this->get_var('no_reg');
 	     $jenis  = strtolower($this->get_var('jenis'));
