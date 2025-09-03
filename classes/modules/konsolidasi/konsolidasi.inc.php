@@ -374,7 +374,9 @@ class konsolidasi extends Modules
         }
     }
 
+    // ditambahkan penyesuaian karena lemot by man
     function sub_getCPPT($base){
+        // if($this->S['userdata']->pid==1)$base->db->debug = true;
         $from = $this->get_var('from','api','txt');
         $pid_primary = $this->get_var('pid_primary','','txt');
         $pid = $this->get_var('pid','','txt');
@@ -405,7 +407,7 @@ class konsolidasi extends Modules
             $rm = $regis->fields['pid'];
 
             if ( $rm ){
-                $condition .= " AND b.pid = $rm ";
+                $condition .= " AND b.pid = $rm  AND b.regpid = $regpid";
             }
             if ( $is_inp == 't' )
             {
@@ -1370,6 +1372,7 @@ class konsolidasi extends Modules
 
         die(json_encode($response_data));
     }
+    // end ditambahkan penyesuaian karena lemot by man
 
     function getContents($str, $startDelimiter, $endDelimiter)
     {

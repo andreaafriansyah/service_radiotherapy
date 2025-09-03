@@ -521,8 +521,11 @@ function autosize(){
                         </label>
                       </div>
                       <input type="hidden" id="tipeFilter" value="f">
-
-                      <input type="button" name="all_soap" id="all_soap" value="{{Tampilkan semua data SOAP}}" class="btn btn-primary margin-top-10 pull-right {disp_all_soap}">
+                      
+                      <!-- ditampilkan lagi karena ada penyesuaian -->
+                      <input type="button" name="all_soap" id="all_soap" value="{{Tampilkan semua data SOAP}}" class="btn btn-primary margin-top-10 pull-right">
+                      <!-- end ditampilkan lagi karena ada penyesuaian -->
+                       
 											<!-- B: icare_jkn -->
                       <input type="button" name="icare_jkn" id="icare_jkn" value="{{Tampilkan data icare JKN}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_ICARE};" data-kode_dokter="{VKODE_DOKTER}">
                       <input type="button" name="rencana_kontrol" id="rencana_kontrol" value="{{Rencana Kontrol}}" class="btn btn-success margin-top-10 pull-right" style="margin-right:10px !important;display:{VDIS_BPJS};" data-sep="{SEP}">
