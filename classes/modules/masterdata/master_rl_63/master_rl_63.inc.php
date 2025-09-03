@@ -382,8 +382,13 @@ class Master_rl_63 extends Modules
   {
     $tpl = $base->_get_tpl("mapping_rl_63_kegiatan_pelayanan.html");
     $type = $this->get_var('type', '', 'txt');
-    // didefaultkan jadi 3
-    $did = $this->get_var('did', 3, 'int');
+    if($type == 'KIA'){
+      $did = 3;
+    } elseif ($type = 'KEBIDANAN') {
+      $did = 8;
+    } else{
+      $did = $this->get_var('did', -1, 'int');
+    }
     $type_mapping = $this->get_type_id($base, $type);
 
     $poly = $this->get_data_poly($base);
