@@ -289,13 +289,13 @@ var MedicalSupport = {
 
 		if(site == '1'){ // Jika site lain
 			if(tipe_rad == 'local' || tipe_rad == 'db'){
-				NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+				NewWindow('?mod=cek_radiologi_resul_nht&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
 			} else {
-				NewWindow(dir_rad+'/index5.php?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+				NewWindow(dir_rad+'/index5.php?mod=cek_radiologi_result_nh&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
 			}
 		} else {
 			// Ini default untuk this site
-			NewWindow('?mod=cek_radiologi_result&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
+			NewWindow('?mod=cek_radiologi_result_nh&romid='+idorder+'&view_gambar=yes&{SID}', 'p_prn_lab', 1024, 768, 'yes'); return false;
 		}
   });
 	//E: View gambar PACS
