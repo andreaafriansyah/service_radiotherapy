@@ -564,8 +564,9 @@ class api extends Modules
 		} else {
 			$return_type = $this->get_var('return_type', 'json');
 		}
-		// $check_auth = false;
-		$check_auth = $this->check_authorization($base, $return_type);
+		// dibuat false karena ada condisi khusus
+		$check_auth = false;
+		// $check_auth = $this->check_authorization($base, $return_type);
 		if($check_auth == false) {	
 			$norm           = str_replace('-', '', $this->get_var('no_rm'));
 			$birth_date     = $this->get_var('birth_date');
@@ -680,12 +681,14 @@ class api extends Modules
 
 		if (count($romid_list) > 0) {
 			$data = [
+				'rsid' => 216,
 				'success' => true,
 				'message' => 'Data ditemukan',
 				'data' => $romid_list
 			];
 		} else {
 			$data = [
+				'rsid' => 216,
 				'success' => false,
 				'message' => 'Data tidak ditemukan',
 				'data' => []
@@ -707,8 +710,8 @@ class api extends Modules
 	      $return_type = $this->get_var('return_type', 'json');
 	   }
 
-	  $check_auth = $this->check_authorization($base, $return_type);
-		//$check_auth = false;
+		// $check_auth = $this->check_authorization($base, $return_type);
+		$check_auth = false;
 	   if($check_auth == false) {
 	     $no_reg = $this->get_var('no_reg');
 	     $jenis  = strtolower($this->get_var('jenis'));

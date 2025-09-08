@@ -3371,7 +3371,7 @@ exit;
 					COALESCE(' '||LPAD(e.start_hour::varchar, 2, '0')||':'||LPAD(e.start_minute::varchar, 2, '0'), '') AS time_txt,
 					(CASE WHEN d.peid IS NOT NULL THEN 'PERJANJIAN' ELSE 'WALK-IN' END) AS asal_booking
 				FROM regpatient a
-				LEFT JOIN person b ON a.pid = b.pid AND b.pid <> 0
+				LEFT JOIN person b ON a.pid = b.pid 
 				INNER JOIN department c ON a.current_dept_nr = c.did
 				LEFT JOIN perjanjian_for_backup d ON a.regpid = d.regpid
 				LEFT JOIN doctor_schedule e ON a.dsid = e.dsid
@@ -3460,7 +3460,7 @@ exit;
                    COALESCE(' '||LPAD(e.start_hour::varchar, 2, '0')||':'||LPAD(e.start_minute::varchar, 2, '0'), '') AS time_txt,
                    (CASE WHEN d.peid IS NOT NULL THEN 'PERJANJIAN' ELSE 'WALK-IN' END) AS asal_booking
             FROM regpatient a
-            LEFT JOIN person b ON a.pid = b.pid AND b.pid <> 0
+            LEFT JOIN person b ON a.pid = b.pid
             INNER JOIN department c ON a.current_dept_nr = c.did
             LEFT JOIN perjanjian_for_backup d ON a.regpid = d.regpid
             LEFT JOIN doctor_schedule e ON a.dsid = e.dsid
