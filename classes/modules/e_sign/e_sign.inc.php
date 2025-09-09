@@ -1838,7 +1838,7 @@
 			}
 		}
 
-		if ($pdf_location_final) {
+		//if ($pdf_location_final) {
 			$noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . $regpid);
 			$penunjang_filename = '';
 
@@ -1862,7 +1862,7 @@
 					error_log("GAGAL COPY: File tidak ditemukan di ".$dir.$pdf_location_final);
 				}
 			}
-		}
+	//	}
 
 		$document = file_get_contents($base->kcfg['basedir'].$pdf_location_final);
 
@@ -2541,7 +2541,7 @@
 		$penunjang_filename = "";
 
 		// Menyimpan ke hasil_penunjang untuk kebutuhan bridging WA Blast
-		if ($source == 'radiologi') {
+	/*	if ($source == 'radiologi') {
 			$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
 		} elseif ($source == 'laboratorium') {
 			$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
@@ -2553,7 +2553,7 @@
 			if (!is_dir($folder_penunjang)) {
 				mkdir($folder_penunjang, 0777, true);
 			}
-		}
+		}*/
 
 		if (!file_exists($dir.$filename)) {
 			if ($source == 'laboratorium') {
@@ -2580,9 +2580,9 @@
 						$ok = false;
 					} else {
 						copy($dir.$path, $dir.$filename);
-						if ($penunjang_filename && !file_exists($dir.$penunjang_filename)) {
+					/*	if ($penunjang_filename && !file_exists($dir.$penunjang_filename)) {
 							copy($dir.$path, $dir.$penunjang_filename); // tambahan untuk hasil_penunjang
-						}
+						}*/
 						$ok = file_exists($dir.$filename);
 					}
 				}
@@ -2602,9 +2602,9 @@
 				$pdf_utility = new pdf_utility;
 				$res = $pdf_utility->ConvertToPDF($base, $data_pdf);
 
-				if ($penunjang_filename && $res['response']['status'] == 'success' && !file_exists($dir.$penunjang_filename)) {
+			/*	if ($penunjang_filename && $res['response']['status'] == 'success' && !file_exists($dir.$penunjang_filename)) {
 					copy($dir.$filename, $dir.$penunjang_filename);
-				}	
+				}*/	
 
 				$ok = $res['response']['status'] == 'success';
 			}

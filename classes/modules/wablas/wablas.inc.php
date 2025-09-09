@@ -519,6 +519,30 @@ class wablas extends Modules
     $this->tpl = $tpl;
   } /*}}}*/
 
+  function normalizePhone($phone) {
+    // Hilangkan spasi, strip, titik, dsb.
+    $phone = preg_replace('/[^0-9\+]/', '', $phone);
+
+    // Jika ada prefix +62
+    if (substr($phone, 0, 3) === '+62') {
+        $phone = '62' . substr($phone, 3);
+    }
+    // Jika mulai dengan 0
+    elseif (substr($phone, 0, 1) === '0') {
+        $phone = '62' . substr($phone, 1);
+    }
+    // Jika sudah mulai dengan 62 (biarkan saja)
+    elseif (substr($phone, 0, 2) === '62') {
+        $phone = $phone;
+    }
+    // Jika tidak sesuai format apapun → fallback (opsional)
+    else {
+        $phone = '62' . $phone;
+    }
+
+    return $phone;
+}
+
   function sub_send_wa_ajax($base) {
     session_start();
     header('Content-Type: application/json');
@@ -541,7 +565,9 @@ class wablas extends Modules
         $no_wa = $base->dbGetOne(
             "SELECT b.mobile_nr1 FROM regpatient a, person b
              WHERE b.pid = a.pid AND a.regpid = $regpid"
-        );
+	);
+
+	$no_wa = $this->normalizePhone($no_wa);
 
         // Get registration info
         $reg_info = $base->dbQuery(
@@ -580,7 +606,7 @@ function sub_send_wa_from_unit($base, $no_order, $tipe, $no_wa, $regpid) {
     if ($_SESSION['userdata']->pid == 1) {
        //$no_wa = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'no_wablast'");
        //$no_wa = '6281266908772';
-       $no_wa = '6285156525836';
+       //$no_wa = '6285156525836';
     }
 
     $mes_wa = $base->dbgetone("SELECT isi FROM message_type_wa WHERE status = 't' AND type = " . $tipe);
@@ -600,7 +626,7 @@ function sub_send_wa_from_unit($base, $no_order, $tipe, $no_wa, $regpid) {
     // Dapatkan nomor registrasi,MRN,idcabang dan tanggal lahir pasien
     $noreg = $rs_reg->fields['no_reg'];
     $mrn = $rs_reg->fields['pid'];
-    $idcabang = '4';
+    $idcabang = '216';
     $tgllahir = $rs_reg->fields['tgllahir'];
 
     $rs_name= 'Sentra Medika Hospital Cibinong';
