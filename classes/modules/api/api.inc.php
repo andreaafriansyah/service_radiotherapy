@@ -613,22 +613,38 @@ class api extends Modules
 					INNER JOIN radiologi_setup rs ON ro.rsid = rs.rsid
 					WHERE r.no_reg = '$no_reg'";
 		} else {
-			$sql = "SELECT loc.locid as romid, 
-						substr(b.specimen_dt, 1, 4) || '-' || 
-						substr(b.specimen_dt, 5, 2) || '-' || 
-						substr(b.specimen_dt, 7, 2) || ' ' || 
-						substr(b.specimen_dt, 9, 2) || ':' || 
-						substr(b.specimen_dt, 11, 2) || ':' || 
-						substr(b.specimen_dt, 13, 2) AS tgl_pemeriksaan
+			$sql = "SELECT
+					loc.locid AS romid,
+					to_char(
+						to_timestamp(MAX(b.specimen_dt), 'YYYYMMDDHH24MISS'),
+						'YYYY-MM-DD HH24:MI:SS'
+					) AS tgl_pemeriksaan
 					FROM laboratory_order_chem loc
-					JOIN laboratory_bridging_order_chem a 
-						ON a.ono ~ '^[0-9]+$' AND loc.locid = a.ono::int
-					JOIN laboratory_bridging_order_chem_detail b 
-						ON a.ono = b.ono
-					JOIN regpatient r 
-						ON loc.regpid = r.regpid
-					WHERE r.no_reg = '$no_reg' AND loc.is_pa != 't'
-					GROUP BY loc.locid, b.specimen_dt";
+					JOIN laboratory_bridging_order_chem a
+					ON a.ono ~ '^[0-9]+$' AND loc.locid = a.ono::int
+					JOIN laboratory_bridging_order_chem_detail b
+					ON a.ono = b.ono
+					JOIN regpatient r
+					ON loc.regpid = r.regpid
+					WHERE r.no_reg = '$no_reg'
+					AND (loc.is_pa IS DISTINCT FROM TRUE)  -- setara dengan is_pa != true
+					GROUP BY loc.locid;";
+			// $sql = "SELECT loc.locid as romid, 
+			// 			substr(b.specimen_dt, 1, 4) || '-' || 
+			// 			substr(b.specimen_dt, 5, 2) || '-' || 
+			// 			substr(b.specimen_dt, 7, 2) || ' ' || 
+			// 			substr(b.specimen_dt, 9, 2) || ':' || 
+			// 			substr(b.specimen_dt, 11, 2) || ':' || 
+			// 			substr(b.specimen_dt, 13, 2) AS tgl_pemeriksaan
+			// 		FROM laboratory_order_chem loc
+			// 		JOIN laboratory_bridging_order_chem a 
+			// 			ON a.ono ~ '^[0-9]+$' AND loc.locid = a.ono::int
+			// 		JOIN laboratory_bridging_order_chem_detail b 
+			// 			ON a.ono = b.ono
+			// 		JOIN regpatient r 
+			// 			ON loc.regpid = r.regpid
+			// 		WHERE r.no_reg = '$no_reg' AND loc.is_pa != 't'
+			// 		GROUP BY loc.locid, b.specimen_dt";
 
 		}
 
