@@ -7946,12 +7946,20 @@ print_r($response);
         $icd9view     = '';
         $icd9send     = '';
 
+        $ada_transfusi = '';
         if ($rsx9->EOF) {
             $tpl->assign('row_icd9', '');
         } else {
             while (!$rsx9->EOF) {
                     $icd9view  .= '<div style="padding:10px; width:97%; margin-left:2%; border-bottom:#666 solid 1px;">' . $rsx9->fields['str'] . '  <b>' . $rsx9->fields['code'] . '</b></div>';
                     $icd9send  .= $rsx9->fields['code'] . "-";
+
+                    if($rsx9->fields['code'] == '99.04'){
+		    	        $ada_transfusi = 'ada';
+		            }
+		            if($rsx9->fields['code'] == '39.95'){
+                        $ada_dializer = 'ada';
+                    }
 
                     $tpl->assignDynamic('row_icd9', array(
                         'paid'            => $rsx9->fields['picd9'],
@@ -8503,7 +8511,8 @@ print_r($response);
         'CHKONSET2'                                 => $rs->fields['onset_kontraksi'] == 'induksi' ? 'checked="checked"' : '',
         'CHKONSET3'                                 => $rs->fields['onset_kontraksi'] == 'non_spontan_non_induksi' ? 'checked="checked"' : '',
         'VTOTALNUM'                         => $total,
-        'VDISP_DIAL'                                => ($rs->fields['cbg_code'] == 'N-3-15-0') ? '' : 'none',
+        'VDISP_DIAL'                                => ($ada_dializer == 'ada') ? '' : 'none',
+        'VDISP_DIAL2'                                => ($ada_transfusi == 'ada') ? '' : 'none',
         'VDISP_APGAR'               => $is_apgar == true ? '' : 'none',
 
         'VAPPEAR_1'                                 => $rs->fields['appear_1'] ? $rs->fields['appear_1'] : $vappear_1,
