@@ -1999,6 +1999,7 @@ class person extends Modules
 		    }
 
 		    // BEGIN :: Fitur upload foto untuk BPJS FRISTA
+		    /*
 			$files_photo = $_FILES['file_photo']['tmp_name'];
 			$dir_img = $base->kcfg['dir_photo'].'pasien/';
 			$ktp = $this->get_var('nat_idnr');
@@ -2018,7 +2019,8 @@ class person extends Modules
 			$data_img[] = $nama_file;
 			$arr_img = json_encode($data_img);
 			$record['list_photo'] = $arr_img;
-			// END :: Fitur upload foto untuk BPJS FRISTA
+			*/    
+		    // END :: Fitur upload foto untuk BPJS FRISTA
 
 			// s: upload scan ktp/sim
 			$files_identity_card = $_FILES['file_ktp'];								
@@ -2068,7 +2070,8 @@ class person extends Modules
 		    }
 
 			// KONSOLIDASI
-			if($base->db->debug != true){
+			$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+			if($base->db->debug != true && $use_konsol == 't') {
 				if($record['primary_pid'] == '' || $record['primary_pid'] == '0') {
 	
 					$real_zip_code_ktp = $record['zip_code_ktp'];
@@ -2152,6 +2155,7 @@ class person extends Modules
 			#$base->db->debug = true;
 
 			// BEGIN :: Fitur upload foto untuk BPJS FRISTA
+			/*
 			$files_photo = $_FILES['file_photo']['tmp_name'];
 			$dir_img = $base->kcfg['dir_photo'].'pasien/';
 			$ktp = $this->get_var('nat_idnr');
@@ -2172,6 +2176,7 @@ class person extends Modules
 			$data_img[] = $nama_file;
 			$arr_img = json_encode($data_img);
 			$record['list_photo'] = $arr_img;
+	 		*/
 			// END :: Fitur upload foto untuk BPJS FRISTA
 
 			/*if($_FILES['photo']['name']!='')
@@ -2211,7 +2216,8 @@ class person extends Modules
       		 //$this->myprint_r($record);
 
 			// KONSOLIDASI
-			if($base->db->debug != true){
+			$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+			if($base->db->debug != true && $use_konsol == 't') {
 				$real_zip_code_ktp = $record['zip_code_ktp'];
 				$id_province_ktp = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE lower(provinsi) = '".strtolower($record['province_ktp'])."'");
 				$id_kabupaten_ktp = $id_province_ktp ? $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE lower(kabupaten) = '".strtolower($record['kabupaten_ktp'])."' AND prov_id = '".$id_province_ktp."'") : 0;
@@ -2470,7 +2476,7 @@ class person extends Modules
 	    */
 
 	    $files_photo = $_FILES['file_photo'];
-    	
+    	/*
     	if (count($files_photo) > 0 && $files_photo['error'] == 0)
 	    {
 	    	// BEGIN :: Fitur upload foto untuk BPJS FRISTA
@@ -2496,7 +2502,7 @@ class person extends Modules
 			$record['list_photo'] = $arr_img;
 			// END :: Fitur upload foto untuk BPJS FRISTA
 	    }
-
+		*/
 
 	  }
     // e: upload scan ktp/sim

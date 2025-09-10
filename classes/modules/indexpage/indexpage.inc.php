@@ -61,6 +61,9 @@ class indexpage extends Modules
     $rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname='company_name_sort'");
     $tpl->assign('rs_name',$rs_name);
 
+    $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+    $tpl->assign('use_konsol',$use_konsol == 't' ? '' : 'none');
+
     $is_latihan = $base->dbGetOne("SELECT LOWER(data) FROM configs_rs WHERE confname='app_latihan'");
     $running_text_header = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='running_text_header'");
 		$is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
