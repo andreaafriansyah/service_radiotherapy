@@ -9547,7 +9547,7 @@ $sql .= " ORDER BY a.bphid, a.description";
 			}
 			
 			if($update){
-				$ret['pid'] = $primary_pid;
+				$ret['pid'] = $use_single_rm == 't' ? $primary_pid : $pid;
 				$ret['code'] = 200;
 				$ret['msg'] = 'Data berhasil terdaftar ke pusat';
 			}else{

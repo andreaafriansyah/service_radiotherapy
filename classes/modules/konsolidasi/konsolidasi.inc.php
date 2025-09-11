@@ -50,6 +50,7 @@ class konsolidasi extends Modules
             }
         }
 
+
         $addurl = '?r=h';
         if($nik){
             $addurl .= '&nik='.urlencode($nik);
@@ -1815,192 +1816,210 @@ class konsolidasi extends Modules
                 }
             }
 
+            $use_single_rm = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
+
             $response = $this->sub_saveDataPatient($base,'',$dataPayload);
             $response = json_decode($response,true);
-            // die($this->myprint_r($response['response']['pid']));
             if(isset($response['response']['pid'])){
                 $new_pid = $response['response']['pid'];
                 $base->db->beginTrans();
-                $sql = "BEGIN;
-                        UPDATE person SET pid = $new_pid, primary_pid = $new_pid, local_pid = $pid WHERE pid = $pid; 
-                        UPDATE askep_data_list SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE askep_data_list_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE askep_farmasi_klinis SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE checklist_transfusi_darah SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE checklist_transfusi_darah_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE eclaim_coder SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE gizi_asuhan_gizi_asupan_makanan SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE gizi_asuhan_gizi SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE gizi_konseling_gizi SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE gizi_recall SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE gizi_skrinning_must SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE history_cbg SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE history_disc_abvs SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE history_disc_member SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE history_pengobatan_oam SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE history_plafon_karyawan SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE history_print_kartu_identitas SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE kamar_bersalin SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE kesembangan_cairan SET pid = $new_pid::varchar WHERE pid::integer = $pid;
-                        UPDATE konsul_dokter SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE membership_person SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE membership_person_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE monitoring_transfusi_darah SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE monitoring_transfusi_darah_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE mutu_list_kmkp SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE observasi_transfer_pasien SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE ops_catper SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE paket_pasien_kunjungan SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE pasien_episode SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE patient_alergi SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE patient_ctrl_dr SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE patient_icd9 SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE patient_icd9_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE patient_igd_humpty_dumpty SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE patient_vital_signs SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE pengawasan_kamar_bersalin SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE pengawasan_masa_nifas SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE pengawasan_piton_drip SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE pengkajian SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE pengkajian_pasien_gigi SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE pengkajian_pasien_rajal SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE bill_patient_deposit DISABLE TRIGGER ALL;
-                        UPDATE bill_patient_deposit SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE bill_patient_deposit ENABLE TRIGGER ALL;
-                        --ALTER TABLE bill_patient_payback DISABLE TRIGGER ALL;
-                        UPDATE bill_patient_payback SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE bill_patient_payback ENABLE TRIGGER ALL;
-                        ALTER TABLE emp_relation DISABLE TRIGGER ALL;
-                        UPDATE emp_relation SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE emp_relation ENABLE TRIGGER ALL;
-                        --ALTER TABLE regpatient DISABLE TRIGGER ALL;
-                        UPDATE regpatient SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE regpatient ENABLE TRIGGER ALL;
-                        --ALTER TABLE regcancel DISABLE TRIGGER ALL;
-                        --UPDATE regcancel SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE regcancel ENABLE TRIGGER ALL;
-                        ALTER TABLE regmember DISABLE TRIGGER ALL;
-                        UPDATE regmember SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE regmember ENABLE TRIGGER ALL;
-                        --ALTER TABLE transaksi DISABLE TRIGGER ALL;
-                        UPDATE transaksi SET norm = $new_pid WHERE norm = $pid;
-                        --ALTER TABLE transaksi ENABLE TRIGGER ALL;
-                        UPDATE transaksi_backup SET norm = $new_pid WHERE norm = $pid;
-                        UPDATE transfer_pasien_obat SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE histori_print_bill DISABLE TRIGGER ALL;
-                        UPDATE histori_print_bill SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE histori_print_bill ENABLE TRIGGER ALL;
-                        --ALTER TABLE histori_print_kwitansi DISABLE TRIGGER ALL;
-                        UPDATE histori_print_kwitansi SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE histori_print_kwitansi ENABLE TRIGGER ALL;
-                        --ALTER TABLE histori_rujuk DISABLE TRIGGER ALL;
-                        UPDATE histori_rujuk SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE histori_rujuk ENABLE TRIGGER ALL;
-                        ALTER TABLE hotel_antrian DISABLE TRIGGER ALL;
-                        UPDATE hotel_antrian SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE hotel_antrian ENABLE TRIGGER ALL;
-                        ALTER TABLE hotel_waiting DISABLE TRIGGER ALL;
-                        UPDATE hotel_waiting SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE hotel_waiting ENABLE TRIGGER ALL;
-                        ALTER TABLE mom_child DISABLE TRIGGER ALL;
-                        UPDATE mom_child SET mompid = $new_pid WHERE mompid = $pid;
-                        UPDATE mom_child SET childpid = $new_pid WHERE childpid = $pid;
-                        ALTER TABLE mom_child ENABLE TRIGGER ALL;
-                        ALTER TABLE note_patient DISABLE TRIGGER ALL;
-                        UPDATE note_patient SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE note_patient ENABLE TRIGGER ALL;
-                        ALTER TABLE ops_his DISABLE TRIGGER ALL;
-                        UPDATE ops_his SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE ops_his ENABLE TRIGGER ALL;
-                        ALTER TABLE ops_kontrol_istimewa DISABLE TRIGGER ALL;
-                        UPDATE ops_kontrol_istimewa SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE ops_kontrol_istimewa ENABLE TRIGGER ALL;
-                        ALTER TABLE perjanjian DISABLE TRIGGER ALL;
-                        UPDATE perjanjian SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE perjanjian ENABLE TRIGGER ALL;
-                        ALTER TABLE perjanjian_fisioterapi DISABLE TRIGGER ALL;
-                        UPDATE perjanjian_fisioterapi SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE perjanjian_fisioterapi ENABLE TRIGGER ALL;
-                        ALTER TABLE perjanjian_for_backup DISABLE TRIGGER ALL;
-                        UPDATE perjanjian_for_backup SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE perjanjian_for_backup ENABLE TRIGGER ALL;
-                        ALTER TABLE perjanjian_operasi DISABLE TRIGGER ALL;
-                        UPDATE perjanjian_operasi SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE perjanjian_operasi ENABLE TRIGGER ALL;
-                        ALTER TABLE pinjam_status DISABLE TRIGGER ALL;
-                        UPDATE pinjam_status SET pid = $new_pid WHERE pid = $pid;
-                        ALTER TABLE pinjam_status ENABLE TRIGGER ALL;
-                        --ALTER TABLE support_contact DISABLE TRIGGER ALL;
-                        UPDATE support_contact SET pid = $new_pid WHERE pid = $pid;
-                        --ALTER TABLE support_contact ENABLE TRIGGER ALL;
-                        UPDATE piutang_dokter_list SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE rehab_paket_order SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE resume_pasien_pulang_diagnosa_sekunder SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE resume_pasien_pulang_obat_dipakai SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE resume_pasien_pulang_tindakan_dokter SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE resume_rawat_jalan SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE ringkasan_pulang_meninggal SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE ringkasan_pulang_meninggal_history SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE second_lock_abvs SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE send_sms SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE support_contact SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE verifikasi_bpjs SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE verifikasi_bpjs_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE bill_patient_deposit_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE bill_patient_deposit_detail SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE bill_patient_deposit_detail_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE bill_patient_deposit_detail_paket SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE bill_patient_deposit_detail_paket_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE bill_patient_deposit_paket SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE bill_patient_deposit_paket_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE bill_patient_payback_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE bill_patient_payment SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE concern SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE concern_header SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE family SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE general_consent SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE hemodialisa_mesin SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE history_batal_pasien_keluar SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE history_persetujuan_wa SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE history_print_kartu_identitas SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE hotel_reserve SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE hotel_reserve_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE igd_notes SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE messages SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE mutu_ikp_list SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE mutu_insiden SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE note_patient SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE p_advance_total SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE paket_pasien_perjanjian SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE patient_icd9 SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE patient_resume_medis SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE perjanjian_lab SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE perjanjian_operasi SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE perjanjian_operasi_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE perjanjian_rad SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE person_backup SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE person_edit_history SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE pinjam_status SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE piutang_dokter_list SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE verifikasi_frista SET pid = $new_pid WHERE pid = $pid;
-                        UPDATE verifikasi_pasien SET pid = $new_pid WHERE pid = $pid;
-                        END;";
-                $updateAllDataRelation = $base->dbQuery($sql);
-                if($updateAllDataRelation){
-                    $base->db->commitTrans();
-                    $ret = array(
-                        'pid'    => $new_pid,
-                        'status' => 'ok',
-                        'msg'    => 'Sukses update data',
-                    );
+                if($use_single_rm == 't'){
+                    $sql = "BEGIN;
+                            UPDATE person SET pid = $new_pid, primary_pid = $new_pid, local_pid = $pid WHERE pid = $pid; 
+                            UPDATE askep_data_list SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE askep_data_list_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE askep_farmasi_klinis SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE checklist_transfusi_darah SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE checklist_transfusi_darah_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE eclaim_coder SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE gizi_asuhan_gizi_asupan_makanan SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE gizi_asuhan_gizi SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE gizi_konseling_gizi SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE gizi_recall SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE gizi_skrinning_must SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE history_cbg SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE history_disc_abvs SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE history_disc_member SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE history_pengobatan_oam SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE history_plafon_karyawan SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE history_print_kartu_identitas SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE kamar_bersalin SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE kesembangan_cairan SET pid = $new_pid::varchar WHERE pid::integer = $pid;
+                            UPDATE konsul_dokter SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE membership_person SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE membership_person_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE monitoring_transfusi_darah SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE monitoring_transfusi_darah_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE mutu_list_kmkp SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE observasi_transfer_pasien SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE ops_catper SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE paket_pasien_kunjungan SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE pasien_episode SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE patient_alergi SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE patient_ctrl_dr SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE patient_icd9 SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE patient_icd9_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE patient_igd_humpty_dumpty SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE patient_vital_signs SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE pengawasan_kamar_bersalin SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE pengawasan_masa_nifas SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE pengawasan_piton_drip SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE pengkajian SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE pengkajian_pasien_gigi SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE pengkajian_pasien_rajal SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE bill_patient_deposit DISABLE TRIGGER ALL;
+                            UPDATE bill_patient_deposit SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE bill_patient_deposit ENABLE TRIGGER ALL;
+                            --ALTER TABLE bill_patient_payback DISABLE TRIGGER ALL;
+                            UPDATE bill_patient_payback SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE bill_patient_payback ENABLE TRIGGER ALL;
+                            ALTER TABLE emp_relation DISABLE TRIGGER ALL;
+                            UPDATE emp_relation SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE emp_relation ENABLE TRIGGER ALL;
+                            --ALTER TABLE regpatient DISABLE TRIGGER ALL;
+                            UPDATE regpatient SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE regpatient ENABLE TRIGGER ALL;
+                            --ALTER TABLE regcancel DISABLE TRIGGER ALL;
+                            --UPDATE regcancel SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE regcancel ENABLE TRIGGER ALL;
+                            ALTER TABLE regmember DISABLE TRIGGER ALL;
+                            UPDATE regmember SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE regmember ENABLE TRIGGER ALL;
+                            --ALTER TABLE transaksi DISABLE TRIGGER ALL;
+                            UPDATE transaksi SET norm = $new_pid WHERE norm = $pid;
+                            --ALTER TABLE transaksi ENABLE TRIGGER ALL;
+                            UPDATE transaksi_backup SET norm = $new_pid WHERE norm = $pid;
+                            UPDATE transfer_pasien_obat SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE histori_print_bill DISABLE TRIGGER ALL;
+                            UPDATE histori_print_bill SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE histori_print_bill ENABLE TRIGGER ALL;
+                            --ALTER TABLE histori_print_kwitansi DISABLE TRIGGER ALL;
+                            UPDATE histori_print_kwitansi SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE histori_print_kwitansi ENABLE TRIGGER ALL;
+                            --ALTER TABLE histori_rujuk DISABLE TRIGGER ALL;
+                            UPDATE histori_rujuk SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE histori_rujuk ENABLE TRIGGER ALL;
+                            ALTER TABLE hotel_antrian DISABLE TRIGGER ALL;
+                            UPDATE hotel_antrian SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE hotel_antrian ENABLE TRIGGER ALL;
+                            ALTER TABLE hotel_waiting DISABLE TRIGGER ALL;
+                            UPDATE hotel_waiting SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE hotel_waiting ENABLE TRIGGER ALL;
+                            ALTER TABLE mom_child DISABLE TRIGGER ALL;
+                            UPDATE mom_child SET mompid = $new_pid WHERE mompid = $pid;
+                            UPDATE mom_child SET childpid = $new_pid WHERE childpid = $pid;
+                            ALTER TABLE mom_child ENABLE TRIGGER ALL;
+                            ALTER TABLE note_patient DISABLE TRIGGER ALL;
+                            UPDATE note_patient SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE note_patient ENABLE TRIGGER ALL;
+                            ALTER TABLE ops_his DISABLE TRIGGER ALL;
+                            UPDATE ops_his SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE ops_his ENABLE TRIGGER ALL;
+                            ALTER TABLE ops_kontrol_istimewa DISABLE TRIGGER ALL;
+                            UPDATE ops_kontrol_istimewa SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE ops_kontrol_istimewa ENABLE TRIGGER ALL;
+                            ALTER TABLE perjanjian DISABLE TRIGGER ALL;
+                            UPDATE perjanjian SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE perjanjian ENABLE TRIGGER ALL;
+                            ALTER TABLE perjanjian_fisioterapi DISABLE TRIGGER ALL;
+                            UPDATE perjanjian_fisioterapi SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE perjanjian_fisioterapi ENABLE TRIGGER ALL;
+                            ALTER TABLE perjanjian_for_backup DISABLE TRIGGER ALL;
+                            UPDATE perjanjian_for_backup SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE perjanjian_for_backup ENABLE TRIGGER ALL;
+                            ALTER TABLE perjanjian_operasi DISABLE TRIGGER ALL;
+                            UPDATE perjanjian_operasi SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE perjanjian_operasi ENABLE TRIGGER ALL;
+                            ALTER TABLE pinjam_status DISABLE TRIGGER ALL;
+                            UPDATE pinjam_status SET pid = $new_pid WHERE pid = $pid;
+                            ALTER TABLE pinjam_status ENABLE TRIGGER ALL;
+                            --ALTER TABLE support_contact DISABLE TRIGGER ALL;
+                            UPDATE support_contact SET pid = $new_pid WHERE pid = $pid;
+                            --ALTER TABLE support_contact ENABLE TRIGGER ALL;
+                            UPDATE piutang_dokter_list SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE rehab_paket_order SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE resume_pasien_pulang_diagnosa_sekunder SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE resume_pasien_pulang_obat_dipakai SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE resume_pasien_pulang_tindakan_dokter SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE resume_rawat_jalan SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE ringkasan_pulang_meninggal SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE ringkasan_pulang_meninggal_history SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE second_lock_abvs SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE send_sms SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE support_contact SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE verifikasi_bpjs SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE verifikasi_bpjs_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE bill_patient_deposit_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE bill_patient_deposit_detail SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE bill_patient_deposit_detail_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE bill_patient_deposit_detail_paket SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE bill_patient_deposit_detail_paket_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE bill_patient_deposit_paket SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE bill_patient_deposit_paket_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE bill_patient_payback_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE bill_patient_payment SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE concern SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE concern_header SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE family SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE general_consent SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE hemodialisa_mesin SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE history_batal_pasien_keluar SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE history_persetujuan_wa SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE history_print_kartu_identitas SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE hotel_reserve SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE hotel_reserve_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE igd_notes SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE messages SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE mutu_ikp_list SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE mutu_insiden SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE note_patient SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE p_advance_total SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE paket_pasien_perjanjian SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE patient_icd9 SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE patient_resume_medis SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE perjanjian_lab SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE perjanjian_operasi SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE perjanjian_operasi_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE perjanjian_rad SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE person_backup SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE person_edit_history SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE pinjam_status SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE piutang_dokter_list SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE verifikasi_frista SET pid = $new_pid WHERE pid = $pid;
+                            UPDATE verifikasi_pasien SET pid = $new_pid WHERE pid = $pid;
+                            END;";
+                    $updateAllDataRelation = $base->dbQuery($sql);
+                    if($updateAllDataRelation){
+                        $base->db->commitTrans();
+                        $ret = array(
+                            'pid'    => $new_pid,
+                            'status' => 'ok',
+                            'msg'    => 'Sukses update data',
+                        );
+                    }else{
+                        $base->db->rollbackTrans();
+                        $update = $base->dbQuery("UPDATE person SET pid = $new_pid, primary_pid = $new_pid, local_pid = $pid WHERE pid = $pid");
+                        $ret = array(
+                            'pid'    => $new_pid,
+                            'status' => 'ok',
+                            'msg'    => 'RM Pusat berhasil dibuat , namun gagal update data site. Hanya berhasil update data Pasien saja.',
+                        );
+                    }
                 }else{
-                    $base->db->rollbackTrans();
-                    $update = $base->dbQuery("UPDATE person SET pid = $new_pid, primary_pid = $new_pid, local_pid = $pid WHERE pid = $pid");
-                    $ret = array(
-                        'pid'    => $new_pid,
-                        'status' => 'ok',
-                        'msg'    => 'RM Pusat berhasil dibuat , namun gagal update data site. Hanya berhasil update data Pasien saja.',
-                    );
+                    $update = $base->dbQuery("UPDATE person SET primary_pid = $new_pid WHERE pid = $pid");
+                    if($update){
+                        $ret = array(
+                            'pid'    => $pid,
+                            'status' => 'ok',
+                            'msg'    => 'Sukses update data',
+                        );
+                    }else{
+                        $ret = array(
+                            'pid'    => $pid,
+                            'status' => 'error',
+                            'msg'    => 'Gagal update data',
+                        );
+                    }
                 }
                 $this->logData($base,'update data rm dari konsol',[],json_encode($ret));
                 echo json_encode($ret);
@@ -2009,7 +2028,7 @@ class konsolidasi extends Modules
                 $ret = array(
                     'pid'    => '',
                     'status' => 'error',
-                    'msg'    => 'Gagal update data',
+                    'msg'    => $response['metadata']['message'],
                 );
                 $this->logData($base,'update data rm dari konsol',[],json_encode($ret));
                 echo json_encode($ret);
@@ -2039,8 +2058,9 @@ class konsolidasi extends Modules
             'Content-Type: application/json',
         );
 
-        $response_data = $this->sendRequest($url, $arrheader);
-        if (isset($response_data['response']['token'])) {
+	$response_data = $this->sendRequest($url, $arrheader);
+
+	if (isset($response_data['response']['token'])) {
             return $response_data['response']['token'];
         } else {
             $err['success'] = false;

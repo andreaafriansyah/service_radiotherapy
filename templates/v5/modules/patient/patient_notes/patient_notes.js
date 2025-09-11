@@ -4971,7 +4971,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       },
 
       "drawCallback" : function(oSettings) {
-	      var filter = $('.checkbox-reg:checked').val() == 'dept' ? 8 : 2;
+	      var filter = $('.checkbox-reg-askep:checked').val() == 'dept' ? 8 : 2;
 	      var api = this.api();
 	      var rows = api.rows({ page: 'current' }).nodes();
 	      var lastGroup = null;

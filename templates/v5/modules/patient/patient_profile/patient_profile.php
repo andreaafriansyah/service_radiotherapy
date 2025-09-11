@@ -91,6 +91,7 @@
         'primary_pid' => $rs->fields['primary_pid'], 
         'VDRIVER' => $this->S['userdata']->esign_configs->driver,
         'use_konsol' => $use_konsol == 't' ? '' : 'hidden',
+        'use_single_rm' => $use_single_rm,
         'hide_button_send_konsol' => ($rs->fields['primary_pid'] && $use_single_rm == 't') ? 'hidden' : '', 
         'SID'     => MYSID
 			));
@@ -121,6 +122,7 @@
               var _EMAIL = '".$email."';
               var _MOBILE_NR = '".$mobile_nr."';
               var _REGISTRATION_URL = '".$esign_uuid->registration_url."';
+              var _USE_SINGLE_RM = '".$use_single_rm."';
               var _SID = '".MYSID."';
             </script>";
 

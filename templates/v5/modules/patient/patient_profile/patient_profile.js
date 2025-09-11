@@ -171,6 +171,7 @@ var PatientProfile = {
           },
           success: function( data ) {
             const res = JSON.parse(data)
+            
             if(res.status=='ok'){
               $.bigBox({
                 title : 'Proses berhasil',
@@ -183,12 +184,20 @@ var PatientProfile = {
                 let url = window.location.href;
                 let newPid = res.pid;
                 let updatedUrl = url.replace(/([?&]pid=)(\d+)/, `$1${newPid}`);
-                window.location.replace(updatedUrl);
+                if(_USE_SINGLE_RM == 't'){
+                  window.location.replace(updatedUrl);
+                }else{
+                  window.location.reload();
+                }
               }, 2200);
             }else{
+              let msg = res.msg;
+              if(res.msg.includes('nat id nr')){
+                msg = 'NIK Kosong , proses update gagal'
+              }
               $.bigBox({
                 title : 'Proses Gagal',
-                content : `Data Pasien Gagal Update.`,
+                content : msg,
                 color : "#C46A69",
                 icon : "fa fa-warning shake animated",
                 timeout: 2000

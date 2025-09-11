@@ -1438,10 +1438,17 @@ function rmv(x){
             url : '?mod=konsol_nh&cmd=searchDataPatient',
             data    : {nik:nik,nama:nama,tgl_lahir:tgl_lahir},
             success : function(d){
-                let results = JSON.parse(d)
+                let results = JSON.parse(d)	
+		        let successR = results.success
+		        if(successR == false){
+                    let code = 404;
+    			    alert('Error : Terjadi kesalahan saat mengambil data dari server.');
+                    $("#loading").hide();
+			        return;
+                }
                 let code = results.metadata.code
                 let dataPatient = results.response.data
-
+        
                 if(code == 200) {
                     if ( results && Array.isArray(results.response.data) && results.response.data.length > 0 && results.response.data[0].hasOwnProperty('message')) {
                         $("#loading").hide();
@@ -1644,7 +1651,12 @@ function rmv(x){
                     alert('Error : Terjadi kesalahan saat mengambil data dari server.');
                     console.log('Error: ' + results.metadata.message);
                 }
-            }
+            },
+	    error: function(xhr, status, error) {
+        	let errorMsg = `Terjadi kesalahan: ${xhr.status} ${xhr.statusText}`;
+          	alert('Error : Terjadi kesalahan saat mengambil data dari server.');
+                console.log('Error: ' + results.metadata.message);
+    	     }
         });
     }
 
