@@ -3006,14 +3006,22 @@ class hotelservice extends modules
 								ORDER BY coacode");
 					
 		$cmbcoaother = $coa->getMenu2("coaid_cost_other",$rs->fields['coaid_cost_other'],false,false,0,'class="textbox"');
+
+		$class_allianz = $base->dbquery("SELECT class_name,claid
+								FROM class_allianz
+								WHERE status = 'active'
+								ORDER BY claid");
+					
+		$cmbcla = $class_allianz->getMenu2("claid",$rs->fields['claid'],false,false,0,'class="textbox"');
 				
 		$tpl->assign(array(
 			'CMBCOA'   		=> $cmbcoa,
 			'CMBCOAJP'   	=> $cmbcoajp,
 			'CMBCOABAHP'   	=> $cmbcoabahp,
 			'CMBCOAOTHER'   => $cmbcoaother,
-			'VCOA_PAKET'		=> $cmbcoa_paket
-		));
+			'VCOA_PAKET'	=> $cmbcoa_paket,
+			'CMBCLA'		=> $cmbcla
+ 		));
 		
 		if ((!$rs->EOF)&&(!$this->P['submit']))
 		{				
@@ -3183,6 +3191,7 @@ class hotelservice extends modules
 			$data['coaid_cost_other']	= $this->P['coaid_cost_other'];	
 			$data['coaid_paket']	= $this->P['coaid_paket'];	
 			$data['is_critical_care']	= $this->P['is_critical_care'];	
+			$data['claid']	= $this->P['claid'];	
 					
 			//update			
 			$sql = "select * from hotel_class where hcid='$hcid'";
@@ -3234,29 +3243,37 @@ class hotelservice extends modules
                                                                 WHERE coacode LIKE '4%' AND allow_post=TRUE
                                                                 ORDER BY coacode");
 
-                $cmbcoajp = $coa->getMenu2("coaid_cost_jp",'4590',false,false,0,'class="textbox"');
+		$cmbcoajp = $coa->getMenu2("coaid_cost_jp",'4590',false,false,0,'class="textbox"');
 
-                $coa = $base->dbquery("SELECT coalesce(coacode || ' :: ' || coaname),coaid
-                                                                FROM gl_coa
-                                                                WHERE coacode LIKE '4%' AND allow_post=TRUE
-                                                                ORDER BY coacode");
+		$coa = $base->dbquery("SELECT coalesce(coacode || ' :: ' || coaname),coaid
+														FROM gl_coa
+														WHERE coacode LIKE '4%' AND allow_post=TRUE
+														ORDER BY coacode");
 
-                $cmbcoabahp = $coa->getMenu2("coaid_sales_bahp",'6140',false,false,0,'class="textbox"');
+		$cmbcoabahp = $coa->getMenu2("coaid_sales_bahp",'6140',false,false,0,'class="textbox"');
 
-                $coa = $base->dbquery("SELECT coalesce(coacode || ' :: ' || coaname),coaid
-                                                                FROM gl_coa
-                                                                WHERE coacode LIKE '4%' AND allow_post=TRUE
-                                                                ORDER BY coacode");
+		$coa = $base->dbquery("SELECT coalesce(coacode || ' :: ' || coaname),coaid
+														FROM gl_coa
+														WHERE coacode LIKE '4%' AND allow_post=TRUE
+														ORDER BY coacode");
 
-                $cmbcoaother = $coa->getMenu2("coaid_cost_other",'4578',false,false,0,'class="textbox"');
+		$cmbcoaother = $coa->getMenu2("coaid_cost_other",'4578',false,false,0,'class="textbox"');
 
-                $tpl->assign(array(
-                        'CMBCOA'                => $cmbcoa,
-                        'CMBCOAJP'      => $cmbcoajp,
-                        'CMBCOABAHP'    => $cmbcoabahp,
-                        'CMBCOAOTHER'   => $cmbcoaother,
-                        'VCOA_PAKET'            => $cmbcoa_paket
-                ));
+		$class_allianz = $base->dbquery("SELECT class_name,claid
+								FROM class_allianz
+								WHERE status = 'active'
+								ORDER BY claid");
+					
+		$cbmcla = $class_allianz->getMenu2("claid",true,false,0,'class="textbox"');
+
+		$tpl->assign(array(
+			'CMBCOA'        => $cmbcoa,
+			'CMBCOAJP'      => $cmbcoajp,
+			'CMBCOABAHP'    => $cmbcoabahp,
+			'CMBCOAOTHER'   => $cmbcoaother,
+			'VCOA_PAKET'    => $cmbcoa_paket,
+			'CMBCLA'		=> $cbmcla
+		));
 
 
 		//static assign
@@ -3370,10 +3387,13 @@ class hotelservice extends modules
 		$data['dccid']	    = @intval($this->P['dccid']);
 		$data['coaid_paket']	    = $this->P['coaid_paket'];
 
+
 		$data['coaid']                          = $this->P['coaid'];
-                        $data['coaid_cost_jp']          = $this->P['coaid_cost_jp'];
-                        $data['coaid_sales_bahp']       = $this->P['coaid_sales_bahp'];
-                        $data['coaid_cost_other']       = $this->P['coaid_cost_other'];
+		$data['coaid_cost_jp']          = $this->P['coaid_cost_jp'];
+		$data['coaid_sales_bahp']       = $this->P['coaid_sales_bahp'];
+		$data['coaid_cost_other']       = $this->P['coaid_cost_other'];
+
+		$data['claid']	= $this->P['claid'];
 
 				
 		//insert			

@@ -221,6 +221,7 @@ function otorisasi(id, autgid = 1){
 	        <input class="btn btn-primary" name="btnAllBillsB" style="{VDISP_STAT}" id="buttonsRed" type="button"  value="{Semua Tagihan Perusahaan}" onClick="popFullScreen('cetak.php?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&all=t&printable=notyet&tipe=b&dijamin={DIJAMIN_ALL}&language=id&{SID}');">
 	        <!-- END DYNAMIC BLOCK: row_allbillsbtnB -->
 
+			<input class="btn btn-primary" name="btn_bill_allianz" style="display:{VDISPALLIANZ}" id="buttonsRed" type="button"  value="Allianz Bill" onClick="NewWindow('cetak.php?mod=kasir_nh&cmd=bridging_allianz&regpid={REGPID}&pid={PID}&all=t&printable=notyet&tipe=b&dijamin={DIJAMIN_ALL}&{SID}', 'allianz', '1200', '1000', 'yes');">
 	 </td>
 	    </tr>
 		</tfoot>
