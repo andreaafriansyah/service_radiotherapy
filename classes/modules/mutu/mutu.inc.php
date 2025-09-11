@@ -2024,19 +2024,36 @@
                 $data_rec = unserialize($rs->fields['data']);
                 $data = $data_rec['ppi_sh'];
 
-                $ivl = ($rs->fields['ivl'] == '4') ? '<img src="images/ceklist.gif" />' : '';
-                $cvl = ($rs->fields['cvl'] == '5') ? '<img src="images/ceklist.gif" />' : '';
-                $uc = ($rs->fields['uc'] == '6') ? '<img src="images/ceklist.gif" />' : '';
-                $vent = ($rs->fields['vent'] == '7') ? '<img src="images/ceklist.gif" />' : '';
-                $iadp = ($rs->fields['iadp'] == '8') ? '<img src="images/ceklist.gif" />' : '';
-                $isk = ($rs->fields['isk'] == '9') ? '<img src="images/ceklist.gif" />' : '';
-                $vap = ($rs->fields['vap'] == '10') ? '<img src="images/ceklist.gif" />' : '';
-                $pleb = ($rs->fields['pleb'] == '11') ? '<img src="images/ceklist.gif" />' : '';
-                $hap = ($rs->fields['hap'] == '12') ? '<img src="images/ceklist.gif" />' : '';
-                $dekub = ($rs->fields['dekub'] == '13') ? '<img src="images/ceklist.gif" />' : '';
-                $iber = ($rs->fields['iber'] == '3') ? '<img src="images/ceklist.gif" />' : '';
-                $op = ($rs->fields['op'] == '14') ? '<img src="images/ceklist.gif" />' : '';
-                $ido = ($rs->fields['ido'] == '15') ? '<img src="images/ceklist.gif" />' : '';
+                if ($is_excel == 'yes') {
+                    $ivl  = ($rs->fields['ivl'] == '4') ? '1' : '0';
+                    $cvl  = ($rs->fields['cvl'] == '5') ? '1' : '0';
+                    $uc   = ($rs->fields['uc'] == '6') ? '1' : '0';
+                    $vent = ($rs->fields['vent'] == '7') ? '1' : '0';
+                    $iadp = ($rs->fields['iadp'] == '8') ? '1' : '0';
+                    $isk  = ($rs->fields['isk'] == '9') ? '1' : '0';
+                    $vap  = ($rs->fields['vap'] == '10') ? '1' : '0';
+                    $pleb = ($rs->fields['pleb'] == '11') ? '1' : '0';
+                    $hap  = ($rs->fields['hap'] == '12') ? '1' : '0';
+                    $dekub= ($rs->fields['dekub'] == '13') ? '1' : '0';
+                    $iber = ($rs->fields['iber'] == '3') ? '1' : '0';
+                    $op   = ($rs->fields['op'] == '14') ? '1' : '0';
+                    $ido  = ($rs->fields['ido'] == '15') ? '1' : '0';
+                } else {
+                    $ivl  = ($rs->fields['ivl'] == '4') ? '<img src="images/ceklist.gif" />' : '';
+                    $cvl  = ($rs->fields['cvl'] == '5') ? '<img src="images/ceklist.gif" />' : '';
+                    $uc   = ($rs->fields['uc'] == '6') ? '<img src="images/ceklist.gif" />' : '';
+                    $vent = ($rs->fields['vent'] == '7') ? '<img src="images/ceklist.gif" />' : '';
+                    $iadp = ($rs->fields['iadp'] == '8') ? '<img src="images/ceklist.gif" />' : '';
+                    $isk  = ($rs->fields['isk'] == '9') ? '<img src="images/ceklist.gif" />' : '';
+                    $vap  = ($rs->fields['vap'] == '10') ? '<img src="images/ceklist.gif" />' : '';
+                    $pleb = ($rs->fields['pleb'] == '11') ? '<img src="images/ceklist.gif" />' : '';
+                    $hap  = ($rs->fields['hap'] == '12') ? '<img src="images/ceklist.gif" />' : '';
+                    $dekub= ($rs->fields['dekub'] == '13') ? '<img src="images/ceklist.gif" />' : '';
+                    $iber = ($rs->fields['iber'] == '3') ? '<img src="images/ceklist.gif" />' : '';
+                    $op   = ($rs->fields['op'] == '14') ? '<img src="images/ceklist.gif" />' : '';
+                    $ido  = ($rs->fields['ido'] == '15') ? '<img src="images/ceklist.gif" />' : '';
+                }
+
 
                 $total_pasien += 1;
                 if ($rs->fields['ivl'] == '4')
@@ -4526,7 +4543,7 @@
 
     function sub_searchPasien ($base) /*{{{*/
         {
-           // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+           //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('mutu_searchPasien.html');
 
@@ -4620,7 +4637,7 @@
                                                     'RAWAT JALAN'
                                                 END) AS hrid, b.doctor_id, a.tgl_operasi, AGE(c.date_birth) AS usia, (CASE WHEN c.sex = 'm' THEN 'Laki - Laki' ELSE 'Perempuan' END) AS sex,
                                                 date_part('day', DATE(b.discharge_date)::timestamp - DATE(b.reg_date)::timestamp) AS lama_rawat, a.log_operasi AS diagnosa,
-                                    a.program_ok AS jenis_op, a.orrid, e.room_name AS room_op
+                                    a.program_ok AS jenis_op, a.orrid, e.room_name AS room_op, b.regpid
                                             FROM or_order a
                                             INNER JOIN regpatient b ON (b.regpid = a.regpid)
                                             INNER JOIN person c ON (c.pid = b.pid)
@@ -4640,7 +4657,7 @@
                                                     'RAWAT JALAN'
                                                 END) AS hrid, b.doctor_id, a.tgl_operasi, AGE(c.date_birth) AS usia, (CASE WHEN c.sex = 'm' THEN 'Laki - Laki' ELSE 'Perempuan' END) AS sex,
                                                 date_part('day', DATE(b.discharge_date)::timestamp - DATE(b.reg_date)::timestamp) AS lama_rawat, a.log_operasi AS diagnosa,
-                                    a.program_ok AS jenis_op, a.orrid, e.room_name AS room_op
+                                    a.program_ok AS jenis_op, a.orrid, e.room_name AS room_op, b.regpid
                                             FROM or_order a
                                             INNER JOIN regpatient b ON (b.regpid = a.regpid)
                                             INNER JOIN person c ON (c.pid = b.pid)
@@ -4658,7 +4675,7 @@
                                                 'RAWAT JALAN'
                                             END) AS hrid, b.doctor_id, null as tgl_operasi, AGE(c.date_birth) AS usia, (CASE WHEN c.sex = 'm' THEN 'Laki - Laki' ELSE 'Perempuan' END) AS sex,
                                             date_part('day', DATE(b.discharge_date)::timestamp - DATE(b.reg_date)::timestamp) AS lama_rawat, null AS diagnosa,
-                                        '' AS jenis_op, null as orrid, null AS room_op
+                                        '' AS jenis_op, null as orrid, null AS room_op, b.regpid
                                         FROM regpatient b 
                                         INNER JOIN person c ON (c.pid = b.pid)
                                         LEFT JOIN vhotel_allbed d ON (b.current_bed_nr = d.hbid)
@@ -4667,7 +4684,7 @@
                             )
                         ) aa
                         GROUP BY aa.pid,aa.name_real,aa.alamat,aa.no_reg,aa.reg_date,aa.discharge_date,aa.type_kunjungan,aa.unit,aa.hrid,aa.doctor_id,aa.tgl_operasi,
-                        aa.usia,aa.sex,aa.lama_rawat,aa.diagnosa,aa.jenis_op,aa.orrid,aa.room_op";
+                        aa.usia,aa.sex,aa.lama_rawat,aa.diagnosa,aa.jenis_op,aa.orrid,aa.room_op, aa.regpid";
                 }
 
    //              $sql = "SELECT b.pid, c.name_real, c.addr_str1 AS alamat, b.no_reg, b.reg_date, b.discharge_date, (CASE WHEN b.is_inpatient IS TRUE THEN 'IP' ELSE 'OP' END) AS type_kunjungan,
@@ -14687,7 +14704,7 @@ UNION SELECT 'RAWAT JALAN' AS ruang, 'RAWAT JALAN' AS room_id";
 		} /*}}}*/
 
         function sub_showSelectionData($base) {
-            //$base->db->debug=true;
+            $base->db->debug=true;
             $tpl = $base->_get_tpl('mutu_selection_popup.html');
             $tpl->defineDynamicBlock('row');
             
