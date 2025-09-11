@@ -518,9 +518,11 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 
 			$checkbox = '';
 
-			$adminPids = [1];
+			//$adminPids = [1];
+			$datauser = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'pid_resend_wa_blast'");
+                        $userpids = array_map('intval', explode(',', $datauser));
 			// tampilkan checkbox hanya jika belum pernah dikirim, atau jika user tertentu
-			if ($is_send_wa == 0 || in_array($this->S['userdata']->pid, $adminPids)) {
+			if ($is_send_wa == 0 || in_array($this->S['userdata']->pid, $userpids)) {
 				$checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['regpid']."]'/>";
 			}
 
