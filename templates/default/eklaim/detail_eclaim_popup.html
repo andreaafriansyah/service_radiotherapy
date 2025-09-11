@@ -446,7 +446,7 @@ function copyIcd ()
                     <input type="hidden" name="for_form_tarif" value="0" id="for_form_tarif" class="form-control">
                 </div>
             </fieldset>
-<div style= "clear:both"> </div>
+            <div style= "clear:both"> </div>
             <fieldset class="sxt">
                 <div>
                     <label class="float-fix">
@@ -1247,6 +1247,20 @@ function copyIcd ()
                 <td align="right">{STATUS_DC}</td>
                 <td colspan="3">{VSTATUS_DC}</td>
                         </tr>
+
+            <tr style="display:{VDISP_DIAL};">
+                <td align="right">Penggunaan Dializer</td>
+                <td>
+                    <input id="multiple_use" name="dializer_single_use" type="radio" value="0" {CHKDIAL0} onclick="updatedializer(this.value)" /><lbl>Multiple Use (reuse)</lbl>
+                    <input id="single_use" name="dializer_single_use" type="radio" value="1" {CHKDIAL1} onclick="updatedializer(this.value)" /><lbl>Single Use</lbl>
+                </td>
+                <td><input type="text" name="percendializer" id="percendializer" readonly></td>
+                <td><input type="hidden" name="totalnum" id="totalnum" readonly value="{VTOTALNUM}"><input type="text" name="totpercendializer" id="totpercendializer" readonly></td>
+            </tr>
+            <tr style="display:{VDISP_DIAL2};">
+                <td align="right">Transfusi Darah</td>
+                <td>Jumlah kantong darah: <input type="text" name="kantong_darah" id="kantong_darah" value="{VKANTONG_DARAH}" style="width:20%;text-align:center;" onkeypress="return cek_angka(event);" /> kantong</td>
+            </tr>
             <!-- B: new_discharge_covid -->
             <tr style="display:{VDISJENAZAH};">
                                 <td align="right">Pemulasaraan Jenazah</td>
