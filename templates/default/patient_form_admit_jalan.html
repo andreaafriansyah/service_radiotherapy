@@ -1546,7 +1546,8 @@ $(document).ready(function() {
 		);
 
 		var id_luar = $(this).val();
-		if (id_luar == 1 || id_luar == 2 || id_luar == 3 || id_luar == 4|| id_luar == 5|| id_luar == 6) $('#dokter_luar_rujuk').show();
+	//	if (id_luar == 1 || id_luar == 2 || id_luar == 3 || id_luar == 4|| id_luar == 5|| id_luar == 6) $('#dokter_luar_rujuk').show();
+		if (id_luar != null) $('#dokter_luar_rujuk').show();
 		else $('#dokter_luar_rujuk').hide();
 
 		chAnt(); // mobile_jknv2_new
