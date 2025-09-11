@@ -805,7 +805,7 @@ class Report_rl_63 extends Modules
                             JOIN regpatient b ON b.regpid = a.regpid AND b.is_inpatient IS FALSE
                             JOIN person c ON c.pid = b.pid 
                             JOIN icd10 d ON d.icdid = a.icdid 
-                            WHERE a.is_utama is TRUE AND DATE_PART('year', a.create_time) = $year 
+                            WHERE a.is_utama is TRUE AND d.icd2010 IS TRUE AND DATE_PART('year', a.create_time) = $year 
                               $addSql
                               AND (d.kode NOT BETWEEN 'O60' AND 'O75')
                               AND (d.kode NOT BETWEEN 'O80' AND 'O84')
@@ -1470,7 +1470,7 @@ class Report_rl_63 extends Modules
           }
   
           $data .= "<tr>
-                      <td align='center'>{$no}</td>
+                      <td style='{$boldTeks}' align='center'>{$no}</td>
                       <td style='{$boldTeks}'>{$kegiatan['data_name']}</td>
                       <td align='center'>{$jml_rs}</td>
                       <td align='center'>{$jml_bidan}</td>
