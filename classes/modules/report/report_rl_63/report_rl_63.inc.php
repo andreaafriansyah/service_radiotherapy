@@ -204,28 +204,125 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat($base){
-      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat.html');
-      $yearNow = date('Y');
-      $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      $ynow = $this->get_var('ryear',date('Y'));
-      $ryear = '<select name="ryear" id="ryear" width="100%;">';
-
-      for ($i=2015; $i <= $yearNow ; $i++) {
-        $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+      // $base->db->debug=true;
+      $xls = $this->get_var('xls','','txt');
+    
+      if($xls){
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=REKAPITULASI_KEGIATAN_PELAYANAN_FARMASI_RS_PENGADAAN_OBAT.xls');
+        $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat_xls.html');
+      }else{
+        $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_pengadaan_obat.html');
       }
 
-      $ryear .= "</select>";
-      $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
-      foreach ($months as $index => $month) {
-          $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
+      $year = $this->get_var('year', date('Y'), 'int');
+      
+      $dp = new dateparse;
+
+      // KARENA CODE GENERIK MASIH HARDCODE, JADI CUSTOM AJA YA KALO BEDA
+      $map_generik = [1,2];
+      
+      $sql = "SELECT
+                jsonb_agg(a.kode_lokasi) FILTER (WHERE b.rdmid = 466) AS fornas,
+                jsonb_agg(a.kode_lokasi) FILTER (WHERE b.rdmid = 467) AS non_fornas
+              FROM mst_lokasi a
+              JOIN rl_mapping_assign b ON (b.base_id = a.kode_lokasi AND b.rtmid = 15)";
+      $map_fornas = $base->db->getRow($sql);
+      $map_fornas['fornas'] = json_decode($map_fornas['fornas']) ?: [];
+      $map_fornas['non_fornas'] = json_decode($map_fornas['non_fornas']) ?: [];
+
+      $bind_generik = "'" . implode("','", $map_generik) . "'"; // KOLOM GENERIK TIPE NYA CHAR JADI BENTUK ARRAY NYA HARUS STRING
+      $bind_fornas = implode(',', $map_fornas['fornas']);
+      $bind_nonfornas = implode(',', $map_fornas['non_fornas']);
+
+      $select_fornas_1 = [
+        '0 AS gen_fornas',
+        '0 AS nongen_fornas',
+      ];
+      $select_nonfornas_1 = [
+        '0 AS gen_nonfornas',
+        '0 AS nongen_nonfornas',
+      ];
+      $select_fornas_2 = [
+        '0 AS jml_gen_fornas',
+        '0 AS jml_nongen_fornas'
+      ];
+      $select_nonfornas_2 = [
+        '0 AS jml_gen_nonfornas',
+        '0 AS jml_nongen_nonfornas'
+      ];
+      if ($bind_fornas) {
+        $select_fornas_1 = [
+          "SUM(CASE WHEN a.generik IN ($bind_generik) AND a.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS gen_fornas",
+          "SUM(CASE WHEN a.generik NOT IN ($bind_generik) AND a.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS nongen_fornas",
+        ];
+
+        $select_fornas_2 = [
+          "SUM(CASE WHEN x.generik IN ($bind_generik) AND x.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS jml_gen_fornas",
+          "SUM(CASE WHEN x.generik NOT IN ($bind_generik) AND x.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS jml_nongen_fornas",
+        ];
       }
-      $rmonth .= "</select>";
+      if ($bind_nonfornas) {
+        $select_nonfornas_1 = [
+          "SUM(CASE WHEN a.generik IN ($bind_generik) AND a.kode_lokasi IN ($bind_nonfornas) THEN 1 ELSE 0 END) AS gen_nonfornas",
+          "SUM(CASE WHEN a.generik NOT IN ($bind_generik) AND a.kode_lokasi IN ($bind_nonfornas) THEN 1 ELSE 0 END) AS nongen_nonfornas",
+        ];
 
+        $select_nonfornas_2 = [
+          "SUM(CASE WHEN x.generik IN ($bind_generik) AND x.kode_lokasi IN ($bind_nonfornas) THEN 1 ELSE 0 END) AS jml_gen_nonfornas",
+          "SUM(CASE WHEN x.generik NOT IN ($bind_generik) AND x.kode_lokasi IN ($bind_nonfornas) THEN 1 ELSE 0 END) AS jml_nongen_nonfornas",
+        ];
+      }
 
+      $sql = "SELECT
+                " . implode(",\n", array_merge($select_fornas_1, $select_nonfornas_1)) . "
+              FROM mst_barang a
+              WHERE a.is_logistik iS FALSE AND a.is_aktif IS TRUE";
+      $datas = $base->dbQuery($sql);
+
+      $sql = "SELECT
+                " . implode(",\n", array_merge($select_fornas_2, $select_nonfornas_2)) . "
+              FROM (
+                SELECT aa.kode_brg, cc.kode_lokasi, cc.kode_benbrg, SUM(aa.vol * bb.isikecil) AS stok, cc.generik
+                FROM gl_transdetail aa
+                LEFT JOIN barang_satuan bb ON (aa.kode_brg = bb.kode_brg AND aa.kode_satuan = bb.kode_satuan)
+                INNER JOIN mst_barang cc ON (aa.kode_brg = cc.kode_brg)
+                WHERE cc.is_logistik IS FALSE
+                  AND EXTRACT(YEAR FROM aa.trans_date) = $year
+                  AND aa.kode_brg IS NOT NULL AND aa.kode_gk IS NOT NULL AND aa.vol IS NOT NULL AND aa.vol != 0
+                  AND aa.reff_date IS NOT NULL AND aa.kode_satuan IS NOT NULL
+                  AND aa.gttid IS NOT NULL
+                GROUP BY aa.kode_brg, cc.kode_lokasi, cc.kode_benbrg, cc.generik
+                HAVING SUM(aa.vol * bb.isikecil) > 0
+              ) x";
+      $dataw = $base->dbQuery($sql);
+
+      $gen_fornas = $datas->fields['gen_fornas'] ?: 0;
+      $gen_nonfornas = $datas->fields['gen_nonfornas'] ?: 0;
+      $nongen_fornas = $datas->fields['nongen_fornas'] ?: 0;
+      $nongen_nofornas = $datas->fields['nongen_nonfornas'] ?: 0;
+      $jml_gen_fornas = $dataw->fields['jml_gen_fornas'] ?: 0;
+      $jml_gen_nonfornas = $dataw->fields['jml_gen_nonfornas'] ?: 0;
+      $jml_nongen_fornas = $dataw->fields['jml_nongen_fornas'] ?: 0;
+      $jml_nongen_nofornas = $dataw->fields['jml_nongen_nonfornas'] ?: 0;
+      
       $tpl->assign(array(
-        'VMONTH' => $rmonth,
-        'VTAHUN' => $ynow,
-        'VCB_YEAR' => $ryear,
+        'YEAR' => $year,
+        'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+        'SID' => MYSID,
+
+        'VGEN_FORNAS' => $gen_fornas,
+        'VGEN_NON_FORNAS' => $gen_nonfornas,
+        'VNON_GEN_FORNAS' => $nongen_fornas,
+        'VNON_GEN_NON_FORNAS' => $nongen_nofornas,
+        
+        'VJML_GEN_FORNAS' => $jml_gen_fornas,
+        'VJML_GEN_NON_FORNAS' => $jml_gen_nonfornas,
+        'VJML_NON_GEN_FORNAS' => $jml_nongen_fornas,
+        'VJML_NON_GEN_NON_FORNAS' => $jml_nongen_nofornas,
+        
+        'TOTAL_1' => $gen_fornas + $gen_nonfornas + $nongen_fornas + $nongen_nofornas,
+        'TOTAL_2' => $jml_gen_fornas + $jml_gen_nonfornas + $jml_nongen_fornas + $jml_nongen_nofornas,
       ));
       $this->tpl = $tpl;
   }
