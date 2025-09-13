@@ -613,6 +613,8 @@ class api extends Modules
 					INNER JOIN radiologi_setup rs ON ro.rsid = rs.rsid
 					WHERE r.no_reg = '$no_reg'";
 		} else {
+
+			// add penyesuaikan penampilan query
 			$sql = "SELECT
 					loc.locid AS romid,
 					to_char(
@@ -629,6 +631,8 @@ class api extends Modules
 					WHERE r.no_reg = '$no_reg'
 					AND (loc.is_pa IS DISTINCT FROM TRUE)  -- setara dengan is_pa != true
 					GROUP BY loc.locid;";
+			// end penyesuaian penampilan query
+
 			// $sql = "SELECT loc.locid as romid, 
 			// 			substr(b.specimen_dt, 1, 4) || '-' || 
 			// 			substr(b.specimen_dt, 5, 2) || '-' || 
