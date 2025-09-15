@@ -19613,7 +19613,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
     $doctor_id = $this->get_var('doctor_id');
 		$pid = $this->get_var('pid');
 		$noreg = $this->get_var('noreg');
-    //$base->db->debug = true;
+    #if($this->S['userdata']->pid == 1)$base->db->debug = true;
 
 		$ftid = @intval($this->get_var('ftid'));
     
@@ -19657,13 +19657,17 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               CASE WHEN a.bill_type='d' THEN 'Discount'
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
-              END AS disc_type, bb.type_name, d.disc_notes, a.bill_type, f.name_real as create_name
+	      END AS disc_type, bb.type_name, d.disc_notes, a.bill_type, f.name_real as create_name,
+		(CASE WHEN b.ifirm_id IS NOT NULL THEN ba.ifirm_name ELSE 'Umum' END) penjamin_utama,
+		(CASE WHEN g.ifirm_id IS NOT NULL THEN h.ifirm_name ELSE '-' END) penjamin_tambahan
             FROM bill_patient_row a
 			LEFT JOIN person e ON a.doctor_id=e.pid
 			LEFT JOIN person f ON a.create_id = f.pid 
 			, regpatient b
 			LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
-			LEFT JOIN firm_type bb ON ba.ftid = bb.ftid
+			LEFT JOIN firm_type bb ON ba.ftid = bb.ftid	
+                    	LEFT JOIN regpatient_insurance g ON (b.regpid = g.regpid AND g.ifirm_id <> b.ifirm_id)
+			LEFT JOIN insurance_firm h ON (g.ifirm_id = h.ifirm_id)
 			,person c, bill_patient d
             WHERE a.regpid=b.regpid AND b.pid=c.pid AND a.bpid=d.bpid AND a.bill_type <> 'n'  AND a.discount > 0
               AND DATE(d.bill_date) BETWEEN '".$dates['start']."' AND '".$dates['end']."' ".$addsql."
@@ -19701,15 +19705,17 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         'VDISCHARGE_DATE' => $d->dbtstamp2string($rs->fields['discharge_date']),
         'VDESC'  => $rs->fields['description'],
         'VTYPE_DISC'  => $rs->fields['disc_type'],
-		'VKET_DISC'     => $rs->fields['disc_notes'],
-		'VKASIR'  => $kasir_nm,
+	'VKET_DISC'     => $rs->fields['disc_notes'],
+	'VKASIR'  => $kasir_nm,
         'VHARGA'    => ($this->get_var('is_excel') == 1) ? $rs->fields['real_amount'] : $this->format_money($this, $rs->fields['real_amount']),
         'VDISC'     => ($this->get_var('is_excel') == 1) ? $rs->fields['discount'] : $this->format_money($base, $rs->fields['discount']),
         'VDIBAYAR'  => ($this->get_var('is_excel') == 1) ? $rs->fields['amount'] : $this->format_money($base, $rs->fields['amount']),
         'VNAMA_DR'  => $rs->fields['nama_dr'],
         'VBILL_DATE'  => $d->dbtstamp2string($rs->fields['bill_date']),
         'VTYPE_NAME'=> $rs->fields['type_name'],
-      ));
+     	'VPENJ'	    => $rs->fields['penjamin_utama'],
+	'VPENJ_X'   => $rs->fields['penjamin_tambahan']
+       ));
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
     }
