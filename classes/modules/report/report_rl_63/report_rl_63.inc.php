@@ -3513,28 +3513,124 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_pelayanan_farmasi_rs_resep($base){
-    $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_resep.html');
+    // $base->db->debug=true;
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=REKAPITULASI_KEGIATAN_PELAYANAN_FARMASI_RS_RESEP.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_resep_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_pelayanan_farmasi_rs_resep.html');
+    }
+
     $yearNow = date('Y');
-    $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    $ynow = $this->get_var('ryear',date('Y'));
-    $ryear = '<select name="ryear" id="ryear" width="100%;">';
+    $year = $this->get_var('year', date('Y'), 'int');
 
-    for ($i=2015; $i <= $yearNow ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
+    $dp = new dateparse;
+
+    // KARENA CODE GENERIK MASIH HARDCODE, JADI CUSTOM AJA YA KALO BEDA
+    $map_generik = [1,2];
+
+    $sql = "SELECT
+              jsonb_agg(a.kode_lokasi) FILTER (WHERE b.rdmid = 466) AS fornas,
+              jsonb_agg(a.kode_lokasi) FILTER (WHERE b.rdmid = 467) AS non_fornas
+            FROM mst_lokasi a
+            JOIN rl_mapping_assign b ON (b.base_id = a.kode_lokasi AND b.rtmid = 15)";
+    $map_fornas = $base->db->getRow($sql);
+    $map_fornas['fornas'] = json_decode($map_fornas['fornas']) ?: [];
+    $map_fornas['non_fornas'] = json_decode($map_fornas['non_fornas']) ?: [];
+
+    $bind_generik = "'" . implode("','", $map_generik) . "'"; // KOLOM GENERIK TIPE NYA CHAR JADI BENTUK ARRAY NYA HARUS STRING
+    $bind_fornas = implode(',', $map_fornas['fornas']);
+    $bind_nonfornas = implode(',', $map_fornas['non_fornas']);
+
+    $select_fornas = [
+      '0 AS rajal_gen_fornas',
+      '0 AS rajal_nongen_fornas',
+      '0 AS igd_gen_fornas',
+      '0 AS igd_nongen_fornas',
+      '0 AS ranap_gen_fornas',
+      '0 AS ranap_nongen_fornas',
+    ];
+    $select_nonfornas = [
+      '0 AS rajal_gen_nonfornas',
+      '0 AS rajal_nongen_nonfornas',
+      '0 AS igd_gen_nonfornas',
+      '0 AS igd_nongen_nonfornas',
+      '0 AS ranap_gen_nonfornas',
+      '0 AS ranap_nongen_nonfornas',
+    ];
+    if ($bind_fornas) {
+      $select_fornas = [
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr <> 18 AND c.generik IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS rajal_gen_fornas",
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr <> 18 AND c.generik NOT IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS rajal_nongen_fornas",
+
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr = 18 AND c.generik IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS igd_gen_fornas",
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr = 18 AND c.generik NOT IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS igd_nongen_fornas",
+
+        "SUM(CASE WHEN reg.is_inpatient = 't' AND c.generik IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS ranap_gen_fornas",
+        "SUM(CASE WHEN reg.is_inpatient = 't' AND c.generik NOT IN ($bind_generik) AND c.kode_lokasi IN ($bind_fornas) THEN 1 ELSE 0 END) AS ranap_nongen_fornas",
+      ];
+    }
+    if ($bind_nonfornas) {
+      $select_nonfornas = [
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr <> 18 AND c.generik IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS rajal_gen_nonfornas",
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr <> 18 AND c.generik NOT IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS rajal_nongen_nonfornas",
+
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr = 18 AND c.generik IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS igd_gen_nonfornas",
+        "SUM(CASE WHEN reg.is_inpatient = 'f' AND reg.current_dept_nr = 18 AND c.generik NOT IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS igd_nongen_nonfornas",
+        
+        "SUM(CASE WHEN reg.is_inpatient = 't' AND c.generik IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS ranap_gen_nonfornas",
+        "SUM(CASE WHEN reg.is_inpatient = 't' AND c.generik NOT IN ($bind_generik) AND (c.kode_lokasi IN ($bind_nonfornas) OR c.kode_lokasi = 0 OR c.kode_lokasi IS NULL) THEN 1 ELSE 0 END) AS ranap_nongen_nonfornas",
+      ];
     }
 
-    $ryear .= "</select>";
-    $rmonth = '<select name="rmonth" id="rmonth" style="width:100%;">';
-    foreach ($months as $index => $month) {
-        $rmonth .= '<option value="'.($index + 1).'">'.$month.'</option>';
-    }
-    $rmonth .= "</select>";
+    $sql = "SELECT
+              " . implode(",\n", array_merge($select_fornas, $select_nonfornas)) . "
+            FROM bill_patient_row a
+            JOIN transaksi_d b ON a.bill_id = b.kode_trans_d
+            JOIN mst_barang c ON c.kode_brg = b.kode_brg
+            JOIN regpatient reg ON reg.regpid = a.regpid
+            WHERE c.is_logistik iS FALSE AND EXTRACT(YEAR FROM a.input_date) = $year";
+    $datas = $base->dbQuery($sql);
 
+    $rajal_gen_fornas = $datas->fields['rajal_gen_fornas'] ?: 0;
+    $rajal_nongen_fornas = $datas->fields['rajal_nongen_fornas'] ?: 0;
+    $igd_gen_fornas = $datas->fields['igd_gen_fornas'] ?: 0;
+    $igd_nongen_fornas = $datas->fields['igd_nongen_fornas'] ?: 0;
+    $ranap_gen_fornas = $datas->fields['ranap_gen_fornas'] ?: 0;
+    $ranap_nongen_fornas = $datas->fields['ranap_nongen_fornas'] ?: 0;
+
+    $rajal_gen_nonfornas = $datas->fields['rajal_gen_nonfornas'] ?: 0;
+    $rajal_nongen_nonfornas = $datas->fields['rajal_nongen_nonfornas'] ?: 0;
+    $igd_gen_nonfornas = $datas->fields['igd_gen_nonfornas'] ?: 0;
+    $igd_nongen_nonfornas = $datas->fields['igd_nongen_nonfornas'] ?: 0;
+    $ranap_gen_nonfornas = $datas->fields['ranap_gen_nonfornas'] ?: 0;
+    $ranap_nongen_nonfornas = $datas->fields['ranap_nongen_nonfornas'] ?: 0;
 
     $tpl->assign(array(
-      'VMONTH' => $rmonth,
-      'VTAHUN' => $ynow,
-      'VCB_YEAR' => $ryear,
+      'YEAR' => $year,
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'SID' => MYSID,
+
+      'VRAJAL_GEN_FORNAS' => $rajal_gen_fornas,
+      'VRAJAL_GEN_NON_FORNAS' => $rajal_gen_nonfornas,
+      'VRAJAL_NON_GEN_FORNAS' => $rajal_nongen_fornas,
+      'VRAJAL_NON_GEN_NON_FORNAS' => $rajal_nongen_nonfornas,
+      'TOTAL_RAJAL' => $rajal_gen_fornas + $rajal_gen_nonfornas + $rajal_nongen_fornas + $rajal_nongen_nonfornas,
+
+      'VIGD_GEN_FORNAS' => $igd_gen_fornas,
+      'VIGD_GEN_NON_FORNAS' => $igd_gen_nonfornas,
+      'VIGD_NON_GEN_FORNAS' => $igd_nongen_fornas,
+      'VIGD_NON_GEN_NON_FORNAS' => $igd_nongen_nonfornas,
+      'TOTAL_IGD' => $igd_gen_fornas + $igd_gen_nonfornas + $igd_nongen_fornas + $igd_nongen_nonfornas,
+
+      'VRANAP_GEN_FORNAS' => $ranap_gen_fornas,
+      'VRANAP_GEN_NON_FORNAS' => $ranap_gen_nonfornas,
+      'VRANAP_NON_GEN_FORNAS' => $ranap_nongen_fornas,
+      'VRANAP_NON_GEN_NON_FORNAS' => $ranap_nongen_nonfornas,
+      'TOTAL_RANAP' => $ranap_gen_fornas + $ranap_gen_nonfornas + $ranap_nongen_fornas + $ranap_nongen_nonfornas,
     ));
     $this->tpl = $tpl;
   }
