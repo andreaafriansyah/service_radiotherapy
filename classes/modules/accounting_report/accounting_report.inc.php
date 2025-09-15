@@ -17438,7 +17438,7 @@ function cariLabaTahunIni($base,$std_type,$gpend,$mymonth='')/*{{{*/
 
   function sub_report_trial_balance_new_format($base, $is_excel=false, $from_cf_report = false)/*{{{*/
   {
-  	if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  	// if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     //luki: auto balance ajalah
     loadclass('modules.accounting');
@@ -17724,20 +17724,20 @@ $mutasi_laba_kredit_py = $rets_this_month_kredit_py[4] + $rets_this_month_kredit
           'VCOA'  => $coacode,
           'VDESC' => '&nbsp;&nbsp;<B>SUBTOTAL '.$coaname.'</b>',
           'SNORM' => '',
-          'BBAL'  => ($is_excel) ? number_format($bbg, 2, ',', '') : $this->format_money($base,$bbg,false,2),
-          'EB'    => ($is_excel) ? number_format($ebg, 2, ',', '') : $this->format_money($base,$ebg,false,2),
-					'KRE'   => ($is_excel) ? number_format($sub_cre, 2, ',', '') : $this->format_money($base,$sub_cre,false,2),
-          'DEB'   => ($is_excel) ? number_format($sub_deb, 2, ',', '') : $this->format_money($base,$sub_deb,false,2),
-          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($sub_bb_deb, 2, ',', '') : $this->format_money($base,$sub_bb_deb,false,2),
-          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($sub_bb_kre, 2, ',', '') : $this->format_money($base,$sub_bb_kre,false,2),
-          'DEB_TO_THISMONTH' => ($is_excel) ? number_format($sub_deb_to_thismonth, 2, ',', '') : $this->format_money($base,$sub_deb_to_thismonth,false,2),
-          'KRE_TO_THISMONTH' => ($is_excel) ? number_format($sub_kre_to_thismonth, 2, ',', '') : $this->format_money($base,$sub_kre_to_thismonth,false,2),
-          'DEB_TO_END' => ($is_excel) ? number_format($sub_deb_closing, 2, ',', '') : $this->format_money($base,$sub_deb_closing,false,2),
-          'KRE_TO_END' => ($is_excel) ? number_format($sub_kre_closing, 2, ',', '') : $this->format_money($base,$sub_kre_closing,false,2),
+          'BBAL'  => ($is_excel) ? number_format(abs($bbg), 0, ',', '') : $this->format_money($base,abs($bbg),false,0),
+          'EB'    => ($is_excel) ? number_format(abs($ebg), 0, ',', '') : $this->format_money($base,abs($ebg),false,0),
+          'KRE'   => ($is_excel) ? number_format(abs($sub_cre), 0, ',', '') : $this->format_money($base,abs($sub_cre),false,0),
+          'DEB'   => ($is_excel) ? number_format(abs($sub_deb), 0, ',', '') : $this->format_money($base,abs($sub_deb),false,0),
+          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format(abs($sub_bb_deb), 0, ',', '') : $this->format_money($base,abs($sub_bb_deb),false,0),
+          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format(abs($sub_bb_kre), 0, ',', '') : $this->format_money($base,abs($sub_bb_kre),false,0),
+          'DEB_TO_THISMONTH' => ($is_excel) ? number_format(abs($sub_deb_to_thismonth), 0, ',', '') : $this->format_money($base,abs($sub_deb_to_thismonth),false,0),
+          'KRE_TO_THISMONTH' => ($is_excel) ? number_format(abs($sub_kre_to_thismonth), 0, ',', '') : $this->format_money($base,abs($sub_kre_to_thismonth),false,0),
+          'DEB_TO_END' => ($is_excel) ? number_format(abs($sub_deb_closing), 0, ',', '') : $this->format_money($base,abs($sub_deb_closing),false,0),
+          'KRE_TO_END' => ($is_excel) ? number_format(abs($sub_kre_closing), 0, ',', '') : $this->format_money($base,abs($sub_kre_closing),false,0),
         ));
-				$sub_bb_deb = $sub_bb_kre = $sub_deb_to_thismonth = $sub_kre_to_thismonth = $sub_deb_closing = $sub_kre_closing = $sub_deb = $sub_cre = 0;
+        $sub_bb_deb = $sub_bb_kre = $sub_deb_to_thismonth = $sub_kre_to_thismonth = $sub_deb_closing = $sub_kre_closing = $sub_deb = $sub_cre = 0;
         $tpl->parseConcatDynamic('row');
-				}
+        }	
         if ($from_cf_report)
         {
           $this->arr_result[$coacode]['coaname'] = $coaname;
@@ -18001,27 +18001,27 @@ if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
 }
 
 
-        $tpl->assignDynamic('row', array(
+       $tpl->assignDynamic('row', array(
           'VNO'   => $i,
           'VCOA'  => $rs->fields['coacode'],
           //'VDESC' => '&nbsp;'.$rs->fields['coaname'],
-	  #'VDESC' => '&nbsp;<a href = "?mod=accounting_report_print&cmd=show_report&reptype=overview_ledger&is_excel=0&ryear='.$ryear.'&rmonth='.$rmonth.'&gpid=10&coaid='.$rs->fields['coaid'].'&coaid2='.$rs->fields['coaid'].'&tbtype='.$tbtype.'&startdate=01-'.$rmonth.'-'.$ryear.'&enddate='.$tglAkhir.'-'.$rmonth.'-'.$ryear.'&'.MYSID.'&cctype=&show_coa=&eyear=2014&emonth1=7&emonth2=7&is_penunjang=1" onClick="NewWindow(this.href,\'detail\',\'1050\',\'700\',\'yes\');return false;">'.$rs->fields['coaname'].'</a>',
+    #'VDESC' => '&nbsp;<a href = "?mod=accounting_report_print&cmd=show_report&reptype=overview_ledger&is_excel=0&ryear='.$ryear.'&rmonth='.$rmonth.'&gpid=10&coaid='.$rs->fields['coaid'].'&coaid2='.$rs->fields['coaid'].'&tbtype='.$tbtype.'&startdate=01-'.$rmonth.'-'.$ryear.'&enddate='.$tglAkhir.'-'.$rmonth.'-'.$ryear.'&'.MYSID.'&cctype=&show_coa=&eyear=2014&emonth1=7&emonth2=7&is_penunjang=1" onClick="NewWindow(this.href,\'detail\',\'1050\',\'700\',\'yes\');return false;">'.$rs->fields['coaname'].'</a>',
           'VDESC' => '&nbsp;<a href = "'.$href.'" onClick="NewWindow(this.href, \'test\', \'1050\', \'700\', \'yes\'); return false;">'.$rs->fields['coaname'].'</a>',
           'SNORM' => $rs->fields['default_debet'] == 't' ? 'Dr':'Cr',
-          // 'BBAL'  => $this->format_money($base,$bb,false,2),
-          // 'EB'    => $this->format_money($base,$eb,false,2),
-          // 'KRE'   => $this->format_money($base,$cre,false,2),
-          // 'DEB'   => $this->format_money($base,$deb,false,2),
-          'BBAL'  => ($is_excel) ? number_format($bb, 2, ',', '') : $this->format_money($base,$bb,false,2),
-          'EB'    => ($is_excel) ? number_format($eb, 2, ',', '') : $this->format_money($base,$eb,false,2),
-          'KRE'   => ($is_excel) ? number_format($cre, 2, ',', '') : $this->format_money($base,$cre,false,2),
-          'DEB'   => ($is_excel) ? number_format($deb, 2, ',', '') : $this->format_money($base,$deb,false,2),
-					'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($bb_deb, 2, ',', '') : $this->format_money($base,$bb_deb,false,2),
-          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($bb_kre, 2, ',', '') : $this->format_money($base,$bb_kre,false,2),
-					'DEB_TO_THISMONTH' => ($is_excel) ? number_format($deb_to_thismonth, 2, ',', '') : $this->format_money($base,$deb_to_thismonth,false,2),
-					'KRE_TO_THISMONTH' => ($is_excel) ? number_format($kre_to_thismonth, 2, ',', '') : $this->format_money($base,$kre_to_thismonth,false,2),
-					'DEB_TO_END' => ($is_excel) ? number_format($deb_closing, 2, ',', '') : $this->format_money($base,$deb_closing,false,2),
-					'KRE_TO_END' => ($is_excel) ? number_format($kre_closing, 2, ',', '') : $this->format_money($base,$kre_closing,false,2),
+          // 'BBAL'  => $this->format_money($base,abs($bb),false,0),
+          // 'EB'    => $this->format_money($base,abs($eb),false,0),
+          // 'KRE'   => $this->format_money($base,abs($cre),false,0),
+          // 'DEB'   => $this->format_money($base,abs($deb),false,0),
+          'BBAL'  => ($is_excel) ? abs(number_format($bb, 0, ',', '')) : $this->format_money($base,abs($bb),false,0),
+          'EB'    => ($is_excel) ? abs(number_format($eb, 0, ',', '')) : $this->format_money($base,abs($eb),false,0),
+          'KRE'   => ($is_excel) ? abs(number_format($cre, 0, ',', '')) : $this->format_money($base,abs($cre),false,0),
+          'DEB'   => ($is_excel) ? abs(number_format($deb, 0, ',', '')) : $this->format_money($base,abs($deb),false,0),
+          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? abs(number_format($bb_deb, 0, ',', '')) : $this->format_money($base,abs($bb_deb),false,0),
+          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? abs(number_format($bb_kre, 0, ',', '')) : $this->format_money($base,abs($bb_kre),false,0),
+          'DEB_TO_THISMONTH' => ($is_excel) ? abs(number_format($deb_to_thismonth, 0, ',', '')) : $this->format_money($base,abs($deb_to_thismonth),false,0),
+          'KRE_TO_THISMONTH' => ($is_excel) ? abs(number_format($kre_to_thismonth, 0, ',', '')) : $this->format_money($base,abs($kre_to_thismonth),false,0),
+          'DEB_TO_END' => ($is_excel) ? abs(number_format($deb_closing, 0, ',', '')) : $this->format_money($base,abs($deb_closing),false,0),
+          'KRE_TO_END' => ($is_excel) ? abs(number_format($kre_closing, 0, ',', '')) : $this->format_money($base,abs($kre_closing),false,0),
         ));
 
 				if($rs->fields['default_account'] == 'INCOMESUMMARY_ACCT' || $rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
@@ -18090,22 +18090,22 @@ if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
           'VCOA'  => $coacode,
           'VDESC' => '&nbsp;&nbsp;<B>SUBTOTAL '.$coaname.'</b>',
           'SNORM' => '',
-          // 'BBAL'  => $this->format_money($base,$bbg,false,2),
-          // 'EB'    => $this->format_money($base,$ebg,false,2),
-          // 'KRE'   => $this->format_money($base,$totcreg,false,2),
-          // 'DEB'   => $this->format_money($base,$totdebg,false,2),
-					'BBAL'  => ($is_excel) ? number_format($bb, 2, ',', '') : $this->format_money($base,$bb,false,2),
-          'EB'    => ($is_excel) ? number_format($eb, 2, ',', '') : $this->format_money($base,$eb,false,2),
-          'KRE'   => ($is_excel) ? number_format($cre, 2, ',', '') : $this->format_money($base,$cre,false,2),
-          'DEB'   => ($is_excel) ? number_format($deb, 2, ',', '') : $this->format_money($base,$deb,false,2),
-					'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($bb_deb, 2, ',', '') : $this->format_money($base,$bb_deb,false,2),
-          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($bb_kre, 2, ',', '') : $this->format_money($base,$bb_kre,false,2),
-          'DEB_TO_THISMONTH' => ($is_excel) ? number_format($deb_to_thismonth, 2, ',', '') : $this->format_money($base,$deb_to_thismonth,false,2),
-          'KRE_TO_THISMONTH' => ($is_excel) ? number_format($kre_to_thismonth, 2, ',', '') : $this->format_money($base,$kre_to_thismonth,false,2),
-          'DEB_TO_END' => ($is_excel) ? number_format($deb_closing, 2, ',', '') : $this->format_money($base,$deb_closing,false,2),
-          'KRE_TO_END' => ($is_excel) ? number_format($kre_closing, 2, ',', '') : $this->format_money($base,$kre_closing,false,2),
+          // 'BBAL'  => $this->format_money($base,abs($bbg),false,0),
+          // 'EB'    => $this->format_money($base,abs($ebg),false,0),
+          // 'KRE'   => $this->format_money($base,abs($totcreg),false,0),
+          // 'DEB'   => $this->format_money($base,abs($totdebg),false,0),
+          'BBAL'  => ($is_excel) ? number_format(abs($bb), 0, ',', '') : $this->format_money($base,abs($bb),false,0),
+          'EB'    => ($is_excel) ? number_format(abs($eb), 0, ',', '') : $this->format_money($base,abs($eb),false,0),
+          'KRE'   => ($is_excel) ? number_format(abs($cre), 0, ',', '') : $this->format_money($base,abs($cre),false,0),
+          'DEB'   => ($is_excel) ? number_format(abs($deb), 0, ',', '') : $this->format_money($base,abs($deb),false,0),
+          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format(abs($bb_deb), 0, ',', '') : $this->format_money($base,abs($bb_deb),false,0),
+          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format(abs($bb_kre), 0, ',', '') : $this->format_money($base,abs($bb_kre),false,0),
+          'DEB_TO_THISMONTH' => ($is_excel) ? number_format(abs($deb_to_thismonth), 0, ',', '') : $this->format_money($base,abs($deb_to_thismonth),false,0),
+          'KRE_TO_THISMONTH' => ($is_excel) ? number_format(abs($kre_to_thismonth), 0, ',', '') : $this->format_money($base,abs($kre_to_thismonth),false,0),
+          'DEB_TO_END' => ($is_excel) ? number_format(abs($deb_closing), 0, ',', '') : $this->format_money($base,abs($deb_closing),false,0),
+          'KRE_TO_END' => ($is_excel) ? number_format(abs($kre_closing), 0, ',', '') : $this->format_money($base,abs($kre_closing),false,0),
       ));
-      $tpl->parseConcatDynamic('row');
+			$tpl->parseConcatDynamic('row');
 
     }
 
@@ -18123,29 +18123,29 @@ if($rs->fields['default_account'] == 'RETAINEDEARNING_ACCT') {
 $tot_deb_to_thismonth = array_sum($tot_deb_to_thismonth); //$tot_deb_to_thismonth[1] - ($tot_deb_to_thismonth[2] + $tot_deb_to_thismonth[3]);
 $tot_kre_to_thismonth = array_sum($tot_kre_to_thismonth); //$tot_kre_to_thismonth[1] - ($tot_kre_to_thismonth[2] + $tot_kre_to_thismonth[3]);
 $tot_deb = array_sum($tot_deb); //$tot_deb[1] - ($tot_deb[2] + $tot_deb[3]);
-echo "INI AKHIR: ";
-echo print_r($tot_kre_closing);
-echo "-----";
-echo "PER COA: ";
-echo print_r($tot_kre_closing_percoa);
+// echo "INI AKHIR: ";
+// echo print_r($tot_kre_closing);
+// echo "-----";
+// echo "PER COA: ";
+// echo print_r($tot_kre_closing_percoa);
 $tot_deb_closing = $tot_deb_closing[1] - ($tot_deb_closing[2] + $tot_deb_closing[3]);
 $tot_kre_closing = $tot_kre_closing[1] - ($tot_kre_closing[2] + $tot_kre_closing[3]);
     $tpl->assignDynamic('row', array(
-			  'VNO'   => '',
-				'VCOA'  => '',
-				'VDESC' => '<b>GRAND TOTAL</b>',
-				'SNORM' => '',
-				'BBAL'  => '',
-				'KRE'   => ($is_excel) ? number_format($tot_cre, 2, ',', '') : $this->format_money($base,$tot_cre,false),
-          'DEB'   => ($is_excel) ? number_format($tot_deb, 2, ',', '') : $this->format_money($base,$tot_deb,false),
-          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format($tot_bb_deb, 2, ',', '') : $this->format_money($base,intval($tot_bb_deb),false),
-          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format($tot_bb_kre, 2, ',', '') : $this->format_money($base,intval($tot_bb_kre),false),
-          'DEB_TO_THISMONTH' => ($is_excel) ? number_format($tot_deb_to_thismonth, 2, ',', '') : $this->format_money($base,$tot_deb_to_thismonth,false),
-          'KRE_TO_THISMONTH' => ($is_excel) ? number_format($tot_kre_to_thismonth, 2, ',', '') : $this->format_money($base,$tot_kre_to_thismonth,false),
-          'DEB_TO_END' => ($is_excel) ? number_format($tot_deb_closing, 2, ',', '') : $this->format_money($base,$tot_deb_closing,false),
-          'KRE_TO_END' => ($is_excel) ? number_format($tot_kre_closing, 2, ',', '') : $this->format_money($base,$tot_kre_closing,false),
+        'VNO'   => '',
+        'VCOA'  => '',
+        'VDESC' => '<b>GRAND TOTAL</b>',
+        'SNORM' => '',
+        'BBAL'  => '',
+        'KRE'   => ($is_excel) ? number_format(abs($tot_cre), 0, ',', '') : $this->format_money($base,abs($tot_cre),false),
+          'DEB'   => ($is_excel) ? number_format(abs($tot_deb), 0, ',', '') : $this->format_money($base,abs($tot_deb),false),
+          'BBAL_DEBIT_FIRST_YEAR' => ($is_excel) ? number_format(abs($tot_bb_deb), 0, ',', '') : $this->format_money($base,abs(intval($tot_bb_deb)),false),
+          'BBAL_KREDIT_FIRST_YEAR' => ($is_excel) ? number_format(abs($tot_bb_kre), 0, ',', '') : $this->format_money($base,abs(intval($tot_bb_kre)),false),
+          'DEB_TO_THISMONTH' => ($is_excel) ? number_format(abs($tot_deb_to_thismonth), 0, ',', '') : $this->format_money($base,abs($tot_deb_to_thismonth),false),
+          'KRE_TO_THISMONTH' => ($is_excel) ? number_format(abs($tot_kre_to_thismonth), 0, ',', '') : $this->format_money($base,abs($tot_kre_to_thismonth),false),
+          'DEB_TO_END' => ($is_excel) ? number_format(abs($tot_deb_closing), 0, ',', '') : $this->format_money($base,abs($tot_deb_closing),false),
+          'KRE_TO_END' => ($is_excel) ? number_format(abs($tot_kre_closing), 0, ',', '') : $this->format_money($base,abs($tot_kre_closing),false),
     ));
-    $tpl->parseConcatDynamic('row');
+		$tpl->parseConcatDynamic('row');
 
     if ($is_excel)
     {
