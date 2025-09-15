@@ -71,7 +71,7 @@
 
         function sub_apiGetPatientDocs (&$base) /*{{{*/
 	{
-		//if($this->S['userdata']->pid==1) $base->db->debug=true;
+		// if($this->S['userdata']->pid==1) $base->db->debug=true;
             $pid = intval($this->get_var('pid'));
             $regpid = intval($this->get_var('regpid'));
             $regnum = $this->get_var('regnum');
@@ -2385,7 +2385,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
             $is_use_esign_configs = (!empty($this->S['userdata']->esign_configs)) ? 't' : 'f';
             if (!empty(json_decode($rs->fields['data_signer'], true))) {
               $base->db->SetFetchMode(ADODB_FETCH_ASSOC);
-              $data_signer = $base->dbQuery("SELECT x.*, b.name_real AS signer_name_real, d.signer_status, c.edid, d.sign_url,
+              $data_signer = $base->dbQuery("SELECT x.*, COALESCE(e.name_real,b.name_real) AS signer_name_real, d.signer_status, c.edid, d.sign_url,
                   (CASE
                     WHEN d.signer_status = 0 THEN 'Waiting'
                     WHEN d.signer_status = 1 THEN 'Signed'
@@ -2399,7 +2399,8 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
                 ) x
                 LEFT JOIN person b ON x.signer_id = b.pid
                 LEFT JOIN esign_document c ON x.adlid = c.reff_id AND c.source = 'form_builder'
-                LEFT JOIN esign_document_signer d ON c.edid = d.edid AND x.signature = d.signature_text");
+		LEFT JOIN esign_document_signer d ON c.edid = d.edid AND x.signature = d.signature_text
+		LEFT JOIN esign_relations e ON x.signer_id = e.pid");
               $base->db->SetFetchMode(ADODB_FETCH_DEFAULT);
               $data_signer = $data_signer->GetAssoc();
             }
@@ -3325,7 +3326,7 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
         die('Failed on Updating E-Sign Signer Data!');
       }
 
-      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
       $base->db->beginTrans();
 
       $dir = "esign/unsigned/";
@@ -3406,7 +3407,8 @@ $sqlp = "SELECT nama, pid FROM list_perawat ORDER BY LOWER(nama)";
         loadClass('esign');
         $es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
         $upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
-        if ($upload_result['status'] != 'ok') {
+	
+	if ($upload_result['status'] != 'ok') {
           die('Gagal Mengirim Dokumen ke Provider!');
         }
       }
