@@ -1883,7 +1883,10 @@ class person extends Modules
 			$this->sub_add_person($base);
 			return;
 		}
-    */
+	 */
+		if($this->S['userdata']->pid == 1){
+			//var_dump($_POST);exit;
+		}
 	//if($this->S['userdata']->pid==1)$base->db->debug=true;
 		$base->db->beginTrans();
 		$base->dbquery("SELECT confname from configs_rs where confname='pid_baru' FOR UPDATE");
@@ -2081,8 +2084,19 @@ class person extends Modules
 					$record['zip_code_ktp'] = $id_kelurahan_ktp."-".$real_zip_code_ktp."-".$id_kabupaten_ktp;
 					
 					$real_contact_zip = $record['contact_zip'];
-					if($record['contact_zip'] && $record['contact_province'] && $record['contact_kabupaten'] && $record['contact_kelurahan']) {
-						$id_contact_province = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['contact_province']."'");
+					if($record['contact_zip'] && $record['contact_prov'] && $record['contact_kabupaten'] && $record['contact_kelurahan']) {
+					$id_contact_province = $base->dbGetOne("
+    SELECT prov_id 
+    FROM provinsi 
+    WHERE provinsi ILIKE '".$record['contact_prov']."'
+");
+								
+								//if($this->S['userdata']->pid == 1)
+						//{
+							//echo $id_contact_province;exit;
+						//}
+
+						//$id_contact_province = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['contact_prov']."'");
 						$id_contact_kabupaten = $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE kabupaten = '".$record['contact_kabupaten']."' AND prov_id = '".$id_contact_province."'");
 						$id_contact_kelurahan = $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE kelurahan = '".$record['contact_kelurahan']."' AND kab_id = '".$id_contact_kabupaten."'");
 	
@@ -2217,7 +2231,10 @@ class person extends Modules
 
 			// KONSOLIDASI
 			$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
-			if($base->db->debug != true && $use_konsol == 't') {
+		    if($base->db->debug != true && $use_konsol == 't') {
+			    //if($this->S['userdata']->pid == 1){
+				    //var_dump($_POST);exit;
+			    //}
 				$real_zip_code_ktp = $record['zip_code_ktp'];
 				$id_province_ktp = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE lower(provinsi) = '".strtolower($record['province_ktp'])."'");
 				$id_kabupaten_ktp = $id_province_ktp ? $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE lower(kabupaten) = '".strtolower($record['kabupaten_ktp'])."' AND prov_id = '".$id_province_ktp."'") : 0;
@@ -2225,8 +2242,13 @@ class person extends Modules
 				$record['zip_code_ktp'] = $id_kelurahan_ktp."-".$real_zip_code_ktp."-".$id_kabupaten_ktp;
 				
 				$real_contact_zip = $record['contact_zip'];
-				if($record['contact_zip'] && $record['contact_province'] && $record['contact_kabupaten'] && $record['contact_kelurahan']) {
-					$id_contact_province = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['contact_province']."'");
+				if($record['contact_zip'] && $record['contact_prov'] && $record['contact_kabupaten'] && $record['contact_kelurahan']) {
+					$id_contact_province = $base->dbGetOne("
+    SELECT prov_id 
+    FROM provinsi 
+    WHERE provinsi ILIKE '%".$record['contact_prov']."%'
+");
+					//$id_contact_province = $base->dbGetOne("SELECT prov_id FROM provinsi WHERE provinsi = '".$record['contact_prov']."'");
 					$id_contact_kabupaten = $base->dbGetOne("SELECT kab_id FROM kabupaten WHERE kabupaten = '".$record['contact_kabupaten']."' AND prov_id = '".$id_contact_province."'");
 					$id_contact_kelurahan = $base->dbGetOne("SELECT kel_id FROM kelurahan WHERE kelurahan = '".$record['contact_kelurahan']."' AND kab_id = '".$id_contact_kabupaten."'");
 
