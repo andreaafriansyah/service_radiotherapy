@@ -3391,11 +3391,21 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_cara_bayar($base){
-    $tpl = $base->_get_tpl('rl_rekap_cara_bayar.html');
+    $xls = $this->get_var('xls','','txt');
+    
+    if($xls == 't'){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=REKAPITULASI_CARA_BAYAR.xls');
+      $tpl = $base->_get_tpl('rl_rekap_cara_bayar_xls.html');
+    }else{
+      $tpl = $base->_get_tpl('rl_rekap_cara_bayar.html');
+    }
     $yearNow = date('Y');
     $months = ['Januari','Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $ynow = $this->get_var('ryear',date('Y'));
     $ryear = '<select name="ryear" id="ryear" width="100%;">';
+
+    $ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='ifirm_bpjs' ");
 
     $tpl->defineDynamicBlock('row');
 
@@ -3448,19 +3458,18 @@ class Report_rl_63 extends Modules
       'Asuransi' => '2.4'
     ];
 
-    $resultAging = $base->dbQuery("
+    $resultData = $base->dbQuery("
       SELECT 
           CASE 
               WHEN aa.ifirm_id IS NULL OR aa.ifirm_id = 0 THEN 'Umum'
-              WHEN dd.ifirm_id = 13810 THEN 'BPJS'
+              WHEN dd.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS'
               ELSE 'Asuransi'
           END AS kategori_asuransi,
-          sum(CASE WHEN aa.current_dept_nr = 5 THEN 1 ELSE 0 END) as pri_jpk,
+          sum(CASE WHEN aa.current_dept_nr = 5 AND aa.is_discharged is true THEN 1 ELSE 0 END) as pri_jpk,
           sum(CASE WHEN aa.current_dept_nr = 5 THEN date(aa.discharge_date) - date(aa.reg_date) ELSE 0 END) as pri_jld,
-          sum(CASE WHEN aa.current_dept_nr NOT IN (5,15,16,57) OR aa.pid != 0 THEN 1 ELSE 0 END) as jprj,
+          sum(CASE WHEN aa.current_dept_nr NOT IN (5,15,16,57) OR aa.pid != 0 THEN 1 ELSE 0 END) as jprjll,
           sum(CASE WHEN aa.current_dept_nr = 15 THEN 1 ELSE 0 END) as jprjl,
-          sum(CASE WHEN aa.current_dept_nr = 16 THEN 1 ELSE 0 END) as jprjr,
-          sum(0) as jprjll
+          sum(CASE WHEN aa.current_dept_nr = 16 THEN 1 ELSE 0 END) as jprjr
       FROM regpatient aa
           LEFT JOIN person bb ON aa.pid = bb.pid
           LEFT JOIN bill_patient cc ON cc.regpid = aa.regpid
@@ -3470,23 +3479,23 @@ class Report_rl_63 extends Modules
       GROUP BY 
           CASE 
               WHEN aa.ifirm_id IS NULL OR aa.ifirm_id = 0 THEN 'Umum'
-              WHEN dd.ifirm_id = 13810 THEN 'BPJS'
+              WHEN dd.ifirm_id IN ($ifirm_bpjs) THEN 'BPJS'
               ELSE 'Asuransi'
           END
     ");
 
-    while (!$resultAging->EOF) {
-      $row = $resultAging->fields;
+    while (!$resultData->EOF) {
+      $row = $resultData->fields;
       $key = isset($mapKategori[$row['kategori_asuransi']]) ? $mapKategori[$row['kategori_asuransi']] : '2.4';
 
       $dataAsuransi[$key]['hit1'] += (int)$row['pri_jpk'];
       $dataAsuransi[$key]['hit2'] += (int)$row['pri_jld'];
-      $dataAsuransi[$key]['hit3'] += (int)$row['jprj'];
+      $dataAsuransi[$key]['hit3'] += (int)$row['jprjl'] + (int)$row['jprjr'] + (int)$row['jprjll'];
       $dataAsuransi[$key]['hit4'] += (int)$row['jprjl'];
       $dataAsuransi[$key]['hit5'] += (int)$row['jprjr'];
       $dataAsuransi[$key]['hit6'] += (int)$row['jprjll'];
 
-      $resultAging->MoveNext();
+      $resultData->MoveNext();
     }
 
     $groupings = [

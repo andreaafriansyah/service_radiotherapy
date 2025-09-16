@@ -14,10 +14,78 @@
         text-align: center !important;
     }
 
+    .table-container{
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1200px;
+    }
+
+    .greey-color{
+        background-color:#B7B7B7;
+    }
+
+    .txt-left{
+        text-align: left !important;
+    }
+
+    .btnx {
+    background-color: #d54848;
+    border: none;
+    color: white;
+    padding: 8px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+    float: right;
+    margin-right: -10px;
+    margin-top: -6px;
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    }
+
+    /* Darker background on mouse-over */
+    .btnx:hover {
+    background-color: #8e3535;
+    color: white;
+    }
+
+    .popover-content{
+    display:none;
+    position: absolute;
+    left: 105%;
+    display: none;
+    font-size: 9pt;
+    background-color: rgba(230, 230, 230, 1);
+    padding: 10px 20px;
+    border-radius: 16px;
+    font-family: Tahoma, Verdana, Segoe, sans-serif;
+    font-weight: normal;
+    z-index:111;
+    width:300px;
+    }
+
+    .popover-content:hover{
+    display:none!important;
+    }
+    .card-2:hover .popover-content{
+    display: block;
+    }
+
 </style>
 <div class="general-container">
-	<form name="search" method="POST" action="#" class="forms">
-		<header>Formulir RL 3.19 Rekapitulasi Cara Bayar</header>
+	<form name="frm" id="frm" method="POST" action="#" class="forms">
+        <input type="hidden" id="xls" name="xls">
+		<header>
+            Formulir RL 3.19 Rekapitulasi Cara Bayar
+            <button class="btnx" type="button" popovertarget="info-juknis"><i class="fas fa-info-circle"></i> Info Juknis</button>
+        </header>
 		<div class="padding-10 form-bg">
 			<fieldset class="egt">
 				<div>
@@ -28,9 +96,9 @@
 		</div>
 		<footer>
 			<div class="left">
-				<input type="submit" class="btn btn-default" name="xls"  value="Export to Excel">
+				<input type="button" class="btn btn-default" name="xls" onclick="submitform('t')"  value="Export to Excel">
 			</div>
-		  	<input type="submit" class="btn btn-primary" name="Submit"  value="CARI">
+		  	<input type="button" class="btn btn-primary" name="Submit"  onclick="submitform()"  value="CARI">
 		</footer>
 	</form>
 
@@ -67,5 +135,53 @@
     </table>
 
 </div>
+<dialog id="info-juknis" popover style="width: calc(100% - 20rem); height: calc(50% - 5rem);">
+	<div>
+        <table class="typ1 strp table table-border">
+            <tr>
+                <td class="label" colspan="2"><b>Aturan Pengisian formulir RL 3.19 Rekapitulasi Cara Bayar sebagai berikut:</b></td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">1.</td>
+                <td> umlah Pasien Keluar diisi dengan jumlah pasien rawat inap yang sudah keluar, baik hidup maupun mati, selama periode satu tahun, sesuai cara pembayarannya.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">2.</td>
+                <td> Jumlah Lama Dirawat diisi dengan jumlah lama dirawat seluruh pasien rawat inap yang sudah keluar rumah sakit, baik hidup maupun mati, selama periode satu tahun, sesuai cara pembayarannya.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">3.</td>
+                <td> Jumlah pasien rawat jalan merupakan penjumlahan jumlah pasien yang keluar dari laboratorium, radiologi, dan lainnya selama periode satu tahun, sesuai cara pembayarannya. Pasien poliklinik dan pasien rawat darurat yang tidak lanjut ke rawat inap masuk dalam kolom lain-lain.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">4.</td>
+                <td> Membayar sendiri diisi dengan jumlah pasien yang membayar sendiri baik dengan tunai maupun non tunai tanpa adanya peran serta dari pihak ke-3.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">5.</td>
+                <td> Asuransi terdiri dari Asuransi JKN (BPJS Kesehatan), Asuransi Pemerintah Daerah (Jamkesda), Asuransi Pemerintah Lainnya, dan Asuransi Swasta.</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">6.</td>
+                <td> Asuransi Pemerintah Daerah (Jamkesda) diisi dengan jumlah pasien yang membayar menggunakan asuransi dari Pemerintah Daerah suatu kabupaten atau provins</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">7.</td>
+                <td> Asuransi Pemerintah Lainnya diisi dengan jumlah pasien yang membayar menggunakan asuransi dari pemerintah lainnya selain dari BPJS ataupun Jamkesda, seperti asuransi Jasaraharja, ASABRI, BPJS Ketenagakerjaan, dan sebagainya..</td>
+            </tr>
+            <tr>
+                <td width="2%" align="center">8.</td>
+                <td> Asuransi Swasta diisi dengan jumlah pasien yang membayar menggunakan asuransi yang dikelola suatu perusahaan atau badan usaha non pemerintah.</td>
+            </tr>
+        </table>
 
+    </div>
+</dialog>
+<script>
+    function submitform(xls = '')
+	{
+		$("#xls").val(xls)
+		$("#frm").submit();
+	}
+</script>
 <!-- end rl rekap cara bayar  -->
