@@ -17993,7 +17993,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
         //end icep
 		$sqlbank = "SELECT bank_nama || ' - ' || bank_an || ' - ' || COALESCE(NULLIF(bank_norek, ''), bank_norek2) AS bank_label, b.bankid FROM bank b";
 		$rs_bank = $base->dbquery($sqlbank);
-		$banklist = $rs_bank->getMenu2('bankid', $rs->fields['bank_id'], true, false, 0, 'id="bankid" style="margin-bottom:5px;" class="textbox" onchange=updateBank(this.value)', 'bankid', 'bank_nama');
+		$banklist = $rs_bank->getMenu2('bankid', $rs->fields['bank_id'], true, false, 0, 'id="bankid" style=\'margin-bottom:5px;font-size:12px;font-family: "Tw Cen MT";\' class="textbox" onchange="updateBank(this.value)"', 'bankid', 'bank_nama');
 		
 
 		$tpl->assign(array(
@@ -18308,7 +18308,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
         //end icep
 		$sqlbank = "SELECT bank_nama || ' - ' || bank_an || ' - ' || COALESCE(NULLIF(bank_norek, ''), bank_norek2) AS bank_label, b.bankid FROM bank b";
 		$rs_bank = $base->dbquery($sqlbank);
-		$banklist = $rs_bank->getMenu2('bankid', $rs->fields['bank_id'], true, false, 0, 'id="bankid" style="margin-bottom:5px;" class="textbox" onchange=updateBank(this.value)', 'bankid', 'bank_nama');
+		$banklist = $rs_bank->getMenu2('bankid', $rs->fields['bank_id'], true, false, 0, 'id="bankid" style=\'margin-bottom:5px;font-size:12px;font-family: "Tw Cen MT";\' class="textbox" onchange="updateBank(this.value)"', 'bankid', 'bank_nama');
 
 		$tpl->assign(array(
 			'STAF' => $staf,
@@ -23895,7 +23895,7 @@ where b.gttid=63),1, ".$xdebet.", '$sentdate', now(), ".$_SESSION['userdata']->p
       $this->tpl = $tpl;
   }/*}}}*/
 
-	        function sub_payment_manual_ar_all($base)/*{{{*/
+	 function sub_payment_manual_ar_all($base)/*{{{*/
     {
         if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
