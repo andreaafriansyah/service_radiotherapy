@@ -17532,18 +17532,33 @@ GROUP BY a.coaid");
     {
       if ( $show_all_coa == 'yes' )
       {
-        $sql = "SELECT a.*, b.coatid, b.coacode, b.coaname, b.default_debet, b.period_reset, b.default_account
-				FROM gl_coa b
-				LEFT JOIN (
-					SELECT a.*
-					FROM gl_summary a, gl_coa b, gl_period c
-					WHERE b.coaid = a.coaid AND c.gpid = a.gpid
-						AND c.gpend = (SELECT MAX(d.gpend)
-							FROM gl_summary e, gl_period d
-							WHERE d.gpid = e.gpid AND e.coaid = a.coaid AND d.gpend <= DATE('{$rs->fields['gpend']}'))
-					) a ON b.coaid = a.coaid
-				WHERE (CASE WHEN b.coatid = 3 THEN b.coacode NOT IN ('33000000', '34000000') ELSE 1 = 1 END)
-				ORDER BY b.coacode";
+				$sql = "
+        SELECT a.*,
+          b.coatid,b.coacode,b.coaname,b.default_debet, b.period_reset,b.default_account
+        FROM gl_summary a, gl_coa b, gl_period c
+        WHERE a.coaid=b.coaid AND a.gpid=c.gpid AND 
+          c.gpend=(
+            SELECT MAX(d.gpend) 
+            FROM gl_summary e,gl_period d 
+            WHERE e.gpid=d.gpid AND e.coaid=a.coaid AND d.gpend<=DATE('{$rs->fields['gpend']}')) AND b.coacode <> '901010101'
+      
+      UNION ALL
+      SELECT NULL as gsid, a.coaid as coaid, (SELECT MAX(gpid) FROM gl_summary) as gpid, NULL as openingbal, NULL as amount1, NULL as amount2, NULL as amount3, NULL as amount4, NULL as amount5, NULL as amount6, NULL as amount7, NULL as amount8, NULL as amount9, NULL as amount10, NULL as amount11, NULL as amount12, NULL as closingbal, NULL as amount1_debet, NULL as amount1_credit, NULL as amount2_debet, NULL as amount2_credit, NULL as amount3_debet, NULL as amount3_credit, NULL as amount4_debet, NULL as amount4_credit, NULL as amount5_debet, NULL as amount5_credit, NULL as amount6_debet, NULL as amount6_credit, NULL as amount7_debet, NULL as amount7_credit, NULL as amount8_debet, NULL as amount8_credit, NULL as amount9_debet,
+      NULL as amount9_credit, NULL as amount10_debet, NULL as amount10_credit, NULL as amount11_debet, NULL as amount11_credit, NULL as amount12_debet, NULL as amount12_credit,
+      NULL as amount13, NULL as amount14, NULL as amount15, NULL as amount13_debet, NULL as amount13_credit, NULL as amount14_debet,
+      NULL as amount14_credit, NULL as amount15_debet, NULL as amount15_credit, a.coatid as coatid, a.coacode as coacode,a.coaname as coaname,a.default_debet as default_debet, a.period_reset as period_reset,a.default_account as default_account
+      FROM gl_coa a
+     WHERE default_account = 'RETAINEDEARNING_ACCT'
+
+      UNION ALL      SELECT NULL as gsid, a.coaid as coaid, (SELECT MAX(gpid) FROM gl_summary) as gpid, NULL as openingbal, NULL as amount1, NULL as amount2, NULL as amount3, NULL as amount4, NULL as amount5, NULL as amount6, NULL as amount7, NULL as amount8, NULL as amount9, NULL as amount10, NULL as amount11, NULL as amount12, NULL as closingbal, NULL as amount1_debet, NULL as amount1_credit, NULL as amount2_debet, NULL as amount2_credit, NULL as amount3_debet, NULL as amount3_credit, NULL as amount4_debet, NULL as amount4_credit, NULL as amount5_debet, NULL as amount5_credit, NULL as amount6_debet, NULL as amount6_credit, NULL as amount7_debet, NULL as amount7_credit, NULL as amount8_debet, NULL as amount8_credit, NULL as amount9_debet,      NULL as amount9_credit, NULL as amount10_debet, NULL as amount10_credit, NULL as amount11_debet, NULL as amount11_credit, NULL as amount12_debet, NULL as amount12_credit,
+      NULL as amount13, NULL as amount14, NULL as amount15, NULL as amount13_debet, NULL as amount13_credit, NULL as amount14_debet,      NULL as amount14_credit, NULL as amount15_debet, NULL as amount15_credit, a.coatid as coatid, a.coacode as coacode,a.coaname as coaname,a.default_debet as default_debet, a.period_reset as period_reset,a.default_account as default_account
+      FROM gl_coa a
+     WHERE default_account = 'INCOMESUMMARY_ACCT'
+
+     ORDER BY coacode
+
+
+      ";
       }
       else
       {
