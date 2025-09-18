@@ -5887,7 +5887,7 @@ if ($this->S['userdata']->pid == 1) {
             $is_send_wa = $data_notif_wa['is_kirim']['kasir_temp'];
             if ($is_send_wa == 't')
             {
-                $returnya = $wa->sub_send_wa_from_unit($base, $bpid, 5, $no_wa);
+                $returnya = $wa->sub_send_wa_from_unit($base, $bpid, 5, $no_wa,$regpid);
                 $is_success = $returnya['status'] == 'true' ? 1 : 0;
             }
         }
