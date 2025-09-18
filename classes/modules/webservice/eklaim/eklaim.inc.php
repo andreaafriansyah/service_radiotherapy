@@ -6513,7 +6513,7 @@ print_r($response);
     function sub_eclaim_list_patient($base)
     {
        // echo $_SERVER['SERVER_ADDR'];
-//      if($this->S['userdata']->pid==1)$base->db->debug =true;
+      //if($this->S['userdata']->pid==1)$base->db->debug =true;
      //   if($this->S['userdata']->pid == 1) $this->myprint_r($this->P);
     $is_excel = $this->get_var('is_excel','f');
     if($is_excel == 't'){
@@ -8065,14 +8065,12 @@ print_r($response);
                                           SELECT 'Kelas 2' as nama, 2 as id UNION ALL
                                           SELECT 'Kelas 3' as nama, 3 as id");
             $vsendkelas = ($rs->fields['kelas_kirim'] != '') ? $rs->fields['kelas_kirim'] : $rs->fields['nama_kelas_jaminan'];
-            $dropkelas  = $rs_kelas->getMenu2(
-                'sendkelas',
-                $vsendkelas,
-                false,
-                false,
-                0,
-                'class="textbox" id="sendkelas" onChange=""'
-            );
+	
+	    if (preg_match('/\b(\d+)\b/', $vsendkelas, $match)) {
+    		$vsendkelas = $match[1]; // Hanya ambil angkanya
+	    }
+
+	    $dropkelas  = $rs_kelas->getMenu2('sendkelas', $vsendkelas, false, false, 0, 'class="textbox" id="sendkelas" onChange=""');
         } else {
             $disrj           = 'disabled="disabled"';
 
