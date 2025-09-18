@@ -73,7 +73,7 @@ body {
   </table>	
 	<div id="hhr" class="ful" style="margin-top: 30px;">
 		<ul>
-			<li id="no_surat_li"><span>No</span>: <input type="text" name="no_surat" id="no_surat" value="{VREFERENCE}" size="35px"></li>
+			<li id="no_surat_li"><span>No</span>: <input type="text" name="no_surat" id="no_surat" value="{VREFERENCE}" size="35px" style="font-family:Tw Cen MT;" ></li>
 			<li><span>Lampiran</span>: 1 (satu) berkas</li>
 			<li><span>Perihal</span>: Tagihan Pasien Jaminan</li>
 		</ul>
@@ -87,7 +87,7 @@ body {
 					Yth.
 					<br>
 					<strong>						
-						<input class="info_firm" type="text" name="nama_penjamin" id="nama_penjamin" value="Pimpinan {VBILL_TO}" style="border: none; width: 80%;" onkeypress="changeFirm(this.value, 'firm_name');" onchange="changeFirm(this.value, 'firm_name');" />
+						<input class="info_firm" type="text" name="nama_penjamin" id="nama_penjamin" value="Pimpinan {VBILL_TO}" style="border: none; width: 80%;font-family:Tw Cen MT" onkeypress="changeFirm(this.value, 'firm_name');" onchange="changeFirm(this.value, 'firm_name');" />
 						<font class="info_firm_print" id="firm_name">{VBILL_TO}</font>
 					</strong>
 					
@@ -160,12 +160,14 @@ body {
 		<div class="wpr">
 			<div class="npm" style='width:200px;'>
 				<p align="center">
-        Cibinong, {VDATE}<br>
+				{VCITY}, {VDATE}<br>
         Hormat kami,
         <br>
         <br>
         <br>
         <br>
+	<br>
+	<br>
         <u>{NEW_JABFIN2}</u><br>
         <!-- <u>{STAF}</u> -->
         {VPRINT2}

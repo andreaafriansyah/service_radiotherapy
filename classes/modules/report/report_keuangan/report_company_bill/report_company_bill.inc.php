@@ -18050,7 +18050,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		  'PHONEFAX'  => $base->getLang('Phone/Fax'),
 		  'VPHONE'    => $phone,
 		  'VFAX'    => $fax,
-		  'VCITY'     => $city,
+		  'VCITY'     => ucfirst(strtolower($city)),
 		  'VPROV'     => $base->getLang($provinsi)
 		));
 		
@@ -18364,7 +18364,7 @@ function sub_print_invoice_kwitansi_manual_ar($base) //////*{{{*/
 		  'PHONEFAX'  => $base->getLang('Phone/Fax'),
 		  'VPHONE'    => $phone,
 		  'VFAX'    => $fax,
-		  'VCITY'     => $city,
+		  'VCITY'     => ucfirst(strtolower($city)),
 		  'VPROV'     => $base->getLang($provinsi)
 		));
 		

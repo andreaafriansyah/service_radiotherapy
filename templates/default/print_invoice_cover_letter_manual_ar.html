@@ -73,7 +73,7 @@
   </table>	
 	<div id="hhr" class="ful" style="margin-top: 30px;">
 		<ul>
-			<li id="no_surat_li"><input type="text" name="no_surat" id="no_surat" value="{VINV}" size="35px"></li>
+			<li id="no_surat_li"><input type="text" name="no_surat" id="no_surat" value="{VINV}" size="35px" style="font-family:Tw Cen MT;"></li>
 			<li>&nbsp;</li>
 			<li><p>{VCITY}, {VDATE_N}</p></li>
 		</ul>
@@ -84,7 +84,7 @@
 				<p>
 					Kepada <br>	
 					<strong>						
-						<input class="info_firm" type="text" name="nama_penjamin" id="nama_penjamin" value="{VPELANGGAN}" style="border: none; width: 80%;" onkeypress="changeFirm(this.value, 'firm_name');" onchange="changeFirm(this.value, 'firm_name');" />
+						<input class="info_firm" type="text" name="nama_penjamin" id="nama_penjamin" value="{VPELANGGAN}" style="border: none; width: 80%;font-family:Tw Cen MT;" onkeypress="changeFirm(this.value, 'firm_name');" onchange="changeFirm(this.value, 'firm_name');" />
 						<font class="info_firm_print" id="firm_name">{VBILL_TO}</font>
 					</strong>
 					
@@ -185,7 +185,7 @@
 			<div class="npm">
 				<!--p>Kami berharap agar pembayaran dapat kami terima <b>paling lambat {SELISIHDATE} ({SELISIHKATA}) hari </b>setelah tagihan ini diterima.</p>
 				<p>Atas perhatian Bapak/Ibu kami ucapkan terima kasih.</p!-->
-				<p>Demikian penyampaian kami, atas perhatian dan kerjasamanya kami sampaikan banyak terima kasih.</p>
+				<p>Demikian surat ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>
 			</div>
 		</div>
 	</div>
@@ -199,6 +199,8 @@
         <br>
         <br>
         <br>
+	<br>
+	<br>
         <u>{NEW_JABFIN2}</u><br>
         <!-- <u>{STAF}</u> -->
 				{VPRINT2}
