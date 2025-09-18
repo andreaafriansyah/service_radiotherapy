@@ -7299,6 +7299,7 @@ print_r($response);
                                 ( CASE WHEN coalesce(tarif_rs_obat_kemoterapi,NULL) IS NOT NULL THEN tarif_rs_obat_kemoterapi  ELSE obat_kemoterapi  END ) as tarif_rs_obat_kemoterapi,
                                 ( CASE WHEN coalesce(tarif_rs_obat_kronis,NULL) IS NOT NULL THEN tarif_rs_obat_kronis  ELSE obat_kronis  END ) as tarif_rs_obat_kronis,
                                 ( CASE WHEN coalesce(tarif_rs_sewa_alat,0) <> 0 THEN tarif_rs_sewa_alat  ELSE coalesce(peralatan,0) END ) as tarif_rs_sewa_alat
+                                , hcs.nomor_register_sitb, hcs.detail as detail_resp_sitb, hcs.status as status_sitb
                         FROM regpatient a
                                 INNER JOIN person b ON (a.pid = b.pid)
                                 INNER JOIN person c ON (a.doctor_id = c.pid)
@@ -7306,6 +7307,7 @@ print_r($response);
                                 INNER JOIN insurance_firm e ON (a.ifirm_id=e.ifirm_id)
                                 LEFT JOIN history_cbg x ON (a.regpid=x.regpid)
                                 LEFT JOIN general j ON (a.regpid=j.regpid)
+                                LEFT JOIN history_cbg_sitb hcs ON (a.regpid = hcs.regpid AND is_use IS TRUE AND hcs.tipe_send = 'sitb_validate')
                                 LEFT JOIN (
                                         SELECT SUM(amount+potongan) AS allbill,SUM(case when is_fix=1 then potongan else amount end) as dijamin,regpid
                                         FROM bill_patient_row 
@@ -7603,15 +7605,10 @@ print_r($response);
                                 to_char(a.discharge_date,'YYYY-mm-dd HH24:mi:ss') as send_dis,
                                (CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE (j.weight::NUMERIC*1000)::varchar END) as weight,
                                (CASE WHEN (date(a.discharge_date) - date(a.reg_date) ) = 0 THEN 1 
-                   ELSE  (date(a.discharge_date) - date(a.reg_date)+1 ) END) as los,
-                /*
-                                (CASE WHEN l.dijamin_sejumlah_uang > 0 
-                 THEN k.allbill ELSE k.dijamin END) as real_dijamin,
-                */
+                                ELSE  (date(a.discharge_date) - date(a.reg_date)+1 ) END) as los,
                                 k.allbill as dijamin, k.allbill as real_dijamin,
                                 to_char(x.tgl_grouping,'YYYY-mm-dd HH24:mi:ss') as tgl_grouping_new,
                                 y.nama_tarif,b.old_rm,
-
                               ( CASE WHEN coalesce(tarif_rs_non_bedah,NULL) IS NOT NULL THEN tarif_rs_non_bedah  ELSE {$harga_conf[1]}  END ) as tarif_rs_non_bedah,
                               ( CASE WHEN coalesce(tarif_rs_bedah,NULL) IS NOT NULL THEN tarif_rs_bedah  ELSE {$harga_conf[2]}  END ) as tarif_rs_bedah,
                               ( CASE WHEN coalesce(tarif_rs_konsultasi,NULL) IS NOT NULL THEN tarif_rs_konsultasi  ELSE {$harga_conf[3]}  END ) as tarif_rs_konsultasi,
@@ -7630,6 +7627,7 @@ print_r($response);
                               ( CASE WHEN coalesce(tarif_rs_bmhp,NULL) IS NOT NULL THEN tarif_rs_bmhp  ELSE {$harga_conf[17]} END ) as tarif_rs_bmhp,
                               ( CASE WHEN coalesce(tarif_rs_sewa_alat,NULL) IS NOT NULL THEN tarif_rs_sewa_alat  ELSE {$harga_conf[18]} END ) as tarif_rs_sewa_alat,
                               (tarif_rs_penunjang) as tarif_rs_penunjang_ori , {$harga_conf[6]} as penunjang_ori
+                                , hcs.nomor_register_sitb, hcs.detail as detail_resp_sitb, hcs.status as status_sitb
 
                             FROM regpatient a
                                 INNER JOIN person b ON (a.pid = b.pid)
@@ -7659,6 +7657,7 @@ print_r($response);
                                             ) m ON (a.regpid=m.regpid)
                                 LEFT JOIN mom_child n ON (a.regpid=n.child_regpid)
                                 LEFT JOIN eclaim_jenis_tarif y ON (x.kode_tarif=y.kode_tarif)
+                                LEFT JOIN history_cbg_sitb hcs ON (a.regpid = hcs.regpid AND is_use IS TRUE AND hcs.tipe_send = 'sitb_validate')
                             WHERE  a.regpid={$regpid}
                             ";
             }
@@ -7765,6 +7764,26 @@ print_r($response);
                                                             <input name="kondisi_1" class="kondisi" type="radio" value="livebirth" /><lbl>Hidup</lbl><br>
                                                             <input name="kondisi_1" class="kondisi" type="radio" value="stillbirth" /><lbl>Meninggal</lbl>
                                                     </td>
+                                                     <!-- S: update: 27122023: spesimen shk -->
+                                                    <td>
+                                                    <input name="spesimen_ambil_1" class="spesimen" type="radio" value="ya" onclick="changeSpesimen(this,1)" /> <lbl>Diambil</lbl><br>
+                                                    <input name="spesimen_ambil_1" class="spesimen" type="radio" value="tidak" onclick="changeSpesimen(this,1)" checked /><lbl>Tidak Diambil</lbl>
+                                                    <div id="spesimen_wrap_tidak_1">
+                                                        <b>Alasan tidak diambil:</b><br>
+                                                        <input name="shk_alasan_1" class="spesimen" type="radio" value="tidak-dapat" checked /> <lbl>Tidak dapat dilakukan</lbl><br>
+                                                        <input name="shk_alasan_1" class="spesimen" type="radio" value="akses-sulit" /><lbl>Akses sulit</lbl>
+                                                    </div>
+                                                    <div id="spesimen_wrap_ya_1" style="display:none;">
+                                                        <b>Lokasi pengambilan:</b><br>
+                                                        <input name="shk_lokasi_1" class="spesimen" type="radio" value="tumit" /> <lbl>Tumit</lbl><br>
+                                                        <input name="shk_lokasi_1" class="spesimen" type="radio" value="vena" /><lbl>Vena</lbl>
+                                                        <br><b>Waktu Pengambilan:</b><br>
+                                                        <input type="text" name="shk_spesimen_dttm_1" id="shk_spesimen_dttm_1" class="float" style="width:120px !important;" />
+                                                        <span class="float append fas fa-calendar-alt" onclick="return showCalendar(\'shk_spesimen_dttm_1\', \'y-mm-dd\')"></span>
+                                                        <input type="text" name="shk_spesimen_dttm_jam_1" id="shk_spesimen_dttm_jam_1" class="float" style="width:80px !important;" />
+                                                    </div>
+                                                    </td>
+                                                    <!-- E: update: 27122023: spesimen shk -->
                                                     <td align="center"><button type="button" class="btn btn-sm btn-delete" data-trid="kelahiran1" onclick="deleteKelahiranItem(this.dataset.trid);"> <i class="fas fa-trash fa-lg text-danger"></i></button></td>
                         </tr>';
                     $tpl->assign(array(
@@ -7791,6 +7810,16 @@ print_r($response);
                     'VCHKMNL'   => $rskl->fields['use_manual'] == '1' ? 'checked="checked"' : '',
                     'VCHKFRC'   => $rskl->fields['use_forcep'] == '1' ? 'checked="checked"' : '',
                     'VCHKVCM'   => $rskl->fields['use_vacuum'] == '1' ? 'checked="checked"' : '',
+                    'VCHKSPE1' => $rskl->fields['shk_spesimen_ambil'] == 'ya' ? 'checked="checked"' : '',
+                    'VCHKSPE2' => $rskl->fields['shk_spesimen_ambil'] == 'tidak' ? 'checked="checked"' : '',
+                    'VCHKALSPE1' => $rskl->fields['shk_alasan'] == 'tidak-dapat' ? 'checked="checked"' : '',
+                    'VCHKALSPE2' => $rskl->fields['shk_alasan'] == 'akses-sulit' ? 'checked="checked"' : '',
+                    'VCHKLOKSPE1' => $rskl->fields['shk_lokasi'] == 'tumit' ? 'checked="checked"' : '',
+                    'VCHKLOKSPE2' => $rskl->fields['shk_lokasi'] == 'vena' ? 'checked="checked"' : '',
+                    'VDISP_SPE_YA' => $rskl->fields['shk_spesimen_ambil'] == 'ya' ? '' : 'none',
+                    'VDISP_SPE_TIDAK' => $rskl->fields['shk_spesimen_ambil'] == 'tidak' ? '' : 'none',
+                    'VSPEDTTM' => ($rskl->fields['shk_spesimen_dttm'] != null || $rskl->fields['shk_spesimen_dttm'] != '') ? date('Y-m-d',strtotime($rskl->fields['shk_spesimen_dttm'])) : $rskl->fields['shk_spesimen_dttm'],
+                    'VSPEDTTM_JAM' => ($rskl->fields['shk_spesimen_dttm'] != null || $rskl->fields['shk_spesimen_dttm'] != '') ? date('H:i:s',strtotime($rskl->fields['shk_spesimen_dttm'])) : $rskl->fields['shk_spesimen_dttm'],
                 ));
                 $tpl->parseConcatDynamic('row_kelahiran');
                 $rskl->moveNext();
@@ -7917,12 +7946,20 @@ print_r($response);
         $icd9view     = '';
         $icd9send     = '';
 
+        $ada_transfusi = '';
         if ($rsx9->EOF) {
             $tpl->assign('row_icd9', '');
         } else {
             while (!$rsx9->EOF) {
                     $icd9view  .= '<div style="padding:10px; width:97%; margin-left:2%; border-bottom:#666 solid 1px;">' . $rsx9->fields['str'] . '  <b>' . $rsx9->fields['code'] . '</b></div>';
                     $icd9send  .= $rsx9->fields['code'] . "-";
+
+                    if($rsx9->fields['code'] == '99.04'){
+		    	        $ada_transfusi = 'ada';
+		            }
+		            if($rsx9->fields['code'] == '39.95'){
+                        $ada_dializer = 'ada';
+                    }
 
                     $tpl->assignDynamic('row_icd9', array(
                         'paid'            => $rsx9->fields['picd9'],
@@ -8333,6 +8370,8 @@ print_r($response);
             'PAYORCD'                   => $cbpayor_cd,
             'ROWINTENSIF'               => ($rs->fields['icu_indikator'] == 1) ? '' : 'none',
             'VCHECKEDARI'               => ($rs->fields['icu_indikator'] == '1') ? 'checked="checked"' : '',
+            'ROWVENTILATOR'             => ($rs->fields['is_ventilator'] == 't') ? '' : 'none',
+            'CHECKEDVENTILATOR'         => ($rs->fields['is_ventilator'] == 't') ? 'checked' : '',
             'ROWNAIKKELAS'              => ($rs->fields['naik_kelas'] == 't') ? '' : 'none',
             'VCHECKNAIK'                => ($rs->fields['naik_kelas'] == 't') ? 'checked="checked"' : '',
             'LOASNAIKKELAS'             => $rs->fields['los_naik_kelas'],
@@ -8472,7 +8511,8 @@ print_r($response);
         'CHKONSET2'                                 => $rs->fields['onset_kontraksi'] == 'induksi' ? 'checked="checked"' : '',
         'CHKONSET3'                                 => $rs->fields['onset_kontraksi'] == 'non_spontan_non_induksi' ? 'checked="checked"' : '',
         'VTOTALNUM'                         => $total,
-        'VDISP_DIAL'                                => ($rs->fields['cbg_code'] == 'N-3-15-0') ? '' : 'none',
+        'VDISP_DIAL'                                => ($ada_dializer == 'ada') ? '' : 'none',
+        'VDISP_DIAL2'                                => ($ada_transfusi == 'ada') ? '' : 'none',
         'VDISP_APGAR'               => $is_apgar == true ? '' : 'none',
 
         'VAPPEAR_1'                                 => $rs->fields['appear_1'] ? $rs->fields['appear_1'] : $vappear_1,
@@ -8494,1055 +8534,90 @@ print_r($response);
         $this->tpl = &$tpl;
     }
 
-    function sub_detail_eclaim_popup_14NOV2022($base)
-    {
-       // if($this->S['userdata']->pid == 1) $base->db->debug =true;
+        //B: changelog_20221221_20230106_sitb
+    function sub_verifikasi_sitb($base, $d_from = '', $d_no_sitb = '', $d_no_sep = '', $d_regpid = '', $d_tipe_send = 'sitb_validate'){
+        $no_sitb = $this->get_var('no_sitb', $d_no_sitb);
+        $no_sep  = $this->get_var('no_sep', $d_no_sep);
+        $regpid  = $this->get_var('regpid', $d_regpid);
+        $tipe_send = $this->get_var('tipe_send', $d_tipe_send);
 
-        //kalo session login'a habis
-        //login ulang dulu, biar ga error nyari NIK'a
-        if (!is_object($this->S['userdata'])) {
-            $submod = $this->get_var('mod');
-            $subcmd = $this->get_var('cmd');
-            die("<script>var x = screen.width/2 - 450/2; var y = screen.height/2 - 500/2; window.open('{$base->kcfg['url']}login.php?mod=mainlogin&submod=" . $submod . "&subcmd=" . $subcmd . "&" . MYSID . "', 'blew', 'width=450, height=400,left='+x+',top='+y);</script>");
+        $cek_final = $base->dbGetOne("SELECT finalisasi FROM history_cbg WHERE regpid = ".$regpid);
+        if($cek_final == 't'){ // Kalo sudah final claim
+                $arr = array(
+                        "response_code"            => 400,
+                        "response_msg"             => 'Klaim sudah final'
+                );
+                if($d_from != '') return $arr;
+                else die (json_encode($arr));
         }
 
-        $tpl = $base->_get_tpl("bpjs/detail_eclaim_popup.html");
-        $tpl->defineDynamicBlock(array('row_icd9', 'row_icd10', 'row_diagina', 'row_proina')); // update_ina_grouper
-        $regpid            = $this->get_var('regpid');
-        $kelas_rs        = 'KELAS ' . $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='kelas_rs'");
-        $firm_bpjs    = $base->dbGetOne("select data from configs_rs where confname='ifirm_bpjs'");
-        $coder_nik    = $base->dbGetOne("select eclaim_nik from eclaim_coder where status='t' and pid=" . $this->S['userdata']->pid);
+        $url = $base->dbGetOne("select data from configs_rs where confname='link_eclaim'");
+        $request = array(
+                   "metadata"=>array(
+                            "method"=>$d_tipe_send
+                    ),
+                   "data"    =>array(
+                                "nomor_sep"    => "$no_sep",
+                                "nomor_register_sitb"   => "$no_sitb"
+                    )
+        );
+        $json_request = json_encode($request);
 
-        $use_config_eklaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_config_eklaim' ");
+        $encrypted            = $this->_mc_encrypt($base,$json_request);
+        $ok                   = $this->_eclaim_send_services($url,$encrypted);
+        $response             = $this->_mc_decrypt($base,$ok);
+        $response_log         = json_decode($response, true);
+        $codestatus           = $response_log['metadata']['code'];
+        $message              = $response_log['metadata']['message'];
+        $status               = $response_log['response']['status'];
+        $detail               = $response_log['response']['detail'];
 
-        if($use_config_eklaim != 't')
-        {
-            $sql = "SELECT x.*,a.no_reg,a.pid,a.regpid,a.is_inpatient,d.nama_kelas_jaminan,b.date_birth,
-                                b.name_real as nama_pasien,c.name_real as nama_dokter/*,d.no_kartu,d.sep,*/,COALESCE(d.no_kartu,a.nopeg) as no_kartu,COALESCE(d.sep,a.no_sep) as sep,
-                                date (b.date_birth) as tanggal_lahir,date (a.reg_date) as tanggal_masuk,
-                                date (a.discharge_date) as tanggal_keluar,
-                                (CASE WHEN b.sex='m' THEN 1 ELSE 2 END) as gender,e.ifirm_name,
-                                to_char(a.reg_date,'YYYY-mm-dd HH24:mi:ss') as send_reg,
-                                to_char(a.discharge_date,'YYYY-mm-dd HH24:mi:ss') as send_dis,
-                                -- (CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE j.weight::varchar END) as weight,
-                                (CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE (j.weight::NUMERIC*1000)::varchar END) as weight,
-                                (CASE WHEN (date(a.discharge_date) - date(a.reg_date) ) = 0 THEN 1 
-                                        ELSE  (date(a.discharge_date) - date(a.reg_date)+1 ) END) as los,
-                                (CASE WHEN l.dijamin_sejumlah_uang > 0 
-                                        THEN l.dijamin_sejumlah_uang ELSE k.dijamin END) as dijamin,
-                                to_char(x.tgl_grouping,'YYYY-mm-dd HH24:mi:ss') as tgl_grouping_new,
-                                y.nama_tarif,b.old_rm,
-                ( CASE WHEN coalesce(tarif_rs_non_bedah,0) <> 0 THEN tarif_rs_non_bedah  ELSE coalesce(nonbedah,0)  END ) as tarif_rs_non_bedah,
-                                ( CASE WHEN coalesce(tarif_rs_bedah,0) <> 0 THEN tarif_rs_bedah  ELSE coalesce(bedah,0)  END ) as tarif_rs_bedah,
-                                ( CASE WHEN coalesce(tarif_rs_konsultasi,0) <> 0 THEN tarif_rs_konsultasi  ELSE coalesce(konsul,0)  END ) as tarif_rs_konsultasi,
-                                ( CASE WHEN coalesce(tarif_rs_keperawatan,0) <> 0 THEN tarif_rs_keperawatan  ELSE coalesce(keperawatan,0) END ) as tarif_rs_keperawatan,
-                                ( CASE WHEN coalesce(tarif_rs_penunjang,0) <> 0 THEN tarif_rs_penunjang  ELSE coalesce(penunjang,0)  END ) as tarif_rs_penunjang,
-                                ( CASE WHEN coalesce(tarif_rs_radiologi,0) <> 0 THEN tarif_rs_radiologi  ELSE coalesce(radiologi,0) END ) as tarif_rs_radiologi,
-                                ( CASE WHEN coalesce(tarif_rs_laboratorium,0) <> 0 THEN tarif_rs_laboratorium  ELSE coalesce(laboratorium,0) END ) as tarif_rs_laboratorium,
-                                ( CASE WHEN coalesce(tarif_rs_pelayanan_darah,0) <> 0 THEN tarif_rs_pelayanan_darah  ELSE coalesce(darah,0)  END ) as tarif_rs_pelayanan_darah,
-                                ( CASE WHEN coalesce(tarif_rs_rehabilitasi,0) <> 0 THEN  tarif_rs_rehabilitasi  ELSE coalesce(rehab,0) END ) as tarif_rs_rehabilitasi,
-                                ( CASE WHEN coalesce(tarif_rs_kamar,0) <> 0 THEN tarif_rs_kamar  ELSE coalesce(kamar,0) END ) as tarif_rs_kamar,
-                                ( CASE WHEN coalesce(tarif_rs_rawat_intensif,0) <> 0 THEN tarif_rs_rawat_intensif  ELSE coalesce(intensif,0) END ) as tarif_rs_rawat_intensif,
-                                ( CASE WHEN coalesce(tarif_rs_obat,0) <> 0 THEN tarif_rs_obat  ELSE coalesce(obat,0)  END ) as tarif_rs_obat,
-                                ( CASE WHEN coalesce(tarif_rs_alkes,0) <> 0 THEN tarif_rs_alkes  ELSE coalesce(alkes,0)  END ) as tarif_rs_alkes,
-                                ( CASE WHEN coalesce(tarif_rs_bmhp,0) <> 0 THEN tarif_rs_bmhp  ELSE coalesce(bmhp,0) END ) as tarif_rs_bmhp,
-                                ( CASE WHEN coalesce(tarif_rs_obat_kemoterapi,NULL) IS NOT NULL THEN tarif_rs_obat_kemoterapi  ELSE obat_kemoterapi  END ) as tarif_rs_obat_kemoterapi,
-                                ( CASE WHEN coalesce(tarif_rs_obat_kronis,NULL) IS NOT NULL THEN tarif_rs_obat_kronis  ELSE obat_kronis  END ) as tarif_rs_obat_kronis,
-                                ( CASE WHEN coalesce(tarif_rs_sewa_alat,0) <> 0 THEN tarif_rs_sewa_alat  ELSE coalesce(peralatan,0) END ) as tarif_rs_sewa_alat
-                        FROM regpatient a
-                                INNER JOIN person b ON (a.pid = b.pid)
-                                INNER JOIN person c ON (a.doctor_id = c.pid)
-                                LEFT JOIN verifikasi_bpjs d ON (a.regpid = d.regpid)
-                                INNER JOIN insurance_firm e ON (a.ifirm_id=e.ifirm_id)
-                                LEFT JOIN history_cbg x ON (a.regpid=x.regpid)
-                                LEFT JOIN general j ON (a.regpid=j.regpid)
-                                LEFT JOIN (
-                                        SELECT SUM(amount+potongan) AS allbill,SUM(case when is_fix=1 then potongan else amount end) as dijamin,regpid
-                                        FROM bill_patient_row 
-                                        GROUP BY regpid
-                                ) k ON (a.regpid=k.regpid)
-                                LEFT JOIN (
-                                        SELECT SUM(bb.amount) AS dijamin_sejumlah_uang,aa.regpid, bb.ifirm_id
-                                        FROM bill_patient aa
-                                                LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
-                                        WHERE bb.pay_type=3 AND ifirm_id IN ($firm_bpjs)
-                                        GROUP BY regpid, bb.ifirm_id
-                                ) l ON (a.regpid=l.regpid)
-                                LEFT JOIN (
-                                        SELECT SUM(bb.amount) AS wajib_bayar,aa.regpid
-                                        FROM bill_patient aa
-                                                LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
-                                        WHERE bb.pay_type=1
-                                        GROUP BY regpid
-                                ) m ON (a.regpid=m.regpid)
-                                LEFT JOIN mom_child n ON (a.regpid=n.child_regpid)
-                                LEFT JOIN eclaim_jenis_tarif y ON (x.kode_tarif=y.kode_tarif)
-                                LEFT JOIN (
-                                        SELECT 
-                                                SUM(CASE WHEN bphid=3 AND is_konsul <> 't' AND b.tdkcode NOT IN ('TP070', 'TP067', 'TP068', 'TP069') THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as nonbedah,
-                                                SUM(CASE WHEN is_konsul <> 't' AND b.tdkcode IN ('TP070', 'TP067', 'TP068', 'TP069') THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as keperawatan,
-                                                SUM(CASE WHEN ((a.bphid =8) or (b.is_konsul='t')) THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as konsul,
-                                                a.regpid
-                                        FROM bill_patient_row a
-                                                LEFT JOIN poly_tdk_list b ON (a.base_id = b.ptiid)
-                                        WHERE a.regpid = {$regpid} AND
-                                                -- is_konsul <> 't' AND
-                                                a.bphid IN (3,8)
-                                        GROUP BY a.regpid
-                                ) t_nbedah ON (t_nbedah.regpid=a.regpid)
-                                LEFT JOIN (
-                      SELECT 
-                                                    SUM(CASE WHEN ((a.bphid=5) or a.bphid_assign=5) THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as radiologi,
-                                                    SUM(CASE WHEN ((a.bphid=4) or a.bphid_assign=4) THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as laboratorium,
-                                                    SUM(CASE WHEN a.bphid=48 THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as rehab,
-                                                    SUM(CASE WHEN (a.bphid IN (49,42,26,1,24) AND (coalesce(a.bphid_assign,0) not in (4,5))) THEN
-                                                            (case when is_fix=1 then potongan else amount end) 
-                                                            WHEN (a.bphid IN (17) AND (coalesce(a.bphid_assign,0) not in (4,5))) THEN 
-                                                            (case when is_fix=1 then potongan else amount end) 
-                                                            ELSE 0 END
-                                                    ) as penunjang,
-                                                    SUM(CASE WHEN (a.bphid IN (7) AND a.hcid NOT IN (9,10,8,12))  THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as kamar,
-                                                    SUM(CASE WHEN a.bphid IN (7) AND a.hcid IN (9,10,8,12)  THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as intensif,
-                                                    SUM(CASE WHEN a.bphid IN (33)  THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as darah,
-                                                    SUM(CASE WHEN a.bphid IN (16,30) AND mb.kel_brg='OBAT' AND mb.tipe_obat ISNULL THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as obat,
-                                                    SUM(CASE WHEN a.bphid IN (16,30) AND mb.kel_brg='ALKES' AND mb.tipe_obat ISNULL THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as alkes,
-                                                    SUM(CASE WHEN a.bphid IN (2)  THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as peralatan,
-                                                    SUM(CASE WHEN a.bphid IN (9,10,11,29,14)  THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as bedah,
-                                                    SUM(CASE WHEN a.bphid IN (40)  THEN (case when is_fix=1 then potongan else amount end) ELSE 0 END) as bmhp,
-                                                    SUM(CASE WHEN a.bphid IN (16,30,40) AND mb.tipe_obat = 1 THEN potongan ELSE 0 END) as obat_kemoterapi,
-                                                    SUM(CASE WHEN a.bphid IN (16,30,40) AND mb.tipe_obat = 2 THEN potongan ELSE 0 END) as obat_kronis,
-                                                    a.regpid
-                      FROM bill_patient_row a
-                                                    LEFT JOIN mst_barang mb on (a.base_id=mb.mbid)
-                                                    LEFT JOIN equipment eq on (a.base_id=eq.eqid)
-                      WHERE a.regpid = {$regpid} AND
-                                                    (a.bphid IN (2,4,5,16,20,30,10,11,29,9,48,49,42,26,1,24,33,40,7,33,14,17))
-                      GROUP BY a.regpid
-                                ) t_tarif ON (t_tarif.regpid=a.regpid)
-                        WHERE  a.regpid={$regpid}
-                        ";
+        $base->db->beginTrans();
+        $status_sitb = 't';
+        $is_skip_false = 'f';
+        if(($status != 'VALID' && $d_tipe_send == 'sitb_validate') ){ // Kalo proses gagal, tapi sebelumnya valid dan aman
+            $check_before = $base->dbGetOne("SELECT hcbgsid FROM history_cbg_sitb WHERE regpid = ".$regpid." AND status = 'VALID' AND is_use IS TRUE ");
+            if($check_before != ''){
+                $status_sitb = 'f';
+                $is_skip_false = 't';
             }
-            else //Jika Menggunakan Configs
-            {
-                $rs_conf = $base->dbQuery("SELECT * FROM mapping_komponen_eklaim");
-
-                while (!$rs_conf->EOF)
-                {
-                    $data_conf[$rs_conf->fields['id_head']]['list_bphid'] = $rs_conf->fields['list_bphid'];
-                    $data_conf[$rs_conf->fields['id_head']]['list_is_all'] = $rs_conf->fields['list_is_all'];
-                    $data_conf[$rs_conf->fields['id_head']]['list_opsi_tambahan'] = $rs_conf->fields['list_opsi_tambahan'];
-
-                    if ($rs_conf->fields['list_bphid'])
-                    {
-                        $arr_list_is_all = unserialize($rs_conf->fields['list_is_all']);
-                        $arr_list_opsi_tambahan = unserialize($rs_conf->fields['list_opsi_tambahan']);
-                        $arr_list_bphid = explode(",", $rs_conf->fields['list_bphid']);
-
-                        foreach ($arr_list_bphid as $k => $bphid)
-                        {
-                            $ada_or = $ada_and = 0;
-                            // if($rs_conf->fields['id_head'] == 6){
-                            $addQuery[$rs_conf->fields['id_head']] .= " (bill_patient_row.bphid = $bphid";
-
-                            if ($arr_list_is_all[$bphid] == 't')
-                            {
-
-                            }
-
-                            // B: Untuk Clause "AND"
-                            if (is_array($arr_list_opsi_tambahan[$bphid]['and']))
-                            {
-                                foreach ($arr_list_opsi_tambahan[$bphid]['and'] as $field => $value)
-                                {
-                                    if ($value != '')
-                                    {
-                                        $ada_and = 1;
-
-                                        if (($bphid == 16 || $bphid == 29 || $bphid == 30 || $bphid == 40) && strlen($value) > 1)
-                                        {
-                                            // B: Hardcode rubah id karena id na text :D
-                                            $value = substr($value, 0, -1);
-                                            $value = str_replace("QAZ", "(", $value);
-                                            $value = str_replace("WSX", ")", $value);
-                                            $value = str_replace("RFV", " ", $value);
-                                            $value = str_replace("TGB", "&", $value);
-                                            $value = str_replace("YHN", "/", $value);
-                                            $arr_value = explode(",", $value);
-                                            $value = "";
-
-                                            foreach ($arr_value as $k => $kate) $value .= "'".$kate."',";
-                                            // E: Hardcode rubah id karena id na text :D
-                                        }
-
-                                        if ($value == 't')
-                                            $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." IS TRUE";
-                                        elseif ($value == 'f')
-                                            $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." IS NOT TRUE";
-                                        elseif ($value == 'self')
-                                            $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." = ".$bphid;
-                                        elseif ($value == 'not_self')
-                                            $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." <> ".$bphid;
-                                        else
-                                            $addQuery_opsi_and[$rs_conf->fields['id_head']] .= " AND ".$field." IN (".substr($value, 0, -1).")";
-                                    }
-                                }
-                            }
-
-                            if ($ada_and == 1)
-                                $addQuery[$rs_conf->fields['id_head']] .= " AND ((1 = 1 {$addQuery_opsi_and[$rs_conf->fields['id_head']]})";
-                            // E: Untuk Clause "AND"
-
-                            // B: Untuk Clause "OR"
-                            if (is_array($arr_list_opsi_tambahan[$bphid]['or']))
-                            {
-                                foreach ($arr_list_opsi_tambahan[$bphid]['or'] as $field => $value)
-                                {
-                                    if ($value != '')
-                                    {
-                                        $ada_or = 1;
-
-                                        if (($bphid == 16 || $bphid == 29 || $bphid == 30 || $bphid == 40) && strlen($value) > 1)
-                                        {
-                                            // B: Hardcode rubah id karena id na text :D
-                                            $value = substr($value, 0, -1);
-                                            $value = str_replace("QAZ", "(", $value);
-                                            $value = str_replace("WSX", ")", $value);
-                                            $value = str_replace("RFV", " ", $value);
-                                            $value = str_replace("TGB", "&", $value);
-                                            $value = str_replace("YHN", "/", $value);
-                                            $arr_value = explode(",", $value);
-                                            $value = "";
-
-                                            foreach ($arr_value as $k => $kate) $value .= "'".$kate."',";
-                                            // E: Hardcode rubah id karena id na text :D
-                                        }
-
-                                        if ($value == 't')
-                                            $addQuery_opsi_or[$rs_conf->fields['id_head']][$bphid] .= $field." IS TRUE OR";
-                                        elseif ($value == 'f')
-                                            $addQuery_opsi_or[$rs_conf->fields['id_head']][$bphid] .= $field." IS NOT TRUE OR";
-                                        elseif ($value == 'self')
-                                            $addQuery_opsi_or[$rs_conf->fields['id_head']][$bphid] .= $field." = ".$bphid." OR";
-                                        elseif ($value == 'not_self')
-                                            $addQuery_opsi_or[$rs_conf->fields['id_head']][$bphid] .= $field." <> ".$bphid." OR";
-                                        else
-                                            $addQuery_opsi_or[$rs_conf->fields['id_head']][$bphid] .= $field." IN (".substr($value, 0, -1).") OR";
-                                    }
-                                }
-                            }
-
-                            if ($ada_or == 1)
-                            {
-                                $addQuery_opsi_or[$rs_conf->fields['id_head']][$bphid] = substr($addQuery_opsi_or[$rs_conf->fields['id_head']][$bphid], 0, -2);
-                                $addQuery[$rs_conf->fields['id_head']] .= " OR ". $addQuery_opsi_or[$rs_conf->fields['id_head']][$bphid];
-
-                                if ($ada_and == 1) $addQuery[$rs_conf->fields['id_head']] .= " )";
-                            }
-
-                            if ($ada_and == 1) $addQuery[$rs_conf->fields['id_head']] .= " )";
-                            // E: Untuk Clause "OR"
-
-                            $addQuery[$rs_conf->fields['id_head']] .= " ) OR";
-                        }
-
-                        if ($addQuery[$rs_conf->fields['id_head']]) $addQuery[$rs_conf->fields['id_head']] = substr($addQuery[$rs_conf->fields['id_head']], 0,-2);
-                    }
-
-                    $rs_conf->MoveNext();
-                }
-
-                //B: ID nya di hardcode karna ini mah ga ada master nya :D
-                $data_head[1] = 'Prosedur Non Bedah';
-                $data_head[2] = 'Prosedur Bedah';
-                $data_head[3] = 'Konsultasi';
-                $data_head[4] = 'Tenaga Ahli';
-                $data_head[5] = 'Keperawatan';
-                $data_head[6] = 'Penunjang';
-                $data_head[7] = 'Radiologi';
-                $data_head[8] = 'Laboratorium';
-                $data_head[9] = 'Pelayanan Darah';
-                $data_head[10] = 'Rehabilitasi';
-                $data_head[11] = 'Kamar / Akomodasi';
-                $data_head[12] = 'Rawat Intensif';
-                $data_head[13] = 'Obat';
-                $data_head[14] = 'Obat Kemoterapi';
-                $data_head[15] = 'Obat Kronis';
-                $data_head[16] = 'Alkes';
-                $data_head[17] = 'BMHP';
-                $data_head[18] = 'Sewa Alat';
-
-                foreach ($data_head as $k_head => $v_head)
-                {
-                    if (!$addQuery[$k_head]) $addQuery[$k_head] = " 1 = 2";
-                }
-                // E: ID nya di hardcode karna ini mah ga ada master nya :D
-
-                $harga_conf[1] = $harga_conf[2] = $harga_conf[3] = $harga_conf[4] = $harga_conf[5] = $harga_conf[6] = $harga_conf[7] = $harga_conf[8] = $harga_conf[9] = $harga_conf[10] = $harga_conf[11] = $harga_conf[12] = $harga_conf[13] = $harga_conf[14] = $harga_conf[15] = $harga_conf[16] = $harga_conf[17] = $harga_conf[18] = 0;
-
-                $sql_harga = "SELECT
-                                /*  
-                                SUM(CASE WHEN ({$addQuery[1]}) THEN bill_patient_row.potongan ELSE 0 END) as non_bedah,
-                                SUM(CASE WHEN ({$addQuery[2]}) THEN bill_patient_row.potongan ELSE 0 END) as bedah,
-                                SUM(CASE WHEN ({$addQuery[3]}) THEN bill_patient_row.potongan ELSE 0 END) as konsul,
-                                SUM(CASE WHEN ({$addQuery[4]}) THEN bill_patient_row.potongan ELSE 0 END) as t_ahli,
-                                SUM(CASE WHEN ({$addQuery[5]}) THEN bill_patient_row.potongan ELSE 0 END) as keperawatan,
-                                SUM(CASE WHEN ({$addQuery[6]}) THEN bill_patient_row.potongan ELSE 0 END) as penunjang,
-                                SUM(CASE WHEN ({$addQuery[7]}) THEN bill_patient_row.potongan ELSE 0 END) as rad,
-                                SUM(CASE WHEN ({$addQuery[8]}) THEN bill_patient_row.potongan ELSE 0 END) as lab,
-                                SUM(CASE WHEN ({$addQuery[9]}) THEN bill_patient_row.potongan ELSE 0 END) as darah,
-                                SUM(CASE WHEN ({$addQuery[10]}) THEN bill_patient_row.potongan ELSE 0 END) as rehab,
-                                SUM(CASE WHEN ({$addQuery[11]}) THEN bill_patient_row.potongan ELSE 0 END) as kamar,
-                                SUM(CASE WHEN ({$addQuery[12]}) THEN bill_patient_row.potongan ELSE 0 END) as intensif,
-                                SUM(CASE WHEN ({$addQuery[13]}) THEN bill_patient_row.potongan ELSE 0 END) as obat,
-                                SUM(CASE WHEN ({$addQuery[14]}) THEN bill_patient_row.potongan ELSE 0 END) as obat_kemoterapi,
-                                SUM(CASE WHEN ({$addQuery[15]}) THEN bill_patient_row.potongan ELSE 0 END) as obat_kronis,
-                                SUM(CASE WHEN ({$addQuery[16]}) THEN bill_patient_row.potongan ELSE 0 END) as alkes,
-                                SUM(CASE WHEN ({$addQuery[17]}) THEN bill_patient_row.potongan ELSE 0 END) as bmhp,
-                                SUM(CASE WHEN ({$addQuery[18]}) THEN bill_patient_row.potongan ELSE 0 END) as alat
-                                */
-                                SUM(CASE WHEN ({$addQuery[1]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS non_bedah,
-                                SUM(CASE WHEN ({$addQuery[2]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS bedah,
-                                SUM(CASE WHEN ({$addQuery[3]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS konsul,
-                                SUM(CASE WHEN ({$addQuery[4]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS t_ahli,
-                                SUM(CASE WHEN ({$addQuery[5]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS keperawatan,
-                                SUM(CASE WHEN ({$addQuery[6]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS penunjang,
-                                SUM(CASE WHEN ({$addQuery[7]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS rad,
-                                SUM(CASE WHEN ({$addQuery[8]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS lab,
-                                SUM(CASE WHEN ({$addQuery[9]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS darah,
-                                SUM(CASE WHEN ({$addQuery[10]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS rehab,
-                                SUM(CASE WHEN ({$addQuery[11]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS kamar,
-                                SUM(CASE WHEN ({$addQuery[12]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS intensif,
-                                SUM(CASE WHEN ({$addQuery[13]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS obat,
-                                SUM(CASE WHEN ({$addQuery[14]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS obat_kemoterapi,
-                                SUM(CASE WHEN ({$addQuery[15]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS obat_kronis,
-                                SUM(CASE WHEN ({$addQuery[16]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS alkes,
-                                SUM(CASE WHEN ({$addQuery[17]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS bmhp,
-                                SUM(CASE WHEN ({$addQuery[18]}) THEN bill_patient_row.potongan + bill_patient_row.amount ELSE 0 END) AS alat
-                            FROM bill_patient_row
-                            LEFT JOIN poly_tdk_list ON (poly_tdk_list.ptiid = bill_patient_row.base_id)
-                            LEFT JOIN mst_barang ON (mst_barang.mbid = bill_patient_row.base_id)
-                            LEFT JOIN equipment on (bill_patient_row.base_id=equipment.eqid)
-                            WHERE bill_patient_row.regpid = {$regpid}";
-                $rs_harga = $base->dbQuery($sql_harga);
-                
-                if($rs_harga->fields['non_bedah'])
-                  $harga_conf[1] = $rs_harga->fields['non_bedah'];
-                if($rs_harga->fields['bedah'])
-                  $harga_conf[2] = $rs_harga->fields['bedah'];
-                if($rs_harga->fields['konsul'])
-                  $harga_conf[3] = $rs_harga->fields['konsul'];
-                if($rs_harga->fields['t_ahli'])
-                  $harga_conf[4] = $rs_harga->fields['t_ahli'];
-                if($rs_harga->fields['keperawatan'])
-                  $harga_conf[5] = $rs_harga->fields['keperawatan'];
-                if($rs_harga->fields['penunjang'])
-                  $harga_conf[6] = $rs_harga->fields['penunjang'];
-                if($rs_harga->fields['rad'])
-                  $harga_conf[7] = $rs_harga->fields['rad'];
-                if($rs_harga->fields['lab'])
-                  $harga_conf[8] = $rs_harga->fields['lab'];
-                if($rs_harga->fields['darah'])
-                  $harga_conf[9] = $rs_harga->fields['darah'];
-                if($rs_harga->fields['rehab'])
-                  $harga_conf[10] = $rs_harga->fields['rehab'];
-                if($rs_harga->fields['kamar'])
-                  $harga_conf[11] = $rs_harga->fields['kamar'];
-                if($rs_harga->fields['intensif'])
-                  $harga_conf[12] = $rs_harga->fields['intensif'];
-                if($rs_harga->fields['obat'])
-                  $harga_conf[13] = $rs_harga->fields['obat'];
-                if($rs_harga->fields['obat_kemoterapi'])
-                  $harga_conf[14] = $rs_harga->fields['obat_kemoterapi'];
-                if($rs_harga->fields['obat_kronis'])
-                  $harga_conf[15] = $rs_harga->fields['obat_kronis'];
-                if($rs_harga->fields['alkes'])
-                  $harga_conf[16] = $rs_harga->fields['alkes'];
-                if($rs_harga->fields['bmhp'])
-                  $harga_conf[17] = $rs_harga->fields['bmhp'];
-                if($rs_harga->fields['alat'])
-                  $harga_conf[18] = $rs_harga->fields['alat'];
-
-                $sql = "SELECT x.*,a.no_reg,a.pid,a.regpid,a.is_inpatient,d.nama_kelas_jaminan,AGE(b.date_birth) as umur,
-                b.name_real as nama_pasien,c.name_real as nama_dokter/*,d.no_kartu,d.sep,*/ ,COALESCE(d.no_kartu,a.nopeg) as no_kartu,COALESCE(d.sep,a.no_sep) as sep,
-                                date (b.date_birth) as tanggal_lahir,date (a.reg_date) as tanggal_masuk,date (a.discharge_date) as tanggal_keluar,
-                                (CASE WHEN b.sex='m' THEN 1 ELSE 2 END) as gender,e.ifirm_name,
-                                to_char(a.reg_date,'YYYY-mm-dd HH24:mi:ss') as send_reg,
-                                to_char(a.discharge_date,'YYYY-mm-dd HH24:mi:ss') as send_dis,
-                               (CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE (j.weight::NUMERIC*1000)::varchar END) as weight,
-                               (CASE WHEN (date(a.discharge_date) - date(a.reg_date) ) = 0 THEN 1 
-                   ELSE  (date(a.discharge_date) - date(a.reg_date)+1 ) END) as los,
-                /*
-                                (CASE WHEN l.dijamin_sejumlah_uang > 0 
-                 THEN k.allbill ELSE k.dijamin END) as real_dijamin,
-                */
-                                k.allbill as dijamin, k.allbill as real_dijamin,
-                                to_char(x.tgl_grouping,'YYYY-mm-dd HH24:mi:ss') as tgl_grouping_new,
-                                y.nama_tarif,b.old_rm,
-
-                              ( CASE WHEN coalesce(tarif_rs_non_bedah,NULL) IS NOT NULL THEN tarif_rs_non_bedah  ELSE {$harga_conf[1]}  END ) as tarif_rs_non_bedah,
-                              ( CASE WHEN coalesce(tarif_rs_bedah,NULL) IS NOT NULL THEN tarif_rs_bedah  ELSE {$harga_conf[2]}  END ) as tarif_rs_bedah,
-                              ( CASE WHEN coalesce(tarif_rs_konsultasi,NULL) IS NOT NULL THEN tarif_rs_konsultasi  ELSE {$harga_conf[3]}  END ) as tarif_rs_konsultasi,
-                              ( CASE WHEN coalesce(tarif_rs_keperawatan,NULL) IS NOT NULL THEN tarif_rs_keperawatan ELSE {$harga_conf[5]} END ) as tarif_rs_keperawatan,
-                              ( CASE WHEN coalesce(tarif_rs_penunjang,NULL) IS NOT NULL THEN tarif_rs_penunjang  ELSE {$harga_conf[6]} END ) as tarif_rs_penunjang,
-                              ( CASE WHEN coalesce(tarif_rs_radiologi,NULL) IS NOT NULL THEN tarif_rs_radiologi  ELSE {$harga_conf[7]} END ) as tarif_rs_radiologi,
-                              ( CASE WHEN coalesce(tarif_rs_laboratorium,NULL) IS NOT NULL THEN tarif_rs_laboratorium  ELSE {$harga_conf[8]} END ) as tarif_rs_laboratorium,
-                              ( CASE WHEN coalesce(tarif_rs_pelayanan_darah,NULL) IS NOT NULL THEN tarif_rs_pelayanan_darah  ELSE {$harga_conf[9]} END ) as tarif_rs_pelayanan_darah,
-                              ( CASE WHEN coalesce(tarif_rs_rehabilitasi,NULL) IS NOT NULL THEN  tarif_rs_rehabilitasi  ELSE {$harga_conf[10]} END ) as tarif_rs_rehabilitasi,
-                              ( CASE WHEN coalesce(tarif_rs_kamar,NULL) IS NOT NULL THEN tarif_rs_kamar  ELSE {$harga_conf[11]} END ) as tarif_rs_kamar,
-                              ( CASE WHEN coalesce(tarif_rs_rawat_intensif,NULL) IS NOT NULL THEN tarif_rs_rawat_intensif  ELSE {$harga_conf[12]} END ) as tarif_rs_rawat_intensif,
-                              ( CASE WHEN coalesce(tarif_rs_obat,NULL) IS NOT NULL THEN tarif_rs_obat  ELSE {$harga_conf[13]}  END ) as tarif_rs_obat,
-                              ( CASE WHEN coalesce(tarif_rs_obat_kemoterapi,NULL) IS NOT NULL THEN tarif_rs_obat_kemoterapi  ELSE {$harga_conf[14]}  END ) as tarif_rs_obat_kemoterapi,
-                              ( CASE WHEN coalesce(tarif_rs_obat_kronis,NULL) IS NOT NULL THEN tarif_rs_obat_kronis  ELSE {$harga_conf[15]}  END ) as tarif_rs_obat_kronis,
-                              ( CASE WHEN coalesce(tarif_rs_alkes,NULL) IS NOT NULL THEN tarif_rs_alkes  ELSE {$harga_conf[16]}  END ) as tarif_rs_alkes,
-                              ( CASE WHEN coalesce(tarif_rs_bmhp,NULL) IS NOT NULL THEN tarif_rs_bmhp  ELSE {$harga_conf[17]} END ) as tarif_rs_bmhp,
-                              ( CASE WHEN coalesce(tarif_rs_sewa_alat,NULL) IS NOT NULL THEN tarif_rs_sewa_alat  ELSE {$harga_conf[18]} END ) as tarif_rs_sewa_alat,
-                              (tarif_rs_penunjang) as tarif_rs_penunjang_ori , {$harga_conf[6]} as penunjang_ori
-
-                            FROM regpatient a
-                                INNER JOIN person b ON (a.pid = b.pid)
-                                INNER JOIN person c ON (a.doctor_id = c.pid)
-                                LEFT JOIN verifikasi_bpjs d ON (a.regpid = d.regpid)
-                                INNER JOIN insurance_firm e ON (a.ifirm_id=e.ifirm_id)
-                                LEFT JOIN history_cbg x ON (a.regpid=x.regpid)
-                                LEFT JOIN general j ON (a.regpid=j.regpid)
-                                LEFT JOIN (
-                                      SELECT SUM(COALESCE(amount,0)+COALESCE(potongan,0)) AS allbill,SUM(potongan) as dijamin,regpid
-                                                FROM bill_patient_row 
-                                                    GROUP BY regpid
-                                            ) k ON (a.regpid=k.regpid)
-                                LEFT JOIN (
-                                      SELECT SUM(bb.amount) AS dijamin_sejumlah_uang,aa.regpid, bb.ifirm_id
-                                                FROM bill_patient aa
-                                                    LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
-                                                    WHERE bb.pay_type=3 AND ifirm_id IN ($firm_bpjs)
-                                                    GROUP BY regpid, bb.ifirm_id
-                                            ) l ON (a.regpid=l.regpid)
-                                LEFT JOIN (
-                                      SELECT SUM(bb.amount) AS wajib_bayar,aa.regpid
-                                                FROM bill_patient aa
-                                                    LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
-                                                    WHERE bb.pay_type=1
-                                                    GROUP BY regpid
-                                            ) m ON (a.regpid=m.regpid)
-                                LEFT JOIN mom_child n ON (a.regpid=n.child_regpid)
-                                LEFT JOIN eclaim_jenis_tarif y ON (x.kode_tarif=y.kode_tarif)
-                            WHERE  a.regpid={$regpid}
-                            ";
+        }elseif($d_tipe_send == 'sitb_invalidate' && $codestatus != '200'){ // Kalo proses gagal, tapi sebelumnya valid dan aman
+            $check_before = $base->dbGetOne("SELECT hcbgsid FROM history_cbg_sitb WHERE regpid = ".$regpid." AND status = 'VALID' AND is_use IS TRUE ");
+            if($check_before != ''){
+                $status_sitb = 'f';
+                $is_skip_false = 't';
             }
-        // $this->myprint_r($sql);
-        $rs = $base->dbQUery($sql);
 
-        # $umur = @intval(date("Y")) - @intval(substr($rs->fields['date_birth'], 0, 4)) - 1;
-
-        $umur = $rs->fields['umur'];
-        $umur = str_replace('mons', 'Bulan', $umur);
-        $umur = str_replace('years', 'Tahun', $umur);
-        $umur = str_replace('days', 'Hari', $umur);
-        $umur = str_replace('mon', 'Bulan', $umur);
-        $umur = str_replace('year', 'Tahun', $umur);
-        $umur = str_replace('day', 'Hari', $umur);
-
-        $cek_is_have_mom = $base->dbGetOne("SELECT child_regpid FROM mom_child WHERE child_regpid = ".$regpid);
-        if($cek_is_have_mom) $umur = "0 Hari";
-
-        $kel = "SELECT 'Atas Persetujuan Dokter' as status_keluar,1 as id 
-                            UNION ALL
-                            SELECT 'Di Rujuk' as status_keluar, 2 as id
-                            UNION ALL
-                            SELECT 'Atas Permintaan Pasien' as status_keluar,3 as id 
-                            UNION ALL
-                            SELECT 'Meninggal Dunia' as status_keluar, 4 as id 
-                            -- B: new_discharge_covid
-                            UNION ALL
-                            SELECT 'Lain-lain' as status_keluar, 5 as id
-                            -- E: new_discharge_covid
-                            ";
-        $rskel    = $base->dbquery($kel);
-        $cara_keluar = ($rs->fields['cara_keluar'] == '') ? 1 : $rs->fields['cara_keluar'];
-        $cb_kel    = $rskel->getMenu2('keluar', $cara_keluar, true, false, 0, ' class="textbox" id="keluar" onChange="chg_discharge_disposition();" '); // new_discharge_covid | tambah onchange
-
-        $jtec            = "SELECT  nama_tarif,kode_tarif FROM eclaim_jenis_tarif WHERE is_aktif = 't' order by kode_tarif asc";
-        $rsjtec          = $base->dbquery($jtec);
-        $jenis_tarif    = $rsjtec->getMenu2('kode_tarif', $rs->fields['kode_tarif'], false, false, 0, ' class="textbox" id="kodetarif"');
-
-    //B: new_payor_covid
-    $no_claim_covid = $base->dbGetOne("SELECT no_claim_covid FROM regpatient WHERE regpid = ".@intval($regpid)." ");
-    $display_covid = 'none';
-    if($no_claim_covid != ''){
-        $display_covid = '';
-        $addSql_payor = " WHERE code = '".$this->payor_covid."' "; // Info kang eko jika di awal sudah generate no_claim_covid, dipaksa kudu COVID-19
-    }
-        //E: new_payor_covid
-
-        $payor        = "SELECT  payment_plan_name,code FROM eclaim_payor ".$addSql_payor." order by epid asc"; // new_payor_covid | nambah addSql_payor
-    $rspayor      = $base->dbquery($payor);
-        $cbpayor_cd   = $rspayor->getMenu2('payor_cd', $rs->fields['payor_cd'], false, false, 0, ' class="textbox" id="payor_cd"');
-
-        $rs_icd10     = $base->dbQuery("SELECT a.paid,b.icdid,b.kode,b.nama,a.is_utama,a.regpid from patient_icd_eklaim a inner join icd10 b ON (a.icdid=b.icdid) where regpid=" . $regpid . " order by is_utama desc, urut asc");
-        $icdview      = '';
-        $icdsend      = '';
-
-        if ($rs_icd10->EOF) {
-            $tpl->assign('row_icd10', '');
-        } else {
-            while (!$rs_icd10->EOF) {
-                    if ($rs_icd10->fields['is_utama'] == 't') {
-                        $icdx     = 'Utama';
-                    } else {
-                        $icdx     = 'Sekunder';
-                    }
-                    $icdview  .= '<div style="padding:10px; width:97%; margin-left:2%; border-bottom:#666 solid 1px;">' . $rs_icd10->fields['nama'] . '  <b>' . $rs_icd10->fields['kode'] . '</b><i style=" color:#999; margin-left:1%">' . $icdx . '</i></div>';
-                    $icdsend  .= $rs_icd10->fields['kode'] . "-";
-
-                    $tpl->assignDynamic('row_icd10', array(
-                        'paid'            => $rs_icd10->fields['paid'],
-                        'kode'            => $rs_icd10->fields['kode'],
-                        'nama'            => str_replace("'","`",$rs_icd10->fields['nama']),
-                        'regpid'          => $rs_icd10->fields['regpid'],
-                        'is_utama'    => ($rs_icd10->fields['is_utama'] == 't') ? false : true,
-                    ));
-                    $tpl->parseConcatDynamic('row_icd10');
-
-                    $rs_icd10->moveNext();
-                }
-        }
-        $icdview      .= '';
-        $icdsend      .= '-';
-        $icdsend      = str_replace('--', '', $icdsend);
-
-        $sql_diag9           = "SELECT b.code , b.str,a.picd9
-                              FROM patient_icd9 a
-                              LEFT JOIN icd9_rel b ON (a.aui=b.aui) WHERE a.regpid=" . $regpid . "";
-        $rsx9                = $base->dbQuery($sql_diag9);
-        $icd9view     = '';
-        $icd9send     = '';
-
-        if ($rsx9->EOF) {
-            $tpl->assign('row_icd9', '');
-        } else {
-            while (!$rsx9->EOF) {
-                    $icd9view  .= '<div style="padding:10px; width:97%; margin-left:2%; border-bottom:#666 solid 1px;">' . $rsx9->fields['str'] . '  <b>' . $rsx9->fields['code'] . '</b></div>';
-                    $icd9send  .= $rsx9->fields['code'] . "-";
-
-                    $tpl->assignDynamic('row_icd9', array(
-                        'paid'            => $rsx9->fields['picd9'],
-                        'kode'            => $rsx9->fields['code'],
-                        'nama'            => str_replace("'","`",$rsx9->fields['str']),
-                    ));
-                    $tpl->parseConcatDynamic('row_icd9');
-
-                    $rsx9->moveNext();
-                }
         }
 
-        $icd9send      .= '-';
-        $icd9send      = str_replace('--', '', $icd9send);
+        if($is_skip_false == 'f')
+            $ok = $base->dbQuery("UPDATE history_cbg_sitb SET is_use = 'f' WHERE regpid = ".$regpid);
 
-    //B: update_ina_grouper
-    $sql_diagina           = "SELECT a.* FROM diagnosa_procedure_inagrouper a WHERE a.regpid = ".$regpid." AND a.is_diagnosa = 't'";
-        $rsdi                = $base->dbQuery($sql_diagina);
-        $diaginaview     = '';
-        $diaginasend     = '';
-
-        if ($rsdi->EOF) {
-            $tpl->assign('row_diagina', '');
-        } else {
-            while (!$rsdi->EOF) {
-                    $diaginaview  .= '<div style="padding:10px; width:97%; margin-left:2%; border-bottom:#666 solid 1px;">' . $rsdi->fields['str'] . '  <b>' . $rsdi->fields['code'] . '</b></div>';
-                    $diaginasend  .= $rsdi->fields['code'] . "-";
-
-                    $tpl->assignDynamic('row_diagina', array(
-                        'data_dpid'       => $rsdi->fields['dpid'],
-                        'code'            => $rsdi->fields['code'],
-                        'desc'            => $rsdi->fields['description'],
-            'is_diagnosa'     => $rsdi->fields['is_diagnosa'],
-            'regpid'      => $regpid,
-                    ));
-                    $tpl->parseConcatDynamic('row_diagina');
-
-                    $rsdi->moveNext();
-                }
-        }
-
-        $diaginasend      .= '-';
-        $diaginasend      = str_replace('--', '', $diaginasend);
-
-    $sql_proina           = "SELECT a.* FROM diagnosa_procedure_inagrouper a WHERE a.regpid = ".$regpid." AND a.is_diagnosa = 'f'";
-        $rspi                = $base->dbQuery($sql_proina);
-        $proinaview     = '';
-        $proinasend     = '';
-
-        if ($rspi->EOF) {
-            $tpl->assign('row_proina', '');
-        } else {
-            while (!$rspi->EOF) {
-                    $proinaview  .= '<div style="padding:10px; width:97%; margin-left:2%; border-bottom:#666 solid 1px;">' . $rspi->fields['str'] . '  <b>' . $rspi->fields['code'] . '</b></div>';
-                    $proinasend  .= $rspi->fields['code'] . "-";
-
-                    $tpl->assignDynamic('row_proina', array(
-                        'data_dpid'       => $rspi->fields['dpid'],
-                        'code'            => $rspi->fields['code'],
-                        'desc'            => $rspi->fields['description'],
-                        'is_diagnosa'     => $rspi->fields['is_diagnosa'],
-                        'regpid'          => $regpid,
-                    ));
-                    $tpl->parseConcatDynamic('row_proina');
-
-                    $rspi->moveNext();
-                }
-        }
-
-        $proinasend      .= '-';
-    $proinasend      = str_replace('--', '', $proinasend);
-    //E: update_ina_grouper
-
-        if (strtoupper($rs->fields['nama_kelas_jaminan']) == 'KELAS I') {
-            $kelasjaminan       = 1;
-        } else if (strtoupper($rs->fields['nama_kelas_jaminan']) == 'KELAS II') {
-            $kelasjaminan       = 2;
-        } else if (strtoupper($rs->fields['nama_kelas_jaminan']) == 'KELAS III') {
-            $kelasjaminan       = 3;
-        }
-
-        if ($rs->fields['nama_kelas_jaminan'] == 1) {
-            $kelasjaminan       = 1;
-        } else if ($rs->fields['nama_kelas_jaminan'] == 2) {
-            $kelasjaminan       = 2;
-        } else if ($rs->fields['nama_kelas_jaminan'] == 3) {
-            $kelasjaminan       = 3;
-        }
-
-        $fungsi = "<a onclick=\"popFullScreen(this.href='?mod=patient_icd&pid=" . $rs->fields['pid'] . "&regpid=" . $rs->fields['regpid'] . "&did=" . $rs->fields['current_dept_nr'] . "&" . MYSID . "');return false;\" href=\"\"><img width=\"16\" align=\"absmiddle\" title=\"Lihat Data ICD Pasien\" alt=\"Lihat Data ICD Pasien\" src=\"images/icon/data_medis.gif\"></a>";
-
-    $pengurang_klaim = ($rs->fields['cara_keluar'] == '2' || $rs->fields['cara_keluar'] == '3') ? $rs->fields['covid_top_up_rawat'] : 0; // new_discharge_covid
-
-        $total  = $rs->fields['tarif_cbg'] + $rs->fields['tarif_sp'] + $rs->fields['tarif_prothesis'] + $rs->fields['tarif_sinv'] + $rs->fields['tarif_sdrug'] + $rs->fields['tarif_subacute'] + $rs->fields['tarif_cronic'] + $rs->fields['covid_terapi_konvalesen'] + $rs->fields['covid_top_up_jenazah'] - $pengurang_klaim; // new_discharge_covid | (tambah covid_)
-        $send_special_cmg     = '-' . $rs->fields['sa'] . '-' . $rs->fields['s_procedure'] . '-' . $rs->fields['s_prothesis'] . '-' . $rs->fields['s_sinv'] . '-' . $rs->fields['s_drug'] . '-';
-        $send_special_cmg     = str_replace('--', '', $send_special_cmg);
-
-        $is_inpatient         = $rs->fields['is_inpatient'];
-        if ($is_inpatient == 't') {
-            $disrj           = '';
-            $dropkelas       = '<input type="hidden" id="sendkelas" name="sendkelas" value="' . $kelasjaminan . '">' . $rs->fields['nama_kelas_jaminan'];
-            $rs_kelas     = $base->dbQuery("SELECT 'Kelas 1' as nama, 1 as id UNION ALL
-                                          SELECT 'Kelas 2' as nama, 2 as id UNION ALL
-                                          SELECT 'Kelas 3' as nama, 3 as id");
-            $vsendkelas = ($rs->fields['kelas_kirim'] != '') ? $rs->fields['kelas_kirim'] : $rs->fields['nama_kelas_jaminan'];
-            $dropkelas  = $rs_kelas->getMenu2(
-                'sendkelas',
-                $vsendkelas,
-                false,
-                false,
-                0,
-                'class="textbox" id="sendkelas" onChange=""'
+        $ok = $base->dbQuery("INSERT INTO history_cbg_sitb (regpid, nomor_sep, nomor_register_sitb, code, message, status, detail, create_id, is_use, from_method, tipe_send)
+                                VALUES (".$regpid.", '".$no_sep."', '".$no_sitb."', '".$codestatus."', '".$message."', '".$status."', '".$detail."', ".$this->S['userdata']->pid.",'".$status_sitb."','".$d_from."','".$d_tipe_send."') ");
+        if($ok){
+            $base->db->commitTrans();
+            $arr = array(
+                "response_code"            => $codestatus,
+                "response_msg"             => $message,
+                "response_status"          => $status,
+                "response_detail"          => $detail,
             );
-        } else {
-            $disrj           = 'disabled="disabled"';
 
-            $res_person = $base->dbQuery("(SELECT 'Reguler' as nama, 3 as id ) union all SELECT 'Eksekutif' as nama, 1 as id ");
-            $dropkelas  = $res_person->getMenu2(
-                'sendkelas',
-                $rs->fields['tipe_kelas_kirim_rajal'],
-                false,
-                false,
-                0,
-                'class="textbox" id="sendkelas" onChange="nolkan_tarif_eks(this.value)"'
+            if($d_from != '') return $arr;
+            else die (json_encode($arr));
+        }else{
+            $base->db->rollbackTrans();
+            $arr = array(
+                "response_code"            => 400,
+                "response_msg"             => 'Gagal simpan data'
             );
+
+            if($d_from != '') return $arr;
+            else die (json_encode($arr));
         }
-
-        /*SPECIAL CMG*/
-        $sp         = $rs->fields['s_procedure'];
-        $sel_sp     = explode(',', $sp);
-        $note_sp    = ($sp != '') ? "-- Pilih Special Procedure --" : "None";
-        $spro       = $rs->fields['s_prothesis'];
-        $sel_spro   = explode(',', $spro);
-        $note_spro    = ($spro != '') ? "-- Pilih Special Prosthesis --" : "None";
-        $si         = $rs->fields['s_sinv'];
-        $sel_si     = explode(',', $si);
-        $note_si    = ($si != '') ? "-- Pilih Special Investigation --" : "None";
-        $sd         = $rs->fields['s_drug'];
-        $sel_sd     = explode(',', $sd);
-        $note_sd    = ($sd != '') ? "-- Pilih Special Drug --" : "None";
-
-        $selectSP = "<select name='special_SP' id='special_SP' onChange='grouping_kedua();'>
-                    <option value=''>$note_sp</option>";
-        if ($sp != '') {
-            foreach ($sel_sp as $key => $value) {
-                $data    = explode('|', $value);
-
-                $sel      = $rs->fields['cmg_selected_sp'];
-                if ($sel == $data[0]) $select_cmgp  = 'selected="selected"';
-
-                $selectSP     .= "<option value=" . $data[0] . " {$select_cmgp}>" . $data[0] . ' ' . $data[1] . "</option>";
-            }
-        }
-        $selectSP .= "</select>";
-
-        $selectSPRO = "<select name='special_SPRO' id='special_SPRO' onChange='grouping_kedua();'>
-                      <option value=''>$note_spro</option>";
-        if ($spro != '') {
-            foreach ($sel_spro as $key => $value) {
-                $data    = explode('|', $value);
-                $sel      = $rs->fields['cmg_selected_spro'];
-                if ($sel == $data[0]) $select_cmgpro  = 'selected="selected"';
-
-                $selectSPRO     .= "<option value=" . $data[0] . " {$select_cmgpro}>" . $data[0] . ' ' . $data[1] . "</option>";
-            }
-        }
-        $selectSPRO .= "</select>";
-
-        $selectSI = "<select name='special_SI' id='special_SI' onChange='grouping_kedua();'>
-                    <option value=''>$note_si</option>";
-        if ($si != '') {
-            foreach ($sel_si as $key => $value) {
-                $data    = explode('|', $value);
-                $sel      = $rs->fields['cmg_selected_sinv'];
-                if ($sel == $data[0]) $select_cmgsi  = 'selected="selected"';
-                $selectSI     .= "<option value=" . $data[0] . " {$select_cmgsi}>" . $data[0] . ' ' . $data[1] . "</option>";
-            }
-        }
-        $selectSI .= "</select>";
-
-        $selectSD = "<select name='special_SD' id='special_SD' onChange='grouping_kedua();'>
-                    <option value=''>$note_sd</option>";
-        if ($sd != '') {
-            foreach ($sel_sd as $key => $value) {
-                $data    = explode('|', $value);
-                $sel      = $rs->fields['cmg_selected_sdrug'];
-                if ($sel == $data[0]) $select_cmgsd  = 'selected="selected"';
-                $selectSD     .= "<option value=" . $data[0] . " {$select_cmgsd}>" . $data[0] . ' ' . $data[1] . "</option>";
-            }
-        }
-        $selectSD .= "</select>";
-
-        if ($rs->fields['eccid'] != '') {
-            $coder = $base->dbGetOne("SELECT get_name(pid) FROM eclaim_coder WHERE eccid={$rs->fields['eccid']}");
-        } else {
-            $coder = 'INACBG';
-        }
-
-
-        $cob     = $rs->fields['cob'];
-        $res_person = $base->dbQuery("SELECT cob_name, cob_cd FROM eclaim_cob");
-        $vcob       = $res_person->getMenu2('ecobid', $cob, true, false, 0, 'class="textbox" id="cob_cd"');
-
-        $disselvip = "none";
-        if ($rs->fields['value_naik_kelas'] == 'vip') {
-            $disselvip = "";
-        }
-
-        // start  PMK No4
-        $tarif_kelas_1  = $rs->fields['tarif_alternatif_kelas1'];
-        $tarif_kelas_2  = $rs->fields['tarif_alternatif_kelas2'];
-        $tarif_kelas_3  = $rs->fields['tarif_alternatif_kelas3'];
-
-        if ($rs->fields['kelas_kirim'] == 1) {
-            $kelas_hitung           = $rs->fields['tarif_alternatif_kelas1'];
-        } else if ($rs->fields['kelas_kirim'] == 2) {
-            $kelas_hitung           = $rs->fields['tarif_alternatif_kelas2'];
-        } else if ($rs->fields['kelas_kirim'] == 3) {
-            $kelas_hitung           = $rs->fields['tarif_alternatif_kelas3'];
-        }
-
-        if ($rs->fields['value_naik_kelas'] == 'vip' && $rs->fields['kelas_kirim'] == 1) {
-            // kalau naik dari kelas 1 ke vip
-            $hitungan_pmk       = $tarif_kelas_1 - $kelas_hitung + ($tarif_kelas_1 * ($rs->fields['pct'] / 100));
-            $view_hitungan_pmk  = 'Rp. ' . $this->format_money($base, $tarif_kelas_1) . ' - ' . 'Rp. ' . $this->format_money($base, $kelas_hitung) . ' + (' . 'Rp. ' . $this->format_money($base, $tarif_kelas_1) . ' x ' . $rs->fields['pct'] . ' %)';
-            $viewnaikkelas      = 'Kelas VIP';
-        } else if ($rs->fields['value_naik_kelas'] == 'vip' && $rs->fields['kelas_kirim'] == 2) {
-            // kalau naik dari kelas 2 ke vip
-            $hitungan_pmk       = $tarif_kelas_1 - $kelas_hitung + ($tarif_kelas_1 * ($rs->fields['pct'] / 100));
-            $view_hitungan_pmk  = 'Rp. ' . $this->format_money($base, $tarif_kelas_1) . ' - ' . 'Rp. ' . $this->format_money($base, $kelas_hitung) . ' + (' . 'Rp. ' . $this->format_money($base, $tarif_kelas_1) . ' x ' . $rs->fields['pct'] . ' %)';
-            $viewnaikkelas      = 'Kelas VIP';
-        } else if ($rs->fields['value_naik_kelas'] == 'vip' && $rs->fields['kelas_kirim'] == 3) {
-            // kalau naik dari kelas 3 ke vip
-            $hitungan_pmk       = $tarif_kelas_1 - $kelas_hitung + ($tarif_kelas_1 * ($rs->fields['pct'] / 100));
-            $view_hitungan_pmk  = 'Rp. ' . $this->format_money($base, $tarif_kelas_1) . ' - ' . 'Rp. ' . $this->format_money($base, $kelas_hitung) . ' + (' . 'Rp. ' . $this->format_money($base, $tarif_kelas_1) . ' x ' . $rs->fields['pct'] . ' %)';
-            $viewnaikkelas      = 'Kelas VIP';
-        } else if ($rs->fields['value_naik_kelas'] == 'kelas_1' && $rs->fields['kelas_kirim'] == 2) {
-            // kalau naik dari kelas 2 ke kelas 1
-
-            $hitungan_pmk       = $tarif_kelas_1 - $kelas_hitung;
-            $view_hitungan_pmk  = 'Rp. ' . $this->format_money($base, $tarif_kelas_1) . ' - ' . 'Rp. ' . $this->format_money($base, $kelas_hitung);
-            $viewnaikkelas      = 'Kelas 1';
-        } else if ($rs->fields['value_naik_kelas'] == 'kelas_1' && $rs->fields['kelas_kirim'] == 3) {
-            // kalau naik dari kelas 3 ke kelas 1
-            $hitungan_pmk       = $tarif_kelas_1 - $kelas_hitung;
-            $view_hitungan_pmk  = 'Rp. ' . $this->format_money($base, $tarif_kelas_1) . ' - ' . 'Rp. ' . $this->format_money($base, $kelas_hitung);
-            $viewnaikkelas      = 'Kelas 1';
-        } else if ($rs->fields['value_naik_kelas'] == 'kelas_2' && $rs->fields['kelas_kirim'] == 3) {
-            // kalau naik dari kelas 3 ke kelas 2
-            $hitungan_pmk       = $tarif_kelas_2 - $kelas_hitung;
-            $view_hitungan_pmk  = 'Rp. ' . $this->format_money($base, $tarif_kelas_2) . ' - ' . 'Rp. ' . $this->format_money($base, $kelas_hitung);
-            $viewnaikkelas      = 'Kelas 2';
-        } else if ($rs->fields['value_naik_kelas'] == 'vvip' && $rs->fields['kelas_kirim'] == 1) {
-            // kalau naik dari kelas 1 ke vip
-            $hitungan_pmk       = $rs->fields['dijamin'] - $kelas_hitung;
-            $view_hitungan_pmk  = 'Rp. ' . $this->format_money($base, $rs->fields['dijamin']) . ' - ' . 'Rp. ' . $this->format_money($base, $kelas_hitung);
-            $viewnaikkelas      = 'Kelas VVIP';
-        } else if ($rs->fields['value_naik_kelas'] == 'vvip' && $rs->fields['kelas_kirim'] == 2) {
-            // kalau naik dari kelas 2 ke vip
-            $hitungan_pmk       = $rs->fields['dijamin'] - $kelas_hitung;
-            $view_hitungan_pmk  = 'Rp. ' . $this->format_money($base, $rs->fields['dijamin']) . ' - ' . 'Rp. ' . $this->format_money($base, $kelas_hitung);
-            $viewnaikkelas      = 'Kelas VVIP';
-        } else if ($rs->fields['value_naik_kelas'] == 'vvip' && $rs->fields['kelas_kirim'] == 3) {
-            // kalau naik dari kelas 3 ke vip
-            $hitungan_pmk       = $rs->fields['dijamin'] - $kelas_hitung;
-            $view_hitungan_pmk  = 'Rp. ' . $this->format_money($base, $rs->fields['dijamin']) . ' - ' . 'Rp. ' . $this->format_money($base, $kelas_hitung);
-            $viewnaikkelas      = 'Kelas VVIP';
-        }
-
-
-
-        // end  PMK No4
-
-    //B: new_discharge_covid
-    if($rs->fields['pemulasaraan_jenazah'] == 1 || $rs->fields['kantong_jenazah'] == 1 || $rs->fields['peti_jenazah'] == 1 || $rs->fields['plastik_erat'] == 1 || $rs->fields['desinfektan_jenazah'] == 1 || $rs->fields['mobil_jenazah'] == 1 || $rs->fields['desinfektan_mobil_jenazah'] == 1){
-        $is_jenazah = 't';
-        $dis_isjenazah = 't';
-        $resp_grp1 = $rs->fields['response_grouping1'];
-        if($resp_grp1 == '') $dis_isjenazah = 'f';
-        else{
-            $response_log         = json_decode($resp_grp1, true);
-            //$this->myprint_r($response_log['response']['covid19_data']['pemulasaraan_jenazah']);  
-            $data_jenazah = $response_log['response']['covid19_data']['pemulasaraan_jenazah'];
-            if(is_array($data_jenazah)){
-                foreach($data_jenazah as $kkk => $vvv){
-                    $tpl->assign(array(
-                        $kkk."_pel" => ($vvv == 0) ? 'Tidak' : 'Ya',
-                        $kkk."_sub" => 'Rp. ' . $this->format_money($base, $vvv),
-                    ));
-                    $total_jenazah += $vvv;
-                }
-            }else{
-                $dis_isjenazah = 'f';
-            }
-        }
-    }   
-
-    $arr_tipe = ['resume_medis','kartu_identitas','bebas_biaya','surat_kematian'];
-    if($rs->fields['path_upload_berkas'] != ''){
-        $vdata_path = unserialize($rs->fields['path_upload_berkas']);
     }
 
-    foreach($arr_tipe as $kt => $vt){
-        $path_file = $vdata_path[$vt]['path'];
-        $file_name = '';
-        if($path_file != ''){
-            $arr_path_file = explode("/", $path_file);
-            $file_name = $arr_path_file[(count($arr_path_file)-1)];
-        }
-        $tpl->assign(array(
-            'fullpath_'.$vt     => $path_file,
-            'filename_'.$vt         => ($file_name != '') ? '[Lihat '.$file_name.']' : '',
-        ));
-    }
-
-    $display_berkas = 'none';
-    if($no_claim_covid != '' && $rs->fields['cbg_code'] != ''){ // jika penjamin covid dan sudah grouping
-        $display_berkas = '';
-    }
-
-    $rs_noka_covid = $base->dbQuery($this->sql_noka_covid);
-    $cb_noka_covid = $rs_noka_covid->getMenu2("sel_kartu_t", $rs->fields['nomor_kartu_t'] , false, false , 0 , "class='textbox float' id='sel_kartu_t' style='width:200px;display:".$display_covid.";' ");
-    if($no_claim_covid != '')
-        $nomor_kartu = ($rs->fields['nomor_kartu'] == '') ? ($base->dbGetOne("SELECT nat_id_nr FROM person WHERE pid = ".@intval($rs->fields['pid']))) : $rs->fields['nomor_kartu'];
-    else 
-        $nomor_kartu = $rs->fields['no_kartu'];
-    //E: new_discharge_covid
-
-    //B: custom_tgl_plg
-    $tgl_pulang = ($rs->fields['tgl_keluar'] != '') ? date('Y-m-d', strtotime($rs->fields['tgl_keluar'])) : date('Y-m-d', strtotime($rs->fields['send_dis']));
-    $jam_pulang = ($rs->fields['tgl_keluar'] != '') ? date('H:i:s', strtotime($rs->fields['tgl_keluar'])) : date('H:i:s', strtotime($rs->fields['send_dis']));
-    if($rs->fields['finalisasi'] == 't') {
-                $spn_tgl_pulang = '';
-        } else {
-            $spn_tgl_pulang = '<span class="float append fas fa-calendar-alt" onclick="return showCalendar(\'tgl_pulang\', \'y-mm-dd\')"></span>';
-        }
-    //E: custom_tgl_plg
-
-        /*SPECIAL CMG*/
-        $tpl->assign(array(
-            'RPSELISIHVIP'              => $view_hitungan_pmk,
-            'SELTAMBAHAN'               => 'Rp. ' . $this->format_money($base, $hitungan_pmk),
-            'PCT'                       => ($rs->fields['value_naik_kelas'] == 'vip') ? ($rs->fields['pct']) ? $rs->fields['pct'] : 0 : 0,
-            'FUNGSI'                    => $fungsi,
-            'DISSELVIP'                 => $disselvip,
-            'VIEWNAIKKELAS'             => $viewnaikkelas,
-            'VCOB'                      => $vcob,
-            'DISRJ'                     => $disrj,
-            'DROPKELAS'                 => $dropkelas,
-            'REGPID'                    => $regpid,
-            'PID'                            => $rs->fields['pid'],
-            'VPASIEN'                   => $rs->fields['nama_pasien'],
-            'VNOREG'                    => $rs->fields['no_reg'],
-            'VLAHIR'                    => $rs->fields['tanggal_lahir'],
-            'VNOKA'                     => $rs->fields['no_kartu'],
-            'VSEP'                      => $rs->fields['sep'],
-            'VRM'                       => ($rs->fields['old_rm'] != '') ? $this->get_medical_record_id($rs->fields['pid']) . ' (' . $rs->fields['old_rm'] . ')' : $this->get_medical_record_id($rs->fields['pid']),
-            'VSEX'                      => ($rs->fields['gender'] == 2) ? 'Perempuan' : 'Laki Laki',
-            'NOKA'                      => $rs->fields['no_kartu'],
-            'SEP'                       => $rs->fields['sep'],
-            'RM'                        => $this->get_medical_record_id($rs->fields['pid']),
-            'NAMA'                      => $rs->fields['nama_pasien'],
-            'DOKTER'                    => $rs->fields['nama_dokter'],
-            'GENDER'                    => $rs->fields['gender'],
-            'TGLLAHIR'                  => $rs->fields['tanggal_lahir'],
-            'REGDATE'                   => $rs->fields['tanggal_masuk'],
-            'DISDATE'                   => $rs->fields['tanggal_keluar'],
-            'SENDREGDATE'               => $rs->fields['send_reg'],
-        'SENDDISDATE'               => $rs->fields['send_dis'],
-        //B: custom_tgl_plg
-        'VTGL_PULANG'                           => $tgl_pulang,
-        'VJAM_PULANG'                           => $jam_pulang,
-        'SPN_TGL_PULANG'                        => $spn_tgl_pulang,
-        //E: custom_tgl_plg
-            'PENJAMIN'                  => $rs->fields['ifirm_name'],
-            'TIPE'                      => ($rs->fields['is_inpatient'] == 't') ? 'RI' : 'RJ',
-            'JNSRAWAT'                  => ($rs->fields['is_inpatient'] == 't') ? 'INAP' : 'JALAN',
-            'SENDJNSRAWAT'              => ($rs->fields['is_inpatient'] == 't') ? 1 : 2,
-            'CBG'                       => '-',
-            'STATUS'                    => '-',
-            'PETUGAS'                   => '-',
-            'SUBACUTE'                  => ($rs->fields['sub_acute'] != '') ? $rs->fields['sub_acute'] : 0,
-            'CRONIC'                    => ($rs->fields['cronic'] != '') ? $rs->fields['cronic'] : 0,
-            'VENTILATOR'                => ($rs->fields['ventilator'] != '') ? $rs->fields['ventilator'] : 0,
-        //'BERAT'                     => ($rs->fields['weight'] != '') ? $rs->fields['weight'] : 0,
-        'BERAT'         => ($rs->fields['weight'] != '') ? @floatval($rs->fields['weight']) : (@intval($base->dbGetOne("SELECT weight FROM patient_vital_signs WHERE regpid = {$regpid} ORDER BY entry_time DESC LIMIT 1")) * 1000),
-            'VKELAS'                    => $rs->fields['nama_kelas_jaminan'],
-            'TARIF_POLY_EKS'            => ($rs->fields['tarif_poly_eks']) ? $rs->fields['tarif_poly_eks'] : 0,
-            'DISEKS'                    => ($rs->fields['tipe_kelas_kirim_rajal'] == 1) ? '' : 'none',
-            'VUMUR'                     => $umur,
-            'CARAPULANG'                => $cb_kel,
-            'VTARIFRS'                  => 'Rp. ' . $this->format_money($base, $rs->fields['dijamin']),
-            'TARIFRS'                   => $rs->fields['dijamin'],
-            'RAWATINTENSIF'             => $rs->fields['icu_los'],
-            'LOS'                       => $rs->fields['los'],
-            'JENISTARIF'                => $jenis_tarif,
-            'ICD10'                     => $icdview,
-            'ICD10SEND'                 => $icdsend,
-            'ICD9'                      => $icd9view,
-            'ICD9SEND'                  => $icd9send,
-            'KLSRAWAT'                  => ($rs->fields['is_inpatient'] == 't') ? $kelasjaminan : 3,
-            'CODERNIK'                  => $coder_nik,
-            'PAYORCD'                   => $cbpayor_cd,
-            'ROWINTENSIF'               => ($rs->fields['icu_indikator'] == 1) ? '' : 'none',
-            'VCHECKEDARI'               => ($rs->fields['icu_indikator'] == '1') ? 'checked="checked"' : '',
-            'ROWNAIKKELAS'              => ($rs->fields['naik_kelas'] == 't') ? '' : 'none',
-            'VCHECKNAIK'                => ($rs->fields['naik_kelas'] == 't') ? 'checked="checked"' : '',
-            'LOASNAIKKELAS'             => $rs->fields['los_naik_kelas'],
-            'CHKK2'                     => ($rs->fields['value_naik_kelas'] == 'kelas_2') ? 'checked="checked"' : '',
-            'CHKK1'                     => ($rs->fields['value_naik_kelas'] == 'kelas_1') ? 'checked="checked"' : '',
-            'CHKKVIP'                   => ($rs->fields['value_naik_kelas'] == 'vip') ? 'checked="checked"' : '',
-            'CHKKVVIP'                   => ($rs->fields['value_naik_kelas'] == 'vvip') ? 'checked="checked"' : '',
-    
-            // GROUPING RESULT
-            'DISSTAGE1'                 => ($rs->fields['cbg_code'] == '') ? 'none' : '',
-            'DESCRIPTION'               => $rs->fields['description'],
-            'CBGCODE'                   => $rs->fields['cbg_code'],
-            'TARIF'                     => 'Rp. ' . $this->format_money($base, $rs->fields['tarif_cbg']),
-
-            'SPROCEDUREOPTION'          => $selectSP,
-            'SPROSTESISOPTION'          => $selectSPRO,
-            'SINVESOPTION'              => $selectSI,
-            'SDRUGOPTION'               => $selectSD,
-
-            'COLOR_SP'                  => ($sp != '') ? "wheat" : "#fff",
-            'COLOR_SPRO'                => ($spro != '') ? "wheat" : "#fff",
-            'COLOR_SI'                  => ($si != '') ? "wheat" : "#fff",
-            'COLOR_SD'                  => ($sd != '') ? "wheat" : "#fff",
-
-            'SPROCEDURE'                => $rs->fields['special_cmg_procedure'],
-            'SPROSTESIS'                => $rs->fields['special_cmg_prosthesis'],
-            'SINVES'                    => $rs->fields['special_cmg_inv'],
-            'SDRUG'                     => $rs->fields['special_cmg_drug'],
-
-            'TARIF_SPROC'               => 'Rp. ' . $this->format_money($base, $rs->fields['tarif_sp']),
-            'TARIF_SPROS'               => 'Rp. ' . $this->format_money($base, $rs->fields['tarif_prothesis']),
-            'TARIF_INVE'                => 'Rp. ' . $this->format_money($base, $rs->fields['tarif_sinv']),
-            'TARIF_SDRUG'               => 'Rp. ' . $this->format_money($base, $rs->fields['tarif_sdrug']),
-            'TARIFF_ACUTE'              => 'Rp. ' . $this->format_money($base, $rs->fields['tarif_subacute']),
-            'TARIF_CRONIC'              => 'Rp. ' . $this->format_money($base, $rs->fields['tarif_cronic']),
-            'TOTAL'                     => 'Rp. ' . $this->format_money($base, $total),
-
-            'JENISRAWAT'                => ($rs->fields['is_inpatient'] == 't') ? 'Rawat Inap Kelas ' . $rs->fields['kelas_kirim'] . ' (' . $rs->fields['los'] . ' hari)' : 'Rawat Jalan',
-            'INFO'                      => $coder . ' @' . $rs->fields['tgl_grouping_new'] . ' &bull; &bull; ' . $kelas_rs . ' &bull; &bull; Tarif : ' . $rs->fields['nama_tarif'],
-            'SPECIALCMG'                => $send_special_cmg,
-
-            'FINALISASI'                => ($rs->fields['finalisasi'] == 't') ? 'FINAL' : 'BELUM FINAL',
-            'FINALISASICOLOR'           => ($rs->fields['finalisasi'] == 't') ? 'green' : 'red',
-
-            # 'tarif_rs'                                  => $this->format_money($base, $rs->fields['dijamin']),
-            'tarif_rs'                                  => $this->format_money($base, $rs->fields['real_dijamin']),
-            # 'tarif_rs_noformat'           => $rs->fields['dijamin'],
-            'tarif_rs_noformat'           => $rs->fields['real_dijamin'],
-            'tarif_rs_non_bedah'                        => ($rs->fields['tarif_rs_non_bedah']) ? str_replace('.00', '', $rs->fields['tarif_rs_non_bedah']) : 0,
-            'tarif_rs_bedah'                            => ($rs->fields['tarif_rs_bedah']) ? str_replace('.00', '', $rs->fields['tarif_rs_bedah']) : 0,
-            'tarif_rs_konsultasi'                       => ($rs->fields['tarif_rs_konsultasi']) ? str_replace('.00', '', $rs->fields['tarif_rs_konsultasi']) : 0,
-            'tarif_rs_tenaga_ahli'                      => ($rs->fields['tarif_rs_tenaga_ahli']) ? str_replace('.00', '', $rs->fields['tarif_rs_tenaga_ahli']) : 0,
-            'tarif_rs_keperawatan'                      => ($rs->fields['tarif_rs_keperawatan']) ? str_replace('.00', '', $rs->fields['tarif_rs_keperawatan']) : 0,
-            'tarif_rs_penunjang'                        => ($rs->fields['tarif_rs_penunjang']) ? str_replace('.00', '', $rs->fields['tarif_rs_penunjang']) : 0,
-            'tarif_rs_radiologi'                        => ($rs->fields['tarif_rs_radiologi']) ? str_replace('.00', '', $rs->fields['tarif_rs_radiologi']) : 0,
-            'tarif_rs_laboratorium'                     => ($rs->fields['tarif_rs_laboratorium']) ? str_replace('.00', '', $rs->fields['tarif_rs_laboratorium']) : 0,
-            'tarif_rs_pelayanan_darah'                  => ($rs->fields['tarif_rs_pelayanan_darah']) ? str_replace('.00', '', $rs->fields['tarif_rs_pelayanan_darah']) : 0,
-            'tarif_rs_rehabilitasi'                     => ($rs->fields['tarif_rs_rehabilitasi']) ? str_replace('.00', '', $rs->fields['tarif_rs_rehabilitasi']) : 0,
-            'tarif_rs_kamar'                            => ($rs->fields['tarif_rs_kamar']) ? str_replace('.00', '', $rs->fields['tarif_rs_kamar']) : 0,
-            'tarif_rs_rawat_intensif'                   => ($rs->fields['tarif_rs_rawat_intensif']) ? str_replace('.00', '', $rs->fields['tarif_rs_rawat_intensif']) : 0,
-            'tarif_rs_obat'                             => ($rs->fields['tarif_rs_obat']) ? str_replace('.00', '', $rs->fields['tarif_rs_obat']) : 0,
-            'tarif_rs_alkes'                            => ($rs->fields['tarif_rs_alkes']) ? str_replace('.00', '', $rs->fields['tarif_rs_alkes']) : 0,
-            'tarif_rs_bmhp'                             => ($rs->fields['tarif_rs_bmhp']) ? str_replace('.00', '', $rs->fields['tarif_rs_bmhp']) : 0,
-            'tarif_rs_obat_kronis'                      => ($rs->fields['tarif_rs_obat_kronis']) ? str_replace('.00', '', $rs->fields['tarif_rs_obat_kronis']) : 0,
-            'tarif_rs_obat_kemoterapi'                  => ($rs->fields['tarif_rs_obat_kemoterapi']) ? str_replace('.00', '', $rs->fields['tarif_rs_obat_kemoterapi']) : 0,
-        'tarif_rs_sewa_alat'                        => ($rs->fields['tarif_rs_sewa_alat']) ? str_replace('.00', '', $rs->fields['tarif_rs_sewa_alat']) : 0,
-        //B: update_ina_grouper
-        'MDC'                   => (($rs->fields['mdc_number'] != '') ? "[".$rs->fields['mdc_number']."] " : "").$rs->fields['mdc_description'],
-        'DRG'                   => (($rs->fields['drg_code'] != '') ? "[".$rs->fields['drg_code']."] " : "").$rs->fields['drg_description'],
-        'DIAGINASEND'                       => $diaginasend,
-            'PROINASEND'                        => $proinasend,
-        //E: update_ina_grouper
-
-        //B: new_discharge_covid
-        'PAYOR_COVID'                       => $this->payor_covid,
-        'VDISCOVID'                 => $display_covid,
-        'VTERAPI_KONVALESEN'            => $rs->fields['terapi_konvalesen'],
-        'VDISKONVALESEN'                => ($rs->fields['terapi_konvalesen'] > 0) ? '' : 'none',
-        'TARIF_KONVALESEN'              => 'Rp. ' . $this->format_money($base, ($rs->fields['covid_terapi_konvalesen'])),
-        'MDC_DESC'                  => $rs->fields['mdc_description'],
-        'MDC_NUM'                   => $rs->fields['mdc_number'],
-        'DRG_DESC'                  => $rs->fields['drg_description'],
-        'DRG_CODE'                  => $rs->fields['drg_code'],
-        'VDISJENAZAH'               => $rs->fields['cara_keluar'] == '4' ? '' : 'none',
-        'VDISISJENAZAH'             => ($dis_isjenazah == 't') ? '' : 'none',
-        'TARIF_JENAZAH'             => 'Rp. ' . $this->format_money($base, ($rs->fields['covid_top_up_jenazah'])),
-        'VISJENAZAH'                => $is_jenazah == 't' ? 'YA' : 'TIDAK',
-        'TOTAL_DJENAZAH'                => 'Rp. ' . $this->format_money($base, ($total_jenazah)),
-        'chk_pemulasaran'               => ($rs->fields['pemulasaraan_jenazah'] == '1') ? 'checked="checked"' : '',
-        'chk_plastik'               => ($rs->fields['plastik_erat'] == '1') ? 'checked="checked"' : '',
-            'chk_kantong'               => ($rs->fields['kantong_jenazah'] == '1') ? 'checked="checked"' : '',
-            'chk_desinfektan_jenazah'           => ($rs->fields['desinfektan_jenazah'] == '1') ? 'checked="checked"' : '',
-            'chk_desinfektan_mobil'         => ($rs->fields['desinfektan_mobil_jenazah'] == '1') ? 'checked="checked"' : '',
-            'chk_peti'                  => ($rs->fields['peti_jenazah'] == '1') ? 'checked="checked"' : '',
-        'chk_mobil'                 => ($rs->fields['mobil_jenazah'] == '1') ? 'checked="checked"' : '',
-        'VDISRUJUKAPS'              => ($rs->fields['cara_keluar'] == '2' || $rs->fields['cara_keluar'] == '3') ? '' : 'none',
-        'CARA_PULANG'               => ($rs->fields['cara_keluar'] == '2') ? 'DIRUJUK' : ($rs->fields['cara_keluar'] == '3' ? 'ATAS PERMINTAAN SENDIRI' : ''),
-        'TOP_UP_FACTOR'             => ($rs->fields['covid_top_up_rawat_factor'] != '') ? ($rs->fields['covid_top_up_rawat_factor']*100)."%" : '-',
-        'TARIF_RAWAT'               => 'Rp. ' . $this->format_money($base, ($rs->fields['covid_top_up_rawat'])),
-        'VNO_CLAIM'                 => ($no_claim_covid != '') ? " / ".$no_claim_covid : '',
-        'VDISBERKAS'                => $display_berkas,
-        'CB_NOKA_COVID'             => $cb_noka_covid,
-        'VDISCOVID2'                => $display_covid == 'none' ? '' : 'none',
-        'VNOKA_COVID'               => $nomor_kartu,
-        //'STATUS_DC'                   => ($no_claim_covid != '') ? 'Status DC Kemkes' : 'Status DC BPJS',
-        'STATUS_DC'                 => 'Status DC Kemkes', 
-        //'VSTATUS_DC'              => ($no_claim_covid != '') ? ($rs->fields['kemenkes_dc_status'] == '' ? '' : ($rs->fields['kemenkes_dc_status'] == 'sent' ? 'Terkirim' : 'Tidak Terkirim')) : ($rs->fields['bpjs_dc_status'] == '' ? '' : ($rs->fields['bpjs_dc_status'] == 'sent' ? 'Terkirim' : 'Tidak Terkirim')),
-        'VSTATUS_DC'                => ($rs->fields['kemenkes_dc_status'] == '' ? '' : ($rs->fields['kemenkes_dc_status'] == 'sent' ? '<b style="color:green;">Terkirim</b>' : '<b style="color:red;">Klaim belum terkirim ke Pusat Data Kementerian Kesehatan</b>')),
-        //E: new_discharge_covid
-        'VDISADMIN2'                    => ($this->S['userdata']->pid == 1) ? '' : 'none',
-            'SID'                                                                                => MYSID,
-        ));
-
-        $this->tpl = &$tpl;
-    }
 
     //B: update_ina_grouper
     function sub_search_diagpro_inagrouper($base, $data_kode='', $data_is_diagnosa=''){
@@ -10278,6 +9353,22 @@ print_r($response);
             "double_sep"               => $double_sep,
         );
 
+             //$base->db->debug = true;
+        $is_pasien_tb_ya = $this->get_var('is_pasien_tb_ya','f');
+
+        $cek_sitb = $base->dbQuery("SELECT * FROM history_cbg_sitb WHERE regpid = ".$regpid." AND nomor_sep = '".$no_sep."' AND is_use IS TRUE AND tipe_send = 'sitb_validate' ");
+        if($cek_sitb->EOF){
+            if($is_pasien_tb_ya == 't' && $this->get_var('nomor_register_sitb', '') != ''){ // Jika belum pernah validate, tapi di ceklis dan ada nomer SITB di inputannya, coba validate
+                $resp_sitb = $this->sub_verifikasi_sitb($base, 'grouping1' , $this->get_var('nomor_register_sitb'), $no_sep, $regpid, 'sitb_validate');
+            }
+        }else{
+            if($cek_sitb->fields['status'] == 'VALID' && $is_pasien_tb_ya != 't'){ // Jika sebelumnya valid, tapi pas grouping di uncheck
+                $resp_sitb = $this->sub_verifikasi_sitb($base, 'grouping1' , $cek_sitb->fields['nomor_register_sitb'], $no_sep, $regpid, 'sitb_invalidate');
+            }elseif($cek_sitb->fields['status'] != 'VALID' && $is_pasien_tb_ya == 't' && $this->get_var('nomor_register_sitb', '') != ''){ // Jika sebelumnya belum valid, tapi di ceklis dan ada nomer SITB di inputannya, coba validate lagi
+                $resp_sitb = $this->sub_verifikasi_sitb($base, 'grouping1' , $this->get_var('nomor_register_sitb'), $no_sep, $regpid, 'sitb_validate');
+            }
+        }
+
         die(json_encode($arr));
     }
 
@@ -10351,16 +9442,20 @@ print_r($response);
               $rsicd10->moveNext();
       }
 
-      $appear_1 = $this->get_var('appear_1');
-      $pulse_1 = $this->get_var('pulse_1');
-      $grimace_1 = $this->get_var('grimace_1');
-      $activity_1 = $this->get_var('activity_1');
-      $resp_1 = $this->get_var('resp_1');
-      $appear_5 = $this->get_var('appear_5');
-      $pulse_5 = $this->get_var('pulse_5');
-      $grimace_5 = $this->get_var('grimace_5');
-      $activity_5 = $this->get_var('activity_5');
-      $resp_5 = $this->get_var('resp_5');
+      if($is_persalinan == true){
+        $persalinan["delivery"] = $deliveries;
+      }
+
+      $appear_1 = $this->get_var('appear_1', '', 'txt');
+      $pulse_1 = $this->get_var('pulse_1', '', 'txt');
+      $grimace_1 = $this->get_var('grimace_1', '', 'txt');
+      $activity_1 = $this->get_var('activity_1', '', 'txt');
+      $resp_1 = $this->get_var('resp_1', '', 'txt');
+      $appear_5 = $this->get_var('appear_5', '', 'txt');
+      $pulse_5 = $this->get_var('pulse_5', '', 'txt');
+      $grimace_5 = $this->get_var('grimace_5', '', 'txt');
+      $activity_5 = $this->get_var('activity_5', '', 'txt');
+      $resp_5 = $this->get_var('resp_5', '', 'txt');
 
       $apgar_menit1 = array(
           'appearance'=>@floatval($appear_1),
@@ -10412,6 +9507,16 @@ print_r($response);
       $icu_indikator          = $this->get_var('icu_indikator');
       $icu_los                = $this->get_var('icu_los');
       $ventilator             = $this->get_var('ventilator');
+        
+        $is_ventilator            = $this->get_var('is_ventilator');
+        $tgl_intubasi             = $this->get_var('tgl_intubasi');
+        $jam_intubasi             = $this->get_var('jam_intubasi');
+        $tgl_ekstubasi            = $this->get_var('tgl_ekstubasi');
+        $jam_ekstubasi            = $this->get_var('jam_ekstubasi');
+
+        $start_dttm               = ($tgl_intubasi != '') ? date('Y-m-d', strtotime($tgl_intubasi))." ".$jam_intubasi : '';
+        $stop_dttm                = ($tgl_ekstubasi != '') ? date('Y-m-d', strtotime($tgl_ekstubasi))." ".$jam_ekstubasi : '';
+      
       $kodetarif              = $this->get_var('kodetarif');
       $payor_cd               = $this->get_var('payor_cd');
       $payor_id               = $base->dbGetOne("select payor_id from eclaim_payor where code='".$payor_cd."'");
@@ -10546,6 +9651,11 @@ print_r($response);
                         "icu_indikator"             => $icu_indikator,
                         "icu_los"                   => $icu_los,
                         "ventilator_hour"           => $ventilator,
+			            "ventilator"                =>  array(
+                                                            'use_ind'    => ($is_ventilator) ? 1 : 0,
+                                                            'start_dttm' => ($tgl_intubasi != '') ? $start_dttm : '',
+                                                            'stop_dttm'  => ($tgl_ekstubasi != '') ? $stop_dttm : '',
+                                                        ),
                         "kode_tarif"                => $kodetarif,
                         "payor_id"                  => $payor_id,
                         "payor_cd"                  => $payor_cd,
@@ -10705,6 +9815,10 @@ print_r($response);
             }
             //E: update_5.8.3b#1
 
+            $record['is_ventilator']        = ($is_ventilator) ? 1 : 0;
+            $record['intubasi']             = ($tgl_intubasi != '') ? $start_dttm : '';
+            $record['ekstubasi']            = ($tgl_ekstubasi != '') ? $stop_dttm : ''; 
+
         if ($jnsrawat==2){
           $record['tipe_kelas_kirim_rajal']             = $klsrawat;
           // jika kelas eksekutif (rajal)
@@ -10731,6 +9845,7 @@ print_r($response);
             
                 foreach ($deliveries as $deliv){
                     $deliv['hcbgid'] = $hcbgid;
+                    if(trim($deliv['shk_spesimen_dttm']) == "") $deliv['shk_spesimen_dttm'] = null; // update: 27122023: spesimen shk
                     $sql = $base->db->getInsertSQL($rsdel,$deliv);
                     $ok = $base->dbQuery($sql);
                 }
