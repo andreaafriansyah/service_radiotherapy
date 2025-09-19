@@ -3533,17 +3533,15 @@ class Report_rl_63 extends Modules
     $map_generik = [1,2];
 
     $sql = "SELECT
-              jsonb_agg(a.kode_lokasi) FILTER (WHERE b.rdmid = 466) AS fornas,
-              jsonb_agg(a.kode_lokasi) FILTER (WHERE b.rdmid = 467) AS non_fornas
-            FROM mst_lokasi a
-            JOIN rl_mapping_assign b ON (b.base_id = a.kode_lokasi AND b.rtmid = 15)";
-    $map_fornas = $base->db->getRow($sql);
-    $map_fornas['fornas'] = json_decode($map_fornas['fornas']) ?: [];
-    $map_fornas['non_fornas'] = json_decode($map_fornas['non_fornas']) ?: [];
+                string_agg(a.kode_lokasi::text, ',') FILTER (WHERE b.rdmid = 466) AS fornas,
+                string_agg(a.kode_lokasi::text, ',') FILTER (WHERE b.rdmid = 467) AS non_fornas
+              FROM mst_lokasi a
+              JOIN rl_mapping_assign b ON (b.base_id = a.kode_lokasi AND b.rtmid = 15)";
+      $map_fornas = $base->db->getRow($sql);
 
-    $bind_generik = "'" . implode("','", $map_generik) . "'"; // KOLOM GENERIK TIPE NYA CHAR JADI BENTUK ARRAY NYA HARUS STRING
-    $bind_fornas = implode(',', $map_fornas['fornas']);
-    $bind_nonfornas = implode(',', $map_fornas['non_fornas']);
+      $bind_generik = "'" . implode("','", $map_generik) . "'"; // KOLOM GENERIK TIPE NYA CHAR JADI BENTUK ARRAY NYA HARUS STRING
+      $bind_fornas = $map_fornas['fornas'];
+      $bind_nonfornas = $map_fornas['non_fornas'];
 
     $select_fornas = [
       '0 AS rajal_gen_fornas',
