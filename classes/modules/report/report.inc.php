@@ -15164,7 +15164,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 														,(case when date(a.exit_date) >= date('$end') then date('$end') else date(a.exit_date) end) as exit_date
 														,a.start_date as tgl_masuk, a.exit_date as tgl_keluar
 										FROM v_pbu_class_hrid a
-										WHERE date(a.exit_date) >= date('$start') AND date(a.start_date) <= date('$end')
+										WHERE date(a.exit_date) BETWEEN date('$start') AND date('$end') AND date(a.start_date) <= date('$end')
                                         
 										UNION ALL
 										--untuk pasien yg belum pulang    
