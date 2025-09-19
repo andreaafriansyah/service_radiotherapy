@@ -630,7 +630,9 @@ function sub_send_wa_from_unit($base, $no_order, $tipe, $no_wa, $regpid) {
     $tgllahir = $rs_reg->fields['tgllahir'];
 
     $rs_name= 'Sentra Medika Hospital Cibinong';
-    $no_rs = '0812-3456-7890';
+    $no_rs = '(021) 87909999';
+    $no_lab = '08119934769';
+    $no_rad = '081916066451';
     
     // Dapatkan link dari API Sentra Medika
     $viewer_link_data = $this->get_viewer_link($mrn, $noreg, $idcabang, $tgllahir);
@@ -646,7 +648,7 @@ function sub_send_wa_from_unit($base, $no_order, $tipe, $no_wa, $regpid) {
     $url = $base->dbgetone("SELECT data FROM configs_rs WHERE confname = 'url_wablas'");
     
     // Tentukan template berdasarkan tipe
-    $template = "hasil_lab_rad_new";
+    $template = "hasil_penunjang_rad_lab_smhg_new";
 
     $data = [
         "messaging_product" => "whatsapp",
@@ -665,9 +667,21 @@ function sub_send_wa_from_unit($base, $no_order, $tipe, $no_wa, $regpid) {
                           "type" => "text",
                           "text" => $pasien
                         ],
+			[
+                          "type" => "text",
+                          "text" => $rs_name
+                        ],
                         [
                             "type" => "text",
                             "text" => $viewer_link
+			],
+			[
+                          "type" => "text",
+                          "text" => $no_lab
+                        ],
+                        [
+                          "type" => "text",
+                          "text" => $no_rad
                         ],
                         [
                           "type" => "text",
@@ -675,7 +689,19 @@ function sub_send_wa_from_unit($base, $no_order, $tipe, $no_wa, $regpid) {
                         ],
                         [
                             "type" => "text",
+                            "text" => $rs_name
+			],
+			[
+                            "type" => "text",
                             "text" => $viewer_link
+                        ],
+                        [
+                          "type" => "text",
+                          "text" => $no_lab
+                        ],
+                        [
+                          "type" => "text",
+                          "text" => $no_rad
                         ]
                     ]
                 ]
