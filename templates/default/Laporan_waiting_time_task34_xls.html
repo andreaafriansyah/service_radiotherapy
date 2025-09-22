@@ -1,0 +1,30 @@
+<div class="general-container"
+<h1>{TITLE} PERIODE {tgl1} s/d {tgl2}</h1>                                                                                           <table width="100%" class="typ1 strp">                                                                                                       <thead>                                                                                                                                      <tr>                                                                                                                                         <th>No</th>                                                                                                                          <th>No. RM</th>                                                                                                                      <th>No. Registrasi</th>                                                                                                              <th>Pasien</th>                                                                                                                      <th>Dokter</th>                                                                                                                      <th>Departemen</th>                                                                                                                  <th>Jaminan</th>                                                                                                                     <th>Registrasi</th>                                                                                                                  <th>Waktu Registrasi</th>                                                                                                <th>Waktu Task ID 3</th>                                                                                                                         <th>Perawat</th>                                                                                                         <th>Waktu Task ID 4</th>                                                                                                                         <th>Pemeriksaan Dokter</th>                                                                                                          <th>Lab</th>                                                                                                                         <th>Rad</th>                                                                                                                         <th>Hemo</th>                                                                                                                        <th>Fisio</th>                                                                                                                       <th>Apotek</th>                                                                                                                      <th>Bill Kasir</th>                                                                                                          </tr>                                                                                                                        </thead>
+        <tbody>                                                                                                                                      <!-- BEGIN DYNAMIC BLOCK: row -->                                                                                                    <tr>                                                                                                                                         <td>{VNO}</td>
+                        <td align="center">{VNORM}</td>
+                        <td align="center">{VNOREG}</td>
+                        <td>{VPASIEN_RAW}</td>
+                        <td>{VDOKTER_RAW}</td>
+                        <td>{VDEPT}</td>
+                        <td>{VJAMINAN}</td>
+                        <td align="center">{VREGISTRASI}</td>
+                        <td>{VWAKTU_REGIS}</td>
+            <!-- BEGIN DYNAMIC BLOCK: row_log_3 -->
+                                {VWAKTU_TASK3}
+            <!-- END DYNAMIC BLOCK: row_log_3 -->
+                        <td>{VPERAWAT}</td>
+            <!-- BEGIN DYNAMIC BLOCK: row_log_4 -->
+                                {VWAKTU_TASK4}
+            <!-- END DYNAMIC BLOCK: row_log_4 -->
+                        <td>{VPEMERIKSAANDOKTER}</td>
+                        <td>{VLAB}</td>
+                        <td>{VRAD}</td>
+                        <td>{VHEMO}</td>
+                        <td>{VFISIO}</td>
+                        <td>{VAPOTEK}</td>
+                        <td>{VBILL}</td>
+                </tr>
+                <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+</table>
+</div>

@@ -1,0 +1,66 @@
+<!-- START: Laporan_waiting_time -->
+<script>                                                                                                                             function printHandler() {
+        let url = $('#frm').serialize();
+        window.open('cetak.php?xls=t&'+url);
+}
+</script>
+<div class="general-container">                                                                                                                                                                                                                                                           <form id="frm" name="frm" method="get" class="forms">                                                                                                <header>{TITLE}</header>                                                                                                             <input type="hidden" name="mod" value="report_pop"/>                                                                                 <input type="hidden" name="cmd" value="laporan_waiting_time_34" />                                                                   <div class="padding-10 form-bg">                                                                                                                     <fieldset class="fth">                                                                                                                               <div>                                                                                                                                                <label class="float-fix">{Periode}</label>                                                                                           <input id="tgl1" class="float" style="width: 30%;" type="text" value="{tgl1}" readonly="readonly" maxlength="10" name="tgl1">                                                                                                                                             <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'y-mm-dd')"></span>                                                                                                                                                                   <input id="tgl2" class="float" style="width: 30%;" type="text" value="{tgl2}" readonly="readonly" maxlength="10" size="20" name="tgl2">                                                                                                                                   <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl2', 'y-mm-dd')"></span>                                                                                                                                                   </div>                                                                                                               </fieldset>                                                                                                          </div>                                                                                                                               <footer>                                                                                                                                             <input type="submit" class="btn btn-report" value="Search" name="submit" class="btn btn-primary"/>
+                                                <input type="button" class="btn btn-default" value="Excel" name="excel" onClick="printHandler();" />
+                                </footer>
+                </form>
+
+                <table width="100%" class="typ1 strp">
+                                <thead>
+                                                <tr>
+                                                                <th rowspan="2">No</th>
+                                                                <th>Pasien</th>
+                                                                <th>Dokter</th>
+                                                                <th>Jaminan</th>
+                                                                <th>Registrasi</th>
+                                                                <th>Jam Praktek</th>
+                                                                <th>Waktu Registrasi</th>
+                                <th>Waktu Task ID 3</th>
+                                                                <th>Perawat</th>
+                                <th>Waktu Task ID 4</th>
+                                                                <th>Pemeriksaan Dokter</th>
+                                                                <th>Lab</th>
+                                                                <th>Rad</th>
+                                                                <th>Hemo</th>
+                                                                <th>Fisio</th>
+                                                                <th>Apotek</th>
+                                                                <th>Bill Kasir</th>
+                                                </tr>
+                                                <tr>
+
+                                                </tr>
+                                </thead>
+                                <tbody>
+                                <!-- BEGIN DYNAMIC BLOCK: row -->
+                                                <tr>
+                                                                <td>{VNO}</td>
+                                                                <td>{VPASIEN}</td>
+                                                                <td>{VDOKTER}</td>
+                                                                <td>{VJAMINAN}</td>
+                                                                <td align="center">{VREGISTRASI}</td>
+                                                                <td>{VSPOE}</td>
+                                                                <td>{VWAKTU_REGIS}</td>
+                                <!-- BEGIN DYNAMIC BLOCK: row_log_3 -->
+                                                                        {VWAKTU_TASK3}
+                                <!-- END DYNAMIC BLOCK: row_log_3 -->
+                                                                <td>{VPERAWAT}</td>
+                                <!-- BEGIN DYNAMIC BLOCK: row_log_4 -->
+                                                                        {VWAKTU_TASK4}
+                                <!-- END DYNAMIC BLOCK: row_log_4 -->
+                                                                <td>{VPEMERIKSAANDOKTER}</td>
+                                                                <td>{VLAB}</td>
+                                                                <td>{VRAD}</td>
+                                                                <td>{VHEMO}</td>
+                                                                <td>{VFISIO}</td>
+                                                                <td>{VAPOTEK}</td>
+                                                                <td>{VBILL}</td>
+                                                </tr>
+                                <!-- END DYNAMIC BLOCK: row -->
+                                </tbody>
+                </table>
+
+</div>
