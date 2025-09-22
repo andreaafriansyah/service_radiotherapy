@@ -7458,7 +7458,13 @@ class radiologi extends modules
     if($rs->fields['is_send_wa'] == 1){
             $is_send_wa = '<img src="images/ceklist.gif" style="margin-left:25px">';
     }
-		  
+
+    		$pidEsign = array(1, -1175, $rs->fields['tester_id']);
+		$dispEsign = 'none';		
+
+    		if(in_array($this->S['userdata']->pid, $pidEsign)){
+			$dispEsign = '';
+		}
 
 		$jam_kirim_pasien = $rs->fields['jam_kirim_pasien'];
 		$user_kirim_pasien= $rs->fields['user_kirim_pasien']  ;
@@ -7490,6 +7496,7 @@ class radiologi extends modules
 		'V_ROID'		=> $rs->fields['roid'],
 		'VREGPID'		=> $rs->fields['regpid'],
 	//OTORISASINYA DIILANGIN KATANYA	'ONCLICK'		=> $rs->fields['statuss'] == 't' ? 'onclick="otorisasi(\''.$rs->fields['regpid'].'_'.$rs->fields['romid'].'\');return false;"' : '',
+		'VDISPESIGN'		=> $dispEsign,
 		'ONCLICK'		=> '' ,
 		'VPEN'  			=> $rs->fields['penjamin'],// == '' ? '<font><b>UMUM</b></font>' : '<font><b>'.$rs->fields['fgname'].'</b></font><br>'.$this->get_firm_name_by_reg($base, $rs->fields['regpid']),
 		'DISPSENTTO_PATIENT'	=> ($rs->fields['is_sent_to_patient']=='t')?"style='display:none;'":'',	
@@ -8727,8 +8734,14 @@ class radiologi extends modules
 					"</select>\r\n";
 	$tpl->Assign('VTGLSAMPLING',$tglsampling);
 	$tpl->Assign('vjs', $samp_date_jam_arr[0] . ':' . $samp_date_jam_arr[1]);
-				
-	$btnEsign = '<input class="btn btn-small btn-default esign-action" type="button" id="btnEsignRequest" data-esign-reff-id="'.$romid.'" data-esign-regpid="'.$regpid.'" data-esign-pid="'.$rsh->fields['pid'].'" title="Dengan menekan tombol e-sign ini, Anda telah menyetujui untuk menandatangani dokumen secara autosign melalui privy." value="E-Sign" >';
+
+	$pidEsign = array(1, -1175, $tester_id);
+	
+	$btnEsign = '';
+
+	if(in_array($this->S['userdata']->pid, $pidEsign) && $rsh->fields['tgl_selesai'] != ''){
+		$btnEsign = '<input class="btn btn-small btn-default esign-action" type="button" id="btnEsignRequest" data-esign-reff-id="'.$romid.'" data-esign-regpid="'.$regpid.'" data-esign-pid="'.$rsh->fields['pid'].'" title="Dengan menekan tombol e-sign ini, Anda telah menyetujui untuk menandatangani dokumen secara autosign melalui privy." value="E-Sign" >';
+	}
 
 	$tpl->assign(array(
 		'chk_f'	=> $rsh->fields['status'] == 'f' ? 'checked' : '',
@@ -8780,7 +8793,7 @@ class radiologi extends modules
 	'tipeconf'			=> $this->_tipeConf($base,$rsh->fields['is_valid'],$rsh->fields['tgl_selesai'],$rsh->fields['perujuk_id'],
 											$rsh->fields['referrer_internal_dr'],$rsh->fields['rdid']),
 	 'HIDEB4CONF'		=> $this->_hidebe4Conf($base,$rsh->fields['is_valid'],$rsh->fields['tgl_selesai']), # myTask : konfirmasi kedatangan penunjang
-	'BTNESIGN'		=> ($rsh->fields['tgl_selesai'] != '') ? $btnEsign : '' ,
+	'BTNESIGN'		=> $btnEsign,
 	#'HIDEB4CONF'		=> (intval($konfirm_id) == 0 && $rsh->fields['tgl_selesai'] == '') ? ' style="display:none" ' : '', # myTask : konfirmasi kedatangan penunjang
 	'HIDECONF'      	=> (($rsh->fields['is_valid']=='f' || $rsh->fields['is_valid']=='') && $rsh->fields['tgl_selesai']=='')? '' : ' style="display:none" ',
 	'tipe_echo1' => $rsh->fields['tipe_echo']==1?'checked':'',

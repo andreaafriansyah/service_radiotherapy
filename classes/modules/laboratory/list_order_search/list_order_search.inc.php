@@ -592,6 +592,13 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 		$jam_kirim_pasien = $rs->fields['jam_kirim_pasien'];
                 $user_kirim_pasien= $rs->fields['user_kirim_pasien'];
 
+		$pidEsign = array(1, -1175, $rs->fields['tester_id'],-66);
+                $dispEsign = 'none';
+
+                if(in_array($this->S['userdata']->pid, $pidEsign)){
+                        $dispEsign = '';
+                }	
+
 		$tpl->assignDynamic('row',array(
 			'VNOO'	=> $noo++,
 			'DISPCHK' => $rs->fields['current_dept_nr'] == '27' ? '' : 'none',
@@ -618,9 +625,10 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 		'ONCLICK'	 =>	$rs->fields['is_finished'] == 't' ? 'onclick="otorisasi(\''.$rs->fields['locid'].'\');return false;"' : '',
                 'DISPSENTTO_PATIENT'    => ($rs->fields['is_sent_to_patient']=='t')?"style='display:none;'":'',
                 'VSTATUS_SENT'          => ($rs->fields['is_sent_to_patient']=='t')?"Hasil Sudah Di Berikan Ke Pasien Pada $jam_kirim_pasien Oleh $user_kirim_pasien":'Hasil Belum Di Berikan Ke Pasien',
-      'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
-      'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
-      'VPID' => $rs->fields['pid'],
+      		'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+      		'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
+      		'VPID' => $rs->fields['pid'],
+		'VDISPESIGN'	=> $dispEsign,
 		));
 		$tpl->parseConcatDynamic('row');
 		if($pid != $rs->fields['pid'])
