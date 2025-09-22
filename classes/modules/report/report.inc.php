@@ -39553,6 +39553,98 @@ function sub_lap_utilitas_dokter($base)
     $this->tpl = $tpl;
 }
 
+	function sub_log_radiologi($base){
+		$tpl = $base->_get_tpl('log_radiologi.html');
+		
+		$pid = preg_replace("/\D/","",$this->get_var('pid'));
+		$regpid_input = preg_replace("/\D/","",$this->get_var('nm_rm'));
+		$regpid = $this->get_reg_id($base, $regpid_input);
+		$romid = @intval($this->get_var('romid'));
+		$name_real = strtolower($this->get_var('name_real'));
+
+		$addSQL = '';
+					// Contoh assign data hasil query ke template, sesuaikan dengan template HTML
+			$tpl->defineDynamicBlock('row');
+
+		if ($regpid_input != '' || $romid != '' || $name_real != '') {
+
+			if ($pid != '') {
+				$addSQL .= " AND c.pid = {$pid}";
+			}
+
+			if ($regpid != '') {
+				$addSQL .= " AND a.regpid = '{$regpid}'";
+			}
+
+			if ($romid != '') {
+				$addSQL .= " AND a.romid = {$romid}";
+			}
+
+			if ($name_real != '') {
+				$addSQL .= " AND (LOWER(c.name_real) LIKE '%{$name_real}%' OR LOWER(b.nama_bebas) LIKE '%{$name_real}%')";
+			}
+
+			$sql = "SELECT get_name(a.log_user_id) AS yang_ubah, get_name(a.log_doctor_id) diubah_jadi,
+					get_name(a.tester_id) AS sebelum_diubah, format_rm(b.pid) AS no_rm,
+					a.*, b.no_reg, c.pid, c.name_real
+					FROM radiologi_order_mst_log a
+					LEFT JOIN regpatient b ON a.regpid = b.regpid
+					LEFT JOIN person c ON b.pid = c.pid
+					WHERE 1=1   $addSQL";
+
+			$rs = $base->dbQuery($sql);
+
+
+
+			if ($rs->EOF) {
+				$tpl->assign('row', "<tr><td colspan='5'>".$base->getLang("Data tidak ditemukan")."</td></tr>");
+			} else {
+				$no = 1;
+				while(!$rs->EOF) {
+					$tanggal = $rs->fields['log_time'];
+					$tanggal = date('d-m-Y H:i:s', strtotime(str_replace('/', '-', $tanggal)));
+
+					$tpl->assignDynamic('row', array(
+						'VNO' => $no++,
+						'VREGPID' => $rs->fields['regpid'],
+						'VPID' => $rs->fields['pid'],
+						'VNAMA' => $rs->fields['name_real'],
+						'VORDERID' => $rs->fields['romid'],
+						'VNOREG' => $rs->fields['no_reg'],
+						'VNO_RM'    	=>	$rs->fields['no_rm'],
+						'VSEBELUM_DIUBAH' => $rs->fields['sebelum_diubah'],
+						'VDIUBAH_JADI' => $rs->fields['diubah_jadi'],
+						'VTGL_PERUBAHAN' => $tanggal,
+						'VYANG_UBAH' => $rs->fields['yang_ubah']
+						// Tambahkan field lain sesuai kebutuhan template HTML
+					));
+					$tpl->parseConcatDynamic('row');
+					$rs->MoveNext();
+				}
+			}
+
+		} else {
+			// Jika tidak ada parameter pencarian
+			$tpl->assign('row', "<tr><td colspan='5'>".$base->getLang("Silakan masukkan salah satu parameter pencarian")."</td></tr>");
+		}
+
+		$tpl->assign(array(
+			'TITLE' => $base->getLang('Pencarian Log Dokter Pemeriksa Radiologi'),
+			'CARI_PID' => $base->getLang('No.Rekam Medis'),
+			'VCARI_PID' => $this->get_var('pid'),
+			'CARI_RM' => $base->getLang('No.Registrasi'),
+			'VCARI_RM' => $this->get_var('nm_rm'),
+			'CARI_ROMID' => $base->getLang('No. Order / No. Foto'),
+			'VCARI_ROMID' => $this->get_var('romid'),
+			'CARI_NAMA' => $base->getLang('Nama Pasien'),
+			'VCARI_NAMA' => $this->get_var('name_real'),
+			'FIND' => $base->getLang('Cari'),
+		));
+
+		$this->tpl = $tpl;
+	}
+
+
 }
 
 

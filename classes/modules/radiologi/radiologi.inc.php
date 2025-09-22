@@ -9720,10 +9720,49 @@ class radiologi extends modules
 	}
   }/*}}}*/
 
+  	// log
+	function log_radiologi_order($base, $action, $romid, $docter_new ,$user_id = null) {
+		$base->kcfg['soft_error'] = true;
+		$base->db->BeginTrans(); // Mulai transaksi
+		try {
+			// Ambil data dari radiologi_order_mst
+			$sql = "SELECT * FROM radiologi_order_mst WHERE romid = " . intval($romid);
+			$rs = $base->dbQuery($sql);
+
+			if ($rs && !$rs->EOF) {
+				$data = $rs->fields;
+
+				$record = [
+					'log_action' => $action,
+					'log_time' => date('Y-m-d H:i:s'),
+					'log_user_id' => $user_id,
+					'log_doctor_id' => $docter_new
+				];
+
+				if (is_array($data)) {
+					$record = array_merge($record, $data);
+
+					$rsLog = $base->dbQuery("SELECT * FROM radiologi_order_mst_log WHERE 1=2");
+					$sqlInsert = $base->db->getInsertSQL($rsLog, $record);
+
+					if ($sqlInsert != '') {
+						$base->dbQuery($sqlInsert);
+					}
+				}
+			}
+
+			$base->db->CommitTrans(); // Jika sukses
+		} catch (Exception $e) {
+			$base->db->RollbackTrans(); // Jika gagal
+			echo "Log gagal disimpan: " . $e->getMessage();
+		}
+	}
+
+
 	function sub_radiologi_list_order_act_v2 ($base) /*{{{*/
 	{
 
-//		 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;		
+		//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;		
 		$regpid        = $this->get_var('regpid');
 		$romid         = $this->get_var('romid');
 		$rsid          = $this->get_var('rsid');
@@ -9810,6 +9849,9 @@ class radiologi extends modules
 		$hasil['hasil34']=$this->get_var('hasil34');
 		$hasil['hasil35']=$this->get_var('hasil35');
 		$hasil['hasil36']=$this->get_var('hasil36');
+
+		// insert all log sebelum di edit
+		$this->log_radiologi_order($base, 'UPDATE', $romid, $doctor_id ,$_SESSION['userdata']->pid);
 
 		$ok = true;
 		if ($is_finished == 't')

@@ -1,0 +1,135 @@
+<!-- start log_radiologi.html -->
+<script src="assets/jquery_select2/select2.full.min.js"></script>
+<script src="assets/jquery_select2/select2-dropdownPosition.js"></script>
+<link rel="stylesheet" href="assets/jquery_select2/select2.css">
+<style type="text/css">
+	.select2-container {
+		width: 100% !important;
+	}
+	form fieldset div span {
+		padding: 0px 0;
+		margin:0px 0;
+	}
+	form fieldset {
+		min-height: 57px;
+	}
+
+	.select2-results__option:not([id]) {
+		min-height: 12.8px;
+	}
+	.select2-container--default .select2-selection--single {
+		padding-left: 5px !important;
+	}
+	.select2-results {
+		font-size: 80%;
+	}
+</style>
+<script type="text/javascript">
+	$(document).ready(function () {
+		$('#doc_id').select2({
+			dropdownPosition: 'below',
+		});
+	});
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function(){
+        $(".search-toggle").click(function(){
+            $("#legend").slideToggle();
+        });  
+    });
+
+  function do_printxls (type) {
+    $link = "cetak.php?mod=radiologi_no_header&cmd=act_radiologi_search_order";
+    $link += "&pid="+search.pid.value;
+    $link += "&nm_rm="+search.nm_rm.value;
+    $link += "&romid="+search.romid.value;
+    $link += "&name_real="+search.name_real.value;
+    $link += "&stanggal_order="+search.stanggal_order.value;
+    $link += "&etanggal_order="+search.etanggal_order.value;
+    $link += "&status_bill="+search.status_bill.value;
+    $link += "&periode_tanggal="+search.periode_tanggal.value;
+    $link += "&is_inp="+search.is_inp.value;
+
+    if (type == 1) {
+      $link += "&is_excel=1";
+      window.location.replace($link);
+    } else {
+      $link += "&is_print=1";
+      popFullScreen($link);
+    };
+  }
+</script>
+<div class="general-container">
+    <form name="search" method="get" action="?">
+        <input type="hidden" name="mod" value="report_pop">
+        <input type="hidden" name="cmd" value="log_radiologi">
+        <header>
+            {TITLE}
+        </header>
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_PID}</label>
+                    <input name="pid" type="text" id="pid" value="{VCARI_PID}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_RM}</label>
+                    <input type="text" name="nm_rm" value="{VCARI_RM}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_ROMID}</label>
+                    <input type="text" name="romid" value="{VCARI_ROMID}">
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>{CARI_NAMA}</label>
+                    <input type="text" name="name_real" value="{VCARI_NAMA}">
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <!-- <input class="btn btn-default" type="button" name="print" id="print" value="Tampil" onclick="do_printxls(0);" />&nbsp; -->
+            <!-- <input class="btn btn-default" type="button" name="excel" id="excel" value="Simpan ke Excel" onclick="do_printxls(1);" /> -->
+            <input class="btn btn-primary" type="submit" name="Submit" value="{FIND}">&nbsp;
+        </footer>
+    </form>
+
+    <table class="typ1 strp" width="100%">
+	  	<thead>
+	    	<tr>
+	      		<th width="1%">No</th>
+			    <th width="5%">No. Reg</th>
+			    <th>No. RM</th>
+			    <th width="13%">Nama Pasien</th>
+			    <th>Dokter Pemeriksa Sebelumnya</th>
+			    <th>Dokter Pemeriksa diubah jadi</th>
+			    <th>Tgl</th>
+                <th>Yang Mengubah</th>
+	  		</tr>
+	    </thead>
+	  	<tbody>
+	  		<!-- BEGIN DYNAMIC BLOCK: row -->
+             <tr>
+                <td>{VNO}</td>
+                <td>{VNOREG}</td>
+                <td>{VNO_RM}</td>
+                <td>{VNAMA}</td>
+                <td>{VSEBELUM_DIUBAH}</td>
+                <td>{VDIUBAH_JADI}</td>
+                <td>{VTGL_PERUBAHAN}</td>
+                <td>{VYANG_UBAH}</td>
+             </tr>
+	
+	  		<!-- END DYNAMIC BLOCK: row -->
+	    </tbody>
+	</table>
+</div>
+
+                            
+<!-- log_radiologi.html -->
