@@ -36982,6 +36982,220 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 	}
 	// e : gi laporan waiting time
 
+                // s gi laporan waiting time task 3 & 4
+        function sub_laporan_waiting_time_34($base) /*{{{*/
+        {
+                //if($this->S['userdata']->pid == 1)$base->db->debug = true;
+                //B: use_db_mirror
+                $this->_check_use_db_mirror($base);
+                if($this->use_db_mirror == 't') {
+                        $db = $base->db; // simpan state $base->db ke variabel sementara
+                        $base->db = $base->db2; // ubah variabel $base->db jadi diarahkan ke $base->db2 (server report)
+
+                        $base->dbQuery("set statement_timeout=0"); // no timeout
+                        $base->dbQuery("set work_mem to '1GB'"); // set work memory
+                }
+		//E: use_db_mirror
+                //if($this->S['userdata']->pid == 1) $base->db->debug = true;
+
+                $xls = $this->get_var('xls');
+        	if ($xls) {
+                        header('content-type: application/vnd.ms-excel');
+                        header('Content-Disposition: attachment; filename=laporan_waiting_time_task34.xls');
+                        $tpl = $base->_get_tpl('Laporan_waiting_time_task34_xls.html');
+                } else {
+                        $tpl = $base->_get_tpl('Laporan_waiting_time_task34.html');
+                }
+
+                $tpl2 =& $tpl->defineDynamicBlock('row');
+                $tpl3 =& $tpl2->defineDynamicBlock('row_log_3');
+                $tpl4 =& $tpl2->defineDynamicBlock('row_log_4');
+
+                $tgl1 = $this->get_var('tgl1', date('Y-m-d'));
+                $tgl2 = $this->get_var('tgl2', date('Y-m-d'));
+
+                $sql = "SELECT a.regpid, a.pid, a.no_reg, LOWER(b.name_real) AS pasien,
+                    a.is_inpatient, LOWER(get_doctor_name(a.doctor_id)) AS dokter,
+                    get_doctor_did(a.doctor_id) AS departemen, c.ifirm_name AS penjamin,a.reg_date,a.kode_reg
+                                FROM regpatient a
+                                LEFT JOIN person b ON b.pid = a.pid
+                                LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+                                WHERE DATE(a.reg_date) BETWEEN '$tgl1' AND '$tgl2'
+				ORDER BY reg_date";
+
+                $addSQL = "";
+		if ($this->get_var('init') == 't') $addSQL .= " AND 1=2";
+                $sql = "SELECT a.regpid, a.pid, a.no_reg, b.name_real AS pasien, a.is_inpatient
+                                , ba.name_real AS nama_dokter, ca.name_formal AS departemen, c.ifirm_name AS penjamin
+                                , a.reg_date, a.kode_reg
+                                , MIN(d.diag_date) AS perawat
+                                , MIN(e.diag_date) AS dokter
+                                , MIN(f.order_date) AS lab
+                                , MIN(g.tgl_order) AS rad
+                                , MIN(h.tgl_tindakan) AS hemo
+                                , MIN(i.tgl_tindakan) AS fisio
+                                , MIN(j.tanggal) AS apotik
+                                , MIN(k.bill_date) AS bill
+                                , ds.poe
+                        FROM regpatient a
+                        JOIN person b ON b.pid = a.pid
+                        LEFT JOIN person ba ON ba.pid = a.doctor_id
+                        LEFT JOIN insurance_firm c ON a.ifirm_id = c.ifirm_id
+                        LEFT JOIN department ca ON a.current_dept_nr = ca.did
+                        LEFT JOIN ops_diagnosa_perawat d ON a.regpid = d.regpid
+                        LEFT JOIN ops_diagnosa e ON a.regpid = e.regpid AND e.is_perawat IS FALSE
+                        LEFT JOIN laboratory_order_chem f ON a.regpid = f.regpid
+                        LEFT JOIN radiologi_order_mst g ON a.regpid = g.regpid
+                        LEFT JOIN hemodialisa_tindakan_list h ON a.regpid = h.regpid
+                        LEFT JOIN rehab_medik_tindakan_list i ON a.regpid = i.regpid
+                        LEFT JOIN transaksi j ON a.regpid = j.noreg
+			LEFT JOIN bill_patient k ON a.regpid = k.regpid
+                        LEFT JOIN (
+    SELECT pid, did,
+           to_char(start_hour,'00')||':'||to_char(start_minute,'00') ||' - '||
+           to_char(end_hour,'00')||':'||to_char(end_minute,'00') AS poe
+    FROM (
+        SELECT *, ROW_NUMBER() OVER (PARTITION BY pid, did ORDER BY weekday, start_hour, start_minute) AS rn
+        FROM doctor_schedule
+    ) x
+    WHERE rn = 1
+) ds ON a.doctor_id = ds.pid AND a.current_dept_nr = ds.did
+                        WHERE 1=1
+                                AND a.reg_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date
+                                AND a.is_inpatient IS FALSE
+                        GROUP BY a.regpid, b.pid, ba.pid, c.ifirm_id, ca.did,  ds.poe --lwj.status
+                        ORDER BY a.reg_date";
+		$rs = $base->dbQuery($sql);
+
+                if ($rs->EOF)
+            $tpl->assign('row','<tr><td colspan="14" align="center">'.$base->getlang('Tidak ada data.').'</td></tr>');
+
+                $no = 1;
+                while (!$rs->EOF)
+                {
+                        $regpid = $rs->fields['regpid'];
+                        $pasien = ucwords($rs->fields['pasien']).'<br style="mso-data-placement:same-cell;">';
+                        $pasien .= $rs->fields['pid'] ? '<font style="mso-data-placement:same-cell;">'.$this->get_medical_record_id($rs->fields['pid']).'</font>' : '';
+                        $pasien .= '<br style="mso-data-placement:same-cell;"><font color="red">['.$rs->fields['kode_reg'].'-'.$rs->fields['no_reg'].']</font>';
+                        $tipe = $rs->fields['is_inpatient'] == 't' ? 'IP' : 'OP';
+
+                        $perawat  = $rs->fields['perawat'];
+                        $pdokter  = $rs->fields['dokter'];
+                        $lab      = $rs->fields['lab'];
+                        $rad      = $rs->fields['rad'];
+                        $hemo     = $rs->fields['hemo'];
+                        $fisio    = $rs->fields['fisio'];
+                        $apotik   = $rs->fields['apotik'];
+                        $bill     = $rs->fields['bill'];
+
+                        $status_task3 = '';
+                        $waktu_status_task3 = '';
+                        $status_task4 = '';
+                        $waktu_status_task4 = '';
+                        $nostatus_task3 = 0;
+			$nostatus_task4 = 0;
+
+                        $sql_log = "SELECT * FROM log_waktu_jkn lwj WHERE lwj.regpid = $regpid";
+
+                        $rs_log = $base->dbQuery($sql_log);
+
+                        while (!$rs_log->EOF) {
+
+                                $waktu = date('d F Y H:i:s',strtotime($rs_log->fields['create_time']));
+                if($rs_log->fields['create_time'] != $rs_log->fields['modify_time']){
+                    $waktu = "<b>Create Time :</b> ".date('d F Y H:i:s',strtotime($rs_log->fields['create_time']))."<br><b>Modify Time :</b> ".date('d F Y H:i:s',strtotime($rs_log->fields['modify_time']));
+		}
+                                if($rs_log->fields['status'] == 3){
+                                        $nostatus_task3++;
+                                        $status_task3 .= '<td>'.$rs_log->fields['status'].'</td>';
+                                        $waktu_status_task3 .= '<td>'.$waktu.'</td>';
+
+
+                                }
+
+                                if($rs_log->fields['status'] == 4){
+                                        $nostatus_task4++;
+                                        $status_task4 .= '<td>'.$rs_log->fields['status'].'</td>';
+                                        $waktu_status_task4 .= '<td>'.$waktu.'</td>';
+                                }
+
+                                $rs_log->MoveNext();
+
+			}
+
+                        if ($nostatus_task3 == 0) {
+                                $tpl2->assignDynamic('row_log_3',array(
+                                        'VSTATUS_TASK3' => '<td>-</td>',
+                                        'VWAKTU_TASK3' => '<td>-</td>'
+                                ));
+                        } else {
+                                $tpl2->assignDynamic('row_log_3',array(
+                                        'VSTATUS_TASK3' => $status_task3,
+                                        'VWAKTU_TASK3' => $waktu_status_task3
+                                ));
+                        }
+
+                        if ($nostatus_task4 == 0) {
+                                $tpl2->assignDynamic('row_log_4',array(
+                                        'VSTATUS_TASK4' => '<td>-</td>',
+                                        'VWAKTU_TASK4' => '<td>-</td>'
+                                ));
+                        } else {
+                                $tpl2->assignDynamic('row_log_4',array(
+                                        'VSTATUS_TASK4' => $status_task4,
+                                        'VWAKTU_TASK4' => $waktu_status_task4
+                                ));
+			}
+
+                        $tpl->assignDynamic('row', array(
+                                'VNO'                                   => $no++,
+                                'VPASIEN'                               => $pasien,
+                                'VNORM'                                 => $this->get_medical_record_id($rs->fields['pid']),
+                                'VNOREG'                                => $rs->fields['kode_reg'].'-'.$rs->fields['no_reg'],
+                                'VPASIEN_RAW'           => $rs->fields['pasien'],
+                                'VDOKTER'                               => $rs->fields['nama_dokter'].'<br/><font style="font-size:10px;">'.$rs->fields['departemen'].'</font>',
+                                'VDOKTER_RAW'           => $rs->fields['nama_dokter'],
+                                'VDEPT'                                 => $rs->fields['departemen'],
+                                'VJAMINAN'                      => $rs->fields['penjamin'] ? $rs->fields['penjamin'] : 'Umum',
+                                'VREGISTRASI'           => $tipe,
+                                'VPERAWAT'                      => $perawat ? date('Y-m-d H:i:s', strtotime($perawat)) : '-',
+                                'VPEMERIKSAANDOKTER'    => $pdokter ? date('Y-m-d H:i:s', strtotime($pdokter)) : '-',
+                                'VLAB'                                  => $lab ? date('Y-m-d H:i:s', strtotime($lab)) : '-',
+                                'VRAD'                                  => $rad ? date('Y-m-d H:i:s', strtotime($rad)) : '-',
+                                'VHEMO'                                 => $hemo ? date('Y-m-d H:i:s', strtotime($hemo)) : '-',
+                                'VFISIO'                                => $fisio ? date('Y-m-d H:i:s', strtotime($fisio)) : '-',
+                                'VAPOTEK'                               => $apotik ? date('Y-m-d H:i:s', strtotime($apotik)) : '-',
+                                'VBILL'                                 => $bill ? date('Y-m-d H:i:s', strtotime($bill)) : '-',
+                                'VPAYMENT'                              => $pay ? date('Y-m-d H:i:s', strtotime($pay)) : '-',
+                                'VWAKTU_REGIS'  => date('Y-m-d H:i:s', strtotime($rs->fields['reg_date'])),
+                                'VSPOE' => $rs->fields['poe']
+                        ));
+
+                        $tpl->parseConcatDynamic('row');
+                        $rs->MoveNext();
+		}
+
+                $tpl->assign(array(
+                        'URI'           => $_SERVER['REQUEST_URI'],
+                        'TITLE'         => $base->getlang('Laporan Waiting Time Task 3 & 4'),
+                        'Periode'       => $base->getlang('Periode'),
+                        'tgl1'          => $tgl1,
+                        'tgl2'          => $tgl2,
+                ));
+
+                //B: use_db_mirror
+                if($this->use_db_mirror == 't') {
+                        $base->dbQuery("set work_mem to DEFAULT"); // set back to DEFAULT
+                        $base->db = $db; // kembalikan variabel $base->db ke state awal
+                }
+                //E: use_db_mirror
+
+                $this->tpl =& $tpl;
+        }
+        // e : gi laporan waiting time task 3 & 4
+
+
+
   function sub_daily_report_inpatient_admission ($base) /*{{{*/
     {
         // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
