@@ -37663,7 +37663,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 		function sub_laporan_morning_report($base) /*{{{*/
 		{
-			if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
 			if ($is_excel)
@@ -37821,10 +37821,10 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			$rp = new report($base,'_dummy');
 
 			if ($rs->EOF)
-				$tpl->assign('row', '<tr><td colspan="19">Data Tidak Ditemukan</td></tr>');
+				$tpl->assign('row', '<tr><td colspan="21">Data Tidak Ditemukan</td></tr>');
 
 			if ($rs->EOF && $this->get_var('init') == 't')
-				$tpl->assign('row', '<tr><td colspan="19">Silahkan Lakukan Pencarian!</td></tr>');
+				$tpl->assign('row', '<tr><td colspan="21">Silahkan Lakukan Pencarian!</td></tr>');
 
 			$mst_id_hak_kelas = array(
 				'KELAS 1' => 9,
@@ -37847,8 +37847,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$curr_room = $rs->fields['room_prefix'];
 				$response_bpjs = json_decode($rs->fields['response_bpjs'], true);
 				$hak_kelas = strtoupper($response_bpjs['sep_vclaim_2.0']['peserta']['hakKelas']);
-				$el_subtotal = ($last_room != '') ? '<tr><td colspan="17" class="label" align="right"><b>Total '.$last_room.': '.$no.' Pasien</b></td></tr>': '';
-				$vroom = ($curr_room !== $last_room) ? '<tr><td class="label" colspan="17"><b>Unit: '.$curr_room.'</b></td></tr>' : '';
+				$el_subtotal = ($last_room != '') ? '<tr><td colspan="21" class="label" align="right"><b>Total '.$last_room.': '.$no.' Pasien</b></td></tr>': '';
+				$vroom = ($curr_room !== $last_room) ? '<tr><td class="label" colspan="21"><b>Unit: '.$curr_room.'</b></td></tr>' : '';
 				$tpl->assignDynamic('row', array(
 					'VROOM' => ($curr_room !== $last_room) ? $el_subtotal.$vroom : '',
 				));
@@ -37864,7 +37864,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				$cond_2 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 1'] && in_array($rs->fields['effective_hcid'], $hcid_vip);
 				$cond_3 = $id_hak_kelas == $mst_id_hak_kelas['KELAS 2'] && in_array($rs->fields['effective_hcid'], $hcid_vip);
 
-				$sql_inacbg = "SELECT inacbg, notes FROM monitoring_biaya WHERE regpid = {$rs->fields['regpid']} %s ORDER BY mbid DESC LIMIT 1";
+				$sql_inacbg = "SELECT inacbg, notes, kode_grouping FROM monitoring_biaya WHERE regpid = {$rs->fields['regpid']} %s ORDER BY mbid DESC LIMIT 1";
 				$sql_inacbg_2 = sprintf($sql_inacbg, " AND hcid = {$mst_id_hak_kelas['KELAS 2']}");
 				$sql_inacbg_1 = sprintf($sql_inacbg, " AND hcid = {$mst_id_hak_kelas['KELAS 1']}");
 
@@ -37915,6 +37915,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					$rs_inacbg = $base->dbQuery($sql);
 					$inacbg = $rs_inacbg->fields['inacbg'];
 					$notes = $rs_inacbg->fields['notes'];
+					$kode_grouping = $rs_inacbg->fields['kode_grouping'];
 
 					if (!empty($inacbg)) {
 						$sisa_plafon = ($inacbg * $multiplier) - $rs->fields['total_billing'];
@@ -37943,6 +37944,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					'VCOVER_CLASS' 	=> $rs->fields['nama_kelas_jaminan'],
 					'VTOTAL_BILLING'=> $this->format_money($base, $rs->fields['total_billing'], false, 0),
 					'VSISA_PLAFON' 	=> ($sisa_plafon) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
+					'VCODING'       => ($kode_grouping) ? $kode_grouping : '-',
+					'VPLAFON' => ($inacbg) ? $this->format_money($base, $inacbg, false, 0) : '-',
 				));
 
 				$tpl->parseConcatDynamic('row');
@@ -37951,7 +37954,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			}
 
 			$tpl->assign(array(
-				'ROW_END' => $el_subtotal.'<tr><td colspan="17" class="label" align="right"><b>Total Seluruh Ruangan: '.$rs->RecordCount().' Pasien</b></td></tr>',
+				'ROW_END' => $el_subtotal.'<tr><td colspan="21" class="label" align="right"><b>Total Seluruh Ruangan: '.$rs->RecordCount().' Pasien</b></td></tr>',
 			));
 
 			$sql = "SELECT ifirm_name, ifirm_id FROM insurance_firm ORDER BY ifirm_name";
