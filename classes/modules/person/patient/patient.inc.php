@@ -2949,6 +2949,7 @@ WHERE A.did=0";
 		$is_perj = $this->get_var('is_perj', 'f');
 		$peid = $this->get_var('peid'); # adam
 		if($peid != '') $is_perj = 't'; # adam :: edit dikit
+		$pasien_tipe = $this->get_var('pasien_tipe', '', 'txt');
 
 		$tpl = $base->_get_tpl('patient_form_admit_jalan.html');
 		$tpl->assign('ERR_MSG','');
@@ -2961,28 +2962,41 @@ WHERE A.did=0";
 			$after_cek = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'reg_praktek_dr_after' ");
 			list($hour_start,$minute_start) = split(":",$before_cek);
 			list($hour_end,$minute_end) = split(":",$after_cek);
-			//$schedule = $base->dbQuery("SELECT start_hour, start_minute, end_hour, end_minute FROM doctor_schedule WHERE dsid = {$dsid} LIMIT 1");
+			$schedule = $base->dbQuery("SELECT start_hour, start_minute, end_hour, end_minute FROM doctor_schedule WHERE dsid = {$dsid} LIMIT 1");
 
-			//ifirm_bpjs
-			if ($peid !='') {
-				$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM perjanjian WHERE peid = {$peid}");
-			}
-			$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
-
-		if ($ifirm_id == $ifirm_bpjs) {
-			// Ambil jam janji pasien dari perjanjian
-			$jam_janji_pasien = $base->dbGetOne("SELECT tgl_janji FROM perjanjian WHERE peid = {$peid} AND pid = {$upid} LIMIT 1");
 			loadClass('modules.person.patient.jadwal_dokter');
 			$jadwal_dokter = new jadwal_dokter($base, '_dummy');
+
+			//ifirm_bpjs
+			if ($peid != '') {
+				$ifirm_id = $base->dbGetOne("SELECT ifirm_id FROM perjanjian WHERE peid = {$peid}");
+				$ifirm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+			}
+
+		if ($ifirm_id == $ifirm_bpjs) {
+			if($peid != '') {
+			// Ambil jam janji pasien dari perjanjian
+			$jam_janji_pasien = $base->dbGetOne("SELECT tgl_janji FROM perjanjian WHERE peid = {$peid} AND pid = {$upid} LIMIT 1");
 			//$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $schedule, $hour_start, $minute_start,$hour_end,$minute_end);
 			$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp($base, $jam_janji_pasien);
-			
 
 			if ($check_schedule != '') {
 				die("<script>
 						alert('Tidak dapat melanjutkan pendaftaran! {$check_schedule}');
 						location.replace('?mod=patient_select&cmd=view_detail&pid=".$upid."&".MYSID."');
 						</script>");
+			}
+		} else if ($pasien_tipe == 'bpjs') {
+				// Untuk pasien walk-in BPJS
+				$check_schedule = $jadwal_dokter->check_schedule_registration_poly_lkp_walk_in($base, $schedule, $hour_start, $minute_start, $hour_end, $minute_end);
+
+				if ($check_schedule != '') {
+					die("<script>
+						alert('Tidak dapat melanjutkan pendaftaran! Jadwal dokter {$check_schedule}');
+						location.replace('?mod=patient_select&cmd=view_detail&pid=".$upid."&".MYSID."');
+					</script>");
+				}
+				
 			}
 		}
 			
