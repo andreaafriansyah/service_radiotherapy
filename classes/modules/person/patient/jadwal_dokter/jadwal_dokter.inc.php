@@ -2997,6 +2997,30 @@ class jadwal_dokter extends patient
 		}		
 	}
 
+	function check_schedule_registration_poly_lkp_walk_in($base, $rs, $hour_start, $minute_start, $hour_end, $minute_end)
+	{
+		$schedule_start = mktime($rs->fields['start_hour']-$hour_start, $rs->fields['start_minute']-$minute_start, 0, date('m'), date('d'), date('Y'));
+		$schedule_end = mktime($rs->fields['end_hour']+$hour_end, $rs->fields['end_minute']+$minute_end, 0, date('m'), date('d'), date('Y'));
+		$now = mktime(date('G'), date('i'), 0, date('m'), date('d'), date('Y'));
+
+		// Waktu 30 menit sebelum jadwal praktek dimulai
+		$walk_in_allowed_start = mktime($rs->fields['start_hour'], $rs->fields['start_minute']-30, 0, date('m'), date('d'), date('Y'));
+
+		// Pengecekan khusus untuk walk-in (30 menit sebelum)
+		if ($now < $walk_in_allowed_start) {
+			return 'Untuk pasien walk-in BPJS dibuka 30 menit sebelum jam praktek. Silakan datang kembali pukul '.date('H:i', $walk_in_allowed_start);
+		}
+
+		// Pengecekan waktu reguler
+		if($now < $schedule_start) {
+			return 'belum dimulai! Pasien dapat mulai didaftarkan pada jam '.date('H:i', $schedule_start).'!';
+		} else if ($now > $schedule_end) {
+			return 'sudah selesai! Pasien hanya dapat didaftarkan hingga jam '.date('H:i', $schedule_end).'!';
+		} else {
+			return '';
+		}
+	}
+
 	function sub_cek_jadwal_valid($base) /*{{{*/
 	{
 		$dsid = $this->get_var('dsid');
