@@ -15155,7 +15155,7 @@ $mskk   = $base->dbGetOne("SELECT COUNT(a.pid) as jmlmsk
 		
 		$sql = "select sum((aa.exit_date - aa.start_date) + 1) as hp,
 								sum(case when (date(aa.tgl_keluar) - date(aa.tgl_masuk))= 0 then 1
-									else (date(aa.tgl_keluar) - date(aa.tgl_masuk))
+									else (date(aa.tgl_keluar) - date(aa.tgl_masuk)) + 1
 								end) as ld
 						from (
 										--untuk pasien yg udah pulang
