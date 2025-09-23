@@ -8604,8 +8604,32 @@ WHERE A.did=0";
 						break;
 						
 			case 10 : // Biaya Operator OK
-						$ooidnya = $base->dbGetOne("SELECT ooid FROM  or_order_dokter WHERE oodid = ".$rs->fields['bill_id']);	
-						$squ = "UPDATE or_order
+						$ooidnya = $base->dbGetOne("SELECT ooid FROM  or_order_dokter WHERE oodid = ".$rs->fields['bill_id']);
+
+            #B: tid=187769
+            //cari tipe penggunaan dulu (APP/CITO/ELEKTIF)
+            $q_cek_cito  = "SELECT 't' AS is_cito, o.use_type
+                            FROM or_order o
+                              JOIN use_type u ON (u.utid = o.use_type)
+                            WHERE o.ooid = $ooidnya  AND u.utname ILIKE '%%CITO%%'";
+            $r_cek_cito = $base->dbquery($q_cek_cito);
+
+             $sqladd = '';
+            if ($r_cek_cito->fields['is_cito'] == 't') {
+              $old_use_type = $r_cek_cito->fields['use_type'];
+              $new_use_type = $base->dbGetOne("SELECT COALESCE(
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id = $vfirmID LIMIT 1),
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = $fgid AND ifirm_id != $vfirmID LIMIT 1),
+                2) AS utid");
+
+              if($old_use_type != $new_use_type) {
+                $new_use_type = $thi->safe_sql($new_use_type,'int');
+                $sqladd .= " ,use_type=$new_use_type";
+              }
+            }
+
+            #E: tid=187769
+                $squ = "UPDATE or_order
                   SET
                     modify_time='".date('Y-m-d H:i:s')."',
                     modify_id=".$_SESSION['userdata']->pid.",

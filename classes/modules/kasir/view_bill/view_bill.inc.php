@@ -1121,9 +1121,11 @@ class view_bill extends kasir
     $sql = "SELECT (SELECT ee.fgid FROM insurance_firm ee, regpatient ff WHERE ff.ifirm_id = ee.ifirm_id AND ff.regpid=a.regpid) AS fgid,bprid, regpid, bphid, bill_id, hcid, amount, numcount, discount, real_amount, potongan, cost_dr,cost_jp,cost_other
       ,sales_rs,cost_dr_orig,cost_jp_orig,cost_other_orig,sales_rs_orig,amount_other,amount_tax,skb_amount, jml_masuk_paket, harga_masuk_paket,discount_wajib_bayar,sales_bahp,sales_bahp_orig,kso, kso_orig 
       ,a.from_regpid
-      FROM bill_patient_row a WHERE regpid=$regpid AND bprid IN ($bprids)";
-    $pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid=$regpid");
+      FROM bill_patient_row a WHERE regpid=$regpid AND bprid IN ($bprids)"; 
     $rsu = $base->dbquery($sql);
+    $rs_px = $base->dbQuery("SELECT pid, ifirm_id FROM regpatient WHERE regpid=$regpid");
+    $pid = $rs_px->fields['pid'];
+    $vfirmID = $rs_px->fields['ifirm_id'];
     //print_r($rs->fields);
     //TODO://backup ??
     $myid = rand(1000000,9999999);
@@ -1147,9 +1149,29 @@ class view_bill extends kasir
       {
         case 10: //OT, cukup update or_order
           $sql = "SELECT ooid FROM or_order_dokter WHERE oodid={$rsu->fields['bill_id']}";
-          $myooid = intval($base->dbGetOne($sql));
+	  $myooid = intval($base->dbGetOne($sql));
+	  $q_cek_cito  = "SELECT 't' AS is_cito, o.use_type
+                            FROM or_order o
+                              JOIN use_type u ON (u.utid = o.use_type)
+                            WHERE o.ooid = $myooid  AND u.utname ILIKE '%%CITO%%'";
+          $r_cek_cito = $base->dbquery($q_cek_cito);
+
+          $sqladd = '';
+          if ($r_cek_cito->fields['is_cito'] == 't') {
+              $old_use_type = $r_cek_cito->fields['use_type'];
+              $new_use_type = $base->dbGetOne("SELECT COALESCE(
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = ".$rsu->fields['fgid']." AND ifirm_id = $vfirmID LIMIT 1),
+                  (SELECT utid FROM use_type WHERE utname LIKE '%CITO%' AND fgid = ".$rsu->fields['fgid']." AND ifirm_id != $vfirmID LIMIT 1),
+                2) AS utid");
+
+              if($old_use_type != $new_use_type) {
+                $new_use_type = $thi->safe_sql($new_use_type,'int');
+                $sqladd .= " ,use_type=$new_use_type";
+              }
+          }
+
           $sqlu[] = "INSERT INTO bill_patient_row_backup2 SELECT $updateby,$myid,'$mytime'::timestamp,* FROM bill_patient_row WHERE bprid={$rsu->fields['bprid']}";
-          $sqlu[] = "UPDATE or_order SET hcid={$my_bprid[$rsu->fields['bprid']]} WHERE ooid=$myooid AND regpid={$rsu->fields['regpid']}";
+          $sqlu[] = "UPDATE or_order SET hcid={$my_bprid[$rsu->fields['bprid']]} $sqladd WHERE ooid=$myooid AND regpid={$rsu->fields['regpid']}";
           break;
         case 16: //obat apotek
         case 40: //obat ruangan
