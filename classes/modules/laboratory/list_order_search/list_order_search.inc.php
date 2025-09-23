@@ -410,7 +410,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	   $addSQL .= " AND b.is_pa = 'f'";
 	}
 
-	$sql = "SELECT b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
+	$sql = "SELECT xx.ono, b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
 				b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
 				get_department_name(f.current_dept_nr) AS unit, h.status_bill, h.is_closed,g.notif_wa, b.is_send_wa
 				,b.is_sent_to_patient,TO_CHAR(b.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(b.sent_to_patient_user) as user_kirim_pasien 
@@ -434,8 +434,12 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
       LEFT JOIN esign_document ax ON b.locid = ax.reff_id AND ax.source = 'laboratorium'
       LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
       LEFT JOIN person az ON ay.pid = az.pid
+	 LEFT JOIN  (
+      	SELECT a.ono FROM laboratory_bridging_order_chem_detail a WHERE data_typ = 'NM' AND (result_value IS NULL OR result_value  = '') 
+      	GROUP BY ono
+      ) xx ON b.locid = xx.ono::int
 			WHERE 1=1 AND b.is_finished = 't' {$addSQL}
-			GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed
+			GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed,xx.ono
 			{$addORDER}";
 
 	if($pid == '0') $pid = '';
@@ -529,9 +533,9 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 			//$img = "<img src=\"images/icon/note.gif\" alt=\"Lihat Hasil Lab\" width=\"15\" height=\"15\" border=\"0\" align=\"absmiddle\">";
 			$img='<span>PRINT</span>';
 			$none='';
-			$sqlstat="SELECT count(A.lodid) AS jml FROM laboratory_order_chem_detail A WHERE  A.locid = " .$rs->fields['locid'] ."  AND A.is_result='f'";
-			$jmlresult=$base->dbGetOne($sqlstat);
-			if($jmlresult == 0 || $this->S['userdata']->pid == 1)
+			//$sqlstat="SELECT count(A.lodid) AS jml FROM laboratory_order_chem_detail A WHERE  A.locid = " .$rs->fields['locid'] ."  AND A.is_result='f'";
+			//$jmlresult=$base->dbGetOne($sqlstat);
+			if(!$rs->fields['ono'] || $rs->fields['ono'] == NULL )
 			{
 				 $status = "Sudah Diisi" ;
 				 //$checkbox = "<input type='checkbox' class='wa_kann' value='".$rs->fields['locid']."_".$rs->fields['regpid']."' name='wa_kan[".$rs->fields['locid']."]'/>";
