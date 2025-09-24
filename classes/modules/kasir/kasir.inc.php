@@ -24278,7 +24278,17 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
             {
                 if($did[$key]==15) // LAB
                 {
-                    // di backup dulu 
+
+					$is_valid = $base->dbGetOne("SELECT is_valid FROM laboratory_order_chem WHERE locid = ".$order_id[$key]);
+                    
+					if($is_valid == 't'){
+						die('<script language="javascript">
+							window.alert("Gagal Hapus Order. Order sudah di-konfirmasi!!");
+							window.close();window.opener.location.reload();
+						</script>');
+					}
+
+					// di backup dulu 
                     $cek_kepala  = $base->dbgetone("SELECT locid FROM laboratory_order_chem_for_backup WHERE locid = ".$order_id[$key]);
 
                     // ngga usah backup kalau sudah ada kepalanya
@@ -24293,6 +24303,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                                             SELECT *, ".$user_id.", NOW(), '".$alasan_hapus."'  
                                             FROM laboratory_order_chem_detail 
                                             WHERE lodid = ".intval($bill_id[$key]));
+
+					
 
                     // Hapus Anak Parameternya
                     $no_urut_param = $base->dbGetone("SELECT no_urut FROM laboratory_order_chem_detail WHERE lodid = ".intval($bill_id[$key]));
@@ -24317,6 +24329,14 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                 }
                 elseif($did[$key]==16) // RAD
                 {
+					$is_valid = $base->dbGetOne("SELECT is_valid FROM radiologi_order_mst WHERE romid = ".$order_id[$key]);
+                    
+					if($is_valid == 't'){
+						die('<script language="javascript">
+							window.alert("Gagal Hapus Order. Order sudah di-konfirmasi!!");
+							window.close();window.opener.location.reload();
+						</script>');
+					}
                     // di backup dulu 
                     $cek_kepala  = $base->dbgetone("SELECT romid FROM radiologi_order_mst_for_backup WHERE romid = ".$order_id[$key]);
 

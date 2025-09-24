@@ -1100,16 +1100,14 @@ class list_order extends laboratory
 		function sub_laboratorium_list_order_edit($base)/*{{{*/
 		{					
 			
-		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	
+			//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;	
 			
 			if($this->get_var('cmd') == 'detail'){
-			$tpl = $base->_get_tpl('laboratory_list_order_act_detail.html');
+				$tpl = $base->_get_tpl('laboratory_list_order_act_detail.html');
 			}else{
-			$tpl = $base->_get_tpl('laboratory_list_order_edit.html');
+				$tpl = $base->_get_tpl('laboratory_list_order_edit.html');
 			}
 
-
-            
 			$cek_cito = $this->get_var('cek_cito');
 			$d = new DateParse;
 			$locid = @intval($this->Q['locid']);
@@ -1118,27 +1116,43 @@ class list_order extends laboratory
 			$tpl2 	=& $tpl1->defineDynamicBlock('row1');
 			
 			$rs = $base->dbQuery("select is_valid from laboratory_order_chem");
-			$is_valid =	$base->dbGetOne("SELECT is_valid FROM laboratory_order_chem WHERE locid='$locid'");
+			$rs_lab =	$base->dbQuery("SELECT a.is_valid, a.finish_date, a.no_lab, a.konfirm_id, a.is_pa, b.ifirm_id FROM laboratory_order_chem a
+										JOIN regpatient b ON a.regpid = b.regpid WHERE locid='$locid'");
+			$is_valid = $rs_lab->fields['is_valid'];
+			$finish = $rs_lab->fields['finish_date'];
+			$no_lab = $rs_lab->fields['no_lab'];
+			$konfirm_id = $rs_lab->fields['konfirm_id'];
+			$cek_kategori_order = $rs_lab->fields['is_pa'];
+			$ifirm_id = $rs_lab->fields['ifirm_id'];
 			$is_laborder = $is_valid;
             
-            
-			$finish = $base->dbGetOne("SELECT finish_date FROM laboratory_order_chem WHERE locid='$locid'");
 			$baris = ($this->get_var('row')=='')? 0:$this->get_var('row');			
 			$button_conf = "<input type=\"button\" id='confirmation' nama='confirmation' value=\"Confirm\" class=\"button\" style=\"color:white;background:#a90329;border:none;cursor:pointer;padding:4px 10px;border-radius:2px;text-transform:uppercase;font-size:.7em;letter-spacing:2px;\">";
-			
-			$no_lab = $base->dbgetone("SELECT no_lab FROM laboratory_order_chem WHERE locid=$locid");
 			
 			$bill_status_lab = $this->check_bill_status_lab($base,$locid);
 
 			# s : myTask : konfirmasi kedatangan penunjang
 			$konfirm_datang = "<input type=\"button\" id='konfirm_datang' nama='konfirm_datang' value=\"Confirm\" class=\"button\" style=\"color:white;background:#3276B1;border:none;cursor:pointer;padding:4px 10px;border-radius:2px;text-transform:uppercase;font-size:.7em;letter-spacing:2px;\">";
-			$konfirm_id =	$base->dbGetOne("SELECT konfirm_id FROM laboratory_order_chem WHERE locid='$locid'");
-			// start query pengecekkan lab pa atau pk
-			$cek_kategori_order = $base->dbGetOne("SELECT is_pa FROM laboratory_order_chem WHERE locid='$locid'");
-			// end query pengecekkan lab pa atau pk
 			$action = $this->get_var('action');
 			if ( $action == 'konfirm_datang' )
 			{
+
+				if($ifirm_id != ''){
+					if($is_valid == 'f'){
+						die('3');	
+					}
+				}else{
+					$konfirm_bill = $base->dbGetOne("SELECT COUNT(c.bpid) FROM laboratory_order_chem_detail
+												INNER JOIN bill_patient_row c ON c.bill_id = b.lodid
+												INNER JOIN bill_patient d ON c.bpid = d.bpid
+												INNER JOIN bill_patient_payment e ON e.bpid = d.bpid
+												WHERE b.locid =" . $locid);
+					
+					if($konfirm_bill == 0){
+						die('4');
+					}
+				}
+
 				$perawat_id = $this->get_var('perawat_id');
 				$nomer_lab = $this->get_var('nomer_lab','null');
 			  	$tester_id = $this->get_var('tester_id');

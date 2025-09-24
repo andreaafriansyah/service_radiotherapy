@@ -278,11 +278,6 @@ $(document).ready(function()
                                 return false;
                         }
 
-       /* if(parseInt('{ADA_KONFIRM}') < 1){
-            alert('order belum di verifikasi UPJ atau Kasir, harap hubungin unit UPJ atau Kasir');
-            return false;
-        }
-*/
         if ( confirm("Pasien telah datang untuk melakukan pemeriksaan ?") ) {
             $.ajax({
                 url: "?mod=radiologi_list_order_edit",
@@ -291,7 +286,11 @@ $(document).ready(function()
                 success: function(ret) {
                     if ( ret == 1 ) {
                         alert('Status kedatangan berhasil diupdate !');
-                    } else {
+                    } else if (ret == 3){
+						alert('Konfirmasi Kedatangan Gagal ! \nOrder belum dikonfirmasi UPJ atau Kasir !')
+					} else if(ret == 4){
+						alert('Konfirmasi Kedatangan Gagal ! \nOrder belum lunas !')
+					} else {
                         alert('Proses update status GAGAL !');
                     }
                     window.location.reload();
