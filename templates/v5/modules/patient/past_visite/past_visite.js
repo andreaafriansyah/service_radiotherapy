@@ -131,7 +131,7 @@ var pastVisite = {
 			"autoWidth" : true,
 
 			// sorting
-			"order": [[4, "desc"]],
+			"order": [[7, "desc"]],
 
 			// custom label search dengan glyphicon
 			"oLanguage": {
@@ -237,7 +237,6 @@ var pastVisite = {
 	    ]
 		});
 	},
-
 	setDatatableOTC: function(data){
 		$('#tblpast_visite').dataTable({
 
@@ -280,36 +279,51 @@ var pastVisite = {
           "visible": false
 	      },
 	      {
-	      	"render": function( data, type, row, meta ) {	      		
-	      		
-	      		var arr = data.split('|');
-	      		return arr[1];
+	      	"render": function( data, type, row, meta ) {	      			
+	      		return data;
 	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
 	      	}, 
 	      	"targets": [2] 
 	      },
 	      {
-	      	"render": function( data, type, row, meta ) {	      		
-	      		var regDate = data;
-	      		var arr = regDate.split('|');
-	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
-	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
-	      	}, 
-	      	"targets": [5] 
+
+		"render" : function(data, type, row, meta){
+			var arr = row[3].split('|');
+			return arr[1];
+		},
+		"targets": [3]
 	      },
+				{
+					"render" : function(data, type, row, meta){
+						return data;
+					},
+					"targets" : [5]
+				},
+
 	      {
 	      	"render": function( data, type, row, meta ) {	      		
-	      		var disDate = data;
-	      		var arr = disDate.split('|');
-	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
-	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
+	      		return data;	
 	      	}, 
 	      	"targets": [6] 
 	      },
 	      {
+		"render" : function(data, type, row, meta){
+			var arr = row[7].split('|');
+                        return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
+		},
+		"targets" : [7]
+	      },
+              {
+                "render" : function(data, type, row, meta){
+                        var arr = row[9].split('|');
+                        return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
+                },
+                "targets" : [9]
+              },
+	      {
 	      	"render": function( data, type, row, meta ) {
 
-	      		var arr = row[2].split('|');
+	      		var arr = row[3].split('|');
 	      		var pulang = row[6].split('|');
 	      		var regpid = arr[0];
 	      		var regnum = arr[1];
@@ -338,7 +352,7 @@ var pastVisite = {
 	      			return tpl[0].outerHTML;
 	      	},
 
-			"targets": [7]
+			"targets": [10]
 		},
 
 	    // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
