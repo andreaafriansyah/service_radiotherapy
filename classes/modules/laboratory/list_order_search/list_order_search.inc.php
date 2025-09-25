@@ -15,7 +15,7 @@ class list_order_search extends laboratory
 	/** Search Laboratorium order list **/	
 	function sub_laboratorium_list_order_search ($base) /*{{{*/
 	{
-		// $base->db->debug = true;
+	//	if($this->S['userdata']->pid==1) $base->db->debug = true;
 
 		$tpl = $base->_get_tpl('laboratory_list_order_search.html');
 
@@ -287,7 +287,7 @@ function  sub_laboratorium_list_order_search_result_yahya($base)/*{{{*/
 /** Search  Result Laboratorium order list **/
 function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 {
-  #if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	$tpl = $base->_get_tpl('laboratory_list_order_search_result.html');
 	$d = new DateParse ;
@@ -410,7 +410,65 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 	   $addSQL .= " AND b.is_pa = 'f'";
 	}
 
-	$sql = "SELECT  b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
+	 $sql = "SELECT  b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
+                                b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
+                                get_department_name(f.current_dept_nr) AS unit, h.status_bill, h.is_closed,g.notif_wa, b.is_send_wa
+                                ,b.is_sent_to_patient,TO_CHAR(b.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(b.sent_to_patient_user) as user_kirim_pasien
+        , b.tester_id
+        , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+        , (CASE
+          WHEN bool_and(ay.signer_status = 1) THEN 2
+          WHEN bool_or(ay.signer_status = 1) THEN 1
+          WHEN ax.edid IS NOT NULL THEN 0
+          ELSE -1
+        END) AS esign_status
+                    ,(CASE
+       WHEN h.total_dipesan IS NULL THEN -1
+       WHEN h.total_terisi = 0 THEN 0
+       WHEN h.total_terisi < h.total_dipesan THEN 1
+       WHEN h.total_terisi = h.total_dipesan THEN 2
+       ELSE -1
+     END) AS status_progress
+                        FROM laboratory_order_chem b
+      	LEFT JOIN (
+          SELECT
+              ocd.locid,c.is_closed,
+              CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE
+                  THEN 'Lunas'
+                  ELSE 'Belum Lunas'
+              END AS status_bill,
+              COUNT(DISTINCT lp.kode_lis) AS total_dipesan,
+              COUNT(DISTINCT CASE WHEN bcd.authorize_dt IS NOT NULL
+                          AND bcd.result_value IS NOT NULL
+                          AND bcd.result_value <> ''
+                      THEN bcd.order_testid_lis
+                  END
+              ) AS total_terisi
+          FROM laboratory_order_chem_detail ocd
+          JOIN bill_patient_row bpr
+              ON ocd.lodid = bpr.bill_id
+              AND bpr.bphid = 4
+          LEFT JOIN bill_patient c
+              ON bpr.bpid = c.bpid
+          JOIN laboratory_param lp
+              ON lp.lpid = ocd.lpid
+          LEFT JOIN laboratory_bridging_order_chem_detail bcd
+              ON bcd.ono = ocd.locid::text
+              AND bcd.order_testid_lis = lp.kode_lis
+          WHERE DATE(ocd.create_time) BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')
+          GROUP BY ocd.locid, c.is_closed
+      ) h ON b.locid = h.locid
+      INNER JOIN regpatient f ON b.regpid = f.regpid
+      INNER JOIN person g ON f.pid = g.pid
+      INNER JOIN person orr ON b.create_id = orr.pid
+      LEFT JOIN esign_document ax ON b.locid = ax.reff_id AND ax.source = 'laboratorium'
+      LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+      LEFT JOIN person az ON ay.pid = az.pid
+                        WHERE 1=1 AND b.is_finished = 't' {$addSQL}
+                        GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed, h.total_dipesan, h.total_terisi
+                        {$addORDER}";
+
+	$sql_hide = "SELECT  b.regpid, b.locid, b.order_date, DATE_PART('HOUR', b.order_date) || ':' || DATE_PART('MINUTE', b.order_date) AS waktu,
 				b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
 				get_department_name(f.current_dept_nr) AS unit, h.status_bill, h.is_closed,g.notif_wa, b.is_send_wa
 				,b.is_sent_to_patient,TO_CHAR(b.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(b.sent_to_patient_user) as user_kirim_pasien 
@@ -2180,7 +2238,7 @@ function  sub_laboratorium_list_order_search_result_old($base)/*{{{*/
 		/** Detail Search Result Laboratorium order list **/
 		function sub_laboratorium_list_order_search_detail_new($base)/*{{{*/
 		{
-			if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+		//	if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
 		
 			$locid     = $this->get_var('locid');
 			$reload    = $this->get_var('reload');
