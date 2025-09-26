@@ -37025,6 +37025,7 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
 
                 $addSQL = "";
 		if ($this->get_var('init') == 't') $addSQL .= " AND 1=2";
+		// update revisi query nya
                 $sql = "SELECT a.regpid, a.pid, a.no_reg, b.name_real AS pasien, a.is_inpatient
                                 , ba.name_real AS nama_dokter, ca.name_formal AS departemen, c.ifirm_name AS penjamin
                                 , a.reg_date, a.kode_reg
@@ -37036,7 +37037,9 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                                 , MIN(i.tgl_tindakan) AS fisio
                                 , MIN(j.tanggal) AS apotik
                                 , MIN(k.bill_date) AS bill
-                                , ds.poe
+				, a.dsid
+				, to_char(ds.start_hour,'00')||':'||to_char(ds.start_minute,'00') ||' - '||
+                                 to_char(ds.end_hour,'00')||':'||to_char(ds.end_minute,'00') AS poe
                         FROM regpatient a
                         JOIN person b ON b.pid = a.pid
                         LEFT JOIN person ba ON ba.pid = a.doctor_id
@@ -37050,28 +37053,21 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                         LEFT JOIN rehab_medik_tindakan_list i ON a.regpid = i.regpid
                         LEFT JOIN transaksi j ON a.regpid = j.noreg
 			LEFT JOIN bill_patient k ON a.regpid = k.regpid
-                        LEFT JOIN (
-    SELECT pid, did,
-           to_char(start_hour,'00')||':'||to_char(start_minute,'00') ||' - '||
-           to_char(end_hour,'00')||':'||to_char(end_minute,'00') AS poe
-    FROM (
-        SELECT *, ROW_NUMBER() OVER (PARTITION BY pid, did ORDER BY weekday, start_hour, start_minute) AS rn
-        FROM doctor_schedule
-    ) x
-    WHERE rn = 1
-) ds ON a.doctor_id = ds.pid AND a.current_dept_nr = ds.did
-                        WHERE 1=1
+			LEFT JOIN doctor_schedule ds ON a.dsid = ds.dsid
+			WHERE 1=1
                                 AND a.reg_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date
                                 AND a.is_inpatient IS FALSE
-                        GROUP BY a.regpid, b.pid, ba.pid, c.ifirm_id, ca.did,  ds.poe --lwj.status
-                        ORDER BY a.reg_date";
+                        GROUP BY a.regpid, b.pid, ba.pid, c.ifirm_id, ca.did, ds.start_hour, ds.start_minute, ds.end_hour, ds.end_minute
+			ORDER BY a.reg_date";
+		// end update persi querynya
 		$rs = $base->dbQuery($sql);
 
                 if ($rs->EOF)
             $tpl->assign('row','<tr><td colspan="14" align="center">'.$base->getlang('Tidak ada data.').'</td></tr>');
 
-                $no = 1;
-                while (!$rs->EOF)
+		$no = 1;
+		$total_status_task3 = 0;
+	        while (!$rs->EOF)
                 {
                         $regpid = $rs->fields['regpid'];
                         $pasien = ucwords($rs->fields['pasien']).'<br style="mso-data-placement:same-cell;">';
@@ -37088,30 +37084,31 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                         $apotik   = $rs->fields['apotik'];
                         $bill     = $rs->fields['bill'];
 
-                        $status_task3 = '';
-                        $waktu_status_task3 = '';
-                        $status_task4 = '';
-                        $waktu_status_task4 = '';
-                        $nostatus_task3 = 0;
-			$nostatus_task4 = 0;
+    // reset per pasien
+    $nostatus_task3 = 0;
+    $status_task3 = '';
+    $waktu_status_task3 = '';
+
+    $nostatus_task4 = 0;
+    $status_task4 = '';
+    $waktu_status_task4 = '';
 
                         $sql_log = "SELECT * FROM log_waktu_jkn lwj WHERE lwj.regpid = $regpid";
 
                         $rs_log = $base->dbQuery($sql_log);
 
                         while (!$rs_log->EOF) {
-
-                                $waktu = date('d F Y H:i:s',strtotime($rs_log->fields['create_time']));
+				
+				$waktu = date('d F Y H:i:s',strtotime($rs_log->fields['create_time']));
                 if($rs_log->fields['create_time'] != $rs_log->fields['modify_time']){
                     $waktu = "<b>Create Time :</b> ".date('d F Y H:i:s',strtotime($rs_log->fields['create_time']))."<br><b>Modify Time :</b> ".date('d F Y H:i:s',strtotime($rs_log->fields['modify_time']));
-		}
-                                if($rs_log->fields['status'] == 3){
-                                        $nostatus_task3++;
-                                        $status_task3 .= '<td>'.$rs_log->fields['status'].'</td>';
-                                        $waktu_status_task3 .= '<td>'.$waktu.'</td>';
-
-
-                                }
+                }
+        if($rs_log->fields['status'] == 3){
+            $nostatus_task3++;
+            $total_status_task3++; // tambah ke global counter juga
+            $status_task3 .= '<td>'.$rs_log->fields['status'].'</td>';
+            $waktu_status_task3 .= '<td>'.$waktu.'</td>';
+        }
 
                                 if($rs_log->fields['status'] == 4){
                                         $nostatus_task4++;
@@ -37122,31 +37119,17 @@ function sub_laporan_poliklinik_per_dokter_new ($base) /*{{{*/
                                 $rs_log->MoveNext();
 
 			}
-
-                        if ($nostatus_task3 == 0) {
-                                $tpl2->assignDynamic('row_log_3',array(
-                                        'VSTATUS_TASK3' => '<td>-</td>',
-                                        'VWAKTU_TASK3' => '<td>-</td>'
-                                ));
-                        } else {
-                                $tpl2->assignDynamic('row_log_3',array(
-                                        'VSTATUS_TASK3' => $status_task3,
-                                        'VWAKTU_TASK3' => $waktu_status_task3
-                                ));
-                        }
-
-                        if ($nostatus_task4 == 0) {
-                                $tpl2->assignDynamic('row_log_4',array(
-                                        'VSTATUS_TASK4' => '<td>-</td>',
-                                        'VWAKTU_TASK4' => '<td>-</td>'
-                                ));
-                        } else {
-                                $tpl2->assignDynamic('row_log_4',array(
-                                        'VSTATUS_TASK4' => $status_task4,
-                                        'VWAKTU_TASK4' => $waktu_status_task4
-                                ));
+			if ($nostatus_task3 == 0) {
+				$tpl2->assign('row_log_3','<td>'.$base->getLang('Data Kosong').'</td>');
+			} else {
+				$tpl2->assign('row_log_3',$waktu_status_task3);
 			}
 
+			if ($nostatus_task4 == 0) {
+				$tpl2->assign('row_log_4','<td>'.$base->getLang('Data Kosong').'</td>');
+			} else {
+				$tpl2->assign('row_log_4',$waktu_status_task4);
+			}
                         $tpl->assignDynamic('row', array(
                                 'VNO'                                   => $no++,
                                 'VPASIEN'                               => $pasien,
@@ -38017,7 +38000,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			$tpl = $base->_get_tpl('laporan_morning_report_v2.html');
 		}
 
-		//B: use_db_mirror
+		//laporan_morning_report_v2B: use_db_mirror
 		$this->_check_use_db_mirror($base);
 		if ($this->use_db_mirror == 't') {
 			$db = $base->db; // simpan state $base->db ke variabel sementara
