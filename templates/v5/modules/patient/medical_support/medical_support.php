@@ -904,9 +904,9 @@
       $no = 1;
       loadClass('modules.e_sign');
       $e_s = new e_sign($base, '_dummy');
-      while( !$rs->EOF )
+      $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+	  while( !$rs->EOF )
       {
-        $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
         if($sysmex_mode == 't')
         {
           $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
@@ -1092,9 +1092,9 @@
 
       $data = array();
       $no = 1;
-      while( !$rs->EOF )
+      $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+	  while( !$rs->EOF )
       {
-        $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
         if($sysmex_mode == 't')
         {
           $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
@@ -3117,3 +3117,4 @@ while(!$rs->EOF)
   }
 
   auto_exec(__FILE__);
+
