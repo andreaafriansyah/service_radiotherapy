@@ -8737,29 +8737,31 @@ class farmasi_purchasing extends modules
     $sjsid = $this->get_var('sjsid');
     $is_log = $this->get_var('is_log');
     $is_inpatient = $this->get_var('is_inpatient');
-    $user = $_SESSION['userdata']->real_name;
+    $user = $_SESSION['userdata']->name_real;
     $is_approve = '';
 
     $subtotal = $subtotal_curr = $disc = $ppn = $ppn_rp = $gran_tot = $gran_tot_curr = 0;
     if ($sjsid != '') {
-      $sql = "SELECT a.nama_item, a.qty, a.harga_satuan, a.harga_satuan_curr, a.discount_persen, a.discount_rp, 
-								a.discount_rp_curr, a.total, a.total_curr, b.date_po, b.date_spk, b.kode_supp,
-                b.user_request, b.keterangan, b.subtotal, b.subtotal_curr, b.diskon_final, a.ppn, a.ppn_rp, b.grand_total, b.grand_total_curr, c.fmtcode, a.kode_satuan, b.gcid, b.curr_rate, 
-                a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23, f.status
-	      FROM spgb_jasa_spk_d a
-		INNER JOIN spgb_jasa_spk b ON b.sjsid = a.sjsid
-		INNER JOIN gl_currency c ON c.gcid = b.gcid
-		LEFT JOIN (
-                SELECT DISTINCT ON (sjsid)
-                    aa.sjsid,
-                    aa.status,
-                    aa.level,
-                    COALESCE(bb.name_real, aa.status_changed_by::text) || '<br>' || TO_CHAR(aa.status_changed_on, 'DD-MM-YYYY HH24:MI') AS status_changed_by
-                FROM approval_spk aa
-                LEFT JOIN person bb ON aa.status_changed_by = bb.pid
-                ORDER BY aa.sjsid, aa.level DESC
-              ) f ON b.sjsid = f.sjsid
-              WHERE b.sjsid=".$sjsid;
+      $sql = "SELECT a.nama_item, a.qty, a.harga_satuan, a.harga_satuan_curr, a.discount_persen, a.discount_rp,
+                                                                a.discount_rp_curr, a.total, a.total_curr, b.date_po, b.date_spk, b.kode_supp,
+                b.user_request, b.keterangan, b.subtotal, b.subtotal_curr, b.diskon_final, a.ppn, a.ppn_rp, b.grand_total, b.grand_total_curr, c.fmtcode, a.kode_satuan, b.gcid, b.curr_rate,
+                a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23,
+                MAX(f.status) AS status,
+                MAX(f.level) AS level,
+                MAX(
+                        COALESCE(bb.name_real, f.status_changed_by::text) || '<br>' ||
+                        TO_CHAR(f.status_changed_on, 'DD-MM-YYYY HH24:MI')
+                ) AS status_changed_by
+              FROM spgb_jasa_spk_d a
+                INNER JOIN spgb_jasa_spk b ON b.sjsid = a.sjsid
+                INNER JOIN gl_currency c ON c.gcid = b.gcid
+                LEFT JOIN  approval_spk f ON (b.sjsid = f.sjsid)
+                LEFT JOIN person bb ON f.status_changed_by = bb.pid
+              WHERE b.sjsid=".$sjsid."
+                GROUP BY a.nama_item, a.qty, a.harga_satuan, a.harga_satuan_curr, a.discount_persen, a.discount_rp,
+a.discount_rp_curr, a.total, a.total_curr, b.date_po, b.date_spk, b.kode_supp,
+b.user_request, b.keterangan, b.subtotal, b.subtotal_curr, b.diskon_final, a.ppn, a.ppn_rp, b.grand_total, b.grand_total_curr, c.fmtcode, a.kode_satuan, b.gcid, b.curr_rate,
+a.tax_type, a.tax, a.tax_rp, a.tax_rp_curr, a.persen_tax23"; 
       $rs = $base->dbQuery($sql);
 
       if ($rs->EOF){
