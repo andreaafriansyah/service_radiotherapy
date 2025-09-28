@@ -3003,12 +3003,13 @@ class jadwal_dokter extends patient
 		$schedule_end = mktime($rs->fields['end_hour']+$hour_end, $rs->fields['end_minute']+$minute_end, 0, date('m'), date('d'), date('Y'));
 		$now = mktime(date('G'), date('i'), 0, date('m'), date('d'), date('Y'));
 
-		// Waktu 30 menit sebelum jadwal praktek dimulai
-		$walk_in_allowed_start = mktime($rs->fields['start_hour'], $rs->fields['start_minute']-30, 0, date('m'), date('d'), date('Y'));
+		// Blocking sebelum jadwal praktek dimulai
+		$minutes = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='blocking_estimation_walkin_bpjs'");
+		$walk_in_allowed_start = mktime($rs->fields['start_hour'], $rs->fields['start_minute']-$minutes, 0, date('m'), date('d'), date('Y'));
 
-		// Pengecekan khusus untuk walk-in (30 menit sebelum)
+		// Pengecekan khusus untuk walk-in
 		if ($now < $walk_in_allowed_start) {
-			return 'Untuk pasien walk-in BPJS dibuka 30 menit sebelum jam praktek. Silakan datang kembali pukul '.date('H:i', $walk_in_allowed_start);
+			return 'Untuk pasien walk-in BPJS dibuka '.$minutes. ' menit sebelum jam praktek. Silakan datang kembali pukul '.date('H:i', $walk_in_allowed_start);
 		}
 
 		// Pengecekan waktu reguler
