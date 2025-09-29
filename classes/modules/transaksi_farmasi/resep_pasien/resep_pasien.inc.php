@@ -107,7 +107,7 @@ class resep_pasien extends transaksi_farmasi
 
       $sql = "SELECT a.banyak,ltrim(get_satuan_custom(a.kode_brg)) AS allsatuan,a.*,b.*,d.name_short
                 ,c.doctor_id AS kode_dr,c.pid,c.is_inpatient, CASE WHEN c.pid=0 THEN lahir_bebas ELSE date_birth END AS date_birth
-                ,c.ifirm_id,c.current_bed_nr as hbid,d.did,e.resep  
+                ,c.ifirm_id,c.current_bed_nr as hbid,d.did,e.resep, c.current_dept_nr 
               FROM transaksi_d a
                 LEFT JOIN transaksi b ON (b.kode_trans=a.kode_trans)
                 JOIN regpatient c ON (b.noreg=c.regpid)
@@ -155,8 +155,12 @@ class resep_pasien extends transaksi_farmasi
         else
         {
           $vdept = $rs->fields['name_short'];
-          $asal = $base->getLang('Rawat Jalan');
-          $hcid = 0;
+	  $asal = $base->getLang('Rawat Jalan');
+	  if ($rs->fields['current_dept_nr'] == 18) {
+	     $hcid = 21;
+	  } else {	  
+	     $hcid = 0;
+	  }
         }
       
         if($rs->fields['ifirm_id'] != '')
@@ -518,7 +522,7 @@ class resep_pasien extends transaksi_farmasi
                           b.banyak end) as banyak
                       ,b.kode_satuan,b.signa,b.kode_trans_d,b.nama_barang
                       ,b.duration,b.status,a.nama_pasien
-                      ,c.ifirm_id,c.is_inpatient,c.current_bed_nr as hbid,a.kode_gk, a.resep_manual, c.regpid, b.satuan_dosis
+                      ,c.ifirm_id,c.is_inpatient,c.current_bed_nr as hbid,a.kode_gk, a.resep_manual, c.regpid, b.satuan_dosis, c.current_dept_nr
                     FROM transaksi_daily a
                       JOIN transaksi_daily_d b ON (a.kode_trans=b.kode_trans)
                       JOIN regpatient c ON (a.noreg_new=c.no_reg)
@@ -548,7 +552,7 @@ class resep_pasien extends transaksi_farmasi
                       ,b.banyak
                       ,b.kode_satuan,b.signa,b.kode_trans_d,b.nama_barang
                       ,b.duration,b.status,a.nama_pasien
-                      ,c.ifirm_id,c.is_inpatient,c.current_bed_nr as hbid,a.kode_gk, a.resep_manual, c.regpid, b.satuan_dosis
+                      ,c.ifirm_id,c.is_inpatient,c.current_bed_nr as hbid,a.kode_gk, a.resep_manual, c.regpid, b.satuan_dosis, c.current_dept_nr
                     FROM transaksi_daily a
                       JOIN transaksi_daily_d b ON (a.kode_trans=b.kode_trans)
                       JOIN regpatient c ON (a.noreg_new=c.no_reg)
@@ -562,7 +566,7 @@ class resep_pasien extends transaksi_farmasi
                       ,b.banyak
                       ,b.kode_satuan,b.signa,b.kode_trans_d,b.nama_barang
                       ,b.duration,a.nama_pasien
-                      ,c.ifirm_id,c.is_inpatient,c.current_bed_nr as hbid,a.kode_gk, c.regpid, b.satuan_dosis
+                      ,c.ifirm_id,c.is_inpatient,c.current_bed_nr as hbid,a.kode_gk, c.regpid, b.satuan_dosis, c.current_dept_nr
                     FROM transaksi a
                       JOIN transaksi_d b ON (a.kode_trans=b.kode_trans)
                       JOIN regpatient c ON (a.noreg=c.regpid)
@@ -633,7 +637,12 @@ class resep_pasien extends transaksi_farmasi
               }
               else
               {
-                $hcid = 0;
+		      // $hcid = 0;
+		      if ($rs->fields['current_dept_nr'] == 18) {
+			      $hcid = 21;
+		      } else {
+			      $hcid = 0;
+		      }
                 $asal = $base->getLang('Rawat Jalan');
                 $jp_tuslah = 1;
               }
