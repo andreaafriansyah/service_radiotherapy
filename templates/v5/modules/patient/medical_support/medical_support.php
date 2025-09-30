@@ -840,7 +840,7 @@
     function _LabData($base)
     {
       //validate_token();
-      # $base->db->debug = true;
+    //  if($this->S['userdata']->pid == 1) $base->db->debug = true;
       $pid = $this->get_var('pid');
       $regpid = $this->get_var('regpid');
       $regnum = $this->get_var('regnum');
@@ -1247,67 +1247,7 @@
 
     function _RadData($base)
     {
-      /*
-      //$base->db->debug = 1;
-      $pid = intval($this->get_var('pid'));
-      $regnum = $this->get_var('regnum', '1801210055');
-      $regnum = '1711020022';
-
-      $pid_folder = $this->resize_string_width($pid,$dstDigit=10,$replace="0");
-      $dir    = $base->kcfg['basedir'].'upload_img_rad/'.$pid_folder;      
-      if(is_dir($dir)) $files = scandir($dir,1);
-
-      $sql = "SELECT a.romid as id_order, a.tgl_order, 
-                    (SELECT y.name_real FROM radiologi_order x, person y WHERE x.create_id=y.pid AND x.romid=a.romid LIMIT 1) as usercreate, 
-                    (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat, b.pid, b.regpid, b.no_reg as regnum 
-              FROM radiologi_order_mst a
-                  INNER JOIN regpatient b ON b.regpid=a.regpid
-              WHERE b.no_reg='{$regnum}'
-              ORDER BY a.tgl_order DESC";
-      //echo "<pre>$sql</pre>";
-      $base->dbsetMode(ADODB_FETCH_ASSOC);
-      $rs = $base->db->Execute($sql);
-
-      //$res['ResultPatient'] = array();
-      while(!$rs->EOF) {
-        $sqd = "SELECT b.jenis_periksa, a.diagnosa, a.no_scan, a.roid
-                FROM radiologi_order a
-                    INNER JOIN radiologi_setup b ON b.rsid=a.rsid
-                WHERE a.romid='{$rs->fields['id_order']}'";
-        $base->dbsetMode(ADODB_FETCH_ASSOC);
-        $rd = $base->db->Execute($sqd);
-
-        $arrDetail = array();
-        while(!$rd->EOF) {
-
-          $rd->fields['norm_resize_string_width'] = $pid_folder;          
-
-          if($files && is_array($files) && count($files) > 0) foreach($files as $k => $namafile) {
-            $arrnamafile = explode('_', $namafile);            
-            if($arrnamafile[2]==$rd->fields['roid']) $arrfile .= $namafile."|";
-          }
-          $rd->fields['file'] = trim($arrfile,'|');
-          $rd->fields['file'] = '1708190211_8007_8644_0001.jpg';
-
-          $arrDetail[] = $rd->fields;
-
-          $rd->moveNext();
-        }
-
-        $rs->fields['RadResultDetail'] = $arrDetail;
-
-        $rs->fields['no_order'] = $rs->fields['type_rawat'].'-RAD#' . $this->get_admit_key($rs->fields['id_order']);
-        $rs->fields['order_date'] = date('F d, Y',strtotime($rs->fields['tgl_order']));
-        $res['RadResult'][] = $rs->fields;
-
-        $rs->moveNext();
-      }
-
-      header('Content-Type: application/json');
-      die(json_encode((object)$res));
-      */
-
-      //validate_token();
+            //validate_token();
       //$base->db->debug = 1; 
       $pid = $this->get_var('pid');
       $regpid = $this->get_var('regpid');
