@@ -274,9 +274,10 @@ class merge_rm extends rekam_medis
 		$pid_to = $this->get_var('vpid_to');
 		$merge_note = $this->get_var('merge_note');
 
-		$base->db->debug = false; # DEBUG
+		// $base->db->debug = false; # DEBUG
 
-		$cek_merge1 = $base->dbGetOne("SELECT merge_pid FROM person WHERE pid = ".$pid);
+		$rs_px = $base->dbQuery("SELECT merge_pid, primary_pid FROM person WHERE pid = ".$pid);
+		$cek_merge1 = $rs_px->fields['merge_pid'];
 		if ($cek_merge1){
 			die('<script language="javascript">
 				alert(\''.$base->getLang('Data Gagal tersimpan ! Karena nomor Rekam Medis yg asal telah di merge sebelumnya !').'\');
@@ -285,7 +286,8 @@ class merge_rm extends rekam_medis
 			</script>');
 		}
 
-		$cek_merge2 = $base->dbGetOne("SELECT merge_pid FROM person WHERE pid = ".$pid_to);
+		$rs_px2 = $base->dbQuery("SELECT merge_pid, primary_pid FROM person WHERE pid = ".$pid_to);
+		$cek_merge2 = $rs_px2->fields['merge_pid'];
 		if ($cek_merge2){
 			die('<script language="javascript">
 				alert(\''.$base->getLang('Data Gagal tersimpan ! Karena nomor Rekam Medis yg dituju telah di merge sebelumnya !').'\');
@@ -302,13 +304,36 @@ class merge_rm extends rekam_medis
 				window.close();
 			</script>');
 		}
+
+		$use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
+
+		$primary_pid_to = $rs_px2->fields['primary_pid'];
 		
+		$sqladd = '';
+		if($primary_pid_to){
+			if($use_konsol == 't'){
+				LoadClass('modules.konsolidasi');
+				$console = new konsolidasi($base);
+				$merge_console_patient = $console->sub_mergeRM($base,$rs_px->fields['primary_pid'],$primary_pid_to);
+				$returnConsole = json_decode($merge_console_patient, true);
+			
+				if($returnConsole['metadata']['code'] != 200) {
+					die('<script language="javascript">
+						alert("Data Gagal Terkirim Ke Pusat!!");
+						window.location.replace(\'?mod=merge_rm&cmd=mergeFormConfirm&'.MYSID.'\');
+					</script>');
+				}
+			}
+
+			$sqladd = ',primary_pid = '. $primary_pid_to;
+		}
+
 		$base->kcfg['soft_error'] = true;
 		$base->db->beginTrans();
 		$sqlu = "UPDATE regpatient SET pid=".$pid_to." WHERE pid=$pid";
 		$ok = $base->dbQuery($sqlu);
 		
-		$sqlu = "UPDATE person SET merge_pid=$pid_to, merge_by=".$_SESSION['userdata']->pid.", merge_note='".$merge_note."', modify_time=now() WHERE pid=$pid";
+		$sqlu = "UPDATE person SET $sqladd merge_pid=$pid_to, merge_by=".$_SESSION['userdata']->pid.", merge_note='".$merge_note."', modify_time=now() WHERE pid=$pid";
 		if($ok) $ok = $base->dbQuery($sqlu);
 		
 		$sqlu = "UPDATE perjanjian SET pid=".$pid_to." WHERE pid=$pid";
