@@ -238,23 +238,23 @@ $("#pid").keyup(function(){
 		alert(data.message);
 			document.getElementById('disp_ubahData').style.display = 'none';
 		} else {
-			if(data.primary_pid){
-				alert('RM ini sudah terhubung dengna Pusat , silahkan nonaktifkan RM yang belum terhubung ke Pusat.')
-				document.getElementById('pid').value = '';
-				document.getElementById('vpid').value = '';
-				document.getElementById('vregpid').value = '';
-				document.getElementById('divNama').innerHTML = '<i class="text-danger">N/A</i>';
-				document.getElementById('divSex').innerHTML = '<i class="text-danger">N/A</i>';
-				document.getElementById('divAlm').innerHTML = '<i class="text-danger">N/A</i>';
-				document.getElementById('divTelp').innerHTML = '<i class="text-danger">N/A</i>';
-				document.getElementById('divKTP').innerHTML = '<i class="text-danger">N/A</i>';
-				document.getElementById('divLahir').innerHTML = '<i class="text-danger">N/A</i>';
-				document.getElementById('divStatus').innerHTML = '<i class="text-danger">N/A</i>';
-				document.getElementById('divAgama').innerHTML = '<i class="text-danger">N/A</i>';
-				document.getElementById('divEmail').innerHTML = '<i class="text-danger">N/A</i>';
-				document.getElementById('disp_ubahData').style.display = 'none';
-				return false;
-			}
+			// if(data.primary_pid){
+			// 	alert('RM ini sudah terhubung dengna Pusat , silahkan nonaktifkan RM yang belum terhubung ke Pusat.')
+			// 	document.getElementById('pid').value = '';
+			// 	document.getElementById('vpid').value = '';
+			// 	document.getElementById('vregpid').value = '';
+			// 	document.getElementById('divNama').innerHTML = '<i class="text-danger">N/A</i>';
+			// 	document.getElementById('divSex').innerHTML = '<i class="text-danger">N/A</i>';
+			// 	document.getElementById('divAlm').innerHTML = '<i class="text-danger">N/A</i>';
+			// 	document.getElementById('divTelp').innerHTML = '<i class="text-danger">N/A</i>';
+			// 	document.getElementById('divKTP').innerHTML = '<i class="text-danger">N/A</i>';
+			// 	document.getElementById('divLahir').innerHTML = '<i class="text-danger">N/A</i>';
+			// 	document.getElementById('divStatus').innerHTML = '<i class="text-danger">N/A</i>';
+			// 	document.getElementById('divAgama').innerHTML = '<i class="text-danger">N/A</i>';
+			// 	document.getElementById('divEmail').innerHTML = '<i class="text-danger">N/A</i>';
+			// 	document.getElementById('disp_ubahData').style.display = 'none';
+			// 	return false;
+			// }
 			document.getElementById('pid').value = data.no_rm;
 			document.getElementById('vpid').value = data.pid;
 			document.getElementById('vregpid').value = data.regpid;

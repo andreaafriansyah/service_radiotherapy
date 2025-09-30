@@ -1793,6 +1793,49 @@ class konsolidasi extends Modules
         }
     }
 
+    function sub_mergeRM($base, $primary_pid, $primary_pid_to){
+        $token = $this->getToken($base);
+
+        $url = $this->base_url.'/api/pasien/merge-rm';
+
+        $arrheader =  array(
+            'x-token: '.$token,
+            'Accept: application/json',
+            'Content-Type: application/json',
+        );
+
+        $payload = json_encode([
+            'pid'    => $primary_pid,
+            'to_pid' => $primary_pid_to,
+        ]);
+
+        $options = [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($payload),
+        ];
+
+        $response_data = $this->sendRequest($url, $arrheader, $options);
+
+        $this->logData($base,$url,[],$response_data);
+
+        $record = $response_data['response']['data'][0];
+
+        if($ok){
+            $stat = 'ok';
+            $msg = 'success';
+        }else{
+            $stat = 'error';
+            $msg = 'failed';
+        }
+
+        $ret = array(
+            'status' => $stat,
+            'msg'    => $msg,
+        );
+        echo json_encode($ret);
+        exit;
+    }
+
     function sub_updateDataRekamMedisPusat($base){
         $pid = @intval($this->get_var("pid",0,'int'));
         if($pid > 0){
