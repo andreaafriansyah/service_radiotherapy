@@ -864,7 +864,7 @@
       if($param=='regpid' || $param=='reload') $addsql = " AND b.regpid=?";
       elseif($param=='all') $addsql = " AND b.pid=?";
 
-      $sql = "SELECT a.locid, a.order_date, a.sampling_date, (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat,
+      $sql = "SELECT a.locid, a.order_date, a.tgl_konfirm, (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat,
                     get_doctor_name(a.tester_id) as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
                     b.pid, b.regpid, b.no_reg as regnum, a.is_valid  ,a.is_finished,f.name_real as confirm_by,e.confirm_date
                     , json_agg(json_build_object('signer_id', y.pid, 'signer_name_real', z.name_real, 'sign_url', y.sign_url)) AS data_signer
@@ -904,9 +904,9 @@
       $no = 1;
       loadClass('modules.e_sign');
       $e_s = new e_sign($base, '_dummy');
-      while( !$rs->EOF )
+      $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+	  while( !$rs->EOF )
       {
-        $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
         if($sysmex_mode == 't')
         {
           $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
@@ -986,7 +986,7 @@
           $rs->fields['locid'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Lab|'.$status_valid.'|'.$finish.'|file|sysmex/pdf',
           strtotime($rs->fields['order_date']),
           date('d F Y H:i',strtotime($rs->fields['order_date'])),
-          ($rs->fields['sampling_date'])?date('d F Y H:i',strtotime($rs->fields['sampling_date'])):'',
+          ($rs->fields['tgl_konfirm'])?date('d F Y H:i',strtotime($rs->fields['tgl_konfirm'])):'',
           $rs->fields['regnum'],
           $no_order,
           $rs->fields['nama_dokter'],
@@ -1092,9 +1092,9 @@
 
       $data = array();
       $no = 1;
-      while( !$rs->EOF )
+      $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
+	  while( !$rs->EOF )
       {
-        $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
         if($sysmex_mode == 't')
         {
           $pdf_href = $this->_get_sysmex_file($pid, $rs->fields['locid']);
@@ -3117,3 +3117,4 @@ while(!$rs->EOF)
   }
 
   auto_exec(__FILE__);
+
