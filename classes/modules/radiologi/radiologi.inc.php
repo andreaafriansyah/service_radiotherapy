@@ -8689,6 +8689,23 @@ class radiologi extends modules
 	# s : myTask : konfirmasi kedatangan penunjang
 	if ( $action == 'konfirm_datang' )
 	{
+
+		if($rsh->fields['ifirm_id'] != ''){
+			if($rsh->fields['is_valid'] == 'f'){
+				die('3');	
+			}
+		}else{
+			$konfirm_bill = $base->dbGetOne("SELECT COUNT(c.bpid) FROM radiologi_order_mst a
+										INNER JOIN radiologi_order b ON a.romid = b.romid
+										INNER JOIN bill_patient_row c ON c.bill_id = a.roid
+										INNER JOIN bill_patient d ON c.bpid = d.bpid
+										INNER JOIN bill_patient_payment e ON e.bpid = d.bpid
+										WHERE a.romid =" . $romid);
+			if($konfirm_bill == 0){
+				die('4');
+			}
+		}
+
 		$q = "UPDATE radiologi_order_mst SET tgl_konfirm = NOW(), konfirm_id = ".$_SESSION['userdata']->pid." WHERE romid = $romid";
 		$ok = $base->dbQuery($q);
 		if ( $ok ) die('1');
