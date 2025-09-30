@@ -1319,7 +1319,9 @@ class fixed_asset extends modules
       $tpl->defineDynamicBlock('showhide');
       $tpl->Assign('showhide','');
       $tpl->defineDynamicBlock('approval');
-      $tpl->Assign('approval','');        
+      $tpl->Assign('approval',''); 
+      $tpl->defineDynamicBlock('approval2');
+      $tpl->Assign('approval2','');
     }
     else if ($gfastatus==3)
     {   
@@ -1328,6 +1330,8 @@ class fixed_asset extends modules
       $tpl->Assign('showhide','');
       $tpl->defineDynamicBlock('showhide_save');
       $tpl->Assign('showhide_save','');
+      $tpl->defineDynamicBlock('approval2');
+      $tpl->Assign('approval2','');
     }
     else if ($gfastatus==4)
     {
@@ -1336,6 +1340,8 @@ class fixed_asset extends modules
       $tpl->Assign('showhide_save','');
       $tpl->defineDynamicBlock('approval');
       $tpl->Assign('approval','');
+      $tpl->defineDynamicBlock('approval2');
+      $tpl->Assign('approval2','');
     }
     else if ($gfastatus==5)
     {
@@ -1870,7 +1876,7 @@ class fixed_asset extends modules
   function sub_list_fa ($base)/*{{{*/
   {
 	  //start dikdik edit by zuly
-	// if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	if($this->S['userdata']->pid == 1) $base->db->debug = true;
 	  $dp = new dateparse;
       $is_excel		 = $this->get_var('is_excel','f');
       if ($is_excel == 't') 
@@ -1954,6 +1960,9 @@ class fixed_asset extends modules
       $addSql .= "AND lower(split_part(a.location, '-', 3)) ='".$lokasi."'";
     }
 
+    $harcode_data_wo = $base->dbGetOne("SELECT data FROM configs_rs a WHERE a.confname = 'last_data_wo'");
+
+
     $sql    = "SELECT a.location,b.fatname,--format_facode(c.kode_perusahaan,a.fatid,split_part(a.location,'-',1),split_part(a.location,'-',2),TO_CHAR(startdate,'MM'),TO_CHAR(startdate,'YYYY')) as facode
                  a.gfacode_seq as facode
                  ,gfaname,age_month/12 AS myage,
@@ -1966,8 +1975,13 @@ class fixed_asset extends modules
                  gfastatus,
                  '?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='||gfastatus||'&gfaid='||gfaid||'&TMV3=$sid') as stat , has_revaluate
                  , a.kode_spbgb
-								 , d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode||'-'||g.dccname AS dccname
-                 ,COALESCE(h.jml_status1, 0) AS jml_approvall_write_off_1,
+		,d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode||'-'||g.dccname AS dccname,
+		CASE 
+    		  WHEN a.gfastatus = 5 
+     		  AND DATE(a.startdate) < DATE('$harcode_data_wo') 
+    		  THEN 1
+    		ELSE COALESCE(h.jml_status1, 0)
+  		END AS jml_approvall_write_off_1,
                   COALESCE(h.jml_status2, 0) AS jml_approvall_write_off_2,
                   gfastatus
             FROM gl_fixed_asset a
