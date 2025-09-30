@@ -1811,12 +1811,12 @@ class konsolidasi extends Modules
 
         $options = [
             CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($payload),
+            CURLOPT_POSTFIELDS => $payload,
         ];
 
         $response_data = $this->sendRequest($url, $arrheader, $options);
 
-        $this->logData($base,$url,[],$response_data);
+        $this->logData($base,$url,$options,$response_data);
 
         $record = $response_data['response']['data'][0];
 
