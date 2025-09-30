@@ -1344,6 +1344,85 @@ class fixed_asset extends modules
       $tpl->Assign('showhide_save','');
       $tpl->defineDynamicBlock('approval');
       $tpl->Assign('approval','');
+
+
+      
+      $sql_cek_gl_trans = "
+            SELECT gltid, is_posted, TO_CHAR(trans_date, 'DD-Mon-YYYY') as trans_date  
+            FROM gl_trans
+            WHERE reff_id = '{$gfaid}' AND gttid = 36
+        ";
+
+        $rs2 = $base->dbquery($sql_cek_gl_trans);
+
+        if (!$rs2->EOF) {
+          
+            if(!$this->show_hide_approve_btn($base)){
+             
+                $tpl->defineDynamicBlock('approval2');
+                $tpl->Assign('approval2','');
+            }
+            $ref_id = $rs2->fields['gltid'];
+            $tpl->defineDynamicBlock("row_gltid");
+            $tpl->Assign('row_gltid',$rs2->fields['gltid']);
+        
+            if($rs2->fields['is_posted'] == 't'){
+              $tpl->defineDynamicBlock('approval2');
+              $tpl->Assign('approval2','');
+              // approval log write off approve
+              $tpl->defineDynamicBlock('log_write_off');
+              $sql_log_write  = "
+                  SELECT TO_CHAR(al.aldate, 'DD-Mon-YYYY') AS aldate,
+                  al.alnote, al.alstatus, p.name_real
+                  FROM approval_log al, person p
+                  WHERE al.alby=p.pid AND al.altype=31 AND ref_id={$gfaid} ";
+              $rs_log_write   = $base->dbQuery($sql_log_write);
+              if ($rs_log_write->EOF) $tpl->assign('log_write_off', '');
+              while(!$rs_log_write->EOF)
+              {
+                $tpl->assignDynamic('log_write_off', array(
+                 'TGL_DOKUMEN_NEW' =>  $rs2->fields['trans_date'],
+                'log_date'  => $rs_log_write->fields['aldate'],
+                'log_note'  => $rs_log_write->fields['alnote'],
+                'log_by'    => $rs_log_write->fields['name_real'],
+                'log_app'   => $rs_log_write->fields['alstatus']==1 ? 'Approved' : 'Rejected'
+                ));
+
+               
+                $tpl->parseConcatDynamic('log_write_off');
+                $rs_log_write->moveNext();
+              }
+            }
+
+        }else{
+              $tpl->defineDynamicBlock('approval2');
+              $tpl->Assign('approval2','');
+              // approval log write off approve
+              $tpl->defineDynamicBlock('log_write_off');
+              $sql_log_write  = "
+                  SELECT TO_CHAR(al.aldate, 'DD-Mon-YYYY') AS aldate,
+                  al.alnote, al.alstatus, p.name_real
+                  FROM approval_log al, person p
+                  WHERE al.alby=p.pid AND al.altype=31 AND ref_id={$gfaid} ";
+              $rs_log_write   = $base->dbQuery($sql_log_write);
+              if ($rs_log_write->EOF) $tpl->assign('log_write_off', '');
+              while(!$rs_log_write->EOF)
+              {
+                $tpl->assignDynamic('log_write_off', array(
+                 'TGL_DOKUMEN_NEW' =>  $rs2->fields['trans_date'],
+                'log_date'  => $rs_log_write->fields['aldate'],
+                'log_note'  => $rs_log_write->fields['alnote'],
+                'log_by'    => $rs_log_write->fields['name_real'],
+                'log_app'   => $rs_log_write->fields['alstatus']==1 ? 'Approved' : 'Rejected'
+                ));
+
+               
+                $tpl->parseConcatDynamic('log_write_off');
+                $rs_log_write->moveNext();
+              }
+            $tpl->defineDynamicBlock('approval2');
+            $tpl->Assign('approval2','');
+        }
     }
    
     /*$sql = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
@@ -1432,6 +1511,7 @@ class fixed_asset extends modules
     $tpl->Assign(array(
       'TITLE' => strtoupper($base->getLang('Pendaftaran Aktiva Tetap (Manual)')), // add Andri Faj
       'TITLE_2' => $base->getLang('Rekam Jejak Persetujuan'),
+      'TITLE_3' => $base->getLang('Rekam Jejak Persetujuan Write OFF'),
       'VCOMBO_GEDUNG'=> $combo_gedung,
       'VCOMBO_LOKASI'=> $combo_lokasi,
       'VCB_KATEGORI_ASSET'=> $combo_tipe_fixed_asset,
@@ -1790,7 +1870,7 @@ class fixed_asset extends modules
   function sub_list_fa ($base)/*{{{*/
   {
 	  //start dikdik edit by zuly
-//	if($this->S['userdata']->pid == 1) $base->db->debug = true;
+	// if($this->S['userdata']->pid == 1) $base->db->debug = true;
 	  $dp = new dateparse;
       $is_excel		 = $this->get_var('is_excel','f');
       if ($is_excel == 't') 
@@ -1887,6 +1967,9 @@ class fixed_asset extends modules
                  '?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='||gfastatus||'&gfaid='||gfaid||'&TMV3=$sid') as stat , has_revaluate
                  , a.kode_spbgb
 								 , d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode||'-'||g.dccname AS dccname
+                 ,COALESCE(h.jml_status1, 0) AS jml_approvall_write_off_1,
+                  COALESCE(h.jml_status2, 0) AS jml_approvall_write_off_2,
+                  gfastatus
             FROM gl_fixed_asset a
             INNER JOIN fixed_asset_type b ON a.fatid = b.fatid
             LEFT JOIN mst_perusahaan_fixed_asset c ON a.kode_supp_asset::text = c.mpfaid::text
@@ -1894,6 +1977,14 @@ class fixed_asset extends modules
 						LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
 						LEFT JOIN lokasi_fixed_asset f ON (f.id_lokasi = split_part(location, '-', 3))
 						LEFT JOIN dept_cost_center g ON (g.dccid = a.dccid)
+            LEFT JOIN (
+                SELECT al.ref_id as gfaid2,     
+                SUM(CASE WHEN al.alstatus = 1 THEN 1 ELSE 0 END) AS jml_status1,
+                SUM(CASE WHEN al.alstatus = 2 THEN 1 ELSE 0 END) AS jml_status2
+                FROM approval_log al 
+                WHERE al.altype = 31 
+                GROUP BY al.ref_id
+            ) h ON a.gfaid = h.gfaid2
             WHERE
                  a.fatid=b.fatid
               $addperioda 
@@ -1911,6 +2002,10 @@ class fixed_asset extends modules
           SELECT 'To Be Approved', 3
           UNION ALL 
           SELECT 'Approved', 4
+          UNION ALL
+          SELECT 'Write Off - Approve', 5
+          UNION ALL
+          SELECT 'Write Off - Not Approve', 6         
     ";
     $rs_status = $base->dbQuery($sql_status);
     $drop_status = $rs_status->getMenu2('status',$status, true, false, 0,' class="textbox" id="status"');
@@ -1961,6 +2056,33 @@ class fixed_asset extends modules
     
        while (!$rs->EOF)
       {
+        $desc = $rs->fields['gfadesc'];
+  
+        if($rs->fields['gfastatus'] == 5){
+          if($rs->fields['jml_approvall_write_off_1'] > 0){
+            $btn = $rs->fields['stat'];
+            $btn .= '<br><img border="0" src="images/mark4.gif" title="Done Approve Write Off">';
+          }else if($rs->fields['jml_approvall_write_off_1'] == 0  && $rs->fields['jml_approvall_write_off_2'] == 0){
+            $btn = $rs->fields['stat'];
+            $btn .= '<br><img border="0" src="images/mark2.gif" title="Waiting Approve Write Off">';
+          }else if($rs->fields['jml_approvall_write_off_2'] > 0){
+           
+            $btn .= '<a href="?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='.$rs->fields['gfastatus'].'&gfaid='.$rs->fields['gfaid'].'"><img border="0" src="images/mark4.gif" title="Approved"></a>';
+
+              // cari posisi ( dan )
+              $start = strpos($desc, '(');
+              $end = strrpos($desc, ')');
+
+              if ($start !== false && $end !== false && $end > $start) {
+                  $desc = substr_replace($desc, '', $start, $end - $start + 1);
+              }
+
+              $desc = preg_replace('/\s+/', ' ', trim($desc));
+          }
+        }else {
+          $btn = $rs->fields['stat'];
+        }
+
         $tpl->assignDynamic('row',array(
             'VNO'               => ++$no,
             'VGFAID'     => $rs->fields['gfaid'],
@@ -1971,8 +2093,8 @@ class fixed_asset extends modules
             'VTAKSIR'             => $rs->fields['myage'],
             'VNILAIAWAL'          => ($is_excel == 't') ? round($rs->fields['orig_value']) :  $this->format_money($base,$rs->fields['orig_value']),
             'VEFEKTIF'            => $dp->iddate2isodate($rs->fields['startdate']),
-            'VDESK'               => $rs->fields['gfadesc'],
-            'VSTAT'               => $rs->fields['stat'],
+            'VDESK'               => $desc,
+            'VSTAT'               => $btn,
       	    'VLOKASI'             => $rs->fields['nama_lokasi'],
             'VGEDUNG'             => $rs->fields['nama_gedung'],
             'VLANTAI'             => $rs->fields['nama_lantai'],
@@ -2563,17 +2685,28 @@ class fixed_asset extends modules
     $total_depr = floatval($base->dbGetOne($sqlc));
     $sisa_nilai = $rs->fields['original_amount'] - $total_depr;
 
-
+   // config coa
+    $sql = "SELECT data FROM configs_rs WHERE confname = 'setting_coaid_write_off'";
+    $rs4 = $base->dbGetOne($sql);
+    $coaid_array = explode(',', $rs4);
+    $coaid_array = array_filter($coaid_array); // buang elemen kosong
+    $coaid_list = implode(',', $coaid_array);
+    
     $sql = "SELECT a.coacode||' '||a.coaname,a.coaid 
       FROM gl_coa a WHERE ((a.allow_post='t' AND a.coatid>4
       AND a.is_valid='t' ) or (a.coaid=4592)) ORDER BY a.coacode";
     $rs2 = $base->dbquery($sql);
 
-    $sql = "SELECT DISTINCT ON (a.coacode) a.coacode||' '||a.coaname,a.coaid 
-      FROM gl_coa a, company0 b WHERE ((a.allow_post='t' AND a.coatid=1
-      AND a.is_valid='t' AND a.coaid=b.reffid 
-      AND (b.is_bank='t' OR b.is_kas='t')) or (a.coaid=4592))
-      ORDER BY a.coacode";
+    // config coa
+    $sql = "SELECT data FROM configs_rs WHERE confname = 'setting_coaid_write_off'";
+    $rs4 = $base->dbGetOne($sql);
+    $coaid_array = explode(',', $rs4);
+    $coaid_array = array_filter($coaid_array); // buang elemen kosong
+    $coaid_list = implode(',', $coaid_array);
+
+    $sql = "SELECT a.coacode||' '||a.coaname,a.coaid 
+      FROM gl_coa a WHERE ((a.allow_post='t' AND a.coatid>4
+      AND a.is_valid='t' ) AND a.coaid IN ('$coaid_list')) ORDER BY a.coacode";
     $rs3 = $base->dbquery($sql);
 
 
@@ -2588,6 +2721,7 @@ class fixed_asset extends modules
       "SISA"  => $this->format_money($base,$sisa_nilai),
       "REALSISA"  => $sisa_nilai,
       "SID" => MYSID,
+      "TRANS_DATE" => date('d-m-Y')
     ));
 
     $this->tpl = $tpl;
@@ -2599,6 +2733,8 @@ class fixed_asset extends modules
 
     $sql = array();
     $gfaid = intval($this->get_var('gfaid'));
+    $val['trans_date'] = $this->get_var('trans_date',date('d-m-Y'));
+    $trans_date = dateparse::iddate2isodate($val['trans_date']);
 
     $sqli = "SELECT a.*, gfacode_seq AS facode
               -- format_facode(gfaid, a.fatid, a.original_startdate) AS facode
@@ -2645,10 +2781,11 @@ class fixed_asset extends modules
       $tipe =$this->get_var('tipe');
       $nilai_jual = $this->get_var('nilai_jual',0);
       $scoaid = $this->get_var('scoaid');
+      $separator_nj = number_format($nilai_jual, 0, '.', ',');
       if ($tipe == 'jual')
       {
         $gain_loss = $nilai_jual - $sisa_nilai;
-        $txtadd = "(Dijual senilai $nilai_jual)";
+        $txtadd = "(Dijual senilai $separator_nj)";
       }
       else
       {
@@ -2666,16 +2803,36 @@ class fixed_asset extends modules
       }
 
       $oleh = $base->dbGetOne("SELECT name_real FROM person WHERE pid={$_SESSION['userdata']->pid}");
+      
+      // query get pengecekkan 
+      $sql_cek = "
+        SELECT a.start_open, a.end_open 
+        FROM gl_coagroup a
+        JOIN gl_coa b ON a.coagid = b.coagid
+        WHERE b.coaid = {$rs->fields['coaid']}
+      ";
+      $rs_cek = $base->dbQuery($sql_cek);
+      if (!$rs_cek->EOF) {
+          $trans_date2 = date('Y-m-d', strtotime($trans_date));
+          $start = date('Y-m-d', strtotime($rs_cek->fields['start_open']));
+          $end = date('Y-m-d', strtotime($rs_cek->fields['end_open']));
+
+          if ($trans_date2 < $start || $trans_date2 > $end) {
+              echo "<script>alert('Tanggal dokumen di luar range periode COA!'); history.back();</script>";
+              return;
+          }
+      }
+
 
       //update gl_fixed_asset
-      $sql[] = "UPDATE gl_fixed_asset SET gfastatus=5, gfadesc = '(WRITE OFF TGL. '||date(NOW())||' $txtadd oleh $oleh : {$this->P['wnote']} ) '||COALESCE(gfadesc,''), coaid_cashbank={$this->P['wcoaid']}, date_of_wr='".date('d-m-Y')."' 
+      $sql[] = "UPDATE gl_fixed_asset SET gfastatus=5, gfadesc = '(WRITE OFF TGL. '||'{$trans_date}'||' $txtadd oleh $oleh : {$this->P['wnote']} ) '||COALESCE(gfadesc,''), coaid_cashbank={$this->P['wcoaid']}, date_of_wr='".date('d-m-Y')."' 
         WHERE gfaid=$gfaid";
 
       //update gl_trans
       $desc = "F/A Write Off ($tipe) Name:{$rs->fields['gfaname']} Code:{$rs->fields['facode']}";
       $sql[] = "insert into gl_trans (gttid,description,trans_date,reff_id,create_id,modify_id) 
         VALUES
-        (36,'$desc',NOW(),$gfaid,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
+        (36,'$desc','$trans_date',$gfaid,".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.")";
 
       //credit asset, selalu full sesuai nilai awal
       $sql[] = "INSERT INTO 
@@ -2708,16 +2865,6 @@ class fixed_asset extends modules
 
       }
 
-
-      $sqqq     = "select a.setup_value from global_setup a
-        where a.setup_group='accounting' and a.setup_name='auto_posting'";
-      $autopost = ($base->dbGetOne($sqqq))=='t'?true:false;
-      if ($autopost)
-      {
-        $sqqq   = "update gl_trans set is_posted=true where gltid=CURRVAL('gl_trans_gltid_seq')";
-        $sql[] = $sqqq;
-      }
-
     }
 
     //echo "<pre>";print_r($sql);exit;
@@ -2734,6 +2881,48 @@ class fixed_asset extends modules
 
     $this->tpl = $tpl;
 
+  }/*}}}*/
+
+  function sub_approval_fa_posting_write_off ($base)/*{{{*/
+  {
+    $base->db->debug = true;
+    $gfaid= $this->get_var('gfaid',0);
+  
+    $alstatus = $this->get_var('alstatus');
+    $alnote = $this->get_var('alnote');
+    $create_id = $_SESSION['userdata']->pid;
+    $gltid = $this->get_var('gltid');
+
+    if ($gfaid == '' || $alstatus == '')
+    {
+     htmldie('INPUT ERROR: No ID.s'.$gfaid.' a'.$alstatus);
+    }
+    $sql=array();
+  
+
+    //insert ke log
+    $sql[0] = "INSERT INTO approval_log (altype,ref_id,alstatus,alnote,alby)
+      VALUES (31,{$gfaid},{$alstatus},'{$alnote}',".$_SESSION['userdata']->pid.");";
+
+     if($alstatus == 2){
+      $sql[] = "INSERT INTO gl_trans_backup SELECT * FROM gl_trans WHERE reff_id=$gfaid";
+      $get_detail = $base->dbGetOne("SELECT gltid FROM gl_trans WHERE reff_id = $gfaid AND gttid = 36");
+      $sql[] = "INSERT INTO gl_transdetail_backup SELECT * FROM gl_transdetail WHERE gltid=$get_detail";
+      //delete
+      $sql[] = "DELETE FROM gl_transdetail WHERE gltid=$get_detail";
+      $sql[] = "DELETE FROM gl_trans WHERE gltid=$get_detail";
+     }else{
+       $sql[] = "UPDATE gl_trans SET is_posted = 't' WHERE reff_id=$gfaid";
+      // $sql[] = "UPDATE gl_transdetail SET is_posted = 't' WHERE reff_id=$gltid";
+     }
+  
+    //NEW CODE!!!
+    $errmsg = $base->array_trans_execute($sql);
+    if ($errmsg != '')
+      $this->tpl = $base->getMessagePage('Error DB:'.$errmsg.'<br>'.$base->kcfg['backh']);
+    else
+      // exit;
+      $this->tpl = $base->getMessagePage('Update OK. Please wait ...<script language="javascript">location.replace(\'?mod=fixed_asset&cmd=list_fa&__submenu=3&'.MYSID.'\');</script>\')');  
   }/*}}}*/
 
   function sub_revaluate ($base)/*{{{*/
