@@ -4762,6 +4762,24 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 	}
 	//E: image_bodymap_soap
 
+	function show_hide_approve_btn($base) {
+		// Ambil data dari configs_rs
+		$akses_dicari_raw = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'access_btn_approve'");
+
+		// Convert "1,2,3" jadi array ['1','2','3']
+		$akses_dicari = array_map('trim', explode(',', $akses_dicari_raw));
+
+		// get pid dari session user
+		$pid = $this->S['userdata']->pid;
+
+		// Cek apakah pid valid dan termasuk dalam daftar akses
+		if (!empty($pid) && in_array($pid, $akses_dicari)) {
+			return true;
+		} else {
+			return false;
+		}
+	}
+
 	//B: use_db_mirror
 	function _check_use_db_mirror(&$base) /*{{{*/
 	{

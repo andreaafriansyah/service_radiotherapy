@@ -144,6 +144,38 @@ function approve(f, app)
 	}
 }
 
+function approve2(f, app)
+{
+
+    var note_confirm = '';
+    if(app){
+        note_confirm = 'Apakah anda yakin ingin Approve Write Off ?';
+    }else{
+        note_confirm = 'Apakah anda yakin ingin Reject Write Off ?';
+    }
+
+    var stat = 0;
+    var alnote = document.getElementsByName('alnote')[0].value.trim();
+    if (alnote === '') {
+        alert('Approval Notes wajib diisi!');
+        document.getElementsByName('alnote')[0].focus();
+        return false;
+    }
+        if (!checkBlank(f.alnote)) return false;
+        if (confirm(note_confirm))
+        {
+                f.original_amount.value = restoreMoneyValue(f.original_amount);
+                f.minimum_value.value = restoreMoneyValue(f.minimum_value);
+
+        //alert(f.minimum_value.value);
+                document.getElementById('alstatus').value = app ? 1 : 2;
+        var gltid = document.getElementById('row_gltid').value;
+        stat = app ? 1:2;
+                f.action = "?mod={MOD}&cmd=approval_fa_posting_write_off&__submenu=3&alstatus="+stat+"&gltid="+gltid+"&{SID}";
+                f.submit();
+        }
+}
+
 function generate_code(){
 
     if(document.getElementById('startdate').value=='')
@@ -522,12 +554,27 @@ form fieldset div span{
         <input class="btn btn-default" type=button value="Approve" onClick="return approve(frm, true)">
         <input class="btn btn-default" type=button name=reject value="Reject" onClick="return approve(frm, false)">
     </footer>
-    <!-- END DYNAMIC BLOCK: approval -->           
+    <!-- END DYNAMIC BLOCK: approval -->
+     
+    
+    <!-- BEGIN DYNAMIC BLOCK: approval2 -->
+    <input type="hidden" name="alstatus" id="alstatus">
+    <input type="hidden" name="row_gltid" id="row_gltid" value="{row_gltid}">
+        <table width="100%" >
+        <tr> 
+            <td align="center" width="13%" class="label">Approval Notes Posting Write Off</td>
+            <td><textarea name="alnote" style="width:98%" rows="3"></textarea></td>
+        </tr>
+    </table>
+    <footer>
+        <input class="btn btn-update" type=button value="Reject" onClick="return approve2(frm, false)">
+        <input class="btn btn-success" type=button value="Approve" onClick="return approve2(frm, true)">   
+    </footer>
+    <!-- END DYNAMIC BLOCK: approval2 -->   
 
    
 </form>
-
-    <table width="100%" class="typ1 strp noborder">
+        <table width="100%" class="typ1 strp noborder">
         <div class="header">{TITLE_2}</div>
         <thead> 
             <tr>
@@ -546,6 +593,30 @@ form fieldset div span{
                 <td align="center">{log_app}</td>
             </tr>
             <!-- END DYNAMIC BLOCK: log -->
+        </tbody>
+    </table>
+
+        <table width="100%" class="typ1 strp noborder">
+        <div class="header">{TITLE_3}</div>
+        <thead> 
+            <tr>
+                <th width="10%">Tgl Dokumen</th>
+                <th width="10%">Date</th>
+                <th>Catatan</th>
+                <th width="25%">Approved By</th>
+                <th width="10%">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: log_write_off -->
+            <tr> 
+                <td>{TGL_DOKUMEN_NEW}</td>
+                <td align="center">{log_date}</td>
+                <td align="left">{log_note}</td>
+                <td align="left">{log_by}</td>
+                <td align="center">{log_app}</td>
+            </tr>
+            <!-- END DYNAMIC BLOCK: log_write_off -->
         </tbody>
     </table>
 
