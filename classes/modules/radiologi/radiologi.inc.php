@@ -8700,7 +8700,7 @@ class radiologi extends modules
 		}else{
 			$konfirm_bill = $base->dbGetOne("SELECT COUNT(c.bpid) FROM radiologi_order_mst a
 										INNER JOIN radiologi_order b ON a.romid = b.romid
-										INNER JOIN bill_patient_row c ON c.bill_id = a.roid
+										INNER JOIN bill_patient_row c ON c.bill_id = a.romid
 										INNER JOIN bill_patient d ON c.bpid = d.bpid
 										INNER JOIN bill_patient_payment e ON e.bpid = d.bpid
 										WHERE a.romid =" . $romid);
