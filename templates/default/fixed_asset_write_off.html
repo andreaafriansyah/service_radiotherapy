@@ -59,12 +59,21 @@
                 </div>
             </fieldset>
             <fieldset class="fixed">&nbsp;</fieldset>
+                        			<fieldset class="sxt">
+				<div>
+					<label class="float-fix">Tgl. Dokumen</label>
+					<input class="float" style="width: 70%; text-align: center;" type="text" name="trans_date" value="{TRANS_DATE}">
+					<span class="float fas fa-calendar-alt append" onClick="return showCalendar('trans_date', 'dd-mm-y')"></span>
+				</div>
+			</fieldset>
+            <fieldset class="fixed">&nbsp;</fieldset>
             <fieldset class="hlf">
                 <div>
                     <label>Write Off To C.O.A</label>
                     {WCOA}
                 </div>
             </fieldset>
+            
             <fieldset class="hlf">
                 <div>
                     <label>Note</label>
@@ -73,7 +82,22 @@
             </fieldset>
 		</div>
 		<footer>
-			<input class="btn btn-primary" type="button" value="WRITE OFF" onClick="if ((MWJ_findObj('tipe').value=='jual') && (MWJ_findObj('scoaid').value=='')) {alert('Harap isi COA Kas/Bank bila ada penjualan asset');return false;};if ((confirm('Delete Asset ?')) && (confirm('Anda Yakin akan melakukan Write Off Asset ?'))) frm.submit();">
+			<input class="btn btn-primary" type="button" value="WRITE OFF"
+            onClick="
+            if ((MWJ_findObj('tipe').value=='jual') && (MWJ_findObj('scoaid').value=='')) {
+                alert('Harap isi COA Kas/Bank bila ada penjualan asset');
+                return false;
+            }
+            var tgl = document.forms['frm'].elements['trans_date'].value;
+            var wnote = document.forms['frm'].elements['wnote'].value.trim();
+            if (wnote === '') {
+                alert('Catatan (Note) wajib diisi!');
+                return false;
+            }
+            if (!confirm('Delete Asset ?')) return false;
+            if (!confirm('Anda yakin akan melakukan Write Off Asset ?')) return false;
+            if (!confirm('Apakah Anda yakin tanggal dokumen sudah sesuai?\nTanggal yang dipilih: ' + tgl)) return false;
+            frm.submit();">
 		</footer>
 	</form>
 </div>
