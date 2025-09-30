@@ -7186,7 +7186,7 @@ class radiologi extends modules
 
 	       function sub_act_radiologi_search_order($base)/*{{{*/
 			{
-				if($this->S['userdata']->pid == 1) $base->db->debug = true;
+				//if($this->S['userdata']->pid == 1) $base->db->debug = true;
 				$tpl = $base->_get_tpl('radiologi_list_order_search_result.html');
 
 				$is_excel = $this->get_var('is_excel');
@@ -7195,6 +7195,7 @@ class radiologi extends modules
 				$is_inp = $this->get_var('is_inp');
 				$fgid = $this->get_var('fgid');
 				$doc_id = $this->get_var('doc_id');
+				$cari = $this->get_var('Submit', '');
 				$stanggal = $this->get_var('periode_tanggal', 't');
 
 				$doc_id = $this->get_var('doc_id');
@@ -7258,7 +7259,7 @@ class radiologi extends modules
 		  $pid = preg_replace("/\D/","",$this->get_var('pid'));
 		  $regpid = preg_replace("/\D/","",$this->get_var('nm_rm'));
 		  $regpid = $this->get_reg_id($base,$regpid);
-		  $stgl_order = $this->get_var('stanggal_order',date('d-m-Y', strtotime('-2 month')));
+		  $stgl_order = $this->get_var('stanggal_order',date('d-m-Y', strtotime('-1 month')));
 		  $etgl_order = $this->get_var('etanggal_order',date('d-m-Y'));
 	      $romid =@intval($this->get_var('romid'));
 	      $name_real =strtolower($this->get_var('name_real'));
@@ -7290,13 +7291,11 @@ class radiologi extends modules
 	    elseif ($fgid != '' && $fgid != 0)
 	      $addSQL .= " AND ins.fgid = ".$fgid;
 
-					if ($doc_id == '') {
-							$addSQL .= " AND a.tester_id = {$this->S['userdata']->pid}";	
-					} elseif($doc_id == 'all') {	
-						$addSQL .= "";
-				} else {
-						$addSQL .= " AND a.tester_id = {$doc_id}";
-				}
+	    if($doc_id == 'all' || $doc_id == '') {
+                        $addSQL .= "";
+                } else {
+                        $addSQL .= " AND a.tester_id = {$doc_id}";
+                } 
 
      // if ($doc_id != '') $addSQL .= " AND a.tester_id = {$doc_id}";
 
@@ -7307,7 +7306,11 @@ class radiologi extends modules
 		}
 		if (($stgl_order != '') and ($etgl_order != '')) { 
 			$addSQL .= " AND DATE(".$ptgl.") BETWEEN DATE('".$stgl_order."') AND DATE('".$etgl_order."')  ";
-	  	}
+		}
+
+		if($cari == ''){
+                     $addSQL = " AND 1=2";
+                 }
 
 		$sql = "SELECT a.romid, a.regpid, a.tgl_order, a.tgl_selesai AS status, a.status AS statuss, c.pid, (CASE WHEN b.pid = 0 THEN b.nama_bebas ELSE c.name_real END) as nama_px, 
 					DATE_PART('hour',a.tgl_order) || ':' || DATE_PART('minute',a.tgl_order) AS waktu, a.is_cito, d.name_real AS confirm_by,

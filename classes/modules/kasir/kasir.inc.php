@@ -2242,6 +2242,7 @@ class kasir extends modules
 	/** view payment list */
 	function sub_lihat_payment($base)/*{{{*/
 	{
+		if($this->S['userdata']->pid == 1)$base->db->debug=true;
 		# $base->db->debug = true;
 		$d = new dateparse;
 		$tpl = $base->_get_tpl('bill_pembayaran_pasien.html');
@@ -5859,38 +5860,38 @@ if ($this->S['userdata']->pid == 1) {
       $base->db->CommitTrans();
 
         // SERVICE SEND NOTIF WA KHUSUS RANAP
-        LoadClass('modules.wablas');
-        $wa = new wablas($base, 'do_nothing');
+        //LoadClass('modules.wablas');
+        //$wa = new wablas($base, 'do_nothing');
 
-        $is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
-        $is_success = 0;
-        $is_send_wa = 'f';
+        //$is_inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
+        //$is_success = 0;
+        //$is_send_wa = 'f';
 
-        $pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$regpid);
-        $no_wa = $base->dbGetOne("SELECT mobile_nr1 FROM person WHERE pid = ".$pid);
-        $notif_wa = $base->dbGetOne("SELECT notif_wa FROM person WHERE pid = ".$pid);
+        //$pid = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid = ".$regpid);
+        //$no_wa = $base->dbGetOne("SELECT mobile_nr1 FROM person WHERE pid = ".$pid);
+        //$notif_wa = $base->dbGetOne("SELECT notif_wa FROM person WHERE pid = ".$pid);
 
-        if ($pid > 0 && $no_wa != '' && $notif_wa != '')
-        {
-            $data_notif_wa = unserialize($notif_wa);
-            $is_send_wa =  $data_notif_wa['is_kirim']['inap'];
+        //if ($pid > 0 && $no_wa != '' && $notif_wa != '')
+        //{
+            //$data_notif_wa = unserialize($notif_wa);
+            //$is_send_wa =  $data_notif_wa['is_kirim']['inap'];
 
-            if ($is_send_wa == 't' && $is_inp == 't')
-            {
-                $returnya = $wa->sub_send_wa_from_unit($base, 0, 4, $no_wa);
-                $is_success = $returnya['status'] == 'true' ? 1 : 0;
+            //if ($is_send_wa == 't' && $is_inp == 't')
+            //{
+                //$returnya = $wa->sub_send_wa_from_unit($base, 0, 4, $no_wa);
+                //$is_success = $returnya['status'] == 'true' ? 1 : 0;
 
-                if ($is_success == 1)
-                    $base->dbGetOne("UPDATE regpatient SET is_send_wa = 1 WHERE regpid = ".$regpid);
-            }
+                //if ($is_success == 1)
+                    //$base->dbGetOne("UPDATE regpatient SET is_send_wa = 1 WHERE regpid = ".$regpid);
+            //}
 
-            $is_send_wa = $data_notif_wa['is_kirim']['kasir_temp'];
-            if ($is_send_wa == 't')
-            {
-                $returnya = $wa->sub_send_wa_from_unit($base, $bpid, 5, $no_wa,$regpid);
-                $is_success = $returnya['status'] == 'true' ? 1 : 0;
-            }
-        }
+            //$is_send_wa = $data_notif_wa['is_kirim']['kasir_temp'];
+            //if ($is_send_wa == 't')
+            //{
+                //$returnya = $wa->sub_send_wa_from_unit($base, $bpid, 5, $no_wa,$regpid);
+                //$is_success = $returnya['status'] == 'true' ? 1 : 0;
+            //}
+        //}
         // SERVICE SEND NOTIF WA KHUSUS RANAP
     }
     else
@@ -9577,7 +9578,7 @@ if ($this->S['userdata']->pid == 1) {
 //--------------end print able-------------//
 	function sub_printout_kwitansi($base)/*{{{*/
 	{
-		// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$dp = new dateparse;
 		$prin   	 = $this->get_var('prin','no');
