@@ -208,6 +208,28 @@ var PatientProfile = {
       }
     });
 
+     $(document).off('click', 'button#general_consent').on('click', 'button#general_consent', function(){
+      let isSend = $(this).data('send');
+
+      if (isSend === true || isSend === 'true') {
+          alert('General Consent sudah pernah diinput. Silahkan cek di History.');
+          return;
+      }
+      NewWindow('index.php?mod=patient_noheader&cmd=general_consent&pid='+_PID+'&regpid='+_LAST_REGPID+'&'+_SID, 'general_consent', 1200, 650, 'no');
+    });
+
+    $(document).off('click', 'button#general_consent_ranap').on('click', 'button#general_consent_ranap', function(){
+      NewWindow('index.php?mod=patient_noheader&cmd=general_consent&is_ranap=yes&pid='+_PID+'&regpid='+_LAST_REGPID+'&'+_SID, 'general_consent_ranap', 1200, 650, 'no');
+    });
+
+    $(document).off('click', 'button#history_satusehat').on('click', 'button#history_satusehat', function(){
+      NewWindow('index.php?mod=patient_noheader&cmd=history_satusehat&pid='+_PID+'&regpid='+_LAST_REGPID+'&'+_SID, 'history_satusehat', 1200, 650, 'no');
+    });
+
+    $(document).off('click', 'button#history_general_consent').on('click', 'button#history_general_consent', function(){
+      NewWindow('index.php?mod=patient_noheader&cmd=general_consent&history=yes&pid='+_PID+'&regpid='+_LAST_REGPID+'&'+_SID, 'history_general_consent', 1200, 650, 'no');
+    });
+
   },
 
   getToken: function(XJWT,func_name,myparam='') {

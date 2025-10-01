@@ -43,14 +43,14 @@
           $where = 'b.regpid=?';
           $param = intval($regpid);
         }
-        $sql = "SELECT a.photo,a.pid,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
+        $sql = "SELECT a.photo,a.pid,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid, a.is_send_satusehat FROM person a, regpatient b WHERE a.pid=b.pid AND $where";
         $rs = $base->db->Execute($sql, array($param));
         $photo = $this->show_person_photo($rs->fields['pid'],$rs->fields['photo'],50,50);
         $pid = $rs->fields['pid'];
       }
       else //gunakan pid sbg base
       {
-        $sql = "SELECT a.photo,a.pid,b.no_reg,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
+        $sql = "SELECT a.photo,a.pid,b.no_reg,a.email,a.mobile_nr,a.mobile_nr1,a.esign_uuid,a.primary_pid, a.is_send_satusehat FROM person a LEFT JOIN regpatient b ON (a.pid=b.pid) WHERE a.pid=? ORDER BY regpid DESC LIMIT 1";
         $rs = $base->db->Execute($sql, array($pid));
         $regnum = $rs->fields['no_reg'];
         $photo = $this->show_person_photo($pid,$rs->fields['photo'],50,50);
@@ -66,6 +66,7 @@
       $email = $rs->fields['email'] ? $rs->fields['email'] : '';
       $mobile_nr = $rs->fields['mobile_nr'] ? $rs->fields['mobile_nr'] : '';
       $esign_uuid = json_decode($rs->fields['esign_uuid']);
+      $is_send_satusehat = $rs->fields['is_send_satusehat'];
 
       $use_konsol  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_konsol'");
       $use_single_rm  = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'use_single_rm'");
@@ -93,6 +94,8 @@
         'use_konsol' => $use_konsol == 't' ? '' : 'hidden',
         'use_single_rm' => $use_single_rm,
         'hide_button_send_konsol' => ($rs->fields['primary_pid'] && $use_single_rm == 't') ? 'hidden' : '', 
+        'SATUSEHAT' => ($is_send_satusehat == 't') ? 'btn-danger' : 'btn-default',
+        'DATA_SEND' => ($is_send_satusehat == 't') ? 'true' : 'false',
         'SID'     => MYSID
 			));
 
