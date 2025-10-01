@@ -1028,7 +1028,7 @@ class accounting extends modules
 
   function sub_detail_jurnal ($base)/*{{{*/
   {
-    if($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
     set_time_limit(0);
     $print = $this->get_var('print');
 	$bpayid = $this->get_var('bpayid');
@@ -29681,6 +29681,94 @@ WHERE a.pplid = b.pplid AND a.is_valid IS TRUE $addsql";
 
 	} /*}}}*/
 
+	//function ini dicopas dari kedoya agar update per row add on 24 januari 2023
+  function sub_ready_to_post_per_row($base)/*{{{*/
+  {
+    // $base->db->debug=true;
+    $sql = "SELECT * FROM gl_transtype WHERE gttid NOT IN (5,28,34,52,51,53,54,55,56,67)";
+    $rs = $base->dbquery($sql);
+    #$rs2 = $base->dbquery($sql);
+    $no=0;
+    $sqlgttid='-1';
+
+    while (!$rs->EOF)
+    {
+      $no++;
+      $sqlgttid .= ",".$rs->fields['gttid'];
+      $rs->moveNext();
+    }
+
+    #$base->db->beginTrans();
+    /*$sql = "UPDATE gl_transdetail SET is_fast_update='t',is_posted='t' WHERE is_posted<>'t' AND gltid IN (SELECT gltid FROM gl_trans WHERE DATE(trans_date) <= DATE(now()) AND is_posted<>'t' AND gttid IN ({$sqlgttid}))";
+    $ok = $base->dbquery($sql);*/
+
+    $sql_per_row = "SELECT * FROM gl_trans WHERE gttid NOT IN (5,28,34,52,51,53,54,55,56,67) and DATE(trans_date) <= DATE(now()) AND is_posted<>'t'";
+    $rs_per_row = $base->dbquery($sql_per_row);
+
+    while (!$rs_per_row->EOF)
+    {
+      $sql = "UPDATE gl_transdetail SET is_fast_update='t',is_posted='t' WHERE is_posted<>'t' AND gltid = ".$rs_per_row->fields['gltid']." AND is_posted<>'t'";
+      $ok = $base->dbquery($sql);
+
+      $sql_update = "UPDATE gl_trans SET is_fast_update='t',is_posted='t' WHERE gltid = ".$rs_per_row->fields['gltid']."";
+      $ok = $base->dbquery($sql_update);
+
+      $rs_per_row->moveNext();
+    }
+
+    $sql = "UPDATE gl_transdetail SET is_fast_update='t',is_posted='t'
+            WHERE is_posted<>'t' AND gltid IN (
+              SELECT gltid FROM gl_trans
+              WHERE  is_posted='f' AND gttid =6 and glstatus=3 AND DATE(trans_date) >= date('2021-01-01')
+            )";
+
+    if ($ok) $ok = $base->dbquery($sql);
+
+    $sql = "UPDATE gl_trans SET is_fast_update='t' , glstatus=4, is_posted='t'
+            WHERE  is_posted='t' AND gttid =6 and glstatus=3 AND DATE(trans_date) >=date('2021-01-01')";
+    if ($ok) $ok = $base->dbquery($sql);
+
+    if ($ok)
+    {
+      //balance ledger bulan kemarin
+      $year = date('Y');
+      $month=date('m');
+      if ($month == 1)
+      {
+        $this->Q['ryear'] = $year - 1;
+        $this->Q['rmonth'] = 12;
+        $this->Q['real'] = 'y';
+
+        $this->sub_balance_ledger_tb($base,false,true);
+      }
+      else
+      {
+        $this->Q['ryear'] = $year;
+        $this->Q['rmonth'] = $month-1;
+        $this->Q['real'] = 'y';
+
+        $this->sub_balance_ledger_tb($base,false,true);
+
+      }
+      //bulan ini
+      $this->Q['real'] = 'y';
+      $this->sub_balance_ledger_tb($base,true);
+    }
+
+    #$base->db->commitTrans();
+
+    if ($ok == FALSE)
+    {
+      $res = "<center><font color=red><b>POST EXCEPTION " . $base->db>errorMsg().'</b></font></center>';
+    }
+    else
+    {
+      $res = "<center><font color=blue>POST COMPLETED.</b></font></center>";
+    }
+
+    echo $res;
+  }
+	
 }
 // vim: sw=2 ts=2 foldmethod=marker cindent
 ?>

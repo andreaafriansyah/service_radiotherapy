@@ -5,7 +5,8 @@
   <part type="graphical" name="blank" sub="blank" />
 </top>
 <mid>
-<part type="graphical" name="accounting" sub="ready_to_post" />
+<!-- <part type="graphical" name="accounting" sub="ready_to_post" /> -->
+<part type="graphical" name="accounting" sub="ready_to_post_per_row" />
 </mid>
 <low><part type="graphical" name="blank" sub="blank" /></low>
 </layout>
