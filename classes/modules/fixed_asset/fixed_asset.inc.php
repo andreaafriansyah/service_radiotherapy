@@ -316,11 +316,12 @@ class fixed_asset extends modules
     $this->tpl = $tpl;  
   }/*}}}*/
 
+
   function _update_fa ($base,$tpl,$gfaid='',$fatid='')/*{{{*/
   { 
     $facode = $this->get_var('facode');
 		$fatid = $this->get_var('fatid');
-      // add by man
+         // add by man
       $cekWriteOff = $base->dbGetOne("
             SELECT 
                 COUNT(*) AS total_data
@@ -346,8 +347,8 @@ class fixed_asset extends modules
           die("<script>alert('Masih ada $cekWriteOff Status Write Off yang belum di eksekusi Approve'); window.history.back();</script>");
       }
 
-            // query pengecekkan khusus write off
-  $sql_cek1 = "SELECT a.gfacode_seq AS facode, a.gfaid, a.gltid, a.gfacode,
+    // query pengecekkan khusus write off
+    $sql_cek1 = "SELECT a.gfacode_seq AS facode, a.gfaid, a.gltid, a.gfacode,
     COALESCE(h.jml_status1, 0) AS jml_approvall_write_off_1,
     COALESCE(h.jml_status2, 0) AS jml_approvall_write_off_2,
     gfastatus
@@ -361,35 +362,48 @@ class fixed_asset extends modules
         GROUP BY al.ref_id
     ) h
     ON a.gfaid = h.gfaid2
-    WHERE LOWER(COALESCE(a.gfacode, '') || COALESCE(a.gfacode_seq, '')) = LOWER('$facode')
-    ORDER BY a.gfacode_seq, gfastatus, gltid ASC;";
+    WHERE 1=1";
 
+    if(!empty($facode)){
+      $sql_cek1 .= " AND LOWER(COALESCE(a.gfacode, '') || COALESCE(a.gfacode_seq, '')) = LOWER('$facode')";
+    }
+
+    if ($gfaid != '')
+    {
+      $sql_cek1 .= " AND a.gfaid=$gfaid";
+    }
+		
+		if($fatid != ''){
+			$sql_cek1 .= " AND a.fatid=$fatid";
+    }
+		
     $rs_cek1 = $base->dbQuery($sql_cek1);
 
-    // add handling error
     if (!$rs_cek1 || $rs_cek1->EOF) {
         die("<script>alert('Data aset tidak ditemukan atau terjadi kesalahan saat mengambil data.'); window.history.back();</script>");
     }
 
-    $gfastatus = $rs_cek1->fields['gfastatus'];
-    $jml1 = $rs_cek1->fields['jml_approvall_write_off_1'];
-    $jml2 = $rs_cek1->fields['jml_approvall_write_off_2'];
-    $kode_asset = trim($rs_cek1->fields['gfacode']) . trim($rs_cek1->fields['facode']);
+    $kode_assets_not_approved = [];
 
-    if ($gfastatus == 5 && $jml1 == 0 && $jml2 == 0) {
-        die("<script>alert('Status Write Off untuk aset kode: $kode_asset belum diapprove.'); window.history.back();</script>");
+    while (!$rs_cek1->EOF) {
+        $gfastatus = $rs_cek1->fields['gfastatus'];
+        $jml1 = $rs_cek1->fields['jml_approvall_write_off_1'];
+        $jml2 = $rs_cek1->fields['jml_approvall_write_off_2'];
+        $kode_asset = trim($rs_cek1->fields['gfacode']) . trim($rs_cek1->fields['facode']);
+
+        if ($gfastatus == 5 && $jml1 == 0 && $jml2 == 0) {
+            $kode_assets_not_approved[] = $kode_asset;
+        }
+
+        $rs_cek1->MoveNext();
     }
 
-    // cek dulu apakah dia write off yang di tolak atau alstatusnya 2
-    $sql_cek = "SELECT TO_CHAR(al.aldate, 'DD-Mon-YYYY') AS aldate,
-                      al.alnote, al.alstatus, p.name_real
-                      FROM approval_log al, person p
-                      WHERE al.alby=p.pid AND al.altype=31 AND al.alstatus = 2 AND ref_id=$gfaid";
+    if (!empty($kode_assets_not_approved)) {
+        $list_assets = implode(", ", $kode_assets_not_approved);
+        die("<script>alert('Status Write Off untuk aset berikut belum diapprove: $list_assets'); window.history.back();</script>");
+    }
 
-      $rs_cek = $base->dbQuery($sql_cek); 
-
-      if(!$rs_cek->EOF){
-             $sqla = "select coalesce(b.numbdepre,0) as numbdepre,coalesce(b.numbdepre,0) as numbdepreciation,
+    $sqla = "select coalesce(b.numbdepre,0) as numbdepre,coalesce(b.numbdepre,0) as numbdepreciation,
               a.*, extract(month from a.startdate) as startmonth,
               extract(year from a.startdate) as startyear,
               extract(day from a.startdate) as startday
@@ -401,29 +415,26 @@ class fixed_asset extends modules
               from gl_fixed_asset_reg b, gl_fixed_asset a
               where a.gfaid=b.gfaid AND DATE(b.regdate) >= DATE(a.startdate)
               group by b.gfaid) b on b.gfaid=a.gfaid
+              LEFT JOIN (
+                  SELECT al.ref_id AS gfaid2,
+                        SUM(CASE WHEN al.alstatus = 1 THEN 1 ELSE 0 END) AS jml_status1,
+                        SUM(CASE WHEN al.alstatus = 2 THEN 1 ELSE 0 END) AS jml_status2
+                  FROM approval_log al
+                  WHERE al.altype = 31
+                  GROUP BY al.ref_id
+              ) h ON a.gfaid = h.gfaid2
               INNER JOIN fixed_asset_category c ON a.fatid = c.fatid AND c.is_not_penyusutan IS NOT TRUE -- add ihsan
-              where a.gfastatus=5 and coalesce(b.numbdepre,0) < a.age_month 
-      
-        ";      
-      }else{
-            $sqla = "select coalesce(b.numbdepre,0) as numbdepre,coalesce(b.numbdepre,0) as numbdepreciation,
-              a.*, extract(month from a.startdate) as startmonth,
-              extract(year from a.startdate) as startyear,
-              extract(day from a.startdate) as startday
-              ,to_char(b.maxdate,'MM/DD/YYYY') AS maxdate
-              from gl_fixed_asset a 
-              left join (
-                  select b.gfaid,count(b.gfarid) as numbdepre
-                  ,MAX(b.regdate) AS maxdate
-              from gl_fixed_asset_reg b, gl_fixed_asset a
-              where a.gfaid=b.gfaid AND DATE(b.regdate) >= DATE(a.startdate)
-              group by b.gfaid) b on b.gfaid=a.gfaid
-              INNER JOIN fixed_asset_category c ON a.fatid = c.fatid AND c.is_not_penyusutan IS NOT TRUE -- add ihsan
-              where a.gfastatus=4 and coalesce(b.numbdepre,0) < a.age_month 
-      
-        ";
+              where coalesce(b.numbdepre,0) < a.age_month 
+              AND (
+                a.gfastatus = 4
+                OR (a.gfastatus = 5 AND COALESCE(h.jml_status2,0) > 0)
+              ) 
+    ";
 
-      }
+    if(!empty($facode)){
+      $sqla .= " AND LOWER(COALESCE(a.gfacode, '') || COALESCE(a.gfacode_seq, '')) = LOWER('$facode')";
+
+    }
 
     if ($gfaid != '')
     {
@@ -521,7 +532,7 @@ class fixed_asset extends modules
     }
     return $echo;
   }/*}}}*/
-  
+
   function _shouldDepreceate_fa ($base,$gfaid,$minval,$orgamount,$startday,$startmonth,$startyear,$age_month,$numbdepreciation,$tipe, &$must, $n=0)/*{{{*/
   {
     if ($n > 1400) die('too much loops ? ');
