@@ -1,0 +1,93 @@
+<!-- B: general_consent_new.html-->
+<script type="text/javascript">
+	function PopupCenter(url, title, w, h) {
+		var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+		var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+		var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+		var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+		var left = ((width / 2) - (w / 2)) + dualScreenLeft + 100;
+		var top = ((height / 2) - (h / 2)) + dualScreenTop + 100;
+
+		var newWindow = window.open(url, title, 'scrollbars=yes, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left);
+
+		if (window.focus) newWindow.focus();
+	}
+</script>
+<style type="text/css">
+	form {
+		border: unset;
+		background-color: unset;
+	}
+
+	form tbody {
+		border: 2px solid #ccc;
+	}
+
+	form table td.label {
+		background: #f1f1f1;
+		color: black;
+	}
+
+	form table th {
+		border: 1px solid #ccc;
+		border-bottom-color: #ccc;
+		border-bottom: 2px solid #ccc;
+		background: #f1f1f1;
+		color: black;
+	}
+
+	ul {
+		list-style: disc;
+		padding-left: 16px;
+	}
+
+	ol {
+		list-style: decimal;
+		padding-left: 16px;
+	}
+</style>
+
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/smartadmin-production-plugins.min.css">
+<style type="text/css">
+	.txt-sajo {
+		border: 0px !important;
+		border-bottom: 1px dotted !important;
+	}
+</style>
+
+<div class="general-container">
+<form class="forms smart-form" data-ttd="yes" name="frm" id="frm" method="post">
+		<header>History General Consent</header>
+		<table class="typ1 strp" width="100%">
+			<thead>
+				<tr>
+					<th>No</th>
+					<th>Tanggal Dokumen</th>
+					<th>Nama Dokumen</th>
+					<th>User Input</th>
+					<th>Lihat Dokumen</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- BEGIN DYNAMIC BLOCK: row -->
+				<tr>
+					<td>{NO}</td>
+					<td>{VTGL_INPUT}</td>
+					<td>{VDOC_NAME}</td>
+					<td>{VUSER}</td>
+					<td><a href="index.php?mod=patient_noheader&cmd=general_consent&mode=view&iddoc={VGCID}&pid={VPID}&{SID}">Lihat</a></td>
+				</tr>
+				<!-- END DYNAMIC BLOCK: row -->
+			</tbody>
+			<tfoot>
+				<tr>
+					<td colspan="5" class="paging">{PREVNEXT}</td>
+				</tr>
+			</tfoot>
+		</table>
+    </form>
+</div>
+
+<script src="{RELPATH}/v5/js/plugin/bootstrap-timepicker/bootstrap-timepicker.min.js"></script>
+<!-- E: general_consent_new.html-->

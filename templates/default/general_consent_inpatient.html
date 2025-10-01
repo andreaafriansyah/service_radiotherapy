@@ -1,0 +1,534 @@
+<!-- B: general_consent_inpatient.html-->
+<script type="text/javascript">
+	$(document).ready(function () {
+		$(document).off('click', '#CreateTTD').on('click', '#CreateTTD', function () {
+			var id = $(this).attr('data-id');
+
+			ttd_paraf(id);
+		});
+
+		var is_ttd = $('form[class="forms smart-form"]').attr('data-ttd');
+
+		if (is_ttd == "yes") {
+			if (typeof SetTTD == 'function') {
+				// function_name is a function
+				SetTTD();
+			} else {
+				// do not exist
+			}
+		}
+	});
+
+	function ttd_paraf(id) {
+		var pid = '{PID}';
+		var regpid = '{REGPID}';
+
+		PopupCenter('index.php?mod=ttd_pentablet_2&cmd=ttd_pentablet_2&jenis=' + id + '&pid=' + pid + '&regpid=' + regpid, 'pop', 800, 400);
+	}
+
+	function tampil_ttd_2(x, y) {
+		$('#back_img_' + x).text('');
+		$('#back_img_' + x).css('display', 'none');
+		$("#paraf_" + x).val(y);
+		$("#image_paraf_" + x).css("display", "");
+		$("#image_paraf_" + x).attr("src", "" + y + "");
+	}
+
+	function SetTTD() {
+		$('input[data-name="paraf"]').each(function () {
+			var id = $(this).attr('data-id');
+			var ttd = $(this).val();
+			var def = 'paraf';
+			if (ttd == '') {
+				$('#back_img_' + id).text(def);
+				$('#back_img_' + id).css({ "display": "", "font-style": "italic", "width": 200, "height": 100, "text-align": "center" });
+				$('#image_paraf_' + id).css('display', 'none');
+			} else {
+				$('#back_img_' + id).text('');
+				$('#back_img_' + id).css('display', 'none');
+				$('#image_paraf_' + id).css('display', '');
+				$('#image_paraf_' + id).attr("src", "" + ttd + "");
+			}
+		});
+	}
+
+	function PopupCenter(url, title, w, h) {
+		var dualScreenLeft = window.screenLeft != undefined ? window.screenLeft : screen.left;
+		var dualScreenTop = window.screenTop != undefined ? window.screenTop : screen.top;
+		var width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+		var height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+		var left = ((width / 2) - (w / 2)) + dualScreenLeft + 100;
+		var top = ((height / 2) - (h / 2)) + dualScreenTop + 100;
+
+		var newWindow = window.open(url, title, 'scrollbars=yes, width=' + w + ', height=' + h + ', top=' + top + ', left=' + left);
+
+		if (window.focus) newWindow.focus();
+	}
+</script>
+<style type="text/css">
+	form {
+		border: unset;
+		background-color: unset;
+	}
+
+	form tbody {
+		border: 2px solid #ccc;
+	}
+
+	form table td.label {
+		background: #f1f1f1;
+		color: black;
+	}
+
+	form table th {
+		border: 1px solid #ccc;
+		border-bottom-color: #ccc;
+		border-bottom: 2px solid #ccc;
+		background: #f1f1f1;
+		color: black;
+	}
+
+	ul {
+		list-style: disc;
+		padding-left: 16px;
+	}
+
+	ol {
+		list-style: decimal;
+		padding-left: 16px;
+	}
+
+    .general-container td {
+        text-transform: none !important;
+    }
+</style>
+
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" media="screen" href="{RELPATH}/v5/css/smartadmin-production-plugins.min.css">
+<style type="text/css">
+	.txt-sajo {
+		border: 0px !important;
+		border-bottom: 1px dotted !important;
+	}
+</style>
+
+<table style="display:none;" class="typ1 strp" width="100%">
+	<thead>
+		<tr>
+			<th>No</th>
+			<th>Tanggal Registrasi</th>
+			<th>Registrasi</th>
+			<th>Tanggal Input</th>
+			<th>User Input</th>
+		</tr>
+	</thead>
+	<tbody>
+		<!-- BEGIN DYNAMIC BLOCK: row -->
+		<tr>
+			<td>{NO}</td>
+			<td>{VTGL_REG}</td>
+			<td><a
+					href="index.php?mod=patient_noheader&cmd={CMD}&pid={VPID}&regpid={REGPID}&regpid_asal={V_REGPID_ASAL}">{VREG}</a>
+			</td>
+			<td>{VTGL_INPUT}</td>
+			<td>{VUSER}</td>
+		</tr>
+		<!-- END DYNAMIC BLOCK: row -->
+	</tbody>
+	<tfoot>
+		<tr>
+			<td colspan="5" class="paging">{PREVNEXT}</td>
+		</tr>
+	</tfoot>
+</table>
+
+<div class="general-container">
+	<form class="forms smart-form" data-ttd="yes" name="frm" id="frm"
+		action="?mod=patient_noheader&cmd=general_consent_act&status=ranap&regpid={REGPID}&pid={PID}&mode={mode}&{SID}"
+		method="post">
+
+		<div class="listing">
+			<table width="100%" class="typ1 bdr">
+				<header>PERSETUJUAN UMUM PASIEN (GENERAL CONSENT) INPATIENT</header>
+				<!-- Section 1: HAK PASIEN DAN KELUARGA -->
+				<tr>
+					<td rowspan="5">1</td>
+					<td> <b>HAK PASIEN DAN KELUARGA</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">Sesuai dengan Undang-Undang Republik Indonesia Nomor 17 Tahun 2023 tentang Kesehatan,
+						diantaranya:</td>
+				</tr>
+				<tr>
+					<td colspan="6">a. Pasien/keluarga memiliki hak untuk mendapatkan pelayanan kesehatan yang bermutu yang sesuai dengan standar operasional rumah sakit.</td>
+				</tr>
+				<tr>
+					<td colspan="6">b. Pasien/keluarga memiliki hak untuk menyetujui/menolak suatu prosedur pemeriksaan/terapi.</td>
+				</tr>
+				<tr>
+					<td colspan="6">c. Pasien/keluarga berhak mengajukan usul, saran dan perbaikan atas pelayanan rumah sakit.</td>
+				</tr>
+
+				<!-- Section 2: PERSETUJUAN PELAYANAN KESEHATAN -->
+				<tr>
+					<td rowspan="3">2</td>
+					<td><b>PERSETUJUAN PELAYANAN KESEHATAN</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						Memberikan persetujuan kepada {VRS_NAME} yaitu dokter, perawat dan tenaga kesehatan lainnya 
+                        untuk memberikan asuhan perawatan, pemeriksaan fisik dan prosedur diagnostik, serta terapi dengan tata laksana sesuai
+                        pertimbangan dokter atau yang disarankan pada perawatan saya. Hal ini mencakup seluruh pemeriksaan dan prosedur seperti tetapi
+                        tidak terbatas pada diagnostik rutin, seperti x-ray, pemberian dan/atau tindakan medis, penyuntikan obat-obatan farmasi,
+                        pemasangan infus, tes kulit kemungkinan alergi obat, pemasangan defibrillator (kecuali yang membutuhkan persetujuan khusus/tertulis)
+                        dan pengambilan darah atau urine untuk pemeriksaan laboratorium atau patologi yang dibutuhkan untuk pengobatan dan tindakan.
+					</td>
+				</tr>
+                <tr>
+                    <td colspan="6">Untuk perawatan baik di ruang biasa maupun ruang intensif (Perinatologi, NICU, PICU, ICU/HCU, ICCU/HCCU) apabila fasilitas
+                        perawatan medis, pemeriksaan penunjang, alkes dan obat-obatan serta ketersediaan ruangan tidak dapat kami penuhi sesuai hak
+                        dan menurut kelasnya, maka pasien akan ditempatkan sesuai aturan yang berlaku atau dirujuk ke rumah sakit lain yang sesuai, kecuali
+                        atas permintaan pasien secara mandiri atau atas kerja sama manfaat baik oleh asuransi kesehatan tambahan maupun badan
+                        penjamin yang lain akan disesuaikan menurut kesepakatan.</td>
+                </tr>
+
+				<!-- Section 3: KEBUTUHAN PRIVASI -->
+				<tr>
+					<td rowspan="5">3</td>
+					<td><b>KEBUTUHAN PRIVASI</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">Pasien mengizinkan rumah sakit untuk memberikan privasi/keyakinan/kebutuhan khusus berupa: </td>
+				</tr>
+				<tr>
+					<td colspan="6">a. Kunjungan Tamu (mengijinkan/tidak mengizinkan*) {VALUE_GC_RANAP7}</td>
+				</tr>
+				<tr>
+					<td colspan="6">b. Diagnosa Penyakit (menginzinkan/tidak menginzinkan*) {VALUE_GC_RANAP8}</td> 
+				</tr>
+				<tr>
+					<td colspan="6">c. Lain-lain (sebutkan) {VALUE_GC_RANAP9}</td>
+				</tr>
+
+				<!-- Section 4: KERAHASIAAN INFORMASI DAN PELEPASAN INFORMASI MEDIS -->
+				<tr>
+					<td rowspan="6">4</td>
+					<td><b>KERAHASIAAN INFORMASI DAN PELEPASAN INFORMASI MEDIS</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">a. Memahami bahwa rumah sakit akan menjamin kerahasiaan informasi pasien, termasuk hasil pemeriksaan penunjang medis dan tes
+                        diagnostik lainnya yang akan digunakan untuk perawatan medis.</td>
+				</tr>
+				<tr>
+					<td colspan="6">b. Memberi wewenang dan kuasa kepada rumah sakit untuk memberikan informasi tentang diagnosa pasien, hasil pemeriksaan
+                        penunjang medis dan pengobatan pasien bila diperlukan kepada pihak penjamin (BPJS/Asuransi/Perusahaan) dan pihak prosesor
+                        data pribadi sesuai dengan ketentuan yang berlaku.</td>
+				</tr>
+                <tr>
+                    <td colspan="6">
+                        c. Memberi wewenang dan kuasa kepada rumah sakit untuk memberikan informasi tentang diagnosa pasien, hasil pemeriksaan
+                        penunjang medis dan pengobatan pasien, dengan penunjukan kuasa sebagai pengambil keputusan atas tindakan medis, kepada
+                        anggota keluarga/kerabat: <br>
+                        {VALUE_GC_RANAP2}
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="6">
+                        d. Memberikan izin/wewenang kepada rumah sakit untuk melakukan pemrosesan data pribadi melalui PSRE (penyelenggara sertifikat
+                        elektronik yang terdaftar di pemerintah)/prosesor data pribadi untuk kepentingan dokumentasi, tanda tangan elektronik atau hal
+                        lainnya yang diperlukan oleh pasien, rumah sakit atau lembaga/instansi pemerintah.
+                    </td>
+                </tr>
+                 <tr>
+                    <td colspan="6">
+                        e. Saya dengan ini menyatakan bahwa saya memberikan izin kepada {VRS_NAME} untuk mengirimkan dokumen terkait
+                        layanan, termasuk namun tidak terbatas pada hasil pemeriksaan, surat keterangan, informasi administrasi, serta dokumen lain yang
+                        relevan melalui aplikasi pesan instan WhatsApp ke nomor yang telah saya daftarkan.
+                    </td colspan="6">
+                </tr>
+
+				<!-- Section 5: PELAYANAN KEROHANIAN -->
+				<tr>
+					<td rowspan="2">5</td>
+					<td><b>PELAYANAN KEROHANIAN</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">Pasien dapat memperoleh pelayanan rohani di rumah sakit sesuai agama/kepercayaan pasien dengan pemuka agama yang difasilitasi
+                        rumah sakit atau yang ditunjuk pasien. </td>
+				</tr>
+
+				<!-- Section 6: KEAMANAN -->
+				<tr>
+					<td rowspan="5">6</td>
+					<td><b>KEAMANAN</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">a. Menyetujui peraturan rumah sakit untuk melarang/menjenguk kerabat diluar jam kunjungan dan anak di bawah 12 tahun dilarang
+                        berkunjung.</td>
+				</tr>
+				<tr>
+					<td colspan="6">b. Menyetujui menggunakan identitas pendamping pasien yang ditetapkan rumah sakit demi keamanan dan keselamatan pasien.</td>
+				</tr>
+				<tr>
+					<td colspan="6">c. Menyetujui untuk TIDAK membawa benda berharga yang berlebihan. Pihak rumah sakit tidak bertanggung jawab jika terjadi
+                        kehilangan benda berharga milik pribadi pasien/keluarga.</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						d. Menyetujui untuk TIDAK mengambil dokumentasi berupa foto, video, dan rekaman suara tanpa persetujuan Manajemen RS.
+					</td>
+				</tr>
+
+				<!-- Section 7: PEMELIHARAAN FASILITAS UMUM -->
+				<tr>
+					<td rowspan="2">7</td>
+					<td><b>PEMELIHARAAN FASILITAS UMUM</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">Menyetujui untuk berpartisipasi dalam menjaga fasilitas umum/alat medis rumah sakit. Jika terjadi kerusakan atau kehilangan pada
+                        fasilitas umum/alat medis rumah sakit yang disebabkan oleh pasien/keluarga pasien/pihak pasien, maka akan menjadi tanggung jawab
+                        pasien/keluarga pasien.
+					</td>
+				</tr>
+
+				<!-- Section 8: ADMINISTRASI DAN PEMBAYARAN -->
+				<tr>
+					<td rowspan="12">8</td>
+					<td><b>ADMINISTRASI DAN PEMBAYARAN</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">a. Memahami dan menyetujui bahwa penjaminan BPJS Kesehatan hanya berlaku untuk pasien yang memiliki kepesertaan aktif.</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						b. Memahami dan menyetujui bahwa pasien yang menerima pelayanan dengan jaminan BPJS Kesehatan, diwajibkan untuk SEGERA
+						menyerahkan BPJS aktif dalam 3x24 jam dan sebelum pasien dinyatakan pulang. Apabila dalam waktu yang ditentukan pasien tidak
+						dapat melampirkan, maka penjaminan BPJS Kesehatan menjadi gugur dan pasien menjadi pasien pribadi.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						c. Memahami dan menyetujui bahwa selama pasien masih dalam perawatan tidak akan mengganti penjaminan
+						pribadi/asuransi/perusahaan menjadi jaminan BPJS Kesehatan.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						d. Memahami dan menyetujui bahwa pasien dengan jaminan pribadi dapat merubah penjaminan menjadi jaminan asuransi/perusahaan
+						dalam waktu 1x24 jam sejak registrasi.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						e. Memahami dan menyetujui apabila saat perawatan terdapat biaya pemeriksaan, tindakan, dan pengobatan yang tidak dijamin oleh
+						pihak penjamin, maka pasien bersedia menyelesaikan dan membayar tagihan tersebut sebelum meninggalkan rumah sakit.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						f. Memahami dan menyetujui bagi pasien kecelakaan lalu lintas baik tunggal maupun ganda diwajibkan mengurus Surat Keterangan
+						Kepolisian dan/atau Surat Keterangan Jasa Raharja selama 3x24 jam. Apabila dalam waktu yang ditentukan tidak dapat
+						melampirkan persyaratan tersebut, maka menjadi pasien pribadi.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						g. Memahami dan menyetujui apabila peserta dengan jaminan BPJS meminta pulang paksa/APS (Atas Permintaan Sendiri) maka penjaminan akan gugur dan menjadi pasien pribadi.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						h. Memahami dan menyetujui bahwa pasien telah memahami tata tertib rawat inap baik yang tertulis maupun yang lisan di {VRS_NAME}
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						i. Menyetujui pembayaran uang muka/deposit bagi pasien dengan jaminan pribadi dilakukan pada hari masuk rawat inap atau
+						selambat-lambatnya 1x24 jam dengan ketentuan sebesar 10x dari tarif kamar yang akan ditempati.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						j. Memahami dan menyetujui uang muka (deposit) untuk pasien dengan tindakan operasi adalah sebesar 75% dari perkiraan biaya tindakan/operasi dan harus dilunasi sebelum tindakan operasi dilakukan.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						k. Apabila outstanding pasien sudah mencapai Rp. 5.000.000,- maka kelebihan biaya tersebut akan ditagihkan kembali. Jika keluarga
+						pasien atau penanggung jawab tidak menambah deposit setelah diinformasikan, maka diberlakukan resep dan penunjang tunai
+						dimana keluarga atau penanggung jawab membayar terlebih dahulu setiap tindakan/pemeriksaan yang akan dilakukan.
+					</td>
+				</tr>
+
+                <!-- Section 9: PENGGUNAAN SATUSEHAT BAGI FASILITAS PELAYANAN KESEHATAN -->
+				<tr>
+					<td rowspan="4">9</td>
+					<td><b>PENGGUNAAN SATUSEHAT BAGI FASILITAS PELAYANAN KESEHATAN</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">a. Saya mengetahui dan menyetujui bahwa berdasarkan Peraturan Menteri Kesehatan Republik Indonesia Nomor 24 Tahun 2022
+						Tentang Rekam Medis, Fasilitas Pelayanan Kesehatan wajib membuka akses dan mengirim data rekam medis kepada Kementerian
+						Kesehatan melalui Platform SATUSEHAT.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						b. Menyetujui untuk menerima dan membuka data pasien dari Fasilitas Pelayanan Kesehatan lainnya melalui SATUSEHAT untuk
+						kepentingan pelayanan Kesehatan dan/atau rujukan.
+					</td>
+				</tr>
+				<tr>
+					<td colspan="6">
+						c. Menyetujui bahwa penyimpanan data rekam medis elektronik di Fasilitas Pelayanan Kesehatan dilakukan paling singkat 25 (dua puluh
+						lima) tahun sejak tanggal kunjungan terakhir pasien.
+					</td>
+				</tr>
+
+				<!-- Section 10: PENGHENTIAN PELAYANAN KESEHATAN -->
+				<tr>
+					<td rowspan="2">10</td>
+					<td><b>PENGHENTIAN PELAYANAN KESEHATAN</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">Tenaga Medis dan Tenaga Kesehatan dapat menghentikan Pelayanan Kesehatan apabila memperoleh perlakuan yang tidak sesuai
+						dengan harkat dan martabat manusia, moral, kesusilaan, serta nilai sosial budaya, termasuk tindakan kekerasan, pelecehan, dan
+						perundungan.
+					</td>
+				</tr>
+
+				<!-- Section 11: HASIL PELAYANAN -->
+				<tr>
+					<td rowspan="2">11</td>
+					<td><b>HASIL PELAYANAN</b></td>
+				</tr>
+				<tr>
+					<td colspan="6">Memahami bahwa pemeriksaan dan tindakan medis yang dilakukan pada pasien merupakan upaya Dokter dan rumah sakit untuk dapat
+						memberikan terapi pengobatan yang optimal pada pasien, sesuai dengan standar kedokteran. Dan hasil dari upaya tersebut merupakan
+						sepenuhnya kuasa dari Tuhan YME.
+					</td>
+				</tr>
+
+				<tr>
+					<td colspan="2">
+						Dengan ini menyatakan bahwa saya telah menerangkan hal-hal di atas secara benar dan jelas, memberikan kesempatan untuk bertanya dan berdiskusi.
+					</td>
+					<td class="">Tanggal</td>
+					<td>
+						{VALUE_GC_RANAP3}
+						<img style="float: left;" width="16" src="images/date_picker.gif" 
+							onclick="return showCalendar('tanggal1', 'dd/mm/y')" id="tanggal1_btn">
+
+					</td>
+					<td class="" align="right">Pukul</td>
+					<td>{VALUE_GC_RANAP5}</td>
+					<td align="center">
+						<div id="back_img_1"></div>
+						{VALUE_GC_TTD1}
+						<input myid="check_cara" type="hidden" name="paraf_txt_1" id="paraf_txt_1">
+						<input myid="check_cara" type="hidden" name="data_id[]" id="data_id_d" value="1">
+						<img id="image_paraf_1" src="" style="width: 200px; height: 100px; float: none;">
+						<br>
+						<label id="karyawan1" class="select" style="width:100%;">
+							({VALUE_GC_NAMATTD1})
+						</label>
+						<br>
+						Nama & tanda tangan
+						<br>
+						<a id="CreateTTD" class="btn btn-default btn-sm text-center" data-id="1" style="margin-top: 5px;"> <i class="fa fa-edit"></i>
+						TTD PENTABLET
+						</a>
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2">
+						Dengan ini menyatakan bahwa saya telah memahami dengan jelas hal-hal di atas dan telah memberikan persetujuan saya secara bebas dan tanpa paksaan dari pihak manapun.
+					</td>
+					<td class="">Tanggal</td>
+					<td>
+						{VALUE_GC_RANAP4}
+						<img style="float: left;" width="16" src="images/date_picker.gif" 
+							onclick="return showCalendar('tanggal2', 'dd/mm/y')" id="tanggal2_btn">
+
+					</td>
+					<td class="" align="right">Pukul</td>
+					<td>{VALUE_GC_RANAP6}</td>
+					<td align="center">
+						<div id="back_img_2"></div>
+						{VALUE_GC_TTD2}
+						<input myid="check_cara" type="hidden" name="paraf_txt_2" id="paraf_txt_2">
+						<input myid="check_cara" type="hidden" name="data_id[]" id="data_id_d" value="2">
+						<img id="image_paraf_2" src="" style="width: 200px; height: 100px; float: none;">
+						<br>
+						<label id="karyawan1" class="select" style="width:100%;">
+						({VALUE_GC_NAMATTD2})
+						</label>
+						<br>
+						Nama & tanda tangan
+						<br>
+						<a id="CreateTTD" class="btn btn-default btn-sm text-center" data-id="2" style="margin-top: 5px;"> <i class="fa fa-edit"></i>
+						TTD PENTABLET
+						</a>
+					</td>
+				</tr>
+			</table>
+			<div style="display: flex; justify-content: flex-end; margin: 12px 12px; gap: 12px;">
+				<!-- <input type="button" class="btn btn-default" name="print" value="PRINT" onclick="popFullScreen('print.php?mod=patient_noheader&cmd=general_consent&is_print=t&regpid={REGPID}&pid={PID}');return false;" style="display: {display_print}" /> -->
+				<input type="button" class="btn btn-primary" name="Simpan" value="Simpan" onClick="chkform_addform(this);">
+			</div>
+		</div>
+	</form>
+</div>
+
+<script src="{RELPATH}/v5/js/plugin/bootstrap-timepicker/bootstrap-timepicker.min.js"></script>
+<script type="text/javascript">
+	$(() => {
+		$('input[name=pukul]').timepicker({
+			minuteStep: 1,
+			showMeridian: false
+		});
+		$('input[name=pukul2]').timepicker({
+                        minuteStep: 1,
+                        showMeridian: false
+                });
+	})
+	
+	document.addEventListener("DOMContentLoaded", function() {
+                        const today = new Date();
+                        const formatted = today.toLocaleDateString('id-ID');
+                        document.getElementById("tanggal1").value = formatted;
+                        document.getElementById("tanggal2").value = formatted;
+                });
+
+	function chkform_addform(addform) {
+		// if (!checkBlank(MWJ_findObj('tanggal1'))) return false;
+		// if (!checkBlank(MWJ_findObj('pukul'))) return false;
+		// if (!checkBlank(MWJ_findObj('medical_treatment'))) return false;
+		// if (!checkBlank(MWJ_findObj('nama1'))) return false;
+		// if (!checkBlank(MWJ_findObj('nama2'))) return false;
+		// if (!checkBlank(MWJ_findObj('hub1'))) return false;
+		// if (!checkBlank(MWJ_findObj('hub2'))) return false;
+		// if (!checkBlank(MWJ_findObj('other_belief'))) return false;
+		// if (!checkBlank(MWJ_findObj('petugas'))) return false;
+		// if (!checkBlank(MWJ_findObj('keluarga'))) return false;
+
+		if (confirm('Simpan Data ?')) {
+			$('form#frm').submit();
+		}
+	}
+
+	function ttd_pentablet(x) {
+		window.open('?mod=patient_noheader&cmd=ttd_pentablet&jenis=' + x + '&regpid={REGPID}&pid={PID}', 'pop', 800, 400)
+	}
+
+	function tampil_ttd(x, y) {
+		if (x == 2) {
+			$("#diagnosa_pentablet").val(y);
+		} else {
+			$("#nurse_diagnosa_pentablet").val(y);
+		}
+		$("#image_ttd_" + x).css("display", "");
+		$("#image_ttd_" + x).attr("src", "" + y + "");
+		$("#back_img_" + x).css("display", "none");
+	}
+</script>
+<!-- E: general_consent_inpatient.html-->

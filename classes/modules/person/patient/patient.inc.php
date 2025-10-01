@@ -4281,6 +4281,8 @@ WHERE A.did=0";
       return;
     }
 
+	$is_send_satusehat = $base->dbGetOne("SELECT is_send_satusehat FROM person WHERE pid = ".$pid);
+
     //update regpatient
     $record = array();
     if ($this->P['doctor_id'] != '') $record['doctor_id'] = $this->P['doctor_id'];
@@ -4420,6 +4422,10 @@ WHERE A.did=0";
 		$record['plid'] = ($this->get_var('promo_plid') > 0) ? $this->get_var('promo_plid') : NULL;
 		$record['pmid'] = ($this->get_var('pmid') > 0) ? $this->get_var('pmid') : NULL;
 		// END - PROMO
+
+		if ($is_send_satusehat === 't') {
+			$record['is_send_satusehat_reg'] = true;
+		}	
         
         //tambahan nirwan 14 april paket id 
         //if ($paket_id != null) $record['paket_id'] = $paket_id;
@@ -5015,6 +5021,8 @@ WHERE A.did=0";
 			$nomer_urut++;
 			*/
 
+			$is_send_satusehat = $base->dbGetOne("SELECT is_send_satusehat FROM person WHERE pid = ".$pid);
+
 			$record = array();
 			$mydoctor_id = @intval($this->get_var('doc_cad'));		
 			if ($mydoctor_id == '0' || $mydoctor_id == '') {
@@ -5112,6 +5120,10 @@ WHERE A.did=0";
 		
 			if($this->P['ifirm_id'] == $ifirm_bpjs){
 				$record['ins_pay_type'] = 1;
+			}
+
+			if ($is_send_satusehat === 't') {
+				$record['is_send_satusehat_reg'] = true;
 			}
 
 			// promo
@@ -43020,8 +43032,9 @@ $tpl->assign(array(
 			//$base->db->debug = true;
 			$is_print = $this->get_var('is_print');
 			$is_excel = $this->get_var('is_excel');
-			$regpid = $this->get_var('regpid');
+			$regpid = $this->get_var('regpid', 0, 'int');
 			$regpid_asal = $this->get_var('regpid_asal');
+			$history = $this->get_var('history');
 			$is_ranap = $this->get_var('is_ranap');
 			$pid = $this->get_var('pid');
 
@@ -43029,9 +43042,11 @@ $tpl->assign(array(
 
 			if ($is_print === 't') {
 				$tpl = $this->get_general_consent_print_template($base);
+			} else if ($history== 'yes') {
+				$tpl = $this->get_history_general_consent_template($base);
 			} else {
 				$tpl = $this->get_general_consent_template($base);
-				$has_general_consent = $base->dbGetOne("SELECT TRUE FROM general_consent WHERE regpid = {$regpid}");
+				//$has_general_consent = $base->dbGetOne("SELECT TRUE FROM general_consent WHERE regpid = {$regpid}");
 			}
 
 			$dp = new dateparse;
@@ -43039,10 +43054,13 @@ $tpl->assign(array(
 
 			$sql_person = "SELECT a.name_real,a.title,a.pid,date(a.date_birth)as tgl_lahir,CASE WHEN a.sex='m' THEN 'Laki-Laki' ELSE 'Perempuan' END as js,a.ph_nr,
 				c.class_name,c.hbid,b.ifirm_id,age(a.date_birth) as umur,b.ifirm_id, get_name(b.doctor_id) as dokter,c.room_prefix
+				,a.is_send_satusehat, b.is_send_satusehat_reg
 				FROM person a
 				LEFT JOIN regpatient b ON a.pid=b.pid
 				LEFT JOIN vhotel_bed c ON c.hbid=b.current_bed_nr WHERE b.regpid = {$regpid}";
 			$person = $base->dbQuery($sql_person);
+
+			$rs_name = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='rs_name' ");
 
 			$data = json_decode($rs->fields['data']);
 			$tpl->assign(array(
@@ -43072,8 +43090,14 @@ $tpl->assign(array(
 				'nama2' => $data->nama2,
 				'hub1' => $data->hub1,
 				'tanggal' => $data->tanggal,
+				'tanggal1' => $data->tanggal1,
+				'tanggal2' => $data->tanggal2,
 				'pukul' => $data->pukul,
 				'hub2' => $data->hub2,
+				'tanggal2' => $data->tanggal2,
+				'rs' => $data->rs,
+				'hubungan' => $data->hubungan,
+				'notelp' => $data->notelp,
 
 				'medical_treatment_state' => $data->medical_treatment == 't' ? 'checked' : '',
 				'information_release_state' => $data->information_release == 't' ? 'checked' : '',
@@ -43106,6 +43130,10 @@ $tpl->assign(array(
 				'SRC_IMAGE_TTD_NURSE'   => $rs->fields['nurse_ttd_pentablet'],
 				'ttd_petugas_name'  => $data->ttd_petugas_name,
 				'ttd_pas_name'    => $data->ttd_pas_name,
+				'VRS_NAME' => $rs_name,
+
+				'satusehat_general_consent_state' => $person->fields['is_send_satusehat'] == 't' ? 'checked' : '',
+				'satusehat_general_consent_state_reg' => $person->fields['is_send_satusehat_reg'] == 't' ? 'checked' : '',
 			));
 
 			$this->tpl = $tpl;
@@ -43120,8 +43148,95 @@ $tpl->assign(array(
 		{
 			$pid = $this->get_var('pid');
 			$regpid = $this->get_var('regpid');
+			$is_reg = $this->get_var('is_reg');
+			$is_ranap = $this->get_var('is_ranap');
 
-			$tpl = $base->_get_tpl('general_consent.html');
+			$mode = $this->get_var('mode');
+			$status_pasien = $this->get_var('status_pasien');
+			$iddoc = $this->get_var('iddoc');
+			$new_patient = $base->dbGetOne("SELECT COUNT(regpid) FROM regpatient WHERE pid = {$pid}");
+
+			if ($mode === 'view' && $iddoc > 0) {
+				$gc = $base->dbQuery("SELECT * FROM general_consent WHERE gcid = {$iddoc} LIMIT 1");
+				$gc_status = $gc->fields['status'] ? $gc->fields['status'] : 'new';
+
+				if ($gc_status === 'ranap') {
+					$tpl = $base->_get_tpl('general_consent_inpatient.html');
+				} elseif ($gc_status === 'new') {
+					$tpl = $base->_get_tpl('general_consent_newpatient.html');
+				} elseif ($gc_status === 'rajal') {
+					$tpl = $base->_get_tpl('general_consent_registration.html');
+				} else {
+					$tpl = null;
+				}
+			} else {
+				$tpl = null;
+			}
+
+			if ($tpl === null) {
+				if ($is_ranap === 'yes') {
+					$tpl = $base->_get_tpl('general_consent_inpatient.html'); // Untuk pasien RANAP
+				} else {
+					$tpl = $base->_get_tpl('general_consent_newpatient.html'); // Untuk Baru/Lama (RAJAL)
+				}
+			}
+
+			if($mode == 'view'){
+
+				$rs  = $base->dbQuery("SELECT * FROM general_consent WHERE gcid = {$iddoc}");
+				$data = json_decode($rs->fields['data']);
+				$gc_rajal = $data->satusehat_general_consent == 't' ? 'checked' : '';
+				$rs = $data->rs;
+				$nama1 = $data->nama1;
+				$hubungan = $data->hubungan;
+				$notelp = $data->notelp;
+				$tanggal1 = $data->tanggal1;
+				$tanggal2 = $data->tanggal2;
+				$pukul = $data->pukul;
+				$pukul2 = $data->pukul2;
+				$ktamu = $data->ktamu;
+				$diag = $data->diag;
+				$lain = $data->lain;
+				$paraf_1 = $rs->fields['ttd_pentablet'];
+				$paraf_2 = $rs->fields['nurse_ttd_pentablet'];
+				$ttd_petugas_name = $data->ttd_petugas_name;
+				$ttd_pas_name = $data->ttd_pas_name;
+
+				$tpl->assign(array(
+				'VALUE_GC_PASIEN_RAJAL' => '<input type="checkbox" name="satusehat_general_consent" value="t" ' . $gc_rajal . '>',
+				'VALUE_GC_RANAP1' => '<input type="text" style="width: 20%" name="rs" value="'.$rs.'">',
+				'VALUE_GC_RANAP2' => 'Nama :<input type="text" style="width: 20%" name="nama1" value="'.$nama1.'"> Hubungan : <input type="text" style="width: 20%" name="hubungan" value="'.$hubungan.'"> Telp: <input type="text" style="width: 20%" name="notelp" value="'.$notelp.'">',
+				'VALUE_GC_RANAP3' => '<input type="text" style="width: 100% ; float: left;" id="tanggal1" name="tanggal1" readonly value="'.$tanggal1.'">',
+				'VALUE_GC_RANAP4' => '<input type="text" style="width: 100% ; float: left;" id="tanggal2" name="tanggal2" readonly value="'.$tanggal2.'">',
+				'VALUE_GC_RANAP5' => '<input type="text" name="pukul" value="'.$pukul.'" style="width: 50px" placeholder="00:00">',
+				'VALUE_GC_RANAP6' => '<input type="text" name="pukul2" value="'.$pukul2.'" style="width: 50px" placeholder="00:00">',
+				'VALUE_GC_RANAP7' => '<input type="text" style="width: 20%" name="ktamu" value="'.$ktamu.'">',
+				'VALUE_GC_RANAP8' => '<input type="text" style="width: 20%" name="diag" value="'.$diag.'">',
+				'VALUE_GC_RANAP9' => '<input type="text" style="width: 20%" name="lain" value="'.$lain.'">',
+				'VALUE_GC_TTD1' => '<input myid="check_cara" type="hidden" name="paraf_1" id="paraf_1" value="'.$paraf_1.'" data-name="paraf" data-id="1">',
+				'VALUE_GC_TTD2' => '<input myid="check_cara" type="hidden" name="paraf_2" id="paraf_2" value="'.$paraf_2.'" data-name="paraf_nurse" data-id="2">',
+				'VALUE_GC_NAMATTD1' => '<input type="text" class="txt-sajo" name="ttd_petugas_name" value="'.$ttd_petugas_name.'" style="width: 70%; text-align: center;">',
+				'VALUE_GC_NAMATTD2' => '<input type="text" class="txt-sajo" name="ttd_pas_name" value="'.$ttd_pas_name.'" style="width: 70%; text-align: center;">',
+			));
+
+			} else {
+				$tpl->assign(array(
+				'VALUE_GC_PASIEN_RAJAL' => '<input type="checkbox" name="satusehat_general_consent" value="t" checked>',
+				'VALUE_GC_RANAP1' => '<input type="text" style="width: 20%" name="rs">',
+				'VALUE_GC_RANAP2' => 'Nama :<input type="text" style="width: 20%" name="nama1"> Hubungan : <input type="text" style="width: 20%" name="hubungan"> Telp: <input type="text" style="width: 20%" name="notelp">',
+				'VALUE_GC_RANAP3' => '<input type="text" style="width: 100% ; float: left;" id="tanggal1" name="tanggal1" readonly>',
+				'VALUE_GC_RANAP4' => '<input type="text" style="width: 100% ; float: left;" id="tanggal2" name="tanggal2" readonly>',
+				'VALUE_GC_RANAP5' => '<input type="text" name="pukul" style="width: 50px" placeholder="00:00">',
+				'VALUE_GC_RANAP6' => '<input type="text" name="pukul2" style="width: 50px" placeholder="00:00">',
+				'VALUE_GC_RANAP7' => '<input type="text" style="width: 20%" name="ktamu">',
+				'VALUE_GC_RANAP8' => '<input type="text" style="width: 20%" name="diag">',
+				'VALUE_GC_RANAP9' => '<input type="text" style="width: 20%" name="lain">',
+				'VALUE_GC_TTD1' => '<input myid="check_cara" type="hidden" name="paraf_1" id="paraf_1" data-name="paraf" data-id="1">',
+				'VALUE_GC_TTD2' => '<input myid="check_cara" type="hidden" name="paraf_2" id="paraf_2" data-name="paraf_nurse" data-id="2">',
+				'VALUE_GC_NAMATTD1' => '<input type="text" class="txt-sajo" name="ttd_petugas_name" style="width: 70%; text-align: center;">',
+				'VALUE_GC_NAMATTD2' => '<input type="text" class="txt-sajo" name="ttd_pas_name" style="width: 70%; text-align: center;">',
+			));
+			}
 
 			$tpl->defineDynamicBlock(array('row'));
 
@@ -43187,7 +43302,217 @@ $tpl->assign(array(
 			return $tpl;
 		}
 
+ 		function get_history_general_consent_template($base)
+		{
+			$pid = $this->get_var('pid');
+			$regpid = $this->get_var('regpid');
+
+			$tpl = $base->_get_tpl('history_general_consent.html');
+
+			$tpl->defineDynamicBlock(array('row'));
+
+			$general_consent_query = "SELECT t.regpid, t.pid, t.create_time as create1,
+					r.create_time as create2, r.no_reg,
+					p.name_real as user_input,
+					d.name_formal as department
+					, t.status, t.gcid
+				FROM general_consent t 
+				LEFT JOIN regpatient r ON (t.regpid = r.regpid)
+				LEFT JOIN person p ON p.pid = t.create_id
+				LEFT JOIN department d ON d.did = r.current_dept_nr
+				WHERE t.pid = {$pid}
+				ORDER BY t.create_time DESC";
+
+			$tera = new TeraNavbar($base);
+			$tera->show_page_num = true; //ngga ada nomor halaman biar querynya cepat ...
+
+			$general_consents = $tera->Execute($general_consent_query,5,5);
+
+			if($general_consents->EOF){
+				$tpl->assign(array(
+					'row' => '<td colspan="5" align="center">Data Tidak Ditemukan</td>',
+					'PREVNEXT' => $base->getlang(''),
+				));
+			}
+
+			foreach($this->P as $key => $value)
+			{
+				$add_link .= "&".$key."=".$value;
+			}
+
+			$link = "&".$add_link;
+			global $QUERY_STRING;
+			$QUERY_STRING = $link;
+			$navigationLinks = "";
+			$links = $tera->getlinks("all", "on");
+
+			foreach ($links?:array() as $index => $teraLink) {
+				$navigationLinks .= $links[$index] . "&nbsp;&nbsp;";
+			}
+
+			if ($is_excel == 1) {
+				$tpl->assign('PREVNEXT',"");
+			} else {
+				$tpl->assign('PREVNEXT',$navigationLinks);
+			}
+
+			$no = ($this->get_var('row') * 5) + 1;
+			while (!$general_consents->EOF) {
+				$tpl->assignDynamic("row",array(
+					'NO' => $no++,
+					'VTGL_REG' => date('d-m-Y H:i:s',strtotime($general_consents->fields['create2'])),
+					'VREG' => $general_consents->fields['no_reg'].' - '.$general_consents->fields['department'],
+					'VTGL_INPUT' => date('d-m-Y H:i:s',strtotime($general_consents->fields['create1'])),
+					'VUSER' => $general_consents->fields['user_input'],
+					'V_REGPID_ASAL' => $general_consents->fields['regpid'],
+					'VGCID' => $general_consents->fields['gcid'],
+ 					'VDOC_NAME' => ($general_consents->fields['status'] == 'new' || $general_consents->fields['status'] == 'rajal') ? 'General Consent Pasien Rawat Jalan' : 'General Consent Pasien Rawat Inap',
+				));
+
+				$tpl->parseConcatDynamic("row");
+				$general_consents->MoveNext();
+			}
+
+			return $tpl;
+		}
+
+		function sub_history_satusehat($base)
+		{
+			$pid = $this->get_var('pid');
+			$regpid = $this->get_var('regpid');
+
+			$tpl = $base->_get_tpl('history_pengiriman_satusehat.html');
+
+			$tpl->defineDynamicBlock(array('row'));
+			
+			$general_consent_query = "SELECT r.regpid, r.pid, r.create_time as create1,
+									r.create_time as create2, r.no_reg,
+                                    p.name_real as user_input,
+                                    d.name_formal as department
+                                    ,patient.is_send_satusehat
+                                    , r.is_send_satusehat_reg
+                    FROM regpatient r
+                    LEFT JOIN person p ON p.pid = r.create_id
+                    LEFT JOIN person patient ON patient.pid = r.pid
+                    LEFT JOIN department d ON d.did = r.current_dept_nr
+                    WHERE r.pid = {$pid}
+                    ORDER BY r.reg_date DESC";
+
+			$tera = new TeraNavbar($base);
+			$tera->show_page_num = true; //ngga ada nomor halaman biar querynya cepat ...
+
+			$general_consents = $tera->Execute($general_consent_query,5,5);
+
+			if($general_consents->EOF){
+				$tpl->assign(array(
+					'row' => '<td colspan="5" align="center">Data Tidak Ditemukan</td>',
+					'PREVNEXT' => $base->getlang(''),
+				));
+			}
+
+			foreach($this->P as $key => $value)
+			{
+				$add_link .= "&".$key."=".$value;
+			}
+
+			$link = "&".$add_link;
+			global $QUERY_STRING;
+			$QUERY_STRING = $link;
+			$navigationLinks = "";
+			$links = $tera->getlinks("all", "on");
+
+			foreach ($links?:array() as $index => $teraLink) {
+				$navigationLinks .= $links[$index] . "&nbsp;&nbsp;";
+			}
+
+			if ($is_excel == 1) {
+				$tpl->assign('PREVNEXT',"");
+			} else {
+				$tpl->assign('PREVNEXT',$navigationLinks);
+			}
+
+			$no = ($this->get_var('row') * 5) + 1;
+			while (!$general_consents->EOF) {
+				$tpl->assignDynamic("row",array(
+					'NO' => $no++,
+					'VTGL_REG' => date('d-m-Y H:i:s',strtotime($general_consents->fields['create2'])),
+					'VREG' => $general_consents->fields['no_reg'].' - '.$general_consents->fields['department'],
+					'VTGL_INPUT' => date('d-m-Y H:i:s',strtotime($general_consents->fields['create1'])),
+					'VUSER' => $general_consents->fields['user_input'],
+					'V_REGPID_ASAL' => $general_consents->fields['regpid'],
+					'VGCID' => $general_consents->fields['gcid'],
+					'VDOC_NAME' => ($general_consents->fields['status'] == 'new') ? 'General Consent Pasien Rawat Jalan Pasien Baru' : ( ($general_consents->fields['status'] == 'rajal') ? 'General Consent Pasien Rawat Jalan' : 'General Consent Pasien Rawat Inap' ),
+					'VSATUSEHAT' => ($general_consents->fields['is_send_satusehat'] == 't' && $general_consents->fields['is_send_satusehat_reg'] == 't') ? 'Ya' : 'Tidak',
+				));
+
+				$tpl->parseConcatDynamic("row");
+				$general_consents->MoveNext();
+			}
+
+			$this->tpl = $tpl;
+		}
+
+
 		function sub_general_consent_act($base) /*{{{*/
+		{
+		
+			//$base->db->debug = true;
+			$regpid = $this->get_var('regpid');
+			$pid = $this->get_var('pid');
+			$mode = $this->get_var('mode');
+			$satusehatGeneralConcern = $this->get_var('satusehat_general_consent');
+			$satusehatGeneralConcernReg = $this->get_var('satusehat_general_consent_reg');
+			$status = $this->get_var('status');
+
+			$data_post = json_encode($_POST);
+
+			$base->db->beginTrans();
+
+			$rec['regpid']  = $regpid;
+			$rec['data'] = $data_post;
+			$rec['pid']  = $pid;
+			$rec['create_id'] = $this->S['userdata']->pid;
+			$rec['create_time'] = 'now()';
+			$rec['nurse_ttd_pentablet'] = $this->get_var('paraf_2');
+			$rec['ttd_pentablet'] = $this->get_var('paraf_1');
+			$rec['status'] = $status;
+
+			$sql = "SELECT * FROM general_consent WHERE TRUE LIMIT 1";
+			$method = "GetInsertSQL";
+
+			if($mode == 'edit') {
+				$sql = "SELECT * FROM general_consent WHERE pid = {$pid}";
+				$method = "GetUpdateSQL";
+			}
+
+			$rs  = $base->dbQuery($sql);
+			$newsql = $base->db->{$method}($rs, $rec);
+			$ok = $base->dbQuery($newsql);
+
+			 // Persetujuan pengiriman data ke satusehat per RM
+			if ($satusehatGeneralConcern == 't') {
+				$base->dbQuery("UPDATE person SET is_send_satusehat = TRUE WHERE pid = {$pid}");
+			}
+
+			// Persetujuan pengiriman data ke satusehat per registrasi
+			if ($satusehatGeneralConcernReg == 'f') {
+				$base->dbQuery("UPDATE regpatient SET is_send_satusehat_reg = FALSE WHERE regpid = {$regpid}");
+			}
+
+			if ($base->db->debug || !$ok) {
+				echo "<pre>";
+				myprint_r($rec);
+				echo "</pre>";
+				$base->db->rollBackTrans();
+				die();
+			}
+
+			$base->db->commitTrans();
+
+			die("<script>window.location.replace('?mod=patient_noheader&cmd=general_consent&history=yes&regpid=$regpid&pid=$pid&from=$from&page=$page&".MYSID."');</script>");
+		} /*}}}*/
+
+		function sub_general_consent_act_old($base) /*{{{*/
 		{
 error_reporting(-1);
 ini_set('display_errors', 1);
