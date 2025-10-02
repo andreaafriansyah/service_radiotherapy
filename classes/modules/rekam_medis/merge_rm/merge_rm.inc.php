@@ -310,7 +310,7 @@ class merge_rm extends rekam_medis
 		$primary_pid_to = $rs_px2->fields['primary_pid'];
 		
 		$sqladd = '';
-		if($primary_pid_to){
+		if($primary_pid_to && $rs_px->fields['primary_pid']){
 			if($use_konsol == 't'){
 				LoadClass('modules.konsolidasi');
 				$console = new konsolidasi($base);
@@ -320,7 +320,8 @@ class merge_rm extends rekam_medis
 				if($returnConsole['metadata']['code'] != 200) {
 					die('<script language="javascript">
 						alert("Data Gagal Terkirim Ke Pusat!!");
-						window.location.replace(\'?mod=merge_rm&cmd=mergeFormConfirm&'.MYSID.'\');
+						window.opener.location.reload();
+                                		window.close();	
 					</script>');
 				}
 			}
