@@ -105,8 +105,6 @@ class api_hamster extends Modules
             CURLOPT_POSTFIELDS => $payload,
         ];
 
-		$this->myprint_r($payload);
-
         $response_data = $this->sendRequest($url, $arrheader, $options);
 
         $this->logData($base,$url,$options,$response_data);
