@@ -4174,8 +4174,8 @@ UNION SELECT 'Direktur RS', '4'";
 			   g.kode_satuan IS NOT NULL
 			   ".$sqlgl."
                         GROUP BY g.gttid_type,g.subid,g.kode_brg,g.kode_satuan
-                       ) gl ON (gl.gttid_type=b.kode_trans_d)
-                     LEFT JOIN mst_barang br ON (br.kode_brg=gl.kode_brg)
+                       ) gl ON (gl.gttid_type=b.kode_trans_d AND a.numcount > 0)
+                     LEFT JOIN mst_barang br ON (br.kode_brg=gl.kode_brg AND a.numcount > 0)
                      -- end join racikan
            LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
            LEFT JOIN person d ON a.create_id = d.pid
@@ -4196,7 +4196,7 @@ UNION SELECT 'Direktur RS', '4'";
                     AND gttid_type = 1
                     ".$sqlgl."
                 GROUP BY kode_brg, kode_satuan, other_id, reff_code, gltid
-                ) i ON a.retur_bprid = i.other_id
+                ) i ON a.retur_bprid = i.other_id AND a.numcount > 0
                     -- biar ga duplikat di filter BILL_ID nya
                                  AND i.gltid = a.bill_id
         LEFT JOIN (
