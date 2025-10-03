@@ -274,7 +274,7 @@ class merge_rm extends rekam_medis
 		$pid_to = $this->get_var('vpid_to');
 		$merge_note = $this->get_var('merge_note');
 
-		// $base->db->debug = false; # DEBUG
+	 	if($this->S['userdata']->pid == 1)$base->db->debug = true; # DEBUG
 
 		$rs_px = $base->dbQuery("SELECT merge_pid, primary_pid FROM person WHERE pid = ".$pid);
 		$cek_merge1 = $rs_px->fields['merge_pid'];
@@ -326,7 +326,7 @@ class merge_rm extends rekam_medis
 				}
 			}
 
-			$sqladd = ',primary_pid = '. $primary_pid_to;
+			$sqladd = "primary_pid = $primary_pid_to," ;
 		}
 
 		$base->kcfg['soft_error'] = true;
