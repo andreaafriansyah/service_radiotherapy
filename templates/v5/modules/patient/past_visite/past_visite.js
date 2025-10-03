@@ -172,15 +172,29 @@ var pastVisite = {
 	      	}, 
 	      	"targets": [3] 
 	      },
-	      {
-	      	"render": function( data, type, row, meta ) {	      		
-	      		var regDate = data;
-	      		var arr = regDate.split('|');
-	      		return tplCal.innerHTML.trim() + ' ' + arr[0] + ' ' + tplClock.innerHTML.trim() + ' ' + arr[1];
-	      		//return '<i class="fa fa-calendar"></i> ' + arr[0] + ' <i class="fa fa-clock-o"></i> ' + arr[1];
-	      	}, 
-	      	"targets": [7] 
-	      },
+
+      {
+        "targets": [7],
+        "render": function(data, type, row, meta) {
+          var arr = (data || '').split('|');
+          var tanggal = (arr[0] || '').trim();
+          var jam = (arr[1] || '').trim();
+
+          // untuk sorting / type -> kembalikan timestamp (number)
+          if (type === 'sort' || type === 'type' || type === 'order') {
+            return toTimestamp(tanggal, jam);
+          }
+
+          // untuk filter (pencarian) -> kembalikan teks yang mudah dicari
+          if (type === 'filter') {
+            return tanggal + ' ' + jam;
+          }
+
+          // untuk display -> HTML / icon seperti sebelumnya
+          return tplCal.innerHTML.trim() + ' ' + tanggal + ' ' + tplClock.innerHTML.trim() + ' ' + jam;
+        }
+      },
+
 	      {
 	      	"render": function( data, type, row, meta ) {	      		
 	      		var disDate = data;
@@ -361,6 +375,40 @@ var pastVisite = {
 		});
 	}
 };
+
+  // helper: parse "August 05, 2025" + "15:56" -> timestamp (ms)
+  function toTimestamp(dateStr, timeStr){
+    if (!dateStr || dateStr.trim() === '') return 0; // kosong -> 0 (atau pilih nilai lain)
+    dateStr = dateStr.trim();
+
+    // coba cocokkan format "MonthName DD, YYYY"
+    var m = dateStr.match(/^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/);
+    var monthMap = {
+      january:0, february:1, march:2, april:3, may:4, june:5,
+      july:6, august:7, september:8, october:9, november:10, december:11
+    };
+
+    if (m) {
+      var monthName = m[1].toLowerCase();
+      var day = parseInt(m[2], 10);
+      var year = parseInt(m[3], 10);
+      var month = monthMap[monthName];
+      if (month === undefined) {
+        // fallback -> coba 3-letter
+        month = monthMap[monthName.substr(0,3)];
+      }
+      var t = (timeStr && timeStr.trim()) ? timeStr.trim() : '00:00';
+      var tp = t.split(':');
+      var hh = parseInt(tp[0]||0, 10);
+      var mm = parseInt(tp[1]||0, 10);
+      var dt = new Date(year, month, day, hh, mm, 0);
+      return dt.getTime();
+    }
+
+    // fallback generik ke Date.parse jika format lain (lebih risk)
+    var parsed = Date.parse(dateStr + ' ' + (timeStr || ''));
+    return isNaN(parsed) ? 0 : parsed;
+  }
 
 function blockDetailRegis(event) {
 	if (event) event.preventDefault();
