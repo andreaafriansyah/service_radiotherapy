@@ -434,7 +434,7 @@ class resep_elektronik extends penggunaan_obat
 
  function sub_resep_daily($base)/*{{{*/
  {
-	//if($this->S['userdata']->pid == 1) $base->db->debug= true;
+	if($this->S['userdata']->pid == 1) $base->db->debug= true;
     # $tpl = $base->_get_tpl('ddose_list.html.editedadam');
     $format_signa = $base->dbGetone("SELECT data from configs_rs where confname='format_signa_manual'");
 
@@ -941,7 +941,7 @@ class resep_elektronik extends penggunaan_obat
 				//$list_gudang = str_replace('77','0',$list_gudang);
 
 				if (($from == 'newsoap' || $from == 'medication') && $dept_id != 18) { // TODO KHUSUS RAJAL DARI SOAP DAN MEDICATION CUMAN FARMASI RAJAL
-					$list_gudang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_op'");
+					$list_gudang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_op'");
 				}
       }else{
 				$list_gudang = $base->dbgetone("SELECT setup_value FROM global_setup WHERE setup_name = 'gudang_ip'");
@@ -963,13 +963,14 @@ class resep_elektronik extends penggunaan_obat
 				}else{
 					$list_gudang = 214;	
 				}
-                        }
+			}
+
 
 
 			$addGudang = " AND kode_otoritas_d IN (".$list_gudang.")";
 
       
-      $sqlapt = "SELECT otoritas_d,kode_otoritas_d FROM mst_otoritas_d 
+    /*  $sqlapt = "SELECT otoritas_d,kode_otoritas_d FROM mst_otoritas_d 
                  WHERE is_apotek = '1' {$addGudang} AND is_show is true ORDER BY kode_otoritas_d asc";
 
 			if (empty($kode_gk)) {
@@ -1000,7 +1001,46 @@ class resep_elektronik extends penggunaan_obat
     }
     
     $resapt = $base->dbquery($sqlapt);
+    $dis=' refreshItem();';*/
+	 $sqlapt = "SELECT otoritas_d,kode_otoritas_d FROM mst_otoritas_d 
+                 WHERE is_apotek = '1' {$addGudang} AND is_show is true ORDER BY kode_otoritas_d asc";
+                        if (empty($kode_gk)) {
+                                $dept_id = $base->dbGetOne("SELECT current_dept_nr FROM regpatient WHERE regpid=".$regpid);
+                                if($dept_id == 8)
+                                        $kode_gk = 79;
+
+                                $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+                                $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+                                $gk_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_bpjs'");
+                                $gk_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_inhealth'");
+                                $firm = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = $regpid");
+
+                                if ( $firm == $firm_bpjs )
+                                        $kode_gk = $gk_bpjs;
+                                else if ( $firm == $firm_inhealth )
+                                        $kode_gk = $gk_inhealth;
+
+                                if (in_array($from, array('operasi', 'ESWL', 'Endoscopy', 'ED')))
+                                        $kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_ok'");
+                                elseif ($from == 'CL')
+                                        $kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_cl'");
+                                elseif ($type_data=='2'){
+                                        if($dept_id == 18){
+                                                $kode_gk = $base->dbgetone("SELECT setup_value FROM global_setup WHERE setup_name = 'gudang_igd'");
+                                        }else{
+                                                if ( $ifirm_id == $firm_bpjs )
+                $kode_gk = $gk_bpjs;
+                                                else
+                                                $kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_op'");
+                                        }
+                                }else
+                                        $kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'kode_gk_default_ip'");
+                        }
+    }
+
+    $resapt = $base->dbquery($sqlapt);
     $dis=' refreshItem();';
+
 
     $cbruang = $resapt->getMenu2('kode_gk',$kode_gk,false,false,0,'class="textbox" id="kode_gk" onchange="'.$dis.'"');
     
@@ -3557,7 +3597,7 @@ class resep_elektronik extends penggunaan_obat
  
         function sub_getItem($base)/*{{{*/
         {
-      //$base->db->debug = true;
+    //  if($this->S['userdata']->pid==1) $base->db->debug = true;
             $kode_brg = $this->get_var('kode_brg');
             $regpid = $this->get_var('regpid');
             
