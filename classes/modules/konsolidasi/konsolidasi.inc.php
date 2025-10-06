@@ -978,7 +978,7 @@ class konsolidasi extends Modules
                                             'verif_time'  => $r->fields['verif_time'],
                                             'verif_by'    => $r->fields['verif_by'],
                                             'is_inp'      => $is_inp,
-                                            'disp_hapus'  => $is_admin && strtolower($r->fields['source']) == 'perawat' ? true : false,
+                                            'disp_hapus'  => $user == 1 && strtolower($r->fields['source']) == 'perawat' ? true : false,
                                             'disp_hapus_dok' => $user == 1 && strtolower($r->fields['source']) == 'dokter' ? true : false,
                                             'Data_Rev'    => $revision,
                                             'is_granted'  => $is_granted,
