@@ -167,13 +167,24 @@ class farmasi_kfa_updol extends Farmasi {
       $myidx = 5;
 
       // B: DOWNLOAD DETAIL ZAT AKTIF -> TO ARRAY
-      $arr = json_decode($rs->fields['komposisi_d'], true);
+      /*$arr = json_decode($rs->fields['komposisi_d'], true);
       if ($with_data == 'true') {
         $arr_komposisi_d = '';
         foreach ($arr as $item) {
             $arr_komposisi_d .= $item['kode_bza'] .';'. $item['nama'] .';'. $item['value'] .';'. $item['kode'].'|';
         }
-      }
+      }*/
+        $arr = json_decode($rs->fields['komposisi_d'], true);
+                        $arr_komposisi_d = '';
+
+                        if ($with_data == 'true' && is_array($arr)) {
+                                foreach ($arr as $item) {
+                                        if (is_array($item)) {
+                                                $arr_komposisi_d .= $item['kode_bza'] . ';' . $item['nama'] . ';' . $item['value'] . ';' . $item['kode'] . '|';
+                                        }
+                                }
+                                $arr_komposisi_d = rtrim($arr_komposisi_d, '|'); // hapus karakter '|' terakhir jika ada
+                        }
       $arr_komposisi_d = rtrim($arr_komposisi_d, '|'); //DELETE LAST CHARACTER '|'
       // E: DOWNLOAD DETAIL ZAT AKTIF -> TO ARRAY
 
