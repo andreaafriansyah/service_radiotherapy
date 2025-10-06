@@ -1489,11 +1489,14 @@ class Nurse extends Modules
 		$record["last_education"] = $this->P['last_edu'];
 		$record["nat_id_nr"] = $this->P['nat_idnr'];
 		$record["religion"] = $this->P['religion'];
-		$record["is_nurse"] = $this->get_var('is_nurse');
-    if ($record["is_nurse"] == 't')
+		$record["is_nurse"] = $this->get_var('is_nurse', '', 'txt');
+		$record["is_apoteker"] = $this->get_var('is_apoteker', '', 'txt');
+    if ($record["is_nurse"] == 't') {
   		$record["is_emp"] = 'f';
-    else
+  		$record["is_apoteker"] = 'f';
+	} else {
   		$record["is_emp"] = 't';
+	}
 		$record["pid"] = $this->P['pid'];
 		$record["modify_id"] = $_SESSION['userdata']->login_id;
 		$record["user_name"] = $this->P['user_name'];
@@ -1741,7 +1744,9 @@ class Nurse extends Modules
 					'VJOB_FUNCTION_TITLE' 		=> $rs->fields['job_function_title'],
 					'VWHOAMI' => $this->P['user_id'],
           'VIS_NURSE' => ($rs->fields['is_nurse']=='t') ? ''.$base->getLang('Ya').'' : ''.$base->getLang('Tidak').'',
+          'VIS_APOTEKER' => ($rs->fields['is_apoteker']=='t') ? ''.$base->getLang('Ya').'' : ''.$base->getLang('Tidak').'',
           'nel' => ($rs->fields['is_nurse']=='t') ? '' : 'selected',
+          'SEL_APOTEKER' => ($rs->fields['is_apoteker']=='t') ? '' : 'selected',
           'DISPTIPENURSE' => ($rs->fields['is_nurse']=='t') ? 'display:none' : '',
 		  'STATUS'	=> $status,
 					'CGROUP_PENJAMIN'		=> $cgroup_tarif,
