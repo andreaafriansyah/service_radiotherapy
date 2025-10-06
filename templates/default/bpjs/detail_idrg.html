@@ -1,0 +1,3256 @@
+<!-- BEGIN: detail_idrg.html -->
+
+<style type="text/css">
+    .htitle {
+        border: #B7B7B7 solid 1px;
+        font-weight: bold;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #FFF;
+        padding: 7px;
+        width: auto;
+        float: left;
+        margin-left: 10px;
+        border-radius: 5px;
+        box-shadow: inset 0px 0px 2px rgba(0, 0, 0, 0.2);
+        font-size: .8em
+    }
+
+    .htitlenew {
+        border: white solid 1px;
+        font-weight: bold;
+        font-family: Arial, Helvetica, sans-serif;
+        background: red;
+        padding: 7px;
+        width: auto;
+        float: left;
+        margin-left: 10px;
+        border-radius: 5px;
+        box-shadow: inset 0px 0px 2px rgba(0, 0, 0, 0.2);
+        font-size: .8em;
+        color: white;
+    }
+
+    .htitlenew:hover {
+        cursor: pointer;
+    }
+
+    table tr td {
+        font-size: 1em;
+        background: #FFF;
+        border: #CCC solid 1px;
+    }
+
+    .label {
+
+        font-size: 1.4em;
+        height: 30px;
+
+    }
+
+    .hasil {
+        font-size: 2em;
+    }
+
+    #grouping_idrg tbody tr td,
+    #grouping_idrg tbody tr td input,
+    #inacbg_grouping tbody tr td,
+    #inacbg_grouping tbody tr td input,
+    #claim_body tbody tr td,
+    #claim_body tbody tr td input {
+        font-size: 13px !important;
+        font-weight: bold !important;
+        border: 1px solid black;
+    }
+
+    #grouping_idrg tbody tr td,
+    #inacbg_grouping tbody tr td #claim_body tbody tr td {
+        padding: 10px;
+    }
+
+    .inacbg thead tr td {
+        font-size: 13px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .inacbg tbody tr td,
+    .inacbg tbody tr td input {
+        font-size: 13px !important;
+        font-weight: bold !important;
+        border: none !important;
+    }
+
+    #list_diag_idrg tbody tr td,
+    #list_diag_idrg tbody tr td input,
+    #list_prosedur_idrg tbody tr td,
+    #list_prosedur_idrg tbody tr td input {
+        font-size: 13px !important;
+        font-weight: bold !important;
+    }
+
+    #list_diag_idrg tbody tr td,
+    #list_prosedur_idrg tbody tr td,
+    #list_diag_inacbg tbody tr td,
+    #list_prosedur_inacbg tbody tr td {
+        border-bottom: 1px solid black !important;
+    }
+
+    #special_SP,
+    #special_SPROS,
+    #special_SD,
+    #special_SI {
+        width: 50%;
+        font-size: 13px !important;
+        background-color: transparent;
+        font-weight: bold;
+    }
+
+    #special_SP option,
+    #special_SPROS option,
+    #special_SD option,
+    #special_SI option {
+        background-color: transparent;
+    }
+</style>
+
+<script language="javascript">
+
+    function duit_format(nStr) {
+        nStr += '';
+        let x = nStr.split('.');
+        let x1 = x[0];
+        let x2 = x.length > 1 ? x[1] : '';
+
+        // Hilangkan nol setelah koma
+        if (/^0+$/.test(x2)) {
+            x2 = '';
+        } else if (x2 !== '') {
+            x2 = '.' + x2;
+        }
+
+        // Format ribuan
+        const rgx = /(\d+)(\d{3})/;
+        while (rgx.test(x1)) {
+            x1 = x1.replace(rgx, '$1' + '.' + '$2');
+        }
+
+        return x1 + x2;
+    }
+
+    function hitung_tarif_rs() {
+
+        let newData = ['tarif_rs_non_bedah', 'tarif_rs_tenaga_ahli', 'tarif_rs_radiologi', 'tarif_rs_rehabilitasi', 'tarif_rs_obat', 'tarif_rs_alkes', 'tarif_rs_bedah', 'tarif_rs_keperawatan', 'tarif_rs_laboratorium', 'tarif_rs_kamar', 'tarif_rs_obat_kemoterapi', 'tarif_rs_bmhp', 'tarif_rs_konsultasi', 'tarif_rs_penunjang', 'tarif_rs_pelayanan_darah', 'tarif_rs_rawat_intensif', 'tarif_rs_obat_kronis', 'tarif_rs_sewa_alat'];
+
+        newData.forEach((x) => {
+            var dat = $('#' + x + '_format').val();
+            if (dat != undefined) {
+                dat = dat;
+            } else {
+                console.log(dat);
+                dat = '';
+            }
+            var data = dat.replace(/\./g, '');  // Perubahan disimpan ke variabel data
+            let hasil = (data == '') ? 0 : parseFloat(data);
+            $('#' + x).val(hasil);
+        });
+
+        var tarif_rs_non_bedah = parseInt($(".tarif_rs_non_bedah").val());
+        var tarif_rs_tenaga_ahli = parseInt($(".tarif_rs_tenaga_ahli").val());
+        var tarif_rs_radiologi = parseInt($(".tarif_rs_radiologi").val());
+        var tarif_rs_rehabilitasi = parseInt($(".tarif_rs_rehabilitasi").val());
+        var tarif_rs_obat = parseInt($(".tarif_rs_obat").val());
+        var tarif_rs_alkes = parseInt($(".tarif_rs_alkes").val());
+        var tarif_rs_bedah = parseInt($(".tarif_rs_bedah").val());
+        var tarif_rs_keperawatan = parseInt($(".tarif_rs_keperawatan").val());
+        var tarif_rs_laboratorium = parseInt($(".tarif_rs_laboratorium").val());
+        var tarif_rs_kamar = parseInt($(".tarif_rs_kamar").val());
+        var tarif_rs_obat_kemoterapi = parseInt($(".tarif_rs_obat_kemoterapi").val());
+        var tarif_rs_bmhp = parseInt($(".tarif_rs_bmhp").val());
+        var tarif_rs_konsultasi = parseInt($(".tarif_rs_konsultasi").val());
+        var tarif_rs_penunjang = parseInt($(".tarif_rs_penunjang").val());
+        var tarif_rs_pelayanan_darah = parseInt($(".tarif_rs_pelayanan_darah").val());
+        var tarif_rs_rawat_intensif = parseInt($(".tarif_rs_rawat_intensif").val());
+        var tarif_rs_obat_kronis = parseInt($(".tarif_rs_obat_kronis").val());
+        var tarif_rs_sewa_alat = parseInt($(".tarif_rs_sewa_alat").val());
+
+        tarif_rs_nya = tarif_rs_non_bedah +
+            tarif_rs_tenaga_ahli +
+            tarif_rs_radiologi +
+            tarif_rs_rehabilitasi +
+            tarif_rs_obat +
+            tarif_rs_alkes +
+            tarif_rs_bedah +
+            tarif_rs_keperawatan +
+            tarif_rs_laboratorium +
+            tarif_rs_kamar +
+            tarif_rs_obat_kemoterapi +
+            tarif_rs_bmhp +
+            tarif_rs_konsultasi +
+            tarif_rs_penunjang +
+            tarif_rs_pelayanan_darah +
+            tarif_rs_rawat_intensif +
+            tarif_rs_obat_kronis +
+            tarif_rs_sewa_alat;
+        //$(".for_view_tarif").val(tarif_rs_nya);
+        console.log(tarif_rs_nya);
+        document.getElementById('for_view_tarif').innerHTML = duit_format(tarif_rs_nya);
+        document.getElementById('for_form_tarif').value = tarif_rs_nya;
+
+        var ptt = document.getElementById('ptt').checked;
+
+        if (parseInt({ tarif_rs_noformat }) < tarif_rs_nya && ptt != true) {
+            alert('Total Melebihi Total Billing!');
+            return false;
+        }
+
+    }
+
+    function nolkan_tarif_eks(iki) {
+
+        if (iki == 3) {
+            document.getElementById('tarif_poly_eks').value = 0;
+            document.getElementById('eks1').style.display = 'none';
+            document.getElementById('eks2').style.display = 'none';
+        } else {
+            document.getElementById('eks1').style.display = '';
+            document.getElementById('eks2').style.display = '';
+        }
+    }
+
+    function open_intensif() {
+        var intensif = document.getElementById('ari').checked;
+        if (intensif == true) {
+            document.getElementById('row_rawat_intensif').style.display = '';
+            document.getElementById('row_rawat_intensif1').style.display = '';//update_5.8.3b#1venti
+        } else {
+            document.getElementById('row_rawat_intensif').style.display = 'none';
+            document.getElementById('row_rawat_intensif1').style.display = 'none';//update_5.8.3b#1venti
+        }
+
+    }
+
+    function open_naik_kelas() {
+        var naik = document.getElementById('naik').checked;
+        if (naik == true) {
+            document.getElementById('row_naik_kelas').style.display = '';
+        } else {
+            document.getElementById('row_naik_kelas').style.display = 'none';
+        }
+
+    }
+
+
+    function new_grouping() {
+
+        tarif_rs_gabungan = document.getElementById('for_form_tarif').value;;
+
+        var ptt = document.getElementById('ptt').checked;
+
+        if (parseInt({ tarif_rs_noformat }) != tarif_rs_gabungan && ptt != true) {
+            alert('Total Tarif Tidak Sama Dengan Billing!!');
+            return false;
+        }
+
+
+        var sep = '{SEP}';
+        var noka = '{VNOKA}';
+        var regdate = '{SENDREGDATE}';
+        var disdate = '{SENDDISDATE}';
+        var jnsrawat = '{SENDJNSRAWAT}';
+        var klsrawat = document.getElementById('sendkelas').value;
+        var berat = '{BERAT}';
+        var disstatus = document.getElementById('keluar').value;
+        var icd10 = '{ICD10SEND}';
+        var icd9 = '{ICD9SEND}';
+        var subacute = document.getElementById('sub_acute').value;
+        var cronic = document.getElementById('cronic').value;
+        var tarif_rs = '{TARIFRS}';
+        var tarif_poly_eks = document.getElementById('tarif_poly_eks').value;
+        var dpjp = '{DOKTER}';
+        var cob_cd = document.getElementById('cob_cd').value;
+        var pct = document.getElementById('pct').value;
+
+
+
+        var intensif = document.getElementById('ari').checked;
+        if (intensif == true) {
+            var icu_indikator = 1;
+        } else {
+            var icu_indikator = 0;
+        }
+
+
+
+        var icu_los = document.getElementById('rawat_intensif').value;
+        var ventilator = document.getElementById('ventilator').value;
+
+        // NAIK KELAS
+        var naik_kelas = document.getElementById('naik').checked;
+
+        if (naik_kelas == true) {
+            var naik = 't';
+
+            if (document.getElementById('naik_kelas2').checked) {
+                naik_ke_kelas = document.getElementById('naik_kelas2').value;
+            } else if (document.getElementById('naik_kelas1').checked) {
+                naik_ke_kelas = document.getElementById('naik_kelas1').value;
+            } else if (document.getElementById('naik_kelasvip').checked) {
+                naik_ke_kelas = document.getElementById('naik_kelasvip').value;
+            } else if (document.getElementById('naik_kelasvvip').checked) {
+                naik_ke_kelas = document.getElementById('naik_kelasvvip').value;
+            }
+            var los_naikkelas = document.getElementById('los_naikkelas').value;
+        } else {
+            var naik = 'f';
+            var naik_ke_kelas = 0;
+            var los_naikkelas = 0;
+        }
+        // end naik keas
+
+        //B;update_5.8.3b#1
+        var dispdializer = "{VDISDIALIZER}";
+        var dializerp = '';
+        if (dispdializer == '') {
+            if (document.getElementById('murd').checked) {
+                dializerp = document.getElementById('murd').value;
+            } else if (document.getElementById('sud').checked) {
+                dializerp = document.getElementById('sud').value;
+            }
+        } else {
+            document.getElementById('murd').checked = false;
+            document.getElementById('sud').checked = false;
+        }
+        console.log(dializerp + 'ada');
+        //E:update_5.8.3b#1
+
+        var kodetarif = document.getElementById('kodetarif').value;
+        var payor_id = '{PAYOR_ID}';
+        var payor_cd = document.getElementById('payor_cd').value;
+        var coder_nik = '{CODERNIK}';
+
+
+        if (payor_cd == '') {
+            alert('Jaminan Belum di Pilih!');
+            document.getElementById('keluar').focus();
+            return false;
+        }
+
+
+        if (disstatus == '') {
+            alert('Cara Pulang Belum di Pilih!');
+            document.getElementById('keluar').focus();
+            return false;
+        }
+
+        if (kodetarif == '') {
+            alert('Jenis TarifBelum di Pilih!');
+            document.getElementById('kodetarif').focus();
+            return false;
+        }
+
+        var ptt = false;
+        var ptt_checked = document.getElementById('ptt').checked;
+        if (ptt_checked) {
+            ptt = true;
+        }
+
+        //B:update_5.8.3b#1
+        if (document.getElementById('pst').checked) {
+            psb = document.getElementById('pst').value;
+        } else if (document.getElementById('pk').checked) {
+            psb = document.getElementById('pk').value;
+        } else if (document.getElementById('at').checked) {
+            psb = document.getElementById('at').value;
+        } else {
+            psb = '';
+        }
+        //E:update_5.8.3b#1
+
+        var url = 'sep=' + sep + '&noka=' + noka + '&regdate=' + regdate + '&disdate=' + disdate + '&jnsrawat=' + jnsrawat + '&klsrawat=' + klsrawat + '&berat=' + berat + '&disstatus=' + disstatus;
+        var url = url + '&icd10=' + icd10 + '&icd9=' + icd9 + '&subacute=' + subacute + '&cronic=' + cronic + '&tarif_rs=' + tarif_rs + '&tarif_poly_eks=' + tarif_poly_eks;
+        var url = url + '&dpjp=' + dpjp + '&icu_indikator=' + icu_indikator + '&icu_los=' + icu_los + '&ventilator=' + ventilator + '&kodetarif=' + kodetarif;
+        var url = url + '&payor_cd=' + payor_cd + '&coder_nik=' + coder_nik + '&naik_kelas=' + naik + '&naik_ke_kelas=' + naik_ke_kelas + '&los_naikkelas=' + los_naikkelas;
+        var url = url + '&cob_cd=' + cob_cd + '&pct=' + pct + '&ptt=' + ptt;
+        //var url = url + '&diagina=' + diagina + '&proina=' + proina; // update_ina_grouper
+
+        var url = url + '&cara_masuk=' + $("#cara_masuk").val() + '&sistole=' + $("#sistole").val() + '&diastole=' + $("#diastole").val(); //update_5.8.0b#1
+        //update_5.8.3b#1venti
+        var is_ventilator = ($("#is_ventilator").is(":checked")) ? '1' : '0';
+        if (is_ventilator == '1') {
+            var url = url + '&isventi=' + is_ventilator + '&tgl1=' + $('#tgl1').val() + '&tgl2=' + $('#tgl1').val() + '&jam1=' + $('#jamintubasi').val() + '&jam2=' + $('#jamektubasi').val();
+        }
+        //update_5.8.3b#1venti
+
+        url_tarif = '&tarif_rs_non_bedah=' + document.getElementById('tarif_rs_non_bedah').value;
+        url_tarif += '&tarif_rs_bedah=' + document.getElementById('tarif_rs_bedah').value;
+        url_tarif += '&tarif_rs_konsultasi=' + document.getElementById('tarif_rs_konsultasi').value;
+        url_tarif += '&tarif_rs_tenaga_ahli=' + document.getElementById('tarif_rs_tenaga_ahli').value;
+        url_tarif += '&tarif_rs_keperawatan=' + document.getElementById('tarif_rs_keperawatan').value;
+        url_tarif += '&tarif_rs_penunjang=' + document.getElementById('tarif_rs_penunjang').value;
+        url_tarif += '&tarif_rs_radiologi=' + document.getElementById('tarif_rs_radiologi').value;
+        url_tarif += '&tarif_rs_laboratorium=' + document.getElementById('tarif_rs_laboratorium').value;
+        url_tarif += '&tarif_rs_pelayanan_darah=' + document.getElementById('tarif_rs_pelayanan_darah').value;
+        url_tarif += '&tarif_rs_rehabilitasi=' + document.getElementById('tarif_rs_rehabilitasi').value;
+        url_tarif += '&tarif_rs_kamar=' + document.getElementById('tarif_rs_kamar').value;
+        url_tarif += '&tarif_rs_rawat_intensif=' + document.getElementById('tarif_rs_rawat_intensif').value;
+        url_tarif += '&tarif_rs_obat=' + document.getElementById('tarif_rs_obat').value;
+        url_tarif += '&tarif_rs_obat_kemoterapi=' + document.getElementById('tarif_rs_obat_kemoterapi').value;
+        url_tarif += '&tarif_rs_obat_kronis=' + document.getElementById('tarif_rs_obat_kronis').value;
+        url_tarif += '&tarif_rs_alkes=' + document.getElementById('tarif_rs_alkes').value;
+        url_tarif += '&tarif_rs_bmhp=' + document.getElementById('tarif_rs_bmhp').value;
+        url_tarif += '&tarif_rs_sewa_alat=' + document.getElementById('tarif_rs_sewa_alat').value;
+        //update_5.8.0b#1
+        if ($("#is_pasien_tb_ya").is(':checked')) {
+            url += '&is_pasien_tb_ya=t';
+        }
+        url += '&dializerp=' + dializerp;
+
+        //update_5.8.0b#1
+
+        $.ajax({
+            url: '?mod=idrg&cmd=eclaim_fill_update&regpid={REGPID}&' + url + url_tarif,
+            type: 'GET',
+            crossDomain: true,
+            dataType: 'json',
+            success: function (data) {
+
+                if (data.response_code != 200) {
+                    alert('Response Code : \n [ ' + data.response_code + ' :: ' + data.response_msg + '] \n ' + data.double_sep);
+                    return false;
+                } else {
+                    // langsung kirim ke grouping pertama
+                    alert('Response Code : \n [ ' + data.response_code + ' :: ' + data.response_msg + ']');
+                    $('.idrg_header').show(); // tampilkan menu idrg
+
+                }
+
+            },
+            error: function () { alert('gagal'); }
+        });
+    }
+
+    function fill_update_date_claim() {
+
+        var sep = '{SEP}';
+        var noka = '{VNOKA}';
+        var regdate = '{SENDREGDATE}';
+        var disdate = '{SENDDISDATE}';
+        var jnsrawat = '{SENDJNSRAWAT}';
+        var klsrawat = document.getElementById('sendkelas').value;
+        var berat = '{BERAT}';
+        var disstatus = document.getElementById('keluar').value;
+        var icd10 = '{ICD10SEND}';
+        var icd9 = '{ICD9SEND}';
+        var subacute = document.getElementById('sub_acute').value;
+        var cronic = document.getElementById('cronic').value;
+        var tarif_rs = '{TARIFRS}';
+        var tarif_poly_eks = document.getElementById('tarif_poly_eks').value;
+        var dpjp = '{DOKTER}';
+        var cob_cd = document.getElementById('cob_cd').value;
+        var pct = document.getElementById('pct').value;
+
+        var intensif = document.getElementById('ari').checked;
+        if (intensif == true) {
+            var icu_indikator = 1;
+        } else {
+            var icu_indikator = 0;
+        }
+
+        var icu_los = document.getElementById('rawat_intensif').value;
+        var ventilator = document.getElementById('ventilator').value;
+
+        // NAIK KELAS
+        var naik_kelas = document.getElementById('naik').checked;
+
+        if (naik_kelas == true) {
+            var naik = 't';
+
+            if (document.getElementById('naik_kelas2').checked) {
+                naik_ke_kelas = document.getElementById('naik_kelas2').value;
+            } else if (document.getElementById('naik_kelas1').checked) {
+                naik_ke_kelas = document.getElementById('naik_kelas1').value;
+            } else if (document.getElementById('naik_kelasvip').checked) {
+                naik_ke_kelas = document.getElementById('naik_kelasvip').value;
+            } else if (document.getElementById('naik_kelasvvip').checked) {
+                naik_ke_kelas = document.getElementById('naik_kelasvvip').value;
+            }
+            var los_naikkelas = document.getElementById('los_naikkelas').value;
+        } else {
+            var naik = 'f';
+            var naik_ke_kelas = 0;
+            var los_naikkelas = 0;
+        }
+        // end naik keas
+
+        var kodetarif = document.getElementById('kodetarif').value;
+        var payor_id = '{PAYOR_ID}';
+        var payor_cd = document.getElementById('payor_cd').value;
+        var coder_nik = '{CODERNIK}';
+
+
+        if (payor_cd == '') {
+            alert('Jaminan Belum di Pilih!');
+            document.getElementById('keluar').focus();
+            return false;
+        }
+
+
+        if (disstatus == '') {
+            alert('Cara Pulang Belum di Pilih!');
+            document.getElementById('keluar').focus();
+            return false;
+        }
+
+        if (kodetarif == '') {
+            alert('Jenis TarifBelum di Pilih!');
+            document.getElementById('kodetarif').focus();
+            return false;
+        }
+
+
+        var url = 'sep=' + sep + '&noka=' + noka + '&regdate=' + regdate + '&disdate=' + disdate + '&jnsrawat=' + jnsrawat + '&klsrawat=' + klsrawat + '&berat=' + berat + '&disstatus=' + disstatus;
+        var url = url + '&icd10=' + icd10 + '&icd9=' + icd9 + '&subacute=' + subacute + '&cronic=' + cronic + '&tarif_rs=' + tarif_rs + '&tarif_poly_eks=' + tarif_poly_eks;
+        var url = url + '&dpjp=' + dpjp + '&icu_indikator=' + icu_indikator + '&icu_los=' + icu_los + '&ventilator=' + ventilator + '&kodetarif=' + kodetarif;
+        var url = url + '&payor_cd=' + payor_cd + '&coder_nik=' + coder_nik + '&naik_kelas=' + naik + '&naik_ke_kelas=' + naik_ke_kelas + '&los_naikkelas=' + los_naikkelas;
+        var url = url + '&cob_cd=' + cob_cd + '&pct=' + pct;
+        $.ajax({
+            url: '?mod=webservice&cmd=eclaim_fill_update&regpid={REGPID}&' + url,
+            type: 'GET',
+            crossDomain: true,
+            dataType: 'json',
+            success: function (data) {
+
+                if (data.response_code != 200) {
+                    //								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+                    alert('Response Code : \n [ ' + data.response_code + ' :: ' + data.response_msg + '] \n ' + data.double_sep);
+                    return false;
+                } else {
+                    alert(data.response_msg);
+                    window.location.reload();
+                }
+
+            },
+            error: function () { alert('gagal'); }
+        });
+
+    }
+
+    function grouping_kedua() {
+
+        var sep = '{SEP}';
+        var sp = 'sp_' + document.getElementById('special_SP').value;
+        var spro = 'spro_' + document.getElementById('special_SPRO').value;
+        var si = 'si_' + document.getElementById('special_SI').value;
+        var sd = 'sd_' + document.getElementById('special_SD').value;
+
+        var selected_sp = document.getElementById('special_SP').value;
+        var selected_spro = document.getElementById('special_SPRO').value;
+        var selected_sinv = document.getElementById('special_SI').value;
+        var selected_sdrug = document.getElementById('special_SD').value;
+
+        var special_cmg = sp + '#' + spro + '#' + si + '#' + sd;
+        var special_cmg = special_cmg.replace('sp_#', '');
+        var special_cmg = special_cmg.replace('spro_#', '');
+        var special_cmg = special_cmg.replace('si_#', '');
+        var special_cmg = special_cmg.replace('sd_#', '');
+        var special_cmg = special_cmg.replace('sp_', '');
+        var special_cmg = special_cmg.replace('spro_', '');
+        var special_cmg = special_cmg.replace('si_', '');
+        var special_cmg = special_cmg.replace('sd_', '') + '#';
+        var special_cmg = special_cmg.replace('##', '');
+        var special_cmg = special_cmg.replace('#', '-');
+
+        //		alert(special_cmg);
+
+        var urlselectedcmg = '&sp=' + selected_sp + '&spro=' + selected_spro + '&sinv=' + selected_sinv + '&sdrug=' + selected_sdrug;
+
+        var url = 'sep=' + sep + '&special_cmg=' + special_cmg + urlselectedcmg;
+
+        //update_5.8.0b#1
+        if ($("#is_pasien_tb_ya").is(':checked')) {
+            url += '&is_pasien_tb_ya=t';
+        }
+        //update_5.8.0b#1
+
+        //B:blocking kemo terapi
+        var txt_kemo = $('.hasil').find('tr').eq(2).find('td').eq(1).html();
+        if (txt_kemo.toLowerCase().includes("kemoterapi")) {
+            var tarifVal = $('#tarif_rs_obat_kemoterapi_format').val();
+            if (!tarifVal || tarifVal == 0) {
+                alert('Obat Kemoterapi belum di input!');
+                $('#tarif_rs_obat_kemoterapi_format').focus();
+                return false;
+            }
+        }
+        //E:blocking kemo terapi
+
+        $.ajax({
+            url: '?mod=webservice&cmd=eclaim_grouping_stage2&regpid={REGPID}&' + url,
+            type: 'GET',
+            crossDomain: true,
+            dataType: 'json',
+            success: function (data) {
+
+                if (data.response_code != 200) {
+                    alert('Response Code :: ' + data.response_code + '  \nResponse Message :: ' + data.response_msg);
+                    return false;
+                } else {
+                    alert(data.response_msg);
+                    window.location.reload();
+                }
+
+            },
+            error: function () { alert('gagal'); }
+        });
+
+    }
+
+    function final() {
+
+        var sep = '{SEP}';
+        var url = 'sep=' + sep;
+        $.ajax({
+            url: '?mod=webservice&cmd=eclaim_final&regpid={REGPID}&' + url,
+            type: 'GET',
+            crossDomain: true,
+            dataType: 'json',
+            success: function (data) {
+
+                if (data.response_code != 200) {
+                    alert('Response Code :: ' + data.response_code + '  \nResponse Message :: ' + data.response_msg);
+                    return false;
+                } else {
+                    alert(data.response_msg);
+                    window.location.reload();
+                }
+
+            },
+            error: function () { alert('gagal'); }
+        });
+
+    }
+
+    function reedit() {
+
+        var sep = '{SEP}';
+        var url = 'sep=' + sep;
+        $.ajax({
+            url: '?mod=webservice&cmd=eclaim_reedit&regpid={REGPID}&' + url,
+            type: 'GET',
+
+
+            crossDomain: true,
+            dataType: 'json',
+            success: function (data) {
+
+                if (data.response_code != 200) {
+                    alert('Response Code :: ' + data.response_code + '  \nResponse Message :: ' + data.response_msg);
+                    return false;
+                } else {
+                    alert(data.response_msg);
+                    window.location.reload();
+                }
+
+            },
+            error: function () { alert('gagal'); }
+        });
+
+    }
+
+    function send_claim_data_center_individual() {
+
+        var sep = '{SEP}';
+        var url = 'sep=' + sep;
+        $.ajax({
+            url: '?mod=webservice&cmd=eclaim_data_center_individual&regpid={REGPID}&' + url,
+            type: 'GET',
+            crossDomain: true,
+            dataType: 'json',
+            success: function (data) {
+
+                if (data.response_code != 200) {
+                    alert('Response Code :: ' + data.response_code + '  \nResponse Message :: ' + data.response_msg);
+                    return false;
+                } else {
+                    alert(data.response_msg);
+                    window.location.reload();
+                }
+
+            },
+            error: function () { alert('gagal'); }
+        });
+
+    }
+
+    function cetak_klaim() {
+
+        popFullScreen2('printnew.php?mod=idrg_nh&cmd=eclaim_print&regpid={REGPID}');
+        return false;
+
+    }			
+</script>
+
+<script>
+    //autocomplete for icd10         
+    $(document).ready(function () {
+
+        $("#key_icd10").autocomplete("?mod=idrg&cmd=search_icd10", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true,
+            dataType: 'json',
+
+            parse: function (data) {
+                return $.map(data, function (item) {
+                    return {
+                        data: item,
+                        value: item.kode,
+                        result: item.str
+                    };
+                });
+            },
+
+            formatItem: function (item) {
+                if (item.validcode === 'f') {
+                    return '<span style="color:#ccc;cursor:default;pointer-events:none;">'
+                        + item.str + '</span>';
+                }
+                return item.str;
+            },
+        }).result(function (event, item) {
+            if (item.validcode === 'f') {
+                event.preventDefault();
+                alert("Diagnosis ini tidak valid untuk grouping");
+                return false;
+            }
+            add_diagnosa(item.nama, item.kode, item.accpdx, item.asterisk);
+            this.value = "";
+        });
+
+        $("#key_icd10_inacbg").autocomplete("?mod=idrg&cmd=search_icd10_inacbg", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#key_icd10_inacbg").result(function (event, data, formatted) {
+            if (data) {
+                var kode = data[1];
+
+                $.post('?mod=patient_icd_noheader&cmd=get_icd10', { kode: kode }, function (data) {
+                    var hasil = $.evalJSON(data);
+                    if (hasil[0].status == '1') {
+                        //add_icd10(hasil[1].icdid, hasil[1].nama, hasil[1].kode);
+                        add_diagnosa_inacbg(hasil[1].nama, hasil[1].kode);
+                        document.getElementById('key_icd10_inacbg').value = '';
+                    }
+                    else {
+                        alert('Parameter tersebut tidak tersedia di sistem!');
+                        document.getElementById('key_icd10_inacbg').value = '';
+                    }
+                });
+            }
+        });
+
+        $("#key_prosedur").autocomplete("?mod=idrg&cmd=search_icd9",
+            {
+                minChars: 3,
+                width: 350,
+                mustMatch: true,
+                dataType: 'json',
+
+                parse: function (data) {
+                    return $.map(data, function (item) {
+                        return {
+                            data: item,
+                            value: item.code,
+                            result: item.str
+                        };
+                    });
+                },
+
+                formatItem: function (item) {
+                    if (item.validcode === 'f') {
+                        return '<span style="color:#ccc;cursor:default;pointer-events:none;">'
+                            + item.str + '</span>';
+                    }
+                    return item.str;
+                },
+            }).result(function (event, item) {
+                if (item.validcode === 'f') {
+                    event.preventDefault();
+                    alert("Prosedur ini tidak valid untuk grouping");
+                    return false;
+                }
+                add_prosedur(item.str, item.code);
+                this.value = "";
+            });
+
+
+
+        $("#key_prosedur_inacbg").autocomplete("?mod=idrg&cmd=search_icd9_inacbg", {
+            minChars: 3,
+            width: 350,
+            mustMatch: true
+        });
+
+        $("#key_prosedur_inacbg").result(function (event, data, formatted) {
+            if (data) {
+                var aui = data[1];
+
+                $.post('?mod=idrg&cmd=get_icd9', { aui: aui }, function (data) {
+
+                    var hasil = $.evalJSON(data);
+                    if (hasil[0].status == '1') {
+                        add_prosedur_inacbg(hasil[1].str, hasil[1].code);
+                        document.getElementById('key_prosedur_inacbg').value = '';
+                    }
+                    else {
+                        alert('Parameter tersebut tidak tersedia di sistem!');
+                        document.getElementById('key_prosedur_inacbg').value = '';
+                    }
+                });
+            }
+        });
+
+        cariData();
+
+    });
+
+    function cariData() {
+        $.post('?mod=idrg&cmd=get_diagnosa', { sep: '{SEP}' }, function (response) {
+            const datas = JSON.parse(response);
+
+            const dataArr = datas.data.expanded || [];
+
+            if (dataArr.length > 0) {
+                console.log("ambil data diagnosis dari API");
+                for (const item of dataArr) {
+                    // add_diagnosa(item['display'], item['code']);
+
+                    // ambil data icd10 ke db karena hasil API tidak lengkap 
+                    $.post('?mod=idrg&cmd=search_icd10', { q: item['code'] }, function (response) {
+                        const data = JSON.parse(response)[0];
+                        add_diagnosa(data.nama, data.kode, data.accpdx, data.asterisk);
+                    });
+                }
+
+
+            } else {
+                console.log("ambil data dari table patient_icd");
+                $.post('?mod=idrg&cmd=patient_icd10', { regpid: '{REGPID}' }, function (response) {
+                    const datas = JSON.parse(response);
+
+                    for (const data of datas) {
+                        add_diagnosa(data['nama'], data['kode']);
+                    }
+                })
+            }
+        });
+
+        $.post('?mod=idrg&cmd=get_prosedur', { sep: '{SEP}' }, function (response) {
+            const datas = JSON.parse(response);
+
+            const dataArr = datas.data.expanded || [];
+
+            if (dataArr.length > 0) {
+                console.log("ambil data prosedur dari API");
+                for (let i = 0; i < dataArr.length; i++) {
+                    console.log(dataArr[i]['multiplicity']);
+
+                    add_prosedur(dataArr[i]['display'], dataArr[i]['code'], dataArr[i]['multiplicity']);
+                    change_qty_prosedur(i);
+                }
+            } else {
+                console.log("ambil data dari table patient_icd9");
+                $.post('?mod=idrg&cmd=patient_icd9', { regpid: { REGPID } }, function (response) {
+                    var datas = JSON.parse(response);
+                    for (const data of datas) {
+                        add_prosedur(data['str'], data['code']);
+                    }
+                });
+            }
+        })
+
+        $.post('?mod=idrg&cmd=get_grouping_idrg', { regpid: '{REGPID}' }, function (data) {
+            console.log("get grouping data from db");
+            if (data == '[]') {
+                console.log("tidak ada data grouping idrg");
+                return;
+            }
+
+            const hasil = $.evalJSON(data);
+
+            $('#gi_mdc_num').val(hasil['mdc_num']);
+            $('#gi_mdc_desc').val(hasil['mdc_desc']);
+            $('#gi_drg_code').val(hasil['drg_code']);
+            $('#gi_drg_desc').val(hasil['drg_desc']);
+            $('#gi_info').val(hasil['info']);
+            $('#gi_jenis_rawat').val('{JENISRAWAT}');
+            $('#gi_status').val(hasil['status']);
+            $('#gi_header').val(hasil['header']);
+
+            $('#gi_mdc_desc').css('color', hasil['mdc_color']);
+            $('#gi_drg_desc').css('color', hasil['drg_color']);
+            $('#container_header').css('background-color', hasil['bg_color_header']);
+            $('#container_header').children().css('background-color', hasil['bg_color_header']);
+            $('#gi_body tbody tr td input').css('background-color', hasil['bg_color_body']);
+            $('#gi_body tbody tr td').css('background-color', hasil['bg_color_body']);
+
+            $('#key_icd10').css('pointer-events', hasil['pointer_events']);
+            $('#key_prosedur').css('pointer-events', hasil['pointer_events']);
+            $('#list_diag_idrg').css('pointer-events', hasil['pointer_events']);
+            $('#list_prosedur_idrg').css('pointer-events', hasil['pointer_events']);
+
+            if (hasil['is_final_idrg'] == 't') {
+                $('#btn_idrg_final').hide();
+                $('#btn_idrg_edit').show();
+                $('#btn_grouping_idrg').hide();
+                $('#btn_set_claim_data').hide();
+
+                $('#grouping_idrg').show();
+                $('.idrg_header').show();
+
+                // nonaktifkan seluruh inputan sebelum proses grouping
+                $(`#key_icd10, #key_prosedur, #list_diag_idrg, #list_prosedur_idrg
+       , #payor_cd, #cob_cd, #sendkelas, #sub_acute, #cronic, #keluar
+       , #kodetarif, #is_pasien_tb_ya, #cara_masuk, #ptt, #tarif_rs_non_bedah_format
+       , #tarif_rs_konsultasi_format, #tarif_rs_tenaga_ahli_format
+       , #tarif_rs_keperawatan_format, #tarif_rs_penunjang_format
+       , #tarif_rs_radiologi_format, #tarif_rs_laboratorium_format
+       , #tarif_rs_pelayanan_darah_format, #tarif_rs_rehabilitasi_format
+       , #tarif_rs_kamar_format, #tarif_rs_rawat_intensif_format
+       , #tarif_rs_obat_format, #tarif_rs_obat_kemoterapi_format
+       , #tarif_rs_obat_kronis_format, #tarif_rs_alkes_format
+       , #tarif_rs_bmhp_format, #tarif_rs_sewa_alat_format, #sistole, #diastole   
+       , #tarif_rs_bedah_format, #ari, #naik, #nomor_register_sitb
+       , #naik_kelas2, #naik_kelas1, #naik_kelasvip, #naik_kelasvvip
+       , #los_naikkelas, #pct, #btn_sitb_ubah
+       `).css('pointer-events', 'none');
+            } else {
+                $('#btn_idrg_final').show();
+                $('#btn_idrg_edit').hide();
+                $('#btn_grouping_idrg').show();
+                $('#btn_set_claim_data').show();
+
+                // aktifkan seluruh inputan sebelum proses grouping
+                $(`#key_icd10, #key_prosedur, #list_diag_idrg, #list_prosedur_idrg
+       , #payor_cd, #cob_cd, #sendkelas, #sub_acute, #cronic, #keluar
+       , #kodetarif, #is_pasien_tb_ya, #cara_masuk, #ptt, #tarif_rs_non_bedah_format
+       , #tarif_rs_konsultasi_format, #tarif_rs_tenaga_ahli_format
+       , #tarif_rs_keperawatan_format, #tarif_rs_penunjang_format
+       , #tarif_rs_radiologi_format, #tarif_rs_laboratorium_format
+       , #tarif_rs_pelayanan_darah_format, #tarif_rs_rehabilitasi_format
+       , #tarif_rs_kamar_format, #tarif_rs_rawat_intensif_format
+       , #tarif_rs_obat_format, #tarif_rs_obat_kemoterapi_format
+       , #tarif_rs_obat_kronis_format, #tarif_rs_alkes_format
+       , #tarif_rs_bmhp_format, #tarif_rs_sewa_alat_format, #sistole, #diastole   
+       , #tarif_rs_bedah_format, #ari, #naik, #nomor_register_sitb
+       , #naik_kelas2, #naik_kelas1, #naik_kelasvip, #naik_kelasvvip
+       , #los_naikkelas, #pct, #btn_sitb_ubah
+       `).css('pointer-events', 'auto');
+            }
+
+        });
+
+        // get diagnosa inacbg
+        $.post('?mod=idrg&cmd=get_diagnosa_inacbg', { sep: '{SEP}' }, function (response) {
+            const datas = JSON.parse(response);
+
+            const dataArr = datas.data.expanded || [];
+
+            if (dataArr.length > 0) {
+                console.log("ambil data diagnosis dari API");
+                for (const item of dataArr) {
+                    im_warn = (item["metadata"]["code"] == "400") ? item["metadata"]["message"] : '';
+                    add_diagnosa_inacbg(item['display'], item['code'], im_warn);
+                }
+            }
+        });
+
+        // get prosedur inacbg
+        $.post('?mod=idrg&cmd=get_prosedur_inacbg', { sep: '{SEP}' }, function (response) {
+            const datas = JSON.parse(response);
+
+            const dataArr = datas.data.expanded || [];
+
+            if (dataArr.length > 0) {
+                console.log("ambil data prosedur dari API");
+                for (const item of dataArr) {
+                    im_warn = (item["metadata"]["code"] == "400") ? item["metadata"]["message"] : '';
+                    add_prosedur_inacbg(item['display'], item['code'], im_warn);
+                }
+            }
+        });
+
+        $.post('?mod=idrg&cmd=get_grouping_inacbg', { regpid: '{REGPID}' }, function (data) {
+            console.log("get grouping inacbg data from db");
+            if (data == '[]') {
+                console.log("tidak ada data grouping inacbg");
+                return;
+            }
+
+            const hasil = $.evalJSON(data);
+
+            $('#inacbg_info').val(hasil['info']);
+            $('#inacbg_header_table').val(hasil['header']);
+            $('#inacbg_desc').val(hasil['cbg_description']);
+            $('#inacbg_code').val(hasil['cbg_code']);
+            $('#inacbg_base_tariff').val(duit_format(hasil['base_tariff']));
+            $('#inacbg_tariff').val(duit_format(hasil['tariff']));
+            $('#inacbg_status').val(hasil['status']);
+            $('#selectSP').html(hasil['selectSP']);
+            $('#selectSPROS').html(hasil['selectSPROS']);
+            $('#selectSI').html(hasil['selectSI']);
+            $('#selectSD').html(hasil['selectSD']);
+
+            $('#inacbg_grouping_header').css('background-color', hasil['bg_color_header']);
+            $('#inacbg_grouping_header').children().css('background-color', hasil['bg_color_header']);
+            $('#inacbg_grouping_body tbody tr td input').css('background-color', hasil['bg_color_body']);
+            $('#inacbg_grouping_body tbody tr td').css('background-color', hasil['bg_color_body']);
+
+            $('#key_icd10_inacbg').css('pointer-events', hasil['pointer_events']);
+            $('#key_prosedur_inacbg').css('pointer-events', hasil['pointer_events']);
+            $('#list_diag_inacbg').css('pointer-events', hasil['pointer_events']);
+            $('#list_prosedur_inacbg').css('pointer-events', hasil['pointer_events']);
+
+
+
+            if (hasil['is_final_idrg'] == 't') {
+                $('#inacbg_header').show();
+                $('#inacbg').show();
+            } else {
+                $('#inacbg_header').hide();
+                $('#inacbg_grouping').hide();
+                $('#inacbg').hide();
+            }
+
+            if (hasil['is_final_inacbg'] == 't') {
+                $('#inacbg_grouping').show();
+
+                $('#btn_inacbg_final').hide();
+                $('#btn_inacbg_import').hide();
+                $('#btn_inacbg_grouping').hide();
+                $('#btn_inacbg_edit').show();
+                $('#claim_container').show();
+
+                // special procedure
+                $('#sp_txt').show();
+                $('#sp_txt').html(hasil['special_cmg_procedure_desc']);
+                $('#selectSP #special_SP').hide();
+                $('#inacbg_sp_code').val(hasil['special_cmg_procedure']);
+                $('#inacbg_sp_tariff').val(duit_format(hasil['tarif_sp']));
+
+                // special drug
+                $('#sd_txt').show();
+                $('#sd_txt').html(hasil['special_cmg_drug_desc']);
+                $('#selectSD #special_SD').hide();
+                $('#inacbg_sd_code').val(hasil['special_cmg_drug']);
+                $('#inacbg_sd_tariff').val(duit_format(hasil['tarif_sdrug']));
+
+                // special inv
+                $('#si_txt').show();
+                $('#si_txt').html(hasil['special_cmg_inv_desc']);
+                $('#selectSI #special_SI').hide();
+                $('#inacbg_si_code').val(hasil['special_cmg_inv']);
+                $('#inacbg_si_tariff').val(duit_format(hasil['tarif_sinv']));
+
+                // special pros
+                $('#spros_txt').show();
+                $('#si_txt').html(hasil['special_cmg_prosthesis_desc']);
+                $('#selectSPROS #special_SPROS').hide();
+                $('#inacbg_spros_code').val(hasil['special_cmg_prosthesis']);
+                $('#inacbg_spros_tariff').val(duit_format(hasil['tarif_prothesis']));
+
+                if (hasil['is_claim_send'] == 't') {
+                    $('#claim_status').val('Final');
+                    $('#claim_dc').val('Terkirim');
+                    $('#claim_dc').css('color', 'black');
+
+                } else {
+                    $('#claim_status').val('Final');
+                    $('#claim_dc').val('Klaim belum terkirim ke Pusat Data Kementerian Kesehatan');
+                    $('#claim_dc').css('color', 'red');
+                }
+
+                if (hasil['finalisasi'] == 't') {
+                    $('#btn_claim_final').hide();
+                    $('#btn_claim_edit').show();
+                    $('#btn_claim_send').show();
+                    $('#btn_claim_print').show();
+                    $('#btn_inacbg_edit').hide();
+                    $('#btn_idrg_edit').hide();
+
+                    $('#claim_container').show();
+                } else {
+                    $('#btn_claim_final').show();
+                    $('#btn_claim_edit').hide();
+                    $('#btn_claim_send').hide();
+                    $('#btn_claim_print').hide();
+                    $('#btn_inacbg_edit').show();
+                    $('#btn_idrg_edit').show();
+
+                    $('#claim_container').hide();
+                }
+
+
+            } else {
+                $('#btn_inacbg_final').show();
+                $('#btn_inacbg_import').show();
+                $('#btn_inacbg_grouping').show();
+                $('#btn_inacbg_edit').hide();
+                $('#claim_container').hide();
+
+                $('#claim_status').val('Final');
+                $('#claim_dc').val('Klaim belum terkirim ke Pusat Data Kementerian Kesehatan');
+                $('#claim_dc').css('color', 'red');
+
+            }
+        })
+    }
+
+    function add_diagnosa(str, code, accpdx = 't', asterisk = 'f') {
+        var tblList = document.getElementById('list_diag_idrg');
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+
+        var asterisk_str = asterisk == 't' ? '*' : '';
+
+        if (lastRow === 0 && (accpdx === 'f' || asterisk === 't')) {
+            alert(`Diagnosis ${code}${asterisk_str} tidak boleh menjadi Diagnosis Primer.`);
+            return;
+        }
+
+        var row = tblBody.insertRow(lastRow);
+        var status = (lastRow == 0)
+            ? '<i class="proc-status" style="color:#999; margin-left:1%">Primary</i>'
+            : '<i class="proc-status" style="color:#999; margin-left:1%">Secondary</i>';
+
+        var newCell = row.insertCell(0);
+        newCell.style.border = "none";
+        newCell.style.borderBottom = "1px solid black !important";
+        newCell.style.padding = "10px 0 10px 10px";
+        newCell.style.fontSize = "13px";
+        newCell.innerHTML = `
+    
+        <div id="icd10_${lastRow}" on onclick="toggleEditDiagnosa(${lastRow})" style="width:100%;">
+        ${str} <b style="background-color: #EDFDFB; border-radius: 10px; padding: 0 5px; border: 1px solid gray">${code}${asterisk_str}</b> 
+        ${status}
+        
+        <button style="display: none; color:black; background-color: #fff; border: 1px solid #8A98AF; border-radius: 10px;" id="btn_del_${lastRow}" type="button" onclick="removeDiagRow(this)">
+          <img src="images/icon/cancel_admission.gif" alt="icon-del">
+          Delete
+        </button>
+
+        </div>
+`;
+        newCell.innerHTML += "<input type='hidden' name='str[" + lastRow + "]' id='str[" + lastRow + "]' value='" + str + "'>";
+        newCell.innerHTML += "<input type='hidden' name='code[" + lastRow + "]' id='code[" + lastRow + "]' value='" + code + "'>";
+        newCell.innerHTML += "<input type='hidden' name='accpdx[" + lastRow + "]' id='accpdx[" + lastRow + "]' value='" + accpdx + "'>";
+        newCell.innerHTML += "<input type='hidden' name='asterisk[" + lastRow + "]' id='asterisk[" + lastRow + "]' value='" + asterisk + "'></div>";
+    }
+
+    function add_prosedur(str, code, multiplicity = '1') {
+        var tblList = document.getElementById('list_prosedur_idrg');
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+        var row = tblBody.insertRow(lastRow);
+        var status = (lastRow == 0)
+            ? '<i class="proc-status" style="color:#999;">Primary</i>'
+            : '<i class="proc-status" style="color:#999;">Secondary</i>';
+
+        var newCell = row.insertCell(0);
+        newCell.style.border = "none";
+        newCell.style.borderBottom = "1px solid black !important";
+        newCell.style.padding = "10px 0 10px 10px";
+        newCell.style.fontSize = "13px";
+        newCell.innerHTML = `
+    <div style="display: flex; justify-content: space-between;">
+        <div id="icd9_${lastRow}" onclick="toggleEditProsedur(${lastRow})" style="width:100%;">
+        ${str} <b style="background-color: #EDFDFB; border-radius: 10px; padding: 0 5px; border: 1px solid gray">${code}</b> 
+        ${status}
+        <input type="text" id="qty_prosedur_${lastRow}" name="qty_prosedur_${lastRow}" value="${multiplicity}" style="width:50px; border: none; font-weight: bold; font-size: 13px; padding: 0 5px;" readonly>
+        <button style="display: none; color:black; background-color: #fff; border: 1px solid #8A98AF; border-radius: 10px;" id="btn_del_prosedur_${lastRow}" type="button" onclick="removeProcedureRow(this)">
+          <img src="images/icon/cancel_admission.gif" alt="icon-del">
+          Delete
+        </button>
+        </div>
+        <div> 
+            <input style="display: none; width:50px;" type="number" id="qty_inp_${lastRow}" name="qty_inp_${lastRow}" value="${multiplicity}" min="1" onchange="change_qty_prosedur(${lastRow})">
+        </div>
+    </div>
+`;
+        newCell.innerHTML += "<input type='hidden' name='str_prosedur[" + lastRow + "]' id='str_prosedur[" + lastRow + "]' value='" + str + "'>";
+        newCell.innerHTML += "<input type='hidden' name='code_prosedur[" + lastRow + "]' id='code_prosedur[" + lastRow + "]' value='" + code + "'></div>";
+
+        change_qty_prosedur(lastRow);
+    }
+
+    function removeDiagRow(btn) {
+        const tblList = document.getElementById('list_diag_idrg');
+        const tblBody = tblList.tBodies[0];
+        const rows = tblBody.rows;
+        const row = btn.closest('tr');
+        const rowIndex = Array.from(rows).indexOf(row);
+
+        if (rowIndex === 0 && rows.length > 1) {
+            const nextRow = rows[1];
+            const accpdx = nextRow.querySelector('input[name^="accpdx"]');
+            const asterisk = nextRow.querySelector('input[name^="asterisk"]');
+            const code = nextRow.querySelector('input[name^="code"]');
+
+            const accpdxVal = accpdx ? accpdx.value : '';
+            const asteriskVal = asterisk ? asterisk.value : '';
+            const codeVal = code ? code.value : '';
+
+            const asteriskString = asteriskVal == 't' ? '*' : '';
+
+            if (accpdxVal === 'f' || asteriskVal === 't') {
+                alert(`Tidak bisa menghapus karena diagnosis ${codeVal}${asteriskString} tidak valid sebagai diagnosa utama.`);
+                return;
+            }
+        }
+
+        row.remove();
+        updateDiagnosaLabels();
+    }
+
+    function removeProcedureRow(btn) {
+        const row = btn.closest('tr');
+        row.remove();
+        updateProcedureLabels();
+    }
+
+    function updateDiagnosaLabels() {
+        const rows = document.querySelectorAll("#list_diag_idrg tbody tr");
+
+        rows.forEach((row, idx) => {
+            const statusElem = row.querySelector("i.proc-status");
+            if (statusElem) {
+                statusElem.textContent = idx === 0 ? "Primary" : "Secondary";
+            }
+
+            const container = row.querySelector("div[id^='icd10_']");
+            if (container) {
+                container.id = `icd10_${idx}`;
+                container.setAttribute("onclick", `toggleEditDiagnosa(${idx})`);
+            }
+
+            const btnDel = row.querySelector("button[id^='btn_del_']");
+            if (btnDel) {
+                btnDel.id = `btn_del_${idx}`;
+                btnDel.hide();
+            }
+
+            const hiddenStr = row.querySelector("input[id^='str\\[']");
+            if (hiddenStr) hiddenStr.id = hiddenStr.name = `str[${idx}]`;
+
+            const hiddenCode = row.querySelector("input[id^='code\\[']");
+            if (hiddenCode) hiddenCode.id = hiddenCode.name = `code[${idx}]`;
+        })
+    }
+
+    function updateProcedureLabels() {
+        const rows = document.querySelectorAll("#list_prosedur_idrg tbody tr");
+        rows.forEach((row, idx) => {
+            // update teks status
+            const statusElem = row.querySelector("i.proc-status");
+            if (statusElem) {
+                statusElem.textContent = idx === 0 ? "Primary" : "Secondary";
+            }
+
+            const container = row.querySelector("div[id^='icd9_']");
+            if (container) {
+                container.id = `icd9_${idx}`;
+                container.setAttribute("onclick", `toggleEditProsedur(${idx})`);
+            }
+
+            // update id untuk setiap element
+            const qtyText = row.querySelector("input[id^='qty_prosedur_']");
+            if (qtyText) qtyText.id = qtyText.name = `qty_prosedur_${idx}`;
+            const qtyInp = row.querySelector("input[id^='qty_inp_']");
+            if (qtyInp) {
+                qtyInp.id = qtyInp.name = `qty_inp_${idx}`;
+                qtyInp.hide();
+            }
+
+            const btnDel = row.querySelector("button[id^='btn_del_prosedur_']");
+            if (btnDel) {
+                btnDel.id = `btn_del_prosedur_${idx}`;
+                btnDel.hide();
+            }
+
+            const hiddenStr = row.querySelector("input[id^='str_prosedur\\[']");
+            if (hiddenStr) hiddenStr.id = hiddenStr.name = `str_prosedur[${idx}]`;
+            const hiddenCode = row.querySelector("input[id^='code_prosedur\\[']");
+            if (hiddenCode) hiddenCode.id = hiddenCode.name = `code_prosedur[${idx}]`;
+
+        });
+    }
+
+    function change_qty_prosedur(idx) {
+        const value = $(`#qty_inp_${idx}`).val();
+
+        $(`#qty_prosedur_${idx}`).val(value + ' kali');
+
+        if (value == 1) $(`#qty_prosedur_${idx}`).val('');
+    }
+
+    function toggleEditDiagnosa(idx) {
+        const btnDelDiag = $('#btn_del_' + idx).css('display');
+        if (btnDelDiag == 'none') $('#btn_del_' + idx).show();
+        else $('#btn_del_' + idx).hide();
+    }
+
+    function toggleEditProsedur(idx) {
+        const qtyDisp = $('#qty_inp_' + idx).css('display');
+        const btnDelProsedur = $('#btn_del_prosedur_' + idx).css('display');
+
+        if (qtyDisp == 'none') $('#qty_inp_' + idx).show();
+        else $('#qty_inp_' + idx).hide();
+
+        if (btnDelProsedur == 'none') $('#btn_del_prosedur_' + idx).show();
+        else $('#btn_del_prosedur_' + idx).hide();
+    }
+
+    function toggleEditDiagnosaInacbg(idx) {
+        const btnDelDiag = $('#btn_del_diag_inacbg_' + idx).css('display');
+
+        if (btnDelDiag == 'none') $('#btn_del_diag_inacbg_' + idx).show();
+        else $('#btn_del_diag_inacbg_' + idx).hide();
+    }
+
+    function toggleEditProsedurInacbg(idx) {
+        const btnDelProsedur = $('#btn_del_prosedur_inacbg_' + idx).css('display');
+
+        if (btnDelProsedur == 'none') $('#btn_del_prosedur_inacbg_' + idx).show();
+        else $('#btn_del_prosedur_inacbg_' + idx).hide();
+    }
+
+    function set_diagnosa() {
+        console.log("sent diagnose");
+        let values = '';
+
+        // set request diagnosa sesuai dengan di postman collection
+        $('[id^="code["]').each(function () {
+            values += ($(this).val()) + '#';
+        });
+
+        values = values.slice(0, -1); // menghilangkan # terakhir 
+
+        $('#idrg_diagnosa').val(values);
+    }
+
+    function set_prosedur() {
+        console.log("sent procedure");
+        let values = '';
+
+        $('[id^="code_prosedur["]').each(function () {
+            const match = this.id.match(/^code_prosedur\[(\d+)\]$/);
+            console.log("test" + match);
+            if (!match) return;
+
+            console.log(match);
+
+            const idx = match[1];
+            const qty_prosedur = $('#qty_prosedur_' + idx).val().split(' ')[0];
+
+            // set request prosedur sesuai dengan di postman collection
+            if (qty_prosedur == '' || qty_prosedur == '1') {
+                values += ($(this).val()) + '#';
+            } else if (qty_prosedur != '') {
+                values += ($(this).val()) + '+' + qty_prosedur + '#';
+            }
+        });
+
+        values = values.slice(0, -1); // menghilangkan # terakhir 
+
+        $('#idrg_prosedur').val(values);
+    }
+
+    function idrg_grouping() {
+
+        set_diagnosa();
+        set_prosedur();
+
+        const kode_prosedur = ($('#idrg_prosedur').val() != '') ? $('#idrg_prosedur').val() : '-';
+        const kode_diagnosa = ($('#idrg_diagnosa').val() != '') ? $('#idrg_diagnosa').val() : '-';
+
+        // set diagnosa
+        $.post('?mod=idrg&cmd=set_diagnosa',
+            { diagnosa: kode_diagnosa, sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+
+                if (data != '') var hasil = $.evalJSON(data);
+                else return;
+
+                if (hasil.metadata.code == 400) {
+                    alert(hasil.metadata.message);
+                    return;
+                }
+            })
+
+        // set prosedur
+        $.post('?mod=idrg&cmd=set_prosedur',
+            { prosedur: kode_prosedur, sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+
+                if (data != '') var hasil = $.evalJSON(data);
+                else return;
+
+                if (hasil.metadata.code == 400) {
+                    alert(hasil.metadata.message);
+                    return;
+                }
+            })
+
+        // grouping idrg
+        $.post('?mod=idrg&cmd=idrg_grouping',
+            { regpid: '{REGPID}', no_sep: '{SEP}' }, function (data) {
+
+                if (data != '') var hasil = $.evalJSON(data);
+                else return;
+
+                if (hasil['response_code'] == 400) {
+                    alert(`Gagal grouping!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+                    return;
+                }
+
+                if (hasil['response_code'] == 200) {
+
+                    $('#grouping_idrg').show();
+
+                    $('#gi_mdc_num').val(hasil['mdc_num']);
+                    $('#gi_mdc_desc').val(hasil['mdc_desc']);
+                    $('#gi_drg_code').val(hasil['drg_code']);
+                    $('#gi_drg_desc').val(hasil['drg_desc']);
+                    $('#gi_info').val(hasil['info']);
+                    $('#gi_jenis_rawat').val('{JENISRAWAT}');
+                    $('#gi_status').val(hasil['status']);
+                    $('#gi_header').val(hasil['header']);
+
+                    $('#gi_mdc_desc').css('color', hasil['mdc_color']);
+                    $('#gi_drg_desc').css('color', hasil['drg_color']);
+
+                    $('#btn_idrg_final').show();
+                    $('#btn_idrg_edit').hide();
+
+                    // menghilangkan button final pada saat error grouping
+                    if (hasil['mdc_color'] == 'red' || hasil['drg_color'] == 'red') {
+                        $('#btn_idrg_final').hide();
+                    }
+                }
+
+
+
+            });
+
+    }
+
+    function grouping_idrg_final() {
+        $.post('?mod=idrg&cmd=idrg_final', { regpid: '{REGPID}', no_sep: '{SEP}' }, function (data) {
+            if (data != '') var hasil = $.evalJSON(data);
+            else return;
+
+            if (hasil['response_code'] == 400) {
+                alert(`Gagal final grouping!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+                return;
+            }
+
+            if (hasil['response_code'] == 200) {
+
+                $('#gi_status').val(hasil['status']);
+                $('#gi_header').val(hasil['header']);
+
+                $('#container_header').css('background-color', hasil['bg_color_header']);
+                $('#container_header').children().css('background-color', hasil['bg_color_header']);
+                $('#gi_body tbody tr td input').css('background-color', hasil['bg_color_body']);
+                $('#gi_body tbody tr td').css('background-color', hasil['bg_color_body']);
+
+                // nonaktifkan seluruh inputan sebelum proses grouping
+                $(`#key_icd10, #key_prosedur, #list_diag_idrg, #list_prosedur_idrg
+       , #payor_cd, #cob_cd, #sendkelas, #sub_acute, #cronic, #keluar
+       , #kodetarif, #is_pasien_tb_ya, #cara_masuk, #ptt, #tarif_rs_non_bedah_format
+       , #tarif_rs_konsultasi_format, #tarif_rs_tenaga_ahli_format
+       , #tarif_rs_keperawatan_format, #tarif_rs_penunjang_format
+       , #tarif_rs_radiologi_format, #tarif_rs_laboratorium_format
+       , #tarif_rs_pelayanan_darah_format, #tarif_rs_rehabilitasi_format
+       , #tarif_rs_kamar_format, #tarif_rs_rawat_intensif_format
+       , #tarif_rs_obat_format, #tarif_rs_obat_kemoterapi_format
+       , #tarif_rs_obat_kronis_format, #tarif_rs_alkes_format
+       , #tarif_rs_bmhp_format, #tarif_rs_sewa_alat_format, #sistole, #diastole   
+       , #tarif_rs_bedah_format, #ari, #naik, #nomor_register_sitb
+       , #naik_kelas2, #naik_kelas1, #naik_kelasvip, #naik_kelasvvip
+       , #los_naikkelas, #pct, #btn_sitb_ubah
+       `).css('pointer-events', 'none');
+
+                $('#btn_idrg_final').hide();
+                $('#btn_grouping_idrg').hide();
+                $('#btn_set_claim_data').hide();
+
+                $('#btn_inacbg_import').show();
+                $('#btn_inacbg_grouping').show();
+                $('#btn_idrg_edit').show();
+
+                $('#inacbg').show();
+                $('#inacbg_header').show();
+
+            }
+        });
+    }
+
+    function grouping_idrg_edit() {
+        const kode_diagnosa_inacbg = ($('#inacbg_diagnosa').val() != '') ? $('#inacbg_diagnosa').val() : '-';
+        if (!$("#is_pasien_tb_ya").is(":checked")) {
+            // pisahkan berdasarkan tanda #
+            var kodeArr = kode_diagnosa_inacbg.split('#');
+
+            // filter, buang yang sama dengan A15.0 (case-insensitive)
+            var kodeFiltered = kodeArr.filter(function (kode) {
+                return kode.trim().toUpperCase() !== 'A15.0';
+            });
+
+            // gabungkan kembali jadi string
+            var kode_bersih = kodeFiltered.join('#');
+        } else {
+            var kode_bersih = kode_diagnosa_inacbg;
+        }
+        $.post('?mod=idrg&cmd=set_diagnosa_inacbg',
+            { diagnosa: kode_bersih, sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+
+                if (data != '') var hasil = $.evalJSON(data);
+                else return;
+
+                if (hasil.metadata.code == 400) {
+                    alert(hasil.metadata.message);
+                    return;
+                }
+            })
+        $(document).one('ajaxStop', function () {
+            $.post('?mod=idrg&cmd=idrg_edit', { regpid: '{REGPID}', no_sep: '{SEP}' }, function (data) {
+                if (data != '') var hasil = $.evalJSON(data);
+                else alert("Tidak ada data yang dikirim!");
+
+                if (hasil['response_code'] == 400) {
+                    alert(`Gagal edit idrg!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+                }
+
+                if (hasil['response_code'] == 200) {
+                    $('#gi_status').val(hasil['status']);
+                    $('#gi_header').val(hasil['header']);
+
+                    $('#container_header').css('background-color', hasil['bg_color_header']);
+                    $('#container_header').children().css('background-color', hasil['bg_color_header']);
+                    $('#gi_body tbody tr td input').css('background-color', hasil['bg_color_body']);
+                    $('#gi_body tbody tr td').css('background-color', hasil['bg_color_body']);
+
+                    $('#key_icd10').css('pointer-events', 'auto');
+                    $('#key_prosedur').css('pointer-events', 'auto');
+                    $('#list_diag_idrg').css('pointer-events', 'auto');
+                    $('#list_prosedur_idrg').css('pointer-events', 'auto');
+
+                    $('#btn_idrg_final').show();
+                    $('#btn_grouping_idrg').show();
+                    $('#btn_set_claim_data').show();
+                    $('#btn_idrg_edit').hide();
+                    $('#btn_claim_final').hide();
+
+                    $('#inacbg').hide();
+                    $('#inacbg_grouping').hide();
+                    $('#inacbg_header').hide();
+
+                    // aktifkan seluruh inputan sebelum proses grouping
+                    $(`#key_icd10, #key_prosedur, #list_diag_idrg, #list_prosedur_idrg
+       , #payor_cd, #cob_cd, #sendkelas, #sub_acute, #cronic, #keluar
+       , #kodetarif, #is_pasien_tb_ya, #cara_masuk, #ptt, #tarif_rs_non_bedah_format
+       , #tarif_rs_konsultasi_format, #tarif_rs_tenaga_ahli_format
+       , #tarif_rs_keperawatan_format, #tarif_rs_penunjang_format
+       , #tarif_rs_radiologi_format, #tarif_rs_laboratorium_format
+       , #tarif_rs_pelayanan_darah_format, #tarif_rs_rehabilitasi_format
+       , #tarif_rs_kamar_format, #tarif_rs_rawat_intensif_format
+       , #tarif_rs_obat_format, #tarif_rs_obat_kemoterapi_format
+       , #tarif_rs_obat_kronis_format, #tarif_rs_alkes_format
+       , #tarif_rs_bmhp_format, #tarif_rs_sewa_alat_format, #sistole, #diastole   
+       , #tarif_rs_bedah_format, #ari, #naik, #nomor_register_sitb
+       , #key_icd10_inacbg, #key_prosedur_inacbg, #list_diag_inacbg
+       , #list_prosedur_inacbg
+       , #naik_kelas2, #naik_kelas1, #naik_kelasvip, #naik_kelasvvip
+       , #los_naikkelas, #pct, #btn_sitb_ubah
+       `).css('pointer-events', 'auto');
+                }
+            });
+        });// end ajax stop
+    }
+
+    function import_idrg_to_inacbg() {
+        $.post('?mod=idrg&cmd=import_idrg_to_inacbg', { sep: '{SEP}' }, function (data) {
+            if (data != '') var hasil = $.evalJSON(data);
+            else alert("Tidak ada data yang dikirim!");
+
+            if (hasil['response_code'] == 400) {
+                alert(`Gagal import data!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+            }
+
+            if (hasil['response_code'] == 200) {
+                // clear data di table diagnosa dan prosedur sebelum import
+                var tableDiagnosa = document.getElementById('list_diag_inacbg');
+                var tblBodyDiagnosa = tableDiagnosa.tBodies[0];
+                tblBodyDiagnosa.innerHTML = '';
+
+                var tableProsedur = document.getElementById('list_prosedur_inacbg');
+                var tblBodyProsedur = tableProsedur.tBodies[0];
+                tblBodyProsedur.innerHTML = '';
+
+                const dataDiagnosa = hasil['diagnosa'];
+                const dataProsedur = hasil['prosedur'];
+
+                if (dataDiagnosa.length > 0) {
+                    console.log("insert data diagnosa ke diagnosa incbg");
+                    for (const item of dataDiagnosa) {
+                        im_warn = (item["metadata"]["code"] == "400") ? item["metadata"]["message"] : '';
+                        add_diagnosa_inacbg(item['display'], item['code'], im_warn);
+                    }
+                }
+
+                if (dataProsedur.length > 0) {
+                    console.log("insert data prosedur ke prosedur inacbg");
+                    for (const item of dataProsedur) {
+                        im_warn = (item["metadata"]["code"] == "400") ? item["metadata"]["message"] : '';
+                        add_prosedur_inacbg(item['display'], item['code'], im_warn);
+                    }
+                }
+            }
+        })
+    }
+
+    function add_diagnosa_inacbg(str, code, warn = '') {
+        var tblList = document.getElementById('list_diag_inacbg');
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+        var row = tblBody.insertRow(lastRow);
+        var status = (lastRow == 0)
+            ? '<i class="proc_status_inacbg" style="color:#999; margin-left:1%">Primary</i>'
+            : '<i class="proc_status_inacbg" style="color:#999; margin-left:1%">Secondary</i>';
+
+        var newCell = row.insertCell(0);
+        newCell.style.border = "none";
+        newCell.style.borderBottom = "1px solid black !important";
+        newCell.style.padding = "10px 0 10px 10px";
+        newCell.style.fontSize = "13px";
+        newCell.innerHTML = `
+        <div id="icd10_inacbg_${lastRow}" on onclick="toggleEditDiagnosaInacbg(${lastRow})" style="width:100%;">
+        ${str} <b style="background-color: #EDFDFB; border-radius: 10px; padding: 0 5px; border: 1px solid gray">${code}</b> 
+        ${status}
+        <i style="color:red;">${warn}</i>
+        <button style="display: none; color:black; background-color: #fff; border: 1px solid #8A98AF; border-radius: 10px;" id="btn_del_diag_inacbg_${lastRow}" type="button" onclick="removeDiagRowInacbg(this)">
+          <img src="images/icon/cancel_admission.gif" alt="icon-del">
+          Delete
+        </button>
+
+        </div>
+`;
+        newCell.innerHTML += "<input type='hidden' name='str_diag_inacbg[" + lastRow + "]' id='str_diag_inacbg[" + lastRow + "]' value='" + str + "'>";
+        newCell.innerHTML += "<input type='hidden' name='code_diag_inacbg[" + lastRow + "]' id='code_diag_inacbg[" + lastRow + "]' value='" + code + "'></div>";
+    }
+
+    function add_prosedur_inacbg(str, code, warn = "") {
+        var tblList = document.getElementById('list_prosedur_inacbg');
+        var tblBody = tblList.tBodies[0];
+        var lastRow = tblBody.rows.length;
+        var row = tblBody.insertRow(lastRow);
+        var status = (lastRow == 0)
+            ? '<i class="proc_status_inacbg" style="color:#999;">Primary</i>'
+            : '<i class="proc_status_inacbg" style="color:#999;">Secondary</i>';
+
+        var newCell = row.insertCell(0);
+        newCell.style.border = "none";
+        newCell.style.borderBottom = "1px solid black !important";
+        newCell.style.padding = "10px 0 10px 10px";
+        newCell.style.fontSize = "13px";
+        newCell.innerHTML = `
+      <div id="icd9_inacbg_${lastRow}" on onclick="toggleEditProsedurInacbg(${lastRow})" style="width:100%;">
+      ${str} <b style="background-color: #EDFDFB; border-radius: 10px; padding: 0 5px; border: 1px solid gray">${code}</b> 
+      ${status}
+      <i style="color:red;">${warn}</i>
+      <button style="display: none; color:black; background-color: #fff; border: 1px solid #8A98AF; border-radius: 10px;" id="btn_del_prosedur_inacbg_${lastRow}" type="button" onclick="removeProcedureRowInacbg(this)">
+        <img src="images/icon/cancel_admission.gif" alt="icon-del">
+        Delete
+      </button>
+      </div>
+    `;
+
+        newCell.innerHTML += "<input type='hidden' name='str_prosedur_inacbg[" + lastRow + "]' id='str_prosedur_inacbg[" + lastRow + "]' value='" + str + "'>";
+        newCell.innerHTML += "<input type='hidden' name='code_prosedur_inacbg[" + lastRow + "]' id='code_prosedur_inacbg[" + lastRow + "]' value='" + code + "'></div>";
+    }
+
+    function removeDiagRowInacbg(btn) {
+        const row = btn.closest('tr');
+        row.remove();
+        updateDiagnosaLabelsInacbg();
+    }
+
+    function removeProcedureRowInacbg(btn) {
+        const row = btn.closest('tr');
+        row.remove();
+        updateProcedureLabelsInacbg();
+    }
+
+    function updateDiagnosaLabelsInacbg() {
+        const rows = document.querySelectorAll("#list_diag_inacbg tbody tr");
+
+        rows.forEach((row, idx) => {
+            const statusElem = row.querySelector("i.proc_status_inacbg");
+            if (statusElem) {
+                statusElem.textContent = idx === 0 ? "Primary" : "Secondary";
+            }
+
+            const container = row.querySelector("div[id^='icd10_inacbg_']");
+            if (container) {
+                container.id = `icd10_inacbg_${idx}`;
+                container.setAttribute("onclick", `toggleEditDiagnosaInacbg(${idx})`);
+            }
+
+            const btnDel = row.querySelector("button[id^='btn_del_diag_inacbg_']");
+            if (btnDel) {
+                btnDel.id = `btn_del_diag_inacbg_${idx}`;
+                btnDel.hide();
+            }
+
+            const hiddenStr = row.querySelector("input[id^='str_diag_inacbg\\[']");
+            if (hiddenStr) hiddenStr.id = hiddenStr.name = `str_diag_inacbg[${idx}]`;
+
+            const hiddenCode = row.querySelector("input[id^='code_diag_inacbg\\[']");
+            if (hiddenCode) hiddenCode.id = hiddenCode.name = `code_diag_inacbg[${idx}]`;
+        })
+    }
+
+    function updateProcedureLabelsInacbg() {
+        const rows = document.querySelectorAll("#list_prosedur_inacbg tbody tr");
+        rows.forEach((row, idx) => {
+            // update teks status
+            const statusElem = row.querySelector("i.proc_status_inacbg");
+            if (statusElem) {
+                statusElem.textContent = idx === 0 ? "Primary" : "Secondary";
+            }
+
+            const container = row.querySelector("div[id^='icd9_inacbg_']");
+            if (container) {
+                container.id = `icd9_inacbg_${idx}`;
+                container.setAttribute("onclick", `toggleEditProsedurInacbg(${idx})`);
+            }
+
+            // update id untuk setiap element
+            const btnDel = row.querySelector("button[id^='btn_del_prosedur_inacbg_']");
+            if (btnDel) {
+                btnDel.id = `btn_del_prosedur_inacbg_${idx}`;
+                btnDel.hide();
+            }
+
+            const hiddenStr = row.querySelector("input[id^='str_prosedur_inacbg\\[']");
+            if (hiddenStr) hiddenStr.id = hiddenStr.name = `str_prosedur_inacbg[${idx}]`;
+
+            const hiddenCode = row.querySelector("input[id^='code_prosedur_inacbg\\[']");
+            if (hiddenCode) hiddenCode.id = hiddenCode.name = `code_prosedur_inacbg[${idx}]`;
+
+        });
+    }
+
+    function set_diagnosa_inacbg() {
+        console.log("sent diagnose inacbg");
+        let values = '';
+
+        // set request diagnosa sesuai dengan di postman collection
+        $('[id^="code_diag_inacbg["]').each(function () {
+            values += ($(this).val()) + '#';
+        });
+
+        values = values.slice(0, -1); // menghilangkan # terakhir 
+
+        $('#inacbg_diagnosa').val(values);
+    }
+
+    function set_prosedur_inacbg() {
+        console.log("sent diagnose inacbg");
+        let values = '';
+
+        // set request diagnosa sesuai dengan di postman collection
+        $('[id^="code_prosedur_inacbg["]').each(function () {
+            values += ($(this).val()) + '#';
+        });
+
+        values = values.slice(0, -1); // menghilangkan # terakhir 
+
+        $('#inacbg_prosedur').val(values);
+    }
+
+    function inacbg_grouping_1() {
+
+        set_diagnosa_inacbg();
+        set_prosedur_inacbg();
+
+        const kode_prosedur_inacbg = ($('#inacbg_prosedur').val() != '') ? $('#inacbg_prosedur').val() : '';
+        const kode_diagnosa_inacbg = ($('#inacbg_diagnosa').val() != '') ? $('#inacbg_diagnosa').val() : '';
+
+        // set diagnosa inacbg
+        if (!$("#is_pasien_tb_ya").is(":checked")) {
+            // pisahkan berdasarkan tanda #
+            var kodeArr = kode_diagnosa_inacbg.split('#');
+
+            // filter, buang yang sama dengan A15.0 (case-insensitive)
+            var kodeFiltered = kodeArr.filter(function (kode) {
+                return kode.trim().toUpperCase() !== 'A15.0';
+            });
+
+            // gabungkan kembali jadi string
+            var kode_bersih = kodeFiltered.join('#');
+        } else {
+            var kode_bersih = kode_diagnosa_inacbg;
+        }
+        $.post('?mod=idrg&cmd=set_diagnosa_inacbg',
+            { diagnosa: kode_bersih, sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+
+                if (data != '') var hasil = $.evalJSON(data);
+                else return;
+
+                if (hasil.metadata.code == 400) {
+                    alert(hasil.metadata.message);
+                    return;
+                }
+            })
+
+        if (kode_prosedur_inacbg != '') {
+            // set prosedur inacbg
+            $.post('?mod=idrg&cmd=set_prosedur_inacbg',
+                { prosedur: kode_prosedur_inacbg, sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+
+                    if (data != '') var hasil = $.evalJSON(data);
+                    else return;
+
+                    if (hasil.metadata.code == 400) {
+                        alert(hasil.metadata.message);
+                        return;
+                    }
+                })
+        }
+        $(document).one('ajaxStop', function () {
+            // grouping inacbg
+            $.post('?mod=idrg&cmd=inacbg_grouping_1',
+                { regpid: '{REGPID}', no_sep: '{SEP}' }, function (data) {
+                    if (data != '') var hasil = $.evalJSON(data);
+                    else return false;
+
+                    $('#inacbg_grouping').show();
+                    $('#inacbg_info').val(hasil['info']);
+                    $('#inacbg_header_table').val(hasil['header']);
+                    $('#inacbg_desc').val(hasil['cbg_description']);
+                    $('#inacbg_code').val(hasil['cbg_code']);
+                    $('#inacbg_base_tariff').val(duit_format(hasil['base_tariff']));
+                    $('#inacbg_tariff').val(duit_format(hasil['tariff']));
+                    $('#inacbg_status').val(hasil['status']);
+                    $('#selectSP').html(hasil['selectSP']);
+                    $('#selectSPROS').html(hasil['selectSPROS']);
+                    $('#selectSI').html(hasil['selectSI']);
+                    $('#selectSD').html(hasil['selectSD']);
+
+                    $('#inacbg_grouping_header').css('background-color', hasil['bg_color_header']);
+                    $('#inacbg_grouping_header').children().css('background-color', hasil['bg_color_header']);
+                    $('#inacbg_grouping_body tbody tr td input').css('background-color', hasil['bg_color_body']);
+                    $('#inacbg_grouping_body tbody tr td').css('background-color', hasil['bg_color_body']);
+
+                    $('.select-span').hide();
+
+                    $('#btn_inacbg_final').show();
+                    $('#btn_inacbg_edit').hide();
+
+                    // ketika code cbg terdapat X- maka tidak bisa final grouping
+                    if (hasil['cbg_code'].includes('X-')) {
+                        $('#btn_inacbg_final').hide();
+                    }
+                    $.post('?mod=idrg&cmd=set_diagnosa_inacbg',
+                        { diagnosa: kode_diagnosa_inacbg, sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+
+                            if (data != '') var hasil = $.evalJSON(data);
+                            else return;
+
+                            if (hasil.metadata.code == 400) {
+                                alert(hasil.metadata.message);
+                                return;
+                            }
+                        })
+                })
+        });
+    }
+
+    function inacbg_grouping_2() {
+        let spros_val = document.getElementById('special_SPROS').value;
+        let sp_val = document.getElementById('special_SP').value;
+        let sd_val = document.getElementById('special_SD').value;
+        let si_val = document.getElementById('special_SI').value;
+
+        spros_val = spros_val != 'None' ? spros_val : '';
+        sp_val = sp_val != 'None' ? sp_val : '';
+        sd_val = sd_val != 'None' ? sd_val : '';
+        si_val = si_val != 'None' ? si_val : '';
+
+        const parts = [spros_val, sp_val, sd_val, si_val].filter(v => v !== '');
+        const special_cmg = parts.join('#');
+
+        $.post('?mod=idrg&cmd=inacbg_grouping_2', {
+            special_cmg: special_cmg, regpid: '{REGPID}', no_sep: '{SEP}'
+            , sp: sp_val, spro: spros_val, si: si_val, sd: sd_val
+        }, function (data) {
+            if (data != '') var hasil = $.evalJSON(data);
+            else return;
+
+            if (hasil['response_code'] == 400) {
+                alert(`Gagal final grouping!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+                return;
+            }
+
+            if (hasil['response_code'] == 200) {
+                $('#inacbg_sp_code').val(hasil['sp_code']);
+                $('#inacbg_sp_tariff').val(duit_format(hasil['sp_tariff']));
+                $('#inacbg_spros_code').val(hasil['spros_code']);
+                $('#inacbg_spros_tariff').val(duit_format(hasil['spros_tariff']));
+                $('#inacbg_si_code').val(hasil['si_code']);
+                $('#inacbg_si_tariff').val(duit_format(hasil['si_tariff']));
+                $('#inacbg_sd_code').val(hasil['sd_code']);
+                $('#inacbg_sd_tariff').val(duit_format(hasil['sd_tariff']));
+                $('#inacbg_tariff').val(duit_format(hasil['tariff']));
+            }
+
+        });
+    }
+
+    function inacbg_grouping_final() {
+        $.post('?mod=idrg&cmd=inacbg_final', { regpid: '{REGPID}', no_sep: '{SEP}' }, function (data) {
+            if (data != '') var hasil = $.evalJSON(data);
+            else return;
+
+            if (hasil['response_code'] == 400) {
+                alert(`Gagal final grouping!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+                return;
+            }
+
+            if (hasil['response_code'] == 200) {
+                $('#inacbg_status').val(hasil['status']);
+                $('#inacbg_header_table').val(hasil['header']);
+
+                $('#inacbg_grouping_header').css('background-color', hasil['bg_color_header']);
+                $('#inacbg_grouping_header').children().css('background-color', hasil['bg_color_header']);
+                $('#inacbg_grouping_body tbody tr td input').css('background-color', hasil['bg_color_body']);
+                $('#inacbg_grouping_body tbody tr td').css('background-color', hasil['bg_color_body']);
+
+                $('#key_icd10_inacbg').css('pointer-events', 'none');
+                $('#key_prosedur_inacbg').css('pointer-events', 'none');
+                $('#list_diag_inacbg').css('pointer-events', 'none');
+                $('#list_prosedur_inacbg').css('pointer-events', 'none');
+
+                $('#btn_inacbg_final').hide();
+                $('#btn_inacbg_import').hide();
+                $('#btn_inacbg_grouping').hide();
+                $('#btn_inacbg_edit').show();
+
+                $('#btn_claim_final').show();
+                $('#btn_claim_edit').hide();
+
+                $('#btn_claim_final').show();
+
+                // styling special cmg
+                $('#selectSP #special_SP').hide();
+                let sp_txt = $('#special_SP').find('option:selected').text();
+                sp_txt = sp_txt == 'None' ? '-' : sp_txt;
+                $('#sp_txt').html(sp_txt);
+                $('#sp_txt').show();
+
+                $('#selectSPROS #special_SPROS').hide();
+                let spros_txt = $('#special_SPROS').find('option:selected').text();
+                spros_txt = spros_txt == 'None' ? '-' : spros_txt;
+                $('#spros_txt').html(spros_txt);
+                $('#spros_txt').show();
+
+                $('#selectSI #special_SI').hide();
+                let si_txt = $('#special_SI').find('option:selected').text();
+                si_txt = si_txt == 'None' ? '-' : si_txt;
+                $('#si_txt').html(si_txt);
+                $('#si_txt').show();
+
+                $('#selectSD #special_SD').hide();
+                let sd_txt = $('#special_SD').find('option:selected').text();
+                sd_txt = sd_txt == 'None' ? '-' : sd_txt;
+                $('#sd_txt').html(sd_txt);
+                $('#sd_txt').show();
+            }
+        });
+    }
+
+    function inacbg_grouping_edit() {
+        $.post('?mod=idrg&cmd=inacbg_edit', { regpid: '{REGPID}', no_sep: '{SEP}' }, function (data) {
+            if (data != '') var hasil = $.evalJSON(data);
+            else return;
+
+            if (hasil['response_code'] == 400) {
+                alert(`Gagal edit grouping!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+                return;
+            }
+
+            if (hasil['response_code'] == 200) {
+                $('#inacbg_status').val(hasil['status']);
+                $('#inacbg_header_table').val(hasil['header']);
+
+                $('#inacbg_grouping_header').css('background-color', hasil['bg_color_header']);
+                $('#inacbg_grouping_header').children().css('background-color', hasil['bg_color_header']);
+                $('#inacbg_grouping_body tbody tr td input').css('background-color', hasil['bg_color_body']);
+                $('#inacbg_grouping_body tbody tr td').css('background-color', hasil['bg_color_body']);
+
+                $('#key_icd10_inacbg').css('pointer-events', 'auto');
+                $('#key_prosedur_inacbg').css('pointer-events', 'auto');
+                $('#list_diag_inacbg').css('pointer-events', 'auto');
+                $('#list_prosedur_inacbg').css('pointer-events', 'auto');
+
+                $('#btn_inacbg_final').show();
+                $('#btn_inacbg_import').show();
+                $('#btn_inacbg_grouping').show();
+                $('#btn_inacbg_edit').hide();
+
+                $('#btn_claim_final').hide();
+
+                $('.select-span').hide();
+                $('#selectSP #special_SP, #selectSPROS #special_SPROS, #selectSI #special_SI, #selectSD #special_SD').show();
+
+            }
+        });
+    }
+
+    function claim_final() {
+        $.post('?mod=idrg&cmd=claim_final', { sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+            if (data != '') var hasil = $.evalJSON(data);
+            else return;
+
+            if (hasil['response_code'] == 400) {
+                alert(`Gagal final klaim!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+                return;
+            }
+
+            if (hasil['response_code'] == 200) {
+                $('#claim_container').show();
+
+                $('#btn_claim_final').hide();
+                $('#btn_claim_edit').show();
+                $('#btn_claim_send').show();
+                $('#btn_claim_print').show();
+                $('#btn_inacbg_edit').hide();
+                $('#btn_idrg_edit').hide();
+
+                $('#claim_status').val(hasil['status']);
+                $('#claim_dc').val(hasil['status_dc_kemkes']);
+                $('#claim_dc').css('color', hasil['color_status_dc_kemkes']);
+            }
+        });
+    }
+
+    function claim_edit() {
+        if (!confirm('Anda akan membatalkan status final dan melakukan edit ulang klaim?')) {
+            return;
+        }
+
+        $.post('?mod=idrg&cmd=claim_edit', { sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+            if (data != '') var hasil = $.evalJSON(data);
+            else return;
+
+            if (hasil['response_code'] == 400) {
+                alert(`Gagal edit klaim!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+                return;
+            }
+
+            if (hasil['response_code'] == 200) {
+                $('#claim_container').hide();
+
+                $('#btn_claim_final').show();
+                $('#btn_claim_edit').hide();
+                $('#btn_claim_send').hide();
+                $('#btn_claim_print').hide();
+                $('#btn_inacbg_edit').show();
+                $('#btn_idrg_edit').show();
+
+                $('#claim_dc').val(hasil['status_dc_kemkes']);
+                $('#claim_dc').css('color', hasil['color_status_dc_kemkes']);
+            }
+        });
+    }
+
+    function claim_send() {
+        if (!confirm("Anda akan mengirim data klaim?")) return;
+
+        $.post('?mod=idrg&cmd=claim_send', { sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+            if (data != '') var hasil = $.evalJSON(data);
+            else return;
+
+            if (hasil['response_code'] == 400) {
+                alert(`Gagal edit klaim!\n\nError Code: ${hasil['response_code']}\nError Message: ${hasil['response_msg']}`);
+                return;
+            }
+
+            if (hasil['response_code'] == 200) {
+                $('#claim_dc').val(hasil['status_dc_kemkes']);
+                $('#claim_dc').css('color', hasil['color_status_dc_kemkes']);
+            }
+        });
+    }
+
+</script>
+
+
+<div style="width:auto; background:#FFA062; padding:10px; height:auto">
+    <div class="htitle">
+        {VRM} / {VNOKA} / {VNOREG}
+    </div>
+    <div class="htitle">
+        {VPASIEN} / {VSEX} / {TGLLAHIR}
+    </div>
+    <div class="htitle" style="color:{VCOLOR}">
+        {VSTATUSSERVER}
+    </div>
+    <div class="htitlenew"
+        onclick="popFullScreen('print.php?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&printable=yes&detail=yes&tipe=b&dijamin=true&{SID}');return false;">
+        PRINT DETAIL GUARANTOR
+    </div>
+    <div class="htitlenew"
+        onclick="popFullScreen('printnew.php?mod=print_obatnb_detail&regpid={REGPID}&pid={PID}&printable=notyet&tipe=a&dijamin={DIJAMIN}&kode_trans={KODETRANS}&from=not_billed&{SID}');return false;">
+        PRINT OBAT NOT BILL
+    </div>
+    <div style="clear:both"></div>
+</div>
+<h1>KLAIM</h1>
+
+
+<div class="listing">
+
+
+    <table width="100%" border="0">
+        <tr>
+            <td class="label">Tanggal Masuk</td>
+            <td class="label">Tanggal Pulang</td>
+            <td class="label">Jaminan</td>
+            <td class="label">No SEP</td>
+            <td class="label">Tipe</td>
+            <td class="label">CBG</td>
+            <td class="label">Status</td>
+            <td class="label">Petugas</td>
+        </tr>
+        <tr>
+            <td>{REGDATE}</td>
+            <td>{DISDATE}</td>
+            <td>{PENJAMIN}</td>
+            <td>{VSEP}</td>
+            <td>{TIPE}</td>
+            <td>{CBG}</td>
+            <td>{STATUS}</td>
+            <td>{PETUGAS}</td>
+        </tr>
+        <tr>
+            <td height="42" colspan="8">&nbsp;</td>
+        </tr>
+        <tr>
+            <td height="90" colspan="8" align="center" style="background:#FFF; padding:10px;">
+
+                <table width="70%" border="0">
+                    <tr>
+                        <td class="label" style="font-size:1.2em; text-align:center; width:30%">Jaminan</td>
+                        <td class="label" style="font-size:1.2em; text-align:center; width:30%">No. Peserta</td>
+                        <td class="label" style="font-size:1.2em; text-align:center; width:30%">Nomor Surat Eligibilitas
+                            Peserta<br>(SEP)</td>
+                        <td class="label" style="font-size:1.2em; text-align:center; width:30%">COB</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center; font-size:1em">{PAYORCD}</td>
+                        <td style="text-align:center; font-size:1em">{VNOKA}</td>
+                        <td style="text-align:center; font-size:1em">{VSEP}</td>
+                        <td style="text-align:center; font-size:1em">{VCOB}</td>
+                    </tr>
+                </table>
+
+            </td>
+        </tr>
+
+
+        <tr>
+            <td colspan="8" align="center" valign="top" style=" padding:10px;">
+
+
+                <table width="100%" border="0">
+                    <tr>
+                        <td height="71" class="label" style="font-size:1.2em; width:20%">Jenis Rawat</td>
+                        <td style="width:30%" style="font-size:1.2em;">
+                            <div style="font-size:1.5em;float:left;">
+                                {JNSRAWAT}
+                            </div>
+                            <div style="font-size:1.5em;float:right; text-align:right; margin-right:20px;">
+                                <input type="checkbox" name="ari" id="ari" {VCHECKEDARI} onclick="open_intensif()"
+                                    {DISRJ} /> <strong>Ada Rawat Intensif</strong>
+                            </div>
+                            <div style="font-size:1.5em;float:right; text-align:right; margin-right:20px;">
+                                <input type="checkbox" name="naik" id="naik" {VCHECKNAIK} onclick="open_naik_kelas()"
+                                    {DISRJ} /> <strong>Naik Kelas</strong>
+                            </div>
+                        </td>
+                        <td class="label" style="font-size:1.2em; width:20%">Kelas Rawat</td>
+                        <td style="font-size:1.2em;">{DROPKELAS}</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="font-size:1.2em; width:20%">Tanggal rawat</td>
+                        <td style="font-size:1.2em;">
+                            <div style="width:50%; float:left">
+                                <strong>Tgl Masuk :</strong> {REGDATE}
+                            </div>
+                            <div style="width:50%; float:left">
+                                <strong>Tgl Pulang : </strong>{DISDATE}
+                            </div>
+                        </td>
+                        <td class="label" style="font-size:1.2em; width:20%">Umur</td>
+                        <td style="font-size:1.2em;">{VUMUR} </td>
+                    </tr>
+                    <tr id="row_naik_kelas" style="display:{ROWNAIKKELAS}">
+                        <td class="label" style="font-size:1.2em; width:20%">Naik Kelas Rawat
+                            <span style="font-size:.8em; margin:auto; padding:0; color:#F00; font-weight:100"> Masukan
+                                kenaikan kelas yang di ambil pasien</span>
+                        </td>
+                        <td style="font-size:1.2em;">
+                            <input type="radio" name="naik_kelas_ke" id="naik_kelas2" value="kelas_2" {CHKK2} /> Kelas 2
+                            &nbsp;
+                            <input type="radio" name="naik_kelas_ke" id="naik_kelas1" value="kelas_1" {CHKK1} /> Kelas 1
+                            &nbsp;
+                            <input type="radio" name="naik_kelas_ke" id="naik_kelasvip" value="vip" {CHKKVIP} /> VIP
+                            &nbsp;
+                            <input type="radio" name="naik_kelas_ke" id="naik_kelasvvip" value="vvip" {CHKKVVIP} /> VVIP
+                            &nbsp;
+
+                            <div id="pctp" style="display:{DISSELVIP};">
+                                <i style="font-size:.8em; color:red">Persentase Tambahan Biaya Yang Dibayar Pasien Untuk
+                                    Naik Kelas</i><br>
+                                <input type="text" size="2" name="pct" id="pct" value="{PCT}"
+                                    style="width:40px;display:{DISSELVIP}"> %
+                            </div>
+                        </td>
+                        <td class="label" style="font-size:1.2em; width:20%">Lama Naik Kelas (Hari)</td>
+                        <td style="font-size:1.2em;"><input type="text" id="los_naikkelas" name="los_naikkelas"
+                                value="{LOASNAIKKELAS}" style="width:40px" /></td>
+                    </tr>
+                    <tr id="row_rawat_intensif" style="display:{ROWINTENSIF}">
+                        <td class="label" style="font-size:1.2em; width:20%">
+                            Rawat Intensif (hari)
+                            <span style="font-size:.8em; margin:auto; padding:0; color:#F00; font-weight:100">
+                                Untuk Perbaikan tarif :<br> Masukan Jumlah Hari Total Rawat Intensif
+                            </span>
+                        </td>
+                        <td style="font-size:1.2em;">
+                            <input type="text" id="rawat_intensif" name="rawat_intensif" value="{RAWATINTENSIF}"
+                                style="width:40px" />
+                        </td>
+                        <td class="label" style="font-size:1.2em; width:20%">Ventilator (jam)</td>
+                        <td><input type="text" id="ventilator" name="ventilator" value="{VENTILATOR}"
+                                style="width:40px" /></td>
+                    </tr>
+                    <!--B:update_5.8.3b#1venti-->
+                    <tr id="row_rawat_intensif1" style="display:{ROWINTENSIF}">
+                        <td class="label" style="font-size:1.2em; width:20%">Ventilator</td>
+                        <td colspan="3"><strong class="fl" style="padding-top: 10px;margin-right: 15px;"><input
+                                    type="checkbox" name="is_ventilator" id="is_ventilator" value="t"
+                                    onClick="return cekventilator();" {VCHKIS_VENTILATOR} /> Ya </strong>
+                            <strong id="vventilator"> Intubasi : <input type="text" name="tgl1" value="{VTGLINTUBASI}"
+                                    id="tgl1" readonly="readonly">
+                                <img src="images/date_picker.gif" onclick="return showCalendar('tgl1', 'dd-mm-y')"
+                                    width="16" align="top">
+                                <input type="text" id="jamintubasi" name="jamintubasi" value="{VJAMINTUBASI}">
+                                Ekstubasi : <input type="text" name="tgl2" value="{VTGLEKSTUBASI}" id="tgl2"
+                                    readonly="readonly">
+                                <img src="images/date_picker.gif" onclick="return showCalendar('tgl2', 'dd-mm-y')"
+                                    width="16" align="top">
+                                <input type="text" id="jamektubasi" name="jamektubasi" value="{VJAMEKSTUBASI}">
+                            </strong>
+                        </td>
+                    </tr>
+                    <!--E:update_5.8.3b#1venti-->
+                    <tr>
+                        <td class="label" style="font-size:1.2em; width:20%">LOS (Hari)</td>
+                        <td style="font-size:1.2em;">{LOS}</td>
+                        <td class="label" style="font-size:1.2em; width:20%">Berat Lahir (gram)</td>
+                        <td style="font-size:1.2em;">{BERAT}</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="font-size:1.2em; width:20%">ADL Score</td>
+                        <td style="font-size:1.2em;">
+                            <div style="width:50%; float:left">
+                                <strong>Sub Acute : </strong>
+                                <input type="text" value="{SUBACUTE}" id="sub_acute" name="sub_acute"
+                                    style="width:50px;" />
+                            </div>
+                            <div style="width:50%; float:left">
+                                <strong>Cronic : </strong>
+                                <input type="text" value="{CRONIC}" id="cronic" name="cronic" style="width:50px;" />
+                            </div>
+                        </td>
+                        <td class="label" style="font-size:1.2em; width:20%">Cara Pulang</td>
+                        <td style="font-size:1.2em;">{CARAPULANG}</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="font-size:1.2em; width:20%">DPJP</td>
+                        <td style="font-size:1.2em;">{DOKTER}</td>
+                        <td class="label" style="font-size:1.2em; width:20%">Jenis Tarif</td>
+                        <td style="font-size:1.2em;">{JENISTARIF}</td>
+                    </tr>
+                    <tr>
+                        <!-- B: changelog_20221221_20230106_sitb -->
+                        <td class="label">Pasien TB</td>
+                        <td><strong class="fl" style="padding-top: 10px;margin-right: 15px;"><input type="checkbox"
+                                    name="is_pasien_tb" id="is_pasien_tb_ya" value="t" onClick="return pasienTB();"
+                                    {VCHKIS_PASIEN_TB} /> Ya </strong>
+                            <input type="text" name="nomor_register_sitb" id="nomor_register_sitb" value="{VSITB}"
+                                style="width:200px;margin-right: 15px;" class="fl sitb" />
+                            <input type="button" name="btn_sitb_validasi" id="btn_sitb_validasi" value="Kirim"
+                                onClick="sitb_validasi();" class="btn btn-primary sitb" />
+                            <input type="button" name="btn_sitb_ubah" id="btn_sitb_ubah" value="Ubah"
+                                onClick="sitb_ubah();" class="btn sitb" />
+                            <b id="txt_status_sitb">{VTXT_STATUS_SITB}</b>
+                            <input type="hidden" name="is_valid_sitb" id="is_valid_sitb" value="{VIS_VALID_SITB}" />
+                            <input type="hidden" name="is_ubah_sitb" id="is_ubah_sitb" value="0" />
+                        </td>
+                        <!-- E: changelog_20221221_20230106_sitb -->
+                        <!-- B : update_5.8.0b#1 -->
+                        <td class="label">Cara Masuk</td>
+                        <td>{CARAMASUK}</td>
+                        <!-- B : update_5.8.0b#1 -->
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td class="label" style="font-size:1.2em; width:20%; display:{DISEKS}" id="eks1">
+                            Tarif Poly Eksekutif<br>
+                        </td>
+                        <td style="font-size:1.2em; display:{DISEKS}" id="eks2">
+                            <input type="text" id="tarif_poly_eks" name="tarif_poly_eks" value="{TARIF_POLY_EKS}" />
+                            <span style="font-size:1em; margin:auto; padding:0; color:#F00; font-weight:100"> *
+                                (Masukan nilai tagihan untuk poly eksekutif <br><b
+                                    style="font-weight:bold; font-style:italic">yang dibayarkan oleh pasien.</b> Mohon
+                                isi dengan benar)</span>
+                        </td>
+                    </tr>
+                </table>
+
+                <hr>
+                <table width="100%" style="margin-top:20px;">
+                    <tr>
+                        <td colspan="6" style="font-weight:bold;text-align:center; height:50px;font-size:1.2em">
+                            Tarif Rumah Sakit : Rp. <span id="for_view_tarif">0</span>
+                            <i style="color: #F00">({tarif_rs})</i>
+                            <span>
+                                <input type="checkbox" id="ptt" name="ptt" {VCHECKPTT}> Ceklis jika melebihi tarif rumah
+                                sakit
+                            </span>
+                            <input type="hidden" name="for_form_tarif" value="0" id="for_form_tarif"
+                                class="form-control">
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label" style="width:20%;font-size:1.2em">Prosedur Non Bedah{nonbedahdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_non_bedah" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_non_bedah" id="tarif_rs_non_bedah"
+                                value="{tarif_rs_non_bedah}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_non_bedah_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_non_bedah_format" id="tarif_rs_non_bedah_format"
+                                value="{tarif_rs_non_bedah_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Prosedur Bedah{bedahdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_bedah" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_bedah" id="tarif_rs_bedah"
+                                value="{tarif_rs_bedah}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_bedah_format" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_bedah_format"
+                                id="tarif_rs_bedah_format" value="{tarif_rs_bedah_format}"
+                                style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Konsultasi{konsuldetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_konsultasi" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_konsultasi"
+                                id="tarif_rs_konsultasi" value="{tarif_rs_konsultasi}"
+                                style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_konsultasi_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_konsultasi_format" id="tarif_rs_konsultasi_format"
+                                value="{tarif_rs_konsultasi_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label" style="width:20%;font-size:1.2em">Tenaga Ahli{t_ahlidetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_tenaga_ahli" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_tenaga_ahli"
+                                id="tarif_rs_tenaga_ahli" value="{tarif_rs_tenaga_ahli}"
+                                style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_tenaga_ahli_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_tenaga_ahli_format" id="tarif_rs_tenaga_ahli_format"
+                                value="{tarif_rs_tenaga_ahli_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Keperawatan{keperawatandetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_keperawatan" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_keperawatan"
+                                id="tarif_rs_keperawatan" value="{tarif_rs_keperawatan}"
+                                style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_keperawatan_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_keperawatan_format" id="tarif_rs_keperawatan_format"
+                                value="{tarif_rs_keperawatan_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Penunjang{penunjangdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_penunjang" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_penunjang" id="tarif_rs_penunjang"
+                                value="{tarif_rs_penunjang}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_penunjang_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_penunjang_format" id="tarif_rs_penunjang_format"
+                                value="{tarif_rs_penunjang_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label" style="width:20%;font-size:1.2em">Radiologi{raddetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_radiologi" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_radiologi" id="tarif_rs_radiologi"
+                                value="{tarif_rs_radiologi}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_radiologi_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_radiologi_format" id="tarif_rs_radiologi_format"
+                                value="{tarif_rs_radiologi_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Laboratorium{labdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_laboratorium" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_laboratorium"
+                                id="tarif_rs_laboratorium" value="{tarif_rs_laboratorium}"
+                                style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_laboratorium" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_laboratorium_format"
+                                id="tarif_rs_laboratorium_format" value="{tarif_rs_laboratorium_format}"
+                                style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Pelayanan Darah{darahdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_pelayanan_darah"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_pelayanan_darah" id="tarif_rs_pelayanan_darah"
+                                value="{tarif_rs_pelayanan_darah}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_pelayanan_darah_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_pelayanan_darah_format" id="tarif_rs_pelayanan_darah_format"
+                                value="{tarif_rs_pelayanan_darah_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label" style="width:20%;font-size:1.2em">Rehabilitasi{rehabdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_rehabilitasi" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_rehabilitasi"
+                                id="tarif_rs_rehabilitasi" value="{tarif_rs_rehabilitasi}"
+                                style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_rehabilitasi_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_rehabilitasi_format" id="tarif_rs_rehabilitasi_format"
+                                value="{tarif_rs_rehabilitasi_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Kamar / Akomodasi{kamardetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_kamar" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_kamar" id="tarif_rs_kamar"
+                                value="{tarif_rs_kamar}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_kamar_format" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_kamar_format"
+                                id="tarif_rs_kamar_format" value="{tarif_rs_kamar_format}"
+                                style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Rawat Intensif{intensifdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_rawat_intensif"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_rawat_intensif" id="tarif_rs_rawat_intensif"
+                                value="{tarif_rs_rawat_intensif}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_rawat_intensif_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_rawat_intensif_format" id="tarif_rs_rawat_intensif_format"
+                                value="{tarif_rs_rawat_intensif_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="label" style="width:20%;font-size:1.2em">Obat{obatdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_obat" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_obat" id="tarif_rs_obat"
+                                value="{tarif_rs_obat}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_obat_format" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_obat_format"
+                                id="tarif_rs_obat_format" value="{tarif_rs_obat_format}"
+                                style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Obat Kemoterapi{obat_kemoterapidetail} <font
+                                class="dbill" onCLick="show_dbill('obat_kemo');" style="display:{VDIS_ADM};">
+                                <!--<img src="images/data_medis.gif" width="16px" title="Detail Billing" />--></font>
+                        </td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_obat_kemoterapi"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_obat_kemoterapi" id="tarif_rs_obat_kemoterapi"
+                                value="{tarif_rs_obat_kemoterapi}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_obat_kemoterapi_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_obat_kemoterapi_format" id="tarif_rs_obat_kemoterapi_format"
+                                value="{tarif_rs_obat_kemoterapi_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+
+                        <td class="label" style="width:20%;font-size:1.2em">Obat Kronis{obat_kronisdetail} <font
+                                class="dbill" onCLick="show_dbill('obat_kronis');" style="display:{VDIS_ADM};">
+                                <!--<img src="images/data_medis.gif" width="16px" title="Detail Billing" />--></font>
+                        </td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_obat_kronis" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_obat_kronis"
+                                id="tarif_rs_obat_kronis" value="{tarif_rs_obat_kronis}"
+                                style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_obat_kronis_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_obat_kronis_format" id="tarif_rs_obat_kronis_format"
+                                value="{tarif_rs_obat_kronis_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="width:20%;font-size:1.2em">Alkes{alkesdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_alkes" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_alkes" id="tarif_rs_alkes"
+                                value="{tarif_rs_alkes}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_alkes_format" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_alkes_format"
+                                id="tarif_rs_alkes_format" value="{tarif_rs_alkes_format}"
+                                style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">BMHP{bmhpdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_bmhp" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_bmhp" id="tarif_rs_bmhp"
+                                value="{tarif_rs_bmhp}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_bmhp_format" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_bmhp_format"
+                                id="tarif_rs_bmhp_format" value="{tarif_rs_bmhp_format}"
+                                style="text-align: right;font-size:1.2em">
+                        </td>
+                        <td class="label" style="width:20%;font-size:1.2em">Sewa Alat{alatdetail}</td>
+                        <td style="width:10%;">
+                            <input type="hidden" class="form-control tarif_rs_sewa_alat" onkeyup="hitung_tarif_rs();"
+                                onkeypress="return isNumberKey(event)" name="tarif_rs_sewa_alat" id="tarif_rs_sewa_alat"
+                                value="{tarif_rs_sewa_alat}" style="text-align: right;font-size:1.2em">
+                            <input type="text" class="form-control tarif_rs_sewa_alat_format"
+                                onkeyup="hitung_tarif_rs();" onkeypress="return isNumberKey(event)"
+                                name="tarif_rs_sewa_alat_format" id="tarif_rs_sewa_alat_format"
+                                value="{tarif_rs_sewa_alat_format}" style="text-align: right;font-size:1.2em">
+                        </td>
+                    </tr>
+                </table>
+                <hr>
+            </td>
+        </tr>
+        <tr>
+            <th colspan="8">Data Klinis</th>
+        </tr>
+        <tr>
+            <td align="center" colspan="8">Tekanan Darah (mmHg) :<br>
+                <div style="width:50%">
+                    <div style="float:left;width:50%">
+                        <input type="text" name="sistole" id="sistole" value="{VSISTOLE}" style="text-align:center;"
+                            onkeypress="return cek_angka(event);" /><br>Sistole
+                    </div>
+                    <div style="float:left;width:50%">
+                        <input type="text" name="diastole" id="diastole" value="{VDIASTOLE}" style="text-align:center;"
+                            onkeypress="return cek_angka(event);" /><br>Diastole
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr class="idrg_header" style="display: {VIDRG};">
+            <th colspan="8">iDRG</th>
+        </tr>
+        <tr class="idrg_header" style="display: {VIDRG};">
+            <td colspan="8" align="left" style="padding:20px; font-size:1.2em;  width:100%;  ">
+                <div style="display: flex; width: 100%; justify-content: space-between; ">
+                    <strong>Diagnosa (ICD-10): </strong>
+                    <input style="border-radius: 10px; font-size: 13px; font-weight: bold;" type="text" size="50"
+                        class="key_icd10" name="key_icd10" id="key_icd10" class="textbox" value=""
+                        placeholder="Cari Diagnosa" autocomplete="off" />
+                </div>
+                <br>
+                <table id="list_diag_idrg" style="border: none; width: 100%;">
+                    <tbody style="border: none; ">
+
+                    </tbody>
+                </table>
+                <br>
+                <br>
+                <br>
+
+                <div style="display: flex; width: 100%; justify-content: space-between;">
+                    <strong>Prosedur ICD-9-CM: </strong>
+                    <input style="border-radius: 10px; font-size: 13px; font-weight: bold;" type="text" size="50"
+                        name="key_prosedur" id="key_prosedur" class="textbox" value="" placeholder="Cari Prosedur"
+                        autocomplete="off" />
+                </div>
+                <br>
+                <table id="list_prosedur_idrg" style="border: none; width: 100%;">
+                    <tbody style="border: none; ">
+                    </tbody>
+                </table>
+                <div style="width: 100%; text-align: right; padding: 20px 20px 20px 0;">
+                    <input id="btn_grouping_idrg" name="btn_grouping_idrg" type="button" class="btn btn-success"
+                        value="Grouping" onclick="idrg_grouping();">
+                </div>
+                <input type="hidden" id="idrg_prosedur" name="idrg_prosedur" value="">
+                <input type="hidden" id="idrg_diagnosa" name="idrg_diagnosa" value="">
+            </td>
+        </tr>
+
+        <tr id="grouping_idrg" style="display: none;">
+            <td colspan="8" align="left" style="padding:20px; font-size:1.2em;  width:100%;">
+                <div style="border: 0 !important; ">
+                    <div id="container_header" style="text-align: center; padding: 10px 0;">
+                        <input
+                            style="padding-left: 0; border: none; width: 100%; font-size: 13px; font-weight: bold; text-align: center;"
+                            type="text" id="gi_header" name="gi_header" value="" readonly>
+                    </div>
+                    <table id="gi_body" style="width: 100%; border-left: 0 !important; border-right: 0 !important;">
+                        <tbody style="border: 0 !important;">
+                            <tr>
+                                <td style="border-left: 0;">Info</td>
+                                <td colspan="2" style="border-right: 0;"><input
+                                        style="padding-left: 0; border: none; width: 100%;" type="text" id="gi_info"
+                                        name="gi_info" value="" readonly></td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Jenis Rawat</td>
+                                <td colspan="2" style="border-right: 0;"><input
+                                        style="padding-left: 0; border: none; width: 100%;" type="text"
+                                        id="gi_jenis_rawat" name="gi_jenis_rawat" value="" readonly></td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">MDC</td>
+                                <td width="70%" style="border-right: 0;"><input
+                                        style="padding-left: 0; border: none; width: 100%;" type="text" id="gi_mdc_desc"
+                                        name="gi_mdc_desc" value="" readonly></td>
+                                <td style="border-left: 0; border-right: 0;"><input
+                                        style="border-left: 0; padding-left: 0; border: none; width: 100%;" type="text"
+                                        id="gi_mdc_num" name="gi_mdc_num" value="" readonly></td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">DRG</td>
+                                <td style="border-right: 0;"><input style="padding-left: 0; border: none; width: 100%;"
+                                        type="text" id="gi_drg_desc" name="gi_drg_desc" value="" readonly></td>
+                                <td style="border-left: 0; border-right: 0;"><input
+                                        style="border-left: 0; padding-left: 0; border: none; width: 100%;" type="text"
+                                        id="gi_drg_code" name="gi_drg_num" value="" readonly></td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Status</td>
+                                <td style="border-right: 0;" colspan="2"><input
+                                        style="border-left: 0; padding-left: 0; border: none; width: 100%;" type="text"
+                                        id="gi_status" name="gi_status" value="" readonly></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="width: 100%; text-align: right; padding: 20px 20px 20px 0;">
+                        <input style="display: none;" id="btn_idrg_final" type="button" class="btn btn-success"
+                            value="Final iDRG" onclick="grouping_idrg_final();">
+                        <input style="display: none;" id="btn_idrg_edit" type="button" class="btn btn-success"
+                            value="Edit Ulang iDRG" onclick="grouping_idrg_edit();">
+                    </div>
+                </div>
+
+            </td>
+        </tr>
+        <tr id="inacbg_header" style="display: none;">
+            <th colspan="8">INACBG</th>
+        </tr>
+        <tr id="inacbg" style="display: none;">
+            <td colspan="8" align="left" style="padding:20px; font-size:1.2em;  width:100%;">
+                <table class="inacbg" style="border: none; width: 100%;">
+                    <tbody style="border: 0 !important;">
+                        <tr>
+                            <td>
+                                <div>
+                                    <div style="display: flex; width: 100%; justify-content: space-between; ">
+                                        <strong>Diagnosa (ICD-10): </strong>
+                                        <input style="border-radius: 10px; border: 1px solid !important;" type="text"
+                                            size="50" class="key_icd10_inacbg" name="key_icd10_inacbg"
+                                            id="key_icd10_inacbg" class="textbox" value="" placeholder="Cari Diagnosa"
+                                            autocomplete="off" />
+                                    </div>
+                                    <br>
+                                    <table id="list_diag_inacbg" style="border: none; width: 100%;">
+                                        <tbody style="border: none; "></tbody>
+                                    </table>
+                                    <br>
+                                    <br>
+                                    <br>
+
+                                    <div style="display: flex; width: 100%; justify-content: space-between;">
+                                        <strong>Prosedur ICD-9-CM: </strong>
+                                        <input style="border-radius: 10px; border: 1px solid !important;" type="text"
+                                            size="50" name="key_prosedur_inacbg" id="key_prosedur_inacbg"
+                                            class="textbox" value="" placeholder="Cari Prosedur" autocomplete="off" />
+                                    </div>
+                                    <br>
+                                    <table id="list_prosedur_inacbg" style="border: none; width: 100%;">
+                                        <tbody style="border: none; "></tbody>
+                                    </table>
+                                    <div style="width: 100%; text-align: right; padding: 20px 20px 20px 0;">
+                                        <input id="btn_inacbg_import" type="button" class="btn btn-success"
+                                            style="font-size: 10px !important;" value="Import Coding"
+                                            onclick="import_idrg_to_inacbg();">
+                                        <input id="btn_inacbg_grouping" type="button" class="btn btn-success"
+                                            style="font-size: 10px !important;" value="Grouping"
+                                            onclick="inacbg_grouping_1();">
+                                    </div>
+                                    <input type="hidden" id="inacbg_prosedur" name="inacbg_prosedur" value="">
+                                    <input type="hidden" id="inacbg_diagnosa" name="inacbg_diagnosa" value="">
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+        <tr id="inacbg_grouping" style="display: none;">
+            <td colspan="8" align="left" style="padding:20px; font-size:1.2em;  width:100%;">
+                <div id="inacbg_grouping" style="border: 0 !important; ">
+                    <div id="inacbg_grouping_header" style="text-align: center; padding: 10px 0;">
+                        <input
+                            style="padding-left: 0; border: none; width: 100%; font-size: 13px; font-weight: bold; text-align: center;"
+                            type="text" id="inacbg_header_table" name="inacbg_header_table" value="" readonly>
+                    </div>
+                    <table id="inacbg_grouping_body"
+                        style="width: 100%; border-left: 0 !important; border-right: 0 !important;">
+                        <tbody style="border: 0 !important;">
+                            <tr>
+                                <td style="border-left: 0;">Info</td>
+                                <td colspan="4" style="border-right: 0;"><input
+                                        style="padding-left: 0; border: none; width: 100%;" type="text" id="inacbg_info"
+                                        name="inacbg_info" value="" readonly></td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Jenis Rawat</td>
+                                <td colspan="4" style="border-right: 0;"><input
+                                        style="padding-left: 0; border: none; width: 100%;" type="text"
+                                        id="inacbg_jenis_rawat" name="inacbg_jenis_rawat" value="{JENISRAWAT}" readonly>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Group</td>
+                                <td style="border-right: 0;"><input style="padding: 0; border: none; width: 100%;"
+                                        type="text" id="inacbg_desc" name="inacbg_desc" value="" readonly></td>
+                                <td style="border-right: 0; border-left: 0;"><input
+                                        style="padding-left: 0; border: none; width: 100%;" type="text" id="inacbg_code"
+                                        name="inacbg_code" value="" readonly></td>
+                                <td style="border-right: 0; border-left: 0;">Rp</td>
+                                <td style="border-right: 0; border-left: 0; text-align: end;"><input
+                                        style="padding: 0; border: none; width: 100%; text-align: inherit;" type="text"
+                                        id="inacbg_base_tariff" name="inacbg_base_tariff" value="" readonly></td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Sub Acute</td>
+                                <td style="border-right: 0;">-</td>
+                                <td style="border-right: 0; border-left: 0;">-</td>
+                                <td style="border-right: 0; border-left: 0;">Rp</td>
+                                <td style="border-right: 0; border-left: 0; text-align: end;">0</td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Chronic</td>
+                                <td style="border-right: 0;">-</td>
+                                <td style="border-right: 0; border-left: 0;">-</td>
+                                <td style="border-right: 0; border-left: 0;">Rp</td>
+                                <td style="border-right: 0; border-left: 0; text-align: end;">0</td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Special Procedure</td>
+                                <td width="50%" style="border-right: 0;">
+                                    <div id="selectSP"></div>
+                                    <span id="sp_txt" class="select-span" style="padding: 0; display:none"></span>
+                                </td>
+                                <td style="border-right: 0; border-left: 0;">
+                                    <input style="padding: 0; border: none; width: 100%; text-align: inherit;"
+                                        type="text" id="inacbg_sp_code" name="inacbg_sp_code" value="-" readonly>
+                                </td>
+                                <td style="border-right: 0; border-left: 0;">Rp</td>
+                                <td style="border-right: 0; border-left: 0; text-align: end;">
+                                    <input style="padding: 0; border: none; width: 100%; text-align: inherit;"
+                                        type="text" id="inacbg_sp_tariff" name="inacbg_sp_tariff" value="0" readonly>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Special Prosthesis</td>
+                                <td style="border-right: 0;">
+                                    <div id="selectSPROS"></div>
+                                    <span id="spros_txt" class="select-span" style="padding: 0; display:none"></span>
+                                </td>
+                                <td style="border-right: 0; border-left: 0;">
+                                    <input style="padding: 0; border: none; width: 100%; text-align: inherit;"
+                                        type="text" id="inacbg_spros_code" name="inacbg_spros_code" value="-" readonly>
+                                </td>
+                                <td style="border-right: 0; border-left: 0;">Rp</td>
+                                <td style="border-right: 0; border-left: 0; text-align: end;">
+                                    <input style="padding: 0; border: none; width: 100%; text-align: inherit;"
+                                        type="text" id="inacbg_spros_tariff" name="inacbg_spros_tariff" value="0"
+                                        readonly>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Special Investigation</td>
+                                <td style="border-right: 0;">
+                                    <div id="selectSI"></div>
+                                    <span id="si_txt" class="select-span" style="padding: 0;display:none"></span>
+                                </td>
+                                <td style="border-right: 0; border-left: 0;">
+                                    <input style="padding: 0; border: none; width: 100%; text-align: inherit;"
+                                        type="text" id="inacbg_si_code" name="inacbg_si_code" value="-" readonly>
+                                </td>
+                                <td style="border-right: 0; border-left: 0;">Rp</td>
+                                <td style="border-right: 0; border-left: 0; text-align: end;">
+                                    <input style="padding: 0; border: none; width: 100%; text-align: inherit;"
+                                        type="text" id="inacbg_si_tariff" name="inacbg_si_tariff" value="0" readonly>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Special Drug</td>
+                                <td style="border-right: 0;">
+                                    <div id="selectSD"></div>
+                                    <span id="sd_txt" class="select-span" style="padding: 0; display:none"></span>
+                                </td>
+                                <td style="border-right: 0; border-left: 0;">
+                                    <input style="padding: 0; border: none; width: 100%; text-align: inherit;"
+                                        type="text" id="inacbg_sd_code" name="inacbg_sd_code" value="-" readonly>
+                                </td>
+                                <td style="border-right: 0; border-left: 0;">Rp</td>
+                                <td style="border-right: 0; border-left: 0; text-align: end;">
+                                    <input style="padding: 0; border: none; width: 100%; text-align: inherit;"
+                                        type="text" id="inacbg_sd_tariff" name="inacbg_sd_tariff" value="0" readonly>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Total Klaim</td>
+                                <td style="border-right: 0;" colspan="2"></td>
+                                <td style="border-right: 0; border-left: 0;">Rp</td>
+                                <td style="border-right: 0; border-left: 0; text-align: end;"><input
+                                        style="padding: 0; border: none; width: 100%; text-align: inherit;" type="text"
+                                        id="inacbg_tariff" name="inacbg_tariff" value="" readonly></td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Status</td>
+                                <td colspan="4" style="border-right: 0;"><input
+                                        style="padding-left: 0; border: none; width: 100%;" type="text"
+                                        id="inacbg_status" name="inacbg_status" value="" readonly></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="width: 100%; text-align: right; padding: 20px 20px 20px 0;">
+                        <input style="display: none;" id="btn_inacbg_final" type="button" class="btn btn-success"
+                            value="Final INACBG" onclick="inacbg_grouping_final();">
+                        <input style="display: none;" id="btn_inacbg_edit" type="button" class="btn btn-success"
+                            value="Edit Ulang INACBG" onclick="inacbg_grouping_edit();">
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr style="display:none">
+            <td colspan="8" align="left" style="padding:20px; font-size:1.2em; text-align:center"><strong>Hasil Grouper
+                    <br><br>
+                </strong>
+                <table width="100%" border="1" class="hasil">
+                    <tr>
+                        <td width="20%"><strong>Info</strong></td>
+                        <td colspan="3">{INFO}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Jenis Rawat</strong></td>
+                        <td colspan="3">{JENISRAWAT}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Group</strong></td>
+                        <td width="50%">{DESCRIPTION}</td>
+                        <td>{CBGCODE}</td>
+                        <td>{TARIF}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sub Acute</strong></td>
+                        <td>{SUBACUTE}</td>
+                        <td>&nbsp;</td>
+                        <td>{TARIFF_ACUTE}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Chronic</strong></td>
+                        <td>{CRONIC}</td>
+                        <td>&nbsp;</td>
+                        <td>{TARIF_CRONIC}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Special Procedure</strong></td>
+                        <td>{SPROCEDUREOPTION}</td>
+                        <td>{SPROCEDURE}</td>
+                        <td>{TARIF_SPROC}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Special Prosthesis</strong></td>
+                        <td>{SPROSTESISOPTION}</td>
+                        <td>{SPROSTESIS}</td>
+                        <td>{TARIF_SPROS}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Special Investigation</strong></td>
+                        <td>{SINVESOPTION}</td>
+                        <td>{SINVES}</td>
+                        <td>{TARIF_INVE}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Special Drug</strong></td>
+                        <td>{SDRUGOPTION}</td>
+                        <td>{SDRUG}</td>
+                        <td>{TARIF_SDRUG}</td>
+                    </tr>
+                    <!--B:update_5.8.3b#1-->
+                    <tr style="display:{VDISDIALIZER}">
+                        <td><strong>Penggunaan Dializer</strong></td>
+                        <td>
+                            <input id="murd" name="dsu" type="radio" value="0" {CBDSU1}
+                                onclick="updatedializer(this.value)">Multiple Use (reuse)
+                            <input id="sud" name="dsu" type="radio" value="1" {CBDSU2}
+                                onclick="updatedializer(this.value)">Singel Use
+                        </td>
+                        <td><input type="text" name="percendializer" id="percendializer" readonly></td>
+                        <td><input type="hidden" name="totalnum" id="totalnum" readonly value="{VTOTALNUM}"><input
+                                type="text" name="totpercendializer" id="totpercendializer" readonly></td>
+                    </tr>
+                    <tr style="display:{VDISDIALIZER}">
+                        <td><strong>Transfusi Darah</strong></td>
+                        <td>Transfusi Darah : <input type="text" name="kantong_darah" id="kantong_darah"
+                                value="{VKANTONGDARAH}"> kantong</td>
+                        <!--E:update_5.8.3b#1-->
+                        <!-- B: new_discharge_covid -->
+                    <tr style="display:{VDISJENAZAH};">
+                        <td align="right">Pemulasaraan Jenazah</td>
+                        <td>{VISJENAZAH}
+                            <div id="detail_jenazah">
+                                <br>
+                                <input type="hidden" id="show_jenazah" value="" />
+                                <table width="100%" class="jenazah jenazah-tbl" style="display:{VDISISJENAZAH};">
+                                    <tr>
+                                        <th>item</th>
+                                        <th>pelayanan</th>
+                                        <th>subtotal</th>
+                                    </tr>
+                                    <tr>
+                                        <td>Pemulasaraan Jenazah</td>
+                                        <td>{pemulasaraan_pel}</td>
+                                        <td>{pemulasaraan_sub}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Kantong Jenazah</td>
+                                        <td>{kantong_pel}</td>
+                                        <td>{kantong_sub}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Peti Jenazah</td>
+                                        <td>{peti_pel}</td>
+                                        <td>{peti_sub}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Plastik Erat</td>
+                                        <td>{plastik_pel}</td>
+                                        <td>{plastik_sub}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Desinfektan Jenazah</td>
+                                        <td>{desinfektan_jenazah_pel}</td>
+                                        <td>{desinfektan_jenazah_sub}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Transport Mobil Jenazah</td>
+                                        <td>{mobil_pel}</td>
+                                        <td>{mobil_sub}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Desinfektan Mobil Jenazah</td>
+                                        <td>{desinfektan_mobil_pel}</td>
+                                        <td>{desinfektan_mobil_sub}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>Total</b></td>
+                                        <td></td>
+                                        <td><b>{TOTAL_DJENAZAH}</b></td>
+                                    </tr>
+                                </table>
+                                <br>
+                            </div>
+                        </td>
+                        <td align="right"><b class="upload-file" onClick="detail_jenazah();">[detail]</b></td>
+                        <td align="right">{TARIF_JENAZAH}</td>
+                    </tr>
+                    <tr style="display:{VDISRUJUKAPS};">
+                        <td align="right">Cara Pulang</td>
+                        <td>{CARA_PULANG}</td>
+                        <td>{TOP_UP_FACTOR}</td>
+                        <td align="right">{TARIF_RAWAT}</td>
+                    </tr>
+                    <tr style="display:{VDISKONVALESEN};">
+                        <td align="right">Terapi Plasma</td>
+                        <td colspan="2">NILAI TAMBAHAN TERAPI PLASMA KONVALESEN ({VTERAPI_KONVALESEN} KANTONG)</td>
+                        <td align="right">{TARIF_KONVALESEN}</td>
+                    </tr>
+                    <!-- E: new_discharge_covid -->
+                    <tr>
+                        <td colspan="3" align="right"><strong>TOTAL</strong></td>
+                        <!--B:update_5.8.3b#1-->
+                        <!--<td><strong>{TOTAL}</strong></td>-->
+                        <td><strong id="totalall">{TOTAL}</strong></td>
+                        <!--B:update_5.8.3b#1-->
+                    </tr>
+                    <tr>
+                        <td colspan="3" align="right"><strong>TOTAL</strong></td>
+                        <td><strong>{TOTAL}</strong></td>
+                    </tr>
+                    <tr style="color:{FINALISASICOLOR}">
+                        <td colspan="3" align="right"><strong>STATUS CLAIM</strong></td>
+                        <td><strong>{FINALISASI}</strong></td>
+                    </tr>
+                    <!-- B: update_ina_grouper -->
+                    <tr>
+                        <td colspan="3" align="right"><strong>MDC</strong></td>
+                        <td><strong>{MDC}</strong></td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" align="right"><strong>DRG</strong></td>
+                        <td><strong>{DRG}</strong></td>
+                    </tr>
+                    <!-- E: update_ina_grouper -->
+                </table>
+
+                <br>
+
+                <table width="100%">
+                    <tr>
+                        <td colspan="10" align="left" style="padding:10px; font-size:1.2em; text-align:center">
+                            <strong>Tambahan Biaya Yang Dibayar Pasien Untuk Naik {VIEWNAIKKELAS}</strong>
+                        </td>
+                    </tr>
+                    <tr style="font-size:1.2em">
+                        <td width="20%"><strong>Tambahan Biaya</strong></td>
+                        <td width="62%"><strong>{RPSELISIHVIP}</strong></td>
+                        <td colspan="1"><strong>{SELTAMBAHAN}</strong></td>
+                    </tr>
+                    <!-- B: update_5.8.3b#1 -->
+                    <tr>
+                        <td>Pembiayaan Selisih Biaya</td>
+                        <td><input id="pst" name="psb" type="radio" value="Peserta" {CBPSB1}>Peserta
+                            <input id="pk" name="psb" type="radio" value="Pemberi Kerja" {CBPSB2}>Pemberi Kerja
+                            <input id="at" name="psb" type="radio" value="Asuransi Tambahan" {CBPSB3}>Asuransi Tambahan
+                        </td>
+                    </tr>
+                    <!-- B: update_5.8.3b#1 -->
+                </table>
+
+
+
+            </td>
+        </tr>
+        <tr id="claim_container" style="display: none;">
+            <td colspan="8" align="left" style="padding:20px; font-size:1.2em; width:100%;">
+                <div style="border: 0 !important; ">
+                    <div style="text-align: center; padding: 10px 0; font-size: 13px; font-weight: bold;">
+                        Status Klaim
+                    </div>
+                    <table id="claim_body" style="width: 100%; border-left: 0 !important; border-right: 0 !important;">
+                        <tbody style="border: 0 !important;">
+                            <tr>
+                                <td style="border-left: 0;">Status Klaim</td>
+                                <td width="70%" style="border-right: 0;"><input
+                                        style="padding-left: 0; border: none; width: 100%;" type="text"
+                                        id="claim_status" name="claim_status" value="" readonly></td>
+                            </tr>
+                            <tr>
+                                <td style="border-left: 0;">Status DC Kemkes</td>
+                                <td style="border-right: 0;"><input style="padding-left: 0; border: none; width: 100%;"
+                                        type="text" id="claim_dc" name="claim_dc" value="" readonly></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <br>
+
+    <div style="padding:.5%; widows:100%">
+
+        <input style="display: none;" id="btn_claim_final" type="button" class="btn btn-success" value="Final Klaim"
+            onclick="claim_final();">
+        <input style="display: none;" id="btn_claim_edit" type="button" class="btn btn-success" value="Edit Ulang Klaim"
+            onclick="claim_edit();">
+        <input style="display: none;" id="btn_claim_send" type="button" class="btn btn-success"
+            value="Kirim Klaim Online" onclick="claim_send();">
+        <input style="display: none;" id="btn_claim_print" type="button" class="btn btn-success" value="Cetak Claim"
+            onclick="cetak_klaim();" />
+        <input id="btn_set_claim_data" type="button" value="Set Data Klaim" onclick="new_grouping();" />
+
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        hitung_tarif_rs();
+        //B:update_5.8.3b#1
+        updatedializer('{VDIALIZERSTAT}', 'ref');
+        //E:update_5.8.3b#1
+        $('input[type=radio][name=naik_kelas_ke]').change(function () {
+            if (this.value == 'vip') {
+                document.getElementById('pct').style.display = "";
+                document.getElementById('pctp').style.display = "";
+                document.getElementById('pct').value = { PCT };
+            } else {
+                document.getElementById('pct').style.display = "none";
+                document.getElementById('pct').value = 0;
+                document.getElementById('pctp').style.display = "none";
+            }
+        });
+    });
+
+    //B: update_5.8.3b#1
+    function updatedializer(pilihcb, from) {
+        if (pilihcb != '') {
+            if (pilihcb == 0) {
+                document.getElementById('percendializer').value = '85%';
+                document.getElementById('totpercendializer').value = parseInt(document.getElementById('totalnum').value) * 0.85;
+                document.getElementById('totalall').innerHTML = 'Rp. ' + duit_format(parseInt(document.getElementById('totalnum').value) * 0.85);
+            } else if (pilihcb == 1) {
+                document.getElementById('percendializer').value = '100%';
+                document.getElementById('totpercendializer').value = parseInt(document.getElementById('totalnum').value);
+                document.getElementById('totalall').innerHTML = 'Rp. ' + duit_format(parseInt(document.getElementById('totalnum').value));
+            }
+            if (from != 'ref') {
+                new_grouping();
+            }
+        }
+    }
+    //E: update_5.8.3b#1
+
+    //update_5.8.3b#1venti
+    cekventilator();
+    function cekventilator() {
+        if ($("#is_ventilator").is(":checked")) {
+            $("#vventilator").css("display", "");
+        } else {
+            $("#vventilator").css("display", "none");
+        }
+    }
+    //update_5.8.3b#1venti
+
+    //B: changelog_20221221_20230106_sitb
+    function sitb_validasi() {
+        var nomor_register_sitb = ($("#nomor_register_sitb").val()).trim();
+
+        if (nomor_register_sitb == '') {
+            alert("Nomor Register SITB Tidak boleh kosong");
+            return false;
+        } else {
+            $.ajax({
+                url: '?mod=idrg&cmd=verifikasi_sitb&regpid={REGPID}&no_sep={SEP}&no_sitb=' + nomor_register_sitb,
+                type: 'GET',
+                crossDomain: true,
+                dataType: 'json',
+                success: function (data) {
+                    if (data.response_code == '200') {
+                        alert('Response Code :: ' + data.response_code + '  \nResponse Message :: ' + data.response_msg + '  \nResponse Status :: ' + data.response_status + '  \nResponse Detail :: ' + data.response_detail);
+
+                        $("#txt_status_sitb").html(data.response_detail);
+                        if (data.response_status == 'VALID') {
+                            $("#is_valid_sitb").val('t');
+                            $("#is_ubah_sitb").val('0');
+                        } else {
+                            $("#is_valid_sitb").val('f');
+                        }
+
+                    } else if (data.response_code == '400') {
+                        alert(data.response_msg);
+                    }
+
+                    pasienTB();
+                },
+                error: function () { alert('gagal'); }
+            });
+        }
+    }
+    function pasienTB() {
+        if ('{VIS_FINALISASI}' == 't') { // Jika sudah final
+            $("#btn_sitb_validasi").css("display", "none");
+            $("#btn_sitb_ubah").css("display", "none");
+            $("#nomor_register_sitb").attr("readonly", "readonly");
+
+            return false;
+        } else {
+            if ($("#is_pasien_tb_ya").is(":checked")) {
+
+                $("#nomor_register_sitb").css("display", "");
+                var is_valid_sitb = $("#is_valid_sitb").val();
+                if (is_valid_sitb == 't') {
+                    $("#btn_sitb_validasi").css("display", "none");
+                    $("#btn_sitb_ubah").css("display", "");
+                    $("#nomor_register_sitb").attr("readonly", "readonly");
+                } else {
+                    $("#btn_sitb_validasi").css("display", "");
+                    $("#btn_sitb_ubah").css("display", "none");
+                    $("#nomor_register_sitb").removeAttr("readonly");
+                }
+            } else {
+                if ($("#is_ubah_sitb").val() == '0' && $("#nomor_register_sitb").val() != '') return false; // Kudu klik ubah dulu
+
+                $("#btn_sitb_validasi").css("display", "none");
+                $("#btn_sitb_ubah").css("display", "none");
+                $("#nomor_register_sitb").css("display", "none");
+                $("#nomor_register_sitb").removeAttr("readonly");
+            }
+
+            return true;
+        }
+    }
+    function sitb_ubah() {
+        $("#is_ubah_sitb").val('1');
+        $("#btn_sitb_validasi").css("display", "");
+        $("#btn_sitb_ubah").css("display", "none");
+        $("#nomor_register_sitb").removeAttr("readonly");
+        $("#txt_status_sitb").html('');
+    }
+    pasienTB();
+    //E: changelog_20221221_20230106_sitb
+
+    function setProcedure(x, y) {
+        let procedure = x.value
+        let picd9 = y
+        $.post('?mod=patient_icd_noheader&cmd=updateProcedureIcd9', { picd9: picd9, procedure: procedure },
+            function (data) {
+                var hasil = data;
+            }
+        );
+    }
+</script>
+<!-- END: detail_idrg.html -->
