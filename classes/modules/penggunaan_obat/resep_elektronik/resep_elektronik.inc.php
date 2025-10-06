@@ -3037,6 +3037,7 @@ class resep_elektronik extends penggunaan_obat
         $isi_tdaily_d['jumlah']       = 1;
         $isi_tdaily_d['status']       = '-';
         $isi_tdaily_d['ppid']         = $ppid[$k];  
+        $isi_tdaily_d['medis_type']   = $is_racikan[$k] == 't' ? 'SD' : 'NC'; //HARDCODE SEMENTARA JIKA RACIKAN MAKA TYPE SD (RESEP D.T.D)
 
         if ($is_udd== 't')
         {

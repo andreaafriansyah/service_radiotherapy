@@ -800,7 +800,34 @@ function show_tooltip(tipe)
         document.getElementById('notif').innerHTML = 'Berpengaruh pada print etiket saat ada penjualan obat, jika termasuk obat luar maka etiket akan di print menggunakan default etiket biru';
     }else if (tipe==20) {
         document.getElementById('notif').innerHTML = 'Barang yang sudah tidak boleh dibeli dimaster barang Ketika order akan muncul notifikasi dan warna berbeda namun masih tetap bisa di order (PR), PO dst';
-    }
+        document.getElementById('notif').innerHTML = 'Data opsional, berkaitan dengan informasi detail obat untuk kebutuhan laporan dan EMR';
+    }else if (tipe==21) {
+        document.getElementById('notif').innerHTML = 'Data opsional, berkaitan dengan informasi detail obat untuk kebutuhan laporan dan EMR';
+    }else if (tipe==22) {
+        document.getElementById('notif').innerHTML = 'Data opsional, berkaitan dengan informasi detail obat untuk kebutuhan laporan dan EMR';
+    }else if (tipe==23) {
+        document.getElementById('notif').innerHTML = 'Data opsional, berkaitan dengan informasi detail obat untuk kebutuhan laporan dan EMR';
+    }else if (tipe==24) {
+        document.getElementById('notif').innerHTML = `Kode KFA Satu Sehat<br>
+														1. BZA (BAHAN ZAT AKTIF) : 91xxxxxx<br>
+														2. POV (PRODUK OBAT VIRTUAL) : 92xxxxxx<br>
+														3. POA (PRODUK OBAT AKTUAL)  : 93xxxxxx<br>
+														4. POAK (PRODUK OBAT AKTUAL DALAM KEMASAN) :  94xxxxxx<br>
+														*Kode KFA dapat di akses melalui KFA Browser dari kemenkes<br>
+														Kode Lainnya<br>
+														5. Kode Infocom : Kode barang mapping dgn RxPert DIS Infocom<br>
+														*Untuk fitur restriksi dan interaksi obat<br>`;
+    } else if (tipe==25) {
+		document.getElementById('notif').innerHTML = `Untuk pengisian komponen detail wajib memakai format seperti contoh (ada separator tanda " ; " titik koma)<br>
+		- Contoh 91000101;Paracetamol;325;mg<br>
+		Jika komponen detail lebih dari 2 bisa ikuti contoh seperti berikut (ada separator tanda " | " vertikal bar)<br>
+		- Contoh 91000101;Paracetamol;325;mg|91000333;Amoxicilin;300;mg<br>
+		Uraian dari contoh di atas<br>
+		1. KODE BZA : 91000101<br>
+		2. NAMA ZAT AKTIF : Paracetamol<br>
+		3. VALUE : 325<br>
+		4. KODE : mg`;
+	}
 }
 
 function tampilGambar(){
@@ -814,6 +841,16 @@ function tampilGambar(){
 		let img = `<img src="${gambarUrl}" alt="Gambar Item" style="height:100">`;
 		$('#preview').html(img);
         };
+async function fill_selected_product(data)
+{
+	// B: KEBUTUHAN MAPPING KFA AMBIL DARI INFOCOM
+	$('#kode_poa').val(data?.kfa93);
+	$('#kode_pov').val(data?.kfa92);
+	$('#kode_bza').val(data?.kfa91);
+	// E: KEBUTUHAN MAPPING KFA AMBIL DARI INFOCOM
+
+	const clear = await clearSatuan();
+	$('#komp').val('');
 
         img.onerror = function() {
             console.log('Gambar tidak ditemukan atau gagal dimuat.');
@@ -1115,6 +1152,68 @@ $('#preview').html('');
 					</div>
 				</fieldset>
 				<fieldset class="fixed">&nbsp;</fieldset>
+				<fieldset style="background-color: #b1f2c2; padding:10px;" class="">
+					<fieldset class="hlf">
+						<div>
+							<label class="float-fix">KODE LAIN-LAIN <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(24);"></a></label></label>
+						</div>
+					</fieldset>
+					<fieldset class="hlf">
+						<div>
+							<button type="button" style="float: right; margin-right:16px;" class="btn btn-default" onclick="NewWindow('index.php?mod=farmasi_add_obat_barang_nh&cmd=log_edit_kode','riwayat_edit', 800, 600,'yes');return false;"> <i class="fas fa-history"></i> RIWAYAT EDIT</button>
+							<button type="button" style="float: right; margin-right:10px;" class="btn btn-default" onclick="window.open('https://satusehat.kemkes.go.id/kfa-browser/')"><i class="fas fa-tv"></i> KFA BROWSER</button>
+						</div>
+					</fieldset>
+					<fieldset class="thd">
+						<div>
+							<label class="float-fix">KODE FORM KFA</label>
+							{VCB_KODE_FORM_KFA}
+						</div>
+					</fieldset>
+					<fieldset class="thd">
+						<div>
+							<label class="float-fix">BZA</label>
+							<input class="float" style="width: 95%; text-align: center;" type="text" name="kode_bza" id="kode_bza" value="{VKFA_BZA}" placeholder="91xxxxxxx" /> 
+							<input type="hidden" name="previous_kfa_bza" value="{VKFA_BZA}"/>
+						</div>
+					</fieldset>
+					<fieldset class="thd">
+						<div>
+							<label class="float-fix">POV</label>
+							<input class="float" style="width: 95%; text-align: center;" type="text" name="kode_pov" id="kode_pov" value="{VKFA_POV}" placeholder="92xxxxxxx"/> 
+							<input type="hidden" name="previous_kfa_pov" value="{VKFA_POV}"/>
+						</div>
+					</fieldset>
+					<fieldset class="thd">
+						<div>
+							<label class="float-fix">POA</label>
+							<input class="float" style="width: 95%; text-align: center;" type="text" name="kode_poa" id="kode_poa" value="{VKFA_POA}" placeholder="93xxxxxxx"/>
+							<input type="hidden" name="previous_kfa_poa" value="{VKFA_POA}"/>
+						</div>
+					</fieldset>
+					<fieldset class="thd">
+						<div>
+							<label class="float-fix">POAK</label>
+							<input class="float" style="width: 95%; text-align: center;" type="text" name="kode_poak" id="kode_poak" value="{VKFA_POAK}" placeholder="94xxxxxxx"/> 
+							<input type="hidden" name="previous_kfa_poak" value="{VKFA_POAK}"/>
+						</div>
+					</fieldset>
+					<fieldset class="thd">
+						<div>
+							<label class="float-fix">Kode Infocom</label>
+							<input class="float" style="width: 95%; text-align: center;" type="text" name="kode_infocom" id="kode_infocom" value="{VKODE_INFOCOM}" maxlength="15"/> 
+						</div>
+					</fieldset>
+					<!-- B: ROUTE - KEBUTUHAN SATUSEHAT -->
+					<fieldset class="thd">
+						<div>
+							<label>{{Route}}</label>
+							{VCB_ROUTE_KFA}
+						</div>
+					</fieldset>
+					<!-- E: ROUTE - KEBUTUHAN SATUSEHAT -->
+				</fieldset>
+				<fieldset class="fixed">&nbsp;</fieldset>
 				<fieldset class="hlf">
 					<div>
 						<label>{Harga Beli} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(12);"></a></label>
@@ -1193,6 +1292,13 @@ $('#preview').html('');
 					</div>
 				</fieldset>
 				<fieldset class="hlf" {HIDE_IS_EDIT_HNA}>
+				<fieldset {DISP_LOG}>
+					<div>
+						<label>Komposisi Detail <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(25);"></a></label>
+						<textarea name="komposisi_d" id="komposisi_d">{VKOMPOSISI_D}</textarea>
+					</div>
+				</fieldset>
+				<fieldset class="hlf">
 					<div>
 						<label>{Aktif} <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(9);"></a></label>
 						<span>

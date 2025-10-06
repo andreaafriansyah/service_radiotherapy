@@ -5616,6 +5616,8 @@ class resep_pasien extends transaksi_farmasi
         }
        
 			if($dont_skip_insert_ke_transd){ // ttid_129202
+        $rec2["medis_type"]             = 'NC'; //HARDCODE SEMENTARA JIKA NON-RACIKAN MAKA TYPE NC
+        
         $sql = "SELECT * FROM transaksi_d WHERE 1=2";
         $rs = $base->dbquery($sql);
         $sql = $base->db->getInsertSql($rs, $rec2);
@@ -5697,6 +5699,7 @@ class resep_pasien extends transaksi_farmasi
         $rec3["kode_trans_d_daily"]     = $v[23];
         $rec3["lama_penggunaan"]        = $v[24]; # penyesuaian omni
         $rec3["satuan_pakai"]           = $v[25]; # penyesuaian omni
+        $rec3["medis_type"]             = 'SD'; //HARDCODE SEMENTARA JIKA RACIKAN MAKA TYPE SD (RESEP D.T.D)
         
         $sql = "SELECT * FROM transaksi_d WHERE 1=2";
         $rs = $base->dbquery($sql);
