@@ -194,7 +194,7 @@ class Bridging_PPGOS extends Modules
             FROM
             spb_gudang_besar a 
             INNER JOIN spb_gudang_besar_d b ON b.po_id = a.po_id
-            LEFT JOIN spb_gudang_kecil_d c ON c.kode_spbgk_d = b.nomorpr_d
+            LEFT JOIN spb_gudang_kecil_d c ON c.kode_spbgk_d = b.nomorpr_d AND b.kode_brg = c.kode_brg 
             LEFT JOIN mst_barang d ON d.kode_brg = b.kode_brg
             WHERE a.po_id IN($commaSeparatedPO)
         ");

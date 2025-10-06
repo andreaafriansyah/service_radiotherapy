@@ -1049,7 +1049,7 @@ class farmasi_purchasing extends modules
 							ORDER BY apidd DESC
 							LIMIT 1
 						) e ON TRUE
-						LEFT JOIN spb_gudang_besar_d f ON a.kode_spbgk_d = f.nomorpr_d
+						LEFT JOIN spb_gudang_besar_d f ON a.kode_spbgk_d = f.nomorpr_d AND a.kode_brg = f.kode_brg
 					WHERE a.kode_spbgk ='".$kode_spbgk."'
 					ORDER BY b.nama_brg";
 			
