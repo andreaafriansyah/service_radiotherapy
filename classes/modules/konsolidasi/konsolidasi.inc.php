@@ -1817,23 +1817,9 @@ class konsolidasi extends Modules
         $response_data = $this->sendRequest($url, $arrheader, $options);
 
         $this->logData($base,$url,$options,$response_data);
-
-        $record = $response_data['response']['data'][0];
-
-        if($ok){
-            $stat = 'ok';
-            $msg = 'success';
-        }else{
-            $stat = 'error';
-            $msg = 'failed';
-        }
-
-        $ret = array(
-            'status' => $stat,
-            'msg'    => $msg,
-        );
-        echo json_encode($ret);
-        exit;
+	
+	return json_encode($response_data);	
+       // exit;
     }
 
     function sub_updateDataRekamMedisPusat($base){
