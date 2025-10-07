@@ -26040,11 +26040,11 @@ FROM bill_patient_payment WHERE pay_type NOT IN (3,10) group by bpid) bp on (a.b
     $sql = "SELECT SUM(a.credit) AS credit, DATE(a.trans_date) AS trans_date, DATE(MAX(a.reff_date)) AS duedate, aa.gltid, a.reff_code AS apcode, a.other_reff_code AS pocode,
               a.other_code AS ref_text, c.nama_supp, '<div align=\"right\">'|| format_money(SUM(-1 * get_deb_cre_value(a.debet,a.credit)))||'</div>', aa.recurring_note AS mynote,
               zz.name_real, get_list_status('list_ap',aa.glstatus,'?mod=finance_ap&cmd=input_ap_spk&__submenu=5&mystatus='||aa.glstatus||'&gaaid='||aa.gltid||'&".MYSID."') AS mystat
-            FROM (SELECT * FROM gl_trans a WHERE a.gttid=6 AND a.other_id IS NULL) aa
-            JOIN (SELECT * FROM gl_transdetail a WHERE a.gttid=6 AND a.gttid_sub_type='SPK') a ON (aa.gltid=a.gltid)
+	    FROM gl_trans aa
+	    JOIN gl_transdetail a ON aa.gltid = a.gltid AND a.gttid = 6 AND a.gttid_sub_type = 'SPK' 
             JOIN mst_supplier c ON (c.coid=a.coid)
             JOIN person zz ON (zz.pid = aa.create_id)
-            WHERE DATE(a.trans_date) BETWEEN date('$startdate') AND date('$enddate') 
+            WHERE aa.gttid = 6 AND aa.other_id IS NULL AND DATE(a.trans_date) BETWEEN date('$startdate') AND date('$enddate') 
             $addsql $addsql2 $addsql3 $addsql4
             GROUP BY DATE(a.trans_date), a.reff_code, a.other_reff_code, c.nama_supp, a.other_code,
               get_list_status('list_ap',aa.glstatus,'?mod=finance_ap&cmd=input_ap_spk&__submenu=5&mystatus='||aa.glstatus||'&gaaid='||aa.gltid||'&".MYSID."'),
