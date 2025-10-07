@@ -841,6 +841,7 @@ function tampilGambar(){
 		let img = `<img src="${gambarUrl}" alt="Gambar Item" style="height:100">`;
 		$('#preview').html(img);
         };
+}
 async function fill_selected_product(data)
 {
 	// B: KEBUTUHAN MAPPING KFA AMBIL DARI INFOCOM
@@ -1151,6 +1152,7 @@ $('#preview').html('');
             </fieldset>
 					</div>
 				</fieldset>
+				<!--
 				<fieldset class="fixed">&nbsp;</fieldset>
 				<fieldset style="background-color: #b1f2c2; padding:10px;" class="">
 					<fieldset class="hlf">
@@ -1198,19 +1200,19 @@ $('#preview').html('');
 							<input type="hidden" name="previous_kfa_poak" value="{VKFA_POAK}"/>
 						</div>
 					</fieldset>
-					<fieldset class="thd">
-						<div>
+					<fieldset class="thd"> -->
+						<!--<div>
 							<label class="float-fix">Kode Infocom</label>
 							<input class="float" style="width: 95%; text-align: center;" type="text" name="kode_infocom" id="kode_infocom" value="{VKODE_INFOCOM}" maxlength="15"/> 
-						</div>
+						</div>-->
 					</fieldset>
 					<!-- B: ROUTE - KEBUTUHAN SATUSEHAT -->
-					<fieldset class="thd">
+				 <!--<fieldset class="thd">
 						<div>
 							<label>{{Route}}</label>
 							{VCB_ROUTE_KFA}
 						</div>
-					</fieldset>
+				 </fieldset>-->
 					<!-- E: ROUTE - KEBUTUHAN SATUSEHAT -->
 				</fieldset>
 				<fieldset class="fixed">&nbsp;</fieldset>
