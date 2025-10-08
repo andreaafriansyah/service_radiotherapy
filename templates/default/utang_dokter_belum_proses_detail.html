@@ -23,7 +23,11 @@ form fieldset div span{
 .select2-results{
     font-size: 80%;
 }
+ 
 </style>
+<div class="btn_print">
+  <input type="button" value="Excel"  onclick="to_excel();">
+</div>
 
 <div class="general-container">
   <!-- BEGIN DYNAMIC BLOCK: search -->
@@ -76,6 +80,12 @@ function show_data(myxls){
 
    }
    $('#myform').submit();
+}
+
+function to_excel(){
+	const params = new URLSearchParams(window.location.search);
+	let url = 'index.php?mod=accounting_report_noheader&cmd=utang_dokter_belum_diproses_detail&tgl1='+params.get('tgl1')+'&doc_id='+params.get('doc_id')+'&is_excel=t';
+	window.location.replace(url);
 }
 </script>
 <!-- end utang_dokter_belum_proses.html -->
