@@ -39196,7 +39196,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
     {
         header('content-type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=report_list_utilitas_ruangan_'.$row.'.xls');
-        $tpl=$base->_get_tpl('report_list_utilitas_klinik_excel.html');
+        $tpl=$base->_get_tpl('report_list_utilitas_ruangan.html');
         
         $filename   = $base->kcfg['basedir']."/images/style.css";
         $fd         = fopen ($filename, "r");
@@ -39362,7 +39362,7 @@ function sub_lap_utilitas_dokter($base)
     {
         header('content-type: application/vnd.ms-excel');
         header('Content-Disposition: attachment; filename=report_list_utilitas_dokter_'.$row.'.xls');
-        $tpl=$base->_get_tpl('report_list_utilitas_klinik_excel.html');
+        $tpl=$base->_get_tpl('report_list_utilitas_dokter_excel.html');
         
         $filename   = $base->kcfg['basedir']."/images/style.css";
         $fd         = fopen ($filename, "r");
