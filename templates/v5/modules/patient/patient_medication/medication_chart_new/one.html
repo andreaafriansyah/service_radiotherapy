@@ -1,0 +1,279 @@
+<!-- start one -->
+<html>
+
+<head>
+    <script src="{RELPATH}/js/libs/jquery-3.2.1.min.js"></script>
+    <script src="{RELPATH}/js/libs/jquery-ui-1.10.3.min.js"></script>
+
+
+    <script src="{RELPATH}/js/bootstrap/bootstrap.min.js"></script>
+
+    <style>
+        .mytable {
+            border-collapse: separate;
+            border-spacing: 0;
+            border-top: 1px solid grey;
+        }
+
+        td,
+        th {
+            margin: 0;
+            border: 1px solid grey;
+            white-space: nowrap;
+            border-top-width: 0px;
+        }
+
+        .mydiv {
+            width: 95%;
+            overflow-x: scroll;
+            margin-left: 19em;
+            overflow-y: visible;
+            padding: 0;
+        }
+
+        .headcol {
+            position: absolute;
+            width: 2em;
+            left: 0;
+            top: auto;
+            border-top-width: 1px;
+            /*only relevant for first row*/
+            margin-top: -1px;
+            /*compensate for top border*/
+        }
+
+        .headcol1 {
+            position: absolute;
+            width: 15em;
+            left: 2.1em;
+            top: auto;
+            border-top-width: 1px;
+            /*only relevant for first row*/
+            margin-top: -1px;
+            /*compensate for top border*/
+        }
+
+
+        .long {
+            background: yellow;
+            letter-spacing: 1em;
+        }
+    </style>
+
+
+</head>
+
+<body>
+
+    <!-- row -->
+
+    <div class="row">
+        <!--
+<div class="col-sm-12 mydiv">
+<table class="mytable">
+        <tr><th class="headcol">1</th><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td></tr>
+        <tr><th class="headcol">2</th><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td></tr>
+        <tr><th class="headcol">3</th><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td></tr>
+        <tr><th class="headcol">4</th><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td></tr>
+        <tr><th class="headcol">5</th><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td></tr>
+        <tr><th class="headcol">6</th><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td><td class="long">QWERTYUIOPASDFGHJKLZXCVBNM</td></tr>
+</table>
+</div>
+-->
+        <section>
+
+            <div class="col-sm-12" style="margin: 10px 0;">
+
+
+                <div class="col-xs-12 col-sm-12 no-padding">
+
+
+                    <section id="widget-grid" class="">
+
+                        <!-- row -->
+                        <div class="row">
+
+
+                            <div id="NotBill" class="mydiv">
+
+                                <table id="tblNotBill" class="mytable" border='1'>
+                                    <thead>
+                                        <tr>
+                                            <th class="headcol" align="left">No</th>
+                                            <th class="headcol1">{{Dokter Penulis}}</th>
+                                            <th class="headcol0">{{Type}}</th>
+                                            <th class="headcol0">{{Nama Obat}}</th>
+                                            <th class="headcol0">{{Jumlah Resep}}</th>
+                                            <th class="headcol0">{{Durasi (hari)}}</th>
+                                            <th class="headcol0">{{Start Date}}</th>
+                                            <th class="headcol0">{{End Date}}</th>
+                                            <th class="headcol0">{{Unit}}</th>
+                                            <!-- BEGIN DYNAMIC BLOCK: rowtop -->
+                                            <th colspan="14">{TGL}</th>
+                                            <!-- END DYNAMIC BLOCK: rowtop -->
+                                        </tr>
+                                        <tr>
+                                            <th class="headcol">&nbsp;</th>
+                                            <th class="headcol1">&nbsp;</th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+                                            <!-- BEGIN DYNAMIC BLOCK: rowhari -->
+                                            <th colspan="6">{{PAGI}}</th>
+                                            <th colspan="3">{{SIANG}}</th>
+                                            <th colspan="4">{{MALAM}}</th>
+                                            <th rowspan="2">{{Sisa Resep}}</th>
+                                            <!-- END DYNAMIC BLOCK: rowhari -->
+                                        </tr>
+                                        <tr>
+                                            <th class="headcol">&nbsp;</th>
+                                            <th class="headcol1">&nbsp;</th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
+
+                                            <!-- BEGIN DYNAMIC BLOCK: rowjam -->
+                                            <th>00.00</th>
+                                            <th>02.00</th>
+                                            <th>04.00</th>
+                                            <th>06.00</th>
+                                            <th>08.00</th>
+                                            <th>10.00</th>
+                                            <th>12.00</th>
+                                            <th>14.00</th>
+                                            <th>16.00</th>
+                                            <th>18.00</th>
+                                            <th>20.00</th>
+                                            <th>22.00</th>
+                                            <th>24.00</th>
+                                            <!-- END DYNAMIC BLOCK: rowjam -->
+                                        </tr>
+
+                                    </thead>
+                                    <tbody>
+                                        <!-- BEGIN DYNAMIC BLOCK: row -->
+                                        <tr>
+                                            <td class="headcol">{no}</td>
+                                            <td class="headcol1">{dr}</td>
+                                            <td>UDD</td>
+                                            <td>{obat}</td>
+                                            <td>{qty}</td>
+                                            <td>{durasi}</td>
+                                            <td>{startdate}</td>
+                                            <td>{enddate}</td>
+                                            <td>{sat}</td>
+                                            {detail}
+                                        </tr>
+                                        <!-- END DYNAMIC BLOCK: row -->
+                                    </tbody>
+                                </table>
+
+                            </div>
+
+                            <div class="row col-xs-2 col-sm-2">{{Obat Yang Dibawa Pasien}} : </div>
+                            <div class="row col-xs-10 col-sm-10" id="pat_notes" name="pat_notes">{PATOBAT}</div><br>
+                            <div class="row col-xs-2 col-sm-2">Nama Obat: </div>
+                            <div class="row col-xs-10 col-sm-10"><input type="text" id="obat" name="obat">
+                                <div class="row col-xs-12" />
+                                <div id="div_obat" class="row col-xs-12" />
+                                <input type="button" id="btnNote" value="Tambahkan Obat">
+                            </div>
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h2>{{Pemberian Obat}}</h2>
+                    <form id="myfrmsave">
+                        <input type="hidden" name="regpid" id="regpid">
+                        <input type="hidden" name="kode_brg" id="kode_brg">
+                        <div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Tanggal}}:</div>
+                        <div class="col-xs-6 col-sm-8 col-lg-8 no-padding" id="mytgl"><input type="text" id="tanggalku"
+                                name="tanggalku" readonly> </div>
+                        <br /><br />
+                        <div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Jadwal Pemberian}}:</div>
+                        <div class="col-xs-6 col-sm-8 col-lg-8 no-padding" id="mywaktu0"><input type="text" id="jamku0"
+                                name="jamku0" readonly /></div>
+                        <br /><br />
+                        <div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Realisasi Pemberian}}:</div>
+                        <div class="col-xs-6 col-sm-8 col-lg-8 no-padding" id="mywaktu"><input type="text" id="jamku"
+                                name="jamku" onkeypress="/*return MedicationChart.isNumber(event)*/" readonly /><i
+                                id="currtime"></i></div>
+                        <br /><br />
+                        <div class="col-xs-12 col-sm-12 col-lg-12 no-padding">{{Pasien Menolak Minum}}: <input
+                                type="checkbox" onChange="$('#menolak').toggle()" id="is_reject" name="is_reject"
+                                value='t' /> </div>
+                        <br /><br />
+                        <div id="menolak">
+                            <div class="col-xs-6 col-sm-4 col-lg-4 no-padding">{{Jumlah}}:</div>
+                            <div class="col-xs-6 col-sm-8 col-lg-8 no-padding"><input type="text" id="jml" name="jml" />
+                            </div>
+                        </div>
+                        <br /><br />
+                        <br /><br />
+                        <div id="mynotes"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" id="btnSave" data-dismiss="modal">Save</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal fade" id="myModalLoading" tabindex="-1" role="dialog" aria-labelledby="myModalLoading"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content"></div>
+            </div>
+        </div>
+
+        <!-- MODAL TEMPLATE LOADING -->
+        <template id="tplModalLoading">
+            <center>
+                <div class="ajax-loading-animation"><i
+                        class="fa fa-refresh fa-spin fa-5x fa-white-large-transparent80"></i></div>
+            </center>
+        </template>
+        <script
+            src="{RELPATH}/modules/patient/patient_medication/medication_chart/medication_chart.js?rnd={RND}"></script>
+
+        <script language="javascript">
+            //drawBreadCrumb(["Patient", "Medication Chart"]);
+
+            $(document).ready(function () {
+                //$('#tblNotBill').fixedHeaderTable({ footer: false, cloneHeadToFoot: false, fixedColumn: true, width:500, height: 500, autoShow: true });
+
+                //$('#tblNotBill').fixedHeaderTable('hide');
+                //$('#tblNotBill').fixedHeaderTable('show');
+            });
+
+
+        </script>
+
+        <!-- end row -->
+
+</body>
+
+</html>
+
+<!-- end one -->

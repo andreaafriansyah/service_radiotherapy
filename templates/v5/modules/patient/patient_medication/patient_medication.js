@@ -46,11 +46,18 @@ var Medication = {
 			// if (id == 'RE' && $.inArray(_CURRENT_DEPT_NR, [18, 81]) == -1) $('#ADDNEW').hide();
 			// else $('#ADDNEW').show();
 
-      if (id == 'MC') {
+        if (id == 'MC') {
         //location.href = 'index5.php#m/patient/patient_medication/medication_chart/?pid='+_PID+'&regpid='+_REGPID;
 				popFullScreen('index5.php?mod=v5_only#m/patient/patient_medication/medication_chart/?pid='+_PID+'&regpid='+_REGPID);
       } else if ( id == 'DD' || id == 'NDD' || id == 'RE') {
       	if ( _interval ) { clearInterval(_interval); }
+      } else if ( id == 'MCNew' ) {
+		let is_v6 = $("#is_v6").val()
+		if(is_v6 === 't'){
+			$("#idMC").html('<iframe src="'+'index5.php?mod=v5_only#m/patient/patient_medication/medication_chart_new/?pid='+_PID+'&regpid='+_REGPID+'&iframe=v6&" style="width:1550px; height:1300px;border:none;"></iframe>')
+		}else{
+			popFullScreen('index5.php?mod=v5_only#m/patient/patient_medication/medication_chart_new/?pid='+_PID+'&regpid='+_REGPID);
+		}
       } else {
       	Medication.getList(id);
       }

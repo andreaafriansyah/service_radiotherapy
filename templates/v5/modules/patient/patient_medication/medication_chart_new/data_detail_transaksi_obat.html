@@ -1,0 +1,116 @@
+<!-- START : data_detail_transaksi_obat.html -->
+<style>
+    #legend {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 100000;
+
+        .legend-container {
+            background: #FCFDF5;
+            border: 2px solid #FFF;
+            box-shadow: 0 0 2px rgba(0, 0, 0, .4);
+            padding: 0;
+            margin: 5px 20px;
+            font-size: 10pt;
+        }
+    }
+
+    table.utama tr td {
+        border: 1px solid #c7c7c7;
+        padding: 10px !important;
+    }
+
+    tr td.label {
+        all: revert;
+    }
+
+    tr td.label {
+        font-weight: bold;
+        vertical-align: middle;
+        text-align: right;
+        color: black;
+        background-color: #ddd;
+        border: 1px solid #c7c7c7;
+    }
+
+    footer,
+    header {
+        border: 1px solid #c7c7c7;
+        width: 98% !important;
+        margin: auto;
+        padding: 10px !important;
+    }
+
+    footer .btn {
+        border: 1px solid #c7c7c7;
+    }
+
+    header {
+        font-size: 12pt;
+        font-weight: bold;
+        background-color: #ddd;
+    }
+
+    #content {
+        padding-top: 0px !important;
+    }
+
+    textarea {
+        width: 100%;
+    }
+
+    .a_span {
+        color: purple;
+        cursor: pointer;
+    }
+
+    td,
+    th {
+        border: 1px solid #c7c7c7 !important;
+        padding: 5px !important;
+    }
+
+    th {
+        text-align: center !important;
+    }
+</style>
+<div class="general-container">
+    <form class="forms">
+        <header>Detail Transaksi Item {VITEM}</header>
+        <div class="padding-10 form-bg">
+            <table class="typ1 strp" width="100%">
+                <thead>
+                    <tr>
+                        <th>{{Tanggal}}</th>
+                        <th>{{Transaksi}}</th>
+                        <th>{{Petugas}}</th>
+                        <th>{{Keterangan}}</th>
+                        <th>{{Qty}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- BEGIN DYNAMIC BLOCK: row -->
+                    <tr>
+                        <td style="text-align:center;">{VTANGGAL}</td>
+                        <td>{VTRANSAKSI}</td>
+                        <td>{VUSER}</td>
+                        <td>{VKETERANGAN}</td>
+                        <td style="text-align:right;">{VQTY}</td>
+                    </tr>
+                    <!-- END DYNAMIC BLOCK: row -->
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="4" style="text-align:right;"><b>{{Total}}</b></td>
+                        <td style="text-align:right;"><b>{VTOTAL_QTY}</b></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </form>
+</div>
+<!-- END : data_detail_transaksi_obat.html -->
