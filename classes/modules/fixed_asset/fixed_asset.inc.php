@@ -322,24 +322,31 @@ class fixed_asset extends modules
     $facode = $this->get_var('facode');
 		$fatid = $this->get_var('fatid');
          // add by man
+    $harcode = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'last_data_wo'");
       $cekWriteOff = $base->dbGetOne("
-            SELECT 
-                COUNT(*) AS total_data
-            FROM gl_fixed_asset a 
-            LEFT JOIN (
-                SELECT 
-                    al.ref_id AS gfaid2, 
-                    SUM(CASE WHEN al.alstatus = 1 THEN 1 ELSE 0 END) AS jml_status1, 
-                    SUM(CASE WHEN al.alstatus = 2 THEN 1 ELSE 0 END) AS jml_status2 
-                FROM approval_log al 
-                WHERE al.altype = 31 
-                GROUP BY al.ref_id
-            ) h 
-                ON a.gfaid = h.gfaid2 
-            WHERE 
-                a.gfastatus = 5
-                AND COALESCE(h.jml_status1, 0) = 0
-                AND COALESCE(h.jml_status2, 0) = 0;     
+SELECT count(*) AS total_data
+FROM (
+  SELECT
+    CASE
+      WHEN a.gfastatus = 5
+       AND DATE(a.startdate) < DATE('$harcode')
+      THEN 1
+      ELSE COALESCE(h.jml_status1, 0)
+    END AS jml_approvall_write_off_1,
+    COALESCE(h.jml_status2, 0) AS jml_approvall_write_off_2
+  FROM gl_fixed_asset a
+  LEFT JOIN (
+      SELECT
+        al.ref_id AS gfaid2,
+        SUM(CASE WHEN al.alstatus = 1 THEN 1 ELSE 0 END) AS jml_status1,
+        SUM(CASE WHEN al.alstatus = 2 THEN 1 ELSE 0 END) AS jml_status2
+      FROM approval_log al
+      WHERE al.altype = 31
+      GROUP BY al.ref_id
+  ) h ON a.gfaid = h.gfaid2
+  WHERE a.gfastatus = 5
+) x
+WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
       ");
 
       // add by man
@@ -348,8 +355,14 @@ class fixed_asset extends modules
       }
 
     // query pengecekkan khusus write off
+
     $sql_cek1 = "SELECT a.gfacode_seq AS facode, a.gfaid, a.gltid, a.gfacode,
-    COALESCE(h.jml_status1, 0) AS jml_approvall_write_off_1,
+        CASE
+      WHEN a.gfastatus = 5
+       AND DATE(a.startdate) < DATE('$harcode')
+      THEN 1
+      ELSE COALESCE(h.jml_status1, 0)
+    END AS jml_approvall_write_off_1,
     COALESCE(h.jml_status2, 0) AS jml_approvall_write_off_2,
     gfastatus
     FROM gl_fixed_asset a
