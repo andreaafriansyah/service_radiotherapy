@@ -16962,7 +16962,7 @@ $sql    = "SELECT * FROM (
 
 	function sub_report_pendapatan_new($base) /*{{{*/
 	{
-		if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+		//if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
 		//B: use_db_mirror
                 $this->_check_use_db_mirror($base);
@@ -17087,7 +17087,7 @@ $sql    = "SELECT * FROM (
 			LEFT JOIN LATERAL (
 				SELECT (CASE 
 					WHEN a.bphid = 3 THEN (
-						SELECT yb.name_formal FROM patient_tindakan ya, department yb WHERE ya.did = yb.did AND ya.ptid = a.bill_id
+						SELECT yb.name_formal FROM patient_tindakan ya, department yb WHERE ya.did = yb.did AND ya.ptid = a.bill_id AND ya.tgl_tindakan::date BETWEEN '$tgl1'::date AND '$tgl2'::date
 					)
 					WHEN a.bphid IN (16, 40) THEN (
 						SELECT ya.kel_brg FROM mst_barang ya WHERE ya.mbid = a.base_id
@@ -17107,16 +17107,17 @@ $sql    = "SELECT * FROM (
 				LEFT JOIN tenaga_medis tb ON ta.tmid = tb.tmid
 				WHERE ta.pid = (CASE
 						WHEN a.bphid = 4 THEN (
-							SELECT taa.create_id FROM laboratory_order_chem_detail taa WHERE taa.lodid = a.bill_id
+							SELECT taa.create_id FROM laboratory_order_chem_detail taa WHERE taa.lodid = a.bill_id AND taa.create_time::date BETWEEN '$tgl1'::date AND '$tgl2'::date
 						)
 						WHEN a.bphid = 5 THEN (
-							SELECT taa.create_id FROM radiologi_order taa WHERE taa.roid = a.bill_id
+							SELECT taa.create_id FROM radiologi_order taa WHERE taa.roid = a.bill_id AND taa.tgl_order::date BETWEEN '$tgl1'::date AND '$tgl2'::date
 						)
 						WHEN a.bphid = 16 THEN (
 							SELECT tac.create_id FROM transaksi_d taa
 							INNER JOIN transaksi tab ON tab.kode_trans = taa.kode_trans
 							LEFT JOIN transaksi_daily tac ON tac.kode_trans = tab.kode_trans_daily
 							WHERE taa.kode_trans_d = a.bill_id
+							AND tab.tanggal::date BETWEEN '$tgl1'::date AND '$tgl2'::date
 						)
 						ELSE a.create_id
 					END)
@@ -17127,10 +17128,10 @@ $sql    = "SELECT * FROM (
 				LEFT JOIN tariff_type ub ON ua.ttid = ub.ttid
 				WHERE ua.pid = (CASE
 						WHEN a.bphid = 4 THEN (
-							SELECT uab.doctor_id FROM laboratory_order_chem_detail uaa, laboratory_order_chem uab WHERE uaa.locid = uab.locid AND uaa.lodid = a.bill_id
+							SELECT uab.doctor_id FROM laboratory_order_chem_detail uaa, laboratory_order_chem uab WHERE uaa.locid = uab.locid AND uaa.lodid = a.bill_id AND uaa.create_time::date BETWEEN '$tgl1'::date AND '$tgl2'::date
 						)
 						WHEN a.bphid = 5 THEN (
-							SELECT uaa.tester_id FROM radiologi_order uaa WHERE uaa.roid = a.bill_id
+							SELECT uaa.tester_id FROM radiologi_order uaa WHERE uaa.roid = a.bill_id AND uaa.tgl_order::date BETWEEN '$tgl1'::date AND '$tgl2'::date
 						)
 						ELSE a.create_id
 					END)
@@ -17154,11 +17155,12 @@ $sql    = "SELECT * FROM (
                         			SELECT bpr.from_regpid
                         			FROM bill_patient_row bpr
                         			WHERE bpr.regpid = a.regpid
-                    			)	
+					)
+					AND pa.reg_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date	
 			) p ON TRUE
 			WHERE b.is_posted IS TRUE AND c.trans_date::date BETWEEN '$tgl1'::date AND '$tgl2'::date AND c.gttid NOT IN (1,5,51,62,63) $addSQL
 			UNION ALL
-			 SELECT a.gltid as journal_id, a.gcode AS document_number, to_char(a.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, '' AS item_id,
+			 SELECT a.gltid AS journal_id, a.gcode AS document_number, to_char(a.trans_date, 'YYYY-MM-DD HH24:MI:SS') AS journal_date, '' AS item_id,
                                 a.description AS item_name, null AS qty, '' AS item_group_name, '' AS item_type, '' AS service_unit_name,
                                 '' AS dokter_dpjp, '' AS title_dpjp, '' AS main_paramedic, '' AS title_main_paramedic, '' AS dokter_pelaksana,
                                 '' AS guarantor_name, b.debet AS debet, b.credit AS credit,
