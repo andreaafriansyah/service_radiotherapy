@@ -114,7 +114,12 @@ class otorisasi extends MasterData
 			$no = 1 + (50 * ((int)$this->get_var('row', 0)));
 			while(!$rs->EOF)
 			{
-				$vfungsi = '<input type="button" class="btn btn-danger" value="Hapus" onclick="if(confirm(\''.$base->getLang('Yakin data ').$rs->fields['description'].' - '.$rs->fields['name_real'].' akan dihapus?\')){ window.location.replace(\'?mod=otorisasi&cmd=hapus_otorisasi&autid='.$rs->fields['autid'].'&autgid='.$autgid.'&nama_user='.$nama_user.'\'); }" name="hapususer" class="buttons">';
+				$value = addslashes($rs->fields['description'].' - '.$rs->fields['name_real']);
+				$vfungsi = '<input type="button" class="btn btn-danger" value="Hapus"
+onclick="if(confirm(\'Yakin data '.$value.' akan dihapus?\')){ 
+window.location.replace(\'?mod=otorisasi&cmd=hapus_otorisasi&autid='.$rs->fields['autid'].'&autgid='.$autgid.'&nama_user='.$nama_user.'\'); }" 
+name="hapususer">';
+				//$vfungsi = '<input type="button" class="btn btn-danger" value="Hapus" onclick="if(confirm(\''.$base->getLang('Yakin data ').$rs->fields['description'].' - '.$rs->fields['name_real'].' akan dihapus?\')){ window.location.replace(\'?mod=otorisasi&cmd=hapus_otorisasi&autid='.$rs->fields['autid'].'&autgid='.$autgid.'&nama_user='.$nama_user.'\'); }" name="hapususer" class="buttons">';
 				$tpl->assignDynamic('row',array(
 				'vno' 		=> $no,
 				'vgroup' 	=> $rs->fields['description'],
