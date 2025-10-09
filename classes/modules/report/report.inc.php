@@ -39354,7 +39354,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 function sub_lap_utilitas_dokter($base)
 {
-    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+  //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $lantai = $this->get_var('lantai');
     $ruang = $this->get_var('ruang');
     $is_excel = $this->get_var('is_excel', '', 'txt');
@@ -39457,10 +39457,26 @@ function sub_lap_utilitas_dokter($base)
 						) / 60.0, 
 					0)
 					) * 100
-				, 2) AS optimalisasi_dokter
+				, 2) AS optimalisasi_dokter_old,
+				
+				ROUND(
+    COALESCE(SUM(p.jumlah_pasien), 0) 
+    / NULLIF(
+	SUM(
+	    CASE
+		WHEN dsh.did IN ($poly_tindakan)
+		    THEN (( (dsh.end_hour * 60 + dsh.end_minute) - (dsh.start_hour * 60 + dsh.start_minute) ) / 10)
+		ELSE (( (dsh.end_hour * 60 + dsh.end_minute) - (dsh.start_hour * 60 + dsh.start_minute) ) / 6)
+	    END
+	),
+	0
+    ) * 100
+, 2) AS optimalisasi_dokter
+
+				
 
 			FROM doctor_schedule_history dsh
-			JOIN poly_utilisasi pu 
+			LEFT JOIN poly_utilisasi pu 
 				ON pu.dsid = dsh.dsid
 				AND pu.start_time::date BETWEEN (SELECT start_date FROM params) AND (SELECT end_date FROM params)
 				--AND pu.start_time BETWEEN dsh.valid_from AND COALESCE(dsh.valid_to, '9999-12-31')
@@ -39474,7 +39490,7 @@ function sub_lap_utilitas_dokter($base)
 			) p ON p.doctor_id = dsh.pid
 			LEFT JOIN poly_ruang r ON r.prid = pu.prid
 			LEFT JOIN poly_lantai l ON r.plid = l.plid
-			WHERE r.prname IS NOT NULL
+			WHERE (r.prname IS NOT NULL OR pu.prid IS NULL)
 			$addsql
 			GROUP BY dsh.pid
 			ORDER BY nama_dokter";
