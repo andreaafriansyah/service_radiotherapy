@@ -48,20 +48,21 @@ class api_hamster extends Modules
 	}
 
     function sub_create_assets($base, $gfaid){
-		$base->db->debug = true;
 		$url = $this->base_url.'/api/assets';
 
-		$sql_fa = "SELECT *,to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate , to_char(a.startdate,'DD-MM-YYYY') as startdate ,
-				gfacode_seq as facode,d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode
-			FROM gl_fixed_asset a
-           	LEFT JOIN gedung_fixed_asset d ON (d.id_gedung = split_part(location, '-', 1))
-			LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
-			LEFT JOIN lokasi_fixed_asset f ON (f.id_lokasi = split_part(location, '-', 3))
-			LEFT JOIN dept_cost_center g ON (g.dccid = a.dccid)
-		   	LEFT JOIN mst_perusahaan_fixed_asset c ON (CASE WHEN a.kode_supp_asset = '' THEN '0' ELSE COALESCE(a.kode_supp_asset,'0') END)::integer = c.mpfaid, fixed_asset_type b
-            WHERE a.fatid=b.fatid
-			and a.gfaid=$gfaid";
-		$rs_fa = $base->dbQuery($sql_fa);
+		$sql_fa = "SELECT a.*, b.fatname,to_char(a.original_startdate,'DD-MM-YYYY') as original_startdate , to_char(a.startdate,'DD-MM-YYYY') as startdate ,
+                        gfacode_seq as facode,d.nama_gedung, e.nama_lantai, f.nama_lokasi, g.dcccode, h.fascname, gt.kode_satuan
+                FROM gl_fixed_asset a
+                LEFT JOIN gedung_fixed_asset d ON (d.id_gedung = split_part(location, '-', 1))
+                LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
+                LEFT JOIN lokasi_fixed_asset f ON (f.id_lokasi = split_part(location, '-', 3))
+                LEFT JOIN dept_cost_center g ON (g.dccid = a.dccid)
+                LEFT JOIN fixed_asset_sub_category h ON a.tipe_fixed_asset::int = h.fascid
+                LEFT JOIN gl_transdetail gt ON a.kode_spbgb = gt.other_reff_code AND gt.detailnote LIKE '%' || a.gfaname || '%'   AND gttid = 5
+                LEFT JOIN mst_perusahaan_fixed_asset c ON (CASE WHEN a.kode_supp_asset = '' THEN '0' ELSE COALESCE(a.kode_supp_asset,'0') END)::integer = c.mpfaid, fixed_asset_type b
+                WHERE a.fatid=b.fatid
+                        and a.gfaid=$gfaid";
+        $rs_fa = $base->dbQuery($sql_fa);
 
         $arrheader =  array(
             'x-token: eyJhbGciOxJIUzI1NiIsInR3zCI6IkpXVCJ9.eyJzdWIiOiIxMjM0ZTY3ODkwIiwibmFtZSI0Ikpva',
@@ -69,35 +70,25 @@ class api_hamster extends Modules
             'Content-Type: application/json',
         );
 
-		$deprePerMonth = $rs_fa->fields['original_amount'] / $rs_fa->fields['age_month'];
+        $deprePerMonth = $rs_fa->fields['original_amount'] / $rs_fa->fields['age_month'];
 
         $payload = json_encode([
             'code'    => $rs_fa->fields['facode'],
             'name' => $rs_fa->fields['gfaname'],
-            'ownership' => 'OWNED',
-            'categoryId' => '-',
-            'subcategoryId' => $rs_fa->fields['fatname'],
-            'Total' => 1,
-            'Unit' => '',
-            'brandId' => '-',
-            'condition' => '-',
-            'roomId' => $rs_fa->fields['nama_lokasi'],
-            'responsibleDivisionId' => $rs_fa->fields['dcccode'],
-            'responsibleWorkingUnitId' => '-',
-            'responsibleUserId' => '-',
-            'vendorId' => '-',
-            'type' => '-',
             'serialNumber' => $rs_fa->fields['serial_number'],
-            'parentId' => $rs_fa->fields['relasi_aset'],
+            'ownership' => 'OWNED',
+            'total' => 1,
             'description' => $rs_fa->fields['gfadesc'],
+            'roomId' => '',
+            'responsibleDivisionId' => '',
             'procurementDate' => $rs_fa->fields['original_startdate'],
             'purchasePrice' => $rs_fa->fields['original_amount'],
             'poNumber' => $rs->fields['kode_spbgb'],
-            'invoiceNumber' => '-',
-            'depreciation' => '-',
-            'depreciationValue' => $deprePerMonth,
-            'depreciationStartDate' => $rs_fa->fields['startdate'],
-            'depreciationDurationMonth' => $rs_fa->fields['age_month'],
+            'parentCode' => $rs_fa->fields['relasi_aset'],
+            'aliasNameTeramedik' => $rs_fa->fields['nama_alias'],
+            'assetCategoryTera' => $rs_fa->fields['fatname'],
+            'assetSubcategoryTera' => $rs_fa->fields['fascname'],
+            'assetUnitTera'     => $rs_fa->fields['kode_satuan'],
         ]);
 
         $options = [
