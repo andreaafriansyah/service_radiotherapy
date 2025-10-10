@@ -52,12 +52,18 @@ form fieldset div span{
   <div class="listing">
   <table style="width:100%" class="typ1 strp">
           <tr>
-                  <th width="2%">No</th><th>Nama Dokter</th><th width="20%">Nominal Sisa</th>
+                  <th width="2%">No</th><th>Nama Dokter</th>
+                  <th width="20%">Nominal Registered</th>
+                  <th width="20%">Nominal Unregistered</th>
+                  <th width="20%">Nominal Sisa</th>
           </tr>
           <tbody>
           <!-- BEGIN DYNAMIC BLOCK: row -->
     <tr>
-          <td>{vno}</td><td>{nama_dokter}</td><td style="text-align: right;">{nominal}</td>
+          <td>{vno}</td><td>{nama_dokter}</td>
+          <td style="text-align: right;">{registered}</td>
+          <td style="text-align: right;">{unregistered}</td>
+          <td style="text-align: right;">{nominal}</td>
     </tr>
     <!-- END DYNAMIC BLOCK: row -->
     <tfoot>
@@ -96,9 +102,12 @@ function show_data(myxls){
    }
    $('#myform').submit();
 }
-	function check_detail(x){
-		var url = 'index.php?mod=accounting_report_noheader&cmd=utang_dokter_belum_diproses_detail'
-		    url += '&tgl1='+tgl1.value+'&doc_id='+x
+	function check_detail(x, jenis = '') {
+                var url = 'index.php?mod=accounting_report_noheader&cmd=utang_dokter_belum_diproses_detail';
+                        url += '&tgl1=' + tgl1.value + '&doc_id=' + x;
+                if (jenis !== '') {
+                        url += '&jenis=' + jenis;
+                }
     		var width = 800;
 		var height = 600;
     		var screenWidth = window.screen.width;
