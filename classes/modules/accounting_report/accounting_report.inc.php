@@ -13430,6 +13430,8 @@ $sql    = "SELECT * FROM (
 
     if($rs->EOF) $tpl->assign('row','<tr><td colspan="3">&nbsp;</td></tr>');
     $total = 0;
+    $total_registered = 0;
+    $total_unregistered = 0;
     $no = 1;
     while (!$rs->EOF) {
 
@@ -13444,6 +13446,8 @@ $sql    = "SELECT * FROM (
       ));
     
       $total += $rs->fields['nominal'];
+       $total_registered += $rs->fields['sum_registered'];
+  $total_unregistered += $rs->fields['sum_unregistered'];
       $tpl->parseConcatDynamic('row');
       $rs->movenext();
     }
@@ -13451,7 +13455,9 @@ $sql    = "SELECT * FROM (
     $tpl->assign(array(
       'VTGL1' => $tgl1,
       'cb_dokter' => $rs_dokter->getMenu2('pid_dokter',$pid_dokter,true,false,1,'id="pid_dokter"'),
-      'total' => ($xls=='yes')?$total:number_format($total,2,',','.')
+      'total' => ($xls=='yes')?$total:number_format($total,2,',','.'),
+       'total_registered' => ($xls == 'yes') ? $total_registered : number_format($total_registered, 2, ',', '.'),
+  'total_unregistered' => ($xls == 'yes') ? $total_unregistered : number_format($total_unregistered, 2, ',', '.')
     ));
 
     $this->tpl = $tpl;
