@@ -298,7 +298,7 @@ class patient_notes extends Patient
 			// update query Dikdik
 			//tambahan by zuly
 			$sql		= "
-			SELECT k.nama_bebas, k.pid,k.regpid, k.current_dept_nr,n.ifirm_name,n.fgid,k.current_bed_nr,m.name_real as dokter, AGE(DATE(now()), m.date_birth) as umur ,j.* FROM (
+			SELECT k.nama_bebas, k.pid,k.regpid, k.current_dept_nr,n.ifirm_name,n.fgid,k.current_bed_nr,doc.name_real as dokter, AGE(DATE(now()), m.date_birth) as umur ,j.* FROM (
 	SELECT * 
 	FROM (SELECT 
 			a.lodid,a.locid as order,b.order_date as tglorder,b.finish_date,b.finish_note,c.lpid,
@@ -323,6 +323,7 @@ class patient_notes extends Patient
 LEFT JOIN regpatient k ON (reg_pas = k.regpid)
 LEFT JOIN insurance_firm n ON (k.ifirm_id = n.ifirm_id)
 LEFT JOIN person m ON (k.pid = m.pid)
+LEFT JOIN person doc ON (k.doctor_id = doc.pid)
 ";
 	
 /*
