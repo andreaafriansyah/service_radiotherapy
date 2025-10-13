@@ -2286,7 +2286,8 @@ var MedicalSupport = {
 						if(arrS[1] == '1'){ // Jika site lain
 							return row[8]
 						}else{
-                                                	return 'Belum Dikonfirmasi';
+							return row[8]
+                                                	//return 'Belum Dikonfirmasi';
 						}
                                         }
                                 }
@@ -2295,6 +2296,20 @@ var MedicalSupport = {
                         }
                 },
                 //24092020
+
+		{
+                "targets": [10],
+                "render": function(data, type, row, meta) {
+                    var arrAttr = row[0];
+                    var arr = arrAttr.split('|');
+
+                    if (arr[6] != 't' && arr[5] != 't') {
+                        return 'Belum Dikonfirmasi';
+                    } else {
+                        return data || '';
+                    }
+                }
+            },
 
 
 	    ],
