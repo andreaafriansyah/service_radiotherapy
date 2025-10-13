@@ -364,7 +364,7 @@ function prosesData(){
         var is_benar_waktu = $("#benar_waktu").is(":checked");
         var is_benar_indikasi = $("#benar_indikasi").is(":checked");
         var is_benar_dokumentasi = $("#benar_dokumentasi").is(":checked");
-        if( (is_benar_pasien) && (is_benar_obat) && (is_benar_dosis) && (is_benar_rute) && (is_benar_waktu) && (is_benar_indikasi) && (is_benar_dokumentasi) )
+        if( $("#status").val() != 'realisasi' && (is_benar_pasien) && (is_benar_obat) && (is_benar_dosis) && (is_benar_rute) && (is_benar_waktu) && (is_benar_indikasi) && (is_benar_dokumentasi) )
         {
 		if($("#ptmed_chart1_new").val() == ''){
 			alert("Harap lakukan TTD Verifikasi apabila 7 benar sudah lengkap !");

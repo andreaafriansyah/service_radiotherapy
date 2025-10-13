@@ -179,3 +179,6 @@ CREATE TABLE public.patient_medication_ttd_patient (
   CONSTRAINT patient_medication_ttd_patient_pkey PRIMARY KEY(pmtpid)
 ) 
 WITH (oids = false);
+
+ALTER TABLE patient_medication_daily_verif
+ADD COLUMN level_verif INTEGER DEFAULT (1);

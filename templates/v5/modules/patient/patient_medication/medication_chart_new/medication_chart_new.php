@@ -27,10 +27,10 @@
 	function index (&$base)/*{{{*/
         {
             loadclass('dateparse');
-	    $dp = New Dateparse;
+	    	$dp = New Dateparse;
             $jwt = create_token();
             //check_login($base);
-            //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+            // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
             $tpl = $base->_get_tpl('modules/patient/patient_medication/medication_chart_new/medication_chart_new.html');
             $pid = $this->get_var('pid');
@@ -65,16 +65,47 @@
             //print_r($_GET);
 
 	    //B: Set data plotting
-	    $rs_daily = $base->dbQuery("SELECT a.*, COALESCE(b.kode_trans_d,b.kode_trans_daily_d) as kode_trans_daily_d, c.tgl_realisasi, c.jam_realisasi
-						, get_name(c.create_id) as user_beri, get_name(d.create_id) as user_verif
-						, a.tidak_diberikan, a.alasan_tidak_diberikan, a.alasan_tidak_diberikan_txt, a.data_tidak_diberikan
-						, b.obat_dihentikan, b.obat_dihentikan_ket, b.kegunaan, get_name(a.create_id) as user_plotting
-						, b.konversi_satuan
-                                        FROM patient_medication_daily a
-                                        JOIN patient_medication_setting b ON (a.pmsid = b.pmsid)
-					LEFT JOIN patient_medication_daily_d c ON (a.pmdid = c.pmdid)
-					LEFT JOIN patient_medication_daily_verif d ON (a.pmdid = d.pmdid)
-                                        WHERE b.regpid = ".$regpid);
+	    $rs_daily = $base->dbQuery("SELECT a.pmdid,
+		COALESCE(b.kode_trans_d, b.kode_trans_daily_d) AS kode_trans_daily_d,
+		a.qty_plot,
+		a.jam_plot,
+		c.tgl_realisasi,
+		c.jam_realisasi,
+		get_name(c.create_id) AS user_beri,
+		get_name(d.create_id) AS user_verif,
+		get_name(a.create_id) AS user_plotting,
+		a.tidak_diberikan,
+		a.alasan_tidak_diberikan,
+		a.alasan_tidak_diberikan_txt,
+		a.data_tidak_diberikan,
+		b.obat_dihentikan,
+		b.obat_dihentikan_ket,
+		b.kegunaan,
+		b.konversi_satuan,
+		MAX(d.level_verif) as level_verif
+		FROM patient_medication_daily a
+		JOIN patient_medication_setting b ON a.pmsid = b.pmsid
+		LEFT JOIN patient_medication_daily_d c ON a.pmdid = c.pmdid
+		LEFT JOIN patient_medication_daily_verif d ON a.pmdid = d.pmdid
+		WHERE b.regpid = $regpid
+		GROUP BY
+		a.pmdid,
+		COALESCE(b.kode_trans_d, b.kode_trans_daily_d),
+		a.qty_plot,
+		a.jam_plot,
+		c.tgl_realisasi,
+		c.jam_realisasi,
+		c.create_id,
+		d.create_id,
+		a.create_id,
+		a.tidak_diberikan,
+		a.alasan_tidak_diberikan,
+		a.alasan_tidak_diberikan_txt,
+		a.data_tidak_diberikan,
+		b.obat_dihentikan,
+		b.obat_dihentikan_ket,
+		b.kegunaan,
+		b.konversi_satuan");
 		
 	    if(!$rs_daily->EOF){
 		$sudah_plotting = 't';
@@ -98,18 +129,19 @@
 			$plotting['id_plot'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['pmdid'];
 			$plotting['qty_plot'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['qty_plot'];
 			$plotting['tgl_realisasi'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['tgl_realisasi'];
-                        $plotting['jam_realisasi'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['jam_realisasi'];
-                        $plotting['user_beri'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['user_beri'];
-                        $plotting['user_verif'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['user_verif'];
+			$plotting['jam_realisasi'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['jam_realisasi'];
+			$plotting['user_beri'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['user_beri'];
+			$plotting['user_verif'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['user_verif'];
 			$plotting['tidak_diberikan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['tidak_diberikan'];
-                        $plotting['alasan_tidak_diberikan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['alasan_tidak_diberikan'];
-                        $plotting['alasan_tidak_diberikan_txt'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['alasan_tidak_diberikan_txt'];
-                        $plotting['data_tidak_diberikan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['data_tidak_diberikan'];
+			$plotting['alasan_tidak_diberikan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['alasan_tidak_diberikan'];
+			$plotting['alasan_tidak_diberikan_txt'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['alasan_tidak_diberikan_txt'];
+			$plotting['data_tidak_diberikan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['data_tidak_diberikan'];
 			$plotting['obat_dihentikan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['obat_dihentikan'];
 			$plotting['obat_dihentikan_ket'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['obat_dihentikan_ket'];
 			$plotting['kegunaan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['kegunaan'];
 			$plotting['user_plotting'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['user_plotting'];
 			$plotting['konversi_satuan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['konversi_satuan'];
+			$plotting['level_verif'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['level_verif'];
 
 			$rs_daily->moveNext();
 		}
@@ -142,8 +174,9 @@
 				'TGL'   => $dp->isodate2stringina($tgl),
 				'WARNA' => $warna,
 				'tgl_js'=> date('dmY', strtotime($tgl)),
-                        ));
-                        $tpl->parseConcatDynamic('rowtop');
+			));
+
+			$tpl->parseConcatDynamic('rowtop');
 			$tpl->parseConcatDynamic('rowhari');
 
 			//B: rev_mc_new	
@@ -177,12 +210,12 @@
                                         WHERE b.tidak_diberikan IS NOT TRUE AND c.regpid = ".$regpid);
 
 	    while(!$rs_trans->EOF){
-		$data_kadung1['qty'][$rs_trans->fields['kode_trans_d']] += $rs_trans->fields['qty_use'];
+			$data_kadung1['qty'][$rs_trans->fields['kode_trans_d']] += $rs_trans->fields['qty_use'];
 
-		$data_kadung2['kode_trans_d'][$rs_trans->fields['pmdid']][] = $rs_trans->fields['kode_trans_d'];
-		$data_kadung2['kode_trans_d_qty'][$rs_trans->fields['pmdid']][$rs_trans->fields['kode_trans_d']] += $rs_trans->fields['qty_use'];
+			$data_kadung2['kode_trans_d'][$rs_trans->fields['pmdid']][] = $rs_trans->fields['kode_trans_d'];
+			$data_kadung2['kode_trans_d_qty'][$rs_trans->fields['pmdid']][$rs_trans->fields['kode_trans_d']] += $rs_trans->fields['qty_use'];
 
-		$rs_trans->moveNext();
+			$rs_trans->moveNext();
 	    }
 
 	    //B: Set data eksekusi farmasi
@@ -195,19 +228,15 @@
                 , pmc2.kode_brg_orig,pmc1.kode_brg_orig, pmc2.kode_trans_d, pmc1.kode_trans_d
                 , sum(tr.banyak) as diberi0 , DATE(t.tgl_resep) AS tgl
                 , t.kode_trans_daily,tr.nama_barang, t.no_resep, t.noreg
-                , sum(tr.banyak)-COALESCE((
-                        SELECT SUM(COALESCE(x.vol,0))
-                                FROM gl_transdetail x
-                        WHERE x.other_reff_code = t.no_resep AND x.vol > 0
-                                 AND x.kode_brg = tr.kode_brg
-                        AND x.gttid = 55
-                ),0) AS diberi
+                , sum(tr.banyak) - SUM(COALESCE(x.vol,0)) AS diberi
                ,tr.kode_trans_d
             FROM transaksi t INNER JOIN transaksi_d tr ON (t.kode_trans=tr.kode_trans)
-               INNER JOIN mst_barang mb ON mb.kode_brg = tr.kode_brg
-               LEFT JOIN patient_medication_changes pmc1 ON (tr.kode_trans_d = pmc1.kode_trans_d)
-               LEFT JOIN patient_medication_changes pmc2 ON (pmc1.kode_trans_d_head = pmc2.kode_trans_d AND pmc1.kode_trans_d_head IS NOT NULL)
-               WHERE t.noreg = ".$regpid."
+			Left join gl_transdetail x ON x.other_reff_code = t.no_resep AND x.vol > 0 AND x.kode_brg = tr.kode_brg 
+										AND x.gttid = 55 and x.reff_date is not null and kode_satuan is not null
+			INNER JOIN mst_barang mb ON mb.kode_brg = tr.kode_brg
+			LEFT JOIN patient_medication_changes pmc1 ON (tr.kode_trans_d = pmc1.kode_trans_d)
+			LEFT JOIN patient_medication_changes pmc2 ON (pmc1.kode_trans_d_head = pmc2.kode_trans_d AND pmc1.kode_trans_d_head IS NOT NULL)
+			WHERE t.noreg = ".$regpid."
             GROUP BY tr.kode_brg,
               (CASE
                     WHEN pmc2.kode_trans_d IS NOT NULL THEN pmc2.kode_brg_orig
@@ -260,7 +289,7 @@
 		   DATE(COALESCE(f.tanggal_mulai,DATE(td.tgl_resep))+(interval '1 day' * (CASE WHEN COALESCE(duration,'0') = '0' THEN '1' ELSE duration END)::integer)) AS tgl_akhir, 
                    COALESCE(f.satuan_dosis,f.kode_satuan) AS kode_satuan, f.satuan_dosis, f.kode_trans_d, f.kode_brg
 		   , f.status, /*f.kegunaan_obat,*/ f.waktu_minum_tambahan, mb.kode_satuan as real_satuan, mb.dosis
-                   , 1 as tipe_resep
+                   , 1 as tipe_resep, mb.is_high_alert
             from transaksi_daily td 
             INNER JOIN transaksi_daily_d f ON (td.kode_trans=f.kode_trans)
             INNER JOIN mst_barang mb ON mb.kode_brg = f.kode_brg
@@ -270,6 +299,8 @@
             where td.noreg = ".$regpid."
             AND td.kode_trans = f.kode_trans 
             AND td.is_draft=false
+			AND f.is_tipe_udd IS TRUE
+			AND (td.jns_resep IN (1, 2) OR td.jns_resep IS NULL)
             -- AND td.type_data IN ('1','2')
 	    -- AND mb.kel_brg IN ('OBAT','ITEM SPESIAL')
 	    -- AND COALESCE(f.kegunaan_obat,'') <> 'NON-SELECTIVE'
@@ -280,7 +311,7 @@
 		         '1' as duration, DATE(td.create_time) AS tgl, DATE(NOW()) AS tgl_akhir,
 		         td.satuan_obat AS kode_satuan, td.satuan_obat as satuan_dosis, td.kode_manual as kode_trans_d, '' as kode_brg
 			 , '' as status, /*td.kegunaan_obat,*/ td.waktu_minum_tambahan, td.satuan_obat as real_satuan, '1' as dosis
-                         , 2 as tipe_resep
+                         , 2 as tipe_resep, 'f' as is_high_alert
 		  from patient_medication_item_manual td
 		  JOIN regpatient r on (td.regpid = r.regpid)
 		  JOIN person g ON (r.doctor_id = g.pid)
@@ -294,7 +325,7 @@
                    DATE(tr.tgl_resep) AS tgl_akhir,
                    COALESCE(f.satuan_dosis,f.kode_satuan) AS kode_satuan, f.satuan_dosis, f.kode_trans_d, f.kode_brg
                    , '' as status, f.waktu_minum_tambahan, mb.kode_satuan as real_satuan, mb.dosis
-                   , 3 as tipe_resep
+                   , 3 as tipe_resep, mb.is_high_alert
             FROM transaksi tr
             INNER JOIN transaksi_d f ON (tr.kode_trans=f.kode_trans)
             INNER JOIN transaksi_daily td ON (tr.kode_trans_daily = td.kode_trans)
@@ -314,48 +345,49 @@
 
 	    $sql = "SELECT xx.* FROM (
 					{$sql1} 
-					UNION ALL 
+				UNION ALL 
 					{$sql2}
-                                        UNION ALL
-                                        {$sql3}
-				     ) xx 
+				UNION ALL
+					{$sql3}
+				) xx 
 		    ORDER BY xx.tgl, xx.kode_trans";
 
 	    $rs = $base->dbQuery($sql);
 
 	    if($rs->EOF){
-		$tpl->assign('row','');
+			$tpl->assign('row','');
 	    }else{
-		while(!$rs->EOF){
-			$last_guna[$rs->fields['kode_trans_d']] = $rs->fields['kegunaan_obat'];
-			$rs->moveNext();
-		}
-		$rs->moveFirst();
+			while(!$rs->EOF){
+				$last_guna[$rs->fields['kode_trans_d']] = $rs->fields['kegunaan_obat'];
+				$rs->moveNext();
+			}
+			$rs->moveFirst();
 	    	//Get data Kegunaan
-            	$rs_kegunaan = $base->dbQuery("SELECT COALESCE(a.kode_trans_d,a.kode_trans_daily_d) as kode_trans_daily_d, a.kegunaan
-                                                FROM patient_medication_setting a
-                                                WHERE a.regpid = ".$regpid." ORDER BY a.create_time");
+			$rs_kegunaan = $base->dbQuery("SELECT COALESCE(a.kode_trans_d,a.kode_trans_daily_d) as kode_trans_daily_d, a.kegunaan
+										FROM patient_medication_setting a
+										WHERE a.regpid = ".$regpid." ORDER BY a.create_time");
 
-            	while(!$rs_kegunaan->EOF){
-        	        if($last_guna[$rs_kegunaan->fields['kode_trans_daily_d']] != $rs_kegunaan->fields['kegunaan']){
-	                        $data_guna[$rs_kegunaan->fields['kode_trans_daily_d']] .= " -> ".$rs_kegunaan->fields['kegunaan'];
-                        	$last_guna[$rs_kegunaan->fields['kode_trans_daily_d']] = $rs_kegunaan->fields['kegunaan'];
-                	}
+			while(!$rs_kegunaan->EOF){
+				if($last_guna[$rs_kegunaan->fields['kode_trans_daily_d']] != $rs_kegunaan->fields['kegunaan']){
+					$data_guna[$rs_kegunaan->fields['kode_trans_daily_d']] .= " -> ".$rs_kegunaan->fields['kegunaan'];
+					$last_guna[$rs_kegunaan->fields['kode_trans_daily_d']] = $rs_kegunaan->fields['kegunaan'];
+				}
 
-                	$rs_kegunaan->moveNext();
-            	}
+				$rs_kegunaan->moveNext();
+			}
 
-		$no = 1;
-		while(!$rs->EOF){
-                        if($rs->fields['tipe_resep'] == '3'){
-                                $kode_satuan = $rs->fields['kode_satuan_obat'];
-                        }else{
-                                $kode_satuan = (trim(strtolower($rs->fields['satuan_dosis'])) != trim(strtolower($rs->fields['kode_satuan_obat'])) ? strtoupper($rs->fields['satuan_dosis']) : $rs->fields['kode_satuan_obat']);
-                        }
+			$no = 1;
+			while(!$rs->EOF){
+				if($rs->fields['tipe_resep'] == '3'){
+					$kode_satuan = $rs->fields['kode_satuan_obat'];
+				}else{
+					$kode_satuan = (trim(strtolower($rs->fields['satuan_dosis'])) != trim(strtolower($rs->fields['kode_satuan_obat'])) ? strtoupper($rs->fields['satuan_dosis']) : $rs->fields['kode_satuan_obat']);
+				}
+
 			$rs->fields['banyak_udd'] = ceil($rs->fields['banyak_udd']);
 
 			$arr_sig = explode("DD", strtoupper(trim($rs->fields['signa'])));
-                        if(@floatval($arr_sig[1]) < 1){
+			if(@floatval($arr_sig[1]) < 1){
 				$def_round = 2;
 			}else{
 				$def_round = strlen(substr(strrchr($arr_sig[1], "."), 1)); // ambil digit dibelakang koma
@@ -371,15 +403,15 @@
 			}
 
 			$diberi = '';
-                        if($rs->fields['kode_brg'] == 'OBT00000'){
-                                $diberi = $data_farm_racik[$rs->fields['kode_trans']][$rs->fields['kode_brg']][$rs->fields['nama_barang']];
+			if($rs->fields['kode_brg'] == 'OBT00000'){
+				$diberi = $data_farm_racik[$rs->fields['kode_trans']][$rs->fields['kode_brg']][$rs->fields['nama_barang']];
 				$diberi_d = $d_farm_racik['qty'][$rs->fields['kode_trans']][$rs->fields['kode_brg']][$rs->fields['nama_barang']];
 				$noresep_d = $d_farm_racik['no_resep'][$rs->fields['kode_trans']][$rs->fields['kode_brg']][$rs->fields['nama_barang']];
-                        }else{
-                                $diberi = $data_farm[$rs->fields['kode_trans']][$rs->fields['kode_brg']];
+			}else{
+				$diberi = $data_farm[$rs->fields['kode_trans']][$rs->fields['kode_brg']];
 				$diberi_d = $d_farm['qty'][$rs->fields['kode_trans']][$rs->fields['kode_brg']];
 				$noresep_d = $d_farm['no_resep'][$rs->fields['kode_trans']][$rs->fields['kode_brg']];
-                        }
+			}
 			$detail = '';
 			if($sudah_plotting == 't'){
 				$sisa = @floatval($rs->fields['banyak_udd']);
@@ -389,21 +421,21 @@
 					for($x = 1; $x <= 23; $x++){
 						$atribut_td = 'class="table-bordered td-center" '; 
 						$atribut_td .= ' tgl="'.date('d/m/Y',strtotime($v_tgl)).'" ';
-                                                $atribut_td .= ' jam="'.str_pad($x,2,'0',STR_PAD_LEFT).':00" ';
-                                                $atribut_td .= ' kode_brg="'.$rs->fields['kode_brg'].'" ';
-                                                $atribut_td .= ' kode_trans="'.$rs->fields['kode_trans'].'" ';
+						$atribut_td .= ' jam="'.str_pad($x,2,'0',STR_PAD_LEFT).':00" ';
+						$atribut_td .= ' kode_brg="'.$rs->fields['kode_brg'].'" ';
+						$atribut_td .= ' kode_trans="'.$rs->fields['kode_trans'].'" ';
 
 						//Jika ada plotting di tgl looping
 						if(is_array($plotting['flag'][$rs->fields['kode_trans_d']][$v_tgl])){
 							//Jika jam plotting match dengan jam looping
 							if($plotting['flag'][$rs->fields['kode_trans_d']][$v_tgl][$x] == 't'){
 								// ID Plotting
-                                                                $id_plot = @intval($plotting['id_plot'][$rs->fields['kode_trans_d']][$v_tgl][$x]);
+								$id_plot = @intval($plotting['id_plot'][$rs->fields['kode_trans_d']][$v_tgl][$x]);
 								$qty_plot = @floatval($plotting['qty_plot'][$rs->fields['kode_trans_d']][$v_tgl][$x]);
 								$tgl_realisasi = $plotting['tgl_realisasi'][$rs->fields['kode_trans_d']][$v_tgl][$x];
-                                                                $jam_realisasi = $plotting['jam_realisasi'][$rs->fields['kode_trans_d']][$v_tgl][$x];
-                                                                $user_beri = $plotting['user_beri'][$rs->fields['kode_trans_d']][$v_tgl][$x];
-                                                                $user_verif = $plotting['user_verif'][$rs->fields['kode_trans_d']][$v_tgl][$x];
+								$jam_realisasi = $plotting['jam_realisasi'][$rs->fields['kode_trans_d']][$v_tgl][$x];
+								$user_beri = $plotting['user_beri'][$rs->fields['kode_trans_d']][$v_tgl][$x];
+								$user_verif = $plotting['user_verif'][$rs->fields['kode_trans_d']][$v_tgl][$x];
 								$tidak_diberikan = $plotting['tidak_diberikan'][$rs->fields['kode_trans_d']][$v_tgl][$x];
 								$alasan_tidak_diberikan = $plotting['alasan_tidak_diberikan'][$rs->fields['kode_trans_d']][$v_tgl][$x];
 								$alasan_tidak_diberikan_txt = $plotting['alasan_tidak_diberikan_txt'][$rs->fields['kode_trans_d']][$v_tgl][$x];
@@ -411,16 +443,17 @@
 								$obat_dihentikan = $plotting['obat_dihentikan'][$rs->fields['kode_trans_d']][$v_tgl][$x];
 								$obat_dihentikan_ket = $plotting['obat_dihentikan_ket'][$rs->fields['kode_trans_d']][$v_tgl][$x];
 								$kegunaan = $plotting['kegunaan'][$rs->fields['kode_trans_d']][$v_tgl][$x];
-                                                                $user_plotting = $plotting['user_plotting'][$rs->fields['kode_trans_d']][$v_tgl][$x];
+								$user_plotting = $plotting['user_plotting'][$rs->fields['kode_trans_d']][$v_tgl][$x];
 								$konversi_satuan = $plotting['konversi_satuan'][$rs->fields['kode_trans_d']][$v_tgl][$x];
-
+								$level_verif_obat = $plotting['level_verif'][$rs->fields['kode_trans_d']][$v_tgl][$x];
+								
 								if($tidak_diberikan == 't') // jika plotting daily ini tidak diberikan
 								{
 									$tooltip_detail = '';
 									$tooltip_detail .= '<table style=\'margin:-10px;width:300px;background-color:black;border-radius:10px; \' ><tr><td style=\'text-align:left;padding:5px !important;\'>';
 									$tooltip_detail .= '<b><i>'.$rs->fields['nama_barang'].' ['.$kegunaan.']</i>
-                                                                                                <br>'.$alasan_tidak_diberikan.'<br>Alasan : '.$alasan_tidak_diberikan_txt;
-                                                                        $tooltip_detail .= '</td></tr></table>';
+														<br>'.$alasan_tidak_diberikan.'<br>Alasan : '.$alasan_tidak_diberikan_txt;
+									$tooltip_detail .= '</td></tr></table>';
 
 									$atribut_td .= ' style="background-color:#ff2020;cursor:pointer;padding-left:0px;padding-right:0px;" ';
 
@@ -438,77 +471,96 @@
 
 									$tooltip_detail .= '<table style=\'margin:-10px;width:300px;background-color:black;border-radius:10px; \' ><tr><td style=\'text-align:left;padding:5px !important;\'>';
 									if($tgl_realisasi != '') {
-                                                                                $style_custom = ' style="background-color:#00e300;cursor:pointer;padding-left:0px;padding-right:0px;" ';
-                                                                                $tooltip_detail .= 'Realisasi Pemberian: '.date('d F Y',strtotime($tgl_realisasi)).' '.$jam_realisasi.'<br>';
-                                                                                $tooltip_detail .= 'Diberikan Oleh: '.$user_beri.'<br>';
-                                                                        }else{
-                                                                                $style_custom = ' style="background-color:yellow;cursor:pointer;padding-left:0px;padding-right:0px;" ';
-                                                                        }
+										$style_custom = ' style="background-color:#00e300;cursor:pointer;padding-left:0px;padding-right:0px;" ';
+										$tooltip_detail .= 'Realisasi Pemberian: '.date('d F Y',strtotime($tgl_realisasi)).' '.$jam_realisasi.'<br>';
+										$tooltip_detail .= 'Diberikan Oleh: '.$user_beri.'<br>';
+									}else{
+										$style_custom = ' style="background-color:yellow;cursor:pointer;padding-left:0px;padding-right:0px;" ';
+									}
 
-                                                                        if($user_verif != '') {
-                                                                                $tooltip_detail .= 'Verifikator: '.$user_verif.'<br><br>';
-                                                                                if($tgl_realisasi == '')
-                                                                                        $style_custom = ' style="background-color:#ffc04c;cursor:pointer;padding-left:0px;padding-right:0px;" ';
-                                                                        }
+									if($rs->fields['is_high_alert'] == 't'){
+										$tooltip_detail .= 'Verifikator: '.$user_verif.'<br><br>';
+										
+										if($level_verif_obat == 2){
+											if($tgl_realisasi == '')
+												$style_custom = ' style="background-color:#ffc04c;cursor:pointer;padding-left:0px;padding-right:0px;" ';
+										}
+									}else{
+										if($user_verif != '') {
+											$tooltip_detail .= 'Verifikator: '.$user_verif.'<br><br>';
+											if($tgl_realisasi == '')
+												$style_custom = ' style="background-color:#ffc04c;cursor:pointer;padding-left:0px;padding-right:0px;" ';
+										}
+									}
 
 									$atribut_td .= $style_custom;
+									$tooltip_detail .= '<b><i>'.$rs->fields['nama_barang'].' ['.$kegunaan.']</i>
+															<br>QTY: '.$qty_show;
+									$tooltip_detail .= '</td></tr></table>';
 
-                                                                        $tooltip_detail .= '<b><i>'.$rs->fields['nama_barang'].' ['.$kegunaan.']</i>
-                                                                                                <br>QTY: '.$qty_show;
-                                                                        $tooltip_detail .= '</td></tr></table>';
-
-                                                                        $tooltip_detail = str_replace('\\\'','@#', $tooltip_detail);
-                                                                        $tooltip_detail = str_replace(array('"','\''),' ', $tooltip_detail);
-                                                                        $tooltip_detail = str_replace('@#', '\\\'', $tooltip_detail);
+									$tooltip_detail = str_replace('\\\'','@#', $tooltip_detail);
+									$tooltip_detail = str_replace(array('"','\''),' ', $tooltip_detail);
+									$tooltip_detail = str_replace('@#', '\\\'', $tooltip_detail);
 
 									$show_qty_plot = round($qty_plot * $konversi_satuan, $def_round);
 
-                                                                        $detail .= '<td '.$atribut_td.' ><div data-toggle="tooltip" title="'.$tooltip_detail.'" style="width:100%;text-align:center;font-weight:bold;cursor:pointer;" data-pmdid='.$id_plot.' >'.$show_qty_plot.'</div></td>';
+									$detail .= '<td '.$atribut_td.' ><div data-toggle="tooltip" title="'.$tooltip_detail.'" style="width:100%;text-align:center;font-weight:bold;cursor:pointer;" data-pmdid='.$id_plot.' >'.$show_qty_plot.'</div></td>';
 
-                                                                        $sisa = $sisa - $qty_plot;
+									$sisa = $sisa - $qty_plot;
 								}
 								elseif(is_array($data_kadung2['kode_trans_d'][$id_plot])) // apabila yg sudah kadung di verif/beri
 								{
-                                                                        $list_no_resep = $list_kd_trans_d = $list_qty_d = $tooltip_detail = '';
-                                                                        foreach($data_kadung2['kode_trans_d'][$id_plot] as $kdd => $vdd){
-                                                                                $list_no_resep .= $noresep_d[$vdd].",";
-                                                                                $list_kd_trans_d .= $vdd.",";
+									$list_no_resep = $list_kd_trans_d = $list_qty_d = $tooltip_detail = '';
+									foreach($data_kadung2['kode_trans_d'][$id_plot] as $kdd => $vdd){
+										$list_no_resep .= $noresep_d[$vdd].",";
+										$list_kd_trans_d .= $vdd.",";
 										$list_qty_d .= $data_kadung2['kode_trans_d_qty'][$id_plot][$vdd].",";
-                                                                        }
+									}
 
 									$atribut_td .= ' onClick="pemberianObat('.$id_plot.',\''.$list_kd_trans_d.'\',\''.$list_qty_d.'\','.$rs->fields['tipe_resep'].')" ';
-                                                                        $qty_show = $qty_plot;
+									$qty_show = $qty_plot;
 
 										
 									$tooltip_detail .= '<table style=\'margin:-10px;width:300px;background-color:black;border-radius:10px; \' ><tr><td style=\'text-align:left;padding:5px !important;\'>';
 									if($tgl_realisasi != '') {
 										$style_custom = ' style="background-color:#00e300;cursor:pointer;padding-left:0px;padding-right:0px;" ';
 										$tooltip_detail .= 'Realisasi Pemberian: '.date('d F Y',strtotime($tgl_realisasi)).' '.$jam_realisasi.'<br>';
-                                                                                $tooltip_detail .= 'Diberikan Oleh: '.$user_beri.'<br>';
+										$tooltip_detail .= 'Diberikan Oleh: '.$user_beri.'<br>';
 									}else{
 										$style_custom = ' style="background-color:yellow;cursor:pointer;padding-left:0px;padding-right:0px;" ';
 									}
 
-									if($user_verif != '') {
+								
+									if($rs->fields['is_high_alert'] == 't'){
 										$tooltip_detail .= 'Verifikator: '.$user_verif.'<br><br>';
-										if($tgl_realisasi == '')
-											$style_custom = ' style="background-color:#ffc04c;cursor:pointer;padding-left:0px;padding-right:0px;" ';
+										
+										if($level_verif_obat == 2){
+											if($tgl_realisasi == '')
+												$style_custom = ' style="background-color:#ffc04c;cursor:pointer;padding-left:0px;padding-right:0px;" ';
+										}
+									}else{
+										if($user_verif != '') {
+											$tooltip_detail .= 'Verifikator: '.$user_verif.'<br><br>';
+											if($tgl_realisasi == '')
+												$style_custom = ' style="background-color:#ffc04c;cursor:pointer;padding-left:0px;padding-right:0px;" ';
+										}
 									}
 
 									$atribut_td .= $style_custom;
 
-                                                                        $tooltip_detail .= '<b><i>'.$rs->fields['nama_barang'].' ['.$kegunaan.']</i>
-                                                                                                <br>No. Resep Farmasi: </b>'.$list_no_resep.'
-                                                                                                <br>QTY Farmasi: '.$qty_show;
+									$tooltip_detail .= '<b><i>'.$rs->fields['nama_barang'].' ['.$kegunaan.']</i>
+															<br>No. Resep Farmasi: </b>'.$list_no_resep.'
+															<br>QTY Farmasi: '.$qty_show;
+
 									$tooltip_detail .= '</td></tr></table>';
 
-                                                                        $tooltip_detail = str_replace('\\\'','@#', $tooltip_detail);
-                                                                        $tooltip_detail = str_replace(array('"','\''),' ', $tooltip_detail);
-                                                                        $tooltip_detail = str_replace('@#', '\\\'', $tooltip_detail);
+									$tooltip_detail = str_replace('\\\'','@#', $tooltip_detail);
+									$tooltip_detail = str_replace(array('"','\''),' ', $tooltip_detail);
+									$tooltip_detail = str_replace('@#', '\\\'', $tooltip_detail);
 
 									$show_qty_plot = round($qty_plot * $konversi_satuan, $def_round);
 
-                                                                        $detail .= '<td '.$atribut_td.' ><div data-toggle="tooltip" title="'.$tooltip_detail.'" style="width:100%;text-align:center;font-weight:bold;cursor:pointer;" data-pmdid='.$id_plot.' >'.$show_qty_plot.'</div></td>';
+									$detail .= '<td '.$atribut_td.' ><div data-toggle="tooltip" title="'.$tooltip_detail.'" style="width:100%;text-align:center;font-weight:bold;cursor:pointer;" data-pmdid='.$id_plot.' >'.$show_qty_plot.'</div></td>';
 
 									$sisa = $sisa - $qty_plot;
 								}
@@ -520,7 +572,7 @@
 									if($sisa_diberi < $qty_plot){
 										$pake_sisa = 't';
 									}else{
-                                                                                $pake_sisa = 'f';
+                                        $pake_sisa = 'f';
 									}
 									$kode_d[$id_plot] = $qty_d[$id_plot] = array();
 									$detail_match = $list_no_resep = $list_kd_trans_d = $list_qty_d = $tooltip_detail = '';
@@ -544,57 +596,57 @@
 									
 									foreach($kode_d[$id_plot] as $kdd => $vdd){
 										$list_no_resep .= $noresep_d[$vdd].",";
-                                                                                $list_kd_trans_d .= $vdd.",";
+										$list_kd_trans_d .= $vdd.",";
 										$list_qty_d .= $qty_d[$id_plot][$kdd].",";
-                                                                        }
+									}
 
 									if($pake_sisa == 't'){
 										$qty_show = $sisa_diberi;
 									}else{
 										$atribut_td .= ' style="background-color:yellow;cursor:pointer;padding-left:0px;padding-right:0px;" ';
-	                                                                        $atribut_td .= ' onClick="pemberianObat('.$id_plot.',\''.$list_kd_trans_d.'\',\''.$list_qty_d.'\','.$rs->fields['tipe_resep'].')" ';
+										$atribut_td .= ' onClick="pemberianObat('.$id_plot.',\''.$list_kd_trans_d.'\',\''.$list_qty_d.'\','.$rs->fields['tipe_resep'].')" ';
 										$qty_show = $qty_plot;
 									}
 				
 									$tooltip_detail .= '<table style=\'margin:-10px;width:300px;background-color:black;border-radius:10px; \' ><tr><td style=\'text-align:left;padding:5px !important;\'>';
 									$tooltip_detail .= '<b><i>'.$rs->fields['nama_barang'].' ['.$kegunaan.']</i>
-                                                                                                <br>No. Resep Farmasi: </b>'.$list_no_resep.'
+														<br>No. Resep Farmasi: </b>'.$list_no_resep.'
 												<br>QTY Farmasi: '.$qty_show.'</p>';
 									$tooltip_detail .= '</td></tr></table>';
 
 									$tooltip_detail = str_replace('\\\'','@#', $tooltip_detail);
-                                                                        $tooltip_detail = str_replace(array('"','\''),' ', $tooltip_detail);
-                                                                        $tooltip_detail = str_replace('@#', '\\\'', $tooltip_detail);
+									$tooltip_detail = str_replace(array('"','\''),' ', $tooltip_detail);
+									$tooltip_detail = str_replace('@#', '\\\'', $tooltip_detail);
 
 									$show_qty_plot = round($qty_plot * $konversi_satuan, $def_round);
 
 									$detail .= '<td '.$atribut_td.' ><div data-toggle="tooltip" title="'.$tooltip_detail.'" style="width:100%;text-align:center;font-weight:bold;cursor:pointer;" data-pmdid='.$id_plot.' >'.$show_qty_plot.'</div></td>';
-                                                                        $sisa_diberi = $sisa_diberi - $qty_plot;
+									$sisa_diberi = $sisa_diberi - $qty_plot;
 								   }else{
 									$show_qty_plot = round($qty_plot * $konversi_satuan, $def_round);
 
 									if($obat_dihentikan == 't'){
 										$tooltip_detail = '';
-                                	                                        $tooltip_detail .= '<table style=\'margin:-10px;width:300px;background-color:black;border-radius:10px; \' ><tr><td style=\'text-align:left;padding:5px !important;\'>';
-                        	                                                $tooltip_detail .= 'Obat Dihentikan<br>Alasan : '.$obat_dihentikan_ket;
-                	                                                        $tooltip_detail .= '</td></tr></table>';
+										$tooltip_detail .= '<table style=\'margin:-10px;width:300px;background-color:black;border-radius:10px; \' ><tr><td style=\'text-align:left;padding:5px !important;\'>';
+										$tooltip_detail .= 'Obat Dihentikan<br>Alasan : '.$obat_dihentikan_ket;
+										$tooltip_detail .= '</td></tr></table>';
 
-        	                                                                $atribut_td .= ' style="background-color:grey;cursor:pointer;padding-left:0px;padding-right:0px;" ';
-	                                                                        $detail .= '<td '.$atribut_td.' ><div data-toggle="tooltip" title="'.$tooltip_detail.'" style="width:100%;text-align:center;font-weight:bold;cursor:pointer;" data-pmdid='.$id_plot.' >'.$show_qty_plot.'</div></td>';
+										$atribut_td .= ' style="background-color:grey;cursor:pointer;padding-left:0px;padding-right:0px;" ';
+										$detail .= '<td '.$atribut_td.' ><div data-toggle="tooltip" title="'.$tooltip_detail.'" style="width:100%;text-align:center;font-weight:bold;cursor:pointer;" data-pmdid='.$id_plot.' >'.$show_qty_plot.'</div></td>';
 		
 									}else{ // kolom normal pisan
 										$tooltip_detail = '';
-                                                                                $tooltip_detail .= '<table style=\'margin:-10px;width:300px;background-color:black;border-radius:10px; \' ><tr><td style=\'text-align:left;padding:5px !important;\'>';
-                                                                                $tooltip_detail .= 'Kegunaan Obat : '.$kegunaan.' ('.$user_plotting.')';
-                                                                                $tooltip_detail .= '</td></tr></table>';
+										$tooltip_detail .= '<table style=\'margin:-10px;width:300px;background-color:black;border-radius:10px; \' ><tr><td style=\'text-align:left;padding:5px !important;\'>';
+										$tooltip_detail .= 'Kegunaan Obat : '.$kegunaan.' ('.$user_plotting.')';
+										$tooltip_detail .= '</td></tr></table>';
 										$detail .= '<td '.$atribut_td.' ><div data-toggle="tooltip" title="'.$tooltip_detail.'" style="width:100%;text-align:center;font-weight:bold;cursor:pointer;" data-pmdid='.$id_plot.' >'.$show_qty_plot.'</div></td>';
 									}
 								   }
 								   $sisa = $sisa - $qty_plot;
 								}
-                                                        }else{
-                                                                $detail .= '<td '.$atribut_td.' ></td>';
-                                                        }
+							}else{
+									$detail .= '<td '.$atribut_td.' ></td>';
+							}
 						}else{
 							$detail .= '<td '.$atribut_td.' ></td>';
 						}
@@ -609,9 +661,8 @@
 			if($rs->fields['status'] == '2') // Jika item sudah di close
 			{
 				$pengaturan = '<i style="color:red;">(Item di Stop)</i>';
-			}
-			else{
-	                        $pengaturan = '<input type="button" name="btn_setting" class="btn btn-primary btn-xs" id="btn_setting" value="Pengaturan" onClick="setting_medication('.$rs->fields['kode_trans_d'].','.$rs->fields['tipe_resep'].');"></input>';
+			}else{
+				$pengaturan = '<input type="button" name="btn_setting" class="btn btn-primary btn-xs" id="btn_setting" value="Pengaturan" onClick="setting_medication('.$rs->fields['kode_trans_d'].','.$rs->fields['tipe_resep'].');"></input>';
 			}
 
 			$waktu_minum_tambahan = '';
@@ -627,27 +678,33 @@
 				elseif($rs->fields['waktu_minum_tambahan'] == 'SEBELUM TIDUR') $waktu_minum_tambahan = 'AN';
 			}
 
-                        if($rs->fields['is_manual'] != 't'){
-                                if($rs->fields['tipe_resep'] == '1'){
-                                        $act_diberi = "<b style='cursor:pointer;color:blue;' title='Detail Disiapkan' onClick='detailDisiapkan(".$rs->fields['kode_trans_d'].");'>".$diberi."</b>";
-                                }else{
-                                        $act_diberi = $diberi;
-                                }
-                        }else{
-                                $act_diberi = @floatval($rs->fields['banyak_udd']);
-                        }
+			if($rs->fields['is_manual'] != 't'){
+					if($rs->fields['tipe_resep'] == '1'){
+							$act_diberi = "<b style='cursor:pointer;color:blue;' title='Detail Disiapkan' onClick='detailDisiapkan(".$rs->fields['kode_trans_d'].");'>".$diberi."</b>";
+					}else{
+							$act_diberi = $diberi;
+					}
+			}else{
+					$act_diberi = @floatval($rs->fields['banyak_udd']);
+			}
+
+			if($diberi == 0 || $rs->fields['banyak_udd'] == 0){
+				$pengaturan = '';
+			}
+			
 
 			$tpl->assignDynamic('row',array(
 				'no'		=> $no,
 				'dr'		=> $rs->fields['dokter'],
 				'UDD'		=> $rs->fields['is_tipe_udd'] == 'f' ? 'Non UDD' : 'UDD',
-                                'obat'		=> $rs->fields['nama_barang'] . ($rs->fields['is_manual'] == 't' ? "&nbsp; <b style='color:red;'>Obat Dibawa Pasien</b>" : '') . ($rs->fields['kegunaan_obat'] == '' ? '' : " &nbsp; <b style='color:red;'>".$rs->fields['kegunaan_obat']."</b>") .($data_guna[$rs->fields['kode_trans_d']] != '' ? "<b style='color:red;'>".$data_guna[$rs->fields['kode_trans_d']]."</b>":""). ' &nbsp; ('.$rs->fields['signa'] . ' ' . $kode_satuan . ') ',
-                                'qty'		=> @floatval($rs->fields['banyak_udd'] * $konversi_dosis),
-                                'startdate'	=> $rs->fields['tgl'],
+				'obat'		=> $rs->fields['nama_barang'] . ($rs->fields['is_manual'] == 't' ? "&nbsp; <b style='color:red;'>Obat Dibawa Pasien</b>" : '') . ($rs->fields['kegunaan_obat'] == '' ? '' : " &nbsp; <b style='color:red;'>".$rs->fields['kegunaan_obat']."</b>") .($data_guna[$rs->fields['kode_trans_d']] != '' ? "<b style='color:red;'>".$data_guna[$rs->fields['kode_trans_d']]."</b>":""). ' &nbsp; ('.$rs->fields['signa'] . ' ' . $kode_satuan . ') ',
+				'qty'		=> @floatval($rs->fields['banyak_udd'] * $konversi_dosis),
+				'startdate'	=> $rs->fields['tgl'],
 				'enddate'	=> $rs->fields['tgl_akhir'],
 				'sat'		=> $kode_satuan,
 				'diberi'	=> $act_diberi,
 				'detail'	=> $detail,
+				'is_ha'		=> ($rs->fields['is_high_alert'] == 'f') ? 'Tidak' : 'Ya',
 				'pengaturan'	=> $pengaturan,
 				'waktu_minum_tambahan' => $waktu_minum_tambahan,
 			));
@@ -1698,81 +1755,100 @@
 
 	function sub_pemberian_medication_chart($base)
 	{
-		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$tpl = $base->_get_tpl('modules/patient/patient_medication/medication_chart_new/pemberian_medication_chart.html');
 		$dp = New Dateparse;
 		$pmdid = $this->get_var('id','','int');
 		$trans_d = $this->get_var('trans_d','0,','txt');
 		$qty_d = $this->get_var('qty_d','0,','txt');
-                $tipe_resep= $this->get_var('tipe_resep','','txt');
-                if($tipe_resep == '3'){
-                        $fieldTransid = 'kode_trans_d';
-                }else{
-                        $fieldTransid = 'kode_trans_daily_d';
-                }
-		$petugas_id = $this->S['userdata']->pid;
-		$rs_verif = $base->dbQuery("SELECT a.pmdvid , a.create_id, a.data_benar, get_name(a.create_id) as user_verif, a.is_completed, a.ttd_verif, a.modify_time
+		$tipe_resep= $this->get_var('tipe_resep','','txt');
+		if($tipe_resep == '3'){
+			$fieldTransid = 'kode_trans_d';
+		}else{
+			$fieldTransid = 'kode_trans_daily_d';
+		}
+
+		$petugas_id = -2;
+		$rs_verif = $base->dbQuery("SELECT a.pmdvid , a.create_id, a.data_benar, get_name(a.create_id) as user_verif, a.is_completed, a.ttd_verif, a.modify_time, level_verif
 						FROM patient_medication_daily_verif a
 						WHERE a.pmdid = ".$pmdid);
 
 		if($tipe_resep == '3') $is_manual = 'f';
-                else {
-                        $is_manual = (@intval($base->dbGetOne("SELECT a.kode_trans_daily_d 
-								FROM patient_medication_setting a 
-								JOIN patient_medication_daily b ON (a.pmsid = b.pmsid)
-							WHERE b.pmdid = ".$pmdid)) < 0 ? 't' : 'f' );
-                }
+		else {
+			$is_manual = (@intval($base->dbGetOne("SELECT a.kode_trans_daily_d 
+				FROM patient_medication_setting a 
+				JOIN patient_medication_daily b ON (a.pmsid = b.pmsid)
+			WHERE b.pmdid = ".$pmdid)) < 0 ? 't' : 'f' );
+		}
 
-		//Jika belom perip
+		if($is_manual != 't'){
+			if($tipe_resep == '3'){
+				$rs = $base->dbQuery("SELECT a.pmdid, format_rm(d.pid) as no_rm, d.name_real as nama_pasien, e.nama_barang
+								,a.tgl_plot, a.jam_plot, a.qty_plot, a.tidak_diberikan
+								,b.kode_trans_d as kode_trans_daily_d
+								,c.regpid -- rev_mc_new
+								,is_high_alert
+						FROM patient_medication_daily a
+						JOIN patient_medication_setting b ON (a.pmsid = b.pmsid)
+						JOIN regpatient c ON (b.regpid = c.regpid)
+						JOIN person d ON (c.pid = d.pid)
+						JOIN transaksi_d e ON (b.kode_trans_d = e.kode_trans_d)
+						JOIN mst_barang f ON e.kode_brg = f.kode_brg
+						WHERE a.pmdid = ".$pmdid);
+			}else{
+				$rs = $base->dbQuery("SELECT a.pmdid, format_rm(d.pid) as no_rm, d.name_real as nama_pasien, e.nama_barang
+					,a.tgl_plot, a.jam_plot, a.qty_plot, a.tidak_diberikan
+					,b.kode_trans_daily_d
+					,c.regpid -- rev_mc_new
+					,is_high_alert
+				FROM patient_medication_daily a
+				JOIN patient_medication_setting b ON (a.pmsid = b.pmsid)
+				JOIN regpatient c ON (b.regpid = c.regpid)
+				JOIN person d ON (c.pid = d.pid)
+				JOIN transaksi_daily_d e ON (b.kode_trans_daily_d = e.kode_trans_d)
+				JOIN mst_barang f ON e.kode_brg = f.kode_brg
+				WHERE a.pmdid = ".$pmdid);
+			}
+		}else{
+			$rs = 	$base->dbQuery("SELECT a.pmdid, format_rm(d.pid) as no_rm, d.name_real as nama_pasien, e.nama_brg as nama_barang
+								,a.tgl_plot, a.jam_plot, a.qty_plot, a.tidak_diberikan
+								,b.kode_trans_daily_d
+						,c.regpid -- rev_mc_new
+						, 'f' as is_high_alert
+					FROM patient_medication_daily a
+					JOIN patient_medication_setting b ON (a.pmsid = b.pmsid)
+					JOIN regpatient c ON (b.regpid = c.regpid)
+					JOIN person d ON (c.pid = d.pid)	
+					JOIN patient_medication_item_manual e ON (b.kode_trans_daily_d = e.kode_manual)
+					WHERE a.pmdid = ".$pmdid);
+		}
+
+				//Jika belom perip
 		$verif_lengkap = 'f';
 		if($rs_verif->EOF){
 			$is_sdh_verif = 'f';
 		}
 		else{
-			$is_sdh_verif = 't';
-			$verif_lengkap = ($rs_verif->fields['is_completed'] == 't') ? 't' : 'f';
-		}
+			while(!$rs_verif->EOF){
+				$is_sdh_verif = 't';
+				if($rs->fields['is_high_alert'] == 't'){
+					if($rs_verif->fields['level_verif'] == 2){
+						$verif_lengkap = 't';
+					}else{
+						$verif_lengkap = 'f';
+					}
+				}else{
+					$verif_lengkap = ($rs_verif->fields['is_completed'] == 't') ? 't' : 'f';
+				}
 
-		if($is_manual != 't'){
-			if($tipe_resep == '3'){
-                                $rs = $base->dbQuery("SELECT a.pmdid, format_rm(d.pid) as no_rm, d.name_real as nama_pasien, e.nama_barang
-                                                ,a.tgl_plot, a.jam_plot, a.qty_plot, a.tidak_diberikan
-                                                ,b.kode_trans_d as kode_trans_daily_d
-                                                ,c.regpid -- rev_mc_new
-                                        FROM patient_medication_daily a
-                                        JOIN patient_medication_setting b ON (a.pmsid = b.pmsid)
-                                        JOIN regpatient c ON (b.regpid = c.regpid)
-                                        JOIN person d ON (c.pid = d.pid)
-                                        JOIN transaksi_d e ON (b.kode_trans_d = e.kode_trans_d)
-                                        WHERE a.pmdid = ".$pmdid);
-                        }else{
-                                $rs = $base->dbQuery("SELECT a.pmdid, format_rm(d.pid) as no_rm, d.name_real as nama_pasien, e.nama_barang
-						,a.tgl_plot, a.jam_plot, a.qty_plot, a.tidak_diberikan
-						,b.kode_trans_daily_d
-						,c.regpid -- rev_mc_new
-					FROM patient_medication_daily a
-					JOIN patient_medication_setting b ON (a.pmsid = b.pmsid)
-					JOIN regpatient c ON (b.regpid = c.regpid)
-                                        JOIN person d ON (c.pid = d.pid)
-					JOIN transaksi_daily_d e ON (b.kode_trans_daily_d = e.kode_trans_d)
-					WHERE a.pmdid = ".$pmdid);
-                        }
-		}else{
-			$rs = $base->dbQuery("SELECT a.pmdid, format_rm(d.pid) as no_rm, d.name_real as nama_pasien, e.nama_brg as nama_barang
-                                                ,a.tgl_plot, a.jam_plot, a.qty_plot, a.tidak_diberikan
-                                                ,b.kode_trans_daily_d
-						,c.regpid -- rev_mc_new
-                                        FROM patient_medication_daily a
-                                        JOIN patient_medication_setting b ON (a.pmsid = b.pmsid)
-                                        JOIN regpatient c ON (b.regpid = c.regpid)
-                                        JOIN person d ON (c.pid = d.pid)	
-					JOIN patient_medication_item_manual e ON (b.kode_trans_daily_d = e.kode_manual)
-                                        WHERE a.pmdid = ".$pmdid);
+				$rs_verif->moveNext();
+			}
+			$rs_verif->moveFirst();
 		}
 
 		if($rs->EOF){
-                        die("<script type='text/javascript'>alert('Data Plotting Tidak Ditemukan');window.close();</script>");
-                }
+			die("<script type='text/javascript'>alert('Data Plotting Tidak Ditemukan');window.close();</script>");
+		}
 
 		if($is_manual != 't'){
 			$rs_trans = $base->dbQuery("SELECT a.kode_trans_d, b.no_resep
@@ -1783,23 +1859,24 @@
 			if($rs_trans->EOF){
 				die("<script type='text/javascript'>alert('Data Transaksi Farmasi Tidak Ditemukan');window.close();</script>");
 			}else{ // cek jumlah row
-	                        $jum = 0;
+				$jum = 0;
 				$list_no_resep = '';
-                	        while(!$rs_trans->EOF){
-        	                        $jum++;
+				while(!$rs_trans->EOF){
+					$jum++;
 					$list_no_resep .= $rs_trans->fields['no_resep'].',';
 					$data_no_resep[$rs_trans->fields['kode_trans_d']] = $rs_trans->fields['no_resep'];
-                                	$rs_trans->moveNext();
-                        	}
+					$rs_trans->moveNext();
+				}
+
 				$list_no_resep = substr($list_no_resep,0,-1);
 				$list_no_resep = "<br>[No. Resep : ".$list_no_resep."] &nbsp; <span class='a_span' onClick='detailResep();'>[Detail Resep]</span>";
-	                        $cn = count(explode(",",substr($trans_d,0,-1)));
-                        	if($jum != $cn){
-                	                die("<script type='text/javascript'>alert('Data Transaksi Farmasi Tidak Valid ! (2)');window.close();</script>");
-        	                }
+				$cn = count(explode(",",substr($trans_d,0,-1)));
+				if($jum != $cn){
+					die("<script type='text/javascript'>alert('Data Transaksi Farmasi Tidak Valid ! (2)');window.close();</script>");
+				}
 
 				$arr_trans_d = explode(",",substr($trans_d,0,-1));
-                                $arr_qty_d = explode(",",substr($qty_d,0,-1));
+				$arr_qty_d = explode(",",substr($qty_d,0,-1));
 				
 				$detail_resep = "";
 				foreach($arr_trans_d as $ktd => $vtd){
@@ -1807,7 +1884,7 @@
 						$detail_resep .= "<br> - ".$data_no_resep[$vtd]." (Qty : ".$arr_qty_d[$ktd].")";
 					}
 				}
-	                }
+			}
 		}
 
 		if($is_sdh_verif == 't') // Jika sudah verif, cek relasi trans_d nya
@@ -1827,11 +1904,6 @@
                 	        if($jum != $cn){
         	                        die("<script type='text/javascript'>alert('Data Transaksi Farmasi Tidak Valid ! (3)');window.close();</script>");
 	                        }
-			}
-		
-			//Cek user login
-			if($rs_verif->fields['create_id'] != $petugas_id){
-				$beda_login_verif = 't';
 			}
 
 			$data_benar = $rs_verif->fields['data_benar'];
@@ -1863,18 +1935,18 @@
 			}
 		}
 
-                $pasien = $rs->fields['no_rm']."::".$rs->fields['nama_pasien'];
+		$pasien = $rs->fields['no_rm']."::".$rs->fields['nama_pasien'];
 
 		if($verif_lengkap != 't'){
 			$dis_realisasi1 = 'none';
 		}
 
 		//B: alert apabila buka halaman pemberian, tapi plot jam sebelumnya belum di verif
-                $cek_before = $base->dbGetOne("SELECT MIN((a.tgl_plot::TEXT||' '||a.jam_plot::TEXT||':'||'00')::TIMESTAMP)
+		$cek_before = $base->dbGetOne("SELECT MIN((a.tgl_plot::TEXT||' '||a.jam_plot::TEXT||':'||'00')::TIMESTAMP)
                                                 FROM patient_medication_daily a
 						JOIN patient_medication_setting b ON (a.pmsid = b.pmsid)
 						LEFT JOIN patient_medication_daily_verif c ON (a.pmdid = c.pmdid)
-					      WHERE (a.tgl_plot::TEXT||' '||a.jam_plot::TEXT||':'||'00')::TIMESTAMP < ('".date('d-m-Y', strtotime($rs->fields['tgl_plot']))." ".@intval($rs->fields['jam_plot']).":00')::TIMESTAMP
+						WHERE (a.tgl_plot::TEXT||' '||a.jam_plot::TEXT||':'||'00')::TIMESTAMP < ('".date('d-m-Y', strtotime($rs->fields['tgl_plot']))." ".@intval($rs->fields['jam_plot']).":00')::TIMESTAMP
 						AND c.pmdid IS NULL
 						AND a.tidak_diberikan IS NOT TRUE
 						AND b.".$fieldTransid." = ".$rs->fields['kode_trans_daily_d']);
@@ -1885,7 +1957,7 @@
 
 		$rs_beri = $base->dbQuery("SELECT a.* , get_name(a.create_id) as user_realisasi
 						FROM patient_medication_daily_d a
-                                                WHERE a.pmdid = ".$pmdid);
+						WHERE a.pmdid = ".$pmdid);
 
 		$is_ada_realisasi = ($rs_beri->fields['pmddid'] != '') ? 't' : 'f';
 
@@ -1914,9 +1986,9 @@
 		$rs_beri->fields['ttd_pasien'] = $use_ttd_pasien;
 		//E: rev_mc_new
 		
-                if($rs_beri->fields['ttd_pasien'] != ''){
-                        $disbtn_ttdpasien = 'none';
-                }
+		if($rs_beri->fields['ttd_pasien'] != ''){
+			$disbtn_ttdpasien = 'none';
+		}
 
 		if($cek_before != '') // apabila plotting sebelumnya belum di verif
 		{
@@ -1933,20 +2005,25 @@
 			if($rs_verif->fields['create_id'] == $petugas_id) // apabila verif sudah lengkap, maka user beri harus beda dgn user verif
 			{
 				$disp_simpan = 'none';
-			}
-			elseif($rs_beri->fields['ttd_petugas'] != '' && $rs_beri->fields['ttd_pasien'] != '')
+			}else if($rs_beri->fields['ttd_petugas'] != '' && $rs_beri->fields['ttd_pasien'] != '')
 			{
 				$disp_simpan = 'none';
 			}
 		}
 
-		if($verif_lengkap != 't'){
-			$stat_verif = '<span style="color:red;float:left;text-align:left;font-size:9pt;">* Note : Verifikasi Belum Lengkap<br>* Petugas Verifikasi : '.$rs_verif->fields['user_verif'].'</span><br>';
-		}else{
-			if($rs_verif->fields['create_id'] == $petugas_id)
-				$stat_verif = '<span style="color:red;float:left;text-align:left;font-size:9pt;">* Note : User yang melakukan proses Verifikasi tidak bisa melakukan proses pemberian obat<br><br>* Petugas Verifikasi : '.$rs_verif->fields['user_verif'].' ('.date('d F Y H:i:s', strtotime($rs_verif->fields['modify_time'])).')</span><br><br><br>';
-			else
-				$stat_verif = '<span style="color:red;float:left;text-align:left;font-size:9pt;">* Petugas Verifikasi : '.$rs_verif->fields['user_verif'].' ('.date('d F Y H:i:s', strtotime($rs_verif->fields['modify_time'])).')</span><br>';
+
+		$stat_verif = '';
+		while(!$rs_verif->EOF){
+			if($verif_lengkap != 't'){
+				$stat_verif .= '<span style="color:red;float:left;text-align:left;font-size:9pt;">* Note : Verifikasi Belum Lengkap<br>* Petugas Verifikasi : '.$rs_verif->fields['user_verif'].'</span><br>';
+			}else{
+				if($rs_verif->fields['create_id'] == $petugas_id)
+					$stat_verif .= '<span style="color:red;float:left;text-align:left;font-size:9pt;">* Note : User yang melakukan proses Verifikasi tidak bisa melakukan proses pemberian obat<br><br>* Petugas Verifikasi : '.$rs_verif->fields['user_verif'].' ('.date('d F Y H:i:s', strtotime($rs_verif->fields['modify_time'])).')</span><br><br><br>';
+				else
+					$stat_verif .= '<span style="color:red;float:left;text-align:left;font-size:9pt;">* Petugas Verifikasi : '.$rs_verif->fields['user_verif'].' ('.date('d F Y H:i:s', strtotime($rs_verif->fields['modify_time'])).')</span><br>';
+			}
+
+			$rs_verif->moveNext();
 		}
 
 		if($is_ada_realisasi == 't'){
@@ -1955,17 +2032,35 @@
 			$stat_user_realisasi = '<span style="color:red;float:left;text-align:left;font-size:9pt;">* Petugas Realisasi : '.$rs_beri->fields['user_realisasi'].'</span>';
 		}
 
+		if($is_sdh_verif == 'f'){
+			$stats_verif = 'verifikasi-baru';
+		}else{
+			if($rs->fields['is_high_alert'] == 't'){
+				if($verif_lengkap == 't'){
+					$stats_verif = 'realisasi';
+				}else{
+					$stats_verif = 'verifikasi-edit';
+				}
+			}else{
+				if($verif_lengkap == 't'){
+					$stats_verif = 'realisasi';
+				}else{
+					$stats_verif = 'verifikasi-lanjut';
+				}
+			}
+		}
+
 		$tpl->assign(array(
 			'PASIEN'		=> $pasien,
 			'VNAMA_OBAT'		=> $rs->fields['nama_barang'],
 			'HOURS'                 => $dp->get_combo_option_hour($rs->fields['jam_plot']),
-                        'MINUTES'               => $dp->get_combo_option_minute(0),
+			'MINUTES'               => $dp->get_combo_option_minute(0),
 			'VTGL_PLOT'		=> $dp->isodate2stringina(date('Y-m-d',strtotime($rs->fields['tgl_plot']))),
 			'VJAM_PLOT'		=> str_pad($rs->fields['jam_plot'], 2, "0", STR_PAD_LEFT).":00",
 			'VDISREALISASI1'	=> $dis_realisasi1,
 			'KET_VERIF'		=> $verif_lengkap != 't' ? '<b style="color:red;">(Verifikasi)</b>' : '',
 			'VID'			=> $pmdid,
-			'VSTATUS'		=> $is_sdh_verif == 'f' ? 'verifikasi-baru' : ($verif_lengkap != 't' ? 'verifikasi-edit' : 'realisasi'),
+			'VSTATUS'		=> $stats_verif,
 			'VTRANS_D'		=> $trans_d,
 			'VQTY_D'		=> $qty_d,
 			'VDISP_SIMPAN'		=> $disp_simpan,
@@ -1989,7 +2084,7 @@
 			'vis_ada_verif_before'	=> $sudah_simpan_verif, // rev_mc_new
 			'VDIS_VERIF_COMPLETE2'  => ($verif_lengkap != 't') ? '' : 'none', // rev_mc_new
 			'VTTD_PASIEN_FLAG'	=> $flag_ttd_pasien, // rev_mc_new
-                        'VTIPE_RESEP'           => $tipe_resep,
+			'VTIPE_RESEP'           => $tipe_resep,
 			'PATH_ASSETS'           => '../../../../../',
 		));
 
@@ -1999,7 +2094,7 @@
 
 	function sub_pemberian_medication_chart_act($base)
 	{
-		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$pmdid = $this->get_var('pmdid');
 		$status = $this->get_var('status');
 		$trans_d = $this->get_var('trans_d');
@@ -2015,17 +2110,17 @@
 		$ttd_petugas = $this->get_var('ptmed_chart2_new');
 		$ttd_pasien = $this->get_var('ptmed_chart3_new');
 		$tgl_realisasi = $this->get_var('tgl_realisasi');
-                $jam_realisasi = $this->get_var('jam_realisasi');
-                $menit_realisasi = $this->get_var('menit_realisasi');
+		$jam_realisasi = $this->get_var('jam_realisasi');
+		$menit_realisasi = $this->get_var('menit_realisasi');
 		$tidak_diberikan = $this->get_var('tidak_diberikan','f');
 		$alasan_tidak_diberikan = $this->get_var('alasan_tidak_diberikan','');
 		$alasan_tidak_diberikan_txt = $this->get_var('alasan_tidak_diberikan_txt','','txt');
-                $tipe_resep= $this->get_var('tipe_resep','','txt');
-                if($tipe_resep == '3'){
-                        $fieldTransid = 'kode_trans_d';
-                }else{
-                        $fieldTransid = 'kode_trans_daily_d';
-                }
+		$tipe_resep= $this->get_var('tipe_resep','','txt');
+		if($tipe_resep == '3'){
+			$fieldTransid = 'kode_trans_d';
+		}else{
+			$fieldTransid = 'kode_trans_daily_d';
+		}
 
 		//B: rev_mc_new
 		$ttd_pasien_flag = $this->get_var('ttd_pasien_flag');
@@ -2038,10 +2133,10 @@
 		//E: rev_mc_new
 
 		if($tipe_resep == '3') $is_manual = 'f';
-                else $is_manual = (@intval($base->dbGetOne("SELECT a.kode_trans_daily_d
-                                                                FROM patient_medication_setting a
-                                                                JOIN patient_medication_daily b ON (a.pmsid = b.pmsid)
-                                                        WHERE b.pmdid = ".$pmdid)) < 0 ? 't' : 'f' );
+		else $is_manual = (@intval($base->dbGetOne("SELECT a.kode_trans_daily_d
+														FROM patient_medication_setting a
+														JOIN patient_medication_daily b ON (a.pmsid = b.pmsid)
+												WHERE b.pmdid = ".$pmdid)) < 0 ? 't' : 'f' );
 
 		if($is_manual != 't'){
 			$rs_trans = $base->dbQuery("SELECT a.kode_trans_d
@@ -2075,10 +2170,10 @@
 
 		//cek_verif
 		$rs_verif = $base->dbQuery("SELECT a.pmdvid , get_name(a.create_id) as user_verif, a.create_id, a.data_benar, c.regpid
-                                                FROM patient_medication_daily_verif a
-						JOIN patient_medication_daily b ON (a.pmdid = b.pmdid)
-						JOIN patient_medication_setting c ON (b.pmsid = c.pmsid)
-                                                WHERE a.pmdid = ".$pmdid);
+									FROM patient_medication_daily_verif a
+									JOIN patient_medication_daily b ON (a.pmdid = b.pmdid)
+									JOIN patient_medication_setting c ON (b.pmsid = c.pmsid)
+									WHERE a.pmdid = ".$pmdid);
 	
 		if($tidak_diberikan == 't'){ // Jika tidak diberikan
 			$is_sdh_beri = $base->dbGetOne("SELECT a.pmddid FROM patient_medication_daily_d a WHERE a.pmdid = ".$pmdid);
@@ -2141,12 +2236,12 @@
 			if($status == 'verifikasi-baru'){
 				$data_benar = array(
 					'benar_pasien' => array( 'status' => $benar_pasien, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
-	                                'benar_obat' => array( 'status' => $benar_obat, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
-                                	'benar_dosis' => array( 'status' => $benar_dosis, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
-                        	        'benar_rute' => array( 'status' => $benar_rute, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
-                	                'benar_waktu' => array( 'status' => $benar_waktu, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
-        	                        'benar_indikasi' => array( 'status' => $benar_indikasi, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
-	                                'benar_dokumentasi' => array( 'status' => $benar_dokumentasi, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_obat' => array( 'status' => $benar_obat, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_dosis' => array( 'status' => $benar_dosis, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_rute' => array( 'status' => $benar_rute, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_waktu' => array( 'status' => $benar_waktu, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_indikasi' => array( 'status' => $benar_indikasi, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_dokumentasi' => array( 'status' => $benar_dokumentasi, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
 				);
 
 				$is_completed = 'f';
@@ -2161,12 +2256,18 @@
 				$pmdvid = $base->dbGetOne("SELECT nextval('public.patient_medication_daily_verif_pmdvid_seq') as id");
 
 				if($ttd_verif != ''){
-                                        $ttd_verif = $this->convert_base64_to_jpeg_medchart($base, $pmdvid, 'medication_chart/reg_'.$rs->fields['regpid'], $ttd_verif, '', 'ttd_verif_mc');
-                                }
+					$ttd_verif = $this->convert_base64_to_jpeg_medchart($base, $pmdvid, 'medication_chart/reg_'.$rs->fields['regpid'], $ttd_verif, '', 'ttd_verif_mc');
+				}
+
+				if($status == 'verifikasi-lanjut'){
+					$level_verif = 2;
+				}else{
+					$level_verif = 1;
+				}
 	
 				// insert data verif
-				$sqli[] = "INSERT INTO patient_medication_daily_verif (pmdvid, pmdid, data_benar, is_completed, ttd_verif, create_id, modify_id)
-						VALUES (".$pmdvid.", ".$pmdid.", '".serialize($data_benar)."', '".$is_completed."', '".$ttd_verif."', ".$petugas.", ".$petugas.")";
+				$sqli[] = "INSERT INTO patient_medication_daily_verif (pmdvid, pmdid, data_benar, is_completed, ttd_verif, create_id, modify_id, level_verif)
+						VALUES (".$pmdvid.", ".$pmdid.", '".serialize($data_benar)."', '".$is_completed."', '".$ttd_verif."', ".$petugas.", ".$petugas.", ".$level_verif.")";
 
 				// insert patient_medication_daily_trans (relasi dengan transaksi.kode_trans_d
 				$arr_trans_d = explode(",",substr($trans_d,0,-1));
@@ -2187,9 +2288,9 @@
 					die("<script type='text/javascript'>alert('Verifikasi Sudah Lengkap oleh user ".$rs_verif->fields['user_verif'].", Gagal proses data verifikasi');window.history.go(-1);</script>");
 				}
 
-				if($petugas != $rs_verif->fields['create_id']){ // infonya user verifikasi hanya 1 org sehingga harus sama jika ada edit verifikasi
-					die("<script type='text/javascript'>alert('Verifikasi Sudah Pernah Dilakukan oleh user ".$rs_verif->fields['user_verif'].", User login tidak sesuai');window.history.go(-1);</script>");
-				}
+				// if($petugas != $rs_verif->fields['create_id']){ // infonya user verifikasi hanya 1 org sehingga harus sama jika ada edit verifikasi
+				// 	die("<script type='text/javascript'>alert('Verifikasi Sudah Pernah Dilakukan oleh user ".$rs_verif->fields['user_verif'].", User login tidak sesuai');window.history.go(-1);</script>");
+				// }
 
 				$arr_db = unserialize($rs_verif->fields['data_benar']);
 				//$this->myprint_r($arr_db);
@@ -2222,13 +2323,13 @@
 				}
 
 				$is_completed = 'f';
-                                if($benar_pasien == 't' && $benar_obat == 't' && $benar_dosis == 't' && $benar_rute == 't' && $benar_waktu == 't' && $benar_indikasi == 't' && $benar_dokumentasi == 't'){
-                                        $is_completed = 't';
-                                }
+				if($benar_pasien == 't' && $benar_obat == 't' && $benar_dosis == 't' && $benar_rute == 't' && $benar_waktu == 't' && $benar_indikasi == 't' && $benar_dokumentasi == 't'){
+					$is_completed = 't';
+				}
 
-                                if($is_completed == 't' && $ttd_verif == ''){
-                                        die("<script type='text/javascript'>alert('Proses Gagal, TTD Verifikasi belum diisi');window.history.go(-1);</script>");
-                                }
+				if($is_completed == 't' && $ttd_verif == ''){
+					die("<script type='text/javascript'>alert('Proses Gagal, TTD Verifikasi belum diisi');window.history.go(-1);</script>");
+				}
 
 				if($ttd_verif != ''){
 					$ttd_verif = $this->convert_base64_to_jpeg_medchart($base, $rs_verif->fields['pmdvid'], 'medication_chart/reg_'.$rs_verif->fields['regpid'], $ttd_verif, '', 'ttd_verif_mc');
@@ -2243,6 +2344,43 @@
 							modify_time = 'now()'
 					  WHERE pmdvid = ".$rs_verif->fields['pmdvid'];
 	
+			}
+
+			if($status == 'verifikasi-lanjut'){
+				$data_benar = array(
+					'benar_pasien' => array( 'status' => $benar_pasien, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_obat' => array( 'status' => $benar_obat, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_dosis' => array( 'status' => $benar_dosis, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_rute' => array( 'status' => $benar_rute, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_waktu' => array( 'status' => $benar_waktu, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_indikasi' => array( 'status' => $benar_indikasi, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+					'benar_dokumentasi' => array( 'status' => $benar_dokumentasi, 'user' => $petugas, 'waktu' => date('d-m-Y H:i:s') ),
+				);
+
+				$is_completed = 'f';
+				if($benar_pasien == 't' && $benar_obat == 't' && $benar_dosis == 't' && $benar_rute == 't' && $benar_waktu == 't' && $benar_indikasi == 't' && $benar_dokumentasi == 't'){
+					$is_completed = 't';
+				}
+
+				if($is_completed == 't' && $ttd_verif == ''){
+					die("<script type='text/javascript'>alert('Proses Gagal, TTD Verifikasi belum diisi');window.history.go(-1);</script>");
+				}
+
+				$pmdvid = $base->dbGetOne("SELECT nextval('public.patient_medication_daily_verif_pmdvid_seq') as id");
+
+				if($ttd_verif != ''){
+					$ttd_verif = $this->convert_base64_to_jpeg_medchart($base, $pmdvid, 'medication_chart/reg_'.$rs->fields['regpid'], $ttd_verif, '', 'ttd_verif_mc');
+				}
+
+				if($status == 'verifikasi-lanjut'){
+					$level_verif = 2;
+				}else{
+					$level_verif = 1;
+				}
+	
+				// insert data verif
+				$sqli[] = "INSERT INTO patient_medication_daily_verif (pmdvid, pmdid, data_benar, is_completed, ttd_verif, create_id, modify_id, level_verif)
+						VALUES (".$pmdvid.", ".$pmdid.", '".serialize($data_benar)."', '".$is_completed."', '".$ttd_verif."', ".$petugas.", ".$petugas.", ".$level_verif.")";
 			}
 
 			if($status == 'realisasi')
