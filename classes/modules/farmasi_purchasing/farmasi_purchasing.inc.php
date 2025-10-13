@@ -3673,6 +3673,7 @@ class farmasi_purchasing extends modules
     $options    = "<option></option>";
     $is_log     = $this->get_var('is_log');
     $is_lab     = $this->get_var('is_lab');
+    $is_close     = $this->get_var('is_closed');
     $wh         = $this->get_var('wh');  //link from warehouse
     $nopo = $this->get_var('nopo');
     $coid = $this->get_var('coid');
@@ -3752,7 +3753,8 @@ class farmasi_purchasing extends modules
       'SID'       => MYSID,
     'VIS_INPATIENT' => $is_inpatient,
     'VIS_ASET' => $is_aset,
-    'IS_BRIDGING_PPGOS' => $isBridgingPPGOS
+    'IS_BRIDGING_PPGOS' => $isBridgingPPGOS,
+    'checked_closed'  => ($is_close === 't') ? 'checked' : ''
     ));
     
     $addsql = ($is_lab=='t')?" AND a.is_lab='t'":" AND a.is_lab<>'t' ";
@@ -3887,7 +3889,12 @@ class farmasi_purchasing extends modules
 					WHEN SUM(b.subtot) >= 5000000 THEN 3
 				END) AS max_level",
 		);
-		$max_level .= $mst_min_harga[$is_log]; // setup filter limit harga
+		  $max_level .= $mst_min_harga[$is_log]; // setup filter limit hargai
+		      if($is_close == 't'){
+      			$addsql .= "AND a.is_closed='t'";
+		      }else{
+		      	$addsql .= "AND a.is_closed='f'";
+		      }
 
 		$sql = "select *
 				from (
@@ -3905,7 +3912,7 @@ class farmasi_purchasing extends modules
 						INNER JOIN mst_golongan f ON (f.kode_golongan=c.kode_golbrg AND $addJOIN)
 						LEFT JOIN mst_otoritas_d e ON a.kode_gk=e.kode_otoritas_d
 						LEFT JOIN mst_supplier d ON (a.kode_supp=d.kode_supp)
-          WHERE a.is_closed='f'
+          WHERE 1=1 
 						$addsql
 					GROUP BY a.po_id, e.otoritas_d, d.nama_supp, a.kode_supp
 				) aa
@@ -6194,7 +6201,146 @@ class farmasi_purchasing extends modules
     $this->tpl =& $tpl;
   }
   // end hendri 10-05-2018
+
+  function sub_auto_closePO($base) {
+      //if($_SESSION['userdata']->pid=='1')$base->db->debug = true;
+      $pid = 1;
+      $base->kcfg['soft_error'] = true;
+      $base->db->beginTrans();
+
+      $sqlGetPo = "
+        SELECT 
+            SPLIT_PART(MAX(h.kode), '/', 3) AS kode_part3,
+            h.po_id,
+            MAX(h.date) AS date,
+            MAX(h.kode) AS kode,
+            MAX(h.approve_name) AS approve_name,
+            MAX(h.approve_name_t2) AS approve_name_t2,
+            MAX(h.approve_name_t3) AS approve_name_t3,
+            MAX(h.approve_time) AS approve_time,
+            MAX(h.approve_time_t2) AS approve_time_t2,
+            MAX(h.approve_time_t3) AS approve_time_t3,
+            MAX(h.reject_name) AS reject_name,
+            MAX(h.reject_time) AS reject_time,
+            MAX(h.is_approve) AS is_approve,
+            MAX(h.reject_at) AS reject_at,
+            COUNT(d.kode_brg) AS total_detail,
+            COUNT(*) FILTER (WHERE d.jumlah_terima IS NOT NULL) AS total_jumlah_terima,
+            COUNT(*) FILTER (WHERE d.jumlah_terima IS NULL) AS total_null_jumlah_terima,
+            CASE 
+                WHEN MAX(h.approve_time_t3) <= CURRENT_DATE - INTERVAL '7 days' 
+                    THEN 'Lewat 7 hari'
+                ELSE 'Belum 7 hari'
+            END AS status
+        FROM (
+            -- SUBQUERY HEADER
+            SELECT DISTINCT a.po_id,
+                TO_CHAR(a.tgl_spbgb,'dd-mm-YYYY') AS date,
+                a.kode_spbgb AS kode,
+                a.approve_name, a.approve_name_t2, a.approve_name_t3,
+                a.approve_time, a.approve_time_t2, a.approve_time_t3,
+                a.reject_name, a.reject_time,
+                a.is_approve, a.reject_at
+            FROM spb_gudang_besar a
+            INNER JOIN spb_gudang_besar_d b ON b.po_id=a.po_id
+            INNER JOIN mst_barang c ON c.kode_brg=b.kode_brg
+            INNER JOIN mst_golongan f ON f.kode_golongan=c.kode_golbrg 
+                AND (f.is_log='f' OR f.is_log IS NULL)
+            WHERE a.is_closed='f'
+              AND a.is_lab<>'t'
+        ) h
+        LEFT JOIN (
+            -- SUBQUERY DETAIL + JUMLAH TERIMA
+            SELECT 
+                aa.po_id,
+                aa.kode_brg,
+                bb.jumlah_terima
+            FROM (
+                SELECT a.kode_spbgb, a.po_id, b.kode_brg
+                FROM spb_gudang_besar a
+                INNER JOIN spb_gudang_besar_d b ON b.po_id=a.po_id
+            ) aa
+            LEFT JOIN (
+                SELECT other_reff_code, kode_brg, SUM(vol) AS jumlah_terima
+                FROM gl_transdetail
+                WHERE gttid=5
+                  AND vol>0
+                  AND gttid_sub_type<>'bonus'
+                GROUP BY other_reff_code, kode_brg
+            ) bb ON bb.other_reff_code = aa.kode_spbgb  
+                    AND aa.kode_brg = bb.kode_brg
+        ) d ON d.po_id = h.po_id
+        GROUP BY h.po_id
+        HAVING MAX(h.approve_name_t3) IS NOT NULL
+          AND MAX(h.approve_time_t3) IS NOT NULL
+          AND COUNT(*) FILTER (WHERE d.jumlah_terima IS NULL) > 0
+	  AND SPLIT_PART(MAX(h.kode), '/', 3) <> 'XPO'
+          AND MAX(h.approve_time_t3) <= CURRENT_DATE - INTERVAL '7 days'
+        ORDER BY MAX(TO_DATE(h.date,'dd-mm-YYYY')) DESC, MAX(h.kode) DESC;
+      ";
+
+      $rs = $base->dbQuery($sqlGetPo);
+
+      if ($rs && !$rs->EOF) {
+          while (!$rs->EOF) {
+              if ($rs->fields['status'] === 'Lewat 7 hari') {
+                  $po_id = $rs->fields['po_id'];
+                  $revno_old = (int)$rs->fields['revno'];
+                  $revno = $revno_old + 1;
+                  $kode_po = $rs->fields['kode_po'].'-CNL'.$revno;
+
+                  $ok = true;
+
+                  if ($ok)
+                      $ok = $base->dbQuery("INSERT INTO spb_gudang_besar_backup SELECT * FROM spb_gudang_besar WHERE po_id=$po_id");
+
+                  if ($ok)
+                      $ok = $base->dbQuery("UPDATE spb_gudang_besar SET is_closed='t', modify_id={$pid}, modify_time=NOW(), revno={$revno} WHERE po_id={$po_id}");
+
+                  if ($ok)
+                      $ok = $base->dbQuery("INSERT INTO spb_gudang_besar_d_backup SELECT * FROM spb_gudang_besar_d WHERE po_id=$po_id");
+
+                  if ($ok)
+                      $ok = $base->dbQuery("UPDATE spb_gudang_besar_backup 
+                          SET kode_spbgb='{$kode_po}', note_revisi='auto-close', petugas_peminta='admin', 
+                              modify_time=NOW(), create_time=NOW(), create_id=$pid, modify_id=$pid 
+                          WHERE po_id=$po_id AND revno=$revno_old");
+              }
+
+              $rs->MoveNext();
+          }
+      }
+
+    if($ok)
+          $ok = $base->dbQuery("UPDATE spb_gudang_besar SET is_closed='t', modify_id={$pid}, modify_time=now() WHERE po_id={$po_id}");
+          if($base->db->debug==true)
+    {
+        $base->db->rollbackTrans();
+        die("DEBUG");
+    }
+    if($ok)
+    {
+        $base->db->commitTrans();
+
+        //echo "<script language='javascript'>
+                    //window.alert('Auto Close data PO berhasil !');
+                            
+              //</script>";
+    }
+    else
+    {
+        $base->db->rollbackTrans();
+        // start hendri 13-05-2018
+        //echo "<script language='javascript'>
+                    //window.alert('Auto Close data PO GAGAL !');    
+              //</script>";
+        // end hendri 13-05-2018
+    }
+
   
+  }
+
+
   function sub_act_closePO($base)/*{{{*/
   {
     $pid          = $_SESSION['userdata']->pid;
