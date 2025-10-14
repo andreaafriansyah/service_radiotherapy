@@ -1,0 +1,419 @@
+<script src="assets/scripts/jquery.blockUI.js"></script>
+<style type="text/css">
+    html body div.blockUI.blockOverlay {
+        cursor: default !important;
+    }
+
+    html body div.blockUI.blockMsg.blockPage {
+        border: 2px solid rgb(170, 170, 170) !important;
+        cursor: default !important;
+    }
+
+    html body div.blockUI.blockMsg.blockPage div#confirm_form {
+        cursor: default !important;
+    }
+
+    /* B : css confirm covid */
+    .blockUI.blockMsg.blockPage div#confirm_form {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: .8em;
+    }
+
+    .blockUI.blockMsg.blockPage #confirm_form .msg_side {
+        margin: 20px 0;
+    }
+
+    .blockUI.blockMsg.blockPage #confirm_form .btn_side {
+        background: #EDEDED;
+        padding: 10px 0;
+    }
+
+    /* E : css confirm covid */
+</style>
+
+<style type="text/css">
+    .fl {
+        float: left;
+    }
+
+    .txt-center {
+        text-align: center;
+    }
+
+    .txt-bold {
+        font-weight: bold;
+    }
+
+    .btn-info {
+        background: #f0ad4e;
+        border: 1px solid #eea236;
+        box-shadow: 0 -3px 1px #f0ad4e inset, 0 0 2px rgba(255, 255, 255, 0.08);
+        color: #FFFFFF;
+    }
+
+    .btn-info:hover {
+        background: #d58512;
+        border: 1px solid #ec971f;
+        box-shadow: 0 -3px 1px #d58512 inset, 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    #form {
+        width: 50%;
+        margin: auto;
+    }
+
+    #form .tanggal {
+        width: 20%;
+    }
+
+    #tbl-data {
+        margin-top: 20px;
+    }
+
+    img.eklaim {
+        cursor: pointer;
+        height: 17px;
+    }
+
+    .periode {
+        float: left;
+        display: inline;
+        margin-right: 8px;
+        width: 15%;
+    }
+</style>
+
+
+<!--
+<script language="javascript">
+$(document).ready(function()
+{
+    //if(typeof tableScroll == 'function'){tableScroll('mainTable');}
+// start hendri 01-10-2018
+	$('#chk_send_to_data_center').click(function(){
+
+			var checked = $(this).attr('checked');
+			if(checked) {
+				$('.chk_send_').attr('checked', true);
+			} else {
+				$('.chk_send_').attr('checked', false);
+			}
+	});
+
+	$('#act_send_to_data_center').click(function(){
+	    var arr_regpid = [];
+	    var elem = document.getElementsByClassName('chk_send_');
+
+	    var elem2 = document.getElementsByClassName('hidd_regpid');
+
+		for (var index = 0; index < elem.length; index++) {
+			var checked = elem[index].checked;
+			var sep = elem[index].value;     
+      var regpid = elem2[index].value;
+			if(checked) {
+
+        console.log(sep);
+        console.log(regpid);
+				//arr_peid.push(peid);
+        
+      	/*var sep 			= '{SEP}'; */
+		    var url 			= 'sep='+sep+'&regpid='+regpid;
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_data_center_individual&'+url,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg);
+								return false;
+						}else{
+								alert(data.response_msg);
+								window.location.reload();
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+
+
+			}
+		}
+	
+
+		
+   });
+
+});
+	function send_claim(noka,sep,rm,nama,lahir,gender){
+
+	document.getElementById(sep).style.display='';
+	document.getElementById(sep).value='.';
+	var dots = window.setInterval( function() {
+				var wait = document.getElementById(sep);
+							if ( wait.innerHTML.length > 5 ){
+								wait.innerHTML = "";
+								document.getElementById(sep).style.display='none';
+							}else{
+								wait.innerHTML += ".";
+							}
+						}, 300
+				);
+				
+									
+		 $.ajax({
+				url : '?mod=webservice&cmd=send_new_claim_and_reg&nomor_kartu='+noka+'&nomor_sep='+sep+'&nomor_rm='+rm+'&nama_pasien='+nama+'&tgl_lahir='+lahir+'&gender='+gender,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+								return false;
+						}else{
+								alert(data.response_msg);
+							}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+	}
+
+
+
+	function fill_claim(noka,sep,rm,nama,lahir,gender){
+
+	document.getElementById(sep).style.display='';
+	document.getElementById(sep).value='.';
+	var dots = window.setInterval( function() {
+				var wait = document.getElementById(sep);
+							if ( wait.innerHTML.length > 5 ){
+								wait.innerHTML = "";
+								document.getElementById(sep).style.display='none';
+							}else{
+								wait.innerHTML += ".";
+							}
+						}, 300
+				);
+				
+									
+		 $.ajax({
+				url : '?mod=webservice&cmd=eclaim_fill_update&nomor_kartu='+noka+'&nomor_sep='+sep+'&nomor_rm='+rm+'&nama_pasien='+nama+'&tgl_lahir='+lahir+'&gender='+gender,
+				type: 'GET',
+				crossDomain: true,
+				dataType: 'json',
+				success:function(data) {
+						
+						if (data.response_code != 200){
+								alert('Response Code : \n [ '+data.response_code+' :: '+data.response_msg+' ]');
+								return false;
+						}
+						
+					},
+				error: function() {alert('gagal'); }
+			});
+
+
+	}
+
+	function pull_claim () {
+		var tgl1 = document.getElementById('tgl1').value;
+		var tgl2 = document.getElementById('tgl2').value;
+		var tipe = document.getElementById('tipe').value;
+
+		popFullScreen2('index.php?mod=webservice&cmd=eclaim_pull_data&tgl1='+tgl1+'&tgl2='+tgl2+'&tipe='+tipe);
+		return false;
+	}
+
+	function get_claim (sep) {
+		popFullScreen2('index.php?mod=webservice&cmd=eclaim_get_per_claim&nomor_sep='+sep);
+		return false;
+	}
+
+  function delete_claim (sep,regpid) {
+    popFullScreen2('index.php?mod=webservice&cmd=eclaim_delete_claim&nomor_sep='+sep+'&regpid='+regpid);
+    return false;
+  }
+
+function xlsprn(tipe){
+                var sub_url = '';
+                
+                sub_url += '&tgl1='+$("#tgl1").val();
+                sub_url += '&tgl2='+$("#tgl2").val();
+                sub_url += '&tipe='+$("#tipe").val();
+                sub_url += '&oldrm='+$("#oldrm").val();
+                sub_url += '&rm='+$("#rm").val();
+		sub_url += '&sep='+$("#sep").val();
+		sub_url += '&statusf='+$("#statusf").val();
+
+               // if(tipe == 'excel'){
+                location.replace('?mod=webservice&cmd=eclaim_list_patient&xls=t'+sub_url);
+               // }else{
+               //         popFullScreen('?mod=webservice_jkn_v2&cmd=monitoring_pengiriman&print=t'+sub_url);
+               // }
+        }
+
+
+</script> -->
+
+<script language="javascript">
+    function send_claim(noka, sep, rm, nama, lahir, gender) {
+
+        document.getElementById(sep).style.display = '';
+        document.getElementById(sep).value = '.';
+        var dots = window.setInterval(function () {
+            var wait = document.getElementById(sep);
+            if (wait.innerHTML.length > 5) {
+                wait.innerHTML = "";
+                document.getElementById(sep).style.display = 'none';
+            } else {
+                wait.innerHTML += ".";
+            }
+        }, 300
+        );
+
+
+        $.ajax({
+            url: '?mod=idrg&cmd=send_new_claim_and_reg&nomor_kartu=' + noka + '&nomor_sep=' + sep + '&nomor_rm=' + rm + '&nama_pasien=' + nama + '&tgl_lahir=' + lahir + '&gender=' + gender,
+            type: 'GET',
+            crossDomain: true,
+            dataType: 'json',
+            success: function (data) {
+
+                if (data.response_code != 200) {
+                    alert('Response Code : \n [ ' + data.response_code + ' :: ' + data.response_msg + ' ]');
+                    return false;
+                } else {
+                    alert(data.response_msg);
+                }
+
+            },
+            error: function () { alert('gagal'); }
+        });
+    }
+</script>
+
+<div class="general-container">
+    <form id="form" name="frm" class="forms" style="width:80%; margin:auto" action="?mod=idrg&cmd=idrg_list_patient"
+        method="post">
+        <header>E-Klaim Data Pasien</header>
+        <input type="hidden" name="xls" />
+        <div class="form-bg padding-10">
+            <fieldset>
+                <div>
+                    <label class="float-fix">Periode</label>
+                    <input id="tgl1" class="tanggal float txt-center" name="tgl1" type="text" value="{tgl1}" readonly>
+                    <span class="float append fas fa-calendar-alt"
+                        onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                    <span class="fl txt-bold">&nbsp; &nbsp; - &nbsp; &nbsp;</span>
+                    <input id="tgl2" class="tanggal float txt-center" name="tgl2" type="text" value="{tgl2}" readonly>
+                    <span class="float append fas fa-calendar-alt"
+                        onclick="return showCalendar('tgl2', 'dd-mm-y')"></span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">No Sep</label>
+                    <input type="text" name="sep" value="{SEP}" id="sep" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">No RM</label>
+                    <input type="text" name="rm" value="{VRM}" id="rm" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Tipe Registrasi</label>
+                    <select name="tipe" id="tipe">
+                        <option value=""></option>
+                        <option value="t" {CHTRI}>Rawat Inap</option>
+                        <option value="f" {CHTRJ}>Rawat Jalan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Old RM</label>
+                    <input type="text" name="oldrm" value="{VOLDRM}" id="oldrm" />
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Status</label>
+                    {STATUSF}
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <input class="btn btn-primary" type="submit" name="submit" value="Lihat Data" onClick="" />
+            <input class="btn btn-default" type="button" name="bexcel" id="bexcel" value="{{Save To Excel}}"
+                onClick="xlsprn('xls');" />
+        </footer>
+    </form>
+
+    <table id="tbl-data" width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama Pasien</th>
+                <th>No Kartu BPJS</th>
+                <th>No SEP</th>
+                <th>Tarif Rs</th>
+                <th>Tarif Alt Kelas 1</th>
+                <th>Tarif Alt Kelas 2</th>
+                <th>Tarif Alt Kelas 3</th>
+                <th>Tipe Selisih</th>
+                <th>Selisih Tarif</th>
+                <th>Status</th>
+                <th>Data Center Status</th>
+                <th style="width:10%">Fungsi</th>
+                <th>
+                    Send to Data Center
+                    <br> <input type='checkbox' id='chk_send_to_data_center' name='chk_send_to_data_center' />
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- BEGIN DYNAMIC BLOCK: row -->
+            <tr>
+                <td>{VNO}</td>
+                <td><strong>{RMVIEW} <br>{VPASIEN}</strong> &nbsp;[{VSEX}]
+                    <br><strong>{VTIPE} [ {VNOREG} ]</strong><br>{VTGL}
+                </td>
+                <td>{VNOKA}<br />{KELASKARTU}</td>
+                <td>{VSEP}</td>
+                <td align="right">{TARIFRS}</td>
+                <td align="right">{TAK1}</td>
+                <td align="right">{TAK2}</td>
+                <td align="right">{TAK3}</td>
+                <td>{TS}</td>
+                <td align="right">{ST}</td>
+                <td>{STATUS}</td>
+                <td>{DCSTATUS}</td>
+                <td>
+
+                    <img src="bpjs/send.png"
+                        onclick="send_claim('{NOKA}','{SEP}','{RM}','{NAMA}','{TGLLAHIR}','{GENDER}');"
+                        title="Klaim Baru" alt="Klaim Baru" height="17px" style="cursor:pointer" />
+                    <img src="bpjs/fill_sep.png"
+                        onclick="popFullScreen2('index.php?mod=idrg_nh&cmd=detail_idrg&regpid={REGPID}');return false;"
+                        title="IDRG" alt="IDRG" height="17px" style="cursor:pointer;" />
+
+                    <div id="{SEP}" style="font-size:2em; font-weight:bold; color:#039"></div>
+                </td>
+
+                <td align="center">
+                    {VCHK_SEND_DC}
+                    {VHIDD_REGPID}
+                </td>
+
+            </tr>
+            <!-- END DYNAMIC BLOCK: row -->
+        </tbody>
+    </table>
+</div>
