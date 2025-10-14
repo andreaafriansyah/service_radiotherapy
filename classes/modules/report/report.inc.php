@@ -38857,7 +38857,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				pa.tgl_pakai, 
 				--DATE_PART('day', pa.tgl_stop - pa.tgl_start) + 1 AS waktu_pemakaian,
 				(CASE WHEN a.is_discharged IS FALSE THEN 'Open' ELSE 'Closed' END) AS status_rawat,
-				k.class_name AS kelas, j.room_location AS kamar,
+				v.class_name AS kelas, v.room_location AS kamar,
 				eq.longname AS tindakan,
 				 tp.total_pemakaian as total_pakai,
 			TO_DATE('$end', 'DD-MM-YYYY') - TO_DATE('$start', 'DD-MM-YYYY') + 1 AS periode
@@ -38868,9 +38868,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			LEFT JOIN patient_alat pa ON a.regpid = pa.regpid
 			LEFT JOIN patient_icd g ON a.regpid = g.regpid
 			LEFT JOIN icd10 h ON g.icdid = h.icdid
-			LEFT JOIN hotel_bed i ON a.current_bed_nr = i.hbid
-			LEFT JOIN hotel_room j ON i.hrid = j.hrid
-			LEFT JOIN hotel_class k ON j.hcid = k.hcid
+			LEFT JOIN vhotel_allbed v ON a.current_bed_nr = v.hbid
 			LEFT JOIN equipment eq ON pa.eqid = eq.eqid
 			CROSS JOIN total_pakai tp
 			WHERE pa.tgl_pakai IS NOT NULL
