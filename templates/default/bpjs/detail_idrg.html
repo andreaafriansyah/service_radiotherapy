@@ -198,7 +198,7 @@
 
         var ptt = document.getElementById('ptt').checked;
 
-        if (parseInt({ tarif_rs_noformat }) < tarif_rs_nya && ptt != true) {
+        if (parseInt({tarif_rs_noformat}) < tarif_rs_nya && ptt != true) {
             alert('Total Melebihi Total Billing!');
             return false;
         }
@@ -246,7 +246,7 @@
 
         var ptt = document.getElementById('ptt').checked;
 
-        if (parseInt({ tarif_rs_noformat }) != tarif_rs_gabungan && ptt != true) {
+        if (parseInt({tarif_rs_noformat}) != tarif_rs_gabungan && ptt != true) {
             alert('Total Tarif Tidak Sama Dengan Billing!!');
             return false;
         }
@@ -863,7 +863,7 @@
                 }
             } else {
                 console.log("ambil data dari table patient_icd9");
-                $.post('?mod=idrg&cmd=patient_icd9', { regpid: { REGPID } }, function (response) {
+                $.post('?mod=idrg&cmd=patient_icd9', { regpid: {REGPID} }, function (response) {
                     var datas = JSON.parse(response);
                     for (const data of datas) {
                         add_prosedur(data['str'], data['code']);
@@ -1804,32 +1804,35 @@
         } else {
             var kode_bersih = kode_diagnosa_inacbg;
         }
-        $.post('?mod=idrg&cmd=set_diagnosa_inacbg',
-            { diagnosa: kode_bersih, sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+       
+	  $.post('?mod=idrg&cmd=set_diagnosa_inacbg',
+  {diagnosa:kode_bersih,sep:'{SEP}',regpid:'{REGPID}'}, function(data){
 
-                if (data != '') var hasil = $.evalJSON(data);
-                else return;
+    if(data != '') var hasil = $.evalJSON(data);
+    else return;
 
-                if (hasil.metadata.code == 400) {
-                    alert(hasil.metadata.message);
-                    return;
-                }
-            })
+    if (hasil.metadata.code == 400){
+      alert(hasil.metadata.message);
+      return;
+    }
+  })
 
-        if (kode_prosedur_inacbg != '') {
-            // set prosedur inacbg
-            $.post('?mod=idrg&cmd=set_prosedur_inacbg',
-                { prosedur: kode_prosedur_inacbg, sep: '{SEP}', regpid: '{REGPID}' }, function (data) {
+  if(kode_prosedur_inacbg != ''){
+    // set prosedur inacbg
+    $.post('?mod=idrg&cmd=set_prosedur_inacbg',
+    {prosedur: kode_prosedur_inacbg,sep:'{SEP}',regpid:'{REGPID}'}, function(data){
 
-                    if (data != '') var hasil = $.evalJSON(data);
-                    else return;
+      if(data != '') var hasil = $.evalJSON(data);
+      else return;
 
-                    if (hasil.metadata.code == 400) {
-                        alert(hasil.metadata.message);
-                        return;
-                    }
-                })
-        }
+      if (hasil.metadata.code == 400){
+        alert(hasil.metadata.message);
+        return;
+      }
+    })
+  }
+
+
         $(document).one('ajaxStop', function () {
             // grouping inacbg
             $.post('?mod=idrg&cmd=inacbg_grouping_1',
