@@ -7840,20 +7840,26 @@ class radiologi extends modules
 						-- ,(select i.ifirm_name from insurance_firm i where i.ifirm_id=b.ifirm_id) as penjamin
 						 , (CASE 
 						 			WHEN b.ifirm_id IS NULL THEN 'UMUM' 
-									 ELSE	(select i.ifirm_name from insurance_firm i where i.ifirm_id=b.ifirm_id)
+									 ELSE i.ifirm_name
 						 		END) as penjamin
 						--,(select i.ifirm_name from insurance_firm i where i.ifirm_id=g.ifirm_id) as penjamin
 						, (g.amount+g.potongan) AS tagihan, a.status
 						 ,b.is_inpatient, get_room_name(b.current_bed_nr) room_ranap
-				FROM 	radiologi_order_mst a, regpatient b
-				LEFT JOIN vhotel_allbed h ON (b.current_bed_nr = h.hbid), person c,radiologi_setup d,radiologi_order e
-				LEFT JOIN bill_patient_row g ON (e.roid = g.bill_id AND g.bphid = 5), radiologi_group f
-				WHERE 	a.regpid=b.regpid AND b.pid=c.pid 
+				FROM radiologi_order_mst a
+				JOIN regpatient b ON a.regpid = b.regpid
+			    LEFT JOIN vhotel_allbed h ON b.current_bed_nr = h.hbid
+			    JOIN person c ON b.pid = c.pid
+			    JOIN radiologi_order e ON a.romid = e.romid
+			    JOIN radiologi_setup d ON e.rsid = d.rsid
+			    JOIN radiologi_group f ON d.rgrid = f.rgrid
+			    LEFT JOIN bill_patient_row g ON e.roid = g.bill_id AND g.bphid = 5
+			    LEFT JOIN insurance_firm i ON b.ifirm_id = i.ifirm_id
+				WHERE  
 						-- AND date(a.tgl_order)>=date('$y-$m-$d') AND date(a.tgl_order)<=date('$y2-$m2-$d2')
 						--AND to_char(a.tgl_order,'YYYY-MM-DD HH24:MI')::timestamp BETWEEN '$y-$m-$d $var_date[0]:$var_date[1]'::timestamp AND '$y2-$m2-$d2 $var_date2[0]:$var_date2[1]'::timestamp
 						--AND to_char(a.tgl_order,'YYYY-MM-DD HH24:MI')::timestamp BETWEEN '$y-$m-$d $jam'::timestamp AND '$y2-$m2-$d2 $jam2'::timestamp
-						AND DATE(a.tgl_order) BETWEEN '$y-$m-$d' AND '$y2-$m2-$d2'
-						AND a.romid=e.romid AND e.rsid=d.rsid AND d.rgrid=f.rgrid AND a.is_valid='t'";
+						DATE(a.tgl_order) BETWEEN '$y-$m-$d' AND '$y2-$m2-$d2'
+						AND a.is_valid='t'";
 		$sql .= ($bhn!='')?" AND d.is_kontras='".$kontras[$bhn]."'" : '';
 		$sql .= ($rgrid!='') ? " AND d.rgrid=".$rgrid : '';
 		$sql .= ($rsid!='') ? " AND e.rsid=".$rsid : '';
