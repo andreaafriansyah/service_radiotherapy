@@ -2779,7 +2779,7 @@ function sub_patient_icd9($base){
       } 
     }
 
-    die($ok);
+    die($response);
   }
 
   function sub_set_prosedur($base){
@@ -2842,7 +2842,7 @@ function sub_patient_icd9($base){
       } 
     }
 
-    die($ok);
+    die($response);
   }
 
   function sub_idrg_grouping($base){
