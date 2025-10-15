@@ -3448,14 +3448,23 @@ where htl.regpid=$regpid)
   }
 
 	function sub_proses_dataIcd10($base){
+		if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 		$pid = $this->get_var('pid');
 		$regpid = $this->get_var('regpid');
+		$code = $this->get_var('code');
+		$is_del = $this->get_var('is_del','f');
 		
 		//proses delete
 		$paid=$this->get_var('paid');
-		if($paid != '') {
-			$sql = "DELETE FROM patient_icd_eklaim WHERE paid=$paid";
-			$rs=$base->dbQuery($sql);
+		if($paid != '' || $is_del == 't') {
+			if($paid != ''){
+				$sql = "DELETE FROM patient_icd_eklaim WHERE paid=$paid";
+				$rs=$base->dbQuery($sql);
+			}else{
+				$icdid = $base->dbGetOne("SELECT icdid from icd10 where kode='{$code}' limit 1");
+				$sql = "DELETE FROM patient_icd_eklaim WHERE regpid=".$regpid." AND icdid = ".$icdid;
+				$rs=$base->dbQuery($sql);
+			}
 		
 			$rs_icd10     = $base->dbQuery("SELECT a.paid,b.icdid,b.kode,b.nama,a.is_utama from patient_icd_eklaim a inner join icd10 b ON (a.icdid=b.icdid) where regpid=".$regpid." order by urut asc,is_utama desc");
 			
@@ -3467,46 +3476,52 @@ where htl.regpid=$regpid)
 				$rs_icd10->moveNext();
 			}
 			$icdsend      .= '-';
-      $icdsend      = str_replace('--','',$icdsend);
+      		$icdsend      = str_replace('--','',$icdsend);
 			
 			die($icdsend);
 		}
 		
 		//proses insert
 		$icdid = $this->get_var('icdid');
+		if($icdid == '' && $code != '')  {
+			$icdid = $base->dbGetOne("SELECT icdid from icd10 where kode='{$code}' limit 1");
+		}
 		if($icdid != '')  {
-			$status = $this->get_var('status');
-			$is_utama = ($this->get_var('is_utama') == 'true') ? 'f' : 't';
-			$is_bedah = $this->get_var('is_bedah','f');
-			$kasus_baru = ($this->get_var('kasus') == 't') ? 1 : 2;
-			$create_id = $this->S['userdata']->pid;
-			
-			$sqp = "SELECT DATE_PART('year', AGE(date_birth)) as umur
-									, DATE_PART('month', AGE(date_birth)) as umur_bln
-									, DATE_PART('day', AGE(date_birth)) as umur_hari 
-							FROM person WHERE pid=$pid";
-			$rp = $base->dbQuery($sqp);
-			$umur = ($rp->fields['umur']) ? $rp->fields['umur'] : 0;
-			$umur_bln = ($rp->fields['umur_bln']) ? $rp->fields['umur_bln'] : date('m');
-			$umur_hari = ($rp->fields['umur_hari']) ? $rp->fields['umur_hari'] : date('d');
-			$is_dead = $this->get_var('is_dead','f');
-			
-			if($is_utama=='t'){
-				$d=1;
-			}else{
-				$d = $base->dbGetOne("SELECT MAX(urut) FROM patient_icd_eklaim where regpid=$regpid")+1;
+			$cek = $base->dbGetOne("SELECT count(*) FROM patient_icd_eklaim WHERE regpid=".$regpid." AND icdid = ".$icdid);
+			if($cek < 1) {
+				$status = $this->get_var('status');
+				$is_utama = ($this->get_var('is_utama') == 'true') ? 'f' : 't';
+				$is_bedah = $this->get_var('is_bedah','f');
+				$kasus_baru = ($this->get_var('kasus') == 't') ? 1 : 2;
+				$create_id = $this->S['userdata']->pid;
 				
-				if($d==1){
-					$d=2;
+				$sqp = "SELECT DATE_PART('year', AGE(date_birth)) as umur
+										, DATE_PART('month', AGE(date_birth)) as umur_bln
+										, DATE_PART('day', AGE(date_birth)) as umur_hari 
+								FROM person WHERE pid=$pid";
+				$rp = $base->dbQuery($sqp);
+				$umur = ($rp->fields['umur']) ? $rp->fields['umur'] : 0;
+				$umur_bln = ($rp->fields['umur_bln']) ? $rp->fields['umur_bln'] : date('m');
+				$umur_hari = ($rp->fields['umur_hari']) ? $rp->fields['umur_hari'] : date('d');
+				$is_dead = $this->get_var('is_dead','f');
+				
+				if($is_utama=='t'){
+					$d=1;
+				}else{
+					$d = $base->dbGetOne("SELECT MAX(urut) FROM patient_icd_eklaim where regpid=$regpid")+1;
+					
+					if($d==1){
+						$d=2;
+					}
 				}
+				
+				$sql = "INSERT INTO patient_icd_eklaim (regpid,icdid,status,is_utama,is_bedah,modify_id,create_id, kasus, umur, umur_bln, umur_hari,is_dead,urut) VALUES($regpid,$icdid,'$status','$is_utama','$is_bedah',$create_id,$create_id, $kasus_baru, $umur, $umur_bln, $umur_hari,'$is_dead','$d')";
+				
+				$this->myprint_r($sql);
+				$rs=$base->dbQuery($sql);
+				
+				die('OK');
 			}
-			
-			$sql = "INSERT INTO patient_icd_eklaim (regpid,icdid,status,is_utama,is_bedah,modify_id,create_id, kasus, umur, umur_bln, umur_hari,is_dead,urut) VALUES($regpid,$icdid,'$status','$is_utama','$is_bedah',$create_id,$create_id, $kasus_baru, $umur, $umur_bln, $umur_hari,'$is_dead','$d')";
-			
-			$this->myprint_r($sql);
-			$rs=$base->dbQuery($sql);
-			
-			die('OK');
 		}
 	}
 
