@@ -1555,7 +1555,10 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 /*    $sql = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
 	where is_valid ='t' and allow_post='t' and coatid=5";*/
     $sql = "SELECT a.coacode||'-'||a.coaname as coaconame, a.coaid FROM gl_coa a ,fixed_asset_category b
-      where is_valid ='t' and allow_post='t' and coatid=5 and a.coaid = b.coaid_depreciation";
+      where is_valid ='t' and allow_post='t' and coatid=5 and a.coaid = b.coaid_depreciation
+	UNION ALL
+	SELECT a.coacode||'-'||a.coaname as coaconame, a.coaid FROM gl_coa a
+	WHERE coatid = 5 AND coaid IN (6130)";
     $rs = $base->dbquery($sql);
     $coaid_depreciation = $rs->getMenu2('coaid_depreciation',$coaid_depreciation,false,false,0,"class='box'");
     
