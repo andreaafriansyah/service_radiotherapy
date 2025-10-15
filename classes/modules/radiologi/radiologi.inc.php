@@ -8708,7 +8708,7 @@ class radiologi extends modules
 										INNER JOIN radiologi_order b ON a.romid = b.romid
 										INNER JOIN bill_patient_row c ON c.bill_id = a.romid
 										INNER JOIN bill_patient d ON c.bpid = d.bpid
-										INNER JOIN bill_patient_payment e ON e.bpid = d.bpid
+										LEFT JOIN bill_patient_payment e ON e.bpid = d.bpid
 										WHERE a.romid =" . $romid);
 			if($konfirm_bill == 0){
 				die('4');
