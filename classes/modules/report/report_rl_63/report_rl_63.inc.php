@@ -3526,21 +3526,133 @@ class Report_rl_63 extends Modules
   }
 
   function sub_rl_rekap_kegiatan_kb($base){
+    // $base->db->debug=true;
+    $xls = $this->get_var('xls','','txt');
+    if($xls){
+      header('content-type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment; filename=Rekapitulasi_Kegiatan_Pelayanan_Keluarga_Berencana.xls');
+      $tpl = $base->_get_tpl('rl_rekap_kegiatan_kb_xls.html');
+    }else{
       $tpl = $base->_get_tpl('rl_rekap_kegiatan_kb.html');
-      $ynow = $this->get_var('ryear',date('Y'));
-      $ryear = '<select name="ryear" id="ryear" width="100%;">';
+    }
 
-      for ($i=2015; $i <= 2025 ; $i++) {
-      $ryear .= '<option value="'.$i.'"> '.$i.' </option>';
-      }
+    $year = $this->get_var('year', date('Y'), 'int');
 
-      $ryear .= "</select>";
+    $dp = new dateparse;
 
-      $tpl->assign(array(
-      'VTAHUN' => $ynow,
-      'VCB_YEAR' => $ryear,
-      ));
-      $this->tpl = $tpl;
+    $sql_where = '';
+    if ($year) {
+      $sql_where .= " AND EXTRACT(YEAR FROM aa.tgl_tindakan) = $year ";
+    }
+
+    $sql = "SELECT a.rdmid, a.data_name, a.data_order
+              , COUNT(CASE WHEN c.status = 'PP' THEN 1 END) AS pasca_persalinan
+              , COUNT(CASE WHEN c.status = 'PK' THEN 1 END) AS pasca_keguguran
+              , COUNT(CASE WHEN c.status = 'I' THEN 1 END) AS interval
+            FROM rl_data_mapping a
+            LEFT JOIN rl_mapping_assign b ON (a.rdmid = b.rdmid)
+            LEFT JOIN (
+              SELECT 
+                cc.ptlsid, dd.tdkname,
+                (
+                  SELECT CASE
+                    WHEN EXISTS (
+                      SELECT 1
+                      FROM patient_tindakan mm
+                      JOIN regpatient nn ON (nn.regpid = aa.regpid)
+                      JOIN poly_tdk_list_sub oo ON (oo.ptiid = mm.ptiid)
+                      JOIN poly_tdk_list pp ON (oo.ptiid = pp.ptiid)
+                      LEFT JOIN rl_mapping_assign qq ON (qq.base_id = oo.ptlsid)
+                      WHERE mm.regpid = (
+                        SELECT aaa.regpid
+                        FROM regpatient aaa
+                        WHERE aaa.pid = bb.pid AND aaa.reg_date < bb.reg_date
+                        ORDER BY aaa.reg_date DESC
+                        LIMIT 1
+                      ) AND qq.rtmid = 17 AND qq.rdmid = 476
+                      AND EXTRACT( DAY FROM nn.reg_date - (
+                        SELECT aaa.reg_date
+                        FROM regpatient aaa
+                        WHERE aaa.pid = bb.pid AND aaa.reg_date < bb.reg_date
+                        ORDER BY aaa.reg_date DESC
+                        LIMIT 1
+                      ) ) < 42
+                    ) THEN 'PP'
+                    WHEN EXISTS (
+                      SELECT 1
+                      FROM patient_tindakan mm
+                      JOIN regpatient nn ON (nn.regpid = aa.regpid)
+                      JOIN poly_tdk_list_sub oo ON (oo.ptiid = mm.ptiid)
+                      JOIN poly_tdk_list pp ON (oo.ptiid = pp.ptiid)
+                      LEFT JOIN rl_mapping_assign qq ON (qq.base_id = oo.ptlsid)
+                      WHERE mm.regpid = (
+                        SELECT aaa.regpid
+                        FROM regpatient aaa
+                        WHERE aaa.pid = bb.pid AND aaa.reg_date < bb.reg_date
+                        ORDER BY aaa.reg_date DESC
+                        LIMIT 1
+                      ) AND qq.rtmid = 17 AND qq.rdmid = 477
+                      AND EXTRACT( DAY FROM nn.reg_date - (
+                        SELECT aaa.reg_date
+                        FROM regpatient aaa
+                        WHERE aaa.pid = bb.pid AND aaa.reg_date < bb.reg_date
+                        ORDER BY aaa.reg_date DESC
+                        LIMIT 1
+                      ) ) < 14
+                    ) THEN 'PK'
+                    ELSE 'I'
+                  END
+                ) AS status
+              FROM patient_tindakan aa
+              JOIN regpatient bb ON (bb.regpid = aa.regpid)
+              JOIN poly_tdk_list_sub cc ON (cc.ptiid = aa.ptiid)
+              JOIN poly_tdk_list dd ON (cc.ptiid = dd.ptiid)
+              WHERE 1=1
+              $sql_where
+            ) AS c ON (b.base_id = c.ptlsid)
+            WHERE a.rtmid = 16
+            GROUP BY a.rdmid
+            ORDER BY a.data_order";
+
+    $datas = $base->dbQuery($sql);
+
+    $tpl->defineDynamicBlock('row');
+
+    $sub_total = 0;
+    $total_pasca_persalinan = 0;
+    $total_pasca_keguguran = 0;
+    $total_interval = 0;
+    $total_all = 0;
+    while($data = $datas->fetchRow()){
+      $sub_total = intval($data['pasca_persalinan']) + intval($data['pasca_keguguran']) + intval($data['interval']);
+      $total_pasca_persalinan += intval($data['pasca_persalinan']);
+      $total_pasca_keguguran += intval($data['pasca_keguguran']);
+      $total_interval += intval($data['interval']);
+      $total_all += $sub_total;
+
+      $tpl->assignDynamic('row', [
+        'VNO' => $data['data_order'],
+        'VNAME' => $data['data_name'],
+        'VPASCA_PERSALINAN' => $data['pasca_persalinan'],
+        'VPASCA_KEGUGURAN' => $data['pasca_keguguran'],
+        'VINTERVAL' => $data['interval'],
+        'VSUB_TOTAL' => $sub_total,
+      ]);
+
+      $tpl->parseConcatDynamic('row');
+    }
+    
+
+    $tpl->assign(array(
+      'YEAR' => $year,
+      'CB_YEAR' => $dp->get_combo_option_year($year, date('Y')-10, date('Y')),
+      'VTOTAL_PASCA_PERSALINAN' => $total_pasca_persalinan,
+      'VTOTAL_PASCA_KEGUGURAN' => $total_pasca_keguguran,
+      'VTOTAL_INTERVAL' => $total_interval,
+      'VTOTAL_ALL' => $total_all,
+      'SID' => MYSID,
+    ));
+    $this->tpl = $tpl;
   }
 
   function sub_rekap_rawat_inap($base)
