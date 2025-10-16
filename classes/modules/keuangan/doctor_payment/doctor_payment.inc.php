@@ -888,7 +888,7 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE
-                      WHEN  COUNT(q.regpid) > 1 AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100 
+                      WHEN  COUNT(q.regpid) > 1 AND mybill.bill = 0 THEN 100 
                       WHEN MAX(mybill.bill + mybill.ar) != 0 AND MAX(mybill.tot_bill) != 0 THEN 
                            100 * (MAX(mybill.bill + mybill.ar) / MAX(mybill.tot_bill))
                       ELSE 0
@@ -926,7 +926,7 @@ var $errormsg = "";
 					GROUP BY x.bpid, xa.bpid, x.is_final, x.is_closed
 				) mybill on (a.bpid=mybill.bpid)";
       $newhaving = "HAVING (CASE 
-                      WHEN  COUNT(q.regpid) > 1 AND mybill.bill = 0 AND MAX(CASE WHEN a.is_paket IS TRUE THEN 1 ELSE 0 END) = 1 THEN 100 
+                      WHEN  COUNT(q.regpid) > 1 AND mybill.bill = 0 THEN 100 
                       WHEN MIN(mybill.bill + mybill.ar) != 0 AND MIN(mybill.tot_bill) != 0 THEN
                            100 * (MIN(mybill.bill + mybill.ar) / MIN(mybill.tot_bill)) 
                       ELSE 0 
@@ -1025,7 +1025,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
               JOIN bill_patient h ON a.bpid = h.bpid
               LEFT JOIN vhotel_allbed l ON c.current_bed_nr = l.hbid
               LEFT JOIN insurance_firm m ON c.ifirm_id = m.ifirm_id
-	      LEFT JOIN paket_pasien q ON q.ppid = a.bill_id AND a.bphid = 31 
+	      LEFT JOIN paket_pasien qa ON qa.regpid = a.regpid
+              LEFT JOIN paket_pasien q ON qa.ppkid = q.ppkid 
 	   WHERE a.bpid IS NOT NULL AND a.doctor_id IS NOT NULL
               --AND (CASE WHEN c.ifirm_id IN ($ifirm_jaspel_bpjs) THEN TRUE ELSE a.cost_dr <> 0 END)
 							AND (a.cost_dr - COALESCE(a.selisih_dr,0) + COALESCE(a.selisih_dr_plus,0)) <> 0
