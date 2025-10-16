@@ -949,3 +949,33 @@ INSERT INTO public.rl_data_mapping (rdmid,parent_id,data_name,data_order,rtmid)
 	VALUES (464,459,'Balita (0-59 bulan) TBC mendapatkan OAT',5,14);
 INSERT INTO public.rl_data_mapping (rdmid,parent_id,data_name,data_order,rtmid)
 	VALUES (465,459,'Pemberian Komunikasi, Informasi dan Edukasi (KIE)',6,14);
+
+-- Auto-generated SQL script #202509121032
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (466,'Formularium Nasional',1,15);
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (467,'Non Formularium Nasional',2,15);
+
+-- Auto-generated SQL script #202510130957
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (468,'Tubektomi/MOW/Sterilisasi wanita',1,16);
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (469,'Vasektomi/MOP/Sterilisasi pria',2,16);
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (470,'Implan',3,16);
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (471,'Alat Kontrasepsi Dalam Rahim (AKDR) / Intra Uterine Device (IUD)',4,16);
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (472,'Suntik',5,16);
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (473,'Pil',6,16);
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (474,'Kondom',7,16);
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (475,'MAL (Metode Amenore Laktasi)',8,16);
+
+-- Auto-generated SQL script #202510130958
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (476,'Bersalin',1,17);
+INSERT INTO public.rl_data_mapping (rdmid,data_name,data_order,rtmid)
+	VALUES (477,'Keguguran',2,17);
