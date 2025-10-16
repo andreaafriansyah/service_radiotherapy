@@ -1118,14 +1118,15 @@ class view_bill extends kasir
         exit;
     }
 
-    $sql = "SELECT (SELECT ee.fgid FROM insurance_firm ee, regpatient ff WHERE ff.ifirm_id = ee.ifirm_id AND ff.regpid=a.regpid) AS fgid,bprid, regpid, bphid, bill_id, hcid, amount, numcount, discount, real_amount, potongan, cost_dr,cost_jp,cost_other
+    $sql = "SELECT b.pid, b.ifirm_id, c.fgid,bprid, regpid, bphid, bill_id, hcid, amount, numcount, discount, real_amount, potongan, cost_dr,cost_jp,cost_other
       ,sales_rs,cost_dr_orig,cost_jp_orig,cost_other_orig,sales_rs_orig,amount_other,amount_tax,skb_amount, jml_masuk_paket, harga_masuk_paket,discount_wajib_bayar,sales_bahp,sales_bahp_orig,kso, kso_orig 
       ,a.from_regpid
-      FROM bill_patient_row a WHERE regpid=$regpid AND bprid IN ($bprids)"; 
+      FROM bill_patient_row a WHERE regpid=$regpid AND bprid IN ($bprids)
+      JOIN regpatient b ON a.regpid = b.regpid
+      LEFT JOIN insurance_firm c ON b.ifirm_id = c.ifirm_id"; 
     $rsu = $base->dbquery($sql);
-    $rs_px = $base->dbQuery("SELECT pid, ifirm_id FROM regpatient WHERE regpid=$regpid");
-    $pid = $rs_px->fields['pid'];
-    $vfirmID = $rs_px->fields['ifirm_id'];
+    $pid = $rsu->fields['pid'];
+    $vfirmID = $rsu->fields['ifirm_id']; 
     //print_r($rs->fields);
     //TODO://backup ??
     $myid = rand(1000000,9999999);
