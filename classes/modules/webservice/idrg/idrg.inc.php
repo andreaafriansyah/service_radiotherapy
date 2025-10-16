@@ -143,21 +143,21 @@ class idrg extends webservice
     $this->tpl =& $tpl;
   }/*}}}*/
 
-    function _mc_encrypt($base,$data) { 
-      $data2 = serialize($data);
-      $data2 = base64_encode($data2);
-      $key  = $base->dbGetOne("select data from configs_rs where confname='eclaim_encrypt'");
-      $key2 = serialize($key);
-      $key2 = base64_encode($key2);
+   function _mc_encrypt($base,$data) {
+         $data2 = serialize($data);
+         $data2 = base64_encode($data2);
+         $key  = $base->dbGetOne("select data from configs_rs where confname='eclaim_encrypt'");
+         $key2 = serialize($key);
+         $key2 = base64_encode($key2);
 
-      exec("/usr/bin/php5 ".KCFG_BASEDIR."classes/modules/webservice/mc_encrypt.php encrypt $data2 $key2 ",$reff);
+         exec("/usr/bin/php5.6 ".KCFG_BASEDIR."classes/modules/webservice/mc_encrypt.php encrypt $data2 $key2 ",$reff);
 
-      $enc = '';
-      foreach ($reff as $k => $v) {
-        $enc .= $v;
-      }
-    
-      return $enc;
+         $enc = ''; 
+         foreach ($reff as $k => $v) {
+                $enc .= $v;
+         }
+
+         return $enc;
     }
 
     // Decryption
@@ -167,27 +167,27 @@ class idrg extends webservice
       $eclaim_encrypt = $base->dbGetOne("select data from configs_rs where confname='eclaim_encrypt'");
       $strkey2        = serialize($eclaim_encrypt);
       $strkey2        = base64_encode($strkey2);
-
-      exec("/usr/bin/php5 ".KCFG_BASEDIR."classes/modules/webservice/mc_encrypt.php decrypt $str2 $strkey2 ",$reff);
+      //echo "/usr/bin/php5.6 ".KCFG_BASEDIR."classes/modules/webservice/mc_encrypt.php decrypt $str2 $strkey2";
+      exec("/usr/bin/php5.6 ".KCFG_BASEDIR."classes/modules/webservice/mc_encrypt.php decrypt $str2 $strkey2 ",$reff);
 
       $response = '';
       foreach($reff as $x => $response) {
         $response = $response;
       }
-    
-      return $enc;
+
+      return $response;
     }
     
     function _eclaim_send_services($url, $post){
       $ch = curl_init($url);
-      curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");  
+      curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
       curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
       curl_setopt($ch, CURLOPT_POSTFIELDS,$post);
-      curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1); 
-      curl_setopt($ch, CURLOPT_HTTPHEADER, array(                                                                          
-        'Content-Type: application/text',                                                                                
-        'Content-Length: ' . strlen($post))                                                                       
-      );  
+      curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
+      curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+        'Content-Type: application/text',
+        'Content-Length: ' . strlen($post))
+      );
       $result = curl_exec($ch);
 
       curl_close($ch);  // Seems like good practice
@@ -198,17 +198,17 @@ class idrg extends webservice
 
       return $result;
     }
+ 
 
     function sub_send_new_claim_and_reg($base){
-      $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-      $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+      $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+      $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
       $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-      $url            = $url_idrg;
+      $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
       $noka           = $this->get_var('nomor_kartu');
       $no_sep         = $this->get_var('nomor_sep');
       $no_rm          = $this->get_var('nomor_rm');
-      $no_rm          = str_pad($no_rm,8,"0", STR_PAD_LEFT); 
       $nama_pasien    = $this->get_var('nama_pasien');
       $tgl_lahir      = $this->get_var('tgl_lahir');
       $gender         = $this->get_var('gender');
@@ -229,18 +229,21 @@ class idrg extends webservice
 
       $json_request         = json_encode($request);
 
-      // if($this->S['userdata']->pid == 1){ 
-      //     $this->myprint_r($json_request);    
-      //     $this->myprint_r($request);
-      //     die();
-      // }
+      /* if($this->S['userdata']->pid == 1){ 
+           $this->myprint_r($json_request);    
+           $this->myprint_r($is_eclaim_prod0117R0761025V000565);
+           die();
+      }*/
 
-      if($encript_data_eclaim == 't'){
+      if($is_eclaim_prod == 't'){
         $encrypted            = $this->_mc_encrypt($base,$json_request);
         $ok                   = $this->_eclaim_send_services($url,$encrypted);
-        $response             = $this->_mc_decrypt($base,$ok);
-        $response_log         = json_decode($response, true);
-      } else if ($encript_data_eclaim == 'f'){
+	
+	$response             = $this->_mc_decrypt($base,$ok);
+	
+	$response_log         = json_decode($response, true);
+
+      } else if ($is_eclaim_prod == 'f'){
         $ok                   = $this->_eclaim_send_services($url,$json_request);
         $response_log         = json_decode($ok, true);
       }
@@ -274,10 +277,10 @@ class idrg extends webservice
 
       //if($this->S['userdata']->pid == 1)$base->db->debug =true;
 
-      $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-      $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+      $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+      $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
       $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-      $url            = $url_idrg;
+      $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
       $regpid                 = $this->get_var('regpid');
       $rsregis = $base->dbquery("select to_char(reg_date,'YYYY-mm-dd HH24:MI:00') as tgl_masuk,to_char(discharge_date,'YYYY-mm-dd HH24:MI:00') as tgl_keluar,pid from regpatient where regpid=".$regpid);
       $no_sep                 = $this->get_var('sep');
@@ -301,7 +304,7 @@ class idrg extends webservice
   $kantong_darah    = $this->get_var('kantong_darah');
   //E: update_5.8.3b#1
   //B: update_5.8.3b#1new
-  /*$appearance_1 = $this->get_var('appearance_1');
+  $appearance_1 = $this->get_var('appearance_1');
   $pulse_1 = $this->get_var('pulse_1');
   $grimace_1 = $this->get_var('grimace_1');
   $activity_1 = $this->get_var('activity_1');
@@ -310,90 +313,8 @@ class idrg extends webservice
   $pulse_2 = $this->get_var('pulse_2');
   $grimace_2 = $this->get_var('grimace_2');
   $activity_2 = $this->get_var('activity_2');
-  $respiration_2 = $this->get_var('respiration_2');*/
+  $respiration_2 = $this->get_var('respiration_2');
   //E: update_5.8.3b#1new
-
-  // S:update_data_clinis_from_eclaim
-      //B: update_5.8.3b#1
-      $dializer_single_use    = $this->get_var('dializer_single_use');
-      $deliveries         = $this->get_var('deliveries');
-      $persalinan         = array(
-          "usia_kehamilan"=> $this->get_var("usia_kehamilan"),
-          "gravida"=> $this->get_var("gravida"),
-          "partus"=> $this->get_var("partus"),
-          "abortus"=> $this->get_var("abortus"),
-          "onset_kontraksi"=> $this->get_var("onset_kontraksi"),
-          "delivery"=>null, # update: 27122023: spesimen shk
-      );
-
-      // $rsicd10 = $base->dbQuery("SELECT a.code FROM diagnosa_procedure_inagrouper a WHERE a.regpid = $regpid AND a.is_diagnosa = 't'");
-      // $is_persalinan = true;
-      // while(!$rsicd10->EOF){
-      //     switch (substr($rsicd10->fields['code'],0,3)) {
-      //       case 'O80': $is_persalinan = true;break;
-      //   case 'O81': $is_persalinan = true;break;
-      //   case 'O82': $is_persalinan = true;break;
-      //   case 'O83': $is_persalinan = true;break;
-      //   case 'O84': $is_persalinan = true;break;
-      //   case 'Z37': $is_persalinan = true;break;
-      //     }
-      //         $rsicd10->moveNext();
-      // }
-
-      # update: 27122023: spesimen shk
-      //if($is_persalinan == true){
-        $persalinan["delivery"] = $deliveries;
-      //}
-
-      $appear_1 = $this->get_var('appear_1');
-      $pulse_1 = $this->get_var('pulse_1');
-      $grimace_1 = $this->get_var('grimace_1');
-      $activity_1 = $this->get_var('activity_1');
-      $resp_1 = $this->get_var('resp_1');
-      $appear_5 = $this->get_var('appear_5');
-      $pulse_5 = $this->get_var('pulse_5');
-      $grimace_5 = $this->get_var('grimace_5');
-      $activity_5 = $this->get_var('activity_5');
-      $resp_5 = $this->get_var('resp_5');
-
-      $apgar_menit1 = array(
-          'appearance'=>@floatval($appear_1),
-          'pulse'=>@floatval($pulse_1),
-              'grimace'=>@floatval($grimace_1),
-              'activity'=>@floatval($activity_1),
-              'respiration'=>@floatval($resp_1),
-      );
-
-      $apgar_menit5 = array(
-              'appearance'=>@floatval($appear_5),
-              'pulse'=>@floatval($pulse_5),
-              'grimace'=>@floatval($grimace_5),
-              'activity'=>@floatval($activity_5),
-              'respiration'=>@floatval($resp_5),
-      );
-      
-      $apgar = array(
-          'menit_1'=>$apgar_menit1,
-          'menit_5'=>$apgar_menit5,
-      );
-
-      $is_apgar = false;
-      $umur1 = $base->dbGetOne("SELECT substring(age(date_birth)::text,1,8) as umur FROM person WHERE pid = (SELECT pid FROM regpatient WHERE regpid = $regpid)");
-      $umurArr = explode(" ",$umur1);
-      // kalo pasien umurnya labih kecil dari 7 hari
-      if($umurArr[0] < 7 && ($umurArr[1] == 'day' || $umurArr[1] == 'days')){
-              $is_apgar = true;
-      }
-
-      if($this->S['userdata']->pid == 1){
-          //myprint_r($persalinan);
-          //myprint_r($apgar);
-          //myprint_r($deliveries);
-          // die('admin');
-      }
-      //E: update_5.8.3b#1
-
-      // E:update_data_clinis_from_eclaim
 
       $berat                  = $this->get_var('berat');
       $disstatus              = $this->get_var('disstatus');
@@ -424,7 +345,16 @@ class idrg extends webservice
   $ventilatordat= array("use_ind"=> $this->get_var('isventi',0),
       "start_dttm"=> date('Y-m-d',strtotime($this->get_var('tgl1'))).' '.$this->get_var('jam1'),
       "stop_dttm"=> date('Y-m-d',strtotime($this->get_var('tgl2'))).' '.$this->get_var('jam2'));
+
+      $is_ventilator = $this->get_var('isventi',0);
+      $tgl_intubasi = $this->get_var('tgl1');
+      $tgl_ekstubasi = $this->get_var('tgl2');
+      $jam_intubasi = $this->get_var('jam1');
+      $jam_ekstubasi = $this->get_var('jam2');
   //E: update_5.8.3b#1venti
+	 $start_dttm               = ($tgl_intubasi != '') ? date('Y-m-d', strtotime($tgl_intubasi))." ".$jam_intubasi : '';
+        $stop_dttm                = ($tgl_ekstubasi != '') ? date('Y-m-d', strtotime($tgl_ekstubasi))." ".$jam_ekstubasi : '';
+
 
         $tarif_rs_non_bedah             = $this->get_var('tarif_rs_non_bedah');
         $tarif_rs_bedah                 = $this->get_var('tarif_rs_bedah');
@@ -515,15 +445,9 @@ class idrg extends webservice
                         "akses_naat"                => '',
                         "isoman_ind"                => '',
                         "bayi_lahir_status_cd"      => '',
-                        "dializer_single_use"       => $dializer_single_use,//update_5.8.3b#1
+                        "dializer_single_use"       => $dializerp,//update_5.8.3b#1
                         "kantong_darah"             => $kantong_darah,//update_5.8.3b#1
                         "alteplase_ind"             => '',
-                        // S:update_data_clinis_from_eclaim
-                        //B: update_5.8.3b#1
-                        "apgar"                  => $apgar,
-                        "persalinan"            => $persalinan,
-                        //E: update_5.8.3b#1
-                        // E:update_data_clinis_from_eclaim
                         "tarif_poli_eks"            => $tarif_poly_eks,
                         "nama_dokter"               => $dpjp,
                         "kode_tarif"                => $kodetarif, // TODO: edit $kodetarif,
@@ -535,19 +459,22 @@ class idrg extends webservice
                         "upgrade_class_los"         => $los_naikkelas,
                         "upgrade_class_payor"       => $psb,//update_5.8.0b#1   
                         "ventilator_hour"           => $ventilator,
-                        "ventilator"    => $ventilatordat,//update_5.8.3b#1venti
-                        
+                        "ventilator"                =>  array(
+                        					'use_ind'    => ($is_ventilator) ? 1 : 0,
+                                                        	'start_dttm' => ($tgl_intubasi != '') ? $start_dttm : '',
+                                                        	'stop_dttm'  => ($tgl_ekstubasi != '') ? $stop_dttm : '',
+                        				),  
                     )
                 );
 
       $json_request         = json_encode($request);
 
-      if($encript_data_eclaim == 't'){
+      if($is_eclaim_prod == 't'){
         $encrypted            = $this->_mc_encrypt($base,$json_request);
         $ok                   = $this->_eclaim_send_services($url,$encrypted);
         $response             = $this->_mc_decrypt($base,$ok);
         $response_log         = json_decode($response, true);
-      } else if ($encript_data_eclaim == 'f'){
+      } else if ($is_eclaim_prod == 'f'){
         $ok                   = $this->_eclaim_send_services($url,$json_request);
         $response_log         = json_decode($ok, true);
       }
@@ -656,35 +583,16 @@ class idrg extends webservice
       $record['kantong_darah']    = $kantong_darah;
       //E: update_5.8.3b#1
       //B: update_5.8.3b#1new
-      // $record['appearance_1']=$appear_1;
-      // $record['pulse_1']=$pulse_1;
-      // $record['grimace_1']=$grimace_1;
-      // $record['activity_1']=$activity_1;
-      // $record['respiration_1']=$resp_1;
-      // $record['appearance_2']=$appear_5;
-      // $record['pulse_2']=$pulse_5;
-      // $record['grimace_2']=$grimace_5;
-      // $record['activity_2']=$activity_5;
-      // $record['respiration_2']=$resp_5;
-      //if($is_persalinan){
-        $record['usia_kehamilan']               = $persalinan['usia_kehamilan'];
-        $record['gravida']                  = $persalinan['gravida'];
-        $record['partus']                       = $persalinan['partus'];
-        $record['abortus']                      = $persalinan['abortus'];
-        $record['onset_kontraksi']          = $persalinan['onset_kontraksi'];
-        //}
-        if($is_apgar){ #apgar admin
-        $record['appear_1']         = $appear_1;
-        $record['pulse_1']                      = $pulse_1;
-        $record['grimace_1']                    = $grimace_1;
-        $record['activity_1']                   = $activity_1;
-        $record['resp_1']                       = $resp_1;
-        $record['appear_5']                     = $appear_5;
-                    $record['pulse_5']                      = $pulse_5;
-                    $record['grimace_5']                    = $grimace_5;
-                    $record['activity_5']                   = $activity_5;
-                    $record['resp_5']                       = $resp_5;
-        }
+      $record['appearance_1']=$appearance_1;
+      $record['pulse_1']=$pulse_1;
+      $record['grimace_1']=$grimace_1;
+      $record['activity_1']=$activity_1;
+      $record['respiration_1']=$respiration_1;
+      $record['appearance_2']=$appearance_2;
+      $record['pulse_2']=$pulse_2;
+      $record['grimace_2']=$grimace_2;
+      $record['activity_2']=$activity_2;
+      $record['respiration_2']=$respiration_2;
       //E: update_5.8.3b#1new
 //B: update_5.8.3b#1venti
       $record['is_ventilator']    = $this->get_var('isventi',0);
@@ -705,26 +613,8 @@ class idrg extends webservice
         }else{
           $sql        = $base->db->getInsertSQL($rs,$record);
         }
-
+        
         $ok = $base->dbQuery($sql);
-
-         #S: update_5.8.3b#1
-        if($ok && count($deliveries)> 0){// && $is_persalinan){
-          //if($this->S['userdata']->pid == 1){
-          $hcbgid = $base->dbGetOne("SELECT hcbgid FROM history_cbg WHERE regpid=$regpid");
-          if($hcbgid){
-              $base->dbQuery("DELETE FROM history_persalinan_delivery WHERE hcbgid = $hcbgid");
-              $rsdel = $base->dbQuery("SELECT * FROM history_persalinan_delivery WHERE 1=2");
-              foreach ($deliveries as $deliv){
-                  $deliv['hcbgid'] = $hcbgid;// update: 27122023: spesimen shk
-                if(trim($deliv['shk_spesimen_dttm']) == "") $deliv['shk_spesimen_dttm'] = null;
-                  $sql = $base->db->getInsertSQL($rsdel,$deliv);
-                  $ok = $base->dbQuery($sql);
-              }
-          }
-          //}
-        }
-        #E: update_5.8.3b#1
 
         if($base->db->debug==true)
         {
@@ -782,118 +672,8 @@ class idrg extends webservice
       die (json_encode($arr));
     }
 
-    //B: new_discharge_covid
-    function _mc_encrypt_berkas($base,$data) {
-    $key = $base->dbGetOne("select data from configs_rs where confname='eclaim_encrypt'");
-    $key = hex2bin($key);
-    /// check key length, must be 256 bit or 32 bytes
-    if (mb_strlen($key, "8bit") !== 32) {
-    throw new Exception("Needs a 256-bit key!");
-    }
-    /// create initialization vector
-    $iv_size = openssl_cipher_iv_length("aes-256-cbc");
-    $iv = openssl_random_pseudo_bytes($iv_size); // dengan catatan dibawah
-    /// encrypt
-    $encrypted = openssl_encrypt($data,
-    "aes-256-cbc",
-    $key,
-    OPENSSL_RAW_DATA,
-    $iv );
-    /// create signature, against padding oracle attacks
-    $signature = mb_substr(hash_hmac("sha256",
-    $encrypted,
-    $key,
-    true),0,10,"8bit");
-    /// combine all, encode, and format
-    $encrypted = chunk_split(base64_encode($signature.$iv.$encrypted));
-
-    return $encrypted;
-    }
-
-    function _mc_decrypt_berkas($base, $str){ 
-        /// make binary representation of $key 
-            $key = $base->dbGetOne("select data from configs_rs where confname='eclaim_encrypt'");
-        $key = hex2bin($key); 
-                /// check key length, must be 256 bit or 32 bytes 
-                if (mb_strlen($key, "8bit") !== 32) { 
-                        throw new Exception("Needs a 256-bit key!"); 
-        }
-                /// calculate iv size 
-                $iv_size = openssl_cipher_iv_length("aes-256-cbc"); 
-                /// breakdown parts 
-        $decoded = base64_decode($str); 
-        $signature = mb_substr($decoded,0,10,"8bit"); 
-                $iv = mb_substr($decoded,10,$iv_size,"8bit"); 
-                $encrypted = mb_substr($decoded,$iv_size+10,NULL,"8bit"); 
-                /// check signature, against padding oracle attack 
-        $calc_signature = mb_substr(hash_hmac("sha256",$encrypted,$key,true),0,10,"8bit");
-        
-                if(!($this->inacbg_compare($signature,$calc_signature))) 
-                { 
-                        return "SIGNATURE_NOT_MATCH"; /// signature doesn't match 
-        } 
-         
-
-        $decrypted = openssl_decrypt($encrypted,"aes-256-cbc",$key,OPENSSL_RAW_DATA,$iv); 
-                return $decrypted;
-    }
-    function inacbg_compare($a, $b) { /// compare individually to prevent timing attacks
-                /// compare length
-                if (strlen($a) !== strlen($b)) return false;
-                /// compare individual
-                $result = 0;
-                for($i = 0; $i < strlen($a); $i ++) { $result |= ord($a[$i]) ^ ord($b[$i]); }
-                return $result == 0;
-        }
-        
-    function sub_eclaim_print_new($base,$regpid_prn=''){
-        if($regpid_prn == ''){
-        die('<script type="text/javascript">alert("Registrasi tidak ditemukan !!");window.close();</script>');
-    }
-    
-    $rs = $base->dbQuery("SELECT a.no_claim_covid, COALESCE(d.sep,a.no_sep) as sep
-                FROM regpatient a
-                LEFT JOIN verifikasi_bpjs d ON (a.regpid = d.regpid)
-                WHERE a.regpid = ".$regpid_prn);
-
-    //echo $rs->fields['sep'];
-
-    if($rs->fields['no_claim_covid'] != '') $sep = $rs->fields['no_claim_covid'];
-    else $sep = $rs->fields['sep'];
-
-    $request = array (
-                "metadata" => array (
-                        "method" => "claim_print"
-                ),
-                "data"  => array (
-                        "nomor_sep" => $sep,
-                )
-        );
-    
-    $url                  = $base->dbGetOne("select data from configs_rs where confname='link_eclaim_idrg'");
-    $json_request = json_encode($request);
-    $ok                   = $this->_eclaim_send_services($url,$json_request);
-    $response_log         = json_decode($ok, true);
-    $codestatus       = $response_log['metadata']['code'];
-    $message      = $response_log['metadata']['message'];
-    if($codestatus == '200'){
-        header("Content-type:application/pdf");
-        echo base64_decode($response_log['data']);
-    }else{
-        die('<script type="text/javascript">alert("Gagal ambil data cetak_claim dari E-Klaim, harap hubungi administrator !! \nRespon BPJS : ['.$codestatus.'] : '.$message.'");window.close();</script>');
-    }
-    }
-    //E: new_discharge_covid
-
     function sub_eclaim_print($base){
       // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-
-      //B: new_discharge_covid
-    $ext = $this->get_var('ext','f');
-    if($ext != 't'){
-        return $this->sub_eclaim_print_new($base,$this->get_var('regpid',$regpid_prn));
-    }
-    //E: new_discharge_covid
       
       $tpl        = $base->_get_tpl("bpjs/eclaim_print.html");
       $regpid     = $this->get_var('regpid');
@@ -1104,10 +884,10 @@ class idrg extends webservice
                 else die (json_encode($arr));
         }
 
-        $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-        $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+        $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+        $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
         $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-        $url            = $url_idrg;
+        $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
         $request = array(
                    "metadata"=>array(
@@ -1124,12 +904,12 @@ class idrg extends webservice
         //$ok                   = $this->_eclaim_send_services($url,$json_request);
         //$response             = $this->_mc_decrypt($base,$ok);
 
-        if($encript_data_eclaim == 't'){
+        if($is_eclaim_prod == 't'){
           $encrypted            = $this->_mc_encrypt($base,$json_request);
           $ok                   = $this->_eclaim_send_services($url,$encrypted);
           $response             = $this->_mc_decrypt($base,$ok);
           $response_log         = json_decode($response, true);
-        } else if ($encript_data_eclaim == 'f'){
+        } else if ($is_eclaim_prod == 'f'){
           $ok                   = $this->_eclaim_send_services($url,$json_request);
           $response_log         = json_decode($ok, true);
         }
@@ -1429,7 +1209,7 @@ function sub_idrg_list_patient($base){
       $this->tpl =& $tpl;
     }
 
-function sub_detail_idrg($base){
+   function sub_detail_idrg($base){
       // if($this->S['userdata']->pid == 1)$base->db->debug =true;
       
       //kalo session login'a habis
@@ -3111,8 +2891,10 @@ darah as tarif_rs_pelayanan_darah*/
         'DOKTER'                    => $rs->fields['nama_dokter'],
         'GENDER'                    => $rs->fields['gender'],
         'TGLLAHIR'                  => $rs->fields['tanggal_lahir'],    
-	'REGDATE'                   => date('d-m-Y',strtotime($rs->fields['tanggal_masuk'])) . " " . date('H:i:s',strtotime($rs->fields['tanggal_masuk1'])),//$rs->fields['tanggal_masuk'],        
-        'DISDATE'                   => date('d-m-Y',strtotime($rs->fields['tanggal_keluar'])). " " . date('H:i:s',strtotime($rs->fields['tanggal_keluar1'])),//$rs->fields['tanggal_keluar'],    
+	'REGDATE'                   => date('d-m-Y H:i:s',strtotime($rs->fields['tanggal_masuk'])),//$rs->fields['tanggal_masuk'],        
+  
+        'DISDATE'                   => date('d-m-Y H:i:s',strtotime($rs->fields['tanggal_keluar'])),//$rs->fields['tanggal_keluar'],    
+  
         'SENDREGDATE'               => $rs->fields['send_reg'],    
         'SENDDISDATE'               => $rs->fields['send_dis'],    
         'PENJAMIN'                  => $rs->fields['ifirm_name'],    
@@ -3281,7 +3063,8 @@ darah as tarif_rs_pelayanan_darah*/
       ));
       $this->tpl =& $tpl;
     
-    }
+    } 
+
 
 function sub_patient_icd10($base){
 	//if ($this->S['userdata']->pid == 1) $base->db->debug = true;	
@@ -3365,12 +3148,6 @@ function sub_patient_icd9($base){
           OR replace(lower(code), '.', '') LIKE lower('%".$key."%')
           OR lower(code) LIKE lower('%".$key."%')
           )
-          ORDER BY
-            CASE 
-              WHEN code ~ '^[0-9]+(\.[0-9]+)*$'  -- hanya angka & titik
-              THEN string_to_array(code, '.')::int[]
-            END,
-            code
           ";
 		
 		$rs  = $base->dbQuery($sql);
@@ -3401,12 +3178,6 @@ function sub_patient_icd9($base){
           OR replace(lower(code), '.', '') LIKE lower('%".$key."%')
           OR lower(code) LIKE lower('%".$key."%')
           )
-          ORDER BY
-            CASE 
-              WHEN code ~ '^[0-9]+(\.[0-9]+)*$'  -- hanya angka & titik
-              THEN string_to_array(code, '.')::int[]
-            END,
-            code
           ";
 		
 		$rs  = $base->dbQuery($sql);
@@ -3430,12 +3201,6 @@ function sub_patient_icd9($base){
                 OR replace(lower(kode), '.', '') LIKE lower('%".$key."%')
                 OR lower(kode) LIKE lower('%".$key."%')
               )
-              ORDER BY
-            CASE 
-              WHEN kode ~ '^[0-9]+(\.[0-9]+)*$'  -- hanya angka & titik
-              THEN string_to_array(kode, '.')::int[]
-            END,
-            kode
           ";
 		
 		$rs  = $base->dbQuery($sql);
@@ -3460,12 +3225,6 @@ function sub_patient_icd9($base){
                 OR replace(lower(kode), '.', '') LIKE lower('%".$key."%')
                 OR lower(kode) LIKE lower('%".$key."%')
               )
-              ORDER BY
-              CASE 
-                WHEN kode ~ '^[0-9]+(\.[0-9]+)*$'  -- hanya angka & titik
-                THEN string_to_array(kode, '.')::int[]
-              END,
-              kode
           ";
 		
 		$rs  = $base->dbQuery($sql);
@@ -3477,9 +3236,9 @@ function sub_patient_icd9($base){
         'str'       => $rs->fields['str'],
         'kode'      => $rs->fields['kode'],
         'nama'      => $rs->fields['nama'],
-        'validcode' => ($rs->fields['validcode'] == 't') ? 't' : 'f',
-        'accpdx'    => ($rs->fields['accpdx'] == 't') ? 't' : 'f',
-        'asterisk'  => ($rs->fields['asterisk'] == 't') ? 't' : 'f'
+        'validcode' => $rs->fields['validcode'],
+        'accpdx'    => $rs->fields['accpdx'],
+        'asterisk'  => $rs->fields['asterisk']
       );
 			$rs->moveNext();
 		}
@@ -3488,10 +3247,10 @@ function sub_patient_icd9($base){
 	}
 
   function sub_get_diagnosa($base){
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $sep = $this->get_var('sep');
 
@@ -3506,22 +3265,22 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       die($response);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       die($ok);
     }
   }
 
   function sub_get_prosedur($base){
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $sep = $this->get_var('sep');
 
@@ -3536,12 +3295,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       die($response);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       die($ok);
     }
@@ -3552,10 +3311,10 @@ function sub_patient_icd9($base){
     $sep      = $this->get_var('sep');
     $regpid   = $this->get_var('regpid');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -3569,12 +3328,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -3615,10 +3374,10 @@ function sub_patient_icd9($base){
     $sep      = $this->get_var('sep');
     $regpid   = $this->get_var('regpid');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -3632,12 +3391,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -3679,10 +3438,10 @@ function sub_patient_icd9($base){
     $no_sep   = $this->get_var('no_sep');
     $pid_user = $this->S['userdata']->pid;
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $jenis_rawat = $base->dbGetOne("SELECT (CASE WHEN current_dept_nr = 5 THEN 'Rawat Inap' ELSE 'Rawat Jalan' END ) AS jenis_rawat FROM regpatient WHERE regpid = $regpid
 ");
@@ -3700,12 +3459,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -3780,10 +3539,10 @@ function sub_patient_icd9($base){
     $pid_user = $this->S['userdata']->pid;
     $no_sep   = $this->get_var('no_sep');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;    
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;    
 
     $request = array(
       "metadata"  => array(
@@ -3796,12 +3555,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -3856,10 +3615,10 @@ function sub_patient_icd9($base){
     $regpid = $this->get_var('regpid');
     $no_sep = $this->get_var('no_sep');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg; 
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev; 
 
     $request = array(
       "metadata"  => array(
@@ -3872,12 +3631,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -3935,10 +3694,10 @@ function sub_patient_icd9($base){
   function sub_import_idrg_to_inacbg($base){
     $sep   = $this->get_var('sep');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;    
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;    
 
     $request = array(
       "metadata"  => array(
@@ -3951,12 +3710,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }    
@@ -3978,10 +3737,10 @@ function sub_patient_icd9($base){
 
   function sub_get_diagnosa_inacbg($base){
     $sep = $this->get_var('sep');
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -3994,12 +3753,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       die($response);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       die($ok);
     }
@@ -4008,10 +3767,10 @@ function sub_patient_icd9($base){
   function sub_get_prosedur_inacbg($base){
     $sep = $this->get_var('sep');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -4024,12 +3783,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       die($response);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       die($ok);
     }
@@ -4040,10 +3799,10 @@ function sub_patient_icd9($base){
     $sep      = $this->get_var('sep');
     $regpid   = $this->get_var('regpid');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -4057,12 +3816,13 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
+    
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -4103,10 +3863,10 @@ function sub_patient_icd9($base){
     $sep      = $this->get_var('sep');
     $regpid   = $this->get_var('regpid');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -4120,12 +3880,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -4167,10 +3927,10 @@ function sub_patient_icd9($base){
     $no_sep = $this->get_var('no_sep');
     $eccid  = ($this->S['userdata']->pid != '') ? $base->dbGetOne("select eccid from eclaim_coder where status='t' AND pid=".$this->S['userdata']->pid) : NULL ;
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata" => array(
@@ -4185,12 +3945,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -4336,10 +4096,10 @@ function sub_patient_icd9($base){
     $si           = $this->get_var('si');
     $sd           = $this->get_var('sd');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
 
     $request = array(
@@ -4356,12 +4116,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -4484,10 +4244,10 @@ function sub_patient_icd9($base){
     $pid_user = $this->S['userdata']->pid;
     $no_sep   = $this->get_var('no_sep');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -4500,12 +4260,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -4557,10 +4317,10 @@ function sub_patient_icd9($base){
     $pid_user = $this->S['userdata']->pid;
     $no_sep   = $this->get_var('no_sep');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -4573,12 +4333,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -4704,9 +4464,7 @@ function sub_patient_icd9($base){
       $cbg_code           = $rs->fields['cbg_code'];  
       $cbg_description    = $rs->fields['description'];
       $base_tariff        = $rs->fields['tarif_cbg'];
-
-      $pengurang_klaim = ($rs->fields['cara_keluar'] == '2' || $rs->fields['cara_keluar'] == '3') ? $rs->fields['covid_top_up_rawat'] : 0; // new_discharge_covid
-      $tariff             = $rs->fields['tarif_cbg'] + $rs->fields['tarif_sp'] + $rs->fields['tarif_sdrug'] + $rs->fields['tarif_prothesis'] + $rs->fields['tarif_sinv']  + $rs->fields['tarif_sdrug'] + $rs->fields['tarif_subacute'] + $rs->fields['tarif_cronic'] + $rs->fields['covid_terapi_konvalesen'] + $rs->fields['covid_top_up_jenazah'] - $pengurang_klaim; // new_discharge_covid | (tambah covid_);
+      $tariff             = $rs->fields['tarif_cbg'] + $rs->fields['tarif_sp'] + $rs->fields['tarif_sdrug'] + $rs->fields['tarif_prothesis'] + $rs->fields['tarif_sinv'];
       $kelas              = $rs->fields['kelas_kirim'];
       $inacbg_version     = $rs->fields['inacbg_version'];
 
@@ -4717,7 +4475,7 @@ function sub_patient_icd9($base){
 
       // buat select option dari data db
       if($s_procedure != ''){
-        $selectSP      = "<select name='special_SP' id='special_SP' onchange=\"inacbg_grouping_2()\">";
+        $selectSP      = "<select name='special_SP' id='special_SP' onchange=\"inacbg_grouping_2()\"><option>None</option>";
 
         $s_procedure_arr = explode(",", rtrim($s_procedure, ','));
 
@@ -4732,7 +4490,7 @@ function sub_patient_icd9($base){
       }
 
       if($s_prothesis != ''){
-        $selectSPROS      = "<select name='special_SPROS' id='special_SPROS' onchange=\"inacbg_grouping_2()\">";
+        $selectSPROS      = "<select name='special_SPROS' id='special_SPROS' onchange=\"inacbg_grouping_2()\"><option>None</option>";
 
         $s_prothesis_arr = explode(",", rtrim($s_prothesis, ','));
 
@@ -4747,7 +4505,7 @@ function sub_patient_icd9($base){
       }
 
       if($s_si != ''){
-        $selectSI      = "<select name='special_SI' id='special_SI' onchange=\"inacbg_grouping_2()\">";
+        $selectSI      = "<select name='special_SI' id='special_SI' onchange=\"inacbg_grouping_2()\"><option>None</option>";
 
         $s_si_arr = explode(",", rtrim($s_si, ','));
 
@@ -4762,7 +4520,7 @@ function sub_patient_icd9($base){
       }
 
       if($s_sd != ''){
-        $selectSD      = "<select name='special_SD' id='special_SD' onchange=\"inacbg_grouping_2()\">";
+        $selectSD      = "<select name='special_SD' id='special_SD' onchange=\"inacbg_grouping_2()\"><option>None</option>";
 
         $s_sd_arr = explode(",", rtrim($s_sd, ','));
 
@@ -4855,8 +4613,7 @@ function sub_patient_icd9($base){
         'tarif_prothesis'             => $rs->fields['tarif_prothesis'] != NULL ? $rs->fields['tarif_prothesis'] : 0,
         'special_cmg_inv'             => $rs->fields['special_cmg_inv'] != NULL ? $rs->fields['special_cmg_inv'] : '-',
         'special_cmg_inv_desc'        => $rs->fields['special_cmg_inv_desc'] != NULL ? $rs->fields['special_cmg_inv_desc'] : '-',
-	'tarif_sinv'                  => $rs->fields['tarif_sinv'] != NULL ? $rs->fields['tarif_sinv'] : 0,
-	'dializer_single_use'	=> $rs->fields['dializer_single_use']
+        'tarif_sinv'                  => $rs->fields['tarif_sinv'] != NULL ? $rs->fields['tarif_sinv'] : 0,
       );
     }
 
@@ -4868,10 +4625,10 @@ function sub_patient_icd9($base){
     $sep        = $this->get_var('sep');
     $regpid     = $this->get_var('regpid');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -4885,12 +4642,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -4943,10 +4700,10 @@ function sub_patient_icd9($base){
     $sep        = $this->get_var('sep');
     $regpid     = $this->get_var('regpid');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -4959,12 +4716,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -5013,10 +4770,10 @@ function sub_patient_icd9($base){
     $sep        = $this->get_var('sep');
     $regpid     = $this->get_var('regpid');
 
-    $encript_data_eclaim = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'encript_data_eclaim'");
-    $url_idrg        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_idrg'");
+    $is_eclaim_prod = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'is_eclaim_prod'");
+    $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
     $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
-    $url            = $url_idrg;
+    $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
 
     $request = array(
       "metadata"  => array(
@@ -5029,12 +4786,12 @@ function sub_patient_icd9($base){
 
     $json_request = json_encode($request);
 
-    if($encript_data_eclaim == 't'){
+    if($is_eclaim_prod == 't'){
       $encrypted            = $this->_mc_encrypt($base,$json_request);
       $ok                   = $this->_eclaim_send_services($url,$encrypted);
       $response             = $this->_mc_decrypt($base,$ok);
       $response_log         = json_decode($response, true);
-    } else if ($encript_data_eclaim == 'f'){
+    } else if ($is_eclaim_prod == 'f'){
       $ok                   = $this->_eclaim_send_services($url,$json_request);
       $response_log         = json_decode($ok, true);
     }
@@ -5086,62 +4843,6 @@ function sub_patient_icd9($base){
 
     die(json_encode($arr));
   }
-
-  function sub_set_data_diagpro($base) /**/
-    {
-    //if($this->S['userdata']->pid == 1) $base->db->debug = true;
-	    $regpid = $this->get_var('regpid');
-    $code = $this->get_var('code');
-    $desc = $this->get_var('desc');
-    $is_diagnosa = $this->get_var('is_diagnosa','t');
-    $act = $this->get_var('act');
-
-    $base->db->beginTrans();
-    $cek_final = $base->dbGetOne("SELECT finalisasi FROM history_cbg WHERE regpid = ".$regpid);
-    if($act == 'insert'){
-        $cek = $base->dbGetOne("SELECT dpid FROM diagnosa_procedure_inagrouper WHERE code = '".$code."' AND is_diagnosa = '".$is_diagnosa."' AND regpid = ".$regpid);
-        if($cek != ''){
-            $ret['msg'] = "Data ".$code." sudah ada !!";
-            $ok = false;
-        }elseif($cek_final == 't'){
-                        $ret['msg'] = "Gagal input data ! \nData Grouping Sudah di Finalisasi";
-                        $ok = false;
-	}else{
-
-	    $desc = str_replace("'", "`", $desc);
-            $dpid = $base->dbGetOne("SELECT nextval('diagnosa_procedure_inagrouper_dpid_seq')");
-            $ok = $base->dbQuery("INSERT INTO diagnosa_procedure_inagrouper (dpid, regpid, code, description, is_diagnosa, create_id, create_time)
-                VALUES({$dpid}, {$regpid}, '".$code."', '".$desc."', '".$is_diagnosa."', ".$this->S['userdata']->pid.", 'now()')");
-        }
-    }elseif($act == 'delete'){
-        if($cek_final == 't'){
-            $ret['msg'] = "Gagal Hapus data ! \nData Grouping Sudah di Finalisasi";
-            $ok = false;
-        }else{
-            $dpid = $this->get_var('dpid');
-            $ok = $base->dbQuery("DELETE FROM diagnosa_procedure_inagrouper WHERE code = '".$code."' AND is_diagnosa = '".$is_diagnosa."' AND regpid = ".$regpid);
-        }
-    }
-
-    if($base->db->debug == true){
-        $base->db->rollbackTrans();
-        $this->myprint_r($ret);
-        die('DEBUG');
-    }
-
-    if($ok){
-        $base->db->commitTrans();
-        $ret['code'] = '200';
-        $ret['dpid'] = $dpid;
-    }else{
-        $base->db->rollbackTrans();
-        $ret['code'] = '400';
-    }
-
-    die(json_encode($ret));
-
-    } /*}}}*/
-    //E: update_ina_grouper
 
 }
 // ?>
