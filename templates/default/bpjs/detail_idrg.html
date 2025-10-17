@@ -192,8 +192,7 @@ newData.forEach((x) => {
     var dat = $('#' + x + '_format').val();
     if(dat != undefined){
       dat = dat;
-    }else{
-      console.log(dat);
+    }else{ 
       dat = '';
     }
     var data = dat.replace(/\./g, '');  // Perubahan disimpan ke variabel data
@@ -239,7 +238,7 @@ tarif_rs_nya  = tarif_rs_non_bedah+
                 tarif_rs_obat_kronis+
                 tarif_rs_sewa_alat;
 //$(".for_view_tarif").val(tarif_rs_nya);
-console.log(tarif_rs_nya);
+
 document.getElementById('for_view_tarif').innerHTML=duit_format(tarif_rs_nya);
 document.getElementById('for_form_tarif').value=tarif_rs_nya;
 
@@ -364,7 +363,7 @@ if(parseInt({tarif_rs_noformat}) < tarif_rs_nya && ptt != true){
          dializerp = document.getElementById('sud').value;
     }
     
-    console.log(dializerp+'ada');
+    
     var onset_kontraksi = $('input[name="onset_kontraksi"]:checked').val() ? $('input[name="onset_kontraksi"]:checked').val() : '';
 
                 //E:update_5.8.3b#1
@@ -510,7 +509,7 @@ var url = url+'&cob_cd='+cob_cd+'&pct='+pct+'&ptt='+ptt;
 
       idx++;
     });
-    console.log(deliveries);
+    
   }
 
 		 $.ajax({
@@ -937,7 +936,7 @@ function cariData() {
     const dataArr = datas.data.expanded || []; 
 
     if (dataArr.length > 0 ){
-      console.log("ambil data diagnosis dari API");
+      
       for(const item of dataArr){
         // add_diagnosa(item['display'], item['code']);
 
@@ -950,7 +949,7 @@ function cariData() {
 
       
     } else {
-      console.log("ambil data dari table patient_icd");
+      
       $.post('?mod=idrg&cmd=patient_icd10', {regpid:'{REGPID}'}, function(response){
         const datas = JSON.parse(response);
 
@@ -967,15 +966,13 @@ function cariData() {
     const dataArr = datas.data.expanded || []; 
 
     if (dataArr.length > 0 ){
-      console.log("ambil data prosedur dari API");
-      for(let i = 0; i < dataArr.length; i++){
-      console.log(dataArr[i]['multiplicity']);
-
+      
+      for(let i = 0; i < dataArr.length; i++){ 
         add_prosedur(dataArr[i]['display'], dataArr[i]['code'], dataArr[i]['multiplicity']);
         change_qty_prosedur(i);
       }
     } else {
-      console.log("ambil data dari table patient_icd9");
+      
       $.post('?mod=idrg&cmd=patient_icd9', {regpid:{REGPID}}, function(response){
         var datas = JSON.parse(response);
         for(const data of datas){
@@ -986,9 +983,9 @@ function cariData() {
   })
 
   $.post('?mod=idrg&cmd=get_grouping_idrg', {regpid:'{REGPID}'},function(data){
-    console.log("get grouping data from db");
+    
     if (data == '[]'){
-      console.log("tidak ada data grouping idrg");
+      
       return;
     }
     
@@ -1077,7 +1074,7 @@ function cariData() {
     const dataArr = datas.data.expanded || []; 
 
     if (dataArr.length > 0 ){
-      console.log("ambil data diagnosis dari API");
+      
       for(const item of dataArr){
         im_warn = (item["metadata"]["code"] == "400")? item["metadata"]["message"] : '';
         add_diagnosa_inacbg(item['display'], item['code'], im_warn);
@@ -1092,7 +1089,7 @@ function cariData() {
     const dataArr = datas.data.expanded || []; 
 
     if (dataArr.length > 0 ){
-      console.log("ambil data prosedur dari API");
+      
       for(const item of dataArr){
         im_warn = (item["metadata"]["code"] == "400")? item["metadata"]["message"] : '';
         add_prosedur_inacbg(item['display'], item['code'], im_warn);
@@ -1101,21 +1098,31 @@ function cariData() {
   });
 
   $.post('?mod=idrg&cmd=get_grouping_inacbg', {regpid:'{REGPID}'},function(data){
-    console.log("get grouping inacbg data from db");
+    
     if (data == '[]'){
-      console.log("tidak ada data grouping inacbg");
+      
       return;
     }
-
+	
     const hasil = $.evalJSON(data);
+    var tarif_cbg = hasil['tariff'] * (hasil['percendial']/100)
+
+    if(hasil['dializer'] == 0){
+	var dial = 'Multiple Use (Reuse)'
+    }else{
+	var dial = 'Single Use'
+    }
 
     $('#inacbg_info').val(hasil['info']);
     $('#inacbg_header_table').val(hasil['header']);
     $('#inacbg_desc').val(hasil['cbg_description']);
     $('#inacbg_code').val(hasil['cbg_code']);
     $('#inacbg_base_tariff').val(duit_format(hasil['base_tariff']));
-    $('#inacbg_tariff').val(duit_format(hasil['tariff']));
-    $('[name="totalnum"]').val((hasil['tariff']));
+    $('#inacbg_tariff').val(duit_format(tarif_cbg));
+    $('#percendializer').val(hasil['percendial'] + '%');
+    $('#totpercendializer').val(duit_format(tarif_cbg))
+    $('#txtdializer').val(dial)
+    $('[name="totalnum"]').val(tarif_cbg);
     $('#inacbg_status').val(hasil['status']);
     $('#selectSP').html(hasil['selectSP']);
     $('#selectSPROS').html(hasil['selectSPROS']);
@@ -1130,9 +1137,7 @@ function cariData() {
     $('#key_icd10_inacbg').css('pointer-events', hasil['pointer_events']);
     $('#key_prosedur_inacbg').css('pointer-events', hasil['pointer_events']);
     $('#list_diag_inacbg').css('pointer-events', hasil['pointer_events']);
-    $('#list_prosedur_inacbg').css('pointer-events', hasil['pointer_events']);
-
-    
+    $('#list_prosedur_inacbg').css('pointer-events', hasil['pointer_events']); 
 
     if(hasil['is_final_idrg'] == 't'){
       $('#inacbg_header').show();
@@ -1477,7 +1482,7 @@ function toggleEditProsedurInacbg(idx){
 }
 
 function set_diagnosa(){
-  console.log("sent diagnose");
+  
   let values = '';
 
   // set request diagnosa sesuai dengan di postman collection
@@ -1491,15 +1496,15 @@ function set_diagnosa(){
 }
 
 function set_prosedur(){
-  console.log("sent procedure");
+  
  	let values = '';
   
 	$('[id^="code_prosedur["]').each(function() {
       const match = this.id.match(/^code_prosedur\[(\d+)\]$/);
-      console.log("test" + match);
+      
       if (!match) return;
 
-      console.log(match);
+      
 
       const idx = match[1]; 
       const qty_prosedur = $('#qty_prosedur_' + idx).val().split(' ')[0];
@@ -1753,7 +1758,7 @@ function import_idrg_to_inacbg(){
       const dataProsedur = hasil['prosedur'];
 
       if (dataDiagnosa.length > 0){
-        console.log("insert data diagnosa ke diagnosa incbg");
+        
         for(const item of dataDiagnosa){
           im_warn = (item["metadata"]["code"] == "400")? item["metadata"]["message"] : '';
           add_diagnosa_inacbg(item['display'], item['code'], im_warn);
@@ -1761,7 +1766,7 @@ function import_idrg_to_inacbg(){
       }
 
       if (dataProsedur.length > 0){
-        console.log("insert data prosedur ke prosedur inacbg");
+        
         for(const item of dataProsedur){
           im_warn = (item["metadata"]["code"] == "400")? item["metadata"]["message"] : '';
           add_prosedur_inacbg(item['display'], item['code'], im_warn);
@@ -2055,7 +2060,7 @@ function updateProcedureLabelsInacbg() {
 }
 
 function set_diagnosa_inacbg(){
-  console.log("sent diagnose inacbg");
+  
   let values = '';
 
   // set request diagnosa sesuai dengan di postman collection
@@ -2069,7 +2074,7 @@ function set_diagnosa_inacbg(){
 }
 
 function set_prosedur_inacbg(){
-  console.log("sent diagnose inacbg");
+  
   let values = '';
 
   // set request diagnosa sesuai dengan di postman collection
@@ -2132,7 +2137,7 @@ function inacbg_grouping_1(){
     })
   }
 
-		console.log(`Next: Execute ajaxstop`);
+		
   $(document).one('ajaxStop', function () {
     // grouping inacbg
     $.post('?mod=idrg&cmd=inacbg_grouping_1', 
@@ -2448,7 +2453,7 @@ function toggleDializer() {
 	}
 // S: update: 27122023: spesimen shk
 function changeSpesimen(el, idx){
-      console.log('spesimen_wrap_tidak_'+idx);
+      
       if(el.value == 'tidak'){
         document.getElementById('spesimen_wrap_tidak_'+idx).style.display = 'block';
         document.getElementById('spesimen_wrap_ya_'+idx).style.display = 'none';
@@ -2466,7 +2471,7 @@ function do_copy_to_icd() {
     // if(confirm('Akan Mengcopy Data ICD Casemix Ke Icd Pasien  ?')){
         $.post('?mod=patient_icd_noheader&cmd=copy_icd_casemix_to_10&from_eklaim=t', { regpid: '{REGPID}', pid: '{PID}',kode_prosedur_inacbg:kode_prosedur_inacbg },
             function (data) {
-                console.log(data);
+                
                 //window.location.reload(); //DEBUG
             }
         );
@@ -2474,11 +2479,11 @@ function do_copy_to_icd() {
 }
 
 function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
-        console.log('ada disini');
+        
         $.post('?mod=patient_icd_noheader&cmd=proses_dataIcd10', { pid: pid, regpid: regpid, icdid: icdid, is_utama: is_utama, kasus: is_baru, code: code, is_del:is_del },
             function (data) {
                 var hasil = data;
-                console.log(hasil);
+                
             }
         );
     }
@@ -2487,7 +2492,7 @@ function update_primary(pid, regpid, icdid, code) {
         $.post('?mod=patient_icd_noheader&cmd=proses_updateIcd10', { pid: pid, regpid: regpid, icdid: icdid, code: code },
             function (data) {
                 var hasil = data;
-                console.log(hasil);
+                
             }
         );
     }
@@ -2495,7 +2500,7 @@ function update_primary(pid, regpid, icdid, code) {
     function menghitung_waktu(){
         const startDate = document.getElementById('tgl1').value;
         const endDate = document.getElementById('tgl2').value;
-        console.log()
+        
         if (!startDate || !endDate) {
             alert('Harap pilih kedua tanggal.');
             return false;
@@ -2541,8 +2546,7 @@ function update_primary(pid, regpid, icdid, code) {
             const startDateTime = new Date(`${toISODate(startDate)}T${startTime}`);
             const endDateTime = new Date(`${toISODate(endDate)}T${endTime}`);
          
-            console.log(startDateTime+' : '+endDateTime);
-
+           
             // Periksa apakah waktu selesai lebih besar dari waktu mulai
             if (endDateTime < startDateTime) {
                 alert("Waktu selesai harus setelah waktu mulai.");
@@ -3431,7 +3435,7 @@ function update_primary(pid, regpid, icdid, code) {
 	  <tr>
             <td style="border-left: 0;">Penggunaan Dializer</td>
             <td style="border-right: 0;" class="text-dializer">
-		    -
+		    <input type="text" id="txtdializer" readonly style="border: none;">
 	    </td>
 	    <td style="border-right: 0; border-left: 0;">
 		    <input type="text" name="percendializer" id="percendializer" readonly>
@@ -3772,11 +3776,12 @@ hitung_tarif_rs();
 
 //B: update_5.8.3b#1
     function updatedializer(pilihcb,from){
-  if(pilihcb!=''){
+  	console.log('pilihcb ' + pilihcb)
+		    if(pilihcb!=''){
   if(pilihcb==0){
     document.getElementById('percendializer').value='85%';
     $('#totpercendializer').val(duit_format(parseInt(document.getElementById('totalnum').value)*0.85));
-    $('#inacbg_tariff').val( duit_format(parseInt(document.getElementById('totalnum').value) + (parseInt(document.getElementById('totalnum').value)*0.85)) );
+    $('#inacbg_tariff').val( duit_format((parseInt(document.getElementById('totalnum').value)*0.85)) );
     $('.text-dializer').html(`Multiple Use (reuse)`);
   }else if(pilihcb==1){
     document.getElementById('percendializer').value='100%';

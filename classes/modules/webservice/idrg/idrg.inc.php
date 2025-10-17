@@ -930,9 +930,11 @@ class idrg extends webservice
                           <tr><td>$spros_tarif</td></tr>
                           <tr><td>$si_tarif</td></tr>
                           <tr><td>$sd_tarif</td></tr>
-                        </table>";
+			</table>";
 
-      $total  = $rs->fields['tarif_cbg']+$rs->fields['tarif_sp']+$rs->fields['tarif_prothesis']+$rs->fields['tarif_sinv']+$rs->fields['tarif_sdrug']+$rs->fields['tarif_subacute']+$rs->fields['tarif_cronic'];
+      $percen_dial =  $rs->fields['percendializer'] != NULL ? (float) rtrim($rs->fields['percendializer'], '%') : 0; 
+
+      $total  = ($rs->fields['tarif_cbg']+$rs->fields['tarif_sp']+$rs->fields['tarif_prothesis']+$rs->fields['tarif_sinv']+$rs->fields['tarif_sdrug']+$rs->fields['tarif_subacute']+$rs->fields['tarif_cronic']) * ($percen_dial/100);
       $disp_p = '';
       if($from == 'mergepdf'){
         $disp_p = 'display: none;';
@@ -1019,8 +1021,11 @@ class idrg extends webservice
                     'TOTALTARIF'              => 'Rp. '.$this->format_money($base,$total),
                     'TARIFRS'                 => 'Rp. '.$this->format_money($base,$rs->fields['dijamin']),
                     'NAMA_PASIEN'             => $rs->fields['nama_pasien'],
-                                'VNONE'                         => ($is_merge == 't')? 'none' : '',
-                    'SPECIAL_CMG_CODE'        => $cmg_code,
+                    'VNONE'                         => ($is_merge == 't')? 'none' : '',
+		    'VDIAL'		      => $rs->fields['dializer_single_use'] == 0 ? 'Multiple Use (Reuse)' : 'Single Use',
+		    'VTOTDIAL'		      => 'Rp. '.$this->format_money($base,$rs->fields['totpercendializer']),
+		    'VPERDIAL'		      => $rs->fields['percendializer'],
+		    'SPECIAL_CMG_CODE'        => $cmg_code,
                     'SPECIAL_CMG_DESC'        => $cmg_desc,
                     'SPECIAL_CMG_TARIF'       => $cmg_tarif,
                     'SPECIAL_CMG'             => $special_cmg,
@@ -4747,6 +4752,8 @@ function sub_patient_icd9($base){
         } 
       }
 
+      $percen_dial =  $rs->fields['percendializer'] != NULL ? rtrim($rs->fields['percendializer'], '%') : 0; 
+
       $arr = array(
         "response_code"   => $codestatus,
         "response_msg"    => $message,
@@ -4782,6 +4789,8 @@ function sub_patient_icd9($base){
         'special_cmg_inv'             => $rs->fields['special_cmg_inv'] != NULL ? $rs->fields['special_cmg_inv'] : '-',
         'special_cmg_inv_desc'        => $rs->fields['special_cmg_inv_desc'] != NULL ? $rs->fields['special_cmg_inv_desc'] : '-',
         'tarif_sinv'                  => $rs->fields['tarif_sinv'] != NULL ? $rs->fields['tarif_sinv'] : 0,
+	'percendial'		      => (float) $percen_dial,
+	'dializer'		      => $rs->fields['dializer_single_use']	
       );
     }
 
