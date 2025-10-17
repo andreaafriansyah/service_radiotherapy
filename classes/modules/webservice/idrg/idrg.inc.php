@@ -281,7 +281,7 @@ class idrg extends webservice
       $url_dev        = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim_dev'");
       $url_prod       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
       $url            = $is_eclaim_prod == 't' ? $url_prod : $url_dev;
-      $regpid                 = $this->get_var('regpid');
+     $regpid                 = $this->get_var('regpid');
       $rsregis = $base->dbquery("select to_char(reg_date,'YYYY-mm-dd HH24:MI:00') as tgl_masuk,to_char(discharge_date,'YYYY-mm-dd HH24:MI:00') as tgl_keluar,pid from regpatient where regpid=".$regpid);
       $no_sep                 = $this->get_var('sep');
       $noka                   = $this->get_var('noka');
@@ -304,7 +304,7 @@ class idrg extends webservice
   $kantong_darah    = $this->get_var('kantong_darah');
   //E: update_5.8.3b#1
   //B: update_5.8.3b#1new
-  $appearance_1 = $this->get_var('appearance_1');
+  /*$appearance_1 = $this->get_var('appearance_1');
   $pulse_1 = $this->get_var('pulse_1');
   $grimace_1 = $this->get_var('grimace_1');
   $activity_1 = $this->get_var('activity_1');
@@ -313,8 +313,90 @@ class idrg extends webservice
   $pulse_2 = $this->get_var('pulse_2');
   $grimace_2 = $this->get_var('grimace_2');
   $activity_2 = $this->get_var('activity_2');
-  $respiration_2 = $this->get_var('respiration_2');
+  $respiration_2 = $this->get_var('respiration_2');*/
   //E: update_5.8.3b#1new
+
+  // S:update_data_clinis_from_eclaim
+      //B: update_5.8.3b#1
+      $dializer_single_use    = $this->get_var('dializer_single_use');
+      $deliveries         = $this->get_var('deliveries');
+      $persalinan         = array(
+          "usia_kehamilan"=> $this->get_var("usia_kehamilan"),
+          "gravida"=> $this->get_var("gravida"),
+          "partus"=> $this->get_var("partus"),
+          "abortus"=> $this->get_var("abortus"),
+          "onset_kontraksi"=> $this->get_var("onset_kontraksi"),
+          "delivery"=>null, # update: 27122023: spesimen shk
+      );
+
+      // $rsicd10 = $base->dbQuery("SELECT a.code FROM diagnosa_procedure_inagrouper a WHERE a.regpid = $regpid AND a.is_diagnosa = 't'");
+      // $is_persalinan = true;
+      // while(!$rsicd10->EOF){
+      //     switch (substr($rsicd10->fields['code'],0,3)) {
+      //       case 'O80': $is_persalinan = true;break;
+      //   case 'O81': $is_persalinan = true;break;
+      //   case 'O82': $is_persalinan = true;break;
+      //   case 'O83': $is_persalinan = true;break;
+      //   case 'O84': $is_persalinan = true;break;
+      //   case 'Z37': $is_persalinan = true;break;
+      //     }
+      //         $rsicd10->moveNext();
+      // }
+
+      # update: 27122023: spesimen shk
+      //if($is_persalinan == true){
+        $persalinan["delivery"] = $deliveries;
+      //}
+
+      $appear_1 = $this->get_var('appear_1');
+      $pulse_1 = $this->get_var('pulse_1');
+      $grimace_1 = $this->get_var('grimace_1');
+      $activity_1 = $this->get_var('activity_1');
+      $resp_1 = $this->get_var('resp_1');
+      $appear_5 = $this->get_var('appear_5');
+      $pulse_5 = $this->get_var('pulse_5');
+      $grimace_5 = $this->get_var('grimace_5');
+      $activity_5 = $this->get_var('activity_5');
+      $resp_5 = $this->get_var('resp_5');
+
+      $apgar_menit1 = array(
+          'appearance'=>@floatval($appear_1),
+          'pulse'=>@floatval($pulse_1),
+              'grimace'=>@floatval($grimace_1),
+              'activity'=>@floatval($activity_1),
+              'respiration'=>@floatval($resp_1),
+      );
+
+      $apgar_menit5 = array(
+              'appearance'=>@floatval($appear_5),
+              'pulse'=>@floatval($pulse_5),
+              'grimace'=>@floatval($grimace_5),
+              'activity'=>@floatval($activity_5),
+              'respiration'=>@floatval($resp_5),
+      );
+      
+      $apgar = array(
+          'menit_1'=>$apgar_menit1,
+          'menit_5'=>$apgar_menit5,
+      );
+
+      $is_apgar = false;
+      $umur1 = $base->dbGetOne("SELECT substring(age(date_birth)::text,1,8) as umur FROM person WHERE pid = (SELECT pid FROM regpatient WHERE regpid = $regpid)");
+      $umurArr = explode(" ",$umur1);
+      // kalo pasien umurnya labih kecil dari 7 hari
+      if($umurArr[0] < 7 && ($umurArr[1] == 'day' || $umurArr[1] == 'days')){
+              $is_apgar = true;
+      }
+
+      if($this->S['userdata']->pid == 1){
+          //myprint_r($persalinan);
+          //myprint_r($apgar);
+          //myprint_r($deliveries);
+          // die('admin');
+      }
+      //E: update_5.8.3b#1
+
+      // E:update_data_clinis_from_eclaim
 
       $berat                  = $this->get_var('berat');
       $disstatus              = $this->get_var('disstatus');
@@ -345,16 +427,7 @@ class idrg extends webservice
   $ventilatordat= array("use_ind"=> $this->get_var('isventi',0),
       "start_dttm"=> date('Y-m-d',strtotime($this->get_var('tgl1'))).' '.$this->get_var('jam1'),
       "stop_dttm"=> date('Y-m-d',strtotime($this->get_var('tgl2'))).' '.$this->get_var('jam2'));
-
-      $is_ventilator = $this->get_var('isventi',0);
-      $tgl_intubasi = $this->get_var('tgl1');
-      $tgl_ekstubasi = $this->get_var('tgl2');
-      $jam_intubasi = $this->get_var('jam1');
-      $jam_ekstubasi = $this->get_var('jam2');
   //E: update_5.8.3b#1venti
-	 $start_dttm               = ($tgl_intubasi != '') ? date('Y-m-d', strtotime($tgl_intubasi))." ".$jam_intubasi : '';
-        $stop_dttm                = ($tgl_ekstubasi != '') ? date('Y-m-d', strtotime($tgl_ekstubasi))." ".$jam_ekstubasi : '';
-
 
         $tarif_rs_non_bedah             = $this->get_var('tarif_rs_non_bedah');
         $tarif_rs_bedah                 = $this->get_var('tarif_rs_bedah');
@@ -445,9 +518,15 @@ class idrg extends webservice
                         "akses_naat"                => '',
                         "isoman_ind"                => '',
                         "bayi_lahir_status_cd"      => '',
-                        "dializer_single_use"       => $dializerp,//update_5.8.3b#1
+                        "dializer_single_use"       => $dializer_single_use,//update_5.8.3b#1
                         "kantong_darah"             => $kantong_darah,//update_5.8.3b#1
                         "alteplase_ind"             => '',
+                        // S:update_data_clinis_from_eclaim
+                        //B: update_5.8.3b#1
+                        "apgar"                  => $apgar,
+                        "persalinan"            => $persalinan,
+                        //E: update_5.8.3b#1
+                        // E:update_data_clinis_from_eclaim
                         "tarif_poli_eks"            => $tarif_poly_eks,
                         "nama_dokter"               => $dpjp,
                         "kode_tarif"                => $kodetarif, // TODO: edit $kodetarif,
@@ -459,11 +538,8 @@ class idrg extends webservice
                         "upgrade_class_los"         => $los_naikkelas,
                         "upgrade_class_payor"       => $psb,//update_5.8.0b#1   
                         "ventilator_hour"           => $ventilator,
-                        "ventilator"                =>  array(
-                        					'use_ind'    => ($is_ventilator) ? 1 : 0,
-                                                        	'start_dttm' => ($tgl_intubasi != '') ? $start_dttm : '',
-                                                        	'stop_dttm'  => ($tgl_ekstubasi != '') ? $stop_dttm : '',
-                        				),  
+                        "ventilator"    => $ventilatordat,//update_5.8.3b#1venti
+                        
                     )
                 );
 
@@ -583,16 +659,35 @@ class idrg extends webservice
       $record['kantong_darah']    = $kantong_darah;
       //E: update_5.8.3b#1
       //B: update_5.8.3b#1new
-      $record['appearance_1']=$appearance_1;
-      $record['pulse_1']=$pulse_1;
-      $record['grimace_1']=$grimace_1;
-      $record['activity_1']=$activity_1;
-      $record['respiration_1']=$respiration_1;
-      $record['appearance_2']=$appearance_2;
-      $record['pulse_2']=$pulse_2;
-      $record['grimace_2']=$grimace_2;
-      $record['activity_2']=$activity_2;
-      $record['respiration_2']=$respiration_2;
+      // $record['appearance_1']=$appear_1;
+      // $record['pulse_1']=$pulse_1;
+      // $record['grimace_1']=$grimace_1;
+      // $record['activity_1']=$activity_1;
+      // $record['respiration_1']=$resp_1;
+      // $record['appearance_2']=$appear_5;
+      // $record['pulse_2']=$pulse_5;
+      // $record['grimace_2']=$grimace_5;
+      // $record['activity_2']=$activity_5;
+      // $record['respiration_2']=$resp_5;
+      //if($is_persalinan){
+        $record['usia_kehamilan']               = $persalinan['usia_kehamilan'];
+        $record['gravida']                  = $persalinan['gravida'];
+        $record['partus']                       = $persalinan['partus'];
+        $record['abortus']                      = $persalinan['abortus'];
+        $record['onset_kontraksi']          = $persalinan['onset_kontraksi'];
+        //}
+        if($is_apgar){ #apgar admin
+        $record['appear_1']         = $appear_1;
+        $record['pulse_1']                      = $pulse_1;
+        $record['grimace_1']                    = $grimace_1;
+        $record['activity_1']                   = $activity_1;
+        $record['resp_1']                       = $resp_1;
+        $record['appear_5']                     = $appear_5;
+                    $record['pulse_5']                      = $pulse_5;
+                    $record['grimace_5']                    = $grimace_5;
+                    $record['activity_5']                   = $activity_5;
+                    $record['resp_5']                       = $resp_5;
+        }
       //E: update_5.8.3b#1new
 //B: update_5.8.3b#1venti
       $record['is_ventilator']    = $this->get_var('isventi',0);
@@ -613,8 +708,26 @@ class idrg extends webservice
         }else{
           $sql        = $base->db->getInsertSQL($rs,$record);
         }
-        
+
         $ok = $base->dbQuery($sql);
+
+         #S: update_5.8.3b#1
+        if($ok && count($deliveries)> 0){// && $is_persalinan){
+          //if($this->S['userdata']->pid == 1){
+          $hcbgid = $base->dbGetOne("SELECT hcbgid FROM history_cbg WHERE regpid=$regpid");
+          if($hcbgid){
+              $base->dbQuery("DELETE FROM history_persalinan_delivery WHERE hcbgid = $hcbgid");
+              $rsdel = $base->dbQuery("SELECT * FROM history_persalinan_delivery WHERE 1=2");
+              foreach ($deliveries as $deliv){
+                  $deliv['hcbgid'] = $hcbgid;// update: 27122023: spesimen shk
+                if(trim($deliv['shk_spesimen_dttm']) == "") $deliv['shk_spesimen_dttm'] = null;
+                  $sql = $base->db->getInsertSQL($rsdel,$deliv);
+                  $ok = $base->dbQuery($sql);
+              }
+          }
+          //}
+        }
+        #E: update_5.8.3b#1
 
         if($base->db->debug==true)
         {
@@ -671,6 +784,7 @@ class idrg extends webservice
 
       die (json_encode($arr));
     }
+ 
 
     function sub_eclaim_print($base){
       // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
@@ -1209,7 +1323,7 @@ function sub_idrg_list_patient($base){
       $this->tpl =& $tpl;
     }
 
-   function sub_detail_idrg($base){
+  function sub_detail_idrg($base){
       // if($this->S['userdata']->pid == 1)$base->db->debug =true;
       
       //kalo session login'a habis
@@ -2038,7 +2152,8 @@ darah as tarif_rs_pelayanan_darah*/
                         (CASE WHEN b.sex='m' THEN 1 ELSE 2 END) as gender,e.ifirm_name,
                         to_char(a.reg_date,'YYYY-mm-dd HH24:mi:ss') as send_reg,
                         to_char(a.discharge_date,'YYYY-mm-dd HH24:mi:ss') as send_dis,
-                       (CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE (j.weight)::varchar END) as weight,
+		     
+			(CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE (j.weight::NUMERIC*1000)::varchar END) as weight,
                        (CASE WHEN (date(a.discharge_date) - date(a.reg_date) ) = 0 THEN 1 
                            ELSE  (date(a.discharge_date) - date(a.reg_date)+1 ) END) as los,
                        -- (CASE WHEN l.dijamin_sejumlah_uang > 0 
@@ -2236,13 +2351,14 @@ darah as tarif_rs_pelayanan_darah*/
       $rsx9                = $base->dbQuery($sql_diag9);
       $icd9view     = '';
       $icd9send     = '';
-    $disdializer="none";//update_5.8.3b#1new
+      $disdializer="none";//update_5.8.3b#1new
       while (!$rsx9->EOF)
       {
 //update_5.8.3b#1new
-  if($rsx9->fields['code']=='39.95'){
-    $disdializer="";
-  }
+         if($rsx9->fields['code']=='39.95'){
+    		$disdializer="";
+        }
+
 	$rs_procedure = $base->dbQuery("SELECT prosedur as val,code FROM mst_tdk_medis");
   	$cbprocedure =  $rs_procedure->getMenu2('procedure','',true,false,0, 'id="procedure" class="textbox procedure" onchange="setProcedure(this,\''.$rsx9->fields['picd9'].'\')"');
 
@@ -2908,8 +3024,7 @@ darah as tarif_rs_pelayanan_darah*/
         'CRONIC'                    => ($rs->fields['cronic']!='')?$rs->fields['cronic']:0,
         'VENTILATOR'                => ($rs->fields['ventilator']!='')?$rs->fields['ventilator']:0,
         // 'BERAT'                     => ($rs->fields['weight']!='')?ROUND($rs->fields['weight'],2) :0,
-	 'BERAT'                     => ($berat_bayi !='')?ROUND($berat_bayi) :0, #FT-150809-TC54340
-
+	 'BERAT'                     => ($rs->fields['weight'] != '') ? @floatval($rs->fields['weight']) : (@intval($base->dbGetOne("SELECT weight FROM patient_vital_signs WHERE regpid = {$regpid} ORDER BY entry_time DESC LIMIT 1")) * 1000), 
         'VKELAS'                    => $rs->fields['nama_kelas_jaminan'],
         'TARIF_POLY_EKS'            => ($rs->fields['tarif_poly_eks'])?$rs->fields['tarif_poly_eks']:0,
         'DISEKS'                    => ($rs->fields['tipe_kelas_kirim_rajal']==1)?'':'none',

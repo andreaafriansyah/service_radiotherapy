@@ -1,5 +1,11 @@
 <!-- BEGIN: detail_idrg.html -->
 <script src="assets/scripts/jquery.maskedinput.js" type="text/javascript"></script>
+<script language="javascript">
+  jQuery(function($){
+          $("#jamintubasi").mask("99:99:99");
+          $("#jamektubasi").mask("99:99:99");
+  });
+</script>
 <style type="text/css">
   .htitle {
 		border:#B7B7B7  solid 1px; 
@@ -349,7 +355,7 @@ if(parseInt({tarif_rs_noformat}) < tarif_rs_nya && ptt != true){
 // end naik keas
 
 //B;update_5.8.3b#1
-    var dispdializer="{VDISDIALIZER}";
+    var dispdializer=""; //"{VDISDIALIZER}";
     var dializerp='';
     if(dispdializer==''){
                 if (document.getElementById('murd').checked) {
@@ -693,7 +699,7 @@ var url = url+'&cob_cd='+cob_cd+'&pct='+pct;
 		//E:blocking kemo terapi
 
 		 $.ajax({
-				url : '?mod=webservice&cmd=eclaim_grouping_stage2&regpid={REGPID}&'+url,
+				url : '?mod=idrg_nh&cmd=eclaim_grouping_stage2&regpid={REGPID}&'+url,
 				type: 'GET',
 				crossDomain: true,
 				dataType: 'json',
@@ -851,7 +857,7 @@ $(document).ready(function() {
         var hasil = $.evalJSON(data);
         if(hasil[0].status=='1'){
           //add_icd10(hasil[1].icdid, hasil[1].nama, hasil[1].kode);
-          add_diagnosa_inacbg(hasil[1].nama, hasil[1].kode, NULL, hasil[1].icdid);
+          add_diagnosa_inacbg(hasil[1].nama, hasil[1].kode, '', hasil[1].icdid);
           document.getElementById('key_icd10_inacbg').value = '';
         }
         else {
@@ -1011,6 +1017,10 @@ function cariData() {
     $('#key_prosedur').css('pointer-events', hasil['pointer_events']);
     $('#list_diag_idrg').css('pointer-events', hasil['pointer_events']);
     $('#list_prosedur_idrg').css('pointer-events', hasil['pointer_events']);
+
+    if(hasil?.dializer_single_use) {
+	$('[name="dializer_single_use"][value="${hasil?.dializer_single_use}"]').click();
+     }
 
     if(hasil['is_final_idrg'] == 't'){
       $('#btn_idrg_final').hide();
@@ -1241,6 +1251,10 @@ function add_diagnosa(str, code, accpdx='t', asterisk='f'){
     ? '<i class="proc-status" style="color:#999; margin-left:1%">Primary</i>'
     : '<i class="proc-status" style="color:#999; margin-left:1%">Secondary</i>';
 
+    var update = (lastRow == 0) 
+    ? '<img src="images/up.gif" style="cursor:pointer;display:none;" title="Ubah Diagnosa Utama IDRG" onclick="makeRowPrimaryIdrg(0,'+lastRow+')">'
+    : '<img src="images/up.gif" style="cursor:pointer" title="Ubah Diagnosa Utama IDRG" onclick="makeRowPrimaryIdrg(0,'+lastRow+')">';
+
     var newCell = row.insertCell(0);
     newCell.style.border = "none";
     newCell.style.borderBottom = "1px solid black !important"; 
@@ -1249,6 +1263,7 @@ function add_diagnosa(str, code, accpdx='t', asterisk='f'){
     newCell.innerHTML = `
     
         <div id="icd10_${lastRow}" style="width:100%;">
+        ${update}
         ${str} <b style="background-color: #EDFDFB; border-radius: 10px; padding: 0 5px; border: 1px solid gray">${code}${asterisk_str}</b> 
         ${status}
         
@@ -1358,6 +1373,17 @@ function updateDiagnosaLabels(){
     //   container.id = `icd10_${idx}`;
     //   container.setAttribute("onclick", `toggleEditDiagnosa(${idx})`);
     // }
+
+    // Update icon up.gif hanya untuk row index > 0
+    const imgUp = row.querySelector("img[title='Ubah Diagnosa Utama IDRG']");
+    if (imgUp) {
+      if (idx === 0) {
+        imgUp.style.display = "none"; // sembunyikan di baris utama
+      } else {
+        imgUp.style.display = "inline"; // tampilkan di baris lain
+        imgUp.setAttribute("onclick", `makeRowPrimaryIdrg(0, ${idx})`);
+      }
+    }
 
     const btnDel = row.querySelector("button[id^='btn_del_']");
     if (btnDel) {
@@ -1765,6 +1791,10 @@ function add_diagnosa_inacbg(str, code, warn='', icdid, is_insert_db='t'){
     ? '<i class="proc_status_inacbg" style="color:#999; margin-left:1%">Primary</i>'
     : '<i class="proc_status_inacbg" style="color:#999; margin-left:1%">Secondary</i>';
 
+    var update = (lastRow == 0) 
+    ? '<img src="images/up.gif" style="cursor:pointer;display:none;" title="Ubah Diagnosa Utama INACBG" onclick="makeRowPrimary(0,'+lastRow+')">'
+    : '<img src="images/up.gif" style="cursor:pointer" title="Ubah Diagnosa Utama INACBG" onclick="makeRowPrimary(0,'+lastRow+')">';
+
     var newCell = row.insertCell(0);
     newCell.style.border = "none";
     newCell.style.borderBottom = "1px solid black !important"; 
@@ -1772,6 +1802,7 @@ function add_diagnosa_inacbg(str, code, warn='', icdid, is_insert_db='t'){
     newCell.style.fontSize = "13px";
     newCell.innerHTML = `
         <div id="icd10_inacbg_${lastRow}" style="width:100%;">
+        ${update}
         ${str} <b style="background-color: #EDFDFB; border-radius: 10px; padding: 0 5px; border: 1px solid gray">${code}</b> 
         ${status}
         <i style="color:red;">${warn}</i>
@@ -1908,6 +1939,23 @@ function updateDiagnosaLabelsInacbg(){
     //   container.setAttribute("onclick", `toggleEditDiagnosaInacbg(${idx})`);
     // }
 
+    // Update icon up.gif hanya untuk row index > 0
+    const imgUp = row.querySelector("img[title='Ubah Diagnosa Utama INACBG']");
+    if (imgUp) {
+      if (idx === 0) {
+        imgUp.style.display = "none"; // sembunyikan di baris utama
+      } else {
+        imgUp.style.display = "inline"; // tampilkan di baris lain
+        imgUp.setAttribute("onclick", `makeRowPrimary(0, ${idx})`);
+      }
+    }
+
+    if (idx === 0) {
+      const primaryCodeInput = document.querySelector("input[name='code_diag_inacbg[0]']");
+      const primaryCode = primaryCodeInput ? primaryCodeInput.value.trim() : null;
+      update_primary('{PID}', '{REGPID}', '', primaryCode);
+    }
+
     const btnDel = row.querySelector("button[id^='btn_del_diag_inacbg_']");
     if (btnDel) {
       btnDel.id = `btn_del_diag_inacbg_${idx}`;
@@ -1922,6 +1970,58 @@ function updateDiagnosaLabelsInacbg(){
 
     row.setAttribute("onclick", `toggleEditDiagnosaInacbg(${idx})`);
   })
+}
+
+function makeRowPrimary(indexA, indexB) {
+  const tbody = document.querySelector("#list_diag_inacbg tbody");
+  const rows = tbody.querySelectorAll("tr");
+
+  // Validasi
+  if (indexA < 0 || indexB < 0 || indexA >= rows.length || indexB >= rows.length) {
+    console.warn("Index di luar batas");
+    return;
+  }
+
+  // Simpan referensi node
+  const rowA = rows[indexA];
+  const rowB = rows[indexB];
+
+  // Buat duplikat sebelum ganti posisi
+  const cloneA = rowA.cloneNode(true);
+  const cloneB = rowB.cloneNode(true);
+
+  // Tukar posisi
+  tbody.replaceChild(cloneA, rowB);
+  tbody.replaceChild(cloneB, rowA);
+
+  // Update label dan id setelah swap
+  updateDiagnosaLabelsInacbg();
+}
+
+function makeRowPrimaryIdrg(indexA, indexB) {
+  const tbody = document.querySelector("#list_diag_idrg tbody");
+  const rows = tbody.querySelectorAll("tr");
+
+  // Validasi
+  if (indexA < 0 || indexB < 0 || indexA >= rows.length || indexB >= rows.length) {
+    console.warn("Index di luar batas");
+    return;
+  }
+
+  // Simpan referensi node
+  const rowA = rows[indexA];
+  const rowB = rows[indexB];
+
+  // Buat duplikat sebelum ganti posisi
+  const cloneA = rowA.cloneNode(true);
+  const cloneB = rowB.cloneNode(true);
+
+  // Tukar posisi
+  tbody.replaceChild(cloneA, rowB);
+  tbody.replaceChild(cloneB, rowA);
+
+  // Update label dan id setelah swap
+  updateDiagnosaLabels();
 }
 
 function updateProcedureLabelsInacbg() {
@@ -2055,6 +2155,19 @@ function inacbg_grouping_1(){
       $('#selectSPROS').html(hasil['selectSPROS']);
       $('#selectSI').html(hasil['selectSI']);
       $('#selectSD').html(hasil['selectSD']);
+
+		    $('.text-dializer').html( $('[name="dializer_single_use"]:checked').val() == '0' ? 'Multiple Use (reuse)' : 'Single Use' );
+		    if($('[name="dializer_single_use"]:checked').val()) {
+			
+			    dializerVal = $('[name="dializer_single_use"]:checked').val();
+    if(dializerVal == 0) {
+      $('#percendializer').val('85%');
+      $('#totpercendializer').val(duit_format(parseInt(document.getElementById('totalnum').value)*0.85));
+    } else if(dializerVal == 1) {
+    $('#percendializer').val('100%');
+    $('#totpercendializer').val(duit_format(parseInt(document.getElementById('totalnum').value)));
+    }
+		     }
 
       $('#inacbg_grouping_header').css('background-color', hasil['bg_color_header']);
       $('#inacbg_grouping_header').children().css('background-color', hasil['bg_color_header']);
@@ -2351,11 +2464,13 @@ function changeSpesimen(el, idx){
   // E: update: 27122023: spesimen shk
 
 function do_copy_to_icd() {
+  set_prosedur_inacbg();
+  const kode_prosedur_inacbg = ($('#inacbg_prosedur').val() != '') ? $('#inacbg_prosedur').val() : '';
     // if(confirm('Akan Mengcopy Data ICD Casemix Ke Icd Pasien  ?')){
-        $.post('?mod=patient_icd_noheader&cmd=copy_icd_casemix_to_10&from_eklaim=t', { regpid: '{REGPID}' },
+        $.post('?mod=patient_icd_noheader&cmd=copy_icd_casemix_to_10&from_eklaim=t', { regpid: '{REGPID}', pid: '{PID}',kode_prosedur_inacbg:kode_prosedur_inacbg },
             function (data) {
-                // console.log(data);
-                window.location.reload(); //DEBUG
+                console.log(data);
+                //window.location.reload(); //DEBUG
             }
         );
     // }
@@ -2370,6 +2485,85 @@ function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
             }
         );
     }
+
+function update_primary(pid, regpid, icdid, code) {
+        $.post('?mod=patient_icd_noheader&cmd=proses_updateIcd10', { pid: pid, regpid: regpid, icdid: icdid, code: code },
+            function (data) {
+                var hasil = data;
+                console.log(hasil);
+            }
+        );
+    }
+
+    function menghitung_waktu(){
+        const startDate = document.getElementById('tgl1').value;
+        const endDate = document.getElementById('tgl2').value;
+        console.log()
+        if (!startDate || !endDate) {
+            alert('Harap pilih kedua tanggal.');
+            return false;
+        }
+        // Konversi ke objek Date
+        const start = new Date(toISODate(startDate));
+        const end = new Date(toISODate(endDate));
+
+        // Hitung selisih waktu dalam milidetik
+        const diffTime = end - start;
+
+        // Konversi milidetik ke hari
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+        if (diffDays < 0) {
+            alert('Tanggal akhir harus lebih besar atau sama dengan tanggal mulai.');
+            return false;
+        } else {
+            document.getElementById('rawat_intensif').value = diffDays;
+            
+            const jam = diffDays * 24;
+            document.getElementById('ventilator').value = jam;
+            hitung_durasi_jam();
+        }
+
+
+    }
+
+    function hitung_durasi_jam() {
+            const startDate = document.getElementById('tgl1').value;
+            const endDate = document.getElementById('tgl2').value;
+            const startTime = document.getElementById('jamintubasi').value;
+            const endTime = document.getElementById('jamektubasi').value;
+            
+
+            // Validasi input
+            if (!startDate || !endDate || !startTime || !endTime) {
+                alert("Harap lengkapi semua input.");
+                return false;
+            }
+
+            // Gabungkan tanggal dan waktu
+            const startDateTime = new Date(`${toISODate(startDate)}T${startTime}`);
+            const endDateTime = new Date(`${toISODate(endDate)}T${endTime}`);
+         
+            console.log(startDateTime+' : '+endDateTime);
+
+            // Periksa apakah waktu selesai lebih besar dari waktu mulai
+            if (endDateTime < startDateTime) {
+                alert("Waktu selesai harus setelah waktu mulai.");
+                return false;
+            }
+
+            // Hitung selisih dalam milidetik dan konversi ke jam
+            const diffMilliseconds = endDateTime - startDateTime;
+            const diffHours = diffMilliseconds / (1000 * 60 * 60);
+
+            // Tampilkan hasil
+            document.getElementById('ventilator').value = diffHours; 
+        }
+
+  function toISODate(dateStr) {
+    const [day, month, year] = dateStr.split('-');
+    return `${year}-${month}-${day}`;
+  }
 </script>
 
 <div class="general-container">
@@ -2504,7 +2698,7 @@ function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
 			<input type="text" id="rawat_intensif" name="rawat_intensif" value="{RAWATINTENSIF}" style="width:40px" />                        
 		</td>
 		<td class="label" style="font-size:1.2em; width:20%">Ventilator (jam)</td>
-		<td><input type="text" id="ventilator" name="ventilator" value="{VENTILATOR}" style="width:40px" /></td>
+		<td><input type="text" id="ventilator" name="ventilator" value="{VENTILATOR}" style="width:100px" /></td>
 	</tr>
 <!--B:update_5.8.3b#1venti-->
   <tr id="row_rawat_intensif1" style="display:{ROWINTENSIF}"> 
@@ -2520,16 +2714,16 @@ function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
       <div class="ventilator-group">
         <div class="ventilator-item">
           <label for="tgl1">Intubasi:</label>
-          <input type="text" name="tgl1" id="tgl1" value="{VTGLINTUBASI}" readonly>
+          <input type="text" name="tgl1" id="tgl1" value="{VTGLINTUBASI}" readonly onchange="menghitung_waktu()">
           <img src="images/date_picker.gif" onclick="return showCalendar('tgl1', 'dd-mm-y')" width="16" alt="Pilih tanggal">
-          <input type="text" id="jamintubasi" name="jamintubasi" value="{VJAMINTUBASI}" placeholder="Jam">
+          <input type="text" id="jamintubasi" name="jamintubasi" value="{VJAMINTUBASI}" placeholder="Jam" onkeyup="hitung_durasi_jam()">
         </div>
     
         <div class="ventilator-item">
           <label for="tgl2">Ekstubasi:</label>
-          <input type="text" name="tgl2" id="tgl2" value="{VTGLEKSTUBASI}" readonly>
+          <input type="text" name="tgl2" id="tgl2" value="{VTGLEKSTUBASI}" readonly onchange="menghitung_waktu()">
           <img src="images/date_picker.gif" onclick="return showCalendar('tgl2', 'dd-mm-y')" width="16" alt="Pilih tanggal">
-          <input type="text" id="jamektubasi" name="jamektubasi" value="{VJAMEKSTUBASI}" placeholder="Jam">
+          <input type="text" id="jamektubasi" name="jamektubasi" value="{VJAMEKSTUBASI}" placeholder="Jam" onkeyup="hitung_durasi_jam()">
         </div>
       </div>
     </div>
@@ -2541,7 +2735,7 @@ function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
 		<td class="label" style="font-size:1.2em; width:20%">LOS (Hari)</td>
 		<td style="font-size:1.2em;">{LOS}</td>
 		<td class="label" style="font-size:1.2em; width:20%">Berat Lahir (gram)</td>
-		<td style="font-size:1.2em;">{BERAT}</td>
+		<td style="font-size:1.2em;">{BERAT}  <a onClick="edit_berat('{REGPID}')" style="display:;cursor:pointer;">[Edit]</a> </td>
 	</tr>
 	<tr>
 		<td class="label" style="font-size:1.2em; width:20%">ADL Score</td>
@@ -2809,8 +3003,8 @@ function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
                            <div>Kantong Darah</div>
                            <div>
                                <fieldset>
-				       <input type="text" name="kantong_darah" id="kantong_darah" style="width: 30%;display: inline-block;"> kantong
-				       </fieldset>
+				       <input type="text" name="kantong_darah" id="kantong_darah" value="{VKANTONGDARAH}" style="width: 30%;display: inline-block;"> kantong
+			 	</fieldset>
                            </div>
                        </fieldset>
                        </div>
@@ -3033,6 +3227,31 @@ function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
                              </div>
                      </td>
              </tr>
+             <tr>
+              <td colspan="8">
+                <table width="100%" class="typ1 strp">
+                  <tr>
+                    <td colspan="10" align="left" style="padding:10px; font-size:1.2em; text-align:center">
+                          <strong>Tambahan Biaya Yang Dibayar Pasien Untuk Naik {VIEWNAIKKELAS}</strong>
+                    </td>
+                  </tr>
+                  <tr  style="font-size:1.2em">
+                    <td width="20%"><strong>Tambahan Biaya</strong></td>
+                    <td width="62%"><strong>{RPSELISIHVIP}</strong></td>
+                    <td colspan="1"><strong>{SELTAMBAHAN}</strong></td>
+                  </tr>
+            <!-- B: update_5.8.3b#1 -->
+              <tr>
+                <td>Pembiayaan Selisih Biaya</td>
+                    <td><input id="pst"  name="psb" type="radio" value="Peserta" {CBPSB1}>Peserta
+                                <input id="pk" name="psb" type="radio" value="Pemberi Kerja" {CBPSB2}>Pemberi Kerja
+                                <input id="at" name="psb" type="radio" value="Asuransi Tambahan" {CBPSB3}>Asuransi Tambahan
+                    </td>
+              </tr>
+              <!-- B: update_5.8.3b#1 -->
+                  </table>
+              </td>
+            </tr>
 <tr id="grouping_idrg" style="display: none;">
   <td colspan="8" align="left" style="padding:20px; font-size:1.2em;  width:100%;">
     <div style="border: 0 !important; ">
@@ -3227,7 +3446,7 @@ function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
 	<tr>
             <td style="border-left: 0;">Transfusi Darah</td>
             <td style="border-right: 0;" class="text-transfusi-darah">
-		    -
+		    {VKANTONGDARAH}
 	    </td>
 	</tr>
 	<tr>
@@ -3296,8 +3515,8 @@ function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
         </tbody>
       </table>
       <div style="width: 100%; text-align: right; padding: 20px 20px 20px 0;">
-        <input style="display: none;" id="btn_inacbg_final" type="button" class="btn btn-success" value="Final INACBG" onclick="inacbg_grouping_final();">
-	<input style="display: none;" id="btn_inacbg_final_tera" type="button" class="btn btn-success" value="Grouping Then Final INACBG (Tera Only)" onclick="do_groupingstage2_then_final();">
+        <!--input style="display: none;" id="btn_inacbg_final" type="button" class="btn btn-success" value="Final INACBG" onclick="inacbg_grouping_final();"-->
+	<input style="display: none;" id="btn_inacbg_final" type="button" class="btn btn-success" value="Final INACBG" onclick="do_groupingstage2_then_final();">
         <input style="display: none;" id="btn_inacbg_edit" type="button" class="btn btn-success" value="Edit Ulang INACBG" onclick="inacbg_grouping_edit();">
       </div>
     </div>
@@ -3362,11 +3581,11 @@ function insert_icd10(pid, regpid, icdid, is_utama, is_baru, code, is_del) {
   <tr style="display:">
     <td><strong>Penggunaan Dializer</strong></td>
     <td>
-  	<input id="murd"  name="dsu" type="radio" value="0" {CBDSU1} onclick="updatedializer(this.value)">Multiple Use (reuse)
-        <input id="sud" name="dsu" type="radio" value="1" {CBDSU2} onclick="updatedializer(this.value)">Singel Use
+  	<input id="murdold"  name="dsuold" type="radio" value="0" {CBDSU1} onclick="updatedializer(this.value)">Multiple Use (reuse)
+        <input id="sudold" name="dsuold" type="radio" value="1" {CBDSU2} onclick="updatedializer(this.value)">Singel Use
     </td>
-    <td><input type="text" name="percendializer" id="percendializer" readonly></td>
-    <td><input type="hidden" name="totalnum" id="totalnum" readonly value="{VTOTALNUM}"><input type="text" name="totpercendializer" id="totpercendializer" readonly></td>
+    <td><input type="text" name="percendializerold" id="percendializerold" readonly></td>
+    <td><input type="hidden" name="totalnumold" id="totalnumold" readonly value="{VTOTALNUM}"><input type="text" name="totpercendializerold" id="totpercendializerold" readonly></td>
   </tr>
   <tr style="display:{VDISDIALIZER}">
     <td><strong>Transfusi Darah</strong></td>
@@ -3559,14 +3778,19 @@ hitung_tarif_rs();
   if(pilihcb==0){
     document.getElementById('percendializer').value='85%';
     $('#totpercendializer').val(duit_format(parseInt(document.getElementById('totalnum').value)*0.85));
+    $('#inacbg_tariff').val( duit_format(parseInt(document.getElementById('totalnum').value) + (parseInt(document.getElementById('totalnum').value)*0.85)) );
     $('.text-dializer').html(`Multiple Use (reuse)`);
   }else if(pilihcb==1){
     document.getElementById('percendializer').value='100%';
     $('#totpercendializer').val(duit_format(parseInt(document.getElementById('totalnum').value)));
+    $('#inacbg_tariff').val( duit_format(parseInt(document.getElementById('totalnum').value)*2) );
+    
+
 		  $('.text-dializer').html(`Single Use`);
   }
   if(from!='ref'){
-             //   new_grouping();
+              new_grouping();
+		  return true;
         }
   }
     }
@@ -3834,5 +4058,8 @@ hitung_tarif_rs();
                         }
         );
 	}
+	   function edit_berat(regpid){
+                NewWindow('?mod=eklaim_nh&cmd=edit_berat&regpid='+regpid,'edit_berat','350','200','yes');
+    }
 </script>
 <!-- END: detail_idrg.html -->
