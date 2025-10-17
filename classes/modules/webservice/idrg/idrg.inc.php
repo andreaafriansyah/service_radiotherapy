@@ -785,71 +785,68 @@ class idrg extends webservice
       die (json_encode($arr));
     }
  
-
-    function sub_eclaim_print($base){
+        function sub_eclaim_print($base){
       // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
-      
+
       $tpl        = $base->_get_tpl("bpjs/eclaim_print.html");
       $regpid     = $this->get_var('regpid');
-      $is_merge	  = $this->get_var('is_merge');
+      $is_merge   = $this->get_var('is_merge');
+      $from = $this->get_var('from', '', 'txt');
 
       $sql              = "SELECT x.*,a.no_reg,a.pid,a.regpid,a.is_inpatient,d.nama_kelas_jaminan,b.date_birth,
-                                    b.name_real as nama_pasien,c.name_real as nama_dokter,d.no_kartu,d.sep,
-                                    date (b.date_birth) as tanggal_lahir,date (a.reg_date) as tanggal_masuk,date (a.discharge_date) as tanggal_keluar,
-                                    (CASE WHEN b.sex='m' THEN '1 Laki Laki' ELSE '2 Perempuan' END) as gender,e.ifirm_name,
-                                    to_char(a.reg_date,'YYYY-mm-dd HH24:mi:ss') as send_reg,
-                                    to_char(a.discharge_date,'YYYY-mm-dd HH24:mi:ss') as send_dis,
-                                   (CASE WHEN n.berat NOTNULL THEN n.berat::varchar ELSE j.weight::varchar END) as weight,
-                                   (CASE WHEN (date(a.discharge_date) - date(a.reg_date) ) = 0 THEN 1 
-                                       ELSE  (date(a.discharge_date) - date(a.reg_date) ) END) as los,
-                                   (CASE WHEN l.dijamin_sejumlah_uang > 0 
-                                     THEN l.dijamin_sejumlah_uang ELSE k.dijamin END) as dijamin,
-                                    to_char(x.tgl_grouping,'YYYY-mm-dd HH24:mi:ss') as tgl_grouping_new,
-                                    y.nama_tarif, 
-                                    EXTRACT(YEAR FROM b.date_birth) as tahun_lahir,
-                                    (date(a.reg_date) - date(b.date_birth)) as age_hari,
-
-                                    (CASE 
-                                        WHEN x.cara_keluar = 1 THEN  'Atas Persetujuan Dokter'
-                                        WHEN x.cara_keluar = 2 THEN  'Di Rujuk'
-                                        WHEN x.cara_keluar = 3 THEN  'Atas Permintaan Pasien'
-                                        WHEN x.cara_keluar = 4 THEN  'Meninggal Dunia'
-                                        ELSE 
-                                            ''
-                                        END) as cara_keluar
-
-                            FROM regpatient a
+                                   b.name_real as nama_pasien,c.name_real as nama_dokter,d.no_kartu,a.nopeg,
+                                                                                                                                        --d.sep,
+                                   COALESCE(d.sep,a.no_sep) as sep,
+                                   date (b.date_birth) as tanggal_lahir,date (a.reg_date) as tanggal_masuk,
+                                  (CASE WHEN COALESCE(a.is_inpatient,'f') = 'f' THEN date (a.reg_date) ELSE  date (a.discharge_date) END) as tanggal_keluar,
+                                  (CASE WHEN b.sex='m' THEN '1 Laki Laki' ELSE '2 Perempuan' END) as gender,e.ifirm_name,
+                                  to_char(a.reg_date,'YYYY-mm-dd HH24:mi:ss') as send_reg,
+                                  (CASE WHEN COALESCE(a.is_inpatient,'f') = 't' THEN to_char(a.discharge_date,'YYYY-mm-dd HH24:mi:ss')
+                                    ELSE to_char((a.reg_date + '3 hours 5 minutes'::INTERVAL),'YYYY-mm-dd HH24:mi:ss') END)as send_dis,
+                                 (CASE WHEN x.berat NOTNULL THEN x.berat::varchar WHEN n.berat > 0 THEN n.berat::varchar ELSE '0' END) as weight,
+                                 (CASE WHEN ((date(a.discharge_date) - date(a.reg_date) ) = 0 OR COALESCE(a.is_inpatient,'f') = 'f') THEN 1
+                                 ELSE  (SELECT COUNT(*) FROM bill_patient_row WHERE regpid = a.regpid AND bphid = 7) END) as los,
+                                 (CASE WHEN l.dijamin_sejumlah_uang > 0
+                                 	THEN l.dijamin_sejumlah_uang ELSE k.dijamin END) as dijamin,
+                                 to_char(x.tgl_grouping,'YYYY-mm-dd HH24:mi:ss') as tgl_grouping_new, y.nama_tarif,
+                                 EXTRACT(YEAR FROM b.date_birth) as tahun_lahir,
+                                (date(a.reg_date) - date(b.date_birth)) as age_hari,
+				(CASE
+                                   WHEN x.cara_keluar = 1 THEN  'Atas Persetujuan Dokter'
+                                   WHEN x.cara_keluar = 2 THEN  'Di Rujuk'
+                                   WHEN x.cara_keluar = 3 THEN  'Atas Permintaan Pasien'
+                                   WHEN x.cara_keluar = 4 THEN  'Meninggal Dunia'
+                                ELSE '' END) as cara_keluar
+                                , a.current_dept_nr,d.tgl_sep
+                                 FROM regpatient a
                                  INNER JOIN person b ON (a.pid = b.pid)
                                  INNER JOIN person c ON (a.doctor_id = c.pid)
-                                 INNER JOIN verifikasi_bpjs d ON (a.regpid = d.regpid)
+                                 LEFT JOIN verifikasi_bpjs d ON (a.regpid = d.regpid)
                                  INNER JOIN insurance_firm e ON (a.ifirm_id=e.ifirm_id)
-                                LEFT JOIN history_cbg x ON (a.regpid=x.regpid)
-                                LEFT JOIN general j ON (a.regpid=j.regpid)
+                                 LEFT JOIN history_cbg x ON (a.regpid=x.regpid)
+                                 LEFT JOIN general j ON (a.regpid=j.regpid)
+                                 LEFT JOIN (
+                                       SELECT SUM(amount+potongan) AS allbill,SUM(potongan) as dijamin,regpid
+                                       FROM bill_patient_row
+                                       GROUP BY regpid
+                                 ) k ON (a.regpid=k.regpid)
+				 LEFT JOIN (
+                                    SELECT SUM(bb.amount) AS dijamin_sejumlah_uang,aa.regpid, bb.ifirm_id
+                                    FROM bill_patient aa
+                                    LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)
+                                    WHERE bb.pay_type=3
+                                    GROUP BY regpid, bb.ifirm_id
+                                ) l ON (a.regpid=l.regpid)
                                 LEFT JOIN (
-                                      SELECT SUM(amount+potongan) AS allbill,SUM(potongan) as dijamin,regpid
-                                                FROM bill_patient_row 
-                                                WHERE regpid={$regpid}
-                                                    GROUP BY regpid
-                                            ) k ON (a.regpid=k.regpid)
-                                LEFT JOIN (
-                                      SELECT SUM(bb.amount) AS dijamin_sejumlah_uang,aa.regpid, bb.ifirm_id
-                                                FROM bill_patient aa
-                                                    LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
-                                                    WHERE bb.pay_type=3 AND regpid={$regpid}
-                                                    GROUP BY regpid, bb.ifirm_id
-                                            ) l ON (a.regpid=l.regpid)
-                                LEFT JOIN (
-                                      SELECT SUM(bb.amount) AS wajib_bayar,aa.regpid
-                                                FROM bill_patient aa
-                                                    LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)  
-                                                    WHERE bb.pay_type=1 AND regpid={$regpid}
-                                                    GROUP BY regpid
-                                            ) m ON (a.regpid=m.regpid)
-                               LEFT JOIN mom_child n ON (a.regpid=n.child_regpid)
-                               LEFT JOIN eclaim_jenis_tarif y ON (x.kode_tarif=y.kode_tarif)
-
-                            WHERE  a.regpid={$regpid}
-                            ";
+                                	SELECT SUM(bb.amount) AS wajib_bayar,aa.regpid
+                                        FROM bill_patient aa
+                                        LEFT JOIN bill_patient_payment bb ON (aa.bpid=bb.bpid)
+                                        WHERE bb.pay_type=1
+                                        GROUP BY regpid
+                                ) m ON (a.regpid=m.regpid)
+                                LEFT JOIN mom_child n ON (a.regpid=n.child_regpid)
+                                LEFT JOIN eclaim_jenis_tarif y ON (x.kode_tarif=y.kode_tarif)
+                                WHERE  a.regpid={$regpid}";
 
         $rs               = $base->dbQUery($sql);
 
@@ -863,6 +860,7 @@ class idrg extends webservice
 
       $jnsprwtn               = ($rs->fields['is_inpatient']=='t')?'1 Rawat Inap':'2 Rawat Jalan';
 
+
       if ($rs->fields['kelas_kirim']==1){
         $kelasrawat     = '1 - Kelas 1';
       }else if ($rs->fields['kelas_kirim']==2){
@@ -873,31 +871,29 @@ class idrg extends webservice
 
       // buat format HTML untuk icd10
       $icd10_arr = explode('#', $rs->fields['icd10']);
-      $icdview = "<table style=\"width:100%;\"><tr><td width=\"30%\">";
-      $icdview_add = "<table style=\"width:100%;\">";
-
+      $add_br = ($icdview == '') ? "" : "<br><br>&nbsp;";
       foreach($icd10_arr as $idx => $code){
         $rs_icd10 = $base->dbQuery("SELECT kode,nama FROM icd10 WHERE kode = '$code'");
 
         if($idx == 0){
-          $icdview .= $rs_icd10->fields['kode'] . "</td><td>" . $rs_icd10->fields['nama'] . "</td></tr></table>";
+          $icdview .= $add_br.$rs_icd10->fields['kode'] . " " . $rs_icd10->fields['nama'];
           continue;
         }
-
-        $icdview_add .= "<tr><td width=\"30%\">" . $rs_icd10->fields['kode'] . "</td><td>" . $rs_icd10->fields['nama'] . "</td></tr>";
+        $add_br2 = ($icdview_add == '') ? "" : "<br><br>&nbsp;";
+        $icdview_add .= $add_br2.$rs_icd10->fields['kode'].'  '.$rs_icd10->fields['nama'];
       }
-      $icdview_add .= "</table>";
+      $icdview_add .= "";
 
       // buat format HTML untuk icd9
       $icd9_arr = explode('#', $rs->fields['icd9']);
-      $icd9view = "<table style=\"width:100%;\">";
+      $icd9view = "";
 
       foreach($icd9_arr as $idx => $code){
         $rs_icd9 = $base->dbQuery("SELECT code,str FROM icd9_rel WHERE icd9_2010 = 't' AND code = '$code'");
-
-        $icd9view .= "<tr><td width=\"30%\">" . $rs_icd9->fields['code'] . "</td><td>" . $rs_icd9->fields['str'] . "</td></tr>";
+        $add_br_icd9 = ($icd9view == '') ? "&nbsp;" : "<br><br>&nbsp;";
+        $icd9view  .= $add_br_icd9.$rs_icd9->fields['code'].'  '.$rs_icd9->fields['str'];
       }
-      $icd9view .= "</table>";
+      $icd9view .= "";
 
       // buat HTML untuk special cmg
       $sp_code    = $rs->fields['special_cmg_procedure'] != NULL ? $rs->fields['special_cmg_procedure'] : '-';
@@ -937,6 +933,58 @@ class idrg extends webservice
                         </table>";
 
       $total  = $rs->fields['tarif_cbg']+$rs->fields['tarif_sp']+$rs->fields['tarif_prothesis']+$rs->fields['tarif_sinv']+$rs->fields['tarif_sdrug']+$rs->fields['tarif_subacute']+$rs->fields['tarif_cronic'];
+      $disp_p = '';
+      if($from == 'mergepdf'){
+        $disp_p = 'display: none;';
+      }
+      if($rs->fields['current_dept_nr']==18){
+        $tgl_masuk = ($rs->fields['tgl_sep']!='')?date('Y-m-d',strtotime($rs->fields['tgl_sep'])):$arr_send_reg[0];
+      }else{
+        $tgl_masuk = $rs->fields['tanggal_masuk'];
+      }
+      if($rs->fields['current_dept_nr']==18){
+        $tanggal_keluar = ($rs->fields['tgl_sep']!='')?date('Y-m-d',strtotime($rs->fields['tgl_sep'])):$arr_send_reg[0];
+      }else{
+        $tanggal_keluar = $rs->fields['tanggal_keluar'];
+      }
+      if($rs->fields['tarif_sp'] > 0) {
+        $special_cmg = "<tr>
+                          <td>Special CMG</td>
+                          <td class='isi'>: {$rs->fields['special_cmg_procedure']}</td>
+                          <td class='isi'>{$rs->fields['special_cmg_procedure_desc']}</td>
+                          <td class='isi'>Rp. ".$this->format_money($base,$rs->fields['tarif_sp'])."</td>
+                        </tr>";
+      }
+
+      if($rs->fields['tarif_prothesis'] > 0) {
+        $title_cmg = ($special_cmg == '') ? "Special CMG" : "" ;
+        $special_cmg .= "<tr>
+                          <td>$title_cmg</td>
+                          <td class='isi'>: {$rs->fields['special_cmg_prosthesis']}</td>
+                          <td class='isi'>{$rs->fields['special_cmg_prosthesis_desc']}</td>
+                          <td class='isi'>Rp. ".$this->format_money($base,$rs->fields['tarif_prothesis'])."</td>
+                        </tr>";
+      }
+
+      if($rs->fields['tarif_sinv'] > 0) {
+        $title_cmg = ($special_cmg == '') ? "Special CMG" : "" ;
+        $special_cmg .= "<tr>
+                          <td>$title_cmg</td>
+                          <td class='isi'>: {$rs->fields['special_cmg_inv']}</td>
+                          <td class='isi'>{$rs->fields['special_cmg_inv_desc']}</td>
+                          <td class='isi'>Rp. ".$this->format_money($base,$rs->fields['tarif_sinv'])."</td>
+                        </tr>";
+      }
+
+      if($rs->fields['tarif_sdrug'] > 0) {
+        $title_cmg = ($special_cmg == '') ? "Special CMG" : "" ;
+        $special_cmg .= "<tr>
+                          <td>$title_cmg</td>
+                          <td class='isi'>: {$rs->fields['special_cmg_drug']}</td>
+                          <td class='isi'>{$rs->fields['special_cmg_drug_desc']}</td>
+                          <td class='isi'>Rp. ".$this->format_money($base,$rs->fields['tarif_sdrug'])."</td>
+                        </tr>";
+      }
       $tpl->assign(array(
                     'REGPID'                  => $regpid,
                     'KODERS'                  => $kd_rs,
@@ -971,15 +1019,20 @@ class idrg extends webservice
                     'TOTALTARIF'              => 'Rp. '.$this->format_money($base,$total),
                     'TARIFRS'                 => 'Rp. '.$this->format_money($base,$rs->fields['dijamin']),
                     'NAMA_PASIEN'             => $rs->fields['nama_pasien'],
-		                'VNONE'		                => ($is_merge == 't')? 'none' : '',
+                                'VNONE'                         => ($is_merge == 't')? 'none' : '',
                     'SPECIAL_CMG_CODE'        => $cmg_code,
                     'SPECIAL_CMG_DESC'        => $cmg_desc,
-                    'SPECIAL_CMG_TARIF'       => $cmg_tarif
+                    'SPECIAL_CMG_TARIF'       => $cmg_tarif,
+                    'SPECIAL_CMG'             => $special_cmg,
+                    'PAYORCD'                 => $rs->fields['payor_cd'],
+                    'SITB'      => $base->dbGetone("SELECT nomor_register_sitb FROM history_cbg_sitb WHERE regpid = '$regpid'"),
+                    'DISP_PRINT'                  => $disp_p,
 
       ));
 
       $this->tpl =& $tpl;
     }
+
 
         //B: changelog_20221221_20230106_sitb
     function sub_verifikasi_sitb($base, $d_from = '', $d_no_sitb = '', $d_no_sep = '', $d_regpid = '', $d_tipe_send = 'sitb_validate'){

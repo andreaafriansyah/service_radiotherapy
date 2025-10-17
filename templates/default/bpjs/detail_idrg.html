@@ -355,18 +355,15 @@ if(parseInt({tarif_rs_noformat}) < tarif_rs_nya && ptt != true){
 // end naik keas
 
 //B;update_5.8.3b#1
-    var dispdializer=""; //"{VDISDIALIZER}";
+ 
     var dializerp='';
-    if(dispdializer==''){
-                if (document.getElementById('murd').checked) {
-                        dializerp = document.getElementById('murd').value;
-                }else if (document.getElementById('sud').checked){
-                        dializerp = document.getElementById('sud').value;
-                }
-    }else{
-      document.getElementById('murd').checked = false;
-      document.getElementById('sud').checked = false;
+   
+    if (document.getElementById('murd').checked) {
+         dializerp = document.getElementById('murd').value;
+    }else if (document.getElementById('sud').checked){
+         dializerp = document.getElementById('sud').value;
     }
+    
     console.log(dializerp+'ada');
     var onset_kontraksi = $('input[name="onset_kontraksi"]:checked').val() ? $('input[name="onset_kontraksi"]:checked').val() : '';
 
@@ -2664,7 +2661,8 @@ function update_primary(pid, regpid, icdid, code) {
 			</div>                        
 			<div style="width:50%; float:left">
 			<strong>Tgl Pulang : </strong>{DISDATE}
-			</div>    
+			</div>   
+			<a onClick="edit_tgl('{REGPID}')" style="display:;cursor:pointer;">[Edit]</a>
 		</td>
 		<td class="label" style="font-size:1.2em; width:20%">Umur</td>
 		<td style="font-size:1.2em;">{VUMUR} </td>
@@ -3440,7 +3438,7 @@ function update_primary(pid, regpid, icdid, code) {
 	    </td>
 	    <td style="border-right: 0; border-left: 0;">Rp</td>
 	    <td style="border-right: 0; border-left: 0; text-align: end;">
-		    <input type="hidden" name="totalnum" id="totalnum" readonly><input type="text" name="totpercendializer" id="totpercendializer" readonly style="border: none;text-align: right">
+		    <input type="hidden" name="totalnum" id="totalnum" value="{VTOTALNUM}" readonly><input type="text" name="totpercendializer" id="totpercendializer" readonly style="border: none;text-align: right">
 	    </td>
       	</tr>
 	<tr>
@@ -3449,7 +3447,7 @@ function update_primary(pid, regpid, icdid, code) {
 		    {VKANTONGDARAH}
 	    </td>
 	</tr>
-	<tr>
+	<tr style="display: none;">
             <td style="border-left: 0;">Pemulasaran Jenazah</td>
             <td style="border-right: 0;">
 		    <span class="VISJENAZAH"></span>
@@ -4058,8 +4056,13 @@ hitung_tarif_rs();
                         }
         );
 	}
-	   function edit_berat(regpid){
-                NewWindow('?mod=eklaim_nh&cmd=edit_berat&regpid='+regpid,'edit_berat','350','200','yes');
+
+    function edit_berat(regpid){
+         NewWindow('?mod=eklaim_nh&cmd=edit_berat&regpid='+regpid,'edit_berat','350','200','yes');
+    }
+
+    function edit_tgl(regpid){
+	NewWindow('?mod=eklaim_nh&cmd=edit_tgl&regpid='+regpid,'edit_berat','350','200','yes');
     }
 </script>
 <!-- END: detail_idrg.html -->

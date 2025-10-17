@@ -16892,6 +16892,38 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
         $this->tpl = $tpl;
     }
 
+    function sub_edit_tgl($base){
+        $tpl = $base->_get_tpl('edit_tgl_eklaim.html'); // eklaim_separation
+        $regpid = $this->get_var('regpid');
+	$act = $this->get_var('act','');
+	$d = new dateparse;
+
+        if($act == 'yes'){
+		$tgl_pulang = $this->get_var('tgl_pulang', date('d-m-Y H:i:s'));
+		$tgl_masuk  = $this->get_var('tgl_masuk', date('d-m-Y H:i:s'));
+        	$ok = $base->dbQuery("UPDATE regpatient SET discharge_date = ".$tgl_pulang.", reg_date = '$tgl_masuk' WHERE regpid = ".$regpid);
+        
+                //$ok = $base->dbQuery("UPDATE general SET weight = ".($berat/1000)." WHERE regpid = ".$regpid);
+                if($ok){
+                        die("<script>alert('Berhasil Edit Tanggal Rawat !');window.opener.location.reload();window.close();</script>");
+                }else{
+                        die("<script>alert('Gagal Edit Tanggal Rawat !');window.close();</script>");
+                }
+        }
+
+        $rs = $base->dbQuery("SELECT to_char(a.discharge_date,'YYYY-MM-DD HH24:MI') as discharge_date, to_char(a.reg_date,'YYYY-MM-DD HH24:MI') reg_date 
+                                FROM regpatient a 
+                              WHERE a.regpid = ".$regpid);
+
+        $tpl->assign(array(
+		'VTGL_DIS'		=> $rs->fields['discharge_date'],
+		'VTGL_REG'		=> $rs->fields['reg_date'],
+                'VREGPID'               => $regpid,
+        ));
+
+        $this->tpl = $tpl;
+    }
+
     //B: buat_mobile_jkn
     function _send_request_jkn($base,$url,$data){
     //$url = "http://10.255.255.1/";
