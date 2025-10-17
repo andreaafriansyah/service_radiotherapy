@@ -23,10 +23,30 @@ form fieldset div span{
 .select2-results{
     font-size: 80%;
 }
+
+#lhd .ttl span.nme {
+    font-family: 'Trabold';
+    font-weight: bold;
+    font-size: 1.5em;
+    margin-bottom: 5px;
+}
+#lhd .ttl span {
+    display: block;
+}
  
 </style>
 <div class="btn_print">
   <input type="button" value="Excel"  onclick="to_excel();">
+</div>
+
+<div id="lhd" class="excel-only" style="display:none; margin-top:0px;">
+    <div id="lhd" style="margin-top: 0px;">
+        <div class="ttl" style="margin-left: 10px ; margin-top: -5px; float: right;">
+		<span class="nme">{RS NAME}</span><br>
+		<span>Aging AP Dokter Belum Diverifikasi Unregistered</span><br>
+		<span>Periode : {VTGL1}</span>
+        </div>
+    </div>
 </div>
 
 <div class="general-container">
@@ -34,35 +54,35 @@ form fieldset div span{
 <table style="width: 100%;" class="typ1 strp">
     <thead>
     	<tr>
-    		<th width="2%">No</th>
-            <th>{{Nama Dokter}}</th>
-	    <td>{{No RM}}</td>
-	    <td>{{Nama Pasien}}</td>
-	    <td>{{No Reg}}</td>
-        <td>{{Tindakan}}</td>
-	    <td>{{Penjamin}}</td>
-        <td>{{Tanggal Dokumen}}</td>
+    	<th width="2%">No</th>
+	<td>{{Tanggal Dokumen}}</td>
         <td>{{Type Transaksi}}</td>
         <td>{{Kode Dokumen}}</td>
+            <th>{{Nama Dokter}}</th>
+	    <td>{{No Reg}}</td>
+	    <td>{{No RM}}</td>
+	    <td>{{Nama Pasien}}</td>
+        <td>{{Tindakan}}</td>
         <td>{{Deskripsi}}</td>
         <th width="20%">{{Nominal Sisa}}</th>
+	<td>{{Penjamin}}</td>
     	</tr>
     </thead>
 	<tbody>
         <!-- BEGIN DYNAMIC BLOCK: row -->
         <tr>
             <td>{vno}</td>
-            <td>{nama_dokter}</td>
-            <td>{vrm}</td>
-            <td>{nama_pasien}</td>
-            <td>{no_reg}</td>
-            <td>{VTINDAKAN}</td>
-            <td>{vifirm_name}</td>
-            <td>{VTRANS_DATE}</td>
+	    <td>{VTRANS_DATE}</td>
             <td>{VTRANS_TYPE}</td>
             <td>{VKODE_DOKUMEN}</td>
+            <td>{nama_dokter}</td>
+	     <td>{no_reg}</td>
+            <td>{vrm}</td>
+            <td>{nama_pasien}</td>
+            <td>{VTINDAKAN}</td>
             <td>{VKETERANGAN}</td>
             <td style="text-align: right;">{nominal}</td>
+	    <td>{vifirm_name}</td>
         </tr>
         <!-- END DYNAMIC BLOCK: row -->
     </tbody>
@@ -97,5 +117,12 @@ function to_excel(){
 	let url = 'index.php?mod=accounting_report_noheader&cmd=utang_dokter_belum_diproses_detail&tgl1='+params.get('tgl1')+'&doc_id='+params.get('doc_id')+'&is_excel=t';
 	window.location.replace(url);
 }
+
+$(document).ready(function(){
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('is_excel') === 't') {
+        $('#lhd').show();
+    }
+});
 </script>
 <!-- end utang_dokter_belum_proses_unregistered.html -->

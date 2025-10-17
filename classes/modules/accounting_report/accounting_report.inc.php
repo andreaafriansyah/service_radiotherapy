@@ -13380,7 +13380,7 @@ $sql    = "SELECT * FROM (
 	    $this->tpl = $tpl;
 	}
     	function sub_utang_dokter_belum_proses($base){
-    //if($this->S['userdata']->pid==1)$base->db->debug=true;
+   // if($this->S['userdata']->pid==1)$base->db->debug=true;
 
     $tpl = $base->_get_tpl('utang_dokter_belum_proses.html');
 
@@ -13407,6 +13407,7 @@ $sql    = "SELECT * FROM (
 
     $addsql = ($pid_dokter!='')?" AND d.pid=$pid_dokter":"";
 
+    $this->info_rs($base, $tpl);
     if($show=='')
     $rs = $base->dbquery("SELECT 1 WHERE 1=2");
     else
@@ -13417,10 +13418,11 @@ $sql    = "SELECT * FROM (
                           FROM gl_trans a
                           INNER JOIN gl_transdetail b ON a.gltid=b.gltid 
                           LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
-                          LEFT JOIN regpatient e ON e.regpid = c.regpid
+			 -- LEFT JOIN regpatient e ON e.regpid = c.regpid
+			LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89) THEN b.regpid ELSE c.regpid END
 			  --left join ap_medical_service aps on aps.bpid = c.bpid
                           --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
-			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE c.doctor_id END))
+			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id WHEN a.gttid IN (76,77,89) THEN e.doctor_id ELSE c.doctor_id END))
                           --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
 			  WHERE b.coaid=4804 AND a.is_posted='t' --and aps.bpid is null 
 			AND DATE(a.trans_Date)<='$tgl1' $addsql
@@ -13456,8 +13458,8 @@ $sql    = "SELECT * FROM (
       'VTGL1' => $tgl1,
       'cb_dokter' => $rs_dokter->getMenu2('pid_dokter',$pid_dokter,true,false,1,'id="pid_dokter"'),
       'total' => ($xls=='yes')?$total:number_format($total,2,',','.'),
-      'total_registered' => ($is_excel == 't') ? number_format($total_registered, 0, '', '') : number_format($total_registered, 2, ',', '.'),
-      'total_unregistered' => ($is_excel == 't') ? number_format($total_unregistered, 0, '', '') : number_format($total_unregistered, 2, ',', '.')
+      'total_registered' => ($is_excel == 't') ? number_format($total_registered, 2, '.', '') : number_format($total_registered, 2, ',', '.'),
+      'total_unregistered' => ($is_excel == 't') ? number_format($total_unregistered, 2, '.', '') : number_format($total_unregistered, 2, ',', '.')
     ));
 
     $this->tpl = $tpl;
@@ -13465,7 +13467,7 @@ $sql    = "SELECT * FROM (
 
         function sub_utang_dokter_belum_diproses_detail ($base)
 	{
-    	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    //	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
       
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	$pid_dokter = $this->get_var('doc_id');
@@ -13498,7 +13500,7 @@ $sql    = "SELECT * FROM (
 					$addsql .= " and d.pid = $pid_dokter";
 				}
 			}
-
+	$this->info_rs($base, $tpl);
       if ($jenis == 'registered') {
           $addsql .= " AND e.no_reg IS NOT NULL ";
       }
@@ -13513,7 +13515,8 @@ $sql    = "SELECT * FROM (
               FROM gl_trans a
               JOIN gl_transdetail b ON a.gltid = b.gltid
               LEFT JOIN bill_patient_row c ON b.bprid = c.bprid
-              LEFT JOIN regpatient e ON e.regpid = c.regpid
+	     -- LEFT JOIN regpatient e ON e.regpid = c.regpid
+		LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89) THEN b.regpid ELSE c.regpid END
               LEFT JOIN person f ON f.pid = e.pid
               LEFT JOIN insurance_firm g ON g.ifirm_id = e.ifirm_id
               JOIN gl_transtype w ON (a.gttid = w.gttid)
@@ -13521,7 +13524,7 @@ $sql    = "SELECT * FROM (
               LEFT JOIN (
                   SELECT pid, name_real FROM person WHERE pid < 3
               ) d ON d.pid = (
-                  CASE WHEN a.gttid = 19 THEN b.reff_id ELSE c.doctor_id END
+                  CASE WHEN a.gttid = 19 THEN b.reff_id WHEN a.gttid IN (76,77,89) THEN e.doctor_id ELSE c.doctor_id END
               )
               WHERE 
                   b.coaid = 4804
@@ -13542,12 +13545,13 @@ $sql    = "SELECT * FROM (
                                 FROM gl_trans a
                                 INNER JOIN gl_transdetail b ON a.gltid=b.gltid 
                                 LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
-                                left join regpatient e on e.regpid = c.regpid 
+				--left join regpatient e on e.regpid = c.regpid 
+				LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89) THEN b.regpid ELSE c.regpid END
                                 left join person f on f.pid = e.pid
                                 left join insurance_firm g on g.ifirm_id = e.ifirm_id
               --left join ap_medical_service aps on aps.bpid = c.bpid
                                 --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
-              LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE c.doctor_id END))
+              LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id WHEN a.gttid IN (76,77,89) THEN e.doctor_id ELSE c.doctor_id END))
                                 --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='24-03-2025'
               WHERE b.coaid=4804 AND a.is_posted='t' --and aps.bpid is null 
             AND DATE(a.trans_Date)<='$tgl1' $addsql
@@ -13571,7 +13575,7 @@ $sql    = "SELECT * FROM (
 	    		'nama_dokter'	=> $rs->fields['nama_dokter'],
 	    		'nama_pasien'	=> $rs->fields['nama_pasien'],
 	    		'no_reg'	=> $rs->fields['no_reg'],
-			    'nominal' 		=> $is_excel == 't' ? number_format($rs->fields['nominal'], 0, '', '') : number_format($rs->fields['nominal'], 2, ',', '.'),
+			    'nominal' 		=> $is_excel == 't' ? number_format($rs->fields['nominal'], 2, '.', '') : number_format($rs->fields['nominal'], 2, ',', '.'),
 			    'vrm'    => $this->get_medical_record_id($rs->fields['pid']),
 			    'vifirm_name'    => $rs->fields['ifirm_name'],
           'VTINDAKAN' => $rs->fields['description'],
@@ -13594,7 +13598,7 @@ $sql    = "SELECT * FROM (
 	    $tpl->assign(array(
 	    	'VTGL1' 	=> $tgl1,
 	    	'cb_dokter'	=> $rs_dokter->GetMenu2('pid_dokter', $pid_dokter, true, false, 1, 'class="textbox" id="pid_dokter"'),
-	    	'total' 	=> $is_excel == 't' ? number_format($total, 0, '', '') : number_format($total, 2, ',', '.'),
+	    	'total' 	=> $is_excel == 't' ? number_format($total, 2, '.', '') : number_format($total, 2, ',', '.'),
 	    ));
 		
 	    $this->tpl = $tpl;
