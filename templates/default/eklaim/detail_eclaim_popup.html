@@ -143,154 +143,92 @@ function copyIcd ()
     <form id="form" class="forms" action="" method="POST">
         <header style="background-color: darkgray; color: white;">Data Pasien</header>
         <div class="form-bg padding-10">
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label class="float-fix">Nama Pasien</label>
                     <p>{VPASIEN}</p>
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label class="float-fix">No RM</label>
                     <p>{VRM}</p>
                 </div>
             </fieldset>
-            <fieldset class="thd">
-                <div>
-                    <label class="float-fix">No Kartu</label>
-            <!-- B: new_discharge_covid --> 
-            {CB_NOKA_COVID}
-            <span class="fl txt-bold">&nbsp;&nbsp;</span>
-            <input type="text" name="no_kartu" id="hno_kartu" value="{VNOKA_COVID}" style="display:{VDISCOVID};width:150px;" class="float" />
-            <p style="display:{VDISCOVID2};">{VNOKA}</p>
-                    <!--p>{VNOKA}</p-->
-            <!-- E: new_discharge_covid -->
-                </div>
-            </fieldset>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label class="float-fix">Jenis Kelamin</label>
                     <p>{VSEX}</p>
                 </div>
             </fieldset>
-            <fieldset class="thd">
+            <fieldset class="fth">
                 <div>
                     <label class="float-fix">Tanggal Lahir</label>
                     <p>{TGLLAHIR}</p>
                 </div>
             </fieldset>
         </div>
-        <header style="background-color: darkgray; color: white;">Klaim</header>
+        <header style="background-color: darkgray; color: white;">Data Klaim</header>
         <div class="form-bg padding-10">
-            <fieldset class="thd">
-                <div>
-                    <label class="float-fix">Tanggal Masuk</label>
-                    <p>{REGDATE}</p>
-                </div>
-            </fieldset>
-            <fieldset class="thd">
-                <div>
-                    <label class="float-fix">Tanggal Pulang</label>
-            <!-- B: custom_tgl_plg -->
-            <input type="text" name="tgl_pulang" id="tgl_pulang" value="{VTGL_PULANG}" class="float" style="width:120px !important;" />
-            {SPN_TGL_PULANG}
-            <input type="text" name="jam_pulang" id="jam_pulang" value="{VJAM_PULANG}" class="float" style="width:80px !important;" />
-            <!-- E: custom_tgl_plg -->
-                </div>
-            </fieldset>
-            <fieldset class="thd">
-                <div>
-                    <label class="float-fix">Jaminan</label>
-                    <p>{PENJAMIN}</p>
-                </div>
-            </fieldset>
-            <!-- B : update_5.8.0b#1 -->
-        <fieldset class="thd">
-                <div>
-                    <label class="float-fix">Cara Masuk</label>
-            <p>{CARAMASUK}</p>
-                </div>
-            </fieldset>
-        <!-- E : update_5.8.0b#1 -->
-            <fieldset class="thd">
-                <div>
-                    <label class="float-fix">No SEP</label>
-            <p>{VSEP} {VNO_CLAIM}</p> <!-- new_payor_covid | tambah no_claim -->
-                </div>
-            </fieldset>
-            <fieldset class="thd">
-                <div>
-                    <label class="float-fix">Tipe</label>
-                    <p>{TIPE}</p>
-                </div>
-            </fieldset>
-            <fieldset class="thd">
-                <div>
-                    <label class="float-fix">CBG</label>
-                    <p>{CBG}</p>
-                </div>
-            </fieldset>
-            <fieldset class="thd">
-                <div>
-                    <label class="float-fix">Status</label>
-                    <p>{STATUS}</p>
-                </div>
-            </fieldset>
-            <fieldset class="thd">
-                <div>
-                    <label class="float-fix">Petugas</label>
-                    <p>{PETUGAS}</p>
-                </div>
-            </fieldset>
-        </div>
-        <div class="form-bg padding-10">
-            <fieldset class="fth">
+            <fieldset class="sxt">
                 <div>
                     <label class="float-fix">No. Peserta</label>
-                    <p>{VNOKA}</p>
+		    <!-- B: new_discharge_covid -->
+		    {CB_NOKA_COVID}
+		    <span class="fl txt-bold">&nbsp;&nbsp;</span>
+		    <input type="text" name="no_kartu" id="hno_kartu" value="{VNOKA_COVID}" style="display:{VDISCOVID};width:150px;" class="float" />
+		    <p style="display:{VDISCOVID2};">{VNOKA}</p>
+                    <!--p>{VNOKA}</p-->
+		    <!-- E: new_discharge_covid -->
                 </div>
             </fieldset>
-            <fieldset class="fth">
+            <fieldset class="sxt">
                 <div>
-                    <label class="float-fix">Nomor Surat Eligibilitas Peserta</label>
-                    <p>{VSEP}</p>
+                    <label class="float-fix">No SEP</label>
+		    <p>{VSEP} {VNO_CLAIM}</p> <!-- new_payor_covid | tambah no_claim -->
                 </div>
             </fieldset>
-            <fieldset class="fth">
+            <fieldset class="sxt">
+                <div>
+                    <label class="float-fix">Cara Pulang</label>
+                    {CARAPULANG}
+                </div>
+            </fieldset>
+            <fieldset class="sxt">
                 <div>
                     <label class="float-fix">Jaminan</label>
                     {PAYORCD}
                 </div>
             </fieldset>
-            <fieldset class="fth">
+            <fieldset class="sxt">
                 <div>
                     <label class="float-fix">COB</label>
                     {VCOB}
                 </div>
-            </fieldset>
-        </div>
-        <div class="form-bg padding-10">
-            <fieldset class="hlf">
+            </fieldset>            
+	    <!-- B : update_5.8.0b#1 -->
+	    <fieldset class="sxt">
                 <div>
-                    <label class="float-fix">Jenis Rawat</label>
-                    <p>
-                        {JNSRAWAT}
-                        <input id="ari" name="ari" type="checkbox" {VCHECKEDARI} onclick="open_intensif()" {DISRJ}/> <strong>Ada Rawat Intensif</strong>
-                        <input id="naik" name="naik" type="checkbox" {VCHECKNAIK} onclick="open_naik_kelas()" {DISRJ}/> <strong>Naik Kelas</strong>
-                    </p>
+                    <label class="float-fix">Cara Masuk</label>
+		    <p>{CARAMASUK}</p>
                 </div>
             </fieldset>
-            <fieldset class="hlf">
+	    <!-- E : update_5.8.0b#1 -->
+	    <div class="clear-fix"></div>
+            <fieldset class="sxt">
                 <div>
-                    <label class="float-fix">Kelas Rawat</label>
-                    {DROPKELAS}
+                    <label class="float-fix">Tanggal Masuk</label>
+                    <p>{REGDATE}</p>
                 </div>
             </fieldset>
-            <fieldset class="hlf">
+            <fieldset class="sxt">
                 <div>
-                    <label class="float-fix">Tanggal rawat</label>
-                    <p class="fl" style="margin-right: 10px;"><strong>Tgl Masuk :</strong> {REGDATE}</p>
-                    <p class="fl"><strong>Tgl Pulang : </strong>{DISDATE}</p>
+                    <label class="float-fix">Tanggal Pulang</label>
+            <!-- B: custom_tgl_plg -->
+            <input type="text" name="tgl_pulang" id="tgl_pulang" value="{VTGL_PULANG}" class="float" style="width:80px !important;" />
+            {SPN_TGL_PULANG}
+            <input type="text" name="jam_pulang" id="jam_pulang" value="{VJAM_PULANG}" class="float" style="width:70px !important;" />
+            <!-- E: custom_tgl_plg -->
                 </div>
             </fieldset>
             <fieldset class="hlf">
@@ -381,56 +319,195 @@ function copyIcd ()
             </p>
                 </div>
             </fieldset>
-            <fieldset class="hlf">
+            <fieldset class="sxt">
                 <div>
-                    <label class="float-fix">ADL Score</label>
-                    <p>
-                        <strong class="fl" style="padding-top: 10px;margin-right: 5px;">Sub Acute : </strong>
-                        <input id="sub_acute" name="sub_acute" class="fl" type="text" value="{SUBACUTE}" style="width:50px;margin-right: 10px;"/>
-                        <strong class="fl" style="padding-top: 10px;margin-right: 5px;">Cronic : </strong>
-                        <input id="cronic" name="cronic" class="fl" type="text" value="{CRONIC}" style="width:50px;" />
-                    </p>
+                    <label class="float-fix">Umur</label>
+                    <p>{VUMUR} Tahun</p>
                 </div>
             </fieldset>
-            <fieldset class="hlf">
-                <div>
-                    <label class="float-fix">Cara Pulang</label>
-                    {CARAPULANG}
-                </div>
-            </fieldset>
-            <fieldset class="hlf">
+            <fieldset class="sxt">
                 <div>
                     <label class="float-fix">DPJP</label>
                     <p>{DOKTER}</p>
                 </div>
             </fieldset>
-            <fieldset class="hlf">
+            <fieldset class="sxt">
                 <div>
-                    <label class="float-fix">Jenis Tarif</label>
-                    {JENISTARIF}
+                    <label class="float-fix">LOS (Hari)</label>
+                    <p>{LOS}</p>
                 </div>
             </fieldset>
-            <fieldset class="hlf" style="display:{DISEKS};">
-                <div>
-                    <label class="float-fix">Tarif Poly Eksekutif</label>
-                    <input type="text" id="tarif_poly_eks" name="tarif_poly_eks" value="{TARIF_POLY_EKS}"/>
-                    <span class="txt-danger"> * (Masukan nilai tagihan untuk poly eksekutif <br><b style="font-weight:bold; font-style:italic">yang dibayarkan oleh pasien.</b> Mohon isi dengan benar)</span>
-                </div>
+	    <div class="clear-fix"></div>
+
+	    <fieldset class="thd">
+		    <fieldset class="hlf" style="min-height:0px !Important;">
+			    <div>
+                                    <p>
+				    <input id="ari" name="ari" type="checkbox" {VCHECKEDARI} onclick="open_intensif()" {DISRJ}/> <strong>Ada Rawat Intensif</strong>
+                                    </p>
+                            </div>
+                    </fieldset>
+		    <fieldset class="hlf row_rawat_intensif" style="min-height:0px !Important;display:{ROWINTENSIF}">
+                            <div>
+				    <p>
+				    <input id="is_ventilator" name="is_ventilator" type="checkbox" value="t" onclick="tampil_ventilator()"  {CHECKEDVENTILATOR}/> <strong>Pemakaian Ventilator ?</strong>
+				    </p>
+                            </div>
+                    </fieldset>
+		    <fieldset class="hlf row_ventilator" style="display:{ROWVENTILATOR}">
+                        <div>
+                            <label class="float-fix">Intubasi</label>
+                            <input type="text" name="tgl_intubasi" id="tgl_intubasi" value="{VINTUBASI}" class="float" style="width:40% !important;" readonly onchange="menghitung_waktu()">
+                            <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl_intubasi', 'y-mm-dd')"></span>
+                            <input type="text" name="jam_intubasi" id="jam_intubasi" value="{VJAMINTUBASI}" class="float" style="width:70px !important;" onkeyup="hitung_durasi_jam()">
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf row_ventilator" style="display:{ROWVENTILATOR}">
+                        <div>
+                            <label class="float-fix">Ekstubasi</label>
+                            <input type="text" name="tgl_ekstubasi" id="tgl_ekstubasi" value="{VEKSTUBASI}" class="float" style="width:40% !important;" readonly onchange="menghitung_waktu()">
+                            <span class="float append fas fa-calendar-alt" onclick="return showCalendar('tgl_ekstubasi', 'y-mm-dd')"></span>
+                            <input type="text" name="jam_ekstubasi" id="jam_ekstubasi" value="{VJAMEKSTUBASI}" class="float" style="width:70px !important;" onkeyup="hitung_durasi_jam()">
+                        </div>
+                    </fieldset>
+		    <div class="clear-fix"></div>
+                    <fieldset class="hlf row_ventilator" style="display:{ROWINTENSIF}">
+                        <div>
+                            <label class="float-fix">
+                                Rawat Intensif (hari)
+                            </label>
+                            <input id="rawat_intensif" name="rawat_intensif" type="text" value="{RAWATINTENSIF}" style="width:40px" />
+                        </div>
+                    </fieldset>
+                    <fieldset class="hlf row_ventilator" style="display:{ROWINTENSIF}">
+                        <div>
+                            <label class="float-fix">Ventilator (jam)</label>
+                            <input id="ventilator" name="ventilator" type="text" value="{VENTILATOR}" style="width:40px" />
+                        </div>
+                    </fieldset>
             </fieldset>
+	    <fieldset class="fot">
+		    <fieldset class="hlf" style="min-height:0px !Important;">
+                        <div>
+			    <p>
+			    <input id="naik" name="naik" type="checkbox" {VCHECKNAIK} onclick="open_naik_kelas()" {DISRJ}/> <strong>Naik Kelas</strong>
+			    </p>
+                        </div>
+                    </fieldset>
+                    <fieldset class="row_naik_kelas" style="padding-left:5px;display:{ROWNAIKKELAS}">
+                        <div>
+                            <input id="naik_kelas2" name="naik_kelas_ke" type="radio" value="kelas_2" {CHKK2} /><lbl>Kelas 2</lbl>
+			    <input id="naik_kelas1" name="naik_kelas_ke" type="radio" value="kelas_1" {CHKK1}/><lbl>Kelas 1</lbl>
+                            <input id="naik_kelasvip" name="naik_kelas_ke" type="radio" value="vip" {CHKKVIP}/><lbl>VIP</lbl>
+                            <input id="naik_kelasvvip" name="naik_kelas_ke" type="radio" value="vvip" {CHKKVVIP}/><lbl>VVIP</lbl>
+
+                            <div id="pctp" style="display:{DISSELVIP};">
+                                <i class="txt-danger">Persentase Tambahan Biaya Yang Dibayar Pasien Untuk Naik Kelas</i><br>
+                                <input id="pct" class="fl" name="pct" type="text" size="2" value="{PCT}" style="width: 40px;"> %
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="row_naik_kelas" style="padding-left:10px;display:{ROWNAIKKELAS}">
+                        <div>
+                            <label class="float-fix">Lama Naik Kelas (Hari)</label>
+                            <input id="los_naikkelas" name="los_naikkelas" type="text" value="{LOASNAIKKELAS}" style="width:40px" />
+                        </div>
+                    </fieldset>
+
+		    <fieldset class="hlf" style="display:{DISEKS};">
+                        <div>
+                            <label class="float-fix">Tarif Poly Eksekutif</label>
+                            <input type="text" id="tarif_poly_eks" name="tarif_poly_eks" value="{TARIF_POLY_EKS}"/>
+                            <span class="txt-danger"> * (Masukan nilai tagihan untuk poly eksekutif <br><b style="font-weight:bold; font-style:italic">yang dibayarkan oleh pasien.</b> Mohon isi dengan benar)</span>
+                        </div>
+                    </fieldset>		    
+            </fieldset>
+            <fieldset style="width:45%;">
+		<fieldset class="thd">
+                    <div>
+                        <label class="float-fix">Kelas Rawat</label>
+                        {DROPKELAS}
+                    </div>
+		</fieldset>
+		<fieldset class="foh">
+                    <div>
+                        <label class="float-fix">ADL Score</label>
+                        <p>
+                            <strong class="fl" style="padding-top: 10px;margin-right: 5px;">Sub Acute : </strong>
+                            <input id="sub_acute" name="sub_acute" class="fl" type="text" value="{SUBACUTE}" style="width:50px;margin-right: 10px;"/>
+                            <strong class="fl" style="padding-top: 10px;margin-right: 5px;">Cronic : </strong>
+                            <input id="cronic" name="cronic" class="fl" type="text" value="{CRONIC}" style="width:50px;" />
+                        </p>
+                    </div>
+                </fieldset>
+                <fieldset class="hlf" style="display:none;">
+                    <div>
+                        <label class="float-fix">Jenis Tarif</label>
+                        {JENISTARIF}
+                    </div>
+                </fieldset>
+            </fieldset>
+	    <div class="clear-fix"></div>
+
+            <!-- B: changelog_20221221_20230106_sitb -->
              <fieldset class="hlf" style="display:;">
+             <div>
+                 <label class="float-fix">Pasien TB</label>
+                 <strong class="fl" style="padding-top: 10px;margin-right: 15px;"><input type="checkbox" name="is_pasien_tb" id="is_pasien_tb_ya" value="t" onClick="return pasienTB();" {VCHKIS_PASIEN_TB} /> Ya </strong>
+                 <input type="text" name="nomor_register_sitb" id="nomor_register_sitb" value="{VSITB}" style="width:200px;margin-right: 15px;" class="fl sitb" />
+                 <input type="button" name="btn_sitb_validasi" id="btn_sitb_validasi" value="Validasi"  onClick="sitb_validasi();" class="btn btn-primary sitb" />
+                 <input type="button" name="btn_sitb_ubah" id="btn_sitb_ubah" value="Ubah"  onClick="sitb_ubah();" class="btn sitb" />
+                 <b id="txt_status_sitb">{VTXT_STATUS_SITB}</b>
+                 <input type="hidden" name="is_valid_sitb" id="is_valid_sitb" value="{VIS_VALID_SITB}" />
+                 <input type="hidden" name="is_ubah_sitb" id="is_ubah_sitb" value="0" />
+                 <br>
+                 <span class="use_sitb_bridging"><div style="display:{VDISIDTB};">(Nomor Bridging : <b style="cursor:pointer;color:#3276b1;" onClick="setSITB('{VIDTB}');">{VIDTB}</b> )</div></span>
+             </div>
+             </fieldset>
+             <!-- E: changelog_20221221_20230106_sitb -->
+	     <div class="clear-fix"></div>
+
+            <fieldset class="thd" style="display:none;">
                 <div>
-                    <label class="float-fix">Pasien TB
-                    </label>
-                    <strong class="fl" style="padding-top: 10px;margin-right: 15px;"><input type="checkbox" name="is_pasien_tb" id="is_pasien_tb_ya" value="t" onClick="return pasienTB();" {VCHKIS_PASIEN_TB} /> Ya </strong>
-                    <input type="text" name="nomor_register_sitb" id="nomor_register_sitb" value="{VSITB}" style="width:200px;margin-right: 15px;" class="fl sitb" />
-                    <input type="button" name="btn_sitb_validasi" id="btn_sitb_validasi" value="Validasi"  onClick="sitb_validasi();" class="btn btn-primary sitb" />
-                    <input type="button" name="btn_sitb_ubah" id="btn_sitb_ubah" value="Ubah"  onClick="sitb_ubah();" class="btn sitb" />
-                    <b id="txt_status_sitb">{VTXT_STATUS_SITB}</b>
-                    <input type="hidden" name="is_valid_sitb" id="is_valid_sitb" value="{VIS_VALID_SITB}" />
-                    <input type="hidden" name="is_ubah_sitb" id="is_ubah_sitb" value="0" />
+                    <label class="float-fix">Jaminan</label>
+                    <p>{PENJAMIN}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd" style="display:none;">
+                <div>
+                    <label class="float-fix">Tipe</label>
+                    <p>{TIPE}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd" style="display:none;">
+                <div>
+                    <label class="float-fix">CBG</label>
+                    <p>{CBG}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd" style="display:none;">
+                <div>
+                    <label class="float-fix">Status</label>
+                    <p>{STATUS}</p>
+                </div>
+            </fieldset>
+            <fieldset class="thd" style="display:none;">
+                <div>
+                    <label class="float-fix">Petugas</label>
+                    <p>{PETUGAS}</p>
                 </div>
             </fieldset>
         </div>
+        <div class="form-bg padding-10" style="display:none;">
+            <fieldset class="hlf">
+                <div>
+                    <label class="float-fix">Tanggal rawat</label>
+                    <p class="fl" style="margin-right: 10px;"><strong>Tgl Masuk :</strong> {REGDATE}</p>
+                    <p class="fl"><strong>Tgl Pulang : </strong>{DISDATE}</p>
+                </div>
+            </fieldset>
+        </div>
+        <div style="clear:both"> </div>
         <header style="background-color: darkgray; color: white;">Tarif</header>
         <div class="form-bg padding-10">
             <fieldset class="sxt">
@@ -1586,6 +1663,97 @@ function copyIcd ()
 
     detail_jenazah(); //new_discharge_covid
     });
+
+    //B: changelog_20221221_20230106_sitb
+     function sitb_validasi(){
+       var nomor_register_sitb = ($("#nomor_register_sitb").val()).trim();
+
+       if(nomor_register_sitb == ''){
+         alert("Nomor Register SITB Tidak boleh kosong");
+         return false;
+       }else{
+         $.ajax({
+           url : '?mod=eklaim_nh&cmd=verifikasi_sitb&regpid={REGPID}&no_sep={SEP}&no_sitb='+nomor_register_sitb, // eklaim_separation
+                             type: 'GET',
+                             crossDomain: true,
+                             dataType: 'json',
+                             success:function(data) {
+             if(data.response_code == '200'){
+               alert('Response Code :: '+data.response_code+'  \nResponse Message :: '+data.response_msg+'  \nResponse Status :: '+data.response_status+'  \nResponse Detail :: '+data.response_detail);
+
+               $("#txt_status_sitb").html(data.response_detail);
+               if(data.response_status == 'VALID'){
+                 $("#is_valid_sitb").val('t');
+                 $("#is_ubah_sitb").val('0');
+               }else{
+                 $("#is_valid_sitb").val('f');
+               }
+
+             }else if (data.response_code == '400'){
+               alert(data.response_msg);
+             }
+
+             pasienTB();
+                             },
+           error: function() {alert('gagal'); }
+         });
+       }
+     }
+
+         function pasienTB(){
+       if('{VIS_FINALISASI}' == 't'){ // Jika sudah final
+         $("#btn_sitb_validasi").css("display","none");
+         $("#btn_sitb_ubah").css("display","none");
+         $("#nomor_register_sitb").attr("readonly","readonly");
+
+         return false;
+       }else{
+             if($("#is_pasien_tb_ya").is(":checked")){
+
+           $("#nomor_register_sitb").css("display","");
+           var is_valid_sitb = $("#is_valid_sitb").val();
+           if(is_valid_sitb == 't'){
+             $("#btn_sitb_validasi").css("display","none");
+                               $("#btn_sitb_ubah").css("display","");
+             $("#nomor_register_sitb").attr("readonly","readonly");
+             $(".use_sitb_bridging").css("display","none");
+           }else{
+             $("#btn_sitb_validasi").css("display","");
+             $("#btn_sitb_ubah").css("display","none");
+             $("#nomor_register_sitb").removeAttr("readonlyi");
+             $(".use_sitb_bridging").css("display","");
+           }
+         }else{
+           if($("#is_ubah_sitb").val() == '0' &&  $("#nomor_register_sitb").val() != '') return false; // Kudu klik ubah dulu
+
+           $("#btn_sitb_validasi").css("display","none");
+                       $("#btn_sitb_ubah").css("display","none");
+           $("#nomor_register_sitb").css("display","none");
+           $("#nomor_register_sitb").removeAttr("readonly");
+           $(".use_sitb_bridging").css("display","none");
+         }
+
+         return true;
+       }
+     }
+         function sitb_ubah(){
+       $("#is_ubah_sitb").val('1');
+       $("#btn_sitb_validasi").css("display","");
+             $("#btn_sitb_ubah").css("display","none");
+             $("#nomor_register_sitb").removeAttr("readonly");
+       $("#txt_status_sitb").html('');
+     }
+
+     if('{VIDTB}' != ''){
+       $("#is_pasien_tb_ya").attr("checked","checked");
+     }
+
+     pasienTB();
+
+     function setSITB(no_id_tb){
+       $("#nomor_register_sitb").val(no_id_tb);
+     }
+     //E: changelog_20221221_20230106_sitb
    
     //B: new_discharge_covid
     function detail_jenazah(){
@@ -2249,6 +2417,10 @@ function copyIcd ()
             });
             console.log(deliveries);
         }
+        // changelog_20221221_20230106_sitb
+         if($("#is_pasien_tb_ya").is(':checked')){
+             url += '&is_pasien_tb_ya=t';
+         }
 
         $.ajax({
             url: '?mod=eklaim_nh&cmd=eclaim_fill_update&regpid={REGPID}&' + url + url_tarif,
@@ -2398,6 +2570,11 @@ function copyIcd ()
         var urlselectedcmg = '&sp=' + selected_sp + '&spro=' + selected_spro + '&sinv=' + selected_sinv + '&sdrug=' + selected_sdrug;
 
         var url = 'sep=' + sep + '&special_cmg=' + special_cmg + urlselectedcmg;
+        //B: changelog_20221221_20230106_sitb
+         if($("#is_pasien_tb_ya").is(':checked')){
+                 url += '&is_pasien_tb_ya=t';
+         }
+        //E: changelog_20221221_20230106_sitb
         $.ajax({
             url: '?mod=eklaim_nh&cmd=eclaim_grouping_stage2&regpid={REGPID}&' + url,
             type: 'GET',
