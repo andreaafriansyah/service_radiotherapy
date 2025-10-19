@@ -6495,6 +6495,12 @@ print_r($response);
       curl_setopt($ch,CURLOPT_TIMEOUT,10); //Limit 10 Detik 
       $result = curl_exec($ch);
 
+    if($this->S['userdata']->pid == 1){
+    //$this->myprint_r($url);
+    //$this->myprint_r($post);
+    //$this->myprint_r($result);
+    }
+
     if(curl_errno($ch))
     {
         if(strpos(curl_error($ch),'timed out')){
@@ -7694,8 +7700,15 @@ print_r($response);
         //E: update_5.8.3b#1 apgar
 
         //B: update_5.8.3b#1
-        $is_persalinan = false;
-        $rsicd10 = $base->dbQuery("SELECT a.* FROM diagnosa_procedure_inagrouper a WHERE a.regpid = $regpid AND a.is_diagnosa = 't'");
+	$is_persalinan = false;
+	//B: FT-191314-Poin_2
+	/*
+	 * Ganti patokan pengecekan kode ICD10, bisa custom jika ingin ke table tertentu (default ke inputan ICD dari dokter)
+	 * */
+	//$rsicd10 = $base->dbQuery("SELECT a.* FROM diagnosa_procedure_inagrouper a WHERE a.regpid = $regpid AND a.is_diagnosa = 't'");
+	$rsicd10 = $base->dbQuery("SELECT b.kode as code FROM patient_icd a, icd10 b WHERE a.icdid = b.icdid AND a.regpid = ".$regpid." ");
+	//E: FT-191314-Poin_2
+	
         while(!$rsicd10->EOF){
                   switch (substr($rsicd10->fields['code'],0,3)) {
                     case 'O80': $is_persalinan = true;break;
@@ -7706,7 +7719,18 @@ print_r($response);
                   }
                   $rsicd10->moveNext();
         }
-        $tpl->assign('DISPPERSALINAN', $is_persalinan ? '' : 'none');
+	$tpl->assign('DISPPERSALINAN', $is_persalinan ? '' : 'none');
+
+	//B: FT-191314-Poin_2
+	if($is_persalinan){
+		$stat_persalinan = 1;
+	}else{
+		$stat_persalinan = 0;
+	}
+
+	$tpl->assign('VSTAT_PERSALINAN',$stat_persalinan);
+	//E: FT-191314-Poin_2
+
         //E: update_5.8.3b#1
 
         //B: update_5.8.0b#1
@@ -8178,7 +8202,9 @@ print_r($response);
             $disselvip = "";
         }
 
-        // start  PMK No4
+	// start  PMK No4
+	// B: FT-191314-
+	/*
         $tarif_kelas_1  = $rs->fields['tarif_alternatif_kelas1'];
         $tarif_kelas_2  = $rs->fields['tarif_alternatif_kelas2'];
         $tarif_kelas_3  = $rs->fields['tarif_alternatif_kelas3'];
@@ -8189,7 +8215,12 @@ print_r($response);
             $kelas_hitung           = $rs->fields['tarif_alternatif_kelas2'];
         } else if ($rs->fields['kelas_kirim'] == 3) {
             $kelas_hitung           = $rs->fields['tarif_alternatif_kelas3'];
-        }
+	}
+	 */
+
+	$tarif_kelas_1 = $tarif_kelas_2 = $tarif_kelas_3 = $rs->fields['tarif_total_klaim'];
+        $kelas_hitung = $rs->fields['tarif_total_klaim'];
+	// E: FT-191314-
 
         if ($rs->fields['value_naik_kelas'] == 'vip' && $rs->fields['kelas_kirim'] == 1) {
             // kalau naik dari kelas 1 ke vip
@@ -8552,6 +8583,7 @@ print_r($response);
 
         'VDISADMIN2'                    => ($this->S['userdata']->pid == 1) ? '' : 'none',
             'SID'                                                                                => MYSID,
+            'VIDRG' => $rs->fields['hcbgid'] != '' ? '' : 'none', // FT-191314-
         ));
 
         $this->tpl = &$tpl;
@@ -9940,8 +9972,15 @@ print_r($response);
             $ret['msg'] = "Gagal Hapus data ! \nData Grouping Sudah di Finalisasi";
             $ok = false;
         }else{
-            $dpid = $this->get_var('dpid');
-            $ok = $base->dbQuery("DELETE FROM diagnosa_procedure_inagrouper WHERE dpid = ".$dpid);
+	    $dpid = $this->get_var('dpid','','int');
+	    //B: FT-191314-
+	    //$ok = $base->dbQuery("DELETE FROM diagnosa_procedure_inagrouper WHERE dpid = ".$dpid);
+	    if($dpid){
+	    	$ok = $base->dbQuery("DELETE FROM diagnosa_procedure_inagrouper WHERE dpid = ".$dpid);
+	    }else{
+	    	$ok = $base->dbQuery("DELETE FROM diagnosa_procedure_inagrouper WHERE code = '".$code."' AND is_diagnosa = '".$is_diagnosa."' AND regpid = ".$regpid);
+	    }
+	    //E: FT-191314-
         }
     }elseif($act == 'import_inagrouper'){
         if($cek_final == 't'){
@@ -10553,20 +10592,31 @@ print_r($response);
         );
 
         $json_request         = json_encode($request);
-        $encrypted            = $this->_mc_encrypt($base, $json_request);
-    	$ok                   = $this->_eclaim_send_services($url, $encrypted);	
+        //B: FT-191314-
+        //$encrypted            = $this->_mc_encrypt($base, $json_request);
+    //$ok                   = $this->_eclaim_send_services($url, $encrypted);
+	    $encript_data_eclaim  = $this->_is_encrypt_request($base, $url);
+        if($encript_data_eclaim == 't'){
+          $encrypted            = $this->_mc_encrypt($base,$json_request);
+          $ok                   = $this->_eclaim_send_services($url,$encrypted);
+          $response             = $this->_mc_decrypt($base,$ok);
+          $response_log         = json_decode($response, true);
+        } else if ($encript_data_eclaim == 'f'){
+          $ok                   = $this->_eclaim_send_services($url,$json_request);
+          $response_log         = json_decode($ok, true);
+	}
+	//E: FT-191314-
 
-	if($ok == '404') {
-        	$arr = array(
-            		"response_code"            => 404,
-            		"response_msg"             => "Koneksi ke Aplikasi E-Klaim Gagal !!",
-		);
+    if($ok == '404') {
+        $arr = array(
+            "response_code"            => 404,
+            "response_msg"             => "Koneksi ke Aplikasi E-Klaim Gagal !!",
+            );
+        die(json_encode($arr));
+    }
+        //$response             = $this->_mc_decrypt($base, $ok); // FT-191314-
 
-        	die(json_encode($arr));
-    	}
-        $response             = $this->_mc_decrypt($base, $ok);
-
-        $response_log         = json_decode($response, true);
+        //$response_log         = json_decode($response, true); // FT-191314-
         $codestatus           = $response_log['metadata']['code'];
         $message              = $response_log['metadata']['message'];
         $duplicate            = $response_log['duplicate'];
@@ -10862,10 +10912,10 @@ print_r($response);
                         "persalinan"            => $persalinan,
                         //E: update_5.8.3b#1
                         "discharge_status"          => $disstatus,
-                        "diagnosa"                  => $icd10,
-            "procedure"                 => $icd9,
-            "diagnosa_inagrouper"       => $diagina, // update_ina_grouper
-            "procedure_inagrouper"      => $proina, // update_ina_grouper
+                        //"diagnosa"                  => $icd10, // FT-191314- (dikomen kebutuhan idrg)
+            //"procedure"                 => $icd9, // FT-191314- (dikomen kebutuhan idrg)
+            //"diagnosa_inagrouper"       => $diagina, // update_ina_grouper // FT-191314- (dikomen kebutuhan idrg)
+            //"procedure_inagrouper"      => $proina, // update_ina_grouper // FT-191314- (dikomen kebutuhan idrg)
                         "adl_sub_acute"             => $subacute,
                         "adl_chronic"               => $cronic,
             "tarif_rs"                  => $tarif_rs,
@@ -10884,11 +10934,12 @@ print_r($response);
                         "icu_indikator"             => $icu_indikator,
                         "icu_los"                   => $icu_los,
                         "ventilator_hour"           => $ventilator,
-			            "ventilator"                =>  array(
-                                                            'use_ind'    => ($is_ventilator) ? 1 : 0,
-                                                            'start_dttm' => ($tgl_intubasi != '') ? $start_dttm : '',
-                                                            'stop_dttm'  => ($tgl_ekstubasi != '') ? $stop_dttm : '',
-                                                        ),
+
+                        "ventilator"                =>  array(
+                                                                'use_ind'    => ($is_ventilator == 't') ? 1 : 0, // FT-191314- (Penyesuaian bugs ventilator, bisa pastikan tiap projek masing masing, beberapa projek sudah sesuai)
+                                                                'start_dttm' => ($tgl_intubasi != '') ? $start_dttm : '',
+                                                                'stop_dttm'  => ($tgl_ekstubasi != '') ? $stop_dttm : '',
+                                                    ),
                         "kode_tarif"                => $kodetarif,
                         "payor_id"                  => $payor_id,
                         "payor_cd"                  => $payor_cd,
@@ -10909,10 +10960,24 @@ print_r($response);
       if($this->S['userdata']->pid == 1){
         //$this->myprint_r($request);
       }
-      $encrypted            = $this->_mc_encrypt($base,$json_request);
-      $ok                   = $this->_eclaim_send_services($url,$encrypted);
-      $response             = $this->_mc_decrypt($base,$ok);
-      $response_log         = json_decode($response, true);
+
+      //B: FT-191314-
+      //$encrypted            = $this->_mc_encrypt($base,$json_request);
+      //$ok                   = $this->_eclaim_send_services($url,$encrypted);
+      //$response             = $this->_mc_decrypt($base,$ok);
+      //$response_log         = json_decode($response, true);
+      $encript_data_eclaim  = $this->_is_encrypt_request($base, $url);
+      if($encript_data_eclaim == 't'){
+          $encrypted            = $this->_mc_encrypt($base,$json_request);
+          $ok                   = $this->_eclaim_send_services($url,$encrypted);
+          $response             = $this->_mc_decrypt($base,$ok);
+          $response_log         = json_decode($response, true);
+      } else if ($encript_data_eclaim == 'f'){
+          $ok                   = $this->_eclaim_send_services($url,$json_request);
+          $response_log         = json_decode($ok, true);
+      }
+      //E: FT-191314-
+
       $codestatus           = $response_log['metadata']['code'];
       $message              = $response_log['metadata']['message'];
 
@@ -11048,9 +11113,11 @@ print_r($response);
             }
             //E: update_5.8.3b#1
 
-            $record['is_ventilator']        = ($is_ventilator) ? 1 : 0;
+            // B : tambahan_Ventilator
+            $record['is_ventilator']        = ($is_ventilator == 't') ? 1 : 0; // FT-191314- (Penyesuaian bugs ventilator, bisa pastikan tiap projek masing masing, beberapa projek sudah sesuai)
             $record['intubasi']             = ($tgl_intubasi != '') ? $start_dttm : '';
-            $record['ekstubasi']            = ($tgl_ekstubasi != '') ? $stop_dttm : ''; 
+            $record['ekstubasi']            = ($tgl_ekstubasi != '') ? $stop_dttm : '';
+            // E : tambahan_Ventilator
 
         if ($jnsrawat==2){
           $record['tipe_kelas_kirim_rajal']             = $klsrawat;
@@ -11753,7 +11820,8 @@ print_r($response);
       $request = array(
                    "metadata"=>array(
                                   "method"          => "grouper",
-                                  "stage"           => 1,
+				  "stage"           => 1,
+				  "grouper"         => "inacbg" // FT-191314-
                                ),
                    "data"    =>array(
                                 "nomor_sep"         => $no_sep
@@ -11762,10 +11830,18 @@ print_r($response);
                 );
 
       $json_request         = json_encode($request);
-      $encrypted            = $this->_mc_encrypt($base,$json_request);
-      $ok                   = $this->_eclaim_send_services($url,$encrypted);
-      $response             = $this->_mc_decrypt($base,$ok);
-      $response_log         = json_decode($response, true);
+      //B: FT-191314-
+      $encript_data_eclaim = $this->_is_encrypt_request($base, $url); 
+      if($encript_data_eclaim == 't'){
+          $encrypted            = $this->_mc_encrypt($base,$json_request);
+          $ok                   = $this->_eclaim_send_services($url,$encrypted);
+          $response             = $this->_mc_decrypt($base,$ok);
+          $response_log         = json_decode($response, true);
+      } else if ($encript_data_eclaim == 'f'){
+          $ok                   = $this->_eclaim_send_services($url,$json_request);
+          $response_log         = json_decode($ok, true);
+      }
+      //E: FT-191314-
       $codestatus           = $response_log['metadata']['code'];
       $message              = $response_log['metadata']['message'];
 
@@ -11844,6 +11920,35 @@ print_r($response);
       //echo $s_sp.'=='.$s_spro.'=='.$s_si.'=='.$s_sd;   
       
       if ($codestatus =='200'){
+	//B: FT-191314-
+        $request = array(
+          "metadata" => array(
+              "method"          => "get_claim_data",
+          ),
+          "data"    => array(
+              "nomor_sep"         => $no_sep,
+          )
+        );
+
+        $json_request         = json_encode($request);
+        if($encript_data_eclaim == 't'){
+          $encrypted            = $this->_mc_encrypt($base,$json_request);
+          $ok                   = $this->_eclaim_send_services($url,$encrypted);
+          $response             = $this->_mc_decrypt($base,$ok);
+          $response_log_1         = json_decode($response, true);
+        } else if ($encript_data_eclaim == 'f'){
+          $ok                   = $this->_eclaim_send_services($url,$json_request);
+          $response_log_1         = json_decode($ok, true);
+        }
+
+        $codestatus           = $response_log_1['metadata']['code'];
+        $message              = $response_log_1['metadata']['message'];
+	$datax                = $response_log_1['response']['data'];
+	if ($this->S['userdata']->pid == 1){
+		//$this->myprint_r($response_log_1);
+	}
+        //E: FT-191314-
+
         // mulai input ke history_cbg
 
         $base->db->beginTrans();
@@ -11859,13 +11964,24 @@ print_r($response);
           $record['pid']                  = $base->dbGetOne("select pid from regpatient where regpid=".$regpid);
         }
 
-        $record['cbg_code']                          = $response_log['response']['cbg']['code'];
-        $record['description']                       = $response_log['response']['cbg']['description'];
+        $record['cbg_code']                          = $response_log['response_inacbg']['cbg']['code']; // FT-191314- (Ganti response jadi response_inacbg)
+        $record['description']                       = $response_log['response_inacbg']['cbg']['description']; // FT-191314- (Ganti response jadi response_inacbg)
         # B: update_5.8.3b#1
         //$record['tarif_cbg']                         = $response_log['response']['cbg']['tariff'];
-        $record['tarif_cbg']                 = $response_log['response']['cbg']['base_tariff'];
+        $record['tarif_cbg']                 = $response_log['response_inacbg']['base_tariff']; // FT-191314- (Ganti response jadi response_inacbg dan ga ada cbg)
         # E: update_5.8.3b#1
 
+	//B: FT-191314-
+        $add_payment_amt      = $datax['add_payment_amt'];
+	$record['pct']        = $datax['add_payment_pct'];
+	$record['add_payment_amt']  = $add_payment_amt;
+	$record['is_final_inacbg']  = 'f';
+	$record['inacbg_version']   = $response_log['response_inacbg']['inacbg_version'];
+        $record['modify_id']        = $this->S['userdata']->pid;
+        $record['modify_time']      = 'now()';
+	$record['tarif_total_klaim']= $response_log['response_inacbg']['tariff'];
+	//E: FT-191314-
+	
         // tarif alternatif
         $record['tarif_alternatif_kelas1']           = $response_log['tarif_alt']['0']['tarif_inacbg'];
         $record['tarif_alternatif_kelas2']           = $response_log['tarif_alt']['1']['tarif_inacbg'];
@@ -11886,10 +12002,10 @@ print_r($response);
 
     //B: update_ina_grouper 
     // response_inagrouper
-    $record['mdc_number']       = $response_log['response_inagrouper']['mdc_number'];
-        $record['mdc_description']  = $response_log['response_inagrouper']['mdc_description'];
-        $record['drg_code']     = $response_log['response_inagrouper']['drg_code'];
-    $record['drg_description']  = $response_log['response_inagrouper']['drg_description'];
+        $record['mdc_number']       = $datax['grouper']['response_idrg']['mdc_number']; // FT-191314- (Ganti ke datax)
+        $record['mdc_description']  = $datax['grouper']['response_idrg']['mdc_description']; // FT-191314- (Ganti ke datax)
+        $record['drg_code']         = $datax['grouper']['response_idrg']['drg_code']; // FT-191314- (Ganti ke datax)
+        $record['drg_description']  = $datax['grouper']['response_idrg']['drg_description']; // FT-191314- (Ganti ke datax)    
     //E: update_ina_grouper
     //if($base->db->debug==true) $this->myprint_r($record); 
 
@@ -12101,7 +12217,6 @@ print_r($response);
         $request = array(
                      "metadata"=>array(
                                     "method"          => "claim_final",
-                                    "stage"           => 2,
                                  ),
                      "data"    =>array(
                                   "nomor_sep"         => $no_sep,
@@ -12110,11 +12225,19 @@ print_r($response);
 
                   );
 
-        $json_request         = json_encode($request);
-        $encrypted            = $this->_mc_encrypt($base,$json_request);
-        $ok                   = $this->_eclaim_send_services($url,$encrypted);
-        $response             = $this->_mc_decrypt($base,$ok);
-        $response_log         = json_decode($response, true);
+	$json_request         = json_encode($request);
+	//B: FT-191314-
+        $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+        if($encript_data_eclaim == 't'){
+          $encrypted            = $this->_mc_encrypt($base,$json_request);
+          $ok                   = $this->_eclaim_send_services($url,$encrypted);
+          $response             = $this->_mc_decrypt($base,$ok);
+          $response_log         = json_decode($response, true);
+	}else{
+	  $ok                   = $this->_eclaim_send_services($url,$json_request);
+          $response_log         = json_decode($ok, true);
+	}
+	//E: FT-191314-
         $codestatus           = $response_log['metadata']['code'];
         $message              = $response_log['metadata']['message'];
 
@@ -12206,10 +12329,18 @@ print_r($response);
                   );
 
         $json_request         = json_encode($request);
-        $encrypted            = $this->_mc_encrypt($base,$json_request);
-        $ok                   = $this->_eclaim_send_services($url,$encrypted);
-        $response             = $this->_mc_decrypt($base,$ok);
-        $response_log         = json_decode($response, true);
+        //B: FT-191314-
+        $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+        if($encript_data_eclaim == 't'){
+          $encrypted            = $this->_mc_encrypt($base,$json_request);
+          $ok                   = $this->_eclaim_send_services($url,$encrypted);
+          $response             = $this->_mc_decrypt($base,$ok);
+          $response_log         = json_decode($response, true);
+	}elseif($encript_data_eclaim == 'f'){
+	  $ok                   = $this->_eclaim_send_services($url,$json_request);
+          $response_log         = json_decode($ok, true);
+	}
+	//E: FT-191314-
         $codestatus           = $response_log['metadata']['code'];
         $message              = $response_log['metadata']['message'];
 
@@ -12246,6 +12377,12 @@ print_r($response);
             $record['kemenkes_dc_status']   = $response_log['response']['data']['0']['kemkes_dc_status'];
             $record['bpjs_dc_status']   = $response_log['response']['data']['0']['bpjs_dc_status'];
             //E: new_discharge_covid
+
+	    //B: FT-191314-
+	    $record['modify_id']            = $this->S['userdata']->pid;
+	    $record['modify_time']          = 'NOW()';
+	    $record['is_claim_send']        = 't';
+	    //E: FT-191314-
 
                     if($cek >=1){
                           $sql        = $base->db->getUpdateSQL($rs,$record);
@@ -12298,7 +12435,6 @@ print_r($response);
         $request = array(
                      "metadata"=>array(
                                     "method"          => "reedit_claim",
-                                    "stage"           => 2,
                                  ),
                      "data"    =>array(
                                   "nomor_sep"         => $no_sep,
@@ -12307,10 +12443,18 @@ print_r($response);
                   );
 
         $json_request         = json_encode($request);
-        $encrypted            = $this->_mc_encrypt($base,$json_request);
-        $ok                   = $this->_eclaim_send_services($url,$encrypted);
-        $response             = $this->_mc_decrypt($base,$ok);
-        $response_log         = json_decode($response, true);
+        //B: FT-191314-
+        $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+        if($encript_data_eclaim == 't'){
+          $encrypted            = $this->_mc_encrypt($base,$json_request);
+          $ok                   = $this->_eclaim_send_services($url,$encrypted);
+          $response             = $this->_mc_decrypt($base,$ok);
+          $response_log         = json_decode($response, true);
+	}elseif($encript_data_eclaim == 'f'){
+	  $ok                   = $this->_eclaim_send_services($url,$json_request);
+	  $response_log         = json_decode($ok, true);
+	}
+	//E: FT-191314-
         $codestatus           = $response_log['metadata']['code'];
         $message              = $response_log['metadata']['message'];
 
@@ -12394,6 +12538,7 @@ print_r($response);
                      "metadata"=>array(
                                     "method"          => "grouper",
                                     "stage"           => 2,
+                                    "grouper"         => "inacbg" // FT-191314-
                                  ),
                      "data"    =>array(
                                   "nomor_sep"         => $no_sep,
@@ -12402,11 +12547,19 @@ print_r($response);
 
                   );
 
-        $json_request         = json_encode($request);
-        $encrypted            = $this->_mc_encrypt($base,$json_request);
-        $ok                   = $this->_eclaim_send_services($url,$encrypted);
-        $response             = $this->_mc_decrypt($base,$ok);
-        $response_log         = json_decode($response, true);
+	$json_request         = json_encode($request);
+	//B: FT-191314-
+	$encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+	if($encript_data_eclaim == 't'){
+          $encrypted            = $this->_mc_encrypt($base,$json_request);
+          $ok                   = $this->_eclaim_send_services($url,$encrypted);
+          $response             = $this->_mc_decrypt($base,$ok);
+          $response_log         = json_decode($response, true);
+	}elseif($encript_data_eclaim == 'f'){
+	  $ok                   = $this->_eclaim_send_services($url,$json_request);
+          $response_log         = json_decode($ok, true);
+	}
+	//E: FT-191314-
         $codestatus           = $response_log['metadata']['code'];
         $message              = $response_log['metadata']['message'];
 
@@ -12437,11 +12590,11 @@ print_r($response);
                             $record['pid']                  = $base->dbGetOne("select pid from regpatient where regpid=".$regpid);
                         }
 
-                      $record['cbg_code']                          = $response_log['response']['cbg']['code'];
-                      $record['description']                       = $response_log['response']['cbg']['description'];
+                      $record['cbg_code']                          = $response_log['response_inacbg']['cbg']['code']; // FT-191314- (ganti jadi response_inacbg)
+                      $record['description']                       = $response_log['response_inacbg']['cbg']['description']; // FT-191314- (ganti jadi response_inacbg)
                       # B: update_5.8.3b#1
                       //$record['tarif_cbg']                         = $response_log['response']['cbg']['tariff'];
-                      $record['tarif_cbg']                         =$response_log['response']['cbg']['base_tariff'];
+                      $record['tarif_cbg']                         =$response_log['response_inacbg']['base_tariff']; // FT-191314- (ganti jadi response_inacbg + apus cbg)
                       # E: update_5.8.3b#1
 
             if($this->S['userdata']->pid == 1){
@@ -12463,11 +12616,17 @@ print_r($response);
                       $record['tarif_prothesis']                   = $row['tariff'];
                       $record['special_cmg_drug']                  = $row['code'];
                       $record['special_cmg_drug_desc']             = $row['description'];
-                      $record['tarif_sdrug']                       = $row['tariff'];
+		      $record['tarif_sdrug']                       = $row['tariff'];
+
+                      //B: FT-191314-
+                      $record['special_cmg_inv']                   = $row['code'];
+                      $record['special_cmg_inv_desc']              = $row['description'];
+		      $record['tarif_sinv']                        = $row['tariff'];
+		      //E: FT-191314-
                       /* end di kosongkan dulu*/
 
 
-                      $special_cmg_option                         = $response_log['response']['special_cmg'];
+                      $special_cmg_option                         = $response_log['response_inacbg']['special_cmg']; // FT-191314- (ganti jadi response_inacbg)
                       $tipe_sp                                    = $special_cmg_option['0']['type'];
                       $tipe_spros                                 = $special_cmg_option['1']['type'];
                       $tipe_si                                    = $special_cmg_option['2']['type'];
@@ -12508,10 +12667,17 @@ print_r($response);
 
               //B: update_ina_grouper
               // response_inagrouper
-                $record['mdc_number']           = $response_log['response_inagrouper']['mdc_number'];
+	        //B: FT-191314- (dikomen, pada respon tidak terlihat ada)
+		/* 
+	        $record['mdc_number']           = $response_log['response_inagrouper']['mdc_number'];
                 $record['mdc_description']      = $response_log['response_inagrouper']['mdc_description'];
                 $record['drg_code']             = $response_log['response_inagrouper']['drg_code'];
-            $record['drg_description']      = $response_log['response_inagrouper']['drg_description'];
+		$record['drg_description']      = $response_log['response_inagrouper']['drg_description'];
+                */
+
+                $record['is_final_inacbg']      = 'f';
+		$record['tarif_total_klaim']    = $response_log['response_inacbg']['tariff'];
+                //E: FT-191314-
             //E: update_ina_grouper
 
                     if($cek >=1){
@@ -12945,10 +13111,18 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
     
     $url                  = $base->dbGetOne("select data from configs_rs where confname='link_eclaim'");
     $json_request = json_encode($request);
-    $encrypted    = $this->_mc_encrypt_berkas($base,$json_request);
-    $ok           = $this->_eclaim_send_services($url,$encrypted);
-    $response     = $this->_mc_decrypt_berkas($base,$ok);
-        $response_log = json_decode($response, true);
+
+    //B: FT-191314-
+    if($encript_data_eclaim == 't'){
+        $encrypted    = $this->_mc_encrypt_berkas($base,$json_request);
+        $ok           = $this->_eclaim_send_services($url,$encrypted);
+        $response     = $this->_mc_decrypt_berkas($base,$ok);
+	$response_log = json_decode($response, true);
+    }elseif($encript_data_eclaim == 'f'){
+        $ok           = $this->_eclaim_send_services($url,$json_request);
+        $response_log = json_decode($ok);
+    }
+    //E: FT-191314-
         $codestatus       = $response_log['metadata']['code'];
     $message      = $response_log['metadata']['message'];
     //$this->myprint_r($response_log);
@@ -13447,10 +13621,18 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
         );
         $json_request         = json_encode($request);
-        $encrypted            = $this->_mc_encrypt($base, $json_request);
-        $ok                   = $this->_eclaim_send_services($url, $encrypted);
-        $response             = $this->_mc_decrypt($base, $ok);
-    $response_log         = json_decode($response, true);
+        //B: FT-191314-
+        $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+        if($encript_data_eclaim == 't'){
+          $encrypted            = $this->_mc_encrypt($base, $json_request);
+          $ok                   = $this->_eclaim_send_services($url, $encrypted);
+          $response             = $this->_mc_decrypt($base, $ok);
+          $response_log         = json_decode($response, true);
+	}elseif($encript_data_eclaim == 'f'){
+	  $ok                   = $this->_eclaim_send_services($url, $json_request);
+          $response_log         = json_decode($ok, true);
+	}
+	//E: FT-191314-
     $this->myprint_r($response_log);
     //die();
         $codestatus           = $response_log['metadata']['code'];
@@ -23468,5 +23650,1259 @@ function sub_dokumen_kelengkapan($base)
         die("<script language='javascript'>alert('Konfigurasi Berhasil diSimpan'); window.location.replace('?mod=eklaim&cmd=konfigurasi&tipe=".$tipe."')</script>");
 
       }
+
+      //B: FT-191314-
+      function _is_encrypt_request($base, $url) {
+	$ret = 't'; // default encrypt
+	if($url != ''){
+		$url = strtolower($url);
+		$parts = parse_url($url);
+		$query = isset($parts['query']) ? $parts['query'] : ''; // aman dari undefined index
+
+		parse_str($query, $qs);
+
+		if (isset($qs['mode']) && $qs['mode'] === 'debug') {
+			$ret = 'f';
+		}		
+	}
+
+	return $ret;
+      }
+
+  function sub_patient_icd10($base){
+  //if ($this->S['userdata']->pid == 1) $base->db->debug = true;  
+  $regpid = $this->get_var('regpid');
+      
+  $sql = "SELECT b.nama, b.kode, a.is_utama
+          FROM patient_icd a
+          LEFT JOIN icd10 b ON (a.icdid=b.icdid)
+          WHERE a.regpid = $regpid
+          ORDER BY a.is_utama DESC";
+
+  $rs = $base->dbQuery($sql);
+
+  $dtJSON = array();
+    
+  while(!$rs->EOF){
+    $dtJSON[] = $rs->fields;
+    $rs->moveNext();
+  }
+     
+    die(json_encode($dtJSON));
+  }
+
+function sub_patient_icd9($base){
+  $regpid = $this->get_var('regpid');
+
+  $sql = "SELECT b.code, b.str FROM patient_icd9 a
+    LEFT JOIN icd9_rel b ON a.aui = b.aui
+    WHERE regpid = $regpid";
+
+  $rs = $base->dbQuery($sql);
+
+  $dtJSON = array();
+
+        while(!$rs->EOF)
+        {
+                $dtJSON[] = $rs->fields;
+                $rs->moveNext();
+        }
+
+
+        die(json_encode($dtJSON));
+}
+
+  function sub_get_icd9($base){
+    $aui = $this->get_var('aui');
+
+        $sql = "SELECT a.aui,a.cui,a.code,a.str,(SELECT nextval('patient_icd9_picd9_seq'::regclass)) as id 
+                                FROM icd9_rel a LEFT JOIN icd9 b ON (a.aui = b.paui)
+                WHERE b.paui IS NULL AND a.aui='{$aui}'";
+    
+    $rs  = $base->dbQuery($sql);
+
+      $dtJSON = array();
+      if($rs->EOF)
+      {
+          $dtJSON[] = array('status'=>'0');
+      }
+      else
+      {
+          $dtJSON[] = array('status'=>'1');
+      
+    while(!$rs->EOF)
+        {
+          $dtJSON[] = $rs->fields;
+          $rs->moveNext();
+        }
+      }
+
+    die(json_encode($dtJSON));
+  }
+
+  function sub_search_icd9($base){
+    //if( $this->S['userdata']->pid == '1' ) $base->db->debug=1;
+    $key = $this->get_var('q');
+    
+    $sql= "SELECT code, COALESCE(code, '') || ' - ' || COALESCE(str, '') as str, validcode
+          FROM icd9_rel
+          WHERE icd9_2010 = 't'
+          AND (lower(str) LIKE lower('%".$key."%') 
+          OR replace(lower(code), '.', '') LIKE lower('%".$key."%')
+          OR lower(code) LIKE lower('%".$key."%')
+          )
+          ORDER BY
+            CASE 
+              WHEN code ~ '^[0-9]+(\.[0-9]+)*$'  -- hanya angka & titik
+              THEN string_to_array(code, '.')::int[]
+            END,
+            code
+          ";
+    
+    $rs  = $base->dbQuery($sql);
+    $arr = array();
+
+    while(!$rs->EOF)
+    {    
+      $arr[] = array(
+        'str'       => $rs->fields['str'],
+        'code'       => $rs->fields['code'],
+        'validcode' => $rs->fields['validcode']
+      );
+      $rs->moveNext();
+    }
+    
+    header('Content-Type: application/json; charset=UTF-8');
+    die(json_encode($arr));
+  }
+
+  function sub_search_icd9_inacbg($base){
+    //if( $this->S['userdata']->pid == '1' ) $base->db->debug=1;
+    $key = $this->get_var('q');
+    
+    $sql= "SELECT aui, COALESCE(code, '') || ' - ' || COALESCE(str, '') as str 
+          FROM icd9_rel
+          WHERE icd9_2010 = 't' AND im = 'f' AND validcode_inacbg = 't'
+          AND (lower(str) LIKE lower('%".$key."%') 
+          OR replace(lower(code), '.', '') LIKE lower('%".$key."%')
+          OR lower(code) LIKE lower('%".$key."%')
+          )
+          ORDER BY
+            CASE 
+              WHEN code ~ '^[0-9]+(\.[0-9]+)*$'  -- hanya angka & titik
+              THEN string_to_array(code, '.')::int[]
+            END,
+            code
+          ";
+    
+    $rs  = $base->dbQuery($sql);
+    while(!$rs->EOF)
+    {    
+      echo ($rs->fields['str'].'|'.$rs->fields['aui']."\n");
+      $rs->moveNext();
+    }
+    
+    die();
+  }
+
+  function sub_search_icd10_inacbg($base){
+    $key = $this->get_var('q');
+
+    $sql= "SELECT kode, nama, 
+            COALESCE(kode, '') || ' - ' || COALESCE(nama, '') as str
+            FROM icd10
+            WHERE icd2010 = 't' AND im = 'f' AND validcode_inacbg = 't'
+            AND (lower(nama) LIKE lower('%".$key."%') 
+                OR replace(lower(kode), '.', '') LIKE lower('%".$key."%')
+                OR lower(kode) LIKE lower('%".$key."%')
+              )
+              ORDER BY
+            CASE 
+              WHEN kode ~ '^[0-9]+(\.[0-9]+)*$'  -- hanya angka & titik
+              THEN string_to_array(kode, '.')::int[]
+            END,
+            kode
+          ";
+    
+    $rs  = $base->dbQuery($sql);
+    while(!$rs->EOF)
+    {    
+      echo ($rs->fields['str'].'|'.$rs->fields['kode']."\n");
+      $rs->moveNext();
+    }
+    
+    die();
+  }
+
+  function sub_search_icd10($base){
+    // if( $this->S['userdata']->pid == '1' ) $base->db->debug=1;
+    $key = $this->get_var('q');
+    
+    $sql= "SELECT kode, validcode, accpdx, asterisk, nama, 
+            COALESCE(kode, '') || ' - ' || COALESCE(nama, '') as str
+            FROM icd10
+            WHERE icd2010 = 't' 
+            AND (lower(nama) LIKE lower('%".$key."%') 
+                OR replace(lower(kode), '.', '') LIKE lower('%".$key."%')
+                OR lower(kode) LIKE lower('%".$key."%')
+              )
+              ORDER BY
+              CASE 
+                WHEN kode ~ '^[0-9]+(\.[0-9]+)*$'  -- hanya angka & titik
+                THEN string_to_array(kode, '.')::int[]
+              END,
+              kode
+          ";
+    
+    $rs  = $base->dbQuery($sql);
+    $arr = array();
+    
+    while(!$rs->EOF)
+    {    
+      $arr[] = array(
+        'str'       => $rs->fields['str'],
+        'kode'      => $rs->fields['kode'],
+        'nama'      => $rs->fields['nama'],
+        'validcode' => ($rs->fields['validcode'] == 't') ? 't' : 'f',
+        'accpdx'    => ($rs->fields['accpdx'] == 't') ? 't' : 'f',
+        'asterisk'  => ($rs->fields['asterisk'] == 't') ? 't' : 'f'
+      );
+      $rs->moveNext();
+    }
+ 
+    die(json_encode($arr));
+  }
+
+  function sub_get_diagnosa($base){
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $sep = $this->get_var('sep');
+
+    $request = array(
+      "metadata"  => array(
+        "method"    => "idrg_diagnosa_get"
+      ),
+      "data"      => array(
+        "nomor_sep" => $sep
+      )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      die($response);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      die($ok);
+    }
+  }
+
+  function sub_get_prosedur($base){
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $sep = $this->get_var('sep');
+
+    $request = array(
+      "metadata"  => array(
+        "method"    => "idrg_procedure_get"
+      ),
+      "data"      => array(
+        "nomor_sep" => $sep
+      )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      die($response);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      die($ok);
+    }
+  }
+
+  function sub_set_diagnosa($base){
+    $diagnosa = $this->get_var('diagnosa');
+    $sep      = $this->get_var('sep');
+    $regpid   = $this->get_var('regpid');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"      => "idrg_diagnosa_set",
+        "nomor_sep"   => $sep
+        ),
+      "data"      => array(
+        "diagnosa"    => $diagnosa
+        )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }
+
+    $codestatus      = $response_log['metadata']['code'];
+    $message         = $response_log['metadata']['message'];
+
+    if($codestatus == '200'){
+      $base->db->beginTrans();
+      $record = array();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs = $base->dbquery($sql);
+
+      $record['icd10_idrg'] = $diagnosa;
+
+      $sql    = $base->db->getUpdateSQL($rs,$record);
+      $res    = $base->dbQuery($sql);
+
+      if($base->db->debug==true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($res){
+        $base->db->commitTrans(); 
+      }else{
+        $base->db->rollBackTrans();
+      } 
+    }
+
+    die($ok);
+  }
+
+  function sub_set_prosedur($base){
+    $prosedur = $this->get_var('prosedur');
+    $sep      = $this->get_var('sep');
+    $regpid   = $this->get_var('regpid');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"    => "idrg_procedure_set",
+        "nomor_sep" => $sep
+      ),
+      "data"      => array(
+        "procedure" => $prosedur
+      ),
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }
+
+    $codestatus      = $response_log['metadata']['code'];
+    $message         = $response_log['metadata']['message'];
+
+    if($codestatus == '200'){
+      $base->db->beginTrans();
+      $record = array();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs = $base->dbquery($sql);
+
+      $record['icd9_idrg'] = $prosedur;
+
+      $sql    = $base->db->getUpdateSQL($rs,$record);
+      $res    = $base->dbQuery($sql);
+
+      if($base->db->debug==true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($res){
+        $base->db->commitTrans(); 
+      }else{
+        $base->db->rollBackTrans();
+      } 
+    }
+
+    die($ok);
+  }
+
+  function sub_idrg_grouping($base){
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $regpid   = $this->get_var('regpid');
+    $no_sep   = $this->get_var('no_sep');
+    $pid_user = $this->S['userdata']->pid;
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $jenis_rawat = $base->dbGetOne("SELECT (CASE WHEN current_dept_nr = 5 THEN 'Rawat Inap' ELSE 'Rawat Jalan' END ) AS jenis_rawat FROM regpatient WHERE regpid = $regpid
+");
+
+    $request = array(
+      "metadata" => array(
+        "method"    => "grouper",
+        "stage"     => "1",
+        "grouper"   => "idrg"
+      ),
+      "data"     => array(
+        "nomor_sep" => $no_sep
+      )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }
+
+    $codestatus      = $response_log['metadata']['code'];
+    $message         = $response_log['metadata']['message'];
+    $mdc_number      = $response_log['response_idrg']['mdc_number'];
+    $mdc_description = $response_log['response_idrg']['mdc_description'];
+    $drg_code        = $response_log['response_idrg']['drg_code'];
+    $drg_description = $response_log['response_idrg']['drg_description'];
+
+    $mdc_color       = (strpos($mdc_description, 'Unrelated') !== false) ? 'red' : 'black';
+    $drg_color       = $mdc_color == 'red' ? 'red' : 'black';
+
+    $date = date("d M Y G:i");
+    $formatted_date = sprintf("%02d %s %d %02d:%02d", date("d"), date("M"), date("Y"), date("G"), date("i"));
+    
+    if($codestatus == '200'){
+      $base->db->beginTrans();
+      $record = array();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs = $base->dbquery($sql);
+
+      $record['drg_code']         = $drg_code;
+      $record['drg_description']  = $drg_description;
+      $record['mdc_number']       = $mdc_number;
+      $record['mdc_description']  = $mdc_description;
+      $record['is_final_idrg']    = 'f';
+      $record['is_claim_send']    = 'f';
+      $record['modify_id']        = $this->S['userdata']->pid;
+      $record['modify_time']      = 'now()';
+
+      $sql    = $base->db->getUpdateSQL($rs,$record);
+      $res    = $base->dbQuery($sql);
+
+      if($base->db->debug==true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($res){
+        $base->db->commitTrans(); 
+      }else{
+        $base->db->rollBackTrans();
+      } 
+    }
+
+    $arr = array(
+      "response_code"   => $codestatus,
+      "response_msg"    => $message,
+      "mdc_num"         => $mdc_number,
+      "mdc_desc"        => $mdc_description,
+      "drg_code"        => $drg_code,
+      "drg_desc"        => $drg_description,
+      "info"            => "iDRG @ " . $formatted_date,
+      "mdc_color"       => $mdc_color,
+      "drg_color"       => $drg_color,
+      'status'          => 'normal',
+      'header'          => 'Hasil Grouping iDRG',
+      'bg_color_header' => '#fff',
+      'bg_color_body'   => '#fff'
+    );
+
+    die(json_encode($arr));       
+  }
+
+  function sub_idrg_final($base){
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $regpid   = $this->get_var('regpid');
+    $pid_user = $this->S['userdata']->pid;
+    $no_sep   = $this->get_var('no_sep');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"      => "idrg_grouper_final"
+        ),
+      "data"      => array(
+        "nomor_sep"   => $no_sep
+        )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }
+
+    $codestatus           = $response_log['metadata']['code'];
+    $message              = $response_log['metadata']['message'];
+
+    $date = date("d M Y G:i");
+    $formatted_date = sprintf("%02d %s %d %02d:%02d", date("d"), date("M"), date("Y"), date("G"), date("i"));
+
+    if($codestatus == '200'){
+      $base->db->beginTrans();
+      $record = array();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs = $base->dbquery($sql);
+
+      $record['is_final_idrg'] = 't';
+      $record['modify_id']     = $this->S['userdata']->pid;
+      $record['modify_time']   = 'now()';
+
+      $sql    = $base->db->getUpdateSQL($rs,$record);
+      $res    = $base->dbQuery($sql);
+
+      if($base->db->debug==true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($res){
+        $base->db->commitTrans(); 
+      }else{
+        $base->db->rollBackTrans();
+      } 
+    }
+
+    $arr = array(
+      "response_code"     => $codestatus,
+      "response_msg"      => $message,
+      "status"            => 'Final',
+      "header"            => 'Hasil Grouping iDRG - Final',
+      "bg_color_header"   => '#ccddcc',
+      "bg_color_body"     => '#eeffee',
+    );
+
+    die(json_encode($arr));
+  }
+
+  function sub_idrg_edit($base){
+    // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $regpid = $this->get_var('regpid');
+    $no_sep = $this->get_var('no_sep');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"      => "idrg_grouper_reedit"
+        ),
+      "data"      => array(
+        "nomor_sep"   => $no_sep
+        )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }
+    
+    $codestatus           = $response_log['metadata']['code'];
+    $message              = $response_log['metadata']['message'];
+
+    $date = date("d M Y G:i");
+    $formatted_date = sprintf("%02d %s %d %02d:%02d", date("d"), date("M"), date("Y"), date("G"), date("i"));
+
+    if($codestatus == '200'){
+      $base->db->beginTrans();
+      $record = array();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs = $base->dbquery($sql);
+
+      $record['is_final_idrg']    = 'f';
+      $record['is_claim_send']    = 'f';
+      $record['is_final_inacbg']  = 'f';
+      $record['modify_id']        = $this->S['userdata']->pid;
+      $record['modify_time']      = 'now()';
+      
+
+      $sql    = $base->db->getUpdateSQL($rs,$record);
+      $res    = $base->dbQuery($sql);
+
+      if($base->db->debug==true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($res){
+        $base->db->commitTrans(); 
+      }else{
+        $base->db->rollBackTrans();
+      } 
+    }
+
+
+
+    $arr = array(
+      "response_code"     => $codestatus,
+      "response_msg"      => $message,
+      "status"            => 'normal',
+      "header"            => 'Hasil Grouping iDRG',
+      "bg_color_header"   => '#fff',
+      "bg_color_body"     => '#fff',
+    );
+
+    die(json_encode($arr));
+  }
+
+  function sub_import_idrg_to_inacbg($base){
+    $sep   = $this->get_var('sep');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"    => "idrg_to_inacbg_import"
+      ),
+      "data"      => array(
+        "nomor_sep" => $sep
+      )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }    
+
+    $codestatus     = $response_log['metadata']['code'];
+    $message        = $response_log['metadata']['message'];
+    $diagnosa       = $response_log['data']['diagnosa']['expanded'];
+    $prosedur       = $response_log['data']['procedure']['expanded'];
+
+    $arr  = array(
+      "response_code" => $codestatus,
+      "response_msg"  => $message,
+      "diagnosa"      => $diagnosa,
+      "prosedur"      => $prosedur
+    );
+
+    die(json_encode($arr));
+  }
+
+  function sub_get_diagnosa_inacbg($base){
+    $sep = $this->get_var('sep');
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"    => "inacbg_diagnosa_get"
+      ),
+      "data"      => array(
+        "nomor_sep" => $sep
+      )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      die($response);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      die($ok);
+    }
+  }
+
+  function sub_get_prosedur_inacbg($base){
+    $sep = $this->get_var('sep');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"    => "inacbg_procedure_get"
+      ),
+      "data"      => array(
+        "nomor_sep" => $sep
+      )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      die($response);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      die($ok);
+    }
+  }
+
+  function sub_set_diagnosa_inacbg($base){
+    $diagnosa = $this->get_var('diagnosa');
+    $sep      = $this->get_var('sep');
+    $regpid   = $this->get_var('regpid');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"      => "inacbg_diagnosa_set",
+        "nomor_sep"   => $sep
+        ),
+      "data"      => array(
+        "diagnosa"    => $diagnosa
+        )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }
+
+    $codestatus      = $response_log['metadata']['code'];
+    $message         = $response_log['metadata']['message'];
+
+    if($codestatus == '200'){
+      $base->db->beginTrans();
+      $record = array();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs = $base->dbquery($sql);
+
+      $record['icd10'] = $diagnosa;
+
+      $sql    = $base->db->getUpdateSQL($rs,$record);
+      $res    = $base->dbQuery($sql);
+
+      if($base->db->debug==true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($res){
+        $base->db->commitTrans(); 
+      }else{
+        $base->db->rollBackTrans();
+      }
+    }
+
+    die($ok);
+  }
+
+  function sub_set_prosedur_inacbg($base){
+    $prosedur = $this->get_var('prosedur');
+    $sep      = $this->get_var('sep');
+    $regpid   = $this->get_var('regpid');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"    => "inacbg_procedure_set",
+        "nomor_sep" => $sep
+      ),
+      "data"      => array(
+        "procedure" => $prosedur
+      ),
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }
+
+    $codestatus      = $response_log['metadata']['code'];
+    $message         = $response_log['metadata']['message'];
+
+    if($codestatus == '200'){
+      $base->db->beginTrans();
+      $record = array();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs = $base->dbquery($sql);
+
+      $record['icd9'] = $prosedur;
+
+      $sql    = $base->db->getUpdateSQL($rs,$record);
+      $res    = $base->dbQuery($sql);
+
+      if($base->db->debug==true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($res){
+        $base->db->commitTrans(); 
+      }else{
+        $base->db->rollBackTrans();
+      } 
+    }
+
+    die($ok);
+  }      
+
+  function sub_inacbg_final($base){
+    $regpid   = $this->get_var('regpid');
+    $pid_user = $this->S['userdata']->pid;
+    $no_sep   = $this->get_var('no_sep');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"      => "inacbg_grouper_final"
+        ),
+      "data"      => array(
+        "nomor_sep"   => $no_sep
+        )
+    );
+
+    $json_request = json_encode($request);
+
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }
+
+    $codestatus           = $response_log['metadata']['code'];
+    $message              = $response_log['metadata']['message'];
+    
+    if ($codestatus == 200){
+      $base->db->beginTrans();
+      $record = array();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs = $base->dbquery($sql);
+
+      $record['modify_id']        = $pid_user;
+      $record['modify_time']      = 'now()';
+      $record['is_final_inacbg']  = 't';
+
+      $sql  = $base->db->getUpdateSQL($rs,$record);
+      $ok   = $base->dbQuery($sql);
+
+      if($base->db->debug==true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($ok){
+        $base->db->commitTrans(); 
+      }else{
+        $base->db->rollBackTrans();
+      } 
+    }
+
+    $arr = array(
+      "response_code"     => $codestatus,
+      "response_msg"      => $message,
+      "status"            => 'Final',
+      "header"            => 'Hasil Grouping INACBG - Final',
+      "bg_color_header"   => '#ccddcc',
+      "bg_color_body"     => '#eeffee',
+    );
+
+    die(json_encode($arr));
+  }
+
+  function sub_inacbg_edit($base){
+    $regpid   = $this->get_var('regpid');
+    $pid_user = $this->S['userdata']->pid;
+    $no_sep   = $this->get_var('no_sep');
+
+    $url       = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'link_eclaim'");
+    $encript_data_eclaim = $this->_is_encrypt_request($base, $url);
+
+    $request = array(
+      "metadata"  => array(
+        "method"      => "inacbg_grouper_reedit"
+        ),
+      "data"      => array(
+        "nomor_sep"   => $no_sep
+        )
+    );
+
+    $json_request = json_encode($request);
+    //B: FT-191314-
+    if($encript_data_eclaim == 't'){
+      $encrypted            = $this->_mc_encrypt($base,$json_request);
+      $ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($response, true);
+    } else if ($encript_data_eclaim == 'f'){
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      $response_log         = json_decode($ok, true);
+    }
+    //E: FT-191314-
+
+    $codestatus           = $response_log['metadata']['code'];
+    $message              = $response_log['metadata']['message'];
+    
+    if ($codestatus == 200){
+      $base->db->beginTrans();
+      $record = array();
+
+      $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+      $rs = $base->dbquery($sql);
+
+      $record['modify_id']        = $pid_user;
+      $record['modify_time']      = 'now()';
+      $record['is_final_inacbg']  = 'f';
+
+      $sql  = $base->db->getUpdateSQL($rs,$record);
+      $ok   = $base->dbQuery($sql);
+
+      if($base->db->debug==true)
+      {
+        $base->db->rollBackTrans();
+        die('error : Debug');
+      }
+
+      if ($ok){
+        $base->db->commitTrans(); 
+      }else{
+        $base->db->rollBackTrans();
+      } 
+    }
+
+    $arr = array(
+      "response_code"     => $codestatus,
+      "response_msg"      => $message,
+      "status"            => 'normal',
+      "header"            => 'Hasil Grouping INACBG',
+      "bg_color_header"   => '#fff',
+      "bg_color_body"     => '#fff',
+    );
+
+    die(json_encode($arr));
+  }
+
+  function sub_get_grouping_idrg($base){
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    $regpid = $this->get_var('regpid');
+    $arr    = array();
+
+    $rs = $base->dbQuery("SELECT * FROM history_cbg WHERE regpid = $regpid");
+
+    if(!$rs->EOF){
+      if($rs->fields['is_final_idrg'] == 'f'){
+        $mdc_color  = 'black';
+        $drg_color  = 'black';
+        $status     = 'normal';
+        $header     = 'Hasil Grouping iDRG';
+        $bg_color_header  = '#fff';
+        $bg_color_body    = '#fff';
+        $pointer_events   = 'auto';
+      } else if($rs->fields['is_final_idrg'] == 't'){
+        $mdc_color  = 'black';
+        $drg_color  = 'black';
+        $status     = 'Final';
+        $header     = 'Hasil Grouping iDRG - Final';
+        $bg_color_header  = '#ccddcc';
+        $bg_color_body    = '#eeffee';
+        $pointer_events   = 'none';
+      }
+
+      $mdc_number           = $rs->fields['mdc_number'];
+      $mdc_description      = $rs->fields['mdc_description'];
+      $drg_code             = $rs->fields['drg_code'];
+      $drg_description      = $rs->fields['drg_description'];
+
+      $datetimeString = $rs->fields['modify_time'];
+      $cleanDatetime = substr($datetimeString, 0, 19);
+      $timestamp = strtotime($cleanDatetime);
+      $formatted_date = date('d F Y H:i', $timestamp);
+
+      $arr = array(
+        "mdc_num"         => $mdc_number,
+        "mdc_desc"        => $mdc_description,
+        "drg_code"        => $drg_code,
+        "drg_desc"        => $drg_description,
+        "info"            => "iDRG @ " . $formatted_date,
+        "mdc_color"       => $mdc_color,
+        "drg_color"       => $drg_color,
+        'status'          => $status,
+        'header'          => $header,
+        'bg_color_header' => $bg_color_header,
+        'bg_color_body'   => $bg_color_body,
+        'pointer_events'  => $pointer_events,
+        'is_final_idrg'   => $rs->fields['is_final_idrg']
+      );
+    }
+    die(json_encode($arr));
+  }
+
+  function sub_get_grouping_inacbg($base){
+    $regpid = $this->get_var('regpid');
+    $arr    = array();
+
+    $rs = $base->dbQuery("SELECT * from history_cbg where regpid = $regpid");
+
+    if(!$rs->EOF){
+      if($rs->fields['is_final_inacbg'] == 't'){
+        $header           = 'Hasil Grouping INACBG - Final';
+        $status           = 'Final';
+        $bg_color_header  = '#ccddcc';
+        $bg_color_body    = '#eeffee';
+        $pointer_events   = 'none';
+      } else {
+        $header           = 'Hasil Grouping INACBG';
+        $status           = 'normal';
+        $bg_color_header  = '#fff';
+        $bg_color_body    = '#fff';
+        $pointer_events   = 'auto';        
+      }
+
+      $cbg_code           = $rs->fields['cbg_code'];  
+      $cbg_description    = $rs->fields['description'];
+      $base_tariff        = $rs->fields['tarif_cbg'];
+
+      $pengurang_klaim = ($rs->fields['cara_keluar'] == '2' || $rs->fields['cara_keluar'] == '3') ? $rs->fields['covid_top_up_rawat'] : 0; // new_discharge_covid
+      $tariff             = $rs->fields['tarif_cbg'] + $rs->fields['tarif_sp'] + $rs->fields['tarif_sdrug'] + $rs->fields['tarif_prothesis'] + $rs->fields['tarif_sinv']  + $rs->fields['tarif_sdrug'] + $rs->fields['tarif_subacute'] + $rs->fields['tarif_cronic'] + $rs->fields['covid_terapi_konvalesen'] + $rs->fields['covid_top_up_jenazah'] - $pengurang_klaim; // new_discharge_covid | (tambah covid_);
+      $kelas              = $rs->fields['kelas_kirim'];
+      $inacbg_version     = $rs->fields['inacbg_version'];
+
+      $s_procedure        = $rs->fields['s_procedure'];
+      $s_prothesis        = $rs->fields['s_prothesis'];
+      $s_si               = $rs->fields['s_sinv'];
+      $s_sd               = $rs->fields['s_drug'];
+
+      // buat select option dari data db
+      if($s_procedure != ''){
+        $selectSP      = "<select name='special_SP' id='special_SP' onchange=\"inacbg_grouping_2()\">";
+
+        $s_procedure_arr = explode(",", rtrim($s_procedure, ','));
+
+        foreach ($s_procedure_arr as $data) {
+            list($code, $desc) = explode("|", $data);
+            $selectSP .= "<option value=".$code.">".$desc."</option>";
+        }
+
+        $selectSP .= "</select>";
+      } else {
+        $selectSP      = "<select style='width:50%' name='special_SP' id='special_SP' disabled><option value='none'>None</option></select>";
+      }
+
+      if($s_prothesis != ''){
+        $selectSPROS      = "<select name='special_SPROS' id='special_SPROS' onchange=\"inacbg_grouping_2()\">";
+
+        $s_prothesis_arr = explode(",", rtrim($s_prothesis, ','));
+
+        foreach ($s_prothesis_arr as $data) {
+            list($code, $desc) = explode("|", $data);
+            $selectSPROS .= "<option value=".$code.">".$desc."</option>";
+        }
+
+        $selectSPROS .= "</select>";
+      } else {
+        $selectSPROS      = "<select style='width:50%' name='special_SPROS' id='special_SPROS' disabled><option value='none'>None</option></select>";
+      }
+
+      if($s_si != ''){
+        $selectSI      = "<select name='special_SI' id='special_SI' onchange=\"inacbg_grouping_2()\">";
+
+        $s_si_arr = explode(",", rtrim($s_si, ','));
+
+        foreach ($s_si_arr as $data) {
+            list($code, $desc) = explode("|", $data);
+            $selectSI .= "<option value=".$code.">".$desc."</option>";
+        }
+
+        $selectSI .= "</select>";
+      } else {
+        $selectSI      = "<select style='width:50%' name='special_SI' id='special_SI' disabled><option value='none'>None</option></select>";
+      }
+
+      if($s_sd != ''){
+        $selectSD      = "<select name='special_SD' id='special_SD' onchange=\"inacbg_grouping_2()\">";
+
+        $s_sd_arr = explode(",", rtrim($s_sd, ','));
+
+        foreach ($s_sd_arr as $data) {
+            list($code, $desc) = explode("|", $data);
+            $selectSD .= "<option value=".$code.">".$desc."</option>";
+        }
+
+        $selectSD .= "</select>";
+      } else {
+        $selectSD      = "<select style='width:50%' name='special_SD' id='special_SD' disabled><option value='none'>None</option></select>";
+      }
+
+      $datetimeString = $rs->fields['modify_time'];
+      $cleanDatetime = substr($datetimeString, 0, 19);
+      $timestamp = strtotime($cleanDatetime);
+      $formatted_date = date('d F Y H:i', $timestamp);
+
+      // kosongkan value grouping inacbg 2 jika belum final
+      // menghindari bugs tampilan tidak sama dengan value db
+      if($rs->fields['is_final_inacbg'] != 't'){
+        $base->db->beginTrans();
+        $record = array();
+
+        $sql_update = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
+        $rs_update = $base->dbquery($sql_update);
+
+        /* start di kosongkan dulu*/
+        $record['special_cmg_procedure']             = $row['code'];
+        $record['special_cmg_procedure_desc']        = $row['description'];
+        $record['tarif_sp']                          = $row['tariff'];
+        $record['special_cmg_prosthesis']            = $row['code'];
+        $record['special_cmg_prosthesis_desc']       = $row['description'];
+        $record['tarif_prothesis']                   = $row['tariff'];
+        $record['special_cmg_drug']                  = $row['code'];
+        $record['special_cmg_drug_desc']             = $row['description'];
+        $record['tarif_sdrug']                       = $row['tariff'];
+        $record['special_cmg_inv']                   = $row['code'];
+        $record['special_cmg_inv_desc']              = $row['description'];
+        $record['tarif_sinv']                        = $row['tariff'];
+        /* end di kosongkan dulu*/
+
+        $sql_up = $base->db->getUpdateSQL($rs_update,$record);
+        $res    = $base->dbQuery($sql_up);
+
+        if($base->db->debug==true)
+        {
+          $base->db->rollBackTrans();
+          die('error : Debug');
+        }
+
+        if ($res){
+          $base->db->commitTrans(); 
+        }else{
+          $base->db->rollBackTrans();
+        } 
+      }
+
+      $arr = array(
+        "response_code"   => $codestatus,
+        "response_msg"    => $message,
+        "cbg_code"        => $cbg_code,
+        "cbg_description" => $cbg_description,
+        "base_tariff"     => $base_tariff,
+        "tariff"          => $tariff,
+        "kelas"           => $kelas,
+        "inacbg_version"  => $inacbg_version,
+        "info"            => "INACBG @ " .  $formatted_date,
+        "header"          => $header,
+        "status"          => $status,
+        "selectSP"        => $selectSP,
+        "selectSPROS"     => $selectSPROS,
+        "selectSD"        => $selectSD,
+        "selectSI"        => $selectSI,
+        "bg_color_header" => $bg_color_header,
+        "bg_color_body"   => $bg_color_body,
+        "pointer_events"  => $pointer_events,
+        'is_final_idrg'   => $rs->fields['is_final_idrg'],
+        'is_final_inacbg' => $rs->fields['is_final_inacbg'],
+        'finalisasi'      => $rs->fields['finalisasi'],
+        'is_claim_send'   => $rs->fields['is_claim_send'],
+        'special_cmg_procedure_desc'  => $rs->fields['special_cmg_procedure_desc'] != NULL ? $rs->fields['special_cmg_procedure_desc'] : '-',
+        'special_cmg_procedure'       => $rs->fields['special_cmg_procedure'] != NULL ? $rs->fields['special_cmg_procedure'] : '-',
+        'tarif_sp'                    => $rs->fields['tarif_sp'] != NULL ? $rs->fields['tarif_sp'] : 0,
+        'special_cmg_drug'            => $rs->fields['special_cmg_drug'] != NULL ? $rs->fields['special_cmg_drug'] : '-',
+        'special_cmg_drug_desc'       => $rs->fields['special_cmg_drug_desc'] != NULL ? $rs->fields['special_cmg_drug_desc'] : '-',
+        'tarif_sdrug'                 => $rs->fields['tarif_sdrug'] != NULL ? $rs->fields['tarif_sdrug'] : 0,
+        'special_cmg_prosthesis'      => $rs->fields['special_cmg_prosthesis'] != NULL ? $rs->fields['special_cmg_prosthesis'] : '-', 
+        'special_cmg_prosthesis_desc' => $rs->fields['special_cmg_prosthesis_desc'] != NULL ? $rs->fields['special_cmg_prosthesis_desc'] : '-',
+        'tarif_prothesis'             => $rs->fields['tarif_prothesis'] != NULL ? $rs->fields['tarif_prothesis'] : 0,
+        'special_cmg_inv'             => $rs->fields['special_cmg_inv'] != NULL ? $rs->fields['special_cmg_inv'] : '-',
+        'special_cmg_inv_desc'        => $rs->fields['special_cmg_inv_desc'] != NULL ? $rs->fields['special_cmg_inv_desc'] : '-',
+  'tarif_sinv'                  => $rs->fields['tarif_sinv'] != NULL ? $rs->fields['tarif_sinv'] : 0,
+  'dializer_single_use' => $rs->fields['dializer_single_use']
+      );
+    }
+
+    die(json_encode($arr));
+  }
+      //E: FT-191314-
 
 }

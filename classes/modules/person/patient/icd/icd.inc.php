@@ -3447,24 +3447,47 @@ where htl.regpid=$regpid)
     die(json_encode($dtJSON));
   }
 
+	//B: FT-191314-
+  	function sub_proses_updateIcd10($base){
+	        //if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+        	$regpid = $this->get_var('regpid','','int');
+	        $code = $this->get_var('code','','txt');
+
+        	$icdid = $this->get_var('icdid','','int');
+	        if($icdid == '' && $code != '')  {
+        	        $icdid = $base->dbGetOne("SELECT b.icdid from patient_icd_eklaim a, icd10 b where a.icdid = b.icdid AND a.regpid = ".$regpid." AND b.kode='{$code}' limit 1");
+	        }
+        	if($icdid != '')  {
+                        $sql_reset = "UPDATE patient_icd_eklaim set is_utama = FALSE WHERE regpid=".$regpid;
+                        $rs_reset=$base->dbQuery($sql_reset);
+                        $sql = "UPDATE patient_icd_eklaim set is_utama = TRUE WHERE regpid=".$regpid." AND icdid = ".$icdid;
+                        $rs=$base->dbQuery($sql);
+                        die('OK');
+                }
+        }
+  	//E: FT-191314-
+
 	function sub_proses_dataIcd10($base){
-		if($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-		$pid = $this->get_var('pid');
-		$regpid = $this->get_var('regpid');
-		$code = $this->get_var('code');
-		$is_del = $this->get_var('is_del','f');
+		$pid = $this->get_var('pid','','int');
+		$regpid = $this->get_var('regpid','','int');
+                $code = $this->get_var('code','','txt'); // FT-191314-
+                $is_del = $this->get_var('is_del','f','txt'); // FT-191314-
 		
 		//proses delete
-		$paid=$this->get_var('paid');
-		if($paid != '' || $is_del == 't') {
+		$paid=$this->get_var('paid','','int');
+		if($paid != '' || $is_del == 't') { // FT-191314-
+			//B: FT-191314-
+			//$sql = "DELETE FROM patient_icd_eklaim WHERE paid=$paid";
+			//$rs=$base->dbQuery($sql);
 			if($paid != ''){
-				$sql = "DELETE FROM patient_icd_eklaim WHERE paid=$paid";
-				$rs=$base->dbQuery($sql);
-			}else{
-				$icdid = $base->dbGetOne("SELECT icdid from icd10 where kode='{$code}' limit 1");
-				$sql = "DELETE FROM patient_icd_eklaim WHERE regpid=".$regpid." AND icdid = ".$icdid;
-				$rs=$base->dbQuery($sql);
-			}
+                                $sql = "DELETE FROM patient_icd_eklaim WHERE paid=$paid";
+                                $rs=$base->dbQuery($sql);
+                        }elseif($code != '' && $regpid != ''){
+				$icdid = $base->dbGetOne("SELECT b.icdid from patient_icd_eklaim a, icd10 b where a.icdid = b.icdid AND a.regpid = ".$regpid." AND b.kode='{$code}' limit 1");
+                                $sql = "DELETE FROM patient_icd_eklaim WHERE regpid=".$regpid." AND icdid = ".$icdid;
+                                $rs=$base->dbQuery($sql);
+                        }
+			//E: FT-191314-
 		
 			$rs_icd10     = $base->dbQuery("SELECT a.paid,b.icdid,b.kode,b.nama,a.is_utama from patient_icd_eklaim a inner join icd10 b ON (a.icdid=b.icdid) where regpid=".$regpid." order by urut asc,is_utama desc");
 			
