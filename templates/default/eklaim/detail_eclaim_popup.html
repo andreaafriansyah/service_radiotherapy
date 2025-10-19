@@ -168,8 +168,13 @@ function copyIcd ()
                 </div>
             </fieldset>
         </div>
-        <header style="background-color: darkgray; color: white;">Data Klaim</header>
+        <header style="background-color: darkgray; color: white;cursor:pointer;" onClick="showHideAct('info_dklaim');">
+		Data Klaim
+		<i class="fa fa-chevron-down fa-lg" id="fa_info_dklaim" style="float:right;color:white;"></i>
+                <input type="hidden" id="stat_info_dklaim" value="1">
+	</header>
         <div class="form-bg padding-10">
+	  <div class="data_info_dklaim">
             <fieldset class="sxt">
                 <div>
                     <label class="float-fix">No. Peserta</label>
@@ -506,10 +511,16 @@ function copyIcd ()
                     <p class="fl"><strong>Tgl Pulang : </strong>{DISDATE}</p>
                 </div>
             </fieldset>
+            <div style="clear:both"> </div>
+	  </div>
         </div>
-        <div style="clear:both"> </div>
-        <header style="background-color: darkgray; color: white;">Tarif</header>
+        <header style="background-color: darkgray; color: white;cursor:pointer;" onClick="showHideAct('info_tklaim');">
+		Tarif Klaim
+        <i class="fa fa-chevron-down fa-lg" id="fa_info_tklaim" style="float:right;color:white;"></i>
+        <input type="hidden" id="stat_info_tklaim" value="1">
+	</header>
         <div class="form-bg padding-10">
+	  <div class="data_info_tklaim">
             <fieldset class="sxt">
                 <div>
                     <label class="float-fix">Tarif Rumah Sakit</label>
@@ -706,6 +717,7 @@ function copyIcd ()
                 </div>
             </fieldset>
             <!-- dyn_grouping : end tambah 2 komponen kemo dan kronis -->
+	  </div>
         </div>
     <!-- B: new_discharge_covid -->
         <div style="display:none;" id="tr_covid19_meninggal">
