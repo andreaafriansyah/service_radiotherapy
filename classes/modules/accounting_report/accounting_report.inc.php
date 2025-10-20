@@ -13419,10 +13419,12 @@ $sql    = "SELECT * FROM (
                           INNER JOIN gl_transdetail b ON a.gltid=b.gltid 
                           LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
 			 -- LEFT JOIN regpatient e ON e.regpid = c.regpid
-			LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89,3) THEN b.regpid ELSE c.regpid END
+		--	LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89,3) THEN b.regpid ELSE c.regpid END
+			LEFT JOIN regpatient e ON e.regpid = COALESCE(c.regpid,b.regpid)
 			  --left join ap_medical_service aps on aps.bpid = c.bpid
                           --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
-			  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id WHEN a.gttid IN (76,77,89,3) THEN e.doctor_id ELSE c.doctor_id END))
+			--  LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id WHEN a.gttid IN (76,77,89,3) THEN e.doctor_id ELSE c.doctor_id END))
+			 LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE COALESCE(c.doctor_id,e.doctor_id) END))
                           --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='$tgl1'
 			  WHERE b.coaid=4804 AND a.is_posted='t' --and aps.bpid is null 
 			AND DATE(a.trans_Date)<='$tgl1' $addsql
@@ -13467,7 +13469,7 @@ $sql    = "SELECT * FROM (
 
         function sub_utang_dokter_belum_diproses_detail ($base)
 	{
-    //	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
       
     	$tgl1 = $this->get_var('tgl1', date('d-m-Y'));
     	$pid_dokter = $this->get_var('doc_id');
@@ -13516,15 +13518,17 @@ $sql    = "SELECT * FROM (
               JOIN gl_transdetail b ON a.gltid = b.gltid
               LEFT JOIN bill_patient_row c ON b.bprid = c.bprid
 	     -- LEFT JOIN regpatient e ON e.regpid = c.regpid
-		LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89,3) THEN b.regpid ELSE c.regpid END
-              LEFT JOIN person f ON f.pid = e.pid
+	     --LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89,3) THEN b.regpid ELSE c.regpid END
+	      LEFT JOIN regpatient e ON e.regpid = COALESCE(c.regpid,b.regpid)
+	      LEFT JOIN person f ON f.pid = e.pid
               LEFT JOIN insurance_firm g ON g.ifirm_id = e.ifirm_id
               JOIN gl_transtype w ON (a.gttid = w.gttid)
               LEFT JOIN gl_coa x ON (b.coaid = x.coaid)
               LEFT JOIN (
                   SELECT pid, name_real FROM person WHERE pid < 3
               ) d ON d.pid = (
-                  CASE WHEN a.gttid = 19 THEN b.reff_id WHEN a.gttid IN (76,77,89,3) THEN e.doctor_id ELSE c.doctor_id END
+		  --CASE WHEN a.gttid = 19 THEN b.reff_id WHEN a.gttid IN (76,77,89,3) THEN e.doctor_id ELSE c.doctor_id END
+		CASE WHEN a.gttid = 19 THEN b.reff_id ELSE COALESCE(c.doctor_id,e.doctor_id) END
               )
               WHERE 
                   b.coaid = 4804
@@ -13541,21 +13545,23 @@ $sql    = "SELECT * FROM (
                                                       else f.name_real
                                               end as nama_pasien,
                                               coalesce(g.ifirm_name,'Umum') as ifirm_name
-                                              , c.description
+                                              , COALESCE(c.description, b.detailnote) as description
                                 FROM gl_trans a
                                 INNER JOIN gl_transdetail b ON a.gltid=b.gltid 
                                 LEFT JOIN bill_patient_row c ON b.bprid=c.bprid
 				--left join regpatient e on e.regpid = c.regpid 
-				LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89,3) THEN b.regpid ELSE c.regpid END
-                                left join person f on f.pid = e.pid
+			--	LEFT JOIN regpatient e ON e.regpid = CASE WHEN a.gttid IN (19,76,77,89,3) THEN b.regpid ELSE c.regpid END
+			LEFT JOIN regpatient e ON e.regpid = COALESCE(c.regpid,b.regpid)  
+				left join person f on f.pid = e.pid
                                 left join insurance_firm g on g.ifirm_id = e.ifirm_id
               --left join ap_medical_service aps on aps.bpid = c.bpid
                                 --LEFT JOIN person d ON  CASE WHEN a.gttid=3 THEN c.doctor_id WHEN a.gttid=17 THEN a.coid ELSE NULL END= d.pid
-              LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id WHEN a.gttid IN (76,77,89,3) THEN e.doctor_id ELSE c.doctor_id END))
+	      --LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id WHEN a.gttid IN (76,77,89,3) THEN e.doctor_id ELSE c.doctor_id END))
+		 LEFT JOIN (SELECT pid, name_real FROM person WHERE pid < 3) d ON(d.pid=(CASE WHEN a.gttid=19 THEN b.reff_id ELSE COALESCE(c.doctor_id,e.doctor_id) END))
                                 --WHERE b.coaid=4416 AND a.is_posted='t' AND DATE(a.trans_Date)<='24-03-2025'
               WHERE b.coaid=4804 AND a.is_posted='t' --and aps.bpid is null 
             AND DATE(a.trans_Date)<='$tgl1' $addsql
-                                GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real end,e.no_reg,f.pid,f.name_real,e.nama_bebas,g.ifirm_name, c.description
+                                GROUP BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real end,e.no_reg,f.pid,f.name_real,e.nama_bebas,g.ifirm_name, COALESCE(c.description, b.detailnote)
                                 HAVING SUM(debet-credit) <> 0
                                 ORDER BY CASE WHEN COALESCE(d.pid,0)=0 THEN 'LAIN-LAIN' ELSE d.name_real END ";
 
