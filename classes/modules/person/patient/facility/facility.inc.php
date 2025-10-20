@@ -190,7 +190,7 @@ class facility extends patient
 	
     function sub_do_admit(&$base)
     {		
-	  // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+	//   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 		$pid 	= (int) $this->get_var('pid');
         $regpid = (int) $this->get_var('regpid');
@@ -268,9 +268,14 @@ class facility extends patient
 					 JOIN poly_tdk_tarif b ON b.ptiid=a.ptiid
 				WHERE a.ptiid=".@intval($v)." AND b.hcid=0 AND b.ttid=1 AND fgid = 1";*/
 				
+				if(!empty($this->get_var('ifirm_id'))) {
+					$fgid = 4;
+				} else {
+					$fgid =1;
+				}
 				$sql_pttid = "SELECT pttid
 								FROM poly_tdk_tarif 
-								WHERE ptiid=".@intval($v)." AND hcid=0 AND ttid=1 AND fgid = 1 AND 
+								WHERE ptiid=".@intval($v)." AND hcid=0 AND ttid=1 AND fgid = $fgid AND 
 										periode_start <= now() AND is_active = 't' AND tarif_tdk > 0
 								ORDER BY periode_start DESC
 								LIMIT 1";
