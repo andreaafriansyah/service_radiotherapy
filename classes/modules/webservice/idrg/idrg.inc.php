@@ -2230,7 +2230,7 @@ darah as tarif_rs_pelayanan_darah*/
                       ( CASE WHEN coalesce(tarif_rs_bedah,NULL) IS NOT NULL THEN tarif_rs_bedah  ELSE {$harga_conf[2]}  END ) as tarif_rs_bedah,
                       ( CASE WHEN coalesce(tarif_rs_konsultasi,NULL) IS NOT NULL THEN tarif_rs_konsultasi  ELSE {$harga_conf[3]}  END ) as tarif_rs_konsultasi,
 		      --( CASE WHEN coalesce(tarif_rs_tenaga_ahli,NULL) IS NOT NULL THEN tarif_rs_konsultasi  ELSE {$harga_conf[4]}  END ) as tarif_rs_tenaga_ahli,
-		      ( CASE WHEN coalesce(tarif_rs_tenaga_ahli,NULL) IS NOT NULL THEN {$harga_conf[4]}  ELSE {$harga_conf[4]}  END ) as tarif_rs_tenaga_ahli,
+		      --( CASE WHEN coalesce(tarif_rs_tenaga_ahli,NULL) IS NOT NULL THEN {$harga_conf[4]}  ELSE {$harga_conf[4]}  END ) as tarif_rs_tenaga_ahli,
                       ( CASE WHEN coalesce(tarif_rs_keperawatan,NULL) IS NOT NULL THEN tarif_rs_keperawatan ELSE {$harga_conf[5]} END ) as tarif_rs_keperawatan,
                       ( CASE WHEN coalesce(tarif_rs_penunjang,NULL) IS NOT NULL THEN tarif_rs_penunjang  ELSE {$harga_conf[6]} END ) as tarif_rs_penunjang,
                       ( CASE WHEN coalesce(tarif_rs_radiologi,NULL) IS NOT NULL THEN tarif_rs_radiologi  ELSE {$harga_conf[7]} END ) as tarif_rs_radiologi,
