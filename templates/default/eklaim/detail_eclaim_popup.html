@@ -4,17 +4,15 @@
 <link rel="stylesheet" href="templates/v5/js/plugin/select2/css/select2.min.css">
 <script src="templates/v5/js/plugin/select2/js/select2.min.js"></script>
 
-<script>
-    $(document).ready(function() {
-        $("select[name='nama_dokter']").select2();
-    });
-</script>
-
-
 <script language="javascript">
         jQuery(function($){
                 $("#jam_pulang").mask("99:99:99");
         });
+
+	$(document).ready(function() {
+	        $("select[name='nama_dokter']").select2();
+    	});
+
 
 function copyIcd ()
     {
@@ -239,7 +237,11 @@ function copyIcd ()
             <fieldset class="sxt">
                 <div>
                     <label class="float-fix">Tanggal Masuk</label>
-                    <p>{REGDATE}</p>
+                    <!-- B: custom_tgl_plg -->
+            <input type="text" name="tgl_masuk" id="tgl_masuk" value="{VTGL_MASUK}" class="float" style="width:80px !important;" />
+            {SPN_TGL_MASUK}
+            <input type="text" name="jam_masuk" id="jam_masuk" value="{VJAM_MASUK}" class="float" style="width:70px !important;" />
+            <!-- E: custom_tgl_plg --> 
                 </div>
             </fieldset>
             <fieldset class="sxt">
@@ -346,7 +348,7 @@ function copyIcd ()
                     <p>{VUMUR} Tahun</p>
                 </div>
             </fieldset>
-            <fieldset class="sxt">
+            <fieldset class="fth">
                 <div>
                     <label class="float-fix">DPJP</label>
                     <p>{DOKTER}</p>
@@ -2512,7 +2514,9 @@ function copyIcd ()
         }
 
         var sep = '{SEP}';
-        var regdate = '{SENDREGDATE}';
+        //var regdate = '{SENDREGDATE}';
+	var regdate = document.getElementById('tgl_masuk').value;
+	    regdate += " "+document.getElementById('tgl_masuk').value;
     //B: custom_tgl_plg
         //var disdate = '{SENDDISDATE}';
     var disdate         = document.getElementById('tgl_pulang').value;
@@ -2533,8 +2537,8 @@ function copyIcd ()
         var tarif_rs = '{TARIFRS}';
         var tarif_poly_eks = document.getElementById('tarif_poly_eks').value;
         var dpjp =  document.getElementById('nama_dokter').value;
-				var cob_cd = document.getElementById('cob_cd').value;
-        var pct = document.getElementById('pct').value;
+ 	var cob_cd = document.getElementById('cob_cd').value;
+        var pct = document.getElementById('pct').value; 
 
         var intensif = document.getElementById('ari').checked;
         if (intensif == true) {
@@ -3193,7 +3197,7 @@ $(document).ready(function(){
 
   $("#key_icd10").autocomplete("?mod=eklaim&cmd=search_icd10", {
     minChars:   3,
-    width:     350,
+    width:     500, 
     mustMatch: true,
     dataType:  'json',
 

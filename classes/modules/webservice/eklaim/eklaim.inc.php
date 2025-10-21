@@ -7605,7 +7605,7 @@ print_r($response);
 
                 $sql = "SELECT x.*,a.no_reg,a.pid,a.regpid,a.is_inpatient,d.nama_kelas_jaminan,AGE(b.date_birth) as umur,
                 b.name_real as nama_pasien,c.name_real as nama_dokter/*,d.no_kartu,d.sep,*/ ,COALESCE(d.no_kartu,a.nopeg) as no_kartu,COALESCE(d.sep,a.no_sep) as sep,
-                                date (b.date_birth) as tanggal_lahir,date (a.reg_date) as tanggal_masuk,date (a.discharge_date) as tanggal_keluar,
+                                date (b.date_birth) as tanggal_lahir,a.reg_date as tanggal_masuk, a.discharge_date as tanggal_keluar,
                                 (CASE WHEN b.sex='m' THEN 1 ELSE 2 END) as gender,e.ifirm_name,
                                 to_char(a.reg_date,'YYYY-mm-dd HH24:mi:ss') as send_reg,
                                 to_char(a.discharge_date,'YYYY-mm-dd HH24:mi:ss') as send_dis,
@@ -7635,7 +7635,7 @@ print_r($response);
                               (tarif_rs_penunjang) as tarif_rs_penunjang_ori , {$harga_conf[6]} as penunjang_ori
                               -- B: changelog_20221221_20230106_sitb
                                  , hcs.nomor_register_sitb, hcs.detail as detail_resp_sitb, hcs.status as status_sitb
-                                 , ss.id_tb_03
+                                 --, ss.id_tb_03
                               -- E: changelog_20221221_20230106_sitb
 
                             FROM regpatient a
@@ -7668,7 +7668,7 @@ print_r($response);
                                 LEFT JOIN eclaim_jenis_tarif y ON (x.kode_tarif=y.kode_tarif)
                                 -- B: changelog_20221221_20230106_sitb
                                 LEFT JOIN history_cbg_sitb hcs ON (a.regpid = hcs.regpid AND is_use IS TRUE AND hcs.tipe_send = 'sitb_validate')
-                                LEFT JOIN stagging_sitb ss ON (ss.regpid = a.regpid)
+                                --LEFT JOIN stagging_sitb ss ON (ss.regpid = a.regpid)
                                 -- E: changelog_20221221_20230106_sitb
                             WHERE  a.regpid={$regpid}
                             ";
@@ -8331,14 +8331,20 @@ print_r($response);
 
     $hitung_obat_23 = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'hitung_obat_23' ");
 
+    //B: custom tgl_regis
+    $tgl_masuk = ($rs->fields['send_reg'] == '') ? date('Y-m-d', strtotime($rs->fields['tanggal_masuk'])) : date('Y-m-d', strtotime($rs->fields['send_reg']));
+    $jam_masuk = ($rs->fields['send_reg'] == '') ? date('H:i:s', strtotime($rs->fields['tanggal_masuk'])) : date('H:i:s', strtotime($rs->fields['send_reg']));
+
     //B: custom_tgl_plg
-    $tgl_pulang = ($rs->fields['tgl_keluar'] != '') ? date('Y-m-d', strtotime($rs->fields['tgl_keluar'])) : date('Y-m-d', strtotime($rs->fields['send_dis']));
-    $jam_pulang = ($rs->fields['tgl_keluar'] != '') ? date('H:i:s', strtotime($rs->fields['tgl_keluar'])) : date('H:i:s', strtotime($rs->fields['send_dis']));
+    $tgl_pulang = ($rs->fields['send_dis'] == '') ? date('Y-m-d', strtotime($rs->fields['tanggal_keluar'])) : date('Y-m-d', strtotime($rs->fields['send_dis']));
+    $jam_pulang = ($rs->fields['send_dis'] == '') ? date('H:i:s', strtotime($rs->fields['tanggal_keluar'])) : date('H:i:s', strtotime($rs->fields['send_dis']));
     if($rs->fields['finalisasi'] == 't') {
-                $spn_tgl_pulang = '';
-        } else {
+	    $spn_tgl_pulang = '';
+	    $spn_tgl_masuk = '';
+    } else {
             $spn_tgl_pulang = '<span class="float append fas fa-calendar-alt" onclick="return showCalendar(\'tgl_pulang\', \'y-mm-dd\')"></span>';
-        }
+    	    $spn_tgl_masuk = '<span class="float append fas fa-calendar-alt" onclick="return showCalendar(\'tgl_masuk\', \'y-mm-dd\')"></span>';
+    }
     //E: custom_tgl_plg
 
     //history stib , permintaan casemix karena pasien TB nomor nya akan selalu sama dan akan selalu terisi
@@ -8375,18 +8381,21 @@ print_r($response);
             'SEP'                       => $rs->fields['sep'],
             'RM'                        => $this->get_medical_record_id($rs->fields['pid']),
             'NAMA'                      => $rs->fields['nama_pasien'],
-            'DOKTER'                    => $rs->fields['nama_dokter'],
-            'GENDER'                    => $rs->fields['gender'],
+            //'DOKTER'                    => $rs->fields['nama_dokter'],
+	    'DOKTER'                    => $cb_dpjp,
+	    'GENDER'                    => $rs->fields['gender'],
             'TGLLAHIR'                  => $rs->fields['tanggal_lahir'],
             'REGDATE'                   => $rs->fields['tanggal_masuk'],
             'DISDATE'                   => $rs->fields['tanggal_keluar'],
             'SENDREGDATE'               => $rs->fields['send_reg'],
         'SENDDISDATE'               => $rs->fields['send_dis'],
         //B: custom_tgl_plg
-        'VTGL_MASUK'                           => ($rs->fields['tanggal_masuk'] != '') ? date('Y-m-d', strtotime($rs->fields['tanggal_masuk'])) : '',
+	'VTGL_MASUK'                           => $tgl_masuk,
+	'VJAM_MASUK'				=> $jam_masuk,
         'VTGL_PULANG'                           => $tgl_pulang,
         'VJAM_PULANG'                           => $jam_pulang,
-        'SPN_TGL_PULANG'                        => $spn_tgl_pulang,
+	'SPN_TGL_PULANG'                        => $spn_tgl_pulang,
+	'SPN_TGL_MASUK'				=> $spn_tgl_masuk,
         'VINTUBASI'                             => $tgl_intubasi,
         'VEKSTUBASI'                            => $tgl_ekstubasi,
         'VJAMINTUBASI'                             => $jam_intubasi,
@@ -8588,113 +8597,6 @@ print_r($response);
 
         $this->tpl = &$tpl;
     }
-
-    //B: changelog_20221221_20230106_sitb
-     function sub_verifikasi_sitb($base, $d_from = '', $d_no_sitb = '', $d_no_sep = '', $d_regpid = '', $d_tipe_send = 'sitb_validate'){
-         $no_sitb = $this->get_var('no_sitb', $d_no_sitb);
-         $no_sep  = $this->get_var('no_sep', $d_no_sep);
-         $regpid  = $this->get_var('regpid', $d_regpid);
-         $tipe_send = $this->get_var('tipe_send', $d_tipe_send);
-
-         $cek_final = $base->dbGetOne("SELECT finalisasi FROM history_cbg WHERE regpid = ".$regpid);
-         if($cek_final == 't'){ // Kalo sudah final claim
-           $arr = array(
-                         "response_code"            => 400,
-                         "response_msg"             => 'Klaim sudah final'
-                 );
-           if($d_from != '') return $arr;
-           else die (json_encode($arr));
-         }
-
-         $url = $base->dbGetOne("select data from configs_rs where confname='link_eclaim'");
-         $request = array(
-                    "metadata"=>array(
-                                   "method"=>$d_tipe_send
-                                ),
-                    "data"    =>array(
-                                   "nomor_sep"    => "$no_sep",
-                                   "nomor_register_sitb"   => "$no_sitb"
-                                )
-                 );
-         $json_request = json_encode($request);
-         //echo $json_request;
-         $encrypted            = $this->_mc_encrypt($base,$json_request);
-         $ok                   = $this->_eclaim_send_services($url,$encrypted);
-         $response             = $this->_mc_decrypt($base,$ok);
-         $response_log         = json_decode($response, true);
-         $codestatus           = $response_log['metadata']['code'];
-         $message              = $response_log['metadata']['message'];
-         $status         = $response_log['response']['status'];
-         $detail         = $response_log['response']['detail'];
-
-         if($this->S['userdata']->pid == 1){
-           /*
-           $this->myprint_r($url);
-           $this->myprint_r($request);
-           $this->myprint_r($response_log);
-           */
-         }
-
-         $base->db->beginTrans();
-         $status_sitb = 't';
-         $is_skip_false = 'f';
-         if(($status != 'VALID' && $d_tipe_send == 'sitb_validate') ){ // Kalo proses gagal, tapi sebelumnya valid dan aman
-           $check_before = $base->dbGetOne("SELECT hcbgsid FROM history_cbg_sitb WHERE regpid = ".$regpid." AND status = 'VALID' AND is_use IS TRUE ");
-           if($check_before != ''){
-             $status_sitb = 'f';
-             $is_skip_false = 't';
-           }
-         }elseif($d_tipe_send == 'sitb_invalidate' && $codestatus != '200'){ // Kalo proses gagal, tapi sebelumnya valid dan aman
-           $check_before = $base->dbGetOne("SELECT hcbgsid FROM history_cbg_sitb WHERE regpid = ".$regpid." AND status = 'VALID' AND is_use IS TRUE ");
-           if($check_before != ''){
-                               $status_sitb = 'f';
-                               $is_skip_false = 't';
-                       }
-
-         }
-
-         if($is_skip_false == 'f')
-           $ok = $base->dbQuery("UPDATE history_cbg_sitb SET is_use = 'f' WHERE regpid = ".$regpid);
-
-         $ok = $base->dbQuery("INSERT INTO history_cbg_sitb (regpid, nomor_sep, nomor_register_sitb, code, message, status, detail, create_id, is_use, from_method, tipe_send)
-               VALUES (".$regpid.", '".$no_sep."', '".$no_sitb."', '".$codestatus."', '".$message."', '".$status."', '".$detail."', ".$this->S['userdata']->pid.",'".$status_sitb."','".$d_from."','".$d_tipe_send."') ");
-
-         if($base->db->debug == true){
-           $base->db->rollbackTrans();
-           echo "<hr>";
-                 echo "<b>URL : </b>".$url;
-                 echo "<hr>";
-                 echo "<b>Request :</b>";
-                 myprint_r($request);
-                 echo "<hr>";
-                 echo "<b>Response :</b>";
-                 myprint_r($response_log);
-                       die('DEBUG');
-         }
-
-         if($ok){
-           $base->db->commitTrans();
-           $arr = array(
-                   "response_code"            => $codestatus,
-                   "response_msg"             => $message,
-                   "response_status"          => $status,
-                   "response_detail"          => $detail,
-           );
-
-           if($d_from != '') return $arr;
-           else die (json_encode($arr));
-         }else{
-           $base->db->rollbackTrans();
-           $arr = array(
-                   "response_code"            => 400,
-                   "response_msg"             => 'Gagal simpan data'
-           );
-
-           if($d_from != '') return $arr;
-           else die (json_encode($arr));
-         }
-       }
-       //E: changelog_20221221_20230106_sitb
 
     function sub_detail_eclaim_popup_14NOV2022($base)
     {
@@ -10680,12 +10582,12 @@ print_r($response);
       $url = $base->dbGetOne("select data from configs_rs where confname='link_eclaim'");
       $regpid                 = $this->get_var('regpid');
       $no_sep                 = $this->get_var('sep');
-      $regdate                = $base->dbgetOne("select to_char(reg_date,'YYYY-mm-dd HH24:MI:SS') from regpatient where regpid=".$regpid); //$this->get_var('regdate');
+      $regdate                = $this->get_var('regdate', date('Y-m-d H:i:s'));
       //B: custom_tgl_plg
       //$disdate                = $base->dbgetOne("select to_char(discharge_date,'YYYY-mm-dd HH24:MI:SS')  from regpatient where regpid=".$regpid); //$this->get_var('disdate');
-      $disdate          = $this->get_var('disdate');
+      $disdate          = $this->get_var('disdate', date('Y-m-d H:i:s'));
       //E: custom_tgl_plg
-            $disdate                                = ($disdate == '' ) ? date('Y-m-d H:i:s'): $disdate;
+      
       $jnsrawat               = $this->get_var('jnsrawat');
       $klsrawat               = $this->get_var('klsrawat');
 
@@ -10954,8 +10856,6 @@ print_r($response);
         }
             //E: new_discharge_covid
 
-//if($eko == 1) $this->my_print_r($request);
-//if($this->S['userdata']->pid == 1) $this->my_print_r($request);
       $json_request         = json_encode($request);
       if($this->S['userdata']->pid == 1){
         //$this->myprint_r($request);
@@ -23987,7 +23887,7 @@ function sub_patient_icd9($base){
       } 
     }
 
-    die($ok);
+    die($response);
   }
 
   function sub_set_prosedur($base){
@@ -24048,7 +23948,7 @@ function sub_patient_icd9($base){
       } 
     }
 
-    die($ok);
+    die($response);
   }
 
   function sub_idrg_grouping($base){
@@ -24114,6 +24014,7 @@ function sub_patient_icd9($base){
       $record['is_claim_send']    = 'f';
       $record['modify_id']        = $this->S['userdata']->pid;
       $record['modify_time']      = 'now()';
+      $record['user_idrg']	  = $this->S['userdata']->pid;
 
       $sql    = $base->db->getUpdateSQL($rs,$record);
       $res    = $base->dbQuery($sql);
@@ -24138,7 +24039,7 @@ function sub_patient_icd9($base){
       "mdc_desc"        => $mdc_description,
       "drg_code"        => $drg_code,
       "drg_desc"        => $drg_description,
-      "info"            => "iDRG @ " . $formatted_date,
+      "info"            => $this->S['userdata']->real_name . " - iDRG @ " . $formatted_date,
       "mdc_color"       => $mdc_color,
       "drg_color"       => $drg_color,
       'status'          => 'normal',
@@ -24459,7 +24360,7 @@ function sub_patient_icd9($base){
       }
     }
 
-    die($ok);
+    die($response);
   }
 
   function sub_set_prosedur_inacbg($base){
@@ -24520,7 +24421,7 @@ function sub_patient_icd9($base){
       } 
     }
 
-    die($ok);
+    die($response);
   }      
 
   function sub_inacbg_final($base){
@@ -24702,12 +24603,14 @@ function sub_patient_icd9($base){
       $timestamp = strtotime($cleanDatetime);
       $formatted_date = date('d F Y H:i', $timestamp);
 
+      $user_idrg = $base->dbGetOne("SELECT name_real FROM person WHERE pid = " . $rs->fields['user_idrg']);
+
       $arr = array(
         "mdc_num"         => $mdc_number,
         "mdc_desc"        => $mdc_description,
         "drg_code"        => $drg_code,
         "drg_desc"        => $drg_description,
-        "info"            => "iDRG @ " . $formatted_date,
+        "info"            => $user_idrg . " - iDRG @ " . $formatted_date,
         "mdc_color"       => $mdc_color,
         "drg_color"       => $drg_color,
         'status'          => $status,
