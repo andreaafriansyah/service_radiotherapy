@@ -487,13 +487,13 @@ class MasterData_User extends Modules
                     if ($k==0)
                     {
                         if ($permission) $permission.='<br>';
-                        $permission.='<b>» '.$base->dbGetOne("select modtitle from appmodule where amid=$v").' (<i>semua</i>) </b>';
+                        $permission.='<b>ï¿½ '.$base->dbGetOne("select modtitle from appmodule where amid=$v").' (<i>semua</i>) </b>';
                         $parent_done=TRUE;
                     }
                     elseif ((!$parent_done)&&(!$child_first))
                     {
                         if ($permission) $permission.='<br>';
-                        $permission.='<b>» '.$base->dbGetOne("select modtitle from appmodule where amid=$key").'</b>';
+                        $permission.='<b>ï¿½ '.$base->dbGetOne("select modtitle from appmodule where amid=$key").'</b>';
                         $child_first=TRUE;
                         if ($permission) $permission.='<br>';
                         $permission.='- '.$base->dbGetOne("select description from appsubmodule where asmid=$k");
@@ -1668,6 +1668,11 @@ class MasterData_User extends Modules
         die("<script type='text/javascript'>window.location.replace('?mod=masterdata_user&cmd=list_user&row=".$row."&".MYSID."');</script>");
     } /*}}}*/
 
+    function sub_info_popup_snomedct_procedure($base)
+    {
+        $tpl = $base->_get_tpl('info_popup_snomedct_procedure.html');
+        $this->tpl = &$tpl;
+    }
     // }}}
 }
 
