@@ -1,0 +1,236 @@
+<!-- B: tanggapan_kuisioner.html -->
+<style>
+    .text-center {
+        text-align: center;
+        align-content: center;
+    }
+</style>
+
+<script>
+    $(document).ready(function() {
+        let $selectAllRadio = $('#sesuai_all');
+        let $deselectAllRadio = $('#tidak_sesuai_all');
+        let $checkboxesSesuai = $('input[type="radio"][value="OV000052"]');
+        let $checkboxesTidakSesuai = $('input[type="radio"][value="OV000053"]');
+
+        $selectAllRadio.on('click', function() {
+            $checkboxesSesuai.prop('checked', true);
+            $checkboxesTidakSesuai.prop('checked', false);
+        });
+
+        $deselectAllRadio.on('click', function() {
+            $checkboxesSesuai.prop('checked', false);
+            $checkboxesTidakSesuai.prop('checked', true);
+        });
+    });
+
+    function checkFrm() {
+        // Get the radio buttons
+        let namesToCheck = ['1_1', '1_2', '1_3', '1_4', '2_1', '2_2', '2_3', '2_4', '3_1', '3_2', '3_3', '3_4', '3_5'];
+
+        // Check if any radio button is checked
+        let isAnyChecked = true;
+        namesToCheck.forEach(function(name) {
+            let group = $('input[name="' + name + '"]:checked');
+            if (group.length === 0) {
+                isAnyChecked = false;
+                return false;
+            }
+        });
+
+        // If no radio button is checked
+        if (!isAnyChecked) {
+            alert('Pertanyaan ada yang belum terisi!');
+            return false;
+        }
+    }
+</script>
+
+<div class="general-container">
+    <form name="frm" id="frm" method="POST" class="forms" action="?mod=resep_pasien_noheader&cmd=act_tanggapan_kuisioner&{SID}" onSubmit="return checkFrm();">
+        <header>Tanggapan Kuisioner</header>
+        <input type="hidden" name="pid" id="pid" value="{vpid}">
+        <input type="hidden" name="regpid" id="regpid" value="{vregpid}">
+        <input type="hidden" name="kode_trans" id="kode_trans" value="{vkode}">
+        <table width="100%" class="typ2">
+            <tr>
+                <td colspan="2">Nama Dokter : {VNAMA_DOKTER}</td>
+                <td>Department : {VDEPARTMENT}</td>
+                <td colspan="2">Nomor Resep : {VNO_RESEP}</td>
+            </tr>
+            <tr>
+                <td colspan="2">Nama Pasien : {VNAMA_PASIEN}</td>
+                <td>No. Registrasi : {VNOREG}</td>
+                <td colspan="2">Tgl Pembuatan Resep : {VTGL_RESEP}</td>
+            </tr>
+            <tr>
+                <td><b>PERTANYAAN</b></td>
+                <td><b>NO</b></td>
+                <td><b>DESKRIPSI</b></td>
+                <td colspan="2"><b>HASIL</b></td>
+            </tr>
+            <tr>
+                <td colspan="3"><b style="float: right;">CHECKLIST ALL</b></td>
+                <td>
+                    <input type='radio' name='checklist_all' id='sesuai_all' /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' name='checklist_all' id='tidak_sesuai_all' /> Tidak Sesuai
+                </td>
+            </tr>
+            <!-- PERTANYAAN 1 -->
+            <tr>
+                <td rowspan="5" class="text-center">Pertanyaan 1</td>
+                <td colspan="2"><b>Persyaratan Administrasi</b></td>
+            </tr>
+            <tr>
+                <td>1.1</td>
+                <td>Apakah nama, umur, jenis kelamin, berat badan, dan tinggi badan pasien sudah sesuai?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='1_1' id='1_1_1' {SEL1_1_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='1_1' id='1_1_2' {SEL1_1_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>1.2</td>
+                <td>Apakah nama, nomor ijin, alamat, dan paraf dokter sudah sesuai?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='1_2' id='1_2' {SEL1_2_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='1_2' id='1_2' {SEL1_2_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>1.3</td>
+                <td>Apakah tanggal resep sudah sesuai?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='1_3' id='1_3' {SEL1_3_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='1_3' id='1_3' {SEL1_3_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>1.4</td>
+                <td>Apakah ruangan/unit asal resep sudah sesuai?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='1_4' id='1_4' {SEL1_4_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='1_4' id='1_4' {SEL1_4_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <!-- PERTANYAAN 2 -->
+            <tr>
+                <td rowspan="5" class="text-center">Pertanyaan 2</td>
+                <td colspan="4"><b>Persyaratan Farmasetik</b></td>
+            </tr>
+            <tr>
+                <td>2.1</td>
+                <td>Apakah nama obat, bentuk dan kekuatan sediaan sudah sesuai?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='2_1' id='2_1' {SEL2_1_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='2_1' id='2_1' {SEL2_1_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>2.2</td>
+                <td>Apakah dosis dan jumlah obat sudah sesuai?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='2_2' id='2_2' {SEL2_2_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='2_2' id='2_2' {SEL2_2_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>2.3</td>
+                <td>Apakah stabilitas obat sudah sesuai?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='2_3' id='2_3' {SEL2_3_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='2_3' id='2_3' {SEL2_3_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>2.4</td>
+                <td>Apakah aturan dan cara penggunaan obat sudah sesuai?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='2_4' id='2_4' {SEL2_4_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='2_4' id='2_4' {SEL2_4_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <!-- PERTANYAAN 3 -->
+            <tr>
+                <td rowspan="6" class="text-center">Pertanyaan 3</td>
+                <td colspan="4"><b>Persyaratan Klinis</b></td>
+            </tr>
+            <tr>
+                <td>3.1</td>
+                <td>Apakah ketepatan indikasi, dosis, dan waktu penggunaan obat sudah sesuai?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='3_1' id='3_1' {SEL3_1_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='3_1' id='3_1' {SEL3_1_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>3.2</td>
+                <td>Apakah terdapat duplikasi pengobatan?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='3_2' id='3_2' {SEL3_2_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='3_2' id='3_2' {SEL3_2_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>3.3</td>
+                <td>Apakah terdapat alergi dan reaksi obat yang tidak dikehendaki (ROTD)?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='3_3' id='3_3' {SEL3_3_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='3_3' id='3_3' {SEL3_3_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>3.4</td>
+                <td>Apakah terdapat kontraindikasi pengobatan?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='3_4' id='3_4' {SEL3_4_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='3_4' id='3_4' {SEL3_4_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tr>
+                <td>3.5</td>
+                <td>Apakah terdapat dampak interaksi obat?</td>
+                <td>
+                    <input type='radio' value='OV000052' name='3_5' id='3_5' {SEL3_5_1} /> Sesuai
+                </td>
+                <td>
+                    <input type='radio' value='OV000053' name='3_5' id='3_5' {SEL3_5_2} /> Tidak Sesuai
+                </td>
+            </tr>
+            <tfoot>
+                <tr>
+                    <td colspan="5" align="right">
+                        <button class="btn btn-primary">SIMPAN</button>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </form>
+</div>
+<!-- E: tanggapan_kuisioner.html -->
