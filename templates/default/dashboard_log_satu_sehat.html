@@ -1,0 +1,184 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="general-container">
+  <form name="frm" method="post" action="?mod={mod}&cmd=dashboard_log_satu_sehat" style="margin:auto;width:600px;" class="centered forms">
+        <input type="hidden" name="which_filter" id="which_filter" value="{WHICH_FILTER}" />
+        <input type="hidden" name="cari" value="cari" />
+        <header>{{Dashboard Log Satu Sehat Per Bulan}}</header>
+        <table width="100%">
+                <tr>
+                        <td width="15%" class="label">Pilih Tipe</td>
+                        <td>
+                                <button type="button" class="btn" onclick="showFilterHari();">Per Hari</button>
+                                <button type="button" class="btn" onclick="showFilterBulan();">Per Bulan</button>
+                        </td>
+                </tr>
+                <!-- S: FILTER PER BULAN -->
+                <tr id="filter_bulan" style="display:{DISPBULAN};">
+                        <td width="15%" class="label">Bulan</td>
+                        <td>
+                                <select name="m" id="m" style="width:150px;display:inline;">
+                                        {MONTHS}
+                                </select>
+                                <select name="y" id="y" style="width:100px;display:inline;" >
+                                        {YEARS}
+                                </select>
+                        </td>
+                </tr>
+                <!-- E: FILTER PER BULAN -->
+
+                <!-- S: FILTER PER HARI -->
+                <tr id="filter_hari" style="display:{DISPHARI};">
+                  <td width="15%" class="label">Hari</td>
+                  <td>
+                    <input type="text" class="float" style="width: 30%" name="date_per_hari" id="tgl1" value="{TGL1}" readonly="readonly" maxlength="10" size="13">
+                    <span class="float fas fa-calendar-alt append" onclick="return showCalendar('tgl1', 'dd-mm-y')"></span>
+                  </td>
+                </tr>
+                <!-- E: FILTER PER HARI -->
+        </table>
+        <footer>
+                <input name="doSearch" class="btn btn-disable" id="btnLihat" type="submit" value="Lihat" disabled onclick="this.disabled=true;this.value='Please Wait';this.form.submit();">
+        </footer>
+  </form>
+</div>
+
+<div style="display:grid;grid-template-columns: 1fr; max-width:70%; margin:auto;display:{DISPCARI};">
+	<div class="card">
+    <div class="card-header">
+      <h1 style="text-align:center;padding:0;">Data Response Per Response Message</h1>
+    </div>
+    <div class="card-body">
+      <div style="max-width:600px;margin:8px auto;">
+        <canvas id="myChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h1 style="text-align:center;padding:0;">Data Kunjungan Pasien</h1>
+    </div>
+    <div class="card-body">
+      <div style="max-width:600px;margin:8px auto;">
+        <canvas id="myChart2"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  $(document).ready(function(){
+    var cari = '{CARI}';
+
+    if(cari == 'cari'){
+      getChart1();
+      getChart2();
+      //getChart3();
+
+      switchDisableButton($('#btnLihat'));
+    }
+  });
+
+  function getChart1(){
+    $.ajax({
+      url: '?mod=report_pop&cmd=api_get_log_satu_sehat',
+      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}'},
+      method: 'GET',
+      dataType: 'JSON',
+      success: function(res){
+        if(res.success){
+          const ctx = document.getElementById('myChart');
+          var data = res.data;
+
+          new Chart(ctx, {
+            type: 'pie',
+            responsive: true,
+            data: {
+              labels: Object.keys(data),
+              datasets: [{
+                label: ' % Jumlah ',
+                data: Object.values(data),
+              }]
+            },
+            options: {
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  align: 'start',
+                },
+              }
+            }
+          });
+        }
+      },
+      error: function(res){
+        console.log('error bang');
+      }
+    });
+  }
+
+  function getChart2(){
+    $.ajax({
+      url: '?mod=report_pop&cmd=api_get_kunjungan_satu_sehat',
+      data: {bulan:'{bulan}',tahun:'{tahun}',date_per_hari:'{TGL1}',which_filter:'{WHICH_FILTER}'},
+      method: 'GET',
+      dataType: 'JSON',
+      success: function(res){
+        if(res.success){
+          const ctx = document.getElementById('myChart2');
+          var data = res.data;
+
+          new Chart(ctx, {
+            type: 'bar',
+            responsive: true,
+            data: {
+              labels: Object.keys(data),
+              datasets: [{
+                label: ' % Jumlah ',
+                data: Object.values(data),
+              }]
+            },
+            options: {
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  align: 'start',
+                },
+              }
+            }
+          });
+        }
+      },
+      error: function(res){
+        console.log('error bang');
+      }
+    });
+  }
+
+  function showFilterBulan(){
+    $('#filter_bulan').show();
+    $('#filter_hari').hide();
+    $('#which_filter').val('filter_bulan');
+
+    switchDisableButton($('#btnLihat'));
+  }
+
+  function showFilterHari(){
+    $('#filter_bulan').hide();
+    $('#filter_hari').show();
+    $('#which_filter').val('filter_hari');
+
+    switchDisableButton($('#btnLihat'));
+  }
+
+  function switchDisableButton(el){
+    var checkDisable = el.attr('disabled');
+    if (checkDisable == 'disabled'){
+      el.removeClass('btn-disable');
+      el.addClass('btn-primary');
+      el.removeAttr('disabled');
+    }
+  }
+</script>

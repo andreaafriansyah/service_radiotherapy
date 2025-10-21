@@ -1,0 +1,140 @@
+<!-- start farmasi_list_obat_barang -->
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<div class="general-container">
+
+    <form id="myForm" method="post" action="#" class="forms">
+        <header>Edit Data KFA {VKODE_BRG} - {VNAMA_BRG}</header>
+        <div class="padding-10 form-bg">
+            <input type="hidden" name="kode_brg" id="kode_brg" value="{VKODE_BRG}" />
+            <fieldset class="hlf">
+                <fieldset>
+                    <div>
+                        <label class="required">BZA *</label>
+                        <input type="text" name="kfa_bza" value="{VKFA_BZA}" id="kfa_bza" placeholder="91xxxxxxx" />
+                        <input type="hidden" name="prev_kfa_bza" id="prev_kfa_bza" value="{VKFA_BZA}" />
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label class="required">POV *</label>
+                        <input type="text" name="kfa_pov" value="{VKFA_POV}" id="kfa_pov" placeholder="92xxxxxxx" />
+                        <input type="hidden" name="prev_kfa_pov" id="prev_kfa_pov" value="{VKFA_POV}" />
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label class="required">POA *</label>
+                        <input type="text" name="kfa_poa" value="{VKFA_POA}" id="kfa_poa" placeholder="93xxxxxxx" />
+                        <input type="hidden" name="prev_kfa_poa" id="prev_kfa_poa" value="{VKFA_POA}" />
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label>POAK</label>
+                        <input type="text" name="kfa_poak" value="{VKFA_POAK}" id="kfa_poak" placeholder="94xxxxxxx" />
+                        <input type="hidden" name="prev_kfa_poak" id="prev_kfa_poak" value="{VKFA_POAK}" />
+                    </div>
+                </fieldset>
+            </fieldset>
+            <fieldset class="hlf">
+                <fieldset>
+                    <div>
+                        <label class="required">Medication Form *</label>
+                        {CB_MED_FORM}
+                        {CB_MED_FORM_PREV}
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label class="required">Route *</label>
+                        {CB_ROUTE}
+                        {CB_ROUTE_PREV}
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <div>
+                        <label class="required">
+                            Komposisi Detail *
+                            <i class="fas fa-question-circle my-tooltip" title="
+                                Untuk pengisian komponen detail wajib memakai format seperti contoh (ada separator tanda &quot; ; &quot; titik koma)<br>
+                                - Contoh 91000101;Paracetamol;325;mg<br>
+                                Jika komponen detail lebih dari 2 bisa ikuti contoh seperti berikut (ada separator tanda &quot; | &quot; vertikal bar)<br>
+                                - Contoh 91000101;Paracetamol;325;mg|91000333;Amoxicilin;300;mg<br>
+                                Uraian dari contoh di atas<br>
+                                1. KODE BZA : 91000101<br>
+                                2. NAMA ZAT AKTIF : Paracetamol<br>
+                                3. VALUE : 325<br>
+                                4. KODE : mg">
+                            </i>
+                        </label>
+                        <textarea name="komposisi_d" id="komposisi_d">{VKOMPOSISI_D}</textarea>
+                        <input type="hidden" name="komposisi_d_prev" id="komposisi_d_prev" value="{VKOMPOSISI_D}" />
+                    </div>
+                </fieldset>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <button type="button" class="btn btn-danger" id="btn-cancel">Batal</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-save">Simpan</button>
+        </footer>
+    </form>
+
+</div>
+
+<script>
+    let data
+    $(document).ready(function () {
+
+        $("#kfa_med_form_prev").hide()
+        $("#route_prev").hide()
+
+        // init tooltip
+        $('.my-tooltip').tooltipsy({
+            offset: [0, -5],
+            css: {
+                'padding': '10px',
+                'color': '#ffffff',
+                'background-color': '#000000',
+                'font-size': 'small',
+            }
+        });
+
+        $("#btn-cancel").on("click", function (e) {
+            e.preventDefault()
+            window.close()
+        })
+
+        $("#btn-save").on("click", function (e) {
+            e.preventDefault()
+            data = {
+                kode_brg: $("#kode_brg").val(),
+                kfa_bza: $("#kfa_bza").val(),
+                prev_kfa_bza: $("#prev_kfa_bza").val(),
+                kfa_pov: $("#kfa_pov").val(),
+                prev_kfa_pov: $("#prev_kfa_pov").val(),
+                kfa_poa: $("#kfa_poa").val(),
+                prev_kfa_poa: $("#prev_kfa_poa").val(),
+                kfa_poak: $("#kfa_poak").val(),
+                prev_kfa_poak: $("#prev_kfa_poak").val(),
+                kfa_med_form: $("#kfa_med_form option:selected").val(),
+                prev_kfa_med_form: $("#kfa_med_form_prev option:selected").val(),
+                route: $("#route option:selected").val(),
+                prev_route: $("#route_prev option:selected").val(),
+                komposisi_d: $("#komposisi_d").val(),
+                prev_komposisi_d: $("#komposisi_d_prev").val()
+            }
+            // save data params to local storage in browser
+            localStorage.setItem("dataKFA", JSON.stringify(data));
+
+            // move page to authentication
+            window.location.href = "?mod=farmasi_master_nh&cmd=auth_update_kode_kfa"
+        })
+    });
+
+</script>
+
+
+<!-- end farmasi_list_obat_barang -->

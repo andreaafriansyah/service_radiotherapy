@@ -1,0 +1,126 @@
+<!-- start edit_check_ihs.html -->
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<div class='general-container'>
+    <form class='forms' name='frm' id='frm' method='post'>
+        <input type='hidden' name='pid' id='pid' value='{vpid}' />
+        <header>Edit & Cek IHS
+            <span style='float:right'>
+                {VRM}
+            </span>
+        </header>
+        <div class='padding-10 form-bg'>
+            <fieldset>
+                <div>
+                    <label>Nama</label>
+                    <span>{VNAME_REAL}</span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>NIK</label>
+                    <input type='text' name='nat_idnr' id='nat_idnr' value='{VNIK}' onKeyup="chkTxt('nik');" onChange="cek_nik(this.value);" />
+                    <span class="float-fix">
+                        <input type="button" class="btn btn-success" value="cek ihs pasien" onClick="check_ihs($('#nat_idnr').val());">
+                    </span>
+                </div>
+            </fieldset>
+            <fieldset class="hlf">
+                <div>
+                    <label>IHS</label>
+                    <input type="text" name="ihs" id="ihs" value="{VIHS}" />
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <span style='float:left;'>
+                <input type='button' value='Tutup' id='btn_tutup' name='btn_tutup' onclick='window.close();' class='btn btn-default' />
+            </span>
+            <input type='button' value='Simpan' name='btn_simpan' id='btn_simpan' class='btn btn-primary' onclick="chk_form()"/>
+        </footer>
+    </form>
+</div>
+
+<script type="text/javascript">
+    function chkTxt(type) {
+        if (type == 'nik') {
+            var txt = $("#nat_idnr").val();
+            var pattern = /([^0-9a-zA-Z])/g;
+            var result = txt.replace(pattern, "");
+
+            $("#nat_idnr").val(result);
+        }
+    }
+
+    function cek_nik(val){
+        if(val.trim() != ''){
+            var pid = $("#pid").val();
+            $.ajax({
+                url     : '?mod=person_cmd&cmd=cek_nik',
+                data    : {nik:val,pid:pid},
+                success : function(d){
+                    var h = JSON.parse(d);
+                    if(h.code != '200'){
+                        alert("NIK "+val+" sudah digunakan oleh pasien :\n"+h.msg);
+                        $("#nat_idnr").val('');
+                        return false;
+                    }else{
+                        return true;
+                    }
+                }
+            });
+        }
+    }
+
+    // B: FUNGSI CEK IHS PASIEN
+    async function check_ihs(identifier) {
+        try {
+            const response = await $.ajax({
+                type: 'GET',
+                url: `?mod=satusehat&cmd={API_CMD}&identifier=https://fhir.kemkes.go.id/id/nik|${identifier}`,
+                dataType: 'json',
+            });
+
+            const { data } = response;
+
+            if (data.entry[0].resource.id !== '') {
+                Swal.fire({
+                    text: "IHS TERDAFTAR DI SATUSEHAT !",
+                    icon: "success",
+                });
+                // Simpan IHS ke inputan dengan id="ihs_pasien atau ihs_nakes"
+                $('#ihs').val(data.entry[0].resource.id);
+            }
+        } catch (error) {
+            Swal.fire({
+                text: "IHS TIDAK TERDAFTAR DI SATUSEHAT !",
+                icon: "error",
+            });
+        }
+    }
+
+    async function chk_form() {
+        const payload = new FormData($('#frm').get(0))
+        
+        cek_nik(payload.get('nat_idnr'))
+
+        const response = await $.ajax({
+            type: 'POST',
+            url: `?mod=person_cmd&cmd=act_edit_check_ihs`,
+            dataType: 'json',
+            data: payload,
+            processData: false,
+            contentType: false
+        });
+
+        if (response.code == 200) {
+            Swal.fire('', response.msg, 'success')
+                .then(() => {
+                    window.close()
+                })
+        } else Swal.fire('', response.msg, 'error')
+    }
+
+    // E: FUNGSI CEK IHS PASIEN
+</script>
+<!-- end edit_check_ihs.html -->
