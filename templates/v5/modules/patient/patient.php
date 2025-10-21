@@ -1095,6 +1095,15 @@
 			}else{
 				$disp_bpjs = '';
 			}
+      
+      $rs_react = $base->dbQuery("SELECT reaction as val,reaction FROM mst_reaction_alergi");
+      $cbreact =  $rs_react->getMenu2('reaction','-1',true,false,0, 'id="reaction" class="textbox reaction" style="display:; width:100%" onchange="show_other(this)"');
+
+      $rs_clinical = $base->dbQuery("SELECT display as val,code FROM mst_clinical_status_alergi");
+      $cbclinical =  $rs_clinical->getMenu2('clinical','-1',true,false,0, 'id="clinical" class="textbox"');
+
+      $rs_verif = $base->dbQuery("SELECT display as val,code FROM mst_verif_status_alergi");
+      $cbverif =  $rs_verif->getMenu2('verif_stat','-1',true,false,0, 'id="verif_stat" class="textbox"');
 
       $tpl->assign(array(
         'tol_start_hour'                  => $hour_start, # myTask : multi konsul dokter
@@ -1170,9 +1179,11 @@
         // 'height'                           => $height, // new layout tidak perlu
 
         'PVSID'                           => $this->get_var('pvsid', 0, 'int'),
-
-			
 				'DISPBPJS'	=> $disp_bpjs, 
+        'cbreact' => $cbreact,
+        'cbclinical' => $cbclinical,
+        'cbverif' => $cbverif,
+
         'SID'                             => MYSID
       ));
 
@@ -1785,31 +1796,11 @@
 
       if ( !$pid ) die(json_encode(array('success'=>false,'msg'=>'pid kosong')));
 
-      $alergy_person = $base->dbGetOne("SELECT alergy FROM person WHERE pid = $pid");
-
-      if ( trim($alergy_person) )
-      {
-        $q = "(SELECT tipe, data, TO_CHAR(entry_time, 'DD Month YYYY') as tgl
-                , severity, nature_of_reaction, palid
-              FROM patient_alergi 
-              WHERE pid = $pid 
-              ORDER BY entry_time DESC)
-
-              UNION ALL
-
-              (SELECT 2 as tipe, alergy as data, TO_CHAR(create_time, 'DD Month YYYY') as tgl
-                , null as severity, '' as nature_of_reaction, -1 as palid
-              FROM person 
-              WHERE pid = $pid)";
-      }
-      else
-      {
-        $q = "SELECT tipe, data, TO_CHAR(entry_time, 'DD Month YYYY') as tgl
-                , severity, nature_of_reaction, palid
-              FROM patient_alergi 
-              WHERE pid = $pid 
-              ORDER BY entry_time DESC";
-      }
+      $q = "SELECT tipe, data, TO_CHAR(entry_time, 'DD Month YYYY') as tgl
+              , severity, nature_of_reaction, palid,*
+            FROM patient_alergi 
+            WHERE pid = $pid AND data <> 'Other : Tidak Ada Alergi'
+            ORDER BY entry_time DESC";
 
       $r = $base->dbQuery($q);
 
@@ -1822,6 +1813,22 @@
       {
         $data[] = $r->fields;
         $r->moveNext();
+      }
+
+      foreach ($data as &$entry) {
+        $dataSnomed = json_decode($entry['notes'], true);
+
+        // Update the entry with data from the decoded 'notes'
+        $entry['code_alergi'] = isset($dataSnomed['code_alergi']) ? $dataSnomed['code_alergi'] : '-';
+        $entry['nama_alergi'] = isset($dataSnomed['nama_alergi']) ? $dataSnomed['nama_alergi'] : '-';
+        $entry['notes_alergi'] = isset($dataSnomed['notes_alergi']) ? $dataSnomed['notes_alergi'] : '-';
+        $entry['category'] = isset($dataSnomed['category']) ? $dataSnomed['category'] : '';
+        $entry['reaction'] = isset($dataSnomed['reaction']) ? $dataSnomed['reaction'] : '-';
+        $entry['reaksi_alergi_lain'] = isset($dataSnomed['reaksi_alergi_lain']) ? $dataSnomed['reaksi_alergi_lain'] : '-';
+        $entry['ket_alergi_lain'] = isset($dataSnomed['ket_alergi_lain']) ? $dataSnomed['ket_alergi_lain'] : '-';
+        $entry['severity'] = isset($dataSnomed['severity']) ? $dataSnomed['severity'] : '-';
+        $entry['clinical'] = isset($dataSnomed['clinical']) ? $dataSnomed['clinical'] : '-';
+        $entry['verif_stat'] = isset($dataSnomed['verif_stat']) ? $dataSnomed['verif_stat'] : '-';
       }
 
       die(json_encode(array('success'=>true, 'data'=>$data)));

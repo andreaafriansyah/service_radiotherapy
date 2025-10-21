@@ -1,0 +1,690 @@
+<style>
+	.btn-default.active, .btn-default:active, .btn-default:hover, .open>.dropdown-toggle.btn-default {
+	  color: #ffffff;
+	  background-color: #3276b1;
+	  border-color: #275c8a;
+	}
+	.margin-select2{
+		  margin-left: 14px;
+		  margin-top: 20px;
+	  }
+	.modal-xxl {
+	  width: 90% !important;
+	  max-width: 1800px !important;
+	}
+  </style>
+  <div class="messages info" style="vertical-align: middle; display: none; cursor: pointer;" id="info_segmen" onclick="$('#info_segmen').hide();">
+  </div>
+  <div class="smart-form">
+	<header class="form-header mp3">{{Isian Alergi}}</header>
+	<div class="row padding-10" id="alergiForm">
+	  <section class="col col-lg-12 col-xs-12">
+		<label class="font-xs txt-color-blueLight"><b>{{Tipe Alergi}}</b></label>
+		<div class="inline-group" style="padding-top: 5px; margin: 0 0px -4px 0 !important;">
+		  <span class="btn-group btn-group-justified" data-toggle="buttons">
+			<label class="btn btn-default btn-sm active" onclick="$('#span_from').empty();$('#span_from').append('Cari alergi/intoleransi berdasarkan substansi / product')">
+			  <input type="radio" name="tipe-alergi" id="tipe-alergi-0" value="snomed" class="radiobox style-2"  checked> Default (SNOMED CT)
+			</label>
+			<label class="btn btn-default btn-sm" onclick="$('#span_from').empty();$('#span_from').append('Cari zat aktif obat')">
+			  <input type="radio" name="tipe-alergi" id="tipe-alergi-1" value="zat" class="radiobox style-2"> Zat Aktif Obat
+			</label>
+			<label class="btn btn-default btn-sm" onclick="$('#span_from').empty();$('#span_from').append('Cari kelompok alergi obat')">
+			  <input type="radio" name="tipe-alergi" id="tipe-alergi-2" value="kel_alergi" class="radiobox style-2"> Kelompok Alergi Obat
+			</label>
+		  </span>
+		</div>
+	  </section>
+  
+	  <section class="col col-lg-12 col-xs-12">
+		<label class="font-xs txt-color-blueLight"><b><span id="span_from">Cari alergi/intoleransi berdasarkan substansi / product</span></b></label>
+		<label class="input">
+		  <input type="text" id="dataSrc" placeholder="Ketik kata kunci....">
+		</label>
+	  </section>
+	</div>
+  
+	<div class="row padding-10h" id="div-alergi-terdahulu">
+	  <section class="col col-lg-12 col-xs-12">
+		<div style="vertical-align: middle; display: none; cursor: pointer;" id="info_segmen" class="alert alert-info" onclick="$('#info_segmen').hide();">
+		</div>
+		<label class="font-xs txt-color-blueLight">
+		  <strong>
+			{{List Alergi Terdahulu, klik pada baris data untuk menambahkan}}
+		  </strong>
+		</label>
+		<label class="table">
+		  <table width="100%" class="table" id="tblRecentAlergi">
+			<thead>
+			  <tr>
+				<th width="25%" class="padding-5v">{{Nama}}</th>
+				<th width="10%">{{Notes}}</th>
+				<th width="35%">{{Reaction Manifestation}}</th>
+				<th width="10%">{{Severity}} <a href="javascript:void(0);" onclick="$('#info_segmen').show();$('#info_segmen').empty(); $('#info_segmen').html('1. Mild (Ringan) : Gejala ringan yang dapat termasuk gatal-gatal ringan, ruam kecil, atau hidung tersumbat ringan. Biasanya tidak mengganggu aktivitas sehari-hari dan dapat diatasi dengan perawatan sederhana.<br>2. Moderate (Sedang) : Gejala yang lebih mengganggu dan mungkin memerlukan perawatan medis yang lebih intensif. Ini bisa termasuk ruam yang lebih parah, sesak napas ringan, atau mual dan muntah.<br>3. Severe (Parah) : Reaksi yang serius dan berpotensi mengancam jiwa. Ini bisa termasuk anafilaksis, yang merupakan reaksi alergi akut yang cepat dan berat yang mempengaruhi beberapa sistem tubuh, menyebabkan gejala seperti sesak napas parah, penurunan tekanan darah, atau kesulitan bernapas.')" class="fa fa-question-circle"></a></th>
+				<th width="10%">{{Clinical Status}} <a href="javascript:void(0);" onclick="$('#info_segmen').show();$('#info_segmen').empty(); $('#info_segmen').html('1. Active (Aktif) : Ini mengindikasikan bahwa kondisi medis masih relevan atau berlangsung pada saat itu. Jadi, jika seseorang memiliki alergi aktif, ini berarti bahwa alergi tersebut masih memengaruhi mereka dan masih perlu diperhatikan dalam perawatan medis.<br>2. Inactive (Tidak Aktif) : Ini menunjukkan bahwa kondisi medis tersebut tidak lagi berpengaruh atau tidak aktif pada saat itu. Misalnya, jika alergi seseorang disebutkan sebagai tidak aktif, ini bisa berarti bahwa reaksi alergi tidak terjadi secara teratur atau tidak lagi memengaruhi kesehatan mereka.<br>3. Resolved (Tuntas atau Sembuh) : Ini mengindikasikan bahwa kondisi medis tersebut telah sepenuhnya diatasi atau sembuh. Dalam konteks alergi, jika alergi tersebut dianggap sudah selesai, ini berarti bahwa seseorang telah mengatasi alergi tersebut atau tidak lagi memiliki reaksi alergi terhadap pemicu tertentu.')" class="fa fa-question-circle"></a></th>
+				<th width="10%">{{Verification Status}} <a href="javascript:void(0);" onclick="$('#info_segmen').show();$('#info_segmen').empty(); $('#info_segmen').html('1. Unconfirmed (Belum Dikonfirmasi) : Informasi ini belum diverifikasi atau dikonfirmasi oleh profesional kesehatan yang berwenang. Ini menunjukkan bahwa kebenaran informasi tersebut masih harus diperiksa lebih lanjut.<br>2. Presumed (Diasumsikan) : Ini mengindikasikan bahwa informasi telah diasumsikan berdasarkan bukti atau indikasi yang ada, tetapi belum ada konfirmasi langsung. Ini dapat digunakan ketika diagnosis atau status medis belum dapat dipastikan secara definitif.<br>3. Confirmed (Terkonfirmasi) : Ini menunjukkan bahwa informasi tersebut telah diverifikasi dan dikonfirmasi sebagai benar oleh profesional kesehatan yang berwenang. Tingkat kepastian informasi ini tinggi.<br>4. Refuted (Dibantah) : Ini mengindikasikan bahwa informasi tersebut telah ditolak atau dibantah setelah pemeriksaan lebih lanjut. Ini menunjukkan bahwa informasi tersebut tidak valid atau tidak relevan.<br>5. Entered in Error (Dimasukkan dengan Kesalahan)**: Ini mengacu pada situasi di mana informasi yang dimasukkan ke dalam catatan medis atau sistem secara tidak sengaja salah atau tidak benar. Ini dapat terjadi karena kesalahan input atau pemahaman yang salah.')" class="fa fa-question-circle"></a></th>
+			  </tr>
+			</thead>
+			<tbody></tbody>
+		  </table>
+		</label>
+	  </section>
+	</div>
+  
+	<div class="row padding-10h">
+	  <section class="col col-lg-12 col-xs-12">
+		<label class="font-xs txt-color-blueLight"><b>{{List Alergi}}</b></label>
+		<label class="table">
+		  <table width="100%" class="table" id="selectedAlergi">
+			<thead>
+			  <tr>
+				<th width="25%" class="padding-5v">{{Nama}}</th>
+				<th width="10%">{{Notes}}</th>
+				<th width="35%">{{Reaction Manifestation}}</th>
+				<th width="10%">{{Severity}} <a href="javascript:void(0);" onclick="$('#info_segmen').show();$('#info_segmen').empty(); $('#info_segmen').html('1. Mild (Ringan) : Gejala ringan yang dapat termasuk gatal-gatal ringan, ruam kecil, atau hidung tersumbat ringan. Biasanya tidak mengganggu aktivitas sehari-hari dan dapat diatasi dengan perawatan sederhana.<br>2. Moderate (Sedang) : Gejala yang lebih mengganggu dan mungkin memerlukan perawatan medis yang lebih intensif. Ini bisa termasuk ruam yang lebih parah, sesak napas ringan, atau mual dan muntah.<br>3. Severe (Parah) : Reaksi yang serius dan berpotensi mengancam jiwa. Ini bisa termasuk anafilaksis, yang merupakan reaksi alergi akut yang cepat dan berat yang mempengaruhi beberapa sistem tubuh, menyebabkan gejala seperti sesak napas parah, penurunan tekanan darah, atau kesulitan bernapas.')" class="fa fa-question-circle"></a></th>
+				<th width="10%">{{Clinical Status}} <a href="javascript:void(0);" onclick="$('#info_segmen').show();$('#info_segmen').empty(); $('#info_segmen').html('1. Active (Aktif) : Ini mengindikasikan bahwa kondisi medis masih relevan atau berlangsung pada saat itu. Jadi, jika seseorang memiliki alergi aktif, ini berarti bahwa alergi tersebut masih memengaruhi mereka dan masih perlu diperhatikan dalam perawatan medis.<br>2. Inactive (Tidak Aktif) : Ini menunjukkan bahwa kondisi medis tersebut tidak lagi berpengaruh atau tidak aktif pada saat itu. Misalnya, jika alergi seseorang disebutkan sebagai tidak aktif, ini bisa berarti bahwa reaksi alergi tidak terjadi secara teratur atau tidak lagi memengaruhi kesehatan mereka.<br>3. Resolved (Tuntas atau Sembuh) : Ini mengindikasikan bahwa kondisi medis tersebut telah sepenuhnya diatasi atau sembuh. Dalam konteks alergi, jika alergi tersebut dianggap sudah selesai, ini berarti bahwa seseorang telah mengatasi alergi tersebut atau tidak lagi memiliki reaksi alergi terhadap pemicu tertentu.')" class="fa fa-question-circle"></a></th>
+				<th width="10%">{{Verification Status}} <a href="javascript:void(0);" onclick="$('#info_segmen').show();$('#info_segmen').empty(); $('#info_segmen').html('1. Unconfirmed (Belum Dikonfirmasi) : Informasi ini belum diverifikasi atau dikonfirmasi oleh profesional kesehatan yang berwenang. Ini menunjukkan bahwa kebenaran informasi tersebut masih harus diperiksa lebih lanjut.<br>2. Presumed (Diasumsikan) : Ini mengindikasikan bahwa informasi telah diasumsikan berdasarkan bukti atau indikasi yang ada, tetapi belum ada konfirmasi langsung. Ini dapat digunakan ketika diagnosis atau status medis belum dapat dipastikan secara definitif.<br>3. Confirmed (Terkonfirmasi) : Ini menunjukkan bahwa informasi tersebut telah diverifikasi dan dikonfirmasi sebagai benar oleh profesional kesehatan yang berwenang. Tingkat kepastian informasi ini tinggi.<br>4. Refuted (Dibantah) : Ini mengindikasikan bahwa informasi tersebut telah ditolak atau dibantah setelah pemeriksaan lebih lanjut. Ini menunjukkan bahwa informasi tersebut tidak valid atau tidak relevan.<br>5. Entered in Error (Dimasukkan dengan Kesalahan)**: Ini mengacu pada situasi di mana informasi yang dimasukkan ke dalam catatan medis atau sistem secara tidak sengaja salah atau tidak benar. Ini dapat terjadi karena kesalahan input atau pemahaman yang salah.')" class="fa fa-question-circle"></a></th>
+				<th>{{Action}}</th>
+			  </tr>
+			</thead>
+			<tbody></tbody>
+		  </table>
+		</label>
+	  </section>
+	</div>
+  
+	<footer>
+	  <div class="col-md-8 text-left helper" style="color: #a90329;">
+		<i>* Data alergi baru akan tersimpan / terupdate ketika sudah simpan SOAP (DOKTER/PERAWAT)</i>
+	  </div>
+	  <button class="btn btn-primary font-xs" id="inputAlergi"> {{Save}} </button>
+	  <button class="btn btn-default font-xs" data-dismiss="modal" id="cancelAlergi"> {{Cancel}} </button>
+	</footer>
+  </div>
+  
+  <script type="text/javascript">
+	function setList(){
+	  
+	   var val = $("#paramMakanan").val();
+						  if ( val ) {
+								  var list = $('#selectedAlergi tbody');
+								  var check = $(list).find('tr[row-id^=al-ma-]').length;
+								  var item  = '<tr row-id="al-ma-'+(check+1)+'">';
+												  item += '<td> Other : ' +val+ '</td>';
+												  item += '<td> \
+																								  <label class="input"> \
+																										  <input type="text" id="nature_of_reaction" /> \
+																								  </label> \
+																						  </td>';
+												  item += '<td> \
+																										  <label class="select"> \
+																												  <select id="severity" class="input-sm font-xs"> \
+																														  <option></option> \
+																														  <option value="1">High</option> \
+																														  <option value="2" selected>Medium</option> \
+																														  <option value="3">Low</option> \
+																												  </select> <i></i> \
+																										  </label> \
+																						  </td>';
+												  item += '<td align="center"> <i class="fa fa-times fa-lg pointer text-danger" id="deleteAlergi" row-id="al-ma-'+(check+1)+'"></i> </td>';
+												  item += '</tr>';
+								  $(item).prependTo(list);
+								  $("#paramMakanan").val('');
+						  } else {
+								  $.bigBox({
+										  title : "Alergi belum diisi",
+										  content : "Silahkan isi alergi sesuai dengan data pasien",
+										  color : "#E43C3A",
+										  icon : "fa fa-warning shake animated"
+								  });
+								  return false;
+						  } 
+	  
+  
+	}
+  
+	/* PEMILIHAN TIPE ALERGI */
+	$(document).off('click','#alergi_type').on('click', '#alergi_type', function(){
+	  if ( $(this).val() == 'za' ) {
+		$('.al-za').removeClass('hidden');
+		$('#dataSrc').focus();
+		$('.al-ma').addClass('hidden');
+		/*$('.al-td').addClass('hidden');*/
+	  } else if ( $(this).val() == 'ma' ) {
+		$('.al-ma').removeClass('hidden');
+		$('#paramMakanan').focus();
+		$('.al-za').addClass('hidden');
+		/*$('.al-td').addClass('hidden');*/
+	  }
+	});
+  
+	/* CANCEL ALERGI */
+	$('#cancelAlergi').off('click').on('click', function(){
+	  $('#dataSrc').autocomplete('destroy');
+	  $('#myModal .modal-dialog').removeClass('modal-xl');
+	});
+  
+	/* DELETE CERTAIN ALERGI */
+	$(document).off('click','i[id=deleteAlergi]').on('click', 'i[id=deleteAlergi]', function(){
+	  var id = $(this).attr('row-id');
+	  $('tr[row-id="'+id+'"]').remove();
+	  return false;
+	});
+  
+	/* klik alergi terdahulu */
+	$(document).off('click','.row-data-recent-alergi').on('click', '.row-data-recent-alergi', function(){
+	  var data      = $(this).attr('data-text');
+	  var severity  = $(this).attr('data-severity');
+  
+	  if ( severity == 'null' ) severity = 3;
+  
+	  var nor     = $(this).attr('data-nor');
+	  var palid     = $(this).attr('data-palid');
+  
+  
+	  var palid     = $(this).attr('data-palid');
+  
+	  var code_alergi = $(this).attr('data-code_alergi')
+	  var name_alergi = $(this).attr('data-name_alergi')
+	  var category = $(this).attr('data-category')
+	  var notes_alergi = $(this).attr('data-notes_alergi')
+	  var reaksi_alergi = $(this).attr('data-reaksi_alergi')
+	  var ket_reaksi_alergi = $(this).attr('data-ket_reaksi_alergi')
+	  var reaction = $(this).attr('data-reaction')
+	  var clinical = $(this).attr('data-clinical')
+	  var verif_stat = $(this).attr('data-verif_stat')
+  
+  
+	  var list = $('#selectedAlergi tbody');
+	  /* insert to selected zat aktif */
+	  var checkExist = $(list).find('tr[row-id="'+palid+'"]').length;
+	  if ( checkExist > 0 ) {
+		$.bigBox({
+		  title : "Data Alergi sudah dipilih",
+		  content : data + " sudah ditambahkan",
+		  color : "#E43C3A",
+		  icon : "fa fa-warning shake animated"
+		});
+		return false;
+	  } else {
+  
+		var sel1 = severity == 'severee' ? 'selected' : '',
+		  sel2 = severity == 'moderate' ? 'selected' : '',
+		  sel3 = severity == 'mild' ? 'selected' : '';
+  
+		let label_cat = ''
+		if(category){
+		  label_cat = `<br><span style="font-size:12px; color:red">Category : ${category}</span>`
+		}
+  
+		let dnone = 'none'
+		if(reaction == 'Lainnya'){
+		  dnone = ``
+		}
+		
+  
+		var item = `<tr row-id="${palid}">
+			  <input type="hidden" id="tsdid" value=0 />
+			  <input type="hidden" id="code_alergi" value="${code_alergi}" />
+			  <input type="hidden" id="name_alergi" value="${name_alergi}" />
+			  <input type="hidden" id="category" value="${category}" />
+			  <td>
+				${name_alergi}
+				${label_cat}
+			  </td>
+			  <td>
+				<label class="input">
+				  <input type="text" id="notes_alergi" value="${notes_alergi}">
+				</label>
+			  </td>
+			  <td>
+				<label class="select">
+				  {cbreact}
+				</label>
+				<label class="input ipt_lainnya" style="display:${dnone}; margin-top:5px;">
+				  <input type="text" id="reaksi_alergi" placeholder="Reaksi ..." value="${reaksi_alergi}">
+				</label>
+				<label class="input ipt_lainnya" style="display:${dnone}; margin-top:5px;">
+				  <input type="text" id="ket_reaksi_alergi" placeholder="Keterangan Tambahan ..." value="${ket_reaksi_alergi}">
+				</label>
+			  </td>
+			  <td>
+				<label class="select">
+				  <select id="severity"> 
+					<option value="mild" ${sel3}>Mild</option> 
+					<option value="moderate" ${sel2}>Moderate</option> 
+					<option value="severee" ${sel1}>Severee</option> 
+				  </select>
+				</label>
+			  </td>
+			  <td>
+				<label class="select">
+				  {cbclinical}
+				</label>
+			  </td>
+			  <td>
+				<label class="select">
+				  {cbverif}
+				</label>
+			  </td>
+			  <td align="center"> <i class="fa fa-times fa-lg pointer text-danger" id="deleteAlergi" row-id="${palid}"></i> </td>
+			</tr>`
+		$(item).prependTo(list);
+  
+		$(`tr[row-id="${palid}"] select#reaction`).val(reaction);
+		$(`tr[row-id="${palid}"] select#clinical`).val(clinical);
+		$(`tr[row-id="${palid}"] select#verif_stat`).val(verif_stat);
+		// $(`tr[row-id="${palid}"] select.reaction`).select2({
+		//  dropdownParent: $('.smart-form #selectedAlergi'),
+		//  dropdownCssClass: 'margin-select2',
+		// })
+	  }
+	});
+  
+	$('#paramMakanan').on('keydown', function(e){
+	  if ( e.keyCode == 13 ) {
+		var val = $(this).val();
+		if ( val ) {
+		  var list = $('#selectedAlergi tbody');
+		  var check = $(list).find('tr[row-id^=al-ma-]').length;
+		  var item  = '<tr row-id="al-ma-'+(check+1)+'">';
+			  item += '<td> Other : ' +val+ '</td>';
+			  item += '<td> \
+						  <label class="input"> \
+							<input type="text" id="nature_of_reaction" /> \
+						  </label> \
+						</td>';
+			  item += '<td> \
+							<label class="select"> \
+							  <select id="severity" class="input-sm font-xs"> \
+								<option></option> \
+								<option value="1">High</option> \
+								<option value="2" selected>Medium</option> \
+								<option value="3">Low</option> \
+							  </select> <i></i> \
+							</label> \
+						</td>';
+			  item += '<td align="center"> <i class="fa fa-times fa-lg pointer text-danger" id="deleteAlergi" row-id="al-ma-'+(check+1)+'"></i> </td>';
+			  item += '</tr>';
+		  $(item).prependTo(list);
+		  $(this).val('');
+		} else {
+		  $.bigBox({
+			title : "Alergi belum diisi",
+			content : "Silahkan isi alergi sesuai dengan data pasien",
+			color : "#E43C3A",
+			icon : "fa fa-warning shake animated"
+		  });
+		  return false;
+		}
+	  }
+	});
+  
+	/* setup autocomplete zat aktif */
+	var list = $('#selectedAlergi tbody');
+	$('#dataSrc').autocomplete({
+	  autoFocus: true,
+	  minLength: 2,
+	  appendTo: '#alergiForm label[class=input]',
+	  source: function(req, res) {
+		let tipe = document.querySelector('input[name="tipe-alergi"]:checked').value;
+		$.ajax({
+		  url: '{RELPATH}/modules/patient/patient_notes',
+		  data: {cmd: 'apiGetAlergi', param: req.term, tipe: tipe, JWT: _JWT},
+		  dataType: 'JSON',
+		  success: function(data) {
+			res(data);
+		  }
+		});
+	  },
+	  select: function(ev, ui) {
+		ev.preventDefault();
+  
+		let tipe = document.querySelector('input[name="tipe-alergi"]:checked').value;
+		var lid = ui.item.id;
+		var code_alergi = ui.item.id;
+		var name_alergi = ui.item.value;
+		var cat = ui.item.category;
+		if(tipe == 'kel_alergi'){
+		  cat = 'Kelompok alergi obat';
+		}else if(tipe == 'zat'){
+		  cat = 'Zat aktif obat';
+		}
+		
+		/* insert to selected zat aktif */
+		var checkExist = $(list).find('tr[row-id="'+lid+'"]').length;
+		if ( checkExist > 0 ) {
+		  $.bigBox({
+			title : "Zat Aktif sudah dipilih",
+			content : name_alergi + " sudah ditambahkan",
+			color : "#E43C3A",
+			icon : "fa fa-warning shake animated"
+		  });
+		  return false;
+		} else {
+		  let label_cat = ''
+		  if(cat){
+			label_cat = `<br><span style="font-size:12px; color:red">Category : ${cat}</span>`
+		  }
+  
+		  var item = `<tr row-id="${lid}">
+				  <input type="hidden" id="tsdid" value=0 />
+				  <input type="hidden" id="code_alergi" value="${code_alergi}" />
+				  <input type="hidden" id="name_alergi" value="${name_alergi}" />
+				  <input type="hidden" id="category" value="${cat}" />
+				  <td>
+					${name_alergi}
+					${label_cat}
+				  </td>
+				  <td>
+					<label class="input">
+					  <input type="text" id="notes_alergi">
+					</label>
+				  </td>
+				  <td>
+					<label class="select">
+					  {cbreact}
+					</label>
+					<label class="input ipt_lainnya" style="display:none; margin-top:5px;">
+					  <input type="text" id="reaksi_alergi" placeholder="Reaksi ...">
+					</label>
+					<label class="input ipt_lainnya" style="display:none; margin-top:5px;">
+					  <input type="text" id="ket_reaksi_alergi" placeholder="Keterangan Tambahan ...">
+					</label>
+				  </td>
+				  <td>
+					<label class="select">
+					  <select id="severity"> 
+						<option value="mild">Mild</option> 
+						<option value="moderate">Moderate</option> 
+						<option value="severee">Severee</option> 
+					  </select>
+					</label>
+				  </td>
+				  <td>
+					<label class="select">
+					  {cbclinical}
+					</label>
+				  </td>
+				  <td>
+					<label class="select">
+					  {cbverif}
+					</label>
+				  </td>
+				  <td align="center"> <i class="fa fa-times fa-lg pointer text-danger" id="deleteAlergi" row-id="${lid}"></i> </td>
+				</tr>`
+		  $(item).prependTo(list);
+		  // $('.reaction').select2({
+		  //  dropdownParent: $('.smart-form #selectedAlergi'),
+		  //  dropdownCssClass: 'margin-select2'
+		  // })
+		}
+  
+		/* clear input */
+		$(this).val('');
+		/* clear loading */
+		$(this).removeClass("ui-autocomplete-loading");
+		return false;
+	  }
+	});
+	
+  
+	function loadData(){
+	  /* load data 5 terakhir */
+	  $.ajax({
+		url: '{RELPATH}/modules/patient/',
+		data: {cmd: 'getDataAlergi', pid: {PID}},
+		dataType: 'JSON',
+		cache: false,
+		success: function(data) {
+		  if ( data.success ) {
+			var list = $('#tblRecentAlergi tbody');
+			var rows = data.data;
+  
+			$(list).html('');
+  
+			$.each(rows, function(k, v){
+			  v.nature_of_reaction = v.nature_of_reaction == 'NULL' ? '' : v.nature_of_reaction;
+			  let label_cat = ''
+			  if(v.category){
+				label_cat = `<br><span style="font-size:12px; color:red">Category : ${v.category}</span>`
+			  }
+			  var trdata = `<tr class="pointer row-data-recent-alergi" 
+						data-text="`+v.data+`" 
+						data-nor="`+v.nature_of_reaction+`" 
+						data-severity="`+v.severity+`" 
+						data-tipe="`+v.tipe+`" 
+						data-palid="`+v.palid+`"
+						data-code_alergi="`+v.code_alergi+`"
+						data-name_alergi="`+v.nama_alergi+`"
+						data-category="`+v.category+`"
+						data-notes_alergi="`+v.notes_alergi+`"
+						data-reaksi_alergi="`+v.reaksi_alergi_lain+`"
+						data-ket_reaksi_alergi="`+v.ket_alergi_lain+`"
+						data-reaction="`+v.reaction+`"
+						data-clinical="`+v.clinical+`"
+						data-verif_stat="`+v.verif_stat+`"
+						>
+					  <td>
+						${v.data}
+						${label_cat}
+					  </td>
+					  <td>${v.notes_alergi}</td>
+					  <td>${v.reaction}</td>
+					  <td>${v.severity}</td>
+					  <td>${v.clinical}</td>
+					  <td>${v.verif_stat}</td>
+					  </tr>`
+			  $(list).append(trdata);
+			});
+		  } else { /* jika tidak ada data hidden tabel alergi terdahulu */
+			$('#div-alergi-terdahulu').addClass('hidden');
+		  }
+		}
+	  });
+	}
+  
+	function insertToPatientAlergi(el, insert=false) {
+  
+	  if ( $(el).length == 0 ) {
+		alert('Element ' +el+ ' tidak ada, pastikan initialize element sudah benar');
+		return false;
+	  }
+  
+	  var listAlergi  = $('#selectedAlergi tbody tr');
+	  var alergiTxt   = '';
+  
+	  /* kalau ada data */
+	  if ( listAlergi.length > 0 )
+	  {
+		var alg_ids       = [];
+		var alg_namas     = {};
+		var alg_severitys = {};
+		var alg_nor       = {};
+		var alg_tsdids    = {};
+  
+		var no = 1;
+  
+		$(listAlergi).each(function(){
+		  var name      = $(this).find('td:first').html().trim();
+		  var nor       = $(this).find('input[id=nature_of_reaction]').val();
+		  var severity  = $(this).find('select[id=severity]').val();
+		  
+		  alg_ids.push(no);
+		  alg_namas[no] = name;
+		  alg_severitys[no] = severity;
+		  alg_nor[no] = nor;
+  
+		  alergiTxt += name + '\n';
+  
+		  no++;
+		});
+  
+		/* save ke temp table */
+		var data = {
+		  cmd: 'apiSaveAlergi', 
+		  regpid: REGPID, 
+		  id: alg_ids,
+		  severity: alg_severitys,
+		  nor: alg_nor,
+		  text: alg_namas
+		};
+  
+		/* set value to el */
+		$(el).html(alergiTxt);
+		$(el).text(alergiTxt);
+		$(el).val(alergiTxt);
+  
+		if ( insert ) {
+		  $.get('{RELPATH}/modules/patient', data, function(d){
+			if ( d.success ) {
+			  /* close modal & reset data */
+			  closeModal();
+			  $('#myModal .modal-dialog').removeAttr('style');
+			  $('#myModal .modal-dialog').removeClass('modal-lg');
+			  $('#myModal .modal-dialog').removeClass('modal-xl');
+			  $('#dataSrc').autocomplete('destroy');
+			} else {
+			  console.log(d.msg);
+			  return false;
+			}
+		  }, 'json');
+		}
+  
+		closeModal();
+		$('#myModal .modal-dialog').removeAttr('style');
+		$('#myModal .modal-dialog').removeClass('modal-lg');
+		$('#myModal .modal-dialog').removeClass('modal-xl');
+  
+	  } 
+	  else /* kalau kosong */
+	  { 
+		$.bigBox({
+		  title : "Data alergi kosong",
+		  content : "Data alergi pasien belum diisi, silahkan isi terlebih dahulu untuk melanjutkan proses",
+		  color : "#E43C3A",
+		  icon : "fa fa-warning shake animated"
+		});
+		return false;
+	  }
+	}
+  
+	function show_other(x)
+	{
+	  var tr = $(x).closest('tr'); // Mendapatkan elemen tr terdekat
+	  if (x.value == 'Lainnya') {
+		tr.find(".ipt_lainnya").show();
+	  } else {
+		tr.find(".ipt_lainnya").hide();
+	  }
+	}
+  
+	function initTableAlergiTempData(d)
+	{
+		var list = $('#selectedAlergi tbody');
+			$.each(d, function(k, v){
+  
+			  var s1 = '', s2 = '', s3 = '';
+  
+			  if ( v.qty == 1 ) s1 = 'selected';
+			  else if ( v.qty == 2 ) s2 = 'selected';
+			  else if ( v.qty == 3 ) s3 = 'selected';
+  
+			  let arrAlergi = ''
+			  let code_alergi =''
+			  let name_alergi =''
+			  let category =''
+			  let notes_alergi =''
+			  let reaksi_alergi =''
+			  let ket_reaksi_alergi =''
+			  let reaction =''
+			  let clinical =''
+			  let verif_stat =''
+			  if(v.notes){
+				arrAlergi = JSON.parse(v.notes)
+				code_alergi = arrAlergi.code_alergi
+				name_alergi =arrAlergi.nama_alergi
+				category =arrAlergi.category
+				notes_alergi =arrAlergi.notes_alergi
+				reaksi_alergi =arrAlergi.reaksi_alergi_lain
+				ket_reaksi_alergi =arrAlergi.ket_alergi_lain
+				reaction =arrAlergi.reaction
+				clinical =arrAlergi.clinical
+				severity =arrAlergi.severity
+				verif_stat =arrAlergi.verif_stat
+			  }
+			  console.log(arrAlergi)
+  
+			  let label_cat = ''
+			  if(category){
+				label_cat = `<br><span style="font-size:12px; color:red">Category : ${category}</span>`
+			  }
+  
+			  let dnone = 'none'
+			  if(reaction == 'Lainnya'){
+				dnone = ``
+			  }
+  
+			  var sel1 = severity == 'severee' ? 'selected' : '',
+				  sel2 = severity == 'moderate' ? 'selected' : '',
+				  sel3 = severity == 'mild' ? 'selected' : '';
+  
+			  var item = `<tr row-id="${v.data_id}">
+				  <input type="hidden" id="tsdid" value=${v.tsdid} />
+				  <input type="hidden" id="code_alergi" value="${code_alergi}" />
+				  <input type="hidden" id="name_alergi" value="${name_alergi}" />
+				  <input type="hidden" id="category" value="${category}" />
+				  <td>
+					${name_alergi}
+					${label_cat}
+				  </td>
+				  <td>
+					<label class="input">
+					  <input type="text" id="notes_alergi" value="${notes_alergi}">
+					</label>
+				  </td>
+				  <td>
+					<label class="select">
+					  {cbreact}
+					</label>
+					<label class="input ipt_lainnya" style="display:${dnone}; margin-top:5px;">
+					  <input type="text" id="reaksi_alergi" placeholder="Reaksi ..." value="${reaksi_alergi}">
+					</label>
+					<label class="input ipt_lainnya" style="display:${dnone}; margin-top:5px;">
+					  <input type="text" id="ket_reaksi_alergi" placeholder="Keterangan Tambahan ..." value="${ket_reaksi_alergi}">
+					</label>
+				  </td>
+				  <td>
+					<label class="select">
+					  <select id="severity"> 
+						<option value="mild" ${sel3}>Mild</option> 
+						<option value="moderate" ${sel2}>Moderate</option> 
+						<option value="severee" ${sel1}>Severee</option> 
+					  </select>
+					</label>
+				  </td>
+				  <td>
+					<label class="select">
+					  {cbclinical}
+					</label>
+				  </td>
+				  <td>
+					<label class="select">
+					  {cbverif}
+					</label>
+				  </td>
+				  <td align="center"> <i class="fa fa-times fa-lg pointer text-danger" id="deleteAlergi" row-id="${v.data_id}"></i> </td>
+				</tr>`
+			  $(item).prependTo(list);
+			  $(`tr[row-id="${v.data_id}"] select#reaction`).val(reaction);
+			  $(`tr[row-id="${v.data_id}"] select#clinical`).val(clinical);
+			  $(`tr[row-id="${v.data_id}"] select#verif_stat`).val(verif_stat);
+		// $(`tr[row-id="${v.data_id}"] select.reaction`).select2({
+		//  dropdownParent: $('.smart-form #selectedAlergi'),
+		//  dropdownCssClass: 'margin-select2'
+		// })
+			});
+	}
+  
+	loadData();
+  
+  </script>

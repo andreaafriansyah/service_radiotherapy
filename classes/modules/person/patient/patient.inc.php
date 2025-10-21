@@ -41226,7 +41226,7 @@ $tpl->assign(array(
 
 		$tpl->Assign(array('NAMA' => $base->dbGetone("SELECT name_real FROM person where pid = ".$pid)));
 
-		$rsa = $base->dbQuery("SELECT * FROM patient_alergi WHERE pid = $pid ORDER BY entry_time DESC");
+		$rsa = $base->dbQuery("SELECT * FROM patient_alergi WHERE pid = $pid AND data <> 'Other : Tidak Ada Alergi' ORDER BY entry_time DESC");
 
 		if ($rsa->EOF) {
 			$tpl->Assign(array('row' => '<tr><td colspan="2" align="center">Tidak Ada Data</td></tr>'));
@@ -41242,11 +41242,18 @@ $tpl->assign(array(
 	    	}else{
 	    		$sev = 'Low';
 	    	}
+			$dataSnomed = json_decode($rsa->fields['notes'],true);
 	      	$tpl->assignDynamic('row',array(
         		'VNO' => $no++,
         		'ALERGI' => $rsa->fields['data'],
         		'SEV' => $sev,
         		'NAT' => $rsa->fields['nature_of_reaction'] == 'NULL' ? ' - ' : $rsa->fields['nature_of_reaction'],
+				'VNAMA' => $dataSnomed ? $dataSnomed['nama_alergi']." - ".$dataSnomed['category'] : $rsa->fields['data'],
+				'VNOTES' => $dataSnomed ? $dataSnomed['notes_alergi'] : '',
+				'VREACT' => $dataSnomed ? ($dataSnomed['reaction'] == 'Lainnya' ? $dataSnomed['reaction']."<br>Reaksi : ".$dataSnomed['reaksi_alergi_lain']."<br>Keterangan : ".$dataSnomed['ket_alergi_lain'] : $dataSnomed['reaction']) : ($rsa->fields['nature_of_reaction'] == 'NULL' ? ' - ' : $rsa->fields['nature_of_reaction']),
+				'VSEV' => $dataSnomed ? $dataSnomed['severity'] : $sev,
+				'VCLINICAL' => $dataSnomed ? $dataSnomed['clinical'] : '',
+				'VSTAT' => $dataSnomed ? $dataSnomed['verif_stat'] : '',
         	));
       		$tpl->parseConcatDynamic('row');
 	      	$rsa->MoveNext();
