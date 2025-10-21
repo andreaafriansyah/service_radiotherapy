@@ -1,0 +1,80 @@
+<!-- start updol_satuan_kfa_hl7 -->
+
+<script language="JavaScript">
+	var count = 0;
+	function plwait()
+	{
+		if (document.getElementById('file').value == "")
+		{
+			alert("Please fill file to upload");
+			return false;
+		}
+		obj1 = document.getElementById('frm');
+		obj2 = document.getElementById('msg');
+
+		obj1.style.visibility = "hidden";
+		obj1.style.display = "none";
+		obj2.style.visibility = "";
+		obj2.style.display = "";
+
+		updating(obj2); // disini terjadi sebuah looping
+		obj1.submit();
+	}
+
+	function updating(obj2)
+	{
+		count++;
+		obj2.innerHTML = obj2.innerHTML + ".";
+		if(count < 60)
+		{
+			setTimeout("updating(obj2);", 200);
+		}
+	}
+	function download()
+	{
+		window.location.replace('?mod={VMOD}&cmd=updol_satuan_kfa_hl7&act=download&{SID}');
+	}
+</script>
+
+<div class="general-container">
+	<div id="msg" class="header" style="width: 777; display:none; visibility:hidden;">Please Wait</div>
+
+	<form name="frm" id="frm" method="post" action="?mod={VMOD}&cmd=updol_satuan_kfa_hl7&act=upload&{SID}" enctype="multipart/form-data" style="width: 800px;" class="forms">
+		<header>Upload Download Satuan HL7 KFA Obat Alkes</header>
+		<div class="padding-10 form-bg">
+			<fieldset>
+				<div>
+					<label>File</label>
+					<input id="file" name="file" type="file" size="40" > (*.XLS)
+				</div>
+			</fieldset>
+		</div>
+		<footer>
+			<div class="left">
+				<input class="btn btn-primary" type="button" name="Button" value="Upload"  onClick="plwait();"> 
+			</div>
+			<input class="btn btn-default" type="button" name="Button" value="Download"  onClick="download();"> 
+		</footer>
+	</form>
+</div>
+
+<div class="general-container">
+	<table class="typ1 strp" style="width: 800px;">
+		<div class="header" style="width: 777;">Keterangan</div>
+		<tbody>  
+			<tr>
+				<td>
+					* Fitur ini hanya mapping / update data HL7
+				</td>
+			</tr>   
+			<tr>
+				<td>* Isi data mastering di sheet "<b>DATA SATUAN</b>"</td>
+			</tr>
+			<tr>
+				<td>* Untuk contoh pengisian bisa dilihat di sheet "<b>CONTOH</b>"</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<!-- end updol_satuan_kfa_hl7 -->

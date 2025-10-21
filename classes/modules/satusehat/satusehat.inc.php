@@ -59,8 +59,10 @@ class SatuSehat extends Modules
           'Data KFA' => [
             'key', [
               'Master Data Barang' => '?mod=farmasi_list_obat_barang&is_log=f&'.MYSID,
+              'Master Data Barang KFA' => '?mod=satusehat_farmasi_list_obat_barang_kfa&cmd=farmasi_list_obat_barang_kfa&is_log=f&'.MYSID,
               'Upload Data KFA' => '?mod=satusehat_updol_kfa&cmd=updol_kfa&'.MYSID,
-              'Mapping Satuan' => '?mod=farmasi_satuan_obat&cmd=farmasi_satuan_obat&'.MYSID,
+              'Master Data Satuan' => '?mod=farmasi_satuan_obat&cmd=farmasi_satuan_obat&'.MYSID,
+              'Upload Satuan HL7' => '?mod=satusehat_updol_kfa&cmd=updol_satuan_kfa_hl7&'.MYSID,
             ]
           ],
         ]
@@ -182,10 +184,10 @@ class SatuSehat extends Modules
     }
     else if ($tipe_ihs === 2) $sql_where .= " AND pid > 1 ";
 
-    if ($tipe_ihs === 1 && $have_ihs === 'false') $sql_where .= " AND ihs_nakes IS NULL ";
-    else if ($tipe_ihs === 1 && $have_ihs === 'true') $sql_where .= " AND ihs_nakes IS NOT NULL ";
-    else if ($tipe_ihs === 2 && $have_ihs === 'false') $sql_where .= " AND ihs_pasien IS NULL ";
-    else if ($tipe_ihs === 2 && $have_ihs === 'true') $sql_where .= " AND ihs_pasien IS NOT NULL ";
+    if ($tipe_ihs === 1 && $have_ihs === 'false') $sql_where .= " AND ihs_nakes IS NULL OR ihs_nakes = '' ";
+    else if ($tipe_ihs === 1 && $have_ihs === 'true') $sql_where .= " AND ihs_nakes IS NOT NULL AND ihs_nakes != '' ";
+    else if ($tipe_ihs === 2 && $have_ihs === 'false') $sql_where .= " AND ihs_pasien IS NULL OR ihs_pasien = '' ";
+    else if ($tipe_ihs === 2 && $have_ihs === 'true') $sql_where .= " AND ihs_pasien IS NOT NULL AND ihs_pasien != '' ";
 
     $sql = "SELECT 
               pid, format_rm(pid) AS no_reg, name_real, nat_id_nr, create_time, modify_time,
