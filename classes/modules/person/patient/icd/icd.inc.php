@@ -693,11 +693,16 @@ class icd extends patient
 		}
 	
 		/// begin for icd - 9
+
+		
+		$rs_procedure = $base->dbQuery("SELECT prosedur as val,code FROM mst_tdk_medis");
+      	$cbprocedure =  $rs_procedure->getMenu2('procedure','',true,false,0, 'id="procedure" class="textbox procedure" onchange="setProcedure(this)"');
 		$tpl->assign(array(
 		'row6'=>'',
 		'row7' => '',
 		'VFROM_KLAIM' => $this->get_var('from_eklaim','f'),
-		'BROWSE' => $base->getLang('Browse')
+		'BROWSE' => $base->getLang('Browse'),
+		'cbprocedure' => $cbprocedure
 		));
 		
 		
@@ -3697,4 +3702,14 @@ where htl.regpid=$regpid)
 
 	$this->tpl = $tpl;
     } /*}}}*/
+
+	function sub_updateProcedureIcd9($base)
+	{
+		$picd9 = $this->get_var('picd9','0','txt');
+		$procedure = $this->get_var('procedure','0','txt');
+
+		$update = $base->dbQuery("UPDATE patient_icd9 SET kode_procedure = '{$procedure}' WHERE picd9 = ".$picd9);
+
+		die('OK');
+	}
 }
