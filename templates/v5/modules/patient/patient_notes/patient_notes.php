@@ -906,6 +906,8 @@
 
       if ($this->get_var('show_soap') == 1) $tab = 'tabSOAP';
 
+      $stp = $base->dbGetOne("SELECT is_inpatient FROM regpatient p WHERE p.regpid = $regpid AND p.pid = $pid");
+
       # set javascript variable
       echo "<script>
               var _PATH = '".$base->kcfg['relpath'] . 'templates/' . $_SESSION['template']."';
@@ -931,6 +933,7 @@
 							var USE_KONSOL = '".$use_konsol."';
 							var INITIAL_SITE = '".$initialSite."';
 							var RM_PUSAT = '".$pid_primary."';
+	     var stp_st = '".$stp."';
             </script>";
 
       $tpl->echoParsedPage();
@@ -2497,7 +2500,7 @@
     // jika ada perubahan di function ini, harus update juga di function sub_apiSaveOrderRad($base)
     function _insertOrderRad($base, $regpid, $ifirm_id)
     {
-//      if($_SESSION['userdata']->pid==1) $base->db->debug = true;
+      //if($_SESSION['userdata']->pid==1) $base->db->debug = true;
 
       $user   = $this->S['userdata']->pid;
       $regpid = @intval($regpid);

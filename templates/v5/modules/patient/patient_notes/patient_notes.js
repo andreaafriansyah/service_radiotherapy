@@ -1279,7 +1279,11 @@ var PatientNotes = {
 
     /* tab resume medis */
     $('#soap-content #resume-tab').off('click').on('click', function(){
-      
+      var setAlidnya = 5;
+      if(stp_st == 't'){
+	      setAlidnya = 880;
+      }
+	    console.log(setAlidnya);
       t.setResumeTab();
 
       if ( _interval ){
@@ -1287,7 +1291,7 @@ var PatientNotes = {
       }
       _interval = setInterval(function(){ t.setResumeTab(); }, 30000);
 
-      $('#tabResume .resume-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&alid=5&only_form_askep=1&caller=resume', function(res, stat, xhr){});
+      $('#tabResume .resume-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&alid='+setAlidnya+'&only_form_askep=1&caller=resume', function(res, stat, xhr){});
     });
 
     /* tab Form MPP */
@@ -4186,7 +4190,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='+regpid+'&source=form_builder&reff_id='+adlid);
     });
 
-    $(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', function(){
+    $(document).off('change', '.checkbox-reg-askep').on('change', '.checkbox-reg-askep', function(){
        if (!$.fn.DataTable.isDataTable('#tblAssesment')) {
 	  PatientNotes.setDatatable();
        }else{
@@ -4920,7 +4924,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
   updateData: function(param = ''){
     $.ajax({
        url		: _PATH+'/modules/patient/patient_medical_document',
-       data 		: { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID, regnum: REGNUM, param: param, tipe: $('.checkbox-reg:checked').val() },
+       data 		: { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID, regnum: REGNUM, param: param, tipe: $('.checkbox-reg-askep:checked').val() },
        type 		: 'GET', // typena bisana GET uy ga bisa POST
        dataType	: 'JSON',
        error		: function (req, stat, err) {
