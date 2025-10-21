@@ -10462,6 +10462,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
       $id = $this->get_var('id');
 			$id = array_unique((array)$id);
       $is_utama = $this->get_var('cito');
+      $procedure = $this->get_var('procedure','','txt');
       $user = $this->S['userdata']->pid;
 
       $sqp = "SELECT DATE_PART('year', AGE(a.date_birth)) as umur
@@ -10491,7 +10492,7 @@ $inp = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = $regp
         # myTask : ICD 9 CM di Laporan Operasi
         if ( $mdl == 'ICD9' )
         {
-          $q = "INSERT INTO patient_icd9 (pid,regpid,did,aui) VALUES ({$pid},{$regpid},{$did},'{$icdid}')";
+          $q = "INSERT INTO patient_icd9 (pid,regpid,did,code,aui,kode_procedure) VALUES ({$pid},{$regpid},{$did},'{$icdid}','{$icdid}','{$procedure[$icdid]}')";
         }
         else
         {

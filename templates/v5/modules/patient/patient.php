@@ -844,6 +844,9 @@
 
       $CBDISK .= '</select>';
 
+      $rs_procedure = $base->dbQuery("SELECT prosedur as val,code FROM mst_tdk_medis");
+      $cbprocedure =  $rs_procedure->getMenu2('procedure','',true,false,0, 'id="procedure" class="textbox"');
+
       // s: kebutuhan penunjang lainnya, jika ada dr anastesi
       $cbAnastesi = '<select name="dr_anastesi" id="dr_anastesi" class="clsanastesi"><option value=""></option>';
 
@@ -1130,6 +1133,7 @@
         'CBDOK_TDK2'                      => $CBDOK_TDK2,
         'DISP_DISK'                       => $disp_disk,
         'CBDISK'                          => $CBDISK,
+        'cbprocedure' => $cbprocedure,
         'cbAnastesi'                      => $cbAnastesi,
         'CBDID'                           => $CBDID,
         'CBDOKAV'                         => $CBDOKAV,
