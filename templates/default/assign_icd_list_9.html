@@ -49,7 +49,7 @@
                         <td align="center">&nbsp;{VKODE_ICD}&nbsp;</td>
                         <td>{VNAMA_ICD}</td>
                         <td align="center">
-                                <input type="button" name="" value="Edit" class="btn btn-default btn-small" onClick="NewWindow('?mod=aksi_icdassign_9&aksi=edit&kode={VKODE}&row={ROW}&{SID}','assign_icd','700','200','no');return false;">
+                                <input type="button" name="" value="Edit" class="btn btn-default btn-small" onClick="NewWindow('?mod=aksi_icdassign_9&aksi=edit&kode={VKODE}&procedure={VPROCEDURE}&row={ROW}&{SID}','assign_icd','700','200','no');return false;">
                                 <input type="button" name="" value="Hapus" class="btn btn-default btn-small" onClick="if(confirm('{Anda_Yakin_akan_menghapus_Data_ICD_9} \'{VKODE}\'?')) window.location.replace('?mod=icd_assign_act_9&aksi=delete&row={ROW}&kode={VKODE}&{SID}','assign_icd','700','200','no'); else return false;">
 
                                 <!-- <a href="?mod=aksi_icdassign_9&aksi=edit&kode={VKODE}&row={ROW}&{SID}" onClick="NewWindow(this.href,'assign_icd','700','200','no');return false;"><img src="images/icon/waiting.gif" align="absmiddle"></a>

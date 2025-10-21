@@ -189,26 +189,9 @@ class icd extends nurse
                 }
 
                 $ch = ($is_dig=='t') ? 'checked':'';
-                $tpl->assign('CH', $ch);
-                /*
-                if($key !='');
-                if ($this->get_var('by')==1)    $sql_search=" AND kode LIKE '{$key}%'";
-                elseif ($this->get_var('by')==2) $sql_search=" AND nama LIKE '{$key}%'";
-                */
-                //sql
-                //$sql = "SELECT * FROM icd10".$sql_search." ORDER BY kode";
-    
-                /*$sql="SELECT a.aui, COALESCE(a.code, '') || ' - ' || COALESCE(a.str, '') as str
-                                        FROM icd9_rel a
-                                                LEFT JOIN icd9 b ON (a.aui = b.paui)
-                                        WHERE b.paui IS NULL and substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')
-                                        AND (lower(a.str) LIKE lower('%".$key."%') OR lower(a.code) LIKE lower('%".$key."%'))";
-
-                $sql = "SELECT a.code,a.str FROM icd9_rel a
-                            LEFT JOIN icd9 b ON (a.aui = b.paui)
-                            WHERE 1=1 AND (b.paui IS NULL OR b.paui = '') AND substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')";   */                         
+                $tpl->assign('CH', $ch);                        
             
-                $sql = "SELECT a.code,a.str,a.is_aktif FROM icd9_rel a
+                $sql = "SELECT a.code,a.str,a.is_aktif, a.snomedct_procedure_code, a.snomedct_procedure_display FROM icd9_rel a
                             LEFT JOIN icd9 b ON (a.aui = b.paui)
                             WHERE 1=1 
 													--	AND	(b.paui IS NULL OR b.paui = '') 
@@ -232,7 +215,7 @@ class icd extends nurse
 					$sql .= "AND a.is_aktif = 'f'";
 				}
 
-                $sql .= " GROUP BY a.code,a.str,a.is_aktif ORDER BY a.code";
+                $sql .= " GROUP BY a.code,a.str,a.is_aktif, a.snomedct_procedure_code, a.snomedct_procedure_display ORDER BY a.code";
 
                 $rss= $base->db->Execute($sql);
                 $count_row= $rss->RecordCount();
@@ -301,6 +284,7 @@ class icd extends nurse
                                 'VKODE_ICD_ORG' => $rs->fields['kode'],
                                 'VNAMA_ICD'     => $rs->fields['str'].'',
                                 'VKODE'         => $rs->fields['code'],
+								'VPROCEDURE'    => $rs->fields['snomedct_procedure_code'].':'.$rs->fields['snomedct_procedure_display'],
                                 'K'             => $kd,
                                 'D'             => $rs->fields['diagnosa_name'],
                                                 ));
@@ -311,10 +295,14 @@ class icd extends nurse
                 $this->tpl = $tpl;
         }/*}}}*/
 
-	        function sub_aksi_icd_assign_9($base)/*{{{*/
+		function sub_aksi_icd_assign_9($base)/*{{{*/
         {
             
 		$kode = $this->get_var('kode');
+		$procedure = $this->get_var('procedure', '', 'txt');
+		$rs_proc  = $base->dbQuery("SELECT prosedur,code || ':' || prosedur FROM mst_tdk_medis ORDER BY mtmid");
+		$cb_proc =  $rs_proc->getMenu2('snomedct_procedure_code',$procedure,false,false,0, 'class="textbox" id="snomedct_procedure_code"');
+
                 if ($this->get_var('aksi')=='edit')
                 {
                         $tpl = $base->_get_tpl('icd_assign_form_9.html');
@@ -353,6 +341,8 @@ class icd extends nurse
                                                 'Batal'=>       $base->getLang('Batal'),
                                                 'aktif'    =>  $rs->fields('is_aktif') == 't' ? 'checked' : '',
                                                 'nonaktif'    =>  $rs->fields('is_aktif') == 't' ? '' : 'checked',
+												'CBPROCEDURE' => $cb_proc,
+												'VSNOMEDCT_PROCEDURE_DISPLAY' => $rs->fields['snomedct_procedure_display'],
                                                 ));
 
                         $this->tpl = $tpl;
@@ -378,7 +368,9 @@ class icd extends nurse
                                                 'Diagnosa'=>    $base->getLang('Diagnosa'),
                                                 'Kode_Diagnosa'=>       $base->getLang('Kode Diagnosa'),
                                                 'Nama_Diagnosa'=>       $base->getLang('Nama Diagnosa'),
-                                                'Batal'=>       $base->getLang('Batal')
+                                                'Batal'=>       $base->getLang('Batal'),
+												'CBPROCEDURE' => $cb_proc,
+												'VSNOMEDCT_PROCEDURE_DISPLAY' => $this->get_var('snomedct_procedure_display', '', 'txt'),
                                                 ));
 
                         $this->tpl = $tpl;
@@ -398,6 +390,9 @@ class icd extends nurse
                         }
                 */
 
+				$parts = $this->get_var('snomedct_procedure_code','','txt');
+				$arr_snomedct_procedure = explode(':', $parts);
+
                 $rec['str'] = $this->get_var('nama', '', 'txt');
                 $rec['code'] = $this->get_var('kode', '', 'txt');
                 $rec['is_aktif'] = $this->get_var('is_aktif', 't', 'txt');
@@ -410,6 +405,9 @@ class icd extends nurse
 
                         if($rs->fields['aui']=="        ")
                                 $rec['aui'] = $rec['code'];
+
+						$rec['snomedct_procedure_code'] = $arr_snomedct_procedure[0];
+						$rec['snomedct_procedure_display'] = $arr_snomedct_procedure[1];
 
                         $sqli = $base->db->getUpdateSql($rs,$rec);
                                 //$sql = "UPDATE icd10 SET nama='".$this->get_var('nama')."',kode='".$this->get_var('kode')."' WHERE icdid='".$this->get_var('icdid')."'";
@@ -437,6 +435,8 @@ class icd extends nurse
 			$rec['srl'] = '';
 			$rec['suppress'] = '';
 			$rec['icd9_2010'] = 't';
+			$rec['snomedct_procedure_code'] = $arr_snomedct_procedure[0];
+			$rec['snomedct_procedure_display'] = $arr_snomedct_procedure[1];
                        $sql = "select * from icd9_rel where 1=2";
                         $rs = $base->dbQuery($sql);
                         //$sql = "INSERT INTO icd10(kode,nama) VALUES('{$kode}','{$nama}')";

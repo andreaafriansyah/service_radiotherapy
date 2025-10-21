@@ -21,7 +21,13 @@ function chkform_addform(frm)
                     <label>{KODE_ICD}</label>
                     <input name="kode" type="text"  size="25" maxlength="64" value="{KODE}">
                 </div>
+                <div>
+                    <label>{{Prosedur Tindakan Medis Satusehat}}</label>
+                    {CBPROCEDURE}
+                    <input type="hidden" name="snomedct_procedure_display" id="snomedct_procedure_display" value="{VSNOMEDCT_PROCEDURE_DISPLAY}" />
+                </div>
             </fieldset>
+            
            <fieldset class="thd">
                 <div>
                     <label>{Nama_ICD}</label>
