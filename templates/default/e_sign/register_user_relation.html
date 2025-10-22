@@ -235,6 +235,64 @@ function checkCertified(ereid) {
         }
     });
 }
+
+function deleteRelation(ereid) {
+    Swal.fire({
+        title: 'Hapus Relasi Keluarga?',
+        text: 'Data yang dihapus tidak dapat dikembalikan.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                title: 'Mohon tunggu...',
+                text: 'Sedang menghapus data',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            $.ajax({
+                url: '?mod=e_sign&cmd=delete_relation',
+                type: 'POST',
+                data: { ereid: ereid },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.status === 'ok') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil',
+                            text: 'Relasi keluarga berhasil dihapus.',
+                            timer: 1500,
+                            showConfirmButton: false
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal',
+                            text: response.msg || 'Gagal menghapus data.'
+                        });
+                    }
+                },
+                error: function() {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: 'Terjadi kesalahan saat menghapus data.'
+                    });
+                }
+            });
+        }
+    });
+}
+
 </script>
 
 <div class="general-container">
@@ -302,6 +360,7 @@ function checkCertified(ereid) {
                     <button class="btn btn-success" onclick="checkCertified('{VEREID}')">Check Certificate</button>
                     <button class="btn btn-primary" onclick="checkRegistrationStatus('{VEREID}')">Check Registrasi Status</button>
                     <button class="btn btn-primary" onclick="window.open('{REGISTRATION_URL}', '_blank', 'yes')">Registrasi Ulang</button>
+		    <button class="btn btn-danger" onclick="deleteRelation('{VEREID}')">Hapus</button>
                 </td>
             </tr>
             <!-- END DYNAMIC BLOCK: row -->
