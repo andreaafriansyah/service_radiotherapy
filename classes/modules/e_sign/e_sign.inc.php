@@ -2234,8 +2234,8 @@
         }
         else
         {
-						$msg = $cek['msg']->message.': '.$cek['msg']->errors[0]->messages[0];
-						if (!$cek['data']->data->matched) $msg = 'NIK and Privy ID didn\'t match!';
+	   $msg = $cek['msg']->message.': '.$cek['msg']->errors[0]->messages[0];
+	   if (!$cek['data']->data->matched) $msg = 'NIK and Privy ID didn\'t match!';
             $ret = array(
                 'status' => 'error',
                 'msg'    => $msg,
@@ -2549,8 +2549,9 @@
         // Check registration status jika ada request AJAX
         if(isset($_POST['check_status'])) {
             $es = new esign($this->cfg->driver, $this->cfg);
-						$param = $rs->fields['esign_uuid'] ? 'reference_number|'.$reference_number.'|'.$register_token : 'privy_id|'.$rs->fields['nat_id_nr'].'|'.$rs->fields['esign_name'];
-            $check_register = $es->check_user($param);
+	    $param = $rs->fields['esign_uuid'] ? 'reference_number|'.$reference_number.'|'.$register_token : 'privy_id|'.$rs->fields['nat_id_nr'].'|'.$rs->fields['esign_name'];
+	    
+	    $check_register = $es->check_user($param);
             
             if($check_register['status']=='ok') {
                 $privy_id = $check_register['data']->data->privy_id;
@@ -2734,7 +2735,6 @@
 			$autosign = 0;
 		}
 
-
 		$rs = $base->dbQuery("SELECT * FROM esign_document WHERE source = '{$source}' AND reff_id = {$reff_id}");
 
 		if (!$rs->EOF) {
@@ -2803,12 +2803,13 @@
 			} else {
 				$ok = false;
 			}
-					
+
 			if ($ok) {
 				loadClass('esign');
 				
 				$es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
-				$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);
+				$upload_result = $es->upload_and_set($filename, $base->kcfg['basedir'].$dir.$filename, $user_data);	
+
 				if ($upload_result['status'] != 'ok') {	
 					die('Gagal Mengirim Dokumen ke Provider!');
 				}	
