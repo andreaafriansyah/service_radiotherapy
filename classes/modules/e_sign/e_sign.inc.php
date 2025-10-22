@@ -3263,6 +3263,52 @@
 			));
 			die();
 		} /*}}}*/
+
+		function sub_delete_relation($base) /*{{{*/
+		{
+		//	if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+			header('Content-Type: application/json');
+			session_start();
+
+			$ereid = $this->get_var('ereid', 0, 'int');
+			$ok = false;
+			$message = '';
+
+			// Validasi parameter
+			if ($ereid <= 0) {
+				$message = 'Parameter tidak valid';
+			} else {
+				$cek = $base->dbgetone("SELECT ereid FROM esign_relations WHERE ereid = $ereid");
+
+				if (!$cek) {
+					$message = 'Data tidak ditemukan';
+				} else {
+					$base->db->beginTrans();
+
+					$res = $base->dbquery("DELETE FROM esign_relations WHERE ereid = $ereid");
+
+					if ($res) {
+						$base->db->commitTrans();
+						$ok = true;
+						$message = 'Relasi keluarga berhasil dihapus.';
+					} else {
+						$base->db->rollBackTrans();
+						$message = 'Gagal menghapus data.';
+					}
+				}
+			}
+
+			echo json_encode(array(
+				'status' => $ok ? 'ok' : 'error',
+				'msg' => $message
+			));
+			die();
+		} /*}}}*/
+
+
+
+
+
 }
 
 ?>
