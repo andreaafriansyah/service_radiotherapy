@@ -7521,27 +7521,7 @@ print_r($response);
                 $harga_conf[1] = $harga_conf[2] = $harga_conf[3] = $harga_conf[4] = $harga_conf[5] = $harga_conf[6] = $harga_conf[7] = $harga_conf[8] = $harga_conf[9] = $harga_conf[10] = $harga_conf[11] = $harga_conf[12] = $harga_conf[13] = $harga_conf[14] = $harga_conf[15] = $harga_conf[16] = $harga_conf[17] = $harga_conf[18] = 0;
 
         $sql_harga = "SELECT
-               /*   
-                            SUM(CASE WHEN ({$addQuery[1]}) THEN bill_patient_row.potongan ELSE 0 END) as non_bedah,
-                            SUM(CASE WHEN ({$addQuery[2]}) THEN bill_patient_row.potongan ELSE 0 END) as bedah,
-                            SUM(CASE WHEN ({$addQuery[3]}) THEN bill_patient_row.potongan ELSE 0 END) as konsul,
-                            SUM(CASE WHEN ({$addQuery[4]}) THEN bill_patient_row.potongan ELSE 0 END) as t_ahli,
-                            SUM(CASE WHEN ({$addQuery[5]}) THEN bill_patient_row.potongan ELSE 0 END) as keperawatan,
-                            SUM(CASE WHEN ({$addQuery[6]}) THEN bill_patient_row.potongan ELSE 0 END) as penunjang,
-                            SUM(CASE WHEN ({$addQuery[7]}) THEN bill_patient_row.potongan ELSE 0 END) as rad,
-                            SUM(CASE WHEN ({$addQuery[8]}) THEN bill_patient_row.potongan ELSE 0 END) as lab,
-                            SUM(CASE WHEN ({$addQuery[9]}) THEN bill_patient_row.potongan ELSE 0 END) as darah,
-                            SUM(CASE WHEN ({$addQuery[10]}) THEN bill_patient_row.potongan ELSE 0 END) as rehab,
-                            SUM(CASE WHEN ({$addQuery[11]}) THEN bill_patient_row.potongan ELSE 0 END) as kamar,
-                            SUM(CASE WHEN ({$addQuery[12]}) THEN bill_patient_row.potongan ELSE 0 END) as intensif,
-                            SUM(CASE WHEN ({$addQuery[13]}) THEN bill_patient_row.potongan ELSE 0 END) as obat,
-                            SUM(CASE WHEN ({$addQuery[14]}) THEN bill_patient_row.potongan ELSE 0 END) as obat_kemoterapi,
-                            SUM(CASE WHEN ({$addQuery[15]}) THEN bill_patient_row.potongan ELSE 0 END) as obat_kronis,
-                            SUM(CASE WHEN ({$addQuery[16]}) THEN bill_patient_row.potongan ELSE 0 END) as alkes,
-                            SUM(CASE WHEN ({$addQuery[17]}) THEN bill_patient_row.potongan ELSE 0 END) as bmhp,
-                SUM(CASE WHEN ({$addQuery[18]}) THEN bill_patient_row.potongan ELSE 0 END) as alat
-            */
-                            SUM(CASE WHEN ({$addQuery[1]}) THEN bill_patient_row.potongan+bill_patient_row.amount ELSE 0 END) as non_bedah,
+                                       SUM(CASE WHEN ({$addQuery[1]}) THEN bill_patient_row.potongan+bill_patient_row.amount ELSE 0 END) as non_bedah,
                             SUM(CASE WHEN ({$addQuery[2]}) THEN bill_patient_row.potongan+bill_patient_row.amount ELSE 0 END) as bedah,
                             SUM(CASE WHEN ({$addQuery[3]}) THEN bill_patient_row.potongan+bill_patient_row.amount ELSE 0 END) as konsul,
                             SUM(CASE WHEN ({$addQuery[4]}) THEN bill_patient_row.potongan+bill_patient_row.amount ELSE 0 END) as t_ahli,
@@ -8095,7 +8075,12 @@ print_r($response);
                                           SELECT 'Kelas 2' as nama, 2 as id UNION ALL
                                           SELECT 'Kelas 3' as nama, 3 as id");
             $vsendkelas = ($rs->fields['kelas_kirim'] != '') ? $rs->fields['kelas_kirim'] : $rs->fields['nama_kelas_jaminan'];
-            $dropkelas  = $rs_kelas->getMenu2(
+
+	    if (preg_match('/\b(\d+)\b/', $vsendkelas, $match)) {
+    		$vsendkelas = $match[1]; // Hanya ambil angkanya
+	    }
+	    
+	    $dropkelas  = $rs_kelas->getMenu2(
                 'sendkelas',
                 $vsendkelas,
                 false,
@@ -8411,8 +8396,8 @@ print_r($response);
             'SUBACUTE'                  => ($rs->fields['sub_acute'] != '') ? $rs->fields['sub_acute'] : 0,
             'CRONIC'                    => ($rs->fields['cronic'] != '') ? $rs->fields['cronic'] : 0,
             'VENTILATOR'                => ($rs->fields['ventilator'] != '') ? $rs->fields['ventilator'] : 0,
-        //'BERAT'                     => ($rs->fields['weight'] != '') ? $rs->fields['weight'] : 0,
-        'BERAT'         => ($rs->fields['weight'] != '') ? @floatval($rs->fields['weight']) : (@intval($base->dbGetOne("SELECT weight FROM patient_vital_signs WHERE regpid = {$regpid} ORDER BY entry_time DESC LIMIT 1")) * 1000),
+            'BERAT'                     => ($rs->fields['weight'] != '') ? $rs->fields['weight'] : 0,
+            //'BERAT'         => ($rs->fields['weight'] != '') ? @floatval($rs->fields['weight']) : (@intval($base->dbGetOne("SELECT weight FROM patient_vital_signs WHERE regpid = {$regpid} ORDER BY entry_time DESC LIMIT 1")) * 1000),
             'VKELAS'                    => $rs->fields['nama_kelas_jaminan'],
             'TARIF_POLY_EKS'            => ($rs->fields['tarif_poly_eks']) ? $rs->fields['tarif_poly_eks'] : 0,
             'DISEKS'                    => ($rs->fields['tipe_kelas_kirim_rajal'] == 1) ? '' : 'none',
@@ -8477,7 +8462,7 @@ print_r($response);
 
             'FINALISASI'                => ($rs->fields['finalisasi'] == 't') ? 'FINAL' : 'BELUM FINAL',
             'FINALISASICOLOR'           => ($rs->fields['finalisasi'] == 't') ? 'green' : 'red',
-
+	    'BPID' => $base->dbGetOne("SELECT bpid FROM bill_patient WHERE regpid = $regpid limit 1"),
             # 'tarif_rs'                                  => $this->format_money($base, $rs->fields['dijamin']),
             'tarif_rs'                  => ($hitung_obat_23=='t') ? $this->format_money($base, $rs->fields['real_dijamin']) : $this->format_money($base, $rs->fields['dijamin']), //karena oboat 23 tidak masuk dikolom dijamin (potongan)
             # 'tarif_rs_noformat'           => $rs->fields['dijamin'],
@@ -10577,7 +10562,7 @@ print_r($response);
     }
 
     function sub_eclaim_fill_update($base){
-      //if($this->S['userdata']->pid == 1) $base->db->debug =true;
+      if($this->S['userdata']->pid == 1) $base->db->debug =true;
 
       $url = $base->dbGetOne("select data from configs_rs where confname='link_eclaim'");
       $regpid                 = $this->get_var('regpid');
@@ -11106,338 +11091,6 @@ print_r($response);
          //$this->myprint_r();
        }
        //E: changelog_20221221_20230106_sitb
-
-      die (json_encode($arr));
-    }
-
-    function sub_eclaim_fill_update_14nov2022($base){
-      //if($this->S['userdata']->pid == 1) $base->db->debug =true;
-
-      $url = $base->dbGetOne("select data from configs_rs where confname='link_eclaim'");
-      $regpid                 = $this->get_var('regpid');
-      $no_sep                 = $this->get_var('sep');
-      $regdate                = $base->dbgetOne("select to_char(reg_date,'YYYY-mm-dd HH24:MI:SS') from regpatient where regpid=".$regpid); //$this->get_var('regdate');
-      //B: custom_tgl_plg
-      //$disdate                = $base->dbgetOne("select to_char(discharge_date,'YYYY-mm-dd HH24:MI:SS')  from regpatient where regpid=".$regpid); //$this->get_var('disdate');
-      $disdate          = $this->get_var('disdate');
-      //E: custom_tgl_plg
-            $disdate                                = ($disdate == '' ) ? date('Y-m-d H:i:s'): $disdate;
-      $jnsrawat               = $this->get_var('jnsrawat');
-      $klsrawat               = $this->get_var('klsrawat');
-
-      $berat                  = $this->get_var('berat');
-      $disstatus              = $this->get_var('disstatus');
-      $icd10                  = str_replace('-','#',$this->get_var('icd10'));
-      $icd9                   = str_replace('-','#',$this->get_var('icd9'));
-      //B: update_ina_grouper
-      $diagina            = str_replace('-','#',$this->get_var('diagina'));
-      $proina             = str_replace('-','#',$this->get_var('proina'));
-      //E: update_ina_grouper
-      $subacute               = $this->get_var('subacute');
-      $cronic                 = $this->get_var('cronic');
-      $tarif_rs_               = $this->get_var('tarif_rs');
-      $tarif_poly_eks         = $this->get_var('tarif_poly_eks');
-      $dpjp                   = $this->get_var('dpjp');
-      $icu_indikator          = $this->get_var('icu_indikator');
-      $icu_los                = $this->get_var('icu_los');
-      $ventilator             = $this->get_var('ventilator');
-      $kodetarif              = $this->get_var('kodetarif');
-      $payor_cd               = $this->get_var('payor_cd');
-      $payor_id               = $base->dbGetOne("select payor_id from eclaim_payor where code='".$payor_cd."'");
-      $coder_nik              = $this->get_var('coder_nik');
-      $naik_kelas             = $this->get_var('naik_kelas','f');
-      $cob_cd                 = $this->get_var('cob_cd','-');
-      $pct                   = $this->get_var('pct','0');
-
-        $tarif_rs_non_bedah             = $this->get_var('tarif_rs_non_bedah');
-        $tarif_rs_bedah                 = $this->get_var('tarif_rs_bedah');
-        $tarif_rs_konsultasi            = $this->get_var('tarif_rs_konsultasi');
-        $tarif_rs_tenaga_ahli           = $this->get_var('tarif_rs_tenaga_ahli');
-        $tarif_rs_keperawatan           = $this->get_var('tarif_rs_keperawatan');
-        $tarif_rs_penunjang             = $this->get_var('tarif_rs_penunjang');
-        $tarif_rs_radiologi             = $this->get_var('tarif_rs_radiologi');
-        $tarif_rs_laboratorium          = $this->get_var('tarif_rs_laboratorium');
-        $tarif_rs_pelayanan_darah       = $this->get_var('tarif_rs_pelayanan_darah');
-        $tarif_rs_rehabilitasi          = $this->get_var('tarif_rs_rehabilitasi');
-        $tarif_rs_kamar                 = $this->get_var('tarif_rs_kamar');
-        $tarif_rs_rawat_intensif        = $this->get_var('tarif_rs_rawat_intensif');
-        $tarif_rs_obat                  = $this->get_var('tarif_rs_obat');
-        $tarif_rs_alkes                 = $this->get_var('tarif_rs_alkes');
-        $tarif_rs_bmhp                  = $this->get_var('tarif_rs_bmhp');
-        $tarif_rs_sewa_alat             = $this->get_var('tarif_rs_sewa_alat');
-
-        $tarif_rs_obat_kemoterapi       = $this->get_var('tarif_rs_obat_kemoterapi'); # dyn_grouping
-        $tarif_rs_obat_kronis           = $this->get_var('tarif_rs_obat_kronis'); # dyn_grouping
-
-    //B: new_discharge_covid
-    $nomor_kartu            = $this->get_var('nomor_kartu');
-    $nomor_kartu_t          = $this->get_var('nomor_kartu_t');
-    $pemulasaraan_jenazah       = $this->get_var('pemulasaraan_jenazah');
-    $kantong_jenazah            = $this->get_var('kantong_jenazah');
-    $peti_jenazah               = $this->get_var('peti_jenazah');
-    $plastik_erat               = $this->get_var('plastik_erat');
-    $desinfektan_jenazah        = $this->get_var('desinfektan_jenazah');
-    $mobil_jenazah              = $this->get_var('mobil_jenazah');
-    $desinfektan_mobil_jenazah      = $this->get_var('desinfektan_mobil_jenazah');
-    $terapi_konvalesen      = $this->get_var('terapi_konvalesen');
-    //E: new_discharge_covid
-
-      if ($naik_kelas=='t'){
-          $naik_kelas_send  = 1;
-      }else{
-          $naik_kelas_send  = 0;
-      }
-
-      $naik_ke_kelas          = $this->get_var('naik_ke_kelas');
-      $los_naikkelas          = $this->get_var('los_naikkelas');
-
-      //B: new_payor_covid
-      if($payor_cd == $this->payor_covid) {
-                        $arr_gen_covid = $this->_eclaim_gen_claim_number_covid($base,$regpid);
-                        if($arr_gen_covid['response_code'] == 200) {
-                $data_no_sep = $arr_gen_covid['response_msg'];
-
-                $no_sep = $data_no_sep;
-            }
-            //$eko = 1;
-    }
-      //E: new_payor_covid
-
-                       $tarif_rs = array(
-                                        "prosedur_non_bedah"          =>  $tarif_rs_non_bedah,
-                                        "prosedur_bedah"              =>  $tarif_rs_bedah,
-                                        "konsultasi"                  =>  $tarif_rs_konsultasi,
-                                        "tenaga_ahli"                 =>  $tarif_rs_tenaga_ahli,
-                                        "keperawatan"                 =>  $tarif_rs_keperawatan,
-                                        "penunjang"                   =>  $tarif_rs_penunjang,
-                                        "radiologi"                   =>  $tarif_rs_radiologi,
-                                        "laboratorium"                =>  $tarif_rs_laboratorium,
-                                        "pelayanan_darah"             =>  $tarif_rs_pelayanan_darah,
-                                        "rehabilitasi"                =>  $tarif_rs_rehabilitasi,
-                                        "kamar"                       =>  $tarif_rs_kamar,
-                                        "rawat_intensif"              =>  $tarif_rs_rawat_intensif,
-                                        "obat"                        =>  $tarif_rs_obat,
-                                        "alkes"                       =>  $tarif_rs_alkes,
-                                        "bmhp"                        =>  $tarif_rs_bmhp,
-                                        "sewa_alat"                   =>  $tarif_rs_sewa_alat,
-                                        "obat_kronis"                 =>  $tarif_rs_obat_kronis, # dyn_grouping
-                                        "obat_kemoterapi"             =>  $tarif_rs_obat_kemoterapi, # dyn_grouping
-                                      );
-    
-        $request = array(
-                    "metadata"=>array(
-                        "method"          => "set_claim_data",
-                        "nomor_sep"       => $no_sep,
-                    ),
-                    "data"    =>array(
-                        "nomor_sep"                 => $no_sep,
-                        "tgl_masuk"                 => $regdate,
-                        "tgl_pulang"                => $disdate,
-                        "jenis_rawat"               => $jnsrawat,
-                        "kelas_rawat"               => $klsrawat,
-                        "upgrade_class_ind"         => $naik_kelas_send,
-                        "upgrade_class_class"       => $naik_ke_kelas,
-                        "upgrade_class_los"         => $los_naikkelas,
-
-                        "add_payment_pct"           => $pct,
-
-                        "birth_weight"              => $berat,
-                        "discharge_status"          => $disstatus,
-                        "diagnosa"                  => $icd10,
-            "procedure"                 => $icd9,
-            "diagnosa_inagrouper"       => $diagina, // update_ina_grouper
-            "procedure_inagrouper"      => $proina, // update_ina_grouper
-                        "adl_sub_acute"             => $subacute,
-                        "adl_chronic"               => $cronic,
-            "tarif_rs"                  => $tarif_rs,
-            //B: new_discharge_covid
-            "pemulasaraan_jenazah"      => $pemulasaraan_jenazah,
-            "kantong_jenazah"       => $kantong_jenazah,
-            "peti_jenazah"          => $peti_jenazah,
-            "plastik_erat"          => $plastik_erat,
-            "desinfektan_jenazah"       => $desinfektan_jenazah,
-            "mobil_jenazah"         => $mobil_jenazah,
-            "desinfektan_mobil_jenazah" => $desinfektan_mobil_jenazah,
-            "terapi_konvalesen"     => $terapi_konvalesen,
-            //E: new_discharge_covid
-                        "tarif_poli_eks"            => $tarif_poly_eks,
-                        "nama_dokter"               => $dpjp,
-                        "icu_indikator"             => $icu_indikator,
-                        "icu_los"                   => $icu_los,
-                        "ventilator_hour"           => $ventilator,
-                        "kode_tarif"                => $kodetarif,
-                        "payor_id"                  => $payor_id,
-                        "payor_cd"                  => $payor_cd,
-                        "coder_nik"                 => $coder_nik,
-                        "cob_cd"                    => $cob_cd
-                    )
-        );
-            //B: new_discharge_covid
-            if($nomor_kartu_t != ''){
-            $request['data']['nomor_kartu_t'] = $nomor_kartu_t;
-            $request['data']['nomor_kartu'] = $nomor_kartu;
-        }
-            //E: new_discharge_covid
-
-//if($eko == 1) $this->my_print_r($request);
-//if($this->S['userdata']->pid == 1) $this->my_print_r($request);
-      $json_request         = json_encode($request);
-      if($this->S['userdata']->pid == 1){
-        //$this->myprint_r($request);
-      }
-      $encrypted            = $this->_mc_encrypt($base,$json_request);
-      $ok                   = $this->_eclaim_send_services($url,$encrypted);
-      $response             = $this->_mc_decrypt($base,$ok);
-      $response_log         = json_decode($response, true);
-      $codestatus           = $response_log['metadata']['code'];
-      $message              = $response_log['metadata']['message'];
-
-      if ($base->db->debug ==true){
-        echo '<pre>';
-        print_r($response);
-        print_r($response_log);
-        echo '</pre>';
-      }
-
-      if ($codestatus =='200'){
-        // mulai input ke history_cbg
-        $base->db->beginTrans();
-        $record = array();
-
-        $cek            = $base->dbGetOne("select count(regpid) from history_cbg where regpid='".$regpid."'");
-        $sql = "SELECT * FROM history_cbg WHERE regpid='".$regpid."'";
-        $rs = $base->dbquery($sql);
-
-        if($cek <1){
-            $record['regpid']               = $regpid;
-            $record['pid']                  = $base->dbGetOne("select pid from regpatient where regpid=".$regpid);
-        }
-
-
-        $record['tgl_kirim']                          = 'now()';
-        $record['kelas_kirim']                        = $klsrawat;
-        $record['cob']                                = ($cob_cd=='-')?NULL:$cob_cd;
-        $record['pct']                                = $pct;
-        $record['cara_keluar']                        = $disstatus;
-        $record['tgl_keluar']                         = $disdate;
-        $record['jnsrawat']                           = $jnsrawat;
-        $record['berat']                              = $berat;
-        $record['icd10']                              = $icd10;
-        $record['icd9']                               = $icd9;
-        $record['sub_acute']                          = $subacute;
-        $record['cronic']                             = $cronic;
-        $record['tarif_rs']                           = $tarif_rs_;
-        $record['dpjp']                               = $dpjp;
-        $record['icu_indikator']                      = $icu_indikator;
-        $record['icu_los']                            = $icu_los;
-        $record['ventilator']                         = $ventilator;
-        $record['kode_tarif']                         = $kodetarif;
-        $record['payor_cd']                           = $payor_cd;
-        $record['payor_id']                           = $payor_id;
-        $record['coder_nik']                          = $coder_nik;
-        $record['naik_kelas']                         = $naik_kelas;
-        $record['value_naik_kelas']                   = $naik_ke_kelas;
-        $record['los_naik_kelas']                     = $los_naikkelas;
-        $record['tarif_cbg']                          = '';
-        $record['s_procedure']                        = '';
-        $record['s_prothesis']                        = '';
-        $record['s_sinv']                             = '';
-        $record['s_drug']                             = '';
-        $record['special_cmg_procedure']              = '';
-        $record['special_cmg_procedure_desc']         = '';
-        $record['tarif_sp']                           = '';
-        $record['special_cmg_prosthesis']             = '';
-        $record['special_cmg_prosthesis_desc']        = '';
-        $record['tarif_prothesis']                    = '';
-        $record['special_cmg_inv']                    = '';
-        $record['special_cmg_inv_desc']               = '';
-        $record['tarif_sp']                           = '';
-        $record['special_cmg_drug']                   = '';
-        $record['special_cmg_drug_desc']              = '';
-        $record['tarif_sdrug']                        = '';
-        $record['cmg_selected_sp']                    = '';
-        $record['cmg_selected_spro']                  = '';
-        $record['cmg_selected_sinv']                  = '';
-        $record['cmg_selected_sdrug']                 = '';
-        $record['finalisasi']                        = 'f';
-                                $record['tarif_rs_non_bedah']                    = $tarif_rs_non_bedah;
-                                $record['tarif_rs_bedah']                        = $tarif_rs_bedah;
-                                $record['tarif_rs_konsultasi']                   = $tarif_rs_konsultasi;
-                                $record['tarif_rs_tenaga_ahli']                  = $tarif_rs_tenaga_ahli;
-                                $record['tarif_rs_keperawatan']                  = $tarif_rs_keperawatan;
-                                $record['tarif_rs_penunjang']                    = $tarif_rs_penunjang;
-                                $record['tarif_rs_radiologi']                    = $tarif_rs_radiologi;
-                                $record['tarif_rs_laboratorium']                 = $tarif_rs_laboratorium;
-                                $record['tarif_rs_pelayanan_darah']              = $tarif_rs_pelayanan_darah;
-                                $record['tarif_rs_rehabilitasi']                 = $tarif_rs_rehabilitasi;
-                                $record['tarif_rs_kamar']                        = $tarif_rs_kamar;
-                                $record['tarif_rs_rawat_intensif']               = $tarif_rs_rawat_intensif;
-                                $record['tarif_rs_obat']                         = $tarif_rs_obat;
-                                $record['tarif_rs_alkes']                        = $tarif_rs_alkes;
-                                $record['tarif_rs_bmhp']                         = $tarif_rs_bmhp;
-                                $record['tarif_rs_sewa_alat']                    = $tarif_rs_sewa_alat;
-
-                                $record['tarif_rs_obat_kemoterapi']              = $tarif_rs_obat_kemoterapi; # dyn_grouping
-                                $record['tarif_rs_obat_kronis']                  = $tarif_rs_obat_kronis; # dyn_grouping
-            //B: new_discharge_covid
-            $record['nomor_kartu']          = $nomor_kartu;
-            $record['nomor_kartu_t']        = $nomor_kartu_t;
-            $record['pemulasaraan_jenazah']         = $pemulasaraan_jenazah;
-                        $record['kantong_jenazah']              = $kantong_jenazah;
-                        $record['peti_jenazah']                 = $peti_jenazah;
-                        $record['plastik_erat']                 = $plastik_erat;
-                        $record['desinfektan_jenazah']          = $desinfektan_jenazah;
-                        $record['mobil_jenazah']                = $mobil_jenazah;
-            $record['desinfektan_mobil_jenazah']      = $desinfektan_mobil_jenazah;
-            $record['terapi_konvalesen']        = $terapi_konvalesen;
-            //E: new_discharge_covid
-
-        if ($jnsrawat==2){
-          $record['tipe_kelas_kirim_rajal']             = $klsrawat;
-          // jika kelas eksekutif (rajal)
-          if ($klsrawat==1){
-            $record['tarif_poly_eks']   = $tarif_poly_eks;
-          }
-        }
-        
-        if($cek >=1){
-          $sql        = $base->db->getUpdateSQL($rs,$record);
-        }else{
-          $sql        = $base->db->getInsertSQL($rs,$record);
-        }
-        
-        $ok = $base->dbQuery($sql);
-
-        if($base->db->debug==true)
-        {
-          $base->db->rollBackTrans();
-          die('error : Debug');
-        }
-
-        if ($ok){
-            $base->db->commitTrans(); 
-        }else{
-            $base->db->rollBackTrans();
-        }
-        // akhir input ke history_cbg
-      }
-
-      if ($codestatus != 200){
-            $duplicate            = $response_log['duplicate'];
-            $double_sep = '';
-            for ($x = 0; $x < count($duplicate); $x++) {
-
-                $double_sep .= '('.$duplicate[$x]['nomor_rm'].') '.$duplicate[$x]['nama_pasien'].' , ';
-            } 
-
-      }
-      $arr = array(
-          "response_code"            => $codestatus,
-          "response_msg"             => $message,
-          "double_sep"             => $double_sep,
-      );
-
-
 
       die (json_encode($arr));
     }
@@ -23741,7 +23394,7 @@ function sub_patient_icd9($base){
     $sql= "SELECT kode, validcode, accpdx, asterisk, nama, 
             COALESCE(kode, '') || ' - ' || COALESCE(nama, '') as str
             FROM icd10
-            WHERE icd2010 = 't' 
+            WHERE icd2010 = 't' AND is_aktif = 't'
             AND (lower(nama) LIKE lower('%".$key."%') 
                 OR replace(lower(kode), '.', '') LIKE lower('%".$key."%')
                 OR lower(kode) LIKE lower('%".$key."%')

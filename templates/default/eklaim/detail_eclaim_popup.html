@@ -155,6 +155,16 @@ function copyIcd ()
 <!-- E: FT-191314- -->
 <div class="general-container">
     <form id="form" class="forms" action="" method="POST">
+	<div style="width:auto; background:#FFA062; padding:10px; height:auto">
+		<button class="btn btn-primary" onclick="popFullScreen('cetak.php?mod=kasir_preview_bill_printable_new&regpid={REGPID}&pid={PID}&bpid={BPID}&ifirm_tambahan=1000&printable=yes&detail=yes&tipe=b&dijamin=true&{SID}');return false;">
+    			PRINT DETAIL BPJS
+    		</button>
+    		<button class="btn btn-primary" onclick="popFullScreen('printnew.php?mod=print_obatnb_detail&regpid={REGPID}&pid={PID}&printable=notyet&tipe=a&dijamin={DIJAMIN}&kode_trans={KODETRANS}&from=not_billed&{SID}');return false;">
+    			PRINT OBAT NOT BILL
+    		</button>
+    		<div style="clear:both"></div>
+  	</div>
+
         <header style="background-color: darkgray; color: white;">Data Pasien</header>
         <div class="form-bg padding-10">
             <fieldset class="fth">
