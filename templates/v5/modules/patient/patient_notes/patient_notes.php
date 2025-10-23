@@ -1443,7 +1443,7 @@
     }
 
     // add by man
-    function save_askepRajal($type,$pid,$regpid,$alid,$subjective,$objective,$assesment,$kesadarannya,$intruksi,$obser,$other,$lk,$parseAssesment,$parsePnote,$base){
+    function save_askepRajal($type,$pid,$regpid,$alid,$subjective,$objective,$assesment,$kesadarannya,$intruksi,$obser,$other,$lk,$parseAssesment,$parsePnote,$alergi,$parseSubjectiveOther,$base){
       $keadaan_umum = $assesment[0];
       
       $pemeriksaan_fisik = $obser[0];
@@ -1539,6 +1539,11 @@
 
       $jam = date('H:i');
 
+      $text_animesa = 'Keluhan Utama : ' . $subjective[0] . "\n";
+      $text_animesa .= 'Riwayat Alergi : ' . $alergi[0] . ' ' . $parseSubjectiveOther[0];
+
+      // echo $text_animesa;exit;
+
       // Buat JSON string
       $json_rajal = json_encode([
         "icd" => $parseAssesment[0],
@@ -1555,7 +1560,7 @@
         "lainnya" => $lk[0],
         "tanggal" => $tanggal,
         "user_id" => "1",
-        "anamnesa" => $subjective[0],
+        "anamnesa" => $text_animesa,
         "diagnosa" => "",
         "dpjp_ttd" => "",
         "tindakan" => "",
@@ -1606,7 +1611,7 @@
 
     function sub_apiSaveSOAP($base)
     {
-      //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+      // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
 
       $regpid = @intval($this->get_var('regpid'));
       $pid    = @intval($this->get_var('pid')); # cegah_salah
@@ -1745,9 +1750,11 @@
           $parseOther    = getContents($objective, '[OTHER]', '[/OTHER]');
           $parseLk    = getContents($objective, '[O_LAINNYA]', '[/O_LAINNYA]');
 	        $parseBanding = getContents($assesment,'[PNOTE]','[/PNOTE]');
+          $parseAlergi = getContents($subjective,'[ALERGI]','[/ALERGI]');
+          $parseSubjectiveOther = getContents($subjective,'[OTHER]','[/OTHER]');
 
           // add by man alid_11 = 613 alid_devel = 745 alid_prod = 882 
-          $this->save_askepRajal('dokter',$pid,$regpid,'882',$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$base);
+          $this->save_askepRajal('dokter',$pid,$regpid,'882',$parseSubjective,$parseObjective,$parsePexam,$parseSexam,$parseAdvice,$parseObser,$parseOther,$parseLk,$parseAssesment,$parseBanding,$parseAlergi,$parseSubjectiveOther,$base);
 
         }
         else if ( $tipe_soap == 'perawat' )
