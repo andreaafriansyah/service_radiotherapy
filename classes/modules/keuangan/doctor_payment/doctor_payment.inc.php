@@ -3773,6 +3773,12 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
             }else if ($title_kunjungan == 'Total Pasien JAMINAN 2024 Rawat Inap'){
               $nett_jaminan2024_ranap = $total2;
               $gross_jaminan2024_ranap = $total_gross2;
+            }else if ($title_kunjungan == 'Total Pasien KARYAWAN SMHG Rawat Jalan'){
+              $nett_karyawan_rajal = $total2;
+              $gross_karyawan_rajal = $total_gross2;
+            }else if ($title_kunjungan == 'Total Pasien KARYAWAN SMHG Rawat Inap'){
+              $nett_karyawan_ranap = $total2;
+              $gross_karyawan_ranap = $total_gross2;
             }
 
 
@@ -3793,8 +3799,8 @@ FROM (SELECT c.current_dept_nr, a.regpid, a.bpid, h.bill_no, DATE(h.bill_date) A
         'nett_bpjs_rajal'=> $this->format_money($base, $nett_bpjs_rajal),
         'gross_bpjs_ranap'=> $this->format_money($base, $gross_bpjs_ranap),
         'nett_bpjs_ranap'=> $this->format_money($base, $nett_bpjs_ranap),
-        'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_rajal  + $gross_jaminan_ranap + $gross_inhealth_rajal + $gross_inhealth_ranap),
-        'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_rajal + $nett_jaminan_ranap + $nett_inhealth_rajal + $nett_inhealth_ranap ),
+        'tot_gross'=> $this->format_money($base, $gross_bpjs_ranap + $gross_bpjs_rajal + $gross_bpjstk_rajal + $gross_bpjstk_ranap + $gross_umum_ranap + $gross_umum_rajal + $gross_jaminan_rajal  + $gross_jaminan_ranap + $gross_inhealth_rajal + $gross_inhealth_ranap + $gross_karyawan_rajal + $gross_karyawan_ranap),
+        'tot_nett'=>$this->format_money($base, $nett_bpjs_ranap + $nett_bpjs_rajal + $nett_bpjstk_rajal + $nett_bpjstk_ranap + $nett_umum_ranap + $nett_umum_rajal + $nett_jaminan_rajal + $nett_jaminan_ranap + $nett_inhealth_rajal + $nett_inhealth_ranap + $nett_karyawan_ranap + $nett_karyawan_rajal),
       ));
 
 
