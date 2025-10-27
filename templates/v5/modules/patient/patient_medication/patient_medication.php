@@ -651,7 +651,10 @@
                 case 'HistoryMed':
                     $this->_HistoryMedData($base);
                     break;
-
+                
+                case 'GasMedis':
+                    $this->_GasMedisData($base);
+                    break;
                 default:
                     $this->_MedData($base, 'f');
                     break;
@@ -668,13 +671,15 @@
             $regpid = $this->get_var('regpid');
             $regnum = $this->get_var('regnum');
 
-	    $rs_gk = $base->dbQuery("SELECT setup_value FROM global_setup WHERE setup_group='apotek'");
+	          $rs_gk = $base->dbQuery("SELECT setup_value FROM global_setup WHERE setup_group='apotek'");
             $kode_gk = '';
             while(!$rs_gk->EOF) {
                 $kode_gk .= str_replace(';',',',$rs_gk->fields['setup_value']).',';
                 $rs_gk->moveNext();
             }
             $kode_gk = rtrim($kode_gk,',');
+
+            $kode_gk_gudang = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='gudang_gas_medis'");
 
             $sql = "SELECT a.*, c.otoritas_d AS nm_ru, get_name(a.create_id) AS user,
                         get_doctor_name(a.kode_dr) AS nm_dok, get_department_name(b.current_dept_nr) AS nm_dept,
@@ -688,7 +693,62 @@
                             AND f.bphid IN (16, 40)
                             LIMIT 1) h ON a.kode_trans = h.kode_trans, regpatient b, mst_otoritas_d c
                     WHERE c.kode_otoritas_d = a.kode_gk AND c.kode_otoritas = '2' AND c.is_apotek IN ('0', '1')
-                        AND b.regpid = a.noreg AND a.not_billed = '$not_billed' AND b.regpid = ? AND kode_gk NOT IN ({$kode_gk})
+                        AND b.regpid = a.noreg AND a.not_billed = '$not_billed' AND b.regpid = ? AND kode_gk NOT IN ({$kode_gk}, {$kode_gk_gudang})
+                    ORDER BY a.tgl_resep DESC";
+
+            // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
+            $base->dbsetMode(ADODB_FETCH_ASSOC);
+
+            $rs = $base->db->Execute($sql, array($regpid));
+
+            $data = array();
+            $no = 1;
+            while (!$rs->EOF)
+            {
+                $data[] = array(
+                    $rs->fields['kode_trans'].'|'.$rs->fields['pid'].'|'.$rs->fields['regnum'].'|'.$rs->fields['regpid'].'|Med',
+                    '',
+                    date('F d, Y',strtotime($rs->fields['tgl_resep'])),
+                    $rs->fields['no_resep'],
+                    $rs->fields['nm_dok'],
+                    $rs->fields['nm_ru'],
+                    $rs->fields['not_billed'],
+                    $rs->fields['user'],
+                    ''
+                );
+
+                $rs->MoveNext();
+            }
+
+            header('Content-Type: application/json');
+            die(json_encode($data));
+        } /*}}}*/
+
+        function _GasMedisData (&$base, $not_billed = 'f') /*{{{*/
+        {
+            // validate_token();
+
+            // $base->db->debug = true;
+
+            $pid = $this->get_var('pid');
+            $regpid = $this->get_var('regpid');
+            $regnum = $this->get_var('regnum');
+
+	          $kode_gk = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname='gudang_gas_medis'");
+            
+            $sql = "SELECT a.*, c.otoritas_d AS nm_ru, get_name(a.create_id) AS user,
+                        get_doctor_name(a.kode_dr) AS nm_dok, get_department_name(b.current_dept_nr) AS nm_dept,
+                        (SELECT SUM(e.jumlah) FROM transaksi_d e WHERE e.kode_trans = a.kode_trans) AS total_jumlah,
+                        h.is_confirmed, b.pid, b.no_reg AS regnum, b.regpid
+                    FROM transaksi a
+                    LEFT JOIN (SELECT f.is_confirmed, g.kode_trans
+                        FROM bill_patient_row f, transaksi_d g
+                        WHERE f.bill_id = g.kode_trans_d
+                            AND f.is_confirmed = 't'
+                            AND f.bphid IN (16, 40)
+                            LIMIT 1) h ON a.kode_trans = h.kode_trans, regpatient b, mst_otoritas_d c
+                    WHERE c.kode_otoritas_d = a.kode_gk AND c.kode_otoritas = '2' AND c.is_apotek IN ('0', '1')
+                        AND b.regpid = a.noreg AND b.regpid = ? AND kode_gk IN ({$kode_gk})
                     ORDER BY a.tgl_resep DESC";
 
             // supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
@@ -764,7 +824,9 @@
                 case 'NotBill':
                     $this->_MedDel($base);
                     break;
-
+                case 'GasMedis':
+                    $this->_MedDel($base);
+                    break;
                 default:
                     // empty return
                     break;

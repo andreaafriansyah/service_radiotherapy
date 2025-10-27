@@ -835,7 +835,7 @@ class penggunaan_obat extends Modules
         $from = $this->get_var('from');
         $jmid= $this->get_var('jmid');
 
-    $this->check_login($base, $regpid,true);
+    	$this->check_login($base, $regpid,true);
 
 		// bill sudah confirm
 		$tambahan_kasir = $this->get_var('tambahan_kasir');
@@ -2473,7 +2473,7 @@ class penggunaan_obat extends Modules
 			$this->tpl = $base->getMessagePage('<b><font color="red">ERROR<br> Edit tidak bisa dilakukan<br>Bila nomor tagihan pasien sudah di buat oleh kasir<br>atau pasien sudah melakukan pembayaran</font></b><br><input type="button" class="buttons" value="Tutup" onClick="window.close();">');
 			return;
 		}
-    return $this->sub_resep_baru($base);
+    	return $this->sub_resep_baru($base);
   }/*}}}*/
   
   function sub_edit_resep_old($base)/*{{{*/
@@ -2694,23 +2694,6 @@ class penggunaan_obat extends Modules
                 --AND b.is_aktif='t' 
                 b.is_aktif='t' 
                 AND lower(b.nama_brg) LIKE lower('%$q%')";
-
-		/*$sql = "SELECT a.kode_brg,nama_brg 
-            FROM (SELECT kode_brg FROM gl_transdetail WHERE kode_gk=$kode_gk GROUP BY kode_brg) a
-            INNER JOIN mst_barang b ON(a.kode_brg=b.kode_brg)
-            WHERE 
-                b.kel_brg IN(".$base->dbGetone("SELECT data FROM configs_rs WHERE confname = 'kategori_barang_bhp'").") 
-                AND
-                --AND b.is_aktif='t' 
-                b.is_aktif='t' 
-                AND lower(b.nama_brg) LIKE lower('%$q%')";*/
-
-        /*$sql_old = "SELECT b.kode_brg, b.nama_brg 
-            FROM  mst_barang b 
-            WHERE 
-                b.kel_brg IN('OBAT', 'ALAT KESEHATAN', 'ALKES KONSINYASI', 'OBAT KONSINYASI', 'KITCHEN EQUIPMENT') 
-                AND b.is_aktif='t' 
-                AND lower(b.nama_brg) LIKE lower('%$q%')";*/
 
 		$rs  = $base->dbQuery($sql);
 		while(!$rs->EOF)
@@ -4550,6 +4533,347 @@ class penggunaan_obat extends Modules
        	$this->tpl = $tpl;       
     }//end resep_baru_not_billed/*}}}*/
 
+	function sub_resep_baru_gas_medis ($base)/*{{{*/   
+  	{    
+  	    // $base->db->debug = true;
+        
+        $page = $this->get_var('page');
+		$regpid	    = $this->get_var('regpid',-1);
+        $rawat_inap = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid=$regpid");
+        $tpl        = $base->_get_tpl('resep_baru_gas_medis.html');
+		$tpl->defineDynamicBlock('row');
+        $from = $this->get_var('from');
+        $jmid= $this->get_var('jmid');
+
+    	$this->check_login($base, $regpid,true);
+
+		// bill sudah confirm
+		$tambahan_kasir = $this->get_var('tambahan_kasir');
+		if($this->is_orderable($base,$regpid)==false)
+		{
+			if($tambahan_kasir=='yes'){
+				$tpl->assign(array(
+				'VMSG'     => '',
+				'VDISPLAY' => '',
+				'DISABLE1' => '',
+				'DISABLE'  => ''
+				));
+			}else{
+				$tpl->assign('VMSG','<h1><center><br><br><font color=red>'.$this->error_message($base,1).'</font><br><br></center></h1>');	
+				$tpl->assign(array(
+					  'VDISPLAY' => 'style="display:none"',
+					  'HIDE'     => 'display: none;',
+					  'DISABLE1' => 'onload="return disable_form(document.all);"',
+					  'DISABLE'  => 'disabled'
+				));
+			}
+		}
+		else
+		{
+			$tpl->assign(array(
+			'VMSG'     => '',
+			'VDISPLAY' => '',
+			'DISABLE1' => '',
+			'DISABLE'  => ''
+            ));
+		}
+        
+		$tpl->assign('Anda_Tidak_Bisa_Input_Data_Untuk_Registrasi_Pasien_yang_Lalu' , $base->getLang('Anda tidak bisa input data untuk registrasi pasien yang lalu'));
+		$errmsg	 = $this->page_msg;
+		$numitem = 0;
+		$pid	 = $this->get_var('pid');
+		$trid	 = $this->get_var('id_resep');
+		
+		//$trans_date = $base->dbgetone("SELECT to_char(tanggal,'YYYY-MM-DD HH24:MI:SS') FROM transaksi WHERE kode_trans='$trid'");
+		$tpl->assign(array(
+		'tambahan_kasir' => $tambahan_kasir,
+		'VTRANSDATE' => $trans_date,
+		));
+		$kode_gk	= $this->get_var('kode_gk');
+		$ifirmid=$base->dbGetOne("SELECT ifirm_id  FROM regpatient WHERE regpid='$regpid'");
+		//cari tuslah ...
+		$std_tuslah = $this->get_tuslah($base);
+   
+    	if (($this->get_var('inp') == '') && ($this->get_var('pesan')==''))
+		{			
+            $_SESSION['input_res'] = array();
+            if ($trid == '') { 
+                //add
+                $tpl->assign('row','');
+            }
+		    else 
+			{
+                //edit   							
+				$noresep = $base->dbGetOne("SELECT no_resep FROM transaksi Where kode_trans='$trid'");
+				$trans_date = $base->dbgetone("SELECT to_char(tanggal,'YYYY-MM-DD HH24:MI:SS') FROM transaksi WHERE kode_trans='$trid'");
+        		$tpl->assign('VTRANSDATE', $trans_date);
+                
+				$sql = "SELECT a.*,b.nama_brg, x.is_confirmed, x.bill_id, c.is_consignee,
+                               CASE WHEN a.satuan_dosis ISNULL OR a.satuan_dosis='' THEN a.kode_satuan ELSE a.satuan_dosis || ':::' || a.kode_satuan END AS list_satuan 
+                        FROM transaksi_d a 
+                             JOIN bill_patient_row x ON (x.bill_id=a.kode_trans_d AND (x.bphid=54) AND x.title<>'Retur')
+                             ,mst_barang b, mst_kel_brg c
+                        WHERE a.kode_brg=b.kode_brg AND b.kel_brg=c.kel_brg
+                          AND a.kode_trans='$trid'";
+    			$rs = $base->dbquery($sql);
+				
+    			if (!$rs->EOF){
+					$kode_gk = $base->dbGetOne("SELECT kode_gk FROM transaksi WHERE kode_trans='$trid'");					
+				}
+    			while (!$rs->EOF)
+				{
+					if ($rs->fields["is_confirmed"] == "t")
+                    {
+                        $is_confirm = "yes";
+                    }                    
+                    else
+                    {
+                        $is_confirm = "no";
+                    }
+					$jumlah = $rs->fields['jumlah'];
+					if ($jumlah < 0) $jumlah = 0;
+					
+					$tpl->assignDynamic('row', array(
+						'VPERIODE_ID'	=> $rs->fields['periode_id'],
+						'ROWID'         => $rs->fields['bill_id'],
+						'ISCONFM'       => $is_confirm,
+						'VKTD'		    => $rs->fields['kode_trans_d'],
+						'VNORM'		    => $no++,
+						'VKODE_BRG'   	=> $rs->fields['kode_brg'],
+						'VKODEASLI'     => $rs->fields['kode_brg'],
+						'VNAMA_BRG'   	=> $rs->fields['nama_brg'],
+						'VJUMLAH' 	    => ($rs->fields['satuan_dosis']!='')?str_replace('.00','',$rs->fields['isi_dosis']):str_replace('.00','',$rs->fields['banyak']),
+						'VHARGA'	    => $rs->fields['harga_satuan'],
+						'ISDIJAMIN'     => $rs->fields['is_dijamin'],
+						'VSUB'		    => round($rs->fields['harga_satuan'] * $rs->fields['banyak'],0),
+						'VSAT'    	    => $rs->fields['kode_satuan'],
+						'VLIST_SATUAN'  => trim($rs->fields['list_satuan'],':::'),
+						'VISI_DOSIS'    => $rs->fields['isi_dosis'],
+						'VIS_CONSIGNEE' => $rs->fields['is_consignee'],
+						'VDOSIS_GAS'	=> $rs->fields['dosis_gas']
+					));
+					$tpl->parseConcatDynamic('row');
+										
+					$rs->moveNext();
+        		}// end while
+      		}// end if $trid
+        }
+        else
+        {
+            //remove data list
+            if ($this->get_var('inp') == 'remove')
+			{
+    			$sql = "SELECT bpid FROM bill_patient_row WHERE bphid=16 AND regpid=$regpid AND bill_id=".$this->get_var('ktd',-1);//echo $sql;
+    			$cek = $base->dbGetOne($sql);
+    			if ($cek != '')
+    			{
+    				$pesan = "".$base->getLang('Edit tidak bisa dilakukan')."\\n".$base->getLang('
+    				Bila nomor tagihan pasien sudah di buat oleh kasir')."\\n".$base->getLang('atau pasien sudah melakukan pembayaran')."";
+    				die("<script language='javascript'>window.alert('".$pesan."');document.location='?mod=patient_obat&cmd=edit_resep&pid=".$pid.
+    				"&regpid=".$regpid."&id_resep=".$this->get_var('id_resep')."&".MYSID."';</script>");
+    			}
+				$num = @intval($this->get_var('num'));
+				if (is_array($_SESSION['input_res']))
+				{
+					$_SESSION['input_res'][$num] = '';
+					unset($_SESSION['input_res'][$num]);
+				}
+            }
+            //insert data list
+            elseif ($this->get_var('pesan') == '')
+            {
+      	        $kode_brg     = $this->get_var('kode_brg');
+                $stokada      = $this->get_var('jmlitem');
+                $kode_satuan  = $this->get_var('kode_satuan');
+                $kode_sat_def = $this->get_var('kode_satuan_default');
+                $isi_kecil    = $base->dbGetOne("SELECT get_isikecil('".$kode_brg."','".$kode_satuan."')");
+    			
+                $data = array();
+    			$data['kode_brg']        = $kode_brg;
+    			$data['kode_brg_asli']   = $this->get_var('kode_brg_asli');
+    			$data['banyak']          = @floatval($this->get_var('banyak',0));
+                $data['banyak_konversi'] = $data['banyak'] * $isi_kecil;
+    			$data['kode_satuan']     = $kode_satuan;
+    			$data['signa']           = $this->get_var('signa');
+    		
+                //data barang
+    			$sqld = "SELECT nama_brg,harga_jual,get_convert_satuan({$data['banyak']},'{$data['kode_brg']}','{$data['kode_satuan']}',
+    					        kode_satuan)*harga_jual AS jumlah_total FROM mst_barang WHERE kode_brg='{$data['kode_brg']}'";
+    			$rsd  = $base->dbquery($sqld);
+    
+    			//init new value to session
+    			$data['nama_brg']      = $rsd->fields['nama_brg'];
+                $data['harga_satuan']  = $this->get_var('harga_perusahaan');//$this->_get_hargaobat($base,$data['kode_brg'],$data['kode_satuan'],$ifirmid,$rawat_inap,$regpid);
+                if ($data['nama_brg'] == '') $errmsg = '\nError: Item '.$data['kode_brg'].' not found.';
+    			if ($data['banyak'] <= 0) $errmsg .= '\nError: Amount must be positive. ';
+    			$data['jumlah']		   = round(@floatval($this->get_var('banyak',0))*$data['harga_satuan'],0);//$rsd->fields['jumlah_total'];
+    			$data['tuslah']        = $std_tuslah;
+                $data['is_dijamin']    = $this->get_var('is_dijamin_input');
+    			$regpid                = @intval($this->get_var('regpid',-1));
+    			$doctor_id             = @intval($this->get_var('doctor_id',-1));
+                if ($errmsg == '') //valid
+    	        {
+    				//check if same regpid and kode_brg and kode_satuan is exists
+                    $total =$data['banyak_konversi'];
+                    foreach ($_SESSION['input_res'] as $k=>$v)
+         			{
+         			    if (($v['regpid'] == $data['regpid']) && ($v['kode_brg'] == $data['kode_brg']))
+    			   		{
+    			   		    $total = $total + $_SESSION['input_res'][$k]['banyak_konversi'];
+                        }    
+                    }
+                    
+                    if($total <= $stokada)
+                    {
+                        $found = false;
+                        foreach ($_SESSION['input_res'] as $k=>$v)
+             			{
+        			   		if (($v['regpid'] == $data['regpid']) && ($v['kode_brg'] == $data['kode_brg']) && ($v['kode_satuan'] == $data['kode_satuan']))
+        			   		{
+                                $found = true;
+                                $_SESSION['input_res'][$k]['banyak'] += $data['banyak'];
+                                $_SESSION['input_res'][$k]['banyak_konversi'] += $data['banyak_konversi'];
+                                $_SESSION['input_res'][$k]['jumlah'] += $data['jumlah'];
+                                break;
+                            }
+         			    }
+                        if (!$found)
+             			{//add to session
+    				        $_SESSION['input_res'][] = $data;
+                        }
+                    }
+                    else
+                    {
+                        echo "<script>alert('".$base->getLang('Stok tidak mencukupi, jumlah tersedia ').$stokada." ".$kode_sat_def."')</script>";
+                    }
+          		    
+				}
+            }
+            
+        }
+
+        $jml_tuslah = $std_tuslah * $numitem;
+        $_gudang_person = $base->dbgetOne("SELECT gudang FROM web_users WHERE pid = ".$_SESSION['userdata']->pid);
+		$_gudang_person_arr = ($_gudang_person != '') ? unserialize($_gudang_person) : array();
+		$_gudang_person_in = implode(',', $_gudang_person_arr);
+       	
+		$_gudang_person_arr = $base->dbGetOne("SELECT ARRAY(SELECT a.kode_gk FROM mst_gudang_poli a, regpatient b WHERE a.did = b.current_dept_nr AND b.regpid = $regpid)");
+        $_gudang_person_in = trim($_gudang_person_arr, '{}"');
+       	
+		$_gudang_room_arr = $base->dbGetOne("SELECT ARRAY(SELECT a.kode_gk FROM mst_gudang_room a, regpatient b, vhotel_allbed c WHERE b.current_bed_nr = c.hbid AND c.room_prefix = a.room AND b.regpid = $regpid)");
+        $_gudang_room_in = trim($_gudang_room_arr, '{}"');
+        
+		$gk_gas_medis = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'gudang_gas_medis'");
+
+        $sql = "SELECT a.otoritas_d, a.kode_otoritas_d FROM mst_otoritas_d a WHERE a.kode_otoritas_d IN ($gk_gas_medis) ORDER BY a.otoritas_d";
+        //echo $sql;
+        $rs  = $base->dbquery($sql);
+        //only on gb
+        $sql = "SELECT nama,pid FROM list_dokter";
+        $rss = $base->dbquery($sql);
+        //nomor resep
+        $is_rawatinap = false;
+        $tipe_admit = $this->get_admit_type($base,$regpid);
+        if ($tipe_admit == 0) $is_rawatinap = true;
+    	$dok = trim($this->get_var('dr_id'))!=''?$this->get_var('dr_id'):$base->dbGetOne("SELECT doctor_id  FROM regpatient WHERE regpid='$regpid'");
+
+		$sql_dosis = "SELECT dosis, dosis FROM mst_dosis_gas ORDER BY dosis ASC";
+        //echo $sql;
+        $rs_dosis  = $base->dbquery($sql_dosis);
+		$cb_dosis      =  $rs_dosis->getMenu2('dosis',false,false,0,' class="textbox" id="dosis" ');
+
+        $tpl->assign(array(
+			'NOJAMIN'			=> $base->getLang('tidak dijamin oleh perusahaan.\nYakin proses akan tetap dilakukan?'),
+			'NOHARGA'           => $base->getLang('belum memiliki harga sesuai group dan kelasnya.\nApakah transaksi akan diteruskan dengan memakai harga standar?'),
+			'NOSTANDAR'         => $base->getLang('belum memiliki harga standar sesuai kelasnya.\nTambah data gagal'),
+			'NOCUKUP'			=> $base->getLang('Jumlah tidak mencukupi, jumlah tersedia'),
+			'CDEL'				=> $base->getLang('Data akan dihapus ?'),
+		
+			'LIST'				=> $base->getLang('Pemakaian Obat dan Alkes di Ruangan'),
+			'TGL'				=> $base->getLang('Tanggal'),
+			'PASIEN'			=> $base->getlang('Nama Pasien'),
+			'NOREG'				=> $base->getlang('No Pendaftaran'),
+			'DOK'				=> $base->getLang('Dokter'),
+			'NORES'				=> $base->getLang('No Kode Resep'),
+			'RUANG'				=> $base->getLang('Ruangan Pemakaian Obat dan Alkes'),
+			'CARI_OBAT'				=> $base->getLang('Cari Nama Obat'),
+			'simpan_data'		=> $base->getLang('simpan'),
+			'Kode_Item'			=> $base->getLang('kode item'),
+			'nama_Item'			=> $base->getLang('Nama item'),
+			'Pilihan_Item'		=> $base->getLang('pilihan item'),
+			'Harga'				=> $base->getLang('harga'),
+			'Jumlah'			=> $base->getLang('jumlah'),
+			'Satuan'			=> $base->getLang('satuan'),
+			'Satuan_tes'		=> $base->getLang('Satuan tes'),
+			'Tutup'				=> $base->getLang('tutup'),
+			'SID'				=> MYSID,
+			'NAMA_OBAT'		    => $base->getLang('Nama Obat'),
+			'KODE_OBAT'		    => $base->getLang('Kode Obat'),
+			'List_Resep_Baru'	=> $base->getLang('List resep baru'),
+			'Nama_Item'		    => $base->getLang('Nama Item'),
+			'JUMLAH'			=> $base->getLang('Jumlah'),
+			'NAMA'			    => $base->getLang('Nama Pasien'),
+			'SAT'				=> $base->getLang('Satuan'),
+			'KET'				=> $base->getLang('Keterangan'),
+			'INSERT'			=> $base->getLang('Insert To List'),
+			'Pemakaian Obat/Alkes'=> $base->getLang('Pemakaian Obat/Alkes'),
+			'Anda_tidak_boleh_input_resep_untuk_pasien_yang_sudah_keluar'=>$base->getLang('anda tidak boleh input pasien yang sudah keluar'),
+			'Jumlah_tidak_mencukupi,jumlah_tersedia'=>$base->getLang('Jumlah tidak mencukupi,jumlah_tersedia'),
+			'VRUANG'    => $rs->getMenu2('kode_gk',$kode_gk,false,false,0,'class="textbox" id="kode_gk" onChange="window.location.replace(\'?mod=patient_obat&cmd=resep_baru&page='.$page.'&from='.$this->get_var('from').'&regpid='.$regpid.'&pid='.$pid.'&kode_gk=\'+this.options[this.selectedIndex].value+\'&ooid='.$this->get_var('ooid').'&from_or='.$this->get_var('from_or').'&tambahan_kasir='.$this->get_var('tambahan_kasir', $this->get_var('tkasir')).'&'.MYSID.'\')"'),
+			'VDOK'		=> $rss->getMenu2('dr_id',$dok,false,false,0,'class="textbox"'),
+			'VKET'		=> $this->get_var('keterangan'),
+			// 'VNORES'	=> ($trid == '' )?$this->get_next_noresep($base,$is_rawatinap) : $noresep,
+            # 'VNORES'    => $trid == '' ? $this->_get_next_noresep($base, $regpid) : $noresep,
+            'VNORES'    => $trid == '' ? $this->get_no_resep_rev($base, 'f', $kode_gk) : $noresep,
+			'NORM'		=> $base->getLang('No RM'),
+			'VPASIEN'	=> $base->dbGetOne("SELECT (coalesce(name_real,'')||' '||coalesce(name_marga,'')) as nama FROM person WHERE pid='$pid'"),
+			'ERR'		=> $errmsg,
+			'NUMVAL'	=> $numitem,
+			'VTOT'		=> round($tot,2),
+			'VREGPID'	=> $regpid,
+			'VREGPIDNEW'=> $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid='$regpid'"),
+			'VPID'		=> $pid,
+			'GK'		=> $base->getLang('Gudang Asal'),
+			'OOID'		=> $this->get_var('ooid'),
+			'FROM_OR'	=> $this->get_var('from_or'),
+			'VCB_DOSIS'	=> $cb_dosis,
+			'VTUSLAH'   => $jml_tuslah,
+			'VTOTAL'    => round($tot+$jml_tuslah,2),
+			'tambahan_kasir' => $this->get_var('tambahan_kasir', $this->get_var('tkasir', $this->get_var('penrek'))),
+			'VPENREK'		 => $this->get_var('penrek'),
+			'tkasir' 	=> $this->get_var('tkasir'),
+			'Pemakaian_Obat' 	=> $base->getLang('Pemakaian Obat'),
+			'Fungsi' 	=> $base->getLang('Fungsi'),
+            'PAGE'=>$page,
+            'VFROM'=> $from,
+            'VJMID'=> $jmid,
+        ));
+
+        $sql = "SELECT satuan,kode_satuan FROM mst_satuan";
+        $rs  = $base->dbquery($sql);
+    	$kd_br = $this->get_var('kd_br');
+    	$sql_nm_br = "SELECT b.nama_brg FROM stok_gudang_kecil a,mst_barang b WHERE a.isold='f' and a.kode_brg=b.kode_brg and a.kode_gk='$kode_gk'
+				and b.kode_brg='$kd_br' and date(now())<= date(a.exp_date)";
+        $tpl->assign(array(
+	  	'VITEM_NAME'=> ($kd_br)?$exist=$base->dbGetOne($sql_nm_br):'',
+	  	'VITEM_KODE'=> ($exist!='')?$kd_br:'',
+		'VITEM_KODE_ASLI'=> '',
+	  	'VDISP'		=> ($exist!='')?'':'none',	  
+	  	'JAVA'		=> ($exist=='' && $this->get_var('findItem')=='t')?"window.alert('Item tidak tersedia');":'',
+      	'CBSAT'   	=> $rs->getMenu2('kode_satuan','',false,false,0,'class="textbox" id="kode_satuan"'),
+      	'TRID'    	=> $this->get_var('id_resep'),
+    	));				
+
+        //cek bila pasien sdh keluar
+        if ($regpid == '') $regpid = -1;
+        $sql = "SELECT is_discharged FROM regpatient WHERE regpid=$regpid";
+        $cek = $base->dbGetOne($sql);
+        if (($cek == 't') && ($this->get_var('cmd') == 'resep_baru') && ($this->get_var('ktd') == ''))
+        	{$tpl->assign('JAVA','disable_submit();window.close();');}
+       	$this->tpl = $tpl;       
+    }//end resep baru/*}}}*/
+
+
 	function sub_act_resep_baru_not_billed_old($base)/*{{{*/
 	{
 		
@@ -5721,6 +6045,21 @@ class penggunaan_obat extends Modules
 			}
 		return $this->sub_resep_baru_not_billed($base);
 	  }/*}}}*/
+
+	  function sub_edit_resep_gas_medis($base)/*{{{*/
+	  {
+			$regpid = @intval($this->get_var('regpid',0));
+			$id_resep = @intval($this->get_var('id_resep',0));
+			//check kalau2 bill sudah di closed ...
+			$sql = "SELECT bpid FROM bill_patient_row WHERE bphid=54 AND regpid=$regpid AND bill_id=$id_resep";
+			$bpid = $base->dbGetOne($sql);
+			if ($bpid != '')
+			{
+				$this->tpl = $base->getMessagePage('<b><font color="red">ERROR<br> Edit tidak bisa dilakukan<br>Bila nomor tagihan pasien sudah di buat oleh kasir<br>atau pasien sudah melakukan pembayaran</font></b><br><input type="button" class="buttons" value="Tutup" onClick="window.close();">');
+				return;
+			}
+		return $this->sub_resep_baru_gas_medis($base);
+	  }/*}}}*/
 	  
       function sub_get_isi_kecil($base) /*{{{*/
       {
@@ -6791,4 +7130,465 @@ class penggunaan_obat extends Modules
         die('<script language="javascript">'.$alert.'window.location.replace(\'index5.php#m/patient/patient_medication/?pid='.$pid.'&regpid='.$regpid.'&'.MYSID.'\');</script>');
 
     } /*}}}*/
+
+	function sub_act_resep_baru_gas_medis ($base) /*{{{*/
+    {
+        // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+
+        # cek apakah pasien sudah discharge
+        if ( intval($this->get_var('regpid')) )
+        {
+            $d = $base->dbQuery("SELECT bill_status, is_discharged, is_inpatient FROM regpatient WHERE regpid = " . $this->get_var('regpid'));
+            if ( $d->fields['is_discharged'] == 't' )
+            {
+                $this->page_msg = "Proses GAGAL ! \n Pasien sudah keluar, silakan muat ulang halaman untuk mengupdate data";
+                return $this->sub_resep_baru_gas_medis($base);
+            }
+            else if ( $d->fields['is_inpatient'] == 't' && $d->fields['bill_status'] == 2 )
+            {
+                $this->page_msg = "Proses GAGAL ! \n Pasien sudah dikonfirmasi oleh perawat, silakan muat ulang halaman untuk mengupdate data";
+                return $this->sub_resep_baru_gas_medis($base);
+            }
+        }
+        else
+        {
+            $this->page_msg = "Data pasien tidak valid, silakan muat ulang halaman";
+            return $this->sub_resep_baru_gas_medis($base);
+        }
+
+        $base->kcfg['soft_error'] = false;
+
+        $base->db->beginTrans();
+
+        $page           = $this->get_var('page');
+        $kode_gk        = $this->get_var('kode_gk');
+        $this->inventory_lock_system($base,$kode_gk,$kode_brg);
+
+        $regpid         = $this->get_var('regpid');
+        $pid            = $this->get_var('pid');
+        $tambahan_kasir = $this->get_var('tambahan_kasir');
+        $id_resep       = $this->get_var('id_resep');
+        $nores          = $this->get_var('nores2');
+        $trans_date     = $this->get_var('trans_date');
+        $tipe_admit     = $this->get_admit_type($base, $regpid);
+        $penrek         = $this->get_var('penrek');
+        $nama_pasien    = $base->dbGetOne("SELECT (name_real) AS nama FROM person WHERE pid = ".$pid);
+        $psn_prshn      = $base->dbGetOne("SELECT ifirm_id FROM regpatient WHERE regpid = ".$regpid);
+        $rawat_inap     = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
+        $is_rawatinap   = false;
+        
+        $kode_brg       = $this->get_var('kode_brg');
+        $nama_brg       = $this->get_var('nama_brg');
+		$banyak         = $this->get_var('total_volume');
+        $harga_satuan   = $this->get_var('harga');
+        $kode_satuan    = $this->get_var('kode_satuan_default');
+        $satuan_dosis   = $this->get_var('kode_satuan');
+        $isi_dosis      = $this->get_var('isi_dosis',1);
+        $periode_id     = $this->get_var('periode_id');
+        $is_consignee   = $this->get_var('is_consignee');
+		$dosis_gas		= $this->get_var('dosis_gas');
+        $from = $this->get_var('from');
+        $jmid = $this->get_var('jmid');
+
+		if($penrek=='yes') $tambahan_kasir='yes';		
+		if ($tipe_admit == '0') $is_rawatinap = true;
+		
+		$record['status']		 = 0;
+		$record['kode_gk']		 = $this->get_var('kode_gk');
+		$record['kode_dr']		 = $this->get_var('dr_id');
+		$record['nama_pasien']	 = $nama_pasien;		
+		$record['noreg']		 = $regpid;
+		$record['is_paid']		 = 't';
+		$record['is_paketrawat'] = 't';
+		$record['is_perusahaan'] = ($psn_prshn!="")?'t':'f';
+		$record['noreg_new']	 = $this->get_var('noreg_new');
+		$record['modify_id'] 	 = $_SESSION['userdata']->pid;
+		$record['create_id'] 	 = $_SESSION['userdata']->pid;
+		$record['total_nett']	 = $this->get_var('total');
+		$record['asal_pasien']	 = ($is_rawatinap==true)?'RAWAT INAP':'RAWAT JALAN';
+		$record['norm'] 		 = $base->dbGetOne("SELECT pid FROM regpatient WHERE regpid='".$regpid."'");
+		$record['nama_pasien']	 = $base->dbGetOne("select name_real from person where pid='".$pid."'");
+		$record['nama_user']	 = $base->dbGetOne("select name_real from person where pid='".$_SESSION['userdata']->pid."'");
+		$record['keterangan']	 = $this->get_var('keterangan');					
+		
+		//echo $rawat_inap;
+		if ($rawat_inap=='t') {
+			$current_bed_nr	= $base->dbGetOne("select current_bed_nr from regpatient where regpid='".$regpid."'");
+			$kode_ruang		= $base->dbGetOne("select hcid from vhotel_bed where hbid=$current_bed_nr");
+		} else {
+			$kode_ruang	= $base->dbGetOne("select current_dept_nr from regpatient where regpid=".$regpid."");
+		}
+		
+		$record['kode_ruang']	= $kode_ruang;
+		
+		if($id_resep!='') 
+			$real_trans_date = $base->dbGetone("select tgl_resep from transaksi a where a.kode_trans = $id_resep"); 
+		else 
+			$real_trans_date = 'now()';		
+			
+		$record['tanggal']	= $real_trans_date;
+		
+		if($id_resep!='')
+		{
+			$total=0;
+			foreach($kode_brg as $kk=>$kde_brg)
+			{				
+				$sat_kcl = $base->dbgetone("SELECT kode_satuan FROM mst_barang WHERE kode_brg = '".$kde_brg."'");				
+				$rscek   = $base->dbquery("SELECT a.kode_brg,a.banyak, a.kode_satuan
+										 FROM transaksi_d a
+										 WHERE a.kode_brg = '".$kde_brg."' AND a.kode_trans = ".$id_resep." ");
+				$item_baru=false;
+				if(!$rscek->EOF)
+				{												 
+					$jmlh_lama=$base->dbGetOne("select get_convert_satuan('".$rscek->fields['banyak']."','".$kde_brg."','".$rscek->fields['kode_satuan']."','".$sat_kcl."')");
+				}
+				else
+				{
+					$item_baru =true;
+				}
+				$jmlh_baru = $base->dbGetOne("select get_convert_satuan('".$banyak[$kk]."','".$kde_brg."','".$kode_satuan[$kk]."','".$sat_kcl."')");
+				if($jmlh_baru > $jmlh_lama AND !$item_baru)
+				{
+					echo "<script language='JavaScript'>alert('".$base->getLang('Jumlah baru untuk item ').$nama_brg[$kk]." ".$base->getLang("yang diedit tidak boleh lebih besar dari jumlah lama. Kalau lebih besar, buat resep baru. Jumlah lama : ").$jmlh_lama." ".str_replace(" ","",$rscek->fields['kode_satuan']).". ".$base->getLang("Jumlah baru")." : ".$jmlh_baru." ".str_replace(" ","",$kode_satuan[$kk]).".');</script>";
+					die("<script language='javascript'>window.location.replace('?mod=patient_obat&cmd=edit_resep_gas_medis&id_resep=$id_resep&pid=$pid&regpid=$regpid&".MYSID."');</script>");
+					//return $this->sub_resep_baru($base);
+				}
+			}
+
+			require_once($base->kcfg['basedir'] . 'templates/v5/modules/inventory/inventory_transaction/inventory_transaction.php');        
+			$app = new inventory_transaction($base);
+			$ok = $app->delete_resep($base, $regpid, $id_resep, $_SESSION['userdata']->pid, 'boolean','u');
+			
+			if(!$ok)
+			{
+				$base->db->rollbackTrans();
+				die("<script language='JavaScript'>alert(".$base->getLang('Edit pemakaian obat dan alkes tidak dapat dilakukan').");window.close();</script>");
+			}
+		}
+		
+		if (!empty($this->P['kode_brg']))
+		{
+            
+			$msg_error ='Proses Gagal !';  
+			$std_tuslah = $this->get_tuslah($base);
+            $record['no_resep'] = $id_resep == '' ? $this->get_no_resep_rev($base, 'f', $record['kode_gk']) : $nores;
+
+			$sqls = array();
+			$sql  = "SELECT * FROM transaksi WHERE 1=2";
+			$rs   = $base->dbquery($sql);
+			$sql  = "SELECT * FROM transaksi_d WHERE 1=2";
+			$rss  = $base->dbquery($sql);
+				
+			$record['kode_trans'] = $base->dbGetOne("select nextval('public.transapotik_seq'::text) as tid");
+			$sql = $base->db->getInsertSQL($rs,$record);			
+			
+            $ok  = $base->dbquery($sql);
+
+			if(!$ok)
+			{
+				$base->db->rollbackTrans();
+				$this->page_msg = $base->getLang($msg_error);
+				//die('debug');
+				return $this->sub_resep_baru_gas_medis($base);
+			}
+			
+			$ifirm_id = $this->get_firm_id_by_reg($base,$regpid);
+			// masuk ke gl trans
+			$rec_gl = array();
+			$rec_gl['gttid'] = 10;
+			$rec_gl['description'] = 'GS PID#'.$nama_pasien." ".$pid;
+			$rec_gl['modify_id']   = $_SESSION['userdata']->pid;
+			$rec_gl['create_id']   = $_SESSION['userdata']->pid;
+			$rec_gl['trans_date']  = 'now()';//$real_trans_date;
+			$rec_gl['gcid']        = 1;
+			$rec_gl['is_posted']   = 'f';
+			$rec_gl['kode_gk']     = $record['kode_gk'];
+			$rec_gl['other_id']    = $pid;
+			$rec_gl['reff_id']     = $this->get_var('dr_id');
+			$rec_gl['regpid']      = $regpid;
+			$rec_gl['reff_name']   = $nama_pasien;
+			$rec_gl['reff_code']   = $record['no_resep'];
+			
+			$rs_gl = $base->dbquery("SELECT * FROM gl_trans WHERE 1=2");
+			$sql_insert = $base->db->getInsertSQL($rs_gl,$rec_gl);
+						
+			if($ok)
+				 $ok  = $base->dbquery($sql_insert);
+			
+			$gltid_curr  = $base->dbgetone("SELECT currval('gl_trans_gltid_seq')");
+			$rs_gl_d_ins = $base->dbquery("SELECT * FROM gl_transdetail WHERE 1=2");
+			
+            $sudah_pr = false;
+            $zz = 1;
+			//foreach($_SESSION['input_res'] as $k=>$v)
+      		$data = array();
+			foreach($kode_brg as $k=>$kd_brg)
+			{
+				$rec = array();
+				
+				if(!$ok)
+					break;
+					
+				if($this->get_var('is_dijamin')=='t'){
+					$rec['harga_jaminan'] = $harga_satuan[$k];
+				}else{
+					$rec['harga_jaminan'] = 0;
+				}
+                    
+				$jum_pesan               = ceil($banyak[$k]);
+				$rec['satuan_dosis']	 = '';
+				$rec['isi_dosis']	 	 = 0;
+
+				$rec['periode_id']	 = $periode_id;
+				$rec['kode_brg']	 = $kd_brg;
+				$rec['banyak']	 	 = $jum_pesan;
+				if($harga_satuan[$k]==0 || $harga_satuan[$k] =='' || $harga_satuan[$k] == 'null')
+				{
+					$base->db->rollbackTrans();
+					die("<script language='JavaScript'>alert('Belum Ada Harga Untuk item ".$nama_brg[$k]."');window.close();</script>");
+				}
+				$rec['harga_satuan'] = $harga_satuan[$k];
+				$rec['kode_satuan']  = $kode_satuan[$k];
+        		$rec['is_dijamin']   = $psn_prshn != "" ? 't' : 'f';
+				$rec['nama_barang']  = $nama_brg[$k];
+				$rec['jumlah']       = $jum_pesan*$harga_satuan[$k];
+				$rec['kode_trans_d'] = $base->dbgetOne("select nextval('public.transapotik_d_seq'::text) as tdid");
+        		$rec['gttid_type']   = $rec['kode_trans_d'];
+				$rec['kode_trans']   = $record['kode_trans'];
+				$rec['hargaratarata']= $base->dbGetOne("select get_avg_value_new('".$kd_brg."','".$kode_satuan[$k]."')");
+				$rec['dosis_gas'] = $dosis_gas[$k];
+				
+				# DEFAULT DARI RUANGAN BPHID = 40
+				$rec['bphid']   = 54;
+				
+				# CEK JIKA BARANG LOGISTIK MAKA BPHID = 43
+				$sqc = "SELECT is_log FROM mst_barang a, mst_golongan b WHERE a.kode_golbrg = b.kode_golongan AND a.kode_brg = '".$kd_brg."'";
+				$is_log = $base->dbGetOne($sqc);
+				if($is_log == 't') $rec['bphid']   = 43;
+				
+				$sql_insert = $base->db->getInsertSQL($rss,$rec);
+				
+        		if($ok)
+				  $ok  = $base->dbquery($sql_insert);
+				
+				if (!$ok) {
+					$base->db->rollBackTrans();
+					die('gagal insert transaksi detail!.');
+				}
+			
+        		$sql_stok_real = "SELECT get_valid_qty('{$kd_brg}', '{$kode_satuan[$k]}', '{$record['kode_gk']}') AS stok";
+				$rs_stok_real = $base->dbQuery($sql_stok_real);
+				$banyak_stok = $rs_stok_real->fields['stok'];	
+				
+				if($banyak_stok < $jum_pesan)
+				{
+				  $ok = false;
+				  $msg_error = 'Stok '.$nama_brg[$k].' tidak mencukupi. Proses Gagal !';
+				  break;  
+				} 				
+				
+				if (!$ok) break;	
+
+                if($is_consignee[$k]=='t'){
+                    if($ok AND !$sudah_pr){
+						$is_inpatient    = $base->dbGetOne("SELECT is_inpatient FROM mst_otoritas_d WHERE kode_otoritas_d = $kode_gk") == 't' ? 't' : 'f';
+						$kode_spbgk      = $base->dbGetOne("select get_next_kode_pr('PR PHARMACY', '$is_inpatient')");
+                        $kode_po         = $base->dbGetOne("select nextval('spb_gudang_kecil_kode_po_seq') as kode");
+
+						$kode_gk_pr = $base->dbGetOne("SELECT kode_otoritas_d FROM mst_otoritas_d a
+													WHERE ((kode_otoritas = 1 AND is_farmasi IS TRUE AND is_inpatient = '$is_inpatient') AND is_req_gudang IS TRUE)
+													ORDER BY otoritas_d LIMIT 1");
+                        $ok = $base->dbquery("INSERT INTO spb_gudang_kecil(kode_spbgk,kode_po,tgl_spbgk,keterangan, status,total, kode_gk, petugas_peminta, create_id, modify_id, is_purchase, is_obat, kode_trans, is_inpatient) VALUES('".$kode_spbgk."',$kode_po,'".date('Y-m-d')."','Auto PR konsinyasi','1',0,$kode_gk_pr,'".trim(sprintf("%99s",$_SESSION['userdata']->real_name))."',".$_SESSION['userdata']->pid.",".$_SESSION['userdata']->pid.",'t','t',".$record['kode_trans'].", '$is_inpatient')");
+                        $sudah_pr = true;
+                    }
+
+                    $kode_spbgk_d    = $this->_get_next_po_ruang_detail($kode_spbgk,$zz++);
+                    $status          = 2;
+                    $harga_beli = $base->dbGetone("SELECT harga_beli FROM mst_barang WHERE kode_brg='".$kode_brg[$k]."'");
+                    $obatsupp = $base->dbQuery("SELECT harga, disc_persen, kode_supp FROM obatsupplier WHERE is_supplier_utama='t' AND kode_brg='".$kode_brg[$k]."'");
+                    $harga_beli = ($obatsupplier->fields['harga']!='')?$obatsupplier->fields['harga']:$harga_beli;
+                    $diskon_supp = ($obatsupplier->fields['disc_persen']=='')?0:$obatsupplier->fields['disc_persen'];
+                    $subtotal_pr = $harga_beli * $banyak[$k];
+                    if($ok){
+                         $sql = "INSERT INTO spb_gudang_kecil_d 
+                          (kode_spbgk_d, kode_po, kode_spbgk, kode_brg, kode_satuan,
+                           banyak, harga_dasar, sub_total, status_item, 
+                           kode_gk_ruangan, is_approve,discount_persen,kode_satuan_awal, keterangan_detail_pr, kode_supp)
+                    VALUES('".$kode_spbgk_d."',".$kode_po.",'".$kode_spbgk."','".$kode_brg[$k]."','".$kode_satuan[$k]."',
+                           ".$banyak[$k].",".$harga_beli.",".$subtotal_pr.",".$status.",
+                           $kode_gk_pr,'f',".$diskon_supp.",'".$kode_satuan[$k]."','Auto PR konsinyasi','".$obatsupplier->fields['kode_supp']."')";
+                    $ok  = $base->dbquery($sql);    
+                    }
+                }
+
+                $rec['kode_gk'] = $record['kode_gk'];
+                $rec['qty'] = $rec['banyak'];
+                $rec['avg'] = $rec['hargaratarata'];
+                $data['items'][] = $rec;
+				
+			} //END FOREACH
+
+      if ($ok)
+      {
+        require_once($base->kcfg['basedir'] . 'templates/v5/modules/inventory/inventory_transaction/inventory_transaction.php');        
+        $app = new inventory_transaction($base);
+        $data['regpid'] = $regpid;
+        $data['pid'] = $pid;
+        $data['gttid'] = 10;
+        $data['begin_trans'] = false;
+        $data['lock_trans'] = false;
+        $data['reff_code'] = $record['no_resep'];;
+        $data['other_reff_code'] = $nama_pasien;
+        $data['gltid'] = $gltid_curr;
+        $data['post_gl'] = false;
+        $data['check_pid'] = true;
+
+        //create gl_transdetail & update inventory_daily
+        $ok = $app->inventory_min($base, $data,'boolean');
+        //testah
+      }
+			
+			if(!$ok)
+			{
+				$base->db->rollbackTrans();
+				$this->page_msg = $base->getLang($msg_error);
+				//die('debug');
+				return $this->sub_resep_baru_gas_medis($base);
+			}
+			
+		}
+		else
+		{
+				$base->db->rollbackTrans();
+				$this->page_msg = $base->getLang("Tidak ada Item yang di pesan");
+				return $this->sub_resep_baru_gas_medis($base);
+		}		
+		
+		//luki: semua trans barang harus autopost!
+		if ($ok)
+		{
+			$sql = "UPDATE gl_trans SET is_posted='t' WHERE gltid='{$gltid_curr}'";
+			$ok = $base->dbquery($sql);
+		}
+
+        if($base->db->debug)
+        {
+            $base->db->rollbackTrans();
+            die("Caution : {$this->page_msg}");
+        }
+	  if ($ok)
+		{
+
+            if($base->db->debug)
+        {
+            $base->db->rollbackTrans();
+            die("Caution : {$this->page_msg}");
+        }
+			
+			if ($this->get_var('from_or') == 'yes') 
+			{ //from mod=detail_pasop
+				$sql = "SELECT * FROM or_order_trobat WHERE 1=2";
+				$rs = $base->dbquery($sql);
+				$kode_trans = $record['kode_trans'];
+				$record = array();
+				$record['ooid'] = $this->get_var('ooid');
+				$record['kode_trans'] = $kode_trans;
+				$record['modify_id'] = $_SESSION['userdata']->pid;
+				$record['create_id'] = $_SESSION['userdata']->pid;
+				$sql = $base->db->getInsertSql($rs,$record);
+				$ok = $base->dbquery($sql);
+				if ($ok)
+				{
+					$base->db->commitTrans();
+					if($tambahan_kasir=='yes') 
+					{	
+						$_SESSION['input_res'] = '';
+						unset($_SESSION['input_res']);
+						die('<script language="javascript">
+						window.opener.location.reload();
+						window.close();
+						</script>');
+					}
+					$tpl = $base->getMessagePage($base->getLang('Resep Sudah Diproses.').'<script language="javascript">
+					window.opener.location.replace(\'?mod=detail_pasop&ooid='.$this->get_var('ooid').'&regpid='.$regpid.
+					'&pid='.$pid.'&rnd='.rand(1,10000).'&'.MYSID.'\');window.close();</script><input type="button" value="'.
+					$base->getLang('Tutup').'" class="buttons" onClick="window.opener.location.replace(\'?mod=detail_pasop&regpid='.
+					$regpid.'&pid='.$pid.'&rnd='.rand(1,10000).'&'.MYSID.'\');window.close();">');
+					//$_SESSION['input_res'] = '';
+					//unset($_SESSION['input_res']);
+				}
+				else
+				{				
+					$this->page_msg = str_replace("\n","",addslashes("Error: ".$base->db->errorMsg()." [$sql]"));	
+					$base->db->rollbackTrans();
+					return $this->sub_resep_baru_gas_medis($base);
+				}
+				
+			}
+            elseif($from=='rehab')
+            {
+                $base->db->commitTrans();
+                die('<script language="javascript">window.opener.location.reload();window.close();</script>');
+            } 
+			else
+			{
+				$base->db->commitTrans();
+				if($tambahan_kasir=='yes') {	
+					$_SESSION['input_res'] = '';
+					unset($_SESSION['input_res']);
+					die('<script language="javascript">
+							window.opener.location.reload();
+							window.opener.reload_view_bill();
+							window.close();
+						 </script>');										
+				}					
+				if ($_SESSION['from_or'] == 'yes'){
+						$tpl = $base->getMessagePage($base->getLang('Resep Sudah Diproses.').'<script language="javascript">window.close();
+						</script><input type="button" value="'.$base->getLang('Tutup').'" class="buttons" onClick="window.close();">');
+				}
+
+                if($page == 'pengkajian_ranap_obat')
+                {
+                    die('<script language="javascript">window.opener.location.replace(\'?mod=ranap_pengkajian_obat_alkes&page='.$page.'&regpid='.$regpid.'&pid='.$pid.'&rnd='.rand(1,10000).
+                    '&'.MYSID.'\');window.close();</script>');
+                }
+                elseif ($page == 'newframe')
+                    die('<script language="javascript">window.close();window.opener.refreshAfterAdd();</script>');
+				else{
+					die('<script language="javascript">window.opener.location.replace(\'?mod=patient_obat_menu&page=consumable&regpid='.$regpid.'&pid='.$pid.'&rnd='.rand(1,10000).
+					'&'.MYSID.'\');window.close();</script>');
+					/*$tpl = $base->getMessagePage($base->getLang('Resep Sudah Diproses.').'<script language="javascript">
+					window.opener.location.replace(\'?mod=patient_obat_menu&page=consumable&regpid='.$regpid.'&pid='.$pid.'&rnd='.rand(1,10000).
+					'&'.MYSID.'\');window.close();</script><input type="button" value="'.$base->getLang('Tutup').'" class="buttons" 
+					onClick="window.opener.location.replace(\'?mod=patient_obat&page=consumable&regpid='.$regpid.'&pid='.$pid.'&rnd='.rand(1,10000).
+					'&'.MYSID.'\');window.close();">');*/
+				}
+				$_SESSION['from_or'] = '';
+				//$_SESSION['input_res'] = '';
+				//unset($_SESSION['input_res']);
+				
+			}
+		}
+		else
+		{  	
+				if($edit_msg != "") //menampilkan pesan jika jumlah barang lebih besan dari stok
+				{					
+					$this->page_msg = str_replace("\n","",addslashes($edit_msg));
+				}
+				else
+				{
+					$this->page_msg = str_replace("\n","",addslashes("DB Error: $sql_insert ".$base->db->errorMsg()." $sql {$this->_sqlku}"));
+				}
+				$base->db->rollbackTrans();
+				return $this->sub_resep_baru($base);
+		}
+				// comment
+		if($base->db->debug)
+		{
+			$base->db->rollbackTrans();
+			die("Caution : {$this->page_msg}");
+		}
+
+		$this->tpl = $tpl;
+  	}/*}}}*/	
 }
