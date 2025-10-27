@@ -13380,7 +13380,7 @@ $sql    = "SELECT * FROM (
 	    $this->tpl = $tpl;
 	}
     	function sub_utang_dokter_belum_proses($base){
-   // if($this->S['userdata']->pid==1)$base->db->debug=true;
+ //   if($this->S['userdata']->pid==1)$base->db->debug=true;
 
    $this->_check_use_db_mirror($base);
                 if($this->use_db_mirror == 't') {
@@ -13450,6 +13450,7 @@ $sql    = "SELECT * FROM (
       $pid = ($rs->fields['pid'] != '') ? $rs->fields['pid'] : 0;
       $tpl->assignDynamic('row',array(
         'vno' => $no++,
+	'pid_dokter' => $rs->fields['pid'],
 	      'nama_dokter'	=> '<a href="javascript:void(0)" onclick="check_detail('.$rs->fields['pid'].')">'.$rs->fields['nama_dokter'].'</a>',
         'nominal' => ($xls=='yes')?$rs->fields['nominal']*1:number_format($rs->fields['nominal'],2,',','.'),
         'registered' => '<a href="javascript:void(0)" onclick="check_detail('.$pid.',\'registered\')">'.
@@ -13478,7 +13479,7 @@ $sql    = "SELECT * FROM (
 
         function sub_utang_dokter_belum_diproses_detail ($base)
 	{
-   	//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+  // 	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	$this->_check_use_db_mirror($base);
                 if($this->use_db_mirror == 't') {
@@ -13510,14 +13511,18 @@ $sql    = "SELECT * FROM (
 				if($pid_dokter == 'undefined' || $pid_dokter == ''){
 					$addsql .= "";
 				}else{
-					$addsql .= " and d.pid = $pid_dokter";
+				//	$addsql .= " and d.pid = $pid_dokter";
+				$pid_dokter_list = implode(',', array_map('intval', explode(',', $pid_dokter)));
+			 	$addsql .= " and d.pid IN ($pid_dokter_list)";
 				}
 
 			}else{
 				if($pid_dokter == 'undefined' || $pid_dokter == '' || $pid_dokter == '0'){
 					$addsql .= " and (d.pid is null OR d.pid =0)";
 				}else{
-					$addsql .= " and d.pid = $pid_dokter";
+				//	$addsql .= " and d.pid = $pid_dokter";
+					$pid_dokter_list = implode(',', array_map('intval', explode(',', $pid_dokter)));
+					$addsql .= " and d.pid IN ($pid_dokter_list)";
 				}
 			}
 	$this->info_rs($base, $tpl);
