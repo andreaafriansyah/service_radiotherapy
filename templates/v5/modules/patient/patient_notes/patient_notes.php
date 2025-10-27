@@ -889,8 +889,9 @@
         $kode_dokter = $base->dbGetOne("SELECT a.kd_dpjp FROM emp a, regpatient b WHERE a.pid = b.doctor_id AND b.regpid = ".$regpid);
       else
         $kode_dokter = $base->dbGetOne("SELECT kd_dpjp FROM emp WHERE pid = ".$this->S['userdata']->pid);
+      $is_inpatient = $base->dbGetOne("SELECT is_inpatient FROM regpatient WHERE regpid = ".$regpid);
       $tpl->assign(array(
-        'VDIS_ICARE'    => trim($kode_dokter) != '' ? '' : 'none',
+        'VDIS_ICARE'    => (trim($kode_dokter) != '' && !$is_inpatient) ? '' : 'none',
         'VKODE_DOKTER'  => trim($kode_dokter),
       	'VDIS_BPJS'     => $disp_bpjs,
         'SEP'           => $sep
