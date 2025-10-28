@@ -15316,7 +15316,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
       //Tindakan
       if($val == 3){
         if($key){
-          $addsql .= " AND LOWER(a.tdkname) LIKE LOWER('%".$key."%')";
+          $addsql .= " AND (LOWER(a.tdkname) LIKE LOWER('%".$key."%') OR LOWER(a.tdkcode) LIKE LOWER('%".$key."%'))";
         }
 
         $addsel .= " ,a.ptiid as id";
@@ -15410,6 +15410,7 @@ CAN BERES DI SKIPP DL HARUS DI TANYAIN
 
       //obat
       if($val == 16 || $val == 29 || $val == 30 || $val == 40){
+
         if($key){
           $addsql .= " AND (LOWER(a.nama_brg) LIKE LOWER('%".$key."%') OR LOWER(a.kode_brg) LIKE LOWER('%".$key."%'))";
         }
