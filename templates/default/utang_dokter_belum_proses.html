@@ -73,7 +73,7 @@ form fieldset div span{
     <!-- END DYNAMIC BLOCK: row -->
     <tfoot>
     <tr  style="text-align: right">
-          <td colspan="2">Total</td>
+          <td colspan="3">Total</td>
 	  <td>{total_registered}</td>
 	  <td>{total_unregistered}</td>
 	  <td>{total}</td>
@@ -89,6 +89,10 @@ function getSelectedDoctors() {
   document.querySelectorAll('input[name="dokter_export[]"]:checked').forEach((el) => {
     selected.push(el.value);
   });
+  if (document.getElementById('check_all').checked) {
+    return 'all';
+  }
+
   return selected.join(',');
 }
 
