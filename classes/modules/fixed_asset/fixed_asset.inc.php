@@ -4262,9 +4262,18 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
   function sub_fa_settings_lokasi($base) /*{{{*/
   {
     //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-		$tpl = $base->_get_tpl('fa_settings_lokasi.html');
+    $tpl = $base->_get_tpl('fa_settings_lokasi.html');
 
-    $tpl->defineDynamicBlock('row');
+   // $tpl->defineDynamicBlock('row');
+    $tpl->defineDynamicBlock(array('row','search'));
+
+    $xls = $this->get_var('xls');
+    if ($xls == 'yes')
+    {
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=lokasi.xls');
+        $tpl->assign('search','');
+    }
 
     $tpl->assign(array(
           'TITLE' => $base->getLang('Master lokasi'),
