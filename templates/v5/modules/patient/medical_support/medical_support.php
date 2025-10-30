@@ -1057,7 +1057,7 @@
     function _LabDataPa($base)
     {
       //validate_token();
-      // if($this->S['userdata']->pid == 1) $base->db->debug = true;
+      //if($this->S['userdata']->pid == 1) $base->db->debug = true;
       $pid = $this->get_var('pid');
       $regpid = $this->get_var('regpid');
       $regnum = $this->get_var('regnum');
@@ -1069,7 +1069,14 @@
       $sql = "SELECT a.locid, a.order_date, a.sampling_date, (CASE WHEN b.is_inpatient='t' THEN 'IP' ELSE 'OP' END) as type_rawat,
                     get_doctor_name(a.tester_id) as nama_dokter, c.name_real as usercreate, d.name_real as nama_confirm,
                     b.pid, b.regpid, b.no_reg as regnum, a.is_valid  ,a.is_finished, f.name_real as confirm_by,e.confirm_date
-              FROM laboratory_order_chem a
+	      	    ,json_agg(json_build_object('signer_id', y.pid, 'signer_name_real', z.name_real, 'sign_url', y.sign_url)) AS data_signer,
+		    (CASE
+                      WHEN bool_and(y.signer_status = 1) THEN 2
+                      WHEN bool_or(y.signer_status = 1) THEN 1
+                      WHEN x.edid IS NOT NULL THEN 0
+                      ELSE -1
+                    END) AS esign_status
+		FROM laboratory_order_chem a
                   INNER JOIN regpatient b ON b.regpid=a.regpid
                   LEFT JOIN person c ON c.pid=a.create_id
                   LEFT JOIN person d ON d.pid=a.valid_by
@@ -1082,7 +1089,11 @@
                         GROUP BY a.locid,c.confirm_pid,c.confirm_date
                   ) e ON (a.locid = e.locid)
                   LEFT JOIN person f ON (e.confirm_pid = f.pid)
+                  LEFT JOIN esign_document x ON a.locid = x.reff_id AND source = 'laboratorium'
+                  LEFT JOIN esign_document_signer y ON x.edid = y.edid
+                  LEFT JOIN person z ON y.pid = z.pid
 	      WHERE 1=1 AND a.is_pa is true {$addsql}
+	      GROUP BY a.locid, b.regpid, c.pid, d.pid, e.confirm_pid, e.confirm_date, f.pid, x.edid
               ORDER BY a.order_date DESC";
 
       //supaya ga terlalu besar return nya krn default adalah numeric (fields[0]='nama') dan assoc (fields['name_real'] = 'nama')
@@ -1092,6 +1103,8 @@
 
       $data = array();
       $no = 1;
+      loadClass('modules.e_sign');
+      $e_s = new e_sign($base, '_dummy');
       $sysmex_mode =$base->dbGetOne("SELECT data FROM configs_rs WHERE confname='sysmex_mode'");
 	  while( !$rs->EOF )
       {
@@ -1168,7 +1181,9 @@
           $list_test,
 	  $rs->fields['nama_confirm'],
 	  ($rs->fields['confirm_by']) ?  date('d F Y H:i',strtotime($rs->fields['confirm_date']))."<br><b> By : ".$rs->fields['confirm_by']."</b>" : '',
-          ''
+	  $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+	  $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
+	  ''
         );
 
         $rs->moveNext();

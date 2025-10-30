@@ -1279,20 +1279,57 @@ var PatientNotes = {
 
     /* tab resume medis */
     $('#soap-content #resume-tab').off('click').on('click', function(){
-      var setAlidnya = 5;
-      if(stp_st == 't'){
-	      setAlidnya = 880;
-      }
-	    console.log(setAlidnya);
-      t.setResumeTab();
-
-      if ( _interval ){
-        clearInterval(_interval);
-      }
-      _interval = setInterval(function(){ t.setResumeTab(); }, 30000);
-
-      $('#tabResume .resume-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&alid='+setAlidnya+'&only_form_askep=1&caller=resume', function(res, stat, xhr){});
+      // Set filter default ke Indonesia
+      $('#languageFilter').val(880).trigger('change');
     });
+
+    // Handle perubahan filter bahasa
+    $('#languageFilter').on('change', function(){
+      const selectedAlid = $(this).val();
+      loadResumeContent(selectedAlid);
+    });
+
+    function loadResumeContent(alid) {
+      t.setResumeTab();
+      
+      if (_interval) clearInterval(_interval);
+      _interval = setInterval(() => t.setResumeTab(), 30000);
+
+$('#tabResume .resume-content').load(
+  _PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid=' + PID +
+  '&regnum=&regpid=' + REGPID + '&alid=' + alid + '&only_form_askep=1&caller=resume',
+  function(res, stat, xhr) {
+    // Eksekusi semua script di dalam hasil load
+    $(this).find("script").each(function(){
+      $.globalEval(this.text || this.textContent || this.innerHTML || '');
+    });
+  }
+);
+
+
+    }
+
+    // Update fungsi setResumeTab untuk menggunakan alid dari filter
+    function setResumeTab() {
+      const currentAlid = $('#languageFilter').val();
+      loadResumeContent(currentAlid);
+    }
+
+// $('#soap-content #resume-tab').off('click').on('click', function(){
+      //var setAlidnya = 5;
+      //if(stp_st == 't'){
+	      //setAlidnya = 880;
+      //}
+	    //console.log(setAlidnya);
+      //t.setResumeTab();
+
+      //if ( _interval ){
+        //clearInterval(_interval);
+      //}
+      //_interval = setInterval(function(){ t.setResumeTab(); }, 30000);
+
+      //$('#tabResume .resume-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&alid='+setAlidnya+'&only_form_askep=1&caller=resume', function(res, stat, xhr){});
+    //});
 
     /* tab Form MPP */
     $('#soap-content #mpp-tab').off('click').on('click', function() {
