@@ -2337,77 +2337,79 @@
 
 					$rs->moveNext();
 				}
+
+                // Menyimpan ke folder hasil_penunjang (Kebutuhan WA Blast)
+                if ($ok && $signer_status_done && !empty($regpid)) {
+                    $noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . (int)$regpid);
+
+                    $pdf_location_final = $base->dbGetOne("
+                        SELECT pdf_location_final 
+                        FROM esign_document 
+                        WHERE reff_id = {$reff_id} 
+                        AND source = '{$source}'
+                        LIMIT 1
+                    ");
+
+                    if (empty($pdf_location_final) || !file_exists($base->kcfg['basedir'] . $pdf_location_final)) {
+                        $rs_edoc = $base->dbQuery("SELECT a.edid, MAX(b.order_id) AS upload_id, a.filename, a.pdf_location_final, a.pdf_location_original,
+                                COALESCE(a.latest_download_time > max(b.signed_time), FALSE) AS is_latest, 
+                                (CASE WHEN BOOL_AND(b.signer_status = 1) THEN 3 ELSE -1 END) AS signer_status
+                                FROM esign_document a
+                                LEFT JOIN esign_document_signer b ON a.edid = b.edid
+                                WHERE a.reff_id = {$reff_id} AND a.source = '{$source}'
+                                GROUP BY a.edid");
+
+                        if ($rs_edoc && !$rs_edoc->EOF) {
+                            $filename = $rs_edoc->fields['filename'];
+                            $order_id = $rs_edoc->fields['upload_id'];
+
+                            $es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
+                            $result = $es->download_and_write($order_id, $filename);
+
+                            if ($result['status'] == 'ok') {
+                                $pdf_location_final = "esign/signed/" . $filename;
+                                $base->dbQuery("UPDATE esign_document 
+                                                SET pdf_location_final = '{$pdf_location_final}', latest_download_time = now() 
+                                                WHERE edid = {$rs_edoc->fields['edid']}");
+                            } else {
+                                error_log("GAGAL DOWNLOAD: " . $result['msg']);
+                                $pdf_location_final = '';
+                            }
+                        }
+                    }
+
+                    if (!empty($pdf_location_final)) {
+                        $penunjang_filename = '';
+                        if ($source == 'radiologi') {
+                            $penunjang_filename = "hasil_penunjang/RAD_" . $noreg . "_" . $reff_id . ".pdf";
+                        } elseif ($source == 'laboratorium') {
+                            $penunjang_filename = "hasil_penunjang/LAB_" . $noreg . "_" . $reff_id . ".pdf";
+                        }
+
+                        if ($penunjang_filename) {
+                            $dir = $base->kcfg['basedir'];
+                            $folder_penunjang = dirname($dir . $penunjang_filename);
+                            if (!is_dir($folder_penunjang)) {
+                                mkdir($folder_penunjang, 0777, true);
+                            }
+
+                            $full_path = $dir . $pdf_location_final;
+                            $target_path = $dir . $penunjang_filename;
+
+                            //Jika file sudah ada, hapus terlebih dahulu agar direplace
+                            if (file_exists($target_path)) {
+                                unlink($target_path);
+                            }
+
+                            if (file_exists($full_path)) {
+                                copy($full_path, $target_path);
+                            } else {
+                                error_log("GAGAL COPY: File tidak ditemukan di " . $full_path);
+                            }
+                        }
+                    }
+                }
 			}
-
-			// Menyimpan ke folder hasil_penunjang (Kebutuhan WA Blast)
- if ($signer_status_done && !empty($regpid)) {
-        $noreg = $base->dbGetOne("SELECT no_reg FROM regpatient WHERE regpid = " . (int)$regpid);
-
-        $pdf_location_final = $base->dbGetOne("
-            SELECT pdf_location_final 
-            FROM esign_document 
-            WHERE reff_id = {$reff_id} 
-              AND source = '{$source}'
-            LIMIT 1
-        ");
-
-        
-
-        if (empty($pdf_location_final) || !file_exists($base->kcfg['basedir'] . $pdf_location_final)) {
-	//	$rs_edoc = $base->dbQuery("SELECT * FROM esign_document WHERE reff_id = {$reff_id} AND source = '{$source}' LIMIT 1");
-		$rs_edoc = $base->dbQuery("SELECT a.edid, /*a.upload_id,*/ MAX(b.order_id) AS upload_id, a.filename, a.pdf_location_final, a.pdf_location_original,
-                        COALESCE(a.latest_download_time > max(b.signed_time), FALSE) AS is_latest, (CASE WHEN BOOL_AND(b.signer_status = 1) THEN 3 ELSE -1 END) AS signer_status
-                        FROM esign_document a
-                        LEFT JOIN esign_document_signer b ON a.edid = b.edid
-                        WHERE a.reff_id = {$reff_id} AND a.source = '{$source}'
-                        GROUP BY a.edid");
-            if ($rs_edoc && !$rs_edoc->EOF) {
-                $filename = $rs_edoc->fields['filename'];
-                $order_id = $rs_edoc->fields['upload_id'];
-
-                $es = new esign($this->S['userdata']->esign_configs->driver, $this->S['userdata']->esign_configs);
-                $result = $es->download_and_write($order_id, $filename);
-
-               
-                if ($result['status'] == 'ok') {
-                    $pdf_location_final = "esign/signed/" . $filename;
-                    $base->dbQuery("UPDATE esign_document 
-                                    SET pdf_location_final = '{$pdf_location_final}', latest_download_time = now() 
-                                    WHERE edid = {$rs_edoc->fields['edid']}");
-                } else {
-                    error_log("GAGAL DOWNLOAD: " . $result['msg']);
-                    $pdf_location_final = '';
-                }
-            }
-        }
-
-        if (!empty($pdf_location_final)) {
-            $penunjang_filename = '';
-            if ($source == 'radiologi') {
-                $penunjang_filename = "hasil_penunjang/RAD_" . $noreg . "_" . $reff_id . ".pdf";
-            } elseif ($source == 'laboratorium') {
-                $penunjang_filename = "hasil_penunjang/LAB_" . $noreg . "_" . $reff_id . ".pdf";
-            }
-
-            if ($penunjang_filename) {
-                $dir = $base->kcfg['basedir'];
-                $folder_penunjang = dirname($dir . $penunjang_filename);
-                if (!is_dir($folder_penunjang)) {
-                    mkdir($folder_penunjang, 0777, true);
-                }
-
-                $full_path = $dir . $pdf_location_final;
-
-              
-                if (file_exists($full_path)) {
-                    copy($full_path, $dir . $penunjang_filename);
-                } else {
-                    error_log("GAGAL COPY: File tidak ditemukan di " . $full_path);
-                }
-            }
-        }
-    }
-
 
 			if ($base->db->debug) {
 				$base->db->rollbackTrans();
