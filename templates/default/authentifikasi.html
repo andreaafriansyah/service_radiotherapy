@@ -6,6 +6,7 @@ function check_valid()
     var autgid = {VAUTGID};
     var keterangan = document.getElementById('keterangan').value;
     var description = '{description}';
+    var id_param = '{bprid}';
     
     if((autgid=='2' || autgid=='31' || description == 'cancelbillmcuperusahaan') && (keterangan=='')) {
         alert('Keterangan wajib diisi !');
@@ -26,7 +27,7 @@ function check_valid()
 	}
     var description = '{description}'+ ' '+ keterangan; 
    
-	$.post('?mod=authentifikasi&cmd=cek_password',{ pass:pass,mode:'{mode}',pid:{pid},autid:autid, description:description },
+	$.post('?mod=authentifikasi&cmd=cek_password',{ pass:pass,mode:'{mode}',pid:{pid},autid:autid, description:description, bprid: id_param },
     	function(data){
 			if(data==1){
 				run_opener();

@@ -96,6 +96,7 @@ var idxDiscWajib = 23;
 var idxKet = 3;
 var idxBPHID = 24;
 var idxPLID = 25;
+var idxAllowSetDisc = 7;
 
 function doInitGrid()
 {    
@@ -142,6 +143,7 @@ function doInitGrid()
     mygrid.submitOnlyChanged(false);
     mygrid.submitOnlySelected(false);
     mygrid.attachEvent("OnEditCell", doOnEditCell);
+   // mygrid.attachEvent("onRowSelect", doOnRowSelect);
     
     mygrid.attachEvent("onXLE", showLoading);
     mygrid.attachEvent("onXLS", function() {
@@ -260,7 +262,7 @@ function doCancelUncheck()
     mygrid.callEvent("onGridReconstructed",[]);
 }
 
-function set_val3(id)
+/*function set_val3(id)
 {
     var kolom = id.split('_');
     if(kolom[0]=='btndisc')
@@ -275,6 +277,27 @@ function set_val3(id)
         doOnEditCell(kolom[0],kolom[1],kolom[2],kolom[3],kolom[4],true);
         mygrid.cells(kolom[1],kolom[2]).setValue(kolom[3]);
     }
+}*/
+
+function set_val3(id)
+{
+    var kolom = id.split('_');
+    if(kolom[0]=='btndisc')
+    {   
+        var type = kolom[1]+'_'+kolom[2];
+        NewWindow('?mod=view_bill_controller_popup&cmd=set_all_disc&regpid={regpid}&jkid={jkid}&type='+type,'set_all_disc','600','600','yes');       
+    }
+    else{
+        //mygrid.cells(kolom[1],idxDiscType).setValue(kolom[3]);
+        //doOnEditCell(kolom[0],kolom[1],kolom[2],kolom[3],kolom[4],true);
+        // mygrid.cells(kolom[1],kolom[2]).setValue(kolom[3]);
+        // doOnEditCell(kolom[0],kolom[1],kolom[2],kolom[3],kolom[4],true);
+        // mygrid.cells(kolom[1],kolom[2]).setValue(kolom[3]);
+
+	    mygrid.cells(kolom[1],kolom[2]).setValue(kolom[3]);
+	    mygrid.cells(kolom[1], idxAllowSetDisc).setValue(1);
+        doOnEditCell(kolom[0], kolom[1], kolom[2], kolom[3], kolom[4], true);
+    }
 }
 
 function open_add_komponen(){
@@ -287,6 +310,29 @@ function set_tarif(){
 
 function pilih_komponen(){
         NewWindow('?mod=view_bill_controller_popup&cmd=pilih_komponen&pid={PID}&regpid={REGPID}&{SID}', 'reg_info', 850, 500, 'yes');
+}
+
+function doOnRowSelect (rowId, cellIndex)
+{
+    vAllowSetDisc = mygrid.cells(rowId, idxAllowSetDisc).getValue();
+
+    /* BEGIN : note 23 mei 2018 Rezon Cuy*/
+    /* OMNI ONLY 
+       Jika akan menggunakan diskon ada otorisasi nya
+       dari normal ke diskon maupun sebaliknya
+    */
+    /* --------------------------------------- ------------------------------------------ */
+    if (vAllowSetDisc == 0 && (cellIndex == idxDiscType || cellIndex == idxDiscPersen || cellIndex == idxDisc))
+    {
+        var id_khusus = rowId + '_' + cellIndex;
+
+        NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id=" + id_khusus + "&bprid=" + rowId + "&description=set_diskon&{sid}", "set_diskon", 600, 500, "no");
+        return false;
+    }
+    /* --------------------------------------- ------------------------------------------ */
+    /* END : note 23 mei 2018 Rezon Cuy*/
+
+    return true;
 }
 
 function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
@@ -318,6 +364,7 @@ function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
             vDijamin = mygrid.cells(rId,idxDijamin).getValue();
             vDiscType = mygrid.cells(rId,idxDiscType).getValue();
             vTPayOrig = mygrid.cells(rId,idxTPayOrig).getValue();
+            vAllowSetDisc = mygrid.cells(rId, idxAllowSetDisc).getValue();
             
 			// kalau set diskon manula, hilangkan promo			
 			mygrid.cellById(rId,idxPLID).setValue('');
@@ -379,10 +426,11 @@ function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
                    dari normal ke diskon maupun sebaliknya
                 */
                 /* --------------------------------------- ------------------------------------------ */
-                    if(skip==true) 
+                    //if(skip==true) 
+                    if (vAllowSetDisc == 0)
                     {
                          var id_khusus = stage+'_'+rId+'_'+cInd+'_'+nValue+'_'+oValue;
-                         NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id="+id_khusus+"&description=set_diskon&{sid}", "set_diskon", 600, 500, "no");
+                         NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id="+id_khusus+"&bprid="+rId+"&description=set_diskon|&{sid}", "set_diskon", 600, 500, "no");
                          return false;
                     }
                 /* --------------------------------------- ------------------------------------------ */

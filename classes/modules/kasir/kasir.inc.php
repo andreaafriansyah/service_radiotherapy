@@ -19658,18 +19658,19 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               CASE WHEN a.bill_type='d' THEN 'Discount'
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
-	      END AS disc_type, bb.type_name, d.disc_notes, a.bill_type, f.name_real as create_name,
-		(CASE WHEN b.ifirm_id IS NOT NULL THEN ba.ifirm_name ELSE 'Umum' END) penjamin_utama,
-		(CASE WHEN g.ifirm_id IS NOT NULL THEN h.ifirm_name ELSE '-' END) penjamin_tambahan
+              END AS disc_type, bb.type_name, COALESCE(NULLIF(SPLIT_PART(ah.description, '|', 2), ''),ah.description) AS disc_notes, a.bill_type, f.name_real as create_name
             FROM bill_patient_row a
-			LEFT JOIN person e ON a.doctor_id=e.pid
-			LEFT JOIN person f ON a.create_id = f.pid 
-			, regpatient b
-			LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
-			LEFT JOIN firm_type bb ON ba.ftid = bb.ftid	
-                    	LEFT JOIN regpatient_insurance g ON (b.regpid = g.regpid AND g.ifirm_id <> b.ifirm_id)
-			LEFT JOIN insurance_firm h ON (g.ifirm_id = h.ifirm_id)
-			,person c, bill_patient d
+		LEFT JOIN (
+                          SELECT DISTINCT ON (base_id) base_id, description
+                          FROM auth_history
+                          ORDER BY base_id, create_time DESC
+                        ) ah ON a.bprid = ah.base_id
+		LEFT JOIN person e ON a.doctor_id=e.pid
+		LEFT JOIN person f ON a.create_id = f.pid 
+		, regpatient b
+		LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
+		LEFT JOIN firm_type bb ON ba.ftid = bb.ftid
+		,person c, bill_patient d
             WHERE a.regpid=b.regpid AND b.pid=c.pid AND a.bpid=d.bpid AND a.bill_type <> 'n'  AND a.discount > 0
               AND DATE(d.bill_date) BETWEEN '".$dates['start']."' AND '".$dates['end']."' ".$addsql."
             ORDER BY bpid, regpid";

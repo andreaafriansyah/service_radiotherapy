@@ -48,6 +48,7 @@ class authentifikasi extends Modules
 		if($autgid=='') die("this mode need autgid parameter parsing");
 		$id = $this->get_var("id"); //untuk parsing ke opener jika membutuhkan value
 		$mode = $this->get_var("mode","self");
+		$bprid = $this->get_var("bprid"); 
 		$pid  = $_SESSION["userdata"]->pid;
 		if($mode=="self"){
 			$autid = "'0'";
@@ -133,7 +134,8 @@ class authentifikasi extends Modules
 		"pid"		=> $pid,
 		"autid"		=> $autid,
 		"description" => $this->get_var("description"),
-        'VAUTGID'   => $autgid
+        'VAUTGID'   => $autgid,
+		"bprid" => $bprid,
 		));
 		$this->tpl = $tpl;
 	}/*}}}*/
@@ -156,6 +158,7 @@ class authentifikasi extends Modules
 				$record['description'] = $this->get_var("description");
 				$record['create_id']   = $_SESSION['userdata']->pid;
 				$record['modify_id']   = $_SESSION['userdata']->pid;
+				$record['base_id']   = $this->get_var("bprid");
 
 				$sql = "select * from auth_history where 1=2";
 				$rs = $base->dbquery($sql);
@@ -181,6 +184,7 @@ class authentifikasi extends Modules
 				$record['description'] = $this->get_var("description");
 				$record['create_id']	= $this->get_var("autid");
 				$record['modify_id']	= $this->get_var("autid");
+				$record['base_id']   = $this->get_var("bprid");
 
 				$sql = "select * from auth_history where 1=2";
 				$rs = $base->dbquery($sql);
@@ -200,6 +204,7 @@ class authentifikasi extends Modules
 				$record['description'] = $this->get_var("description");
 				$record['create_id']	   = $_SESSION['userdata']->pid;
 				$record['modify_id']	   = $_SESSION['userdata']->pid;
+				$record['base_id']   = $this->get_var("bprid");
 
 				$sql = "select * from auth_history where 1=2";
 				$rs = $base->dbquery($sql);
