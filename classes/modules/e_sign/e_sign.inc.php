@@ -1815,7 +1815,7 @@
 				if ($source == 'radiologi') {
 					$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
 				} elseif ($source == 'laboratorium') {
-					$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
+					$penunjang_filename = "hasil_penunjang/lab/".$reff_id.".pdf";
 				}
 
 				if ($penunjang_filename) {
@@ -1845,7 +1845,7 @@
 			if ($source == 'radiologi') {
 				$penunjang_filename = "hasil_penunjang/RAD_".$noreg."_".$reff_id.".pdf";
 			} elseif ($source == 'laboratorium') {
-				$penunjang_filename = "hasil_penunjang/LAB_".$noreg."_".$reff_id.".pdf";
+				$penunjang_filename = "hasil_penunjang/lab/".$reff_id.".pdf";
 			}
 
 			if ($penunjang_filename) {
@@ -2383,7 +2383,7 @@
                         if ($source == 'radiologi') {
                             $penunjang_filename = "hasil_penunjang/RAD_" . $noreg . "_" . $reff_id . ".pdf";
                         } elseif ($source == 'laboratorium') {
-                            $penunjang_filename = "hasil_penunjang/LAB_" . $noreg . "_" . $reff_id . ".pdf";
+                            $penunjang_filename = "hasil_penunjang/lab/" . $$reff_id . ".pdf";
                         }
 
                         if ($penunjang_filename) {
