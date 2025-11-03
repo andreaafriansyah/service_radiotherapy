@@ -11,15 +11,42 @@ CREATE TABLE public.class_allianz (
 WITH (oids = false);
 
 INSERT INTO class_allianz (class_name, description,status) VALUES
-('JR SUITE/SUITE', 'Kelas Suite', 'active'),
-('VIP/SVIP/VIP DELUXE', 'Kelas VIP', 'active'),
-('1/ISOLASI/CRITICAL CARE', 'Kelas Critical', 'active'),
-('IGD/2/ODC', 'Kelas 2 atau ODC', 'active'),
-('RJ/3', 'Kelas 3 atau Rajal', 'active'),
-('RJ PRIORITAS', 'Kelas Rajal Prioritas', 'active');
+('Kelas 1', 'Kelas 1', 'active'),
+('Kelas 2', 'Kelas 2', 'active'),
+('Kelas 3', 'Kelas 3', 'active'),
+('Critical Care', 'Kelas Kelas Critical', 'active'),
+('IGD', 'IGD', 'active'),
+('Isolasi', 'Kelas Isolasi', 'active')
+('JR Suite', 'Kelas Suite', 'active'),
+('ODC', 'Kelas ODC', 'active'),
+('RJ', 'Rawat Jalan', 'active'),
+('RJ', 'Rawat Jalan Prioritas', 'active'),
+('Suite', 'Kelas Suite', 'active'),
+('SVIP', 'Kelas SVIP', 'active')
+('VIP', 'Kelas VIP', 'active'),
+('VIP Deluxe', 'Kelas VIP Deluxe', 'active');
+
+INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show) VALUES
+('orjid_non_bedah', '17, 18', 'ID Jenis Operasi Non Bedah', 'int', '1', 4, '1');
+
+ALTER TABLE radiologi_setup
+ADD COLUMN service_code VARCHAR NULL;
+
+ALTER TABLE laboratory_param
+ADD COLUMN service_code VARCHAR NULL;
+
+ALTER TABLE or_tindakan
+ADD COLUMN service_code VARCHAR NULL;
+
+ALTER TABLE tarif_statis
+ADD COLUMN service_code VARCHAR NULL;
+
+ALTER TABLE tariff_type
+ADD COLUMN service_code VARCHAR NULL;
 
 ALTER TABLE hotel_class
-ADD COLUMN claid INTEGER DEFAULT NULL;
+ADD COLUMN claid INTEGER DEFAULT NULL,
+ADD COLUMN service_code VARCHAR NULL;
 
 CREATE OR REPLACE VIEW public.vhotel_allbed (
     coaid,

@@ -2016,6 +2016,7 @@ class MasterData extends Modules
 
           $record = array();
           $record['ttname'] = $this->get_var('ttname');
+		  $record['service_code'] = $this->get_var('service_code');
 
           if ($ttid != 0)
           {
@@ -2062,14 +2063,16 @@ class MasterData extends Modules
       if (!$rs->EOF)
       {
         $title = 'Edit';
-          $ttid = $rs->fields['ttid'];
-          $ttname = $rs->fields['ttname'];
+        $ttid = $rs->fields['ttid'];
+        $ttname = $rs->fields['ttname'];
+		$service_code = $rs->fields['service_code'];
       }
 
       $tpl->assign(array(
           'TITLE'   => $base->getLang($title.' Tipe Dokter'),
           'VTTID'   => $ttid,
           'VTTNAME' => $ttname,
+          'VSERVICECODE' => $service_code,
           'SID'   => MYSID,
       ));
 

@@ -841,6 +841,7 @@ class kasir extends modules
 
             $kode_pegawai_bi    = $rsts->fields('kode_pegawai_bi');
             $kode_pensiunan     = $rsts->fields('kode_pensiunan');
+			$service_code 		= $rsts->fields('service_code');
             $display_kode       = "";
         }
 
@@ -866,7 +867,7 @@ class kasir extends modules
                 UNION ALL
                 SELECT '".$base->getLang('Bayi')."' as charge_to, '3' as charge_to ";
         $rsst = $base->dbquery($sql);
-        echo $charge_to;
+        
         $cmbchargeto = $rsst->getMenu2('charge_to',$charge_to,true,false,0,'class="textbox"');
 
                 //available COA with type 'detail'
@@ -908,7 +909,7 @@ class kasir extends modules
 
             'SPAKETCOAJALAN'    => $cmbpaketout,
             'SPAKETCOAINAP'     => $cmbpaketin,
-
+			'VSERVICECODE'		=> $service_code,
             'VKODE_PEGAWAI_BI'  => $kode_pegawai_bi,
             'VKODE_PENSIUNAN'   => $kode_pensiunan,
             'VDISP_KODE'        => $display_kode,
@@ -974,6 +975,7 @@ class kasir extends modules
         $is_prioritas = $this->get_var('is_prioritas','f');
 		$coaid_inpatient = $this->get_var('coaid_inpatient');
         $charge_to = $this->get_var('charge_to');
+		$service_code = $this->get_var('service_code');
 		$createid = $_SESSION['userdata']->pid;
 		//sql check kesamaan data
         if (!$tsid) {
@@ -991,10 +993,10 @@ class kasir extends modules
             $record['tstype']           = $tipetarif;
             $record['status']           = $status;
             $record['charge_to']        = $charge_to;
-
             $record['coaid']            = $coaid;
             $record['coaid_inpatient']  = $coaid_inpatient;
-            $record['is_prioritas']  = $is_prioritas;
+            $record['is_prioritas']  	= $is_prioritas;
+			$record['service_code']		= $service_code;
             //$record['coaid_paket_in']   = $coaid_paket_in;
             //$record['coaid_paket_out']  = $coaid_paket_out;
 
@@ -27227,21 +27229,27 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 		}
 		# E : FT-173672-TC64011-RSUBJ
 
+		$orjid_non_bedah = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'orjid_non_bedah'");
+
 		$sql    = "select
-							(case when (bpr.bphid in (4) or bpr.bphid in (4)) then lp.lpid::varchar
-							-- when bpr.bphid in (16,30,29,40) then td.kode_brg
+							(case when (bpr.bphid in (4) or bpr.bphid in (4)) then lp.service_code
+							when bpr.bphid in (5) then rs.service_code
 							when bpr.bphid in (16,30,29,40) then mb.kel_brg
 							when (bpr.bphid in (3) or bpr.bphid in (3)) then ptl.tdkcode
-							when bpr.bphid = 24 then bpr.bill_id::varchar
-							when bpr.bphid = 8 then 'Visite '||pp.name_real
+							when bpr.bphid = 24 AND bill_id = 0 then 'ADM--0009'
+							when bpr.bphid = 24 AND bill_id = -1 then 'ADM--0013'
+							when bpr.bphid = 8 then tft.service_code
 							when bpr.bphid = 2 then 'ALT '||bpr.base_id -- FT-144265-TC51421
+							when bpr.bphid = 10 then ot.service_code
+							when bpr.bphid = 1 AND bpr.description LIKE '%Administrasi%' then ts.service_code
+							when bpr.bphid = 7 then hc.service_code
 							else bpr.base_id::varchar end ) as servicecode
 							, bpr.bphid
 							{$jns_detail_select_desc}
 							, case when r.is_inpatient = 't' then va.hcid else 0 end as servicecode_kelas
 							, case when r.is_inpatient = 't' then va.class_name else 'RAWAT JALAN' end as kelas
-							, case when bpr.bphid = 9 then 'OK' else 'NON OK' end as ruang_bedah
-							, '' as helper
+							, case when ot.orjid NOT IN ($orjid_non_bedah) then 'RUANG BEDAH (SURGERY)' 
+								else 'RUANG NON BEDAH (NON SURGERY)' end as ruang_bedah
 							{$jns_detail_select_tarif}
 							--, '' as tarif_description
 							, case when lower(bpr.description) like lower('%[CITO]%') then 'CITO' else '' end as tarif_description
@@ -27262,8 +27270,10 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							when r.current_dept_nr = 16 or bpr.bphid = 5 then bpr.description
 							end as haemo_desc
 							, case when bpr.doctor_id is null or bpr.doctor_id = 0 then '' else pd.name_real end as phisicyan
-							, case when bpr.doctor_id = r.doctor_id then 'DPJP'
-							when pd.tmid = 12 or pd.ttid = 18 then 'UMUM IGD' -- FT-144072-TC51139
+							, case when r.is_inpatient IS TRUE and pd.ttid = 1 THEN 'Umum'
+							when (pd.tmid = 12 or pd.ttid = 18) AND r.current_dept_nr = 18 then 'IGD' -- FT-144072-TC51139
+							when bpr.doctor_id = r.doctor_id AND r.is_inpatient IS NOT TRUE then 'POLICLINIC'
+							when bpr.doctor_id = r.doctor_id AND r.current_dept_nr <> 18 then 'DPJP'
 							when pd.tmid <> 12 or pd.ttid <> 18 then 'DPJP KONSULEN' -- FT-144072-TC51139
 							when bpr.doctor_id is null or bpr.doctor_id = 0 then ''
 							else 'POLICLINIC'
@@ -27283,6 +27293,25 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							, (r.discharge_date - r.reg_date) as los
 							, (r.discharge_date::date - r.reg_date::date)::int  AS los_day
 							, (CASE WHEN cla.class_name != '' THEN cla.class_name ELSE '-' END) as class_allianz
+							, CASE 
+								WHEN bpr.bphid = 10 THEN
+								COALESCE(
+									CASE 
+									WHEN lower(bpr.description) LIKE '%cito%' THEN 'CITO;' 
+									ELSE ''
+									END, ''
+								) || 
+								'TINDAKAN KE ' || op.tindakan_ke ||
+								CASE 
+									WHEN op.base_id_prev IS DISTINCT FROM bpr.base_id THEN ';SAYATAN BERBEDA' 
+									ELSE ';SAYATAN SAMA' 
+								END ||
+								CASE 
+									WHEN op.doctor_id_prev IS DISTINCT FROM bpr.doctor_id THEN ';OPERATOR BERBEDA' 
+									ELSE ';OPERATOR SAMA' 
+								END
+								ELSE ''
+							END as helper
 						from
 							bill_patient_row bpr
 							inner join regpatient r on r.regpid = bpr.regpid
@@ -27294,13 +27323,28 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							left join gl_ar_ap_jo gaaj on gaaj.bpid = bpr.bpid
 							left join gl_ap_ar gaa on gaa.gaaid = gaaj.gaaid
 							left join laboratory_param lp on lp.lpid = bpr.base_id and (bpr.bphid in (4) or bpr.bphid in (4))
+							left join radiologi_setup rs on rs.rsid = bpr.base_id and (bpr.bphid in (5) or bpr.bphid in (5))
 							left join poly_tdk_list ptl on ptl.ptiid = bpr.base_id and (bpr.bphid in (3) or bpr.bphid in (3))
 							left join person pp on pp.pid = bpr.base_id and bpr.bphid = 8
 							left join class_allianz cla ON va.claid = cla.claid
+							left join or_tindakan ot ON bpr.base_id = ot.otdkid 
+							left join tarif_statis ts ON bpr.base_id = ts.tsid
+							left join tariff_type tft ON pd.ttid = tft.ttid
+							left join hotel_class hc ON bpr.base_id = hc.hcid
+							left join (
+								select 
+									bprid,
+									ROW_NUMBER() OVER (PARTITION BY regpid ORDER BY input_date, bprid) as tindakan_ke,
+									LAG(base_id) OVER (PARTITION BY regpid ORDER BY input_date, bprid) as base_id_prev,
+									LAG(doctor_id) OVER (PARTITION BY regpid ORDER BY input_date, bprid) as doctor_id_prev
+								from bill_patient_row
+								where bphid = 10
+							) op ON op.bprid = bpr.bprid
 							{$jns_detail_join}
 						where
 							1=1 and
 							bpr.regpid = " . $regpid . "
+							and bpr.bphid NOT IN (7)
 							--and numcount > 0
 							{$jns_detail_where}
 						order by
@@ -27308,16 +27352,16 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 		$rs     = $base->dbquery($sql);
 		// FT-144072-TC51139
 		$sql_icdx       = "SELECT
-									i.kode as kode
-									, i.nama as nama
+								i.kode as kode
+								, i.nama as nama
 							FROM
-									patient_icd pi2
-									LEFT JOIN icd10 i on i.icdid = pi2.icdid
+								patient_icd pi2
+								LEFT JOIN icd10 i on i.icdid = pi2.icdid
 							WHERE
-									regpid = " . $regpid . "
-									and pi2.is_utama = 't'
+								regpid = " . $regpid . "
+								and pi2.is_utama = 't'
 							ORDER BY
-									pi2.create_time desc
+								pi2.create_time desc
 							LIMIT 1";
 
 		$icdx_utama             = $base->dbquery($sql_icdx);
@@ -27329,16 +27373,16 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 
 
 		$sql_icdx       = "SELECT
-									i.kode as kode
-									, i.nama as nama
+								i.kode as kode
+								, i.nama as nama
 							FROM
-									patient_icd pi2
-									LEFT JOIN icd10 i on i.icdid = pi2.icdid
+								patient_icd pi2
+							LEFT JOIN icd10 i on i.icdid = pi2.icdid
 							WHERE
-									regpid = " . $regpid . "
-									and pi2.is_utama != 't'";
+								regpid = " . $regpid . "
+								and pi2.is_utama != 't'";
 
-		$icdx_sec               = $base->dbquery($sql_icdx);
+		$icdx_sec = $base->dbquery($sql_icdx);
 		$icdx_kode_sec = '';
 		$icdx_nama_sec = '';
 
@@ -27355,10 +27399,10 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 
 			//B : FT-173672-TC64011-RSUBJ
 			$servicecode = $rs->fields['servicecode'];
-			if (in_array($rs->fields['bphid'], [9, 10, 11]) && $jenis_detail != 'tanpa_detail') {
-				$servicecode .= '-' . $nomor_urut;
-				$nomor_urut++;
-			}
+			// if (in_array($rs->fields['bphid'], [9, 10, 11]) && $jenis_detail != 'tanpa_detail') {
+			// 	$servicecode .= '-' . $nomor_urut;
+			// 	$nomor_urut++;
+			// }
 			//E : FT-173672-TC64011-RSUBJ
 
 			$tpl->assignDynamic('row', array(
@@ -27368,7 +27412,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 				'VKELAS'                => $rs->fields['kelas'],
 				'VKELAS_ALLIANZ'		=> $rs->fields['class_allianz'],
 				'VRUANG'                => $rs->fields['ruang_bedah'],
-				'VHELPER'               => '',
+				'VHELPER'               => $rs->fields['helper'],
 				'VTARIFF'               => $rs->fields['tarif'],
 				'VTARIFF_DESC'          => $rs->fields['tarif_description'],
 				'VQUANTITY'             => $rs->fields['quantity'],
