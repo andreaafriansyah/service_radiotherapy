@@ -152,6 +152,7 @@ CREATE TABLE public.patient_medication_setting (
   satuan VARCHAR,
   konversi_satuan NUMERIC(14,2) DEFAULT 1 NOT NULL,
   kode_trans_d INTEGER,
+  keterangan TEXT,
   CONSTRAINT patient_medication_setting_pkey PRIMARY KEY(pmsid)
 ) 
 WITH (oids = false);

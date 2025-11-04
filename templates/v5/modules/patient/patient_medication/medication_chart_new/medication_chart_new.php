@@ -82,6 +82,7 @@
 		b.obat_dihentikan_ket,
 		b.kegunaan,
 		b.konversi_satuan,
+		b.keterangan,
 		MAX(d.level_verif) as level_verif
 		FROM patient_medication_daily a
 		JOIN patient_medication_setting b ON a.pmsid = b.pmsid
@@ -105,6 +106,7 @@
 		b.obat_dihentikan,
 		b.obat_dihentikan_ket,
 		b.kegunaan,
+		b.keterangan,
 		b.konversi_satuan");
 		
 	    if(!$rs_daily->EOF){
@@ -142,6 +144,7 @@
 			$plotting['user_plotting'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['user_plotting'];
 			$plotting['konversi_satuan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['konversi_satuan'];
 			$plotting['level_verif'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['level_verif'];
+			$plotting['keterangan'][$rs_daily->fields['kode_trans_daily_d']][$tgl_plot][$rs_daily->fields['jam_plot']] = $rs_daily->fields['keterangan'];
 
 			$rs_daily->moveNext();
 		}
@@ -232,7 +235,7 @@
                ,tr.kode_trans_d
             FROM transaksi t INNER JOIN transaksi_d tr ON (t.kode_trans=tr.kode_trans)
 			Left join gl_transdetail x ON x.other_reff_code = t.no_resep AND x.vol > 0 AND x.kode_brg = tr.kode_brg 
-										AND x.gttid = 55 and x.reff_date is not null and kode_satuan is not null
+						AND x.gttid = 55 and x.reff_date is not null and x.kode_satuan is not null
 			INNER JOIN mst_barang mb ON mb.kode_brg = tr.kode_brg
 			LEFT JOIN patient_medication_changes pmc1 ON (tr.kode_trans_d = pmc1.kode_trans_d)
 			LEFT JOIN patient_medication_changes pmc2 ON (pmc1.kode_trans_d_head = pmc2.kode_trans_d AND pmc1.kode_trans_d_head IS NOT NULL)
@@ -446,6 +449,7 @@
 								$user_plotting = $plotting['user_plotting'][$rs->fields['kode_trans_d']][$v_tgl][$x];
 								$konversi_satuan = $plotting['konversi_satuan'][$rs->fields['kode_trans_d']][$v_tgl][$x];
 								$level_verif_obat = $plotting['level_verif'][$rs->fields['kode_trans_d']][$v_tgl][$x];
+								$keterangan = $plotting['keterangan'][$rs->fields['kode_trans_d']][$v_tgl][$x];
 								
 								if($tidak_diberikan == 't') // jika plotting daily ini tidak diberikan
 								{
@@ -551,6 +555,7 @@
 									$tooltip_detail .= '<b><i>'.$rs->fields['nama_barang'].' ['.$kegunaan.']</i>
 															<br>No. Resep Farmasi: </b>'.$list_no_resep.'
 															<br>QTY Farmasi: '.$qty_show;
+									$tooltip_detail .= '<br>Keterangan : ' . $keterangan;
 
 									$tooltip_detail .= '</td></tr></table>';
 
@@ -612,6 +617,7 @@
 									$tooltip_detail .= '<b><i>'.$rs->fields['nama_barang'].' ['.$kegunaan.']</i>
 														<br>No. Resep Farmasi: </b>'.$list_no_resep.'
 												<br>QTY Farmasi: '.$qty_show.'</p>';
+									$tooltip_detail .= 'Keterangan : ' . $keterangan;
 									$tooltip_detail .= '</td></tr></table>';
 
 									$tooltip_detail = str_replace('\\\'','@#', $tooltip_detail);
@@ -704,7 +710,7 @@
 				'sat'		=> $kode_satuan,
 				'diberi'	=> $act_diberi,
 				'detail'	=> $detail,
-				'is_ha'		=> ($rs->fields['is_high_alert'] == 'f') ? 'Tidak' : 'Ya',
+				'is_ha'		=> ($rs->fields['is_high_alert'] == 'f') ? 'Tidak' : "<b style='color:red;'><i>Ya</i></b>",
 				'pengaturan'	=> $pengaturan,
 				'waktu_minum_tambahan' => $waktu_minum_tambahan,
 			));
@@ -1237,7 +1243,7 @@
 					JOIN person d ON (c.pid = d.pid)
 					JOIN mst_barang e ON (a.kode_brg = e.kode_brg)
 					WHERE a.kode_trans_d = ".$id);
-                        }
+			}
 
 			if($rs->EOF){
 				die("<script type='text/javascript'>alert('Data Tidak Ditemukan');window.close();</script>");
@@ -1382,23 +1388,24 @@
 
 	function sub_setting_medication_chart_act($base)
 	{
-		//$base->db->debug = true;
+		// if($this->S['userdata']->pid == 1)$base->db->debug = true;
 		//$this->myprint_r($this->P);
 		$kode_trans_d 	= @intval($this->get_var('kode_trans_d','','int'));
 		$tgl_mulai 	= $this->get_var('tgl_mulai','','txt');
-                $jam_mulai	= $this->get_var('jam_mulai','','txt');
-                $menit_mulai	= $this->get_var('menit_mulai','','txt');
-                $signa		= $this->get_var('signa','','txt');
-                $rute		= $this->get_var('rute','','txt');
-                $kegunaan_obat	= $this->get_var('kegunaan_obat','','txt');
-                $aturan_interval = $this->get_var('aturan_interval','','txt');
-                $row_hari_pertama = $this->get_var('row_hari_pertama','','txt');
+		$jam_mulai	= $this->get_var('jam_mulai','','txt');
+		$menit_mulai	= $this->get_var('menit_mulai','','txt');
+		$signa		= $this->get_var('signa','','txt');
+		$rute		= $this->get_var('rute','','txt');
+		$kegunaan_obat	= $this->get_var('kegunaan_obat','','txt');
+		$aturan_interval = $this->get_var('aturan_interval','','txt');
+		$row_hari_pertama = $this->get_var('row_hari_pertama','','txt');
 		$obat_dihentikan = $this->get_var('obat_dihentikan','','txt');
 		$alasan_dihentikan = $this->get_var('alasan_dihentikan','','txt');
 		$pmsid_rutin	= $this->get_var('pmsid_rutin',0,'int');
 		$qty_plot_manual = @floatval($this->get_var('qty_plot_manual','0','txt'));
 		$satuan 	= $this->get_var('satuan','','txt');
-                $tipe_resep     = $this->get_var('tipe_resep','','txt');
+		$tipe_resep     = $this->get_var('tipe_resep','','txt');
+		$keterangan     = $this->get_var('keterangan','','txt');
 
 		if($kode_trans_d < 0){
                         $is_manual = 't';
@@ -1443,18 +1450,18 @@
 				die("<script type='text/javascript'>alert('Data Resep Elektronik Obat Tidak Ditemukan');window.history.go(-1);</script>");
 			}
 
-                        $konversi_dosis = $rs->fields['dosis'];
-                        $real_satuan = $rs->fields['kode_satuan'];
-                        $satuan_dosis_resep = $rs->fields['satuan_dosis_resep'];
+			$konversi_dosis = $rs->fields['dosis'];
+			$real_satuan = $rs->fields['kode_satuan'];
+			$satuan_dosis_resep = $rs->fields['satuan_dosis_resep'];
 
 		}else{
 			$rs = $base->dbQuery("SELECT a.kode_manual as kode_trans_d, a.regpid as noreg
-                                                ,DATE(b.reg_date) as tgl, a.jumlah as total_resep, a.signa
-                                        FROM patient_medication_item_manual a, regpatient b
-                                        WHERE a.regpid = b.regpid AND a.kode_manual = ".@intval($kode_trans_d));
-                        if($rs->EOF){
-                                die("<script type='text/javascript'>alert('Data Obat Dibawa Pasien Obat Tidak Ditemukan');window.history.go(-1);</script>");
-                        }
+									,DATE(b.reg_date) as tgl, a.jumlah as total_resep, a.signa
+								FROM patient_medication_item_manual a, regpatient b
+								WHERE a.regpid = b.regpid AND a.kode_manual = ".@intval($kode_trans_d));
+			if($rs->EOF){
+				die("<script type='text/javascript'>alert('Data Obat Dibawa Pasien Obat Tidak Ditemukan');window.history.go(-1);</script>");
+			}
 		}
 		// Cek ada settingan stop atau tidak
                 $rs_henti = $base->dbQuery("SELECT a.obat_dihentikan, a.obat_dihentikan_ket
@@ -1501,6 +1508,7 @@
 				$record['obat_dihentikan'] = ($obat_dihentikan) ? 't' : 'f' ;
 				$record['obat_dihentikan_ket'] = ($obat_dihentikan) ? $alasan_dihentikan : '';
 				$record['create_id'] = $record['modify_id'] = $this->S['userdata']->pid;
+				$record['keterangan'] = $keterangan;
 
 				$sql_ins = "SELECT * FROM patient_medication_setting WHERE 1=2";
 				$rs_ins = $base->dbquery($sql_ins);
@@ -1575,13 +1583,14 @@
 			$record['jam_mulai_real'] = $jam_mulai.":".$menit_mulai;
 			$record['signa'] = $signa;
 			$record['rute'] = $rute;
-	                $record['kegunaan'] = $kegunaan_obat;
-        	        $record['aturan_interval'] = $aturan_interval;
+			$record['kegunaan'] = $kegunaan_obat;
+			$record['aturan_interval'] = $aturan_interval;
 			$record['obat_dihentikan'] = ($obat_dihentikan) ? 't' : 'f' ;
-	                $record['obat_dihentikan_ket'] = ($obat_dihentikan) ? $alasan_dihentikan : '';
-        	        $record['create_id'] = $record['modify_id'] = $this->S['userdata']->pid;
+			$record['obat_dihentikan_ket'] = ($obat_dihentikan) ? $alasan_dihentikan : '';
+			$record['create_id'] = $record['modify_id'] = $this->S['userdata']->pid;
 			$record['satuan'] = $satuan;
 			$record['konversi_satuan'] = 1;
+			$record['keterangan'] = $keterangan;
 
 			$sql_ins = "SELECT * FROM patient_medication_setting WHERE 1=2";
 			$rs_ins = $base->dbquery($sql_ins);
