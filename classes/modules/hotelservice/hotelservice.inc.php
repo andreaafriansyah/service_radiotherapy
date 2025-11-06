@@ -3071,6 +3071,7 @@ class hotelservice extends modules
 				'IDCLASS'   		=> $rs->fields['hcid'],
 				'VKAP'  			=>$rs->fields['kapasitas'],
 				'PESAN'				=> $base->getLang($this->pesan),
+				'VSERVICE'			=> $rs->fields['service_code'],
 
 				'VIS_CRITICAL_CARE_T'	=> ($rs->fields['is_critical_care'] == 't') ? 'checked' : '',
 				'VIS_CRITICAL_CARE_F'	=> ($rs->fields['is_critical_care'] == 'f') ? 'checked' : '',
@@ -3111,6 +3112,7 @@ class hotelservice extends modules
 				'VVK_PRICE'   	=> $this->P['vk_price'],
 				'VDRJAGA_PRICE' => $this->P['drjaga_price'],
 				'IDCLASS'   	=> $rs->fields['hcid'],
+				'VSERVICE'			=> $this->P['service_code'],
 				'VKAP'  		=>$this->P['kap'],
 				'PESAN'			=> $base->getLang($this->pesan),
 			));			
@@ -3191,7 +3193,8 @@ class hotelservice extends modules
 			$data['coaid_cost_other']	= $this->P['coaid_cost_other'];	
 			$data['coaid_paket']	= $this->P['coaid_paket'];	
 			$data['is_critical_care']	= $this->P['is_critical_care'];	
-			$data['claid']	= $this->P['claid'];	
+			$data['claid']	= $this->P['claid'];
+			$data['service_code']	= $this->P['service_code'];	
 					
 			//update			
 			$sql = "select * from hotel_class where hcid='$hcid'";
@@ -3312,6 +3315,7 @@ class hotelservice extends modules
 			'VDRJAGA_PRICE_P'   	=> $this->get_var('drjaga_price_p',0),
 			'VHARGA_SERVICE_P'   	=> $this->get_var('harga_service_p',0),
 			'VKAP'					=>$this->get_var('kap',0),
+			'VSERVICE'				=> $this->get_var('service_code', ''),
 			'PESAN'					=> $base->getLang($this->pesan),
 			'CURCOA'				=>$base->getLang('Kode Transaksi Akomodasi'),
 			'JPCOA'					=>$base->getLang('Kode Transaksi Jasa Pelayanan'),
@@ -3394,6 +3398,7 @@ class hotelservice extends modules
 		$data['coaid_cost_other']       = $this->P['coaid_cost_other'];
 
 		$data['claid']	= $this->P['claid'];
+		$data['service_code']	= $this->P['service_code'];
 
 				
 		//insert			
