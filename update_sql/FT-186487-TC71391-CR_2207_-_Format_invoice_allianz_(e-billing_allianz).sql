@@ -36,7 +36,13 @@ ALTER TABLE laboratory_param
 ADD COLUMN service_code VARCHAR NULL;
 
 ALTER TABLE or_tindakan
-ADD COLUMN service_code VARCHAR NULL;
+ADD COLUMN service_code VARCHAR NULL,
+ADD COLUMN service_code_ass_dr VARCHAR NULL,
+ADD COLUMN service_code_anes VARCHAR NULL,
+ADD COLUMN service_code_ass_anes VARCHAR NULL,
+ADD COLUMN service_code_resu VARCHAR NULL,
+ADD COLUMN service_code_alat VARCHAR NULL,
+ADD COLUMN service_code_rr VARCHAR NULL;
 
 ALTER TABLE tarif_statis
 ADD COLUMN service_code VARCHAR NULL;

@@ -1043,6 +1043,12 @@ class operasi extends Modules
       $nm_tindakan_tagih=$rs->fields['billname'];
       $is_gross_net=$rs->fields['is_gross_net']; //NEW REY GROSS OK
       $service_code = $rs->fields['service_code'];
+      $service_code_ass_dr = $rs->fields['service_code_ass_dr'];
+      $service_code_anes = $rs->fields['service_code_anes'];
+      $service_code_ass_anes = $rs->fields['service_code_ass_anes'];
+      $service_code_resu = $rs->fields['service_code_resu'];
+      $service_code_alat = $rs->fields['service_code_alat'];
+      $service_code_rr = $rs->fields['service_code_rr'];
       
       $nm_dr_1 = $rs->fields['nama_dokter_1'];
       $nm_dr_2 = $rs->fields['nama_dokter_2'];
@@ -1081,6 +1087,12 @@ class operasi extends Modules
       'VNM_DR4_TAGIH' => $nm_dr_4,
       'VNM_DR5_TAGIH' => $nm_dr_5,
       'VSERVICECODE'  => $service_code,
+      'VSERVICECODE_ASSDR'  => $service_code_ass_dr,
+      'VSERVICECODE_ANES'  => $service_code_anes,
+      'VSERVICECODE_ASSANES'  => $service_code_ass_anes,
+      'VSERVICECODE_RESU'  => $service_code_resu,
+      'VSERVICECODE_ALAT'  => $service_code_alat,
+      'VSERVICECODE_RR'  => $service_code_rr,
       'ERRORMSG'=> $this->page_msg,
       'SUBMIT'=>$base->getLang('Submit'),
       'CANCEL'=>$base->getLang('Batal'),
@@ -1344,6 +1356,12 @@ class operasi extends Modules
     $nm_tindakan=$this->get_var('nm_tindakan');
     $nm_tindakan_tagih=$this->get_var('nm_tindakan_tagih');
     $service_code = $this->get_var('service_code');
+    $service_code_ass_dr = $this->get_var('service_code_ass_dr');
+    $service_code_anes = $this->get_var('service_code_anes');
+    $service_code_ass_anes = $this->get_var('service_code_ass_anes');
+    $service_code_resu = $this->get_var('service_code_resu');
+    $service_code_alat = $this->get_var('service_code_alat');
+    $service_code_rr = $this->get_var('service_code_rr');
     $modify_id=$_SESSION['userdata']->pid;
     $create_id=$_SESSION['userdata']->pid;
     $act=$this->get_var('act');
@@ -1409,7 +1427,13 @@ class operasi extends Modules
             $record_tdk['nama_dokter_3'] = $this->get_var('nm_dr3_tagih');
             $record_tdk['nama_dokter_4'] = $this->get_var('nm_dr4_tagih');
             $record_tdk['nama_dokter_5'] = $this->get_var('nm_dr5_tagih');
-            $record_tdk['service_code']  = $service_code;
+      $record_tdk['service_code']  = $service_code;
+      $record_tdk['service_code_ass_dr'] = $service_code_ass_dr;
+      $record_tdk['service_code_anes'] = $service_code_anes;
+      $record_tdk['service_code_ass_anes'] = $service_code_ass_anes;
+      $record_tdk['service_code_resu'] = $service_code_resu;
+      $record_tdk['service_code_alat'] = $service_code_alat;
+      $record_tdk['service_code_rr'] = $service_code_rr;
       
       //entry or_tindakan
       $sql = "select * from or_tindakan where otdkid = '$otdkid' ";
@@ -1447,6 +1471,13 @@ class operasi extends Modules
             $record_tdk['nama_dokter_4'] = $this->get_var('nm_dr4_tagih');
             $record_tdk['nama_dokter_5'] = $this->get_var('nm_dr5_tagih');
       $record_tdk['service_code']  = $service_code;
+      $record_tdk['service_code_ass_dr'] = $service_code_ass_dr;
+      $record_tdk['service_code_anes'] = $service_code_anes;
+      $record_tdk['service_code_ass_anes'] = $service_code_ass_anes;
+      $record_tdk['service_code_resu'] = $service_code_resu;
+      $record_tdk['service_code_alat'] = $service_code_alat;
+      $record_tdk['service_code_rr'] = $service_code_rr;
+
 
       //entry or_tindakan
       $sql = "select * from or_tindakan where otdkid = -1 ";

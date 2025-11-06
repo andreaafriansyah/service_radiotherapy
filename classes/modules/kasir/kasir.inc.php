@@ -27109,7 +27109,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 
 	function sub_bridging_allianz($base)
 	{
-		//if($this->S['userdata']->pid == 1) $base->db->debug = true;
+		// if($this->S['userdata']->pid == 1) $base->db->debug = true;
 		$is_excel = $this->get_var('is_excel');
 		$is_print = $this->get_var('is_print');
 		if ($is_excel == 'yes') {
@@ -27234,13 +27234,19 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 		$sql    = "select
 							(case when (bpr.bphid in (4) or bpr.bphid in (4)) then lp.service_code
 							when bpr.bphid in (5) then rs.service_code
-							when bpr.bphid in (16,30,29,40) then mb.kel_brg
+							when bpr.bphid in (16,30,29,40) then 'OBAT ALKES'
 							when (bpr.bphid in (3) or bpr.bphid in (3)) then ptl.tdkcode
 							when bpr.bphid = 24 AND bill_id = 0 then 'ADM--0009'
 							when bpr.bphid = 24 AND bill_id = -1 then 'ADM--0013'
 							when bpr.bphid = 8 then tft.service_code
 							when bpr.bphid = 2 then 'ALT '||bpr.base_id -- FT-144265-TC51421
-							when bpr.bphid = 10 then ot.service_code
+							when bpr.bphid = 10 AND bpr.title LIKE '%kepala%' then ot.service_code
+							when bpr.bphid = 10 AND bpr.title LIKE '%resusitator%' then ot.service_code_resu
+							when bpr.bphid = 10 AND bpr.title LIKE '%Dokter Asisten%' then ot.service_code_ass_dr
+							when bpr.bphid = 9 then ot.service_code_rr
+							when bpr.bphid = 11 AND bpr.title LIKE '%anasthesy%' then ot.service_code_anes
+							when bpr.bphid = 11 AND bpr.title LIKE '%Ass. anasthesi%' then ot.service_code_anes
+							when bpr.bphid IN (12, 13) then ot.service_code_alat
 							when bpr.bphid = 1 AND bpr.description LIKE '%Administrasi%' then ts.service_code
 							when bpr.bphid = 7 then hc.service_code
 							else bpr.base_id::varchar end ) as servicecode
@@ -27260,7 +27266,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							when bpr.bphid =9999 then 'KEMOTERAPI'  --perlu konfirmasi terkait kemoterapi
 							when r.current_dept_nr = 26 then 'ODC'
 							when r.current_dept_nr = 23 or bpr.bphid = 48 then 'PHISIOTHERAPY'
-							when r.current_dept_nr = 16 or bpr.bphid = 5 then 'RADIOTHERAPY'
+							when r.current_dept_nr = 16 or bpr.bphid = 5 then 'RADIOLOGI'
 							end as haemo
 							, case when bpr.bphid = 42 then bpr.description
 							{$jns_detail_case_hemo_desc}
@@ -27295,23 +27301,25 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							, (CASE WHEN cla.class_name != '' THEN cla.class_name ELSE '-' END) as class_allianz
 							, CASE 
 								WHEN bpr.bphid = 10 THEN
-								COALESCE(
+									COALESCE(
 									CASE 
-									WHEN lower(bpr.description) LIKE '%cito%' THEN 'CITO;' 
-									ELSE ''
+										WHEN oor.use_type = 2 THEN 'CITO;' 
+										ELSE ''
 									END, ''
-								) || 
-								'TINDAKAN KE ' || op.tindakan_ke ||
-								CASE 
-									WHEN op.base_id_prev IS DISTINCT FROM bpr.base_id THEN ';SAYATAN BERBEDA' 
-									ELSE ';SAYATAN SAMA' 
-								END ||
-								CASE 
-									WHEN op.doctor_id_prev IS DISTINCT FROM bpr.doctor_id THEN ';OPERATOR BERBEDA' 
-									ELSE ';OPERATOR SAMA' 
-								END
+									) || 
+									'TINDAKAN KE ' || op.tindakan_ke ||
+									CASE 
+									WHEN op.tindakan_ke > 1 AND op.base_id_prev IS DISTINCT FROM bpr.base_id THEN ';SAYATAN BERBEDA' 
+									WHEN op.tindakan_ke > 1 THEN ';SAYATAN SAMA' 
+									ELSE ''
+									END ||
+									CASE 
+									WHEN op.tindakan_ke > 1 AND op.doctor_id_prev IS DISTINCT FROM bpr.doctor_id THEN ';OPERATOR BERBEDA' 
+									WHEN op.tindakan_ke > 1 THEN ';OPERATOR SAMA' 
+									ELSE ''
+									END
 								ELSE ''
-							END as helper
+								END as helper
 						from
 							bill_patient_row bpr
 							inner join regpatient r on r.regpid = bpr.regpid
@@ -27327,7 +27335,9 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							left join poly_tdk_list ptl on ptl.ptiid = bpr.base_id and (bpr.bphid in (3) or bpr.bphid in (3))
 							left join person pp on pp.pid = bpr.base_id and bpr.bphid = 8
 							left join class_allianz cla ON va.claid = cla.claid
-							left join or_tindakan ot ON bpr.base_id = ot.otdkid 
+							left join or_tindakan ot ON bpr.base_id = ot.otdkid
+							left join or_order_dokter ood ON bpr.bill_id = ood.oodid
+							LEFT JOIN or_order oor ON oor.ooid = ood.ooid 
 							left join tarif_statis ts ON bpr.base_id = ts.tsid
 							left join tariff_type tft ON pd.ttid = tft.ttid
 							left join hotel_class hc ON bpr.base_id = hc.hcid
