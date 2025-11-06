@@ -38513,10 +38513,10 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
         # e : laporan batal keluar pasien - isal [11 agustus 2022 11:36]
 
 
-	    function sub_log_satu_sehat($base)/*{{{*/
+	function sub_log_satu_sehat($base)/*{{{*/
     {
-      
-			$dp = new dateparse;
+
+      $dp = new dateparse;
 
         $excel        = $this->get_var('is_excel');
         $mydate1      = $this->get_var('mydate1',date('d-m-Y'));
@@ -38527,6 +38527,8 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
         $no_reg       = $this->get_var('no_reg');
         $doc_id       = $this->get_var('doc_id');
         $statuc_code  = $this->get_var('status_code');
+        $mod          = $this->get_var('mod');
+        $nik          = $this->get_var('nik');
         $tpl = $base->_get_tpl("report_log_satu_sehat.html");
 
         $tpl->defineDynamicBlock(array('row','search','js'));
@@ -38555,7 +38557,6 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
           $newtpl->assign('ONE'  , '<html><head><style>'.$css.'</style></head><body>');
           $newtpl->parseConcat();
           $this->no_format_money = true;
-
         }
 
         $addsql = '';
@@ -38584,6 +38585,9 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
             $addsql .=" AND a.status_code <> '200'";
         }
 
+        if($nik!=''){
+          $addsql .=" AND c.nat_id_nr = '".$nik."'";
+        }
         $sql = "select c.pid
                      , c.name_real as nama_pasien
                      , c.nat_id_nr as nik_pasien
@@ -38594,16 +38598,16 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
                      , a.status_code
                      , a.resp_error
                      , a.created_at
-										 , STRING_AGG(DISTINCT g.kode||' - '||g.nama,',') as icd
+                     , STRING_AGG(DISTINCT g.kode||' - '||g.nama,',') as icd
                   from logsatusehat a join regpatient b on (a.regpid::integer = b.regpid)
                   join person c on (b.pid = c.pid)
                   join department d on (b.current_dept_nr = d.did)
                   join person e on (b.doctor_id = e.pid)
-									join patient_icd f ON (b.regpid = f.regpid AND f.is_utama IS TRUE)
+                  join patient_icd f ON (b.regpid = f.regpid AND f.is_utama IS TRUE)
                   join icd10 g ON (f.icdid = g.icdid)
                   where date(a.created_at) between date('".$mydate1."') and date('".$mydate2."')
                   ".$addsql."
-									GROUP BY c.pid, c.name_real, c.nat_id_nr, b.no_reg, d.name_formal, e.name_real , e.nat_id_nr
+                  GROUP BY c.pid, c.name_real, c.nat_id_nr, b.no_reg, d.name_formal, e.name_real , e.nat_id_nr
                   , a.status_code, a.resp_error, a.created_at
                   order by a.created_at desc";
          $rs = $base->dbquery($sql);
@@ -38623,11 +38627,11 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
                 'nik_pasien'      => $rs->fields['nik_pasien'],
                 'no_reg'          => $rs->fields['no_reg'],
                 'poli'            => $rs->fields['poli'],
-								'icd'             => $rs->fields['icd'],
+                'icd'             => $rs->fields['icd'],
                 'nama_dokter'     => $rs->fields['nama_dokter'],
                 'nik_dokter'      => $rs->fields['nik_dokter'],
-                'status_code'     => ($rs->fields['status_code']=='200')?'Sukses':'Gagal ('.$rs->fields['status_code'].')',
-                'resp_error'      => $rs->fields['resp_error'],
+		'status_code'     => ($rs->fields['status_code']=='200')?'Sukses':'Gagal ('.$rs->fields['status_code'].')',
+		                'resp_error'      => $rs->fields['resp_error'],
                 'created_at'      => $dp->dbtstamp2string($rs->fields['created_at']),
             ));
             $tpl->parseConcatDynamic('row');
@@ -38656,7 +38660,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
          $tpl->assign(array(
               'TITLE'       => $base->getLang('Laporan Log Satu Sehat'),
-              'ACTION'      => '?mod=report_noheader&cmd=log_satu_sehat&'.MYSID,
+              'ACTION'      => '?mod='.$mod.'&cmd=log_satu_sehat&'.MYSID,
               'mod_excel'   => '?mod=report_noheader&cmd=log_satu_sehat&'.MYSID,
               'CMBDEPT'     => $cmbdept,
               'CMBDOKTER'   => $cbDok,
@@ -38667,10 +38671,13 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
               'NAMA_PASIEN' => $nama_pasien,
               'total_sukses'=> $total_sukses,
               'total_gagal' => $total_gagal,
+              'mod'         => $mod,
+              'NIK'         => $nik,
+              'disp_rm'     => $mod=='rekam_medis_log' ? 'none' : '',
          ));
 
          $this->tpl =& $tpl;
-    }
+	}
 
 	function sub_form_builder_form_usage($base) /*{{{*/
 	{
