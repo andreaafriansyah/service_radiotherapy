@@ -19658,13 +19658,18 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
               CASE WHEN a.bill_type='d' THEN 'Discount'
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
-              END AS disc_type, bb.type_name, COALESCE(NULLIF(SPLIT_PART(ah.description, '|', 2), ''),ah.description) AS disc_notes, a.bill_type, f.name_real as create_name
+              END AS disc_type, bb.type_name, d.disc_notes, COALESCE(NULLIF(SPLIT_PART(ah.description, '|', 2), ''),NULLIF(SPLIT_PART(ahd.description, '|', 2), '')) AS disc_notes_d, a.bill_type, f.name_real as create_name
             FROM bill_patient_row a
-		LEFT JOIN (
+			LEFT JOIN (
                           SELECT DISTINCT ON (base_id) base_id, description
                           FROM auth_history
                           ORDER BY base_id, create_time DESC
                         ) ah ON a.bprid = ah.base_id
+			LEFT JOIN (
+                          SELECT DISTINCT ON (base_id) base_id, description
+                          FROM auth_history
+                          ORDER BY base_id, create_time DESC
+                        ) ahd ON a.regpid = ahd.base_id
 		LEFT JOIN person e ON a.doctor_id=e.pid
 		LEFT JOIN person f ON a.create_id = f.pid 
 		, regpatient b
@@ -19716,7 +19721,8 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         'VBILL_DATE'  => $d->dbtstamp2string($rs->fields['bill_date']),
         'VTYPE_NAME'=> $rs->fields['type_name'],
      	'VPENJ'	    => $rs->fields['penjamin_utama'],
-	'VPENJ_X'   => $rs->fields['penjamin_tambahan']
+	'VPENJ_X'   => $rs->fields['penjamin_tambahan'],
+	'VKET_DISC_D'     => $rs->fields['disc_notes_d'],
        ));
       $tpl->parseConcatDynamic('row');
       $rs->moveNext();
