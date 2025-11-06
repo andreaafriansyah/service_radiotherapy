@@ -37646,7 +37646,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 		function sub_laporan_morning_report($base) /*{{{*/
 		{
-			//if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+		//	if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 			$is_excel = $this->get_var('mode') == 'is_excel';
 			$is_print = $this->get_var('mode') == 'is_print';
 			if ($is_excel)
@@ -37817,7 +37817,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				'KELAS 3' => 11,
 				'KELAS III' => 11,
 			);
-			$vip = 'AND hcid < 6';
+			$vip = 'AND hcid IN (4,5,6,7) ';
 			$sql_hcid = "SELECT array_to_string(array_agg(hcid), ',') AS data FROM hotel_class WHERE 1=1 ";
 			$hcid_vip = explode(',', $base->dbGetOne($sql_hcid . $vip));
 			$hcid_kelas_1 = array(9);
@@ -37926,9 +37926,9 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 					'VCHARGER_CLASS'=> $rs->fields['kelas_diminta'],
 					'VCOVER_CLASS' 	=> $rs->fields['nama_kelas_jaminan'],
 					'VTOTAL_BILLING'=> $this->format_money($base, $rs->fields['total_billing'], false, 0),
-					'VSISA_PLAFON' 	=> ($sisa_plafon) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
-					'VCODING'       => ($kode_grouping) ? $kode_grouping : '-',
-					'VPLAFON' => ($inacbg) ? $this->format_money($base, $inacbg, false, 0) : '-',
+					'VSISA_PLAFON' 	=> ($sisa_plafon && $rs->fields['ifirm_id'] == 1000) ? $this->format_money($base, $sisa_plafon, false, 0) : '-',
+					'VCODING'       => ($kode_grouping && $rs->fields['ifirm_id'] == 1000) ? $kode_grouping : '-',
+					'VPLAFON' => ($inacbg && $rs->fields['ifirm_id'] == 1000) ? $this->format_money($base, $inacbg, false, 0) : '-',
 				));
 
 				$tpl->parseConcatDynamic('row');
@@ -38792,7 +38792,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 	function sub_lap_utilitas_ventilator($base)
   {
-   // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $kelas = $this->get_var('kelas');
     $kamar = $this->get_var('kamar');
 	$is_excel = $this->get_var('is_excel');
@@ -38988,7 +38988,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 		if ($is_excel == 't') 
 		{
 			header('content-type: application/vnd.ms-excel');
-			header('Content-Disposition: attachment; filename=report_list_utilitas_ventilator_'.$row.'.xls');
+			header('Content-Disposition: attachment; filename=report_list_utilitas_poliklinik_'.$row.'.xls');
 			$tpl=$base->_get_tpl('report_list_utilitas_klinik_excel.html');
 			
 			$filename 	= $base->kcfg['basedir']."/images/style.css";
