@@ -1,101 +1,237 @@
+<style>
+  .checkbox-group {
+      display: flex;
+      /* align-items: center; */
+      gap: 10px;
+      margin-top: 7px;
+  }
+
+  .checkbox-group input[type="checkbox"]{
+    width: 10px; 
+    height: 10px;
+    cursor: pointer; 
+  }
+
+  .checkbox-group label {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .tooltip-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tooltip-container input[type="checkbox"] {
+    width: 15px;  
+    height: 15px; 
+    cursor: pointer; 
+  }
+
+  .tooltip-container label {
+    font-size: 13px; 
+    cursor: pointer; 
+    position: relative;
+    margin-top: 5px;
+  }
+
+  /* Tooltip Styling */
+  .tooltip::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 150%; 
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(0, 0, 0, 0.8);
+      color: rgb(7, 7, 7);
+      padding: 6px 10px;
+      border-radius: 5px;
+      white-space: nowrap;
+      font-size: 14px;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .tooltip:hover::after {
+      visibility: visible;
+      opacity: 1;
+  }
+
+  .tooltip-container input[type="checkbox"]:checked + label::after {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  #legend1 {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 100000;
+  }
+
+  .alert-warning {
+    border-color: #dfb56c;
+    color: #826430;
+    background-color: #efe1b3;
+  }
+
+  .alert {
+    margin-bottom: 20px;
+    margin-top: 0;
+    color: #675100;
+    border-width: 0;
+    border-left-width: 5px;
+    padding: 10px;
+    border-radius: 0;
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+  }
+
+  form fieldset.fth-custom {
+    width: 50%;
+  }
+
+</style>
 <!-- s: report_log_satu_sehat.html -->
 <script language="javascript">
   <!-- BEGIN DYNAMIC BLOCK: js -->
-  function do_submit(frm) {
-    link = '&mydate1=' + $("input[name=mydate1]").val();
-    link += '&mydate2=' + $("input[name=mydate2]").val();
-    link += '&did=' + $("[name=did] option:selected").val();
-    link += '&doc_id=' + $("[name=doc_id] option:selected").val();
-    link += '&rm=' + $("input[name=rm]").val();
-    link += '&status_code=' + $("[name=status_code] option:selected").val();
-    link += '&nama_pasien=' + $("input[name=nama_pasien]").val();
-    link += '&nik=' + $("input[name=nik]").val();
-    link += '&tampil=1&{SID}';
+  function do_submit(frm)
+  {
+    let icd9 = 0
+    let icd10 = 0
 
-    if ($("#xls").val() == 't') {
-      //alert('{mod_excel}&is_excel=t'+link);
-      window.location.replace('{mod_excel}&is_excel=t' + link);
-    } else {
-      window.location.replace('{ACTION}' + link);
+    if($('#icd9').prop("checked")){
+      icd9 = parseInt($('#icd9').val())
+    }
+
+    if($('#icd10').prop("checked")){
+      icd10 =  parseInt($('#icd10').val()) 
+    }
+
+    link  = '&mydate1='+$("input[name=mydate1]").val();
+    link += '&mydate2='+$("input[name=mydate2]").val();
+    link += '&did='+$("[name=did] option:selected").val();
+    link += '&doc_id='+$("[name=doc_id] option:selected").val();
+    link += '&rm='+$("input[name=rm]").val();
+    link += '&status_code='+$("[name=status_code] option:selected").val();
+    link += '&nama_pasien='+$("input[name=nama_pasien]").val();
+    link += '&nik='+$("input[name=nik]").val();
+    link += '&icd9='+ icd9
+    link += '&icd10='+ icd10
+    link += '&tampil=1&{SID}';
+   
+    if($("#xls").val()=='t'){
+        //alert('{mod_excel}&is_excel=t'+link);
+        window.location.replace('{mod_excel}&is_excel=t'+link);
+    }else{
+        window.location.replace('{ACTION}'+link);
     }
 
     $("#xls").val('');
   }
-< !--END DYNAMIC BLOCK: js-- >
+
+  function show_tooltip(type){
+    $("#legend1").slideToggle();
+    if(type == 1){
+      $("#notif").text("39.95, 54.98, 55.6, 55.61, 55.69")
+    } else if(type == 2){
+      $("#notif").text("N18.0 s/d N18.5")
+    } else {
+      $("#notif").text("Tidak diketahui")
+    }
+  }
+
+
+  <!-- END DYNAMIC BLOCK: js -->
 </script>
 <div class="general-container">
   <!-- BEGIN DYNAMIC BLOCK: search -->
   <form action="?mod={mod}&cmd=log_satu_sehat" method="post" name="frm" class="forms">
-    <form action="?mod=report_noheader&cmd=log_satu_sehat" method="post" name="frm" class="forms">
-      <header>{TITLE}</header>
-      <div class="padding-10 form-bg">
-        <fieldset class="fth">
-          <div>
-            <label>{{Periode}}</label>
-            <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}"
-              maxlength="10" size="10" />
-            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
-            <span class="float" style="margin: 5px;">S/D</span>
-            <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}"
-              maxlength="10" size="10" />
-            <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+  <form action="?mod=report_noheader&cmd=log_satu_sehat" method="post" name="frm" class="forms">
+    <header>{TITLE}</header>
+    <div class="padding-10 form-bg">
+      <fieldset class="fth">
+        <div>
+          <label>{{Periode}}</label>
+          <input class="float" style="width: 30%;" type="text" id="mydate1" name="mydate1" value="{MYDATE1}" maxlength="10" size="10" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate1', 'dd-mm-y')"></span>
+          <span class="float" style="margin: 5px;">S/D</span>
+          <input class="float" style="width: 30%;" type="text" id="mydate2" name="mydate2" value="{MYDATE2}" maxlength="10" size="10" />
+          <span class="float fas fa-calendar-alt append" onclick="return showCalendar('mydate2', 'dd-mm-y')"></span>
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>Poli</label>
+          {CMBDEPT}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Dokter}}</label>
+          {CMBDOKTER}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{No RM}}</label>
+          <input class="float" type="text" id="rm" name="rm" value="{NO_RM}"/>
+        </div>
+      </fieldset>
+      <fieldset class="fth">
+        <div>
+          <label>{{Nama Pasien}}</label>
+          <input class="float" type="text" id="nama_pasien" name="nama_pasien" value="{NAMA_PASIEN}"/>
+        </div>
+      </fieldset>
+      <div class="clear-fix"></div>
+      <fieldset class="sxt">
+        <div>
+          <label>{{Status}}</label>
+          {CMBSTATUS}
+        </div>
+      </fieldset>
+      <fieldset class="sxt">
+        <div>
+          <label>{{NIK}}</label>
+          <input class="float" type="text" id="nik" name="nik" value="{NIK}"/>
+        </div>
+      </fieldset>
+      <fieldset class="fth-custom">
+        <div>
+          <label style="margin-left:12px;">CEK ICD DIALISIS (HEMODIALISA)</label>
+          <div class="checkbox-group">
+              <div class="tooltip-container">
+                {CHECKBOXICD9}
+                <label for="icd9" class="tooltip">ICD-9-CM</label> <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(1);"></a>
+              </div>
+              <div class="tooltip-container">
+                {CHECKBOXICD10}
+                <label for="icd10" class="tooltip" data-tooltip="N18.0 s/d N18.5">ICD-10</label> <a style="font-size: 8pt;" class="fas fa-question-circle" onclick="show_tooltip(2);"></a>
+              </div>
           </div>
-        </fieldset>
-        <fieldset class="sxt">
-          <div>
-            <label>Poli</label>
-            {CMBDEPT}
-          </div>
-        </fieldset>
-        <fieldset class="sxt">
-          <div>
-            <label>{{Dokter}}</label>
-            {CMBDOKTER}
-          </div>
-        </fieldset>
-        <fieldset class="sxt">
-          <div>
-            <label>{{No RM}}</label>
-            <input class="float" type="text" id="rm" name="rm" value="{NO_RM}" />
-          </div>
-        </fieldset>
-        <fieldset class="fth">
-          <div>
-            <label>{{Nama Pasien}}</label>
-            <input class="float" type="text" id="nama_pasien" name="nama_pasien" value="{NAMA_PASIEN}" />
-          </div>
-        </fieldset>
-        <div class="clear-fix"></div>
-        <fieldset class="sxt">
-          <div>
-            <label>{{Status}}</label>
-            {CMBSTATUS}
-          </div>
-        </fieldset>
-        <fieldset class="sxt">
-          <div>
-            <label>{{NIK}}</label>
-            <input class="float" type="text" id="nik" name="nik" value="{NIK}" />
-          </div>
-        </fieldset>
-      </div>
-      <footer>
+        </div>
+      </fieldset>
+    </div>
+    <footer>
         <input type="hidden" name="xls" id="xls" />
-        <input name="login_button" class="btn btn-primary" type="button" value=" {{Submit}} "
-          onclick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';do_submit(this);" />
-        &nbsp;
-        <input type="button" class="btn btn-default" value=" {{Save to excel}} "
-          onclick="javascript:$('#xls').val('t');do_submit(this);" /> &nbsp;
-        <input type="button" class="btn btn-default" value=" {{Close}} " onclick="javascript:window.close();"
-          style="display: {disp_rm}" /> &nbsp;
-      </footer>
+        <input name="login_button" class="btn btn-primary" type="button" value=" {{Submit}} "onclick="document.frm.login_button.disabled=true;document.frm.login_button.bgcolor='#ABB4CC';document.frm.login_button.value='PLEASE WAIT ....';do_submit(this);" /> &nbsp;
+        <input type="button" class="btn btn-default" value=" {{Save to excel}} "onclick="javascript:$('#xls').val('t');do_submit(this);" /> &nbsp;
+        <input type="button" class="btn btn-default" value=" {{Close}} "onclick="javascript:window.close();" style="display: {disp_rm}" /> &nbsp;
+    </footer>
 
-    </form>
-    <!-- END DYNAMIC BLOCK: search -->
-    <table width="100%" class="typ1 strp">
+  </form>
+  <!-- END DYNAMIC BLOCK: search -->
+  <table width="100%" class="typ1 strp">
       <thead>
         <tr>
-          <th>No</th>
+          <th width="1">No</th>
           <th>No. Rekam Medis</th>
           <th>Nama Pasien</th>
           <th>NIK Pasien</th>
@@ -107,23 +243,29 @@
           <th>Tanggal</th>
           <th>Status</th>
           <th>Response (Jika Status Gagal)</th>
+          <th>Resource Terkirim (Jika Status Sukses)</th>
         </tr>
       </thead>
       <tbody>
         <!-- BEGIN DYNAMIC BLOCK: row -->
         <tr>
-          <td aling="center">{no}</td>
-          <td>{rm}</td>
-          <td>{nama_pasien}</td>
-          <td>{nik_pasien}</td>
-          <td>{no_reg}</td>
-          <td>{poli}</td>
-          <td>{icd}</td>
-          <td>{nama_dokter}</td>
-          <td>{nik_dokter}</td>
-          <td>{created_at}</td>
-          <td>{status_code}</td>
+          <td style="text-align: center; vertical-align: middle">{no}</td>
+          <td style="vertical-align: middle;">{rm}</td>
+          <td style="vertical-align: middle;">{nama_pasien}</td>
+          <td style="vertical-align: middle;">{nik_pasien}</td>
+          <td style="vertical-align: middle;">{no_reg}</td>
+          <td style="vertical-align: middle;">{poli}</td>
+          <td style="vertical-align: middle;">{icd}</td>
+          <td style="vertical-align: middle;">{nama_dokter}</td>
+          <td style="vertical-align: middle;">{nik_dokter}</td>
+          <td style="vertical-align: middle;">{created_at}</td>
+          <td style="vertical-align: middle;">{status_code}</td>
           <td>{resp_error}</td>
+          <td>
+            <ul>
+              {detail_response}
+            </ul>
+          </td>
         </tr>
         <!-- END DYNAMIC BLOCK: row -->
       </tbody>
@@ -137,6 +279,25 @@
           <td colspan="10">{total_gagal}</td>
         </tr>
       </tfoot>
-    </table>
+  </table>
+</div>
+
+<div id="legend1" style="display: none;">
+  <div class="legend-container">
+      <table width="100%" class="typ2">
+          <tbody>
+              <tr>
+                  <td>
+                      <div class="alert alert-warning" style="text-align: justify;">
+                        <strong><i class="fa fa-info-circle"></i> Penjelasan : </strong>
+                        <br>
+                        <br>
+                        <p id="notif"></p>
+                      </div>
+                  </td>
+              </tr>
+          </tbody>
+      </table>
+  </div>
 </div>
 <!-- e: report_log_satu_sehat.html -->
