@@ -1940,7 +1940,6 @@ class view_bill extends kasir
     function sub_view_bill_data($base)/*{{{*/
     {
 //       	 if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-
         $tpl = $base->_get_tpl('view_bill_xml.html');
         $tpl->defineDynamicBlock(array('row','head'));
 		
@@ -1978,6 +1977,9 @@ class view_bill extends kasir
         $dijamin_p_get = explode(",",$this->get_var('jamin_persen'));
         $wajib_p_get = explode(",",$this->get_var('wajib_persen'));
         //--
+
+		// Simpan history bphid mana yang menggunakan diskon
+		//$this->saveAuthHistoryByRegpid($base, $regpid, $bphid);
         
 		$disc_ket = array();
 		$disc_ket['f'] = " [Disc. Dr]";
@@ -2426,7 +2428,7 @@ class view_bill extends kasir
     							
                             $dijamin = $sisa_disc;
                         }
-                    }    
+                    }  
                 }
                 else
                 {
@@ -6575,6 +6577,32 @@ class view_bill extends kasir
 
 			$this->tpl = $tpl;
 		} /*}}}*/
+
+		function sub_save_auth_history($base)
+		{
+		$regpid = $this->get_var('regpid');     		
+        $bphid = $this->get_var('bphid');
+        $from_set_disc = $this->get_var('from_set_disc',0);
+
+			if (empty($regpid) || empty($bphid)) return false;
+
+			$regpid = (int)$regpid;
+			$bphid  = addslashes($bphid);
+
+			$cek_ada = $base->dbGetOne("SELECT COUNT(*) FROM auth_history WHERE base_id = $regpid");
+
+			if ($cek_ada > 0) {
+				$sql_update = "
+					UPDATE auth_history 
+					SET bphid = '$bphid'
+					WHERE base_id = $regpid
+				";
+				$base->dbquery($sql_update);
+			}
+
+			return true;
+		}
+
 
 
 }

@@ -379,7 +379,7 @@ function doOnEditCell(stage,rId,cInd,nValue,oValue,skip=false)
                    dari normal ke diskon maupun sebaliknya
                 */
                 /* --------------------------------------- ------------------------------------------ */
-                    if (!skip && cInd == idxDiscType && oValue != nValue) {
+                    if (!skip && (cInd == idxDiscType || cInd == idxDiscPersen || cInd == idxDisc)) {
                         var id_khusus = stage+'_'+rId+'_'+cInd+'_'+nValue+'_'+oValue;
                         mygrid.cellById(rId, cInd).setValue(oValue);
                         NewWindow("?mod=authentifikasi&mode=admin&autgid=18&id="+id_khusus+"&base_id="+rId+"&description=set_diskon|&{sid}", "set_diskon", 600, 500, "no");
