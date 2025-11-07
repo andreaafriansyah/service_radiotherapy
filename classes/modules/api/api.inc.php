@@ -679,8 +679,9 @@ class api extends Modules
 			while (!$rs->EOF) {
 				$romid = $rs->fields['romid'];
 				$path = $base->kcfg['basedir'].'hasil_penunjang/';
+				//$path_baru = $base->kcfg['basedir'].'hasil_penunjang/lab';
 				$filename = $path . "LAB_" . $no_reg . "_" . $romid . ".pdf";
-
+				//$filename_baru = $path . $romid . ".pdf";
 				$file_list[] = $filename;
 
 				
