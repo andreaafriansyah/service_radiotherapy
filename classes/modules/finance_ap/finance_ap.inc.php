@@ -631,11 +631,18 @@ class finance_ap extends modules
   function sub_list_ap_consignee($base) /*{{{*/
     {
 		#$base->db->debug = true;
-		
         $tpl = $base->_get_tpl('finance_ap_consignee_list.html');
+            	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($this->get_var('xls')!='yes') ? $header_print : '',
+        'header_excel' => ($this->get_var('xls')=='yes') ? '<h1>' . $header_excel . '</h1>' : '',
+
+      ));
 
         if ($this->get_var('xls') == 'yes')
         {
+          
             $tpl->defineDynamicBlock(array('row', 'hidexls'));
             $tpl->assign('hidexls', '');
             header('content-type: application/vnd.ms-excel');
@@ -15397,12 +15404,14 @@ function sub_aging_ap_old($base)/*{{{*/
   function sub_print_reg_invoice ($base)/*{{{*/
   {
     $detail = $this->get_var('detail','no');
-		if($this->S['userdata']->pid == 1)$base->db->debug=true;
+		//if($this->S['userdata']->pid == 1)$base->db->debug=true;
     if ( $detail == 'yes' ) {
       return $this->sub_print_reg_invoice_detail($base);
     }
 
   $is_all = $this->get_var('is_all');
+
+
 
   if($is_all == 't')
     $tpl = $base->_get_tpl('print_bpi_all.html');
@@ -15417,6 +15426,13 @@ function sub_aging_ap_old($base)/*{{{*/
     if($is_all == 't'){
         $hiid = substr($hiid,0,-1);
     }
+          	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => $header_print
+       
+
+      ));
     /*
     $sql = "SELECT h.*, a.*,TO_CHAR(a.mydate,'DD-MM-YYYY') AS tgl, h.faktur_pajak AS my_faktur_pajak
                 ,b.isocode||' ('||b.fmtcode||')' AS curr
@@ -15703,6 +15719,12 @@ function sub_aging_ap_old($base)/*{{{*/
     }
 
     $other_ref_text = unserialize($rs->fields['other_ref_text']);
+    $header_print = $this->temp_kop_surat($base);
+	  $header_excel = $this->temp_kop_excel($base);
+    $tpl->assign(array(
+        'header_print' => $header_print,
+        'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
+    ));
     $tpl->Assign(array(
       'TGL'  => $rs->fields['tgl'],
       'tgl_terima'  => dateparse::iddate2isodate($rs->fields['tgl_terima_faktur']),
@@ -24482,6 +24504,15 @@ Order by s.nama_supp
         
         $gltid = $this->get_var('gltid');
 		$from = $this->get_var('from');
+
+        	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => $header_print,
+        'header_excel' => ($this->get_var('xls')=='yes') ? $header_excel : '',
+
+      ));
+
 //        $base->db->debug =true;
 		if ($from == 'manual')
 		{

@@ -8239,6 +8239,8 @@ where xa.pengid  = xb.pengid
     $rtype2 	= $this->get_var('rtype2','fast');
     $no_reg 	= $this->get_var('no_reg');
     $regpid 	= $this->get_var('regpid');
+          $header_print = $this->temp_kop_surat($base);
+			$header_excel = $this->temp_kop_excel($base);
     
     //validasi pau: ngga boleh lebih dari 3 bulan!!!
       $startdate_a = explode('-',$startdate);
@@ -8284,6 +8286,8 @@ where xa.pengid  = xb.pengid
       'tby'		  => $tby,
       'BY' => '',
       'SID'		  => MYSID,
+      'header_print' => $header_print,
+			'header_excel' => $header_excel,
       ));
 
       echo $tpl->parsedPage();
@@ -9236,6 +9240,10 @@ where xa.pengid  = xb.pengid
       'tby'		  => $tby,
       'BY' => '',
       'SID'		  => MYSID,
+				'header_print' => $header_print,
+				'header_excel' => $header_excel,
+
+      
       ));
 		
     }
@@ -25168,6 +25176,13 @@ GROUP BY a.coacode,a.coaname,a.coaid";
     $doc_id    = $this->get_var('doctor_id');
 
     $excel      = $this->get_var('is_excel'); 
+        	$header_print = $this->temp_kop_surat($base);
+	    $header_excel = $this->temp_kop_excel($base);
+      $tpl->assign(array(
+        'header_print' => ($excel != 't') ? $header_print : '',
+        'header_excel' => ($excel == 't') ? $header_excel : '',
+
+      ));
     //XLS ATAU HTML ?
     if ($excel == 't')
     {

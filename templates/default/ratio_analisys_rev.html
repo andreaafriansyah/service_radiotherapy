@@ -17,7 +17,10 @@ table td, table th{border: 1px solid black; border-collapse: collapse;}
     <input type="button" value = "Xls" onclick="window.location.replace('?mod=accounting_report_print&cmd=show_report&reptype=ratio_analisis_rev&xls=yes&ryear={year}');">
     <input type="button" value="Close" onclick="JavaScript:window.close();" />
 </div>
-<h1 style="text-align: center;">Laporan Keuangan Ratio Analisys Periode {tahun}</h1>
+{header_print}
+<h1 style="text-align: center;">
+	{header_excel} <br>
+	Laporan Keuangan Ratio Analisys Periode {tahun}</h1>
 <br />
 <div class="print">
 <table width="100%">
