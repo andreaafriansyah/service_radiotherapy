@@ -4845,6 +4845,9 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
                                         }
                                         .fontman {
                                                 font-family: "Tw Cen MT";
+                                                font-size: 1.0em;
+
+
                                         }                                       
 
                                 </style>
@@ -4860,6 +4863,24 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
 
                 return $html;
         }
+
+		function temp_kop_excel($base){
+	            $rs_logo = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'report_image'");
+
+                $rs_name = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_name'");
+
+                $rs_addr = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_address'");
+
+                $rs_phone = $base->dbGetOne("SELECT data FROM configs WHERE confname='company_phone'");
+
+                $rs_fax = $base->dbGetOne("SELECT data FROM configs WHERE confname = 'company_fax'");
+
+                $rs_city = $base->dbGetOne("SELECT data FROM configs WHERE confname='city'");
+
+                $rs_prov = $base->dbGetOne("SELECT data FROM configs WHERE confname='provinsi'");	
+				
+				return $rs_name;
+		}
 
 
 
