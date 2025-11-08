@@ -3080,7 +3080,7 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     $str .= "order_control=".$status."\n";
     $str .= $data_str;
     $str .= "[END]";
-    
+
     if (!$handle = fopen($filename, 'w')) 
        $msg = "Cannot open file ($filename)";
     else if (fwrite($handle, $str) === FALSE) 
@@ -3088,13 +3088,15 @@ and w.lpid_parent IS NULL and w.is_cito IS TRUE LIMIT 1),'R') END) as priority,
     else
       $msg = "Success, write sysmax file";
 
+ //    if($this->S['userdata']->pid == 1 ) echo $str . '<br><br>' . $msg; die();
+
     fclose($handle);
 
-		if($from == 'modul_pasien'){
+    if($from == 'modul_pasien'){
       $path1 = '/var/www/teramedikv5/sysmex/';
     }else{
     	$path1 = $base->kcfg['basedir'].'sysmex/';
-		}
+    }
     //if($_SESSION['userdata']->pid == 2) $path = $kcfg['basedir'].'sysmex_23112010/';
         //$path = $kcfg['basedir'].'sysmex_tmp/';
     //get_message_id

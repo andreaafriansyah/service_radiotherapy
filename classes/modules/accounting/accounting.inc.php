@@ -5746,7 +5746,7 @@ function sub_list_mandatory_coa($base)
   //--------------------------
   function sub_manual_journal ($base,$nonAdmin=false)/*{{{*/
   {
-    //if($this->S['userdata']->pid==1) $base->db->debug = true;
+    if($this->S['userdata']->pid==1) $base->db->debug = true;
 
     //ambil class untuk csv jaga2 kalo user milih import :)
     loadclass('Bs_CsvUtil');
@@ -8211,7 +8211,7 @@ where xa.pengid  = xb.pengid
 		}
 		//E: use_db_mirror
 
-	 //if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+	 if ($_SESSION['userdata']->pid=='1') $base->db->debug = true;
 
     set_time_limit(0);
 
