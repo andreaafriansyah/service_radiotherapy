@@ -60,6 +60,7 @@
 			<header>{TITLE}</header>
 			<div class="note"><em>{MSG}</em></div>
 			<div class="padding-10 form-bg">
+				{VALER}
 				<fieldset class="hlf">
 					<div>
 						<label>{NAMA_ASLI}</label>
@@ -101,10 +102,12 @@
 				</fieldset>
 			</div>
 			<footer>
-				<div class="left"><input class="btn btn-default" type="button" name="cancel" value="{Tutup} Window" onclick="window.close();"></div>
+				<div class="left">{VBTN_CLOSE} {VNOTIF_AUTOCEK}</div>
 				<input class="btn btn-primary" type="submit" name="add" value="{SUBMIT}">
 			</footer>
+			
 		</form>
 	</div>
 </div>
+
 <!-- end user_gantipass.html -->
