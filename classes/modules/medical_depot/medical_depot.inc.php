@@ -5102,9 +5102,18 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
             }
             else
             {
-              $VAVG = ($is_excel == 1) ? number_format($avg, 0, '.', ',') : number_format($avg,0,',','.');
-              $VAMOUNT = ($is_excel == 1) ? floatval($amount2) : number_format($amount2,0,',','.');
-            }
+              $VAVG = ($is_excel == 1) ? number_format($avg, 0, '', '') : number_format($avg,0,',','.');
+              $VAMOUNT = ($is_excel == 1) ? number_format($amount2,0,'','') : number_format($amount2,0,',','.');
+	    }
+
+	    if($is_breakdown == 't' && $rs->fields['stok'] > 0){
+		$avg = (float)$avg;    
+		$amount2 = $avg * ($rs->fields['stok'] * 1);
+		$amount2 = (float)$amount2;
+		$VAVG = number_format($avg, 4, ',', '.'); // "1.2346"	
+              	$VAMOUNT = number_format($amount2,4,',','.');
+	    }
+
             if($rs->fields['pna']=='t'){
                 $color  = "color:blue";
             }else{
