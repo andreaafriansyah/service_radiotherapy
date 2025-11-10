@@ -715,6 +715,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
       		'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
       		'VPID' => $rs->fields['pid'],
 		'VDISPESIGN'	=> $dispEsign,
+		'VLOGIN_ID' => $this->S['userdata']->pid,
 		));
 		$tpl->parseConcatDynamic('row');
 		if($pid != $rs->fields['pid'])

@@ -490,10 +490,10 @@ $(document).ready(function ()
                     <div class="dd-button">E-Sign</div>
                     <input type="checkbox" class="dd-input" id="test">
                     <ul class="dd-menu">
-                      <li>
+                      <li style="display: {VDISPESIGN}">
                         <label class="esign-action" id="btnEsignRequest" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" data-esign-pid="{VPID}" title="Request E-Sign">Request E-Sign</label>
                       </li>
-                      <li>
+                      <li style="display: {VDISPESIGN}">
                         <label class="esign-action" id="btnEsignSign" title="E-Sign This Document">E-Sign This Document</label>
                       </li>
                       <li>
@@ -502,9 +502,9 @@ $(document).ready(function ()
                       <li>
                         <label class="esign-action" id="btnEsignDoc" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" title="Dokumen E-Sign">Dokumen E-Sign</label>
                       </li>
-											<li>
-												<label class="esign-action" id="btnEsignDel" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" title="Delete E-Sign">Delete E-Sign</label>
-											</li>
+		      <li style="display: {VDISPESIGN}">
+			<label class="esign-action" id="btnEsignDel" data-esign-reff-id="{LOCID}" data-esign-regpid="{VREGPID}" title="Delete E-Sign">Delete E-Sign</label>
+		      </li>
                     </ul>
                   </label>
                 </td>
