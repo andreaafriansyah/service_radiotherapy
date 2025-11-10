@@ -414,7 +414,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
                                 b.finish_date AS status, b.is_finished, f.nama_bebas, f.pid, g.name_real, f.current_dept_nr, b.status, orr.name_real AS user_order,
                                 get_department_name(f.current_dept_nr) AS unit, h.status_bill, h.is_closed,g.notif_wa, b.is_send_wa
                                 ,b.is_sent_to_patient,TO_CHAR(b.sent_to_patient_time,'DD-MM-YYYY HH24:MI:SS') as jam_kirim_pasien,get_name(b.sent_to_patient_user) as user_kirim_pasien
-        , b.tester_id
+        , b.tester_id, b.is_pa
         , json_agg(json_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
         , (CASE
           WHEN bool_and(ay.signer_status = 1) THEN 2
@@ -685,7 +685,22 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 
                 if(in_array($this->S['userdata']->pid, $pidEsign)){
                         $dispEsign = '';
-                }	
+		}
+
+		if ($rs->fields['is_pa'] == 't') {
+		   $dispEsign2 = '';
+		} else if ($rs->fields['status_progress'] != 2 && $rs->fields['is_pa'] == 'f') {
+		   $dispEsign2 = 'none;';
+		} else if ($rs->fields['is_pa'] == 'f' && $rs->fields['status_progress'] == 2) {
+		   $dispEsign2 = '';
+		}
+
+		/*if ($this->S['userdata']->pid==1) {
+			myprint_r($rs->fields['is_pa']);
+			myprint_r($rs->fields['status_progress']);
+			myprint_r($dispEsign2);
+			//die();
+		}*/
 
 		$tpl->assignDynamic('row',array(
 			'VNOO'	=> $noo++,
@@ -718,7 +733,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
       		'VPID' => $rs->fields['pid'],
 		'VDISPESIGN'	=> $dispEsign,
 		'VLOGIN_ID' => $this->S['userdata']->pid,
-		'VDISP_ESIGN' => ($rs->fields['status_progress'] == 2) ? '' : 'none;',
+		'VDISP_ESIGN' => $dispEsign2,
 		));
 		$tpl->parseConcatDynamic('row');
 		if($pid != $rs->fields['pid'])
