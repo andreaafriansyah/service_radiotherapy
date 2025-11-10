@@ -38857,7 +38857,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 				pa.tgl_pakai, 
 				--DATE_PART('day', pa.tgl_stop - pa.tgl_start) + 1 AS waktu_pemakaian,
 				(CASE WHEN a.is_discharged IS FALSE THEN 'Open' ELSE 'Closed' END) AS status_rawat,
-				k.class_name AS kelas, j.room_location AS kamar,
+				v.class_name AS kelas, v.room_location AS kamar,
 				eq.longname AS tindakan,
 				 tp.total_pemakaian as total_pakai,
 			TO_DATE('$end', 'DD-MM-YYYY') - TO_DATE('$start', 'DD-MM-YYYY') + 1 AS periode
@@ -38868,9 +38868,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 			LEFT JOIN patient_alat pa ON a.regpid = pa.regpid
 			LEFT JOIN patient_icd g ON a.regpid = g.regpid
 			LEFT JOIN icd10 h ON g.icdid = h.icdid
-			LEFT JOIN hotel_bed i ON a.current_bed_nr = i.hbid
-			LEFT JOIN hotel_room j ON i.hrid = j.hrid
-			LEFT JOIN hotel_class k ON j.hcid = k.hcid
+			LEFT JOIN vhotel_allbed v ON a.current_bed_nr = v.hbid
 			LEFT JOIN equipment eq ON pa.eqid = eq.eqid
 			CROSS JOIN total_pakai tp
 			WHERE pa.tgl_pakai IS NOT NULL
@@ -39354,7 +39352,7 @@ ORDER BY xx.patient_name, xx.department, xx.soapid, xx.revision_on
 
 function sub_lap_utilitas_dokter($base)
 {
-  //  if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+//    if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $lantai = $this->get_var('lantai');
     $ruang = $this->get_var('ruang');
     $is_excel = $this->get_var('is_excel', '', 'txt');
@@ -39412,8 +39410,109 @@ function sub_lap_utilitas_dokter($base)
         $addsql .=" AND r.prname = '{$ruang}' ";
     }
 
+$sql = "
+WITH params AS (
+    SELECT 
+        TO_DATE('{$start}', 'DD-MM-YYYY') AS start_date,
+        TO_DATE('{$end}', 'DD-MM-YYYY') AS end_date
+),
+
+range_days AS (
+    SELECT generate_series(
+        (SELECT start_date FROM params),
+        (SELECT end_date FROM params),
+        interval '1 day'
+    )::date AS tanggal
+),
+
+schedule_expanded AS (
+    SELECT 
+        dsh.dsid,
+        dsh.pid,
+        dsh.did,
+        dsh.start_hour,
+        dsh.start_minute,
+        dsh.end_hour,
+        dsh.end_minute,
+        r.tanggal
+    FROM doctor_schedule_history dsh
+    JOIN range_days r 
+      ON EXTRACT(ISODOW FROM r.tanggal)::int = dsh.weekday
+     AND r.tanggal BETWEEN dsh.valid_from AND COALESCE(dsh.valid_to, '9999-12-31')
+),
+
+poly_data AS (
+    SELECT 
+        pu.dsid,
+        pu.prid,
+        SUM(EXTRACT(EPOCH FROM (pu.stop_time - pu.start_time)) / 3600) AS waktu_start_stop
+    FROM poly_utilisasi pu
+    WHERE pu.start_time::date BETWEEN (SELECT start_date FROM params) AND (SELECT end_date FROM params)
+    GROUP BY pu.dsid, pu.prid
+),
+
+jumlah_pasien AS (
+    SELECT 
+        rp.doctor_id AS pid,
+        COUNT(*) AS jumlah_pasien
+    FROM regpatient rp
+    WHERE rp.is_inpatient IS FALSE AND rp.current_dept_nr NOT IN (57) AND rp.reg_date::date BETWEEN (SELECT start_date FROM params) AND (SELECT end_date FROM params)
+    GROUP BY rp.doctor_id
+),
+
+dokter_agg AS (
+    SELECT 
+        se.pid,
+        get_name(se.pid) AS nama_dokter,
+        COALESCE(SUM(pd.waktu_start_stop), 0) AS waktu_start_stop,
+        ROUND(
+            SUM(
+                (se.end_hour * 60 + se.end_minute) - (se.start_hour * 60 + se.start_minute)
+            ) / 60.0, 
+            2
+        ) AS jumlah_jam_praktek,
+        ROUND(
+            SUM(
+                CASE 
+                    WHEN se.did IN ($poly_tindakan)
+                        THEN (( (se.end_hour * 60 + se.end_minute) - (se.start_hour * 60 + se.start_minute) ) / 10)
+                    ELSE (( (se.end_hour * 60 + se.end_minute) - (se.start_hour * 60 + se.start_minute) ) / 6)
+                END
+            ),
+            0
+        ) AS jumlah_maks_pasien,
+        COALESCE(p.jumlah_pasien, 0) AS jumlah_pasien
+    FROM schedule_expanded se
+    LEFT JOIN poly_data pd ON pd.dsid = se.dsid
+    LEFT JOIN poly_ruang r ON r.prid = pd.prid
+    LEFT JOIN poly_lantai l ON l.plid = r.plid
+    LEFT JOIN jumlah_pasien p ON p.pid = se.pid
+    WHERE 1=1
+    $addsql
+    GROUP BY se.pid, p.jumlah_pasien
+)
+
+SELECT 
+    pid,
+    nama_dokter,
+    waktu_start_stop,
+    jumlah_jam_praktek,
+    jumlah_pasien,
+    jumlah_maks_pasien,
+    ROUND(
+        (COALESCE(jumlah_pasien, 0) / NULLIF(jumlah_jam_praktek, 0)) * 100,
+        2
+    ) AS optimalisasi_dokter_old,
+    ROUND(
+        (COALESCE(jumlah_pasien, 0) / NULLIF(jumlah_maks_pasien, 0)) * 100,
+        2
+    ) AS optimalisasi_dokter
+FROM dokter_agg
+ORDER BY nama_dokter
+";
 	
-	$sql = "WITH params AS (
+
+	$sql_old = "WITH params AS (
 				SELECT 
 					TO_DATE('{$start}', 'DD-MM-YYYY') AS start_date,
 					TO_DATE('{$end}', 'DD-MM-YYYY') AS end_date

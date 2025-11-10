@@ -1279,16 +1279,57 @@ var PatientNotes = {
 
     /* tab resume medis */
     $('#soap-content #resume-tab').off('click').on('click', function(){
-      
-      t.setResumeTab();
-
-      if ( _interval ){
-        clearInterval(_interval);
-      }
-      _interval = setInterval(function(){ t.setResumeTab(); }, 30000);
-
-      $('#tabResume .resume-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&alid=5&only_form_askep=1&caller=resume', function(res, stat, xhr){});
+      // Set filter default ke Indonesia
+      $('#languageFilter').val(880).trigger('change');
     });
+
+    // Handle perubahan filter bahasa
+    $('#languageFilter').on('change', function(){
+      const selectedAlid = $(this).val();
+      loadResumeContent(selectedAlid);
+    });
+
+    function loadResumeContent(alid) {
+      t.setResumeTab();
+      
+      if (_interval) clearInterval(_interval);
+      _interval = setInterval(() => t.setResumeTab(), 30000);
+
+$('#tabResume .resume-content').load(
+  _PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid=' + PID +
+  '&regnum=&regpid=' + REGPID + '&alid=' + alid + '&only_form_askep=1&caller=resume',
+  function(res, stat, xhr) {
+    // Eksekusi semua script di dalam hasil load
+    $(this).find("script").each(function(){
+      $.globalEval(this.text || this.textContent || this.innerHTML || '');
+    });
+  }
+);
+
+
+    }
+
+    // Update fungsi setResumeTab untuk menggunakan alid dari filter
+    function setResumeTab() {
+      const currentAlid = $('#languageFilter').val();
+      loadResumeContent(currentAlid);
+    }
+
+// $('#soap-content #resume-tab').off('click').on('click', function(){
+      //var setAlidnya = 5;
+      //if(stp_st == 't'){
+	      //setAlidnya = 880;
+      //}
+	    //console.log(setAlidnya);
+      //t.setResumeTab();
+
+      //if ( _interval ){
+        //clearInterval(_interval);
+      //}
+      //_interval = setInterval(function(){ t.setResumeTab(); }, 30000);
+
+      //$('#tabResume .resume-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&alid='+setAlidnya+'&only_form_askep=1&caller=resume', function(res, stat, xhr){});
+    //});
 
     /* tab Form MPP */
     $('#soap-content #mpp-tab').off('click').on('click', function() {
@@ -3624,49 +3665,19 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
     /* ALERGI MODAL */
     $(document).off('click', '#ALERGI, .r-addAlergi').on('click', '#ALERGI, .r-addAlergi', function(){
       
-      var html = $('<div class="modal-body">').load(_PATH + '/modules/patient?cmd=apiGetTpl&filename=patient_alergi_form&regpid='+REGPID, function(res, stat, xhr){});
+      var html = $('<div class="modal-body">').load(_PATH + '/modules/patient?cmd=apiGetTpl&filename=patient_alergi_form_new&regpid='+REGPID, function(res, stat, xhr){});
 
       /*openModal('tplModalAlergi');*/
       openModal(html, null, true);
 
       $('#myModal .modal-dialog').removeAttr('style');
-      $('#myModal .modal-dialog').addClass('modal-xl');
+      $('#myModal .modal-dialog').addClass('modal-xxl');
 
       /* ambil data dari temp_soap_data */
       $.get(_PATH + '/modules/patient/patient_notes', {cmd: 'getTempSoapData', regpid: REGPID, tipe: 'alg'}, function(data){
         if ( data.success ) {
           var d = data.data;
-          var list = $('#selectedAlergi tbody');
-          $.each(d, function(k, v){
-
-            var s1 = '', s2 = '', s3 = '';
-
-            if ( v.qty == 1 ) s1 = 'selected';
-            else if ( v.qty == 2 ) s2 = 'selected';
-            else if ( v.qty == 3 ) s3 = 'selected';
-
-            var item  = '<tr row-id="'+v.data_id+'">';
-                item += '<input type="hidden" id="tsdid" value='+v.tsdid+' />';
-                item += '<td> '+v.data_text+'</td>';
-                item += '<td> \
-                          <label class="input"> \
-                            <input type="text" id="nature_of_reaction" value="'+v.other_notes+'" /> \
-                          </label> \
-                        </td>';
-                item += '<td> \
-                            <label class="select" class="input-sm font-xs"> \
-                              <select id="severity"> \
-                                <option></option> \
-                                <option value="1" '+s1+'>High</option> \
-                                <option value="2" '+s2+'>Medium</option> \
-                                <option value="3" '+s3+'>Low</option> \
-                              </select> <i></i>\
-                            </label> \
-                        </td>';
-                item += '<td align="center"> <i class="fa fa-times fa-lg pointer text-danger" id="deleteAlergi" row-id="'+v.data_id+'"></i> </td>';
-                item += '</tr>';
-            $(item).prependTo(list);
-          });
+          initTableAlergiTempData(d)
         }
       }, 'JSON');
     });
@@ -3685,6 +3696,8 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
         var alg_severitys = {};
         var alg_nor       = {};
         var alg_tsdids    = {};
+        var alg_other_notes   = {};
+
 
         var no = 1;
 
@@ -3693,12 +3706,35 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
           var nor       = $(this).find('input[id=nature_of_reaction]').val();
           var severity  = $(this).find('select[id=severity]').val();
           var tsdid     = $(this).find('#tsdid').val();
+          var code_alergi = $(this).find('input[id=code_alergi]').val();
+          var name        = $(this).find('input[id=name_alergi]').val();
+          var category    = $(this).find('input[id=category]').val();
+          var notes_alergi    = $(this).find('input[id=notes_alergi]').val();
+          var reaction    = $(this).find('select[id=reaction]').val();
+          var reaksi_alergi    = $(this).find('input[id=reaksi_alergi]').val();
+          var ket_reaksi_alergi    = $(this).find('input[id=ket_reaksi_alergi]').val();
+          var severity    = $(this).find('select[id=severity]').val();
+          var clinical    = $(this).find('select[id=clinical]').val();
+          var verif_stat    = $(this).find('select[id=verif_stat]').val();
+          var tsdid       = $(this).find('#tsdid').val();
+
+          let idsev = 3
+          if(severity == 'mild'){
+            idsev = 3
+          }else if(severity == 'moderate'){
+            idsev = 2
+          }else if(severity == 'severee'){
+            idsev = 1
+          }
           
           alg_ids.push(no);
           alg_namas[no] = name;
-          alg_severitys[no] = severity;
-          alg_nor[no] = nor;
+          alg_severitys[no] = idsev;
+          alg_nor[no] = reaction;
           alg_tsdids[no] = tsdid;
+
+          let alergiData = code_alergi+'|||'+name+'|||'+notes_alergi+'|||'+category+'|||'+reaction+'|||'+reaksi_alergi+'|||'+ket_reaksi_alergi+'|||'+severity+'|||'+clinical+'|||'+verif_stat
+          alg_other_notes[no] = alergiData;
 
           alergiTxt += name + '\n';
 
@@ -3714,6 +3750,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
           qty: alg_severitys,
           diag: alg_nor,
           text: alg_namas,
+          notes: alg_other_notes,
           tsdid: alg_tsdids
         };
         $.get(_PATH + '/modules/patient/patient_notes', data, function(d){}, 'json');
@@ -4186,7 +4223,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       popFullScreen2('index.php?mod=e_sign_nh&cmd=open_signed_document&regpid='+regpid+'&source=form_builder&reff_id='+adlid);
     });
 
-    $(document).off('change', '.checkbox-reg').on('change', '.checkbox-reg', function(){
+    $(document).off('change', '.checkbox-reg-askep').on('change', '.checkbox-reg-askep', function(){
        if (!$.fn.DataTable.isDataTable('#tblAssesment')) {
 	  PatientNotes.setDatatable();
        }else{
@@ -4920,7 +4957,7 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
   updateData: function(param = ''){
     $.ajax({
        url		: _PATH+'/modules/patient/patient_medical_document',
-       data 		: { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID, regnum: REGNUM, param: param, tipe: $('.checkbox-reg:checked').val() },
+       data 		: { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID, regnum: REGNUM, param: param, tipe: $('.checkbox-reg-askep:checked').val() },
        type 		: 'GET', // typena bisana GET uy ga bisa POST
        dataType	: 'JSON',
        error		: function (req, stat, err) {
@@ -7009,3 +7046,10 @@ function LihatResep()
 {
   window.location.replace('index5.php#m/patient/patient_medication/?pid='+PID+'&regnum='+REGNUM+'&regpid='+REGPID+'&from=cppt&', '_blank');
 }
+
+function chk_alergi(x){
+  if(x === true){
+    alert('Pasien sudah memiliki riwayat alergi pada kunjungan sebelumnya, apabila anda menyatakan Pasien tidak memiliki alergi, data alergi sebelumnya akan otomatis terhapus ketika anda menyimpan SOAP.')
+  }
+}
+

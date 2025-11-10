@@ -1,31 +1,31 @@
 <!-- start icd_assign_form.html -->
 <script language="JavaScript">
 
-function chkform_addform(frm)
-{
+    function chkform_addform(frm) {
         if (!checkBlank(frm.kode)) return false;
         if (!checkBlank(frm.nama)) return false;
         return true;
-}
+    }
 </script>
 <div class="general-container" style="margin: 15px; padding: 0;">
 
     {ERROR}
 
-    <form class="forms" style="margin: 0;" action="?mod=icd_assign_act_9&aksi={AKSI}" method="post" onSubmit="return chkform_addform(this)">
+    <form class="forms" style="margin: 0;" action="?mod=icd_assign_act_9&aksi={AKSI}" method="post"
+        onSubmit="return chkform_addform(this)">
         <header>{TITLE}</header>
         <input name="row" type="hidden" value="{ROW}">
         <div class="padding-10 form-bg">
             <fieldset class="thd">
                 <div>
                     <label>{KODE_ICD}</label>
-                    <input name="kode" type="text"  size="25" maxlength="64" value="{KODE}">
+                    <input name="kode" type="text" size="25" maxlength="64" value="{KODE}">
                 </div>
             </fieldset>
-           <fieldset class="thd">
+            <fieldset class="thd">
                 <div>
                     <label>{Nama_ICD}</label>
-                    <input name="nama" type="text"  size="60" value="{NAMA}">
+                    <input name="nama" type="text" size="60" value="{NAMA}">
                 </div>
             </fieldset>
             <fieldset class="thd">
@@ -37,10 +37,9 @@ function chkform_addform(frm)
             </fieldset>
         </div>
         <footer>
-            <input class="btn btn-default" type="button" name="close" value="{Batal}"  onClick="window.close();">
-            <input class="btn btn-primary" type="Submit" name="submit" value="{BUTTON}" >
+            <input class="btn btn-default" type="button" name="close" value="{Batal}" onClick="window.close();">
+            <input class="btn btn-primary" type="Submit" name="submit" value="{BUTTON}">
         </footer>
     </form>
 </div>
 <!-- end icd_assign_form.html -->
-

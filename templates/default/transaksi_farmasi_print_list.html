@@ -84,12 +84,14 @@ $(document).ready(function(){
 <input type="hidden" name="kode_trans_daily" id="kode_trans_daily" value="{vkode_trans_daily}">
 <table width="100%" class="typ1 strp">
 	<tr align="center">
+		<td style="{VDISP_KUISIONER}"><a href="javascript:void(0);" onclick="NewWindow('?mod=resep_pasien_noheader&cmd=tanggapan_kuisioner&pid={vpid}&regpid={vregpid}&kode_trans={vkode}&{SID}')" border="0" name="tanggapan_kuisioner" id="tanggapan_kuisioner" alt="Tanggapan Kuisioner" title="Tanggapan Kuisioner" class="fa fa-folder-open fa-4x" style="float: left;"></a></td>
 		<td id="cr"><img src="images/icon/copy_resep.jpeg" border="0" name="copy_resep" id="copy_resep" alt="Print Copy Resep" title="Print Copy Resep" style="cursor: pointer; width: 50px; height: 50px;" /></td>
 		<td id="st"><img src="images/icon/printer.png" border="0" name="serah_terima" id="serah_terima" alt="Print Lembar Serah Terima" title="Print Lembar Serah Terima" style="cursor: pointer; width: 50px; height: 50px;" /></td>
 		<td><img src="images/icon/printer.png" border="0" name="resep" id="resep" alt="Print Penjualan Resep" title="Print Penjualan Resep" style="cursor: pointer; width: 50px; height: 50px;"/></td>
 		<td><img src="images/icon/etiket.gif" border="0" name="etiket" id="etiket" alt="Print Etiket" title="Print Etiket" style="cursor: pointer; width: 50px; height: 50px;"/></td>
 	</tr>
 	<tr>
+		<td style="{VDISP_KUISIONER}">Tanggapan Kuisioner</td>
 		<td id="t_cr">Print Copy Resep</td>
 		<td id="t_st">Print Lembar Serah Terima</td>
 		<td id="t_rs">Print Penjualan Resep</td>

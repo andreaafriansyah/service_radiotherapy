@@ -4826,6 +4826,303 @@ and kode_brg not like 'FA%' and kode_brg not like 'BRG%'")*1+1;
     	}
     	$this->tpl = $tpl;
     }
+
+	
+	function sub_farmasi_list_obat_barang_kfa($base)
+	{
+		$tpl = $base->_get_tpl('farmasi_list_obat_barang_kfa.html');
+
+		$this->tpl = $tpl;
+	}
+
+	function sub_datatable_farmasi_list_obat_barang_kfa($base)
+	{
+		$base->dbsetMode(ADODB_FETCH_ASSOC);
+
+		$offset = $this->get_var('start', 0, 'int');
+		$limit = $this->get_var('length', 0, 'int');
+
+		$kode_brg = $this->get_var('kode_brg', '', 'txt');
+		$nama_brg = $this->get_var('nama_brg', '', 'txt');
+		$status_mapping = $this->get_var('status_mapping', '', 'txt');
+
+		// $sql = "SELECT b.satuan, b.display_hl7 AS satuan_hl7, c.display_route AS route_kfa, a.*
+		// 	    FROM mst_barang a
+		// 	    JOIN mst_satuan b ON a.kode_satuan = b.kode_satuan 
+		// 	    LEFT JOIN mst_route_kfa c ON a.route = c.code_route
+		// 	    WHERE a.is_logistik IS FALSE
+		// 	    ORDER BY a.nama_brg";
+
+		// $rs = $base->db->selectLimit($sql, $limit, $offset);
+		// $rc = $base->db->execute("SELECT COUNT(*) FROM ($sql) AS alias");
+
+		// die(json_encode([
+		// 	"draw"            => $this->get_var('draw', 0, 'int'),
+		// 	"recordsTotal"    => $rc->fields['count'],
+		// 	"recordsFiltered" => $rc->fields['count'],
+		// 	"data"            => $rs->getAll()
+		// ]));
+
+		// Adjustment SQL For filter
+		$sql_base = "FROM mst_barang a
+                 JOIN mst_satuan b ON a.kode_satuan = b.kode_satuan 
+                 LEFT JOIN mst_route_kfa c ON a.route = c.code_route
+                 WHERE a.is_logistik IS FALSE";
+
+		if (!empty($kode_brg)) {
+			$sql_base .= " AND a.kode_brg ILIKE '%" . $base->db->escape($kode_brg) . "%'";
+		}
+
+		if (!empty($nama_brg)) {
+			$sql_base .= " AND a.nama_brg ILIKE '%" . $base->db->escape($nama_brg) . "%'";
+		}
+
+		if(!empty($status_mapping)){
+			switch ($status_mapping) {
+				case '1':
+					$sql_base .= " AND (
+						a.kfa_bza IS NULL 
+						AND a.kfa_pov IS NULL 
+						AND a.kfa_poa IS NULL 
+						AND a.kfa_poak IS NULL 
+						AND a.komposisi_d IS NULL)";
+					break;
+				case '2':
+					$sql_base .= " AND (
+						a.kfa_bza IS NULL 
+						OR a.kfa_pov IS NULL 
+						OR a.kfa_poa IS NULL 
+						OR a.kfa_poak IS NULL 
+						OR a.komposisi_d IS NULL)";
+					break;
+				case '3':
+					$sql_base .= " AND COALESCE(a.kfa_bza, '') != '' AND COALESCE(a.kfa_pov, '') != '' AND COALESCE(a.kfa_poa, '') != '' AND COALESCE(a.kfa_poak, '') != ''  AND COALESCE(a.komposisi_d, '') != ''" ;
+					break;
+				default:
+					# code...
+					break;
+			}
+		}
+
+		$sql_data = "SELECT b.satuan, b.display_hl7 AS satuan_hl7, c.display_route AS route_kfa, a.*
+					$sql_base
+					ORDER BY a.nama_brg";
+
+		$rs = $base->db->selectLimit($sql_data, $limit, $offset);
+
+		if (!$rs) {
+			die(json_encode(["error" => $base->db->ErrorMsg()]));
+		}
+
+		// Query count total records
+		$sql_count = "SELECT COUNT(*) AS total $sql_base";
+		$rc = $base->db->execute($sql_count);
+
+		if (!$rc) {
+			die(json_encode(["error" => $base->db->ErrorMsg()]));
+		}
+
+		die(json_encode([
+			"draw"            => $this->get_var('draw', 0, 'int'),
+			"recordsTotal"    => $rc->fields['total'],
+			"recordsFiltered" => $rc->fields['total'],
+			"data"            => $rs->getAll()
+		]));
+	}
+
+	function sub_edit_kode_kfa($base)
+	{
+		$kode_brg = $this->get_var('kode_brg', '', 'txt');
+
+		$tpl = $base->_get_tpl('edit_kode_kfa.html');
+
+		$sql = "SELECT * FROM mst_barang WHERE kode_brg = '$kode_brg'";
+
+		$rs = $base->dbQuery($sql); 
+
+		// $cb_med_form = $base->dbQuery("SELECT display_form, code_form || ':' || display_form AS code_display FROM mst_form_kode_kfa ORDER BY display_form")
+		// 					->getMenu2('kfa_med_form', $rs->fields['kfa_form_code'] . ':' . $rs->fields['kfa_form_display'], true,0,true,'class="textbox" id="kfa_med_form"');
+		// $cb_med_form_prev = $base->dbQuery("SELECT display_form, code_form || ':' || display_form AS code_display FROM mst_form_kode_kfa ORDER BY display_form")
+		// 					->getMenu2('kfa_med_form_prev', $rs->fields['kfa_form_code'] . ':' . $rs->fields['kfa_form_display'], true,0,true,'class="textbox kfa_med_form_prev" id="kfa_med_form_prev"');
+
+		// query medication form
+		$sql_med_form = $base->dbQuery("SELECT display_form, code_form || ':' || display_form AS code_display FROM mst_form_kode_kfa ORDER BY display_form");
+		$sql_med_form_prev = clone $sql_med_form; // clone digunakan untuk duplikasi hasil query karena query pertama tidak dapat digunakan pada getMenu2 k-2
+		$cb_med_form = $sql_med_form->getMenu2('kfa_med_form', $rs->fields['kfa_form_code'] . ':' . $rs->fields['kfa_form_display'], true, 0, true, 'class="textbox" id="kfa_med_form"');
+		$cb_med_form_prev = $sql_med_form_prev->getMenu2('kfa_med_form_prev', $rs->fields['kfa_form_code'] . ':' . $rs->fields['kfa_form_display'], true, 0, true, 'class="textbox kfa_med_form_prev" id="kfa_med_form_prev"');
+
+		// query route
+		$sql_route =  $base->dbQuery("SELECT display_route, code_route FROM mst_route_kfa ORDER BY display_route");
+		$sql_cb_route_prev = clone $sql_route;  // clone digunakan untuk duplikasi hasil query karena query pertama tidak dapat digunakan pada getMenu2 k-2
+		$cb_route = $sql_route->getMenu2('route', $rs->fields['route'], true,0,true,'class="textbox" id="route"');
+		$cb_route_prev = $sql_cb_route_prev->getMenu2('route_prev', $rs->fields['route'], true,0,true,'class="textbox route_prev" id="route_prev"');
+
+
+		$kom_d = json_decode($rs->fields['komposisi_d'], true);
+		if ($kom_d && is_array($kom_d)) {
+			$kom_d = array_map(function($d) {
+				return implode(';', array_values($d));
+			}, $kom_d);
+
+			$kom_d = implode('|', $kom_d);
+		} else {
+			$kom_d = $rs->fields['komposisi_d'];
+		}
+
+		$tpl->assign([
+			'VKODE_BRG' => $rs->fields['kode_brg'],
+			'VNAMA_BRG' => $rs->fields['nama_brg'],
+			'VKFA_BZA' => $rs->fields['kfa_bza'],
+			'VKFA_POV' => $rs->fields['kfa_pov'],
+			'VKFA_POA' => $rs->fields['kfa_poa'],
+			'VKFA_POAK' => $rs->fields['kfa_poak'],
+			'CB_MED_FORM' => $cb_med_form,
+			'CB_MED_FORM_PREV' => $cb_med_form_prev,
+			'CB_ROUTE' => $cb_route,
+			'CB_ROUTE_PREV' => $cb_route_prev,
+			'VKOMPOSISI_D' => $kom_d
+		]);
+
+		$this->tpl = $tpl;
+	}
+
+	function sub_auth_update_kode_kfa($base){
+		$tpl = $base->_get_tpl('authentication_master_kfa.html');
+
+		// get user
+		$autid =  $_SESSION['userdata']->pid;
+		$sql = $sql = "SELECT name_real, pid FROM person WHERE pid = '$autid'";
+		$rs  = $base->dbQuery($sql);
+		$vuser = $rs->getmenu2('autid',$autid,true,false,0,' id="autid" ');
+
+		$tpl->assign([
+			'VUSER' => $vuser,
+			'TITLE' => 'Otorisasi Akses',
+			'SUBTITLE' => 'Untuk update master KFA',
+			"autid"		=> $autid,
+		]);
+
+		$this->tpl = $tpl;
+	}
+
+	function sub_update_kode_kfa_act($base)
+	{
+		$kode_brg = $this->get_var('kode_brg', '', 'txt');
+
+		// current data after changes
+		$kfa_med_form =  $this->get_var('kfa_med_form', '', 'txt');
+		list($kfa_form_code, $kfa_form_display) = explode(':', $kfa_med_form);
+		$komposisi_d = explode('|', $this->get_var('komposisi_d', '', 'txt'));
+
+		$arr_komposisi_d = [];
+		foreach ($komposisi_d as $kom_d) {
+			$temp = explode(';', $kom_d);
+			$temp_arr = [
+				'kode_bza' => $temp[0],
+				'nama' => $temp[1],
+				'value' => $temp[2],
+				'kode' => $temp[3]
+			];
+			array_push($arr_komposisi_d, $temp_arr);
+		}
+
+		$update_arr_mst_barang = [
+			'kfa_bza' => $this->get_var('kfa_bza', '', 'txt'),
+			'kfa_pov' => $this->get_var('kfa_pov', '', 'txt'),
+			'kfa_poa' => $this->get_var('kfa_poa', '', 'txt'),
+			'kfa_poak' => $this->get_var('kfa_poak', '', 'txt'),
+			'kfa_form_code' => $kfa_form_code,
+			'kfa_form_display' => $kfa_form_display,
+			'route' => $this->get_var('route', '', 'txt'),
+			'komposisi_d' => json_encode($arr_komposisi_d),
+		];
+
+		$log_entries = [];
+		$current_data = [
+			'kfa_bza' => $this->get_var('kfa_bza', '', 'txt'),
+			'kfa_pov' => $this->get_var('kfa_pov', '', 'txt'),
+			'kfa_poa' => $this->get_var('kfa_poa', '', 'txt'),
+			'kfa_poak' => $this->get_var('kfa_poak', '', 'txt'),
+
+			// Uncomment jika nanti dibutuhakan untuk log
+			// 'kfa_med_form' => $this->get_var('kfa_med_form', '', 'txt'),
+			// 'route' =>  $this->get_var('route', '', 'txt'),
+			// 'komposisi_d' => $this->get_var('komposisi_d', '', 'txt'),
+		];
+		$previous_data = [
+			'kfa_bza' => $this->get_var('prev_kfa_bza', '', 'txt'),
+			'kfa_pov' => $this->get_var('prev_kfa_pov', '', 'txt'),
+			'kfa_poa' => $this->get_var('prev_kfa_poa', '', 'txt'),
+			'kfa_poak' => $this->get_var('prev_kfa_poak', '', 'txt'),
+
+			// Uncomment jika nanti dibutuhakan untuk log
+			// 'kfa_med_form' => $this->get_var('prev_kfa_med_form', '', 'txt'),
+			// 'route' =>  $this->get_var('prev_route', '', 'txt'),
+			// 'komposisi_d' => $this->get_var('prev_komposisi_d', '', 'txt'),
+		];
+
+		$sql_update = $base->dbQuery("SELECT * FROM mst_barang WHERE kode_brg = '{$kode_brg}'");
+		if (!$sql_update) {
+			die(json_encode([
+				'status' => 404,
+				'message' => false,
+				'status_message' => 'Data master barang tidak ditemukan!'
+			]));
+		}
+
+		// update mst_barang table
+		$update_mst_barang = $base->db->getUpdateSQL($sql_update, $update_arr_mst_barang);
+		$status_update = $base->dbquery($update_mst_barang);
+
+		if($status_update){
+
+			foreach ($current_data as $key => $new_value) {
+				$old_value = $previous_data[$key] ? $previous_data[$key] : null;
+				$label = strtoupper(str_replace('_', ' ', $key));
+				$label = str_replace('KFA ', '', $label);
+
+				// Uncomment jika nanti dibutuhakan untuk log
+				// $custom_labels = [
+				// 	'MED FORM' => 'MEDICATION FORM',
+				// 	'KOMPOSISI D' => 'KOMPOSISI DETAIL',
+				// ];
+
+				$label = $custom_labels[$label] ?  $custom_labels[$label] : $label;
+
+				if ($old_value != $new_value) { 
+					$log_entries[] = [
+						'label' => $label, 
+						'before' => $old_value,
+                		'after' => $new_value,
+						'name_user' => $_SESSION['userdata']->real_name,
+						'create_id' => $_SESSION['userdata']->pid ,
+						'create_time' => date('Y-m-d H:i:s'),
+					];
+				}
+			}
+
+			if (!empty($log_entries)) {
+				foreach ($log_entries as $entry) {
+					$insertLog = $base->dbQuery("INSERT INTO log_perubahan_kodeobat (label, before, after, name_user, create_id, create_time)
+					VALUES ('{$entry['label']}', '{$entry['before']}', '{$entry['after']}', '{$entry['name_user']}', '{$entry['create_id']}', '{$entry['create_time']}')");
+				}
+			}
+
+			$response  = json_encode([
+				'status' => 200,
+				'message' => $status_update,
+				'status_message' => 'Data master barang berhasil diperbarui !',
+			]);
+
+			die($response);
+		}
+
+		die(json_encode([
+			'status' => 404,
+			'message' => $status_update,
+			'status_message' => 'Tidak ada perubahan data. Data master barang gagal diperbarui !'
+		]));
+	}	
 }
 ?>
 

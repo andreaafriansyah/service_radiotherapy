@@ -151,309 +151,306 @@ class icd extends nurse
 		$this->tpl = $tpl;
 	}/*}}}*/
 
-	 function sub_icd_list_9($base)/*{{{*/
-        {
+	  function sub_icd_list_9($base)/*{{{*/
+  {
 
-               // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-                $tpl = $base->_get_tpl('assign_icd_list_9.html');
-                $tpl->defineDynamicBlock('row1');
-                $tpl->assign(array(
-                                        'ROW'           =>      $this->get_var('row'),
-                                        'TITLE'     =>  $base->getLang('DRG ICD-9'),
-                                        'KODE_ICD'      =>      $base->getLang('Kode ICD'),
-                                        'NM_ICD'          =>    $base->getLang('Nama ICD'),
-                                        'GROUPNM'         =>    $base->getLang('Nama Group'),
-                                        'FUNGSI'          =>    $base->getLang('Fungsi'),
-                                        'IGID'      =>  $this->get_var('igid'),
-                                        'KEY'         =>        $this->get_var('key'),
-                                        'KODE_D'    =>  $base->getLang('Kode Diagnosa'),
-                                        'NM_D'      =>  $base->getLang('Diagnosa'),
-                                        'Cari'=>$base->getlang('Cari'),
-                                        'pada'=>$base->getlang('pada'),
-                                        'Diagnosa'=>$base->getlang('Diagnosa'),
-                                        'Anda_Yakin_akan_menghapus_Data_ICD_9'=>$base->getlang('anda yakin akan menghapus data ICD dengan kode'),
-                                        'Pencarian Dengan Kode' => $base->getLang('Pencarian Dengan Kode ICD'),
-                                        'VKODE' => $this->get_var('kode', '', 'txt'),
-                                        'aktif' => $this->get_var('is_aktif', 't', 'txt') == 't' ? 'checked' : '',
-                                        'nonaktif' => $this->get_var('is_aktif', 't', 'txt') == 't' ? '' : 'checked',
-                                        ));
-                $key = strtolower($this->get_var('key', '', 'txt'));
-                $is_dig = $this->get_var('is_dig', '', 'txt');
-                $is_aktif = $this->get_var('is_aktif', 't', 'txt');
+		  //$base->db->debug = true;
+		  $tpl = $base->_get_tpl('assign_icd_list_9.html');
+		  $tpl->defineDynamicBlock('row1');
+		  $tpl->assign(array(
+								  'ROW'           =>      $this->get_var('row', '', 'txt'),
+								  'TITLE'     =>  $base->getLang('DRG ICD-9'),
+								  'KODE_ICD'      =>      $base->getLang('Kode ICD'),
+								  'NM_ICD'          =>    $base->getLang('Nama ICD'),
+								  'GROUPNM'         =>    $base->getLang('Nama Group'),
+								  'FUNGSI'          =>    $base->getLang('Fungsi'),
+								  'IGID'      =>  $this->get_var('igid', '', 'int'),
+								  'KEY'         =>        $this->get_var('key', '', 'txt'),
+								  'KODE_D'    =>  $base->getLang('Kode Diagnosa'),
+								  'NM_D'      =>  $base->getLang('Diagnosa'),
+								  'Cari'=>$base->getlang('Cari'),
+								  'pada'=>$base->getlang('pada'),
+								  'Diagnosa'=>$base->getlang('Diagnosa'),
+								  'Anda_Yakin_akan_menghapus_Data_ICD_9'=>$base->getlang('anda yakin akan menghapus data ICD dengan kode'),
+								  'Pencarian Dengan Kode' => $base->getLang('Pencarian Dengan Kode ICD'),
+								  'VKODE' => $this->get_var('kode', '', 'txt'),
+								  'aktif' => $this->get_var('is_aktif', 't', 'txt') == 't' ? 'checked' : '',
+								  'nonaktif' => $this->get_var('is_aktif', 't', 'txt') == 't' ? '' : 'checked',
+								  ));
+		  $key = strtolower($this->get_var('key', '', 'txt'));
+		  $is_dig = $this->get_var('is_dig', '', 'txt');
+		  $is_aktif = $this->get_var('is_aktif', 't', 'txt');
 
-                $kode = strtoupper($this->get_var('kode'));
+		  $kode = strtoupper($this->get_var('kode', '', 'txt'));
 
-                for($i==0;$i<=2;$i++) {
-                        if ($this->get_var('by')==$i) $tpl->assign('SEL'.$i,'SELECTED');
-                        else $tpl->assign('SEL'.$i,'');
-                }
+		  for($i==0;$i<=2;$i++) {
+				  if ($this->get_var('by', '', 'txt')==$i) $tpl->assign('SEL'.$i,'SELECTED');
+				  else $tpl->assign('SEL'.$i,'');
+		  }
 
-                $ch = ($is_dig=='t') ? 'checked':'';
-                $tpl->assign('CH', $ch);
-                /*
-                if($key !='');
-                if ($this->get_var('by')==1)    $sql_search=" AND kode LIKE '{$key}%'";
-                elseif ($this->get_var('by')==2) $sql_search=" AND nama LIKE '{$key}%'";
-                */
-                //sql
-                //$sql = "SELECT * FROM icd10".$sql_search." ORDER BY kode";
-    
-                /*$sql="SELECT a.aui, COALESCE(a.code, '') || ' - ' || COALESCE(a.str, '') as str
-                                        FROM icd9_rel a
-                                                LEFT JOIN icd9 b ON (a.aui = b.paui)
-                                        WHERE b.paui IS NULL and substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')
-                                        AND (lower(a.str) LIKE lower('%".$key."%') OR lower(a.code) LIKE lower('%".$key."%'))";
+		  $ch = ($is_dig=='t') ? 'checked':'';
+		  $tpl->assign('CH', $ch);
+		  /*
+		  if($key !='');
+		  if ($this->get_var('by', '', 'txt')==1)    $sql_search=" AND kode LIKE '{$key}%'";
+		  elseif ($this->get_var('by', '', 'txt')==2) $sql_search=" AND nama LIKE '{$key}%'";
+		  */
+		  //sql
+		  //$sql = "SELECT * FROM icd10".$sql_search." ORDER BY kode";
 
-                $sql = "SELECT a.code,a.str FROM icd9_rel a
-                            LEFT JOIN icd9 b ON (a.aui = b.paui)
-                            WHERE 1=1 AND (b.paui IS NULL OR b.paui = '') AND substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')";   */                         
-            
-                $sql = "SELECT a.code,a.str,a.is_aktif FROM icd9_rel a
-                            LEFT JOIN icd9 b ON (a.aui = b.paui)
-                            WHERE 1=1 
-													--	AND	(b.paui IS NULL OR b.paui = '') 
-														AND a.icd9_2010 = 't'";     
+		  /*$sql="SELECT a.aui, COALESCE(a.code, '') || ' - ' || COALESCE(a.str, '') as str
+								  FROM icd9_rel a
+										  LEFT JOIN icd9 b ON (a.aui = b.paui)
+								  WHERE b.paui IS NULL and substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')
+								  AND (lower(a.str) LIKE lower('%".$key."%') OR lower(a.code) LIKE lower('%".$key."%'))";
+		  $sql = "SELECT a.code,a.str FROM icd9_rel a
+					  LEFT JOIN icd9 b ON (a.aui = b.paui)
+					  WHERE 1=1 AND (b.paui IS NULL OR b.paui = '') AND substr(a.code,1,1) IN ('0','1','2','3','4','5','6','7','8','9')";   */                         
 
-                //$sql .= $sqlsearch;
-                if($this->get_var('by')==0) $sql .= ""; // all
-                elseif($this->get_var('by')==1) $sql .= " AND a.icddid is NULL "; // icd
-                else $sql .= " AND a.icddid is NOT NULL "; // diagnosa
+		  $sql = "SELECT a.code,a.str,a.is_aktif FROM icd9_rel a
+					  LEFT JOIN icd9 b ON (a.aui = b.paui)
+					  WHERE 1=1 AND (b.paui IS NULL OR b.paui = '') AND a.icd9_2010 = 't'";     
 
-                if($key !='') {
-                   $sql .=" AND (lower(a.str) LIKE lower('%".$key."%') OR lower(a.code) LIKE lower('%".$key."%'))";
-                }
-                if($kode !=''){
-                $sql .=" AND (UPPER(a.code) LIKE '%%{$kode}%%')";
-                }
+		  //$sql .= $sqlsearch;
+		  if($this->get_var('by', '', 'txt')==0) $sql .= ""; // all
+		  elseif($this->get_var('by', '', 'txt')==1) $sql .= " AND a.icddid is NULL "; // icd
+		  else $sql .= " AND a.icddid is NOT NULL "; // diagnosa
 
-				if($is_aktif == 't'){
-					$sql .= "AND a.is_aktif = 't'";
-				}else{
-					$sql .= "AND a.is_aktif = 'f'";
-				}
+		  if($key !='') {
+			 $sql .=" AND (lower(a.str) LIKE lower('%".$key."%') OR lower(a.code) LIKE lower('%".$key."%'))";
+		  }
+		  if($kode !=''){
+		  $sql .=" AND (UPPER(a.code) LIKE '%%{$kode}%%')";
+		  }
 
-                $sql .= " GROUP BY a.code,a.str,a.is_aktif ORDER BY a.code";
+		  if($is_aktif == 't'){
+			  $sql .= "AND a.is_aktif = 't'";
+		  }else{
+			  $sql .= "AND a.is_aktif = 'f'";
+		  }
 
-                $rss= $base->db->Execute($sql);
-                $count_row= $rss->RecordCount();
+		  $sql .= " GROUP BY a.code,a.str,a.is_aktif ORDER BY a.code";
 
-                $p = new TeraNavbar($base);
-                $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
-                $l= "";
-                $links = $p->getlinks("all","on");
+		  $rss= $base->db->Execute($sql);
+		  $count_row= $rss->RecordCount();
 
-                if($count_row > $base->kcfg['maxnum'])
-                        {
-                                for ($y = 0; $y < count($links); $y++)
-                                        {
-                                                $l .= $links[$y] ."&nbsp;&nbsp;";
-                                        }
-                                        $tpl->assign('PREVNEXT',$l);
-                        }else{
-                                $tpl->assign('PREVNEXT','');
-                        }
+		  $p = new TeraNavbar($base);
+		  $rs = $p->Execute($sql,$base->kcfg['maxnum'],$base->kcfg['maxnum']);
+		  $l= "";
+		  $links = $p->getlinks("all","on");
 
-                if ($rs->EOF)
-                {
-                        $tpl->assign(array(
-                                                'row1'  =>      '',
-                                                'KET'   =>      $base->getLang('Tidak Ada Data yang cocok dengan Key yang anda masukkan.')
-                                                ));
-                }
-                else
-                {
-                        $tpl->assign('KET','');
-                        $min=$rs->fields['icdid'];
-                        $max=$min;
-                //      $sql_igd=($this->get_var('icdid')=='')?"SELECT kode,nama FROM icd10 ORDER BY icdid":"SELECT nama,kode FROM icd10 WHERE igid=".$this->get_var('icdid')." ORDER BY icdid";
-                        //$gr_rs=$base->dbquery($sql_igd);
-                }
+		  if($count_row > $base->kcfg['maxnum'])
+				  {
+						  for ($y = 0; $y < count($links); $y++)
+								  {
+										  $l .= $links[$y] ."&nbsp;&nbsp;";
+								  }
+								  $tpl->assign('PREVNEXT',$l);
+				  }else{
+						  $tpl->assign('PREVNEXT','');
+				  }
 
-                while (!$rs->EOF)
-                {
-            $kode = $rs->fields['code'];
-            //$kd = $rs->fields['no_dtd'];
-                        $kd = ($rs->fields['no_dtd']!='')?$base->dbGetOne("select no_dtd from icd_diagnosa where no_dtd='".$rs->fields['no_dtd']."'"):'';
-                        if (strlen($rs->fields['kode'])==3)
-                        { //parent
-                                $kode = "<strong>" . $kode ."</strong>";
-        $kd = "<strong>" . $kd ."</strong>";
-                                $rs->fields['nama'] = "<strong>".$rs->fields['nama']."</strong>";
-        $rs->fields['nama_lokal'] = "<strong>".$rs->fields['diagnosa_name']."</strong>";
-                                $bgcolor="#EAF6EC";
-                                $img = '';
-                                $tpl->assignDynamic('row1',
-                                                array('PARENT'  =>      '<tr height="1" bgcolor="#000000"><td colspan="4"><img src="images/icon/none.gif" width="1" height="1" border=0></td></tr>'));
-                        }
-                        else
-                        {       //child
-                                $bgcolor="#f5f5f5";
-                                $img = '<img src="images/tree1.gif" align="absmiddle" border=0 alt="Child">';
-                                $tpl->assignDynamic('row1',
-                                                array('PARENT'  =>      ''));
-                        }
-                        $max=$rs->fields['icdid'];
-                        $tpl->assignDynamic('row1',array(
-                                'SID'           => MYSID,
-								'bgnonaktif'	=> $rs->fields['is_aktif'] == 't' ? '' : '#FFCBCB', 
-                                'BGCOLOR'       => $bgcolor,
-                                'VKODE_ICD'     => $kode,
-                                'VKODE_ICD_ORG' => $rs->fields['kode'],
-                                'VNAMA_ICD'     => $rs->fields['str'].'',
-                                'VKODE'         => $rs->fields['code'],
-                                'K'             => $kd,
-                                'D'             => $rs->fields['diagnosa_name'],
-                                                ));
-                        $tpl->parseConcatDynamic('row1');
-                        $rs->moveNext();
-                }
+		  if ($rs->EOF)
+		  {
+				  $tpl->assign(array(
+										  'row1'  =>      '',
+										  'KET'   =>      $base->getLang('Tidak Ada Data yang cocok dengan Key yang anda masukkan.')
+										  ));
+		  }
+		  else
+		  {
+				  $tpl->assign('KET','');
+				  $min=$rs->fields['icdid'];
+				  $max=$min;
+		  //      $sql_igd=($this->get_var('icdid', '', 'int')=='')?"SELECT kode,nama FROM icd10 ORDER BY icdid":"SELECT nama,kode FROM icd10 WHERE igid=".$this->get_var('icdid', '', 'int')." ORDER BY icdid";
+				  //$gr_rs=$base->dbquery($sql_igd);
+		  }
 
-                $this->tpl = $tpl;
-        }/*}}}*/
+		  while (!$rs->EOF)
+		  {
+	  $kode = $rs->fields['code'];
+	  //$kd = $rs->fields['no_dtd'];
+				  $kd = ($rs->fields['no_dtd']!='')?$base->dbGetOne("select no_dtd from icd_diagnosa where no_dtd='".$rs->fields['no_dtd']."'"):'';
+				  if (strlen($rs->fields['kode'])==3)
+				  { //parent
+						  $kode = "<strong>" . $kode ."</strong>";
+  $kd = "<strong>" . $kd ."</strong>";
+						  $rs->fields['nama'] = "<strong>".$rs->fields['nama']."</strong>";
+  $rs->fields['nama_lokal'] = "<strong>".$rs->fields['diagnosa_name']."</strong>";
+						  $bgcolor="#EAF6EC";
+						  $img = '';
+						  $tpl->assignDynamic('row1',
+										  array('PARENT'  =>      '<tr height="1" bgcolor="#000000"><td colspan="4"><img src="images/icon/none.gif" width="1" height="1" border=0></td></tr>'));
+				  }
+				  else
+				  {       //child
+						  $bgcolor="#f5f5f5";
+						  $img = '<img src="images/tree1.gif" align="absmiddle" border=0 alt="Child">';
+						  $tpl->assignDynamic('row1',
+										  array('PARENT'  =>      ''));
+				  }
+				  $max=$rs->fields['icdid'];
+				  $tpl->assignDynamic('row1',array(
+						  'SID'           => MYSID,
+						  'bgnonaktif'	=> $rs->fields['is_aktif'] == 't' ? '' : '#FFCBCB', 
+						  'BGCOLOR'       => $bgcolor,
+						  'VKODE_ICD'     => $kode,
+						  'VKODE_ICD_ORG' => $rs->fields['kode'],
+						  'VNAMA_ICD'     => $rs->fields['str'].'',
+						  'VKODE'         => $rs->fields['code'],
+						  'K'             => $kd,
+						  'D'             => $rs->fields['diagnosa_name'],
+										  ));
+				  $tpl->parseConcatDynamic('row1');
+				  $rs->moveNext();
+		  }
 
-	        function sub_aksi_icd_assign_9($base)/*{{{*/
-        {
-            
-		$kode = $this->get_var('kode');
-                if ($this->get_var('aksi')=='edit')
-                {
-                        $tpl = $base->_get_tpl('icd_assign_form_9.html');
-                        $sql = "SELECT * FROM icd9_rel WHERE code='".$kode."' ";
-                        $rs = $base->dbquery($sql);
+		  $this->tpl = $tpl;
+  }/*}}}*/
 
-                        $rd = $base->dbQuery("select myconcats(no_dtd,diagnosa_name) as nama, icddid from icd_diagnosa order by no_dtd,lower(diagnosa_name)");
-                        $diag = $rd->getMenu2('icddid', $rs->fields['icddid'],true,false,0,'');
+  function sub_aksi_icd_assign_9($base)/*{{{*/
+  {
 
-            if($rs->fields['header']=='t'){
-                $checkd     = "checked=checked";
-            }else{
-                $checkd     = "";
-            }
-                if($rs->fields['penyakit'] == 't') $checkpenyakit = 'checked';
-                else  $checkpenyakit = '';
+  $kode = $this->get_var('kode', '', 'txt');
+		  if ($this->get_var('aksi', '', 'txt')=='edit')
+		  {
+				  $tpl = $base->_get_tpl('icd_assign_form_9.html');
+				  $sql = "SELECT * FROM icd9_rel WHERE code='".$kode."' ";
+				  $rs = $base->dbquery($sql);
 
-                        $tpl->assign(array(
-                        'VCHECKPENYAKIT'    => $checkpenyakit,
-                                                'ROW'   =>      $this->get_var('row'),
-                                                'TITLE' =>      $base->getLang('Edit ICD'),
-                                                'NAMA'  =>      $rs->fields('str'),
-                                                'KODE'  =>      $rs->fields('code'),
-                                                'NL'    =>  $rs->fields('nama_lokal'),
-                                                'KL'    =>  $rs->fields('kode_lokal'),
-                                                'ERROR'=>$this->get_var('error'),
-                                                'AKSI'  =>      'edit&kode='.$rs->fields('code'),
-                                                'DIAG'  =>      $diag,
-												'VCHECKED'  =>$checkd,
-                                                'BUTTON'        =>      $base->getLang('Update'),
-                                                'KODE_ICD'=>    $base->getLang('KODE ICD'),
-                                                'Nama_ICD'=>    $base->getLang('Nama ICD'),
-                                                'Diagnosa'=>    $base->getLang('Diagnosa'),
-                                                'Kode_Diagnosa'=>       $base->getLang('Kode Diagnosa'),
-                                                'Nama_Diagnosa'=>       $base->getLang('Nama Diagnosa'),
-                                                'Batal'=>       $base->getLang('Batal'),
-                                                'aktif'    =>  $rs->fields('is_aktif') == 't' ? 'checked' : '',
-                                                'nonaktif'    =>  $rs->fields('is_aktif') == 't' ? '' : 'checked',
-                                                ));
+				  $rd = $base->dbQuery("select myconcats(no_dtd,diagnosa_name) as nama, icddid from icd_diagnosa order by no_dtd,lower(diagnosa_name)");
+				  $diag = $rd->getMenu2('icddid', $rs->fields['icddid'],true,false,0,'');
 
-                        $this->tpl = $tpl;
-                }       elseif ($this->get_var('aksi')=='add')
-                {
-                        $rd = $base->dbQuery("select myconcats(no_dtd,diagnosa_name) as nama, icddid from icd_diagnosa order by no_dtd,lower(diagnosa_name)");
-                        $diag = $rd->getMenu2('icddid', $rs->fields['icddid'],true,false,0,'style="width:400px;" class="textbox"');
+	  if($rs->fields['header']=='t'){
+		  $checkd     = "checked=checked";
+	  }else{
+		  $checkd     = "";
+	  }
+		  if($rs->fields['penyakit'] == 't') $checkpenyakit = 'checked';
+		  else  $checkpenyakit = '';
 
-                        $tpl = $base->_get_tpl('icd_assign_form_9.html');
-                        $tpl->assign(array(
-                                                'ROW'   =>      $this->get_var('row'),
-                                                'TITLE' =>      $base->getLang('Tambah ICD'),
-                                                'KODE'  =>      '',
-                                                'NAMA'  =>      '',
-            'NL'    =>  '',
-            'KL'    =>  '',
-                                                'ERROR'=>$this->get_var('error'),
-                                                'AKSI'  =>      'add',
-                                                'DIAG'  =>      $diag,
-                                                'BUTTON'        =>      $base->getLang('Tambah'),
-                                                'KODE_ICD'=>    $base->getLang('KODE ICD'),
-                                                'Nama_ICD'=>    $base->getLang('Nama ICD'),
-                                                'Diagnosa'=>    $base->getLang('Diagnosa'),
-                                                'Kode_Diagnosa'=>       $base->getLang('Kode Diagnosa'),
-                                                'Nama_Diagnosa'=>       $base->getLang('Nama Diagnosa'),
-                                                'Batal'=>       $base->getLang('Batal')
-                                                ));
+				  $tpl->assign(array(
+				  'VCHECKPENYAKIT'    => $checkpenyakit,
+										  'ROW'   =>      $this->get_var('row', '', 'txt'),
+										  'TITLE' =>      $base->getLang('Edit ICD'),
+										  'NAMA'  =>      $rs->fields('str'),
+										  'KODE'  =>      $rs->fields('code'),
+										  'NL'    =>  $rs->fields('nama_lokal'),
+										  'KL'    =>  $rs->fields('kode_lokal'),
+										  'ERROR'=>$this->get_var('error', '', 'txt'),
+										  'AKSI'  =>      'edit&kode='.$rs->fields('code'),
+										  'DIAG'  =>      $diag,
+										  'VCHECKED'  =>$checkd,
+										  'BUTTON'        =>      $base->getLang('Update'),
+										  'KODE_ICD'=>    $base->getLang('KODE ICD'),
+										  'Nama_ICD'=>    $base->getLang('Nama ICD'),
+										  'Diagnosa'=>    $base->getLang('Diagnosa'),
+										  'Kode_Diagnosa'=>       $base->getLang('Kode Diagnosa'),
+										  'Nama_Diagnosa'=>       $base->getLang('Nama Diagnosa'),
+										  'Batal'=>       $base->getLang('Batal'),
+										  'aktif'    =>  $rs->fields('is_aktif') == 't' ? 'checked' : '',
+										  'nonaktif'    =>  $rs->fields('is_aktif') == 't' ? '' : 'checked',
+										  ));
 
-                        $this->tpl = $tpl;
-                }
-        }/*}}}*/
+				  $this->tpl = $tpl;
+		  }       elseif ($this->get_var('aksi', '', 'txt')=='add')
+		  {
+				  $rd = $base->dbQuery("select myconcats(no_dtd,diagnosa_name) as nama, icddid from icd_diagnosa order by no_dtd,lower(diagnosa_name)");
+				  $diag = $rd->getMenu2('icddid', $rs->fields['icddid'],true,false,0,'style="width:400px;" class="textbox"');
 
-        function sub_icd_assign_act_9($base)/*{{{*/
-        {
-            //    $base->db->debug = true;
-                $cek = $base->dbgetOne("select code from icd9_rel where code='".$this->get_var('kode')."'");
+				  $tpl = $base->_get_tpl('icd_assign_form_9.html');
+				  $tpl->assign(array(
+										  'ROW'   =>      $this->get_var('row', '', 'txt'),
+										  'TITLE' =>      $base->getLang('Tambah ICD'),
+										  'KODE'  =>      '',
+										  'NAMA'  =>      '',
+	  'NL'    =>  '',
+	  'KL'    =>  '',
+										  'ERROR'=>$this->get_var('error', '', 'txt'),
+										  'AKSI'  =>      'add',
+										  'DIAG'  =>      $diag,
+										  'BUTTON'        =>      $base->getLang('Tambah'),
+										  'KODE_ICD'=>    $base->getLang('KODE ICD'),
+										  'Nama_ICD'=>    $base->getLang('Nama ICD'),
+										  'Diagnosa'=>    $base->getLang('Diagnosa'),
+										  'Kode_Diagnosa'=>       $base->getLang('Kode Diagnosa'),
+										  'Nama_Diagnosa'=>       $base->getLang('Nama Diagnosa'),
+										  'Batal'=>       $base->getLang('Batal')
+										  ));
 
-                /*
-                        if($cek !='')
-                        {
-                                $error = "Kode ICD Sudah Ada !...";
-                                die("<script language='javascript'>window.location.replace('?mod=aksi_icdassign&aksi=".$this->get_var('aksi')."&error=".$error."&".SID."');</script>");
-                        }
-                */
+				  $this->tpl = $tpl;
+		  }
+  }/*}}}*/
 
-                $rec['str'] = $this->get_var('nama', '', 'txt');
-                $rec['code'] = $this->get_var('kode', '', 'txt');
-                $rec['is_aktif'] = $this->get_var('is_aktif', 't', 'txt');
-               
-                if ($this->get_var('aksi')=='edit')
-                {
-                                //update
-                        $sql = "select * from icd9_rel where code='".$this->get_var('kode', '', 'txt')."' and icd9_2010 = 't'";
-                        $rs = $base->dbQuery($sql);
+  function sub_icd_assign_act_9($base)/*{{{*/
+  {
+	  //    $base->db->debug = true;
+		  $cek = $base->dbgetOne("select code from icd9_rel where code='".$this->get_var('kode', '', 'txt')."'");
 
-                        if($rs->fields['aui']=="        ")
-                                $rec['aui'] = $rec['code'];
+		  /*
+				  if($cek !='')
+				  {
+						  $error = "Kode ICD Sudah Ada !...";
+						  die("<script language='javascript'>window.location.replace('?mod=aksi_icdassign&aksi=".$this->get_var('aksi', '', 'txt')."&error=".$error."&".SID."');</script>");
+				  }
+		  */
 
-                        $sqli = $base->db->getUpdateSql($rs,$rec);
-                                //$sql = "UPDATE icd10 SET nama='".$this->get_var('nama')."',kode='".$this->get_var('kode')."' WHERE icdid='".$this->get_var('icdid')."'";
-                        $ok = $base->dbQuery($sqli);
-                                die("<script language='javascript'>alert('Data telah diedit');window.opener.location.replace('?mod=icd_assign_9&kode=".$rec['code']."&submit=Cari&".SID."');window.close();</script>");
+		  $rec['str'] = $this->get_var('nama', '', 'txt');
+		  $rec['code'] = $this->get_var('kode', '', 'txt');
+		  $rec['is_aktif'] = $this->get_var('is_aktif', 't', 'txt');
 
-                }       elseif ($this->get_var('aksi')=='add'){
-                        //insert
-                        if($cek !='')
-                        {
-                                $error = "Kode ICD Sudah Ada !...";
-                                die("<script language='javascript'>window.location.replace('?row=".$this->get_var('row')."&mod=aksi_icdassign_9&aksi=".$this->get_var('aksi')."&error=".$error."&".SID."');</script>");
-                        }
-			
-			$rec['cui'] = '';
-			$rec['lat'] = '';
-			$rec['ts'] = '';
-			$rec['lui'] = '';
-			$rec['stt'] = '';
-			$rec['sui'] = '';
-			$rec['ispref'] = '';
-			$rec['aui'] = $rec['code'];
-			$rec['sab'] = '';
-			$rec['tty'] = '';
-			$rec['srl'] = '';
-			$rec['suppress'] = '';
-			$rec['icd9_2010'] = 't';
-                       $sql = "select * from icd9_rel where 1=2";
-                        $rs = $base->dbQuery($sql);
-                        //$sql = "INSERT INTO icd10(kode,nama) VALUES('{$kode}','{$nama}')";
-                        $sqli = $base->db->getInsertSql($rs,$rec);
-                        $ok = $base->dbquery($sqli);
-                        die("<script language='javascript'>alert('Data telah disimpan');window.opener.location.replace('?row=".$this->get_var('row')."&mod=icd_assign_9&kode=".$rec['code']."&submit=Cari&".SID."');window.close();</script>");
-                }
-                elseif ($this->get_var('aksi')=='delete')
-                {
-                        $icdid = $this->get_var('icdid');
-                        //delete
-                        $sql = "DELETE FROM icd9_rel WHERE code = '".$this->get_var('kode', '', 'txt')."' AND icd9_2010 = 't'";
-                        $rs = $base->dbquery($sql);
+		  if ($this->get_var('aksi', '', 'txt')=='edit')
+		  {
+						  //update
+				  $sql = "select * from icd9_rel where code='".$this->get_var('kode', '', 'txt')."' and icd9_2010 = 't'";
+				  $rs = $base->dbQuery($sql);
 
-                        die("<script language='javascript'>alert('Data telah dihapus');window.location.replace('?row=".$this->get_var('row', '', 'txt')."&mod=icd_assign_9&".SID."');</script>");
-                }
-        }/*}}}*/
+				  if($rs->fields['aui']=="        ")
+						  $rec['aui'] = $rec['code'];
+
+				  $sqli = $base->db->getUpdateSql($rs,$rec);
+						  //$sql = "UPDATE icd10 SET nama='".$this->get_var('nama', '', 'txt')."',kode='".$this->get_var('kode', '', 'txt')."' WHERE icdid='".$this->get_var('icdid', '', 'int')."'";
+				  $ok = $base->dbQuery($sqli);
+						  die("<script language='javascript'>alert('Data telah diedit');window.opener.location.replace('?mod=icd_assign_9&kode=".$rec['code']."&submit=Cari&".SID."');window.close();</script>");
+
+		  }       elseif ($this->get_var('aksi', '', 'txt')=='add'){
+				  //insert
+				  if($cek !='')
+				  {
+						  $error = "Kode ICD Sudah Ada !...";
+						  die("<script language='javascript'>window.location.replace('?row=".$this->get_var('row', '', 'txt')."&mod=aksi_icdassign_9&aksi=".$this->get_var('aksi', '', 'txt')."&error=".$error."&".SID."');</script>");
+				  }
+
+	  $rec['cui'] = '';
+	  $rec['lat'] = '';
+	  $rec['ts'] = '';
+	  $rec['lui'] = '';
+	  $rec['stt'] = '';
+	  $rec['sui'] = '';
+	  $rec['ispref'] = '';
+	  $rec['aui'] = $rec['code'];
+	  $rec['sab'] = '';
+	  $rec['tty'] = '';
+	  $rec['srl'] = '';
+	  $rec['suppress'] = '';
+	  $rec['icd9_2010'] = 't';
+				 $sql = "select * from icd9_rel where 1=2";
+				  $rs = $base->dbQuery($sql);
+				  //$sql = "INSERT INTO icd10(kode,nama) VALUES('{$kode}','{$nama}')";
+				  $sqli = $base->db->getInsertSql($rs,$rec);
+				  $ok = $base->dbquery($sqli);
+				  die("<script language='javascript'>alert('Data telah disimpan');window.opener.location.replace('?row=".$this->get_var('row', '', 'txt')."&mod=icd_assign_9&kode=".$rec['code']."&submit=Cari&".SID."');window.close();</script>");
+		  }
+		  elseif ($this->get_var('aksi', '', 'txt')=='delete')
+		  {
+				  $icdid = $this->get_var('icdid', '', 'int');
+				  //delete
+				  $sql = "DELETE FROM icd9_rel WHERE code = '".$this->get_var('kode', '', 'txt')."' AND icd9_2010 = 't'";
+				  $rs = $base->dbquery($sql);
+
+				  die("<script language='javascript'>alert('Data telah dihapus');window.location.replace('?row=".$this->get_var('row', '', 'txt')."&mod=icd_assign_9&".SID."');</script>");
+		  }
+  	}/*}}}*/
 
 	function sub_aksi_icd_assign_oollddss($base)/*{{{*/
 	{

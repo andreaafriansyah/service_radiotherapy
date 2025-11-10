@@ -1,0 +1,222 @@
+<!-- start farmasi_list_obat_barang -->
+<link rel="stylesheet" type="text/css" href="assets/dataTables/datatables.min.css">
+<script language="javascript" type="text/javascript" src="assets/dataTables/datatables.min.js"></script>
+<script type='text/javascript' src='assets/js/moment.min.js'></script>
+<style>
+    table tr>th {
+        &.green {
+            background: #90ee90;
+        }
+
+        &.purple {
+            background: #9370db;
+        }
+    }
+
+    dialog {
+        padding: 0;
+    }
+</style>
+
+<div class="general-container">
+
+    <form method="post" id="myForm" action="?mod=farmasi_list_obat_barang&is_log={LOG}" class="forms">
+        <header>Data Barang KFA</header>
+        <input type="hidden" name="is_log" id="is_log" value="{LOG}" />
+        <input type="hidden" name="xls" value="" />
+        <div class="padding-10 form-bg">
+            <fieldset class="fth">
+                <div>
+                    <label>Nama Barang</label>
+                    <input type="text" name="nama_brg" id="nama_brg" value="" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Kode Barang</label>
+                    <input type="text" name="kode_brg" id="kode_brg" value="" />
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>Status Mapping KFA</label>
+                    <select name="status_mapping" id="status_mapping">
+                        <option value=""></option>
+                        <option value="1">Belum Dilakukan Mapping</option>
+                        <option value="2">Dilakukan Mapping Parsial</option>
+                        <option value="3">Sudah dimapping Keseluruhan</option>
+                    </select>
+                </div>
+            </fieldset>
+            <fieldset class="fth">
+                <div>
+                    <label>&nbsp;</label>
+                    <button style="width: 100%" type="button" id="btn-search" class="btn btn-primary"><i
+                            class="fa fa-search"></i> Cari</button>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <div class="left">
+                <button type="button" class="btn btn-default"><i class="fa fa-file-excel"></i> Excel</button>
+                <a href="https://satusehat.kemkes.go.id/kfa-browser/" target="_blank" class="btn btn-success">KFA
+                    Browser</a>
+            </div>
+        </footer>
+    </form>
+
+</div>
+<div class="general-container">
+
+    <table id="table-content" width="100%" class="typ1 strp">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Kode Barang</th>
+                <th>Nama Barang</th>
+                <th class="green">BZA</th>
+                <th class="green">POV</th>
+                <th class="green">POA</th>
+                <th class="purple">POAK</th>
+                <th class="green">Medication Form</th>
+                <th class="green">Route</th>
+                <th>Satuan Sistem</th>
+                <th>Satuan HL7</th>
+                <th class="green">Komposisi
+                    <i class="fas fa-question-circle my-tooltip" title="- Contoh 91000101;Paracetamol;325;mg|91000333;Amoxicilin;300;mg<br>
+                        Uraian dari contoh di atas<br>
+                        1. KODE BZA : 91000101<br>
+                        2. NAMA ZAT AKTIF : Paracetamol<br>
+                        3. VALUE : 325<br>
+                        4. KODE : mg">
+                    </i>
+                </th>
+                <th>Fungsi</th>
+            </tr>
+        </thead>
+        <tbody>
+
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="13" style="color:#ff0000">
+                    Note: Fungsi edit hanya untuk Penyesuaian BZA, POV, POA, POAK, Medication Form, Route, dan Komposisi
+                </th>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+<script>
+    let tableContent
+
+    $(document).ready(function () {
+        // init tooltip
+        $('.my-tooltip').tooltipsy({
+            offset: [0, -5],
+            css: {
+                'padding': '10px',
+                'color': '#ffffff',
+                'background-color': '#000000',
+                'font-size': 'small',
+            }
+        });
+
+        datataTable()
+
+        $('#btn-search').off('click').on('click', (e) => {
+            e.preventDefault()
+
+            let nama_brg = $("#nama_brg").val()
+            let kode_brg = $("#kode_brg").val()
+            let status_mapping = $("#status_mapping option:selected").val()
+            datataTable(nama_brg, kode_brg, status_mapping)
+        })
+    });
+
+
+    function datataTable(nama_brg = null, kode_brg = null, status_mapping = null) {
+        if ($.fn.DataTable.isDataTable('#table-content')) {
+            $('#table-content').DataTable().destroy();
+        }
+
+        tableContent = $('#table-content').DataTable({
+            searching: false,
+            ordering: false,
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: 'index.php?mod=satusehat_farmasi_list_obat_barang_kfa&cmd=datatable_farmasi_list_obat_barang_kfa',
+                data: function (d) {
+                    d.nama_brg = nama_brg
+                    d.kode_brg = kode_brg
+                    d.status_mapping = status_mapping
+                },
+                dataSrc: 'data'
+            },
+            columns: [
+                {
+                    data: null,
+                    render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1,
+                    width: '1px',
+                },
+                { data: 'kode_brg' },
+                { data: 'nama_brg' },
+                { data: 'kfa_bza' },
+                { data: 'kfa_pov' },
+                { data: 'kfa_poa' },
+                { data: 'kfa_poak' },
+                { data: 'kfa_form_display' },
+                { data: 'route_kfa' },
+                { data: 'satuan' },
+                { data: 'satuan_hl7' },
+                {
+                    data: 'komposisi_d',
+                    render: (data) => {
+                        try {
+                            data = JSON.parse(data)
+                            return data.map(d => Object.values(d).join(';')).join('|')
+                        } catch (error) {
+                            return data
+                        }
+                    }
+                },
+                {
+                    data: null,
+                    width: '1px',
+                    render: (data, type, row) => {
+                        const btn = `
+                                <button 
+                                    class="btn btn-default btn-small btn-edit-check-ihs" 
+                                    data-kode_brg="${row.kode_brg}"
+                                >
+                                    <i class="fa fa-edit"></i>
+                                    Edit
+                                </button>`
+                        return btn
+                    },
+                },
+
+            ],
+        }).on('draw', () => {
+            $('.btn-edit-check-ihs').off('click').on('click', e => {
+                e.preventDefault
+                const kode_brg = e.currentTarget.dataset.kode_brg
+                const url = `index.php?mod=farmasi_master_nh&cmd=edit_kode_kfa&kode_brg=${kode_brg}`
+
+                let popup = window.open(url, 'edit_kode_kfa', `height=400,width=800,left=${(screen.width - 800) / 2},top=${(screen.height - 400) / 2},resizable=yes,scrollbars=yes`)
+                let checkClosed = setInterval(function () {
+                    if (popup.closed) {
+                        clearInterval(checkClosed)
+                        tableContent.ajax.reload(null, false);
+                    }
+                }, 700)
+            })
+        });
+    }
+
+</script>
+
+
+<!-- end farmasi_list_obat_barang -->

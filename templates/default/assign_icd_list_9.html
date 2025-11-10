@@ -1,4 +1,4 @@
- <!-- start assign_icd_list_9.html -->
+<!-- start assign_icd_list_9.html -->
 <div class="general-container">
 
         <form class="forms" action="?mod=icd_assign_9" method="get">
@@ -8,13 +8,13 @@
                         <fieldset class="thd">
                                 <div>
                                         <label>{Pencarian Dengan Kode}</label>
-                                        <input type="text" name="kode"  value="{VKODE}">
+                                        <input type="text" name="kode" value="{VKODE}">
                                 </div>
                         </fieldset>
-                       <fieldset class="thd">
+                        <fieldset class="thd">
                                 <div>
                                         <label>{Cari}</label>
-                                        <input type="text" name="key"  value="{KEY}">
+                                        <input type="text" name="key" value="{KEY}">
                                 </div>
                         </fieldset>
                         <fieldset class="thd">
@@ -26,7 +26,7 @@
                         </fieldset>
                 </div>
                 <footer>
-                        <input class="btn btn-primary" type="submit" name="submit"  value="{Cari}">
+                        <input class="btn btn-primary" type="submit" name="submit" value="{Cari}">
                 </footer>
         </form>
 
@@ -40,7 +40,7 @@
                         <tr>
                                 <th width="10%" align="center">{KODE_ICD} </th>
                                 <th align="center">{NM_ICD}</th>
-                               <th width="15%" align="center">{FUNGSI}</th>
+                                <th width="15%" align="center">{FUNGSI}</th>
                         </tr>
                 </thead>
                 <!-- BEGIN DYNAMIC BLOCK: row1 -->
@@ -49,11 +49,13 @@
                         <td align="center">&nbsp;{VKODE_ICD}&nbsp;</td>
                         <td>{VNAMA_ICD}</td>
                         <td align="center">
-                                <input type="button" name="" value="Edit" class="btn btn-default btn-small" onClick="NewWindow('?mod=aksi_icdassign_9&aksi=edit&kode={VKODE}&row={ROW}&{SID}','assign_icd','700','200','no');return false;">
-                                <input type="button" name="" value="Hapus" class="btn btn-default btn-small" onClick="if(confirm('{Anda_Yakin_akan_menghapus_Data_ICD_9} \'{VKODE}\'?')) window.location.replace('?mod=icd_assign_act_9&aksi=delete&row={ROW}&kode={VKODE}&{SID}','assign_icd','700','200','no'); else return false;">
+                                <input type="button" name="" value="Edit" class="btn btn-default btn-small"
+                                        onClick="NewWindow('?mod=aksi_icdassign_9&aksi=edit&kode={VKODE}&row={ROW}&{SID}','assign_icd','700','200','no');return false;">
+                                <input type="button" name="" value="Hapus" class="btn btn-default btn-small"
+                                        onClick="if(confirm('{Anda_Yakin_akan_menghapus_Data_ICD_9} \'{VKODE}\'?')) window.location.replace('?mod=icd_assign_act_9&aksi=delete&row={ROW}&kode={VKODE}&{SID}','assign_icd','700','200','no'); else return false;">
 
                                 <!-- <a href="?mod=aksi_icdassign_9&aksi=edit&kode={VKODE}&row={ROW}&{SID}" onClick="NewWindow(this.href,'assign_icd','700','200','no');return false;"><img src="images/icon/waiting.gif" align="absmiddle"></a>
-                                <a href="?mod=icd_assign_act_9&aksi=delete&row={ROW}&kode={VKODE}&{SID}" onClick="return confirm('{Anda_Yakin_akan_menghapus_Data_ICD_9} \'{VKODE}\'?');"><img src="images/icon/cancel_admission.gif" align="absmiddle"></a> -->
+                            <a href="?mod=icd_assign_act_9&aksi=delete&row={ROW}&kode={VKODE}&{SID}" onClick="return confirm('{Anda_Yakin_akan_menghapus_Data_ICD_9} \'{VKODE}\'?');"><img src="images/icon/cancel_admission.gif" align="absmiddle"></a> -->
                         </td>
                 </tr>
                 <!-- {PARENT} -->
@@ -61,7 +63,9 @@
                 <tfoot>
                         <tr>
                                 <td align="center" colspan="5">
-                                        <input class="btn btn-small btn-default" type="button" name="submit"  value="Add ICD" onClick="NewWindow('?mod=aksi_icdassign_9&aksi=add&row={ROW}&igid=&','assign_icd','500','250','no');return false;">
+                                        <input class="btn btn-small btn-default" type="button" name="submit"
+                                                value="Add ICD"
+                                                onClick="NewWindow('?mod=aksi_icdassign_9&aksi=add&row={ROW}&igid=&','assign_icd','500','250','no');return false;">
                                 </td>
                         </tr>
                         <tr>
@@ -75,4 +79,3 @@
 
 </div>
 <!-- end assign_icd_list_9.html -->
-

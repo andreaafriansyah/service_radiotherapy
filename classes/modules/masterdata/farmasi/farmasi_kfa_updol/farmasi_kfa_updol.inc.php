@@ -225,5 +225,133 @@ class farmasi_kfa_updol extends Farmasi {
     }
     $this->tpl = $tpl;
   }/*}}}*/
+
+  
+  function sub_updol_satuan_kfa_hl7($base)  /*{{{*/ 
+  {
+    // $base->db->debug = true;
+    $tpl = $base->_get_tpl('updol_satuan_kfa_hl7.html');
+    $myact = $this->get_var('act', '', 'txt');
+    $mod = $this->get_var('mod', '', 'txt');
+    $tpl->assign(array('VMOD' => $mod, 'SID' => MYSID));
+
+    if ($myact == 'upload') {
+      loadClass('Spreadsheet_Excel_Reader');
+      $xls = new Spreadsheet_Excel_Reader;
+      $xls->read($_FILES['file']['tmp_name']);
+      $data = $xls->sheets[0]['cells'];
+
+      // $this->myprint_r($data);
+
+      // cek apakah judul data yang diinput adalah benar
+      $title = $data[2][1];
+      if ($title != "UPLOAD DOWNLOAD SATUAN KFA HL7") {
+          die("<script>
+            alert('Wrong File');
+            window.location.replace('?mod=" . $mod . "&cmd=updol_satuan_kfa_hl7&" . MYSID . "');
+          </script>");
+      }
+
+      $base->db->beginTrans();
+      $ok = true;
+      $error_msg = "";
+
+      // data dimulai dari row ke 5
+      if (!empty($data)) {
+          foreach ($data as $myidx => $myrow) {
+              if ($myidx >= 5) {
+
+                  $kode_satuan = $myrow[1];
+                  $record['kode_hl7'] = $myrow[3];
+                  $record['display_hl7'] = $myrow[4];
+
+                  // Validasi mandatory
+                  if ($myrow[1] == "") {
+                    $error_msg.= "Kolom Kode Satuan masih kosong (CELL: A" . $myidx . ") <br>";
+                  } elseif ($myrow[2] == "") {
+                    $error_msg.= "Kolom Satuan masih kosong (CELL: B" . $myidx . ") <br>";
+                  }
+
+                  $sql = "SELECT * FROM mst_satuan WHERE kode_satuan = '{$kode_satuan}'";
+                  $rsi = $base->dbQuery($sql);
+                  $sqli = $base->db->getUpdateSql($rsi, $record);
+
+                  if ($ok && $error_msg == '' && $sqli != '') // jika ok dan tidak ada pesan error
+                  {
+                      $ok = $base->dbquery($sqli);
+                  }
+              }
+          }
+      }
+
+      if ($error_msg != '') $ok = false;
+
+      /*-----------------DEBUG-----------------*/
+      if ($base->db->debug) {
+          $base->db->rollBackTrans();
+          die('DEBUG : <br>' . $error_msg);
+      }
+      /*-----------------DEBUG-----------------*/
+
+      if ($ok) {
+          $base->db->CommitTrans();
+          die("<script>
+            alert('Data telah disimpan.');
+            window.location.replace('?mod=" . $mod . "&cmd=updol_satuan_kfa_hl7&" . MYSID . "');
+          </script>");
+      } else {
+          $base->db->rollBackTrans();
+          die("Data gagal disimpan. <br>" . $error_msg . " <input type='button' name='Button' value='Kembali' onclick=\"window.location.replace('?mod=" . $mod . "&cmd=updol_satuan_kfa_hl7&" . MYSID . "');\" >");
+      }
+    } elseif ($myact == 'download') {
+      require_once (KCFG_CLASSDIR . "phpexcel/phpexcel.php");
+
+      $objReader = PHPExcel_IOFactory::createReader('Excel5');
+      ob_end_clean();
+      $objPHPExcel = $objReader->load("classes/modules/migrasi_import/excel/updol_satuan_kfa_hl7.xls");
+
+      $objPHPExcel->setActiveSheetIndex(0);
+      $sql = "SELECT * FROM mst_satuan ORDER BY kode_satuan";
+      $rs = $base->dbquery($sql);
+      $startRowA = 5;
+
+      while (!$rs->EOF) {
+          $objPHPExcel->getActiveSheet()->setCellValue("A" . $startRowA, $rs->fields['kode_satuan']);
+          $objPHPExcel->getActiveSheet()->setCellValue("B" . $startRowA, $rs->fields['satuan']);
+          $objPHPExcel->getActiveSheet()->setCellValue("C" . $startRowA, $rs->fields['kode_hl7']);
+          $objPHPExcel->getActiveSheet()->setCellValue("D" . $startRowA, $rs->fields['display_hl7']);
+          $startRowA++;
+          $rs->movenext();
+      }
+
+      $objPHPExcel->setActiveSheetIndex(1);
+      $sql = "SELECT kode_hl7, display_hl7 FROM mst_satuan_hl7 ORDER BY mshl7id";
+      $rs = $base->dbquery($sql);
+      $startRowB = 5;
+
+      while (!$rs->EOF) {
+          $objPHPExcel->getActiveSheet()->setCellValue("A" . $startRowB, $rs->fields['kode_hl7']);
+          $objPHPExcel->getActiveSheet()->setCellValue("B" . $startRowB, $rs->fields['display_hl7']);
+          $startRowB++;
+          $rs->movenext();
+      }
+
+      $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+
+      // set sheet aktif yang pertama kali terbuka adalah sheet pertama
+      $objPHPExcel->setActiveSheetIndex(0);
+
+      // tutup 3 header dibawah jika tidak otomatis save as (download)
+      header('Content-Type: application/vnd.ms-excel');
+      header('Content-Disposition: attachment;filename="updol_satuan_kfa_hl7.xls"');
+      header('Cache-Control: max-age=0');
+      $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+
+      // langsung download di browser
+      $objWriter->save('php://output');
+      exit;
+    }
+    $this->tpl = $tpl;
+  }/*}}}*/
 }
 ?>

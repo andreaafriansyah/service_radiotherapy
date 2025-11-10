@@ -111,16 +111,19 @@ var patientDiagnosa = {
 				var icdids = [];
 				var namas  = {};
 				var utamas = {};
+				var procedures = {};
 
 				/* loop data */
 				$.each(list, function(){
 					var kode_nama = $(this).find('td:first').html().trim();
 					var is_utama 	= $(this).find('#is_utama').is(':checked');
 					var icdid 		= $(this).find('#icdid').val();
+					var procedure     = $(this).find('#procedure').val();
 
 					icdids.push(icdid);
 					namas[icdid] = kode_nama;
 					utamas[icdid] = is_utama ? 't' : 'f';
+					procedures[icdid] = procedure;
 				});
 
 				if ( icdids.length > 0 ) {
@@ -130,6 +133,7 @@ var patientDiagnosa = {
 						id: icdids,
 						cito: utamas,
 						text: namas,
+						procedure: procedures,
 						mdl: _MDL, /* myTask : ICD 9 CM di Laporan Operasi */
 						JWT: _JWT
 					};

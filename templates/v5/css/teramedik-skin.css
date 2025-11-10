@@ -1111,6 +1111,11 @@ fieldset {
     width: 90%;
     max-width:1200px;
   }
+
+  .modal-xxl {
+    width: 90%;
+    max-width:1800px;
+  }
 }
 
 ul#select_service li a {

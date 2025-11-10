@@ -1,203 +1,219 @@
 <!-- B: eclaim_print.html -->
 <style type="text/css">
-	#previews {margin-top:40px;}
-		
-	#lhd {border-bottom: 2.5px solid #000;}
-	#lhd .lgo {height:70px; margin-right: 15px;}
-	#lhd .lgo img {height:70px;}
-	
-	#lhd .ttl { width:83%; }
-	
-	#lhd .ttl span.nme { font-size: 15px; }
-	
-	#lhd .ttl span.berkas {
-		color: grey;
-		display:inline;
-		font-size: 15px;
-		font-style: italic;
-		font-weight: bold;
-	}
-	
-	#lhd .ttl span.date {
-		float: right;
-		font-size: 15px;
-		font-style: italic;
-		font-weight: bold;
-	}
-	
-	h3.bdr { border-bottom: 1.8px solid #000; }
-	
-	#previews hr {}
-	
-	#previews table.pad td.isi { text-indent : -3px; }
-	
-	@media print {
-		#previews {
-			margin: 0px;
-		}
-		
-		@page {
-			margin:20px;
-		}
-	}
-</style>
+        #previews {margin-top:40px;}
 
+        #lhd {border-bottom: 2.5px solid #000;}
+        #lhd .lgo {height:70px; margin-right: 15px;}
+        #lhd .lgo img {height:70px;}
+
+        #lhd .ttl { width:83%; }
+
+        #lhd .ttl span.nme { font-size: 15px; }
+
+        #lhd .ttl span.berkas {
+                color: grey;
+                display:inline;
+                font-size: 15px;
+                font-style: italic;
+                font-weight: bold;
+        }
+
+        #lhd .ttl span.date {
+                float: right;
+                font-size: 15px;
+                font-style: italic;
+                font-weight: bold;
+        }
+
+        h3.bdr { border-bottom: 1.8px solid #000; }
+
+        #previews hr {}
+
+        #previews table.pad td.isi { text-indent : -3px; }
+
+        @media print {
+                #previews {
+                        margin: 20px;
+                }
+
+                @page {
+                        margin:20px;
+                }
+        }
+</style>
 <script language="javascript">
-	function printing(){
-		document.getElementById('divButtons').style.display='none';
-		window.print();
-		document.getElementById('divButtons').style.display='';
-	}
+        function printing(){
+                document.getElementById('divButtons').style.display='none';
+                window.print();
+                document.getElementById('divButtons').style.display='';
+        }
 </script>
 
-<div id="functions">
-	<ul>
-		<li><a href="#" onClick="window.print();">Print</a></li>
-		<li><a href="#" onClick="window.close();">Close</a></li>
-	</ul>
+<div id="functions" style="{DISP_PRINT}">
+        <ul>
+                <li><a href="#" onClick="window.print();">Print</a></li>
+                <li><a href="#" onClick="window.close();">Close</a></li>
+        </ul>
 </div>
 
 <div id="previews">
-	<div id="lhd">
-		<div class="lgo"><img src="bpjs/eklaim.png"></div>
-		<div class="ttl">
-				<span class="nme">KEMENTERIAN KESEHATAN REPUBLIK INDONESIA</span>
-				<span class="berkas">Berkas Klaim Individual Pasien</span>
-				<span class="date">{DISDATE}<br>{NAMA_PASIEN}</span>
-			</div>
-	</div>
+            <div id="lhd">
+                <div class="lgo"><img src="bpjs/eklaim.png"></div>
+                <div class="ttl">
+                        <span class="nme">KEMENTERIAN KESEHATAN REPUBLIK INDONESIA</span>
+                        <span class="berkas">Berkas Klaim Individual Pasien</span>
+                        <span class="date">{PAYORCD}<br>{DISDATE}</span>
+                    </div>
+            </div>
 
-	<!-- bodyna -->
-	<table width="100%" class="pad">
-		<tr>
-			<td style="width:20%">Kode Rumah Sakit</td>
-			<td style="width:30%" class="isi">: {KODERS}</td>
-			<td style="width:20%">Kelas Rumah Sakit</td>
-			<td class="isi">: {KELASRS}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Nama RS</td>
-			<td class="isi">: {NAMARS}</td>
-			<td style="width:20%">Jenis Tarif</td>
-			<td class="isi">: {JENISTRF}</td>
-		</tr>
-	</table>
+            <!-- bodyna -->
+            <table width="100%" class="pad">
+                <tr>
+                    <td style="width:20%">Kode Rumah Sakit</td>
+                    <td style="width:30%" class="isi">: {KODERS}</td>
+                    <td style="width:20%">Kelas Rumah Sakit</td>
+                    <td class="isi">: {KELASRS}</td>
+                </tr>
+                <tr>
+                    <td style="width:20%">Nama RS</td>
+                    <td class="isi">: {NAMARS}</td>
+                    <td style="width:20%">Jenis Tarif</td>
+                    <td class="isi">: {JENISTRF}</td>
+                </tr>
+            </table>
 
-	<hr>
+            <hr>
+            <table width="100%" class="pad" style="font-size:10px">
+                <tr>
+                    <td style="width:20%">Nomor Peserta</td>
+                    <td style="width:30%" class="isi">: {NOKA}</td>
+                    <td style="width:20%">No SEP</td>
+                    <td class="isi">: {NOSEP}</td>
+                </tr>
+                <tr>
+                    <td style="width:20%">Nomor Rekam Medis</td>
+                    <td class="isi">: {NORM}</td>
+                    <td style="width:20%">Tanggal Masuk</td>
+                    <td class="isi">: {TGLMSK}</td>
+                </tr>
+                <tr>
+                    <td style="width:20%">Umur Tahun</td>
+                    <td class="isi">: {UMURTHN}</td>
+                    <td style="width:20%">Tanggal Keluar</td>
+                    <td class="isi">: {TGLKLR}</td>
+                </tr>
+                <tr>
+                    <td style="width:20%">Umur Hari</td>
+                    <td class="isi">: {UMURHR}</td>
+                    <td style="width:20%">Jenis Perawatan</td>
+                    <td class="isi">: {JNSPRAWATAN}</td>
+                </tr>
+                <tr>
+                    <td style="width:20%">Tanggal Lahir</td>
+                    <td class="isi">: {TGLLAHIR}</td>
+                    <td style="width:20%">Cara Pulang</td>
+                    <td class="isi">: {CARAPLG}</td>
+                </tr>
+                <tr>
+                    <td style="width:20%">Jenis Kelamin</td>
+                    <td class="isi">: {JNSKELAMIN}</td>
+                    <td style="width:20%">LOS</td>
+                    <td class="isi">: {LOS}</td>
+                </tr>
+                <tr>
+                    <td style="width:20%">Kelas Perawatan</td>
+                    <td class="isi">: {KLSPERAWATAN}</td>
+                    <td style="width:20%">Berat Lahir</td>
+                    <td class="isi">: {BERATLAHIR}</td>
+                </tr>
+                 <tr>
+                    <td style="width:20%">Nomor Register SITB
+                            <td class="isi">: {SITB}</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            </tr>
 
-	<table width="100%" class="pad">
-		<tr>
-			<td style="width:20%">Nomor Peserta</td>
-			<td style="width:30%" class="isi">: {NOKA}</td>
-			<td style="width:20%">No SEP</td>
-			<td class="isi">: {NOSEP}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Nomor Rekam Medis</td>
-			<td class="isi">: {NORM}</td>
-			<td style="width:20%">Tanggal Masuk</td>
-			<td class="isi">: {TGLMSK}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Umur Tahun</td>
-			<td class="isi">: {UMURTHN}</td>
-			<td style="width:20%">Tanggal Keluar</td>
-			<td class="isi">: {TGLKLR}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Umur Hari</td>
-			<td class="isi">: {UMURHR}</td>
-			<td style="width:20%">Jenis Perawatan</td>
-			<td class="isi">: {JNSPRAWATAN}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Tanggal Lahir</td>
-			<td class="isi">: {TGLLAHIR}</td>
-			<td style="width:20%">Cara Pulang</td>
-			<td class="isi">: {CARAPLG}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Jenis Kelamin</td>
-			<td class="isi">: {JNSKELAMIN}</td>
-			<td style="width:20%">LOS</td>
-			<td class="isi">: {LOS}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Kelas Perawatan</td>
-			<td class="isi">: {KLSPERAWATAN}</td>
-			<td style="width:20%">Berat Lahir</td>
-			<td class="isi">: {BERATLAHIR}</td>
-		</tr>
-	</table>
+            </table>
 
-	<hr>
-	
-	<table width="100%" class="pad">
+            <hr>
+
+            <table width="100%" class="pad" style="font-size:10px">
+                <tr>
+                    <td valign="top" style="width:20%">Diagnosa Utama</td>
+                    <td colspan="3" valign="top" style="width:20%" class="isi">: {DIAGNOSAUTAMA}</td>
+                    </tr>
+                <tr>
+                    <td valign="top" style="width:20%"><div data-canvas-width="130.22666666666666">Diagnosa Sekunder</div></td>
+                    <td colspan="3" valign="top" style="width:20%;height:120px;" class="isi">: {DIAGNOSASEK}</td>
+                    </tr>
+                <tr>
+                    <td valign="top" style="width:20%">Procedure </td>
+                    <td colspan="3" valign="top" style="width:20%;height:120px;" class="isi">:{ICD9}</td>
+                    </tr>
+                <tr>
+                    <td style="width:20%" valign="top">ADL Sub Acute</td>
+                    <td style="width:20%" valign="top" class="isi">: {ACUTE}</td>
+                    <td style="width:20%">ADL Cronic </td>
+                    <td class="isi">: {CRONIC}</td>
+                </tr>
+            </table>
+            <br><br><br>
+            <h4 class="bdr">Hasil Grouping</h4>
+            <hr>
+
+            <table width="100%" class="pad" style="font-size:10px">
+                <tr>
+                    <td style="width:20%">INA-CBG</td>
+                    <td style="width:10%" class="isi">: {KODECBG}</td>
+                    <td style="width:40%" class="isi">{DESC}</td>
+                    <td style="width:30%" align="right" class="isi">{TOTCBG}</td>
+                </tr>
+                <tr>
+                    <td style="width:20%">Sub Acute</td>
+                    <td class="isi">: -</td>
+                    <td style="width:20%" class="isi">-</td>
+                    <td class="isi" align="right">{SUBACUTE}</td>
+                </tr>
+                <tr>
+                    <td style="width:20%">Cronic</td>
+                    <td class="isi">: -</td>
+                    <td style="width:20%" class="isi">-</td>
+                    <td class="isi" align="right">{CRONICRP}</td>
+                </tr>
 		<tr>
-			<td valign="top" style="width:20%">Diagnosa Utama</td>
-			<td colspan="3" valign="top" style="width:20%" class="isi">: {DIAGNOSAUTAMA}</td>
-			</tr>
-		<tr>
-			<td valign="top" style="width:20%"><div data-canvas-width="130.22666666666666">Diagnosa Sekunder</div></td>
-			<td colspan="3" valign="top" style="width:20%;height:120px;" class="isi">: {DIAGNOSASEK}</td>
-			</tr>
-		<tr>
-			<td valign="top" style="width:20%">Procedure </td>
-			<td colspan="3" valign="top" style="width:20%;height:120px;" class="isi">:{ICD9}</td>
-			</tr>
-		<tr>
-			<td style="width:20%" valign="top">ADL Sub Acute</td>
-			<td style="width:20%" valign="top" class="isi">: {ACUTE}</td>
-			<td style="width:20%">ADL Cronic </td>
-			<td class="isi">: {CRONIC}</td>
-		</tr>
-	</table>
-	
-	<h3 class="bdr">Hasil Grouping</h3>
-	
-	<table width="100%" class="pad">
-		<tr>
-			<td style="width:20%">INA-CBG</td>
-			<td style="width:10%" class="isi">: {KODECBG}</td>
-			<td style="width:60%" class="isi">{DESC}</td>
-			<td class="isi">{TOTCBG}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Sub Acute</td>
-			<td class="isi">: -</td>
-			<td style="width:20%" class="isi">-</td>
-			<td class="isi">{SUBACUTE}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Cronic</td>
-			<td class="isi">: -</td>
-			<td style="width:20%" class="isi">-</td>
-			<td class="isi">{CRONICRP}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Special CMG</td>
-			<td class="isi">: -</td>
-			<td style="width:20%" class="isi">-</td>
-			<td class="isi">&nbsp;</td>
-		</tr>
-	</table>
-	
-	<hr>
-	
-	<table width="100%" class="pad">
-		<tr>
-			<td style="width:20%">Total Tarif</td>
-			<td class="isi">:&nbsp;</td>
-			<td style="width:20%" class="isi">&nbsp;</td>
-			<td class="isi">{TOTALTARIF}</td>
-		</tr>
-		<tr>
-			<td style="width:20%">Tarif RS</td>
-			<td class="isi">:&nbsp;</td>
-			<td style="width:20%" class="isi">&nbsp;</td>
-			<td class="isi">{TARIFRS}</td>
-		</tr>
-	</table>
-</div>
+                    <td style="width:20%">Penggunaan Dializer</td>
+		    <td class="isi">: {VDIAL}</td>
+		    <td style="width:20%" class="isi">{VPERDIAL}</td>
+                    <td class="isi" align="right">{VTOTDIAL}</td>
+                </tr>
+                {SPECIAL_CMG}
+                <!-- <tr>
+                    <td style="width:20%">Special CMG</td>
+                    <td class="isi">: {VSPECIALCMG}</td>
+                    <td style="width:20%" class="isi"> {VSPECIALCMGDESC} </td>
+                    <td class="isi">&nbsp;</td>
+                </tr> -->
+            </table>
+
+            <hr>
+
+                <table width="100%" class="pad">
+                    <tr>
+                        <td style="width:20%">Total Tarif</td>
+                        <td style="width:10%" class="isi">:&nbsp;</td>
+                        <td style="width:40%" class="isi">&nbsp;</td>
+                        <td style="width:30%" class="isi" align="right">{TOTALTARIF}</td>
+                    </tr>
+                    <!-- <tr>
+                        <td style="width:20%">Tarif RS</td>
+                        <td class="isi">:&nbsp;</td>
+                        <td style="width:20%" class="isi">&nbsp;</td>
+                        <td class="isi">{TARIFRS}</td>
+                    </tr> -->
+                </table>
+                <br><br><br>
+            <hr style="height:1px;background-color: black;">
+        </div>
 
 <!-- E: eclaim_print.html -->
+

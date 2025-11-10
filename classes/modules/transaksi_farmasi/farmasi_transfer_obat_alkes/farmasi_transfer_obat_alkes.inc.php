@@ -6440,6 +6440,7 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
           $rs->fields['mytypename'] = "Inventory Return From Patient <b>( No. Resep : ".$no_resep." )</b>";
       }
 
+      $is_excel = ($this->get_var('xls') == 'yes');
       $tpl->assignDynamic('row',array(
         'VMOVEDATE'   => $d->dbtstamp2string($rs->fields['mytrans_date']),
         'VREFNO'      => $rs->fields['myreff_code'],
@@ -6447,20 +6448,28 @@ class farmasi_transfer_obat_alkes extends transaksi_farmasi
         'VTRANSTYPE'  => $rs->fields['mytypename'],
         'VEXPDATE'    => $d->dbtstamp2string($rs->fields['myexp_date']),
         
-        'VUOM'        => $rs->fields['mykode_satuan'],
-        'VWACOST'     => $this->format_money($base, $rs->fields['amount'] / $rs->fields['vol']),
+	'VUOM'        => $rs->fields['mykode_satuan'],
+	'VWACOST'     => ($is_excel)
+                        ? number_format($rs->fields['amount'] / $rs->fields['vol'], 0, '', '')
+                        : $this->format_money($base, $rs->fields['amount'] / $rs->fields['vol']),
         
         'VFROM'       => $rs->fields['myfrom'],
         'VTO'         => $rs->fields['myto'],
         
         'VOUT'        => ($rs->fields['vol'] < 0) ? abs($rs->fields['vol']) : '',
-        'VAMOUNT_OUT' => ($rs->fields['vol'] < 0) ? $this->format_money($base, abs($rs->fields['amount'])) : '',    
+    	'VAMOUNT_OUT' => ($rs->fields['vol'] < 0)
+                        ? ($is_excel ? number_format(abs($rs->fields['amount']), 0, '', '')
+                                     : $this->format_money($base, abs($rs->fields['amount'])))
+                        : '',	
         
         'VIN'         => ($rs->fields['vol'] > 0) ? $rs->fields['vol'] : '',
-        'VAMOUNT_IN'  => ($rs->fields['vol'] > 0) ? $this->format_money($base, $rs->fields['amount']) : '' ,
+	'VAMOUNT_IN'  => ($rs->fields['vol'] > 0)
+                        ? ($is_excel ? number_format($rs->fields['amount'], 0, '', '')
+                                     : $this->format_money($base, $rs->fields['amount']))
+                        : '',
         
         'VQTY'        => $totvol,
-        'VAMOUNT'     => $this->format_money($base, $totamount),
+	'VAMOUNT'     => $is_excel ? number_format($totamount, 0, '', '') : $this->format_money($base, $totamount),
         'VOTHER_REFNO'=> $rs->fields['myother_reff_code'],
       ));
       $tpl->parseConcatDynamic('row');

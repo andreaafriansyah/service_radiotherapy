@@ -6466,6 +6466,12 @@ class resep_pasien extends transaksi_farmasi
     $tgl = $this->get_var('tgl');
     $asl = $this->get_var('asl');
     $mode = $this->get_var('mode');
+
+    $kuisioner_hidden = "";
+    if($pid == 0){
+      $kuisioner_hidden .= "display:none;";
+    }
+    // E: CEK JIKA PASIEN OTC, DAN RANAP
   
     $tpl->assign(array(
       'vkode'     =>  $kode,    
@@ -6479,6 +6485,7 @@ class resep_pasien extends transaksi_farmasi
       'Alamat Pasien' =>  $tgl,
       'SID'     =>  MYSID,
       'vkode_trans_daily' => ($kode!='')? $base->db->GetOne('SELECT kode_trans_daily FROM transaksi WHERE kode_trans='.$kode):'0',//add icep
+      'VDISP_KUISIONER' => $kuisioner_hidden,
     ));
     $this->tpl = $tpl;
   }/*}}}*/
@@ -9947,6 +9954,28 @@ class resep_pasien extends transaksi_farmasi
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&regpid=".$rs->fields['noreg']."&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
 
+        $db_kuisioner = "SELECT b.kode_trans_farmasi, d.did, c.regpid
+                            FROM transaksi_daily a
+                            LEFT JOIN transaksi_tanggapan_kuisioner b ON b.kode_trans_farmasi = a.kode_trans
+                            LEFT JOIN regpatient c ON c.regpid = a.noreg
+                            LEFT JOIN department d ON d.did = c.current_dept_nr
+                            WHERE a.kode_trans=".$rs->fields['kode_trans'];
+        $rs_kuisioner = $base->dbquery($db_kuisioner);
+
+        $kuisioner_color = "";
+        $kuisioner_hidden = "";
+
+        if($rs->fields['kode_trans'] != $rs_kuisioner->fields['kode_trans_farmasi']){
+          $kuisioner_color .= "color:red;";
+          if($rs->fields['pid'] == 0){
+            $kuisioner_hidden .= "display:none;";
+          }
+        } else {
+          $kuisioner_color .= "color:green;";
+        }
+
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=tanggapan_kuisioner&pid=".$rs->fields['pid']."&regpid=".$rs->fields['noreg']."&kode_trans=".$rs->fields['kode_trans']."&".MYSID."', 'tanggapan_kuisioner', 'fullscreen=yes');\"><i title=\"Tanggapan Kuisioner\" class=\"fas fa-folder-open\" style=\"font-size: 1.5em; float:left; ".$kuisioner_color." ".$kuisioner_hidden."\"></i></a>";
+
 
         if($rs->fields['jk']=='m') $jk = $base->getLang('Laki-laki');
         else $jk = $base->getLang('Perempuan');
@@ -12586,6 +12615,29 @@ class resep_pasien extends transaksi_farmasi
           // $penjualan .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_penjualan_resep&from=copy&&kode_trans=".$kode_trans."&".MYSID."', 'penjualan_resep', 600, 600, 'yes');\"><img src=\"images/icon/print[1].gif\" style=\"float:none\" border=\"0\" title=\"Print Copy Resep\" alt=\"Print Copy Resep\"></a>"; 
           $penjualan="<a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_penjualan_resep&kode_trans=".$kode_trans."&".MYSID."', 'penjualan_resep', 600, 600, 'yes');\"><i title=\"Print Penjualan Resep\" class=\"fas fa-file-alt fa-lg\"></i></a>";
           // $penjualan .= "&nbsp; <a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_penjualan_resep&from=copy&&kode_trans=".$kode_trans."&".MYSID."', 'penjualan_resep', 600, 600, 'yes');\"><i title=\"Print Copy Resep\" class=\"fas fa-copy fa-lg\"></i></a>";
+
+          // B: CEK JIKA KUISIONER BELUM DIISI, OTC, DAN RANAP
+          $db_kuisioner = "SELECT b.kode_trans_farmasi, d.did, c.regpid
+                            FROM transaksi a
+                            LEFT JOIN transaksi_tanggapan_kuisioner b ON b.kode_trans_farmasi = a.kode_trans
+                            LEFT JOIN regpatient c ON c.regpid = a.noreg
+                            LEFT JOIN department d ON d.did = c.current_dept_nr
+                            WHERE a.kode_trans=".$kode_trans;
+          $rs_kuisioner = $base->dbquery($db_kuisioner);
+          $kuisioner_color = "";
+          $kuisioner_hidden = "";
+
+          if($kode_trans != $rs_kuisioner->fields['kode_trans_farmasi']){
+            $kuisioner_color .= "red";
+            if($this->get_medical_record_id($rs->fields['pid']) == 'OTC'){
+              $kuisioner_hidden .= "none";
+            }
+          } else {
+            $kuisioner_color .= "green";
+          }
+          // E: CEK JIKA KUISIONER BELUM DIISI, OTC, DAN RANAP
+
+          $kuisioner = "<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=tanggapan_kuisioner&pid=".$pid."&regpid=".$rs_kuisioner->fields['regpid']."&kode_trans=".$kode_trans."&".MYSID."', 'tanggapan_kuisioner', 'fullscreen=yes');\"><i title=\"Tanggapan Kuisioner\" class=\"fas fa-folder-open fa-lg\" style=\"color:".$kuisioner_color."; display:".$kuisioner_hidden."\"></i></a>";
           
                     $hutang='';
           if ($this->_is_order($base,$kode_trans)==true)
@@ -15335,6 +15387,26 @@ class resep_pasien extends transaksi_farmasi
         if($rs->fields['jk']=='m') $jk = $base->getLang('Laki-laki');
         else $jk = $base->getLang('Perempuan');
 
+        $db_kuisioner = "SELECT b.kode_trans_farmasi, d.did, c.regpid
+                            FROM transaksi_daily a
+                            LEFT JOIN transaksi_tanggapan_kuisioner b ON b.kode_trans_farmasi = a.kode_trans
+                            LEFT JOIN regpatient c ON c.regpid = a.noreg
+                            LEFT JOIN department d ON d.did = c.current_dept_nr
+                            WHERE a.kode_trans=".$rs->fields['kode_trans'];
+        $rs_kuisioner = $base->dbquery($db_kuisioner);
+
+        $kuisioner_color = "";
+        $kuisioner_hidden = "";
+
+        if($rs->fields['kode_trans'] != $rs_kuisioner->fields['kode_trans_farmasi']){
+          $kuisioner_color .= "color:red;";
+          if($rs->fields['pid'] == 0){
+            $kuisioner_hidden .= "display:none;";
+          }
+        } else {
+          $kuisioner_color .= "color:green;";
+        }
+
         $fungsi  ='<img src="images/acknowledge.png" title="Acknowledge Recipe" onclick="acknowledge('.$rs->fields['kode_trans'].',\''.$rs->fields['no_resep'].'\',\''.$rs->fields['type_data'].'\');" style="cursor:pointer;" />';
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('cetak.php?mod=resep_pasien_noheader&cmd=print_copy_resep_baru&from=copy&&kode_trans=".$rs->fields['kode_trans']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/print[1].gif\" style=\"float:none\" border=\"0\" title=\"Print Copy Resep\" alt=\"Print Copy Resep\"></a>";
@@ -15349,6 +15421,8 @@ class resep_pasien extends transaksi_farmasi
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('index.php?mod=patient_noheader&cmd=catatan_penting&regpid=".$rs->fields['noreg']."&pid=".$rs->fields['pid']."&".MYSID."', 'copy_resep', 600, 600, 'yes');\"><img src=\"images/icon/data_medis.gif\" style=\"float:none;".$style."\" border=\"0\" title=\"Catatan Penting\" alt=\"Print Copy Resep\"></a>";
 
         $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"popFullScreen('index5.php?mod=v5_only#m/patient/patient_medication/medication_chart/?pid=".$rs->fields['pid']."&regpid=".$rs->fields['noreg']."');\"><img src=\"images/charmap.gif\" style=\"float:none;\" border=\"0\" title=\"Medication Chart\" alt=\"Medication Chart\"></a>";
+
+        $fungsi .= "<a href=\"javascript:void(0);\" onclick=\"NewWindow('?mod=resep_pasien_noheader&cmd=tanggapan_kuisioner&pid=".$rs->fields['pid']."&regpid=".$rs->fields['noreg']."&kode_trans=".$rs->fields['kode_trans']."&".MYSID."', 'tanggapan_kuisioner', 'fullscreen=yes');\"><i title=\"Tanggapan Kuisioner\" class=\"fas fa-folder-open\" style=\"font-size: 1.5em; float:left; ".$kuisioner_color." ".$kuisioner_hidden."\"></i></a>";
 
         if($rs->fields['resep_hari_ini']=='') { 
           if($rs->fields['is_cito'] == 't') {
@@ -18997,6 +19071,183 @@ class resep_pasien extends transaksi_farmasi
     }
   }
   //E: mobile_jknv2_new
+
+  function sub_tanggapan_kuisioner($base) 
+  {
+    // if($_SESSION['userdata']->pid=='1') $base->db->debug = true;
+    $tpl = $base->_get_tpl('tanggapan_kuisioner.html');
+    $pid = $this->get_var('pid', '', 'txt');
+    $regpid = $this->get_var('regpid', '', 'txt');
+    $kode_trans = $this->get_var('kode_trans', '', 'txt');
+
+    $check_kode_trans_farmasi = $base->dbgetone("SELECT kode_trans FROM transaksi WHERE kode_trans = ".$kode_trans);
+
+    if($check_kode_trans_farmasi){
+      $sql = "SELECT get_name(a.kode_dr) AS nama_dokter, a.nama_pasien, a.noreg, a.no_resep, a.tgl_resep, c.name_formal, d.data 
+              FROM transaksi a
+              LEFT JOIN regpatient b ON b.regpid = a.noreg
+              LEFT JOIN department c ON c.did = b.current_dept_nr
+              LEFT JOIN transaksi_tanggapan_kuisioner d ON d.kode_trans_farmasi = a.kode_trans
+              WHERE a.kode_trans = ".$kode_trans;
+      $rs = $base->dbQuery($sql);
+    } else {
+      $sql = "SELECT get_name(a.kode_dr) AS nama_dokter, a.nama_pasien, a.noreg, a.no_resep, a.tgl_resep, c.name_formal, d.data 
+            FROM transaksi_daily a
+            LEFT JOIN regpatient b ON b.regpid = a.noreg
+            LEFT JOIN department c ON c.did = b.current_dept_nr
+            LEFT JOIN transaksi_tanggapan_kuisioner d ON d.kode_trans_farmasi = a.kode_trans
+            WHERE a.kode_trans = ".$kode_trans;
+      $rs = $base->dbQuery($sql);
+    }
+
+    $dataKuisioner = json_decode($rs->fields['data'], true);
+    $data = [];
+    $no = 0;
+
+    if($dataKuisioner != null) {
+      foreach($dataKuisioner as $key => $val)
+      {
+        $no++;
+        foreach($val['pertanyaan_'.$no] as $key => $value)
+        {
+          $data[$key] = $value;
+        }
+      } 
+    }
+
+    $tpl->assign(array(
+        'VNAMA_DOKTER' => $rs->fields['nama_dokter'],
+        'VNAMA_PASIEN' => $rs->fields['nama_pasien'],
+        'VNOREG' => $rs->fields['noreg'],
+        'VNO_RESEP' => $rs->fields['no_resep'],
+        'VTGL_RESEP' => date('d-m-Y',strtotime($rs->fields['tgl_resep'])),
+        'VDEPARTMENT' => $rs->fields['name_formal'],
+        'vpid' => $pid,
+        'vregpid' => $regpid,
+        'vkode' => $kode_trans,
+        // SELECT DATA 1-1 - 1-4
+        'SEL1_1_1' => $data['1_1'] == 'OV000052' ? 'checked' : '',
+        'SEL1_1_2' => $data['1_1'] == 'OV000053' ? 'checked' : '',
+        'SEL1_2_1' => $data['1_2'] == 'OV000052' ? 'checked' : '',
+        'SEL1_2_2' => $data['1_2'] == 'OV000053' ? 'checked' : '',
+        'SEL1_3_1' => $data['1_3'] == 'OV000052' ? 'checked' : '',
+        'SEL1_3_2' => $data['1_3'] == 'OV000053' ? 'checked' : '',
+        'SEL1_4_1' => $data['1_4'] == 'OV000052' ? 'checked' : '',
+        'SEL1_4_2' => $data['1_4'] == 'OV000053' ? 'checked' : '',
+        // SELECT DATA 2-1 - 2-4
+        'SEL2_1_1' => $data['2_1'] == 'OV000052' ? 'checked' : '',
+        'SEL2_1_2' => $data['2_1'] == 'OV000053' ? 'checked' : '',
+        'SEL2_2_1' => $data['2_2'] == 'OV000052' ? 'checked' : '',
+        'SEL2_2_2' => $data['2_2'] == 'OV000053' ? 'checked' : '',
+        'SEL2_3_1' => $data['2_3'] == 'OV000052' ? 'checked' : '',
+        'SEL2_3_2' => $data['2_3'] == 'OV000053' ? 'checked' : '',
+        'SEL2_4_1' => $data['2_4'] == 'OV000052' ? 'checked' : '',
+        'SEL2_4_2' => $data['2_4'] == 'OV000053' ? 'checked' : '',
+        // SELECT DATA 3-1 - 3-5
+        'SEL3_1_1' => $data['3_1'] == 'OV000052' ? 'checked' : '',
+        'SEL3_1_2' => $data['3_1'] == 'OV000053' ? 'checked' : '',
+        'SEL3_2_1' => $data['3_2'] == 'OV000052' ? 'checked' : '',
+        'SEL3_2_2' => $data['3_2'] == 'OV000053' ? 'checked' : '',
+        'SEL3_3_1' => $data['3_3'] == 'OV000052' ? 'checked' : '',
+        'SEL3_3_2' => $data['3_3'] == 'OV000053' ? 'checked' : '',
+        'SEL3_4_1' => $data['3_4'] == 'OV000052' ? 'checked' : '',
+        'SEL3_4_2' => $data['3_4'] == 'OV000053' ? 'checked' : '',
+        'SEL3_5_1' => $data['3_5'] == 'OV000052' ? 'checked' : '',
+        'SEL3_5_2' => $data['3_5'] == 'OV000053' ? 'checked' : '',
+        'SID' => MYSID,
+    ));
+    $this->tpl = &$tpl;
+  }
+
+  function sub_act_tanggapan_kuisioner($base) 
+  {
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    $kode_trans = $this->get_var('kode_trans', '', 'txt');
+    $pid = $this->get_var('pid', '', 'txt');
+    $regpid = $this->get_var('regpid', '', 'txt');
+
+    // AMBIL DATA TANGGAPAN KUISIONER
+    $data_1_1 = $this->get_var('1_1', '', 'txt');
+    $data_1_2 = $this->get_var('1_2', '', 'txt');
+    $data_1_3 = $this->get_var('1_3', '', 'txt');
+    $data_1_4 = $this->get_var('1_4', '', 'txt');
+
+    $data_2_1 = $this->get_var('2_1', '', 'txt');
+    $data_2_2 = $this->get_var('2_2', '', 'txt');
+    $data_2_3 = $this->get_var('2_3', '', 'txt');
+    $data_2_4 = $this->get_var('2_4', '', 'txt');
+
+    $data_3_1 = $this->get_var('3_1', '', 'txt');
+    $data_3_2 = $this->get_var('3_2', '', 'txt');
+    $data_3_3 = $this->get_var('3_3', '', 'txt');
+    $data_3_4 = $this->get_var('3_4', '', 'txt');
+    $data_3_5 = $this->get_var('3_5', '', 'txt');
+
+    $sql_header = "SELECT a.pid, b.did, b.name_formal, c.kode_dr AS pid_dokter, get_name(c.kode_dr) AS nama_dokter, c.tgl_resep, c.no_resep, c.nama_pasien, d.kode_trans_farmasi
+                    FROM regpatient a
+                    LEFT JOIN department b ON b.did = a.current_dept_nr
+                    LEFT JOIN transaksi c ON c.noreg = a.regpid
+                    LEFT JOIN transaksi_tanggapan_kuisioner d ON d.kode_trans_farmasi = c.kode_trans
+                    WHERE regpid = ".$regpid;
+    $rs_header = $base->dbQuery($sql_header);
+
+    $base->db->BeginTrans();
+
+    $arrData = array(
+      array(
+        'pertanyaan_1' => array(
+          '1_1' => $data_1_1,
+          '1_2' => $data_1_2,
+          '1_3' => $data_1_3,
+          '1_4' => $data_1_4
+        )
+      ),
+      array(
+        'pertanyaan_2' => array(
+          '2_1' => $data_2_1,
+          '2_2' => $data_2_2,
+          '2_3' => $data_2_3,
+          '2_4' => $data_2_4
+        )
+      ),
+      array(
+        'pertanyaan_3' => array(
+          '3_1' => $data_3_1,
+          '3_2' => $data_3_2,
+          '3_3' => $data_3_3,
+          '3_4' => $data_3_4,
+          '3_5' => $data_3_5
+        )
+      )
+    );
+
+    $data_json = json_encode($arrData);
+
+    if ($rs_header->fields['kode_trans_farmasi'] != ''){
+      $sql 	= "UPDATE transaksi_tanggapan_kuisioner SET
+                data = '".$data_json."',
+                modify_id = '".$_SESSION['userdata']->pid."',
+                modify_time = NOW()
+              WHERE kode_trans_farmasi='".$kode_trans."'";
+    } else {
+      $sql = "INSERT INTO transaksi_tanggapan_kuisioner (kode_trans_farmasi, pid_pasien, regpid_pasien, nama_pasien, pid_dokter, nama_dokter, dept_id, nama_dept, no_resep, tgl_resep, data, create_time, create_id) VALUES ('".$kode_trans."','".$rs_header->fields['pid']."','".$regpid."','".ucwords($rs_header->fields['nama_pasien'])."','".$rs_header->fields['pid_dokter']."','".$rs_header->fields['nama_dokter']."','".$rs_header->fields['did']."','".$rs_header->fields['name_formal']."','".$rs_header->fields['no_resep']."','".$rs_header->fields['tgl_resep']."','".$data_json."','NOW()','".$_SESSION['userdata']->pid."')";
+    }
+
+    $ok = $base->dbQuery($sql);
+
+    if ($base->db->debug) {
+      $base->db->RollBackTrans();
+      die('DEBUG SYSTEM');
+    }
+
+    if ($ok) {
+      $base->db->CommitTrans();
+      die('<script language="javascript">window.alert(\'Data Berhasil Disimpan !\');window.close();window.opener.location.reload();</script>');
+    } else {
+      $base->db->RollBackTrans();
+      die('<script language="javascript">window.alert(\'Data Gagal Disimpan !\');window.location.replace(\'?mod=resep_pasien_noheader&cmd=tanggapan_kuisioner&pid='.$pid.'&regpid='.$regpid.'&kode_trans='.$kode_trans.'&'.MYSID.'\');</script>');
+    }
+  }
 
 }
 ?>

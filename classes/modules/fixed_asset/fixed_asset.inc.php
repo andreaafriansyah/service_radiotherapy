@@ -1554,10 +1554,13 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     
 /*    $sql = "SELECT coacode||'-'||coaname as coaconame, coaid FROM gl_coa 
 	where is_valid ='t' and allow_post='t' and coatid=5";*/
-    $sql = "SELECT a.coacode||'-'||a.coaname as coaconame, a.coaid FROM gl_coa a ,fixed_asset_category b
-      where is_valid ='t' and allow_post='t' and coatid=5 and a.coaid = b.coaid_depreciation";
-    $rs = $base->dbquery($sql);
-    $coaid_depreciation = $rs->getMenu2('coaid_depreciation',$coaid_depreciation,false,false,0,"class='box'");
+    $sql_dep = "SELECT a.coacode||'-'||a.coaname as coaconame, a.coaid FROM gl_coa a ,fixed_asset_category b
+      where is_valid ='t' and allow_post='t' and coatid=5 and a.coaid = b.coaid_depreciation
+	UNION ALL
+	SELECT a.coacode||'-'||a.coaname as coaconame, a.coaid FROM gl_coa a
+	WHERE coatid = 5 AND coaid IN (6130)";
+    $rs_dep = $base->dbquery($sql_dep);
+    $coaid_depreciation = $rs_dep->getMenu2('coaid_depreciation',$coaid_depreciation,false,false,0,"class='box'");
     
     $sql    = " SELECT fatname,fatid FROM fixed_asset_type WHERE kode is not null 
                 ";
@@ -2032,7 +2035,15 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     }
 
     if($status !=""){
-      $addSql   .= "AND a.gfastatus = $status";
+	    if($status == 5){
+	    	$addSql .= "AND a.gfastatus = '5' AND COALESCE(CASE WHEN a.startdate < '2025-09-30' THEN 1 ELSE h.jml_status1 END, 0) > 0";
+	    
+	    }else if($status == 6){
+		$addSql .= "AND a.gfastatus = '5' AND COALESCE(CASE WHEN a.startdate < '2025-09-30' THEN 1 ELSE h.jml_status1 END, 0) = 0 AND COALESCE(h.jml_status2, 0) > 0";
+	    } else{
+	    	$addSql   .= "AND a.gfastatus = $status";
+	    }
+      //$addSql   .= "AND a.gfastatus = $status";
     }
     
     if($deskripsi !=""){
@@ -2174,13 +2185,13 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
         $desc = $rs->fields['gfadesc'];
   
         if($rs->fields['gfastatus'] == 5){
-          if($rs->fields['jml_approvall_write_off_1'] > 0){
+          if($rs->fields['jml_approvall_write_off_1'] > 0 && $rs->fields['jml_approvall_write_off_2'] == 0){
             $btn = $rs->fields['stat'];
             $btn .= '<br><img border="0" src="images/mark4.gif" title="Done Approve Write Off">';
           }else if($rs->fields['jml_approvall_write_off_1'] == 0  && $rs->fields['jml_approvall_write_off_2'] == 0){
             $btn = $rs->fields['stat'];
             $btn .= '<br><img border="0" src="images/mark2.gif" title="Waiting Approve Write Off">';
-          }else if($rs->fields['jml_approvall_write_off_2'] > 0){
+          }else if($rs->fields['jml_approvall_write_off_2'] > 0 && $rs->fields['jml_approvall_write_off_2'] == 0){
            
             $btn .= '<a href="?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='.$rs->fields['gfastatus'].'&gfaid='.$rs->fields['gfaid'].'"><img border="0" src="images/mark4.gif" title="Approved"></a>';
 
@@ -2193,7 +2204,21 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
               }
 
               $desc = preg_replace('/\s+/', ' ', trim($desc));
-          }
+	  }else if($rs->fields['jml_approvall_write_off_2'] == 1 && $rs->fields['jml_approvall_write_off_1'] == 1 && $rs->fields['gfastatus'] == 5){
+            $btn .= '<a href="?mod=fixed_asset&cmd=add_fa&__submenu=3&gfastat='.$rs->fields['gfastatus'].'&gfaid='.$rs->fields['gfaid'].'"><img border="0" src="images/mark4.gif" title="Approved"></a>';
+
+              // cari posisi ( dan )
+              $start = strpos($desc, '(');
+              $end = strrpos($desc, ')');
+
+              if ($start !== false && $end !== false && $end > $start) {
+                  $desc = substr_replace($desc, '', $start, $end - $start + 1);
+              }
+
+              $desc = preg_replace('/\s+/', ' ', trim($desc));
+ 
+	  
+	  } 
         }else {
           $btn = $rs->fields['stat'];
         }
@@ -2806,24 +2831,27 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
     $coaid_array = explode(',', $rs4);
     $coaid_array = array_filter($coaid_array); // buang elemen kosong
     $coaid_list = implode(',', $coaid_array);
-    
-    $sql = "SELECT a.coacode||' '||a.coaname,a.coaid 
+
+       $sql = "SELECT a.coacode||' '||a.coaname,a.coaid
       FROM gl_coa a WHERE ((a.allow_post='t' AND a.coatid>4
       AND a.is_valid='t' ) or (a.coaid=4592)) ORDER BY a.coacode";
     $rs2 = $base->dbquery($sql);
-
-    // config coa
-    $sql = "SELECT data FROM configs_rs WHERE confname = 'setting_coaid_write_off'";
-    $rs4 = $base->dbGetOne($sql);
-    $coaid_array = explode(',', $rs4);
-    $coaid_array = array_filter($coaid_array); // buang elemen kosong
-    $coaid_list = implode(',', $coaid_array);
-
-    $sql = "SELECT a.coacode||' '||a.coaname,a.coaid 
-      FROM gl_coa a WHERE ((a.allow_post='t' AND a.coatid>4
-      AND a.is_valid='t' ) AND a.coaid IN ('$coaid_list')) ORDER BY a.coacode";
+    $sql = "SELECT DISTINCT ON (a.coacode) a.coacode||' '||a.coaname,a.coaid
+      FROM gl_coa a, company0 b WHERE ((a.allow_post='t' AND a.coatid=1
+      AND a.is_valid='t' AND a.coaid=b.reffid
+      AND (b.is_bank='t' OR b.is_kas='t')) or (a.coaid=4592))
+      ORDER BY a.coacode";
     $rs3 = $base->dbquery($sql);
 
+    // config coa    $sql = "SELECT data FROM configs_rs WHERE confname = 'setting_coaid_write_off'";    $rs4 = $base->dbGetOne($sql);
+    $coaid_array = explode(',', $rs4);
+$coaid_array = array_filter($coaid_array); // buang elemen kosong
+$coaid_list = implode(',', $coaid_array);
+
+    $sql = "SELECT a.coacode||' '||a.coaname,a.coaid
+      FROM gl_coa a WHERE ((a.allow_post='t' AND a.coatid>4
+      AND a.is_valid='t' ) AND a.coaid IN ('$coaid_list')) ORDER BY a.coacode";
+    $rs2 = $base->dbquery($sql);
 
     $tpl->Assign(array(
       "NAME" => $rs->fields['gfaname'],
@@ -4086,7 +4114,10 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
         $addSQL = "";
 
         $sql = "SELECT a.coacode||'-'||a.coaname as coaconame, a.coaid FROM gl_coa a ,fixed_asset_category b
-                where is_valid ='t' and allow_post='t' and coatid=5 and a.coaid = b.coaid_depreciation";
+		where is_valid ='t' and allow_post='t' and coatid=5 and a.coaid = b.coaid_depreciation
+		UNION ALL
+        	SELECT a.coacode||'-'||a.coaname as coaconame, a.coaid FROM gl_coa a
+        	WHERE coatid = 5 AND coaid IN (6130)";
         $rs = $base->dbQuery($sql);
 
         $dtJSON = "";
@@ -4256,18 +4287,29 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
   function sub_fa_settings_lokasi($base) /*{{{*/
   {
     //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
-		$tpl = $base->_get_tpl('fa_settings_lokasi.html');
+    $tpl = $base->_get_tpl('fa_settings_lokasi.html');
 
-    $tpl->defineDynamicBlock('row');
+   // $tpl->defineDynamicBlock('row');
+    $tpl->defineDynamicBlock(array('row','search'));
+
+    $xls = $this->get_var('xls');
+    if ($xls == 'yes')
+    {
+        header('content-type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment; filename=lokasi.xls');
+        $tpl->assign('search','');
+    }
 
     $tpl->assign(array(
           'TITLE' => $base->getLang('Master lokasi'),
           'VLANTAI'  => $this->get_var('nama_lokasi')
     ));
 
-    if($this->get_var('nama_lokasi')!='') $addSQL = "WHERE lower(nama_lokasi) LIKE lower('%".$this->get_var('nama_lokasi')."%')";
+    if($this->get_var('nama_lokasi')!='') $addSQL = "WHERE lower(a.nama_lokasi) LIKE lower('%".$this->get_var('nama_lokasi')."%')";
 
-    $sql = "SELECT * FROM lokasi_fixed_asset {$addSQL} order by id_lokasi asc";
+    $sql = "SELECT a.*, dcccode||'-'||dccname as dept_cost FROM lokasi_fixed_asset a
+   	   LEFT JOIN dept_cost_center b ON a.dccid = b.dccid 
+   	    {$addSQL} order by a.id_lokasi asc";
 
     $rs = $base->dbQuery($sql);
 
@@ -4282,7 +4324,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
         'VNO' => $no++,
         'NAMA_LANTAI' => $rs->fields['nama_lokasi'],
         'MYSID'     => MYSID,
-        'COST_CENTER' => empty($rs->fields['dccid']) ? '' : $base->dbGetOne("SELECT dcccode||'-'||dccname FROM dept_cost_center WHERE dccid = {$rs->fields['dccid']}"),
+        'COST_CENTER' => $rs->fields['dept_cost'],
         ));
 
         $tpl->parseConcatDynamic('row');
@@ -4331,7 +4373,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 
   function sub_act_lokasi_fixed_asset($base)/*{{{*/
   {
-   if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+   //if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 	 $nama_lokasi        = $this->get_var('nama_lokasi');
     $lfaid              = $this->get_var('lfaid');
     $mode               = $this->get_var('mode');

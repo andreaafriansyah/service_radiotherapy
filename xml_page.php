@@ -1,9 +1,9 @@
 <?php
+print("<?xml version=\"1.0\"?>");
 require_once("config/config.inc.php");
 LoadClass("base.parsexml.mainpage");
 LoadClass("modules.sitelogo");
 header("Content-type:text/xml");
-print("<?xml version=\"1.0\"?>");
 
 $x = new MainPage;
 $x->init($kcfg);

@@ -1755,7 +1755,10 @@ var MedicalSupport = {
 						//return tplDel.innerHTML.trim();
 						var arrAttr = row[0];
 						var arr = arrAttr.split('|');
-	
+            let esign_data = row[12].split('|');
+            let esignStatus = parseInt(esign_data[0]);
+            let dataSigner = esign_data[esign_data.length - 1];	
+						let tplRender = '';
 						tpl = $.parseHTML(tplBtnLabPrint.innerHTML.trim());
 						tpl = $(tpl).attr({'data-regpid':arr[3], 'data-regnum':arr[2], 'data-pid':arr[1], 'data-tipelab':arr[7], 'data-idorder':arr[0], 'data-typetab':typetab});
 
@@ -1765,19 +1768,35 @@ var MedicalSupport = {
 						tpl_del = $.parseHTML(tplBtnLabDel.innerHTML.trim());
 						tpl_del = $(tpl_del).attr({ 'data-regpid': arr[3], 'data-regnum': arr[2], 'data-pid': arr[1], 'data-idorder': arr[0], 'data-typetab': typetab });
 
-
+            tplEsignDoc = $.parseHTML(tplBtnEsignDoc.innerHTML.trim());
+            tplEsignDoc = $(tplEsignDoc).attr({ 'data-regpid': arr[3], 'data-esign-reff-id': arr[0], 'data-esign-source': 'laboratorium', 'data-esign-regpid': arr[3] });
 						// alert(arr[6]);
-						if (arr[6]=='t') {
-							return tpl[0].outerHTML;
-						}else{
-							if(arr[5] == 't'){
-								return 'Belum Ada Hasil';
-							}else{
-								return tpl_del[0].outerHTML;
-							}
-						}
+            if (arr[6]=='t') {
+              tplRender = tpl[0].outerHTML;
+
+              if (esignStatus < 0) {
+                //tplRender = tplEsignRequest[0].outerHTML + tplRender;
+              } else if (esignStatus < 2) {
+                //tplRender = tplEsignSign[0].outerHTML + tplRender;
+                //tplRender = tplEsignDel[0].outerHTML + tplRender;
+                //tplRender = tplEsignCheckStatus[0].outerHTML + tplRender;
+              } else {
+                //tplRender = tplEsignDel[0].outerHTML + tplRender;
+                tplRender = tplEsignDoc[0].outerHTML + tplRender;
+              }
+
+            }else{
+              if(arr[5] == 't'){
+                tplRender = 'Belum Ada Hasil';
+              }else{
+                //  return 'Belum Dikonfirmasi' + '   ' + tpl_del[0].outerHTML;
+                tplRender =  tpl_del[0].outerHTML;
+              }
+            }
+						return '<div class="flex-center">'+tplRender+'</div>';
+
 					},
-					"targets": [10]
+					"targets": [11]
 					},
 				{
 					"targets": [8],
@@ -1796,10 +1815,16 @@ var MedicalSupport = {
 						}
 					}
 				},
+	            {
+	                "targets": [9],
+	                "render": function(data, type, row, meta) {
+	                    return row[10]
+	                }
+	            },
 				{
-                                        "targets": [9],
+                                        "targets": [10],
                                         "render" : function(data, type, row, meta){
-                                                return row[10]
+                                                return row[11]
                                         }
                                 },
 			],
@@ -2286,7 +2311,8 @@ var MedicalSupport = {
 						if(arrS[1] == '1'){ // Jika site lain
 							return row[8]
 						}else{
-                                                	return 'Belum Dikonfirmasi';
+							return row[8]
+                                                	//return 'Belum Dikonfirmasi';
 						}
                                         }
                                 }
@@ -2295,6 +2321,20 @@ var MedicalSupport = {
                         }
                 },
                 //24092020
+
+		{
+                "targets": [10],
+                "render": function(data, type, row, meta) {
+                    var arrAttr = row[0];
+                    var arr = arrAttr.split('|');
+
+                    if (arr[6] != 't' && arr[5] != 't') {
+                        return 'Belum Dikonfirmasi';
+                    } else {
+                        return data || '';
+                    }
+                }
+            },
 
 
 	    ],

@@ -1,0 +1,109 @@
+<!-- start authentifikasi.html -->
+<script src="templates/v5/js/sweetalert2.all.min.js"></script>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        // get data from local storage browser
+        let dataKfa = JSON.parse(localStorage.getItem("dataKFA"))
+
+        $("#doAuth").on("click", function (e) {
+            e.preventDefault()
+            let pass = $("#pass").val()
+            let pid = $("#autid option:selected").val()
+            let autid = { autid };
+
+            if (pass == "") {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "Password tidak boleh kosong !",
+                });
+                return
+            }
+            $.post('?mod=authentifikasi&cmd=cek_password', { pass: pass, mode: '{mode}', pid: { pid }, autid: autid },
+                function (data) {
+                    if (data == 1) {
+                        updateMasterKFA(dataKfa)
+                    } else {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            text: "Nama User & Password tidak cocok !",
+                        });
+                        return
+                    }
+                }
+            );
+        })
+    });
+
+    function updateMasterKFA(data) {
+        $.ajax({
+            type: "POST",
+            url: "?mod=farmasi_master_nh&cmd=update_kode_kfa_act",
+            data: data,
+            dataType: "JSON",
+            success: function (response) {
+                if (response.status == 200) {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Pesan",
+                        text: "Data barang KFA berhasil diperbarui.",
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // remove local storage data
+                            localStorage.removeItem("dataKFA");
+
+                            // dont remove it. browser needed time before remove local storage
+                            setTimeout(() => {
+                                window.close();
+                            }, 100)
+                        }
+                    });
+                }
+                if (response.status == 404) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: response.status_message,
+                    });
+                }
+            }
+        });
+    }
+
+</script>
+
+<body onLoad="document.frm.pass.focus();">
+
+    <div class="general-container">
+        <form name="frm" id="frm" class="forms">
+            <header>{TITLE} {SUBTITLE}</header>
+            <div class="padding-10 form-bg">
+                <fieldset class="hlf">
+                    <div>
+                        <label>NAMA USER</label>
+                        {VUSER}
+                    </div>
+                </fieldset>
+                <fieldset class="hlf">
+                    <div>
+                        <label>PASSWORD</label>
+                        <input type="password" name="pass" id="pass" placeholder="Masukkan password anda"
+                            onKeyPress="if(event.keyCode == 13){ check_valid();return false; }">
+                    </div>
+                </fieldset>
+            </div>
+            <footer>
+                <input class="btn btn-default" type="button" name="doclose" value="Tutup"
+                    onClick="window.close();return false;" />
+                <input class="btn btn-primary" name="doAuth" type="button" id="doAuth" value="Simpan" />
+            </footer>
+        </form>
+    </div>
+
+</body>
+
+<!-- end authentifikasi.html -->

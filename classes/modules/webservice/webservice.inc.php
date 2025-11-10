@@ -194,6 +194,10 @@ class webservice extends Modules
                 $base->getLang('Konfigurasi') => '?mod=verifikasi_bpjs_new&cmd=konfigurasi_new&tipe=mjkn&'.MYSID,
             )),
 
+            /*$base->getLang('Bridging E-Klaim v5.10.3') => array('akses_aplikasi.png', array(
+              $base->getLang('Coding / Grouping') => '?mod=idrg&cmd=idrg_list_patient&' . MYSID,
+	    )),*/
+
             $base->getLang('BPJS Frista') => array('setup.png','?mod=verifikasi_bpjs_new&cmd=view_logs_frista&' . MYSID),
 
             $base->getLang('Bridging Apotek Online')    => array('akses_aplikasi.png', array(  //On Development asalnya
@@ -6546,8 +6550,9 @@ print_r($response);
       curl_setopt($ch, CURLOPT_POSTFIELDS,$post);
       curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1); 
       curl_setopt($ch, CURLOPT_HTTPHEADER, array(                                                                          
-        'Content-Type: application/text',                                                                                
-        'Content-Length: ' . strlen($post))                                                                       
+        'Content-Type: application/text'
+        // ,'Content-Length: ' . strlen($post)
+        )                                                                       
 ); 
       curl_setopt($ch,CURLOPT_CONNECTTIMEOUT,10); //Limit 10 Detik
       curl_setopt($ch,CURLOPT_TIMEOUT,10); //Limit 10 Detik 
@@ -6561,8 +6566,8 @@ print_r($response);
     }
 
       curl_close($ch);  // Seems like good practice
-      $result          = str_replace('----BEGIN ENCRYPTED DATA----','',$result);
-      $result          = str_replace('----END ENCRYPTED DATA----','',$result);
+    //   $result          = str_replace('----BEGIN ENCRYPTED DATA----','',$result);
+    //   $result          = str_replace('----END ENCRYPTED DATA----','',$result);
 
       return $result;
     }
@@ -10289,18 +10294,20 @@ print_r($response);
         );
 
         $json_request         = json_encode($request);
-        $encrypted            = $this->_mc_encrypt($base, $json_request);
-    $ok                   = $this->_eclaim_send_services($url, $encrypted);
-    if($ok == '404') {
-        $arr = array(
-            "response_code"            => 404,
-            "response_msg"             => "Koneksi ke Aplikasi E-Klaim Gagal !!",
-            );
-        die(json_encode($arr));
-    }
+        //$encrypted            = $this->_mc_encrypt($base, $json_request);
+        //$ok                   = $this->_eclaim_send_services($url, $encrypted);
+        $ok                   = $this->_eclaim_send_services($url,$json_request);
+        //$response             = $this->_mc_decrypt($base, $ok);;
+        if($ok == '404') {
+            $arr = array(
+                "response_code"            => 404,
+                "response_msg"             => "Koneksi ke Aplikasi E-Klaim Gagal !!",
+                );
+            die(json_encode($arr));
+        }
         $response             = $this->_mc_decrypt($base, $ok);
 
-        $response_log         = json_decode($response, true);
+        $response_log         = json_decode($ok, true);
         $codestatus           = $response_log['metadata']['code'];
         $message              = $response_log['metadata']['message'];
         $duplicate            = $response_log['duplicate'];
@@ -10608,10 +10615,11 @@ print_r($response);
       if($this->S['userdata']->pid == 1){
         //$this->myprint_r($request);
       }
-      $encrypted            = $this->_mc_encrypt($base,$json_request);
-      $ok                   = $this->_eclaim_send_services($url,$encrypted);
-      $response             = $this->_mc_decrypt($base,$ok);
-      $response_log         = json_decode($response, true);
+      //$encrypted            = $this->_mc_encrypt($base,$json_request);
+      //$ok                   = $this->_eclaim_send_services($url,$encrypted);
+      $ok                   = $this->_eclaim_send_services($url,$json_request);
+      //$response             = $this->_mc_decrypt($base,$ok);
+      $response_log         = json_decode($ok, true);
       $codestatus           = $response_log['metadata']['code'];
       $message              = $response_log['metadata']['message'];
 

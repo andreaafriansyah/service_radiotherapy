@@ -166,7 +166,7 @@ function load_data_icd9(){
 			var hasil=$.evalJSON(data);
 			if(hasil[0].status=='1'){
 				for(var i=1;i<hasil.length;i++){
-					add_icd9(hasil[i].aui,hasil[i].cui,hasil[i].code,hasil[i].str,hasil[i].picd9);
+					add_icd9(hasil[i].aui,hasil[i].cui,hasil[i].code,hasil[i].str,hasil[i].picd9,hasil[i].kode_procedure);
 				}
 			}
 		}
@@ -225,7 +225,7 @@ function cek_diagnosa(aui){
 	return true;
 }
 
-function add_icd9(aui,cui,code,str,picd9){
+function add_icd9(aui,cui,code,str,picd9,kode_procedure=''){
 	var tblList = document.getElementById("list_icd9");
     var tblBody = tblList.tBodies[0];
 	var lastRow = tblBody.rows.length;
@@ -249,6 +249,17 @@ function add_icd9(aui,cui,code,str,picd9){
 	newCell.innerHTML = str;
     
     var newCell = row.insertCell(3);
+		newCell.align='left';
+	newCell.innerHTML = `{cbprocedure}`;
+	var selectElement = newCell.querySelector('select.procedure'); 
+    if (selectElement) {
+        selectElement.setAttribute("data-id", picd9);
+		if(kode_procedure){
+			selectElement.value = kode_procedure;
+		}
+    }
+
+    var newCell = row.insertCell(4)
 	newCell.align='center';
 	newCell.innerHTML = "<img src=\"images/mark1.gif\" onclick=\"removeRow(" + lastRow + ")\" border=\"0\" alt=\"Remove this item\" style=\"cursor:pointer;\" />";
 }
@@ -328,6 +339,19 @@ function reloadKlaim()
   if('{VFROM_KLAIM}' == 't'){
     window.opener.location.reload();
   }
+}
+
+
+function setProcedure(x)
+{
+	let procedure = x.value
+	let picd9 = x.getAttribute('data-id')
+
+	$.post('?mod=patient_icd_noheader&cmd=updateProcedureIcd9',{picd9:picd9,procedure:procedure},
+			function(data) {
+				var hasil = data;
+			}
+	);  
 }
 </script>
 
@@ -504,6 +528,7 @@ function reloadKlaim()
 					<th>NO</th>
 					<th>Code</th>
 					<th>ICD 9 Name</th>
+					<th>Procedure</th>
 					<th>Action</th>
 				</tr>
 			</thead>
