@@ -565,7 +565,7 @@ class farmasi_setup extends modules
 					coa_sales_outpatient=".($this->get_var('outpatient', '', 'int') ? $this->get_var('outpatient', '', 'int') : "Null").",
 					coa_cogs_inpatient=".($this->get_var('coa_cogs_inpatient', '', 'int') ? $this->get_var('coa_cogs_inpatient', '', 'int') : "Null").",
 					coa_cogs=".($this->get_var('cogs', '', 'int') ? $this->get_var('cogs', '', 'int') : "Null").",
-					coa_ciu=".($this->get_var('ciu', '', 'int') ? $this->get_var('ciu', '', 'int') : "Null").",
+					coa_ciu=".($this->get_var('ciu_medis', '', 'int') ? $this->get_var('ciu_medis', '', 'int') : "Null").",
 					coa_ciu_non_medis=".($this->get_var('ciu_non_medis', '', 'int') ? $this->get_var('ciu_non_medis', '', 'int') : "Null").",
 					coa_adjustment=".($this->get_var('adjustment', '', 'int') ? $this->get_var('adjustment', '', 'int') : "Null").",
 					coa_adjustment_non_medis=".($this->get_var('adjustment_non_medis', '', 'int') ? $this->get_var('adjustment_non_medis', '', 'int') : "Null").",
