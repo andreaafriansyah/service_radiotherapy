@@ -69,6 +69,7 @@
 		COALESCE(b.kode_trans_d, b.kode_trans_daily_d) AS kode_trans_daily_d,
 		a.qty_plot,
 		a.jam_plot,
+		a.tgl_plot,
 		c.tgl_realisasi,
 		c.jam_realisasi,
 		get_name(c.create_id) AS user_beri,
@@ -94,6 +95,7 @@
 		COALESCE(b.kode_trans_d, b.kode_trans_daily_d),
 		a.qty_plot,
 		a.jam_plot,
+		a.tgl_plot,
 		c.tgl_realisasi,
 		c.jam_realisasi,
 		c.create_id,
@@ -168,8 +170,8 @@
 		$tgl = date('Y-m-d', $min);
 		do {
 			$z++;
-                        if (($z % 2) == 0) $warna = '#81a0d1';
-                        else $warna = '#9ac477';
+				if (($z % 2) == 0) $warna = '#81a0d1';
+				else $warna = '#9ac477';
 
 			$loop_tgl[] = $tgl;
 
@@ -2048,13 +2050,13 @@
 				if($verif_lengkap == 't'){
 					$stats_verif = 'realisasi';
 				}else{
-					$stats_verif = 'verifikasi-edit';
+					$stats_verif = 'verifikasi-lanjut';
 				}
 			}else{
 				if($verif_lengkap == 't'){
 					$stats_verif = 'realisasi';
 				}else{
-					$stats_verif = 'verifikasi-lanjut';
+					$stats_verif = 'verifikasi-edit';
 				}
 			}
 		}
