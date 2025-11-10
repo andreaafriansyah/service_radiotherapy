@@ -287,7 +287,7 @@ function  sub_laboratorium_list_order_search_result_yahya($base)/*{{{*/
 /** Search  Result Laboratorium order list **/
 function  sub_laboratorium_list_order_search_result($base)/*{{{*/
 {
-// if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+ if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
 	$tpl = $base->_get_tpl('laboratory_list_order_search_result.html');
 	$d = new DateParse ;
@@ -486,7 +486,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
        WHEN xx.total_terisi < xx.total_dipesan THEN 1
        WHEN xx.total_terisi = xx.total_dipesan THEN 2
        ELSE -1
-     END) AS status_progress
+     END) AS status_progress,
+	 h.authorize_dt
 			FROM laboratory_order_chem b
 			LEFT JOIN (SELECT a.locid, c.is_closed, (CASE WHEN COALESCE(c.is_closed, 'f') IS TRUE THEN 'Lunas' ELSE 'Belum Lunas' END) AS status_bill
 				FROM laboratory_order_chem_detail a
@@ -512,7 +513,8 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
                                  AND bcd.result_value IS NOT NULL 
                                  AND bcd.result_value <> '' 
                             THEN bcd.order_testid_lis 
-                          END) AS total_terisi
+                          END) AS total_terisi,
+						  MAX(bcd.authorize_dt) AS authorize_dt 
     FROM laboratory_order_chem_detail ocd
     JOIN laboratory_param lp ON lp.lpid = ocd.lpid
     LEFT JOIN laboratory_bridging_order_chem_detail bcd 
@@ -521,7 +523,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
     GROUP BY ocd.locid
 ) xx ON b.locid = xx.locid
 			WHERE 1=1 AND b.is_finished = 't' {$addSQL}
-			GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed, xx.total_dipesan, xx.total_terisi
+			GROUP BY ax.edid, b.locid, f.regpid, g.pid, orr.pid, h.status_bill, h.is_closed, xx.total_dipesan, xx.total_terisi,h.authorize_dt
 			{$addORDER}";
 
 	if($pid == '0') $pid = '';
@@ -715,6 +717,7 @@ function  sub_laboratorium_list_order_search_result($base)/*{{{*/
       		'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['tester_id'].'|'.$rs->fields['data_signer'],
       		'VPID' => $rs->fields['pid'],
 		'VDISPESIGN'	=> $dispEsign,
+		'VDISP_ESIGN' => ($rs->fields['status_progress'] == 2) ? '' : 'none;',
 		));
 		$tpl->parseConcatDynamic('row');
 		if($pid != $rs->fields['pid'])
