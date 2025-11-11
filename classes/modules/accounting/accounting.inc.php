@@ -6316,7 +6316,7 @@ function sub_list_mandatory_coa($base)
 
     //List coa hutang supplier
     $addsql .= " OR a.coaid IN (
-        SELECT coaid_ap FROM mst_supplier
+        SELECT coaid_ap FROM mst_supplier WHERE is_aktif IS TRUE
       )";
 
     $sql = "SELECT aa.coaid as src FROM (
@@ -17900,7 +17900,7 @@ WHERE src.tahun=$year
 
     //List coa hutang supplier
     $addsql .= " AND a.coaid NOT IN (
-        SELECT COALESCE(coaid_ap,0) FROM mst_supplier
+        SELECT COALESCE(coaid_ap,0) FROM mst_supplier WHERE is_aktif IS TRUE
       )";
 
     //E: Tatambah
