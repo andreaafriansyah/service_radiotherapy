@@ -2587,8 +2587,6 @@ $this->tpl = $tpl;
 	/** View List Doctors **/
   function sub_doctor_list($base)/*{{{*/
   {
-	  	//echo $this->get_var('xls');
-		//die('masuk');
 	if ($this->get_var('xls') != 'yes') { 
     	$tpl = $base->_get_tpl('doctor_list.html');
 	}else {
@@ -2613,7 +2611,7 @@ $this->tpl = $tpl;
 		$newtpl->parseConcat();
 	}
 
-		// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+	// if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     $nam_dok = $this->Q['nama_dokter'];
     $nam_dok = strtolower($nam_dok);
     $d = new dateParse();
@@ -2623,12 +2621,16 @@ $this->tpl = $tpl;
 	//$tpl2 = $tpl1->defineDynamicBlock('row_detail');
     $tpl->assign('LIST',$base->getLang('List of Doctor'));
 
-    $sql = 
-    "SELECT DISTINCT(a.pid),a.name_real,a.pid,b.short_id,a.ph_code,a.ph_nr,a.mobile_nr, 
-      a.sex,b.job_function_title,b.ir_code,b.date_join,b.is_discharged,b.empid,c.ttname, b.ptiid
-			, a.esign_certified
-    FROM person a,emp b,tariff_type c
-    WHERE a.pid=b.pid AND a.is_dead='f' AND a.is_doctor='t' AND a.ttid=c.ttid";
+    $sql = "SELECT DISTINCT(a.pid),a.name_real,a.pid,b.short_id,a.ph_code,a.ph_nr,a.mobile_nr, 
+      		a.sex,b.job_function_title,b.ir_code,b.date_join,b.is_discharged,b.empid,c.ttname, b.ptiid
+			,a.esign_certified, d.coename, e.description as spesialisasi, f.jenis_medis
+    FROM person a
+	JOIN emp b ON a.pid = b.pid
+	JOIN tariff_type c ON a.ttid = c.ttid
+	LEFT JOIN mst_coe d ON b.coeid = d.coeid
+	LEFT JOIN tenaga_medis e ON a.tmid = e.tmid
+	LEFT JOIN mst_jenis_medis f ON e.mjmid = f.mjmid
+    WHERE a.is_dead='f' AND a.is_doctor='t'";
 
 	if($nam_dok != '')
 	{
@@ -2719,7 +2721,10 @@ $this->tpl = $tpl;
 			'VHISTORY_EDIT'   =>$user_edit->fields['modify_time'] !='' ? $history_edit : '',
 			'VHISTORY_EDIT_DOKTER'   =>$user_edit_emp->fields['modify_time'] !='' ? $history_edit_emp : '',
 			'BTN_SETUP' => ($rs->fields['ptiid'] == '' || $rs->fields['ptiid'] == '0') ? 'btn-danger' : 'btn-success',
-      'VESIGN' => $rs->fields['esign_certified'] === 't' ? '<label style="color: green;">Certified</label>' : '<label style="color: red;">Not Certified</label>',
+      		'VESIGN' => $rs->fields['esign_certified'] === 't' ? '<label style="color: green;">Certified</label>' : '<label style="color: red;">Not Certified</label>',
+			'VCOE'		=> $rs->fields['coename'],
+			'VSPES'		=> $rs->fields['spesialisasi'],
+			'VTM'		=> $rs->fields['jenis_medis'],
 			'SID'     => MYSID,
         ));
         $tpl->parseConcatDynamic('row');
@@ -3084,8 +3089,6 @@ $this->tpl = $tpl;
 			$id_trf=$this->get_var('id_trf');
 			
 			
-			
-			
 			//print 'Tarif ID : ' . $id_trf;
 			
 	    if ($pid == '' || $this->get_var('edit') == '')
@@ -3141,6 +3144,12 @@ $this->tpl = $tpl;
 			
 			$rs_tenaga2=$rs_tenaga->getmenu2('id_tenaga',$this->get_var('id_tenaga',$rs->fields['tmid']),true,false,0,'class=\"textbox\" id =\"id_tenaga\"');
 			$tpl->assign('COM_TENAGA_MEDIS',$rs_tenaga2);
+
+			$sql_coe = "SELECT coename,coeid FROM mst_coe WHERE is_aktif IS TRUE";
+			$rs_coe = $base->dbquery($sql_coe);
+
+			$rs_coe2 = $rs_coe->getmenu2('coeid',$this->get_var('coeid',$rs->fields['coeid']),true,false,0,'class=\"textbox\" id =\"coeid\"');
+			$tpl->assign('COM_COE',$rs_coe2);
 		
 			$tpl->assign('VACT','edit');
 
@@ -6844,7 +6853,8 @@ ORDER BY x.is_perjanjian ASC, x.urutan LIMIT ".$base->kcfg['plasma']."
 		$record["str"] = $this->P['str'];
 		$record["expire_date"] = $this->P['expire_date'];
 		$record["expire_date_str"] = $this->P['expire_date_str'];
-		
+		$record['coeid'] = $this->P['coeid'];
+
 		if ($this->P['join_byear'] != '')
 		{
 		$date_join = "{$this->P['join_byear']}-{$this->P['join_bmonth']}-{$this->P['join_bdate']}";

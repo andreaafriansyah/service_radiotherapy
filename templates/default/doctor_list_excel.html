@@ -1,43 +1,45 @@
 <!-- start doctor_list_excel.html -->
 <h1>{LIST}</h1>
 <div class="listing">
-<table width="100%">
-    <tr>
-      <th width="4%">No</th>
-      <th>{Nama}</th>
-      <th>{Jabatan}</th>
-      <th width="12%">{Telepon}</th>
-      <th width="12%">{Mobile}</th>
-      <th width="12%">{Tanggal Masuk}</th>
-      <th width="12%">{Status}</th>
-      <th width="12%">{Departmen}</th>
-      <th width="12%">{Tipetarif}</th>
-      
-    </tr>
-    {KOSONG} 
-    <!-- BEGIN DYNAMIC BLOCK: row -->
-    <tr>
-        <td align="center">{VNO}</td> 
-        <td>{NAMA}</td>
-        <td align="center">{JABATAN}</td>
-        <td>{TELEPON}</td>
-        <td>{MOBILE}</td>
-        <td align="center">{JOIN}</td>
-        <td align="center">{VSTATUS}</td>
-        
-        <td align="center">{VDEPARTMEN}
-        	
-        </td>
-        
-        <td align="center">{VTIPETARIF}</td>
-        
-    </tr>
-    <!-- END DYNAMIC BLOCK: row -->
-	<tfoot>
-   	<tr>
-    	<td colspan="10">{PREVNEXT}</td>
-    </tr>
-    </tfoot>
-</table>
+    <table width="100%">
+        <tr>
+            <th width="4%">No</th>
+            <th>{Nama}</th>
+            <th>{Jabatan}</th>
+            <th>{Telepon}</th>
+            <th>{Mobile}</th>
+            <th>{Tanggal Masuk}</th>
+            <th>{Status}</th>
+            <th>{Departmen}</th>
+            <th>{{COE}}</th>
+            <th>{{Jenis Tenaga Medis}}</th>
+            <th>{{Spesialisasi / Subspesialisasi}}</th>
+            <th>{Tipetarif}</th>
+            <th>{{e-Sign}}</th>
+        </tr>
+        {KOSONG}
+        <!-- BEGIN DYNAMIC BLOCK: row -->
+        <tr>
+            <td align="center">{VNO}</td>
+            <td>{NAMA}</td>
+            <td align="center">{JABATAN}</td>
+            <td>{TELEPON}</td>
+            <td>{MOBILE}</td>
+            <td align="center">{JOIN}</td>
+            <td align="center">{VSTATUS}</td>
+            <td align="center">{VDEPARTMEN} </td>
+            <td align="center">{VCOE}</td>
+            <td align="center">{VTM}</td>
+            <td align="center">{VSPES}</td>
+            <td align="center">{VTIPETARIF}</td>
+            <td align="center"><b>{VESIGN}</b></td>
+        </tr>
+        <!-- END DYNAMIC BLOCK: row -->
+        <tfoot>
+            <tr>
+                <td colspan="10">{PREVNEXT}</td>
+            </tr>
+        </tfoot>
+    </table>
 </div>
 <!-- end doctor_list_excel.html -->
