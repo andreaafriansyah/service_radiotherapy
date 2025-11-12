@@ -5,7 +5,7 @@ class SatuSehat extends Modules
   var $tpl = '';
   var $modname = "satusehat";
 
-  public function satusehat(&$base, $submenu="")
+  public function satusehat(&$base, $submenu = "")
   {
     if (!defined("BASE_LOADED")) {
       die("patient: base class not loaded");
@@ -35,7 +35,7 @@ class SatuSehat extends Modules
   {
     $tpl = $base->_get_tpl("module_flow.html");
     $tpl->assign('IMG', 'Satusehat Kementrian Kesehatan');
-    $this->info_rs($base,$tpl);
+    $this->info_rs($base, $tpl);
     $this->tpl = &$tpl;
   }
 
@@ -46,40 +46,49 @@ class SatuSehat extends Modules
 
     $menus = [
       'Setup' => [
-        'key', [
-          'Konfigurasi' => '?mod=satusehat_subindex&cmd=config&'.MYSID,
-          'Departemen Satusehat' => '?mod=satusehat_poly&cmd=poly_dept_list&'.MYSID,
-          'Cek IHS Nakes & Pasien' => '?mod=satusehat_subindex&cmd=content_ihs&'.MYSID,
-        ] 
+        'key',
+        [
+          'Konfigurasi' => '?mod=satusehat_subindex&cmd=config&' . MYSID,
+          'Departemen Satusehat' => '?mod=satusehat_poly&cmd=poly_dept_list&' . MYSID,
+          'Cek IHS Nakes & Pasien' => '?mod=satusehat_subindex&cmd=content_ihs&' . MYSID,
+          'Terminologi' => '?mod=satusehat_subindex&cmd=terminologi&' . MYSID,
+          'Query Pengiriman' => '?mod=satusehat_subindex&cmd=query_pengiriman&' . MYSID,
+        ]
       ],
       'Mapping Data' => [
-        'key', [
-          'Loinc Laboratorium' => '?mod=satusehat_updol_lab&cmd=updol_lab&'.MYSID,
-          'Loinc Radiologi' => '?mod=satusehat_updol_rad&'.MYSID,
+        'key',
+        [
+          'Loinc Laboratorium' => '?mod=satusehat_updol_lab&cmd=updol_lab&' . MYSID,
+          'Loinc Radiologi' => '?mod=satusehat_updol_rad&' . MYSID,
           'Data KFA' => [
-            'key', [
+            'key',
+            [
               // 'Master Data Barang' => '?mod=farmasi_list_obat_barang&is_log=f&'.MYSID,
-              'Master Data Barang KFA' => '?mod=satusehat_farmasi_list_obat_barang_kfa&cmd=farmasi_list_obat_barang_kfa&is_log=f&'.MYSID,
-              'Upload Data KFA' => '?mod=satusehat_updol_kfa&cmd=updol_kfa&'.MYSID,
-              'Master Data Satuan' => '?mod=farmasi_satuan_obat&cmd=farmasi_satuan_obat&'.MYSID,
-              'Upload Satuan HL7' => '?mod=satusehat_updol_kfa&cmd=updol_satuan_kfa_hl7&'.MYSID,
+              'Master Data Barang KFA' => '?mod=satusehat_farmasi_list_obat_barang_kfa&cmd=farmasi_list_obat_barang_kfa&is_log=f&' . MYSID,
+              'Upload Data KFA' => '?mod=satusehat_updol_kfa&cmd=updol_kfa&' . MYSID,
+              'Master Data Satuan' => '?mod=farmasi_satuan_obat&cmd=farmasi_satuan_obat&' . MYSID,
+              'Upload Satuan HL7' => '?mod=satusehat_updol_kfa&cmd=updol_satuan_kfa_hl7&' . MYSID,
             ]
           ],
         ]
       ],
-      'Monitoring Pengiriman Satusehat' => '',
+      'Pengiriman Data' => [
+        'key', '?mod=satusehat_subindex&cmd=pengiriman_data&' . MYSID
+      ],
       'Log Pengiriman' => [
-        'key', [
-          'Laporan Log Satusehat' => '?mod=satusehat_report&cmd=log_satu_sehat&'.MYSID,
-          'Grafik Log Satusehat' => '?mod=satusehat_report&cmd=dashboard_log_satu_sehat&'.MYSID,
+        'key',
+        [
+          'Laporan Log Satusehat' => '?mod=satusehat_report&cmd=log_satu_sehat&' . MYSID,
+          'Grafik Log Satusehat' => '?mod=satusehat_report&cmd=dashboard_log_satu_sehat&' . MYSID,
         ]
       ],
       'Monitoring Dashboard Implementasi Satusehat' => [
-        'img', '?mod=satusehat_subindex&cmd=monitoring_dashboard_impl_satusehat&'.MYSID,
+        'img',
+        '?mod=satusehat_subindex&cmd=monitoring_dashboard_impl_satusehat&' . MYSID,
       ],
     ];
-		
-    $this->set_topmenu($menus,$tpl);
+
+    $this->set_topmenu($menus, $tpl);
 
     $this->tpl = &$tpl;
   }
@@ -96,14 +105,14 @@ class SatuSehat extends Modules
                           FROM configs
                           WHERE  confname IN ('pid_apoteker')
                           ORDER BY ket");
-    $versi = ['',''];
+    $versi = ['', ''];
 
-    if ($rs->EOF){
+    if ($rs->EOF) {
       $tpl->assign('row', '<tr><td colspan="3" style="text-align:center;">Tidak Ada Data</td></tr>');
     } else {
       while (!$rs->EOF) {
         if ($rs->fields['confname'] === 'satusehat_versi') {
-          $versi = [ $rs->fields['confname'], $rs->fields['data'] ];
+          $versi = [$rs->fields['confname'], $rs->fields['data']];
         } else {
           $tpl->assignDynamic('row', [
             'vdescription' => $rs->fields['ket'],
@@ -134,29 +143,29 @@ class SatuSehat extends Modules
     foreach ($payload as $confname => $value) {
       $sql[] = "UPDATE configs SET data='{$value}' WHERE confname = '{$confname}'";
       $sql[] = "UPDATE configs_rs SET data='{$value}' WHERE confname = '{$confname}'";
-		}
+    }
 
-		$base->db->BeginTrans();
-		$ret = $base->array_execute($sql);
+    $base->db->BeginTrans();
+    $ret = $base->array_execute($sql);
     if ($ret == '') {
-			$base->db->commitTrans();
+      $base->db->commitTrans();
       die(json_encode([
         'success' => true,
         'message' => 'Perubahan Konfigurasi Berhasil',
       ]));
-		}else {
-			$base->db->rollbackTrans();
+    } else {
+      $base->db->rollbackTrans();
       die(json_encode([
         'success' => false,
         'message' => $ret,
       ]));
-		}
+    }
   }
 
   public function sub_content_ihs($base)
   {
     $tpl = $base->_get_tpl('cek_ihs.html');
-    
+
     $this->tpl = &$tpl;
   }
 
@@ -164,7 +173,7 @@ class SatuSehat extends Modules
   {
     // $base->db->debug = true;
 
-		$base->dbsetMode(ADODB_FETCH_ASSOC);
+    $base->dbsetMode(ADODB_FETCH_ASSOC);
     $offset = $this->get_var('start', 0, 'int');
     $limit = $this->get_var('length', 0, 'int');
     $nama = $this->get_var('nama', '', 'txt');
@@ -184,8 +193,7 @@ class SatuSehat extends Modules
       else if ($tipe_nakes_ihs === 1) $sql_where .= " AND is_doctor IS TRUE ";
       else if ($tipe_nakes_ihs === 2) $sql_where .= " AND is_nurse IS TRUE ";
       else if ($tipe_nakes_ihs === 3) $sql_where .= " AND is_apoteker IS TRUE ";
-    }
-    else if ($tipe_ihs === 2) $sql_where .= " AND pid > 1 ";
+    } else if ($tipe_ihs === 2) $sql_where .= " AND pid > 1 ";
 
     if ($tipe_ihs === 1 && $have_ihs === 'false') $sql_where .= " AND ihs_nakes IS NULL OR ihs_nakes = '' ";
     else if ($tipe_ihs === 1 && $have_ihs === 'true') $sql_where .= " AND ihs_nakes IS NOT NULL AND ihs_nakes != '' ";
@@ -202,19 +210,54 @@ class SatuSehat extends Modules
 
     $rs = $base->db->selectLimit($sql, $limit, $offset);
     $rc = $base->db->execute("SELECT COUNT(*) FROM ($sql) AS alias");
-    
+
     die(json_encode([
-        "draw"            => $this->get_var('draw', 0, 'int'),
-        "recordsTotal"    => $rc->fields['count'],
-        "recordsFiltered" => $rc->fields['count'],
-        "data"            => $rs->getAll()
+      "draw"            => $this->get_var('draw', 0, 'int'),
+      "recordsTotal"    => $rc->fields['count'],
+      "recordsFiltered" => $rc->fields['count'],
+      "data"            => $rs->getAll()
     ]));
+  }
+
+  public function sub_terminologi($base)
+  {
+    $tpl = $base->_get_tpl('satusehat_terminologi.html');
+
+    $this->tpl = &$tpl;
+  }
+
+  public function sub_query_pengiriman($base)
+  {
+    $tpl = $base->_get_tpl('satusehat_query_pengiriman.html');
+
+    $this->tpl = &$tpl;
+  }
+
+  public function sub_pengiriman_data($base)
+  {
+    $tpl = $base->_get_tpl('satusehat_pengiriman_data.html');
+
+    $this->tpl = &$tpl;
+    // Ambil dropdown dokter
+    $rsDoctors = $base->dbQuery("SELECT name_real, pid FROM list_dokter ORDER BY name_real");
+    $doctor_id = $this->get_var('doctor_id', 0, 'int');
+    $doctors = $rsDoctors->GetMenu2('doctor_id', $doctor_id, true, 0, false, 'class="select2" id="doctor_id"');
+
+    // Ambil daftar departemen
+    $rsDepts = $base->dbQuery("SELECT name_short, did FROM department ORDER BY name_short");
+    $dept_id = $this->get_var('dept_id', 0, 'int');
+    $departments = $rsDepts->GetMenu2('dept_id', $dept_id, true, 0, false, 'class="select2" id="dept_id"');
+
+    $tpl->assign([
+      'doctors' => $doctors,
+      'departments' => $departments,
+    ]);
   }
 
   /**
    * @throws Exception
    */
-  protected function sent_request($base, $endpoint, $params, $method="GET", $url="", $auth=false)
+  public static function sent_request($base, $endpoint, $params, $method = "GET", $url = "", $auth = false, $token = "")
   {
     $result = $base->dbQuery("select data from configs_rs where confname like 'satusehat_host'");
     $baseUrl = $result->fields["data"] . $endpoint;
@@ -234,11 +277,11 @@ class SatuSehat extends Modules
         "Accept: application/json"
       ));
     } else {
-      $token = $this->get_token($base);
+      $token = $token ? $token : self::get_token($base);
       $baseUrl .= "?" . http_build_query($params);
       curl_setopt($client, CURLOPT_HTTPHEADER, array(
         "Accept: application/json",
-        "Authorization: Bearer $token"
+        "Authorization: Bearer $token"  
       ));
     }
 
@@ -294,13 +337,64 @@ class SatuSehat extends Modules
     $currentTime = new DateTime();
     if ($tokenTime < $currentTime) {
       try {
-        $token = $this->request_new_token($base);
+        $token = self::request_new_token($base);
       } catch (Exception $e) {
         throw new Exception($e->getMessage() || "Gagal mengambil token");
       }
     }
 
     return $token['token'];
+  }
+
+  /**
+   * Generate token for satusehat console
+   *
+   * @param [string] $base
+   * @param [string] $login_id
+   * @param [string] $base64Key
+   * @return string
+   */
+  public static function generateToken($base, $login_id, $base64Key)
+  {
+    $result = $base->dbQuery("select login_name, login_pass from web_users where login_id = $login_id");
+    $username = $result->fields["login_name"];
+    $password = $result->fields["login_pass"];
+
+    if (empty($username) || empty($password)) {
+      return "";
+    }
+
+    if (strpos($base64Key, 'base64:') === 0) {
+      $base64Key = substr($base64Key, 7);
+    }
+
+    $key = base64_decode($base64Key);
+
+    // Generate IV using the available function
+    if (function_exists('random_bytes')) {
+      $iv = random_bytes(16);
+    } elseif (function_exists('openssl_random_pseudo_bytes')) {
+      $iv = openssl_random_pseudo_bytes(16);
+    } elseif (function_exists('mcrypt_create_iv')) {
+      $iv = mcrypt_create_iv(16, MCRYPT_DEV_URANDOM);
+    } else {
+      throw new Exception("No secure random function available");
+    }
+
+    $plaintext = $username . ':' . $password;
+
+    // Encrypt using the available method
+    if (function_exists('openssl_encrypt')) {
+      $encrypted = openssl_encrypt($plaintext, 'aes-256-cbc', $key, OPENSSL_RAW_DATA, $iv);
+    } elseif (function_exists('mcrypt_encrypt')) {
+      $encrypted = mcrypt_encrypt(MCRYPT_RIJNDAEL_128, $key, $plaintext, MCRYPT_MODE_CBC, $iv);
+    } else {
+      throw new Exception("No encryption function available");
+    }
+
+    $token = $iv . $encrypted;
+
+    return base64_encode($token);
   }
 
   /**
@@ -322,7 +416,7 @@ class SatuSehat extends Modules
     );
 
     try {
-      $result = $this->sent_request($base, '', $params, 'POST', $config["satusehat_host_auth"], true);
+      $result = self::sent_request($base, '', $params, 'POST', $config["satusehat_host_auth"], true);
     } catch (Exception $error) {
       throw new Exception($error->getMessage());
     }
@@ -346,12 +440,12 @@ class SatuSehat extends Modules
     return $tokenData;
   }
 
-  protected function is_exception($var)
+  protected static function is_exception($var)
   {
     return is_object($var) && get_class($var) === 'Exception';
   }
 
-  protected function response_error($message)
+  protected static function response_error($message)
   {
     return json_encode(array(
       'success' => false,
@@ -359,7 +453,7 @@ class SatuSehat extends Modules
     ));
   }
 
-  protected function response_data($message, $data)
+  protected static function response_data($message, $data)
   {
     header("HTTP/1.1 200 OK");
     return json_encode(array(
@@ -369,7 +463,7 @@ class SatuSehat extends Modules
     ));
   }
 
-  protected function response_success($message)
+  protected static function response_success($message)
   {
     header("HTTP/1.1 200 OK");
     return json_encode(array(
@@ -390,7 +484,7 @@ class SatuSehat extends Modules
       "product_type" => $this->get_var("product_type"),
     );
 
-    $response = $this->sent_request($base, $endpoint, $params);
+    $response = static::sent_request($base, $endpoint, $params);
     if ($this->is_exception($response)) {
       die($this->response_error($response->getMessage()));
     }
@@ -408,7 +502,7 @@ class SatuSehat extends Modules
       "keyword" => $this->get_var("keyword"),
     );
 
-    $response = $this->sent_request($base, $endpoint, $params);
+    $response = static::sent_request($base, $endpoint, $params);
     if ($this->is_exception($response)) {
       die($this->response_error($response->getMessage()));
     }
@@ -427,7 +521,7 @@ class SatuSehat extends Modules
       'code' => $this->get_var('code'),
     );
 
-    $response = $this->sent_request($base, $endpoint, $params);
+    $response = static::sent_request($base, $endpoint, $params);
     if ($this->is_exception($response)) {
       die($this->response_error($response->getMessage()));
     }
@@ -456,7 +550,7 @@ class SatuSehat extends Modules
       'kel_lab_loinc' => $laboratoryParam->fields['kel_lab_loinc'],
     ));
 
-    $this->tpl =& $tpl;
+    $this->tpl = &$tpl;
   }
 
   public function sub_update_satusehat_laboratory_loinc($base)
@@ -506,7 +600,7 @@ class SatuSehat extends Modules
       'display_rad_loinc' => $radiologiSetup->fields['display_rad_loinc'],
     ));
 
-    $this->tpl =& $tpl;
+    $this->tpl = &$tpl;
   }
 
   public function sub_update_satusehat_radiologi_loinc($base)
@@ -537,37 +631,166 @@ class SatuSehat extends Modules
 
   public function sub_check_ihs_patient($base)
   {
-    $endpoint = 'fhir-r4/v1/Patient';
-    $params = array(
-      'identifier' => $this->get_var('identifier'),
-    );
-
-    $response = $this->sent_request($base, $endpoint, $params);
-    if ($this->is_exception($response)) {
-      die($this->response_error($response->getMessage()));
-    }
-
-    die($this->response_data("Berhasil mengambil data", $response));
+    $params = array('identifier' => $this->get_var('identifier'));
+    die($this->get_ihs($base, 'Patient', $params));
   }
 
   public function sub_check_ihs_practitioner($base)
   {
-    $endpoint = 'fhir-r4/v1/Practitioner';
-    $params = array(
-      'identifier' => $this->get_var('identifier'),
-    );
-
-    $response = $this->sent_request($base, $endpoint, $params);
-    if ($this->is_exception($response)) {
-      die($this->response_error($response->getMessage()));
-    }
-
-    die($this->response_data("Berhasil mengambil data", $response));
+    $params = array('identifier' => $this->get_var('identifier'));
+    die($this->get_ihs($base, 'Practitioner', $params));
   }
 
-  public function sub_monitoring_dashboard_impl_satusehat($base){
+  public static function get_ihs($base, $type, $params)
+  {
+    $endpoint = "fhir-r4/v1/$type";
+    $response = static::sent_request($base, $endpoint, $params);
+
+    return self::is_exception($response) ? self::response_error($response->getMessage()) : self::response_data("Berhasil mengambil data", $response);
+  }
+
+  public function sub_monitoring_dashboard_impl_satusehat($base)
+  {
     $tpl = $base->_get_tpl("satu_sehat_dashboard_impl.html");
     $this->tpl = &$tpl;
   }
-  
+
+  public function sub_imunisasi_detail_form($base) 
+  {
+    // $base->db->debug = true;
+
+    function as_option_element($rs) {
+      $arr = collect_resultset($rs);
+
+      $narr = [];
+
+      for ($i=0; $i < count($arr); $i++) {
+        $item = $arr[$i];
+        $value = $item["value"];
+        $label = $item["label"];
+        array_push($narr, "<option value=\"".$value."\">$label</option>");
+      }
+      return implode('', $narr);
+    };
+
+    $var_namespace = $this->get_var('namespace', '', 'txt');
+    $var_regpid = $this->get_var('regpid', '', 'int');
+    $var_filled = (bool) $this->get_var('filled', '', 'int');
+
+    $filter_poa_vaksin = [
+      '93003730', '93005477', '93005208', '93004566', '93003837', '93001282', '93001283',
+      '93001284', '93004972', '93004968', '93004891', '93004996', '93005778', '93004980',
+      '93004983', '93004736', '93004947', '93005779', '93005781', '93005780', '93001619',
+      '93001620', '93001652', '93001653', '93001639', '93001642', '93001640', '93001641',
+      '93006988', '93006989', '93014731', '93001623', '93001278', '93001279', '93001560',
+      '93001589', '93003763', '93002539', '93004691'
+    ];
+    $filter_poa_vaksin = implode(', ', array_map(function($val) {
+      return "'$val'";
+    }, $filter_poa_vaksin));
+
+    $kode_vaksin = $base->dbQuery("SELECT 
+      mb.kode_brg  as value, 
+      mb.kfa_poa      as label 
+    FROM mst_barang mb 
+    WHERE mb.kfa_poa IN ($filter_poa_vaksin)");
+
+    $kode_dosis = $base->dbQuery("SELECT
+      msh.mshl7id     as value,
+      msh.display_hl7 as label
+    FROM mst_satuan_hl7 msh
+    WHERE msh.not_selectable IS false OR
+      msh.not_selectable IS NULL");
+
+    $kode_program = $base->dbQuery("SELECT
+      hl7g.mshid        as value,
+      hl7g.msh_display  as label
+    FROM mst_snomed_hl7_global hl7g
+    WHERE hl7g.msh_module ='Imunisasi.kipi'");
+
+    $kode_kipi = $base->dbQuery("SELECT
+      hl7g.mshid        as \"value\",
+      hl7g.msh_display  as label
+    FROM mst_snomed_hl7_global hl7g
+    WHERE hl7g.msh_module = 'imunisasi.reason'");
+
+    $perawat = $base->dbQuery("SELECT
+      pid       as value,
+      name_real as label
+    FROM person 
+    WHERE is_nurse IS TRUE");
+
+    $icd_10_arr = collect_resultset($base->dbQuery("SELECT
+      b.kode as icd10_kode,
+      b.nama as icd10_nama
+    FROM patient_icd a
+      INNER JOIN icd10 b ON b.icdid = a.icdid
+      -- INNER JOIN icd_diagnosa c ON c.icddid = b.icddid
+    WHERE a.regpid = $var_regpid"));
+
+    $icd_10 = [];
+    foreach ($icd_10_arr as $index => $entry) {
+      $name = $entry['icd10_nama'];
+      $code = $entry['icd10_kode'];
+      array_push($icd_10, "$name / $code");
+    }
+    $icd_10 = implode($icd_10, "||");
+
+
+    $options = [
+      "vaksin" => $kode_vaksin, 
+      "dosis" => $kode_dosis, 
+      "program" => $kode_program, 
+      "kipi" => $kode_kipi, 
+      "perawat" => $perawat
+    ];
+
+    foreach($options as $key => $value) {
+      $items = collect_resultset($options[$key]);
+      $options[$key] = $items;
+    }
+
+    $tpl = $base->_get_tpl("satusehat_imunisasi_form.html");
+    $tpl->assign([
+      "FIELD_NAMESPACE" => $var_namespace,
+      "DESKRIPSI" => $var_deskripsi,
+
+      "OPTIONS" => json_encode($options),
+      "ICD10" => $icd_10,
+      // "KODE_VAKSIN" => as_option_element($kode_vaksin),
+      // "KODE_DOSIS" => as_option_element($kode_dosis),
+      // "KODE_PROGRAM" => as_option_element($kode_program),
+      // "KODE_PERAWAT" => as_option_element($perawat),
+      // "KODE_KIPI" => as_option_element($kode_kipi),
+    ]);
+
+    $this->tpl = &$tpl;
+  }
+
+}
+
+function collect_resultset($rs) {
+	$arr = [];
+	each_resultset($rs, function($index, $record) use (&$arr) {
+    $item = array();
+    foreach ($record as $key => $value) {
+      if (is_int($key)) continue;
+      $value = mb_convert_encoding($value, "UTF-8", "UTF-8");
+      $item[$key] = $value;
+    }
+    array_push($arr, $item);
+  });
+
+	return $arr;
+}
+
+function each_resultset($rs, closure $callback) {
+  if ($rs->EOF) return;
+
+  $index = 0;
+  while(!$rs->EOF) {
+    $callback($index, $rs->fields);
+		$rs->moveNext();
+    $n++;
+  }
 }

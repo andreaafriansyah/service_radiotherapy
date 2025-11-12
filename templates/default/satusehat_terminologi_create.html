@@ -1,0 +1,55 @@
+<form id="form-terminologi" style="display:grid;min-height: 100%">
+    <div class="form-bg" style="padding: 16px;">
+        <fieldset class="thd">
+            <div>
+                <label>Tipe Terminologi</label>
+                <select name="tipe" id="tipe" class="select2" required>
+                    <option placeholder></option>
+                    <option value="HL7">HL7</option>
+                    <option value="SNOMED-CT">SNOMED-CT</option>
+                </select>
+            </div>
+            <div>
+                <label>Modul Terminologi</label>
+                <input type="text" name="modul" id="modul" required>
+            </div>
+        </fieldset>
+        <fieldset class="thd">
+            <div>
+                <label>Kode Terminologi</label>
+                <input type="text" name="kode" id="kode" required>
+            </div>
+            <div>
+                <label>Display Terminologi</label>
+                <input type="text" name="display" id="display" required>
+            </div>
+        </fieldset>
+        <fieldset class="thd">
+            <div>
+                <label>Kode Sistem</label>
+                <input type="text" name="kode_sistem" id="kode_sistem" required>
+            </div>
+            <div>
+                <label>Deskripsi</label>
+                <textarea name="deskripsi" id="deskripsi"></textarea>
+            </div>
+            <div>
+                <label>Status Aktif</label>
+                <input type="checkbox" name="status_aktif" id="status_aktif" value="true" checked>
+            </div>
+        </fieldset>
+    </div>
+    <footer style="display:flex;justify-content: space-between;align-items: end; padding: 16px;">
+        <button type="button" class="btn btn-secondary" onclick="window.close()">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+    </footer>
+</form>
+<script>
+    $('#form-terminologi').on('submit', function (e) {
+        e.preventDefault();
+        // Submit data using AJAX
+        $.get('index.php?mod=satusehat_terminologi&cmd=store', $(this).serialize(), function () {
+            window.close()
+        });
+    });
+</script>

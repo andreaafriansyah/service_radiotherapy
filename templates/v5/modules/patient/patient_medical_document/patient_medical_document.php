@@ -1020,7 +1020,7 @@
             $regpid = intval($this->get_var('regpid'));
             $kode_askep_satusehat = $this->get_var('kode_askep_satusehat', '', 'txt');
 
-             $sql = $alid ? 
+            $sql = $alid ? 
                 "SELECT * FROM askep_list WHERE alid = $alid": 
                 "SELECT * FROM askep_list WHERE kode_askep_satusehat = '$kode_askep_satusehat'";
             $rs = $base->dbQuery($sql);
