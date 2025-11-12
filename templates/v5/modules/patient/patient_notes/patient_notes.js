@@ -1331,6 +1331,19 @@ $('#tabResume .resume-content').load(
       //$('#tabResume .resume-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&alid='+setAlidnya+'&only_form_askep=1&caller=resume', function(res, stat, xhr){});
     //});
 
+    $('#soap-content #satusehat-tab').off('click').on('click', function(){
+      
+      t.setSatusehatTab();
+
+      if ( _interval ){
+        clearInterval(_interval);
+      }
+      _interval = setInterval(function(){ t.setSatusehatTab(); }, 30000);
+
+      $('#tabSatusehat .satusehat-content').load(_PATH + '/modules/patient/patient_medical_document/?cmd=askep_form&pid='+PID+'&regnum=&regpid='+REGPID+'&kode_askep_satusehat=FSMIX00028&only_form_askep=1&caller=resume', {}, (res, stat, xhr) => {});
+    });
+
+
     /* tab Form MPP */
     $('#soap-content #mpp-tab').off('click').on('click', function() {
       console.log('mpp-tab');
@@ -5396,6 +5409,159 @@ $(document).off('click', '.r-annotations').on('click', '.r-annotations', functio
       }
     });
   },
+
+    setSatusehatTab: function(){
+    $.ajax({
+      url     : _PATH+'/modules/patient/patient_medical_document',
+      data    : { cmd: 'apiGetPatientDocs', JWT: _JWT, pid: PID, regpid: REGPID, kode_askep_satusehat: 'FSMIX00028'},
+      type    : 'GET', /* typena bisana GET uy ga bisa POST */
+      dataType  : 'JSON',
+
+      error   : function (req, stat, err) {
+              alert('Something wrong while retrieving data');
+              return false;
+            },
+
+      success   : function (data, text) {/* expired JWT */
+              if ( data.status == 'expired' ) {
+                getToken(_JWT, 'PatientNotes', 'setSatusehatTab', {});
+                return false;
+              }
+              else
+              {
+                if ( ! $.fn.DataTable.isDataTable( '#tblListSatusehat' ) ) {
+                  PatientNotes.setDatatableSatusehat(data);
+                } else {
+                  $('#tblListSatusehat').DataTable().clear().draw();
+                  $('#tblListSatusehat').DataTable().rows.add(data);
+                  $('#tblListSatusehat').DataTable().draw();
+                }
+              }
+            },
+
+          async   : false,
+          cache   : false
+    });
+  },
+
+  setDatatableSatusehat: function (data) {
+    var breakpointDefinition = {
+      tablet : 1024,
+      phone : 480
+    };
+    var datatableHelper = undefined;
+    $('#tblListSatusehat').dataTable({
+
+      // custom tampilan datatable toolbar dengan menggunan class bootstrap
+      "sDom": "<'dt-toolbar'<'col-xs-12 col-sm-6'f>>"+
+            "t"+
+            "<'dt-toolbar-footer'<'col-sm-6 col-xs-12 hidden-xs'i><'col-xs-12 col-sm-6 hidden'p>>",
+
+      // set autowidth
+      "autoWidth" : true,
+
+      // custom label search dengan glyphicon
+      "oLanguage": {
+          "sSearch": '<span class="input-group-addon"><i class="glyphicon glyphicon-search"></i></span>'
+      },
+
+      // load datatable helper
+      "preDrawCallback" : function() {
+        // Initialize the responsive datatables helper once.
+        if (!datatableHelper) {
+          datatableHelper = new ResponsiveDatatablesHelper($('#tblListSatusehat'), breakpointDefinition);
+        }
+      },
+
+      "rowCallback" : function(nRow) {
+        datatableHelper.createExpandIcon(nRow);
+      },
+
+      "drawCallback" : function(oSettings) {
+        datatableHelper.respond();
+      },
+
+      // set data
+      "data": data,
+
+      // targets : kolom ke berapa yg akan diset className nya, index awalnya dari 0
+      "columnDefs": [
+        // custom value
+        // referensi lengkap bisa dilihat disini : https://datatables.net/reference/option/columns.render
+        {
+          "targets": [0],
+          "visible": false
+        },
+	{
+	 "render": function( data, type, row, meta ) {
+            return row[3];
+          },
+          "targets": [2]
+        },
+	{
+         "render": function( data, type, row, meta ) {
+            return row[4];
+          },
+          "targets": [3]
+        },
+	{
+         "render": function( data, type, row, meta ) {
+            return row[6];
+          },
+          "targets": [4]
+        },
+        {
+          "render": function( data, type, row, meta ) {
+            var arr = row[0].split('|');
+            var adlid = arr[0];
+            var alid = arr[1];
+            var pid = arr[2];
+            var regnum = arr[3];
+            var regpid = arr[4];
+            var is_scan = arr[5];
+            var link = arr[6];
+            var link_prn = arr[7];
+            var is_form_builder = arr[8];
+            var file_loc = arr[9];
+            var url = link+'&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
+            var is_old_templates = arr[10];
+
+            if (is_form_builder == 't' || is_scan == 't') {
+              var url_prn = file_loc;
+            }
+            else {
+              var url_prn = link_prn+'&pid='+pid+'&regnum='+regnum+'&regpid='+regpid+'&alid='+alid+'&adlid='+adlid;
+            }
+
+            tpl1 = $.parseHTML(tplBtnViewDoc.innerHTML.trim());
+            tpl1 = $(tpl1).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-scan': is_scan, 'data-url': url, 'data-old_templates': is_old_templates, 'id': 'btnViewDocResume'});
+
+            tpl2 = $.parseHTML(tplBtnPrnDoc.innerHTML.trim());
+            tpl2 = $(tpl2).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'data-url': url_prn, 'id': 'btnPrnDocResume'});
+
+            tpl3 = $.parseHTML(tplBtnDelDoc.innerHTML.trim());
+            tpl3 = $(tpl3).attr({'data-regnum': regnum, 'data-pid': pid, 'data-regpid': regpid, 'data-alid': alid, 'data-adlid': adlid, 'id': 'btnDelDocResume'});
+
+            //console.log(arr[6] + ' => ' + url);
+            if (is_scan == 'f' && is_form_builder == 'f')
+              tpl = tpl1[0].outerHTML + tpl3[0].outerHTML;
+            else if (is_scan == 't' || is_form_builder == 't')
+              tpl = tpl2[0].outerHTML + tpl3[0].outerHTML;
+            else
+              tpl = tpl1[0].outerHTML + tpl2[0].outerHTML + tpl3[0].outerHTML;
+
+            return tpl;
+          },
+
+          "targets": [5]
+        },
+
+        // set align : pakai className, text-left, text-right, text-center. no-wrap : text-nowrap
+        { className: "text-center", "targets": [1, 5] }
+      ]
+    });
+  },
+
 
   setResumeTab: function(){
     $.ajax({

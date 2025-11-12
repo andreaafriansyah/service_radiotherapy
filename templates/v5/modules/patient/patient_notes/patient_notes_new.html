@@ -336,7 +336,10 @@ function autosize(){
                     <li>
                       <a href="#tabResume" data-toggle="tab" id="resume-tab">{{Resume Medis}}</a>
                     </li>
-		    <li>
+                    <li>
+                      <a href="#tabSatusehat" data-toggle="tab" id="satusehat-tab">{{Dokumen Kelengkapan SATUSEHAT}}</a>
+                    </li>
+		                <li>
                       <a href="#tabMpp" data-toggle="tab" id="mpp-tab">{{Manajemen Pelayanan Pasien}}</a>
                     </li>
                     <li>
@@ -602,6 +605,25 @@ function autosize(){
                         <tfoot></tfoot>
                       </table>
                       <div class="margin-10v resume-content"></div>
+                    </div>
+
+                    
+                    <div class="tab-pane" id="tabSatusehat">
+                      <table id="tblListSatusehat" class="table table-striped table-hover font-xs" width="100%">
+                        <thead>
+                          <tr>
+                            <th></th>
+                            <th align="center">{{Tanggal}}</th>
+														<th align="center">{{No Registrasi}}</th>
+                            <th align="center">{{Dokumen}}</th>
+                            <th align="center">{{User Input}}</th>
+                            <th align="center"></th>
+                          </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot></tfoot>
+                      </table>
+                      <div class="margin-10v satusehat-content"></div>
                     </div>
 	
                     <div class="tab-pane" id="tabMpp">
