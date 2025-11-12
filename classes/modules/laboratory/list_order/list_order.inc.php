@@ -1304,6 +1304,10 @@ class list_order extends laboratory
 															,to_char(b.finish_date,'DD-MM-YYYY HH24:MI:SS') as finish_date
 															,(CASE WHEN d.pid=0 THEN c.lahir_bebas
 						  									ELSE d.date_birth END) as tanggal_lahir
+															,to_char(b.diterima_date,'DD-MM-YYYY HH24:MI') as diterima_date
+						  									,to_char(b.issued_date,'DD-MM-YYYY HH24:MI') as issued_date
+						  									,to_char(b.efektif_date,'DD-MM-YYYY HH24:MI') as efektif_date
+															,b.type_conclusion, b.hl7_category
 											FROM laboratory_order_chem_detail a
                                                     LEFT JOIN bill_patient_row x
                                                         ON (x.bill_id=a.lodid)
@@ -1608,6 +1612,24 @@ class list_order extends laboratory
 			}
 			
 			
+			$rs_type_c = $base->dbquery("SELECT * FROM (VALUES ('text', 'text'), ('snomed-ct', 'snomed-ct'), ('loinc', 'loinc'), ('hl7', 'hl7')) AS type_c (display, id)");
+			$type_c = $rs_type_c->getMenu2('type_c',$rs_header->fields['type_conclusion'],false,false,0, ' id="type_c" class="textbox" style="width: 100%;" ');
+
+			$rs_hl7_cate = $base->dbquery("SELECT display, code FROM hl7_category");
+			$hl7_cate = $rs_hl7_cate->getMenu2('hl7_cate',$rs_header->fields['hl7_category'],true,false,0, ' id="hl7_cate" class="textbox" style="width: 100%;" ');
+
+			$rs_conclusion = $base->dbquery("SELECT display, code FROM snomedct_conclusion");
+			$snomedct_conclusion = $rs_conclusion->getMenu2('finish_note[snomed-ct]',$rs_header->fields['finish_note'],true,false,0, ' id="snomed-ct_c" class="textbox" style="width: 100%;" ');
+
+			$rs_loinc_answer = $base->dbquery("SELECT DISTINCT displaytext, answerstringid FROM loinc_answer WHERE answerstringid IS NOT NULL ORDER BY displaytext");
+			$loinc_answer = $rs_loinc_answer->getMenu2('finish_note[loinc]',$rs_header->fields['finish_note'],true,false,0, ' id="answer_loinc" class="textbox" style="width: 100%;" ');
+
+			$rs_hl7 = $base->dbquery("SELECT 'Normal' AS display, 'N' AS id
+									UNION ALL
+									SELECT 'Abnormal' AS display, 'A' AS id");
+			$hl7 = $rs_hl7->getMenu2('finish_note[hl7]',$rs_header->fields['finish_note'],true,false,0, ' id="hl7" class="textbox" style="width: 100%;" ');
+
+			
 			$tpl->assign(array(
 					//'DISABLE_CITO'	=> (($is_valid=='f' || $is_valid=='') && $finish=='')?"":"disabled",
 					'VNO_PID'			    =>  $vno_pid,
@@ -1653,7 +1675,19 @@ class list_order extends laboratory
 					'cdatespeciment'	=> $datespeciment,	
 					'finish_date'	=> $finish_date,	
 					'finish_time'	=> $finish_time,	
-										
+					'VTGL_SAMPLING' => $samp_date_tgl_arr[2] . '-' . $samp_date_tgl_arr[1] . '-' . $samp_date_tgl_arr[0],
+					'VJAM_SAMPLING' => $samp_date_jam_arr[0] . ':' . $samp_date_jam_arr[1],
+					'VTGL_DITERIMA' => date('d-m-Y', strtotime($rs_header->fields['diterima_date'] ? $rs_header->fields['diterima_date'] : 'now')),
+					'VJAM_DITERIMA' => date('H:i', strtotime($rs_header->fields['diterima_date'] ? $rs_header->fields['diterima_date'] : 'now')),
+					'VTGL_ISSUED' => date('d-m-Y', strtotime($rs_header->fields['issued_date'] ? $rs_header->fields['issued_date'] : 'now')),
+					'VJAM_ISSUED' => date('H:i', strtotime($rs_header->fields['issued_date'] ? $rs_header->fields['issued_date'] : 'now')),
+					'VTGL_EFEKTIF' => date('d-m-Y', strtotime($rs_header->fields['efektif_date'] ? $rs_header->fields['efektif_date'] : 'now')),
+					'VJAM_EFEKTIF' => date('H:i', strtotime($rs_header->fields['efektif_date'] ? $rs_header->fields['efektif_date'] : 'now')),
+					'CB_TYPE_C' => $type_c,
+					'CB_HL7_CATE' => $hl7_cate,
+					'CB_SNOWC' => $snomedct_conclusion,
+					'CB_LOINC_ANS' => $loinc_answer,
+					'CB_HL7' => $hl7,
 			));
 			
 			
@@ -1705,6 +1739,7 @@ class list_order extends laboratory
 									, a.use_equip, a.jenis_parasit
 									, a.mapid
                   , lh.no_kunjungan, lh.unit, lh.normal, lh.hasil, lh.metode as lis_metode, b.is_pa
+			  		, a.flag, a.ssid, a.scmid
 							FROM laboratory_order_chem_detail a
                                     LEFT JOIN bill_patient_row x
                                         ON (x.bill_id=a.lodid AND x.bphid=4 AND x.title != 'cn')
@@ -1872,6 +1907,7 @@ class list_order extends laboratory
 						$note_nnormal = '';
 						$info_nreff = '';
 						$mapid = '';
+						$input_flag = '';
 					}
 					else
 					{
@@ -1923,12 +1959,13 @@ class list_order extends laboratory
 							{
 								$metode = '<div style="styles:clear">
 											<textarea  name="metode'.$rs->fields['lodid'].'" rows="3" style="width: 95%;" '.$disable_isi.'>'.$rs->fields['metode'].'</textarea>
-									   <div style="styles:clear">';
+										<div style="styles:clear">';
 								$result = '<div style="styles:clear">
 											<textarea  name="result'.$rs->fields['lodid'].'" rows="3" style="width: 95%;" '.$disable_isi.'>'.$rs->fields['result'].'</textarea>
-									   <div style="styles:clear">';	
+										<div style="styles:clear">';	
 								$vn_normal = '<input name="nnormal'.$rs->fields['lodid'].'" value="'.$rs->fields['nnormal'].'" style="width:80pt;" '.$disable_isi.' />';	
-							}									   
+							}
+
 							$formula = '<image src="images/icons/soap/catatan.png" title="'.$base->getLang('Template Hasil').'"  onClick="NewWindow(\'?mod=formula_select&from=lab&doc_id=\'+document.getElementById(\'tester_id\').value+\'&lpid='.$rs->fields['lpid'].'&locid='.$rs->fields['lodid'].'&{SID}\',\'select_formula\',800,400,\'yes\');">';	
 						}
 						elseif($rs->fields['tipe_hasil']==3)
@@ -2009,7 +2046,12 @@ class list_order extends laboratory
 
 						/*$formula = '<input type="button" name="Button" value="'.$base->getLang('Template Hasil').'"  onClick="NewWindow(\'?mod=formula_select&doc_id=\'+this.form.tester_id.value+\'&locid='.$rs->fields['lodid'].'&{SID}\',\'select_formula\',600,400,\'yes\');"> <br />  ';*/
 						$info_nreff =$rs->fields['nreff'];
-						$note_nnormal =$rs->fields['note_nnormal'];					
+						$note_nnormal =$rs->fields['note_nnormal'];			
+						
+						$rs_flag = $base->dbquery("SELECT 'Normal' AS display, 'N' AS id
+									UNION ALL
+									SELECT 'Abnormal' AS display, 'A' AS id");
+						$input_flag = $rs_flag->getMenu2('flag'.$rs->fields['lodid'],$rs->fields['flag'],false,false,0, ' class="textbox" style="width: 100%;" ');
 					}
                     
                     if ($rs->fields["is_confirmed"] == "t")
@@ -2549,6 +2591,11 @@ class list_order extends laboratory
 						$chkdeplochecked = 	($rschild1->fields['is_deplo'] =='t') ? 'checked' : '';
 						$deplo = '<input type="checkbox" name="deplo['.$rschild1->fields['lodid'].']" id="deplo['.$rschild1->fields['lodid'].']" value="t" '.$chkdeplochecked.' />';
 
+				$rs_flag = $base->dbquery("SELECT 'Normal' AS display, 'N' AS id
+									UNION ALL
+									SELECT 'Abnormal' AS display, 'A' AS id");
+				$input_flag = $rs_flag->getMenu2('flag'.$rschild1->fields['lodid'],$rschild1->fields['flag'],false,false,0, ' class="textbox" style="width: 100%;" ');
+
             if($rschild1->fields['no_kunjungan'] != '')
             {
               $disabled_isi1 = 'disabled="true"';
@@ -2784,6 +2831,10 @@ class list_order extends laboratory
 		$hasil_pus		= array();
 		$ab				= $this->get_var("sel_pus");
 		$is_pa		= $this->get_var('is_pa', 'f', 'txt');
+
+		$snow_ss = $this->get_var('snow_ss', [], 'array');
+		$snow_cm = $this->get_var('snow_cm', [], 'array');
+		$snow_c = $this->get_var('snow_c', [], 'array');
 
 		$base->kcfg['soft_error'] = false;//true;
 		$base->db->beginTrans();
@@ -3033,10 +3084,14 @@ class list_order extends laboratory
 				$record_det['use_equip'] 		= $this->P['use_equip'][$lodid];
 				$record_det['jenis_parasit']	= $this->P['jenis_parasit'][$lodid];
 				$record_det['mapid']			= $this->P['mapid'.$lodid];
+				$record_det['ssid']				= $this->P['ssid'.$lodid] ?: null;
+				$record_det['scmid']			= $this->P['scmid'.$lodid] ?: null;
+				$record_det['flag']				= $this->P['flag'.$lodid];
 				
 				$sql = "SELECT * FROM laboratory_order_chem_detail WHERE lodid='".$lodid."'";
 				$rs_chem_detail = $base->dbQuery($sql);
-				$sqli[] = $base->db->getUpdateSql($rs_chem_detail,$record_det,true,true);	
+				$sqli[] = $base->db->getUpdateSql($rs_chem_detail,$record_det,true,true);
+				$sqli = array_merge($sqli, $this->_set_specimen_id_for_satusehat($base, $locid));
 				
 				if(($this->P['is_finished']=='t') && ($this->P['kode_supp'.$lodid]==''))
 				{
@@ -3084,25 +3139,10 @@ class list_order extends laboratory
 				$rs_child->movenext();
 			}
 			///*
-			if(strlen($this->P['ms']) == 1)
-			{
-				$mounth = '0'.$this->P['ms'];
-			}
-			else
-			{
-				$mounth = $this->P['ms'];
-			}
-			
-			if(strlen($this->P['ds']) == 1)
-			{
-				$date = '0'.$this->P['ds'];
-			}
-			else
-			{
-				$date = $this->P['ds'];
-			}
-			
-			$tgl_sampling = $this->P['ys'].'-'.$mounth.'-'.$date.' '.$this->P['js'].':00';
+			$tgl_sampling = $this->get_var('tgl_pengambilan', '', 'txt').' '.$this->get_var('jam_pengambilan', '', 'txt').':00';
+			$tgl_diterima = $this->get_var('tgl_diterima', '', 'txt').' '.$this->get_var('jam_diterima', '', 'txt').':00';
+			$tgl_issued = $this->get_var('tgl_issued', '', 'txt').' '.$this->get_var('jam_issued', '', 'txt').':00';
+			$tgl_efektif = $this->get_var('tgl_efektif', '', 'txt').' '.$this->get_var('jam_efektif', '', 'txt').':00';
 			#var_dump($tgl_sampling);
 			//*/
 			$finish_datetime = $this->P['finish_date'] . ' ' . $this->P['finish_time'];
@@ -3110,7 +3150,7 @@ class list_order extends laboratory
 			$record['tester_id'] = $this->P['tester_id'];
 			$record['doctor_id'] = $this->P['doctor_id'];
 			$record['perawat_id']  = $this->P['perawat_id'];
-			$record['finish_note'] = $this->P['finish_note'];
+			$record['finish_note'] = $this->P['finish_note'][$this->P['type_c']];S
 			$record['verify_id'] = $_SESSION['userdata']->pid;
 			$record['modify_id'] = $_SESSION['userdata']->pid;
 			$record['modify_time'] = date('Y-m-d H:i:s');
@@ -3122,19 +3162,23 @@ class list_order extends laboratory
 			}
 			$record['is_finished'] = $this->P['is_finished'];
 			$record['sampling_date'] = $tgl_sampling;
+			$record['diterima_date'] = $tgl_diterima;
+			$record['issued_date'] = $tgl_issued;
+			$record['efektif_date'] = $tgl_efektif;
 			$record['blood_no']= (isset($this->P['no_specimen'][1]))?$this->P['no_specimen'][1]:'-';
 			$record['urine_no']= (isset($this->P['no_specimen'][2]))?$this->P['no_specimen'][2]:'-';
 			$record['stool_no']= (isset($this->P['no_specimen'][3]))?$this->P['no_specimen'][3]:'-';
 			$record['bodyfluid_no']= (isset($this->P['no_specimen'][4]))?$this->P['no_specimen'][4]:'-';
 			$hh=($this->P['hh']=='')?'00':$this->P['hh'];
 			$mm=($this->P['mm']=='')?'00':$this->P['mm'];
-			$record['specimen_time']= $hh.':'.$mm;
+			// $record['specimen_time']= $hh.':'.$mm;
 			$record['no_lab']	= $this->P['no_lab'];
 			
 			$record['specimen_id'] = $this->get_var('iduser');
-			$record['specimen_date'] = $this->get_var('datespeciment');
-			
-			//------
+			// $record['specimen_date'] = $this->get_var('datespeciment');
+			$record['type_conclusion'] = $this->P['type_c'];
+			$record['hl7_category'] = $this->P['hl7_cate'];
+
 			$sql_or = "SELECT * from laboratory_order_chem WHERE locid='$locid'";
 			$rs_chem = $base->db->Execute($sql_or);
 			$sqli[] = $base->db->GetUpdateSql($rs_chem,$record);
@@ -3301,6 +3345,32 @@ class list_order extends laboratory
 		$locid2 = ($this->P['is_finished']=='t')?$locid:"";		
 			
 	}/*}}}*/
+
+	function _set_specimen_id_for_satusehat($base, $locid)
+	{
+		$sqli = [];	
+		$rs = $base->dbQuery("SELECT a.lodid, a.lpid, b.is_header
+								FROM laboratory_order_chem_detail a
+								JOIN laboratory_param b USING (lpid)
+								WHERE a.locid = {$locid} AND a.lpid_parent IS NULL");
+
+		while(!$rs->EOF)
+		{
+			$lodid = $rs->fields['lodid'];
+			$lpid = $rs->fields['lpid'];
+			$data = ['specimen_ss_id' => "$lodid-S"];
+
+			if ($rs->fields['is_header'] == 't') 
+				$temp = $base->dbQuery("SELECT * FROM laboratory_order_chem_detail WHERE locid = {$locid} AND (lpid = {$lpid} OR lpid_parent = {$lpid})");
+			else 
+				$temp = $base->dbQuery("SELECT * FROM laboratory_order_chem_detail WHERE locid = {$locid} AND lpid = {$lpid}");
+
+			$sqli[] = $base->db->GetUpdateSql($temp, $data);
+			$rs->moveNext();  
+		}
+
+		return $sqli;
+	}
 	
 
 		function sub_laboratorium_list_order_act_detail($base)/*{{{*/
