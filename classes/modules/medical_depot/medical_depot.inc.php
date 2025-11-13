@@ -4435,7 +4435,7 @@ rg,banyak,kode_satuan,exp_date) VALUES  ($hargaratarata,'$kode_stbgk','{$kode[0]
     $sql = "set statement_timeout=0";
     $base->dbquery($sql);
 
-   // if ($this->S['userdata']->pid == 1) $base->db->debug = true;
+    //if ($this->S['userdata']->pid == 1) $base->db->debug = true;
     
     $kode_gk      = $this->get_var('kode_gk','0');
     $kode_golbrg  = $this->get_var('kode_golbrg');
@@ -4477,8 +4477,10 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
 	$is_excel = $this->get_var('is_excel');
   if ($is_excel == 1 && $mod!='accounting_report_pharmacy_nh') 
   {
+    //if ($this->S['userdata']->pid != 1){	 
     header('content-type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename=stok_status_report.xls');
+    //}
     //$tpl = $base->_get_tpl('pharmacy_depot_stok_item_excel.html');
     if($akses_kolom == true){
       $tpl = $base->_get_tpl('pharmacy_depot_stok_item_excel.html');
@@ -4486,8 +4488,10 @@ $notes='- Jumlah Total Stock adalah Total Stock Gudang akses <em> <span style="c
       $tpl = $base->_get_tpl('pharmacy_depot_stok_item_depo_excel.html');
     }
   }else if($is_excel == 1 && $mod=='accounting_report_pharmacy_nh'){
+    //if ($this->S['userdata']->pid != 1){	  
     header('content-type: application/vnd.ms-excel');
     header('Content-Disposition: attachment; filename=stok_status_report.xls');
+    //}
     $tpl = $base->_get_tpl('pharmacy_depot_stok_item_accounting_excel.html');
   }
 	//saveexcel
@@ -5112,6 +5116,16 @@ $sqls = "SELECT 'ALL' AS name, -1 AS id UNION
 		$amount2 = (float)$amount2;
 		$VAVG = number_format($avg, 4, ',', '.'); // "1.2346"	
               	$VAMOUNT = number_format($amount2,4,',','.');
+	    }
+
+	    $vavg_new = $VAVG;
+	    $vavg_new = str_replace(',', '.', $vavg_new); // ubah koma ke titik
+	    $num = (float)$vavg_new; // ubah jadi float
+
+	    if (fmod($num, 1) == 0) {
+		$VAVG = intval($num);
+	    } else {
+	        $VAVG = rtrim(rtrim(number_format($num, 8, '.', ''), '0'), '.');
 	    }
 
             if($rs->fields['pna']=='t'){
