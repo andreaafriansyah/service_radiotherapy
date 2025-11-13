@@ -2437,7 +2437,7 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
                 g.coacode||' - '||g.coaname as coa_accumulated,
                 h.coacode||' - '||h.coaname as coa_depreciation, a.location,
 		a.gfaid,i.fatname as kategori, a.has_revaluate, a.reason_revaluate,
-		d.nama_gedung, e.nama_lantai, o.nama_lokasi
+		d.nama_gedung, e.nama_lantai, o.nama_lokasi, gl.trans_date
             FROM gl_fixed_asset a
                 left join dept_cost_center b on a.dccid=b.dccid
                 left join (
@@ -2466,8 +2466,14 @@ WHERE jml_approvall_write_off_1 = 0 AND jml_approvall_write_off_2 = 0;
 		                    LEFT JOIN gedung_fixed_asset d ON (d.id_gedung = split_part(location, '-', 1))
 				  LEFT JOIN lantai_fixed_asset e ON (e.id_lantai = split_part(location, '-', 2))
 				  LEFT JOIN lokasi_fixed_asset o ON (o.id_lokasi = split_part(location, '-', 3))
+		LEFT JOIN (
+					    SELECT DISTINCT ON (gt.reff_id) gt.reff_id, gt.trans_date
+					    FROM gl_trans gt
+					    ORDER BY gt.reff_id, gt.trans_date DESC
+					) gl ON gl.reff_id = a.gfaid
             WHERE
-              DATE(a.startdate) <='$awal' AND CASE WHEN a.date_of_wr ISNULL THEN TRUE ELSE DATE(a.date_of_wr) >='$awal' END
+             -- DATE(a.startdate) <='$awal' AND CASE WHEN a.date_of_wr ISNULL THEN TRUE ELSE DATE(a.date_of_wr) >='$awal' END
+	     DATE(a.startdate) <= ('$awal'::date + INTERVAL '1 day') AND (a.date_of_wr IS NULL OR DATE(gl.trans_date) >= ('$awal'::date + INTERVAL '1 day'))
               $addsql $addlokasi
                   and gfastatus IN(4,5) ORDER BY a.startdate";
                  
