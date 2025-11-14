@@ -29,6 +29,9 @@ INSERT INTO class_allianz (class_name, description,status) VALUES
 INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show) VALUES
 ('orjid_non_bedah', '17, 18', 'ID Jenis Operasi Non Bedah', 'int', '1', 4, '1');
 
+INSERT INTO configs_rs (confname, data, description, data_type, is_editable, cgid, is_show) VALUES
+('id_makanan', '17, 18', 'ID Tindakan Makanan', 'int', '1', 4, '1');
+
 ALTER TABLE radiologi_setup
 ADD COLUMN service_code VARCHAR NULL;
 

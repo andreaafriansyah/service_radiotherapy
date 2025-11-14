@@ -27231,18 +27231,19 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 
 		$orjid_non_bedah = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'orjid_non_bedah'");
 
+		$id_makanan = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'id_makanan'");
+
 		$sql    = "select
 							(case when (bpr.bphid in (4) or bpr.bphid in (4)) then lp.service_code
 							when bpr.bphid in (5) then rs.service_code
 							when bpr.bphid in (16,30,29,40) then 'OBAT ALKES'
-							when (bpr.bphid in (3) or bpr.bphid in (3)) then ptl.tdkcode
+							when bpr.bphid in (3) AND bpr.base_id NOT IN ($id_makanan) then ptl.tdkcode
+							when bpr.bphid IN (3) AND bpr.base_id IN ($id_makanan) then 'MAKANAN'
 							when bpr.bphid = 24 AND bill_id = 0 then 'ADM--0009'
 							when bpr.bphid = 24 AND bill_id = -1 then 'ADM--0013'
 							when bpr.bphid = 8 then tft.service_code
 							when bpr.bphid = 2 then 'ALT '||bpr.base_id -- FT-144265-TC51421
-							when bpr.bphid = 10 AND bpr.title LIKE '%kepala%' then ot.service_code
-							when bpr.bphid = 10 AND bpr.title LIKE '%resusitator%' then ot.service_code_resu
-							when bpr.bphid = 10 AND bpr.title LIKE '%Dokter Asisten%' then ot.service_code_ass_dr
+							when bpr.bphid = 10 then ot.service_code
 							when bpr.bphid = 9 then ot.service_code_rr
 							when bpr.bphid = 11 AND bpr.title LIKE '%anasthesy%' then ot.service_code_anes
 							when bpr.bphid = 11 AND bpr.title LIKE '%Ass. anasthesi%' then ot.service_code_anes
@@ -27261,7 +27262,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							, case when lower(bpr.description) like lower('%[CITO]%') then 'CITO' else '' end as tarif_description
 							, bpr.numcount as quantity
 							{$jns_detail_select_tot_bill}
-							, to_char(bpr.input_date,'MM/dd/yyyy') as given_date -- FT-144072-TC51139
+							, to_char(bpr.input_date,'MM/dd/yyyy HH24:MI:SS') as given_date -- FT-144072-TC51139
 							, case when bpr.bphid = 42 then 'HEMODIALISA'
 							when bpr.bphid =9999 then 'KEMOTERAPI'  --perlu konfirmasi terkait kemoterapi
 							when r.current_dept_nr = 26 then 'ODC'
@@ -27276,14 +27277,31 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							when r.current_dept_nr = 16 or bpr.bphid = 5 then bpr.description
 							end as haemo_desc
 							, case when bpr.doctor_id is null or bpr.doctor_id = 0 then '' else pd.name_real end as phisicyan
-							, case when r.is_inpatient IS TRUE and pd.ttid = 1 THEN 'Umum'
-							when (pd.tmid = 12 or pd.ttid = 18) AND r.current_dept_nr = 18 then 'IGD' -- FT-144072-TC51139
-							when bpr.doctor_id = r.doctor_id AND r.is_inpatient IS NOT TRUE then 'POLICLINIC'
-							when bpr.doctor_id = r.doctor_id AND r.current_dept_nr <> 18 then 'DPJP'
-							when pd.tmid <> 12 or pd.ttid <> 18 then 'DPJP KONSULEN' -- FT-144072-TC51139
-							when bpr.doctor_id is null or bpr.doctor_id = 0 then ''
-							else 'POLICLINIC'
-							end as phisicyan_desc
+							, CASE 
+								WHEN bpr.bphid IN (3, 8, 10) THEN 
+									CASE 
+										WHEN r.is_inpatient IS TRUE 
+											AND pd.ttid = 1 
+											THEN 'Umum'
+										WHEN (pd.tmid = 12 OR pd.ttid = 18) 
+											AND r.current_dept_nr = 18 
+											THEN 'IGD'  -- FT-144072-TC51139
+										WHEN bpr.doctor_id = r.doctor_id 
+											AND r.is_inpatient IS NOT TRUE 
+											THEN 'POLICLINIC'
+										WHEN bpr.doctor_id = r.doctor_id 
+											AND r.current_dept_nr <> 18 
+											THEN 'DPJP'
+										WHEN pd.tmid <> 12 
+											OR pd.ttid <> 18 
+											THEN 'DPJP KONSULEN'  -- FT-144072-TC51139
+										WHEN bpr.doctor_id IS NULL 
+											OR bpr.doctor_id = 0 
+											THEN ''
+										ELSE 'POLICLINIC'
+									END
+								ELSE ''
+							END as phisicyan_desc
 							, p.name_real as client_name
 							, to_char(p.date_birth, 'MM/dd/yyyy') as client_dob -- FT-144072-TC51139
 							--, p.sex as client_sex
