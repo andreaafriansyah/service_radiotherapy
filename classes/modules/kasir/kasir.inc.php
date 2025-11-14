@@ -19659,24 +19659,29 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
                   WHEN a.bill_type='f' THEN 'Disc. Dr'
                   WHEN a.bill_type='s' THEN 'Disc. RS'
               END AS disc_type, bb.type_name, d.disc_notes, COALESCE(NULLIF(SPLIT_PART(ahd.description, '|', 2), ''),NULLIF(SPLIT_PART(ah.description, '|', 2), '')) AS disc_notes_d, a.bill_type, f.name_real as create_name
+			  ,COALESCE(k2.name_real, k1.name_real) as user_diskon, up.name_real as user_bill
             FROM bill_patient_row a
 			LEFT JOIN (
-                          SELECT DISTINCT ON (base_id) base_id, description
+                          SELECT DISTINCT ON (base_id) base_id, description, pid
                           FROM auth_history
                           ORDER BY base_id, create_time DESC
                         ) ah ON a.bprid = ah.base_id
 			LEFT JOIN (
-                          SELECT DISTINCT ON (base_id) base_id, description, bphid
+                          SELECT DISTINCT ON (base_id) base_id, description, bphid, pid
                           FROM auth_history
                           ORDER BY base_id, create_time DESC
                         ) ahd ON a.regpid = ahd.base_id AND a.bphid = ahd.bphid
+		LEFT JOIN person k1 ON ah.pid = k1.pid
+        LEFT JOIN person k2 ON ahd.pid = k2.pid
 		LEFT JOIN person e ON a.doctor_id=e.pid
 		LEFT JOIN person f ON a.create_id = f.pid 
-		, regpatient b
+		LEFT JOIN regpatient b ON a.regpid=b.regpid
 		LEFT JOIN insurance_firm ba ON b.ifirm_id = ba.ifirm_id
 		LEFT JOIN firm_type bb ON ba.ftid = bb.ftid
-		,person c, bill_patient d
-            WHERE a.regpid=b.regpid AND b.pid=c.pid AND a.bpid=d.bpid AND a.bill_type <> 'n'  AND a.discount > 0
+		LEFT JOIN person c ON b.pid=c.pid
+		LEFT JOIN bill_patient d ON a.bpid=d.bpid
+		LEFT JOIN person up ON d.create_id = up.pid
+            WHERE a.bill_type <> 'n'  AND a.discount > 0
               AND DATE(d.bill_date) BETWEEN '".$dates['start']."' AND '".$dates['end']."' ".$addsql."
             ORDER BY bpid, regpid";
 		#echo '<pre>'.$sql.'</pre>';
@@ -19694,14 +19699,26 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
 		$totdisc += $rs->fields['discount'];
 		$totbayar += $rs->fields['amount'];
 
-		$kasir_nm = '';
-		if($rs->fields['bill_type'] == 'd' && $rs->fields['type_name'] != ''){
-			$kasir_nm = $rs->fields['type_name'];
-		}else if($rs->fields['bill_type'] == 'f'){
-			$kasir_nm = $rs->fields['nama_dr'];
-		}else{
-			$kasir_nm = $rs->fields['create_name'];
-		}	
+	$kasir_nm = '';
+	/*if($rs->fields['bill_type'] == 'd' && $rs->fields['type_name'] != ''){
+		$kasir_nm = $rs->fields['type_name'];
+	}else if($rs->fields['bill_type'] == 'f'){
+		$kasir_nm = $rs->fields['nama_dr'];
+	}else{
+		$kasir_nm = $rs->fields['create_name'];
+	}*/
+
+	if($rs->fields['user_diskon'] != ''){
+		$kasir_nm = $rs->fields['user_diskon'];
+	}else{
+		$kasir_nm = $rs->fields['user_bill'];
+	}
+
+	if ($rs->fields['bill_type'] == 'd') {
+		$type_disc = 'Discount PKS';
+	} else {
+		$type_disc = $rs->fields['disc_type'];
+	}
 
       $tpl->assignDynamic('row', array(
         'VNO'     => ++$i,
@@ -19711,7 +19728,7 @@ $tpl->assignDynamic('row_rinapAdministrasi', array(
         'VREGDATE'  => $d->dbtstamp2string($rs->fields['reg_date']),
         'VDISCHARGE_DATE' => $d->dbtstamp2string($rs->fields['discharge_date']),
         'VDESC'  => $rs->fields['description'],
-        'VTYPE_DISC'  => $rs->fields['disc_type'],
+	'VTYPE_DISC'  => $type_disc,
 	'VKET_DISC'     => $rs->fields['disc_notes'],
 	'VKASIR'  => $kasir_nm,
         'VHARGA'    => ($this->get_var('is_excel') == 1) ? $rs->fields['real_amount'] : $this->format_money($this, $rs->fields['real_amount']),
