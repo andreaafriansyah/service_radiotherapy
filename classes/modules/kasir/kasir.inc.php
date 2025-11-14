@@ -27237,7 +27237,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							(case when (bpr.bphid in (4) or bpr.bphid in (4)) then lp.service_code
 							when bpr.bphid in (5) then rs.service_code
 							when bpr.bphid in (16,30,29,40) then 'OBAT ALKES'
-							when bpr.bphid in (3) AND bpr.base_id NOT IN ($id_makanan) then ptl.tdkcode
+							when bpr.bphid in (3, 42) AND bpr.base_id NOT IN ($id_makanan) then ptl.tdkcode
 							when bpr.bphid IN (3) AND bpr.base_id IN ($id_makanan) then 'MAKANAN'
 							when bpr.bphid = 24 AND bill_id = 0 then 'ADM--0009'
 							when bpr.bphid = 24 AND bill_id = -1 then 'ADM--0013'
@@ -27354,7 +27354,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							left join gl_ap_ar gaa on gaa.gaaid = gaaj.gaaid
 							left join laboratory_param lp on lp.lpid = bpr.base_id and (bpr.bphid in (4) or bpr.bphid in (4))
 							left join radiologi_setup rs on rs.rsid = bpr.base_id and (bpr.bphid in (5) or bpr.bphid in (5))
-							left join poly_tdk_list ptl on ptl.ptiid = bpr.base_id and (bpr.bphid in (3) or bpr.bphid in (3))
+							left join poly_tdk_list ptl on ptl.ptiid = bpr.base_id and bpr.bphid in (3, 42)
 							left join person pp on pp.pid = bpr.base_id and bpr.bphid = 8
 							left join class_allianz cla ON va.claid = cla.claid
 							left join or_tindakan ot ON bpr.base_id = ot.otdkid
