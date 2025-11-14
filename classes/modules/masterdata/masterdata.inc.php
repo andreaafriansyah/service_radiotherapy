@@ -2851,7 +2851,10 @@ class MasterData extends Modules
 
         $addSQL = '';
         if ($key)
-        	$addSQL .= "AND LOWER(a.kode_grouping || a.deskripsi) LIKE LOWER('%$key%')";
+        	$addSQL .= "AND LOWER(a.kode_alat || a.nama_alat) LIKE LOWER('%$key%')";
+
+		if ($type_alat)
+        	$addSQL .= "AND type_alat = $type_alat";
 
         $sql = "SELECT a.*, get_name(a.create_id) AS user_input, get_name(a.modify_id) AS user_edit
 				FROM mst_alat_penunjang a

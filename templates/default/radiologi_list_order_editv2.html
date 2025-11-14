@@ -281,9 +281,29 @@ $(document).ready(function()
                         }
 
         if ( confirm("Pasien telah datang untuk melakukan pemeriksaan ?") ) {
+            const form = new FormData($('#addform').get(0))
+            let roid = form.getAll('roid[]')
+            let mapid = form.getAll('mapid[]')
+            let valid = true
+
+            mapid.every( (value, index) => {
+                if (!value) {
+                    valid = false
+                    const ele_mapid = $("[name='mapid[]']").get(index)
+                    ele_mapid.style.backgroundColor="wheat";
+                    ele_mapid.focus();
+                    alert('Alat belum dipilih')
+                    return false
+                } else {
+                    return true
+                }
+            })
+
+            if (!valid) return false
+
             $.ajax({
                 url: "?mod=radiologi_list_order_edit",
-                data: {action: 'konfirm_datang', romid: '{V_ROMID}', regpid: '{REGPIDD}'},
+                data: {action: 'konfirm_datang', romid: '{V_ROMID}', regpid: '{REGPIDD}', roid: roid, mapid: mapid},
                 dataType: 'JSON',
                 success: function(ret) {
                     if ( ret == 1 ) {
@@ -607,7 +627,7 @@ function submitPacsPost() {
             <input class="btn btn-small btn-default" type="button" name="Button" value="{Medicine Tools} (Tidak Ditagihkan)" onclick="NewWindow('?mod=patient_obat&cmd=resep_baru_not_billed&regpid={VREGPID2}&tambahan_kasir=yes&pid={VPID}&{SID}','select_formula',1024,900,'yes');"/>  
             <input {DISP_DOKTER} class="btn btn-small btn-default" type="button" name="Button" value="{{Resep Elektronik}}" onclick="popFullScreen2('index.php?mod=patient_outpatient_resep_noheader&cmd=resep_daily&regpid={VREGPID2}&pid={VPID}&id_resep=&type_data=2&from=radiologi');"/>  
             <div class="left">
-            <input class="btn btn-small btn-default" type="button" value="Tambah Tindakan" {HIDEAFTERBILL} onclick="popupTambah()"/>
+            <input class="btn btn-small btn-default btn-tambah-param" type="button" value="Tambah Tindakan" {HIDEAFTERBILL} onclick="popupTambah()"/>
             </div>
         </footer>
 
@@ -649,6 +669,10 @@ function submitPacsPost() {
                     <br />
                     <table id="tblPACS">
                         <tr>
+                            <td class="label">KODE LOINC</td>
+                            <td><strong>{CODE_LOINC}</strong></td>
+                        </tr>
+                        <tr>
                             <td class="label">STATUS DI PACS</td>
                             <td><strong>{PACSSTATUS}</strong></td>
                         </tr>
@@ -684,8 +708,6 @@ function submitPacsPost() {
                     <input class="btn btn-small btn-default" type="button" name="Button" value="Nilai Normal" id="nilai_normal" {VREADON} />
                     <input class="btn btn-small btn-default" type="button" name="Button" value="{Upload Image}" id="upload_image" {VREADON} />
                     <input type="hidden" name="nama_radio" id="nama_radio" value="{VNAMA_RADIO}" {VREADON} />
-                    <br /><br />Alat : 
-                    {CB_ALAT}
                     <br /><br />Jumlah Film : 
                     {CBJF}
                     <input type="text" name="jml_film[]" id="jml_film{VROID}" size="5" maxlength="5" value="{VJML}" style="text-align:right; {VDISPJF}" />
@@ -695,10 +717,20 @@ function submitPacsPost() {
                     <div align="left" style="display: none;">
                     No Foto : 
                     <input type="text" name="noscan[]" id="noscan[]" value="{VSCAN}" /></div>    
-                    </div>    </td>
+                    </div>
+                    <br />
+                    <div>
+                        Alat : <i class="far fa-question-circle my-tooltip" title="Alat Radiologi wajib ditentukan untuk pengiriman data ke satuseshat !<br>Jika pilihan alat kosong atau belum update konfirmasikan ke Administrator IT"></i>
+                        {CB_ALAT}
+                        <span class="text-danger" style="font-style: italic; text-align: left; font-size: 8px;">* Isi Alat Radiologi sebelum proses konfirmasi kedatangan</span>
+                    </div>
+                    </td>
                     <td align="left">
                         <textarea name="result_note[{VROID}]" id="textarea_{VROID}" {HIDEDIS} >{VRESULT}</textarea>
-                        
+                         <div {HIDEDIS}>
+                            <h2>Kesimpulan</h2>
+                            <input type="text" name="kesimpulan[{VROID}]" id="kesimpulan_{VROID}" value="{VKESIMPULAN}">
+                        </div>
 						<h2>{{Informasi Pengurangan Item}}</h2>
 						<table width="100%">
 						<thead>
@@ -872,6 +904,24 @@ $(document).ready(function() {
       $('input[name="jml_cd[]"]').attr('readonly',true);
       $('.tblPACS').find('input').attr('disabled',true);
       $('.tblPACS').find('a').css('display', 'none');
+    }
+
+    // init tooltip
+    $('.my-tooltip').tooltipsy({
+        offset: [0, -5],
+        css: {
+            'padding': '10px',
+            'max-width': '200px',
+            'color': '#ffffff',
+            'background-color': '#000000',
+            'font-size': 'small',
+        }
+    });
+
+    // hide alat dan tambah tindakan, jika konfirmasi kedatangan true
+    if ('{READONLYCONF}' == 'readonly') {
+        $("[name='mapid[]']").css('pointer-events', 'none')
+        $('.btn-tambah-param').addClass('hide')
     }
 
 		console.log('{_IS_ALLOW_EXPERTISE}', '{tinyMCEDisabled}');
