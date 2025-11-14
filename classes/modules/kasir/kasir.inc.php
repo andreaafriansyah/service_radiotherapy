@@ -27243,7 +27243,9 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							when bpr.bphid = 24 AND bill_id = -1 then 'ADM--0013'
 							when bpr.bphid = 8 then tft.service_code
 							when bpr.bphid = 2 then 'ALT '||bpr.base_id -- FT-144265-TC51421
-							when bpr.bphid = 10 then ot.service_code
+							when bpr.bphid = 10 AND bpr.title LIKE '%kepala%' then ot.service_code
+							when bpr.bphid = 10 AND bpr.title LIKE '%resusitator%' then ot.service_code_resu
+							when bpr.bphid = 10 AND bpr.title LIKE '%Dokter Asisten%' then ot.service_code_ass_dr
 							when bpr.bphid = 9 then ot.service_code_rr
 							when bpr.bphid = 11 AND bpr.title LIKE '%anasthesy%' then ot.service_code_anes
 							when bpr.bphid = 11 AND bpr.title LIKE '%Ass. anasthesi%' then ot.service_code_anes
@@ -27318,7 +27320,7 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 							, (r.discharge_date::date - r.reg_date::date)::int  AS los_day
 							, (CASE WHEN cla.class_name != '' THEN cla.class_name ELSE '-' END) as class_allianz
 							, CASE 
-								WHEN bpr.bphid = 10 THEN
+								WHEN bpr.bphid = 10 AND bpr.title LIKE '%kepala%' THEN
 									COALESCE(
 									CASE 
 										WHEN oor.use_type = 2 THEN 'CITO;' 
@@ -27336,6 +27338,8 @@ AND a.did IN (SELECT did FROM department WHERE dept_type = '1' AND is_dept_list 
 									WHEN op.tindakan_ke > 1 THEN ';OPERATOR SAMA' 
 									ELSE ''
 									END
+								WHEN bpr.bphid = 10 AND bpr.title LIKE '%resusitator%' then ot.service_code
+								WHEN bpr.bphid = 10 AND bpr.title LIKE '%Dokter Asisten%' then ot.service_code
 								ELSE ''
 								END as helper
 						from
