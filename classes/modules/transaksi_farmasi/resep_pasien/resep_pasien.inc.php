@@ -9382,7 +9382,6 @@ class resep_pasien extends transaksi_farmasi
       if($asal=='otc' && $rm_peg!='') // untuk pasien OTC dan rm_peg nya harus ada masuk kondisi
       { 
         //check fgid pegawai
-        $fgid_peg = $base->dbgetone("SELECT fgid FROM person WHERE pid = ".$rm_peg);
         $fgid_karyawan = $base->dbgetone("SELECT fgid FROM firm_group a, configs_rs b WHERE UPPER(TRIM(a.fgname)) = UPPER(TRIM(b.data)) AND b.confname='fgid_employe' ");
         $fgid_peg = $base->dbgetone("SELECT fgid FROM person WHERE pid = ".$rm_peg);
         if($fgid_peg > 0){
