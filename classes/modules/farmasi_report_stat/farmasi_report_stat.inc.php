@@ -4147,7 +4147,11 @@ UNION SELECT 'Direktur RS', '4'";
                             (CASE WHEN gl.subid IS NOT NULL THEN gl.kode_satuan ELSE b.kode_satuan END)
                             END) as kode_satuan,
                         (CASE WHEN gl.subid IS NOT NULL THEN ABS( gl.vol ) ELSE a.numcount END)  as banyak,
-                        (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE (CASE WHEN a.is_paket is true THEN a.real_amount ELSE a.amount END) END)  as amount,
+                       -- (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE (CASE WHEN a.is_paket is true THEN a.real_amount ELSE a.amount END) END)  as amount,
+			(CASE 
+                            WHEN gl.subid IS NOT NULL THEN ABS(gl.vol) * COALESCE(tpd.harga_satuan, 0)
+                            ELSE (CASE WHEN a.is_paket is true THEN a.real_amount WHEN b.kode_brg='OBT00000' THEN 0 ELSE a.amount END) 
+                         END) as amount,
                         (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.potongan END)  as potongan,
                         (CASE WHEN gl.subid IS NOT NULL THEN 0 ELSE a.discount END)  as discount,
                          
@@ -4176,6 +4180,8 @@ UNION SELECT 'Direktur RS', '4'";
                         GROUP BY g.gttid_type,g.subid,g.kode_brg,g.kode_satuan
                        ) gl ON (gl.gttid_type=b.kode_trans_d AND a.numcount > 0)
                      LEFT JOIN mst_barang br ON (br.kode_brg=gl.kode_brg AND a.numcount > 0)
+		      -- TAMBAHAN: Join ke transaksi_puyer_d untuk mendapatkan harga_satuan detail racikan
+                     LEFT JOIN transaksi_puyer_d tpd ON (tpd.kode_trans_d = gl.gttid_type AND tpd.kode_brg = gl.kode_brg)
                      -- end join racikan
            LEFT JOIN transaksi c ON b.kode_trans = c.kode_trans
            LEFT JOIN person d ON a.create_id = d.pid
