@@ -9286,7 +9286,7 @@ class resep_pasien extends transaksi_farmasi
   
   function sub_chooseMedicine($base)
   {
-    # if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
+    // if ($_SESSION['userdata']->pid == 1) $base->db->debug = true;
 
     $tpl = $base->_get_tpl('transaksi_farmasi_medicine_list.html');
     $tpl->defineDynamicBlock('row');
@@ -9447,67 +9447,23 @@ class resep_pasien extends transaksi_farmasi
       {
         $fgid = 1;
       }   
-            
-            if($this->get_var('all_item')!='yes') $having =" HAVING SUM(a.vol*b.isikecil) <> 0";
 
-        $sql_20230418 = "SELECT a.*,
+      $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+      $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+      $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+
+      if ( $firm_id )
+      {		
+        if ( in_array($firm_id, explode(',', $ifirm_obat_bpjs)) ){
+          $filter .= " AND p_bpjs IS TRUE";		
+        }else{
+          $filter .= " AND p_umum IS TRUE";
+        }
+      }else{
+        $filter .= " AND p_umum IS TRUE";
+      }
             
-              (SELECT selling FROM mst_harga_perusahaan dd 
-                WHERE (rtrim(dd.kode_brg)=trim(a.kode_brg) AND dd.fgid=1 AND dd.hcid=".$hcid.")  
-                AND dd.periode_start <= '".$periode_date."' AND selling > 0 AND is_active = 't'
-               ORDER BY dd.periode_start DESC
-               LIMIT 1) AS harga_std
-               
-              $add_harga_kelas $addsql
-          FROM
-          (
-             SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis 
-            FROM inventory_daily a
-                JOIN barang_satuan b ON (a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan)
-                JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
-            WHERE 1=1
-                $filter
-                AND a.kode_gk=$dept AND a.reff_date > '$tanggal'
-                AND a.trans_date <= '$tanggal' AND c.is_logistik='f'
-                AND c.is_aktif='t'
-            GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis
-            {$having}
-            ORDER BY a.kode_brg,c.nama_brg
-          ) a";
-         
-      ///**
-      $sql_ollllllld = "SELECT a.*,
-            
-              (SELECT selling FROM mst_harga_perusahaan dd 
-               WHERE (rtrim(dd.kode_brg)=trim(a.kode_brg) AND dd.fgid=$fgid AND dd.hcid=".$hcid.")  
-                AND dd.periode_start <= '".$periode_date."' AND selling > 0 AND is_active = 't'
-               ORDER BY dd.periode_start DESC
-               LIMIT 1) AS harga_std
-               
-              $add_harga_kelas $addsql
-          FROM
-          (
-             SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis 
-            FROM gl_transdetail a
-                JOIN barang_satuan b ON (a.kode_brg=b.kode_brg AND a.kode_satuan=b.kode_satuan)
-                JOIN mst_barang c ON (c.kode_brg=a.kode_brg)
-                ---JOIN mst_golongan d ON (c.kode_golbrg=d.kode_golongan)
-                ---JOIN mst_kel_brg e ON (c.kel_brg=e.kel_brg AND e.coa_inv=a.coaid)
-            WHERE a.kode_brg IS NOT NULL AND a.kode_gk IS NOT NULL AND a.vol IS NOT NULL
-                AND a.reff_date IS NOT NULL AND a.kode_satuan IS NOT NULL AND c.kode_brg=a.kode_brg
-                $filter
-                AND a.kode_gk=$dept AND DATE(a.reff_date) > '$tanggal'
-                AND DATE(a.trans_date) <= '$tanggal' AND c.is_logistik='f'
-                AND c.is_aktif='t'
-            GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis
-            {$having}
-            ORDER BY a.kode_brg,c.nama_brg
-          ) a";
-      //**/
-      #echo "<pre>".$sql."</pre>";
-            
-			// untuk qubquery tarif, di looping di while aja, supoaya query utamanya bisa dilimit pakai paging
-			// tetep pakai subquery karena konsep periode tarif adalah limit 1 desc
+      if($this->get_var('all_item')!='yes') $having =" HAVING SUM(a.vol*b.isikecil) <> 0";
 
 			$sql = "SELECT a.kode_brg, c.nama_brg, c.kode_satuan,SUM(a.vol*b.isikecil) AS volume_sisa, c.satuan_dosis , c.komposisi
               FROM gl_transdetail a
@@ -9600,16 +9556,6 @@ class resep_pasien extends transaksi_farmasi
                 else $list_satuan = $rs->fields['kode_satuan'];
              
         $satuan = explode(' ',$list_satuan);
-
-        // Saya komen ya, because RSDH ga ngambil ke hna di mst_barang :D by Rahmat
-        /*
-        // kalau pegawai harga ambil dari hna + ppn (kalau di DB fieldnya : HNA)
-                if ($_SESSION['sessEmployee'][0]['norm'] < 0 && $_SESSION['sessEmployee'][0]['asal_pasien'] == 'OTC') {
-                    $harga = $base->dbgetone("SELECT hna FROM mst_barang WHERE kode_brg = '".$rs->fields['kode_brg']."'");
-                    $harga = round($harga, 0);
-                    $harga_prsh = $harga;
-                }
-                */
 
         $sat = array();
         for($i=0;$i<count($satuan);$i++)
@@ -17128,8 +17074,27 @@ class resep_pasien extends transaksi_farmasi
     $kode_brg = $this->get_var('q');
     $kode_gk  = $this->get_var('kode_gk');
 
+    $ifirm = $this->get_firm_id_by_reg($base, $regpid);
+
+    $firm_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_bpjs'");
+    $ifirm_obat_bpjs = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_obat_bpjs'");
+    $firm_inhealth = $base->dbGetOne("SELECT data FROM configs_rs WHERE confname = 'ifirm_inhealth'");
+
+    $addCond = " AND (jenis_penjamin is null OR jenis_penjamin = 'umum' OR jenis_penjamin = '') ";
+
     if ( !$kode_brg ) die('kode barang kosong!');
     if ( !$kode_gk ) die('kode gudang kosong!');
+    
+    if ( $ifirm )
+    {
+      if ( in_array($ifirm, explode(',', $ifirm_obat_bpjs)) ){
+        $addCond = " AND p_bpjs IS TRUE";
+      }else{
+        $addCond = " AND p_umum IS TRUE";
+      }
+    }else{
+      $addCond = " AND p_umum IS TRUE";
+    }
 
     $sql = "SELECT a.kode_brg, a.kode_brg || '-' || c.nama_brg as nama_brg
             FROM inventory_daily a
@@ -17144,6 +17109,7 @@ class resep_pasien extends transaksi_farmasi
               AND a.kode_gk = $kode_gk AND DATE(a.reff_date) > DATE('NOW()')
               AND DATE(a.trans_date) <= DATE('NOW()') AND c.is_logistik = 'f'
               AND c.is_aktif = 't'
+              $addCond
             GROUP BY a.kode_brg, c.nama_brg, c.kode_satuan, c.satuan_dosis
             HAVING SUM(a.vol * b.isikecil) <> 0
             ORDER BY c.nama_brg";
