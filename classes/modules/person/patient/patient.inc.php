@@ -43036,7 +43036,7 @@ $tpl->assign(array(
 
 		function sub_general_consent($base)
 		{
-			$base->db->debug = true;
+			//$base->db->debug = true;
 			$is_print = $this->get_var('is_print');
 			$is_excel = $this->get_var('is_excel');
 			$regpid = $this->get_var('regpid', 0, 'int');
