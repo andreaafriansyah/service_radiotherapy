@@ -43245,6 +43245,52 @@ $tpl->assign(array(
 			));
 			}
 
+			// B: E-Sign untuk General Consent
+			$addSQL = " AND a.pid = {$pid}";
+			$source_esign = "general_consent_patient_{$pid}";
+
+			$sql = "SELECT a.pid
+					, json_agg(DISTINCT jsonb_build_object('signer_id', ay.pid, 'signer_name_real', az.name_real, 'sign_url', ay.sign_url)) AS data_signer
+					, (CASE
+					WHEN bool_and(ay.signer_status = 1) THEN 2
+					WHEN bool_or(ay.signer_status = 1) THEN 1
+					WHEN ax.edid IS NOT NULL THEN 0
+					ELSE -1
+					END) AS esign_status
+				FROM regpatient a
+				LEFT JOIN esign_document ax ON a.regpid = ax.reff_id AND ax.source = '{$source_esign}'
+				LEFT JOIN esign_document_signer ay ON ax.edid = ay.edid
+				LEFT JOIN person az ON ay.pid = az.pid
+				WHERE 1=1 {$addSQL}
+				GROUP BY a.pid, ax.edid";
+			$rs = $base->dbQuery($sql);
+			loadClass('modules.e_sign');
+			$e_s = new e_sign($base, '_dummy');
+			$esign_print = $this->get_var('esign_print', 'f', 'txt');
+			$tpl->assign(array(
+			'VUSERID_ESIGN' => $this->S['userdata']->pid,
+			'VSTATUS_ESIGN' => $e_s->status_req_disp[$rs->fields['esign_status']] ?: '-',
+			'VDATA_ESIGN' => $rs->fields['esign_status'].'|'.$rs->fields['modify_id'].'|'.$rs->fields['data_signer'],
+			'VREFF_ID' => $rs->fields['pid'],
+			'VSOURCE_ESIGN' => $source_esign,
+			'RANDOM_ID' => uniqid('',true),
+			'DISP_PRINT' => $esign_print == 't' ? '' : 'hidden',
+			'DISP_NO_PRINT' => $esign_print == 't' ? 'hidden' : '',
+			));
+
+			$signature = $this->get_var('signature', array(), 'txt');
+			if (!empty($signature)) {
+			$signature_pid = implode(',', array_column($signature, 'signer_id'));
+			$rs_signer = $base->dbQuery("SELECT pid, name_real FROM person WHERE pid IN ($signature_pid)");
+			$arr_signer = $rs_signer->GetAssoc();
+			foreach ($signature as $k => $v) {
+				$tpl->assign(array(
+				'VSIGNATURE_'.$k.'_NAME_REAL' => $arr_signer[$v['signer_id']],
+				));
+			}
+			}
+			// E: E-Sign
+
 			$tpl->defineDynamicBlock(array('row'));
 
 			$general_consent_query = "SELECT t.regpid, t.pid, t.create_time as create1,
