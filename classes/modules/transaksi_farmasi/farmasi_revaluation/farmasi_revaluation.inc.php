@@ -2906,8 +2906,11 @@ $sql="
 					NULL AND a.kode_satuan IS NOT NULL AND a.kode_brg IS NOT NULL
           GROUP BY kode_brg, reff_date, kode_gk, kode_satuan
 					";
-		$rs=$base->db->Query($sql);
+    $rs=$base->db->Query($sql);
     $ok = false;
+
+    $kode_brg_arr = array();
+
     if ($rs->EOF)
     {
       $ok = true;
@@ -2916,12 +2919,14 @@ $sql="
     $kode_brg = "'{$rs->fields['kode_brg']}'";
     $trans_date = $rs->fields['trans_date'];
 
-		$base->db->BeginTrans();
+    $base->db->BeginTrans();
     # $this->_lock_sql($base, $kode_gk);
     $this->inventory_lock_system($base,$kode_gk,[$rs->fields['kode_brg']]);
 
     while (!$rs->EOF)
     {
+      $kode_brg_arr[$rs->fields['kode_brg']] = $rs->fields['kode_brg'];
+	
       if ($rs->fields['vol'] > 0) //yg minus ga ussah di check
       {
         //cek minus per tanggal
@@ -2937,52 +2942,73 @@ $sql="
       $rs->moveNext();
     }
 
-				//baru query check yg laen
-				$sql = "INSERT INTO gl_trans_backup SELECT * FROM gl_trans WHERE gltid=$gltid";
-				$sqli[] = $sql;
-				$sql = "INSERT INTO gl_transdetail_backup SELECT * FROM gl_transdetail WHERE gltid=$gltid";
-				$sqli[] = $sql;
-				//update whois del ...
-				$sqli[] = "UPDATE gl_transdetail_backup SET modify_id=".$_SESSION['userdata']->pid.",modify_time=NOW() WHERE gltid=$gltid";
-				$sqli[] = "UPDATE gl_trans_backup SET modify_id=".$_SESSION['userdata']->pid.",modify_time=NOW() WHERE gltid=$gltid";
-				//skip check
-				$sqli[] = "UPDATE gl_transdetail SET is_fast_update='t' WHERE gltid=$gltid";
-				//update gl_summary
-				$sqli[] = "UPDATE gl_trans SET is_fast_update='t',is_posted='f' WHERE gltid=$gltid";
-				//delete
-				$sql = "DELETE FROM gl_transdetail WHERE gltid=$gltid";
-				$sqli[] = $sql;
-				$sql = "DELETE FROM gl_trans WHERE gltid=$gltid";
-				$sqli[] = $sql;
+	//baru query check yg laen
+	$sql = "INSERT INTO gl_trans_backup SELECT * FROM gl_trans WHERE gltid=$gltid";
+	$sqli[] = $sql;
+	$sql = "INSERT INTO gl_transdetail_backup SELECT * FROM gl_transdetail WHERE gltid=$gltid";
+	$sqli[] = $sql;
+	//update whois del ...
+	$sqli[] = "UPDATE gl_transdetail_backup SET modify_id=".$_SESSION['userdata']->pid.",modify_time=NOW() WHERE gltid=$gltid";
+	$sqli[] = "UPDATE gl_trans_backup SET modify_id=".$_SESSION['userdata']->pid.",modify_time=NOW() WHERE gltid=$gltid";
+	//skip check
+	$sqli[] = "UPDATE gl_transdetail SET is_fast_update='t' WHERE gltid=$gltid";
+	//update gl_summary
+	$sqli[] = "UPDATE gl_trans SET is_fast_update='t',is_posted='f' WHERE gltid=$gltid";
+	//delete
+	$sql = "DELETE FROM gl_transdetail WHERE gltid=$gltid";
+	$sqli[] = $sql;
+	$sql = "DELETE FROM gl_trans WHERE gltid=$gltid";
+	$sqli[] = $sql;
 
-        if ($ok || ($kode_brg!= ''))
+	if ($ok)
         {
-          $sql = "SELECT refresh_inventory_daily(DATE('{$trans_date}'), DATE(NOW()), {$kode_gk}, ARRAY[{$kode_brg}])";
-  				$sqli[] = $sql;
+          // PERBAIKAN WACC
+          //echo 'START WACC FIX';
+          // ngga pakai tanggal karena penerimaan ngga ada jam nya, jadi ngga akurat  , pakai > gltid
+          //lsg ke module migrasi_import aja ... bair seragam
+          loadClass('modules.migrasi_import');
+          $app = new migrasi_import($base, '_dummy');
+          foreach($kode_brg_arr as $id => $brg)
+          {
+            $app->Q = array();
+            $app->P = array(
+              'real' => 'yes',
+              'tipe' => 'real',
+              'tgl1' => '',
+              'tgl2' => '',
+              'brg' => $brg,
+              'gltid' => $gltid, // akan make ini
+            );
+
+            $ok = $app->sub_fix_wac_transaction($base, true);
+          }
+
+          //update inventory_daily
+          //lock smeua gudang (terpaksa)
+          if ($ok)
+          {
+            $sql = "SELECT refresh_inventory_daily(DATE('{$trans_date}'), DATE(NOW()), {$kode_gk}, ARRAY[{$kode_brg}])";
+            $sqli[] = $sql;
+ 
+          }
         }
-		
-				//exec tanpa commit
-				$ret = $base->array_execute($sqli);
-				if ($ret != '')// maka error
-					{
-						$base->db->RollBackTrans();
-						$this->redirect('?mod=pharmacy_depot&cmd=adjustment&sr=adj&kode_gk='.$kode_gk.'&brg='.$brg.'&kel_brg='.$kel_brg.'&tgl1='.$tgl1.'&tgl2='.$tgl2.'&'.MYSID, 'GAGAL MENGHAPUS ADJUSTMENT');
-					}
-				
-				else
-					{	
+	
+	//exec tanpa commit
+	$ret = $base->array_execute($sqli);
+	if ($ret != '')// maka error
+	{
+		$base->db->RollBackTrans();
+		$this->redirect('?mod=pharmacy_depot&cmd=adjustment&sr=adj&kode_gk='.$kode_gk.'&brg='.$brg.'&kel_brg='.$kel_brg.'&tgl1='.$tgl1.'&tgl2='.$tgl2.'&'.MYSID, 'GAGAL MENGHAPUS ADJUSTMENT');
+	}else{	
             if ($base->db->debug != true)
-  						$base->db->CommitTrans();
+  		$base->db->CommitTrans();
             else
             {
               $base->db->rollbackTrans();
               die("DEBUG!");
             }
-						/*echo "<script>";
-						echo "window.document.frm.submit();";
-						echo "</script>";*/
-						$this->redirect('?mod=pharmacy_depot&cmd=adjustment&sr=adj&kode_gk='.$kode_gk.'&brg='.$brg.'&kel_brg='.$kel_brg.'&tgl1='.$tgl1.'&tgl2='.$tgl2.'&'.MYSID, 'Data berhasil dihapus');
-					}
+	     $this->redirect('?mod=pharmacy_depot&cmd=adjustment&sr=adj&kode_gk='.$kode_gk.'&brg='.$brg.'&kel_brg='.$kel_brg.'&tgl1='.$tgl1.'&tgl2='.$tgl2.'&'.MYSID, 'Data berhasil dihapus');
+	}
 				
 	}/*}}}*/
 

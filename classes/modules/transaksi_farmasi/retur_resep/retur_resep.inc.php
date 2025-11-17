@@ -1934,10 +1934,12 @@ class retur_resep extends transaksi_farmasi
     $rs = $base->dbquery($sql);
 
     $list_lock_barang = [];
+    $kode_brg = array();
     $kode_gk = $rs->fields['kode_gk'];
 
     while (!$rs->EOF)
     {
+ 	$kode_brg[$rs->fields['kode_brg']] = $rs->fields['kode_brg'];	
         $list_lock_barang[] = $rs->fields['kode_brg'];
         $rs->moveNext();
     }
@@ -1972,6 +1974,41 @@ class retur_resep extends transaksi_farmasi
 
     if ($ok)
       $ok = $base->dbQuery("SELECT reverse_journal_by_gltid($gltid)");
+
+    if ($ok)
+        {
+          // PERBAIKAN WACC
+          //echo 'START WACC FIX';
+          // ngga pakai tanggal karena penerimaan ngga ada jam nya, jadi ngga akurat  , pakai > gltid
+          //lsg ke module migrasi_import aja ... bair seragam
+          loadClass('modules.migrasi_import');
+          $app = new migrasi_import($base, '_dummy');
+          foreach($kode_brg as $id => $brg)
+          {
+            $app->Q = array();
+            $app->P = array(
+              'real' => 'yes',
+              'tipe' => 'real',
+              'tgl1' => '',
+              'tgl2' => '',
+              'brg' => $brg,
+              'gltid' => $gltid, // akan make ini
+            );
+
+            $ok = $app->sub_fix_wac_transaction($base, true);
+          }
+
+          //update inventory_daily
+          //lock smeua gudang (terpaksa)
+          if ($ok)
+          {
+            # $base->dbGetOne("SELECT * FROM mst_otoritas_d FOR UPDATE");
+            $base->dbGetOne("SELECT * FROM mst_otoritas_d_lock FOR UPDATE");
+            $sql = "SELECT refresh_inventory_daily(DATE('{$rec['trans_date']}'), DATE(NOW()))";
+            $ok = $base->dbquery($sql);
+          }
+
+        }
 
     if ($ok)
       $ok = $base->dbQuery("DELETE FROM bill_patient_row WHERE bill_id = ".$gltid." AND bphid IN (16,29,30,40) AND title = 'Retur' AND regpid = ".$regpid);
