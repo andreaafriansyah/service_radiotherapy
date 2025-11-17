@@ -364,8 +364,27 @@
 
     	var newCell6 = row.insertCell(6);
     	newCell6.align = "right";
-    	newCell6.innerHTML = "<input type='text' id='jumlah_"+lastRow+"' class='jumlahnya' name='jumlah[]' onkeypress=\"return cek_angka(event);\" onblur=\"hitungTotal(this,"+lastRow+");\" size='5' style='text-align:right' value='"+nilai_jumlah+"' {DISABLE} />";
-    	newCell6.innerHTML += "<input type='hidden' name='harga[]' id='harga[]' value='"+harga+"' />";
+    	// newCell6.innerHTML = "<input type='text' id='jumlah_"+lastRow+"' class='jumlahnya' name='jumlah[]' onkeypress=\"return cek_angka(event);\" onblur=\"hitungTotal(this,"+lastRow+");\" size='5' style='text-align:right' value='"+nilai_jumlah+"' {DISABLE} />";
+    	newCell6.innerHTML = `<select name="jumlah[]" id="jumlah_${lastRow}" class='jumlahnya' onchange="hitungTotal(this, ${lastRow});">
+                <option value="" ${nilai_jumlah === "" ? "selected" : ""}></option>
+                <option value="0.5" ${nilai_jumlah == "0.50" ? "selected" : ""}>0.5</option>
+                <option value="1" ${nilai_jumlah == "1" ? "selected" : ""}>1</option>
+                <option value="2" ${nilai_jumlah == "2" ? "selected" : ""}>2</option>
+                <option value="3" ${nilai_jumlah == "3" ? "selected" : ""}>3</option>
+                <option value="4" ${nilai_jumlah == "4" ? "selected" : ""}>4</option>
+                <option value="5" ${nilai_jumlah == "5" ? "selected" : ""}>5</option>
+                <option value="6" ${nilai_jumlah == "6" ? "selected" : ""}>6</option>
+                <option value="7" ${nilai_jumlah == "7" ? "selected" : ""}>7</option>
+                <option value="8" ${nilai_jumlah == "8" ? "selected" : ""}>8</option>
+                <option value="9" ${nilai_jumlah == "9" ? "selected" : ""}>9</option>
+                <option value="10" ${nilai_jumlah == "10" ? "selected" : ""}>10</option>
+                <option value="11" ${nilai_jumlah == "11" ? "selected" : ""}>11</option>
+                <option value="12" ${nilai_jumlah == "12" ? "selected" : ""}>12</option>
+                <option value="13" ${nilai_jumlah == "13" ? "selected" : ""}>13</option>
+                <option value="14" ${nilai_jumlah == "14" ? "selected" : ""}>14</option>
+                <option value="15" ${nilai_jumlah == "15" ? "selected" : ""}>15</option>
+            </select>`;
+        newCell6.innerHTML += "<input type='hidden' name='harga[]' id='harga[]' value='"+harga+"' />";
 
     	var newCell7 = row.insertCell(7);
         newCell7.innerHTML = `<select name="dosis_gas[]" id="dosis_gas_${lastRow}" onchange="hitungTotal(this, ${lastRow});">
@@ -375,6 +394,15 @@
                 <option value="2" ${dosis_gas == "2" ? "selected" : ""}>2</option>
                 <option value="3" ${dosis_gas == "3" ? "selected" : ""}>3</option>
                 <option value="4" ${dosis_gas == "4" ? "selected" : ""}>4</option>
+                <option value="5" ${dosis_gas == "5" ? "selected" : ""}>5</option>
+                <option value="6" ${dosis_gas == "6" ? "selected" : ""}>6</option>
+                <option value="7" ${dosis_gas == "7" ? "selected" : ""}>7</option>
+                <option value="8" ${dosis_gas == "8" ? "selected" : ""}>8</option>
+                <option value="9" ${dosis_gas == "9" ? "selected" : ""}>9</option>
+                <option value="10" ${dosis_gas == "10" ? "selected" : ""}>10</option>
+                <option value="11" ${dosis_gas == "11" ? "selected" : ""}>11</option>
+                <option value="12" ${dosis_gas == "12" ? "selected" : ""}>12</option>
+                <option value="24" ${dosis_gas == "24" ? "selected" : ""}>24</option>
             </select>`;
 
         var newCell8 = row.insertCell(8);
